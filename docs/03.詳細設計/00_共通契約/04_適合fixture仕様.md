@@ -1282,6 +1282,12 @@ UTF-8でない名前は`setup.materialize`の`toBytes`で作る（§3.1の1.5。
 |---|---|---|---|---|
 | `SINGLE-192-01` | `approved`のREQ-001。基準版のコミットは`.spec/`だけを含み、未追跡の`notes/<0xff>.txt`（`toBytes`で作る、UTF-8でない名前） | check --base HEAD | failed／1 | `SPEC-PATH-INVALID-001`の1件（summary「パスnotes/\xff.txtの名前をUTF-8として読めません」、`source`は`{file, root, notes/\xff.txt}`で`key`なし）。`selection`は`changedPathCount: 1`、`targetDocumentCount: 0`、`excludedCodeTestPathCount: 1`。`dirty: true` |
 | `SINGLE-192-02` | `SINGLE-184-*`と同じTASK-001（`changes: [src/]`）。基準版のコミットに入れ子の設定`sandbox/<0xff>/.spec/bitz.yaml`（`toBytes`で作る）を含め、作業ツリーで`src/inside.py`を変える | check TASK-001 --base HEAD | failed／1 | 入れ子のワークスペースの判定（`check` §7）に使う設定のパスの一覧のUTF-8でないパスを、`SPEC-PATH-INVALID-001`の1件（summary「パスsandbox/\xff/.spec/bitz.yamlの名前をUTF-8として読めません」、`source`は`{file, root, sandbox/\xff/.spec/bitz.yaml}`）として返して続ける（ADR-074、ADR-086の決定2）。`scope: selected`、検査文書1、規範文0 |
+| `SINGLE-192-03` | `SINGLE-192-01`の入力で、未追跡の`notes/<0xff>.txt`をステージする（基準版とインデックスの差分） | check --base HEAD | failed／1 | `SINGLE-192-01`と同じ結果（summary「パスnotes/\xff.txtの名前をUTF-8として読めません」、`source`は`{file, root, notes/\xff.txt}`、`selection`は1・0・1） |
+| `SINGLE-192-04` | `SINGLE-192-01`の入力を基準版のコミットに含め、作業ツリーで`notes`を削除する（インデックスと作業ツリーの差分） | check --base HEAD | failed／1 | `SINGLE-192-01`と同じ結果 |
+| `SINGLE-192-05` | `SINGLE-184-*`と同じTASK-001（`changes: [src/]`）。変更許可パスの外に未追跡の`docs/<0xff>.txt` | check TASK-001 --base HEAD | failed／1 | UTF-8でないパスは一覧から除く（安全な入出力・互換性 §6）ので、`SPEC-TASK-BOUNDARY-001`を返さず、`SPEC-PATH-INVALID-001`の1件だけ（`source.path`は`docs/\xff.txt`）。`scope: selected`、検査文書1、規範文0 |
+| `SINGLE-192-06` | `SINGLE-192-01`の入力 | check --full --base HEAD | failed／1 | `--full`でも変更集合を求めるので同じ診断の1件。`scope: full`、検査文書1、規範文1 |
+| `SINGLE-192-07` | `SINGLE-192-01`の入力 | check REQ-001 --base HEAD | failed／1 | 明示対象でも同じ診断の1件。`scope: selected`、検査文書1、規範文1 |
+| `SINGLE-192-08` | `SINGLE-192-01`の形で、名前のバイト列が`notes/caf`、`c3 a9`（é）、`ff`、`.txt` | check --base HEAD | failed／1 | 復号できないバイトだけを`\xNN`で表し、正しいマルチバイトの文字はそのまま（summary「パスnotes/café\xff.txtの名前をUTF-8として読めません」、`source.path`は`notes/café\xff.txt`）。`selection`は1・0・1 |
 
 ## 7. 最小matrix: 複合ワークスペース
 
@@ -1666,11 +1672,17 @@ UTF-8でない名前は`setup.materialize`の`toBytes`で作る（§3.1の1.5。
 | `MULTI-074-01` | `MULTI-071-01`の入力で、基準版のルートの設定のYAMLの構文が不正（`workspace: [platform`）。作業ツリーで適合する設定に直す | check --all-workspaces --base HEAD | failed／1 | 比べるリビジョンのルートの設定がYAMLのマッピングとして読めない（複合ワークスペース仕様 §2）。`SPEC-MULTI-CONFIG-001`の1件（summary「比べるリビジョンのルートワークスペースの設定が不正です」、`source`は`{file, platform, .spec/bitz.yaml}`で`key`なし。ADR-085の決定3）。`workspaces: []`、`dirty: true`（`MULTI-037-15`と同じ停止の形） |
 | `MULTI-074-02` | `MULTI-074-01`と同じ入力（`HEAD`のルートの設定が不正） | doctor --all-workspaces | failed／1 | `doctor`は`HEAD`のスナップショットも事前検査する（§8）。`MULTI-048-02`と同じ形（検査項目`catalog`が`failed`、`workspaces: []`）で、診断は`MULTI-074-01`と同じ1件 |
 | `MULTI-074-03` | `MULTI-071-01`の入力で、基準版のルートの設定がシンボリックリンク（`../config/root.yaml`）。作業ツリーで通常のファイルにする | check --all-workspaces --base HEAD | failed／1 | 比べるリビジョンのルートの設定が通常のファイルでない。`MULTI-074-01`と同じ結果 |
+| `MULTI-074-04` | `MULTI-074-01`の形で、基準版のルートの設定がYAMLとして正しいがマッピングでない（最上位がシーケンス） | check --all-workspaces --base HEAD | failed／1 | `MULTI-074-01`と同じ結果（YAMLのマッピングとして読めない。複合ワークスペース仕様 §2） |
+| `MULTI-074-05` | `MULTI-074-01`の形で、基準版のルートの設定のパスがディレクトリ（`.spec/bitz.yaml/x.yaml`を持つ）。作業ツリーで通常のファイルにする | check --all-workspaces --base HEAD | failed／1 | 通常のファイルでないので、`MULTI-074-01`と同じ結果 |
 | `MULTI-075-01` | `MULTI-071-01`の入力。基準版のコミットは設定と仕様文書だけを含み、メンバー`web`の配下に未追跡の`apps/web/notes/<0xff>.txt`（`toBytes`で作る） | check --all-workspaces --base HEAD | failed／1 | UTF-8でないパスの`SPEC-PATH-INVALID-001`を、所有するワークスペース`web`の`diagnostics`に置く（summary「パスnotes/\xff.txtの名前をUTF-8として読めません」、`source`は`{file, web, notes/\xff.txt}`。安全な入出力・互換性 §6、ADR-086の決定1）。最上位の`diagnostics`は空、`platform`と`api`は`passed` |
 | `MULTI-075-02` | `MULTI-075-01`の形で、メンバーの外に未追跡の`notes/<0xff>.txt` | check --all-workspaces --base HEAD | failed／1 | ルートワークスペース`platform`の`diagnostics`に1件（`source`は`{file, platform, notes/\xff.txt}`） |
 | `MULTI-075-03` | `MULTI-075-01`の形で、メンバーのパスの親の直下に未追跡の`apps/<0xff>/x.txt` | check --all-workspaces --base HEAD | failed／1 | UTF-8として復号できないセグメントはどのメンバーのパスとも一致しない（複合ワークスペース仕様 §5）ので、`platform`の`diagnostics`に1件（`source.path`は`apps/\xff/x.txt`） |
 | `MULTI-075-04` | `MULTI-075-01`の形で、未追跡の設定の候補`tools/<0xff>/.spec/bitz.yaml` | check --all-workspaces --base HEAD | blocked／2 | 設定の候補の一覧のUTF-8でないパスは未登録の設定とする（§8、ADR-086の決定2）。`SPEC-MULTI-UNREGISTERED-001`の1件（summary「Gitが認識する設定ファイルがカタログに登録されていません」、`source`は`{file, null, tools/\xff/.spec/bitz.yaml}`）、`workspaces: []`、`CHECK-PATH-NOT-UTF8`は返さない（`MULTI-030-02`と同じ形） |
 | `MULTI-075-05` | `MULTI-075-04`と同じ入力 | doctor --all-workspaces | blocked／2 | `MULTI-048-02`と同じ形で、検査項目`catalog`は`blocked`、診断は`MULTI-075-04`と同じ1件（`MULTI-036-10`と同じ未登録の設定の停止） |
+| `MULTI-075-06` | `MULTI-075-04`の設定の候補`tools/<0xff>/.spec/bitz.yaml`を基準版のコミットに含め、作業ツリーで`tools`を削除する（基準版のスナップショットにだけある） | check --all-workspaces --base HEAD | blocked／2 | 基準版のスナップショットの候補も比べる（§8）ので、`MULTI-075-04`と同じ結果 |
+| `MULTI-075-07` | `MULTI-075-01`の形で、メンバー`api`の配下に未追跡の`services/api/notes/<0xff>.txt`（`apps/web`で実行） | check --base HEAD | passed／0 | 単独の`check`は作業ワークスペースが所有するパスだけを診断の対象とし、ほかのワークスペースが所有するパスは診断せずに除く（安全な入出力・互換性 §6、ADR-086の`Notes`）。作業ワークスペースが所有する変更されたパスだけを数える（`check` §6）ので、`selection`は0・0・0、診断なし。`workspace`は`web`、`dirty: true` |
+| `MULTI-075-08` | `MULTI-075-07`の形で、ルートワークスペースに未追跡の`notes/<0xff>.txt` | check --base HEAD | passed／0 | `MULTI-075-07`と同じ結果 |
+| `MULTI-075-09` | `MULTI-075-07`の形で、作業ワークスペース`web`の配下に未追跡の`apps/web/notes/<0xff>.txt` | check --base HEAD | failed／1 | `SPEC-PATH-INVALID-001`の1件（`source`は`{file, web, notes/\xff.txt}`）。`selection`は1・0・1 |
 
 `MULTI-012`では、不正な文書を所有するメンバーを`failed`、それを必要とする検証対象を
 `SPEC-MULTI-DEPENDENCY-001`／`blocked`、独立した検証対象を通過とし、最上位は最悪値の`failed`に固定する。
