@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 
 
 def snapshot(root):
@@ -81,6 +82,9 @@ def bytes_path(value):
 
     UTF-8でないバイトは、Pythonのファイルシステムの符号化（surrogateescape）で表す。Linux専用である（適合fixture仕様 §3.1の1.5）。
     """
+    # 名前の符号化がUTF-8の環境でだけ準備し、副作用のスナップショットも同じ符号化で比べる（適合fixture仕様 §3.1の1.5、ADR-086の`Notes`）。
+    if sys.getfilesystemencoding().lower().replace("-", "") != "utf8":
+        raise ValueError("`toBytes`は、ファイルシステムの名前の符号化がUTF-8の環境で準備する必要があります")
     if not isinstance(value, str) or not value or len(value) % 2 or any(c not in "0123456789abcdef" for c in value):
         raise ValueError(f"`toBytes`は小文字の16進の空でない文字列である必要があります: {value!r}")
     raw = bytes.fromhex(value)

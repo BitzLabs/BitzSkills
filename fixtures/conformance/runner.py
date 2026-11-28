@@ -26,7 +26,6 @@ from .timing import timed_call
 HERE = Path(__file__).resolve().parent
 FIXTURES_ROOT = HERE.parent
 DEFAULT_TIMEOUT = 120
-COMMIT_PATTERN = re.compile(r"^[0-9a-f]{40}$")
 # リポジトリのオブジェクトの形式ごとのコミットIDの桁数（適合fixture仕様 §4、ADR-085）。期待値には同じ桁数の`0`を置く。
 COMMIT_DIGITS = {"sha1": 40, "sha256": 64}
 DURATION_TOKEN = re.compile(r"\([0-9]+ms\)")
