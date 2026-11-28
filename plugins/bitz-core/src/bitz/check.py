@@ -164,6 +164,9 @@ def _task_boundary_diagnostics(
     compared: list[str] = []
     seen: set[str] = set()
     for c in changed:
+        if c.invalid:
+            # 名前をUTF-8として読めないパスは一覧から除く（診断は変更集合の側で1回だけ返す。安全な入出力・互換性 §6）。
+            continue
         # リネームは移動元と移動先の2つのパスを検査する（安全な入出力・互換性 §6、check.md §7）。
         candidates = [c.old_path, c.path] if c.status == "R" else [c.path]
         for p in candidates:
@@ -179,12 +182,14 @@ def _task_boundary_diagnostics(
             compared.append(p)
 
     nested: dict[str, str] = {}
+    invalid_configs: list[bytes] = []
     if exclude_nested and compared:
         # 入れ子のワークスペースの判定は、比較の候補がある場合だけ、その候補の祖先のディレクトリだけで行う。
         # `changes`が許可する変更も、入れ子のワークスペースの配下なら比較から除いた変更として数える（`check.md §7`
         # 「その宣言が許可する変更は比較の対象にならない（除かれる）」）。
         nested = _nested_workspace_roots(
-            compared, git.executable, cwd, env, base_commit, workspace_root, _changed_parent_dirs(changed)
+            compared, git.executable, cwd, env, base_commit, workspace_root, _changed_parent_dirs(changed),
+            invalid_out=invalid_configs,
         )
     violations = [p for p in compared if p not in nested and not _task_own_path_allows(p, allowed)]
     nested_roots = sorted(set(nested.values()))
@@ -211,7 +216,42 @@ def _task_boundary_diagnostics(
         )
         for r in nested_roots
     )
+    # 入れ子の判定に使う設定のパスの一覧の、名前をUTF-8として読めないパス（安全な入出力・互換性 §6、ADR-084の決定1）。
+    diags.extend(path_not_utf8_diagnostics(invalid_configs, workspace_id))
     return diags
+
+
+def _unique_path_diagnostics(diagnostics: list[dict]) -> list[dict]:
+    """名前をUTF-8として読めないパスの診断の重複（変更集合と入れ子の判定の一覧、複数のTASKの境界）を1件にする。"""
+
+    seen: list[dict] = []
+    out: list[dict] = []
+    for d in diagnostics:
+        if d.get("code") == "SPEC-PATH-INVALID-001" and "key" not in d.get("source", {}) and d in seen:
+            continue
+        if d.get("code") == "SPEC-PATH-INVALID-001":
+            seen.append(d)
+        out.append(d)
+    return out
+
+
+def path_not_utf8_diagnostics(raws: list[bytes], workspace_id: str | None) -> list[Diagnostic]:
+    """名前をUTF-8として読めないパスごとの`SPEC-PATH-INVALID-001`（`CHECK-PATH-NOT-UTF8`。安全な入出力・互換性 §6、ADR-084の決定1）。
+
+    ``raws``はワークスペースのルートからの相対のバイト列。同じパスは1件にし、表記（``\\xNN``）の順に並べる。
+    """
+
+    out: dict[str, Diagnostic] = {}
+    for raw in raws:
+        text = gitutil.display_path(raw)
+        out.setdefault(
+            text,
+            Diagnostic(
+                code="SPEC-PATH-INVALID-001", severity="error", resultStatus="failed",
+                summary=messages.path_not_utf8(text), source={"kind": "file", "workspaceId": workspace_id, "path": text},
+            ),
+        )
+    return [out[k] for k in sorted(out)]
 
 
 def _changed_parent_dirs(changed: list[gitutil.ChangedPath]) -> set[str]:
@@ -219,6 +259,8 @@ def _changed_parent_dirs(changed: list[gitutil.ChangedPath]) -> set[str]:
 
     parents: set[str] = set()
     for c in changed:
+        if c.invalid:
+            continue
         for p in (c.path, c.old_path):
             if not p:
                 continue
@@ -262,6 +304,8 @@ def _nested_workspace_roots(
     base_commit: str,
     workspace_root: str,
     changed_parents: set[str] | None = None,
+    *,
+    invalid_out: list[bytes] | None = None,
 ) -> dict[str, str]:
     """``paths``（ワークスペース相対の変更のパス）のうち、入れ子のワークスペースのルートまたはその配下にあるものを、
     報告に使う入れ子のワークスペースのルートへの対応で返す（`check.md §7`、ADR-074）。
@@ -330,7 +374,7 @@ def _nested_workspace_roots(
     if pending:
         base_dirs = gitutil.list_base_config_dirs(
             executable, cwd, env, base_commit, workspace_root,
-            sorted({d for _, preferred in pending.values() for d in preferred}),
+            sorted({d for _, preferred in pending.values() for d in preferred}), invalid_out=invalid_out,
         )
         for p, (wt_root, preferred) in pending.items():
             chosen = next((d for d in preferred if d in base_dirs), wt_root)
@@ -384,8 +428,19 @@ def _exclude_member_paths(
     def _inside(path: str | None) -> bool:
         return path is not None and pathown.nfc(path).startswith(prefixes)
 
+    member_parts = [tuple(gitutil.path_segments(os.fsencode(p.rstrip("/")))) for p in member_paths]
+
+    def _raw_inside(raw: bytes) -> bool:
+        # 名前をUTF-8として読めないセグメントは、どのメンバーのパスのセグメントとも一致しない（複合ワークスペース仕様 §5、ADR-086の決定1）。
+        parts = tuple(gitutil.path_segments(raw))
+        return any(len(parts) > len(m) and parts[: len(m)] == m for m in member_parts)
+
     out: list[gitutil.ChangedPath] = []
     for c in changed:
+        if c.raw is not None:
+            if not _raw_inside(c.raw):
+                out.append(c)
+            continue
         if c.status == "R" and c.old_path is not None:
             new_in, old_in = _inside(c.path), _inside(c.old_path)
             if new_in and old_in:
@@ -760,6 +815,7 @@ def _member_base_diagnostics(
     current_config: dict | None = None,
     validate_base_limits: bool = True,
     history: approvedhistory.History | None = None,
+    changed_paths: list[gitutil.ChangedPath] | None = None,
 ) -> list[Diagnostic]:
     base_root = _base_root_for_git(repo_root, base_path)
     try:
@@ -787,9 +843,7 @@ def _member_base_diagnostics(
         )
     current_by_path = basecompare.by_path(relations_mod.valid_entries(entries))
     base_by_path = basecompare.by_path(base_by_id.values())
-    changed_paths_ws: list[gitutil.ChangedPath] = []
-    if git.available and git.executable:
-        changed_paths_ws = gitutil.collect_changed_paths(git.executable, cwd, env, base_commit, ws_root_abs)
+    changed_paths_ws: list[gitutil.ChangedPath] = list(changed_paths or [])
     changed_doc_ids = basecompare.changed_spec_document_ids(changed_paths_ws, current_by_path, base_by_path)
     # 自ワークスペースを修飾した参照（``ws::DOC``）も変更された文書へ照合する（単独の操作と同じ。確認事項C80）。
     diags.extend(
@@ -884,12 +938,21 @@ def _run_all_workspaces_members(
             )
         )
         diags.extend(cycle_diags_by_ws.get(wid, []))
+        ws_changes: list[gitutil.ChangedPath] = []
+        if resolved_base is not None and git.available and git.executable:
+            # 各ワークスペースの変更集合。ルートワークスペースは、登録したメンバーの配下を所有しない（複合ワークスペース仕様 §5）。
+            ws_changes = gitutil.collect_changed_paths(git.executable, cwd, env, resolved_base, root)
+            if relpath == ".":
+                ws_changes = _exclude_member_paths(ws_changes, [m.path for m in pre.members])
+            # 名前をUTF-8として読めないパスは、所有するワークスペースの結果に、そのルートからの相対のパスで置く（ADR-086の決定1）。
+            diags.extend(path_not_utf8_diagnostics([c.raw for c in ws_changes if c.raw is not None], wid))
         if resolved_base is not None and wid in base_map:
             diags.extend(
                 _member_base_diagnostics(
                     git, cwd, env, resolved_base, pre.repo_root, base_map[wid], wid, root, entries,
                     local_id_indices[wid], limits,
                     current_config=configs_by_ws.get(wid), validate_base_limits=(wid == pre.root_id), history=history,
+                    changed_paths=ws_changes,
                 )
             )
 
@@ -1242,6 +1305,7 @@ def run(parsed: ParsedArgs, cwd: str, env: dict[str, str]) -> tuple[dict, int]:
                 # 状態遷移、削除の検出、承認済み要求の保護、TASK境界へ使用」）。
                 base_by_id: dict[str, DocEntry] = {}
                 changed_paths: list[gitutil.ChangedPath] = []
+                change_set_path_diags: list[Diagnostic] = []
                 if base_commit is not None:
                     base_by_id = preloaded_base
                     if git.available and git.executable:
@@ -1252,6 +1316,11 @@ def run(parsed: ParsedArgs, cwd: str, env: dict[str, str]) -> tuple[dict, int]:
                             # ルートワークスペースは、登録したメンバーの配下を所有しない（複合ワークスペース仕様 §5）。
                             assert multi_pre is not None
                             changed_paths = _exclude_member_paths(changed_paths, [m.path for m in multi_pre.members])
+                # 変更集合の名前をUTF-8として読めないパスは、作業ワークスペースが所有するものだけを診断する（ほかのワークスペースの
+                # パスは、上のワークスペースのルートへの写しとメンバーの配下の除外で除かれている。安全な入出力・互換性 §6、ADR-086）。
+                change_set_path_diags = path_not_utf8_diagnostics(
+                    [c.raw for c in changed_paths if c.raw is not None], workspace_id
+                )
                 base_by_path = basecompare.by_path(base_by_id.values())
 
                 current_ids_present = {e.doc_id for e in catalog.entries if e.doc_id is not None}
@@ -1490,6 +1559,7 @@ def run(parsed: ParsedArgs, cwd: str, env: dict[str, str]) -> tuple[dict, int]:
                 diagnostics.extend(d.to_dict() for d in coverage_diags)
                 diagnostics.extend(d.to_dict() for d in extra_diags)
                 diagnostics.extend(d.to_dict() for d in base_diags)
+                diagnostics.extend(d.to_dict() for d in change_set_path_diags)
         except gitutil.GitChangesError:
             del diagnostics[stop_mark:]
             diagnostics.append(
@@ -1499,7 +1569,7 @@ def run(parsed: ParsedArgs, cwd: str, env: dict[str, str]) -> tuple[dict, int]:
             checked_statement_count = 0
             selection = None
 
-    diagnostics = sort_diagnostics(diagnostics)
+    diagnostics = sort_diagnostics(_unique_path_diagnostics(diagnostics))
     status = status_from_diagnostics(diagnostics)
     result: dict = {
         "schemaVersion": "1.0",

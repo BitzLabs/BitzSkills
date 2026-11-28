@@ -144,9 +144,39 @@ def _config_check_status(outcome: config_mod.ConfigOutcome) -> str:
     return "passed"
 
 
-def _append_git_check(git: gitutil.GitInfo | None, checks: list[dict], diagnostics: list[dict]) -> None:
+def _git_reads_fail(git: gitutil.GitInfo | None, cwd: str, env: dict[str, str]) -> bool:
+    """`check`と同じGitの読取り（リポジトリのルート、`HEAD`の解決、作業ツリーの状態）が失敗するか（`doctor` §6、ADR-084の決定4）。
+
+    コミットのないリポジトリとリポジトリの外は、失敗としない（`check` §5と同じ判定。:func:`gitutil.check_revision`）。
+    """
+
+    if git is None or not git.available or git.executable is None:
+        return False
+    try:
+        gitutil.check_revision(git.executable, cwd, env, None)
+    except gitutil.GitChangesError:
+        return True
+    return False
+
+
+def _append_git_check(
+    git: gitutil.GitInfo | None, checks: list[dict], diagnostics: list[dict], *, read_failed: bool = False
+) -> None:
     # 全体操作ではGitの診断を最上位に1回だけ置く。
     if git is None:
+        return
+    if git.available and read_failed:
+        # 単一ワークスペースで、Gitからリポジトリの状態を読めない（`DOCTOR-GIT-READ`。`doctor` §6、ADR-084の決定4）。
+        checks.append({"name": "git", "status": "warning"})
+        diagnostics.append(
+            {
+                "code": "SPEC-DOCTOR-GIT-001",
+                "severity": "warning",
+                "resultStatus": "passed_with_warnings",
+                "summary": messages.DOCTOR_GIT_READ,
+                "source": {"kind": "environment", "component": "git", "identifier": "git"},
+            }
+        )
         return
     if git.available:
         checks.append({"name": "git", "status": "passed"})
@@ -200,6 +230,16 @@ def _run_all_workspaces(parsed: ParsedArgs, cwd: str, env: dict[str, str]) -> tu
     )
     if pre.discovery_failed:
         raise CliArgError("doctor", "複合ワークスペースのルートワークスペースの設定を発見できません")
+
+    if pre.ok and _git_reads_fail(git, cwd, env):
+        # Gitからリポジトリの状態を読めなければ`SPEC-MULTI-GIT-001`（`blocked`）で止める（`doctor` §6、ADR-084の決定4）。
+        # 全体事前検査でGitの境界を確定できない場合と同じ形（検査項目`git`を`blocked`、`workspaces: []`）にする。
+        checks.append({"name": "git", "status": "blocked"})
+        result, exit_code = _build_multi_result(
+            pre.root_id, checks, [multiws.git_unreadable_diag().to_dict()] + plugin_diagnostics, started, []
+        )
+        _attach_limits(result, pre.root_config, pre.root_config_valid)
+        return result, exit_code
 
     checks.append({"name": "git", "status": pre.git_status})
     if pre.catalog_status is not None:
@@ -359,8 +399,21 @@ def run(parsed: ParsedArgs, cwd: str, env: dict[str, str]) -> tuple[dict, int]:
         _attach_limits(result, sel.pre.root_config, sel.pre.root_config_valid)
         return result, _exit_code(result["status"])
 
+    git_read_failed = _git_reads_fail(git, cwd, env)
+    if git_read_failed and sel.multi_active:
+        # 複合ワークスペースでは、Gitからリポジトリの状態を読めなければ`SPEC-MULTI-GIT-001`（`blocked`）で止める（`doctor` §6）。
+        # 全体事前検査でGitの境界を確定できない場合と同じく、検査項目`git`を`blocked`にし、ワークスペース固有の検査を行わない。
+        checks.append({"name": "git", "status": "blocked"})
+        diagnostics.append(multiws.git_unreadable_diag().to_dict())
+        result = _build_result(outcome.workspace_id if outcome is not None else None, checks, diagnostics, started)
+        result["workspace"]["path"] = workspace_path
+        assert sel.pre is not None
+        _attach_limits(result, sel.pre.root_config, sel.pre.root_config_valid)
+        return result, _exit_code(result["status"])
+
     result, exit_code = _diagnose_workspace(
-        loc, outcome, git, env, checks, diagnostics, started, catalog_status="passed" if sel.multi_active else None
+        loc, outcome, git, env, checks, diagnostics, started, catalog_status="passed" if sel.multi_active else None,
+        git_read_failed=git_read_failed,
     )
     # 複合ワークスペース内の単独操作の`workspace.path`は、リポジトリのルートからの相対パス（結果・診断・終了コード §2）。
     result["workspace"]["path"] = workspace_path
@@ -375,7 +428,7 @@ def run(parsed: ParsedArgs, cwd: str, env: dict[str, str]) -> tuple[dict, int]:
 def _diagnose_workspace(
     loc: WorkspaceLocation, outcome: config_mod.ConfigOutcome | None, git: gitutil.GitInfo | None,
     env: dict[str, str], checks: list[dict], diagnostics: list[dict], started: int,
-    catalog_status: str | None = None,
+    catalog_status: str | None = None, *, git_read_failed: bool = False,
 ) -> tuple[dict, int]:
     """ワークスペース固有の検査。全体操作ではGitの独立した検査を呼出し側へ任せる。
 
@@ -387,7 +440,7 @@ def _diagnose_workspace(
     checks.append({"name": "workspace", "status": "passed" if workspace_found else "blocked"})
     if not workspace_found:
         diagnostics.append(_workspace_missing_diagnostic())
-        _append_git_check(git, checks, diagnostics)
+        _append_git_check(git, checks, diagnostics, read_failed=git_read_failed)
         result = _build_result(None, checks, diagnostics, started)
         return result, _exit_code(result["status"])
 
@@ -403,7 +456,7 @@ def _diagnose_workspace(
         # `config`の時点で停止。`schema`／`ears`／`command`／`impact`は依存する出力がないため出さない。
         diagnostics.extend(d.to_dict() for d in outcome.diagnostics)
         diagnostics.extend(d.to_dict() for d in outcome.warnings)
-        _append_git_check(git, checks, diagnostics)
+        _append_git_check(git, checks, diagnostics, read_failed=git_read_failed)
         result = _build_result(outcome.workspace_id, checks, diagnostics, started)
         return result, _exit_code(result["status"])
 
@@ -412,7 +465,7 @@ def _diagnose_workspace(
         checks.append({"name": "schema", "status": "blocked"})
         diagnostics.extend(d.to_dict() for d in outcome.diagnostics)
         diagnostics.extend(d.to_dict() for d in outcome.warnings)
-        _append_git_check(git, checks, diagnostics)
+        _append_git_check(git, checks, diagnostics, read_failed=git_read_failed)
         result = _build_result(outcome.workspace_id, checks, diagnostics, started)
         return result, _exit_code(result["status"])
     checks.append({"name": "schema", "status": "passed"})
@@ -422,7 +475,7 @@ def _diagnose_workspace(
         checks.append({"name": "ears", "status": "blocked"})
         diagnostics.extend(d.to_dict() for d in outcome.diagnostics)
         diagnostics.extend(d.to_dict() for d in outcome.warnings)
-        _append_git_check(git, checks, diagnostics)
+        _append_git_check(git, checks, diagnostics, read_failed=git_read_failed)
         result = _build_result(outcome.workspace_id, checks, diagnostics, started)
         return result, _exit_code(result["status"])
     checks.append({"name": "ears", "status": "passed"})
@@ -430,7 +483,7 @@ def _diagnose_workspace(
     assert outcome.stop_stage is None
 
     # 6. git（独立した検査）
-    _append_git_check(git, checks, diagnostics)
+    _append_git_check(git, checks, diagnostics, read_failed=git_read_failed)
 
     # 7. command
     assert outcome.config is not None

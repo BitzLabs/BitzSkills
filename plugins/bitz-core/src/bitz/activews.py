@@ -123,10 +123,8 @@ def current_revision(
 
     if stop.git_boundary_unknown or not (git.available and git.executable):
         return None
-    head_commit = gitutil.resolve_commit(git.executable, cwd, env, "HEAD")
-    if head_commit is None:
-        return None
-    return {"commit": head_commit, "dirty": gitutil.is_dirty(git.executable, cwd, env)}
+    # リポジトリのルート、`HEAD`、作業ツリーの状態を読めなければ`null`（ADR-084の決定3）。
+    return gitutil.operation_revision(git, cwd, env)
 
 
 def save_report(workspace_root: str, workspace_id: str | None, operation: str, result: dict) -> None:

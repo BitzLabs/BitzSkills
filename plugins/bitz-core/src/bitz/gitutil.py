@@ -10,6 +10,7 @@ import selectors
 import shutil
 import subprocess
 import time
+import unicodedata
 from dataclasses import dataclass
 
 MIN_GIT_MAJOR = 2
@@ -113,9 +114,15 @@ def resolve_commit(executable: str, cwd: str, env: dict[str, str], rev: str) -> 
     if proc.returncode != 0:
         return None
     out = proc.stdout.strip()
-    if len(out) != 40:
+    if not is_commit_id(out):
         return None
     return out
+
+
+def is_commit_id(token: str) -> bool:
+    """コミットIDの字句（40桁または64桁の小文字の16進数。SHA-1とSHA-256のリポジトリ。ADR-084の決定5）。"""
+
+    return len(token) in (40, 64) and all(c in "0123456789abcdef" for c in token)
 
 
 def is_dirty(executable: str, cwd: str, env: dict[str, str], *, strict: bool = False) -> bool:
@@ -135,6 +142,24 @@ def is_dirty(executable: str, cwd: str, env: dict[str, str], *, strict: bool = F
             raise GitChangesError(f"git status: 終了コード{proc.returncode}")
         return False
     return bool(proc.stdout.strip())
+
+
+def operation_revision(git: "GitInfo", cwd: str, env: dict[str, str]) -> dict | None:
+    """`context`と`verify`の``revision``（``commit``と``dirty``）。Git不在、コミットのないリポジトリ、リポジトリの外は``None``。
+
+    リポジトリのルート、``HEAD``、作業ツリーの状態をGitから読めない場合も、推測せず``None``とし、診断を返さない
+    （結果・診断・終了コード §2、ADR-084の決定3）。読み方は`check`の:func:`check_revision`と同じ。
+    """
+
+    if not git.available or git.executable is None:
+        return None
+    try:
+        head, _base, dirty = check_revision(git.executable, cwd, env, None)
+    except GitChangesError:
+        return None
+    if head is None:
+        return None
+    return {"commit": head, "dirty": dirty}
 
 
 def check_revision(
@@ -177,6 +202,63 @@ class ChangedPath:
     status: str
     path: str
     old_path: str | None = None
+    #: UTF-8として復号できないパスの、ワークスペースのルートからの相対のバイト列（安全な入出力・互換性 §6、ADR-084の決定1）。
+    #: ``None``でなければ、``path``は:func:`display_path`で表した文字列で、照合と所有の判定には使わない。
+    raw: bytes | None = None
+
+    @property
+    def invalid(self) -> bool:
+        """名前をUTF-8として読めないパスか。"""
+
+        return self.raw is not None
+
+
+def display_path(raw: bytes) -> str:
+    """UTF-8として復号できないパスの表記（安全な入出力・互換性 §6、ADR-084の決定1）。
+
+    復号できないバイトだけを``\\xNN``（小文字の16進数2桁）で表し、正しく復号できる部分はUnicode NFCへ正規化する。
+    NFCは復号できる部分ごとに当て、``\\xNN``の文字とは合成しない。
+    """
+
+    out: list[str] = []
+    rest = raw
+    while rest:
+        try:
+            out.append(unicodedata.normalize("NFC", rest.decode("utf-8")))
+            break
+        except UnicodeDecodeError as exc:
+            out.append(unicodedata.normalize("NFC", rest[: exc.start].decode("utf-8")))
+            out.append("".join(f"\\x{b:02x}" for b in rest[exc.start : exc.end]))
+            rest = rest[exc.end :]
+    return "".join(out)
+
+
+def decode_path(raw: bytes) -> str | None:
+    """Gitのパスのバイト列をUTF-8として復号する。復号できなければ``None``。"""
+
+    try:
+        return raw.decode("utf-8")
+    except UnicodeDecodeError:
+        return None
+
+
+def path_segments(raw: bytes) -> list[str | None]:
+    """パスのセグメントを、UTF-8として復号してNFCにした文字列の列で返す。復号できないセグメントは``None``（どの名前とも一致しない。
+    複合ワークスペース仕様 §5、ADR-086の決定1）。"""
+
+    out: list[str | None] = []
+    for seg in raw.split(b"/"):
+        if not seg:
+            continue
+        text = decode_path(seg)
+        out.append(unicodedata.normalize("NFC", text) if text is not None else None)
+    return out
+
+
+def _run_bytes(argv: list[str], cwd: str, env: dict[str, str]) -> subprocess.CompletedProcess:
+    """出力をバイト列のまま受け取るGitの呼出し（パスの名前をUTF-8として復号できない場合を、呼び出し側が扱う）。"""
+
+    return subprocess.run(argv, cwd=cwd, env=git_env(env), capture_output=True, timeout=30)
 
 
 class GitChangesError(Exception):
@@ -187,28 +269,38 @@ class GitChangesError(Exception):
     """
 
 
-def _parse_name_status_z(output: str) -> list[ChangedPath]:
+def _changed(status: str, raw: bytes) -> ChangedPath:
+    text = decode_path(raw)
+    if text is None:
+        return ChangedPath(status=status, path=display_path(raw), raw=raw)
+    return ChangedPath(status=status, path=text)
+
+
+def _parse_name_status_z(output: bytes) -> list[ChangedPath]:
     """``git diff -z --name-status --no-renames``の出力を解析する（NUL区切り。`quotePath`でパスが化けない）。
 
     名前の変更とコピーを検出しないので、項目はどれも1つのパスを持つ。名前の変更またはコピーの項目（`R`、`C`）、パスのない項目など、
-    形の不正な出力は:class:`GitChangesError`にする（黙って読み飛ばさない）。
+    形の不正な出力は:class:`GitChangesError`にする（黙って読み飛ばさない）。パスの名前をUTF-8として復号できない項目は、
+    形の不正とせず、``raw``を持つ項目にする（安全な入出力・互換性 §6）。
     """
 
-    tokens = output.split("\0")
-    if tokens and tokens[-1] == "":
+    tokens = output.split(b"\0")
+    if tokens and tokens[-1] == b"":
         tokens = tokens[:-1]
     changed: list[ChangedPath] = []
     i = 0
     n = len(tokens)
     while i < n:
         code = tokens[i]
-        if not code or code[0] in ("R", "C") or i + 1 >= n or not tokens[i + 1]:
+        if not code or code[:1] in (b"R", b"C") or i + 1 >= n or not tokens[i + 1]:
             raise GitChangesError("git diff --name-statusの出力の形が不正です")
-        path = tokens[i + 1]
-        if code == "D":
-            changed.append(ChangedPath(status="D", path=path))
+        if code == b"D":
+            status = "D"
+        elif code == b"M":
+            status = "M"
         else:
-            changed.append(ChangedPath(status="M" if code == "M" else "A", path=path))
+            status = "A"
+        changed.append(_changed(status, tokens[i + 1]))
         i += 2
     return changed
 
@@ -223,7 +315,7 @@ def _diff_name_status_z(
     """
 
     try:
-        proc = _run(
+        proc = _run_bytes(
             [executable, "--no-optional-locks", "diff", "-z", "--no-color", "--no-relative", "--no-renames",
              "--no-ext-diff", "--name-status", *extra_args],
             cwd,
@@ -247,7 +339,7 @@ def _ls_files_others_z(
     # `git ls-files`は現在のディレクトリの配下しか列挙しないため、リポジトリのルートで実行する。
     cwd = _toplevel_or_cwd(executable, cwd, env, toplevel)
     try:
-        proc = _run(
+        proc = _run_bytes(
             [
                 executable,
                 "--no-optional-locks",
@@ -268,8 +360,8 @@ def _ls_files_others_z(
         if strict:
             raise GitChangesError(f"git ls-files: 終了コード{proc.returncode}")
         return []
-    tokens = proc.stdout.split("\0")
-    return [ChangedPath(status="A", path=p) for p in tokens if p]
+    tokens = proc.stdout.split(b"\0")
+    return [_changed("A", p) for p in tokens if p]
 
 
 def _toplevel_or_cwd(executable: str, cwd: str, env: dict[str, str], toplevel: str | None = None) -> str:
@@ -304,6 +396,17 @@ def _repo_root_relative_offset(
     workspace_abs = os.path.abspath(workspace_root)
     rel = os.path.relpath(workspace_abs, toplevel_abs)
     return rel.replace(os.sep, "/")
+
+
+def _to_workspace_relative_bytes(path: bytes, offset: str | None) -> bytes | None:
+    """:func:`_to_workspace_relative`のバイト列版（UTF-8として復号できないパス）。ワークスペースのルートの外なら``None``。"""
+
+    if offset is None or offset in (".", ""):
+        return path
+    prefix = os.fsencode(offset.rstrip("/")) + b"/"
+    if path.startswith(prefix):
+        return path[len(prefix) :]
+    return None
 
 
 def _to_workspace_relative(path: str, offset: str | None) -> str | None:
@@ -354,16 +457,24 @@ def collect_changed_paths(
     raw.extend(_ls_files_others_z(executable, cwd, env, strict=True))
 
     changed: list[ChangedPath] = []
-    seen: set[tuple[str, str]] = set()
+    seen: set[tuple[str, str, bytes | None]] = set()
     for c in raw:
-        p = _to_workspace_relative(c.path, offset)
-        if p is None:
-            continue
-        key = (c.status, p)
+        if c.raw is not None:
+            # UTF-8として復号できないパスは、バイト列のままワークスペースのルートからの相対へ写す（安全な入出力・互換性 §6）。
+            rel_raw = _to_workspace_relative_bytes(c.raw, offset)
+            if rel_raw is None:
+                continue
+            entry = ChangedPath(status=c.status, path=display_path(rel_raw), raw=rel_raw)
+        else:
+            p = _to_workspace_relative(c.path, offset)
+            if p is None:
+                continue
+            entry = ChangedPath(status=c.status, path=p)
+        key = (entry.status, entry.path, entry.raw)
         if key in seen:
             continue
         seen.add(key)
-        changed.append(ChangedPath(status=c.status, path=p))
+        changed.append(entry)
 
     return changed
 
@@ -455,8 +566,6 @@ def list_base_spec_blobs(
     return out
 
 
-#: :func:`list_base_config_dirs`が1回の`git ls-tree`へ渡すパスの数の上限（引数列の長さの上限を超えないため）。
-_LS_TREE_PATH_CHUNK = 512
 
 
 def list_base_config_dirs(
@@ -467,15 +576,21 @@ def list_base_config_dirs(
     workspace_root: str,
     dirs: list[str],
     toplevel: str | None = None,
+    *,
+    invalid_out: list[bytes] | None = None,
 ) -> set[str]:
     """``dirs``（ワークスペースのルートからの相対のディレクトリ）のうち、``base_rev``で``<dir>/.spec/bitz.yaml``を
     通常のファイルとして持つものを返す（`check.md §7`の入れ子のワークスペース。ADR-074）。
 
-    基準版のツリーだけを見て、作業ツリーとインデックスは読まない。``git ls-tree``へ候補の設定のパスだけを渡し
-    （`--full-tree`でリポジトリのルートからの相対。`--literal-pathspecs`でパスの`*`などを字句どおりに扱う）、
-    基準版の全体を列挙しない。モード``120000``（シンボリックリンク）と、ブロブでないエントリ（`.spec/bitz.yaml`という名前の
-    ディレクトリ、`gitlink`）は数えない。途中のセグメントがシンボリックリンクのパスは、Gitがツリーをたどらないので現れない。
-    設定の内容は読まない。Gitの呼出しが失敗した場合（起動の失敗、0でない終了コード、出力の形の不正）は、設定を持たないものとせず、
+    基準版のツリーだけを見て、作業ツリーとインデックスは読まない。ワークスペースのルートの配下の基準版の設定のパスの一覧を
+    `git ls-tree -r -z --full-tree`で1回だけ求め（`--literal-pathspecs`）、候補の設定のパスと照合する。モード``120000``（シンボリックリンク）と、
+    ブロブでないエントリ（`.spec/bitz.yaml`という名前のディレクトリ、`gitlink`）は数えない。途中のセグメントがシンボリックリンクのパスは、
+    Gitがツリーをたどらないので現れない。設定の内容は読まない。
+
+    一覧の設定のパスのうち、名前をUTF-8として復号できないものは、ワークスペースのルートからの相対のバイト列を``invalid_out``へ加える
+    （安全な入出力・互換性 §6、ADR-084の決定1。名前が`.spec`のセグメントを含むディレクトリの設定は、入れ子のルートにならないので加えない）。
+
+    Gitの呼出しが失敗した場合（起動の失敗、0でない終了コード、出力の形の不正）は、設定を持たないものとせず、
     :class:`GitChangesError`を送出する（入れ子のワークスペースの判定に使う設定のパスの一覧。`check` §5、ADR-083の決定3）。
     """
 
@@ -484,35 +599,43 @@ def list_base_config_dirs(
     offset = _repo_root_relative_offset(executable, cwd, env, workspace_root, toplevel)
     prefix = "" if offset in (None, ".", "") else offset.rstrip("/") + "/"
     by_repo_path = {f"{prefix}{d}/.spec/bitz.yaml": d for d in dirs}
-    repo_paths = sorted(by_repo_path)
+    pathspec = [prefix.rstrip("/")] if prefix else []
+    try:
+        proc = _run_bytes(
+            [
+                executable, "--no-optional-locks", "--literal-pathspecs",
+                "ls-tree", "-r", "--full-tree", "-z", base_rev, "--", *pathspec,
+            ],
+            cwd,
+            env,
+        )
+    except (OSError, subprocess.SubprocessError, ValueError) as exc:
+        raise GitChangesError(str(exc)) from exc
+    if proc.returncode != 0:
+        raise GitChangesError(f"git ls-tree: 終了コード{proc.returncode}")
     found: set[str] = set()
-    for start in range(0, len(repo_paths), _LS_TREE_PATH_CHUNK):
-        chunk = repo_paths[start : start + _LS_TREE_PATH_CHUNK]
-        try:
-            proc = _run(
-                [
-                    executable, "--no-optional-locks", "--literal-pathspecs",
-                    "ls-tree", "--full-tree", "-z", base_rev, "--", *chunk,
-                ],
-                cwd,
-                env,
-            )
-        except (OSError, subprocess.SubprocessError, ValueError) as exc:
-            raise GitChangesError(str(exc)) from exc
-        if proc.returncode != 0:
-            raise GitChangesError(f"git ls-tree: 終了コード{proc.returncode}")
-        for tok in proc.stdout.split("\0"):
-            if not tok:
-                continue
-            if "\t" not in tok:
-                raise GitChangesError("git ls-treeの出力の形が不正です")
-            meta, path = tok.split("\t", 1)
-            parts = meta.split(" ")
-            if len(parts) < 2 or parts[1] != "blob" or parts[0] == "120000":
-                continue
-            d = by_repo_path.get(path)
+    raw_prefix = os.fsencode(prefix)
+    for tok in proc.stdout.split(b"\0"):
+        if not tok:
+            continue
+        if b"\t" not in tok:
+            raise GitChangesError("git ls-treeの出力の形が不正です")
+        meta, raw_path = tok.split(b"\t", 1)
+        parts = meta.split(b" ")
+        if len(parts) < 2:
+            raise GitChangesError("git ls-treeの出力の形が不正です")
+        if parts[1] != b"blob" or parts[0] == b"120000" or not raw_path.endswith(b"/.spec/bitz.yaml"):
+            continue
+        text = decode_path(raw_path)
+        if text is not None:
+            d = by_repo_path.get(text)
             if d is not None:
                 found.add(d)
+            continue
+        if invalid_out is not None and raw_path.startswith(raw_prefix):
+            rel = raw_path[len(raw_prefix) :]
+            if ".spec" not in path_segments(rel[: -len(b"/.spec/bitz.yaml")]):
+                invalid_out.append(rel)
     return found
 
 
@@ -689,9 +812,21 @@ def _map_to_scope(paths: list[str], offset: str | None) -> list[str]:
     return [mapped for p in paths if (mapped := _to_workspace_relative(p, offset)) is not None]
 
 
+def _map_bytes_to_scope(paths: list[bytes], offset: str | None) -> list[bytes]:
+    """:func:`_map_to_scope`のバイト列版（UTF-8として復号できないパス）。"""
+
+    if offset in (None, ".", ""):
+        return paths
+    return [mapped for p in paths if (mapped := _to_workspace_relative_bytes(p, offset)) is not None]
+
+
+def _is_config_path(raw: bytes) -> bool:
+    return raw == b".spec/bitz.yaml" or raw.endswith(b"/.spec/bitz.yaml")
+
+
 def list_tree_config_paths(
     executable: str, cwd: str, env: dict[str, str], rev: str, workspace_root: str | None = None,
-    toplevel: str | None = None,
+    toplevel: str | None = None, *, invalid_out: list[bytes] | None = None,
 ) -> list[str]:
     """``rev``の時点でGitが認識する``.spec/bitz.yaml``の、複合ワークスペースのルートからの相対パスを返す（`複合ワークスペース仕様 §8`）。
 
@@ -699,42 +834,52 @@ def list_tree_config_paths(
     リポジトリのルートからの相対パスを入れ子のルートからの相対へ写し、ルートの外のパスは返さない（§2.1）。
     シンボリックリンク（モード ``120000``）とGitのサブモジュールの`gitlink`（モード ``160000``）は対象にしない。
 
+    名前をUTF-8として復号できない設定の候補は、戻り値に含めず、複合ワークスペースのルートからの相対のバイト列を``invalid_out``へ加える
+    （呼び出し側が未登録の設定とする。複合ワークスペース仕様 §8、ADR-086の決定2）。
+
     読取りが失敗した場合（Gitの起動の失敗、0でない終了コード、出力の形の不正）は、空の一覧とせず:class:`GitReadError`を送出する
     （複合ワークスペース仕様 §2、ADR-083の`Notes`。呼び出し側の全体事前検査が`SPEC-MULTI-GIT-001`にする）。
     """
 
     try:
-        proc = _run(
+        proc = _run_bytes(
             [executable, "--no-optional-locks", "ls-tree", "--full-tree", "-r", "-z", rev], cwd, env
         )
     except (OSError, subprocess.SubprocessError, ValueError) as exc:
         raise GitReadError(f"git ls-tree: {exc}") from exc
     if proc.returncode != 0:
         raise GitReadError(f"git ls-tree: 終了コード{proc.returncode}")
-    tokens = proc.stdout.split("\0")
-    if tokens and tokens[-1] == "":
+    tokens = proc.stdout.split(b"\0")
+    if tokens and tokens[-1] == b"":
         tokens = tokens[:-1]
     out: list[str] = []
+    invalid: list[bytes] = []
     for tok in tokens:
-        if "\t" not in tok:
+        if b"\t" not in tok:
             raise GitReadError("git ls-treeの出力の形が不正です")
-        meta, path = tok.split("\t", 1)
-        parts = meta.split(" ")
+        meta, raw_path = tok.split(b"\t", 1)
+        parts = meta.split(b" ")
         if len(parts) < 2:
             raise GitReadError("git ls-treeの出力の形が不正です")
         mode, obj_type = parts[0], parts[1]
-        if obj_type != "blob" or mode == "120000":
+        if obj_type != b"blob" or mode == b"120000" or not _is_config_path(raw_path):
             continue
-        if path == ".spec/bitz.yaml" or path.endswith("/.spec/bitz.yaml"):
-            out.append(path)
+        text = decode_path(raw_path)
+        if text is None:
+            invalid.append(raw_path)
+        else:
+            out.append(text)
+    offset = None if workspace_root is None else _repo_root_relative_offset(executable, cwd, env, workspace_root, toplevel)
+    if invalid_out is not None:
+        invalid_out.extend(_map_bytes_to_scope(invalid, offset))
     if workspace_root is None:
         return out
-    return _map_to_scope(out, _repo_root_relative_offset(executable, cwd, env, workspace_root, toplevel))
+    return _map_to_scope(out, offset)
 
 
 def list_working_config_paths(
     executable: str, cwd: str, env: dict[str, str], workspace_root: str | None = None,
-    toplevel: str | None = None,
+    toplevel: str | None = None, *, invalid_out: list[bytes] | None = None,
 ) -> list[str]:
     """現在のスナップショット（作業ツリー）でGitが認識する``.spec/bitz.yaml``の、複合ワークスペースのルートからの相対パスを返す。
 
@@ -745,6 +890,7 @@ def list_working_config_paths(
     作業ツリーでの実在の有無に関わらず返すため、`.spec/bitz.yaml`へ実際に作業ツリーで
     到達できるパスだけへ絞る（複合ワークスペース仕様 §8「作業ツリーに存在する追跡対象またはステージ済みのパス」。
     ファイル移動後の旧パスがインデックス上に残っていても、作業ツリー上は既に存在しないため対象にしない）。
+    名前をUTF-8として復号できない設定の候補は、:func:`list_tree_config_paths`と同じく``invalid_out``へ加える。
 
     追跡対象の一覧と未追跡の一覧のどちらかの読取りが失敗した場合は、空の一覧とせず:class:`GitReadError`を送出する
     （複合ワークスペース仕様 §2、ADR-083の`Notes`）。
@@ -752,34 +898,44 @@ def list_working_config_paths(
 
     root = os.path.abspath(_toplevel_or_cwd(executable, cwd, env, toplevel))
 
-    paths: set[str] = set()
+    raws: set[bytes] = set()
     try:
-        proc = _run(
+        proc = _run_bytes(
             [executable, "--no-optional-locks", "ls-files", "-z", "--full-name"], root, env
         )
     except (OSError, subprocess.SubprocessError, ValueError) as exc:
         raise GitReadError(f"git ls-files: {exc}") from exc
     if proc.returncode != 0:
         raise GitReadError(f"git ls-files: 終了コード{proc.returncode}")
-    for p in proc.stdout.split("\0"):
+    for p in proc.stdout.split(b"\0"):
         if p:
-            paths.add(p)
+            raws.add(p)
     try:
         untracked = _ls_files_others_z(executable, cwd, env, toplevel, strict=True)
     except GitChangesError as exc:
         raise GitReadError(str(exc)) from exc
     for c in untracked:
-        paths.add(c.path)
-    found = sorted(
-        p
-        for p in paths
-        if (p == ".spec/bitz.yaml" or p.endswith("/.spec/bitz.yaml"))
-        and os.path.isfile(os.path.join(root, *p.split("/")))
-        and not os.path.islink(os.path.join(root, *p.split("/")))
-    )
+        raws.add(c.raw if c.raw is not None else c.path.encode("utf-8", "surrogateescape"))
+    root_raw = os.fsencode(root)
+    found: list[str] = []
+    invalid: list[bytes] = []
+    for raw_path in sorted(raws):
+        if not _is_config_path(raw_path):
+            continue
+        full = os.path.join(root_raw, raw_path)
+        if not os.path.isfile(full) or os.path.islink(full):
+            continue
+        text = decode_path(raw_path)
+        if text is None:
+            invalid.append(raw_path)
+        else:
+            found.append(text)
+    offset = None if workspace_root is None else _repo_root_relative_offset(executable, cwd, env, workspace_root, toplevel)
+    if invalid_out is not None:
+        invalid_out.extend(_map_bytes_to_scope(invalid, offset))
     if workspace_root is None:
         return found
-    return _map_to_scope(found, _repo_root_relative_offset(executable, cwd, env, workspace_root, toplevel))
+    return _map_to_scope(found, offset)
 
 
 def list_submodule_paths(
@@ -789,12 +945,13 @@ def list_submodule_paths(
     """作業ツリーのインデックスに`gitlink`（モード ``160000``）として記録された、複合ワークスペースのルートからの相対パスを返す。
 
     ``workspace_root``の扱いは :func:`list_tree_config_paths` と同じ（入れ子の複合ワークスペースのルートからの相対へ写す）。
+    名前をUTF-8として復号できない項目は、診断を返さずに除く（メンバーのパスはUTF-8なので、同じにも上位にもならない。ADR-086の決定3）。
     読取りが失敗した場合（起動の失敗、0でない終了コード、出力の形の不正）は、空の集合とせず:class:`GitReadError`を送出する
     （複合ワークスペース仕様 §2、ADR-083の`Notes`）。
     """
 
     try:
-        proc = _run(
+        proc = _run_bytes(
             [executable, "--no-optional-locks", "ls-files", "-z", "--full-name", "--stage"],
             _toplevel_or_cwd(executable, cwd, env, toplevel),
             env,
@@ -803,17 +960,19 @@ def list_submodule_paths(
         raise GitReadError(f"git ls-files --stage: {exc}") from exc
     if proc.returncode != 0:
         raise GitReadError(f"git ls-files --stage: 終了コード{proc.returncode}")
-    tokens = proc.stdout.split("\0")
     out: set[str] = set()
-    for tok in tokens:
+    for tok in proc.stdout.split(b"\0"):
         if not tok:
             continue
-        if "\t" not in tok:
+        if b"\t" not in tok:
             raise GitReadError("git ls-files --stageの出力の形が不正です")
-        meta, path = tok.split("\t", 1)
-        parts = meta.split(" ")
-        if parts and parts[0] == "160000":
-            out.add(path)
+        meta, raw_path = tok.split(b"\t", 1)
+        parts = meta.split(b" ")
+        if not parts or parts[0] != b"160000":
+            continue
+        text = decode_path(raw_path)
+        if text is not None:
+            out.add(text)
     if workspace_root is None:
         return out
     return set(_map_to_scope(sorted(out), _repo_root_relative_offset(executable, cwd, env, workspace_root, toplevel)))
@@ -822,13 +981,14 @@ def list_submodule_paths(
 def list_worktree_paths(executable: str, cwd: str, env: dict[str, str]) -> set[str]:
     """``git worktree list``が返すすべてのワークツリーの実パス（絶対パス）の集合を返す（自身を含む）。
 
+    名前をUTF-8として復号できないワークツリーのパスは、診断を返さずに除く（ADR-086の決定3）。
     読取りが失敗した場合（起動の失敗、0でない終了コード、出力の形の不正）は、空の集合とせず:class:`GitReadError`を送出する
     （複合ワークスペース仕様 §2、ADR-083の`Notes`）。一覧は少なくとも自身のワークツリーを含むので、`worktree`の行が1つもない出力も
     形の不正とする。
     """
 
     try:
-        proc = _run(
+        proc = _run_bytes(
             [executable, "--no-optional-locks", "worktree", "list", "--porcelain"], cwd, env
         )
     except (OSError, subprocess.SubprocessError, ValueError) as exc:
@@ -836,10 +996,14 @@ def list_worktree_paths(executable: str, cwd: str, env: dict[str, str]) -> set[s
     if proc.returncode != 0:
         raise GitReadError(f"git worktree list: 終了コード{proc.returncode}")
     out: set[str] = set()
+    lines = 0
     for line in proc.stdout.splitlines():
-        if line.startswith("worktree "):
-            out.add(os.path.abspath(line[len("worktree ") :].strip()))
-    if not out:
+        if line.startswith(b"worktree "):
+            lines += 1
+            text = decode_path(line[len(b"worktree ") :].strip())
+            if text is not None:
+                out.add(os.path.abspath(text))
+    if not lines:
         raise GitReadError("git worktree listの出力の形が不正です")
     return out
 

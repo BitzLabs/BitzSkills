@@ -566,11 +566,8 @@ def _run(parsed: ParsedArgs, cwd: str, env: dict[str, str], sink: dict) -> tuple
 
     multi_active = multi_pre is not None and multi_pre.ok
 
-    revision: dict | None = None
-    if git.available and git.executable:
-        head_commit = gitutil.resolve_commit(git.executable, cwd, env, "HEAD")
-        if head_commit is not None:
-            revision = {"commit": head_commit, "dirty": gitutil.is_dirty(git.executable, cwd, env)}
+    # リポジトリのルート、`HEAD`、作業ツリーの状態を読めなければ`null`（ADR-084の決定3）。
+    revision: dict | None = gitutil.operation_revision(git, cwd, env)
 
     if loc.config_path is None or outcome is None:
         # 設定ファイルがない（診断レジストリ`WORKSPACE-CONFIG-MISSING`。発生元は`environment`）。
