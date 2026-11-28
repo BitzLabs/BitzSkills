@@ -12,6 +12,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import os
 import shutil
 import subprocess
@@ -270,6 +271,7 @@ class _FailingRun:
         self.predicate = predicate
         self.outcome = outcome
         self.real = gitutil._run
+        self.real_bytes = gitutil._run_bytes
         self.hits = 0
 
     def __call__(self, argv, cwd, env):
@@ -279,6 +281,26 @@ class _FailingRun:
                 raise self.outcome
             return subprocess.CompletedProcess(argv, self.outcome[0], stdout=self.outcome[1], stderr="")
         return self.real(argv, cwd, env)
+
+    def run_bytes(self, argv, cwd, env):
+        """出力をバイト列で受け取る呼出し（``gitutil._run_bytes``）。差し替えた標準出力をバイト列にする。"""
+
+        if self.predicate(argv):
+            self.hits += 1
+            if isinstance(self.outcome, BaseException):
+                raise self.outcome
+            code, stdout = getattr(self, "outcome", (128, ""))
+            data = stdout.encode("utf-8", "surrogateescape") if isinstance(stdout, str) else stdout
+            return subprocess.CompletedProcess(argv, code, stdout=data, stderr=b"")
+        return self.real_bytes(argv, cwd, env)
+
+    def patch(self):
+        """``gitutil._run``と``gitutil._run_bytes``の両方を差し替える。"""
+
+        stack = contextlib.ExitStack()
+        stack.enter_context(mock.patch.object(gitutil, "_run", self))
+        stack.enter_context(mock.patch.object(gitutil, "_run_bytes", self.run_bytes))
+        return stack
 
 
 def _is_cached_diff(argv):
@@ -294,7 +316,8 @@ def _is_untracked(argv):
 
 
 def _is_config_dirs(argv):
-    return "ls-tree" in argv and "-r" not in argv
+    # 入れ子の判定に使う基準版の設定のパスの一覧（`list_base_config_dirs`の`git --literal-pathspecs ls-tree -r`）。
+    return "ls-tree" in argv and "--literal-pathspecs" in argv
 
 
 class ReadFailureTests(_Repo):
@@ -328,7 +351,7 @@ class ReadFailureTests(_Repo):
             for argv in (("--base", "HEAD"), ("--full", "--base", "HEAD"), ("REQ-001", "--base", "HEAD")):
                 with self.subTest(case=name, argv=argv):
                     fake = _FailingRun(predicate, outcome)
-                    with mock.patch.object(gitutil, "_run", fake):
+                    with fake.patch():
                         result, code = self.run_check(*argv)
                     self.assertGreater(fake.hits, 0)
                     self.assert_blocked(result, code, CHANGES)
@@ -343,7 +366,7 @@ class ReadFailureTests(_Repo):
         for name, predicate in (("changes", _is_worktree_diff), ("config dirs", _is_config_dirs)):
             with self.subTest(case=name):
                 fake = _FailingRun(predicate, (128, ""))
-                with mock.patch.object(gitutil, "_run", fake):
+                with fake.patch():
                     result, code = self.run_check("TASK-001", "--base", "HEAD")
                 self.assertGreater(fake.hits, 0)
                 self.assert_blocked(result, code, CHANGES)
@@ -351,7 +374,7 @@ class ReadFailureTests(_Repo):
     def test_config_dirs_malformed_output_raises(self):
         self.build()
         fake = _FailingRun(_is_config_dirs, (0, "壊れた出力\0"))
-        with mock.patch.object(gitutil, "_run", fake), self.assertRaises(gitutil.GitChangesError):
+        with fake.patch(), self.assertRaises(gitutil.GitChangesError):
             gitutil.list_base_config_dirs("git", str(self.root), self.env, "HEAD", str(self.root), ["src"])
 
     def test_base_spec_listing_failure_is_git_base(self):
@@ -391,7 +414,7 @@ class MultiWorkspaceReadFailureTests(_Repo):
     def test_single_operation_in_a_member(self):
         self.build()
         fake = _FailingRun(_is_worktree_diff, (128, ""))
-        with mock.patch.object(gitutil, "_run", fake):
+        with fake.patch():
             result, code = self.run_check("--base", "HEAD", cwd=self.root / "apps/web")
         self.assertGreater(fake.hits, 0)
         self.assertEqual([d["code"] for d in result["diagnostics"]], [MULTI_GIT])
@@ -402,7 +425,7 @@ class MultiWorkspaceReadFailureTests(_Repo):
     def test_all_workspaces(self):
         self.build()
         fake = _FailingRun(_is_worktree_diff, (128, ""))
-        with mock.patch.object(gitutil, "_run", fake):
+        with fake.patch():
             result, code = self.run_check("--all-workspaces", "--base", "HEAD")
         self.assertGreater(fake.hits, 0)
         self.assertEqual([d["code"] for d in result["diagnostics"]], [MULTI_GIT])

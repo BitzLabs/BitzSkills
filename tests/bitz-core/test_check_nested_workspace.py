@@ -586,7 +586,8 @@ class NestedWorkspacePerformanceTests(unittest.TestCase):
             self.assertLessEqual(len(calls), 10)
 
     def test_base_lookup_is_batched(self):
-        # 作業ツリーで決まらない候補が多くても、基準版の問い合わせは分割した少数の`git ls-tree`で済ませる。
+        # 作業ツリーで決まらない候補が多くても、基準版の問い合わせは、設定のパスの一覧を求める1回の`git ls-tree -r`で済ませる
+        # （ADR-084の決定1。一覧の名前をUTF-8として読めないパスを診断するため、候補ごとの問い合わせから改めた）。
         with tempfile.TemporaryDirectory() as root:
             _init_repo(root)
             _outer_workspace(root)
@@ -599,7 +600,7 @@ class NestedWorkspacePerformanceTests(unittest.TestCase):
                 ["git", "rev-parse", "HEAD"], cwd=root, check=True, capture_output=True, text=True
             ).stdout.strip()
 
-            real_run = gitutil._run
+            real_run = gitutil._run_bytes
             ls_tree_calls: list[list[str]] = []
 
             def _spy(argv, cwd, env):
@@ -608,24 +609,23 @@ class NestedWorkspacePerformanceTests(unittest.TestCase):
                 return real_run(argv, cwd, env)
 
             started = time.monotonic()
-            with mock.patch.object(gitutil, "_run", side_effect=_spy):
+            with mock.patch.object(gitutil, "_run_bytes", side_effect=_spy):
                 nested = check_mod._nested_workspace_roots(paths, "git", root, dict(os.environ), base, root)
             elapsed = time.monotonic() - started
             self.assertEqual(nested, {})
-            # 変更集合を渡さなければ、候補のディレクトリは`many`と1200個の`many/dNNNN`と1200個のファイル自身で2401個。512個ずつで5回。
-            self.assertEqual(len(ls_tree_calls), 5)
+            # 変更集合を渡さなければ、候補のディレクトリは`many`と1200個の`many/dNNNN`と1200個のファイル自身で2401個。一覧は1回で求める。
+            self.assertEqual(len(ls_tree_calls), 1)
             self.assertLess(elapsed, 20.0)
 
-            # 変更集合の真の祖先だけを渡すと、ファイル自身は基準版で調べず、`many`と1200個の`many/dNNNN`の1201個。512個ずつで3回。
+            # 変更集合の真の祖先だけを渡しても、基準版の一覧は1回で求める。
             ls_tree_calls.clear()
             parents = check_mod._changed_parent_dirs([gitutil.ChangedPath(status="A", path=p) for p in paths])
-            with mock.patch.object(gitutil, "_run", side_effect=_spy):
+            with mock.patch.object(gitutil, "_run_bytes", side_effect=_spy):
                 nested = check_mod._nested_workspace_roots(
                     paths, "git", root, dict(os.environ), base, root, parents
                 )
             self.assertEqual(nested, {})
-            self.assertEqual(len(ls_tree_calls), 3)
-            self.assertEqual(sum(len(c) - c.index("--") - 1 for c in ls_tree_calls), 1201)
+            self.assertEqual(len(ls_tree_calls), 1)
 
 
 class ReservedSpecEntriesTests(unittest.TestCase):
