@@ -122,6 +122,10 @@ earsAi: "1.0"
 検査項目`git`は、Gitの利用可否と版に加えて、`check`と同じGitの読取り（リポジトリのルート、`HEAD`の解決、作業ツリーの状態）を確かめる
 （[ADR-084](../../02.設計書/10_決定記録/ADR-084_Gitの読取りの既知の問題を解消し、SHA-256のリポジトリに対応する.md)）。失敗した場合は、単一ワークスペースでは診断`SPEC-DOCTOR-GIT-001`（`warning`。診断レジストリ`DOCTOR-GIT-READ`）とし、検査項目`git`を`warning`にする。
 複合ワークスペースでは`SPEC-MULTI-GIT-001`（`blocked`）とする。コミットのないリポジトリとリポジトリの外は、失敗としない（[`check` §5](02_check.md#5-git基準版と変更集合)と同じ判定）。
+複合ワークスペース（単独の`doctor`と`--all-workspaces`）でGitの読取りに失敗した場合は、Gitの境界を確定できない場合として、Git不在と同じ形で止める。
+検査項目`git`を`blocked`にし、検査項目`catalog`を置かず、`workspaces: []`とする。全体事前検査の一覧の読取りの失敗
+（[ADR-083](../../02.設計書/10_決定記録/ADR-083_変更集合をGitの名前の変更の検出なしに求め、Gitの読取りの失敗をblockedにする.md)）は、この形にしない
+（[ADR-087](../../02.設計書/10_決定記録/ADR-087_入れ子の判定の設定の一覧のUTF-8でないパスを除き、Gitの読取りの失敗のdoctorの形を定める.md)）。
 
 ## 7. 結果
 
@@ -194,7 +198,7 @@ earsAi: "1.0"
 | `SPEC-DOCTOR-CAPABILITY-001` | `blocked` | 対応機能が不足（要求した対応機能をCoreが公開しない。§4.1） |
 | `SPEC-DOCTOR-WORKSPACE-001` | `blocked` | `.spec/bitz.yaml`が不在 |
 | `SPEC-DOCTOR-EARS-001` | `blocked` | EARS-AIのメジャーバージョンが非互換 |
-| `SPEC-DOCTOR-GIT-001` | `passed_with_warnings` | Git不在 |
+| `SPEC-DOCTOR-GIT-001` | `passed_with_warnings` | Git不在、またはGitの読取りの失敗（§6。ADR-087） |
 | `SPEC-DOCTOR-COMMAND-001` | `blocked` | コマンドの実行ファイルまたは作業ディレクトリを解決できない（途中または末端がシンボリックリンクの作業ディレクトリを含む） |
 | `SPEC-MULTI-DEPENDENCY-001` | `blocked` | 先行する別の単位の出力の不足でワークスペース固有の検査項目を実行できない |
 
