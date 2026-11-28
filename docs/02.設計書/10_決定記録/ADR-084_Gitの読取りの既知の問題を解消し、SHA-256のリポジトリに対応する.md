@@ -77,6 +77,8 @@ relations:
 - 本ADRは、ADR-048の決定4とADR-080の決定1（準備の入力）を部分改訂し、`setup.objectFormat`を加える。そのほかの決定は変えない。
 - Decisionの1の全体事前検査への適用は、[ADR-086](ADR-086_複合ワークスペースでUTF-8でないパスの名前の診断の置き場と、設定の候補の扱いを定める.md)で部分改訂した
   （設定の候補は未登録の設定とし、submoduleとworktreeの一覧では診断しない）。複合ワークスペースの`check`での診断の置き場も、ADR-086で定めた。
+- Decisionの1の入れ子の判定の設定のパスの一覧への適用は、[ADR-087](ADR-087_入れ子の判定の設定の一覧のUTF-8でないパスを除き、Gitの読取りの失敗のdoctorの形を定める.md)で部分改訂した
+  （診断せずに除く）。Decisionの4の`DOCTOR-GIT-READ`の`suggestedAction`と、複合ワークスペースの`doctor`の形も、ADR-087で定めた。
 
 ## Revision History
 
@@ -85,3 +87,4 @@ relations:
 | 2026-11-23 | 起票（`proposed`） | ADR-083 |
 | 2026-11-23 | 利用者の承認により`accepted`へ変更（文言を含む） | — |
 | 2026-11-28 | Decisionの1を部分改訂 | ADR-086 |
+| 2026-11-28 | Decisionの1を部分改訂し、Decisionの4を補う | ADR-087 |
