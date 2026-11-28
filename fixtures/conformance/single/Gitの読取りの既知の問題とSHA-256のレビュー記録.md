@@ -107,3 +107,30 @@
 - 解釈を含む点（期待値に影響しないと判断した）: `MULTI-075-01`〜`03`の未追跡のファイルは、名前が`.spec/bitz.yaml`で終わらないので、設定の候補の一覧に入らないとした。
   `SINGLE-192-02`の設定のパスは、基準版と作業ツリーの両方の一覧に現れるが、1つの元の原因なので診断を1件とした（診断レジストリ §2）。
 - `setup.objectFormat`は`setup.git: true`を要する（ADR-086の決定4）。前の節で解釈としてスキーマとharnessで拒否していた扱いが、仕様と一致した。
+
+## 2026-11-28の追加（独立した検収の指摘。ADR-051の追加）
+
+独立した検収の指摘により、次を加えた。期待値の根拠は、安全な入出力・互換性 §6（`b1b5d1ce`で単独の`check`の範囲の1文を足した）、`check` §5〜§7・§9、複合ワークスペース仕様 §2・§5・§8である。
+
+| ID | 入力 | 操作 | 期待 |
+|---|---|---|---|
+| SINGLE-192-03 | `SINGLE-192-01`の名前をステージする（基準版とインデックスの差分） | `check --base HEAD` | `SINGLE-192-01`と同じ |
+| SINGLE-192-04 | 名前を基準版にコミットし、作業ツリーで`notes`を削除する（インデックスと作業ツリーの差分） | 同上 | `SINGLE-192-01`と同じ |
+| SINGLE-192-05 | TASK-001（`changes: [src/]`）と、変更許可パスの外の未追跡の`docs/<0xff>.txt` | `check TASK-001 --base HEAD` | `failed`／1。`SPEC-PATH-INVALID-001`だけ（一覧から除くので`SPEC-TASK-BOUNDARY-001`を返さない） |
+| SINGLE-192-06 | `SINGLE-192-01`の入力 | `check --full --base HEAD` | `failed`／1。同じ診断、`scope: full` |
+| SINGLE-192-07 | 同上 | `check REQ-001 --base HEAD` | `failed`／1。同じ診断、`scope: selected` |
+| SINGLE-192-08 | 名前のバイト列が`notes/caf` `c3 a9` `ff` `.txt` | `check --base HEAD` | `failed`／1。`source.path`は`notes/café\xff.txt`（éはそのまま） |
+| MULTI-074-04 | 基準版のルートの設定がマッピングでないYAML（最上位がシーケンス） | `check --all-workspaces --base HEAD` | `MULTI-074-01`と同じ |
+| MULTI-074-05 | 基準版のルートの設定のパスがディレクトリ | 同上 | `MULTI-074-01`と同じ |
+| MULTI-075-06 | UTF-8でない名前の設定の候補が基準版のスナップショットにだけある | 同上 | `MULTI-075-04`と同じ（`blocked`／2） |
+| MULTI-075-07 | `apps/web`で、`api`の配下の未追跡の`services/api/notes/<0xff>.txt` | `check --base HEAD` | `passed`／0。診断なし、`selection`は0・0・0 |
+| MULTI-075-08 | `apps/web`で、ルートの未追跡の`notes/<0xff>.txt` | 同上 | `passed`／0。`MULTI-075-07`と同じ |
+| MULTI-075-09 | `apps/web`で、`web`の配下の未追跡の`apps/web/notes/<0xff>.txt` | 同上 | `failed`／1。`source`は`{file, web, notes/\xff.txt}`、`selection`は1・0・1 |
+
+- harnessは、`toBytes`の準備でファイルシステムの名前の符号化がUTF-8であることを確かめ、そうでなければ準備の誤りとする（適合fixture仕様 §3.1の1.5）。UTF-8の環境での準備の結果は変わらない。
+  参照harnessの使われない40桁のパターン（`COMMIT_PATTERN`）を除いた。
+- 解釈を含む点（期待値は規範文から導いた）:
+  - `MULTI-075-07`・`08`の`selection`は、複合ワークスペースの単独の`check`が作業ワークスペースの所有する変更されたパスだけを出発点にする（`check` §6）ことと、既存の`MULTI-037-23`
+    （作業ワークスペースの配下の2件だけを数える）に倣い、0件とした。安全な入出力・互換性 §6の「件数に数える」は、作業ワークスペースの変更集合の中の名前に当てると読んだ。
+  - `SINGLE-192-04`の名前は、基準版の木構造とインデックスと作業ツリーの差分に現れるが、1つの元の原因なので診断を1件とした（診断レジストリ §2）。
+  - `SINGLE-192-08`のéは合成済みの文字（U+00E9、NFC）で、正規化の前後で変わらない。

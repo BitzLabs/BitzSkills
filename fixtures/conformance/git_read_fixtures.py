@@ -24,6 +24,11 @@
 | `MULTI-075-05` | 同じ入力 | `doctor --all-workspaces` | `blocked`／2。同じ1件、検査項目`catalog`は`blocked` |
 | `SINGLE-192-02` | 基準版にコミットした入れ子の設定`sandbox/\\xff/.spec/bitz.yaml`。TASKの`changes`の中のコードを変える | `check TASK-001 --base HEAD` | `failed`／1。入れ子の判定に使う設定のパスの一覧のUTF-8でないパスを、`SPEC-PATH-INVALID-001`の1件として返して続ける（ADR-074、ADR-086の決定2） |
 
+検収の指摘による追加（2026-11-28。`git_read_fixtures.EXTRA`）: ステージした名前（`SINGLE-192-03`）、作業ツリーで削除した名前（`04`）、
+TASK境界（`05`）、`--full`（`06`）、明示対象（`07`）、正しいマルチバイトの文字と復号できないバイトが混ざる名前（`08`）、マッピングでない
+リビジョンのルートの設定（`MULTI-074-04`）とディレクトリ（`05`）、基準版にだけある設定の候補（`MULTI-075-06`）、メンバーでの単独の`check`で
+ほかのワークスペース（`MULTI-075-07`の`api`、`08`のルート）と作業ワークスペース（`09`）が所有するパス（安全な入出力・互換性 §6、ADR-086の`Notes`）。
+
 submoduleとworktreeのUTF-8でないパス（決定3）は、準備の処理`submodule`と`worktree`の`path`がJSONの文字列で、`setup.materialize`はGitの準備の前に行うので、作れない（報告の対象）。
 """
 import copy
@@ -130,6 +135,80 @@ CASES.update({
         argv=["check", "TASK-001", "--base", "HEAD", "--format", "json"],
         description="入れ子のワークスペースの判定に使う設定のパスの名前がUTF-8でなければ、そのパスを診断して続ける"),
 })
+# --- 検収の指摘による追加（2026-11-28） ---
+NOTE_HEX = NON_UTF8.hex()
+SINGLE_UNTRACKED = {"git": True, "materialize": [{"from": PLACEHOLDER, "toBytes": NOTE_HEX}],
+                    "baseCommit": {"message": "base", "paths": [".spec"]}, "operations": []}
+MIXED = "notes/caf\u00e9".encode() + b"\xff.txt"
+MIXED_TEXT = "notes/caf\u00e9\\xff.txt"
+
+
+def single(setup_, argv, description, result, raw=NON_UTF8, text=NON_UTF8_TEXT, tracked=False, repo=None, placeholder=PLACEHOLDER):
+    return dict(repo=repo or {CONFIG_PATH: CONFIG, REQ_PATH: req(), PLACEHOLDER: b"# not UTF-8 name\n"}, changes={},
+                setup=setup_, argv=argv, description=description, raw=raw, text=text, tracked=tracked,
+                placeholder=placeholder, result=result)
+
+
+CASES.update({
+    "SINGLE-192-03": single({**SINGLE_UNTRACKED, "operations": [{"op": "stage", "paths": ["notes"]}]},
+                            ["check", "--base", "HEAD", "--format", "json"],
+                            "ステージした（基準版とインデックスの差分の）UTF-8でない名前も、そのパスを診断し、所有されないパスとして数える", "changed",
+                            tracked=True),
+    "SINGLE-192-04": single({**SINGLE_UNTRACKED, "baseCommit": {"message": "base", "paths": ["."]}, "operations": [{"op": "delete", "path": "notes"}]},
+                            ["check", "--base", "HEAD", "--format", "json"],
+                            "作業ツリーで削除した（インデックスと作業ツリーの差分の）UTF-8でない名前も、そのパスを診断し、所有されないパスとして数える", "changed",
+                            tracked=True),
+    "SINGLE-192-05": single({"git": True, "materialize": [{"from": "tmp/x.txt", "toBytes": b"docs/\xff.txt".hex()}],
+                             "baseCommit": {"message": "base", "paths": [".spec", "src"]}, "operations": []},
+                            ["check", "TASK-001", "--base", "HEAD", "--format", "json"],
+                            "TASKの変更許可パスの外のUTF-8でない名前は一覧から除くので、境界の外の変更とせず、その名前の診断だけを返す", "task",
+                            raw=b"docs/\xff.txt", text="docs/\\xff.txt", repo={**BASE_TASK, "tmp/x.txt": b"# not UTF-8 name\n"},
+                            placeholder="tmp/x.txt"),
+    "SINGLE-192-06": single(SINGLE_UNTRACKED, ["check", "--full", "--base", "HEAD", "--format", "json"],
+                            "--fullでも変更集合を求め、未追跡のUTF-8でない名前を診断する", "full"),
+    "SINGLE-192-07": single(SINGLE_UNTRACKED, ["check", "REQ-001", "--base", "HEAD", "--format", "json"],
+                            "明示対象のcheckでも変更集合を求め、未追跡のUTF-8でない名前を診断する", "selected"),
+    "SINGLE-192-08": single({**SINGLE_UNTRACKED, "materialize": [{"from": PLACEHOLDER, "toBytes": MIXED.hex()}]},
+                            ["check", "--base", "HEAD", "--format", "json"],
+                            "正しいマルチバイトの文字と復号できないバイトが混ざる名前は、復号できないバイトだけを\\xNNで表す", "changed",
+                            raw=MIXED, text=MIXED_TEXT),
+})
+NOT_MAPPING_ROOT_CONFIG = b"- schemaVersion\n- workspace\n"
+CASES.update({
+    "MULTI-074-04": dict(CASES["MULTI-074-01"], repo={**MULTI_REPO, CONFIG_PATH: NOT_MAPPING_ROOT_CONFIG},
+                         description="比べるリビジョンのルートの設定がYAMLとして正しくてもマッピングでなければ、全体事前検査の不適合にする"),
+    "MULTI-074-05": dict(repo={**{key: value for key, value in MULTI_REPO.items() if key != CONFIG_PATH}, CONFIG_PATH + "/x.yaml": ROOT_CONFIG},
+                         changes={"root.yaml": ROOT_CONFIG},
+                         setup={"git": True, "baseCommit": {"message": "base", "paths": ["."]},
+                                "operations": [{"op": "delete", "path": CONFIG_PATH},
+                                               {"op": "create", "path": CONFIG_PATH, "source": "changes/root.yaml"}]},
+                         argv=["check", "--all-workspaces", "--base", "HEAD", "--format", "json"],
+                         description="比べるリビジョンのルートの設定のパスがディレクトリなら、通常のファイルでないので全体事前検査の不適合にする"),
+    "MULTI-075-06": dict(untracked_multi("tmp/bitz.yaml", b"tools/\xff/.spec/bitz.yaml"), text="tools/\\xff/.spec/bitz.yaml",
+                         description="基準版のスナップショットにだけあるUTF-8でない名前の設定の候補も、未登録の設定として全体事前検査を止める"),
+})
+CASES["MULTI-075-06"]["setup"] = {**CASES["MULTI-075-06"]["setup"], "baseCommit": {"message": "base", "paths": ["."]},
+                                  "operations": [{"op": "delete", "path": "tools"}]}
+CASES["MULTI-075-06"]["tracked"] = True
+
+
+def member_check(placeholder, raw, text, owned, description):
+    case_ = untracked_multi(placeholder, raw)
+    case_.update(argv=["check", "--base", "HEAD", "--format", "json"], cwd=WEB, text=text, owned=owned, description=description)
+    return case_
+
+
+CASES.update({
+    "MULTI-075-07": member_check("tmp/api-note.txt", f"{API}/notes/".encode() + b"\xff.txt", None, False,
+                                 "メンバーでの単独のcheckは、ほかのメンバーが所有するUTF-8でない名前を診断せずに除き、件数にも数えない"),
+    "MULTI-075-08": member_check("tmp/root-note.txt", b"notes/\xff.txt", None, False,
+                                 "メンバーでの単独のcheckは、ルートワークスペースが所有するUTF-8でない名前を診断せずに除き、件数にも数えない"),
+    "MULTI-075-09": member_check("tmp/web-note.txt", f"{WEB}/notes/".encode() + b"\xff.txt", "notes/\\xff.txt", True,
+                                 "メンバーでの単独のcheckは、作業ワークスペースが所有するUTF-8でない名前を、そのルートからのパスで診断する"),
+})
+EXTRA = ("SINGLE-192-03", "SINGLE-192-04", "SINGLE-192-05", "SINGLE-192-06", "SINGLE-192-07", "SINGLE-192-08",
+         "MULTI-074-04", "MULTI-074-05", "MULTI-075-06", "MULTI-075-07", "MULTI-075-08", "MULTI-075-09")
+
 # 各ワークスペースの完全検査の件数（`MULTI-071-01`のcorpus。ルートの`platform`は仕様文書を持たない）。
 MULTI_WORKSPACES = (("platform", ".", 0, 0), ("api", API, 1, 1), ("web", WEB, 1, 1))
 
@@ -144,15 +223,42 @@ def operation(identifier):
 
 def reviewed_manifest(identifier):
     case_ = CASES[identifier]
-    status = "blocked" if identifier in {"MULTI-075-04", "MULTI-075-05"} else "failed"
+    status = ("blocked" if identifier in {"MULTI-075-04", "MULTI-075-05", "MULTI-075-06"}
+              else "passed" if identifier in {"MULTI-075-07", "MULTI-075-08"} else "failed")
+    exit_code = {"blocked": 2, "passed": 0, "failed": 1}[status]
     return {"fixtureId": identifier, "description": case_["description"], "setup": copy.deepcopy(case_["setup"]),
-            "invocation": {"runner": "bitz", "cwd": ".", "argv": list(case_["argv"]), "env": {}},
-            "expect": {"status": status, "exitCode": 2 if status == "blocked" else 1, "stdout": "json",
+            "invocation": {"runner": "bitz", "cwd": case_.get("cwd", "."), "argv": list(case_["argv"]), "env": {}},
+            "expect": {"status": status, "exitCode": exit_code, "stdout": "json",
                        "resultFile": f"expected/{operation(identifier)}.json", "reportFileCount": 0}}
 
 
 def reviewed_result(identifier):
     case_ = CASES[identifier]
+    revision = {"base": COMMIT, "commit": COMMIT, "dirty": True}
+    if case_.get("result") in {"changed", "full", "selected", "task"}:
+        result = {"schemaVersion": "1.0", "operation": "check", "status": "failed",
+                  "scope": {"changed": "changed", "full": "full", "selected": "selected", "task": "selected"}[case_["result"]],
+                  "workspace": {"id": "root", "path": "."}, "revision": revision}
+        if case_["result"] == "changed":
+            # UTF-8でない名前は、どの逆索引にも該当しないパスとして数える（安全な入出力・互換性 §6、`check` §9）。
+            result["selection"] = {"changedPathCount": 1, "targetDocumentCount": 0, "excludedCodeTestPathCount": 1}
+        elif case_["result"] == "task":
+            result.update(checkedDocumentCount=1, checkedStatementCount=0)
+        else:
+            result.update(checkedDocumentCount=1, checkedStatementCount=1)
+        result.update(durationMs=0, diagnostics=[path_diagnostic("root", case_["text"])])
+        return result
+    if identifier in {"MULTI-075-07", "MULTI-075-08", "MULTI-075-09"}:
+        # 複合ワークスペースの単独の`check`は、作業ワークスペースが所有する変更されたパスだけを数える（`check` §6、`MULTI-037-23`）。
+        owned = case_["owned"]
+        return {"schemaVersion": "1.0", "operation": "check", "status": "failed" if owned else "passed", "scope": "changed",
+                "workspace": {"id": "web", "path": WEB}, "revision": revision,
+                "selection": {"changedPathCount": 1 if owned else 0, "targetDocumentCount": 0, "excludedCodeTestPathCount": 1 if owned else 0},
+                "durationMs": 0, "diagnostics": [path_diagnostic("web", case_["text"])] if owned else []}
+    if identifier == "MULTI-075-06":
+        identifier = "MULTI-075-04"
+    if identifier in {"MULTI-074-04", "MULTI-074-05"}:
+        identifier = "MULTI-074-01"
     if identifier in {"MULTI-075-01", "MULTI-075-02", "MULTI-075-03"}:
         workspaces = []
         for workspace_id, path, documents, statements in MULTI_WORKSPACES:
@@ -244,12 +350,26 @@ def inspect(repository, identifier):
     status = git(repository, "status", "--porcelain=v1", "--untracked-files=all").decode()
     case_ = CASES[identifier]
     if "raw" in case_ and identifier != "SINGLE-192-01":
+        try:
+            case_["raw"].decode("utf-8")
+        except UnicodeDecodeError:
+            pass
+        else:
+            raise ValueError("名前がUTF-8として読めます")
         raw = case_["raw"]
-        if not os.path.lexists(os.path.join(os.fsencode(repository), raw)) or (repository / case_["placeholder"]).exists():
-            raise ValueError("UTF-8でない名前の入力がレビュー済みの位置にありません")
-        tracked = raw in git(repository, "ls-files", "-z").split(b"\0")
-        if tracked != (identifier == "SINGLE-192-02"):
-            raise ValueError("UTF-8でない名前の入力の追跡の状態がレビュー済みの形と異なります")
+        if (repository / case_["placeholder"]).exists():
+            raise ValueError("付け替える前の名前が残っています")
+        head = raw in git(repository, "ls-tree", "-r", "-z", "--name-only", "HEAD").split(b"\0")
+        index = raw in git(repository, "ls-files", "-z").split(b"\0")
+        present = os.path.lexists(os.path.join(os.fsencode(repository), raw))
+        expected = {"SINGLE-192-02": (True, True, True), "SINGLE-192-03": (False, True, True), "SINGLE-192-04": (True, True, False),
+                    "MULTI-075-06": (True, True, False)}.get(identifier, (False, False, True))
+        if (head, index, present) != expected:
+            raise ValueError("UTF-8でない名前の入力の基準版、インデックス、作業ツリーの状態がレビュー済みの形と異なります")
+        if identifier in {"SINGLE-192-03", "SINGLE-192-04", "MULTI-075-06"}:
+            if status.count("\n") != 1 or status[:2] not in {"A ", " D"}:
+                raise ValueError("変更がUTF-8でない名前の1件だけではありません")
+            return
         if identifier == "SINGLE-192-02":
             if status != " M src/inside.py\n":
                 raise ValueError("変更がTASKのchangesの中のコードだけではありません")
@@ -269,7 +389,13 @@ def inspect(repository, identifier):
         return
     listing = git(repository, "ls-tree", "HEAD", CONFIG_PATH).decode().split()
     mode = listing[0] if listing else None
-    if identifier == "MULTI-074-03":
+    if identifier == "MULTI-074-04":
+        if mode != "100644" or git(repository, "show", f"HEAD:{CONFIG_PATH}") != NOT_MAPPING_ROOT_CONFIG:
+            raise ValueError("比べるリビジョンのルートの設定がマッピングでないYAMLではありません")
+    elif identifier == "MULTI-074-05":
+        if mode != "040000":
+            raise ValueError("比べるリビジョンのルートの設定のパスがディレクトリではありません")
+    elif identifier == "MULTI-074-03":
         if mode != "120000" or git(repository, "show", f"HEAD:{CONFIG_PATH}").decode() != LINK_TARGET:
             raise ValueError("比べるリビジョンのルートの設定がシンボリックリンクではありません")
     elif mode != "100644" or git(repository, "show", f"HEAD:{CONFIG_PATH}") != BROKEN_ROOT_CONFIG:

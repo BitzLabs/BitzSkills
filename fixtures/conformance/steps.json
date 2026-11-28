@@ -488,7 +488,13 @@
         "SINGLE-191-04",
         "SINGLE-191-05",
         "SINGLE-192-01",
-        "SINGLE-192-02"
+        "SINGLE-192-02",
+        "SINGLE-192-03",
+        "SINGLE-192-04",
+        "SINGLE-192-05",
+        "SINGLE-192-06",
+        "SINGLE-192-07",
+        "SINGLE-192-08"
       ]
     },
     {
@@ -1016,11 +1022,17 @@
         "MULTI-074-01",
         "MULTI-074-02",
         "MULTI-074-03",
+        "MULTI-074-04",
+        "MULTI-074-05",
         "MULTI-075-01",
         "MULTI-075-02",
         "MULTI-075-03",
         "MULTI-075-04",
-        "MULTI-075-05"
+        "MULTI-075-05",
+        "MULTI-075-06",
+        "MULTI-075-07",
+        "MULTI-075-08",
+        "MULTI-075-09"
       ]
     }
   ],

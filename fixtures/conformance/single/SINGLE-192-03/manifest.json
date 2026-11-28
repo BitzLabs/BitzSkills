@@ -1,0 +1,46 @@
+{
+  "fixtureId": "SINGLE-192-03",
+  "description": "\u30b9\u30c6\u30fc\u30b8\u3057\u305f\uff08\u57fa\u6e96\u7248\u3068\u30a4\u30f3\u30c7\u30c3\u30af\u30b9\u306e\u5dee\u5206\u306e\uff09UTF-8\u3067\u306a\u3044\u540d\u524d\u3082\u3001\u305d\u306e\u30d1\u30b9\u3092\u8a3a\u65ad\u3057\u3001\u6240\u6709\u3055\u308c\u306a\u3044\u30d1\u30b9\u3068\u3057\u3066\u6570\u3048\u308b",
+  "setup": {
+    "git": true,
+    "materialize": [
+      {
+        "from": "notes/placeholder.txt",
+        "toBytes": "6e6f7465732fff2e747874"
+      }
+    ],
+    "baseCommit": {
+      "message": "base",
+      "paths": [
+        ".spec"
+      ]
+    },
+    "operations": [
+      {
+        "op": "stage",
+        "paths": [
+          "notes"
+        ]
+      }
+    ]
+  },
+  "invocation": {
+    "runner": "bitz",
+    "cwd": ".",
+    "argv": [
+      "check",
+      "--base",
+      "HEAD",
+      "--format",
+      "json"
+    ],
+    "env": {}
+  },
+  "expect": {
+    "status": "failed",
+    "exitCode": 1,
+    "stdout": "json",
+    "resultFile": "expected/check.json",
+    "reportFileCount": 0
+  }
+}

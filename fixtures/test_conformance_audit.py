@@ -16689,6 +16689,10 @@ class AuditTests(unittest.TestCase):
                 observed.append(json.dumps(state, ensure_ascii=True, sort_keys=True))
             self.assertEqual(observed[0], observed[1])
             self.assertEqual(json.loads(observed[0]), json.loads(observed[1]))
+            # 名前の符号化がUTF-8でない環境では準備しない（適合fixture仕様 §3.1の1.5）。
+            from conformance import harness as harness_module
+            with patch.object(harness_module.sys, "getfilesystemencoding", return_value="ascii"), self.assertRaises(ValueError):
+                fixture_setup(fixture, {"setup": plan}, root / "ascii")
             for index, renames in enumerate(([{"from": "a.txt", "toBytes": "2e2e2f78"}], [{"from": "a.txt", "toBytes": "2e6769742f78"}],
                                             [{"from": "a.txt", "toBytes": "6100"}], [{"from": "a.txt", "toBytes": "62"}, {"from": "a.txt", "to": "c.txt"}],
                                             [{"from": "a.txt", "toBytes": "622e747874"}])):
@@ -16726,6 +16730,20 @@ class AuditTests(unittest.TestCase):
                 "source": {"kind": "file", "workspaceId": None, "path": "tools/\\xff/.spec/bitz.yaml"}})),
             ("MULTI-075-05", "expected/doctor.json", lambda v: v["checks"][-1].update(status="failed")),
             ("SINGLE-192-02", "manifest.json", lambda v: v["setup"]["baseCommit"].update(paths=[".spec", "src"])),
+            # 検収の指摘による追加: 一覧から除いたパスを境界の外の変更にしない、エスケープは復号できないバイトだけ、単独のcheckはほかの所有を除く。
+            ("SINGLE-192-03", "manifest.json", lambda v: v["setup"].update(operations=[])),
+            ("SINGLE-192-04", "expected/check.json", lambda v: v["selection"].update(changedPathCount=0, excludedCodeTestPathCount=0)),
+            ("SINGLE-192-05", "expected/check.json", lambda v: v["diagnostics"].append({"code": "SPEC-TASK-BOUNDARY-001", "severity": "error",
+                "resultStatus": "failed", "summary": "パスdocs/\\xff.txtはTASK-001の変更許可パスの外です",
+                "source": {"kind": "file", "workspaceId": "root", "path": "docs/\\xff.txt"}})),
+            ("SINGLE-192-08", "expected/check.json", lambda v: v["diagnostics"][0]["source"].update(path="notes/caf\\xc3\\xa9\\xff.txt")),
+            ("MULTI-074-05", "manifest.json", lambda v: v["setup"]["operations"].pop(0)),
+            ("MULTI-075-06", "manifest.json", lambda v: v["setup"].update(operations=[])),
+            ("MULTI-075-07", "expected/check.json", lambda v: (v.update(status="failed"), v["diagnostics"].append({"code": "SPEC-PATH-INVALID-001",
+                "severity": "error", "resultStatus": "failed", "summary": "パスservices/api/notes/\\xff.txtの名前をUTF-8として読めません",
+                "source": {"kind": "file", "workspaceId": "api", "path": "notes/\\xff.txt"}}))),
+            ("MULTI-075-08", "expected/check.json", lambda v: v["selection"].update(changedPathCount=1, excludedCodeTestPathCount=1)),
+            ("MULTI-075-09", "expected/check.json", lambda v: v["diagnostics"][0]["source"].update(path="apps/web/notes/\\xff.txt")),
         ]
         for identifier, relative, mutate in mutations:
             with self.subTest(identifier=identifier, relative=relative), tempfile.TemporaryDirectory() as temporary:
