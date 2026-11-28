@@ -16730,6 +16730,11 @@ class AuditTests(unittest.TestCase):
                 "source": {"kind": "file", "workspaceId": None, "path": "tools/\\xff/.spec/bitz.yaml"}})),
             ("MULTI-075-05", "expected/doctor.json", lambda v: v["checks"][-1].update(status="failed")),
             ("SINGLE-192-02", "manifest.json", lambda v: v["setup"]["baseCommit"].update(paths=[".spec", "src"])),
+            # ADR-087の決定1: 入れ子の判定に使う設定のパスの一覧のUTF-8でないパスは、診断せずに除く（改める前の期待値に戻さない）。
+            ("SINGLE-192-02", "expected/check.json", lambda v: (v.update(status="failed"), v["diagnostics"].append({"code": "SPEC-PATH-INVALID-001",
+                "severity": "error", "resultStatus": "failed", "summary": "パスsandbox/\\xff/.spec/bitz.yamlの名前をUTF-8として読めません",
+                "source": {"kind": "file", "workspaceId": "root", "path": "sandbox/\\xff/.spec/bitz.yaml"}}))),
+            ("SINGLE-192-02", "manifest.json", lambda v: v["expect"].update(status="failed", exitCode=1)),
             # 検収の指摘による追加: 一覧から除いたパスを境界の外の変更にしない、エスケープは復号できないバイトだけ、単独のcheckはほかの所有を除く。
             ("SINGLE-192-03", "manifest.json", lambda v: v["setup"].update(operations=[])),
             ("SINGLE-192-04", "expected/check.json", lambda v: v["selection"].update(changedPathCount=0, excludedCodeTestPathCount=0)),

@@ -22,14 +22,17 @@
 | `MULTI-075-03` | メンバーのパスの親の直下の未追跡の`apps/\\xff/x.txt`（どのメンバーのパスとも一致しないセグメント） | 同上 | `failed`／1。`platform`の`diagnostics`に1件（`source.path`は`apps/\\xff/x.txt`） |
 | `MULTI-075-04` | 未追跡の設定の候補`tools/\\xff/.spec/bitz.yaml` | 同上 | `blocked`／2。`SPEC-MULTI-UNREGISTERED-001`の1件（`workspaceId: null`）、`workspaces: []`。`CHECK-PATH-NOT-UTF8`は返さない |
 | `MULTI-075-05` | 同じ入力 | `doctor --all-workspaces` | `blocked`／2。同じ1件、検査項目`catalog`は`blocked` |
-| `SINGLE-192-02` | 基準版にコミットした入れ子の設定`sandbox/\\xff/.spec/bitz.yaml`。TASKの`changes`の中のコードを変える | `check TASK-001 --base HEAD` | `failed`／1。入れ子の判定に使う設定のパスの一覧のUTF-8でないパスを、`SPEC-PATH-INVALID-001`の1件として返して続ける（ADR-074、ADR-086の決定2） |
+| `SINGLE-192-02` | 基準版にコミットした入れ子の設定`sandbox/\\xff/.spec/bitz.yaml`。TASKの`changes`の中のコードを変える | `check TASK-001 --base HEAD` | `passed`／0。診断なし。入れ子の判定に使う設定のパスの一覧のUTF-8でないパスは、診断せずに除く（ADR-087の決定1。ADR-084の決定1の部分改訂） |
 
 検収の指摘による追加（2026-11-28。`git_read_fixtures.EXTRA`）: ステージした名前（`SINGLE-192-03`）、作業ツリーで削除した名前（`04`）、
 TASK境界（`05`）、`--full`（`06`）、明示対象（`07`）、正しいマルチバイトの文字と復号できないバイトが混ざる名前（`08`）、マッピングでない
 リビジョンのルートの設定（`MULTI-074-04`）とディレクトリ（`05`）、基準版にだけある設定の候補（`MULTI-075-06`）、メンバーでの単独の`check`で
 ほかのワークスペース（`MULTI-075-07`の`api`、`08`のルート）と作業ワークスペース（`09`）が所有するパス（安全な入出力・互換性 §6、ADR-086の`Notes`）。
 
-submoduleとworktreeのUTF-8でないパス（決定3）は、準備の処理`submodule`と`worktree`の`path`がJSONの文字列で、`setup.materialize`はGitの準備の前に行うので、作れない（報告の対象）。
+submoduleとworktreeのUTF-8でないパス（ADR-086の決定3）は、準備の処理`submodule`と`worktree`の`path`がJSONの文字列で、`setup.materialize`はGitの準備の前に行うので、作れない（報告の対象）。
+
+[ADR-087](../../docs/02.設計書/10_決定記録/ADR-087_入れ子の判定の設定の一覧のUTF-8でないパスを除き、Gitの読取りの失敗のdoctorの形を定める.md)の決定1
+（安全な入出力・互換性 §6、診断レジストリの`CHECK-PATH-NOT-UTF8`）により、`SINGLE-192-02`の期待値を`passed`／0、診断なしに改めた。
 """
 import copy
 import json
@@ -133,7 +136,7 @@ CASES.update({
                "baseCommit": {"message": "base", "paths": ["."]},
                "operations": [{"op": "update", "path": "src/inside.py", "source": "changes/inside.py"}]},
         argv=["check", "TASK-001", "--base", "HEAD", "--format", "json"],
-        description="入れ子のワークスペースの判定に使う設定のパスの名前がUTF-8でなければ、そのパスを診断して続ける"),
+        description="入れ子のワークスペースの判定に使う設定のパスの名前がUTF-8でなければ、診断せずに一覧から除き、判定の結果を変えない"),
 })
 # --- 検収の指摘による追加（2026-11-28） ---
 NOTE_HEX = NON_UTF8.hex()
@@ -224,7 +227,7 @@ def operation(identifier):
 def reviewed_manifest(identifier):
     case_ = CASES[identifier]
     status = ("blocked" if identifier in {"MULTI-075-04", "MULTI-075-05", "MULTI-075-06"}
-              else "passed" if identifier in {"MULTI-075-07", "MULTI-075-08"} else "failed")
+              else "passed" if identifier in {"MULTI-075-07", "MULTI-075-08", "SINGLE-192-02"} else "failed")
     exit_code = {"blocked": 2, "passed": 0, "failed": 1}[status]
     return {"fixtureId": identifier, "description": case_["description"], "setup": copy.deepcopy(case_["setup"]),
             "invocation": {"runner": "bitz", "cwd": case_.get("cwd", "."), "argv": list(case_["argv"]), "env": {}},
@@ -284,11 +287,12 @@ def reviewed_result(identifier):
         result["checks"][-1]["status"] = "blocked"
         return result
     if identifier == "SINGLE-192-02":
-        # 明示したTASKの`check`の形（`SINGLE-184-*`）。完全検査の対象はTASK-001だけで、TASKの`changes`の中の変更は境界の外でない。
-        return {"schemaVersion": "1.0", "operation": "check", "status": "failed", "scope": "selected",
+        # 明示したTASKの`check`の形（`SINGLE-184-21`）。完全検査の対象はTASK-001だけで、TASKの`changes`の中の変更は境界の外でない。
+        # 入れ子の判定に使う設定のパスの一覧のUTF-8でないパスは、診断せずに除く（安全な入出力・互換性 §6、ADR-087の決定1）。
+        # 変わっていない設定なので変更集合には入らず、入れ子のルートの配下の変更もないので`SPEC-TASK-BOUNDARY-003`も返さない（`check` §7）。
+        return {"schemaVersion": "1.0", "operation": "check", "status": "passed", "scope": "selected",
                 "workspace": {"id": "root", "path": "."}, "revision": {"base": COMMIT, "commit": COMMIT, "dirty": True},
-                "checkedDocumentCount": 1, "checkedStatementCount": 0, "durationMs": 0,
-                "diagnostics": [path_diagnostic("root", case_["text"])]}
+                "checkedDocumentCount": 1, "checkedStatementCount": 0, "durationMs": 0, "diagnostics": []}
     if identifier == "SINGLE-192-01":
         return {"schemaVersion": "1.0", "operation": "check", "status": "failed", "scope": "changed",
                 "workspace": {"id": "root", "path": "."}, "revision": {"base": COMMIT, "commit": COMMIT, "dirty": True},
