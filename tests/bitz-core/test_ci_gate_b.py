@@ -63,21 +63,21 @@ class ShardingTests(unittest.TestCase):
         fixture_seconds = [predicted_seconds(group) for group in groups]
         self.assertLess(max(fixture_seconds) - min(fixture_seconds), 0.2)
         plan = partition_plan(step_ids(5), 4)
-        # Gitの読取りの既知の問題とSHA-256のfixture 30件を加えた（ADR-084〜086）ので、4つの分割の予測秒数は48.4〜48.5秒（固定時間12秒を含む）。
-        # 中央付近に余裕を持たせ、35〜50秒とする。重複を除いたStep 5までのfixtureは996件。
+        # Gitの読取りの既知の問題とSHA-256のfixture 30件（ADR-084〜086）と、ADR-087の対照2件を加えたので、4つの分割の予測秒数は48.5〜48.6秒（固定時間12秒を含む）。
+        # 中央付近に余裕を持たせ、35〜50秒とする。重複を除いたStep 5までのfixtureは998件。
         self.assertTrue(all(35 <= row["predictedSeconds"] <= 50 for row in plan))
-        self.assertEqual(sum(row["fixtureCount"] for row in plan), 996)
+        self.assertEqual(sum(row["fixtureCount"] for row in plan), 998)
 
     def test_ci_plan_displays_prediction_for_every_worker(self):
         plan = planning.build_plan(step=5, shards=4, replicas=2)
         workers = plan["matrix"]["include"]
         self.assertEqual([(row["replica"], row["shard"]) for row in workers],
                          [(replica, shard) for replica in (1, 2) for shard in range(1, 5)])
-        # 4つの分割の予測秒数は48.4〜48.5秒で、どれもPythonのroundで48秒になる。
-        self.assertEqual([row["predicted"] for row in workers], ["48秒"] * 8)
+        # 4つの分割の予測秒数は48.5秒、48.5秒、48.6秒、48.6秒で、Pythonのroundで48秒、48秒、49秒、49秒になる。
+        self.assertEqual([row["predicted"] for row in workers], ["48秒", "48秒", "49秒", "49秒"] * 2)
         summary = planning.markdown(plan)
         self.assertIn("GitHub Actionsの実行36248419060", summary)
-        self.assertEqual((summary.count("| 47秒 |"), summary.count("| 48秒 |")), (0, 4))
+        self.assertEqual((summary.count("| 48秒 |"), summary.count("| 49秒 |")), (2, 2))
         pull_request = planning.build_plan(step=5, shards=4, replicas=1)
         self.assertEqual([(row["replica"], row["shard"])
                           for row in pull_request["matrix"]["include"]],
