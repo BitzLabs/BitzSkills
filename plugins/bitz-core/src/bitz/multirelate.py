@@ -209,14 +209,61 @@ def _kind_ok(entry: DocEntry, relation: str, ref: str, target_entry: DocEntry) -
     return True
 
 
+def direction_violates(
+    source_ws_id: str, source_kind: str, relation: str, target_ws_id: str, target_kind: str, root_ws_id: str
+) -> bool:
+    """ワークスペースをまたぐ強い関係のエッジが、複合ワークスペース仕様 §4.2の向きに反するか（ADR-073）。
+
+    許可するのは、メンバーの文書からルートワークスペースの文書と規範文への参照と、ルートワークスペースのTASKの`requires`から
+    メンバーのTASKへの参照だけである。同じワークスペースへの参照（自身のIDで修飾した参照を含む）と`related`は対象にしない。
+    参照先の存在と型の組の適合は、呼び出し側が先に判定する（関係・トレースモデル §5.1の順位）。
+    """
+
+    if relation not in _STRONG_RELATIONS or source_ws_id == target_ws_id:
+        return False
+    if source_ws_id != root_ws_id:
+        # メンバーから: ルートワークスペースへだけ許可する（別のメンバーへの参照は違反）。
+        return target_ws_id != root_ws_id
+    # ルートワークスペースからメンバーへ: TASKの`requires`がTASKを指す場合だけ許可する。
+    return not (relation == "requires" and source_kind == "TASK" and target_kind == "TASK")
+
+
+def covers_direction_violates(source_ws_id: str, target_ws_id: str, root_ws_id: str) -> bool:
+    """`tests[].covers`の要素が指す別のワークスペースの規範文が、§4.2の向きに反するか（メンバーからルートワークスペースへだけ許可）。"""
+
+    if source_ws_id == target_ws_id:
+        return False
+    return source_ws_id == root_ws_id or target_ws_id != root_ws_id
+
+
+def _direction_diag(entry: DocEntry, ws_id: str, relation: str, ref: str, target_ws_id: str, root_ws_id: str) -> Diagnostic:
+    diag = _mk(
+        "SPEC-MULTI-DIRECTION-001", "error", "failed",
+        messages.multi_direction_relation(ws_id == root_ws_id, target_ws_id, relation),
+        entry.path, ws_id, key=f"relations.{relation}", evidence=ref,
+    )
+    diag.suggestedAction = messages.MULTI_DIRECTION_SUGGESTED_ACTION
+    return diag
+
+
+def _workspace_of(qualified_id: str) -> str:
+    return qualified_id.partition("::")[0]
+
+
 def field_diagnostics(
     entry: DocEntry,
     ws_id: str,
     local_id_indices: dict[str, dict[str, DocEntry]],
     local_stmt_indices: dict[str, dict[str, dict]],
     known_ws_ids: set[str],
+    *,
+    root_ws_id: str,
 ) -> list[Diagnostic]:
-    """1文書分の関係の診断を、修飾ID解決の優先順位（関係・トレースモデル §5.1）で生成する。"""
+    """1文書分の関係の診断を、修飾ID解決の優先順位（関係・トレースモデル §5.1）で生成する。
+
+    参照先が存在し、型の組も適合する強い関係のエッジだけ、向き（複合ワークスペース仕様 §4.2、``root_ws_id``は
+    ルートワークスペースのID）を検査する（同 §5.1の7.）。
+    """
 
     diags: list[Diagnostic] = []
     relations = entry.frontmatter.get("relations") or {}
@@ -268,7 +315,9 @@ def field_diagnostics(
                         )
                 continue
             target_entry = payload
-            if not is_related and not _kind_ok(entry, relation, ref, target_entry):
+            if is_related:
+                continue
+            if not _kind_ok(entry, relation, ref, target_entry):
                 diags.append(
                     _mk(
                         "CTX-RELATION-TYPE-001", "error", "failed",
@@ -276,6 +325,10 @@ def field_diagnostics(
                         entry.path, ws_id, key=f"relations.{relation}", evidence=ref,
                     )
                 )
+                continue
+            target_ws_id = _workspace_of(_qid)
+            if direction_violates(ws_id, entry.kind, relation, target_ws_id, target_entry.kind, root_ws_id):
+                diags.append(_direction_diag(entry, ws_id, relation, ref, target_ws_id, root_ws_id))
 
     if "refs" in entry.frontmatter:
         diags.append(
@@ -329,14 +382,38 @@ def closure_paths_by_workspace(
     return paths
 
 
-def global_cycle_diagnostics(entries_by_ws: dict[str, list[DocEntry]]) -> list[Diagnostic]:
+def direction_checked_for(active_ws_id: str | None):
+    """向きを検査するエッジを、宣言したワークスペースと関係型で判定する関数を返す（複合ワークスペース仕様 §4.2の範囲）。
+
+    ``active_ws_id``が``None``なら`check`の範囲で、完全検査するすべての文書のすべてのエッジを検査する。``active_ws_id``を
+    渡すと`context`と`verify`の範囲で、起点ワークスペースの文書のすべてのエッジと、閉包に入った他のワークスペースの文書の
+    `requires`のエッジだけを検査する（型の組を検査するエッジと同じ。関係・トレースモデル §6.3）。
+    """
+
+    if active_ws_id is None:
+        return lambda ws_id, relation: True
+    return lambda ws_id, relation: ws_id == active_ws_id or relation == "requires"
+
+
+def global_cycle_diagnostics(
+    entries_by_ws: dict[str, list[DocEntry]],
+    *,
+    root_ws_id: str,
+    direction_checked=None,
+) -> list[Diagnostic]:
     """複合ワークスペース全体で、横断するエッジ（修飾IDで解決したエッジ）も含めたグラフの循環を検出する。
 
     関係・トレースモデル §4「`requires`と`refines`を合わせた意味上の依存グラフの循環、`supersedes`の連鎖の
     循環…を禁止する」は複合ワークスペースでも変わらない（ワークスペースの境界でグラフが分断されるわけではない）。
     ノードは``"ws::localId"``で複合ワークスペース全体を通じて一意にする。``related``の循環は対象外
     （関係・トレースモデル §4「`related`の循環は許可し、探索しない」）。
+
+    向きを検査して違反と判定したエッジ（``direction_checked(ws_id, relation)``が真で、§4.2の向きに反するもの）は`skip-edge`で、
+    グラフに含めない（複合ワークスペース仕様 §4.2）。``direction_checked``の省略はすべてのエッジを検査する（`check`）。
     """
+
+    if direction_checked is None:
+        direction_checked = direction_checked_for(None)
 
     local_id_indices: dict[str, dict[str, DocEntry]] = {}
     local_stmt_indices: dict[str, dict[str, dict]] = {}
@@ -366,6 +443,10 @@ def global_cycle_diagnostics(entries_by_ws: dict[str, list[DocEntry]]) -> list[D
                             continue
                         target_entry = payload
                         if not _kind_ok(entry, relation, ref, target_entry):
+                            continue
+                        if direction_checked(ws_id, relation) and direction_violates(
+                            ws_id, entry.kind, relation, _workspace_of(target_qid), target_entry.kind, root_ws_id
+                        ):
                             continue
                         edges.append((relation, target_qid))
                 if edges:
@@ -510,8 +591,15 @@ def coverage_diagnostics(
     local_id_indices: dict[str, dict[str, DocEntry]],
     local_stmt_indices: dict[str, dict[str, dict]],
     known_ws_ids: set[str],
+    *,
+    root_ws_id: str,
 ) -> list[Diagnostic]:
-    """`tests[].covers`が妥当な規範文または文書IDを参照することを検査する（関係・トレースモデル §9）。"""
+    """`tests[].covers`が妥当な規範文または文書IDを参照することを検査する（関係・トレースモデル §9）。
+
+    要素の主診断は、参照先の不在（文書IDを指す場合を含む。`SPEC-TEST-COVERAGE-001`）→向き（`SPEC-MULTI-DIRECTION-001`。
+    宣言する文書が直接`refines`しているかによらない）→直接の`refines`の要件（`SPEC-TEST-COVERAGE-001`）の順に選ぶ
+    （複合ワークスペース仕様 §4.2、§5）。``root_ws_id``はルートワークスペースのID。
+    """
 
     diags: list[Diagnostic] = []
     for entry in relations_mod.valid_entries(entries):
@@ -530,6 +618,22 @@ def coverage_diagnostics(
             for ref in covers:
                 q = parse_qualified(ref)
                 local_part = q[1] if q is not None else ref
+                if (
+                    q is not None
+                    and q[0] != ws_id
+                    and ":" in local_part
+                    and local_part in local_stmt_indices.get(q[0], {})
+                    and covers_direction_violates(ws_id, q[0], root_ws_id)
+                ):
+                    # 存在する別のワークスペースの規範文を、向きに反して指す要素（複合ワークスペース仕様 §4.2）。
+                    diag = _mk(
+                        "SPEC-MULTI-DIRECTION-001", "error", "failed",
+                        messages.multi_direction_covers(ws_id == root_ws_id, q[0]),
+                        entry.path, ws_id, key=f"tests[{idx}].covers", evidence=ref,
+                    )
+                    diag.suggestedAction = messages.MULTI_DIRECTION_SUGGESTED_ACTION
+                    diags.append(diag)
+                    continue
                 # 自ワークスペースを自身のIDで修飾した参照は、非修飾形式と同じ対象を指す（複合ワークスペース仕様 §4）。
                 # `evidence`は宣言どおりの表記を保つ。
                 key = local_part if q is not None and q[0] == ws_id else ref
@@ -665,3 +769,146 @@ def merge_indices(active_ws_id: str, entries_by_ws: dict[str, list[DocEntry]]):
             merged_stmt_index[qid] = new_stmt
 
     return merged_id_index, merged_stmt_index, local_id_indices, local_stmt_indices, known_ws_ids
+
+
+def _source_workspace(key: str, active_ws_id: str) -> tuple[str, str]:
+    """統合索引のキーを、宣言したワークスペースのIDとローカルIDへ分ける（作業ワークスペースの別名は作業ワークスペース）。"""
+
+    q = parse_qualified(key)
+    if q is None:
+        return active_ws_id, key
+    return q[0], q[1]
+
+
+def _violating_refs(
+    entry: DocEntry,
+    ws_id: str,
+    relation: str,
+    refs: list,
+    root_ws_id: str,
+    local_id_indices: dict[str, dict[str, DocEntry]],
+    local_stmt_indices: dict[str, dict[str, dict]],
+    known_ws_ids: set[str],
+) -> list[tuple[int, str]]:
+    """``refs``のうち、参照先が存在し型の組も適合し、§4.2の向きに反するものを``(添字, 参照先のワークスペースID)``で返す。"""
+
+    out: list[tuple[int, str]] = []
+    for idx, ref in enumerate(refs):
+        if not isinstance(ref, str):
+            continue
+        status, payload, qid = resolve_edge(ref, ws_id, local_id_indices, local_stmt_indices, known_ws_ids)
+        if status != "ok" or qid is None or not _kind_ok(entry, relation, ref, payload):
+            continue
+        target_ws_id = _workspace_of(qid)
+        if direction_violates(ws_id, entry.kind, relation, target_ws_id, payload.kind, root_ws_id):
+            out.append((idx, target_ws_id))
+    return out
+
+
+def direction_filtered_index(
+    id_index: dict[str, DocEntry],
+    active_ws_id: str,
+    root_ws_id: str,
+    local_id_indices: dict[str, dict[str, DocEntry]],
+    local_stmt_indices: dict[str, dict[str, dict]],
+    known_ws_ids: set[str],
+    *,
+    direction_checked=None,
+) -> dict[str, DocEntry]:
+    """閉包を作るための統合索引。向きを検査して違反と判定したエッジ（`skip-edge`）を、宣言から除いた文書のビューにする。
+
+    複合ワークスペース仕様 §4.2: 向きに反するエッジはその先を辿らず、閉包、循環の検査、`resolution.crossWorkspaceEdges`、
+    コンテキストのハッシュ値の材料に含めない。向きを検査しないエッジ（``direction_checked``が偽。:func:`direction_checked_for`）は
+    従来どおり辿る。キーと値の対応（作業ワークスペースの別名を含む）は保ち、別名と正規のキーは同じビューを指す
+    （`targetexpand._canonical_items`は実体の同一性で別名を見分ける）。違反のエッジを持たない文書は元のエントリのままにする。
+
+    除いたエッジの診断は、関係の検査（:func:`field_diagnostics`）と :func:`requires_direction_errors` が元の宣言から返す。
+    このビューは閉包の計算だけに使い、診断の`evidence`には使わない。
+    """
+
+    if direction_checked is None:
+        direction_checked = direction_checked_for(None)
+    replaced: dict[int, DocEntry] = {}
+    out: dict[str, DocEntry] = {}
+    for key, entry in id_index.items():
+        cached = replaced.get(id(entry))
+        if cached is not None:
+            out[key] = cached
+            continue
+        ws_id, _local = _source_workspace(key, active_ws_id)
+        fm = entry.frontmatter
+        relations_raw = fm.get("relations") if isinstance(fm, dict) else None
+        new_relations = None
+        new_declared = entry.declared_requires
+        if isinstance(relations_raw, dict):
+            for relation in _STRONG_RELATIONS:
+                refs = relations_raw.get(relation)
+                if not isinstance(refs, list) or not refs or not direction_checked(ws_id, relation):
+                    continue
+                drop = {
+                    idx
+                    for idx, _target in _violating_refs(
+                        entry, ws_id, relation, refs, root_ws_id, local_id_indices, local_stmt_indices, known_ws_ids
+                    )
+                }
+                if not drop:
+                    continue
+                if new_relations is None:
+                    new_relations = dict(relations_raw)
+                new_relations[relation] = [r for i, r in enumerate(refs) if i not in drop]
+                if relation == "requires" and entry.declared_requires is not None:
+                    new_declared = [r for i, r in enumerate(entry.declared_requires) if i not in drop]
+        if new_relations is None:
+            view = entry
+        else:
+            new_fm = dict(fm)
+            new_fm["relations"] = new_relations
+            view = replace(entry, frontmatter=new_fm, declared_requires=new_declared)
+        replaced[id(entry)] = view
+        out[key] = view
+    return out
+
+
+def requires_direction_errors(
+    active_ws_id: str,
+    root_ws_id: str,
+    local_id_indices: dict[str, dict[str, DocEntry]],
+    local_stmt_indices: dict[str, dict[str, dict]],
+    known_ws_ids: set[str],
+):
+    """関係の検査が見ない閉包の文書（他のワークスペースの文書と、`verify`のTASK起点の`requires`の上方向の範囲）の
+    `requires`のエッジの向きの違反を、`targetexpand`の展開の誤り（``errors``）の形で返す関数を返す。
+
+    `context`と`verify`は、閉包に入った他のワークスペースの文書については、閉包を構成する`requires`のエッジの向きだけを検査する
+    （複合ワークスペース仕様 §4.2。型の組を検査するエッジと同じ範囲。`targetexpand._adr_type_errors`）。引数は統合索引のキーで、
+    元の宣言（他のワークスペースの文書は参照先を修飾したビュー）から判定し、``evidence``は宣言どおりの綴りにする。
+    """
+
+    def errors_for(doc_key: str) -> list[dict]:
+        ws_id, local_id = _source_workspace(doc_key, active_ws_id)
+        entry = local_id_indices.get(ws_id, {}).get(local_id)
+        if entry is None or not isinstance(entry.frontmatter, dict):
+            return []
+        refs = (entry.frontmatter.get("relations") or {}).get("requires")
+        if not isinstance(refs, list) or not refs:
+            return []
+        declared = entry.declared_requires if entry.declared_requires is not None else refs
+        found: list[dict] = []
+        for idx, target_ws_id in _violating_refs(
+            entry, ws_id, "requires", refs, root_ws_id, local_id_indices, local_stmt_indices, known_ws_ids
+        ):
+            found.append(
+                {
+                    "code": "SPEC-MULTI-DIRECTION-001",
+                    "severity": "error",
+                    "resultStatus": "failed",
+                    "summary": messages.multi_direction_relation(ws_id == root_ws_id, target_ws_id, "requires"),
+                    "suggestedAction": messages.MULTI_DIRECTION_SUGGESTED_ACTION,
+                    "doc_id": doc_key,
+                    "key": "relations.requires",
+                    "evidence": declared[idx] if idx < len(declared) else refs[idx],
+                }
+            )
+        return found
+
+    return errors_for

@@ -643,6 +643,25 @@ def _run(parsed: ParsedArgs, cwd: str, env: dict[str, str], sink: dict) -> tuple
         local_stmt_indices = {workspace_id: statement_index}
         known_ws_ids = {workspace_id}
 
+    # 複合ワークスペースの横断する参照の向き（複合ワークスペース仕様 §4.2、ADR-073）。起点ワークスペースの文書のすべてのエッジと、
+    # 閉包に入った他のワークスペースの文書の`requires`のエッジの向きを検査し、違反のエッジ（`skip-edge`）は閉包で辿らない。
+    # 単一ワークスペースでは、閉包を作る索引も``id_index``そのもので、向きを検査しない。
+    root_ws_id: str | None = None
+    closure_index = id_index
+    extra_relation_errors = None
+    direction_checked = None
+    if multi_active:
+        assert multi_pre is not None and multi_pre.root_id is not None
+        root_ws_id = multi_pre.root_id
+        direction_checked = multirelate.direction_checked_for(workspace_id)
+        closure_index = multirelate.direction_filtered_index(
+            id_index, workspace_id, root_ws_id, local_id_indices, local_stmt_indices, known_ws_ids,
+            direction_checked=direction_checked,
+        )
+        extra_relation_errors = multirelate.requires_direction_errors(
+            workspace_id, root_ws_id, local_id_indices, local_stmt_indices, known_ws_ids
+        )
+
     def _lookup_key(raw: str) -> str:
         if multi_active:
             q = multirelate.parse_qualified(raw)
@@ -711,7 +730,8 @@ def _run(parsed: ParsedArgs, cwd: str, env: dict[str, str], sink: dict) -> tuple
     for r in roots_raw:
         key = _lookup_key(r)
         exp = targetexpand.target_expansion(
-            key, purpose, id_index, statement_index, active_ws_id=workspace_id if multi_active else None
+            key, purpose, closure_index, statement_index, active_ws_id=workspace_id if multi_active else None,
+            extra_relation_errors=extra_relation_errors,
         )
         if exp is None:
             # `missing`で存在確認済みのため通常到達しないが、念のため同じ診断コードで扱う。
@@ -751,7 +771,9 @@ def _run(parsed: ParsedArgs, cwd: str, env: dict[str, str], sink: dict) -> tuple
             raw: list = []
             for e in scoped_entries:
                 raw.extend(
-                    multirelate.field_diagnostics(e, workspace_id, local_id_indices, local_stmt_indices, known_ws_ids)
+                    multirelate.field_diagnostics(
+                        e, workspace_id, local_id_indices, local_stmt_indices, known_ws_ids, root_ws_id=root_ws_id
+                    )
                 )
             # 循環は横断するエッジも含めたグラフ全体で判定し（関係・トレースモデル §4）、返す診断は閉包の文書が宣言する辺に絞る
             # （`context` §3「対象展開で完全解決する文書について検査する」。閉包の外の循環でコンテキストを失敗させない）。
@@ -760,7 +782,9 @@ def _run(parsed: ParsedArgs, cwd: str, env: dict[str, str], sink: dict) -> tuple
             scoped_paths = multirelate.closure_paths_by_workspace(workspace_id, scoped_entries, scope_ids, local_id_indices)
             raw.extend(
                 d
-                for d in multirelate.global_cycle_diagnostics(cycle_entries_by_ws)
+                for d in multirelate.global_cycle_diagnostics(
+                    cycle_entries_by_ws, root_ws_id=root_ws_id, direction_checked=direction_checked
+                )
                 if d.source.get("path") in scoped_paths.get(d.source.get("workspaceId"), set())
             )
         else:
@@ -768,7 +792,14 @@ def _run(parsed: ParsedArgs, cwd: str, env: dict[str, str], sink: dict) -> tuple
         return [d for d in raw if d.severity == "error"], [d for d in raw if d.severity == "warning"]
 
     def _unresolved_count(diag_dicts: list[dict]) -> int:
-        return len([d for d in diag_dicts if d["code"] in ("SPEC-RELATION-MISSING-001", "CTX-RELATION-TYPE-001")])
+        # 向きに反するエッジ（`SPEC-MULTI-DIRECTION-001`）も、参照先が存在しても閉包へ辿らない`skip-edge`のエッジとして数える
+        # （型の不適合と同じ。複合ワークスペース仕様 §4.2）。循環は数えない。
+        return len(
+            [
+                d for d in diag_dicts
+                if d["code"] in ("SPEC-RELATION-MISSING-001", "CTX-RELATION-TYPE-001", "SPEC-MULTI-DIRECTION-001")
+            ]
+        )
 
     if all_errors:
         relation_error_diags, relation_warning_diags = _relation_diagnostics(relation_scope_ids)
