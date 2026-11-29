@@ -13,8 +13,8 @@
 この試験の対象:
 1. 自ワークスペースの修飾の`covers`を、`check`の全体操作・単独操作・明示した対象のすべてで通す。修飾の有無で`check`の出力は同じ。
 2. `refines`と`covers`の書き方の組合せのすべてで、同じ対象を通す。
-3. 対照: 存在しない規範文、`refines`していない規範文、他のワークスペースの不在の規範文と、実在するが`refines`していない他のワークスペースの規範文は、
-   修飾の有無によらず拒否し、`evidence`は宣言どおり。
+3. 対照: 存在しない規範文、`refines`していない規範文、他のワークスペースの不在の規範文と、実在するが`refines`していないルートワークスペースの規範文は、
+   修飾の有無によらず拒否し、`evidence`は宣言どおり。実在する別のメンバーの規範文は、向きの違反（`SPEC-MULTI-DIRECTION-001`）として拒否する。
 4. 結果は`result.schema.json`に適合する。
 """
 
@@ -210,6 +210,7 @@ class RefinesAndCoversCombinationTests(_Base):
 
 class InvalidCoversControlTests(_Base):
     def test_invalid_targets_are_rejected_with_the_declared_evidence(self):
+        _write(self.root, ".spec/requirements/REQ-900.md", _req("REQ-900", ["REQ-900:AC-01"]))
         _write(self.root, "apps/web/.spec/requirements/REQ-002.md", _req("REQ-002", ["REQ-002:AC-01"]))
         _write(
             self.root, "apps/web/.spec/requirements/REQ-001.md",
@@ -219,22 +220,32 @@ class InvalidCoversControlTests(_Base):
             self.root, "apps/web/.spec/technical/TECH-010.md",
             _tech(
                 "TECH-010", None,
-                ["TECH-010:C-01", "web::REQ-002:AC-01", "api::REQ-001:AC-07", "api::REQ-001:AC-01", "web::REQ-099"],
+                [
+                    "TECH-010:C-01", "web::REQ-002:AC-01", "api::REQ-001:AC-07", "platform::REQ-900:AC-01",
+                    "api::REQ-001:AC-01", "web::REQ-099",
+                ],
             ),
         )
         self.commit()
         result, code = self.check(self.root, "--all-workspaces")
         self.assertEqual((result["status"], code), ("failed", 1))
+        # 実在するが`refines`していない他のワークスペースの規範文は、向きを満たす（メンバーからルートワークスペース）ものだけが
+        # 直接の`refines`の要件で`SPEC-TEST-COVERAGE-001`になる。別のメンバーの実在する規範文は、向きの違反が先（複合ワークスペース仕様 §4.2）。
         self.assertEqual(
             self.coverage(result),
             [
                 (".spec/requirements/REQ-001.md", "REQ-001:AC-98"),
                 (".spec/requirements/REQ-001.md", "web::REQ-001:AC-99"),
-                (".spec/technical/TECH-010.md", "api::REQ-001:AC-01"),
                 (".spec/technical/TECH-010.md", "api::REQ-001:AC-07"),
+                (".spec/technical/TECH-010.md", "platform::REQ-900:AC-01"),
                 (".spec/technical/TECH-010.md", "web::REQ-002:AC-01"),
                 (".spec/technical/TECH-010.md", "web::REQ-099"),
             ],
+        )
+        diags = [d for ws in result["workspaces"] for d in ws["diagnostics"]]
+        self.assertEqual(
+            [(d["source"]["path"], d["source"]["key"], d["evidence"]) for d in diags if d["code"] == "SPEC-MULTI-DIRECTION-001"],
+            [(".spec/technical/TECH-010.md", "tests[0].covers", "api::REQ-001:AC-01")],
         )
 
 

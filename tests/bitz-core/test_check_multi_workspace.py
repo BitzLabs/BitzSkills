@@ -4,7 +4,7 @@
 引数なしの`check`（`scope: changed`）と`--full`、および`--workspace`が、複合ワークスペースを認識して
 統合索引で動くことを確かめる。具体的には次のとおり。
 
-- 修飾した参照（`api::TECH-020`、`platform::REQ-001:AC-01`）を、存在しない参照として誤検出しない。
+- 修飾した参照（`platform::TECH-020`、`platform::REQ-001:AC-01`）を、存在しない参照として誤検出しない。
 - 作業ワークスペースは、現在のディレクトリの最寄りの設定または`--workspace`で決め、結果の`workspace.path`に反映する。
 - 強い関係の閉包がワークスペースをまたぎ、到達した他のメンバーの文書の誤りを所有ワークスペースの名前で返す。
 - 作業ワークスペースの文書を参照する他のメンバーの文書は対象にするが、閉包で到達した他のメンバーの文書の
@@ -69,6 +69,13 @@ def _tech(doc_id: str, *, relations: dict[str, list[str]] | None = None, impleme
     return f"{fm}---\n\n# {doc_id} TECH\n\n## Context\n\n{body}\n"
 
 
+def _task(doc_id: str, *, addresses: str, requires: list[str] | None = None, body: str = "目的。") -> str:
+    fm = f"---\nid: {doc_id}\ntitle: TASK\nstatus: open\nrelations:\n  addresses: [{addresses}]\n"
+    if requires:
+        fm += f"  requires: [{', '.join(requires)}]\n"
+    return f"{fm}---\n\n# {doc_id} TASK\n\n## Objective\n\n{body}\n"
+
+
 def _run(cwd, positionals=None, *, flags=None, single=None) -> tuple[dict, int]:
     parsed = ParsedArgs(
         operation="check", positionals=list(positionals or []), flags=set(flags or ()),
@@ -84,40 +91,50 @@ def _doc_diags(result: dict, ws: str, path: str) -> list[dict]:
 def _make_repo(root: Path) -> None:
     """platform（ルート）、web、apiの複合ワークスペース。
 
-    web::TECH-030 -requires-> api::TECH-020 -requires-> web::TECH-031（作業ワークスペースの別名）、
-    web::TECH-030 -refines-> platform::REQ-001:AC-01。
-    api::TECH-040 -refines-> web::TECH-030（作業ワークスペースの文書を直接参照する他のメンバーの文書）。
-    api::TECH-060 -refines-> api::TECH-020（閉包で到達した他のメンバーの文書の逆参照）。
+    web::TECH-030 -requires-> platform::TECH-020、web::TECH-030 -refines-> platform::REQ-001:AC-01。
+    web::TASK-034 -requires-> platform::TASK-021 -requires-> web::TASK-031（作業ワークスペースの別名）。
+    api::TECH-040 -refines-> web::TECH-030（作業ワークスペースの文書を直接参照する他のメンバーの文書。向きに反する）。
+    platform::TECH-060 -refines-> platform::TECH-020（閉包で到達した他のワークスペースの文書の逆参照）。
     api::TECH-050はどれとも関係がない。誤りを持つ文書は、どのワークスペースの何の文書かを診断で見分けられるようにしてある。
+
+    ワークスペースをまたぐ参照は、メンバーからルートワークスペースへの向きに限る（複合ワークスペース仕様 §4.2）。閉包で到達する他のワークスペースは
+    ルートワークスペースとし、作業ワークスペースへ戻る経路は、ルートワークスペースのTASKがメンバーのTASKを`requires`する参照で作る。
     """
 
     _init_repo(root)
     _write(root, ".spec/bitz.yaml", ROOT_YAML + CATALOG)
     _write(root, ".spec/requirements/REQ-001.md", _req("REQ-001"))
+    _write(root, ".spec/technical/TECH-020.md", _tech("TECH-020", relations={"requires": ["TECH-999"]}))
+    _write(root, ".spec/technical/TECH-060.md", _tech(
+        "TECH-060", relations={"refines": ["TECH-020"]}, implements=["src/missing_060.py"]))
+    _write(root, ".spec/tasks/TASK-021.md", _task("TASK-021", addresses="REQ-001:AC-01", requires=["web::TASK-031"]))
     _write(root, "apps/web/.spec/bitz.yaml", MEMBER_YAML.format(wid="web"))
     _write(root, "apps/web/.spec/technical/TECH-030.md", _tech(
-        "TECH-030", relations={"requires": ["api::TECH-020"], "refines": ["platform::REQ-001:AC-01"]}))
-    # 別名経由で完全検査の対象に入ることを、実装パスの不在（SPEC-PATH-INVALID-001）で見分ける。
-    _write(root, "apps/web/.spec/technical/TECH-031.md", _tech("TECH-031", implements=["src/missing_web.py"]))
+        "TECH-030", relations={"requires": ["platform::TECH-020"], "refines": ["platform::REQ-001:AC-01"]}))
+    # 別名経由で完全検査の対象に入ることを、見出しの不一致（SPEC-STYLE-H1-001）で見分ける。
+    _write(root, "apps/web/.spec/tasks/TASK-031.md", WEB_TASK_031)
+    _write(root, "apps/web/.spec/tasks/TASK-034.md", _task(
+        "TASK-034", addresses="platform::REQ-001:AC-01", requires=["platform::TASK-021"]))
     _write(root, "services/api/.spec/bitz.yaml", MEMBER_YAML.format(wid="api"))
-    _write(root, "services/api/.spec/technical/TECH-020.md", _tech(
-        "TECH-020", relations={"requires": ["web::TECH-031", "TECH-999"]}))
     _write(root, "services/api/.spec/technical/TECH-040.md", _tech(
         "TECH-040", relations={"refines": ["web::TECH-030"]}, implements=["src/missing_040.py"]))
     _write(root, "services/api/.spec/technical/TECH-050.md", _tech(
         "TECH-050", relations={"requires": ["TECH-998"]}, implements=["src/missing_050.py"]))
-    _write(root, "services/api/.spec/technical/TECH-060.md", _tech(
-        "TECH-060", relations={"refines": ["TECH-020"]}, implements=["src/missing_060.py"]))
     _git(root, "add", "-A")
     _git(root, "commit", "-q", "-m", "base")
+
+
+WEB_TASK_031 = _task("TASK-031", addresses="platform::REQ-001:AC-01").replace("# TASK-031 TASK", "# 違う見出し")
 
 
 class ChangedScopeInMemberTests(unittest.TestCase):
     def _changed_repo(self, root: Path) -> None:
         _make_repo(root)
         _write(root, "apps/web/.spec/technical/TECH-030.md", _tech(
-            "TECH-030", relations={"requires": ["api::TECH-020"], "refines": ["platform::REQ-001:AC-01"]},
+            "TECH-030", relations={"requires": ["platform::TECH-020"], "refines": ["platform::REQ-001:AC-01"]},
             body="変更した本文。"))
+        _write(root, "apps/web/.spec/tasks/TASK-034.md", _task(
+            "TASK-034", addresses="platform::REQ-001:AC-01", requires=["platform::TASK-021"], body="変更した目的。"))
 
     def test_closure_crosses_workspaces_and_reports_with_owner_workspace(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -127,17 +144,18 @@ class ChangedScopeInMemberTests(unittest.TestCase):
             result, exit_code = _run(root / "apps/web")
             self.assertEqual(result["scope"], "changed")
             self.assertEqual(result["workspace"], {"id": "web", "path": "apps/web"})
-            self.assertEqual(result["selection"]["targetDocumentCount"], 1)
+            self.assertEqual(result["selection"]["targetDocumentCount"], 2)
             self.assertEqual(exit_code, 1, result["diagnostics"])
 
             # 修飾した参照を存在しない参照として誤検出しない（web側の宣言には誤りがない）。
             self.assertEqual(_doc_diags(result, "web", ".spec/technical/TECH-030.md"), [])
-            # 閉包で到達した他のメンバーの文書の誤りを、所有ワークスペースのIDとそのルート相対のパスで返す。
-            api_020 = _doc_diags(result, "api", ".spec/technical/TECH-020.md")
-            self.assertEqual([(d["code"], d.get("evidence")) for d in api_020], [("SPEC-RELATION-MISSING-001", "TECH-999")])
-            # 閉包が作業ワークスペースの別名（web::TECH-031）へ入っても、作業ワークスペースの文書として検査する。
-            web_031 = _doc_diags(result, "web", ".spec/technical/TECH-031.md")
-            self.assertEqual([d["code"] for d in web_031], ["SPEC-PATH-INVALID-001"])
+            self.assertEqual(_doc_diags(result, "web", ".spec/tasks/TASK-034.md"), [])
+            # 閉包で到達した他のワークスペースの文書の誤りを、所有ワークスペースのIDとそのルート相対のパスで返す。
+            platform_020 = _doc_diags(result, "platform", ".spec/technical/TECH-020.md")
+            self.assertEqual([(d["code"], d.get("evidence")) for d in platform_020], [("SPEC-RELATION-MISSING-001", "TECH-999")])
+            # 閉包が作業ワークスペースの別名（web::TASK-031）へ入っても、作業ワークスペースの文書として検査する。
+            web_031 = _doc_diags(result, "web", ".spec/tasks/TASK-031.md")
+            self.assertEqual([d["code"] for d in web_031], ["SPEC-STYLE-H1-001"])
 
     def test_direct_reverse_reference_of_working_workspace_document_is_checked(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -145,9 +163,10 @@ class ChangedScopeInMemberTests(unittest.TestCase):
             self._changed_repo(root)
 
             result, _exit_code = _run(root / "apps/web")
-            # 作業ワークスペースの変更した文書を`refines`するapiの文書は、完全検査の対象になる。
+            # 作業ワークスペースの変更した文書を`refines`するapiの文書は、完全検査の対象になる。直接の逆参照は、向きに反するエッジでも
+            # 参照元を対象にし（`skip-edge`は参照先を辿らないだけ。複合ワークスペース仕様 §4.2）、そのエッジの向きの違反も返す。
             api_040 = _doc_diags(result, "api", ".spec/technical/TECH-040.md")
-            self.assertEqual([d["code"] for d in api_040], ["SPEC-PATH-INVALID-001"])
+            self.assertEqual([d["code"] for d in api_040], ["SPEC-MULTI-DIRECTION-001", "SPEC-PATH-INVALID-001"])
 
     def test_unrelated_and_closure_reverse_reference_documents_are_not_checked(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -157,7 +176,7 @@ class ChangedScopeInMemberTests(unittest.TestCase):
             result, _exit_code = _run(root / "apps/web")
             # 無関係な文書（TECH-050）も、閉包で到達した文書の逆参照（TECH-060）も対象にしない。
             self.assertEqual(_doc_diags(result, "api", ".spec/technical/TECH-050.md"), [])
-            self.assertEqual(_doc_diags(result, "api", ".spec/technical/TECH-060.md"), [])
+            self.assertEqual(_doc_diags(result, "platform", ".spec/technical/TECH-060.md"), [])
 
     def test_unrelated_member_change_is_not_a_starting_point(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -204,11 +223,14 @@ class FullScopeInMemberTests(unittest.TestCase):
             _make_repo(root)
 
             result, _exit_code = _run(root / "apps/web", flags={"--full"})
-            api_paths = {d["source"]["path"] for d in result["diagnostics"] if d["source"].get("workspaceId") == "api"}
-            # 閉包で到達したTECH-020と、webの文書を直接参照するTECH-040だけが対象になる。
-            self.assertEqual(api_paths, {".spec/technical/TECH-020.md", ".spec/technical/TECH-040.md"})
-            # web（2件）、platform::REQ-001（1件）、api::TECH-020、api::TECH-040。
-            self.assertEqual(result["checkedDocumentCount"], 5)
+            other_paths = {
+                (d["source"]["workspaceId"], d["source"]["path"])
+                for d in result["diagnostics"] if d["source"].get("workspaceId") != "web"
+            }
+            # 閉包で到達したplatform::TECH-020と、webの文書を直接参照するapi::TECH-040だけが診断を持つ。
+            self.assertEqual(other_paths, {("platform", ".spec/technical/TECH-020.md"), ("api", ".spec/technical/TECH-040.md")})
+            # web（3件）、platformのREQ-001・TECH-020・TASK-021（3件）、api::TECH-040。
+            self.assertEqual(result["checkedDocumentCount"], 7)
             self.assertEqual(result["checkedStatementCount"], 1)
 
 
@@ -221,8 +243,11 @@ class SelectedScopeInMemberTests(unittest.TestCase):
             result, _exit_code = _run(root / "apps/web", ["TECH-030"])
             self.assertEqual(result["scope"], "selected")
             self.assertEqual(result["workspace"], {"id": "web", "path": "apps/web"})
-            api_paths = {d["source"]["path"] for d in result["diagnostics"] if d["source"].get("workspaceId") == "api"}
-            self.assertEqual(api_paths, {".spec/technical/TECH-020.md", ".spec/technical/TECH-040.md"})
+            other_paths = {
+                (d["source"]["workspaceId"], d["source"]["path"])
+                for d in result["diagnostics"] if d["source"].get("workspaceId") != "web"
+            }
+            self.assertEqual(other_paths, {("platform", ".spec/technical/TECH-020.md"), ("api", ".spec/technical/TECH-040.md")})
 
 
 class WorkspaceOptionTests(unittest.TestCase):
@@ -256,7 +281,7 @@ class WorkspaceOptionTests(unittest.TestCase):
             root = Path(tmp)
             _make_repo(root)
             with self.assertRaises(CliArgError):
-                _run(root, ["api::TECH-020"], single={"--workspace": "web"})
+                _run(root, ["api::TECH-040"], single={"--workspace": "web"})
 
 
 class RootWorkspaceOwnershipTests(unittest.TestCase):
@@ -265,8 +290,7 @@ class RootWorkspaceOwnershipTests(unittest.TestCase):
             root = Path(tmp)
             _make_repo(root)
             _write(root, ".spec/requirements/REQ-001.md", _req("REQ-001") + "\n補足。\n")
-            _write(root, "apps/web/.spec/technical/TECH-031.md", _tech(
-                "TECH-031", implements=["src/missing_web.py"], body="変更。"))
+            _write(root, "apps/web/.spec/tasks/TASK-031.md", WEB_TASK_031.replace("目的。", "変更。"))
             _write(root, "apps/web/src/new.py", "x = 1\n")
 
             result, _exit_code = _run(root)
@@ -283,13 +307,13 @@ class ReverseReferenceOwnerRuleTests(unittest.TestCase):
 
     def _repo(self, root: Path) -> None:
         _make_repo(root)
-        # webのTECH-012は、閉包で到達するapi::TECH-020だけを`related`で参照し、実装パスが存在しない。
+        # webのTECH-012は、閉包で到達するplatform::TECH-020だけを`related`で参照し、実装パスが存在しない。
         _write(root, "apps/web/.spec/technical/TECH-012.md", _tech(
-            "TECH-012", relations={"related": ["api::TECH-020"]}, implements=["src/missing_012.py"]))
+            "TECH-012", relations={"related": ["platform::TECH-020"]}, implements=["src/missing_012.py"]))
         _git(root, "add", "-A")
         _git(root, "commit", "-q", "-m", "TECH-012")
         _write(root, "apps/web/.spec/technical/TECH-030.md", _tech(
-            "TECH-030", relations={"requires": ["api::TECH-020"], "refines": ["platform::REQ-001:AC-01"]},
+            "TECH-030", relations={"requires": ["platform::TECH-020"], "refines": ["platform::REQ-001:AC-01"]},
             body="変更した本文。"))
 
     def test_changed_checks_working_workspace_document_that_references_only_closure_document(self):
@@ -300,8 +324,8 @@ class ReverseReferenceOwnerRuleTests(unittest.TestCase):
             result, _exit_code = _run(root / "apps/web")
             web_012 = _doc_diags(result, "web", ".spec/technical/TECH-012.md")
             self.assertEqual([d["code"] for d in web_012], ["SPEC-PATH-INVALID-001"])
-            # 他のメンバーの文書は、閉包の文書だけを参照するもの(TECH-060)を引き続き対象にしない。
-            self.assertEqual(_doc_diags(result, "api", ".spec/technical/TECH-060.md"), [])
+            # 他のワークスペースの文書は、閉包の文書だけを参照するもの(TECH-060)を引き続き対象にしない。
+            self.assertEqual(_doc_diags(result, "platform", ".spec/technical/TECH-060.md"), [])
 
     def test_selected_checks_working_workspace_document_that_references_only_context_document(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -311,7 +335,7 @@ class ReverseReferenceOwnerRuleTests(unittest.TestCase):
             result, _exit_code = _run(root / "apps/web", ["TECH-030"])
             web_012 = _doc_diags(result, "web", ".spec/technical/TECH-012.md")
             self.assertEqual([d["code"] for d in web_012], ["SPEC-PATH-INVALID-001"])
-            self.assertEqual(_doc_diags(result, "api", ".spec/technical/TECH-060.md"), [])
+            self.assertEqual(_doc_diags(result, "platform", ".spec/technical/TECH-060.md"), [])
 
     def test_full_still_excludes_other_member_document_that_references_only_closure_document(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -320,7 +344,7 @@ class ReverseReferenceOwnerRuleTests(unittest.TestCase):
 
             result, _exit_code = _run(root / "apps/web", flags={"--full"})
             self.assertEqual(len(_doc_diags(result, "web", ".spec/technical/TECH-012.md")), 1)
-            self.assertEqual(_doc_diags(result, "api", ".spec/technical/TECH-060.md"), [])
+            self.assertEqual(_doc_diags(result, "platform", ".spec/technical/TECH-060.md"), [])
 
 
 class ImpactCandidateScopeTests(unittest.TestCase):
@@ -335,7 +359,7 @@ class ImpactCandidateScopeTests(unittest.TestCase):
             _git(root, "add", "-A")
             _git(root, "commit", "-q", "-m", "impact")
             _write(root, "apps/web/.spec/technical/TECH-030.md", _tech(
-                "TECH-030", relations={"requires": ["api::TECH-020"], "refines": ["platform::REQ-001:AC-01"]},
+                "TECH-030", relations={"requires": ["platform::TECH-020"], "refines": ["platform::REQ-001:AC-01"]},
                 body="変更した本文。"))
 
             result, _exit_code = _run(root / "apps/web")
@@ -357,17 +381,17 @@ class ReachedDocumentCatalogDiagnosticsTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             _make_repo(root)
-            broken = _tech("TECH-020", relations={"requires": ["web::TECH-031"]}).replace("# TECH-020 TECH", "# 違う見出し")
-            _write(root, "services/api/.spec/technical/TECH-020.md", broken)
+            broken = _tech("TECH-020").replace("# TECH-020 TECH", "# 違う見出し")
+            _write(root, ".spec/technical/TECH-020.md", broken)
             _write(root, "services/api/.spec/technical/TECH-050.md", _tech("TECH-050").replace("# TECH-050 TECH", "# 無関係な見出し"))
             _git(root, "add", "-A")
             _git(root, "commit", "-q", "-m", "style")
             _write(root, "apps/web/.spec/technical/TECH-030.md", _tech(
-                "TECH-030", relations={"requires": ["api::TECH-020"], "refines": ["platform::REQ-001:AC-01"]},
+                "TECH-030", relations={"requires": ["platform::TECH-020"], "refines": ["platform::REQ-001:AC-01"]},
                 body="変更した本文。"))
 
             result, _exit_code = _run(root / "apps/web")
-            reached = _doc_diags(result, "api", ".spec/technical/TECH-020.md")
+            reached = _doc_diags(result, "platform", ".spec/technical/TECH-020.md")
             self.assertEqual([d["code"] for d in reached], ["SPEC-STYLE-H1-001"])
             # 到達していない文書の診断は返さない。
             self.assertEqual(_doc_diags(result, "api", ".spec/technical/TECH-050.md"), [])
@@ -385,13 +409,12 @@ class CycleDiagnosticsScopeTests(unittest.TestCase):
         _write(root, "services/api/.spec/technical/TECH-080.md", _tech("TECH-080", relations={"requires": ["TECH-081"]}))
         _write(root, "services/api/.spec/technical/TECH-081.md", _tech("TECH-081", relations={"requires": ["TECH-080"]}))
         # 閉包で到達するTECH-020が属する循環。
-        _write(root, "services/api/.spec/technical/TECH-020.md", _tech(
-            "TECH-020", relations={"requires": ["web::TECH-031", "TECH-999", "TECH-072"]}))
-        _write(root, "services/api/.spec/technical/TECH-072.md", _tech("TECH-072", relations={"requires": ["TECH-020"]}))
+        _write(root, ".spec/technical/TECH-020.md", _tech("TECH-020", relations={"requires": ["TECH-999", "TECH-072"]}))
+        _write(root, ".spec/technical/TECH-072.md", _tech("TECH-072", relations={"requires": ["TECH-020"]}))
         _git(root, "add", "-A")
         _git(root, "commit", "-q", "-m", "cycles")
         _write(root, "apps/web/.spec/technical/TECH-030.md", _tech(
-            "TECH-030", relations={"requires": ["api::TECH-020"], "refines": ["platform::REQ-001:AC-01"]},
+            "TECH-030", relations={"requires": ["platform::TECH-020"], "refines": ["platform::REQ-001:AC-01"]},
             body="変更した本文。"))
 
     def test_cycles_outside_the_checked_documents_are_not_reported(self):
@@ -405,7 +428,7 @@ class CycleDiagnosticsScopeTests(unittest.TestCase):
                 for d in result["diagnostics"] if d["code"] == "CTX-CYCLE-001"
             }
             self.assertEqual(cycle_paths, {
-                ("api", ".spec/technical/TECH-020.md"), ("api", ".spec/technical/TECH-072.md"),
+                ("platform", ".spec/technical/TECH-020.md"), ("platform", ".spec/technical/TECH-072.md"),
             })
 
 

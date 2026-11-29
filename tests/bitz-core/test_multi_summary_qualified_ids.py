@@ -136,9 +136,10 @@ class _Base(unittest.TestCase):
         _write(self.root, ".spec/tasks/TASK-003.md", _task("TASK-003", "cancelled", "REQ-050:AC-01"))
         _write(self.root, ".spec/tasks/TASK-004.md", _task("TASK-004", "done", "REQ-050:AC-01"))
         if self.multi:
-            _write(self.root, f"{spec}/REQ-004.md", _req("REQ-004", requires=["api::REQ-100"]))
+            # ワークスペースをまたぐ参照は、メンバーからルートワークスペースへの向きに限る（複合ワークスペース仕様 §4.2）。
             api = "services/api/.spec"
-            _write(self.root, f"{api}/requirements/REQ-100.md", _req("REQ-100", "draft"))
+            _write(self.root, f"{api}/requirements/REQ-004.md", _req("REQ-004", requires=["platform::REQ-100"]))
+            _write(self.root, f"{spec}/REQ-100.md", _req("REQ-100", "draft"))
             _write(self.root, f"{api}/requirements/REQ-101.md", _req("REQ-101"))
             _write(self.root, f"{api}/tasks/TASK-100.md", _task("TASK-100", "open", "REQ-101:AC-01"))
             _write(
@@ -183,9 +184,9 @@ class StateSummaryTests(_Base):
 
     def test_dependency_in_the_active_and_another_workspace_are_both_qualified(self):
         own, _ = self.context("REQ-002", "--purpose", "implement")
-        other, _ = self.context("REQ-004", "--purpose", "implement")
+        other, _ = self.context("api::REQ-004", "--purpose", "implement")
         self.assertEqual(self.summaries(own, "CTX-STATE-001"), ["platform::REQ-003は状態draftのため目的implementに適用できません"])
-        self.assertEqual(self.summaries(other, "CTX-STATE-001"), ["api::REQ-100は状態draftのため目的implementに適用できません"])
+        self.assertEqual(self.summaries(other, "CTX-STATE-001"), ["platform::REQ-100は状態draftのため目的implementに適用できません"])
 
     def test_verify_target_uses_the_same_form(self):
         result, _ = self.verify("REQ-001")
