@@ -36,6 +36,8 @@ DOCTOR_GIT_READ = {
     "resultStatus": "passed_with_warnings",
     "summary": "Gitからリポジトリの状態を読めません",
     "source": {"kind": "environment", "component": "git", "identifier": "git"},
+    # ADR-087の決定2で利用者が承認した文言（出力の文字列はバッククォートを含まない）。
+    "suggestedAction": "git statusを実行し、Gitが示す原因（所有者の確認、壊れた参照など）を解消してください",
 }
 MULTI_GIT = "SPEC-MULTI-GIT-001"
 
@@ -214,9 +216,11 @@ class CommitlessAndOutsideTests(_Repo):
         git_check = {c["name"]: c for c in result["checks"]}["git"]
         self.assertEqual(git_check["status"], "warning")
         self.assertIn("lostGuarantees", git_check)
+        # Git不在の`DOCTOR-GIT-DEGRADED`の`suggestedAction`は変えない（ADR-087）。
         self.assertEqual(
-            [d["summary"] for d in result["diagnostics"] if d["code"] == "SPEC-DOCTOR-GIT-001"],
-            ["Git不在のため差分に依存する保証を提供できません"],
+            [(d["summary"], d["suggestedAction"]) for d in result["diagnostics"] if d["code"] == "SPEC-DOCTOR-GIT-001"],
+            [("Git不在のため差分に依存する保証を提供できません",
+              "Git 2.30以上をインストールし、ワークスペースをGitのリポジトリで管理してください")],
         )
 
 
@@ -232,7 +236,10 @@ class MultiWorkspaceTests(_Repo):
     def assert_multi_git(self, result: dict, code: int, *, all_workspaces: bool) -> None:
         self.assertEqual([d["code"] for d in result["diagnostics"]], [MULTI_GIT])
         self.assertEqual(result["status"], "blocked")
-        self.assertEqual({c["name"]: c["status"] for c in result["checks"]}.get("git"), "blocked")
+        checks = {c["name"]: c["status"] for c in result["checks"]}
+        # Git不在と同じ形（ADR-087の決定3）: 検査項目`git`は`blocked`、検査項目`catalog`を置かず、`workspaces: []`。
+        self.assertEqual(checks.get("git"), "blocked")
+        self.assertNotIn("catalog", checks)
         self.assertEqual(code, 2)
         if all_workspaces:
             self.assertEqual(result["workspaces"], [])
