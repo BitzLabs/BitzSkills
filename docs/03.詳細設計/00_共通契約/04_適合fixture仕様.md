@@ -1281,13 +1281,15 @@ UTF-8でない名前は`setup.materialize`の`toBytes`で作る（§3.1の1.5。
 | fixture | 主な入力 | 操作 | 状態／終了コード | 必須確認 |
 |---|---|---|---|---|
 | `SINGLE-192-01` | `approved`のREQ-001。基準版のコミットは`.spec/`だけを含み、未追跡の`notes/<0xff>.txt`（`toBytes`で作る、UTF-8でない名前） | check --base HEAD | failed／1 | `SPEC-PATH-INVALID-001`の1件（summary「パスnotes/\xff.txtの名前をUTF-8として読めません」、`source`は`{file, root, notes/\xff.txt}`で`key`なし）。`selection`は`changedPathCount: 1`、`targetDocumentCount: 0`、`excludedCodeTestPathCount: 1`。`dirty: true` |
-| `SINGLE-192-02` | `SINGLE-184-*`と同じTASK-001（`changes: [src/]`）。基準版のコミットに入れ子の設定`sandbox/<0xff>/.spec/bitz.yaml`（`toBytes`で作る）を含め、作業ツリーで`src/inside.py`を変える | check TASK-001 --base HEAD | failed／1 | 入れ子のワークスペースの判定（`check` §7）に使う設定のパスの一覧のUTF-8でないパスを、`SPEC-PATH-INVALID-001`の1件（summary「パスsandbox/\xff/.spec/bitz.yamlの名前をUTF-8として読めません」、`source`は`{file, root, sandbox/\xff/.spec/bitz.yaml}`）として返して続ける（ADR-074、ADR-086の決定2）。`scope: selected`、検査文書1、規範文0 |
+| `SINGLE-192-02` | `SINGLE-184-*`と同じTASK-001（`changes: [src/]`）。基準版のコミットに入れ子の設定`sandbox/<0xff>/.spec/bitz.yaml`（`toBytes`で作る）を含め、作業ツリーで`src/inside.py`を変える | check TASK-001 --base HEAD | passed／0 | 診断なし。入れ子のワークスペースの判定（`check` §7）に使う設定のパスの一覧のUTF-8でないパスは、診断せずに除く（安全な入出力・互換性 §6。ADR-087の決定1）。変わっていない設定なので変更集合にも入らない。`scope: selected`、検査文書1、規範文0、`dirty: true` |
 | `SINGLE-192-03` | `SINGLE-192-01`の入力で、未追跡の`notes/<0xff>.txt`をステージする（基準版とインデックスの差分） | check --base HEAD | failed／1 | `SINGLE-192-01`と同じ結果（summary「パスnotes/\xff.txtの名前をUTF-8として読めません」、`source`は`{file, root, notes/\xff.txt}`、`selection`は1・0・1） |
 | `SINGLE-192-04` | `SINGLE-192-01`の入力を基準版のコミットに含め、作業ツリーで`notes`を削除する（インデックスと作業ツリーの差分） | check --base HEAD | failed／1 | `SINGLE-192-01`と同じ結果 |
 | `SINGLE-192-05` | `SINGLE-184-*`と同じTASK-001（`changes: [src/]`）。変更許可パスの外に未追跡の`docs/<0xff>.txt` | check TASK-001 --base HEAD | failed／1 | UTF-8でないパスは一覧から除く（安全な入出力・互換性 §6）ので、`SPEC-TASK-BOUNDARY-001`を返さず、`SPEC-PATH-INVALID-001`の1件だけ（`source.path`は`docs/\xff.txt`）。`scope: selected`、検査文書1、規範文0 |
 | `SINGLE-192-06` | `SINGLE-192-01`の入力 | check --full --base HEAD | failed／1 | `--full`でも変更集合を求めるので同じ診断の1件。`scope: full`、検査文書1、規範文1 |
 | `SINGLE-192-07` | `SINGLE-192-01`の入力 | check REQ-001 --base HEAD | failed／1 | 明示対象でも同じ診断の1件。`scope: selected`、検査文書1、規範文1 |
 | `SINGLE-192-08` | `SINGLE-192-01`の形で、名前のバイト列が`notes/caf`、`c3 a9`（é）、`ff`、`.txt` | check --base HEAD | failed／1 | 復号できないバイトだけを`\xNN`で表し、正しいマルチバイトの文字はそのまま（summary「パスnotes/café\xff.txtの名前をUTF-8として読めません」、`source.path`は`notes/café\xff.txt`）。`selection`は1・0・1 |
+| `SINGLE-192-09` | `SINGLE-192-02`の入力で、作業ツリーを変えない | check TASK-001 --base HEAD | passed／0 | 対照: 診断なし。`SINGLE-192-02`と同じ結果で`dirty: false`。入れ子の判定に使う設定のパスの一覧のUTF-8でないパスは、境界の比較の候補の有無によらず結果を変えない（安全な入出力・互換性 §6。ADR-087の決定1） |
+| `SINGLE-192-10` | `SINGLE-184-*`と同じTASK-001（`changes: [src/]`）。基準版のコミットは`.spec/`と`src/`だけで、入れ子の設定`sandbox/<0xff>/.spec/bitz.yaml`（`toBytes`で作る）を未追跡で残し、作業ツリーで`src/inside.py`を変える | check TASK-001 --base HEAD | failed／1 | 変更集合のUTF-8でないパスとして`SPEC-PATH-INVALID-001`の1件だけ（summary「パスsandbox/\xff/.spec/bitz.yamlの名前をUTF-8として読めません」、`source`は`{file, root, sandbox/\xff/.spec/bitz.yaml}`）。作業ツリーの入れ子の判定の一覧からは診断せずに除くので、入れ子のルートにせず`SPEC-TASK-BOUNDARY-003`を返さない。変更集合の一覧からも除くので`SPEC-TASK-BOUNDARY-001`を返さない（ADR-087の決定1、`SINGLE-192-05`）。`scope: selected`、検査文書1、規範文0、`dirty: true` |
 
 ## 7. 最小matrix: 複合ワークスペース
 
