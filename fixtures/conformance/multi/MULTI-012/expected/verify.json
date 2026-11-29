@@ -36,7 +36,7 @@
                   "api"
                 ],
                 "dependencySpecRefs": [
-                  "api::TECH-020"
+                  "api::TECH-011"
                 ]
               }
             }
@@ -66,30 +66,23 @@
       "targetResults": [
         {
           "target": "api::TECH-011",
-          "status": "blocked",
+          "status": "failed",
           "contextDigest": null,
           "statements": [],
           "bindingRefs": [],
           "diagnostics": [
             {
-              "code": "SPEC-MULTI-DEPENDENCY-001",
+              "code": "SPEC-RELATION-MISSING-001",
               "severity": "error",
-              "resultStatus": "blocked",
-              "summary": "依存するワークスペースの非成功によりコンテキストを構成できません",
+              "resultStatus": "failed",
+              "summary": "強い関係の参照先が存在しません",
               "source": {
                 "kind": "file",
                 "workspaceId": "api",
-                "path": ".spec/technical/TECH-011.md"
+                "path": ".spec/technical/TECH-011.md",
+                "key": "relations.requires"
               },
-              "evidence": {
-                "stage": "context",
-                "dependencyWorkspaces": [
-                  "api"
-                ],
-                "dependencySpecRefs": [
-                  "api::TECH-020"
-                ]
-              }
+              "evidence": "TECH-020"
             }
           ]
         },
