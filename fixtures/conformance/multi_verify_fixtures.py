@@ -6,8 +6,10 @@
 
 `MULTI-012`は、2026-11-29に、ADR-073の向きの規則（複合ワークスペース仕様 §4.2。メンバーの強い関係はルートワークスペースの文書だけを指せる）に
 合わせて入力を改めた。以前は`web::TECH-010`が別のメンバーの不正な文書`api::TECH-020`を`requires`していた。不正な文書を所有するメンバーは`api`のまま、
-`api::TECH-020`を`requires`する文書を同じワークスペースの`api::TECH-011`（`platform::REQ-001:AC-01`を`refines`する）にした。`platform::REQ-001`の閉包は
-具体化文書`api::TECH-011`を経て`api::TECH-020`へ届くので、ワークスペースをまたぐ依存遮断は`platform::REQ-001`が固定する。`web::TECH-010`は`api`に依存しない
+`api::TECH-020`を`requires`する文書を同じワークスペースの`api::TECH-011`（`platform::REQ-001:AC-01`を`refines`する）にした。
+`api::TECH-011`の`requires: [TECH-020]`は、索引に入らない文書（`skip-document`）への参照なので`SPEC-RELATION-MISSING-001`（`failed`）とし、依存遮断を重ねない
+（関係・トレースモデル §5.1、複合ワークスペース仕様 §8。2026-11-29の利用者の決定と承認）。`platform::REQ-001`の閉包は
+非成功の具体化文書`api::TECH-011`を含むので、ワークスペースをまたぐ依存遮断は`platform::REQ-001`が固定する（`dependencySpecRefs`は`api::TECH-011`）。`web::TECH-010`は`api`に依存しない
 独立した検証対象になり、テスト割当てを実行する。
 
 ハッシュ値が必要なfixtureでは、レビュー済みのリテラル（参照計算A）で期待値を作り、監査で入力の木構造からの導出
@@ -302,14 +304,25 @@ def command_result(workspace_id, name, executable, tests, covers, status="passed
     }
 
 
-def dependency_diagnostic(path, workspace_id):
+def dependency_diagnostic(path, workspace_id, spec_refs=("api::TECH-020",)):
     return {
         "code": "SPEC-MULTI-DEPENDENCY-001", "severity": "error", "resultStatus": "blocked",
         "summary": "依存するワークスペースの非成功によりコンテキストを構成できません",
         "source": {"kind": "file", "workspaceId": workspace_id, "path": path},
         "evidence": {"stage": "context", "dependencyWorkspaces": ["api"],
-                     "dependencySpecRefs": ["api::TECH-020"]},
+                     "dependencySpecRefs": list(spec_refs)},
     }
+
+
+# `MULTI-012`の`api::TECH-011`の`requires: [TECH-020]`。`TECH-020`は規範文IDの重複（`skip-document`）で索引に入らないので、
+# 参照先の不在`SPEC-RELATION-MISSING-001`とする（関係・トレースモデル §5.1）。具体的な診断があるので依存遮断を重ねない（複合ワークスペース仕様 §8）。
+# 2026-11-29の利用者の決定（ADR-051の期待値の訂正として承認）。
+MISSING_TECH_020 = {
+    "code": "SPEC-RELATION-MISSING-001", "severity": "error", "resultStatus": "failed",
+    "summary": "強い関係の参照先が存在しません",
+    "source": {"kind": "file", "workspaceId": "api", "path": ".spec/technical/TECH-011.md", "key": "relations.requires"},
+    "evidence": "TECH-020",
+}
 
 
 def workspace_result(workspace_id, path, status, targets=(), commands=(), diagnostics=()):
@@ -324,14 +337,15 @@ def reviewed_result(identifier):
     if identifier == "MULTI-012":
         workspaces = [
             workspace_result("platform", ".", "blocked", targets=[
+                # 閉包の具体化文書`api::TECH-011`が非成功（参照先の不在）なので遮断する。`api::TECH-020`は索引に入らず閉包に現れないので、
+                # 依存先は`api::TECH-011`とする（仕様解釈。報告に記す）。
                 target("platform::REQ-001", "blocked",
-                       diagnostics=[dependency_diagnostic(".spec/requirements/REQ-001.md", "platform")]),
+                       diagnostics=[dependency_diagnostic(".spec/requirements/REQ-001.md", "platform", ["api::TECH-011"])]),
                 target("platform::REQ-002", "passed", digest(identifier, "platform::REQ-002"),
                        ["platform::REQ-002:AC-01"], ["api::backend"]),
             ]),
             workspace_result("api", "services/api", "failed", targets=[
-                target("api::TECH-011", "blocked",
-                       diagnostics=[dependency_diagnostic(".spec/technical/TECH-011.md", "api")]),
+                target("api::TECH-011", "failed", diagnostics=[MISSING_TECH_020]),
                 target("api::TECH-020", "failed", diagnostics=[DUPLICATE_ID]),
                 target("api::TECH-030", "passed", digest(identifier, "api::TECH-030"),
                        bindings=["api::backend"]),
