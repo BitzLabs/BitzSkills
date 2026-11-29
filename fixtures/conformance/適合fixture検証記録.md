@@ -2538,3 +2538,24 @@ commit `b1a39d881cd774970983949faaf63ca5751f2e93`に対して`uv run fixtures/ce
 |---|---|
 | 監査 | 1つ目のReport SHA-256は`e05bdc8a33d545f4a35472e356931b28efcfe9a41c1f8792a5cb9cfe8d7b6fa4`、2つ目は`49ce8af323b0201c5a9a17926ff52164d940ac82a97c885f648b13cc3960c5f2`（自己試験の項目だけが異なる。ADR-077）。Stepの件数は88／157／216／161／350（重複を除いて966件）、手動の一覧は28件 |
 | 実行環境 | CPython 3.13.18、uv 0.11.32（x86_64-unknown-linux-gnu）、git 2.43.0、Linux x86_64 |
+
+## 2026-11-29: Gitの読取りの既知の問題を解消し、SHA-256のリポジトリに対応するfixtureを加えた後のGate Aの再認定
+
+[ADR-084](../../docs/02.設計書/10_決定記録/ADR-084_Gitの読取りの既知の問題を解消し、SHA-256のリポジトリに対応する.md)、ADR-085、ADR-086、
+[ADR-087](../../docs/02.設計書/10_決定記録/ADR-087_入れ子の判定の設定の一覧のUTF-8でないパスを除き、Gitの読取りの失敗のdoctorの形を定める.md)のとおり、
+UTF-8でないパスの名前、壊れたリビジョンのルートの設定、SHA-256のリポジトリのコミットIDを扱う。適合harnessの準備の処理に、
+`setup.objectFormat`と`materialize`の`toBytes`を加え、コミットIDをオブジェクトの形式に応じて正規化する（ADR-084、ADR-085）。
+
+`SINGLE-191-01`〜`06`、`SINGLE-192-01`〜`10`、`MULTI-073-01`〜`02`、`MULTI-074-01`〜`05`、`MULTI-075-01`〜`09`の32件を加えた
+（群`git_read_fixtures`ほか）。ADR-087で、入れ子の判定の設定の一覧のUTF-8でないパスを診断しないので、`SINGLE-192-02`の期待値を`passed`に改め、
+対照の`SINGLE-192-09`と`10`を加えた。Gitの読取りの失敗は準備の処理で作れないので、fixtureを置かず、Coreの単体試験で確かめる。
+診断レジストリは130条件になった（`CHECK-PATH-NOT-UTF8`、`MULTI-REVISION-ROOT-CONFIG-INVALID`、`DOCTOR-GIT-READ`を加えた）。
+`DOCTOR-GIT-READ`の`suggestedAction`の文言は、Coreの出力文言のレビュー記録に加えた。
+
+commit `68cf9c164800cfdb237634b2020291232875d659`に対して`uv run fixtures/certify_gate_a.py`を実行し、`gateA: "Allowed"`、エラー0件を得た（約12分。秒は記録していない）。
+このコミットの後、fixtureと仕様の文書は変えていない。
+
+| 項目 | 結果 |
+|---|---|
+| 監査 | 1つ目のReport SHA-256は`b51d571a44ab1e699990ed7ab06cae61b278c4617f3437229c6ea9289a423f2d`、2つ目は`aa64e2053f5653e05808cae96aa3a09476f01e180d5cdd684a2e10c3fa9f7618`（自己試験の項目だけが異なる。ADR-077）。Stepの件数は89／157／230／162／366（重複を除いて998件）、手動の一覧は28件 |
+| 実行環境 | CPython 3.13.18、uv 0.11.32（x86_64-unknown-linux-gnu）、git 2.43.0、Linux x86_64 |
