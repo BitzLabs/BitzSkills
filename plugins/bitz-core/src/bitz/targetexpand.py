@@ -435,8 +435,13 @@ def target_expansion(
     statement_index: dict[str, dict],
     *,
     active_ws_id: str | None = None,
+    extra_relation_errors=None,
 ) -> TargetExpansionResult | None:
     """単一の起点への`TargetExpansion(root, purpose)`。起点を解決できなければ``None``を返す。
+
+    ``extra_relation_errors``は、呼び出し側の関係の検査が見ない文書（:func:`_adr_type_errors`の対象）の索引のキーを受け取り、
+    その文書の`requires`の追加の誤り（複合ワークスペースの向きの違反、`SPEC-MULTI-DIRECTION-001`）を``errors``の形で返す関数。
+    単一ワークスペースでは``None``で、挙動を変えない。
 
     ``active_ws_id``は複合ワークスペースの作業ワークスペースのID（単一ワークスペースでは``None``）。渡すと、`CTX-STATE-SUPERSEDED-*`の
     `summary`に差し込む文書IDを複合ワークスペースの正規形式（`ws::local`）にする（複合ワークスペース仕様 §4。索引の
@@ -484,6 +489,8 @@ def target_expansion(
                 continue
             covered.add(id(entry))
             found.extend(_adr_requires_type_errors(doc_id, id_index, statement_index))
+            if extra_relation_errors is not None:
+                found.extend(extra_relation_errors(doc_id))
         return found
 
     result = TargetExpansionResult(

@@ -556,13 +556,15 @@ def _resolve_selected_roots(
     active_ws_id: str | None = None,
     local_entries: list[DocEntry] | None = None,
     all_entries: list[DocEntry] | None = None,
+    closure_index: dict[str, DocEntry] | None = None,
 ) -> tuple[list[Diagnostic], set[str], list[DocEntry]]:
     """明示対象を解決し、`TargetExpansion(root, interpret)`の和集合を求める。
 
     戻り値は``(起点の解決の診断, contextDocumentsの和集合, 起点のTASKの一覧)``。``local_entries``を
     渡すと、明示パスの対象の解決を作業ワークスペース自身の文書だけへ限定する（複合ワークスペース仕様 §7
     「明示のパスは、作業ワークスペースのルート相対で解決する」。省略時は``id_index``全体から作る＝単一ワークスペース
-    のときの既存の挙動）。
+    のときの既存の挙動）。``closure_index``は閉包を作る索引で、複合ワークスペースでは向きに反するエッジ（`skip-edge`）を
+    除いたビュー（複合ワークスペース仕様 §4.2。:func:`bitz.multirelate.direction_filtered_index`）。省略時は``id_index``。
     """
 
     # 明示のパスは、索引に入る文書（重複でも`skip-document`でもない）のものだけを解決する。索引にない文書のパスは起点の不在として扱う
@@ -591,7 +593,9 @@ def _resolve_selected_roots(
                 )
             )
             continue
-        expansion = targetexpand.target_expansion(root_id, "interpret", id_index, statement_index)
+        expansion = targetexpand.target_expansion(
+            root_id, "interpret", closure_index if closure_index is not None else id_index, statement_index
+        )
         if expansion is not None:
             context_ids.update(expansion.context_documents)
         entry = id_index[root_id]
@@ -787,15 +791,20 @@ def _member_check_diagnostics(
     local_stmt_indices: dict[str, dict[str, dict]],
     known_ws_ids: set[str],
     area_roots: dict[str, str],
+    root_ws_id: str,
 ) -> list[Diagnostic]:
     diags: list[Diagnostic] = []
     for entry in relations_mod.valid_entries(entries):
         diags.extend(
-            multirelate.field_diagnostics(entry, ws_id, local_id_indices, local_stmt_indices, known_ws_ids)
+            multirelate.field_diagnostics(
+                entry, ws_id, local_id_indices, local_stmt_indices, known_ws_ids, root_ws_id=root_ws_id
+            )
         )
     diags.extend(multirelate.path_diagnostics(entries, ws_id, ws_root_abs, area_roots))
     diags.extend(
-        multirelate.coverage_diagnostics(entries, ws_id, local_id_indices, local_stmt_indices, known_ws_ids)
+        multirelate.coverage_diagnostics(
+            entries, ws_id, local_id_indices, local_stmt_indices, known_ws_ids, root_ws_id=root_ws_id
+        )
     )
     return diags
 
@@ -899,7 +908,8 @@ def _run_all_workspaces_members(
     # 横断エッジ（修飾IDで解決したエッジ）を含めた循環検査は、複合ワークスペース全体を1つのグラフとして
     # 1回だけ計算し、循環に参加するエッジの宣言元のワークスペースへ結果を配る（関係・トレースモデル §4）。
     cycle_diags_by_ws: dict[str, list[Diagnostic]] = {wid: [] for wid, _root, _rel in workspaces}
-    for d in multirelate.global_cycle_diagnostics(per_ws_entries):
+    # 向きに反するエッジ（複合ワークスペース仕様 §4.2）は`skip-edge`で、循環の検査に含めない。`check`はすべてのエッジの向きを検査する。
+    for d in multirelate.global_cycle_diagnostics(per_ws_entries, root_ws_id=pre.root_id):
         cycle_diags_by_ws.setdefault(d.source.get("workspaceId"), []).append(d)
 
     base_map: dict[str, str] = {}
@@ -935,7 +945,7 @@ def _run_all_workspaces_members(
         diags: list[Diagnostic] = multiws.config_warnings(root) + list(per_ws_catalog_diags[wid])
         diags.extend(
             _member_check_diagnostics(
-                entries, wid, root, local_id_indices, local_stmt_indices, known_ws_ids, area_roots
+                entries, wid, root, local_id_indices, local_stmt_indices, known_ws_ids, area_roots, pre.root_id
             )
         )
         diags.extend(cycle_diags_by_ws.get(wid, []))
@@ -1279,6 +1289,12 @@ def run(parsed: ParsedArgs, cwd: str, env: dict[str, str]) -> tuple[dict, int]:
                         workspace_id, catalog.entries, multi_pre, catalogs_out=member_catalogs
                     )
                     area_roots = {wid: os.path.abspath(root) for wid, root in ws_roots.items()}
+                    # 強い関係の閉包は、向きに反するエッジ（`skip-edge`）の先を辿らない（複合ワークスペース仕様 §4.2）。`check`は
+                    # 完全検査するすべての文書のすべてのエッジの向きを検査する。直接の逆参照は元の索引で求める。
+                    root_ws_id: str | None = multi_pre.root_id
+                    closure_index = multirelate.direction_filtered_index(
+                        id_index, workspace_id, multi_pre.root_id, local_id_indices, local_stmt_indices, known_ws_ids
+                    )
                 else:
                     id_index = relations_mod.build_id_index(catalog.entries)
                     statement_index = relations_mod.build_statement_index(catalog.entries)
@@ -1286,6 +1302,8 @@ def run(parsed: ParsedArgs, cwd: str, env: dict[str, str]) -> tuple[dict, int]:
                     local_stmt_indices = {workspace_id: statement_index}
                     known_ws_ids = {workspace_id}
                     area_roots = {}
+                    root_ws_id = None
+                    closure_index = id_index
                 # 作業ワークスペース自身の文書の索引（修飾の別名と他のメンバーの文書を含まない）。
                 # 基準版との比較・所有文書の逆索引は、作業ワークスペースの文書だけを対象にする。
                 active_index = local_id_indices[workspace_id]
@@ -1351,7 +1369,7 @@ def run(parsed: ParsedArgs, cwd: str, env: dict[str, str]) -> tuple[dict, int]:
                         # 作業ワークスペースの文書を直接参照する他のメンバーの文書も完全検査の対象に含める。閉包で到達した
                         # 他のメンバーの文書を参照するだけの他のメンバーの文書へは広げない（仕様 §7）。
                         start_ids = set(active_index)
-                        reached = basecompare.strong_dependency_closure(start_ids, id_index, normalize=normalize)
+                        reached = basecompare.strong_dependency_closure(start_ids, closure_index, normalize=normalize)
                         reached |= _direct_reverse_references(
                             start_ids | reached, id_index, statement_index,
                             source_index=reverse_source_index, normalize=normalize,
@@ -1370,6 +1388,7 @@ def run(parsed: ParsedArgs, cwd: str, env: dict[str, str]) -> tuple[dict, int]:
                         active_ws_id=workspace_id if multi_active else None,
                         local_entries=catalog.entries if multi_active else None,
                         all_entries=catalog.entries,
+                        closure_index=closure_index,
                     )
                     if normalize is not None:
                         context_ids = {normalize(i) for i in context_ids}
@@ -1405,7 +1424,7 @@ def run(parsed: ParsedArgs, cwd: str, env: dict[str, str]) -> tuple[dict, int]:
                     )
                     changed_owning_ids = owning_ids
                     strong_closure = basecompare.strong_dependency_closure(
-                        owning_ids, id_index, normalize=normalize
+                        owning_ids, closure_index, normalize=normalize
                     )
                     full_check_ids = owning_ids | strong_closure
                     full_check_ids |= _direct_reverse_references(
@@ -1444,11 +1463,14 @@ def run(parsed: ParsedArgs, cwd: str, env: dict[str, str]) -> tuple[dict, int]:
                     relation_diags = []
                     for e in relations_mod.valid_entries(scoped_entries):
                         relation_diags.extend(
-                            multirelate.field_diagnostics(e, workspace_id, local_id_indices, local_stmt_indices, known_ws_ids)
+                            multirelate.field_diagnostics(
+                                e, workspace_id, local_id_indices, local_stmt_indices, known_ws_ids, root_ws_id=root_ws_id
+                            )
                         )
                     path_diags = multirelate.path_diagnostics(scoped_entries, workspace_id, loc.root, area_roots)
                     coverage_diags = multirelate.coverage_diagnostics(
-                        scoped_entries, workspace_id, local_id_indices, local_stmt_indices, known_ws_ids
+                        scoped_entries, workspace_id, local_id_indices, local_stmt_indices, known_ws_ids,
+                        root_ws_id=root_ws_id,
                     )
 
                     # 到達した他のメンバーの文書（修飾する前の元のエントリ）。
@@ -1470,14 +1492,17 @@ def run(parsed: ParsedArgs, cwd: str, env: dict[str, str]) -> tuple[dict, int]:
                     for other_ws, other_entries in other_entries_by_ws.items():
                         for e in other_entries:
                             relation_diags.extend(
-                                multirelate.field_diagnostics(e, other_ws, local_id_indices, local_stmt_indices, known_ws_ids)
+                                multirelate.field_diagnostics(
+                                    e, other_ws, local_id_indices, local_stmt_indices, known_ws_ids, root_ws_id=root_ws_id
+                                )
                             )
                         path_diags.extend(
                             multirelate.path_diagnostics(other_entries, other_ws, ws_roots[other_ws], area_roots)
                         )
                         coverage_diags.extend(
                             multirelate.coverage_diagnostics(
-                                other_entries, other_ws, local_id_indices, local_stmt_indices, known_ws_ids
+                                other_entries, other_ws, local_id_indices, local_stmt_indices, known_ws_ids,
+                                root_ws_id=root_ws_id,
                             )
                         )
                         # 到達した文書のファイル単位の構文の診断（フロントマター・EARS-AI・スタイル）。
@@ -1498,7 +1523,7 @@ def run(parsed: ParsedArgs, cwd: str, env: dict[str, str]) -> tuple[dict, int]:
                     cycle_entries_by_ws = {wid: list(idx.values()) for wid, idx in local_id_indices.items()}
                     relation_diags.extend(
                         d
-                        for d in multirelate.global_cycle_diagnostics(cycle_entries_by_ws)
+                        for d in multirelate.global_cycle_diagnostics(cycle_entries_by_ws, root_ws_id=root_ws_id)
                         if d.source.get("path") in checked_cycle_paths.get(d.source.get("workspaceId"), set())
                     )
                 else:
