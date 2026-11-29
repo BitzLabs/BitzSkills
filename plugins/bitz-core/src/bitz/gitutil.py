@@ -576,8 +576,6 @@ def list_base_config_dirs(
     workspace_root: str,
     dirs: list[str],
     toplevel: str | None = None,
-    *,
-    invalid_out: list[bytes] | None = None,
 ) -> set[str]:
     """``dirs``（ワークスペースのルートからの相対のディレクトリ）のうち、``base_rev``で``<dir>/.spec/bitz.yaml``を
     通常のファイルとして持つものを返す（`check.md §7`の入れ子のワークスペース。ADR-074）。
@@ -587,8 +585,8 @@ def list_base_config_dirs(
     ブロブでないエントリ（`.spec/bitz.yaml`という名前のディレクトリ、`gitlink`）は数えない。途中のセグメントがシンボリックリンクのパスは、
     Gitがツリーをたどらないので現れない。設定の内容は読まない。
 
-    一覧の設定のパスのうち、名前をUTF-8として復号できないものは、ワークスペースのルートからの相対のバイト列を``invalid_out``へ加える
-    （安全な入出力・互換性 §6、ADR-084の決定1。名前が`.spec`のセグメントを含むディレクトリの設定は、入れ子のルートにならないので加えない）。
+    一覧の設定のパスのうち、名前をUTF-8として復号できないものは、診断せずに除く（候補のディレクトリはUTF-8なので、判定の結果を変えない。
+    安全な入出力・互換性 §6、ADR-087の決定1）。
 
     Gitの呼出しが失敗した場合（起動の失敗、0でない終了コード、出力の形の不正）は、設定を持たないものとせず、
     :class:`GitChangesError`を送出する（入れ子のワークスペースの判定に使う設定のパスの一覧。`check` §5、ADR-083の決定3）。
@@ -614,7 +612,6 @@ def list_base_config_dirs(
     if proc.returncode != 0:
         raise GitChangesError(f"git ls-tree: 終了コード{proc.returncode}")
     found: set[str] = set()
-    raw_prefix = os.fsencode(prefix)
     for tok in proc.stdout.split(b"\0"):
         if not tok:
             continue
@@ -627,15 +624,11 @@ def list_base_config_dirs(
         if parts[1] != b"blob" or parts[0] == b"120000" or not raw_path.endswith(b"/.spec/bitz.yaml"):
             continue
         text = decode_path(raw_path)
-        if text is not None:
-            d = by_repo_path.get(text)
-            if d is not None:
-                found.add(d)
+        if text is None:
             continue
-        if invalid_out is not None and raw_path.startswith(raw_prefix):
-            rel = raw_path[len(raw_prefix) :]
-            if ".spec" not in path_segments(rel[: -len(b"/.spec/bitz.yaml")]):
-                invalid_out.append(rel)
+        d = by_repo_path.get(text)
+        if d is not None:
+            found.add(d)
     return found
 
 

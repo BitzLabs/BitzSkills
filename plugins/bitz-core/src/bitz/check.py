@@ -17,6 +17,7 @@ Step 2のフェーズCで関係・パス・カバレッジの検査と、明示�
 
 from __future__ import annotations
 
+import json
 import os
 import stat
 import time
@@ -182,14 +183,12 @@ def _task_boundary_diagnostics(
             compared.append(p)
 
     nested: dict[str, str] = {}
-    invalid_configs: list[bytes] = []
     if exclude_nested and compared:
         # 入れ子のワークスペースの判定は、比較の候補がある場合だけ、その候補の祖先のディレクトリだけで行う。
         # `changes`が許可する変更も、入れ子のワークスペースの配下なら比較から除いた変更として数える（`check.md §7`
         # 「その宣言が許可する変更は比較の対象にならない（除かれる）」）。
         nested = _nested_workspace_roots(
-            compared, git.executable, cwd, env, base_commit, workspace_root, _changed_parent_dirs(changed),
-            invalid_out=invalid_configs,
+            compared, git.executable, cwd, env, base_commit, workspace_root, _changed_parent_dirs(changed)
         )
     violations = [p for p in compared if p not in nested and not _task_own_path_allows(p, allowed)]
     nested_roots = sorted(set(nested.values()))
@@ -216,21 +215,25 @@ def _task_boundary_diagnostics(
         )
         for r in nested_roots
     )
-    # 入れ子の判定に使う設定のパスの一覧の、名前をUTF-8として読めないパス（安全な入出力・互換性 §6、ADR-084の決定1）。
-    diags.extend(path_not_utf8_diagnostics(invalid_configs, workspace_id))
+    # 入れ子の判定に使う設定のパスの一覧の、名前をUTF-8として読めないパスは、診断せずに除いている（判定の結果を変えない。
+    # 安全な入出力・互換性 §6、ADR-087の決定1）。変更集合のUTF-8でないパスは、変更集合の側でパスごとに診断する。
     return diags
 
 
 def _unique_path_diagnostics(diagnostics: list[dict]) -> list[dict]:
-    """名前をUTF-8として読めないパスの診断の重複（変更集合と入れ子の判定の一覧、複数のTASKの境界）を1件にする。"""
+    """名前をUTF-8として読めないパスの診断（`SPEC-PATH-INVALID-001`で`source.key`のないもの）の重複を1件にする。
 
-    seen: list[dict] = []
+    重複は、診断の全体をキーの順にそろえたJSONの文字列（正規化したキー）の集合で除く。最初に現れたものを残し、順序は変えない。
+    """
+
+    seen: set[str] = set()
     out: list[dict] = []
     for d in diagnostics:
-        if d.get("code") == "SPEC-PATH-INVALID-001" and "key" not in d.get("source", {}) and d in seen:
-            continue
-        if d.get("code") == "SPEC-PATH-INVALID-001":
-            seen.append(d)
+        if d.get("code") == "SPEC-PATH-INVALID-001" and "key" not in d.get("source", {}):
+            key = json.dumps(d, sort_keys=True, ensure_ascii=False)
+            if key in seen:
+                continue
+            seen.add(key)
         out.append(d)
     return out
 
@@ -304,8 +307,6 @@ def _nested_workspace_roots(
     base_commit: str,
     workspace_root: str,
     changed_parents: set[str] | None = None,
-    *,
-    invalid_out: list[bytes] | None = None,
 ) -> dict[str, str]:
     """``paths``（ワークスペース相対の変更のパス）のうち、入れ子のワークスペースのルートまたはその配下にあるものを、
     報告に使う入れ子のワークスペースのルートへの対応で返す（`check.md §7`、ADR-074）。
@@ -374,7 +375,7 @@ def _nested_workspace_roots(
     if pending:
         base_dirs = gitutil.list_base_config_dirs(
             executable, cwd, env, base_commit, workspace_root,
-            sorted({d for _, preferred in pending.values() for d in preferred}), invalid_out=invalid_out,
+            sorted({d for _, preferred in pending.values() for d in preferred}),
         )
         for p, (wt_root, preferred) in pending.items():
             chosen = next((d for d in preferred if d in base_dirs), wt_root)

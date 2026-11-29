@@ -175,6 +175,7 @@ def _append_git_check(
                 "resultStatus": "passed_with_warnings",
                 "summary": messages.DOCTOR_GIT_READ,
                 "source": {"kind": "environment", "component": "git", "identifier": "git"},
+                "suggestedAction": messages.DOCTOR_GIT_READ_ACTION,
             }
         )
         return

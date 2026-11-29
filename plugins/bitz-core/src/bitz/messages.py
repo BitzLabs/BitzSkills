@@ -257,6 +257,8 @@ GIT_BASE_UNREADABLE = "基準版の仕様文書の内容をGitから読めませ
 MULTI_REVISION_ROOT_CONFIG_INVALID = "比べるリビジョンのルートワークスペースの設定が不正です"
 #: `DOCTOR-GIT-READ`（`SPEC-DOCTOR-GIT-001`。ADR-084の決定4で利用者が承認した文言）。
 DOCTOR_GIT_READ = "Gitからリポジトリの状態を読めません"
+#: `DOCTOR-GIT-READ`の`suggestedAction`（ADR-087の決定2で利用者が承認した文言。出力の文字列はバッククォートを含まない）。
+DOCTOR_GIT_READ_ACTION = "git statusを実行し、Gitが示す原因（所有者の確認、壊れた参照など）を解消してください"
 
 
 def path_not_utf8(path: str) -> str:
