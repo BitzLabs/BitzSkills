@@ -1,6 +1,6 @@
 {
   "fixtureId": "MULTI-050-04",
-  "description": "他のメンバーの文書の参照切れは検査しないので、contextは成功する",
+  "description": "他のワークスペースの文書の参照切れは検査しないので、contextは成功する",
   "setup": {
     "git": true,
     "baseCommit": {
@@ -13,7 +13,7 @@
   },
   "invocation": {
     "runner": "bitz",
-    "cwd": ".",
+    "cwd": "apps/web",
     "argv": [
       "context",
       "REQ-050",

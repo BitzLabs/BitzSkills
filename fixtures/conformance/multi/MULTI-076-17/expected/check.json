@@ -1,0 +1,61 @@
+{
+  "schemaVersion": "1.0",
+  "operation": "check",
+  "scope": "full",
+  "status": "failed",
+  "workspace": {
+    "id": "web",
+    "path": "apps/web"
+  },
+  "revision": {
+    "base": "0000000000000000000000000000000000000000",
+    "commit": "0000000000000000000000000000000000000000",
+    "dirty": false
+  },
+  "checkedDocumentCount": 6,
+  "checkedStatementCount": 3,
+  "durationMs": 0,
+  "diagnostics": [
+    {
+      "code": "SPEC-MULTI-DIRECTION-001",
+      "severity": "error",
+      "resultStatus": "failed",
+      "summary": "ルートワークスペースからメンバーwebへの関係型refinesは許可されません",
+      "source": {
+        "kind": "file",
+        "workspaceId": "platform",
+        "path": ".spec/technical/TECH-051.md",
+        "key": "relations.refines"
+      },
+      "evidence": "web::REQ-053",
+      "suggestedAction": "ワークスペースをまたぐ契約はルートワークスペースのREQまたはTECHに置き、メンバーの文書からrefinesまたはrequiresで参照してください"
+    },
+    {
+      "code": "SPEC-MULTI-DIRECTION-001",
+      "severity": "error",
+      "resultStatus": "failed",
+      "summary": "ルートワークスペースからメンバーwebへの関係型requiresは許可されません",
+      "source": {
+        "kind": "file",
+        "workspaceId": "platform",
+        "path": ".spec/technical/TECH-061.md",
+        "key": "relations.requires"
+      },
+      "evidence": "web::TECH-063",
+      "suggestedAction": "ワークスペースをまたぐ契約はルートワークスペースのREQまたはTECHに置き、メンバーの文書からrefinesまたはrequiresで参照してください"
+    },
+    {
+      "code": "SPEC-RELATION-MISSING-001",
+      "severity": "error",
+      "resultStatus": "failed",
+      "summary": "強い関係の参照先が存在しません",
+      "source": {
+        "kind": "file",
+        "workspaceId": "web",
+        "path": ".spec/requirements/REQ-050.md",
+        "key": "relations.requires"
+      },
+      "evidence": "TECH-999"
+    }
+  ]
+}

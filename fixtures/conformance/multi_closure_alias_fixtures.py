@@ -11,24 +11,31 @@
 | `MULTI-038-04` | `verify --all-workspaces`、`.` | 同じ入力。全体の`verify`も、`web`の検証対象に循環を返す |
 | `MULTI-038-05` | `context REQ-001`、`.`（単一） | 対照: 単一ワークスペースも、閉包の外の循環で`context`は失敗しない |
 | `MULTI-038-06` | `verify REQ-001`、`.`（単一） | 対照: 単一ワークスペースの`verify`は、閉包の中の循環を検出する |
-| `MULTI-038-07` | `context web::REQ-001 --detail compact`、`.` | `web`の文書`TECH-010`が、非修飾の宣言と、`api`の文書からの修飾した宣言（`web::TECH-010`）の両方で到達される。1件だけ収録する |
-| `MULTI-038-08` | `context web::REQ-001`、`.` | 修飾した宣言（別名）だけで到達する`web`の文書の、強い関係の参照切れを検出する |
+| `MULTI-038-07` | `context web::REQ-001 --detail compact`、`.` | `web`の文書`TECH-010`が、非修飾の宣言と、`web`の`TECH-011`からの自ワークスペースを修飾した宣言（`web::TECH-010`）の両方で到達される。1件だけ収録する |
+| `MULTI-038-08` | `context web::REQ-001`、`.` | 自ワークスペースを修飾した宣言（別名）だけで到達する`web`の文書の、強い関係の参照切れを検出する |
 | `MULTI-038-09` | `verify web::REQ-001`、`.` | 同じ入力。`verify`も検出する |
 | `MULTI-038-10` | `context web::REQ-001`、`.` | 対照: 非修飾の宣言で到達する同じ誤り。`MULTI-038-08`と同じ診断 |
-| `MULTI-038-11` | `context REQ-001 --purpose interpret`、`apps/web` | 目的`interpret`でも、他のメンバーの文書の`requires`が承認されていないADRを指せば`CTX-RELATION-TYPE-001` |
-| `MULTI-038-12` | `context REQ-001 --purpose implement`、`apps/web` | 他のメンバーの文書が自ワークスペースを修飾した参照（`api::ADR-001`）の`evidence`は宣言どおり |
+| `MULTI-038-11` | `context REQ-001 --purpose interpret`、`apps/web` | 目的`interpret`でも、他のワークスペース（ルート`platform`）の文書の`requires`が承認されていないADRを指せば`CTX-RELATION-TYPE-001` |
+| `MULTI-038-12` | `context REQ-001 --purpose implement`、`apps/web` | 他のワークスペースの文書が自ワークスペースを修飾した参照（`platform::ADR-001`）の`evidence`は宣言どおり |
 | `MULTI-038-13` | `verify web::REQ-001`、`.` | 同じ入力。`verify`の`evidence`も宣言どおり |
 | `MULTI-038-14` | `context REQ-001 --purpose interpret`、`.`（単一） | 対照: 単一ワークスペースの`interpret`は承認されていないADRへの`requires`を検出する |
-| `MULTI-038-15` | `context web::REQ-001 --purpose interpret`、`.` | `api`の文書が`web`の起点を修飾した宣言（`refines: [web::REQ-001]`）で具体化する。別名でも閉包に含める（含めるとハッシュ値が変わる。D8） |
+| `MULTI-038-15` | `context platform::REQ-001 --purpose interpret`、`.` | `api`の文書がルート`platform`の起点を修飾した宣言（`refines: [platform::REQ-001]`）で具体化する。別名でも閉包に含める（含めるとハッシュ値が変わる。D8） |
 | `MULTI-038-16` | `context web::REQ-001 --detail compact`、`.` | 起点と同じワークスペースの文書が、非修飾で起点を`refines`する。具体化する文書を1件だけ収録する |
 | `MULTI-038-17` | `context web::REQ-001 --detail compact`、`.` | 同じワークスペースの`REQ-002`が`REQ-001`を`supersedes`する（有効な後継は1つ）。後継を二重に数えず、起点を`advisory`、後継を`replacement`で示す |
 | `MULTI-038-18` | `context web::REQ-001 --purpose implement`、`.` | 状態`open`のTASKが、自ワークスペースを修飾した規範文ID（`web::REQ-001:AC-01`）を`addresses`する。TASKを閉包に含めて対応済みにする（警告なし。含めるとハッシュ値が変わる。D8） |
-| `MULTI-038-19` | `context web::REQ-001 --detail compact`、`.` | 他のメンバー`api`の`REQ-009`が`supersedes: [web::REQ-001]`（有効な後継は1つ）。起点を`advisory`、後継を`replacement`で示す（含めるとハッシュ値が変わる） |
-| `MULTI-038-20` | `verify web::REQ-001`、`.` | 同じ入力。置換済みの起点の`verify`は`CTX-STATE-SUPERSEDED-001`で`blocked`（修正前は`passed`） |
-| `MULTI-038-21` | `context web::REQ-001`、`.` | 状態`draft`の`api`の`TECH-040`が`refines: [web::REQ-001]`。`advisory`として含める（含めるとハッシュ値が変わる） |
-| `MULTI-038-22` | `context web::REQ-001 --purpose implement`、`.` | 状態`open`の`api`の`TASK-009`が`addresses: [web::REQ-001:AC-01]`。閉包に含めて対応済みにする（含めるとハッシュ値が変わる） |
+| `MULTI-038-19` | `context platform::REQ-001 --detail compact`、`.` | メンバー`api`の`REQ-009`が`supersedes: [platform::REQ-001]`（有効な後継は1つ）。起点を`advisory`、後継を`replacement`で示す（含めるとハッシュ値が変わる） |
+| `MULTI-038-20` | `verify platform::REQ-001`、`.` | 同じ入力。置換済みの起点の`verify`は`CTX-STATE-SUPERSEDED-001`で`blocked`（修正前は`passed`） |
+| `MULTI-038-21` | `context platform::REQ-001`、`.` | 状態`draft`の`api`の`TECH-040`が`refines: [platform::REQ-001]`。`advisory`として含める（含めるとハッシュ値が変わる） |
+| `MULTI-038-22` | `context platform::REQ-001 --purpose implement`、`.` | 状態`open`の`api`の`TASK-009`が`addresses: [platform::REQ-001:AC-01]`。閉包に含めて対応済みにする（含めるとハッシュ値が変わる） |
 
-基本のリポジトリは、ルート`platform`（`.`、文書なし）、メンバー`web`（`apps/web`）と`api`（`services/api`）である。
+基本のリポジトリは、ルート`platform`（`.`）、メンバー`web`（`apps/web`）と`api`（`services/api`）である。`platform`は、起点を`platform`に置くfixture
+（`MULTI-038-15`、`19`〜`22`）と、型制約のfixture（`MULTI-038-11`〜`13`）だけが文書を持つ。
+
+2026-11-29に、ADR-073の向きの規則（複合ワークスペース仕様 §4.2。ワークスペースをまたぐ強い関係はメンバーからルートワークスペースへの向きだけを許し、
+ルートワークスペースからメンバーへはTASKの`requires`がTASKを指す場合だけを許す）に合わせて、メンバーから別のメンバーへの参照を持っていた入力を改めた。
+`MULTI-038-07`〜`09`は別のメンバーを経由して起点ワークスペースへ戻る経路を、自ワークスペースを修飾した宣言に改めた（向きを満たす参照だけでは、
+TASKの`requires`のほかに、別のワークスペースから起点ワークスペースへ戻れないため）。`MULTI-038-11`〜`13`は型制約の原因の文書をルートへ、
+`MULTI-038-15`、`19`〜`22`は起点をルートへ移し、メンバー`api`の文書がルートの起点を参照するようにした。
 単一ワークスペースの対照は、ルートの設定が`multiWorkspace`を持たない（ワークスペースIDは`root`）。
 
 期待値の根拠は規範文と、このモジュールの参照計算だけである（Coreの出力は根拠にしない）。
@@ -113,19 +120,19 @@ CASES = {
                          description="非修飾の宣言で到達した同じ参照切れの対照。修飾した宣言と同じ診断を返す"),
     "MULTI-038-11": dict(op="context", cwd="apps/web", argv=["context", "REQ-001", "--purpose", "interpret"], corpus="adr-proposed",
                          single=False, root="web::REQ-001", outcome="failed",
-                         description="目的interpretでも、他のメンバーの文書が承認されていないADRをrequiresするとき型制約でcontextを失敗にする"),
+                         description="目的interpretでも、他のワークスペースの文書が承認されていないADRをrequiresするとき型制約でcontextを失敗にする"),
     "MULTI-038-12": dict(op="context", cwd="apps/web", argv=["context", "REQ-001", "--purpose", "implement"], corpus="adr-qualified",
                          single=False, root="web::REQ-001", outcome="failed",
-                         description="他のメンバーの文書が自ワークスペースを修飾した参照で承認されていないADRをrequiresするとき、evidenceは宣言どおりにする"),
+                         description="他のワークスペースの文書が自ワークスペースを修飾した参照で承認されていないADRをrequiresするとき、evidenceは宣言どおりにする"),
     "MULTI-038-13": dict(op="verify", cwd=".", argv=["verify", "web::REQ-001"], corpus="adr-qualified",
                          single=False, root="web::REQ-001", outcome="failed",
-                         description="他のメンバーの文書が自ワークスペースを修飾した参照で承認されていないADRをrequiresするとき、verifyのevidenceは宣言どおりにする"),
+                         description="他のワークスペースの文書が自ワークスペースを修飾した参照で承認されていないADRをrequiresするとき、verifyのevidenceは宣言どおりにする"),
     "MULTI-038-14": dict(op="context", cwd=".", argv=["context", "REQ-001", "--purpose", "interpret"], corpus="adr-single",
                          single=True, root="REQ-001", outcome="failed", commit=False,
                          description="単一ワークスペースのinterpretは、承認されていないADRへのrequiresを型制約で検出する"),
-    "MULTI-038-15": dict(op="context", cwd=".", argv=["context", "web::REQ-001", "--purpose", "interpret"], corpus="alias-refines",
-                         single=False, root="web::REQ-001", outcome="passed",
-                         description="他のメンバーの文書が起点を修飾した宣言でrefinesするとき、起点を具体化する文書として閉包に含める"),
+    "MULTI-038-15": dict(op="context", cwd=".", argv=["context", "platform::REQ-001", "--purpose", "interpret"], corpus="alias-refines",
+                         single=False, root="platform::REQ-001", outcome="passed",
+                         description="他のワークスペースの文書が起点を修飾した宣言でrefinesするとき、起点を具体化する文書として閉包に含める"),
     "MULTI-038-16": dict(op="context", cwd=".", argv=["context", "web::REQ-001", "--purpose", "interpret", "--detail", "compact"],
                          corpus="same-refines", single=False, root="web::REQ-001", outcome="passed",
                          description="起点を同じワークスペースの文書がrefinesするとき、具体化する文書を1件だけ収録する"),
@@ -135,18 +142,18 @@ CASES = {
     "MULTI-038-18": dict(op="context", cwd=".", argv=["context", "web::REQ-001", "--purpose", "implement"],
                          corpus="task-addresses", single=False, root="web::REQ-001", outcome="passed",
                          description="自ワークスペースを修飾した規範文をaddressesする状態openのTASKを、implementの閉包に含めて対応済みにする"),
-    "MULTI-038-19": dict(op="context", cwd=".", argv=["context", "web::REQ-001", "--purpose", "interpret", "--detail", "compact"],
-                         corpus="other-supersede", single=False, root="web::REQ-001", outcome="passed",
-                         description="他のメンバーの文書が起点をsupersedesするとき、起点をadvisory、後継をreplacementとして示す"),
-    "MULTI-038-20": dict(op="verify", cwd=".", argv=["verify", "web::REQ-001"], corpus="other-supersede",
-                         single=False, root="web::REQ-001", outcome="blocked",
-                         description="他のメンバーの文書が起点をsupersedesするとき、verifyはCTX-STATE-SUPERSEDED-001でblockedにする"),
-    "MULTI-038-21": dict(op="context", cwd=".", argv=["context", "web::REQ-001", "--purpose", "interpret"],
-                         corpus="other-draft-refines", single=False, root="web::REQ-001", outcome="passed",
-                         description="状態draftの他のメンバーの文書が起点を修飾してrefinesするとき、advisoryとして含める"),
-    "MULTI-038-22": dict(op="context", cwd=".", argv=["context", "web::REQ-001", "--purpose", "implement"],
-                         corpus="other-task", single=False, root="web::REQ-001", outcome="passed",
-                         description="他のメンバーの状態openのTASKが起点の規範文をaddressesするとき、implementの閉包に含めて対応済みにする"),
+    "MULTI-038-19": dict(op="context", cwd=".", argv=["context", "platform::REQ-001", "--purpose", "interpret", "--detail", "compact"],
+                         corpus="other-supersede", single=False, root="platform::REQ-001", outcome="passed",
+                         description="他のワークスペースの文書が起点をsupersedesするとき、起点をadvisory、後継をreplacementとして示す"),
+    "MULTI-038-20": dict(op="verify", cwd=".", argv=["verify", "platform::REQ-001"], corpus="other-supersede",
+                         single=False, root="platform::REQ-001", outcome="blocked",
+                         description="他のワークスペースの文書が起点をsupersedesするとき、verifyはCTX-STATE-SUPERSEDED-001でblockedにする"),
+    "MULTI-038-21": dict(op="context", cwd=".", argv=["context", "platform::REQ-001", "--purpose", "interpret"],
+                         corpus="other-draft-refines", single=False, root="platform::REQ-001", outcome="passed",
+                         description="状態draftの他のワークスペースの文書が起点を修飾してrefinesするとき、advisoryとして含める"),
+    "MULTI-038-22": dict(op="context", cwd=".", argv=["context", "platform::REQ-001", "--purpose", "implement"],
+                         corpus="other-task", single=False, root="platform::REQ-001", outcome="passed",
+                         description="他のワークスペースの状態openのTASKが起点の規範文をaddressesするとき、implementの閉包に含めて対応済みにする"),
 }
 RESULT_FILES = {"context": "expected/context.json", "verify": "expected/verify.json"}
 EMPTY_BUCKET = {key: [] for key in ("total", "addressed", "tested", "unaddressed", "untested")}
@@ -200,8 +207,13 @@ def task(identifier, title, addresses, changes):
     return head + "---\n\n" + body, body
 
 
-def _tree(single, documents, tests=False, api_documents=None):
-    """設定とテストを加えた入力。documentsは{ワークスペース相対のパス: 本文}。"""
+ROOT_VERIFY = 'verify:\n  commands:\n    frontend:\n      argv: ["/bin/true", "{tests}"]\n      cwd: .\n'
+ROOT_TEST_PATH = "tests/test_login.py"
+
+
+def _tree(single, documents, tests=False, api_documents=None, root_documents=None, root_tests=False):
+    """設定とテストを加えた入力。documentsは{ワークスペース相対のパス: 本文}。`root_documents`はルート`platform`の文書で、
+    `root_tests`ならルートの設定にコマンド`frontend`とテストを置く（起点をルートに置くfixture）。"""
     files = {}
     if single:
         files[".spec/bitz.yaml"] = multi_reference.member_config("root", "frontend")
@@ -209,13 +221,16 @@ def _tree(single, documents, tests=False, api_documents=None):
         if tests:
             files[SINGLE_TEST_PATH] = TEST_BYTES.decode()
         return files
-    files[multi_reference.ROOT_CONFIG_PATH] = multi_reference.root_config(MEMBERS)
+    files[multi_reference.ROOT_CONFIG_PATH] = multi_reference.root_config(MEMBERS) + (ROOT_VERIFY if root_tests else "")
     files[multi_reference.WEB_CONFIG_PATH] = multi_reference.member_config("web", "frontend")
+    files.update(root_documents or {})
     files[multi_reference.API_CONFIG_PATH] = multi_reference.plain_config("api")
     files.update({f"apps/web/{path}": text for path, text in documents.items()})
     files.update({f"services/api/{path}": text for path, text in (api_documents or {}).items()})
     if tests:
         files[WEB_TEST_PATH] = TEST_BYTES.decode()
+    if root_tests:
+        files[ROOT_TEST_PATH] = TEST_BYTES.decode()
     return files
 
 
@@ -235,22 +250,24 @@ def corpus_files(corpus, single):
                 f"{tech_dir}/TECH-011.md": technical("TECH-011", "前提の他方", ["TECH-010"])[0]}
         return _tree(single, docs, tests=True)
     if corpus == "alias-duplicate":
-        # `web::REQ-001`は`web::TECH-010`と`web::TECH-011`を非修飾で`requires`し、`web::TECH-011`は`api::TECH-020`を、
-        # `api::TECH-020`は`web::TECH-010`を修飾して`requires`する。`web::TECH-010`は距離1（非修飾）と距離3（修飾）の2つの表記で到達される。
+        # `web::REQ-001`は`web::TECH-010`と`web::TECH-011`を非修飾で`requires`し、`web::TECH-011`は`web::TECH-010`を自ワークスペースを
+        # 修飾して`requires`する。`web::TECH-010`は距離1の2つの表記（非修飾と修飾）で到達される。
+        # 2026-11-29（ADR-073）: 以前は`web::TECH-011`→`api::TECH-020`→`web::TECH-010`の経路で修飾したが、メンバーから別のメンバーへの参照は
+        # 向きに反する（複合ワークスペース仕様 §4.2）ので、自ワークスペースを修飾した宣言に改めた。
         docs = {f"{req_dir}/REQ-001.md": requirement("REQ-001", REQ_TITLE, ["TECH-010", "TECH-011"])[0],
                 f"{tech_dir}/TECH-010.md": technical("TECH-010", "起点側の前提")[0],
-                f"{tech_dir}/TECH-011.md": technical("TECH-011", "起点側の経路", ["api::TECH-020"])[0]}
-        return _tree(False, docs, api_documents={f"{tech_dir}/TECH-020.md": technical("TECH-020", "API側の前提", ["web::TECH-010"])[0]})
+                f"{tech_dir}/TECH-011.md": technical("TECH-011", "起点側の経路", ["web::TECH-010"])[0]}
+        return _tree(False, docs)
     if corpus == "alias-error":
-        # `web::TECH-010`には、`api::TECH-020`からの修飾した宣言（別名）だけで到達する。`TECH-010`は存在しない`TECH-999`を`requires`する。
-        docs = {f"{req_dir}/REQ-001.md": requirement("REQ-001", REQ_TITLE, ["api::TECH-020"], tests=True)[0],
+        # `web::TECH-010`には、自ワークスペースを修飾した宣言（別名）だけで到達する。`TECH-010`は存在しない`TECH-999`を`requires`する。
+        # 2026-11-29（ADR-073）: 以前は`api::TECH-020`を経由したが、向きに反するので自ワークスペースの修飾に改めた。
+        docs = {f"{req_dir}/REQ-001.md": requirement("REQ-001", REQ_TITLE, ["web::TECH-010"], tests=True)[0],
                 f"{tech_dir}/TECH-010.md": technical("TECH-010", "起点側の前提", ["TECH-999"])[0]}
-        return _tree(False, docs, tests=True,
-                     api_documents={f"{tech_dir}/TECH-020.md": technical("TECH-020", "API側の前提", ["web::TECH-010"])[0]})
+        return _tree(False, docs, tests=True)
     if corpus == "alias-refines":
-        # `api::TECH-030`が、起点の`web::REQ-001`を修飾した宣言で`refines`する（起点を所有するワークスペースの文書への別名）。
-        docs = {f"{req_dir}/REQ-001.md": requirement("REQ-001", REQ_TITLE)[0]}
-        return _tree(False, docs, api_documents={f"{tech_dir}/TECH-030.md": technical("TECH-030", "API側の具体化", refines=["web::REQ-001"])[0]})
+        # `api::TECH-030`が、ルートの起点`platform::REQ-001`を修飾した宣言で`refines`する（起点を所有するワークスペースの文書への別名）。
+        return _tree(False, {}, root_documents={f"{req_dir}/REQ-001.md": requirement("REQ-001", REQ_TITLE)[0]},
+                     api_documents={f"{tech_dir}/TECH-030.md": technical("TECH-030", "API側の具体化", refines=["platform::REQ-001"])[0]})
     if corpus == "same-refines":
         # 起点と同じワークスペースの`web::TECH-001`が、非修飾で起点を`refines`する。
         docs = {f"{req_dir}/REQ-001.md": requirement("REQ-001", REQ_TITLE)[0],
@@ -267,20 +284,18 @@ def corpus_files(corpus, single):
                 ".spec/tasks/TASK-001.md": task("TASK-001", "認証の実装", ["web::REQ-001:AC-01"], ["src/login.py"])[0]}
         return _tree(False, docs, tests=True)
     if corpus == "other-supersede":
-        # `api::REQ-009`が、起点の`web::REQ-001`を修飾して`supersedes`する（有効な後継は他のメンバーの文書1つ）。起点はテスト対応を持つ。
-        docs = {f"{req_dir}/REQ-001.md": requirement("REQ-001", REQ_TITLE, tests=True)[0]}
-        return _tree(False, docs, tests=True,
-                     api_documents={f"{req_dir}/REQ-009.md": requirement("REQ-009", "後継の基準", supersedes=["web::REQ-001"])[0]})
+        # `api::REQ-009`が、ルートの起点`platform::REQ-001`を修飾して`supersedes`する（有効な後継は他のワークスペースの文書1つ）。起点はテスト対応を持つ。
+        return _tree(False, {}, root_documents={f"{req_dir}/REQ-001.md": requirement("REQ-001", REQ_TITLE, tests=True)[0]}, root_tests=True,
+                     api_documents={f"{req_dir}/REQ-009.md": requirement("REQ-009", "後継の基準", supersedes=["platform::REQ-001"])[0]})
     if corpus == "other-draft-refines":
-        # 状態`draft`の`api::TECH-040`が、起点の`web::REQ-001`を修飾して`refines`する。
-        docs = {f"{req_dir}/REQ-001.md": requirement("REQ-001", REQ_TITLE)[0]}
-        return _tree(False, docs, api_documents={
-            f"{tech_dir}/TECH-040.md": technical("TECH-040", "検討中の具体化", refines=["web::REQ-001"], status="draft")[0]})
+        # 状態`draft`の`api::TECH-040`が、ルートの起点`platform::REQ-001`を修飾して`refines`する。
+        return _tree(False, {}, root_documents={f"{req_dir}/REQ-001.md": requirement("REQ-001", REQ_TITLE)[0]}, api_documents={
+            f"{tech_dir}/TECH-040.md": technical("TECH-040", "検討中の具体化", refines=["platform::REQ-001"], status="draft")[0]})
     if corpus == "other-task":
-        # 状態`open`の`api::TASK-009`が、起点の規範文を`web::REQ-001:AC-01`で`addresses`する。起点はテスト対応を持つ。
-        docs = {f"{req_dir}/REQ-001.md": requirement("REQ-001", REQ_TITLE, tests="web")[0]}
-        return _tree(False, docs, tests=True, api_documents={
-            ".spec/tasks/TASK-009.md": task("TASK-009", "APIの実装", ["web::REQ-001:AC-01"], ["src/login.py"])[0]})
+        # 状態`open`の`api::TASK-009`が、ルートの起点の規範文を`platform::REQ-001:AC-01`で`addresses`する。起点はテスト対応を持つ。
+        return _tree(False, {}, root_documents={f"{req_dir}/REQ-001.md": requirement("REQ-001", REQ_TITLE, tests="platform")[0]},
+                     root_tests=True, api_documents={
+                         ".spec/tasks/TASK-009.md": task("TASK-009", "APIの実装", ["platform::REQ-001:AC-01"], ["src/login.py"])[0]})
     if corpus == "direct-error":
         docs = {f"{req_dir}/REQ-001.md": requirement("REQ-001", REQ_TITLE, ["TECH-010"])[0],
                 f"{tech_dir}/TECH-010.md": technical("TECH-010", "起点側の前提", ["TECH-999"])[0]}
@@ -288,7 +303,7 @@ def corpus_files(corpus, single):
     if corpus in {"adr-proposed", "adr-qualified"}:
         inputs = {name: data.decode() for name, data in relation_type.reviewed_inputs().items()}
         if corpus == "adr-qualified":
-            inputs[relation_type.TECH_PATH] = inputs[relation_type.TECH_PATH].replace("requires: [ADR-001]", "requires: [api::ADR-001]")
+            inputs[relation_type.TECH_PATH] = inputs[relation_type.TECH_PATH].replace("requires: [ADR-001]", "requires: [platform::ADR-001]")
         return inputs
     if corpus == "adr-single":
         docs = {f"{req_dir}/REQ-001.md": requirement("REQ-001", REQ_TITLE, ["TECH-020"])[0],
@@ -348,16 +363,16 @@ def reviewed_diagnostics(identifier):
     if corpus in {"alias-error", "direct-error"}:
         return [missing_diagnostic("web", "TECH-010", "TECH-999")]
     if corpus == "adr-proposed":
-        return [type_diagnostic("api", "TECH-020", "ADR-001")]
+        return [type_diagnostic("platform", "TECH-020", "ADR-001")]
     if corpus == "adr-qualified":
-        return [type_diagnostic("api", "TECH-020", "api::ADR-001")]
+        return [type_diagnostic("platform", "TECH-020", "platform::ADR-001")]
     if corpus == "adr-single":
         return [type_diagnostic("root", "TECH-020", "ADR-001")]
     if corpus == "other-supersede":
         # 置換済みの起点の状態の診断。IDは複合ワークスペースの正規形式（修飾ID）で書く（規範が定めていない点。報告に記す）。
         return [{"code": "CTX-STATE-SUPERSEDED-001", "severity": "error", "resultStatus": "blocked",
-                 "summary": "起点web::REQ-001はapi::REQ-009に置換されています",
-                 "source": {"kind": "file", "workspaceId": "web", "path": ".spec/requirements/REQ-001.md"}}]
+                 "summary": "起点platform::REQ-001はapi::REQ-009に置換されています",
+                 "source": {"kind": "file", "workspaceId": "platform", "path": ".spec/requirements/REQ-001.md"}}]
     raise ValueError("この入力に失敗の診断はありません")
 
 
@@ -377,6 +392,8 @@ def workspace_of(identifier):
     case = CASES[identifier]
     if case["single"]:
         return {"id": "root", "path": "."}
+    if case["root"].partition("::")[0] == "platform":
+        return {"id": "platform", "path": "."}
     return {"id": "web", "path": "apps/web"}
 
 
@@ -468,32 +485,28 @@ def passed_context_result(identifier, context_digest):
         documents = [
             bundle_document("web::REQ-001", "web", "requirement", "root", ".spec/requirements/REQ-001.md", ["root"], "reference"),
             bundle_document("web::TECH-010", "web", "technical", "constraint", ".spec/technical/TECH-010.md",
-                            ["requires:api::TECH-020", "requires:web::REQ-001"], "reference"),
+                            ["requires:web::REQ-001", "requires:web::TECH-011"], "reference"),
             bundle_document("web::TECH-011", "web", "technical", "constraint", ".spec/technical/TECH-011.md",
                             ["requires:web::REQ-001"], "reference"),
-            bundle_document("api::TECH-020", "api", "technical", "constraint", ".spec/technical/TECH-020.md",
-                            ["requires:web::TECH-011"], "reference"),
         ]
-        resolution = {"complete": True, "documentCount": 4, "unresolvedStrongRelations": 0,
-                      "workspaces": [{"id": "web", "path": "apps/web"}, {"id": "api", "path": "services/api"}],
-                      "crossWorkspaceEdges": [{"relation": "requires", "source": "api::TECH-020", "target": "web::TECH-010"},
-                                              {"relation": "requires", "source": "web::TECH-011", "target": "api::TECH-020"}]}
+        resolution = {"complete": True, "documentCount": 3, "unresolvedStrongRelations": 0,
+                      "workspaces": [{"id": "web", "path": "apps/web"}], "crossWorkspaceEdges": []}
         detail = "compact"
     elif case["corpus"] == "alias-refines":
         title = "API側の具体化"
-        body = technical("TECH-030", title, refines=["web::REQ-001"])[1]
+        body = technical("TECH-030", title, refines=["platform::REQ-001"])[1]
         documents = [
-            bundle_document("web::REQ-001", "web", "requirement", "root", ".spec/requirements/REQ-001.md", ["root"], "full",
-                            frontmatter={"id": "web::REQ-001", "title": REQ_TITLE, "status": "approved"},
-                            body=requirement("REQ-001", REQ_TITLE)[1], statement_refs=["web::REQ-001:AC-01"]),
+            bundle_document("platform::REQ-001", "platform", "requirement", "root", ".spec/requirements/REQ-001.md", ["root"], "full",
+                            frontmatter={"id": "platform::REQ-001", "title": REQ_TITLE, "status": "approved"},
+                            body=requirement("REQ-001", REQ_TITLE)[1], statement_refs=["platform::REQ-001:AC-01"]),
             bundle_document("api::TECH-030", "api", "technical", "refinement", ".spec/technical/TECH-030.md",
                             ["refines:api::TECH-030"], "full",
                             frontmatter={"id": "api::TECH-030", "title": title, "status": "approved",
-                                         "relations": {"refines": ["web::REQ-001"]}}, body=body, statement_refs=[]),
+                                         "relations": {"refines": ["platform::REQ-001"]}}, body=body, statement_refs=[]),
         ]
         resolution = {"complete": True, "documentCount": 2, "unresolvedStrongRelations": 0,
-                      "workspaces": [{"id": "web", "path": "apps/web"}, {"id": "api", "path": "services/api"}],
-                      "crossWorkspaceEdges": [{"relation": "refines", "source": "api::TECH-030", "target": "web::REQ-001"}]}
+                      "workspaces": [{"id": "platform", "path": "."}, {"id": "api", "path": "services/api"}],
+                      "crossWorkspaceEdges": [{"relation": "refines", "source": "api::TECH-030", "target": "platform::REQ-001"}]}
         detail = "standard"
     elif case["corpus"] == "same-refines":
         documents = [
@@ -539,50 +552,50 @@ def passed_context_result(identifier, context_digest):
                     "should": dict(EMPTY_BUCKET), "may": dict(EMPTY_BUCKET), "adjacent": []}
     elif case["corpus"] == "other-supersede":
         documents = [
-            bundle_document("web::REQ-001", "web", "requirement", "advisory", ".spec/requirements/REQ-001.md", ["root"], "reference"),
+            bundle_document("platform::REQ-001", "platform", "requirement", "advisory", ".spec/requirements/REQ-001.md", ["root"], "reference"),
             bundle_document("api::REQ-009", "api", "requirement", "replacement", ".spec/requirements/REQ-009.md",
                             ["supersedes:api::REQ-009"], "reference"),
         ]
         resolution = {"complete": True, "documentCount": 2, "unresolvedStrongRelations": 0,
-                      "workspaces": [{"id": "web", "path": "apps/web"}, {"id": "api", "path": "services/api"}],
-                      "crossWorkspaceEdges": [{"relation": "supersedes", "source": "api::REQ-009", "target": "web::REQ-001"}]}
+                      "workspaces": [{"id": "platform", "path": "."}, {"id": "api", "path": "services/api"}],
+                      "crossWorkspaceEdges": [{"relation": "supersedes", "source": "api::REQ-009", "target": "platform::REQ-001"}]}
         detail = "compact"
     elif case["corpus"] == "other-draft-refines":
         title = "検討中の具体化"
         documents = [
-            bundle_document("web::REQ-001", "web", "requirement", "root", ".spec/requirements/REQ-001.md", ["root"], "full",
-                            frontmatter={"id": "web::REQ-001", "title": REQ_TITLE, "status": "approved"},
-                            body=requirement("REQ-001", REQ_TITLE)[1], statement_refs=["web::REQ-001:AC-01"]),
+            bundle_document("platform::REQ-001", "platform", "requirement", "root", ".spec/requirements/REQ-001.md", ["root"], "full",
+                            frontmatter={"id": "platform::REQ-001", "title": REQ_TITLE, "status": "approved"},
+                            body=requirement("REQ-001", REQ_TITLE)[1], statement_refs=["platform::REQ-001:AC-01"]),
             # 状態`draft`の文書は規範として適用しないので、役割`advisory`・提示形式`reference`で示す（関係・トレースモデル §6.1の6.）。
             bundle_document("api::TECH-040", "api", "technical", "advisory", ".spec/technical/TECH-040.md",
                             ["refines:api::TECH-040"], "reference"),
         ]
         document_status["api::TECH-040"] = "draft"
         resolution = {"complete": True, "documentCount": 2, "unresolvedStrongRelations": 0,
-                      "workspaces": [{"id": "web", "path": "apps/web"}, {"id": "api", "path": "services/api"}],
-                      "crossWorkspaceEdges": [{"relation": "refines", "source": "api::TECH-040", "target": "web::REQ-001"}]}
+                      "workspaces": [{"id": "platform", "path": "."}, {"id": "api", "path": "services/api"}],
+                      "crossWorkspaceEdges": [{"relation": "refines", "source": "api::TECH-040", "target": "platform::REQ-001"}]}
         detail = "standard"
     elif case["corpus"] == "other-task":
-        task_body = task("TASK-009", "APIの実装", ["web::REQ-001:AC-01"], ["src/login.py"])[1]
+        task_body = task("TASK-009", "APIの実装", ["platform::REQ-001:AC-01"], ["src/login.py"])[1]
         documents = [
-            bundle_document("web::REQ-001", "web", "requirement", "root", ".spec/requirements/REQ-001.md", ["root"], "full",
-                            frontmatter={"id": "web::REQ-001", "title": REQ_TITLE, "status": "approved",
-                                         "tests": [{"path": "tests/test_login.py", "covers": ["web::REQ-001:AC-01"], "command": "frontend"}]},
-                            body=requirement("REQ-001", REQ_TITLE, tests="web")[1], statement_refs=["web::REQ-001:AC-01"]),
+            bundle_document("platform::REQ-001", "platform", "requirement", "root", ".spec/requirements/REQ-001.md", ["root"], "full",
+                            frontmatter={"id": "platform::REQ-001", "title": REQ_TITLE, "status": "approved",
+                                         "tests": [{"path": "tests/test_login.py", "covers": ["platform::REQ-001:AC-01"], "command": "frontend"}]},
+                            body=requirement("REQ-001", REQ_TITLE, tests="platform")[1], statement_refs=["platform::REQ-001:AC-01"]),
             bundle_document("api::TASK-009", "api", "task", "work", ".spec/tasks/TASK-009.md", ["addresses:api::TASK-009"], "full",
                             frontmatter={"id": "api::TASK-009", "title": "APIの実装", "status": "open",
-                                         "relations": {"addresses": ["web::REQ-001:AC-01"]}, "changes": ["src/login.py"]},
+                                         "relations": {"addresses": ["platform::REQ-001:AC-01"]}, "changes": ["src/login.py"]},
                             body=task_body, statement_refs=[]),
         ]
         document_status["api::TASK-009"] = "open"
         resolution = {"complete": True, "documentCount": 2, "unresolvedStrongRelations": 0,
-                      "workspaces": [{"id": "web", "path": "apps/web"}, {"id": "api", "path": "services/api"}],
-                      "crossWorkspaceEdges": [{"relation": "addresses", "source": "api::TASK-009", "target": "web::REQ-001:AC-01"}]}
+                      "workspaces": [{"id": "platform", "path": "."}, {"id": "api", "path": "services/api"}],
+                      "crossWorkspaceEdges": [{"relation": "addresses", "source": "api::TASK-009", "target": "platform::REQ-001:AC-01"}]}
         detail = "standard"
-        ledger = [{"id": "web::REQ-001:AC-01", "documentId": "web::REQ-001", "documentRole": "root", "modality": "MUST",
+        ledger = [{"id": "platform::REQ-001:AC-01", "documentId": "platform::REQ-001", "documentRole": "root", "modality": "MUST",
                    "reason": None, "actor": "TargetSystem", "activation": {"kind": "ALWAYS"},
                    "operation": {"kind": "CONSTRAINT", "text": REQ_TEXT}}]
-        total = ["web::REQ-001:AC-01"]
+        total = ["platform::REQ-001:AC-01"]
         coverage = {"must": {"total": total, "addressed": total, "tested": total, "unaddressed": [], "untested": []},
                     "should": dict(EMPTY_BUCKET), "may": dict(EMPTY_BUCKET), "adjacent": []}
     else:
@@ -635,22 +648,17 @@ def reviewed_digest_input(identifier):
                                      statements=[verify_fixtures.statement_material("web::REQ-001:AC-01", REQ_TEXT)])
         own = technical_document(None, "web::TECH-010", "web", "technical", "起点側の前提", technical("TECH-010", "起点側の前提")[1])
         path = technical_document(None, "web::TECH-011", "web", "technical", "起点側の経路",
-                                  technical("TECH-011", "起点側の経路", ["api::TECH-020"])[1],
-                                  relations={"requires": ["api::TECH-020"]})
-        other = technical_document(None, "api::TECH-020", "api", "technical", "API側の前提",
-                                   technical("TECH-020", "API側の前提", ["web::TECH-010"])[1],
-                                   relations={"requires": ["web::TECH-010"]})
-        edges = [{"relation": "requires", "source": "api::TECH-020", "target": "web::TECH-010"},
-                 {"relation": "requires", "source": "web::TECH-011", "target": "api::TECH-020"}]
-        return _material_request(False, [("web", "apps/web"), ("api", "services/api")], [request, own, path, other], edges, "web::REQ-001")
+                                  technical("TECH-011", "起点側の経路", ["web::TECH-010"])[1],
+                                  relations={"requires": ["web::TECH-010"]})
+        return _material_request(False, [("web", "apps/web")], [request, own, path], [], "web::REQ-001")
     if case["corpus"] == "alias-refines":
-        request = technical_document(None, "web::REQ-001", "web", "requirement", REQ_TITLE, requirement("REQ-001", REQ_TITLE)[1],
-                                     statements=[verify_fixtures.statement_material("web::REQ-001:AC-01", REQ_TEXT)])
+        request = technical_document(None, "platform::REQ-001", "platform", "requirement", REQ_TITLE, requirement("REQ-001", REQ_TITLE)[1],
+                                     statements=[verify_fixtures.statement_material("platform::REQ-001:AC-01", REQ_TEXT)])
         refiner = technical_document(None, "api::TECH-030", "api", "technical", "API側の具体化",
-                                     technical("TECH-030", "API側の具体化", refines=["web::REQ-001"])[1],
-                                     relations={"refines": ["web::REQ-001"]})
-        edges = [{"relation": "refines", "source": "api::TECH-030", "target": "web::REQ-001"}]
-        return _material_request(False, [("web", "apps/web"), ("api", "services/api")], [request, refiner], edges, "web::REQ-001")
+                                     technical("TECH-030", "API側の具体化", refines=["platform::REQ-001"])[1],
+                                     relations={"refines": ["platform::REQ-001"]})
+        edges = [{"relation": "refines", "source": "api::TECH-030", "target": "platform::REQ-001"}]
+        return _material_request(False, [("platform", "."), ("api", "services/api")], [request, refiner], edges, "platform::REQ-001")
     if case["corpus"] == "same-refines":
         request = technical_document(None, "web::REQ-001", "web", "requirement", REQ_TITLE, requirement("REQ-001", REQ_TITLE)[1],
                                      statements=[verify_fixtures.statement_material("web::REQ-001:AC-01", REQ_TEXT)])
@@ -681,38 +689,38 @@ def reviewed_digest_input(identifier):
         work["frontmatter"]["changes"] = ["src/login.py"]
         return _material_request(False, [("web", "apps/web")], [request, work], [], "web::REQ-001", purpose="implement")
     if case["corpus"] == "other-supersede":
-        old = technical_document(None, "web::REQ-001", "web", "requirement", REQ_TITLE, requirement("REQ-001", REQ_TITLE, tests=True)[1],
-                                 tests=[("tests/test_login.py", "web::REQ-001:AC-01", "frontend")],
-                                 statements=[verify_fixtures.statement_material("web::REQ-001:AC-01", REQ_TEXT)])
+        old = technical_document(None, "platform::REQ-001", "platform", "requirement", REQ_TITLE, requirement("REQ-001", REQ_TITLE, tests=True)[1],
+                                 tests=[("tests/test_login.py", "platform::REQ-001:AC-01", "frontend")],
+                                 statements=[verify_fixtures.statement_material("platform::REQ-001:AC-01", REQ_TEXT)])
         new = technical_document(None, "api::REQ-009", "api", "requirement", "後継の基準",
-                                 requirement("REQ-009", "後継の基準", supersedes=["web::REQ-001"])[1],
-                                 relations={"supersedes": ["web::REQ-001"]},
+                                 requirement("REQ-009", "後継の基準", supersedes=["platform::REQ-001"])[1],
+                                 relations={"supersedes": ["platform::REQ-001"]},
                                  statements=[verify_fixtures.statement_material("api::REQ-009:AC-01", REQ_TEXT)])
         old["applicability"], new["applicability"] = "advisory", "replacement"
-        edges = [{"relation": "supersedes", "source": "api::REQ-009", "target": "web::REQ-001"}]
-        return _material_request(False, [("web", "apps/web"), ("api", "services/api")], [old, new], edges, "web::REQ-001")
+        edges = [{"relation": "supersedes", "source": "api::REQ-009", "target": "platform::REQ-001"}]
+        return _material_request(False, [("platform", "."), ("api", "services/api")], [old, new], edges, "platform::REQ-001")
     if case["corpus"] == "other-draft-refines":
-        request = technical_document(None, "web::REQ-001", "web", "requirement", REQ_TITLE, requirement("REQ-001", REQ_TITLE)[1],
-                                     statements=[verify_fixtures.statement_material("web::REQ-001:AC-01", REQ_TEXT)])
+        request = technical_document(None, "platform::REQ-001", "platform", "requirement", REQ_TITLE, requirement("REQ-001", REQ_TITLE)[1],
+                                     statements=[verify_fixtures.statement_material("platform::REQ-001:AC-01", REQ_TEXT)])
         draft = technical_document(None, "api::TECH-040", "api", "technical", "検討中の具体化",
-                                   technical("TECH-040", "検討中の具体化", refines=["web::REQ-001"], status="draft")[1],
-                                   relations={"refines": ["web::REQ-001"]})
+                                   technical("TECH-040", "検討中の具体化", refines=["platform::REQ-001"], status="draft")[1],
+                                   relations={"refines": ["platform::REQ-001"]})
         draft["status"] = draft["frontmatter"]["status"] = "draft"
         draft["applicability"] = "advisory"
-        edges = [{"relation": "refines", "source": "api::TECH-040", "target": "web::REQ-001"}]
-        return _material_request(False, [("web", "apps/web"), ("api", "services/api")], [request, draft], edges, "web::REQ-001")
+        edges = [{"relation": "refines", "source": "api::TECH-040", "target": "platform::REQ-001"}]
+        return _material_request(False, [("platform", "."), ("api", "services/api")], [request, draft], edges, "platform::REQ-001")
     if case["corpus"] == "other-task":
-        request = technical_document(None, "web::REQ-001", "web", "requirement", REQ_TITLE,
-                                     requirement("REQ-001", REQ_TITLE, tests="web")[1],
-                                     tests=[("tests/test_login.py", "web::REQ-001:AC-01", "frontend")],
-                                     statements=[verify_fixtures.statement_material("web::REQ-001:AC-01", REQ_TEXT)])
+        request = technical_document(None, "platform::REQ-001", "platform", "requirement", REQ_TITLE,
+                                     requirement("REQ-001", REQ_TITLE, tests="platform")[1],
+                                     tests=[("tests/test_login.py", "platform::REQ-001:AC-01", "frontend")],
+                                     statements=[verify_fixtures.statement_material("platform::REQ-001:AC-01", REQ_TEXT)])
         work = technical_document(None, "api::TASK-009", "api", "task", "APIの実装",
-                                  task("TASK-009", "APIの実装", ["web::REQ-001:AC-01"], ["src/login.py"])[1],
-                                  relations={"addresses": ["web::REQ-001:AC-01"]})
+                                  task("TASK-009", "APIの実装", ["platform::REQ-001:AC-01"], ["src/login.py"])[1],
+                                  relations={"addresses": ["platform::REQ-001:AC-01"]})
         work["status"] = work["frontmatter"]["status"] = "open"
         work["frontmatter"]["changes"] = ["src/login.py"]
-        edges = [{"relation": "addresses", "source": "api::TASK-009", "target": "web::REQ-001:AC-01"}]
-        return _material_request(False, [("web", "apps/web"), ("api", "services/api")], [request, work], edges, "web::REQ-001",
+        edges = [{"relation": "addresses", "source": "api::TASK-009", "target": "platform::REQ-001:AC-01"}]
+        return _material_request(False, [("platform", "."), ("api", "services/api")], [request, work], edges, "platform::REQ-001",
                                  purpose="implement")
     raise ValueError("この入力にハッシュ値の材料はありません")
 
@@ -1111,12 +1119,12 @@ def check_conditions(identifier, repository):
         # `web::TECH-010`を非修飾と修飾の両方の表記で参照している（二重収録の条件）。ほかの原因はない。
         if spellings(documents, "web::TECH-010") != {"TECH-010", "web::TECH-010"} or cyclic or reference_diagnostics(documents, order):
             raise ValueError("`web::TECH-010`は非修飾と修飾の両方で参照され、ほかの原因はない必要があります")
-        if set(order) != {"web::REQ-001", "web::TECH-010", "web::TECH-011", "api::TECH-020"}:
-            raise ValueError("閉包は4文書である必要があります")
+        if set(order) != {"web::REQ-001", "web::TECH-010", "web::TECH-011"}:
+            raise ValueError("閉包は3文書である必要があります")
     elif corpus == "alias-refines":
         # 起点を具体化する文書は、修飾した宣言だけで起点を指す。ほかの原因はない。
         declared = documents["api::TECH-030"]["frontmatter"]["relations"]["refines"]
-        if declared != ["web::REQ-001"] or set(order) != {"web::REQ-001", "api::TECH-030"} or cyclic or reference_diagnostics(documents, order):
+        if declared != ["platform::REQ-001"] or set(order) != {"platform::REQ-001", "api::TECH-030"} or cyclic or reference_diagnostics(documents, order):
             raise ValueError("`api::TECH-030`は修飾した宣言で起点を`refines`し、ほかの原因はない必要があります")
     elif corpus == "same-refines":
         # 起点を具体化する文書は同じワークスペースにあり、非修飾の宣言で起点を指す。統合索引の別名の数だけ二重に数えられる条件。
@@ -1137,22 +1145,22 @@ def check_conditions(identifier, repository):
             raise ValueError("起点はテスト対応が通る入力である必要があります")
     elif corpus == "other-supersede":
         # 有効な後継は他のメンバーの`api::REQ-009`の1つだけ。起点は置換済み。
-        if successors_of(documents, root) != ["api::REQ-009"] or set(order) != {"web::REQ-001", "api::REQ-009"}:
-            raise ValueError("有効な後継は他のメンバーの`api::REQ-009`の1つだけである必要があります")
-        if documents["api::REQ-009"]["frontmatter"]["relations"]["supersedes"] != ["web::REQ-001"]:
+        if successors_of(documents, root) != ["api::REQ-009"] or set(order) != {"platform::REQ-001", "api::REQ-009"}:
+            raise ValueError("有効な後継は他のワークスペースの`api::REQ-009`の1つだけである必要があります")
+        if documents["api::REQ-009"]["frontmatter"]["relations"]["supersedes"] != ["platform::REQ-001"]:
             raise ValueError("後継は起点を修飾して`supersedes`する必要があります")
     elif corpus == "other-draft-refines":
         # 他のメンバーの状態`draft`の文書が起点を修飾して`refines`する。適用可能ではないので具体化文書にならず、`advisory`だけ。
         draft = documents["api::TECH-040"]
-        if draft["frontmatter"]["status"] != "draft" or draft["frontmatter"]["relations"]["refines"] != ["web::REQ-001"]:
+        if draft["frontmatter"]["status"] != "draft" or draft["frontmatter"]["relations"]["refines"] != ["platform::REQ-001"]:
             raise ValueError("`api::TECH-040`は状態`draft`で起点を修飾して`refines`する必要があります")
-        if set(order) != {"web::REQ-001", "api::TECH-040"} or role_of(documents, root, "api::TECH-040", edges) != "advisory":
+        if set(order) != {"platform::REQ-001", "api::TECH-040"} or role_of(documents, root, "api::TECH-040", edges) != "advisory":
             raise ValueError("`api::TECH-040`は役割`advisory`で閉包に入る必要があります")
     elif corpus == "other-task":
         work = documents["api::TASK-009"]["frontmatter"]
-        if work["relations"]["addresses"] != ["web::REQ-001:AC-01"] or work["status"] != "open" or set(order) != {"web::REQ-001", "api::TASK-009"}:
+        if work["relations"]["addresses"] != ["platform::REQ-001:AC-01"] or work["status"] != "open" or set(order) != {"platform::REQ-001", "api::TASK-009"}:
             raise ValueError("`api::TASK-009`は修飾した規範文IDで起点を`addresses`する状態`open`のTASKである必要があります")
-        if (repository / WEB_TEST_PATH).read_bytes() != TEST_BYTES:
+        if (repository / ROOT_TEST_PATH).read_bytes() != TEST_BYTES:
             raise ValueError("起点はテスト対応が通る入力である必要があります")
     elif corpus == "alias-error":
         # 参照切れを持つ`web::TECH-010`には、修飾した表記だけで到達する（陰性対照は`direct-error`）。
@@ -1164,12 +1172,12 @@ def check_conditions(identifier, repository):
         if spellings(documents, "web::TECH-010") != {"TECH-010"} or "web::TECH-010" not in order:
             raise ValueError("`web::TECH-010`は非修飾の表記だけで到達される必要があります")
     elif corpus in {"adr-proposed", "adr-qualified"}:
-        wanted = {"adr-proposed": "ADR-001", "adr-qualified": "api::ADR-001"}[corpus]
-        if spellings(documents, "api::ADR-001") != {wanted}:
+        wanted = {"adr-proposed": "ADR-001", "adr-qualified": "platform::ADR-001"}[corpus]
+        if spellings(documents, "platform::ADR-001") != {wanted}:
             raise ValueError("ADR-001は宣言どおりの表記だけで参照される必要があります")
-        if documents["api::ADR-001"]["frontmatter"]["status"] != "proposed" or cyclic:
+        if documents["platform::ADR-001"]["frontmatter"]["status"] != "proposed" or cyclic:
             raise ValueError("原因は状態`proposed`のADR-001への`requires`だけである必要があります")
-        if case["root"].partition("::")[0] == "api":
+        if case["root"].partition("::")[0] == "platform":
             raise ValueError("起点は呼び出し側のワークスペースの文書である必要があります")
     elif corpus == "adr-single":
         if not single or documents[f"{root_id}::ADR-001"]["frontmatter"]["status"] != "proposed":

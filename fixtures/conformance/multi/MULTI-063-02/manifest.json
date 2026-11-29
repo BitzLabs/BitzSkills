@@ -1,6 +1,6 @@
 {
   "fixtureId": "MULTI-063-02",
-  "description": "全体のverifyのtext出力が、ワークスペースの診断と検証対象の診断を数え、ワークスペースの処理順に続けて出す",
+  "description": "全体のverifyのtext出力が、各ワークスペースの検証対象の診断を数え、ワークスペースの処理順、検証対象のID順に続けて出す",
   "setup": {
     "git": true,
     "baseCommit": {

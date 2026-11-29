@@ -1,0 +1,222 @@
+{
+  "schemaVersion": "1.0",
+  "operation": "verify",
+  "scope": "all-workspaces",
+  "status": "failed",
+  "multiWorkspace": {
+    "id": "platform",
+    "path": "."
+  },
+  "workspaces": [
+    {
+      "id": "platform",
+      "path": ".",
+      "status": "failed",
+      "targetResults": [
+        {
+          "target": "platform::TECH-006",
+          "status": "failed",
+          "contextDigest": "sha256:251a831dab08981e1393f3bee86582c3fd345f40c9034298f4a045baf11301c7",
+          "statements": [
+            "platform::TECH-006:C-01"
+          ],
+          "bindingRefs": [],
+          "diagnostics": [
+            {
+              "code": "SPEC-MULTI-DIRECTION-001",
+              "severity": "error",
+              "resultStatus": "failed",
+              "summary": "ルートワークスペースからメンバーwebの規範文をフィールドcoversに指定できません",
+              "source": {
+                "kind": "file",
+                "workspaceId": "platform",
+                "path": ".spec/technical/TECH-006.md",
+                "key": "tests[0].covers"
+              },
+              "evidence": "web::REQ-101:AC-01",
+              "suggestedAction": "ワークスペースをまたぐ契約はルートワークスペースのREQまたはTECHに置き、メンバーの文書からrefinesまたはrequiresで参照してください"
+            }
+          ]
+        }
+      ],
+      "commands": [],
+      "durationMs": 0,
+      "diagnostics": []
+    },
+    {
+      "id": "api",
+      "path": "services/api",
+      "status": "passed",
+      "targetResults": [
+        {
+          "target": "api::REQ-201",
+          "status": "passed",
+          "contextDigest": "sha256:c763f972086ac6832bb8645f66cf8df07345c5e729fc18fefbde5cb5156816f5",
+          "statements": [
+            "api::REQ-201:AC-01"
+          ],
+          "bindingRefs": [
+            "api::backend"
+          ],
+          "diagnostics": []
+        }
+      ],
+      "commands": [
+        {
+          "bindingId": "api::backend",
+          "workspaceId": "api",
+          "name": "backend",
+          "status": "passed",
+          "termination": "exit",
+          "cwd": ".",
+          "argv": [
+            "/bin/true",
+            "tests/t201.py"
+          ],
+          "tests": [
+            "tests/t201.py"
+          ],
+          "covers": [
+            "api::REQ-201:AC-01"
+          ],
+          "exitCode": 0,
+          "timeoutSeconds": 300,
+          "stdoutExcerpt": "",
+          "stderrExcerpt": "",
+          "stdoutTruncated": false,
+          "stderrTruncated": false,
+          "durationMs": 0
+        }
+      ],
+      "durationMs": 0,
+      "diagnostics": []
+    },
+    {
+      "id": "web",
+      "path": "apps/web",
+      "status": "failed",
+      "targetResults": [
+        {
+          "target": "web::REQ-101",
+          "status": "passed",
+          "contextDigest": "sha256:ea197f6fff35a3d5b41d76c5f7db39d377f1902805fda7bb25602b3167053527",
+          "statements": [
+            "web::REQ-101:AC-01"
+          ],
+          "bindingRefs": [
+            "web::frontend"
+          ],
+          "diagnostics": []
+        },
+        {
+          "target": "web::TECH-041",
+          "status": "failed",
+          "contextDigest": "sha256:c2bb83b5ee29f814f90b431a59452f5bb2ad9b499af33d73e59645e30a4a0d53",
+          "statements": [
+            "web::TECH-041:C-01"
+          ],
+          "bindingRefs": [],
+          "diagnostics": [
+            {
+              "code": "SPEC-MULTI-DIRECTION-001",
+              "severity": "error",
+              "resultStatus": "failed",
+              "summary": "メンバーから別のメンバーapiの規範文をフィールドcoversに指定できません",
+              "source": {
+                "kind": "file",
+                "workspaceId": "web",
+                "path": ".spec/technical/TECH-041.md",
+                "key": "tests[0].covers"
+              },
+              "evidence": "api::REQ-201:AC-01",
+              "suggestedAction": "ワークスペースをまたぐ契約はルートワークスペースのREQまたはTECHに置き、メンバーの文書からrefinesまたはrequiresで参照してください"
+            }
+          ]
+        },
+        {
+          "target": "web::TECH-043",
+          "status": "failed",
+          "contextDigest": "sha256:0f38b6b46d526dae059275385ad34a042b57f41b28cf1655c6762acc43a5883d",
+          "statements": [
+            "web::TECH-043:C-01"
+          ],
+          "bindingRefs": [],
+          "diagnostics": [
+            {
+              "code": "SPEC-TEST-COVERAGE-001",
+              "severity": "error",
+              "resultStatus": "failed",
+              "summary": "フィールドcoversの参照先が存在しないか、対応できません",
+              "source": {
+                "kind": "file",
+                "workspaceId": "web",
+                "path": ".spec/technical/TECH-043.md",
+                "key": "tests[0].covers"
+              },
+              "evidence": "api::REQ-201:AC-99"
+            }
+          ]
+        },
+        {
+          "target": "web::TECH-044",
+          "status": "failed",
+          "contextDigest": "sha256:d7cc7c93c509d0bbdffdfe9640b314b92515086e2ff5bc024218f4bc845aa104",
+          "statements": [
+            "web::TECH-044:C-01"
+          ],
+          "bindingRefs": [],
+          "diagnostics": [
+            {
+              "code": "SPEC-TEST-COVERAGE-001",
+              "severity": "error",
+              "resultStatus": "failed",
+              "summary": "フィールドcoversの参照先が存在しないか、対応できません",
+              "source": {
+                "kind": "file",
+                "workspaceId": "web",
+                "path": ".spec/technical/TECH-044.md",
+                "key": "tests[0].covers"
+              },
+              "evidence": "api::REQ-201"
+            }
+          ]
+        }
+      ],
+      "commands": [
+        {
+          "bindingId": "web::frontend",
+          "workspaceId": "web",
+          "name": "frontend",
+          "status": "passed",
+          "termination": "exit",
+          "cwd": ".",
+          "argv": [
+            "/bin/true",
+            "tests/t101.py"
+          ],
+          "tests": [
+            "tests/t101.py"
+          ],
+          "covers": [
+            "web::REQ-101:AC-01"
+          ],
+          "exitCode": 0,
+          "timeoutSeconds": 300,
+          "stdoutExcerpt": "",
+          "stderrExcerpt": "",
+          "stdoutTruncated": false,
+          "stderrTruncated": false,
+          "durationMs": 0
+        }
+      ],
+      "durationMs": 0,
+      "diagnostics": []
+    }
+  ],
+  "revision": {
+    "commit": "0000000000000000000000000000000000000000",
+    "dirty": false
+  },
+  "durationMs": 0,
+  "diagnostics": []
+}

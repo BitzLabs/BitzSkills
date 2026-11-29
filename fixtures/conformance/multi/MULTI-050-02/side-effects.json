@@ -9,15 +9,20 @@
       ".spec/bitz.yaml": {
         "kind": "file",
         "executable": false,
-        "sha256": "4f546b1f42b7ec37932dcebef8ecd2fd3820da1ccbbea4703f030a6d3784b446"
+        "sha256": "88d6819ec9014c159c6a44213cbbc98358c4294b49830789afaf91a605653f8f"
       },
       ".spec/requirements": {
         "kind": "directory"
       },
-      ".spec/requirements/REQ-040.md": {
+      ".spec/requirements/REQ-140.md": {
         "kind": "file",
         "executable": false,
-        "sha256": "a23f13340f5d8d3d2eed764674649e33e64bce12743041ebd44f05059ac0c0f3"
+        "sha256": "483a69f61056f006535c188325f4ac0edf33494767545406386bb75e647e5853"
+      },
+      ".spec/requirements/REQ-141.md": {
+        "kind": "file",
+        "executable": false,
+        "sha256": "b42afc3e4cfc1339b3991ed587f1e96a081d6bb3f9f9b52229bdfa70ddaa1679"
       },
       "apps": {
         "kind": "directory"
@@ -31,7 +36,23 @@
       "apps/web/.spec/bitz.yaml": {
         "kind": "file",
         "executable": false,
-        "sha256": "66e92f2e88a36597ec5f93503d1036701cbcda2d15b59c1189298461bbd3f45a"
+        "sha256": "81546bca40d2dd1968ad6e70d0ae8d1b1d516758cfd347c690920460d006ad2f"
+      },
+      "apps/web/.spec/requirements": {
+        "kind": "directory"
+      },
+      "apps/web/.spec/requirements/REQ-040.md": {
+        "kind": "file",
+        "executable": false,
+        "sha256": "1e833162d6a188cde42cd68ade3b272ee247d8456b6de7381d08091f92b2746a"
+      },
+      "apps/web/tests": {
+        "kind": "directory"
+      },
+      "apps/web/tests/test_login.py": {
+        "kind": "file",
+        "executable": false,
+        "sha256": "3f042f69f32aea4503cf56722f296ce64b4e000a31498ad6b0c6eb4899ff5fa3"
       },
       "services": {
         "kind": "directory"
@@ -46,32 +67,11 @@
         "kind": "file",
         "executable": false,
         "sha256": "eed8d6ff738866b58ca05af89e7ab4e2380c4f1bf8f407b22c3ba54335a05e98"
-      },
-      "services/api/.spec/requirements": {
-        "kind": "directory"
-      },
-      "services/api/.spec/requirements/REQ-140.md": {
-        "kind": "file",
-        "executable": false,
-        "sha256": "b547e07a23611a0c38d5257071260a2c224c9685584e59d879267a88cced17eb"
-      },
-      "services/api/.spec/requirements/REQ-141.md": {
-        "kind": "file",
-        "executable": false,
-        "sha256": "b65977c61622fe81f0a6ecadfa45b85c0db54ec120c1f194eb52936ad54e2559"
-      },
-      "tests": {
-        "kind": "directory"
-      },
-      "tests/test_login.py": {
-        "kind": "file",
-        "executable": false,
-        "sha256": "3f042f69f32aea4503cf56722f296ce64b4e000a31498ad6b0c6eb4899ff5fa3"
       }
     },
     "git": {
       "status": "",
-      "index": "100644 46711e28289080883c1aefbcd9932aa87efddcac 0\t.spec/bitz.yaml\n100644 9f2427a273332aaa9942af3eeea6ce54dba2b143 0\t.spec/requirements/REQ-040.md\n100644 8fc032a782b07e30869de3277c79d1e69e71d963 0\tapps/web/.spec/bitz.yaml\n100644 38fd3228ae34bd0714d5983074d98468d6518a7a 0\tservices/api/.spec/bitz.yaml\n100644 c96ca969f59e9bf9448f170b883955edf65a3ea5 0\tservices/api/.spec/requirements/REQ-140.md\n100644 0f8a27161561f536cb61f22699c1cfc84459a9f4 0\tservices/api/.spec/requirements/REQ-141.md\n100644 1b207872b0fd546fbfb9338d624f5a8eb5c8c95e 0\ttests/test_login.py\n"
+      "index": "100644 df8f6df4251a2e3f1416c04633360e4c805c511d 0\t.spec/bitz.yaml\n100644 286d1a6b060db550ec25afdf30cedf5f3b804e11 0\t.spec/requirements/REQ-140.md\n100644 19aa32c456bcce31bb6ab6587605588df08c8fe5 0\t.spec/requirements/REQ-141.md\n100644 ac059808f07e3c1b7d7b0c9f03b3d835290d952c 0\tapps/web/.spec/bitz.yaml\n100644 271f76516cd23040a99cc64fcb3aa2fa648e3ddd 0\tapps/web/.spec/requirements/REQ-040.md\n100644 1b207872b0fd546fbfb9338d624f5a8eb5c8c95e 0\tapps/web/tests/test_login.py\n100644 38fd3228ae34bd0714d5983074d98468d6518a7a 0\tservices/api/.spec/bitz.yaml\n"
     },
     "home": {},
     "cache": {},
@@ -85,15 +85,20 @@
       ".spec/bitz.yaml": {
         "kind": "file",
         "executable": false,
-        "sha256": "4f546b1f42b7ec37932dcebef8ecd2fd3820da1ccbbea4703f030a6d3784b446"
+        "sha256": "88d6819ec9014c159c6a44213cbbc98358c4294b49830789afaf91a605653f8f"
       },
       ".spec/requirements": {
         "kind": "directory"
       },
-      ".spec/requirements/REQ-040.md": {
+      ".spec/requirements/REQ-140.md": {
         "kind": "file",
         "executable": false,
-        "sha256": "a23f13340f5d8d3d2eed764674649e33e64bce12743041ebd44f05059ac0c0f3"
+        "sha256": "483a69f61056f006535c188325f4ac0edf33494767545406386bb75e647e5853"
+      },
+      ".spec/requirements/REQ-141.md": {
+        "kind": "file",
+        "executable": false,
+        "sha256": "b42afc3e4cfc1339b3991ed587f1e96a081d6bb3f9f9b52229bdfa70ddaa1679"
       },
       "apps": {
         "kind": "directory"
@@ -107,7 +112,23 @@
       "apps/web/.spec/bitz.yaml": {
         "kind": "file",
         "executable": false,
-        "sha256": "66e92f2e88a36597ec5f93503d1036701cbcda2d15b59c1189298461bbd3f45a"
+        "sha256": "81546bca40d2dd1968ad6e70d0ae8d1b1d516758cfd347c690920460d006ad2f"
+      },
+      "apps/web/.spec/requirements": {
+        "kind": "directory"
+      },
+      "apps/web/.spec/requirements/REQ-040.md": {
+        "kind": "file",
+        "executable": false,
+        "sha256": "1e833162d6a188cde42cd68ade3b272ee247d8456b6de7381d08091f92b2746a"
+      },
+      "apps/web/tests": {
+        "kind": "directory"
+      },
+      "apps/web/tests/test_login.py": {
+        "kind": "file",
+        "executable": false,
+        "sha256": "3f042f69f32aea4503cf56722f296ce64b4e000a31498ad6b0c6eb4899ff5fa3"
       },
       "services": {
         "kind": "directory"
@@ -122,32 +143,11 @@
         "kind": "file",
         "executable": false,
         "sha256": "eed8d6ff738866b58ca05af89e7ab4e2380c4f1bf8f407b22c3ba54335a05e98"
-      },
-      "services/api/.spec/requirements": {
-        "kind": "directory"
-      },
-      "services/api/.spec/requirements/REQ-140.md": {
-        "kind": "file",
-        "executable": false,
-        "sha256": "b547e07a23611a0c38d5257071260a2c224c9685584e59d879267a88cced17eb"
-      },
-      "services/api/.spec/requirements/REQ-141.md": {
-        "kind": "file",
-        "executable": false,
-        "sha256": "b65977c61622fe81f0a6ecadfa45b85c0db54ec120c1f194eb52936ad54e2559"
-      },
-      "tests": {
-        "kind": "directory"
-      },
-      "tests/test_login.py": {
-        "kind": "file",
-        "executable": false,
-        "sha256": "3f042f69f32aea4503cf56722f296ce64b4e000a31498ad6b0c6eb4899ff5fa3"
       }
     },
     "git": {
       "status": "",
-      "index": "100644 46711e28289080883c1aefbcd9932aa87efddcac 0\t.spec/bitz.yaml\n100644 9f2427a273332aaa9942af3eeea6ce54dba2b143 0\t.spec/requirements/REQ-040.md\n100644 8fc032a782b07e30869de3277c79d1e69e71d963 0\tapps/web/.spec/bitz.yaml\n100644 38fd3228ae34bd0714d5983074d98468d6518a7a 0\tservices/api/.spec/bitz.yaml\n100644 c96ca969f59e9bf9448f170b883955edf65a3ea5 0\tservices/api/.spec/requirements/REQ-140.md\n100644 0f8a27161561f536cb61f22699c1cfc84459a9f4 0\tservices/api/.spec/requirements/REQ-141.md\n100644 1b207872b0fd546fbfb9338d624f5a8eb5c8c95e 0\ttests/test_login.py\n"
+      "index": "100644 df8f6df4251a2e3f1416c04633360e4c805c511d 0\t.spec/bitz.yaml\n100644 286d1a6b060db550ec25afdf30cedf5f3b804e11 0\t.spec/requirements/REQ-140.md\n100644 19aa32c456bcce31bb6ab6587605588df08c8fe5 0\t.spec/requirements/REQ-141.md\n100644 ac059808f07e3c1b7d7b0c9f03b3d835290d952c 0\tapps/web/.spec/bitz.yaml\n100644 271f76516cd23040a99cc64fcb3aa2fa648e3ddd 0\tapps/web/.spec/requirements/REQ-040.md\n100644 1b207872b0fd546fbfb9338d624f5a8eb5c8c95e 0\tapps/web/tests/test_login.py\n100644 38fd3228ae34bd0714d5983074d98468d6518a7a 0\tservices/api/.spec/bitz.yaml\n"
     },
     "home": {},
     "cache": {},

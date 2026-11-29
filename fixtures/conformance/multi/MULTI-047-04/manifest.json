@@ -1,6 +1,6 @@
 {
   "fixtureId": "MULTI-047-04",
-  "description": "複合ワークスペースのCTX-STATE-001のsummaryは、作業ワークスペースの依存先も他のメンバーの依存先と同じ形で修飾する",
+  "description": "複合ワークスペースのCTX-STATE-001のsummaryは、作業ワークスペースの依存先も他のワークスペースの依存先と同じ形で修飾する",
   "setup": {
     "git": true,
     "baseCommit": {
@@ -13,7 +13,7 @@
   },
   "invocation": {
     "runner": "bitz",
-    "cwd": ".",
+    "cwd": "services/api",
     "argv": [
       "context",
       "REQ-004",

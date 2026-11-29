@@ -7,12 +7,15 @@
 
 | fixture | 操作と実行ディレクトリ | 原因と期待 |
 |---|---|---|
-| `MULTI-039-01` | `verify web::REQ-001`、`.` | `web`と`api`が同じ相対パスのTECH-001を持ち、どちらも定義のないコマンド名を指す。診断は`api`と`web`の2件 |
-| `MULTI-039-02` | `verify --all-workspaces`、`.` | 同じ入力。`web::REQ-001`は2件、`web::TECH-001`は`web`の1件、`api::TECH-001`は`api`の1件 |
-| `MULTI-039-03` | `verify web::REQ-001`、`.` | 規範文2件を、各TECH-001の1つのエントリが指す。所有ワークスペースごとに1件へ畳み、全体で2件 |
+| `MULTI-039-01` | `verify platform::REQ-001`、`.` | `web`と`api`が同じ相対パスのTECH-001を持ち、どちらもルートの起点を`refines`して、定義のないコマンド名を指す。診断は`api`と`web`の2件 |
+| `MULTI-039-02` | `verify --all-workspaces`、`.` | 同じ入力。`platform::REQ-001`は2件、`web::TECH-001`は`web`の1件、`api::TECH-001`は`api`の1件 |
+| `MULTI-039-03` | `verify platform::REQ-001`、`.` | 規範文2件を、各TECH-001の1つのエントリが指す。所有ワークスペースごとに1件へ畳み、全体で2件 |
 | `MULTI-039-04` | `verify REQ-001`、`.`（単一） | 対照: 単一ワークスペースで、1つのエントリを規範文2件が指しても1件に畳む |
 
-基本のリポジトリは、ルート`platform`（`.`、文書なし）、メンバー`web`（`apps/web`）と`api`（`services/api`）である。
+基本のリポジトリは、ルート`platform`（`.`。起点のREQ-001を持つ）、メンバー`web`（`apps/web`）と`api`（`services/api`）である。
+2026-11-29に、ADR-073の向きの規則（複合ワークスペース仕様 §4.2）に合わせて入力を改めた。以前は起点のREQ-001を`web`に置き、`api`のTECH-001が別のメンバー`web`の
+REQ-001を`refines`し`covers`していた。メンバーの`refines`と`covers`はルートワークスペースの文書と規範文だけを指せるので、起点をルートへ移し、2つのメンバーの
+TECH-001がどちらもルートのREQ-001を修飾して指すようにした。
 単一ワークスペースの対照は、ルートの設定が`multiWorkspace`を持たない（ワークスペースIDは`root`）。
 
 期待値の根拠は規範文と、このモジュールの参照計算だけである（Coreの出力は根拠にしない）。
@@ -66,12 +69,12 @@ NO_TARGET = verify_fixtures.NO_TARGET
 
 # id: {op, cwd, argv, corpus, single, targets, outcome}。`targets`は期待する検証対象（修飾ID、複合ワークスペースの結果の順）。
 CASES = {
-    "MULTI-039-01": dict(cwd=".", argv=["verify", "web::REQ-001"], corpus="cross", single=False, targets=["web::REQ-001"],
+    "MULTI-039-01": dict(cwd=".", argv=["verify", "platform::REQ-001"], corpus="cross", single=False, targets=["platform::REQ-001"],
                          description="別のワークスペースの同じ相対パスの文書のテスト対応が、どちらも定義のないコマンド名を指すとき、verifyは所有ワークスペースごとにSPEC-VERIFY-BLOCKED-001を返す"),
     "MULTI-039-02": dict(cwd=".", argv=["verify", "--all-workspaces"], corpus="cross", single=False,
-                         targets=["api::TECH-001", "web::REQ-001", "web::TECH-001"],
+                         targets=["platform::REQ-001", "api::TECH-001", "web::TECH-001"],
                          description="複合ワークスペース全体のverifyも、検証対象ごとに所有ワークスペースごとのSPEC-VERIFY-BLOCKED-001を返す"),
-    "MULTI-039-03": dict(cwd=".", argv=["verify", "web::REQ-001"], corpus="fold-cross", single=False, targets=["web::REQ-001"],
+    "MULTI-039-03": dict(cwd=".", argv=["verify", "platform::REQ-001"], corpus="fold-cross", single=False, targets=["platform::REQ-001"],
                          description="同じエントリを複数の規範文が指しても、所有ワークスペースごとにSPEC-VERIFY-BLOCKED-001を1件へ畳む"),
     "MULTI-039-04": dict(cwd=".", argv=["verify", "REQ-001"], corpus="fold-single", single=True, targets=["REQ-001"],
                          description="単一ワークスペースでは、同じエントリを複数の規範文が指してもSPEC-VERIFY-BLOCKED-001を1件へ畳む"),
@@ -111,8 +114,8 @@ def technical(workspace, refines, covers):
 
 
 def declared(workspace, count, single):
-    """TECH-001の宣言どおりの`refines`と`covers`。`web`と単一ワークスペースは非修飾、`api`は`web`を修飾する。"""
-    prefix = "web::" if workspace == "api" else ""
+    """TECH-001の宣言どおりの`refines`と`covers`。単一ワークスペースは非修飾、`web`と`api`はルート`platform`を修飾する。"""
+    prefix = "" if single else "platform::"
     return f"{prefix}{refines_reference(count)}", [f"{prefix}REQ-001:AC-{number:02d}" for number in range(1, count + 1)]
 
 
@@ -140,7 +143,7 @@ def corpus_files(corpus, single):
         multi_reference.ROOT_CONFIG_PATH: multi_reference.root_config(MEMBERS),
         multi_reference.WEB_CONFIG_PATH: multi_reference.member_config("web", "frontend"),
         multi_reference.API_CONFIG_PATH: multi_reference.member_config("api", "backend"),
-        "apps/web/.spec/requirements/REQ-001.md": requirement(count)[0],
+        ".spec/requirements/REQ-001.md": requirement(count)[0],
         f"apps/web/{TECH_PATH}": technical("web", web_refines, web_covers)[0],
         f"services/api/{TECH_PATH}": technical("api", api_refines, api_covers)[0],
         f"apps/web/{TEST_PATH}": TEST_BYTES.decode(),
@@ -179,14 +182,14 @@ def reviewed_diagnostics(identifier, target):
     if CASES[identifier]["single"]:
         return [binding_missing("root", MISSING_COMMAND["root"])]
     web, api = binding_missing("web", MISSING_COMMAND["web"]), binding_missing("api", MISSING_COMMAND["api"])
-    return {"web::REQ-001": [api, web], "web::TECH-001": [web], "api::TECH-001": [api]}[target]
+    return {"platform::REQ-001": [api, web], "web::TECH-001": [web], "api::TECH-001": [api]}[target]
 
 
 def reviewed_statements(identifier, target):
     """検証対象の対象規範文。規範文のないTECHは空。"""
     if not target.endswith("REQ-001"):
         return []
-    prefix = "" if CASES[identifier]["single"] else "web::"
+    prefix = "" if CASES[identifier]["single"] else "platform::"
     return [f"{prefix}REQ-001:AC-{number:02d}" for number in range(1, statement_count(CASES[identifier]["corpus"]) + 1)]
 
 
@@ -209,14 +212,10 @@ def reviewed_result(identifier):
     if not is_all(identifier):
         return {
             "schemaVersion": "1.0", "operation": "verify", "status": "blocked", "scope": "selected",
-            "workspace": {"id": "root", "path": "."} if case["single"] else {"id": "web", "path": "apps/web"},
+            "workspace": {"id": "root", "path": "."} if case["single"] else {"id": "platform", "path": "."},
             "targetResults": [target_result(identifier, case["targets"][0], digests[case["targets"][0]])],
             "revision": revision(), "commands": [], "durationMs": 0, "diagnostics": [],
         }
-
-    def no_target(workspace_id, path):
-        return verify_fixtures.workspace_result(workspace_id, path, "passed_with_warnings", diagnostics=[
-            {**NO_TARGET, "source": {"kind": "file", "workspaceId": workspace_id, "path": ".spec/bitz.yaml"}}])
 
     def with_targets(workspace_id, path):
         return verify_fixtures.workspace_result(
@@ -227,7 +226,7 @@ def reviewed_result(identifier):
     return {
         "schemaVersion": "1.0", "operation": "verify", "scope": "all-workspaces", "status": "blocked",
         "multiWorkspace": {"id": "platform", "path": "."},
-        "workspaces": [no_target("platform", "."), with_targets("api", "services/api"), with_targets("web", "apps/web")],
+        "workspaces": [with_targets("platform", "."), with_targets("api", "services/api"), with_targets("web", "apps/web")],
         "revision": revision(), "durationMs": 0, "diagnostics": [],
     }
 
@@ -271,18 +270,18 @@ def reviewed_digest_input(identifier, target):
         ]
         return _material_request(True, [("root", ".")], documents, [], "REQ-001", purpose="verify")
     request = target.partition("::")[0]
-    req = _document("web", "requirement", False, REQ_TITLE, req_body, statements=numbers)
-    refines = f"web::{refines_reference(count)}"
+    req = _document("platform", "requirement", False, REQ_TITLE, req_body, statements=numbers)
+    refines = f"platform::{refines_reference(count)}"
     web = _document("web", "technical", False, TECH_TITLES["web"], web_body, refines=refines,
-                    covers=[f"web::REQ-001:AC-{n:02d}" for n in numbers], command=MISSING_COMMAND["web"])
+                    covers=[f"platform::REQ-001:AC-{n:02d}" for n in numbers], command=MISSING_COMMAND["web"])
     api = _document("api", "technical", False, TECH_TITLES["api"], api_body, refines=refines,
-                    covers=[f"web::REQ-001:AC-{n:02d}" for n in numbers], command=MISSING_COMMAND["api"])
-    members = {"web": ("web", "apps/web"), "api": ("api", "services/api")}
-    chosen = {"web::REQ-001": [req, web, api], "web::TECH-001": [req, web], "api::TECH-001": [req, api]}[target]
+                    covers=[f"platform::REQ-001:AC-{n:02d}" for n in numbers], command=MISSING_COMMAND["api"])
+    members = {"platform": ("platform", "."), "web": ("web", "apps/web"), "api": ("api", "services/api")}
+    chosen = {"platform::REQ-001": [req, web, api], "web::TECH-001": [req, web], "api::TECH-001": [req, api]}[target]
     reached = sorted({document["workspaceId"] for document in chosen})
     ordered = [request] + [name for name in reached if name != request]
-    edges = [{"relation": "refines", "source": document["id"], "target": refines}
-             for document in chosen if document["workspaceId"] != "web"]
+    edges = sorted(({"relation": "refines", "source": document["id"], "target": refines}
+                    for document in chosen if document["workspaceId"] != "platform"), key=lambda item: item["source"])
     return _material_request(False, [members[name] for name in ordered], chosen, edges, target, purpose="verify")
 
 
@@ -525,12 +524,13 @@ def check_conditions(identifier, repository):
             raise ValueError("どちらのテスト対応も、設定に定義のないコマンド名を1エントリで指す必要があります")
         if len(tests[0]["covers"]) != statement_count(corpus):
             raise ValueError("エントリが指す規範文の件数が入力と異なります")
-    if api["frontmatter"]["relations"]["refines"] != [f"web::{refines_reference(statement_count(corpus))}"]:
-        raise ValueError("`api::TECH-001`は修飾した宣言で起点を`refines`する必要があります")
-    order, refiners = verify_closure(documents, "web::REQ-001")
-    if set(order) != {"web::REQ-001", "web::TECH-001", "api::TECH-001"} or set(refiners) != {"web::TECH-001", "api::TECH-001"}:
+    for document in (web, api):
+        if document["frontmatter"]["relations"]["refines"] != [f"platform::{refines_reference(statement_count(corpus))}"]:
+            raise ValueError("メンバーのTECH-001は修飾した宣言でルートの起点を`refines`する必要があります")
+    order, refiners = verify_closure(documents, "platform::REQ-001")
+    if set(order) != {"platform::REQ-001", "web::TECH-001", "api::TECH-001"} or set(refiners) != {"web::TECH-001", "api::TECH-001"}:
         raise ValueError("起点の閉包に、別のワークスペースの文書が含まれる必要があります")
-    if len(reference_diagnostics(documents, workspaces, "web::REQ-001")) != 2:
+    if len(reference_diagnostics(documents, workspaces, "platform::REQ-001")) != 2:
         raise ValueError("原因は2つのワークスペースのエントリの欠落だけである必要があります")
     for workspace in ("web", "api"):
         if (repository / workspaces[workspace]["path"] / TEST_PATH).read_bytes() != TEST_BYTES:

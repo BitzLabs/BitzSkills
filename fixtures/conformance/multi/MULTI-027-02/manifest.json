@@ -1,6 +1,6 @@
 {
   "fixtureId": "MULTI-027-02",
-  "description": "他のメンバーの文書がproposedのADRをrequiresするとき型制約でverifyをfailedにする",
+  "description": "ルートワークスペースの文書がproposedのADRをrequiresするとき型制約でverifyをfailedにする",
   "setup": {
     "git": true,
     "baseCommit": {

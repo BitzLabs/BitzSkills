@@ -8,7 +8,7 @@
     "path": "."
   },
   "roots": [
-    "platform::REQ-060"
+    "platform::TASK-060"
   ],
   "contextDigest": null,
   "revision": {
@@ -69,7 +69,7 @@
       "source": {
         "kind": "file",
         "workspaceId": "api",
-        "path": ".spec/requirements/REQ-160.md",
+        "path": ".spec/tasks/TASK-160.md",
         "key": "relations.requires"
       }
     },
@@ -81,7 +81,19 @@
       "source": {
         "kind": "file",
         "workspaceId": "platform",
-        "path": ".spec/requirements/REQ-060.md",
+        "path": ".spec/tasks/TASK-060.md",
+        "key": "relations.requires"
+      }
+    },
+    {
+      "code": "CTX-CYCLE-001",
+      "severity": "error",
+      "resultStatus": "failed",
+      "summary": "関係型requiresに禁止された循環があります",
+      "source": {
+        "kind": "file",
+        "workspaceId": "platform",
+        "path": ".spec/tasks/TASK-061.md",
         "key": "relations.requires"
       }
     },
@@ -93,7 +105,7 @@
       "source": {
         "kind": "file",
         "workspaceId": "web",
-        "path": ".spec/requirements/REQ-260.md",
+        "path": ".spec/tasks/TASK-260.md",
         "key": "relations.requires"
       }
     }

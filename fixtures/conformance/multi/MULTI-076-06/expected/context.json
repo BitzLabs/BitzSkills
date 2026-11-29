@@ -1,0 +1,103 @@
+{
+  "schemaVersion": "1.0",
+  "operation": "context",
+  "status": "passed",
+  "purpose": "interpret",
+  "workspace": {
+    "id": "platform",
+    "path": "."
+  },
+  "roots": [
+    "platform::TASK-004"
+  ],
+  "contextDigest": "sha256:f75b10efa0732f850a218181d593f69d2fe0b06a73f3dbdefab5fc5a703616de",
+  "revision": {
+    "commit": "0000000000000000000000000000000000000000",
+    "dirty": false
+  },
+  "resolution": {
+    "complete": true,
+    "documentCount": 2,
+    "unresolvedStrongRelations": 0,
+    "workspaces": [
+      {
+        "id": "platform",
+        "path": "."
+      },
+      {
+        "id": "web",
+        "path": "apps/web"
+      }
+    ],
+    "crossWorkspaceEdges": [
+      {
+        "relation": "requires",
+        "source": "platform::TASK-004",
+        "target": "web::TASK-102"
+      }
+    ]
+  },
+  "projection": {
+    "detail": "compact",
+    "expanded": []
+  },
+  "documents": [
+    {
+      "id": "platform::TASK-004",
+      "kind": "task",
+      "status": "open",
+      "role": "root",
+      "path": ".spec/tasks/TASK-004.md",
+      "projection": "reference",
+      "reachedBy": [
+        "root"
+      ],
+      "workspaceId": "platform",
+      "expandable": true,
+      "untrustedText": true
+    },
+    {
+      "id": "web::TASK-102",
+      "kind": "task",
+      "status": "open",
+      "role": "work",
+      "path": ".spec/tasks/TASK-102.md",
+      "projection": "reference",
+      "reachedBy": [
+        "requires:platform::TASK-004"
+      ],
+      "workspaceId": "web",
+      "expandable": true,
+      "untrustedText": true
+    }
+  ],
+  "constraintLedger": {
+    "statements": []
+  },
+  "coverage": {
+    "must": {
+      "total": [],
+      "addressed": [],
+      "tested": [],
+      "unaddressed": [],
+      "untested": []
+    },
+    "should": {
+      "total": [],
+      "addressed": [],
+      "tested": [],
+      "unaddressed": [],
+      "untested": []
+    },
+    "may": {
+      "total": [],
+      "addressed": [],
+      "tested": [],
+      "unaddressed": [],
+      "untested": []
+    },
+    "adjacent": []
+  },
+  "durationMs": 0,
+  "diagnostics": []
+}

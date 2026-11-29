@@ -1,6 +1,6 @@
 {
   "fixtureId": "MULTI-038-19",
-  "description": "他のメンバーの文書が起点をsupersedesするとき、起点をadvisory、後継をreplacementとして示す",
+  "description": "他のワークスペースの文書が起点をsupersedesするとき、起点をadvisory、後継をreplacementとして示す",
   "setup": {
     "git": true,
     "baseCommit": {
@@ -16,7 +16,7 @@
     "cwd": ".",
     "argv": [
       "context",
-      "web::REQ-001",
+      "platform::REQ-001",
       "--purpose",
       "interpret",
       "--detail",

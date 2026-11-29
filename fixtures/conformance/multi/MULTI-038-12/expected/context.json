@@ -68,11 +68,11 @@
       "summary": "TECHから状態proposedのADRへの関係型requiresは許可されません",
       "source": {
         "kind": "file",
-        "workspaceId": "api",
+        "workspaceId": "platform",
         "path": ".spec/technical/TECH-020.md",
         "key": "relations.requires"
       },
-      "evidence": "api::ADR-001"
+      "evidence": "platform::ADR-001"
     }
   ]
 }

@@ -3,10 +3,10 @@ id: TECH-100
 title: alphaの具体化
 status: approved
 relations:
-  refines: [beta::REQ-201:AC-01]
+  refines: [zeta::REQ-201:AC-01]
 tests:
   - path: tests/t.py
-    covers: [beta::REQ-201:AC-01]
+    covers: [zeta::REQ-201:AC-01]
     command: t
 ---
 

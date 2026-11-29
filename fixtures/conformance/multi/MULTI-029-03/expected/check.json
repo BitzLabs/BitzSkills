@@ -24,11 +24,11 @@
       "severity": "error",
       "resultStatus": "failed",
       "summary": "強い関係の参照先が存在しません",
-      "evidence": "TECH-999",
+      "evidence": "TASK-997",
       "source": {
         "kind": "file",
-        "workspaceId": "api",
-        "path": ".spec/technical/TECH-020.md",
+        "workspaceId": "platform",
+        "path": ".spec/tasks/TASK-040.md",
         "key": "relations.requires"
       }
     },
@@ -37,11 +37,11 @@
       "severity": "error",
       "resultStatus": "failed",
       "summary": "強い関係の参照先が存在しません",
-      "evidence": "TECH-997",
+      "evidence": "TECH-999",
       "source": {
         "kind": "file",
-        "workspaceId": "api",
-        "path": ".spec/technical/TECH-040.md",
+        "workspaceId": "platform",
+        "path": ".spec/technical/TECH-020.md",
         "key": "relations.requires"
       }
     }

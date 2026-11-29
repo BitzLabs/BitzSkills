@@ -9,3 +9,8 @@ multiWorkspace:
       path: apps/web
     - id: api
       path: services/api
+verify:
+  commands:
+    backend:
+      argv: ["/bin/true", "{tests}"]
+      cwd: .

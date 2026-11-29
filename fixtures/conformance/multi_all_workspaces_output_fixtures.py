@@ -16,7 +16,7 @@
 | fixture | 操作 | 入力 | 期待 |
 |---|---|---|---|
 | `MULTI-063-01` | `check --all-workspaces --base HEAD`（text） | `MULTI-053-06`と同じ | `failed`／1。`targets=3 diagnostics=3`。`api`の警告とエラー、`web`の警告の3行 |
-| `MULTI-063-02` | `verify --all-workspaces`（text） | `MULTI-039-02`と同じ | `blocked`／2。`targets=3 diagnostics=5`。`platform`の警告、`api`の1件、`web`の3件の順 |
+| `MULTI-063-02` | `verify --all-workspaces`（text） | `MULTI-039-02`と同じ | `blocked`／2。`targets=3 diagnostics=4`。`platform`の検証対象の2件、`api`の1件、`web`の1件の順 |
 | `MULTI-063-03` | `verify --all-workspaces`（text） | `MULTI-016`と同じ | `blocked`／2。`targets=0 diagnostics=4`。最上位の1件を先に、続けてワークスペース3件 |
 | `MULTI-063-04` | `verify --all-workspaces`（JSON） | `platform`はシグナルで終了、`api`は起動に失敗、`web`はタイムアウトするコマンド | `error`／3。3件の診断は所有ワークスペースの`diagnostics`へ1件ずつ。最上位は空 |
 | `MULTI-063-05` | 同上（text） | `MULTI-063-04`と同じ | `error`／3。`targets=3 diagnostics=3`。`platform`、`api`、`web`の順 |
@@ -65,14 +65,15 @@ DERIVED = {
         "api:.spec/requirements/REQ-001.md::: error: SPEC-RELATION-MISSING-001: 強い関係の参照先が存在しません\n"
         "web:.spec/bitz.yaml::: warning: SPEC-INPUT-BOM-001: 設定ファイル先頭のBOMを除いて解析を続行します\n"),
         description="全体のcheckのtext出力が、ワークスペースの診断を数えて出し、件数をJSONの結果と一致させる"),
+    # 2026-11-29: 元の`MULTI-039-02`の入力をADR-073の向きの規則に合わせて改めた（起点のREQ-001をルートへ移した）ので、ルートは検証対象を持ち、
+    # ワークスペースの警告（`SPEC-VERIFY-BLOCKED-002`）がなくなった。ワークスペースの診断を数えることは`MULTI-063-03`と`05`が固定する。
     "MULTI-063-02": dict(source="MULTI-039-02", operation="verify", expected_text=(
-        "verify blocked scope=all-workspaces targets=3 diagnostics=5 (0ms)\n"
-        "platform:.spec/bitz.yaml::: warning: SPEC-VERIFY-BLOCKED-002: 検証対象がありません\n"
-        "api:.spec/technical/TECH-001.md::: error: SPEC-VERIFY-BLOCKED-001: コマンド名absentが設定に定義されていません\n"
+        "verify blocked scope=all-workspaces targets=3 diagnostics=4 (0ms)\n"
         "api:.spec/technical/TECH-001.md::: error: SPEC-VERIFY-BLOCKED-001: コマンド名absentが設定に定義されていません\n"
         "web:.spec/technical/TECH-001.md::: error: SPEC-VERIFY-BLOCKED-001: コマンド名missingが設定に定義されていません\n"
+        "api:.spec/technical/TECH-001.md::: error: SPEC-VERIFY-BLOCKED-001: コマンド名absentが設定に定義されていません\n"
         "web:.spec/technical/TECH-001.md::: error: SPEC-VERIFY-BLOCKED-001: コマンド名missingが設定に定義されていません\n"),
-        description="全体のverifyのtext出力が、ワークスペースの診断と検証対象の診断を数え、ワークスペースの処理順に続けて出す"),
+        description="全体のverifyのtext出力が、各ワークスペースの検証対象の診断を数え、ワークスペースの処理順、検証対象のID順に続けて出す"),
     "MULTI-063-03": dict(source="MULTI-016", operation="verify", expected_text=(
         "verify blocked scope=all-workspaces targets=0 diagnostics=4 (0ms)\n"
         "platform:.spec/bitz.yaml::: error: SPEC-VERIFY-BLOCKED-002: 検証対象がありません\n"

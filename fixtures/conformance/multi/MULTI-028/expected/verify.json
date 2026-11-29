@@ -11,10 +11,10 @@
     {
       "target": "web::TASK-001",
       "status": "passed",
-      "contextDigest": "sha256:8678b52b4a826ee2a9c6658e58ccf9f105ba7eaf65714ec25cd7215d1b04163e",
+      "contextDigest": "sha256:5deeb6ea121a9f2c11e82514d8aa15e7750000a17e3d0fa46abcae3f1a8f4973",
       "statements": [],
       "bindingRefs": [
-        "api::backend"
+        "platform::backend"
       ],
       "diagnostics": []
     }
@@ -25,8 +25,8 @@
   },
   "commands": [
     {
-      "bindingId": "api::backend",
-      "workspaceId": "api",
+      "bindingId": "platform::backend",
+      "workspaceId": "platform",
       "name": "backend",
       "status": "passed",
       "termination": "exit",
@@ -39,7 +39,7 @@
         "tests/test_audit.py"
       ],
       "covers": [
-        "api::TECH-020"
+        "platform::TECH-020"
       ],
       "exitCode": 0,
       "timeoutSeconds": 300,

@@ -15,10 +15,14 @@
 | `MULTI-047-01` | `context REQ-001 --purpose implement`、`.` | 起点（`platform`のREQ-001、状態`draft`）が目的に適用できない。`CTX-STATE-001`の1件、IDは`platform::REQ-001` |
 | `MULTI-047-02` | `context TASK-002 --purpose implement`、`.` | 先行する`platform`のTASK-001と`api`のTASK-100が状態`open`。`CTX-TASK-DEPENDENCY-001`の2件、IDは`platform::TASK-001`と`api::TASK-100`（`summary`と`suggestedAction`） |
 | `MULTI-047-03` | `context REQ-050 --purpose implement --detail compact`、`.` | 起点と、それを具体化する`api`のTECH-100の`MUST`にTASKもテスト対応もない。`CTX-COVERAGE-TASK-001`と`CTX-COVERAGE-TEST-001`の各2件、規範文IDは`platform::REQ-050:AC-01`と`api::TECH-100:C-01` |
-| `MULTI-047-04` | `context REQ-004 --purpose implement`、`.` | 起点（`approved`）が、状態`draft`の`platform`のREQ-003と`api`のREQ-100を`requires`する。`CTX-STATE-001`の2件、IDは`api::REQ-100`と`platform::REQ-003` |
+| `MULTI-047-04` | `context REQ-004 --purpose implement`、`services/api` | 作業ワークスペース`api`の起点（`approved`）が、状態`draft`の`api`のREQ-003とルート`platform`のREQ-100を`requires`する。`CTX-STATE-001`の2件、IDは`api::REQ-003`と`platform::REQ-100` |
 | `MULTI-047-05` | `context TASK-101 --purpose implement`、`services/api` | 作業ワークスペースがルート以外（`api`）。先行する`api`のTASK-100と`platform`のTASK-001が状態`open`。IDは`api::TASK-100`と`platform::TASK-001` |
 
 基本のリポジトリは、ルート`platform`（`.`）とメンバー`api`（`services/api`）である。どのfixtureも、すべてコミットし、`--format json`で起動する。
+
+2026-11-29に、ADR-073の向きの規則（複合ワークスペース仕様 §4.2）に合わせて`MULTI-047-04`の入力を改めた。以前はルートの起点がメンバーのREQを`requires`していたが、
+ルートワークスペースからメンバーへの`requires`はTASKがTASKを指す場合だけを許すので、作業ワークスペースをメンバー`api`にし、ルートの文書を依存先にした。
+`MULTI-047-02`のルートのTASKがメンバーのTASKを`requires`する参照は、向きの規則が許す参照である。
 
 期待値の根拠は規範文とユーザーの決定と、このモジュールの参照計算だけである（Coreの出力は根拠にしない）。
 
@@ -78,11 +82,11 @@ CORPORA = {
         ("platform", "REQ-050"): dict(title="TASKもテストもない基準", statement=("AC-01", DEFAULT_STATEMENT)),
         ("api", "TECH-100"): dict(title="API側の具体化", refines=["platform::REQ-050:AC-01"], statement=("C-01", "応答形式を固定する")),
     },
-    # 起点（approved）が、状態draftのplatformのREQ-003とapiのREQ-100をrequiresする。
+    # apiの起点（approved）が、状態draftのapiのREQ-003とplatformのREQ-100をrequiresする。
     "state-dependencies": {
-        ("platform", "REQ-003"): dict(title="検討中の前提", status="draft", statement=("AC-01", "前提を満たす")),
-        ("platform", "REQ-004"): dict(title="前提に依存する起点", requires=["REQ-003", "api::REQ-100"], statement=("AC-01", DEFAULT_STATEMENT)),
-        ("api", "REQ-100"): dict(title="API側の検討中の前提", status="draft", statement=("AC-01", "応答形式を固定する")),
+        ("api", "REQ-003"): dict(title="検討中の前提", status="draft", statement=("AC-01", "前提を満たす")),
+        ("api", "REQ-004"): dict(title="前提に依存する起点", requires=["REQ-003", "platform::REQ-100"], statement=("AC-01", DEFAULT_STATEMENT)),
+        ("platform", "REQ-100"): dict(title="ルート側の検討中の前提", status="draft", statement=("AC-01", "応答形式を固定する")),
     },
     # 作業ワークスペースがapi。起点のTASK-101が、apiのTASK-100とplatformのTASK-001（どちらも状態open）をrequiresする。
     "api-task": {
@@ -106,9 +110,9 @@ CASES = {
                          argv=["context", "REQ-050", "--purpose", "implement", "--detail", "compact"],
                          root="platform::REQ-050", outcome="passed_with_warnings",
                          description="複合ワークスペースのCTX-COVERAGE-TASK-001とCTX-COVERAGE-TEST-001のsummaryは、作業ワークスペースの規範文IDも修飾する"),
-    "MULTI-047-04": dict(corpus="state-dependencies", workspace="platform", cwd=".", argv=["context", "REQ-004", "--purpose", "implement"],
-                         root="platform::REQ-004", outcome="blocked",
-                         description="複合ワークスペースのCTX-STATE-001のsummaryは、作業ワークスペースの依存先も他のメンバーの依存先と同じ形で修飾する"),
+    "MULTI-047-04": dict(corpus="state-dependencies", workspace="api", cwd="services/api", argv=["context", "REQ-004", "--purpose", "implement"],
+                         root="api::REQ-004", outcome="blocked",
+                         description="複合ワークスペースのCTX-STATE-001のsummaryは、作業ワークスペースの依存先も他のワークスペースの依存先と同じ形で修飾する"),
     "MULTI-047-05": dict(corpus="api-task", workspace="api", cwd="services/api", argv=["context", "TASK-101", "--purpose", "implement"],
                          root="api::TASK-101", outcome="blocked",
                          description="作業ワークスペースがルート以外でも、CTX-TASK-DEPENDENCY-001のsummaryはそのメンバーのIDで修飾する"),
@@ -153,8 +157,8 @@ EXPECTED_DIAGNOSTICS = {
     "MULTI-047-03": [*_coverage_pair("api", ".spec/technical/TECH-100.md", "api::TECH-100:C-01"),
                      *_coverage_pair("platform", ".spec/requirements/REQ-050.md", "platform::REQ-050:AC-01")],
     # 発生元のワークスペースIDの辞書順（api、platform）。
-    "MULTI-047-04": [_state("api", ".spec/requirements/REQ-100.md", "api::REQ-100は状態draftのため目的implementに適用できません"),
-                     _state("platform", ".spec/requirements/REQ-003.md", "platform::REQ-003は状態draftのため目的implementに適用できません")],
+    "MULTI-047-04": [_state("api", ".spec/requirements/REQ-003.md", "api::REQ-003は状態draftのため目的implementに適用できません"),
+                     _state("platform", ".spec/requirements/REQ-100.md", "platform::REQ-100は状態draftのため目的implementに適用できません")],
     "MULTI-047-05": [_dependency("api", ".spec/tasks/TASK-101.md", "api::TASK-100"),
                      _dependency("api", ".spec/tasks/TASK-101.md", "platform::TASK-001")],
 }

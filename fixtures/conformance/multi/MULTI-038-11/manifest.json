@@ -1,6 +1,6 @@
 {
   "fixtureId": "MULTI-038-11",
-  "description": "目的interpretでも、他のメンバーの文書が承認されていないADRをrequiresするとき型制約でcontextを失敗にする",
+  "description": "目的interpretでも、他のワークスペースの文書が承認されていないADRをrequiresするとき型制約でcontextを失敗にする",
   "setup": {
     "git": true,
     "baseCommit": {

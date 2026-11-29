@@ -3,8 +3,3 @@ language: ja
 earsAi: "1.0"
 workspace:
   id: api
-verify:
-  commands:
-    backend:
-      argv: ["/bin/true", "{tests}"]
-      cwd: .
