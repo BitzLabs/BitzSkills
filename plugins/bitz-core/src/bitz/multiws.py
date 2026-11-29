@@ -1436,6 +1436,7 @@ def precheck(
     report_git_with_config_stop: bool = False,
     require_declaration: bool = False,
     limit_base_rev: str | None = None,
+    git_read_failed: bool = False,
 ) -> PrecheckResult:
     """`--all-workspaces`の全体事前検査（複合ワークスペース仕様 §8）。
 
@@ -1468,11 +1469,18 @@ def precheck(
 
     ``limit_base_rev``は、スナップショット全体のリソースの上限を現在版に加えて適用する基準版のリビジョン（`check`だけが渡す。
     複合ワークスペース仕様 §10「`check --base`の基準版と現在版は、各スナップショットへ個別に同じ上限を適用する」）。
+
+    ``git_read_failed``は、`doctor`が全体事前検査の前に確かめた`check`と同じGitの読取り（リポジトリのルート、`HEAD`の解決、作業ツリーの状態）が
+    失敗したことを表す（`doctor`だけが渡す）。真なら、ルートの候補をGitで発見した後、Gitの境界を確定できない場合として扱い、
+    Git不在と同じ形（検査項目`git`を`blocked`、`report_git_with_config_stop`の規則で`SPEC-MULTI-GIT-001`とルートの設定の本文だけで判定できる
+    カタログの不適合）で止める（`doctor` §6、ADR-087の決定3）。
     """
 
     root, cfg_path, git_confirmed, git_top = _locate_root(cwd, git, env, nearest_config_path)
     if root is None:
         return PrecheckResult(discovery_failed=True)
+    if git_read_failed:
+        git_confirmed = False
 
     outcome = config_mod.read_config(cfg_path, ears_version_code=ears_version_code)
     # 型と値の範囲の検査を通過した設定（EARS-AIのメジャーバージョンの非対応で止まった設定を含む）。`doctor` §7の`limits`に使う。

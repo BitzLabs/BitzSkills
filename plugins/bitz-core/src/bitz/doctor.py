@@ -225,22 +225,14 @@ def _run_all_workspaces(parsed: ParsedArgs, cwd: str, env: dict[str, str]) -> tu
         ]
         return _build_multi_result(None, checks, diagnostics, started)
 
+    # `check`と同じGitの読取り（リポジトリのルート、`HEAD`の解決、作業ツリーの状態）は、全体事前検査の前に確かめる。失敗すれば、
+    # 全体事前検査をGitの境界を確定できない場合として、Git不在と同じ形で止める（`doctor` §6、ADR-087の決定3）。
     pre = multiws.precheck(
         cwd, git, env, extra_config_revs=["HEAD"], ears_version_code="SPEC-DOCTOR-EARS-001",
-        report_git_with_config_stop=True, require_declaration=True,
+        report_git_with_config_stop=True, require_declaration=True, git_read_failed=_git_reads_fail(git, cwd, env),
     )
     if pre.discovery_failed:
         raise CliArgError("doctor", "複合ワークスペースのルートワークスペースの設定を発見できません")
-
-    if pre.ok and _git_reads_fail(git, cwd, env):
-        # Gitからリポジトリの状態を読めなければ`SPEC-MULTI-GIT-001`（`blocked`）で止める（`doctor` §6、ADR-084の決定4）。
-        # 全体事前検査でGitの境界を確定できない場合と同じ形（検査項目`git`を`blocked`、`workspaces: []`）にする。
-        checks.append({"name": "git", "status": "blocked"})
-        result, exit_code = _build_multi_result(
-            pre.root_id, checks, [multiws.git_unreadable_diag().to_dict()] + plugin_diagnostics, started, []
-        )
-        _attach_limits(result, pre.root_config, pre.root_config_valid)
-        return result, exit_code
 
     checks.append({"name": "git", "status": pre.git_status})
     if pre.catalog_status is not None:
@@ -346,10 +338,13 @@ def run(parsed: ParsedArgs, cwd: str, env: dict[str, str]) -> tuple[dict, int]:
 
     # 複合ワークスペースを宣言していれば、`--workspace`（ルートまたはメンバーのID）で作業ワークスペースを置き換える（複合ワークスペース仕様 §3の5）。
     # 事前検査は`--all-workspaces`と同じ条件（`HEAD`のスナップショットのGitが認識する設定も比べる。EARS-AIの版の診断コードは`doctor`のもの）で行う。
+    # `check`と同じGitの読取りは、全体事前検査の前に確かめる（`doctor` §6）。複合ワークスペースでは、失敗すれば全体事前検査を
+    # Git不在と同じ形で止める（ADR-087の決定3）。単一ワークスペースでは、検査項目`git`の警告にする（`DOCTOR-GIT-READ`）。
+    git_read_failed = _git_reads_fail(git, cwd, env)
     sel = activews.select_active(
         "doctor", [], requested_workspace, cwd, git, env, loc,
         extra_config_revs=["HEAD"], compare_git_configs=True, ears_version_code="SPEC-DOCTOR-EARS-001",
-        report_git_with_config_stop=True,
+        report_git_with_config_stop=True, git_read_failed=git_read_failed,
     )
     loc = sel.loc
     workspace_path = sel.rel_path
@@ -397,18 +392,6 @@ def run(parsed: ParsedArgs, cwd: str, env: dict[str, str]) -> tuple[dict, int]:
         result = _build_result(sel.stop.workspace_id, checks, diagnostics, started)
         result["workspace"]["path"] = sel.stop.rel_path
         # 全体事前検査が非成功でも、ルートの設定を読めてスキーマに適合し`limits`を宣言していれば返す（`doctor` §7）。
-        _attach_limits(result, sel.pre.root_config, sel.pre.root_config_valid)
-        return result, _exit_code(result["status"])
-
-    git_read_failed = _git_reads_fail(git, cwd, env)
-    if git_read_failed and sel.multi_active:
-        # 複合ワークスペースでは、Gitからリポジトリの状態を読めなければ`SPEC-MULTI-GIT-001`（`blocked`）で止める（`doctor` §6）。
-        # 全体事前検査でGitの境界を確定できない場合と同じく、検査項目`git`を`blocked`にし、ワークスペース固有の検査を行わない。
-        checks.append({"name": "git", "status": "blocked"})
-        diagnostics.append(multiws.git_unreadable_diag().to_dict())
-        result = _build_result(outcome.workspace_id if outcome is not None else None, checks, diagnostics, started)
-        result["workspace"]["path"] = workspace_path
-        assert sel.pre is not None
         _attach_limits(result, sel.pre.root_config, sel.pre.root_config_valid)
         return result, _exit_code(result["status"])
 

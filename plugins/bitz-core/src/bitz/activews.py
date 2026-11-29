@@ -173,6 +173,7 @@ def select_active(
     report_git_with_config_stop: bool = False,
     skip_limit_dimensions: frozenset[str] = frozenset(),
     limit_base_rev: str | None = None,
+    git_read_failed: bool = False,
 ) -> ActiveSelection:
     """作業ワークスペースを決める。``subject``は引数不正のメッセージの「起点」「対象」の呼び方。
 
@@ -209,6 +210,7 @@ def select_active(
         report_git_with_config_stop=report_git_with_config_stop,
         skip_limit_dimensions=skip_limit_dimensions,
         limit_base_rev=limit_base_rev,
+        git_read_failed=git_read_failed,
     )
     if pre.discovery_failed:
         return ActiveSelection(loc, ".", None)
