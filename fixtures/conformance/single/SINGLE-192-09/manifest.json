@@ -1,0 +1,40 @@
+{
+  "fixtureId": "SINGLE-192-09",
+  "description": "\u5bfe\u7167: \u5165\u308c\u5b50\u306e\u5224\u5b9a\u306b\u4f7f\u3046\u8a2d\u5b9a\u306e\u30d1\u30b9\u306e\u540d\u524d\u304cUTF-8\u3067\u306a\u304f\u3066\u3082\u3001\u4f5c\u696d\u30c4\u30ea\u30fc\u306b\u5909\u66f4\u304c\u306a\u3051\u308c\u3070\u540c\u3058\u304f\u8a3a\u65ad\u305b\u305a\u3001\u7d50\u679c\u3092\u5909\u3048\u306a\u3044",
+  "setup": {
+    "git": true,
+    "materialize": [
+      {
+        "from": "tmp/bitz.yaml",
+        "toBytes": "73616e64626f782fff2f2e737065632f6269747a2e79616d6c"
+      }
+    ],
+    "baseCommit": {
+      "message": "base",
+      "paths": [
+        "."
+      ]
+    },
+    "operations": []
+  },
+  "invocation": {
+    "runner": "bitz",
+    "cwd": ".",
+    "argv": [
+      "check",
+      "TASK-001",
+      "--base",
+      "HEAD",
+      "--format",
+      "json"
+    ],
+    "env": {}
+  },
+  "expect": {
+    "status": "passed",
+    "exitCode": 0,
+    "stdout": "json",
+    "resultFile": "expected/check.json",
+    "reportFileCount": 0
+  }
+}

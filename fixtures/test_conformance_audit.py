@@ -16735,6 +16735,15 @@ class AuditTests(unittest.TestCase):
                 "severity": "error", "resultStatus": "failed", "summary": "パスsandbox/\\xff/.spec/bitz.yamlの名前をUTF-8として読めません",
                 "source": {"kind": "file", "workspaceId": "root", "path": "sandbox/\\xff/.spec/bitz.yaml"}}))),
             ("SINGLE-192-02", "manifest.json", lambda v: v["expect"].update(status="failed", exitCode=1)),
+            ("SINGLE-192-09", "expected/check.json", lambda v: v["revision"].update(dirty=True)),
+            ("SINGLE-192-09", "manifest.json", lambda v: v["setup"]["operations"].append(
+                {"op": "update", "path": "src/inside.py", "source": "changes/inside.py"})),
+            # 変更集合の1件だけ。入れ子の判定の一覧から重ねて返さず、入れ子のルートの警告も返さない。
+            ("SINGLE-192-10", "expected/check.json", lambda v: v["diagnostics"].append(dict(v["diagnostics"][0]))),
+            ("SINGLE-192-10", "expected/check.json", lambda v: v["diagnostics"].append({"code": "SPEC-TASK-BOUNDARY-003", "severity": "warning",
+                "resultStatus": "passed_with_warnings", "summary": "入れ子のワークスペースsandbox/\\xffの配下の変更を、TASK TASK-001の境界の比較から除きました",
+                "source": {"kind": "file", "workspaceId": "root", "path": "sandbox/\\xff"}})),
+            ("SINGLE-192-10", "manifest.json", lambda v: v["setup"]["baseCommit"].update(paths=["."])),
             # 検収の指摘による追加: 一覧から除いたパスを境界の外の変更にしない、エスケープは復号できないバイトだけ、単独のcheckはほかの所有を除く。
             ("SINGLE-192-03", "manifest.json", lambda v: v["setup"].update(operations=[])),
             ("SINGLE-192-04", "expected/check.json", lambda v: v["selection"].update(changedPathCount=0, excludedCodeTestPathCount=0)),

@@ -33,6 +33,12 @@ submoduleとworktreeのUTF-8でないパス（ADR-086の決定3）は、準備�
 
 [ADR-087](../../docs/02.設計書/10_決定記録/ADR-087_入れ子の判定の設定の一覧のUTF-8でないパスを除き、Gitの読取りの失敗のdoctorの形を定める.md)の決定1
 （安全な入出力・互換性 §6、診断レジストリの`CHECK-PATH-NOT-UTF8`）により、`SINGLE-192-02`の期待値を`passed`／0、診断なしに改めた。
+あわせて、入れ子の判定の一覧のUTF-8でないパスが結果を変えないことを確かめる対照を加えた（`git_read_fixtures.ADR087`）:
+
+| fixture | 入力 | 操作 | 期待 |
+|---|---|---|---|
+| `SINGLE-192-09` | `SINGLE-192-02`の入力で、作業ツリーを変えない | `check TASK-001 --base HEAD` | `passed`／0。診断なし、`dirty: false`（境界の比較の候補の有無によらない） |
+| `SINGLE-192-10` | 基準版は`.spec/`と`src/`だけ。入れ子の設定`sandbox/\\xff/.spec/bitz.yaml`を未追跡で作り、`src/inside.py`を変える | 同上 | `failed`／1。変更集合のUTF-8でないパスとして`SPEC-PATH-INVALID-001`の1件だけ。入れ子のルートにしないので`SPEC-TASK-BOUNDARY-003`を返さず、一覧から除くので`SPEC-TASK-BOUNDARY-001`も返さない |
 """
 import copy
 import json
@@ -209,6 +215,22 @@ CASES.update({
     "MULTI-075-09": member_check("tmp/web-note.txt", f"{WEB}/notes/".encode() + b"\xff.txt", "notes/\\xff.txt", True,
                                  "メンバーでの単独のcheckは、作業ワークスペースが所有するUTF-8でない名前を、そのルートからのパスで診断する"),
 })
+# --- ADR-087の対照（2026-11-28） ---
+NESTED_RAW = b"sandbox/\xff/.spec/bitz.yaml"
+NESTED_TEXT = "sandbox/\\xff/.spec/bitz.yaml"
+CASES.update({
+    "SINGLE-192-09": dict(CASES["SINGLE-192-02"], changes={}, setup={**CASES["SINGLE-192-02"]["setup"], "operations": []},
+                          description="対照: 入れ子の判定に使う設定のパスの名前がUTF-8でなくても、作業ツリーに変更がなければ同じく診断せず、結果を変えない"),
+    "SINGLE-192-10": dict(
+        repo={**BASE_TASK, "tmp/bitz.yaml": CONFIG}, changes={"inside.py": b"# changed allowed path\n"},
+        raw=NESTED_RAW, placeholder="tmp/bitz.yaml", text=NESTED_TEXT,
+        setup={"git": True, "materialize": [{"from": "tmp/bitz.yaml", "toBytes": NESTED_RAW.hex()}],
+               "baseCommit": {"message": "base", "paths": [".spec", "src"]},
+               "operations": [{"op": "update", "path": "src/inside.py", "source": "changes/inside.py"}]},
+        argv=["check", "TASK-001", "--base", "HEAD", "--format", "json"],
+        description="作業ツリーだけにある未追跡のUTF-8でない名前の設定は、変更集合のパスとして1件だけ診断し、入れ子のワークスペースのルートにしない"),
+})
+ADR087 = ("SINGLE-192-09", "SINGLE-192-10")
 EXTRA = ("SINGLE-192-03", "SINGLE-192-04", "SINGLE-192-05", "SINGLE-192-06", "SINGLE-192-07", "SINGLE-192-08",
          "MULTI-074-04", "MULTI-074-05", "MULTI-075-06", "MULTI-075-07", "MULTI-075-08", "MULTI-075-09")
 
@@ -227,7 +249,7 @@ def operation(identifier):
 def reviewed_manifest(identifier):
     case_ = CASES[identifier]
     status = ("blocked" if identifier in {"MULTI-075-04", "MULTI-075-05", "MULTI-075-06"}
-              else "passed" if identifier in {"MULTI-075-07", "MULTI-075-08", "SINGLE-192-02"} else "failed")
+              else "passed" if identifier in {"MULTI-075-07", "MULTI-075-08", "SINGLE-192-02", "SINGLE-192-09"} else "failed")
     exit_code = {"blocked": 2, "passed": 0, "failed": 1}[status]
     return {"fixtureId": identifier, "description": case_["description"], "setup": copy.deepcopy(case_["setup"]),
             "invocation": {"runner": "bitz", "cwd": case_.get("cwd", "."), "argv": list(case_["argv"]), "env": {}},
@@ -286,12 +308,20 @@ def reviewed_result(identifier):
         result.update(status="blocked", diagnostics=[unregistered])
         result["checks"][-1]["status"] = "blocked"
         return result
-    if identifier == "SINGLE-192-02":
+    if identifier == "SINGLE-192-10":
+        # 未追跡の設定は変更集合に入るので、そのパスを1件だけ診断して一覧から除く（安全な入出力・互換性 §6。`SINGLE-192-05`と同じく境界の外の変更にしない）。
+        # 同じパスは作業ツリーの入れ子の判定の一覧にも現れるが、そこでは診断せずに除く（ADR-087の決定1）。入れ子のルートにしないので`SPEC-TASK-BOUNDARY-003`もない。
+        return {"schemaVersion": "1.0", "operation": "check", "status": "failed", "scope": "selected",
+                "workspace": {"id": "root", "path": "."}, "revision": {"base": COMMIT, "commit": COMMIT, "dirty": True},
+                "checkedDocumentCount": 1, "checkedStatementCount": 0, "durationMs": 0,
+                "diagnostics": [path_diagnostic("root", case_["text"])]}
+    if identifier in {"SINGLE-192-02", "SINGLE-192-09"}:
         # 明示したTASKの`check`の形（`SINGLE-184-21`）。完全検査の対象はTASK-001だけで、TASKの`changes`の中の変更は境界の外でない。
         # 入れ子の判定に使う設定のパスの一覧のUTF-8でないパスは、診断せずに除く（安全な入出力・互換性 §6、ADR-087の決定1）。
         # 変わっていない設定なので変更集合には入らず、入れ子のルートの配下の変更もないので`SPEC-TASK-BOUNDARY-003`も返さない（`check` §7）。
         return {"schemaVersion": "1.0", "operation": "check", "status": "passed", "scope": "selected",
-                "workspace": {"id": "root", "path": "."}, "revision": {"base": COMMIT, "commit": COMMIT, "dirty": True},
+                "workspace": {"id": "root", "path": "."},
+                "revision": {"base": COMMIT, "commit": COMMIT, "dirty": identifier == "SINGLE-192-02"},
                 "checkedDocumentCount": 1, "checkedStatementCount": 0, "durationMs": 0, "diagnostics": []}
     if identifier == "SINGLE-192-01":
         return {"schemaVersion": "1.0", "operation": "check", "status": "failed", "scope": "changed",
@@ -366,7 +396,7 @@ def inspect(repository, identifier):
         head = raw in git(repository, "ls-tree", "-r", "-z", "--name-only", "HEAD").split(b"\0")
         index = raw in git(repository, "ls-files", "-z").split(b"\0")
         present = os.path.lexists(os.path.join(os.fsencode(repository), raw))
-        expected = {"SINGLE-192-02": (True, True, True), "SINGLE-192-03": (False, True, True), "SINGLE-192-04": (True, True, False),
+        expected = {"SINGLE-192-02": (True, True, True), "SINGLE-192-09": (True, True, True), "SINGLE-192-03": (False, True, True), "SINGLE-192-04": (True, True, False),
                     "MULTI-075-06": (True, True, False)}.get(identifier, (False, False, True))
         if (head, index, present) != expected:
             raise ValueError("UTF-8でない名前の入力の基準版、インデックス、作業ツリーの状態がレビュー済みの形と異なります")
@@ -377,6 +407,12 @@ def inspect(repository, identifier):
         if identifier == "SINGLE-192-02":
             if status != " M src/inside.py\n":
                 raise ValueError("変更がTASKのchangesの中のコードだけではありません")
+        elif identifier == "SINGLE-192-09":
+            if status:
+                raise ValueError("作業ツリーに変更があります")
+        elif identifier == "SINGLE-192-10":
+            if status != ' M src/inside.py\n?? "sandbox/\\377/.spec/bitz.yaml"\n':
+                raise ValueError("変更がTASKのchangesの中のコードと未追跡のUTF-8でない名前の設定だけではありません")
         elif status.count("\n") != 1 or not status.startswith('?? "'):
             raise ValueError("変更がUTF-8でない名前の未追跡のファイルだけではありません")
         return
