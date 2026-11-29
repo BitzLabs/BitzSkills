@@ -1326,7 +1326,7 @@ UTF-8でない名前は`setup.materialize`の`toBytes`で作る（§3.1の1.5。
 | `MULTI-009` | `src/`と`src2/`のTASK変更 | explicit TASK check | failed／1 | セグメント境界 |
 | `MULTI-010` | 基準版と現在版でシンボリックリンクのリンク先を変更 | explicit TASK check | passed／0 | 差分のシンボリックリンクのエントリは、エントリ自身の字句のパス（`src/link`。許可の`src/`の配下）だけで許可を判定し、基準版と現在版のリンク先を使わない。診断は0件。2026-11-15に`failed`から訂正した（ADR-051）。修正前のCoreは`failed`／1 |
 | `MULTI-011` | 1メンバーの文書が`failed`、後続のワークスペースは独立 | check all | failed／1 | 後続のワークスペースの件数を保持 |
-| `MULTI-012` | 不正な文書に強く依存する検証対象 | verify all | failed／1 | 依存する検証対象は`blocked`、独立した検証対象は実行 |
+| `MULTI-012` | 不正な文書に強く依存する検証対象。メンバー`api`のTECH-020は規範文IDの重複を持ち（`skip-document`）、同じ`api`のTECH-011が`TECH-020`を`requires`し`platform::REQ-001:AC-01`を`refines`する。`web`のTECH-010は`platform::REQ-001:AC-01`だけを`refines`する（2026-11-29に、ADR-073の向きの規則に合わせて入力を改めた） | verify all | failed／1 | 依存する検証対象は`blocked`、独立した検証対象は実行。`api::TECH-020`は`EAI-CORE-ID-002`で`failed`。`api::TECH-011`は、索引に入らない`TECH-020`への参照なので`SPEC-RELATION-MISSING-001`（`evidence`は`TECH-020`）の1件で`failed`とし、依存遮断を重ねない（関係・トレースモデル §5.1、複合ワークスペース仕様 §8。2026-11-29の利用者の決定）。`platform::REQ-001`は非成功の具体化文書`api::TECH-011`を閉包に必要とするので`SPEC-MULTI-DEPENDENCY-001`／`blocked`（`dependencyWorkspaces`は`api`、`dependencySpecRefs`は`api::TECH-011`）。`platform::REQ-002`、`api::TECH-030`、`web::TECH-010`は通過し、`api::backend`と`web::frontend`を実行する。ワークスペースの状態は`blocked`、`failed`、`passed` |
 | `MULTI-013` | 異なる2つのコンテキスト、共有するテスト割当て | verify all | passed／0 | ハッシュ値2件、コマンド1件 |
 | `MULTI-014` | コマンド失敗後に独立したテスト割当てあり | verify all | failed／1 | 後続のテスト割当ても実行 |
 | `MULTI-015` | 1メンバーだけ対象0件 | verify all | passed_with_warnings／0 | メンバーの`warning`、空配列 |
