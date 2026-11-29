@@ -64,9 +64,9 @@ class ShardingTests(unittest.TestCase):
         self.assertLess(max(fixture_seconds) - min(fixture_seconds), 0.2)
         plan = partition_plan(step_ids(5), 4)
         # Gitの読取りの既知の問題とSHA-256のfixture 30件（ADR-084〜086）と、ADR-087の対照2件を加えたので、4つの分割の予測秒数は48.5〜48.6秒（固定時間12秒を含む）。
-        # 中央付近に余裕を持たせ、35〜50秒とする。重複を除いたStep 5までのfixtureは998件。
+        # 中央付近に余裕を持たせ、35〜50秒とする。重複を除いたStep 5までのfixtureは1024件。
         self.assertTrue(all(35 <= row["predictedSeconds"] <= 50 for row in plan))
-        self.assertEqual(sum(row["fixtureCount"] for row in plan), 998)
+        self.assertEqual(sum(row["fixtureCount"] for row in plan), 1024)
 
     def test_ci_plan_displays_prediction_for_every_worker(self):
         plan = planning.build_plan(step=5, shards=4, replicas=2)
