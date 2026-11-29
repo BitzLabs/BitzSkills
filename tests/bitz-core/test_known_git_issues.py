@@ -176,9 +176,12 @@ class SingleWorkspaceTests(_Repo):
                 self.assertEqual(code, 0)
 
     def test_doctor_broken_head_is_a_warning(self):
+        # 対照（ADR-087の決定3）: 単一ワークスペースの壊れた`HEAD`は、検査項目`git`の警告のまま。
         self.break_head()
-        result, _code = self.run_op(doctor_mod, "doctor")
+        result, code = self.run_op(doctor_mod, "doctor")
         self.assertIn(DOCTOR_GIT_READ, result["diagnostics"])
+        self.assertEqual({c["name"]: c for c in result["checks"]}["git"], {"name": "git", "status": "warning"})
+        self.assertEqual(code, 0)
 
     def test_doctor_success_control(self):
         result, code = self.run_op(doctor_mod, "doctor")
@@ -270,6 +273,96 @@ class MultiWorkspaceTests(_Repo):
         self.assertEqual(code, 0)
         self.assertIsNone(verify["revision"])
         self.assertNotIn(MULTI_GIT, [d["code"] for d in verify["diagnostics"]])
+
+
+class BrokenHeadMultiWorkspaceDoctorTests(_Repo):
+    """実際に壊した`HEAD`の参照で、複合ワークスペースの`doctor`がGit不在と同じ形で止まる（`doctor` §6、ADR-087の決定3。指摘N-1）。
+
+    `doctor`は`check`と同じGitの読取りを全体事前検査の前に確かめる。全体事前検査の`HEAD`の読取り（コミットのないリポジトリの判定）で
+    先に止まると、ADR-083の形（`git: passed`、`catalog: blocked`）になってしまう。
+    """
+
+    def build(self, root_config: str = ROOT_CONFIG) -> None:
+        self.init()
+        _write(self.root, ".spec/bitz.yaml", root_config)
+        _write(self.root, "apps/web/.spec/bitz.yaml", CONFIG + "workspace:\n  id: web\n")
+        self.commit()
+
+    def break_to(self, content: str) -> None:
+        (self.root / ".git/refs/heads/main").write_text(content)
+
+    def doctor(self, *argv: str, cwd: Path | None = None, env: dict[str, str] | None = None) -> tuple[dict, int]:
+        result, code = doctor_mod.run(parse_argv(["doctor", *argv, "--format", "json"]), str(cwd or self.root), env or self.env)
+        result.pop("durationMs", None)
+        for ws in result.get("workspaces") or []:
+            ws.pop("durationMs", None)
+        return result, code
+
+    def test_broken_head_stops_like_git_absent(self):
+        self.build()
+        for content in ("garbage\n", "1" * 40 + "\n"):
+            self.break_to(content)
+            for argv, cwd, workspace in (
+                (("--all-workspaces",), self.root, None),
+                ((), self.root, {"id": "platform", "path": "."}),
+                ((), self.root / "apps/web", {"id": "web", "path": "apps/web"}),
+            ):
+                with self.subTest(ref=content.strip()[:8], argv=argv, cwd=cwd.name):
+                    result, code = self.doctor(*argv, cwd=cwd)
+                    self.assertEqual(result["checks"], [{"name": "core", "status": "passed"}, {"name": "git", "status": "blocked"}])
+                    self.assertEqual([d["code"] for d in result["diagnostics"]], [MULTI_GIT])
+                    self.assertEqual((result["status"], code), ("blocked", 2))
+                    if workspace is None:
+                        self.assertEqual(result["workspaces"], [])
+                    else:
+                        self.assertEqual(result["workspace"], workspace)
+
+    def test_broken_head_output_equals_git_absent_at_the_root(self):
+        # ルートでの出力は、Git不在の出力と一致する。ルートの設定の本文だけで判定できるカタログの不適合（ADR-070）も並べる。
+        for name, config in (
+            ("valid", ROOT_CONFIG),
+            ("no-root-id", CONFIG + "multiWorkspace:\n  members:\n    - id: web\n      path: apps/web\n"),
+        ):
+            with self.subTest(config=name):
+                self.root = self.tmp / name
+                self.root.mkdir()
+                self.build(config)
+                for argv in (("--all-workspaces",), ()):
+                    absent = self.doctor(*argv, env={**self.env, "PATH": str(self.tmp / "no-git")})
+                    original = (self.root / ".git/refs/heads/main").read_text()
+                    self.break_to("garbage\n")
+                    broken = self.doctor(*argv)
+                    self.break_to(original)
+                    self.assertEqual(broken, absent)
+                    if name == "no-root-id":
+                        self.assertEqual([d["code"] for d in broken[0]["diagnostics"]], ["SPEC-MULTI-CONFIG-001", MULTI_GIT])
+                        self.assertEqual({c["name"]: c["status"] for c in broken[0]["checks"]}.get("catalog"), "failed")
+
+    def test_listing_failure_keeps_the_adr083_shape(self):
+        # 対照: 全体事前検査の一覧（`worktree list`）の失敗は、Gitの読取りの成功した後の失敗なので、`git: passed`、`catalog: blocked`。
+        self.build()
+        with _Failing(lambda argv: "worktree" in argv and "list" in argv).patch():
+            result, code = self.doctor("--all-workspaces")
+        self.assertEqual({c["name"]: c["status"] for c in result["checks"]}, {"core": "passed", "git": "passed", "catalog": "blocked"})
+        self.assertEqual([d["code"] for d in result["diagnostics"]], [MULTI_GIT])
+        self.assertEqual(code, 2)
+
+    def test_commitless_repository_is_not_a_failure(self):
+        # 対照: コミットのないリポジトリは失敗としない（`doctor` §6）。
+        self.init()
+        _write(self.root, ".spec/bitz.yaml", ROOT_CONFIG)
+        _write(self.root, "apps/web/.spec/bitz.yaml", CONFIG + "workspace:\n  id: web\n")
+        result, code = self.doctor("--all-workspaces")
+        self.assertEqual([ws["id"] for ws in result["workspaces"]], ["platform", "web"])
+        self.assertEqual(code, 0)
+
+    def test_check_all_workspaces_with_broken_head_is_unchanged(self):
+        # 対照: `check --all-workspaces`の壊れた`HEAD`は、従来どおり`SPEC-MULTI-GIT-001`（`workspaces: []`）。
+        self.build()
+        self.break_to("garbage\n")
+        result, code = check_mod.run(parse_argv(["check", "--all-workspaces", "--format", "json"]), str(self.root), self.env)
+        self.assertEqual([d["code"] for d in result["diagnostics"]], [MULTI_GIT])
+        self.assertEqual((result["workspaces"], code), ([], 2))
 
 
 class NonUtf8ListingTests(_Repo):
