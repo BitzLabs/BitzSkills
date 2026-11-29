@@ -368,12 +368,17 @@ def changed_selection(
     owning: set[str] = set()
     paths: list[str] = []
     seen: set[str] = set()
+    invalid: set[bytes] = set()
     for c in changed_paths:
+        if getattr(c, "raw", None) is not None:
+            # 名前をUTF-8として読めないパスも、どの逆索引にも該当しないパスとして数える（安全な入出力・互換性 §6、ADR-084の決定1）。
+            invalid.add(c.raw)
+            continue
         for p in (c.old_path, c.path):
             if p and p not in seen:
                 seen.add(p)
                 paths.append(p)
-    excluded = 0
+    excluded = len(invalid)
     for p in paths:
         if p.startswith(".spec/"):
             doc_id = _owning_doc_id(p, current_by_path, base_by_path)
@@ -386,7 +391,7 @@ def changed_selection(
             owning.update(ids)
         else:
             excluded += 1
-    return owning, len(paths), excluded
+    return owning, len(paths) + len(invalid), excluded
 
 
 def changed_spec_document_ids(
@@ -402,6 +407,8 @@ def changed_spec_document_ids(
 
     result: set[str] = set()
     for c in changed_paths:
+        if getattr(c, "raw", None) is not None:
+            continue
         for p in (c.path, c.old_path):
             if p is None or not p.startswith(".spec/"):
                 continue

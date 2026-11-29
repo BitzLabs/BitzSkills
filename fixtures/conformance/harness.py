@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 
 
 def snapshot(root):
@@ -76,6 +77,22 @@ def write_generated(entries, destination):
         path.write_bytes(content)
 
 
+def bytes_path(value):
+    """`toBytes`（付け替えた後のパスのバイト列の小文字の16進。`2f`はセグメントの区切り）を、ファイルシステムのパスの文字列にする（ADR-085）。
+
+    UTF-8でないバイトは、Pythonのファイルシステムの符号化（surrogateescape）で表す。Linux専用である（適合fixture仕様 §3.1の1.5）。
+    """
+    # 名前の符号化がUTF-8の環境でだけ準備し、副作用のスナップショットも同じ符号化で比べる（適合fixture仕様 §3.1の1.5、ADR-086の`Notes`）。
+    if sys.getfilesystemencoding().lower().replace("-", "") != "utf8":
+        raise ValueError("`toBytes`は、ファイルシステムの名前の符号化がUTF-8の環境で準備する必要があります")
+    if not isinstance(value, str) or not value or len(value) % 2 or any(c not in "0123456789abcdef" for c in value):
+        raise ValueError(f"`toBytes`は小文字の16進の空でない文字列である必要があります: {value!r}")
+    raw = bytes.fromhex(value)
+    if b"\0" in raw:
+        raise ValueError("`toBytes`はNULを含められません")
+    return os.fsdecode(raw)
+
+
 def materialize(destination, renames):
     """コピーした入力の名前を、Gitの準備より前に付け替える（適合fixture仕様 §3.1の1.5）。
 
@@ -86,7 +103,9 @@ def materialize(destination, renames):
     """
     for rename in renames:
         source = safe_path(destination, rename["from"])
-        target = safe_path(destination, rename["to"])
+        if ("to" in rename) == ("toBytes" in rename):
+            raise ValueError("`materialize`には`to`か`toBytes`のどちらか一方が必要です")
+        target = safe_path(destination, rename["to"] if "to" in rename else bytes_path(rename["toBytes"]))
         if not (source.exists() or source.is_symlink()) or target.exists() or target.is_symlink():
             raise ValueError("`materialize`の前提条件を満たしていません")
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -109,9 +128,13 @@ def setup(fixture, manifest, destination, generated=None):
             raise ValueError("fixtureの元のディレクトリはGitのメタデータを含んではいけません")
         shutil.copytree(fixture / "repo", destination, symlinks=True)
     materialize(destination, plan.get("materialize", []))
+    object_format = plan.get("objectFormat", "sha1")
+    if object_format not in OBJECT_FORMATS:
+        raise ValueError(f"未知のオブジェクトの形式です: {object_format!r}")
     if plan["git"]:
-        git(destination, "init", "--initial-branch=fixture")
-    elif "baseCommit" in plan or any(op["op"] in GIT_OPERATIONS for op in plan["operations"]):
+        # リポジトリのオブジェクトの形式（適合fixture仕様 §3.1、ADR-084）。既定は`sha1`。
+        git(destination, "init", "--initial-branch=fixture", f"--object-format={object_format}")
+    elif "baseCommit" in plan or "objectFormat" in plan or any(op["op"] in GIT_OPERATIONS for op in plan["operations"]):
         raise ValueError("Gitの操作には`setup.git`が必要です")
     if "baseCommit" in plan:
         paths = plan["baseCommit"]["paths"]
@@ -167,7 +190,7 @@ def setup(fixture, manifest, destination, generated=None):
             if not operation["source"].startswith("changes/") or not source.is_dir():
                 raise ValueError("Git構造の`source`は`changes`のディレクトリである必要があります")
             if kind == "submodule":
-                add_submodule(destination, path, source)
+                add_submodule(destination, path, source, object_format)
             else:
                 add_worktree(destination, path, source)
         elif kind == "rename":
@@ -183,6 +206,8 @@ def setup(fixture, manifest, destination, generated=None):
     return destination
 
 
+# リポジトリのオブジェクトの形式（`setup.objectFormat`。適合fixture仕様 §3.1、ADR-084）。
+OBJECT_FORMATS = frozenset({"sha1", "sha256"})
 # Gitを使う準備の処理（`setup.git: false`では禁止する。適合fixture仕様 §3.1）。
 GIT_OPERATIONS = frozenset({"stage", "submodule", "worktree", "commit", "branch", "checkout", "merge", "shallow"})
 # 履歴を作る準備の処理（ADR-080、適合fixture仕様 §3.2）。
@@ -314,11 +339,12 @@ def copy_source_tree(source, destination):
             shutil.copy2(entry, target)
 
 
-def add_submodule(destination, path, source):
+def add_submodule(destination, path, source, object_format="sha1"):
     """メンバーのパスを、`source`と同じ内容の別のリポジトリにし、親へ`gitlink`と`.gitmodules`を記録する。"""
     relative = path.relative_to(destination).as_posix()
     copy_source_tree(source, path)
-    git(path, "init", "--initial-branch=fixture")
+    # サブモジュールのリポジトリも、親と同じオブジェクトの形式にする（親のインデックスへ記録するgitlinkの形式を揃える）。
+    git(path, "init", "--initial-branch=fixture", f"--object-format={object_format}")
     git(path, "add", "-A", "--", ".")
     git(path, "commit", "-m", "member")
     modules = destination / ".gitmodules"

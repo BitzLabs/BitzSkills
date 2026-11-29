@@ -253,6 +253,20 @@ def state_transition_forbidden(kind: str, from_status: str, to_status: str) -> s
 GIT_BASE_UNREADABLE = "基準版の仕様文書の内容をGitから読めません"
 
 
+#: `MULTI-REVISION-ROOT-CONFIG-INVALID`（`SPEC-MULTI-CONFIG-001`。ADR-084の決定2で利用者が承認した文言）。
+MULTI_REVISION_ROOT_CONFIG_INVALID = "比べるリビジョンのルートワークスペースの設定が不正です"
+#: `DOCTOR-GIT-READ`（`SPEC-DOCTOR-GIT-001`。ADR-084の決定4で利用者が承認した文言）。
+DOCTOR_GIT_READ = "Gitからリポジトリの状態を読めません"
+#: `DOCTOR-GIT-READ`の`suggestedAction`（ADR-087の決定2で利用者が承認した文言。出力の文字列はバッククォートを含まない）。
+DOCTOR_GIT_READ_ACTION = "git statusを実行し、Gitが示す原因（所有者の確認、壊れた参照など）を解消してください"
+
+
+def path_not_utf8(path: str) -> str:
+    """`CHECK-PATH-NOT-UTF8`（`SPEC-PATH-INVALID-001`。ADR-084の決定1で利用者が承認した文言）。``path``は``\\xNN``で表したパス。"""
+
+    return f"パス{path}の名前をUTF-8として読めません"
+
+
 #: `CHECK-GIT-CHANGES-UNREADABLE`（`SPEC-GIT-CHANGES-001`。ADR-083の決定3で利用者が承認した文言）。
 GIT_CHANGES_UNREADABLE = "変更されたパスをGitから求められません"
 

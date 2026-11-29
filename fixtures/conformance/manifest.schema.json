@@ -141,11 +141,23 @@
     "materialize": {
       "type": "array",
       "items": {
-        "type": "object", "additionalProperties": false, "required": ["from", "to"],
-        "properties": {
-          "from": { "$ref": "#/$defs/strictPath" },
-          "to": { "$ref": "#/$defs/strictPath" }
-        }
+        "oneOf": [
+          {
+            "type": "object", "additionalProperties": false, "required": ["from", "to"],
+            "properties": {
+              "from": { "$ref": "#/$defs/strictPath" },
+              "to": { "$ref": "#/$defs/strictPath" }
+            }
+          },
+          {
+            "description": "付け替えた後のパスのバイト列を小文字の16進で表す。`2f`はセグメントの区切り。UTF-8でない名前を作る（適合fixture仕様 §3.1の1.5、ADR-085）。",
+            "type": "object", "additionalProperties": false, "required": ["from", "toBytes"],
+            "properties": {
+              "from": { "$ref": "#/$defs/strictPath" },
+              "toBytes": { "type": "string", "pattern": "^(?:[0-9a-f]{2})+$" }
+            }
+          }
+        ]
       }
     },
     "stage": {
@@ -212,6 +224,10 @@
       "required": ["git", "operations"],
       "properties": {
         "git": { "type": "boolean" },
+        "objectFormat": {
+          "description": "リポジトリのオブジェクトの形式。`git init --object-format`に渡す。省略時は`sha1`（適合fixture仕様 §3.1、ADR-084）。",
+          "enum": ["sha1", "sha256"]
+        },
         "generate": { "$ref": "#/$defs/generate" },
         "materialize": { "$ref": "#/$defs/materialize" },
         "baseCommit": { "$ref": "#/$defs/baseCommit" },
@@ -227,6 +243,7 @@
             "not": {
               "anyOf": [
                 { "required": ["baseCommit"] },
+                { "required": ["objectFormat"] },
                 {
                   "properties": {
                     "operations": {

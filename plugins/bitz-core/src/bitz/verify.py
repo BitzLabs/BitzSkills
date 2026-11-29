@@ -1179,11 +1179,8 @@ def run(parsed: ParsedArgs, cwd: str, env: dict[str, str]) -> tuple[dict, int]:
 
     # 単一ワークスペースの`revision`は、Git不在とコミットのないリポジトリだけ`null`とする（結果・診断・終了コード §2）。
     # 早期に返す結果（設定がない、設定の停止、対象が0件）も同じ規則に従うため、最初に求める。
-    revision = None
-    if git.available and git.executable:
-        head_commit = gitutil.resolve_commit(git.executable, cwd, env, "HEAD")
-        if head_commit is not None:
-            revision = {"commit": head_commit, "dirty": gitutil.is_dirty(git.executable, cwd, env)}
+    # リポジトリのルート、`HEAD`、作業ツリーの状態を読めなければ`null`（ADR-084の決定3）。
+    revision = gitutil.operation_revision(git, cwd, env)
 
     def _empty(workspace_id, status: str, diagnostics: list[dict]) -> tuple[dict, int]:
         result = {
@@ -1452,11 +1449,8 @@ def _run_all_workspaces(parsed: ParsedArgs, cwd: str, env: dict[str, str]) -> tu
     started = time.monotonic_ns() // 1_000_000
     git = gitutil.detect_git(cwd, env)
 
-    revision: dict | None = None
-    if git.available and git.executable:
-        head_commit = gitutil.resolve_commit(git.executable, cwd, env, "HEAD")
-        if head_commit is not None:
-            revision = {"commit": head_commit, "dirty": gitutil.is_dirty(git.executable, cwd, env)}
+    # リポジトリのルート、`HEAD`、作業ツリーの状態を読めなければ`null`（ADR-084の決定3）。
+    revision: dict | None = gitutil.operation_revision(git, cwd, env)
 
     # `commandDefinitionCount`は全体事前検査から除外し、`verifyBindingCount`を優先する判定を
     # `_run_all_workspaces_members`自身のテスト割当ての計画の集計に委ねる（複合ワークスペース仕様 §10）。

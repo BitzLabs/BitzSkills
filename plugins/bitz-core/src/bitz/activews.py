@@ -123,10 +123,8 @@ def current_revision(
 
     if stop.git_boundary_unknown or not (git.available and git.executable):
         return None
-    head_commit = gitutil.resolve_commit(git.executable, cwd, env, "HEAD")
-    if head_commit is None:
-        return None
-    return {"commit": head_commit, "dirty": gitutil.is_dirty(git.executable, cwd, env)}
+    # リポジトリのルート、`HEAD`、作業ツリーの状態を読めなければ`null`（ADR-084の決定3）。
+    return gitutil.operation_revision(git, cwd, env)
 
 
 def save_report(workspace_root: str, workspace_id: str | None, operation: str, result: dict) -> None:
@@ -175,6 +173,7 @@ def select_active(
     report_git_with_config_stop: bool = False,
     skip_limit_dimensions: frozenset[str] = frozenset(),
     limit_base_rev: str | None = None,
+    git_read_failed: bool = False,
 ) -> ActiveSelection:
     """作業ワークスペースを決める。``subject``は引数不正のメッセージの「起点」「対象」の呼び方。
 
@@ -211,6 +210,7 @@ def select_active(
         report_git_with_config_stop=report_git_with_config_stop,
         skip_limit_dimensions=skip_limit_dimensions,
         limit_base_rev=limit_base_rev,
+        git_read_failed=git_read_failed,
     )
     if pre.discovery_failed:
         return ActiveSelection(loc, ".", None)

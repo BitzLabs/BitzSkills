@@ -24,6 +24,8 @@ from conformance import help_version_fixtures
 from conformance import nested_workspace_fixtures
 from conformance import approved_history_fixtures
 from conformance import change_set_fixtures
+from conformance import object_format_fixtures
+from conformance import git_read_fixtures
 from conformance.diagnostic_coverage import LEDGER, validate
 from conformance.target_vectors import HERE as TARGET_HERE, validate as validate_targets
 from conformance.initial_fixtures import validate as validate_initial, compare_state, check_command_preconditions, CASES as INITIAL_CASES
@@ -32,7 +34,7 @@ from conformance.document_fixtures import validate as validate_documents
 from conformance.trace_fixtures import validate as validate_trace
 from conformance.graph_fixtures import validate as validate_graph
 from conformance.git_fixtures import validate as validate_git_fixtures, check_git_states, reviewed_manifest as git_manifest
-from conformance.harness import setup as fixture_setup, git as fixture_git
+from conformance.harness import setup as fixture_setup, git as fixture_git, snapshot as audit_snapshot
 from conformance.task_fixtures import validate as validate_tasks, check_git_states as check_task_git_states, reviewed_manifest as task_manifest
 from conformance.selection_fixtures import validate as validate_selection, check_git_states as check_selection_git_states, reviewed_manifest as selection_manifest
 from conformance.git_environment_fixtures import (validate as validate_git_environment,
@@ -16562,6 +16564,213 @@ class AuditTests(unittest.TestCase):
                     rejected.append(identifier)
         self.assertEqual(rejected, ["SINGLE-190-02", "SINGLE-190-03", "SINGLE-190-04", "MULTI-072-01"])
         self.assertEqual(module.READING, {"renames": "none"})
+
+
+    # --- 適合harnessのオブジェクトの形式（`setup.objectFormat`。ADR-084、適合fixture仕様 §3.1） ---
+
+    def test_object_format_builds_the_same_commits_twice(self):
+        """`sha256`は64桁、既定と`sha1`は40桁のコミットIDを作り、2回の準備で同じコミットIDになる。"""
+        operations = [{"op": "branch", "name": "side"}, {"op": "update", "path": "a.txt", "source": "changes/a1.txt"},
+                      {"op": "stage", "paths": ["a.txt"]}, {"op": "commit", "message": "main"},
+                      {"op": "checkout", "name": "side"}, {"op": "update", "path": "b.txt", "source": "changes/b1.txt"},
+                      {"op": "stage", "paths": ["b.txt"]}, {"op": "commit", "message": "side"},
+                      {"op": "checkout", "name": "fixture"}, {"op": "merge", "name": "side"}, {"op": "commit", "message": "merge"},
+                      {"op": "shallow", "revisions": ["HEAD~1"]}]
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            fixture = self.history_fixture(root, {"a1.txt": b"main\n", "b1.txt": b"side\n"})
+            heads = {}
+            for name, extra, digits in (("default", {}, 40), ("sha1", {"objectFormat": "sha1"}, 40), ("sha256", {"objectFormat": "sha256"}, 64)):
+                observed = []
+                for run in range(2):
+                    plan = self.history_plan(operations)
+                    plan["setup"].update(extra)
+                    repository = fixture_setup(fixture, plan, root / f"{name}{run}")
+                    self.assertEqual(fixture_git(repository, "rev-parse", "--show-object-format").decode().strip(),
+                                     extra.get("objectFormat", "sha1"))
+                    head = fixture_git(repository, "rev-parse", "HEAD").decode().strip()
+                    self.assertRegex(head, f"^[0-9a-f]{{{digits}}}$")
+                    shallow = (repository / ".git/shallow").read_text().split()
+                    self.assertTrue(all(len(commit) == digits for commit in shallow))
+                    observed.append(fixture_git(repository, "rev-list", "--all", "--parents").decode())
+                self.assertEqual(observed[0], observed[1])
+                heads[name] = observed[0]
+            self.assertEqual(heads["default"], heads["sha1"])
+            self.assertNotEqual(heads["sha1"], heads["sha256"])
+
+    def test_object_format_is_validated(self):
+        """スキーマは`sha1`と`sha256`だけを受け付け、`setup.git: false`では`objectFormat`を禁止する。harnessも同じ誤りを拒否する。"""
+        validator = Draft202012Validator(json.loads((audit.FIXTURES / "manifest.schema.json").read_text()))
+        manifest = json.loads((audit.FIXTURES / "single/SINGLE-031/manifest.json").read_text())
+        for value in ("sha1", "sha256"):
+            validator.validate({**manifest, "setup": {**manifest["setup"], "objectFormat": value}})
+        for value in ("SHA256", "sha512", "", 256):
+            with self.subTest(value=value), self.assertRaises(ValidationError):
+                validator.validate({**manifest, "setup": {**manifest["setup"], "objectFormat": value}})
+        no_git = {"git": False, "objectFormat": "sha256", "operations": []}
+        with self.assertRaises(ValidationError):
+            validator.validate({**manifest, "setup": no_git, "invocation": {**manifest["invocation"], "argv": ["check", "--full", "--format", "json"]}})
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            fixture = self.history_fixture(root)
+            with self.assertRaises(ValueError):
+                fixture_setup(fixture, {"setup": no_git}, root / "no-git")
+            with self.assertRaises(ValueError):
+                fixture_setup(fixture, {"setup": {"git": True, "objectFormat": "sha512", "operations": []}}, root / "unknown")
+            # サブモジュールも親と同じ形式で作る。
+            (fixture / "changes/member").mkdir()
+            (fixture / "changes/member/a.txt").write_bytes(b"member\n")
+            repository = fixture_setup(fixture, {"setup": {"git": True, "objectFormat": "sha256", "baseCommit": {"message": "base", "paths": ["."]},
+                                                           "operations": [{"op": "submodule", "path": "member", "source": "changes/member"}]}},
+                                       root / "submodule")
+            entry = fixture_git(repository, "ls-files", "--stage", "--", "member").decode().split()
+            self.assertEqual((entry[0], len(entry[1])), ("160000", 64))
+
+
+    # --- SHA-256のリポジトリ（SINGLE-191、MULTI-073。ADR-084） ---
+
+    def test_object_format_fixtures(self):
+        result = object_format_fixtures.validate()
+        self.assertEqual(result["errors"], [])
+        self.assertEqual(result["prepared"], list(object_format_fixtures.CASES))
+
+    def test_object_format_audit_rejects_corrupted_evidence(self):
+        module = object_format_fixtures
+        mutations = [
+            ("SINGLE-191-01", "manifest.json", lambda v: v["setup"].pop("objectFormat")),
+            ("SINGLE-191-01", "manifest.json", lambda v: v["setup"].update(objectFormat="sha1")),
+            ("SINGLE-191-01", "expected/doctor.json", lambda v: v["checks"][-1].update(status="warning")),
+            ("MULTI-073-01", "expected/doctor.json", lambda v: v.update(status="blocked")),
+            ("MULTI-073-01", "side-effects.json", lambda v: v["after"]["git"].update(status="?? extra\n")),
+            # 64桁のコミットIDの期待値を40桁に戻さない。基のfixtureと異なる結果にしない。
+            ("SINGLE-191-02", "expected/check.json", lambda v: v["revision"].update(base="0" * 40)),
+            ("SINGLE-191-05", "expected/context.json", lambda v: v["revision"].update(commit="0" * 40)),
+            ("SINGLE-191-06", "expected/verify.json", lambda v: v.update(revision=None)),
+            ("SINGLE-191-04", "manifest.json", lambda v: v["setup"]["operations"].pop()),
+            ("MULTI-073-02", "expected/check.json", lambda v: v.update(status="failed")),
+        ]
+        for identifier, relative, mutate in mutations:
+            with self.subTest(identifier=identifier, relative=relative), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                kind = "multi" if identifier.startswith("MULTI-") else "single"
+                shutil.copytree(audit.FIXTURES / kind / identifier, root / kind / identifier)
+                for name in ("manifest", "side-effects"):
+                    shutil.copy2(schema_path(audit.FIXTURES, name), root)
+                path = root / kind / identifier / relative
+                value = json.loads(path.read_text())
+                mutate(value)
+                path.write_text(json.dumps(value, ensure_ascii=False))
+                self.assertTrue(module.validate(root, [identifier])["errors"])
+
+
+    def test_materialize_to_bytes_makes_non_utf8_names(self):
+        """`toBytes`は付け替えた後の名前をバイト列で作り、UTF-8でない名前も作れる（適合fixture仕様 §3.1の1.5、ADR-085）。"""
+        validator = Draft202012Validator(json.loads((audit.FIXTURES / "manifest.schema.json").read_text()))
+        manifest = json.loads((audit.FIXTURES / "single/SINGLE-031/manifest.json").read_text())
+        validator.validate({**manifest, "setup": {**manifest["setup"], "materialize": [{"from": "a.txt", "toBytes": "6e6f7465732fff2e747874"}]}})
+        for item in ({"from": "a.txt", "to": "b.txt", "toBytes": "62"}, {"from": "a.txt"}, {"from": "a.txt", "toBytes": "FF"},
+                     {"from": "a.txt", "toBytes": "f"}, {"from": "a.txt", "toBytes": ""}):
+            with self.subTest(item=item), self.assertRaises(ValidationError):
+                validator.validate({**manifest, "setup": {**manifest["setup"], "materialize": [item]}})
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            fixture = self.history_fixture(root)
+            plan = {"git": True, "baseCommit": {"message": "base", "paths": ["b.txt"]}, "operations": [],
+                    "materialize": [{"from": "a.txt", "toBytes": "6e6f7465732fff2e747874"}]}
+            observed = []
+            for run in range(2):
+                repository = fixture_setup(fixture, {"setup": plan}, root / f"run{run}")
+                names = sorted(os.listdir(os.fsencode(repository / "notes")))
+                self.assertEqual(names, [b"\xff.txt"])
+                # 基準版のコミットに含めなければ、未追跡のパスとして残る。Gitは名前を引用符と8進で表す。
+                status = fixture_git(repository, "status", "--porcelain=v1", "--untracked-files=all").decode()
+                self.assertEqual(status, '?? "notes/\\377.txt"\n')
+                state = audit_snapshot(repository)
+                observed.append(json.dumps(state, ensure_ascii=True, sort_keys=True))
+            self.assertEqual(observed[0], observed[1])
+            self.assertEqual(json.loads(observed[0]), json.loads(observed[1]))
+            # 名前の符号化がUTF-8でない環境では準備しない（適合fixture仕様 §3.1の1.5）。
+            from conformance import harness as harness_module
+            with patch.object(harness_module.sys, "getfilesystemencoding", return_value="ascii"), self.assertRaises(ValueError):
+                fixture_setup(fixture, {"setup": plan}, root / "ascii")
+            for index, renames in enumerate(([{"from": "a.txt", "toBytes": "2e2e2f78"}], [{"from": "a.txt", "toBytes": "2e6769742f78"}],
+                                            [{"from": "a.txt", "toBytes": "6100"}], [{"from": "a.txt", "toBytes": "62"}, {"from": "a.txt", "to": "c.txt"}],
+                                            [{"from": "a.txt", "toBytes": "622e747874"}])):
+                with self.subTest(renames=renames), self.assertRaises(ValueError):
+                    fixture_setup(fixture, {"setup": {**plan, "materialize": renames}}, root / f"rejected{index}")
+
+
+    # --- UTF-8でないパスの名前と比べるリビジョンの壊れたルートの設定（SINGLE-192、MULTI-074。ADR-084、ADR-085） ---
+
+    def test_git_read_fixtures(self):
+        result = git_read_fixtures.validate()
+        self.assertEqual(result["errors"], [])
+        self.assertEqual(result["prepared"], list(git_read_fixtures.CASES))
+
+    def test_git_read_audit_rejects_corrupted_evidence(self):
+        module = git_read_fixtures
+        mutations = [
+            # パスの表し方（\xNN）、所有されないパスとしての件数、診断のsourceを取り違えない。
+            ("SINGLE-192-01", "expected/check.json", lambda v: v["diagnostics"][0]["source"].update(path="notes/\\xFF.txt")),
+            ("SINGLE-192-01", "expected/check.json", lambda v: v["selection"].update(changedPathCount=0, excludedCodeTestPathCount=0)),
+            ("SINGLE-192-01", "manifest.json", lambda v: v["setup"]["baseCommit"].update(paths=["."])),
+            ("SINGLE-192-01", "manifest.json", lambda v: v["setup"]["materialize"][0].update(toBytes="6e6f7465732f612e747874")),
+            ("MULTI-074-01", "expected/check.json", lambda v: v["diagnostics"][0]["source"].update(key="workspace")),
+            ("MULTI-074-01", "expected/check.json", lambda v: v["diagnostics"][0]["source"].update(workspaceId=None)),
+            ("MULTI-074-02", "expected/doctor.json", lambda v: v["checks"][-1].update(status="passed")),
+            ("MULTI-074-03", "manifest.json", lambda v: v["setup"]["operations"].pop(0)),
+            # ADR-086: 所有するワークスペースへ置き、パスはそのルートから表す。設定の候補は未登録の設定とする。
+            ("MULTI-075-01", "expected/check.json", lambda v: (v["diagnostics"].append(v["workspaces"][2]["diagnostics"].pop()),
+                                                               v["workspaces"][2].update(status="passed"))),
+            ("MULTI-075-01", "expected/check.json", lambda v: v["workspaces"][2]["diagnostics"][0]["source"].update(path="apps/web/notes/\\xff.txt")),
+            ("MULTI-075-03", "expected/check.json", lambda v: (v["workspaces"][2]["diagnostics"].append(v["workspaces"][0]["diagnostics"].pop()),
+                                                               v["workspaces"][0].update(status="passed"), v["workspaces"][2].update(status="failed"))),
+            ("MULTI-075-04", "expected/check.json", lambda v: v["diagnostics"].append({"code": "SPEC-PATH-INVALID-001", "severity": "error",
+                "resultStatus": "failed", "summary": "パスtools/\\xff/.spec/bitz.yamlの名前をUTF-8として読めません",
+                "source": {"kind": "file", "workspaceId": None, "path": "tools/\\xff/.spec/bitz.yaml"}})),
+            ("MULTI-075-05", "expected/doctor.json", lambda v: v["checks"][-1].update(status="failed")),
+            ("SINGLE-192-02", "manifest.json", lambda v: v["setup"]["baseCommit"].update(paths=[".spec", "src"])),
+            # ADR-087の決定1: 入れ子の判定に使う設定のパスの一覧のUTF-8でないパスは、診断せずに除く（改める前の期待値に戻さない）。
+            ("SINGLE-192-02", "expected/check.json", lambda v: (v.update(status="failed"), v["diagnostics"].append({"code": "SPEC-PATH-INVALID-001",
+                "severity": "error", "resultStatus": "failed", "summary": "パスsandbox/\\xff/.spec/bitz.yamlの名前をUTF-8として読めません",
+                "source": {"kind": "file", "workspaceId": "root", "path": "sandbox/\\xff/.spec/bitz.yaml"}}))),
+            ("SINGLE-192-02", "manifest.json", lambda v: v["expect"].update(status="failed", exitCode=1)),
+            ("SINGLE-192-09", "expected/check.json", lambda v: v["revision"].update(dirty=True)),
+            ("SINGLE-192-09", "manifest.json", lambda v: v["setup"]["operations"].append(
+                {"op": "update", "path": "src/inside.py", "source": "changes/inside.py"})),
+            # 変更集合の1件だけ。入れ子の判定の一覧から重ねて返さず、入れ子のルートの警告も返さない。
+            ("SINGLE-192-10", "expected/check.json", lambda v: v["diagnostics"].append(dict(v["diagnostics"][0]))),
+            ("SINGLE-192-10", "expected/check.json", lambda v: v["diagnostics"].append({"code": "SPEC-TASK-BOUNDARY-003", "severity": "warning",
+                "resultStatus": "passed_with_warnings", "summary": "入れ子のワークスペースsandbox/\\xffの配下の変更を、TASK TASK-001の境界の比較から除きました",
+                "source": {"kind": "file", "workspaceId": "root", "path": "sandbox/\\xff"}})),
+            ("SINGLE-192-10", "manifest.json", lambda v: v["setup"]["baseCommit"].update(paths=["."])),
+            # 検収の指摘による追加: 一覧から除いたパスを境界の外の変更にしない、エスケープは復号できないバイトだけ、単独のcheckはほかの所有を除く。
+            ("SINGLE-192-03", "manifest.json", lambda v: v["setup"].update(operations=[])),
+            ("SINGLE-192-04", "expected/check.json", lambda v: v["selection"].update(changedPathCount=0, excludedCodeTestPathCount=0)),
+            ("SINGLE-192-05", "expected/check.json", lambda v: v["diagnostics"].append({"code": "SPEC-TASK-BOUNDARY-001", "severity": "error",
+                "resultStatus": "failed", "summary": "パスdocs/\\xff.txtはTASK-001の変更許可パスの外です",
+                "source": {"kind": "file", "workspaceId": "root", "path": "docs/\\xff.txt"}})),
+            ("SINGLE-192-08", "expected/check.json", lambda v: v["diagnostics"][0]["source"].update(path="notes/caf\\xc3\\xa9\\xff.txt")),
+            ("MULTI-074-05", "manifest.json", lambda v: v["setup"]["operations"].pop(0)),
+            ("MULTI-075-06", "manifest.json", lambda v: v["setup"].update(operations=[])),
+            ("MULTI-075-07", "expected/check.json", lambda v: (v.update(status="failed"), v["diagnostics"].append({"code": "SPEC-PATH-INVALID-001",
+                "severity": "error", "resultStatus": "failed", "summary": "パスservices/api/notes/\\xff.txtの名前をUTF-8として読めません",
+                "source": {"kind": "file", "workspaceId": "api", "path": "notes/\\xff.txt"}}))),
+            ("MULTI-075-08", "expected/check.json", lambda v: v["selection"].update(changedPathCount=1, excludedCodeTestPathCount=1)),
+            ("MULTI-075-09", "expected/check.json", lambda v: v["diagnostics"][0]["source"].update(path="apps/web/notes/\\xff.txt")),
+        ]
+        for identifier, relative, mutate in mutations:
+            with self.subTest(identifier=identifier, relative=relative), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                kind = "multi" if identifier.startswith("MULTI-") else "single"
+                shutil.copytree(audit.FIXTURES / kind / identifier, root / kind / identifier, symlinks=True)
+                for name in ("manifest", "side-effects"):
+                    shutil.copy2(schema_path(audit.FIXTURES, name), root)
+                path = root / kind / identifier / relative
+                value = json.loads(path.read_text())
+                mutate(value)
+                path.write_text(json.dumps(value, ensure_ascii=True))
+                self.assertTrue(module.validate(root, [identifier])["errors"])
 
 if __name__ == "__main__":
     unittest.main()

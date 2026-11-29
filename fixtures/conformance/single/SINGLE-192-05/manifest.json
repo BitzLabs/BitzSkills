@@ -1,0 +1,41 @@
+{
+  "fixtureId": "SINGLE-192-05",
+  "description": "TASK\u306e\u5909\u66f4\u8a31\u53ef\u30d1\u30b9\u306e\u5916\u306eUTF-8\u3067\u306a\u3044\u540d\u524d\u306f\u4e00\u89a7\u304b\u3089\u9664\u304f\u306e\u3067\u3001\u5883\u754c\u306e\u5916\u306e\u5909\u66f4\u3068\u305b\u305a\u3001\u305d\u306e\u540d\u524d\u306e\u8a3a\u65ad\u3060\u3051\u3092\u8fd4\u3059",
+  "setup": {
+    "git": true,
+    "materialize": [
+      {
+        "from": "tmp/x.txt",
+        "toBytes": "646f63732fff2e747874"
+      }
+    ],
+    "baseCommit": {
+      "message": "base",
+      "paths": [
+        ".spec",
+        "src"
+      ]
+    },
+    "operations": []
+  },
+  "invocation": {
+    "runner": "bitz",
+    "cwd": ".",
+    "argv": [
+      "check",
+      "TASK-001",
+      "--base",
+      "HEAD",
+      "--format",
+      "json"
+    ],
+    "env": {}
+  },
+  "expect": {
+    "status": "failed",
+    "exitCode": 1,
+    "stdout": "json",
+    "resultFile": "expected/check.json",
+    "reportFileCount": 0
+  }
+}

@@ -125,7 +125,7 @@ fixture IDは`SINGLE-NNN`または`MULTI-NNN`をケースファミリーとし�
 | `description` | ○ | 検査する論点の1行要約 |
 | `setup.git` | ○ | Gitのリポジトリを作るかどうか。`false`はGit不在のfixture |
 | `setup.generate` | — | 生成する入力。`repo/`と排他。§3.4 |
-| `setup.materialize` | — | コピーした入力の名前を、`git init`の前に付け替える。`[{from, to}]`。§3.1の1.5 |
+| `setup.materialize` | — | コピーした入力の名前を、`git init`の前に付け替える。`[{from, to}]`または`[{from, toBytes}]`。§3.1の1.5 |
 | `setup.baseCommit` | — | 基準版コミットの作り方。省略時はコミットを作らない |
 | `setup.operations` | ○ | 基準版コミットの後に順番に適用する準備の処理。0件でも配列を置く |
 | `invocation.runner` | ○ | `bitz`、`consumer`、`migration`、`package`のいずれか |
@@ -195,7 +195,7 @@ matrixの行に省略を明記し、監査が例外としてIDで列挙する（
 harnessは各fixtureを新しい一時ディレクトリへコピーし、次の順で準備手順を適用する。
 
 1. `repo/`の通常ファイルとディレクトリを一時ディレクトリへコピーする。シンボリックリンクはシンボリックリンクとして再作成する。
-1.5. `setup.materialize`があれば、配列順に`from`を`to`へ付け替える（`git init`の前。付け替えの後の名前が基準版のコミットに入る）。`repo/`へ直接置けない名前（Unicodeの正規化形だけが異なる名前、NFCで同じ名前になる2つの兄弟の項目。macOSのファイルシステムとGitの既定の設定で、名前が正規化または衝突する）を、ASCIIの名前の入力から作る。`to`はJSONの`\u`エスケープで書く（`\u00e9`はNFC、`e\u0301`はNFD）。`from`が存在しない、または`to`が存在すれば準備の誤りとする。この付け替えは、NFCとNFDの名前が共存できる環境（Linux）で行う。`setup.materialize`を使うfixtureはLinux専用で、macOSでは名前が正規化または衝突して準備に失敗するため対象外とする（[ADR-055](../../02.設計書/10_決定記録/ADR-055_Core-1.0の対象OSをPOSIXに限定する.md)。harnessは変えない）。
+1.5. `setup.materialize`があれば、配列順に`from`を`to`へ付け替える（`git init`の前。付け替えの後の名前が基準版のコミットに入る）。`repo/`へ直接置けない名前（Unicodeの正規化形だけが異なる名前、NFCで同じ名前になる2つの兄弟の項目。macOSのファイルシステムとGitの既定の設定で、名前が正規化または衝突する）を、ASCIIの名前の入力から作る。`to`はJSONの`\u`エスケープで書く（`\u00e9`はNFC、`e\u0301`はNFD）。`to`の代わりに`toBytes`（付け替えた後のパスのバイト列を16進の小文字の文字列で表したもの。`/`の`2f`はセグメントの区切りとして扱う）を書けば、UTF-8でない名前を作れる。`toBytes`の名前は、ファイルシステムの名前の符号化（Pythonの`sys.getfilesystemencoding()`）がUTF-8の環境で準備し、副作用のスナップショットでもその符号化で比べる。`to`と`toBytes`は排他とする（[ADR-085](../../02.設計書/10_決定記録/ADR-085_適合harnessでUTF-8でない名前とSHA-256のコミットIDを扱い、壊れたリビジョンの設定の診断の形を定める.md)）。`from`が存在しない、または`to`（`toBytes`）が存在すれば準備の誤りとする。この付け替えは、NFCとNFDの名前が共存できる環境（Linux）で行う。`setup.materialize`を使うfixtureはLinux専用で、macOSでは名前が正規化または衝突して準備に失敗するため対象外とする（[ADR-055](../../02.設計書/10_決定記録/ADR-055_Core-1.0の対象OSをPOSIXに限定する.md)。harnessは変えない）。
 2. `setup.git: true`なら`git init`し、同一性、時刻、既定ブランチ名をharnessの固定値にする。
 3. `setup.baseCommit`があれば、その`paths[]`だけをステージして1コミットを作る。
 4. `setup.operations[]`を配列順に適用する。
@@ -204,8 +204,9 @@ harnessは各fixtureを新しい一時ディレクトリへコピーし、次の
 `setup`用のGitの値は、既定ブランチ`fixture`、`user.name=Bitz Fixture`、`user.email=fixture@bitz.invalid`、
 作成者とコミッターの日時`2000-01-01T00:00:00Z`、`commit.gpgSign=false`、`core.autocrlf=false`、
 `core.fileMode=true`に固定する。ホスト側のグローバルまたはシステムのGit設定を読まず、フックを実行しない。
+リポジトリのオブジェクトの形式は、`setup.objectFormat`（`sha1`または`sha256`、既定は`sha1`）で指定し、`git init --object-format`に渡す（[ADR-084](../../02.設計書/10_決定記録/ADR-084_Gitの読取りの既知の問題を解消し、SHA-256のリポジトリに対応する.md)）。
 
-`setup.git: false`では、`baseCommit`、Gitを使う準備の処理（`stage`、`submodule`、`worktree`、`commit`、`branch`、`checkout`、`merge`、`shallow`）、起動の`--base`を禁止する。
+`setup.git: false`では、`setup.objectFormat`（[ADR-086](../../02.設計書/10_決定記録/ADR-086_複合ワークスペースでUTF-8でないパスの名前の診断の置き場と、設定の候補の扱いを定める.md)）、`baseCommit`、Gitを使う準備の処理（`stage`、`submodule`、`worktree`、`commit`、`branch`、`checkout`、`merge`、`shallow`）、起動の`--base`を禁止する。
 起動の`--base`には、`HEAD`のほか、枝の名前と`HEAD~1`のようなリビジョンの式を書ける。式はGitが解決する（[ADR-080](../../02.設計書/10_決定記録/ADR-080_適合harnessの準備の処理にコミット、枝、マージ、シャロークローンを加える.md)）。
 `setup.git: true`かつ`baseCommit`なし、`operations: []`が、コミットのないリポジトリを表す。
 `baseCommit`あり、`operations: []`が、クリーンなコミット済みの状態を表す。状態名を別のフィールドで重複指定しない。
@@ -300,7 +301,8 @@ LFを標準出力へ書いて終了0とし、それ以外の`argv`はシムの�
 
 - `durationMs`（最上位、`workspaces[]`、`commands[]`のすべて）
 - レポートのファイル名に含まれる生成時刻と連番
-- GitのコミットID。`revision.base`と`revision.commit`は「40桁の小文字16進」であることだけを検査する
+- GitのコミットID。`revision.base`と`revision.commit`は、fixtureのリポジトリのオブジェクトの形式（`setup.objectFormat`）に応じた40桁（`sha1`）または64桁（`sha256`）の
+  小文字16進であることだけを検査し、期待値には同じ桁数の`0`を置く（[ADR-085](../../02.設計書/10_決定記録/ADR-085_適合harnessでUTF-8でない名前とSHA-256のコミットIDを扱い、壊れたリビジョンの設定の診断の形を定める.md)）
 - `core.version`のパッチ部（`--version`の出力のパッチ部も同じく比べない。§3の`stdoutVersionLine`）
 - 実行環境に依存するプロセス出力の抜粋
 
@@ -1254,6 +1256,41 @@ REQは`SINGLE-031`と同じ`REQ-001`（規範文1件、`title`は「文書の検
 | `SINGLE-190-04` | `approved`のREQ-001のパスだけを`.spec/requirements/REQ-001-renamed.md`へ移し、ステージする | check --base HEAD | passed／0 | 2つのパスを同じ文書IDのREQ-001へ写す（移動元は基準版のID。§9）。`changedPathCount: 2`、`targetDocumentCount: 1`、`excludedCodeTestPathCount: 0` |
 | `SINGLE-190-05` | `SINGLE-190-04`と同じ移動を作業ツリーだけで行う | check --base HEAD | passed／0 | `SINGLE-190-04`と同じ結果 |
 
+### 6.27 SHA-256のリポジトリ
+
+Core 1.0は、オブジェクトの形式がSHA-1とSHA-256のリポジトリを対象とし、ほかの規則はオブジェクトの形式によらず同じとする
+（[Core実行環境・CLI基盤契約 §4](06_Core実行環境・CLI基盤契約.md#4-git)、[ADR-084](../../02.設計書/10_決定記録/ADR-084_Gitの読取りの既知の問題を解消し、SHA-256のリポジトリに対応する.md)の決定5）。
+リポジトリは`setup.objectFormat: sha256`で作る（§3.1）。`doctor`の結果は`revision`を持たないので、期待結果は基のfixtureと同じである。`revision`を持つ操作の期待結果は、基のfixtureの結果の`revision.base`と`revision.commit`を64桁の`0`にしたものである（§4、[ADR-085](../../02.設計書/10_決定記録/ADR-085_適合harnessでUTF-8でない名前とSHA-256のコミットIDを扱い、壊れたリビジョンの設定の診断の形を定める.md)の決定2）。
+
+| fixture | 主な入力 | 操作 | 状態／終了コード | 必須確認 |
+|---|---|---|---|---|
+| `SINGLE-191-01` | `SINGLE-001`の入力を、`setup.objectFormat: sha256`のリポジトリにコミットする | doctor | passed／0 | `SINGLE-001`と同じ結果。検査項目`git`は`passed`で、`SPEC-DOCTOR-GIT-001`を返さない（`doctor` §6） |
+| `SINGLE-191-02` | `SINGLE-041`の入力と変更を、`sha256`のリポジトリで準備する | check --base HEAD | passed／0 | `SINGLE-041`と同じ`selection`と診断で、`revision`は64桁の`0` |
+| `SINGLE-191-03` | `SINGLE-031`の入力と変更を、`sha256`のリポジトリで準備する | check --full --base HEAD | failed／1 | `SINGLE-031`と同じ`SPEC-SAFETY-APPROVED-001`の1件。`revision`は64桁の`0` |
+| `SINGLE-191-04` | `SINGLE-187-01`の履歴（`draft`へ戻して再承認）を、`sha256`のリポジトリで準備する | check --full --base base | passed／0 | 途中のコミットを読み、`SINGLE-187-01`と同じ結果。`revision`は64桁の`0` |
+| `SINGLE-191-05` | `SINGLE-105-01`の入力を、`sha256`のリポジトリで準備する | context REQ-001 --purpose verify | passed／0 | `SINGLE-105-01`と同じ結果（`contextDigest`を含む）。`revision.commit`は64桁の`0` |
+| `SINGLE-191-06` | `SINGLE-055`の入力を、`sha256`のリポジトリにコミットする（`SINGLE-055`はコミットのないリポジトリ） | verify REQ-001 | passed／0 | `revision`は`{commit: 64桁の0, dirty: false}`、ほかは`SINGLE-055`と同じ結果 |
+
+### 6.28 UTF-8でないパスの名前
+
+`check`と全体事前検査で読むGitのパスの一覧に、UTF-8として復号できないパスがあれば、パスごとに`SPEC-PATH-INVALID-001`（`error`、`failed`。`CHECK-PATH-NOT-UTF8`）を返し、
+そのパスを除いて続ける。変更集合では、どの逆索引にも該当しないパスとして数える（[安全な入出力・互換性 §6](02_安全な入出力・互換性.md#6-正規パス)、
+[`check`仕様 §5、§9](../03_操作仕様/02_check.md#5-git基準版と変更集合)、[ADR-084](../../02.設計書/10_決定記録/ADR-084_Gitの読取りの既知の問題を解消し、SHA-256のリポジトリに対応する.md)の決定1）。
+UTF-8でない名前は`setup.materialize`の`toBytes`で作る（§3.1の1.5。Linux専用）。
+
+| fixture | 主な入力 | 操作 | 状態／終了コード | 必須確認 |
+|---|---|---|---|---|
+| `SINGLE-192-01` | `approved`のREQ-001。基準版のコミットは`.spec/`だけを含み、未追跡の`notes/<0xff>.txt`（`toBytes`で作る、UTF-8でない名前） | check --base HEAD | failed／1 | `SPEC-PATH-INVALID-001`の1件（summary「パスnotes/\xff.txtの名前をUTF-8として読めません」、`source`は`{file, root, notes/\xff.txt}`で`key`なし）。`selection`は`changedPathCount: 1`、`targetDocumentCount: 0`、`excludedCodeTestPathCount: 1`。`dirty: true` |
+| `SINGLE-192-02` | `SINGLE-184-*`と同じTASK-001（`changes: [src/]`）。基準版のコミットに入れ子の設定`sandbox/<0xff>/.spec/bitz.yaml`（`toBytes`で作る）を含め、作業ツリーで`src/inside.py`を変える | check TASK-001 --base HEAD | passed／0 | 診断なし。入れ子のワークスペースの判定（`check` §7）に使う設定のパスの一覧のUTF-8でないパスは、診断せずに除く（安全な入出力・互換性 §6。ADR-087の決定1）。変わっていない設定なので変更集合にも入らない。`scope: selected`、検査文書1、規範文0、`dirty: true` |
+| `SINGLE-192-03` | `SINGLE-192-01`の入力で、未追跡の`notes/<0xff>.txt`をステージする（基準版とインデックスの差分） | check --base HEAD | failed／1 | `SINGLE-192-01`と同じ結果（summary「パスnotes/\xff.txtの名前をUTF-8として読めません」、`source`は`{file, root, notes/\xff.txt}`、`selection`は1・0・1） |
+| `SINGLE-192-04` | `SINGLE-192-01`の入力を基準版のコミットに含め、作業ツリーで`notes`を削除する（インデックスと作業ツリーの差分） | check --base HEAD | failed／1 | `SINGLE-192-01`と同じ結果 |
+| `SINGLE-192-05` | `SINGLE-184-*`と同じTASK-001（`changes: [src/]`）。変更許可パスの外に未追跡の`docs/<0xff>.txt` | check TASK-001 --base HEAD | failed／1 | UTF-8でないパスは一覧から除く（安全な入出力・互換性 §6）ので、`SPEC-TASK-BOUNDARY-001`を返さず、`SPEC-PATH-INVALID-001`の1件だけ（`source.path`は`docs/\xff.txt`）。`scope: selected`、検査文書1、規範文0 |
+| `SINGLE-192-06` | `SINGLE-192-01`の入力 | check --full --base HEAD | failed／1 | `--full`でも変更集合を求めるので同じ診断の1件。`scope: full`、検査文書1、規範文1 |
+| `SINGLE-192-07` | `SINGLE-192-01`の入力 | check REQ-001 --base HEAD | failed／1 | 明示対象でも同じ診断の1件。`scope: selected`、検査文書1、規範文1 |
+| `SINGLE-192-08` | `SINGLE-192-01`の形で、名前のバイト列が`notes/caf`、`c3 a9`（é）、`ff`、`.txt` | check --base HEAD | failed／1 | 復号できないバイトだけを`\xNN`で表し、正しいマルチバイトの文字はそのまま（summary「パスnotes/café\xff.txtの名前をUTF-8として読めません」、`source.path`は`notes/café\xff.txt`）。`selection`は1・0・1 |
+| `SINGLE-192-09` | `SINGLE-192-02`の入力で、作業ツリーを変えない | check TASK-001 --base HEAD | passed／0 | 対照: 診断なし。`SINGLE-192-02`と同じ結果で`dirty: false`。入れ子の判定に使う設定のパスの一覧のUTF-8でないパスは、境界の比較の候補の有無によらず結果を変えない（安全な入出力・互換性 §6。ADR-087の決定1） |
+| `SINGLE-192-10` | `SINGLE-184-*`と同じTASK-001（`changes: [src/]`）。基準版のコミットは`.spec/`と`src/`だけで、入れ子の設定`sandbox/<0xff>/.spec/bitz.yaml`（`toBytes`で作る）を未追跡で残し、作業ツリーで`src/inside.py`を変える | check TASK-001 --base HEAD | failed／1 | 変更集合のUTF-8でないパスとして`SPEC-PATH-INVALID-001`の1件だけ（summary「パスsandbox/\xff/.spec/bitz.yamlの名前をUTF-8として読めません」、`source`は`{file, root, sandbox/\xff/.spec/bitz.yaml}`）。作業ツリーの入れ子の判定の一覧からは診断せずに除くので、入れ子のルートにせず`SPEC-TASK-BOUNDARY-003`を返さない。変更集合の一覧からも除くので`SPEC-TASK-BOUNDARY-001`を返さない（ADR-087の決定1、`SINGLE-192-05`）。`scope: selected`、検査文書1、規範文0、`dirty: true` |
+
 ## 7. 最小matrix: 複合ワークスペース
 
 | fixture | 主な入力 | 操作 | 状態／終了コード | 必須確認 |
@@ -1632,6 +1669,22 @@ REQは`SINGLE-031`と同じ`REQ-001`（規範文1件、`title`は「文書の検
 | `MULTI-071-05` | `MULTI-071-01`の入力で、ルートの設定に`limits.historyCommitCount: 1`（途中のコミットは2つ。ルートで実行） | check --all-workspaces --base base | failed／1 | 複合ワークスペースではルートの設定の値を使う（安全な入出力・互換性 §4.1）。`web`の`diagnostics`に1件（summary「状態approvedのREQの意味変更時に文書の状態が戻されていません（途中のコミットを完全には読めません）」） |
 | `MULTI-071-06` | `MULTI-071-01`の入力で、メンバー`web`の設定（基準版と現在版）に`safety.protectApprovedRequirements: false`。ルートと`api`の設定は既定。作業ツリーでREQ-010の`title`を変える（ルートで実行） | check --all-workspaces --base HEAD | passed／0 | `--all-workspaces`では、各ワークスペース自身の基準版と現在版の設定で保護の有無を判定する（§8、ADR-082の決定5）。`web`は無効なので診断なし。`dirty: true` |
 | `MULTI-072-01` | ルート`platform`、メンバー`web`（`approved`のREQ-010）と`api`。`web`のどの文書にも所有されないコード`apps/web/src/old.py`を`apps/web/src/new.py`へ移し、ステージする（`apps/web`で実行） | check --base HEAD | passed／0 | 複合ワークスペースの単独操作でも名前の変更を検出しない。`workspace`は`web`（`apps/web`）、`selection`は`changedPathCount: 2`、`targetDocumentCount: 0`、`excludedCodeTestPathCount: 2` |
+| `MULTI-073-01` | `MULTI-026-01`の入力を、`setup.objectFormat: sha256`のリポジトリにコミットする（`apps/web`で実行） | doctor --all-workspaces | passed／0 | `MULTI-026-01`と同じ結果（ADR-084の決定5） |
+| `MULTI-073-02` | `MULTI-001`の入力を、`setup.objectFormat: sha256`のリポジトリにコミットする | check --all-workspaces --base HEAD | passed／0 | `MULTI-001`と同じ結果で、`revision`は64桁の`0`（§4） |
+| `MULTI-074-01` | `MULTI-071-01`の入力で、基準版のルートの設定のYAMLの構文が不正（`workspace: [platform`）。作業ツリーで適合する設定に直す | check --all-workspaces --base HEAD | failed／1 | 比べるリビジョンのルートの設定がYAMLのマッピングとして読めない（複合ワークスペース仕様 §2）。`SPEC-MULTI-CONFIG-001`の1件（summary「比べるリビジョンのルートワークスペースの設定が不正です」、`source`は`{file, platform, .spec/bitz.yaml}`で`key`なし。ADR-085の決定3）。`workspaces: []`、`dirty: true`（`MULTI-037-15`と同じ停止の形） |
+| `MULTI-074-02` | `MULTI-074-01`と同じ入力（`HEAD`のルートの設定が不正） | doctor --all-workspaces | failed／1 | `doctor`は`HEAD`のスナップショットも事前検査する（§8）。`MULTI-048-02`と同じ形（検査項目`catalog`が`failed`、`workspaces: []`）で、診断は`MULTI-074-01`と同じ1件 |
+| `MULTI-074-03` | `MULTI-071-01`の入力で、基準版のルートの設定がシンボリックリンク（`../config/root.yaml`）。作業ツリーで通常のファイルにする | check --all-workspaces --base HEAD | failed／1 | 比べるリビジョンのルートの設定が通常のファイルでない。`MULTI-074-01`と同じ結果 |
+| `MULTI-074-04` | `MULTI-074-01`の形で、基準版のルートの設定がYAMLとして正しいがマッピングでない（最上位がシーケンス） | check --all-workspaces --base HEAD | failed／1 | `MULTI-074-01`と同じ結果（YAMLのマッピングとして読めない。複合ワークスペース仕様 §2） |
+| `MULTI-074-05` | `MULTI-074-01`の形で、基準版のルートの設定のパスがディレクトリ（`.spec/bitz.yaml/x.yaml`を持つ）。作業ツリーで通常のファイルにする | check --all-workspaces --base HEAD | failed／1 | 通常のファイルでないので、`MULTI-074-01`と同じ結果 |
+| `MULTI-075-01` | `MULTI-071-01`の入力。基準版のコミットは設定と仕様文書だけを含み、メンバー`web`の配下に未追跡の`apps/web/notes/<0xff>.txt`（`toBytes`で作る） | check --all-workspaces --base HEAD | failed／1 | UTF-8でないパスの`SPEC-PATH-INVALID-001`を、所有するワークスペース`web`の`diagnostics`に置く（summary「パスnotes/\xff.txtの名前をUTF-8として読めません」、`source`は`{file, web, notes/\xff.txt}`。安全な入出力・互換性 §6、ADR-086の決定1）。最上位の`diagnostics`は空、`platform`と`api`は`passed` |
+| `MULTI-075-02` | `MULTI-075-01`の形で、メンバーの外に未追跡の`notes/<0xff>.txt` | check --all-workspaces --base HEAD | failed／1 | ルートワークスペース`platform`の`diagnostics`に1件（`source`は`{file, platform, notes/\xff.txt}`） |
+| `MULTI-075-03` | `MULTI-075-01`の形で、メンバーのパスの親の直下に未追跡の`apps/<0xff>/x.txt` | check --all-workspaces --base HEAD | failed／1 | UTF-8として復号できないセグメントはどのメンバーのパスとも一致しない（複合ワークスペース仕様 §5）ので、`platform`の`diagnostics`に1件（`source.path`は`apps/\xff/x.txt`） |
+| `MULTI-075-04` | `MULTI-075-01`の形で、未追跡の設定の候補`tools/<0xff>/.spec/bitz.yaml` | check --all-workspaces --base HEAD | blocked／2 | 設定の候補の一覧のUTF-8でないパスは未登録の設定とする（§8、ADR-086の決定2）。`SPEC-MULTI-UNREGISTERED-001`の1件（summary「Gitが認識する設定ファイルがカタログに登録されていません」、`source`は`{file, null, tools/\xff/.spec/bitz.yaml}`）、`workspaces: []`、`CHECK-PATH-NOT-UTF8`は返さない（`MULTI-030-02`と同じ形） |
+| `MULTI-075-05` | `MULTI-075-04`と同じ入力 | doctor --all-workspaces | blocked／2 | `MULTI-048-02`と同じ形で、検査項目`catalog`は`blocked`、診断は`MULTI-075-04`と同じ1件（`MULTI-036-10`と同じ未登録の設定の停止） |
+| `MULTI-075-06` | `MULTI-075-04`の設定の候補`tools/<0xff>/.spec/bitz.yaml`を基準版のコミットに含め、作業ツリーで`tools`を削除する（基準版のスナップショットにだけある） | check --all-workspaces --base HEAD | blocked／2 | 基準版のスナップショットの候補も比べる（§8）ので、`MULTI-075-04`と同じ結果 |
+| `MULTI-075-07` | `MULTI-075-01`の形で、メンバー`api`の配下に未追跡の`services/api/notes/<0xff>.txt`（`apps/web`で実行） | check --base HEAD | passed／0 | 単独の`check`は作業ワークスペースが所有するパスだけを診断の対象とし、ほかのワークスペースが所有するパスは診断せずに除く（安全な入出力・互換性 §6、ADR-086の`Notes`）。作業ワークスペースが所有する変更されたパスだけを数える（`check` §6）ので、`selection`は0・0・0、診断なし。`workspace`は`web`、`dirty: true` |
+| `MULTI-075-08` | `MULTI-075-07`の形で、ルートワークスペースに未追跡の`notes/<0xff>.txt` | check --base HEAD | passed／0 | `MULTI-075-07`と同じ結果 |
+| `MULTI-075-09` | `MULTI-075-07`の形で、作業ワークスペース`web`の配下に未追跡の`apps/web/notes/<0xff>.txt` | check --base HEAD | failed／1 | `SPEC-PATH-INVALID-001`の1件（`source`は`{file, web, notes/\xff.txt}`）。`selection`は1・0・1 |
 
 `MULTI-012`では、不正な文書を所有するメンバーを`failed`、それを必要とする検証対象を
 `SPEC-MULTI-DEPENDENCY-001`／`blocked`、独立した検証対象を通過とし、最上位は最悪値の`failed`に固定する。

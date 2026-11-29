@@ -646,8 +646,9 @@ def _git_config_paths_outside_catalog(
             # コミットのないリポジトリでは、現在のスナップショットだけを照合する（`doctor` §3、複合ワークスペース仕様 §8）。
             # 不在はGitの出力で判定し、Gitの読取りの失敗は不在としない（複合ワークスペース仕様 §2）。
             continue
-        # 基準版のルートの設定は1回だけ読み、カタログの対応表と除外の両方を求める。
-        rev_config = _read_base_root_config(git, cwd, env, rev, root, git_top)
+        # 基準版のルートの設定は1回だけ読み、カタログの対応表と除外の両方を求める。パスが存在するのに、通常のファイルでない場合と
+        # YAMLのマッピングとして読めない場合は、:class:`RevisionRootConfigInvalid`を送出する（複合ワークスペース仕様 §2、ADR-084の決定2）。
+        rev_config = _read_base_root_config(git, cwd, env, rev, root, git_top, strict=True)
         rev_map = _workspace_map(rev_config) if rev_config is not None else {}
         if not rev_map:
             # このリビジョンは`multiWorkspace`を宣言していない（単一ワークスペースから複合ワークスペース化する前の
@@ -663,17 +664,37 @@ def _git_config_paths_outside_catalog(
             valid_exclude_parts(rev_config, limits_mod.ABSOLUTE.excludeCount)
             if rev_config is not None else None
         ) or []
+        rev_invalid: list[bytes] = []
         rev_known = {
-            p for p in gitutil.list_tree_config_paths(git.executable, cwd, env, rev, root, git_top)
+            p for p in gitutil.list_tree_config_paths(git.executable, cwd, env, rev, root, git_top, invalid_out=rev_invalid)
             if not _config_in_excluded_area(p, rev_exclude)
         }
         extra_set |= _without_nfc(rev_known, rev_catalog_paths)
+        extra_set |= _invalid_config_candidates(rev_invalid, rev_exclude)
+    current_invalid: list[bytes] = []
     current_known = {
-        p for p in gitutil.list_working_config_paths(git.executable, cwd, env, root, git_top)
+        p for p in gitutil.list_working_config_paths(git.executable, cwd, env, root, git_top, invalid_out=current_invalid)
         if not _config_in_excluded_area(p, exclude_parts)
     }
     extra_set |= _without_nfc(current_known, catalog_paths)
+    extra_set |= _invalid_config_candidates(current_invalid, exclude_parts)
     return extra_set
+
+
+def _invalid_config_candidates(raws: list[bytes], exclude_parts: list[tuple[str, ...]]) -> set[str]:
+    """名前をUTF-8として復号できない設定の候補のうち、除外した範囲の外にあるものを、``\\xNN``で表したパスで返す。
+
+    カタログのパスはUTF-8なので、どれも未登録の設定になる（複合ワークスペース仕様 §8、ADR-086の決定2）。除外した範囲との照合は
+    セグメント単位で行い、復号できないセグメントはどの除外のセグメントとも一致しない（§5、ADR-086の決定1）。
+    """
+
+    out: set[str] = set()
+    for raw in raws:
+        parts = tuple(gitutil.path_segments(raw))[:-2]
+        if parts and _in_excluded_area(parts, exclude_parts):  # type: ignore[arg-type]
+            continue
+        out.add(gitutil.display_path(raw))
+    return out
 
 
 def _validate_catalog(
@@ -820,6 +841,12 @@ def _validate_catalog(
         except gitutil.GitReadError:
             # Gitが認識する設定のパスの一覧を読めない場合は、空の一覧として扱わず止める（複合ワークスペース仕様 §2、ADR-083の`Notes`）。
             return [git_unreadable_diag()], None
+        except RevisionRootConfigInvalid:
+            # 比べるリビジョンのルートの設定が不正（`MULTI-REVISION-ROOT-CONFIG-INVALID`。ADR-084の決定2、ADR-085の決定3）。
+            return [_diag(
+                "SPEC-MULTI-CONFIG-001", "failed", messages.MULTI_REVISION_ROOT_CONFIG_INVALID,
+                {"kind": "file", "workspaceId": root_id, "path": ROOT_CONFIG_PATH},
+            )], None
         for p in extra_set:
             unregistered[p] = messages.MULTI_UNREGISTERED
     if unregistered:
@@ -1287,29 +1314,40 @@ def declared_member_path(pre: "PrecheckResult", selected_rel: str) -> str | None
     return next((path for _mid, path in members_raw if pathown.nfc(path) == pathown.nfc(selected_rel)), None)
 
 
+class RevisionRootConfigInvalid(Exception):
+    """比べるリビジョンのルートワークスペースの設定が、通常のファイルでないか、YAMLのマッピングとして読めない（ADR-084の決定2）。"""
+
+
 def _read_base_root_config(
     git: gitutil.GitInfo, cwd: str, env: dict[str, str], base_rev: str | None, repo_root: str,
-    git_top: str | None = None,
+    git_top: str | None = None, *, strict: bool = False,
 ) -> dict | None:
     """``base_rev``の時点の複合ワークスペースのルート（``repo_root``。入れ子では入れ子のルート）の``.spec/bitz.yaml``をYAMLとして読む。
 
     ``ROOT_CONFIG_PATH``は``repo_root``からの相対で、入れ子の複合ワークスペースでは基準版でも同じディレクトリの設定を読む（§2.1）。
-    Gitがそのパスの不在を示した場合（:func:`gitutil.read_tree_file`）は、設定がないとして``None``を返す。通常のファイルでない場合と、
-    内容をYAMLのマッピングとして読めない場合も``None``（宣言のない設定と同じ）。そのほかのGitの読取りの失敗は、
+    Gitがそのパスの不在を示した場合（:func:`gitutil.read_tree_file`）は、設定がないとして``None``を返す。そのほかのGitの読取りの失敗は、
     :class:`gitutil.GitReadError`を送出する（複合ワークスペース仕様 §2、ADR-083の`Notes`）。
+
+    パスが存在するのに、通常のファイルでない場合と、内容をYAMLのマッピングとして読めない場合は、``strict``（全体事前検査の照合）なら
+    :class:`RevisionRootConfigInvalid`を送出し（`SPEC-MULTI-CONFIG-001`。ADR-084の決定2）、そうでなければ``None``を返す。
     """
 
     if base_rev is None or not git.available or git.executable is None:
         return None
     found, raw = gitutil.read_tree_file(git.executable, cwd, env, base_rev, repo_root, ROOT_CONFIG_PATH, git_top)
-    if found != gitutil.TREE_FILE_READ or raw is None:
+    if found == gitutil.TREE_FILE_ABSENT:
         return None
-    try:
-        text = raw.decode("utf-8")
-        value = parse_yaml_subset(text)
-    except (UnicodeDecodeError, YamlSyntaxError, YamlForbiddenError):
-        return None
-    return value if isinstance(value, dict) else None
+    value: object = None
+    if found == gitutil.TREE_FILE_READ and raw is not None:
+        try:
+            value = parse_yaml_subset(raw.decode("utf-8"))
+        except (UnicodeDecodeError, YamlSyntaxError, YamlForbiddenError):
+            value = None
+    if isinstance(value, dict):
+        return value
+    if strict:
+        raise RevisionRootConfigInvalid(base_rev)
+    return None
 
 
 def base_exclude_parts(
@@ -1398,6 +1436,7 @@ def precheck(
     report_git_with_config_stop: bool = False,
     require_declaration: bool = False,
     limit_base_rev: str | None = None,
+    git_read_failed: bool = False,
 ) -> PrecheckResult:
     """`--all-workspaces`の全体事前検査（複合ワークスペース仕様 §8）。
 
@@ -1430,11 +1469,18 @@ def precheck(
 
     ``limit_base_rev``は、スナップショット全体のリソースの上限を現在版に加えて適用する基準版のリビジョン（`check`だけが渡す。
     複合ワークスペース仕様 §10「`check --base`の基準版と現在版は、各スナップショットへ個別に同じ上限を適用する」）。
+
+    ``git_read_failed``は、`doctor`が全体事前検査の前に確かめた`check`と同じGitの読取り（リポジトリのルート、`HEAD`の解決、作業ツリーの状態）が
+    失敗したことを表す（`doctor`だけが渡す）。真なら、ルートの候補をGitで発見した後、Gitの境界を確定できない場合として扱い、
+    Git不在と同じ形（検査項目`git`を`blocked`、`report_git_with_config_stop`の規則で`SPEC-MULTI-GIT-001`とルートの設定の本文だけで判定できる
+    カタログの不適合）で止める（`doctor` §6、ADR-087の決定3）。
     """
 
     root, cfg_path, git_confirmed, git_top = _locate_root(cwd, git, env, nearest_config_path)
     if root is None:
         return PrecheckResult(discovery_failed=True)
+    if git_read_failed:
+        git_confirmed = False
 
     outcome = config_mod.read_config(cfg_path, ears_version_code=ears_version_code)
     # 型と値の範囲の検査を通過した設定（EARS-AIのメジャーバージョンの非対応で止まった設定を含む）。`doctor` §7の`limits`に使う。

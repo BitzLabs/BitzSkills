@@ -1,0 +1,41 @@
+{
+  "fixtureId": "MULTI-075-08",
+  "description": "\u30e1\u30f3\u30d0\u30fc\u3067\u306e\u5358\u72ec\u306echeck\u306f\u3001\u30eb\u30fc\u30c8\u30ef\u30fc\u30af\u30b9\u30da\u30fc\u30b9\u304c\u6240\u6709\u3059\u308bUTF-8\u3067\u306a\u3044\u540d\u524d\u3092\u8a3a\u65ad\u305b\u305a\u306b\u9664\u304d\u3001\u4ef6\u6570\u306b\u3082\u6570\u3048\u306a\u3044",
+  "setup": {
+    "git": true,
+    "materialize": [
+      {
+        "from": "tmp/root-note.txt",
+        "toBytes": "6e6f7465732fff2e747874"
+      }
+    ],
+    "baseCommit": {
+      "message": "base",
+      "paths": [
+        ".spec/bitz.yaml",
+        "apps/web/.spec",
+        "services/api/.spec"
+      ]
+    },
+    "operations": []
+  },
+  "invocation": {
+    "runner": "bitz",
+    "cwd": "apps/web",
+    "argv": [
+      "check",
+      "--base",
+      "HEAD",
+      "--format",
+      "json"
+    ],
+    "env": {}
+  },
+  "expect": {
+    "status": "passed",
+    "exitCode": 0,
+    "stdout": "json",
+    "resultFile": "expected/check.json",
+    "reportFileCount": 0
+  }
+}

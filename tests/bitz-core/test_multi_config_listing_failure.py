@@ -12,6 +12,7 @@ Gitが認識する設定の列挙と比較しない。`activews.select_active`�
 
 from __future__ import annotations
 
+import contextlib
 import os
 import subprocess
 import tempfile
@@ -85,6 +86,7 @@ class _FailingRun:
         self.predicate = predicate
         self.outcome = outcome
         self.real = gitutil._run
+        self.real_bytes = gitutil._run_bytes
         self.hits = 0
 
     def __call__(self, argv, cwd, env):
@@ -94,6 +96,26 @@ class _FailingRun:
                 raise self.outcome
             return subprocess.CompletedProcess(argv, self.outcome[0], stdout=self.outcome[1], stderr="")
         return self.real(argv, cwd, env)
+
+    def run_bytes(self, argv, cwd, env):
+        """出力をバイト列で受け取る呼出し（``gitutil._run_bytes``）。差し替えた標準出力をバイト列にする。"""
+
+        if self.predicate(argv):
+            self.hits += 1
+            if isinstance(self.outcome, BaseException):
+                raise self.outcome
+            code, stdout = getattr(self, "outcome", (128, ""))
+            data = stdout.encode("utf-8", "surrogateescape") if isinstance(stdout, str) else stdout
+            return subprocess.CompletedProcess(argv, code, stdout=data, stderr=b"")
+        return self.real_bytes(argv, cwd, env)
+
+    def patch(self):
+        """``gitutil._run``と``gitutil._run_bytes``の両方を差し替える。"""
+
+        stack = contextlib.ExitStack()
+        stack.enter_context(mock.patch.object(gitutil, "_run", self))
+        stack.enter_context(mock.patch.object(gitutil, "_run_bytes", self.run_bytes))
+        return stack
 
 
 class ConfigListingFailureTests(unittest.TestCase):
@@ -148,7 +170,7 @@ class ConfigListingFailureTests(unittest.TestCase):
                 for name, outcome in outcomes.items():
                     with self.subTest(argv=argv, read=read, outcome=name):
                         fake = _FailingRun(self.PREDICATES[read], outcome)
-                        with mock.patch.object(gitutil, "_run", fake):
+                        with fake.patch():
                             result, code = self.run_op(argv, self.root / cwd if cwd else None)
                         self.assertGreater(fake.hits, 0)
                         self.assert_stopped(argv, result, code)
@@ -158,7 +180,7 @@ class ConfigListingFailureTests(unittest.TestCase):
         for argv in (["check", "--all-workspaces"], ["doctor", "--all-workspaces"]):
             with self.subTest(argv=argv):
                 fake = _FailingRun(_is_tree_listing, (0, "壊れた出力\0"))
-                with mock.patch.object(gitutil, "_run", fake):
+                with fake.patch():
                     result, code = self.run_op(argv)
                 self.assertGreater(fake.hits, 0)
                 self.assert_stopped(argv, result, code)
@@ -183,7 +205,7 @@ class ConfigListingFailureTests(unittest.TestCase):
     def test_operations_without_the_comparison_do_not_read_the_listings(self):
         # 単独の`check`、`context`、`verify`は、Gitが認識する設定の列挙と比較しないので、この読取りの失敗の影響を受けない。
         fake = _FailingRun(lambda argv: _is_tree_listing(argv) or _is_tracked_listing(argv), (128, ""))
-        with mock.patch.object(gitutil, "_run", fake):
+        with fake.patch():
             check_result, _ = self.run_op(["check", "--full"], self.root / "apps/web")
             context_result, _ = self.run_op(["context", "REQ-010"], self.root / "apps/web")
         self.assertEqual(fake.hits, 0)
@@ -232,7 +254,7 @@ class MemberPathListingFailureTests(ConfigListingFailureTests):
                 for name, outcome in outcomes.items():
                     with self.subTest(argv=argv, read=read, outcome=name):
                         fake = _FailingRun(predicate, outcome)
-                        with mock.patch.object(gitutil, "_run", fake):
+                        with fake.patch():
                             result, code = self.run_op(argv, self.root / cwd if cwd else None)
                         self.assertGreater(fake.hits, 0)
                         self.assert_single_stopped(argv, result, code)
@@ -245,7 +267,7 @@ class MemberPathListingFailureTests(ConfigListingFailureTests):
         ):
             with self.subTest(read=read):
                 fake = _FailingRun(predicate, (0, output))
-                with mock.patch.object(gitutil, "_run", fake):
+                with fake.patch():
                     result, code = self.run_op(["doctor", "--all-workspaces"])
                 self.assertGreater(fake.hits, 0)
                 self.assert_stopped(["doctor", "--all-workspaces"], result, code)
@@ -261,7 +283,7 @@ class MemberPathListingFailureTests(ConfigListingFailureTests):
         for predicate in (_is_submodule_listing, _is_worktree_listing, _is_tracked_listing):
             with self.subTest(read=predicate.__name__):
                 fake = _FailingRun(predicate, (128, ""))
-                with mock.patch.object(gitutil, "_run", fake):
+                with fake.patch():
                     status = compat_mod._to_multi_workspace_status(str(self.root), self.env)
                 self.assertGreater(fake.hits, 0)
                 self.assertEqual(status, "blocked")
@@ -396,7 +418,7 @@ class UnbornHeadTests(unittest.TestCase):
 
     def test_reference_listing_failure_is_a_failure(self):
         fake = _FailingRun(lambda argv: "for-each-ref" in argv, (128, ""))
-        with mock.patch.object(gitutil, "_run", fake):
+        with fake.patch():
             result, code = self.doctor()
         self.assertGreater(fake.hits, 0)
         self.assertEqual(result["diagnostics"], [MULTI_GIT])
