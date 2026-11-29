@@ -52,7 +52,7 @@ bitz context <spec-or-statement-id>...
 
 強い関係の一部を解決できない場合は、一部が欠けたコンテキスト一式を成功の結果として返さない。ただし、[関係・トレースモデル](../02_仕様文書モデル/04_関係・トレースモデル.md) §6.3が
 検査しないとする複合ワークスペースの他のワークスペースの文書の関係（参照先の不在など）は、この判定に含めない。§6.3の閉包の文書の検査の範囲は、目的によらず同じとする。
-状態の検査（`CTX-STATE-*`、`CTX-TASK-DEPENDENCY-001`）と強い関係の検査（`CTX-RELATION-TYPE-001`、`SPEC-RELATION-MISSING-001`、循環の診断）は、
+状態の検査（`CTX-STATE-*`、`CTX-TASK-DEPENDENCY-001`）と強い関係の検査（`CTX-RELATION-TYPE-001`、`SPEC-RELATION-MISSING-001`、`SPEC-MULTI-DIRECTION-001`、循環の診断）は、
 一方が非成功でも他方を行い、独立した元の原因として両方の診断を返す（[診断レジストリ](../00_共通契約/05_診断レジストリ.md)）。状態が`accepted`でないADRへの`requires`は、状態の検査ではなく
 型制約で扱う（[関係・トレースモデル §4](../02_仕様文書モデル/04_関係・トレースモデル.md#4-型制約)）。
 ADRを起点にできるのは、目的が`interpret`のときだけである。ADRに目的`implement`または`verify`を指定した場合は、
@@ -335,6 +335,7 @@ YAMLへ直列化し直さない。`bodyText`は、`- bodyText:`の行と空行1�
 | `CTX-ROOT-MISSING-001` | `failed` | 起点のIDが存在しない |
 | `SPEC-RELATION-MISSING-001` | `failed` | 存在するワークスペースの中に、強い関係の参照先が存在しない |
 | `CTX-RELATION-TYPE-001` | `failed` | 関係型が不正 |
+| `SPEC-MULTI-DIRECTION-001` | `failed` | 複合ワークスペースで、閉包の強い関係のエッジが向きに反する（[複合ワークスペース仕様 §4.2](../02_仕様文書モデル/05_複合ワークスペース仕様.md#42-横断する参照の向き)） |
 | `SPEC-RELATION-ADVISORY-MISSING-001` | `passed_with_warnings` | 閉包の文書（[関係・トレースモデル](../02_仕様文書モデル/04_関係・トレースモデル.md) §6.3が検査する範囲）が宣言する`related`の参照先が存在しない。コンテキストを失敗させず、通過状態の結果と、関係・状態・依存の診断による非成功の結果に加える。上限、提示、ハッシュ値の不一致で止まる結果には加えない |
 | `CTX-CYCLE-001` | `failed` | 禁止された循環がある |
 | `CTX-TASK-DEPENDENCY-001` | `blocked` | 先行するTASKが完了していない |

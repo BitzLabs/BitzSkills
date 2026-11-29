@@ -266,6 +266,7 @@ UTF-8として復号できないパスも、どの逆索引にも該当しない
 | `CTX-RELATION-TYPE-001` | `failed` | 存在する参照元と参照先の型の組が不適合 |
 | `SPEC-PATH-INVALID-001` | `failed`／警告 | パスが不正。状態`draft`の予定だけ警告 |
 | `SPEC-TEST-COVERAGE-001` | `failed` | `covers`が不正 |
+| `SPEC-MULTI-DIRECTION-001` | `failed` | 複合ワークスペースで、ワークスペースをまたぐ強い関係または`covers`が向きに反する（[複合ワークスペース仕様 §4.2](../02_仕様文書モデル/05_複合ワークスペース仕様.md#42-横断する参照の向き)） |
 | `SPEC-GIT-CHANGES-001` | `blocked` | 単一ワークスペースで、変更集合または入れ子の判定に使う設定のパスの一覧をGitから求められない（§5） |
 | `SPEC-GIT-BASE-001` | `blocked` | 単一ワークスペースで、基準版の仕様文書の一覧または内容をGitから読めない（§5） |
 | `SPEC-SAFETY-APPROVED-001` | `failed` | `approved`のREQまたはTECHの状態を戻さず意味を変更（途中のコミットの扱いは文書・フロントマター・状態仕様 §8.1） |
