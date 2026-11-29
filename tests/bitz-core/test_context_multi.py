@@ -180,8 +180,11 @@ class RefinementProjectionAcrossWorkspacesTests(unittest.TestCase):
 
 
 class NonAcceptedAdrAcrossWorkspacesTests(unittest.TestCase):
-    """他のメンバーの文書が状態`accepted`でないADRを`requires`する場合も、閉包を構成する`requires`の辺の型制約として
-    `CTX-RELATION-TYPE-001`を返す（関係・トレースモデル §4・§6.3、複合ワークスペース仕様 §6）。発生元は関係を宣言した文書。"""
+    """他のワークスペースの文書が状態`accepted`でないADRを`requires`する場合も、閉包を構成する`requires`の辺の型制約として
+    `CTX-RELATION-TYPE-001`を返す（関係・トレースモデル §4・§6.3、複合ワークスペース仕様 §6）。発生元は関係を宣言した文書。
+
+    ワークスペースをまたぐ参照は、メンバーからルートワークスペースへ、またはルートワークスペースのTASKの`requires`からメンバーのTASKへの
+    向きに限る（複合ワークスペース仕様 §4.2）。"""
 
     def test_other_member_requires_to_proposed_adr_fails(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -191,11 +194,10 @@ class NonAcceptedAdrAcrossWorkspacesTests(unittest.TestCase):
             _write(root, "apps/web/.spec/bitz.yaml", MEMBER_YAML.format(wid="web"))
             _write(root, "services/api/.spec/bitz.yaml", MEMBER_YAML.format(wid="api"))
             _write(root, "apps/web/.spec/requirements/REQ-001.md",
-                   _req("REQ-001").replace("status: approved\n", "status: approved\nrelations:\n  requires: [api::TECH-020]\n"))
-            _write(root, "services/api/.spec/technical/TECH-020.md",
+                   _req("REQ-001").replace("status: approved\n", "status: approved\nrelations:\n  requires: [platform::TECH-020]\n"))
+            _write(root, ".spec/technical/TECH-020.md",
                    "---\nid: TECH-020\ntitle: TECH\nstatus: approved\nrelations:\n  requires: [ADR-001]\n---\n\n# TECH-020 TECH\n\n## Context\n\n本文。\n")
-            _write(root, "services/api/.spec/decisions/ADR-001.md",
-                   "---\nid: ADR-001\ntitle: 判断\nstatus: proposed\n---\n\n# ADR-001 判断\n\n## Context\n\n背景。\n\n## Decision\n\n決定。\n\n## Consequences\n\n帰結。\n")
+            _write(root, ".spec/decisions/ADR-001.md", _adr("ADR-001"))
             _git(root, "add", "-A")
             _git(root, "commit", "-q", "-m", "base")
             result, exit_code = _run_context(root / "apps/web", "REQ-001", purpose="implement")
@@ -203,35 +205,45 @@ class NonAcceptedAdrAcrossWorkspacesTests(unittest.TestCase):
             self.assertEqual(
                 [(d["code"], d["source"]["workspaceId"], d["source"]["path"], d["source"].get("key"), d.get("evidence"))
                  for d in result["diagnostics"]],
-                [("CTX-RELATION-TYPE-001", "api", ".spec/technical/TECH-020.md", "relations.requires", "ADR-001")],
+                [("CTX-RELATION-TYPE-001", "platform", ".spec/technical/TECH-020.md", "relations.requires", "ADR-001")],
             )
 
     def test_document_reached_by_two_ids_reports_the_edge_once(self):
-        # web の REQ-002 は、REQ-001 から非修飾で、api の TECH-020 から`web::REQ-002`で到達する。同じ辺 REQ-002 -> ADR-002 の
+        # web の TASK-002 は、TASK-001 から非修飾で、ルートワークスペースの TASK-020 から`web::TASK-002`で到達する。同じ辺 TASK-002 -> ADR-002 の
         # 型制約の診断は1件だけ返す（同じ原因から同義の診断を複数生成しない）。
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             _init_repo(root)
-            _write(root, ".spec/bitz.yaml", ROOT_YAML + "multiWorkspace:\n  members:\n    - id: web\n      path: apps/web\n    - id: api\n      path: services/api\n")
+            _write(root, ".spec/bitz.yaml", ROOT_YAML + "multiWorkspace:\n  members:\n    - id: web\n      path: apps/web\n")
             _write(root, "apps/web/.spec/bitz.yaml", MEMBER_YAML.format(wid="web"))
-            _write(root, "services/api/.spec/bitz.yaml", MEMBER_YAML.format(wid="api"))
-            _write(root, "apps/web/.spec/requirements/REQ-001.md",
-                   _req("REQ-001").replace("status: approved\n", "status: approved\nrelations:\n  requires: [api::TECH-020, REQ-002]\n"))
-            _write(root, "apps/web/.spec/requirements/REQ-002.md",
-                   _req("REQ-002").replace("status: approved\n", "status: approved\nrelations:\n  requires: [ADR-002]\n"))
-            _write(root, "apps/web/.spec/decisions/ADR-002.md",
-                   "---\nid: ADR-002\ntitle: 判断\nstatus: proposed\n---\n\n# ADR-002 判断\n\n## Context\n\n背景。\n\n## Decision\n\n決定。\n\n## Consequences\n\n帰結。\n")
-            _write(root, "services/api/.spec/technical/TECH-020.md",
-                   "---\nid: TECH-020\ntitle: TECH\nstatus: approved\nrelations:\n  requires: [web::REQ-002]\n---\n\n# TECH-020 TECH\n\n## Context\n\n本文。\n")
+            _write(root, ".spec/requirements/REQ-001.md", _req("REQ-001"))
+            _write(root, "apps/web/.spec/tasks/TASK-001.md",
+                   _task("TASK-001", "open", "platform::REQ-001:AC-01", ["platform::TASK-020", "TASK-002"]))
+            _write(root, "apps/web/.spec/tasks/TASK-002.md", _task("TASK-002", "done", "platform::REQ-001:AC-01", ["ADR-002"]))
+            _write(root, "apps/web/.spec/decisions/ADR-002.md", _adr("ADR-002"))
+            _write(root, ".spec/tasks/TASK-020.md", _task("TASK-020", "done", "REQ-001:AC-01", ["web::TASK-002"]))
             _git(root, "add", "-A")
             _git(root, "commit", "-q", "-m", "base")
-            result, exit_code = _run_context(root / "apps/web", "REQ-001", purpose="implement")
+            result, exit_code = _run_context(root / "apps/web", "TASK-001", purpose="implement")
             self.assertEqual(
                 [(d["code"], d["source"]["workspaceId"], d["source"]["path"]) for d in result["diagnostics"]],
-                [("CTX-RELATION-TYPE-001", "web", ".spec/requirements/REQ-002.md")],
+                [("CTX-RELATION-TYPE-001", "web", ".spec/tasks/TASK-002.md")],
             )
             self.assertEqual(result["resolution"]["unresolvedStrongRelations"], 1)
 
+
+def _adr(doc_id: str) -> str:
+    return (
+        f"---\nid: {doc_id}\ntitle: 判断\nstatus: proposed\n---\n\n# {doc_id} 判断\n\n"
+        "## Context\n\n背景。\n\n## Decision\n\n決定。\n\n## Consequences\n\n帰結。\n"
+    )
+
+
+def _task(doc_id: str, status: str, addresses: str, requires: list[str]) -> str:
+    return (
+        f"---\nid: {doc_id}\ntitle: 作業\nstatus: {status}\nrelations:\n  addresses: [{addresses}]\n"
+        f"  requires: [{', '.join(requires)}]\n---\n\n# {doc_id} 作業\n\n## Objective\n\n作業する。\n"
+    )
 
 
 class DigestCommandMaterialsAcrossWorkspacesTests(unittest.TestCase):
@@ -239,17 +251,17 @@ class DigestCommandMaterialsAcrossWorkspacesTests(unittest.TestCase):
     `context --purpose verify`と`verify`で一致する（正規化仕様 §3、複合ワークスペース仕様の許可リスト）。"""
 
     def _repo(self, root: Path, *, web_argv: str, web_req_extra: str, api_tech: str) -> None:
+        # 他のワークスペースの文書（TECH-020）は、メンバーからの向きを満たすルートワークスペースに置く（複合ワークスペース仕様 §4.2）。
         _init_repo(root)
-        _write(root, ".spec/bitz.yaml", ROOT_YAML + "multiWorkspace:\n  members:\n    - id: web\n      path: apps/web\n    - id: api\n      path: services/api\n")
+        _write(root, ".spec/bitz.yaml", ROOT_YAML + "multiWorkspace:\n  members:\n    - id: web\n      path: apps/web\n"
+               + 'verify:\n  commands:\n    backend:\n      argv: ["/bin/true", "{tests}"]\n      cwd: .\n')
         _write(root, "apps/web/.spec/bitz.yaml", MEMBER_YAML.format(wid="web")
                + f'verify:\n  commands:\n    frontend:\n      argv: ["{web_argv}", "{{tests}}"]\n      cwd: .\n')
-        _write(root, "services/api/.spec/bitz.yaml", MEMBER_YAML.format(wid="api")
-               + 'verify:\n  commands:\n    backend:\n      argv: ["/bin/true", "{tests}"]\n      cwd: .\n')
         _write(root, "apps/web/.spec/requirements/REQ-001.md",
                _req("REQ-001").replace("status: approved\n", "status: approved\n" + web_req_extra))
         _write(root, "apps/web/tests/test_web.py", "def test_x():\n    assert True\n")
-        _write(root, "services/api/.spec/technical/TECH-020.md", api_tech)
-        _write(root, "services/api/tests/test_api.py", "def test_x():\n    assert True\n")
+        _write(root, ".spec/technical/TECH-020.md", api_tech)
+        _write(root, "tests/test_api.py", "def test_x():\n    assert True\n")
         _git(root, "add", "-A")
         _git(root, "commit", "-q", "-m", "base")
 
@@ -265,14 +277,14 @@ class DigestCommandMaterialsAcrossWorkspacesTests(unittest.TestCase):
                 + "---\n\n# TECH-020 TECH\n\n## Context\n\n本文。\n")
 
     def test_both_operations_agree_and_the_document_default_is_in_the_digest(self):
-        web_extra = ("relations:\n  requires: [api::TECH-020]\nverify: frontend\n"
+        web_extra = ("relations:\n  requires: [platform::TECH-020]\nverify: frontend\n"
                      "tests:\n  - path: tests/test_web.py\n    covers: [REQ-001:AC-01]\n")
         cases = {
             # (a) web の文書の`verify`で`frontend`を解決する
             "document-default": self._api_tech(""),
-            # (b) api のテスト対応の`command`が未定義
+            # (b) platform のテスト対応の`command`が未定義
             "undefined-command": self._api_tech("tests:\n  - path: tests/test_api.py\n    covers: [TECH-020]\n    command: nope\n"),
-            # (c) api の文書の`verify`が、web にだけ定義のある名前
+            # (c) platform の文書の`verify`が、web にだけ定義のある名前
             "other-member-name": self._api_tech("tests:\n  - path: tests/test_api.py\n    covers: [TECH-020]\n", "verify: frontend\n"),
         }
         for name, api_tech in cases.items():
@@ -282,13 +294,13 @@ class DigestCommandMaterialsAcrossWorkspacesTests(unittest.TestCase):
                 ctx_digest, verify_digest = self._digests(root)
                 self.assertIsNotNone(ctx_digest)
                 self.assertEqual(ctx_digest, verify_digest)
-        # (c) のコマンド名は、所有ワークスペース（api）の設定だけで解決し、web の設定では解決しない（正規化仕様 §3）。
+        # (c) のコマンド名は、所有ワークスペース（platform）の設定だけで解決し、web の設定では解決しない（正規化仕様 §3）。
         from bitz.document import DocEntry
         entry = DocEntry.__new__(DocEntry)
         entry.frontmatter = {"verify": "frontend", "tests": [{"path": "tests/test_api.py", "covers": ["TECH-020"]}]}
         defined = {("web", "frontend"): {"argv": ["/bin/true", "{tests}"], "cwd": "."}}
         materials = context_mod.digest_command_materials(
-            ["api::TECH-020"], {"api::TECH-020": entry}, lambda d: "api",
+            ["platform::TECH-020"], {"platform::TECH-020": entry}, lambda d: "platform",
             lambda wid, name: defined.get((wid, name)), lambda wid: 300,
         )
         self.assertEqual(materials, ([], []))
@@ -305,8 +317,8 @@ class DigestCommandMaterialsAcrossWorkspacesTests(unittest.TestCase):
 
 
 class TaskAddressingQualifiedTechTests(unittest.TestCase):
-    """TASKが他のメンバーの規範文のないTECHを修飾IDで`addresses`する場合も、規範文と取り違えず、そのTECHの文書単位のテスト割当てを
-    所有ワークスペースのコマンドで作る。"""
+    """TASKが他のワークスペース（ルートワークスペース）の規範文のないTECHを修飾IDで`addresses`する場合も、規範文と取り違えず、
+    そのTECHの文書単位のテスト割当てを所有ワークスペースのコマンドで作る。"""
 
     def test_qualified_tech_without_statements_is_a_document_unit_binding(self):
         from bitz import verify as verify_mod
@@ -314,28 +326,27 @@ class TaskAddressingQualifiedTechTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             _init_repo(root)
-            _write(root, ".spec/bitz.yaml", ROOT_YAML + "multiWorkspace:\n  members:\n    - id: web\n      path: apps/web\n    - id: api\n      path: services/api\n")
-            _write(root, "apps/web/.spec/bitz.yaml", MEMBER_YAML.format(wid="web"))
-            _write(root, "services/api/.spec/bitz.yaml", MEMBER_YAML.format(wid="api")
+            _write(root, ".spec/bitz.yaml", ROOT_YAML + "multiWorkspace:\n  members:\n    - id: web\n      path: apps/web\n"
                    + 'verify:\n  commands:\n    backend:\n      argv: ["/bin/true", "{tests}"]\n      cwd: .\n')
+            _write(root, "apps/web/.spec/bitz.yaml", MEMBER_YAML.format(wid="web"))
             _write(root, "apps/web/.spec/tasks/TASK-001.md",
-                   "---\nid: TASK-001\ntitle: 作業\nstatus: open\nrelations:\n  addresses: [api::TECH-020]\n---\n\n# TASK-001 作業\n\n## Objective\n\n作業する。\n")
-            _write(root, "services/api/.spec/technical/TECH-020.md",
+                   "---\nid: TASK-001\ntitle: 作業\nstatus: open\nrelations:\n  addresses: [platform::TECH-020]\n---\n\n# TASK-001 作業\n\n## Objective\n\n作業する。\n")
+            _write(root, ".spec/technical/TECH-020.md",
                    "---\nid: TECH-020\ntitle: TECH\nstatus: approved\ntests:\n  - path: tests/test_api.py\n    covers: [TECH-020]\n    command: backend\n"
                    "---\n\n# TECH-020 TECH\n\n## Context\n\n規範文を持たない。\n")
-            _write(root, "services/api/tests/test_api.py", "x\n")
+            _write(root, "tests/test_api.py", "x\n")
             _git(root, "add", "-A")
             _git(root, "commit", "-q", "-m", "base")
             result, exit_code = verify_mod.run(parse_argv(["verify", "web::TASK-001", "--format", "json"]), str(root), dict(os.environ))
             self.assertEqual((result["status"], exit_code), ("passed", 0), result)
             target = result["targetResults"][0]
             self.assertEqual(target["statements"], [])
-            self.assertEqual(target["bindingRefs"], ["api::backend"])
+            self.assertEqual(target["bindingRefs"], ["platform::backend"])
             # 目的`implement`と`verify`の`context`も、修飾IDを規範文と取り違えずに構成する。
             for purpose in ("implement", "verify"):
                 with self.subTest(purpose=purpose):
                     ctx, _ = _run_context(root, "web::TASK-001", purpose=purpose)
-                    self.assertIn("api::TECH-020", {d["id"] for d in ctx["documents"]}, ctx)
+                    self.assertIn("platform::TECH-020", {d["id"] for d in ctx["documents"]}, ctx)
                     self.assertEqual(ctx["constraintLedger"]["statements"], [])
 
     def test_unresolved_command_of_other_member_is_reported_with_its_owner(self):
@@ -344,24 +355,23 @@ class TaskAddressingQualifiedTechTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             _init_repo(root)
-            _write(root, ".spec/bitz.yaml", ROOT_YAML + "multiWorkspace:\n  members:\n    - id: web\n      path: apps/web\n    - id: api\n      path: services/api\n")
-            # web だけが backend を定義し、api には定義がない。
+            _write(root, ".spec/bitz.yaml", ROOT_YAML + "multiWorkspace:\n  members:\n    - id: web\n      path: apps/web\n")
+            # web だけが backend を定義し、ルートワークスペース（TECH-020の所有ワークスペース）には定義がない。
             _write(root, "apps/web/.spec/bitz.yaml", MEMBER_YAML.format(wid="web")
                    + 'verify:\n  commands:\n    backend:\n      argv: ["/bin/true", "{tests}"]\n      cwd: .\n')
-            _write(root, "services/api/.spec/bitz.yaml", MEMBER_YAML.format(wid="api"))
             _write(root, "apps/web/.spec/tasks/TASK-001.md",
-                   "---\nid: TASK-001\ntitle: 作業\nstatus: open\nrelations:\n  addresses: [api::TECH-020]\n---\n\n# TASK-001 作業\n\n## Objective\n\n作業する。\n")
-            _write(root, "services/api/.spec/technical/TECH-020.md",
+                   "---\nid: TASK-001\ntitle: 作業\nstatus: open\nrelations:\n  addresses: [platform::TECH-020]\n---\n\n# TASK-001 作業\n\n## Objective\n\n作業する。\n")
+            _write(root, ".spec/technical/TECH-020.md",
                    "---\nid: TECH-020\ntitle: TECH\nstatus: approved\ntests:\n  - path: tests/test_api.py\n    covers: [TECH-020]\n    command: backend\n"
                    "---\n\n# TECH-020 TECH\n\n## Context\n\n規範文を持たない。\n")
-            _write(root, "services/api/tests/test_api.py", "x\n")
+            _write(root, "tests/test_api.py", "x\n")
             _git(root, "add", "-A")
             _git(root, "commit", "-q", "-m", "base")
             result, exit_code = verify_mod.run(parse_argv(["verify", "web::TASK-001", "--format", "json"]), str(root), dict(os.environ))
             self.assertEqual((result["status"], exit_code), ("blocked", 2), result)
             diags = result["targetResults"][0]["diagnostics"]
             self.assertEqual([(d["code"], d["source"]["workspaceId"], d["source"]["path"]) for d in diags],
-                             [("SPEC-VERIFY-BLOCKED-001", "api", ".spec/technical/TECH-020.md")])
+                             [("SPEC-VERIFY-BLOCKED-001", "platform", ".spec/technical/TECH-020.md")])
 
 
 if __name__ == "__main__":
