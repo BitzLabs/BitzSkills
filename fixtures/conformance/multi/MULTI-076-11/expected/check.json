@@ -1,0 +1,130 @@
+{
+  "schemaVersion": "1.0",
+  "operation": "check",
+  "scope": "all-workspaces",
+  "status": "failed",
+  "multiWorkspace": {
+    "id": "platform",
+    "path": "."
+  },
+  "workspaces": [
+    {
+      "id": "platform",
+      "path": ".",
+      "status": "failed",
+      "checkedDocumentCount": 1,
+      "checkedStatementCount": 1,
+      "durationMs": 0,
+      "diagnostics": [
+        {
+          "code": "SPEC-MULTI-DIRECTION-001",
+          "severity": "error",
+          "resultStatus": "failed",
+          "summary": "ルートワークスペースからメンバーwebの規範文をフィールドcoversに指定できません",
+          "source": {
+            "kind": "file",
+            "workspaceId": "platform",
+            "path": ".spec/technical/TECH-006.md",
+            "key": "tests[0].covers"
+          },
+          "evidence": "web::REQ-101:AC-01",
+          "suggestedAction": "ワークスペースをまたぐ契約はルートワークスペースのREQまたはTECHに置き、メンバーの文書からrefinesまたはrequiresで参照してください"
+        }
+      ]
+    },
+    {
+      "id": "api",
+      "path": "services/api",
+      "status": "passed",
+      "checkedDocumentCount": 1,
+      "checkedStatementCount": 1,
+      "durationMs": 0,
+      "diagnostics": []
+    },
+    {
+      "id": "web",
+      "path": "apps/web",
+      "status": "failed",
+      "checkedDocumentCount": 5,
+      "checkedStatementCount": 5,
+      "durationMs": 0,
+      "diagnostics": [
+        {
+          "code": "SPEC-MULTI-DIRECTION-001",
+          "severity": "error",
+          "resultStatus": "failed",
+          "summary": "メンバーから別のメンバーapiの規範文をフィールドcoversに指定できません",
+          "source": {
+            "kind": "file",
+            "workspaceId": "web",
+            "path": ".spec/technical/TECH-041.md",
+            "key": "tests[0].covers"
+          },
+          "evidence": "api::REQ-201:AC-01",
+          "suggestedAction": "ワークスペースをまたぐ契約はルートワークスペースのREQまたはTECHに置き、メンバーの文書からrefinesまたはrequiresで参照してください"
+        },
+        {
+          "code": "SPEC-MULTI-DIRECTION-001",
+          "severity": "error",
+          "resultStatus": "failed",
+          "summary": "メンバーから別のメンバーapiへの関係型refinesは許可されません",
+          "source": {
+            "kind": "file",
+            "workspaceId": "web",
+            "path": ".spec/technical/TECH-042.md",
+            "key": "relations.refines"
+          },
+          "evidence": "api::REQ-201:AC-01",
+          "suggestedAction": "ワークスペースをまたぐ契約はルートワークスペースのREQまたはTECHに置き、メンバーの文書からrefinesまたはrequiresで参照してください"
+        },
+        {
+          "code": "SPEC-MULTI-DIRECTION-001",
+          "severity": "error",
+          "resultStatus": "failed",
+          "summary": "メンバーから別のメンバーapiの規範文をフィールドcoversに指定できません",
+          "source": {
+            "kind": "file",
+            "workspaceId": "web",
+            "path": ".spec/technical/TECH-042.md",
+            "key": "tests[0].covers"
+          },
+          "evidence": "api::REQ-201:AC-01",
+          "suggestedAction": "ワークスペースをまたぐ契約はルートワークスペースのREQまたはTECHに置き、メンバーの文書からrefinesまたはrequiresで参照してください"
+        },
+        {
+          "code": "SPEC-TEST-COVERAGE-001",
+          "severity": "error",
+          "resultStatus": "failed",
+          "summary": "フィールドcoversの参照先が存在しないか、対応できません",
+          "source": {
+            "kind": "file",
+            "workspaceId": "web",
+            "path": ".spec/technical/TECH-043.md",
+            "key": "tests[0].covers"
+          },
+          "evidence": "api::REQ-201:AC-99"
+        },
+        {
+          "code": "SPEC-TEST-COVERAGE-001",
+          "severity": "error",
+          "resultStatus": "failed",
+          "summary": "フィールドcoversの参照先が存在しないか、対応できません",
+          "source": {
+            "kind": "file",
+            "workspaceId": "web",
+            "path": ".spec/technical/TECH-044.md",
+            "key": "tests[0].covers"
+          },
+          "evidence": "api::REQ-201"
+        }
+      ]
+    }
+  ],
+  "revision": {
+    "base": "0000000000000000000000000000000000000000",
+    "commit": "0000000000000000000000000000000000000000",
+    "dirty": false
+  },
+  "durationMs": 0,
+  "diagnostics": []
+}

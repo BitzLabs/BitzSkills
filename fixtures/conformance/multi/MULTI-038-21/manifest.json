@@ -1,6 +1,6 @@
 {
   "fixtureId": "MULTI-038-21",
-  "description": "状態draftの他のメンバーの文書が起点を修飾してrefinesするとき、advisoryとして含める",
+  "description": "状態draftの他のワークスペースの文書が起点を修飾してrefinesするとき、advisoryとして含める",
   "setup": {
     "git": true,
     "baseCommit": {
@@ -16,7 +16,7 @@
     "cwd": ".",
     "argv": [
       "context",
-      "web::REQ-001",
+      "platform::REQ-001",
       "--purpose",
       "interpret",
       "--format",

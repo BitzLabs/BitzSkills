@@ -4,13 +4,13 @@
   "status": "passed",
   "purpose": "implement",
   "workspace": {
-    "id": "web",
-    "path": "apps/web"
+    "id": "platform",
+    "path": "."
   },
   "roots": [
-    "web::REQ-001"
+    "platform::REQ-001"
   ],
-  "contextDigest": "sha256:d120a5a7a7c104c21f183cdb2196353b055539963a8406a105f1a7e23cd264d9",
+  "contextDigest": "sha256:31ca3fa174abf22198e120e653310fc47f8ea721be949216b859c67b7d4b3732",
   "revision": {
     "commit": "0000000000000000000000000000000000000000",
     "dirty": false
@@ -21,8 +21,8 @@
     "unresolvedStrongRelations": 0,
     "workspaces": [
       {
-        "id": "web",
-        "path": "apps/web"
+        "id": "platform",
+        "path": "."
       },
       {
         "id": "api",
@@ -33,7 +33,7 @@
       {
         "relation": "addresses",
         "source": "api::TASK-009",
-        "target": "web::REQ-001:AC-01"
+        "target": "platform::REQ-001:AC-01"
       }
     ]
   },
@@ -43,7 +43,7 @@
   },
   "documents": [
     {
-      "id": "web::REQ-001",
+      "id": "platform::REQ-001",
       "kind": "requirement",
       "status": "approved",
       "role": "root",
@@ -52,19 +52,19 @@
       "reachedBy": [
         "root"
       ],
-      "workspaceId": "web",
+      "workspaceId": "platform",
       "statementRefs": [
-        "web::REQ-001:AC-01"
+        "platform::REQ-001:AC-01"
       ],
       "frontmatter": {
-        "id": "web::REQ-001",
+        "id": "platform::REQ-001",
         "title": "認証の基準",
         "status": "approved",
         "tests": [
           {
             "path": "tests/test_login.py",
             "covers": [
-              "web::REQ-001:AC-01"
+              "platform::REQ-001:AC-01"
             ],
             "command": "frontend"
           }
@@ -91,7 +91,7 @@
         "status": "open",
         "relations": {
           "addresses": [
-            "web::REQ-001:AC-01"
+            "platform::REQ-001:AC-01"
           ]
         },
         "changes": [
@@ -105,8 +105,8 @@
   "constraintLedger": {
     "statements": [
       {
-        "id": "web::REQ-001:AC-01",
-        "documentId": "web::REQ-001",
+        "id": "platform::REQ-001:AC-01",
+        "documentId": "platform::REQ-001",
         "documentRole": "root",
         "modality": "MUST",
         "reason": null,
@@ -124,13 +124,13 @@
   "coverage": {
     "must": {
       "total": [
-        "web::REQ-001:AC-01"
+        "platform::REQ-001:AC-01"
       ],
       "addressed": [
-        "web::REQ-001:AC-01"
+        "platform::REQ-001:AC-01"
       ],
       "tested": [
-        "web::REQ-001:AC-01"
+        "platform::REQ-001:AC-01"
       ],
       "unaddressed": [],
       "untested": []

@@ -1,0 +1,32 @@
+{
+  "fixtureId": "MULTI-076-15",
+  "description": "verifyは、ルートワークスペースの文書のテスト対応がメンバーの規範文をcoversするときSPEC-MULTI-DIRECTION-001を返す",
+  "setup": {
+    "git": true,
+    "baseCommit": {
+      "message": "base",
+      "paths": [
+        "."
+      ]
+    },
+    "operations": []
+  },
+  "invocation": {
+    "runner": "bitz",
+    "cwd": ".",
+    "argv": [
+      "verify",
+      "platform::TECH-006",
+      "--format",
+      "json"
+    ],
+    "env": {}
+  },
+  "expect": {
+    "status": "failed",
+    "exitCode": 1,
+    "stdout": "json",
+    "resultFile": "expected/verify.json",
+    "reportFileCount": 0
+  }
+}

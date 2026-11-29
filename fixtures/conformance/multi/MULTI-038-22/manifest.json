@@ -1,6 +1,6 @@
 {
   "fixtureId": "MULTI-038-22",
-  "description": "他のメンバーの状態openのTASKが起点の規範文をaddressesするとき、implementの閉包に含めて対応済みにする",
+  "description": "他のワークスペースの状態openのTASKが起点の規範文をaddressesするとき、implementの閉包に含めて対応済みにする",
   "setup": {
     "git": true,
     "baseCommit": {
@@ -16,7 +16,7 @@
     "cwd": ".",
     "argv": [
       "context",
-      "web::REQ-001",
+      "platform::REQ-001",
       "--purpose",
       "implement",
       "--format",

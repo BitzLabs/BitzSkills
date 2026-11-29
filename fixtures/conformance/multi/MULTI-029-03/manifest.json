@@ -1,6 +1,6 @@
 {
   "fixtureId": "MULTI-029-03",
-  "description": "メンバー内の引数なしの`check`が、他のメンバーの閉包と直接の逆参照を所有ワークスペースの名前で診断する",
+  "description": "メンバー内の引数なしの`check`が、他のワークスペースの閉包と直接の逆参照を所有ワークスペースの名前で診断する",
   "setup": {
     "git": true,
     "baseCommit": {
@@ -12,8 +12,8 @@
     "operations": [
       {
         "op": "update",
-        "path": "apps/web/.spec/technical/TECH-030.md",
-        "source": "changes/TECH-030.md"
+        "path": "apps/web/.spec/tasks/TASK-030.md",
+        "source": "changes/TASK-030.md"
       }
     ]
   },

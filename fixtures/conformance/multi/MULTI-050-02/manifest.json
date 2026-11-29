@@ -1,6 +1,6 @@
 {
   "fixtureId": "MULTI-050-02",
-  "description": "閉包に入った他のメンバーの中だけで閉じる循環を、contextはCTX-CYCLE-001で報告して失敗する",
+  "description": "閉包に入った他のワークスペースの中だけで閉じる循環を、contextはCTX-CYCLE-001で報告して失敗する",
   "setup": {
     "git": true,
     "baseCommit": {
@@ -13,7 +13,7 @@
   },
   "invocation": {
     "runner": "bitz",
-    "cwd": ".",
+    "cwd": "apps/web",
     "argv": [
       "context",
       "REQ-040",

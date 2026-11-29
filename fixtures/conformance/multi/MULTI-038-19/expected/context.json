@@ -4,13 +4,13 @@
   "status": "passed",
   "purpose": "interpret",
   "workspace": {
-    "id": "web",
-    "path": "apps/web"
+    "id": "platform",
+    "path": "."
   },
   "roots": [
-    "web::REQ-001"
+    "platform::REQ-001"
   ],
-  "contextDigest": "sha256:93226109ff536cd46e0c0608f8b10dee96c021008b8d988c6e17999f5e5ea739",
+  "contextDigest": "sha256:1c4fedee3045a10607ad37a4ecc1aceaff6fe300b84a9d7b916f317fb1859456",
   "revision": {
     "commit": "0000000000000000000000000000000000000000",
     "dirty": false
@@ -21,8 +21,8 @@
     "unresolvedStrongRelations": 0,
     "workspaces": [
       {
-        "id": "web",
-        "path": "apps/web"
+        "id": "platform",
+        "path": "."
       },
       {
         "id": "api",
@@ -33,7 +33,7 @@
       {
         "relation": "supersedes",
         "source": "api::REQ-009",
-        "target": "web::REQ-001"
+        "target": "platform::REQ-001"
       }
     ]
   },
@@ -43,7 +43,7 @@
   },
   "documents": [
     {
-      "id": "web::REQ-001",
+      "id": "platform::REQ-001",
       "kind": "requirement",
       "status": "approved",
       "role": "advisory",
@@ -52,7 +52,7 @@
       "reachedBy": [
         "root"
       ],
-      "workspaceId": "web",
+      "workspaceId": "platform",
       "expandable": true,
       "untrustedText": true
     },

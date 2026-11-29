@@ -8,7 +8,7 @@
     "path": "."
   },
   "roots": [
-    "platform::REQ-030"
+    "platform::TASK-030"
   ],
   "contextDigest": null,
   "revision": {
@@ -69,7 +69,7 @@
       "source": {
         "kind": "file",
         "workspaceId": "api",
-        "path": ".spec/requirements/REQ-130.md",
+        "path": ".spec/tasks/TASK-130.md",
         "key": "relations.requires"
       }
     },
@@ -81,7 +81,7 @@
       "source": {
         "kind": "file",
         "workspaceId": "platform",
-        "path": ".spec/requirements/REQ-030.md",
+        "path": ".spec/tasks/TASK-030.md",
         "key": "relations.requires"
       }
     }

@@ -4,11 +4,11 @@
   "status": "failed",
   "purpose": "interpret",
   "workspace": {
-    "id": "platform",
-    "path": "."
+    "id": "web",
+    "path": "apps/web"
   },
   "roots": [
-    "platform::REQ-040"
+    "web::REQ-040"
   ],
   "contextDigest": null,
   "revision": {
@@ -21,8 +21,8 @@
     "unresolvedStrongRelations": 0,
     "workspaces": [
       {
-        "id": "platform",
-        "path": "."
+        "id": "web",
+        "path": "apps/web"
       }
     ],
     "crossWorkspaceEdges": []
@@ -68,7 +68,7 @@
       "summary": "関係型requiresに禁止された循環があります",
       "source": {
         "kind": "file",
-        "workspaceId": "api",
+        "workspaceId": "platform",
         "path": ".spec/requirements/REQ-140.md",
         "key": "relations.requires"
       }
@@ -80,7 +80,7 @@
       "summary": "関係型requiresに禁止された循環があります",
       "source": {
         "kind": "file",
-        "workspaceId": "api",
+        "workspaceId": "platform",
         "path": ".spec/requirements/REQ-141.md",
         "key": "relations.requires"
       }

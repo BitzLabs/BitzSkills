@@ -13,16 +13,22 @@
 
 | fixture | 操作と実行ディレクトリ | 原因と期待 |
 |---|---|---|
-| `MULTI-050-01` | `context REQ-030 --purpose interpret`、`.` | `platform::REQ-030`と`api::REQ-130`が互いを`requires`する。`CTX-CYCLE-001`を宣言元ごとに2件（`api`、`platform`の順） |
-| `MULTI-050-02` | `context REQ-040 --purpose interpret`、`.` | 他のメンバー`api`の中だけで閉じる循環（`REQ-140`と`REQ-141`）が閉包に入る。`CTX-CYCLE-001`が2件（`api`）、`contextDigest: null` |
-| `MULTI-050-03` | `verify REQ-040`、`.` | 同じ入力。検証対象の`diagnostics`に`CTX-CYCLE-001`が2件 |
-| `MULTI-050-04` | `context REQ-050 --purpose interpret --detail compact`、`.` | 対照: 他のメンバーの文書の参照切れ（存在しない`REQ-999`）は検査しないので成功する |
-| `MULTI-050-05` | `context REQ-060 --purpose interpret`、`.` | 3つのワークスペースをまたぐ循環。`CTX-CYCLE-001`が3件（`api`、`platform`、`web`の順） |
+| `MULTI-050-01` | `context TASK-030 --purpose interpret`、`.` | ルートの`platform::TASK-030`とメンバーの`api::TASK-130`が互いを`requires`する。`CTX-CYCLE-001`を宣言元ごとに2件（`api`、`platform`の順） |
+| `MULTI-050-02` | `context REQ-040 --purpose interpret`、`apps/web` | 他のワークスペース（ルート`platform`）の中だけで閉じる循環（`REQ-140`と`REQ-141`）が閉包に入る。`CTX-CYCLE-001`が2件（`platform`）、`contextDigest: null` |
+| `MULTI-050-03` | `verify REQ-040`、`apps/web` | 同じ入力。検証対象の`diagnostics`に`CTX-CYCLE-001`が2件 |
+| `MULTI-050-04` | `context REQ-050 --purpose interpret --detail compact`、`apps/web` | 対照: 他のワークスペース（ルート）の文書の参照切れ（存在しない`REQ-999`）は検査しないので成功する |
+| `MULTI-050-05` | `context TASK-060 --purpose interpret`、`.` | 3つのワークスペースをまたぐTASKの`requires`の循環（`platform::TASK-060`→`api::TASK-160`→`platform::TASK-061`→`web::TASK-260`→`platform::TASK-060`）。`CTX-CYCLE-001`が4件（`api`、`platform`の2件、`web`の順） |
 | `MULTI-050-06` | `context REQ-001 --purpose interpret --detail compact`、`.` | 対照: 他のメンバーの循環が閉包の外にあれば報告しない |
-| `MULTI-050-07` | `context REQ-050 --purpose interpret --detail compact`、`.` | 対照: `MULTI-050-04`に加えて、`api::REQ-150`が不在の`web::REQ-404`も`requires`する。解決できない横断のエッジは収録しない |
+| `MULTI-050-07` | `context REQ-050 --purpose interpret --detail compact`、`apps/web` | 対照: `MULTI-050-04`に加えて、`platform::REQ-150`が不在の`api::REQ-404`も`requires`する。解決できない横断のエッジは収録しない |
 
 基本のリポジトリは、ルート`platform`（`.`）、メンバー`web`（`apps/web`）と`api`（`services/api`）で、すべてコミットする。fixtureごとに必要な文書だけを置く。
-`platform`だけがテスト対応のコマンドを持つ。
+作業ワークスペース（起点を所有するワークスペース）だけがテスト対応のコマンドを持つ。
+
+2026-11-29に、ADR-073の向きの規則（複合ワークスペース仕様 §4.2）に合わせて入力を改めた。ワークスペースをまたぐ強い関係はメンバーからルートワークスペースへの
+向きだけを許し、ルートワークスペースからメンバーへはTASKの`requires`がTASKを指す場合だけを許す。向きを満たす参照だけから成るワークスペースをまたぐ循環は、
+ルートワークスペースのTASKとメンバーのTASKの`requires`の間でだけ生じる（同 §4.2）ので、`MULTI-050-01`と`05`はTASKの`requires`の循環にした。
+`MULTI-050-02`〜`04`、`07`は、起点をメンバー`web`に置き、閉包に入る他のワークスペースをルート`platform`にした（以前はルートの起点がメンバーを`requires`していた）。
+向きに反するエッジを介した循環を報告しないこと（`skip-edge`）は、`MULTI-076`の群が固定する。
 
 期待値の根拠は規範文と、このモジュールの参照計算だけである（Coreの出力は根拠にしない）。
 
@@ -58,71 +64,99 @@ from .schemas import schema_path
 HERE = Path(__file__).resolve().parent
 COMMIT = alias.COMMIT
 MEMBERS = [("web", "apps/web"), ("api", "services/api")]
-REQUEST = "platform"
-TEST_PATH = "tests/test_login.py"
+TEST_PATH = "apps/web/tests/test_login.py"
+WORKSPACE_PATHS = {"platform": ".", "web": "apps/web", "api": "services/api"}
 TEST_BYTES = alias.TEST_BYTES
 VERIFY_COMMANDS = 'verify:\n  commands:\n    frontend:\n      argv: ["/bin/true", "{tests}"]\n      cwd: .\n'
 REQ_DIR = ".spec/requirements"
+TASK_DIR = ".spec/tasks"
+
+
+def request_of(identifier):
+    """作業ワークスペース（起点を所有するワークスペース）のID。"""
+    return CASES[identifier]["root"].partition("::")[0]
+
+
+def directory_of(local):
+    return TASK_DIR if local.startswith("TASK-") else REQ_DIR
 REQ_TEXT = alias.REQ_TEXT
 
 # id: {op, cwd, argv, corpus, root, outcome, description}。`root`は起点の正規ID（修飾ID）、`outcome`は期待する状態。
+# 作業ワークスペース（`request`）は起点を所有するワークスペースで、`root`の修飾から決まる。
 CASES = {
-    "MULTI-050-01": dict(op="context", cwd=".", argv=["context", "REQ-030", "--purpose", "interpret"], corpus="cross", root="platform::REQ-030",
+    "MULTI-050-01": dict(op="context", cwd=".", argv=["context", "TASK-030", "--purpose", "interpret"], corpus="cross", root="platform::TASK-030",
                          outcome="failed",
                          description="ワークスペースをまたぐ循環では、contextは両方のワークスペースの辺のCTX-CYCLE-001を報告する"),
-    "MULTI-050-02": dict(op="context", cwd=".", argv=["context", "REQ-040", "--purpose", "interpret"], corpus="member-cycle", root="platform::REQ-040",
+    "MULTI-050-02": dict(op="context", cwd="apps/web", argv=["context", "REQ-040", "--purpose", "interpret"], corpus="member-cycle", root="web::REQ-040",
                          outcome="failed",
-                         description="閉包に入った他のメンバーの中だけで閉じる循環を、contextはCTX-CYCLE-001で報告して失敗する"),
-    "MULTI-050-03": dict(op="verify", cwd=".", argv=["verify", "REQ-040"], corpus="member-cycle", root="platform::REQ-040", outcome="failed",
-                         description="閉包に入った他のメンバーの中だけで閉じる循環を、verifyは検証対象のdiagnosticsにCTX-CYCLE-001で報告する"),
-    "MULTI-050-04": dict(op="context", cwd=".", argv=["context", "REQ-050", "--purpose", "interpret", "--detail", "compact"], corpus="member-missing",
-                         root="platform::REQ-050", outcome="passed",
-                         description="他のメンバーの文書の参照切れは検査しないので、contextは成功する"),
-    "MULTI-050-05": dict(op="context", cwd=".", argv=["context", "REQ-060", "--purpose", "interpret"], corpus="three-way", root="platform::REQ-060",
+                         description="閉包に入った他のワークスペースの中だけで閉じる循環を、contextはCTX-CYCLE-001で報告して失敗する"),
+    "MULTI-050-03": dict(op="verify", cwd="apps/web", argv=["verify", "REQ-040"], corpus="member-cycle", root="web::REQ-040", outcome="failed",
+                         description="閉包に入った他のワークスペースの中だけで閉じる循環を、verifyは検証対象のdiagnosticsにCTX-CYCLE-001で報告する"),
+    "MULTI-050-04": dict(op="context", cwd="apps/web", argv=["context", "REQ-050", "--purpose", "interpret", "--detail", "compact"], corpus="member-missing",
+                         root="web::REQ-050", outcome="passed",
+                         description="他のワークスペースの文書の参照切れは検査しないので、contextは成功する"),
+    "MULTI-050-05": dict(op="context", cwd=".", argv=["context", "TASK-060", "--purpose", "interpret"], corpus="three-way", root="platform::TASK-060",
                          outcome="failed",
                          description="3つのワークスペースをまたぐ循環では、contextは3つのワークスペースの辺のCTX-CYCLE-001を報告する"),
     "MULTI-050-06": dict(op="context", cwd=".", argv=["context", "REQ-001", "--purpose", "interpret", "--detail", "compact"], corpus="member-outside",
                          root="platform::REQ-001", outcome="passed",
                          description="他のメンバーの循環が閉包の外にあるとき、contextは報告せず成功する"),
-    "MULTI-050-07": dict(op="context", cwd=".", argv=["context", "REQ-050", "--purpose", "interpret", "--detail", "compact"],
-                         corpus="member-missing-cross", root="platform::REQ-050", outcome="passed",
-                         description="他のメンバーの文書が別のワークスペースの不在の文書をrequiresするとき、その横断のエッジは収録せずcontextは成功する"),
+    "MULTI-050-07": dict(op="context", cwd="apps/web", argv=["context", "REQ-050", "--purpose", "interpret", "--detail", "compact"],
+                         corpus="member-missing-cross", root="web::REQ-050", outcome="passed",
+                         description="他のワークスペースの文書が別のワークスペースの不在の文書をrequiresするとき、その横断のエッジは収録せずcontextは成功する"),
 }
 RESULT_FILES = alias.RESULT_FILES
 
 # --- 入力 -------------------------------------------------------------------------------
 
 # corpus: 文書の表。キーは(ワークスペース, ローカルID)、値は(題名, `requires`の宣言)。`tests`はテスト対応を持つ文書。
+# ローカルIDが`TASK-`で始まる文書は状態`open`のTASK、それ以外は`approved`のREQである。
 MISSING_CORPORA = ("member-missing", "member-missing-cross")
 DOCUMENTS = {
-    "cross": {("platform", "REQ-030"): ("起点側の循環の一方", ["api::REQ-130"]),
-              ("api", "REQ-130"): ("API側の循環の他方", ["platform::REQ-030"])},
-    "member-cycle": {("platform", "REQ-040"): ("起点側の基準", ["api::REQ-140"]),
-                     ("api", "REQ-140"): ("API側の循環の一方", ["REQ-141"]),
-                     ("api", "REQ-141"): ("API側の循環の他方", ["REQ-140"])},
-    "member-missing": {("platform", "REQ-050"): ("起点側の基準", ["api::REQ-150"]),
-                       ("api", "REQ-150"): ("API側の参照切れを持つ基準", ["REQ-999"])},
-    "three-way": {("platform", "REQ-060"): ("起点側の循環の一部", ["api::REQ-160"]),
-                  ("api", "REQ-160"): ("API側の循環の一部", ["web::REQ-260"]),
-                  ("web", "REQ-260"): ("Web側の循環の一部", ["platform::REQ-060"])},
-    "member-missing-cross": {("platform", "REQ-050"): ("起点側の基準", ["api::REQ-150"]),
-                            ("api", "REQ-150"): ("API側の参照切れを持つ基準", ["REQ-999", "web::REQ-404"])},
+    "cross": {("platform", "TASK-030"): ("起点側の循環の一方", ["api::TASK-130"]),
+              ("api", "TASK-130"): ("API側の循環の他方", ["platform::TASK-030"])},
+    "member-cycle": {("web", "REQ-040"): ("起点側の基準", ["platform::REQ-140"]),
+                     ("platform", "REQ-140"): ("共通の循環の一方", ["REQ-141"]),
+                     ("platform", "REQ-141"): ("共通の循環の他方", ["REQ-140"])},
+    "member-missing": {("web", "REQ-050"): ("起点側の基準", ["platform::REQ-150"]),
+                       ("platform", "REQ-150"): ("共通の参照切れを持つ基準", ["REQ-999"])},
+    "three-way": {("platform", "TASK-060"): ("起点側の循環の一部", ["api::TASK-160"]),
+                  ("api", "TASK-160"): ("API側の循環の一部", ["platform::TASK-061"]),
+                  ("platform", "TASK-061"): ("共通の循環の一部", ["web::TASK-260"]),
+                  ("web", "TASK-260"): ("Web側の循環の一部", ["platform::TASK-060"])},
+    "member-missing-cross": {("web", "REQ-050"): ("起点側の基準", ["platform::REQ-150"]),
+                            ("platform", "REQ-150"): ("共通の参照切れを持つ基準", ["REQ-999", "api::REQ-404"])},
     "member-outside": {("platform", "REQ-001"): ("起点側の基準", []),
                        ("api", "REQ-170"): ("閉包の外の循環の一方", ["REQ-171"]),
                        ("api", "REQ-171"): ("閉包の外の循環の他方", ["REQ-170"])},
 }
-TESTED = {"member-cycle": {("platform", "REQ-040")}}
+TESTED = {"member-cycle": {("web", "REQ-040")}}
 WORKSPACE_ROOT = {"platform": "", "api": "services/api/", "web": "apps/web/"}
 
 
+def task_document(local, title, requires):
+    """状態`open`のTASK（`requires`だけを宣言する）。(ファイルの全文, 正規化した本文)を返す。"""
+    head = f"---\nid: {local}\ntitle: {title}\nstatus: open\nrelations:\n  requires: [{', '.join(requires)}]\n---\n\n"
+    body = f"# {local} {title}\n\n## Objective\n\n{title}を行う。\n"
+    return head + body, body
+
+
+def document_text(local, title, requires, tests=False):
+    if local.startswith("TASK-"):
+        return task_document(local, title, requires)
+    return alias.requirement(local, title, requires, tests=tests)
+
+
 def corpus_files(corpus):
-    """fixtureの`repo/`の入力（パス→文字列）。"""
-    files = {multi_reference.ROOT_CONFIG_PATH: multi_reference.root_config(MEMBERS) + VERIFY_COMMANDS,
-             multi_reference.WEB_CONFIG_PATH: multi_reference.plain_config("web"),
+    """fixtureの`repo/`の入力（パス→文字列）。テスト対応のコマンドは、テスト対応を持つ`web`の文書の設定だけが定義する。"""
+    tested = TESTED.get(corpus, set())
+    files = {multi_reference.ROOT_CONFIG_PATH: multi_reference.root_config(MEMBERS),
+             multi_reference.WEB_CONFIG_PATH: (multi_reference.member_config("web", "frontend") if tested
+                                               else multi_reference.plain_config("web")),
              multi_reference.API_CONFIG_PATH: multi_reference.plain_config("api")}
     for (workspace, local), (title, requires) in DOCUMENTS[corpus].items():
-        tests = (workspace, local) in TESTED.get(corpus, set())
-        files[f"{WORKSPACE_ROOT[workspace]}{REQ_DIR}/{local}.md"] = alias.requirement(local, title, requires, tests=tests)[0]
+        tests = (workspace, local) in tested
+        files[f"{WORKSPACE_ROOT[workspace]}{directory_of(local)}/{local}.md"] = document_text(local, title, requires, tests=tests)[0]
     if TESTED.get(corpus):
         files[TEST_PATH] = TEST_BYTES.decode()
     return files
@@ -149,15 +183,15 @@ def reviewed_manifest(identifier):
 
 # 閉包に入ったどのワークスペースの文書が宣言する辺でも報告する。循環に参加する辺を宣言した文書を、(ワークスペースID, path)の辞書順に並べる。
 CYCLE_DECLARERS = {
-    "cross": [("api", "REQ-130"), ("platform", "REQ-030")],
-    "member-cycle": [("api", "REQ-140"), ("api", "REQ-141")],
-    "three-way": [("api", "REQ-160"), ("platform", "REQ-060"), ("web", "REQ-260")],
+    "cross": [("api", "TASK-130"), ("platform", "TASK-030")],
+    "member-cycle": [("platform", "REQ-140"), ("platform", "REQ-141")],
+    "three-way": [("api", "TASK-160"), ("platform", "TASK-060"), ("platform", "TASK-061"), ("web", "TASK-260")],
 }
 
 
 def cycle_diagnostic(workspace_id, local):
     return {"code": "CTX-CYCLE-001", "severity": "error", "resultStatus": "failed", "summary": alias.CYCLE_SUMMARY,
-            "source": {"kind": "file", "workspaceId": workspace_id, "path": f"{REQ_DIR}/{local}.md", "key": "relations.requires"}}
+            "source": {"kind": "file", "workspaceId": workspace_id, "path": f"{directory_of(local)}/{local}.md", "key": "relations.requires"}}
 
 
 def reviewed_diagnostics(identifier):
@@ -171,6 +205,11 @@ def purpose_of(identifier):
     return argv[argv.index("--purpose") + 1] if "--purpose" in argv else "verify"
 
 
+def workspace_of(identifier):
+    request = request_of(identifier)
+    return {"id": request, "path": WORKSPACE_PATHS[request]}
+
+
 def revision():
     return {"commit": COMMIT, "dirty": False}
 
@@ -180,10 +219,10 @@ def failed_context_result(identifier):
     case = CASES[identifier]
     return {
         "schemaVersion": "1.0", "operation": "context", "status": "failed", "purpose": purpose_of(identifier),
-        "workspace": {"id": REQUEST, "path": "."}, "roots": [case["root"]], "contextDigest": None,
+        "workspace": workspace_of(identifier), "roots": [case["root"]], "contextDigest": None,
         "revision": revision(),
         "resolution": {"complete": False, "documentCount": 0, "unresolvedStrongRelations": 0,
-                       "workspaces": [{"id": REQUEST, "path": "."}], "crossWorkspaceEdges": []},
+                       "workspaces": [workspace_of(identifier)], "crossWorkspaceEdges": []},
         "projection": {"detail": "standard", "expanded": []},
         "documents": [], "constraintLedger": {"statements": []},
         "coverage": {**alias.bucket(), "adjacent": []},
@@ -196,7 +235,7 @@ def failed_verify_result(identifier):
     case = CASES[identifier]
     return {
         "schemaVersion": "1.0", "operation": "verify", "status": "failed", "scope": "selected",
-        "workspace": {"id": REQUEST, "path": "."},
+        "workspace": workspace_of(identifier),
         "targetResults": [{"target": case["root"], "status": "failed", "contextDigest": None, "statements": [],
                            "bindingRefs": [], "diagnostics": reviewed_diagnostics(identifier)}],
         "revision": revision(), "commands": [], "durationMs": 0, "diagnostics": [],
@@ -208,16 +247,17 @@ def passed_context_result(identifier, context_digest):
     case = CASES[identifier]
     if case["corpus"] in MISSING_CORPORA:
         documents = [
-            alias.bundle_document("platform::REQ-050", "platform", "requirement", "root", f"{REQ_DIR}/REQ-050.md", ["root"], "reference"),
-            alias.bundle_document("api::REQ-150", "api", "requirement", "requirement", f"{REQ_DIR}/REQ-150.md",
-                                  ["requires:platform::REQ-050"], "reference"),
+            alias.bundle_document("web::REQ-050", "web", "requirement", "root", f"{REQ_DIR}/REQ-050.md", ["root"], "reference"),
+            alias.bundle_document("platform::REQ-150", "platform", "requirement", "requirement", f"{REQ_DIR}/REQ-150.md",
+                                  ["requires:web::REQ-050"], "reference"),
         ]
-        # `api::REQ-150`の参照切れ（`REQ-999`、`web::REQ-404`）は検査しないので、`unresolvedStrongRelations`は0、解決は完了とする
+        # `platform::REQ-150`の参照切れ（`REQ-999`、`api::REQ-404`）は検査しないので、`unresolvedStrongRelations`は0、解決は完了とする
         # （context §3: 関係・トレースモデル §6.3が検査しないとする他のワークスペースの文書の関係は、完全解決の判定に含めない）。
-        # 参照先を解決できない横断のエッジ（`api::REQ-150` → `web::REQ-404`）は、`crossWorkspaceEdges`に収録しない（複合ワークスペース仕様 §6）。
+        # 参照先を解決できない横断のエッジ（`platform::REQ-150` → `api::REQ-404`）は、`crossWorkspaceEdges`に収録しない（複合ワークスペース仕様 §6）。
+        # このエッジはルートからメンバーへの向きでもあるが、参照先が存在しないので向きの診断にもならない（複合ワークスペース仕様 §4.2の順位）。
         resolution = {"complete": True, "documentCount": 2, "unresolvedStrongRelations": 0,
-                      "workspaces": [{"id": "platform", "path": "."}, {"id": "api", "path": "services/api"}],
-                      "crossWorkspaceEdges": [{"relation": "requires", "source": "platform::REQ-050", "target": "api::REQ-150"}]}
+                      "workspaces": [{"id": "web", "path": "apps/web"}, {"id": "platform", "path": "."}],
+                      "crossWorkspaceEdges": [{"relation": "requires", "source": "web::REQ-050", "target": "platform::REQ-150"}]}
     elif case["corpus"] == "member-outside":
         documents = [alias.bundle_document("platform::REQ-001", "platform", "requirement", "root", f"{REQ_DIR}/REQ-001.md", ["root"], "reference")]
         resolution = {"complete": True, "documentCount": 1, "unresolvedStrongRelations": 0,
@@ -228,7 +268,7 @@ def passed_context_result(identifier, context_digest):
         document["status"] = "approved"
     return {
         "schemaVersion": "1.0", "operation": "context", "status": "passed", "purpose": purpose_of(identifier),
-        "workspace": {"id": REQUEST, "path": "."}, "roots": [case["root"]], "contextDigest": context_digest,
+        "workspace": workspace_of(identifier), "roots": [case["root"]], "contextDigest": context_digest,
         "revision": revision(), "resolution": resolution,
         "projection": {"detail": "compact", "expanded": []},
         "documents": documents, "constraintLedger": {"statements": []}, "coverage": {**alias.bucket(), "adjacent": []},
@@ -255,10 +295,10 @@ def reviewed_digest_input(identifier):
     corpus = CASES[identifier]["corpus"]
     if corpus in MISSING_CORPORA:
         existing = {f"{workspace}::{local}" for workspace, local in DOCUMENTS[corpus]}
-        documents = [_requirement_material("platform", "REQ-050", *DOCUMENTS[corpus][("platform", "REQ-050")], existing=existing),
-                     _requirement_material("api", "REQ-150", *DOCUMENTS[corpus][("api", "REQ-150")], existing=existing)]
-        edges = [{"relation": "requires", "source": "platform::REQ-050", "target": "api::REQ-150"}]
-        return alias._material_request(False, [("platform", "."), ("api", "services/api")], documents, edges, "platform::REQ-050")
+        documents = [_requirement_material("web", "REQ-050", *DOCUMENTS[corpus][("web", "REQ-050")], existing=existing),
+                     _requirement_material("platform", "REQ-150", *DOCUMENTS[corpus][("platform", "REQ-150")], existing=existing)]
+        edges = [{"relation": "requires", "source": "web::REQ-050", "target": "platform::REQ-150"}]
+        return alias._material_request(False, [("web", "apps/web"), ("platform", ".")], documents, edges, "web::REQ-050")
     if corpus == "member-outside":
         documents = [_requirement_material("platform", "REQ-001", *DOCUMENTS[corpus][("platform", "REQ-001")])]
         return alias._material_request(False, [("platform", ".")], documents, [], "platform::REQ-001")
@@ -312,7 +352,8 @@ def check_against_reference(identifier, repository, result):
         raise ValueError("この群は複合ワークスペースだけを扱います")
     root = case["root"]
     order, _, _ = alias.interpret_closure(documents, root, "interpret")
-    diagnostics = reference_diagnostics(documents, order, REQUEST)
+    request = request_of(identifier)
+    diagnostics = reference_diagnostics(documents, order, request)
     actual = result["targetResults"][0]["diagnostics"] if case["op"] == "verify" else result["diagnostics"]
     if case["outcome"] == "failed":
         if actual != diagnostics or not diagnostics:
@@ -324,7 +365,7 @@ def check_against_reference(identifier, repository, result):
         return
     if diagnostics or actual != []:
         raise ValueError("成功するfixtureは診断を持ちません")
-    expected = alias.reference_context(documents, workspaces, REQUEST, root, "interpret")
+    expected = alias.reference_context(documents, workspaces, request, root, "interpret")
     if result["resolution"]["documentCount"] != len(expected["documents"]) or len(result["documents"]) != len(expected["documents"]):
         raise ValueError("文書数が入力からの参照計算と異なります")
     for shown, wanted in zip(result["documents"], expected["documents"]):
@@ -347,17 +388,18 @@ def check_conditions(identifier, repository):
     corpus, root = case["corpus"], case["root"]
     order, _, _ = alias.interpret_closure(documents, root, "interpret")
     cyclic = {name for name, _ in alias.cyclic_edges(documents)}
-    correct = reference_diagnostics(documents, order, REQUEST)
-    old = defective_diagnostics(documents, order, REQUEST)
+    request = request_of(identifier)
+    correct = reference_diagnostics(documents, order, request)
+    old = defective_diagnostics(documents, order, request)
     if corpus in CYCLE_DECLARERS:
         declarers = {f"{workspace}::{local}" for workspace, local in CYCLE_DECLARERS[corpus]}
         if cyclic != declarers or not cyclic <= set(order):
             raise ValueError("循環に参加する文書がすべて閉包に入る必要があります")
         if len({documents[name]["workspaceId"] for name in cyclic}) != {"cross": 2, "member-cycle": 1, "three-way": 3}[corpus]:
             raise ValueError("循環に参加するワークスペースの数が異なります")
-        if corpus == "member-cycle" and any(documents[name]["workspaceId"] == REQUEST for name in cyclic):
+        if corpus == "member-cycle" and any(documents[name]["workspaceId"] == request for name in cyclic):
             raise ValueError("循環は作業ワークスペースの外だけで閉じる必要があります")
-        if corpus != "member-cycle" and not any(documents[name]["workspaceId"] == REQUEST for name in cyclic):
+        if corpus != "member-cycle" and not any(documents[name]["workspaceId"] == request for name in cyclic):
             raise ValueError("ワークスペースをまたぐ循環は作業ワークスペースの辺を含む必要があります")
         # 陰性対照の構成: 修正前の範囲（作業ワークスペースの辺だけ）の報告は、期待する報告より少ない。
         if len(old) >= len(correct) or any(item not in correct for item in old):
@@ -367,13 +409,13 @@ def check_conditions(identifier, repository):
         if case["op"] == "verify" and (repository / TEST_PATH).read_bytes() != TEST_BYTES:
             raise ValueError("起点はテスト対応が通る入力である必要があります")
     elif corpus in MISSING_CORPORA:
-        # 他のメンバーの文書の参照切れ。循環はなく、全文書の辺を検査する参照計算なら参照切れを導く（それを報告しないことが期待）。
-        missing = ["REQ-999"] + (["web::REQ-404"] if corpus == "member-missing-cross" else [])
-        if cyclic or {"api::REQ-999", "web::REQ-404"} & set(documents) or set(order) != {"platform::REQ-050", "api::REQ-150"}:
-            raise ValueError("循環はなく、`api::REQ-150`が存在しない文書を`requires`する必要があります")
+        # 他のワークスペースの文書の参照切れ。循環はなく、全文書の辺を検査する参照計算なら参照切れを導く（それを報告しないことが期待）。
+        missing = ["REQ-999"] + (["api::REQ-404"] if corpus == "member-missing-cross" else [])
+        if cyclic or {"platform::REQ-999", "api::REQ-404"} & set(documents) or set(order) != {"web::REQ-050", "platform::REQ-150"}:
+            raise ValueError("循環はなく、`platform::REQ-150`が存在しない文書を`requires`する必要があります")
         every = alias.reference_diagnostics(documents, order)
         if [(item["code"], item["source"]["workspaceId"], item["evidence"]) for item in every] != [
-                ("SPEC-RELATION-MISSING-001", "api", text) for text in missing]:
+                ("SPEC-RELATION-MISSING-001", "platform", text) for text in missing]:
             raise ValueError("全文書を検査すれば他のメンバーの参照切れが導かれる入力である必要があります")
         if correct or old:
             raise ValueError("参照切れは他のワークスペースの文書では検査しない")

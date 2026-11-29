@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0",
-  "contractSha256": "110f230e4f6bcc1c23fdb53429b4b91a077518dce3cf57876696ab486f2c45e1",
+  "contractSha256": "0cde875b81f0b2d4224af1bcb34507f8132b79a01fdd5eff18af677a8cbe268d",
   "cases": [
     {
       "id": "BASIC-REQ-interpret",

@@ -4,12 +4,12 @@
   "status": "failed",
   "scope": "selected",
   "workspace": {
-    "id": "platform",
-    "path": "."
+    "id": "web",
+    "path": "apps/web"
   },
   "targetResults": [
     {
-      "target": "platform::REQ-040",
+      "target": "web::REQ-040",
       "status": "failed",
       "contextDigest": null,
       "statements": [],
@@ -22,7 +22,7 @@
           "summary": "関係型requiresに禁止された循環があります",
           "source": {
             "kind": "file",
-            "workspaceId": "api",
+            "workspaceId": "platform",
             "path": ".spec/requirements/REQ-140.md",
             "key": "relations.requires"
           }
@@ -34,7 +34,7 @@
           "summary": "関係型requiresに禁止された循環があります",
           "source": {
             "kind": "file",
-            "workspaceId": "api",
+            "workspaceId": "platform",
             "path": ".spec/requirements/REQ-141.md",
             "key": "relations.requires"
           }

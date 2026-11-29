@@ -9,15 +9,15 @@
       ".spec/bitz.yaml": {
         "kind": "file",
         "executable": false,
-        "sha256": "4f546b1f42b7ec37932dcebef8ecd2fd3820da1ccbbea4703f030a6d3784b446"
+        "sha256": "88d6819ec9014c159c6a44213cbbc98358c4294b49830789afaf91a605653f8f"
       },
       ".spec/requirements": {
         "kind": "directory"
       },
-      ".spec/requirements/REQ-050.md": {
+      ".spec/requirements/REQ-150.md": {
         "kind": "file",
         "executable": false,
-        "sha256": "a3607902508bcc4cbbef90703dca4d6e39d828accef064f5d96ac09e32a3cdf5"
+        "sha256": "5939b89c9004a2cc8b91ceaf5cf49d8f0099c2d6fdad8dc814a92ba69d2a9ead"
       },
       "apps": {
         "kind": "directory"
@@ -33,6 +33,14 @@
         "executable": false,
         "sha256": "66e92f2e88a36597ec5f93503d1036701cbcda2d15b59c1189298461bbd3f45a"
       },
+      "apps/web/.spec/requirements": {
+        "kind": "directory"
+      },
+      "apps/web/.spec/requirements/REQ-050.md": {
+        "kind": "file",
+        "executable": false,
+        "sha256": "705c988ff09933426bf1bd7040c79b5d3d102e794a229b302ad057f7b32dca6b"
+      },
       "services": {
         "kind": "directory"
       },
@@ -46,19 +54,11 @@
         "kind": "file",
         "executable": false,
         "sha256": "eed8d6ff738866b58ca05af89e7ab4e2380c4f1bf8f407b22c3ba54335a05e98"
-      },
-      "services/api/.spec/requirements": {
-        "kind": "directory"
-      },
-      "services/api/.spec/requirements/REQ-150.md": {
-        "kind": "file",
-        "executable": false,
-        "sha256": "d4b8d4bc291c732ab65899b839bebd88119b8f5d9e46b89b4340b40b24702671"
       }
     },
     "git": {
       "status": "",
-      "index": "100644 46711e28289080883c1aefbcd9932aa87efddcac 0\t.spec/bitz.yaml\n100644 f4c1597963019511e7863f7512db056e5a85600e 0\t.spec/requirements/REQ-050.md\n100644 8fc032a782b07e30869de3277c79d1e69e71d963 0\tapps/web/.spec/bitz.yaml\n100644 38fd3228ae34bd0714d5983074d98468d6518a7a 0\tservices/api/.spec/bitz.yaml\n100644 b96887a210b4b6f16f82ac7c63a2583c398587cc 0\tservices/api/.spec/requirements/REQ-150.md\n"
+      "index": "100644 df8f6df4251a2e3f1416c04633360e4c805c511d 0\t.spec/bitz.yaml\n100644 5797b55100377d7481066fdecc54cffdc78fb993 0\t.spec/requirements/REQ-150.md\n100644 8fc032a782b07e30869de3277c79d1e69e71d963 0\tapps/web/.spec/bitz.yaml\n100644 76dbfdbee5afd3e7a4204e0edd4e50dffb7ce881 0\tapps/web/.spec/requirements/REQ-050.md\n100644 38fd3228ae34bd0714d5983074d98468d6518a7a 0\tservices/api/.spec/bitz.yaml\n"
     },
     "home": {},
     "cache": {},
@@ -72,15 +72,15 @@
       ".spec/bitz.yaml": {
         "kind": "file",
         "executable": false,
-        "sha256": "4f546b1f42b7ec37932dcebef8ecd2fd3820da1ccbbea4703f030a6d3784b446"
+        "sha256": "88d6819ec9014c159c6a44213cbbc98358c4294b49830789afaf91a605653f8f"
       },
       ".spec/requirements": {
         "kind": "directory"
       },
-      ".spec/requirements/REQ-050.md": {
+      ".spec/requirements/REQ-150.md": {
         "kind": "file",
         "executable": false,
-        "sha256": "a3607902508bcc4cbbef90703dca4d6e39d828accef064f5d96ac09e32a3cdf5"
+        "sha256": "5939b89c9004a2cc8b91ceaf5cf49d8f0099c2d6fdad8dc814a92ba69d2a9ead"
       },
       "apps": {
         "kind": "directory"
@@ -96,6 +96,14 @@
         "executable": false,
         "sha256": "66e92f2e88a36597ec5f93503d1036701cbcda2d15b59c1189298461bbd3f45a"
       },
+      "apps/web/.spec/requirements": {
+        "kind": "directory"
+      },
+      "apps/web/.spec/requirements/REQ-050.md": {
+        "kind": "file",
+        "executable": false,
+        "sha256": "705c988ff09933426bf1bd7040c79b5d3d102e794a229b302ad057f7b32dca6b"
+      },
       "services": {
         "kind": "directory"
       },
@@ -109,19 +117,11 @@
         "kind": "file",
         "executable": false,
         "sha256": "eed8d6ff738866b58ca05af89e7ab4e2380c4f1bf8f407b22c3ba54335a05e98"
-      },
-      "services/api/.spec/requirements": {
-        "kind": "directory"
-      },
-      "services/api/.spec/requirements/REQ-150.md": {
-        "kind": "file",
-        "executable": false,
-        "sha256": "d4b8d4bc291c732ab65899b839bebd88119b8f5d9e46b89b4340b40b24702671"
       }
     },
     "git": {
       "status": "",
-      "index": "100644 46711e28289080883c1aefbcd9932aa87efddcac 0\t.spec/bitz.yaml\n100644 f4c1597963019511e7863f7512db056e5a85600e 0\t.spec/requirements/REQ-050.md\n100644 8fc032a782b07e30869de3277c79d1e69e71d963 0\tapps/web/.spec/bitz.yaml\n100644 38fd3228ae34bd0714d5983074d98468d6518a7a 0\tservices/api/.spec/bitz.yaml\n100644 b96887a210b4b6f16f82ac7c63a2583c398587cc 0\tservices/api/.spec/requirements/REQ-150.md\n"
+      "index": "100644 df8f6df4251a2e3f1416c04633360e4c805c511d 0\t.spec/bitz.yaml\n100644 5797b55100377d7481066fdecc54cffdc78fb993 0\t.spec/requirements/REQ-150.md\n100644 8fc032a782b07e30869de3277c79d1e69e71d963 0\tapps/web/.spec/bitz.yaml\n100644 76dbfdbee5afd3e7a4204e0edd4e50dffb7ce881 0\tapps/web/.spec/requirements/REQ-050.md\n100644 38fd3228ae34bd0714d5983074d98468d6518a7a 0\tservices/api/.spec/bitz.yaml\n"
     },
     "home": {},
     "cache": {},

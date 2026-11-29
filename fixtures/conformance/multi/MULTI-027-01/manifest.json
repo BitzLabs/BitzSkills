@@ -1,6 +1,6 @@
 {
   "fixtureId": "MULTI-027-01",
-  "description": "他のメンバーの文書がproposedのADRをrequiresするとき型制約でcontextをfailedにする",
+  "description": "ルートワークスペースの文書がproposedのADRをrequiresするとき型制約でcontextをfailedにする",
   "setup": {
     "git": true,
     "baseCommit": {

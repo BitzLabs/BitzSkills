@@ -1,6 +1,6 @@
 {
   "fixtureId": "MULTI-038-15",
-  "description": "他のメンバーの文書が起点を修飾した宣言でrefinesするとき、起点を具体化する文書として閉包に含める",
+  "description": "他のワークスペースの文書が起点を修飾した宣言でrefinesするとき、起点を具体化する文書として閉包に含める",
   "setup": {
     "git": true,
     "baseCommit": {
@@ -16,7 +16,7 @@
     "cwd": ".",
     "argv": [
       "context",
-      "web::REQ-001",
+      "platform::REQ-001",
       "--purpose",
       "interpret",
       "--format",

@@ -1,0 +1,202 @@
+{
+  "schemaVersion": "1.0",
+  "policy": "read-only",
+  "before": {
+    "repository": {
+      ".spec": {
+        "kind": "directory"
+      },
+      ".spec/bitz.yaml": {
+        "kind": "file",
+        "executable": false,
+        "sha256": "88d6819ec9014c159c6a44213cbbc98358c4294b49830789afaf91a605653f8f"
+      },
+      ".spec/technical": {
+        "kind": "directory"
+      },
+      ".spec/technical/TECH-051.md": {
+        "kind": "file",
+        "executable": false,
+        "sha256": "f8ff8c337a0e1f0ff1c0f6885205fce17dcd8418b58e2659a80c60a5e320a4ef"
+      },
+      ".spec/technical/TECH-061.md": {
+        "kind": "file",
+        "executable": false,
+        "sha256": "7467f424fcdc99f588096dd910c074e13752791c1d96ea82b9e382e22a1ff605"
+      },
+      "apps": {
+        "kind": "directory"
+      },
+      "apps/web": {
+        "kind": "directory"
+      },
+      "apps/web/.spec": {
+        "kind": "directory"
+      },
+      "apps/web/.spec/bitz.yaml": {
+        "kind": "file",
+        "executable": false,
+        "sha256": "81546bca40d2dd1968ad6e70d0ae8d1b1d516758cfd347c690920460d006ad2f"
+      },
+      "apps/web/.spec/requirements": {
+        "kind": "directory"
+      },
+      "apps/web/.spec/requirements/REQ-050.md": {
+        "kind": "file",
+        "executable": false,
+        "sha256": "e7d9bdb144fc1e0da90fbe8e2e497ea3fc29fe75a9475ed3fdad4464f8d02410"
+      },
+      "apps/web/.spec/requirements/REQ-053.md": {
+        "kind": "file",
+        "executable": false,
+        "sha256": "22a83d12cd666ef7452ce46fbc1a559b5eab65b6dcf1715d56757ab4eec8604e"
+      },
+      "apps/web/.spec/requirements/REQ-060.md": {
+        "kind": "file",
+        "executable": false,
+        "sha256": "e15227e2265a78a649e8a4267714b464314739dfa95d84a601dccbdfd1de4a9d"
+      },
+      "apps/web/.spec/technical": {
+        "kind": "directory"
+      },
+      "apps/web/.spec/technical/TECH-063.md": {
+        "kind": "file",
+        "executable": false,
+        "sha256": "795c673514bc634305e0bb7ee1dab38cf087c96978bf65a6fe499376876274da"
+      },
+      "apps/web/tests": {
+        "kind": "directory"
+      },
+      "apps/web/tests/t50.py": {
+        "kind": "file",
+        "executable": false,
+        "sha256": "deb22a8dcf2d38aed20a69016b83c4596f06b390b59eb3b0b99e0d66ba737376"
+      },
+      "apps/web/tests/t60.py": {
+        "kind": "file",
+        "executable": false,
+        "sha256": "deb22a8dcf2d38aed20a69016b83c4596f06b390b59eb3b0b99e0d66ba737376"
+      },
+      "services": {
+        "kind": "directory"
+      },
+      "services/api": {
+        "kind": "directory"
+      },
+      "services/api/.spec": {
+        "kind": "directory"
+      },
+      "services/api/.spec/bitz.yaml": {
+        "kind": "file",
+        "executable": false,
+        "sha256": "eed8d6ff738866b58ca05af89e7ab4e2380c4f1bf8f407b22c3ba54335a05e98"
+      }
+    },
+    "git": {
+      "status": "",
+      "index": "100644 df8f6df4251a2e3f1416c04633360e4c805c511d 0\t.spec/bitz.yaml\n100644 a21a9ffc941394bb2e64d9f410e7e502bdeecf28 0\t.spec/technical/TECH-051.md\n100644 ee5e52d289e106021db2c1a54ea24987a0137e5c 0\t.spec/technical/TECH-061.md\n100644 ac059808f07e3c1b7d7b0c9f03b3d835290d952c 0\tapps/web/.spec/bitz.yaml\n100644 2ba3e967c61331958129174a543a0c0c1aa7b3ab 0\tapps/web/.spec/requirements/REQ-050.md\n100644 54d26a2ba36bbbad27f39d7f8560cd1e2d23a01c 0\tapps/web/.spec/requirements/REQ-053.md\n100644 55667d7378ec290049d81697dbe1947d6cffa51f 0\tapps/web/.spec/requirements/REQ-060.md\n100644 39d5723f718a204d2f1bf94bbccc6f59b7d7f54b 0\tapps/web/.spec/technical/TECH-063.md\n100644 df48ddfc9be6cb5be1a6c1b8431bb82490afa89b 0\tapps/web/tests/t50.py\n100644 df48ddfc9be6cb5be1a6c1b8431bb82490afa89b 0\tapps/web/tests/t60.py\n100644 38fd3228ae34bd0714d5983074d98468d6518a7a 0\tservices/api/.spec/bitz.yaml\n"
+    },
+    "home": {},
+    "cache": {},
+    "temporary": {}
+  },
+  "after": {
+    "repository": {
+      ".spec": {
+        "kind": "directory"
+      },
+      ".spec/bitz.yaml": {
+        "kind": "file",
+        "executable": false,
+        "sha256": "88d6819ec9014c159c6a44213cbbc98358c4294b49830789afaf91a605653f8f"
+      },
+      ".spec/technical": {
+        "kind": "directory"
+      },
+      ".spec/technical/TECH-051.md": {
+        "kind": "file",
+        "executable": false,
+        "sha256": "f8ff8c337a0e1f0ff1c0f6885205fce17dcd8418b58e2659a80c60a5e320a4ef"
+      },
+      ".spec/technical/TECH-061.md": {
+        "kind": "file",
+        "executable": false,
+        "sha256": "7467f424fcdc99f588096dd910c074e13752791c1d96ea82b9e382e22a1ff605"
+      },
+      "apps": {
+        "kind": "directory"
+      },
+      "apps/web": {
+        "kind": "directory"
+      },
+      "apps/web/.spec": {
+        "kind": "directory"
+      },
+      "apps/web/.spec/bitz.yaml": {
+        "kind": "file",
+        "executable": false,
+        "sha256": "81546bca40d2dd1968ad6e70d0ae8d1b1d516758cfd347c690920460d006ad2f"
+      },
+      "apps/web/.spec/requirements": {
+        "kind": "directory"
+      },
+      "apps/web/.spec/requirements/REQ-050.md": {
+        "kind": "file",
+        "executable": false,
+        "sha256": "e7d9bdb144fc1e0da90fbe8e2e497ea3fc29fe75a9475ed3fdad4464f8d02410"
+      },
+      "apps/web/.spec/requirements/REQ-053.md": {
+        "kind": "file",
+        "executable": false,
+        "sha256": "22a83d12cd666ef7452ce46fbc1a559b5eab65b6dcf1715d56757ab4eec8604e"
+      },
+      "apps/web/.spec/requirements/REQ-060.md": {
+        "kind": "file",
+        "executable": false,
+        "sha256": "e15227e2265a78a649e8a4267714b464314739dfa95d84a601dccbdfd1de4a9d"
+      },
+      "apps/web/.spec/technical": {
+        "kind": "directory"
+      },
+      "apps/web/.spec/technical/TECH-063.md": {
+        "kind": "file",
+        "executable": false,
+        "sha256": "795c673514bc634305e0bb7ee1dab38cf087c96978bf65a6fe499376876274da"
+      },
+      "apps/web/tests": {
+        "kind": "directory"
+      },
+      "apps/web/tests/t50.py": {
+        "kind": "file",
+        "executable": false,
+        "sha256": "deb22a8dcf2d38aed20a69016b83c4596f06b390b59eb3b0b99e0d66ba737376"
+      },
+      "apps/web/tests/t60.py": {
+        "kind": "file",
+        "executable": false,
+        "sha256": "deb22a8dcf2d38aed20a69016b83c4596f06b390b59eb3b0b99e0d66ba737376"
+      },
+      "services": {
+        "kind": "directory"
+      },
+      "services/api": {
+        "kind": "directory"
+      },
+      "services/api/.spec": {
+        "kind": "directory"
+      },
+      "services/api/.spec/bitz.yaml": {
+        "kind": "file",
+        "executable": false,
+        "sha256": "eed8d6ff738866b58ca05af89e7ab4e2380c4f1bf8f407b22c3ba54335a05e98"
+      }
+    },
+    "git": {
+      "status": "",
+      "index": "100644 df8f6df4251a2e3f1416c04633360e4c805c511d 0\t.spec/bitz.yaml\n100644 a21a9ffc941394bb2e64d9f410e7e502bdeecf28 0\t.spec/technical/TECH-051.md\n100644 ee5e52d289e106021db2c1a54ea24987a0137e5c 0\t.spec/technical/TECH-061.md\n100644 ac059808f07e3c1b7d7b0c9f03b3d835290d952c 0\tapps/web/.spec/bitz.yaml\n100644 2ba3e967c61331958129174a543a0c0c1aa7b3ab 0\tapps/web/.spec/requirements/REQ-050.md\n100644 54d26a2ba36bbbad27f39d7f8560cd1e2d23a01c 0\tapps/web/.spec/requirements/REQ-053.md\n100644 55667d7378ec290049d81697dbe1947d6cffa51f 0\tapps/web/.spec/requirements/REQ-060.md\n100644 39d5723f718a204d2f1bf94bbccc6f59b7d7f54b 0\tapps/web/.spec/technical/TECH-063.md\n100644 df48ddfc9be6cb5be1a6c1b8431bb82490afa89b 0\tapps/web/tests/t50.py\n100644 df48ddfc9be6cb5be1a6c1b8431bb82490afa89b 0\tapps/web/tests/t60.py\n100644 38fd3228ae34bd0714d5983074d98468d6518a7a 0\tservices/api/.spec/bitz.yaml\n"
+    },
+    "home": {},
+    "cache": {},
+    "temporary": {}
+  }
+}

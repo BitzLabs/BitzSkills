@@ -1,6 +1,6 @@
 {
   "fixtureId": "MULTI-038-20",
-  "description": "他のメンバーの文書が起点をsupersedesするとき、verifyはCTX-STATE-SUPERSEDED-001でblockedにする",
+  "description": "他のワークスペースの文書が起点をsupersedesするとき、verifyはCTX-STATE-SUPERSEDED-001でblockedにする",
   "setup": {
     "git": true,
     "baseCommit": {
@@ -16,7 +16,7 @@
     "cwd": ".",
     "argv": [
       "verify",
-      "web::REQ-001",
+      "platform::REQ-001",
       "--format",
       "json"
     ],

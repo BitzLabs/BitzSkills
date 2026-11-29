@@ -11,9 +11,15 @@
 | `MULTI-042-02` | `context platform::REQ-001 --purpose implement --detail compact`、`.` | 同じ入力。制約台帳と`coverage`の`total`・`addressed`・`tested`も修飾IDの順。TASKは同じ距離のTECHの後ろ |
 | `MULTI-042-03` | `context REQ-001 --purpose implement --detail compact`、`.`（単一） | 対照: 単一ワークスペースの並びは変わらない（IDは修飾しない） |
 
-基本のリポジトリは、ルート`platform`（`.`）、メンバー`web`（`apps/web`）と`api`（`services/api`）である。`platform`のREQ-001は`web`のREQ-003を`requires`し、
+基本のリポジトリは、ルート`platform`（`.`）、メンバー`web`（`apps/web`）と`api`（`services/api`）である。`platform`のREQ-001は`platform`のREQ-003を`requires`し、
 `platform`のTECH-005、`api`のTECH-010、`web`のTECH-010がREQ-001の規範文を`refines`する（距離1）。`platform`のTECH-002と`api`のTECH-020がTECH-005の規範文を
-`refines`する（距離2）。TASKは`platform`と`api`に1件ずつあり、対象規範文を`addresses`する。`MULTI-042-01`は同じ入力で目的`interpret`を求め、TASKは閉包に含めない。
+`refines`する（距離2）。TASKは3つのワークスペースに1件ずつあり、それぞれ自ワークスペースの対象規範文と、ルートの対象規範文を`addresses`する。
+`MULTI-042-01`は同じ入力で目的`interpret`を求め、TASKは閉包に含めない。
+
+2026-11-29に、ADR-073の向きの規則（複合ワークスペース仕様 §4.2）に合わせて入力を改めた。以前は`platform`のREQ-001がメンバー`web`のREQ-003を`requires`し、
+`api`のTASK-001が別のメンバー`web`の`TECH-010:C-01`を`addresses`していた。ルートからメンバーへの`requires`（TASKがTASKを指す場合を除く）とメンバーから別のメンバーへの
+`addresses`は向きに反するので、REQ-003をルートへ移し、`web::TECH-010:C-01`は`web`のTASK-001が`addresses`するようにした。並びの検査の対象（同じ距離・同じ種別の文書の
+修飾IDの順）は変えない。
 
 期待値の根拠は規範文と、このモジュールの参照計算だけである（Coreの出力は根拠にしない）。
 
@@ -57,15 +63,16 @@ ROLE_LABEL = {"requirement": "要求", "technical": "技術仕様", "task": "作
 # (ワークスペース, ローカルID): dict(title, requires/refines/addresses=宣言した参照, statement=(ラベル, 文), test=テスト対応を持つか)。
 # 規範文は、REQでは`Acceptance Criteria`のAC-01、TECHでは`Constraints`のC-01に置く。テスト対応は文書自身の規範文を`covers`する。
 MULTI_DOCUMENTS = {
-    ("platform", "REQ-001"): dict(title="認証の基準", requires=["web::REQ-003"], statement=("AC-01", "秘密情報を出力しない"), test=True),
+    ("platform", "REQ-001"): dict(title="認証の基準", requires=["REQ-003"], statement=("AC-01", "秘密情報を出力しない"), test=True),
     ("platform", "TECH-005"): dict(title="起点側の具体化", refines=["REQ-001:AC-01"], statement=("C-01", "入力を検証する"), test=True),
     ("platform", "TECH-002"): dict(title="起点側の段階2の具体化", refines=["TECH-005:C-01"], statement=("C-01", "結果を記録する"), test=True),
     ("platform", "TASK-001"): dict(title="起点側の実装", addresses=["REQ-001:AC-01", "TECH-005:C-01", "TECH-002:C-01"]),
     ("api", "TECH-010"): dict(title="API側の具体化", refines=["platform::REQ-001:AC-01"], statement=("C-01", "応答形式を固定する"), test=True),
     ("api", "TECH-020"): dict(title="API側の段階2の具体化", refines=["platform::TECH-005:C-01"], statement=("C-01", "形式違反を拒否する"), test=True),
-    ("api", "TASK-001"): dict(title="API側の実装", addresses=["platform::REQ-001:AC-01", "TECH-010:C-01", "TECH-020:C-01", "web::TECH-010:C-01"]),
-    ("web", "REQ-003"): dict(title="Web側の前提の基準", statement=("AC-01", "画面を表示する")),
+    ("api", "TASK-001"): dict(title="API側の実装", addresses=["platform::REQ-001:AC-01", "TECH-010:C-01", "TECH-020:C-01"]),
+    ("platform", "REQ-003"): dict(title="起点側の前提の基準", statement=("AC-01", "画面を表示する")),
     ("web", "TECH-010"): dict(title="Web側の具体化", refines=["platform::REQ-001:AC-01"], statement=("C-01", "入力を検証する"), test=True),
+    ("web", "TASK-001"): dict(title="Web側の実装", addresses=["platform::REQ-001:AC-01", "TECH-010:C-01"]),
 }
 SINGLE_DOCUMENTS = {
     ("root", "REQ-001"): dict(title="認証の基準", statement=("AC-01", "秘密情報を出力しない"), test=True),
@@ -87,16 +94,16 @@ CASES = {
 
 # --- レビュー済みの期待する並び（リテラル。参照計算の結果と一致することを要求する） ------------------------------
 #
-# 距離0: platform::REQ-001。距離1: 種別REQ（web::REQ-003）、種別TECH（api、platform、web の順）、種別TASK（implementだけ。api、platform の順）。
+# 距離0: platform::REQ-001。距離1: 種別REQ（platform::REQ-003）、種別TECH（api、platform、web の順）、種別TASK（implementだけ。api、platform、web の順）。
 # 距離2: api::TECH-020、platform::TECH-002。platform::TECH-002のローカルIDは距離1のTECH-005より小さいが、距離が遠いので後ろに並ぶ。
 EXPECTED_DOCUMENTS = {
-    "MULTI-042-01": ["platform::REQ-001", "web::REQ-003", "api::TECH-010", "platform::TECH-005", "web::TECH-010",
+    "MULTI-042-01": ["platform::REQ-001", "platform::REQ-003", "api::TECH-010", "platform::TECH-005", "web::TECH-010",
                      "api::TECH-020", "platform::TECH-002"],
-    "MULTI-042-02": ["platform::REQ-001", "web::REQ-003", "api::TECH-010", "platform::TECH-005", "web::TECH-010",
-                     "api::TASK-001", "platform::TASK-001", "api::TECH-020", "platform::TECH-002"],
+    "MULTI-042-02": ["platform::REQ-001", "platform::REQ-003", "api::TECH-010", "platform::TECH-005", "web::TECH-010",
+                     "api::TASK-001", "platform::TASK-001", "web::TASK-001", "api::TECH-020", "platform::TECH-002"],
     "MULTI-042-03": ["REQ-001", "TECH-005", "TECH-010", "TASK-001", "TECH-002"],
 }
-# 対象規範文（目的implement）: 起点の規範文と具体化文書の規範文。`web::REQ-003`は`requires`で到達しただけなので含めない（§6.4の4.）。
+# 対象規範文（目的implement）: 起点の規範文と具体化文書の規範文。`platform::REQ-003`は`requires`で到達しただけなので含めない（§6.4の4.）。
 EXPECTED_STATEMENTS = {
     "MULTI-042-02": ["platform::REQ-001:AC-01", "api::TECH-010:C-01", "platform::TECH-005:C-01", "web::TECH-010:C-01",
                      "api::TECH-020:C-01", "platform::TECH-002:C-01"],
@@ -105,7 +112,7 @@ EXPECTED_STATEMENTS = {
 # 役割（§7の表）と`reachedBy`（`<relation>:<宣言した文書のID>`）。
 EXPECTED_ROLES = {
     "platform::REQ-001": ("root", ["root"]),
-    "web::REQ-003": ("requirement", ["requires:platform::REQ-001"]),
+    "platform::REQ-003": ("requirement", ["requires:platform::REQ-001"]),
     "api::TECH-010": ("refinement", ["refines:api::TECH-010"]),
     "platform::TECH-005": ("refinement", ["refines:platform::TECH-005"]),
     "web::TECH-010": ("refinement", ["refines:web::TECH-010"]),
@@ -113,6 +120,7 @@ EXPECTED_ROLES = {
     "platform::TECH-002": ("refinement", ["refines:platform::TECH-002"]),
     "api::TASK-001": ("work", ["addresses:api::TASK-001"]),
     "platform::TASK-001": ("work", ["addresses:platform::TASK-001"]),
+    "web::TASK-001": ("work", ["addresses:web::TASK-001"]),
     "REQ-001": ("root", ["root"]),
     "TECH-005": ("refinement", ["refines:TECH-005"]),
     "TECH-010": ("refinement", ["refines:TECH-010"]),
@@ -123,13 +131,11 @@ EXPECTED_ROLES = {
 EXPECTED_CROSS_EDGES = {
     "MULTI-042-01": [("api::TECH-010", "refines", "platform::REQ-001:AC-01"),
                      ("api::TECH-020", "refines", "platform::TECH-005:C-01"),
-                     ("platform::REQ-001", "requires", "web::REQ-003"),
                      ("web::TECH-010", "refines", "platform::REQ-001:AC-01")],
     "MULTI-042-02": [("api::TASK-001", "addresses", "platform::REQ-001:AC-01"),
-                     ("api::TASK-001", "addresses", "web::TECH-010:C-01"),
                      ("api::TECH-010", "refines", "platform::REQ-001:AC-01"),
                      ("api::TECH-020", "refines", "platform::TECH-005:C-01"),
-                     ("platform::REQ-001", "requires", "web::REQ-003"),
+                     ("web::TASK-001", "addresses", "platform::REQ-001:AC-01"),
                      ("web::TECH-010", "refines", "platform::REQ-001:AC-01")],
 }
 STATEMENT_TEXT = {f"{ws}::{local}:{spec['statement'][0]}": spec["statement"][1]
@@ -430,7 +436,7 @@ def check_conditions(identifier, repository):
         raise ValueError("距離1のTECHが3つのワークスペースにあり、修正前の比較では並びが異なる必要があります")
     # 距離が遠い文書は、IDが小さくても後ろに並ぶ（距離が先）。種別REQは同じ距離のTECHの前、TASKは後ろ。
     if not (ordered.index("platform::TECH-002") > ordered.index("web::TECH-010")
-            and ordered.index("web::REQ-003") < ordered.index("api::TECH-010")):
+            and ordered.index("platform::REQ-003") < ordered.index("api::TECH-010")):
         raise ValueError("距離、種別が修飾IDより先に効く構成である必要があります")
     # 対象規範文の並びも、修正前の比較と異なる（制約台帳・カバレッジの欠陥を検出できる）。
     if case["purpose"] == "implement":
