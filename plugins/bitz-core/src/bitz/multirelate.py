@@ -402,6 +402,7 @@ def global_cycle_diagnostics(
     *,
     root_ws_id: str,
     direction_checked=None,
+    requires_only_docs: Iterable[str] = (),
 ) -> list[Diagnostic]:
     """複合ワークスペース全体で、横断するエッジ（修飾IDで解決したエッジ）も含めたグラフの循環を検出する。
 
@@ -412,10 +413,13 @@ def global_cycle_diagnostics(
 
     向きを検査して違反と判定したエッジ（``direction_checked(ws_id, relation)``が真で、§4.2の向きに反するもの）は`skip-edge`で、
     グラフに含めない（複合ワークスペース仕様 §4.2）。``direction_checked``の省略はすべてのエッジを検査する（`check`）。
+    ``requires_only_docs``（``"ws::localId"``）の文書は、``direction_checked``によらず`requires`のエッジだけの向きを検査し、ほかのエッジは
+    グラフに含める（`verify`の起点のTASKの`requires`で着き、コンテキストへ含めない文書。§4.2の2026-12-05の追記）。
     """
 
     if direction_checked is None:
         direction_checked = direction_checked_for(None)
+    requires_only = set(requires_only_docs)
 
     local_id_indices: dict[str, dict[str, DocEntry]] = {}
     local_stmt_indices: dict[str, dict[str, dict]] = {}
@@ -446,7 +450,10 @@ def global_cycle_diagnostics(
                         target_entry = payload
                         if not _kind_ok(entry, relation, ref, target_entry):
                             continue
-                        if direction_checked(ws_id, relation) and direction_violates(
+                        checked = (
+                            relation == "requires" if qid in requires_only else direction_checked(ws_id, relation)
+                        )
+                        if checked and direction_violates(
                             ws_id, entry.kind, relation, _workspace_of(target_qid), target_entry.kind, root_ws_id
                         ):
                             continue
@@ -1040,3 +1047,23 @@ class DirectionScope:
             "key": "relations.refines",
             "evidence": ref,
         }
+
+
+def requires_only_cycle_docs(check_only: Iterable[str], active_ws_id: str, id_index: dict[str, DocEntry]) -> frozenset:
+    """循環の検査で`requires`だけの向きを検査する文書（``"ws::localId"``）。
+
+    `verify`の起点のTASKの`requires`で着き、コンテキストへ含めない文書（``check_only``。統合索引のキー）のうち、作業ワークスペースの文書で、
+    `requires`以外の強い関係を宣言するものだけを返す（他のワークスペースの文書は、もともと`requires`だけを検査する。複合ワークスペース仕様 §4.2の
+    2026-12-05の追記）。
+    """
+
+    out: set[str] = set()
+    for key in check_only:
+        ws_id, local_id = _source_workspace(key, active_ws_id)
+        entry = id_index.get(key)
+        if ws_id != active_ws_id or entry is None or not isinstance(entry.frontmatter, dict):
+            continue
+        relations_raw = entry.frontmatter.get("relations")
+        if isinstance(relations_raw, dict) and any(relations_raw.get(r) for r in _STRONG_RELATIONS if r != "requires"):
+            out.add(f"{ws_id}::{local_id}")
+    return frozenset(out)

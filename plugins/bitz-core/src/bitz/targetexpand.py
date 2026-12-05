@@ -59,6 +59,9 @@ class TargetExpansionResult:
     #: 有効な後継が複数あるときのすべての後継、閉包の文書が`supersedes`で置き換える旧文書）。文書IDの重複を、閉包を作るときに辿るIDについて返すために使う
     #: （関係・トレースモデル §5.1、確認事項C96。:mod:`bitz.dupclosure`）。`related`の参照先は辿らないので含まない。
     traversed_documents: list[str] = field(default_factory=list)
+    #: `verify`でTASKを起点にしたときの、コンテキストへ含めず適用可能性と型制約だけを検査する文書（:attr:`_Closure.check_only`）。
+    #: 複合ワークスペースでは、これらの文書は`requires`だけの向きを検査し、ほかのエッジは循環の検査にも含める（複合ワークスペース仕様 §4.2）。
+    check_only: set[str] = field(default_factory=set)
 
 
 def _is_applicable(entry: DocEntry) -> bool:
@@ -520,6 +523,20 @@ def target_expansion(
     )
     check_only = closure.check_only
 
+    # コンテキストへ含めない文書（``check_only``）は、起点ワークスペースの文書でも`requires`だけの向きを検査し、ほかのエッジは従来どおり
+    # 辿る（複合ワークスペース仕様 §4.2の2026-12-05の追記）。置換の後継の判定と置換の参照先の旧文書は、これらの文書について
+    # `requires`だけの向きを検査した索引のビューで求める（別名は実体の同一性で見分ける）。
+    state_index = id_index
+    state_canonical = canonical
+    if check_only and check_only_index is not None:
+        requires_only = check_only_index()
+        swapped = {id(id_index[d]) for d in check_only if d in id_index}
+        state_index = {
+            key: (requires_only[key] if id(view) in swapped and key in requires_only else view)
+            for key, view in id_index.items()
+        }
+        state_canonical = _canonical_items(state_index)
+
     def _owner(ref: str) -> str | None:
         return _resolve_ref(ref, id_index, statement_index)[1]
 
@@ -626,7 +643,7 @@ def target_expansion(
     def _check_state(doc_id: str, *, is_root: bool) -> None:
         entry = id_index[doc_id]
         if entry.kind in ("REQ", "TECH"):
-            successors = _successors(doc_id, id_index, statement_index, canonical)
+            successors = _successors(doc_id, state_index, statement_index, state_canonical)
             successor_ids.update(successors)
             if len(successors) > 1:
                 errors.append(
@@ -881,7 +898,8 @@ def target_expansion(
     errors.extend(_adr_type_errors(context_order, extra))
     errors.extend(_blocked_refines_errors(context_order))
     result.errors = errors
-    result.traversed_documents = sorted(extra | successor_ids | _superseded_documents(extra, id_index, statement_index))
+    result.traversed_documents = sorted(extra | successor_ids | _superseded_documents(extra, state_index, statement_index))
+    result.check_only = set(check_only)
     return result
 
 
