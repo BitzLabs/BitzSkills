@@ -32,6 +32,13 @@ Core 1.0の複合ワークスペースは、ルートワークスペースとメ
 | `MULTI-076-24` | `skip-cycle` | `context REQ-030 --purpose interpret`、`.` | 向きに反するエッジを介した循環を`CTX-CYCLE-001`にしない |
 | `MULTI-076-25` | `skip-cycle` | `context REQ-130 --purpose interpret`、`services/api` | 閉包に入った他のワークスペースの文書の`requires`の違反でも、そのエッジを介した循環を返さない |
 | `MULTI-076-26` | `skip-cycle` | `check --all-workspaces`、`.` | `check`も、向きに反するエッジを循環の検査に含めない |
+| `MULTI-076-27` | `downward` | `context REQ-001 --purpose interpret`、`apps/web` | 下方向の具体化: 起点ワークスペースの文書が閉包の文書を向きに反して`refines`すれば返し、その文書を具体化文書にしない。他のワークスペースの文書の`refines`は検査せずに辿る |
+| `MULTI-076-28` | `downward` | `verify REQ-001`、`apps/web` | `verify`も同じ（作業ワークスペースの文書の下方向の`refines`を検査する） |
+| `MULTI-076-29` | `task-scope` | `verify TASK-001`、`apps/web` | 起点のTASKの`requires`で着く文書は、起点ワークスペースの文書でも`requires`だけの向きを検査し、`addresses`は辿る。その先の`draft`は`CTX-STATE-001` |
+| `MULTI-076-30` | `task-scope` | `context TASK-001 --purpose verify`、`apps/web` | `context`の目的`verify`も同じ |
+| `MULTI-076-31` | `duplicate` | `context REQ-001 --purpose interpret`、`apps/web` | 向きに反するエッジの先の重複した文書IDを、閉包を作るときに辿るIDに含めない |
+| `MULTI-076-32` | `duplicate` | `check REQ-001`、`apps/web` | `check`の閉包で辿る他のワークスペースの重複も同じ |
+| `MULTI-076-33` | `member-member` | `check --full`、`apps/web` | `check`の強い関係の閉包も、向きに反するエッジの先を辿らない |
 
 基本のリポジトリは、ルート`platform`（`.`）、メンバー`web`（`apps/web`）と`api`（`services/api`）で、すべてコミットする。
 
@@ -40,6 +47,10 @@ Core 1.0の複合ワークスペースは、ルートワークスペースとメ
 - 複合ワークスペース仕様 §4.2: 向きの規則、主診断の順位（エッジは不在→型→向き、`covers`は不在（文書IDを含む）→向き→直接の`refines`）、検査する範囲
   （エッジは型の組を検査するエッジと同じ、`covers`は`covers`の妥当性を検査する要素と同じ。`context`と`verify`は、閉包に入った他のワークスペースの文書については
   閉包を構成する`requires`のエッジだけを検査する）、`skip-edge`（閉包、循環の検査、`crossWorkspaceEdges`、ハッシュ値の材料に含めない。向きを検査しないエッジは従来どおり辿る）。
+  2026-12-05の追記（ユーザーの決定）: 下方向の具体化で起点ワークスペース（`check`と`verify`では作業ワークスペース）の文書の`refines`も検査する、
+  `verify`の起点のTASKの`requires`で着く文書は`requires`だけを検査する（起点ワークスペースの文書でも広げない）、`check`の強い関係の閉包も辿らない、
+  重複を返す範囲の「閉包を作るときに辿るID」に向きに反するエッジの参照先を含めない、`unresolvedStrongRelations`は向きの違反のエッジを数える。
+- 関係・トレースモデル §6.3と`verify`の起点のTASKの`requires`の範囲の適用可能性の検査（`CTX-STATE-001`。ADR-034）。文書IDの重複の範囲（§5.1）。
 - 関係・トレースモデル §5.1の7.、§6.3、§9。文書・フロントマター・状態仕様のテスト対応の(c)。診断レジストリ §7の`MULTI-DIRECTION`、`MULTI-DIRECTION-COVERS`、
   `MULTI-DIRECTION-COVERS-VERIFY`。`verify` §4の4.（コンテキストとカバレッジが通過状態の検証対象だけについて、使うテスト対応を検査する）。
 - 結果・診断・終了コード §4: エッジと`covers`要素を単位とする診断は`evidence`に参照先を宣言どおりの文字列で持つ。§7: 並びは発生元のワークスペースID、`path`、
@@ -176,13 +187,38 @@ CORPORA = {
         ("platform", "REQ-030"): _req("メンバーに依存する共通の基準", requires=["api::REQ-130"]),
         ("api", "REQ-130"): _req("共通の基準に依存するAPI側の基準", requires=["platform::REQ-030"]),
     },
+    # 下方向の具体化。`api`のTECH-002が`web::REQ-001`を`refines`し（他のワークスペースの文書の`refines`）、`web`のTECH-003がその`api::TECH-002`を`refines`する
+    # （起点ワークスペースの文書の、別のメンバーへの`refines`）。どちらも参照先は存在し、型の組も適合する。
+    "downward": {
+        ("web", "REQ-001"): dict(title="Web側の基準", statements=[("AC-01", TEXT)], tests=[("tests/t001.py", ["REQ-001:AC-01"], "frontend")]),
+        ("api", "TECH-002"): dict(title="別のメンバーの基準を具体化するAPI側の方針", refines=["web::REQ-001"]),
+        ("web", "TECH-003"): dict(title="別のメンバーの方針を具体化する方針", refines=["api::TECH-002"]),
+    },
+    # `verify`の起点のTASKの`requires`の範囲。TASK-001の`requires`で着く状態`done`のTASK-002（起点ワークスペースの文書）が、別のメンバーの状態`draft`の
+    # REQ-900の規範文を`addresses`する（向きに反するが、型の組は適合する）。
+    "task-scope": {
+        ("web", "REQ-001"): dict(title="Web側の基準", statements=[("AC-01", TEXT)], tests=[("tests/t001.py", ["REQ-001:AC-01"], "frontend")]),
+        ("web", "TASK-001"): dict(title="Web側の基準を実装する作業", addresses=["REQ-001:AC-01"], requires=["TASK-002"]),
+        ("web", "TASK-002"): dict(title="別のメンバーの規範文を実装した先行する作業", status="done", addresses=["api::REQ-900:AC-01"]),
+        ("api", "REQ-900"): _req("起草中のAPI側の基準", status="draft"),
+    },
+    # 重複の範囲。`web`のREQ-001が別のメンバーの`api::REQ-500`を`refines`し（向きに反する）、`api::REQ-500`が`TECH-600`を`requires`する。
+    # `api`の`TECH-600`は2つのファイルにある（`DUPLICATE_FILES`）。
+    "duplicate": {
+        ("web", "REQ-001"): _req("別のメンバーを具体化する基準", refines=["api::REQ-500"]),
+        ("api", "REQ-500"): _req("API側の基準", requires=["TECH-600"]),
+        ("api", "TECH-600"): dict(title="API側の重複した方針"),
+    },
 }
+# 同じ文書を別のファイル名でもう1つ置く(ワークスペース, ローカルID) → ファイル名の語幹。
+DUPLICATE_FILES = {"duplicate": {("api", "TECH-600"): "TECH-600-copy"}}
 # `covers-refines`は`covers`に、別のメンバーの規範文を直接`refines`し、同じ規範文を`covers`するTECH-042を足す。
 CORPORA["covers-refines"] = {**CORPORA["covers"], ("web", "TECH-042"): dict(
     title="別のメンバーを具体化して確かめる方針", statements=[("C-01", "入力を検証する")], refines=["api::REQ-201:AC-01"],
     tests=[("tests/t42.py", ["TECH-042:C-01", "api::REQ-201:AC-01"], "frontend")])}
 # コマンドの定義を持つワークスペース（テスト対応を持つ文書のワークスペース）。
-WITH_COMMANDS = {"covers": {"platform", "web", "api"}, "covers-refines": {"platform", "web", "api"}, "scope": {"web"}, "skip-type": {"web"}}
+WITH_COMMANDS = {"covers": {"platform", "web", "api"}, "covers-refines": {"platform", "web", "api"}, "scope": {"web"}, "skip-type": {"web"},
+                 "downward": {"web"}, "task-scope": {"web"}}
 
 
 def status_of(local, spec):
@@ -226,6 +262,9 @@ def corpus_files(corpus):
     for (workspace, local), spec in CORPORA[corpus].items():
         base = "" if workspace == ROOT else WORKSPACE_PATHS[workspace] + "/"
         files[f"{base}.spec/{DIRECTORY[kind_of(local)]}/{local}.md"] = render(local, spec)[0]
+        copy_stem = DUPLICATE_FILES.get(corpus, {}).get((workspace, local))
+        if copy_stem is not None:
+            files[f"{base}.spec/{DIRECTORY[kind_of(local)]}/{copy_stem}.md"] = render(local, spec)[0]
         for path, _, _ in spec.get("tests", []):
             files[f"{base}{path}"] = TEST_BYTES.decode()
     return {name: text.encode() for name, text in files.items()}
@@ -292,6 +331,24 @@ CASES = {
                           root="api::REQ-130"),
     "MULTI-076-26": _case("skip-cycle", ".", ["check", "--all-workspaces"], "failed",
                           "checkも、向きに反するエッジを循環の検査に含めない"),
+    "MULTI-076-27": _case("downward", "apps/web", ["context", "REQ-001", "--purpose", "interpret"], "failed",
+                          "contextは、起点ワークスペースの文書が閉包の文書を向きに反してrefinesする下方向の具体化をSPEC-MULTI-DIRECTION-001にし、"
+                          "その文書を閉包に含めない", root="web::REQ-001"),
+    "MULTI-076-28": _case("downward", "apps/web", ["verify", "REQ-001"], "failed",
+                          "verifyも、作業ワークスペースの文書が閉包の文書を向きに反してrefinesする下方向の具体化をSPEC-MULTI-DIRECTION-001にする",
+                          root="web::REQ-001"),
+    "MULTI-076-29": _case("task-scope", "apps/web", ["verify", "TASK-001"], "blocked",
+                          "verifyの起点のTASKのrequiresで着く文書は、起点ワークスペースの文書でもrequiresだけの向きを検査し、addressesの先のdraftの文書をCTX-STATE-001にする",
+                          root="web::TASK-001"),
+    "MULTI-076-30": _case("task-scope", "apps/web", ["context", "TASK-001", "--purpose", "verify"], "blocked",
+                          "目的verifyのcontextも、起点のTASKのrequiresで着く文書のaddressesの向きを検査せず、その先のdraftの文書をCTX-STATE-001にする",
+                          root="web::TASK-001"),
+    "MULTI-076-31": _case("duplicate", "apps/web", ["context", "REQ-001", "--purpose", "interpret"], "failed",
+                          "contextは、向きに反するエッジの先にある重複した文書IDを、閉包を作るときに辿るIDに含めない", root="web::REQ-001"),
+    "MULTI-076-32": _case("duplicate", "apps/web", ["check", "REQ-001"], "failed",
+                          "checkは、向きに反するエッジの先にある他のワークスペースの重複した文書IDを、閉包で辿る重複として返さない"),
+    "MULTI-076-33": _case("member-member", "apps/web", ["check", "--full"], "failed",
+                          "checkの強い関係の閉包は、向きに反するエッジの先の他のワークスペースの文書を完全検査の対象に入れない"),
 }
 RESULT_FILES = {"check": "expected/check.json", "context": "expected/context.json", "verify": "expected/verify.json"}
 EXIT = {"passed": 0, "failed": 1, "blocked": 2}
@@ -358,6 +415,14 @@ def type_error(workspace, local, relation, evidence, summary):
             "evidence": evidence}
 
 
+def inapplicable(workspace, local, status, purpose):
+    """診断レジストリの`CTX-STATE-INAPPLICABLE`（`CTX-STATE-001`、`blocked`）。発生元は適用できない文書のファイル（`key`なし）、`summary`はADR-062 Decision 2の
+    文型を修飾IDで書く（`MULTI-047-01`と同じ）。"""
+    return {"code": "CTX-STATE-001", "severity": "error", "resultStatus": "blocked",
+            "summary": f"{workspace}::{local}は状態{status}のため目的{purpose}に適用できません",
+            "source": {"kind": "file", "workspaceId": workspace, "path": path_of(local)}}
+
+
 def coverage(workspace, local, index, evidence):
     return {"code": "SPEC-TEST-COVERAGE-001", "severity": "error", "resultStatus": "failed", "summary": COVERAGE_SUMMARY,
             "source": {"kind": "file", "workspaceId": workspace, "path": path_of(local), "key": f"tests[{index}].covers"},
@@ -396,8 +461,14 @@ CHECK_ONE = {
         direction("platform", "TECH-051", "refines", "web::REQ-053"),
         direction("platform", "TECH-061", "requires", "web::TECH-063"),
         missing("web", "REQ-050", "requires", "TECH-999")]),
+    "MULTI-076-32": ("web", ["web::REQ-001"], 1, [direction("web", "REQ-001", "refines", "api::REQ-500")]),
+    "MULTI-076-33": ("web", ["web::REQ-014", "web::TASK-013", "web::TECH-011", "web::TECH-012"], 1, [
+        direction("web", "REQ-014", "supersedes", "api::REQ-201"),
+        direction("web", "TASK-013", "addresses", "api::REQ-201:AC-01"),
+        direction("web", "TECH-011", "refines", "api::REQ-201"),
+        direction("web", "TECH-012", "requires", "api::REQ-201")]),
 }
-# 失敗する`context`と`verify`（単独）の検証対象の診断。
+# 失敗または遮断する`context`と`verify`（単独）の検証対象の診断。結果の状態は`CASES`の`outcome`。
 FAILED = {
     "MULTI-076-03": [direction("web", "TECH-012", "requires", "api::REQ-201")],
     "MULTI-076-05": [direction("platform", "TASK-003", "requires", "web::REQ-101")],
@@ -414,6 +485,11 @@ FAILED = {
     "MULTI-076-23": [direction("web", "REQ-070", "requires", "api::TECH-271")],
     "MULTI-076-24": [direction("platform", "REQ-030", "requires", "api::REQ-130")],
     "MULTI-076-25": [direction("platform", "REQ-030", "requires", "api::REQ-130")],
+    "MULTI-076-27": [direction("web", "TECH-003", "refines", "api::TECH-002")],
+    "MULTI-076-28": [direction("web", "TECH-003", "refines", "api::TECH-002")],
+    "MULTI-076-29": [inapplicable("api", "REQ-900", "draft", "verify")],
+    "MULTI-076-30": [inapplicable("api", "REQ-900", "draft", "verify")],
+    "MULTI-076-31": [direction("web", "REQ-001", "refines", "api::REQ-500")],
 }
 # コンテキストが完成し、テスト対応の検査で失敗する`verify`の検証対象（`contextDigest`と規範文を保つ）。
 COVERS_FAILED = {"MULTI-076-12", "MULTI-076-14", "MULTI-076-15"}
@@ -545,7 +621,7 @@ def purpose_of(identifier):
 
 def unresolved_count(diagnostics):
     """`resolution.unresolvedStrongRelations`。参照切れ、型の不適合、向きの違反のエッジは、閉包へ解決できない強い関係として数える
-    （向きの違反を数えることは規範が明示しない。型の不適合と同じく、参照先が存在しても閉包へ辿らない`skip-edge`のエッジである。報告に記す）。"""
+    （向きに反すると判定したエッジを型の組の不適合と同じく数えることは、複合ワークスペース仕様 §4.2の2026-12-05の追記が定める）。状態の診断は数えない。"""
     return sum(1 for item in diagnostics if item["code"] in {"SPEC-RELATION-MISSING-001", "CTX-RELATION-TYPE-001", "SPEC-MULTI-DIRECTION-001"})
 
 
@@ -554,7 +630,7 @@ def failed_context_result(identifier):
     request = case["root"].partition("::")[0]
     diagnostics = FAILED[identifier]
     return {
-        "schemaVersion": "1.0", "operation": "context", "status": "failed", "purpose": purpose_of(identifier),
+        "schemaVersion": "1.0", "operation": "context", "status": case["outcome"], "purpose": purpose_of(identifier),
         "workspace": workspace_entry(request), "roots": [case["root"]], "contextDigest": None, "revision": revision(),
         "resolution": {"complete": False, "documentCount": 0, "unresolvedStrongRelations": unresolved_count(diagnostics),
                        "workspaces": [workspace_entry(request)], "crossWorkspaceEdges": []},
@@ -597,9 +673,9 @@ def verify_one_result(identifier):
     else:
         context_digest, statements = None, []
     return {
-        "schemaVersion": "1.0", "operation": "verify", "status": "failed", "scope": "selected",
+        "schemaVersion": "1.0", "operation": "verify", "status": case["outcome"], "scope": "selected",
         "workspace": workspace_entry(target.partition("::")[0]),
-        "targetResults": [{"target": target, "status": "failed", "contextDigest": context_digest, "statements": statements,
+        "targetResults": [{"target": target, "status": case["outcome"], "contextDigest": context_digest, "statements": statements,
                            "bindingRefs": [], "diagnostics": copy.deepcopy(FAILED[identifier])}],
         "revision": revision(), "commands": [], "durationMs": 0, "diagnostics": [],
     }
@@ -773,7 +849,8 @@ def failing(diagnostic):
 
 
 def closure_with_skips(documents, root, purpose, checked):
-    """`skip-edge`を反映した閉包。`checked(文書, 関係型)`は、その操作で型と向きを検査するエッジか（複合ワークスペース仕様 §4.2の範囲）。
+    """`skip-edge`を反映した閉包。`checked(文書, 関係型)`は、その操作で閉包の文書の型と向きを検査するエッジか（複合ワークスペース仕様 §4.2の範囲）。
+    下方向の具体化の`refines`も、具体化文書の候補が閉包に入った段階で検査し、反すれば除く（§4.2の2026-12-05の追記）。
     検査して型または向きに反したエッジを除いて閉包を作り直し、変わらなくなるまで繰り返す（エッジを除くと閉包は小さくなるだけなので収束する）。"""
     removed = set()
     while True:
@@ -781,6 +858,9 @@ def closure_with_skips(documents, root, purpose, checked):
         closure = set(result["distance"])
         found = {(name, key, text) for name in closure for key, text, qualified, _ in edges(documents, name, STRONG)
                  if checked(name, key) and failing(edge_diagnostic(documents, name, key, text, qualified))}
+        # `verify`の起点のTASKの`requires`で着き、コンテキストへ含めない文書は、どのワークスペースの文書でも`requires`だけを検査する（§4.2の2026-12-05の追記）。
+        found |= {(name, key, text) for name in result["outside"] for key, text, qualified, _ in edges(documents, name, ("requires",))
+                  if failing(edge_diagnostic(documents, name, key, text, qualified))}
         if found <= removed:
             return result, removed
         removed |= found
@@ -819,7 +899,9 @@ def all_removed(documents):
             if failing(edge_diagnostic(documents, name, key, text, qualified))}
 
 
-def reference_check_all(documents, workspaces):
+def reference_check_all(documents, workspaces, duplicated=frozenset()):
+    if duplicated:
+        raise ValueError("この群の全体のcheckは、文書IDの重複を扱いません")
     removed = all_removed(documents)
     result = {}
     for workspace in ORDER:
@@ -832,7 +914,7 @@ def reference_check_all(documents, workspaces):
     return result
 
 
-def reference_check_one(identifier, documents, workspaces):
+def reference_check_one(identifier, documents, workspaces, duplicated=frozenset()):
     """単独の`check`。明示対象は`TargetExpansion(root, interpret)`の`contextDocuments`、`--full`は作業ワークスペースの全文書と強い関係の閉包。
     どちらも直接の逆参照を加え、完全検査の対象のすべてのエッジと`covers`を検査する（`check` §3・§6）。"""
     case = CASES[identifier]
@@ -861,19 +943,27 @@ def reference_check_one(identifier, documents, workspaces):
     for name in sorted(reached):
         found += document_diagnostics(documents, name) + covers_diagnostics(documents, name)
     found += cycle_diagnostics(documents, sorted(reached), all_removed({name: documents[name] for name in documents}))
+    # 文書IDの重複: 作業ワークスペースのすべての重複と、閉包で辿る他のワークスペースの重複（向きに反すると判定したエッジの参照先は含めない。§4.2の2026-12-05の追記）。
+    traversed = set(reached) | {owner for name in reached for key, text, qualified, owner in edges(documents, name, STRONG)
+                                if not failing(edge_diagnostic(documents, name, key, text, qualified))}
+    if any(name.partition("::")[0] == working for name in duplicated) or traversed & duplicated:
+        raise ValueError("この群のcheckは、重複を返す形を固定しません")
     return working, sorted(reached), sum(len(statement_ids(documents, name)) for name in reached), ordered(found)
 
 
-def reference_context(documents, root, purpose):
-    """`context`と`verify`のコンテキスト。起点ワークスペースの文書は全エッジ、他のワークスペースの文書は閉包を構成する`requires`だけを検査する
-    （関係・トレースモデル §6.3、複合ワークスペース仕様 §4.2）。戻り値は(診断, 閉包の計算結果, 除いたエッジ)。"""
+def reference_context(documents, root, purpose, duplicated=frozenset()):
+    """`context`と`verify`のコンテキスト。閉包の起点ワークスペースの文書は全エッジ、閉包の他のワークスペースの文書は閉包を構成する`requires`だけを検査する
+    （関係・トレースモデル §6.3、複合ワークスペース仕様 §4.2）。下方向の具体化の候補になる起点ワークスペースの文書の`refines`も検査する。
+    `verify`の起点のTASKの`requires`で着き、コンテキストへ含めない文書（`outside`）は、どのワークスペースの文書でも`requires`だけを検査し（§4.2の2026-12-05の追記）、
+    TASKとADRを除いて適用可能性を検査する（`CTX-STATE-001`。§6.3、ADR-034）。戻り値は(診断, 閉包の計算結果, 除いたエッジ)。"""
     request = root.partition("::")[0]
+    start = multi_crosscheck.owner(root)
 
     def checked(name, key):
         return documents[name]["workspaceId"] == request or key == "requires"
 
-    result, removed = closure_with_skips(documents, multi_crosscheck.owner(root), purpose, checked)
-    closure = sorted(result["distance"])
+    result, removed = closure_with_skips(documents, start, purpose, checked)
+    closure, outside = sorted(result["distance"]), sorted(result["outside"])
     found = []
     for name in closure:
         relations = RELATIONS if documents[name]["workspaceId"] == request else ("requires",)
@@ -882,15 +972,52 @@ def reference_context(documents, root, purpose):
             if item["code"] == "SPEC-RELATION-MISSING-001" and documents[name]["workspaceId"] != request:
                 continue
             found.append(item)
+    # 下方向の具体化: 閉包に入らなかった起点ワークスペースの文書が、Sの文書またはその規範文を`refines`するエッジで、検査して除いたもの。
+    for source, key, text in sorted(removed):
+        document = documents[source]
+        qualified = multi_crosscheck.qualify(document["workspaceId"], text)
+        if (key == "refines" and source not in result["distance"] and source not in result["outside"] and document["workspaceId"] == request
+                and multi_crosscheck.owner(qualified) in result["selected"]):
+            found.append(edge_diagnostic(documents, source, key, text, qualified))
+    for name in outside:
+        for key, text, qualified, _ in edges(documents, name, ("requires",)):
+            item = edge_diagnostic(documents, name, key, text, qualified)
+            if item is not None and item["code"] == "SPEC-RELATION-MISSING-001":
+                raise ValueError("この群は、起点のTASKの`requires`の範囲の参照切れを扱いません")
+            if item is not None:
+                found.append(item)
+    if documents[start]["kind"] == "task" and purpose in ("implement", "verify"):
+        # 目的`implement`と`verify`は、先行するTASKがすべて`done`でなければ遮断する（関係・トレースモデル §6.2、§6.3）。この群はその形を固定しない。
+        for _, _, _, owner in edges(documents, start, ("requires",)):
+            if owner in documents and documents[owner]["kind"] == "task" and documents[owner]["frontmatter"]["status"] != "done":
+                raise ValueError("この群は、先行するTASKの未完了を扱いません")
+    for name in [*closure, *outside]:
+        document = documents[name]
+        status = document["frontmatter"]["status"]
+        if status in closure_reference.APPLICABLE or name in result["advisory"]:
+            continue
+        if name not in result["outside"] or document["kind"] in ("task", "decision"):
+            raise ValueError("この群は、閉包の適用できない文書を扱いません")
+        found.append(inapplicable(document["workspaceId"], document["frontmatter"]["id"], status, purpose))
     found += cycle_diagnostics(documents, closure, removed)
+    # 文書IDの重複を返す範囲は、閉包を作るときに辿るID（向きに反すると判定したエッジの参照先は含めない。§4.2の2026-12-05の追記、関係・トレースモデル §5.1）。
+    traversed = set(closure) | set(outside) | {owner for name in [*closure, *outside] for key, text, _, owner in edges(documents, name, closure_reference.UPWARD)
+                                               if (name, key, text) not in removed}
+    if traversed & duplicated:
+        raise ValueError("この群は、閉包を作るときに辿る重複を返す形を固定しません")
     return ordered(found), result, removed
 
 
-def reference_verify(documents, workspaces, root):
-    """`verify`の検証対象1件。コンテキストが失敗すれば診断だけを返す。通過したら対象規範文、使うテスト対応の検査（`verify` §4の4.）、テスト割当てを導く。"""
-    found, result, _ = reference_context(documents, root, "verify")
+def stop_status(diagnostics):
+    """コンテキストを完成できない検証対象の状態: `failed`の診断があれば`failed`、なければ`blocked`。"""
+    return "failed" if any(item["resultStatus"] == "failed" for item in diagnostics) else "blocked"
+
+
+def reference_verify(documents, workspaces, root, duplicated=frozenset()):
+    """`verify`の検証対象1件。コンテキストが失敗または遮断すれば診断だけを返す。通過したら対象規範文、使うテスト対応の検査（`verify` §4の4.）、テスト割当てを導く。"""
+    found, result, _ = reference_context(documents, root, "verify", duplicated)
     if found:
-        return "failed", [], [], found, {}
+        return stop_status(found), [], [], found, {}
     targets = [item for name in sorted(result["selected"], key=lambda name: (result["distance"][name], name))
                for item in statement_ids(documents, name)]
     closure = sorted(result["distance"])
@@ -922,22 +1049,36 @@ def verify_targets(documents):
                        or (document["kind"] == "technical" and (statement_ids(documents, name) or document["frontmatter"].get("tests")))))
 
 
+def load(repository):
+    """(ワークスペース, 索引に入る文書, 重複した文書ID)。同じ文書IDのファイルが2つ以上あれば、どれも索引に入れない（関係・トレースモデル §5.1）。"""
+    _, _, workspaces, documents = alias.load_tree(repository)
+    counts = {}
+    for workspace, entry in workspaces.items():
+        base = repository if entry["path"] == "." else repository / entry["path"]
+        for directory in KIND_BY_DIRECTORY:
+            for path in sorted((base / ".spec" / directory).glob("*.md")):
+                key = f"{workspace}::{split_document(path.read_text(encoding='utf-8'))[0]['id']}"
+                counts[key] = counts.get(key, 0) + 1
+    duplicated = {key for key, count in counts.items() if count > 1}
+    return workspaces, {name: document for name, document in documents.items() if name not in duplicated}, duplicated
+
+
 def check_against_reference(identifier, repository, result):
     case = CASES[identifier]
-    _, workspaces, documents = alias.load_tree(repository)[1:]
+    workspaces, documents, duplicated = load(repository)
     op = operation(identifier)
     if op == "check" and "--all-workspaces" in case["argv"]:
-        reference = reference_check_all(documents, workspaces)
+        reference = reference_check_all(documents, workspaces, duplicated)
         if reference != {workspace: (documents_, statements, diagnostics) for workspace, (documents_, statements, diagnostics) in CHECK_ALL[identifier].items()}:
             raise ValueError("全体のcheckの件数または診断が入力からの参照計算と異なります")
         return
     if op == "check":
-        working, reached, statements, diagnostics = reference_check_one(identifier, documents, workspaces)
+        working, reached, statements, diagnostics = reference_check_one(identifier, documents, workspaces, duplicated)
         if (working, reached, statements, diagnostics) != CHECK_ONE[identifier]:
             raise ValueError("単独のcheckの対象、件数、診断が入力からの参照計算と異なります")
         return
     if op == "context":
-        found, closure, removed = reference_context(documents, case["root"], "interpret")
+        found, closure, removed = reference_context(documents, case["root"], purpose_of(identifier), duplicated)
         if identifier in PASSED_CONTEXT:
             if found:
                 raise ValueError("成功するcontextは診断を持ちません")
@@ -959,12 +1100,12 @@ def check_against_reference(identifier, repository, result):
         return
     targets = verify_targets(documents) if "--all-workspaces" in case["argv"] else [case["root"]]
     for target in targets:
-        status, statements, bindings, diagnostics, plan = reference_verify(documents, workspaces, target)
+        status, statements, bindings, diagnostics, plan = reference_verify(documents, workspaces, target, duplicated)
         if "--all-workspaces" in case["argv"]:
             wanted = VERIFY_ALL[target]
             if (status, statements, bindings, diagnostics) != wanted:
                 raise ValueError(f"{target}の検証の結果が入力からの参照計算と異なります")
-        elif (status, diagnostics) != ("failed", FAILED[identifier]) or statements != result["targetResults"][0]["statements"]:
+        elif (status, diagnostics) != (case["outcome"], FAILED[identifier]) or statements != result["targetResults"][0]["statements"]:
             raise ValueError("verifyの診断または対象規範文が入力からの参照計算と異なります")
         if status == "passed" or (identifier in COVERS_FAILED) or ("--all-workspaces" in case["argv"]):
             derived = multi_crosscheck.canonical_bytes(multi_crosscheck.build(repository, target))
@@ -986,10 +1127,12 @@ def check_conditions(identifier, repository):
     """原因の構成を入力の木構造から確かめる。向きに反するエッジとcovers要素は、参照先が存在し（covers以外は）型の組が適合するものだけで、
     それ以外の原因はfixtureが名乗るものだけであることを要求する。"""
     case = CASES[identifier]
-    _, workspaces, documents = alias.load_tree(repository)[1:]
+    workspaces, documents, duplicated = load(repository)
     if sorted(workspaces) != sorted(WORKSPACE_PATHS):
         raise ValueError("ワークスペースの構成が入力と異なります")
     corpus = case["corpus"]
+    if duplicated != {f"{workspace}::{local}" for workspace, local in DUPLICATE_FILES.get(corpus, {})}:
+        raise ValueError("重複した文書IDがレビュー済みの入力と異なります")
     violations = {(name, key, text) for name in documents for key, text, qualified, _ in edges(documents, name, STRONG)
                   if exists(documents, qualified) and type_violation(documents, name, key, qualified) is None
                   and direction_violation(documents, name, key, qualified)}
@@ -1003,6 +1146,9 @@ def check_conditions(identifier, repository):
         "scope": {("platform::TECH-051", "refines", "web::REQ-053"), ("platform::TECH-061", "requires", "web::TECH-063")},
         "skip-type": {("web::REQ-070", "requires", "api::TECH-271")},
         "skip-cycle": {("platform::REQ-030", "requires", "api::REQ-130")},
+        "downward": {("api::TECH-002", "refines", "web::REQ-001"), ("web::TECH-003", "refines", "api::TECH-002")},
+        "task-scope": {("web::TASK-002", "addresses", "api::REQ-900:AC-01")},
+        "duplicate": {("web::REQ-001", "refines", "api::REQ-500")},
     }[corpus]
     if violations != expected:
         raise ValueError("向きに反するエッジがレビュー済みの入力と異なります")
@@ -1042,6 +1188,25 @@ def check_conditions(identifier, repository):
         # 向きに反するエッジを含めれば循環になり、除けば循環にならない。
         if not cycle_diagnostics(documents, sorted(documents), set()) or cycle_diagnostics(documents, sorted(documents), all_removed(documents)):
             raise ValueError("循環は向きに反するエッジを介してだけ成り立つ必要があります")
+    if corpus == "downward":
+        # 向きを検査しなければ、`web::TECH-003`は`api::TECH-002`だけを経由して下方向の具体化文書になる。
+        plain = closure_reference.compute(view(documents, set()), "web::REQ-001", "interpret", missing="skip", strict=False)
+        if plain["selected"] != {"web::REQ-001", "api::TECH-002", "web::TECH-003"}:
+            raise ValueError("下方向の具体化は、他のワークスペースの文書を経由して起点ワークスペースの文書へ戻る必要があります")
+    if corpus == "task-scope":
+        plain = closure_reference.compute(view(documents, set()), "web::TASK-001", "verify", missing="skip", strict=False)
+        statuses = {name: documents[name]["frontmatter"]["status"] for name in documents}
+        if (set(plain["distance"]) != {"web::TASK-001", "web::REQ-001"} or plain["outside"] != {"web::TASK-002", "api::REQ-900"}
+                or (statuses["web::TASK-002"], statuses["api::REQ-900"]) != ("done", "draft")):
+            raise ValueError("起点のTASKの`requires`の範囲は、完了した先行TASKと、その`addresses`の先の`draft`の文書である必要があります")
+    if corpus == "duplicate":
+        # 向きを検査しなければ、閉包の`api::REQ-500`から重複した`api::TECH-600`を辿る。重複したファイルは関係を宣言しない。
+        plain = closure_reference.compute(view(documents, set()), "web::REQ-001", "interpret", missing="skip", strict=False)
+        if "api::REQ-500" not in plain["distance"] or [owner for _, _, _, owner in edges(documents, "api::REQ-500")] != ["api::TECH-600"]:
+            raise ValueError("重複した文書IDは、向きに反するエッジの先でだけ辿られる必要があります")
+        for path in (repository / "services/api/.spec/technical").glob("TECH-600*.md"):
+            if split_document(path.read_text(encoding="utf-8"))[0].get("relations"):
+                raise ValueError("重複したファイルは関係を宣言しません")
     for name, document in documents.items():
         for entry in document["frontmatter"].get("tests", []):
             root = repository / WORKSPACE_PATHS[document["workspaceId"]]

@@ -8571,13 +8571,13 @@ class AuditTests(unittest.TestCase):
                 check_rejected(identifier, inputs, (relative, "create" if data is not None else "delete"))
 
     def test_multi_direction_fixtures(self):
-        """`MULTI-076-01`〜`26`: 横断する参照の向き（ADR-073、複合ワークスペース仕様 §4.2）。複製した状態でも通る（拒否の試験の陽性対照）。"""
+        """`MULTI-076-01`〜`33`: 横断する参照の向き（ADR-073、複合ワークスペース仕様 §4.2）。複製した状態でも通る（拒否の試験の陽性対照）。"""
         module = multi_direction_fixtures
         result = module.validate()
         self.assertEqual(result["errors"], [])
-        self.assertEqual(result["prepared"], [f"MULTI-076-{number:02d}" for number in range(1, 27)])
+        self.assertEqual(result["prepared"], [f"MULTI-076-{number:02d}" for number in range(1, 34)])
         self.assertEqual(result["core_execution"], "Not run")
-        for identifier in ("MULTI-076-01", "MULTI-076-06", "MULTI-076-16", "MULTI-076-17"):
+        for identifier in ("MULTI-076-01", "MULTI-076-06", "MULTI-076-16", "MULTI-076-17", "MULTI-076-29", "MULTI-076-31"):
             with self.subTest(identifier=identifier), tempfile.TemporaryDirectory() as temporary:
                 root = self.copy_multi_fixture(temporary, identifier)
                 self.assertEqual(module.validate(root, {identifier})["errors"], [])
@@ -8659,6 +8659,32 @@ class AuditTests(unittest.TestCase):
         self.assertTrue(module.cycle_diagnostics(documents, ["platform::TECH-8", "web::REQ-2"], set()))
         self.assertFalse(module.cycle_diagnostics(documents, ["platform::TECH-8", "web::REQ-2"], removed))
 
+        # 2026-12-05の追記: 下方向の具体化。起点ワークスペースの文書の`refines`は検査し、他のワークスペースの文書の`refines`は検査せずに辿る。
+        documents["web::REQ-20"] = document("web", "REQ-20", "requirement", 1)
+        documents["api::TECH-20"] = document("api", "TECH-20", "technical", refines=["web::REQ-20"])
+        documents["web::TECH-21"] = document("web", "TECH-21", "technical", refines=["api::TECH-20"])
+        found, result, removed = module.reference_context(documents, "web::REQ-20", "interpret")
+        self.assertEqual([(item["code"], item["source"]["path"]) for item in found], [("SPEC-MULTI-DIRECTION-001", ".spec/technical/TECH-21.md")])
+        self.assertEqual(sorted(result["distance"]), ["api::TECH-20", "web::REQ-20"])
+        documents["web::TECH-21"]["frontmatter"]["relations"] = {"refines": ["web::REQ-20"]}
+        found, result, _ = module.reference_context(documents, "web::REQ-20", "interpret")
+        self.assertEqual((found, sorted(result["distance"])), ([], ["api::TECH-20", "web::REQ-20", "web::TECH-21"]))
+        # `verify`の起点のTASKの`requires`の範囲: 起点ワークスペースの文書でも`requires`だけを検査し、`addresses`の先の`draft`は`CTX-STATE-001`。
+        documents["web::TASK-20"] = document("web", "TASK-20", "task", status="open", addresses=["web::REQ-20:AC-01"], requires=["web::TASK-21"])
+        documents["web::TASK-21"] = document("web", "TASK-21", "task", status="done", addresses=["api::REQ-3:AC-01"])
+        found, result, removed = module.reference_context(documents, "web::TASK-20", "verify")
+        self.assertEqual((found, removed, result["outside"]), ([], set(), {"web::TASK-21", "api::REQ-3"}))
+        documents["api::REQ-3"]["frontmatter"]["status"] = "draft"
+        found, _, _ = module.reference_context(documents, "web::TASK-20", "verify")
+        self.assertEqual([(item["code"], item["resultStatus"], item["source"]["workspaceId"]) for item in found], [("CTX-STATE-001", "blocked", "api")])
+        self.assertEqual(module.stop_status(found), "blocked")
+        documents["api::REQ-3"]["frontmatter"]["status"] = "approved"
+        # 重複: 向きに反するエッジの先の重複は辿らない。辿るエッジの先の重複は、この群の参照計算が拒否する（固定しない形）。
+        found, _, _ = module.reference_context(documents, "web::TECH-2", "interpret", {"api::REQ-3"})
+        self.assertEqual([item["code"] for item in found], ["SPEC-MULTI-DIRECTION-001"])
+        with self.assertRaises(ValueError):
+            module.reference_context(documents, "web::TECH-1", "interpret", {"platform::REQ-1"})
+
     def test_multi_direction_audit_rejects_changed_expectations(self):
         """期待結果と起動条件の改変を拒否する。向きの診断を消す、型や不在の診断へ置き換える、文言、発生元、`evidence`、`suggestedAction`、件数、ハッシュ値の改変。"""
         module = multi_direction_fixtures
@@ -8739,6 +8765,11 @@ class AuditTests(unittest.TestCase):
             "MULTI-076-18": (".spec/technical/TECH-051.md", "refines: [web::REQ-053]", "requires: [web::REQ-053]"),
             "MULTI-076-22": ("services/api/.spec/decisions/ADR-272.md", "status: proposed", "status: accepted"),
             "MULTI-076-24": ("services/api/.spec/requirements/REQ-130.md", "requires: [platform::REQ-030]", "requires: []"),
+            "MULTI-076-27": ("apps/web/.spec/technical/TECH-003.md", "refines: [api::TECH-002]", "refines: [REQ-001]"),
+            "MULTI-076-29": ("services/api/.spec/requirements/REQ-900.md", "status: draft", "status: approved"),
+            "MULTI-076-30": ("apps/web/.spec/tasks/TASK-002.md", "addresses: [api::REQ-900:AC-01]", "addresses: [REQ-001:AC-01]"),
+            "MULTI-076-31": ("services/api/.spec/technical/TECH-600-copy.md", "id: TECH-600", "id: TECH-601"),
+            "MULTI-076-33": ("apps/web/.spec/technical/TECH-012.md", "requires: [api::REQ-201]", "requires: [platform::REQ-001]"),
         }
         byte_phrases = ("入力がレビュー済みのcorpusと異なります", "隔離した準備手順が固定したスナップショットと異なります")
         for identifier, (relative, old, new) in edits.items():

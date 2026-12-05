@@ -1,0 +1,32 @@
+{
+  "fixtureId": "MULTI-076-29",
+  "description": "verifyの起点のTASKのrequiresで着く文書は、起点ワークスペースの文書でもrequiresだけの向きを検査し、addressesの先のdraftの文書をCTX-STATE-001にする",
+  "setup": {
+    "git": true,
+    "baseCommit": {
+      "message": "base",
+      "paths": [
+        "."
+      ]
+    },
+    "operations": []
+  },
+  "invocation": {
+    "runner": "bitz",
+    "cwd": "apps/web",
+    "argv": [
+      "verify",
+      "TASK-001",
+      "--format",
+      "json"
+    ],
+    "env": {}
+  },
+  "expect": {
+    "status": "blocked",
+    "exitCode": 2,
+    "stdout": "json",
+    "resultFile": "expected/verify.json",
+    "reportFileCount": 0
+  }
+}
