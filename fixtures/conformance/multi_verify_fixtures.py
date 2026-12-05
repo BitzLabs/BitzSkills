@@ -9,7 +9,7 @@
 `api::TECH-020`を`requires`する文書を同じワークスペースの`api::TECH-011`（`platform::REQ-001:AC-01`を`refines`する）にした。
 `api::TECH-011`の`requires: [TECH-020]`は、索引に入らない文書（`skip-document`）への参照なので`SPEC-RELATION-MISSING-001`（`failed`）とし、依存遮断を重ねない
 （関係・トレースモデル §5.1、複合ワークスペース仕様 §8。2026-11-29の利用者の決定と承認）。`platform::REQ-001`の閉包は
-非成功の具体化文書`api::TECH-011`を含むので、ワークスペースをまたぐ依存遮断は`platform::REQ-001`が固定する（`dependencySpecRefs`は`api::TECH-011`）。`web::TECH-010`は`api`に依存しない
+非成功の具体化文書`api::TECH-011`を含むので、ワークスペースをまたぐ依存遮断は`platform::REQ-001`が固定する（`dependencySpecRefs`は根本原因の`api::TECH-020`。複合ワークスペース仕様 §8の「根本原因のファイルを`evidence`から参照する」）。`web::TECH-010`は`api`に依存しない
 独立した検証対象になり、テスト割当てを実行する。
 
 ハッシュ値が必要なfixtureでは、レビュー済みのリテラル（参照計算A）で期待値を作り、監査で入力の木構造からの導出
@@ -337,10 +337,10 @@ def reviewed_result(identifier):
     if identifier == "MULTI-012":
         workspaces = [
             workspace_result("platform", ".", "blocked", targets=[
-                # 閉包の具体化文書`api::TECH-011`が非成功（参照先の不在）なので遮断する。`api::TECH-020`は索引に入らず閉包に現れないので、
-                # 依存先は`api::TECH-011`とする（仕様解釈。報告に記す）。
+                # 閉包の具体化文書`api::TECH-011`が非成功（参照先の不在）なので遮断する。`evidence`は根本原因のファイル`api::TECH-020`を参照する
+                # （複合ワークスペース仕様 §8。2026-11-29の改訂の前と同じ値。司令塔の決定）。
                 target("platform::REQ-001", "blocked",
-                       diagnostics=[dependency_diagnostic(".spec/requirements/REQ-001.md", "platform", ["api::TECH-011"])]),
+                       diagnostics=[dependency_diagnostic(".spec/requirements/REQ-001.md", "platform")]),
                 target("platform::REQ-002", "passed", digest(identifier, "platform::REQ-002"),
                        ["platform::REQ-002:AC-01"], ["api::backend"]),
             ]),

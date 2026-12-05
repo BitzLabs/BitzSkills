@@ -101,5 +101,7 @@ Coreの出力文言の英語の一般語を表記規則 §3.5に沿って日本�
 ### 2026-11-29: `api::TECH-011`の期待値の訂正（利用者の決定と承認）
 
 - 利用者が2026-11-29に決め、ADR-051の期待値の訂正として承認した。`api::TECH-011`は、同じワークスペースの`api::TECH-020`を非修飾で`requires`する。`TECH-020`は規範文IDの重複（`EAI-CORE-ID-002`、`skip-document`）を持ち、索引に入らない。索引に入らないファイルを参照する強い関係は`SPEC-RELATION-MISSING-001`とし（関係・トレースモデル §5.1）、具体的な診断があれば依存遮断を追加しない（複合ワークスペース仕様 §8）。そこで`api::TECH-011`を、`SPEC-MULTI-DEPENDENCY-001`（`blocked`）ではなく`SPEC-RELATION-MISSING-001`（`failed`）の1件だけにした（`source`は`{file, api, .spec/technical/TECH-011.md, relations.requires}`、`evidence`は宣言どおりの`TECH-020`、summaryは「強い関係の参照先が存在しません」。`MULTI-004-02`などと同じ形）。
-- `platform::REQ-001`は、非成功の具体化文書`api::TECH-011`を閉包に必要とするので、引き続き`SPEC-MULTI-DEPENDENCY-001`（`blocked`）とした。`dependencyWorkspaces`は`api`のまま、`dependencySpecRefs`は`api::TECH-020`から`api::TECH-011`に改めた。`api::TECH-020`は索引に入らず`platform::REQ-001`の閉包に現れないので、閉包の中の非成功の文書を挙げた（仕様解釈。`api::TECH-020`を挙げる読みもあり、規範は一意に決めない）。
+- `platform::REQ-001`は、非成功の具体化文書`api::TECH-011`を閉包に必要とするので、引き続き`SPEC-MULTI-DEPENDENCY-001`（`blocked`）とした。`dependencyWorkspaces`は`api`、`dependencySpecRefs`は`api::TECH-020`のまま変えない。
+  複合ワークスペース仕様 §8は、根本原因のファイルを`source`へ複製せず`evidence`から参照すると定めるので、根本原因の`api::TECH-020`を挙げる。
+  fixtureの作成者は閉包の中の`api::TECH-011`を挙げる読みも報告したが、司令塔が§8の文言により決めた（2026-11-29）。
 - `api`の状態（`failed`）、`platform`（`blocked`）、`web`（`passed`）、最上位（`failed`）、実行するテスト割当て（`api::backend`、`web::frontend`）は変わらない。

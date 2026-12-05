@@ -36,7 +36,7 @@
                   "api"
                 ],
                 "dependencySpecRefs": [
-                  "api::TECH-011"
+                  "api::TECH-020"
                 ]
               }
             }
