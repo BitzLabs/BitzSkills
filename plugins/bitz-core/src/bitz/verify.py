@@ -353,19 +353,25 @@ def _cycle_diagnostics_provider(entries_by_ws: dict[str, list[DocEntry]], root_w
     他のワークスペースの文書の`requires`）。グラフは検証対象に依らないため、検証対象ごとに計算し直さず、作業ワークスペースごとに
     最初に必要になったときに1度だけ計算する（`--all-workspaces`の同じ作業ワークスペースの対象で共有する）。
     戻り値の関数は、``workspace_ids``のワークスペースが宣言した辺の循環の診断を、ワークスペースIDの順に返す。
+
+    ``requires_only_docs``（``"ws::localId"``）は、`verify`の起点のTASKの`requires`で着き、コンテキストへ含めない作業ワークスペースの文書のうち、
+    `requires`以外の強い関係を宣言するもの。これらの文書は`requires`だけの向きを検査し、ほかのエッジはグラフに含める（§4.2の2026-12-05の追記）。
+    グラフはこの集合ごとにも1度だけ計算する（ほとんどの検証対象では空）。
     """
 
-    by_active: dict[str, dict[str, list]] = {}
+    by_key: dict[tuple[str, frozenset], dict[str, list]] = {}
 
-    def for_workspaces(workspace_ids, active_ws_id: str) -> list:
-        by_ws = by_active.get(active_ws_id)
+    def for_workspaces(workspace_ids, active_ws_id: str, requires_only_docs: frozenset = frozenset()) -> list:
+        key = (active_ws_id, requires_only_docs)
+        by_ws = by_key.get(key)
         if by_ws is None:
             by_ws = {}
             for d in multirelate.global_cycle_diagnostics(
-                entries_by_ws, root_ws_id=root_ws_id, direction_checked=multirelate.direction_checked_for(active_ws_id)
+                entries_by_ws, root_ws_id=root_ws_id, direction_checked=multirelate.direction_checked_for(active_ws_id),
+                requires_only_docs=requires_only_docs,
             ):
                 by_ws.setdefault(d.source.get("workspaceId"), []).append(d)
-            by_active[active_ws_id] = by_ws
+            by_key[key] = by_ws
         return [d for ws in sorted(workspace_ids) for d in by_ws.get(ws, [])]
 
     return for_workspaces
@@ -381,6 +387,7 @@ def _relation_check_diagnostics(
     multi_active: bool,
     cycle_diagnostics_for=None,
     root_ws_id: str | None = None,
+    requires_only_docs: frozenset = frozenset(),
 ):
     """``context_documents``の関係の診断（起点ワークスペース自身が所有する文書の関係と、閉包の文書が宣言する辺の循環）を返す。
 
@@ -405,7 +412,7 @@ def _relation_check_diagnostics(
             )
             diags.extend(
                 d
-                for d in cycle_diagnostics_for(scoped_paths, workspace_id)
+                for d in cycle_diagnostics_for(scoped_paths, workspace_id, requires_only_docs)
                 if d.source.get("path") in scoped_paths.get(d.source.get("workspaceId"), set())
             )
         return diags
@@ -698,6 +705,8 @@ def _process_single_target(
         for d in _relation_check_diagnostics(
             relation_scope, workspace_id, catalog_entries, local_id_indices, local_stmt_indices, known_ws_ids, multi_active,
             cycle_diagnostics_for, root_ws_id=direction.root_ws_id if direction is not None else None,
+            requires_only_docs=multirelate.requires_only_cycle_docs(expansion.check_only, workspace_id, id_index)
+            if multi_active else frozenset(),
         )
     ]
     # 閉包を作るときに辿るIDの重複も、関係の診断と同じく閉包を失敗にする（関係・トレースモデル §5.1）。

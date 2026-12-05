@@ -783,7 +783,11 @@ def _run(parsed: ParsedArgs, cwd: str, env: dict[str, str], sink: dict) -> tuple
             raw.extend(
                 d
                 for d in multirelate.global_cycle_diagnostics(
-                    cycle_entries_by_ws, root_ws_id=root_ws_id, direction_checked=direction_checked
+                    cycle_entries_by_ws, root_ws_id=root_ws_id, direction_checked=direction_checked,
+                    # `verify`の起点のTASKの`requires`で着き、コンテキストへ含めない文書は`requires`だけを検査する（§4.2の2026-12-05の追記）。
+                    requires_only_docs=frozenset().union(
+                        *(multirelate.requires_only_cycle_docs(exp.check_only, workspace_id, id_index) for exp in expansions)
+                    ),
                 )
                 if d.source.get("path") in scoped_paths.get(d.source.get("workspaceId"), set())
             )
