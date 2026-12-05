@@ -8571,13 +8571,13 @@ class AuditTests(unittest.TestCase):
                 check_rejected(identifier, inputs, (relative, "create" if data is not None else "delete"))
 
     def test_multi_direction_fixtures(self):
-        """`MULTI-076-01`〜`42`: 横断する参照の向き（ADR-073、複合ワークスペース仕様 §4.2）。複製した状態でも通る（拒否の試験の陽性対照）。"""
+        """`MULTI-076-01`〜`44`: 横断する参照の向き（ADR-073、複合ワークスペース仕様 §4.2）。複製した状態でも通る（拒否の試験の陽性対照）。"""
         module = multi_direction_fixtures
         result = module.validate()
         self.assertEqual(result["errors"], [])
-        self.assertEqual(result["prepared"], [f"MULTI-076-{number:02d}" for number in range(1, 43)])
+        self.assertEqual(result["prepared"], [f"MULTI-076-{number:02d}" for number in range(1, 45)])
         self.assertEqual(result["core_execution"], "Not run")
-        for identifier in ("MULTI-076-01", "MULTI-076-06", "MULTI-076-16", "MULTI-076-17", "MULTI-076-29", "MULTI-076-31", "MULTI-076-34", "MULTI-076-39", "MULTI-076-40", "MULTI-076-42"):
+        for identifier in ("MULTI-076-01", "MULTI-076-06", "MULTI-076-16", "MULTI-076-17", "MULTI-076-29", "MULTI-076-31", "MULTI-076-34", "MULTI-076-39", "MULTI-076-40", "MULTI-076-42", "MULTI-076-43", "MULTI-076-44"):
             with self.subTest(identifier=identifier), tempfile.TemporaryDirectory() as temporary:
                 root = self.copy_multi_fixture(temporary, identifier)
                 self.assertEqual(module.validate(root, {identifier})["errors"], [])
@@ -8695,6 +8695,12 @@ class AuditTests(unittest.TestCase):
         found, _, removed = module.reference_context(documents, "web::REQ-30", "interpret")
         self.assertEqual([(item["code"], item["source"]["path"]) for item in found], [("SPEC-MULTI-DIRECTION-001", ".spec/requirements/REQ-33.md")])
         self.assertIn(("web::REQ-33", "supersedes", "api::REQ-31"), removed)
+        # 宣言した文書の状態を問わない（§4.2の追記、`9dc3b71a`）。後継にならない`draft`と`rejected`でも返す。
+        for status in ("draft", "rejected"):
+            documents["web::REQ-33"]["frontmatter"]["status"] = status
+            found, _, _ = module.reference_context(documents, "web::REQ-30", "interpret")
+            self.assertEqual([(item["code"], item["source"]["path"]) for item in found], [("SPEC-MULTI-DIRECTION-001", ".spec/requirements/REQ-33.md")])
+        documents["web::REQ-33"]["frontmatter"]["status"] = "approved"
         documents["web::REQ-33"]["frontmatter"]["relations"] = {}
         documents["platform::REQ-34"] = document("platform", "REQ-34", "requirement", 1)
         documents["api::REQ-35"] = document("api", "REQ-35", "requirement", 1, supersedes=["api::REQ-31"])
@@ -8798,6 +8804,8 @@ class AuditTests(unittest.TestCase):
             "MULTI-076-38": ("apps/web/.spec/technical/TECH-004.md", "status: draft", "status: approved"),
             "MULTI-076-39": ("apps/web/.spec/technical/TECH-005.md", "refines: [api::REQ-003]", "refines: [REQ-001]"),
             "MULTI-076-42": ("services/api/.spec/requirements/REQ-003.md", "supersedes: [web::REQ-002]", "supersedes: []"),
+            "MULTI-076-43": ("apps/web/.spec/requirements/REQ-009.md", "supersedes: [api::REQ-003]", "supersedes: []"),
+            "MULTI-076-44": ("apps/web/.spec/requirements/REQ-009.md", "status: rejected", "status: approved"),
         }
         byte_phrases = ("入力がレビュー済みのcorpusと異なります", "隔離した準備手順が固定したスナップショットと異なります")
         for identifier, (relative, old, new) in edits.items():
