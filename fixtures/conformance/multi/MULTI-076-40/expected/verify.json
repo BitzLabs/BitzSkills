@@ -1,0 +1,57 @@
+{
+  "schemaVersion": "1.0",
+  "operation": "verify",
+  "status": "passed",
+  "scope": "selected",
+  "workspace": {
+    "id": "web",
+    "path": "apps/web"
+  },
+  "targetResults": [
+    {
+      "target": "web::REQ-001",
+      "status": "passed",
+      "contextDigest": "sha256:51e46d4b2b9968555e4fdb7fdfce488d36ef6cd40291d900a49a8d0fbb27ed5d",
+      "statements": [
+        "web::REQ-001:AC-01"
+      ],
+      "bindingRefs": [
+        "web::frontend"
+      ],
+      "diagnostics": []
+    }
+  ],
+  "revision": {
+    "commit": "0000000000000000000000000000000000000000",
+    "dirty": false
+  },
+  "commands": [
+    {
+      "bindingId": "web::frontend",
+      "workspaceId": "web",
+      "name": "frontend",
+      "status": "passed",
+      "termination": "exit",
+      "cwd": ".",
+      "argv": [
+        "/bin/true",
+        "tests/t001.py"
+      ],
+      "tests": [
+        "tests/t001.py"
+      ],
+      "covers": [
+        "web::REQ-001:AC-01"
+      ],
+      "exitCode": 0,
+      "timeoutSeconds": 300,
+      "stdoutExcerpt": "",
+      "stderrExcerpt": "",
+      "stdoutTruncated": false,
+      "stderrTruncated": false,
+      "durationMs": 0
+    }
+  ],
+  "durationMs": 0,
+  "diagnostics": []
+}

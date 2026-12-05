@@ -39,6 +39,14 @@ Core 1.0の複合ワークスペースは、ルートワークスペースとメ
 | `MULTI-076-31` | `duplicate` | `context REQ-001 --purpose interpret`、`apps/web` | 向きに反するエッジの先の重複した文書IDを、閉包を作るときに辿るIDに含めない |
 | `MULTI-076-32` | `duplicate` | `check REQ-001`、`apps/web` | `check`の閉包で辿る他のワークスペースの重複も同じ |
 | `MULTI-076-33` | `member-member` | `check --full`、`apps/web` | `check`の強い関係の閉包も、向きに反するエッジの先を辿らない |
+| `MULTI-076-34` | `supersede-scope` | `verify TASK-001`、`apps/web` | 起点のTASKの`requires`で着く起点ワークスペースの文書の`supersedes`は検査せず、閉包の文書の有効な後継として扱う（`CTX-STATE-SUPERSEDED-001`） |
+| `MULTI-076-35` | `supersede-outside` | `context REQ-001 --purpose interpret`、`apps/web` | 閉包の外の起点ワークスペースの文書が閉包の文書を向きに反して`supersedes`すれば返し、後継として扱わない |
+| `MULTI-076-36` | `supersede-outside` | `verify REQ-001`、`apps/web` | `verify`も同じ |
+| `MULTI-076-37` | `supersede-cycle` | `context REQ-001 --purpose interpret`、`apps/web` | そのエッジを`supersedes`の循環の検査にも含めない |
+| `MULTI-076-38` | `downward-draft` | `context REQ-001 --purpose interpret`、`apps/web` | 目的`interpret`の`draft`の取り込み（`advisory`）でも下方向の`refines`の向きを検査し、閉包に含めない |
+| `MULTI-076-39` | `upward-only` | `context REQ-001 --purpose interpret --detail compact`、`apps/web` | 上方向の参照だけで閉包に入った文書への起点ワークスペースの文書の`refines`は検査しない（成功し、向きを検査しないエッジを`crossWorkspaceEdges`に収録する） |
+| `MULTI-076-40` | `upward-only` | `verify REQ-001`、`apps/web` | `verify`も同じ |
+| `MULTI-076-41` | `upward-only` | `check --all-workspaces`、`.` | 対照: 全体の`check`は、その`refines`と閉包の他のワークスペースの文書の`refines`の向きの違反を返す |
 
 基本のリポジトリは、ルート`platform`（`.`）、メンバー`web`（`apps/web`）と`api`（`services/api`）で、すべてコミットする。
 
@@ -50,6 +58,8 @@ Core 1.0の複合ワークスペースは、ルートワークスペースとメ
   2026-12-05の追記（ユーザーの決定）: 下方向の具体化で起点ワークスペース（`check`と`verify`では作業ワークスペース）の文書の`refines`も検査する、
   `verify`の起点のTASKの`requires`で着く文書は`requires`だけを検査する（起点ワークスペースの文書でも広げない）、`check`の強い関係の閉包も辿らない、
   重複を返す範囲の「閉包を作るときに辿るID」に向きに反するエッジの参照先を含めない、`unresolvedStrongRelations`は向きの違反のエッジを数える。
+  同日の追記（`b1583aa1`）: 下方向の具体化の検査は下方向に辿る閉包の文書への`refines`だけ（上方向の参照だけで閉包に入った文書への`refines`は対象外。`draft`の取り込みも同じ）、
+  起点ワークスペースの文書が閉包の文書を向きに反して`supersedes`する参照は閉包の外の文書でも検査し、後継として扱わず、循環の検査にも含めない。
 - 関係・トレースモデル §6.3と`verify`の起点のTASKの`requires`の範囲の適用可能性の検査（`CTX-STATE-001`。ADR-034）。文書IDの重複の範囲（§5.1）。
 - 関係・トレースモデル §5.1の7.、§6.3、§9。文書・フロントマター・状態仕様のテスト対応の(c)。診断レジストリ §7の`MULTI-DIRECTION`、`MULTI-DIRECTION-COVERS`、
   `MULTI-DIRECTION-COVERS-VERIFY`。`verify` §4の4.（コンテキストとカバレッジが通過状態の検証対象だけについて、使うテスト対応を検査する）。
@@ -210,6 +220,33 @@ CORPORA = {
         ("api", "TECH-600"): dict(title="API側の重複した方針"),
     },
 }
+# 置換の後継を逆向きに引く参照と、上方向だけで閉包に入る文書。`web::REQ-001`が`platform::TECH-100`を`requires`し（許可）、`platform::TECH-100`が`api::REQ-003`を
+# `refines`する（ルートからメンバーへの違反だが、閉包に入った他のワークスペースの文書の`refines`なので`context`と`verify`は検査せずに辿る）。`api::REQ-003`は上方向だけで閉包に入る。
+_UPWARD = {
+    ("web", "REQ-001"): dict(title="ルートの方針に依存する基準", statements=[("AC-01", TEXT)], requires=["platform::TECH-100"],
+                             tests=[("tests/t001.py", ["REQ-001:AC-01"], "frontend")]),
+    ("platform", "TECH-100"): dict(title="メンバーの基準を具体化する共通の方針", refines=["api::REQ-003"]),
+    ("api", "REQ-003"): _req("API側の基準"),
+}
+CORPORA.update({
+    # 起点のTASKの`requires`で着く`web::REQ-002`（起点ワークスペースの文書）が、閉包の`api::REQ-003`を`supersedes`する（向きに反し、型の組は適合する）。
+    "supersede-scope": {**_UPWARD,
+                        ("web", "TASK-001"): dict(title="Web側の基準を実装する作業", addresses=["REQ-001:AC-01"], requires=["TASK-002"]),
+                        ("web", "TASK-002"): dict(title="置き換える基準を実装した先行する作業", status="done", addresses=["REQ-002:AC-01"]),
+                        ("web", "REQ-002"): _req("別のメンバーの基準を置き換える基準", supersedes=["api::REQ-003"])},
+    # 閉包の外の`web::REQ-009`が、閉包の`api::REQ-003`を`supersedes`する（向きに反し、型の組は適合する）。
+    "supersede-outside": {**_UPWARD, ("web", "REQ-009"): _req("別のメンバーの基準を置き換える基準", supersedes=["api::REQ-003"])},
+    # 上方向の参照だけで閉包に入った`api::REQ-003`を、`web::TECH-005`が`refines`する（向きに反し、型の組は適合する）。
+    "upward-only": {**_UPWARD, ("web", "TECH-005"): dict(title="別のメンバーの基準を具体化する方針", refines=["api::REQ-003"])},
+    # 下方向の具体化文書`api::TECH-002`を、状態`draft`の`web::TECH-004`が`refines`する（目的`interpret`の`advisory`の取り込み）。
+    "downward-draft": {
+        ("web", "REQ-001"): _req("Web側の基準"),
+        ("api", "TECH-002"): dict(title="別のメンバーの基準を具体化するAPI側の方針", refines=["web::REQ-001"]),
+        ("web", "TECH-004"): dict(title="別のメンバーの方針を具体化する起草中の方針", status="draft", refines=["api::TECH-002"]),
+    },
+})
+# `supersede-cycle`は`supersede-outside`に、`api::REQ-003`が`web::REQ-009`を`supersedes`する逆向きのエッジを足す（向きに反するエッジを含めれば`supersedes`の循環になる）。
+CORPORA["supersede-cycle"] = {**CORPORA["supersede-outside"], ("api", "REQ-003"): _req("API側の基準", supersedes=["web::REQ-009"])}
 # 同じ文書を別のファイル名でもう1つ置く(ワークスペース, ローカルID) → ファイル名の語幹。
 DUPLICATE_FILES = {"duplicate": {("api", "TECH-600"): "TECH-600-copy"}}
 # `covers-refines`は`covers`に、別のメンバーの規範文を直接`refines`し、同じ規範文を`covers`するTECH-042を足す。
@@ -218,7 +255,8 @@ CORPORA["covers-refines"] = {**CORPORA["covers"], ("web", "TECH-042"): dict(
     tests=[("tests/t42.py", ["TECH-042:C-01", "api::REQ-201:AC-01"], "frontend")])}
 # コマンドの定義を持つワークスペース（テスト対応を持つ文書のワークスペース）。
 WITH_COMMANDS = {"covers": {"platform", "web", "api"}, "covers-refines": {"platform", "web", "api"}, "scope": {"web"}, "skip-type": {"web"},
-                 "downward": {"web"}, "task-scope": {"web"}}
+                 "downward": {"web"}, "task-scope": {"web"}, "supersede-scope": {"web"}, "supersede-outside": {"web"}, "supersede-cycle": {"web"},
+                 "upward-only": {"web"}}
 
 
 def status_of(local, spec):
@@ -349,6 +387,26 @@ CASES = {
                           "checkは、向きに反するエッジの先にある他のワークスペースの重複した文書IDを、閉包で辿る重複として返さない"),
     "MULTI-076-33": _case("member-member", "apps/web", ["check", "--full"], "failed",
                           "checkの強い関係の閉包は、向きに反するエッジの先の他のワークスペースの文書を完全検査の対象に入れない"),
+    "MULTI-076-34": _case("supersede-scope", "apps/web", ["verify", "TASK-001"], "blocked",
+                          "verifyの起点のTASKのrequiresで着く起点ワークスペースの文書のsupersedesは向きを検査せず、閉包の文書の後継としてCTX-STATE-SUPERSEDED-001にする",
+                          root="web::TASK-001"),
+    "MULTI-076-35": _case("supersede-outside", "apps/web", ["context", "REQ-001", "--purpose", "interpret"], "failed",
+                          "contextは、閉包の外の起点ワークスペースの文書が閉包の文書を向きに反してsupersedesする参照をSPEC-MULTI-DIRECTION-001にし、後継として扱わない",
+                          root="web::REQ-001"),
+    "MULTI-076-36": _case("supersede-outside", "apps/web", ["verify", "REQ-001"], "failed",
+                          "verifyも、閉包の外の作業ワークスペースの文書が閉包の文書を向きに反してsupersedesする参照をSPEC-MULTI-DIRECTION-001にし、後継として扱わない",
+                          root="web::REQ-001"),
+    "MULTI-076-37": _case("supersede-cycle", "apps/web", ["context", "REQ-001", "--purpose", "interpret"], "failed",
+                          "contextは、向きに反するsupersedesを循環の検査に含めず、それを介したsupersedesの循環を返さない", root="web::REQ-001"),
+    "MULTI-076-38": _case("downward-draft", "apps/web", ["context", "REQ-001", "--purpose", "interpret"], "failed",
+                          "目的interpretのcontextは、起点ワークスペースのdraftの文書が下方向に辿る閉包の文書を向きに反してrefinesする参照をSPEC-MULTI-DIRECTION-001にし、"
+                          "advisoryとして取り込まない", root="web::REQ-001"),
+    "MULTI-076-39": _case("upward-only", "apps/web", ["context", "REQ-001", "--purpose", "interpret", "--detail", "compact"], "passed",
+                          "contextは、上方向の参照だけで閉包に入った文書を起点ワークスペースの文書が向きに反してrefinesする参照を検査しない", root="web::REQ-001"),
+    "MULTI-076-40": _case("upward-only", "apps/web", ["verify", "REQ-001"], "passed",
+                          "verifyは、上方向の参照だけで閉包に入った文書を作業ワークスペースの文書が向きに反してrefinesする参照を検査しない", root="web::REQ-001"),
+    "MULTI-076-41": _case("upward-only", ".", ["check", "--all-workspaces"], "failed",
+                          "対照: 全体のcheckは、上方向の参照だけで閉包に入る文書へのrefinesと、閉包の他のワークスペースの文書のrefinesの向きの違反を返す"),
 }
 RESULT_FILES = {"check": "expected/check.json", "context": "expected/context.json", "verify": "expected/verify.json"}
 EXIT = {"passed": 0, "failed": 1, "blocked": 2}
@@ -423,6 +481,15 @@ def inapplicable(workspace, local, status, purpose):
             "source": {"kind": "file", "workspaceId": workspace, "path": path_of(local)}}
 
 
+def superseded(workspace, local, successor, root=False):
+    """診断レジストリの`CTX-STATE-SUPERSEDED`（`CTX-STATE-SUPERSEDED-001`、`blocked`。`CTX-STATE-INAPPLICABLE`と同じ形）。文言は承認済みの`起点{id}は{後継}に置換されています`と
+    `依存先{id}は{後継}に置換されています`（複合ワークスペースでは修飾ID。`MULTI-038-20`、`SINGLE-052-02`）。発生元は置換された文書のファイル。"""
+    label = "起点" if root else "依存先"
+    return {"code": "CTX-STATE-SUPERSEDED-001", "severity": "error", "resultStatus": "blocked",
+            "summary": f"{label}{workspace}::{local}は{successor}に置換されています",
+            "source": {"kind": "file", "workspaceId": workspace, "path": path_of(local)}}
+
+
 def coverage(workspace, local, index, evidence):
     return {"code": "SPEC-TEST-COVERAGE-001", "severity": "error", "resultStatus": "failed", "summary": COVERAGE_SUMMARY,
             "source": {"kind": "file", "workspaceId": workspace, "path": path_of(local), "key": f"tests[{index}].covers"},
@@ -453,6 +520,8 @@ CHECK_ALL = {
         coverage("web", "TECH-043", 0, "api::REQ-201:AC-99"),
         coverage("web", "TECH-044", 0, "api::REQ-201")])},
     "MULTI-076-26": {"platform": (1, 1, [direction("platform", "REQ-030", "requires", "api::REQ-130")]), "api": (1, 1, []), "web": (0, 0, [])},
+    "MULTI-076-41": {"platform": (1, 0, [direction("platform", "TECH-100", "refines", "api::REQ-003")]), "api": (1, 1, []),
+                     "web": (2, 1, [direction("web", "TECH-005", "refines", "api::REQ-003")])},
 }
 # 単独の`check`の(作業ワークスペース, 完全検査した文書, 規範文数, 診断)。
 CHECK_ONE = {
@@ -490,6 +559,11 @@ FAILED = {
     "MULTI-076-29": [inapplicable("api", "REQ-900", "draft", "verify")],
     "MULTI-076-30": [inapplicable("api", "REQ-900", "draft", "verify")],
     "MULTI-076-31": [direction("web", "REQ-001", "refines", "api::REQ-500")],
+    "MULTI-076-34": [superseded("api", "REQ-003", "web::REQ-002")],
+    "MULTI-076-35": [direction("web", "REQ-009", "supersedes", "api::REQ-003")],
+    "MULTI-076-36": [direction("web", "REQ-009", "supersedes", "api::REQ-003")],
+    "MULTI-076-37": [direction("web", "REQ-009", "supersedes", "api::REQ-003")],
+    "MULTI-076-38": [direction("web", "TECH-004", "refines", "api::TECH-002")],
 }
 # コンテキストが完成し、テスト対応の検査で失敗する`verify`の検証対象（`contextDigest`と規範文を保つ）。
 COVERS_FAILED = {"MULTI-076-12", "MULTI-076-14", "MULTI-076-15"}
@@ -500,6 +574,16 @@ PASSED_CONTEXT = {
     "MULTI-076-08": ([("web::TECH-010", "root", ["root"]), ("platform::REQ-001", "refinement", ["refines:web::TECH-010"]),
                       ("platform::TECH-002", "constraint", ["requires:web::TECH-010"])],
                      [("web::TECH-010", "refines", "platform::REQ-001:AC-01"), ("web::TECH-010", "requires", "platform::TECH-002")]),
+    # 向きを検査しない`platform::TECH-100`の`refines`は、従来どおり辿って収録する（§4.2、§6）。
+    "MULTI-076-39": ([("web::REQ-001", "root", ["root"]), ("platform::TECH-100", "constraint", ["requires:web::REQ-001"]),
+                      ("api::REQ-003", "refinement", ["refines:platform::TECH-100"])],
+                     [("platform::TECH-100", "refines", "api::REQ-003"), ("web::REQ-001", "requires", "platform::TECH-100")]),
+}
+# 成功する単独の`verify`: 閉包の文書、横断のエッジ、対象規範文、テスト割当て（ID → (テストのパス, covers)）。
+PASSED_VERIFY = {
+    "MULTI-076-40": dict(closure=["web::REQ-001", "platform::TECH-100", "api::REQ-003"],
+                         edges=[("platform::TECH-100", "refines", "api::REQ-003"), ("web::REQ-001", "requires", "platform::TECH-100")],
+                         statements=["web::REQ-001:AC-01"], commands={"web::frontend": (["tests/t001.py"], ["web::REQ-001:AC-01"])}),
 }
 # 全体の`verify`（`MULTI-076-16`）の検証対象: 状態、規範文、bindingRefs、診断。ハッシュ値は、コンテキストが完成する検証対象が持つ。
 VERIFY_ALL = {
@@ -571,7 +655,9 @@ def context_material(identifier):
 
 
 def verify_material(identifier, target):
-    """コンテキストが完成する`verify`の検証対象のハッシュ値の材料。この群の検証対象の閉包は、関係を持たない起点1件だけである。"""
+    """コンテキストが完成する`verify`の検証対象のハッシュ値の材料。`PASSED_VERIFY`のほかは、閉包が関係を持たない起点1件だけである。"""
+    if identifier in PASSED_VERIFY:
+        return literal_material(identifier, target, PASSED_VERIFY[identifier]["closure"], PASSED_VERIFY[identifier]["edges"], "verify")
     return literal_material(identifier, target, [target], [], "verify")
 
 
@@ -665,6 +751,17 @@ def passed_context_result(identifier):
 def verify_one_result(identifier):
     case = CASES[identifier]
     target = case["root"]
+    if identifier in PASSED_VERIFY:
+        wanted = PASSED_VERIFY[identifier]
+        commands = [verify_fixtures.command_result(*binding.split("::"), "/bin/true", tests, covers)
+                    for binding, (tests, covers) in sorted(wanted["commands"].items())]
+        return {
+            "schemaVersion": "1.0", "operation": "verify", "status": "passed", "scope": "selected",
+            "workspace": workspace_entry(target.partition("::")[0]),
+            "targetResults": [verify_fixtures.target(target, "passed", literal_digest(verify_material(identifier, target)), wanted["statements"],
+                                                     sorted(wanted["commands"]))],
+            "revision": revision(), "commands": commands, "durationMs": 0, "diagnostics": [],
+        }
     if identifier in COVERS_FAILED:
         workspace, _, local = target.partition("::")
         spec = CORPORA[case["corpus"]][(workspace, local)]
@@ -893,6 +990,24 @@ def cycle_diagnostics(documents, names, removed):
     return found
 
 
+def supersedes_cycle(documents, names, removed):
+    """`names`の文書から`supersedes`を辿って自身へ戻る循環があるか。`removed`のエッジは含めない。"""
+    def targets(name):
+        return [owner for key, text, qualified, owner in edges(documents, name, ("supersedes",))
+                if (name, key, text) not in removed and owner in documents]
+
+    for start in names:
+        seen, frontier = set(), list(targets(start))
+        while frontier:
+            current = frontier.pop()
+            if current == start:
+                return True
+            if current not in seen:
+                seen.add(current)
+                frontier.extend(targets(current))
+    return False
+
+
 def all_removed(documents):
     """全体の`check`: すべての文書のエッジを検査するので、型と向きに反するエッジをすべて除く。"""
     return {(name, key, text) for name in documents for key, text, qualified, _ in edges(documents, name, STRONG)
@@ -999,6 +1114,32 @@ def reference_context(documents, root, purpose, duplicated=frozenset()):
         if name not in result["outside"] or document["kind"] in ("task", "decision"):
             raise ValueError("この群は、閉包の適用できない文書を扱いません")
         found.append(inapplicable(document["workspaceId"], document["frontmatter"]["id"], status, purpose))
+    # 置換の後継（閉包の文書を`supersedes`する文書を逆向きに探す）。起点ワークスペースの文書の向きに反する`supersedes`は、閉包の外の文書でも検査して後継にしない
+    # （§4.2の2026-12-05の追記）。起点のTASKの`requires`で着く文書は`requires`だけを検査するので、その`supersedes`は検査せずに後継として扱う。
+    for name in [*closure, *outside]:
+        document = documents[name]
+        if document["kind"] in ("task", "decision"):
+            continue
+        successors = []
+        for other in sorted(documents):
+            for key, text, qualified, _ in edges(documents, other, ("supersedes",)):
+                if qualified != name:
+                    continue
+                if (documents[other]["workspaceId"] == request and other not in result["outside"]
+                        and direction_violation(documents, other, key, qualified)):
+                    if other not in result["distance"]:
+                        found.append(edge_diagnostic(documents, other, key, text, qualified))
+                    removed = removed | {(other, key, text)}
+                    continue
+                if documents[other]["kind"] == document["kind"] and documents[other]["frontmatter"]["status"] in closure_reference.APPLICABLE:
+                    successors.append(other)
+        if len(successors) > 1 or (successors and name == start):
+            raise ValueError("この群は、有効な後継が複数ある形と置換済みの起点を扱いません")
+        if successors:
+            found.append(superseded(document["workspaceId"], document["frontmatter"]["id"], successors[0]))
+    # `supersedes`の連鎖の循環（関係・トレースモデル §4）の診断の形はこの群で固定しない。除いたエッジを除けば循環がないことだけを要求する。
+    if supersedes_cycle(documents, closure, removed):
+        raise ValueError("この群は、supersedesの循環の診断を扱いません")
     found += cycle_diagnostics(documents, closure, removed)
     # 文書IDの重複を返す範囲は、閉包を作るときに辿るID（向きに反すると判定したエッジの参照先は含めない。§4.2の2026-12-05の追記、関係・トレースモデル §5.1）。
     traversed = set(closure) | set(outside) | {owner for name in [*closure, *outside] for key, text, _, owner in edges(documents, name, closure_reference.UPWARD)
@@ -1105,6 +1246,14 @@ def check_against_reference(identifier, repository, result):
             wanted = VERIFY_ALL[target]
             if (status, statements, bindings, diagnostics) != wanted:
                 raise ValueError(f"{target}の検証の結果が入力からの参照計算と異なります")
+        elif identifier in PASSED_VERIFY:
+            wanted = PASSED_VERIFY[identifier]
+            if (status, statements, bindings, diagnostics, plan) != ("passed", wanted["statements"], sorted(wanted["commands"]), [], wanted["commands"]):
+                raise ValueError("成功するverifyの対象規範文またはテスト割当てが入力からの参照計算と異なります")
+            closure = reference_context(documents, target, "verify", duplicated)[1]
+            listed = sorted(closure["distance"], key=lambda name: (closure["distance"][name], KIND_RANK[documents[name]["kind"]], name))
+            if listed != wanted["closure"]:
+                raise ValueError("成功するverifyの閉包が入力からの参照計算と異なります")
         elif (status, diagnostics) != (case["outcome"], FAILED[identifier]) or statements != result["targetResults"][0]["statements"]:
             raise ValueError("verifyの診断または対象規範文が入力からの参照計算と異なります")
         if status == "passed" or (identifier in COVERS_FAILED) or ("--all-workspaces" in case["argv"]):
@@ -1149,6 +1298,12 @@ def check_conditions(identifier, repository):
         "downward": {("api::TECH-002", "refines", "web::REQ-001"), ("web::TECH-003", "refines", "api::TECH-002")},
         "task-scope": {("web::TASK-002", "addresses", "api::REQ-900:AC-01")},
         "duplicate": {("web::REQ-001", "refines", "api::REQ-500")},
+        "supersede-scope": {("platform::TECH-100", "refines", "api::REQ-003"), ("web::REQ-002", "supersedes", "api::REQ-003")},
+        "supersede-outside": {("platform::TECH-100", "refines", "api::REQ-003"), ("web::REQ-009", "supersedes", "api::REQ-003")},
+        "supersede-cycle": {("platform::TECH-100", "refines", "api::REQ-003"), ("web::REQ-009", "supersedes", "api::REQ-003"),
+                            ("api::REQ-003", "supersedes", "web::REQ-009")},
+        "upward-only": {("platform::TECH-100", "refines", "api::REQ-003"), ("web::TECH-005", "refines", "api::REQ-003")},
+        "downward-draft": {("api::TECH-002", "refines", "web::REQ-001"), ("web::TECH-004", "refines", "api::TECH-002")},
     }[corpus]
     if violations != expected:
         raise ValueError("向きに反するエッジがレビュー済みの入力と異なります")
@@ -1207,6 +1362,31 @@ def check_conditions(identifier, repository):
         for path in (repository / "services/api/.spec/technical").glob("TECH-600*.md"):
             if split_document(path.read_text(encoding="utf-8"))[0].get("relations"):
                 raise ValueError("重複したファイルは関係を宣言しません")
+    if corpus in {"supersede-scope", "supersede-outside", "supersede-cycle", "upward-only"}:
+        # `api::REQ-003`は上方向の参照（`platform::TECH-100`の`refines`）だけで閉包に入り、下方向には辿らない。
+        plain = closure_reference.compute(view(documents, set()), "web::REQ-001", "interpret", missing="skip", strict=False)
+        if "api::REQ-003" not in plain["distance"] or "api::REQ-003" in plain["selected"] or set(plain["distance"]) != {
+                "web::REQ-001", "platform::TECH-100", "api::REQ-003"}:
+            raise ValueError("閉包は起点、platform::TECH-100、上方向だけで着くapi::REQ-003である必要があります")
+    if corpus == "supersede-scope":
+        plain = closure_reference.compute(view(documents, set()), "web::TASK-001", "verify", missing="skip", strict=False)
+        if plain["outside"] != {"web::TASK-002", "web::REQ-002"} or documents["web::TASK-002"]["frontmatter"]["status"] != "done":
+            raise ValueError("後継の`web::REQ-002`は、起点のTASKの`requires`の範囲（完了した先行TASKの`addresses`の先）だけにある必要があります")
+    if corpus in {"supersede-outside", "supersede-cycle"}:
+        # 後継の候補`web::REQ-009`は閉包の外にあり、適用可能な同じ種別の文書（向きを検査しなければ有効な後継）である。
+        if documents["web::REQ-009"]["frontmatter"]["status"] != "approved":
+            raise ValueError("閉包の外の後継の候補は状態approvedである必要があります")
+        # 循環の形は、向きに反するエッジを含めれば`supersedes`の循環になり、除けばならない。
+        cycle = supersedes_cycle(documents, ["api::REQ-003"], set())
+        if cycle != (corpus == "supersede-cycle") or supersedes_cycle(documents, ["api::REQ-003"], {("web::REQ-009", "supersedes", "api::REQ-003")}):
+            raise ValueError("supersedesの循環は、向きに反するエッジを介してだけ成り立つ必要があります")
+    if corpus == "downward-draft":
+        plain = closure_reference.compute(view(documents, set()), "web::REQ-001", "interpret", missing="skip", strict=False)
+        if plain["advisory"] != {"web::TECH-004"} or "api::TECH-002" not in plain["selected"]:
+            raise ValueError("向きを検査しなければ、draftのweb::TECH-004は下方向の具体化文書api::TECH-002を経由してadvisoryになる必要があります")
+    if corpus == "upward-only" and "web::TECH-005" in closure_reference.compute(view(documents, set()), "web::REQ-001", "interpret",
+                                                                                 missing="skip", strict=False)["distance"]:
+        raise ValueError("web::TECH-005は閉包に入らない必要があります")
     for name, document in documents.items():
         for entry in document["frontmatter"].get("tests", []):
             root = repository / WORKSPACE_PATHS[document["workspaceId"]]
