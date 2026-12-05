@@ -1,0 +1,32 @@
+{
+  "fixtureId": "MULTI-076-42",
+  "description": "verifyは、起点のTASKのrequiresで着く文書と閉包の文書が互いにsupersedesする循環を、閉包の文書の宣言のCTX-CYCLE-001と、双方のCTX-STATE-SUPERSEDED-001にする",
+  "setup": {
+    "git": true,
+    "baseCommit": {
+      "message": "base",
+      "paths": [
+        "."
+      ]
+    },
+    "operations": []
+  },
+  "invocation": {
+    "runner": "bitz",
+    "cwd": "apps/web",
+    "argv": [
+      "verify",
+      "TASK-001",
+      "--format",
+      "json"
+    ],
+    "env": {}
+  },
+  "expect": {
+    "status": "failed",
+    "exitCode": 1,
+    "stdout": "json",
+    "resultFile": "expected/verify.json",
+    "reportFileCount": 0
+  }
+}
