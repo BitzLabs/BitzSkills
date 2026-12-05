@@ -8571,13 +8571,13 @@ class AuditTests(unittest.TestCase):
                 check_rejected(identifier, inputs, (relative, "create" if data is not None else "delete"))
 
     def test_multi_direction_fixtures(self):
-        """`MULTI-076-01`〜`41`: 横断する参照の向き（ADR-073、複合ワークスペース仕様 §4.2）。複製した状態でも通る（拒否の試験の陽性対照）。"""
+        """`MULTI-076-01`〜`42`: 横断する参照の向き（ADR-073、複合ワークスペース仕様 §4.2）。複製した状態でも通る（拒否の試験の陽性対照）。"""
         module = multi_direction_fixtures
         result = module.validate()
         self.assertEqual(result["errors"], [])
-        self.assertEqual(result["prepared"], [f"MULTI-076-{number:02d}" for number in range(1, 42)])
+        self.assertEqual(result["prepared"], [f"MULTI-076-{number:02d}" for number in range(1, 43)])
         self.assertEqual(result["core_execution"], "Not run")
-        for identifier in ("MULTI-076-01", "MULTI-076-06", "MULTI-076-16", "MULTI-076-17", "MULTI-076-29", "MULTI-076-31", "MULTI-076-34", "MULTI-076-39", "MULTI-076-40"):
+        for identifier in ("MULTI-076-01", "MULTI-076-06", "MULTI-076-16", "MULTI-076-17", "MULTI-076-29", "MULTI-076-31", "MULTI-076-34", "MULTI-076-39", "MULTI-076-40", "MULTI-076-42"):
             with self.subTest(identifier=identifier), tempfile.TemporaryDirectory() as temporary:
                 root = self.copy_multi_fixture(temporary, identifier)
                 self.assertEqual(module.validate(root, {identifier})["errors"], [])
@@ -8701,6 +8701,11 @@ class AuditTests(unittest.TestCase):
         found, _, _ = module.reference_context(documents, "web::REQ-30", "interpret")
         self.assertEqual([(item["code"], item["summary"]) for item in found],
                          [("CTX-STATE-SUPERSEDED-001", "依存先api::REQ-31はapi::REQ-35に置換されています")])
+        # `supersedes`の連鎖の循環は、コンテキストへ含める閉包の文書の宣言に`CTX-CYCLE-001`（関係型supersedes）を返す。
+        documents["api::REQ-31"]["frontmatter"]["relations"] = {"supersedes": ["api::REQ-35"]}
+        found, _, _ = module.reference_context(documents, "web::REQ-30", "interpret")
+        self.assertEqual([(item["code"], item["source"]["path"], item["source"].get("key")) for item in found if item["code"] == "CTX-CYCLE-001"],
+                         [("CTX-CYCLE-001", documents["api::REQ-31"]["path"], "relations.supersedes")])
 
     def test_multi_direction_audit_rejects_changed_expectations(self):
         """期待結果と起動条件の改変を拒否する。向きの診断を消す、型や不在の診断へ置き換える、文言、発生元、`evidence`、`suggestedAction`、件数、ハッシュ値の改変。"""
@@ -8792,6 +8797,7 @@ class AuditTests(unittest.TestCase):
             "MULTI-076-37": ("services/api/.spec/requirements/REQ-003.md", "supersedes: [web::REQ-009]", "supersedes: []"),
             "MULTI-076-38": ("apps/web/.spec/technical/TECH-004.md", "status: draft", "status: approved"),
             "MULTI-076-39": ("apps/web/.spec/technical/TECH-005.md", "refines: [api::REQ-003]", "refines: [REQ-001]"),
+            "MULTI-076-42": ("services/api/.spec/requirements/REQ-003.md", "supersedes: [web::REQ-002]", "supersedes: []"),
         }
         byte_phrases = ("入力がレビュー済みのcorpusと異なります", "隔離した準備手順が固定したスナップショットと異なります")
         for identifier, (relative, old, new) in edits.items():
