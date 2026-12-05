@@ -4,6 +4,14 @@
 和集合として1回ずつ実行する。この群は、依存遮断（`MULTI-012`）、共有するテスト割当て（`MULTI-013`）、
 失敗後の継続（`MULTI-014`）、メンバー単位の対象0件（`MULTI-015`）、全体の対象0件（`MULTI-016`）を扱う。
 
+`MULTI-012`は、2026-11-29に、ADR-073の向きの規則（複合ワークスペース仕様 §4.2。メンバーの強い関係はルートワークスペースの文書だけを指せる）に
+合わせて入力を改めた。以前は`web::TECH-010`が別のメンバーの不正な文書`api::TECH-020`を`requires`していた。不正な文書を所有するメンバーは`api`のまま、
+`api::TECH-020`を`requires`する文書を同じワークスペースの`api::TECH-011`（`platform::REQ-001:AC-01`を`refines`する）にした。
+`api::TECH-011`の`requires: [TECH-020]`は、索引に入らない文書（`skip-document`）への参照なので`SPEC-RELATION-MISSING-001`（`failed`）とし、依存遮断を重ねない
+（関係・トレースモデル §5.1、複合ワークスペース仕様 §8。2026-11-29の利用者の決定と承認）。`platform::REQ-001`の閉包は
+非成功の具体化文書`api::TECH-011`を含むので、ワークスペースをまたぐ依存遮断は`platform::REQ-001`が固定する（`dependencySpecRefs`は根本原因の`api::TECH-020`。複合ワークスペース仕様 §8の「根本原因のファイルを`evidence`から参照する」）。`web::TECH-010`は`api`に依存しない
+独立した検証対象になり、テスト割当てを実行する。
+
 ハッシュ値が必要なfixtureでは、レビュー済みのリテラル（参照計算A）で期待値を作り、監査で入力の木構造からの導出
 （参照計算B、multi_crosscheck）と照合する。
 """
@@ -114,8 +122,12 @@ def reviewed_inputs(identifier):
             "REQ-002", "監査の基準", "REQ-002:AC-01", "監査logを記録する").encode()
         files[multi_reference.WEB_TECH_PATH] = technical(
             "TECH-010", "Web側の実装方針", "webでREQ-001を実装する。",
-            refines="platform::REQ-001:AC-01", requires="api::TECH-020",
+            refines="platform::REQ-001:AC-01",
             tests=[("tests/auth/test_login.py", "platform::REQ-001:AC-01", "frontend")]).encode()
+        files[multi_reference.API_TECH_PATH.replace("TECH-010", "TECH-011")] = technical(
+            "TECH-011", "API側の認証実装方針", "apiでREQ-001を実装する。",
+            refines="platform::REQ-001:AC-01", requires="TECH-020",
+            tests=[("tests/test_session.py", "platform::REQ-001:AC-01", "backend")]).encode()
         files[multi_reference.API_TECH_PATH.replace("TECH-010", "TECH-020")] = technical(
             "TECH-020", "API側の監査方針", "監査logの方針を定める。",
             tests=[("tests/test_audit.py", "api::TECH-020:AC-01", "backend")],
@@ -127,6 +139,7 @@ def reviewed_inputs(identifier):
         files["apps/web/tests/auth/test_login.py"] = b"def test_login():\n    assert True\n"
         files["services/api/tests/test_audit.py"] = b"def test_audit():\n    assert True\n"
         files["services/api/tests/test_report.py"] = b"def test_report():\n    assert True\n"
+        files["services/api/tests/test_session.py"] = b"def test_session():\n    assert True\n"
         return files
     # MULTI-013とMULTI-014は、2つの検証対象が同じコマンド名のテスト割当てを共有する。
     failing = identifier == "MULTI-014"
@@ -291,14 +304,25 @@ def command_result(workspace_id, name, executable, tests, covers, status="passed
     }
 
 
-def dependency_diagnostic(path, workspace_id):
+def dependency_diagnostic(path, workspace_id, spec_refs=("api::TECH-020",)):
     return {
         "code": "SPEC-MULTI-DEPENDENCY-001", "severity": "error", "resultStatus": "blocked",
         "summary": "依存するワークスペースの非成功によりコンテキストを構成できません",
         "source": {"kind": "file", "workspaceId": workspace_id, "path": path},
         "evidence": {"stage": "context", "dependencyWorkspaces": ["api"],
-                     "dependencySpecRefs": ["api::TECH-020"]},
+                     "dependencySpecRefs": list(spec_refs)},
     }
+
+
+# `MULTI-012`の`api::TECH-011`の`requires: [TECH-020]`。`TECH-020`は規範文IDの重複（`skip-document`）で索引に入らないので、
+# 参照先の不在`SPEC-RELATION-MISSING-001`とする（関係・トレースモデル §5.1）。具体的な診断があるので依存遮断を重ねない（複合ワークスペース仕様 §8）。
+# 2026-11-29の利用者の決定（ADR-051の期待値の訂正として承認）。
+MISSING_TECH_020 = {
+    "code": "SPEC-RELATION-MISSING-001", "severity": "error", "resultStatus": "failed",
+    "summary": "強い関係の参照先が存在しません",
+    "source": {"kind": "file", "workspaceId": "api", "path": ".spec/technical/TECH-011.md", "key": "relations.requires"},
+    "evidence": "TECH-020",
+}
 
 
 def workspace_result(workspace_id, path, status, targets=(), commands=(), diagnostics=()):
@@ -313,21 +337,26 @@ def reviewed_result(identifier):
     if identifier == "MULTI-012":
         workspaces = [
             workspace_result("platform", ".", "blocked", targets=[
+                # 閉包の具体化文書`api::TECH-011`が非成功（参照先の不在）なので遮断する。`evidence`は根本原因のファイル`api::TECH-020`を参照する
+                # （複合ワークスペース仕様 §8。2026-11-29の改訂の前と同じ値。司令塔の決定）。
                 target("platform::REQ-001", "blocked",
                        diagnostics=[dependency_diagnostic(".spec/requirements/REQ-001.md", "platform")]),
                 target("platform::REQ-002", "passed", digest(identifier, "platform::REQ-002"),
                        ["platform::REQ-002:AC-01"], ["api::backend"]),
             ]),
             workspace_result("api", "services/api", "failed", targets=[
+                target("api::TECH-011", "failed", diagnostics=[MISSING_TECH_020]),
                 target("api::TECH-020", "failed", diagnostics=[DUPLICATE_ID]),
                 target("api::TECH-030", "passed", digest(identifier, "api::TECH-030"),
                        bindings=["api::backend"]),
             ], commands=[command_result("api", "backend", "/bin/true", ["tests/test_report.py"],
                                         ["platform::REQ-002:AC-01"])]),
-            workspace_result("web", "apps/web", "blocked", targets=[
-                target("web::TECH-010", "blocked",
-                       diagnostics=[dependency_diagnostic(".spec/technical/TECH-010.md", "web")]),
-            ]),
+            # `web::TECH-010`の閉包（自身と上方向の`platform::REQ-001`）は`api`の不正な文書に届かないので、独立して実行する。
+            workspace_result("web", "apps/web", "passed", targets=[
+                target("web::TECH-010", "passed", digest(identifier, "web::TECH-010"),
+                       bindings=["web::frontend"]),
+            ], commands=[command_result("web", "frontend", "/bin/true",
+                                        ["tests/auth/test_login.py"], ["platform::REQ-001:AC-01"])]),
         ]
     elif identifier == "MULTI-013":
         # 2つの検証対象は別のコンテキストを持ち、同じテスト割当てを1回だけ実行する。
@@ -431,7 +460,7 @@ def check_corpus(identifier, repository, result):
                       in multi_crosscheck.read_statements(documents["api::TECH-020"]["body"])]
         if len(duplicates) == len(set(duplicates)):
             raise ValueError("依存遮断のケースは、規範文IDが重複する不適合な文書が必要です")
-        if "api::TECH-020" not in multi_crosscheck.relations(documents["web::TECH-010"])["requires"]:
+        if "api::TECH-020" not in multi_crosscheck.relations(documents["api::TECH-011"])["requires"]:
             raise ValueError("遮断される検証対象は不適合な文書へ強く依存する必要があります")
         if "api::TECH-020" in multi_crosscheck.relations(documents["api::TECH-030"])["requires"]:
             raise ValueError("独立した検証対象は不適合な文書へ依存しない必要があります")

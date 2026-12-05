@@ -481,6 +481,28 @@ MULTI_REF_UNQUALIFIED = "非修飾の参照先が別のワークスペースに�
 MULTI_REF_WORKSPACE_UNKNOWN = "修飾したワークスペースがカタログに存在しません"
 
 
+# --- 横断する参照の向き（`SPEC-MULTI-DIRECTION-001`、ADR-073、複合ワークスペース仕様 §4.2） ---
+# 文言はCoreの出力文言のレビュー記録の「2026-11-29: 横断する参照の向き（ADR-073）の文言」で承認された値である。
+# ``source_is_root``は参照元がルートワークスペースの文書か（表記規則 §3.5の7: 原因の内訳ごとに文型を分ける）。
+
+
+def multi_direction_relation(source_is_root: bool, target_workspace_id: str, relation: str) -> str:
+    if source_is_root:
+        return f"ルートワークスペースからメンバー{target_workspace_id}への関係型{relation}は許可されません"
+    return f"メンバーから別のメンバー{target_workspace_id}への関係型{relation}は許可されません"
+
+
+def multi_direction_covers(source_is_root: bool, target_workspace_id: str) -> str:
+    if source_is_root:
+        return f"ルートワークスペースからメンバー{target_workspace_id}の規範文をフィールドcoversに指定できません"
+    return f"メンバーから別のメンバー{target_workspace_id}の規範文をフィールドcoversに指定できません"
+
+
+MULTI_DIRECTION_SUGGESTED_ACTION = (
+    "ワークスペースをまたぐ契約はルートワークスペースのREQまたはTECHに置き、メンバーの文書からrefinesまたはrequiresで参照してください"
+)
+
+
 def multi_ownership_resolved(path: str, workspace_id: str) -> str:
     return f"パス{path}がワークスペース{workspace_id}の所有領域の外です"
 

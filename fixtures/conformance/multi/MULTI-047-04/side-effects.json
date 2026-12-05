@@ -14,15 +14,10 @@
       ".spec/requirements": {
         "kind": "directory"
       },
-      ".spec/requirements/REQ-003.md": {
+      ".spec/requirements/REQ-100.md": {
         "kind": "file",
         "executable": false,
-        "sha256": "891de70abb63c69f2d577cca9a9b2b0bd99af5929d7ef5bae5fcb7a7c715e50b"
-      },
-      ".spec/requirements/REQ-004.md": {
-        "kind": "file",
-        "executable": false,
-        "sha256": "c27ccb0ab92f38c0b30997b852ee9b3db948d30e98fc9ac2b1d13b755adc5b14"
+        "sha256": "85f00b38e33b8d67151a76224e8877be0f3fa00f10219403ec38e407edf48770"
       },
       "services": {
         "kind": "directory"
@@ -41,15 +36,20 @@
       "services/api/.spec/requirements": {
         "kind": "directory"
       },
-      "services/api/.spec/requirements/REQ-100.md": {
+      "services/api/.spec/requirements/REQ-003.md": {
         "kind": "file",
         "executable": false,
-        "sha256": "f0893300026cbda98b7baf409de6b798fc0a31acb1cb6cdf08ced6094952f264"
+        "sha256": "891de70abb63c69f2d577cca9a9b2b0bd99af5929d7ef5bae5fcb7a7c715e50b"
+      },
+      "services/api/.spec/requirements/REQ-004.md": {
+        "kind": "file",
+        "executable": false,
+        "sha256": "a32ac33ef9d5795baf16422b3c56032dee32a4189fc9da42563a3d3762c730ea"
       }
     },
     "git": {
       "status": "",
-      "index": "100644 c3ba653c8d864b0c39b40e8f48faa509a4ba0c32 0\t.spec/bitz.yaml\n100644 e0eef85794b96d2f3d8e06fe1d9fe3965a7d7405 0\t.spec/requirements/REQ-003.md\n100644 06bcffe09cca24d94061502f03ac7486616199b7 0\t.spec/requirements/REQ-004.md\n100644 38fd3228ae34bd0714d5983074d98468d6518a7a 0\tservices/api/.spec/bitz.yaml\n100644 ca4685f71af46f427d53601aab3ccea1fe6e7c06 0\tservices/api/.spec/requirements/REQ-100.md\n"
+      "index": "100644 c3ba653c8d864b0c39b40e8f48faa509a4ba0c32 0\t.spec/bitz.yaml\n100644 6bad116f3cfab2f16cfd2cc276509b9d9fd440cd 0\t.spec/requirements/REQ-100.md\n100644 38fd3228ae34bd0714d5983074d98468d6518a7a 0\tservices/api/.spec/bitz.yaml\n100644 e0eef85794b96d2f3d8e06fe1d9fe3965a7d7405 0\tservices/api/.spec/requirements/REQ-003.md\n100644 c71cab01fc3bd536276505ddcd6ac4c77c2ba48e 0\tservices/api/.spec/requirements/REQ-004.md\n"
     },
     "home": {},
     "cache": {},
@@ -68,15 +68,10 @@
       ".spec/requirements": {
         "kind": "directory"
       },
-      ".spec/requirements/REQ-003.md": {
+      ".spec/requirements/REQ-100.md": {
         "kind": "file",
         "executable": false,
-        "sha256": "891de70abb63c69f2d577cca9a9b2b0bd99af5929d7ef5bae5fcb7a7c715e50b"
-      },
-      ".spec/requirements/REQ-004.md": {
-        "kind": "file",
-        "executable": false,
-        "sha256": "c27ccb0ab92f38c0b30997b852ee9b3db948d30e98fc9ac2b1d13b755adc5b14"
+        "sha256": "85f00b38e33b8d67151a76224e8877be0f3fa00f10219403ec38e407edf48770"
       },
       "services": {
         "kind": "directory"
@@ -95,15 +90,20 @@
       "services/api/.spec/requirements": {
         "kind": "directory"
       },
-      "services/api/.spec/requirements/REQ-100.md": {
+      "services/api/.spec/requirements/REQ-003.md": {
         "kind": "file",
         "executable": false,
-        "sha256": "f0893300026cbda98b7baf409de6b798fc0a31acb1cb6cdf08ced6094952f264"
+        "sha256": "891de70abb63c69f2d577cca9a9b2b0bd99af5929d7ef5bae5fcb7a7c715e50b"
+      },
+      "services/api/.spec/requirements/REQ-004.md": {
+        "kind": "file",
+        "executable": false,
+        "sha256": "a32ac33ef9d5795baf16422b3c56032dee32a4189fc9da42563a3d3762c730ea"
       }
     },
     "git": {
       "status": "",
-      "index": "100644 c3ba653c8d864b0c39b40e8f48faa509a4ba0c32 0\t.spec/bitz.yaml\n100644 e0eef85794b96d2f3d8e06fe1d9fe3965a7d7405 0\t.spec/requirements/REQ-003.md\n100644 06bcffe09cca24d94061502f03ac7486616199b7 0\t.spec/requirements/REQ-004.md\n100644 38fd3228ae34bd0714d5983074d98468d6518a7a 0\tservices/api/.spec/bitz.yaml\n100644 ca4685f71af46f427d53601aab3ccea1fe6e7c06 0\tservices/api/.spec/requirements/REQ-100.md\n"
+      "index": "100644 c3ba653c8d864b0c39b40e8f48faa509a4ba0c32 0\t.spec/bitz.yaml\n100644 6bad116f3cfab2f16cfd2cc276509b9d9fd440cd 0\t.spec/requirements/REQ-100.md\n100644 38fd3228ae34bd0714d5983074d98468d6518a7a 0\tservices/api/.spec/bitz.yaml\n100644 e0eef85794b96d2f3d8e06fe1d9fe3965a7d7405 0\tservices/api/.spec/requirements/REQ-003.md\n100644 c71cab01fc3bd536276505ddcd6ac4c77c2ba48e 0\tservices/api/.spec/requirements/REQ-004.md\n"
     },
     "home": {},
     "cache": {},

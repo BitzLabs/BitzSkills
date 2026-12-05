@@ -4,13 +4,13 @@
   "status": "passed",
   "purpose": "interpret",
   "workspace": {
-    "id": "web",
-    "path": "apps/web"
+    "id": "platform",
+    "path": "."
   },
   "roots": [
-    "web::REQ-001"
+    "platform::REQ-001"
   ],
-  "contextDigest": "sha256:3834b2f0d770cadb36ae08bec8d18fda7e73d6e6859c5c55a5aa3e8b0eebe79f",
+  "contextDigest": "sha256:6fc8e8cb687c11a83f59d72756eb9608a437595ea7959cfbc2b413c12ecf0e1f",
   "revision": {
     "commit": "0000000000000000000000000000000000000000",
     "dirty": false
@@ -21,8 +21,8 @@
     "unresolvedStrongRelations": 0,
     "workspaces": [
       {
-        "id": "web",
-        "path": "apps/web"
+        "id": "platform",
+        "path": "."
       },
       {
         "id": "api",
@@ -33,7 +33,7 @@
       {
         "relation": "refines",
         "source": "api::TECH-040",
-        "target": "web::REQ-001"
+        "target": "platform::REQ-001"
       }
     ]
   },
@@ -43,7 +43,7 @@
   },
   "documents": [
     {
-      "id": "web::REQ-001",
+      "id": "platform::REQ-001",
       "kind": "requirement",
       "status": "approved",
       "role": "root",
@@ -52,12 +52,12 @@
       "reachedBy": [
         "root"
       ],
-      "workspaceId": "web",
+      "workspaceId": "platform",
       "statementRefs": [
-        "web::REQ-001:AC-01"
+        "platform::REQ-001:AC-01"
       ],
       "frontmatter": {
-        "id": "web::REQ-001",
+        "id": "platform::REQ-001",
         "title": "認証の基準",
         "status": "approved"
       },

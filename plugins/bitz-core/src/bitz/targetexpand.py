@@ -59,6 +59,9 @@ class TargetExpansionResult:
     #: 有効な後継が複数あるときのすべての後継、閉包の文書が`supersedes`で置き換える旧文書）。文書IDの重複を、閉包を作るときに辿るIDについて返すために使う
     #: （関係・トレースモデル §5.1、確認事項C96。:mod:`bitz.dupclosure`）。`related`の参照先は辿らないので含まない。
     traversed_documents: list[str] = field(default_factory=list)
+    #: `verify`でTASKを起点にしたときの、コンテキストへ含めず適用可能性と型制約だけを検査する文書（:attr:`_Closure.check_only`）。
+    #: 複合ワークスペースでは、これらの文書は`requires`だけの向きを検査し、ほかのエッジは循環の検査にも含める（複合ワークスペース仕様 §4.2）。
+    check_only: set[str] = field(default_factory=set)
 
 
 def _is_applicable(entry: DocEntry) -> bool:
@@ -344,6 +347,11 @@ def _closure(
     statement_index: dict[str, dict],
     canonical: list[tuple[str, DocEntry]],
     refiners: _RefineIndex,
+    *,
+    blocked: _RefineIndex | None = None,
+    blocked_canonical: list[tuple[str, DocEntry]] | None = None,
+    hits: dict[str, set[str]] | None = None,
+    check_only_index=None,
 ) -> _Closure:
     """閉包を計算する（関係・トレースモデル §6.1、ADR-071 Decision 2）。
 
@@ -356,6 +364,10 @@ def _closure(
     5. 目的`interpret`だけ、Sの文書またはその規範文を`refines`する状態`draft`の文書を、役割`advisory`として含める。
 
     ``canonical``は別名を除いた索引の``(キー, DocEntry)``（:func:`_canonical_items`）。``refiners``は`refines`の逆引き。
+
+    複合ワークスペースでは、``blocked``（向きに反する`refines`の逆引き）と``blocked_canonical``（そのビュー）で、2.と5.で辿るはずだった
+    向きに反する`refines`を``hits``（``宣言した文書 -> {参照先の所有文書}``）へ記録する（複合ワークスペース仕様 §4.2の2026-12-05の追記）。
+    ``check_only_index``は、4.の範囲を`requires`だけの向きを検査した索引で辿るための関数（§4.2の2026-12-05の追記。省略時は``id_index``）。
     """
 
     root_entry = id_index[owning_id]
@@ -391,6 +403,10 @@ def _closure(
     frontier = list(starts)
     while frontier:
         target = frontier.pop(0)
+        if blocked is not None and hits is not None:
+            for cand_id in blocked.by_owner.get(target, []):
+                if cand_id != owning_id:
+                    hits.setdefault(cand_id, set()).add(target)
         for cand_id in sorted(refiners.by_owner.get(target, [])):
             if cand_id == owning_id:
                 continue
@@ -411,7 +427,16 @@ def _closure(
     check_only: set[str] = set()
     if is_task and purpose == "verify":
         required = _requires_targets(root_entry, id_index, statement_index)
-        reach = {target_id for _relation, target_id, _source in _upward_reach(required, id_index, statement_index)}
+        reach_index = id_index
+        if check_only_index is not None:
+            # コンテキストの文書は閉包の索引のまま、それ以外は`requires`だけの向きを検査した索引で辿る（別名は実体の同一性で見分ける）。
+            requires_only = check_only_index()
+            in_context = {id(requires_only[d]) for d in context_set if d in requires_only}
+            reach_index = {
+                key: (id_index[key] if id(view) in in_context and key in id_index else view)
+                for key, view in requires_only.items()
+            }
+        reach = {target_id for _relation, target_id, _source in _upward_reach(required, reach_index, statement_index)}
         check_only = (reach | set(required)) - context_set
 
     # 5. 状態`draft`の文書を役割`advisory`として含める。到達元は、Sにある参照先のすべてとする（エッジは1件）。
@@ -422,6 +447,12 @@ def _closure(
             _add(doc_id, "refines", doc_id, pred=sources[0])
             preds[doc_id].update(sources)
             draft_advisory.add(doc_id)
+        if blocked_canonical and hits is not None:
+            for doc_id in _draft_refinements(selected, context_set, id_index, statement_index, blocked_canonical):
+                view = dict(blocked_canonical)[doc_id]
+                hits.setdefault(doc_id, set()).update(
+                    t for t in _refines_targets(view, id_index, statement_index) if t in selected
+                )
 
     fallback = {doc_id: 1 for doc_id in order}
     distance = _shortest_distances(owning_id, preds, fallback)
@@ -435,13 +466,38 @@ def target_expansion(
     statement_index: dict[str, dict],
     *,
     active_ws_id: str | None = None,
+    extra_relation_errors=None,
+    direction=None,
 ) -> TargetExpansionResult | None:
     """単一の起点への`TargetExpansion(root, purpose)`。起点を解決できなければ``None``を返す。
+
+    ``extra_relation_errors``は、呼び出し側の関係の検査が見ない文書（:func:`_adr_type_errors`の対象）の索引のキーを受け取り、
+    その文書の`requires`の追加の誤り（複合ワークスペースの向きの違反、`SPEC-MULTI-DIRECTION-001`）を``errors``の形で返す関数。
+    単一ワークスペースでは``None``で、挙動を変えない。
 
     ``active_ws_id``は複合ワークスペースの作業ワークスペースのID（単一ワークスペースでは``None``）。渡すと、`CTX-STATE-SUPERSEDED-*`の
     `summary`に差し込む文書IDを複合ワークスペースの正規形式（`ws::local`）にする（複合ワークスペース仕様 §4。索引の
     作業ワークスペースの文書は修飾のないID、他のワークスペースの文書は修飾済み）。``None``なら今までどおり修飾しない。
+
+    ``direction``は複合ワークスペースの横断する参照の向きの検査（:class:`bitz.multirelate.DirectionScope`）。渡すと``id_index``を
+    元の統合索引とみなし、向きに反するエッジを除いた索引で閉包を作る（複合ワークスペース仕様 §4.2）。あわせて、下方向の具体化で起点
+    ワークスペースの文書が閉包の文書またはその規範文を向きに反して`refines`する場合に`SPEC-MULTI-DIRECTION-001`を返し、`verify`の
+    起点のTASKの`requires`で着く範囲（コンテキストへ含めない文書）は`requires`だけの向きを検査して辿る（§4.2の2026-12-05の追記）。
+    ``None``（単一ワークスペースと`check`）なら挙動を変えない。
     """
+
+    blocked_views: dict[str, tuple[DocEntry, list[tuple[str, str]]]] = {}
+    check_only_index = None
+    raw_index = id_index
+    if direction is not None:
+        raw_index = id_index
+        id_index = direction.closure_index(raw_index)
+        if extra_relation_errors is None:
+            extra_relation_errors = direction.requires_errors
+        blocked_views = direction.blocked_refines(raw_index)
+
+        def check_only_index() -> dict[str, DocEntry]:
+            return direction.requires_only_index(raw_index)
 
     owning_id = _owning_document_id(root, id_index, statement_index)
     if owning_id is None:
@@ -455,14 +511,77 @@ def target_expansion(
         return doc_id if active_ws_id is None or "::" in doc_id else f"{active_ws_id}::{doc_id}"
 
     refiners = _refine_index(canonical, id_index, statement_index)
-    closure = _closure(owning_id, purpose, id_index, statement_index, canonical, refiners)
+    blocked_canonical = [(key, view) for key, (view, _refs) in sorted(blocked_views.items())]
+    blocked = _refine_index(blocked_canonical, id_index, statement_index) if blocked_canonical else None
+    #: 下方向の具体化で辿るはずだった、向きに反する`refines`: ``宣言した文書 -> {参照先の所有文書}``。
+    hits: dict[str, set[str]] = {}
+    closure = _closure(
+        owning_id, purpose, id_index, statement_index, canonical, refiners,
+        blocked=blocked, blocked_canonical=blocked_canonical, hits=hits, check_only_index=check_only_index,
+    )
     context_order, edges, distance, draft_advisory, preds = (
         closure.order, closure.edges, closure.distance, closure.draft_advisory, closure.preds
     )
     check_only = closure.check_only
 
+    # コンテキストへ含めない文書（``check_only``）は、起点ワークスペースの文書でも`requires`だけの向きを検査し、ほかのエッジは従来どおり
+    # 辿る（複合ワークスペース仕様 §4.2の2026-12-05の追記）。置換の後継の判定と置換の参照先の旧文書は、これらの文書について
+    # `requires`だけの向きを検査した索引のビューで求める（別名は実体の同一性で見分ける）。
+    state_index = id_index
+    state_canonical = canonical
+    if check_only and check_only_index is not None:
+        requires_only = check_only_index()
+        swapped = {id(id_index[d]) for d in check_only if d in id_index}
+        state_index = {
+            key: (requires_only[key] if id(view) in swapped and key in requires_only else view)
+            for key, view in id_index.items()
+        }
+        state_canonical = _canonical_items(state_index)
+
     def _owner(ref: str) -> str | None:
         return _resolve_ref(ref, id_index, statement_index)[1]
+
+    def _blocked_refines_errors(context_ids: list[str]) -> list[dict]:
+        """下方向の具体化で辿らない、向きに反する`refines`の`SPEC-MULTI-DIRECTION-001`（複合ワークスペース仕様 §4.2の2026-12-05の追記）。
+
+        辿るはずだった参照先の`refines`だけを返す。宣言した文書が別のエッジで閉包に入った場合は、呼び出し側の関係の検査が同じ違反を返すので重ねない。
+        """
+
+        if not hits:
+            return []
+        in_context = {id(id_index[d]) for d in context_ids if d in id_index}
+        found: list[dict] = []
+        for cand_id in sorted(hits):
+            if cand_id not in blocked_views or id(id_index.get(cand_id)) in in_context:
+                continue
+            for ref, target_ws_id in blocked_views[cand_id][1]:
+                if _owner(ref) in hits[cand_id]:
+                    found.append(direction.refines_error(cand_id, ref, target_ws_id))
+        return found
+
+    def _blocked_supersedes_errors(closure_ids) -> list[dict]:
+        """閉包の文書を向きに反して`supersedes`する起点ワークスペースの文書の`SPEC-MULTI-DIRECTION-001`（置換の後継を逆向きに探す参照。
+        複合ワークスペース仕様 §4.2の2026-12-05の追記）。その文書が閉包の外にあっても返す。
+
+        ``closure_ids``はコンテキストの文書と、コンテキストへ含めない閉包の文書（``check_only``）。宣言した文書がコンテキストにあれば呼び出し側の
+        関係の検査が同じ違反を返し、``check_only``なら`supersedes`の向きを検査しないので、どちらも除く。
+        """
+
+        if direction is None:
+            return []
+        violations = direction.blocked_supersedes(raw_index)
+        if not violations:
+            return []
+        targets = {id(id_index[d]) for d in closure_ids if d in id_index}
+        found: list[dict] = []
+        for cand_id in sorted(violations):
+            if id(id_index.get(cand_id)) in targets:
+                continue
+            for ref, target_ws_id in violations[cand_id][1]:
+                owner = _owner(ref)
+                if owner is not None and id(id_index.get(owner)) in targets:
+                    found.append(direction.refines_error(cand_id, ref, target_ws_id, "supersedes"))
+        return found
 
     def _adr_type_errors(context_ids: list[str], extra_ids: set[str]) -> list[dict]:
         """呼び出し側の関係の検査が見ない文書の`requires`のうち、状態が`accepted`でないADRを指すものを返す（全目的で共通）。
@@ -484,6 +603,8 @@ def target_expansion(
                 continue
             covered.add(id(entry))
             found.extend(_adr_requires_type_errors(doc_id, id_index, statement_index))
+            if extra_relation_errors is not None:
+                found.extend(extra_relation_errors(doc_id))
         return found
 
     result = TargetExpansionResult(
@@ -515,6 +636,8 @@ def target_expansion(
                     }
                 ]
                 result.errors += _adr_type_errors(context_order, set(context_order))
+                result.errors += _blocked_refines_errors(context_order)
+                result.errors += _blocked_supersedes_errors(context_order)
                 return result
             if len(successors) == 1:
                 successor_id = successors[0]
@@ -531,7 +654,11 @@ def target_expansion(
                 result.context_documents = sorted(set(context_order))
                 result.document_edges = edges
                 result.document_distance = distance
-        result.errors = _adr_type_errors(context_order, set(context_order))
+        result.errors = (
+            _adr_type_errors(context_order, set(context_order))
+            + _blocked_refines_errors(context_order)
+            + _blocked_supersedes_errors(context_order)
+        )
         result.traversed_documents = sorted(
             set(result.context_documents) | _superseded_documents(result.context_documents, id_index, statement_index)
         )
@@ -546,7 +673,7 @@ def target_expansion(
     def _check_state(doc_id: str, *, is_root: bool) -> None:
         entry = id_index[doc_id]
         if entry.kind in ("REQ", "TECH"):
-            successors = _successors(doc_id, id_index, statement_index, canonical)
+            successors = _successors(doc_id, state_index, statement_index, state_canonical)
             successor_ids.update(successors)
             if len(successors) > 1:
                 errors.append(
@@ -706,6 +833,12 @@ def target_expansion(
             # ``cand_id``は``id_index``の索引のキー（複合ワークスペースでは他のワークスペースの候補が`ws::local`の
             # 修飾形式）であり、``cand_entry.doc_id``（常に修飾なし）ではなくこちらをコンテキストの追跡のキーに使う
             # （単一ワークスペースでは両者が一致するため挙動を変えない）。
+            if blocked is not None:
+                blocked_candidates = (
+                    blocked.by_statement.get(target, []) if kind == "statement" else blocked.by_document.get(target, [])
+                )
+                for cand_id in blocked_candidates:
+                    hits.setdefault(cand_id, set()).add(_owner(target) if kind == "statement" else target)
             for cand_id in sorted(candidates):
                 cand_entry = id_index[cand_id]
                 _ensure_in_context(cand_id, "refines", cand_id, pred=_owner(target) if kind == "statement" else target)
@@ -793,8 +926,11 @@ def target_expansion(
     result.relation_scope = sorted(set(context_order))
     extra = set(context_order) | check_only
     errors.extend(_adr_type_errors(context_order, extra))
+    errors.extend(_blocked_refines_errors(context_order))
+    errors.extend(_blocked_supersedes_errors(set(context_order) | check_only))
     result.errors = errors
-    result.traversed_documents = sorted(extra | successor_ids | _superseded_documents(extra, id_index, statement_index))
+    result.traversed_documents = sorted(extra | successor_ids | _superseded_documents(extra, state_index, statement_index))
+    result.check_only = set(check_only)
     return result
 
 

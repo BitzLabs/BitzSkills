@@ -1,0 +1,32 @@
+{
+  "fixtureId": "MULTI-076-34",
+  "description": "verifyの起点のTASKのrequiresで着く起点ワークスペースの文書のsupersedesは向きを検査せず、閉包の文書の後継としてCTX-STATE-SUPERSEDED-001にする",
+  "setup": {
+    "git": true,
+    "baseCommit": {
+      "message": "base",
+      "paths": [
+        "."
+      ]
+    },
+    "operations": []
+  },
+  "invocation": {
+    "runner": "bitz",
+    "cwd": "apps/web",
+    "argv": [
+      "verify",
+      "TASK-001",
+      "--format",
+      "json"
+    ],
+    "env": {}
+  },
+  "expect": {
+    "status": "blocked",
+    "exitCode": 2,
+    "stdout": "json",
+    "resultFile": "expected/verify.json",
+    "reportFileCount": 0
+  }
+}

@@ -20,10 +20,15 @@
 |---|---|---|---|
 | `MULTI-052-01` | `verify --all-workspaces`、`.` | ルート`zeta`、メンバー`beta`・`alpha`（この順で宣言）。ルートのコマンドは`b`・`a`。`REQ-001`を`alpha`、`REQ-002`を`beta`の`TECH-001`が具体化する | 実行は`zeta::a`、`zeta::b`、`alpha::t`、`beta::t`の順。修正前は`alpha::t`が先頭 |
 | `MULTI-052-02` | `verify REQ-001`、`.`（ルート） | ルート`zeta`、メンバー`beta`・`alpha`。ルートの`REQ-001`を`alpha`と`beta`の`TECH-001`が具体化し、3つのワークスペースのテスト割当てを要求する | `commands[]`は実行の順（`zeta::a`、`zeta::b`、`alpha::t`、`beta::t`）。`bindingRefs`は辞書順（`alpha::t`が先頭） |
-| `MULTI-052-03` | `verify --workspace beta beta::REQ-201`、`.` | メンバー`beta`の`REQ-201`を、ルート`zeta`とメンバー`alpha`の具体化文書が`refines`する | 起点のワークスペース`beta`を先頭にせず、`zeta::a`、`alpha::t`、`beta::t`の順 |
-| `MULTI-052-04` | `verify --workspace alpha alpha::TECH-900`、`.` | ルート`zeta`だけがテスト割当てを持つ。`alpha`の`TECH-900`を`zeta`の`TECH-100`が直接具体化し、`TECH-100`が両方の規範文を`covers`する。宣言の順を辞書順の逆にした`tests`と`covers` | `tests`と`covers`は修飾IDの辞書順。修正前も同じ（対照） |
+| `MULTI-052-03` | `verify --workspace beta beta::TASK-201`、`.` | メンバー`beta`のTASK-201がルート`zeta`の`REQ-201:AC-01`を`addresses`する。`REQ-201`はルートのテスト対応を持ち、メンバー`alpha`と`beta`の具体化文書が`refines`する | 起点のワークスペース`beta`を先頭にせず、`zeta::a`、`alpha::t`、`beta::t`の順 |
+| `MULTI-052-04` | `verify --workspace alpha alpha::TECH-900`、`.` | ルート`alpha`、メンバー`zeta`。メンバー`zeta`だけがテスト割当てを持つ。ルートの`TECH-900`を`zeta`の`TECH-100`が直接具体化し、`TECH-100`が両方の規範文を`covers`する。宣言の順を辞書順の逆にした`tests`と`covers` | `tests`と`covers`は修飾IDの辞書順。修正前も同じ（対照） |
 | `MULTI-052-05` | `verify --all-workspaces`、`.` | `MULTI-052-01`と同じ形で、ルート`aaa`、メンバー`ccc`・`bbb`（対照。ルートが辞書順で最初） | 実行は`aaa::a`、`aaa::b`、`bbb::t`、`ccc::t`の順。修正前も同じ |
 | `MULTI-052-06` | `verify --all-workspaces`、`.` | `MULTI-052-01`と同じ形で、ルート`mid`、メンバー`zeta`・`alpha`（ルートが辞書順で間） | 実行は`mid::a`、`mid::b`、`alpha::t`、`zeta::t`の順。修正前は`alpha::t`が先頭 |
+
+2026-11-29に、ADR-073の向きの規則（複合ワークスペース仕様 §4.2）に合わせて`MULTI-052-03`と`04`の入力を改めた。以前の`MULTI-052-03`は、ルートとメンバー`alpha`の文書が
+メンバー`beta`の規範文を`refines`し`covers`し、`MULTI-052-04`はルートの文書がメンバーの規範文を`refines`し`covers`していた。メンバーの起点に別のワークスペースのテスト割当てを
+使わせるには、起点のTASKがルートの規範文を`addresses`し、その規範文をルートと各メンバーが具体化する形だけが向きを満たすので、`MULTI-052-03`の起点をTASKにした。
+`MULTI-052-04`は、ルートとメンバーのIDを入れ替え（ルート`alpha`、メンバー`zeta`）、メンバーの文書がルートの規範文を具体化するようにした。期待する並びは変えない。
 
 期待値の根拠は規範文と、このモジュールの参照計算だけである（Coreの出力は根拠にしない）。参照計算は、準備手順の後の入力の木構造から、検証対象ごとの規範文とテスト割当てを導き、
 ワークスペースの処理順（ルート先頭、その後はID辞書順）、コマンド名の辞書順で実行の順を導く。さらに、修正前の並び（`(ワークスペースID, コマンド名)`の素の辞書順）を導き、
@@ -73,7 +78,7 @@ def workspace_path(root, workspace):
 
 
 def kind_of(local):
-    return {"REQ": "requirement", "TECH": "technical"}[local.partition("-")[0]]
+    return {"REQ": "requirement", "TECH": "technical", "TASK": "task"}[local.partition("-")[0]]
 
 
 # --- 構成（ワークスペースごとの文書とコマンド。宣言どおりの表記で書く） ---------------------------------------------
@@ -117,23 +122,27 @@ def pair_shape(root, low, high):
 
 
 def member_shape():
-    """起点は`beta`の`REQ-201`。ルート`zeta`の`TECH-900`と`alpha`の`TECH-100`が、`beta::REQ-201:AC-01`を具体化する（どちらも規範文なし）。"""
+    """起点は`beta`のTASK-201（状態`open`）で、ルート`zeta`の`REQ-201:AC-01`を`addresses`する。`REQ-201`はルートのテスト対応を持ち、`alpha`の`TECH-100`と
+    `beta`の`TECH-300`が`zeta::REQ-201:AC-01`を具体化する（どちらも規範文なし）。TASKの起点の対象規範文は`addresses`する規範文と、その具体化文書の規範文である
+    （関係・トレースモデル §6.4の規則3）。"""
     documents = {
-        ("beta", "REQ-201"): dict(title=TITLE, statements=[("AC-01", STATEMENT_TEXT)], tests=[("tests/t.py", ["REQ-201:AC-01"], "t")]),
-        ("zeta", "TECH-900"): dict(title="ルートの具体化", refines=["beta::REQ-201:AC-01"], tests=[("tests/z.py", ["beta::REQ-201:AC-01"], "a")]),
-        ("alpha", "TECH-100"): dict(title="alphaの具体化", refines=["beta::REQ-201:AC-01"], tests=[("tests/t.py", ["beta::REQ-201:AC-01"], "t")]),
+        ("zeta", "REQ-201"): dict(title=TITLE, statements=[("AC-01", STATEMENT_TEXT)], tests=[("tests/z.py", ["REQ-201:AC-01"], "a")]),
+        ("alpha", "TECH-100"): dict(title="alphaの具体化", refines=["zeta::REQ-201:AC-01"], tests=[("tests/t.py", ["zeta::REQ-201:AC-01"], "t")]),
+        ("beta", "TECH-300"): dict(title="betaの具体化", refines=["zeta::REQ-201:AC-01"], tests=[("tests/t.py", ["zeta::REQ-201:AC-01"], "t")]),
+        ("beta", "TASK-201"): dict(title="betaの作業", addresses=["zeta::REQ-201:AC-01"]),
     }
-    return documents, {"zeta": ["a"], "alpha": ["t"], "beta": ["t"]}, {"beta::REQ-201": sorted(f"{workspace}::{local}" for workspace, local in documents)}
+    return documents, {"zeta": ["a"], "alpha": ["t"], "beta": ["t"]}, {"beta::TASK-201": sorted(f"{workspace}::{local}" for workspace, local in documents)}
 
 
 def sorted_shape():
-    """メンバー`alpha`の`TECH-900`（規範文`C-01`）を、ルート`zeta`の`TECH-100`（規範文`C-01`）が直接`refines`する。テスト割当てを持つのはルートだけで、`TECH-100`が
-    自身の`C-01`と`alpha::TECH-900:C-01`を`covers`する（別のワークスペースの規範文を`covers`できるのは、宣言する文書がその規範文またはそれを所有する文書を直接`refines`する場合に限る。関係・トレースモデル §9）。
+    """ルート`alpha`の`TECH-900`（規範文`C-01`）を、メンバー`zeta`の`TECH-100`（規範文`C-01`）が直接`refines`する。テスト割当てを持つのはメンバーだけで、`TECH-100`が
+    自身の`C-01`と`alpha::TECH-900:C-01`を`covers`する（別のワークスペースの規範文を`covers`できるのは、宣言する文書がメンバーの文書で、規範文がルートワークスペースのものであり、
+    宣言する文書がその規範文またはそれを所有する文書を直接`refines`する場合に限る。関係・トレースモデル §9、複合ワークスペース仕様 §4.2）。
     `tests`と`covers`の宣言の順は辞書順の逆にする（`z2.py`が先、`covers`は`TECH-100:C-01`、`alpha::TECH-900:C-01`の順）。
-    修飾しないIDの順（`TECH-100:C-01`が先）と修飾IDの順（`alpha::TECH-900:C-01`が先）が異なるように、メンバーの文書番号をルートの文書番号より大きくする。"""
+    修飾しないIDの順（`TECH-100:C-01`が先）と修飾IDの順（`alpha::TECH-900:C-01`が先）が異なるように、メンバーのID（`zeta`）をルートのID（`alpha`）より辞書順で後ろにする。"""
     documents = {
-        ("alpha", "TECH-900"): dict(title="メンバーの基準", statements=[("C-01", STATEMENT_TEXT)]),
-        ("zeta", "TECH-100"): dict(title="ルートの具体化", refines=["alpha::TECH-900:C-01"], statements=[("C-01", "結果を記録する")],
+        ("alpha", "TECH-900"): dict(title="ルートの基準", statements=[("C-01", STATEMENT_TEXT)]),
+        ("zeta", "TECH-100"): dict(title="メンバーの具体化", refines=["alpha::TECH-900:C-01"], statements=[("C-01", "結果を記録する")],
                                    tests=[("tests/z2.py", ["TECH-100:C-01", "alpha::TECH-900:C-01"], "a"), ("tests/z1.py", ["alpha::TECH-900:C-01"], "a")]),
     }
     return documents, {"zeta": ["a"]}, {"alpha::TECH-900": ["alpha::TECH-900", "zeta::TECH-100"]}
@@ -147,10 +156,10 @@ CASES = {
     "MULTI-052-02": dict(argv=["verify", "REQ-001"], root="zeta", members=["beta", "alpha"], shape=lambda: sibling_shape("zeta", "alpha", "beta"),
                          target="zeta::REQ-001", defect=True,
                          description="単独のverifyのcommandsは、ルートのIDが辞書順で最後でも、ルートのテスト割当てを先頭に、その後をID辞書順に並べ、bindingRefsは辞書順のままにする"),
-    "MULTI-052-03": dict(argv=["verify", "--workspace", "beta", "beta::REQ-201"], root="zeta", members=["beta", "alpha"], shape=member_shape,
-                         target="beta::REQ-201", defect=True,
+    "MULTI-052-03": dict(argv=["verify", "--workspace", "beta", "beta::TASK-201"], root="zeta", members=["beta", "alpha"], shape=member_shape,
+                         target="beta::TASK-201", defect=True,
                          description="メンバーを起点にした単独のverifyも、起点のワークスペースを先頭にせず、ルートを先頭にID辞書順でテスト割当てを実行する"),
-    "MULTI-052-04": dict(argv=["verify", "--workspace", "alpha", "alpha::TECH-900"], root="zeta", members=["alpha"], shape=sorted_shape,
+    "MULTI-052-04": dict(argv=["verify", "--workspace", "alpha", "alpha::TECH-900"], root="alpha", members=["zeta"], shape=sorted_shape,
                          target="alpha::TECH-900", defect=False, unsorted=True,
                          description="対照: commandsのtestsとcoversは、宣言の順ではなく（修飾IDの）重複なし辞書順に並べる。修正の前後で同じ"),
     "MULTI-052-05": dict(argv=["verify", "--all-workspaces"], root="aaa", members=["ccc", "bbb"], shape=lambda: pair_shape("aaa", "bbb", "ccc"),
@@ -214,9 +223,9 @@ EXPECTED = {
     "MULTI-052-02": _sibling_expected("zeta", "alpha", "beta"),
     "MULTI-052-03": (
         ["zeta::a", "alpha::t", "beta::t"],
-        {"zeta::a": (["tests/z.py"], ["beta::REQ-201:AC-01"]), "alpha::t": (["tests/t.py"], ["beta::REQ-201:AC-01"]),
-         "beta::t": (["tests/t.py"], ["beta::REQ-201:AC-01"])},
-        {"beta::REQ-201": (["beta::REQ-201:AC-01"], ["alpha::t", "beta::t", "zeta::a"])}),
+        {"zeta::a": (["tests/z.py"], ["zeta::REQ-201:AC-01"]), "alpha::t": (["tests/t.py"], ["zeta::REQ-201:AC-01"]),
+         "beta::t": (["tests/t.py"], ["zeta::REQ-201:AC-01"])},
+        {"beta::TASK-201": (["zeta::REQ-201:AC-01"], ["alpha::t", "beta::t", "zeta::a"])}),
     "MULTI-052-04": (
         ["zeta::a"],
         {"zeta::a": (["tests/z1.py", "tests/z2.py"], ["alpha::TECH-900:C-01", "zeta::TECH-100:C-01"])},
@@ -246,15 +255,18 @@ def defective_order(identifier):
 
 def render(local, spec):
     """文書の(ファイルの全文, 正規化した本文)。"""
-    head = f"---\nid: {local}\ntitle: {spec['title']}\nstatus: approved\n"
-    if spec.get("refines"):
-        head += f"relations:\n  refines: [{', '.join(spec['refines'])}]\n"
+    head = f"---\nid: {local}\ntitle: {spec['title']}\nstatus: {'open' if kind_of(local) == 'task' else 'approved'}\n"
+    relations = [(key, spec[key]) for key in ("refines", "addresses") if spec.get(key)]
+    if relations:
+        head += "relations:\n" + "".join(f"  {key}: [{', '.join(values)}]\n" for key, values in relations)
     if spec.get("tests"):
         head += "tests:\n" + "".join(f"  - path: {path}\n    covers: [{', '.join(covers)}]\n    command: {command}\n"
                                      for path, covers, command in spec["tests"])
     lines = "".join(f"- [{local}:{label}] [ACTOR:TargetSystem] [ALWAYS] [MUST] [CONSTRAINT] {text}。\n" for label, text in spec.get("statements", []))
     body = f"# {local} {spec['title']}\n\n"
-    if kind_of(local) == "requirement":
+    if kind_of(local) == "task":
+        body += f"## Objective\n\n{spec['title']}を行う。\n"
+    elif kind_of(local) == "requirement":
         body += f"## Intent\n\n{spec['title']}の規範を定める。\n\n## Acceptance Criteria\n\n{lines}\n## Verification\n\nそれぞれのtestで確認する。\n"
     elif lines:
         body += f"## Context\n\n{spec['title']}を定める。\n\n## Constraints\n\n{lines}"
@@ -318,11 +330,13 @@ def _material(identifier, workspace, local, spec):
         return value if "::" in value else f"{workspace}::{value}"
 
     name = f"{workspace}::{local}"
-    relations = {"refines": sorted(qualified(value) for value in spec["refines"])} if spec.get("refines") else {}
+    relations = {key: sorted(qualified(value) for value in spec[key]) for key in ("refines", "addresses") if spec.get(key)}
     statements = sorted((verify_fixtures.statement_material(f"{name}:{label}", text) for label, text in spec.get("statements", [])),
                         key=lambda item: item["id"])
     document = verify_fixtures.document_material(None, name, workspace, kind_of(local), spec["title"], render(local, spec)[1],
                                                  relations=relations, statements=statements)
+    if kind_of(local) == "task":
+        document["status"] = document["frontmatter"]["status"] = "open"
     document["frontmatter"]["tests"] = sorted(
         ({"path": path, "covers": sorted(qualified(value) for value in covers), "command": command} for path, covers, command in spec.get("tests", [])),
         key=lambda item: (item["path"], item["covers"]))
@@ -343,8 +357,9 @@ def reviewed_digest_input(identifier, target):
     material = [_material(identifier, workspace, local, spec) for (workspace, local), spec in included.items()]
     used = {workspace: sorted({command for (owner, _), spec in included.items() if owner == workspace for _, _, command in spec.get("tests", [])})
             for workspace in reached}
-    edges = sorted((f"{workspace}::{local}", "refines", reference) for (workspace, local), spec in included.items()
-                   for reference in spec.get("refines", []) if reference.partition("::")[0] != workspace)
+    edges = sorted((f"{workspace}::{local}", relation, reference) for (workspace, local), spec in included.items()
+                   for relation in ("addresses", "refines")
+                   for reference in spec.get(relation, []) if "::" in reference and reference.partition("::")[0] != workspace)
     return {
         "digestVersion": "1.0", "specSchemaVersion": "1.0", "earsAiVersion": "1.0", "resolverVersion": "1.0",
         "purpose": "verify", "requestWorkspaceId": request, "roots": [target],

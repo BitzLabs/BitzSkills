@@ -122,7 +122,7 @@ class FieldDiagnosticsPriorityTests(unittest.TestCase):
             frontmatter={"relations": relation_refs},
         )
         diags = multirelate.field_diagnostics(
-            entry, "web", self.local_id_indices, self.local_stmt_indices, self.known_ws_ids
+            entry, "web", self.local_id_indices, self.local_stmt_indices, self.known_ws_ids, root_ws_id="platform"
         )
         self.assertEqual(len(diags), 1, diags)
         return diags[0]
@@ -153,7 +153,7 @@ class FieldDiagnosticsPriorityTests(unittest.TestCase):
             frontmatter={"relations": {"refines": ["platform::REQ-001:AC-01"]}},
         )
         diags = multirelate.field_diagnostics(
-            entry, "web", self.local_id_indices, self.local_stmt_indices, self.known_ws_ids
+            entry, "web", self.local_id_indices, self.local_stmt_indices, self.known_ws_ids, root_ws_id="platform"
         )
         self.assertEqual(diags, [])
 
@@ -269,36 +269,42 @@ class GlobalCycleDiagnosticsTests(unittest.TestCase):
     """
 
     def test_cross_workspace_requires_cycle_is_detected(self):
-        # web::TECH-A --requires--> api::TECH-B --requires--> web::TECH-A
-        web_a = _entry(
-            "TECH-A", "TECH", "approved",
-            frontmatter={"relations": {"requires": ["api::TECH-B"]}},
+        # 向きを満たす横断の循環は、ルートワークスペースのTASKとメンバーのTASKの`requires`の間でだけ生じる（複合ワークスペース仕様 §4.2）。
+        # platform::TASK-A --requires--> web::TASK-B --requires--> platform::TASK-A
+        root_a = _entry(
+            "TASK-A", "TASK", "open",
+            frontmatter={"relations": {"requires": ["web::TASK-B"]}},
         )
-        api_b = _entry(
-            "TECH-B", "TECH", "approved",
-            frontmatter={"relations": {"requires": ["web::TECH-A"]}},
+        web_b = _entry(
+            "TASK-B", "TASK", "open",
+            frontmatter={"relations": {"requires": ["platform::TASK-A"]}},
         )
-        entries_by_ws = {"web": [web_a], "api": [api_b]}
-        diags = multirelate.global_cycle_diagnostics(entries_by_ws)
+        entries_by_ws = {"platform": [root_a], "web": [web_b]}
+        diags = multirelate.global_cycle_diagnostics(entries_by_ws, root_ws_id="platform")
         codes = [(d.code, d.source["workspaceId"]) for d in diags]
         self.assertIn(("CTX-CYCLE-001", "web"), codes)
-        self.assertIn(("CTX-CYCLE-001", "api"), codes)
+        self.assertIn(("CTX-CYCLE-001", "platform"), codes)
 
     def test_mixed_refines_and_requires_cross_workspace_cycle_is_detected(self):
-        # platform::REQ-001 --requires--> web::TECH-010 --refines--> platform::REQ-001
+        # 向きを検査しないエッジ（`context`の、起点ワークスペースでない文書の`refines`）は従来どおり循環の検査に含める（§4.2）。
+        # platform::REQ-001 --refines--> web::REQ-010 --refines--> platform::REQ-001（起点ワークスペースは`api`）
         root_req = _entry(
             "REQ-001", "REQ", "approved",
-            frontmatter={"relations": {"requires": ["web::TECH-010"]}},
+            frontmatter={"relations": {"refines": ["web::REQ-010"]}},
         )
-        web_tech = _entry(
-            "TECH-010", "TECH", "approved",
+        web_req = _entry(
+            "REQ-010", "REQ", "approved",
             frontmatter={"relations": {"refines": ["platform::REQ-001"]}},
         )
-        entries_by_ws = {"platform": [root_req], "web": [web_tech]}
-        diags = multirelate.global_cycle_diagnostics(entries_by_ws)
+        entries_by_ws = {"platform": [root_req], "web": [web_req], "api": []}
+        diags = multirelate.global_cycle_diagnostics(
+            entries_by_ws, root_ws_id="platform", direction_checked=multirelate.direction_checked_for("api")
+        )
         codes = {(d.code, d.source["workspaceId"]) for d in diags}
         self.assertIn(("CTX-CYCLE-001", "platform"), codes)
         self.assertIn(("CTX-CYCLE-001", "web"), codes)
+        # `check`（すべてのエッジを検査する）では、ルートワークスペースからメンバーへの`refines`は違反で、グラフに含めない。
+        self.assertEqual(multirelate.global_cycle_diagnostics(entries_by_ws, root_ws_id="platform"), [])
 
     def test_cross_workspace_related_cycle_is_not_detected(self):
         # `related`は循環検査の対象外（関係・トレースモデル §4「`related`の循環は許可し探索しない」）。
@@ -311,7 +317,7 @@ class GlobalCycleDiagnosticsTests(unittest.TestCase):
             frontmatter={"relations": {"related": ["web::TECH-A"]}},
         )
         entries_by_ws = {"web": [web_a], "api": [api_b]}
-        diags = multirelate.global_cycle_diagnostics(entries_by_ws)
+        diags = multirelate.global_cycle_diagnostics(entries_by_ws, root_ws_id="platform")
         self.assertEqual(diags, [])
 
     def test_no_cycle_is_no_diagnostic(self):
@@ -321,7 +327,7 @@ class GlobalCycleDiagnosticsTests(unittest.TestCase):
         )
         api_b = _entry("TECH-B", "TECH", "approved")
         entries_by_ws = {"web": [web_a], "api": [api_b]}
-        diags = multirelate.global_cycle_diagnostics(entries_by_ws)
+        diags = multirelate.global_cycle_diagnostics(entries_by_ws, root_ws_id="platform")
         self.assertEqual(diags, [])
 
 

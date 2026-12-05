@@ -1,0 +1,44 @@
+{
+  "schemaVersion": "1.0",
+  "operation": "verify",
+  "status": "failed",
+  "scope": "selected",
+  "workspace": {
+    "id": "platform",
+    "path": "."
+  },
+  "targetResults": [
+    {
+      "target": "platform::TECH-006",
+      "status": "failed",
+      "contextDigest": "sha256:251a831dab08981e1393f3bee86582c3fd345f40c9034298f4a045baf11301c7",
+      "statements": [
+        "platform::TECH-006:C-01"
+      ],
+      "bindingRefs": [],
+      "diagnostics": [
+        {
+          "code": "SPEC-MULTI-DIRECTION-001",
+          "severity": "error",
+          "resultStatus": "failed",
+          "summary": "ルートワークスペースからメンバーwebの規範文をフィールドcoversに指定できません",
+          "source": {
+            "kind": "file",
+            "workspaceId": "platform",
+            "path": ".spec/technical/TECH-006.md",
+            "key": "tests[0].covers"
+          },
+          "evidence": "web::REQ-101:AC-01",
+          "suggestedAction": "ワークスペースをまたぐ契約はルートワークスペースのREQまたはTECHに置き、メンバーの文書からrefinesまたはrequiresで参照してください"
+        }
+      ]
+    }
+  ],
+  "revision": {
+    "commit": "0000000000000000000000000000000000000000",
+    "dirty": false
+  },
+  "commands": [],
+  "durationMs": 0,
+  "diagnostics": []
+}

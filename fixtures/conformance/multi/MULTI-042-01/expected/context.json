@@ -10,7 +10,7 @@
   "roots": [
     "platform::REQ-001"
   ],
-  "contextDigest": "sha256:ffc6b81e850c7b304a260a5d20ebc1c0205565b217ddd681c67693c3ad73b634",
+  "contextDigest": "sha256:8cef8c25892289435911db93e4b19e00b78d676fb570ee928731035cfcbe8d5b",
   "revision": {
     "commit": "0000000000000000000000000000000000000000",
     "dirty": false
@@ -45,11 +45,6 @@
         "target": "platform::TECH-005:C-01"
       },
       {
-        "relation": "requires",
-        "source": "platform::REQ-001",
-        "target": "web::REQ-003"
-      },
-      {
         "relation": "refines",
         "source": "web::TECH-010",
         "target": "platform::REQ-001:AC-01"
@@ -76,7 +71,7 @@
       "untrustedText": true
     },
     {
-      "id": "web::REQ-003",
+      "id": "platform::REQ-003",
       "kind": "requirement",
       "status": "approved",
       "role": "requirement",
@@ -85,7 +80,7 @@
       "reachedBy": [
         "requires:platform::REQ-001"
       ],
-      "workspaceId": "web",
+      "workspaceId": "platform",
       "expandable": true,
       "untrustedText": true
     },

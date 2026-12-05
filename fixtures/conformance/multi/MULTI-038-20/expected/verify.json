@@ -4,12 +4,12 @@
   "status": "blocked",
   "scope": "selected",
   "workspace": {
-    "id": "web",
-    "path": "apps/web"
+    "id": "platform",
+    "path": "."
   },
   "targetResults": [
     {
-      "target": "web::REQ-001",
+      "target": "platform::REQ-001",
       "status": "blocked",
       "contextDigest": null,
       "statements": [],
@@ -19,10 +19,10 @@
           "code": "CTX-STATE-SUPERSEDED-001",
           "severity": "error",
           "resultStatus": "blocked",
-          "summary": "起点web::REQ-001はapi::REQ-009に置換されています",
+          "summary": "起点platform::REQ-001はapi::REQ-009に置換されています",
           "source": {
             "kind": "file",
-            "workspaceId": "web",
+            "workspaceId": "platform",
             "path": ".spec/requirements/REQ-001.md"
           }
         }

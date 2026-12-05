@@ -1,0 +1,34 @@
+{
+  "schemaVersion": "1.0",
+  "operation": "check",
+  "scope": "selected",
+  "status": "failed",
+  "workspace": {
+    "id": "web",
+    "path": "apps/web"
+  },
+  "revision": {
+    "base": "0000000000000000000000000000000000000000",
+    "commit": "0000000000000000000000000000000000000000",
+    "dirty": false
+  },
+  "checkedDocumentCount": 1,
+  "checkedStatementCount": 0,
+  "durationMs": 0,
+  "diagnostics": [
+    {
+      "code": "SPEC-MULTI-DIRECTION-001",
+      "severity": "error",
+      "resultStatus": "failed",
+      "summary": "メンバーから別のメンバーapiへの関係型refinesは許可されません",
+      "source": {
+        "kind": "file",
+        "workspaceId": "web",
+        "path": ".spec/technical/TECH-011.md",
+        "key": "relations.refines"
+      },
+      "evidence": "api::REQ-201",
+      "suggestedAction": "ワークスペースをまたぐ契約はルートワークスペースのREQまたはTECHに置き、メンバーの文書からrefinesまたはrequiresで参照してください"
+    }
+  ]
+}

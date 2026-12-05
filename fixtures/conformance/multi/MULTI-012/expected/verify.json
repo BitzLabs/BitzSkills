@@ -65,6 +65,28 @@
       "status": "failed",
       "targetResults": [
         {
+          "target": "api::TECH-011",
+          "status": "failed",
+          "contextDigest": null,
+          "statements": [],
+          "bindingRefs": [],
+          "diagnostics": [
+            {
+              "code": "SPEC-RELATION-MISSING-001",
+              "severity": "error",
+              "resultStatus": "failed",
+              "summary": "強い関係の参照先が存在しません",
+              "source": {
+                "kind": "file",
+                "workspaceId": "api",
+                "path": ".spec/technical/TECH-011.md",
+                "key": "relations.requires"
+              },
+              "evidence": "TECH-020"
+            }
+          ]
+        },
+        {
           "target": "api::TECH-020",
           "status": "failed",
           "contextDigest": null,
@@ -130,39 +152,46 @@
     {
       "id": "web",
       "path": "apps/web",
-      "status": "blocked",
+      "status": "passed",
       "targetResults": [
         {
           "target": "web::TECH-010",
-          "status": "blocked",
-          "contextDigest": null,
+          "status": "passed",
+          "contextDigest": "sha256:d790a4953dca4e94b75e9abe94ca4529bf0bb00afe63fc325ef8cd5d5a3b5f2d",
           "statements": [],
-          "bindingRefs": [],
-          "diagnostics": [
-            {
-              "code": "SPEC-MULTI-DEPENDENCY-001",
-              "severity": "error",
-              "resultStatus": "blocked",
-              "summary": "依存するワークスペースの非成功によりコンテキストを構成できません",
-              "source": {
-                "kind": "file",
-                "workspaceId": "web",
-                "path": ".spec/technical/TECH-010.md"
-              },
-              "evidence": {
-                "stage": "context",
-                "dependencyWorkspaces": [
-                  "api"
-                ],
-                "dependencySpecRefs": [
-                  "api::TECH-020"
-                ]
-              }
-            }
-          ]
+          "bindingRefs": [
+            "web::frontend"
+          ],
+          "diagnostics": []
         }
       ],
-      "commands": [],
+      "commands": [
+        {
+          "bindingId": "web::frontend",
+          "workspaceId": "web",
+          "name": "frontend",
+          "status": "passed",
+          "termination": "exit",
+          "cwd": ".",
+          "argv": [
+            "/bin/true",
+            "tests/auth/test_login.py"
+          ],
+          "tests": [
+            "tests/auth/test_login.py"
+          ],
+          "covers": [
+            "platform::REQ-001:AC-01"
+          ],
+          "exitCode": 0,
+          "timeoutSeconds": 300,
+          "stdoutExcerpt": "",
+          "stderrExcerpt": "",
+          "stdoutTruncated": false,
+          "stderrTruncated": false,
+          "durationMs": 0
+        }
+      ],
       "durationMs": 0,
       "diagnostics": []
     }

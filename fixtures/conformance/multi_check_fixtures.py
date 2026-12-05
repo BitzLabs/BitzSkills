@@ -1,20 +1,24 @@
 """複合ワークスペースの中で、引数なしの`check`、`--full`、`--workspace`が統合索引で作業ワークスペースを検査することを固定する（Coreの公開操作は実行しない）。
 
-`MULTI-029-01`は、メンバー`web`の中（`apps/web`）で`check --full`を実行する。`web`の文書は`api::TECH-020`を`requires`し、
+`MULTI-029-01`は、メンバー`web`の中（`apps/web`）で`check --full`を実行する。`web`の文書は`platform::TECH-020`を`requires`し、
 `platform::REQ-001:AC-01`を`refines`する。修飾した参照は統合索引で解決できるので、`SPEC-RELATION-MISSING-001`にしない。
 結果の`workspace`は作業ワークスペースの`web`とそのパス`apps/web`である（複合ワークスペース仕様 §3・§4、`check` §9）。
-`--full`は作業ワークスペースのすべての仕様文書を完全検査し（`check` §3）、他のメンバーについては、横断する強い関係の閉包で到達した文書だけを
-完全検査する。無関係なメンバーの文書は完全検査しない（複合ワークスペース仕様 §7）。その文書は`SPEC-RELATION-MISSING-001`を起こす入力を持たせ、
+`--full`は作業ワークスペースのすべての仕様文書を完全検査し（`check` §3）、他のワークスペースについては、横断する強い関係の閉包で到達した文書だけを
+完全検査する。無関係なメンバー`api`の文書は完全検査しない（複合ワークスペース仕様 §7）。その文書は`SPEC-RELATION-MISSING-001`を起こす入力を持たせ、
 返らないことで確かめる（陰性対照）。
 
 `MULTI-029-02`は、同じ入力のリポジトリのルートで`check --workspace web --full`を実行する。ルートで`--workspace`を指定すると、
 作業ワークスペースが`platform`ではなく`web`になる（複合ワークスペース仕様 §3の5.）。結果は`MULTI-029-01`と同じである。
 
-`MULTI-029-03`は、`web`の文書を1件変更し、`apps/web`で引数なしの`check`を実行する（`scope: changed`）。変更した文書（`web::TECH-030`）は
-`api::TECH-020`を`requires`する。`api`には、`web::TECH-030`を`refines`する文書（`TECH-040`。直接の逆参照）、`TECH-020`を`refines`する文書
+`MULTI-029-03`は、`web`の文書を1件変更し、`apps/web`で引数なしの`check`を実行する（`scope: changed`）。変更した文書（`web::TASK-030`）は
+`platform::TECH-020`を`requires`する。ルート`platform`には、`web::TASK-030`を`requires`するTASK（`TASK-040`。直接の逆参照）、`TECH-020`を`refines`する文書
 （`TECH-060`。閉包で到達した文書の逆参照）、どれとも関係のない文書（`TECH-050`）を置く。4件はいずれも存在しない参照を1件持つ。
-`web::TECH-030`の変更から、強い関係の閉包は`api::TECH-020`へ到達し、`api::TECH-040`は`web`の文書を1段で参照するので完全検査の対象になる。
-`TECH-050`は無関係、`TECH-060`は閉包で到達した他のメンバーの文書の逆参照なので、対象にしない。診断は所有ワークスペースの`api`の名前で返す。
+`web::TASK-030`の変更から、強い関係の閉包は`platform::TECH-020`へ到達し、`platform::TASK-040`は`web`の文書を1段で参照するので完全検査の対象になる。
+`TECH-050`は無関係、`TECH-060`は閉包で到達した他のワークスペースの文書の逆参照なので、対象にしない。診断は所有ワークスペースの`platform`の名前で返す。
+
+2026-11-29に、ADR-073の向きの規則（複合ワークスペース仕様 §4.2）に合わせて入力を改めた。以前は`web`の文書が別のメンバー`api`の文書を`requires`し、
+`api`の文書が`web`の文書を`refines`していた。閉包で到達する他のワークスペースの文書はルート`platform`へ移した。他のワークスペースの文書から作業ワークスペースの文書への
+参照で向きの規則が許すのは、ルートワークスペースのTASKの`requires`がメンバーのTASKを指す場合だけなので、`MULTI-029-03`の変更する文書と直接の逆参照はTASKにした。
 
 期待値の根拠は規範文と、このモジュールの参照計算（`reference_check`）だけである。参照計算は入力の木構造（`changed`ではGitの変更集合も）から、
 作業ワークスペース、変更集合、強い関係の閉包、直接の逆参照、診断を導く。Coreの出力は期待値の根拠にしない。
@@ -42,10 +46,12 @@ REQ_PATH = ".spec/requirements/REQ-001.md"
 WEB_TECH_10 = "apps/web/.spec/technical/TECH-010.md"
 WEB_TECH_11 = "apps/web/.spec/technical/TECH-011.md"
 WEB_TECH_30 = "apps/web/.spec/technical/TECH-030.md"
-API_TECH_20 = "services/api/.spec/technical/TECH-020.md"
-API_TECH_40 = "services/api/.spec/technical/TECH-040.md"
+WEB_TASK_30 = "apps/web/.spec/tasks/TASK-030.md"
+ROOT_TECH_20 = ".spec/technical/TECH-020.md"
+ROOT_TASK_40 = ".spec/tasks/TASK-040.md"
+ROOT_TECH_50 = ".spec/technical/TECH-050.md"
+ROOT_TECH_60 = ".spec/technical/TECH-060.md"
 API_TECH_50 = "services/api/.spec/technical/TECH-050.md"
-API_TECH_60 = "services/api/.spec/technical/TECH-060.md"
 # id: (種類, 実行ディレクトリ, 引数列の残り, 状態, 終了コード, 説明)
 CASES = {
     "MULTI-029-01": ("full", "apps/web", ["check", "--full"], "passed", 0,
@@ -53,7 +59,7 @@ CASES = {
     "MULTI-029-02": ("full", ".", ["check", "--workspace", "web", "--full"], "passed", 0,
                      "ルートの`check --workspace web --full`がメンバーを作業ワークスペースにして同じ結果を返す"),
     "MULTI-029-03": ("changed", "apps/web", ["check"], "failed", 1,
-                     "メンバー内の引数なしの`check`が、他のメンバーの閉包と直接の逆参照を所有ワークスペースの名前で診断する"),
+                     "メンバー内の引数なしの`check`が、他のワークスペースの閉包と直接の逆参照を所有ワークスペースの名前で診断する"),
 }
 WORKING = {"MULTI-029-01": "web", "MULTI-029-02": "web", "MULTI-029-03": "web"}
 OPTION = {"MULTI-029-01": None, "MULTI-029-02": "web", "MULTI-029-03": None}
@@ -69,6 +75,12 @@ def front(identifier, title, status, relations=None):
 def tech(identifier, title, status, body, relations=None):
     return (front(identifier, title, status, relations)
             + f"\n# {identifier} {title}\n\n## Context\n\n{body}\n").encode()
+
+
+def task(identifier, title, body, relations=None):
+    """状態`open`のTASK。TASKは状態`approved`にならないので、影響候補（`check` §8）の対象にならない。"""
+    return (front(identifier, title, "open", relations)
+            + f"\n# {identifier} {title}\n\n## Objective\n\n{body}\n").encode()
 
 
 REQ = (
@@ -92,27 +104,28 @@ def reviewed_inputs(identifier):
     if CASES[identifier][0] == "full":
         files[REQ_PATH] = REQ
         files[WEB_TECH_10] = tech("TECH-010", "Web側の認証実装方針", "approved",
-                                  "platformのMUSTをapiのsession処理に依存して実装する。",
-                                  [("requires", ["api::TECH-020"]), ("refines", ["platform::REQ-001:AC-01"])])
+                                  "platformのMUSTを共通のsession処理に依存して実装する。",
+                                  [("requires", ["platform::TECH-020"]), ("refines", ["platform::REQ-001:AC-01"])])
         files[WEB_TECH_11] = tech("TECH-011", "閉包に含まれないWeb側の方針", "approved", "ほかの文書と関係を持たない。")
-        files[API_TECH_20] = tech("TECH-020", "API側のsession方針", "approved", "ほかの文書を参照しない。")
+        files[ROOT_TECH_20] = tech("TECH-020", "共通のsession方針", "approved", "ほかの文書を参照しない。")
         # 無関係なメンバーの文書。完全検査の対象に入れば`SPEC-RELATION-MISSING-001`が返る。
         files[API_TECH_50] = tech("TECH-050", "APIの無関係な方針", "approved", "webと関係を持たない。",
                                   [("requires", ["TECH-998"])])
     else:
-        files[WEB_TECH_30] = tech("TECH-030", "Web側の変更する方針", "approved", "変更前の本文。",
-                                  [("requires", ["api::TECH-020"])])
-        files[API_TECH_20] = tech("TECH-020", "API側の閉包で到達する方針", "approved", "webから依存される。",
-                                  [("requires", ["TECH-999"])])
-        # `web::TECH-030`を直接参照する。状態`draft`は影響候補の対象（`approved`だけ）にならない。
-        files[API_TECH_40] = tech("TECH-040", "APIの直接の逆参照の方針", "draft", "webの方針を具体化する。",
-                                  [("refines", ["web::TECH-030"]), ("requires", ["TECH-997"])])
-        files[API_TECH_50] = tech("TECH-050", "APIの無関係な方針", "approved", "webと関係を持たない。",
-                                  [("requires", ["TECH-998"])])
-        files[API_TECH_60] = tech("TECH-060", "APIの閉包の逆参照の方針", "approved", "閉包で到達した方針を具体化する。",
-                                  [("refines", ["TECH-020"]), ("requires", ["TECH-996"])])
-        changes["TECH-030.md"] = tech("TECH-030", "Web側の変更する方針", "approved", "変更後の本文。",
-                                      [("requires", ["api::TECH-020"])])
+        files[WEB_TASK_30] = task("TASK-030", "Web側の変更する作業", "変更前の本文。",
+                                  [("requires", ["platform::TECH-020"])])
+        files[ROOT_TECH_20] = tech("TECH-020", "共通の閉包で到達する方針", "approved", "webから依存される。",
+                                   [("requires", ["TECH-999"])])
+        # `web::TASK-030`を直接参照する（ルートのTASKの`requires`がメンバーのTASKを指す、向きの規則が許す参照）。
+        # TASKは状態`approved`にならないので、影響候補の対象（`approved`だけ）にならない。
+        files[ROOT_TASK_40] = task("TASK-040", "共通の直接の逆参照の作業", "webの作業の後に行う。",
+                                   [("requires", ["web::TASK-030", "TASK-997"])])
+        files[ROOT_TECH_50] = tech("TECH-050", "共通の無関係な方針", "approved", "webと関係を持たない。",
+                                   [("requires", ["TECH-998"])])
+        files[ROOT_TECH_60] = tech("TECH-060", "共通の閉包の逆参照の方針", "approved", "閉包で到達した方針を具体化する。",
+                                   [("refines", ["TECH-020"]), ("requires", ["TECH-996"])])
+        changes["TASK-030.md"] = task("TASK-030", "Web側の変更する作業", "変更後の本文。",
+                                      [("requires", ["platform::TECH-020"])])
     return {"files": files, "changes": changes}
 
 
@@ -120,7 +133,7 @@ def reviewed_manifest(identifier):
     kind, cwd, argv, status, exit_code, description = CASES[identifier]
     operations = []
     if kind == "changed":
-        operations = [{"op": "update", "path": WEB_TECH_30, "source": "changes/TECH-030.md"}]
+        operations = [{"op": "update", "path": WEB_TASK_30, "source": "changes/TASK-030.md"}]
     return {
         "fixtureId": identifier,
         "description": description,
@@ -145,7 +158,7 @@ def reviewed_result(identifier):
     common = {"schemaVersion": "1.0", "operation": "check", "workspace": {"id": "web", "path": "apps/web"},
               "durationMs": 0}
     if kind == "full":
-        # `web::TECH-010`、`web::TECH-011`、閉包の`api::TECH-020`、閉包の`platform::REQ-001`。規範文は`REQ-001:AC-01`の1件。
+        # `web::TECH-010`、`web::TECH-011`、閉包の`platform::TECH-020`、閉包の`platform::REQ-001`。規範文は`REQ-001:AC-01`の1件。
         return {**common, "scope": "full", "status": "passed",
                 "revision": {"base": COMMIT, "commit": COMMIT, "dirty": False},
                 "checkedDocumentCount": 4, "checkedStatementCount": 1, "diagnostics": []}
@@ -153,8 +166,8 @@ def reviewed_result(identifier):
             "revision": {"base": COMMIT, "commit": COMMIT, "dirty": True},
             "selection": {"changedPathCount": 1, "targetDocumentCount": 1, "excludedCodeTestPathCount": 0},
             "diagnostics": [
-                missing("TECH-999", "relations.requires", "api", ".spec/technical/TECH-020.md"),
-                missing("TECH-997", "relations.requires", "api", ".spec/technical/TECH-040.md"),
+                missing("TASK-997", "relations.requires", "platform", ".spec/tasks/TASK-040.md"),
+                missing("TECH-999", "relations.requires", "platform", ".spec/technical/TECH-020.md"),
             ]}
 
 
@@ -337,14 +350,14 @@ def check_conditions(identifier, repository):
         reference = reference_check(repository, "full", working, CASES[identifier][1], OPTION[identifier])
         if "api::TECH-050" in reference["inspected"]:
             raise ValueError("無関係な文書が完全検査の対象に入っています")
-        if sorted(reference["inspected"]) != ["api::TECH-020", "platform::REQ-001", "web::TECH-010", "web::TECH-011"]:
+        if sorted(reference["inspected"]) != ["platform::REQ-001", "platform::TECH-020", "web::TECH-010", "web::TECH-011"]:
             raise ValueError("完全検査の対象は、`web`の2文書と、閉包で到達した2文書である必要があります")
         # 閉包の外の`web::TECH-011`も、`--full`では作業ワークスペースの文書として数える。
         if "web::TECH-011" in strong_closure(documents, {"web::TECH-010"}):
             raise ValueError("`web::TECH-011`は閉包に含まれてはいけません")
         # 他のメンバーから作業ワークスペースの文書への参照はなく、直接の逆参照の解釈に依存しない。
         if direct_reverse(documents, own, own):
-            raise ValueError("このcorpusは、他のメンバーの文書から`web`の文書への参照を持ってはいけません")
+            raise ValueError("このcorpusは、他のワークスペースの文書から`web`の文書への参照を持ってはいけません")
         if any(declared_edges(documents, "web::TECH-010", {"related"})):
             raise ValueError("`related`を宣言してはいけません")
         # 閉包の外の`web::TECH-011`は関係を持たず、`--full`が作業ワークスペースの全文書を数えることだけを固定する。
@@ -355,36 +368,36 @@ def check_conditions(identifier, repository):
         if git(repository, "status", "--porcelain=v1", "--untracked-files=all").strip():
             raise ValueError("`--full`のfixtureは、変更集合を持ってはいけません")
         return
-    # changed: 変更は`web::TECH-030`の1件だけで、基準版から内容が変わっている。
-    if changed_paths(repository) != [WEB_TECH_30]:
-        raise ValueError("変更集合は`web::TECH-030`の1件だけである必要があります")
-    if git(repository, "show", f"HEAD:{WEB_TECH_30}") == (repository / WEB_TECH_30).read_bytes():
-        raise ValueError("`web::TECH-030`は基準版から変わっている必要があります")
-    if broken != {"api::TECH-020", "api::TECH-040", "api::TECH-050", "api::TECH-060"}:
-        raise ValueError("誤りを持つ文書は、`api`の4文書だけである必要があります")
+    # changed: 変更は`web::TASK-030`の1件だけで、基準版から内容が変わっている。
+    if changed_paths(repository) != [WEB_TASK_30]:
+        raise ValueError("変更集合は`web::TASK-030`の1件だけである必要があります")
+    if git(repository, "show", f"HEAD:{WEB_TASK_30}") == (repository / WEB_TASK_30).read_bytes():
+        raise ValueError("`web::TASK-030`は基準版から変わっている必要があります")
+    if broken != {"platform::TECH-020", "platform::TASK-040", "platform::TECH-050", "platform::TECH-060"}:
+        raise ValueError("誤りを持つ文書は、`platform`の4文書だけである必要があります")
     if any(len(items) != 1 for name, items in unresolved.items() if items):
         raise ValueError("誤りは文書ごとに存在しない参照を1件だけにする必要があります")
     reference = reference_check(repository, "changed", working, CASES[identifier][1], OPTION[identifier])
-    if sorted(reference["inspected"]) != ["api::TECH-020", "api::TECH-040", "web::TECH-030"]:
+    if sorted(reference["inspected"]) != ["platform::TASK-040", "platform::TECH-020", "web::TASK-030"]:
         raise ValueError("完全検査の対象は、変更した文書、閉包で到達した文書、直接の逆参照の3文書である必要があります")
     # 陰性対照の2文書は、実在する関係を持つが対象外である。
-    closure = strong_closure(documents, {"web::TECH-030"})
-    if closure != {"web::TECH-030", "api::TECH-020"}:
-        raise ValueError("閉包は`web::TECH-030`と`api::TECH-020`だけである必要があります")
-    if "api::TECH-060" in reference["inspected"] or "api::TECH-050" in reference["inspected"]:
+    closure = strong_closure(documents, {"web::TASK-030"})
+    if closure != {"web::TASK-030", "platform::TECH-020"}:
+        raise ValueError("閉包は`web::TASK-030`と`platform::TECH-020`だけである必要があります")
+    if "platform::TECH-060" in reference["inspected"] or "platform::TECH-050" in reference["inspected"]:
         raise ValueError("閉包の逆参照と無関係な文書は、完全検査の対象に入ってはいけません")
-    if "api::TECH-020" not in {resolve(documents, target)
-                               for _, _, target in declared_edges(documents, "api::TECH-060", STRONG)}:
-        raise ValueError("`api::TECH-060`は閉包で到達した`api::TECH-020`を参照する必要があります")
-    if resolve(documents, "web::TECH-030") not in {resolve(documents, target)
-                                                   for _, _, target in declared_edges(documents, "api::TECH-040", RELATIONS)}:
-        raise ValueError("`api::TECH-040`は変更した`web::TECH-030`を参照する必要があります")
+    if "platform::TECH-020" not in {resolve(documents, target)
+                                    for _, _, target in declared_edges(documents, "platform::TECH-060", STRONG)}:
+        raise ValueError("`platform::TECH-060`は閉包で到達した`platform::TECH-020`を参照する必要があります")
+    if resolve(documents, "web::TASK-030") not in {resolve(documents, target)
+                                                   for _, _, target in declared_edges(documents, "platform::TASK-040", RELATIONS)}:
+        raise ValueError("`platform::TASK-040`は変更した`web::TASK-030`を参照する必要があります")
     # `web`には、変更した文書へ依存する文書がなく、影響候補は作業ワークスペースに生じない。
-    # 他のメンバーの影響候補は、状態`draft`にして避ける（影響候補は状態`approved`の文書だけ。`check` §8）。
-    if documents["api::TECH-040"]["frontmatter"]["status"] != "draft":
-        raise ValueError("`api::TECH-040`は状態`draft`である必要があります")
-    if direct_reverse(documents, {"web::TECH-030"}, {"web::TECH-030"}) != {"api::TECH-040"}:
-        raise ValueError("`web::TECH-030`を参照する文書は`api::TECH-040`だけである必要があります")
+    # 直接の逆参照はTASKで、状態`approved`にならないので影響候補にならない（影響候補は状態`approved`の文書だけ。`check` §8）。
+    if documents["platform::TASK-040"]["kind"] != "task" or documents["platform::TASK-040"]["frontmatter"]["status"] != "open":
+        raise ValueError("`platform::TASK-040`は状態`open`のTASKである必要があります")
+    if direct_reverse(documents, {"web::TASK-030"}, {"web::TASK-030"}) != {"platform::TASK-040"}:
+        raise ValueError("`web::TASK-030`を参照する文書は`platform::TASK-040`だけである必要があります")
 
 
 def _dump(value):

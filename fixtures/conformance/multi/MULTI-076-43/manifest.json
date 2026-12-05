@@ -1,0 +1,32 @@
+{
+  "fixtureId": "MULTI-076-43",
+  "description": "verifyは、閉包の外の作業ワークスペースの状態draftの文書が閉包の文書を向きに反してsupersedesする宣言も、状態を問わずSPEC-MULTI-DIRECTION-001にする",
+  "setup": {
+    "git": true,
+    "baseCommit": {
+      "message": "base",
+      "paths": [
+        "."
+      ]
+    },
+    "operations": []
+  },
+  "invocation": {
+    "runner": "bitz",
+    "cwd": "apps/web",
+    "argv": [
+      "verify",
+      "REQ-001",
+      "--format",
+      "json"
+    ],
+    "env": {}
+  },
+  "expect": {
+    "status": "failed",
+    "exitCode": 1,
+    "stdout": "json",
+    "resultFile": "expected/verify.json",
+    "reportFileCount": 0
+  }
+}

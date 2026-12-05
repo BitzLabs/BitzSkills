@@ -4,13 +4,13 @@
   "status": "passed",
   "purpose": "interpret",
   "workspace": {
-    "id": "platform",
-    "path": "."
+    "id": "web",
+    "path": "apps/web"
   },
   "roots": [
-    "platform::REQ-050"
+    "web::REQ-050"
   ],
-  "contextDigest": "sha256:454cf1fabc9dd2bb8aa51b9bc4f6f5ecfb1e59d81df9606ff010fbd50b9450a6",
+  "contextDigest": "sha256:62eef9acfdeaa6bd6cc53e09307fb847d2c89ddb874eb5af7454a8317d2b81da",
   "revision": {
     "commit": "0000000000000000000000000000000000000000",
     "dirty": false
@@ -21,19 +21,19 @@
     "unresolvedStrongRelations": 0,
     "workspaces": [
       {
-        "id": "platform",
-        "path": "."
+        "id": "web",
+        "path": "apps/web"
       },
       {
-        "id": "api",
-        "path": "services/api"
+        "id": "platform",
+        "path": "."
       }
     ],
     "crossWorkspaceEdges": [
       {
         "relation": "requires",
-        "source": "platform::REQ-050",
-        "target": "api::REQ-150"
+        "source": "web::REQ-050",
+        "target": "platform::REQ-150"
       }
     ]
   },
@@ -43,7 +43,7 @@
   },
   "documents": [
     {
-      "id": "platform::REQ-050",
+      "id": "web::REQ-050",
       "kind": "requirement",
       "status": "approved",
       "role": "root",
@@ -52,21 +52,21 @@
       "reachedBy": [
         "root"
       ],
-      "workspaceId": "platform",
+      "workspaceId": "web",
       "expandable": true,
       "untrustedText": true
     },
     {
-      "id": "api::REQ-150",
+      "id": "platform::REQ-150",
       "kind": "requirement",
       "status": "approved",
       "role": "requirement",
       "path": ".spec/requirements/REQ-150.md",
       "projection": "reference",
       "reachedBy": [
-        "requires:platform::REQ-050"
+        "requires:web::REQ-050"
       ],
-      "workspaceId": "api",
+      "workspaceId": "platform",
       "expandable": true,
       "untrustedText": true
     }

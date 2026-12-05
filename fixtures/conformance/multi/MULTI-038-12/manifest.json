@@ -1,6 +1,6 @@
 {
   "fixtureId": "MULTI-038-12",
-  "description": "他のメンバーの文書が自ワークスペースを修飾した参照で承認されていないADRをrequiresするとき、evidenceは宣言どおりにする",
+  "description": "他のワークスペースの文書が自ワークスペースを修飾した参照で承認されていないADRをrequiresするとき、evidenceは宣言どおりにする",
   "setup": {
     "git": true,
     "baseCommit": {

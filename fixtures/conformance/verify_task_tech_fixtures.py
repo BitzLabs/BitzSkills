@@ -9,9 +9,10 @@
 テスト割当ては`root::default`の1件にまとまり（`verify` §4の5.）、そのテストのパスはREQ-001のテストとTECH-001のテストの両方である。
 規範文のないTECHが規範文の集合を増やさないこと（`statements`は`REQ-001:AC-01`だけ）も固定する。
 
-`MULTI-028`は、メンバー`web`のTASK-001が、メンバー`api`の規範文のないTECH-020を`addresses`する。TECH-020のテストと、そのコマンド`backend`は
-`api`の設定が所有する。修飾IDの`api::TECH-020`を、`:`の有無ではなく索引で文書と判定することも固定する。テスト割当ては所有ワークスペースの
-`api::backend`で、`covers`は修飾IDで返す（`verify` §8）。
+`MULTI-028`は、メンバー`web`のTASK-001が、ルートワークスペース`platform`の規範文のないTECH-020を`addresses`する。TECH-020のテストと、そのコマンド`backend`は
+`platform`の設定が所有する。修飾IDの`platform::TECH-020`を、`:`の有無ではなく索引で文書と判定することも固定する。テスト割当ては所有ワークスペースの
+`platform::backend`で、`covers`は修飾IDで返す（`verify` §8）。2026-11-29に、ADR-073の向きの規則（複合ワークスペース仕様 §4.2。メンバーの`addresses`は
+ルートワークスペースの文書だけを指せる）に合わせて、TECH-020の所有ワークスペースを`api`から`platform`へ移した。
 
 期待値の根拠は規範文と、このモジュールの参照計算だけである。参照計算は2つある。入力の木構造から、TASKの`addresses`の先とそのテスト対応を読んで
 `statements`、`bindingRefs`、`commands`を導く`reference_plan`と、ハッシュ値の材料を導く参照計算A（このモジュールのリテラル）・B
@@ -41,7 +42,7 @@ CASES = (*SINGLE, *MULTI)
 DESCRIPTIONS = {
     "SINGLE-156": "TASKが規範文のないTECHをaddressesするとき、verifyがそのTECHの文書単位のテストを実行する",
     "SINGLE-157": "TASKがREQの規範文と規範文のないTECHをaddressesするとき、verifyが両方のテストを1つのテスト割当てで実行する",
-    "MULTI-028": "TASKが他のメンバーの規範文のないTECHをaddressesするとき、verifyがそのメンバーの文書単位のテストを実行する",
+    "MULTI-028": "TASKがルートワークスペースの規範文のないTECHをaddressesするとき、verifyがそのワークスペースの文書単位のテストを実行する",
 }
 
 # --- 単一ワークスペースの入力 ----------------------------------------------------------------
@@ -99,28 +100,31 @@ def single_inputs(identifier):
 # --- 複合ワークスペースの入力 ----------------------------------------------------------------
 
 M_TASK_PATH = "apps/web/.spec/tasks/TASK-001.md"
-M_TECH_PATH = "services/api/.spec/technical/TECH-020.md"
-M_TEST_PATH = "services/api/tests/test_audit.py"
-M_TASK_TITLE = "API側の監査方針の実装作業"
-M_TECH_TITLE = "API側の文書単位の監査方針"
+M_TECH_PATH = ".spec/technical/TECH-020.md"
+M_TEST_PATH = "tests/test_audit.py"
+M_TASK_TITLE = "共通の監査方針の実装作業"
+M_TECH_TITLE = "共通の文書単位の監査方針"
 M_TASK_BODY = (f"# TASK-001 {M_TASK_TITLE}\n\n## Objective\n\n"
-               "規範文を持たないapiのTECH-020の方針を実装する。確認はapiの文書単位のテストで行う。\n")
+               "規範文を持たないplatformのTECH-020の方針を実装する。確認はplatformの文書単位のテストで行う。\n")
 M_TECH_BODY = (f"# TECH-020 {M_TECH_TITLE}\n\n## Context\n\n"
                "規範文を持たず、文書単位のテストだけを宣言する。\n")
 M_TASK_DOCUMENT = (f"---\nid: TASK-001\ntitle: {M_TASK_TITLE}\nstatus: open\n"
-                   "relations:\n  addresses: [api::TECH-020]\n---\n\n" + M_TASK_BODY)
+                   "relations:\n  addresses: [platform::TECH-020]\n---\n\n" + M_TASK_BODY)
 M_TECH_DOCUMENT = (
     f"---\nid: TECH-020\ntitle: {M_TECH_TITLE}\nstatus: approved\n"
     "tests:\n  - path: tests/test_audit.py\n    covers: [TECH-020]\n    command: backend\n---\n"
     "\n" + M_TECH_BODY)
 
 
+ROOT_VERIFY = 'verify:\n  commands:\n    backend:\n      argv: ["/bin/true", "{tests}"]\n      cwd: .\n'
+
+
 def multi_inputs():
     return {
-        multi_reference.ROOT_CONFIG_PATH: multi_reference.root_config(
-            [("web", "apps/web"), ("api", "services/api")]).encode(),
+        multi_reference.ROOT_CONFIG_PATH: (multi_reference.root_config(
+            [("web", "apps/web"), ("api", "services/api")]) + ROOT_VERIFY).encode(),
         multi_reference.WEB_CONFIG_PATH: multi_reference.plain_config("web").encode(),
-        multi_reference.API_CONFIG_PATH: multi_reference.member_config("api", "backend").encode(),
+        multi_reference.API_CONFIG_PATH: multi_reference.plain_config("api").encode(),
         M_TASK_PATH: M_TASK_DOCUMENT.encode(),
         M_TECH_PATH: M_TECH_DOCUMENT.encode(),
         M_TEST_PATH: b"def test_audit():\n    assert True\n",
@@ -165,23 +169,23 @@ def reviewed_digest_input(identifier):
         return {
             "digestVersion": "1.0", "specSchemaVersion": "1.0", "earsAiVersion": "1.0", "resolverVersion": "1.0",
             "purpose": "verify", "requestWorkspaceId": "web", "roots": ["web::TASK-001"],
-            # 起点ワークスペースが先頭、以降はID辞書順。到達しないルートワークスペース`platform`は材料へ入れない。
-            "workspaces": [{"id": "web", "path": "apps/web"}, {"id": "api", "path": "services/api"}],
+            # 起点ワークスペースが先頭、以降はID辞書順。到達しないメンバー`api`は材料へ入れない。
+            "workspaces": [{"id": "web", "path": "apps/web"}, {"id": "platform", "path": "."}],
             "documents": [
-                _document("TECH-020", "api", "technical", "approved", M_TECH_TITLE, {},
-                          [{"path": "tests/test_audit.py", "covers": ["api::TECH-020"], "command": "backend"}],
+                _document("TECH-020", "platform", "technical", "approved", M_TECH_TITLE, {},
+                          [{"path": "tests/test_audit.py", "covers": ["platform::TECH-020"], "command": "backend"}],
                           M_TECH_BODY, [], [], True),
-                _document("TASK-001", "web", "task", "open", M_TASK_TITLE, {"addresses": ["api::TECH-020"]},
-                          [], M_TASK_BODY, [], [("addresses", "api::TECH-020")], True),
+                _document("TASK-001", "web", "task", "open", M_TASK_TITLE, {"addresses": ["platform::TECH-020"]},
+                          [], M_TASK_BODY, [], [("addresses", "platform::TECH-020")], True),
             ],
-            "crossWorkspaceEdges": [{"relation": "addresses", "source": "web::TASK-001", "target": "api::TECH-020"}],
+            "crossWorkspaceEdges": [{"relation": "addresses", "source": "web::TASK-001", "target": "platform::TECH-020"}],
             "settings": {
-                "workspaces": [{"id": "api", "schemaVersion": "1.0", "earsAi": "1.0", "language": "ja"},
+                "workspaces": [{"id": "platform", "schemaVersion": "1.0", "earsAi": "1.0", "language": "ja"},
                                {"id": "web", "schemaVersion": "1.0", "earsAi": "1.0", "language": "ja"}],
                 "context": {"maxDocuments": 20, "maxBytes": 131072},
                 # `web`はテスト対応を持つ文書を閉包に持たないので、タイムアウトもコマンドも収録しない。
-                "verifyTimeouts": [{"workspaceId": "api", "timeoutSeconds": 300}],
-                "commands": [{"workspaceId": "api", "name": "backend", "argv": ["/bin/true", "{tests}"], "cwd": "."}],
+                "verifyTimeouts": [{"workspaceId": "platform", "timeoutSeconds": 300}],
+                "commands": [{"workspaceId": "platform", "name": "backend", "argv": ["/bin/true", "{tests}"], "cwd": "."}],
             },
         }
     with_req = identifier == "SINGLE-157"
@@ -230,8 +234,8 @@ def reviewed_result(identifier, context_digest):
     multi = identifier in MULTI
     workspace = {"id": "web", "path": "apps/web"} if multi else {"id": "root", "path": "."}
     if multi:
-        target, statements, binding = "web::TASK-001", [], "api::backend"
-        owner, name, tests, covers = "api", "backend", ["tests/test_audit.py"], ["api::TECH-020"]
+        target, statements, binding = "web::TASK-001", [], "platform::backend"
+        owner, name, tests, covers = "platform", "backend", ["tests/test_audit.py"], ["platform::TECH-020"]
     elif identifier == "SINGLE-157":
         target, statements, binding = "TASK-001", [STATEMENT], "root::default"
         owner, name, tests, covers = "root", "default", [REQ_TEST_PATH, TECH_TEST_PATH], [STATEMENT, "TECH-001"]
@@ -354,7 +358,7 @@ def check_conditions(identifier, repository, schema):
     """
     multi = identifier in MULTI
     documents, configs, _ = load_corpus(repository, multi)
-    expected_ids = {"MULTI-028": {"web::TASK-001", "api::TECH-020"},
+    expected_ids = {"MULTI-028": {"web::TASK-001", "platform::TECH-020"},
                     "SINGLE-156": {"TASK-001", "TECH-001"},
                     "SINGLE-157": {"TASK-001", "TECH-001", "REQ-001"}}[identifier]
     if set(documents) != expected_ids:
@@ -370,9 +374,9 @@ def check_conditions(identifier, repository, schema):
     task = documents["web::TASK-001" if multi else "TASK-001"]
     if set(task["frontmatter"]) != {"id", "title", "status", "relations"}:
         raise ValueError("起点のTASKは、`changes`などの追加のフィールドを持ってはいけません")
-    tech_id = "api::TECH-020" if multi else "TECH-001"
+    tech_id = "platform::TECH-020" if multi else "TECH-001"
     tech = documents[tech_id]
-    addresses = {"MULTI-028": ["api::TECH-020"], "SINGLE-156": ["TECH-001"],
+    addresses = {"MULTI-028": ["platform::TECH-020"], "SINGLE-156": ["TECH-001"],
                  "SINGLE-157": [STATEMENT, "TECH-001"]}[identifier]
     if (task["kind"] != "task" or task["frontmatter"]["status"] != "open"
             or task["frontmatter"]["relations"] != {"addresses": addresses}):
@@ -384,23 +388,23 @@ def check_conditions(identifier, repository, schema):
     entries = tech["frontmatter"].get("tests", [])
     own = tech["frontmatter"]["id"]
     command = "backend" if multi else "default"
-    workspace = "api" if multi else "root"
+    workspace = "platform" if multi else "root"
     if (len(entries) != 1 or entries[0]["covers"] != [own] or entries[0].get("command") != command
             or command not in configs[workspace]["verify"]["commands"]
             or "timeoutSeconds" in configs[workspace]["verify"]):
         raise ValueError("TECHは、自身の文書IDを`covers`し、設定が定義するコマンドを指す文書単位のテスト対応を1件だけ持つ必要があります")
-    test_root = repository / ("services/api" if multi else ".")
+    test_root = repository
     if not (test_root / entries[0]["path"]).is_file():
         raise ValueError("TECHのテストのファイルが存在しません")
-    for workspace in (["api"] if multi else ["root"]):
+    for workspace in (["platform"] if multi else ["root"]):
         definition = configs[workspace]["verify"]["commands"][command]
         if definition["argv"] != ["/bin/true", "{tests}"] or definition.get("cwd", ".") != ".":
             raise ValueError("コマンドは`/bin/true {tests}`を作業ディレクトリ`.`で実行する必要があります")
     if multi:
-        if configs["web"].get("verify", {}).get("commands"):
-            raise ValueError("`web`はコマンドを定義してはいけません（コマンドは所有ワークスペースの`api`の設定で解決する）")
-        if list(configs["api"]["verify"]["commands"]) != ["backend"]:
-            raise ValueError("`api`の設定は`backend`だけを定義する必要があります")
+        if configs["web"].get("verify", {}).get("commands") or configs["api"].get("verify", {}).get("commands"):
+            raise ValueError("メンバーはコマンドを定義してはいけません（コマンドは所有ワークスペースの`platform`の設定で解決する）")
+        if list(configs["platform"]["verify"]["commands"]) != ["backend"]:
+            raise ValueError("`platform`の設定は`backend`だけを定義する必要があります")
         return
     if list(configs["root"]["verify"]["commands"]) != ["default"]:
         raise ValueError("設定は`default`だけを定義する必要があります")
@@ -433,7 +437,7 @@ def references(identifier, repository):
 def check_settings_material(identifier, canonical):
     """材料の`commands`と`verifyTimeouts`は、TECHのテスト対応が与えたコマンドを所有ワークスペースの設定から収録した1件である。"""
     settings = json.loads(canonical.decode("utf-8"))["settings"]
-    workspace, name = ("api", "backend") if identifier in MULTI else ("root", "default")
+    workspace, name = ("platform", "backend") if identifier in MULTI else ("root", "default")
     if settings["commands"] != [{"workspaceId": workspace, "name": name, "argv": ["/bin/true", "{tests}"], "cwd": "."}]:
         raise ValueError("材料の`commands`が、TECHのテスト対応が与えた1件ではありません")
     if settings["verifyTimeouts"] != [{"workspaceId": workspace, "timeoutSeconds": 300}]:

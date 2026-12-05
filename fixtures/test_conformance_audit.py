@@ -120,6 +120,7 @@ from conformance import multi_all_workspaces_output_fixtures
 from conformance import verify_closure_limit_fixtures
 from conformance import duplicate_closure_fixtures
 from conformance import multi_closure_origin_fixtures
+from conformance import multi_direction_fixtures
 from conformance import closure_reachability_fixtures, closure_reference
 from conformance.initial_fixtures import observe as observe_single
 
@@ -1404,7 +1405,7 @@ class AuditTests(unittest.TestCase):
         expected = {"SINGLE-156": ([], ["root::default"], ["tests/test_tech.py"], ["TECH-001"]),
                     "SINGLE-157": (["REQ-001:AC-01"], ["root::default"],
                                    ["tests/test_req.py", "tests/test_tech.py"], ["REQ-001:AC-01", "TECH-001"]),
-                    "MULTI-028": ([], ["api::backend"], ["tests/test_audit.py"], ["api::TECH-020"])}
+                    "MULTI-028": ([], ["platform::backend"], ["tests/test_audit.py"], ["platform::TECH-020"])}
         for identifier, (statements, bindings, tests, covers) in expected.items():
             fixture = self.task_tech_directory(audit.FIXTURES, identifier)
             value = json.loads((fixture / "expected/verify.json").read_text())
@@ -1444,7 +1445,7 @@ class AuditTests(unittest.TestCase):
                     "summary": "テストがありません"}])),
                 (identifier, "manifest.json", lambda v: v["expect"].update(status="blocked", exitCode=2)),
                 (identifier, "manifest.json", lambda v, identifier=identifier: v["invocation"]["argv"].__setitem__(
-                    1, "api::TECH-020" if identifier == "MULTI-028" else "TECH-001")),
+                    1, "platform::TECH-020" if identifier == "MULTI-028" else "TECH-001")),
                 (identifier, "manifest.json", lambda v: v["invocation"]["argv"].append("--all-workspaces")),
             ]
         mutations += [
@@ -1494,7 +1495,7 @@ class AuditTests(unittest.TestCase):
                 value["commands"] = []
 
             def add_statement(value):
-                value["targetResults"][0]["statements"].append("TECH-001" if not multi else "api::TECH-020")
+                value["targetResults"][0]["statements"].append("TECH-001" if not multi else "platform::TECH-020")
 
             def drop_tests(value):
                 value["commands"][0]["tests"] = value["commands"][0]["tests"][:-1]
@@ -1528,9 +1529,9 @@ class AuditTests(unittest.TestCase):
             ("SINGLE-157", module.REQ_PATH, "tests:\n  - path: tests/test_req.py\n    covers: [REQ-001:AC-01]\n    command: default\n", ""),
             ("SINGLE-157", module.TASK_PATH, "addresses: [REQ-001:AC-01, TECH-001]", "addresses: [REQ-001:AC-01]"),
             ("SINGLE-157", module.TASK_PATH, "addresses: [REQ-001:AC-01, TECH-001]", "addresses: [TECH-001]"),
-            ("MULTI-028", "services/api/.spec/technical/TECH-020.md",
+            ("MULTI-028", ".spec/technical/TECH-020.md",
              "tests:\n  - path: tests/test_audit.py\n    covers: [TECH-020]\n    command: backend\n", ""),
-            ("MULTI-028", module.M_TASK_PATH, "addresses: [api::TECH-020]", "related: [api::TECH-020]"),
+            ("MULTI-028", module.M_TASK_PATH, "addresses: [platform::TECH-020]", "related: [platform::TECH-020]"),
         ]
         for index, (identifier, relative, old, new) in enumerate(edits):
             multi = identifier in module.MULTI
@@ -1585,12 +1586,13 @@ class AuditTests(unittest.TestCase):
             (("SINGLE-157",), req, lambda text: text.replace("status: approved", "status: draft")),
             (("SINGLE-157",), req, lambda text: text.replace("tests:", "relations:\n  refines: [TECH-001]\ntests:")),
             (("MULTI-028",), api_tech, lambda text: text.replace("    command: backend\n", "")),
-            (("MULTI-028",), api_tech, lambda text: text.replace("covers: [TECH-020]", "covers: [api::TECH-020]")),
+            (("MULTI-028",), api_tech, lambda text: text.replace("covers: [TECH-020]", "covers: [platform::TECH-020]")),
             (("MULTI-028",), api_tech, lambda text: text.replace("status: approved", "status: draft")),
             (("MULTI-028",), api_tech, lambda text: text.replace("tests:\n", "verify: backend\ntests:\n")),
-            (("MULTI-028",), web_task, lambda text: text.replace("api::TECH-020", "TECH-020")),
+            (("MULTI-028",), web_task, lambda text: text.replace("platform::TECH-020", "TECH-020")),
             (("MULTI-028",), web_task, lambda text: text.replace("status: open", "status: done")),
-            (("MULTI-028",), api_config, lambda text: text.replace("backend:", "frontend:")),
+            (("MULTI-028",), multi_reference.ROOT_CONFIG_PATH, lambda text: text.replace("backend:", "frontend:")),
+            (("MULTI-028",), api_config, lambda text: text + "verify:\n  commands:\n    backend:\n      argv: [\"/bin/false\", \"{tests}\"]\n      cwd: .\n"),
             (("MULTI-028",), web_config, lambda text: text + "verify:\n  commands:\n    backend:\n      argv: [\"/bin/false\", \"{tests}\"]\n      cwd: .\n"),
         ]
         for index, (identifiers, relative, edit) in enumerate(edits):
@@ -1607,7 +1609,7 @@ class AuditTests(unittest.TestCase):
                         module.check_conditions(identifier, path.parents[len(Path(relative).parents) - 1], schema)
         # 末尾の空行とテストのファイルの本文は原因に関与しないが、入力のバイト列の一致の検査が拒否する。
         byte_only = [(both, tech, "\n"), (both, "tests/test_tech.py", "# 変更\n"),
-                     (("MULTI-028",), "services/api/tests/test_audit.py", "# 変更\n")]
+                     (("MULTI-028",), "tests/test_audit.py", "# 変更\n")]
         for identifiers, relative, suffix in byte_only:
             for identifier in identifiers:
                 with self.subTest(identifier=identifier, file=relative, edit="append"), tempfile.TemporaryDirectory() as temporary:
@@ -1617,7 +1619,7 @@ class AuditTests(unittest.TestCase):
                     self.assertTrue(module.validate(root, [identifier])["errors"])
         removals = {"SINGLE-156": [tech, task, config, "tests/test_tech.py"],
                     "SINGLE-157": [tech, task, req, config, "tests/test_tech.py", "tests/test_req.py"],
-                    "MULTI-028": [api_tech, web_task, api_config, web_config, "services/api/tests/test_audit.py"]}
+                    "MULTI-028": [api_tech, web_task, multi_reference.ROOT_CONFIG_PATH, api_config, web_config, "tests/test_audit.py"]}
         for identifier, names in removals.items():
             for name in [*names, "add-file"]:
                 with self.subTest(identifier=identifier, removed=name), tempfile.TemporaryDirectory() as temporary:
@@ -1661,7 +1663,7 @@ class AuditTests(unittest.TestCase):
             ("SINGLE-157", lambda v: v["before"]["repository"].pop("tests/test_req.py")),
             ("SINGLE-157", lambda v: v["before"]["repository"][".spec/bitz.yaml"].update(executable=True)),
             ("MULTI-028", lambda v: v["before"].update(git={"status": "", "index": ""})),
-            ("MULTI-028", lambda v: v["after"]["repository"].pop("services/api/tests/test_audit.py")),
+            ("MULTI-028", lambda v: v["after"]["repository"].pop("tests/test_audit.py")),
         ]
         for index, (identifier, mutate) in enumerate(mutations):
             with self.subTest(index=index, identifier=identifier), tempfile.TemporaryDirectory() as temporary:
@@ -1675,19 +1677,19 @@ class AuditTests(unittest.TestCase):
         目的`verify`の起点TASKの`requires`の上方向の範囲は、閉包へ含めない（関係・トレースモデル §6.3、ADR-071）。"""
         fixture = audit.FIXTURES / "multi/MULTI-028"
         payload = multi_crosscheck.build(fixture / "repo", root="web::TASK-001")
-        self.assertEqual([item["id"] for item in payload["documents"]], ["api::TECH-020", "web::TASK-001"])
+        self.assertEqual([item["id"] for item in payload["documents"]], ["platform::TECH-020", "web::TASK-001"])
         self.assertEqual(payload["crossWorkspaceEdges"],
-                         [{"relation": "addresses", "source": "web::TASK-001", "target": "api::TECH-020"}])
-        self.assertEqual([item["id"] for item in payload["workspaces"]], ["web", "api"])
+                         [{"relation": "addresses", "source": "web::TASK-001", "target": "platform::TECH-020"}])
+        self.assertEqual([item["id"] for item in payload["workspaces"]], ["web", "platform"])
         with tempfile.TemporaryDirectory() as temporary:
             repository = Path(temporary) / "repo"
             shutil.copytree(fixture / "repo", repository)
             path = repository / verify_task_tech_fixtures.M_TASK_PATH
-            path.write_text(path.read_text().replace("addresses:", "requires: [api::TECH-020]\n  addresses:"))
+            path.write_text(path.read_text().replace("addresses:", "requires: [platform::TECH-020]\n  addresses:"))
             self.assertEqual([item["id"] for item in multi_crosscheck.build(repository, root="web::TASK-001")["documents"]],
                              [item["id"] for item in payload["documents"]])
-            path.write_text(path.read_text().replace("requires: [api::TECH-020]\n  ", "").replace(
-                "addresses: [api::TECH-020]", "addresses: [api::TECH-999]"))
+            path.write_text(path.read_text().replace("requires: [platform::TECH-020]\n  ", "").replace(
+                "addresses: [platform::TECH-020]", "addresses: [platform::TECH-999]"))
             with self.assertRaises(ValueError):
                 multi_crosscheck.build(repository, root="web::TASK-001")
 
@@ -1807,7 +1809,7 @@ class AuditTests(unittest.TestCase):
         """他のメンバーの文書の型制約を、状態の診断への置換、診断の消去（成功への改変）、発生元の改変で崩した写しを拒否する。"""
         def to_state(diagnostic):
             diagnostic.update(code="CTX-STATE-001", resultStatus="blocked", summary="ADR-001は状態proposedのため目的implementに適用できません")
-            diagnostic["source"] = {"kind": "file", "workspaceId": "api", "path": ".spec/decisions/ADR-001.md"}
+            diagnostic["source"] = {"kind": "file", "workspaceId": "platform", "path": ".spec/decisions/ADR-001.md"}
             diagnostic.pop("evidence")
 
         def erase_context(value):
@@ -1832,7 +1834,7 @@ class AuditTests(unittest.TestCase):
             ("MULTI-027-01", "expected/context.json",
              lambda v: v["diagnostics"][0]["source"].update(path=".spec/requirements/REQ-001.md")),
             ("MULTI-027-01", "expected/context.json",
-             lambda v: v["diagnostics"][0].update(evidence="api::ADR-001")),
+             lambda v: v["diagnostics"][0].update(evidence="platform::ADR-001")),
             ("MULTI-027-02", "expected/verify.json",
              lambda v: v["targetResults"][0]["diagnostics"][0]["source"].pop("key")),
             ("MULTI-027-01", "expected/context.json",
@@ -1859,10 +1861,10 @@ class AuditTests(unittest.TestCase):
     def test_multi_relation_type_audit_rejects_changed_corpus(self):
         """原因はTECH-020から状態`proposed`のADR-001への`requires`の1つだけである。入力を変えた写しは、期待値が同じでも拒否する。"""
         edits = [
-            ("services/api/.spec/decisions/ADR-001.md", b"status: proposed", b"status: accepted"),
-            ("apps/web/.spec/requirements/REQ-001.md", b"requires: [api::TECH-020]",
-             b"requires: [api::TECH-020]\n  refines: [api::TECH-020]"),
-            ("services/api/.spec/technical/TECH-020.md", b"requires: [ADR-001]", b"requires: [api::ADR-001]"),
+            (".spec/decisions/ADR-001.md", b"status: proposed", b"status: accepted"),
+            ("apps/web/.spec/requirements/REQ-001.md", b"requires: [platform::TECH-020]",
+             b"requires: [platform::TECH-020]\n  refines: [platform::TECH-020]"),
+            (".spec/technical/TECH-020.md", b"requires: [ADR-001]", b"requires: [platform::ADR-001]"),
         ]
         for relative, old, new in edits:
             with self.subTest(relative=relative, new=new), tempfile.TemporaryDirectory() as temporary:
@@ -1898,9 +1900,9 @@ class AuditTests(unittest.TestCase):
         """参照計算は入力の木構造とGitの変更集合から、作業ワークスペース、完全検査の対象、件数、診断を導く。"""
         module = multi_check_fixtures
         expected = {
-            "MULTI-029-01": ("full", "apps/web", None, ["api::TECH-020", "platform::REQ-001", "web::TECH-010", "web::TECH-011"]),
-            "MULTI-029-02": ("full", ".", "web", ["api::TECH-020", "platform::REQ-001", "web::TECH-010", "web::TECH-011"]),
-            "MULTI-029-03": ("changed", "apps/web", None, ["api::TECH-020", "api::TECH-040", "web::TECH-030"]),
+            "MULTI-029-01": ("full", "apps/web", None, ["platform::REQ-001", "platform::TECH-020", "web::TECH-010", "web::TECH-011"]),
+            "MULTI-029-02": ("full", ".", "web", ["platform::REQ-001", "platform::TECH-020", "web::TECH-010", "web::TECH-011"]),
+            "MULTI-029-03": ("changed", "apps/web", None, ["platform::TASK-040", "platform::TECH-020", "web::TASK-030"]),
         }
         for identifier, (kind, cwd, option, inspected) in expected.items():
             with self.subTest(identifier=identifier), tempfile.TemporaryDirectory() as temporary:
@@ -1939,7 +1941,7 @@ class AuditTests(unittest.TestCase):
                                 lambda v: v["selection"].update(changedPathCount=2),
                                 lambda v: v["selection"].update(excludedCodeTestPathCount=1),
                                 lambda v: v["diagnostics"][0]["source"].update(workspaceId="web"),
-                                lambda v: v["diagnostics"][1]["source"].update(workspaceId="platform"),
+                                lambda v: v["diagnostics"][1]["source"].update(workspaceId="api"),
                                 lambda v: v["diagnostics"].reverse(),
                                 lambda v: v["diagnostics"].append(copy.deepcopy(v["diagnostics"][0]))]
                 for index, change in enumerate(changes):
@@ -1954,7 +1956,7 @@ class AuditTests(unittest.TestCase):
         """修正前の誤検出、`workspace.path`の改変、件数の改変、他のメンバーの診断の所有ワークスペースの改変などを拒否する。"""
         pre_fix = {
             "code": "SPEC-RELATION-MISSING-001", "severity": "error", "resultStatus": "failed",
-            "summary": "強い関係の参照先が存在しません", "evidence": "api::TECH-020",
+            "summary": "強い関係の参照先が存在しません", "evidence": "platform::TECH-020",
             "source": {"kind": "file", "workspaceId": "web", "path": ".spec/technical/TECH-010.md",
                        "key": "relations.requires"}}
 
@@ -1982,17 +1984,17 @@ class AuditTests(unittest.TestCase):
         ]
         changed = [
             lambda v: v["diagnostics"][0]["source"].update(workspaceId="web"),
-            lambda v: v["diagnostics"][0]["source"].update(workspaceId="platform"),
+            lambda v: v["diagnostics"][0]["source"].update(workspaceId="api"),
             lambda v: v["diagnostics"][1]["source"].update(workspaceId="web"),
-            lambda v: v["diagnostics"][0].update(evidence="api::TECH-999"),
-            lambda v: v["diagnostics"][0]["source"].update(path=".spec/technical/TECH-030.md"),
+            lambda v: v["diagnostics"][0].update(evidence="platform::TASK-999"),
+            lambda v: v["diagnostics"][0]["source"].update(path=".spec/tasks/TASK-030.md"),
             lambda v: v["diagnostics"].pop(0),
             lambda v: v["diagnostics"].pop(1),
             lambda v: v["diagnostics"].reverse(),
             lambda v: v["diagnostics"].append({
                 "code": "SPEC-RELATION-MISSING-001", "severity": "error", "resultStatus": "failed",
                 "summary": "強い関係の参照先が存在しません", "evidence": "TECH-996",
-                "source": {"kind": "file", "workspaceId": "api", "path": ".spec/technical/TECH-060.md",
+                "source": {"kind": "file", "workspaceId": "platform", "path": ".spec/technical/TECH-060.md",
                            "key": "relations.requires"}}),
             lambda v: v["diagnostics"].append({
                 "code": "SPEC-RELATION-MISSING-001", "severity": "error", "resultStatus": "failed",
@@ -2042,36 +2044,37 @@ class AuditTests(unittest.TestCase):
         module = multi_check_fixtures
         full_ids = ("MULTI-029-01", "MULTI-029-02")
         web_tech = "repo/apps/web/.spec/technical/TECH-010.md"
-        api_20 = "repo/services/api/.spec/technical/TECH-020.md"
+        root_20 = "repo/.spec/technical/TECH-020.md"
         api_50 = "repo/services/api/.spec/technical/TECH-050.md"
-        api_40 = "repo/services/api/.spec/technical/TECH-040.md"
-        api_60 = "repo/services/api/.spec/technical/TECH-060.md"
-        web_30 = "changes/TECH-030.md"
+        root_50 = "repo/.spec/technical/TECH-050.md"
+        root_40 = "repo/.spec/tasks/TASK-040.md"
+        root_60 = "repo/.spec/technical/TECH-060.md"
+        web_30 = "changes/TASK-030.md"
         edits = [
             # `--full`: 無関係な文書の誤りを消すと、完全検査の対象に入らないことの陰性対照が成り立たない。
-            (full_ids, api_50, "requires: [TECH-998]", "requires: [TECH-020]"),
+            (full_ids, api_50, "requires: [TECH-998]", "requires: [platform::TECH-020]"),
             # 他のメンバーの文書から作業ワークスペースの文書への参照は、直接の逆参照の解釈に依存するので置かない。
-            (full_ids, api_20, "status: approved\n", "status: approved\nrelations:\n  related: [web::TECH-011]\n"),
+            (full_ids, root_20, "status: approved\n", "status: approved\nrelations:\n  related: [web::TECH-011]\n"),
             (full_ids, api_50, "requires: [TECH-998]", "requires: [TECH-998]\n  refines: [web::TECH-010]"),
             # 2つ目の原因（存在しない参照）と、閉包の変更。
-            (full_ids, web_tech, "requires: [api::TECH-020]", "requires: [api::TECH-999]"),
+            (full_ids, web_tech, "requires: [platform::TECH-020]", "requires: [platform::TECH-999]"),
             (full_ids, web_tech, "platform::REQ-001:AC-01", "platform::REQ-001:AC-09"),
-            (full_ids, web_tech, "  requires: [api::TECH-020]\n", ""),
+            (full_ids, web_tech, "  requires: [platform::TECH-020]\n", ""),
             (full_ids, web_tech, "status: approved", "status: draft"),
             (full_ids, "repo/apps/web/.spec/technical/TECH-011.md", "status: approved\n",
              "status: approved\nrelations:\n  requires: [TECH-010]\n"),
-            # `changed`: 影響候補を避けるための`draft`、閉包の逆参照と無関係な文書の位置づけ、文書ごとに1件の誤り。
-            (("MULTI-029-03",), api_40, "status: draft", "status: approved"),
-            (("MULTI-029-03",), api_60, "refines: [TECH-020]", "refines: [web::TECH-030]"),
-            (("MULTI-029-03",), api_60, "refines: [TECH-020]", "refines: [TECH-050]"),
-            (("MULTI-029-03",), api_50, "requires: [TECH-998]", "requires: [TECH-998]\n  related: [web::TECH-030]"),
-            (("MULTI-029-03",), api_40, "requires: [TECH-997]", "requires: [TECH-997, TECH-995]"),
-            (("MULTI-029-03",), api_40, "refines: [web::TECH-030]", "refines: [web::TECH-031]"),
-            (("MULTI-029-03",), api_20, "requires: [TECH-999]", "requires: [TECH-050]"),
-            (("MULTI-029-03",), api_50, "requires: [TECH-998]", "requires: [TECH-020]"),
-            (("MULTI-029-03",), web_30, "  requires: [api::TECH-020]\n", ""),
+            # `changed`: 影響候補にならない状態`open`のTASK、閉包の逆参照と無関係な文書の位置づけ、文書ごとに1件の誤り。
+            (("MULTI-029-03",), root_40, "status: open", "status: done"),
+            (("MULTI-029-03",), root_60, "refines: [TECH-020]", "refines: [web::TASK-030]"),
+            (("MULTI-029-03",), root_60, "refines: [TECH-020]", "refines: [TECH-050]"),
+            (("MULTI-029-03",), root_50, "requires: [TECH-998]", "requires: [TECH-998]\n  related: [web::TASK-030]"),
+            (("MULTI-029-03",), root_40, "TASK-997]", "TASK-997, TASK-995]"),
+            (("MULTI-029-03",), root_40, "web::TASK-030, ", "web::TASK-031, "),
+            (("MULTI-029-03",), root_20, "requires: [TECH-999]", "requires: [TECH-050]"),
+            (("MULTI-029-03",), root_50, "requires: [TECH-998]", "requires: [TECH-020]"),
+            (("MULTI-029-03",), web_30, "  requires: [platform::TECH-020]\n", ""),
             (("MULTI-029-03",), web_30, "変更後の本文。", "変更前の本文。"),
-            (("MULTI-029-03",), "repo/apps/web/.spec/technical/TECH-030.md", "変更前の本文。", "変更後の本文。"),
+            (("MULTI-029-03",), "repo/apps/web/.spec/tasks/TASK-030.md", "変更前の本文。", "変更後の本文。"),
         ]
         for index, (identifiers, relative, old, new) in enumerate(edits):
             for identifier in identifiers:
@@ -3534,22 +3537,22 @@ class AuditTests(unittest.TestCase):
             "MULTI-038-02": [("apps/web/.spec/technical/TECH-011.md", "requires: [TECH-010]", "requires: []")],
             "MULTI-038-05": [(".spec/requirements/REQ-001.md", "status: approved\n", "status: approved\nrelations:\n  requires: [TECH-020]\n")],
             # 別名だけで到達する参照切れを、非修飾の宣言へ変える（`MULTI-038-08`の条件を消す）。
-            "MULTI-038-08": [("services/api/.spec/technical/TECH-020.md", "web::TECH-010", "api::TECH-021")],
+            "MULTI-038-08": [("apps/web/.spec/requirements/REQ-001.md", "requires: [web::TECH-010]", "requires: [TECH-010]")],
             "MULTI-038-10": [("apps/web/.spec/technical/TECH-010.md", "TECH-999", "TECH-011")],
             # 二重収録の条件（非修飾と修飾の両方の表記）を消す。
-            "MULTI-038-07": [("services/api/.spec/technical/TECH-020.md", "web::TECH-010", "api::TECH-020")],
-            "MULTI-038-15": [("services/api/.spec/technical/TECH-030.md", "web::REQ-001", "web::REQ-009")],
+            "MULTI-038-07": [("apps/web/.spec/technical/TECH-011.md", "requires: [web::TECH-010]", "requires: [TECH-010]")],
+            "MULTI-038-15": [("services/api/.spec/technical/TECH-030.md", "platform::REQ-001", "platform::REQ-009")],
             "MULTI-038-16": [("apps/web/.spec/technical/TECH-001.md", "refines: [REQ-001]", "refines: [REQ-009]")],
             "MULTI-038-17": [("apps/web/.spec/requirements/REQ-002.md", "supersedes: [REQ-001]", "supersedes: [REQ-009]")],
             "MULTI-038-18": [("apps/web/.spec/tasks/TASK-001.md", "status: open", "status: done")],
             # 他のメンバーの文書が起点を指す宣言を、起点を指さない宣言へ変える（置換・状態`draft`の具体化・`addresses`の条件を消す）。
-            "MULTI-038-19": [("services/api/.spec/requirements/REQ-009.md", "supersedes: [web::REQ-001]", "supersedes: [web::REQ-009]")],
-            "MULTI-038-20": [("services/api/.spec/requirements/REQ-009.md", "supersedes: [web::REQ-001]", "supersedes: [web::REQ-009]")],
+            "MULTI-038-19": [("services/api/.spec/requirements/REQ-009.md", "supersedes: [platform::REQ-001]", "supersedes: [platform::REQ-009]")],
+            "MULTI-038-20": [("services/api/.spec/requirements/REQ-009.md", "supersedes: [platform::REQ-001]", "supersedes: [platform::REQ-009]")],
             "MULTI-038-21": [("services/api/.spec/technical/TECH-040.md", "status: draft", "status: approved")],
             "MULTI-038-22": [("services/api/.spec/tasks/TASK-009.md", "status: open", "status: done")],
             # `evidence`の表記を、宣言どおりの原因を消す形へ変える。
-            "MULTI-038-12": [("services/api/.spec/technical/TECH-020.md", "api::ADR-001", "ADR-001")],
-            "MULTI-038-11": [("services/api/.spec/technical/TECH-020.md", "ADR-001", "api::ADR-001")],
+            "MULTI-038-12": [(".spec/technical/TECH-020.md", "platform::ADR-001", "ADR-001")],
+            "MULTI-038-11": [(".spec/technical/TECH-020.md", "ADR-001", "platform::ADR-001")],
             "MULTI-038-14": [(".spec/decisions/ADR-001.md", "status: proposed", "status: accepted")],
         }
         byte_phrases = ("入力がレビュー済みのcorpusと異なります", "隔離した準備手順が固定したスナップショットと異なります")
@@ -3763,8 +3766,8 @@ class AuditTests(unittest.TestCase):
         edits = {
             # 距離1のTECHの3つ組を崩す（apiのTECH-010を距離2へ移す）。
             "MULTI-042-01": [("services/api/.spec/technical/TECH-010.md", "refines: [platform::REQ-001:AC-01]", "refines: [platform::TECH-005:C-01]"),
-                             # TASKを閉包に入れる（目的interpretはTASKを含めない）はずがない入力へ変える: 起点が別のワークスペースの文書を要求する。
-                             (".spec/requirements/REQ-001.md", "requires: [web::REQ-003]", "requires: []")],
+                             # 起点の`requires`の参照先（距離1の種別REQ）をなくす。
+                             (".spec/requirements/REQ-001.md", "requires: [REQ-003]", "requires: []")],
             "MULTI-042-02": [("services/api/.spec/tasks/TASK-001.md", "status: open", "status: done"),
                              ("apps/web/.spec/technical/TECH-010.md", "refines: [platform::REQ-001:AC-01]", "refines: [platform::TECH-005:C-01]"),
                              (".spec/technical/TECH-005.md", "    covers: [platform::TECH-005:C-01]\n", "    covers: [platform::TECH-002:C-01]\n")],
@@ -4992,8 +4995,8 @@ class AuditTests(unittest.TestCase):
             # 具体化文書を状態draftにする、具体化の関係をrelatedに替える（どちらも閉包から外れ、対象規範文が1件に減る）。
             "MULTI-047-03": [("services/api/.spec/technical/TECH-100.md", "status: approved", "status: draft"),
                              ("services/api/.spec/technical/TECH-100.md", "refines: [platform::REQ-050:AC-01]", "related: [platform::REQ-050]")],
-            "MULTI-047-04": [(".spec/requirements/REQ-003.md", "status: draft", "status: approved"),
-                             ("services/api/.spec/requirements/REQ-100.md", "status: draft", "status: approved")],
+            "MULTI-047-04": [("services/api/.spec/requirements/REQ-003.md", "status: draft", "status: approved"),
+                             (".spec/requirements/REQ-100.md", "status: draft", "status: approved")],
             "MULTI-047-05": [("services/api/.spec/tasks/TASK-100.md", "status: open", "status: done"),
                              (".spec/tasks/TASK-001.md", "status: open", "status: done")],
         }
@@ -5605,35 +5608,38 @@ class AuditTests(unittest.TestCase):
         module = multi_cross_cycle_fixtures
 
         def document(workspace, identifier, requires):
-            return {"workspaceId": workspace, "kind": "requirement", "body": f"- [{identifier}:AC-01] [ACTOR:A] [ALWAYS] [MUST] [CONSTRAINT] x。\n",
-                    "path": f"{identifier}.md", "frontmatter": {"id": identifier, "title": "t", "status": "approved", "relations": {"requires": requires}}}
+            # 向きを満たすワークスペースをまたぐ循環は、ルートのTASKとメンバーのTASKの`requires`の間でだけ生じる（複合ワークスペース仕様 §4.2）。
+            return {"workspaceId": workspace, "kind": "task", "body": "",
+                    "path": f"{identifier}.md", "frontmatter": {"id": identifier, "title": "t", "status": "open", "relations": {"requires": requires}}}
 
         documents = {
-            "platform::REQ-1": document("platform", "REQ-1", ["api::REQ-2"]),
-            "api::REQ-2": document("api", "REQ-2", ["platform::REQ-1", "REQ-9"]),
+            "platform::TASK-1": document("platform", "TASK-1", ["api::TASK-2"]),
+            "api::TASK-2": document("api", "TASK-2", ["platform::TASK-1", "TASK-9"]),
         }
-        closure = ["platform::REQ-1", "api::REQ-2"]
+        closure = ["platform::TASK-1", "api::TASK-2"]
         declared = lambda items: [(item["code"], item["source"]["workspaceId"]) for item in items]
-        # 報告は両側の辺。参照切れ（api::REQ-9）は他のワークスペースの文書では報告しない。
+        # 報告は両側の辺。参照切れ（api::TASK-9）は他のワークスペースの文書では報告しない。
         self.assertEqual(declared(module.reference_diagnostics(documents, closure, "platform")),
                          [("CTX-CYCLE-001", "api"), ("CTX-CYCLE-001", "platform")])
         # 修正前の範囲は作業ワークスペースの辺だけ。
         self.assertEqual(declared(module.defective_diagnostics(documents, closure, "platform")), [("CTX-CYCLE-001", "platform")])
         # 作業ワークスペースの文書の参照切れは報告する。
-        documents["platform::REQ-1"]["frontmatter"]["relations"]["requires"].append("REQ-8")
+        documents["platform::TASK-1"]["frontmatter"]["relations"]["requires"].append("TASK-8")
         self.assertIn(("SPEC-RELATION-MISSING-001", "platform"), declared(module.reference_diagnostics(documents, closure, "platform")))
         # `strongRelations`は参照先を解決できた関係だけ（文書IDと規範文ID。存在しない規範文は解決できない）。
-        index = {"api::REQ-2": documents["api::REQ-2"]}
+        requirement = {"workspaceId": "api", "kind": "requirement", "body": "- [REQ-2:AC-01] [ACTOR:A] [ALWAYS] [MUST] [CONSTRAINT] x。\n",
+                       "path": "REQ-2.md", "frontmatter": {"id": "REQ-2", "title": "t", "status": "approved", "relations": {}}}
+        index = {"api::REQ-2": requirement}
         self.assertTrue(module.multi_crosscheck.resolves(index, "api::REQ-2"))
         self.assertTrue(module.multi_crosscheck.resolves(index, "api::REQ-2:AC-01"))
         self.assertFalse(module.multi_crosscheck.resolves(index, "api::REQ-2:AC-02"))
         self.assertFalse(module.multi_crosscheck.resolves(index, "api::REQ-9"))
         self.assertFalse(module.multi_crosscheck.resolves(index, "web::REQ-2"))
-        self.assertTrue(digest_crosscheck.resolves({"REQ-2": documents["api::REQ-2"]}, "REQ-2:AC-01"))
-        self.assertFalse(digest_crosscheck.resolves({"REQ-2": documents["api::REQ-2"]}, "REQ-3"))
+        self.assertTrue(digest_crosscheck.resolves({"REQ-2": requirement}, "REQ-2:AC-01"))
+        self.assertFalse(digest_crosscheck.resolves({"REQ-2": requirement}, "REQ-3"))
         # リテラルのAは、解決できない`REQ-999`を`frontmatter`に残し`strongRelations`から外す。
-        material = {item["id"]: item for item in module.reviewed_digest_input("MULTI-050-04")["documents"]}["api::REQ-150"]
-        self.assertEqual(material["frontmatter"]["relations"]["requires"], ["api::REQ-999"])
+        material = {item["id"]: item for item in module.reviewed_digest_input("MULTI-050-04")["documents"]}["platform::REQ-150"]
+        self.assertEqual(material["frontmatter"]["relations"]["requires"], ["platform::REQ-999"])
         self.assertEqual(material["strongRelations"], [])
 
     def test_multi_cross_cycle_digest_material_excludes_unresolved_cross_edges(self):
@@ -5641,12 +5647,13 @@ class AuditTests(unittest.TestCase):
         module = multi_cross_cycle_fixtures
         alias = module.alias
         base = audit.FIXTURES / "multi" / "MULTI-050-04" / "repo"
-        edge = {"relation": "requires", "source": "platform::REQ-050", "target": "api::REQ-150"}
+        edge = {"relation": "requires", "source": "web::REQ-050", "target": "platform::REQ-150"}
         cases = {
-            # 他のメンバーの文書が、別のワークスペースの不在の文書を`requires`する。
-            "member-cross-missing": [("services/api/.spec/requirements/REQ-150.md", "requires: [REQ-999]", "requires: [REQ-999, web::REQ-404]")],
+            # 他のワークスペースの文書が、別のワークスペースの不在の文書を`requires`する。
+            "member-cross-missing": [(".spec/requirements/REQ-150.md", "requires: [REQ-999]", "requires: [REQ-999, api::REQ-404]")],
             # 作業ワークスペースの文書が、別のワークスペースの不在の文書を`related`にする（弱い関係。横断のエッジは収録しない）。
-            "work-related-missing": [(".spec/requirements/REQ-050.md", "requires: [api::REQ-150]", "requires: [api::REQ-150]\n  related: [web::REQ-404]")],
+            "work-related-missing": [("apps/web/.spec/requirements/REQ-050.md", "requires: [platform::REQ-150]",
+                                      "requires: [platform::REQ-150]\n  related: [api::REQ-404]")],
         }
         for name, edits in cases.items():
             with self.subTest(name), tempfile.TemporaryDirectory() as temporary:
@@ -5656,27 +5663,27 @@ class AuditTests(unittest.TestCase):
                     path = repository / relative
                     self.assertIn(old, path.read_text())
                     path.write_text(path.read_text().replace(old, new, 1))
-                derived = alias.derived_material(repository, "platform::REQ-050", "interpret")
+                derived = alias.derived_material(repository, "web::REQ-050", "interpret")
                 self.assertEqual(derived["crossWorkspaceEdges"], [edge])
                 # 独立に書いたA: 宣言は`frontmatter.relations`に残り、`strongRelations`と`crossWorkspaceEdges`は解決できたものだけ。
                 literal = module.reviewed_digest_input("MULTI-050-04")
                 documents = {item["id"]: item for item in literal["documents"]}
                 if name == "member-cross-missing":
-                    documents["api::REQ-150"]["frontmatter"]["relations"]["requires"] = ["api::REQ-999", "web::REQ-404"]
+                    documents["platform::REQ-150"]["frontmatter"]["relations"]["requires"] = ["api::REQ-404", "platform::REQ-999"]
                 else:
-                    documents["platform::REQ-050"]["frontmatter"]["relations"]["related"] = ["web::REQ-404"]
+                    documents["web::REQ-050"]["frontmatter"]["relations"]["related"] = ["api::REQ-404"]
                 self.assertEqual(module.multi_crosscheck.canonical_bytes(derived), module.digest_reference.canonical_bytes(literal))
                 # 複合ワークスペース全体の参照計算（`multi_crosscheck.build`）も同じ規則。
-                built = module.multi_crosscheck.build(repository, "platform::REQ-050", "interpret")
+                built = module.multi_crosscheck.build(repository, "web::REQ-050", "interpret")
                 self.assertEqual(built["crossWorkspaceEdges"], [edge])
         # 解決の判定を外す（修正前の読み）と、横断のエッジが増えてAと一致しなくなる（陰性対照）。
         with tempfile.TemporaryDirectory() as temporary:
             repository = Path(temporary) / "repo"
             shutil.copytree(base, repository)
-            path = repository / "services/api/.spec/requirements/REQ-150.md"
-            path.write_text(path.read_text().replace("requires: [REQ-999]", "requires: [REQ-999, web::REQ-404]", 1))
+            path = repository / ".spec/requirements/REQ-150.md"
+            path.write_text(path.read_text().replace("requires: [REQ-999]", "requires: [REQ-999, api::REQ-404]", 1))
             with patch.object(digest_crosscheck, "resolves", lambda documents, reference: True):
-                self.assertEqual(len(alias.derived_material(repository, "platform::REQ-050", "interpret")["crossWorkspaceEdges"]), 2)
+                self.assertEqual(len(alias.derived_material(repository, "web::REQ-050", "interpret")["crossWorkspaceEdges"]), 2)
 
     def test_multi_cross_cycle_expected_reports_distinguish_the_defect(self):
         """リテラルの期待する報告は、修正前の範囲の報告と異なる（失敗する4件）。対照の2件は同じ（空）。"""
@@ -5685,8 +5692,8 @@ class AuditTests(unittest.TestCase):
             with self.subTest(identifier=identifier):
                 _, _, _, documents = module.alias.load_tree(audit.FIXTURES / "multi" / identifier / "repo")
                 order, _, _ = module.alias.interpret_closure(documents, case["root"], "interpret")
-                correct = module.reference_diagnostics(documents, order, "platform")
-                old = module.defective_diagnostics(documents, order, "platform")
+                correct = module.reference_diagnostics(documents, order, module.request_of(identifier))
+                old = module.defective_diagnostics(documents, order, module.request_of(identifier))
                 if case["outcome"] == "failed":
                     self.assertGreater(len(correct), len(old))
                     self.assertEqual(len(correct), len(module.CYCLE_DECLARERS[case["corpus"]]))
@@ -5782,16 +5789,16 @@ class AuditTests(unittest.TestCase):
         # 原因を消す書換え。入力のバイト列の照合とスナップショットを通した上で、参照計算と原因の構成の検査が拒否することを確かめる。
         edits = {
             # 循環の一方の辺を消す（循環でなくなる）。
-            "MULTI-050-01": [("services/api/.spec/requirements/REQ-130.md", "requires: [platform::REQ-030]", "requires: []")],
-            "MULTI-050-02": [("services/api/.spec/requirements/REQ-141.md", "requires: [REQ-140]", "requires: []"),
+            "MULTI-050-01": [("services/api/.spec/tasks/TASK-130.md", "requires: [platform::TASK-030]", "requires: []")],
+            "MULTI-050-02": [(".spec/requirements/REQ-141.md", "requires: [REQ-140]", "requires: []"),
                              # 循環を作業ワークスペースの辺へ変える（修正前の範囲でも報告できる入力になる）。
-                             ("services/api/.spec/requirements/REQ-141.md", "requires: [REQ-140]", "requires: [platform::REQ-040]")],
-            "MULTI-050-03": [("services/api/.spec/requirements/REQ-140.md", "requires: [REQ-141]", "requires: []")],
-            # 参照切れを消す（他のメンバーの参照切れを報告しないことの対照でなくなる）。
-            "MULTI-050-04": [("services/api/.spec/requirements/REQ-150.md", "requires: [REQ-999]", "requires: []")],
+                             (".spec/requirements/REQ-141.md", "requires: [REQ-140]", "requires: [web::REQ-040]")],
+            "MULTI-050-03": [(".spec/requirements/REQ-140.md", "requires: [REQ-141]", "requires: []")],
+            # 参照切れを消す（他のワークスペースの参照切れを報告しないことの対照でなくなる）。
+            "MULTI-050-04": [(".spec/requirements/REQ-150.md", "requires: [REQ-999]", "requires: []")],
             # 解決できない横断のエッジを消す（対照でなくなる）。
-            "MULTI-050-07": [("services/api/.spec/requirements/REQ-150.md", "requires: [REQ-999, web::REQ-404]", "requires: [REQ-999]")],
-            "MULTI-050-05": [("apps/web/.spec/requirements/REQ-260.md", "requires: [platform::REQ-060]", "requires: []")],
+            "MULTI-050-07": [(".spec/requirements/REQ-150.md", "requires: [REQ-999, api::REQ-404]", "requires: [REQ-999]")],
+            "MULTI-050-05": [("apps/web/.spec/tasks/TASK-260.md", "requires: [platform::TASK-060]", "requires: []")],
             # 他のメンバーの循環を閉包に入れる（対照でなくなる）。
             "MULTI-050-06": [(".spec/requirements/REQ-001.md", "---\n\n# REQ-001", "relations:\n  requires: [api::REQ-170]\n---\n\n# REQ-001")],
         }
@@ -5974,12 +5981,13 @@ class AuditTests(unittest.TestCase):
             # `api`のコマンド名を設定に定義された名前にする（`api`の欠落が消え、診断が1件になる）。
             "MULTI-039-01": [("services/api/.spec/technical/TECH-001.md", "command: absent", "command: backend"),
                              # `api`のTECH-001が起点を指さなくなる（閉包の外になる）。
-                             ("services/api/.spec/technical/TECH-001.md", "refines: [web::REQ-001:AC-01]", "refines: [web::REQ-009:AC-01]"),
+                             ("services/api/.spec/technical/TECH-001.md", "refines: [platform::REQ-001:AC-01]", "refines: [platform::REQ-009:AC-01]"),
                              # `web`のコマンド名を設定に定義された名前にする。
                              ("apps/web/.spec/technical/TECH-001.md", "command: missing", "command: frontend")],
             "MULTI-039-02": [("apps/web/.spec/technical/TECH-001.md", "command: missing", "command: frontend")],
             # エントリが指す規範文を1件にする（同じエントリを複数の規範文が指す条件を消す）。
-            "MULTI-039-03": [("apps/web/.spec/technical/TECH-001.md", "covers: [REQ-001:AC-01, REQ-001:AC-02]", "covers: [REQ-001:AC-01]"),
+            "MULTI-039-03": [("apps/web/.spec/technical/TECH-001.md", "covers: [platform::REQ-001:AC-01, platform::REQ-001:AC-02]",
+                              "covers: [platform::REQ-001:AC-01]"),
                              ("services/api/.spec/technical/TECH-001.md", "command: absent", "command: backend")],
             "MULTI-039-04": [(".spec/technical/TECH-001.md", "command: missing", "command: frontend"),
                              (".spec/technical/TECH-001.md", "covers: [REQ-001:AC-01, REQ-001:AC-02]", "covers: [REQ-001:AC-01]")],
@@ -7204,7 +7212,7 @@ class AuditTests(unittest.TestCase):
         self.assertEqual(result["targetResults"][0]["bindingRefs"], ["alpha::t", "beta::t", "zeta::a", "zeta::b"])
         self.assertEqual([command["bindingId"] for command in result["commands"]], ["zeta::a", "zeta::b", "alpha::t", "beta::t"])
         # `MULTI-052-04`の宣言の順は辞書順の逆で、結果は辞書順である。
-        text = (audit.FIXTURES / "multi/MULTI-052-04/repo/.spec/technical/TECH-100.md").read_text()
+        text = (audit.FIXTURES / "multi/MULTI-052-04/repo/apps/zeta/.spec/technical/TECH-100.md").read_text()
         self.assertLess(text.index("tests/z2.py"), text.index("tests/z1.py"))
         self.assertLess(text.index("TECH-100:C-01, alpha::TECH-900:C-01"), text.index("covers: [alpha::TECH-900:C-01]"))
         # 修飾IDの順と、修飾しないIDの順は異なる（修飾しない順なら`zeta::TECH-100:C-01`が先）。
@@ -7350,9 +7358,9 @@ class AuditTests(unittest.TestCase):
             "MULTI-052-02": [(".spec/bitz.yaml", "    - id: beta\n      path: apps/beta\n    - id: alpha\n      path: apps/alpha\n",
                               "    - id: alpha\n      path: apps/alpha\n    - id: beta\n      path: apps/beta\n")],
             # 具体化文書のテスト対応を消す（対象のMUSTにテスト対応がない）。
-            "MULTI-052-03": [("apps/alpha/.spec/technical/TECH-100.md", "covers: [beta::REQ-201:AC-01]", "covers: [alpha::TECH-100:C-01]")],
+            "MULTI-052-03": [("apps/alpha/.spec/technical/TECH-100.md", "covers: [zeta::REQ-201:AC-01]", "covers: [alpha::TECH-100:C-01]")],
             # `tests`の宣言の順を辞書順へ変える（宣言の順に出力する実装を区別できなくなる）。
-            "MULTI-052-04": [(".spec/technical/TECH-100.md", "tests/z1.py", "tests/z9.py")],
+            "MULTI-052-04": [("apps/zeta/.spec/technical/TECH-100.md", "tests/z1.py", "tests/z9.py")],
         }
         byte_phrases = ("入力がレビュー済みのcorpusと異なります", "隔離した準備手順が固定したスナップショットと異なります")
         for identifier, changes in edits.items():
@@ -8561,6 +8569,267 @@ class AuditTests(unittest.TestCase):
                 else:
                     inputs[relative] = data
                 check_rejected(identifier, inputs, (relative, "create" if data is not None else "delete"))
+
+    def test_multi_direction_fixtures(self):
+        """`MULTI-076-01`〜`44`: 横断する参照の向き（ADR-073、複合ワークスペース仕様 §4.2）。複製した状態でも通る（拒否の試験の陽性対照）。"""
+        module = multi_direction_fixtures
+        result = module.validate()
+        self.assertEqual(result["errors"], [])
+        self.assertEqual(result["prepared"], [f"MULTI-076-{number:02d}" for number in range(1, 45)])
+        self.assertEqual(result["core_execution"], "Not run")
+        for identifier in ("MULTI-076-01", "MULTI-076-06", "MULTI-076-16", "MULTI-076-17", "MULTI-076-29", "MULTI-076-31", "MULTI-076-34", "MULTI-076-39", "MULTI-076-40", "MULTI-076-42", "MULTI-076-43", "MULTI-076-44"):
+            with self.subTest(identifier=identifier), tempfile.TemporaryDirectory() as temporary:
+                root = self.copy_multi_fixture(temporary, identifier)
+                self.assertEqual(module.validate(root, {identifier})["errors"], [])
+        # 文言は出力文言のレビュー記録の承認済みの対応表のとおり（参照元がメンバーかルートかで文型を分ける）。
+        self.assertEqual(module.direction("web", "TECH-011", "refines", "api::REQ-201")["summary"],
+                         "メンバーから別のメンバーapiへの関係型refinesは許可されません")
+        self.assertEqual(module.direction("platform", "TASK-003", "requires", "web::REQ-101")["summary"],
+                         "ルートワークスペースからメンバーwebへの関係型requiresは許可されません")
+        self.assertEqual(module.direction_covers("web", "TECH-041", 0, "api::REQ-201:AC-01")["summary"],
+                         "メンバーから別のメンバーapiの規範文をフィールドcoversに指定できません")
+        self.assertEqual(module.direction_covers("platform", "TECH-006", 0, "web::REQ-101:AC-01")["summary"],
+                         "ルートワークスペースからメンバーwebの規範文をフィールドcoversに指定できません")
+        self.assertEqual(module.DIRECTION_ACTION,
+                         "ワークスペースをまたぐ契約はルートワークスペースのREQまたはTECHに置き、メンバーの文書からrefinesまたはrequiresで参照してください")
+
+    def test_multi_direction_reference_rules(self):
+        """向きの規則、主診断の順位、`covers`の順位、検査する範囲、`skip-edge`の参照計算（複合ワークスペース仕様 §4.2）。"""
+        module = multi_direction_fixtures
+
+        def document(workspace, identifier, kind, statements=0, status="approved", tests=(), **relations):
+            body = "".join(f"- [{identifier}:AC-0{number}] [ACTOR:A] [ALWAYS] [MUST] [CONSTRAINT] x。\n" for number in range(1, statements + 1))
+            frontmatter = {"id": identifier, "title": "t", "status": status, "relations": dict(relations)}
+            if tests:
+                frontmatter["tests"] = [{"path": "t.py", "covers": list(covers), "command": "c"} for covers in tests]
+            return {"workspaceId": workspace, "kind": kind, "body": body, "path": f"{identifier}.md", "frontmatter": frontmatter}
+
+        documents = {
+            "platform::REQ-1": document("platform", "REQ-1", "requirement", 1),
+            "platform::TASK-1": document("platform", "TASK-1", "task", status="open", requires=["web::TASK-2"]),
+            "platform::TASK-3": document("platform", "TASK-3", "task", status="open", requires=["web::REQ-2"]),
+            "web::REQ-2": document("web", "REQ-2", "requirement", 1),
+            "web::TASK-2": document("web", "TASK-2", "task", status="open"),
+            "web::TECH-1": document("web", "TECH-1", "technical", refines=["platform::REQ-1"], related=["api::REQ-3"]),
+            "web::TECH-2": document("web", "TECH-2", "technical", refines=["api::REQ-3"]),
+            "web::TECH-3": document("web", "TECH-3", "technical", refines=["api::REQ-9"]),
+            "web::TECH-4": document("web", "TECH-4", "technical", requires=["api::ADR-1"]),
+            "web::TECH-5": document("web", "TECH-5", "technical", requires=["web::TECH-1"]),
+            "api::REQ-3": document("api", "REQ-3", "requirement", 1),
+            "api::ADR-1": document("api", "ADR-1", "decision", status="proposed"),
+        }
+
+        def codes(name):
+            return [item["code"] for item in module.document_diagnostics(documents, name)]
+
+        # 許可: メンバーからルート、ルートのTASKのrequiresからメンバーのTASK、related、自身のIDで修飾した参照。
+        self.assertEqual([codes(name) for name in ("web::TECH-1", "platform::TASK-1", "web::TECH-5")], [[], [], []])
+        # 違反: ルートのTASKのrequiresがメンバーのREQを指す、メンバーから別のメンバー。
+        self.assertEqual(codes("platform::TASK-3"), ["SPEC-MULTI-DIRECTION-001"])
+        self.assertEqual(codes("web::TECH-2"), ["SPEC-MULTI-DIRECTION-001"])
+        # 順位: 不在、型の不適合が向きより先（関係・トレースモデル §5.1）。
+        self.assertEqual(codes("web::TECH-3"), ["SPEC-RELATION-MISSING-001"])
+        self.assertEqual(codes("web::TECH-4"), ["CTX-RELATION-TYPE-001"])
+        # covers: 不在（文書IDを含む）→向き→直接のrefines。
+        documents["web::TECH-6"] = document("web", "TECH-6", "technical", tests=[["api::REQ-3:AC-01"], ["api::REQ-3:AC-09"], ["api::REQ-3"],
+                                                                                 ["platform::REQ-1:AC-01"]])
+        found = [(item["code"], item["source"]["key"]) for item in module.covers_diagnostics(documents, "web::TECH-6")]
+        self.assertEqual(found, [("SPEC-MULTI-DIRECTION-001", "tests[0].covers"), ("SPEC-TEST-COVERAGE-001", "tests[1].covers"),
+                                 ("SPEC-TEST-COVERAGE-001", "tests[2].covers"), ("SPEC-TEST-COVERAGE-001", "tests[3].covers")])
+        documents["web::TECH-6"]["frontmatter"]["relations"] = {"refines": ["platform::REQ-1"]}
+        self.assertEqual([item["source"]["key"] for item in module.covers_diagnostics(documents, "web::TECH-6")],
+                         ["tests[0].covers", "tests[1].covers", "tests[2].covers"])
+        # 範囲と`skip-edge`: 起点ワークスペースの文書の違反は閉包から除き、他のワークスペースの文書は`requires`だけを検査する。
+        found, result, removed = module.reference_context(documents, "web::TECH-2", "interpret")
+        self.assertEqual(([item["code"] for item in found], sorted(result["distance"])), (["SPEC-MULTI-DIRECTION-001"], ["web::TECH-2"]))
+        self.assertEqual(removed, {("web::TECH-2", "refines", "api::REQ-3")})
+        documents["web::TECH-7"] = document("web", "TECH-7", "technical", requires=["platform::TECH-8"])
+        documents["platform::TECH-8"] = document("platform", "TECH-8", "technical", refines=["web::REQ-2"])
+        found, result, removed = module.reference_context(documents, "web::TECH-7", "interpret")
+        self.assertEqual((found, removed), ([], set()))
+        self.assertIn("web::REQ-2", result["distance"])
+        documents["platform::TECH-8"]["frontmatter"]["relations"] = {"requires": ["web::REQ-2"]}
+        found, result, removed = module.reference_context(documents, "web::TECH-7", "interpret")
+        self.assertEqual([(item["code"], item["source"]["workspaceId"]) for item in found], [("SPEC-MULTI-DIRECTION-001", "platform")])
+        self.assertNotIn("web::REQ-2", result["distance"])
+        # 向きに反するエッジを介した循環は報告しない。除かなければ循環になる（陰性対照）。
+        documents["web::REQ-2"]["frontmatter"]["relations"] = {"requires": ["platform::TECH-8"]}
+        found, _, removed = module.reference_context(documents, "web::TECH-7", "interpret")
+        self.assertEqual([item["code"] for item in found], ["SPEC-MULTI-DIRECTION-001"])
+        self.assertTrue(module.cycle_diagnostics(documents, ["platform::TECH-8", "web::REQ-2"], set()))
+        self.assertFalse(module.cycle_diagnostics(documents, ["platform::TECH-8", "web::REQ-2"], removed))
+
+        # 2026-12-05の追記: 下方向の具体化。起点ワークスペースの文書の`refines`は検査し、他のワークスペースの文書の`refines`は検査せずに辿る。
+        documents["web::REQ-20"] = document("web", "REQ-20", "requirement", 1)
+        documents["api::TECH-20"] = document("api", "TECH-20", "technical", refines=["web::REQ-20"])
+        documents["web::TECH-21"] = document("web", "TECH-21", "technical", refines=["api::TECH-20"])
+        found, result, removed = module.reference_context(documents, "web::REQ-20", "interpret")
+        self.assertEqual([(item["code"], item["source"]["path"]) for item in found], [("SPEC-MULTI-DIRECTION-001", ".spec/technical/TECH-21.md")])
+        self.assertEqual(sorted(result["distance"]), ["api::TECH-20", "web::REQ-20"])
+        documents["web::TECH-21"]["frontmatter"]["relations"] = {"refines": ["web::REQ-20"]}
+        found, result, _ = module.reference_context(documents, "web::REQ-20", "interpret")
+        self.assertEqual((found, sorted(result["distance"])), ([], ["api::TECH-20", "web::REQ-20", "web::TECH-21"]))
+        # `verify`の起点のTASKの`requires`の範囲: 起点ワークスペースの文書でも`requires`だけを検査し、`addresses`の先の`draft`は`CTX-STATE-001`。
+        documents["web::TASK-20"] = document("web", "TASK-20", "task", status="open", addresses=["web::REQ-20:AC-01"], requires=["web::TASK-21"])
+        documents["web::TASK-21"] = document("web", "TASK-21", "task", status="done", addresses=["api::REQ-3:AC-01"])
+        found, result, removed = module.reference_context(documents, "web::TASK-20", "verify")
+        self.assertEqual((found, removed, result["outside"]), ([], set(), {"web::TASK-21", "api::REQ-3"}))
+        documents["api::REQ-3"]["frontmatter"]["status"] = "draft"
+        found, _, _ = module.reference_context(documents, "web::TASK-20", "verify")
+        self.assertEqual([(item["code"], item["resultStatus"], item["source"]["workspaceId"]) for item in found], [("CTX-STATE-001", "blocked", "api")])
+        self.assertEqual(module.stop_status(found), "blocked")
+        documents["api::REQ-3"]["frontmatter"]["status"] = "approved"
+        # 重複: 向きに反するエッジの先の重複は辿らない。辿るエッジの先の重複は、この群の参照計算が拒否する（固定しない形）。
+        found, _, _ = module.reference_context(documents, "web::TECH-2", "interpret", {"api::REQ-3"})
+        self.assertEqual([item["code"] for item in found], ["SPEC-MULTI-DIRECTION-001"])
+        with self.assertRaises(ValueError):
+            module.reference_context(documents, "web::TECH-1", "interpret", {"platform::REQ-1"})
+        # 同日の追記（`b1583aa1`）: 上方向だけで閉包に入った文書への`refines`は検査しない。閉包の文書を向きに反して`supersedes`する閉包の外の文書は検査し、後継にしない。
+        documents["web::REQ-30"] = document("web", "REQ-30", "requirement", 1, requires=["platform::TECH-30"])
+        documents["platform::TECH-30"] = document("platform", "TECH-30", "technical", refines=["api::REQ-31"])
+        documents["api::REQ-31"] = document("api", "REQ-31", "requirement", 1)
+        documents["web::TECH-32"] = document("web", "TECH-32", "technical", refines=["api::REQ-31"])
+        found, result, _ = module.reference_context(documents, "web::REQ-30", "interpret")
+        self.assertEqual((found, sorted(result["distance"])), ([], ["api::REQ-31", "platform::TECH-30", "web::REQ-30"]))
+        documents["web::REQ-33"] = document("web", "REQ-33", "requirement", 1, supersedes=["api::REQ-31"])
+        found, _, removed = module.reference_context(documents, "web::REQ-30", "interpret")
+        self.assertEqual([(item["code"], item["source"]["path"]) for item in found], [("SPEC-MULTI-DIRECTION-001", ".spec/requirements/REQ-33.md")])
+        self.assertIn(("web::REQ-33", "supersedes", "api::REQ-31"), removed)
+        # 宣言した文書の状態を問わない（§4.2の追記、`9dc3b71a`）。後継にならない`draft`と`rejected`でも返す。
+        for status in ("draft", "rejected"):
+            documents["web::REQ-33"]["frontmatter"]["status"] = status
+            found, _, _ = module.reference_context(documents, "web::REQ-30", "interpret")
+            self.assertEqual([(item["code"], item["source"]["path"]) for item in found], [("SPEC-MULTI-DIRECTION-001", ".spec/requirements/REQ-33.md")])
+        documents["web::REQ-33"]["frontmatter"]["status"] = "approved"
+        documents["web::REQ-33"]["frontmatter"]["relations"] = {}
+        documents["platform::REQ-34"] = document("platform", "REQ-34", "requirement", 1)
+        documents["api::REQ-35"] = document("api", "REQ-35", "requirement", 1, supersedes=["api::REQ-31"])
+        found, _, _ = module.reference_context(documents, "web::REQ-30", "interpret")
+        self.assertEqual([(item["code"], item["summary"]) for item in found],
+                         [("CTX-STATE-SUPERSEDED-001", "依存先api::REQ-31はapi::REQ-35に置換されています")])
+        # `supersedes`の連鎖の循環は、コンテキストへ含める閉包の文書の宣言に`CTX-CYCLE-001`（関係型supersedes）を返す。
+        documents["api::REQ-31"]["frontmatter"]["relations"] = {"supersedes": ["api::REQ-35"]}
+        found, _, _ = module.reference_context(documents, "web::REQ-30", "interpret")
+        self.assertEqual([(item["code"], item["source"]["path"], item["source"].get("key")) for item in found if item["code"] == "CTX-CYCLE-001"],
+                         [("CTX-CYCLE-001", documents["api::REQ-31"]["path"], "relations.supersedes")])
+
+    def test_multi_direction_audit_rejects_changed_expectations(self):
+        """期待結果と起動条件の改変を拒否する。向きの診断を消す、型や不在の診断へ置き換える、文言、発生元、`evidence`、`suggestedAction`、件数、ハッシュ値の改変。"""
+        module = multi_direction_fixtures
+
+        def diagnostics(value):
+            if value["operation"] == "check" and "workspaces" in value:
+                return [item for entry in value["workspaces"] for item in entry["diagnostics"]]
+            if value["operation"] == "verify":
+                entries = [entry for workspace in value.get("workspaces", []) for entry in workspace["targetResults"]] + list(value.get("targetResults", []))
+                return [item for entry in entries for item in entry["diagnostics"]]
+            return value["diagnostics"]
+
+        def first(value):
+            return diagnostics(value)[0]
+
+        def drop(value):
+            if value["operation"] == "check" and "workspaces" in value:
+                next(entry for entry in value["workspaces"] if entry["diagnostics"])["diagnostics"].pop(0)
+            elif value["operation"] == "verify":
+                entries = [entry for workspace in value.get("workspaces", []) for entry in workspace["targetResults"]] + list(value.get("targetResults", []))
+                next(entry for entry in entries if entry["diagnostics"])["diagnostics"].pop(0)
+            else:
+                value["diagnostics"].pop(0)
+
+        results = {
+            "drop": drop,
+            "code": lambda v: first(v).update(code="CTX-RELATION-TYPE-001"),
+            "summary": lambda v: first(v).update(summary=first(v)["summary"].replace("メンバー", "ワークスペース", 1)),
+            "evidence": lambda v: first(v).update(evidence=first(v)["evidence"].rpartition("::")[2]),
+            "action": lambda v: first(v).pop("suggestedAction"),
+            "key": lambda v: first(v)["source"].update(key="relations.related"),
+            "workspace": lambda v: first(v)["source"].update(workspaceId="api" if first(v)["source"]["workspaceId"] != "api" else "web"),
+            "status": lambda v: v.update(status="passed" if v["status"] != "passed" else "failed"),
+            "count": lambda v: v.update(checkedDocumentCount=v["checkedDocumentCount"] + 1),
+            "unresolved": lambda v: v["resolution"].update(unresolvedStrongRelations=v["resolution"]["unresolvedStrongRelations"] + 1),
+            "edges": lambda v: v["resolution"]["crossWorkspaceEdges"].pop(),
+            "digest": lambda v: v.update(contextDigest="sha256:" + "0" * 64),
+            "target-digest": lambda v: v["targetResults"][0].update(contextDigest=None if v["targetResults"][0]["contextDigest"] else "sha256:" + "0" * 64),
+            "bindings": lambda v: v["targetResults"][0].update(bindingRefs=["web::frontend"]),
+        }
+        applied = 0
+        for identifier, case in module.CASES.items():
+            relative = module.RESULT_FILES[module.operation(identifier)]
+            for name, change in results.items():
+                value = json.loads((audit.FIXTURES / "multi" / identifier / relative).read_text())
+                before = json.dumps(value, sort_keys=True)
+                try:
+                    change(value)
+                except (KeyError, IndexError, TypeError, AttributeError, StopIteration):
+                    continue
+                if json.dumps(value, sort_keys=True) == before:
+                    continue
+                applied += 1
+                with self.subTest(identifier=identifier, mutation=name), tempfile.TemporaryDirectory() as temporary:
+                    root = self.copy_multi_fixture(temporary, identifier)
+                    (root / "multi" / identifier / relative).write_text(json.dumps(value))
+                    self.assertEqual(module.validate(root, {identifier})["status"], "Failed")
+            with self.subTest(identifier=identifier, mutation="manifest"), tempfile.TemporaryDirectory() as temporary:
+                root = self.copy_multi_fixture(temporary, identifier)
+                path = root / "multi" / identifier / "manifest.json"
+                value = json.loads(path.read_text())
+                value["invocation"].update(cwd="services/api" if value["invocation"]["cwd"] != "services/api" else ".")
+                path.write_text(json.dumps(value))
+                self.assertEqual(module.validate(root, {identifier})["status"], "Failed")
+        self.assertGreater(applied, 100)
+
+    def test_multi_direction_audit_rejects_changed_corpus(self):
+        """原因を消す入力の書換え（向きを満たす参照へ変える、順位の原因を消す、`skip-edge`の先の原因を消す）を、入力のバイト列の照合を通した上で
+        参照計算と原因の構成の検査が拒否する。"""
+        module = multi_direction_fixtures
+        edits = {
+            "MULTI-076-01": ("apps/web/.spec/technical/TECH-011.md", "refines: [api::REQ-201]", "refines: [platform::REQ-001]"),
+            "MULTI-076-04": (".spec/tasks/TASK-003.md", "requires: [web::REQ-101]", "requires: [web::TASK-102]"),
+            "MULTI-076-05": (".spec/tasks/TASK-003.md", "requires: [web::REQ-101]", "requires: [web::TASK-102]"),
+            "MULTI-076-07": ("apps/web/.spec/technical/TECH-013.md", "requires: [web::TECH-010]", "requires: [api::REQ-201]"),
+            "MULTI-076-09": ("apps/web/.spec/technical/TECH-021.md", "refines: [api::REQ-999]", "refines: [api::TECH-202]"),
+            "MULTI-076-12": ("apps/web/.spec/technical/TECH-041.md", "api::REQ-201:AC-01", "api::REQ-201:AC-99"),
+            "MULTI-076-18": (".spec/technical/TECH-051.md", "refines: [web::REQ-053]", "requires: [web::REQ-053]"),
+            "MULTI-076-22": ("services/api/.spec/decisions/ADR-272.md", "status: proposed", "status: accepted"),
+            "MULTI-076-24": ("services/api/.spec/requirements/REQ-130.md", "requires: [platform::REQ-030]", "requires: []"),
+            "MULTI-076-27": ("apps/web/.spec/technical/TECH-003.md", "refines: [api::TECH-002]", "refines: [REQ-001]"),
+            "MULTI-076-29": ("services/api/.spec/requirements/REQ-900.md", "status: draft", "status: approved"),
+            "MULTI-076-30": ("apps/web/.spec/tasks/TASK-002.md", "addresses: [api::REQ-900:AC-01]", "addresses: [REQ-001:AC-01]"),
+            "MULTI-076-31": ("services/api/.spec/technical/TECH-600-copy.md", "id: TECH-600", "id: TECH-601"),
+            "MULTI-076-33": ("apps/web/.spec/technical/TECH-012.md", "requires: [api::REQ-201]", "requires: [platform::REQ-001]"),
+            "MULTI-076-34": ("apps/web/.spec/requirements/REQ-002.md", "supersedes: [api::REQ-003]", "supersedes: []"),
+            "MULTI-076-35": ("apps/web/.spec/requirements/REQ-009.md", "status: approved", "status: draft"),
+            "MULTI-076-37": ("services/api/.spec/requirements/REQ-003.md", "supersedes: [web::REQ-009]", "supersedes: []"),
+            "MULTI-076-38": ("apps/web/.spec/technical/TECH-004.md", "status: draft", "status: approved"),
+            "MULTI-076-39": ("apps/web/.spec/technical/TECH-005.md", "refines: [api::REQ-003]", "refines: [REQ-001]"),
+            "MULTI-076-42": ("services/api/.spec/requirements/REQ-003.md", "supersedes: [web::REQ-002]", "supersedes: []"),
+            "MULTI-076-43": ("apps/web/.spec/requirements/REQ-009.md", "supersedes: [api::REQ-003]", "supersedes: []"),
+            "MULTI-076-44": ("apps/web/.spec/requirements/REQ-009.md", "status: rejected", "status: approved"),
+        }
+        byte_phrases = ("入力がレビュー済みのcorpusと異なります", "隔離した準備手順が固定したスナップショットと異なります")
+        for identifier, (relative, old, new) in edits.items():
+            with self.subTest(identifier=identifier, file=relative), tempfile.TemporaryDirectory() as temporary:
+                root = self.copy_multi_fixture(temporary, identifier)
+                fixture = root / "multi" / identifier
+                path = fixture / "repo" / relative
+                self.assertIn(old, path.read_text())
+                path.write_text(path.read_text().replace(old, new))
+                edited = dict(module.reviewed_inputs(identifier))
+                edited[relative] = path.read_bytes()
+                manifest = json.loads((fixture / "manifest.json").read_text())
+                repository = fixture_setup(fixture, manifest, Path(temporary) / "regen" / "repo")
+                external = {key: Path(temporary) / "regen" / key for key in ("home", "cache", "temporary")}
+                for directory in external.values():
+                    directory.mkdir()
+                state = module.observe(repository, external)
+                (fixture / "side-effects.json").write_text(json.dumps({"schemaVersion": "1.0", "policy": "read-only", "before": state, "after": state}))
+                with patch.object(module, "reviewed_inputs", lambda _identifier, edited=edited: edited):
+                    outcome = module.validate(root, {identifier})
+                self.assertEqual(outcome["status"], "Failed")
+                self.assertEqual(len(outcome["errors"]), 1)
+                self.assertFalse(any(phrase in outcome["errors"][0] for phrase in byte_phrases), outcome["errors"][0])
+                self.assertNotIn("KeyError", outcome["errors"][0])
 
     def test_multi_closure_origin_fixtures(self):
         """`MULTI-059-01`〜`03`と`MULTI-066-01`〜`02`: 閉包の逆参照の出発点は起点を所有する文書だけで、上方向では`refines`の参照先の`requires`も辿る（確認事項C91、ADR-071）。"""
@@ -10571,8 +10840,8 @@ class AuditTests(unittest.TestCase):
             "api:.spec/bitz.yaml::: warning: SPEC-VERIFY-BLOCKED-002: 検証対象がありません\n"
             "web:.spec/bitz.yaml::: warning: SPEC-VERIFY-BLOCKED-002: 検証対象がありません\n"))
         second = text("MULTI-063-02", "verify").splitlines()
-        self.assertEqual(second[0], "verify blocked scope=all-workspaces targets=3 diagnostics=5 (0ms)")
-        self.assertEqual([line.split(":", 1)[0] for line in second[1:]], ["platform", "api", "api", "web", "web"])
+        self.assertEqual(second[0], "verify blocked scope=all-workspaces targets=3 diagnostics=4 (0ms)")
+        self.assertEqual([line.split(":", 1)[0] for line in second[1:]], ["api", "web", "api", "web"])
         launch = [
             "command:::: error: SPEC-VERIFY-COMMAND-001: コマンドがシグナルで終了しました",
             "command:::: error: SPEC-VERIFY-COMMAND-001: コマンドの実行形式をOSが拒否しプロセスを生成できません",
@@ -10725,7 +10994,7 @@ class AuditTests(unittest.TestCase):
             root = self.copy_all_workspaces_output_fixture(temporary, "MULTI-063-02")
             source = root / "multi/MULTI-039-02/expected/verify.json"
             value = json.loads(source.read_text())
-            value["workspaces"][0]["diagnostics"].clear()
+            value["workspaces"][0]["targetResults"][0]["diagnostics"].clear()
             source.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n")
             self.assertEqual(module.validate(root, {"MULTI-063-02"})["status"], "Failed")
 
@@ -11893,10 +12162,15 @@ class AuditTests(unittest.TestCase):
         mutations = [
             # 遮断された検証対象はハッシュ値もテスト割当ても持たない。
             ("MULTI-012", "expected/verify.json",
-             lambda v: v["workspaces"][2]["targetResults"][0].update(bindingRefs=["web::frontend"])),
+             lambda v: v["workspaces"][0]["targetResults"][0].update(bindingRefs=["web::frontend"])),
+            ("MULTI-012", "expected/verify.json",
+             lambda v: v["workspaces"][1]["targetResults"][0].update(bindingRefs=["api::backend"])),
             ("MULTI-012", "expected/verify.json", lambda v: v.update(status="blocked")),
             ("MULTI-012", "expected/verify.json",
-             lambda v: v["workspaces"][1]["targetResults"][0].update(status="blocked")),
+             lambda v: v["workspaces"][1]["targetResults"][1].update(status="blocked")),
+            # 依存しない検証対象（`web::TECH-010`）は遮断しない。
+            ("MULTI-012", "expected/verify.json",
+             lambda v: v["workspaces"][2]["targetResults"][0].update(status="blocked")),
             # 共有するテスト割当てを2回実行しない。
             ("MULTI-013", "expected/verify.json",
              lambda v: v["workspaces"][0].update(commands=v["workspaces"][1]["commands"])),

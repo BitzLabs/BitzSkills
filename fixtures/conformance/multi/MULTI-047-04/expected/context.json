@@ -4,11 +4,11 @@
   "status": "blocked",
   "purpose": "implement",
   "workspace": {
-    "id": "platform",
-    "path": "."
+    "id": "api",
+    "path": "services/api"
   },
   "roots": [
-    "platform::REQ-004"
+    "api::REQ-004"
   ],
   "contextDigest": null,
   "revision": {
@@ -21,8 +21,8 @@
     "unresolvedStrongRelations": 0,
     "workspaces": [
       {
-        "id": "platform",
-        "path": "."
+        "id": "api",
+        "path": "services/api"
       }
     ],
     "crossWorkspaceEdges": []
@@ -65,22 +65,22 @@
       "code": "CTX-STATE-001",
       "severity": "error",
       "resultStatus": "blocked",
-      "summary": "api::REQ-100は状態draftのため目的implementに適用できません",
+      "summary": "api::REQ-003は状態draftのため目的implementに適用できません",
       "source": {
         "kind": "file",
         "workspaceId": "api",
-        "path": ".spec/requirements/REQ-100.md"
+        "path": ".spec/requirements/REQ-003.md"
       }
     },
     {
       "code": "CTX-STATE-001",
       "severity": "error",
       "resultStatus": "blocked",
-      "summary": "platform::REQ-003は状態draftのため目的implementに適用できません",
+      "summary": "platform::REQ-100は状態draftのため目的implementに適用できません",
       "source": {
         "kind": "file",
         "workspaceId": "platform",
-        "path": ".spec/requirements/REQ-003.md"
+        "path": ".spec/requirements/REQ-100.md"
       }
     }
   ]

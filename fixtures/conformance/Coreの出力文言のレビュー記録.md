@@ -890,3 +890,26 @@ P1〜P7 は、下の「2026-10-12: 出力文の見直し PR-3（意味の食い�
   2026-11-29に司令塔がこの読みに決め、文言の列をほかの行と同じく、出力の文字列全体のコードスパンで書いた。
 - `summary`は、2026-11-28のADR-084の節の行のまま変えない。Git不在の`DOCTOR-GIT-DEGRADED`の`suggestedAction`（2026-10-12のPR-4の節）も変えない。
 - 既存の適合fixtureの期待値は変わらない。`DOCTOR-GIT-READ`を固定するfixtureがないためである。
+
+## 2026-11-29: 横断する参照の向き（ADR-073）の文言
+
+### 管理者の承認
+
+- 2026-11-29、利用者が[ADR-073](../../docs/02.設計書/10_決定記録/ADR-073_複合ワークスペースの横断する参照をメンバーからルートへの向きに限る.md)の仕様への反映のときに、
+  新しい診断`SPEC-MULTI-DIRECTION-001`の`summary`と`suggestedAction`の文言を、司令塔の案のまま承認した（ADR-062 Decision 2）。
+- **文字列は、規範文から一意に導いた値ではなく、表記規則 §3.5に合わせて利用者が承認した値である。**期待値の根拠はこの承認済みの対応表であり、Coreの出力ではない（ADR-051、ADR-062）。
+
+### 承認済みの対応表
+
+`{workspace}`は参照先のワークスペースID、`{relation}`は関係型である。表記規則 §3.5の7により、同じ条件IDの中で原因の内訳（参照元がメンバーかルートワークスペースか）ごとに文型を分ける。
+`summary`の文型は、`CTX-RELATION-TYPE-001`の`{source_kind}から{target_kind}への関係型{relation}は許可されません`にそろえた。
+
+| 種別 | コード（規則） | 場面 | 文言 |
+|---|---|---|---|
+| summary | `SPEC-MULTI-DIRECTION-001`（`MULTI-DIRECTION`） | メンバーの文書の強い関係が別のメンバーの文書または規範文を指す | `メンバーから別のメンバー{workspace}への関係型{relation}は許可されません` |
+| summary | `SPEC-MULTI-DIRECTION-001`（`MULTI-DIRECTION`） | ルートワークスペースの文書の強い関係がメンバーの文書または規範文を指す（TASKの`requires`がTASKを指す場合を除く） | `ルートワークスペースからメンバー{workspace}への関係型{relation}は許可されません` |
+| summary | `SPEC-MULTI-DIRECTION-001`（`MULTI-DIRECTION-COVERS`、`MULTI-DIRECTION-COVERS-VERIFY`） | メンバーの文書の`covers`が別のメンバーの規範文を指す | `メンバーから別のメンバー{workspace}の規範文をフィールドcoversに指定できません` |
+| summary | `SPEC-MULTI-DIRECTION-001`（`MULTI-DIRECTION-COVERS`、`MULTI-DIRECTION-COVERS-VERIFY`） | ルートワークスペースの文書の`covers`がメンバーの規範文を指す | `ルートワークスペースからメンバー{workspace}の規範文をフィールドcoversに指定できません` |
+| suggestedAction | `SPEC-MULTI-DIRECTION-001`（上の3つの規則に共通） | 上の4つの場面に共通 | `ワークスペースをまたぐ契約はルートワークスペースのREQまたはTECHに置き、メンバーの文書からrefinesまたはrequiresで参照してください` |
+
+- この文言を固定する適合fixtureは、ADR-073で加える新しいfixtureである。既存の文言は変えない。

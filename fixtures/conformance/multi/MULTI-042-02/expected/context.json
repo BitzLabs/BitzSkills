@@ -10,14 +10,14 @@
   "roots": [
     "platform::REQ-001"
   ],
-  "contextDigest": "sha256:7457bd19350db8a3cba166cd5e80c55095a04fa3c0ceb26fd37479f00eebc3a8",
+  "contextDigest": "sha256:794ffb18a7918fcb465faec46c41321751731c0aa9ff50c04e7fb37aed76d9f3",
   "revision": {
     "commit": "0000000000000000000000000000000000000000",
     "dirty": false
   },
   "resolution": {
     "complete": true,
-    "documentCount": 9,
+    "documentCount": 10,
     "unresolvedStrongRelations": 0,
     "workspaces": [
       {
@@ -40,11 +40,6 @@
         "target": "platform::REQ-001:AC-01"
       },
       {
-        "relation": "addresses",
-        "source": "api::TASK-001",
-        "target": "web::TECH-010:C-01"
-      },
-      {
         "relation": "refines",
         "source": "api::TECH-010",
         "target": "platform::REQ-001:AC-01"
@@ -55,9 +50,9 @@
         "target": "platform::TECH-005:C-01"
       },
       {
-        "relation": "requires",
-        "source": "platform::REQ-001",
-        "target": "web::REQ-003"
+        "relation": "addresses",
+        "source": "web::TASK-001",
+        "target": "platform::REQ-001:AC-01"
       },
       {
         "relation": "refines",
@@ -86,7 +81,7 @@
       "untrustedText": true
     },
     {
-      "id": "web::REQ-003",
+      "id": "platform::REQ-003",
       "kind": "requirement",
       "status": "approved",
       "role": "requirement",
@@ -95,7 +90,7 @@
       "reachedBy": [
         "requires:platform::REQ-001"
       ],
-      "workspaceId": "web",
+      "workspaceId": "platform",
       "expandable": true,
       "untrustedText": true
     },
@@ -166,6 +161,20 @@
         "addresses:platform::TASK-001"
       ],
       "workspaceId": "platform",
+      "expandable": true,
+      "untrustedText": true
+    },
+    {
+      "id": "web::TASK-001",
+      "kind": "task",
+      "status": "open",
+      "role": "work",
+      "path": ".spec/tasks/TASK-001.md",
+      "projection": "reference",
+      "reachedBy": [
+        "addresses:web::TASK-001"
+      ],
+      "workspaceId": "web",
       "expandable": true,
       "untrustedText": true
     },

@@ -3,10 +3,10 @@ id: TECH-001
 title: API側の実装方針
 status: approved
 relations:
-  refines: [web::REQ-001]
+  refines: [platform::REQ-001]
 tests:
   - path: tests/test_login.py
-    covers: [web::REQ-001:AC-01, web::REQ-001:AC-02]
+    covers: [platform::REQ-001:AC-01, platform::REQ-001:AC-02]
     command: absent
 ---
 

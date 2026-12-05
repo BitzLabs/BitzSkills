@@ -1,14 +1,14 @@
 """複合ワークスペースで、他のメンバーの文書が持つ`requires`の型制約を固定するレビュー済みの入力と期待値（Coreの公開操作は実行しない）。
 
-`MULTI-027-01/02`は、メンバー`web`のREQ-001が、メンバー`api`のTECH-020を`requires`し、TECH-020が状態`proposed`のADR-001を
-`requires`する。参照先が状態`accepted`でないADRである`requires`は、関係・トレースモデル §4の型制約に反するので、状態の診断
+`MULTI-027-01/02`は、メンバー`web`のREQ-001が、ルートワークスペース`platform`のTECH-020を`requires`し、TECH-020が状態`proposed`のADR-001を
+`requires`する（2026-11-29に、ADR-073の向きの規則に合わせてTECH-020とADR-001の所有ワークスペースを`api`から`platform`へ移した。複合ワークスペース仕様 §4.2）。参照先が状態`accepted`でないADRである`requires`は、関係・トレースモデル §4の型制約に反するので、状態の診断
 （`CTX-STATE-001`、`blocked`）ではなく`CTX-RELATION-TYPE-001`（`failed`）で返す。
 
-TECH-020は、呼び出し側のワークスペース`web`の文書ではなく、`api`の文書である。呼び出し側の関係の検査は、他のメンバーの文書を
-見ない。そこで、他のメンバーの文書については、閉包を構成する`requires`の辺の型制約を`TargetExpansion`が返し、閉包の文書が宣言する強い関係の循環を
-`context`と`verify`の関係の検査が返して、参照先の不在などそれ以外の関係は検査しない（関係・トレースモデル §6.3、`context` §3）。診断の発生元は関係を宣言した文書で、他のメンバーなら、そのメンバーの
-`workspaceId`と、メンバーのワークスペース相対のパスである（複合ワークスペース仕様 §4）。`evidence`は、宣言した参照先を、
-そのメンバーの中で書いた修飾のない形（`ADR-001`）で持つ（結果・診断・終了コード §4）。
+TECH-020は、呼び出し側のワークスペース`web`の文書ではなく、`platform`の文書である。呼び出し側の関係の検査は、他のワークスペースの文書を
+見ない。そこで、他のワークスペースの文書については、閉包を構成する`requires`の辺の型制約を`TargetExpansion`が返し、閉包の文書が宣言する強い関係の循環を
+`context`と`verify`の関係の検査が返して、参照先の不在などそれ以外の関係は検査しない（関係・トレースモデル §6.3、`context` §3）。診断の発生元は関係を宣言した文書で、他のワークスペースなら、そのワークスペースの
+`workspaceId`と、そのワークスペース相対のパスである（複合ワークスペース仕様 §4）。`evidence`は、宣言した参照先を、
+そのワークスペースの中で書いた修飾のない形（`ADR-001`）で持つ（結果・診断・終了コード §4）。
 
 期待値の根拠は規範文と、このモジュールの参照計算（`reference_diagnostics`）だけである。参照計算は入力の木構造から`requires`の
 閉包をたどり、型の表（関係・トレースモデル §4）に照らして診断を導く。Coreの出力は期待値の根拠にしない。
@@ -30,18 +30,18 @@ from .initial_fixtures import observe, compare_state
 HERE = Path(__file__).resolve().parent
 COMMIT = "0" * 40
 REQ_PATH = "apps/web/.spec/requirements/REQ-001.md"
-TECH_PATH = "services/api/.spec/technical/TECH-020.md"
-ADR_PATH = "services/api/" + PROPOSED_ADR_PATH
+TECH_PATH = ".spec/technical/TECH-020.md"
+ADR_PATH = PROPOSED_ADR_PATH
 TEST_PATH = "apps/web/tests/test_login.py"
-ORIGIN = {"kind": "file", "workspaceId": "api", "path": ".spec/technical/TECH-020.md",
+ORIGIN = {"kind": "file", "workspaceId": "platform", "path": ".spec/technical/TECH-020.md",
           "key": "relations.requires"}
 # id: (操作, 実行ディレクトリ, 引数列の残り, 起点, 説明)
 CASES = {
     "MULTI-027-01": ("context", "apps/web",
                      ["context", "REQ-001", "--purpose", "implement", "--format", "json"], "web::REQ-001",
-                     "他のメンバーの文書がproposedのADRをrequiresするとき型制約でcontextをfailedにする"),
+                     "ルートワークスペースの文書がproposedのADRをrequiresするとき型制約でcontextをfailedにする"),
     "MULTI-027-02": ("verify", ".", ["verify", "web::REQ-001", "--format", "json"], "web::REQ-001",
-                     "他のメンバーの文書がproposedのADRをrequiresするとき型制約でverifyをfailedにする"),
+                     "ルートワークスペースの文書がproposedのADRをrequiresするとき型制約でverifyをfailedにする"),
 }
 RESULT_FILES = {"MULTI-027-01": "expected/context.json", "MULTI-027-02": "expected/verify.json"}
 EMPTY_COVERAGE = {
@@ -65,7 +65,7 @@ def reviewed_inputs():
     """2件のfixtureが共有する入力。`verify`のために、REQ-001のテスト対応とコマンドを置く。"""
     req = (
         "---\nid: REQ-001\ntitle: 認証の基準\nstatus: approved\n"
-        "relations:\n  requires: [api::TECH-020]\n"
+        "relations:\n  requires: [platform::TECH-020]\n"
         "tests:\n  - path: tests/test_login.py\n    covers: [REQ-001:AC-01]\n    command: frontend\n"
         "---\n"
         "\n# REQ-001 認証の基準\n"
@@ -75,9 +75,9 @@ def reviewed_inputs():
         "\n## Verification\n\nwebのtestで確認する。\n"
     )
     tech = (
-        "---\nid: TECH-020\ntitle: API側の監査方針\nstatus: approved\n"
+        "---\nid: TECH-020\ntitle: 共通の監査方針\nstatus: approved\n"
         "relations:\n  requires: [ADR-001]\n---\n"
-        "\n# TECH-020 API側の監査方針\n"
+        "\n# TECH-020 共通の監査方針\n"
         "\n## Context\n\n未承認の判断を前提にする方針である。\n"
     )
     return {
@@ -233,18 +233,18 @@ def check_single_cause(identifier, repository, result):
         extra = {key: value for key, value in declared.items() if key != "requires" and value}
         if extra:
             raise ValueError(f"{name}はrequires以外の関係を宣言してはいけません")
-    # 診断の発生元は、呼び出し側のワークスペース（起点のworkspace）ではなく、他のメンバーの文書である。
+    # 診断の発生元は、呼び出し側のワークスペース（起点のworkspace）ではなく、他のワークスペースの文書である。
     request = root.partition("::")[0]
     origin = result_diagnostics(result)[0]["source"]["workspaceId"]
     if origin == request or origin not in workspaces:
-        raise ValueError("診断の発生元は、呼び出し側と異なる実在のメンバーである必要があります")
+        raise ValueError("診断の発生元は、呼び出し側と異なる実在のワークスペースである必要があります")
     # 起点の文書は、型制約を満たす強い関係と、通るテスト対応を持ち、ほかの原因を持たない。
-    req, tech, adr = documents["web::REQ-001"], documents["api::TECH-020"], documents["api::ADR-001"]
+    req, tech, adr = documents["web::REQ-001"], documents["platform::TECH-020"], documents["platform::ADR-001"]
     if req["frontmatter"]["status"] != "approved" or tech["frontmatter"]["status"] != "approved":
         raise ValueError("起点とその参照先の文書は`approved`である必要があります")
-    if req["frontmatter"]["relations"]["requires"] != ["api::TECH-020"] \
+    if req["frontmatter"]["relations"]["requires"] != ["platform::TECH-020"] \
             or tech["frontmatter"]["relations"]["requires"] != ["ADR-001"]:
-        raise ValueError("起点は他のメンバーのTECH-020だけを`requires`し、TECH-020は`ADR-001`だけを`requires`する必要があります")
+        raise ValueError("起点はルートワークスペースのTECH-020だけを`requires`し、TECH-020は`ADR-001`だけを`requires`する必要があります")
     if adr["frontmatter"]["status"] != "proposed":
         raise ValueError("型制約を満たさない原因は、状態`proposed`のADR-001である必要があります")
     entries = req["frontmatter"].get("tests", [])

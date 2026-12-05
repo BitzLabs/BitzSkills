@@ -10,37 +10,22 @@
   "roots": [
     "web::REQ-001"
   ],
-  "contextDigest": "sha256:e4402c092b440a3abe8055154bcf707a5338b4ddbeb68b5a7531a04f89cd92fe",
+  "contextDigest": "sha256:ff2885b80648c3b9acbd6c078ddfeedb7416c8d1b33f3251a4e5cf7b03bc3573",
   "revision": {
     "commit": "0000000000000000000000000000000000000000",
     "dirty": false
   },
   "resolution": {
     "complete": true,
-    "documentCount": 4,
+    "documentCount": 3,
     "unresolvedStrongRelations": 0,
     "workspaces": [
       {
         "id": "web",
         "path": "apps/web"
-      },
-      {
-        "id": "api",
-        "path": "services/api"
       }
     ],
-    "crossWorkspaceEdges": [
-      {
-        "relation": "requires",
-        "source": "api::TECH-020",
-        "target": "web::TECH-010"
-      },
-      {
-        "relation": "requires",
-        "source": "web::TECH-011",
-        "target": "api::TECH-020"
-      }
-    ]
+    "crossWorkspaceEdges": []
   },
   "projection": {
     "detail": "compact",
@@ -69,8 +54,8 @@
       "path": ".spec/technical/TECH-010.md",
       "projection": "reference",
       "reachedBy": [
-        "requires:api::TECH-020",
-        "requires:web::REQ-001"
+        "requires:web::REQ-001",
+        "requires:web::TECH-011"
       ],
       "workspaceId": "web",
       "expandable": true,
@@ -87,20 +72,6 @@
         "requires:web::REQ-001"
       ],
       "workspaceId": "web",
-      "expandable": true,
-      "untrustedText": true
-    },
-    {
-      "id": "api::TECH-020",
-      "kind": "technical",
-      "status": "approved",
-      "role": "constraint",
-      "path": ".spec/technical/TECH-020.md",
-      "projection": "reference",
-      "reachedBy": [
-        "requires:web::TECH-011"
-      ],
-      "workspaceId": "api",
       "expandable": true,
       "untrustedText": true
     }

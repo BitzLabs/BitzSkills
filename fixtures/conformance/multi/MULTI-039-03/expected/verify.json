@@ -4,17 +4,17 @@
   "status": "blocked",
   "scope": "selected",
   "workspace": {
-    "id": "web",
-    "path": "apps/web"
+    "id": "platform",
+    "path": "."
   },
   "targetResults": [
     {
-      "target": "web::REQ-001",
+      "target": "platform::REQ-001",
       "status": "blocked",
-      "contextDigest": "sha256:f4258a983e6ae72384bf475ec5b575b8a82e6d6e6094a3be4ecbeb96a464d7f9",
+      "contextDigest": "sha256:34f922a20eeacacb8b385b8b815f25ef8cd66b7f53b6370019d8cb48fb39d5cc",
       "statements": [
-        "web::REQ-001:AC-01",
-        "web::REQ-001:AC-02"
+        "platform::REQ-001:AC-01",
+        "platform::REQ-001:AC-02"
       ],
       "bindingRefs": [],
       "diagnostics": [

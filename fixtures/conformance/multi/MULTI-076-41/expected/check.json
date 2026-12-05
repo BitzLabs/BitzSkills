@@ -1,0 +1,76 @@
+{
+  "schemaVersion": "1.0",
+  "operation": "check",
+  "scope": "all-workspaces",
+  "status": "failed",
+  "multiWorkspace": {
+    "id": "platform",
+    "path": "."
+  },
+  "workspaces": [
+    {
+      "id": "platform",
+      "path": ".",
+      "status": "failed",
+      "checkedDocumentCount": 1,
+      "checkedStatementCount": 0,
+      "durationMs": 0,
+      "diagnostics": [
+        {
+          "code": "SPEC-MULTI-DIRECTION-001",
+          "severity": "error",
+          "resultStatus": "failed",
+          "summary": "ルートワークスペースからメンバーapiへの関係型refinesは許可されません",
+          "source": {
+            "kind": "file",
+            "workspaceId": "platform",
+            "path": ".spec/technical/TECH-100.md",
+            "key": "relations.refines"
+          },
+          "evidence": "api::REQ-003",
+          "suggestedAction": "ワークスペースをまたぐ契約はルートワークスペースのREQまたはTECHに置き、メンバーの文書からrefinesまたはrequiresで参照してください"
+        }
+      ]
+    },
+    {
+      "id": "api",
+      "path": "services/api",
+      "status": "passed",
+      "checkedDocumentCount": 1,
+      "checkedStatementCount": 1,
+      "durationMs": 0,
+      "diagnostics": []
+    },
+    {
+      "id": "web",
+      "path": "apps/web",
+      "status": "failed",
+      "checkedDocumentCount": 2,
+      "checkedStatementCount": 1,
+      "durationMs": 0,
+      "diagnostics": [
+        {
+          "code": "SPEC-MULTI-DIRECTION-001",
+          "severity": "error",
+          "resultStatus": "failed",
+          "summary": "メンバーから別のメンバーapiへの関係型refinesは許可されません",
+          "source": {
+            "kind": "file",
+            "workspaceId": "web",
+            "path": ".spec/technical/TECH-005.md",
+            "key": "relations.refines"
+          },
+          "evidence": "api::REQ-003",
+          "suggestedAction": "ワークスペースをまたぐ契約はルートワークスペースのREQまたはTECHに置き、メンバーの文書からrefinesまたはrequiresで参照してください"
+        }
+      ]
+    }
+  ],
+  "revision": {
+    "base": "0000000000000000000000000000000000000000",
+    "commit": "0000000000000000000000000000000000000000",
+    "dirty": false
+  },
+  "durationMs": 0,
+  "diagnostics": []
+}

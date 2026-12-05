@@ -275,6 +275,7 @@ def _make_test_checker(
     originals: dict[str, dict[str, DocEntry]] | None = None,
     area_roots: dict[str, str] | None = None,
     resolvers: dict[str, pathown.PathResolver] | None = None,
+    root_ws_id: str | None = None,
 ):
     """検証対象が使うテスト対応の検査（`bitz verify`仕様 §4の4.）を行う関数を返す。
 
@@ -288,6 +289,7 @@ def _make_test_checker(
     ``originals``（ワークスペースIDと文書IDで引く元の文書）、``area_roots``（ワークスペースのルートの絶対パス）、
     ``resolvers``（ワークスペースIDで引く、ルートの :class:`bitz.pathown.PathResolver`。ディレクトリの列挙のキャッシュ）は、
     索引の違う複数の検査関数（`--all-workspaces`の作業ワークスペースごと）で共有できる。
+    ``root_ws_id``は複合ワークスペースのルートワークスペースのIDで、`covers`の向き（複合ワークスペース仕様 §4.2）の検査に使う。
     """
 
     by_doc: dict[tuple[str, str], list[dict]] = {}
@@ -322,7 +324,7 @@ def _make_test_checker(
                 [entry], owner, ws_root_by_id[owner], area_roots, resolver=_resolver(owner)
             )
             found += multirelate.coverage_diagnostics(
-                [entry], owner, local_id_indices, local_stmt_indices, known_ws_ids
+                [entry], owner, local_id_indices, local_stmt_indices, known_ws_ids, root_ws_id=root_ws_id
             )
         else:
             found = relations_mod.check_paths(
@@ -343,22 +345,33 @@ def _make_test_checker(
     return check
 
 
-def _cycle_diagnostics_provider(entries_by_ws: dict[str, list[DocEntry]]):
-    """複合ワークスペース全体の循環の診断を1度だけ計算し、ワークスペースID別に返す関数を返す。
+def _cycle_diagnostics_provider(entries_by_ws: dict[str, list[DocEntry]], root_ws_id: str):
+    """複合ワークスペース全体の循環の診断を、作業ワークスペースごとに1度だけ計算し、ワークスペースID別に返す関数を返す。
 
-    循環は横断するエッジも含めたグラフ全体で判定する（関係・トレースモデル §4）。グラフは検証対象に依らないため、
-    検証対象ごとに計算し直さず、最初に必要になったときに1度だけ計算する（`--all-workspaces`の全対象で共有する）。
+    循環は横断するエッジも含めたグラフ全体で判定する（関係・トレースモデル §4）。向きに反するエッジ（複合ワークスペース仕様 §4.2）は
+    `skip-edge`でグラフに含めず、どのエッジの向きを検査するかは作業ワークスペースで決まる（起点ワークスペースの文書のすべてのエッジと、
+    他のワークスペースの文書の`requires`）。グラフは検証対象に依らないため、検証対象ごとに計算し直さず、作業ワークスペースごとに
+    最初に必要になったときに1度だけ計算する（`--all-workspaces`の同じ作業ワークスペースの対象で共有する）。
     戻り値の関数は、``workspace_ids``のワークスペースが宣言した辺の循環の診断を、ワークスペースIDの順に返す。
+
+    ``requires_only_docs``（``"ws::localId"``）は、`verify`の起点のTASKの`requires`で着き、コンテキストへ含めない作業ワークスペースの文書のうち、
+    `requires`以外の強い関係を宣言するもの。これらの文書は`requires`だけの向きを検査し、ほかのエッジはグラフに含める（§4.2の2026-12-05の追記）。
+    グラフはこの集合ごとにも1度だけ計算する（ほとんどの検証対象では空）。
     """
 
-    by_ws: dict[str, list] | None = None
+    by_key: dict[tuple[str, frozenset], dict[str, list]] = {}
 
-    def for_workspaces(workspace_ids) -> list:
-        nonlocal by_ws
+    def for_workspaces(workspace_ids, active_ws_id: str, requires_only_docs: frozenset = frozenset()) -> list:
+        key = (active_ws_id, requires_only_docs)
+        by_ws = by_key.get(key)
         if by_ws is None:
             by_ws = {}
-            for d in multirelate.global_cycle_diagnostics(entries_by_ws):
+            for d in multirelate.global_cycle_diagnostics(
+                entries_by_ws, root_ws_id=root_ws_id, direction_checked=multirelate.direction_checked_for(active_ws_id),
+                requires_only_docs=requires_only_docs,
+            ):
                 by_ws.setdefault(d.source.get("workspaceId"), []).append(d)
+            by_key[key] = by_ws
         return [d for ws in sorted(workspace_ids) for d in by_ws.get(ws, [])]
 
     return for_workspaces
@@ -373,6 +386,8 @@ def _relation_check_diagnostics(
     known_ws_ids: set[str],
     multi_active: bool,
     cycle_diagnostics_for=None,
+    root_ws_id: str | None = None,
+    requires_only_docs: frozenset = frozenset(),
 ):
     """``context_documents``の関係の診断（起点ワークスペース自身が所有する文書の関係と、閉包の文書が宣言する辺の循環）を返す。
 
@@ -387,7 +402,9 @@ def _relation_check_diagnostics(
         diags = []
         for e in scoped_entries:
             diags.extend(
-                multirelate.field_diagnostics(e, workspace_id, local_id_indices, local_stmt_indices, known_ws_ids)
+                multirelate.field_diagnostics(
+                    e, workspace_id, local_id_indices, local_stmt_indices, known_ws_ids, root_ws_id=root_ws_id
+                )
             )
         if cycle_diagnostics_for is not None:
             scoped_paths = multirelate.closure_paths_by_workspace(
@@ -395,7 +412,7 @@ def _relation_check_diagnostics(
             )
             diags.extend(
                 d
-                for d in cycle_diagnostics_for(scoped_paths)
+                for d in cycle_diagnostics_for(scoped_paths, workspace_id, requires_only_docs)
                 if d.source.get("path") in scoped_paths.get(d.source.get("workspaceId"), set())
             )
         return diags
@@ -559,6 +576,18 @@ def _compute_verify_digest(
     return digest_mod.compute_digest(digest_materials)
 
 
+def _direction_for(
+    workspace_id: str,
+    root_ws_id: str,
+    local_id_indices: dict[str, dict[str, DocEntry]],
+    local_stmt_indices: dict[str, dict[str, dict]],
+    known_ws_ids: set[str],
+) -> multirelate.DirectionScope:
+    """作業ワークスペースの、横断する参照の向き（複合ワークスペース仕様 §4.2、ADR-073）の検査。"""
+
+    return multirelate.DirectionScope(workspace_id, root_ws_id, local_id_indices, local_stmt_indices, known_ws_ids)
+
+
 def _expand_argv(
     argv_template: list[str],
     tests_workspace_rel: list[str],
@@ -609,6 +638,7 @@ def _process_single_target(
     config_for,
     cycle_diagnostics_for=None,
     duplicates: dupclosure.DuplicateTracker | None = None,
+    direction: multirelate.DirectionScope | None = None,
 ) -> tuple[dict, list[tuple[str, str, str, str, str, int]]]:
     """1つの検証対象を解決する。``(entry_out, needed_pairs)``を返す。
 
@@ -621,6 +651,9 @@ def _process_single_target(
 
     ``config_for``は、ワークスペースのIDから設定を返す関数で、完全な閉包の上限（`context.maxDocuments`・`context.maxBytes`）を
     起点を所有するワークスペースの設定で判定するために使う（`bitz verify`仕様 §4の1.）。
+
+    ``direction``は、複合ワークスペースの横断する参照の向き（複合ワークスペース仕様 §4.2）の検査の材料（:func:`_direction_for`）。
+    閉包は向きに反するエッジ（`skip-edge`）を除いた索引で作り、関係の検査の診断に向きの診断を加える。単一ワークスペースでは``None``。
 
     ``duplicates``は、文書IDの重複を持つときだけ渡す。閉包を作るときに辿るIDの重複（`SPEC-ID-DUPLICATE-001`）を、当該の検証対象の
     診断として返す（起点のIDが重複して索引にない場合は`CTX-ROOT-MISSING-001`へ併記する。関係・トレースモデル §5.1、確認事項C96）。
@@ -651,8 +684,10 @@ def _process_single_target(
     if root_id is None:
         return _root_missing()
 
+    closure_index = direction.closure_index(id_index) if direction is not None else id_index
     expansion = targetexpand.target_expansion(
-        root_id, "verify", id_index, statement_index, active_ws_id=workspace_id if multi_active else None
+        root_id, "verify", id_index, statement_index, active_ws_id=workspace_id if multi_active else None,
+        direction=direction,
     )
     if expansion is None:
         return _root_missing()
@@ -669,7 +704,9 @@ def _process_single_target(
         d.to_dict()
         for d in _relation_check_diagnostics(
             relation_scope, workspace_id, catalog_entries, local_id_indices, local_stmt_indices, known_ws_ids, multi_active,
-            cycle_diagnostics_for,
+            cycle_diagnostics_for, root_ws_id=direction.root_ws_id if direction is not None else None,
+            requires_only_docs=multirelate.requires_only_cycle_docs(expansion.check_only, workspace_id, id_index)
+            if multi_active else frozenset(),
         )
     ]
     # 閉包を作るときに辿るIDの重複も、関係の診断と同じく閉包を失敗にする（関係・トレースモデル §5.1）。
@@ -707,7 +744,8 @@ def _process_single_target(
     context_documents = expansion.context_documents
 
     if multi_active and invalid_by_ws:
-        dep_evidence = _dependency_scan(context_documents, id_index, invalid_by_ws)
+        # 向きに反するエッジ（`skip-edge`）は辿らないので、その参照先の無効な文書への依存としない（複合ワークスペース仕様 §4.2）。
+        dep_evidence = _dependency_scan(context_documents, closure_index, invalid_by_ws)
         if dep_evidence is not None:
             root_entry = id_index[root_id]
             diag = _file_diag(
@@ -1358,18 +1396,24 @@ def run(parsed: ParsedArgs, cwd: str, env: dict[str, str]) -> tuple[dict, int]:
     target_entries: list[dict] = []
     needs: dict[tuple[str, str], dict] = {}
     cycle_diagnostics_for = (
-        _cycle_diagnostics_provider({wid: list(idx.values()) for wid, idx in local_id_indices.items()})
-        if multi_active
+        _cycle_diagnostics_provider({wid: list(idx.values()) for wid, idx in local_id_indices.items()}, multi_pre.root_id)
+        if multi_active and multi_pre is not None
+        else None
+    )
+    direction = (
+        _direction_for(workspace_id, multi_pre.root_id, local_id_indices, local_stmt_indices, known_ws_ids)
+        if multi_active and multi_pre is not None
         else None
     )
     entries_by_ws_single = {workspace_id: catalog.entries, **{wid: cat.entries for wid, cat in member_catalogs.items()}}
     # 閉包を作るときに辿る文書IDの重複を、当該の検証対象へ返す（関係・トレースモデル §5.1、確認事項C96）。重複がなければ`None`。
-    duplicates = dupclosure.tracker_for(entries_by_ws_single, workspace_id, multi_active)
+    duplicates = dupclosure.tracker_for(entries_by_ws_single, workspace_id, multi_active, direction=direction)
     test_check = _make_test_checker(
         multi_active=multi_active, ws_root_by_id=ws_root_by_id,
         entries_by_ws=entries_by_ws_single,
         id_index=id_index, statement_index=statement_index,
         local_id_indices=local_id_indices, local_stmt_indices=local_stmt_indices, known_ws_ids=known_ws_ids,
+        root_ws_id=multi_pre.root_id if multi_active and multi_pre is not None else None,
     )
 
     for key, root_id, raw in pending:
@@ -1390,6 +1434,7 @@ def run(parsed: ParsedArgs, cwd: str, env: dict[str, str]) -> tuple[dict, int]:
             config_for=_config_for,
             cycle_diagnostics_for=cycle_diagnostics_for,
             duplicates=duplicates,
+            direction=direction,
         )
         target_entries.append(entry_out)
         for ws_id, name, path, cover, doc_path, test_index in needed_pairs:
@@ -1535,7 +1580,7 @@ def _run_all_workspaces_members(
     }
     needs: dict[tuple[str, str], dict] = {}
     any_targets = False
-    cycle_diagnostics_for = _cycle_diagnostics_provider(entries_by_ws)
+    cycle_diagnostics_for = _cycle_diagnostics_provider(entries_by_ws, pre.root_id)
     test_check_originals: dict[str, dict[str, DocEntry]] = {}
     test_check_area_roots: dict[str, str] = {}
     test_check_resolvers: dict[str, pathown.PathResolver] = {}
@@ -1551,9 +1596,11 @@ def _run_all_workspaces_members(
             id_index=id_index, statement_index=statement_index,
             local_id_indices=local_id_indices, local_stmt_indices=local_stmt_indices, known_ws_ids=known_ws_ids,
             originals=test_check_originals, area_roots=test_check_area_roots, resolvers=test_check_resolvers,
+            root_ws_id=pre.root_id,
         )
+        direction = _direction_for(wid, pre.root_id, local_id_indices, local_stmt_indices, known_ws_ids)
         # 閉包を作るときに辿る文書IDの重複（作業ワークスペースごとに到達し得る範囲が違う）。重複がなければ`None`。
-        duplicates = dupclosure.tracker_for(entries_by_ws, wid, True)
+        duplicates = dupclosure.tracker_for(entries_by_ws, wid, True, direction=direction)
         default_roots = _default_roots_all(catalog.entries, local_id_indices[wid])
         if not default_roots:
             per_ws_extra_diags[wid].append(
@@ -1591,6 +1638,7 @@ def _run_all_workspaces_members(
                 config_for=lambda w: config_by_ws[w],
                 cycle_diagnostics_for=cycle_diagnostics_for,
                 duplicates=duplicates,
+                direction=direction,
             )
             per_ws_target_entries[wid].append(entry_out)
             for cws, name, path, cover, doc_path, test_index in needed_pairs:

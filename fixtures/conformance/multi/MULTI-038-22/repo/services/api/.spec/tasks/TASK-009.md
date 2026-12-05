@@ -3,7 +3,7 @@ id: TASK-009
 title: APIの実装
 status: open
 relations:
-  addresses: [web::REQ-001:AC-01]
+  addresses: [platform::REQ-001:AC-01]
 changes: [src/login.py]
 ---
 

@@ -3,7 +3,7 @@ id: TECH-001
 title: 実装方針
 status: approved
 relations:
-  refines: [beta::TECH-002]
+  refines: [zeta::TECH-002]
 tests:
   - path: tests/t.py
     covers: [TECH-001:C-01]

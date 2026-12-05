@@ -20,14 +20,18 @@
 | `MULTI-059-02` | `verify REQ-001`、`.`（ルート） | ルート`zeta`。`REQ-001`が`REQ-002`を`requires`し、`alpha`と`beta`の`TECH-001`が、どちらも`REQ-002:AC-01`を具体化する | 閉包は`zeta::REQ-001`と`zeta::REQ-002`だけ。`requires`で到達した`REQ-002`を具体化するメンバーの文書も、そのワークスペースの設定とコマンドも含まない |
 | `MULTI-059-03` | `verify --workspace alpha alpha::TECH-001`、`.` | ルート`zeta`、メンバー`alpha`。`zeta`の`REQ-001`が`REQ-002`を`requires`し、`alpha`の`TECH-001`が`REQ-001:AC-01`を具体化する | 閉包は`alpha::TECH-001`と、その`refines`の参照先`zeta::REQ-001`、参照先が`requires`する`zeta::REQ-002`（上方向の閉包） |
 
-| `MULTI-066-01` | `verify --workspace alpha alpha::TECH-001`、`.` | ルート`zeta`、メンバー`alpha`・`beta`。`zeta`の`REQ-001`が`REQ-002`を`requires`し、`beta`の`TECH-002`・`TECH-003`が`REQ-001`を、`alpha`の`TECH-001`が`beta::TECH-002`を`refines`する | 上方向がワークスペースをまたいで連なる。閉包は`alpha::TECH-001`、`beta::TECH-002`、`zeta::REQ-001`、`zeta::REQ-002`。同じ`REQ-001`を具体化する兄弟の`beta::TECH-003`は含まない |
-| `MULTI-066-02` | `verify REQ-001`、`.` | `MULTI-066-01`と同じ入力 | 対照: 起点を`zeta::REQ-001`にすると、具体化文書を下方向に辿り、`alpha::TECH-001`、`beta::TECH-002`、`beta::TECH-003`と`zeta::REQ-002`を含む |
+| `MULTI-066-01` | `verify --workspace alpha alpha::TECH-001`、`.` | ルート`zeta`、メンバー`alpha`・`beta`。`zeta`の`REQ-001`が`REQ-002`を`requires`し、`zeta`の`TECH-002`と`beta`の`TECH-003`が`REQ-001`を、`alpha`の`TECH-001`が`zeta::TECH-002`を`refines`する | 上方向がワークスペースをまたいで連なる。閉包は`alpha::TECH-001`、`zeta::TECH-002`、`zeta::REQ-001`、`zeta::REQ-002`。同じ`REQ-001`を具体化する兄弟の`beta::TECH-003`は含まない |
+| `MULTI-066-02` | `verify REQ-001`、`.` | `MULTI-066-01`と同じ入力 | 対照: 起点を`zeta::REQ-001`にすると、具体化文書を下方向に辿り、`alpha::TECH-001`、`zeta::TECH-002`、`beta::TECH-003`と`zeta::REQ-002`を含む |
+
+2026-11-29に、ADR-073の向きの規則（複合ワークスペース仕様 §4.2）に合わせて`MULTI-066`の入力を改めた。以前は`alpha`の`TECH-001`が別のメンバー`beta`の`TECH-002`を
+`refines`していた。メンバーの`refines`はルートワークスペースの文書だけを指せるので、中間の`TECH-002`をルート`zeta`へ移した。兄弟の具体化文書`TECH-003`は`beta`に残し、
+ワークスペースをまたぐ具体化文書を下方向に含めること（`MULTI-066-02`）は保つ。
 
 `01`と`02`は、Coreの閉包は修正前から同じなので、Coreは修正前も通る。欠陥は参照計算Bにあり、修正前の参照計算Bは、`01`でメンバーの`TECH-001`、`02`でメンバーの`TECH-001`2件を
 閉包へ含めて、ハッシュ値が期待値と一致しない（`defective_closure`が、修正前の広い閉包の導出を再現し、この入力が欠陥を検出できることを要求する）。
 `03`は、ADR-071の前の規則（`refines`の参照先を1段だけ含め、その`requires`は辿らない）の閉包に`zeta::REQ-002`が入らないので、ハッシュ値が期待値と一致しない
 （`narrow_closure`が、ADR-071の前の閉包の導出を再現し、この入力が違いを検出できることを要求する）。修正前のCoreは`03`が失敗し、`01`と`02`は通る。
-`MULTI-066-01`は`refines`の参照先を1段だけ含める前の規則で`beta::TECH-002`の先を含めないので失敗し、対照の`MULTI-066-02`は通る。
+`MULTI-066-01`は`refines`の参照先を1段だけ含める前の規則で`zeta::TECH-002`の先を含めないので失敗し、対照の`MULTI-066-02`は通る。
 
 期待値の根拠は規範文と、このモジュールの参照計算だけである（Coreの出力は根拠にしない）。ハッシュ値は、独立に書いた2系統の参照計算
 （このモジュールのリテラルA、入力の木構造から導出するB。`multi_crosscheck`）のバイト列の一致を要求する。閉包は、リテラルと参照計算Bの一致を要求する
@@ -117,20 +121,20 @@ def refines_target_shape():
 
 
 def upward_chain_shape():
-    """ルートの`REQ-001`（AC-01、コマンド`p`）が`REQ-002`を`requires`し、`beta`の`TECH-002`・`TECH-003`が`REQ-001`を、`alpha`の`TECH-001`（規範文`C-01`、コマンド`t`）が
-    `beta::TECH-002`を`refines`する。上方向の閉包が、ワークスペースをまたいで`refines`と`requires`を連ねて辿る（ADR-071）。"""
+    """ルートの`REQ-001`（AC-01、コマンド`p`）が`REQ-002`を`requires`し、`zeta`の`TECH-002`と`beta`の`TECH-003`が`REQ-001`を、`alpha`の`TECH-001`（規範文`C-01`、コマンド`t`）が
+    `zeta::TECH-002`を`refines`する。上方向の閉包が、ワークスペースをまたいで`refines`と`requires`を連ねて辿る（ADR-071）。"""
     documents = {
         ("zeta", "REQ-001"): dict(title="認証の基準", statements=[("AC-01", "秘密情報を出力しない")], requires=["REQ-002"],
                                   tests=[("tests/p.py", ["REQ-001:AC-01"], "p")]),
         ("zeta", "REQ-002"): dict(title="前提の基準", statements=[("AC-01", "入力を検証する")]),
-        ("beta", "TECH-002"): dict(title="認証の中間方針", refines=["zeta::REQ-001"]),
+        ("zeta", "TECH-002"): dict(title="認証の中間方針", refines=["REQ-001"]),
         ("beta", "TECH-003"): dict(title="認証の別の方針", refines=["zeta::REQ-001"]),
-        ("alpha", "TECH-001"): dict(title="実装方針", statements=[("C-01", "画面に利用者のIDを表示しない")], refines=["beta::TECH-002"],
+        ("alpha", "TECH-001"): dict(title="実装方針", statements=[("C-01", "画面に利用者のIDを表示しない")], refines=["zeta::TECH-002"],
                                     tests=[("tests/t.py", ["TECH-001:C-01"], "t")]),
     }
     closure = {
-        "alpha::TECH-001": ["alpha::TECH-001", "beta::TECH-002", "zeta::REQ-001", "zeta::REQ-002"],
-        "zeta::REQ-001": ["alpha::TECH-001", "beta::TECH-002", "beta::TECH-003", "zeta::REQ-001", "zeta::REQ-002"],
+        "alpha::TECH-001": ["alpha::TECH-001", "zeta::REQ-001", "zeta::REQ-002", "zeta::TECH-002"],
+        "zeta::REQ-001": ["alpha::TECH-001", "beta::TECH-003", "zeta::REQ-001", "zeta::REQ-002", "zeta::TECH-002"],
     }
     return documents, {"zeta": ["p"], "alpha": ["t"]}, closure
 

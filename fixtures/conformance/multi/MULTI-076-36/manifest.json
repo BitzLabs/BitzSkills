@@ -1,0 +1,32 @@
+{
+  "fixtureId": "MULTI-076-36",
+  "description": "verifyも、閉包の外の作業ワークスペースの文書が閉包の文書を向きに反してsupersedesする参照をSPEC-MULTI-DIRECTION-001にし、後継として扱わない",
+  "setup": {
+    "git": true,
+    "baseCommit": {
+      "message": "base",
+      "paths": [
+        "."
+      ]
+    },
+    "operations": []
+  },
+  "invocation": {
+    "runner": "bitz",
+    "cwd": "apps/web",
+    "argv": [
+      "verify",
+      "REQ-001",
+      "--format",
+      "json"
+    ],
+    "env": {}
+  },
+  "expect": {
+    "status": "failed",
+    "exitCode": 1,
+    "stdout": "json",
+    "resultFile": "expected/verify.json",
+    "reportFileCount": 0
+  }
+}

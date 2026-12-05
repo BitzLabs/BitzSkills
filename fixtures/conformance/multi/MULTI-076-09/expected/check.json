@@ -1,0 +1,86 @@
+{
+  "schemaVersion": "1.0",
+  "operation": "check",
+  "scope": "all-workspaces",
+  "status": "failed",
+  "multiWorkspace": {
+    "id": "platform",
+    "path": "."
+  },
+  "workspaces": [
+    {
+      "id": "platform",
+      "path": ".",
+      "status": "passed",
+      "checkedDocumentCount": 0,
+      "checkedStatementCount": 0,
+      "durationMs": 0,
+      "diagnostics": []
+    },
+    {
+      "id": "api",
+      "path": "services/api",
+      "status": "passed",
+      "checkedDocumentCount": 2,
+      "checkedStatementCount": 0,
+      "durationMs": 0,
+      "diagnostics": []
+    },
+    {
+      "id": "web",
+      "path": "apps/web",
+      "status": "failed",
+      "checkedDocumentCount": 3,
+      "checkedStatementCount": 1,
+      "durationMs": 0,
+      "diagnostics": [
+        {
+          "code": "CTX-RELATION-TYPE-001",
+          "severity": "error",
+          "resultStatus": "failed",
+          "summary": "REQからTECHへの関係型refinesは許可されません",
+          "source": {
+            "kind": "file",
+            "workspaceId": "web",
+            "path": ".spec/requirements/REQ-023.md",
+            "key": "relations.refines"
+          },
+          "evidence": "api::TECH-202"
+        },
+        {
+          "code": "SPEC-RELATION-MISSING-001",
+          "severity": "error",
+          "resultStatus": "failed",
+          "summary": "強い関係の参照先が存在しません",
+          "source": {
+            "kind": "file",
+            "workspaceId": "web",
+            "path": ".spec/technical/TECH-021.md",
+            "key": "relations.refines"
+          },
+          "evidence": "api::REQ-999"
+        },
+        {
+          "code": "CTX-RELATION-TYPE-001",
+          "severity": "error",
+          "resultStatus": "failed",
+          "summary": "TECHから状態proposedのADRへの関係型requiresは許可されません",
+          "source": {
+            "kind": "file",
+            "workspaceId": "web",
+            "path": ".spec/technical/TECH-022.md",
+            "key": "relations.requires"
+          },
+          "evidence": "api::ADR-201"
+        }
+      ]
+    }
+  ],
+  "revision": {
+    "base": "0000000000000000000000000000000000000000",
+    "commit": "0000000000000000000000000000000000000000",
+    "dirty": false
+  },
+  "durationMs": 0,
+  "diagnostics": []
+}

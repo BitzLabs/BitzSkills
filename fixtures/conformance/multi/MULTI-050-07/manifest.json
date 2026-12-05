@@ -1,6 +1,6 @@
 {
   "fixtureId": "MULTI-050-07",
-  "description": "他のメンバーの文書が別のワークスペースの不在の文書をrequiresするとき、その横断のエッジは収録せずcontextは成功する",
+  "description": "他のワークスペースの文書が別のワークスペースの不在の文書をrequiresするとき、その横断のエッジは収録せずcontextは成功する",
   "setup": {
     "git": true,
     "baseCommit": {
@@ -13,7 +13,7 @@
   },
   "invocation": {
     "runner": "bitz",
-    "cwd": ".",
+    "cwd": "apps/web",
     "argv": [
       "context",
       "REQ-050",

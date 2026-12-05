@@ -11,7 +11,7 @@
     {
       "target": "alpha::TECH-001",
       "status": "passed",
-      "contextDigest": "sha256:0c2faa16ce6d5210706d2f16ec13db4c596fada38e9aa4bfce31e71267b4deb1",
+      "contextDigest": "sha256:116f72d0650aba00e51ad05bcb3e75b414d8b7165bbf223dacb9d132747140c6",
       "statements": [
         "alpha::TECH-001:C-01"
       ],

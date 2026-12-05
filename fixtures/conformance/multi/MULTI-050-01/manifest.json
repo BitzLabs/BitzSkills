@@ -16,7 +16,7 @@
     "cwd": ".",
     "argv": [
       "context",
-      "REQ-030",
+      "TASK-030",
       "--purpose",
       "interpret",
       "--format",

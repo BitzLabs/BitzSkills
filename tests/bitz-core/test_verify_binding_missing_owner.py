@@ -189,10 +189,13 @@ class CompositeSamePathTests(_Base):
     """複合ワークスペース: `web`と`api`が同じ相対パス`.spec/technical/TECH-001.md`のTECHを持ち、どちらのテスト対応も定義のないコマンド名を指す。
 
     ```
-    platform(ルート, 文書なし)
-    web  REQ-001(MUST 1件) <- TECH-001 (refines, tests[0].command: missing)
-    api  TECH-001 (refines: web::REQ-001:AC-01, tests[0].command: absent)
+    platform(ルート)  REQ-001(MUST 1件)
+    web  TECH-001 (refines: platform::REQ-001, tests[0].command: missing)
+    api  TECH-001 (refines: platform::REQ-001, tests[0].command: absent)
     ```
+
+    ワークスペースをまたぐ参照は、メンバーからルートワークスペースへの向きに限る（複合ワークスペース仕様 §4.2）ので、2つのメンバーが具体化する
+    起点のREQはルートワークスペースに置く。
     """
 
     def build(self) -> None:
@@ -200,11 +203,11 @@ class CompositeSamePathTests(_Base):
         _write(r, ".spec/bitz.yaml", _root_yaml("platform", [("web", "apps/web"), ("api", "apps/api")]))
         _member_tree(r, "web", "apps/web")
         _member_tree(r, "api", "apps/api")
-        _write(r, "apps/web/.spec/requirements/REQ-001.md", _req("REQ-001"))
+        _write(r, ".spec/requirements/REQ-001.md", _req("REQ-001"))
         _write(r, f"apps/web/{TECH_PATH}",
-               _tech("TECH-001", refines="REQ-001", covers=["REQ-001:AC-01"], command="missing"))
+               _tech("TECH-001", refines="platform::REQ-001", covers=["platform::REQ-001:AC-01"], command="missing"))
         _write(r, f"apps/api/{TECH_PATH}",
-               _tech("TECH-001", refines="web::REQ-001", covers=["web::REQ-001:AC-01"], command="absent"))
+               _tech("TECH-001", refines="platform::REQ-001", covers=["platform::REQ-001:AC-01"], command="absent"))
 
     expected = [
         ("api", TECH_PATH, "tests[0].command", "コマンド名absentが設定に定義されていません", "blocked"),
@@ -212,9 +215,9 @@ class CompositeSamePathTests(_Base):
     ]
 
     def test_verify_returns_one_diagnostic_per_owning_workspace(self):
-        result, code = self.verify("web::REQ-001")
+        result, code = self.verify("platform::REQ-001")
         self.assertEqual((result["status"], code), ("blocked", 2))
-        target = self.target(result, "web::REQ-001")
+        target = self.target(result, "platform::REQ-001")
         self.assertEqual(target["status"], "blocked")
         self.assertEqual(target["bindingRefs"], [])
         self.assertEqual(self.blocked(target), self.expected)
@@ -224,7 +227,7 @@ class CompositeSamePathTests(_Base):
     def test_verify_all_workspaces_returns_one_diagnostic_per_owning_workspace(self):
         result, code = self.verify("--all-workspaces")
         self.assertEqual((result["status"], code), ("blocked", 2))
-        self.assertEqual(self.blocked(self.target(result, "web::REQ-001")), self.expected)
+        self.assertEqual(self.blocked(self.target(result, "platform::REQ-001")), self.expected)
         # 規範文を持たないTECHが起点の対象は、自身のテスト対応の欠落だけを1件ずつ返す。
         self.assertEqual(self.blocked(self.target(result, "web::TECH-001")), self.expected[1:])
         self.assertEqual(self.blocked(self.target(result, "api::TECH-001")), self.expected[:1])
@@ -232,9 +235,9 @@ class CompositeSamePathTests(_Base):
     def test_each_owning_workspace_keeps_its_own_diagnostic_when_command_names_are_the_same(self):
         """欠落しているコマンド名が同じでも、所有ワークスペースが異なれば別の原因である。"""
         _write(self.root, f"apps/api/{TECH_PATH}",
-               _tech("TECH-001", refines="web::REQ-001", covers=["web::REQ-001:AC-01"], command="missing"))
-        result, _ = self.verify("web::REQ-001")
-        target = self.target(result, "web::REQ-001")
+               _tech("TECH-001", refines="platform::REQ-001", covers=["platform::REQ-001:AC-01"], command="missing"))
+        result, _ = self.verify("platform::REQ-001")
+        target = self.target(result, "platform::REQ-001")
         self.assertEqual(
             [(w, p, k, s) for w, p, k, s, _ in self.blocked(target)],
             [("api", TECH_PATH, "tests[0].command", "コマンド名missingが設定に定義されていません"),
@@ -242,7 +245,7 @@ class CompositeSamePathTests(_Base):
         )
 
     def test_output_is_independent_of_hash_seed(self):
-        for argv in (("verify", "web::REQ-001"), ("verify", "--all-workspaces")):
+        for argv in (("verify", "platform::REQ-001"), ("verify", "--all-workspaces")):
             outputs = {seed: _run_cli(self.root, seed, *argv) for seed in ("0", "1", "12345")}
             with self.subTest(argv=argv):
                 self.assertEqual(len(set(outputs.values())), 1, outputs)
@@ -250,7 +253,8 @@ class CompositeSamePathTests(_Base):
 
 
 class CompositeRequiresTests(_Base):
-    """同じ構成を`requires`で結ぶ。起点のREQが`web`のTECH-001と`api::TECH-001`を`requires`し、どちらもREQの規範文を`covers`する。
+    """同じ相対パスのTECHを`requires`で結ぶ。起点の`web::REQ-001`が`web`のTECH-001とルートワークスペースの`platform::TECH-001`を`requires`し、
+    どちらもREQの規範文を`covers`する。
 
     `requires`で到達した文書の`tests[].covers`も、起点の規範文のテスト対応（テスト済み）に数える（確認事項C48、ユーザーの決定）。
     根拠は関係・トレースモデル §8のテスト済みの定義（対象規範文のうち、閉包に含まれる文書の`tests[].covers`のどれかがその規範文IDを含むもの）と、
@@ -258,7 +262,8 @@ class CompositeRequiresTests(_Base):
     閉包の文書のテスト対応を数えることではない。
 
     ただし、`requires`で到達しただけのTECHは、REQの規範文を直接`refines`していないので、その規範文を`covers`に指定できない（文書・フロントマター・状態仕様のテスト対応の規則）。
-    `verify`は、検証対象が使うテスト対応の`covers`を`check`と同じ規則で検査し、指定できない値は`SPEC-TEST-COVERAGE-001`（`failed`）を発生元の仕様文書ごとに返す
+    ルートワークスペースのTECHがメンバーの規範文を`covers`する要素は、その前に向きに反する（`SPEC-MULTI-DIRECTION-001`。複合ワークスペース仕様 §4.2）。
+    `verify`は、検証対象が使うテスト対応の`covers`を`check`と同じ規則で検査し、違反を発生元の仕様文書ごとに返す
     （`bitz verify`仕様 §4の4.）。この入力は、コマンド名の欠落（`blocked`）より前にその検査で止まる。
     """
 
@@ -267,11 +272,11 @@ class CompositeRequiresTests(_Base):
         _write(r, ".spec/bitz.yaml", _root_yaml("platform", [("web", "apps/web"), ("api", "apps/api")]))
         _member_tree(r, "web", "apps/web")
         _member_tree(r, "api", "apps/api")
-        _write(r, "apps/web/.spec/requirements/REQ-001.md", _req("REQ-001", requires=["TECH-001", "api::TECH-001"]))
+        _write(r, "tests/t.py", "x\n")
+        _write(r, "apps/web/.spec/requirements/REQ-001.md", _req("REQ-001", requires=["TECH-001", "platform::TECH-001"]))
         _write(r, f"apps/web/{TECH_PATH}",
                _tech("TECH-001", refines=None, covers=["REQ-001:AC-01"], command="missing"))
-        _write(r, f"apps/api/{TECH_PATH}",
-               _tech("TECH-001", refines=None, covers=["web::REQ-001:AC-01"], command="absent"))
+        _write(r, TECH_PATH, _tech("TECH-001", refines=None, covers=["web::REQ-001:AC-01"], command="absent"))
 
     def test_verify_returns_one_coverage_diagnostic_per_declaring_workspace(self):
         for argv in (("web::REQ-001",), ("--all-workspaces",)):
@@ -282,16 +287,20 @@ class CompositeRequiresTests(_Base):
                 self.assertEqual((target["status"], target["bindingRefs"]), ("failed", []))
                 self.assertEqual(self.blocked(target), [])
                 self.assertEqual(
-                    [(d["code"], d["source"]["workspaceId"], d["source"]["path"], d["source"]["key"], d["evidence"]) for d in target["diagnostics"]],
+                    sorted(
+                        (d["code"], d["source"]["workspaceId"], d["source"]["path"], d["source"]["key"], d["evidence"])
+                        for d in target["diagnostics"]
+                    ),
                     [
-                        ("SPEC-TEST-COVERAGE-001", "api", TECH_PATH, "tests[0].covers", "web::REQ-001:AC-01"),
+                        ("SPEC-MULTI-DIRECTION-001", "platform", TECH_PATH, "tests[0].covers", "web::REQ-001:AC-01"),
                         ("SPEC-TEST-COVERAGE-001", "web", TECH_PATH, "tests[0].covers", "REQ-001:AC-01"),
                     ],
                 )
 
 
 class CompositeTaskDocumentUnitTests(_Base):
-    """TASKを起点にした文書単位のテスト割当て: `web::TASK-001`が、規範文のない同じ相対パスのTECH（`web`のTECH-001と`api::TECH-001`）を`addresses`する。
+    """TASKを起点にした文書単位のテスト割当て: `web::TASK-001`が、規範文のない同じ相対パスのTECH（`web`のTECH-001とルートワークスペースの
+    `platform::TECH-001`）を`addresses`する。
 
     どちらのTECHもテスト対応のコマンド名が定義されていない。文書単位のテスト割当ては、所有ワークスペースごとに別の原因である。
     """
@@ -301,11 +310,12 @@ class CompositeTaskDocumentUnitTests(_Base):
         _write(r, ".spec/bitz.yaml", _root_yaml("platform", [("web", "apps/web"), ("api", "apps/api")]))
         _member_tree(r, "web", "apps/web")
         _member_tree(r, "api", "apps/api")
+        _write(r, "tests/t.py", "x\n")
         _write(r, f"apps/web/{TECH_PATH}", _tech("TECH-001", refines=None, covers=["TECH-001"], command="missing"))
-        _write(r, f"apps/api/{TECH_PATH}", _tech("TECH-001", refines=None, covers=["TECH-001"], command="absent"))
+        _write(r, TECH_PATH, _tech("TECH-001", refines=None, covers=["TECH-001"], command="absent"))
         _write(
             r, "apps/web/.spec/tasks/TASK-001.md",
-            "---\nid: TASK-001\ntitle: TASK\nstatus: open\nrelations:\n  addresses: [TECH-001, api::TECH-001]\n---\n\n"
+            "---\nid: TASK-001\ntitle: TASK\nstatus: open\nrelations:\n  addresses: [TECH-001, platform::TECH-001]\n---\n\n"
             "# TASK-001 TASK\n\n## Objective\n\n目的。\n",
         )
 
@@ -318,7 +328,7 @@ class CompositeTaskDocumentUnitTests(_Base):
         self.assertEqual(
             self.blocked(target),
             [
-                ("api", TECH_PATH, "tests[0].command", "コマンド名absentが設定に定義されていません", "blocked"),
+                ("platform", TECH_PATH, "tests[0].command", "コマンド名absentが設定に定義されていません", "blocked"),
                 ("web", TECH_PATH, "tests[0].command", "コマンド名missingが設定に定義されていません", "blocked"),
             ],
         )
@@ -328,7 +338,7 @@ class CompositeTaskDocumentUnitTests(_Base):
 class CompositeFoldTests(_Base):
     """同じワークスペースの同じエントリを複数の規範文が指しても、同じ元の原因なので所有ワークスペースごとに1件へ畳む。
 
-    web・apiのTECH-001は、それぞれ1つのテスト対応（`tests[0]`）でREQ-001の規範文2件（AC-01・AC-02）を`covers`する。
+    web・apiのTECH-001は、それぞれ1つのテスト対応（`tests[0]`）でルートワークスペースのREQ-001の規範文2件（AC-01・AC-02）を`covers`する。
     """
 
     def build(self) -> None:
@@ -336,18 +346,19 @@ class CompositeFoldTests(_Base):
         _write(r, ".spec/bitz.yaml", _root_yaml("platform", [("web", "apps/web"), ("api", "apps/api")]))
         _member_tree(r, "web", "apps/web")
         _member_tree(r, "api", "apps/api")
-        _write(r, "apps/web/.spec/requirements/REQ-001.md", _req("REQ-001", statements=2))
+        _write(r, ".spec/requirements/REQ-001.md", _req("REQ-001", statements=2))
         _write(r, f"apps/web/{TECH_PATH}",
-               _tech("TECH-001", refines="REQ-001", covers=["REQ-001:AC-01", "REQ-001:AC-02"], command="missing"))
+               _tech("TECH-001", refines="platform::REQ-001",
+                     covers=["platform::REQ-001:AC-01", "platform::REQ-001:AC-02"], command="missing"))
         _write(r, f"apps/api/{TECH_PATH}",
-               _tech("TECH-001", refines="web::REQ-001",
-                     covers=["web::REQ-001:AC-01", "web::REQ-001:AC-02"], command="absent"))
+               _tech("TECH-001", refines="platform::REQ-001",
+                     covers=["platform::REQ-001:AC-01", "platform::REQ-001:AC-02"], command="absent"))
 
     def test_one_diagnostic_per_owning_workspace(self):
-        result, code = self.verify("web::REQ-001")
+        result, code = self.verify("platform::REQ-001")
         self.assertEqual((result["status"], code), ("blocked", 2))
-        target = self.target(result, "web::REQ-001")
-        self.assertEqual(target["statements"], ["web::REQ-001:AC-01", "web::REQ-001:AC-02"])
+        target = self.target(result, "platform::REQ-001")
+        self.assertEqual(target["statements"], ["platform::REQ-001:AC-01", "platform::REQ-001:AC-02"])
         self.assertEqual(
             [(w, p, k) for w, p, k, *_ in self.blocked(target)],
             [("api", TECH_PATH, "tests[0].command"), ("web", TECH_PATH, "tests[0].command")],
@@ -357,9 +368,9 @@ class CompositeFoldTests(_Base):
         (self.root / "apps/api" / TECH_PATH).unlink()
         _git(self.root, "add", "-A")
         _git(self.root, "commit", "-q", "-m", "drop api tech")
-        result, _ = self.verify("web::REQ-001")
+        result, _ = self.verify("platform::REQ-001")
         self.assertEqual(
-            [(w, p, k) for w, p, k, *_ in self.blocked(self.target(result, "web::REQ-001"))],
+            [(w, p, k) for w, p, k, *_ in self.blocked(self.target(result, "platform::REQ-001"))],
             [("web", TECH_PATH, "tests[0].command")],
         )
 

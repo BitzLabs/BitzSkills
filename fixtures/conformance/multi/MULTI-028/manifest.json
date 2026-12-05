@@ -1,6 +1,6 @@
 {
   "fixtureId": "MULTI-028",
-  "description": "TASKが他のメンバーの規範文のないTECHをaddressesするとき、verifyがそのメンバーの文書単位のテストを実行する",
+  "description": "TASKがルートワークスペースの規範文のないTECHをaddressesするとき、verifyがそのワークスペースの文書単位のテストを実行する",
   "setup": {
     "git": true,
     "baseCommit": {

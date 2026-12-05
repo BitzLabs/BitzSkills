@@ -87,9 +87,10 @@ def _tech(doc_id: str, refines: str) -> str:
     )
 
 
-def _task(doc_id: str, addresses: str) -> str:
+def _task(doc_id: str, addresses: str, *, requires: list[str] | None = None, status: str = "open") -> str:
+    requires_line = f"  requires: [{', '.join(requires)}]\n" if requires else ""
     return (
-        f"---\nid: {doc_id}\ntitle: TASK\nstatus: open\nrelations:\n  addresses: [{addresses}]\n---\n\n"
+        f"---\nid: {doc_id}\ntitle: TASK\nstatus: {status}\nrelations:\n  addresses: [{addresses}]\n{requires_line}---\n\n"
         f"# {doc_id} TASK\n\n## Objective\n\n目的。\n"
     )
 
@@ -200,8 +201,12 @@ class ClosureCycleCompositeTests(_Base):
     REQ-001  閉包の外から切り離された起点（循環なし）
     REQ-010 <-> REQ-011   起点から到達しない循環（閉包の外）
     REQ-020 <-> REQ-021   起点REQ-020の閉包の内側の循環
-    REQ-030 -> api::REQ-130 -> platform::REQ-030   ワークスペースをまたぐ循環（両方の辺を報告する。確認事項C44）
+    TASK-030 -> api::TASK-130 -> platform::TASK-030   ワークスペースをまたぐ循環（両方の辺を報告する。確認事項C44）
+    REQ-030 -> api::REQ-130 -> platform::REQ-030   ルートワークスペースからメンバーへの`requires`は向きに反する（複合ワークスペース仕様 §4.2）。
+                                                   そのエッジは`skip-edge`で、循環の検査に含めない
     ```
+
+    向きを満たす参照だけから成るワークスペースをまたぐ循環は、ルートワークスペースのTASKとメンバーのTASKの`requires`の間でだけ生じる（§4.2）。
     """
 
     def build(self) -> None:
@@ -216,6 +221,9 @@ class ClosureCycleCompositeTests(_Base):
         _write(r, ".spec/requirements/REQ-021.md", _req("REQ-021", requires=["REQ-020"], covers_test=True))
         _write(r, ".spec/requirements/REQ-030.md", _req("REQ-030", requires=["api::REQ-130"], covers_test=True))
         _write(r, "apps/api/.spec/requirements/REQ-130.md", _req("REQ-130", requires=["platform::REQ-030"]))
+        _write(r, ".spec/requirements/REQ-002.md", _req("REQ-002", covers_test=True))
+        _write(r, ".spec/tasks/TASK-030.md", _task("TASK-030", "REQ-002:AC-01", requires=["api::TASK-130"]))
+        _write(r, "apps/api/.spec/tasks/TASK-130.md", _task("TASK-130", "platform::REQ-002:AC-01", requires=["platform::TASK-030"]))
 
     def test_context_ignores_a_cycle_outside_the_closure(self):
         for purpose in ("interpret", "implement"):
@@ -239,15 +247,25 @@ class ClosureCycleCompositeTests(_Base):
 
     def test_context_reports_the_edges_of_every_workspace_in_a_cross_workspace_cycle(self):
         # 閉包に入った他のメンバーの文書が宣言する辺も報告する（関係・トレースモデル §6.3、`check`と同じ範囲。確認事項C44）。
-        result, code = self.context("REQ-030")
+        result, code = self.context("TASK-030")
         self.assertEqual((result["status"], code), ("failed", 1))
         self.assertEqual(
             [(d["code"], d["source"]["workspaceId"], d["source"]["path"]) for d in result["diagnostics"]],
             [
-                ("CTX-CYCLE-001", "api", ".spec/requirements/REQ-130.md"),
-                ("CTX-CYCLE-001", "platform", ".spec/requirements/REQ-030.md"),
+                ("CTX-CYCLE-001", "api", ".spec/tasks/TASK-130.md"),
+                ("CTX-CYCLE-001", "platform", ".spec/tasks/TASK-030.md"),
             ],
         )
+
+    def test_a_cycle_through_an_edge_against_the_direction_is_not_a_cycle(self):
+        # ルートワークスペースのREQからメンバーへの`requires`は向きに反し（`SPEC-MULTI-DIRECTION-001`）、`skip-edge`で循環の検査に含めない。
+        result, code = self.context("REQ-030")
+        self.assertEqual((result["status"], code), ("failed", 1))
+        self.assertEqual(
+            [(d["code"], d["source"]["workspaceId"], d["source"]["path"], d.get("evidence")) for d in result["diagnostics"]],
+            [("SPEC-MULTI-DIRECTION-001", "platform", ".spec/requirements/REQ-030.md", "api::REQ-130")],
+        )
+        self.assertEqual(result["resolution"]["unresolvedStrongRelations"], 1)
 
     def test_check_with_an_explicit_target_keeps_returning_the_cycle_edges_of_the_closure(self):
         result, code = self.check("REQ-020")
@@ -282,9 +300,14 @@ class ClosureCycleCompositeTests(_Base):
                     targets = result["targetResults"]
                 by_target = {t["target"]: t for t in targets}
                 self.assertEqual(by_target["platform::REQ-001"]["status"], "passed")
-                for failing in ("REQ-010", "REQ-011", "REQ-020", "REQ-021", "REQ-030"):
+                for failing in ("REQ-010", "REQ-011", "REQ-020", "REQ-021"):
                     self.assertEqual(by_target[f"platform::{failing}"]["status"], "failed", failing)
                     self.assertIn("CTX-CYCLE-001", [d["code"] for d in by_target[f"platform::{failing}"]["diagnostics"]])
+                # 向きに反するエッジを介した循環は循環にしない（複合ワークスペース仕様 §4.2）。
+                self.assertEqual(by_target["platform::REQ-030"]["status"], "failed")
+                self.assertEqual(
+                    [d["code"] for d in by_target["platform::REQ-030"]["diagnostics"]], ["SPEC-MULTI-DIRECTION-001"]
+                )
 
     def test_output_is_independent_of_hash_seed(self):
         cases = [("context", "REQ-020"), ("context", "REQ-001"), ("verify", "REQ-020"), ("verify", "--all-workspaces")]
@@ -295,14 +318,17 @@ class ClosureCycleCompositeTests(_Base):
 
 
 class CrossWorkspaceCycleTests(_Base):
-    """C44: 閉包に入った他のメンバーの文書が宣言する辺の循環も、`check`と同じ範囲で報告する（関係・トレースモデル §6.3）。
+    """C44: 閉包に入った他のワークスペースの文書が宣言する辺の循環も、`check`と同じ範囲で報告する（関係・トレースモデル §6.3）。
 
     ```
-    REQ-040 -> api::REQ-140 <-> api::REQ-141            他のメンバーの中だけで閉じる循環（閉包に入る）
-    REQ-050 -> api::REQ-150 -> api::REQ-999（不在）      他のメンバーの参照切れ（D7のまま検査しない。対照）
-    REQ-060 -> api::REQ-160 -> web::REQ-260 -> platform::REQ-060   3つのワークスペースをまたぐ循環
-    REQ-001  api::REQ-170 <-> api::REQ-171 は閉包の外（対照）
+    api::REQ-040 -> platform::REQ-140 <-> platform::REQ-141      他のワークスペースの中だけで閉じる循環（閉包に入る）
+    api::REQ-050 -> platform::REQ-150 -> platform::REQ-999（不在）   他のワークスペースの参照切れ（D7のまま検査しない。対照）
+    TASK-060 -> api::TASK-160 -> TASK-061 -> web::TASK-260 -> TASK-060   3つのワークスペースをまたぐ循環
+    api::REQ-001   platform::REQ-170 <-> platform::REQ-171 は閉包の外（対照）
     ```
+
+    ワークスペースをまたぐ参照はメンバーからルートワークスペースへの向きに限るので（複合ワークスペース仕様 §4.2）、起点はメンバー`api`の文書とし、
+    閉包に入る他のワークスペースはルートワークスペースにする。向きを満たす横断の循環は、ルートワークスペースのTASKとメンバーのTASKの`requires`の間で作る。
     """
 
     def build(self) -> None:
@@ -312,75 +338,80 @@ class CrossWorkspaceCycleTests(_Base):
         _member_tree(r, "web", "apps/web")
         for base in ("", "apps/api/", "apps/web/"):
             _write(r, f"{base}tests/t.py", "x\n")
-        _write(r, ".spec/requirements/REQ-001.md", _req("REQ-001", covers_test=True))
-        _write(r, ".spec/requirements/REQ-040.md", _req("REQ-040", requires=["api::REQ-140"], covers_test=True))
-        _write(r, ".spec/requirements/REQ-050.md", _req("REQ-050", requires=["api::REQ-150"], covers_test=True))
-        _write(r, ".spec/requirements/REQ-060.md", _req("REQ-060", requires=["api::REQ-160"], covers_test=True))
         api = "apps/api/.spec/requirements"
-        _write(r, f"{api}/REQ-140.md", _req("REQ-140", requires=["REQ-141"], covers_test=True))
-        _write(r, f"{api}/REQ-141.md", _req("REQ-141", requires=["REQ-140"], covers_test=True))
-        _write(r, f"{api}/REQ-150.md", _req("REQ-150", requires=["REQ-999"], covers_test=True))
-        _write(r, f"{api}/REQ-160.md", _req("REQ-160", requires=["web::REQ-260"], covers_test=True))
-        _write(r, f"{api}/REQ-170.md", _req("REQ-170", requires=["REQ-171"], covers_test=True))
-        _write(r, f"{api}/REQ-171.md", _req("REQ-171", requires=["REQ-170"], covers_test=True))
-        _write(r, "apps/web/.spec/requirements/REQ-260.md", _req("REQ-260", requires=["platform::REQ-060"], covers_test=True))
+        _write(r, f"{api}/REQ-001.md", _req("REQ-001", covers_test=True))
+        _write(r, f"{api}/REQ-040.md", _req("REQ-040", requires=["platform::REQ-140"], covers_test=True))
+        _write(r, f"{api}/REQ-050.md", _req("REQ-050", requires=["platform::REQ-150"], covers_test=True))
+        req = ".spec/requirements"
+        _write(r, f"{req}/REQ-002.md", _req("REQ-002", covers_test=True))
+        _write(r, f"{req}/REQ-140.md", _req("REQ-140", requires=["REQ-141"], covers_test=True))
+        _write(r, f"{req}/REQ-141.md", _req("REQ-141", requires=["REQ-140"], covers_test=True))
+        _write(r, f"{req}/REQ-150.md", _req("REQ-150", requires=["REQ-999"], covers_test=True))
+        _write(r, f"{req}/REQ-170.md", _req("REQ-170", requires=["REQ-171"], covers_test=True))
+        _write(r, f"{req}/REQ-171.md", _req("REQ-171", requires=["REQ-170"], covers_test=True))
+        _write(r, ".spec/tasks/TASK-060.md", _task("TASK-060", "REQ-002:AC-01", requires=["api::TASK-160"]))
+        _write(r, ".spec/tasks/TASK-061.md", _task("TASK-061", "REQ-002:AC-01", requires=["web::TASK-260"]))
+        _write(r, "apps/api/.spec/tasks/TASK-160.md", _task("TASK-160", "platform::REQ-002:AC-01", requires=["platform::TASK-061"]))
+        _write(r, "apps/web/.spec/tasks/TASK-260.md", _task("TASK-260", "platform::REQ-002:AC-01", requires=["platform::TASK-060"]))
 
     @staticmethod
     def cycle_sources(diagnostics) -> list[tuple[str, str]]:
         return [(d["source"]["workspaceId"], d["source"]["path"]) for d in diagnostics if d["code"] == "CTX-CYCLE-001"]
 
-    API_CYCLE = [("api", ".spec/requirements/REQ-140.md"), ("api", ".spec/requirements/REQ-141.md")]
+    OTHER_CYCLE = [("platform", ".spec/requirements/REQ-140.md"), ("platform", ".spec/requirements/REQ-141.md")]
     THREE_WAY = [
-        ("api", ".spec/requirements/REQ-160.md"),
-        ("platform", ".spec/requirements/REQ-060.md"),
-        ("web", ".spec/requirements/REQ-260.md"),
+        ("api", ".spec/tasks/TASK-160.md"),
+        ("platform", ".spec/tasks/TASK-060.md"),
+        ("platform", ".spec/tasks/TASK-061.md"),
+        ("web", ".spec/tasks/TASK-260.md"),
     ]
 
     def test_context_fails_on_a_cycle_inside_another_member_of_the_closure(self):
         for purpose in ("interpret", "implement", "verify"):
             with self.subTest(purpose=purpose):
-                result, code = self.context("REQ-040", "--purpose", purpose)
+                result, code = self.context("api::REQ-040", "--purpose", purpose)
                 self.assertEqual((result["status"], code), ("failed", 1), result["diagnostics"])
-                self.assertEqual(self.cycle_sources(result["diagnostics"]), self.API_CYCLE)
+                self.assertEqual(self.cycle_sources(result["diagnostics"]), self.OTHER_CYCLE)
                 self.assertIsNone(result["contextDigest"])
 
     def test_context_reports_every_edge_of_a_three_workspace_cycle(self):
-        result, code = self.context("REQ-060")
+        result, code = self.context("TASK-060")
         self.assertEqual((result["status"], code), ("failed", 1))
         self.assertEqual(self.cycle_sources(result["diagnostics"]), self.THREE_WAY)
+        self.assertNotIn("SPEC-MULTI-DIRECTION-001", self.codes(result))
 
     def test_check_and_context_report_the_same_cycle_edges(self):
-        for target, expected in (("REQ-040", self.API_CYCLE), ("REQ-060", self.THREE_WAY)):
+        for target, expected in (("api::REQ-040", self.OTHER_CYCLE), ("TASK-060", self.THREE_WAY)):
             check_result, _ = self.check(target)
             context_result, _ = self.context(target)
             self.assertEqual(sorted(self.cycle_sources(check_result["diagnostics"])), expected, target)
             self.assertEqual(self.cycle_sources(context_result["diagnostics"]), expected, target)
 
     def test_verify_targets_report_the_cycle_of_their_closure(self):
-        result, code = self.verify("REQ-040", "REQ-060")
+        result, code = self.verify("api::REQ-040", "api::REQ-001")
         self.assertEqual(code, 1)
         by_target = {t["target"]: t for t in result["targetResults"]}
-        self.assertEqual(self.cycle_sources(by_target["platform::REQ-040"]["diagnostics"]), self.API_CYCLE)
-        self.assertEqual(self.cycle_sources(by_target["platform::REQ-060"]["diagnostics"]), self.THREE_WAY)
+        self.assertEqual(self.cycle_sources(by_target["api::REQ-040"]["diagnostics"]), self.OTHER_CYCLE)
+        self.assertEqual(by_target["api::REQ-001"]["status"], "passed")
         all_result, _ = self.verify("--all-workspaces")
-        (platform,) = [w for w in all_result["workspaces"] if w["id"] == "platform"]
-        all_by_target = {t["target"]: t for t in platform["targetResults"]}
-        self.assertEqual(self.cycle_sources(all_by_target["platform::REQ-040"]["diagnostics"]), self.API_CYCLE)
+        (api,) = [w for w in all_result["workspaces"] if w["id"] == "api"]
+        all_by_target = {t["target"]: t for t in api["targetResults"]}
+        self.assertEqual(self.cycle_sources(all_by_target["api::REQ-040"]["diagnostics"]), self.OTHER_CYCLE)
 
     def test_broken_reference_inside_another_member_is_still_not_checked(self):
-        # 参照先の不在などは、これまでどおり他のメンバーの文書では検査しない（§6.3、D7）。
-        result, code = self.context("REQ-050")
+        # 参照先の不在などは、これまでどおり他のワークスペースの文書では検査しない（§6.3、D7）。
+        result, code = self.context("api::REQ-050")
         self.assertNotIn("SPEC-RELATION-MISSING-001", self.codes(result), result["diagnostics"])
         self.assertIn(result["status"], ("passed", "passed_with_warnings"))
         self.assertEqual(code, 0)
 
     def test_cycle_in_another_member_outside_the_closure_is_ignored(self):
-        result, code = self.context("REQ-001")
+        result, code = self.context("api::REQ-001")
         self.assertNotIn("CTX-CYCLE-001", self.codes(result), result["diagnostics"])
         self.assertEqual(code, 0)
 
     def test_output_is_independent_of_hash_seed(self):
-        for argv in (("context", "REQ-060"), ("verify", "REQ-040", "REQ-060")):
+        for argv in (("context", "TASK-060"), ("verify", "api::REQ-040", "api::REQ-001")):
             outputs = {seed: _run_cli(self.root, seed, *argv) for seed in ("0", "1", "12345")}
             with self.subTest(argv=argv):
                 self.assertEqual(len(set(outputs.values())), 1, outputs)
@@ -414,46 +445,56 @@ class AliasDoubleCountingTests(_Base):
     """C21: 作業ワークスペースの文書が、修飾のあるIDとないIDの別名で二重に収録されない。
 
     ```
-    platform(作業)  REQ-001(強い関係の誤りを持てる)  REQ-002 -> api::REQ-100  [-> REQ-001]
-    api             REQ-100 -> platform::REQ-001
+    platform(作業)  REQ-005  TASK-001(done、強い関係の誤りを持てる)  TASK-002 -> api::TASK-100  [-> TASK-001]
+    api             TASK-100(done) -> platform::TASK-001
     ```
+
+    TASKはすべてREQ-005:AC-01を`addresses`する（`api`のTASKは`platform::REQ-005:AC-01`）。他のワークスペースを経由して作業ワークスペースへ戻る
+    向きを満たす参照は、ルートワークスペースのTASKの`requires`がメンバーのTASKを指す場合だけである（複合ワークスペース仕様 §4.2）。
     """
 
-    bad_req_001 = False
+    bad_task_001 = False
     direct_requires = True
 
     def build(self) -> None:
         r = self.root
         _write(r, ".spec/bitz.yaml", _root_yaml("platform", [("api", "apps/api")]))
         _member_tree(r, "api", "apps/api")
-        _write(r, ".spec/requirements/REQ-001.md", _req("REQ-001", requires=["REQ-999"] if self.bad_req_001 else None))
-        requires = ["api::REQ-100"] + (["REQ-001"] if self.direct_requires else [])
-        _write(r, ".spec/requirements/REQ-002.md", _req("REQ-002", requires=requires))
-        _write(r, "apps/api/.spec/requirements/REQ-100.md", _req("REQ-100", requires=["platform::REQ-001"]))
+        _write(r, ".spec/requirements/REQ-005.md", _req("REQ-005"))
+        _write(
+            r, ".spec/tasks/TASK-001.md",
+            _task("TASK-001", "REQ-005:AC-01", requires=["TASK-999"] if self.bad_task_001 else None, status="done"),
+        )
+        requires = ["api::TASK-100"] + (["TASK-001"] if self.direct_requires else [])
+        _write(r, ".spec/tasks/TASK-002.md", _task("TASK-002", "REQ-005:AC-01", requires=requires))
+        _write(
+            r, "apps/api/.spec/tasks/TASK-100.md",
+            _task("TASK-100", "platform::REQ-005:AC-01", requires=["platform::TASK-001"], status="done"),
+        )
 
     def test_a_document_reached_by_an_unqualified_and_a_qualified_reference_is_listed_once(self):
-        result, code = self.context("REQ-002")
-        self.assertEqual((result["status"], code), ("passed", 0))
+        result, code = self.context("TASK-002")
+        self.assertEqual((result["status"], code), ("passed", 0), result["diagnostics"])
         ids = self.doc_ids(result)
         self.assertEqual(len(ids), len(set(ids)), ids)
-        self.assertEqual(sorted(ids), ["api::REQ-100", "platform::REQ-001", "platform::REQ-002"])
-        self.assertEqual(result["resolution"]["documentCount"], 3)
+        self.assertEqual(sorted(ids), ["api::TASK-100", "platform::REQ-005", "platform::TASK-001", "platform::TASK-002"])
+        self.assertEqual(result["resolution"]["documentCount"], 4)
 
     def test_the_relations_of_a_document_reached_only_by_a_qualified_reference_are_checked(self):
-        # REQ-002が`api::REQ-100`だけを経由してREQ-001へ到達する（修飾のないキーでは到達しない）構成。
-        _write(self.root, ".spec/requirements/REQ-002.md", _req("REQ-002", requires=["api::REQ-100"]))
-        _write(self.root, ".spec/requirements/REQ-001.md", _req("REQ-001", requires=["REQ-999"]))
+        # TASK-002が`api::TASK-100`だけを経由してTASK-001へ到達する（修飾のないキーでは到達しない）構成。
+        _write(self.root, ".spec/tasks/TASK-002.md", _task("TASK-002", "REQ-005:AC-01", requires=["api::TASK-100"]))
+        _write(self.root, ".spec/tasks/TASK-001.md", _task("TASK-001", "REQ-005:AC-01", requires=["TASK-999"], status="done"))
         for purpose in ("interpret", "implement"):
             with self.subTest(purpose=purpose):
-                result, code = self.context("REQ-002", "--purpose", purpose)
+                result, code = self.context("TASK-002", "--purpose", purpose)
                 self.assertEqual((result["status"], code), ("failed", 1))
                 self.assertEqual(
                     [(d["code"], d["source"]["workspaceId"], d["source"]["path"], d.get("evidence")) for d in result["diagnostics"]],
-                    [("SPEC-RELATION-MISSING-001", "platform", ".spec/requirements/REQ-001.md", "REQ-999")],
+                    [("SPEC-RELATION-MISSING-001", "platform", ".spec/tasks/TASK-001.md", "TASK-999")],
                 )
 
     def test_output_is_independent_of_hash_seed(self):
-        outputs = {seed: _run_cli(self.root, seed, "context", "REQ-002") for seed in ("0", "1", "12345")}
+        outputs = {seed: _run_cli(self.root, seed, "context", "TASK-002") for seed in ("0", "1", "12345")}
         self.assertEqual(len(set(outputs.values())), 1, outputs)
 
 
@@ -657,10 +698,11 @@ class SupersededSummarySingleWorkspaceControlTests(_Base):
 
 
 class DeclaredEvidenceTests(_Base):
-    """C19: 他のメンバーの文書の`requires`の`CTX-RELATION-TYPE-001`の`evidence`は宣言どおりの綴りで返す。
+    """C19: 他のワークスペースの文書の`requires`の`CTX-RELATION-TYPE-001`の`evidence`は宣言どおりの綴りで返す。
 
-    `web`のREQ-100が`requires: [<declared>]`（`<declared>`は`ADR-001`または自ワークスペースを修飾した`web::ADR-001`）で、
-    状態が`proposed`のADRを指す。`platform`(作業)のREQ-001が`web::REQ-100`を`requires`する。
+    `platform`のREQ-100が`requires: [<declared>]`（`<declared>`は`ADR-001`または自ワークスペースを修飾した`platform::ADR-001`）で、
+    状態が`proposed`のADRを指す。メンバー`web`(作業)のREQ-001が`platform::REQ-100`を`requires`する（メンバーからルートワークスペースへの向き。
+    複合ワークスペース仕様 §4.2）。
     """
 
     declared = "ADR-001"
@@ -669,13 +711,13 @@ class DeclaredEvidenceTests(_Base):
         r = self.root
         _write(r, ".spec/bitz.yaml", _root_yaml("platform", [("web", "apps/web")]))
         _member_tree(r, "web", "apps/web")
-        _write(r, ".spec/requirements/REQ-001.md", _req("REQ-001", requires=["web::REQ-100"], covers_test=True))
-        _write(r, "tests/t.py", "x\n")
-        _write(r, "apps/web/.spec/requirements/REQ-100.md", _req("REQ-100", requires=[self.declared]))
-        _write(r, "apps/web/.spec/decisions/ADR-001.md", _adr("ADR-001", "proposed"))
+        _write(r, "apps/web/.spec/requirements/REQ-001.md", _req("REQ-001", requires=["platform::REQ-100"], covers_test=True))
+        _write(r, "apps/web/tests/t.py", "x\n")
+        _write(r, ".spec/requirements/REQ-100.md", _req("REQ-100", requires=[self.declared]))
+        _write(r, ".spec/decisions/ADR-001.md", _adr("ADR-001", "proposed"))
 
     def expected_diag(self) -> tuple:
-        return ("CTX-RELATION-TYPE-001", "web", ".spec/requirements/REQ-100.md", self.declared)
+        return ("CTX-RELATION-TYPE-001", "platform", ".spec/requirements/REQ-100.md", self.declared)
 
     def relation_diagnostics(self, diagnostics: list[dict]) -> list[tuple]:
         return [
@@ -687,23 +729,23 @@ class DeclaredEvidenceTests(_Base):
     def test_evidence_is_the_declared_spelling_for_every_purpose_and_for_verify(self):
         for purpose in ("interpret", "implement", "verify"):
             with self.subTest(purpose=purpose):
-                result, code = self.context("REQ-001", "--purpose", purpose)
+                result, code = self.context("web::REQ-001", "--purpose", purpose)
                 self.assertEqual((result["status"], code), ("failed", 1))
                 self.assertEqual(self.relation_diagnostics(result["diagnostics"]), [self.expected_diag()])
-        result, code = self.verify("REQ-001")
+        result, code = self.verify("web::REQ-001")
         self.assertEqual((result["status"], code), ("failed", 1))
         (target,) = result["targetResults"]
         self.assertEqual(self.relation_diagnostics(target["diagnostics"]), [self.expected_diag()])
 
 
 class DeclaredEvidenceQualifiedTests(DeclaredEvidenceTests):
-    """自ワークスペースを修飾して書いた`web::ADR-001`の修飾を失わない。"""
+    """自ワークスペースを修飾して書いた`platform::ADR-001`の修飾を失わない。"""
 
-    declared = "web::ADR-001"
+    declared = "platform::ADR-001"
 
 
 class InterpretAdrTests(_Base):
-    """D7: 目的`interpret`でも、他のメンバーの文書の`requires`が`accepted`でないADRを指すことを検出する。"""
+    """D7: 目的`interpret`でも、他のワークスペースの文書の`requires`が`accepted`でないADRを指すことを検出する。"""
 
     adr_status = "proposed"
 
@@ -711,36 +753,38 @@ class InterpretAdrTests(_Base):
         r = self.root
         _write(r, ".spec/bitz.yaml", _root_yaml("platform", [("web", "apps/web")]))
         _member_tree(r, "web", "apps/web")
-        _write(r, ".spec/requirements/REQ-001.md", _req("REQ-001", requires=["web::REQ-100", "ADR-900"]))
-        _write(r, ".spec/decisions/ADR-900.md", _adr("ADR-900", self.adr_status))
-        _write(r, "apps/web/.spec/requirements/REQ-100.md", _req("REQ-100", requires=["ADR-001"]))
-        _write(r, "apps/web/.spec/decisions/ADR-001.md", _adr("ADR-001", self.adr_status))
+        _write(r, "apps/web/.spec/requirements/REQ-001.md", _req("REQ-001", requires=["platform::REQ-100", "ADR-900"]))
+        _write(r, "apps/web/.spec/decisions/ADR-900.md", _adr("ADR-900", self.adr_status))
+        _write(r, ".spec/requirements/REQ-100.md", _req("REQ-100", requires=["ADR-001"]))
+        _write(r, ".spec/decisions/ADR-001.md", _adr("ADR-001", self.adr_status))
 
     def test_an_adr_that_is_not_accepted_is_detected_once_per_edge(self):
-        result, code = self.context("REQ-001", "--purpose", "interpret")
+        result, code = self.context("web::REQ-001", "--purpose", "interpret")
         self.assertEqual((result["status"], code), ("failed", 1))
-        # 起点ワークスペースの文書の辺(REQ-001 -> ADR-900)は関係の検査、他のメンバーの文書の辺(REQ-100 -> ADR-001)は展開が検出する。
+        # 起点ワークスペースの文書の辺(REQ-001 -> ADR-900)は関係の検査、他のワークスペースの文書の辺(REQ-100 -> ADR-001)は展開が検出する。
         self.assertEqual(
             sorted(
                 (d["code"], d["source"]["workspaceId"], d["source"]["path"], d.get("evidence")) for d in result["diagnostics"]
             ),
             [
-                ("CTX-RELATION-TYPE-001", "platform", ".spec/requirements/REQ-001.md", "ADR-900"),
-                ("CTX-RELATION-TYPE-001", "web", ".spec/requirements/REQ-100.md", "ADR-001"),
+                ("CTX-RELATION-TYPE-001", "platform", ".spec/requirements/REQ-100.md", "ADR-001"),
+                ("CTX-RELATION-TYPE-001", "web", ".spec/requirements/REQ-001.md", "ADR-900"),
             ],
         )
 
     def test_the_same_edge_is_detected_by_implement_and_verify(self):
-        interpret, _ = self.context("REQ-001", "--purpose", "interpret")
+        interpret, _ = self.context("web::REQ-001", "--purpose", "interpret")
         for purpose in ("implement", "verify"):
-            other, _code = self.context("REQ-001", "--purpose", purpose)
+            other, _code = self.context("web::REQ-001", "--purpose", purpose)
             self.assertEqual(
                 sorted((d["code"], d["source"]["path"], d.get("evidence")) for d in other["diagnostics"]),
                 sorted((d["code"], d["source"]["path"], d.get("evidence")) for d in interpret["diagnostics"]),
             )
 
     def test_output_is_independent_of_hash_seed(self):
-        outputs = {seed: _run_cli(self.root, seed, "context", "REQ-001", "--purpose", "interpret") for seed in ("0", "1", "12345")}
+        outputs = {
+            seed: _run_cli(self.root, seed, "context", "web::REQ-001", "--purpose", "interpret") for seed in ("0", "1", "12345")
+        }
         self.assertEqual(len(set(outputs.values())), 1, outputs)
 
 
@@ -750,13 +794,13 @@ class InterpretAdrAcceptedTests(InterpretAdrTests):
     adr_status = "accepted"
 
     def test_an_adr_that_is_not_accepted_is_detected_once_per_edge(self):
-        result, code = self.context("REQ-001", "--purpose", "interpret")
+        result, code = self.context("web::REQ-001", "--purpose", "interpret")
         self.assertEqual((result["status"], code), ("passed", 0))
         self.assertNotIn("CTX-RELATION-TYPE-001", self.codes(result))
 
     def test_the_same_edge_is_detected_by_implement_and_verify(self):
         for purpose in ("implement", "verify"):
-            result, _code = self.context("REQ-001", "--purpose", purpose)
+            result, _code = self.context("web::REQ-001", "--purpose", purpose)
             self.assertNotIn("CTX-RELATION-TYPE-001", self.codes(result))
 
 

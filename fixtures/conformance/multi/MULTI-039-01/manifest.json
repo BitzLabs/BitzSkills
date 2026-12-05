@@ -16,7 +16,7 @@
     "cwd": ".",
     "argv": [
       "verify",
-      "web::REQ-001",
+      "platform::REQ-001",
       "--format",
       "json"
     ],

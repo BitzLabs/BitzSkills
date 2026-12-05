@@ -1,0 +1,43 @@
+{
+  "schemaVersion": "1.0",
+  "operation": "verify",
+  "status": "failed",
+  "scope": "selected",
+  "workspace": {
+    "id": "web",
+    "path": "apps/web"
+  },
+  "targetResults": [
+    {
+      "target": "web::TECH-043",
+      "status": "failed",
+      "contextDigest": "sha256:0f38b6b46d526dae059275385ad34a042b57f41b28cf1655c6762acc43a5883d",
+      "statements": [
+        "web::TECH-043:C-01"
+      ],
+      "bindingRefs": [],
+      "diagnostics": [
+        {
+          "code": "SPEC-TEST-COVERAGE-001",
+          "severity": "error",
+          "resultStatus": "failed",
+          "summary": "フィールドcoversの参照先が存在しないか、対応できません",
+          "source": {
+            "kind": "file",
+            "workspaceId": "web",
+            "path": ".spec/technical/TECH-043.md",
+            "key": "tests[0].covers"
+          },
+          "evidence": "api::REQ-201:AC-99"
+        }
+      ]
+    }
+  ],
+  "revision": {
+    "commit": "0000000000000000000000000000000000000000",
+    "dirty": false
+  },
+  "commands": [],
+  "durationMs": 0,
+  "diagnostics": []
+}

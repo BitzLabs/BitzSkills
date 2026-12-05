@@ -210,12 +210,15 @@ class _MultiCorpus(_Base):
     """起点`platform::REQ-001`を、3つのワークスペースの文書が距離1と距離2で具体化する。
 
     ```
-    platform  REQ-001 (requires web::REQ-003)   REQ-002   TECH-005 (refines REQ-001:AC-01)   TECH-006 (refines REQ-002:AC-01)
+    platform  REQ-001 (requires REQ-004)   REQ-002   REQ-004   TECH-005 (refines REQ-001:AC-01)   TECH-006 (refines REQ-002:AC-01)
               TECH-002 (refines TECH-005:C-01)  TASK-001 (REQ-001・REQ-002と、platformの具体化の規範文をaddresses)
     api       TECH-010 (refines platform::REQ-001:AC-01)   TECH-011 (refines platform::REQ-002:AC-01)
-              TECH-020 (refines platform::TECH-005:C-01)   TASK-001 (api・webの具体化と、platformの2つのREQの規範文をaddresses)
-    web       REQ-003    TECH-010 (refines platform::REQ-001:AC-01)
+              TECH-020 (refines platform::TECH-005:C-01)   TASK-001 (apiの具体化と、platformの2つのREQの規範文をaddresses)
+    web       REQ-003    TECH-010 (refines platform::REQ-001:AC-01)   TASK-001 (webの具体化の規範文をaddresses)
     ```
+
+    ワークスペースをまたぐ参照は、メンバーからルートワークスペースへの向きに限る（複合ワークスペース仕様 §4.2）。ルートワークスペースの起点が
+    `requires`で到達する距離1のREQは、ルートワークスペース自身の`platform::REQ-004`にする。
 
     具体化の関係は規範文IDで宣言する。文書IDだけで`refines`した文書の規範文が対象規範文に入るかは、関係・トレースモデル §6.4の文面
     （「選択済みの文書または規範文を`refines`する」）からは決まらないので、この試験は扱わない（宣言をどちらの読みでも同じ結果になる形にそろえる）。
@@ -233,8 +236,9 @@ class _MultiCorpus(_Base):
         _write(r, "services/api/.spec/bitz.yaml", _single_yaml("api"))
         for base in (".", "apps/web", "services/api"):
             _write(r, f"{base}/tests/t.py", "def test_t():\n    assert True\n")
-        _write(r, ".spec/requirements/REQ-001.md", _req("REQ-001", requires=["web::REQ-003"], tested=with_tests))
+        _write(r, ".spec/requirements/REQ-001.md", _req("REQ-001", requires=["REQ-004"], tested=with_tests))
         _write(r, ".spec/requirements/REQ-002.md", _req("REQ-002", tested=with_tests))
+        _write(r, ".spec/requirements/REQ-004.md", _req("REQ-004", tested=with_tests))
         _write(r, ".spec/technical/TECH-005.md", _tech("TECH-005", "REQ-001:AC-01", tested=with_tests))
         _write(r, ".spec/technical/TECH-006.md", _tech("TECH-006", "REQ-002:AC-01", tested=with_tests))
         _write(r, ".spec/technical/TECH-002.md", _tech("TECH-002", "TECH-005:C-01", tested=with_tests))
@@ -252,7 +256,8 @@ class _MultiCorpus(_Base):
                 "REQ-001:AC-01", "REQ-002:AC-01", "TECH-005:C-01", "TECH-006:C-01", "TECH-002:C-01"]))
             _write(r, "services/api/.spec/tasks/TASK-001.md", _task("TASK-001", [
                 "platform::REQ-001:AC-01", "platform::REQ-002:AC-01", "TECH-010:C-01", "TECH-011:C-01",
-                "TECH-020:C-01", "web::TECH-010:C-01"]))
+                "TECH-020:C-01"]))
+            _write(r, "apps/web/.spec/tasks/TASK-001.md", _task("TASK-001", ["TECH-010:C-01"]))
 
     IMPLEMENT_TARGETS = [
         "platform::REQ-001:AC-01",
@@ -274,7 +279,7 @@ class MultiWorkspaceOrderTests(_MultiCorpus):
             [
                 "platform::REQ-001",
                 # 距離1: 種別REQ、種別TECH。種別TECHの3文書は出力のID（修飾ID）の辞書順。
-                "web::REQ-003",
+                "platform::REQ-004",
                 "api::TECH-010",
                 "platform::TECH-005",
                 "web::TECH-010",
@@ -297,8 +302,8 @@ class MultiWorkspaceOrderTests(_MultiCorpus):
     def test_documents_are_sorted_by_distance_then_kind_then_id(self):
         """出力の`documents`は、(距離, 種別の順REQ/TECH/ADR/TASK, 修飾ID)の昇順である（距離は`reachedBy`の辺から独立に数える）。"""
         distance = {
-            "platform::REQ-001": 0, "web::REQ-003": 1, "api::TECH-010": 1, "platform::TECH-005": 1, "web::TECH-010": 1,
-            "api::TECH-020": 2, "platform::TECH-002": 2, "api::TASK-001": 1, "platform::TASK-001": 1,
+            "platform::REQ-001": 0, "platform::REQ-004": 1, "api::TECH-010": 1, "platform::TECH-005": 1, "web::TECH-010": 1,
+            "api::TECH-020": 2, "platform::TECH-002": 2, "api::TASK-001": 1, "platform::TASK-001": 1, "web::TASK-001": 2,
         }
         for purpose in ("interpret", "implement"):
             with self.subTest(purpose=purpose):
@@ -315,10 +320,11 @@ class MultiWorkspaceOrderTests(_MultiCorpus):
             self.doc_ids(result),
             [
                 "platform::REQ-001",
-                "web::REQ-003",
+                "platform::REQ-004",
                 "api::TECH-010", "platform::TECH-005", "web::TECH-010",
                 "api::TASK-001", "platform::TASK-001",
-                "api::TECH-020", "platform::TECH-002",
+                # 距離2: `web::TASK-001`は距離1の`web::TECH-010`の規範文を`addresses`する。
+                "api::TECH-020", "platform::TECH-002", "web::TASK-001",
             ],
         )
 
@@ -350,8 +356,8 @@ class MultiWorkspaceOrderTests(_MultiCorpus):
         )
         must = result["coverage"]["must"]
         self.assertEqual(must["total"], self.IMPLEMENT_TARGETS)
-        # `web::REQ-003`は`requires`で到達しただけなので、規範文は対象規範文へ昇格しない（関係・トレースモデル §6.4の4.）。
-        self.assertNotIn("web::REQ-003:AC-01", must["total"])
+        # `platform::REQ-004`は`requires`で到達しただけなので、規範文は対象規範文へ昇格しない（関係・トレースモデル §6.4の4.）。
+        self.assertNotIn("platform::REQ-004:AC-01", must["total"])
         self.assertEqual(must["addressed"], self.IMPLEMENT_TARGETS)
         self.assertEqual(must["tested"], self.IMPLEMENT_TARGETS)
         self.assertEqual((must["unaddressed"], must["untested"]), ([], []))
@@ -380,7 +386,7 @@ class MultiWorkspaceOrderTests(_MultiCorpus):
             self.doc_ids(result),
             [
                 "platform::REQ-001", "platform::REQ-002",
-                "web::REQ-003",
+                "platform::REQ-004",
                 "api::TECH-010", "api::TECH-011", "platform::TECH-005", "platform::TECH-006", "web::TECH-010",
                 "api::TECH-020", "platform::TECH-002",
             ],
@@ -407,8 +413,8 @@ class MultiWorkspaceOrderTests(_MultiCorpus):
     # 並びの修正の前後で同じ値であること。独立の参照計算（fixtures/conformance/multi_closure_alias_fixtures.derived_material）が、
     # この入力の木構造から導いた正規JSONのsha256である（Coreの出力を写した値ではない）。
     DIGESTS = {
-        ("interpret",): "sha256:81b58c15fe2cfe50f50f0b7e9c3efcab4573d09b03a3993005be43ac970707be",
-        ("implement",): "sha256:d48ed4f528202f6440765b23ca30b8e3162e49f77ec461fa4debf43361c9c65c",
+        ("interpret",): "sha256:5515180f99327047f9e205b8e5707b655b888d693e44ccfe24df3ed7bdb41538",
+        ("implement",): "sha256:b2a126827242f36be1d3fc6e09071462ab0b0856d686b9e8c2291560f34d8ef6",
     }
 
     def test_context_digest_does_not_depend_on_the_presentation_order(self):
