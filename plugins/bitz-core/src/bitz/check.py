@@ -651,6 +651,7 @@ def _other_member_duplicate_diagnostics(
     *,
     start_ids: set[str],
     owning_ids: set[str] | None,
+    direction: multirelate.DirectionScope | None = None,
 ) -> list[dict]:
     """複合ワークスペース内の単独操作で、閉包を作るときに辿る他のメンバーの文書IDの重複を返す（関係・トレースモデル §5.1、確認事項C96）。
 
@@ -658,10 +659,12 @@ def _other_member_duplicate_diagnostics(
     その一覧の診断を返さない（到達した文書だけを検査する）ため、重複した文書は索引に入らず、閉包から黙って外れていた。辿るIDは、
     スコープごとの閉包を作る規則に問う。`selected`は明示対象の`TargetExpansion(root, interpret)`、`changed`は変更から選んだ所有文書の強い関係の閉包、
     `full`は作業ワークスペースのすべての文書の強い関係の閉包（`check` §3）。`related`の参照先と、閉包と無関係な重複は返さない。
+    向きに反すると判定したエッジの参照先は辿らない（複合ワークスペース仕様 §4.2の2026-12-05の追記。``direction``は`check`の範囲の向きの検査）。
     """
 
     tracker = dupclosure.tracker_for(
-        {workspace_id: catalog.entries, **{wid: cat.entries for wid, cat in member_catalogs.items()}}, workspace_id, True
+        {workspace_id: catalog.entries, **{wid: cat.entries for wid, cat in member_catalogs.items()}}, workspace_id, True,
+        direction=direction,
     )
     if tracker is None:
         return []
@@ -673,13 +676,14 @@ def _other_member_duplicate_diagnostics(
         )
         roots = [path_index.get(pathown.nfc(target), target) for target in parsed.positionals]
 
-        def closure_ids(idx: dict[str, DocEntry], stmt: dict[str, dict]) -> set[str]:
+        def closure_ids(idx: dict[str, DocEntry], stmt: dict[str, dict], variant_direction=None) -> set[str]:
             ids: set[str] = set()
+            closure = variant_direction.closure_index(idx) if variant_direction is not None else idx
             for target in parsed.positionals:
                 root_id = _resolve_target(target, idx, stmt, path_index, active_ws_id=workspace_id)
                 if root_id is None:
                     continue
-                expansion = targetexpand.target_expansion(root_id, "interpret", idx, stmt)
+                expansion = targetexpand.target_expansion(root_id, "interpret", closure, stmt)
                 if expansion is not None:
                     ids.update(expansion.traversed_documents)
             return ids
@@ -688,8 +692,9 @@ def _other_member_duplicate_diagnostics(
         starts = owning_ids if owning_ids is not None else start_ids
         roots = list(starts)
 
-        def closure_ids(idx: dict[str, DocEntry], stmt: dict[str, dict]) -> set[str]:
-            return starts | basecompare.strong_dependency_closure(starts, idx, normalize=normalize)
+        def closure_ids(idx: dict[str, DocEntry], stmt: dict[str, dict], variant_direction=None) -> set[str]:
+            closure = variant_direction.closure_index(idx) if variant_direction is not None else idx
+            return starts | basecompare.strong_dependency_closure(starts, closure, normalize=normalize)
 
     groups = [g for g in tracker.traversed(closure_ids, roots) if g.workspace_id != workspace_id]
     return tracker.diagnostics(groups)
@@ -1292,9 +1297,11 @@ def run(parsed: ParsedArgs, cwd: str, env: dict[str, str]) -> tuple[dict, int]:
                     # 強い関係の閉包は、向きに反するエッジ（`skip-edge`）の先を辿らない（複合ワークスペース仕様 §4.2）。`check`は
                     # 完全検査するすべての文書のすべてのエッジの向きを検査する。直接の逆参照は元の索引で求める。
                     root_ws_id: str | None = multi_pre.root_id
-                    closure_index = multirelate.direction_filtered_index(
-                        id_index, workspace_id, multi_pre.root_id, local_id_indices, local_stmt_indices, known_ws_ids
+                    direction: multirelate.DirectionScope | None = multirelate.DirectionScope(
+                        workspace_id, multi_pre.root_id, local_id_indices, local_stmt_indices, known_ws_ids,
+                        check_all=True,
                     )
+                    closure_index = direction.closure_index(id_index)
                 else:
                     id_index = relations_mod.build_id_index(catalog.entries)
                     statement_index = relations_mod.build_statement_index(catalog.entries)
@@ -1303,6 +1310,7 @@ def run(parsed: ParsedArgs, cwd: str, env: dict[str, str]) -> tuple[dict, int]:
                     known_ws_ids = {workspace_id}
                     area_roots = {}
                     root_ws_id = None
+                    direction = None
                     closure_index = id_index
                 # 作業ワークスペース自身の文書の索引（修飾の別名と他のメンバーの文書を含まない）。
                 # 基準版との比較・所有文書の逆索引は、作業ワークスペースの文書だけを対象にする。
@@ -1577,7 +1585,7 @@ def run(parsed: ParsedArgs, cwd: str, env: dict[str, str]) -> tuple[dict, int]:
                     diagnostics.extend(
                         _other_member_duplicate_diagnostics(
                             scope, parsed, workspace_id, catalog, member_catalogs, normalize,
-                            start_ids=set(active_index), owning_ids=changed_owning_ids,
+                            start_ids=set(active_index), owning_ids=changed_owning_ids, direction=direction,
                         )
                     )
                 diagnostics.extend(d.to_dict() for d in relation_diags)

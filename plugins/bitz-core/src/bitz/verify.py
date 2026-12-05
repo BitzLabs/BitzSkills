@@ -18,7 +18,6 @@ from __future__ import annotations
 
 import os
 import time
-from dataclasses import dataclass
 
 from . import activews
 from . import config as config_mod
@@ -570,35 +569,16 @@ def _compute_verify_digest(
     return digest_mod.compute_digest(digest_materials)
 
 
-@dataclass
-class _Direction:
-    """複合ワークスペースの横断する参照の向き（複合ワークスペース仕様 §4.2、ADR-073）の検査の材料（作業ワークスペースごと）。"""
-
-    root_ws_id: str
-    #: 向きに反するエッジ（起点ワークスペースの文書のすべてのエッジと、他のワークスペースの文書の`requires`）を除いた、閉包を作る索引。
-    closure_index: dict[str, DocEntry]
-    #: 関係の検査が見ない閉包の文書の`requires`の向きの違反を返す関数（`targetexpand.target_expansion`の``extra_relation_errors``）。
-    extra_relation_errors: object
-
-
 def _direction_for(
     workspace_id: str,
     root_ws_id: str,
-    id_index: dict[str, DocEntry],
     local_id_indices: dict[str, dict[str, DocEntry]],
     local_stmt_indices: dict[str, dict[str, dict]],
     known_ws_ids: set[str],
-) -> _Direction:
-    return _Direction(
-        root_ws_id=root_ws_id,
-        closure_index=multirelate.direction_filtered_index(
-            id_index, workspace_id, root_ws_id, local_id_indices, local_stmt_indices, known_ws_ids,
-            direction_checked=multirelate.direction_checked_for(workspace_id),
-        ),
-        extra_relation_errors=multirelate.requires_direction_errors(
-            workspace_id, root_ws_id, local_id_indices, local_stmt_indices, known_ws_ids
-        ),
-    )
+) -> multirelate.DirectionScope:
+    """作業ワークスペースの、横断する参照の向き（複合ワークスペース仕様 §4.2、ADR-073）の検査。"""
+
+    return multirelate.DirectionScope(workspace_id, root_ws_id, local_id_indices, local_stmt_indices, known_ws_ids)
 
 
 def _expand_argv(
@@ -651,7 +631,7 @@ def _process_single_target(
     config_for,
     cycle_diagnostics_for=None,
     duplicates: dupclosure.DuplicateTracker | None = None,
-    direction: "_Direction | None" = None,
+    direction: multirelate.DirectionScope | None = None,
 ) -> tuple[dict, list[tuple[str, str, str, str, str, int]]]:
     """1つの検証対象を解決する。``(entry_out, needed_pairs)``を返す。
 
@@ -697,10 +677,10 @@ def _process_single_target(
     if root_id is None:
         return _root_missing()
 
-    closure_index = direction.closure_index if direction is not None else id_index
+    closure_index = direction.closure_index(id_index) if direction is not None else id_index
     expansion = targetexpand.target_expansion(
-        root_id, "verify", closure_index, statement_index, active_ws_id=workspace_id if multi_active else None,
-        extra_relation_errors=direction.extra_relation_errors if direction is not None else None,
+        root_id, "verify", id_index, statement_index, active_ws_id=workspace_id if multi_active else None,
+        direction=direction,
     )
     if expansion is None:
         return _root_missing()
@@ -1412,13 +1392,13 @@ def run(parsed: ParsedArgs, cwd: str, env: dict[str, str]) -> tuple[dict, int]:
         else None
     )
     direction = (
-        _direction_for(workspace_id, multi_pre.root_id, id_index, local_id_indices, local_stmt_indices, known_ws_ids)
+        _direction_for(workspace_id, multi_pre.root_id, local_id_indices, local_stmt_indices, known_ws_ids)
         if multi_active and multi_pre is not None
         else None
     )
     entries_by_ws_single = {workspace_id: catalog.entries, **{wid: cat.entries for wid, cat in member_catalogs.items()}}
     # 閉包を作るときに辿る文書IDの重複を、当該の検証対象へ返す（関係・トレースモデル §5.1、確認事項C96）。重複がなければ`None`。
-    duplicates = dupclosure.tracker_for(entries_by_ws_single, workspace_id, multi_active)
+    duplicates = dupclosure.tracker_for(entries_by_ws_single, workspace_id, multi_active, direction=direction)
     test_check = _make_test_checker(
         multi_active=multi_active, ws_root_by_id=ws_root_by_id,
         entries_by_ws=entries_by_ws_single,
@@ -1609,9 +1589,9 @@ def _run_all_workspaces_members(
             originals=test_check_originals, area_roots=test_check_area_roots, resolvers=test_check_resolvers,
             root_ws_id=pre.root_id,
         )
-        direction = _direction_for(wid, pre.root_id, id_index, local_id_indices, local_stmt_indices, known_ws_ids)
+        direction = _direction_for(wid, pre.root_id, local_id_indices, local_stmt_indices, known_ws_ids)
         # 閉包を作るときに辿る文書IDの重複（作業ワークスペースごとに到達し得る範囲が違う）。重複がなければ`None`。
-        duplicates = dupclosure.tracker_for(entries_by_ws, wid, True)
+        duplicates = dupclosure.tracker_for(entries_by_ws, wid, True, direction=direction)
         default_roots = _default_roots_all(catalog.entries, local_id_indices[wid])
         if not default_roots:
             per_ws_extra_diags[wid].append(
