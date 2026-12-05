@@ -608,6 +608,263 @@ class RootTaskRequiresTests(_Repo):
         )
 
 
+def _doc(kind: str, doc_id: str, status: str = "approved", **relations: list[str]) -> str:
+    """REQ（`MUST`1件）、TECH、TASKの文書。"""
+
+    front = f"---\nid: {doc_id}\ntitle: {kind}\nstatus: {status}\n" + _relations(**relations)
+    if kind == "REQ":
+        return _req(doc_id).replace("status: approved\n", f"status: {status}\n" + _relations(**relations), 1)
+    if kind == "TASK":
+        return f"{front}---\n\n# {doc_id} TASK\n\n## Objective\n\n目的。\n"
+    return f"{front}---\n\n# {doc_id} TECH\n\n## Context\n\n本文。\n"
+
+
+class _ThreeWorkspaces(_Repo):
+    """ルート`platform`、メンバー`web`（`apps/web`）・`api`（`services/api`）。操作は`apps/web`で実行する（作業ワークスペース`web`）。"""
+
+    def files(self) -> dict[str, str]:
+        raise NotImplementedError
+
+    def _run(self, module, name, argv):
+        return module.run(parse_argv([name, *argv, "--format", "json"]), str(self.root / "apps/web"), dict(os.environ))
+
+    def run_cli(self, seed: str, *argv: str) -> str:
+        proc = subprocess.run(
+            [sys.executable, "-m", "bitz.cli", *argv, "--format", "json"], cwd=self.root / "apps/web",
+            env={**os.environ, "PYTHONHASHSEED": seed, "PYTHONPATH": os.pathsep.join(sys.path)},
+            capture_output=True, text=True,
+        )
+        return json.dumps([proc.returncode, _without_durations(json.loads(proc.stdout))], ensure_ascii=False)
+
+    def build(self) -> None:
+        r = self.root
+        _write(r, ".spec/bitz.yaml", CONFIG + "workspace:\n  id: platform\nmultiWorkspace:\n  members:\n"
+               "    - id: web\n      path: apps/web\n    - id: api\n      path: services/api\n" + VERIFY)
+        _write(r, "apps/web/.spec/bitz.yaml", CONFIG + "workspace:\n  id: web\n" + VERIFY)
+        _write(r, "services/api/.spec/bitz.yaml", CONFIG + "workspace:\n  id: api\n" + VERIFY)
+        for base in ("", "apps/web/", "services/api/"):
+            _write(r, f"{base}tests/t.py", "x\n")
+        for rel, content in self.files().items():
+            _write(r, rel, content)
+
+
+class DownwardRefinesTests(_ThreeWorkspaces):
+    """下方向の具体化の向き（§4.2の2026-12-05の追記）。起点ワークスペースの文書が閉包の文書（またはその規範文）を向きに反して
+    `refines`すると、その`refines`に`SPEC-MULTI-DIRECTION-001`を返し、その文書を閉包に含めない。
+
+    ```
+    api::TECH-002 -refines-> web::REQ-001          他のワークスペースの文書の`refines`は検査せずに辿る（Sに入る）
+    web::TECH-003 -refines-> api::TECH-002         向きに反する下方向の具体化（返す）
+    web::TECH-004 -refines-> api::REQ-900          閉包の外の文書への違反（返さない）
+    web::TECH-008（draft）-refines-> api::TECH-002   interpretだけ`advisory`で辿るはずの違反
+    web::TECH-009 -refines-> REQ-001, api::TECH-002 別のエッジで閉包に入る文書（関係の検査が1件だけ返す）
+    api::REQ-006 -refines-> web::REQ-005:AC-01；web::TECH-007 -refines-> api::REQ-006:AC-01（規範文の具体化）
+    ```
+    """
+
+    def files(self) -> dict[str, str]:
+        web, api = "apps/web/.spec", "services/api/.spec"
+        return {
+            f"{web}/requirements/REQ-001.md": _req("REQ-001", tested=True),
+            f"{api}/technical/TECH-002.md": _doc("TECH", "TECH-002", refines=["web::REQ-001"]),
+            f"{web}/technical/TECH-003.md": _doc("TECH", "TECH-003", refines=["api::TECH-002"]),
+            f"{web}/technical/TECH-004.md": _doc("TECH", "TECH-004", refines=["api::REQ-900"]),
+            f"{api}/requirements/REQ-900.md": _req("REQ-900"),
+            f"{web}/technical/TECH-008.md": _doc("TECH", "TECH-008", "draft", refines=["api::TECH-002"]),
+            f"{web}/technical/TECH-009.md": _doc("TECH", "TECH-009", refines=["REQ-001", "api::TECH-002"]),
+            f"{web}/requirements/REQ-005.md": _req("REQ-005", tested=True),
+            f"{api}/requirements/REQ-006.md": _doc("REQ", "REQ-006", refines=["web::REQ-005:AC-01"]),
+            f"{web}/technical/TECH-007.md": _doc("TECH", "TECH-007", refines=["api::REQ-006:AC-01"]),
+        }
+
+    def _row(self, doc: str, evidence: str):
+        return ("SPEC-MULTI-DIRECTION-001", "web", f".spec/technical/{doc}.md", "relations.refines", evidence)
+
+    def test_interpret_reports_the_downward_refines_including_draft(self):
+        result, code = self.context("REQ-001", "--purpose", "interpret")
+        self.assertEqual((result["status"], code), ("failed", 1))
+        self.assertEqual(self.rows(result["diagnostics"]), [
+            self._row("TECH-003", "api::TECH-002"),
+            self._row("TECH-008", "api::TECH-002"),
+            self._row("TECH-009", "api::TECH-002"),
+        ])
+        self.assertEqual(result["resolution"]["unresolvedStrongRelations"], 3)
+        self.assertIsNone(result["contextDigest"])
+        for d in result["diagnostics"]:
+            self.assertEqual(d["summary"], "メンバーから別のメンバーapiへの関係型refinesは許可されません")
+            self.assertEqual(d["suggestedAction"], SUGGESTED)
+
+    def test_implement_does_not_follow_a_draft(self):
+        result, code = self.context("REQ-001", "--purpose", "implement")
+        self.assertEqual((result["status"], code), ("failed", 1))
+        self.assertEqual(self.rows(result["diagnostics"]), [
+            self._row("TECH-003", "api::TECH-002"), self._row("TECH-009", "api::TECH-002"),
+        ])
+
+    def test_multiple_roots_report_each_edge_once(self):
+        result, _code = self.context("REQ-001", "REQ-001:AC-01", "--purpose", "implement")
+        self.assertEqual(self.rows(result["diagnostics"]), [
+            self._row("TECH-003", "api::TECH-002"), self._row("TECH-009", "api::TECH-002"),
+        ])
+
+    def test_verify_reports_the_downward_refines_and_starts_no_test(self):
+        result, code = self.verify("REQ-001")
+        self.assertEqual((result["status"], code), ("failed", 1))
+        target = result["targetResults"][0]
+        self.assertEqual(self.rows(target["diagnostics"]), [
+            self._row("TECH-003", "api::TECH-002"), self._row("TECH-009", "api::TECH-002"),
+        ])
+        self.assertIsNone(target["contextDigest"])
+        self.assertEqual(result["commands"], [])
+
+    def test_statement_refinement(self):
+        expected = [self._row("TECH-007", "api::REQ-006:AC-01")]
+        result, code = self.context("REQ-005", "--purpose", "implement")
+        self.assertEqual((result["status"], code), ("failed", 1))
+        self.assertEqual(self.rows(result["diagnostics"]), expected)
+        result, code = self.verify("REQ-005:AC-01")
+        self.assertEqual(self.rows(result["targetResults"][0]["diagnostics"]), expected)
+
+    def test_a_violation_outside_the_closure_is_not_reported(self):
+        result, code = self.context("REQ-005", "--purpose", "interpret")
+        self.assertNotIn("TECH-004", json.dumps(result["diagnostics"]))
+        # 修飾した起点は、その文書のワークスペース（api）を起点ワークスペースにする。webの文書TECH-004の`refines`は
+        # 他のワークスペースの文書の`refines`なので検査せず、従来どおり辿る。
+        result, code = self.context("api::REQ-900", "--purpose", "interpret")
+        self.assertEqual((result["status"], code), ("passed", 0), result["diagnostics"])
+        self.assertEqual([d["id"] for d in result["documents"]], ["api::REQ-900", "web::TECH-004"])
+
+    def test_check_cuts_the_chain_at_the_first_violation(self):
+        # `check`はすべてのエッジを検査するので、api::REQ-006の`refines`も向きに反し、api::REQ-006は閉包に入らない
+        # （直接の逆参照として完全検査し、その違反を返す）。web::TECH-007は閉包の文書を具体化しないので返さない。
+        result, code = self.check("REQ-005")
+        self.assertEqual((result["status"], code), ("failed", 1))
+        self.assertEqual(
+            self.rows(result["diagnostics"]),
+            [("SPEC-MULTI-DIRECTION-001", "api", ".spec/requirements/REQ-006.md", "relations.refines", "web::REQ-005:AC-01")],
+        )
+
+    def test_output_is_independent_of_hash_seed(self):
+        for argv in (("context", "web::REQ-001"), ("verify", "web::REQ-001"), ("verify", "--all-workspaces")):
+            with self.subTest(argv=argv):
+                outputs = {seed: self.run_cli(seed, *argv) for seed in ("0", "1", "4242")}
+                self.assertEqual(len(set(outputs.values())), 1, outputs)
+
+
+class VerifyTaskRequiresScopeTests(_ThreeWorkspaces):
+    """`verify`の起点のTASKの`requires`で着き、コンテキストへ含めない文書は、起点ワークスペースの文書でも`requires`だけの向きを
+    検査し、ほかのエッジは辿る（§4.2の2026-12-05の追記、指摘1）。
+
+    ```
+    web::TASK-001（open）-requires-> TASK-002（done）-addresses-> api::REQ-900:AC-01（draft）  辿って適用可能性を検査する
+    web::TASK-010（open）-requires-> TASK-011（done）-requires-> api::TASK-012                 `requires`は検査する
+    web::TASK-020（open）-requires-> TASK-021（done）-addresses-> api::REQ-901:AC-01（approved）対照
+    ```
+    """
+
+    def files(self) -> dict[str, str]:
+        web, api = "apps/web/.spec", "services/api/.spec"
+        return {
+            f"{web}/requirements/REQ-001.md": _req("REQ-001", tested=True),
+            f"{web}/tasks/TASK-001.md": _doc("TASK", "TASK-001", "open", addresses=["REQ-001:AC-01"], requires=["TASK-002"]),
+            f"{web}/tasks/TASK-002.md": _doc("TASK", "TASK-002", "done", addresses=["api::REQ-900:AC-01"]),
+            f"{api}/requirements/REQ-900.md": _doc("REQ", "REQ-900", "draft"),
+            f"{web}/tasks/TASK-010.md": _doc("TASK", "TASK-010", "open", addresses=["REQ-001:AC-01"], requires=["TASK-011"]),
+            f"{web}/tasks/TASK-011.md": _doc("TASK", "TASK-011", "done", requires=["api::TASK-012"]),
+            f"{api}/tasks/TASK-012.md": _doc("TASK", "TASK-012", "done", addresses=["REQ-901:AC-01"]),
+            f"{api}/requirements/REQ-901.md": _req("REQ-901"),
+            f"{web}/tasks/TASK-020.md": _doc("TASK", "TASK-020", "open", addresses=["REQ-001:AC-01"], requires=["TASK-021"]),
+            f"{web}/tasks/TASK-021.md": _doc("TASK", "TASK-021", "done", addresses=["api::REQ-901:AC-01"]),
+        }
+
+    def test_other_edges_are_followed_and_checked_for_applicability(self):
+        expected = [("CTX-STATE-001", "api", ".spec/requirements/REQ-900.md", None, None)]
+        result, code = self.verify("TASK-001")
+        self.assertEqual((result["status"], code), ("blocked", 2))
+        self.assertEqual(self.rows(result["targetResults"][0]["diagnostics"]), expected)
+        result, code = self.context("TASK-001", "--purpose", "verify")
+        self.assertEqual((result["status"], code), ("blocked", 2))
+        self.assertEqual(self.rows(result["diagnostics"]), expected)
+        self.assertEqual(result["resolution"]["unresolvedStrongRelations"], 0)
+
+    def test_requires_is_still_checked(self):
+        result, code = self.verify("TASK-010")
+        self.assertEqual((result["status"], code), ("failed", 1))
+        self.assertEqual(
+            self.rows(result["targetResults"][0]["diagnostics"]),
+            [("SPEC-MULTI-DIRECTION-001", "web", ".spec/tasks/TASK-011.md", "relations.requires", "api::TASK-012")],
+        )
+
+    def test_an_unchecked_violation_alone_passes(self):
+        result, code = self.verify("TASK-020")
+        self.assertEqual((result["status"], code), ("passed", 0), result)
+
+    def test_implement_keeps_checking_every_edge_of_the_context(self):
+        # `implement`では起点の`requires`の範囲もコンテキストに入るので、TASK-002の`addresses`を検査する。
+        result, code = self.context("TASK-001", "--purpose", "implement")
+        self.assertEqual((result["status"], code), ("failed", 1))
+        self.assertEqual(
+            self.rows(result["diagnostics"]),
+            [("SPEC-MULTI-DIRECTION-001", "web", ".spec/tasks/TASK-002.md", "relations.addresses", "api::REQ-900:AC-01")],
+        )
+
+
+class DuplicateBeyondViolationTests(_ThreeWorkspaces):
+    """向きに反すると判定したエッジの参照先は、文書IDの重複を返す範囲に含めない（§4.2の2026-12-05の追記、指摘2）。
+
+    ```
+    web::REQ-001 -refines-> api::REQ-500 -requires-> api::TECH-600（2ファイル）   重複を返さない
+    web::REQ-002 -requires-> platform::REQ-700 -requires-> TECH-800（2ファイル）   対照（返す）
+    ```
+    """
+
+    def files(self) -> dict[str, str]:
+        web, api = "apps/web/.spec", "services/api/.spec"
+        return {
+            f"{web}/requirements/REQ-001.md": _req("REQ-001", refines=["api::REQ-500"]),
+            f"{api}/requirements/REQ-500.md": _req("REQ-500", requires=["TECH-600"]),
+            f"{api}/technical/TECH-600.md": _doc("TECH", "TECH-600"),
+            f"{api}/technical/TECH-600-copy.md": _doc("TECH", "TECH-600"),
+            f"{web}/requirements/REQ-002.md": _req("REQ-002", requires=["platform::REQ-700"]),
+            ".spec/requirements/REQ-700.md": _req("REQ-700", requires=["TECH-800"]),
+            ".spec/technical/TECH-800.md": _doc("TECH", "TECH-800"),
+            ".spec/technical/TECH-800-copy.md": _doc("TECH", "TECH-800"),
+        }
+
+    def test_context_and_check_do_not_report_a_duplicate_beyond_a_violation(self):
+        expected = [("SPEC-MULTI-DIRECTION-001", "web", ".spec/requirements/REQ-001.md", "relations.refines", "api::REQ-500")]
+        result, code = self.context("REQ-001", "--purpose", "interpret")
+        self.assertEqual((result["status"], code), ("failed", 1))
+        self.assertEqual(self.rows(result["diagnostics"]), expected)
+        result, code = self.check("REQ-001")
+        self.assertEqual(self.rows(result["diagnostics"]), expected)
+        self.assertEqual(result["checkedDocumentCount"], 1)
+
+    def test_a_duplicate_on_an_allowed_path_is_reported(self):
+        for argv in (("context", "REQ-002", "--purpose", "interpret"), ("check", "REQ-002")):
+            with self.subTest(argv=argv):
+                result, code = getattr(self, argv[0])(*argv[1:])
+                self.assertIn(
+                    ("SPEC-ID-DUPLICATE-001", "platform"),
+                    [(d["code"], d["source"]["workspaceId"]) for d in result["diagnostics"]],
+                )
+
+    def test_tracker_without_direction_still_follows_every_edge(self):
+        # 向きの検査を渡さない追跡（単一ワークスペースと同じ経路）は、従来どおりすべてのエッジを辿る。
+        from bitz import dupclosure, document as document_mod
+
+        entries_by_ws = {}
+        for ws, base in (("web", "apps/web"), ("api", "services/api"), (ROOT, ".")):
+            entries_by_ws[ws] = document_mod.build_catalog(str(self.root / base), ws).entries
+        tracker = dupclosure.tracker_for(entries_by_ws, "web", True)
+        self.assertEqual(
+            [(g.workspace_id, g.doc_id) for g in tracker.traversed_by_roots(["REQ-001"], "interpret")], [("api", "TECH-600")]
+        )
+        scope = multirelate.DirectionScope("web", ROOT, *multirelate.merge_indices("web", entries_by_ws)[2:])
+        tracker = dupclosure.tracker_for(entries_by_ws, "web", True, direction=scope)
+        self.assertEqual(tracker.traversed_by_roots(["REQ-001"], "interpret"), [])
+
+
 class SingleWorkspaceIsUnaffectedTests(_Repo):
     """単一ワークスペースでは向きを検査せず、向きの検査の関数を呼ばない。"""
 
@@ -625,6 +882,7 @@ class SingleWorkspaceIsUnaffectedTests(_Repo):
 
         with mock.patch.object(multirelate, "direction_filtered_index", forbidden), \
                 mock.patch.object(multirelate, "requires_direction_errors", forbidden), \
+                mock.patch.object(multirelate, "DirectionScope", forbidden), \
                 mock.patch.object(multirelate, "direction_violates", forbidden), \
                 mock.patch.object(multirelate, "covers_direction_violates", forbidden):
             result, code = self.context("REQ-001", "--purpose", "implement")
