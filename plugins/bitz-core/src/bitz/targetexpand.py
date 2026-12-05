@@ -488,6 +488,7 @@ def target_expansion(
 
     blocked_views: dict[str, tuple[DocEntry, list[tuple[str, str]]]] = {}
     check_only_index = None
+    raw_index = id_index
     if direction is not None:
         raw_index = id_index
         id_index = direction.closure_index(raw_index)
@@ -558,6 +559,30 @@ def target_expansion(
                     found.append(direction.refines_error(cand_id, ref, target_ws_id))
         return found
 
+    def _blocked_supersedes_errors(closure_ids) -> list[dict]:
+        """閉包の文書を向きに反して`supersedes`する起点ワークスペースの文書の`SPEC-MULTI-DIRECTION-001`（置換の後継を逆向きに探す参照。
+        複合ワークスペース仕様 §4.2の2026-12-05の追記）。その文書が閉包の外にあっても返す。
+
+        ``closure_ids``はコンテキストの文書と、コンテキストへ含めない閉包の文書（``check_only``）。宣言した文書がコンテキストにあれば呼び出し側の
+        関係の検査が同じ違反を返し、``check_only``なら`supersedes`の向きを検査しないので、どちらも除く。
+        """
+
+        if direction is None:
+            return []
+        violations = direction.blocked_supersedes(raw_index)
+        if not violations:
+            return []
+        targets = {id(id_index[d]) for d in closure_ids if d in id_index}
+        found: list[dict] = []
+        for cand_id in sorted(violations):
+            if id(id_index.get(cand_id)) in targets:
+                continue
+            for ref, target_ws_id in violations[cand_id][1]:
+                owner = _owner(ref)
+                if owner is not None and id(id_index.get(owner)) in targets:
+                    found.append(direction.refines_error(cand_id, ref, target_ws_id, "supersedes"))
+        return found
+
     def _adr_type_errors(context_ids: list[str], extra_ids: set[str]) -> list[dict]:
         """呼び出し側の関係の検査が見ない文書の`requires`のうち、状態が`accepted`でないADRを指すものを返す（全目的で共通）。
 
@@ -612,6 +637,7 @@ def target_expansion(
                 ]
                 result.errors += _adr_type_errors(context_order, set(context_order))
                 result.errors += _blocked_refines_errors(context_order)
+                result.errors += _blocked_supersedes_errors(context_order)
                 return result
             if len(successors) == 1:
                 successor_id = successors[0]
@@ -628,7 +654,11 @@ def target_expansion(
                 result.context_documents = sorted(set(context_order))
                 result.document_edges = edges
                 result.document_distance = distance
-        result.errors = _adr_type_errors(context_order, set(context_order)) + _blocked_refines_errors(context_order)
+        result.errors = (
+            _adr_type_errors(context_order, set(context_order))
+            + _blocked_refines_errors(context_order)
+            + _blocked_supersedes_errors(context_order)
+        )
         result.traversed_documents = sorted(
             set(result.context_documents) | _superseded_documents(result.context_documents, id_index, statement_index)
         )
@@ -897,6 +927,7 @@ def target_expansion(
     extra = set(context_order) | check_only
     errors.extend(_adr_type_errors(context_order, extra))
     errors.extend(_blocked_refines_errors(context_order))
+    errors.extend(_blocked_supersedes_errors(set(context_order) | check_only))
     result.errors = errors
     result.traversed_documents = sorted(extra | successor_ids | _superseded_documents(extra, state_index, statement_index))
     result.check_only = set(check_only)

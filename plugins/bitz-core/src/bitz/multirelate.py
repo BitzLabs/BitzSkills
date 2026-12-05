@@ -1008,6 +1008,14 @@ class DirectionScope:
         """起点ワークスペースの文書（修飾のないキー）のうち、向きに反する`refines`を持つものを
         ``キー -> (向きに反する`refines`だけを宣言したビュー, [(宣言どおりの参照, 参照先のワークスペースID), ...])``で返す。"""
 
+        return self._blocked(id_index, "refines")
+
+    def blocked_supersedes(self, id_index: dict[str, DocEntry]) -> dict[str, tuple[DocEntry, list[tuple[str, str]]]]:
+        """起点ワークスペースの文書のうち、向きに反する`supersedes`（置換の後継を逆向きに探す参照）を持つもの。形は :meth:`blocked_refines` と同じ。"""
+
+        return self._blocked(id_index, "supersedes")
+
+    def _blocked(self, id_index: dict[str, DocEntry], relation: str) -> dict[str, tuple[DocEntry, list[tuple[str, str]]]]:
         def build() -> dict[str, tuple[DocEntry, list[tuple[str, str]]]]:
             out: dict[str, tuple[DocEntry, list[tuple[str, str]]]] = {}
             for key, entry in id_index.items():
@@ -1017,34 +1025,35 @@ class DirectionScope:
                 relations_raw = fm.get("relations") if isinstance(fm, dict) else None
                 if not isinstance(relations_raw, dict):
                     continue
-                refs = relations_raw.get("refines")
+                refs = relations_raw.get(relation)
                 if not isinstance(refs, list) or not refs:
                     continue
                 violating = _violating_refs(
-                    entry, self.active_ws_id, "refines", refs, self.root_ws_id,
+                    entry, self.active_ws_id, relation, refs, self.root_ws_id,
                     self.local_id_indices, self.local_stmt_indices, self.known_ws_ids,
                 )
                 if not violating:
                     continue
                 kept = [(refs[idx], target_ws_id) for idx, target_ws_id in violating]
                 new_fm = dict(fm)
-                new_fm["relations"] = {"refines": [ref for ref, _ws in kept]}
+                new_fm["relations"] = {relation: [ref for ref, _ws in kept]}
                 out[key] = (replace(entry, frontmatter=new_fm, declared_requires=None), kept)
             return out
 
-        return self._cached("blocked", id_index, build)
+        return self._cached(f"blocked-{relation}", id_index, build)
 
-    def refines_error(self, doc_key: str, ref: str, target_ws_id: str) -> dict:
-        """下方向の具体化で辿らない、向きに反する`refines`の誤り（`targetexpand`の展開の誤りの形）。"""
+    def refines_error(self, doc_key: str, ref: str, target_ws_id: str, relation: str = "refines") -> dict:
+        """閉包の外の起点ワークスペースの文書の、辿らない向きに反する`refines`（下方向の具体化）または`supersedes`（置換の後継を
+        逆向きに探す参照）の誤り（`targetexpand`の展開の誤りの形）。"""
 
         return {
             "code": "SPEC-MULTI-DIRECTION-001",
             "severity": "error",
             "resultStatus": "failed",
-            "summary": messages.multi_direction_relation(self.active_ws_id == self.root_ws_id, target_ws_id, "refines"),
+            "summary": messages.multi_direction_relation(self.active_ws_id == self.root_ws_id, target_ws_id, relation),
             "suggestedAction": messages.MULTI_DIRECTION_SUGGESTED_ACTION,
             "doc_id": doc_key,
-            "key": "relations.refines",
+            "key": f"relations.{relation}",
             "evidence": ref,
         }
 
