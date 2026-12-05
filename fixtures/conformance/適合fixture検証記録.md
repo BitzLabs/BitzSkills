@@ -2559,3 +2559,20 @@ commit `68cf9c164800cfdb237634b2020291232875d659`に対して`uv run fixtures/ce
 |---|---|
 | 監査 | 1つ目のReport SHA-256は`b51d571a44ab1e699990ed7ab06cae61b278c4617f3437229c6ea9289a423f2d`、2つ目は`aa64e2053f5653e05808cae96aa3a09476f01e180d5cdd684a2e10c3fa9f7618`（自己試験の項目だけが異なる。ADR-077）。Stepの件数は89／157／230／162／366（重複を除いて998件）、手動の一覧は28件 |
 | 実行環境 | CPython 3.13.18、uv 0.11.32（x86_64-unknown-linux-gnu）、git 2.43.0、Linux x86_64 |
+
+## 2026-12-05: 横断する参照の向き（ADR-073）のfixtureを加えた後のGate Aの再認定
+
+[ADR-073](../../docs/02.設計書/10_決定記録/ADR-073_複合ワークスペースの横断する参照をメンバーからルートへの向きに限る.md)と、その後続で決めた細部（複合ワークスペース仕様 §4.2、2026-11-29と2026-12-05のユーザーの決定）のとおり、
+メンバーの強い関係と`tests[].covers`はそのメンバーとルートワークスペースだけを参照でき、ルートワークスペースはTASKの`requires`でだけメンバーのTASKを参照できる。
+向きに反する参照は`SPEC-MULTI-DIRECTION-001`（`MULTI-DIRECTION`、`MULTI-DIRECTION-COVERS`、`MULTI-DIRECTION-COVERS-VERIFY`）とする。
+
+`MULTI-076-01`〜`44`の44件を加えた（生成スクリプト`multi_direction_fixtures.py`）。既存の複合ワークスペースのfixture約50件は、目的に応じて入力の参照先を
+ルートワークスペースへ移した。期待値の訂正と緩和（`MULTI-012`、`MULTI-038-07`〜`09`、`MULTI-039-02`、`MULTI-063-02`ほか）は、ユーザーの承認を得た
+（`multi/複合ワークスペースの横断する参照の向きのレビュー記録.md`）。診断レジストリは133条件になった。`RELATION-CYCLE`の条件に`supersedes`の循環を含めた（`75e80cad`）。
+
+commit `41b602d0c23674781b68bb31a337df8e78bcba96`に対して`uv run fixtures/certify_gate_a.py`を実行し、`gateA: "Allowed"`、エラー0件を得た（秒は記録していない）。
+
+| 項目 | 結果 |
+|---|---|
+| 監査 | 1つ目のReport SHA-256は`440ed92718720c615742447c869b27ff5e478b8f18b396384c0d0b5dbefd37bd`、2つ目は`e5e8b454a93b672ce492caee5e6b28179fb9f130ceadd02405af09669881f9a4`（自己試験の項目だけが異なる。ADR-077）。Stepの件数は89／157／230／162／410（重複を除いて1042件）、手動の一覧は28件 |
+| 実行環境 | CPython 3.13.18、uv 0.11.32（x86_64-unknown-linux-gnu）、git 2.43.0、Linux x86_64 |
