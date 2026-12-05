@@ -387,7 +387,9 @@ def direction_checked_for(active_ws_id: str | None):
 
     ``active_ws_id``が``None``なら`check`の範囲で、完全検査するすべての文書のすべてのエッジを検査する。``active_ws_id``を
     渡すと`context`と`verify`の範囲で、起点ワークスペースの文書のすべてのエッジと、閉包に入った他のワークスペースの文書の
-    `requires`のエッジだけを検査する（型の組を検査するエッジと同じ。関係・トレースモデル §6.3）。
+    `requires`のエッジだけを検査する（型の組を検査するエッジと同じ。関係・トレースモデル §6.3）。`verify`の起点のTASKの`requires`で着き、
+    コンテキストへ含めない文書は、起点ワークスペースの文書でも`requires`だけを検査する（§4.2の2026-12-05の追記）。この範囲は閉包ごとに決まるので、
+    閉包を作るときは :class:`DirectionScope` の :meth:`DirectionScope.requires_only_index` で辿る。
     """
 
     if active_ws_id is None:
@@ -912,3 +914,129 @@ def requires_direction_errors(
         return found
 
     return errors_for
+
+
+def _requires_only(_ws_id: str, relation: str) -> bool:
+    return relation == "requires"
+
+
+class DirectionScope:
+    """1つの作業ワークスペースの、横断する参照の向き（複合ワークスペース仕様 §4.2）の検査の範囲と、閉包を作る索引のビュー。
+
+    ``check_all``が真なら`check`の範囲（完全検査するすべての文書のすべてのエッジ）、偽なら`context`と`verify`の範囲
+    （起点ワークスペースの文書のすべてのエッジと、閉包に入った他のワークスペースの文書の`requires`）。ビューは元の索引ごとに1度だけ作る。
+
+    - :meth:`closure_index`: 向きを検査して違反と判定したエッジを除いた索引（:func:`direction_filtered_index`）。
+    - :meth:`requires_only_index`: `requires`のエッジだけの向きを検査した索引。`verify`の起点のTASKの`requires`で着き、コンテキストへ
+      含めない文書（関係・トレースモデル §6.3）は、起点ワークスペースの文書でも`requires`だけを検査し、ほかのエッジは辿る（§4.2の2026-12-05の追記）。
+    - :meth:`blocked_refines`: 起点ワークスペースの文書の、向きに反する`refines`（下方向の具体化で辿らないエッジ。§4.2の2026-12-05の追記）。
+    """
+
+    def __init__(
+        self,
+        active_ws_id: str,
+        root_ws_id: str,
+        local_id_indices: dict[str, dict[str, DocEntry]],
+        local_stmt_indices: dict[str, dict[str, dict]],
+        known_ws_ids: set[str],
+        *,
+        check_all: bool = False,
+    ) -> None:
+        self.active_ws_id = active_ws_id
+        self.root_ws_id = root_ws_id
+        self.local_id_indices = local_id_indices
+        self.local_stmt_indices = local_stmt_indices
+        self.known_ws_ids = known_ws_ids
+        self.check_all = check_all
+        self.direction_checked = direction_checked_for(None if check_all else active_ws_id)
+        self.requires_errors = requires_direction_errors(
+            active_ws_id, root_ws_id, local_id_indices, local_stmt_indices, known_ws_ids
+        )
+        #: ``(ビューの名前, id(元の索引)) -> (元の索引, ビュー)``。元の索引への参照を持ち、``id``の再利用で取り違えない。
+        self._views: dict[tuple[str, int], tuple[dict, object]] = {}
+
+    def rebind(
+        self,
+        local_id_indices: dict[str, dict[str, DocEntry]],
+        local_stmt_indices: dict[str, dict[str, dict]],
+        known_ws_ids: set[str],
+    ) -> "DirectionScope":
+        """同じ範囲で、別の索引（:mod:`bitz.dupclosure`の仮の索引）に対する検査を返す。"""
+
+        return DirectionScope(
+            self.active_ws_id, self.root_ws_id, local_id_indices, local_stmt_indices, known_ws_ids,
+            check_all=self.check_all,
+        )
+
+    def _cached(self, name: str, id_index: dict, build):
+        key = (name, id(id_index))
+        hit = self._views.get(key)
+        if hit is not None and hit[0] is id_index:
+            return hit[1]
+        value = build()
+        self._views[key] = (id_index, value)
+        return value
+
+    def closure_index(self, id_index: dict[str, DocEntry]) -> dict[str, DocEntry]:
+        return self._cached(
+            "closure",
+            id_index,
+            lambda: direction_filtered_index(
+                id_index, self.active_ws_id, self.root_ws_id, self.local_id_indices, self.local_stmt_indices,
+                self.known_ws_ids, direction_checked=self.direction_checked,
+            ),
+        )
+
+    def requires_only_index(self, id_index: dict[str, DocEntry]) -> dict[str, DocEntry]:
+        return self._cached(
+            "requires",
+            id_index,
+            lambda: direction_filtered_index(
+                id_index, self.active_ws_id, self.root_ws_id, self.local_id_indices, self.local_stmt_indices,
+                self.known_ws_ids, direction_checked=_requires_only,
+            ),
+        )
+
+    def blocked_refines(self, id_index: dict[str, DocEntry]) -> dict[str, tuple[DocEntry, list[tuple[str, str]]]]:
+        """起点ワークスペースの文書（修飾のないキー）のうち、向きに反する`refines`を持つものを
+        ``キー -> (向きに反する`refines`だけを宣言したビュー, [(宣言どおりの参照, 参照先のワークスペースID), ...])``で返す。"""
+
+        def build() -> dict[str, tuple[DocEntry, list[tuple[str, str]]]]:
+            out: dict[str, tuple[DocEntry, list[tuple[str, str]]]] = {}
+            for key, entry in id_index.items():
+                if parse_qualified(key) is not None:
+                    continue
+                fm = entry.frontmatter
+                relations_raw = fm.get("relations") if isinstance(fm, dict) else None
+                if not isinstance(relations_raw, dict):
+                    continue
+                refs = relations_raw.get("refines")
+                if not isinstance(refs, list) or not refs:
+                    continue
+                violating = _violating_refs(
+                    entry, self.active_ws_id, "refines", refs, self.root_ws_id,
+                    self.local_id_indices, self.local_stmt_indices, self.known_ws_ids,
+                )
+                if not violating:
+                    continue
+                kept = [(refs[idx], target_ws_id) for idx, target_ws_id in violating]
+                new_fm = dict(fm)
+                new_fm["relations"] = {"refines": [ref for ref, _ws in kept]}
+                out[key] = (replace(entry, frontmatter=new_fm, declared_requires=None), kept)
+            return out
+
+        return self._cached("blocked", id_index, build)
+
+    def refines_error(self, doc_key: str, ref: str, target_ws_id: str) -> dict:
+        """下方向の具体化で辿らない、向きに反する`refines`の誤り（`targetexpand`の展開の誤りの形）。"""
+
+        return {
+            "code": "SPEC-MULTI-DIRECTION-001",
+            "severity": "error",
+            "resultStatus": "failed",
+            "summary": messages.multi_direction_relation(self.active_ws_id == self.root_ws_id, target_ws_id, "refines"),
+            "suggestedAction": messages.MULTI_DIRECTION_SUGGESTED_ACTION,
+            "doc_id": doc_key,
+            "key": "relations.refines",
+            "evidence": ref,
+        }

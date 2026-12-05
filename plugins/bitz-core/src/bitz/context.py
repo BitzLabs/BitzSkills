@@ -646,21 +646,17 @@ def _run(parsed: ParsedArgs, cwd: str, env: dict[str, str], sink: dict) -> tuple
     # 複合ワークスペースの横断する参照の向き（複合ワークスペース仕様 §4.2、ADR-073）。起点ワークスペースの文書のすべてのエッジと、
     # 閉包に入った他のワークスペースの文書の`requires`のエッジの向きを検査し、違反のエッジ（`skip-edge`）は閉包で辿らない。
     # 単一ワークスペースでは、閉包を作る索引も``id_index``そのもので、向きを検査しない。
+    # 閉包の索引のビューは`targetexpand.target_expansion`が``direction``から作る（下方向の具体化の向き、`verify`のTASK起点の範囲を含む）。
     root_ws_id: str | None = None
-    closure_index = id_index
-    extra_relation_errors = None
+    direction: multirelate.DirectionScope | None = None
     direction_checked = None
     if multi_active:
         assert multi_pre is not None and multi_pre.root_id is not None
         root_ws_id = multi_pre.root_id
-        direction_checked = multirelate.direction_checked_for(workspace_id)
-        closure_index = multirelate.direction_filtered_index(
-            id_index, workspace_id, root_ws_id, local_id_indices, local_stmt_indices, known_ws_ids,
-            direction_checked=direction_checked,
-        )
-        extra_relation_errors = multirelate.requires_direction_errors(
+        direction = multirelate.DirectionScope(
             workspace_id, root_ws_id, local_id_indices, local_stmt_indices, known_ws_ids
         )
+        direction_checked = direction.direction_checked
 
     def _lookup_key(raw: str) -> str:
         if multi_active:
@@ -698,6 +694,7 @@ def _run(parsed: ParsedArgs, cwd: str, env: dict[str, str], sink: dict) -> tuple
         {workspace_id: catalog.entries, **{wid: cat.entries for wid, cat in member_catalogs.items()}},
         workspace_id,
         multi_active,
+        direction=direction,
     )
     duplicate_diags: list[dict] = []
     if duplicates is not None:
@@ -730,8 +727,8 @@ def _run(parsed: ParsedArgs, cwd: str, env: dict[str, str], sink: dict) -> tuple
     for r in roots_raw:
         key = _lookup_key(r)
         exp = targetexpand.target_expansion(
-            key, purpose, closure_index, statement_index, active_ws_id=workspace_id if multi_active else None,
-            extra_relation_errors=extra_relation_errors,
+            key, purpose, id_index, statement_index, active_ws_id=workspace_id if multi_active else None,
+            direction=direction,
         )
         if exp is None:
             # `missing`で存在確認済みのため通常到達しないが、念のため同じ診断コードで扱う。
@@ -747,7 +744,10 @@ def _run(parsed: ParsedArgs, cwd: str, env: dict[str, str], sink: dict) -> tuple
             )
             continue
         expansions.append(exp)
-        all_errors.extend(exp.errors)
+        # 複数の起点が同じ向きに反するエッジを返しても、1件にする（同じ原因から同義の診断を複数生成しない）。
+        all_errors.extend(
+            e for e in exp.errors if e.get("code") != "SPEC-MULTI-DIRECTION-001" or e not in all_errors
+        )
 
     # --- 強い関係の解決検査（context.md §3「ID、型、状態、強い関係、循環を検査する」）。
     # 閉包内の文書が宣言する強い関係のうち、解決できないものが1件でもあれば、一部が欠けたコンテキスト一式を

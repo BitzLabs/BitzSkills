@@ -14,6 +14,9 @@
 （閉包に入り得ない重複を、閉包の計算で調べない）。さらに、起点から閉包と同じ到達可能性（ADR-071 Decision 2。下方向の出発点から下方向へ具体化を辿り、
 そこから上方向へ依存を辿る。置換の参照先と、`implement`で対象規範文を`addresses`するTASKを加える）で辿り着けない重複を除く。共通の文書を多数の文書が
 `refines`する構成でも、起点から兄弟の文書へ逆戻りして調べない。
+
+複合ワークスペースでは、向きに反すると判定したエッジの参照先を辿るIDに含めない（複合ワークスペース仕様 §4.2の2026-12-05の追記）。
+仮の索引ごとに向きの検査（:class:`bitz.multirelate.DirectionScope`）を作り直し、閉包を作る実装に同じ検査で問う。
 """
 
 from __future__ import annotations
@@ -37,6 +40,8 @@ _FORWARD_RELATIONS = (*_UPWARD_RELATIONS, "supersedes")
 Node = tuple[str, str]
 
 IndexPair = tuple[dict[str, DocEntry], dict[str, dict]]
+#: 仮の索引と、その索引に対する向きの検査（単一ワークスペースと向きを検査しない呼び出しでは``None``）。
+Variant = tuple[dict[str, DocEntry], dict[str, dict], "multirelate.DirectionScope | None"]
 
 
 @dataclass(frozen=True, eq=False)
@@ -55,8 +60,15 @@ class DuplicateGroup:
 class DuplicateTracker:
     """作業ワークスペース（複合ワークスペースでは到達し得る全ワークスペース）の重複の文書IDを持ち、閉包を作るときに辿るものを求める。"""
 
-    def __init__(self, entries_by_ws: dict[str, list[DocEntry]], active_ws_id: str, multi_active: bool) -> None:
+    def __init__(
+        self,
+        entries_by_ws: dict[str, list[DocEntry]],
+        active_ws_id: str,
+        multi_active: bool,
+        direction: multirelate.DirectionScope | None = None,
+    ) -> None:
         self._entries_by_ws = entries_by_ws
+        self._direction = direction if multi_active else None
         self._active = active_ws_id
         self._multi = multi_active
         groups: dict[tuple[str, str], list[DocEntry]] = {}
@@ -72,7 +84,7 @@ class DuplicateTracker:
         self._candidate_groups: list[DuplicateGroup] | None = None
         self._adjacent: dict[str, dict[Node, set[Node]]] | None = None
         self._upward: dict[Node, set[Node]] | None = None
-        self._variants: dict[tuple[str, str, int], IndexPair] = {}
+        self._variants: dict[tuple[str, str, int], Variant] = {}
 
     def __bool__(self) -> bool:
         return bool(self._groups)
@@ -98,12 +110,13 @@ class DuplicateTracker:
 
     def traversed(
         self,
-        closure_ids: Callable[[dict[str, DocEntry], dict[str, dict]], Iterable[str]],
+        closure_ids: Callable[..., Iterable[str]],
         roots: Iterable[str] | None = None,
     ) -> list[DuplicateGroup]:
-        """``closure_ids(id_index, statement_index)``が返す閉包のID（索引のキーの表現）に入る重複を返す。
+        """``closure_ids(id_index, statement_index, direction)``が返す閉包のID（索引のキーの表現）に入る重複を返す。
 
-        ``closure_ids``は、重複した文書の写しのうち1つを索引に置いた仮の索引で呼ばれる。``roots``（索引のキーの表現の起点）を渡すと、
+        ``closure_ids``は、重複した文書の写しのうち1つを索引に置いた仮の索引と、その索引に対する向きの検査
+        （:class:`bitz.multirelate.DirectionScope`。向きを検査しないときは``None``）で呼ばれる。``roots``（索引のキーの表現の起点）を渡すと、
         閉包を作る起点から強い関係でつながらない重複を、閉包を作り直さずに除く（閉包は起点から、閉包を作る辺の向きにだけ辿って得るので、辿り着けない文書は入らない。
         :meth:`_reachable`）。
         """
@@ -124,10 +137,12 @@ class DuplicateTracker:
             return []
         active = self._active if self._multi else None
 
-        def closure_ids(id_index: dict[str, DocEntry], statement_index: dict[str, dict]) -> set[str]:
+        def closure_ids(id_index: dict[str, DocEntry], statement_index: dict[str, dict], direction=None) -> set[str]:
             ids: set[str] = set()
             for root in roots:
-                expansion = targetexpand.target_expansion(root, purpose, id_index, statement_index, active_ws_id=active)
+                expansion = targetexpand.target_expansion(
+                    root, purpose, id_index, statement_index, active_ws_id=active, direction=direction
+                )
                 if expansion is not None:
                     ids.update(expansion.traversed_documents)
             return ids
@@ -258,7 +273,7 @@ class DuplicateTracker:
             superseded |= edges.get("supersedes", {}).get(node, set())
         return closure | extra | superseded
 
-    def _variant(self, group: DuplicateGroup, position: int) -> IndexPair:
+    def _variant(self, group: DuplicateGroup, position: int) -> Variant:
         cache_key = (group.workspace_id, group.doc_id, position)
         cached = self._variants.get(cache_key)
         if cached is not None:
@@ -269,14 +284,19 @@ class DuplicateTracker:
             replace(entry, duplicate=False) if entry is chosen else entry
             for entry in self._entries_by_ws[group.workspace_id]
         ]
+        direction: multirelate.DirectionScope | None = None
         if self._multi:
-            id_index, statement_index, *_rest = multirelate.merge_indices(self._active, entries_by_ws)
+            id_index, statement_index, local_id_indices, local_stmt_indices, known_ws_ids = multirelate.merge_indices(
+                self._active, entries_by_ws
+            )
+            if self._direction is not None:
+                direction = self._direction.rebind(local_id_indices, local_stmt_indices, known_ws_ids)
         else:
             entries = entries_by_ws[self._active]
             id_index = relations_mod.build_id_index(entries)
             statement_index = relations_mod.build_statement_index(entries)
-        self._variants[cache_key] = (id_index, statement_index)
-        return id_index, statement_index
+        self._variants[cache_key] = (id_index, statement_index, direction)
+        return id_index, statement_index, direction
 
 
 def _declares_strong_relation(entry: DocEntry) -> bool:
@@ -310,8 +330,14 @@ def _merge(edges: dict[str, dict[Node, set[Node]]], relations: Iterable[str]) ->
     return merged
 
 
-def tracker_for(entries_by_ws: dict[str, list[DocEntry]], active_ws_id: str, multi_active: bool) -> DuplicateTracker | None:
-    """重複した文書IDがなければ``None``（通常の経路には何も足さない）。"""
+def tracker_for(
+    entries_by_ws: dict[str, list[DocEntry]],
+    active_ws_id: str,
+    multi_active: bool,
+    *,
+    direction: multirelate.DirectionScope | None = None,
+) -> DuplicateTracker | None:
+    """重複した文書IDがなければ``None``（通常の経路には何も足さない）。``direction``は作業ワークスペースの向きの検査（複合ワークスペースだけ）。"""
 
-    tracker = DuplicateTracker(entries_by_ws, active_ws_id, multi_active)
+    tracker = DuplicateTracker(entries_by_ws, active_ws_id, multi_active, direction)
     return tracker if tracker else None
