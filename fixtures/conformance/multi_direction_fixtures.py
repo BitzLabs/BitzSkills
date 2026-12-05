@@ -48,6 +48,8 @@ Core 1.0の複合ワークスペースは、ルートワークスペースとメ
 | `MULTI-076-40` | `upward-only` | `verify REQ-001`、`apps/web` | `verify`も同じ |
 | `MULTI-076-41` | `upward-only` | `check --all-workspaces`、`.` | 対照: 全体の`check`は、その`refines`と閉包の他のワークスペースの文書の`refines`の向きの違反を返す |
 | `MULTI-076-42` | `supersede-scope-cycle` | `verify TASK-001`、`apps/web` | `MULTI-076-34`に逆向きの`supersedes`を足した循環。検査しない`supersedes`は循環の検査に含め、閉包の文書の宣言に`CTX-CYCLE-001`、互いの置換に`CTX-STATE-SUPERSEDED-001`を返す |
+| `MULTI-076-43` | `supersede-outside-draft` | `verify REQ-001`、`apps/web` | 向きに反する`supersedes`の検査は宣言そのものに対して行い、宣言した文書の状態を問わない（状態`draft`） |
+| `MULTI-076-44` | `supersede-outside-rejected` | `context REQ-001 --purpose interpret`、`apps/web` | 同じく、状態`rejected`の文書の宣言でも返す |
 
 基本のリポジトリは、ルート`platform`（`.`）、メンバー`web`（`apps/web`）と`api`（`services/api`）で、すべてコミットする。
 
@@ -248,6 +250,9 @@ CORPORA.update({
 })
 # `supersede-scope-cycle`は`supersede-scope`に、`api::REQ-003`が`web::REQ-002`を`supersedes`する逆向きのエッジを足す（どちらのエッジも検査しないので`supersedes`の循環になる）。
 CORPORA["supersede-scope-cycle"] = {**CORPORA["supersede-scope"], ("api", "REQ-003"): _req("API側の基準", supersedes=["web::REQ-002"])}
+# `supersede-outside-draft`と`supersede-outside-rejected`は、`supersede-outside`の`web::REQ-009`の状態を`draft`、`rejected`にする（許可された向きでも置換の後継にならない状態）。
+CORPORA["supersede-outside-draft"] = {**_UPWARD, ("web", "REQ-009"): _req("別のメンバーの基準を置き換える起草中の基準", status="draft", supersedes=["api::REQ-003"])}
+CORPORA["supersede-outside-rejected"] = {**_UPWARD, ("web", "REQ-009"): _req("別のメンバーの基準を置き換える不採用の基準", status="rejected", supersedes=["api::REQ-003"])}
 # `supersede-cycle`は`supersede-outside`に、`api::REQ-003`が`web::REQ-009`を`supersedes`する逆向きのエッジを足す（向きに反するエッジを含めれば`supersedes`の循環になる）。
 CORPORA["supersede-cycle"] = {**CORPORA["supersede-outside"], ("api", "REQ-003"): _req("API側の基準", supersedes=["web::REQ-009"])}
 # 同じ文書を別のファイル名でもう1つ置く(ワークスペース, ローカルID) → ファイル名の語幹。
@@ -258,7 +263,7 @@ CORPORA["covers-refines"] = {**CORPORA["covers"], ("web", "TECH-042"): dict(
     tests=[("tests/t42.py", ["TECH-042:C-01", "api::REQ-201:AC-01"], "frontend")])}
 # コマンドの定義を持つワークスペース（テスト対応を持つ文書のワークスペース）。
 WITH_COMMANDS = {"covers": {"platform", "web", "api"}, "covers-refines": {"platform", "web", "api"}, "scope": {"web"}, "skip-type": {"web"},
-                 "downward": {"web"}, "task-scope": {"web"}, "supersede-scope": {"web"}, "supersede-outside": {"web"}, "supersede-cycle": {"web"}, "supersede-scope-cycle": {"web"},
+                 "downward": {"web"}, "task-scope": {"web"}, "supersede-scope": {"web"}, "supersede-outside": {"web"}, "supersede-cycle": {"web"}, "supersede-scope-cycle": {"web"}, "supersede-outside-draft": {"web"}, "supersede-outside-rejected": {"web"},
                  "upward-only": {"web"}}
 
 
@@ -413,6 +418,12 @@ CASES = {
     "MULTI-076-42": _case("supersede-scope-cycle", "apps/web", ["verify", "TASK-001"], "failed",
                           "verifyは、起点のTASKのrequiresで着く文書と閉包の文書が互いにsupersedesする循環を、閉包の文書の宣言のCTX-CYCLE-001と、"
                           "双方のCTX-STATE-SUPERSEDED-001にする", root="web::TASK-001"),
+    "MULTI-076-43": _case("supersede-outside-draft", "apps/web", ["verify", "REQ-001"], "failed",
+                          "verifyは、閉包の外の作業ワークスペースの状態draftの文書が閉包の文書を向きに反してsupersedesする宣言も、状態を問わずSPEC-MULTI-DIRECTION-001にする",
+                          root="web::REQ-001"),
+    "MULTI-076-44": _case("supersede-outside-rejected", "apps/web", ["context", "REQ-001", "--purpose", "interpret"], "failed",
+                          "contextは、閉包の外の起点ワークスペースの状態rejectedの文書が閉包の文書を向きに反してsupersedesする宣言も、状態を問わずSPEC-MULTI-DIRECTION-001にする",
+                          root="web::REQ-001"),
 }
 RESULT_FILES = {"check": "expected/check.json", "context": "expected/context.json", "verify": "expected/verify.json"}
 EXIT = {"passed": 0, "failed": 1, "blocked": 2}
@@ -570,6 +581,8 @@ FAILED = {
     "MULTI-076-36": [direction("web", "REQ-009", "supersedes", "api::REQ-003")],
     "MULTI-076-37": [direction("web", "REQ-009", "supersedes", "api::REQ-003")],
     "MULTI-076-38": [direction("web", "TECH-004", "refines", "api::TECH-002")],
+    "MULTI-076-43": [direction("web", "REQ-009", "supersedes", "api::REQ-003")],
+    "MULTI-076-44": [direction("web", "REQ-009", "supersedes", "api::REQ-003")],
     "MULTI-076-42": [{"code": "CTX-CYCLE-001", "severity": "error", "resultStatus": "failed", "summary": "関係型supersedesに禁止された循環があります",
                       "source": {"kind": "file", "workspaceId": "api", "path": ".spec/requirements/REQ-003.md", "key": "relations.supersedes"}},
                      superseded("api", "REQ-003", "web::REQ-002"), superseded("web", "REQ-002", "api::REQ-003")],
@@ -1315,6 +1328,8 @@ def check_conditions(identifier, repository):
         "supersede-scope-cycle": {("platform::TECH-100", "refines", "api::REQ-003"), ("web::REQ-002", "supersedes", "api::REQ-003"),
                                   ("api::REQ-003", "supersedes", "web::REQ-002")},
         "supersede-outside": {("platform::TECH-100", "refines", "api::REQ-003"), ("web::REQ-009", "supersedes", "api::REQ-003")},
+        "supersede-outside-draft": {("platform::TECH-100", "refines", "api::REQ-003"), ("web::REQ-009", "supersedes", "api::REQ-003")},
+        "supersede-outside-rejected": {("platform::TECH-100", "refines", "api::REQ-003"), ("web::REQ-009", "supersedes", "api::REQ-003")},
         "supersede-cycle": {("platform::TECH-100", "refines", "api::REQ-003"), ("web::REQ-009", "supersedes", "api::REQ-003"),
                             ("api::REQ-003", "supersedes", "web::REQ-009")},
         "upward-only": {("platform::TECH-100", "refines", "api::REQ-003"), ("web::TECH-005", "refines", "api::REQ-003")},
@@ -1377,7 +1392,7 @@ def check_conditions(identifier, repository):
         for path in (repository / "services/api/.spec/technical").glob("TECH-600*.md"):
             if split_document(path.read_text(encoding="utf-8"))[0].get("relations"):
                 raise ValueError("重複したファイルは関係を宣言しません")
-    if corpus in {"supersede-scope", "supersede-scope-cycle", "supersede-outside", "supersede-cycle", "upward-only"}:
+    if corpus in {"supersede-scope", "supersede-scope-cycle", "supersede-outside", "supersede-cycle", "supersede-outside-draft", "supersede-outside-rejected", "upward-only"}:
         # `api::REQ-003`は上方向の参照（`platform::TECH-100`の`refines`）だけで閉包に入り、下方向には辿らない。
         plain = closure_reference.compute(view(documents, set()), "web::REQ-001", "interpret", missing="skip", strict=False)
         if "api::REQ-003" not in plain["distance"] or "api::REQ-003" in plain["selected"] or set(plain["distance"]) != {
@@ -1397,6 +1412,13 @@ def check_conditions(identifier, repository):
         cycle = supersedes_cycle(documents, ["api::REQ-003"], set())
         if cycle != (corpus == "supersede-cycle") or supersedes_cycle(documents, ["api::REQ-003"], {("web::REQ-009", "supersedes", "api::REQ-003")}):
             raise ValueError("supersedesの循環は、向きに反するエッジを介してだけ成り立つ必要があります")
+    if corpus in {"supersede-outside-draft", "supersede-outside-rejected"}:
+        # 宣言した文書の状態は、許可された向きでも置換の後継にならない状態であり（状態仕様 §7）、閉包の外にある（§4.2の2026-12-05の追記）。
+        expected_status = "draft" if corpus == "supersede-outside-draft" else "rejected"
+        if documents["web::REQ-009"]["frontmatter"]["status"] != expected_status or documents["web::REQ-009"]["frontmatter"]["status"] in closure_reference.APPLICABLE:
+            raise ValueError("web::REQ-009は、後継にならない状態の文書である必要があります")
+        if "web::REQ-009" in closure_reference.compute(view(documents, set()), "web::REQ-001", "interpret", missing="skip", strict=False)["distance"]:
+            raise ValueError("web::REQ-009は閉包の外にある必要があります")
     if corpus == "downward-draft":
         plain = closure_reference.compute(view(documents, set()), "web::REQ-001", "interpret", missing="skip", strict=False)
         if plain["advisory"] != {"web::TECH-004"} or "api::TECH-002" not in plain["selected"]:
