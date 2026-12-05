@@ -2,7 +2,7 @@
   "schemaVersion": "1.0",
   "reviewStatus": "Passed",
   "sources": {
-    "docs/03.詳細設計/00_共通契約/05_診断レジストリ.md": "c4333a362f43983567ac7b968dd2ebb99226da18ab075e1e6e858e54e3950de1",
+    "docs/03.詳細設計/00_共通契約/05_診断レジストリ.md": "2be7b1812622a588e23639a95a677111c6dc6015cc844fc9b2d325892127ddf1",
     "docs/03.詳細設計/00_共通契約/02_安全な入出力・互換性.md": "2d882c87156a7eea2b1d37c18d14823e02e579d5a9b535a3b76346c69b65edab",
     "docs/03.詳細設計/00_共通契約/06_Core実行環境・CLI基盤契約.md": "ec7a5f63494873fcc86796973081ec8533773dd061c71347a57b06e2ff64b570",
     "docs/03.詳細設計/02_仕様文書モデル/01_ワークスペース・設定仕様.md": "86491bda03cebe5e14c3b15c09300c948a6eb23e11b5b2b271fc4d2a7524c353",
@@ -149,7 +149,7 @@
         "docs/03.詳細設計/02_仕様文書モデル/04_関係・トレースモデル.md",
         "docs/03.詳細設計/02_仕様文書モデル/02_文書・フロントマター・状態仕様.md"
       ],
-      "rationale": "§5.1: strong missingとrelated missing、型不正と循環。旧refsは専用条件。 ADR-073（2026-11-29）: §5.1に順位7.（参照先が存在し型の組も適合するが向きに反するエッジは`SPEC-MULTI-DIRECTION-001`）を加えた。`RELATION-TARGET-MISSING-STRONG`と`RELATION-TYPE`の条件と範囲は変えず、向きより先に判定する（MULTI-076-09・10）。"
+      "rationale": "§5.1: strong missingとrelated missing、型不正と循環。旧refsは専用条件。 ADR-073（2026-11-29）: §5.1に順位7.（参照先が存在し型の組も適合するが向きに反するエッジは`SPEC-MULTI-DIRECTION-001`）を加えた。`RELATION-TARGET-MISSING-STRONG`と`RELATION-TYPE`の条件と範囲は変えず、向きより先に判定する（MULTI-076-09・10）。 2026-12-05: `RELATION-CYCLE`の条件を、関係・トレースモデル §4に合わせて「`requires`、`refines`または`supersedes`による禁止された循環」に改めた（コード、重大度、結果への効果、発生元の種類、継続単位、優先順位は変えない）。`supersedes`の連鎖の循環はMULTI-076-42（`CTX-CYCLE-001`、summary「関係型supersedesに禁止された循環があります」、`relations.supersedes`）が固定し、向きに反する`supersedes`を循環に含めない対照はMULTI-076-37。"
     },
     {
       "id": "trace",
