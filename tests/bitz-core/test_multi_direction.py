@@ -809,6 +809,106 @@ class VerifyTaskRequiresScopeTests(_ThreeWorkspaces):
         )
 
 
+class _SupersedesFromRequiresRange(_ThreeWorkspaces):
+    """`verify`の起点のTASKの`requires`で着き、コンテキストへ含めない文書の`supersedes`（再検分の指摘A）。
+
+    ```
+    web::TASK-001（open）-addresses-> REQ-001:AC-01；-requires-> TASK-002（done）-addresses-> <置換する文書>:AC-01
+    web::REQ-001 -requires-> platform::TECH-100 -refines-> api::REQ-003（閉包の文書）
+    <置換する文書>（REPLACER）-supersedes-> api::REQ-003
+    ```
+    REPLACERが作業ワークスペースwebの文書でも、コンテキストへ含めない文書なので`supersedes`の向きを検査せずに辿り、ルートワークスペースに
+    置いた場合と同じ結果にする（複合ワークスペース仕様 §4.2の2026-12-05の追記）。``CYCLE``が真ならapi::REQ-003もREPLACERを`supersedes`する。
+    """
+
+    REPLACER = "web::REQ-002"
+    CYCLE = False
+
+    def files(self) -> dict[str, str]:
+        web, api = "apps/web/.spec", "services/api/.spec"
+        ws, local = self.REPLACER.split("::")
+        replacer_ref = "REQ-002:AC-01" if ws == "web" else f"{self.REPLACER}:AC-01"
+        base = {"web": web, "platform": ".spec"}[ws]
+        return {
+            f"{web}/requirements/REQ-001.md": _req("REQ-001", tested=True, requires=["platform::TECH-100"]),
+            ".spec/technical/TECH-100.md": _doc("TECH", "TECH-100", refines=["api::REQ-003"]),
+            f"{api}/requirements/REQ-003.md": (
+                _doc("REQ", "REQ-003", supersedes=[self.REPLACER]) if self.CYCLE else _req("REQ-003")
+            ),
+            f"{web}/tasks/TASK-001.md": _doc("TASK", "TASK-001", "open", addresses=["REQ-001:AC-01"], requires=["TASK-002"]),
+            f"{web}/tasks/TASK-002.md": _doc("TASK", "TASK-002", "done", addresses=[replacer_ref]),
+            f"{base}/requirements/REQ-002.md": _doc("REQ", local, supersedes=["api::REQ-003"]),
+        }
+
+    def outcome(self):
+        result, code = self.verify("TASK-001")
+        target = result["targetResults"][0]
+        rows = [(d["code"], d["source"]["workspaceId"], d["source"]["path"], d["source"].get("key"), d.get("evidence"))
+                for d in target["diagnostics"]]
+        return (result["status"], code), rows, target
+
+    def context_outcome(self):
+        result, code = self.context("TASK-001", "--purpose", "verify")
+        return (result["status"], code), self.rows(result["diagnostics"])
+
+
+_SUPERSEDED = ("CTX-STATE-SUPERSEDED-001", "api", ".spec/requirements/REQ-003.md", None, None)
+
+
+class SupersedesFromRequiresRangeS3Tests(_SupersedesFromRequiresRange):
+    def test_the_successor_in_the_requires_range_is_found(self):
+        status, rows, target = self.outcome()
+        self.assertEqual(status, ("blocked", 2))
+        self.assertEqual(rows, [_SUPERSEDED])
+        self.assertIsNone(target["contextDigest"])
+        self.assertEqual(self.context_outcome(), (("blocked", 2), [_SUPERSEDED]))
+
+
+class SupersedesFromRequiresRangeS4Tests(_SupersedesFromRequiresRange):
+    REPLACER = "platform::REQ-002"
+
+    def test_control_with_the_successor_in_the_root(self):
+        status, rows, _target = self.outcome()
+        self.assertEqual(status, ("blocked", 2))
+        self.assertEqual(rows, [_SUPERSEDED])
+
+
+_CYCLE = ("CTX-CYCLE-001", "api", ".spec/requirements/REQ-003.md", "relations.supersedes")
+
+
+class SupersedesFromRequiresRangeS1Tests(_SupersedesFromRequiresRange):
+    CYCLE = True
+
+    def test_the_cycle_through_the_requires_range_is_detected(self):
+        status, rows, _target = self.outcome()
+        # 対照（S2）と同じ形: 循環、api::REQ-003の置換、置換し合うREQ-002の置換（コンテキストへ含めない文書も状態を検査する）。
+        expected = [_CYCLE, _SUPERSEDED[:4], ("CTX-STATE-SUPERSEDED-001", "web", ".spec/requirements/REQ-002.md", None)]
+        self.assertEqual(status, ("failed", 1))
+        self.assertEqual([r[:4] for r in rows], expected)
+        context_status, context_rows = self.context_outcome()
+        self.assertEqual(context_status, ("failed", 1))
+        self.assertEqual([r[:4] for r in context_rows], expected)
+
+    def test_output_is_independent_of_hash_seed(self):
+        for argv in (("verify", "TASK-001"), ("context", "TASK-001", "--purpose", "verify")):
+            with self.subTest(argv=argv):
+                outputs = {seed: self.run_cli(seed, *argv) for seed in ("0", "1", "4242")}
+                self.assertEqual(len(set(outputs.values())), 1, outputs)
+
+
+class SupersedesFromRequiresRangeS2Tests(_SupersedesFromRequiresRange):
+    REPLACER = "platform::REQ-002"
+    CYCLE = True
+
+    def test_control_with_the_successor_in_the_root(self):
+        status, rows, _target = self.outcome()
+        self.assertEqual(status, ("failed", 1))
+        self.assertEqual(
+            [r[:4] for r in rows],
+            [_CYCLE, _SUPERSEDED[:4], ("CTX-STATE-SUPERSEDED-001", "platform", ".spec/requirements/REQ-002.md", None)],
+        )
+
+
 class DuplicateBeyondViolationTests(_ThreeWorkspaces):
     """向きに反すると判定したエッジの参照先は、文書IDの重複を返す範囲に含めない（§4.2の2026-12-05の追記、指摘2）。
 
