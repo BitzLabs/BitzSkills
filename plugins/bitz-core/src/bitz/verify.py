@@ -204,17 +204,13 @@ def _hard_entry_target_result(entry: DocEntry, key: str) -> dict:
 
 
 def _dependency_scan(
-    context_documents, id_index: dict[str, DocEntry], invalid_by_ws: dict[str, set[str]], active_ws_id: str
+    context_documents, id_index: dict[str, DocEntry], invalid_by_ws: dict[str, set[str]]
 ) -> dict | None:
-    """閉包内のいずれかの文書が、無効（`hard`）な文書を参照していないか調べる。
-
-    無効な文書は検証対象とは別の継続判定の単位（その文書自身の検証対象）が具体的な診断を持つので、同じワークスペースの無効な文書への
-    非修飾の参照（作業ワークスペースの文書の宣言。他のワークスペースの文書は索引で修飾済み）も、修飾した参照と同じく依存とする
-    （複合ワークスペース仕様 §8「根本の原因を持つ継続判定の単位とは別の対象」）。
+    """閉包内のいずれかの文書が、他のワークスペースの無効（`hard`）な文書を修飾した参照で参照していないか調べる。
 
     見つかれば``{"dependencyWorkspaces": [...], "dependencySpecRefs": [...]}``（重複なし、辞書順）を返す
     （複合ワークスペース仕様 §8。すでに具体的な診断がある単位自身への依存遮断は呼び出し側が避ける。ここは
-    閉包の文書が参照する、別の単位の無効な文書だけを検出し、起点または`refines`する文書自身の構文・型の不正は
+    閉包に引き込まれた**他**のワークスペースの無効な文書だけを検出し、起点または`refines`する文書自身の構文・型の不正は
     別途`relations`側の診断が担う）。
     """
 
@@ -227,10 +223,10 @@ def _dependency_scan(
         for rel in ("requires", "refines", "addresses", "supersedes"):
             refs.extend(relations_raw.get(rel) or [])
         for ref in refs:
-            if not isinstance(ref, str):
-                continue
             q = multirelate.parse_qualified(ref)
-            ws, local = q if q is not None else (active_ws_id, ref)
+            if q is None:
+                continue
+            ws, local = q
             if ws not in invalid_by_ws:
                 continue
             local_doc = local.split(":", 1)[0]
@@ -760,7 +756,7 @@ def _process_single_target(
 
     if multi_active and invalid_by_ws:
         # 向きに反するエッジ（`skip-edge`）は辿らないので、その参照先の無効な文書への依存としない（複合ワークスペース仕様 §4.2）。
-        dep_evidence = _dependency_scan(context_documents, closure_index, invalid_by_ws, workspace_id)
+        dep_evidence = _dependency_scan(context_documents, closure_index, invalid_by_ws)
         if dep_evidence is not None:
             root_entry = id_index[root_id]
             diag = _file_diag(
