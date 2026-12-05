@@ -909,6 +909,76 @@ class SupersedesFromRequiresRangeS2Tests(_SupersedesFromRequiresRange):
         )
 
 
+class SupersedesOutsideTheClosureTests(_ThreeWorkspaces):
+    """閉包の外の起点ワークスペースの文書が、閉包の文書を向きに反して`supersedes`する（置換の後継を逆向きに探す参照）。
+    その文書が閉包の外にあっても`SPEC-MULTI-DIRECTION-001`を返し、後継として扱わず、循環の検査にも含めない（§4.2の2026-12-05の追記）。
+
+    ```
+    web::REQ-001 -requires-> platform::TECH-100 -refines-> api::REQ-003（閉包の文書。上方向だけで入る）
+    web::REQ-009（閉包の外）-supersedes-> api::REQ-003；api::REQ-003 -supersedes-> web::REQ-009（循環になり得る）
+    web::REQ-010 -requires-> REQ-011；REQ-011 -supersedes-> api::REQ-012（閉包の文書が宣言する違反は関係の検査の1件だけ）
+    api::REQ-020 -supersedes-> web::REQ-021（他のワークスペースの文書の`supersedes`は検査しない）
+    ```
+    """
+
+    def files(self) -> dict[str, str]:
+        web, api = "apps/web/.spec", "services/api/.spec"
+        return {
+            f"{web}/requirements/REQ-001.md": _req("REQ-001", tested=True, requires=["platform::TECH-100"]),
+            ".spec/technical/TECH-100.md": _doc("TECH", "TECH-100", refines=["api::REQ-003"]),
+            f"{api}/requirements/REQ-003.md": _doc("REQ", "REQ-003", supersedes=["web::REQ-009"]),
+            f"{web}/requirements/REQ-009.md": _doc("REQ", "REQ-009", supersedes=["api::REQ-003"]),
+            f"{web}/requirements/REQ-010.md": _req("REQ-010", tested=True, requires=["REQ-011"]),
+            f"{web}/requirements/REQ-011.md": _doc("REQ", "REQ-011", supersedes=["api::REQ-012"]),
+            f"{api}/requirements/REQ-012.md": _req("REQ-012"),
+            f"{web}/requirements/REQ-021.md": _req("REQ-021", tested=True),
+            f"{api}/requirements/REQ-020.md": _doc("REQ", "REQ-020", supersedes=["web::REQ-021"]),
+        }
+
+    ROW = ("SPEC-MULTI-DIRECTION-001", "web", ".spec/requirements/REQ-009.md", "relations.supersedes", "api::REQ-003")
+
+    def test_context_reports_it_and_finds_no_cycle(self):
+        for purpose in ("interpret", "implement", "verify"):
+            with self.subTest(purpose=purpose):
+                result, code = self.context("REQ-001", "--purpose", purpose)
+                self.assertEqual((result["status"], code), ("failed", 1))
+                self.assertEqual(self.rows(result["diagnostics"]), [self.ROW])
+                self.assertEqual(result["resolution"]["unresolvedStrongRelations"], 1)
+                self.assertEqual(
+                    result["diagnostics"][0]["summary"], "メンバーから別のメンバーapiへの関係型supersedesは許可されません"
+                )
+                self.assertEqual(result["diagnostics"][0]["suggestedAction"], SUGGESTED)
+
+    def test_verify_reports_it_without_a_successor(self):
+        result, code = self.verify("REQ-001")
+        self.assertEqual((result["status"], code), ("failed", 1))
+        target = result["targetResults"][0]
+        self.assertEqual(self.rows(target["diagnostics"]), [self.ROW])
+        self.assertIsNone(target["contextDigest"])
+        self.assertEqual(result["commands"], [])
+
+    def test_a_document_in_the_closure_is_reported_once(self):
+        result, code = self.context("REQ-010", "--purpose", "implement")
+        self.assertEqual((result["status"], code), ("failed", 1))
+        self.assertEqual(
+            self.rows(result["diagnostics"]),
+            [("SPEC-MULTI-DIRECTION-001", "web", ".spec/requirements/REQ-011.md", "relations.supersedes", "api::REQ-012")],
+        )
+
+    def test_supersedes_of_another_workspace_is_not_checked(self):
+        # api::REQ-020は他のワークスペースの文書なので`supersedes`を検査せず、後継として扱う（従来どおり）。
+        result, code = self.context("REQ-021", "--purpose", "implement")
+        self.assertEqual((result["status"], code), ("blocked", 2))
+        self.assertEqual([d["code"] for d in result["diagnostics"]], ["CTX-STATE-SUPERSEDED-001"])
+        self.assertNotIn("SPEC-MULTI-DIRECTION-001", json.dumps(result["diagnostics"]))
+
+    def test_output_is_independent_of_hash_seed(self):
+        for argv in (("context", "REQ-001"), ("verify", "REQ-001")):
+            with self.subTest(argv=argv):
+                outputs = {seed: self.run_cli(seed, *argv) for seed in ("0", "1", "4242")}
+                self.assertEqual(len(set(outputs.values())), 1, outputs)
+
+
 class DuplicateBeyondViolationTests(_ThreeWorkspaces):
     """向きに反すると判定したエッジの参照先は、文書IDの重複を返す範囲に含めない（§4.2の2026-12-05の追記、指摘2）。
 
