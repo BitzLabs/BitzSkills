@@ -123,6 +123,9 @@ Agent Plugins 1.0の標準のマニフェストで解決できず、クライア
 
 ## Notes
 
+- `Decision`の「3. 実行体の配布」の「Python + PyPI + `uv`のスタンドアロン配布」は、後続の
+  [ADR-090](ADR-090_Core-1.0をGitHub-Releaseで配布しMITライセンスとする.md)で「Python + GitHub Release + `uv`のスタンドアロン配布」に部分改訂した。
+  スタンドアロン配布を代替経路として維持することと、ほかの`Decision`は変更していない。
 - [Agent Plugins Specification 1.0.0](https://agent-plugins.org/specification)
 - [GitHub Copilot CLI plugin reference](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-plugin-reference)
 
@@ -139,3 +142,4 @@ Agent Plugins 1.0の標準のマニフェストで解決できず、クライア
 | 2026-08-31 | Frontmatterと固定H2構成へ移行 | `ADR-020` |
 | 2026-09-07 | 仕様構造再編後の現行linkへ更新 | `FIN-DOC-001` |
 | 2026-09-29 | 説明文を日本語表記へ書き直した（意味の変更なし） | 表記規則 |
+| 2026-12-07 | 「3. 実行体の配布」のPyPIによるスタンドアロン配布をGitHub Releaseへ部分改訂 | ADR-090 |
