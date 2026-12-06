@@ -2603,3 +2603,16 @@ commit `76c150c40736382436341b6694e4f1293c36be8a`に対して`uv run fixtures/ce
 |---|---|
 | 監査 | 1つ目のReport SHA-256は`013a3d9e03e9e144ec977d369bdac986e23b39401bd0de8154910c9d93600ac4`、2つ目は`05172f3d23f44ba7954659050da34ca3a2c9652d82717d57e3c4c93331b19eb9`（自己試験の項目だけが異なる。ADR-077）。Stepの件数は89／157／230／156／410（重複なしで1042件）、手動の一覧は28件 |
 | 実行環境 | CPython 3.12.3、uv 0.11.28（x86_64-unknown-linux-gnu）、git 2.43.0、Linux x86_64 |
+
+## 2026-12-07: 配布の経路の明記（ADR-090）で診断の意味の網羅をレビューし直した後のGate Aの再認定
+
+Core実行環境・CLI基盤契約の§1と§2に、Core 1.0をPyPIへ登録せずGitHubのタグとReleaseで配布することを書いた（ADR-090）。網羅表が固定する仕様のハッシュ値が変わったので、
+[診断の意味の網羅のレビュー](診断の意味の網羅のレビュー.md)の2026-12-07の節で条件に変更がないことを確かめ、ハッシュ値を更新した。
+fixtureの入力と期待値、matrix、`steps.json`は変えていない。このため、Gate Bは判定し直さない。
+
+commit `0ed3f9f63fbd38adbe72d7c291b3aa59d54bd29d`に対して`uv run fixtures/certify_gate_a.py`を実行し、`gateA: "Allowed"`、エラー0件を得た（秒は記録していない）。
+
+| 項目 | 結果 |
+|---|---|
+| 監査 | 1つ目のReport SHA-256は`d07502b670b5ed7ae00d6bd0852d8189e6c83f0e44881c3afdb3456afd2aa5a5`、2つ目は`bded8146acc40d3dc806960c2fbfffc15e3283cada81ce827b6ca380a1267441`（自己試験の項目だけが異なる。ADR-077）。Stepの件数は89／157／230／156／410（重複なしで1042件）、手動の一覧は28件 |
+| 実行環境 | CPython 3.12.3、uv 0.11.28（x86_64-unknown-linux-gnu）、git 2.43.0、Linux x86_64 |
