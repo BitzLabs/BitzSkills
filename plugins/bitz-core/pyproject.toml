@@ -2,10 +2,16 @@
 name = "bitz"
 version = "1.0.0"
 description = "Bitz Core 1.0 — SPEC駆動開発を支えるCLI"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.12"
 dependencies = [
     "ruamel.yaml==0.19.1",
 ]
+
+[project.urls]
+Repository = "https://github.com/BitzLabs/BitzSkills"
 
 [project.scripts]
 bitz = "bitz.cli:main"

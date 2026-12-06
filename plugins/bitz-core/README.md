@@ -5,6 +5,27 @@ Bitz Core 1.0 のCLI実装（`bitz` コマンド）。`context` / `check` / `ver
 - source tree: `src/bitz/`（配布物名・import package名・CLI実行体名はすべて `bitz`）
 - runtime依存: `ruamel.yaml==0.19.1`（YAML 1.2部分集合を安全に解析するためのexact pin）
 - 実行: `uv run --project . bitz <operation> [...]`
+- ライセンス: MIT（[`LICENSE`](LICENSE)）
+- 変更の記録: [`CHANGELOG.md`](CHANGELOG.md)
+
+## 導入
+
+Core 1.0はPyPIへ登録せず、GitHubのタグとReleaseで配布する（ADR-090）。PyPIの`bitz`は別のプロジェクトなので、
+`pip install bitz`や`uv tool install bitz`を実行しない。
+
+```text
+uv tool install https://github.com/BitzLabs/BitzSkills/releases/download/v1.0.0/bitz-1.0.0-py3-none-any.whl
+uv tool install "git+https://github.com/BitzLabs/BitzSkills@v1.0.0#subdirectory=plugins/bitz-core"
+bitz --version
+```
+
+## リリースの手順（保守者向け）
+
+1. `main`の確定したコミットで、Gate Cの2環境の証拠を採り直して集約し、`gateC: "Passed"`を得る（ADR-090の5番目の項目）。
+2. そのコミットに注釈付きのタグ`v<major>.<minor>.<patch>`を付ける。
+3. タグのクリーンなチェックアウトで`uv build --project plugins/bitz-core --out-dir <出力先>`を実行し、wheelとsdistを作る。
+4. 出力先で`sha256sum bitz-*.whl bitz-*.tar.gz > SHA256SUMS`を作り、3つのファイルをReleaseへ添える。
+5. Releaseのwheelを隔離した環境へ導入し、`bitz --version`と`bitz doctor`を確かめる。
 - 試験: `tests/bitz-core/`（このディレクトリの外。ADR-049）
 
 詳細な規範は `docs/03.詳細設計/` を正とする。
