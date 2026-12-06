@@ -17,13 +17,18 @@
 | データセット | 固定した形状 | ベンチマークの対象 |
 |---|---|---|
 | `core-single-v1` | 仕様文書300件、規範文1,000件、関係5,000件 | 変更範囲の`check`、全体の`check`、`doctor`、20文書の`context`、`verify`のオーバーヘッド |
-| `core-multi-workspace-v1` | ワークスペース20件、仕様文書1,000件、規範文1,000件、関係20,000件 | `--all-workspaces`の`check`、3ワークスペース・20文書の`context` |
+| `core-multi-workspace-v2` | ワークスペース20件、仕様文書1,000件、規範文1,000件、関係20,000件 | `--all-workspaces`の`check`、3ワークスペース・20文書の`context` |
+
+`core-multi-workspace-v2`のワークスペースをまたぐ関係は、メンバーからルートへの向きだけである（複合ワークスペース仕様 §4.2）。
+`context`のケースの起点（ルートの`REQ-000001`）は、それを`refines`するメンバー`ws01`と`ws02`の`REQ-000001`を下方向の具体化で得て、
+20文書、3ワークスペースへ届く（関係・トレースモデル §6.1）。生成器は、関係の向きとこの閉包を生成のたびに検査する。
+v1はルートからメンバーへの`requires`を持ち、ADR-073の後は`failed`になるので、ADR-089でv2に置き換えた。
 
 新しい、または空の出力先へ生成し、表示されたハッシュ値を確認する。
 
 ```text
 python3 fixtures/performance/scripts/generate_fixture.py fixtures/performance/datasets/core-single-v1.json <output>
-python3 fixtures/performance/scripts/generate_fixture.py fixtures/performance/datasets/core-multi-workspace-v1.json <output>
+python3 fixtures/performance/scripts/generate_fixture.py fixtures/performance/datasets/core-multi-workspace-v2.json <output>
 ```
 
 木構造のハッシュ値は、相対パスのUnicodeのコードポイント辞書順に並べたファイルに対するSHA-256である。各ファイルのハッシュ値の入力は、UTF-8の
@@ -71,8 +76,9 @@ uv run fixtures/performance/run_benchmarks.py run --output /tmp/bitz-performance
 Coreができるまで、ベースラインの結果は作らない。データセット、環境の比較キー、測定の規則、受け入れたベースラインを更新する場合は、
 同じ変更でレビューを受ける。測定結果を黙って書き換えない。
 
-初回のベースラインは、`core-1-linux-wsl2-ryzen-9-9900x`の環境でCoreのコミット
-`4b3d95982e33bf77486068df57faf3111a1c1152`を測定した結果である。`validate_benchmarks.py`は、
+2026-09-28の初回のベースライン（Coreのコミット`4b3d95982e33bf77486068df57faf3111a1c1152`、v1のデータセット）は、
+ADR-089でデータセットをv2へ改めたときに外した。測定値は`tests/bitz-core/Gate-C認定記録.md`に残る。
+現在のベースラインは、v2を加えた後に`core-1-linux-wsl2-ryzen-9-9900x`の環境で測定したものである。`validate_benchmarks.py`は、
 ベースラインのスキーマ、パスの環境IDとコミット、そのコミットが現在の`HEAD`の祖先であること、観測環境の比較キー、
 データセットのハッシュ値、ケースの集合と順序、中央値・最大RSS・`verify`のオーバーヘッドの再計算、固定したSLOを検査する。
 `status: passed`という自己申告だけでは監査を通過しない。新しいベースラインを追加するときも、同じ監査の対象になる。

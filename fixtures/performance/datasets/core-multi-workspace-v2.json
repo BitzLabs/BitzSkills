@@ -1,0 +1,16 @@
+{
+  "schemaVersion": "1.0",
+  "datasetId": "core-multi-workspace-v2",
+  "kind": "multiWorkspace",
+  "generatorVersion": "2.0",
+  "seed": 130363,
+  "counts": {"workspaces": 20, "specs": 1000, "statements": 1000, "relations": 20000},
+  "shape": {"specBytes": 841434, "meanSpecBytes": {"numerator": 841434, "denominator": 1000}, "statementsPerSpec": {"numerator": 1000, "denominator": 1000}, "edgeDensity": {"numerator": 20000, "denominator": 999000}},
+  "benchmark": {
+    "contextRoot": "REQ-000001",
+    "contextDocuments": 20,
+    "contextWorkspaces": 3,
+    "maxPresentationBytes": 131072
+  },
+  "expectedTreeDigest": "sha256:ee2580c9b11e2313e93b5a4f6cfd1457ca392dd440b1fca6d8fcc4ce5811af13"
+}

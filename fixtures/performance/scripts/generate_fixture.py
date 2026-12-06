@@ -11,23 +11,30 @@ from collections import defaultdict
 from pathlib import Path
 
 
-GENERATOR_VERSION = "1.0"
+GENERATOR_VERSION = "2.0"
+
+#: 文書が宣言できる関係の種類と、フロントマターへ書く順。
+RELATION_KINDS = ("requires", "refines")
+
+Relations = dict[tuple[str, int], list[tuple[str, str]]]
 
 
 def req_id(number: int) -> str:
     return f"REQ-{number:06d}"
 
 
-def add_relation(relations: dict[tuple[str, int], list[str]], owner: tuple[str, int], target: str) -> None:
-    if target in relations[owner]:
+def add_relation(relations: Relations, owner: tuple[str, int], target: str, kind: str = "requires") -> None:
+    if kind not in RELATION_KINDS:
+        raise ValueError(f"未対応の関係の種類です: {kind}")
+    if any(existing == target for _, existing in relations[owner]):
         raise ValueError(f"関係が重複しています: {owner} -> {target}")
-    relations[owner].append(target)
+    relations[owner].append((kind, target))
 
 
-def single_model(manifest: dict) -> tuple[list[str], dict[tuple[str, int], int], dict[tuple[str, int], list[str]]]:
+def single_model(manifest: dict) -> tuple[list[str], dict[tuple[str, int], int], Relations]:
     workspace_ids = ["root"]
     statement_counts = {("root", number): 4 if number <= 100 else 3 for number in range(1, 301)}
-    relations: dict[tuple[str, int], list[str]] = defaultdict(list)
+    relations: Relations = defaultdict(list)
 
     for target in range(2, 21):
         add_relation(relations, ("root", 1), req_id(target))
@@ -46,17 +53,22 @@ def single_model(manifest: dict) -> tuple[list[str], dict[tuple[str, int], int],
     return workspace_ids, statement_counts, relations
 
 
-def multi_workspace_model(manifest: dict) -> tuple[list[str], dict[tuple[str, int], int], dict[tuple[str, int], list[str]]]:
+def multi_workspace_model(manifest: dict) -> tuple[list[str], dict[tuple[str, int], int], Relations]:
     workspace_ids = ["root"] + [f"ws{number:02d}" for number in range(1, 20)]
     statement_counts = {(workspace_id, number): 1 for workspace_id in workspace_ids for number in range(1, 51)}
-    relations: dict[tuple[str, int], list[str]] = defaultdict(list)
+    relations: Relations = defaultdict(list)
 
+    # コンテキストの起点（ルートのREQ-000001）から3つのワークスペースへ届く20文書。ワークスペースをまたぐ関係は、
+    # メンバーからルートへの向きだけにする（複合ワークスペース仕様 §4.2、ADR-073）。メンバーの文書は起点を`refines`し、
+    # 下方向の具体化（関係・トレースモデル §6.1）で閉包に入る。
     for target in range(2, 8):
         add_relation(relations, ("root", 1), req_id(target))
-    for target in range(1, 8):
-        add_relation(relations, ("root", 1), f"ws01::{req_id(target)}")
-    for target in range(1, 7):
-        add_relation(relations, ("root", 1), f"ws02::{req_id(target)}")
+    add_relation(relations, ("ws01", 1), f"root::{req_id(1)}", "refines")
+    for target in range(2, 8):
+        add_relation(relations, ("ws01", 1), req_id(target))
+    add_relation(relations, ("ws02", 1), f"root::{req_id(1)}", "refines")
+    for target in range(2, 7):
+        add_relation(relations, ("ws02", 1), req_id(target))
 
     reserved_origins = {
         "root": set(range(1, 8)),
@@ -123,7 +135,7 @@ def render_requirement(
     workspace_id: str,
     number: int,
     statement_count: int,
-    relation_targets: list[str],
+    relation_targets: list[tuple[str, str]],
     seed: int,
     include_verify: bool,
 ) -> bytes:
@@ -131,8 +143,12 @@ def render_requirement(
     title = f"Performance requirement {number:06d}"
     lines = ["---", f"id: {identifier}", f'title: "{title}"', "status: approved"]
     if relation_targets:
-        lines.extend(["relations:", "  requires:"])
-        lines.extend(yaml_string_list(relation_targets, 4))
+        lines.append("relations:")
+        for kind in RELATION_KINDS:
+            targets = [target for relation_kind, target in relation_targets if relation_kind == kind]
+            if targets:
+                lines.append(f"  {kind}:")
+                lines.extend(yaml_string_list(targets, 4))
     if include_verify:
         lines.extend(["tests:", "  - path: tests/perf_noop.test", "    covers:"])
         lines.extend(yaml_string_list([f"{identifier}:AC-{index:02d}" for index in range(1, statement_count + 1)], 6))
@@ -158,7 +174,7 @@ def render_requirement(
     return "\n".join(lines).encode()
 
 
-def write_tree(root: Path, manifest: dict) -> tuple[dict, dict[tuple[str, int], list[str]]]:
+def write_tree(root: Path, manifest: dict) -> tuple[dict, Relations]:
     kind = manifest["kind"]
     if kind == "single":
         workspace_ids, statement_counts, relations = single_model(manifest)
@@ -210,7 +226,44 @@ def canonical_target(owner: str, target: str) -> tuple[str, int]:
     return workspace_id, int(local_id.removeprefix("REQ-"))
 
 
-def validate_model(manifest: dict, stats: dict, relations: dict[tuple[str, int], list[str]], root: Path) -> None:
+def check_relation_directions(relations: Relations) -> None:
+    """ワークスペースをまたぐ関係が、メンバーからルートへの向きだけであることを検査する（複合ワークスペース仕様 §4.2、ADR-073）。"""
+
+    for owner, targets in relations.items():
+        for _, target in targets:
+            workspace_id = canonical_target(owner[0], target)[0]
+            if workspace_id != owner[0] and not (owner[0] != "root" and workspace_id == "root"):
+                raise ValueError(f"ワークスペースをまたぐ関係の向きが許されません: {owner} -> {target}")
+
+
+def context_closure(relations: Relations, start: tuple[str, int]) -> set[tuple[str, int]]:
+    """関係・トレースモデル §6.1（`interpret`）の閉包: 起点から下方向（`refines`する文書）へ辿った集合から、上方向へ辿る。"""
+
+    refined_by: dict[tuple[str, int], list[tuple[str, int]]] = defaultdict(list)
+    for owner, targets in relations.items():
+        for kind, target in targets:
+            if kind == "refines":
+                refined_by[canonical_target(owner[0], target)].append(owner)
+    downward: set[tuple[str, int]] = set()
+    stack = [start]
+    while stack:
+        node = stack.pop()
+        if node in downward:
+            continue
+        downward.add(node)
+        stack.extend(refined_by[node])
+    reached: set[tuple[str, int]] = set()
+    stack = sorted(downward)
+    while stack:
+        node = stack.pop()
+        if node in reached:
+            continue
+        reached.add(node)
+        stack.extend(canonical_target(node[0], target) for _, target in relations[node])
+    return reached
+
+
+def validate_model(manifest: dict, stats: dict, relations: Relations, root: Path) -> None:
     if stats != manifest["counts"]:
         raise ValueError(f"件数が一致しません: 期待値 {manifest['counts']}、実際 {stats}")
     observed_shape = measure_shape(root, stats)
@@ -219,10 +272,11 @@ def validate_model(manifest: dict, stats: dict, relations: dict[tuple[str, int],
 
     nodes = set(relations)
     for owner, targets in relations.items():
-        for target in targets:
+        for _, target in targets:
             resolved = canonical_target(owner[0], target)
             if resolved not in nodes:
                 raise ValueError(f"関係の参照先がありません: {owner} -> {target}")
+    check_relation_directions(relations)
 
     visiting: set[tuple[str, int]] = set()
     visited: set[tuple[str, int]] = set()
@@ -233,7 +287,7 @@ def validate_model(manifest: dict, stats: dict, relations: dict[tuple[str, int],
         if node in visited:
             return
         visiting.add(node)
-        for target in relations[node]:
+        for _, target in relations[node]:
             visit(canonical_target(node[0], target))
         visiting.remove(node)
         visited.add(node)
@@ -242,15 +296,7 @@ def validate_model(manifest: dict, stats: dict, relations: dict[tuple[str, int],
         visit(node)
 
     start_text = manifest["benchmark"]["contextRoot"]
-    start = canonical_target("root", start_text)
-    reached: set[tuple[str, int]] = set()
-    stack = [start]
-    while stack:
-        node = stack.pop()
-        if node in reached:
-            continue
-        reached.add(node)
-        stack.extend(canonical_target(node[0], target) for target in relations[node])
+    reached = context_closure(relations, canonical_target("root", start_text))
     expected_docs = manifest["benchmark"]["contextDocuments"]
     expected_workspaces = manifest["benchmark"]["contextWorkspaces"]
     if len(reached) != expected_docs or len({node[0] for node in reached}) != expected_workspaces:
