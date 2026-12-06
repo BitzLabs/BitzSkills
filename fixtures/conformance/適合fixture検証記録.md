@@ -2576,3 +2576,17 @@ commit `41b602d0c23674781b68bb31a337df8e78bcba96`に対して`uv run fixtures/ce
 |---|---|
 | 監査 | 1つ目のReport SHA-256は`440ed92718720c615742447c869b27ff5e478b8f18b396384c0d0b5dbefd37bd`、2つ目は`e5e8b454a93b672ce492caee5e6b28179fb9f130ceadd02405af09669881f9a4`（自己試験の項目だけが異なる。ADR-077）。Stepの件数は89／157／230／162／410（重複を除いて1042件）、手動の一覧は28件 |
 | 実行環境 | CPython 3.13.18、uv 0.11.32（x86_64-unknown-linux-gnu）、git 2.43.0、Linux x86_64 |
+
+## 2026-12-06: `steps.json`の重複を除き、適合試験のCIを5分割にした後のGate Aの再認定
+
+Step 3とStep 4の両方に載っていた`SINGLE-107-01`、`SINGLE-108-01`、`SINGLE-110`、`SINGLE-112-01`〜`03`の6件を、Step 4から除いた。
+6件はどれも`context`か`check`を実行するfixtureで、Step 3の完了条件に含まれる。提案12 §7の完了条件の表記も合わせた。
+Gate Bの累積の対象（Step 5までで重複を除いて1042件）と、その順序は変わらない。fixtureの入力と期待値は変えていない。
+あわせて、[ADR-088](../../docs/02.設計書/10_決定記録/ADR-088_適合試験のCIの分割の数を5に改める.md)のとおり、適合試験のCIの分割の数を5に改めた。
+
+commit `d26a6293c95c4b674acaa7aa8cc99f1f3f4a2398`に対して`uv run fixtures/certify_gate_a.py`を実行し、`gateA: "Allowed"`、エラー0件を得た（秒は記録していない）。
+
+| 項目 | 結果 |
+|---|---|
+| 監査 | 1つ目のReport SHA-256は`d38f45083cda353e220184f4d63f52c82e7a3c156f4709f8982b4f8cf31abd3a`、2つ目は`d515817c970ce31d0867015d02eed711cd21a2c8c807b4493baa6a24a299ebb9`（自己試験の項目だけが異なる。ADR-077）。Stepの件数は89／157／230／156／410（重複なしで1042件）、手動の一覧は28件 |
+| 実行環境 | CPython 3.13.18、uv 0.11.32（x86_64-unknown-linux-gnu）、git 2.43.0、Linux x86_64 |
