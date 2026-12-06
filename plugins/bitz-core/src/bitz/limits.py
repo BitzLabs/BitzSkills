@@ -137,12 +137,6 @@ def doctor_result(config: dict | None, schema_valid: bool) -> dict[str, int] | N
     return from_config(config).as_result()
 
 
-def format_count(value: int) -> str:
-    """件数・次元の上限の値の表記（3桁区切りの整数）。"""
-
-    return f"{value:,}"
-
-
 def format_bytes(limits: Limits, key: str, absolute_label: str) -> str:
     """単位を付けた上限の表記。絶対上限なら``absolute_label``（例: ``1 MiB``）のまま、小さい値なら3桁区切りの整数に`バイト`を付ける（§4.1）。"""
 

@@ -3,7 +3,7 @@
 診断レジストリ（`docs/03.詳細設計/00_共通契約/05_診断レジストリ.md`）の各条件に
 対応する、利用者向けの日本語の文面をここへ集める。可変の部分（フィールド名、文書種別名など）は引数で埋める。
 fixtureの`expected/*.json`が`summary`を完全一致で比較するため、文言はここだけで管理し、
-呼び出し側（`frontmatter.py`／`document.py`／`earsai_bridge.py`／`check.py`）はこのモジュールの関数だけを使う。
+呼び出し側の各モジュールは、このモジュールの定数と関数だけを使う。
 """
 
 from __future__ import annotations
@@ -83,7 +83,7 @@ TITLE_LENGTH_RULE = "フロントマターのフィールドtitleは改行を含
 
 
 def fm_id_format_invalid(kind: str) -> str:
-    return f"フロントマターのフィールドidの形式が不正です"
+    return "フロントマターのフィールドidの形式が不正です"
 
 
 def fm_status_invalid(kind: str) -> str:

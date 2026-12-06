@@ -416,8 +416,6 @@ def _relation_check_diagnostics(
                 if d.source.get("path") in scoped_paths.get(d.source.get("workspaceId"), set())
             )
         return diags
-    id_index = local_id_indices[workspace_id]
-    statement_index = local_stmt_indices[workspace_id]
     return relations_mod.check_relations(catalog_entries, workspace_id, source_ids=set(context_documents))
 
 

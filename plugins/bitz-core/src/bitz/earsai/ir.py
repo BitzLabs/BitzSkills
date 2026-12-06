@@ -36,23 +36,6 @@ CONDITION_SHOULD_REASON_MISSING = "should-reason-missing"
 #: したがって出現した拡張は常にこの条件を伴い、`extensions`と`unknownExtensions`は常に一致する。
 CONDITION_EXTENSION_UNKNOWN = "extension-unknown"
 
-#: 構文が破綻し、意味中間表現を返せない条件（早期に`return`して意味中間表現なしになるもの）。
-HARD_SYNTAX_CONDITIONS = frozenset(
-    {
-        CONDITION_CODE_UNCLOSED,
-        CONDITION_TAG_UNCLOSED,
-        CONDITION_ID_FORMAT,
-        CONDITION_TAG_ORDER,
-        CONDITION_TAG_REQUIRED,
-        CONDITION_TRIGGER_MULTIPLE,
-        CONDITION_PERIOD_MISSING,
-        CONDITION_OPERAND_MISSING,
-    }
-)
-
-#: 意味中間表現を返したうえで併せて返す条件（統語的には妥当だが警告条件を伴うもの）。
-SOFT_CONDITIONS = frozenset({CONDITION_SHOULD_REASON_MISSING, CONDITION_EXTENSION_UNKNOWN})
-
 
 def condition(kind: str, line: int, column: int, *, detail: str | None = None) -> dict:
     """1件の条件を組み立てる。`line`／`column`は、Unicodeのコードポイント単位で1始まり。

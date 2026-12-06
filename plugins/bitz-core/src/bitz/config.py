@@ -41,24 +41,6 @@ _KNOWN_TOP_KEYS = {
 _COMMAND_NAME_RE = lex.re.compile(r"^[a-z][a-z0-9-]{0,31}$")
 
 
-def _type_name(value: object) -> str:
-    if isinstance(value, bool):
-        return "boolean"
-    if isinstance(value, int):
-        return "integer"
-    if isinstance(value, float):
-        return "number"
-    if isinstance(value, str):
-        return "string"
-    if isinstance(value, list):
-        return "array"
-    if isinstance(value, dict):
-        return "map"
-    if value is None:
-        return "null"
-    return type(value).__name__
-
-
 @dataclass
 class Diagnostic:
     code: str
@@ -373,8 +355,7 @@ def _validate_other_fields(config: dict, diags: list[Diagnostic], *, validate_li
     if validate_limits:
         _validate_limits(config, diags)
 
-    # `multiWorkspace.members`の詳細な検証はStep 1の範囲外（複合ワークスペース仕様の側で扱う）。
-    # TODO(Step5以降): `multiWorkspace.members`のカタログの検証を実装する。
+    # `multiWorkspace`（`members`のカタログを含む）の検証は、複合ワークスペースの全体事前検査（:mod:`bitz.multiws`）が行う。
 
     config["_resolvedCommands"] = commands
 
