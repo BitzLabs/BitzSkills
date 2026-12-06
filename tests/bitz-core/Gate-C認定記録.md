@@ -200,3 +200,34 @@ PR #459は、性能ベースラインが記録した測定コミット`830424209
 
 - `collect`は、下限と基準の証拠の構造を検査するが、来歴（CIの成果物であること）は検証しない。今回は、成果物の取り直しと基準環境の採り直しで外から確かめた
 - `collect`は、fixtureの集合を対象のコミットではなく実行した作業ツリーから読み、作業ツリーの`HEAD`が`--commit`と一致することを確かめない
+
+## 2026-12-07: リリースのコミットでの採り直し（ADR-090）
+
+[ADR-090](../../docs/02.設計書/10_決定記録/ADR-090_Core-1.0をGitHub-Releaseで配布しMITライセンスとする.md)の決定5に従い、タグ`v1.0.0`を付けるコミットで
+Gate Cの2環境の証拠を採り直した。対象は`main`のコミット`d136a3e708263ce48b38f3f2f77cf50cbd24c003`（PR #461）である。
+前回の`a6316e0f`からの差分は、ライセンス、配布物のメタデータ、文書、網羅表のハッシュ値、記録だけで、Coreの実装と適合fixtureは変えていない。
+
+| 項目 | 下限（`minimum`） | 基準（`reference`） |
+|---|---|---|
+| 採取 | `gate-c-minimum.yml`を`main`で手動で起動（run `47712557719`、結論`success`） | 基準環境の機械で`certify_gate_c.py run --role reference` |
+| 観測した環境 | CPython 3.12.3、git 2.56.1、Linux（native-linux、Intel Xeon Platinum 8573C、4論理コア） | CPython 3.12.3、git 2.43.0、Linux（WSL2、AMD Ryzen 9 9900X、24論理コア） |
+| 適合fixture | 1042件すべて`passed` | 1042件すべて`passed` |
+| Coreの単体試験 | 1697件、終了コード0 | 1697件、終了コード0 |
+| 環境のフィンガープリント | `80bcbdc8…` | `8d40512e…` |
+| 証拠のファイルのSHA-256 | `29e901701f2bbdc4f0faa2498c3e472bc1eaa25d4de3d7487343f2f1d6efe21f` | `0543ed87e52564d31248e5b64981e6ed489d9590deeeb42c4b64cb5b05a80aa8` |
+
+集約（`certify_gate_c.py collect --commit d136a3e7…`）は終了コード0で、`gateC`、`gateCFoundation`、`gateCPerformance`、`gateCPriorityClosure`がすべて`Passed`、
+`errors: []`、`pending: []`、`fixtureCount: 1042`、適合の結果のSHA-256は`bdcf66cb…`（両環境と前回で一致）だった。集約の結果のファイルのSHA-256は
+`cef114cbf05b521e8f0dd1442bdf27ea6e1f668d3a1c37b92f7d5bcd66aca17b`である。性能は受入済みのベースライン（`830424209c`）、P0/P1の閉包は11件を照合した。
+
+作業者と独立した検分（reviewer）で、下限の成果物を取り直してバイト単位で一致することを確かめ、集約を再実行して同じ判定を得た。
+対象のコミットの独立したクローンで基準環境の証拠を採り直し、1042件のfixtureのID、結果、差分の並びが一致し、その証拠での集約も`Passed`だった。
+このコミットのGate Bは、`main`へのpushのCI（run `47712542487`）の`ci_gate_b.py collect`が2組×5分割で`Passed`を返し、同じrunでGate Aは`Allowed`だった。
+公開物のwheelとsdistを独立にビルドし直し、同じSHA-256になることも確かめた。以上により、このコミットでGate Cを`Passed`とする。
+
+このコミットから`uv build --project plugins/bitz-core`で作った公開物のSHA-256は次のとおりである。
+
+```text
+529037e46b0503c139531e1c661e202bdc37a6c17bc71f7f0dfd4dc7a0b7b0fc  bitz-1.0.0-py3-none-any.whl
+8aa5690bdeaa6a7a1bd84775c1635759e92221830632e8823734e2bc755920a4  bitz-1.0.0.tar.gz
+```
