@@ -157,6 +157,6 @@ v2を加えたコミット`830424209c695ec41865e8ec5f2de988ba6be714`を、クリ
 ファイルのSHA-256は`d697ae259f7e38fecfd9af29ec20e787da128bf207094ea8cb010743a26fc0ed`である。`uv run fixtures/validate_benchmarks.py`は
 `status: Passed`（ベースライン1件、ケース7件）だった。
 
-単一ワークスペースのケースをフェーズ2のベースラインと比べると、`single-changed-check`と`single-full-check`は約46%速くなり、
-`single-context-20`（+41.152 ms）、`single-doctor`（+41.216 ms）、`single-verify-overhead`（+26.147 ms）は遅くなった。
+単一ワークスペースのケースをフェーズ2のベースラインと比べると、`single-changed-check`と`single-full-check`は約46〜47%速くなり、
+`single-context-20`（+41.153 ms）、`single-doctor`（+41.216 ms）、`single-verify-overhead`（+26.147 ms）は遅くなった。
 悪化はどれも`benchmark-plan.json`の回帰の規則の絶対的な誤差の許容（50ミリ秒）の範囲内である。Gate C全体は、2環境の証拠を集約するまで`Pending`を維持する。
