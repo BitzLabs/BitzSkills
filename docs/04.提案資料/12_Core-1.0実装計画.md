@@ -10,7 +10,7 @@
 >
 > **更新・再確認条件**　実装順序・残件・認定状況が変わったとき
 >
-> **確認日**　2026-12-06
+> **確認日**　2026-12-07
 
 - 状態: Active
 - 作成日: 2026-09-01
@@ -50,7 +50,7 @@ Core 1.0のGateは次の3層とする。
 |---|---|---|---|
 | Gate A: 実装への着手の可否 | Step 1を開始する前 | 規範、fixture、期待値、検証基盤を、Coreの実行体なしで再現できること | `Allowed` |
 | Gate B: Stepごとの実装の受入 | 各Stepを完了したとき | 当該StepのCoreの実装が、固定済みのfixtureに適合すること | Step 1〜5 `Passed` |
-| Gate C: Core 1.0のリリース受入 | すべてのStepを完了した後 | すべての適合、性能、自己適用を含め、出荷できること | `Pending` |
+| Gate C: Core 1.0のリリース受入 | すべてのStepを完了した後 | すべての適合、性能、自己適用を含め、出荷できること | `Passed`（2026-12-07） |
 
 Gateの条件の正本は本書、fixtureの構造と比較方法の正本は
 [適合fixture仕様](../03.詳細設計/00_共通契約/04_適合fixture仕様.md)とする。提案資料は判断の理由と移行の履歴、
@@ -380,6 +380,11 @@ uv run tests/bitz-core/certify_gate_c.py run --role minimum --environment-id min
 uv run tests/bitz-core/certify_gate_c.py run --role reference --environment-id core-1-linux-wsl2-ryzen-9-9900x --python 3.12 --output /tmp/bitz-gate-c-reference.json
 uv run tests/bitz-core/certify_gate_c.py collect --input /tmp/bitz-gate-c-minimum.json --input /tmp/bitz-gate-c-reference.json
 ```
+
+2026-12-07に、`main`のコミット`a6316e0f`に対して下限と基準の2環境の証拠を採り、最終の集約が`gateC: "Passed"`を返した。
+これに先立ち、2026-12-06に、ADR-073と両立しなくなっていた複合ワークスペースの性能データセットを、ADR-089でv2へ改め、
+基準環境の性能ベースラインを測り直した。結果は[Gate C認定記録](../../tests/bitz-core/Gate-C認定記録.md)の2026-12-06と2026-12-07の節にある。
+Gate Cは`Passed`である。
 
 ## 10. 性能受入
 

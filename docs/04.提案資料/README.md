@@ -577,7 +577,7 @@ CLIとADRの依存、性能の受入成果物にも、P1の5件が残る。
 | Step 4 | `Complete` | `verify`操作、テストのプロセスの実行とタイムアウト、出力の伏せ字化、実行ファイルの解決の`doctor`との共通化を実装済み |
 | Step 5 | `Complete` | 複合ワークスペースの事前検査、横断する解決、`check`、`context`、`verify`、`bitz.compat`を実装済み |
 | Gate B | Step 1〜5 `Passed` | 各StepのCoreの実装を、固定済みのfixtureへ通して判定。認定の結果は[Gate B認定記録](../../tests/bitz-core/Gate-B認定記録.md)に記録 |
-| Gate C | `Pending`（フェーズ5まで実装） | 提案25のP0/P1の11件を個別の証拠へ対応済み。変更を確定した後の同じコミットで、下限の環境と基準環境の2環境の証拠、性能の監査、閉包の監査を再集約して最終認定する |
+| Gate C | `Passed`（2026-12-07） | `main`のコミット`a6316e0f`で、下限の環境と基準環境の2環境の証拠、性能の監査、提案25のP0/P1の11件の閉包の監査を集約して認定した。認定の結果は[Gate C認定記録](../../tests/bitz-core/Gate-C認定記録.md)に記録 |
 
 2026-09-17の単一ワークスペースのfixtureの作成で、役割の割当て、目的`interpret`における`draft`の具体化、規範文を起点とする提示、
 `verify`で起点となるTASKの`requires`を裁定し、関係・トレースモデル §6.1・§6.4・§7、`context`仕様 §4・§5、
