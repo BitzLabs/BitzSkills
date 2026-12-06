@@ -160,3 +160,43 @@ v2を加えたコミット`830424209c695ec41865e8ec5f2de988ba6be714`を、クリ
 単一ワークスペースのケースをフェーズ2のベースラインと比べると、`single-changed-check`と`single-full-check`は約46〜47%速くなり、
 `single-context-20`（+41.153 ms）、`single-doctor`（+41.216 ms）、`single-verify-overhead`（+26.147 ms）は遅くなった。
 悪化はどれも`benchmark-plan.json`の回帰の規則の絶対的な誤差の許容（50ミリ秒）の範囲内である。Gate C全体は、2環境の証拠を集約するまで`Pending`を維持する。
+
+## 2026-12-07: 最終の集約（Gate C `Passed`）
+
+対象のコミットは、ADR-089の実施を統合した`main`のマージコミット`a6316e0f7f1365ecd222263cf7f13f8a882e5568`（PR #459）である。
+PR #459は、性能ベースラインが記録した測定コミット`830424209c`を`main`の祖先として残すため、利用者の決定でマージコミットで統合した
+（rebase mergeではコミットのIDが変わり、`validate_benchmarks.py`の祖先の検査が通らなくなる）。
+
+| 項目 | 下限（`minimum`） | 基準（`reference`） |
+|---|---|---|
+| 採取 | GitHub Actionsの`gate-c-minimum.yml`を`main`で手動で起動（run `47669443480`、結論`success`） | 基準環境の機械で`certify_gate_c.py run --role reference` |
+| 環境ID | `minimum-cpython-3-12` | `core-1-linux-wsl2-ryzen-9-9900x` |
+| 観測した環境 | CPython 3.12.3、git 2.56.1、Linux（native-linux、Intel Xeon 6975P-C、4論理コア） | CPython 3.12.3、git 2.43.0、Linux（WSL2、AMD Ryzen 9 9900X、24論理コア） |
+| 適合fixture | 1042件すべて`passed`、終了コード0 | 1042件すべて`passed`、終了コード0 |
+| Coreの単体試験 | 1697件、終了コード0 | 1697件、終了コード0 |
+| 適合の結果のSHA-256 | `bdcf66cb…`（両環境で一致） | `bdcf66cb…`（両環境で一致） |
+| 環境のフィンガープリント | `c026066c…` | `8d40512e…` |
+| 証拠のファイルのSHA-256 | `bc8932cd1835896c954c87db95cb188d757c175fdeca57a0ee11bc5c84904c98` | `52d4a38e662f895f1d227fbbd6f4bddf3ddb82a85021a2b60b35600d23657c58` |
+
+`uv run tests/bitz-core/certify_gate_c.py collect --input <minimum> --input <reference> --commit a6316e0f…`は、終了コード0で次を返した
+（集約の結果のファイルのSHA-256は`873c78e6cbb91d303ddf2fe89c21a1f1d41f14b6689413a9a31e0f1487a3156e`）。
+
+- `gateC: "Passed"`、`gateCFoundation: "Passed"`、`gateCPerformance: "Passed"`、`gateCPriorityClosure: "Passed"`、`errors: []`、`pending: []`、`fixtureCount: 1042`
+- 性能: 受入済みのベースライン1件（`830424209c`、7ケース、SHA-256`d697ae25…`）を、対象のコミットの新しいチェックアウトで監査した
+- P0/P1の閉包: 提案25の11件（P0の6件、P1の5件）を個別の証拠で照合した
+
+作業者と独立した検分（reviewer）で、次を実行して判定を確かめた。
+
+- 下限の成果物を取り直し、作業者のファイルとバイト単位で一致することと、runの`headSha`が`a6316e0f`、イベントが`workflow_dispatch`、結論が`success`であることを確かめた
+- 同じ入力で集約を再実行し、同じ判定を得た（違いは集約ごとに振る`performance.checkoutId`だけ）
+- 対象のコミットの独立したクローンで基準環境の証拠を採り直し、1042件のfixtureのID、結果、差分の並びが一致し、その証拠での集約も`Passed`になることを確かめた
+- 集約が見ない条件: 対象のコミットのGate Bは、`main`へのpushのCI（run `47669419982`）の`ci_gate_b.py collect`が2組×5分割で`Passed`を返した。
+  2回実行したときのバイト単位の一致は`SINGLE-042`と`MULTI-002-01`（`FIN-DIGEST-001`）が受け持ち、どの実行でも通過した。
+  簡易フローは2026-09-26に完走済みで、対象のコミットでも自己適用の`check --full`、`check`、`verify`が`passed`だった
+
+以上により、Gate Cを`Passed`とする。
+
+検分で、集約の改善の候補が2つ見つかった。判定には影響しない。
+
+- `collect`は、下限と基準の証拠の構造を検査するが、来歴（CIの成果物であること）は検証しない。今回は、成果物の取り直しと基準環境の採り直しで外から確かめた
+- `collect`は、fixtureの集合を対象のコミットではなく実行した作業ツリーから読み、作業ツリーの`HEAD`が`--commit`と一致することを確かめない
