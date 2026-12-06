@@ -966,7 +966,13 @@ Core 1.0は、仕様文書を書き換えない。
     6件を、Step 4から除いた。提案12 §7の完了条件の表記も合わせた。Gate Bの累積の対象は変わらない（Step 5までで1042件）
   - 提案12の件数: 提案12 §8に、320件は完了時の値であることと、最新の認定の件数を書いた
 - 適合試験のCIの分割の数を4から5に改めた（ADR-088、2026-12-06）。予測秒数は各分割で約42秒になった。
-- 「新しい文書の初期の状態の記述の統一」と、古いコメント、到達しないコードの整理は、進み具合を確かめていない。
+- 古いコメントと到達しないコードを、2026-12-06に整理した。§2.3が挙げた`notimpl.py`、`cli.py`、`multiws.py`の箇所は、
+  ADR-075の実施で解消済みだった。残っていた`config.py`のTODO、`messages.py`の`earsai_bridge.py`への言及と、実装済みの範囲を
+  未実装と書いていた`doctor.py`、`relations.py`、`multiws.py`、`check.py`のコメントを改め、本番と試験のどちらからも使われない関数、
+  定数、変数（`config._type_name`、`limits.format_count`、`pathown.lexical_path`、`earsai.ir`の条件の集合2つ、
+  `dupclosure.IndexPair`、`verify.py`の局所変数2つ）を除いた。出力は変えない。試験からだけ使われる関数
+  （`gitutil.list_base_spec_paths`、`gitutil.base_tree_entry_mode`、`multiws.base_exclude_parts`、`redact.redact_output`）は残した。
+- 「新しい文書の初期の状態の記述の統一」は、進み具合を確かめていない。
 - 順4（自己適用のCI、性能の再測定、Gate Cの最終の集約）: 未着手。Gate Cの基準環境の証拠と性能の再測定は、基準環境の機械で採る。
   自己適用のCIは、§13.2の表では「移行の後」としており、§13.3の順4と食い違う。どちらに従うかは未決である。
 - 順5（1.1の設計）と順6（評価基盤の整理と再編）: 進み具合を確かめていない。
