@@ -104,7 +104,7 @@ jobs:
           step=$(python3 -c 'import json; print(max(s["step"] for s in json.load(open("fixtures/conformance/steps.json"))["steps"]))')
           replicas=2
           if [ "$EVENT_NAME" = pull_request ]; then replicas=1; fi
-          python3 fixtures/plan_conformance.py --step "$step" --shards 4 --replicas "$replicas" \
+          python3 fixtures/plan_conformance.py --step "$step" --shards 5 --replicas "$replicas" \
             --github-output "$GITHUB_OUTPUT" --github-summary "$GITHUB_STEP_SUMMARY"
 
   conformance-shards:
@@ -123,7 +123,7 @@ jobs:
         password: ${{ secrets.GITHUB_TOKEN }}
     strategy:
       fail-fast: false
-      max-parallel: 4
+      max-parallel: 5
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -141,7 +141,7 @@ jobs:
           RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
         run: |
           uv run tests/bitz-core/ci_gate_b.py run --step "$STEP" --replica "$REPLICA" \
-            --shard "$SHARD" --shards 4 --run-id "$RUN_ID" --output "$RUNNER_TEMP/conformance"
+            --shard "$SHARD" --shards 5 --run-id "$RUN_ID" --output "$RUNNER_TEMP/conformance"
       # コンテナのジョブでは式の`runner.temp`がホストのパスになるので、artifactは作業ツリーからの相対パスで渡す。
       # upload-artifactは`.`で始まるパスを除くので、隠しディレクトリにしない。
       # 作業ツリーのclean検査は前の手順で終わっている。
@@ -194,7 +194,7 @@ jobs:
         run: |
           test "$WORKERS_RESULT" = success
           uv run tests/bitz-core/ci_gate_b.py collect --step "$STEP" --replicas "$REPLICAS" \
-            --shards 4 --run-id "$RUN_ID" --input "$RUNNER_TEMP/conformance" \
+            --shards 5 --run-id "$RUN_ID" --input "$RUNNER_TEMP/conformance" \
             --output "$RUNNER_TEMP/conformance-result.json"
       - name: 集約結果の受け渡し用の複写
         if: always()

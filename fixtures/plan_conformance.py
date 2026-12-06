@@ -40,7 +40,7 @@ def markdown(plan):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--step", required=True, type=int)
-    parser.add_argument("--shards", type=int, default=4)
+    parser.add_argument("--shards", type=int, default=5)
     parser.add_argument("--replicas", required=True, type=int, choices=(1, 2))
     parser.add_argument("--github-output", type=Path)
     parser.add_argument("--github-summary", type=Path)

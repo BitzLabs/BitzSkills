@@ -160,7 +160,7 @@ def main(argv=None):
     merge.add_argument("--input", type=Path, required=True)
     for command in (run, merge):
         command.add_argument("--step", type=int, required=True)
-        command.add_argument("--shards", type=int, default=4)
+        command.add_argument("--shards", type=int, default=5)
         command.add_argument("--run-id", required=True, help="CIの実行IDと試行を合わせた識別子")
         command.add_argument("--output", type=Path, required=True)
     args = parser.parse_args(argv)
