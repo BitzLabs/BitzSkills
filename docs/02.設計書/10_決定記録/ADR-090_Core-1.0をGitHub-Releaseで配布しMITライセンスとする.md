@@ -1,7 +1,7 @@
 ---
 id: ADR-090
 title: Core 1.0をGitHub Releaseで配布しMITライセンスとする
-status: proposed
+status: accepted
 relations:
   related:
     - ADR-045
@@ -64,3 +64,5 @@ Gate Cは、`main`のコミット`a6316e0f`で`Passed`になった（[Gate C認�
 | Date | Summary | Reference |
 |---|---|---|
 | 2026-12-07 | 起票（`proposed`） | 提案34 §13.3 |
+| 2026-12-07 | 起票の後、利用者の判断でタグの形を`v<major>.<minor>.<patch>`に改め、`v1-final`を変えないことを明記した | — |
+| 2026-12-07 | 利用者の承認により`accepted`へ変更 | — |
