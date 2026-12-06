@@ -1,7 +1,7 @@
 ---
 id: ADR-088
 title: 適合試験のCIの分割の数を5に改める
-status: proposed
+status: accepted
 relations:
   related:
     - ADR-056
@@ -56,3 +56,4 @@ Step 5までのfixtureは、重複を除いて1042件になった。その結果
 | Date | Summary | Reference |
 |---|---|---|
 | 2026-12-06 | 起票（proposed） | 提案34 §13.5 |
+| 2026-12-06 | 利用者の承認でaccepted | — |
