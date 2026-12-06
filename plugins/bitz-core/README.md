@@ -6,6 +6,7 @@ Bitz Core 1.0 のCLI実装（`bitz` コマンド）。`context` / `check` / `ver
 - runtime依存: `ruamel.yaml==0.19.1`（YAML 1.2部分集合を安全に解析するためのexact pin）
 - 実行: `uv run --project . bitz <operation> [...]`
 - ライセンス: MIT（[`LICENSE`](LICENSE)）
+- 試験: `tests/bitz-core/`（このディレクトリの外。ADR-049）
 - 変更の記録: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## 導入
@@ -21,12 +22,20 @@ bitz --version
 
 ## リリースの手順（保守者向け）
 
-1. `main`の確定したコミットで、Gate Cの2環境の証拠を採り直して集約し、`gateC: "Passed"`を得る（ADR-090の5番目の項目）。
-2. そのコミットに注釈付きのタグ`v<major>.<minor>.<patch>`を付ける。
-3. タグのクリーンなチェックアウトで`uv build --project plugins/bitz-core --out-dir <出力先>`を実行し、wheelとsdistを作る。
-4. 出力先で`sha256sum bitz-*.whl bitz-*.tar.gz > SHA256SUMS`を作り、3つのファイルをReleaseへ添える。
-5. Releaseのwheelを隔離した環境へ導入し、`bitz --version`と`bitz doctor`を確かめる。
-- 試験: `tests/bitz-core/`（このディレクトリの外。ADR-049）
+1. 版の値が、`pyproject.toml`の`version`、`src/bitz/__init__.py`の`__version__`、`src/bitz/doctor.py`の`CORE_VERSION`、
+   `plugin.json`の`version`、`CHANGELOG.md`の見出しで一致していることを確かめる。`CHANGELOG.md`の日付はタグを付ける日にする。
+2. `main`の確定したコミットで、Gate Cの2環境の証拠を採り直して集約し、`gateC: "Passed"`を得る（ADR-090の5番目の項目）。
+   下限の環境は`.github/workflows/gate-c-minimum.yml`を対象のコミットで手動で起動し、基準の環境は基準の機械で
+   `uv run tests/bitz-core/certify_gate_c.py run --role reference ...`を実行し、`certify_gate_c.py collect`で集約する
+   （[提案12 §9.1](../../docs/04.提案資料/12_Core-1.0実装計画.md#91-gate-c-core-10のリリース受入)）。結果は
+   [Gate C認定記録](../../tests/bitz-core/Gate-C認定記録.md)に書く。
+3. そのコミットに注釈付きのタグ`v<major>.<minor>.<patch>`を付けて、`git push origin v<major>.<minor>.<patch>`で送る。
+   タグのpushは、`AGENTS.md`で許可したpushの形に入らないので、利用者の確認を得てから行う。
+4. タグのクリーンなチェックアウトで`uv build --project plugins/bitz-core --out-dir <出力先>`を実行し、wheelとsdistを作る。
+5. 出力先で`sha256sum bitz-*.whl bitz-*.tar.gz > SHA256SUMS`を作る。`gh release create v<major>.<minor>.<patch> <3つのファイル>`で、
+   `CHANGELOG.md`の該当する版の記述を本文にしてReleaseを作る。
+6. Releaseのwheelを隔離した環境へ導入し、`bitz --version`を確かめる。最小の設定（`schemaVersion`、`language`、`earsAi`）を置いたGitのリポジトリで、
+   `bitz doctor`が`passed`になることを確かめる。
 
 詳細な規範は `docs/03.詳細設計/` を正とする。
 
