@@ -132,3 +132,31 @@ Gate Cでは、提案25が識別した次の11件を、既存の受入の証拠�
 
 下限環境の証拠の採取は通常のCIから分離し、`.github/workflows/gate-c-minimum.yml`の
 `workflow_dispatch`で対象のGitの参照を選んだ場合だけ起動する。PR、`main`へのプッシュ、定期実行では採取しない。
+
+## 2026-12-06: 性能のデータセットのv2と、性能ベースラインの測り直し
+
+基準環境`core-1-linux-wsl2-ryzen-9-9900x`で、Coreのコミット`975ac016`（main）の性能を測り直したところ、`core-multi-workspace-v1`を使う
+2つのケースが、5回とも終了コード1で`failed`だった。v1はルートからメンバーへの`requires`を持ち、ADR-073の後は`SPEC-MULTI-DIRECTION-001`になる。
+[ADR-089](../../docs/02.設計書/10_決定記録/ADR-089_複合ワークスペースの性能データセットを参照の向きに合わせてv2へ改める.md)で、データセットを
+`core-multi-workspace-v2`へ改め、フェーズ2の初回のベースライン（コミット`4b3d959`、SHA-256`7f46db74…`）を`fixtures/performance/baselines/`から外した。
+
+v2を加えたコミット`830424209c695ec41865e8ec5f2de988ba6be714`を、クリーンな状態から測定した。Coreの実装は`975ac016`から変わっていない。
+観測した環境は比較キーと一致し（`comparable`）、7ケースすべてが`passed`だった。
+
+| ケース | 中央値 | 最大ピークRSS | 判定 |
+|---|---:|---:|---|
+| `single-changed-check` | 393.104 ms | 24,059,904バイト | `passed` |
+| `single-context-20` | 300.948 ms | 20,004,864バイト | `passed` |
+| `single-full-check` | 387.828 ms | 23,769,088バイト | `passed` |
+| `single-doctor` | 163.483 ms | 19,656,704バイト | `passed` |
+| `single-verify-overhead` | 286.277 ms（Coreのオーバーヘッド） | 24,805,376バイト | `passed` |
+| `multi-workspace-full-check` | 1,011.647 ms | 27,598,848バイト | `passed` |
+| `multi-workspace-context-20` | 377.239 ms | 26,980,352バイト | `passed` |
+
+受入の成果物は`fixtures/performance/baselines/core-1-linux-wsl2-ryzen-9-9900x/830424209c695ec41865e8ec5f2de988ba6be714.json`で、
+ファイルのSHA-256は`d697ae259f7e38fecfd9af29ec20e787da128bf207094ea8cb010743a26fc0ed`である。`uv run fixtures/validate_benchmarks.py`は
+`status: Passed`（ベースライン1件、ケース7件）だった。
+
+単一ワークスペースのケースをフェーズ2のベースラインと比べると、`single-changed-check`と`single-full-check`は約46〜47%速くなり、
+`single-context-20`（+41.153 ms）、`single-doctor`（+41.216 ms）、`single-verify-overhead`（+26.147 ms）は遅くなった。
+悪化はどれも`benchmark-plan.json`の回帰の規則の絶対的な誤差の許容（50ミリ秒）の範囲内である。Gate C全体は、2環境の証拠を集約するまで`Pending`を維持する。

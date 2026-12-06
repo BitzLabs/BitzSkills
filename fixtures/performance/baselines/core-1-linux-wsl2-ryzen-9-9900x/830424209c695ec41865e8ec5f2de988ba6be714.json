@@ -1,0 +1,241 @@
+{
+  "cases": [
+    {
+      "coldWallMs": 394.039191,
+      "exitCodes": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": "single-changed-check",
+      "maximumPeakRssBytes": 24059904,
+      "medianWallMs": 393.103689,
+      "peakRssBytes": [
+        23359488,
+        23842816,
+        23490560,
+        23588864,
+        24059904
+      ],
+      "status": "passed",
+      "wallMs": [
+        388.761027,
+        389.417824,
+        397.958592,
+        393.103689,
+        393.596259
+      ]
+    },
+    {
+      "coldWallMs": 306.011243,
+      "exitCodes": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": "single-context-20",
+      "maximumPeakRssBytes": 20004864,
+      "medianWallMs": 300.948356,
+      "peakRssBytes": [
+        19976192,
+        19718144,
+        19943424,
+        20004864,
+        19873792
+      ],
+      "status": "passed",
+      "wallMs": [
+        295.352366,
+        290.944184,
+        301.066252,
+        307.779384,
+        300.948356
+      ]
+    },
+    {
+      "coldWallMs": 382.858661,
+      "exitCodes": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": "single-full-check",
+      "maximumPeakRssBytes": 23769088,
+      "medianWallMs": 387.827614,
+      "peakRssBytes": [
+        23289856,
+        23752704,
+        23642112,
+        23769088,
+        23674880
+      ],
+      "status": "passed",
+      "wallMs": [
+        429.036632,
+        377.560476,
+        387.527958,
+        387.827614,
+        392.847932
+      ]
+    },
+    {
+      "coldWallMs": 163.968876,
+      "exitCodes": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": "single-doctor",
+      "maximumPeakRssBytes": 19656704,
+      "medianWallMs": 163.483383,
+      "peakRssBytes": [
+        19386368,
+        19423232,
+        19656704,
+        19640320,
+        18960384
+      ],
+      "status": "passed",
+      "wallMs": [
+        153.271867,
+        163.223966,
+        163.483383,
+        163.72117,
+        164.01301
+      ]
+    },
+    {
+      "baselineExitCodes": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "baselineMedianWallMs": 20.374345,
+      "baselineWallMs": [
+        20.325013,
+        20.374345,
+        20.377192,
+        20.372193,
+        25.510743
+      ],
+      "coldWallMs": 321.656136,
+      "derivedOverheadMs": 286.277014,
+      "exitCodes": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": "single-verify-overhead",
+      "maximumPeakRssBytes": 24805376,
+      "medianWallMs": 306.651359,
+      "peakRssBytes": [
+        24735744,
+        24616960,
+        24805376,
+        24186880,
+        24158208
+      ],
+      "status": "passed",
+      "wallMs": [
+        300.819671,
+        315.803554,
+        316.281363,
+        306.651359,
+        302.70194
+      ]
+    },
+    {
+      "coldWallMs": 1021.187454,
+      "exitCodes": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": "multi-workspace-full-check",
+      "maximumPeakRssBytes": 27598848,
+      "medianWallMs": 1011.647177,
+      "peakRssBytes": [
+        27373568,
+        27598848,
+        27316224,
+        26980352,
+        26992640
+      ],
+      "status": "passed",
+      "wallMs": [
+        1011.647177,
+        1010.716036,
+        1015.519353,
+        1011.523325,
+        1021.46001
+      ]
+    },
+    {
+      "coldWallMs": 373.537415,
+      "exitCodes": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "id": "multi-workspace-context-20",
+      "maximumPeakRssBytes": 26980352,
+      "medianWallMs": 377.238566,
+      "peakRssBytes": [
+        26693632,
+        26492928,
+        26980352,
+        26574848,
+        26628096
+      ],
+      "status": "passed",
+      "wallMs": [
+        372.299479,
+        377.238566,
+        388.498539,
+        377.444767,
+        373.879488
+      ]
+    }
+  ],
+  "comparability": "comparable",
+  "comparisonMismatches": [],
+  "coreCommit": "830424209c695ec41865e8ec5f2de988ba6be714",
+  "coreVersion": "1.0.0",
+  "datasetDigests": {
+    "core-multi-workspace-v2": "sha256:ee2580c9b11e2313e93b5a4f6cfd1457ca392dd440b1fca6d8fcc4ce5811af13",
+    "core-single-v1": "sha256:0693e6ec926d4a411766796831e87c011004342810a5e6f3393e7afcd52c546c"
+  },
+  "environmentId": "core-1-linux-wsl2-ryzen-9-9900x",
+  "observedEnvironment": {
+    "architecture": "x86_64",
+    "cpuModel": "AMD Ryzen 9 9900X 12-Core Processor",
+    "filesystem": "ext4",
+    "git": "git version 2.43.0",
+    "kernel": "6.18.40.1-microsoft-standard-WSL2",
+    "logicalCores": 24,
+    "memoryAccounting": "cgroup-v2-process-tree",
+    "os": "Linux",
+    "platformClass": "WSL2",
+    "python": "3.12.3",
+    "ramBytes": 32385974272,
+    "storageClass": "wsl2-virtual-disk"
+  },
+  "schemaVersion": "1.0",
+  "startedAt": "2026-12-06T13:32:57.150083Z"
+}
