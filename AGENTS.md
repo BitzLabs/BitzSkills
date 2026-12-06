@@ -81,7 +81,7 @@ evals/skills/        # スキルの評価の実行器、ケース、契約、結
 | スキルの単体試験 | `PYTHONPATH="$PWD/plugins/bitz-core/src" uv run --project plugins/bitz-core --with jsonschema==4.23.0 python -m unittest discover -s tests/skills -p 'test_*.py'` |
 
 - CI（`.github/workflows/ci.yml`）は PR と main への push で監査・単体試験・適合試験を、
-  main への push・週次・手動で Gate A / Gate B 認定を実行する。適合試験は4分割し、main等では独立2組の
+  main への push・週次・手動で Gate A / Gate B 認定を実行する。適合試験は5分割し（ADR-088）、main等では独立2組の
   全件結果とParser出力を集約してGate Bを判定する（ADR-056）。適合試験の分割と集約は、digestで固定した
   CI用のコンテナで実行する（ADR-069）。CI の通過はローカル検証の代わりにならない
 - fixture を変更したら Gate A を再認定する（ADR-051）
