@@ -58,7 +58,7 @@ MEMBER_COUNT_HARD_LIMIT = 100
 # `verify.py`が自分で数える。
 
 # 早期停止のときにどの次元を優先して報告するか（§10「複数の次元が同時に超過する場合は…」の
-# 一般化。Step 5Aの範囲では`verifyBindingCount`を計算しないため対象外とする）。
+# 一般化。`verifyBindingCount`は事前検査で計数しないため対象外とする）。
 _LIMIT_DIMENSION_ORDER = (
     "specFileCount",
     "inputBytes",

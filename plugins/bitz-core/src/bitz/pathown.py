@@ -3,7 +3,7 @@
 Coreは、Gitがシンボリックリンクを辿らずにリンクそのものを記録するのと同じく、パスのシンボリックリンクを辿らない。
 パスは文字列で厳密に比べ、実パス（`realpath`）とファイルシステム上の同一性（デバイスとiノード）は使わない。
 
-- **字句のパス**（:func:`segments`・:func:`lexical_path`）: パスを、Unicode NFCへ正規化したセグメントの列にしたもの。
+- **字句のパス**（:func:`segments`）: パスを、Unicode NFCへ正規化したセグメントの列にしたもの。
   比較と包含の判定は文字列だけで行い、ファイルシステムを読まない。セグメントごとにコードポイントの完全一致とし、
   大文字と小文字を区別する（:func:`within`・:func:`owns`）。
 - **存在の検査**（:class:`PathResolver`）: 基準のルートから各セグメントを順に、親のディレクトリの項目名（NFC）と完全一致させる。
@@ -40,13 +40,6 @@ def segments(path: str) -> tuple[str, ...]:
     """
 
     return tuple(nfc(seg) for seg in os.path.normpath(path).split(os.sep) if seg)
-
-
-def lexical_path(path: str) -> str:
-    """``path``を字句のパス（NFCのセグメントを``/``で連結した文字列。絶対パスは先頭に``/``を付ける）にして返す。"""
-
-    joined = "/".join(segments(path))
-    return "/" + joined if os.path.isabs(path) else joined
 
 
 def within(path: str, base: str) -> bool:

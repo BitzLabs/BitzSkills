@@ -518,8 +518,7 @@ def _diagnose_workspace(
             )
     checks.append({"name": "command", "status": command_status})
 
-    # 8. impact（Step 1では影響候補の実処理は未実装。常に検査項目の状態`info`で骨格だけ返す）
-    # TODO(Step2以降): 変更された文書へ強く依存する`approved`の文書の実際の件数を数える。
+    # 8. impact（影響候補の件数は数えず、常に検査項目の状態`info`を返す。件数を数える処理は1.1で加える（提案34 §13.2））
     checks.append({"name": "impact", "status": "info"})
 
     for d in outcome.warnings:

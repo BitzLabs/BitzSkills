@@ -39,7 +39,6 @@ _FORWARD_RELATIONS = (*_UPWARD_RELATIONS, "supersedes")
 #: 文書の``(ワークスペースID, 文書ID)``。
 Node = tuple[str, str]
 
-IndexPair = tuple[dict[str, DocEntry], dict[str, dict]]
 #: 仮の索引と、その索引に対する向きの検査（単一ワークスペースと向きを検査しない呼び出しでは``None``）。
 Variant = tuple[dict[str, DocEntry], dict[str, dict], "multirelate.DirectionScope | None"]
 
