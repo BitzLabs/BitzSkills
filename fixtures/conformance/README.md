@@ -240,7 +240,7 @@ Gitのリポジトリを作る前に付け替えて作る。参照計算は`lexi
 ```sh
 uv run fixtures/run_conformance.py --core plugins/bitz-core --step 5 --suite standard
 uv run fixtures/run_conformance.py --core plugins/bitz-core --step 5 --suite scale
-uv run fixtures/run_conformance.py --core plugins/bitz-core --step 5 --shards 4 --shard 1 \
+uv run fixtures/run_conformance.py --core plugins/bitz-core --step 5 --shards 5 --shard 1 \
   --progress --output <result.json> --timings <timings.json>
 ```
 
@@ -259,14 +259,14 @@ CIの分割は、直近の`main`のCIで得た独立2組の中央値を、次元
 ジョブ名とStep Summaryへ表示する。予測値は配分と所要時間の目安だけに使い、fixtureの選択や合否の条件は変更しない。
 
 CIは[ADR-056](../../docs/02.設計書/10_決定記録/ADR-056_適合試験の分割実行とCIのGate-B集約を確定する.md)に従い、
-PRは独立1組、`main`、週次、手動は独立2組の4分割を実行する。各ワーカーは新しいクローンでCoreをビルドする。
+PRは独立1組、`main`、週次、手動は独立2組の5分割を実行する。各ワーカーは新しいクローンでCoreをビルドする。
 `tests/bitz-core/ci_gate_b.py collect`は全分割の証跡を検査し、全件の欠落、重複、改変を拒否する。
 2組の結果と構文解析器の出力が一致した場合だけ、Gate Bを`Passed`とする。
 
 ```sh
-uv run tests/bitz-core/ci_gate_b.py run --step 5 --replica 1 --shard 1 --shards 4 \
+uv run tests/bitz-core/ci_gate_b.py run --step 5 --replica 1 --shard 1 --shards 5 \
   --run-id <run-attempt> --output <artifact-directory>
-uv run tests/bitz-core/ci_gate_b.py collect --step 5 --replicas 2 --shards 4 \
+uv run tests/bitz-core/ci_gate_b.py collect --step 5 --replicas 2 --shards 5 \
   --run-id <run-attempt> --input <all-artifacts-directory> --output <gate-result.json>
 ```
 
