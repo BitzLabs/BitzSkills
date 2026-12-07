@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "JOURNAL-SIZE-002",
+  "description": "記録が20件、要約の記録の後が20件（全体22件）、ちょうど30,000字、LF に直して30,000字の CRLF の JOURNAL は JOURNAL-SIZE にならない",
+  "covers": [
+    "JOURNAL-SIZE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

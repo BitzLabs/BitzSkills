@@ -1,0 +1,43 @@
+{
+  "exitCode": 1,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.5.0",
+    "operation": "lint",
+    "status": "failed",
+    "diagnostics": [
+      {
+        "code": "JOURNAL-TASK",
+        "severity": "error",
+        "path": ".spec/journal/TASK-002.md",
+        "line": null
+      },
+      {
+        "code": "EXT-YAML-INVALID",
+        "severity": "error",
+        "path": ".spec/journal/TASK-003.md",
+        "line": null
+      },
+      {
+        "code": "JOURNAL-TASK",
+        "severity": "error",
+        "path": ".spec/journal/TASK-003.md",
+        "line": null
+      },
+      {
+        "code": "EXT-DOC-TOO-LARGE",
+        "severity": "error",
+        "path": ".spec/journal/TASK-004.md",
+        "line": null
+      },
+      {
+        "code": "JOURNAL-TASK",
+        "severity": "error",
+        "path": ".spec/journal/TASK-004.md",
+        "line": null
+      }
+    ]
+  }
+}

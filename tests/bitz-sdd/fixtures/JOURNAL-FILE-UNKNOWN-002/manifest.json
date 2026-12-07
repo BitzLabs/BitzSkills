@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "JOURNAL-FILE-UNKNOWN-002",
+  "description": ".spec/journal がファイルなら、JOURNAL は0件で、.spec/journal に JOURNAL-FILE-UNKNOWN を返す",
+  "covers": [
+    "JOURNAL-FILE-UNKNOWN"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

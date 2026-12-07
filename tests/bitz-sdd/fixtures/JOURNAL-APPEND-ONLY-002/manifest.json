@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.0",
+  "id": "JOURNAL-APPEND-ONLY-002",
+  "description": "記録の追記、記録の末尾の空行、前書きの変更、基準版で読めない JOURNAL、今読めない JOURNAL、CRLF への変更、新しい JOURNAL は JOURNAL-APPEND-ONLY にならない",
+  "covers": [
+    "JOURNAL-APPEND-ONLY",
+    "EXT-YAML-INVALID"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work"
+    }
+  ]
+}

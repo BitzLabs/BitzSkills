@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "JOURNAL-ENTRY-002",
+  "description": "全角のコロン、続きの行の値、訂正だけの記録、停止の必須の項目、自由に書いた行、字下げした行、コードブロックの中の状態の行、要約は JOURNAL-ENTRY にならない",
+  "covers": [
+    "JOURNAL-ENTRY"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

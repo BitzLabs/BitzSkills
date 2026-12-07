@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.0",
+  "id": "JOURNAL-CLOSED-001",
+  "description": "基準版で done か cancelled の TASK の JOURNAL に、基準版の記録より後に 訂正 でない記録（状態のない記録を含む）を書くと、記録ごとに JOURNAL-CLOSED になる",
+  "covers": [
+    "JOURNAL-CLOSED",
+    "JOURNAL-ENTRY"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work"
+    }
+  ]
+}

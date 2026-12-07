@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "JOURNAL-FORMAT-001",
+  "description": "H1 の不一致、空のファイル、前書きのない記録、前書きの余分な行、2つ目の H1（前書きと記録の中）、日時の形と範囲に合わない見出し（T24:00、+09:60、+24:00、閏日でない2月29日、秒60、年0000、時差なし、小文字の z など）、--- で始まるファイルは JOURNAL-FORMAT になる",
+  "covers": [
+    "JOURNAL-FORMAT"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

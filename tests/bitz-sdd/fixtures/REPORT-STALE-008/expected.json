@@ -1,0 +1,40 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.5.0",
+    "operation": "report-stale",
+    "status": "passed",
+    "reference": {
+      "kind": "head",
+      "at": "2026-03-02T00:00:00+00:00"
+    },
+    "noteDays": 60,
+    "taskDays": 30,
+    "items": [
+      {
+        "kind": "task",
+        "id": "TASK-001",
+        "path": ".spec/tasks/TASK-001.md",
+        "status": "open",
+        "lastCommit": "600e84fd03f70248a2726c98b80d27d4db4f8a03",
+        "lastChangedAt": "2026-01-01T00:00:00+00:00",
+        "lastJournalAt": null,
+        "days": 60
+      },
+      {
+        "kind": "task",
+        "id": "TASK-003",
+        "path": ".spec/tasks/TASK-003.md",
+        "status": "open",
+        "lastCommit": "600e84fd03f70248a2726c98b80d27d4db4f8a03",
+        "lastChangedAt": "2026-01-01T00:00:00+00:00",
+        "lastJournalAt": "2026-01-31T00:00Z",
+        "days": 30
+      }
+    ],
+    "diagnostics": []
+  }
+}

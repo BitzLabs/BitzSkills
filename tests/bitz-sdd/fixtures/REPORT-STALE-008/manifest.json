@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0",
+  "id": "REPORT-STALE-008",
+  "description": "--task-days 30 は設定の taskDays: 5 より優先し、JOURNAL の最後の記録から30日の TASK を含め、29日の TASK を除く",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "report",
+    "--stale",
+    "--task-days",
+    "30",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "c1",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "c2",
+      "commitDate": "2026-03-02T00:00:00+00:00"
+    }
+  ]
+}

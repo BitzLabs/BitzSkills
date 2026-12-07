@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "1.0",
+  "id": "JOURNAL-TASK-001",
+  "description": "ファイル名の TASK の文書がなければ JOURNAL-TASK で、読めない JOURNAL（BOM、1 MiB 超え）には JOURNAL-TASK だけを行う",
+  "covers": [
+    "JOURNAL-TASK",
+    "EXT-YAML-INVALID",
+    "EXT-DOC-TOO-LARGE",
+    "JOURNAL-FORMAT"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "generate": [
+        {
+          "path": ".spec/journal/TASK-004.md",
+          "bytes": 1048577
+        }
+      ]
+    }
+  ]
+}

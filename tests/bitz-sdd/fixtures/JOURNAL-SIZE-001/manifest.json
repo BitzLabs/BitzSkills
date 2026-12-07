@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "JOURNAL-SIZE-001",
+  "description": "要約の記録の後（なければ全体）の記録が21件か、30,001字の JOURNAL は JOURNAL-SIZE になる（要約の値が空の記録は要約の記録でない）",
+  "covers": [
+    "JOURNAL-SIZE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

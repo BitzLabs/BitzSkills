@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "1.0",
+  "id": "JOURNAL-APPEND-ONLY-003",
+  "description": "解決できない --base では基準版を使う JOURNAL-APPEND-ONLY と JOURNAL-CLOSED を行わない",
+  "covers": [
+    "JOURNAL-APPEND-ONLY",
+    "JOURNAL-CLOSED",
+    "EXT-BASE-UNAVAILABLE",
+    "EXT-CORE-CHECK-FAILED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--base",
+    "no-such-revision",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work"
+    }
+  ]
+}

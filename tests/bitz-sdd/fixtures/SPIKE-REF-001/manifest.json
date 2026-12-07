@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "SPIKE-REF-001",
+  "description": "Core の文書（ADR、TASK）の本文のリンクと画像が sandbox か sandbox/ の中を指せば、参照先の有無と符号化によらず、行ごとに SPIKE-REF になる",
+  "covers": [
+    "SPIKE-REF"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

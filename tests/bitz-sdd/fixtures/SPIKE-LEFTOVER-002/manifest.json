@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "SPIKE-LEFTOVER-002",
+  "description": "spike_retained のある note、spike のパスに何もない note、open の note は SPIKE-LEFTOVER にならない",
+  "covers": [
+    "SPIKE-LEFTOVER"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0",
+  "id": "REPORT-STALE-009",
+  "description": "設定の stale.taskDays: 61 を閾値とし、61日の TASK を含め、60日の TASK を除く",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "report",
+    "--stale",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "c1",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "c2",
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    },
+    {
+      "overlay": "c3",
+      "commitDate": "2026-03-03T00:00:00+00:00"
+    }
+  ]
+}

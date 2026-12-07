@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0",
+  "id": "JOURNAL-FILE-UNKNOWN-003",
+  "description": ".spec/journal がシンボリックリンクなら、たどらず JOURNAL は0件で、.spec/journal に JOURNAL-FILE-UNKNOWN を返す（リンク先の誤った JOURNAL は検査しない）",
+  "covers": [
+    "JOURNAL-FILE-UNKNOWN",
+    "JOURNAL-FORMAT"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "symlinks": [
+        {
+          "path": ".spec/journal",
+          "target": "../journal-real"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.5.0",
+    "operation": "lint",
+    "status": "passed_with_warnings",
+    "diagnostics": [
+      {
+        "code": "NOTE-ARCHIVE-READY",
+        "severity": "info",
+        "path": ".spec/notes/NOTE-001.md",
+        "line": null
+      },
+      {
+        "code": "SPIKE-LEFTOVER",
+        "severity": "warning",
+        "path": ".spec/notes/NOTE-001.md",
+        "line": null
+      },
+      {
+        "code": "SPIKE-LEFTOVER",
+        "severity": "warning",
+        "path": ".spec/notes/NOTE-002.md",
+        "line": null
+      },
+      {
+        "code": "SPIKE-LEFTOVER",
+        "severity": "warning",
+        "path": ".spec/notes/NOTE-003.md",
+        "line": null
+      },
+      {
+        "code": "NOTE-ARCHIVE-READY",
+        "severity": "info",
+        "path": ".spec/notes/NOTE-004.md",
+        "line": null
+      },
+      {
+        "code": "SPIKE-LEFTOVER",
+        "severity": "warning",
+        "path": ".spec/notes/NOTE-004.md",
+        "line": null
+      },
+      {
+        "code": "NOTE-ARCHIVE-READY",
+        "severity": "info",
+        "path": ".spec/notes/NOTE-005.md",
+        "line": null
+      },
+      {
+        "code": "SPIKE-LEFTOVER",
+        "severity": "warning",
+        "path": ".spec/notes/NOTE-005.md",
+        "line": null
+      }
+    ]
+  }
+}

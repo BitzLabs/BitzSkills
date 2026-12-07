@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0",
+  "id": "SPIKE-NOTE-002",
+  "description": "spike の note、kind が spike でない note の spike、sandbox の直下のファイル、sandbox の直下のシンボリックリンクは SPIKE-NOTE にならない",
+  "covers": [
+    "SPIKE-NOTE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "symlinks": [
+        {
+          "path": "sandbox/link",
+          "target": "a"
+        }
+      ]
+    }
+  ]
+}

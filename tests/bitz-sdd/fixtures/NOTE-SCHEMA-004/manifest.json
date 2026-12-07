@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "NOTE-SCHEMA-004",
+  "description": "spike の値が sandbox/<名前> の字句に合わない（末尾の /、. と ..、sandbox だけ、./ で始まる、2階層、空白、/ で始まる）note は NOTE-SCHEMA で、値を使えないので SPIKE-NOTE が残る",
+  "covers": [
+    "NOTE-SCHEMA",
+    "SPIKE-NOTE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

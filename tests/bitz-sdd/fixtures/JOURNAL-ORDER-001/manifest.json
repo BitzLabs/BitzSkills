@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "JOURNAL-ORDER-001",
+  "description": "記録の時点が、直前の日時の形に合う記録の時点より前なら JOURNAL-ORDER（warning）で、時差を考えて比べ、日時の形に合わない記録は飛ばす",
+  "covers": [
+    "JOURNAL-ORDER",
+    "JOURNAL-FORMAT"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

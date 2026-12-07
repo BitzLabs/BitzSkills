@@ -1,0 +1,49 @@
+{
+  "exitCode": 1,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.5.0",
+    "operation": "lint",
+    "status": "failed",
+    "diagnostics": [
+      {
+        "code": "SPIKE-REF",
+        "severity": "error",
+        "path": ".spec/decisions/ADR-001.md",
+        "line": 20
+      },
+      {
+        "code": "SPIKE-REF",
+        "severity": "error",
+        "path": ".spec/decisions/ADR-001.md",
+        "line": 21
+      },
+      {
+        "code": "SPIKE-REF",
+        "severity": "error",
+        "path": ".spec/decisions/ADR-001.md",
+        "line": 22
+      },
+      {
+        "code": "SPIKE-REF",
+        "severity": "error",
+        "path": ".spec/decisions/ADR-001.md",
+        "line": 23
+      },
+      {
+        "code": "SPIKE-REF",
+        "severity": "error",
+        "path": ".spec/decisions/ADR-001.md",
+        "line": 24
+      },
+      {
+        "code": "SPIKE-REF",
+        "severity": "error",
+        "path": ".spec/tasks/TASK-001.md",
+        "line": 15
+      }
+    ]
+  }
+}

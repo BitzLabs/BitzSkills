@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0",
+  "id": "JOURNAL-CLOSED-002",
+  "description": "完了した TASK への 訂正 の記録、同じ変更で TASK を done にして書く 完了待ち の記録、変えない JOURNAL は JOURNAL-CLOSED にならない",
+  "covers": [
+    "JOURNAL-CLOSED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work"
+    }
+  ]
+}

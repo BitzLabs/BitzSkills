@@ -2,7 +2,8 @@
 """bitz-sdd の受入れの fixture の形と網羅を監査する。CLI と Core を呼び出さない。
 
 契約は plugins/bitz-sdd/spec/03_fixtureの形式.md §5 による。§5 の1〜5に加えて、期待値が規範の結果の形
-（01_共通契約 §6.1 の重大度、状態、並びとまとめ、行番号、§6.2 の終了コード）と食い違わないことも確かめる。
+（01_共通契約 §3 の版、§6.1 の重大度、状態、並びとまとめ、行番号、§6.2 の終了コード、02_note §11 と 04_journal §8 の report の一覧）と
+食い違わないことも確かめる。
 
 実行の例:
     uv run --no-project --with jsonschema==4.23.0 python tests/bitz-sdd/validate_fixtures.py
@@ -29,7 +30,16 @@ MANIFEST_REQUIRED = {"schemaVersion", "id", "description", "covers", "git", "arg
 STEP_KEYS = {"overlay", "delete", "generate", "symlinks", "commitDate"}
 EXPECTED_KEYS = {"exitCode", "stdout", "result", "stderr"}
 NEGATIVE_EXEMPT = {"EXT-WORKSPACE-MISSING", "EXT-MULTI-UNSUPPORTED", "EXT-CORE-UNAVAILABLE", "EXT-GIT-UNAVAILABLE"}
-LINE_CODES = {"NOTE-FACT-EVIDENCE", "LINK-BROKEN"}
+LINE_CODES = {  # 01_共通契約 §6.1 の line の表
+    "NOTE-FACT-EVIDENCE",
+    "LINK-BROKEN",
+    "SPIKE-REF",
+    "JOURNAL-FORMAT",
+    "JOURNAL-ENTRY",
+    "JOURNAL-ORDER",
+    "JOURNAL-CLOSED",
+}
+TOOL_VERSION = "0.5.0"  # 01_共通契約 §3（第2段の版）
 EXIT_BY_STATUS = {"passed": 0, "passed_with_warnings": 0, "failed": 1, "error": 3}
 
 
@@ -232,9 +242,9 @@ def check_expected(name: str, manifest: dict, expected: object, problems: list[s
             problems.append(f"{name}: status が error なのに診断が1件でない（01 §4.2）")
         if status in EXIT_BY_STATUS and exit_code != EXIT_BY_STATUS[status]:
             problems.append(f"{name}: 終了コードが status {status} の {EXIT_BY_STATUS[status]} でない（01 §6.2）")
-        if result.get("toolVersion") != "0.4.0":
-            problems.append(f"{name}: toolVersion が 0.4.0 でない（01 §3）")
-    else:
+    if result.get("toolVersion") != TOOL_VERSION:
+        problems.append(f"{name}: toolVersion が {TOOL_VERSION} でない（01 §3）")
+    if operation != "lint":
         if status == "passed" and exit_code != 0:
             problems.append(f"{name}: report の passed の終了コードが0でない（02 §11 の8）")
         if status == "error":
@@ -248,9 +258,15 @@ def check_expected(name: str, manifest: dict, expected: object, problems: list[s
         order = sorted(items, key=lambda i: (-i.get("days", 0), i.get("id", ""), i.get("path", "")))
         if items != order:
             problems.append(f"{name}: items の並びが日数の降順、ID、パスの順でない（02 §11 の7）")
-        days = result.get("noteDays")
-        if isinstance(days, int) and any(i.get("days", 0) < days for i in items):
-            problems.append(f"{name}: items に閾値より少ない日数のものがある（02 §11 の6）")
+        thresholds = {"note": result.get("noteDays"), "task": result.get("taskDays")}
+        for item in items:
+            limit = thresholds.get(item.get("kind"))
+            if isinstance(limit, int) and item.get("days", 0) < limit:
+                problems.append(f"{name}: items に閾値より少ない日数の {item.get('id')} がある（02 §11 の6、04 §8 の5）")
+        if (result.get("noteDays") is None) != (result.get("taskDays") is None):
+            problems.append(f"{name}: noteDays と taskDays の一方だけが null である（02 §11 の結果のフィールド）")
+        if status == "passed" and result.get("noteDays") is None:
+            problems.append(f"{name}: report の passed で noteDays か taskDays が null である（02 §11）")
 
 
 def main() -> int:
