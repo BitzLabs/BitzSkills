@@ -1,0 +1,39 @@
+[project]
+name = "bitz-sdd"
+version = "0.4.0"
+description = "BitzSkills のSDDの拡張の検査を行うCLI（ADR-091）"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = [
+    "ruamel.yaml==0.19.1",
+    "jsonschema==4.23.0",
+]
+
+[project.urls]
+Repository = "https://github.com/BitzLabs/BitzSkills"
+
+[project.scripts]
+bitz-sdd = "bitz_sdd.cli:main"
+
+# スキーマの実体は schemas/ だけに置き、wheel には bitz_sdd/schemas/ として同梱する（ADR-091 の Decision 1）。
+# uv_build はパッケージの外のディレクトリをパッケージの中へ入れられないので、hatchling の force-include を使う。
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/bitz_sdd"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"schemas" = "bitz_sdd/schemas"
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/src",
+    "/schemas",
+    "/README.md",
+    "/LICENSE",
+    "/pyproject.toml",
+]

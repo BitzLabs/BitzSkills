@@ -88,6 +88,27 @@ jobs:
       - name: 適合harnessの計時・選択と比較の試験
         run: uv run --with jsonschema==4.23.0 python -m unittest fixtures.conformance.test_runner fixtures.conformance.test_execution
 
+  bitz-sdd:
+    name: bitz-sddの単体試験と受入れのfixture
+    # SDDの拡張のCLI（ADR-091）。PRとmainへのpushで実行する。
+    if: github.event_name == 'pull_request' || github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7  # v10.2.0
+        with:
+          version: "0.11.28"
+          python-version: "3.12"
+      - name: bitz-sddの単体試験
+        run: uv run --project plugins/bitz-sdd python -m unittest discover -s tests/bitz-sdd -p 'test_*.py'
+      - name: validate_fixtures.py
+        run: uv run --no-project --with jsonschema==4.23.0 python tests/bitz-sdd/validate_fixtures.py
+      - name: run_fixtures.py
+        run: uv run --no-project --with jsonschema==4.23.0 python tests/bitz-sdd/run_fixtures.py --jobs 4
+      - name: run_fixtures.py（PYTHONHASHSEEDを変える）
+        run: uv run --no-project --with jsonschema==4.23.0 python tests/bitz-sdd/run_fixtures.py --jobs 4 --hash-seed 12345
+
   plan:
     name: 適合試験の分割計画
     runs-on: ubuntu-24.04

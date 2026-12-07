@@ -1,0 +1,240 @@
+"""引数（spec/01_共通契約.md §3）、Core の呼び出し（§4）、結果の並びとまとめ（§6）の単体試験。"""
+
+from __future__ import annotations
+
+import io
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+from bitz_sdd import cli, core
+from bitz_sdd.diagnostics import Collector, lint_status
+from bitz_sdd.schemas import Schemas
+
+from sddtestlib import TempWorkspace, codes, lint_json, make_fake_core, note_text
+
+SCHEMAS = Schemas.load()
+
+
+class Arguments(unittest.TestCase):
+    ERRORS = {
+        "コマンドなし": [],
+        "未知のコマンド": ["links"],
+        "未知のオプション": ["lint", "--unknown"],
+        "位置の引数": ["lint", "extra"],
+        "値の欠け": ["lint", "--base"],
+        "値の位置にオプション": ["lint", "--workspace", "--format", "json"],
+        "2回の指定": ["lint", "--format", "json", "--format", "json"],
+        "等号の形": ["lint", "--format=json"],
+        "format の値": ["lint", "--format", "yaml"],
+        "report に --stale がない": ["report"],
+        "report に --base": ["report", "--stale", "--base", "HEAD"],
+        "lint に --note-days": ["lint", "--note-days", "5"],
+        "lint に --stale": ["lint", "--stale"],
+        "lint に --now": ["lint", "--now"],
+        "--note-days 0": ["report", "--stale", "--note-days", "0"],
+        "--note-days 先頭の0": ["report", "--stale", "--note-days", "05"],
+        "--note-days 10桁": ["report", "--stale", "--note-days", "1000000000"],
+        "--note-days 負": ["report", "--stale", "--note-days", "-1"],
+        "--note-days 末尾の改行": ["report", "--stale", "--note-days", "5\n"],
+        "--note-days 全角の数字": ["report", "--stale", "--note-days", "５"],
+        "--version とほかの引数": ["--version", "lint"],
+        "--help とほかの引数": ["lint", "--help"],
+        "短い形": ["-h"],
+    }
+
+    def test_errors(self) -> None:
+        for name, argv in self.ERRORS.items():
+            with self.subTest(name=name):
+                with self.assertRaises(cli.ArgumentError):
+                    cli.parse_arguments(argv)
+
+    def test_valid(self) -> None:
+        self.assertEqual(cli.parse_arguments(["--version"]).command, "--version")
+        self.assertEqual(cli.parse_arguments(["--help"]).command, "--help")
+        parsed = cli.parse_arguments(["report", "--now", "--note-days", "999999999", "--stale", "--workspace", "w"])
+        self.assertEqual(parsed.options, {"--now": True, "--note-days": "999999999", "--stale": True, "--workspace": "w"})
+        self.assertEqual(parsed.format, "text")
+        self.assertEqual(cli.parse_arguments(["lint", "--base", "HEAD~1", "--format", "json"]).format, "json")
+
+    def test_argument_error_writes_nothing_to_stdout_before_workspace(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            out, err = io.StringIO(), io.StringIO()
+            code = cli.run(["lint", "--workspace", "no-such", "--format", "yaml"], cwd=Path(tmp), environment={}, stdout=out, stderr=err)
+            self.assertEqual(code, 4)
+            self.assertEqual(out.getvalue(), "")
+            self.assertIn("引数の誤り", err.getvalue())
+
+    def test_version(self) -> None:
+        out = io.StringIO()
+        self.assertEqual(cli.run(["--version"], stdout=out, stderr=io.StringIO()), 0)
+        self.assertEqual(out.getvalue(), "bitz-sdd 0.4.0\n")
+
+
+class CoreInvocation(unittest.TestCase):
+    def test_core_argv(self) -> None:
+        self.assertEqual(core.core_argv({}), ["bitz"])
+        self.assertEqual(core.core_argv({"BITZ_SDD_CORE": ""}), ["bitz"])
+        self.assertEqual(core.core_argv({"BITZ_SDD_CORE": " \t\n"}), ["bitz"])
+        self.assertEqual(core.core_argv({"BITZ_SDD_CORE": " uv  run --project p\tbitz "}), ["uv", "run", "--project", "p", "bitz"])
+
+    def setUp(self) -> None:
+        self.ws = TempWorkspace()
+        self.ws.write(".spec/notes/NOTE-001.md", note_text())
+
+    def tearDown(self) -> None:
+        self.ws.cleanup()
+
+    def test_doctor_and_check_arguments_without_shell(self) -> None:
+        record = self.ws.tmp / "record.jsonl"
+        fake = make_fake_core(self.ws.tmp, record=record)
+        # シェルの記号は解釈されず、そのまま argv になる
+        code, result = lint_json(self.ws.root, fake + " ;echo", extra=["--base", "HEAD"])
+        calls = [json.loads(line) for line in record.read_text(encoding="utf-8").splitlines()]
+        self.assertEqual(
+            [call["argv"] for call in calls],
+            [
+                [";echo", "doctor", "--plugin", "bitz-sdd", "--plugin-version", "0.4.0", "--require-core-api", "^1.0", "--format", "json"],
+                [";echo", "check", "--full", "--format", "json", "--base", "HEAD"],
+            ],
+        )
+        self.assertTrue(all(Path(call["cwd"]).resolve() == self.ws.root.resolve() for call in calls))
+
+    def test_doctor_plugin_check_must_pass(self) -> None:
+        for name, doctor in {
+            "plugin が failed": {"checks": [{"name": "plugin", "status": "failed"}]},
+            "plugin の項目がない": {"checks": [{"name": "core", "status": "passed"}]},
+            "checks がない": {"status": "passed"},
+            "2つの plugin の片方が失敗": {"checks": [{"name": "plugin", "status": "passed"}, {"name": "plugin", "status": "failed"}]},
+        }.items():
+            with self.subTest(name=name):
+                fake = make_fake_core(self.ws.tmp, doctor=doctor)
+                code, result = lint_json(self.ws.root, fake)
+                self.assertEqual((code, result["status"]), (3, "error"))
+                self.assertEqual(codes(result), [("EXT-CORE-UNAVAILABLE", None, None)])
+
+    def test_missing_core_executable(self) -> None:
+        code, result = lint_json(self.ws.root, str(self.ws.tmp / "no-such-core"))
+        self.assertEqual(codes(result), [("EXT-CORE-UNAVAILABLE", None, None)])
+
+    def test_check_status(self) -> None:
+        for status, failed in (("passed", False), ("passed_with_warnings", False), ("failed", True), ("blocked", True)):
+            with self.subTest(status=status):
+                fake = make_fake_core(self.ws.tmp, check={"status": status})
+                code, result = lint_json(self.ws.root, fake)
+                present = ("EXT-CORE-CHECK-FAILED", None, None) in codes(result)
+                self.assertEqual(present, failed)
+                # Core の文書を読む規則（DOC-ORPHAN）は、check が通過状態の場合だけ行う
+                self.assertEqual(("DOC-ORPHAN", ".spec/notes/NOTE-001.md", None) in codes(result), not failed)
+
+
+class SortingAndMerging(unittest.TestCase):
+    def test_order_and_merge(self) -> None:
+        collector = Collector(SCHEMAS)
+        collector.add("NOTE-SIZE", "b.md", "x")
+        collector.add("LINK-BROKEN", "a.md", "x", 10)
+        collector.add("LINK-BROKEN", "a.md", "x", 9)
+        collector.add("NOTE-FACT-EVIDENCE", "a.md", "x", 9)
+        collector.add("NOTE-SCHEMA", "a.md", "x")
+        collector.add("NOTE-SCHEMA", "a.md", "別の文言")
+        collector.add("EXT-CORE-CHECK-FAILED", None, "x")
+        collector.add("EXT-BASE-UNAVAILABLE", None, "x")
+        collector.add("NOTE-SIZE", "B.md", "x")
+        collector.add("NOTE-SIZE", "あ.md", "x")
+        collector.add("NOTE-SIZE", "a-b.md", "x")
+        self.assertEqual(
+            [(d.code, d.path, d.line) for d in collector.sorted()],
+            [
+                ("EXT-BASE-UNAVAILABLE", None, None),
+                ("EXT-CORE-CHECK-FAILED", None, None),
+                ("NOTE-SIZE", "B.md", None),
+                # コードポイントの順では "-"（U+002D）が "."（U+002E）より先である
+                ("NOTE-SIZE", "a-b.md", None),
+                ("NOTE-SCHEMA", "a.md", None),
+                ("LINK-BROKEN", "a.md", 9),
+                ("NOTE-FACT-EVIDENCE", "a.md", 9),
+                ("LINK-BROKEN", "a.md", 10),
+                ("NOTE-SIZE", "b.md", None),
+                ("NOTE-SIZE", "あ.md", None),
+            ],
+        )
+
+    def test_status(self) -> None:
+        collector = Collector(SCHEMAS)
+        self.assertEqual(lint_status(collector), "passed")
+        collector.add("DOC-ORPHAN", "a", "x")
+        self.assertEqual(lint_status(collector), "passed")
+        collector.add("NOTE-SIZE", "a", "x")
+        self.assertEqual(lint_status(collector), "passed_with_warnings")
+        collector.add("NOTE-SCHEMA", "a", "x")
+        self.assertEqual(lint_status(collector), "failed")
+
+    def test_unknown_code_is_rejected(self) -> None:
+        with self.assertRaises(KeyError):
+            Collector(SCHEMAS).add("NOTE-UNKNOWN", None, "x")
+
+
+class HashSeedIndependence(unittest.TestCase):
+    """集合や辞書の列挙の順に結果を依存させない（01 §10）。PYTHONHASHSEED を変えて、別のプロセスで比べる。"""
+
+    def test_results_do_not_depend_on_hash_seed(self) -> None:
+        ws = TempWorkspace()
+        try:
+            fake = make_fake_core(ws.tmp)
+            ws.write(".spec/notes/NOTE-001.md", note_text("NOTE-001", extra_frontmatter="relations:\n  follows: [NOTE-002, NOTE-009]\n  related: [NOTE-008, ADR-009]\n"))
+            ws.write(".spec/notes/NOTE-002.md", note_text("NOTE-002", extra_frontmatter="relations:\n  follows: [NOTE-003]\n"))
+            ws.write(".spec/notes/NOTE-003.md", note_text("NOTE-003", extra_frontmatter="relations:\n  follows: [NOTE-001]\n"))
+            ws.write(".spec/notes/NOTE-004-a.md", note_text("NOTE-004", status="concluded", extra_body="- [FACT] 根拠なし\n[x](missing.md)\n"))
+            ws.write(".spec/notes/NOTE-004-b.md", note_text("NOTE-004", question=""))
+            ws.write(".spec/notes/NOTE-005.md", "---\nid: [\n---\n")
+            ws.write(".spec/notes/NOTE-004/a.png", b"x")
+            ws.write(".spec/notes/NOTE-004/b.exe", b"x")
+            ws.write(".spec/notes/NOTE-007/c.txt", b"x")
+            ws.write(".spec/notes/README.md", "x")
+            ws.write(".spec/decisions/ADR-001.md", "---\nid: ADR-001\nstatus: accepted\nx-derived-from: [NOTE-004, NOTE-006]\n---\n\n# ADR-001\n")
+            ws.write(".spec/tasks/TASK-001.md", "---\nid: TASK-001\n---\n" + "x\n" * 100)
+            ws.write(".spec/extensions/bitz-sdd.yaml", 'schemaVersion: "1.0"\nunknown: 1\n')
+            outputs = []
+            for seed in ("0", "1", "12345", "random"):
+                env = dict(os.environ)
+                env.update({"PYTHONHASHSEED": seed, "BITZ_SDD_CORE": fake, "GIT_CEILING_DIRECTORIES": str(ws.tmp)})
+                result = subprocess.run(
+                    [sys.executable, "-m", "bitz_sdd", "lint", "--format", "json"],
+                    cwd=ws.root,
+                    env=env,
+                    capture_output=True,
+                    check=False,
+                )
+                self.assertEqual(result.returncode, 1, result.stderr.decode())
+                outputs.append(result.stdout)
+            self.assertEqual(len(set(outputs)), 1)
+            found = {d["code"] for d in json.loads(outputs[0])["diagnostics"]}
+            for expected in (
+                "NOTE-FOLLOWS-CYCLE",
+                "NOTE-REF-MISSING",
+                "EXT-RELATED-MISSING",
+                "EXT-ID-DUPLICATE",
+                "NOTE-QUESTION",
+                "EXT-YAML-INVALID",
+                "NOTE-ATTACH-TYPE",
+                "NOTE-ATTACH-UNUSED",
+                "NOTE-ATTACH-ORPHAN",
+                "NOTE-FILE-UNKNOWN",
+                "NOTE-FACT-EVIDENCE",
+                "LINK-BROKEN",
+                "NOTE-CONCLUDED",
+                "ADR-ACCEPT-TAGS",
+                "TASK-SIZE",
+                "EXT-SCHEMA",
+            ):
+                self.assertIn(expected, found)
+        finally:
+            ws.cleanup()
+
+
+if __name__ == "__main__":
+    unittest.main()

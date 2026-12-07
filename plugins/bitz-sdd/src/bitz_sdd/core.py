@@ -1,0 +1,74 @@
+"""Core の呼び出し（spec/01_共通契約.md §4）。Core の公開の CLI と JSON の結果だけを使い、Core を import しない。"""
+
+from __future__ import annotations
+
+import json
+import subprocess
+from collections.abc import Mapping
+from pathlib import Path
+from typing import Any
+
+from bitz_sdd import __version__
+
+CORE_ENVIRONMENT = "BITZ_SDD_CORE"
+DEFAULT_CORE = "bitz"
+PLUGIN_NAME = "bitz-sdd"
+# 必要な Core の API の範囲（plugins/bitz-sdd/core-compatibility.json の coreApi と同じ。ADR-091 の Decision 6）
+REQUIRED_CORE_API = "^1.0"
+PASSING_CHECK_STATUSES = ("passed", "passed_with_warnings")
+
+
+def core_argv(environment: Mapping[str, str]) -> list[str]:
+    """`BITZ_SDD_CORE` が空白以外の文字を含めば、その値を空白で区切った argv、そうでなければ PATH の `bitz`（§4.1）。"""
+    value = environment.get(CORE_ENVIRONMENT, "")
+    if value.strip():
+        return value.split()
+    return [DEFAULT_CORE]
+
+
+def _run_json(argv: list[str], cwd: Path) -> dict[str, Any] | None:
+    """シェルを介さずに起動し、標準出力を JSON のオブジェクトとして読む。起動できないか読めなければ None。"""
+    try:
+        result = subprocess.run(argv, cwd=cwd, stdin=subprocess.DEVNULL, capture_output=True)
+    except (OSError, ValueError):
+        return None
+    try:
+        data = json.loads(result.stdout.decode("utf-8"))
+    except (UnicodeDecodeError, ValueError):
+        return None
+    return data if isinstance(data, dict) else None
+
+
+def doctor_ok(argv: list[str], cwd: Path) -> bool:
+    """`doctor --plugin` の `checks` の `plugin` の項目が `passed` か（§4.2 の1）。doctor の終了コードは見ない。"""
+    data = _run_json(
+        argv
+        + [
+            "doctor",
+            "--plugin",
+            PLUGIN_NAME,
+            "--plugin-version",
+            __version__,
+            "--require-core-api",
+            REQUIRED_CORE_API,
+            "--format",
+            "json",
+        ],
+        cwd,
+    )
+    if data is None:
+        return False
+    checks = data.get("checks")
+    if not isinstance(checks, list):
+        return False
+    plugin_checks = [item for item in checks if isinstance(item, dict) and item.get("name") == "plugin"]
+    return bool(plugin_checks) and all(item.get("status") == "passed" for item in plugin_checks)
+
+
+def check_ok(argv: list[str], cwd: Path, base: str | None) -> bool:
+    """`check --full` の状態が通過状態か（§4.2 の2）。"""
+    command = argv + ["check", "--full", "--format", "json"]
+    if base is not None:
+        command += ["--base", base]
+    data = _run_json(command, cwd)
+    return data is not None and data.get("status") in PASSING_CHECK_STATUSES
