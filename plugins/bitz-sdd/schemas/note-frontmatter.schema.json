@@ -176,7 +176,7 @@
         "frontmatterMaxBytes": 32768,
         "blankLinePattern": "^[ \\t]*$",
         "fencePattern": "^ {0,3}(`{3,}|~{3,})",
-        "fenceClose": "同じ文字で開いたときと同じ数以上が並び、その後に空白だけが続く行（先頭の空白は3つまで）で閉じる。閉じなければ本文の終わりまで（spec/02_note.md §6.1）",
+        "fenceClosePattern": "^ {0,3}{c}{{n},}[ \\t]*$",
         "headingPattern": "^ {0,3}(#{1,6})[ \\t]+(.+?)(?:[ \\t]+#+)?[ \\t]*$",
         "tagLinePattern": "^[ \\t]*- \\[([A-Z]+)\\]",
         "linkPattern": "!?\\[[^\\]\\n]*\\]\\(([^()\\s]+)(?:[ \\t]+\"[^\"\\n]*\")?\\)",
