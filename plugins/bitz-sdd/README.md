@@ -1,4 +1,4 @@
-# bitz-sdd 0.3.0
+# bitz-sdd 0.4.0
 
 BitzSkills 2系の仕様計画と実装を支援する日本語スキルの試作版。1系とは別の実装である。
 計画の入口は `skills/sdd-plan/SKILL.md`、実装の入口は `skills/sdd-implement/SKILL.md`、
@@ -18,8 +18,27 @@ Q2／Q3の独立品質検分と、SDDの人手レビュー・TASK状態変更・
 収束担当は独立品質レビューを自己認定しない。
 
 bitz-core 1.0.0の公開CLI、Linux / macOS、CPython 3.12以上が必要である。
-Core実行体は別途導入する。このプラグインはCLI、独自の診断器、状態管理を同梱せず、Core内部APIへ依存しない。
-正本はリポジトリのSDDフロー、SPECモデル、EARS-AI、ADR-060。本文と参照はそれらの利用手順である。
+Core実行体は別途導入する。スキルの正本はリポジトリのSDDフロー、SPECモデル、EARS-AI、ADR-060。本文と参照はそれらの利用手順である。
+
+## SDDの拡張のCLI `bitz-sdd`
+
+0.4.0から、SDDの拡張（NOTE、MS、PLAN、JOURNAL、spike）の検査を行うCLI `bitz-sdd` を同梱する（ADR-091）。
+最初の段は、検討・調査の記録（NOTE、`.spec/notes/`）の検査と、ADRの承認の前の確認、ADRとTASKの大きさの目安、放置したNOTEの報告である。
+CLIはCoreの公開のCLIとJSONの結果だけを使い（`bitz doctor`と`bitz check --full`）、Coreの内部APIに依存しない。
+Coreの仕様文書を書き換えず、Coreの結果を変えない。
+
+```text
+bitz-sdd lint [--workspace <パス>] [--base <リビジョン>] [--format json|text]
+bitz-sdd report --stale [--workspace <パス>] [--note-days <日数>] [--now] [--format json|text]
+```
+
+- 規範は [`spec/`](spec/README.md)、機械が読む形は `schemas/` のJSON Schemaを正本とする。
+- 必要なCoreのAPIの範囲は [`core-compatibility.json`](core-compatibility.json) の `coreApi` に書く。
+- Core 1.0は `.spec/notes/` と `.spec/extensions/` を未知のエントリとして警告する。TASKの作業でNOTEを変えるときは、
+  TASKの `changes` にそのファイルを入れる（Core 1.1で予約する候補。提案35 §8）。
+- 拡張の版はCoreと別に管理し、タグは `bitz-sdd-v<版>` とする。
+- 0.4.0はCLIを足した版で、3つのスキルの本文は0.3.0から変えていない。`evals/skills/sdd/batches/` の測定条件は0.3.0で測った記録で、
+  候補の版がplugin.jsonと一致しないので、0.4.0の下では起動しない（`evals/skills/sdd/batch.py`）。スキルを測り直すときは、新しい測定条件を0.4.0で作る。
 
 配布例のローカル検査:
 

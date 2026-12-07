@@ -1,0 +1,164 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "lint-result.schema.json",
+  "$comment": "bitz-sdd lint --format json の結果（spec/01_共通契約.md §6）。$defs/severityByCode は診断コードと重大度の対応の正本であり、diagnostic.code の一覧と一致させる",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "tool",
+    "toolVersion",
+    "operation",
+    "status",
+    "diagnostics"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0"
+    },
+    "tool": {
+      "const": "bitz-sdd"
+    },
+    "toolVersion": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    },
+    "operation": {
+      "const": "lint"
+    },
+    "status": {
+      "enum": [
+        "passed",
+        "passed_with_warnings",
+        "failed",
+        "error"
+      ]
+    },
+    "diagnostics": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/diagnostic"
+      }
+    }
+  },
+  "$defs": {
+    "diagnostic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "severity",
+        "path",
+        "line",
+        "message"
+      ],
+      "properties": {
+        "code": {
+          "enum": [
+            "ADR-ACCEPT-NOTE-OPEN",
+            "ADR-ACCEPT-REJECTED",
+            "ADR-ACCEPT-TAGS",
+            "ADR-DERIVED-FROM-INVALID",
+            "ADR-SIZE",
+            "DOC-ORPHAN",
+            "EXT-BASE-UNAVAILABLE",
+            "EXT-CORE-CHECK-FAILED",
+            "EXT-CORE-UNAVAILABLE",
+            "EXT-DOC-TOO-LARGE",
+            "EXT-GIT-UNAVAILABLE",
+            "EXT-ID-DUPLICATE",
+            "EXT-MULTI-UNSUPPORTED",
+            "EXT-RELATED-MISSING",
+            "EXT-SCHEMA",
+            "EXT-WORKSPACE-MISSING",
+            "EXT-YAML-INVALID",
+            "LINK-BROKEN",
+            "NOTE-ABANDONED",
+            "NOTE-ARCHIVE-READY",
+            "NOTE-ARCHIVED",
+            "NOTE-ATTACH-LIMIT",
+            "NOTE-ATTACH-ORPHAN",
+            "NOTE-ATTACH-TYPE",
+            "NOTE-ATTACH-UNUSED",
+            "NOTE-CONCLUDED",
+            "NOTE-FACT-EVIDENCE",
+            "NOTE-FILE-UNKNOWN",
+            "NOTE-FOLLOWS-CYCLE",
+            "NOTE-QUESTION",
+            "NOTE-REF-MISSING",
+            "NOTE-SCHEMA",
+            "NOTE-SECTIONS",
+            "NOTE-SIZE",
+            "NOTE-TRANSITION",
+            "TASK-SIZE"
+          ]
+        },
+        "severity": {
+          "enum": [
+            "error",
+            "warning",
+            "info"
+          ]
+        },
+        "path": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "pattern": "^(?!/)(?!.*\\\\)"
+        },
+        "line": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "message": {
+          "type": "string"
+        }
+      }
+    },
+    "severityByCode": {
+      "const": {
+        "ADR-ACCEPT-NOTE-OPEN": "error",
+        "ADR-ACCEPT-REJECTED": "error",
+        "ADR-ACCEPT-TAGS": "error",
+        "ADR-DERIVED-FROM-INVALID": "error",
+        "ADR-SIZE": "warning",
+        "DOC-ORPHAN": "info",
+        "EXT-BASE-UNAVAILABLE": "warning",
+        "EXT-CORE-CHECK-FAILED": "error",
+        "EXT-CORE-UNAVAILABLE": "error",
+        "EXT-DOC-TOO-LARGE": "error",
+        "EXT-GIT-UNAVAILABLE": "error",
+        "EXT-ID-DUPLICATE": "error",
+        "EXT-MULTI-UNSUPPORTED": "error",
+        "EXT-RELATED-MISSING": "warning",
+        "EXT-SCHEMA": "error",
+        "EXT-WORKSPACE-MISSING": "error",
+        "EXT-YAML-INVALID": "error",
+        "LINK-BROKEN": "error",
+        "NOTE-ABANDONED": "error",
+        "NOTE-ARCHIVE-READY": "info",
+        "NOTE-ARCHIVED": "error",
+        "NOTE-ATTACH-LIMIT": "error",
+        "NOTE-ATTACH-ORPHAN": "warning",
+        "NOTE-ATTACH-TYPE": "error",
+        "NOTE-ATTACH-UNUSED": "warning",
+        "NOTE-CONCLUDED": "error",
+        "NOTE-FACT-EVIDENCE": "warning",
+        "NOTE-FILE-UNKNOWN": "warning",
+        "NOTE-FOLLOWS-CYCLE": "error",
+        "NOTE-QUESTION": "error",
+        "NOTE-REF-MISSING": "error",
+        "NOTE-SCHEMA": "error",
+        "NOTE-SECTIONS": "error",
+        "NOTE-SIZE": "warning",
+        "NOTE-TRANSITION": "error",
+        "TASK-SIZE": "warning"
+      }
+    }
+  }
+}
