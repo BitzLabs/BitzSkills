@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1.0",
+  "plugin": "bitz-sdd",
+  "pluginVersion": "0.4.0",
+  "coreApi": "^1.0",
+  "python": ">=3.12",
+  "platforms": ["linux", "macos"],
+  "operations": {
+    "doctor": {"required": true, "formats": ["json"]},
+    "check": {"required": true, "formats": ["json"]},
+    "context": {"required": false, "formats": ["json"]},
+    "verify": {"required": false, "formats": ["json"]}
+  },
+  "compatibilityRule": "公開CLIの操作と一次結果だけに依存する。bitz-sdd lint は起動時に doctor のプラグインの要求で coreApi を確かめ、check --full が通過状態の場合だけ Core の仕様文書を読む。verify を実行しない"
+}

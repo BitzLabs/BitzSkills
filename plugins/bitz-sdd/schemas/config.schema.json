@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "config.schema.json",
+  "$comment": "拡張の設定 .spec/extensions/bitz-sdd.yaml（spec/01_共通契約.md §8）。値はすべて文字列として読んだ後に検証する。各値の default が既定の値の正本である",
+  "type": "object",
+  "required": [
+    "schemaVersion"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0"
+    },
+    "sizeGuidelines": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "adr": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "chars": {
+              "$ref": "#/$defs/positiveInteger",
+              "default": "5000"
+            },
+            "lines": {
+              "$ref": "#/$defs/positiveInteger",
+              "default": "120"
+            }
+          }
+        },
+        "note": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "chars": {
+              "$ref": "#/$defs/positiveInteger",
+              "default": "20000"
+            },
+            "lines": {
+              "$ref": "#/$defs/positiveInteger",
+              "default": "600"
+            }
+          }
+        },
+        "task": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "chars": {
+              "$ref": "#/$defs/positiveInteger",
+              "default": "3000"
+            },
+            "lines": {
+              "$ref": "#/$defs/positiveInteger",
+              "default": "80"
+            }
+          }
+        }
+      }
+    },
+    "stale": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "noteDays": {
+          "$ref": "#/$defs/positiveInteger",
+          "default": "60"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "positiveInteger": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]{0,8}$",
+      "not": {
+        "pattern": "[\\n\\r]"
+      }
+    },
+    "limits": {
+      "$comment": "設定のファイルの安全の上限（spec/01_共通契約.md §8）",
+      "const": {
+        "maxBytes": 65536
+      }
+    }
+  }
+}

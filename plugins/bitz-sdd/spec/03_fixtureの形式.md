@@ -1,0 +1,153 @@
+# bitz-sdd の fixture の形式
+
+本書は、`bitz-sdd` の受入れに使う fixture の形と、それを実行する道具の契約を定める（ADR-091 の Decision 4）。
+fixture の期待値は、[01_共通契約.md](01_共通契約.md) と [02_note.md](02_note.md) と `schemas/` だけを根拠に決め、実装を読んで合わせない。
+
+## 1. 置き場
+
+```text
+tests/bitz-sdd/
+├── fixtures/
+│   └── <fixture の ID>/
+│       ├── manifest.json
+│       ├── expected.json
+│       └── <段の名前>/          # 各段で作業ツリーへ重ねるファイル（§3）
+├── validate_fixtures.py         # fixture の形と網羅の監査（実装を呼び出さない）
+└── run_fixtures.py              # fixture を実際の CLI で実行して比べる
+```
+
+- fixture の ID は `^[A-Z][A-Z0-9]*(-[A-Z0-9]+)*-[0-9]{3}$` とし、ディレクトリ名と `manifest.json` の `id` を一致させる。主に確かめる診断コードと連番で名付ける
+  （例: `NOTE-SCHEMA-001`、`LINK-BROKEN-002`）。診断のない通過の例は `PASS-001` のように名付ける。
+- 段のディレクトリの中は、作業ツリーに置くファイルを、作業ツリーのルートからの相対パスで置く。
+
+## 2. `manifest.json`
+
+```json
+{
+  "schemaVersion": "1.0",
+  "id": "NOTE-TRANSITION-001",
+  "description": "基準版で concluded の note を open に戻すと、NOTE-TRANSITION になる",
+  "covers": ["NOTE-TRANSITION"],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": ["lint", "--format", "json"],
+  "steps": [
+    {"overlay": "base", "commitDate": "2026-01-01T00:00:00+00:00"},
+    {"overlay": "work"}
+  ]
+}
+```
+
+| キー | 必須 | 内容 |
+|---|---|---|
+| `schemaVersion` | ○ | `"1.0"` |
+| `id` | ○ | §1 の fixture の ID |
+| `description` | ○ | 日本語の1行の説明 |
+| `covers` | ○ | この fixture が確かめる診断コードの配列（1件以上、重複なし）。通過の例は `[]` |
+| `git` | ○ | `true` なら作業ツリーで `git init` する。`false` なら Git のリポジトリを作らない |
+| `core` | — | `"real"`（既定。実際の Core を使う）か `"unavailable"`（存在しない実行体を `BITZ_SDD_CORE` に渡す） |
+| `workspace` | — | CLI を起動する作業ディレクトリの、作業ツリーのルートからの相対パス。既定は `"."` |
+| `args` | ○ | `bitz-sdd` に渡す引数の配列。`--now` は使わない |
+| `steps` | ○ | 1件以上の段の配列（§3） |
+
+段のキー:
+
+| キー | 必須 | 内容 |
+|---|---|---|
+| `overlay` | — | fixture のディレクトリの中の、作業ツリーへ重ねるディレクトリの名前 |
+| `delete` | — | 作業ツリーから消すファイルの相対パスの配列 |
+| `generate` | — | 生成するファイルの配列。各要素は `{"path": <相対パス>, "bytes": <正の整数>}` で、`A`（0x41）を指定のバイト数だけ並べたファイルを作る |
+| `symlinks` | — | 作るシンボリックリンクの配列。各要素は `{"path": <相対パス>, "target": <リンクの中身>}` |
+| `commitDate` | — | あれば、この段の後に、その日時（ISO 8601、時差を含む）でコミットする。`git: false` では使えない |
+
+- 段は配列の順に行う。1つの段の中では、`overlay`、`delete`、`generate`、`symlinks` の順に行う。
+- 最後の段に `commitDate` がなければ、その段の変更はコミットしない作業ツリーの変更になる。
+- 1 MiB を超える添付のような大きなファイルは、`generate` で作り、fixture のディレクトリに置かない。
+
+## 3. 実行の手順（`run_fixtures.py`）
+
+1. このリポジトリの外（OS の一時ディレクトリ）に一時ディレクトリを作り、その中の `work/` を作業ツリーのルートとする。リポジトリの中に作ると、
+   ワークスペースの探索がこのリポジトリの `.spec/bitz.yaml` や Git のリポジトリを見つけてしまうためである。
+2. `git: true` なら、`git init -q` し、コミットの作者と記録者を `bitz-sdd-fixture <fixture@example.invalid>` に固定する。
+3. 段ごとに §2 の操作を行う。`commitDate` があれば、作業ツリーの変更されたファイルを**パスを指定して**ステージし（`git add -A` を使わない）、消したファイルも
+   ステージし、`GIT_AUTHOR_DATE` と `GIT_COMMITTER_DATE` をその日時にして、メッセージ `step <番号>` でコミットする。
+4. 環境を次に固定して、`workspace` を作業ディレクトリとして CLI を起動する。
+   - `TZ=UTC`、`LANG=C.UTF-8`、`HOME` は一時ディレクトリの中、`GIT_CONFIG_GLOBAL=/dev/null`、`GIT_CONFIG_NOSYSTEM=1`
+   - `GIT_CEILING_DIRECTORIES` は一時ディレクトリ（`work/` の親）。`git: false` の fixture が外の Git のリポジトリを見つけないようにする
+   - `PATH`、`UV_CACHE_DIR`、`UV_PYTHON` などの uv の環境変数は、道具を起動した環境から引き継ぐ（`HOME` を変えても uv のキャッシュを使い直すため）
+   - `BITZ_SDD_CORE`: `core` が `"real"` なら道具の引数 `--core`（既定は `uv run --project <リポジトリ>/plugins/bitz-core bitz`）、
+     `"unavailable"` なら一時ディレクトリの中の存在しないパス
+   - CLI は道具の引数 `--cli`（既定は `uv run --project <リポジトリ>/plugins/bitz-sdd bitz-sdd`）の argv に `args` を続けて起動する
+5. 終了コード、標準出力、標準エラー出力を、`expected.json`（§4）と比べる。
+6. 一時ディレクトリを消す。
+
+道具の引数:
+
+| 引数 | 内容 |
+|---|---|
+| `--cli <argv>` | CLI の argv（空白で区切る） |
+| `--core <argv>` | Core の argv（空白で区切る） |
+| `--only <ID>` | 指定した fixture だけを実行する（複数回指定できる） |
+| `--hash-seed <値>` | CLI の `PYTHONHASHSEED` を指定する。既定は指定しない |
+
+すべての fixture が一致すれば終了コード0、1件でも一致しなければ、一致しない fixture と差分を標準出力へ書いて終了コード1とする。
+
+## 4. `expected.json`
+
+```json
+{
+  "exitCode": 1,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.4.0",
+    "operation": "lint",
+    "status": "failed",
+    "diagnostics": [
+      {"code": "NOTE-TRANSITION", "severity": "error", "path": ".spec/notes/NOTE-001.md", "line": null}
+    ]
+  }
+}
+```
+
+| キー | 必須 | 内容 |
+|---|---|---|
+| `exitCode` | ○ | 期待する終了コード |
+| `stdout` | ○ | `"json"`（JSON の結果）、`"text"`（空でない人が読む形）、`"empty"`（何も書かない） |
+| `result` | `stdout` が `"json"` のとき必須 | 期待する結果。`diagnostics[].message` を書かない |
+| `stderr` | — | `"nonempty"` なら、標準エラー出力が空でないことを確かめる |
+
+比べ方:
+
+- `stdout: "json"` では、標準出力を JSON として読み、`operation` が `lint` なら `schemas/lint-result.schema.json` に、`report-stale` なら
+  `schemas/report-stale.schema.json` に合うことを確かめる。そのうえで、`diagnostics[]` の各要素から `message` を除いたものを、`result` と**完全に**比べる
+  （キーの過不足、配列の順序と件数を含む）。
+- `stdout: "text"` では、標準出力が空でないことだけを確かめる。文言は比べない。
+- `stdout: "empty"` では、標準出力が空であることを確かめる。
+
+## 5. 監査（`validate_fixtures.py`）
+
+CLI と Core を呼び出さずに、次を確かめる。1件でも当たれば終了コード1とする。
+
+1. 各 fixture が §1〜§4 の形に合う（ID とディレクトリ名、必須のキー、`overlay` のディレクトリがある、`git: false` で `commitDate` を使っていない、
+   `args` に `--now` がない、`result` がスキーマに合う）。
+2. `covers` の各コードが、`schemas/lint-result.schema.json` の診断コードの一覧にある。
+3. 診断コードの一覧の各コードについて、そのコードを `covers` に持ち、かつ `result.diagnostics` にそのコードが現れる fixture が1件以上ある（陽性の例）。
+4. 診断コードの一覧の各コードについて、そのコードを `covers` に持ち、かつ `result.diagnostics` にそのコードが現れない fixture が1件以上ある（陰性の例。
+   規則の条件の境目で診断が出ないことを確かめる）。ただし、`EXT-WORKSPACE-MISSING`、`EXT-MULTI-UNSUPPORTED`、`EXT-CORE-UNAVAILABLE`、`EXT-GIT-UNAVAILABLE` は除く。
+5. `stdout` が `"empty"` の fixture の終了コードは4である。
+
+## 6. fixture の入力の注意
+
+- Core の `check --full` を通すため、ワークスペースには妥当な `.spec/bitz.yaml`（`schemaVersion: "1.0"`、`language: ja`、`earsAi: "1.0"`）を置く。
+  Core の文書を置く場合は、Core の仕様（`docs/03.詳細設計/`）に合わせる。
+- `.spec/notes/` と `.spec/extensions/` は、Core 1.0 では未知のエントリの警告になる（01_共通契約 §8）。これは Core の結果であり、`bitz-sdd` の結果には現れない。
+- 基準版を使う規則の fixture は、`git: true` にし、基準版の段に `commitDate` を付ける。既定の基準版は `HEAD` である。
+- `git: true` でコミットがない場合と `git: false` の場合は、基準版を空として扱う（01_共通契約 §9）。そのため、基準版にない note はすべて作成として扱う。
+- `--base` を指定し、それを解決できない場合（`git: false` と、コミットのないリポジトリを含む）は、`EXT-BASE-UNAVAILABLE` と、Core の失敗による
+  `EXT-CORE-CHECK-FAILED` の両方が返る（01_共通契約 §9）。`--base` を指定しなければ、どちらも返らない。
+- Core の `check` の結果は Core の仕様で決まる。Core の結果を通過状態にしたい fixture では、Core の文書を Core の仕様（`docs/03.詳細設計/`）に合わせ、
+  Core が `failed` にしうる書き方（関係の参照先の状態、本文の EARS-AI の規範文の候補など）を避ける。迷う場合は報告する。
+- 期待値で迷う点（規範が一意に決めていない点）は、期待値を決めずに報告する。

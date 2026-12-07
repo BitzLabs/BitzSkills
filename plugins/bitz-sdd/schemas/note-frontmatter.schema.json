@@ -1,0 +1,365 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "note-frontmatter.schema.json",
+  "$comment": "note のフロントマター（spec/02_note.md §4）。値はすべて文字列として読んだ後に検証する。x-diagnostic は違反の診断コード（§4.1）。$defs の rules は lint の規則の定数の正本である",
+  "type": "object",
+  "required": [
+    "id",
+    "title",
+    "status",
+    "kind",
+    "question"
+  ],
+  "properties": {
+    "id": {
+      "$ref": "#/$defs/noteId"
+    },
+    "title": {
+      "$ref": "#/$defs/title"
+    },
+    "status": {
+      "enum": [
+        "open",
+        "concluded",
+        "archived",
+        "abandoned"
+      ]
+    },
+    "kind": {
+      "enum": [
+        "investigation",
+        "comparison",
+        "architecture",
+        "spike",
+        "discussion"
+      ]
+    },
+    "question": {
+      "x-diagnostic": "NOTE-QUESTION",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "\\S",
+      "not": {
+        "pattern": "[\\n\\r]"
+      }
+    },
+    "relations": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "analyzes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/coreId"
+          }
+        },
+        "follows": {
+          "$ref": "#/$defs/noteIdArray"
+        },
+        "related": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/noteId"
+              },
+              {
+                "$ref": "#/$defs/coreId"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "spike": {
+      "$ref": "#/$defs/line"
+    },
+    "spike_retained": {
+      "$ref": "#/$defs/line"
+    },
+    "no_decision_reason": {
+      "$ref": "#/$defs/line"
+    },
+    "abandoned_reason": {
+      "$ref": "#/$defs/line"
+    }
+  },
+  "patternProperties": {
+    "^x-": {}
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "const": "abandoned"
+          }
+        }
+      },
+      "then": {
+        "x-diagnostic": "NOTE-ABANDONED",
+        "required": [
+          "abandoned_reason"
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "spike"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "spike"
+        ]
+      }
+    }
+  ],
+  "$defs": {
+    "noteId": {
+      "type": "string",
+      "pattern": "^NOTE-[0-9]{3,}$",
+      "not": {
+        "pattern": "[\\n\\r]"
+      }
+    },
+    "noteIdArray": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/noteId"
+      }
+    },
+    "coreId": {
+      "type": "string",
+      "pattern": "^(?:REQ|TECH|ADR|TASK)-[0-9]{3,}$",
+      "not": {
+        "pattern": "[\\n\\r]"
+      }
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "pattern": "\\S",
+      "not": {
+        "pattern": "[\\n\\r]"
+      }
+    },
+    "line": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "not": {
+        "pattern": "[\\n\\r]"
+      }
+    },
+    "rules": {
+      "$comment": "lint の規則の定数（spec/02_note.md）。検証には使わない。実装はここから読み、別に持たない",
+      "const": {
+        "noteFilePattern": "^NOTE-[0-9]{3,}(-.+)?\\.md$",
+        "attachmentDirPattern": "^NOTE-[0-9]{3,}$",
+        "documentMaxBytes": 1048576,
+        "frontmatterMaxBytes": 32768,
+        "blankLinePattern": "^[ \\t]*$",
+        "fencePattern": "^ {0,3}(`{3,}|~{3,})",
+        "fenceClose": "同じ文字で開いたときと同じ数以上が並び、その後に空白だけが続く行（先頭の空白は3つまで）で閉じる。閉じなければ本文の終わりまで（spec/02_note.md §6.1）",
+        "headingPattern": "^ {0,3}(#{1,6})[ \\t]+(.+?)(?:[ \\t]+#+)?[ \\t]*$",
+        "tagLinePattern": "^[ \\t]*- \\[([A-Z]+)\\]",
+        "linkPattern": "!?\\[[^\\]\\n]*\\]\\(([^()\\s]+)(?:[ \\t]+\"[^\"\\n]*\")?\\)",
+        "linkSkipSchemePattern": "^[A-Za-z][A-Za-z0-9+.-]*:",
+        "transitions": {
+          "open": [
+            "open",
+            "concluded",
+            "abandoned"
+          ],
+          "concluded": [
+            "concluded",
+            "archived"
+          ],
+          "archived": [
+            "archived"
+          ],
+          "abandoned": [
+            "abandoned"
+          ]
+        },
+        "requiredSections": {
+          "all": {
+            "level": [
+              2
+            ],
+            "names": [
+              "問いと背景",
+              "検討の内容",
+              "推奨と未解決の点"
+            ]
+          },
+          "status": {
+            "concluded": {
+              "level": [
+                2
+              ],
+              "names": [
+                "結論"
+              ]
+            },
+            "archived": {
+              "level": [
+                2
+              ],
+              "names": [
+                "結論"
+              ]
+            }
+          },
+          "kind": {
+            "investigation": [
+              {
+                "level": [
+                  2
+                ],
+                "names": [
+                  "出典"
+                ]
+              }
+            ],
+            "comparison": [
+              {
+                "level": [
+                  2,
+                  3
+                ],
+                "names": [
+                  "選択肢と評価"
+                ]
+              }
+            ],
+            "architecture": [
+              {
+                "level": [
+                  2
+                ],
+                "names": [
+                  "出典"
+                ]
+              },
+              {
+                "level": [
+                  2,
+                  3
+                ],
+                "names": [
+                  "現状の構成",
+                  "選択肢と評価",
+                  "反映の案"
+                ]
+              }
+            ],
+            "spike": [
+              {
+                "level": [
+                  2,
+                  3
+                ],
+                "names": [
+                  "検証の目的",
+                  "検証の手順",
+                  "検証の結果"
+                ]
+              }
+            ],
+            "discussion": [
+              {
+                "level": [
+                  2,
+                  3
+                ],
+                "names": [
+                  "論点",
+                  "各論点の立場"
+                ]
+              }
+            ]
+          },
+          "conclusionSection": "結論",
+          "comparisonOptions": {
+            "section": "選択肢と評価",
+            "tag": "OPTION",
+            "minimum": 2
+          }
+        },
+        "factEvidence": {
+          "kindPattern": "^(実測|コード|出典)[:：]",
+          "kinds": {
+            "実測": {
+              "patterns": [
+                "NOTE-[0-9]{3,}/\\S",
+                "!?\\[[^\\]\\n]*\\]\\(([^()\\s]+)(?:[ \\t]+\"[^\"\\n]*\")?\\)"
+              ],
+              "pathToken": {
+                "separator": "[\\s()（）]+",
+                "mustContain": "/",
+                "mustNotContain": "://"
+              }
+            },
+            "コード": {
+              "patterns": [
+                "[^\\s()（）]+:[1-9][0-9]*"
+              ]
+            },
+            "出典": {
+              "patterns": [
+                "\\[[0-9]+\\]"
+              ]
+            }
+          }
+        },
+        "attachments": {
+          "extensions": [
+            ".svg",
+            ".png",
+            ".jpg",
+            ".jpeg",
+            ".webp",
+            ".json",
+            ".csv",
+            ".txt"
+          ],
+          "fileMaxBytes": 1048576,
+          "totalMaxBytes": 5242880
+        },
+        "adrTerminalStatuses": [
+          "accepted",
+          "rejected",
+          "superseded"
+        ],
+        "adrAcceptTags": {
+          "required": [
+            "DECISION",
+            "RATIONALE"
+          ],
+          "rejected": "REJECTED",
+          "rejectedNoteKinds": [
+            "comparison",
+            "architecture"
+          ]
+        }
+      }
+    }
+  }
+}
