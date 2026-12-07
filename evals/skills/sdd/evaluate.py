@@ -549,7 +549,8 @@ def inspect_valid_artifacts(record, case, directory):
 
 def identity(args, case):
     ref = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
-    tracked = subprocess.check_output(["git", "ls-tree", "-r", "--name-only", ref, "plugins/bitz-sdd", "plugins/bitz-core", "evals/skills/sdd"], cwd=ROOT, text=True).splitlines()
+    listing = subprocess.check_output(["git", "ls-tree", "-r", "-z", "--name-only", ref, "plugins/bitz-sdd", "plugins/bitz-core", "evals/skills/sdd"], cwd=ROOT)
+    tracked = [p.decode() for p in listing.split(b"\0") if p]
     material = b"".join(p.encode() + b"\0" + subprocess.check_output(["git", "show", ref + ":" + p], cwd=ROOT) + b"\0" for p in tracked)
     return {"setVersion": load(HERE / "protocol.json")["evaluationSetVersion"], "executionVersion": EXECUTION_VERSION, "subjectCommit": ref,
             "sourceSha256": digest(material), "caseSha256": json_digest(case), "caseId": case["id"],
