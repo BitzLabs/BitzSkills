@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "MS-DONE-001",
+  "description": "done の MS に仕える PLAN の最後の段階に通過の記録がなければ、仕える PLAN のどれか1つでも MS-DONE になる",
+  "covers": [
+    "MS-DONE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+schemaVersion: "1.0"
+riskFloors:
+  - paths: [../src/auth/]
+    band: Q2
+    aspect: security

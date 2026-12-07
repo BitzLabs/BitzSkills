@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "id": "MS-DONE-002",
+  "description": "最後の段階に passed のキーがあれば（by の欠けでも）通過の記録があり、cancelled の PLAN、値を使えない PLAN、仕える PLAN のない MS、done でない MS は MS-DONE にならない",
+  "covers": [
+    "MS-DONE",
+    "PLAN-PASS-BY",
+    "PLAN-SCHEMA"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

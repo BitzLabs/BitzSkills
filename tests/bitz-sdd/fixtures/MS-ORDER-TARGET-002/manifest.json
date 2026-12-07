@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "MS-ORDER-TARGET-002",
+  "description": "先行の期間の始まりと後続の期間の終わりが同じ日、先行に target がない場合は MS-ORDER-TARGET にならない",
+  "covers": [
+    "MS-ORDER-TARGET"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

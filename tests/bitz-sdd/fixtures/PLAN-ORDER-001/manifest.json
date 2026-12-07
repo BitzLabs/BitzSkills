@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-ORDER-001",
+  "description": "requires の先行の TASK が、同じ PLAN の後の段階にあれば PLAN-ORDER になる",
+  "covers": [
+    "PLAN-ORDER"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

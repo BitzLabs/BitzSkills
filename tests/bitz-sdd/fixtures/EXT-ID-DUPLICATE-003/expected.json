@@ -1,0 +1,37 @@
+{
+  "exitCode": 1,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.6.0",
+    "operation": "lint",
+    "status": "failed",
+    "diagnostics": [
+      {
+        "code": "EXT-ID-DUPLICATE",
+        "severity": "error",
+        "path": ".spec/plans/MS-001-a.md",
+        "line": null
+      },
+      {
+        "code": "EXT-ID-DUPLICATE",
+        "severity": "error",
+        "path": ".spec/plans/MS-001-b.md",
+        "line": null
+      },
+      {
+        "code": "EXT-ID-DUPLICATE",
+        "severity": "error",
+        "path": ".spec/plans/PLAN-001-a.md",
+        "line": null
+      },
+      {
+        "code": "EXT-ID-DUPLICATE",
+        "severity": "error",
+        "path": ".spec/plans/PLAN-001-b.md",
+        "line": null
+      }
+    ]
+  }
+}

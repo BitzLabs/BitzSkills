@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-RELATED-MISSING-003",
+  "description": "MS と PLAN の related の参照先（note、MS、PLAN、Core の文書）がなければ、文書ごとに1件の EXT-RELATED-MISSING（warning）になる",
+  "covers": [
+    "EXT-RELATED-MISSING"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

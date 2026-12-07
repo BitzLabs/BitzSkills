@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "TASK-RISK-REQUIRED-001",
+  "description": "open で x-plan がなく、changes が最低帯の paths と重なる（配下のファイル、末尾の / のない src、末尾の / のない src/auth）TASK に x-risk がなければ TASK-RISK-REQUIRED になる",
+  "covers": [
+    "TASK-RISK-REQUIRED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

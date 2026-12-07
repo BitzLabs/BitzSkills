@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-SERVES-MISSING-002",
+  "description": "serves の参照先が、読めない MS ファイルとして存在すれば PLAN-SERVES-MISSING にならない",
+  "covers": [
+    "PLAN-SERVES-MISSING",
+    "EXT-YAML-INVALID"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

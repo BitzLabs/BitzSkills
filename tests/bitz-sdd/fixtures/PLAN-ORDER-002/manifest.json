@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-ORDER-002",
+  "description": "前か同じ段階の先行、別の PLAN の先行、段階が PLAN にない先行、TASK-EXT-INVALID の先行、値を使える PLAN がちょうど1つでない場合は PLAN-ORDER にならない",
+  "covers": [
+    "PLAN-ORDER",
+    "PLAN-PHASE-UNKNOWN",
+    "TASK-EXT-INVALID",
+    "EXT-ID-DUPLICATE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

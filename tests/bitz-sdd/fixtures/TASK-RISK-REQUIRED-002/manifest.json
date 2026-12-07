@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "TASK-RISK-REQUIRED-002",
+  "description": "重ならない changes（src2/、src/authz/、大文字の SRC/auth/）、changes のない TASK、done の TASK、x-risk のある TASK は TASK-RISK-REQUIRED にならず、x-plan のある TASK は PLAN-RISK になる",
+  "covers": [
+    "TASK-RISK-REQUIRED",
+    "PLAN-RISK"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

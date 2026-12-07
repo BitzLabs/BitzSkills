@@ -1,0 +1,91 @@
+{
+  "exitCode": 1,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.6.0",
+    "operation": "lint",
+    "status": "failed",
+    "diagnostics": [
+      {
+        "code": "MS-SCHEMA",
+        "severity": "error",
+        "path": ".spec/plans/MS-001.md",
+        "line": null
+      },
+      {
+        "code": "MS-SCHEMA",
+        "severity": "error",
+        "path": ".spec/plans/MS-002.md",
+        "line": null
+      },
+      {
+        "code": "MS-SCHEMA",
+        "severity": "error",
+        "path": ".spec/plans/MS-003.md",
+        "line": null
+      },
+      {
+        "code": "MS-SCHEMA",
+        "severity": "error",
+        "path": ".spec/plans/MS-004.md",
+        "line": null
+      },
+      {
+        "code": "MS-SCHEMA",
+        "severity": "error",
+        "path": ".spec/plans/MS-005.md",
+        "line": null
+      },
+      {
+        "code": "MS-AFTER-MISSING",
+        "severity": "error",
+        "path": ".spec/plans/MS-006.md",
+        "line": null
+      },
+      {
+        "code": "MS-SCHEMA",
+        "severity": "error",
+        "path": ".spec/plans/MS-006.md",
+        "line": null
+      },
+      {
+        "code": "MS-SCHEMA",
+        "severity": "error",
+        "path": ".spec/plans/MS-007.md",
+        "line": null
+      },
+      {
+        "code": "MS-SCHEMA",
+        "severity": "error",
+        "path": ".spec/plans/MS-008.md",
+        "line": null
+      },
+      {
+        "code": "MS-SCHEMA",
+        "severity": "error",
+        "path": ".spec/plans/MS-009.md",
+        "line": null
+      },
+      {
+        "code": "MS-SCHEMA",
+        "severity": "error",
+        "path": ".spec/plans/MS-010.md",
+        "line": null
+      },
+      {
+        "code": "MS-SCHEMA",
+        "severity": "error",
+        "path": ".spec/plans/MS-011.md",
+        "line": null
+      },
+      {
+        "code": "MS-SCHEMA",
+        "severity": "error",
+        "path": ".spec/plans/MS-013.md",
+        "line": null
+      }
+    ]
+  }
+}

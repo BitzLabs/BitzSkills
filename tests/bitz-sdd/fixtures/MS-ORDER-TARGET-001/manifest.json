@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "MS-ORDER-TARGET-001",
+  "description": "先行の MS の target の期間の始まりが、後続の MS の target の期間の終わりより後なら、後続の MS に MS-ORDER-TARGET（warning）を返す",
+  "covers": [
+    "MS-ORDER-TARGET"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

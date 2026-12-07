@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "1.0",
+  "id": "TASK-PLAN-MISSING-002",
+  "description": "x-plan の参照先が読めない PLAN ファイルなら TASK-PLAN-MISSING でなく、値を使える PLAN がちょうど1つでない（読めない、同じ ID が2つ）なら PLAN-PHASE-UNKNOWN を判定しない",
+  "covers": [
+    "TASK-PLAN-MISSING",
+    "PLAN-PHASE-UNKNOWN",
+    "EXT-YAML-INVALID",
+    "EXT-ID-DUPLICATE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

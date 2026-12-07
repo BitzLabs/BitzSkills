@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0",
+  "id": "TASK-RISK-LOWERED-003",
+  "description": "解決できない --base では、基準版を使う TASK-RISK-LOWERED、MS-TRANSITION、PLAN-TRANSITION を行わない",
+  "covers": [
+    "TASK-RISK-LOWERED",
+    "MS-TRANSITION",
+    "PLAN-TRANSITION",
+    "EXT-BASE-UNAVAILABLE",
+    "EXT-CORE-CHECK-FAILED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--base",
+    "no-such-revision",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work"
+    }
+  ]
+}

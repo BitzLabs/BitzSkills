@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
   "id": "ARGS-017",
-  "description": "ワークスペースのない場所の report に --stale がなくても、引数の誤りを先に判定するで、標準出力に何も書かず、終了コード4になる",
+  "description": "ワークスペースのない場所の report に --stale も --overdue もなくても、引数の誤りを先に判定するで、標準出力に何も書かず、終了コード4になる",
   "covers": [],
   "git": true,
   "core": "real",

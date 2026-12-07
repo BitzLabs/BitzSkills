@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "DOC-ORPHAN-005",
+  "description": "値を使える MS と PLAN（H1 の不一致を含む）の related と、読めた MS と PLAN の本文のリンクは note への入りとして数え、値を使えない MS の related は数えない",
+  "covers": [
+    "DOC-ORPHAN",
+    "MS-SCHEMA"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

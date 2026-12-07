@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-CORE-CHECK-FAILED-003",
+  "description": "Core の check が failed でも、MS と PLAN の SPIKE-REF、PLAN の phase の参照、note の related の判定は行い、Core の文書を使う判定（ADR の SPIKE-REF、TASK の拡張のフィールド、TASK と Core の文書の参照）は行わない",
+  "covers": [
+    "EXT-CORE-CHECK-FAILED",
+    "SPIKE-REF",
+    "PLAN-EXIT-REF",
+    "EXT-RELATED-MISSING",
+    "TASK-EXT-INVALID",
+    "TASK-RISK-REQUIRED",
+    "DOC-ORPHAN"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

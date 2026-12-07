@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-EXIT-REF-002",
+  "description": "値を使えない PLAN と読めない PLAN の段階は判定せず、同じ ID の PLAN のどれかにある段階と自分の段階は参照先があるので PLAN-EXIT-REF にならない",
+  "covers": [
+    "PLAN-EXIT-REF",
+    "PLAN-SCHEMA",
+    "EXT-YAML-INVALID",
+    "EXT-ID-DUPLICATE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

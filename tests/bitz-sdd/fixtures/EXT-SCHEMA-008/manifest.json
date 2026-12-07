@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-SCHEMA-008",
+  "description": "riskFloors の aspect が語彙にない設定は EXT-SCHEMA で、既定の空の最低帯を使う（TASK-RISK-REQUIRED にならない）",
+  "covers": [
+    "EXT-SCHEMA",
+    "TASK-RISK-REQUIRED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

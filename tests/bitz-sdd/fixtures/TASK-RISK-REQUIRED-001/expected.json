@@ -1,0 +1,31 @@
+{
+  "exitCode": 1,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.6.0",
+    "operation": "lint",
+    "status": "failed",
+    "diagnostics": [
+      {
+        "code": "TASK-RISK-REQUIRED",
+        "severity": "error",
+        "path": ".spec/tasks/TASK-001.md",
+        "line": null
+      },
+      {
+        "code": "TASK-RISK-REQUIRED",
+        "severity": "error",
+        "path": ".spec/tasks/TASK-002.md",
+        "line": null
+      },
+      {
+        "code": "TASK-RISK-REQUIRED",
+        "severity": "error",
+        "path": ".spec/tasks/TASK-003.md",
+        "line": null
+      }
+    ]
+  }
+}

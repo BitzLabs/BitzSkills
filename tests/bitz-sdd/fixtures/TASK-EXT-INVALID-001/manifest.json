@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "1.0",
+  "id": "TASK-EXT-INVALID-001",
+  "description": "x-plan と x-phase の片方だけ、字句の誤り、Q0〜Q3 でない x-risk、x-risk-downgrade の余分なキー・空の値・配列、マッピングの x-plan は TASK-EXT-INVALID で、その TASK の拡張のフィールドをほかの規則に使わない",
+  "covers": [
+    "TASK-EXT-INVALID",
+    "TASK-PLAN-MISSING",
+    "TASK-RISK-REQUIRED",
+    "PLAN-RISK"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

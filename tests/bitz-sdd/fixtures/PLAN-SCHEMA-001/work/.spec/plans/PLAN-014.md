@@ -1,0 +1,16 @@
+---
+id: PLAN-014
+title: 計画の記録
+status: draft
+phases:
+  - id: P1
+    title: 段階
+    exit:
+      - manual: ""
+---
+
+# PLAN-014 計画の記録
+
+## 目的
+
+目的を書く。

@@ -1,0 +1,8 @@
+schemaVersion: "1.0"
+riskFloors:
+  - paths: ["src/*"]
+    band: Q2
+    aspect: security
+  - paths: []
+    band: Q1
+    aspect: data

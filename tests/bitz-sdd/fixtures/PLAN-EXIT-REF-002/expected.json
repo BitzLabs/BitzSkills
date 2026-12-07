@@ -1,0 +1,37 @@
+{
+  "exitCode": 1,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.6.0",
+    "operation": "lint",
+    "status": "failed",
+    "diagnostics": [
+      {
+        "code": "PLAN-SCHEMA",
+        "severity": "error",
+        "path": ".spec/plans/PLAN-010.md",
+        "line": null
+      },
+      {
+        "code": "EXT-YAML-INVALID",
+        "severity": "error",
+        "path": ".spec/plans/PLAN-011.md",
+        "line": null
+      },
+      {
+        "code": "EXT-ID-DUPLICATE",
+        "severity": "error",
+        "path": ".spec/plans/PLAN-020-a.md",
+        "line": null
+      },
+      {
+        "code": "EXT-ID-DUPLICATE",
+        "severity": "error",
+        "path": ".spec/plans/PLAN-020-b.md",
+        "line": null
+      }
+    ]
+  }
+}

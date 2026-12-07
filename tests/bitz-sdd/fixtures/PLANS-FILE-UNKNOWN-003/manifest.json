@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLANS-FILE-UNKNOWN-003",
+  "description": ".spec/plans がシンボリックリンクなら、たどらず0件で、.spec/plans に PLANS-FILE-UNKNOWN を返す（リンク先の誤った MS は検査しない）",
+  "covers": [
+    "PLANS-FILE-UNKNOWN",
+    "MS-SCHEMA"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "symlinks": [
+        {
+          "path": ".spec/plans",
+          "target": "../plans-real"
+        }
+      ]
+    }
+  ]
+}

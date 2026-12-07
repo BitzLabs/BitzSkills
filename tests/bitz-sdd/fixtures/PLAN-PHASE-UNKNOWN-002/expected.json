@@ -1,0 +1,19 @@
+{
+  "exitCode": 1,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.6.0",
+    "operation": "lint",
+    "status": "failed",
+    "diagnostics": [
+      {
+        "code": "PLAN-SCHEMA",
+        "severity": "error",
+        "path": ".spec/plans/PLAN-002.md",
+        "line": null
+      }
+    ]
+  }
+}

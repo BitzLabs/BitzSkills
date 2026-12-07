@@ -1,0 +1,31 @@
+{
+  "exitCode": 1,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.6.0",
+    "operation": "lint",
+    "status": "failed",
+    "diagnostics": [
+      {
+        "code": "DOC-ORPHAN",
+        "severity": "info",
+        "path": ".spec/notes/NOTE-005.md",
+        "line": null
+      },
+      {
+        "code": "MS-SCHEMA",
+        "severity": "error",
+        "path": ".spec/plans/MS-002.md",
+        "line": null
+      },
+      {
+        "code": "MS-SCHEMA",
+        "severity": "error",
+        "path": ".spec/plans/MS-003.md",
+        "line": null
+      }
+    ]
+  }
+}

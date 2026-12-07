@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "MS-SCHEMA-002",
+  "description": "H1 の前の空行、120字の title、target_label、空の relations の配列、関連の4種の ID、x- のフィールドは MS-SCHEMA にならない",
+  "covers": [
+    "MS-SCHEMA"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0",
+  "id": "MS-TRANSITION-001",
+  "description": "基準版から許さない MS の遷移（planned→done、active→planned、done→active、cancelled→planned、名前を変えた planned→done）は MS-TRANSITION になる",
+  "covers": [
+    "MS-TRANSITION"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work",
+      "delete": [
+        ".spec/plans/MS-005-old.md"
+      ]
+    }
+  ]
+}

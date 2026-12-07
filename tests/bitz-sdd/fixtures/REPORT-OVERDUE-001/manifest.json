@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "REPORT-OVERDUE-001",
+  "description": "HEAD の時点を UTC に直した日（2027-03-01）より期間の終わりが前の、planned と active の値を使える MS を、超過の日数・ID・パスの順に返し、設定を読まない",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "report",
+    "--overdue",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2027-03-02T08:00:00+09:00"
+    }
+  ]
+}

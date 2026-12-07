@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "REPORT-OVERDUE-002",
+  "description": "MS がなければ一覧は空で passed になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "report",
+    "--overdue",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

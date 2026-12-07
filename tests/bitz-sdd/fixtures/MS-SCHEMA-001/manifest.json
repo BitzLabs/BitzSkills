@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "MS-SCHEMA-001",
+  "description": "MS のフロントマターの違反（必須の欠け、未知のキー、語彙、after の字句と重複、120字を超える title、空の target_label、related の字句）、H1 の不一致と2つ目の H1、id とファイル名の不一致は MS-SCHEMA で、H1 の不一致だけなら値を使える",
+  "covers": [
+    "MS-SCHEMA",
+    "MS-AFTER-MISSING"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

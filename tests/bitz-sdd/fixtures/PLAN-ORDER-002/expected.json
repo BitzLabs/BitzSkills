@@ -1,0 +1,37 @@
+{
+  "exitCode": 1,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.6.0",
+    "operation": "lint",
+    "status": "failed",
+    "diagnostics": [
+      {
+        "code": "EXT-ID-DUPLICATE",
+        "severity": "error",
+        "path": ".spec/plans/PLAN-003-a.md",
+        "line": null
+      },
+      {
+        "code": "EXT-ID-DUPLICATE",
+        "severity": "error",
+        "path": ".spec/plans/PLAN-003-b.md",
+        "line": null
+      },
+      {
+        "code": "PLAN-PHASE-UNKNOWN",
+        "severity": "error",
+        "path": ".spec/tasks/TASK-005.md",
+        "line": null
+      },
+      {
+        "code": "TASK-EXT-INVALID",
+        "severity": "error",
+        "path": ".spec/tasks/TASK-006.md",
+        "line": null
+      }
+    ]
+  }
+}

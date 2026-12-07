@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "ARGS-023",
+  "description": "report に --stale と --overdue の両方があれば引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "report",
+    "--stale",
+    "--overdue",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}
