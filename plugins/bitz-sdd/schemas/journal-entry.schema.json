@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "journal-entry.schema.json",
+  "$comment": "JOURNAL の1件の記録の項目（spec/04_journal.md §4.4、§4.5）。値は空でない文字列。違反はすべて JOURNAL-ENTRY。$defs/rules は JOURNAL の規則の定数の正本である",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "状態"
+  ],
+  "properties": {
+    "状態": {
+      "enum": [
+        "進行中",
+        "停止",
+        "完了待ち",
+        "訂正"
+      ]
+    },
+    "行ったこと": {
+      "$ref": "#/$defs/value"
+    },
+    "検証と結果": {
+      "$ref": "#/$defs/value"
+    },
+    "止まった理由": {
+      "$ref": "#/$defs/value"
+    },
+    "再開の条件": {
+      "$ref": "#/$defs/value"
+    },
+    "次に行うこと": {
+      "$ref": "#/$defs/value"
+    },
+    "要約": {
+      "$ref": "#/$defs/value"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "状態"
+        ],
+        "not": {
+          "properties": {
+            "状態": {
+              "const": "訂正"
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "行ったこと"
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "状態"
+        ],
+        "properties": {
+          "状態": {
+            "const": "停止"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "止まった理由",
+          "再開の条件"
+        ]
+      }
+    }
+  ],
+  "$defs": {
+    "value": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "rules": {
+      "$comment": "JOURNAL の規則の定数（spec/04_journal.md）。検証には使わない。実装はここから読み、別に持たない",
+      "const": {
+        "journalDir": ".spec/journal",
+        "filePattern": "^TASK-[0-9]{3,}\\.md$",
+        "h1Suffix": " 経過の記録",
+        "timestampPattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(:[0-9]{2})?(Z|[+-][0-9]{2}:[0-9]{2})$",
+        "timestampRanges": {
+          "year": [
+            1,
+            9999
+          ],
+          "hour": [
+            0,
+            23
+          ],
+          "minute": [
+            0,
+            59
+          ],
+          "second": [
+            0,
+            59
+          ],
+          "offsetHour": [
+            0,
+            23
+          ],
+          "offsetMinute": [
+            0,
+            59
+          ]
+        },
+        "itemLinePattern": "^- (状態|行ったこと|検証と結果|止まった理由|再開の条件|次に行うこと|要約)[:：][ \\t]?(.*)$",
+        "statusItem": "状態",
+        "summaryItem": "要約",
+        "correctionStatus": "訂正",
+        "closedTaskStatuses": [
+          "done",
+          "cancelled"
+        ],
+        "openTaskStatus": "open",
+        "documentMaxBytes": 1048576
+      }
+    }
+  }
+}

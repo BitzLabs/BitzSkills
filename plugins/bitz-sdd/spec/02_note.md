@@ -62,7 +62,7 @@
 | `relations.analyzes` | — | Core の文書の ID（`^(REQ\|TECH\|ADR\|TASK)-[0-9]{3,}$`） |
 | `relations.follows` | — | note の ID |
 | `relations.related` | — | note の ID か Core の文書の ID |
-| `spike` | `kind: spike` で必須 | 検証の置き場のパス（空でない1行の文字列） |
+| `spike` | `kind: spike` で必須 | 検証の置き場のパス。`^sandbox/(?!\.\.?$)[^/\s]+$`（第2段。05_spike §1） |
 | `spike_retained` | — | 空でない1行の文字列 |
 | `no_decision_reason` | — | 空でない1行の文字列（必須になる条件は §8.2 の `NOTE-CONCLUDED`） |
 | `abandoned_reason` | `status: abandoned` で必須 | 空でない1行の文字列 |
@@ -308,11 +308,12 @@ Core の TASK、REQ、TECH の `x-derived-from` は、第1段では検査しな�
 
 ## 11. `bitz-sdd report --stale`
 
-`open` のまま長く変更されていない note の一覧を出す。日時に依存するので lint に入れない。結果の形は
+`open` のまま長く変更されていない note と TASK（04_journal §8）の一覧を出す。日時に依存するので lint に入れない。結果の形は
 [`schemas/report-stale.schema.json`](../schemas/report-stale.schema.json) による。Core を呼び出さない。
 
 1. ワークスペースを 01_共通契約 §2 で決める。失敗した場合は、その診断1件で状態 `error`、終了コード3とする。
-2. 拡張の設定を 01_共通契約 §8 で読む。`--note-days` があればその値、なければ設定の `stale.noteDays`、なければ既定の値を閾値とする。
+2. 拡張の設定を 01_共通契約 §8 で読む。`--note-days` があればその値、なければ設定の `stale.noteDays`、なければ既定の値を note の閾値とする。
+   TASK の閾値も、`--task-days`、設定の `stale.taskDays`、既定の値の順で同じく決める（04_journal §8 の5）。
    設定の診断（`EXT-YAML-INVALID`、`EXT-SCHEMA`、`EXT-DOC-TOO-LARGE`）は `diagnostics` に入れるが、状態を変えない。
 3. 基準の時点は、`--now` があれば実行した時点、なければ `HEAD` のコミットの日時（`git log -1 --format=%cI HEAD`）とする。Git を起動できない、
    ワークスペースが Git のリポジトリの中にない、`HEAD` を解決できない場合は、`EXT-GIT-UNAVAILABLE`、状態 `error`、終了コード3とする。
@@ -321,7 +322,8 @@ Core の TASK、REQ、TECH の `x-derived-from` は、第1段では検査しな�
 6. 経過した日数を、基準の時点から最後の変更の日時を引いた秒数を86,400で割り、小数を切り捨てた整数とする。日数が閾値以上のものだけを一覧に入れる
    （最後の変更の日時が基準の時点より後の場合は、日数が負になり、一覧に入らない）。
 7. 一覧を、日数の降順、ID のコードポイントの昇順、パスのコードポイントの昇順に並べる。
-8. 状態を `passed`、終了コードを0とする。一覧に入るものがあっても、終了コードを非0にしない。
+8. 04_journal §8 の TASK の要素を一覧に加え、note と合わせて手順7の順に並べる（ID のコードポイントの順なので、日数が同じなら note が TASK より先になる）。
+9. 状態を `passed`、終了コードを0とする。一覧に入るものがあっても、終了コードを非0にしない。
 
 結果のフィールド:
 
@@ -329,8 +331,8 @@ Core の TASK、REQ、TECH の `x-derived-from` は、第1段では検査しな�
 |---|---|---|
 | `status` | `passed` | `error` |
 | `reference` | `{"kind": "head", "at": <HEAD の %cI の文字列。時差は下の注のとおり揃える>}`、`--now` では `{"kind": "now", "at": <UTC の YYYY-MM-DDTHH:MM:SSZ。秒未満を切り捨てる>}` | `null` |
-| `noteDays` | 閾値の整数 | 手順2まで進んだ場合は閾値の整数、手順1で止まった場合は `null` |
-| `items[]` | `id`（note の ID）、`path`、`status`（`open`）、`lastCommit`（手順5のコミットの ID）、`lastChangedAt`（手順5の `%cI` の文字列。時差は下の注のとおり揃える）、`days`（手順6の日数） | 空の配列 |
+| `noteDays`、`taskDays` | 閾値の整数 | 手順2まで進んだ場合は閾値の整数、手順1で止まった場合は `null` |
+| `items[]` | `kind`（`note` か `task`）、`id`（note か TASK の ID）、`path`、`status`（`open`）、`lastCommit`（手順5のコミットの ID）、`lastChangedAt`（手順5の `%cI` の文字列。時差は下の注のとおり揃える）、`lastJournalAt`（TASK だけ。04_journal §8 の3。note と、04_journal §8 の3で日時がない TASK は `null`）、`days`（手順6の日数） | 空の配列 |
 | `diagnostics[]` | 手順2の設定の診断 | 手順1か3の診断と、手順2まで進んだ場合はその設定の診断 |
 
 `diagnostics[]` の並びは、01_共通契約 §6.1 による。
@@ -338,4 +340,4 @@ Core の TASK、REQ、TECH の `x-derived-from` は、第1段では検査しな�
 `%cI` の時差は、常に `±HH:MM` の形にする。Git の版によって時差0の時刻を `Z` で出す（Git 2.43 は `+00:00`、2.56 は `Z`）ので、`Z` は `+00:00` に置き換える。
 `--now` の `at` は、規定どおり `Z` で終わる形とする。
 
-TASK の放置の報告（提案36 §9.5）は、JOURNAL とともに後の段で加える。
+TASK の放置の報告は、04_journal §8 による。
