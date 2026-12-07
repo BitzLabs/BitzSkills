@@ -10,6 +10,14 @@ from bitz_sdd.schemas import Schemas
 
 from sddtestlib import TempWorkspace, note_text
 
+
+def task_text(task_id: str, status: str = "open") -> str:
+    return f"---\nid: {task_id}\nstatus: {status}\n---\n\n# {task_id} 作業\n"
+
+
+def journal_text(task_id: str, *headings: str) -> str:
+    return f"# {task_id} 経過の記録\n\n" + "".join(f"## {heading}\n- 状態: 進行中\n- 行ったこと: 作業\n\n" for heading in headings)
+
 SCHEMAS = Schemas.load()
 
 
@@ -68,6 +76,64 @@ class ReportStale(unittest.TestCase):
         self.assertEqual(normalize_git_time("2026-01-01T00:00:00Z"), "2026-01-01T00:00:00+00:00")
         self.assertEqual(normalize_git_time("2026-01-01T00:00:00+00:00"), "2026-01-01T00:00:00+00:00")
         self.assertEqual(normalize_git_time("2026-03-02T09:00:00+09:00"), "2026-03-02T09:00:00+09:00")
+
+    def test_task_days_use_the_later_of_commit_and_journal(self) -> None:
+        self.ws.write(".spec/tasks/TASK-001.md", task_text("TASK-001"))
+        self.ws.write(".spec/tasks/sub/TASK-002.md", task_text("TASK-002"))
+        self.ws.write(".spec/tasks/TASK-003.md", task_text("TASK-003"))
+        self.ws.write(".spec/tasks/TASK-1234.md", task_text("TASK-1234"))
+        for name, content in {
+            "TASK-04.md": task_text("TASK-04"),
+            "TASK-005.md": task_text("TASK-005", status="done"),
+            "TASK-006.md": "---\nid: TASK-006\nstatus: [open]\n---\n",
+            "TASK-007.md": "---\nid: TASK-007\nstatus: open\nstatus: open\n---\n",
+            "TASK-008.md": "---\nid: TASK-008\nstatus: open\n---\n",
+        }.items():
+            self.ws.write(f".spec/tasks/{name}", content)
+        self.ws.write(".spec/notes/NOTE-001.md", note_text("NOTE-001"))
+        self.ws.commit_all("a", "2026-01-01T00:00:00+00:00")
+        self.ws.write(".spec/tasks/TASK-009.md", task_text("TASK-009"))  # 未コミット
+        # TASK-001: JOURNAL の最後の記録（日時の形に合うもの）が後。UTC では 2026-01-31T15:00:00
+        self.ws.write(".spec/journal/TASK-001.md", journal_text("TASK-001", "2026-01-10T00:00Z", "2026-02-01T00:00+09:00", "メモ"))
+        # TASK-002: JOURNAL の記録がコミットより前なので、コミットの日時を使う
+        self.ws.write(".spec/journal/TASK-002.md", journal_text("TASK-002", "2025-06-01T00:00Z"))
+        # TASK-003: 年の範囲を越える時点（UTC に直すと 10000 年）。日数は負になり一覧に入らない
+        self.ws.write(".spec/journal/TASK-003.md", journal_text("TASK-003", "9999-12-31T23:59:59-23:59"))
+        # TASK-1234: 読めない JOURNAL（BOM）は、ないものとする
+        self.ws.write(".spec/journal/TASK-1234.md", b"\xef\xbb\xbf" + journal_text("TASK-1234", "2026-02-20T00:00Z").encode("utf-8"))
+        self.ws.commit_all("b", "2026-03-01T00:00:00+00:00")
+        # TASK-008 はコミット a の後に変えていないので、最後の変更は 2026-01-01
+        result = run_report(self.ws.root, 59, False, SCHEMAS, task_days_option=28).result
+        self.assertTrue(SCHEMAS.report_validator.is_valid(result), list(SCHEMAS.report_validator.iter_errors(result)))
+        self.assertEqual(result["taskDays"], 28)
+        # 日数の降順、ID のコードポイントの順（日数が同じなら NOTE が TASK より先）
+        self.assertEqual(
+            [(item["kind"], item["id"], item["days"]) for item in result["items"]],
+            [
+                ("note", "NOTE-001", 59),
+                ("task", "TASK-002", 59),
+                ("task", "TASK-008", 59),
+                ("task", "TASK-1234", 59),
+                ("task", "TASK-001", 28),
+            ],
+        )
+        found = {item["id"]: item for item in result["items"]}
+        self.assertEqual((found["TASK-001"]["days"], found["TASK-001"]["lastJournalAt"]), (28, "2026-02-01T00:00+09:00"))
+        self.assertEqual(found["TASK-001"]["lastChangedAt"], "2026-01-01T00:00:00+00:00")
+        self.assertEqual((found["TASK-002"]["days"], found["TASK-002"]["lastJournalAt"]), (59, "2025-06-01T00:00Z"))
+        self.assertEqual(found["TASK-002"]["path"], ".spec/tasks/sub/TASK-002.md")
+        self.assertEqual((found["TASK-1234"]["days"], found["TASK-1234"]["lastJournalAt"]), (59, None))
+        result = run_report(self.ws.root, 59, False, SCHEMAS, task_days_option=29).result
+        self.assertNotIn("TASK-001", {item["id"] for item in result["items"]})
+
+    def test_note_comes_before_task_with_the_same_days(self) -> None:
+        self.ws.write(".spec/tasks/TASK-001.md", task_text("TASK-001"))
+        self.ws.write(".spec/notes/NOTE-009.md", note_text("NOTE-009"))
+        self.ws.commit_all("a", "2026-01-01T00:00:00+00:00")
+        self.ws.commit_all("b", "2026-06-01T00:00:00+00:00")
+        result = run_report(self.ws.root, None, False, SCHEMAS).result
+        self.assertEqual([(item["kind"], item["id"], item["lastJournalAt"]) for item in result["items"]], [("note", "NOTE-009", None), ("task", "TASK-001", None)])
+        self.assertEqual(result["taskDays"], 14)
 
     def test_now_without_commits_is_git_unavailable(self) -> None:
         self.ws.write(".spec/notes/NOTE-001.md", note_text("NOTE-001"))

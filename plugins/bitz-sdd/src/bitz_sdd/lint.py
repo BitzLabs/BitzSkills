@@ -14,8 +14,10 @@ from bitz_sdd.basever import BaseSnapshot, BaseUnavailable, load_base
 from bitz_sdd.config import ExtensionConfig, load_config
 from bitz_sdd.coredocs import DECISIONS, TASKS, CoreDocument, read_core_text, scan_core_documents
 from bitz_sdd.diagnostics import STATUS_EXIT, Collector, lint_status
+from bitz_sdd.journal import scan_journals
 from bitz_sdd.notes import NoteFile, NoteReadError, NotesScan, note_id_of, read_note_bytes, scan_notes, usable_status
 from bitz_sdd.schemas import Schemas
+from bitz_sdd.stage2 import JournalRules, SpikeRules
 from bitz_sdd.textdoc import Body, count_size
 from bitz_sdd.workspace import find_workspace, multi_workspace_diagnostic_path
 
@@ -83,6 +85,9 @@ def run_lint(start: Path, base: str | None, schemas: Schemas, environment: Mappi
     collector.extend(scan.diagnostics)
     core_documents = scan_core_documents(workspace.root) if core_ok else None
     Rules(schemas, workspace.root, collector, config, scan, core_documents, snapshot).run()
+    journals = scan_journals(workspace.root, schemas)
+    JournalRules(schemas, workspace.root, collector, config, journals, core_documents, snapshot).run()
+    SpikeRules(schemas, workspace.root, collector, scan, core_documents).run()
     return _result(collector, lint_status(collector))
 
 

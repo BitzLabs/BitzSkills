@@ -35,6 +35,18 @@ class ExtensionConfig:
     def note_days(self) -> int:
         return int(self.values["stale"]["noteDays"])
 
+    @property
+    def task_days(self) -> int:
+        return int(self.values["stale"]["taskDays"])
+
+    @property
+    def journal_entries_since_summary(self) -> int:
+        return int(self.values["journal"]["entriesSinceSummary"])
+
+    @property
+    def journal_chars(self) -> int:
+        return int(self.values["journal"]["chars"])
+
 
 def _merge(defaults: dict[str, Any], given: dict[str, Any]) -> dict[str, Any]:
     """既定の値に、設定に書いた値を値ごとに重ねる（キーを省いた値は既定を使う）。"""

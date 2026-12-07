@@ -72,9 +72,9 @@ def _walk_markdown(directory: Path, relative: str) -> list[tuple[Path, str]]:
     return found
 
 
-def scan_core_documents(root: Path) -> list[CoreDocument]:
+def scan_core_documents(root: Path, directories: tuple[str, ...] = CORE_DIRECTORIES) -> list[CoreDocument]:
     documents: list[CoreDocument] = []
-    for name in CORE_DIRECTORIES:
+    for name in directories:
         directory = root / ".spec" / name
         try:
             info = os.lstat(directory)
