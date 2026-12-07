@@ -185,4 +185,5 @@ TASK の**最低帯**は、TASK の `changes` の要素と `riskFloors[].paths` 
 | `TASK-RISK-REQUIRED`、`TASK-RISK-FLOOR`、`TASK-RISK-LOWERED` | error | TASK | §6.2 | はい | はい | `LOWERED` だけ |
 
 - TASK の主語のパスは、その TASK の文書のパスとする。同じ `id` の TASK の文書が2つ以上あれば、それぞれを主語にする（Core が `SPEC-ID-DUPLICATE-001` で止めるので、通常は起こらない）。
+- `PLAN-ORDER` の「B の文書がない場合」は、Core 1.0 が TASK の `relations.requires` の参照先の欠けを `SPEC-RELATION-MISSING-001` で先に拒否するので、通常は `EXT-CORE-CHECK-FAILED` になり、本節の TASK の規則は行わない（02_note §10.1 の `x-derived-from` と同じ）。
 - PLAN から MS への辺は `serves` だけで、MS は PLAN を参照しないので、PLAN と MS の間に循環は起こらない。
