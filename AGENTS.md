@@ -30,9 +30,10 @@ docs/                # 検討資料・設計書・詳細設計・提案資料（
 fixtures/            # 適合 fixture と参照適合 harness（Core に依存しない。ADR-049）
 fixtures/performance/ # 性能のデータセット、計画、受入済みのベースライン（CI では測らない）
 plugins/bitz-core/   # Core 1.0 の実装（uv project、CPython 3.12 以上）
-plugins/bitz-sdd/    # SDD のスキル（試作版）
+plugins/bitz-sdd/    # SDD のスキル（試作版）と SDD の拡張の CLI `bitz-sdd`（ADR-091）
 plugins/bitz-quality/ # 品質管理のスキル（試作版）
 tests/bitz-core/     # Core の単体試験と Gate B・Gate C 認定
+tests/bitz-sdd/      # bitz-sdd の単体試験と受入れの fixture
 tests/skills/        # スキルの評価器とスキルの接続の単体試験
 evals/skills/        # スキルの評価の実行器、ケース、契約、結果
 .spec/               # bitz-core 自身の要件・タスク（自己適用）
@@ -90,6 +91,9 @@ evals/skills/        # スキルの評価の実行器、ケース、契約、結
 | 性能の測定 | `uv run fixtures/performance/run_benchmarks.py run --output <path>`（基準環境の機械だけ。先に`probe`で環境を確かめる。clean tree 必須） |
 | 性能のベースラインの監査 | `uv run fixtures/validate_benchmarks.py` |
 | スキルの評価契約の監査 | `uv run evals/skills/validate.py audit` |
+| bitz-sdd の単体試験 | `uv run --project plugins/bitz-sdd python -m unittest discover -s tests/bitz-sdd -p 'test_*.py'` |
+| bitz-sdd の fixture の監査 | `uv run --no-project --with jsonschema==4.23.0 python tests/bitz-sdd/validate_fixtures.py` |
+| bitz-sdd の fixture の実行 | `uv run --no-project --with jsonschema==4.23.0 python tests/bitz-sdd/run_fixtures.py --jobs 6`（`--hash-seed <値>` で種を変えて確かめる） |
 | スキルの単体試験 | `PYTHONPATH="$PWD/plugins/bitz-core/src" uv run --project plugins/bitz-core --with jsonschema==4.23.0 python -m unittest discover -s tests/skills -p 'test_*.py'` |
 
 - CI（`.github/workflows/ci.yml`）は PR と main への push で監査・単体試験・適合試験を、

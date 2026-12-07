@@ -36,7 +36,9 @@ bitz-sdd report --stale [--workspace <パス>] [--note-days <日数>] [--now] [-
 - 必要なCoreのAPIの範囲は [`core-compatibility.json`](core-compatibility.json) の `coreApi` に書く。
 - Core 1.0は `.spec/notes/` と `.spec/extensions/` を未知のエントリとして警告する。TASKの作業でNOTEを変えるときは、
   TASKの `changes` にそのファイルを入れる（Core 1.1で予約する候補。提案35 §8）。
-- 拡張の版はCoreと別に管理し、タグは `bitz-sdd-v<版>` とする。
+- 拡張の版はCoreと別に管理し、タグは `bitz-sdd-v<版>` とする。ライセンスはMIT（`LICENSE`）。
+- 試験: 単体試験は `uv run --project plugins/bitz-sdd python -m unittest discover -s tests/bitz-sdd -p 'test_*.py'`、
+  受入れの fixture は `uv run --no-project --with jsonschema==4.23.0 python tests/bitz-sdd/run_fixtures.py --jobs 6`（形の監査は同じく `validate_fixtures.py`）。
 - 0.4.0はCLIを足した版で、3つのスキルの本文は0.3.0から変えていない。`evals/skills/sdd/batches/` の測定条件は0.3.0で測った記録で、
   候補の版がplugin.jsonと一致しないので、0.4.0の下では起動しない（`evals/skills/sdd/batch.py`）。スキルを測り直すときは、新しい測定条件を0.4.0で作る。
 
