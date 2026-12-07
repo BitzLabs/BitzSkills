@@ -42,6 +42,13 @@ class Arguments(unittest.TestCase):
         "--note-days 負": ["report", "--stale", "--note-days", "-1"],
         "--note-days 末尾の改行": ["report", "--stale", "--note-days", "5\n"],
         "--note-days 全角の数字": ["report", "--stale", "--note-days", "５"],
+        "lint に --task-days": ["lint", "--task-days", "5"],
+        "--task-days 0": ["report", "--stale", "--task-days", "0"],
+        "--task-days 先頭の0": ["report", "--stale", "--task-days", "07"],
+        "--task-days 10桁": ["report", "--stale", "--task-days", "1000000000"],
+        "--task-days の2回の指定": ["report", "--stale", "--task-days", "5", "--task-days", "5"],
+        "--task-days の値の欠け": ["report", "--stale", "--task-days"],
+        "書き込むコマンド": ["journal", "add"],
         "--version とほかの引数": ["--version", "lint"],
         "--help とほかの引数": ["lint", "--help"],
         "短い形": ["-h"],
@@ -56,8 +63,10 @@ class Arguments(unittest.TestCase):
     def test_valid(self) -> None:
         self.assertEqual(cli.parse_arguments(["--version"]).command, "--version")
         self.assertEqual(cli.parse_arguments(["--help"]).command, "--help")
-        parsed = cli.parse_arguments(["report", "--now", "--note-days", "999999999", "--stale", "--workspace", "w"])
-        self.assertEqual(parsed.options, {"--now": True, "--note-days": "999999999", "--stale": True, "--workspace": "w"})
+        parsed = cli.parse_arguments(["report", "--now", "--note-days", "999999999", "--stale", "--workspace", "w", "--task-days", "1"])
+        self.assertEqual(
+            parsed.options, {"--now": True, "--note-days": "999999999", "--stale": True, "--workspace": "w", "--task-days": "1"}
+        )
         self.assertEqual(parsed.format, "text")
         self.assertEqual(cli.parse_arguments(["lint", "--base", "HEAD~1", "--format", "json"]).format, "json")
 
@@ -72,7 +81,7 @@ class Arguments(unittest.TestCase):
     def test_version(self) -> None:
         out = io.StringIO()
         self.assertEqual(cli.run(["--version"], stdout=out, stderr=io.StringIO()), 0)
-        self.assertEqual(out.getvalue(), "bitz-sdd 0.4.0\n")
+        self.assertEqual(out.getvalue(), "bitz-sdd 0.5.0\n")
 
 
 class CoreInvocation(unittest.TestCase):
@@ -98,7 +107,7 @@ class CoreInvocation(unittest.TestCase):
         self.assertEqual(
             [call["argv"] for call in calls],
             [
-                [";echo", "doctor", "--plugin", "bitz-sdd", "--plugin-version", "0.4.0", "--require-core-api", "^1.0", "--format", "json"],
+                [";echo", "doctor", "--plugin", "bitz-sdd", "--plugin-version", "0.5.0", "--require-core-api", "^1.0", "--format", "json"],
                 [";echo", "check", "--full", "--format", "json", "--base", "HEAD"],
             ],
         )
@@ -198,6 +207,12 @@ class HashSeedIndependence(unittest.TestCase):
             ws.write(".spec/decisions/ADR-001.md", "---\nid: ADR-001\nstatus: accepted\nx-derived-from: [NOTE-004, NOTE-006]\n---\n\n# ADR-001\n")
             ws.write(".spec/tasks/TASK-001.md", "---\nid: TASK-001\n---\n" + "x\n" * 100)
             ws.write(".spec/extensions/bitz-sdd.yaml", 'schemaVersion: "1.0"\nunknown: 1\n')
+            ws.write(".spec/journal/TASK-001.md", "# TASK-001 経過の記録\n\n## 2026-01-02T00:00Z\n- 状態: 進行中\n\n## 2026-01-01T00:00Z\n- 状態: 停止\n[x](missing.md)\n")
+            ws.write(".spec/journal/TASK-002.md", "メモ\n")
+            ws.write(".spec/journal/note.txt", "x")
+            ws.write("sandbox/b/x", "x")
+            ws.write("sandbox/a/x", "x")
+            ws.write(".spec/decisions/ADR-002.md", "---\nid: ADR-002\nstatus: proposed\n---\n\n[s](../../sandbox/a/x)\n")
             outputs = []
             for seed in ("0", "1", "12345", "random"):
                 env = dict(os.environ)
@@ -230,6 +245,13 @@ class HashSeedIndependence(unittest.TestCase):
                 "ADR-ACCEPT-TAGS",
                 "TASK-SIZE",
                 "EXT-SCHEMA",
+                "JOURNAL-FORMAT",
+                "JOURNAL-ENTRY",
+                "JOURNAL-ORDER",
+                "JOURNAL-TASK",
+                "JOURNAL-FILE-UNKNOWN",
+                "SPIKE-NOTE",
+                "SPIKE-REF",
             ):
                 self.assertIn(expected, found)
         finally:

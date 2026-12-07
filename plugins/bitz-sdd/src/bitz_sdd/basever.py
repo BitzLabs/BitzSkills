@@ -11,23 +11,27 @@ from bitz_sdd.schemas import Schemas
 REGULAR_MODES = (b"100644", b"100755")
 NOTES_PREFIX = ".spec/notes/"
 DECISIONS_PREFIX = ".spec/decisions/"
+TASKS_PREFIX = ".spec/tasks/"
 
 
 @dataclass
 class BaseSnapshot:
-    """基準版の `.spec/notes/` の直下の note ファイルと、`.spec/decisions/` の配下の `*.md` の内容。"""
+    """基準版の `.spec/notes/` の直下の note ファイル、`.spec/decisions/` と `.spec/tasks/` の配下の `*.md`、
+    `.spec/journal/` の直下の JOURNAL ファイルの内容。"""
 
     notes: dict[str, bytes] = field(default_factory=dict)  # ファイル名 → 内容
     decisions: dict[str, bytes] = field(default_factory=dict)  # ワークスペースのルートからの相対パス → 内容
+    tasks: dict[str, bytes] = field(default_factory=dict)  # ワークスペースのルートからの相対パス → 内容
+    journals: dict[str, bytes] = field(default_factory=dict)  # ファイル名 → 内容
 
 
 class BaseUnavailable(Exception):
     pass
 
 
-def _list_tree(root: Path, commit: str) -> list[tuple[str, str]]:
-    """`git ls-tree -r -z <commit> -- .spec/notes .spec/decisions` の、モードが通常のファイルの項目（パス、オブジェクト）。"""
-    output = gitutil.run_git(root, "ls-tree", "-r", "-z", commit, "--", ".spec/notes", ".spec/decisions")
+def _list_tree(root: Path, commit: str, journal_dir: str) -> list[tuple[str, str]]:
+    """`git ls-tree -r -z <commit> -- .spec/notes .spec/decisions .spec/tasks .spec/journal` の、モードが通常のファイルの項目（パス、オブジェクト）。"""
+    output = gitutil.run_git(root, "ls-tree", "-r", "-z", commit, "--", ".spec/notes", ".spec/decisions", ".spec/tasks", journal_dir)
     items: list[tuple[str, str]] = []
     for record in output.split(b"\0"):
         if not record:
@@ -78,14 +82,19 @@ def load_base(root: Path, revision: str | None, schemas: Schemas) -> BaseSnapsho
             raise BaseUnavailable(f"基準版のリビジョンを解決できない: {target}")
         return BaseSnapshot()
     try:
-        items = _list_tree(root, commit)
+        journal_prefix = schemas.journal_dir + "/"
+        items = _list_tree(root, commit, schemas.journal_dir)
         wanted: list[tuple[str, str]] = []
         for path, oid in items:
             if path.startswith(NOTES_PREFIX):
                 name = path[len(NOTES_PREFIX) :]
                 if "/" not in name and schemas.note_file_re.fullmatch(name):
                     wanted.append((path, oid))
-            elif path.startswith(DECISIONS_PREFIX) and path.endswith(".md"):
+            elif path.startswith(journal_prefix):
+                name = path[len(journal_prefix) :]
+                if "/" not in name and schemas.journal_file_re.fullmatch(name):
+                    wanted.append((path, oid))
+            elif path.startswith((DECISIONS_PREFIX, TASKS_PREFIX)) and path.endswith(".md"):
                 wanted.append((path, oid))
         blobs = _read_blobs(root, [oid for _, oid in wanted])
     except (gitutil.GitFailed, ValueError) as error:
@@ -96,6 +105,10 @@ def load_base(root: Path, revision: str | None, schemas: Schemas) -> BaseSnapsho
     for path, oid in wanted:
         if path.startswith(NOTES_PREFIX):
             snapshot.notes[path[len(NOTES_PREFIX) :]] = blobs[oid]
+        elif path.startswith(journal_prefix):
+            snapshot.journals[path[len(journal_prefix) :]] = blobs[oid]
+        elif path.startswith(TASKS_PREFIX):
+            snapshot.tasks[path] = blobs[oid]
         else:
             snapshot.decisions[path] = blobs[oid]
     return snapshot

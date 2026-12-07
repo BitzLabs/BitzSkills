@@ -20,7 +20,8 @@ NOTE_SCHEMA = "note-frontmatter.schema.json"
 CONFIG_SCHEMA = "config.schema.json"
 LINT_SCHEMA = "lint-result.schema.json"
 REPORT_SCHEMA = "report-stale.schema.json"
-SCHEMA_FILES = (NOTE_SCHEMA, CONFIG_SCHEMA, LINT_SCHEMA, REPORT_SCHEMA)
+JOURNAL_SCHEMA = "journal-entry.schema.json"
+SCHEMA_FILES = (NOTE_SCHEMA, CONFIG_SCHEMA, LINT_SCHEMA, REPORT_SCHEMA, JOURNAL_SCHEMA)
 
 
 def default_schema_dir() -> Traversable:
@@ -71,6 +72,7 @@ class Schemas:
         self.config = documents[CONFIG_SCHEMA]
         self.lint = documents[LINT_SCHEMA]
         self.report = documents[REPORT_SCHEMA]
+        self.journal = documents[JOURNAL_SCHEMA]
         registry = Registry().with_resources(
             [(name, Resource.from_contents(document)) for name, document in documents.items()]
         )
@@ -80,6 +82,7 @@ class Schemas:
         self.config_validator = validator(self.config, registry=registry)
         self.lint_validator = validator(self.lint, registry=registry)
         self.report_validator = validator(self.report, registry=registry)
+        self.journal_entry_validator = validator(self.journal, registry=registry)
 
         rules = self.note["$defs"]["rules"]["const"]
         self.rules = rules
@@ -125,6 +128,23 @@ class Schemas:
         self.adr_accept_required_tags: list[str] = list(accept["required"])
         self.adr_accept_rejected_tag: str = accept["rejected"]
         self.adr_accept_rejected_note_kinds: list[str] = list(accept["rejectedNoteKinds"])
+        self.spike_root: str = rules["spikeRoot"]
+        self.spike_concluded_statuses: list[str] = list(rules["spikeConcludedStatuses"])
+
+        journal = self.journal["$defs"]["rules"]["const"]
+        self.journal_rules = journal
+        self.journal_dir: str = journal["journalDir"]
+        self.journal_file_re = re.compile(journal["filePattern"])
+        self.journal_h1_suffix: str = journal["h1Suffix"]
+        self.journal_timestamp_re = re.compile(journal["timestampPattern"])
+        self.journal_timestamp_ranges: dict[str, list[int]] = journal["timestampRanges"]
+        self.journal_item_re = re.compile(journal["itemLinePattern"])
+        self.journal_status_item: str = journal["statusItem"]
+        self.journal_summary_item: str = journal["summaryItem"]
+        self.journal_correction_status: str = journal["correctionStatus"]
+        self.closed_task_statuses: list[str] = list(journal["closedTaskStatuses"])
+        self.open_task_status: str = journal["openTaskStatus"]
+        self.journal_max_bytes: int = journal["documentMaxBytes"]
 
         self.severity_by_code: dict[str, str] = self.lint["$defs"]["severityByCode"]["const"]
         self.config_defaults: dict[str, Any] = _defaults(self.config)

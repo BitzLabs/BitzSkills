@@ -50,7 +50,7 @@ class Versions(unittest.TestCase):
         pyproject = tomllib.loads((PLUGIN / "pyproject.toml").read_text(encoding="utf-8"))
         plugin = json.loads((PLUGIN / "plugin.json").read_text(encoding="utf-8"))
         compatibility = json.loads((PLUGIN / "core-compatibility.json").read_text(encoding="utf-8"))
-        self.assertEqual(bitz_sdd.__version__, "0.4.0")
+        self.assertEqual(bitz_sdd.__version__, "0.5.0")
         self.assertEqual(pyproject["project"]["version"], bitz_sdd.__version__)
         self.assertEqual(plugin["version"], bitz_sdd.__version__)
         self.assertEqual(compatibility["pluginVersion"], bitz_sdd.__version__)
@@ -100,7 +100,18 @@ class NoDuplicatedConstants(unittest.TestCase):
             "rejected",
             "investigation",
             "architecture",
+            "進行中",
+            "停止",
+            "完了待ち",
+            "訂正",
+            "要約",
+            "done",
+            "cancelled",
+            "経過の記録",
+            "sandbox",
+            ".spec/journal",
             "20000",
+            "30000",
             "5000",
             "3000",
             "600",
@@ -217,6 +228,37 @@ class BehaviourFollowsSchema(unittest.TestCase):
 
         self.assertIn(("NOTE-FACT-EVIDENCE", NOTE, 30), self.lint_with(None))
         self.assertNotIn(("NOTE-FACT-EVIDENCE", NOTE, 30), self.lint_with(change))
+
+    def test_journal_constants(self) -> None:
+        self.ws.write(".spec/tasks/TASK-001.md", "---\nid: TASK-001\nstatus: open\n---\n\n# TASK-001 作業\n")
+        self.ws.write(
+            ".spec/journal/TASK-001.md",
+            "# TASK-001 経過の記録\n\n## 2026-01-01T00:00Z\n- 状態: 進行中\n- 行ったこと: a\n\n## 2026-01-02T00:00Z\n- 状態: 進行中\n- 行ったこと: b\n",
+        )
+        journal = ".spec/journal/TASK-001.md"
+
+        def year_range(documents: dict[str, dict[str, Any]]) -> None:
+            documents["journal-entry.schema.json"]["$defs"]["rules"]["const"]["timestampRanges"]["year"] = [1, 2025]
+
+        def entries(documents: dict[str, dict[str, Any]]) -> None:
+            documents["config.schema.json"]["properties"]["journal"]["properties"]["entriesSinceSummary"]["default"] = "1"
+
+        def statuses(documents: dict[str, dict[str, Any]]) -> None:
+            documents["journal-entry.schema.json"]["properties"]["状態"]["enum"].remove("進行中")
+
+        self.assertEqual([c for c in self.lint_with(None) if c[0].startswith("JOURNAL")], [])
+        self.assertIn(("JOURNAL-FORMAT", journal, 3), self.lint_with(year_range))
+        self.assertIn(("JOURNAL-SIZE", journal, None), self.lint_with(entries))
+        self.assertIn(("JOURNAL-ENTRY", journal, 7), self.lint_with(statuses))
+
+    def test_spike_root(self) -> None:
+        self.ws.write("lab/x/README.md", "x")
+
+        def change(documents: dict[str, dict[str, Any]]) -> None:
+            rules(documents)["spikeRoot"] = "lab"
+
+        self.assertNotIn(("SPIKE-NOTE", "lab/x", None), self.lint_with(None))
+        self.assertIn(("SPIKE-NOTE", "lab/x", None), self.lint_with(change))
 
     def test_transitions(self) -> None:
         self.ws.git("init", "-q")

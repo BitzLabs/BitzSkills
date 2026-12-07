@@ -18,29 +18,37 @@ from bitz_sdd.schemas import Schemas, default_schemas
 EXIT_ARGUMENT_ERROR = 4
 EXIT_EXECUTION_ERROR = 3
 FORMATS = ("json", "text")
-NOTE_DAYS_RE = re.compile(r"[1-9][0-9]{0,8}")  # 01 §3 の ^[1-9][0-9]{0,8}$（全体に一致させる）
+DAYS_RE = re.compile(r"[1-9][0-9]{0,8}")  # 01 §3 の ^[1-9][0-9]{0,8}$（全体に一致させる）
 
 # コマンドごとのオプション（値を取るか）
 OPTIONS: dict[str, dict[str, bool]] = {
     "lint": {"--workspace": True, "--base": True, "--format": True},
-    "report": {"--stale": False, "--workspace": True, "--note-days": True, "--now": False, "--format": True},
+    "report": {
+        "--stale": False,
+        "--workspace": True,
+        "--note-days": True,
+        "--task-days": True,
+        "--now": False,
+        "--format": True,
+    },
 }
 
 USAGE = """\
 使い方:
   bitz-sdd lint [--workspace <パス>] [--base <リビジョン>] [--format json|text]
-  bitz-sdd report --stale [--workspace <パス>] [--note-days <日数>] [--now] [--format json|text]
+  bitz-sdd report --stale [--workspace <パス>] [--note-days <日数>] [--task-days <日数>] [--now] [--format json|text]
   bitz-sdd --version
   bitz-sdd --help
 
 コマンド:
-  lint            SDD の拡張の文書（note）と、ADR の承認の前の確認、ADR と TASK の大きさを検査する
-  report --stale  open のまま長く変更されていない note の一覧を出す（lint の外。終了コードを非0にしない）
+  lint            SDD の拡張の文書（note、JOURNAL、spike）と、ADR の承認の前の確認、ADR と TASK の大きさを検査する
+  report --stale  open のまま長く進んでいない note と TASK の一覧を出す（lint の外。終了コードを非0にしない）
 
 オプション:
   --workspace <パス>    ワークスペースを探し始めるパス（既定は現在のディレクトリ）
   --base <リビジョン>   基準版（既定は HEAD）
-  --note-days <日数>    report --stale の閾値（1〜999999999）
+  --note-days <日数>    report --stale の note の閾値（1〜999999999）
+  --task-days <日数>    report --stale の TASK の閾値（1〜999999999）
   --now                 report --stale の基準の時点を、HEAD のコミットの日時ではなく実行した時点にする
   --format json|text    結果の形（既定は text）
 
@@ -96,8 +104,9 @@ def parse_arguments(argv: Sequence[str]) -> Arguments:
     if command == "report":
         if "--stale" not in options:
             raise ArgumentError("report には --stale が要る")
-        if "--note-days" in options and not NOTE_DAYS_RE.fullmatch(options["--note-days"]):
-            raise ArgumentError(f"--note-days の値は 1〜999999999 の整数（先頭に0を付けない）である: {options['--note-days']}")
+        for name in ("--note-days", "--task-days"):
+            if name in options and not DAYS_RE.fullmatch(options[name]):
+                raise ArgumentError(f"{name} の値は 1〜999999999 の整数（先頭に0を付けない）である: {options[name]}")
     return Arguments(command=command, options=options)
 
 
@@ -140,13 +149,14 @@ def report_text(result: dict[str, Any]) -> str:
     if result["reference"] is not None:
         lines.append(f"基準の時点: {result['reference']['at']}（{result['reference']['kind']}）")
     if result["noteDays"] is not None:
-        lines.append(f"閾値: {result['noteDays']} 日")
+        lines.append(f"閾値: note {result['noteDays']} 日、TASK {result['taskDays']} 日")
     if result["items"]:
-        lines.append("open のまま長く変更されていない note:")
+        lines.append("open のまま長く進んでいない note と TASK:")
         for item in result["items"]:
-            lines.append(f"  {item['days']} 日 {item['id']} {item['path']}（最後の変更 {item['lastChangedAt']}）")
+            journal = f"、JOURNAL の最後の記録 {item['lastJournalAt']}" if item["lastJournalAt"] is not None else ""
+            lines.append(f"  {item['days']} 日 {item['id']} {item['path']}（最後の変更 {item['lastChangedAt']}{journal}）")
     elif result["status"] == "passed":
-        lines.append("閾値を超えて放置した note はない")
+        lines.append("閾値を超えて放置した note と TASK はない")
     if result["diagnostics"]:
         lines.append("診断:")
         lines += _diagnostic_lines(result)
@@ -191,7 +201,14 @@ def run(
             from bitz_sdd.report import run_report
 
             note_days = arguments.options.get("--note-days")
-            outcome = run_report(start, int(note_days) if note_days is not None else None, bool(arguments.options.get("--now")), loaded)
+            task_days = arguments.options.get("--task-days")
+            outcome = run_report(
+                start,
+                int(note_days) if note_days is not None else None,
+                bool(arguments.options.get("--now")),
+                loaded,
+                task_days_option=int(task_days) if task_days is not None else None,
+            )
             text = _json(outcome.result) if arguments.format == "json" else report_text(outcome.result)
     except Exception:  # 想定しない失敗は実行の誤りとする
         _write(err, "bitz-sdd: 実行の誤り:\n" + traceback.format_exc())
