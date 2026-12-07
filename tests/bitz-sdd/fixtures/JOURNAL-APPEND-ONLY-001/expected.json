@@ -1,0 +1,61 @@
+{
+  "exitCode": 1,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.5.0",
+    "operation": "lint",
+    "status": "failed",
+    "diagnostics": [
+      {
+        "code": "JOURNAL-APPEND-ONLY",
+        "severity": "error",
+        "path": ".spec/journal/TASK-001.md",
+        "line": null
+      },
+      {
+        "code": "JOURNAL-APPEND-ONLY",
+        "severity": "error",
+        "path": ".spec/journal/TASK-002.md",
+        "line": null
+      },
+      {
+        "code": "JOURNAL-APPEND-ONLY",
+        "severity": "error",
+        "path": ".spec/journal/TASK-003.md",
+        "line": null
+      },
+      {
+        "code": "JOURNAL-APPEND-ONLY",
+        "severity": "error",
+        "path": ".spec/journal/TASK-004.md",
+        "line": null
+      },
+      {
+        "code": "JOURNAL-FILE-UNKNOWN",
+        "severity": "warning",
+        "path": ".spec/journal/TASK-004.md",
+        "line": null
+      },
+      {
+        "code": "JOURNAL-APPEND-ONLY",
+        "severity": "error",
+        "path": ".spec/journal/TASK-005.md",
+        "line": null
+      },
+      {
+        "code": "JOURNAL-APPEND-ONLY",
+        "severity": "error",
+        "path": ".spec/journal/TASK-006.md",
+        "line": null
+      },
+      {
+        "code": "JOURNAL-APPEND-ONLY",
+        "severity": "error",
+        "path": ".spec/journal/TASK-007.md",
+        "line": null
+      }
+    ]
+  }
+}

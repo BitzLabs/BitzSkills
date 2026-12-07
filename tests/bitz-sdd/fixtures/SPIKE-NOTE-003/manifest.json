@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0",
+  "id": "SPIKE-NOTE-003",
+  "description": "sandbox がシンボリックリンクなら spike は0件で、spike のパスの途中がシンボリックリンクなので SPIKE-LEFTOVER にもならない",
+  "covers": [
+    "SPIKE-NOTE",
+    "SPIKE-LEFTOVER"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "symlinks": [
+        {
+          "path": "sandbox",
+          "target": "sandbox-real"
+        }
+      ]
+    }
+  ]
+}

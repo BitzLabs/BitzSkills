@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0",
+  "id": "JOURNAL-TASK-002",
+  "description": "Core の check が failed なら、Core の文書を読む JOURNAL-TASK、JOURNAL-CLOSED、SPIKE-REF を行わず、JOURNAL の LINK-BROKEN は行う",
+  "covers": [
+    "JOURNAL-TASK",
+    "JOURNAL-CLOSED",
+    "SPIKE-REF",
+    "EXT-CORE-CHECK-FAILED",
+    "LINK-BROKEN"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "LINK-BROKEN-005",
+  "description": "JOURNAL の相対リンクを JOURNAL のあるディレクトリから解決し、参照先がなければ LINK-BROKEN（行番号つき）で、コードブロックとインラインのコードの中は見ない",
+  "covers": [
+    "LINK-BROKEN"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

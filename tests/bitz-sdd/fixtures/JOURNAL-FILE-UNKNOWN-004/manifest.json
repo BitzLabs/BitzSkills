@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "JOURNAL-FILE-UNKNOWN-004",
+  "description": "TASK-001.md と4桁の TASK-1234.md は JOURNAL ファイルで、JOURNAL-FILE-UNKNOWN にならない",
+  "covers": [
+    "JOURNAL-FILE-UNKNOWN"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

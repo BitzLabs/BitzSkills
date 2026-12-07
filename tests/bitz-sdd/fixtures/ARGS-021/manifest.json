@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "1.0",
+  "id": "ARGS-021",
+  "description": "--task-days の2回の指定は引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "report",
+    "--stale",
+    "--task-days",
+    "5",
+    "--task-days",
+    "5",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

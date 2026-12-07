@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "JOURNAL-ORDER-002",
+  "description": "同じ時点（表し方の違い、秒の有無）と、文字列では前でも時差を考えると後の記録は JOURNAL-ORDER にならない",
+  "covers": [
+    "JOURNAL-ORDER"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

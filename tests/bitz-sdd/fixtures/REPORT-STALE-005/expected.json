@@ -4,7 +4,7 @@
   "result": {
     "schemaVersion": "1.0",
     "tool": "bitz-sdd",
-    "toolVersion": "0.4.0",
+    "toolVersion": "0.5.0",
     "operation": "report-stale",
     "status": "passed",
     "reference": {
@@ -12,6 +12,7 @@
       "at": "2026-02-01T00:00:00+00:00"
     },
     "noteDays": 1,
+    "taskDays": 14,
     "items": [],
     "diagnostics": []
   }

@@ -1,0 +1,67 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.5.0",
+    "operation": "lint",
+    "status": "passed_with_warnings",
+    "diagnostics": [
+      {
+        "code": "JOURNAL-FILE-UNKNOWN",
+        "severity": "warning",
+        "path": ".spec/journal/.gitkeep",
+        "line": null
+      },
+      {
+        "code": "JOURNAL-FILE-UNKNOWN",
+        "severity": "warning",
+        "path": ".spec/journal/README.md",
+        "line": null
+      },
+      {
+        "code": "JOURNAL-FILE-UNKNOWN",
+        "severity": "warning",
+        "path": ".spec/journal/TASK-001-slug.md",
+        "line": null
+      },
+      {
+        "code": "JOURNAL-FILE-UNKNOWN",
+        "severity": "warning",
+        "path": ".spec/journal/TASK-001.MD",
+        "line": null
+      },
+      {
+        "code": "JOURNAL-FILE-UNKNOWN",
+        "severity": "warning",
+        "path": ".spec/journal/TASK-002",
+        "line": null
+      },
+      {
+        "code": "JOURNAL-FILE-UNKNOWN",
+        "severity": "warning",
+        "path": ".spec/journal/TASK-003.md",
+        "line": null
+      },
+      {
+        "code": "JOURNAL-FILE-UNKNOWN",
+        "severity": "warning",
+        "path": ".spec/journal/TASK-01.md",
+        "line": null
+      },
+      {
+        "code": "JOURNAL-FILE-UNKNOWN",
+        "severity": "warning",
+        "path": ".spec/journal/sub",
+        "line": null
+      },
+      {
+        "code": "JOURNAL-FILE-UNKNOWN",
+        "severity": "warning",
+        "path": ".spec/journal/task-001.md",
+        "line": null
+      }
+    ]
+  }
+}

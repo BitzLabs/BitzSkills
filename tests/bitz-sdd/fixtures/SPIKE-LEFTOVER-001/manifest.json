@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0",
+  "id": "SPIKE-LEFTOVER-001",
+  "description": "concluded・archived・abandoned の note の spike のパスに、ディレクトリ、ファイル、壊れたシンボリックリンクのどれかが残り、spike_retained がなければ SPIKE-LEFTOVER になる",
+  "covers": [
+    "SPIKE-LEFTOVER",
+    "SPIKE-NOTE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "symlinks": [
+        {
+          "path": "sandbox/e",
+          "target": "nowhere"
+        }
+      ]
+    }
+  ]
+}

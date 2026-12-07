@@ -4,7 +4,7 @@
   "result": {
     "schemaVersion": "1.0",
     "tool": "bitz-sdd",
-    "toolVersion": "0.4.0",
+    "toolVersion": "0.5.0",
     "operation": "report-stale",
     "status": "passed",
     "reference": {
@@ -12,37 +12,46 @@
       "at": "2026-03-02T09:00:00+09:00"
     },
     "noteDays": 60,
+    "taskDays": 14,
     "items": [
       {
+        "kind": "note",
         "id": "NOTE-001",
         "path": ".spec/notes/NOTE-001.md",
         "status": "open",
         "lastCommit": "4e7ca4d1c644a1ab42d0c39652e86f6124257b2c",
         "lastChangedAt": "2026-01-01T00:00:00+00:00",
+        "lastJournalAt": null,
         "days": 60
       },
       {
+        "kind": "note",
         "id": "NOTE-002",
         "path": ".spec/notes/NOTE-002.md",
         "status": "open",
         "lastCommit": "4e7ca4d1c644a1ab42d0c39652e86f6124257b2c",
         "lastChangedAt": "2026-01-01T00:00:00+00:00",
+        "lastJournalAt": null,
         "days": 60
       },
       {
+        "kind": "note",
         "id": "NOTE-007",
         "path": ".spec/notes/NOTE-007-a.md",
         "status": "open",
         "lastCommit": "4e7ca4d1c644a1ab42d0c39652e86f6124257b2c",
         "lastChangedAt": "2026-01-01T00:00:00+00:00",
+        "lastJournalAt": null,
         "days": 60
       },
       {
+        "kind": "note",
         "id": "NOTE-007",
         "path": ".spec/notes/NOTE-007-b.md",
         "status": "open",
         "lastCommit": "4e7ca4d1c644a1ab42d0c39652e86f6124257b2c",
         "lastChangedAt": "2026-01-01T00:00:00+00:00",
+        "lastJournalAt": null,
         "days": 60
       }
     ],

@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "JOURNAL-ENTRY-001",
+  "description": "状態の欠け・語彙の誤り・重複・空の値、必須の項目の欠け、字下げした項目の行、コードブロックの中の項目、最初の項目の行だけを見ること、字下げした見出しで値が終わること、値の続きの行は、記録の見出しの行で JOURNAL-ENTRY になる（見出しが日時でない記録も判定する）",
+  "covers": [
+    "JOURNAL-ENTRY",
+    "JOURNAL-FORMAT"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

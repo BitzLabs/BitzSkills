@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "1.0",
+  "id": "JOURNAL-APPEND-ONLY-001",
+  "description": "基準版の記録の変更、記録の削除、ファイルの削除、シンボリックリンクへの置き換え、前への挿入、行末の空白、同じ時点の見出しへの書き換えは JOURNAL-APPEND-ONLY になる",
+  "covers": [
+    "JOURNAL-APPEND-ONLY",
+    "JOURNAL-FILE-UNKNOWN"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work",
+      "delete": [
+        ".spec/journal/TASK-003.md",
+        ".spec/journal/TASK-004.md"
+      ],
+      "symlinks": [
+        {
+          "path": ".spec/journal/TASK-004.md",
+          "target": "TASK-001.md"
+        }
+      ]
+    }
+  ]
+}

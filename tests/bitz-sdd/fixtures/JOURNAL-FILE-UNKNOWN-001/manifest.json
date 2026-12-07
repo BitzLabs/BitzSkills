@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0",
+  "id": "JOURNAL-FILE-UNKNOWN-001",
+  "description": ".spec/journal/ の直下の、TASK-<数字>.md でないエントリ（slug、.gitkeep、大文字の拡張子、小文字の task、桁の足りない ID、ディレクトリ、シンボリックリンク）は JOURNAL-FILE-UNKNOWN になる",
+  "covers": [
+    "JOURNAL-FILE-UNKNOWN"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "symlinks": [
+        {
+          "path": ".spec/journal/TASK-003.md",
+          "target": "TASK-001.md"
+        }
+      ]
+    }
+  ]
+}

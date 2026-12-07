@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "SPIKE-NOTE-004",
+  "description": "sandbox がファイルなら spike は0件である",
+  "covers": [
+    "SPIKE-NOTE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

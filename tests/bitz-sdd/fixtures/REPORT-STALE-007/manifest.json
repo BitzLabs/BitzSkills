@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "1.0",
+  "id": "REPORT-STALE-007",
+  "description": "open の TASK を、TASK のコミットと JOURNAL の最後の記録の遅い方から14日以上で一覧に入れ、id・status の誤り・読めない TASK・未コミットを除き、note と同じ日数なら ID の順に並べる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "report",
+    "--stale",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "c1",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "c2",
+      "commitDate": "2026-02-10T00:00:00+00:00"
+    },
+    {
+      "overlay": "c3",
+      "commitDate": "2026-03-02T00:00:00+00:00"
+    },
+    {
+      "overlay": "work"
+    }
+  ]
+}

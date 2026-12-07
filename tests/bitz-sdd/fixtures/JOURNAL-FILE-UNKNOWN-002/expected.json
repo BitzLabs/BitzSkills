@@ -1,0 +1,19 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.5.0",
+    "operation": "lint",
+    "status": "passed_with_warnings",
+    "diagnostics": [
+      {
+        "code": "JOURNAL-FILE-UNKNOWN",
+        "severity": "warning",
+        "path": ".spec/journal",
+        "line": null
+      }
+    ]
+  }
+}

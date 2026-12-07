@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "SPIKE-NOTE-001",
+  "description": "spike のディレクトリを spike の値に持つ値を使える note がなければ SPIKE-NOTE（値を使えない note は数えず、入れ子のワークスペースの spike も同じ）",
+  "covers": [
+    "SPIKE-NOTE",
+    "NOTE-SCHEMA"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

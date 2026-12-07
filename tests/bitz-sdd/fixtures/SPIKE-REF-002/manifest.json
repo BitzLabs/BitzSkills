@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "SPIKE-REF-002",
+  "description": "sandbox2/ と sandbox.md、畳むと外へ出るパス、スキーム・/・# のリンク、ルートの外、インラインのコードとフェンスの中、戻せない符号化、note と JOURNAL からのリンクは SPIKE-REF にならない",
+  "covers": [
+    "SPIKE-REF"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

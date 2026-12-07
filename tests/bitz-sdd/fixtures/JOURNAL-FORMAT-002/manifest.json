@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "JOURNAL-FORMAT-002",
+  "description": "H1 の前の空行、範囲の端の日時（0001年、閏日、秒あり、Z、時差 ±23:59）、閉じの # の並び、字下げした見出し、記録の中の H3 とコードブロックの中の # は JOURNAL-FORMAT にならない",
+  "covers": [
+    "JOURNAL-FORMAT",
+    "JOURNAL-ORDER"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

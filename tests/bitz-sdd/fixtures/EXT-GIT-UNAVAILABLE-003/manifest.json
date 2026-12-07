@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-GIT-UNAVAILABLE-003",
+  "description": "Git のリポジトリの外の report --stale --task-days 7 は EXT-GIT-UNAVAILABLE の error で、taskDays は7になる",
+  "covers": [
+    "EXT-GIT-UNAVAILABLE"
+  ],
+  "git": false,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "report",
+    "--stale",
+    "--task-days",
+    "7",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

@@ -1,0 +1,145 @@
+{
+  "exitCode": 1,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.5.0",
+    "operation": "lint",
+    "status": "failed",
+    "diagnostics": [
+      {
+        "code": "JOURNAL-FORMAT",
+        "severity": "error",
+        "path": ".spec/journal/TASK-001.md",
+        "line": 1
+      },
+      {
+        "code": "JOURNAL-FORMAT",
+        "severity": "error",
+        "path": ".spec/journal/TASK-002.md",
+        "line": null
+      },
+      {
+        "code": "JOURNAL-FORMAT",
+        "severity": "error",
+        "path": ".spec/journal/TASK-003.md",
+        "line": null
+      },
+      {
+        "code": "JOURNAL-FORMAT",
+        "severity": "error",
+        "path": ".spec/journal/TASK-004.md",
+        "line": null
+      },
+      {
+        "code": "JOURNAL-FORMAT",
+        "severity": "error",
+        "path": ".spec/journal/TASK-005.md",
+        "line": 3
+      },
+      {
+        "code": "JOURNAL-FORMAT",
+        "severity": "error",
+        "path": ".spec/journal/TASK-006.md",
+        "line": 2
+      },
+      {
+        "code": "JOURNAL-FORMAT",
+        "severity": "error",
+        "path": ".spec/journal/TASK-007.md",
+        "line": 7
+      },
+      {
+        "code": "JOURNAL-FORMAT",
+        "severity": "error",
+        "path": ".spec/journal/TASK-008.md",
+        "line": 7
+      },
+      {
+        "code": "JOURNAL-FORMAT",
+        "severity": "error",
+        "path": ".spec/journal/TASK-008.md",
+        "line": 11
+      },
+      {
+        "code": "JOURNAL-FORMAT",
+        "severity": "error",
+        "path": ".spec/journal/TASK-008.md",
+        "line": 15
+      },
+      {
+        "code": "JOURNAL-FORMAT",
+        "severity": "error",
+        "path": ".spec/journal/TASK-008.md",
+        "line": 19
+      },
+      {
+        "code": "JOURNAL-FORMAT",
+        "severity": "error",
+        "path": ".spec/journal/TASK-008.md",
+        "line": 23
+      },
+      {
+        "code": "JOURNAL-FORMAT",
+        "severity": "error",
+        "path": ".spec/journal/TASK-008.md",
+        "line": 27
+      },
+      {
+        "code": "JOURNAL-FORMAT",
+        "severity": "error",
+        "path": ".spec/journal/TASK-008.md",
+        "line": 31
+      },
+      {
+        "code": "JOURNAL-FORMAT",
+        "severity": "error",
+        "path": ".spec/journal/TASK-008.md",
+        "line": 35
+      },
+      {
+        "code": "JOURNAL-FORMAT",
+        "severity": "error",
+        "path": ".spec/journal/TASK-008.md",
+        "line": 39
+      },
+      {
+        "code": "JOURNAL-FORMAT",
+        "severity": "error",
+        "path": ".spec/journal/TASK-008.md",
+        "line": 43
+      },
+      {
+        "code": "JOURNAL-FORMAT",
+        "severity": "error",
+        "path": ".spec/journal/TASK-008.md",
+        "line": 47
+      },
+      {
+        "code": "JOURNAL-FORMAT",
+        "severity": "error",
+        "path": ".spec/journal/TASK-008.md",
+        "line": 51
+      },
+      {
+        "code": "JOURNAL-FORMAT",
+        "severity": "error",
+        "path": ".spec/journal/TASK-008.md",
+        "line": 55
+      },
+      {
+        "code": "JOURNAL-FORMAT",
+        "severity": "error",
+        "path": ".spec/journal/TASK-009.md",
+        "line": 1
+      },
+      {
+        "code": "JOURNAL-FORMAT",
+        "severity": "error",
+        "path": ".spec/journal/TASK-009.md",
+        "line": 2
+      }
+    ]
+  }
+}

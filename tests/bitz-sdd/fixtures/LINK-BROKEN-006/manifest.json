@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "LINK-BROKEN-006",
+  "description": "読めない JOURNAL（BOM）には LINK-BROKEN を行わない",
+  "covers": [
+    "LINK-BROKEN",
+    "EXT-YAML-INVALID"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

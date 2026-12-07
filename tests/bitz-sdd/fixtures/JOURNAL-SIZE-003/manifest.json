@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "JOURNAL-SIZE-003",
+  "description": "設定の journal.entriesSinceSummary: 3 と journal.chars: 1000 を使い、contextEntries は lint に使わない",
+  "covers": [
+    "JOURNAL-SIZE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

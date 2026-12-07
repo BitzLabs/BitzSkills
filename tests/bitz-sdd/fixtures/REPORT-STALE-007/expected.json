@@ -1,0 +1,150 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.5.0",
+    "operation": "report-stale",
+    "status": "passed",
+    "reference": {
+      "kind": "head",
+      "at": "2026-03-02T00:00:00+00:00"
+    },
+    "noteDays": 60,
+    "taskDays": 14,
+    "items": [
+      {
+        "kind": "note",
+        "id": "NOTE-001",
+        "path": ".spec/notes/NOTE-001.md",
+        "status": "open",
+        "lastCommit": "8ed58a1d93ae55bb3bbd6b95e0d81266df3fe20f",
+        "lastChangedAt": "2026-01-01T00:00:00+00:00",
+        "lastJournalAt": null,
+        "days": 60
+      },
+      {
+        "kind": "task",
+        "id": "TASK-002",
+        "path": ".spec/tasks/TASK-002.md",
+        "status": "open",
+        "lastCommit": "8ed58a1d93ae55bb3bbd6b95e0d81266df3fe20f",
+        "lastChangedAt": "2026-01-01T00:00:00+00:00",
+        "lastJournalAt": null,
+        "days": 60
+      },
+      {
+        "kind": "task",
+        "id": "TASK-010",
+        "path": ".spec/tasks/TASK-010.md",
+        "status": "open",
+        "lastCommit": "8ed58a1d93ae55bb3bbd6b95e0d81266df3fe20f",
+        "lastChangedAt": "2026-01-01T00:00:00+00:00",
+        "lastJournalAt": null,
+        "days": 60
+      },
+      {
+        "kind": "task",
+        "id": "TASK-012",
+        "path": ".spec/tasks/TASK-012.md",
+        "status": "open",
+        "lastCommit": "8ed58a1d93ae55bb3bbd6b95e0d81266df3fe20f",
+        "lastChangedAt": "2026-01-01T00:00:00+00:00",
+        "lastJournalAt": null,
+        "days": 60
+      },
+      {
+        "kind": "task",
+        "id": "TASK-013",
+        "path": ".spec/tasks/sub/TASK-013.md",
+        "status": "open",
+        "lastCommit": "8ed58a1d93ae55bb3bbd6b95e0d81266df3fe20f",
+        "lastChangedAt": "2026-01-01T00:00:00+00:00",
+        "lastJournalAt": null,
+        "days": 60
+      },
+      {
+        "kind": "task",
+        "id": "TASK-014",
+        "path": ".spec/tasks/TASK-014-a.md",
+        "status": "open",
+        "lastCommit": "8ed58a1d93ae55bb3bbd6b95e0d81266df3fe20f",
+        "lastChangedAt": "2026-01-01T00:00:00+00:00",
+        "lastJournalAt": null,
+        "days": 60
+      },
+      {
+        "kind": "task",
+        "id": "TASK-014",
+        "path": ".spec/tasks/TASK-014-b.md",
+        "status": "open",
+        "lastCommit": "8ed58a1d93ae55bb3bbd6b95e0d81266df3fe20f",
+        "lastChangedAt": "2026-01-01T00:00:00+00:00",
+        "lastJournalAt": null,
+        "days": 60
+      },
+      {
+        "kind": "task",
+        "id": "TASK-018",
+        "path": ".spec/tasks/TASK-018.md",
+        "status": "open",
+        "lastCommit": "8ed58a1d93ae55bb3bbd6b95e0d81266df3fe20f",
+        "lastChangedAt": "2026-01-01T00:00:00+00:00",
+        "lastJournalAt": null,
+        "days": 60
+      },
+      {
+        "kind": "task",
+        "id": "TASK-009",
+        "path": ".spec/tasks/TASK-009.md",
+        "status": "open",
+        "lastCommit": "8ed58a1d93ae55bb3bbd6b95e0d81266df3fe20f",
+        "lastChangedAt": "2026-01-01T00:00:00+00:00",
+        "lastJournalAt": "2026-02-01T00:00Z",
+        "days": 29
+      },
+      {
+        "kind": "task",
+        "id": "TASK-001",
+        "path": ".spec/tasks/TASK-001.md",
+        "status": "open",
+        "lastCommit": "8ed58a1d93ae55bb3bbd6b95e0d81266df3fe20f",
+        "lastChangedAt": "2026-01-01T00:00:00+00:00",
+        "lastJournalAt": "2026-02-10T09:00+09:00",
+        "days": 20
+      },
+      {
+        "kind": "task",
+        "id": "TASK-015",
+        "path": ".spec/tasks/TASK-015.md",
+        "status": "open",
+        "lastCommit": "2820dfe0698ebb0a3fcb0bd34ea5957b98aa9778",
+        "lastChangedAt": "2026-02-10T00:00:00+00:00",
+        "lastJournalAt": "2026-02-01T00:00Z",
+        "days": 20
+      },
+      {
+        "kind": "task",
+        "id": "TASK-006",
+        "path": ".spec/tasks/TASK-006.md",
+        "status": "open",
+        "lastCommit": "8ed58a1d93ae55bb3bbd6b95e0d81266df3fe20f",
+        "lastChangedAt": "2026-01-01T00:00:00+00:00",
+        "lastJournalAt": "2026-02-16T00:00Z",
+        "days": 14
+      },
+      {
+        "kind": "task",
+        "id": "TASK-008",
+        "path": ".spec/tasks/TASK-008.md",
+        "status": "open",
+        "lastCommit": "8ed58a1d93ae55bb3bbd6b95e0d81266df3fe20f",
+        "lastChangedAt": "2026-01-01T00:00:00+00:00",
+        "lastJournalAt": "2026-02-16T00:00Z",
+        "days": 14
+      }
+    ],
+    "diagnostics": []
+  }
+}

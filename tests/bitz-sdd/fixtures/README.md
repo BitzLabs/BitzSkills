@@ -1,8 +1,8 @@
 # bitz-sdd の受入れの fixture
 
-`bitz-sdd` の第1段（note の検査）の受入れの fixture である。形と道具の契約は
+`bitz-sdd` の受入れの fixture である。第1段（note の検査）と第2段（JOURNAL と spike、放置した TASK の報告）を含み、期待値は第2段の規範（0.5.0）に合わせている。形と道具の契約は
 [`plugins/bitz-sdd/spec/03_fixtureの形式.md`](../../../plugins/bitz-sdd/spec/03_fixtureの形式.md) による。
-期待値は、規範（`plugins/bitz-sdd/spec/01_共通契約.md`、`02_note.md`）と `plugins/bitz-sdd/schemas/` だけを根拠に決め、実装を読んで合わせていない。
+期待値は、規範（`plugins/bitz-sdd/spec/01_共通契約.md`、`02_note.md`、`04_journal.md`、`05_spike.md`）と `plugins/bitz-sdd/schemas/` だけを根拠に決め、実装を読んで合わせていない。
 
 ## 道具
 
@@ -19,7 +19,7 @@
 - `HOME` を一時ディレクトリに変えても uv のキャッシュと Python を使い直せるよう、`UV_CACHE_DIR` と `UV_PYTHON_INSTALL_DIR` が未設定なら、`uv cache dir` と `uv python dir` の値を渡す（03 §3 の4）。
 - 段のコミットのメッセージは、段の配列の1始まりの番号で `step <番号>` とする（03 §3 の3）。`report --stale` の期待値の `lastCommit` は、この道具で段を行った作業ツリーで
   `git log -1 -- <パス>` が返すコミットの ID であり、作者と記録者と日時とメッセージを固定しているので、どの環境でも同じになる。
-- `validate_fixtures.py` は、03 §5 の1〜5に加えて、期待値が 01 §6.1 と §6.2（重大度、状態、並びとまとめ、行番号、終了コード）、02 §11（items の並びと閾値）と食い違わないことも確かめる。
+- `validate_fixtures.py` は、03 §5 の1〜5に加えて、期待値が 01 §6.1 と §6.2（重大度、状態、並びとまとめ、行番号、終了コード）、02 §11 と 04 §8（items の並び、note と TASK のそれぞれの閾値、noteDays と taskDays）、01 §3 の版（0.5.0）と食い違わないことも確かめる。
   `result` のスキーマの検証では、比べない `message` に空の文字列を補う（スキーマは `message` を必須とするため。03 §5 の1）。
 
 ## covers の扱い
@@ -61,6 +61,11 @@
 | `ARGS-015` | ワークスペースのない場所でも、引数の誤り（--format の値）を先に判定し、EXT-WORKSPACE-MISSING にならないで、標準出力に何も書かず、終了コード4になる | — | 01 §3（コマンドのない bitz-sdd、引数の誤りはワークスペースの決定より先）、§6.2 |
 | `ARGS-016` | ない --workspace のパスと引数の誤りが重なっても、引数の誤りを先に判定するで、標準出力に何も書かず、終了コード4になる | — | 01 §3（コマンドのない bitz-sdd、引数の誤りはワークスペースの決定より先）、§6.2 |
 | `ARGS-017` | ワークスペースのない場所の report に --stale がなくても、引数の誤りを先に判定するで、標準出力に何も書かず、終了コード4になる | — | 01 §3（コマンドのない bitz-sdd、引数の誤りはワークスペースの決定より先）、§6.2 |
+| `ARGS-018` | lint に report のオプション --task-days があれば引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる | — | 01 §1、§3（引数の誤り）、§6.2 |
+| `ARGS-019` | --task-days 0 は引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる | — | 01 §1、§3（引数の誤り）、§6.2 |
+| `ARGS-020` | --task-days が10桁なら引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる | — | 01 §1、§3（引数の誤り）、§6.2 |
+| `ARGS-021` | --task-days の2回の指定は引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる | — | 01 §1、§3（引数の誤り）、§6.2 |
+| `ARGS-022` | 第2段の範囲の外の書き込むコマンド journal は引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる | — | 01 §1、§3（引数の誤り）、§6.2 |
 | `DOC-ORPHAN-001` | 関係もリンクも出入りしない値を使える note は DOC-ORPHAN で、画像、自分の添付、自分自身、スキームのリンク、切れたリンク、値を使えない note からの follows は数えない | `DOC-ORPHAN`、`LINK-BROKEN`、`NOTE-SCHEMA` | 02 §9.2、§9.1 |
 | `DOC-ORPHAN-002` | DOC-ORPHAN は info なので、それだけなら状態は passed、終了コードは0になる | `DOC-ORPHAN` | 02 §9.2、01 §6.1、§6.2 |
 | `DOC-ORPHAN-003` | 参照先のない関係、ADR の蒸留先、ADR の本文のリンク、note どうしのリンク、値を使えない note からのリンク、related、analyzes は出入りとして数える | `DOC-ORPHAN`、`EXT-RELATED-MISSING`、`NOTE-SCHEMA` | 02 §9.2 の表 |
@@ -85,6 +90,7 @@
 | `EXT-DOC-TOO-LARGE-008` | フロントマターがちょうど 32,768 バイトの note は上限に当たらない（NOTE-SIZE は設定で外す） | `EXT-DOC-TOO-LARGE`、`NOTE-SIZE` | 02 §3 の4（超えた場合だけ、数え方）、01 §8 |
 | `EXT-GIT-UNAVAILABLE-001` | report --stale を Git のリポジトリの外で実行すると EXT-GIT-UNAVAILABLE の error で、noteDays は既定の60になる | `EXT-GIT-UNAVAILABLE` | 02 §11 の2と3、結果のフィールドの表 |
 | `EXT-GIT-UNAVAILABLE-002` | コミットのないリポジトリの report --stale は EXT-GIT-UNAVAILABLE で、--note-days の値と設定の診断を返す | `EXT-GIT-UNAVAILABLE`、`EXT-SCHEMA` | 02 §11 の2と3、結果のフィールドの表、01 §8 |
+| `EXT-GIT-UNAVAILABLE-003` | Git のリポジトリの外の report --stale --task-days 7 は EXT-GIT-UNAVAILABLE の error で、taskDays は7になる | `EXT-GIT-UNAVAILABLE` | 02 §11 の2と3、結果のフィールドの表 |
 | `EXT-ID-DUPLICATE-001` | 同じ ID の note ファイルはすべて EXT-ID-DUPLICATE で、ほかの規則はそれぞれのファイルに行う（読めないファイルも数える） | `EXT-ID-DUPLICATE`、`NOTE-SECTIONS`、`EXT-YAML-INVALID` | 02 §2、01 §6.1（並び） |
 | `EXT-ID-DUPLICATE-002` | NOTE-001 と NOTE-0001 は数字の並び全体が異なる別の ID で、重複にならない | `EXT-ID-DUPLICATE` | 02 §2（ID は数字の並び全体）、§1 |
 | `EXT-MULTI-UNSUPPORTED-001` | ワークスペースの設定に multiWorkspace があれば、設定や note の誤りがあっても EXT-MULTI-UNSUPPORTED の1件だけで error になる | `EXT-MULTI-UNSUPPORTED` | 01 §2 の4、§4.2 の最後 |
@@ -110,10 +116,32 @@
 | `EXT-YAML-INVALID-004` | YAML として読めない設定は EXT-YAML-INVALID で、すべての値に既定を使う（601行の note は NOTE-SIZE） | `EXT-YAML-INVALID`、`NOTE-SIZE` | 01 §8（読めなければ EXT-YAML-INVALID、既定の値を使う）、02 §10.3 |
 | `EXT-YAML-INVALID-005` | CRLF の note、null・2027・true などのスカラー（すべて文字列）、x- の入れ子、コメントは読める（陰性の例） | `EXT-YAML-INVALID`、`NOTE-SCHEMA`、`NOTE-QUESTION` | 01 §5（改行の正規化、スカラーはすべて文字列）、02 §4 |
 | `EXT-YAML-INVALID-006` | 区切りはちょうど --- の行だけで、フロントマターの中の --- の行は2つ目のドキュメント、閉じの行が --- だけならフロントマターが閉じず、どちらも EXT-YAML-INVALID になる（本文の --- の行は影響しない） | `EXT-YAML-INVALID` | 01 §5（区切りの行、複数のドキュメント）、02 §3 の3 |
+| `JOURNAL-APPEND-ONLY-001` | 基準版の記録の変更、記録の削除、ファイルの削除、シンボリックリンクへの置き換え、前への挿入、行末の空白、同じ時点の見出しへの書き換えは JOURNAL-APPEND-ONLY になる | `JOURNAL-APPEND-ONLY`、`JOURNAL-FILE-UNKNOWN` | 04 §4.1（記録の文字列）、§6.1、§2 |
+| `JOURNAL-APPEND-ONLY-002` | 記録の追記、記録の末尾の空行、前書きの変更、基準版で読めない JOURNAL、今読めない JOURNAL、CRLF への変更、新しい JOURNAL は JOURNAL-APPEND-ONLY にならない | `JOURNAL-APPEND-ONLY`、`EXT-YAML-INVALID` | 04 §3、§4.1、§6、§6.1 |
+| `JOURNAL-APPEND-ONLY-003` | 解決できない --base では基準版を使う JOURNAL-APPEND-ONLY と JOURNAL-CLOSED を行わない | `JOURNAL-APPEND-ONLY`、`JOURNAL-CLOSED`、`EXT-BASE-UNAVAILABLE`、`EXT-CORE-CHECK-FAILED` | 01 §9、04 §5 の表 |
+| `JOURNAL-CLOSED-001` | 基準版で done か cancelled の TASK の JOURNAL に、基準版の記録より後に 訂正 でない記録（状態のない記録を含む）を書くと、記録ごとに JOURNAL-CLOSED になる | `JOURNAL-CLOSED`、`JOURNAL-ENTRY` | 04 §6、§6.2、§4.5 |
+| `JOURNAL-CLOSED-002` | 完了した TASK への 訂正 の記録、同じ変更で TASK を done にして書く 完了待ち の記録、変えない JOURNAL は JOURNAL-CLOSED にならない | `JOURNAL-CLOSED` | 04 §6.2 |
+| `JOURNAL-ENTRY-001` | 状態の欠け・語彙の誤り・重複・空の値、必須の項目の欠け、字下げした項目の行、コードブロックの中の項目、最初の項目の行だけを見ること、字下げした見出しで値が終わること、値の続きの行は、記録の見出しの行で JOURNAL-ENTRY になる（見出しが日時でない記録も判定する） | `JOURNAL-ENTRY`、`JOURNAL-FORMAT` | 04 §4.4、§4.5、journal-entry.schema.json |
+| `JOURNAL-ENTRY-002` | 全角のコロン、続きの行の値、訂正だけの記録、停止の必須の項目、自由に書いた行、字下げした行、コードブロックの中の状態の行、要約は JOURNAL-ENTRY にならない | `JOURNAL-ENTRY` | 04 §4.4、§4.5 |
+| `JOURNAL-FILE-UNKNOWN-001` | .spec/journal/ の直下の、TASK-<数字>.md でないエントリ（slug、.gitkeep、大文字の拡張子、小文字の task、桁の足りない ID、ディレクトリ、シンボリックリンク）は JOURNAL-FILE-UNKNOWN になる | `JOURNAL-FILE-UNKNOWN` | 04 §2 |
+| `JOURNAL-FILE-UNKNOWN-002` | .spec/journal がファイルなら、JOURNAL は0件で、.spec/journal に JOURNAL-FILE-UNKNOWN を返す | `JOURNAL-FILE-UNKNOWN` | 04 §2 |
+| `JOURNAL-FILE-UNKNOWN-003` | .spec/journal がシンボリックリンクなら、たどらず JOURNAL は0件で、.spec/journal に JOURNAL-FILE-UNKNOWN を返す（リンク先の誤った JOURNAL は検査しない） | `JOURNAL-FILE-UNKNOWN`、`JOURNAL-FORMAT` | 04 §2 |
+| `JOURNAL-FILE-UNKNOWN-004` | TASK-001.md と4桁の TASK-1234.md は JOURNAL ファイルで、JOURNAL-FILE-UNKNOWN にならない | `JOURNAL-FILE-UNKNOWN` | 04 §2（filePattern） |
+| `JOURNAL-FORMAT-001` | H1 の不一致、空のファイル、前書きのない記録、前書きの余分な行、2つ目の H1（前書きと記録の中）、日時の形と範囲に合わない見出し（T24:00、+09:60、+24:00、閏日でない2月29日、秒60、年0000、時差なし、小文字の z など）、--- で始まるファイルは JOURNAL-FORMAT になる | `JOURNAL-FORMAT` | 04 §1（フロントマターを持たない）、§4.1、§4.2、§4.3、journal-entry.schema.json の timestampPattern と timestampRanges |
+| `JOURNAL-FORMAT-002` | H1 の前の空行、範囲の端の日時（0001年、閏日、秒あり、Z、時差 ±23:59）、閉じの # の並び、字下げした見出し、記録の中の H3 とコードブロックの中の # は JOURNAL-FORMAT にならない | `JOURNAL-FORMAT`、`JOURNAL-ORDER` | 04 §4.2、§4.3、02 §5.2、§6.1 |
+| `JOURNAL-ORDER-001` | 記録の時点が、直前の日時の形に合う記録の時点より前なら JOURNAL-ORDER（warning）で、時差を考えて比べ、日時の形に合わない記録は飛ばす | `JOURNAL-ORDER`、`JOURNAL-FORMAT` | 04 §4.3（時点）、§5 の表 |
+| `JOURNAL-ORDER-002` | 同じ時点（表し方の違い、秒の有無）と、文字列では前でも時差を考えると後の記録は JOURNAL-ORDER にならない | `JOURNAL-ORDER` | 04 §4.3、§5 の表（同じ時点は許す） |
+| `JOURNAL-SIZE-001` | 要約の記録の後（なければ全体）の記録が21件か、30,001字の JOURNAL は JOURNAL-SIZE になる（要約の値が空の記録は要約の記録でない） | `JOURNAL-SIZE` | 04 §7、config.schema.json の journal の既定 |
+| `JOURNAL-SIZE-002` | 記録が20件、要約の記録の後が20件（全体22件）、ちょうど30,000字、LF に直して30,000字の CRLF の JOURNAL は JOURNAL-SIZE にならない | `JOURNAL-SIZE` | 04 §7（超えた場合だけ、LF に正規化） |
+| `JOURNAL-SIZE-003` | 設定の journal.entriesSinceSummary: 3 と journal.chars: 1000 を使い、contextEntries は lint に使わない | `JOURNAL-SIZE` | 01 §8、04 §7 |
+| `JOURNAL-TASK-001` | ファイル名の TASK の文書がなければ JOURNAL-TASK で、読めない JOURNAL（BOM、1 MiB 超え）には JOURNAL-TASK だけを行う | `JOURNAL-TASK`、`EXT-YAML-INVALID`、`EXT-DOC-TOO-LARGE`、`JOURNAL-FORMAT` | 04 §3、§5 |
+| `JOURNAL-TASK-002` | Core の check が failed なら、Core の文書を読む JOURNAL-TASK、JOURNAL-CLOSED、SPIKE-REF を行わず、JOURNAL の LINK-BROKEN は行う | `JOURNAL-TASK`、`JOURNAL-CLOSED`、`SPIKE-REF`、`EXT-CORE-CHECK-FAILED`、`LINK-BROKEN` | 01 §4.2 の2、04 §5 の表、05 §2 の表 |
 | `LINK-BROKEN-001` | 参照先のない相対リンクと画像は、行ごとに1件の LINK-BROKEN（行番号つき）になる（インラインのコードの外の [、%FF、途中のシンボリックリンク、閉じないバッククォート） | `LINK-BROKEN` | 02 §9.1、§6.1、01 §6.1（まとめ） |
 | `LINK-BROKEN-002` | インラインのコードの中、スキーム・/・# で始まる参照先、空になる参照先、ワークスペースの外、符号化、ディレクトリ、末端のシンボリックリンク、入れ子の外側、フェンスの中は LINK-BROKEN にならない | `LINK-BROKEN` | 02 §9.1（手順1〜5、入れ子）、§6.1 |
 | `LINK-BROKEN-003` | フェンスは同じ文字の同じ数以上で、後に空白とタブだけの行で閉じ、4つの空白の字下げはフェンスでない | `LINK-BROKEN` | 02 §6.1（fenceClosePattern）、§9.1 |
 | `LINK-BROKEN-004` | 値を使えない（NOTE-SCHEMA の）note でも、読めた note なので LINK-BROKEN を判定する | `LINK-BROKEN`、`NOTE-SCHEMA` | 02 §9.1（読めた note）、§1、01 §6.1（並び） |
+| `LINK-BROKEN-005` | JOURNAL の相対リンクを JOURNAL のあるディレクトリから解決し、参照先がなければ LINK-BROKEN（行番号つき）で、コードブロックとインラインのコードの中は見ない | `LINK-BROKEN` | 04 §5 の表、02 §9.1、§6.1 |
+| `LINK-BROKEN-006` | 読めない JOURNAL（BOM）には LINK-BROKEN を行わない | `LINK-BROKEN`、`EXT-YAML-INVALID` | 04 §3、§5 |
 | `NOTE-ABANDONED-001` | status: abandoned で abandoned_reason がなければ NOTE-ABANDONED で、値を使える note として NOTE-SECTIONS も判定する | `NOTE-ABANDONED`、`NOTE-SECTIONS` | 02 §4、§4.1、§1 |
 | `NOTE-ABANDONED-002` | abandoned_reason のある abandoned、abandoned_reason のある open は NOTE-ABANDONED にならない | `NOTE-ABANDONED` | 02 §4、note-frontmatter.schema.json の allOf |
 | `NOTE-ARCHIVE-READY-001` | concluded で、蒸留先がすべて終わりの状態か、蒸留先がなく no_decision_reason があれば NOTE-ARCHIVE-READY（info）で、状態は passed のまま | `NOTE-ARCHIVE-READY` | 02 §8.2、01 §6.1（info は状態を変えない） |
@@ -144,6 +172,8 @@
 | `NOTE-SCHEMA-001` | フロントマターのスキーマの違反（必須の欠け、未知のキー、語彙、関係の型、question の欠け、abandoned_reason の空など）は NOTE-SCHEMA で、値を使う規則を行わない | `NOTE-SCHEMA`、`NOTE-QUESTION`、`NOTE-ABANDONED`、`NOTE-SECTIONS` | 02 §4、§4.1（x-diagnostic のないサブスキーマは NOTE-SCHEMA）、§1（値を使える note）、§8 の表 |
 | `NOTE-SCHEMA-002` | H1 の不一致・欠け・2つ以上、id とファイル名の不一致は NOTE-SCHEMA で、値を使える note のまま NOTE-SECTIONS も判定する | `NOTE-SCHEMA`、`NOTE-SECTIONS` | 02 §5.1、§1（§5.1 は値を使えるかに影響しない）、§5.3 |
 | `NOTE-SCHEMA-003` | H1 の前の空行（空白とタブだけの行を含む）、コードブロックの中の # の行、120字の title、任意のフィールド、x- の入れ子は NOTE-SCHEMA にならない | `NOTE-SCHEMA` | 02 §4、§5.1、§1（空行、コードブロックの外）、§6.1 |
+| `NOTE-SCHEMA-004` | spike の値が sandbox/<名前> の字句に合わない（末尾の /、. と ..、sandbox だけ、./ で始まる、2階層、空白、/ で始まる）note は NOTE-SCHEMA で、値を使えないので SPIKE-NOTE が残る | `NOTE-SCHEMA`、`SPIKE-NOTE` | 02 §4、05 §1、note-frontmatter.schema.json の spike |
+| `NOTE-SCHEMA-005` | spike の値の sandbox/..x、sandbox/.hidden、sandbox/日本語 は字句に合う | `NOTE-SCHEMA` | 05 §1、note-frontmatter.schema.json の spike |
 | `NOTE-SECTIONS-001` | 必須の節の欠け、名前の不一致、水準の誤り、[OPTION] が1行だけ（コードブロックの中と別の節は数えない）、コードブロックの中の見出しは NOTE-SECTIONS になる | `NOTE-SECTIONS` | 02 §5.2、§5.3、§6.1、§6.2 |
 | `NOTE-SECTIONS-002` | 条件を満たす同じ名前の節が1つあればよく、閉じの # の並び、3つの空白の字下げ、H3 の節、順序の違い、OPTION のない architecture の選択肢と評価は通る | `NOTE-SECTIONS` | 02 §5.2、§5.3（節の順序と入れ子は検査しない） |
 | `NOTE-SIZE-001` | 20,001字か601行（最後の行が LF で終わらない場合を含む）の note は NOTE-SIZE で、値を使えない note も判定する | `NOTE-SIZE`、`NOTE-SCHEMA` | 02 §10.3（数え方）、§8 の表 |
@@ -163,8 +193,20 @@
 | `REPORT-STALE-004` | 設定がスキーマに合わなければ EXT-SCHEMA を diagnostics に入れ、状態は passed のまま既定の60日を使う | `EXT-SCHEMA` | 02 §11 の2、8 |
 | `REPORT-STALE-005` | 最後の変更の日時が HEAD のコミットの日時より後の note は、日数が負になり一覧に入らない | — | 02 §11 の6 |
 | `REPORT-STALE-006` | --note-days の上限の9桁（999999999）は引数の誤りでない | — | 01 §3（--note-days の字句）、02 §11 |
+| `REPORT-STALE-007` | open の TASK を、TASK のコミットと JOURNAL の最後の記録の遅い方から14日以上で一覧に入れ、id・status の誤り・読めない TASK・未コミットを除き、note と同じ日数なら ID の順に並べる | — | 04 §8、02 §11 の7〜9、結果のフィールドの表 |
+| `REPORT-STALE-008` | --task-days 30 は設定の taskDays: 5 より優先し、JOURNAL の最後の記録から30日の TASK を含め、29日の TASK を除く | — | 04 §8 の5、02 §11 の2 |
+| `REPORT-STALE-009` | 設定の stale.taskDays: 61 を閾値とし、61日の TASK を含め、60日の TASK を除く | — | 04 §8 の5、01 §8 |
+| `REPORT-STALE-010` | --task-days の上限の9桁（999999999）は引数の誤りでない | — | 01 §3、04 §8 |
 | `SORT-001` | 診断は path（コードポイントの順）、line（null を先、数の昇順）、code の順に並び、同じ path・line・code は1件にまとめる | `EXT-SCHEMA`、`NOTE-REF-MISSING`、`DOC-ORPHAN`、`NOTE-SCHEMA`、`NOTE-SECTIONS`、`NOTE-FACT-EVIDENCE`、`LINK-BROKEN`、`NOTE-ATTACH-UNUSED`、`NOTE-FILE-UNKNOWN` | 01 §6.1、02 §1（行番号） |
 | `SORT-002` | path が null の診断（EXT-BASE-UNAVAILABLE、EXT-CORE-CHECK-FAILED）はほかの診断より先に、code の順で並ぶ | `EXT-BASE-UNAVAILABLE`、`EXT-CORE-CHECK-FAILED`、`EXT-SCHEMA`、`NOTE-SECTIONS` | 01 §6.1、§9 |
+| `SPIKE-LEFTOVER-001` | concluded・archived・abandoned の note の spike のパスに、ディレクトリ、ファイル、壊れたシンボリックリンクのどれかが残り、spike_retained がなければ SPIKE-LEFTOVER になる | `SPIKE-LEFTOVER`、`SPIKE-NOTE` | 05 §1（後始末）、§2 |
+| `SPIKE-LEFTOVER-002` | spike_retained のある note、spike のパスに何もない note、open の note は SPIKE-LEFTOVER にならない | `SPIKE-LEFTOVER` | 05 §2 |
+| `SPIKE-NOTE-001` | spike のディレクトリを spike の値に持つ値を使える note がなければ SPIKE-NOTE（値を使えない note は数えず、入れ子のワークスペースの spike も同じ） | `SPIKE-NOTE`、`NOTE-SCHEMA` | 05 §1、§2、02 §1（値を使える note） |
+| `SPIKE-NOTE-002` | spike の note、kind が spike でない note の spike、sandbox の直下のファイル、sandbox の直下のシンボリックリンクは SPIKE-NOTE にならない | `SPIKE-NOTE` | 05 §1、§2（kind が spike でない note の spike も数える） |
+| `SPIKE-NOTE-003` | sandbox がシンボリックリンクなら spike は0件で、spike のパスの途中がシンボリックリンクなので SPIKE-LEFTOVER にもならない | `SPIKE-NOTE`、`SPIKE-LEFTOVER` | 05 §1、§2、02 §9.1 の手順5 |
+| `SPIKE-NOTE-004` | sandbox がファイルなら spike は0件である | `SPIKE-NOTE` | 05 §1 |
+| `SPIKE-REF-001` | Core の文書（ADR、TASK）の本文のリンクと画像が sandbox か sandbox/ の中を指せば、参照先の有無と符号化によらず、行ごとに SPIKE-REF になる | `SPIKE-REF` | 05 §2、02 §9.1 の手順1〜4 |
+| `SPIKE-REF-002` | sandbox2/ と sandbox.md、畳むと外へ出るパス、スキーム・/・# のリンク、ルートの外、インラインのコードとフェンスの中、戻せない符号化、note と JOURNAL からのリンクは SPIKE-REF にならない | `SPIKE-REF` | 05 §2 |
 | `TASK-SIZE-001` | 81行か3,001字の TASK（入れ子のディレクトリを含む）は TASK-SIZE になる | `TASK-SIZE` | 02 §10.3 |
 | `TASK-SIZE-002` | ちょうど80行、ちょうど3,000字の TASK は TASK-SIZE にならない | `TASK-SIZE` | 02 §10.3（超えた場合だけ） |
 | `TASK-SIZE-003` | 設定の task.lines: 12 を使い、13行の TASK は TASK-SIZE、12行の TASK はならない | `TASK-SIZE` | 01 §8、02 §10.3 |
@@ -174,4 +216,4 @@
 | `WORKSPACE-001` | --workspace の相対パスのワークスペースを検査し、パスはそのワークスペースのルートからの相対で返す | `NOTE-SECTIONS` | 01 §2 の1と2、結果のパス |
 | `WORKSPACE-002` | ワークスペースの下のディレクトリから起動しても、親の方向へ .spec/bitz.yaml を探し、パスはワークスペースのルートからの相対で返す | `NOTE-SECTIONS` | 01 §2 の1と2 |
 
-規範の節は、`01` が `01_共通契約.md`、`02` が `02_note.md`、`03` が `03_fixtureの形式.md` を指す。
+規範の節は、`01` が `01_共通契約.md`、`02` が `02_note.md`、`03` が `03_fixtureの形式.md`、`04` が `04_journal.md`、`05` が `05_spike.md` を指す。

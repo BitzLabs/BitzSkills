@@ -1,0 +1,37 @@
+{
+  "exitCode": 1,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.5.0",
+    "operation": "lint",
+    "status": "failed",
+    "diagnostics": [
+      {
+        "code": "JOURNAL-CLOSED",
+        "severity": "error",
+        "path": ".spec/journal/TASK-001.md",
+        "line": 7
+      },
+      {
+        "code": "JOURNAL-CLOSED",
+        "severity": "error",
+        "path": ".spec/journal/TASK-002.md",
+        "line": 3
+      },
+      {
+        "code": "JOURNAL-CLOSED",
+        "severity": "error",
+        "path": ".spec/journal/TASK-003.md",
+        "line": 7
+      },
+      {
+        "code": "JOURNAL-ENTRY",
+        "severity": "error",
+        "path": ".spec/journal/TASK-003.md",
+        "line": 7
+      }
+    ]
+  }
+}
