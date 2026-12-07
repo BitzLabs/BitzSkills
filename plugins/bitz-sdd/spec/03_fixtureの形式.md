@@ -1,7 +1,7 @@
 # bitz-sdd の fixture の形式
 
 本書は、`bitz-sdd` の受入れに使う fixture の形と、それを実行する道具の契約を定める（ADR-091 の Decision 4）。
-fixture の期待値は、[01_共通契約.md](01_共通契約.md) と [02_note.md](02_note.md) と `schemas/` だけを根拠に決め、実装を読んで合わせない。
+fixture の期待値は、[01_共通契約.md](01_共通契約.md)、[02_note.md](02_note.md)、[04_journal.md](04_journal.md)、[05_spike.md](05_spike.md) と `schemas/` だけを根拠に決め、実装を読んで合わせない。
 
 ## 1. 置き場
 
@@ -103,7 +103,7 @@ tests/bitz-sdd/
   "result": {
     "schemaVersion": "1.0",
     "tool": "bitz-sdd",
-    "toolVersion": "0.4.0",
+    "toolVersion": "0.5.0",
     "operation": "lint",
     "status": "failed",
     "diagnostics": [

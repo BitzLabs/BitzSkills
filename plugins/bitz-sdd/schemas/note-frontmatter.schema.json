@@ -75,7 +75,11 @@
       }
     },
     "spike": {
-      "$ref": "#/$defs/line"
+      "type": "string",
+      "pattern": "^sandbox/(?!\\.\\.?$)[^/\\s]+$",
+      "not": {
+        "pattern": "[\\n\\r]"
+      }
     },
     "spike_retained": {
       "$ref": "#/$defs/line"
@@ -358,7 +362,13 @@
             "comparison",
             "architecture"
           ]
-        }
+        },
+        "spikeRoot": "sandbox",
+        "spikeConcludedStatuses": [
+          "concluded",
+          "archived",
+          "abandoned"
+        ]
       }
     }
   }

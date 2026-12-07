@@ -66,6 +66,28 @@
         "noteDays": {
           "$ref": "#/$defs/positiveInteger",
           "default": "60"
+        },
+        "taskDays": {
+          "$ref": "#/$defs/positiveInteger",
+          "default": "14"
+        }
+      }
+    },
+    "journal": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "entriesSinceSummary": {
+          "$ref": "#/$defs/positiveInteger",
+          "default": "20"
+        },
+        "chars": {
+          "$ref": "#/$defs/positiveInteger",
+          "default": "30000"
+        },
+        "contextEntries": {
+          "$ref": "#/$defs/positiveInteger",
+          "default": "5"
         }
       }
     }
