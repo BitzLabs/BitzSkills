@@ -328,11 +328,14 @@ Core の TASK、REQ、TECH の `x-derived-from` は、第1段では検査しな�
 | フィールド | `passed` のとき | `error` のとき |
 |---|---|---|
 | `status` | `passed` | `error` |
-| `reference` | `{"kind": "head", "at": <HEAD の %cI の文字列のまま>}`、`--now` では `{"kind": "now", "at": <UTC の YYYY-MM-DDTHH:MM:SSZ。秒未満を切り捨てる>}` | `null` |
+| `reference` | `{"kind": "head", "at": <HEAD の %cI の文字列。時差は下の注のとおり揃える>}`、`--now` では `{"kind": "now", "at": <UTC の YYYY-MM-DDTHH:MM:SSZ。秒未満を切り捨てる>}` | `null` |
 | `noteDays` | 閾値の整数 | 手順2まで進んだ場合は閾値の整数、手順1で止まった場合は `null` |
-| `items[]` | `id`（note の ID）、`path`、`status`（`open`）、`lastCommit`（手順5のコミットの ID）、`lastChangedAt`（手順5の `%cI` の文字列のまま）、`days`（手順6の日数） | 空の配列 |
+| `items[]` | `id`（note の ID）、`path`、`status`（`open`）、`lastCommit`（手順5のコミットの ID）、`lastChangedAt`（手順5の `%cI` の文字列。時差は下の注のとおり揃える）、`days`（手順6の日数） | 空の配列 |
 | `diagnostics[]` | 手順2の設定の診断 | 手順1か3の診断と、手順2まで進んだ場合はその設定の診断 |
 
 `diagnostics[]` の並びは、01_共通契約 §6.1 による。
+
+`%cI` の時差は、常に `±HH:MM` の形にする。Git の版によって時差0の時刻を `Z` で出す（Git 2.43 は `+00:00`、2.56 は `Z`）ので、`Z` は `+00:00` に置き換える。
+`--now` の `at` は、規定どおり `Z` で終わる形とする。
 
 TASK の放置の報告（提案36 §9.5）は、JOURNAL とともに後の段で加える。
