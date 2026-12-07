@@ -1,7 +1,7 @@
 ---
 id: ADR-091
 title: SDDの拡張をbitz-sddで始め最初にnoteの検査を実装する
-status: proposed
+status: accepted
 relations:
   related:
     - ADR-045
@@ -74,3 +74,4 @@ ADR-090はCoreのタグ（`v<major>.<minor>.<patch>`）だけを決めており�
 |---|---|---|
 | 2026-12-07 | 起票（`proposed`） | 提案34 §13.5、提案35〜37 |
 | 2026-12-07 | 起票の後、利用者の判断でCLIの実行体名を`sdd`から`bitz-sdd`に改めた | — |
+| 2026-12-07 | 利用者の承認により`accepted`へ変更 | — |
