@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "id": "DOC-ORPHAN-003",
+  "description": "参照先のない関係、ADR の蒸留先、ADR の本文のリンク、note どうしのリンク、値を使えない note からのリンク、related、analyzes は出入りとして数える",
+  "covers": [
+    "DOC-ORPHAN",
+    "EXT-RELATED-MISSING",
+    "NOTE-SCHEMA"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

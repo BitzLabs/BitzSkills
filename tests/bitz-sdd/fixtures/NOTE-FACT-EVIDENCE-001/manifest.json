@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "NOTE-FACT-EVIDENCE-001",
+  "description": "根拠の種類と参照のない [FACT] の行は、行ごとに NOTE-FACT-EVIDENCE（行番号つき）になり、値を使えない note でも判定する",
+  "covers": [
+    "NOTE-FACT-EVIDENCE",
+    "NOTE-SCHEMA"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

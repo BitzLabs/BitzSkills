@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "id": "NOTE-ATTACH-ORPHAN-001",
+  "description": "同じ ID の note ファイルのない添付のディレクトリは NOTE-ATTACH-ORPHAN で、中の UNUSED は行わず、TYPE は行う",
+  "covers": [
+    "NOTE-ATTACH-ORPHAN",
+    "NOTE-ATTACH-UNUSED",
+    "NOTE-ATTACH-TYPE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

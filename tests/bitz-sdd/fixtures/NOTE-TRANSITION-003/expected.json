@@ -1,0 +1,19 @@
+{
+  "exitCode": 1,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.4.0",
+    "operation": "lint",
+    "status": "failed",
+    "diagnostics": [
+      {
+        "code": "NOTE-TRANSITION",
+        "severity": "error",
+        "path": ".spec/notes/NOTE-001-日本語の題.md",
+        "line": null
+      }
+    ]
+  }
+}

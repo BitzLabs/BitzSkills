@@ -1,0 +1,79 @@
+{
+  "exitCode": 1,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.4.0",
+    "operation": "lint",
+    "status": "failed",
+    "diagnostics": [
+      {
+        "code": "NOTE-REF-MISSING",
+        "severity": "error",
+        "path": ".spec/decisions/ADR-001.md",
+        "line": null
+      },
+      {
+        "code": "EXT-SCHEMA",
+        "severity": "error",
+        "path": ".spec/extensions/bitz-sdd.yaml",
+        "line": null
+      },
+      {
+        "code": "DOC-ORPHAN",
+        "severity": "info",
+        "path": ".spec/notes/NOTE-1000.md",
+        "line": null
+      },
+      {
+        "code": "NOTE-SCHEMA",
+        "severity": "error",
+        "path": ".spec/notes/NOTE-999.md",
+        "line": null
+      },
+      {
+        "code": "NOTE-SECTIONS",
+        "severity": "error",
+        "path": ".spec/notes/NOTE-999.md",
+        "line": null
+      },
+      {
+        "code": "NOTE-FACT-EVIDENCE",
+        "severity": "warning",
+        "path": ".spec/notes/NOTE-999.md",
+        "line": 9
+      },
+      {
+        "code": "LINK-BROKEN",
+        "severity": "error",
+        "path": ".spec/notes/NOTE-999.md",
+        "line": 19
+      },
+      {
+        "code": "NOTE-FACT-EVIDENCE",
+        "severity": "warning",
+        "path": ".spec/notes/NOTE-999.md",
+        "line": 19
+      },
+      {
+        "code": "LINK-BROKEN",
+        "severity": "error",
+        "path": ".spec/notes/NOTE-999.md",
+        "line": 21
+      },
+      {
+        "code": "NOTE-ATTACH-UNUSED",
+        "severity": "warning",
+        "path": ".spec/notes/NOTE-999/a.png",
+        "line": null
+      },
+      {
+        "code": "NOTE-FILE-UNKNOWN",
+        "severity": "warning",
+        "path": ".spec/notes/memo.txt",
+        "line": null
+      }
+    ]
+  }
+}

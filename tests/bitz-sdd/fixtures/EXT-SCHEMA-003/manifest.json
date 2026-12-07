@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-SCHEMA-003",
+  "description": "値が 0 の設定は EXT-SCHEMA になる",
+  "covers": [
+    "EXT-SCHEMA"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

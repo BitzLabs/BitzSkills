@@ -1,0 +1,4 @@
+schemaVersion: 1.0
+sizeGuidelines:
+  note: {lines: 30}
+  adr: {chars: 999999999}

@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-WORKSPACE-MISSING-003",
+  "description": "report --stale でワークスペースがなければ、reference と noteDays が null の error、終了コード3になる",
+  "covers": [
+    "EXT-WORKSPACE-MISSING"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "report",
+    "--stale",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

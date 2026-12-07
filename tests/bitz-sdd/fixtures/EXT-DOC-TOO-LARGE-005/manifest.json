@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-DOC-TOO-LARGE-005",
+  "description": "64 KiB を超える設定は EXT-DOC-TOO-LARGE で、すべての値に既定を使う",
+  "covers": [
+    "EXT-DOC-TOO-LARGE",
+    "NOTE-SIZE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "generate": [
+        {
+          "path": ".spec/extensions/bitz-sdd.yaml",
+          "bytes": 65537
+        }
+      ]
+    }
+  ]
+}

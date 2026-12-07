@@ -1,0 +1,55 @@
+{
+  "exitCode": 1,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.4.0",
+    "operation": "lint",
+    "status": "failed",
+    "diagnostics": [
+      {
+        "code": "EXT-YAML-INVALID",
+        "severity": "error",
+        "path": ".spec/notes/NOTE-002.md",
+        "line": null
+      },
+      {
+        "code": "EXT-YAML-INVALID",
+        "severity": "error",
+        "path": ".spec/notes/NOTE-003.md",
+        "line": null
+      },
+      {
+        "code": "EXT-YAML-INVALID",
+        "severity": "error",
+        "path": ".spec/notes/NOTE-004.md",
+        "line": null
+      },
+      {
+        "code": "EXT-YAML-INVALID",
+        "severity": "error",
+        "path": ".spec/notes/NOTE-005.md",
+        "line": null
+      },
+      {
+        "code": "EXT-YAML-INVALID",
+        "severity": "error",
+        "path": ".spec/notes/NOTE-008.md",
+        "line": null
+      },
+      {
+        "code": "EXT-YAML-INVALID",
+        "severity": "error",
+        "path": ".spec/notes/NOTE-009.md",
+        "line": null
+      },
+      {
+        "code": "EXT-YAML-INVALID",
+        "severity": "error",
+        "path": ".spec/notes/NOTE-012.md",
+        "line": null
+      }
+    ]
+  }
+}

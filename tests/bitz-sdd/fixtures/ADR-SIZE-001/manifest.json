@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "ADR-SIZE-001",
+  "description": "121行か5,001字の ADR（入れ子のディレクトリを含む）は ADR-SIZE になる",
+  "covers": [
+    "ADR-SIZE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "schemaVersion": "1.0",
+  "id": "NOTE-ATTACH-LIMIT-003",
+  "description": "ちょうど 1 MiB のファイル5つ（合計ちょうど 5 MiB）は NOTE-ATTACH-LIMIT にならない",
+  "covers": [
+    "NOTE-ATTACH-LIMIT"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "generate": [
+        {
+          "path": ".spec/notes/NOTE-001/f1.txt",
+          "bytes": 1048576
+        },
+        {
+          "path": ".spec/notes/NOTE-001/f2.txt",
+          "bytes": 1048576
+        },
+        {
+          "path": ".spec/notes/NOTE-001/f3.txt",
+          "bytes": 1048576
+        },
+        {
+          "path": ".spec/notes/NOTE-001/f4.txt",
+          "bytes": 1048576
+        },
+        {
+          "path": ".spec/notes/NOTE-001/f5.txt",
+          "bytes": 1048576
+        }
+      ]
+    }
+  ]
+}

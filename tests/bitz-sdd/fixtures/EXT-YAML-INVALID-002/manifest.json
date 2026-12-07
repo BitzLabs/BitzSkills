@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-YAML-INVALID-002",
+  "description": "構文の誤り、タグ、アンカーとエイリアス、重複したキー、マージキー、スカラーでないキーは EXT-YAML-INVALID で、ほかの規則を行わない",
+  "covers": [
+    "EXT-YAML-INVALID",
+    "NOTE-FACT-EVIDENCE",
+    "LINK-BROKEN"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

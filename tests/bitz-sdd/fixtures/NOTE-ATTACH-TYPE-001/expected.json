@@ -1,0 +1,37 @@
+{
+  "exitCode": 1,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.4.0",
+    "operation": "lint",
+    "status": "failed",
+    "diagnostics": [
+      {
+        "code": "NOTE-ATTACH-TYPE",
+        "severity": "error",
+        "path": ".spec/notes/NOTE-001/a.PNG",
+        "line": null
+      },
+      {
+        "code": "NOTE-ATTACH-TYPE",
+        "severity": "error",
+        "path": ".spec/notes/NOTE-001/link.png",
+        "line": null
+      },
+      {
+        "code": "NOTE-ATTACH-TYPE",
+        "severity": "error",
+        "path": ".spec/notes/NOTE-001/noext",
+        "line": null
+      },
+      {
+        "code": "NOTE-ATTACH-TYPE",
+        "severity": "error",
+        "path": ".spec/notes/NOTE-001/run.log",
+        "line": null
+      }
+    ]
+  }
+}

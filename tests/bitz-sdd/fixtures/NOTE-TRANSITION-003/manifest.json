@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.0",
+  "id": "NOTE-TRANSITION-003",
+  "description": "日本語のファイル名の note と ADR も基準版から読む（git ls-tree -z）",
+  "covers": [
+    "NOTE-TRANSITION",
+    "ADR-ACCEPT-TAGS"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work"
+    }
+  ]
+}

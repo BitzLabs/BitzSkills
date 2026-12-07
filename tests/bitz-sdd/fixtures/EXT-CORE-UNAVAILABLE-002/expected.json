@@ -1,0 +1,19 @@
+{
+  "exitCode": 3,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.4.0",
+    "operation": "lint",
+    "status": "error",
+    "diagnostics": [
+      {
+        "code": "EXT-CORE-UNAVAILABLE",
+        "severity": "error",
+        "path": null,
+        "line": null
+      }
+    ]
+  }
+}

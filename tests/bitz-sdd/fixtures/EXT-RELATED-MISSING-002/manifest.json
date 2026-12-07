@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-RELATED-MISSING-002",
+  "description": "related の参照先が、読めない note ファイル、ADR、TASK、REQ、TECH として存在すれば、EXT-RELATED-MISSING にならない",
+  "covers": [
+    "EXT-RELATED-MISSING",
+    "EXT-YAML-INVALID"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "ARGS-009",
+  "description": "--note-days が10桁なら引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "report",
+    "--stale",
+    "--note-days",
+    "1000000000",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

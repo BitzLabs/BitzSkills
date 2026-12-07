@@ -1,0 +1,18 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.4.0",
+    "operation": "report-stale",
+    "status": "passed",
+    "reference": {
+      "kind": "head",
+      "at": "2026-02-01T00:00:00+00:00"
+    },
+    "noteDays": 1,
+    "items": [],
+    "diagnostics": []
+  }
+}

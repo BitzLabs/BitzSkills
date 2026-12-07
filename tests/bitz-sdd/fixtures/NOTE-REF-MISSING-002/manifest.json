@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0",
+  "id": "NOTE-REF-MISSING-002",
+  "description": "参照先が ADR・TASK・REQ・TECH、読めない note ファイル、大きすぎる note ファイルとして存在すれば NOTE-REF-MISSING にならない",
+  "covers": [
+    "NOTE-REF-MISSING",
+    "EXT-YAML-INVALID",
+    "EXT-DOC-TOO-LARGE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "generate": [
+        {
+          "path": ".spec/notes/NOTE-004.md",
+          "bytes": 1048577
+        }
+      ]
+    }
+  ]
+}

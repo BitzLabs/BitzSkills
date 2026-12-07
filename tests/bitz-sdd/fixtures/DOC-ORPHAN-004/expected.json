@@ -1,0 +1,25 @@
+{
+  "exitCode": 1,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.4.0",
+    "operation": "lint",
+    "status": "failed",
+    "diagnostics": [
+      {
+        "code": "ADR-DERIVED-FROM-INVALID",
+        "severity": "error",
+        "path": ".spec/decisions/ADR-001.md",
+        "line": null
+      },
+      {
+        "code": "DOC-ORPHAN",
+        "severity": "info",
+        "path": ".spec/notes/NOTE-001.md",
+        "line": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "id": "NOTE-ATTACH-ORPHAN-002",
+  "description": "slug のある note ファイル、読めない note ファイルがあれば添付のディレクトリは ORPHAN でなく、読めた note がなければ UNUSED も行わない",
+  "covers": [
+    "NOTE-ATTACH-ORPHAN",
+    "NOTE-ATTACH-UNUSED",
+    "EXT-YAML-INVALID"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

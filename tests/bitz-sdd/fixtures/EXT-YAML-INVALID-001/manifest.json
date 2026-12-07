@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-YAML-INVALID-001",
+  "description": "フロントマターがない、閉じない、空、トップレベルがマッピングでない note は EXT-YAML-INVALID で、ほかの規則を行わない",
+  "covers": [
+    "EXT-YAML-INVALID"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

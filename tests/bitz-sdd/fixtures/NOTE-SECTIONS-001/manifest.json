@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "NOTE-SECTIONS-001",
+  "description": "必須の節の欠け、名前の不一致、水準の誤り、[OPTION] が1行だけ（コードブロックの中と別の節は数えない）、コードブロックの中の見出しは NOTE-SECTIONS になる",
+  "covers": [
+    "NOTE-SECTIONS"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

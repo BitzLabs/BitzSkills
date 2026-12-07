@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PASS-001",
+  "description": "妥当な note が2つあり、基準版のコミットの後に変更がなければ、診断なしで passed になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

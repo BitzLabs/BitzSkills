@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-CORE-UNAVAILABLE-001",
+  "description": "Core を起動できなければ、設定と note の誤りがあっても EXT-CORE-UNAVAILABLE の1件だけで error になる",
+  "covers": [
+    "EXT-CORE-UNAVAILABLE"
+  ],
+  "git": true,
+  "core": "unavailable",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

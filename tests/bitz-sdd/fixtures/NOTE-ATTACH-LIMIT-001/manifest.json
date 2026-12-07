@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0",
+  "id": "NOTE-ATTACH-LIMIT-001",
+  "description": "1 MiB を超える添付のファイルは、そのファイルのパスで NOTE-ATTACH-LIMIT になる",
+  "covers": [
+    "NOTE-ATTACH-LIMIT"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "generate": [
+        {
+          "path": ".spec/notes/NOTE-001/big.txt",
+          "bytes": 1048577
+        }
+      ]
+    }
+  ]
+}

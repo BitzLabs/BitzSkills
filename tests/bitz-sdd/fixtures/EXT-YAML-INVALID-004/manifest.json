@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-YAML-INVALID-004",
+  "description": "YAML として読めない設定は EXT-YAML-INVALID で、すべての値に既定を使う（601行の note は NOTE-SIZE）",
+  "covers": [
+    "EXT-YAML-INVALID",
+    "NOTE-SIZE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

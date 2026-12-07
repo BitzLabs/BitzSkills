@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-DOC-TOO-LARGE-004",
+  "description": "フロントマターが 32 KiB を超えない note（各行の LF を含めて 32,766 バイト）は上限に当たらない（NOTE-SIZE は設定で外す）",
+  "covers": [
+    "EXT-DOC-TOO-LARGE",
+    "NOTE-SIZE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

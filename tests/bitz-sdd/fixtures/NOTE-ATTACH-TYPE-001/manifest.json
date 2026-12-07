@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0",
+  "id": "NOTE-ATTACH-TYPE-001",
+  "description": "許さない拡張子、大文字の拡張子、拡張子のないファイル、シンボリックリンクは NOTE-ATTACH-TYPE になる",
+  "covers": [
+    "NOTE-ATTACH-TYPE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "symlinks": [
+        {
+          "path": ".spec/notes/NOTE-001/link.png",
+          "target": "a.PNG"
+        }
+      ]
+    }
+  ]
+}

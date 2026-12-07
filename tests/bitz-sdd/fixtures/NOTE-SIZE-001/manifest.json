@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "NOTE-SIZE-001",
+  "description": "20,001字か601行（最後の行が LF で終わらない場合を含む）の note は NOTE-SIZE で、値を使えない note も判定する",
+  "covers": [
+    "NOTE-SIZE",
+    "NOTE-SCHEMA"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

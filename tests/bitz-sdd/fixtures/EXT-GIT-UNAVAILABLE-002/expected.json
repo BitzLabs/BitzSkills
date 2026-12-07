@@ -1,0 +1,28 @@
+{
+  "exitCode": 3,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.4.0",
+    "operation": "report-stale",
+    "status": "error",
+    "reference": null,
+    "noteDays": 5,
+    "items": [],
+    "diagnostics": [
+      {
+        "code": "EXT-GIT-UNAVAILABLE",
+        "severity": "error",
+        "path": null,
+        "line": null
+      },
+      {
+        "code": "EXT-SCHEMA",
+        "severity": "error",
+        "path": ".spec/extensions/bitz-sdd.yaml",
+        "line": null
+      }
+    ]
+  }
+}

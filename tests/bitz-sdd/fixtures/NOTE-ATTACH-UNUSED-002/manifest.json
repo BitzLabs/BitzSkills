@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "id": "NOTE-ATTACH-UNUSED-002",
+  "description": "コードブロックの中、./ を前に付けた部分文字列、同じ ID の別の note、値を使えない note の本文に現れる添付は NOTE-ATTACH-UNUSED にならない",
+  "covers": [
+    "NOTE-ATTACH-UNUSED",
+    "EXT-ID-DUPLICATE",
+    "NOTE-SCHEMA"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

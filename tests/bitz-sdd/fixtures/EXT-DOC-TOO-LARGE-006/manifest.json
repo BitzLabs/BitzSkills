@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-DOC-TOO-LARGE-006",
+  "description": "ちょうど 64 KiB の設定は大きさの上限に当たらず、トップレベルがマッピングでないので EXT-YAML-INVALID になる",
+  "covers": [
+    "EXT-DOC-TOO-LARGE",
+    "EXT-YAML-INVALID"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "generate": [
+        {
+          "path": ".spec/extensions/bitz-sdd.yaml",
+          "bytes": 65536
+        }
+      ]
+    }
+  ]
+}

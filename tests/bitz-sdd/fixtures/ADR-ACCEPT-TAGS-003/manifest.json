@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "ADR-ACCEPT-TAGS-003",
+  "description": "字下げしたタグの行のある accepted、タグのない proposed と rejected の ADR は ADR-ACCEPT-TAGS にならない",
+  "covers": [
+    "ADR-ACCEPT-TAGS"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

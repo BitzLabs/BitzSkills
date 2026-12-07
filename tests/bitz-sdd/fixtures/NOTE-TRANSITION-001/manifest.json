@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0",
+  "id": "NOTE-TRANSITION-001",
+  "description": "基準版（HEAD）から許さない遷移（concluded→open、archived→concluded、abandoned→open、open→archived、名前を変えた concluded→open）は NOTE-TRANSITION になる",
+  "covers": [
+    "NOTE-TRANSITION"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work",
+      "delete": [
+        ".spec/notes/NOTE-005-old.md"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-ID-DUPLICATE-002",
+  "description": "NOTE-001 と NOTE-0001 は数字の並び全体が異なる別の ID で、重複にならない",
+  "covers": [
+    "EXT-ID-DUPLICATE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0",
+  "id": "ADR-ACCEPT-TAGS-004",
+  "description": "Core の文書と基準版の ADR は先頭の BOM を除いて読むので、BOM のある accepted の ADR も判定し、基準版で BOM のある accepted の ADR は承認する ADR でない",
+  "covers": [
+    "ADR-ACCEPT-TAGS"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work"
+    }
+  ]
+}

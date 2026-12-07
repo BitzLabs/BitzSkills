@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-YAML-INVALID-006",
+  "description": "区切りはちょうど --- の行だけで、フロントマターの中の --- の行は2つ目のドキュメント、閉じの行が --- だけならフロントマターが閉じず、どちらも EXT-YAML-INVALID になる（本文の --- の行は影響しない）",
+  "covers": [
+    "EXT-YAML-INVALID"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

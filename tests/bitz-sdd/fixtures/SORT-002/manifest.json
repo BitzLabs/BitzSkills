@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0",
+  "id": "SORT-002",
+  "description": "path が null の診断（EXT-BASE-UNAVAILABLE、EXT-CORE-CHECK-FAILED）はほかの診断より先に、code の順で並ぶ",
+  "covers": [
+    "EXT-BASE-UNAVAILABLE",
+    "EXT-CORE-CHECK-FAILED",
+    "EXT-SCHEMA",
+    "NOTE-SECTIONS"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--base",
+    "no-such-revision",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

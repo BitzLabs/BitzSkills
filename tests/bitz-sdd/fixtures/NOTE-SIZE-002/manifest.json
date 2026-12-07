@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "NOTE-SIZE-002",
+  "description": "ちょうど20,000字、ちょうど600行（最後の行が LF で終わらない場合を含む）、LF に直して20,000字の CRLF の note は NOTE-SIZE にならない",
+  "covers": [
+    "NOTE-SIZE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

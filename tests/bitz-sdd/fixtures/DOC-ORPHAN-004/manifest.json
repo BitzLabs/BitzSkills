@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "DOC-ORPHAN-004",
+  "description": "x-derived-from が noteIdArray に合わない ADR は蒸留先でないので、その ADR からの入りは数えず DOC-ORPHAN になる",
+  "covers": [
+    "DOC-ORPHAN",
+    "ADR-DERIVED-FROM-INVALID"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

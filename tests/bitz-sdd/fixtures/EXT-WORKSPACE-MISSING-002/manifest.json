@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-WORKSPACE-MISSING-002",
+  "description": "--workspace のパスがなければ、引数の誤りではなく EXT-WORKSPACE-MISSING になる",
+  "covers": [
+    "EXT-WORKSPACE-MISSING"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--workspace",
+    "no-such-dir",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "ADR-ACCEPT-REJECTED-001",
+  "description": "承認する ADR の蒸留元に comparison か architecture の note があり、[REJECTED] のタグの行（コードブロックの外）がなければ ADR-ACCEPT-REJECTED になる",
+  "covers": [
+    "ADR-ACCEPT-REJECTED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

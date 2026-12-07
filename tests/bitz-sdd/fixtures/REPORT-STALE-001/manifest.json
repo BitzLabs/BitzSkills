@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "1.0",
+  "id": "REPORT-STALE-001",
+  "description": "HEAD のコミットの日時から60日以上変更のない、値を使える open の note を、日数・ID・パスの順に返し、59日のもの、ほかの状態、値を使えない note、未コミットの note を除く",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "report",
+    "--stale",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "c1",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "c2",
+      "commitDate": "2026-01-02T00:00:01+00:00"
+    },
+    {
+      "overlay": "c3",
+      "commitDate": "2026-03-02T09:00:00+09:00"
+    },
+    {
+      "overlay": "work"
+    }
+  ]
+}

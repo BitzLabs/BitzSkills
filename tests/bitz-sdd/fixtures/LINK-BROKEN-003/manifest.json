@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "LINK-BROKEN-003",
+  "description": "フェンスは同じ文字の同じ数以上で、後に空白とタブだけの行で閉じ、4つの空白の字下げはフェンスでない",
+  "covers": [
+    "LINK-BROKEN"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

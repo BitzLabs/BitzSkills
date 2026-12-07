@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0",
+  "id": "LINK-BROKEN-002",
+  "description": "インラインのコードの中、スキーム・/・# で始まる参照先、空になる参照先、ワークスペースの外、符号化、ディレクトリ、末端のシンボリックリンク、入れ子の外側、フェンスの中は LINK-BROKEN にならない",
+  "covers": [
+    "LINK-BROKEN"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "symlinks": [
+        {
+          "path": "linkdir",
+          "target": "real"
+        },
+        {
+          "path": "dangling",
+          "target": "nowhere"
+        }
+      ]
+    }
+  ]
+}

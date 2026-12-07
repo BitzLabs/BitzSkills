@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "ADR-ACCEPT-NOTE-OPEN-001",
+  "description": "承認する ADR の x-derived-from の note が open なら ADR-ACCEPT-NOTE-OPEN になる",
+  "covers": [
+    "ADR-ACCEPT-NOTE-OPEN"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

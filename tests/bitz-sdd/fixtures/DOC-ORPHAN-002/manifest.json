@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "DOC-ORPHAN-002",
+  "description": "DOC-ORPHAN は info なので、それだけなら状態は passed、終了コードは0になる",
+  "covers": [
+    "DOC-ORPHAN"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

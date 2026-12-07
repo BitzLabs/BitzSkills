@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "NOTE-ATTACH-TYPE-002",
+  "description": "8種の拡張子の添付と、入れ子のディレクトリの中の添付は NOTE-ATTACH-TYPE にならない",
+  "covers": [
+    "NOTE-ATTACH-TYPE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

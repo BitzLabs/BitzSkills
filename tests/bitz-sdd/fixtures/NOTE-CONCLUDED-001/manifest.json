@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "id": "NOTE-CONCLUDED-001",
+  "description": "concluded と archived で、結論の節がない・空・H3・別の名前、または蒸留先も no_decision_reason もなければ NOTE-CONCLUDED になる（形の誤った x-derived-from は蒸留先にならない）",
+  "covers": [
+    "NOTE-CONCLUDED",
+    "NOTE-SECTIONS",
+    "ADR-DERIVED-FROM-INVALID"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

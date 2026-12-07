@@ -1,0 +1,34 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.4.0",
+    "operation": "report-stale",
+    "status": "passed",
+    "reference": {
+      "kind": "head",
+      "at": "2026-03-02T00:00:00+00:00"
+    },
+    "noteDays": 60,
+    "items": [
+      {
+        "id": "NOTE-001",
+        "path": ".spec/notes/NOTE-001.md",
+        "status": "open",
+        "lastCommit": "134be3b7fb586e657e06ce84141bbd9d5743dae7",
+        "lastChangedAt": "2026-01-01T00:00:00+00:00",
+        "days": 60
+      }
+    ],
+    "diagnostics": [
+      {
+        "code": "EXT-SCHEMA",
+        "severity": "error",
+        "path": ".spec/extensions/bitz-sdd.yaml",
+        "line": null
+      }
+    ]
+  }
+}

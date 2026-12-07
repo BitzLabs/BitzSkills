@@ -1,0 +1,25 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.4.0",
+    "operation": "lint",
+    "status": "passed_with_warnings",
+    "diagnostics": [
+      {
+        "code": "TASK-SIZE",
+        "severity": "warning",
+        "path": ".spec/tasks/TASK-001.md",
+        "line": null
+      },
+      {
+        "code": "TASK-SIZE",
+        "severity": "warning",
+        "path": ".spec/tasks/sub/TASK-002.md",
+        "line": null
+      }
+    ]
+  }
+}

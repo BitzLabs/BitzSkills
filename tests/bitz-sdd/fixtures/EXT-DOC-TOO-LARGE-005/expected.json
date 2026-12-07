@@ -1,0 +1,25 @@
+{
+  "exitCode": 1,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.4.0",
+    "operation": "lint",
+    "status": "failed",
+    "diagnostics": [
+      {
+        "code": "EXT-DOC-TOO-LARGE",
+        "severity": "error",
+        "path": ".spec/extensions/bitz-sdd.yaml",
+        "line": null
+      },
+      {
+        "code": "NOTE-SIZE",
+        "severity": "warning",
+        "path": ".spec/notes/NOTE-001.md",
+        "line": null
+      }
+    ]
+  }
+}

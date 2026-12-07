@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0",
+  "id": "LINK-BROKEN-001",
+  "description": "参照先のない相対リンクと画像は、行ごとに1件の LINK-BROKEN（行番号つき）になる（インラインのコードの外の [、%FF、途中のシンボリックリンク、閉じないバッククォート）",
+  "covers": [
+    "LINK-BROKEN"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "symlinks": [
+        {
+          "path": "linkdir",
+          "target": "real"
+        }
+      ]
+    }
+  ]
+}

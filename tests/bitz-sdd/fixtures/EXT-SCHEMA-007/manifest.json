@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-SCHEMA-007",
+  "description": "引用符のない 1.0 と 999999999 は文字列として読むのでスキーマに合い、lines: 30 を使い、chars は値ごとの既定を使う",
+  "covers": [
+    "EXT-SCHEMA",
+    "NOTE-SIZE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

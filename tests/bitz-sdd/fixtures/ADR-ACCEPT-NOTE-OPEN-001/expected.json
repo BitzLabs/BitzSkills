@@ -1,0 +1,19 @@
+{
+  "exitCode": 1,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.4.0",
+    "operation": "lint",
+    "status": "failed",
+    "diagnostics": [
+      {
+        "code": "ADR-ACCEPT-NOTE-OPEN",
+        "severity": "error",
+        "path": ".spec/decisions/ADR-001.md",
+        "line": null
+      }
+    ]
+  }
+}

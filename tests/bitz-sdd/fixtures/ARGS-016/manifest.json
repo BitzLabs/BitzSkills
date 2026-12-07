@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "ARGS-016",
+  "description": "ない --workspace のパスと引数の誤りが重なっても、引数の誤りを先に判定するで、標準出力に何も書かず、終了コード4になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--workspace",
+    "no-such-dir",
+    "--format",
+    "yaml"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

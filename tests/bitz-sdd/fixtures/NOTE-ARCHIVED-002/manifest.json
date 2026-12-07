@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "NOTE-ARCHIVED-002",
+  "description": "蒸留先がすべて accepted・rejected・superseded の archived と、蒸留先がなく no_decision_reason のある archived は NOTE-ARCHIVED にならない",
+  "covers": [
+    "NOTE-ARCHIVED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "1.0",
+  "id": "ARGS-010",
+  "description": "未知のコマンド（第1段の範囲の外の links）は引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "links",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

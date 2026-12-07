@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0",
+  "id": "ADR-ACCEPT-NOTE-OPEN-002",
+  "description": "note が concluded、note が値を使えない、基準版ですでに accepted の ADR は ADR-ACCEPT-NOTE-OPEN にならない",
+  "covers": [
+    "ADR-ACCEPT-NOTE-OPEN"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work"
+    }
+  ]
+}
