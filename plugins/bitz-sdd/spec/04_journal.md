@@ -83,7 +83,7 @@ Python の `datetime.fromisoformat` には任せない（版によって `T24:00
 | 分、秒 | 00〜59（秒を省いた場合は00とする） |
 | 時差 | `Z` は `+00:00` とする。時は00〜23、分は00〜59 |
 
-**時点**は、年月日と時分秒から時差を引いた UTC の時刻とする。範囲の値は、スキーマ `journal-entry.schema.json` の `$defs/rules` の `timestampRanges` を正本とする。
+**時点**は、年月日と時分秒から時差を引いた UTC の時刻とする。時点は、グレゴリオ暦を前へ延ばした暦の整数の秒として求め、UTC に直した結果が 0001〜9999 年の外になってもよい（例: `9999-12-31T23:59:59-23:59`。Python の `datetime` で UTC に直すと桁あふれになるので、そのまま使わない）。範囲の値は、スキーマ `journal-entry.schema.json` の `$defs/rules` の `timestampRanges` を正本とする。
 
 ### 4.4 項目
 
