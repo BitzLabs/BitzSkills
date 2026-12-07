@@ -1,6 +1,6 @@
 [project]
 name = "bitz-sdd"
-version = "0.5.0"
+version = "0.6.0"
 description = "BitzSkills のSDDの拡張の検査を行うCLI（ADR-091）"
 readme = "README.md"
 requires-python = ">=3.12"

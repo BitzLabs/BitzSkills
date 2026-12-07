@@ -5,10 +5,15 @@ from __future__ import annotations
 import os
 import stat
 from dataclasses import dataclass
+from collections.abc import Iterator
 from pathlib import Path
+from typing import TYPE_CHECKING
 from urllib.parse import unquote
 
 from bitz_sdd.schemas import Schemas
+
+if TYPE_CHECKING:
+    from bitz_sdd.textdoc import Body
 
 SKIP = "skip"  # 手順1、2で検査しない
 BROKEN = "broken"  # 手順3で UTF-8 として戻せない
@@ -68,3 +73,14 @@ def position_exists(root: Path, parts: tuple[str, ...]) -> bool:
         return True
     except (OSError, ValueError):
         return False
+
+
+def broken_links(schemas: Schemas, root: Path, path: str, body: Body) -> Iterator[tuple[int, str]]:
+    """文書の本文の LINK-BROKEN の行と理由（02_note §9.1。文書のあるディレクトリから解決する）。"""
+    directory = tuple(path.split("/")[:-1])
+    for link in body.links():
+        resolution = resolve(schemas, directory, link.target)
+        if resolution.kind == BROKEN:
+            yield link.line_number, f"参照先 {link.target} を UTF-8 として戻せない"
+        elif resolution.kind == POSITION and not position_exists(root, resolution.parts):
+            yield link.line_number, f"参照先 {link.target} がない"

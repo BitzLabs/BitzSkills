@@ -11,7 +11,7 @@ from typing import Any
 from bitz_sdd import yamlstrict
 from bitz_sdd.diagnostics import Diagnostic
 from bitz_sdd.schemas import Schemas
-from bitz_sdd.textdoc import Document, read_document
+from bitz_sdd.textdoc import Body, Document, read_document
 
 NOTES_RELATIVE = ".spec/notes"
 X_DIAGNOSTIC = "x-diagnostic"
@@ -106,20 +106,37 @@ def read_note_bytes(schemas: Schemas, data: bytes) -> Document:
     return document
 
 
-def schema_violations(schemas: Schemas, frontmatter: dict[str, Any]) -> dict[str, str]:
+def classify_violations(validator: Any, instance: Any, default_code: str) -> dict[str, str]:
     """スキーマの違反を診断コードへ分ける（02 §4.1）。違反を出したキーワードを直接持つサブスキーマの x-diagnostic による。"""
     result: dict[str, str] = {}
     errors = sorted(
-        schemas.note_validator.iter_errors(frontmatter),
+        validator.iter_errors(instance),
         key=lambda e: ([str(p) for p in e.absolute_path], [str(p) for p in e.absolute_schema_path], e.message),
     )
     for error in errors:
         subschema = error.schema if isinstance(error.schema, dict) else {}
-        code = subschema.get(X_DIAGNOSTIC, DEFAULT_SCHEMA_CODE)
+        code = subschema.get(X_DIAGNOSTIC, default_code)
         if code not in result:
             where = "/".join(str(part) for part in error.absolute_path) or "(トップレベル)"
             result[code] = f"フロントマターがスキーマに合わない: {where}: {error.message}"
     return result
+
+
+def schema_violations(schemas: Schemas, frontmatter: dict[str, Any]) -> dict[str, str]:
+    return classify_violations(schemas.note_validator, frontmatter, DEFAULT_SCHEMA_CODE)
+
+
+def h1_problems(body: Body, frontmatter: dict[str, Any], file_id: str) -> list[str]:
+    """H1 とファイル名との ID の一致（02 §5.1）。値を使える文書（id と title が文字列）に当てる。"""
+    problems: list[str] = []
+    expected = f"# {frontmatter['id']} {frontmatter['title']}"
+    if body.first_nonblank() != expected:
+        problems.append(f"本文の最初の行が H1 の「{expected}」でない")
+    if sum(1 for heading in body.headings if heading.level == 1) >= 2:
+        problems.append("コードブロックの外に水準1の見出しが2つ以上ある")
+    if frontmatter["id"] != file_id:
+        problems.append(f"フロントマターの id がファイル名の ID {file_id} と異なる")
+    return problems
 
 
 def scan_notes(root: Path, schemas: Schemas) -> NotesScan:
