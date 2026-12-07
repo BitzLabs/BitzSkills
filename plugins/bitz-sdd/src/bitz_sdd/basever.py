@@ -23,15 +23,16 @@ class BaseSnapshot:
     decisions: dict[str, bytes] = field(default_factory=dict)  # ワークスペースのルートからの相対パス → 内容
     tasks: dict[str, bytes] = field(default_factory=dict)  # ワークスペースのルートからの相対パス → 内容
     journals: dict[str, bytes] = field(default_factory=dict)  # ファイル名 → 内容
+    plans: dict[str, bytes] = field(default_factory=dict)  # `.spec/plans/` の直下の MS と PLAN のファイル名 → 内容
 
 
 class BaseUnavailable(Exception):
     pass
 
 
-def _list_tree(root: Path, commit: str, journal_dir: str) -> list[tuple[str, str]]:
-    """`git ls-tree -r -z <commit> -- .spec/notes .spec/decisions .spec/tasks .spec/journal` の、モードが通常のファイルの項目（パス、オブジェクト）。"""
-    output = gitutil.run_git(root, "ls-tree", "-r", "-z", commit, "--", ".spec/notes", ".spec/decisions", ".spec/tasks", journal_dir)
+def _list_tree(root: Path, commit: str, journal_dir: str, plans_dir: str) -> list[tuple[str, str]]:
+    """`git ls-tree -r -z <commit> -- .spec/notes .spec/decisions .spec/tasks .spec/journal .spec/plans` の、モードが通常のファイルの項目（パス、オブジェクト）。"""
+    output = gitutil.run_git(root, "ls-tree", "-r", "-z", commit, "--", ".spec/notes", ".spec/decisions", ".spec/tasks", journal_dir, plans_dir)
     items: list[tuple[str, str]] = []
     for record in output.split(b"\0"):
         if not record:
@@ -83,7 +84,8 @@ def load_base(root: Path, revision: str | None, schemas: Schemas) -> BaseSnapsho
         return BaseSnapshot()
     try:
         journal_prefix = schemas.journal_dir + "/"
-        items = _list_tree(root, commit, schemas.journal_dir)
+        plans_prefix = schemas.plans_dir + "/"
+        items = _list_tree(root, commit, schemas.journal_dir, schemas.plans_dir)
         wanted: list[tuple[str, str]] = []
         for path, oid in items:
             if path.startswith(NOTES_PREFIX):
@@ -93,6 +95,10 @@ def load_base(root: Path, revision: str | None, schemas: Schemas) -> BaseSnapsho
             elif path.startswith(journal_prefix):
                 name = path[len(journal_prefix) :]
                 if "/" not in name and schemas.journal_file_re.fullmatch(name):
+                    wanted.append((path, oid))
+            elif path.startswith(plans_prefix):
+                name = path[len(plans_prefix) :]
+                if "/" not in name and (schemas.ms_file_re.fullmatch(name) or schemas.plan_file_re.fullmatch(name)):
                     wanted.append((path, oid))
             elif path.startswith((DECISIONS_PREFIX, TASKS_PREFIX)) and path.endswith(".md"):
                 wanted.append((path, oid))
@@ -107,6 +113,8 @@ def load_base(root: Path, revision: str | None, schemas: Schemas) -> BaseSnapsho
             snapshot.notes[path[len(NOTES_PREFIX) :]] = blobs[oid]
         elif path.startswith(journal_prefix):
             snapshot.journals[path[len(journal_prefix) :]] = blobs[oid]
+        elif path.startswith(plans_prefix):
+            snapshot.plans[path[len(plans_prefix) :]] = blobs[oid]
         elif path.startswith(TASKS_PREFIX):
             snapshot.tasks[path] = blobs[oid]
         else:

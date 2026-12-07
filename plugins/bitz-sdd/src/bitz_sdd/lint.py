@@ -14,10 +14,24 @@ from bitz_sdd.basever import BaseSnapshot, BaseUnavailable, load_base
 from bitz_sdd.config import ExtensionConfig, load_config
 from bitz_sdd.coredocs import DECISIONS, TASKS, CoreDocument, read_core_text, scan_core_documents
 from bitz_sdd.diagnostics import STATUS_EXIT, Collector, lint_status
+from bitz_sdd.graph import cyclic_nodes
 from bitz_sdd.journal import scan_journals
-from bitz_sdd.notes import NoteFile, NoteReadError, NotesScan, note_id_of, read_note_bytes, scan_notes, usable_status
+from bitz_sdd.notes import (
+    NoteFile,
+    NoteReadError,
+    NotesScan,
+    h1_problems,
+    note_id_of,
+    read_note_bytes,
+    scan_notes,
+    usable_status,
+)
 from bitz_sdd.schemas import Schemas
-from bitz_sdd.stage2 import JournalRules, SpikeRules
+from bitz_sdd.journal_rules import JournalRules
+from bitz_sdd.msplan_rules import MsPlanRules
+from bitz_sdd.plans import PlansScan, scan_plans
+from bitz_sdd.spike_rules import SpikeRules
+from bitz_sdd.task_rules import TaskRules
 from bitz_sdd.textdoc import Body, count_size
 from bitz_sdd.workspace import find_workspace, multi_workspace_diagnostic_path
 
@@ -83,11 +97,15 @@ def run_lint(start: Path, base: str | None, schemas: Schemas, environment: Mappi
         snapshot = None
     scan = scan_notes(workspace.root, schemas)
     collector.extend(scan.diagnostics)
+    plans = scan_plans(workspace.root, schemas)
     core_documents = scan_core_documents(workspace.root) if core_ok else None
-    Rules(schemas, workspace.root, collector, config, scan, core_documents, snapshot).run()
+    Rules(schemas, workspace.root, collector, config, scan, core_documents, snapshot, plans).run()
     journals = scan_journals(workspace.root, schemas)
     JournalRules(schemas, workspace.root, collector, config, journals, core_documents, snapshot).run()
-    SpikeRules(schemas, workspace.root, collector, scan, core_documents).run()
+    SpikeRules(schemas, workspace.root, collector, scan, core_documents, plans).run()
+    MsPlanRules(schemas, workspace.root, collector, plans, scan, core_documents, snapshot).run()
+    if core_documents is not None:
+        TaskRules(schemas, collector, config, plans, core_documents, snapshot).run()
     return _result(collector, lint_status(collector))
 
 
@@ -101,12 +119,14 @@ class Rules:
         scan: NotesScan,
         core_documents: list[CoreDocument] | None,
         snapshot: BaseSnapshot | None,
+        plans: PlansScan | None = None,
     ):
         self.schemas = schemas
         self.root = root
         self.collector = collector
         self.config = config
         self.scan = scan
+        self.plans = plans if plans is not None else PlansScan()
         self.core_documents = core_documents  # None なら Core の文書を読めない（§4.2 の2）
         self.snapshot = snapshot  # None なら基準版を使えない（§9）
         self.note_ids = scan.ids()
@@ -178,15 +198,8 @@ class Rules:
             self.add(code, note.path, note.schema_messages[code])
         if not note.usable:
             return
-        frontmatter = note.frontmatter
-        body = self.body(note)
-        expected = f"# {frontmatter['id']} {frontmatter['title']}"
-        if body.first_nonblank() != expected:
-            self.add("NOTE-SCHEMA", note.path, f"本文の最初の行が H1 の「{expected}」でない")
-        if sum(1 for heading in body.headings if heading.level == 1) >= 2:
-            self.add("NOTE-SCHEMA", note.path, "コードブロックの外に水準1の見出しが2つ以上ある")
-        if frontmatter["id"] != note.id:
-            self.add("NOTE-SCHEMA", note.path, f"フロントマターの id がファイル名の ID {note.id} と異なる")
+        for message in h1_problems(self.body(note), note.frontmatter, note.id):
+            self.add("NOTE-SCHEMA", note.path, message)
 
     # 02 §5.3
 
@@ -389,6 +402,7 @@ class Rules:
         sources: list[tuple[str, Body]] = [(note.path, self.body(note)) for note in self.readable]
         assert self.core_documents is not None
         sources += [(document.path, document.document.body(self.schemas)) for document in self.core_documents]
+        sources += [(document.path, document.body(self.schemas)) for document in self.plans.documents if document.readable]
         for source, body in sources:
             directory = self._directory_parts(source)
             for link in body.links():
@@ -405,6 +419,9 @@ class Rules:
             return
         for other in self.usable:
             if other.path != note.path and (note.id in other.relation("follows") or note.id in other.relation("related")):
+                return
+        for document in self.plans.documents:
+            if document.usable and note.id in document.relation("related"):
                 return
         if self.distilled.get(note.id):
             return
@@ -535,52 +552,3 @@ class Rules:
                     adr.path,
                     f"比較か構成の note から蒸留した ADR に [{self.schemas.adr_accept_rejected_tag}] のタグの行がない",
                 )
-
-
-def cyclic_nodes(edges: dict[str, list[str]]) -> set[str]:
-    """有向グラフの循環（自分自身への辺を含む）に入る節点（Tarjan の強連結成分。再帰を使わない）。"""
-    index: dict[str, int] = {}
-    low: dict[str, int] = {}
-    on_stack: set[str] = set()
-    stack: list[str] = []
-    result: set[str] = set()
-    counter = 0
-    for start in sorted(edges):
-        if start in index:
-            continue
-        index[start] = low[start] = counter
-        counter += 1
-        stack.append(start)
-        on_stack.add(start)
-        work = [(start, iter(edges.get(start, [])))]
-        while work:
-            node, successors = work[-1]
-            advanced = False
-            for successor in successors:
-                if successor not in index:
-                    index[successor] = low[successor] = counter
-                    counter += 1
-                    stack.append(successor)
-                    on_stack.add(successor)
-                    work.append((successor, iter(edges.get(successor, []))))
-                    advanced = True
-                    break
-                if successor in on_stack:
-                    low[node] = min(low[node], index[successor])
-            if advanced:
-                continue
-            work.pop()
-            if work:
-                parent = work[-1][0]
-                low[parent] = min(low[parent], low[node])
-            if low[node] == index[node]:
-                component: list[str] = []
-                while True:
-                    member = stack.pop()
-                    on_stack.discard(member)
-                    component.append(member)
-                    if member == node:
-                        break
-                if len(component) > 1 or node in edges.get(node, []):
-                    result.update(component)
-    return result

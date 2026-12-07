@@ -49,6 +49,13 @@ class Arguments(unittest.TestCase):
         "--task-days の2回の指定": ["report", "--stale", "--task-days", "5", "--task-days", "5"],
         "--task-days の値の欠け": ["report", "--stale", "--task-days"],
         "書き込むコマンド": ["journal", "add"],
+        "--stale と --overdue の両方": ["report", "--stale", "--overdue"],
+        "--overdue に --note-days": ["report", "--overdue", "--note-days", "5"],
+        "--overdue に --task-days": ["report", "--overdue", "--task-days", "5"],
+        "--overdue に --base": ["report", "--overdue", "--base", "HEAD"],
+        "lint に --overdue": ["lint", "--overdue"],
+        "--overdue の2回の指定": ["report", "--overdue", "--overdue"],
+        "plan のコマンド": ["plan", "status"],
         "--version とほかの引数": ["--version", "lint"],
         "--help とほかの引数": ["lint", "--help"],
         "短い形": ["-h"],
@@ -69,6 +76,10 @@ class Arguments(unittest.TestCase):
         )
         self.assertEqual(parsed.format, "text")
         self.assertEqual(cli.parse_arguments(["lint", "--base", "HEAD~1", "--format", "json"]).format, "json")
+        self.assertEqual(
+            cli.parse_arguments(["report", "--now", "--overdue", "--workspace", "w"]).options,
+            {"--now": True, "--overdue": True, "--workspace": "w"},
+        )
 
     def test_argument_error_writes_nothing_to_stdout_before_workspace(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -81,7 +92,7 @@ class Arguments(unittest.TestCase):
     def test_version(self) -> None:
         out = io.StringIO()
         self.assertEqual(cli.run(["--version"], stdout=out, stderr=io.StringIO()), 0)
-        self.assertEqual(out.getvalue(), "bitz-sdd 0.5.0\n")
+        self.assertEqual(out.getvalue(), "bitz-sdd 0.6.0\n")
 
 
 class CoreInvocation(unittest.TestCase):
@@ -107,7 +118,7 @@ class CoreInvocation(unittest.TestCase):
         self.assertEqual(
             [call["argv"] for call in calls],
             [
-                [";echo", "doctor", "--plugin", "bitz-sdd", "--plugin-version", "0.5.0", "--require-core-api", "^1.0", "--format", "json"],
+                [";echo", "doctor", "--plugin", "bitz-sdd", "--plugin-version", "0.6.0", "--require-core-api", "^1.0", "--format", "json"],
                 [";echo", "check", "--full", "--format", "json", "--base", "HEAD"],
             ],
         )
@@ -213,6 +224,17 @@ class HashSeedIndependence(unittest.TestCase):
             ws.write("sandbox/b/x", "x")
             ws.write("sandbox/a/x", "x")
             ws.write(".spec/decisions/ADR-002.md", "---\nid: ADR-002\nstatus: proposed\n---\n\n[s](../../sandbox/a/x)\n")
+            ws.write(".spec/plans/MS-002.md", "---\nid: MS-002\ntitle: b\nstatus: planned\nrelations:\n  after: [MS-001, MS-009]\n---\n\n# MS-002 b\n")
+            ws.write(".spec/plans/MS-001.md", "---\nid: MS-001\ntitle: a\nstatus: done\nrelations:\n  after: [MS-002]\n---\n\n# MS-001 a\n")
+            ws.write(
+                ".spec/plans/PLAN-001.md",
+                "---\nid: PLAN-001\ntitle: p\nstatus: done\nrelations:\n  serves: [MS-001, MS-008]\n  related: [NOTE-077, MS-077]\n"
+                "phases:\n  - id: P1\n    title: t\n    exit:\n      - tasks: {ids: [TASK-077], status: done}\n"
+                "  - id: P2\n    title: t\n    exit:\n      - lint: clean\n    passed: {commit: abc, at: '2027-01-01'}\n---\n\n# PLAN-001 p\n",
+            )
+            ws.write(".spec/plans/readme.md", "x")
+            ws.write(".spec/tasks/TASK-004.md", "---\nid: TASK-004\nstatus: open\nx-plan: PLAN-001\nx-phase: P9\nchanges: [src/a.py]\n---\n")
+            ws.write(".spec/tasks/TASK-005.md", "---\nid: TASK-005\nstatus: open\nx-plan: PLAN-001\n---\n")
             outputs = []
             for seed in ("0", "1", "12345", "random"):
                 env = dict(os.environ)
@@ -252,6 +274,17 @@ class HashSeedIndependence(unittest.TestCase):
                 "JOURNAL-FILE-UNKNOWN",
                 "SPIKE-NOTE",
                 "SPIKE-REF",
+                "MS-AFTER-MISSING",
+                "MS-ORDER-CYCLE",
+                "PLAN-SERVES-MISSING",
+                "PLAN-EXIT-REF",
+                "PLAN-PASS-ORDER",
+                "PLAN-PASS-BY",
+                "PLAN-DONE",
+                "PLANS-FILE-UNKNOWN",
+                "PLAN-PHASE-UNKNOWN",
+                "PLAN-RISK",
+                "TASK-EXT-INVALID",
             ):
                 self.assertIn(expected, found)
         finally:

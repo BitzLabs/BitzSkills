@@ -111,9 +111,9 @@ class Timestamps(unittest.TestCase):
 
     def test_does_not_use_fromisoformat(self) -> None:
         # Python の版で結果が変わる datetime.fromisoformat を、日時の判定に使わない（04 §4.3）
-        from bitz_sdd import report, stage2
+        from bitz_sdd import journal_rules, report, spike_rules
 
-        for module in (timepoint, journal_module, report, stage2):
+        for module in (timepoint, journal_module, report, journal_rules, spike_rules):
             self.assertNotIn("fromisoformat(", inspect.getsource(module))
 
 

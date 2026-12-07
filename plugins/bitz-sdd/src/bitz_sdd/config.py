@@ -47,6 +47,12 @@ class ExtensionConfig:
     def journal_chars(self) -> int:
         return int(self.values["journal"]["chars"])
 
+    @property
+    def risk_floors(self) -> list[dict[str, Any]]:
+        """最低帯の設定（01 §8、07_plan §6.1）。スキーマに既定の値がないので、書かなければ空とする。"""
+        value = self.values.get("riskFloors")
+        return [item for item in value if isinstance(item, dict)] if isinstance(value, list) else []
+
 
 def _merge(defaults: dict[str, Any], given: dict[str, Any]) -> dict[str, Any]:
     """既定の値に、設定に書いた値を値ごとに重ねる（キーを省いた値は既定を使う）。"""

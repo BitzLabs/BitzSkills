@@ -25,6 +25,7 @@ OPTIONS: dict[str, dict[str, bool]] = {
     "lint": {"--workspace": True, "--base": True, "--format": True},
     "report": {
         "--stale": False,
+        "--overdue": False,
         "--workspace": True,
         "--note-days": True,
         "--task-days": True,
@@ -37,19 +38,22 @@ USAGE = """\
 使い方:
   bitz-sdd lint [--workspace <パス>] [--base <リビジョン>] [--format json|text]
   bitz-sdd report --stale [--workspace <パス>] [--note-days <日数>] [--task-days <日数>] [--now] [--format json|text]
+  bitz-sdd report --overdue [--workspace <パス>] [--now] [--format json|text]
   bitz-sdd --version
   bitz-sdd --help
 
 コマンド:
-  lint            SDD の拡張の文書（note、JOURNAL、spike）と、ADR の承認の前の確認、ADR と TASK の大きさを検査する
+  lint            SDD の拡張の文書（note、JOURNAL、spike、MS、PLAN）と、ADR の承認の前の確認、TASK のリスクの帯、
+                  ADR と TASK の大きさを検査する
   report --stale  open のまま長く進んでいない note と TASK の一覧を出す（lint の外。終了コードを非0にしない）
+  report --overdue 目標の時期を過ぎても終わっていない MS の一覧を出す（lint の外。終了コードを非0にしない）
 
 オプション:
   --workspace <パス>    ワークスペースを探し始めるパス（既定は現在のディレクトリ）
   --base <リビジョン>   基準版（既定は HEAD）
   --note-days <日数>    report --stale の note の閾値（1〜999999999）
   --task-days <日数>    report --stale の TASK の閾値（1〜999999999）
-  --now                 report --stale の基準の時点を、HEAD のコミットの日時ではなく実行した時点にする
+  --now                 report の基準の時点を、HEAD のコミットの日時ではなく実行した時点にする
   --format json|text    結果の形（既定は text）
 
 終了コード: 0 通過、1 error の診断がある、3 実行の誤り、4 引数の誤り
@@ -102,8 +106,12 @@ def parse_arguments(argv: Sequence[str]) -> Arguments:
     if "--format" in options and options["--format"] not in FORMATS:
         raise ArgumentError(f"--format の値は json か text である: {options['--format']}")
     if command == "report":
-        if "--stale" not in options:
-            raise ArgumentError("report には --stale が要る")
+        if ("--stale" in options) == ("--overdue" in options):
+            raise ArgumentError("report には --stale か --overdue のどちらか1つが要る")
+        if "--overdue" in options:
+            for name in ("--note-days", "--task-days"):
+                if name in options:
+                    raise ArgumentError(f"report --overdue に {name} は指定できない")
         for name in ("--note-days", "--task-days"):
             if name in options and not DAYS_RE.fullmatch(options[name]):
                 raise ArgumentError(f"{name} の値は 1〜999999999 の整数（先頭に0を付けない）である: {options[name]}")
@@ -163,6 +171,24 @@ def report_text(result: dict[str, Any]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def overdue_text(result: dict[str, Any]) -> str:
+    lines = [f"bitz-sdd report --overdue: {result['status']}"]
+    if result["reference"] is not None:
+        lines.append(f"基準の時点: {result['reference']['at']}（{result['reference']['kind']}）")
+    if result["items"]:
+        lines.append("目標の時期を過ぎても終わっていない MS:")
+        for item in result["items"]:
+            lines.append(
+                f"  {item['daysOverdue']} 日超過 {item['id']} {item['path']}（{item['status']}、目標 {item['target']}、期間の終わり {item['periodEnd']}）"
+            )
+    elif result["status"] == "passed":
+        lines.append("目標の時期を過ぎた MS はない")
+    if result["diagnostics"]:
+        lines.append("診断:")
+        lines += _diagnostic_lines(result)
+    return "\n".join(lines) + "\n"
+
+
 def run(
     argv: Sequence[str],
     *,
@@ -197,6 +223,11 @@ def run(
 
             outcome = run_lint(start, arguments.options.get("--base"), loaded, env)
             text = _json(outcome.result) if arguments.format == "json" else lint_text(outcome.result)
+        elif "--overdue" in arguments.options:
+            from bitz_sdd.overdue import run_overdue
+
+            outcome = run_overdue(start, bool(arguments.options.get("--now")), loaded)
+            text = _json(outcome.result) if arguments.format == "json" else overdue_text(outcome.result)
         else:
             from bitz_sdd.report import run_report
 

@@ -16,12 +16,29 @@ from typing import Any
 import jsonschema
 from referencing import Registry, Resource
 
+# 目標の時期の形の名前のうち、期間の意味を実装しているもの（spec/06_ms.md §3。timepoint._months）
+KNOWN_TARGET_FORMS = frozenset({"day", "month", "quarter", "half", "year"})
+
 NOTE_SCHEMA = "note-frontmatter.schema.json"
 CONFIG_SCHEMA = "config.schema.json"
 LINT_SCHEMA = "lint-result.schema.json"
 REPORT_SCHEMA = "report-stale.schema.json"
 JOURNAL_SCHEMA = "journal-entry.schema.json"
-SCHEMA_FILES = (NOTE_SCHEMA, CONFIG_SCHEMA, LINT_SCHEMA, REPORT_SCHEMA, JOURNAL_SCHEMA)
+MS_SCHEMA = "ms-frontmatter.schema.json"
+PLAN_SCHEMA = "plan-frontmatter.schema.json"
+TASK_EXTENSION_SCHEMA = "task-extension.schema.json"
+OVERDUE_SCHEMA = "report-overdue.schema.json"
+SCHEMA_FILES = (
+    NOTE_SCHEMA,
+    CONFIG_SCHEMA,
+    LINT_SCHEMA,
+    REPORT_SCHEMA,
+    JOURNAL_SCHEMA,
+    MS_SCHEMA,
+    PLAN_SCHEMA,
+    TASK_EXTENSION_SCHEMA,
+    OVERDUE_SCHEMA,
+)
 
 
 def default_schema_dir() -> Traversable:
@@ -73,6 +90,10 @@ class Schemas:
         self.lint = documents[LINT_SCHEMA]
         self.report = documents[REPORT_SCHEMA]
         self.journal = documents[JOURNAL_SCHEMA]
+        self.ms = documents[MS_SCHEMA]
+        self.plan = documents[PLAN_SCHEMA]
+        self.task_extension = documents[TASK_EXTENSION_SCHEMA]
+        self.overdue = documents[OVERDUE_SCHEMA]
         registry = Registry().with_resources(
             [(name, Resource.from_contents(document)) for name, document in documents.items()]
         )
@@ -83,6 +104,10 @@ class Schemas:
         self.lint_validator = validator(self.lint, registry=registry)
         self.report_validator = validator(self.report, registry=registry)
         self.journal_entry_validator = validator(self.journal, registry=registry)
+        self.ms_validator = validator(self.ms, registry=registry)
+        self.plan_validator = validator(self.plan, registry=registry)
+        self.task_extension_validator = validator(self.task_extension, registry=registry)
+        self.overdue_validator = validator(self.overdue, registry=registry)
 
         rules = self.note["$defs"]["rules"]["const"]
         self.rules = rules
@@ -145,6 +170,43 @@ class Schemas:
         self.closed_task_statuses: list[str] = list(journal["closedTaskStatuses"])
         self.open_task_status: str = journal["openTaskStatus"]
         self.journal_max_bytes: int = journal["documentMaxBytes"]
+
+        ms = self.ms["$defs"]["rules"]["const"]
+        self.ms_rules = ms
+        self.ms_file_re = re.compile(ms["filePattern"])
+        self.ms_id_re = re.compile(self.ms["properties"]["id"]["pattern"])
+        self.ms_id_prefix_re = re.compile(_unanchored(self.ms["properties"]["id"]["pattern"]))
+        self.ms_statuses: list[str] = list(self.ms["properties"]["status"]["enum"])
+        self.ms_transitions: dict[str, list[str]] = ms["transitions"]
+        self.ms_overdue_statuses: list[str] = list(ms["overdueStatuses"])
+        self.ms_done_status: str = ms["doneStatus"]
+        unknown_forms = sorted(set(ms["targetForms"]) - KNOWN_TARGET_FORMS)
+        if unknown_forms:
+            # 形の名前ごとの期間の意味はコードが持つ（timepoint._months）ので、知らない形を黙って月として扱わない
+            raise ValueError(f"ms-frontmatter.schema.json の targetForms に、期間の意味を知らない形があります: {unknown_forms}")
+        self.ms_target_forms: dict[str, re.Pattern[str]] = {name: re.compile(p) for name, p in ms["targetForms"].items()}
+        self.ms_year_range: list[int] = list(ms["yearRange"])
+
+        plan = self.plan["$defs"]["rules"]["const"]
+        self.plan_rules = plan
+        self.plans_dir: str = plan["plansDir"]
+        self.plan_file_re = re.compile(plan["filePattern"])
+        self.plan_id_re = re.compile(self.plan["properties"]["id"]["pattern"])
+        self.plan_id_prefix_re = re.compile(_unanchored(self.plan["properties"]["id"]["pattern"]))
+        self.plan_statuses: list[str] = list(self.plan["properties"]["status"]["enum"])
+        self.plan_transitions: dict[str, list[str]] = plan["transitions"]
+        self.plan_done_status: str = plan["doneStatus"]
+        self.plan_cancelled_status: str = plan["cancelledStatus"]
+        self.plan_year_range: list[int] = list(plan["yearRange"])
+        self.plan_passed_at_re = re.compile(
+            self.plan["properties"]["phases"]["items"]["properties"]["passed"]["properties"]["at"]["pattern"]
+        )
+
+        task = self.task_extension["$defs"]["rules"]["const"]
+        self.task_extension_rules = task
+        self.band_order: list[str] = list(task["bandOrder"])
+        self.downgrade_keys: list[str] = list(task["downgradeKeys"])
+        self.task_id_re = re.compile(task["taskIdPattern"])
 
         self.severity_by_code: dict[str, str] = self.lint["$defs"]["severityByCode"]["const"]
         self.config_defaults: dict[str, Any] = _defaults(self.config)

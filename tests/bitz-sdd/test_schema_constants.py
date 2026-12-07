@@ -50,7 +50,7 @@ class Versions(unittest.TestCase):
         pyproject = tomllib.loads((PLUGIN / "pyproject.toml").read_text(encoding="utf-8"))
         plugin = json.loads((PLUGIN / "plugin.json").read_text(encoding="utf-8"))
         compatibility = json.loads((PLUGIN / "core-compatibility.json").read_text(encoding="utf-8"))
-        self.assertEqual(bitz_sdd.__version__, "0.5.0")
+        self.assertEqual(bitz_sdd.__version__, "0.6.0")
         self.assertEqual(pyproject["project"]["version"], bitz_sdd.__version__)
         self.assertEqual(plugin["version"], bitz_sdd.__version__)
         self.assertEqual(compatibility["pluginVersion"], bitz_sdd.__version__)
@@ -110,6 +110,14 @@ class NoDuplicatedConstants(unittest.TestCase):
             "経過の記録",
             "sandbox",
             ".spec/journal",
+            ".spec/plans",
+            "Q0",
+            "Q1",
+            "Q2",
+            "Q3",
+            "planned",
+            "draft",
+            "superseded",
             "20000",
             "30000",
             "5000",
@@ -259,6 +267,38 @@ class BehaviourFollowsSchema(unittest.TestCase):
 
         self.assertNotIn(("SPIKE-NOTE", "lab/x", None), self.lint_with(None))
         self.assertIn(("SPIKE-NOTE", "lab/x", None), self.lint_with(change))
+
+    def test_stage_three_constants(self) -> None:
+        self.ws.write(".spec/plans/MS-001.md", "---\nid: MS-001\ntitle: a\nstatus: planned\ntarget: 2027-Q1\n---\n\n# MS-001 a\n")
+        self.ws.write(".spec/extensions/bitz-sdd.yaml", 'schemaVersion: "1.0"\nriskFloors:\n  - {paths: [src/], band: Q2, aspect: function}\n')
+        self.ws.write(".spec/tasks/TASK-001.md", "---\nid: TASK-001\nstatus: open\nchanges: [src/a.py]\nx-risk: Q1\n---\n")
+        ms = ".spec/plans/MS-001.md"
+        task = ".spec/tasks/TASK-001.md"
+
+        def year_range(documents: dict[str, dict[str, Any]]) -> None:
+            documents["ms-frontmatter.schema.json"]["$defs"]["rules"]["const"]["yearRange"] = [1, 2026]
+
+        def band_order(documents: dict[str, dict[str, Any]]) -> None:
+            documents["task-extension.schema.json"]["$defs"]["rules"]["const"]["bandOrder"] = ["Q0", "Q2", "Q1", "Q3"]
+
+        def target_x_diagnostic(documents: dict[str, dict[str, Any]]) -> None:
+            documents["ms-frontmatter.schema.json"]["properties"]["target"]["x-diagnostic"] = "MS-SCHEMA"
+            documents["ms-frontmatter.schema.json"]["properties"]["target"]["pattern"] = "^never$"
+
+        baseline = self.lint_with(None)
+        self.assertNotIn(("MS-TARGET-FORMAT", ms, None), baseline)
+        self.assertIn(("TASK-RISK-FLOOR", task, None), baseline)
+        self.assertIn(("MS-TARGET-FORMAT", ms, None), self.lint_with(year_range))
+        self.assertNotIn(("TASK-RISK-FLOOR", task, None), self.lint_with(band_order))
+        def unknown_target_form(documents: dict[str, dict[str, Any]]) -> None:
+            documents["ms-frontmatter.schema.json"]["$defs"]["rules"]["const"]["targetForms"]["week"] = "^([0-9]{4})-W([0-9]{2})$"
+
+        # 期間の意味を知らない形がスキーマにあれば、黙って月として扱わず、読み込みで止める（独立検分の指摘）
+        with self.assertRaises(ValueError):
+            modified_schemas(unknown_target_form)
+        routed = self.lint_with(target_x_diagnostic)
+        self.assertIn(("MS-SCHEMA", ms, None), routed)
+        self.assertNotIn(("MS-TARGET-FORMAT", ms, None), routed)
 
     def test_transitions(self) -> None:
         self.ws.git("init", "-q")

@@ -19,7 +19,6 @@ from bitz_sdd.workspace import find_workspace, multi_workspace_diagnostic_path
 NOTE_KIND = "note"
 TASK_KIND = "task"
 OPEN_NOTE_STATUS = "open"
-JOURNAL_SUFFIX = ".md"
 
 
 @dataclass
@@ -82,6 +81,21 @@ def last_commit(root: Path, path: str) -> tuple[str, str] | None:
     return fields[0].strip(), normalize_git_time(fields[1].strip())
 
 
+def reference_point(root: Path, schemas: Schemas, use_now: bool, now: datetime | None) -> tuple[dict[str, str], int]:
+    """基準の時点（02_note §11 の3）。`--now` でも、Git と HEAD を読めなければ失敗とする。
+
+    Git を起動できない、リポジトリの外、HEAD を解決できない場合は、gitutil.GitFailed か ValueError を投げる。
+    """
+    head_time = normalize_git_time(gitutil.run_git(root, "log", "-1", "--format=%cI", "HEAD", "--").decode("utf-8").strip())
+    if not head_time:
+        raise gitutil.GitFailed("HEAD のコミットの日時を読めない")
+    head_at = git_timepoint(schemas, head_time)
+    if use_now:
+        moment = (now or datetime.now(UTC)).astimezone(UTC).replace(microsecond=0)
+        return {"kind": "now", "at": moment.strftime("%Y-%m-%dT%H:%M:%SZ")}, timepoint.from_datetime(moment)
+    return {"kind": "head", "at": head_time}, head_at
+
+
 def run_report(
     start: Path,
     note_days_option: int | None,
@@ -114,19 +128,9 @@ def run_report(
 
     # 3. 基準の時点
     try:
-        head_time = normalize_git_time(gitutil.run_git(root, "log", "-1", "--format=%cI", "HEAD", "--").decode("utf-8").strip())
-        if not head_time:
-            raise gitutil.GitFailed("HEAD のコミットの日時を読めない")
-        head_at = git_timepoint(schemas, head_time)
+        reference, reference_at = reference_point(root, schemas, use_now, now)
     except (gitutil.GitFailed, UnicodeDecodeError, ValueError) as error:
         return git_error(error)
-    if use_now:
-        moment = (now or datetime.now(UTC)).astimezone(UTC).replace(microsecond=0)
-        reference = {"kind": "now", "at": moment.strftime("%Y-%m-%dT%H:%M:%SZ")}
-        reference_at = timepoint.from_datetime(moment)
-    else:
-        reference = {"kind": "head", "at": head_time}
-        reference_at = head_at
 
     items: list[dict[str, Any]] = []
     try:
@@ -146,8 +150,8 @@ def run_report(
         journals = {journal.task_id: journal for journal in scan_journals(root, schemas).journals}
         for task in scan_core_documents(root, (TASKS,)):
             task_id = task.id
-            if task_id is None or not schemas.journal_file_re.fullmatch(task_id + JOURNAL_SUFFIX):
-                continue  # id が ^TASK-[0-9]{3,}$ に合わない（JOURNAL ファイルの名前の形から .md を除いたもの）
+            if task_id is None or not schemas.task_id_re.fullmatch(task_id):
+                continue  # id が taskIdPattern（^TASK-[0-9]{3,}$）に合わない
             if task.status != schemas.open_task_status:
                 continue
             found = last_commit(root, task.path)
