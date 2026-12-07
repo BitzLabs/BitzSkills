@@ -256,9 +256,9 @@ ADR では `[DECISION]`、`[RATIONALE]`、`[REJECTED]` を使う（§10）。タ
 | 向き | 数えるもの |
 |---|---|
 | 出る（型のある関係） | 自分の `relations.analyzes`、`relations.follows`、`relations.related` の値（参照先の有無を問わない） |
-| 入る（型のある関係） | 自分と別の、値を使える note の `relations.follows` か `relations.related` に自分の ID がある。または、自分の蒸留先である ADR（§1。`x-derived-from` が `noteIdArray` に合い、自分の ID を含む ADR）がある |
+| 入る（型のある関係） | 自分と別の、値を使える note の `relations.follows` か `relations.related` に自分の ID がある。値を使える MS か PLAN（第3段）の `relations.related` に自分の ID がある。または、自分の蒸留先である ADR（§1。`x-derived-from` が `noteIdArray` に合い、自分の ID を含む ADR）がある |
 | 出る（本文のリンク） | 自分の本文の §9.1 のリンクのうち画像（`!` で始まる一致）でないもので、§9.1 の手順5で参照先があり、その位置が自分のファイルでも、自分の ID の添付のディレクトリ（ディレクトリ自身を含む）の中でもないもの |
-| 入る（本文のリンク） | 自分と別の、読めた note と、Core の文書の本文の、§9.1 のリンクのうち画像でないもので、手順4で得た位置が自分のファイルであるもの |
+| 入る（本文のリンク） | 自分と別の、読めた note と、読めた MS と PLAN（第3段）と、Core の文書の本文の、§9.1 のリンクのうち画像でないもので、手順4で得た位置が自分のファイルであるもの |
 
 本文で ID に触れるだけ（リンクにしない `NOTE-012`）は数えない。Core の文書の本文は、フロントマターの後の部分とし、§6.1 のコードブロックを除く。
 
