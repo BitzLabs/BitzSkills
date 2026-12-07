@@ -51,6 +51,14 @@ def _parse_time(value: str) -> datetime:
     return datetime.fromisoformat(value)
 
 
+def normalize_git_time(value: str) -> str:
+    """Git の `%cI` の時差を `±HH:MM` に揃える（spec/02_note.md §11）。
+
+    Git 2.43 は時差0を `+00:00` と、新しい Git は `Z` と出すので、Git の版によらず同じ結果にするため `Z` を `+00:00` に置き換える。
+    """
+    return value[:-1] + "+00:00" if value.endswith("Z") else value
+
+
 def run_report(
     start: Path,
     note_days_option: int | None,
@@ -77,7 +85,7 @@ def run_report(
 
     # 3. 基準の時点
     try:
-        head_time = gitutil.run_git(root, "log", "-1", "--format=%cI", "HEAD", "--").decode("utf-8").strip()
+        head_time = normalize_git_time(gitutil.run_git(root, "log", "-1", "--format=%cI", "HEAD", "--").decode("utf-8").strip())
         if not head_time:
             raise gitutil.GitFailed("HEAD のコミットの日時を読めない")
         head_at = _parse_time(head_time)
@@ -105,7 +113,7 @@ def run_report(
         fields = output.decode("utf-8", "replace").split("\0")
         if len(fields) < 2 or not fields[0]:
             continue  # 未コミットの note ファイル
-        commit, changed = fields[0].strip(), fields[1].strip()
+        commit, changed = fields[0].strip(), normalize_git_time(fields[1].strip())
         seconds = (reference_at - _parse_time(changed)).total_seconds()
         days = int(seconds // SECONDS_PER_DAY)
         if days >= threshold:

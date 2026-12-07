@@ -5,7 +5,7 @@ from __future__ import annotations
 import unittest
 from datetime import UTC, datetime
 
-from bitz_sdd.report import run_report
+from bitz_sdd.report import normalize_git_time, run_report
 from bitz_sdd.schemas import Schemas
 
 from sddtestlib import TempWorkspace, note_text
@@ -62,6 +62,12 @@ class ReportStale(unittest.TestCase):
         outcome = run_report(self.ws.root, None, False, SCHEMAS)
         self.assertEqual(outcome.exit_code, 0)
         self.assertEqual(outcome.result["reference"], {"kind": "head", "at": "2026-01-01T00:00:00+00:00"})
+
+    def test_git_time_offset_is_normalized(self) -> None:
+        # Git の版によって時差0が `Z` か `+00:00` になるので、`+00:00` に揃える（CI の Git 2.56 で実測）
+        self.assertEqual(normalize_git_time("2026-01-01T00:00:00Z"), "2026-01-01T00:00:00+00:00")
+        self.assertEqual(normalize_git_time("2026-01-01T00:00:00+00:00"), "2026-01-01T00:00:00+00:00")
+        self.assertEqual(normalize_git_time("2026-03-02T09:00:00+09:00"), "2026-03-02T09:00:00+09:00")
 
     def test_now_without_commits_is_git_unavailable(self) -> None:
         self.ws.write(".spec/notes/NOTE-001.md", note_text("NOTE-001"))
