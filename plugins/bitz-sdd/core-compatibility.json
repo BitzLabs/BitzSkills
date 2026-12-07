@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
   "plugin": "bitz-sdd",
-  "pluginVersion": "0.5.0",
+  "pluginVersion": "0.6.0",
   "coreApi": "^1.0",
   "python": ">=3.12",
   "platforms": ["linux", "macos"],

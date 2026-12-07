@@ -9,6 +9,8 @@ SDD の拡張の CLI `bitz-sdd` の規範である（ADR-091）。設計の経�
 | [03_fixtureの形式.md](03_fixtureの形式.md) | 受入れの fixture の形と、実行と監査の道具の契約 |
 | [04_journal.md](04_journal.md) | JOURNAL の置き場、形、規則、放置した TASK の報告（第2段） |
 | [05_spike.md](05_spike.md) | spike の置き場と規則（第2段） |
+| [06_ms.md](06_ms.md) | MS の形、規則、期日を過ぎた MS の報告（第3段） |
+| [07_plan.md](07_plan.md) | MS と PLAN の置き場、PLAN の形と静的な規則、TASK のリスクの帯（第3段） |
 
 機械が読む形は `../schemas/` の JSON Schema（Draft 2020-12）を正本とする。
 
@@ -19,11 +21,14 @@ SDD の拡張の CLI `bitz-sdd` の規範である（ADR-091）。設計の経�
 | `lint-result.schema.json` | `bitz-sdd lint --format json` の結果と、診断コードの一覧 |
 | `report-stale.schema.json` | `bitz-sdd report --stale --format json` の結果 |
 | `journal-entry.schema.json` | JOURNAL の1件の記録の項目（第2段）。`$defs/rules` は JOURNAL の規則の定数 |
+| `ms-frontmatter.schema.json`、`plan-frontmatter.schema.json` | MS と PLAN のフロントマター（第3段）。`$defs/rules` は各規則の定数 |
+| `task-extension.schema.json` | TASK の `x-plan`、`x-phase`、`x-risk`、`x-risk-downgrade`（第3段）。`$defs/rules` はリスクの帯の定数 |
+| `report-overdue.schema.json` | `bitz-sdd report --overdue --format json` の結果（第3段） |
 
 - 実装は、規則の定数（状態と種類の語彙、遷移、必須の節、字句の正規表現、添付の種類と上限、診断コードと重大度、設定の既定の値）を
-  スキーマ（`note-frontmatter.schema.json` と `journal-entry.schema.json` の `$defs/rules`、`lint-result.schema.json` の `$defs/severityByCode`、`config.schema.json` の `default` と `$defs/limits`）
+  スキーマ（各フロントマターのスキーマと `journal-entry.schema.json`、`task-extension.schema.json` の `$defs/rules`、`lint-result.schema.json` の `$defs/severityByCode`、`config.schema.json` の `default` と `$defs/limits`）
   から読み、別に持たない（ADR-091 の Decision 1）。本文の表とスキーマが食い違う場合は、誤りとして両方を直す。
-- 検証は Draft 2020-12 で行う。`report-stale.schema.json` は `lint-result.schema.json` の `$defs/diagnostic` を参照するので、両方を同じ登録簿に入れて検証する。
+- 検証は Draft 2020-12 で行う。`report-stale.schema.json` と `report-overdue.schema.json` は `lint-result.schema.json` の `$defs/diagnostic` を参照するので、同じ登録簿に入れて検証する。
 - スキーマの検証の違反から診断コードを決める方法は、02_note §4.1 による（キーワード `x-diagnostic`）。
 
 ## 既知の制限（第1段から）
@@ -34,4 +39,4 @@ SDD の拡張の CLI `bitz-sdd` の規範である（ADR-091）。設計の経�
   YAML を読んだ後なので、1 MiB までの入れ子を解析しうる。
 - どちらも悪意のある入力か特殊な入力でだけ起きる。後の段で、正規表現と読み込みの段の順を規範で改める。
 
-第1段の範囲は note と、その検査に要る共通の部分である。第2段で JOURNAL と spike を加えた。MS、PLAN、`links`、`graph` は、後の段でそれぞれ規範から加える。
+第1段の範囲は note と、その検査に要る共通の部分である。第2段で JOURNAL と spike を、第3段で MS と PLAN の静的な検査とリスクの帯を加えた。PLAN の通過の条件の評価（第4段）、書き込むコマンド（第5段）、`links`、`graph` は、後の段で規範から加える。

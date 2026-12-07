@@ -1,0 +1,152 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ms-frontmatter.schema.json",
+  "$comment": "MS のフロントマター（spec/06_ms.md §2）。値はすべて文字列として読んだ後に検証する。x-diagnostic は違反の診断コード。$defs/rules は MS の規則の定数の正本である",
+  "type": "object",
+  "required": [
+    "id",
+    "title",
+    "status"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^MS-[0-9]{3,}$",
+      "not": {
+        "pattern": "[\\n\\r]"
+      }
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "pattern": "\\S",
+      "not": {
+        "pattern": "[\\n\\r]"
+      }
+    },
+    "status": {
+      "enum": [
+        "planned",
+        "active",
+        "done",
+        "cancelled"
+      ]
+    },
+    "target": {
+      "x-diagnostic": "MS-TARGET-FORMAT",
+      "type": "string",
+      "pattern": "^(?:[0-9]{4}-[0-9]{2}-[0-9]{2}|[0-9]{4}-[0-9]{2}|[0-9]{4}-Q[1-4]|[0-9]{4}-H[12]|[0-9]{4})$",
+      "not": {
+        "pattern": "[\\n\\r]"
+      }
+    },
+    "target_label": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "not": {
+        "pattern": "[\\n\\r]"
+      }
+    },
+    "relations": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "after": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^MS-[0-9]{3,}$",
+            "not": {
+              "pattern": "[\\n\\r]"
+            }
+          }
+        },
+        "related": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^NOTE-[0-9]{3,}$",
+                "not": {
+                  "pattern": "[\\n\\r]"
+                }
+              },
+              {
+                "type": "string",
+                "pattern": "^MS-[0-9]{3,}$",
+                "not": {
+                  "pattern": "[\\n\\r]"
+                }
+              },
+              {
+                "type": "string",
+                "pattern": "^PLAN-[0-9]{3,}$",
+                "not": {
+                  "pattern": "[\\n\\r]"
+                }
+              },
+              {
+                "type": "string",
+                "pattern": "^(?:REQ|TECH|ADR|TASK)-[0-9]{3,}$",
+                "not": {
+                  "pattern": "[\\n\\r]"
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "patternProperties": {
+    "^x-": {}
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "rules": {
+      "$comment": "MS の規則の定数（spec/06_ms.md）。検証には使わない",
+      "const": {
+        "filePattern": "^MS-[0-9]{3,}(-.+)?\\.md$",
+        "transitions": {
+          "planned": [
+            "planned",
+            "active",
+            "cancelled"
+          ],
+          "active": [
+            "active",
+            "done",
+            "cancelled"
+          ],
+          "done": [
+            "done"
+          ],
+          "cancelled": [
+            "cancelled"
+          ]
+        },
+        "overdueStatuses": [
+          "planned",
+          "active"
+        ],
+        "doneStatus": "done",
+        "targetForms": {
+          "day": "^([0-9]{4})-([0-9]{2})-([0-9]{2})$",
+          "month": "^([0-9]{4})-([0-9]{2})$",
+          "quarter": "^([0-9]{4})-Q([1-4])$",
+          "half": "^([0-9]{4})-H([12])$",
+          "year": "^([0-9]{4})$"
+        },
+        "yearRange": [
+          1,
+          9999
+        ]
+      }
+    }
+  }
+}

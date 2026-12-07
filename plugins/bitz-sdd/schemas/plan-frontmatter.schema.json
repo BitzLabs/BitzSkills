@@ -1,0 +1,547 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "plan-frontmatter.schema.json",
+  "$comment": "PLAN のフロントマター（spec/07_plan.md §3）。値はすべて文字列として読んだ後に検証する。x-diagnostic は違反の診断コード。$defs/rules は PLAN の規則の定数の正本である",
+  "type": "object",
+  "required": [
+    "id",
+    "title",
+    "status",
+    "phases"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^PLAN-[0-9]{3,}$",
+      "not": {
+        "pattern": "[\\n\\r]"
+      }
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "pattern": "\\S",
+      "not": {
+        "pattern": "[\\n\\r]"
+      }
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "active",
+        "done",
+        "cancelled"
+      ]
+    },
+    "relations": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "serves": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^MS-[0-9]{3,}$",
+            "not": {
+              "pattern": "[\\n\\r]"
+            }
+          }
+        },
+        "related": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^NOTE-[0-9]{3,}$",
+                "not": {
+                  "pattern": "[\\n\\r]"
+                }
+              },
+              {
+                "type": "string",
+                "pattern": "^MS-[0-9]{3,}$",
+                "not": {
+                  "pattern": "[\\n\\r]"
+                }
+              },
+              {
+                "type": "string",
+                "pattern": "^PLAN-[0-9]{3,}$",
+                "not": {
+                  "pattern": "[\\n\\r]"
+                }
+              },
+              {
+                "type": "string",
+                "pattern": "^(?:REQ|TECH|ADR|TASK)-[0-9]{3,}$",
+                "not": {
+                  "pattern": "[\\n\\r]"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "phases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title",
+          "exit"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^P[1-9][0-9]*$",
+            "not": {
+              "pattern": "[\\n\\r]"
+            }
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "not": {
+              "pattern": "[\\n\\r]"
+            }
+          },
+          "exit": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "tasks"
+                  ],
+                  "properties": {
+                    "tasks": {
+                      "oneOf": [
+                        {
+                          "const": "done"
+                        },
+                        {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "ids",
+                            "status"
+                          ],
+                          "properties": {
+                            "ids": {
+                              "type": "array",
+                              "minItems": 1,
+                              "uniqueItems": true,
+                              "items": {
+                                "type": "string",
+                                "pattern": "^TASK-[0-9]{3,}$",
+                                "not": {
+                                  "pattern": "[\\n\\r]"
+                                }
+                              }
+                            },
+                            "status": {
+                              "enum": [
+                                "done",
+                                "cancelled"
+                              ]
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "spec"
+                  ],
+                  "properties": {
+                    "spec": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "id",
+                        "status"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^(?:REQ|TECH|ADR|TASK)-[0-9]{3,}$",
+                          "not": {
+                            "pattern": "[\\n\\r]"
+                          }
+                        },
+                        "status": {
+                          "type": "string"
+                        }
+                      },
+                      "allOf": [
+                        {
+                          "if": {
+                            "properties": {
+                              "id": {
+                                "pattern": "^(?:REQ|TECH)-"
+                              }
+                            }
+                          },
+                          "then": {
+                            "properties": {
+                              "status": {
+                                "enum": [
+                                  "draft",
+                                  "approved",
+                                  "outdated",
+                                  "rejected"
+                                ]
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "if": {
+                            "properties": {
+                              "id": {
+                                "pattern": "^ADR-"
+                              }
+                            }
+                          },
+                          "then": {
+                            "properties": {
+                              "status": {
+                                "enum": [
+                                  "proposed",
+                                  "accepted",
+                                  "rejected",
+                                  "superseded"
+                                ]
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "if": {
+                            "properties": {
+                              "id": {
+                                "pattern": "^TASK-"
+                              }
+                            }
+                          },
+                          "then": {
+                            "properties": {
+                              "status": {
+                                "enum": [
+                                  "open",
+                                  "done",
+                                  "cancelled"
+                                ]
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "check"
+                  ],
+                  "properties": {
+                    "check": {
+                      "const": "clean"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "lint"
+                  ],
+                  "properties": {
+                    "lint": {
+                      "const": "clean"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "verify"
+                  ],
+                  "properties": {
+                    "verify": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "scope"
+                          ],
+                          "properties": {
+                            "scope": {
+                              "const": "phase"
+                            }
+                          }
+                        },
+                        {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "ids"
+                          ],
+                          "properties": {
+                            "ids": {
+                              "type": "array",
+                              "minItems": 1,
+                              "uniqueItems": true,
+                              "items": {
+                                "type": "string",
+                                "pattern": "^TASK-[0-9]{3,}$",
+                                "not": {
+                                  "pattern": "[\\n\\r]"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "quality"
+                  ],
+                  "properties": {
+                    "quality": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "scope"
+                      ],
+                      "properties": {
+                        "scope": {
+                          "const": "phase"
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "review"
+                  ],
+                  "properties": {
+                    "review": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "scope"
+                      ],
+                      "properties": {
+                        "scope": {
+                          "const": "phase"
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "phase"
+                  ],
+                  "properties": {
+                    "phase": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "plan",
+                        "phase"
+                      ],
+                      "properties": {
+                        "plan": {
+                          "type": "string",
+                          "pattern": "^PLAN-[0-9]{3,}$",
+                          "not": {
+                            "pattern": "[\\n\\r]"
+                          }
+                        },
+                        "phase": {
+                          "type": "string",
+                          "pattern": "^P[1-9][0-9]*$",
+                          "not": {
+                            "pattern": "[\\n\\r]"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "manual"
+                  ],
+                  "properties": {
+                    "manual": {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "\\S",
+                      "not": {
+                        "pattern": "[\\n\\r]"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "passed": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "commit",
+              "at"
+            ],
+            "properties": {
+              "commit": {
+                "x-diagnostic": "PLAN-PASS-BY",
+                "type": "string",
+                "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$",
+                "not": {
+                  "pattern": "[\\n\\r]"
+                }
+              },
+              "at": {
+                "type": "string",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                "not": {
+                  "pattern": "[\\n\\r]"
+                }
+              },
+              "by": {
+                "x-diagnostic": "PLAN-PASS-BY",
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S",
+                "not": {
+                  "pattern": "[\\n\\r]"
+                }
+              },
+              "manual": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "condition",
+                    "result"
+                  ],
+                  "properties": {
+                    "condition": {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "\\S",
+                      "not": {
+                        "pattern": "[\\n\\r]"
+                      }
+                    },
+                    "result": {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "\\S",
+                      "not": {
+                        "pattern": "[\\n\\r]"
+                      }
+                    }
+                  }
+                }
+              },
+              "notes": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S",
+                  "not": {
+                    "pattern": "[\\n\\r]"
+                  }
+                }
+              }
+            },
+            "allOf": [
+              {
+                "x-diagnostic": "PLAN-PASS-BY",
+                "required": [
+                  "by"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "patternProperties": {
+    "^x-": {}
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "rules": {
+      "$comment": "PLAN の規則の定数（spec/07_plan.md）。検証には使わない",
+      "const": {
+        "filePattern": "^PLAN-[0-9]{3,}(-.+)?\\.md$",
+        "plansDir": ".spec/plans",
+        "transitions": {
+          "draft": [
+            "draft",
+            "active",
+            "cancelled"
+          ],
+          "active": [
+            "active",
+            "done",
+            "cancelled"
+          ],
+          "done": [
+            "done"
+          ],
+          "cancelled": [
+            "cancelled"
+          ]
+        },
+        "doneStatus": "done",
+        "cancelledStatus": "cancelled",
+        "yearRange": [
+          1,
+          9999
+        ]
+      }
+    }
+  }
+}

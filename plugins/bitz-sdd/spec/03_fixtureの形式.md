@@ -1,7 +1,7 @@
 # bitz-sdd の fixture の形式
 
 本書は、`bitz-sdd` の受入れに使う fixture の形と、それを実行する道具の契約を定める（ADR-091 の Decision 4）。
-fixture の期待値は、[01_共通契約.md](01_共通契約.md)、[02_note.md](02_note.md)、[04_journal.md](04_journal.md)、[05_spike.md](05_spike.md) と `schemas/` だけを根拠に決め、実装を読んで合わせない。
+fixture の期待値は、[01_共通契約.md](01_共通契約.md)、[02_note.md](02_note.md)、[04_journal.md](04_journal.md)、[05_spike.md](05_spike.md)、[06_ms.md](06_ms.md)、[07_plan.md](07_plan.md) と `schemas/` だけを根拠に決め、実装を読んで合わせない。
 
 ## 1. 置き場
 
@@ -103,7 +103,7 @@ tests/bitz-sdd/
   "result": {
     "schemaVersion": "1.0",
     "tool": "bitz-sdd",
-    "toolVersion": "0.5.0",
+    "toolVersion": "0.6.0",
     "operation": "lint",
     "status": "failed",
     "diagnostics": [
@@ -123,7 +123,7 @@ tests/bitz-sdd/
 比べ方:
 
 - `stdout: "json"` では、標準出力を JSON として読み、`operation` が `lint` なら `schemas/lint-result.schema.json` に、`report-stale` なら
-  `schemas/report-stale.schema.json` に合うことを確かめる。そのうえで、`diagnostics[]` の各要素から `message` を除いたものを、`result` と**完全に**比べる
+  `schemas/report-stale.schema.json` に、`report-overdue` なら `schemas/report-overdue.schema.json` に合うことを確かめる。そのうえで、`diagnostics[]` の各要素から `message` を除いたものを、`result` と**完全に**比べる
   （キーの過不足、配列の順序と件数を含む）。
 - `stdout: "text"` では、標準出力が空でないことだけを確かめる。文言は比べない。
 - `stdout: "empty"` では、標準出力が空であることを確かめる。

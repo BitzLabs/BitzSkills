@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "task-extension.schema.json",
+  "$comment": "TASK のフロントマターの、PLAN とリスクの帯に関わる x- のフィールド（spec/07_plan.md §5）。違反はすべて TASK-EXT-INVALID。ほかのキーは検査しない。$defs/rules はリスクの帯の定数の正本である",
+  "type": "object",
+  "properties": {
+    "x-plan": {
+      "type": "string",
+      "pattern": "^PLAN-[0-9]{3,}$",
+      "not": {
+        "pattern": "[\\n\\r]"
+      }
+    },
+    "x-phase": {
+      "type": "string",
+      "pattern": "^P[1-9][0-9]*$",
+      "not": {
+        "pattern": "[\\n\\r]"
+      }
+    },
+    "x-risk": {
+      "enum": [
+        "Q0",
+        "Q1",
+        "Q2",
+        "Q3"
+      ]
+    },
+    "x-risk-downgrade": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S",
+          "not": {
+            "pattern": "[\\n\\r]"
+          }
+        },
+        "approvedBy": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S",
+          "not": {
+            "pattern": "[\\n\\r]"
+          }
+        },
+        "approvalReference": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S",
+          "not": {
+            "pattern": "[\\n\\r]"
+          }
+        }
+      }
+    }
+  },
+  "dependentRequired": {
+    "x-plan": [
+      "x-phase"
+    ],
+    "x-phase": [
+      "x-plan"
+    ]
+  },
+  "$defs": {
+    "rules": {
+      "$comment": "リスクの帯の定数（spec/07_plan.md §6）。検証には使わない",
+      "const": {
+        "bandOrder": [
+          "Q0",
+          "Q1",
+          "Q2",
+          "Q3"
+        ],
+        "downgradeKeys": [
+          "reason",
+          "approvedBy",
+          "approvalReference"
+        ],
+        "taskIdPattern": "^TASK-[0-9]{3,}$"
+      }
+    }
+  }
+}

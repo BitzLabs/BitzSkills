@@ -1,4 +1,4 @@
-# bitz-sdd 0.5.0
+# bitz-sdd 0.6.0
 
 BitzSkills 2系の仕様計画と実装を支援する日本語スキルの試作版。1系とは別の実装である。
 計画の入口は `skills/sdd-plan/SKILL.md`、実装の入口は `skills/sdd-implement/SKILL.md`、
@@ -25,12 +25,14 @@ Core実行体は別途導入する。スキルの正本はリポジトリのSDD�
 0.4.0から、SDDの拡張（NOTE、MS、PLAN、JOURNAL、spike）の検査を行うCLI `bitz-sdd` を同梱する（ADR-091）。
 第1段（0.4.0）は、検討・調査の記録（NOTE、`.spec/notes/`）の検査と、ADRの承認の前の確認、ADRとTASKの大きさの目安、放置したNOTEの報告である。
 第2段（0.5.0）で、TASKごとの経過の記録（JOURNAL、`.spec/journal/<TASK-ID>.md`）の検査と、使い捨ての検証（spike、`sandbox/<名前>/`）の検査、放置したTASKの報告を加えた。
+第3段（0.6.0）で、マイルストーン（MS）と計画（PLAN、`.spec/plans/`）の静的な検査、TASKのリスクの帯（`x-risk`、`riskFloors`）の検査、期日を過ぎたMSの報告を加えた。
 CLIはCoreの公開のCLIとJSONの結果だけを使い（`bitz doctor`と`bitz check --full`）、Coreの内部APIに依存しない。
 Coreの仕様文書を書き換えず、Coreの結果を変えない。
 
 ```text
 bitz-sdd lint [--workspace <パス>] [--base <リビジョン>] [--format json|text]
 bitz-sdd report --stale [--workspace <パス>] [--note-days <日数>] [--task-days <日数>] [--now] [--format json|text]
+bitz-sdd report --overdue [--workspace <パス>] [--now] [--format json|text]
 ```
 
 - 規範は [`spec/`](spec/README.md)、機械が読む形は `schemas/` のJSON Schemaを正本とする。
@@ -40,7 +42,7 @@ bitz-sdd report --stale [--workspace <パス>] [--note-days <日数>] [--task-da
 - 拡張の版はCoreと別に管理し、タグは `bitz-sdd-v<版>` とする。ライセンスはMIT（`LICENSE`）。
 - 試験: 単体試験は `uv run --project plugins/bitz-sdd python -m unittest discover -s tests/bitz-sdd -p 'test_*.py'`、
   受入れの fixture は `uv run --no-project --with jsonschema==4.23.0 python tests/bitz-sdd/run_fixtures.py --jobs 6`（形の監査は同じく `validate_fixtures.py`）。
-- 0.4.0と0.5.0はCLIを足した版で、3つのスキルの本文は0.3.0から変えていない。`evals/skills/sdd/batches/` の測定条件は0.3.0で測った記録で、
+- 0.4.0〜0.6.0はCLIを足した版で、3つのスキルの本文は0.3.0から変えていない。`evals/skills/sdd/batches/` の測定条件は0.3.0で測った記録で、
   候補の版がplugin.jsonと一致しないので、0.4.0以降の下では起動しない（`evals/skills/sdd/batch.py`）。スキルを測り直すときは、新しい測定条件を今の版で作る。
 
 配布例のローカル検査:
