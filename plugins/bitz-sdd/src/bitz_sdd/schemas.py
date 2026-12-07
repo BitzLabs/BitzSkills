@@ -1,0 +1,162 @@
+"""スキーマの読み込みと、スキーマから読む規則の定数（spec/README、ADR-091 の Decision 1）。
+
+規則の定数（語彙、遷移、必須の節、字句の正規表現、添付の種類と上限、診断コードと重大度、設定の既定の値と上限）は
+ここでスキーマから読み、ほかのモジュールに別に持たない。
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from importlib import resources
+from importlib.resources.abc import Traversable
+from pathlib import Path
+from typing import Any
+
+import jsonschema
+from referencing import Registry, Resource
+
+NOTE_SCHEMA = "note-frontmatter.schema.json"
+CONFIG_SCHEMA = "config.schema.json"
+LINT_SCHEMA = "lint-result.schema.json"
+REPORT_SCHEMA = "report-stale.schema.json"
+SCHEMA_FILES = (NOTE_SCHEMA, CONFIG_SCHEMA, LINT_SCHEMA, REPORT_SCHEMA)
+
+
+def default_schema_dir() -> Traversable:
+    """スキーマのディレクトリを返す。
+
+    wheel ではビルドの設定で同梱した `bitz_sdd/schemas/` を読む。開発の実行（`uv run --project plugins/bitz-sdd`）の
+    編集可能な導入ではパッケージの中に同梱されないので、`plugins/bitz-sdd/schemas/`（同じ実体）を読む。
+    """
+    packaged = resources.files("bitz_sdd").joinpath("schemas")
+    if packaged.joinpath(NOTE_SCHEMA).is_file():
+        return packaged
+    source = Path(__file__).resolve().parents[2] / "schemas"
+    if (source / NOTE_SCHEMA).is_file():
+        return source
+    raise FileNotFoundError("bitz-sdd のスキーマが見つからない（bitz_sdd/schemas/ も plugins/bitz-sdd/schemas/ もない）")
+
+
+def _defaults(schema: dict[str, Any]) -> dict[str, Any]:
+    """スキーマの properties の default を、入れ子のまま集める。"""
+    result: dict[str, Any] = {}
+    for key, sub in schema.get("properties", {}).items():
+        if not isinstance(sub, dict):
+            continue
+        if "default" in sub:
+            result[key] = sub["default"]
+        else:
+            nested = _defaults(sub)
+            if nested:
+                result[key] = nested
+    return result
+
+
+def _unanchored(pattern: str) -> str:
+    """`^...$` の形の字句の正規表現から、先頭の `^` と末尾の `$` を除く（文字列の先頭からの一致に使う）。"""
+    if pattern.startswith("^"):
+        pattern = pattern[1:]
+    if pattern.endswith("$") and not pattern.endswith("\\$"):
+        pattern = pattern[:-1]
+    return pattern
+
+
+class Schemas:
+    """4つのスキーマと、そこから読んだ規則の定数。"""
+
+    def __init__(self, documents: dict[str, dict[str, Any]]):
+        self.documents = documents
+        self.note = documents[NOTE_SCHEMA]
+        self.config = documents[CONFIG_SCHEMA]
+        self.lint = documents[LINT_SCHEMA]
+        self.report = documents[REPORT_SCHEMA]
+        registry = Registry().with_resources(
+            [(name, Resource.from_contents(document)) for name, document in documents.items()]
+        )
+        validator = jsonschema.Draft202012Validator
+        self.note_validator = validator(self.note, registry=registry)
+        self.note_id_array_validator = validator({"$ref": f"{NOTE_SCHEMA}#/$defs/noteIdArray"}, registry=registry)
+        self.config_validator = validator(self.config, registry=registry)
+        self.lint_validator = validator(self.lint, registry=registry)
+        self.report_validator = validator(self.report, registry=registry)
+
+        rules = self.note["$defs"]["rules"]["const"]
+        self.rules = rules
+        self.note_statuses: list[str] = list(self.note["properties"]["status"]["enum"])
+        self.note_kinds: list[str] = list(self.note["properties"]["kind"]["enum"])
+        self.note_id_re = re.compile(self.note["$defs"]["noteId"]["pattern"])
+        self.core_id_re = re.compile(self.note["$defs"]["coreId"]["pattern"])
+
+        self.note_file_re = re.compile(rules["noteFilePattern"])
+        self.attachment_dir_re = re.compile(rules["attachmentDirPattern"])
+        # note の ID は、ファイル名の先頭の、添付のディレクトリの名前の形に合う部分（数字の並び全体）とする（02 §2）
+        self.note_id_prefix_re = re.compile(_unanchored(rules["attachmentDirPattern"]))
+        self.document_max_bytes: int = rules["documentMaxBytes"]
+        self.frontmatter_max_bytes: int = rules["frontmatterMaxBytes"]
+        self.blank_line_re = re.compile(rules["blankLinePattern"])
+        self.fence_re = re.compile(rules["fencePattern"])
+        self.fence_close_template: str = rules["fenceClosePattern"]
+        self.heading_re = re.compile(rules["headingPattern"])
+        self.tag_line_re = re.compile(rules["tagLinePattern"])
+        self.link_re = re.compile(rules["linkPattern"])
+        self.link_skip_scheme_re = re.compile(rules["linkSkipSchemePattern"])
+        self.transitions: dict[str, list[str]] = rules["transitions"]
+        self.required_sections: dict[str, Any] = rules["requiredSections"]
+        fact = rules["factEvidence"]
+        self.fact_kind_re = re.compile(fact["kindPattern"])
+        self.fact_kinds: dict[str, dict[str, Any]] = {}
+        for kind, spec in fact["kinds"].items():
+            compiled: dict[str, Any] = {"patterns": [re.compile(p) for p in spec.get("patterns", [])]}
+            token = spec.get("pathToken")
+            if token is not None:
+                compiled["pathToken"] = {
+                    "separator": re.compile(token["separator"]),
+                    "mustContain": token["mustContain"],
+                    "mustNotContain": token["mustNotContain"],
+                }
+            self.fact_kinds[kind] = compiled
+        attachments = rules["attachments"]
+        self.attachment_extensions: list[str] = list(attachments["extensions"])
+        self.attachment_file_max_bytes: int = attachments["fileMaxBytes"]
+        self.attachment_total_max_bytes: int = attachments["totalMaxBytes"]
+        self.adr_terminal_statuses: list[str] = list(rules["adrTerminalStatuses"])
+        accept = rules["adrAcceptTags"]
+        self.adr_accept_required_tags: list[str] = list(accept["required"])
+        self.adr_accept_rejected_tag: str = accept["rejected"]
+        self.adr_accept_rejected_note_kinds: list[str] = list(accept["rejectedNoteKinds"])
+
+        self.severity_by_code: dict[str, str] = self.lint["$defs"]["severityByCode"]["const"]
+        self.config_defaults: dict[str, Any] = _defaults(self.config)
+        self.config_max_bytes: int = self.config["$defs"]["limits"]["const"]["maxBytes"]
+
+        self._fence_close_cache: dict[tuple[str, int], re.Pattern[str]] = {}
+
+    @classmethod
+    def load(cls, directory: Traversable | Path | None = None) -> Schemas:
+        base = default_schema_dir() if directory is None else directory
+        documents = {name: json.loads(base.joinpath(name).read_text(encoding="utf-8")) for name in SCHEMA_FILES}
+        return cls(documents)
+
+    def fence_close_re(self, char: str, count: int) -> re.Pattern[str]:
+        """フェンスを閉じる行の正規表現（fenceClosePattern の {c} を開いた文字に、{n} を開いた数に置き換える。02 §6.1）。"""
+        key = (char, count)
+        compiled = self._fence_close_cache.get(key)
+        if compiled is None:
+            pattern = self.fence_close_template.replace("{c}", re.escape(char)).replace("{n}", str(count))
+            compiled = re.compile(pattern)
+            self._fence_close_cache[key] = compiled
+        return compiled
+
+    def severity(self, code: str) -> str:
+        return self.severity_by_code[code]
+
+
+_DEFAULT: Schemas | None = None
+
+
+def default_schemas() -> Schemas:
+    global _DEFAULT
+    if _DEFAULT is None:
+        _DEFAULT = Schemas.load()
+    return _DEFAULT

@@ -1,0 +1,273 @@
+"""規則の定数をスキーマから読み、別に持たないこと（spec/README、ADR-091 の Decision 1）と、版の一致の単体試験。"""
+
+from __future__ import annotations
+
+import json
+import re
+import shutil
+import tempfile
+import tomllib
+import unittest
+from pathlib import Path
+from typing import Any, Callable
+
+import bitz_sdd
+from bitz_sdd import core
+from bitz_sdd.notes import schema_violations
+from bitz_sdd.schemas import SCHEMA_FILES, Schemas, default_schema_dir
+
+from sddtestlib import PLUGIN, SCHEMA_DIR, TempWorkspace, codes, lint_json, make_fake_core, note_text
+
+SOURCE = PLUGIN / "src" / "bitz_sdd"
+NOTE = ".spec/notes/NOTE-001.md"
+
+
+def modified_schemas(change: Callable[[dict[str, dict[str, Any]]], None]) -> tuple[Schemas, Path]:
+    """スキーマの写しを一時ディレクトリに作り、change で書き換えて読む。"""
+    directory = Path(tempfile.mkdtemp(prefix="bitz-sdd-schemas-"))
+    documents = {name: json.loads((SCHEMA_DIR / name).read_text(encoding="utf-8")) for name in SCHEMA_FILES}
+    change(documents)
+    for name, document in documents.items():
+        (directory / name).write_text(json.dumps(document, ensure_ascii=False), encoding="utf-8")
+    return Schemas.load(directory), directory
+
+
+def rules(documents: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    return documents["note-frontmatter.schema.json"]["$defs"]["rules"]["const"]
+
+
+class SchemaLocation(unittest.TestCase):
+    def test_development_run_reads_the_single_schema_directory(self) -> None:
+        directory = Path(str(default_schema_dir()))
+        self.assertEqual(directory.resolve(), SCHEMA_DIR.resolve())
+
+    def test_no_copied_schema_files_in_source(self) -> None:
+        self.assertEqual(sorted(p.name for p in SOURCE.rglob("*.json")), [])
+
+
+class Versions(unittest.TestCase):
+    def test_versions_agree(self) -> None:
+        pyproject = tomllib.loads((PLUGIN / "pyproject.toml").read_text(encoding="utf-8"))
+        plugin = json.loads((PLUGIN / "plugin.json").read_text(encoding="utf-8"))
+        compatibility = json.loads((PLUGIN / "core-compatibility.json").read_text(encoding="utf-8"))
+        self.assertEqual(bitz_sdd.__version__, "0.4.0")
+        self.assertEqual(pyproject["project"]["version"], bitz_sdd.__version__)
+        self.assertEqual(plugin["version"], bitz_sdd.__version__)
+        self.assertEqual(compatibility["pluginVersion"], bitz_sdd.__version__)
+        self.assertEqual(compatibility["coreApi"], core.REQUIRED_CORE_API)
+        self.assertEqual(
+            sorted(pyproject["project"]["dependencies"]),
+            ["jsonschema==4.23.0", "ruamel.yaml==0.19.1"],
+        )
+
+
+class NoDuplicatedConstants(unittest.TestCase):
+    """規則の定数の値が、実装のソースに書かれていないこと。"""
+
+    def test_source_does_not_spell_rule_constants(self) -> None:
+        loaded = Schemas.load()
+        literals = [
+            str(loaded.document_max_bytes),
+            str(loaded.frontmatter_max_bytes),
+            str(loaded.attachment_file_max_bytes),
+            str(loaded.attachment_total_max_bytes),
+            str(loaded.config_max_bytes),
+            "1 << 20",
+            "1024 * 1024",
+            "NOTE-[0-9]",
+            "#{1,6}",
+            "{3,}",
+            "[ \\t]",
+        ]
+        words = [
+            "問いと背景",
+            "検討の内容",
+            "推奨と未解決の点",
+            "選択肢と評価",
+            "結論",
+            "出典",
+            "現状の構成",
+            "反映の案",
+            "検証の目的",
+            "論点",
+            "実測",
+            "コード",
+            "OPTION",
+            "DECISION",
+            "RATIONALE",
+            "REJECTED",
+            "superseded",
+            "rejected",
+            "investigation",
+            "architecture",
+            "20000",
+            "5000",
+            "3000",
+            "600",
+            "120",
+            "80",
+            "60",
+            *loaded.attachment_extensions,
+        ]
+        quoted = [f'"{word}"' for word in words] + [f"'{word}'" for word in words]
+        # 診断コードと重大度の対応（"NOTE-SIZE": "warning" の形）
+        severity_pair = re.compile(r"[\"'][A-Z]+(?:-[A-Z]+)+[\"']\s*:\s*[\"'](?:error|warning|info)[\"']")
+        for file in sorted(SOURCE.glob("*.py")):
+            text = file.read_text(encoding="utf-8")
+            # 説明（docstring と注釈）は除いて、コードの部分だけを見る
+            code = re.sub(r'"""[\s\S]*?"""', "", text)
+            code = "\n".join(line.split("  #")[0] for line in code.splitlines() if not line.lstrip().startswith("#"))
+            self.assertIsNone(severity_pair.search(code), file.name)
+            # schemas.py はスキーマのキーの名前（"rejected" など）で値を読むので、語の検査から除く
+            for literal in literals + (quoted if file.name != "schemas.py" else []):
+                with self.subTest(file=file.name, literal=literal):
+                    self.assertNotIn(literal, code)
+
+
+class BehaviourFollowsSchema(unittest.TestCase):
+    """スキーマの値を変えた写しを使うと、挙動が変わる。"""
+
+    def setUp(self) -> None:
+        self.ws = TempWorkspace()
+        self.fake = make_fake_core(self.ws.tmp)
+        self.dirs: list[Path] = []
+
+    def tearDown(self) -> None:
+        self.ws.cleanup()
+        for directory in self.dirs:
+            shutil.rmtree(directory, ignore_errors=True)
+
+    def lint_with(self, change: Callable[[dict[str, dict[str, Any]]], None] | None) -> list[tuple[str, str | None, int | None]]:
+        schemas = None
+        if change is not None:
+            schemas, directory = modified_schemas(change)
+            self.dirs.append(directory)
+        _, result = lint_json(self.ws.root, self.fake, schemas)
+        return codes(result)
+
+    def test_severity_by_code(self) -> None:
+        self.ws.write(NOTE, note_text())
+
+        def change(documents: dict[str, dict[str, Any]]) -> None:
+            documents["lint-result.schema.json"]["$defs"]["severityByCode"]["const"]["DOC-ORPHAN"] = "error"
+
+        schemas, directory = modified_schemas(change)
+        self.dirs.append(directory)
+        code, result = lint_json(self.ws.root, self.fake)
+        self.assertEqual((code, result["status"]), (0, "passed"))
+        code, result = lint_json(self.ws.root, self.fake, schemas)
+        self.assertEqual((code, result["status"]), (1, "failed"))
+        self.assertEqual(result["diagnostics"][0]["severity"], "error")
+
+    def test_config_default(self) -> None:
+        self.ws.write(NOTE, note_text())
+
+        def change(documents: dict[str, dict[str, Any]]) -> None:
+            documents["config.schema.json"]["properties"]["sizeGuidelines"]["properties"]["note"]["properties"]["lines"]["default"] = "5"
+
+        self.assertNotIn(("NOTE-SIZE", NOTE, None), self.lint_with(None))
+        self.assertIn(("NOTE-SIZE", NOTE, None), self.lint_with(change))
+
+    def test_attachment_extensions(self) -> None:
+        self.ws.write(NOTE, note_text(extra_body="NOTE-001/a.json\n"))
+        self.ws.write(".spec/notes/NOTE-001/a.json", b"{}")
+
+        def change(documents: dict[str, dict[str, Any]]) -> None:
+            rules(documents)["attachments"]["extensions"].remove(".json")
+
+        self.assertNotIn(("NOTE-ATTACH-TYPE", ".spec/notes/NOTE-001/a.json", None), self.lint_with(None))
+        self.assertIn(("NOTE-ATTACH-TYPE", ".spec/notes/NOTE-001/a.json", None), self.lint_with(change))
+
+    def test_required_sections(self) -> None:
+        self.ws.write(NOTE, note_text())
+
+        def change(documents: dict[str, dict[str, Any]]) -> None:
+            rules(documents)["requiredSections"]["all"]["names"].append("追加の節")
+
+        self.assertNotIn(("NOTE-SECTIONS", NOTE, None), self.lint_with(None))
+        self.assertIn(("NOTE-SECTIONS", NOTE, None), self.lint_with(change))
+
+    def test_x_diagnostic_mapping(self) -> None:
+        self.ws.write(NOTE, note_text(question='""'))
+
+        def change(documents: dict[str, dict[str, Any]]) -> None:
+            documents["note-frontmatter.schema.json"]["properties"]["question"]["x-diagnostic"] = "NOTE-ABANDONED"
+
+        self.assertIn(("NOTE-QUESTION", NOTE, None), self.lint_with(None))
+        changed = self.lint_with(change)
+        self.assertIn(("NOTE-ABANDONED", NOTE, None), changed)
+        self.assertNotIn(("NOTE-QUESTION", NOTE, None), changed)
+
+    def test_note_file_pattern(self) -> None:
+        self.ws.write(NOTE, note_text())
+
+        def change(documents: dict[str, dict[str, Any]]) -> None:
+            rules(documents)["noteFilePattern"] = "^NOTE-[0-9]{3,}(-.+)?\\.markdown$"
+
+        self.assertNotIn(("NOTE-FILE-UNKNOWN", NOTE, None), self.lint_with(None))
+        self.assertIn(("NOTE-FILE-UNKNOWN", NOTE, None), self.lint_with(change))
+
+    def test_fact_evidence_kinds(self) -> None:
+        self.ws.write(NOTE, note_text(extra_body="- [FACT] 観察: a/b\n"))
+
+        def change(documents: dict[str, dict[str, Any]]) -> None:
+            evidence = rules(documents)["factEvidence"]
+            evidence["kindPattern"] = "^(実測|コード|出典|観察)[:：]"
+            evidence["kinds"]["観察"] = evidence["kinds"]["実測"]
+
+        self.assertIn(("NOTE-FACT-EVIDENCE", NOTE, 30), self.lint_with(None))
+        self.assertNotIn(("NOTE-FACT-EVIDENCE", NOTE, 30), self.lint_with(change))
+
+    def test_transitions(self) -> None:
+        self.ws.git("init", "-q")
+        self.ws.write(NOTE, note_text(status="concluded", extra_frontmatter="no_decision_reason: 決めない\n", extra_body="\n## 結論\n\n結論。\n"))
+        self.ws.commit_all("base")
+        self.ws.write(NOTE, note_text(status="open"))
+
+        def change(documents: dict[str, dict[str, Any]]) -> None:
+            rules(documents)["transitions"]["concluded"].append("open")
+
+        self.assertIn(("NOTE-TRANSITION", NOTE, None), self.lint_with(None))
+        self.assertNotIn(("NOTE-TRANSITION", NOTE, None), self.lint_with(change))
+
+
+class SchemaViolationCodes(unittest.TestCase):
+    """違反を出したキーワードを直接持つサブスキーマの x-diagnostic で、診断コードを決める（02 §4.1）。"""
+
+    BASE = {"id": "NOTE-001", "title": "t", "status": "open", "kind": "discussion", "question": "q"}
+
+    def codes_for(self, **changes: Any) -> list[str]:
+        frontmatter = dict(self.BASE)
+        for key, value in changes.items():
+            if value is None:
+                frontmatter.pop(key, None)
+            else:
+                frontmatter[key] = value
+        return sorted(schema_violations(Schemas.load(), frontmatter))
+
+    def test_codes(self) -> None:
+        self.assertEqual(self.codes_for(), [])
+        self.assertEqual(self.codes_for(question="x" * 201), ["NOTE-QUESTION"])
+        self.assertEqual(self.codes_for(question="x" * 200), [])
+        self.assertEqual(self.codes_for(question="　"), ["NOTE-QUESTION"])
+        self.assertEqual(self.codes_for(question="a\n"), ["NOTE-QUESTION"])
+        self.assertEqual(self.codes_for(question=["a"]), ["NOTE-QUESTION"])
+        self.assertEqual(self.codes_for(question=None), ["NOTE-SCHEMA"])
+        self.assertEqual(self.codes_for(status="abandoned"), ["NOTE-ABANDONED"])
+        self.assertEqual(self.codes_for(status="abandoned", abandoned_reason=""), ["NOTE-SCHEMA"])
+        self.assertEqual(self.codes_for(status="abandoned", abandoned_reason="理由"), [])
+        self.assertEqual(self.codes_for(kind="spike"), ["NOTE-SCHEMA"])
+        self.assertEqual(self.codes_for(status="abandoned", question=""), ["NOTE-ABANDONED", "NOTE-QUESTION"])
+        self.assertEqual(self.codes_for(unknown="x"), ["NOTE-SCHEMA"])
+        self.assertEqual(self.codes_for(**{"x-any": {"a": ["b"]}}), [])
+        self.assertEqual(self.codes_for(relations={"related": ["NOTE-001", "TASK-001", "X-001"]}), ["NOTE-SCHEMA"])
+        self.assertEqual(self.codes_for(relations={"follows": ["NOTE-001", "NOTE-001"]}), ["NOTE-SCHEMA"])
+        # $ は末尾の改行の前で一致させない（01 §10）
+        self.assertEqual(self.codes_for(id="NOTE-001\n"), ["NOTE-SCHEMA"])
+        self.assertEqual(self.codes_for(id="NOTE-01"), ["NOTE-SCHEMA"])
+        self.assertEqual(self.codes_for(title="x" * 120), [])
+        self.assertEqual(self.codes_for(title="x" * 121), ["NOTE-SCHEMA"])
+
+
+if __name__ == "__main__":
+    unittest.main()
