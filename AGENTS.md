@@ -9,10 +9,12 @@ SPECの状態遷移やSDDフローなどの規範は該当する仕様書・ADR�
 ## リポジトリの役割
 
 BitzSkills 2 系の開発リポジトリ。Core 1.0（CLI `bitz`: doctor / context / check / verify、
-要件記述言語 EARS-AI）を、ADR と適合 fixture で仕様を先に固めてから実装している。
+要件記述言語 EARS-AI）を、ADR と適合 fixture で仕様を先に固めてから実装し、2026-12-07 に `v1.0.0` として
+GitHub Release で公開した（ADR-090）。PyPI には登録していない（PyPI の `bitz` は別のプロジェクト）。
 あわせて、Core を使うスキル（SDD、品質管理）の試作と、その評価を進めている。
 
 - Core の計画: `docs/04.提案資料/12_Core-1.0実装計画.md`
+- Core の変更の記録と公開の手順: `plugins/bitz-core/CHANGELOG.md`、`plugins/bitz-core/README.md`
 - スキルの計画と進捗: `docs/04.提案資料/31_スキル統合残件の開発計画と進捗.md`
 - 現在の論点と、1.0 と 1.1 の振り分け: `docs/04.提案資料/34_Coreと評価処理の現状整理と今後の方向性.md`
 - 決定記録: `docs/02.設計書/10_決定記録/ADR-*.md`
@@ -26,6 +28,7 @@ BitzSkills 2 系の開発リポジトリ。Core 1.0（CLI `bitz`: doctor / conte
 ```
 docs/                # 検討資料・設計書・詳細設計・提案資料（規範の正）
 fixtures/            # 適合 fixture と参照適合 harness（Core に依存しない。ADR-049）
+fixtures/performance/ # 性能のデータセット、計画、受入済みのベースライン（CI では測らない）
 plugins/bitz-core/   # Core 1.0 の実装（uv project、CPython 3.12 以上）
 plugins/bitz-sdd/    # SDD のスキル（試作版）
 plugins/bitz-quality/ # 品質管理のスキル（試作版）
@@ -52,6 +55,9 @@ evals/skills/        # スキルの評価の実行器、ケース、契約、結
   `docs/02.設計書/03_SDDフロー.md`に従い、変更と同じ作業で先に`draft`または`outdated`へ戻す。
   戻した状態は、再承認の前にコミットする（ADR-072）
 - ADR の`proposed`から`accepted`への変更。起票は`proposed`で行い、利用者の承認を得てから変える
+- 版のタグの作成と push、GitHub Release の作成と変更。タグは Gate C を採り直したコミットに付け、
+  公開物はそのコミットから作る（ADR-090、`plugins/bitz-core/README.md`のリリースの手順）
+- `gate-c-minimum.yml`などの手動で起動するワークフローの起動
 
 ### Git操作の承認
 
@@ -78,6 +84,11 @@ evals/skills/        # スキルの評価の実行器、ケース、契約、結
 | Core の単体試験 | `uv run --project plugins/bitz-core python tests/bitz-core/run_test_files.py tests/bitz-core/test_*.py` |
 | Gate A 認定 | `uv run fixtures/certify_gate_a.py`（clean tree 必須） |
 | Gate B 認定 | `uv run tests/bitz-core/certify_gate_b.py --step N`（clean tree 必須） |
+| Gate C の証拠（基準） | `uv run tests/bitz-core/certify_gate_c.py run --role reference --environment-id core-1-linux-wsl2-ryzen-9-9900x --python 3.12 --output <path>`（基準環境の機械だけ。clean tree 必須） |
+| Gate C の証拠（下限） | `.github/workflows/gate-c-minimum.yml`を対象のコミットで手動で起動し、成果物を取得する |
+| Gate C の集約 | `uv run tests/bitz-core/certify_gate_c.py collect --input <minimum> --input <reference> --commit <sha>` |
+| 性能の測定 | `uv run fixtures/performance/run_benchmarks.py run --output <path>`（基準環境の機械だけ。先に`probe`で環境を確かめる。clean tree 必須） |
+| 性能のベースラインの監査 | `uv run fixtures/validate_benchmarks.py` |
 | スキルの評価契約の監査 | `uv run evals/skills/validate.py audit` |
 | スキルの単体試験 | `PYTHONPATH="$PWD/plugins/bitz-core/src" uv run --project plugins/bitz-core --with jsonschema==4.23.0 python -m unittest discover -s tests/skills -p 'test_*.py'` |
 
@@ -93,6 +104,10 @@ evals/skills/        # スキルの評価の実行器、ケース、契約、結
 - fixture の監査と Gate の認定は数分かかる。既定の制限時間で打ち切られる環境では、制限時間を延ばすか、
   バックグラウンドで実行する。出力を`tail`などへパイプすると終了コードを取れないので、終了コードは別に確かめる
 - 対象環境は Linux / macOS、CPython 3.12 以上（ADR-053 / ADR-055）
+- 性能の測定と Gate C の証拠は CI で採らない。基準環境は`fixtures/performance/environments/core-1-reference.json`の機械
+  （WSL2、AMD Ryzen 9 9900X）で、`run_benchmarks.py probe`が`comparable`を返す場合だけ使う
+- 複合ワークスペースの規則や閉包の求め方を変えたら、性能のデータセットがその規則の下で`passed`になるかを基準環境で確かめる
+  （ADR-073 の後に性能のデータセットが`failed`になり、ADR-089 で作り直した）
 
 ## 使い捨ての検証
 
@@ -160,4 +175,7 @@ fixture に現れない挙動を、実際の Git リポジトリで確かめる�
 - **PR の統合は rebase merge**。squash merge は上の規則を崩すため使わない。
   ただし、他のブランチの作業を取り込んだ長いブランチなど、push済みの履歴を書き換えずに rebase できない PR は、
   マージコミットで統合してよい
+- **コミットの ID を成果物へ記録する PR はマージコミットで統合する**。性能のベースラインのように、記録したコミットが
+  `main`の祖先であることを検査が求める成果物は、rebase merge でコミットの ID が変わると検査が通らなくなる
+  （2026-12-07、利用者の決定。PR #459）
 - **1 PR = 1 関心事**。PR 本文には目的・変更点・検証結果（上記コマンドの実出力）を含める
