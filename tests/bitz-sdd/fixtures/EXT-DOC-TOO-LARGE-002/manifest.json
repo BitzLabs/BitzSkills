@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-DOC-TOO-LARGE-002",
+  "description": "ちょうど 1 MiB の note は大きさの上限に当たらず、次の段（フロントマターがない）で EXT-YAML-INVALID になる",
+  "covers": [
+    "EXT-DOC-TOO-LARGE",
+    "EXT-YAML-INVALID"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "generate": [
+        {
+          "path": ".spec/notes/NOTE-001.md",
+          "bytes": 1048576
+        }
+      ]
+    }
+  ]
+}

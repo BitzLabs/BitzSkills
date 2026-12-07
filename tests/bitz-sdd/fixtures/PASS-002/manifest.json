@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PASS-002",
+  "description": "全種類の note、添付、根拠のある [FACT]、蒸留先の ADR、TASK、妥当な設定がそろった作業ツリーは、診断なしで passed になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "NOTE-SECTIONS-002",
+  "description": "条件を満たす同じ名前の節が1つあればよく、閉じの # の並び、3つの空白の字下げ、H3 の節、順序の違い、OPTION のない architecture の選択肢と評価は通る",
+  "covers": [
+    "NOTE-SECTIONS"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

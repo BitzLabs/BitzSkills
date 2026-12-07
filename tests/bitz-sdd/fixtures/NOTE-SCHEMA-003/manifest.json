@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "NOTE-SCHEMA-003",
+  "description": "H1 の前の空行（空白とタブだけの行を含む）、コードブロックの中の # の行、120字の title、任意のフィールド、x- の入れ子は NOTE-SCHEMA にならない",
+  "covers": [
+    "NOTE-SCHEMA"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

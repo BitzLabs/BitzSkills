@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-BASE-UNAVAILABLE-005",
+  "description": "Git の外で --base を指定しなければ、基準版を空とし、診断を出さない（archived の note は作成、accepted の ADR は承認する ADR）",
+  "covers": [
+    "EXT-BASE-UNAVAILABLE",
+    "NOTE-TRANSITION",
+    "ADR-ACCEPT-TAGS"
+  ],
+  "git": false,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

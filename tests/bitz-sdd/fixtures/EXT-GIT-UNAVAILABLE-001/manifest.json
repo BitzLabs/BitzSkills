@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-GIT-UNAVAILABLE-001",
+  "description": "report --stale を Git のリポジトリの外で実行すると EXT-GIT-UNAVAILABLE の error で、noteDays は既定の60になる",
+  "covers": [
+    "EXT-GIT-UNAVAILABLE"
+  ],
+  "git": false,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "report",
+    "--stale",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-CORE-CHECK-FAILED-001",
+  "description": "Core の check が failed なら EXT-CORE-CHECK-FAILED を返し、Core の文書を読む規則（と一部の規則の Core の部分）は行わず、ほかの規則は行う",
+  "covers": [
+    "EXT-CORE-CHECK-FAILED",
+    "DOC-ORPHAN",
+    "NOTE-REF-MISSING",
+    "EXT-RELATED-MISSING",
+    "NOTE-CONCLUDED",
+    "NOTE-ARCHIVED",
+    "NOTE-ARCHIVE-READY",
+    "ADR-ACCEPT-TAGS",
+    "ADR-DERIVED-FROM-INVALID",
+    "TASK-SIZE",
+    "LINK-BROKEN"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

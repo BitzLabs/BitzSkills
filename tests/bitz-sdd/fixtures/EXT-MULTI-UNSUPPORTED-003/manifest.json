@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-MULTI-UNSUPPORTED-003",
+  "description": "ワークスペースとリポジトリのルートの設定の両方が multiWorkspace を持てば、ワークスペースの設定のパスで1件返す",
+  "covers": [
+    "EXT-MULTI-UNSUPPORTED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": "sub",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

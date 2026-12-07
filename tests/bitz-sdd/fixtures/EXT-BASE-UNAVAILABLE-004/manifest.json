@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-BASE-UNAVAILABLE-004",
+  "description": "--base HEAD~1 を指定すると、HEAD ではなくそのコミットを基準版として遷移を検査する",
+  "covers": [
+    "EXT-BASE-UNAVAILABLE",
+    "NOTE-TRANSITION"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--base",
+    "HEAD~1",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "head",
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    }
+  ]
+}

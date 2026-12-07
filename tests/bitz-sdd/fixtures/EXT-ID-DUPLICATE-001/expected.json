@@ -1,0 +1,49 @@
+{
+  "exitCode": 1,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.4.0",
+    "operation": "lint",
+    "status": "failed",
+    "diagnostics": [
+      {
+        "code": "EXT-ID-DUPLICATE",
+        "severity": "error",
+        "path": ".spec/notes/NOTE-001-a.md",
+        "line": null
+      },
+      {
+        "code": "EXT-ID-DUPLICATE",
+        "severity": "error",
+        "path": ".spec/notes/NOTE-001-b.md",
+        "line": null
+      },
+      {
+        "code": "NOTE-SECTIONS",
+        "severity": "error",
+        "path": ".spec/notes/NOTE-001-b.md",
+        "line": null
+      },
+      {
+        "code": "EXT-ID-DUPLICATE",
+        "severity": "error",
+        "path": ".spec/notes/NOTE-002-x.md",
+        "line": null
+      },
+      {
+        "code": "EXT-YAML-INVALID",
+        "severity": "error",
+        "path": ".spec/notes/NOTE-002-x.md",
+        "line": null
+      },
+      {
+        "code": "EXT-ID-DUPLICATE",
+        "severity": "error",
+        "path": ".spec/notes/NOTE-002.md",
+        "line": null
+      }
+    ]
+  }
+}

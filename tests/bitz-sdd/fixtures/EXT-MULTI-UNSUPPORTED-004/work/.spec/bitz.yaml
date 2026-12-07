@@ -1,0 +1,9 @@
+﻿multiWorkspace:
+  members:
+    - id: web
+      path: web
+schemaVersion: "1.0"
+language: ja
+earsAi: "1.0"
+workspace:
+  id: root

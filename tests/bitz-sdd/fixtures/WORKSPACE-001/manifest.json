@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "id": "WORKSPACE-001",
+  "description": "--workspace の相対パスのワークスペースを検査し、パスはそのワークスペースのルートからの相対で返す",
+  "covers": [
+    "NOTE-SECTIONS"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--workspace",
+    "proj",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

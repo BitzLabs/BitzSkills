@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "TASK-SIZE-003",
+  "description": "設定の task.lines: 12 を使い、13行の TASK は TASK-SIZE、12行の TASK はならない",
+  "covers": [
+    "TASK-SIZE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

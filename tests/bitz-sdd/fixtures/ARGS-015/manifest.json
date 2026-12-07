@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "1.0",
+  "id": "ARGS-015",
+  "description": "ワークスペースのない場所でも、引数の誤り（--format の値）を先に判定し、EXT-WORKSPACE-MISSING にならないで、標準出力に何も書かず、終了コード4になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "yaml"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

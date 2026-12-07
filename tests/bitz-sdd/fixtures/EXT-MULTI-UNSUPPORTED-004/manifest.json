@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-MULTI-UNSUPPORTED-004",
+  "description": ".spec/bitz.yaml の先頭の BOM を除いて読むので、BOM の直後の multiWorkspace のキーを見つける",
+  "covers": [
+    "EXT-MULTI-UNSUPPORTED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

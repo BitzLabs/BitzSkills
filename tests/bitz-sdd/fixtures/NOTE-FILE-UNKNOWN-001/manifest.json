@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "1.0",
+  "id": "NOTE-FILE-UNKNOWN-001",
+  "description": ".spec/notes/ の直下の、note でも添付のディレクトリでもないエントリ（シンボリックリンクを含む）は NOTE-FILE-UNKNOWN で、note として数えない",
+  "covers": [
+    "NOTE-FILE-UNKNOWN",
+    "NOTE-REF-MISSING"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "symlinks": [
+        {
+          "path": ".spec/notes/NOTE-006.md",
+          "target": "NOTE-001.md"
+        },
+        {
+          "path": ".spec/notes/NOTE-007",
+          "target": "NOTE-001"
+        }
+      ]
+    }
+  ]
+}

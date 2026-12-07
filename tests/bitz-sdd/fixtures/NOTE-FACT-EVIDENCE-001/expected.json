@@ -1,0 +1,67 @@
+{
+  "exitCode": 1,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.4.0",
+    "operation": "lint",
+    "status": "failed",
+    "diagnostics": [
+      {
+        "code": "NOTE-FACT-EVIDENCE",
+        "severity": "warning",
+        "path": ".spec/notes/NOTE-001.md",
+        "line": 17
+      },
+      {
+        "code": "NOTE-FACT-EVIDENCE",
+        "severity": "warning",
+        "path": ".spec/notes/NOTE-001.md",
+        "line": 18
+      },
+      {
+        "code": "NOTE-FACT-EVIDENCE",
+        "severity": "warning",
+        "path": ".spec/notes/NOTE-001.md",
+        "line": 19
+      },
+      {
+        "code": "NOTE-FACT-EVIDENCE",
+        "severity": "warning",
+        "path": ".spec/notes/NOTE-001.md",
+        "line": 20
+      },
+      {
+        "code": "NOTE-FACT-EVIDENCE",
+        "severity": "warning",
+        "path": ".spec/notes/NOTE-001.md",
+        "line": 21
+      },
+      {
+        "code": "NOTE-FACT-EVIDENCE",
+        "severity": "warning",
+        "path": ".spec/notes/NOTE-001.md",
+        "line": 22
+      },
+      {
+        "code": "NOTE-FACT-EVIDENCE",
+        "severity": "warning",
+        "path": ".spec/notes/NOTE-001.md",
+        "line": 23
+      },
+      {
+        "code": "NOTE-SCHEMA",
+        "severity": "error",
+        "path": ".spec/notes/NOTE-002.md",
+        "line": null
+      },
+      {
+        "code": "NOTE-FACT-EVIDENCE",
+        "severity": "warning",
+        "path": ".spec/notes/NOTE-002.md",
+        "line": 18
+      }
+    ]
+  }
+}

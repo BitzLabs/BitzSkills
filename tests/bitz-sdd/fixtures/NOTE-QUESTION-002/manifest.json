@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "NOTE-QUESTION-002",
+  "description": "question がちょうど200字、前後に空白のある文は NOTE-QUESTION にならない",
+  "covers": [
+    "NOTE-QUESTION"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

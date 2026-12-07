@@ -1,0 +1,43 @@
+{
+  "exitCode": 1,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.4.0",
+    "operation": "lint",
+    "status": "failed",
+    "diagnostics": [
+      {
+        "code": "ADR-DERIVED-FROM-INVALID",
+        "severity": "error",
+        "path": ".spec/decisions/ADR-001.md",
+        "line": null
+      },
+      {
+        "code": "ADR-DERIVED-FROM-INVALID",
+        "severity": "error",
+        "path": ".spec/decisions/ADR-002.md",
+        "line": null
+      },
+      {
+        "code": "ADR-DERIVED-FROM-INVALID",
+        "severity": "error",
+        "path": ".spec/decisions/ADR-003.md",
+        "line": null
+      },
+      {
+        "code": "ADR-DERIVED-FROM-INVALID",
+        "severity": "error",
+        "path": ".spec/decisions/ADR-004.md",
+        "line": null
+      },
+      {
+        "code": "ADR-DERIVED-FROM-INVALID",
+        "severity": "error",
+        "path": ".spec/decisions/ADR-005.md",
+        "line": null
+      }
+    ]
+  }
+}

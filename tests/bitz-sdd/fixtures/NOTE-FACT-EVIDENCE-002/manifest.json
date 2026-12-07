@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "NOTE-FACT-EVIDENCE-002",
+  "description": "実測・コード・出典の参照を持つ [FACT]（全角のコロン、括弧、リンク、字下げ）、[FACT] でないタグ、コードブロックの中は NOTE-FACT-EVIDENCE にならない",
+  "covers": [
+    "NOTE-FACT-EVIDENCE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

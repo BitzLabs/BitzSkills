@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-BASE-UNAVAILABLE-006",
+  "description": "コミットのないリポジトリで --base を指定しなければ、基準版を空とし、診断を出さない",
+  "covers": [
+    "EXT-BASE-UNAVAILABLE",
+    "NOTE-TRANSITION",
+    "ADR-ACCEPT-TAGS"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

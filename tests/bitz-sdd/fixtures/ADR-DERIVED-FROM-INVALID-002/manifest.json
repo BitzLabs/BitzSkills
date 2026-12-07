@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "ADR-DERIVED-FROM-INVALID-002",
+  "description": "空の配列と、ブロックの形の note の ID の配列は ADR-DERIVED-FROM-INVALID にならない",
+  "covers": [
+    "ADR-DERIVED-FROM-INVALID"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

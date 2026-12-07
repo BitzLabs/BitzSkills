@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "NOTE-REF-MISSING-001",
+  "description": "analyzes の Core の文書、follows の note、ADR の x-derived-from の note がなければ NOTE-REF-MISSING になる",
+  "covers": [
+    "NOTE-REF-MISSING"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

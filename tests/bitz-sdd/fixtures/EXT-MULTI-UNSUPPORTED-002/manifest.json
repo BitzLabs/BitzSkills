@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-MULTI-UNSUPPORTED-002",
+  "description": "リポジトリのルートの設定だけが multiWorkspace を持てば、パスが null の EXT-MULTI-UNSUPPORTED になる",
+  "covers": [
+    "EXT-MULTI-UNSUPPORTED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": "sub",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

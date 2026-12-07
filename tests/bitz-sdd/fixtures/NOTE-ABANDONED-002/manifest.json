@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "NOTE-ABANDONED-002",
+  "description": "abandoned_reason のある abandoned、abandoned_reason のある open は NOTE-ABANDONED にならない",
+  "covers": [
+    "NOTE-ABANDONED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

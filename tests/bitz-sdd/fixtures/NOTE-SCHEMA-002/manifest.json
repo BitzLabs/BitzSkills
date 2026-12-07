@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "NOTE-SCHEMA-002",
+  "description": "H1 の不一致・欠け・2つ以上、id とファイル名の不一致は NOTE-SCHEMA で、値を使える note のまま NOTE-SECTIONS も判定する",
+  "covers": [
+    "NOTE-SCHEMA",
+    "NOTE-SECTIONS"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

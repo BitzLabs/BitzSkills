@@ -1,0 +1,67 @@
+{
+  "exitCode": 1,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.4.0",
+    "operation": "lint",
+    "status": "failed",
+    "diagnostics": [
+      {
+        "code": "DOC-ORPHAN",
+        "severity": "info",
+        "path": ".spec/notes/NOTE-001.md",
+        "line": null
+      },
+      {
+        "code": "DOC-ORPHAN",
+        "severity": "info",
+        "path": ".spec/notes/NOTE-002.md",
+        "line": null
+      },
+      {
+        "code": "DOC-ORPHAN",
+        "severity": "info",
+        "path": ".spec/notes/NOTE-003.md",
+        "line": null
+      },
+      {
+        "code": "DOC-ORPHAN",
+        "severity": "info",
+        "path": ".spec/notes/NOTE-004.md",
+        "line": null
+      },
+      {
+        "code": "DOC-ORPHAN",
+        "severity": "info",
+        "path": ".spec/notes/NOTE-005.md",
+        "line": null
+      },
+      {
+        "code": "DOC-ORPHAN",
+        "severity": "info",
+        "path": ".spec/notes/NOTE-006.md",
+        "line": null
+      },
+      {
+        "code": "LINK-BROKEN",
+        "severity": "error",
+        "path": ".spec/notes/NOTE-006.md",
+        "line": 17
+      },
+      {
+        "code": "DOC-ORPHAN",
+        "severity": "info",
+        "path": ".spec/notes/NOTE-007.md",
+        "line": null
+      },
+      {
+        "code": "NOTE-SCHEMA",
+        "severity": "error",
+        "path": ".spec/notes/NOTE-008.md",
+        "line": null
+      }
+    ]
+  }
+}

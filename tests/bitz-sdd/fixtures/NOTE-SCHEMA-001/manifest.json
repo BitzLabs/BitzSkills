@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "1.0",
+  "id": "NOTE-SCHEMA-001",
+  "description": "フロントマターのスキーマの違反（必須の欠け、未知のキー、語彙、関係の型、question の欠け、abandoned_reason の空など）は NOTE-SCHEMA で、値を使う規則を行わない",
+  "covers": [
+    "NOTE-SCHEMA",
+    "NOTE-QUESTION",
+    "NOTE-ABANDONED",
+    "NOTE-SECTIONS"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.0",
+  "id": "NOTE-TRANSITION-004",
+  "description": "ワークスペースがリポジトリのルートの下にあっても、基準版の note と ADR を読み、パスはワークスペースのルートからの相対で返す",
+  "covers": [
+    "NOTE-TRANSITION",
+    "ADR-ACCEPT-TAGS"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": "proj",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-SCHEMA-001",
+  "description": "未知のキーがある設定は EXT-SCHEMA で、すべての値に既定を使う（lines: 5 を使わない）",
+  "covers": [
+    "EXT-SCHEMA",
+    "NOTE-SIZE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

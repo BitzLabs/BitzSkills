@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "TASK-SIZE-002",
+  "description": "ちょうど80行、ちょうど3,000字の TASK は TASK-SIZE にならない",
+  "covers": [
+    "TASK-SIZE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

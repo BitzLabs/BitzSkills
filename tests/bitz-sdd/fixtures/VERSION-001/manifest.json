@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "1.0",
+  "id": "VERSION-001",
+  "description": "--version は版を標準出力へ書き、終了コード0になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "--version"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

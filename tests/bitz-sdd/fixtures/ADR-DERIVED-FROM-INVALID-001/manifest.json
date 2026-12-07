@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "ADR-DERIVED-FROM-INVALID-001",
+  "description": "x-derived-from が文字列、マッピング、字句の誤りを含む配列、note でない ID の配列なら ADR-DERIVED-FROM-INVALID で、正しい要素も使わない（ADR-ACCEPT-NOTE-OPEN を行わない）",
+  "covers": [
+    "ADR-DERIVED-FROM-INVALID",
+    "ADR-ACCEPT-NOTE-OPEN"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

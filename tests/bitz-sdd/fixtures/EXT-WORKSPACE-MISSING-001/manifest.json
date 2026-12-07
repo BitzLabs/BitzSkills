@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-WORKSPACE-MISSING-001",
+  "description": ".spec/bitz.yaml がなければ EXT-WORKSPACE-MISSING の1件だけで error、終了コード3になる",
+  "covers": [
+    "EXT-WORKSPACE-MISSING"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

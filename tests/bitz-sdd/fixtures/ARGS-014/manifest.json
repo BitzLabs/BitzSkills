@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1.0",
+  "id": "ARGS-014",
+  "description": "コマンドを指定しない bitz-sdd は引数の誤りで、標準出力に何も書かず、終了コード4になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

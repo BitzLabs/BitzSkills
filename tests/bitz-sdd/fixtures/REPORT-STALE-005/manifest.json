@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0",
+  "id": "REPORT-STALE-005",
+  "description": "最後の変更の日時が HEAD のコミットの日時より後の note は、日数が負になり一覧に入らない",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "report",
+    "--stale",
+    "--note-days",
+    "1",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "c1",
+      "commitDate": "2026-03-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "c2",
+      "commitDate": "2026-02-01T00:00:00+00:00"
+    }
+  ]
+}

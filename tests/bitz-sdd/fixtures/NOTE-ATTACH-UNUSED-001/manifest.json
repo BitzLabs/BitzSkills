@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "NOTE-ATTACH-UNUSED-001",
+  "description": "本文に名前（.spec/notes/ からの相対パス）が現れない添付のファイルは、入れ子の中もフロントマターにだけある場合も NOTE-ATTACH-UNUSED になる",
+  "covers": [
+    "NOTE-ATTACH-UNUSED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

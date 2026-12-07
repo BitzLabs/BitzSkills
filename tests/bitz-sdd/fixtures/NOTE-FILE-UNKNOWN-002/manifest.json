@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "NOTE-FILE-UNKNOWN-002",
+  "description": "日本語の slug、4桁の ID、slug の中の . は note ファイルの名前に合い、NOTE-001 は添付のディレクトリである",
+  "covers": [
+    "NOTE-FILE-UNKNOWN"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

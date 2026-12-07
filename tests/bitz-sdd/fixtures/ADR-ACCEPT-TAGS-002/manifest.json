@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0",
+  "id": "ADR-ACCEPT-TAGS-002",
+  "description": "基準版で proposed の ADR を accepted にすれば承認する ADR で、基準版で accepted の ADR（別のパスへ移したものを含む）は承認する ADR でない",
+  "covers": [
+    "ADR-ACCEPT-TAGS"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work",
+      "delete": [
+        ".spec/decisions/ADR-003-old.md"
+      ]
+    }
+  ]
+}

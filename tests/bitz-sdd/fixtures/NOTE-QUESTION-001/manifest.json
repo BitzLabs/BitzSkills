@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "NOTE-QUESTION-001",
+  "description": "question が201字、空白だけ、全角の空白だけ、改行を含む、空文字列なら NOTE-QUESTION で、値を使える note として NOTE-SECTIONS も判定する",
+  "covers": [
+    "NOTE-QUESTION",
+    "NOTE-SECTIONS"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

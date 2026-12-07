@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "NOTE-ARCHIVE-READY-001",
+  "description": "concluded で、蒸留先がすべて終わりの状態か、蒸留先がなく no_decision_reason があれば NOTE-ARCHIVE-READY（info）で、状態は passed のまま",
+  "covers": [
+    "NOTE-ARCHIVE-READY"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

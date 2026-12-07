@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "NOTE-CONCLUDED-002",
+  "description": "結論があり no_decision_reason か蒸留先のある concluded は NOTE-CONCLUDED にならない（結論の空行の後の1行でよい）",
+  "covers": [
+    "NOTE-CONCLUDED",
+    "NOTE-ARCHIVE-READY"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

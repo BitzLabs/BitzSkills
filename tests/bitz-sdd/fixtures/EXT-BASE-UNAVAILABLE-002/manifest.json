@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-BASE-UNAVAILABLE-002",
+  "description": "Git のリポジトリの外で --base を指定すると、EXT-BASE-UNAVAILABLE と EXT-CORE-CHECK-FAILED になる",
+  "covers": [
+    "EXT-BASE-UNAVAILABLE",
+    "EXT-CORE-CHECK-FAILED"
+  ],
+  "git": false,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--base",
+    "HEAD",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

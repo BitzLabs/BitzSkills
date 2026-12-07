@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "ADR-ACCEPT-TAGS-001",
+  "description": "基準版のない accepted の ADR に [DECISION] か [RATIONALE] のタグの行がなければ ADR-ACCEPT-TAGS になる（コードブロックの中は数えない）",
+  "covers": [
+    "ADR-ACCEPT-TAGS"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

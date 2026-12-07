@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-GIT-UNAVAILABLE-002",
+  "description": "コミットのないリポジトリの report --stale は EXT-GIT-UNAVAILABLE で、--note-days の値と設定の診断を返す",
+  "covers": [
+    "EXT-GIT-UNAVAILABLE",
+    "EXT-SCHEMA"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "report",
+    "--stale",
+    "--note-days",
+    "5",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+schemaVersion: "1.0"
+sizeGuidelines:
+  adr: {chars: "5000", lines: "120"}
+  note: {chars: "20000", lines: "600"}
+  task: {chars: "3000", lines: "80"}
+stale:
+  noteDays: "60"

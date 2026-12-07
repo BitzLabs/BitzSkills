@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PASS-003",
+  "description": "Git のリポジトリの外でも、妥当な note は診断なしで passed になる",
+  "covers": [],
+  "git": false,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

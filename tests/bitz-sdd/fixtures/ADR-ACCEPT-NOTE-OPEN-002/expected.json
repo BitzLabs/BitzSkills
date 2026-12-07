@@ -1,0 +1,25 @@
+{
+  "exitCode": 1,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.4.0",
+    "operation": "lint",
+    "status": "failed",
+    "diagnostics": [
+      {
+        "code": "NOTE-ARCHIVE-READY",
+        "severity": "info",
+        "path": ".spec/notes/NOTE-001.md",
+        "line": null
+      },
+      {
+        "code": "NOTE-SCHEMA",
+        "severity": "error",
+        "path": ".spec/notes/NOTE-002.md",
+        "line": null
+      }
+    ]
+  }
+}

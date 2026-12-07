@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "id": "REPORT-STALE-006",
+  "description": "--note-days の上限の9桁（999999999）は引数の誤りでない",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "report",
+    "--stale",
+    "--note-days",
+    "999999999",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

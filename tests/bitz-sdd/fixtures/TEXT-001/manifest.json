@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "1.0",
+  "id": "TEXT-001",
+  "description": "--format を省けば text の形で、failed なら終了コード1になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

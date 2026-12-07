@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "NOTE-ABANDONED-001",
+  "description": "status: abandoned で abandoned_reason がなければ NOTE-ABANDONED で、値を使える note として NOTE-SECTIONS も判定する",
+  "covers": [
+    "NOTE-ABANDONED",
+    "NOTE-SECTIONS"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

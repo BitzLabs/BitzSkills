@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "NOTE-ARCHIVE-READY-002",
+  "description": "蒸留先に proposed の ADR がある concluded、NOTE-CONCLUDED を返す concluded、open は NOTE-ARCHIVE-READY にならない",
+  "covers": [
+    "NOTE-ARCHIVE-READY",
+    "NOTE-CONCLUDED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

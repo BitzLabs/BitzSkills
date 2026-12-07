@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0",
+  "id": "REPORT-STALE-004",
+  "description": "設定がスキーマに合わなければ EXT-SCHEMA を diagnostics に入れ、状態は passed のまま既定の60日を使う",
+  "covers": [
+    "EXT-SCHEMA"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "report",
+    "--stale",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "c1",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "c2",
+      "commitDate": "2026-03-02T00:00:00+00:00"
+    }
+  ]
+}

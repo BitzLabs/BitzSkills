@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0",
+  "id": "SORT-001",
+  "description": "診断は path（コードポイントの順）、line（null を先、数の昇順）、code の順に並び、同じ path・line・code は1件にまとめる",
+  "covers": [
+    "EXT-SCHEMA",
+    "NOTE-REF-MISSING",
+    "DOC-ORPHAN",
+    "NOTE-SCHEMA",
+    "NOTE-SECTIONS",
+    "NOTE-FACT-EVIDENCE",
+    "LINK-BROKEN",
+    "NOTE-ATTACH-UNUSED",
+    "NOTE-FILE-UNKNOWN"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

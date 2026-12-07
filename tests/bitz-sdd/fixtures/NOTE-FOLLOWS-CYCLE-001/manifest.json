@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "NOTE-FOLLOWS-CYCLE-001",
+  "description": "follows の循環（自分自身への辺を含む）に入る note すべてに NOTE-FOLLOWS-CYCLE を返し、循環へ入るだけの note には返さない",
+  "covers": [
+    "NOTE-FOLLOWS-CYCLE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

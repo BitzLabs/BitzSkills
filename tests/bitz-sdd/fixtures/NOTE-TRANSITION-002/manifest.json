@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0",
+  "id": "NOTE-TRANSITION-002",
+  "description": "許す遷移、基準版に2つある ID、基準版で読めない note、基準版で語彙にない status、基準版にない note、値を使えない今の note は NOTE-TRANSITION にならない",
+  "covers": [
+    "NOTE-TRANSITION"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work",
+      "delete": [
+        ".spec/notes/NOTE-006-b.md"
+      ]
+    }
+  ]
+}
