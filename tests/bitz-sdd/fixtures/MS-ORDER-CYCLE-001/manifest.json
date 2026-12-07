@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "MS-ORDER-CYCLE-001",
+  "description": "after の循環（自分自身への辺を含む）に入る MS すべてに MS-ORDER-CYCLE を返し、循環へ入るだけの MS には返さない",
+  "covers": [
+    "MS-ORDER-CYCLE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

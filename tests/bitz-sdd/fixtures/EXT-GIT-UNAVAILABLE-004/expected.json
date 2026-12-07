@@ -1,0 +1,21 @@
+{
+  "exitCode": 3,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.6.0",
+    "operation": "report-overdue",
+    "status": "error",
+    "reference": null,
+    "items": [],
+    "diagnostics": [
+      {
+        "code": "EXT-GIT-UNAVAILABLE",
+        "severity": "error",
+        "path": null,
+        "line": null
+      }
+    ]
+  }
+}

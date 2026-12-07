@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLANS-FILE-UNKNOWN-001",
+  "description": ".spec/plans/ の直下の、MS でも PLAN でもないエントリ（README、桁の足りない ID、小文字、大文字の拡張子、slug の空、ディレクトリ、シンボリックリンク）は PLANS-FILE-UNKNOWN になる",
+  "covers": [
+    "PLANS-FILE-UNKNOWN"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "symlinks": [
+        {
+          "path": ".spec/plans/PLAN-002.md",
+          "target": "MS-001.md"
+        }
+      ]
+    }
+  ]
+}

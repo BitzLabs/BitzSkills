@@ -187,20 +187,20 @@ def cli_environment(tmp: Path, manifest: dict, core_argv: str, hash_seed: str | 
     return env
 
 
+RESULT_SCHEMAS = {  # 03 §4: operation ごとの結果のスキーマ
+    "lint": "lint-result.schema.json",
+    "report-stale": "report-stale.schema.json",
+    "report-overdue": "report-overdue.schema.json",
+}
+
+
 def schema_validator(operation: str):
     import jsonschema
     from referencing import Registry, Resource
 
-    lint = json.loads((SCHEMAS / "lint-result.schema.json").read_text(encoding="utf-8"))
-    report = json.loads((SCHEMAS / "report-stale.schema.json").read_text(encoding="utf-8"))
-    registry = Registry().with_resources(
-        [
-            ("lint-result.schema.json", Resource.from_contents(lint)),
-            ("report-stale.schema.json", Resource.from_contents(report)),
-        ]
-    )
-    schema = lint if operation == "lint" else report
-    return jsonschema.Draft202012Validator(schema, registry=registry)
+    schemas = {name: json.loads((SCHEMAS / name).read_text(encoding="utf-8")) for name in RESULT_SCHEMAS.values()}
+    registry = Registry().with_resources([(name, Resource.from_contents(body)) for name, body in schemas.items()])
+    return jsonschema.Draft202012Validator(schemas[RESULT_SCHEMAS[operation]], registry=registry)
 
 
 def compare(expected: dict, exit_code: int, stdout: bytes, stderr: bytes) -> list[str]:
@@ -222,8 +222,8 @@ def compare(expected: dict, exit_code: int, stdout: bytes, stderr: bytes) -> lis
             actual = None
         if actual is not None:
             operation = actual.get("operation") if isinstance(actual, dict) else None
-            if operation not in ("lint", "report-stale"):
-                problems.append(f"operation が lint でも report-stale でもない: {operation!r}")
+            if operation not in RESULT_SCHEMAS:
+                problems.append(f"operation が lint、report-stale、report-overdue のどれでもない: {operation!r}")
             else:
                 errors = sorted(schema_validator(operation).iter_errors(actual), key=lambda e: list(e.path))
                 for error in errors[:5]:

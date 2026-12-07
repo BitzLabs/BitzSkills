@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "TASK-RISK-FLOOR-001",
+  "description": "x-risk が重なる最低帯の最大より低く、x-risk-downgrade がそろっていなければ TASK-RISK-FLOOR になる",
+  "covers": [
+    "TASK-RISK-FLOOR"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

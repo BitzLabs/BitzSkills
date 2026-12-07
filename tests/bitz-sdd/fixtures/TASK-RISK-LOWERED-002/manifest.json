@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.0",
+  "id": "TASK-RISK-LOWERED-002",
+  "description": "そろった x-risk-downgrade のある引き下げ、引き上げ、同じ帯、基準版に x-risk がない、基準版の x-risk が帯でない、今の TASK が TASK-EXT-INVALID の場合は TASK-RISK-LOWERED にならない",
+  "covers": [
+    "TASK-RISK-LOWERED",
+    "TASK-EXT-INVALID"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work"
+    }
+  ]
+}

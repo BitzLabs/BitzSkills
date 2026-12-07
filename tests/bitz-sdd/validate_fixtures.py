@@ -39,23 +39,22 @@ LINE_CODES = {  # 01_共通契約 §6.1 の line の表
     "JOURNAL-ORDER",
     "JOURNAL-CLOSED",
 }
-TOOL_VERSION = "0.5.0"  # 01_共通契約 §3（第2段の版）
+TOOL_VERSION = "0.6.0"  # 01_共通契約 §3（第3段の版）
 EXIT_BY_STATUS = {"passed": 0, "passed_with_warnings": 0, "failed": 1, "error": 3}
 
 
+RESULT_SCHEMAS = {  # 03 §4: operation ごとの結果のスキーマ
+    "lint": "lint-result.schema.json",
+    "report-stale": "report-stale.schema.json",
+    "report-overdue": "report-overdue.schema.json",
+}
+
+
 def load_schemas():
-    lint = json.loads((SCHEMAS / "lint-result.schema.json").read_text(encoding="utf-8"))
-    report = json.loads((SCHEMAS / "report-stale.schema.json").read_text(encoding="utf-8"))
-    registry = Registry().with_resources(
-        [
-            ("lint-result.schema.json", Resource.from_contents(lint)),
-            ("report-stale.schema.json", Resource.from_contents(report)),
-        ]
-    )
-    validators = {
-        "lint": jsonschema.Draft202012Validator(lint, registry=registry),
-        "report-stale": jsonschema.Draft202012Validator(report, registry=registry),
-    }
+    schemas = {name: json.loads((SCHEMAS / name).read_text(encoding="utf-8")) for name in RESULT_SCHEMAS.values()}
+    registry = Registry().with_resources([(name, Resource.from_contents(body)) for name, body in schemas.items()])
+    validators = {op: jsonschema.Draft202012Validator(schemas[name], registry=registry) for op, name in RESULT_SCHEMAS.items()}
+    lint = schemas["lint-result.schema.json"]
     codes = lint["$defs"]["diagnostic"]["properties"]["code"]["enum"]
     severity = lint["$defs"]["severityByCode"]["const"]
     return validators, codes, severity
@@ -203,7 +202,7 @@ def check_expected(name: str, manifest: dict, expected: object, problems: list[s
         return
     operation = result.get("operation")
     if operation not in validators:
-        problems.append(f"{name}: result.operation が lint でも report-stale でもない")
+        problems.append(f"{name}: result.operation が lint、report-stale、report-overdue のどれでもない")
         return
     diagnostics = result.get("diagnostics")
     if not isinstance(diagnostics, list):
@@ -244,7 +243,23 @@ def check_expected(name: str, manifest: dict, expected: object, problems: list[s
             problems.append(f"{name}: 終了コードが status {status} の {EXIT_BY_STATUS[status]} でない（01 §6.2）")
     if result.get("toolVersion") != TOOL_VERSION:
         problems.append(f"{name}: toolVersion が {TOOL_VERSION} でない（01 §3）")
-    if operation != "lint":
+    if operation == "report-overdue":
+        if status == "passed" and exit_code != 0:
+            problems.append(f"{name}: report の passed の終了コードが0でない（06 §7 の6）")
+        if status == "passed" and result.get("diagnostics"):
+            problems.append(f"{name}: report --overdue の passed に診断がある（06 §7。設定を読まない）")
+        if status == "passed" and result.get("reference") is None:
+            problems.append(f"{name}: report の passed で reference が null である（06 §7）")
+        if status == "error":
+            if exit_code != 3:
+                problems.append(f"{name}: report の error の終了コードが3でない（06 §7）")
+            if result.get("reference") is not None or result.get("items") != []:
+                problems.append(f"{name}: report の error で reference が null か items が空でない（06 §7）")
+        items = result.get("items") or []
+        order = sorted(items, key=lambda i: (-i.get("daysOverdue", 0), i.get("id", ""), i.get("path", "")))
+        if items != order:
+            problems.append(f"{name}: items の並びが超過の日数の降順、ID、パスの順でない（06 §7 の5）")
+    if operation == "report-stale":
         if status == "passed" and exit_code != 0:
             problems.append(f"{name}: report の passed の終了コードが0でない（02 §11 の8）")
         if status == "error":

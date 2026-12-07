@@ -1,0 +1,55 @@
+{
+  "exitCode": 1,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.6.0",
+    "operation": "lint",
+    "status": "failed",
+    "diagnostics": [
+      {
+        "code": "PLAN-EXIT-REF",
+        "severity": "error",
+        "path": ".spec/plans/PLAN-001.md",
+        "line": null
+      },
+      {
+        "code": "PLAN-EXIT-REF",
+        "severity": "error",
+        "path": ".spec/plans/PLAN-002.md",
+        "line": null
+      },
+      {
+        "code": "PLAN-EXIT-REF",
+        "severity": "error",
+        "path": ".spec/plans/PLAN-003.md",
+        "line": null
+      },
+      {
+        "code": "PLAN-EXIT-REF",
+        "severity": "error",
+        "path": ".spec/plans/PLAN-004.md",
+        "line": null
+      },
+      {
+        "code": "PLAN-EXIT-REF",
+        "severity": "error",
+        "path": ".spec/plans/PLAN-005.md",
+        "line": null
+      },
+      {
+        "code": "PLAN-EXIT-REF",
+        "severity": "error",
+        "path": ".spec/plans/PLAN-006.md",
+        "line": null
+      },
+      {
+        "code": "PLAN-EXIT-REF",
+        "severity": "error",
+        "path": ".spec/plans/PLAN-007.md",
+        "line": null
+      }
+    ]
+  }
+}

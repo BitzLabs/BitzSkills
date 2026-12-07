@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
   "id": "ARGS-005",
-  "description": "report に --stale がなければ引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる",
+  "description": "report に --stale も --overdue もなければ引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる",
   "covers": [],
   "git": true,
   "core": "real",

@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "MS-TARGET-FORMAT-002",
+  "description": "閏日、範囲の端の日、四半期、半期、年、月、引用符のない 2027 は MS-TARGET-FORMAT にならない",
+  "covers": [
+    "MS-TARGET-FORMAT"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

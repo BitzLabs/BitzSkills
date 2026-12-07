@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-RELATED-MISSING-004",
+  "description": "MS と PLAN の related の参照先が、note、MS、読めない PLAN ファイル、Core の文書として存在すれば EXT-RELATED-MISSING にならない",
+  "covers": [
+    "EXT-RELATED-MISSING",
+    "EXT-YAML-INVALID"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

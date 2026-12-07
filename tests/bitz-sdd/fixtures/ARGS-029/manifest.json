@@ -1,0 +1,18 @@
+{
+  "schemaVersion": "1.0",
+  "id": "ARGS-029",
+  "description": "第3段の範囲の外の plan のコマンドは引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "status"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

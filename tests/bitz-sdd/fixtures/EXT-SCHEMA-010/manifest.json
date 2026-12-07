@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-SCHEMA-010",
+  "description": "riskFloors の paths の glob の文字と空の paths は EXT-SCHEMA になる",
+  "covers": [
+    "EXT-SCHEMA",
+    "TASK-RISK-REQUIRED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

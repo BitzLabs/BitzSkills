@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-PHASE-UNKNOWN-001",
+  "description": "x-plan の値を使える PLAN がちょうど1つあり、その段階に x-phase がなければ PLAN-PHASE-UNKNOWN になる",
+  "covers": [
+    "PLAN-PHASE-UNKNOWN"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

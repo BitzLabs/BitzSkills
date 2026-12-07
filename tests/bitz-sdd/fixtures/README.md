@@ -1,8 +1,8 @@
 # bitz-sdd の受入れの fixture
 
-`bitz-sdd` の受入れの fixture である。第1段（note の検査）と第2段（JOURNAL と spike、放置した TASK の報告）を含み、期待値は第2段の規範（0.5.0）に合わせている。形と道具の契約は
+`bitz-sdd` の受入れの fixture である。第1段（note の検査）、第2段（JOURNAL と spike、放置した TASK の報告）、第3段（MS と PLAN の静的な検査、TASK のリスクの帯、report --overdue）を含み、期待値は第3段の規範（0.6.0）に合わせている。形と道具の契約は
 [`plugins/bitz-sdd/spec/03_fixtureの形式.md`](../../../plugins/bitz-sdd/spec/03_fixtureの形式.md) による。
-期待値は、規範（`plugins/bitz-sdd/spec/01_共通契約.md`、`02_note.md`、`04_journal.md`、`05_spike.md`）と `plugins/bitz-sdd/schemas/` だけを根拠に決め、実装を読んで合わせていない。
+期待値は、規範（`plugins/bitz-sdd/spec/01_共通契約.md`、`02_note.md`、`04_journal.md`、`05_spike.md`、`06_ms.md`、`07_plan.md`）と `plugins/bitz-sdd/schemas/` だけを根拠に決め、実装を読んで合わせていない。
 
 ## 道具
 
@@ -19,13 +19,13 @@
 - `HOME` を一時ディレクトリに変えても uv のキャッシュと Python を使い直せるよう、`UV_CACHE_DIR` と `UV_PYTHON_INSTALL_DIR` が未設定なら、`uv cache dir` と `uv python dir` の値を渡す（03 §3 の4）。
 - 段のコミットのメッセージは、段の配列の1始まりの番号で `step <番号>` とする（03 §3 の3）。`report --stale` の期待値の `lastCommit` は、この道具で段を行った作業ツリーで
   `git log -1 -- <パス>` が返すコミットの ID であり、作者と記録者と日時とメッセージを固定しているので、どの環境でも同じになる。
-- `validate_fixtures.py` は、03 §5 の1〜5に加えて、期待値が 01 §6.1 と §6.2（重大度、状態、並びとまとめ、行番号、終了コード）、02 §11 と 04 §8（items の並び、note と TASK のそれぞれの閾値、noteDays と taskDays）、01 §3 の版（0.5.0）と食い違わないことも確かめる。
+- `validate_fixtures.py` は、03 §5 の1〜5に加えて、期待値が 01 §6.1 と §6.2（重大度、状態、並びとまとめ、行番号、終了コード）、02 §11 と 04 §8（items の並び、note と TASK のそれぞれの閾値、noteDays と taskDays）、06 §7（report --overdue の並び、passed の診断が空）、01 §3 の版（0.6.0）と食い違わないことも確かめる。
   `result` のスキーマの検証では、比べない `message` に空の文字列を補う（スキーマは `message` を必須とするため。03 §5 の1）。
 
 ## covers の扱い
 
 - 診断を確かめる fixture は、確かめるコードを `covers` に持つ。陽性の例は結果にそのコードが現れ、陰性の例は現れない（03 §5 の3と4）。
-- 診断コードを確かめない fixture（通過の例 `PASS-*`、`report --stale` の一覧の `REPORT-STALE-*`、引数の誤り `ARGS-*`、`VERSION-001`、`TEXT-*`）は `covers` を `[]` とする（03 §2）。
+- 診断コードを確かめない fixture（通過の例 `PASS-*`、`report --stale` と `report --overdue` の一覧の `REPORT-STALE-*` と `REPORT-OVERDUE-*`、引数の誤り `ARGS-*`、`VERSION-001`、`TEXT-*`）は `covers` を `[]` とする（03 §2）。
 
 ## 対応表
 
@@ -48,7 +48,7 @@
 | `ARGS-002` | 同じオプションの2回の指定は引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる | — | 01 §3（引数の誤り）、§6.2 |
 | `ARGS-003` | 未知のオプションは引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる | — | 01 §3（引数の誤り）、§6.2 |
 | `ARGS-004` | 値の欠けたオプションは引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる | — | 01 §3（引数の誤り）、§6.2 |
-| `ARGS-005` | report に --stale がなければ引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる | — | 01 §3（引数の誤り）、§6.2 |
+| `ARGS-005` | report に --stale も --overdue もなければ引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる | — | 01 §3（引数の誤り）、§6.2 |
 | `ARGS-006` | report に --base があれば引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる | — | 01 §3（引数の誤り）、§6.2 |
 | `ARGS-007` | lint に report のオプション --note-days があれば引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる | — | 01 §3（引数の誤り）、§6.2 |
 | `ARGS-008` | --note-days 0 は引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる | — | 01 §3（引数の誤り）、§6.2 |
@@ -60,16 +60,24 @@
 | `ARGS-014` | コマンドを指定しない bitz-sdd は引数の誤りで、標準出力に何も書かず、終了コード4になる | — | 01 §3（コマンドのない bitz-sdd、引数の誤りはワークスペースの決定より先）、§6.2 |
 | `ARGS-015` | ワークスペースのない場所でも、引数の誤り（--format の値）を先に判定し、EXT-WORKSPACE-MISSING にならないで、標準出力に何も書かず、終了コード4になる | — | 01 §3（コマンドのない bitz-sdd、引数の誤りはワークスペースの決定より先）、§6.2 |
 | `ARGS-016` | ない --workspace のパスと引数の誤りが重なっても、引数の誤りを先に判定するで、標準出力に何も書かず、終了コード4になる | — | 01 §3（コマンドのない bitz-sdd、引数の誤りはワークスペースの決定より先）、§6.2 |
-| `ARGS-017` | ワークスペースのない場所の report に --stale がなくても、引数の誤りを先に判定するで、標準出力に何も書かず、終了コード4になる | — | 01 §3（コマンドのない bitz-sdd、引数の誤りはワークスペースの決定より先）、§6.2 |
+| `ARGS-017` | ワークスペースのない場所の report に --stale も --overdue もなくても、引数の誤りを先に判定するで、標準出力に何も書かず、終了コード4になる | — | 01 §3（コマンドのない bitz-sdd、引数の誤りはワークスペースの決定より先）、§6.2 |
 | `ARGS-018` | lint に report のオプション --task-days があれば引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる | — | 01 §1、§3（引数の誤り）、§6.2 |
 | `ARGS-019` | --task-days 0 は引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる | — | 01 §1、§3（引数の誤り）、§6.2 |
 | `ARGS-020` | --task-days が10桁なら引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる | — | 01 §1、§3（引数の誤り）、§6.2 |
 | `ARGS-021` | --task-days の2回の指定は引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる | — | 01 §1、§3（引数の誤り）、§6.2 |
 | `ARGS-022` | 第2段の範囲の外の書き込むコマンド journal は引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる | — | 01 §1、§3（引数の誤り）、§6.2 |
+| `ARGS-023` | report に --stale と --overdue の両方があれば引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる | — | 01 §1、§3（引数の誤り）、§6.2 |
+| `ARGS-024` | --overdue に --note-days があれば引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる | — | 01 §1、§3（引数の誤り）、§6.2 |
+| `ARGS-025` | --overdue に --task-days があれば引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる | — | 01 §1、§3（引数の誤り）、§6.2 |
+| `ARGS-026` | report --overdue に --base があれば引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる | — | 01 §1、§3（引数の誤り）、§6.2 |
+| `ARGS-027` | lint に report のオプション --overdue があれば引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる | — | 01 §1、§3（引数の誤り）、§6.2 |
+| `ARGS-028` | --overdue の2回の指定は引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる | — | 01 §1、§3（引数の誤り）、§6.2 |
+| `ARGS-029` | 第3段の範囲の外の plan のコマンドは引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる | — | 01 §1、§3（引数の誤り）、§6.2 |
 | `DOC-ORPHAN-001` | 関係もリンクも出入りしない値を使える note は DOC-ORPHAN で、画像、自分の添付、自分自身、スキームのリンク、切れたリンク、値を使えない note からの follows は数えない | `DOC-ORPHAN`、`LINK-BROKEN`、`NOTE-SCHEMA` | 02 §9.2、§9.1 |
 | `DOC-ORPHAN-002` | DOC-ORPHAN は info なので、それだけなら状態は passed、終了コードは0になる | `DOC-ORPHAN` | 02 §9.2、01 §6.1、§6.2 |
 | `DOC-ORPHAN-003` | 参照先のない関係、ADR の蒸留先、ADR の本文のリンク、note どうしのリンク、値を使えない note からのリンク、related、analyzes は出入りとして数える | `DOC-ORPHAN`、`EXT-RELATED-MISSING`、`NOTE-SCHEMA` | 02 §9.2 の表 |
 | `DOC-ORPHAN-004` | x-derived-from が noteIdArray に合わない ADR は蒸留先でないので、その ADR からの入りは数えず DOC-ORPHAN になる | `DOC-ORPHAN`、`ADR-DERIVED-FROM-INVALID` | 02 §9.2（自分の蒸留先である ADR）、§1、§10.1 |
+| `DOC-ORPHAN-005` | 値を使える MS と PLAN（H1 の不一致を含む）の related と、読めた MS と PLAN の本文のリンクは note への入りとして数え、値を使えない MS の related は数えない | `DOC-ORPHAN`、`MS-SCHEMA` | 02 §9.2（第3段で MS と PLAN を加えた）、06 §2（値を使える MS） |
 | `EXT-BASE-UNAVAILABLE-001` | 解決できない --base は EXT-BASE-UNAVAILABLE と EXT-CORE-CHECK-FAILED を返し、基準版を使う規則（遷移、ADR の承認の前の確認）を行わない | `EXT-BASE-UNAVAILABLE`、`EXT-CORE-CHECK-FAILED`、`NOTE-TRANSITION`、`ADR-ACCEPT-TAGS` | 01 §9（--base を解決できない場合）、§4.2 の2、03 §6 |
 | `EXT-BASE-UNAVAILABLE-002` | Git のリポジトリの外で --base を指定すると、EXT-BASE-UNAVAILABLE と EXT-CORE-CHECK-FAILED になる | `EXT-BASE-UNAVAILABLE`、`EXT-CORE-CHECK-FAILED` | 01 §9、03 §6 |
 | `EXT-BASE-UNAVAILABLE-003` | コミットのないリポジトリで --base HEAD を指定すると、EXT-BASE-UNAVAILABLE と EXT-CORE-CHECK-FAILED になる | `EXT-BASE-UNAVAILABLE`、`EXT-CORE-CHECK-FAILED` | 01 §9、03 §6 |
@@ -78,6 +86,7 @@
 | `EXT-BASE-UNAVAILABLE-006` | コミットのないリポジトリで --base を指定しなければ、基準版を空とし、診断を出さない | `EXT-BASE-UNAVAILABLE`、`NOTE-TRANSITION`、`ADR-ACCEPT-TAGS` | 01 §9（--base を指定しない場合）、02 §8.1、§10.2 |
 | `EXT-CORE-CHECK-FAILED-001` | Core の check が failed なら EXT-CORE-CHECK-FAILED を返し、Core の文書を読む規則（と一部の規則の Core の部分）は行わず、ほかの規則は行う | `EXT-CORE-CHECK-FAILED`、`DOC-ORPHAN`、`NOTE-REF-MISSING`、`EXT-RELATED-MISSING`、`NOTE-CONCLUDED`、`NOTE-ARCHIVED`、`NOTE-ARCHIVE-READY`、`ADR-ACCEPT-TAGS`、`ADR-DERIVED-FROM-INVALID`、`TASK-SIZE`、`LINK-BROKEN` | 01 §4.2 の2、§7 の表の「Core の文書を読む」、02 §8 の表、§8.2、§8.3、§10 |
 | `EXT-CORE-CHECK-FAILED-002` | Core の check が passed_with_warnings（未知のフィールドの警告）なら通過状態とし、Core の文書を読む規則を行う | `EXT-CORE-CHECK-FAILED`、`NOTE-REF-MISSING`、`DOC-ORPHAN` | 01 §4.2 の2（passed か passed_with_warnings）、02 §8.3、§9.2 |
+| `EXT-CORE-CHECK-FAILED-003` | Core の check が failed でも、MS と PLAN の SPIKE-REF、PLAN の phase の参照、note の related の判定は行い、Core の文書を使う判定（ADR の SPIKE-REF、TASK の拡張のフィールド、TASK と Core の文書の参照）は行わない | `EXT-CORE-CHECK-FAILED`、`SPIKE-REF`、`PLAN-EXIT-REF`、`EXT-RELATED-MISSING`、`TASK-EXT-INVALID`、`TASK-RISK-REQUIRED`、`DOC-ORPHAN` | 01 §4.2 の2、05 §2（一部）、06 §5、07 §7 |
 | `EXT-CORE-UNAVAILABLE-001` | Core を起動できなければ、設定と note の誤りがあっても EXT-CORE-UNAVAILABLE の1件だけで error になる | `EXT-CORE-UNAVAILABLE` | 01 §4.1、§4.2 の1と最後の段落 |
 | `EXT-CORE-UNAVAILABLE-002` | Core を起動できなければ、解決できない --base を指定しても基準版を読まず、EXT-CORE-UNAVAILABLE の1件だけになる | `EXT-CORE-UNAVAILABLE` | 01 §4.2 の最後の段落（基準版を読まない） |
 | `EXT-DOC-TOO-LARGE-001` | 1 MiB を超える note は EXT-DOC-TOO-LARGE で、ほかの規則を行わないが、ファイル名で存在を数え、添付の UNUSED を行わない | `EXT-DOC-TOO-LARGE`、`NOTE-REF-MISSING`、`NOTE-ATTACH-UNUSED`、`NOTE-ATTACH-ORPHAN` | 01 §5（1 MiB）、02 §3 の1と最初の段落、§7、§8.3 |
@@ -91,8 +100,11 @@
 | `EXT-GIT-UNAVAILABLE-001` | report --stale を Git のリポジトリの外で実行すると EXT-GIT-UNAVAILABLE の error で、noteDays は既定の60になる | `EXT-GIT-UNAVAILABLE` | 02 §11 の2と3、結果のフィールドの表 |
 | `EXT-GIT-UNAVAILABLE-002` | コミットのないリポジトリの report --stale は EXT-GIT-UNAVAILABLE で、--note-days の値と設定の診断を返す | `EXT-GIT-UNAVAILABLE`、`EXT-SCHEMA` | 02 §11 の2と3、結果のフィールドの表、01 §8 |
 | `EXT-GIT-UNAVAILABLE-003` | Git のリポジトリの外の report --stale --task-days 7 は EXT-GIT-UNAVAILABLE の error で、taskDays は7になる | `EXT-GIT-UNAVAILABLE` | 02 §11 の2と3、結果のフィールドの表 |
+| `EXT-GIT-UNAVAILABLE-004` | Git のリポジトリの外の report --overdue は EXT-GIT-UNAVAILABLE の error で、reference は null、items は空になる | `EXT-GIT-UNAVAILABLE` | 06 §7 の2、結果のフィールドの表 |
 | `EXT-ID-DUPLICATE-001` | 同じ ID の note ファイルはすべて EXT-ID-DUPLICATE で、ほかの規則はそれぞれのファイルに行う（読めないファイルも数える） | `EXT-ID-DUPLICATE`、`NOTE-SECTIONS`、`EXT-YAML-INVALID` | 02 §2、01 §6.1（並び） |
 | `EXT-ID-DUPLICATE-002` | NOTE-001 と NOTE-0001 は数字の並び全体が異なる別の ID で、重複にならない | `EXT-ID-DUPLICATE` | 02 §2（ID は数字の並び全体）、§1 |
+| `EXT-ID-DUPLICATE-003` | 同じ種類の中で同じ ID の MS ファイルと PLAN ファイルは、それぞれのすべてに EXT-ID-DUPLICATE を返す | `EXT-ID-DUPLICATE` | 07 §1、01 §7 |
+| `EXT-ID-DUPLICATE-004` | 種類の違う NOTE-001、MS-001、PLAN-001 は重複にならない | `EXT-ID-DUPLICATE` | 07 §1（同じ種類の中で） |
 | `EXT-MULTI-UNSUPPORTED-001` | ワークスペースの設定に multiWorkspace があれば、設定や note の誤りがあっても EXT-MULTI-UNSUPPORTED の1件だけで error になる | `EXT-MULTI-UNSUPPORTED` | 01 §2 の4、§4.2 の最後 |
 | `EXT-MULTI-UNSUPPORTED-002` | リポジトリのルートの設定だけが multiWorkspace を持てば、パスが null の EXT-MULTI-UNSUPPORTED になる | `EXT-MULTI-UNSUPPORTED` | 01 §2 の4、§7 の表のパスの列 |
 | `EXT-MULTI-UNSUPPORTED-003` | ワークスペースとリポジトリのルートの設定の両方が multiWorkspace を持てば、ワークスペースの設定のパスで1件返す | `EXT-MULTI-UNSUPPORTED` | 01 §2 の4 |
@@ -100,6 +112,8 @@
 | `EXT-MULTI-UNSUPPORTED-005` | report --stale でも複合ワークスペースは EXT-MULTI-UNSUPPORTED の error で、noteDays は null になる | `EXT-MULTI-UNSUPPORTED` | 02 §11 の1、01 §2 の4 |
 | `EXT-RELATED-MISSING-001` | related の参照先の note か Core の文書がなければ、note ごとに1件の EXT-RELATED-MISSING（warning）になる | `EXT-RELATED-MISSING` | 02 §8.3、01 §6.1（まとめ）、§6.2 |
 | `EXT-RELATED-MISSING-002` | related の参照先が、読めない note ファイル、ADR、TASK、REQ、TECH として存在すれば、EXT-RELATED-MISSING にならない | `EXT-RELATED-MISSING`、`EXT-YAML-INVALID` | 02 §2（ファイル名で存在を数える）、§3、§8.3、01 §4.3 |
+| `EXT-RELATED-MISSING-003` | MS と PLAN の related の参照先（note、MS、PLAN、Core の文書）がなければ、文書ごとに1件の EXT-RELATED-MISSING（warning）になる | `EXT-RELATED-MISSING` | 06 §5、07 §7 |
+| `EXT-RELATED-MISSING-004` | MS と PLAN の related の参照先が、note、MS、読めない PLAN ファイル、Core の文書として存在すれば EXT-RELATED-MISSING にならない | `EXT-RELATED-MISSING`、`EXT-YAML-INVALID` | 06 §5、07 §2、§7 |
 | `EXT-SCHEMA-001` | 未知のキーがある設定は EXT-SCHEMA で、すべての値に既定を使う（lines: 5 を使わない） | `EXT-SCHEMA`、`NOTE-SIZE` | 01 §8、config.schema.json |
 | `EXT-SCHEMA-002` | schemaVersion が 1.1 の設定は EXT-SCHEMA になる | `EXT-SCHEMA` | 01 §8、config.schema.json |
 | `EXT-SCHEMA-003` | 値が 0 の設定は EXT-SCHEMA になる | `EXT-SCHEMA` | 01 §8、config.schema.json |
@@ -107,9 +121,13 @@
 | `EXT-SCHEMA-005` | schemaVersion のない設定は EXT-SCHEMA になる | `EXT-SCHEMA` | 01 §8、config.schema.json |
 | `EXT-SCHEMA-006` | sizeGuidelines の中の未知のキーは EXT-SCHEMA になる | `EXT-SCHEMA` | 01 §8、config.schema.json |
 | `EXT-SCHEMA-007` | 引用符のない 1.0 と 999999999 は文字列として読むのでスキーマに合い、lines: 30 を使い、chars は値ごとの既定を使う | `EXT-SCHEMA`、`NOTE-SIZE` | 01 §5（スカラーは文字列）、§8（値ごとの既定）、config.schema.json |
+| `EXT-SCHEMA-008` | riskFloors の aspect が語彙にない設定は EXT-SCHEMA で、既定の空の最低帯を使う（TASK-RISK-REQUIRED にならない） | `EXT-SCHEMA`、`TASK-RISK-REQUIRED` | 01 §8（riskFloors の形の誤り、既定の値を使う）、config.schema.json の riskFloors |
+| `EXT-SCHEMA-009` | riskFloors の paths の .. は EXT-SCHEMA で、既定の空の最低帯を使う | `EXT-SCHEMA`、`TASK-RISK-REQUIRED` | 01 §8（riskFloors の形の誤り、既定の値を使う）、config.schema.json の riskFloors |
+| `EXT-SCHEMA-010` | riskFloors の paths の glob の文字と空の paths は EXT-SCHEMA になる | `EXT-SCHEMA`、`TASK-RISK-REQUIRED` | 01 §8（riskFloors の形の誤り、既定の値を使う）、config.schema.json の riskFloors |
 | `EXT-WORKSPACE-MISSING-001` | .spec/bitz.yaml がなければ EXT-WORKSPACE-MISSING の1件だけで error、終了コード3になる | `EXT-WORKSPACE-MISSING` | 01 §2 の3、§4.2 の最後、§6.1、§6.2 |
 | `EXT-WORKSPACE-MISSING-002` | --workspace のパスがなければ、引数の誤りではなく EXT-WORKSPACE-MISSING になる | `EXT-WORKSPACE-MISSING` | 01 §2 の3、§3（--workspace のパスがないことは引数の誤りでない） |
 | `EXT-WORKSPACE-MISSING-003` | report --stale でワークスペースがなければ、reference と noteDays が null の error、終了コード3になる | `EXT-WORKSPACE-MISSING` | 02 §11 の1、結果のフィールドの表 |
+| `EXT-WORKSPACE-MISSING-004` | report --overdue でワークスペースがなければ EXT-WORKSPACE-MISSING の error、終了コード3になる | `EXT-WORKSPACE-MISSING` | 06 §7 の1 |
 | `EXT-YAML-INVALID-001` | フロントマターがない、閉じない、空、トップレベルがマッピングでない note は EXT-YAML-INVALID で、ほかの規則を行わない | `EXT-YAML-INVALID` | 01 §5（フロントマターの範囲、トップレベル）、02 §3 の3 |
 | `EXT-YAML-INVALID-002` | 構文の誤り、タグ、アンカーとエイリアス、重複したキー、マージキー、スカラーでないキーは EXT-YAML-INVALID で、ほかの規則を行わない | `EXT-YAML-INVALID`、`NOTE-FACT-EVIDENCE`、`LINK-BROKEN` | 01 §5（禁じる構文）、02 §3 の3 |
 | `EXT-YAML-INVALID-003` | UTF-8 でない note、先頭に BOM のある note と設定は EXT-YAML-INVALID になる（設定は既定の値を使う） | `EXT-YAML-INVALID` | 01 §5（UTF-8、BOM）、§8、02 §3 の2 |
@@ -142,6 +160,21 @@
 | `LINK-BROKEN-004` | 値を使えない（NOTE-SCHEMA の）note でも、読めた note なので LINK-BROKEN を判定する | `LINK-BROKEN`、`NOTE-SCHEMA` | 02 §9.1（読めた note）、§1、01 §6.1（並び） |
 | `LINK-BROKEN-005` | JOURNAL の相対リンクを JOURNAL のあるディレクトリから解決し、参照先がなければ LINK-BROKEN（行番号つき）で、コードブロックとインラインのコードの中は見ない | `LINK-BROKEN` | 04 §5 の表、02 §9.1、§6.1 |
 | `LINK-BROKEN-006` | 読めない JOURNAL（BOM）には LINK-BROKEN を行わない | `LINK-BROKEN`、`EXT-YAML-INVALID` | 04 §3、§5 |
+| `LINK-BROKEN-007` | MS と PLAN（値を使えない MS を含む読めたもの）の本文の相対リンクと画像の参照先がなければ LINK-BROKEN（行番号つき）で、読めない MS には行わない | `LINK-BROKEN`、`MS-SCHEMA`、`EXT-YAML-INVALID` | 07 §2、02 §9.1 |
+| `MS-AFTER-MISSING-001` | relations.after の ID の MS ファイルがなければ MS-AFTER-MISSING になる | `MS-AFTER-MISSING` | 06 §5 |
+| `MS-AFTER-MISSING-002` | after の参照先が、slug のある MS、読めない MS ファイルとして存在すれば MS-AFTER-MISSING にならない | `MS-AFTER-MISSING`、`EXT-YAML-INVALID` | 06 §5、07 §1、§2（止まったファイルも参照先として数える） |
+| `MS-DONE-001` | done の MS に仕える PLAN の最後の段階に通過の記録がなければ、仕える PLAN のどれか1つでも MS-DONE になる | `MS-DONE` | 06 §6、07 §2（通過の記録がある段階） |
+| `MS-DONE-002` | 最後の段階に passed のキーがあれば（by の欠けでも）通過の記録があり、cancelled の PLAN、値を使えない PLAN、仕える PLAN のない MS、done でない MS は MS-DONE にならない | `MS-DONE`、`PLAN-PASS-BY`、`PLAN-SCHEMA` | 06 §6、07 §2 |
+| `MS-ORDER-CYCLE-001` | after の循環（自分自身への辺を含む）に入る MS すべてに MS-ORDER-CYCLE を返し、循環へ入るだけの MS には返さない | `MS-ORDER-CYCLE` | 06 §5 |
+| `MS-ORDER-CYCLE-002` | 循環のない after の鎖と、値を使えない MS の after を通る循環は MS-ORDER-CYCLE にならない | `MS-ORDER-CYCLE` | 06 §5（値を使える MS の after を辺とする） |
+| `MS-ORDER-TARGET-001` | 先行の MS の target の期間の始まりが、後続の MS の target の期間の終わりより後なら、後続の MS に MS-ORDER-TARGET（warning）を返す | `MS-ORDER-TARGET` | 06 §3（期間）、§5 |
+| `MS-ORDER-TARGET-002` | 先行の期間の始まりと後続の期間の終わりが同じ日、先行に target がない場合は MS-ORDER-TARGET にならない | `MS-ORDER-TARGET` | 06 §3、§5（両方の target が合う場合だけ判定する） |
+| `MS-SCHEMA-001` | MS のフロントマターの違反（必須の欠け、未知のキー、語彙、after の字句と重複、120字を超える title、空の target_label、related の字句）、H1 の不一致と2つ目の H1、id とファイル名の不一致は MS-SCHEMA で、H1 の不一致だけなら値を使える | `MS-SCHEMA`、`MS-AFTER-MISSING` | 06 §2、§5、02 §4.1、§5.1 |
+| `MS-SCHEMA-002` | H1 の前の空行、120字の title、target_label、空の relations の配列、関連の4種の ID、x- のフィールドは MS-SCHEMA にならない | `MS-SCHEMA` | 06 §2、ms-frontmatter.schema.json |
+| `MS-TARGET-FORMAT-001` | target が5つの形に合わないか範囲の外（0000、2027-13、2027-02-30、閏日でない2月29日、Q5、H3、FY、桁の誤り）なら MS-TARGET-FORMAT で、値を使える MS のまま target だけを使わない（MS-ORDER-TARGET を判定しない） | `MS-TARGET-FORMAT`、`MS-AFTER-MISSING`、`MS-ORDER-TARGET` | 06 §2、§3、§5 |
+| `MS-TARGET-FORMAT-002` | 閏日、範囲の端の日、四半期、半期、年、月、引用符のない 2027 は MS-TARGET-FORMAT にならない | `MS-TARGET-FORMAT` | 06 §3、01 §5（スカラーは文字列） |
+| `MS-TRANSITION-001` | 基準版から許さない MS の遷移（planned→done、active→planned、done→active、cancelled→planned、名前を変えた planned→done）は MS-TRANSITION になる | `MS-TRANSITION` | 06 §4、ms-frontmatter.schema.json の transitions |
+| `MS-TRANSITION-002` | 許す遷移、基準版に2つある ID、基準版で読めない MS、基準版で語彙にない status、新しい MS、値を使えない今の MS は MS-TRANSITION にならない | `MS-TRANSITION` | 06 §4、§5（値を使う） |
 | `NOTE-ABANDONED-001` | status: abandoned で abandoned_reason がなければ NOTE-ABANDONED で、値を使える note として NOTE-SECTIONS も判定する | `NOTE-ABANDONED`、`NOTE-SECTIONS` | 02 §4、§4.1、§1 |
 | `NOTE-ABANDONED-002` | abandoned_reason のある abandoned、abandoned_reason のある open は NOTE-ABANDONED にならない | `NOTE-ABANDONED` | 02 §4、note-frontmatter.schema.json の allOf |
 | `NOTE-ARCHIVE-READY-001` | concluded で、蒸留先がすべて終わりの状態か、蒸留先がなく no_decision_reason があれば NOTE-ARCHIVE-READY（info）で、状態は passed のまま | `NOTE-ARCHIVE-READY` | 02 §8.2、01 §6.1（info は状態を変えない） |
@@ -187,6 +220,31 @@
 | `PASS-001` | 妥当な note が2つあり、基準版のコミットの後に変更がなければ、診断なしで passed になる | — | 01 §6.1、§6.2、02 §5.3、§9.2 |
 | `PASS-002` | 全種類の note、添付、根拠のある [FACT]、蒸留先の ADR、TASK、妥当な設定がそろった作業ツリーは、診断なしで passed になる | — | 01 §6.1、§8、02 §4〜§10 |
 | `PASS-003` | Git のリポジトリの外でも、妥当な note は診断なしで passed になる | — | 01 §9（Git の外の基準版は空） |
+| `PLAN-DONE-001` | status が done で通過の記録のない段階があれば PLAN-DONE になる | `PLAN-DONE` | 07 §7 |
+| `PLAN-DONE-002` | すべての段階に通過の記録（by の欠けを含む）がある done、通過していない段階のある active は PLAN-DONE にならない | `PLAN-DONE`、`PLAN-PASS-BY` | 07 §2、§7 |
+| `PLAN-EXIT-REF-001` | 通過の条件の参照先（tasks と verify の TASK、spec の Core の文書、phase の PLAN と段階）がなければ PLAN-EXIT-REF になる | `PLAN-EXIT-REF` | 07 §3.1、§7 |
+| `PLAN-EXIT-REF-002` | 値を使えない PLAN と読めない PLAN の段階は判定せず、同じ ID の PLAN のどれかにある段階と自分の段階は参照先があるので PLAN-EXIT-REF にならない | `PLAN-EXIT-REF`、`PLAN-SCHEMA`、`EXT-YAML-INVALID`、`EXT-ID-DUPLICATE` | 07 §1、§7 |
+| `PLAN-ORDER-001` | requires の先行の TASK が、同じ PLAN の後の段階にあれば PLAN-ORDER になる | `PLAN-ORDER` | 07 §7 |
+| `PLAN-ORDER-002` | 前か同じ段階の先行、別の PLAN の先行、段階が PLAN にない先行、TASK-EXT-INVALID の先行、値を使える PLAN がちょうど1つでない場合は PLAN-ORDER にならない | `PLAN-ORDER`、`PLAN-PHASE-UNKNOWN`、`TASK-EXT-INVALID`、`EXT-ID-DUPLICATE` | 07 §7（B の文書がない場合は Core が SPEC-RELATION-MISSING-001 で止めるので fixture にしない） |
+| `PLAN-PASS-BY-001` | 通過の記録の by の欠け・空、commit の大文字・桁の誤りは PLAN-PASS-BY で、値を使える PLAN のまま（commit と by の両方の欠けは PLAN-SCHEMA も） | `PLAN-PASS-BY`、`PLAN-SCHEMA`、`PLAN-SERVES-MISSING` | 07 §2、§3.3（x-diagnostic） |
+| `PLAN-PASS-ORDER-001` | 通過の記録を持つ段階より前に通過の記録のない段階があれば PLAN-PASS-ORDER になる | `PLAN-PASS-ORDER` | 07 §7 |
+| `PLAN-PASS-ORDER-002` | 前から順に通過した段階と、通過の記録のない段階だけの PLAN は PLAN-PASS-ORDER にならない | `PLAN-PASS-ORDER` | 07 §7 |
+| `PLAN-PHASE-UNKNOWN-001` | x-plan の値を使える PLAN がちょうど1つあり、その段階に x-phase がなければ PLAN-PHASE-UNKNOWN になる | `PLAN-PHASE-UNKNOWN` | 07 §7 |
+| `PLAN-PHASE-UNKNOWN-002` | x-phase が PLAN の段階にあるか、PLAN が値を使えなければ PLAN-PHASE-UNKNOWN にならない | `PLAN-PHASE-UNKNOWN`、`PLAN-SCHEMA` | 07 §7 |
+| `PLAN-RISK-001` | open で x-plan があり x-risk がない TASK は PLAN-RISK になる | `PLAN-RISK` | 07 §7 |
+| `PLAN-RISK-002` | done と cancelled の TASK、x-risk のある TASK は PLAN-RISK にならない（open の TASK だけに当てる） | `PLAN-RISK` | 07 §7（利用者の決定: open の TASK だけ） |
+| `PLAN-SCHEMA-001` | PLAN のフロントマターと段階の違反（phases の欠けと空、段階の ID の字句と重複、at の形と実在、commit と at の欠け、キー2つの条件、spec の種別と状態の組、各条件の値の誤り、空の exit）、H1 とファイル名の不一致は PLAN-SCHEMA で、H1 の不一致だけなら値を使える（段階の重複と at の実在の違反は値を使えない） | `PLAN-SCHEMA`、`PLAN-SERVES-MISSING` | 07 §2（値を使える PLAN）、§3、§3.1、§3.2、§3.3、plan-frontmatter.schema.json |
+| `PLAN-SCHEMA-002` | 通過の条件の9種の妥当な形、64桁の commit、閏日の at、manual と notes のある通過の記録は PLAN-SCHEMA にならない | `PLAN-SCHEMA`、`PLAN-EXIT-REF`、`PLAN-PASS-BY` | 07 §3.1、§3.3 |
+| `PLAN-SERVES-MISSING-001` | relations.serves の ID の MS ファイルがなければ PLAN-SERVES-MISSING になる | `PLAN-SERVES-MISSING` | 07 §7 |
+| `PLAN-SERVES-MISSING-002` | serves の参照先が、読めない MS ファイルとして存在すれば PLAN-SERVES-MISSING にならない | `PLAN-SERVES-MISSING`、`EXT-YAML-INVALID` | 07 §2、§7 |
+| `PLAN-TRANSITION-001` | 基準版から許さない PLAN の遷移（draft→done、active→draft、done→active、cancelled→active）は PLAN-TRANSITION になる | `PLAN-TRANSITION` | 07 §4 |
+| `PLAN-TRANSITION-002` | 許す遷移（draft→active、active→done、active→cancelled、draft→cancelled）、基準版に2つある ID、新しい done の PLAN は PLAN-TRANSITION にならない | `PLAN-TRANSITION` | 07 §4、06 §4（基準版にちょうど1つの場合だけ） |
+| `PLANS-FILE-UNKNOWN-001` | .spec/plans/ の直下の、MS でも PLAN でもないエントリ（README、桁の足りない ID、小文字、大文字の拡張子、slug の空、ディレクトリ、シンボリックリンク）は PLANS-FILE-UNKNOWN になる | `PLANS-FILE-UNKNOWN` | 07 §1 |
+| `PLANS-FILE-UNKNOWN-002` | .spec/plans がファイルなら、MS と PLAN は0件で、.spec/plans に PLANS-FILE-UNKNOWN を返す | `PLANS-FILE-UNKNOWN` | 07 §1 |
+| `PLANS-FILE-UNKNOWN-003` | .spec/plans がシンボリックリンクなら、たどらず0件で、.spec/plans に PLANS-FILE-UNKNOWN を返す（リンク先の誤った MS は検査しない） | `PLANS-FILE-UNKNOWN`、`MS-SCHEMA` | 07 §1 |
+| `PLANS-FILE-UNKNOWN-004` | 日本語の slug の MS、4桁の ID の MS、slug のある PLAN は MS と PLAN のファイルで、PLANS-FILE-UNKNOWN にならない | `PLANS-FILE-UNKNOWN` | 07 §1、ms-frontmatter と plan-frontmatter の filePattern |
+| `REPORT-OVERDUE-001` | HEAD の時点を UTC に直した日（2027-03-01）より期間の終わりが前の、planned と active の値を使える MS を、超過の日数・ID・パスの順に返し、設定を読まない | — | 06 §3、§7 |
+| `REPORT-OVERDUE-002` | MS がなければ一覧は空で passed になる | — | 06 §7 |
 | `REPORT-STALE-001` | HEAD のコミットの日時から60日以上変更のない、値を使える open の note を、日数・ID・パスの順に返し、59日のもの、ほかの状態、値を使えない note、未コミットの note を除く | — | 02 §11 の3〜8、結果のフィールドの表 |
 | `REPORT-STALE-002` | --note-days 30 は設定の noteDays: 90 より優先し、日数の降順（60日の NOTE-002、30日の NOTE-001）に並べる | — | 02 §11 の2、6、7 |
 | `REPORT-STALE-003` | 設定の stale.noteDays: 61 を閾値とし、61日の note を含め、60日の note を除く | — | 02 §11 の2、6、01 §8 |
@@ -207,13 +265,26 @@
 | `SPIKE-NOTE-004` | sandbox がファイルなら spike は0件である | `SPIKE-NOTE` | 05 §1 |
 | `SPIKE-REF-001` | Core の文書（ADR、TASK）の本文のリンクと画像が sandbox か sandbox/ の中を指せば、参照先の有無と符号化によらず、行ごとに SPIKE-REF になる | `SPIKE-REF` | 05 §2、02 §9.1 の手順1〜4 |
 | `SPIKE-REF-002` | sandbox2/ と sandbox.md、畳むと外へ出るパス、スキーム・/・# のリンク、ルートの外、インラインのコードとフェンスの中、戻せない符号化、note と JOURNAL からのリンクは SPIKE-REF にならない | `SPIKE-REF` | 05 §2 |
+| `SPIKE-REF-003` | MS と PLAN の本文のリンクと画像が sandbox の中を指せば SPIKE-REF（行番号つき）になる | `SPIKE-REF`、`LINK-BROKEN` | 05 §1、§2（第3段で MS と PLAN を加えた） |
+| `TASK-EXT-INVALID-001` | x-plan と x-phase の片方だけ、字句の誤り、Q0〜Q3 でない x-risk、x-risk-downgrade の余分なキー・空の値・配列、マッピングの x-plan は TASK-EXT-INVALID で、その TASK の拡張のフィールドをほかの規則に使わない | `TASK-EXT-INVALID`、`TASK-PLAN-MISSING`、`TASK-RISK-REQUIRED`、`PLAN-RISK` | 07 §5（dependentRequired）、§7（値を使う）、task-extension.schema.json |
+| `TASK-EXT-INVALID-002` | x-plan と x-phase の両方、Q0 の x-risk、そろった x-risk-downgrade、reason だけの x-risk-downgrade、ほかの x- のフィールドは TASK-EXT-INVALID にならない | `TASK-EXT-INVALID` | 07 §5 |
+| `TASK-PLAN-MISSING-001` | x-plan の ID の PLAN ファイルがなければ TASK-PLAN-MISSING になる | `TASK-PLAN-MISSING` | 07 §7 |
+| `TASK-PLAN-MISSING-002` | x-plan の参照先が読めない PLAN ファイルなら TASK-PLAN-MISSING でなく、値を使える PLAN がちょうど1つでない（読めない、同じ ID が2つ）なら PLAN-PHASE-UNKNOWN を判定しない | `TASK-PLAN-MISSING`、`PLAN-PHASE-UNKNOWN`、`EXT-YAML-INVALID`、`EXT-ID-DUPLICATE` | 07 §1、§2、§7 |
+| `TASK-RISK-FLOOR-001` | x-risk が重なる最低帯の最大より低く、x-risk-downgrade がそろっていなければ TASK-RISK-FLOOR になる | `TASK-RISK-FLOOR` | 07 §6.1（最も高い帯）、§6.2、§5（そろっている） |
+| `TASK-RISK-FLOOR-002` | 最低帯と同じか高い x-risk、そろった x-risk-downgrade、done の TASK、重なる項目だけの最大は TASK-RISK-FLOOR にならない | `TASK-RISK-FLOOR` | 07 §6.1、§6.2 |
+| `TASK-RISK-LOWERED-001` | 基準版の x-risk より低くするか消し、x-risk-downgrade がそろっていなければ、TASK の状態や基準版のほかのフィールドの誤りによらず TASK-RISK-LOWERED になる | `TASK-RISK-LOWERED` | 07 §6.2（利用者の決定: 消すことも下げたとし、状態によらず当てる） |
+| `TASK-RISK-LOWERED-002` | そろった x-risk-downgrade のある引き下げ、引き上げ、同じ帯、基準版に x-risk がない、基準版の x-risk が帯でない、今の TASK が TASK-EXT-INVALID の場合は TASK-RISK-LOWERED にならない | `TASK-RISK-LOWERED`、`TASK-EXT-INVALID` | 07 §5、§6.2 |
+| `TASK-RISK-LOWERED-003` | 解決できない --base では、基準版を使う TASK-RISK-LOWERED、MS-TRANSITION、PLAN-TRANSITION を行わない | `TASK-RISK-LOWERED`、`MS-TRANSITION`、`PLAN-TRANSITION`、`EXT-BASE-UNAVAILABLE`、`EXT-CORE-CHECK-FAILED` | 01 §9、06 §5、07 §7 |
+| `TASK-RISK-REQUIRED-001` | open で x-plan がなく、changes が最低帯の paths と重なる（配下のファイル、末尾の / のない src、末尾の / のない src/auth）TASK に x-risk がなければ TASK-RISK-REQUIRED になる | `TASK-RISK-REQUIRED` | 07 §6.1（重なり）、§6.2、01 §8 |
+| `TASK-RISK-REQUIRED-002` | 重ならない changes（src2/、src/authz/、大文字の SRC/auth/）、changes のない TASK、done の TASK、x-risk のある TASK は TASK-RISK-REQUIRED にならず、x-plan のある TASK は PLAN-RISK になる | `TASK-RISK-REQUIRED`、`PLAN-RISK` | 07 §6.1、§6.2（open の TASK だけ）、§7 |
 | `TASK-SIZE-001` | 81行か3,001字の TASK（入れ子のディレクトリを含む）は TASK-SIZE になる | `TASK-SIZE` | 02 §10.3 |
 | `TASK-SIZE-002` | ちょうど80行、ちょうど3,000字の TASK は TASK-SIZE にならない | `TASK-SIZE` | 02 §10.3（超えた場合だけ） |
 | `TASK-SIZE-003` | 設定の task.lines: 12 を使い、13行の TASK は TASK-SIZE、12行の TASK はならない | `TASK-SIZE` | 01 §8、02 §10.3 |
 | `TEXT-001` | --format を省けば text の形で、failed なら終了コード1になる | — | 01 §3（既定は text）、§6.2 |
 | `TEXT-002` | report --stale も --format を省けば text の形で、終了コード0になる | — | 01 §3、02 §11 の8 |
+| `TEXT-003` | report --overdue も --format を省けば text の形で、終了コード0になる | — | 01 §3、06 §7 の6 |
 | `VERSION-001` | --version は版を標準出力へ書き、終了コード0になる | — | 01 §3（--version） |
 | `WORKSPACE-001` | --workspace の相対パスのワークスペースを検査し、パスはそのワークスペースのルートからの相対で返す | `NOTE-SECTIONS` | 01 §2 の1と2、結果のパス |
 | `WORKSPACE-002` | ワークスペースの下のディレクトリから起動しても、親の方向へ .spec/bitz.yaml を探し、パスはワークスペースのルートからの相対で返す | `NOTE-SECTIONS` | 01 §2 の1と2 |
 
-規範の節は、`01` が `01_共通契約.md`、`02` が `02_note.md`、`03` が `03_fixtureの形式.md`、`04` が `04_journal.md`、`05` が `05_spike.md` を指す。
+規範の節は、`01` が `01_共通契約.md`、`02` が `02_note.md`、`03` が `03_fixtureの形式.md`、`04` が `04_journal.md`、`05` が `05_spike.md`、`06` が `06_ms.md`、`07` が `07_plan.md` を指す。

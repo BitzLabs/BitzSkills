@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLANS-FILE-UNKNOWN-002",
+  "description": ".spec/plans がファイルなら、MS と PLAN は0件で、.spec/plans に PLANS-FILE-UNKNOWN を返す",
+  "covers": [
+    "PLANS-FILE-UNKNOWN"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

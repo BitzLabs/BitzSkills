@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-PASS-BY-001",
+  "description": "通過の記録の by の欠け・空、commit の大文字・桁の誤りは PLAN-PASS-BY で、値を使える PLAN のまま（commit と by の両方の欠けは PLAN-SCHEMA も）",
+  "covers": [
+    "PLAN-PASS-BY",
+    "PLAN-SCHEMA",
+    "PLAN-SERVES-MISSING"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

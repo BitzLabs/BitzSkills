@@ -1,0 +1,31 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.6.0",
+    "operation": "lint",
+    "status": "passed_with_warnings",
+    "diagnostics": [
+      {
+        "code": "EXT-RELATED-MISSING",
+        "severity": "warning",
+        "path": ".spec/plans/MS-001.md",
+        "line": null
+      },
+      {
+        "code": "EXT-RELATED-MISSING",
+        "severity": "warning",
+        "path": ".spec/plans/MS-002.md",
+        "line": null
+      },
+      {
+        "code": "EXT-RELATED-MISSING",
+        "severity": "warning",
+        "path": ".spec/plans/PLAN-001.md",
+        "line": null
+      }
+    ]
+  }
+}

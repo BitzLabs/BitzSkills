@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-SCHEMA-002",
+  "description": "通過の条件の9種の妥当な形、64桁の commit、閏日の at、manual と notes のある通過の記録は PLAN-SCHEMA にならない",
+  "covers": [
+    "PLAN-SCHEMA",
+    "PLAN-EXIT-REF",
+    "PLAN-PASS-BY"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

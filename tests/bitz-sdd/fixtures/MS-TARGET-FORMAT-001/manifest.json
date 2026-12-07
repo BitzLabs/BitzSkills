@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "id": "MS-TARGET-FORMAT-001",
+  "description": "target が5つの形に合わないか範囲の外（0000、2027-13、2027-02-30、閏日でない2月29日、Q5、H3、FY、桁の誤り）なら MS-TARGET-FORMAT で、値を使える MS のまま target だけを使わない（MS-ORDER-TARGET を判定しない）",
+  "covers": [
+    "MS-TARGET-FORMAT",
+    "MS-AFTER-MISSING",
+    "MS-ORDER-TARGET"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

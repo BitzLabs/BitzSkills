@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-SCHEMA-009",
+  "description": "riskFloors の paths の .. は EXT-SCHEMA で、既定の空の最低帯を使う",
+  "covers": [
+    "EXT-SCHEMA",
+    "TASK-RISK-REQUIRED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

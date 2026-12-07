@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "TASK-RISK-FLOOR-002",
+  "description": "最低帯と同じか高い x-risk、そろった x-risk-downgrade、done の TASK、重なる項目だけの最大は TASK-RISK-FLOOR にならない",
+  "covers": [
+    "TASK-RISK-FLOOR"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

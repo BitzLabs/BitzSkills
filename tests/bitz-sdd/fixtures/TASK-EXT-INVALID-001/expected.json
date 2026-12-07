@@ -1,0 +1,73 @@
+{
+  "exitCode": 1,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.6.0",
+    "operation": "lint",
+    "status": "failed",
+    "diagnostics": [
+      {
+        "code": "TASK-EXT-INVALID",
+        "severity": "error",
+        "path": ".spec/tasks/TASK-001.md",
+        "line": null
+      },
+      {
+        "code": "TASK-EXT-INVALID",
+        "severity": "error",
+        "path": ".spec/tasks/TASK-002.md",
+        "line": null
+      },
+      {
+        "code": "TASK-EXT-INVALID",
+        "severity": "error",
+        "path": ".spec/tasks/TASK-003.md",
+        "line": null
+      },
+      {
+        "code": "TASK-EXT-INVALID",
+        "severity": "error",
+        "path": ".spec/tasks/TASK-004.md",
+        "line": null
+      },
+      {
+        "code": "TASK-EXT-INVALID",
+        "severity": "error",
+        "path": ".spec/tasks/TASK-005.md",
+        "line": null
+      },
+      {
+        "code": "TASK-EXT-INVALID",
+        "severity": "error",
+        "path": ".spec/tasks/TASK-006.md",
+        "line": null
+      },
+      {
+        "code": "TASK-EXT-INVALID",
+        "severity": "error",
+        "path": ".spec/tasks/TASK-007.md",
+        "line": null
+      },
+      {
+        "code": "TASK-EXT-INVALID",
+        "severity": "error",
+        "path": ".spec/tasks/TASK-008.md",
+        "line": null
+      },
+      {
+        "code": "TASK-EXT-INVALID",
+        "severity": "error",
+        "path": ".spec/tasks/TASK-009.md",
+        "line": null
+      },
+      {
+        "code": "TASK-EXT-INVALID",
+        "severity": "error",
+        "path": ".spec/tasks/TASK-010.md",
+        "line": null
+      }
+    ]
+  }
+}

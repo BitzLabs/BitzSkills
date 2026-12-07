@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "TASK-EXT-INVALID-002",
+  "description": "x-plan と x-phase の両方、Q0 の x-risk、そろった x-risk-downgrade、reason だけの x-risk-downgrade、ほかの x- のフィールドは TASK-EXT-INVALID にならない",
+  "covers": [
+    "TASK-EXT-INVALID"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-RISK-002",
+  "description": "done と cancelled の TASK、x-risk のある TASK は PLAN-RISK にならない（open の TASK だけに当てる）",
+  "covers": [
+    "PLAN-RISK"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

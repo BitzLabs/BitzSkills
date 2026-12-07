@@ -1,0 +1,37 @@
+{
+  "exitCode": 1,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.6.0",
+    "operation": "lint",
+    "status": "failed",
+    "diagnostics": [
+      {
+        "code": "SPIKE-REF",
+        "severity": "error",
+        "path": ".spec/plans/MS-001.md",
+        "line": 13
+      },
+      {
+        "code": "SPIKE-REF",
+        "severity": "error",
+        "path": ".spec/plans/MS-001.md",
+        "line": 14
+      },
+      {
+        "code": "LINK-BROKEN",
+        "severity": "error",
+        "path": ".spec/plans/PLAN-001.md",
+        "line": 18
+      },
+      {
+        "code": "SPIKE-REF",
+        "severity": "error",
+        "path": ".spec/plans/PLAN-001.md",
+        "line": 18
+      }
+    ]
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "exitCode": 1,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.6.0",
+    "operation": "lint",
+    "status": "failed",
+    "diagnostics": [
+      {
+        "code": "MS-ORDER-CYCLE",
+        "severity": "error",
+        "path": ".spec/plans/MS-001.md",
+        "line": null
+      },
+      {
+        "code": "MS-ORDER-CYCLE",
+        "severity": "error",
+        "path": ".spec/plans/MS-002.md",
+        "line": null
+      },
+      {
+        "code": "MS-ORDER-CYCLE",
+        "severity": "error",
+        "path": ".spec/plans/MS-003.md",
+        "line": null
+      }
+    ]
+  }
+}

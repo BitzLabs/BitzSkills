@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "MS-ORDER-CYCLE-002",
+  "description": "循環のない after の鎖と、値を使えない MS の after を通る循環は MS-ORDER-CYCLE にならない",
+  "covers": [
+    "MS-ORDER-CYCLE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

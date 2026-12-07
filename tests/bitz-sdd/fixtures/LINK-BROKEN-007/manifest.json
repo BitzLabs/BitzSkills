@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "id": "LINK-BROKEN-007",
+  "description": "MS と PLAN（値を使えない MS を含む読めたもの）の本文の相対リンクと画像の参照先がなければ LINK-BROKEN（行番号つき）で、読めない MS には行わない",
+  "covers": [
+    "LINK-BROKEN",
+    "MS-SCHEMA",
+    "EXT-YAML-INVALID"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

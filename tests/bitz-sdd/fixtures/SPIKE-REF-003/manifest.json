@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "SPIKE-REF-003",
+  "description": "MS と PLAN の本文のリンクと画像が sandbox の中を指せば SPIKE-REF（行番号つき）になる",
+  "covers": [
+    "SPIKE-REF",
+    "LINK-BROKEN"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

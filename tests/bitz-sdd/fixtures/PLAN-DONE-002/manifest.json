@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-DONE-002",
+  "description": "すべての段階に通過の記録（by の欠けを含む）がある done、通過していない段階のある active は PLAN-DONE にならない",
+  "covers": [
+    "PLAN-DONE",
+    "PLAN-PASS-BY"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

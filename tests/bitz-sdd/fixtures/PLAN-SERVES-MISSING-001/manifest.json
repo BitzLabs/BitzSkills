@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-SERVES-MISSING-001",
+  "description": "relations.serves の ID の MS ファイルがなければ PLAN-SERVES-MISSING になる",
+  "covers": [
+    "PLAN-SERVES-MISSING"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

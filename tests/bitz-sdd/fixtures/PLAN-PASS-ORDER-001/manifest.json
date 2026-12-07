@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-PASS-ORDER-001",
+  "description": "通過の記録を持つ段階より前に通過の記録のない段階があれば PLAN-PASS-ORDER になる",
+  "covers": [
+    "PLAN-PASS-ORDER"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

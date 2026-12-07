@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-SCHEMA-001",
+  "description": "PLAN のフロントマターと段階の違反（phases の欠けと空、段階の ID の字句と重複、at の形と実在、commit と at の欠け、キー2つの条件、spec の種別と状態の組、各条件の値の誤り、空の exit）、H1 とファイル名の不一致は PLAN-SCHEMA で、H1 の不一致だけなら値を使える（段階の重複と at の実在の違反は値を使えない）",
+  "covers": [
+    "PLAN-SCHEMA",
+    "PLAN-SERVES-MISSING"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

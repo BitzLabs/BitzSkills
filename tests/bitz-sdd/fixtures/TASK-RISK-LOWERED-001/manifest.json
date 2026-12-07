@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0",
+  "id": "TASK-RISK-LOWERED-001",
+  "description": "基準版の x-risk より低くするか消し、x-risk-downgrade がそろっていなければ、TASK の状態や基準版のほかのフィールドの誤りによらず TASK-RISK-LOWERED になる",
+  "covers": [
+    "TASK-RISK-LOWERED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work"
+    }
+  ]
+}

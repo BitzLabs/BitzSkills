@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "MS-AFTER-MISSING-001",
+  "description": "relations.after の ID の MS ファイルがなければ MS-AFTER-MISSING になる",
+  "covers": [
+    "MS-AFTER-MISSING"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

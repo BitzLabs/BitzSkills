@@ -4,7 +4,7 @@
   "result": {
     "schemaVersion": "1.0",
     "tool": "bitz-sdd",
-    "toolVersion": "0.5.0",
+    "toolVersion": "0.6.0",
     "operation": "lint",
     "status": "passed_with_warnings",
     "diagnostics": [
