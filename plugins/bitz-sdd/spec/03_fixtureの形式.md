@@ -44,7 +44,7 @@ tests/bitz-sdd/
 | `schemaVersion` | ○ | `"1.0"` |
 | `id` | ○ | §1 の fixture の ID |
 | `description` | ○ | 日本語の1行の説明 |
-| `covers` | ○ | この fixture が確かめる診断コードの配列（1件以上、重複なし）。通過の例は `[]` |
+| `covers` | ○ | この fixture が確かめる診断コードの配列（重複なし）。診断コードを確かめない fixture（通過の例、引数の誤り、`--version`、text の形、診断のない report）は `[]` |
 | `git` | ○ | `true` なら作業ツリーで `git init` する。`false` なら Git のリポジトリを作らない |
 | `core` | — | `"real"`（既定。実際の Core を使う）か `"unavailable"`（存在しない実行体を `BITZ_SDD_CORE` に渡す） |
 | `workspace` | — | CLI を起動する作業ディレクトリの、作業ツリーのルートからの相対パス。既定は `"."` |
@@ -71,11 +71,12 @@ tests/bitz-sdd/
    ワークスペースの探索がこのリポジトリの `.spec/bitz.yaml` や Git のリポジトリを見つけてしまうためである。
 2. `git: true` なら、`git init -q` し、コミットの作者と記録者を `bitz-sdd-fixture <fixture@example.invalid>` に固定する。
 3. 段ごとに §2 の操作を行う。`commitDate` があれば、作業ツリーの変更されたファイルを**パスを指定して**ステージし（`git add -A` を使わない）、消したファイルも
-   ステージし、`GIT_AUTHOR_DATE` と `GIT_COMMITTER_DATE` をその日時にして、メッセージ `step <番号>` でコミットする。
+   ステージし、`GIT_AUTHOR_DATE` と `GIT_COMMITTER_DATE` をその日時にして、メッセージ `step <番号>`（段の配列の1始まりの番号）でコミットする。
 4. 環境を次に固定して、`workspace` を作業ディレクトリとして CLI を起動する。
    - `TZ=UTC`、`LANG=C.UTF-8`、`HOME` は一時ディレクトリの中、`GIT_CONFIG_GLOBAL=/dev/null`、`GIT_CONFIG_NOSYSTEM=1`
    - `GIT_CEILING_DIRECTORIES` は一時ディレクトリ（`work/` の親）。`git: false` の fixture が外の Git のリポジトリを見つけないようにする
-   - `PATH`、`UV_CACHE_DIR`、`UV_PYTHON` などの uv の環境変数は、道具を起動した環境から引き継ぐ（`HOME` を変えても uv のキャッシュを使い直すため）
+   - `PATH` と `UV_` で始まる環境変数は、道具を起動した環境から引き継ぐ。`UV_CACHE_DIR` と `UV_PYTHON_INSTALL_DIR` が未設定なら、道具を起動した環境の
+     `uv cache dir` と `uv python dir` の値を渡す（`HOME` を変えても uv のキャッシュと Python を使い直すため）
    - `BITZ_SDD_CORE`: `core` が `"real"` なら道具の引数 `--core`（既定は `uv run --project <リポジトリ>/plugins/bitz-core bitz`）、
      `"unavailable"` なら一時ディレクトリの中の存在しないパス
    - CLI は道具の引数 `--cli`（既定は `uv run --project <リポジトリ>/plugins/bitz-sdd bitz-sdd`）の argv に `args` を続けて起動する
@@ -132,7 +133,7 @@ tests/bitz-sdd/
 CLI と Core を呼び出さずに、次を確かめる。1件でも当たれば終了コード1とする。
 
 1. 各 fixture が §1〜§4 の形に合う（ID とディレクトリ名、必須のキー、`overlay` のディレクトリがある、`git: false` で `commitDate` を使っていない、
-   `args` に `--now` がない、`result` がスキーマに合う）。
+   `args` に `--now` がない、`result` に `message` を補ったものがスキーマに合う）。
 2. `covers` の各コードが、`schemas/lint-result.schema.json` の診断コードの一覧にある。
 3. 診断コードの一覧の各コードについて、そのコードを `covers` に持ち、かつ `result.diagnostics` にそのコードが現れる fixture が1件以上ある（陽性の例）。
 4. 診断コードの一覧の各コードについて、そのコードを `covers` に持ち、かつ `result.diagnostics` にそのコードが現れない fixture が1件以上ある（陰性の例。

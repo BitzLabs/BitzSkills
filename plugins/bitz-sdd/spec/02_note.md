@@ -44,7 +44,8 @@
 1. 大きさが 1 MiB（1,048,576 バイト）を超えれば、`EXT-DOC-TOO-LARGE`。
 2. UTF-8 として読めなければ、`EXT-YAML-INVALID`。
 3. 01_共通契約 §5 でフロントマターを読む。読めなければ `EXT-YAML-INVALID`。
-4. フロントマター（区切りの `---` の行を除く部分）の UTF-8 の大きさが 32 KiB（32,768 バイト）を超えれば、`EXT-DOC-TOO-LARGE`。
+4. フロントマターの大きさが 32 KiB（32,768 バイト）を超えれば、`EXT-DOC-TOO-LARGE`。大きさは、LF に正規化した後の、開きの `---` の行の次の行から
+   閉じの `---` の行の前の行までの各行を、それぞれ末尾の LF を含めて UTF-8 で数えた合計とする（区切りの2行とその LF は数えない）。
 
 ## 4. フロントマター
 
@@ -157,7 +158,7 @@ ADR では `[DECISION]`、`[RATIONALE]`、`[REJECTED]` を使う（§10）。タ
 
 - `NOTE-ATTACH-ORPHAN` を返した添付のディレクトリには、`NOTE-ATTACH-UNUSED` を行わない。
 - 同じ ID の note ファイルがあっても、読めた note が1つもなければ、`NOTE-ATTACH-UNUSED` を行わない。
-- 空のディレクトリは、診断しない。
+- 添付のディレクトリの中の空のサブディレクトリは、診断しない。添付のディレクトリ自身は、空でも `NOTE-ATTACH-ORPHAN` の対象とする。
 
 ## 8. note の規則
 
@@ -254,7 +255,7 @@ ADR では `[DECISION]`、`[RATIONALE]`、`[REJECTED]` を使う（§10）。タ
 | 向き | 数えるもの |
 |---|---|
 | 出る（型のある関係） | 自分の `relations.analyzes`、`relations.follows`、`relations.related` の値（参照先の有無を問わない） |
-| 入る（型のある関係） | 自分と別の、値を使える note の `relations.follows` か `relations.related` に自分の ID がある。または、自分を蒸留先に持つ ADR がある |
+| 入る（型のある関係） | 自分と別の、値を使える note の `relations.follows` か `relations.related` に自分の ID がある。または、自分の蒸留先である ADR（§1。`x-derived-from` が `noteIdArray` に合い、自分の ID を含む ADR）がある |
 | 出る（本文のリンク） | 自分の本文の §9.1 のリンクのうち画像（`!` で始まる一致）でないもので、§9.1 の手順5で参照先があり、その位置が自分のファイルでも、自分の ID の添付のディレクトリ（ディレクトリ自身を含む）の中でもないもの |
 | 入る（本文のリンク） | 自分と別の、読めた note と、Core の文書の本文の、§9.1 のリンクのうち画像でないもので、手順4で得た位置が自分のファイルであるもの |
 
@@ -274,6 +275,8 @@ ADR のフロントマターの `x-derived-from` は、`schemas/note-frontmatter
 | `NOTE-REF-MISSING` | `x-derived-from` が `noteIdArray` に合い、その値の ID の note ファイルがない | ADR |
 
 `noteIdArray` に合わない `x-derived-from` は、要素ごとにも使わない（蒸留先、参照先の検査、§10.2 に使わない）。
+Core 1.0 は、配列の重複などを Core の `SPEC-FM-SCHEMA-001` で先に拒否する（`x-` のフィールドにも配列の重複の規則が及ぶ）。その場合は `EXT-CORE-CHECK-FAILED` になり、
+本節の規則は行わない。`ADR-DERIVED-FROM-INVALID` になるのは、Core が通す誤った形（マッピング、字句の誤った要素を含む配列、note でない ID の配列など）である。
 Core の TASK、REQ、TECH の `x-derived-from` は、第1段では検査しない。
 
 ### 10.2 ADR の承認の前の確認
