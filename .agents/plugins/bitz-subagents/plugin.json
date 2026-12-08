@@ -1,0 +1,6 @@
+{
+  "name": "bitz-subagents",
+  "displayName": "BitzSkills Subagents",
+  "version": "1.0.0",
+  "description": "BitzSkills 開発用の役割別サブエージェント定義（fixture-author / implementer / reviewer / worker）。"
+}
