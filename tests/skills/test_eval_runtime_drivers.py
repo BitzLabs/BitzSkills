@@ -255,9 +255,22 @@ class TestAgyDriver(unittest.TestCase):
                 prompt="bitz doctorを説明して",
                 schema_path=schema_path,
                 output_dir=root / "out",
+                model="default",
                 timeout_seconds=120,
             )
             self.assertIsNone(stdin_text)
+            self.assertNotIn("--model", cmd)
+
+            cmd_explicit, _ = driver.build_command(
+                workspace=root / "ws",
+                prompt="bitz doctorを説明して",
+                schema_path=schema_path,
+                output_dir=root / "out",
+                model="gemini-3-pro",
+                timeout_seconds=120,
+            )
+            self.assertIn("--model", cmd_explicit)
+            self.assertEqual(cmd_explicit[cmd_explicit.index("--model") + 1], "gemini-3-pro")
             self.assertEqual(cmd[-2:], ["-p", "bitz doctorを説明して"])
             norm_path = Path(cmd[cmd.index("--json-schema") + 1])
             norm_schema = json.loads(norm_path.read_text(encoding="utf-8"))

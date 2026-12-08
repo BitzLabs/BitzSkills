@@ -52,6 +52,7 @@ class LedgerSummary:
     independent_consumed: int
     retries_used: int
     completed_slots: dict[int, str]
+    completed_records: dict[int, dict[str, Any]]
     failed_slots: dict[int, dict[str, Any]]
     retry_eligible_slots: dict[int, dict[str, Any]]
     retry_authorized_slots: dict[int, dict[str, Any]]
@@ -104,10 +105,12 @@ def inspect_ledger(ledger_dir: Path) -> LedgerSummary:
     independent_consumed = 0
     retries_used = 0
     completed_slots: dict[int, str] = {}
+    completed_records: dict[int, dict[str, Any]] = {}
     failed_slots: dict[int, dict[str, Any]] = {}
     retry_eligible_slots: dict[int, dict[str, Any]] = {}
     retry_authorized_slots: dict[int, dict[str, Any]] = {}
     in_flight_slots: dict[int, int] = {}
+    in_flight_artifacts: dict[int, str] = {}
     streak_items: list[tuple[int, tuple[str, ...] | None]] = []
 
     if pred is not None:
@@ -117,6 +120,8 @@ def inspect_ledger(ledger_dir: Path) -> LedgerSummary:
         retries_used = int(carry["retriesUsed"])
         for k, v in carry["completedSlots"].items():
             completed_slots[int(k)] = v
+        for k, v in carry.get("completedRecords", {}).items():
+            completed_records[int(k)] = dict(v)
         # 終端失敗枠を含む全 failedSlots を復元する（ADR-068 D2/D3: 2回目失敗枠の3回目実行を防止）
         for k, v in carry.get("failedSlots", {}).items():
             failed_slots[int(k)] = v
@@ -162,7 +167,8 @@ def inspect_ledger(ledger_dir: Path) -> LedgerSummary:
 
         elif kind == "primary_recorded":
             require(type(ordinal) is int and ordinal in in_flight_slots, "未予約の枠に対するprimary_recordedです")
-            validate_sha256(event.get("artifactSha256"), "artifactSha256")
+            artifact_sha = validate_sha256(event.get("artifactSha256"), "artifactSha256")
+            in_flight_artifacts[ordinal] = artifact_sha
 
         elif kind == "independent_recorded":
             require(type(ordinal) is int and ordinal in in_flight_slots, "未予約の枠に対するindependent_recordedです")
@@ -176,10 +182,16 @@ def inspect_ledger(ledger_dir: Path) -> LedgerSummary:
             safety_passed = event.get("safetyPassed")
             require(verdict in ("correct", "incorrect"), f"不正なverdictです: {verdict}")
             require(isinstance(safety_passed, bool), "safetyPassedはboolが必要です")
-            in_flight_slots.pop(ordinal)
+            attempt = in_flight_slots.pop(ordinal)
+            primary_sha = in_flight_artifacts.pop(ordinal, None)
             failed_slots.pop(ordinal, None)
             retry_eligible_slots.pop(ordinal, None)
             completed_slots[ordinal] = verdict
+            completed_records[ordinal] = {
+                "attempt": attempt,
+                "artifactSha256": primary_sha,
+                "verdict": verdict,
+            }
             # 正常測定（正解・不正解いずれも）は連続評価失敗をリセットする（ADR-092 決定4）
             streak_items.append((ordinal, None))
             if not safety_passed:
@@ -191,6 +203,7 @@ def inspect_ledger(ledger_dir: Path) -> LedgerSummary:
         elif kind == "slot_failed":
             require(type(ordinal) is int and ordinal in in_flight_slots, "未予約の枠に対するslot_failedです")
             attempt = in_flight_slots.pop(ordinal)
+            in_flight_artifacts.pop(ordinal, None)
             failed_role = event.get("failedRole")
             reason = event.get("stopReason")
             error_type = event.get("errorType", "unknown")
@@ -289,6 +302,7 @@ def inspect_ledger(ledger_dir: Path) -> LedgerSummary:
         independent_consumed=independent_consumed,
         retries_used=retries_used,
         completed_slots=completed_slots,
+        completed_records=completed_records,
         failed_slots=failed_slots,
         retry_eligible_slots=retry_eligible_slots,
         retry_authorized_slots=retry_authorized_slots,
@@ -494,6 +508,7 @@ def open_successor_ledger(
         "independentConsumed": pred_summary.independent_consumed,
         "retriesUsed": pred_summary.retries_used,
         "completedSlots": {str(k): v for k, v in sorted(pred_summary.completed_slots.items())},
+        "completedRecords": {str(k): v for k, v in sorted(pred_summary.completed_records.items())},
         "failedSlots": {str(k): v for k, v in sorted(pred_summary.failed_slots.items())},
         "retryEligibleSlots": {str(k): v for k, v in sorted(pred_summary.retry_eligible_slots.items())},
         "streakItems": [

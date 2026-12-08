@@ -62,7 +62,7 @@ class AgyDriver(AgentDriver):
         ]
         if self.use_sandbox:
             cmd.append("--sandbox")
-        if model:
+        if model and model != "default":
             cmd.extend(["--model", model])
         if self.settings_path is not None:
             cmd.extend(["--settings", str(self.settings_path)])
