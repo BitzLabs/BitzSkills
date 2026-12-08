@@ -27,7 +27,7 @@ class CodexDriver(AgentDriver):
         timeout_seconds: int = 300,
         mcp_config_path: Path | None = None,
     ) -> tuple[list[str], str | None]:
-        decision_out = Path(output_dir) / "decision.raw.json"
+        decision_out = Path(output_dir).resolve() / "decision.raw.json"
         if decision_out.exists():
             decision_out.unlink()
         cmd = [
@@ -40,9 +40,9 @@ class CodexDriver(AgentDriver):
             "--sandbox",
             "read-only",
             "--cd",
-            str(workspace),
+            str(Path(workspace).resolve()),
             "--output-schema",
-            str(schema_path),
+            str(Path(schema_path).resolve()),
             "--output-last-message",
             str(decision_out),
         ]

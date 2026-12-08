@@ -96,11 +96,13 @@ def execute_slot(
     既存の原記録（slot-record.json）があるディレクトリへの上書きは拒否する（ADR-068 D2）。
     """
     contract.validate()
-    out_dir = Path(slot_dir)
+    out_dir = Path(slot_dir).resolve()
     require(not (out_dir / "slot-record.json").exists(), f"既存の原記録を上書きできません: {out_dir / 'slot-record.json'}")
     out_dir.mkdir(parents=True, exist_ok=True)
-    ws = Path(workspace)
+    ws = Path(workspace).resolve()
     ws.mkdir(parents=True, exist_ok=True)
+    schema_abs = Path(schema_path).resolve()
+    mcp_abs = Path(mcp_config_path).resolve() if mcp_config_path is not None else None
 
     if skills:
         driver.install_skills(ws, skills)
@@ -111,7 +113,7 @@ def execute_slot(
 
     before = snapshot_workspace(ws)
     cond_sha = condition_sha256(contract)
-    schema_sha = sha256_file(schema_path)
+    schema_sha = sha256_file(schema_abs)
     input_sha = slot_input_sha256(
         contract_sha256=cond_sha,
         ordinal=ordinal,
@@ -126,11 +128,11 @@ def execute_slot(
         turn: TurnResult = driver.run_turn(
             workspace=ws,
             prompt=prompt,
-            schema_path=schema_path,
+            schema_path=schema_abs,
             output_dir=out_dir,
             model=contract.model_name,
             timeout_seconds=contract.timeout_seconds,
-            mcp_config_path=mcp_config_path,
+            mcp_config_path=mcp_abs,
         )
     except HarnessFault as error:
         raised_fault = error

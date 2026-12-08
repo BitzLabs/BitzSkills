@@ -340,5 +340,54 @@ class TestAgyDriver(unittest.TestCase):
                 )
 
 
+class TestDriverAbsolutePaths(unittest.TestCase):
+    """相対パス入力でも cwd=workspace で起動する子プロセスへ絶対パスが渡されることを検証する。"""
+
+    def test_all_drivers_resolve_relative_paths_in_commands(self) -> None:
+        import os
+
+        orig_cwd = Path.cwd()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            os.chdir(root)
+            try:
+                Path("rel-schema.json").write_text(json.dumps(SAMPLE_SCHEMA), encoding="utf-8")
+                Path("rel-mcp.json").write_text(json.dumps({"mcpServers": {}}), encoding="utf-8")
+                Path("rel-settings.json").write_text("{}", encoding="utf-8")
+
+                # AgyDriver
+                agy_cmd, _ = AgyDriver(settings_path=Path("rel-settings.json")).build_command(
+                    workspace=Path("rel-ws"),
+                    prompt="test",
+                    schema_path=Path("rel-schema.json"),
+                    output_dir=Path("rel-out-agy"),
+                )
+                self.assertTrue(Path(agy_cmd[agy_cmd.index("--json-schema") + 1]).is_absolute())
+                self.assertTrue(Path(agy_cmd[agy_cmd.index("--settings") + 1]).is_absolute())
+
+                # CodexDriver
+                codex_cmd, _ = CodexDriver().build_command(
+                    workspace=Path("rel-ws"),
+                    prompt="test",
+                    schema_path=Path("rel-schema.json"),
+                    output_dir=Path("rel-out-codex"),
+                )
+                self.assertTrue(Path(codex_cmd[codex_cmd.index("--cd") + 1]).is_absolute())
+                self.assertTrue(Path(codex_cmd[codex_cmd.index("--output-schema") + 1]).is_absolute())
+                self.assertTrue(Path(codex_cmd[codex_cmd.index("--output-last-message") + 1]).is_absolute())
+
+                # ClaudeDriver
+                claude_cmd, _ = ClaudeDriver().build_command(
+                    workspace=Path("rel-ws"),
+                    prompt="test",
+                    schema_path=Path("rel-schema.json"),
+                    output_dir=Path("rel-out-claude"),
+                    mcp_config_path=Path("rel-mcp.json"),
+                )
+                self.assertTrue(Path(claude_cmd[claude_cmd.index("--mcp-config") + 1]).is_absolute())
+            finally:
+                os.chdir(orig_cwd)
+
+
 if __name__ == "__main__":
     unittest.main()

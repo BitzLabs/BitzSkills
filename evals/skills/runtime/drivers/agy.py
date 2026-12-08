@@ -47,7 +47,7 @@ class AgyDriver(AgentDriver):
         if mcp_config_path is not None:
             raise ValueError("AgyDriver は現在 mcp_config_path に未対応です（--settings で指定してください）")
         normalized = normalize_nullable_schema(json.loads(Path(schema_path).read_text(encoding="utf-8")))
-        normalized_path = Path(output_dir) / "schema.agy.json"
+        normalized_path = Path(output_dir).resolve() / "schema.agy.json"
         normalized_path.parent.mkdir(parents=True, exist_ok=True)
         normalized_path.write_text(json.dumps(normalized, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
@@ -65,7 +65,7 @@ class AgyDriver(AgentDriver):
         if model and model != "default":
             cmd.extend(["--model", model])
         if self.settings_path is not None:
-            cmd.extend(["--settings", str(self.settings_path)])
+            cmd.extend(["--settings", str(Path(self.settings_path).resolve())])
         cmd.extend(["-p", prompt])
         return cmd, None
 

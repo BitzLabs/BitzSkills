@@ -431,13 +431,13 @@ def _prepare_action_mcp_config(
 
     mcp_host_script = Path(__file__).resolve().parents[1] / "runtime" / "mcp_host.py"
     mcp_args = [
-        str(mcp_host_script),
+        str(mcp_host_script.resolve()),
         "--workspace",
-        str(workspace),
+        str(Path(workspace).resolve()),
         "--control",
-        str(control_path),
+        str(control_path.resolve()),
         "--log",
-        str(host_log),
+        str(host_log.resolve()),
     ]
     mcp_config_path = slot_dir / "mcp-config.json"
     if driver.name == "codex":
