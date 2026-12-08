@@ -38,6 +38,7 @@ tests/skills/        # スキルの評価器とスキルの接続の単体試験
 evals/skills/        # スキルの評価の実行器、ケース、契約、結果
 .spec/               # bitz-core 自身の要件・タスク（自己適用）
 .venv/probe-*/       # 使い捨ての検証（Git で管理しない。「使い捨ての検証」の節）
+.worktrees/          # 並行作業用の git worktree（Git で管理しない。「並行開発と worktree 運用」の節）
 ```
 
 ## ガードレール
@@ -59,6 +60,7 @@ evals/skills/        # スキルの評価の実行器、ケース、契約、結
 - 版のタグの作成と push、GitHub Release の作成と変更。タグは Gate C を採り直したコミットに付け、
   公開物はそのコミットから作る（ADR-090、`plugins/bitz-core/README.md`のリリースの手順）
 - `gate-c-minimum.yml`などの手動で起動するワークフローの起動
+- 未コミット変更が残っている worktree の強制解除（`git worktree remove --force`）や、未統合コミットがあるローカルブランチの削除
 
 ### Git操作の承認
 
@@ -67,6 +69,8 @@ evals/skills/        # スキルの評価の実行器、ケース、契約、結
 - 作業ブランチの作成、add / commit / merge、まだpushしていないコミットのrebase
 - fetch / pull
 - 作業ブランチを同じ名前のリモートへ送るpush（`git push`、`git push origin HEAD`、`git push -u origin HEAD`）
+- `.worktrees/` 配下への `git worktree add`、および自分が作成した clean な worktree の `git worktree remove`
+- `origin/main` に統合済みと確認できたローカルブランチの削除
 
 `main`の保護はGitHubのブランチ保護でも強制する。
 
@@ -162,14 +166,44 @@ fixture に現れない挙動を、実際の Git リポジトリで確かめる�
 
 コードベースの広範な探索は、各 CLI の専用指示にある探索用エージェントへ委譲する。
 
-## 並行開発
+## 並行開発と worktree 運用
 
-メインの作業ツリーは共有され、worktree が同時に動く前提で作業する。
+メインの作業ツリーは共有され、複数のエージェントやセッションが worktree で並行作業する前提で扱う。
 
-- ブランチは `origin/main` から明示的に切る: `git checkout -b <name> origin/main`
+### 置き場と命名
+
+- 手動・エージェント（Codex / Antigravity 等）で作る worktree の置き場は、リポジトリ内の `.worktrees/<短い作業名>/` とする（`.gitignore` で Git 管理外とする）
+- Claude Code の組み込み機能で作られる `.claude/worktrees/` はそのまま許容する
+- `.venv/` には worktree を置かない（`.venv/` は Python 環境と使い捨て検証 `.venv/probe-<名前>/` のみに使う）
+- リポジトリの外には作らない（ガードレールに従う）
+
+### 作成
+
+- 1 worktree = 1 関心事（1 PR）とする
+- 作業用ブランチを切る場合は、最新の `origin/main` から明示的に作る:
+  `git fetch origin && git worktree add -b <branch> .worktrees/<作業名> origin/main`
+- メインの作業ツリーで直接ブランチを切る場合も、`origin/main` から明示的に切る:
+  `git checkout -b <name> origin/main`
+- 読み取り・一時確認のみでブランチ不要な場合は `--detach` で作り、用途が終わったら必ず解除する:
+  `git worktree add --detach .worktrees/<確認名> <ref>`
+
+### 作業中のルール
+
+- 他のセッション・エージェントが使っている worktree には触らない（編集・ブランチ切替・削除をしない）
 - `git add -A` と広いパス指定を使わない。自分が触れたファイルだけを個別に指定する
 - コミット直前に `git diff --cached --name-only` を確認し、関心事以外のファイルを除く
 - 成果物へ記録する事実（件数・hash 等）は、作業ツリーではなく確定した ref か clean な状態で測る
+
+### 終了と後片付け
+
+PR の統合または一時確認が終わったら、作成した側が後片付けを行う。
+
+1. 対象 worktree に未コミット変更・未 push コミットが残っていないことを確認する（`git -C <path> status`）
+2. `git worktree remove <path>` で解除する（ディレクトリを直接削除しない）
+3. `origin/main` に統合済みのローカルブランチを削除する
+   - 通常マージ済み: `git branch -d <branch>`
+   - rebase merge 済み（`git cherry origin/main <branch>` で未統合 `+` が 0 件を確認後）: `git branch -D <branch>`
+4. 未コミット変更が残っている worktree の強制解除（`--force`）や、未統合コミットがあるブランチの削除は、ユーザーの明示確認なしに行わない
 
 ## コミット・PR 規約
 

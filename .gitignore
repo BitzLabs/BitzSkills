@@ -14,3 +14,6 @@ dist/
 # Claude Code のローカル状態（個人環境の設定と worktree は共有しない）
 .claude/settings.local.json
 .claude/worktrees/
+
+# 並行作業用の git worktree（AGENTS.md「並行開発と worktree 運用」）
+.worktrees/
