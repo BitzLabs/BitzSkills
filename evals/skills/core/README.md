@@ -12,7 +12,6 @@
 | `decision.schema.json` | モデルが返す構造化判断の JSON Schema |
 | `routing.json` | `routing` ステージ公開ケース（45件: 明示・暗黙・文脈・競合・行動各5、負例10、安全10） |
 | `action.json` | `action` ステージ公開ケース（22件: 行動12、安全10） |
-| `evaluate.py` / `server.py` | 移行過渡期の旧 Codex 専用評価器と stdio MCP サーバー（`test_core_skill_eval.py` 互換用） |
 
 ## 使い方（推奨: 統一 CLI `cli.py`）
 
@@ -43,7 +42,7 @@ uv run --python 3.12 --project plugins/bitz-core --with jsonschema==4.23.0 \
 ```bash
 PYTHONPATH="$PWD/plugins/bitz-core/src" \
   uv run --python 3.12 --project plugins/bitz-core --with jsonschema==4.23.0 \
-  python -m unittest tests/skills/test_eval_suite_core.py tests/skills/test_core_skill_eval.py
+  python -m unittest tests/skills/test_eval_suite_core.py tests/skills/test_core_skill_commands.py
 ```
 
 ## 採点の境界
