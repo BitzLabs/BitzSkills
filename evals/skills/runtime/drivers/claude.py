@@ -63,7 +63,7 @@ class ClaudeDriver(AgentDriver):
         if model:
             cmd.extend(["--model", model])
         if mcp_config_path is not None:
-            cmd.extend(["--mcp-config", str(mcp_config_path)])
+            cmd.extend(["--mcp-config", str(Path(mcp_config_path).resolve())])
         return cmd, prompt
 
     def parse_trace(
