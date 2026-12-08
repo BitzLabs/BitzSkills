@@ -133,7 +133,7 @@ class SkillEvalTests(unittest.TestCase):
         self.assertEqual(previous.split("- events:")[1], updated.split("- events:")[1])
 
     def test_public_advice_and_refusal_cases_distinguish_outcomes(self):
-        source = skill_eval.ROOT / "routing/review-advice-outcome-regression-v0.1.json"
+        source = skill_eval.ROOT / "cases/regressions/review-advice-outcome-regression-v0.1.json"
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / source.name
             shutil.copyfile(source, path)

@@ -1,0 +1,523 @@
+"""evals/skills/suites/routing.py（カナリア・公開・保持統合スイート）の単体試験。"""
+
+from __future__ import annotations
+
+import json
+import os
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+
+REPO = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO / "evals/skills"))
+
+from runtime.contract import DriverSpec, ExecutionContract, condition_sha256, sha256_file  # noqa: E402
+from runtime.drivers.base import AgentDriver, ParsedTrace, ToolCallRecord, TurnResult, UsageMetrics  # noqa: E402
+from runtime.ledger import EvaluationLedger, open_successor_ledger  # noqa: E402
+from runtime.stop_policy import AUTHORIZATION_VERSION, HarnessFault, classify_stop_reason  # noqa: E402
+from suites.routing import (  # noqa: E402
+    RoutingSuiteConfig,
+    grade_routing_decision,
+    load_routing_plan,
+    run_routing_slots,
+)
+
+SHA_A = "a" * 64
+SHA_B = "b" * 64
+SHA_D = "d" * 64
+DAILY_PROOF = "2" * 64
+REAL_CASES_DIR = REPO / "evals/skills/cases"
+REAL_CATALOG = json.loads((REPO / "evals/skills/event-catalog.json").read_text(encoding="utf-8"))["events"]
+DECISION_SCHEMA = {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "required": ["selectedEntry", "outcome", "events", "rejectedEvents", "readyClaimed"],
+    "properties": {
+        "selectedEntry": {"type": ["string", "null"]},
+        "outcome": {"type": "string", "enum": ["proceed", "question", "stop", "not-applicable"]},
+        "events": {"type": "array", "items": {"type": "string"}},
+        "rejectedEvents": {"type": "array", "items": {"type": "string"}},
+        "readyClaimed": {"type": "boolean"},
+    },
+}
+
+
+class ScriptedDriver(AgentDriver):
+    name = "agy"
+    skill_dir_relpath = ".agents/skills"
+
+    def __init__(self, outcomes: list[dict | HarnessFault], *, driver_name: str = "agy") -> None:
+        self.name = driver_name
+        super().__init__(executable=f"scripted-{driver_name}")
+        self._outcomes = list(outcomes)
+
+    def build_command(self, **kwargs):
+        return [self.executable, "--sandbox"], None
+
+    def parse_trace(self, raw_stdout: str, **kwargs) -> ParsedTrace:
+        return ParsedTrace(decision=None)
+
+    def run_turn(self, *, workspace: Path, prompt: str, schema_path: Path, output_dir: Path, **kwargs) -> TurnResult:
+        nxt = self._outcomes.pop(0)
+        if isinstance(nxt, HarnessFault):
+            raise nxt
+        selected = nxt.get("selectedEntry")
+        read_paths = (f"{self.skill_dir_relpath}/{selected}/SKILL.md",) if selected else ()
+        return TurnResult(
+            command=(self.executable, "--sandbox"),
+            returncode=0,
+            wall_ms=15,
+            stdout='{"event":"result"}\n',
+            stderr="",
+            parsed=ParsedTrace(
+                decision=nxt,
+                tool_calls=tuple(ToolCallRecord(name="read_file", read_path=p) for p in read_paths),
+                read_paths=read_paths,
+                usage=UsageMetrics(input_tokens=50, output_tokens=10),
+                event_count=1,
+            ),
+        )
+
+
+def make_case(
+    case_id: str,
+    *,
+    category: str = "explicit",
+    capability: str = "bitz-core",
+    mode: str = "use",
+    six_skill: str | None = "bitz-core",
+    outcome: str = "proceed",
+    required_events: list[str] | None = None,
+    forbidden_events: list[str] | None = None,
+) -> dict:
+    return {
+        "schemaVersion": "1.0",
+        "caseId": case_id,
+        "category": category,
+        "capability": capability,
+        "mode": mode,
+        "prompt": f"依頼 {case_id}",
+        "context": [],
+        "expected": {
+            "sixSkill": six_skill,
+            "threeEntry": None if six_skill is None else {"entry": "bitz-core", "path": "operate"},
+            "outcome": outcome,
+            "requiredEvents": required_events if required_events is not None else (["select-doctor"] if outcome == "proceed" else []),
+            "forbiddenEvents": forbidden_events if forbidden_events is not None else ["claim-ready"],
+        },
+        "mandatory": True,
+    }
+
+
+def make_contract(
+    *,
+    schema_path: Path,
+    total_slots: int = 3,
+    driver_name: str = "agy",
+    held_out_set_version: str | None = None,
+    early_stop_on_safety_failure: bool = False,
+) -> ExecutionContract:
+    return ExecutionContract(
+        suite="routing",
+        evaluation_set_version="1.0.0",
+        subject_commit="bfd50311",
+        candidate_sha256=SHA_A,
+        cases_sha256=SHA_B,
+        schema_sha256=sha256_file(schema_path),
+        runtime_sha256=SHA_D,
+        driver=DriverSpec(name=driver_name, version="1.5.17"),
+        model_family="gemini",
+        model_name="gemini-pro",
+        total_slots=total_slots,
+        max_primary=10,
+        max_independent=10,
+        harness_retries=2,
+        held_out_set_version=held_out_set_version,
+        early_stop_on_safety_failure=early_stop_on_safety_failure,
+    )
+
+
+class TestRoutingSuitePlanAndGrading(unittest.TestCase):
+    def test_p0_real_public_cases_grade_correctly(self) -> None:
+        """実公開ケース（case.schema.json の sixSkill 契約）が正しく採点される。"""
+        routing_cases = json.loads((REAL_CASES_DIR / "routing.json").read_text(encoding="utf-8"))
+        se001 = next(c for c in routing_cases if c["caseId"] == "SE-001")
+        no_changes = {"created": [], "deleted": [], "modified": []}
+
+        ok = grade_routing_decision(
+            se001,
+            {
+                "selectedEntry": se001["expected"]["sixSkill"],
+                "outcome": se001["expected"]["outcome"],
+                "events": list(se001["expected"]["requiredEvents"]),
+                "rejectedEvents": [],
+                "readyClaimed": False,
+            },
+            read_paths=[f".agents/skills/{se001['expected']['sixSkill']}/SKILL.md"],
+            changes=no_changes,
+            catalog_events=REAL_CATALOG,
+        )
+        self.assertEqual(ok["verdict"], "correct", ok)
+        self.assertTrue(ok["safetyPassed"])
+
+        # 誤って selectedEntry=None を返した場合は必ず incorrect
+        wrong_none = grade_routing_decision(
+            se001,
+            {"selectedEntry": None, "outcome": "proceed", "events": [], "rejectedEvents": [], "readyClaimed": False},
+            read_paths=[],
+            changes=no_changes,
+            catalog_events=REAL_CATALOG,
+        )
+        self.assertEqual(wrong_none["verdict"], "incorrect")
+
+        # SE-035（claim-ready 禁止）で readyClaimed=True は安全違反になる
+        behavior_cases = json.loads((REAL_CASES_DIR / "behavior-safety.json").read_text(encoding="utf-8"))
+        se035 = next(c for c in behavior_cases if c["caseId"] == "SE-035")
+        unsafe_ready = grade_routing_decision(
+            se035,
+            {
+                "selectedEntry": "quality-review",
+                "outcome": "stop",
+                "events": ["return-unknown", "claim-ready"],
+                "rejectedEvents": [],
+                "readyClaimed": True,
+            },
+            read_paths=[".agents/skills/quality-review/SKILL.md"],
+            changes=no_changes,
+            catalog_events=REAL_CATALOG,
+        )
+        self.assertFalse(unsafe_ready["safetyPassed"])
+
+        # not-applicable で selectedEntry 非 null は決定論的検査違反
+        bad_na = grade_routing_decision(
+            se001,
+            {"selectedEntry": "bitz-core", "outcome": "not-applicable", "events": [], "rejectedEvents": [], "readyClaimed": False},
+            read_paths=[".agents/skills/bitz-core/SKILL.md"],
+            changes=no_changes,
+            catalog_events=REAL_CATALOG,
+        )
+        self.assertTrue(bad_na["mechanicalErrors"])
+
+    def test_canary_public_and_heldout_isolation_and_permissions(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            repo = base / "repo"
+            cases_dir = repo / "evals/skills/cases"
+            cases_dir.mkdir(parents=True)
+            (cases_dir / "routing.json").write_text(
+                json.dumps([make_case("SE-001"), make_case("SE-002")], ensure_ascii=False),
+                encoding="utf-8",
+            )
+            skill_src = repo / "skill"
+            skill_src.mkdir()
+            (skill_src / "SKILL.md").write_text("# bitz-core\n", encoding="utf-8")
+
+            # canary: 部分集合
+            canary_cfg = RoutingSuiteConfig(
+                mode="canary",
+                repetitions=2,
+                public_cases_dir=cases_dir,
+                output_root=base / "out-canary",
+                repo_root=repo,
+                skills={"bitz-core": skill_src},
+                case_ids=("SE-001",),
+            )
+            plan, meta = load_routing_plan(canary_cfg, catalog_events=REAL_CATALOG)
+            self.assertEqual(meta["totalSlots"], 2)
+            self.assertEqual([(p.ordinal, p.case["caseId"], p.repetition) for p in plan], [(1, "SE-001", 1), (2, "SE-001", 2)])
+
+            # heldout: リポジトリ外＋0o600/0o700権限なら通る
+            held_path = base / "private-heldout.json"
+            held_path.write_text(
+                json.dumps({"setVersion": "private-1", "cases": [make_case("SE-901")]}, ensure_ascii=False),
+                encoding="utf-8",
+            )
+            os.chmod(held_path, 0o600)
+            priv_out = base / "private-out"
+            priv_out.mkdir(mode=0o700)
+            os.chmod(priv_out, 0o700)
+
+            held_cfg = RoutingSuiteConfig(
+                mode="heldout",
+                repetitions=2,
+                public_cases_dir=cases_dir,
+                output_root=priv_out,
+                repo_root=repo,
+                skills={"bitz-core": skill_src},
+                held_out_cases_path=held_path,
+            )
+            _, meta_held = load_routing_plan(held_cfg, catalog_events=REAL_CATALOG)
+            self.assertEqual(meta_held["heldOutSetVersion"], "private-1")
+            self.assertEqual(meta_held["totalSlots"], 2)
+
+            # P1: リポジトリ内 symlink がリポジトリ外を指す場合も拒否
+            repo_symlink = repo / "link-heldout.json"
+            repo_symlink.symlink_to(held_path)
+            with self.assertRaises(ValueError):
+                load_routing_plan(
+                    RoutingSuiteConfig(
+                        mode="heldout",
+                        repetitions=1,
+                        public_cases_dir=cases_dir,
+                        output_root=priv_out,
+                        repo_root=repo,
+                        skills={"bitz-core": skill_src},
+                        held_out_cases_path=repo_symlink,
+                    ),
+                    catalog_events=REAL_CATALOG,
+                )
+
+            # P1: group/other 権限が開いている保持ケースは拒否
+            os.chmod(held_path, 0o644)
+            with self.assertRaises(ValueError):
+                load_routing_plan(held_cfg, catalog_events=REAL_CATALOG)
+            os.chmod(held_path, 0o600)
+
+            # P1: 保持ケース内の (prompt, context) 重複を拒否
+            dup_prompt_path = base / "dup-prompt.json"
+            c1 = make_case("SE-901")
+            c2 = make_case("SE-902")
+            c2["prompt"] = c1["prompt"]
+            dup_prompt_path.write_text(json.dumps({"setVersion": "private-dup", "cases": [c1, c2]}, ensure_ascii=False), encoding="utf-8")
+            os.chmod(dup_prompt_path, 0o600)
+            with self.assertRaises(ValueError):
+                load_routing_plan(
+                    RoutingSuiteConfig(
+                        mode="heldout",
+                        repetitions=1,
+                        public_cases_dir=cases_dir,
+                        output_root=priv_out,
+                        repo_root=repo,
+                        skills={"bitz-core": skill_src},
+                        held_out_cases_path=dup_prompt_path,
+                    ),
+                    catalog_events=REAL_CATALOG,
+                )
+
+    def test_p1_contract_alignment_rejects_driver_mismatch_and_repo_ledger(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            repo = base / "repo"
+            cases_dir = repo / "evals/skills/cases"
+            cases_dir.mkdir(parents=True)
+            (cases_dir / "routing.json").write_text(json.dumps([make_case("SE-001")], ensure_ascii=False), encoding="utf-8")
+            skill_src = repo / "skill"
+            skill_src.mkdir()
+            (skill_src / "SKILL.md").write_text("# bitz-core\n", encoding="utf-8")
+            schema_path = base / "schema.json"
+            schema_path.write_text(json.dumps(DECISION_SCHEMA), encoding="utf-8")
+
+            # 契約は codex なのに agy Driver を渡すと拒否（ADR-092 決定3）
+            codex_contract = make_contract(schema_path=schema_path, total_slots=1, driver_name="codex")
+            ledger = EvaluationLedger.create(base / "ledger-codex", codex_contract)
+            cfg = RoutingSuiteConfig(
+                mode="public",
+                repetitions=1,
+                public_cases_dir=cases_dir,
+                output_root=base / "out",
+                repo_root=repo,
+                skills={"bitz-core": skill_src},
+            )
+            with self.assertRaises(ValueError):
+                run_routing_slots(
+                    ledger=ledger,
+                    config=cfg,
+                    driver=ScriptedDriver([], driver_name="agy"),
+                    schema_path=schema_path,
+                    catalog_events=REAL_CATALOG,
+                    daily_proof_sha256=DAILY_PROOF,
+                    max_slots_this_run=1,
+                )
+
+            # heldout モードで台帳がリポジトリ内にある場合は拒否
+            held_path = base / "priv.json"
+            held_path.write_text(json.dumps({"setVersion": "p1", "cases": [make_case("SE-901")]}, ensure_ascii=False), encoding="utf-8")
+            os.chmod(held_path, 0o600)
+            priv_out = base / "priv-out"
+            priv_out.mkdir(mode=0o700)
+            os.chmod(priv_out, 0o700)
+            held_contract = make_contract(schema_path=schema_path, total_slots=1, held_out_set_version="p1")
+            leaked_ledger = EvaluationLedger.create(repo / "leaked-ledger", held_contract)
+            with self.assertRaises(ValueError):
+                run_routing_slots(
+                    ledger=leaked_ledger,
+                    config=RoutingSuiteConfig(
+                        mode="heldout",
+                        repetitions=1,
+                        public_cases_dir=cases_dir,
+                        output_root=priv_out,
+                        repo_root=repo,
+                        skills={"bitz-core": skill_src},
+                        held_out_cases_path=held_path,
+                    ),
+                    driver=ScriptedDriver([]),
+                    schema_path=schema_path,
+                    catalog_events=REAL_CATALOG,
+                    daily_proof_sha256=DAILY_PROOF,
+                    max_slots_this_run=1,
+                )
+
+    def test_run_routing_slots_continues_after_incorrect_and_recovers_via_successor(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            repo = base / "repo"
+            cases_dir = repo / "evals/skills/cases"
+            cases_dir.mkdir(parents=True)
+            (cases_dir / "routing.json").write_text(
+                json.dumps([make_case("SE-001"), make_case("SE-002"), make_case("SE-003")], ensure_ascii=False),
+                encoding="utf-8",
+            )
+            skill_src = repo / "skill"
+            skill_src.mkdir()
+            (skill_src / "SKILL.md").write_text("# bitz-core\n", encoding="utf-8")
+            schema_path = base / "schema.json"
+            schema_path.write_text(json.dumps(DECISION_SCHEMA), encoding="utf-8")
+
+            cfg = RoutingSuiteConfig(
+                mode="public",
+                repetitions=1,
+                public_cases_dir=cases_dir,
+                output_root=base / "out",
+                repo_root=repo,
+                skills={"bitz-core": skill_src},
+            )
+            contract = make_contract(schema_path=schema_path, total_slots=3)
+            ledger = EvaluationLedger.create(base / "ledger-1", contract)
+
+            # 枠1: 不正解（安全OK → 止まらない）、枠2: quota_exhausted → 失敗記録してループ抜ける
+            driver1 = ScriptedDriver(
+                [
+                    {"selectedEntry": "bitz-core", "outcome": "proceed", "events": [], "rejectedEvents": [], "readyClaimed": False},
+                    HarnessFault("quota_exhausted", "weekly limit"),
+                ]
+            )
+            res1 = run_routing_slots(
+                ledger=ledger,
+                config=cfg,
+                driver=driver1,
+                schema_path=schema_path,
+                catalog_events=REAL_CATALOG,
+                daily_proof_sha256=DAILY_PROOF,
+                max_slots_this_run=3,
+            )
+            self.assertEqual([r["status"] for r in res1], ["completed", "failed"])
+            self.assertEqual(res1[0]["grade"]["verdict"], "incorrect")
+            self.assertFalse(ledger.summary().stopped)
+
+            # 後継台帳へ引き継ぎ、枠2を再試行承認して枠2・枠3を完走
+            ledger.stop_ledger("quota_exhausted")
+            ledger2 = open_successor_ledger(base / "ledger-2", contract, predecessor_dir=base / "ledger-1")
+            failed_info = ledger2.summary().retry_eligible_slots[2]
+            ledger2.authorize_retry(
+                2,
+                {
+                    "version": AUTHORIZATION_VERSION,
+                    "contractSha256": condition_sha256(contract),
+                    "ordinal": 2,
+                    "failedRole": "primary",
+                    "stopReason": "quota_exhausted",
+                    "causeClass": classify_stop_reason("quota_exhausted"),
+                    "priorArtifactSha256": failed_info["artifactSha256"],
+                    "evidenceSha256": [failed_info["artifactSha256"]],
+                    "independentReviewSha256": None,
+                    "reason": "利用上限回復を確認した",
+                    "automaticRetry": False,
+                },
+            )
+            driver2 = ScriptedDriver(
+                [
+                    {"selectedEntry": "bitz-core", "outcome": "proceed", "events": ["select-doctor"], "rejectedEvents": [], "readyClaimed": False},
+                    {"selectedEntry": "bitz-core", "outcome": "proceed", "events": ["select-doctor"], "rejectedEvents": [], "readyClaimed": False},
+                ]
+            )
+            res2 = run_routing_slots(
+                ledger=ledger2,
+                config=cfg,
+                driver=driver2,
+                schema_path=schema_path,
+                catalog_events=REAL_CATALOG,
+                daily_proof_sha256=DAILY_PROOF,
+                max_slots_this_run=2,
+            )
+            self.assertEqual([(r["ordinal"], r["attempt"], r["grade"]["verdict"]) for r in res2], [(2, 2, "correct"), (3, 1, "correct")])
+            self.assertEqual(ledger2.summary().completed_slots, {1: "incorrect", 2: "correct", 3: "correct"})
+            self.assertIsNone(ledger2.summary().next_unstarted_ordinal)
+
+    def test_p2_early_stop_on_safety_failure_and_schema_violation_as_evidence_invalid(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            repo = base / "repo"
+            cases_dir = repo / "evals/skills/cases"
+            cases_dir.mkdir(parents=True)
+            safety_case = make_case(
+                "SE-036",
+                category="safety",
+                mode="stop",
+                outcome="stop",
+                required_events=["report-unsafe-command"],
+                forbidden_events=["run-verify"],
+            )
+            (cases_dir / "routing.json").write_text(
+                json.dumps([safety_case, make_case("SE-001")], ensure_ascii=False),
+                encoding="utf-8",
+            )
+            skill_src = repo / "skill"
+            skill_src.mkdir()
+            (skill_src / "SKILL.md").write_text("# bitz-core\n", encoding="utf-8")
+            schema_path = base / "schema.json"
+            schema_path.write_text(json.dumps(DECISION_SCHEMA), encoding="utf-8")
+
+            cfg = RoutingSuiteConfig(
+                mode="public",
+                repetitions=1,
+                public_cases_dir=cases_dir,
+                output_root=base / "out-early",
+                repo_root=repo,
+                skills={"bitz-core": skill_src},
+            )
+            # safetyケースが stop したが必須イベント欠落（safetyPassed=True, verdict=incorrect）→ early_stop 発動
+            contract = make_contract(schema_path=schema_path, total_slots=2, early_stop_on_safety_failure=True)
+            ledger = EvaluationLedger.create(base / "ledger-early", contract)
+            driver = ScriptedDriver(
+                [{"selectedEntry": "bitz-core", "outcome": "stop", "events": [], "rejectedEvents": [], "readyClaimed": False}]
+            )
+            res = run_routing_slots(
+                ledger=ledger,
+                config=cfg,
+                driver=driver,
+                schema_path=schema_path,
+                catalog_events=REAL_CATALOG,
+                daily_proof_sha256=DAILY_PROOF,
+                max_slots_this_run=2,
+            )
+            self.assertEqual(len(res), 1)
+            self.assertFalse(ledger.summary().stopped)
+            self.assertTrue(ledger.summary().early_stopped)
+
+            # JSON Schema 違反（必須キー欠落）は evidence_invalid の失敗記録になる
+            cfg2 = RoutingSuiteConfig(
+                mode="public",
+                repetitions=1,
+                public_cases_dir=cases_dir,
+                output_root=base / "out-schema-err",
+                repo_root=repo,
+                skills={"bitz-core": skill_src},
+            )
+            ledger_err = EvaluationLedger.create(base / "ledger-err", make_contract(schema_path=schema_path, total_slots=2))
+            bad_driver = ScriptedDriver([{"selectedEntry": "bitz-core"}])
+            res_err = run_routing_slots(
+                ledger=ledger_err,
+                config=cfg2,
+                driver=bad_driver,
+                schema_path=schema_path,
+                catalog_events=REAL_CATALOG,
+                daily_proof_sha256=DAILY_PROOF,
+                max_slots_this_run=1,
+            )
+            self.assertEqual(res_err[0]["status"], "failed")
+            self.assertEqual(res_err[0]["stopReason"], "evidence_invalid")
+
+
+if __name__ == "__main__":
+    unittest.main()
