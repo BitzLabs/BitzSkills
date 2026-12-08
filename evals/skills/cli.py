@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""スキル評価基盤の統一 CLI エントリ（audit / run / resume / score / review、ADR-092）。"""
+"""スキル評価基盤の統一 CLI エントリ（audit / run / resume / score / review、ADR-092、ADR-093）。"""
 
 from __future__ import annotations
 
@@ -23,13 +23,9 @@ if str(EVALS_ROOT) not in sys.path:
 from runtime.contract import (
     DriverSpec,
     ExecutionContract,
-    SHA256_HEX_RE,
     canonical_json_bytes,
-    condition_sha256,
     require,
-    sha256_bytes,
-    sha256_file,
-    sha256_tree,
+    require_matching_condition,
     strict_json_loads,
 )
 from runtime.drivers import get_driver
@@ -74,13 +70,6 @@ def _discover_product_skills(repo_root: Path) -> dict[str, Path]:
     return skills
 
 
-def _compute_candidate_sha256(skills: dict[str, Path], *, baseline_label: str | None = None) -> str:
-    if not skills:
-        return sha256_bytes(canonical_json_bytes({"baseline": baseline_label or "none"}))
-    payload = {name: sha256_tree(path) for name, path in sorted(skills.items())}
-    return sha256_bytes(canonical_json_bytes(payload))
-
-
 def _resolve_subject_commit(repo_root: Path) -> str:
     try:
         proc = subprocess.run(
@@ -98,15 +87,33 @@ def _resolve_subject_commit(repo_root: Path) -> str:
     return "unknown"
 
 
-def _resolve_daily_proof_sha256(raw: str | None, *, salt: dict[str, Any]) -> str:
+def _ensure_clean_worktree(repo_root: Path, *, allow_dirty: bool) -> None:
+    """Git 作業ツリーに未コミット変更がないことを検証する（ADR-093）。"""
+    if allow_dirty:
+        return
+    try:
+        proc = subprocess.run(
+            ["git", "status", "--porcelain"],
+            cwd=repo_root,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return
+    if proc.stdout.strip():
+        raise HarnessFault(
+            "source_drift",
+            "作業ツリーに未コミット変更があります。コミットしてから実行するか、開発用途では --allow-dirty を指定してください",
+        )
+
+
+def _resolve_daily_proof(raw: str | None, *, suite: str) -> str | dict[str, Any]:
     if raw:
-        if SHA256_HEX_RE.fullmatch(raw):
-            return raw
-        path = Path(raw)
-        require(path.is_file(), f"daily-proof ファイルが存在しません: {path}")
-        return sha256_file(path)
+        require(bool(raw.strip()), "daily-proof は空文字列にできません")
+        return raw.strip()
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    return sha256_bytes(canonical_json_bytes({"date": today, **salt}))
+    return {"date": today, "suite": suite}
 
 
 def _load_catalog_events(evals_root: Path, version: str) -> list[str]:
@@ -129,7 +136,7 @@ def _load_validate_module(evals_root: Path) -> Any:
 def _serialize_summary(summary: Any) -> dict[str, Any]:
     return {
         "ledgerVersion": summary.ledger_version,
-        "conditionSha256": summary.condition_sha256,
+        "condition": summary.condition,
         "sealed": summary.sealed,
         "stopped": summary.stopped,
         "permanentStop": summary.permanent_stop,
@@ -194,22 +201,22 @@ def _load_verified_slot_record(
     output_root: Path,
     ordinal: int,
     expected_attempt: int,
-    expected_record_sha256: str,
-    expected_condition_sha256: str,
+    expected_record_path: str,
+    expected_condition: dict[str, Any],
     expected_case_id: str,
     expected_repetition: int,
 ) -> tuple[Path, dict[str, Any]]:
-    """台帳の primary_recorded ハッシュと確定 attempt に基づき slot-record.json を厳密照合して返す。"""
+    """台帳の primary_recorded パスと確定 attempt に基づき slot-record.json と原記録を構造照合して返す。"""
+    expected_rel = f"slot-{ordinal:04d}-attempt-{expected_attempt}/slot-record.json"
+    require(
+        expected_record_path == expected_rel,
+        f"枠{ordinal}: 台帳の recordPath({expected_record_path}) が確定 attempt のパス({expected_rel})と一致しません",
+    )
     slot_dir = Path(output_root) / f"slot-{ordinal:04d}-attempt-{expected_attempt}"
     record_path = slot_dir / "slot-record.json"
     require(record_path.is_file() and not record_path.is_symlink(), f"枠{ordinal}: 原記録ファイルが存在しないかシンボリックリンクです: {record_path}")
-    actual_sha = sha256_file(record_path)
-    require(
-        actual_sha == expected_record_sha256,
-        f"枠{ordinal}: slot-record.json のSHA-256が台帳のprimary_recordedと一致しません",
-    )
     record = strict_json_loads(record_path.read_bytes())
-    verify_slot_artifacts(slot_dir, record["artifacts"])
+    verify_slot_artifacts(slot_dir)
     raw_decision = strict_json_loads((slot_dir / "decision.json").read_bytes())
     raw_changes = strict_json_loads((slot_dir / "changes.json").read_bytes())
     require(
@@ -220,10 +227,7 @@ def _load_verified_slot_record(
         canonical_json_bytes(record.get("changes")) == canonical_json_bytes(raw_changes),
         f"枠{ordinal}: slot-record.json と changes.json が一致しません",
     )
-    require(
-        record.get("conditionSha256") == expected_condition_sha256,
-        f"枠{ordinal}: conditionSha256 が台帳と一致しません",
-    )
+    require_matching_condition(record.get("condition"), expected_condition, f"枠{ordinal}: slot-record.json の condition")
     require(record.get("ordinal") == ordinal, f"枠{ordinal}: slot-record.json の ordinal が一致しません")
     require(record.get("caseId") == expected_case_id, f"枠{ordinal}: slot-record.json の caseId が一致しません")
     require(
@@ -317,7 +321,7 @@ def _load_plan_and_verify_contract(
     check_environment_drift: bool = False,
     driver: AgentDriver | None = None,
 ) -> dict[str, Any]:
-    """契約と現在のケース・Schema・（resume時は）候補資源・runtime・Driver版の整合性を検証する。"""
+    """契約と現在の計画・（resume時は）subjectCommit・Driver版・保持ケースSHA-256の整合性を検証する。"""
     if check_environment_drift:
         require(driver is not None, "ドリフト検証には driver が必要です")
         assert driver is not None
@@ -327,9 +331,12 @@ def _load_plan_and_verify_contract(
                 "provider_drift",
                 f"Driverバージョンが前台帳({contract.driver.version})から変化しています({current_spec.version})",
             )
-        current_runtime_sha = sha256_tree(evals_root / "runtime")
-        if current_runtime_sha != contract.runtime_sha256:
-            raise HarnessFault("source_drift", "evals/skills/runtime の内容が前台帳契約から変化しています")
+        current_commit = _resolve_subject_commit(repo_root)
+        if contract.subject_commit != "unknown" and current_commit != contract.subject_commit:
+            raise HarnessFault(
+                "source_drift",
+                f"Git HEAD({current_commit})が前台帳契約のsubjectCommit({contract.subject_commit})から変化しています",
+            )
 
     if contract.suite == "routing":
         config, catalog_events, schema_path = _build_routing_config_from_contract(
@@ -340,21 +347,14 @@ def _load_plan_and_verify_contract(
             held_out_cases=held_out_cases,
         )
         plan, meta = load_routing_plan(config, catalog_events=catalog_events)
-        current_cases_sha = meta["heldOutCasesSha256"] or sha256_tree(evals_root / "cases")
-        current_schema_sha = sha256_file(schema_path)
-        if current_schema_sha != contract.schema_sha256:
-            raise HarnessFault("source_drift", "decision.schema.json が契約のschemaSha256と一致しません")
-        if current_cases_sha != contract.cases_sha256:
-            raise HarnessFault("resource_drift", "ケース集合のSHA-256が契約のcasesSha256と一致しません")
+        require(schema_path.is_file(), f"decision.schema.json が存在しません: {schema_path}")
         require(
             meta["heldOutSetVersion"] == contract.held_out_set_version,
             "heldOutSetVersion が契約と一致しません",
         )
+        if contract.held_out_set_sha256 is not None and meta["heldOutCasesSha256"] != contract.held_out_set_sha256:
+            raise HarnessFault("resource_drift", "保持ケース集合のSHA-256が契約のheldOutSetSha256と一致しません")
         require(len(plan) == contract.total_slots, "計画枠数が契約のtotalSlotsと一致しません")
-        if check_environment_drift:
-            current_cand_sha = _compute_candidate_sha256(config.skills)
-            if current_cand_sha != contract.candidate_sha256:
-                raise HarnessFault("resource_drift", "候補スキルのSHA-256が前台帳契約から変化しています")
         return {
             "config": config,
             "catalogEvents": catalog_events,
@@ -370,18 +370,9 @@ def _load_plan_and_verify_contract(
             repo_root=repo_root,
             evals_root=evals_root,
         )
-        plan_core, meta_core = load_core_plan(config_core)
-        current_schema_sha = sha256_file(schema_path)
-        if current_schema_sha != contract.schema_sha256:
-            raise HarnessFault("source_drift", "core/decision.schema.json が契約のschemaSha256と一致しません")
-        if meta_core["casesSha256"] != contract.cases_sha256:
-            raise HarnessFault("resource_drift", "CoreケースのSHA-256が契約のcasesSha256と一致しません")
+        plan_core, _ = load_core_plan(config_core)
+        require(schema_path.is_file(), f"core/decision.schema.json が存在しません: {schema_path}")
         require(len(plan_core) == contract.total_slots, "計画枠数が契約のtotalSlotsと一致しません")
-        if check_environment_drift:
-            skills_map = {"bitz-core": config_core.skill_dir} if config_core.variant == "skill" else {}
-            current_cand_sha = _compute_candidate_sha256(skills_map, baseline_label="core-baseline")
-            if current_cand_sha != contract.candidate_sha256:
-                raise HarnessFault("resource_drift", "Core候補スキルのSHA-256が前台帳契約から変化しています")
         return {
             "config": config_core,
             "schemaPath": schema_path,
@@ -427,12 +418,12 @@ def cmd_run(
 ) -> tuple[int, dict[str, Any]]:
     """新規台帳を作成し、指定スイートの枠を最大 --max-slots 枠実行する。"""
     require(type(args.max_slots) is int and args.max_slots >= 1, "--max-slots は1以上の整数が必要です")
+    _ensure_clean_worktree(repo_root, allow_dirty=bool(getattr(args, "allow_dirty", False)))
     driver = _build_driver(args.driver, driver_override=driver_override)
     driver_spec = _driver_spec_from_driver(driver)
     model_name = args.model or ("default" if driver.name == "agy" else "")
     require(bool(model_name), f"{driver.name} では --model の指定が必要です")
     model_family = args.model_family or DEFAULT_MODEL_FAMILY[driver.name]
-    runtime_sha = sha256_tree(evals_root / "runtime")
     subject_commit = _resolve_subject_commit(repo_root)
     case_ids = tuple(args.case_id) if args.case_id else None
     ledger_dir = Path(args.ledger)
@@ -454,15 +445,10 @@ def cmd_run(
         catalog_events = _load_catalog_events(evals_root, args.evaluation_set_version)
         plan, meta = load_routing_plan(config, catalog_events=catalog_events)
         schema_path = evals_root / "schemas" / "decision.schema.json"
-        cases_sha = meta["heldOutCasesSha256"] or sha256_tree(evals_root / "cases")
         contract = ExecutionContract(
             suite="routing",
             evaluation_set_version=args.evaluation_set_version,
             subject_commit=subject_commit,
-            candidate_sha256=_compute_candidate_sha256(skills),
-            cases_sha256=cases_sha,
-            schema_sha256=sha256_file(schema_path),
-            runtime_sha256=runtime_sha,
             driver=driver_spec,
             model_family=model_family,
             model_name=model_name,
@@ -473,6 +459,7 @@ def cmd_run(
             timeout_seconds=args.timeout,
             early_stop_on_safety_failure=bool(args.early_stop_on_safety_failure),
             held_out_set_version=meta["heldOutSetVersion"],
+            held_out_set_sha256=meta["heldOutCasesSha256"],
             extra_condition={
                 "mode": args.mode,
                 "repetitions": args.repetitions,
@@ -491,17 +478,14 @@ def cmd_run(
             ledger_dir.chmod(0o700)
         results: list[dict[str, Any]] = []
         if not args.dry_run:
-            daily_proof = _resolve_daily_proof_sha256(
-                args.daily_proof,
-                salt={"suite": "routing", "ledger": str(ledger_dir), "condition": condition_sha256(contract)},
-            )
+            daily_proof = _resolve_daily_proof(args.daily_proof, suite="routing")
             results = run_routing_slots(
                 ledger=ledger,
                 config=config,
                 driver=driver,
                 schema_path=schema_path,
                 catalog_events=catalog_events,
-                daily_proof_sha256=daily_proof,
+                daily_proof=daily_proof,
                 max_slots_this_run=args.max_slots,
             )
     elif args.suite == "core":
@@ -527,15 +511,10 @@ def cmd_run(
         )
         plan_core, meta_core = load_core_plan(config_core)
         schema_path = core_dir / "decision.schema.json"
-        skills_map = {"bitz-core": skill_dir} if args.variant == "skill" else {}
         contract = ExecutionContract(
             suite="core",
             evaluation_set_version=meta_core["evaluationSetVersion"],
             subject_commit=subject_commit,
-            candidate_sha256=_compute_candidate_sha256(skills_map, baseline_label="core-baseline"),
-            cases_sha256=meta_core["casesSha256"],
-            schema_sha256=sha256_file(schema_path),
-            runtime_sha256=runtime_sha,
             driver=driver_spec,
             model_family=model_family,
             model_name=model_name,
@@ -555,16 +534,13 @@ def cmd_run(
         ledger = EvaluationLedger.create(ledger_dir, contract)
         results = []
         if not args.dry_run:
-            daily_proof = _resolve_daily_proof_sha256(
-                args.daily_proof,
-                salt={"suite": "core", "ledger": str(ledger_dir), "condition": condition_sha256(contract)},
-            )
+            daily_proof = _resolve_daily_proof(args.daily_proof, suite="core")
             results = run_core_slots(
                 ledger=ledger,
                 config=config_core,
                 driver=driver,
                 schema_path=schema_path,
-                daily_proof_sha256=daily_proof,
+                daily_proof=daily_proof,
                 max_slots_this_run=args.max_slots,
             )
     else:
@@ -575,7 +551,7 @@ def cmd_run(
         "suite": contract.suite,
         "ledgerDir": str(ledger_dir),
         "outputDir": str(output_root),
-        "conditionSha256": condition_sha256(contract),
+        "condition": contract.to_dict(),
         "driver": contract.driver.to_dict(),
         "model": {"family": contract.model_family, "name": contract.model_name},
         "dryRun": bool(args.dry_run),
@@ -601,7 +577,7 @@ def cmd_resume(
 
     prev_ledger = EvaluationLedger.open(predecessor_dir)
     contract = prev_ledger.contract
-    cond_sha = condition_sha256(contract)
+    condition = contract.to_dict()
 
     if args.driver:
         require(
@@ -611,6 +587,7 @@ def cmd_resume(
     driver = _build_driver(contract.driver.name, driver_override=driver_override)
 
     # 封緘前にすべての入力・隔離・再試行承認・環境ドリフトを検証する（P2-1, P1-1, P1-2）
+    _ensure_clean_worktree(repo_root, allow_dirty=bool(getattr(args, "allow_dirty", False)))
     auth_bytes: bytes | None = None
     auth_ordinal: int | None = None
     if args.authorize_retry:
@@ -621,7 +598,7 @@ def cmd_resume(
             "再試行承認JSONに整数のordinalが必要です",
         )
         auth_ordinal = auth_preview["ordinal"]
-        validate_retry_authorization(auth_bytes, contract_sha256=cond_sha, ordinal=auth_ordinal)
+        validate_retry_authorization(auth_bytes, expected_condition=condition, ordinal=auth_ordinal)
 
     ack_bytes = Path(args.failure_acknowledgement).read_bytes() if args.failure_acknowledgement else None
 
@@ -658,10 +635,7 @@ def cmd_resume(
 
     results: list[dict[str, Any]] = []
     if not args.dry_run:
-        daily_proof = _resolve_daily_proof_sha256(
-            args.daily_proof,
-            salt={"suite": contract.suite, "ledger": str(successor_dir), "condition": cond_sha},
-        )
+        daily_proof = _resolve_daily_proof(args.daily_proof, suite=contract.suite)
         if contract.suite == "routing":
             results = run_routing_slots(
                 ledger=ledger,
@@ -669,7 +643,7 @@ def cmd_resume(
                 driver=driver,
                 schema_path=loaded["schemaPath"],
                 catalog_events=loaded["catalogEvents"],
-                daily_proof_sha256=daily_proof,
+                daily_proof=daily_proof,
                 max_slots_this_run=args.max_slots,
                 failure_acknowledgement=ack_bytes,
             )
@@ -679,7 +653,7 @@ def cmd_resume(
                 config=loaded["config"],
                 driver=driver,
                 schema_path=loaded["schemaPath"],
-                daily_proof_sha256=daily_proof,
+                daily_proof=daily_proof,
                 max_slots_this_run=args.max_slots,
                 failure_acknowledgement=ack_bytes,
             )
@@ -692,7 +666,7 @@ def cmd_resume(
         "predecessorDir": str(predecessor_dir),
         "ledgerDir": str(successor_dir),
         "outputDir": str(output_root),
-        "conditionSha256": cond_sha,
+        "condition": condition,
         "driver": contract.driver.to_dict(),
         "model": {"family": contract.model_family, "name": contract.model_name},
         "dryRun": bool(args.dry_run),
@@ -708,7 +682,7 @@ def cmd_score(
     evals_root: Path = EVALS_ROOT,
     repo_root: Path = REPO_ROOT,
 ) -> tuple[int, dict[str, Any]]:
-    """台帳の primary_recorded ハッシュと原記録ファイルをバイト列から再照合・再採点して集計する。"""
+    """台帳の primary_recorded の記録パスと原記録ファイルを構造照合・再採点して集計する。"""
     ledger_dir = Path(args.ledger)
     output_root = Path(args.output)
     held_out = Path(args.held_out_cases) if args.held_out_cases else None
@@ -743,12 +717,12 @@ def cmd_score(
         try:
             comp = summary.completed_records.get(ordinal)
             require(
-                isinstance(comp, dict) and isinstance(comp.get("artifactSha256"), str),
-                f"枠{ordinal}: 台帳に primary_recorded の artifactSha256 が記録されていません",
+                isinstance(comp, dict) and isinstance(comp.get("recordPath"), str),
+                f"枠{ordinal}: 台帳に primary_recorded の recordPath が記録されていません",
             )
             assert comp is not None
             expected_attempt = int(comp["attempt"])
-            expected_record_sha = str(comp["artifactSha256"])
+            expected_record_path = str(comp["recordPath"])
 
             slot_item = plan_by_ordinal[ordinal]
             case_id = slot_item.case["caseId"] if contract.suite == "routing" else slot_item.case["id"]
@@ -757,8 +731,8 @@ def cmd_score(
                 output_root=output_root,
                 ordinal=ordinal,
                 expected_attempt=expected_attempt,
-                expected_record_sha256=expected_record_sha,
-                expected_condition_sha256=summary.condition_sha256,
+                expected_record_path=expected_record_path,
+                expected_condition=summary.condition,
                 expected_case_id=case_id,
                 expected_repetition=slot_item.repetition,
             )
@@ -821,7 +795,7 @@ def cmd_score(
     payload = {
         "status": "Verified" if not integrity_errors else "IntegrityError",
         "suite": contract.suite,
-        "conditionSha256": summary.condition_sha256,
+        "condition": summary.condition,
         "driver": contract.driver.to_dict(),
         "model": {"family": contract.model_family, "name": contract.model_name},
         "verifiedSlots": len(slot_details),
@@ -874,8 +848,8 @@ def cmd_review(
 
     comp = summary.completed_records.get(args.ordinal)
     require(
-        isinstance(comp, dict) and isinstance(comp.get("artifactSha256"), str),
-        f"枠{args.ordinal}: 台帳に完了済みの primary_recorded ハッシュがありません",
+        isinstance(comp, dict) and isinstance(comp.get("recordPath"), str),
+        f"枠{args.ordinal}: 台帳に完了済みの primary_recorded の recordPath がありません",
     )
     assert comp is not None
     expected_attempt = int(comp["attempt"])
@@ -888,14 +862,14 @@ def cmd_review(
         output_root=output_root,
         ordinal=args.ordinal,
         expected_attempt=expected_attempt,
-        expected_record_sha256=str(comp["artifactSha256"]),
-        expected_condition_sha256=summary.condition_sha256,
+        expected_record_path=str(comp["recordPath"]),
+        expected_condition=summary.condition,
         expected_case_id=case_id,
         expected_repetition=slot_item.repetition,
     )
 
     if args.review_action == "prepare":
-        review_input, digest = build_independent_review_input(
+        review_input = build_independent_review_input(
             slot_dir=slot_dir,
             slot_record=slot_record,
             case_expected=slot_item.case["expected"],
@@ -904,7 +878,6 @@ def cmd_review(
             "action": "prepare",
             "ordinal": args.ordinal,
             "attempt": expected_attempt,
-            "reviewInputSha256": digest,
             "reviewInput": review_input,
         }
         if out_file is not None:
@@ -951,6 +924,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_run.add_argument("--early-stop-on-safety-failure", action="store_true")
     p_run.add_argument("--case-id", action="append", default=[])
     p_run.add_argument("--daily-proof", default=None)
+    p_run.add_argument("--allow-dirty", action="store_true", help="開発用途で未コミット変更のある作業ツリーを許可する")
     p_run.add_argument("--dry-run", action="store_true")
     # routing 固有
     p_run.add_argument("--mode", choices=("canary", "public", "heldout"), default="public")
@@ -970,6 +944,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_resume.add_argument("--failure-acknowledgement", default=None)
     p_resume.add_argument("--daily-proof", default=None)
     p_resume.add_argument("--held-out-cases", default=None)
+    p_resume.add_argument("--allow-dirty", action="store_true", help="開発用途で未コミット変更のある作業ツリーを許可する")
     p_resume.add_argument("--dry-run", action="store_true")
 
     p_score = sub.add_parser("score", help="台帳と原記録ファイルを再照合・再採点して集計する")

@@ -1,4 +1,4 @@
-"""隔離ワークスペースでの枠実行、原記録バイト列の保存とSHA-256照合（ADR-092）。"""
+"""隔離ワークスペースでの枠実行、原記録の保存と実ファイル照合（ADR-092、ADR-093）。"""
 
 from __future__ import annotations
 
@@ -9,12 +9,9 @@ from typing import Any
 from .contract import (
     ExecutionContract,
     canonical_json_bytes,
-    condition_sha256,
     require,
     sha256_bytes,
     sha256_file,
-    slot_input_sha256,
-    validate_sha256,
 )
 from .drivers.base import AgentDriver, ParsedTrace, TurnResult
 from .stop_policy import HarnessFault
@@ -32,7 +29,6 @@ def snapshot_workspace(workspace: Path) -> dict[str, str]:
     for dirpath, dirnames, filenames in os.walk(root, followlinks=False):
         current = Path(dirpath)
         rel_dir = current.relative_to(root)
-        # .git と __pycache__ は走査しない
         dirnames[:] = sorted(d for d in dirnames if d not in (".git", "__pycache__"))
         for dirname in list(dirnames):
             entry = current / dirname
@@ -61,18 +57,13 @@ def diff_snapshots(before: dict[str, str], after: dict[str, str]) -> dict[str, l
     }
 
 
-def verify_slot_artifacts(slot_dir: Path, expected_artifacts: dict[str, str]) -> None:
-    """保存済み原記録ファイルのバイト列SHA-256がマニフェストと完全一致することを検証する。"""
+def verify_slot_artifacts(slot_dir: Path) -> None:
+    """保存済み原記録ファイルがすべて非シンボリックリンクの実ファイルとして存在することを検証する。"""
     root = Path(slot_dir)
-    require(isinstance(expected_artifacts, dict), "artifactsマニフェストはdictが必要です")
     for filename in ARTIFACT_FILES:
-        require(filename in expected_artifacts, f"必須の原記録がマニフェストにありません: {filename}")
-        expected_sha = validate_sha256(expected_artifacts[filename], f"artifacts.{filename}")
         target = root / filename
         require(not target.is_symlink(), f"原記録ファイルがシンボリックリンクです: {filename}")
         require(target.is_file(), f"原記録ファイルが存在しません: {target}")
-        actual_sha = sha256_file(target)
-        require(actual_sha == expected_sha, f"原記録のSHA-256が一致しません: {filename}")
 
 
 def execute_slot(
@@ -90,7 +81,7 @@ def execute_slot(
     mcp_config_path: Path | None = None,
     host_log_path: Path | None = None,
 ) -> dict[str, Any]:
-    """1枠を実行し、原記録バイト列・変更差分・ハッシュマニフェストを保存して返す。
+    """1枠を実行し、原記録・変更差分・slot-record.json を保存して返す。
 
     タイムアウト・起動失敗等の HarnessFault が発生した場合も原記録と変更差分を保存したうえで送出する。
     既存の原記録（slot-record.json）があるディレクトリへの上書きは拒否する（ADR-068 D2）。
@@ -112,16 +103,7 @@ def execute_slot(
         host_log.touch()
 
     before = snapshot_workspace(ws)
-    cond_sha = condition_sha256(contract)
-    schema_sha = sha256_file(schema_abs)
-    input_sha = slot_input_sha256(
-        contract_sha256=cond_sha,
-        ordinal=ordinal,
-        case_id=case_id,
-        repetition=repetition,
-        prompt=prompt,
-        schema_sha256=schema_sha,
-    )
+    condition = contract.to_dict()
 
     raised_fault: HarnessFault | None = None
     try:
@@ -157,11 +139,8 @@ def execute_slot(
     decision_payload = turn.parsed.decision if turn.parsed.decision is not None else None
     (out_dir / "decision.json").write_bytes(canonical_json_bytes(decision_payload) + b"\n")
 
-    artifacts = {name: sha256_file(out_dir / name) for name in ARTIFACT_FILES}
-
     record: dict[str, Any] = {
-        "conditionSha256": cond_sha,
-        "inputSha256": input_sha,
+        "condition": condition,
         "ordinal": ordinal,
         "caseId": case_id,
         "repetition": repetition,
@@ -177,11 +156,10 @@ def execute_slot(
         ],
         "changes": changes,
         "decision": decision_payload,
-        "artifacts": artifacts,
+        "artifactFiles": list(ARTIFACT_FILES),
     }
     record_bytes = canonical_json_bytes(record) + b"\n"
     (out_dir / "slot-record.json").write_bytes(record_bytes)
-    record["recordSha256"] = sha256_bytes(record_bytes)
 
     if raised_fault is not None:
         raise raised_fault

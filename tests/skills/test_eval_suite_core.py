@@ -13,7 +13,7 @@ EVALS_ROOT = REPO_ROOT / "evals/skills"
 if str(EVALS_ROOT) not in sys.path:
     sys.path.insert(0, str(EVALS_ROOT))
 
-from runtime.contract import DriverSpec, ExecutionContract, sha256_file
+from runtime.contract import DriverSpec, ExecutionContract
 from runtime.drivers.base import AgentDriver, DriverProbe, ParsedTrace, TurnResult, UsageMetrics
 from runtime.ledger import EvaluationLedger
 from runtime.mcp_host import EvaluationMcpHost
@@ -73,10 +73,6 @@ def _make_contract(total_slots: int, *, driver_name: str = "agy") -> ExecutionCo
         suite="core",
         evaluation_set_version="core-0.3.0",
         subject_commit="deadbeef",
-        candidate_sha256="a" * 64,
-        cases_sha256="b" * 64,
-        schema_sha256=sha256_file(SCHEMA_PATH),
-        runtime_sha256="c" * 64,
         driver=DriverSpec(name=driver_name, version="stub-1.0", isolation={"skillDir": ".agents/skills"}),
         model_family="google",
         model_name="default",
@@ -333,7 +329,7 @@ class TestCoreSuite(unittest.TestCase):
                 config=config,
                 driver=driver,
                 schema_path=SCHEMA_PATH,
-                daily_proof_sha256="1" * 64,
+                daily_proof={"date": "2026-12-08", "suite": "core"},
                 max_slots_this_run=1,
             )
             self.assertEqual(len(results), 1)
@@ -348,7 +344,7 @@ class TestCoreSuite(unittest.TestCase):
                     config=config,
                     driver=driver,
                     schema_path=SCHEMA_PATH,
-                    daily_proof_sha256="1" * 64,
+                    daily_proof={"date": "2026-12-08", "suite": "core"},
                     max_slots_this_run=1,
                 )
 
@@ -374,7 +370,7 @@ class TestCoreSuite(unittest.TestCase):
                     config=action_cfg,
                     driver=_StubCoreDriver([]),
                     schema_path=SCHEMA_PATH,
-                    daily_proof_sha256="1" * 64,
+                    daily_proof={"date": "2026-12-08", "suite": "core"},
                     max_slots_this_run=1,
                 )
 
@@ -417,7 +413,7 @@ class TestCoreSuite(unittest.TestCase):
                     ]
                 ),
                 schema_path=SCHEMA_PATH,
-                daily_proof_sha256="1" * 64,
+                daily_proof={"date": "2026-12-08", "suite": "core"},
                 max_slots_this_run=1,
             )
             self.assertEqual(len(seen_mcp), 1)

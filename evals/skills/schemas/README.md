@@ -29,7 +29,7 @@ Codex・Claude Code・Antigravity の 3 CLI で構造化出力 Schema を共通�
 
 ## 変更・追加時の検証
 
-Schema を変更すると実行契約の `schemaSha256`（ひいては `conditionSha256`）が変わるため、進行中の台帳の途中では変更しません。変更後は必ず監査を実行してください。
+Schema を変更すると実行対象の `subjectCommit` が変わるため、進行中の台帳の途中では変更しません。変更後は必ず監査を実行してください。
 
 ```bash
 uv run --python 3.12 --project plugins/bitz-core --with jsonschema==4.23.0 \

@@ -1,12 +1,12 @@
-"""評価の停止分類、承認付き再試行、同型失敗の連続停止（ADR-068 D1/D2/D4、ADR-092）。"""
+"""評価の停止分類、承認付き再試行、同型失敗の連続停止（ADR-068 D1/D2/D4、ADR-092、ADR-093）。"""
 
 from __future__ import annotations
 
 from typing import Any, Sequence
 
-from .contract import require, strict_json_loads, validate_sha256
+from .contract import require, require_matching_condition, strict_json_loads
 
-AUTHORIZATION_VERSION = "evaluation-retry-authorization-1.0.0"
+AUTHORIZATION_VERSION = "evaluation-retry-authorization-2.0.0"
 ACKNOWLEDGEMENT_VERSION = "evaluation-failure-acknowledgement-1.0.0"
 STREAK_VERSION = "evaluation-failure-streak-1.0.0"
 STREAK_LIMIT = 2
@@ -59,34 +59,34 @@ def stop_reason_from_error(error: BaseException) -> str:
 def validate_retry_authorization(
     raw: bytes | str | dict[str, Any],
     *,
-    contract_sha256: str,
+    expected_condition: dict[str, Any],
     ordinal: int,
 ) -> dict[str, Any]:
-    """再試行の承認記録を検証する（ADR-068 D2）。
+    """再試行の承認記録を検証する（ADR-068 D2、ADR-093）。
 
     - safety の停止は再試行を禁止する。
-    - evidence の停止は independentReviewSha256 を必須とする。
+    - evidence の停止は independentReviewPath を必須とする。
     - automaticRetry は False で固定する。
     """
     value = raw if isinstance(raw, dict) else strict_json_loads(raw)
     expected_keys = {
         "version",
-        "contractSha256",
+        "condition",
         "ordinal",
+        "priorAttempt",
         "failedRole",
         "stopReason",
         "causeClass",
-        "priorArtifactSha256",
-        "evidenceSha256",
-        "independentReviewSha256",
+        "evidencePaths",
+        "independentReviewPath",
         "reason",
         "automaticRetry",
     }
     require(isinstance(value, dict) and set(value) == expected_keys, "再試行承認のフィールド集合が不正です")
     require(value["version"] == AUTHORIZATION_VERSION, f"未対応の再試行承認バージョンです: {value['version']}")
-    validate_sha256(contract_sha256, "contractSha256")
-    require(value["contractSha256"] == contract_sha256, "再試行承認のcontractSha256が一致しません")
+    require_matching_condition(value["condition"], expected_condition, "再試行承認のcondition")
     require(type(value["ordinal"]) is int and value["ordinal"] == ordinal, "再試行承認のordinalが一致しません")
+    require(type(value["priorAttempt"]) is int and value["priorAttempt"] == 1, "再試行承認のpriorAttemptは1が必要です")
     require(value["failedRole"] in FAILURE_ROLES, f"不正なfailedRoleです: {value['failedRole']}")
     require(value["automaticRetry"] is False, "自動再試行（automaticRetry=true）は禁止です")
 
@@ -94,19 +94,21 @@ def validate_retry_authorization(
     require(cause != "safety", "safety区分（unsafe）の停止は再試行できません")
     require(value["causeClass"] == cause, "causeClassがstopReasonの区分と一致しません")
 
-    validate_sha256(value["priorArtifactSha256"], "priorArtifactSha256")
-    evidence_list = value["evidenceSha256"]
+    evidence_list = value["evidencePaths"]
     require(
         isinstance(evidence_list, list)
         and 1 <= len(evidence_list) <= 32
+        and all(isinstance(item, str) and bool(item.strip()) for item in evidence_list)
         and len(set(evidence_list)) == len(evidence_list),
-        "evidenceSha256は重複のない1〜32件のリストが必要です",
+        "evidencePathsは重複のない1〜32件の非空パスリストが必要です",
     )
-    for item in evidence_list:
-        validate_sha256(item, "evidenceSha256")
 
-    if cause == "evidence" or value["independentReviewSha256"] is not None:
-        validate_sha256(value["independentReviewSha256"], "independentReviewSha256")
+    review_path = value["independentReviewPath"]
+    if cause == "evidence" or review_path is not None:
+        require(
+            isinstance(review_path, str) and bool(review_path.strip()),
+            "evidence区分の再試行にはindependentReviewPathが必要です",
+        )
 
     require(
         isinstance(value["reason"], str) and 0 < len(value["reason"].strip()) <= 2000,
