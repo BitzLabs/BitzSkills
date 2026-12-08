@@ -9,7 +9,6 @@
 | `execution.md` | 隔離実行・最小権限・停止条件の共通契約 |
 | `independent-review.md` | 一次実行と別文脈による独立検分の成立条件（ADR-060） |
 | `0.7.10/` | **現行版**の発火評価契約（`protocol.json`, `event-catalog.json`, `required-events.json`） |
-| `0.7.3/`〜`0.7.9/` | 既存回帰試験（`tests/skills/test_skill_eval.py`）互換のため残置している旧版契約 |
 
 ## 使い方
 

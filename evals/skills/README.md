@@ -19,9 +19,7 @@ Core の Gate A〜C とは独立しており、ここでの判定を Core の合
 | `quality/` | 品質管理スキル評価のケース・fixture・現行評価器（`runtime/` 移行予定） | [quality/README.md](quality/README.md) |
 | `results/` | 過去の評価結果・停止記録・最終集約（参照用） | [results/README.md](results/README.md) |
 | `cli.py` | 統一 CLI エントリ（`audit` / `run` / `resume` / `score` / `review`） | 本 README 下記 |
-| `validate.py` | 発火評価契約の監査・採点スクリプト（CI からも利用） | 本 README 下記 |
-
-> `candidates/`・`run_model.py`・`contracts/0.7.3`〜`0.7.9` は、既存回帰試験および `core/evaluate.py` からの参照が残る移行過渡期の資産です。
+| `validate.py` | 発火評価契約・ケース・Schema・独立検分記録の監査スクリプト（CI からも利用） | 本 README 下記 |
 
 ## 統一 CLI (`cli.py`) の使い方
 
