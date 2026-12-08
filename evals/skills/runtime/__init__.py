@@ -1,15 +1,14 @@
-"""スキル評価の共通実行基盤（ADR-092、提案38）。"""
+"""スキル評価の共通実行基盤（ADR-092、ADR-093、提案38）。"""
 
 from .contract import (
     CONTRACT_VERSION,
     DriverSpec,
     ExecutionContract,
     canonical_json_bytes,
-    condition_sha256,
+    diff_conditions,
+    require_matching_condition,
     sha256_bytes,
     sha256_file,
-    sha256_tree,
-    slot_input_sha256,
     validate_sha256,
 )
 from .ledger import (
@@ -53,14 +52,13 @@ __all__ = [
     "STREAK_LIMIT",
     "canonical_json_bytes",
     "classify_stop_reason",
-    "condition_sha256",
+    "diff_conditions",
     "guard_failure_streak",
     "inspect_ledger",
     "open_successor_ledger",
+    "require_matching_condition",
     "sha256_bytes",
     "sha256_file",
-    "sha256_tree",
-    "slot_input_sha256",
     "stop_reason_from_error",
     "trailing_failure_streak",
     "validate_failure_acknowledgement",

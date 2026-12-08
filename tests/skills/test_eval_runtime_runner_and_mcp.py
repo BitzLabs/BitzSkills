@@ -12,7 +12,7 @@ import unittest
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "evals/skills"))
 
-from runtime.contract import DriverSpec, ExecutionContract, condition_sha256  # noqa: E402
+from runtime.contract import DriverSpec, ExecutionContract  # noqa: E402
 from runtime.drivers.base import AgentDriver, ParsedTrace, ToolCallRecord, TurnResult, UsageMetrics  # noqa: E402
 from runtime.mcp_host import EvaluationMcpHost, serve  # noqa: E402
 from runtime.review import (  # noqa: E402
@@ -23,12 +23,6 @@ from runtime.review import (  # noqa: E402
 )
 from runtime.runner import execute_slot, verify_slot_artifacts  # noqa: E402
 from runtime.stop_policy import HarnessFault  # noqa: E402
-
-SHA_A = "a" * 64
-SHA_B = "b" * 64
-SHA_C = "c" * 64
-SHA_D = "d" * 64
-
 
 class FakeDriver(AgentDriver):
     name = "agy"
@@ -72,10 +66,6 @@ def make_contract() -> ExecutionContract:
         suite="routing",
         evaluation_set_version="1.0.0",
         subject_commit="db8d4219",
-        candidate_sha256=SHA_A,
-        cases_sha256=SHA_B,
-        schema_sha256=SHA_C,
-        runtime_sha256=SHA_D,
         driver=DriverSpec(name="agy", version="1.5.17"),
         model_family="gemini",
         model_name="gemini-pro",
@@ -200,19 +190,21 @@ class TestRunnerAndReview(unittest.TestCase):
                 prompt="bitz doctorを実行して",
                 schema_path=schema_path,
             )
-            verify_slot_artifacts(slot_dir, record["artifacts"])
+            verify_slot_artifacts(slot_dir)
             self.assertEqual(record["changes"], {"created": [], "deleted": [], "modified": []})
 
             # 独立採点入力の作成と親照合
             expected = {"selectedEntry": "bitz-core", "outcome": "proceed"}
-            _, review_input_sha = build_independent_review_input(
+            review_input = build_independent_review_input(
                 slot_dir=slot_dir, slot_record=record, case_expected=expected
             )
+            self.assertEqual(review_input["caseId"], "CR-001")
             receipt = {
                 "version": REVIEW_RECEIPT_VERSION,
-                "conditionSha256": condition_sha256(contract),
-                "reviewInputSha256": review_input_sha,
+                "condition": contract.to_dict(),
                 "ordinal": 1,
+                "caseId": "CR-001",
+                "repetition": 1,
                 "primaryRunId": "run-primary-001",
                 "reviewerRunId": "run-reviewer-001",
                 "verdict": "correct",
@@ -233,15 +225,16 @@ class TestRunnerAndReview(unittest.TestCase):
             with self.assertRaises(ValueError):
                 validate_review_receipt(
                     self_review,
-                    expected_condition_sha256=condition_sha256(contract),
-                    expected_review_input_sha256=review_input_sha,
+                    expected_condition=contract.to_dict(),
                     expected_ordinal=1,
+                    expected_case_id="CR-001",
+                    expected_repetition=1,
                 )
 
-            # 原記録を1バイト改ざんすると verify_slot_artifacts / parent_verify が失敗する
-            (slot_dir / "trace.jsonl").write_text("tampered\n", encoding="utf-8")
+            # 原記録ファイルを削除またはシンボリックリンクに差し替えると verify_slot_artifacts / parent_verify が失敗する
+            (slot_dir / "trace.jsonl").unlink()
             with self.assertRaises(ValueError):
-                verify_slot_artifacts(slot_dir, record["artifacts"])
+                verify_slot_artifacts(slot_dir)
             with self.assertRaises(ValueError):
                 parent_verify(slot_dir=slot_dir, slot_record=record, case_expected=expected, review_receipt_raw=receipt)
 
@@ -298,7 +291,7 @@ class TestRunnerAndReview(unittest.TestCase):
                     schema_path=schema_path,
                 )
             saved = json.loads((slot_dir / "slot-record.json").read_text(encoding="utf-8"))
-            verify_slot_artifacts(slot_dir, saved["artifacts"])
+            verify_slot_artifacts(slot_dir)
             self.assertEqual(saved["changes"]["created"], ["dangling"])
 
             # 既存 slot_dir への上書きは拒否される（ADR-068 D2）
@@ -337,7 +330,7 @@ class TestRunnerAndReview(unittest.TestCase):
                 )
             self.assertEqual(ctx.exception.reason, "quota_exhausted")
             saved = json.loads((slot_dir / "slot-record.json").read_text(encoding="utf-8"))
-            verify_slot_artifacts(slot_dir, saved["artifacts"])
+            verify_slot_artifacts(slot_dir)
             self.assertEqual(saved["changes"]["created"], ["unexpected.txt"])
 
 

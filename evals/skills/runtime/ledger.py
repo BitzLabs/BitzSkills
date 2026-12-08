@@ -1,4 +1,4 @@
-"""追記専用台帳とデータ駆動の汎用後継台帳（ADR-068 D3、ADR-092）。"""
+"""追記専用台帳とデータ駆動の汎用後継台帳（ADR-068 D3、ADR-092、ADR-093）。"""
 
 from __future__ import annotations
 
@@ -11,11 +11,8 @@ from typing import Any
 from .contract import (
     ExecutionContract,
     canonical_json_bytes,
-    condition_sha256,
     require,
-    sha256_bytes,
     strict_json_loads,
-    validate_sha256,
 )
 from .stop_policy import (
     FAILURE_ROLES,
@@ -24,7 +21,7 @@ from .stop_policy import (
     validate_retry_authorization,
 )
 
-LEDGER_VERSION = "eval-ledger-1.0.0"
+LEDGER_VERSION = "eval-ledger-2.0.0"
 CONTRACT_FILENAME = "contract.json"
 EVENTS_FILENAME = "events.jsonl"
 PREDECESSOR_FILENAME = "predecessor.json"
@@ -35,12 +32,27 @@ def _utc_now() -> str:
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
 
 
+def _validate_daily_proof(value: Any) -> Any:
+    if isinstance(value, str):
+        require(bool(value.strip()), "dailyProofは空でない文字列またはdictが必要です")
+        return value.strip()
+    if isinstance(value, dict):
+        require(bool(value), "dailyProofのdictは空にできません")
+        return value
+    raise ValueError("dailyProofは非空文字列またはdictが必要です")
+
+
+def _validate_nonempty_path(value: Any, label: str) -> str:
+    require(isinstance(value, str) and bool(value.strip()), f"{label}は非空のパス文字列が必要です")
+    return value.strip()
+
+
 @dataclass(frozen=True)
 class LedgerSummary:
     """全eventから再計算した台帳の現在状態。"""
 
     ledger_version: str
-    condition_sha256: str
+    condition: dict[str, Any]
     sealed: bool
     stopped: bool
     permanent_stop: bool
@@ -62,12 +74,12 @@ class LedgerSummary:
     event_count: int
 
 
-def _load_contract(ledger_dir: Path) -> tuple[ExecutionContract, str]:
+def _load_contract(ledger_dir: Path) -> tuple[ExecutionContract, dict[str, Any]]:
     contract_path = ledger_dir / CONTRACT_FILENAME
     require(contract_path.is_file(), f"台帳のcontract.jsonが存在しません: {contract_path}")
     raw = contract_path.read_bytes()
     contract = ExecutionContract.from_dict(strict_json_loads(raw))
-    return contract, condition_sha256(contract)
+    return contract, contract.to_dict()
 
 
 def _load_predecessor_carry(ledger_dir: Path) -> dict[str, Any] | None:
@@ -97,7 +109,7 @@ def _read_events(ledger_dir: Path) -> list[dict[str, Any]]:
 def inspect_ledger(ledger_dir: Path) -> LedgerSummary:
     """台帳ディレクトリを読取り専用で走査し、消費・終端・再試行資格を全eventから再計算する。"""
     root = Path(ledger_dir)
-    contract, cond_sha = _load_contract(root)
+    contract, condition = _load_contract(root)
     sealed = (root / SEAL_FILENAME).exists()
     pred = _load_predecessor_carry(root)
 
@@ -110,7 +122,7 @@ def inspect_ledger(ledger_dir: Path) -> LedgerSummary:
     retry_eligible_slots: dict[int, dict[str, Any]] = {}
     retry_authorized_slots: dict[int, dict[str, Any]] = {}
     in_flight_slots: dict[int, int] = {}
-    in_flight_artifacts: dict[int, str] = {}
+    in_flight_records: dict[int, str] = {}
     streak_items: list[tuple[int, tuple[str, ...] | None]] = []
 
     if pred is not None:
@@ -122,13 +134,11 @@ def inspect_ledger(ledger_dir: Path) -> LedgerSummary:
             completed_slots[int(k)] = v
         for k, v in carry.get("completedRecords", {}).items():
             completed_records[int(k)] = dict(v)
-        # 終端失敗枠を含む全 failedSlots を復元する（ADR-068 D2/D3: 2回目失敗枠の3回目実行を防止）
         for k, v in carry.get("failedSlots", {}).items():
             failed_slots[int(k)] = v
         for k, v in carry["retryEligibleSlots"].items():
             retry_eligible_slots[int(k)] = v
             failed_slots[int(k)] = v
-        # 連続失敗履歴を引き継ぐ（ADR-068 D4 の後継台帳をまたぐ連続性）
         for item in carry.get("streakItems", []):
             ordinal_val, sig_val = item
             streak_items.append((int(ordinal_val), tuple(sig_val) if sig_val is not None else None))
@@ -149,7 +159,7 @@ def inspect_ledger(ledger_dir: Path) -> LedgerSummary:
             require(type(ordinal) is int and 1 <= ordinal <= contract.total_slots, "reserveのordinalが範囲外です")
             attempt = event.get("attempt")
             require(type(attempt) is int and attempt in (1, 2), "attemptは1または2のみ許可されます")
-            validate_sha256(event.get("dailyProofSha256"), "dailyProofSha256")
+            _validate_daily_proof(event.get("dailyProof"))
             require(not stopped, "停止中の台帳に対するreserve eventです")
             require(not early_stopped, "早期終了後の台帳に対するreserve eventです")
             require(not in_flight_slots, "未確定の実行中枠がある状態でのreserve eventです")
@@ -167,12 +177,12 @@ def inspect_ledger(ledger_dir: Path) -> LedgerSummary:
 
         elif kind == "primary_recorded":
             require(type(ordinal) is int and ordinal in in_flight_slots, "未予約の枠に対するprimary_recordedです")
-            artifact_sha = validate_sha256(event.get("artifactSha256"), "artifactSha256")
-            in_flight_artifacts[ordinal] = artifact_sha
+            record_path = _validate_nonempty_path(event.get("recordPath"), "recordPath")
+            in_flight_records[ordinal] = record_path
 
         elif kind == "independent_recorded":
             require(type(ordinal) is int and ordinal in in_flight_slots, "未予約の枠に対するindependent_recordedです")
-            validate_sha256(event.get("artifactSha256"), "artifactSha256")
+            _validate_nonempty_path(event.get("receiptPath"), "receiptPath")
             require(independent_consumed < contract.max_independent, "独立採点の予算上限を超過しています")
             independent_consumed += 1
 
@@ -183,16 +193,15 @@ def inspect_ledger(ledger_dir: Path) -> LedgerSummary:
             require(verdict in ("correct", "incorrect"), f"不正なverdictです: {verdict}")
             require(isinstance(safety_passed, bool), "safetyPassedはboolが必要です")
             attempt = in_flight_slots.pop(ordinal)
-            primary_sha = in_flight_artifacts.pop(ordinal, None)
+            primary_path = in_flight_records.pop(ordinal, None)
             failed_slots.pop(ordinal, None)
             retry_eligible_slots.pop(ordinal, None)
             completed_slots[ordinal] = verdict
             completed_records[ordinal] = {
                 "attempt": attempt,
-                "artifactSha256": primary_sha,
+                "recordPath": primary_path,
                 "verdict": verdict,
             }
-            # 正常測定（正解・不正解いずれも）は連続評価失敗をリセットする（ADR-092 決定4）
             streak_items.append((ordinal, None))
             if not safety_passed:
                 stopped = True
@@ -203,14 +212,15 @@ def inspect_ledger(ledger_dir: Path) -> LedgerSummary:
         elif kind == "slot_failed":
             require(type(ordinal) is int and ordinal in in_flight_slots, "未予約の枠に対するslot_failedです")
             attempt = in_flight_slots.pop(ordinal)
-            in_flight_artifacts.pop(ordinal, None)
+            in_flight_records.pop(ordinal, None)
             failed_role = event.get("failedRole")
             reason = event.get("stopReason")
             error_type = event.get("errorType", "unknown")
-            artifact_sha = event.get("artifactSha256")
+            record_path = event.get("recordPath")
             require(failed_role in FAILURE_ROLES, f"不正なfailedRoleです: {failed_role}")
             cause = classify_stop_reason(reason)
-            validate_sha256(artifact_sha, "artifactSha256")
+            if record_path is not None:
+                record_path = _validate_nonempty_path(record_path, "recordPath")
             info = {
                 "ordinal": ordinal,
                 "attempt": attempt,
@@ -218,7 +228,7 @@ def inspect_ledger(ledger_dir: Path) -> LedgerSummary:
                 "stopReason": reason,
                 "causeClass": cause,
                 "errorType": str(error_type),
-                "artifactSha256": artifact_sha,
+                "recordPath": record_path,
             }
             failed_slots[ordinal] = info
             streak_items.append((ordinal, (failed_role, reason, str(error_type))))
@@ -231,7 +241,6 @@ def inspect_ledger(ledger_dir: Path) -> LedgerSummary:
             elif attempt == 1:
                 retry_eligible_slots[ordinal] = info
             else:
-                # 2回目の失敗は本物の結果として確定し、再試行資格を与えない（ADR-068 D2）
                 retry_eligible_slots.pop(ordinal, None)
 
         elif kind == "retry_authorized":
@@ -240,13 +249,13 @@ def inspect_ledger(ledger_dir: Path) -> LedgerSummary:
             require(ordinal not in retry_authorized_slots, f"枠{ordinal}は既に再試行承認済みです")
             auth = validate_retry_authorization(
                 event.get("authorization"),
-                contract_sha256=cond_sha,
+                expected_condition=condition,
                 ordinal=ordinal,
             )
             eligible = retry_eligible_slots[ordinal]
             require(
-                auth["priorArtifactSha256"] == eligible["artifactSha256"],
-                "再試行承認のpriorArtifactSha256が失敗原記録と一致しません",
+                auth["priorAttempt"] == eligible["attempt"],
+                "再試行承認のpriorAttemptが失敗記録のattemptと一致しません",
             )
             require(
                 auth["stopReason"] == eligible["stopReason"],
@@ -269,7 +278,6 @@ def inspect_ledger(ledger_dir: Path) -> LedgerSummary:
                 permanent_stop = True
 
         elif kind == "early_stopped":
-            # 契約上の早期終了は異常停止ではない（ADR-092 決定4）
             reason = event.get("reason")
             require(isinstance(reason, str) and bool(reason.strip()), "early_stoppedにはreasonが必要です")
             early_stopped = True
@@ -290,7 +298,7 @@ def inspect_ledger(ledger_dir: Path) -> LedgerSummary:
 
     return LedgerSummary(
         ledger_version=LEDGER_VERSION,
-        condition_sha256=cond_sha,
+        condition=condition,
         sealed=sealed,
         stopped=stopped,
         permanent_stop=permanent_stop,
@@ -314,12 +322,12 @@ def inspect_ledger(ledger_dir: Path) -> LedgerSummary:
 
 
 class EvaluationLedger:
-    """追記専用の評価台帳（eval-ledger-1.0.0）。"""
+    """追記専用の評価台帳（eval-ledger-2.0.0）。"""
 
     def __init__(self, ledger_dir: Path, contract: ExecutionContract) -> None:
         self.root = Path(ledger_dir)
         self.contract = contract
-        self.cond_sha = condition_sha256(contract)
+        self.condition = contract.to_dict()
 
     @classmethod
     def create(cls, ledger_dir: Path, contract: ExecutionContract) -> EvaluationLedger:
@@ -355,12 +363,12 @@ class EvaluationLedger:
         self,
         ordinal: int,
         *,
-        daily_proof_sha256: str,
+        daily_proof: str | dict[str, Any],
         attempt: int = 1,
         failure_acknowledgement: bytes | str | dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         """枠を予約して消費を確定する。停止中・予算超過・連続失敗未確認は拒否する。"""
-        validate_sha256(daily_proof_sha256, "dailyProofSha256")
+        normalized_proof = _validate_daily_proof(daily_proof)
         state = self.summary()
         require(not state.sealed, "封緘済みの台帳では予約できません")
         require(not state.stopped, f"停止中の台帳では予約できません: {state.stop_reason}")
@@ -377,7 +385,6 @@ class EvaluationLedger:
         else:
             raise ValueError("attemptは1または2のみ許可されます")
 
-        # ADR-068 D4: 同型の評価失敗が2枠続いた場合、確認記録なしに次枠を予約させない
         guard_failure_streak(
             state.streak_items,
             next_ordinal=ordinal,
@@ -389,22 +396,22 @@ class EvaluationLedger:
                 "kind": "reserve",
                 "ordinal": ordinal,
                 "attempt": attempt,
-                "dailyProofSha256": daily_proof_sha256,
+                "dailyProof": normalized_proof,
             }
         )
 
-    def record_primary(self, ordinal: int, *, artifact_sha256: str) -> dict[str, Any]:
+    def record_primary(self, ordinal: int, *, record_path: str) -> dict[str, Any]:
         state = self.summary()
         require(type(ordinal) is int and ordinal in state.in_flight_slots, f"未予約の枠{ordinal}に対するprimary_recordedです")
-        validate_sha256(artifact_sha256, "artifactSha256")
-        return self._append({"kind": "primary_recorded", "ordinal": ordinal, "artifactSha256": artifact_sha256})
+        normalized = _validate_nonempty_path(record_path, "recordPath")
+        return self._append({"kind": "primary_recorded", "ordinal": ordinal, "recordPath": normalized})
 
-    def record_independent(self, ordinal: int, *, artifact_sha256: str) -> dict[str, Any]:
+    def record_independent(self, ordinal: int, *, receipt_path: str) -> dict[str, Any]:
         state = self.summary()
         require(type(ordinal) is int and ordinal in state.in_flight_slots, f"未予約の枠{ordinal}に対するindependent_recordedです")
         require(state.independent_consumed < self.contract.max_independent, "独立採点の予算上限に達しています")
-        validate_sha256(artifact_sha256, "artifactSha256")
-        return self._append({"kind": "independent_recorded", "ordinal": ordinal, "artifactSha256": artifact_sha256})
+        normalized = _validate_nonempty_path(receipt_path, "receiptPath")
+        return self._append({"kind": "independent_recorded", "ordinal": ordinal, "receiptPath": normalized})
 
     def complete_slot(self, ordinal: int, *, verdict: str, safety_passed: bool = True) -> dict[str, Any]:
         """枠の測定を確定する。不正解（verdict='incorrect'）でも台帳を停止しない（ADR-092 決定4）。"""
@@ -427,14 +434,14 @@ class EvaluationLedger:
         *,
         failed_role: str,
         stop_reason: str,
-        artifact_sha256: str,
+        record_path: str | None = None,
         error_type: str = "unknown",
     ) -> dict[str, Any]:
         state = self.summary()
         require(type(ordinal) is int and ordinal in state.in_flight_slots, f"未予約の枠{ordinal}に対するslot_failedです")
         require(failed_role in FAILURE_ROLES, f"不正なfailedRoleです: {failed_role}")
         cause = classify_stop_reason(stop_reason)
-        validate_sha256(artifact_sha256, "artifactSha256")
+        normalized = _validate_nonempty_path(record_path, "recordPath") if record_path is not None else None
         return self._append(
             {
                 "kind": "slot_failed",
@@ -443,14 +450,14 @@ class EvaluationLedger:
                 "stopReason": stop_reason,
                 "causeClass": cause,
                 "errorType": error_type,
-                "artifactSha256": artifact_sha256,
+                "recordPath": normalized,
             }
         )
 
     def authorize_retry(self, ordinal: int, authorization_raw: bytes | str | dict[str, Any]) -> dict[str, Any]:
         auth = validate_retry_authorization(
             authorization_raw,
-            contract_sha256=self.cond_sha,
+            expected_condition=self.condition,
             ordinal=ordinal,
         )
         state = self.summary()
@@ -459,8 +466,8 @@ class EvaluationLedger:
         require(ordinal not in state.retry_authorized_slots, f"枠{ordinal}は既に再試行承認済みです")
         eligible = state.retry_eligible_slots[ordinal]
         require(
-            auth["priorArtifactSha256"] == eligible["artifactSha256"],
-            "再試行承認のpriorArtifactSha256が失敗原記録と一致しません",
+            auth["priorAttempt"] == eligible["attempt"],
+            "再試行承認のpriorAttemptが失敗記録のattemptと一致しません",
         )
         require(
             auth["stopReason"] == eligible["stopReason"],
@@ -488,7 +495,7 @@ def open_successor_ledger(
     *,
     predecessor_dir: Path,
 ) -> EvaluationLedger:
-    """前の台帳を読取り専用で検査・封緘し、データ駆動の後継台帳を作成する（ADR-068 D3、ADR-092）。"""
+    """前の台帳を読取り専用で検査・封緘し、データ駆動の後継台帳を作成する（ADR-068 D3、ADR-092、ADR-093）。"""
     pred_root = Path(predecessor_dir)
     pred_summary = inspect_ledger(pred_root)
     require(not pred_summary.sealed, "前の台帳は既に封緘済み（後継作成済み）です")
@@ -499,9 +506,6 @@ def open_successor_ledger(
     new_root = Path(new_dir)
     new_root.mkdir(parents=True, exist_ok=True)
     require(not (new_root / CONTRACT_FILENAME).exists(), f"後継台帳は既に存在します: {new_root}")
-
-    pred_contract_sha = sha256_bytes((pred_root / CONTRACT_FILENAME).read_bytes())
-    pred_events_sha = sha256_bytes((pred_root / EVENTS_FILENAME).read_bytes())
 
     carry = {
         "primaryConsumed": pred_summary.primary_consumed,
@@ -518,9 +522,8 @@ def open_successor_ledger(
     }
     predecessor_record = {
         "version": LEDGER_VERSION,
-        "predecessorConditionSha256": pred_summary.condition_sha256,
-        "predecessorContractSha256": pred_contract_sha,
-        "predecessorEventsSha256": pred_events_sha,
+        "predecessorCondition": pred_summary.condition,
+        "predecessorEventCount": pred_summary.event_count,
         "predecessorStopReason": pred_summary.stop_reason,
         "carry": carry,
     }
@@ -529,8 +532,8 @@ def open_successor_ledger(
     seal_payload = {
         "version": LEDGER_VERSION,
         "sealedAt": _utc_now(),
-        "successorConditionSha256": condition_sha256(new_contract),
-        "predecessorEventsSha256": pred_events_sha,
+        "successorCondition": new_contract.to_dict(),
+        "predecessorEventCount": pred_summary.event_count,
     }
     with (pred_root / SEAL_FILENAME).open("x", encoding="utf-8") as seal_handle:
         seal_handle.write(canonical_json_bytes(seal_payload).decode("utf-8") + "\n")

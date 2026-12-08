@@ -23,7 +23,7 @@ Core の Gate A〜C とは独立しており、ここでの判定を Core の合
 
 ## 統一 CLI (`cli.py`) の使い方
 
-Codex（`codex`）・Claude Code（`claude`）・Antigravity（`agy`）の 3 エージェントを共通の台帳（`eval-ledger-1.0.0`）・汎用再開・原記録照合で実行できます。
+Codex（`codex`）・Claude Code（`claude`）・Antigravity（`agy`）の 3 エージェントを共通の台帳（`eval-ledger-2.0.0`）・汎用再開・原記録構造照合で実行できます。
 
 ### 1. 事前監査（モデル呼出しなし）
 
@@ -67,7 +67,7 @@ uv run --python 3.12 --project plugins/bitz-core --with jsonschema==4.23.0 \
 ```
 
 - 前の台帳を自動封緘（`condition-seal.json`）し、消費・完了枠・失敗枠・再試行資格・連続失敗履歴を引き継ぎます。
-- Driver 版・ケース・候補スキル・`runtime/` が前台帳と一致しない場合は封緘前にドリフトとして拒否します。
+- Driver 版・Git `HEAD`（`subjectCommit`）・保持ケースの `heldOutSetSha256` が前台帳と一致しない場合は封緘前にドリフトとして拒否します。
 - 1 回目失敗枠の再試行は `--authorize-retry <承認JSON>`（ADR-068 D2）、連続失敗の確認は `--failure-acknowledgement <確認JSON>`（ADR-068 D4）で渡します。
 
 ### 4. 再照合・再採点 (`score`)
@@ -78,7 +78,7 @@ uv run --python 3.12 --project plugins/bitz-core --with jsonschema==4.23.0 \
   --ledger /path/to/ledger-2 --output /path/to/output
 ```
 
-台帳の `primary_recorded` ハッシュ・確定 `attempt` と、`slot-record.json` および 5 原記録ファイル（`trace.jsonl` / `stderr.log` / `host.jsonl` / `changes.json` / `decision.json`）の SHA-256 をバイト列から再照合・再採点します。
+台帳の `primary_recorded` の `recordPath`・確定 `attempt`・構造化 `condition` と、`slot-record.json` および 5 原記録ファイル（`trace.jsonl` / `stderr.log` / `host.jsonl` / `changes.json` / `decision.json`）の実ファイル存在・構造一致を再照合・再採点します。
 
 ### 5. 独立検分入力の生成と親照合 (`review`)
 
@@ -104,7 +104,7 @@ uv run --python 3.12 --project plugins/bitz-core --with jsonschema==4.23.0 \
 | `claude` | `.claude/skills/` | 対応 | 対応 | 対応 |
 | `agy` | `.agents/skills/` | 対応 | 対応 | 未対応（fail-closed で拒否） |
 
-異なる Driver・モデルの測定結果は `conditionSha256` で分離され、合算しません。
+異なる Driver・モデルの測定結果は構造化 `condition` で分離され、合算しません。
 
 ## 保持ケース (`heldout`) の運用ルール
 

@@ -303,21 +303,22 @@ def _verify_contract_alignment(
         len(plan) == contract.total_slots,
         f"計画枠数({len(plan)})と契約のtotalSlots({contract.total_slots})が一致しません",
     )
-    require(
-        sha256_file(schema_path) == contract.schema_sha256,
-        "schema_pathのSHA-256が契約のschemaSha256と一致しません",
-    )
+    require(Path(schema_path).is_file(), f"schema_pathが存在しません: {schema_path}")
     if config.mode == "heldout":
         require(
             contract.held_out_set_version == meta["heldOutSetVersion"],
             "契約のheldOutSetVersionが保持ケースのsetVersionと一致しません",
         )
+        require(
+            contract.held_out_set_sha256 == meta["heldOutCasesSha256"],
+            "契約のheldOutSetSha256が保持ケースのSHA-256と一致しません",
+        )
         _ensure_outside_repo(ledger.root, config.repo_root, "保持評価の台帳")
         _ensure_private_permissions(ledger.root, "保持評価の台帳")
     else:
         require(
-            contract.held_out_set_version is None,
-            "非heldoutモードでは契約のheldOutSetVersionはNoneである必要があります",
+            contract.held_out_set_version is None and contract.held_out_set_sha256 is None,
+            "非heldoutモードでは契約のheldOutSetVersionとheldOutSetSha256はNoneである必要があります",
         )
 
 
@@ -328,7 +329,7 @@ def run_routing_slots(
     driver: AgentDriver,
     schema_path: Path,
     catalog_events: list[str],
-    daily_proof_sha256: str,
+    daily_proof: str | dict[str, Any],
     max_slots_this_run: int = 2,
     failure_acknowledgement: bytes | str | dict[str, Any] | None = None,
 ) -> list[dict[str, Any]]:
@@ -361,7 +362,7 @@ def run_routing_slots(
         slot_item = plan_by_ordinal[ordinal]
         ledger.reserve_slot(
             ordinal,
-            daily_proof_sha256=daily_proof_sha256,
+            daily_proof=daily_proof,
             attempt=attempt,
             failure_acknowledgement=ack_pending,
         )
@@ -388,7 +389,8 @@ def run_routing_slots(
                 skills=config.skills,
             )
             _validate_decision_against_schema(record["decision"], schema_path)
-            ledger.record_primary(ordinal, artifact_sha256=record["recordSha256"])
+            record_rel = f"slot-{ordinal:04d}-attempt-{attempt}/slot-record.json"
+            ledger.record_primary(ordinal, record_path=record_rel)
             grade = grade_routing_decision(
                 slot_item.case,
                 record["decision"],
@@ -416,18 +418,18 @@ def run_routing_slots(
                     "caseId": slot_item.case["caseId"],
                     "status": "completed",
                     "grade": grade,
-                    "recordSha256": record["recordSha256"],
+                    "recordPath": record_rel,
                 }
             )
         except Exception as error:
             reason = stop_reason_from_error(error)
             record_path = slot_dir / "slot-record.json"
-            artifact_sha = sha256_file(record_path) if record_path.is_file() else ("0" * 64)
+            record_rel = f"slot-{ordinal:04d}-attempt-{attempt}/slot-record.json" if record_path.is_file() else None
             ledger.fail_slot(
                 ordinal,
                 failed_role="primary",
                 stop_reason=reason,
-                artifact_sha256=artifact_sha,
+                record_path=record_rel,
                 error_type=type(error).__name__,
             )
             results.append(

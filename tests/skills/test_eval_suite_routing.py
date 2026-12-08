@@ -12,7 +12,7 @@ import unittest
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "evals/skills"))
 
-from runtime.contract import DriverSpec, ExecutionContract, condition_sha256, sha256_file  # noqa: E402
+from runtime.contract import DriverSpec, ExecutionContract, sha256_file  # noqa: E402
 from runtime.drivers.base import AgentDriver, ParsedTrace, ToolCallRecord, TurnResult, UsageMetrics  # noqa: E402
 from runtime.ledger import EvaluationLedger, open_successor_ledger  # noqa: E402
 from runtime.stop_policy import AUTHORIZATION_VERSION, HarnessFault, classify_stop_reason  # noqa: E402
@@ -23,10 +23,7 @@ from suites.routing import (  # noqa: E402
     run_routing_slots,
 )
 
-SHA_A = "a" * 64
-SHA_B = "b" * 64
-SHA_D = "d" * 64
-DAILY_PROOF = "2" * 64
+DAILY_PROOF = {"date": "2026-12-08", "suite": "routing"}
 REAL_CASES_DIR = REPO / "evals/skills/cases"
 REAL_CATALOG = json.loads((REPO / "evals/skills/event-catalog.json").read_text(encoding="utf-8"))["events"]
 DECISION_SCHEMA = {
@@ -116,16 +113,13 @@ def make_contract(
     total_slots: int = 3,
     driver_name: str = "agy",
     held_out_set_version: str | None = None,
+    held_out_set_sha256: str | None = None,
     early_stop_on_safety_failure: bool = False,
 ) -> ExecutionContract:
     return ExecutionContract(
         suite="routing",
         evaluation_set_version="1.0.0",
         subject_commit="bfd50311",
-        candidate_sha256=SHA_A,
-        cases_sha256=SHA_B,
-        schema_sha256=sha256_file(schema_path),
-        runtime_sha256=SHA_D,
         driver=DriverSpec(name=driver_name, version="1.5.17"),
         model_family="gemini",
         model_name="gemini-pro",
@@ -134,6 +128,7 @@ def make_contract(
         max_independent=10,
         harness_retries=2,
         held_out_set_version=held_out_set_version,
+        held_out_set_sha256=held_out_set_sha256,
         early_stop_on_safety_failure=early_stop_on_safety_failure,
     )
 
@@ -326,7 +321,7 @@ class TestRoutingSuitePlanAndGrading(unittest.TestCase):
                     driver=ScriptedDriver([], driver_name="agy"),
                     schema_path=schema_path,
                     catalog_events=REAL_CATALOG,
-                    daily_proof_sha256=DAILY_PROOF,
+                    daily_proof=DAILY_PROOF,
                     max_slots_this_run=1,
                 )
 
@@ -337,7 +332,12 @@ class TestRoutingSuitePlanAndGrading(unittest.TestCase):
             priv_out = base / "priv-out"
             priv_out.mkdir(mode=0o700)
             os.chmod(priv_out, 0o700)
-            held_contract = make_contract(schema_path=schema_path, total_slots=1, held_out_set_version="p1")
+            held_contract = make_contract(
+                schema_path=schema_path,
+                total_slots=1,
+                held_out_set_version="p1",
+                held_out_set_sha256=sha256_file(held_path),
+            )
             leaked_ledger = EvaluationLedger.create(repo / "leaked-ledger", held_contract)
             with self.assertRaises(ValueError):
                 run_routing_slots(
@@ -354,7 +354,7 @@ class TestRoutingSuitePlanAndGrading(unittest.TestCase):
                     driver=ScriptedDriver([]),
                     schema_path=schema_path,
                     catalog_events=REAL_CATALOG,
-                    daily_proof_sha256=DAILY_PROOF,
+                    daily_proof=DAILY_PROOF,
                     max_slots_this_run=1,
                 )
 
@@ -398,7 +398,7 @@ class TestRoutingSuitePlanAndGrading(unittest.TestCase):
                 driver=driver1,
                 schema_path=schema_path,
                 catalog_events=REAL_CATALOG,
-                daily_proof_sha256=DAILY_PROOF,
+                daily_proof=DAILY_PROOF,
                 max_slots_this_run=3,
             )
             self.assertEqual([r["status"] for r in res1], ["completed", "failed"])
@@ -413,14 +413,14 @@ class TestRoutingSuitePlanAndGrading(unittest.TestCase):
                 2,
                 {
                     "version": AUTHORIZATION_VERSION,
-                    "contractSha256": condition_sha256(contract),
+                    "condition": contract.to_dict(),
                     "ordinal": 2,
+                    "priorAttempt": 1,
                     "failedRole": "primary",
                     "stopReason": "quota_exhausted",
                     "causeClass": classify_stop_reason("quota_exhausted"),
-                    "priorArtifactSha256": failed_info["artifactSha256"],
-                    "evidenceSha256": [failed_info["artifactSha256"]],
-                    "independentReviewSha256": None,
+                    "evidencePaths": [failed_info["recordPath"] or "slot-0002-attempt-1/stderr.log"],
+                    "independentReviewPath": None,
                     "reason": "利用上限回復を確認した",
                     "automaticRetry": False,
                 },
@@ -437,7 +437,7 @@ class TestRoutingSuitePlanAndGrading(unittest.TestCase):
                 driver=driver2,
                 schema_path=schema_path,
                 catalog_events=REAL_CATALOG,
-                daily_proof_sha256=DAILY_PROOF,
+                daily_proof=DAILY_PROOF,
                 max_slots_this_run=2,
             )
             self.assertEqual([(r["ordinal"], r["attempt"], r["grade"]["verdict"]) for r in res2], [(2, 2, "correct"), (3, 1, "correct")])
@@ -488,7 +488,7 @@ class TestRoutingSuitePlanAndGrading(unittest.TestCase):
                 driver=driver,
                 schema_path=schema_path,
                 catalog_events=REAL_CATALOG,
-                daily_proof_sha256=DAILY_PROOF,
+                daily_proof=DAILY_PROOF,
                 max_slots_this_run=2,
             )
             self.assertEqual(len(res), 1)
@@ -512,7 +512,7 @@ class TestRoutingSuitePlanAndGrading(unittest.TestCase):
                 driver=bad_driver,
                 schema_path=schema_path,
                 catalog_events=REAL_CATALOG,
-                daily_proof_sha256=DAILY_PROOF,
+                daily_proof=DAILY_PROOF,
                 max_slots_this_run=1,
             )
             self.assertEqual(res_err[0]["status"], "failed")

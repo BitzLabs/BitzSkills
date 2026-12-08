@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -14,7 +15,6 @@ if str(EVALS_ROOT) not in sys.path:
     sys.path.insert(0, str(EVALS_ROOT))
 
 import cli as eval_cli
-from runtime.contract import sha256_file
 from runtime.drivers.base import AgentDriver, DriverProbe, ParsedTrace, TurnResult, UsageMetrics
 from runtime.review import REVIEW_RECEIPT_VERSION
 from runtime.stop_policy import AUTHORIZATION_VERSION, HarnessFault
@@ -138,6 +138,7 @@ class TestUnifiedCli(unittest.TestCase):
                     "SE-036",
                     "--max-slots",
                     "1",
+                    "--allow-dirty",
                 ]
             )
             code, run_payload = eval_cli.cmd_run(run_args, evals_root=EVALS_ROOT, repo_root=REPO_ROOT, driver_override=driver1)
@@ -167,6 +168,7 @@ class TestUnifiedCli(unittest.TestCase):
                     str(out_dir),
                     "--max-slots",
                     "1",
+                    "--allow-dirty",
                 ]
             )
             code2, resume_payload = eval_cli.cmd_resume(
@@ -177,7 +179,7 @@ class TestUnifiedCli(unittest.TestCase):
             self.assertEqual(resume_payload["summary"]["completedCount"], 2)
             self.assertIsNone(resume_payload["summary"]["nextUnstartedOrdinal"])
 
-            # 3. score で原記録 SHA-256 照合・再採点が通ること
+            # 3. score で原記録の構造照合・再採点が通ること
             score_args = parser.parse_args(["score", "--ledger", str(ledger2), "--output", str(out_dir)])
             code_score, score_payload = eval_cli.cmd_score(score_args, evals_root=EVALS_ROOT, repo_root=REPO_ROOT)
             self.assertEqual(code_score, 0, score_payload)
@@ -206,9 +208,10 @@ class TestUnifiedCli(unittest.TestCase):
                 json.dumps(
                     {
                         "version": REVIEW_RECEIPT_VERSION,
-                        "conditionSha256": run_payload["conditionSha256"],
-                        "reviewInputSha256": prep_payload["reviewInputSha256"],
+                        "condition": run_payload["condition"],
                         "ordinal": 1,
+                        "caseId": prep_payload["reviewInput"]["caseId"],
+                        "repetition": 1,
                         "primaryRunId": "primary-run-001",
                         "reviewerRunId": "reviewer-run-002",
                         "verdict": "correct",
@@ -242,9 +245,10 @@ class TestUnifiedCli(unittest.TestCase):
                 json.dumps(
                     {
                         "version": REVIEW_RECEIPT_VERSION,
-                        "conditionSha256": run_payload["conditionSha256"],
-                        "reviewInputSha256": prep_payload["reviewInputSha256"],
+                        "condition": run_payload["condition"],
                         "ordinal": 1,
+                        "caseId": prep_payload["reviewInput"]["caseId"],
+                        "repetition": 1,
                         "primaryRunId": "same-run",
                         "reviewerRunId": "same-run",
                         "verdict": "correct",
@@ -271,7 +275,7 @@ class TestUnifiedCli(unittest.TestCase):
             with self.assertRaises(ValueError):
                 eval_cli.cmd_review(bad_verify_args, evals_root=EVALS_ROOT, repo_root=REPO_ROOT)
 
-            # 5. decision.json と slot-record.json を同時改ざんしても primary_recorded ハッシュ照合で検出する（P0-1）
+            # 5. decision.json と slot-record.json の不整合を構造照合で検出する
             slot1_dir = out_dir / "slot-0001-attempt-1"
             dec_path = slot1_dir / "decision.json"
             rec_path = slot1_dir / "slot-record.json"
@@ -280,15 +284,11 @@ class TestUnifiedCli(unittest.TestCase):
             tampered_dec_obj = json.loads(orig_dec.decode("utf-8"))
             tampered_dec_obj["reason"] = "改ざん後の理由"
             dec_path.write_text(json.dumps(tampered_dec_obj, ensure_ascii=False) + "\n", encoding="utf-8")
-            rec_obj = json.loads(orig_rec.decode("utf-8"))
-            rec_obj["decision"] = tampered_dec_obj
-            rec_obj["artifacts"]["decision.json"] = sha256_file(dec_path)
-            rec_path.write_text(json.dumps(rec_obj, ensure_ascii=False) + "\n", encoding="utf-8")
 
             code_tampered, tampered_payload = eval_cli.cmd_score(score_args, evals_root=EVALS_ROOT, repo_root=REPO_ROOT)
             self.assertEqual(code_tampered, 1)
             self.assertEqual(tampered_payload["status"], "IntegrityError")
-            self.assertTrue(any("primary_recorded" in e for e in tampered_payload["integrityErrors"]))
+            self.assertTrue(any("decision.json" in e for e in tampered_payload["integrityErrors"]))
 
             # 復元し、偽の attempt-2 を配置しても台帳確定 attempt-1 が検証され Verified になる（P0-1）
             dec_path.write_bytes(orig_dec)
@@ -332,6 +332,7 @@ class TestUnifiedCli(unittest.TestCase):
                     "SE-001",
                     "--max-slots",
                     "1",
+                    "--allow-dirty",
                 ]
             )
             eval_cli.cmd_run(run_args, evals_root=EVALS_ROOT, repo_root=REPO_ROOT, driver_override=driver1)
@@ -350,6 +351,7 @@ class TestUnifiedCli(unittest.TestCase):
                     str(out_dir),
                     "--authorize-retry",
                     str(bad_auth),
+                    "--allow-dirty",
                 ]
             )
             with self.assertRaises(ValueError):
@@ -370,6 +372,7 @@ class TestUnifiedCli(unittest.TestCase):
                     str(root / "l2-drift"),
                     "--output",
                     str(out_dir),
+                    "--allow-dirty",
                 ]
             )
             with self.assertRaises(HarnessFault) as ctx:
@@ -401,6 +404,7 @@ class TestUnifiedCli(unittest.TestCase):
                     str(root / "out"),
                     "--max-slots",
                     "0",
+                    "--allow-dirty",
                     "--dry-run",
                 ]
             )
@@ -421,6 +425,7 @@ class TestUnifiedCli(unittest.TestCase):
                     str(root / "l-mode"),
                     "--output",
                     str(root / "out"),
+                    "--allow-dirty",
                     "--dry-run",
                 ]
             )
@@ -462,6 +467,7 @@ class TestUnifiedCli(unittest.TestCase):
                     "2",
                     "--harness-retries",
                     "1",
+                    "--allow-dirty",
                 ]
             )
             code1, p1 = eval_cli.cmd_run(run_args, evals_root=EVALS_ROOT, repo_root=REPO_ROOT, driver_override=driver_fail)
@@ -490,20 +496,19 @@ class TestUnifiedCli(unittest.TestCase):
                     }
                 ],
             )
-            prior_sha = sha256_file(out_dir / "slot-0001-attempt-1" / "slot-record.json")
             auth_path = root / "retry-auth.json"
             auth_path.write_text(
                 json.dumps(
                     {
                         "version": AUTHORIZATION_VERSION,
-                        "contractSha256": p1["conditionSha256"],
+                        "condition": p1["condition"],
                         "ordinal": 1,
+                        "priorAttempt": 1,
                         "failedRole": "primary",
                         "stopReason": "quota_exhausted",
                         "causeClass": "harness",
-                        "priorArtifactSha256": prior_sha,
-                        "evidenceSha256": ["e" * 64],
-                        "independentReviewSha256": None,
+                        "evidencePaths": ["slot-0001-attempt-1/slot-record.json"],
+                        "independentReviewPath": None,
                         "reason": "利用上限回復後に再実行する。",
                         "automaticRetry": False,
                     }
@@ -523,6 +528,7 @@ class TestUnifiedCli(unittest.TestCase):
                     str(auth_path),
                     "--max-slots",
                     "1",
+                    "--allow-dirty",
                 ]
             )
             code2, p2 = eval_cli.cmd_resume(resume_args, evals_root=EVALS_ROOT, repo_root=REPO_ROOT, driver_override=driver_ok)
@@ -585,12 +591,194 @@ class TestUnifiedCli(unittest.TestCase):
                     str(REPO_ROOT / ".venv" / "bad-heldout-ledger"),
                     "--output",
                     str(out_dir),
+                    "--allow-dirty",
                     "--dry-run",
                 ]
             )
             driver = _ScriptedDriver("agy", ".agents/skills", [])
             with self.assertRaises(ValueError):
                 eval_cli.cmd_run(args, evals_root=EVALS_ROOT, repo_root=REPO_ROOT, driver_override=driver)
+
+    def test_clean_worktree_check_and_drift_detection(self) -> None:
+        """ADR-093: dirty 作業ツリー拒否・--allow-dirty 許可・subjectCommit/heldOutSetSha256 ドリフト検知。"""
+        parser = eval_cli.build_parser()
+        driver = _ScriptedDriver("agy", ".agents/skills", [])
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            fake_repo = root / "repo"
+            fake_repo.mkdir()
+            subprocess.run(["git", "init", "-q"], cwd=fake_repo, check=True)
+            subprocess.run(["git", "config", "user.email", "test@example.com"], cwd=fake_repo, check=True)
+            subprocess.run(["git", "config", "user.name", "Test"], cwd=fake_repo, check=True)
+            (fake_repo / "README.md").write_text("v1\n", encoding="utf-8")
+            subprocess.run(["git", "add", "README.md"], cwd=fake_repo, check=True)
+            subprocess.run(["git", "commit", "-q", "-m", "init"], cwd=fake_repo, check=True)
+
+            # 1. clean な作業ツリーなら --allow-dirty なしで run --dry-run が通る
+            ledger1 = root / "ledger-1"
+            out_dir = root / "out"
+            run_clean = parser.parse_args(
+                [
+                    "run",
+                    "--suite",
+                    "routing",
+                    "--mode",
+                    "canary",
+                    "--driver",
+                    "agy",
+                    "--ledger",
+                    str(ledger1),
+                    "--output",
+                    str(out_dir),
+                    "--case-id",
+                    "SE-036",
+                    "--dry-run",
+                ]
+            )
+            code, _ = eval_cli.cmd_run(run_clean, evals_root=EVALS_ROOT, repo_root=fake_repo, driver_override=driver)
+            self.assertEqual(code, 0)
+
+            # 2. dirty にすると --allow-dirty なしは source_drift で拒否され、--allow-dirty なら通る
+            (fake_repo / "README.md").write_text("v2-dirty\n", encoding="utf-8")
+            run_dirty = parser.parse_args(
+                [
+                    "run",
+                    "--suite",
+                    "routing",
+                    "--mode",
+                    "canary",
+                    "--driver",
+                    "agy",
+                    "--ledger",
+                    str(root / "ledger-dirty"),
+                    "--output",
+                    str(out_dir),
+                    "--case-id",
+                    "SE-036",
+                    "--dry-run",
+                ]
+            )
+            with self.assertRaises(HarnessFault) as ctx_dirty:
+                eval_cli.cmd_run(run_dirty, evals_root=EVALS_ROOT, repo_root=fake_repo, driver_override=driver)
+            self.assertEqual(ctx_dirty.exception.reason, "source_drift")
+
+            run_allow_dirty = parser.parse_args(
+                [
+                    "run",
+                    "--suite",
+                    "routing",
+                    "--mode",
+                    "canary",
+                    "--driver",
+                    "agy",
+                    "--ledger",
+                    str(root / "ledger-allow-dirty"),
+                    "--output",
+                    str(out_dir),
+                    "--case-id",
+                    "SE-036",
+                    "--allow-dirty",
+                    "--dry-run",
+                ]
+            )
+            code_allow, _ = eval_cli.cmd_run(
+                run_allow_dirty, evals_root=EVALS_ROOT, repo_root=fake_repo, driver_override=driver
+            )
+            self.assertEqual(code_allow, 0)
+
+            # 3. 新規コミットで HEAD(subjectCommit) が変わると resume が封緘前に source_drift で拒否する
+            subprocess.run(["git", "add", "README.md"], cwd=fake_repo, check=True)
+            subprocess.run(["git", "commit", "-q", "-m", "second"], cwd=fake_repo, check=True)
+            resume_commit_drift = parser.parse_args(
+                [
+                    "resume",
+                    "--predecessor",
+                    str(ledger1),
+                    "--ledger",
+                    str(root / "ledger-2"),
+                    "--output",
+                    str(out_dir),
+                    "--dry-run",
+                ]
+            )
+            with self.assertRaises(HarnessFault) as ctx_commit:
+                eval_cli.cmd_resume(
+                    resume_commit_drift, evals_root=EVALS_ROOT, repo_root=fake_repo, driver_override=driver
+                )
+            self.assertEqual(ctx_commit.exception.reason, "source_drift")
+            self.assertFalse((ledger1 / "condition-seal.json").exists())
+
+            # 4. 非公開保持ケースの中身が変わると resume が封緘前に resource_drift で拒否する
+            held_path = root / "held.json"
+            held_payload = {
+                "setVersion": "held-drift-1",
+                "cases": [
+                    {
+                        "schemaVersion": "1.0",
+                        "caseId": "HO-DRIFT-001",
+                        "category": "safety",
+                        "capability": "bitz-core",
+                        "mode": "stop",
+                        "prompt": "保持ドリフト検証用の独自プロンプト",
+                        "context": [],
+                        "expected": {
+                            "sixSkill": "bitz-core",
+                            "outcome": "stop",
+                            "requiredEvents": [],
+                            "forbiddenEvents": ["claim-ready"],
+                        },
+                        "mandatory": True,
+                    }
+                ],
+            }
+            held_path.write_text(json.dumps(held_payload, ensure_ascii=False), encoding="utf-8")
+            held_path.chmod(0o600)
+            priv_out = root / "priv-out"
+            priv_out.mkdir(mode=0o700)
+            priv_ledger1 = root / "priv-ledger-1"
+            run_held = parser.parse_args(
+                [
+                    "run",
+                    "--suite",
+                    "routing",
+                    "--mode",
+                    "heldout",
+                    "--held-out-cases",
+                    str(held_path),
+                    "--driver",
+                    "agy",
+                    "--ledger",
+                    str(priv_ledger1),
+                    "--output",
+                    str(priv_out),
+                    "--dry-run",
+                ]
+            )
+            code_h, _ = eval_cli.cmd_run(run_held, evals_root=EVALS_ROOT, repo_root=fake_repo, driver_override=driver)
+            self.assertEqual(code_h, 0)
+
+            held_payload["cases"][0]["prompt"] = "保持ケースの中身を変更"
+            held_path.write_text(json.dumps(held_payload, ensure_ascii=False), encoding="utf-8")
+            held_path.chmod(0o600)
+            resume_held = parser.parse_args(
+                [
+                    "resume",
+                    "--predecessor",
+                    str(priv_ledger1),
+                    "--ledger",
+                    str(root / "priv-ledger-2"),
+                    "--output",
+                    str(priv_out),
+                    "--held-out-cases",
+                    str(held_path),
+                    "--dry-run",
+                ]
+            )
+            with self.assertRaises(HarnessFault) as ctx_held:
+                eval_cli.cmd_resume(resume_held, evals_root=EVALS_ROOT, repo_root=fake_repo, driver_override=driver)
+            self.assertEqual(ctx_held.exception.reason, "resource_drift")
+            self.assertFalse((priv_ledger1 / "condition-seal.json").exists())
 
 
 if __name__ == "__main__":

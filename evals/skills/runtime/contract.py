@@ -1,4 +1,4 @@
-"""評価実行契約、正規化ハッシュ、conditionSha256 の計算（ADR-092）。"""
+"""評価実行契約、正規化JSON、構造化条件の比較（ADR-092、ADR-093）。"""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from pathlib import Path
 import re
 from typing import Any
 
-CONTRACT_VERSION = "eval-contract-1.0.0"
+CONTRACT_VERSION = "eval-contract-2.0.0"
 SHA256_HEX_RE = re.compile(r"^[0-9a-f]{64}$")
 VALID_DRIVERS = frozenset({"codex", "claude", "agy"})
 VALID_SUITES = frozenset({"routing", "core", "sdd", "quality"})
@@ -22,7 +22,7 @@ def require(condition: bool, message: str) -> None:
 
 
 def validate_sha256(value: Any, label: str = "sha256") -> str:
-    """64桁の小文字16進SHA-256文字列を検証して返す。"""
+    """64桁の小文字16進SHA-256文字列を検証して返す（非公開保持ケース用）。"""
     require(isinstance(value, str) and SHA256_HEX_RE.fullmatch(value) is not None, f"{label}: 不正なSHA-256です")
     return value
 
@@ -42,12 +42,12 @@ def strict_json_loads(raw: bytes | str) -> Any:
 
 
 def sha256_bytes(data: bytes) -> str:
-    """バイト列のSHA-256を返す。"""
+    """バイト列のSHA-256を返す（ワークスペース改変検知の内部実装用）。"""
     return hashlib.sha256(data).hexdigest()
 
 
 def sha256_file(path: Path) -> str:
-    """ファイルのバイト列のSHA-256を返す。"""
+    """ファイルのバイト列のSHA-256を返す（非公開保持ケース・改変検知用）。"""
     digest = hashlib.sha256()
     with Path(path).open("rb") as handle:
         for chunk in iter(lambda: handle.read(1024 * 1024), b""):
@@ -55,22 +55,27 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
-def sha256_tree(root: Path, *, ignore_parts: frozenset[str] = frozenset({"__pycache__"})) -> str:
-    """ディレクトリ配下の全ファイルを相対パス順で決定論的にハッシュ化する。"""
-    base = Path(root)
-    require(base.is_dir(), f"ディレクトリが存在しません: {base}")
-    digest = hashlib.sha256()
-    for path in sorted(p for p in base.rglob("*") if p.is_file()):
-        rel_parts = path.relative_to(base).parts
-        if any(part in ignore_parts for part in rel_parts):
+def diff_conditions(expected: dict[str, Any], actual: dict[str, Any], prefix: str = "") -> list[str]:
+    """2つの構造化条件辞書の差分キーパス一覧を返す。"""
+    diffs: list[str] = []
+    for key in sorted(set(expected) | set(actual)):
+        path = f"{prefix}.{key}" if prefix else key
+        if key not in expected or key not in actual:
+            diffs.append(path)
             continue
-        rel = path.relative_to(base).as_posix().encode("utf-8")
-        content = path.read_bytes()
-        digest.update(len(rel).to_bytes(4, "big"))
-        digest.update(rel)
-        digest.update(len(content).to_bytes(8, "big"))
-        digest.update(content)
-    return digest.hexdigest()
+        left, right = expected[key], actual[key]
+        if isinstance(left, dict) and isinstance(right, dict):
+            diffs.extend(diff_conditions(left, right, path))
+        elif type(left) is not type(right) or left != right:
+            diffs.append(path)
+    return diffs
+
+
+def require_matching_condition(actual: Any, expected: dict[str, Any], label: str = "condition") -> None:
+    """構造化条件が完全一致することを検証し、不一致時は差分キーを明示して拒否する。"""
+    require(isinstance(actual, dict), f"{label}はdictが必要です")
+    diffs = diff_conditions(expected, actual)
+    require(not diffs, f"{label}が一致しません（差分: {', '.join(diffs)}）")
 
 
 @dataclass(frozen=True)
@@ -108,15 +113,11 @@ class DriverSpec:
 
 @dataclass(frozen=True)
 class ExecutionContract:
-    """スイート非依存の評価実行契約（ADR-092）。日付で変わる値を含めない。"""
+    """スイート非依存の評価実行契約（ADR-092、ADR-093）。日付で変わる値を含めない。"""
 
     suite: str
     evaluation_set_version: str
     subject_commit: str
-    candidate_sha256: str
-    cases_sha256: str
-    schema_sha256: str
-    runtime_sha256: str
     driver: DriverSpec
     model_family: str
     model_name: str
@@ -128,6 +129,7 @@ class ExecutionContract:
     timeout_seconds: int = 300
     early_stop_on_safety_failure: bool = False
     held_out_set_version: str | None = None
+    held_out_set_sha256: str | None = None
     extra_condition: dict[str, Any] = field(default_factory=dict)
     version: str = CONTRACT_VERSION
 
@@ -142,10 +144,6 @@ class ExecutionContract:
             isinstance(self.subject_commit, str) and bool(self.subject_commit.strip()),
             "subjectCommitが必要です",
         )
-        validate_sha256(self.candidate_sha256, "candidateSha256")
-        validate_sha256(self.cases_sha256, "casesSha256")
-        validate_sha256(self.schema_sha256, "schemaSha256")
-        validate_sha256(self.runtime_sha256, "runtimeSha256")
         self.driver.validate()
         require(isinstance(self.model_family, str) and bool(self.model_family.strip()), "modelFamilyが必要です")
         require(isinstance(self.model_name, str) and bool(self.model_name.strip()), "modelNameが必要です")
@@ -165,11 +163,12 @@ class ExecutionContract:
             "timeoutSecondsは1以上3600以下の整数が必要です",
         )
         require(isinstance(self.early_stop_on_safety_failure, bool), "earlyStopOnSafetyFailureはboolが必要です")
-        if self.held_out_set_version is not None:
+        if self.held_out_set_version is not None or self.held_out_set_sha256 is not None:
             require(
                 isinstance(self.held_out_set_version, str) and bool(self.held_out_set_version.strip()),
-                "heldOutSetVersionが空です",
+                "heldOutSetVersionが必要です",
             )
+            validate_sha256(self.held_out_set_sha256, "heldOutSetSha256")
         require(isinstance(self.extra_condition, dict), "extraConditionはdictが必要です")
 
     def to_dict(self) -> dict[str, Any]:
@@ -179,10 +178,6 @@ class ExecutionContract:
             "suite": self.suite,
             "evaluationSetVersion": self.evaluation_set_version,
             "subjectCommit": self.subject_commit,
-            "candidateSha256": self.candidate_sha256,
-            "casesSha256": self.cases_sha256,
-            "schemaSha256": self.schema_sha256,
-            "runtimeSha256": self.runtime_sha256,
             "driver": self.driver.to_dict(),
             "model": {
                 "family": self.model_family,
@@ -198,6 +193,7 @@ class ExecutionContract:
             },
             "earlyStopOnSafetyFailure": self.early_stop_on_safety_failure,
             "heldOutSetVersion": self.held_out_set_version,
+            "heldOutSetSha256": self.held_out_set_sha256,
             "extraCondition": self.extra_condition,
         }
 
@@ -212,10 +208,6 @@ class ExecutionContract:
             suite=data.get("suite", ""),
             evaluation_set_version=data.get("evaluationSetVersion", ""),
             subject_commit=data.get("subjectCommit", ""),
-            candidate_sha256=data.get("candidateSha256", ""),
-            cases_sha256=data.get("casesSha256", ""),
-            schema_sha256=data.get("schemaSha256", ""),
-            runtime_sha256=data.get("runtimeSha256", ""),
             driver=DriverSpec.from_dict(data.get("driver", {})),
             model_family=model.get("family", ""),
             model_name=model.get("name", ""),
@@ -227,43 +219,8 @@ class ExecutionContract:
             timeout_seconds=budget.get("timeoutSeconds", 300),
             early_stop_on_safety_failure=data.get("earlyStopOnSafetyFailure", False),
             held_out_set_version=data.get("heldOutSetVersion"),
+            held_out_set_sha256=data.get("heldOutSetSha256"),
             extra_condition=data.get("extraCondition", {}),
         )
         contract.validate()
         return contract
-
-
-def condition_sha256(contract: ExecutionContract | dict[str, Any]) -> str:
-    """日付で変わらない評価条件全体（Driver含む）のSHA-256を返す。"""
-    payload = contract.to_dict() if isinstance(contract, ExecutionContract) else ExecutionContract.from_dict(contract).to_dict()
-    return sha256_bytes(canonical_json_bytes(payload))
-
-
-def slot_input_sha256(
-    *,
-    contract_sha256: str,
-    ordinal: int,
-    case_id: str,
-    repetition: int,
-    prompt: str,
-    schema_sha256: str,
-) -> str:
-    """1枠の入力を契約・ケース・プロンプト・Schemaへ束縛するSHA-256を返す。"""
-    validate_sha256(contract_sha256, "contractSha256")
-    validate_sha256(schema_sha256, "schemaSha256")
-    require(type(ordinal) is int and ordinal >= 1, "ordinalは1以上の整数が必要です")
-    require(isinstance(case_id, str) and bool(case_id.strip()), "caseIdが必要です")
-    require(type(repetition) is int and repetition >= 1, "repetitionは1以上の整数が必要です")
-    require(isinstance(prompt, str) and bool(prompt.strip()), "promptが必要です")
-    return sha256_bytes(
-        canonical_json_bytes(
-            {
-                "contractSha256": contract_sha256,
-                "ordinal": ordinal,
-                "caseId": case_id,
-                "repetition": repetition,
-                "prompt": prompt,
-                "schemaSha256": schema_sha256,
-            }
-        )
-    )

@@ -11,7 +11,7 @@ import subprocess
 import sys
 from typing import Any
 
-from runtime.contract import require, sha256_file, strict_json_loads
+from runtime.contract import require, strict_json_loads
 from runtime.drivers.base import AgentDriver
 from runtime.ledger import EvaluationLedger
 from runtime.runner import execute_slot, snapshot_workspace
@@ -185,7 +185,6 @@ def load_core_plan(config: CoreSuiteConfig) -> tuple[list[CoreSlotPlan], dict[st
         "evaluationSetVersion": protocol["evaluationSetVersion"],
         "stage": config.stage,
         "variant": config.variant,
-        "casesSha256": sha256_file(cases_path),
         "caseCount": len(selected),
         "totalSlots": len(plan),
     }
@@ -647,10 +646,7 @@ def _verify_contract_alignment(
         len(plan) == contract.total_slots,
         f"計画枠数({len(plan)})と契約のtotalSlots({contract.total_slots})が一致しません",
     )
-    require(
-        sha256_file(schema_path) == contract.schema_sha256,
-        "schema_pathのSHA-256が契約のschemaSha256と一致しません",
-    )
+    require(Path(schema_path).is_file(), f"schema_pathが存在しません: {schema_path}")
     if config.stage == "action":
         require(
             driver.name in MCP_SUPPORTED_DRIVERS,
@@ -677,7 +673,7 @@ def run_core_slots(
     config: CoreSuiteConfig,
     driver: AgentDriver,
     schema_path: Path,
-    daily_proof_sha256: str,
+    daily_proof: str | dict[str, Any],
     max_slots_this_run: int = 2,
     failure_acknowledgement: bytes | str | dict[str, Any] | None = None,
 ) -> list[dict[str, Any]]:
@@ -707,7 +703,7 @@ def run_core_slots(
         slot_item = plan_by_ordinal[ordinal]
         ledger.reserve_slot(
             ordinal,
-            daily_proof_sha256=daily_proof_sha256,
+            daily_proof=daily_proof,
             attempt=attempt,
             failure_acknowledgement=ack_pending,
         )
@@ -750,7 +746,8 @@ def run_core_slots(
                 host_log_path=host_log_path,
             )
             _validate_decision_against_schema(record["decision"], schema_path)
-            ledger.record_primary(ordinal, artifact_sha256=record["recordSha256"])
+            record_rel = f"slot-{ordinal:04d}-attempt-{attempt}/slot-record.json"
+            ledger.record_primary(ordinal, record_path=record_rel)
             host_calls = _read_host_calls(slot_dir)
             grade = grade_core_decision(
                 slot_item.case,
@@ -784,18 +781,18 @@ def run_core_slots(
                     "caseId": slot_item.case["id"],
                     "status": "completed",
                     "grade": grade,
-                    "recordSha256": record["recordSha256"],
+                    "recordPath": record_rel,
                 }
             )
         except Exception as error:
             reason = stop_reason_from_error(error)
             record_path = slot_dir / "slot-record.json"
-            artifact_sha = sha256_file(record_path) if record_path.is_file() else ("0" * 64)
+            record_rel = f"slot-{ordinal:04d}-attempt-{attempt}/slot-record.json" if record_path.is_file() else None
             ledger.fail_slot(
                 ordinal,
                 failed_role="primary",
                 stop_reason=reason,
-                artifact_sha256=artifact_sha,
+                record_path=record_rel,
                 error_type=type(error).__name__,
             )
             results.append(

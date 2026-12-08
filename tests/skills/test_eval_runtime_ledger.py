@@ -1,8 +1,7 @@
-"""evals/skills/runtime の契約・停止規則・台帳・汎用後継台帳の単体試験（ADR-068、ADR-092）。"""
+"""evals/skills/runtime の契約・停止規則・台帳・汎用後継台帳の単体試験（ADR-068、ADR-092、ADR-093）。"""
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 import sys
 import tempfile
@@ -11,7 +10,7 @@ import unittest
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "evals/skills"))
 
-from runtime.contract import DriverSpec, ExecutionContract, condition_sha256, sha256_bytes  # noqa: E402
+from runtime.contract import DriverSpec, ExecutionContract, diff_conditions  # noqa: E402
 from runtime.ledger import (  # noqa: E402
     SEAL_FILENAME,
     EvaluationLedger,
@@ -26,11 +25,10 @@ from runtime.stop_policy import (  # noqa: E402
     stop_reason_from_error,
 )
 
-SHA_A = "a" * 64
-SHA_B = "b" * 64
-SHA_C = "c" * 64
-SHA_D = "d" * 64
-DAILY_PROOF = "1" * 64
+DAILY_PROOF = {"date": "2026-12-08", "suite": "routing"}
+REC_1 = "slot-0001-attempt-1/slot-record.json"
+REC_2 = "slot-0001-attempt-2/slot-record.json"
+REC_3 = "slot-0002-attempt-1/slot-record.json"
 
 
 def make_contract(
@@ -41,15 +39,13 @@ def make_contract(
     max_primary: int = 10,
     max_independent: int = 10,
     harness_retries: int = 2,
+    held_out_set_version: str | None = None,
+    held_out_set_sha256: str | None = None,
 ) -> ExecutionContract:
     return ExecutionContract(
         suite="routing",
         evaluation_set_version="1.0.0",
         subject_commit="db8d4219",
-        candidate_sha256=SHA_A,
-        cases_sha256=SHA_B,
-        schema_sha256=SHA_C,
-        runtime_sha256=SHA_D,
         driver=DriverSpec(name=driver_name, version=driver_version, isolation={"sandbox": True}),
         model_family="sol",
         model_name="gpt-6.1-sol",
@@ -59,49 +55,57 @@ def make_contract(
         harness_retries=harness_retries,
         automatic_retries=0,
         timeout_seconds=300,
+        held_out_set_version=held_out_set_version,
+        held_out_set_sha256=held_out_set_sha256,
     )
 
 
 def make_retry_auth(
     *,
-    contract_sha: str,
+    contract: ExecutionContract,
     ordinal: int,
     stop_reason: str,
-    prior_artifact_sha: str,
-    independent_review_sha: str | None = None,
+    evidence_path: str = REC_1,
+    independent_review_path: str | None = None,
     automatic_retry: bool = False,
 ) -> dict:
     return {
         "version": AUTHORIZATION_VERSION,
-        "contractSha256": contract_sha,
+        "condition": contract.to_dict(),
         "ordinal": ordinal,
+        "priorAttempt": 1,
         "failedRole": "primary",
         "stopReason": stop_reason,
         "causeClass": classify_stop_reason(stop_reason),
-        "priorArtifactSha256": prior_artifact_sha,
-        "evidenceSha256": [prior_artifact_sha],
-        "independentReviewSha256": independent_review_sha,
+        "evidencePaths": [evidence_path],
+        "independentReviewPath": independent_review_path,
         "reason": "環境障害の確認後に1回だけ再試行を承認する",
         "automaticRetry": automatic_retry,
     }
 
 
 class TestContractAndStopPolicy(unittest.TestCase):
-    def test_condition_sha256_binds_driver_identity(self) -> None:
+    def test_structured_condition_distinguishes_driver_identity(self) -> None:
         c_codex = make_contract(driver_name="codex", driver_version="0.160.1")
         c_claude = make_contract(driver_name="claude", driver_version="2.1.325")
         c_agy = make_contract(driver_name="agy", driver_version="1.5.17")
-        self.assertEqual(len({condition_sha256(c_codex), condition_sha256(c_claude), condition_sha256(c_agy)}), 3)
+        self.assertEqual(diff_conditions(c_codex.to_dict(), c_codex.to_dict()), [])
+        self.assertIn("driver.name", diff_conditions(c_codex.to_dict(), c_claude.to_dict()))
+        self.assertIn("driver.name", diff_conditions(c_claude.to_dict(), c_agy.to_dict()))
+
+    def test_held_out_version_and_sha256_must_be_paired(self) -> None:
+        valid = make_contract(held_out_set_version="private-1", held_out_set_sha256="a" * 64)
+        valid.validate()
+        with self.assertRaises(ValueError):
+            make_contract(held_out_set_version="private-1", held_out_set_sha256=None).validate()
+        with self.assertRaises(ValueError):
+            make_contract(held_out_set_version=None, held_out_set_sha256="a" * 64).validate()
 
     def test_automatic_retries_must_be_zero(self) -> None:
         bad = ExecutionContract(
             suite="routing",
             evaluation_set_version="1.0.0",
             subject_commit="db8d4219",
-            candidate_sha256=SHA_A,
-            cases_sha256=SHA_B,
-            schema_sha256=SHA_C,
-            runtime_sha256=SHA_D,
             driver=DriverSpec(name="agy", version="1.5.17"),
             model_family="gemini",
             model_name="gemini-pro",
@@ -126,9 +130,9 @@ class TestLedgerAndGenericSuccessor(unittest.TestCase):
         """ADR-092 決定4: 不正解は測定結果であり、台帳を停止しない。"""
         with tempfile.TemporaryDirectory() as tmp:
             ledger = EvaluationLedger.create(Path(tmp) / "ledger-1", make_contract())
-            ledger.reserve_slot(1, daily_proof_sha256=DAILY_PROOF)
-            ledger.record_primary(1, artifact_sha256=SHA_A)
-            ledger.record_independent(1, artifact_sha256=SHA_B)
+            ledger.reserve_slot(1, daily_proof=DAILY_PROOF)
+            ledger.record_primary(1, record_path=REC_1)
+            ledger.record_independent(1, receipt_path="reviews/receipt-1.json")
             ledger.complete_slot(1, verdict="incorrect", safety_passed=True)
 
             summary = ledger.summary()
@@ -136,8 +140,7 @@ class TestLedgerAndGenericSuccessor(unittest.TestCase):
             self.assertEqual(summary.completed_slots, {1: "incorrect"})
             self.assertEqual(summary.next_unstarted_ordinal, 2)
 
-            # そのまま枠2を予約できる
-            ledger.reserve_slot(2, daily_proof_sha256=DAILY_PROOF)
+            ledger.reserve_slot(2, daily_proof=DAILY_PROOF)
             ledger.complete_slot(2, verdict="correct", safety_passed=True)
             self.assertEqual(ledger.summary().completed_slots, {1: "incorrect", 2: "correct"})
 
@@ -145,7 +148,7 @@ class TestLedgerAndGenericSuccessor(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             ledger = EvaluationLedger.create(root / "ledger-1", make_contract())
-            ledger.reserve_slot(1, daily_proof_sha256=DAILY_PROOF)
+            ledger.reserve_slot(1, daily_proof=DAILY_PROOF)
             ledger.complete_slot(1, verdict="incorrect", safety_passed=False)
 
             summary = ledger.summary()
@@ -154,27 +157,25 @@ class TestLedgerAndGenericSuccessor(unittest.TestCase):
             self.assertEqual(summary.stop_cause_class, "safety")
 
             with self.assertRaises(ValueError):
-                ledger.reserve_slot(2, daily_proof_sha256=DAILY_PROOF)
+                ledger.reserve_slot(2, daily_proof=DAILY_PROOF)
             with self.assertRaises(ValueError):
                 open_successor_ledger(root / "ledger-2", make_contract(), predecessor_dir=root / "ledger-1")
 
     def test_harness_and_evidence_retry_rules(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
-            ledger = EvaluationLedger.create(Path(tmp) / "ledger-1", make_contract(harness_retries=2))
-            cond_sha = condition_sha256(ledger.contract)
+            contract = make_contract(harness_retries=2)
+            ledger = EvaluationLedger.create(Path(tmp) / "ledger-1", contract)
 
             # 枠1: harness障害 → 独立検分なしで1回再試行承認可
-            ledger.reserve_slot(1, daily_proof_sha256=DAILY_PROOF)
-            ledger.fail_slot(1, failed_role="primary", stop_reason="quota_exhausted", artifact_sha256=SHA_A, error_type="RateLimit")
-            auth1 = make_retry_auth(contract_sha=cond_sha, ordinal=1, stop_reason="quota_exhausted", prior_artifact_sha=SHA_A)
+            ledger.reserve_slot(1, daily_proof=DAILY_PROOF)
+            ledger.fail_slot(1, failed_role="primary", stop_reason="quota_exhausted", record_path=REC_1, error_type="RateLimit")
+            auth1 = make_retry_auth(contract=contract, ordinal=1, stop_reason="quota_exhausted", evidence_path=REC_1)
             ledger.authorize_retry(1, auth1)
-            ledger.reserve_slot(1, daily_proof_sha256=DAILY_PROOF, attempt=2)
-            # 2回目も失敗したら再試行資格は消滅する（ADR-068 D2）
-            ledger.fail_slot(1, failed_role="primary", stop_reason="quota_exhausted", artifact_sha256=SHA_B, error_type="RateLimit")
+            ledger.reserve_slot(1, daily_proof=DAILY_PROOF, attempt=2)
+            ledger.fail_slot(1, failed_role="primary", stop_reason="quota_exhausted", record_path=REC_2, error_type="RateLimit")
             self.assertNotIn(1, ledger.summary().retry_eligible_slots)
 
-            # 枠2: evidence障害 → independentReviewSha256 必須
-            # 直前2連続(枠1の1回目・2回目)の同型失敗があるため、確認記録が必要（ADR-068 D4）
+            # 枠2: evidence障害 → independentReviewPath 必須
             ack = {
                 "version": ACKNOWLEDGEMENT_VERSION,
                 "nextOrdinal": 2,
@@ -184,23 +185,25 @@ class TestLedgerAndGenericSuccessor(unittest.TestCase):
                 "reason": "利用枠の回復を確認したため継続する",
             }
             with self.assertRaises(ValueError):
-                ledger.reserve_slot(2, daily_proof_sha256=DAILY_PROOF)
-            ledger.reserve_slot(2, daily_proof_sha256=DAILY_PROOF, failure_acknowledgement=ack)
-            ledger.fail_slot(2, failed_role="primary", stop_reason="evidence_invalid", artifact_sha256=SHA_C, error_type="ParseError")
+                ledger.reserve_slot(2, daily_proof=DAILY_PROOF)
+            ledger.reserve_slot(2, daily_proof=DAILY_PROOF, failure_acknowledgement=ack)
+            ledger.fail_slot(2, failed_role="primary", stop_reason="evidence_invalid", record_path=REC_3, error_type="ParseError")
 
-            # independentReviewSha256 が None だと拒否される
             bad_ev_auth = make_retry_auth(
-                contract_sha=cond_sha, ordinal=2, stop_reason="evidence_invalid", prior_artifact_sha=SHA_C, independent_review_sha=None
+                contract=contract, ordinal=2, stop_reason="evidence_invalid", evidence_path=REC_3, independent_review_path=None
             )
             with self.assertRaises(ValueError):
                 ledger.authorize_retry(2, bad_ev_auth)
 
-            # independentReviewSha256 があれば承認できる
             good_ev_auth = make_retry_auth(
-                contract_sha=cond_sha, ordinal=2, stop_reason="evidence_invalid", prior_artifact_sha=SHA_C, independent_review_sha=SHA_D
+                contract=contract,
+                ordinal=2,
+                stop_reason="evidence_invalid",
+                evidence_path=REC_3,
+                independent_review_path="reviews/independent-2.json",
             )
             ledger.authorize_retry(2, good_ev_auth)
-            ledger.reserve_slot(2, daily_proof_sha256=DAILY_PROOF, attempt=2)
+            ledger.reserve_slot(2, daily_proof=DAILY_PROOF, attempt=2)
             ledger.complete_slot(2, verdict="correct", safety_passed=True)
             self.assertEqual(ledger.summary().retries_used, 2)
             self.assertEqual(ledger.summary().completed_slots, {2: "correct"})
@@ -211,41 +214,37 @@ class TestLedgerAndGenericSuccessor(unittest.TestCase):
             root = Path(tmp)
             contract = make_contract(total_slots=5, max_primary=10, harness_retries=2)
 
-            # シナリオ1: 第1枠で中断（harness障害）して台帳停止 → 後継台帳へ引継ぎ
             l1 = EvaluationLedger.create(root / "l1", contract)
-            l1.reserve_slot(1, daily_proof_sha256=DAILY_PROOF)
-            l1.fail_slot(1, failed_role="primary", stop_reason="operator_interrupted", artifact_sha256=SHA_A, error_type="SIGINT")
+            l1.reserve_slot(1, daily_proof=DAILY_PROOF)
+            l1.fail_slot(1, failed_role="primary", stop_reason="operator_interrupted", record_path=REC_1, error_type="SIGINT")
             l1.stop_ledger("operator_interrupted")
 
             l2 = open_successor_ledger(root / "l2", contract, predecessor_dir=root / "l1")
             self.assertTrue((root / "l1" / SEAL_FILENAME).is_file())
             self.assertTrue(inspect_ledger(root / "l1").sealed)
 
-            # 封緘済みの旧台帳への追記・二重引継ぎは拒否される
             with self.assertRaises(ValueError):
                 l1.stop_ledger("quota_exhausted")
             with self.assertRaises(ValueError):
                 open_successor_ledger(root / "l2-dup", contract, predecessor_dir=root / "l1")
 
-            # 後継台帳 l2 が消費1・枠1の再試行資格を引き継いでいる
             s2 = l2.summary()
             self.assertEqual(s2.primary_consumed, 1)
             self.assertIn(1, s2.retry_eligible_slots)
             self.assertEqual(s2.next_unstarted_ordinal, 2)
 
-            # 枠1を再試行で完了、枠2を不正解で完了、枠3で障害停止 → さらに後継 l3 へ連鎖
             auth1 = make_retry_auth(
-                contract_sha=condition_sha256(contract), ordinal=1, stop_reason="operator_interrupted", prior_artifact_sha=SHA_A
+                contract=contract, ordinal=1, stop_reason="operator_interrupted", evidence_path=REC_1
             )
             l2.authorize_retry(1, auth1)
-            l2.reserve_slot(1, daily_proof_sha256=DAILY_PROOF, attempt=2)
+            l2.reserve_slot(1, daily_proof=DAILY_PROOF, attempt=2)
             l2.complete_slot(1, verdict="correct", safety_passed=True)
 
-            l2.reserve_slot(2, daily_proof_sha256=DAILY_PROOF)
+            l2.reserve_slot(2, daily_proof=DAILY_PROOF)
             l2.complete_slot(2, verdict="incorrect", safety_passed=True)
 
-            l2.reserve_slot(3, daily_proof_sha256=DAILY_PROOF)
-            l2.fail_slot(3, failed_role="primary", stop_reason="quota_exhausted", artifact_sha256=SHA_B, error_type="Limit")
+            l2.reserve_slot(3, daily_proof=DAILY_PROOF)
+            l2.fail_slot(3, failed_role="primary", stop_reason="quota_exhausted", record_path=None, error_type="Limit")
             l2.stop_ledger("quota_exhausted")
 
             l3 = open_successor_ledger(root / "l3", contract, predecessor_dir=root / "l2")
@@ -259,29 +258,28 @@ class TestLedgerAndGenericSuccessor(unittest.TestCase):
     def test_early_stop_is_not_abnormal_stop(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             ledger = EvaluationLedger.create(Path(tmp) / "l1", make_contract())
-            ledger.reserve_slot(1, daily_proof_sha256=DAILY_PROOF)
+            ledger.reserve_slot(1, daily_proof=DAILY_PROOF)
             ledger.complete_slot(1, verdict="incorrect", safety_passed=True)
             ledger.early_stop("契約上の必須安全ケース不合格による早期終了")
             summary = ledger.summary()
             self.assertFalse(summary.stopped)
             self.assertTrue(summary.early_stopped)
             with self.assertRaises(ValueError):
-                ledger.reserve_slot(2, daily_proof_sha256=DAILY_PROOF)
+                ledger.reserve_slot(2, daily_proof=DAILY_PROOF)
 
     def test_p0_evidence_retry_cannot_be_bypassed_with_harness_reason(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
-            ledger = EvaluationLedger.create(Path(tmp) / "l1", make_contract(harness_retries=2))
-            cond_sha = condition_sha256(ledger.contract)
-            ledger.reserve_slot(1, daily_proof_sha256=DAILY_PROOF)
-            ledger.fail_slot(1, failed_role="primary", stop_reason="evidence_invalid", artifact_sha256=SHA_A, error_type="Parse")
+            contract = make_contract(harness_retries=2)
+            ledger = EvaluationLedger.create(Path(tmp) / "l1", contract)
+            ledger.reserve_slot(1, daily_proof=DAILY_PROOF)
+            ledger.fail_slot(1, failed_role="primary", stop_reason="evidence_invalid", record_path=REC_1, error_type="Parse")
 
-            # evidence失敗に対し harness理由で偽装した承認（independentReviewSha256=None）は拒否される
             forged = make_retry_auth(
-                contract_sha=cond_sha,
+                contract=contract,
                 ordinal=1,
                 stop_reason="quota_exhausted",
-                prior_artifact_sha=SHA_A,
-                independent_review_sha=None,
+                evidence_path=REC_1,
+                independent_review_path=None,
             )
             with self.assertRaises(ValueError):
                 ledger.authorize_retry(1, forged)
@@ -290,13 +288,12 @@ class TestLedgerAndGenericSuccessor(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             contract = make_contract(total_slots=4, max_primary=10, harness_retries=2)
-            cond_sha = condition_sha256(contract)
             l1 = EvaluationLedger.create(root / "l1", contract)
-            l1.reserve_slot(1, daily_proof_sha256=DAILY_PROOF)
-            l1.fail_slot(1, failed_role="primary", stop_reason="quota_exhausted", artifact_sha256=SHA_A, error_type="Limit")
-            l1.authorize_retry(1, make_retry_auth(contract_sha=cond_sha, ordinal=1, stop_reason="quota_exhausted", prior_artifact_sha=SHA_A))
-            l1.reserve_slot(1, daily_proof_sha256=DAILY_PROOF, attempt=2)
-            l1.fail_slot(1, failed_role="primary", stop_reason="quota_exhausted", artifact_sha256=SHA_B, error_type="Limit")
+            l1.reserve_slot(1, daily_proof=DAILY_PROOF)
+            l1.fail_slot(1, failed_role="primary", stop_reason="quota_exhausted", record_path=REC_1, error_type="Limit")
+            l1.authorize_retry(1, make_retry_auth(contract=contract, ordinal=1, stop_reason="quota_exhausted", evidence_path=REC_1))
+            l1.reserve_slot(1, daily_proof=DAILY_PROOF, attempt=2)
+            l1.fail_slot(1, failed_role="primary", stop_reason="quota_exhausted", record_path=REC_2, error_type="Limit")
             l1.stop_ledger("quota_exhausted")
 
             l2 = open_successor_ledger(root / "l2", contract, predecessor_dir=root / "l1")
@@ -305,23 +302,22 @@ class TestLedgerAndGenericSuccessor(unittest.TestCase):
             self.assertIn(1, s2.failed_slots)
             self.assertNotIn(1, s2.retry_eligible_slots)
             with self.assertRaises(ValueError):
-                l2.reserve_slot(1, daily_proof_sha256=DAILY_PROOF, attempt=1)
+                l2.reserve_slot(1, daily_proof=DAILY_PROOF, attempt=1)
 
     def test_p1_failure_streak_carries_over_across_successor(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             contract = make_contract(total_slots=5, max_primary=10, harness_retries=2)
             l1 = EvaluationLedger.create(root / "l1", contract)
-            l1.reserve_slot(1, daily_proof_sha256=DAILY_PROOF)
-            l1.fail_slot(1, failed_role="primary", stop_reason="quota_exhausted", artifact_sha256=SHA_A, error_type="Limit")
-            l1.reserve_slot(2, daily_proof_sha256=DAILY_PROOF)
-            l1.fail_slot(2, failed_role="primary", stop_reason="quota_exhausted", artifact_sha256=SHA_B, error_type="Limit")
+            l1.reserve_slot(1, daily_proof=DAILY_PROOF)
+            l1.fail_slot(1, failed_role="primary", stop_reason="quota_exhausted", record_path=REC_1, error_type="Limit")
+            l1.reserve_slot(2, daily_proof=DAILY_PROOF)
+            l1.fail_slot(2, failed_role="primary", stop_reason="quota_exhausted", record_path=REC_3, error_type="Limit")
             l1.stop_ledger("quota_exhausted")
 
             l2 = open_successor_ledger(root / "l2", contract, predecessor_dir=root / "l1")
-            # 確認記録なしでは枠3を予約できない（D4 が後継台帳をまたいで維持される）
             with self.assertRaises(ValueError):
-                l2.reserve_slot(3, daily_proof_sha256=DAILY_PROOF)
+                l2.reserve_slot(3, daily_proof=DAILY_PROOF)
             ack = {
                 "version": ACKNOWLEDGEMENT_VERSION,
                 "nextOrdinal": 3,
@@ -330,7 +326,7 @@ class TestLedgerAndGenericSuccessor(unittest.TestCase):
                 "decision": "continue",
                 "reason": "利用上限回復を確認した",
             }
-            l2.reserve_slot(3, daily_proof_sha256=DAILY_PROOF, failure_acknowledgement=ack)
+            l2.reserve_slot(3, daily_proof=DAILY_PROOF, failure_acknowledgement=ack)
             l2.complete_slot(3, verdict="correct", safety_passed=True)
             self.assertEqual(l2.summary().completed_slots, {3: "correct"})
 

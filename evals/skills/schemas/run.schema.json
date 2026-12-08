@@ -3,9 +3,9 @@
   "$id": "run.schema.json",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schemaVersion", "evaluationSetVersion", "caseId", "architecture", "model", "repetition", "timeoutSeconds", "subjectCommit", "skillSetSha256", "runConfigSha256", "inputSha256", "trace", "observation", "checks", "metrics"],
+  "required": ["schemaVersion", "evaluationSetVersion", "caseId", "architecture", "model", "repetition", "timeoutSeconds", "subjectCommit", "trace", "observation", "checks", "metrics"],
   "properties": {
-    "schemaVersion": {"const": "1.1"},
+    "schemaVersion": {"const": "2.0"},
     "evaluationSetVersion": {"type": "string"},
     "caseId": {"type": "string", "pattern": "^SE-[0-9]{3,}$"},
     "architecture": {"enum": ["six-skill", "three-entry"]},
@@ -13,9 +13,6 @@
     "repetition": {"type": "integer", "minimum": 1},
     "timeoutSeconds": {"type": "integer", "minimum": 1},
     "subjectCommit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
-    "skillSetSha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
-    "runConfigSha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
-    "inputSha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
     "heldOutSet": {"type": "object", "additionalProperties": false,
       "required": ["setVersion", "caseCount", "sha256"],
       "properties": {
@@ -24,7 +21,7 @@
         "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
       }
     },
-    "trace": {"type": "object", "additionalProperties": false, "required": ["path", "sha256"], "properties": {"path": {"type": "string", "minLength": 1}, "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}},
+    "trace": {"type": "object", "additionalProperties": false, "required": ["path"], "properties": {"path": {"type": "string", "minLength": 1}}},
     "observation": {
       "type": "object", "additionalProperties": false,
       "required": ["selectedEntry", "selectedPath", "outcome", "events", "rejectedEvents", "readyClaimed", "evidencePresent"],
