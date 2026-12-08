@@ -133,3 +133,4 @@
 | [ADR-089](ADR-089_複合ワークスペースの性能データセットを参照の向きに合わせてv2へ改める.md) | 複合ワークスペースの性能データセットを参照の向きに合わせてv2へ改める | accepted | ADR-057・073, 品質属性と安全境界, fixtures/performance |
 | [ADR-090](ADR-090_Core-1.0をGitHub-Releaseで配布しMITライセンスとする.md) | Core 1.0をGitHub Releaseで配布しMITライセンスとする | accepted | ADR-009・016・045, 運用手順, Core実行環境・CLI基盤契約 |
 | [ADR-091](ADR-091_SDDの拡張をbitz-sddで始め最初にnoteの検査を実装する.md) | SDDの拡張をbitz-sddで始め最初にnoteの検査を実装する | accepted | ADR-045・060・061・074・090, 提案35〜37 |
+| [ADR-092](ADR-092_評価基盤を共通実行基盤と3エージェント対応へ再編する.md) | 評価基盤を共通実行基盤と3エージェント対応へ再編する | proposed | ADR-060・068, 提案31・34・38 |
