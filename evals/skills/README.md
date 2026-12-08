@@ -131,6 +131,44 @@ uv run --with jsonschema==4.23.0 evals/skills/run_model.py \
 評価順序は、決定論的検査、安全検査、ルーブリック、独立検分の順とする。前段の必須検査に失敗した結果を、
 後段の得点で相殺しない。スキル間、モデル間、反復間の平均でも失敗を相殺しない。
 
+## 統一 CLI（ADR-092 共通実行基盤）
+
+[ADR-092](../../docs/02.設計書/10_決定記録/ADR-092_評価基盤を共通実行基盤と3エージェント対応へ再編する.md)に基づき、
+共通実行基盤（`runtime/`）および評価スイート（`suites/routing.py`、`suites/core.py`）を操作する統一 CLI として `evals/skills/cli.py` を提供する。
+Codex（`codex`）・Claude Code（`claude`）・Antigravity（`agy`）の3エージェントに対応し、台帳（`eval-ledger-1.0.0`）・汎用再開（`--predecessor`）・原記録の SHA-256 照合・独立検分親照合を共通に扱う。
+
+```text
+# 1. 契約・ケース・Schema の統合監査
+uv run --python 3.12 --project plugins/bitz-core --with jsonschema==4.23.0 \
+  python evals/skills/cli.py audit
+
+# 2. 新規実行（routing: canary / public / heldout、または core: routing / action ※action は MCP 対応の codex / claude のみ）
+uv run --python 3.12 --project plugins/bitz-core --with jsonschema==4.23.0 \
+  python evals/skills/cli.py run \
+  --suite routing --mode canary --driver agy \
+  --case-id SE-036 --case-id SE-001 --max-slots 1 \
+  --ledger /path/to/ledger-1 --output /path/to/output
+
+# 3. 汎用後継台帳による継続（前の台帳を自動封緘し、消費・再試行資格・連続失敗を引き継ぐ）
+uv run --python 3.12 --project plugins/bitz-core --with jsonschema==4.23.0 \
+  python evals/skills/cli.py resume \
+  --predecessor /path/to/ledger-1 --ledger /path/to/ledger-2 --output /path/to/output \
+  --max-slots 1
+
+# 4. 原記録の SHA-256 再照合・再採点
+uv run --python 3.12 --project plugins/bitz-core --with jsonschema==4.23.0 \
+  python evals/skills/cli.py score --ledger /path/to/ledger-2 --output /path/to/output
+
+# 5. 独立採点入力の生成と独立受領証の親照合
+uv run --python 3.12 --project plugins/bitz-core --with jsonschema==4.23.0 \
+  python evals/skills/cli.py review prepare --ledger /path/to/ledger-2 --output /path/to/output --ordinal 1
+uv run --python 3.12 --project plugins/bitz-core --with jsonschema==4.23.0 \
+  python evals/skills/cli.py review verify --ledger /path/to/ledger-2 --output /path/to/output --ordinal 1 \
+  --receipt /path/to/receipt.json
+```
+
+保持ケース（`--mode heldout`）では、保持ケース・出力先・台帳のすべてについて公開リポジトリ外かつ他者非公開権限（POSIX `0o077 == 0`）を必須とする。
+
 ## 結果の採取
 
 実行器は最小権限の隔離環境で候補スキルを実行し、JSONLの軌跡と構造化判断を保存する。正確なコマンド、
