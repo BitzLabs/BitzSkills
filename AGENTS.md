@@ -106,9 +106,8 @@ evals/skills/        # スキルの評価の実行器、ケース、契約、結
   CI用のコンテナで実行する（ADR-069）。CI の通過はローカル検証の代わりにならない
 - fixture を変更したら Gate A を再認定する（ADR-051）
 - fixture の期待値は、仕様だけを根拠に決める。Core の実装を読んで期待値を合わせない（ADR-049）
-- `fixtures/conformance/diagnostic-coverage.json`は、診断レジストリなどの仕様のハッシュ値を固定している。
-  これらの仕様を改めると、診断の意味の網羅のレビューをやり直すまで fixture の監査が通らない。
-  仕様の改訂、fixture の変更、レビュー、Gate A の再認定は、同じ PR で行う
+- `fixtures/conformance/diagnostic-coverage.json`は、診断レジストリ（`05_診断レジストリ.md`）の構造化表との1対1の網羅と根拠文書の実在を検査する（ADR-094）。
+  診断条件や意味を改めた場合は、網羅表のレビュー・fixtureの変更・Gate Aの再認定を同じPRで行う
 - fixture の監査と Gate の認定は数分かかる。既定の制限時間で打ち切られる環境では、制限時間を延ばすか、
   バックグラウンドで実行する。出力を`tail`などへパイプすると終了コードを取れないので、終了コードは別に確かめる
 - 対象環境は Linux / macOS、CPython 3.12 以上（ADR-053 / ADR-055）

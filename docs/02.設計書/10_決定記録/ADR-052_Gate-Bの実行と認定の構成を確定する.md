@@ -72,6 +72,7 @@ harnessが検査対象Coreをどう受け取り、どの環境で起動し、何
 - 反映先: [Core 1.0実装計画 §1.1・§4](../../04.提案資料/12_Core-1.0実装計画.md#11-進行状態とgate)、
   `fixtures/conformance/steps.json`、`fixtures/conformance/step_assignment.py`、`fixtures/validate_conformance.py`。
 - 参照harness、偽のCore、認定コマンドの実装はStep 1で行う。
+- `Decision`の5番目の項目（偽のCoreによる自己試験）は、[ADR-094](ADR-094_適合fixtureの監査基盤を汎用データ駆動へ再編し仕様文書の全文SHA-256固定を簡素化する.md)で部分改訂した（`fake_core.py`・`test_fake_core.py`を廃止し、`fixtures/tests/test_runner.py`へ一本化する）。
 
 ## Revision History
 
@@ -79,3 +80,4 @@ harnessが検査対象Coreをどう受け取り、どの環境で起動し、何
 |---|---|---|
 | 2026-09-24 | 参照harnessの入口、Step一覧の機械可読な写し、累積の判定、認定command、偽のCoreによる自己試験を確定 | 実装計画 §1.1・§4 |
 | 2026-09-29 | 説明文を日本語表記へ書き直した（意味の変更なし） | 表記規則 |
+| 2026-12-09 | Decision 5（偽のCoreによる自己試験）を部分改訂 | ADR-094 |
