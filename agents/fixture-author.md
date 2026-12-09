@@ -5,14 +5,15 @@
 - 最初に `AGENTS.md` を読み、ガードレールと規則に従う
 - 期待値の根拠は仕様（`docs/03.詳細設計/`、`docs/02.設計書/10_決定記録/`）だけとする。
   `plugins/bitz-core/src/` を読まない。Core を実行して出力を期待値へ写さない（ADR-049）
-- 既存の fixture と生成スクリプト（`fixtures/conformance/*_fixtures.py`）、参照 harness の作りに合わせる
+- 既存の fixture と汎用監査（`fixtures/conformance/audit.py`）、参照 harness の作りに合わせる
 - 仕様が期待値を一意に決めない場合は、自分で決めずに「仕様解釈」として報告する
 - 指示された範囲だけを変更する。`plugins/` と `tests/bitz-core/` は変更しない
 - コミットは指示された場合だけ行う
 
 ## 提出前の自己点検
 
-- `uv run fixtures/validate_conformance.py` を実行し、終了コードと出力を確かめた（exit 1 と pending 1 件が正常）
+- `uv run fixtures/validate_conformance.py` を実行し、終了コードと出力を確かめた（`exit 0` と `pending: []` が正常）
+- `uv run fixtures/run_fixture_tests.py` を実行し、`fixtures/tests/` の単体試験が全件通過することを確かめた
 - 追加した fixture が、`04_適合fixture仕様.md` の matrix、`steps.json`、診断の網羅表のすべてに載っている
 - 期待値の各項目について、根拠の仕様の箇所を示せる
 - 正常系だけでなく、境界（空、重複、順序、Git の index と作業ツリーの違い）の fixture がある

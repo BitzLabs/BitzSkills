@@ -513,7 +513,7 @@ P1〜P7 は、下の「2026-10-12: 出力文の見直し PR-3（意味の食い�
 | `CTX-COVERAGE-TASK-001`の`summary` | `目的implementの対象規範文MUST platform::REQ-050:AC-01を実装するTASKがありません` | `…MUST REQ-050:AC-01を…` | `MULTI-047-03` |
 | `CTX-COVERAGE-TEST-001`の`summary`（`context`） | `対象規範文MUST platform::REQ-050:AC-01にテスト対応がありません` | `…MUST REQ-050:AC-01に…` | `MULTI-047-03` |
 
-- 固定するfixtureは`MULTI-047-01`〜`05`の5件で、生成器・監査は`multi_qualified_summary_fixtures.py`である（[レビュー記録](multi/複合ワークスペースの診断のsummaryの修飾のレビュー記録.md)）。
+- 固定するfixtureは`MULTI-047-01`〜`05`の5件で、生成器・監査は`multi_qualified_summary_fixtures.py`である（[レビュー記録](reviews/multi/複合ワークスペースの診断のsummaryの修飾のレビュー記録.md)）。
   作業ワークスペースがルート以外のとき（`MULTI-047-05`）は、そのメンバーのID（`api::TASK-100`）で修飾する。
 - 既存のfixtureの期待値は変えない。既存の複合ワークスペースのfixtureで、この4つの診断を期待値に持つものはなかった（複合ワークスペースの`context`の警告・状態の診断は、
   `MULTI-038-20`の`CTX-STATE-SUPERSEDED-001`だけが固定していた）。単一ワークスペースの`SINGLE-051`、`SINGLE-144`、`SINGLE-159`、`SINGLE-142`などは、修飾しない形のまま通る。
@@ -538,7 +538,7 @@ P1〜P7 は、下の「2026-10-12: 出力文の見直し PR-3（意味の食い�
 - メンバーの値が空の宣言の`summary`は、行#104「メンバーは設定キーmultiWorkspaceを宣言できません」（同じ承認）を再利用する。`source`は`SPEC-MULTI-MEMBER-001`の既存の
   fixture（`MULTI-036-03`、`MULTI-043-10`）と同じく、カタログの宣言（ルートの`.spec/bitz.yaml`の`multiWorkspace.members`）である。
 - 固定するfixtureは`MULTI-048-01`〜`05`で、生成器・監査は`multi_null_declaration_fixtures.py`である
-  （[レビュー記録](multi/複合ワークスペースの値が空の宣言のレビュー記録.md)）。新しい文言の承認ではない。
+  （[レビュー記録](reviews/multi/複合ワークスペースの値が空の宣言のレビュー記録.md)）。新しい文言の承認ではない。
 - 基準版の値が空の宣言を固定する`MULTI-048-06`〜`09`も、既存の承認済みの文言（`MULTI-018-01`の「管理済みの仕様文書が削除されています」、`MULTI-030-02`の「Gitが認識する設定ファイルがカタログに登録されていません」）を使う。新しい文言の承認ではない。
 - 既存のfixtureの期待値は変えない。
 
@@ -553,7 +553,7 @@ P1〜P7 は、下の「2026-10-12: 出力文の見直し PR-3（意味の食い�
 
 - `SPEC-INPUT-LIMIT-001`（`INPUT-LIMIT-CONFIG`）の`summary`は、行#77「設定ファイルが64 KiB上限を超過しました」を再利用する。変えたのは`source.workspaceId`と同一性だけで、文言は変えていない。
 - `SINGLE-078`の期待値を訂正し、複合ワークスペースの`MULTI-049-01`〜`02`を足した
-  （[単一のレビュー記録](single/上限と未知のエントリのレビュー記録.md)、[複合のレビュー記録](multi/複合ワークスペースの設定を読めない場合の同一性のレビュー記録.md)）。新しい文言の承認ではない。
+  （[単一のレビュー記録](reviews/single/上限と未知のエントリのレビュー記録.md)、[複合のレビュー記録](reviews/multi/複合ワークスペースの設定を読めない場合の同一性のレビュー記録.md)）。新しい文言の承認ではない。
 
 ## 2026-11-02: コマンドの作業ディレクトリの字句の違反の文言の追加（C82・C86）
 
@@ -600,7 +600,7 @@ P1〜P7 は、下の「2026-10-12: 出力文の見直し PR-3（意味の食い�
 | `SPEC-ID-DUPLICATE-001`の`summary` | `文書ID web::REQ-003が重複しています` | `文書ID REQ-003が重複しています` | `MULTI-056-04`、`MULTI-056-05` |
 
 - 全体操作（`check --all-workspaces`）と、複合ワークスペース内の単独の操作の両方で修飾する。生成器・監査は`multi_check_qualified_summary_fixtures.py`である
-  （[レビュー記録](multi/複合ワークスペースのcheckの診断のsummaryの修飾のレビュー記録.md)）。
+  （[レビュー記録](reviews/multi/複合ワークスペースのcheckの診断のsummaryの修飾のレビュー記録.md)）。
 - 既存のfixtureの期待値は変えない。単一ワークスペースの`SINGLE-015`と`SINGLE-033`は、修飾しない形のまま通る。
 
 ## 2026-11-03: 設定のYAMLの構文の不正の文言の承認（C72）
@@ -668,7 +668,7 @@ P1〜P7 は、下の「2026-10-12: 出力文の見直し PR-3（意味の食い�
   総和の上限を押さえる`SINGLE-126-08`も変わらない。`SINGLE-126-05`の「argvの各要素はUTF-8で32 KiB以下で指定してください」は、`{tests}`の展開前の別の診断（設定の検査）である。
 - 監査の回帰試験（`test_frontmatter_glob_audit_rejects_changed_expectations`）は、6件の期待を旧い文言へ取り違える改変を拒否する。
   修正前のCore（`origin/main`の`plugins/bitz-core`）に対して、`SINGLE-171-01`〜`06`は`summary`の差で失敗する。`07`・`08`は診断がないので通る。
-- 既存のレビュー記録（[フロントマターのパスのglobの文字](single/フロントマターのパスのglobの文字のレビュー記録.md)）の診断の文言の節を、新しい文言に合わせた。
+- 既存のレビュー記録（[フロントマターのパスのglobの文字](reviews/single/フロントマターのパスのglobの文字のレビュー記録.md)）の診断の文言の節を、新しい文言に合わせた。
 
 ## 2026-11-15: NFCの衝突の文言の追加（ADR-071。C109の解決に伴う）
 
@@ -695,7 +695,7 @@ P1〜P7 は、下の「2026-10-12: 出力文の見直し PR-3（意味の食い�
 
 - 重大度は、`implements`と`tests[].path`が不在と同じく文書の状態で分ける（状態`approved`は`error`／`failed`、状態`draft`は`warning`／`passed_with_warnings`。`SINGLE-179-04`）。
   `cwd`のNFCの衝突は`VERIFY-CWD-UNAVAILABLE`の既存の文言「コマンドの作業ディレクトリが利用できません」を使う（`SINGLE-179-11`。新しい文言ではない）。
-- 生成器・監査は`strict_path_fixtures.py`である（[レビュー記録](single/パスの厳密な比較のレビュー記録.md)）。
+- 生成器・監査は`strict_path_fixtures.py`である（[レビュー記録](reviews/single/パスの厳密な比較のレビュー記録.md)）。
 - 既存の文言は変えない。再利用する既存の文言は、末端または途中のシンボリックリンクのパスの「実装パスが存在しません」「テストのパスが存在しません」、`cwd`が利用できない場合の
   「コマンドの作業ディレクトリが利用できません」、メンバーの「メンバーのパスが重複しています」「メンバーのパスが別のメンバーの配下にあります」
   「メンバーのパスの経路にシンボリックリンクが含まれています」である。

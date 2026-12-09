@@ -300,3 +300,23 @@ PR 1 着手の前に、次の 6 項目について承認・選択を求める。
 ## 8. 裁定の結果（2026-12-09、利用者承認）
 
 §7 の全 6 項目を利用者が承認し、推奨案（`side-effects.json` は **案 1: 全件 `stateDigest` 統一**、レビュー記録 `.md` は **案 A: `reviews/{single,multi}/` 等へ分離**）を採択した。これを受けて [ADR-094](../02.設計書/10_決定記録/ADR-094_適合fixtureの監査基盤を汎用データ駆動へ再編し仕様文書の全文SHA-256固定を簡素化する.md) を `accepted` とし、ADR-048・052・062・077 へ部分改訂の 3 点記録を反映した。PR 1〜5 は PR ごとに作成・マージする。
+
+---
+
+## 9. 実施結果（2026-12-09 完了）
+
+PR 1〜5 を計画どおり段階的に実施・統合した。
+
+| PR | 番号 | 主な実施内容 | CI 監査所要時間（`CI/適合fixtureの監査`） |
+|---|---|---|---|
+| **PR 1** | PR #479 | 提案 39・ADR-094 `accepted` 化、ADR-048/052/062/077 部分改訂、仕様文書全文 SHA-256 固定の簡素化（`diagnostic-coverage.json`・`targets/cases.json`） | 8m11s（再編前基準） |
+| **PR 2** | PR #480 | 汎用データ駆動監査（`audit.py`・`canonical.py`・`scale_audit.py`）と `fixtures/tests/`・`run_fixture_tests.py` 新設、旧 113 ファイル（106 本の `*_fixtures.py`・`test_conformance_audit.py`・`fake_core` 等）削除、`validate_conformance.py` の `exit 0` 化・`certify_gate_a.py` / `ci.yml` 更新（正味 −60,434 行） | 56s |
+| **PR 3** | PR #481 | 全通常 fixture 1,042 件（`read-only` 1,023 件 + `explicit-report` 19 件）の `side-effects.json` を `stateDigest` 形式へ統一（10.29 MB → 156 KB、約 98.5% 削減、正味 −124,601 行） | 40s |
+| **PR 4** | PR #482 | `run_benchmarks.py` 回帰比較実装、`validate_benchmarks.py` 構造化エラー化・`comparison/` 検査強化、`fixtures/tests/test_benchmarks.py` 追加、`env_info.py` 共通化、`test_ci_gate_b.py` ハードコード緩和 | 39s |
+| **PR 5** | 本 PR | レビュー記録 93 本を `reviews/{single,multi}/` へ・`Step-0-P検証記録.md` を `performance/` へ分離し全リンクを更新、README 3 本・`AGENTS.md`・`agents/fixture-author.md`・`12_Core-1.0実装計画.md`・PEP 723 メタデータ（`>=3.12`）を現行基準へ刷新、最終 Gate A 認定 | —（PR 5 統合時に確認） |
+
+### 定量効果（実測）
+
+- `fixtures/` 配下の Python コード: **140 本 / 68,808 行 → 38 本 / 8,392 行**（PR 2 時点、約 87.8% 削減；PR 4 で `env_info.py` と `test_benchmarks.py` を追加後も 9,000 行未満を維持）。
+- 通常 fixture の `side-effects.json` 合計容量: **10.29 MB → 156 KB**（約 98.5% 削減）。
+- CI `CI/適合fixtureの監査` 所要時間: **8 分 11 秒 → 約 39〜40 秒**（約 92% 短縮）。
