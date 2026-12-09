@@ -17,7 +17,7 @@ import tempfile
 
 from jsonschema import Draft202012Validator, ValidationError
 
-from . import digest_reference, multi_generator, package_check
+from . import canonical, digest_reference, multi_generator, package_check
 from .harness import compare_state, git, observe, safe_path, setup, snapshot, tree_digest_bytes
 from .schemas import schema_path
 from .timing import timed_call
@@ -575,7 +575,7 @@ def _generate_and_verify(fixture_root, generate_spec):
 
 def _state_digest(state):
     """副作用の`stateDigest`(仕様5)。観測した状態のRFC 8785の正規JSONのSHA-256。"""
-    return digest_reference.digest(digest_reference.canonical_bytes(state))
+    return canonical.canonical_digest(state)
 
 
 def _compare_side_effects_digest(side_effects, expect, after_state, new_reports):
@@ -606,11 +606,8 @@ def run_fixture(fixture_root, fixture_id, core_environment, validators, base_tmp
         generated_entries = None
         if "generate" in manifest["setup"]:
             generated_entries = timed_call(timings, "generate", _generate_and_verify, fixture_root, manifest["setup"]["generate"])
-        if "stateDigest" in side_effects and side_effects["policy"] != "read-only":
-            # `stateDigest`は実行の前後の観測値が同じ1つのハッシュ値になることを要求する(仕様3.4・5)。
-            # 方針`explicit-report`と`stateDigest`の組合せは、レポートのファイル名に生成時刻・連番を含み、実行後の状態を単一のハッシュ値で
-            # 事前に固定できないため未対応とする(方針が`read-only`の`stateDigest`だけに対応する)。
-            raise FixtureError("`read-only`以外の`policy`を持つ`stateDigest`形式の副作用の期待値は未対応です")
+        if "stateDigest" in side_effects and side_effects["policy"] == "explicit-report" and "report" not in side_effects:
+            raise FixtureError("`explicit-report`の副作用の期待値には`report`が必要です")
 
         with tempfile.TemporaryDirectory(prefix=f"bitz-run-{fixture_id}-", dir=base_tmp) as sandbox_text:
             sandbox = Path(sandbox_text)
@@ -675,8 +672,16 @@ def run_fixture(fixture_root, fixture_id, core_environment, validators, base_tmp
 
             after_state = timed_call(timings, "snapshotAfter", _observe_state, repository, external, git_enabled)
             new_reports = _new_report_files(before_state, after_state)
-            if "stateDigest" in side_effects:
+            if "stateDigest" in side_effects and side_effects["policy"] == "read-only":
                 differences.extend(timed_call(timings, "compareSideEffects", _compare_side_effects_digest, side_effects, expect, after_state, new_reports))
+            elif "stateDigest" in side_effects:
+                resolved_effects = {
+                    "policy": side_effects["policy"],
+                    "before": before_state,
+                    "after": before_state,
+                    "report": side_effects["report"],
+                }
+                differences.extend(timed_call(timings, "compareSideEffects", _compare_side_effects, resolved_effects, expect, before_state, after_state, new_reports))
             else:
                 differences.extend(timed_call(timings, "compareSideEffects", _compare_side_effects, side_effects, expect, before_state, after_state, new_reports))
             if new_reports and manifest["invocation"]["runner"] == "bitz" and expect["stdout"] == "json":

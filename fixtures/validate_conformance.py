@@ -166,16 +166,17 @@ def fixture_coverage(fixtures_result):
 
 
 def executable_bits():
-    """fixture の入力の実行ビットが Git のインデックスと副作用の期待値で一致することを確かめる。"""
+    """fixture の `repo/` 内通常ファイルの実行ビットが Git インデックスと一致することを確かめる。
+
+    シンボリックリンク（モード `120000`）は除外する。`core.fileMode=false` 環境での期待ビット不一致は
+    `audit.py` の `setup()` 後 `stateDigest` 照合で捕捉する（ADR-094）。
+    """
     expected, errors = {}, []
-    for path in sorted(FIXTURES.glob("*/*/side-effects.json")):
-        effects = json.loads(path.read_text(encoding="utf-8"))
-        if "before" not in effects:
-            continue
-        for relative, entry in effects["before"]["repository"].items():
-            source = path.parent / "repo" / relative
-            if entry.get("kind") == "file" and source.is_file() and not source.is_symlink():
-                expected[str(source.relative_to(ROOT))] = entry["executable"]
+    for repo_dir in sorted(FIXTURES.glob("*/*/repo")):
+        for source in sorted(repo_dir.rglob("*")):
+            if source.is_symlink() or not source.is_file():
+                continue
+            expected[str(source.relative_to(ROOT))] = bool(source.stat().st_mode & 0o111)
     listing = subprocess.run(
         ["git", "ls-files", "-s", "--", str(FIXTURES.relative_to(ROOT))],
         cwd=ROOT,
@@ -192,8 +193,8 @@ def executable_bits():
     for name, executable in sorted(expected.items()):
         if name not in modes:
             errors.append(f"{name}: fixtureの入力がバージョン管理されていません")
-        elif (modes[name] == "100755") != executable:
-            errors.append(f"{name}: Gitのインデックスの実行ビットが副作用の期待値と異なります")
+        elif modes[name] != "120000" and (modes[name] == "100755") != executable:
+            errors.append(f"{name}: Gitのインデックスの実行ビットが作業ツリーと異なります")
     return {"checked": len(expected), "errors": errors}
 
 

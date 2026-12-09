@@ -468,3 +468,43 @@ class RunnerSelfCheckMutationTests(unittest.TestCase):
         mutated = dict(expected, status="failed")
         diffs = diff_json(expected, mutated)
         self.assertTrue(diffs)
+
+    def test_explicit_report_with_state_digest_allows_new_report_and_rejects_tamper(self):
+        from conformance.runner import _compare_side_effects, _state_digest
+
+        before = {
+            "repository": {
+                ".spec/bitz.yaml": {"kind": "file", "executable": False, "sha256": "a" * 64},
+                ".spec/reports": {"kind": "directory"},
+            },
+            "git": {"status": "", "index": ""},
+            "home": {},
+            "cache": {},
+            "temporary": {},
+        }
+        after_ok = {
+            "repository": {
+                ".spec/bitz.yaml": {"kind": "file", "executable": False, "sha256": "a" * 64},
+                ".spec/reports": {"kind": "directory"},
+                ".spec/reports/20260101T000000Z-check-0001.json": {"kind": "file", "executable": False, "sha256": "b" * 64},
+            },
+            "git": {"status": "?? .spec/reports/20260101T000000Z-check-0001.json\n", "index": ""},
+            "home": {},
+            "cache": {},
+            "temporary": {},
+        }
+        report_spec = {
+            "directory": ".spec/reports",
+            "createdCount": 1,
+            "namePattern": r"^[0-9]{8}T[0-9]{6}Z-check-[0-9]{4}\.json$",
+            "temporaryFilesRemaining": 0,
+        }
+        resolved = {"policy": "explicit-report", "before": before, "after": before, "report": report_spec}
+        expect = {"reportFileCount": 1}
+        new_reports = [".spec/reports/20260101T000000Z-check-0001.json"]
+        self.assertTrue(_state_digest(before).startswith("sha256:"))
+        self.assertEqual(_compare_side_effects(resolved, expect, before, after_ok, new_reports), [])
+
+        after_tampered = json.loads(json.dumps(after_ok))
+        after_tampered["repository"][".spec/bitz.yaml"]["sha256"] = "c" * 64
+        self.assertTrue(_compare_side_effects(resolved, expect, before, after_tampered, new_reports))

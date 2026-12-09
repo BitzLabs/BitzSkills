@@ -46,7 +46,7 @@
     "stateDigest": {
       "type": "string",
       "pattern": "^sha256:[0-9a-f]{64}$",
-      "description": "生成fixtureの実行前後の観測値の正規JSONのSHA-256。ファイル単位の一覧の代わりに使う。"
+      "description": "実行前の観測値の正規JSONのSHA-256（ADR-094）。`read-only`では実行前後が一致し、`explicit-report`では実行前スナップショットを基準に新規レポート以外の不変を検証する。"
     },
     "policy": {
       "enum": [

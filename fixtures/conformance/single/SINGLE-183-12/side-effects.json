@@ -1,42 +1,5 @@
 {
-  "schemaVersion": "1.0",
   "policy": "read-only",
-  "before": {
-    "repository": {
-      ".spec": {
-        "kind": "directory"
-      },
-      ".spec/bitz.yaml": {
-        "kind": "file",
-        "executable": false,
-        "sha256": "de7e54e1b3222b22bd886b274903ee59e523d5434011144c73e3d127a6e2f53c"
-      }
-    },
-    "git": {
-      "status": "",
-      "index": "100644 3b6b1fef278a52773a177e5dac973005ec5c454a 0\t.spec/bitz.yaml\n"
-    },
-    "home": {},
-    "cache": {},
-    "temporary": {}
-  },
-  "after": {
-    "repository": {
-      ".spec": {
-        "kind": "directory"
-      },
-      ".spec/bitz.yaml": {
-        "kind": "file",
-        "executable": false,
-        "sha256": "de7e54e1b3222b22bd886b274903ee59e523d5434011144c73e3d127a6e2f53c"
-      }
-    },
-    "git": {
-      "status": "",
-      "index": "100644 3b6b1fef278a52773a177e5dac973005ec5c454a 0\t.spec/bitz.yaml\n"
-    },
-    "home": {},
-    "cache": {},
-    "temporary": {}
-  }
+  "schemaVersion": "1.0",
+  "stateDigest": "sha256:f49363ea559e2ac62a4e19f0aadc5ae315c62c62752ea2c5d63c54194f287f5d"
 }
