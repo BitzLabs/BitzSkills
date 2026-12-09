@@ -269,7 +269,7 @@ def normalize_result(value, zero_duration=False, object_format="sha1"):
     `durationMs`は名前が一致すれば任意の深さで除外する(仕様が明示する最上位・`workspaces[]`・
     `commands[]`の3位置に加え、fixtureのcorpusの実測で他の位置に出現しないことを確認済みの超集合)。
     `revision`と`core`は文書のルートだけに出現するため、ルートでだけ処理する。
-    実行環境に依存するプロセス出力の抜粋の正規化はTODO: 未実装(仕様4の最後の除外項目)。
+    実行環境に依存するプロセス出力の抜粋の正規化（仕様4の最後の除外項目）は、現行1,070件のcorpusに該当ケースがないため未適用。
     レポートのファイル名の生成時刻と連番の正規化は、公開結果のJSONに現れないため未使用(レポートの本文の比較を行わないため)。
 
     `zero_duration`は生成fixtureの`resultDigest`の比較だけに使う(既定は`False`で従来どおり`pop`する)。

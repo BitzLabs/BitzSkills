@@ -347,7 +347,47 @@ def measure_series(
     return Series(cold=cold, measured=measured)
 
 
-def build_case_result(case: dict, primary: Series, baseline: Series | None, comparable: bool) -> dict:
+def evaluate_regression(case_result: dict, baseline_case: dict | None, regression: dict | None) -> bool:
+    """benchmark-plan.json の回帰規則（相対超過かつ絶対ノイズ超過）を判定する。
+
+    ベースラインがない場合（初回測定等）は参考扱いとし、回帰不合格にしない。
+    """
+    if baseline_case is None or regression is None:
+        return False
+    metric = "derivedOverheadMs" if "derivedOverheadMs" in case_result else "medianWallMs"
+    if metric not in baseline_case:
+        return False
+    current = float(case_result[metric])
+    previous = float(baseline_case[metric])
+    delta = current - previous
+    relative_limit = float(regression["relativePercent"])
+    absolute_limit = float(regression["absoluteNoiseMs"])
+    relative_exceeded = (delta > 0.0) if previous <= 0.0 else ((delta / previous) * 100.0 > relative_limit)
+    absolute_exceeded = delta > absolute_limit
+    return relative_exceeded and absolute_exceeded
+
+
+def load_reference_baseline(environment_id: str, baseline_path: Path | None = None) -> dict[str, dict] | None:
+    """回帰比較用の受入済みベースラインを読み込み、`{case_id: case_dict}` を返す。"""
+    target = baseline_path
+    if target is None:
+        candidates = sorted((PERFORMANCE / "baselines" / environment_id).glob("*.json"))
+        if not candidates:
+            return None
+        target = candidates[-1]
+    data = load_json(target)
+    return {case["id"]: case for case in data.get("cases", [])}
+
+
+def build_case_result(
+    case: dict,
+    primary: Series,
+    baseline: Series | None,
+    comparable: bool,
+    *,
+    baseline_case: dict | None = None,
+    regression: dict | None = None,
+) -> dict:
     wall = [sample.wall_ms for sample in primary.measured]
     memory = [sample.peak_rss_bytes for sample in primary.measured]
     exit_codes = [sample.exit_code for sample in primary.measured]
@@ -375,6 +415,8 @@ def build_case_result(case: dict, primary: Series, baseline: Series | None, comp
         failed = failed or baseline.cold.exit_code != 0
         failed = failed or any(code != 0 for code in baseline_exit_codes)
         failed = failed or result["derivedOverheadMs"] > case["maxDerivedOverheadMs"]
+    if comparable and evaluate_regression(result, baseline_case, regression):
+        failed = True
     result["status"] = "failed" if failed else "passed" if comparable else "not_comparable"
     return result
 
@@ -431,8 +473,10 @@ def benchmark_cases(
     bitz: Path,
     work: Path,
     comparable: bool,
+    reference_cases: dict[str, dict] | None = None,
 ) -> list[dict]:
     results = []
+    regression = plan.get("regression")
     for case in plan["cases"]:
         case_root = work / f"case-{case['id']}"
         prepare_case_tree(dataset_roots[case["dataset"]], case_root,
@@ -449,7 +493,11 @@ def benchmark_cases(
                 work / f"environment-{case['id']}-baseline",
                 plan["warmupRuns"], plan["measuredRuns"],
             )
-        results.append(build_case_result(case, primary, baseline, comparable))
+        baseline_case = reference_cases.get(case["id"]) if reference_cases else None
+        results.append(build_case_result(
+            case, primary, baseline, comparable,
+            baseline_case=baseline_case, regression=regression,
+        ))
     return results
 
 
@@ -582,7 +630,7 @@ def probe() -> dict:
     }
 
 
-def run(output: Path) -> tuple[dict, int]:
+def run(output: Path, baseline_path: Path | None = None) -> tuple[dict, int]:
     if not clean(ROOT):
         raise BenchmarkError("性能測定はクリーンなコミット済みの作業ツリーから実行してください")
     head = git("rev-parse", "--verify", "HEAD")
@@ -597,6 +645,8 @@ def run(output: Path) -> tuple[dict, int]:
     executor = CgroupExecutor()
     isolation_probe(executor)
 
+    reference_cases = load_reference_baseline(manifest["environmentId"], baseline_path)
+
     with tempfile.TemporaryDirectory(prefix="bitz-performance-run-") as temporary:
         work = Path(temporary)
         checkout = work / "checkout"
@@ -606,6 +656,7 @@ def run(output: Path) -> tuple[dict, int]:
         cases = benchmark_cases(
             executor, plan, datasets, manifests, bitz, work,
             comparable=not mismatches,
+            reference_cases=reference_cases,
         )
         if not clean(checkout):
             raise BenchmarkError("新しいチェックアウトが測定後にクリーンではありません")
@@ -638,6 +689,7 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     commands.add_parser("probe", help="基準環境と隔離機能だけを検査する")
     execute = commands.add_parser("run", help="全性能ケースを逐次測定する")
     execute.add_argument("--output", required=True, type=Path)
+    execute.add_argument("--baseline", type=Path, default=None, help="回帰比較の基準とするベースラインJSON（省略時はbaselines配下の最新）")
     return parser.parse_args(argv)
 
 
@@ -647,7 +699,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "probe":
             print(json.dumps(probe(), ensure_ascii=False, sort_keys=True, indent=2))
             return 0
-        result, code = run(args.output)
+        result, code = run(args.output, baseline_path=args.baseline)
         print(json.dumps({
             "output": str(args.output),
             "coreCommit": result["coreCommit"],
