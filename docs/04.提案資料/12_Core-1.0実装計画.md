@@ -94,7 +94,7 @@ Step 0の完了はGate Aの必要条件だが、それだけではStep 1の開�
 
 状態は`Complete`である。入力の形状、対象外の機能、比較の方法、成功の基準を固定し、
 `uv run fixtures/validate_benchmarks.py`でスキーマを検証し、2回の生成が一致することを確認した。
-検証の記録は[Step 0-Pの検証結果](../../fixtures/Step-0-P検証記録.md)を参照する。
+検証の記録は[Step 0-Pの検証結果](../../fixtures/performance/Step-0-P検証記録.md)を参照する。
 
 入力、生成器、期待するハッシュ値、基準環境、測定のプロトコル、比較タスク、成功の基準は、Step 1を開始する前に固定する。
 Coreの実行結果は、対象の機能を実装した後に取得する。人による比較の結果は、
@@ -170,8 +170,8 @@ matrix §6.5「`context`とコンテキストのハッシュ値」と§6.6「`ve
 複合ワークスペースのgoldenの正規JSONとコンテキストのハッシュ値は`MULTI-002-01`が所有し、単一ワークスペースと同じく独立した2系統の参照計算でバイト単位で一致することを検証した。
 上限の境界の24件（`MULTI-020-*`、`MULTI-021-*`）は[ADR-048](../02.設計書/10_決定記録/ADR-048_適合fixtureの生成入力とGit構造の準備の処理を確定する.md)に従ってデータセットのマニフェストから入力を生成し、実寸の照合は`uv run fixtures/validate_scale.py`で行う。
 2026-09-18には、コミット済みのリポジトリを`git clone`した写しで監査と規模の検証を実行し、作業ツリーと同じ結果になることを[適合fixture検証記録](../../fixtures/conformance/適合fixture検証記録.md)へ記録した。
-監査のコマンドは、matrixのすべてのIDについて、入力と期待値の検証に成功したfixture群の検査があることを確かめる。ただし、監査自身が新しいチェックアウトで動いているかを判定できないため、新しいチェックアウトからのGate Aの全体の実行を、未完了の証拠として常に残す。
-Gate Aの判定は`uv run fixtures/certify_gate_a.py`で行う。このコマンドは、`HEAD`から独立したクローンを2つ作り、それぞれで監査を実行する（規模の検証は、ADR-076で認定の条件から外し、手動の検証とした）。1つ目のクローンは監査の自己試験を含むすべての検査を実行し、2つ目のクローンは自己試験を実行せず、2つのレポートは自己試験の項目を除いて比べる（[ADR-077](../02.設計書/10_決定記録/ADR-077_Gate-Aの2つのチェックアウトの比較から監査の自己試験を外す.md)）。両方の監査のエラーが0件、未完了の証拠が上記の1項目だけ、自己試験の状態が1つ目で`Passed`、2つ目で`NotRun`であり、自己試験の項目を除いた2つのレポートが一致すれば、`gateA: "Allowed"`を返す。比べるのは、JSONとして読んだレポートをキーの順序を揃えて書き出したものである（監査はキーの順序を揃えて出力するので、バイト列の比較と同じ差を検出する）。
+監査のコマンド（`uv run fixtures/validate_conformance.py`）は、matrixの全IDについて汎用データ駆動監査・独立オラクル・仕様文書整合が通ることを確かめ、全項目通過時に終了コード0を返す（[ADR-094](../02.設計書/10_決定記録/ADR-094_適合fixtureの監査基盤を汎用データ駆動へ再編し仕様文書の全文SHA-256固定を簡素化する.md)）。単体試験は`uv run fixtures/run_fixture_tests.py`に分離している。
+Gate Aの判定は`uv run fixtures/certify_gate_a.py`で行う。このコマンドは、`HEAD`から独立したクローンを2つ作り、双方で`validate_conformance.py`（終了コード0・エラー0件・2クローン間のレポート完全一致）と`run_fixture_tests.py`（終了コード0）が通れば`gateA: "Allowed"`を返す（規模の検証はADR-076で手動の検証とした）。
 2026-09-24に、コミット`cf2fa3d`へ実行して`Allowed`を得た。結果と実行環境は[適合fixture検証記録](../../fixtures/conformance/適合fixture検証記録.md)に記録した。
 Gitのシム、`uv`の環境、`bitz.compat`、`runner: package`の起動の規則は[ADR-046](../02.設計書/10_決定記録/ADR-046_適合harnessの検査対象・実行環境・ランナーを確定する.md)で確定したが、harnessの実行部はCoreの実装と合わせてGate Bで作る。
 
@@ -209,8 +209,7 @@ Coreは`plugins/bitz-core`、Core固有の試験は`tests/bitz-core/`へ置き�
 `uv run tests/bitz-core/certify_gate_b.py --step 1`を実行し、完了条件の34件がすべて通過した。
 結果と実行環境は[Gate B認定記録](../../tests/bitz-core/Gate-B認定記録.md)に記録した。
 
-- 適合harness: マニフェストの実行、共通の正規化器、副作用の比較、終了コードの判定。入口は`fixtures/run_conformance.py`とし、
-  期待する出力を返す偽のCoreで自己試験する。Gate Bの認定コマンド`tests/bitz-core/certify_gate_b.py`も作る
+- 適合harness: マニフェストの実行、共通の正規化器、副作用の比較、終了コードの判定。入口は`fixtures/run_conformance.py`とする（参照harnessの自己試験は[ADR-094](../02.設計書/10_決定記録/ADR-094_適合fixtureの監査基盤を汎用データ駆動へ再編し仕様文書の全文SHA-256固定を簡素化する.md)により`fixtures/tests/test_runner.py`へ一本化）。Gate Bの認定コマンド`tests/bitz-core/certify_gate_b.py`も作る
 - CLIの引数の解析、`--format`、終了コード0〜4、引数不正のときの標準エラー出力1行
 - 結果の形、診断のスキーマ、発生元、順序の規則、状態の集約
 - テキスト出力の要約行と診断の行

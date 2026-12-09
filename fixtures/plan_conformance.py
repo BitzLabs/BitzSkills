@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.12"
+# dependencies = []
+# ///
 """CIの適合試験matrixを作り、分割ごとの予測時間を表示する。"""
 import argparse
 import json

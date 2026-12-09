@@ -49,7 +49,7 @@ python3 fixtures/performance/scripts/generate_fixture.py fixtures/performance/da
   Linuxのプロセスの木構造全体のピークRSSの増分である。5回の値とその最大値を記録する。
 - 比較キーが異なる実行は`not_comparable`とする。観測データとして残してよいが、ゲートの合否には使わない。
 - 比較できる実行は、固定した経過時間とメモリの予算をすべて満たす場合だけ合格とする。回帰の比較は、最初に
-  受け入れたベースラインができるまでは参考とし、その後は10パーセントと絶対的な誤差の許容の両方を超えて悪化した指標を不合格とする。
+  受け入れたベースラインができるまでは参考とし、その後は `benchmark-plan.json` の `regression`（10 パーセントかつ 50 ミリ秒の絶対誤差許容の両方を超えて悪化）を `run_benchmarks.py` が不合格とする（`--baseline <path>` で基準ベースラインを明示可能。省略時は `baselines/<environment-id>/` の最新を参照する）。
 - 絶対上限の`limit ± 1`のfixtureは、適合と安全性の試験に属し、通常の200 MiBの性能ゲートには含めない。
 
 `verify`のオーバーヘッドは、同じ生成した木構造と5回の測定の手順を使った`median(verifyの経過時間) - median(何もしないcommandの経過時間)`
@@ -72,8 +72,7 @@ uv run fixtures/performance/run_benchmarks.py run --output /tmp/bitz-performance
 
 ## 4. 結果の所有
 
-受け入れたベースラインの結果は`fixtures/performance/baselines/<environment-id>/<core-commit>.json`に置く。実行できる
-Coreができるまで、ベースラインの結果は作らない。データセット、環境の比較キー、測定の規則、受け入れたベースラインを更新する場合は、
+受け入れたベースラインの結果は`fixtures/performance/baselines/<environment-id>/<core-commit>.json`に置く。データセット、環境の比較キー、測定の規則、受け入れたベースラインを更新する場合は、
 同じ変更でレビューを受ける。測定結果を黙って書き換えない。
 
 2026-09-28の初回のベースライン（Coreのコミット`4b3d95982e33bf77486068df57faf3111a1c1152`、v1のデータセット）は、
@@ -93,16 +92,16 @@ Nで割った値である。`edgeDensity`は有向の関係の件数Eを N × (N
 コンテキストの文書数とワークスペース数は、生成器が別に検査する。入力のバイト数は、Coreが最終的に提示するバイトの予算を
 証明しない。それはCoreの実装の後に測定する。
 
-CPython 3.11以上と`uv`がある新しいチェックアウトで、次を実行する。
+CPython 3.12以上と`uv`がある新しいチェックアウトで、次を実行する。
 
 ```text
 uv run fixtures/validate_benchmarks.py
 ```
 
-このスクリプトは、検証用の依存を固定し、入力のJSONとすべてのスキーマ（将来の結果のスキーマを含む）を検証し、参照を検査し、
+このスクリプトは、検証用の依存を固定し、入力のJSONとすべてのスキーマ（結果のスキーマを含む）を検証し、参照と`comparison/`の整合を検査し、
 各データセットを2回生成して件数、形状、ハッシュ値を比べ、壊した形状の期待値が拒否されることを確認する。
 初回はパッケージのダウンロードが必要である。依存がキャッシュされていれば、以後は`uv run --offline`でオフラインで実行できる。
-Coreができるまで測定結果を作らない。このコマンドはStep 0-Pを担い、将来のStep 0B全体の入口の1つになる。
+Step 0-P 当時の検証記録は [Step-0-P検証記録.md](Step-0-P検証記録.md) に残している。
 
 ## 6. 対象外
 

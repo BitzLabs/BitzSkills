@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.12"
+# dependencies = []
+# ///
 """決定論的なCore 1.0の性能fixtureの木構造を生成する。"""
 
 from __future__ import annotations

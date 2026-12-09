@@ -13,6 +13,6 @@ ADR-058により、実測は任意の研究として扱い、Core 1.0のGate C�
 `tasks/*.json`は`task.schema.json`、`protocol.json`は`protocol.schema.json`、`answer-key.json`は
 `answer-key.schema.json`、観測値は`result.schema.json`で検証する。
 
-リポジトリのルートで`uv run fixtures/validate_benchmarks.py`を実行すると、固定した入力とスキーマを、性能のデータセットとあわせて検証する。
-将来の観測値のスキーマは構造だけを検査し、参加者の結果はCoreができた後に集める。
+リポジトリのルートで`uv run fixtures/validate_benchmarks.py`を実行すると、固定した入力とスキーマおよび`taskId`・`answer-key.json`の整合を、性能のデータセットとあわせて検証する。
+観測値のスキーマ（`result.schema.json`）は構造を検査する固定資産として保持している（ADR-058 により実測は任意の研究扱い）。
 [性能fixtureの対象外](../performance/README.md#6-対象外)に挙げたCore 1.0の対象外の機能は、これらの比較タスクにも適用する。

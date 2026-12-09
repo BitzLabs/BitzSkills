@@ -84,7 +84,8 @@ evals/skills/        # スキルの評価の実行器、ケース、契約、結
 
 | 目的 | コマンド |
 |---|---|
-| 適合 fixture の監査 | `uv run fixtures/validate_conformance.py`（exit 1 と pending 1 件が正常） |
+| 適合 fixture の監査 | `uv run fixtures/validate_conformance.py`（`exit 0`、`pending: []` が正常。`--jobs N` で並列化可能） |
+| 適合 fixture 基盤の単体試験 | `uv run fixtures/run_fixture_tests.py`（`fixtures/tests/test_*.py` を一括実行） |
 | Core の適合試験 | `uv run fixtures/run_conformance.py --core plugins/bitz-core --step N` |
 | Core の単体試験 | `uv run --project plugins/bitz-core python tests/bitz-core/run_test_files.py tests/bitz-core/test_*.py` |
 | Gate A 認定 | `uv run fixtures/certify_gate_a.py`（clean tree 必須） |
@@ -115,6 +116,8 @@ evals/skills/        # スキルの評価の実行器、ケース、契約、結
   （WSL2、AMD Ryzen 9 9900X）で、`run_benchmarks.py probe`が`comparable`を返す場合だけ使う
 - 複合ワークスペースの規則や閉包の求め方を変えたら、性能のデータセットがその規則の下で`passed`になるかを基準環境で確かめる
   （ADR-073 の後に性能のデータセットが`failed`になり、ADR-089 で作り直した）
+- Gate C を最終集約する前に、実寸上限（生成 fixture 28 件）の監査（`uv run fixtures/validate_scale.py`）と
+  実行（`uv run fixtures/run_conformance.py --core plugins/bitz-core --suite scale`）を実施し結果を記録する（ADR-076 `Decision` 8）
 
 ## 使い捨ての検証
 
