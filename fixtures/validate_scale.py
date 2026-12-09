@@ -24,10 +24,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(ROOT / "fixtures"))
 
-from conformance import multi_crosscheck, multi_generator, multi_limit_fixtures  # noqa: E402
-from conformance import multi_single_verify_limit_fixtures as single_verify  # noqa: E402
-from conformance.harness import setup, tree_digest_bytes, write_generated  # noqa: E402
-from conformance.initial_fixtures import observe  # noqa: E402
+from conformance import multi_crosscheck, multi_generator, scale_audit  # noqa: E402
+from conformance.harness import observe, setup, tree_digest_bytes, write_generated  # noqa: E402
 
 FIXTURES = ROOT / "fixtures/conformance/multi"
 
@@ -46,7 +44,7 @@ def binding_digests(entries, sandbox):
     repository.mkdir()
     write_generated(entries, repository)
     digests = {}
-    for workspace, documents in multi_limit_fixtures.binding_documents(entries).items():
+    for workspace, documents in scale_audit.binding_documents(entries).items():
         workspace_id = "platform" if workspace == "." else workspace.rsplit("/", 1)[-1]
         for document in documents:
             target = f"{workspace_id}::{document['id']}"
@@ -56,16 +54,16 @@ def binding_digests(entries, sandbox):
 
 
 def expected_result(identifier, entries, sandbox):
-    dimension, _, crosses = multi_limit_fixtures.CASES[identifier]
+    dimension, _, crosses = scale_audit.CASES[identifier]
     if crosses:
-        return multi_limit_fixtures.blocked_result(identifier)
-    if dimension == multi_limit_fixtures.VERIFY_DIMENSION:
-        return multi_limit_fixtures.passed_binding_result(entries, binding_digests(entries, sandbox))
-    return multi_limit_fixtures.passed_check_result(multi_generator.workspace_counts(entries))
+        return scale_audit.blocked_result(identifier)
+    if dimension == scale_audit.VERIFY_DIMENSION:
+        return scale_audit.passed_binding_result(entries, binding_digests(entries, sandbox))
+    return scale_audit.passed_check_result(multi_generator.workspace_counts(entries))
 
 
 def validate_fixture(identifier):
-    dimension, value, crosses = multi_limit_fixtures.CASES[identifier]
+    dimension, value, crosses = scale_audit.CASES[identifier]
     fixture = FIXTURES / identifier
     manifest = json.loads((fixture / "manifest.json").read_text())
     dataset = json.loads((fixture / "dataset.json").read_text())
@@ -85,15 +83,15 @@ def validate_fixture(identifier):
     with tempfile.TemporaryDirectory(prefix="bitz-scale-") as temporary:
         sandbox = Path(temporary)
         result = expected_result(identifier, entries, sandbox)
-        if multi_limit_fixtures.canonical_digest(result) != manifest["expect"]["resultDigest"]:
+        if scale_audit.canonical_digest(result) != manifest["expect"]["resultDigest"]:
             errors.append("期待結果のハッシュ値がマニフェストと一致しません")
         if crosses:
             if result["status"] != "blocked" or result["workspaces"]:
                 errors.append("上限超過は部分結果を返しません")
-        elif dimension == multi_limit_fixtures.VERIFY_DIMENSION:
-            multi_limit_fixtures.check_binding_result(result, dataset)
+        elif dimension == scale_audit.VERIFY_DIMENSION:
+            scale_audit.check_binding_result(result, dataset)
         else:
-            multi_limit_fixtures.check_passed_result(result, dataset)
+            scale_audit.check_passed_result(result, dataset)
         states = []
         for run in range(2):
             run_sandbox = sandbox / f"run{run}"
@@ -101,7 +99,7 @@ def validate_fixture(identifier):
             states.append(observed_state(fixture, manifest, entries, run_sandbox))
         if states[0] != states[1]:
             errors.append("隔離した準備手順の結果が2回で一致しません")
-        state_digest = multi_limit_fixtures.canonical_digest(states[0])
+        state_digest = scale_audit.canonical_digest(states[0])
         if state_digest != effects["stateDigest"]:
             errors.append("副作用の`stateDigest`が期待値と一致しません")
     return {"fixtureId": identifier, "dimension": dimension, "value": value,
@@ -111,7 +109,7 @@ def validate_fixture(identifier):
 
 def validate_single_verify_fixture(identifier):
     """単独の`verify`の上限の群（`MULTI-041-*`）の1件を実寸で照合する。データセットのマニフェストの生成計画から木構造を作る。"""
-    case = single_verify.CASES[identifier]
+    case = scale_audit.SINGLE_VERIFY_CASES[identifier]
     fixture = FIXTURES / identifier
     manifest = json.loads((fixture / "manifest.json").read_text())
     dataset = json.loads((fixture / "dataset.json").read_text())
@@ -137,14 +135,14 @@ def validate_single_verify_fixture(identifier):
             repository = sandbox / "context"
             repository.mkdir()
             write_generated(entries, repository)
-            result = single_verify.expected_body(identifier, entries, repository)
-            if multi_limit_fixtures.canonical_digest(result) != manifest["expect"]["resultDigest"]:
+            result = scale_audit.single_verify_expected_body(identifier, entries, repository)
+            if scale_audit.canonical_digest(result) != manifest["expect"]["resultDigest"]:
                 errors.append("期待結果のハッシュ値がマニフェストと一致しません")
             if case["outcome"] == "blocked":
                 if result["status"] != "blocked" or result["targetResults"] or result["commands"]:
                     errors.append("上限超過は部分結果を返しません")
             else:
-                single_verify.check_passed_result(result, dataset)
+                scale_audit.check_single_verify_passed_result(result, dataset)
         states = []
         for run in range(2):
             run_sandbox = sandbox / f"run{run}"
@@ -152,7 +150,7 @@ def validate_single_verify_fixture(identifier):
             states.append(observed_state(fixture, manifest, entries, run_sandbox))
         if states[0] != states[1]:
             errors.append("隔離した準備手順の結果が2回で一致しません")
-        if multi_limit_fixtures.canonical_digest(states[0]) != effects["stateDigest"]:
+        if scale_audit.canonical_digest(states[0]) != effects["stateDigest"]:
             errors.append("副作用の`stateDigest`が期待値と一致しません")
     return {"fixtureId": identifier, "dimension": case["dimension"], "value": dataset["value"],
             "files": len(entries), "inputBytes": totals["inputBytes"],
@@ -165,8 +163,8 @@ def checked_single_verify_fixture(identifier):
         return validate_single_verify_fixture(identifier)
     except (OSError, ValueError, subprocess.SubprocessError) as error:
         message = str(error).split("\n")[0]
-        case = single_verify.CASES[identifier]
-        return {"fixtureId": identifier, "dimension": case["dimension"], "value": single_verify.dataset_value(identifier),
+        case = scale_audit.SINGLE_VERIFY_CASES[identifier]
+        return {"fixtureId": identifier, "dimension": case["dimension"], "value": scale_audit.single_verify_dataset_value(identifier),
                 "errors": [f"照合を完了できません（{type(error).__name__}: {message}）"]}
 
 
@@ -179,7 +177,7 @@ def checked_fixture(identifier):
     try:
         return validate_fixture(identifier)
     except (OSError, ValueError, subprocess.SubprocessError) as error:
-        dimension, value, _crosses = multi_limit_fixtures.CASES[identifier]
+        dimension, value, _crosses = scale_audit.CASES[identifier]
         message = str(error).split("\n")[0]
         return {"fixtureId": identifier, "dimension": dimension, "value": value,
                 "errors": [f"照合を完了できません（{type(error).__name__}: {message}）"]}
@@ -187,8 +185,8 @@ def checked_fixture(identifier):
 
 def main():
     start = time.monotonic()
-    results = [checked_fixture(identifier) for identifier in multi_limit_fixtures.CASES]
-    results += [checked_single_verify_fixture(identifier) for identifier in single_verify.CASES]
+    results = [checked_fixture(identifier) for identifier in scale_audit.CASES]
+    results += [checked_single_verify_fixture(identifier) for identifier in scale_audit.SINGLE_VERIFY_CASES]
     errors = [f"{entry['fixtureId']}: {message}" for entry in results for message in entry["errors"]]
     report = {
         "status": "Passed" if not errors else "Failed",

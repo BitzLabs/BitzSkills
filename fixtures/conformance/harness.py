@@ -369,3 +369,25 @@ def add_worktree(destination, path, source):
     shutil.rmtree(staging)
     git(destination, "worktree", "add", "--detach", relative, commit)
     return commit
+
+
+def observe(repository, external, *, use_git=True):
+    """リポジトリ（.git 除外）、Git の status/index、および外部ディレクトリ群のスナップショットを観測する。"""
+    git_state = (
+        {
+            "status": git(repository, "status", "--porcelain=v1", "--untracked-files=all").decode(),
+            "index": git(repository, "ls-files", "--stage").decode(),
+        }
+        if use_git
+        else None
+    )
+    return {
+        "repository": snapshot(repository),
+        "git": git_state,
+        **{name: snapshot(path) for name, path in external.items()},
+    }
+
+
+def compare_state(expected, observed):
+    """新しいファイル、変わったGitのインデックス、外部のキャッシュを正規化で消さない。"""
+    return [name for name in sorted(expected.keys() | observed.keys()) if expected.get(name) != observed.get(name)]
