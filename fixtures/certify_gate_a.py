@@ -1,36 +1,28 @@
 #!/usr/bin/env python3
 # /// script
-# requires-python = ">=3.11"
+# requires-python = ">=3.12"
 # dependencies = []
 # ///
-"""Gate Aの認定コマンド。コミット済みの`HEAD`から新しいチェックアウトを作り、Step 0Bの検証を照合する（Coreの公開操作は実行しない）。
+"""Gate A の認定コマンド（ADR-094）。
 
-実装計画 §3.1のGate A条件のうち「Coreの実行体へ依存しない1つのコマンドで、新しいチェックアウトから再実行でき、
-2回の結果が一致する」を判定する。validate_conformance.pyは自分が新しいチェックアウトで動いているかを判定できないため、
-その`pending`に残る1項目だけをこのコマンドで置き換える。
-実寸の生成を照合する規模の検証（`fixtures/validate_scale.py`）は、
-[ADR-076](../docs/02.設計書/10_決定記録/ADR-076_上限の値を設定で小さくできるようにし、実寸の上限の検証を手動にする.md)により
-手動で実行する検証であり、Gate Aの認定の条件にしない（ADR-048のDecision 3の部分改訂）。`uv run`で実行する。
-
-`HEAD`から独立したクローンを2つ作り、それぞれで監査を1回ずつ実行する。同じチェックアウトで2回実行すると、
-1回目が残したファイルが2回目の入力になり得るためである。作業ツリーにコミットされていない変更があれば実行しない。
+コミット済みの `HEAD` から独立したクローンを 2 つ作り、双方で
+`uv run fixtures/validate_conformance.py`（終了コード 0・エラー 0・レポート完全一致）および
+`uv run fixtures/run_fixture_tests.py`（終了コード 0）を検証する。
 """
+import argparse
 import hashlib
 import json
 from pathlib import Path
 import platform
 import shutil
 import subprocess
-import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 CERTIFIED = "full Gate A fresh-checkout repeatability"
 CHECKOUTS = 2
 CONFORMANCE = ["fixtures/validate_conformance.py"]
-# 2つ目のチェックアウトは監査の自己試験を実行しない。比較は自己試験の項目を除いて行う（ADR-077）。
-CONFORMANCE_WITHOUT_SELF_TESTS = [*CONFORMANCE, "--skip-self-tests"]
-SELF_TESTS = "audit_self_tests"
+FIXTURE_TESTS = ["fixtures/run_fixture_tests.py"]
 
 
 def git(*args, cwd=None):
@@ -38,7 +30,7 @@ def git(*args, cwd=None):
 
 
 def worktree_errors():
-    """作業ツリーが`HEAD`と同じであることを確かめる。未追跡のファイルも変更として数える。"""
+    """作業ツリーが `HEAD` と同じであることを確かめる。未追跡のファイルも変更として数える。"""
     status = git("status", "--porcelain", "--untracked-files=all")
     if status.returncode != 0:
         return [status.stderr.strip() or "`git status`が失敗しました"]
@@ -46,8 +38,10 @@ def worktree_errors():
 
 
 def checkout(commit, directory):
-    for args, cwd in ((("clone", "--quiet", "--no-checkout", str(ROOT), str(directory)), ROOT),
-                      (("checkout", "--quiet", "--detach", commit), directory)):
+    for args, cwd in (
+        (("clone", "--quiet", "--no-checkout", str(ROOT), str(directory)), ROOT),
+        (("checkout", "--quiet", "--detach", commit), directory),
+    ):
         completed = git(*args, cwd=cwd)
         if completed.returncode != 0:
             raise RuntimeError(completed.stderr.strip() or f"`git {args[0]}`が失敗しました")
@@ -59,20 +53,14 @@ def run(uv, script, cwd, timeout):
 
 
 def stderr_tail(result):
-    """レポートを読めなかった実行の原因を示すため、標準エラー出力の最後の空でない行を返す。"""
     lines = [line.strip() for line in (result.get("stderr") or b"").decode("utf-8", "replace").splitlines() if line.strip()]
     return f"（{lines[-1]}）" if lines else ""
 
 
-def judge(conformance):
-    """チェックアウトごとの監査の実行結果から、認定を妨げる理由を列挙する。空なら認定できる。
-
-    監査は、エラーのある検査がなく、未完了の証拠がこのコマンドの認定する1項目だけで、
-    全チェックアウトのレポートが、自己試験の項目を除いて一致することを求める。自己試験は1つ目のチェックアウトで
-    通過し、2つ目のチェックアウトでは実行していない（`NotRun`）ことを求める（ADR-077）。規模の検証の結果は求めない（ADR-076）。
-    """
+def judge(conformance, fixture_tests):
+    """独立 2 クローンでの監査レポート一致と単体試験通過を判定する。空なら認定できる。"""
     errors = []
-    if len(conformance) != CHECKOUTS:
+    if len(conformance) != CHECKOUTS or len(fixture_tests) != CHECKOUTS:
         return [f"チェックアウトは{CHECKOUTS}つ必要です"]
     compared = []
     for index, result in enumerate(conformance, 1):
@@ -80,22 +68,24 @@ def judge(conformance):
             report = json.loads(result["stdout"])
             failed = sorted(name for name, check in report["checks"].items() if check.get("errors"))
             pending = report["pending"]
-            self_tests = report["checks"].pop(SELF_TESTS)["status"]
+            status = report["status"]
         except (ValueError, KeyError, TypeError, AttributeError):
             errors.append(f"監査{index}: レポートの形式が不正です{stderr_tail(result)}")
             continue
-        expected = "Passed" if index == 1 else "NotRun"
-        if self_tests != expected:
-            errors.append(f"監査{index}: 自己試験の状態が{expected}ではありません（{self_tests}）")
         compared.append(json.dumps(report, ensure_ascii=False, sort_keys=True))
         if failed:
             errors.append(f"監査{index}: エラーのある検査があります（{', '.join(failed)}）")
-        if pending != [CERTIFIED]:
-            errors.append(f"監査{index}: このコマンドで認定できない未完了の証拠があります")
-        if result["exitCode"] != 1:
-            errors.append(f"監査{index}: 終了コードが1ではありません")
+        if pending:
+            errors.append(f"監査{index}: 未完了の証拠があります（{', '.join(pending)}）")
+        if status != "Passed":
+            errors.append(f"監査{index}: status が Passed ではありません（{status}）")
+        if result["exitCode"] != 0:
+            errors.append(f"監査{index}: 終了コードが0ではありません（{result['exitCode']}）")
     if len(compared) == CHECKOUTS and len(set(compared)) != 1:
-        errors.append("監査のレポートがチェックアウト間で一致しません（自己試験の項目を除く）")
+        errors.append("監査のレポートがチェックアウト間で一致しません")
+    for index, test_result in enumerate(fixture_tests, 1):
+        if test_result["exitCode"] != 0:
+            errors.append(f"単体試験{index}: 終了コードが0ではありません{stderr_tail(test_result)}")
     return errors
 
 
@@ -108,7 +98,9 @@ def sha256(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def main():
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Gate A の認定コマンド（独立 2 クローン再現性検証）。")
+    parser.parse_args(argv)
     uv = shutil.which("uv")
     errors = worktree_errors()
     if uv is None:
@@ -118,26 +110,26 @@ def main():
         errors.append("`HEAD`のコミットがありません")
     commit = head.stdout.strip() or None
     conformance = []
+    fixture_tests = []
     if not errors:
         try:
             with tempfile.TemporaryDirectory(prefix="bitz-gate-a-") as temporary:
                 for index in range(CHECKOUTS):
                     directory = Path(temporary) / f"checkout{index}"
                     checkout(commit, directory)
-                    # 監査はハングを止めるための上限で、合否の条件ではない。監査の自己試験が増え、遅い実行環境では
-                    # 1回が600秒に近づいたので、上限を1800秒にする（中の自己試験の上限は1200秒。CIのGate Aのジョブは全体で30分の上限を持つ）。
-                    script = CONFORMANCE if index == 0 else CONFORMANCE_WITHOUT_SELF_TESTS
-                    conformance.append(run(uv, script, directory, 1800))
+                    conformance.append(run(uv, CONFORMANCE, directory, 600))
+                    fixture_tests.append(run(uv, FIXTURE_TESTS, directory, 300))
         except (OSError, RuntimeError, subprocess.SubprocessError) as error:
             errors.append(str(error).split("\n")[0])
         else:
-            errors = judge(conformance)
+            errors = judge(conformance, fixture_tests)
     report = {
         "commit": commit,
         "gateA": "Allowed" if not errors else "Blocked",
         "certifies": CERTIFIED,
         "coreExecution": "Not run",
         "conformance": [{"exitCode": result["exitCode"], "reportSha256": sha256(result["stdout"])} for result in conformance],
+        "fixtureTests": [{"exitCode": result["exitCode"]} for result in fixture_tests],
         "environment": {
             "python": platform.python_version(),
             "implementation": platform.python_implementation(),

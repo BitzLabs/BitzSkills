@@ -18,8 +18,7 @@ import tempfile
 from jsonschema import Draft202012Validator, ValidationError
 
 from . import digest_reference, multi_generator, package_check
-from .harness import git, safe_path, setup, snapshot, tree_digest_bytes
-from .initial_fixtures import compare_state, observe
+from .harness import compare_state, git, observe, safe_path, setup, snapshot, tree_digest_bytes
 from .schemas import schema_path
 from .timing import timed_call
 

@@ -55,23 +55,7 @@ jobs:
           version: "0.11.28"
           python-version: "3.12"
       - name: validate_conformance.py
-        # 正常時は exit 1 で、pending は Gate A 認定だけが置き換える 1 項目になる。
-        # 判定は fixtures/certify_gate_a.py と同じ条件で行う。
-        run: |
-          set +e
-          uv run fixtures/validate_conformance.py > "$RUNNER_TEMP/audit.json"
-          code=$?
-          set -e
-          python3 - "$code" "$RUNNER_TEMP/audit.json" <<'EOF'
-          import json, sys
-          code = int(sys.argv[1])
-          report = json.load(open(sys.argv[2], encoding="utf-8"))
-          failed = sorted(name for name, check in report["checks"].items() if check.get("errors"))
-          pending = report["pending"]
-          print(json.dumps({"exitCode": code, "failed": failed, "pending": pending}, ensure_ascii=False, indent=2))
-          if failed or pending != ["full Gate A fresh-checkout repeatability"] or code != 1:
-              sys.exit("適合fixtureの監査が正常な状態ではありません")
-          EOF
+        run: uv run fixtures/validate_conformance.py > "$RUNNER_TEMP/audit.json"
 
   unit:
     name: Coreの単体試験
@@ -85,8 +69,8 @@ jobs:
           python-version: "3.12"
       - name: run_test_files.py
         run: uv run --project plugins/bitz-core python tests/bitz-core/run_test_files.py tests/bitz-core/test_*.py
-      - name: 適合harnessの計時・選択と比較の試験
-        run: uv run --with jsonschema==4.23.0 python -m unittest fixtures.conformance.test_runner fixtures.conformance.test_execution
+      - name: 適合・監査基盤の単体試験
+        run: uv run fixtures/run_fixture_tests.py
 
   bitz-sdd:
     name: bitz-sddの単体試験と受入れのfixture
