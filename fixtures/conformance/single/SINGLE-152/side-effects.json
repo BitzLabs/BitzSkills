@@ -1,48 +1,5 @@
 {
-  "schemaVersion": "1.0",
   "policy": "read-only",
-  "before": {
-    "repository": {
-      ".spec": {
-        "kind": "directory"
-      },
-      ".spec/requirements": {
-        "kind": "directory"
-      },
-      ".spec/requirements/REQ-001.md": {
-        "kind": "file",
-        "executable": false,
-        "sha256": "8b546f4fe4773d0fcc95490786d95f2a8800a86aa65298cb89f2fcd81ac26ae3"
-      }
-    },
-    "git": {
-      "status": "?? .spec/requirements/REQ-001.md\n",
-      "index": ""
-    },
-    "home": {},
-    "cache": {},
-    "temporary": {}
-  },
-  "after": {
-    "repository": {
-      ".spec": {
-        "kind": "directory"
-      },
-      ".spec/requirements": {
-        "kind": "directory"
-      },
-      ".spec/requirements/REQ-001.md": {
-        "kind": "file",
-        "executable": false,
-        "sha256": "8b546f4fe4773d0fcc95490786d95f2a8800a86aa65298cb89f2fcd81ac26ae3"
-      }
-    },
-    "git": {
-      "status": "?? .spec/requirements/REQ-001.md\n",
-      "index": ""
-    },
-    "home": {},
-    "cache": {},
-    "temporary": {}
-  }
+  "schemaVersion": "1.0",
+  "stateDigest": "sha256:4ef6c66a9d4f365689ddfcde313de4b440d1c825ae197dee6c430d04f946bcb2"
 }

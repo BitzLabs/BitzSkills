@@ -6,7 +6,7 @@ import struct
 
 def canonical_bytes(value):
     """JSON 値をキー昇順・空白なし・UTF-8（非 ASCII そのまま）の正規バイト列へ直列化する。"""
-    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8", "surrogatepass")
 
 
 def digest(raw):

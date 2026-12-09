@@ -108,8 +108,11 @@ class GenericAuditMutationTests(unittest.TestCase):
 
             se_path = dest / "side-effects.json"
             se = json.loads(se_path.read_text(encoding="utf-8"))
-            se["before"]["repository"][".spec/bitz.yaml"]["sha256"] = "0" * 64
-            se["after"] = copy.deepcopy(se["before"])
+            if "stateDigest" in se:
+                se["stateDigest"] = "sha256:" + "0" * 64
+            else:
+                se["before"]["repository"][".spec/bitz.yaml"]["sha256"] = "0" * 64
+                se["after"] = copy.deepcopy(se["before"])
             se_path.write_text(json.dumps(se), encoding="utf-8")
             with self.assertRaises(ValueError):
                 audit._validate_standard_fixture(dest, "single", self.validators)
