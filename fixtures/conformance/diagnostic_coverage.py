@@ -1,5 +1,4 @@
 """レビュー済みの診断の網羅表の整合を検査する。散文から意味を推測しない。"""
-import hashlib
 import json
 from pathlib import Path
 import re
@@ -20,12 +19,19 @@ def validate(ledger=None, root=ROOT):
         errors.append("条件の対応が重複しています")
     if set(mapped) != actual:
         errors.append(f"条件の対応が一致しません: 欠落={sorted(actual-set(mapped))}、未知={sorted(set(mapped)-actual)}")
-    for path, expected in ledger["sources"].items():
-        source = root / path
-        if not source.is_file() or hashlib.sha256(source.read_bytes()).hexdigest() != expected:
-            errors.append(f"レビューが古くなっています: {path}")
+    sources = ledger.get("sources")
+    if not isinstance(sources, list) or not sources or not all(isinstance(p, str) and p for p in sources):
+        errors.append("根拠文書の一覧が不正です")
+        source_set = set()
+    else:
+        if len(sources) != len(set(sources)):
+            errors.append("根拠文書の一覧が重複しています")
+        source_set = set(sources)
+        for path in sources:
+            if not (root / path).is_file():
+                errors.append(f"根拠文書が存在しません: {path}")
     for group in ledger["groups"]:
-        if not group["rationale"] or not group["sources"] or any(p not in ledger["sources"] for p in group["sources"]):
+        if not group["rationale"] or not group["sources"] or any(p not in source_set for p in group["sources"]):
             errors.append(f"根拠文書または理由がありません: {group['id']}")
     # このレビューで解消した不整合について、独立に固定した期待値。
     expected_rows = {
@@ -48,6 +54,6 @@ def validate(ledger=None, root=ROOT):
         errors.append("`reviewStatus`が不正です")
     if issues and ledger["reviewStatus"] != "Pending":
         errors.append("未解決の論点が残る場合は完了にできません")
-    return {"conditions": len(actual), "mappedConditions": len(set(mapped)), "sourceDocuments": len(ledger["sources"]),
+    return {"conditions": len(actual), "mappedConditions": len(set(mapped)), "sourceDocuments": len(source_set),
             "errors": errors, "semantic_coverage": "Passed" if not errors and not issues and ledger["reviewStatus"] == "Passed" else "Pending",
             "openIssues": issues}

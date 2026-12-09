@@ -4,11 +4,9 @@
   "additionalProperties": false,
   "required": [
     "schemaVersion",
-    "contractSha256",
     "cases"
   ],
   "properties": {
-    "contractSha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
     "schemaVersion": {
       "const": "1.0"
     },

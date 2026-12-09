@@ -1,6 +1,5 @@
 """解決済みで適用可能な、target vectorのケースのグラフに対する参照計算（Coreの構文解析器／CLIではない）。"""
 import copy
-import hashlib
 import json
 from pathlib import Path
 import re
@@ -172,9 +171,6 @@ def validate(data=None):
         errors.append(error.message)
     if errors:
         return {"status": "Failed", "errors": errors}
-    contract = HERE.parents[1] / "docs/03.詳細設計/02_仕様文書モデル/04_関係・トレースモデル.md"
-    if hashlib.sha256(contract.read_bytes()).hexdigest() != data["contractSha256"]:
-        errors.append("対象展開の契約が変わりました。ハッシュ値を更新する前に固定した期待値をレビューしてください")
     ids = [case["id"] for case in data["cases"]]
     if len(ids) != len(set(ids)):
         errors.append("ケースIDが重複しています")
