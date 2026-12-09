@@ -286,6 +286,33 @@ class PerformanceRunnerTests(unittest.TestCase):
         self.assertFalse(any(argv[:2] == ["git", "add"] and "--all" in argv
                              for argv in calls))
 
+    def test_regression_evaluation_requires_both_relative_and_absolute_excess(self):
+        rule = {"relativePercent": 10, "absoluteNoiseMs": 50}
+        baseline = {"medianWallMs": 200.0}
+        # 相対 10% 超 (+30ms = +15%) だが絶対 50ms 以下 -> 合格
+        self.assertFalse(run_benchmarks.evaluate_regression({"medianWallMs": 230.0}, baseline, rule))
+        # 絶対 50ms 超 (+60ms) だが相対 10% 以下 (1000 -> 1060 = +6%) -> 合格
+        self.assertFalse(run_benchmarks.evaluate_regression({"medianWallMs": 1060.0}, {"medianWallMs": 1000.0}, rule))
+        # 相対 10% 超 (+30%) かつ絶対 50ms 超 (+60ms) -> 回帰不合格
+        self.assertTrue(run_benchmarks.evaluate_regression({"medianWallMs": 260.0}, baseline, rule))
+        # ベースライン不在（初回測定） -> 参考扱い（不合格にしない）
+        self.assertFalse(run_benchmarks.evaluate_regression({"medianWallMs": 999.0}, None, rule))
+
+    def test_build_case_result_fails_when_comparable_and_regressed(self):
+        case = {"id": "c1", "maxMedianWallMs": 500, "maxPeakRssBytes": 1024}
+        primary = series(walls=(260.0,) * 5, memory=500, code=0)
+        rule = {"relativePercent": 10, "absoluteNoiseMs": 50}
+        regressed = run_benchmarks.build_case_result(
+            case, primary, None, comparable=True,
+            baseline_case={"medianWallMs": 200.0}, regression=rule,
+        )
+        self.assertEqual(regressed["status"], "failed")
+        within_noise = run_benchmarks.build_case_result(
+            case, primary, None, comparable=True,
+            baseline_case={"medianWallMs": 220.0}, regression=rule,
+        )
+        self.assertEqual(within_noise["status"], "passed")
+
 
 if __name__ == "__main__":
     unittest.main()
