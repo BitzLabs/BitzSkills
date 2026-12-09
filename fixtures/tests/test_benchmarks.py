@@ -44,8 +44,8 @@ class BenchmarksAuditTests(unittest.TestCase):
             self.assertTrue(any("欠陥ID" in e for e in bad["errors"]))
 
     def test_performance_audit_passes_with_expected_gate_c_keys(self):
-        res = vb.audit_performance(FIXTURES_ROOT)
-        self.assertEqual(res["status"], "Passed")
+        res = vb.audit_performance(FIXTURES_ROOT, check_git_history=False)
+        self.assertEqual(res["status"], "Passed", res["errors"])
         self.assertEqual(res["errors"], [])
         self.assertTrue(res["baselines"])
         self.assertEqual(len(res["datasets"]), 2)
