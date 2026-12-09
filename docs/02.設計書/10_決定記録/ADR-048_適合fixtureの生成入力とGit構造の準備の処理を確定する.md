@@ -99,6 +99,7 @@ relations:
 - `Decision`の4番目の項目の準備の入力に、[ADR-084](ADR-084_Gitの読取りの既知の問題を解消し、SHA-256のリポジトリに対応する.md)で`setup.objectFormat`を加えた。
 
 - `Decision`の4番目の項目の準備の入力`setup.materialize`に、[ADR-085](ADR-085_適合harnessでUTF-8でない名前とSHA-256のコミットIDを扱い、壊れたリビジョンの設定の診断の形を定める.md)で`toBytes`を加えた。
+- `Decision`の5番目の項目の`stateDigest`の対象範囲は、[ADR-094](ADR-094_適合fixtureの監査基盤を汎用データ駆動へ再編し仕様文書の全文SHA-256固定を簡素化する.md)で部分改訂した（通常fixtureの`read-only`および`explicit-report`へも`stateDigest`形式を拡張する）。
 
 ## Revision History
 
@@ -111,3 +112,4 @@ relations:
 | 2026-11-21 | Decision 4を部分改訂 | ADR-080 |
 | 2026-11-23 | 準備の入力を部分改訂 | ADR-084 |
 | 2026-11-28 | 準備の入力を部分改訂 | ADR-085 |
+| 2026-12-09 | Decision 5（`stateDigest`の対象範囲）を部分改訂 | ADR-094 |

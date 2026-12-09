@@ -43,7 +43,7 @@ Core実装の観測出力は、期待値の訂正、削除、緩和の根拠に�
 2. fixtureの変更とCore実装の変更を同じコミットに含めない。
 3. `uv run fixtures/validate_conformance.py`を通し、`uv run fixtures/certify_gate_a.py`でGate Aを再認定して、
    結果を適合fixture検証記録へ残す。
-4. 診断の網羅表（`fixtures/conformance/diagnostic-coverage.json`）の根拠文書が変わる場合は、網羅表を再度レビューする。
+4. 診断レジストリ（`05_診断レジストリ.md`）の条件や意味が変わる場合は、診断の網羅表（`fixtures/conformance/diagnostic-coverage.json`）を再度レビューして更新する（[ADR-094](../../02.設計書/10_決定記録/ADR-094_適合fixtureの監査基盤を汎用データ駆動へ再編し仕様文書の全文SHA-256固定を簡素化する.md)）。
 5. Gate Bが`Passed`になったStepの完了条件に含まれるfixtureを変更した場合は、そのStepのGate Bを判定し直す。
 
 ## 2. 配置

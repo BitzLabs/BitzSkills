@@ -1,7 +1,7 @@
 ---
 id: ADR-094
 title: 適合fixtureの監査基盤を汎用データ駆動へ再編し仕様文書の全文SHA-256固定を簡素化する
-status: proposed
+status: accepted
 relations:
   related:
     - ADR-048
@@ -34,7 +34,7 @@ Core 1.0 は 2026-12-07 に Gate C を通過し `v1.0.0` として公開され�
 
 ## Decision
 
-本 ADR は [ADR-052](ADR-052_Gate-Bの実行と認定の構成を確定する.md)、[ADR-062](ADR-062_Coreの出力文言の規範と適合fixtureの期待値の扱いを確定する.md)、および [ADR-077](ADR-077_Gate-Aの2つのチェックアウトの比較から監査の自己試験を外す.md)（さらに [提案39 §7](../../04.提案資料/39_適合fixture・検証基盤の再編設計.md#7-裁定事項利用者への確認項目) の 4 で案 1 を採択した場合は [ADR-048](ADR-048_適合fixtureの生成入力とGit構造の準備の処理を確定する.md)）の部分改訂（[ADR-033](ADR-033_部分改訂ADRの記録規約.md)）として、それぞれ ADR-052 の `Decision` 5、ADR-062 の `Decision` 3、および ADR-077 の `Decision` 2・3・4・5・6（案 1 採択時は ADR-048 の `Decision` 5）を次のとおり改める。ADR-052 の `Decision` 1〜4、ADR-062 の `Decision` 1・2・4、ADR-077 の `Decision` 1、ADR-048 の `Decision` 1〜4、ならびに ADR-049・050・051・056・057・058・059・069・076・088 の各決定は変更しない。
+本 ADR は [ADR-048](ADR-048_適合fixtureの生成入力とGit構造の準備の処理を確定する.md)、[ADR-052](ADR-052_Gate-Bの実行と認定の構成を確定する.md)、[ADR-062](ADR-062_Coreの出力文言の規範と適合fixtureの期待値の扱いを確定する.md)、および [ADR-077](ADR-077_Gate-Aの2つのチェックアウトの比較から監査の自己試験を外す.md) の部分改訂（[ADR-033](ADR-033_部分改訂ADRの記録規約.md)）として、それぞれ ADR-048 の `Decision` 5、ADR-052 の `Decision` 5、ADR-062 の `Decision` 3、および ADR-077 の `Decision` 2・3・4・5・6 を次のとおり改める。ADR-048 の `Decision` 1〜4、ADR-052 の `Decision` 1〜4、ADR-062 の `Decision` 1・2・4、ADR-077 の `Decision` 1、ならびに ADR-049・050・051・056・057・058・059・069・076・088 の各決定は変更しない。
 
 1. **群別監査 106 本の廃止と汎用データ駆動監査への再編**
    - コミット済みの 1,070 件の適合 fixture データ（`repo/`、`changes/`、`manifest.json`、`expected/*`、`side-effects.json`、`dataset.json`）を唯一の正本とし、106 本の `fixtures/conformance/*_fixtures.py` による Python リテラル二重記述を廃止する。
@@ -59,8 +59,8 @@ Core 1.0 は 2026-12-07 に Gate C を通過し `v1.0.0` として公開され�
 5. **出力文言変更時の手順整合（ADR-062 `Decision` 3 の改訂）**
    - Core の出力文言変更時は、106 本の群別生成器・回帰試験の代わりに「Core の文言、適合 fixture の期待値、影響するオラクル・単体試験、Core の単体試験」を同じ PR で更新し、Core の変更と fixture の変更は引き続き別コミットとする。表記規則 §3.5 準拠・管理者承認・レビュー記録・Gate A 再認定・Gate B 再判定の要件は変更しない。
 
-6. **副作用検証の強度維持と性能回帰比較の完全実装（`side-effects.json` 方式は §7 裁定で確定）**
-   - `side-effects.json` の軽量化を行う場合も、実行前後の状態一致検証および `explicit-report` 19 件の新規レポート検証の制約は一切緩めない（ADR-051 `Decision` 4 遵守）。具体的な方式（案 1: 全件 `stateDigest` 統一［ADR-048 `Decision` 5 部分改訂］／案 2: `after` 重複削除のみ／案 3: 現行維持）は[提案39 §7](../../04.提案資料/39_適合fixture・検証基盤の再編設計.md#7-裁定事項利用者への確認項目) の利用者裁定で確定し、`accepted` 化時に採択方式へ一本化する。
+6. **副作用検証の強度維持（`stateDigest` 統一：ADR-048 `Decision` 5 の改訂）と性能回帰比較の完全実装**
+   - `side-effects.json` は生成 fixture（28 件）だけでなく通常 fixture（1,042 件、`read-only` および `explicit-report` 19 件）も含め全 1,070 件を `stateDigest` 形式へ統一する。`runner.py` は `setup()` 直後のメモリ上スナップショット `before_obs` の正規 JSON SHA-256 を `stateDigest` と照合し、実行後は `before_obs` を基準として `read-only` の完全一致または `explicit-report` の新規レポート許容・既存パス不変を検証する（実行前後の制約を一切緩めない。ADR-051 `Decision` 4 遵守）。
    - `fixtures/performance/run_benchmarks.py` に `benchmark-plan.json` の既存 `regression` 規則に基づくベースライン回帰比較を実装し、`validate_benchmarks.py` の構造化エラー化・単体試験追加・`comparison/` 検証補完を行う（`tests/bitz-core/gate_c.py` の出力契約互換および ADR-049 の `tests → fixtures` 依存方向を遵守する）。
 
 ## Consequences
@@ -80,10 +80,11 @@ Core 1.0 は 2026-12-07 に Gate C を通過し `v1.0.0` として公開され�
 ## Notes
 
 - 現状の実測データ、106 本の機能分類、ターゲット構成、および 5 PR 移行計画の詳細は[提案39](../../04.提案資料/39_適合fixture・検証基盤の再編設計.md)を参照する。
-- 本 ADR が利用者の承認により `accepted` となった時点で、[提案39 §7](../../04.提案資料/39_適合fixture・検証基盤の再編設計.md#7-裁定事項利用者への確認項目) の裁定結果（特に `side-effects.json` の採択方式）へ本文を一本化したうえで、[ADR-033](ADR-033_部分改訂ADRの記録規約.md) に従い [ADR-052](ADR-052_Gate-Bの実行と認定の構成を確定する.md)・[ADR-062](ADR-062_Coreの出力文言の規範と適合fixtureの期待値の扱いを確定する.md)・[ADR-077](ADR-077_Gate-Aの2つのチェックアウトの比較から監査の自己試験を外す.md)（および案 1 採択時は [ADR-048](ADR-048_適合fixtureの生成入力とGit構造の準備の処理を確定する.md)）の `Notes` と `Revision History` へ部分改訂の 3 点記録を反映する。
+- 本 ADR は 2026-12-09 に利用者の承認を得て `accepted` とし、[ADR-033](ADR-033_部分改訂ADRの記録規約.md) に従い [ADR-048](ADR-048_適合fixtureの生成入力とGit構造の準備の処理を確定する.md)・[ADR-052](ADR-052_Gate-Bの実行と認定の構成を確定する.md)・[ADR-062](ADR-062_Coreの出力文言の規範と適合fixtureの期待値の扱いを確定する.md)・[ADR-077](ADR-077_Gate-Aの2つのチェックアウトの比較から監査の自己試験を外す.md) の `Notes` と `Revision History` へ部分改訂の 3 点記録を反映した。
 
 ## Revision History
 
 | Date | Summary | Reference |
 |---|---|---|
 | 2026-12-09 | 起票（`proposed`） | 提案39 |
+| 2026-12-09 | 利用者の承認により `accepted` へ変更（`side-effects.json` 案 1 へ一本化）、ADR-048・052・062・077 へ部分改訂の 3 点記録を反映 | 提案39 |
