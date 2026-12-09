@@ -93,7 +93,7 @@ def audit_comparison(root=ROOT):
     }
 
 
-def audit_performance(root=ROOT):
+def audit_performance(root=ROOT, *, check_git_history=True):
     """fixtures/performance/ のスキーマ・データセット・ベースライン・生成決定性を検証する。"""
     errors = []
     schemas = sorted(root.glob("performance/schemas/*.json"))
@@ -149,18 +149,19 @@ def audit_performance(root=ROOT):
             if path.stem != result["coreCommit"]:
                 raise ValueError(f"ファイル名と coreCommit が一致しません: {path}")
             commit = result["coreCommit"]
-            exists = subprocess.run(
-                ["git", "cat-file", "-e", f"{commit}^{{commit}}"],
-                cwd=root.parent, capture_output=True,
-            )
-            if exists.returncode != 0:
-                raise ValueError(f"ベースラインのコミットが存在しません: {commit}")
-            ancestor = subprocess.run(
-                ["git", "merge-base", "--is-ancestor", commit, "HEAD"],
-                cwd=root.parent, capture_output=True,
-            )
-            if ancestor.returncode != 0:
-                raise ValueError(f"ベースラインのコミットが`HEAD`の祖先ではありません: {commit}")
+            if check_git_history:
+                exists = subprocess.run(
+                    ["git", "cat-file", "-e", f"{commit}^{{commit}}"],
+                    cwd=root.parent, capture_output=True,
+                )
+                if exists.returncode != 0:
+                    raise ValueError(f"ベースラインのコミットが存在しません: {commit}")
+                ancestor = subprocess.run(
+                    ["git", "merge-base", "--is-ancestor", commit, "HEAD"],
+                    cwd=root.parent, capture_output=True,
+                )
+                if ancestor.returncode != 0:
+                    raise ValueError(f"ベースラインのコミットが`HEAD`の祖先ではありません: {commit}")
             summary = PERFORMANCE_RUNNER.validate_accepted_baseline(
                 result, plan, environment,
                 {identifier: read(p) for identifier, p in datasets.items()},
