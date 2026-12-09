@@ -15166,9 +15166,9 @@ class AuditTests(unittest.TestCase):
         bad_id = copy.deepcopy(data)
         bad_id["cases"][0]["graph"][0]["requires"] = ["REQ-999"]
         self.assertTrue(validate_targets(bad_id)["errors"])
-        stale = copy.deepcopy(data)
-        stale["contractSha256"] = "0" * 64
-        self.assertTrue(validate_targets(stale)["errors"])
+        extra = copy.deepcopy(data)
+        extra["contractSha256"] = "0" * 64
+        self.assertTrue(validate_targets(extra)["errors"])
         wrong_kind = copy.deepcopy(data)
         wrong_kind["cases"][0]["rootKind"] = "TASK"
         self.assertTrue(validate_targets(wrong_kind)["errors"])
@@ -15183,9 +15183,9 @@ class AuditTests(unittest.TestCase):
         unknown = copy.deepcopy(original)
         unknown["groups"][0]["conditionIds"].append("UNKNOWN-CONDITION")
         self.assertTrue(validate(unknown)["errors"])
-        stale = copy.deepcopy(original)
-        stale["sources"][next(iter(stale["sources"]))] = "0" * 64
-        self.assertTrue(validate(stale)["errors"])
+        missing_source = copy.deepcopy(original)
+        missing_source["sources"][0] = "docs/03.詳細設計/00_共通契約/99_存在しない仕様.md"
+        self.assertTrue(validate(missing_source)["errors"])
         false_pass = copy.deepcopy(original)
         false_pass["reviewStatus"] = "Passed"
         false_pass["openIssues"] = ["UNRESOLVED-CONDITION"]
