@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-STATUS-GATE-013",
+  "description": "段階の ID を変えた場合も、消えた段階と今の段階の TASK がどちらの版でも Q1 だけなら、知らせるだけで通過を止めない",
+  "covers": [
+    "PLAN-CHECK-CHANGED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "status",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work",
+      "delete": []
+    }
+  ]
+}

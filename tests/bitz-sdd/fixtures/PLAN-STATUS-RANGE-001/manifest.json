@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-STATUS-RANGE-001",
+  "description": "記録の古さは、今の版と記録のコミットの版の関係するパスの和集合で判定し、changes を狭めるか addresses を外しても古いままで、done にするか x-risk を足すだけ、ファイル名を変えるだけでは古くならない。記録のコミットの木に TASK の文書がちょうど1つない（ない、壊れている、2つある）なら unknown、壊れた持ち主の文書は無視する",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "status",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work",
+      "delete": [
+        ".spec/tasks/TASK-006-old.md",
+        ".spec/tasks/TASK-009-b.md"
+      ]
+    }
+  ]
+}

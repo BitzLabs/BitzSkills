@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-STATUS-GATE-042",
+  "description": "基準版で x-risk が語彙になかった TASK も、x-plan と x-phase が指す段階に属していたとみなすので、弱い段階へ移して Q2 に直せば exit の変更に当たり、通過できない",
+  "covers": [
+    "PLAN-CHECK-CHANGED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "status",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work",
+      "delete": []
+    }
+  ]
+}

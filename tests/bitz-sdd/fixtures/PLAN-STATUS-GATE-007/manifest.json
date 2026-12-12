@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-STATUS-GATE-007",
+  "description": "基準版で x-risk のなかった TASK に Q1 を足しても、基準版の帯が分からないので、exit の変更のある段階は通過できない",
+  "covers": [
+    "PLAN-CHECK-CHANGED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "status",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work",
+      "delete": []
+    }
+  ]
+}

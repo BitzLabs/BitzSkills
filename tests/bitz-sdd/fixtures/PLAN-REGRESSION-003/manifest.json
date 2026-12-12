@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-REGRESSION-003",
+  "description": "通過した段階の TASK の changes を狭めても記録は古いままなので PLAN-REGRESSION になり、TASK を done にするだけの変更ではならない",
+  "covers": [
+    "PLAN-REGRESSION"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work"
+    }
+  ]
+}

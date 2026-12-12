@@ -144,17 +144,32 @@ def check_plan_result(name: str, result: dict, exit_code: object, problems: list
     if result.get("operation") != "plan-status" or status != "passed":
         return
     phases = [p for p in result.get("phases") or [] if isinstance(p, dict)]
+    unknown_changes = {p.get("checkChanges") is None for p in phases}
+    if len(unknown_changes) > 1:
+        problems.append(f"{name}: checkChanges が一部の段階だけ null である（08 §8.1.1）")
+    core_failed = any(d.get("code") == "EXT-CORE-CHECK-FAILED" for d in result.get("diagnostics") or [] if isinstance(d, dict))
+    for phase in phases:
+        target = phase.get("passed") or phase.get("id") == current
+        if target and phase.get("checkChanges") is None and phase.get("exitChanged") is not None:
+            problems.append(f"{name}: 段階 {phase.get('id')} の checkChanges が null なのに exitChanged が null でない（08 §6.2、§8.1.1）")
+        if target and phase.get("exitChanged") is None and phase.get("checkChanges") is not None and not core_failed:
+            problems.append(f"{name}: 段階 {phase.get('id')} の exitChanged が、Core の文書を読めて基準版も使えるのに null である（08 §6.2）")
     first = next((p.get("id") for p in phases if p.get("passed") is False), None)
     if current != first:
         problems.append(f"{name}: currentPhase が、通過の記録のない最初の段階 {first!r} でない（08 §4）")
     for phase in phases:
         where = f"{name}: 段階 {phase.get('id')}"
         conditions = [c for c in phase.get("conditions") or [] if isinstance(c, dict)]
-        passable = all(c.get("result") == "passed" for c in conditions if c.get("blocking"))
-        if phase.get("passable") is not passable:
-            problems.append(f"{where}: passable が条件の結果から決まる {passable} でない（08 §4）")
-        if phase.get("exitChanged") and not phase.get("passed") and phase.get("id") != current:
-            problems.append(f"{where}: 今の段階でも通過の記録がある段階でもないのに exitChanged である（08 §6.2）")
+        met = all(c.get("result") == "passed" for c in conditions if c.get("blocking"))
+        changed = phase.get("exitChanged")
+        if phase.get("passable") and not met:
+            problems.append(f"{where}: 止める条件に passed でないものがあるのに passable である（08 §4 の1）")
+        if not phase.get("passable") and met and (phase.get("passed") or changed is False):
+            problems.append(f"{where}: 止める条件がすべて passed で、条件の変更の確認にも当たらないのに passable でない（08 §4）")
+        if phase.get("passable") and changed is None and not phase.get("passed"):
+            problems.append(f"{where}: exitChanged が null の、通過の記録がない段階が passable である（08 §4.1）")
+        if changed is not False and not phase.get("passed") and phase.get("id") != current:
+            problems.append(f"{where}: 今の段階でも通過の記録がある段階でもないのに exitChanged が false でない（08 §6.2、§8.1.1）")
         tasks = phase.get("tasks") or []
         if tasks != sorted(tasks, key=lambda t: (t.get("id", ""), t.get("path", ""))):
             problems.append(f"{where}: tasks が id、パスの順でない（08 §8.1.1）")

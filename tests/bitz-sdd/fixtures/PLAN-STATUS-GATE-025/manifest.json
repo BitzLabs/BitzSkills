@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-STATUS-GATE-025",
+  "description": "PLAN の ID だけを変え、exit が同じ（書き方の違いだけ）なら、exit の変更に当たらず通過できる",
+  "covers": [
+    "PLAN-CHECK-CHANGED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "status",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work",
+      "delete": [
+        ".spec/plans/PLAN-002.md"
+      ]
+    }
+  ]
+}

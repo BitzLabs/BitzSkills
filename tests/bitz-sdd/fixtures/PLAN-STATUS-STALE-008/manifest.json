@@ -1,0 +1,44 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-STATUS-STALE-008",
+  "description": "変えたパスが関係するパスの親でも当たりとし、シンボリックリンク lib の先を替えれば lib/core.py を changes に持つ TASK の記録は stale、ファイルをディレクトリに、ディレクトリをファイルに替えた場合も stale、リンクの先の変えていないディレクトリと名前が似たディレクトリは当たらない",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "status",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "symlinks": [
+        {
+          "path": "lib",
+          "target": "real1"
+        }
+      ],
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "delete": [
+        "lib",
+        "mod",
+        "pkg/sub/x.py"
+      ]
+    },
+    {
+      "overlay": "work",
+      "symlinks": [
+        {
+          "path": "lib",
+          "target": "real2"
+        }
+      ]
+    }
+  ]
+}

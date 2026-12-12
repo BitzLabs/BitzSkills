@@ -29,17 +29,7 @@
           {
             "kind": "verify",
             "blocking": true,
-            "result": "passed"
-          },
-          {
-            "kind": "verify",
-            "blocking": true,
             "result": "stale"
-          },
-          {
-            "kind": "verify",
-            "blocking": true,
-            "result": "passed"
           },
           {
             "kind": "verify",
@@ -54,7 +44,17 @@
           {
             "kind": "verify",
             "blocking": true,
-            "result": "passed"
+            "result": "stale"
+          },
+          {
+            "kind": "verify",
+            "blocking": true,
+            "result": "stale"
+          },
+          {
+            "kind": "verify",
+            "blocking": true,
+            "result": "stale"
           },
           {
             "kind": "verify",

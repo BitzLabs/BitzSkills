@@ -18,7 +18,7 @@
         "id": "P1",
         "title": "段階",
         "passed": false,
-        "passable": true,
+        "passable": false,
         "tasks": [
           {
             "id": "TASK-001",
@@ -31,7 +31,7 @@
           {
             "kind": "tasks",
             "blocking": true,
-            "result": "passed"
+            "result": "unknown"
           }
         ],
         "checkChanges": [],

@@ -32,8 +32,8 @@
             "result": "failed"
           }
         ],
-        "checkChanges": [],
-        "exitChanged": false
+        "checkChanges": null,
+        "exitChanged": null
       },
       {
         "id": "P2",
@@ -99,8 +99,8 @@
             "result": "unknown"
           }
         ],
-        "checkChanges": [],
-        "exitChanged": false
+        "checkChanges": null,
+        "exitChanged": null
       }
     ],
     "nextTasks": [],

@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-CHECK-CHANGED-012",
+  "description": "弱い段階へ移した TASK が TASK-EXT-INVALID でも PLAN-CHECK-CHANGED になる",
+  "covers": [
+    "PLAN-CHECK-CHANGED",
+    "TASK-EXT-INVALID"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work"
+    }
+  ]
+}

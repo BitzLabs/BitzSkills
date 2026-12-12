@@ -1,0 +1,302 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.7.0",
+    "operation": "plan-status",
+    "status": "passed",
+    "plan": {
+      "id": "PLAN-001",
+      "path": ".spec/plans/PLAN-001.md",
+      "status": "active"
+    },
+    "currentPhase": "P1",
+    "phases": [
+      {
+        "id": "P1",
+        "title": "段階",
+        "passed": false,
+        "passable": true,
+        "tasks": [
+          {
+            "id": "TASK-001",
+            "path": ".spec/tasks/TASK-001.md",
+            "status": "open",
+            "display": "未着手"
+          }
+        ],
+        "conditions": [
+          {
+            "kind": "quality",
+            "blocking": true,
+            "result": "passed"
+          }
+        ],
+        "checkChanges": [],
+        "exitChanged": false
+      },
+      {
+        "id": "P2",
+        "title": "段階",
+        "passed": false,
+        "passable": false,
+        "tasks": [
+          {
+            "id": "TASK-002",
+            "path": ".spec/tasks/TASK-002.md",
+            "status": "open",
+            "display": "未着手"
+          }
+        ],
+        "conditions": [
+          {
+            "kind": "quality",
+            "blocking": true,
+            "result": "unknown"
+          }
+        ],
+        "checkChanges": [],
+        "exitChanged": false
+      },
+      {
+        "id": "P3",
+        "title": "段階",
+        "passed": false,
+        "passable": false,
+        "tasks": [
+          {
+            "id": "TASK-003",
+            "path": ".spec/tasks/TASK-003.md",
+            "status": "open",
+            "display": "未着手"
+          }
+        ],
+        "conditions": [
+          {
+            "kind": "quality",
+            "blocking": true,
+            "result": "unknown"
+          }
+        ],
+        "checkChanges": [],
+        "exitChanged": false
+      },
+      {
+        "id": "P4",
+        "title": "段階",
+        "passed": false,
+        "passable": false,
+        "tasks": [
+          {
+            "id": "TASK-004",
+            "path": ".spec/tasks/TASK-004.md",
+            "status": "open",
+            "display": "未着手"
+          }
+        ],
+        "conditions": [
+          {
+            "kind": "quality",
+            "blocking": true,
+            "result": "unknown"
+          }
+        ],
+        "checkChanges": [],
+        "exitChanged": false
+      },
+      {
+        "id": "P5",
+        "title": "段階",
+        "passed": false,
+        "passable": false,
+        "tasks": [
+          {
+            "id": "TASK-005",
+            "path": ".spec/tasks/TASK-005.md",
+            "status": "open",
+            "display": "未着手"
+          }
+        ],
+        "conditions": [
+          {
+            "kind": "quality",
+            "blocking": true,
+            "result": "unknown"
+          }
+        ],
+        "checkChanges": [],
+        "exitChanged": false
+      },
+      {
+        "id": "P6",
+        "title": "段階",
+        "passed": false,
+        "passable": true,
+        "tasks": [
+          {
+            "id": "TASK-006",
+            "path": ".spec/tasks/TASK-006.md",
+            "status": "open",
+            "display": "未着手"
+          }
+        ],
+        "conditions": [
+          {
+            "kind": "quality",
+            "blocking": true,
+            "result": "passed"
+          }
+        ],
+        "checkChanges": [],
+        "exitChanged": false
+      },
+      {
+        "id": "P7",
+        "title": "段階",
+        "passed": false,
+        "passable": false,
+        "tasks": [
+          {
+            "id": "TASK-007",
+            "path": ".spec/tasks/TASK-007.md",
+            "status": "open",
+            "display": "未着手"
+          }
+        ],
+        "conditions": [
+          {
+            "kind": "quality",
+            "blocking": true,
+            "result": "unknown"
+          }
+        ],
+        "checkChanges": [],
+        "exitChanged": false
+      },
+      {
+        "id": "P8",
+        "title": "段階",
+        "passed": false,
+        "passable": false,
+        "tasks": [
+          {
+            "id": "TASK-008",
+            "path": ".spec/tasks/TASK-008.md",
+            "status": "open",
+            "display": "未着手"
+          }
+        ],
+        "conditions": [
+          {
+            "kind": "quality",
+            "blocking": true,
+            "result": "unknown"
+          }
+        ],
+        "checkChanges": [],
+        "exitChanged": false
+      },
+      {
+        "id": "P9",
+        "title": "段階",
+        "passed": false,
+        "passable": true,
+        "tasks": [
+          {
+            "id": "TASK-009",
+            "path": ".spec/tasks/TASK-009.md",
+            "status": "open",
+            "display": "未着手"
+          }
+        ],
+        "conditions": [
+          {
+            "kind": "quality",
+            "blocking": true,
+            "result": "passed"
+          }
+        ],
+        "checkChanges": [],
+        "exitChanged": false
+      },
+      {
+        "id": "P10",
+        "title": "段階",
+        "passed": false,
+        "passable": false,
+        "tasks": [
+          {
+            "id": "TASK-010",
+            "path": ".spec/tasks/TASK-010.md",
+            "status": "open",
+            "display": "未着手"
+          }
+        ],
+        "conditions": [
+          {
+            "kind": "quality",
+            "blocking": true,
+            "result": "unknown"
+          }
+        ],
+        "checkChanges": [],
+        "exitChanged": false
+      },
+      {
+        "id": "P11",
+        "title": "段階",
+        "passed": false,
+        "passable": false,
+        "tasks": [
+          {
+            "id": "TASK-011",
+            "path": ".spec/tasks/TASK-011.md",
+            "status": "open",
+            "display": "未着手"
+          }
+        ],
+        "conditions": [
+          {
+            "kind": "quality",
+            "blocking": true,
+            "result": "unknown"
+          }
+        ],
+        "checkChanges": [],
+        "exitChanged": false
+      },
+      {
+        "id": "P12",
+        "title": "段階",
+        "passed": false,
+        "passable": false,
+        "tasks": [
+          {
+            "id": "TASK-012",
+            "path": ".spec/tasks/TASK-012.md",
+            "status": "open",
+            "display": "未着手"
+          }
+        ],
+        "conditions": [
+          {
+            "kind": "quality",
+            "blocking": true,
+            "result": "failed"
+          }
+        ],
+        "checkChanges": [],
+        "exitChanged": false
+      }
+    ],
+    "nextTasks": [
+      {
+        "id": "TASK-001",
+        "path": ".spec/tasks/TASK-001.md"
+      }
+    ],
+    "diagnostics": []
+  }
+}

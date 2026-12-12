@@ -21,7 +21,7 @@
 - `HOME` を一時ディレクトリに変えても uv のキャッシュと Python を使い直せるよう、`UV_CACHE_DIR` と `UV_PYTHON_INSTALL_DIR` が未設定なら、`uv cache dir` と `uv python dir` の値を渡す（03 §3 の4）。
 - 段のコミットのメッセージは、段の配列の1始まりの番号で `step <番号>` とする（03 §3 の3）。`report --stale` の期待値の `lastCommit` は、この道具で段を行った作業ツリーで
   `git log -1 -- <パス>` が返すコミットの ID であり、作者と記録者と日時とメッセージを固定しているので、どの環境でも同じになる。
-- `validate_fixtures.py` は、03 §5 の1〜5に加えて、期待値が 01 §6.1 と §6.2（重大度、状態、並びとまとめ、行番号、終了コード）、02 §11 と 04 §8（items の並び、note と TASK のそれぞれの閾値、noteDays と taskDays）、06 §7（report --overdue の並び、passed の診断が空）、08 §4 と §8（今の段階、passable、並び、error の形）、01 §3 の版（0.7.0）と食い違わないことも確かめる。
+- `validate_fixtures.py` は、03 §5 の1〜5に加えて、期待値が 01 §6.1 と §6.2（重大度、状態、並びとまとめ、行番号、終了コード）、02 §11 と 04 §8（items の並び、note と TASK のそれぞれの閾値、noteDays と taskDays）、06 §7（report --overdue の並び、passed の診断が空）、08 §4、§4.1 と §8（今の段階、passable、null の範囲、並び、error の形）、01 §3 の版（0.7.0）と食い違わないことも確かめる。
   `result` のスキーマの検証では、比べない `message` に空の文字列を、plan status の `reasons` に空の配列を補う（スキーマはどちらも必須とするため。03 §5 の1）。
 
 ## covers の扱い
@@ -254,6 +254,11 @@
 | `PLAN-CHECK-CHANGED-005` | 解決できない --base では PLAN-CHECK-CHANGED を判定しない | `PLAN-CHECK-CHANGED`、`EXT-BASE-UNAVAILABLE`、`EXT-CORE-CHECK-FAILED` | 08 §7（基準版）、01 §9 |
 | `PLAN-CHECK-CHANGED-006` | Core の check が failed なら、TASK に当たる検査の変更は判定せず、exit の変更だけを PLAN-CHECK-CHANGED にする | `PLAN-CHECK-CHANGED`、`EXT-CORE-CHECK-FAILED` | 08 §7（Core の文書を読めない場合） |
 | `PLAN-CHECK-CHANGED-007` | ステージして作業ツリーで戻した検査の変更だけがある場合も、lint は PLAN-CHECK-CHANGED を返す | `PLAN-CHECK-CHANGED` | 08 §2.3、§6.2、§7、03 §2（stage） |
+| `PLAN-CHECK-CHANGED-008` | 段階の ID を変えるか、通過していない最後の段階を消せば PLAN-CHECK-CHANGED になり、段階を足すだけの PLAN、新しい PLAN、通過を記録しただけの PLAN はならない | `PLAN-CHECK-CHANGED` | 08 §6.2、§7 |
+| `PLAN-CHECK-CHANGED-009` | 承認済みの REQ の tests の付け替えで、基準版の試験だけを変えた場合も PLAN-CHECK-CHANGED になる | `PLAN-CHECK-CHANGED` | 08 §6.1、§7 |
+| `PLAN-CHECK-CHANGED-010` | TASK に当たる exit が変わった PLAN（ID を変えて弱めた PLAN、弱い今の段階へ移した PLAN）は PLAN-CHECK-CHANGED になり、exit が同じ段階へ移した PLAN、移した元の PLAN、後の段階へ移した PLAN、draft の PLAN はならない | `PLAN-CHECK-CHANGED` | 08 §6.2 の3、§7 |
+| `PLAN-CHECK-CHANGED-011` | Core の check が failed なら、TASK を弱い段階へ移しただけの PLAN は判定できないので PLAN-CHECK-CHANGED にせず、段階の ID が消えた PLAN だけを知らせる | `PLAN-CHECK-CHANGED`、`EXT-CORE-CHECK-FAILED` | 08 §6.2、§7（Core の文書を読めない場合） |
+| `PLAN-CHECK-CHANGED-012` | 弱い段階へ移した TASK が TASK-EXT-INVALID でも PLAN-CHECK-CHANGED になる | `PLAN-CHECK-CHANGED`、`TASK-EXT-INVALID` | 08 §2.1、§6.2 の3、§7 |
 | `PLAN-DONE-001` | status が done で通過の記録のない段階があれば PLAN-DONE になる | `PLAN-DONE` | 07 §7 |
 | `PLAN-DONE-002` | すべての段階に通過の記録（by の欠けを含む）がある done、通過していない段階のある active は PLAN-DONE にならない | `PLAN-DONE`、`PLAN-PASS-BY` | 07 §2、§7 |
 | `PLAN-EXIT-REF-001` | 通過の条件の参照先（tasks と verify の TASK、spec の Core の文書、phase の PLAN と段階）がなければ PLAN-EXIT-REF になる | `PLAN-EXIT-REF` | 07 §3.1、§7 |
@@ -272,6 +277,7 @@
 | `PLAN-PHASE-UNKNOWN-002` | x-phase が PLAN の段階にあるか、PLAN が値を使えなければ PLAN-PHASE-UNKNOWN にならない | `PLAN-PHASE-UNKNOWN`、`PLAN-SCHEMA` | 07 §7 |
 | `PLAN-REGRESSION-001` | active の PLAN の通過の記録がある段階の tasks、spec、verify（失敗と古い記録）、quality、phase の条件のどれかが failed か stale なら PLAN-REGRESSION（warning）になる | `PLAN-REGRESSION` | 08 §7、§5 |
 | `PLAN-REGRESSION-002` | active でない PLAN、通過の記録のない段階の failed、unknown だけの条件、check・lint・manual・review の条件、quality の (a)(b)(g)（lint の error と not_ready）は PLAN-REGRESSION にならない | `PLAN-REGRESSION` | 08 §7 |
+| `PLAN-REGRESSION-003` | 通過した段階の TASK の changes を狭めても記録は古いままなので PLAN-REGRESSION になり、TASK を done にするだけの変更ではならない | `PLAN-REGRESSION` | 08 §2.2、§7 |
 | `PLAN-RISK-001` | open で x-plan があり x-risk がない TASK は PLAN-RISK になる | `PLAN-RISK` | 07 §7 |
 | `PLAN-RISK-002` | done と cancelled の TASK、x-risk のある TASK は PLAN-RISK にならない（open の TASK だけに当てる） | `PLAN-RISK` | 07 §7（利用者の決定: open の TASK だけ） |
 | `PLAN-SCHEMA-001` | PLAN のフロントマターと段階の違反（phases の欠けと空、段階の ID の字句と重複、at の形と実在、commit と at の欠け、キー2つの条件、spec の種別と状態の組、各条件の値の誤り、空の exit）、H1 とファイル名の不一致は PLAN-SCHEMA で、H1 の不一致だけなら値を使える（段階の重複と at の実在の違反は値を使えない） | `PLAN-SCHEMA`、`PLAN-SERVES-MISSING` | 07 §2（値を使える PLAN）、§3、§3.1、§3.2、§3.3、plan-frontmatter.schema.json |
@@ -280,13 +286,59 @@
 | `PLAN-SERVES-MISSING-002` | serves の参照先が、読めない MS ファイルとして存在すれば PLAN-SERVES-MISSING にならない | `PLAN-SERVES-MISSING`、`EXT-YAML-INVALID` | 07 §2、§7 |
 | `PLAN-STATUS-CHECK-LINT-001` | Core の check が passed_with_warnings なら check: clean は passed、lint の診断が warning だけなら lint: clean は passed で、Q0 の quality も passed になる | — | 08 §5（check、lint）、§5.2（Q0） |
 | `PLAN-STATUS-CHECK-LINT-002` | lint に error の診断があれば lint: clean は failed で、Q0 の quality も failed になる（check: clean は passed のまま、状態は passed、終了コードは0） | — | 08 §1 の4、§5（lint）、§5.2（Q0） |
-| `PLAN-STATUS-CORE-FAILED-001` | Core の check が failed なら、段階の TASK はないものとし、TASK と Core の文書を使う条件は unknown、check と lint は failed、review は空の passed で、phase と manual は評価する（PLAN-REGRESSION は phase だけを見る） | `EXT-CORE-CHECK-FAILED`、`PLAN-REGRESSION` | 08 §2.1、§5、§7（Core の文書を読めない場合） |
-| `PLAN-STATUS-CORE-FAILED-002` | 解決できない --base では Core の check が JSON を返さないので check: clean は unknown、lint: clean は failed になる（状態は passed、終了コードは0） | `EXT-BASE-UNAVAILABLE`、`EXT-CORE-CHECK-FAILED`、`PLAN-REGRESSION` | 08 §1 の1、§2.1、§5（check）、01 §9 |
+| `PLAN-STATUS-CORE-FAILED-001` | Core の check が failed なら、段階の TASK はないものとし、TASK と Core の文書を使う条件は unknown、check と lint は failed、review は空の passed で、phase と manual は評価する（PLAN-REGRESSION は phase だけを見る）。exit の変更を判定できないので、今の段階と通過の記録がある段階の exitChanged は null になる | `EXT-CORE-CHECK-FAILED`、`PLAN-REGRESSION` | 08 §2.1、§5、§6.2、§7（Core の文書を読めない場合） |
+| `PLAN-STATUS-CORE-FAILED-002` | 解決できない --base では Core の check が JSON を返さないので check: clean は unknown、lint: clean は failed になり、checkChanges と、今の段階と通過の記録がある段階の exitChanged は null になる（状態は passed、終了コードは0） | `EXT-BASE-UNAVAILABLE`、`EXT-CORE-CHECK-FAILED`、`PLAN-REGRESSION` | 08 §1 の1、§2.1、§5（check）、§6.2、§8.1.1、01 §9 |
 | `PLAN-STATUS-DISPLAY-001` | open の TASK の表示は JOURNAL の最後の状態を持つ記録の状態で、JOURNAL がない・読めない・最後が訂正なら未着手、語彙にない値と状態のない記録は数えず、done は完了、cancelled は取りやめになる | — | 08 §8.3、04 §4.4 |
 | `PLAN-STATUS-EVIDENCE-001` | 証拠は、source が絶対パス・スキーム・NUL・ワークスペースの外・ない・ディレクトリ・シンボリックリンク（途中を含む）か、SHA-256 が違えば不足で failed、字句の上で畳んだパスと % や # を含む名前はそのまま読み、recommended の証拠は見ず、同じ evidenceId の required は1つとみなす | — | 08 §3.2（1〜4）、§5.2 の (e) |
 | `PLAN-STATUS-EVIDENCE-002` | 同じ evidenceId の項目に集まっているものがあれば passed、なければ古いものがあれば stale、なければ判定できないものがあれば unknown、すべて不足なら failed で、証拠の間はまとめの順でまとめる | — | 08 §3.2 の5、§5.2 の (e)、§5 |
-| `PLAN-STATUS-EXIT-001` | 基準版の同じ ID の PLAN（ファイル名が違ってもよい）の同じ ID の段階と exit が違えば、今の段階と通過の記録がある段階は exitChanged が true で、後の段階と基準版にない段階は false になる | `PLAN-CHECK-CHANGED` | 08 §6.2（exit の変更）、§8.1.1 |
+| `PLAN-STATUS-EXIT-001` | 基準版の同じ ID の PLAN（ファイル名が違ってもよい）の同じ ID の段階と exit が違えば、今の段階と通過の記録がある段階は exitChanged が true で、後の段階と基準版にない段階は false になる。通過の記録がない今の段階は、TASK がないので通過できない | `PLAN-CHECK-CHANGED` | 08 §4.1、§6.2（exit の変更）、§8.1.1 |
 | `PLAN-STATUS-EXIT-002` | 引用符、フローとブロックの書き方、マッピングのキーの順の違いと、題と通過の記録の変更は exit の変更でない | `PLAN-CHECK-CHANGED` | 08 §6.2（YAML を文字列として読んだ値として比べる） |
+| `PLAN-STATUS-GATE-001` | Q2 の TASK がある今の段階の exit を弱めれば、条件がすべて passed でも通過できない | `PLAN-CHECK-CHANGED` | 08 §4.1 |
+| `PLAN-STATUS-GATE-002` | どちらの版でも Q0 と Q1 の TASK だけの段階の exit の変更は、exitChanged と PLAN-CHECK-CHANGED で知らせるだけで、通過を止めない（この変更で足した Q1 の TASK と、ほかの段階の Q3 の TASK は妨げない） | `PLAN-CHECK-CHANGED` | 08 §4.1 |
+| `PLAN-STATUS-GATE-003` | exit を弱める変更の中で Q2 の TASK を段階から外しても、基準版ではその段階の TASK なので通過できない | `PLAN-CHECK-CHANGED` | 08 §4.1 |
+| `PLAN-STATUS-GATE-004` | exit を弱める変更の中で x-risk を Q2 から Q1 に下げても（x-risk-downgrade がそろっていても）、基準版の帯が Q2 なので通過できない | `PLAN-CHECK-CHANGED` | 08 §4.1 |
+| `PLAN-STATUS-GATE-005` | exit を弱める変更の中で x-risk を語彙にない値にすれば、段階に結び付けられない TASK として見るので通過できない | `PLAN-CHECK-CHANGED` | 08 §4.1 |
+| `PLAN-STATUS-GATE-006` | exit を弱める変更の中で x-risk を Q1 から Q2 に上げれば、今の版の帯が Q2 なので通過できない | `PLAN-CHECK-CHANGED` | 08 §4.1 |
+| `PLAN-STATUS-GATE-007` | 基準版で x-risk のなかった TASK に Q1 を足しても、基準版の帯が分からないので、exit の変更のある段階は通過できない | `PLAN-CHECK-CHANGED` | 08 §4.1 |
+| `PLAN-STATUS-GATE-008` | 基準版ではどの段階にも属さず Q2 だった TASK を、Q1 に下げて段階に入れても、基準版の値を見るので通過できない | `PLAN-CHECK-CHANGED` | 08 §4.1 |
+| `PLAN-STATUS-GATE-009` | 基準版で段階に結び付けられなかった Q2 の TASK（PLAN にない段階を指す）を段階から外しても、exit の変更のある段階は通過できない | `PLAN-CHECK-CHANGED` | 08 §4.1 |
+| `PLAN-STATUS-GATE-010` | exit を review だけに変えて止める条件をなくしても、Q2 の TASK がある段階は通過できない | `PLAN-CHECK-CHANGED` | 08 §4.1 |
+| `PLAN-STATUS-GATE-011` | もとから review だけの段階は、exit を変えていなければ、Q2 の TASK があっても通過できる | `PLAN-CHECK-CHANGED` | 08 §4 |
+| `PLAN-STATUS-GATE-012` | 段階の ID を P1 から P3 に変えて exit を弱めれば、基準版の段階が消えたので今の段階に exit の変更があるとし、Q2 の TASK があれば通過できない | `PLAN-CHECK-CHANGED` | 08 §4.1、§6.2（段階の ID） |
+| `PLAN-STATUS-GATE-013` | 段階の ID を変えた場合も、消えた段階と今の段階の TASK がどちらの版でも Q1 だけなら、知らせるだけで通過を止めない | `PLAN-CHECK-CHANGED` | 08 §4.1、§6.2（段階の ID） |
+| `PLAN-STATUS-GATE-014` | 消えた段階の Q2 の TASK を外し、新しい ID の段階に Q1 の TASK だけを置いても、消えた段階の分も合わせて見るので通過できない | `PLAN-CHECK-CHANGED` | 08 §4.1（消えた段階の分も合わせる）、§6.2 |
+| `PLAN-STATUS-GATE-015` | 通過していない最後の段階を消して今の段階がなくなれば、最後の段階に exit の変更があるとする（通過の記録がある段階なので passable は変わらない） | `PLAN-CHECK-CHANGED` | 08 §6.2（今の段階がない場合） |
+| `PLAN-STATUS-GATE-016` | 段階を足すだけ（前にも後にも）なら exit の変更でなく、足した今の段階は、条件が passed なら Q2 の TASK があっても通過できる | `PLAN-CHECK-CHANGED` | 08 §6.2（段階を足すだけでは当たらない） |
+| `PLAN-STATUS-GATE-017` | PLAN を作る最初の変更では、基準版にその PLAN がないので、Q2 の TASK がある段階も exit の変更に当たらず通過できる | `PLAN-CHECK-CHANGED` | 08 §6.2（基準版にその PLAN がない） |
+| `PLAN-STATUS-GATE-018` | 後の段階の exit を変えても、今の段階の Q2 の TASK の通過は止めない | `PLAN-CHECK-CHANGED` | 08 §6.2（対象外の段階） |
+| `PLAN-STATUS-GATE-019` | exit を変えずに Q2 の TASK を done にして通過の条件を満たす変更は通過できる | `PLAN-CHECK-CHANGED` | 08 §4.1 |
+| `PLAN-STATUS-GATE-020` | exit を強める変更でも、Q2 の TASK がある段階は人の確認が要り、条件が passed でも通過できない | `PLAN-CHECK-CHANGED` | 08 §4.1 |
+| `PLAN-STATUS-GATE-021` | 基準版を使えなければ、checkChanges はすべての段階で null、exitChanged は今の段階と通過の記録がある段階で null になり、止める条件がすべて passed の今の段階も通過できない（後の段階は false で、通過の記録がある段階は止めない） | `PLAN-CHECK-CHANGED`、`EXT-BASE-UNAVAILABLE` | 08 §4.1、§6.2、§7、§8.1.1 |
+| `PLAN-STATUS-GATE-022` | exit を弱める変更の中で、PLAN にない段階を指す Q2 の TASK を足せば、今の版の段階に結び付けられない TASK として見るので通過できない | `PLAN-CHECK-CHANGED` | 08 §2.1、§4.1 |
+| `PLAN-STATUS-GATE-023` | 足した TASK が PLAN にない段階を指していても、Q1 なら、例外のとおり知らせるだけで通過を止めない | `PLAN-CHECK-CHANGED` | 08 §2.1、§4.1 |
+| `PLAN-STATUS-GATE-024` | PLAN の ID を変えて（PLAN-002 を消し、TASK を PLAN-001 へ付け替える）exit を弱めれば、TASK に当たる exit が変わったので、Q2 の TASK がある段階は通過できない | `PLAN-CHECK-CHANGED` | 08 §4.1、§6.2 の3 |
+| `PLAN-STATUS-GATE-025` | PLAN の ID だけを変え、exit が同じ（書き方の違いだけ）なら、exit の変更に当たらず通過できる | `PLAN-CHECK-CHANGED` | 08 §4.1、§6.2 の3 |
+| `PLAN-STATUS-GATE-026` | Q2 の TASK を、もとからある別の PLAN の exit の弱い段階へ移せば、移した先の段階は通過できない | `PLAN-CHECK-CHANGED` | 08 §4.1、§6.2 の3 |
+| `PLAN-STATUS-GATE-027` | Q2 の TASK を、同じ PLAN の exit の弱い今の段階へ移せば、その段階は通過できない | `PLAN-CHECK-CHANGED` | 08 §4.1、§6.2 の3 |
+| `PLAN-STATUS-GATE-028` | Q2 の TASK を exit が同じ段階（同じ PLAN と別の PLAN）から移しても、exit の変更に当たらず通過できる | `PLAN-CHECK-CHANGED` | 08 §4.1、§6.2 の3 |
+| `PLAN-STATUS-GATE-029` | 基準版でどの段階にも属していなかった Q2 の TASK と、新しい Q2 の TASK を段階に入れても、exit の変更に当たらず通過できる | `PLAN-CHECK-CHANGED` | 08 §4.1、§6.2 の3 |
+| `PLAN-STATUS-GATE-030` | Q2 の TASK を今の段階から exit の弱い後の段階へ移しても、後の段階は対象でなく、今の段階の exit も変わらないので、exit の変更に当たらない | `PLAN-CHECK-CHANGED` | 08 §6.2（対象の段階でない段階） |
+| `PLAN-STATUS-GATE-031` | exit の弱い段階へ移した TASK がどちらの版でも Q1 なら、知らせるだけで通過を止めない | `PLAN-CHECK-CHANGED` | 08 §4.1、§6.2 の3 |
+| `PLAN-STATUS-GATE-032` | 通過の記録がある段階へ exit の違う段階から TASK を移せば、その段階の exitChanged で知らせる（通過の記録があるので passable は止めない） | `PLAN-CHECK-CHANGED` | 08 §4.1、§6.2 の3 |
+| `PLAN-STATUS-GATE-033` | Core の check が failed なら、Q0 と Q1 だけの例外を認めず、止める条件が phase だけで passed でも、exit の変更がある今の段階は通過できない | `PLAN-CHECK-CHANGED` | 08 §4.1（今の版の Core の文書を読めて）、§6.2 の1 |
+| `PLAN-STATUS-GATE-034` | Core の check が通れば、同じ変更は Q1 だけの例外に当たり通過できる | `PLAN-CHECK-CHANGED` | 08 §4.1 |
+| `PLAN-STATUS-GATE-035` | Core の check が failed なら、TASK に当たる exit が変わったかを判定できないので、exitChanged は null になり、止める条件が phase だけで passed でも今の段階は通過できない | `PLAN-CHECK-CHANGED` | 08 §4.1、§6.2（Core の文書を読めない場合） |
+| `PLAN-STATUS-GATE-036` | Core の check が通れば、同じ移動は exit の変更に当たり、Q2 の TASK があるので通過できない | `PLAN-CHECK-CHANGED` | 08 §4.1、§6.2 の3 |
+| `PLAN-STATUS-GATE-037` | TASK の移動元の基準版の PLAN が値を使えなければ、比べる exit がないので exit の変更に当たらない | `PLAN-CHECK-CHANGED` | 08 §6.2（基準版の PLAN） |
+| `PLAN-STATUS-GATE-038` | Q2 の TASK を同じ PLAN の exit の弱い今の段階へ移し、同時に x-risk を語彙にない値にしても、段階に結び付けられない TASK として exit の変更に当たり、通過できない | `PLAN-CHECK-CHANGED` | 08 §2.1、§4.1、§6.2 の3 |
+| `PLAN-STATUS-GATE-039` | PLAN の ID を変えて exit を弱め、TASK を付け替えて x-risk を語彙にない値にしても、exit の変更に当たり、通過できない | `PLAN-CHECK-CHANGED` | 08 §2.1、§4.1、§6.2 の3 |
+| `PLAN-STATUS-GATE-040` | 別の PLAN の弱い段階へ移した TASK の x-phase を消しても、すべての段階に unknown を加える TASK として見るので、今の段階は exit の変更に当たり、通過できない | `PLAN-CHECK-CHANGED` | 08 §2.1、§4.1、§6.2 の3 |
+| `PLAN-STATUS-GATE-041` | 移した TASK が TASK-EXT-INVALID でも、移動元の段階と exit が同じなら exit の変更に当たらない（誤りは TASK-EXT-INVALID で分かる） | `PLAN-CHECK-CHANGED` | 08 §2.1、§4.1、§6.2 の3 |
+| `PLAN-STATUS-GATE-042` | 基準版で x-risk が語彙になかった TASK も、x-plan と x-phase が指す段階に属していたとみなすので、弱い段階へ移して Q2 に直せば exit の変更に当たり、通過できない | `PLAN-CHECK-CHANGED` | 08 §6.2 の3（基準版で属していた） |
+| `PLAN-STATUS-GATE-043` | 基準版で x-phase がなかったか文字列でなかった TASK は、どの段階にも属していなかったので、段階に入れても exit の変更に当たらない | `PLAN-CHECK-CHANGED` | 08 §6.2 の3（基準版で属していた） |
+| `PLAN-STATUS-GATE-044` | Core の check が failed で1と2に当たらなければ、今の段階と通過の記録がある段階の exitChanged は null で、今の段階だけを止め、通過の記録がある段階は止めず、後の段階は false になる | `PLAN-CHECK-CHANGED` | 08 §4.1、§6.2（Core の文書を読めない場合）、§8.1.1 |
+| `PLAN-STATUS-GATE-045` | Core の check が failed でも、段階の ID が消えたことは判定できるので、今の段階の exitChanged は true で PLAN-CHECK-CHANGED になり、ほかの通過の記録がある段階は null になる | `PLAN-CHECK-CHANGED` | 08 §6.2 の2、§7（Core の文書を読めない場合） |
+| `PLAN-STATUS-GATE-046` | 基準版が空（コミットのないリポジトリ）なら、Core の check が failed でも exitChanged は false で、止める条件が phase だけで passed の段階は通過できる | `PLAN-CHECK-CHANGED` | 08 §6.2（基準版が空の場合） |
 | `PLAN-STATUS-HUMAN-001` | Q2 と Q3 で decision が not_ready か unknown、または検査の変更が当たれば、通過の記録のない段階では unknown、ある段階では passed になる（ready_with_conditions と Q1 の検査の変更は妨げない） | `PLAN-CHECK-CHANGED`、`PLAN-REGRESSION` | 08 §5.3、§6.2、§7 |
 | `PLAN-STATUS-MANUAL-001` | manual の条件は、その段階の通過の記録の manual に同じ文の項目があれば passed、文が違うか通過の記録がなければ unknown になる | — | 08 §4、§5（manual） |
 | `PLAN-STATUS-NEXT-001` | nextTasks は、今の段階の open の TASK のうち、requires の TASK がすべて done のもの（PLAN の外の TASK と、TASK でない参照は数え方が違う）を id の順に返し、先行が open か cancelled の TASK、ほかの段階の TASK、TASK-EXT-INVALID の TASK は入れない | — | 08 §4（今の段階）、§8.2 |
@@ -297,18 +349,33 @@
 | `PLAN-STATUS-PROTECT-003` | コミットのないリポジトリでは、基準版が空なので検査の変更はなく、記録の古さを判定できないので verify と証拠は unknown になる | `PLAN-CHECK-CHANGED` | 08 §2.3（求められない）、§5.1、§5.2、§6.2 |
 | `PLAN-STATUS-PROTECT-004` | ワークスペースがリポジトリのルートより下にあれば、リポジトリのルートの .github/workflows/ の変更は検査の変更にせず、ワークスペースの .github/workflows/ の変更だけを数える | `PLAN-CHECK-CHANGED` | 08 §6.1、§2.3 |
 | `PLAN-STATUS-PROTECT-005` | ステージだけした検査の変更と、ステージして作業ツリーで戻した検査の変更（中身の変更、消したファイル、加えたファイル。基準版と作業ツリーの差はない）を検出する | `PLAN-CHECK-CHANGED` | 08 §2.3（1と2の和集合）、§6.2、03 §2（stage） |
+| `PLAN-STATUS-PROTECT-006` | 承認済みの REQ と TECH の tests の path は、今の版と基準版のどちらかで保護されていれば保護し、付け替えた前の試験と後の試験、承認から戻した REQ の試験、新しく承認した REQ の試験の変更を検出する（どちらの版でも承認済みでない REQ の試験は当たらない） | `PLAN-CHECK-CHANGED` | 08 §6.1 |
+| `PLAN-STATUS-PROTECT-007` | 設定のファイルを消して protectedChecks を外しても、基準版の設定の protectedChecks.paths と、設定のファイル自身の変更を検出する | `PLAN-CHECK-CHANGED` | 08 §6.1（今の版か基準版の設定） |
+| `PLAN-STATUS-PROTECT-008` | 基準版の設定がスキーマに合わなければ、基準版の分はないものとし、今の設定の protectedChecks.paths だけを足す | `PLAN-CHECK-CHANGED` | 08 §6.1（基準版の設定が壊れている場合） |
+| `PLAN-STATUS-PROTECT-009` | .spec/extensions がシンボリックリンクで、その先を替えれば、.spec/extensions 自身の変更を検査の変更とする | `PLAN-CHECK-CHANGED` | 08 §6.1（.spec/extensions 自身）、§2.4 |
+| `PLAN-STATUS-PROTECT-010` | 入れ子のワークスペースを後から置くか消しても、その中の保護するパスの変更は検査の変更として検出し、基準版からある入れ子のワークスペースの中の変更は検出しない | `PLAN-CHECK-CHANGED` | 08 §2.3（入れ子のワークスペース）、§6.2 |
 | `PLAN-STATUS-QUALITY-001` | quality は帯ごとの要素をまとめ、Q0 は check と lint、Q1 は verify も、Q2 と Q3 は品質計画・証拠・独立性・人の確認も見て、x-risk のない TASK、plan.json か review.json のない TASK は unknown、required の証拠が0件なら証拠は通り、independent が false なら failed になる | — | 08 §5.2、§5.3 |
 | `PLAN-STATUS-QUALITY-002` | quality は段階の TASK の結果をまとめの順でまとめ、TASK が0件なら unknown になる | — | 08 §5（まとめの順、対象が0件）、§5.2 |
+| `PLAN-STATUS-QUALITY-003` | 品質計画の planningStatus が proposed でないか、品質計画の risk.band かレビューの riskBand が null か TASK の x-risk より低ければ unknown、同じか高ければ通り、independent が false なら riskBand が null でも failed になる | — | 08 §5.2 の (d) と (f) |
+| `PLAN-STATUS-RANGE-001` | 記録の古さは、今の版と記録のコミットの版の関係するパスの和集合で判定し、changes を狭めるか addresses を外しても古いままで、done にするか x-risk を足すだけ、ファイル名を変えるだけでは古くならない。記録のコミットの木に TASK の文書がちょうど1つない（ない、壊れている、2つある）なら unknown、壊れた持ち主の文書は無視する | — | 08 §2.2（記録のコミットの版）、§3.1、§5.1 |
+| `PLAN-STATUS-RANGE-002` | changes が .spec/tasks/ を含む TASK のファイル名を変えても、今の位置と記録のコミットの木での位置の両方を当たりに数えないので、verify の記録は古くならない | — | 08 §2.2（T 自身の文書のパスは、C の木での位置も数えない） |
+| `PLAN-STATUS-RANGE-003` | 証拠の古さも、証拠のコミットの版の changes を含めて判定し、範囲を狭めた後でも狭める前のコミットの証拠は stale、そのコミットに TASK がなければ unknown、狭めた後のコミットの証拠は passed になる | — | 08 §2.2、§3.2 の5、§5.2 の (e) |
 | `PLAN-STATUS-REVIEW-001` | review の条件は常に passed で止めず、段階の TASK ごとに decision と resolved が false の指摘の件数を並べ、妥当な review.json（ない、キーの重複、スキーマに合わない）がなければ null と0にする | — | 08 §3、§4（review は影響しない）、§5（review）、§8.1.1 |
 | `PLAN-STATUS-SPEC-001` | spec の条件は、文書の状態が指定の値なら passed、違えば failed、文書がなければ unknown で、draft の PLAN も評価し、nextTasks は空にする | — | 08 §5（spec）、§8.2、§4 |
 | `PLAN-STATUS-STALE-001` | 記録のコミットから作業ツリーまでに、変更・削除・未追跡で変えたパスが TASK の changes に当たれば stale で、無視の設定のファイル、名前が途中まで同じパス（src/aut、lib と lib2）、大文字と小文字の違うパスは当たらない | — | 08 §2.2、§2.3（2と3）、§2.4、§3.1 |
 | `PLAN-STATUS-STALE-002` | コミットした変更、名前の変更の移動元と移動先、コミットした後に作業ツリーで戻した変更は stale で、後のコミットで元に戻した変更（記録のコミットとの差がない）と、変更の後のコミットの記録は古くない | — | 08 §2.3（1と2、--no-renames）、§3.1 |
 | `PLAN-STATUS-STALE-003` | .spec/plans と .spec/journal と記録の置き場の配下、TASK 自身の文書（changes が含む場合も）は古さに数えず、ほかの TASK の文書、拡張の設定、.spec/journals のような似た名前は数える | — | 08 §2.2（TASK 自身の文書）、§2.3（除くもの） |
-| `PLAN-STATUS-STALE-004` | 入れ子のワークスペース（記録のコミットの木か作業ツリーの d/.spec/bitz.yaml が通常のファイル。無視の設定のファイルを含む）の配下は古さに数えず、bitz.yaml がシンボリックリンクかディレクトリのもの、名前の前の部分だけが同じディレクトリ、.spec の配下の d は数える | — | 08 §2.3（入れ子のワークスペース） |
+| `PLAN-STATUS-STALE-004` | 記録のコミットの木と作業ツリーの両方で d/.spec/bitz.yaml が通常のファイルである入れ子のワークスペースの配下だけを古さに数えず、後から置いたもの（無視の設定のファイルを含む）、消したもの、シンボリックリンクかディレクトリのもの、名前の前の部分だけが同じディレクトリ、.spec の配下の d は数える | — | 08 §2.3（入れ子のワークスペース） |
 | `PLAN-STATUS-STALE-005` | addresses の持ち主の文書の implements、tests の path、文書そのものの変更は stale で、変えていない持ち主の文書と、requires だけで参照する文書の変更は古さに数えない | — | 08 §2.2（範囲の文書、関係するパス） |
 | `PLAN-STATUS-STALE-006` | ワークスペースがリポジトリのルートより下にあれば、変えたパスをワークスペースのルートからの相対に直し、外のパス（ルートの src/x.py、.github/workflows/、未追跡の top/）は古さに数えない | — | 08 §2.3 |
 | `PLAN-STATUS-STALE-007` | 記録の後にステージだけした変更と、ステージして作業ツリーで戻した変更（中身の変更、消したファイル、加えたファイル。記録のコミットと作業ツリーの差はない）は stale で、触れていないファイルは古くない | — | 08 §2.3（1と2の和集合）、§3.1、03 §2（stage） |
-| `PLAN-STATUS-TASKS-001` | tasks の条件は、段階の TASK がすべて done なら passed、open か cancelled があれば failed、0件なら unknown で、ids は文書のない TASK を unknown としてまとめの順でまとめる（TASK-EXT-INVALID の TASK は段階の TASK に入れない） | — | 08 §2.1、§5（まとめの順、tasks）、07 §5 |
+| `PLAN-STATUS-STALE-008` | 変えたパスが関係するパスの親でも当たりとし、シンボリックリンク lib の先を替えれば lib/core.py を changes に持つ TASK の記録は stale、ファイルをディレクトリに、ディレクトリをファイルに替えた場合も stale、リンクの先の変えていないディレクトリと名前が似たディレクトリは当たらない | — | 08 §2.4（重なり）、07 §6.1 |
+| `PLAN-STATUS-TASKS-001` | tasks の条件は、段階の TASK がすべて done なら passed、open か cancelled があれば failed、0件なら unknown で、ids は文書のない TASK を unknown としてまとめの順でまとめる（TASK-EXT-INVALID の TASK は段階の TASK に入れず、その段階の tasks: done に unknown を加える） | — | 08 §2.1、§5（まとめの順、tasks）、07 §5 |
+| `PLAN-STATUS-UNBOUND-001` | TASK-EXT-INVALID の TASK（cancelled を含む）の x-phase が PLAN の段階を指せば、その段階の tasks: done、verify、quality にだけ unknown を加え（failed はそのまま）、ids の条件とほかの段階には加えない | `TASK-EXT-INVALID` | 08 §2.1、§5（まとめの順） |
+| `PLAN-STATUS-UNBOUND-002` | x-phase が PLAN にない段階を指す（PLAN-PHASE-UNKNOWN の）TASKは、どの段階か分からないので、すべての段階の TASK をまとめる条件に unknown を加える（ids の条件は変えない） | `PLAN-PHASE-UNKNOWN` | 08 §2.1 |
+| `PLAN-STATUS-UNBOUND-003` | x-phase のない（TASK-EXT-INVALID の）TASKは、どの段階か分からないので、すべての段階の TASK をまとめる条件に unknown を加える（ids の条件は変えない） | `TASK-EXT-INVALID` | 08 §2.1 |
+| `PLAN-STATUS-UNBOUND-004` | x-phase が文字列でない（TASK-EXT-INVALID の）TASKは、どの段階か分からないので、すべての段階の TASK をまとめる条件に unknown を加える（ids の条件は変えない） | `TASK-EXT-INVALID` | 08 §2.1 |
+| `PLAN-STATUS-UNBOUND-005` | 別の PLAN を指す TASK、x-plan が文字列でないか字句の誤った TASK、x-phase だけの TASK の誤りは、この PLAN の条件に影響しない（lint の error は lint: clean で分かる） | — | 08 §2.1（x-plan の値がその PLAN の ID と等しい文字列）、README の既知の制限 |
 | `PLAN-STATUS-VERIFY-001` | verify の条件は、新しい記録に失敗が1件でもあれば failed、すべて通過なら passed、新しい記録がなく古い記録があれば stale、記録がない・dirty だけ・ないコミットだけなら unknown で、TASK の結果をまとめの順でまとめる | — | 08 §3.1、§5（verify）、§5.1 |
 | `PLAN-STATUS-VERIFY-002` | 妥当でない verify の記録（role、operation、ファイル名と subjectCommit、status、argv、キーの重複、BOM、シンボリックリンクのファイルと途中のディレクトリ、名前、rawResult、revision、スキーマの違反、JSON の誤り）は、ないものとして扱う | — | 08 §3、§3.1、core-observation.schema.json |
 | `PLAN-STATUS-VERIFY-003` | dirty の記録は、古くても、失敗でも、ないものとして扱い、dirty で古い記録だけなら unknown、dirty でない古い記録もあれば stale、新しい通過があれば passed になる | — | 08 §3.1、§5.1（受け付けない記録は、ないものとして扱う） |

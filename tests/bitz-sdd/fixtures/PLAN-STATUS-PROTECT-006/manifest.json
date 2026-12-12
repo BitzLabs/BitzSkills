@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-STATUS-PROTECT-006",
+  "description": "承認済みの REQ と TECH の tests の path は、今の版と基準版のどちらかで保護されていれば保護し、付け替えた前の試験と後の試験、承認から戻した REQ の試験、新しく承認した REQ の試験の変更を検出する（どちらの版でも承認済みでない REQ の試験は当たらない）",
+  "covers": [
+    "PLAN-CHECK-CHANGED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "status",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work"
+    }
+  ]
+}

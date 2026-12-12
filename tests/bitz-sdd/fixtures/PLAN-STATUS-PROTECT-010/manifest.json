@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-STATUS-PROTECT-010",
+  "description": "入れ子のワークスペースを後から置くか消しても、その中の保護するパスの変更は検査の変更として検出し、基準版からある入れ子のワークスペースの中の変更は検出しない",
+  "covers": [
+    "PLAN-CHECK-CHANGED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "status",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work",
+      "delete": [
+        "apps/n3/.spec/bitz.yaml"
+      ]
+    }
+  ]
+}

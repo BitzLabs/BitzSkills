@@ -4,7 +4,7 @@
   "advisory": true,
   "decision": "unknown",
   "subjectCommit": null,
-  "riskBand": "Q2",
+  "riskBand": "Q3",
   "riskAssessment": {
     "minimumBand": "Q2",
     "rationale": "公開契約に関わる"

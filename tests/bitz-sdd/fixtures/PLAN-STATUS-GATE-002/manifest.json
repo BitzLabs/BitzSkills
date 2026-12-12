@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-STATUS-GATE-002",
+  "description": "どちらの版でも Q0 と Q1 の TASK だけの段階の exit の変更は、exitChanged と PLAN-CHECK-CHANGED で知らせるだけで、通過を止めない（この変更で足した Q1 の TASK と、ほかの段階の Q3 の TASK は妨げない）",
+  "covers": [
+    "PLAN-CHECK-CHANGED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "status",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work",
+      "delete": []
+    }
+  ]
+}

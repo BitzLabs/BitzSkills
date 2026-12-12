@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-STATUS-UNBOUND-005",
+  "description": "別の PLAN を指す TASK、x-plan が文字列でないか字句の誤った TASK、x-phase だけの TASK の誤りは、この PLAN の条件に影響しない（lint の error は lint: clean で分かる）",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "status",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}
