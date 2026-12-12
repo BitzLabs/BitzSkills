@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-PLAN-UNAVAILABLE-003",
+  "description": "同じ ID の PLAN ファイルが2つあれば、片方だけが値を使えても、それぞれのファイルに EXT-PLAN-UNAVAILABLE を返す",
+  "covers": [
+    "EXT-PLAN-UNAVAILABLE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "status",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

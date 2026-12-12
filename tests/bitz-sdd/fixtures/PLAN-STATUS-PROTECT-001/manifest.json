@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-STATUS-PROTECT-001",
+  "description": "基準版から変えた、承認済みの REQ と TECH の tests の path、.spec/bitz.yaml、.spec/extensions/ の直下の *.yaml、.github/workflows/、protectedChecks.paths は検査の変更で、changes と重なる段階の TASK ごとに task、path の順に並べる（draft の REQ の試験、その下のディレクトリの yaml は当たらない。後の段階にも表示する）",
+  "covers": [
+    "PLAN-CHECK-CHANGED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "status",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work"
+    }
+  ]
+}

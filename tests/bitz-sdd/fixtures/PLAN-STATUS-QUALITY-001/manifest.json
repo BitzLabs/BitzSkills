@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-STATUS-QUALITY-001",
+  "description": "quality は帯ごとの要素をまとめ、Q0 は check と lint、Q1 は verify も、Q2 と Q3 は品質計画・証拠・独立性・人の確認も見て、x-risk のない TASK、plan.json か review.json のない TASK は unknown、required の証拠が0件なら証拠は通り、independent が false なら failed になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "status",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work"
+    }
+  ]
+}

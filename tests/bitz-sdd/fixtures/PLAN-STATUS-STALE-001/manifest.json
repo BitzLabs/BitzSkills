@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-STATUS-STALE-001",
+  "description": "記録のコミットから作業ツリーまでに、変更・削除・未追跡で変えたパスが TASK の changes に当たれば stale で、無視の設定のファイル、名前が途中まで同じパス（src/aut、lib と lib2）、大文字と小文字の違うパスは当たらない",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "status",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work",
+      "delete": [
+        "src/del.py"
+      ]
+    }
+  ]
+}

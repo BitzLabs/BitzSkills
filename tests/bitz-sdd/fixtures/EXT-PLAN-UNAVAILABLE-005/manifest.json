@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-PLAN-UNAVAILABLE-005",
+  "description": "plan next でも、ID の PLAN ファイルがなければ EXT-PLAN-UNAVAILABLE の error になる",
+  "covers": [
+    "EXT-PLAN-UNAVAILABLE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "next",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

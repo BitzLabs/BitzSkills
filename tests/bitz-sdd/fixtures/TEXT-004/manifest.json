@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "1.0",
+  "id": "TEXT-004",
+  "description": "plan status も --format を省けば text の形で、終了コード0になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "status",
+    "PLAN-001"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

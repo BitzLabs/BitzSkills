@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-PLAN-UNAVAILABLE-006",
+  "description": "H1 の不一致と PLAN-PASS-BY だけの PLAN は値を使えるので、EXT-PLAN-UNAVAILABLE にならず評価する",
+  "covers": [
+    "EXT-PLAN-UNAVAILABLE",
+    "PLAN-SCHEMA",
+    "PLAN-PASS-BY"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "status",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

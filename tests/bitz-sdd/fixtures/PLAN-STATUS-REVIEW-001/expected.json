@@ -1,0 +1,168 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.7.0",
+    "operation": "plan-status",
+    "status": "passed",
+    "plan": {
+      "id": "PLAN-001",
+      "path": ".spec/plans/PLAN-001.md",
+      "status": "active"
+    },
+    "currentPhase": "P1",
+    "phases": [
+      {
+        "id": "P1",
+        "title": "段階",
+        "passed": false,
+        "passable": true,
+        "tasks": [
+          {
+            "id": "TASK-001",
+            "path": ".spec/tasks/TASK-001.md",
+            "status": "open",
+            "display": "未着手"
+          },
+          {
+            "id": "TASK-002",
+            "path": ".spec/tasks/TASK-002.md",
+            "status": "open",
+            "display": "未着手"
+          },
+          {
+            "id": "TASK-003",
+            "path": ".spec/tasks/TASK-003.md",
+            "status": "open",
+            "display": "未着手"
+          },
+          {
+            "id": "TASK-004",
+            "path": ".spec/tasks/TASK-004.md",
+            "status": "open",
+            "display": "未着手"
+          },
+          {
+            "id": "TASK-005",
+            "path": ".spec/tasks/TASK-005.md",
+            "status": "open",
+            "display": "未着手"
+          }
+        ],
+        "conditions": [
+          {
+            "kind": "review",
+            "blocking": false,
+            "result": "passed",
+            "review": [
+              {
+                "task": "TASK-001",
+                "decision": "ready_with_conditions",
+                "unresolvedFindings": 2
+              },
+              {
+                "task": "TASK-002",
+                "decision": "not_ready",
+                "unresolvedFindings": 0
+              },
+              {
+                "task": "TASK-003",
+                "decision": null,
+                "unresolvedFindings": 0
+              },
+              {
+                "task": "TASK-004",
+                "decision": null,
+                "unresolvedFindings": 0
+              },
+              {
+                "task": "TASK-005",
+                "decision": null,
+                "unresolvedFindings": 0
+              }
+            ]
+          }
+        ],
+        "checkChanges": [],
+        "exitChanged": false
+      },
+      {
+        "id": "P2",
+        "title": "段階",
+        "passed": false,
+        "passable": true,
+        "tasks": [],
+        "conditions": [
+          {
+            "kind": "review",
+            "blocking": false,
+            "result": "passed",
+            "review": []
+          }
+        ],
+        "checkChanges": [],
+        "exitChanged": false
+      },
+      {
+        "id": "P3",
+        "title": "段階",
+        "passed": false,
+        "passable": false,
+        "tasks": [
+          {
+            "id": "TASK-006",
+            "path": ".spec/tasks/TASK-006.md",
+            "status": "open",
+            "display": "未着手"
+          }
+        ],
+        "conditions": [
+          {
+            "kind": "tasks",
+            "blocking": true,
+            "result": "failed"
+          },
+          {
+            "kind": "review",
+            "blocking": false,
+            "result": "passed",
+            "review": [
+              {
+                "task": "TASK-006",
+                "decision": "unknown",
+                "unresolvedFindings": 1
+              }
+            ]
+          }
+        ],
+        "checkChanges": [],
+        "exitChanged": false
+      }
+    ],
+    "nextTasks": [
+      {
+        "id": "TASK-001",
+        "path": ".spec/tasks/TASK-001.md"
+      },
+      {
+        "id": "TASK-002",
+        "path": ".spec/tasks/TASK-002.md"
+      },
+      {
+        "id": "TASK-003",
+        "path": ".spec/tasks/TASK-003.md"
+      },
+      {
+        "id": "TASK-004",
+        "path": ".spec/tasks/TASK-004.md"
+      },
+      {
+        "id": "TASK-005",
+        "path": ".spec/tasks/TASK-005.md"
+      }
+    ],
+    "diagnostics": []
+  }
+}

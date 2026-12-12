@@ -1,0 +1,4 @@
+schemaVersion: "1.0"
+protectedChecks:
+  paths: [pyproject.toml, tests/fixtures/]
+# 注記

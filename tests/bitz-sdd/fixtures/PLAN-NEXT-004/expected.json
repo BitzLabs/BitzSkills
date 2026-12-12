@@ -1,0 +1,19 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.7.0",
+    "operation": "plan-next",
+    "status": "passed",
+    "plan": {
+      "id": "PLAN-001",
+      "path": ".spec/plans/PLAN-001-x.md",
+      "status": "cancelled"
+    },
+    "currentPhase": "P1",
+    "nextTasks": [],
+    "diagnostics": []
+  }
+}

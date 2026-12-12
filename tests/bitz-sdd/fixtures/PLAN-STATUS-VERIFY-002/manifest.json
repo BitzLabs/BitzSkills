@@ -1,0 +1,43 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-STATUS-VERIFY-002",
+  "description": "妥当でない verify の記録（role、operation、ファイル名と subjectCommit、status、argv、キーの重複、BOM、シンボリックリンクのファイルと途中のディレクトリ、名前、rawResult、revision、スキーマの違反、JSON の誤り）は、ないものとして扱う",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "status",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "second",
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    },
+    {
+      "overlay": "work",
+      "symlinks": [
+        {
+          "path": ".spec/extensions/bitz-sdd/TASK-009/observations/verify-{{commit:1}}.json",
+          "target": "../../../../../records/nine.json"
+        },
+        {
+          "path": ".spec/extensions/bitz-sdd/TASK-015",
+          "target": "../../../records/t15"
+        },
+        {
+          "path": ".spec/extensions/bitz-sdd/TASK-019/observations",
+          "target": "../../../../records/t19"
+        }
+      ]
+    }
+  ]
+}

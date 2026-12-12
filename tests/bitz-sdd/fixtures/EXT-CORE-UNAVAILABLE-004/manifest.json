@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-CORE-UNAVAILABLE-004",
+  "description": "plan next で Core を起動できなければ、EXT-CORE-UNAVAILABLE の error になる",
+  "covers": [
+    "EXT-CORE-UNAVAILABLE"
+  ],
+  "git": true,
+  "core": "unavailable",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "next",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

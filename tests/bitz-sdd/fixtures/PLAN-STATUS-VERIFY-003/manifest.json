@@ -1,0 +1,33 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-STATUS-VERIFY-003",
+  "description": "dirty の記録は、古くても、失敗でも、ないものとして扱い、dirty で古い記録だけなら unknown、dirty でない古い記録もあれば stale、新しい通過があれば passed になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "status",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "second",
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    },
+    {
+      "overlay": "third",
+      "commitDate": "2026-01-03T00:00:00+00:00"
+    },
+    {
+      "overlay": "work"
+    }
+  ]
+}

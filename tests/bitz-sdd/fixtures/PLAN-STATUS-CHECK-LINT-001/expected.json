@@ -1,0 +1,72 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.7.0",
+    "operation": "plan-status",
+    "status": "passed",
+    "plan": {
+      "id": "PLAN-001",
+      "path": ".spec/plans/PLAN-001.md",
+      "status": "active"
+    },
+    "currentPhase": "P1",
+    "phases": [
+      {
+        "id": "P1",
+        "title": "段階",
+        "passed": false,
+        "passable": true,
+        "tasks": [],
+        "conditions": [
+          {
+            "kind": "check",
+            "blocking": true,
+            "result": "passed"
+          },
+          {
+            "kind": "lint",
+            "blocking": true,
+            "result": "passed"
+          }
+        ],
+        "checkChanges": [],
+        "exitChanged": false
+      },
+      {
+        "id": "P2",
+        "title": "段階",
+        "passed": false,
+        "passable": true,
+        "tasks": [
+          {
+            "id": "TASK-001",
+            "path": ".spec/tasks/TASK-001.md",
+            "status": "open",
+            "display": "未着手"
+          }
+        ],
+        "conditions": [
+          {
+            "kind": "quality",
+            "blocking": true,
+            "result": "passed"
+          }
+        ],
+        "checkChanges": [],
+        "exitChanged": false
+      }
+    ],
+    "nextTasks": [],
+    "diagnostics": [
+      {
+        "code": "EXT-RELATED-MISSING",
+        "severity": "warning",
+        "path": ".spec/notes/NOTE-001.md",
+        "line": null
+      }
+    ]
+  }
+}

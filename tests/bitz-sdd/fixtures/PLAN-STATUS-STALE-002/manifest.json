@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-STATUS-STALE-002",
+  "description": "コミットした変更、名前の変更の移動元と移動先、コミットした後に作業ツリーで戻した変更は stale で、後のコミットで元に戻した変更（記録のコミットとの差がない）と、変更の後のコミットの記録は古くない",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "status",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "second",
+      "delete": [
+        "docs/old.md"
+      ],
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    },
+    {
+      "overlay": "third",
+      "commitDate": "2026-01-03T00:00:00+00:00"
+    },
+    {
+      "overlay": "work"
+    }
+  ]
+}

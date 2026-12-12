@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-SCHEMA-012",
+  "description": "protectedChecks.paths が空の配列の設定は EXT-SCHEMA で、既定の空の値を使う（pyproject.toml の変更は検査の変更にならない）",
+  "covers": [
+    "EXT-SCHEMA",
+    "PLAN-CHECK-CHANGED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work"
+    }
+  ]
+}

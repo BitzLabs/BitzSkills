@@ -1,0 +1,29 @@
+{
+  "exitCode": 3,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.7.0",
+    "operation": "plan-status",
+    "status": "error",
+    "plan": null,
+    "currentPhase": null,
+    "phases": [],
+    "nextTasks": [],
+    "diagnostics": [
+      {
+        "code": "EXT-PLAN-UNAVAILABLE",
+        "severity": "error",
+        "path": null,
+        "line": null
+      },
+      {
+        "code": "EXT-RELATED-MISSING",
+        "severity": "warning",
+        "path": ".spec/notes/NOTE-001.md",
+        "line": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-STATUS-STALE-007",
+  "description": "記録の後にステージだけした変更と、ステージして作業ツリーで戻した変更（中身の変更、消したファイル、加えたファイル。記録のコミットと作業ツリーの差はない）は stale で、触れていないファイルは古くない",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "status",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "staged",
+      "delete": [
+        "src/c.py"
+      ],
+      "stage": true
+    },
+    {
+      "overlay": "work",
+      "delete": [
+        "src/new/x.py"
+      ]
+    }
+  ]
+}

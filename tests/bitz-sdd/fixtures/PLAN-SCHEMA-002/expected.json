@@ -4,9 +4,16 @@
   "result": {
     "schemaVersion": "1.0",
     "tool": "bitz-sdd",
-    "toolVersion": "0.6.0",
+    "toolVersion": "0.7.0",
     "operation": "lint",
-    "status": "passed",
-    "diagnostics": []
+    "status": "passed_with_warnings",
+    "diagnostics": [
+      {
+        "code": "PLAN-REGRESSION",
+        "severity": "warning",
+        "path": ".spec/plans/PLAN-001.md",
+        "line": null
+      }
+    ]
   }
 }

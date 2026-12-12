@@ -1,0 +1,175 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.7.0",
+    "operation": "plan-status",
+    "status": "passed",
+    "plan": {
+      "id": "PLAN-001",
+      "path": ".spec/plans/PLAN-001.md",
+      "status": "active"
+    },
+    "currentPhase": "P1",
+    "phases": [
+      {
+        "id": "P1",
+        "title": "段階",
+        "passed": false,
+        "passable": true,
+        "tasks": [
+          {
+            "id": "TASK-001",
+            "path": ".spec/tasks/TASK-001.md",
+            "status": "open",
+            "display": "未着手"
+          },
+          {
+            "id": "TASK-002",
+            "path": ".spec/tasks/TASK-002.md",
+            "status": "open",
+            "display": "未着手"
+          },
+          {
+            "id": "TASK-003",
+            "path": ".spec/tasks/TASK-003.md",
+            "status": "open",
+            "display": "未着手"
+          },
+          {
+            "id": "TASK-004",
+            "path": ".spec/tasks/TASK-004.md",
+            "status": "open",
+            "display": "未着手"
+          },
+          {
+            "id": "TASK-005",
+            "path": ".spec/tasks/TASK-005.md",
+            "status": "open",
+            "display": "未着手"
+          },
+          {
+            "id": "TASK-006",
+            "path": ".spec/tasks/TASK-006.md",
+            "status": "open",
+            "display": "未着手"
+          }
+        ],
+        "conditions": [
+          {
+            "kind": "check",
+            "blocking": true,
+            "result": "passed"
+          }
+        ],
+        "checkChanges": [
+          {
+            "task": "TASK-001",
+            "path": "tests/fixtures/a.txt"
+          },
+          {
+            "task": "TASK-001",
+            "path": "tests/test_req.py"
+          },
+          {
+            "task": "TASK-001",
+            "path": "tests/test_tech.py"
+          },
+          {
+            "task": "TASK-002",
+            "path": ".github/workflows/ci.yml"
+          },
+          {
+            "task": "TASK-003",
+            "path": ".spec/bitz.yaml"
+          },
+          {
+            "task": "TASK-003",
+            "path": ".spec/extensions/bitz-sdd.yaml"
+          },
+          {
+            "task": "TASK-003",
+            "path": ".spec/extensions/other.yaml"
+          },
+          {
+            "task": "TASK-004",
+            "path": "pyproject.toml"
+          },
+          {
+            "task": "TASK-006",
+            "path": "tests/fixtures/a.txt"
+          }
+        ],
+        "exitChanged": false
+      },
+      {
+        "id": "P2",
+        "title": "段階",
+        "passed": false,
+        "passable": true,
+        "tasks": [
+          {
+            "id": "TASK-007",
+            "path": ".spec/tasks/TASK-007.md",
+            "status": "open",
+            "display": "未着手"
+          }
+        ],
+        "conditions": [
+          {
+            "kind": "check",
+            "blocking": true,
+            "result": "passed"
+          }
+        ],
+        "checkChanges": [
+          {
+            "task": "TASK-007",
+            "path": "pyproject.toml"
+          },
+          {
+            "task": "TASK-007",
+            "path": "tests/test_req.py"
+          }
+        ],
+        "exitChanged": false
+      }
+    ],
+    "nextTasks": [
+      {
+        "id": "TASK-001",
+        "path": ".spec/tasks/TASK-001.md"
+      },
+      {
+        "id": "TASK-002",
+        "path": ".spec/tasks/TASK-002.md"
+      },
+      {
+        "id": "TASK-003",
+        "path": ".spec/tasks/TASK-003.md"
+      },
+      {
+        "id": "TASK-004",
+        "path": ".spec/tasks/TASK-004.md"
+      },
+      {
+        "id": "TASK-005",
+        "path": ".spec/tasks/TASK-005.md"
+      },
+      {
+        "id": "TASK-006",
+        "path": ".spec/tasks/TASK-006.md"
+      }
+    ],
+    "diagnostics": [
+      {
+        "code": "PLAN-CHECK-CHANGED",
+        "severity": "warning",
+        "path": ".spec/plans/PLAN-001.md",
+        "line": null
+      }
+    ]
+  }
+}

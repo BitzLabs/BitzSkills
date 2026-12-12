@@ -1,0 +1,33 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "quality-review",
+  "advisory": true,
+  "decision": "ready",
+  "subjectCommit": null,
+  "riskBand": "Q2",
+  "riskAssessment": {
+    "minimumBand": "Q2",
+    "rationale": "公開契約に関わる"
+  },
+  "qualityPlanPresent": true,
+  "independence": {
+    "independent": true,
+    "implementationRunId": "run-1",
+    "reviewRunId": "run-2",
+    "freshContext": true,
+    "implementationPrivateHistoryInherited": false,
+    "leadingConclusionProvided": false,
+    "directChecks": [
+      "差分を読んだ"
+    ]
+  },
+  "requiredEvidenceIds": [
+    "E1"
+  ],
+  "collectedEvidence": [],
+  "missingEvidenceIds": [],
+  "coreResults": [],
+  "conditions": [],
+  "notRerun": [],
+  "humanDecisionPending": true
+}

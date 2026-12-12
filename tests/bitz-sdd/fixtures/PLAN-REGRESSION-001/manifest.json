@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-REGRESSION-001",
+  "description": "active の PLAN の通過の記録がある段階の tasks、spec、verify（失敗と古い記録）、quality、phase の条件のどれかが failed か stale なら PLAN-REGRESSION（warning）になる",
+  "covers": [
+    "PLAN-REGRESSION"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work"
+    }
+  ]
+}

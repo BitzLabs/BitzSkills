@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-CHECK-CHANGED-006",
+  "description": "Core の check が failed なら、TASK に当たる検査の変更は判定せず、exit の変更だけを PLAN-CHECK-CHANGED にする",
+  "covers": [
+    "PLAN-CHECK-CHANGED",
+    "EXT-CORE-CHECK-FAILED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work"
+    }
+  ]
+}
