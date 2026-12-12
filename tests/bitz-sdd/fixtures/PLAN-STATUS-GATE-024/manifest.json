@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-STATUS-GATE-024",
+  "description": "PLAN の ID を変えて（PLAN-002 を消し、TASK を PLAN-001 へ付け替える）exit を弱めれば、TASK に当たる exit が変わったので、Q2 の TASK がある段階は通過できない",
+  "covers": [
+    "PLAN-CHECK-CHANGED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "status",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work",
+      "delete": [
+        ".spec/plans/PLAN-002.md"
+      ]
+    }
+  ]
+}

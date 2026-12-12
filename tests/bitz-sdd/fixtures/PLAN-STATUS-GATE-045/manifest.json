@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-STATUS-GATE-045",
+  "description": "Core の check が failed でも、段階の ID が消えたことは判定できるので、今の段階の exitChanged は true で PLAN-CHECK-CHANGED になり、ほかの通過の記録がある段階は null になる",
+  "covers": [
+    "PLAN-CHECK-CHANGED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "status",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work",
+      "delete": []
+    }
+  ]
+}

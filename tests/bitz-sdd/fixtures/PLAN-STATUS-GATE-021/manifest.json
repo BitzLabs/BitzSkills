@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-STATUS-GATE-021",
+  "description": "基準版を使えなければ、checkChanges はすべての段階で null、exitChanged は今の段階と通過の記録がある段階で null になり、止める条件がすべて passed の今の段階も通過できない（後の段階は false で、通過の記録がある段階は止めない）",
+  "covers": [
+    "PLAN-CHECK-CHANGED",
+    "EXT-BASE-UNAVAILABLE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "status",
+    "PLAN-001",
+    "--base",
+    "no-such-revision",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-STATUS-RANGE-002",
+  "description": "changes が .spec/tasks/ を含む TASK のファイル名を変えても、今の位置と記録のコミットの木での位置の両方を当たりに数えないので、verify の記録は古くならない",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "status",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work",
+      "delete": [
+        ".spec/tasks/TASK-001-old.md"
+      ]
+    }
+  ]
+}

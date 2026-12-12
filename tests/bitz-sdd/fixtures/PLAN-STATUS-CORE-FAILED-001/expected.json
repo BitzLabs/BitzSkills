@@ -33,7 +33,7 @@
           }
         ],
         "checkChanges": [],
-        "exitChanged": false
+        "exitChanged": null
       },
       {
         "id": "P2",
@@ -100,7 +100,7 @@
           }
         ],
         "checkChanges": [],
-        "exitChanged": false
+        "exitChanged": null
       }
     ],
     "nextTasks": [],

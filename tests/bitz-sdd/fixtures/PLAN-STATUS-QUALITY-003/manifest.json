@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-STATUS-QUALITY-003",
+  "description": "品質計画の planningStatus が proposed でないか、品質計画の risk.band かレビューの riskBand が null か TASK の x-risk より低ければ unknown、同じか高ければ通り、independent が false なら riskBand が null でも failed になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "status",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work"
+    }
+  ]
+}

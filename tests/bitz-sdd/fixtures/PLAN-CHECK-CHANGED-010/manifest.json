@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-CHECK-CHANGED-010",
+  "description": "TASK に当たる exit が変わった PLAN（ID を変えて弱めた PLAN、弱い今の段階へ移した PLAN）は PLAN-CHECK-CHANGED になり、exit が同じ段階へ移した PLAN、移した元の PLAN、後の段階へ移した PLAN、draft の PLAN はならない",
+  "covers": [
+    "PLAN-CHECK-CHANGED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work",
+      "delete": [
+        ".spec/plans/PLAN-001.md"
+      ]
+    }
+  ]
+}

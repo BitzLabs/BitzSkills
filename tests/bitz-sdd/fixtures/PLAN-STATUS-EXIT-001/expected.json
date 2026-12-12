@@ -39,7 +39,7 @@
         "id": "P2",
         "title": "段階",
         "passed": false,
-        "passable": true,
+        "passable": false,
         "tasks": [],
         "conditions": [
           {

@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
   "id": "PLAN-STATUS-TASKS-001",
-  "description": "tasks の条件は、段階の TASK がすべて done なら passed、open か cancelled があれば failed、0件なら unknown で、ids は文書のない TASK を unknown としてまとめの順でまとめる（TASK-EXT-INVALID の TASK は段階の TASK に入れない）",
+  "description": "tasks の条件は、段階の TASK がすべて done なら passed、open か cancelled があれば failed、0件なら unknown で、ids は文書のない TASK を unknown としてまとめの順でまとめる（TASK-EXT-INVALID の TASK は段階の TASK に入れず、その段階の tasks: done に unknown を加える）",
   "covers": [],
   "git": true,
   "core": "real",

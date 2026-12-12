@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
   "id": "PLAN-STATUS-CORE-FAILED-002",
-  "description": "解決できない --base では Core の check が JSON を返さないので check: clean は unknown、lint: clean は failed になる（状態は passed、終了コードは0）",
+  "description": "解決できない --base では Core の check が JSON を返さないので check: clean は unknown、lint: clean は failed になり、checkChanges と、今の段階と通過の記録がある段階の exitChanged は null になる（状態は passed、終了コードは0）",
   "covers": [
     "EXT-BASE-UNAVAILABLE",
     "EXT-CORE-CHECK-FAILED",

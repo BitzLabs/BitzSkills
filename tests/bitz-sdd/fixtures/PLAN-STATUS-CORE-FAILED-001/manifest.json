@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
   "id": "PLAN-STATUS-CORE-FAILED-001",
-  "description": "Core の check が failed なら、段階の TASK はないものとし、TASK と Core の文書を使う条件は unknown、check と lint は failed、review は空の passed で、phase と manual は評価する（PLAN-REGRESSION は phase だけを見る）",
+  "description": "Core の check が failed なら、段階の TASK はないものとし、TASK と Core の文書を使う条件は unknown、check と lint は failed、review は空の passed で、phase と manual は評価する（PLAN-REGRESSION は phase だけを見る）。exit の変更を判定できないので、今の段階と通過の記録がある段階の exitChanged は null になる",
   "covers": [
     "EXT-CORE-CHECK-FAILED",
     "PLAN-REGRESSION"

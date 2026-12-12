@@ -9,7 +9,7 @@
   ],
   "goal": "品質を確かめる",
   "risk": {
-    "band": "Q2",
+    "band": "Q3",
     "rationale": "公開契約に関わる",
     "areas": {
       "function": {

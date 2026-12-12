@@ -1,0 +1,43 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-STATUS-PROTECT-009",
+  "description": ".spec/extensions がシンボリックリンクで、その先を替えれば、.spec/extensions 自身の変更を検査の変更とする",
+  "covers": [
+    "PLAN-CHECK-CHANGED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "status",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "symlinks": [
+        {
+          "path": ".spec/extensions",
+          "target": "../ext1"
+        }
+      ],
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "delete": [
+        ".spec/extensions"
+      ]
+    },
+    {
+      "symlinks": [
+        {
+          "path": ".spec/extensions",
+          "target": "../ext2"
+        }
+      ]
+    }
+  ]
+}
