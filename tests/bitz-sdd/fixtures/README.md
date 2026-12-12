@@ -259,6 +259,7 @@
 | `PLAN-CHECK-CHANGED-010` | TASK に当たる exit が変わった PLAN（ID を変えて弱めた PLAN、弱い今の段階へ移した PLAN）は PLAN-CHECK-CHANGED になり、exit が同じ段階へ移した PLAN、移した元の PLAN、後の段階へ移した PLAN、draft の PLAN はならない | `PLAN-CHECK-CHANGED` | 08 §6.2 の3、§7 |
 | `PLAN-CHECK-CHANGED-011` | Core の check が failed なら、TASK を弱い段階へ移しただけの PLAN は判定できないので PLAN-CHECK-CHANGED にせず、段階の ID が消えた PLAN だけを知らせる | `PLAN-CHECK-CHANGED`、`EXT-CORE-CHECK-FAILED` | 08 §6.2、§7（Core の文書を読めない場合） |
 | `PLAN-CHECK-CHANGED-012` | 弱い段階へ移した TASK が TASK-EXT-INVALID でも PLAN-CHECK-CHANGED になる | `PLAN-CHECK-CHANGED`、`TASK-EXT-INVALID` | 08 §2.1、§6.2 の3、§7 |
+| `PLAN-CHECK-CHANGED-013` | 検査を変える変更の中で TASK の changes から検査のパスを外しても PLAN-CHECK-CHANGED になり、どちらの版の範囲にも入らない TASK と範囲の重ならない新しい TASK の PLAN はならない | `PLAN-CHECK-CHANGED` | 08 §6.2、§7 |
 | `PLAN-DONE-001` | status が done で通過の記録のない段階があれば PLAN-DONE になる | `PLAN-DONE` | 07 §7 |
 | `PLAN-DONE-002` | すべての段階に通過の記録（by の欠けを含む）がある done、通過していない段階のある active は PLAN-DONE にならない | `PLAN-DONE`、`PLAN-PASS-BY` | 07 §2、§7 |
 | `PLAN-EXIT-REF-001` | 通過の条件の参照先（tasks と verify の TASK、spec の Core の文書、phase の PLAN と段階）がなければ PLAN-EXIT-REF になる | `PLAN-EXIT-REF` | 07 §3.1、§7 |
@@ -340,6 +341,9 @@
 | `PLAN-STATUS-GATE-045` | Core の check が failed でも、段階の ID が消えたことは判定できるので、今の段階の exitChanged は true で PLAN-CHECK-CHANGED になり、ほかの通過の記録がある段階は null になる | `PLAN-CHECK-CHANGED` | 08 §6.2 の2、§7（Core の文書を読めない場合） |
 | `PLAN-STATUS-GATE-046` | 基準版が空（コミットのないリポジトリ）なら、Core の check が failed でも exitChanged は false で、止める条件が phase だけで passed の段階は通過できる | `PLAN-CHECK-CHANGED` | 08 §6.2（基準版が空の場合） |
 | `PLAN-STATUS-HUMAN-001` | Q2 と Q3 で decision が not_ready か unknown、または検査の変更が当たれば、通過の記録のない段階では unknown、ある段階では passed になる（ready_with_conditions と Q1 の検査の変更は妨げない） | `PLAN-CHECK-CHANGED`、`PLAN-REGRESSION` | 08 §5.3、§6.2、§7 |
+| `PLAN-STATUS-HUMAN-002` | 検査を変える変更の中で Q2 の TASK の changes から検査のパスを外しても、基準版の範囲に当たるので人の確認が要り unknown になる。どちらの版の範囲にも入らない TASK は passed のまま | `PLAN-CHECK-CHANGED` | 08 §5.3 の2、§6.2（今の版か基準版の changes） |
+| `PLAN-STATUS-LINK-001` | 範囲のパスの途中か自身がシンボリックリンクなら、作業ツリーでたどった実の位置も範囲に加え（つながったリンク、先がまだないリンク、片方の版にだけある範囲を含む）、実の位置の変更で stale、変わっていなければ passed。先がワークスペースの外か循環なら、ほかに当たりがなければ unknown、あれば stale になる | — | 08 §2.4（実の位置）、§2.2 |
+| `PLAN-STATUS-LINK-002` | 保護するパスと TASK の changes のどちらがシンボリックリンク越しでも、実の位置で検査の変更を検出し（基準版の changes を含む）、パスは実の位置で返す。先がワークスペースの外のリンク、関係のない変更は当たらない | `PLAN-CHECK-CHANGED` | 08 §2.4（実の位置）、§6.1、§6.2 |
 | `PLAN-STATUS-MANUAL-001` | manual の条件は、その段階の通過の記録の manual に同じ文の項目があれば passed、文が違うか通過の記録がなければ unknown になる | — | 08 §4、§5（manual） |
 | `PLAN-STATUS-NEXT-001` | nextTasks は、今の段階の open の TASK のうち、requires の TASK がすべて done のもの（PLAN の外の TASK と、TASK でない参照は数え方が違う）を id の順に返し、先行が open か cancelled の TASK、ほかの段階の TASK、TASK-EXT-INVALID の TASK は入れない | — | 08 §4（今の段階）、§8.2 |
 | `PLAN-STATUS-NEXT-002` | すべての段階に通過の記録があれば、今の段階は null で、open の TASK があっても nextTasks は空になる | — | 08 §4、§8.2 |
@@ -354,18 +358,23 @@
 | `PLAN-STATUS-PROTECT-008` | 基準版の設定がスキーマに合わなければ、基準版の分はないものとし、今の設定の protectedChecks.paths だけを足す | `PLAN-CHECK-CHANGED` | 08 §6.1（基準版の設定が壊れている場合） |
 | `PLAN-STATUS-PROTECT-009` | .spec/extensions がシンボリックリンクで、その先を替えれば、.spec/extensions 自身の変更を検査の変更とする | `PLAN-CHECK-CHANGED` | 08 §6.1（.spec/extensions 自身）、§2.4 |
 | `PLAN-STATUS-PROTECT-010` | 入れ子のワークスペースを後から置くか消しても、その中の保護するパスの変更は検査の変更として検出し、基準版からある入れ子のワークスペースの中の変更は検出しない | `PLAN-CHECK-CHANGED` | 08 §2.3（入れ子のワークスペース）、§6.2 |
-| `PLAN-STATUS-QUALITY-001` | quality は帯ごとの要素をまとめ、Q0 は check と lint、Q1 は verify も、Q2 と Q3 は品質計画・証拠・独立性・人の確認も見て、x-risk のない TASK、plan.json か review.json のない TASK は unknown、required の証拠が0件なら証拠は通り、independent が false なら failed になる | — | 08 §5.2、§5.3 |
+| `PLAN-STATUS-PROTECT-011` | 検査を変える変更の中で changes を狭めるか消しても、基準版の changes と重なる検査の変更を検出し、どちらの版の範囲にも入らない検査の変更、範囲の重ならない新しい TASK、基準版に文書が2つあった TASK の前の範囲は数えない | `PLAN-CHECK-CHANGED` | 08 §6.2（今の版か基準版の changes） |
+| `PLAN-STATUS-QUALITY-001` | quality は帯ごとの要素をまとめ、Q0 は check と lint、Q1 は verify も、Q2 と Q3 は品質計画・証拠・独立性・人の確認も見て、x-risk のない TASK、plan.json か review.json のない TASK、required の証拠が0件の TASK は unknown、independent が false なら failed になる | — | 08 §5.2、§5.3 |
 | `PLAN-STATUS-QUALITY-002` | quality は段階の TASK の結果をまとめの順でまとめ、TASK が0件なら unknown になる | — | 08 §5（まとめの順、対象が0件）、§5.2 |
 | `PLAN-STATUS-QUALITY-003` | 品質計画の planningStatus が proposed でないか、品質計画の risk.band かレビューの riskBand が null か TASK の x-risk より低ければ unknown、同じか高ければ通り、independent が false なら riskBand が null でも failed になる | — | 08 §5.2 の (d) と (f) |
 | `PLAN-STATUS-RANGE-001` | 記録の古さは、今の版と記録のコミットの版の関係するパスの和集合で判定し、changes を狭めるか addresses を外しても古いままで、done にするか x-risk を足すだけ、ファイル名を変えるだけでは古くならない。記録のコミットの木に TASK の文書がちょうど1つない（ない、壊れている、2つある）なら unknown、壊れた持ち主の文書は無視する | — | 08 §2.2（記録のコミットの版）、§3.1、§5.1 |
 | `PLAN-STATUS-RANGE-002` | changes が .spec/tasks/ を含む TASK のファイル名を変えても、今の位置と記録のコミットの木での位置の両方を当たりに数えないので、verify の記録は古くならない | — | 08 §2.2（T 自身の文書のパスは、C の木での位置も数えない） |
 | `PLAN-STATUS-RANGE-003` | 証拠の古さも、証拠のコミットの版の changes を含めて判定し、範囲を狭めた後でも狭める前のコミットの証拠は stale、そのコミットに TASK がなければ unknown、狭めた後のコミットの証拠は passed になる | — | 08 §2.2、§3.2 の5、§5.2 の (e) |
 | `PLAN-STATUS-REVIEW-001` | review の条件は常に passed で止めず、段階の TASK ごとに decision と resolved が false の指摘の件数を並べ、妥当な review.json（ない、キーの重複、スキーマに合わない）がなければ null と0にする | — | 08 §3、§4（review は影響しない）、§5（review）、§8.1.1 |
+| `PLAN-STATUS-SCOPE-001` | 今の版と記録のコミットの版の範囲から、.spec/plans、.spec/journal、記録の置き場を除いて1つも残らない TASK の verify は、記録の結果によらず unknown で、addresses だけの TASK、どちらかの版にだけ範囲がある TASK、.spec/extensions/ を範囲に持つ TASK は判定できる | — | 08 §2.2（範囲が残らない場合）、§3.1、§5.1 |
+| `PLAN-STATUS-SCOPE-002` | 証拠も、今の版と証拠のコミットの版のどちらにも範囲がなければ判定できず unknown で、証拠のコミットの版にだけ範囲があれば判定できる（verify の記録はどちらも新しい通過） | — | 08 §2.2（範囲が残らない場合）、§3.2 の5、§5.2 の (e) |
+| `PLAN-STATUS-SCOPE-003` | 範囲が TASK 自身の文書（その下のパスを含む）、除く入れ子のワークスペースの配下、その組み合わせだけの TASK の verify は unknown で、ほかのパスも持つ TASK、ほかの TASK の文書を持つ TASK、片方の版にだけ bitz.yaml がある入れ子を持つ TASK は判定できる | — | 08 §2.2（当たりうるパス）、§2.3（入れ子のワークスペース） |
+| `PLAN-STATUS-SCOPE-004` | 入れ子のワークスペースを含む親のディレクトリ（apps/）を範囲に持つ TASK は、入れ子の外の変更で古くなりうるので判定でき、除く入れ子の中だけが変わった記録は passed、TASK の文書の名前を変えても今の位置と記録のコミットの版の位置だけの範囲は unknown になる | — | 08 §2.2（当たりうるパス。今の版と C の版での位置） |
 | `PLAN-STATUS-SPEC-001` | spec の条件は、文書の状態が指定の値なら passed、違えば failed、文書がなければ unknown で、draft の PLAN も評価し、nextTasks は空にする | — | 08 §5（spec）、§8.2、§4 |
-| `PLAN-STATUS-STALE-001` | 記録のコミットから作業ツリーまでに、変更・削除・未追跡で変えたパスが TASK の changes に当たれば stale で、無視の設定のファイル、名前が途中まで同じパス（src/aut、lib と lib2）、大文字と小文字の違うパスは当たらない | — | 08 §2.2、§2.3（2と3）、§2.4、§3.1 |
+| `PLAN-STATUS-STALE-001` | 記録のコミットから作業ツリーまでに、変更・削除・未追跡で変えたパスが TASK の changes に当たれば stale で、無視の設定のファイル、名前が途中まで同じパス（src/aut、lib と lib2）、大文字と小文字の違うパスは当たらない。範囲のない TASK は unknown になる | — | 08 §2.2、§2.3（2と3）、§2.4、§3.1 |
 | `PLAN-STATUS-STALE-002` | コミットした変更、名前の変更の移動元と移動先、コミットした後に作業ツリーで戻した変更は stale で、後のコミットで元に戻した変更（記録のコミットとの差がない）と、変更の後のコミットの記録は古くない | — | 08 §2.3（1と2、--no-renames）、§3.1 |
-| `PLAN-STATUS-STALE-003` | .spec/plans と .spec/journal と記録の置き場の配下、TASK 自身の文書（changes が含む場合も）は古さに数えず、ほかの TASK の文書、拡張の設定、.spec/journals のような似た名前は数える | — | 08 §2.2（TASK 自身の文書）、§2.3（除くもの） |
-| `PLAN-STATUS-STALE-004` | 記録のコミットの木と作業ツリーの両方で d/.spec/bitz.yaml が通常のファイルである入れ子のワークスペースの配下だけを古さに数えず、後から置いたもの（無視の設定のファイルを含む）、消したもの、シンボリックリンクかディレクトリのもの、名前の前の部分だけが同じディレクトリ、.spec の配下の d は数える | — | 08 §2.3（入れ子のワークスペース） |
+| `PLAN-STATUS-STALE-003` | .spec/plans と .spec/journal と記録の置き場の配下、TASK 自身の文書（changes が含む場合も）は古さに数えず、ほかの TASK の文書、拡張の設定、.spec/journals のような似た名前は数える。範囲が記録の置き場だけの TASK は、判定できないので unknown になる | — | 08 §2.2（TASK 自身の文書）、§2.3（除くもの） |
+| `PLAN-STATUS-STALE-004` | 記録のコミットの木と作業ツリーの両方で d/.spec/bitz.yaml が通常のファイルである入れ子のワークスペースの配下だけを古さに数えず、後から置いたもの（無視の設定のファイルを含む）、消したもの、シンボリックリンクかディレクトリのもの、名前の前の部分だけが同じディレクトリ、.spec の配下の d は数える。除く入れ子の配下だけを範囲に持つ TASK は、判定できないので unknown になる | — | 08 §2.3（入れ子のワークスペース） |
 | `PLAN-STATUS-STALE-005` | addresses の持ち主の文書の implements、tests の path、文書そのものの変更は stale で、変えていない持ち主の文書と、requires だけで参照する文書の変更は古さに数えない | — | 08 §2.2（範囲の文書、関係するパス） |
 | `PLAN-STATUS-STALE-006` | ワークスペースがリポジトリのルートより下にあれば、変えたパスをワークスペースのルートからの相対に直し、外のパス（ルートの src/x.py、.github/workflows/、未追跡の top/）は古さに数えない | — | 08 §2.3 |
 | `PLAN-STATUS-STALE-007` | 記録の後にステージだけした変更と、ステージして作業ツリーで戻した変更（中身の変更、消したファイル、加えたファイル。記録のコミットと作業ツリーの差はない）は stale で、触れていないファイルは古くない | — | 08 §2.3（1と2の和集合）、§3.1、03 §2（stage） |
@@ -377,8 +386,9 @@
 | `PLAN-STATUS-UNBOUND-004` | x-phase が文字列でない（TASK-EXT-INVALID の）TASKは、どの段階か分からないので、すべての段階の TASK をまとめる条件に unknown を加える（ids の条件は変えない） | `TASK-EXT-INVALID` | 08 §2.1 |
 | `PLAN-STATUS-UNBOUND-005` | 別の PLAN を指す TASK、x-plan が文字列でないか字句の誤った TASK、x-phase だけの TASK の誤りは、この PLAN の条件に影響しない（lint の error は lint: clean で分かる） | — | 08 §2.1（x-plan の値がその PLAN の ID と等しい文字列）、README の既知の制限 |
 | `PLAN-STATUS-VERIFY-001` | verify の条件は、新しい記録に失敗が1件でもあれば failed、すべて通過なら passed、新しい記録がなく古い記録があれば stale、記録がない・dirty だけ・ないコミットだけなら unknown で、TASK の結果をまとめの順でまとめる | — | 08 §3.1、§5（verify）、§5.1 |
-| `PLAN-STATUS-VERIFY-002` | 妥当でない verify の記録（role、operation、ファイル名と subjectCommit、status、argv、キーの重複、BOM、シンボリックリンクのファイルと途中のディレクトリ、名前、rawResult、revision、スキーマの違反、JSON の誤り）は、ないものとして扱う | — | 08 §3、§3.1、core-observation.schema.json |
+| `PLAN-STATUS-VERIFY-002` | 妥当でない verify の記録（role、operation、ファイル名と subjectCommit、status、argv、キーの重複、BOM、シンボリックリンクのファイルと途中のディレクトリ、名前、rawResult、revision、スキーマの違反、JSON の誤り）だけなら unknown で、role が current_gate でない妥当な記録と名前の形が合わないファイルは、ほかの通過の記録を妨げない | — | 08 §3、§3.1、core-observation.schema.json |
 | `PLAN-STATUS-VERIFY-003` | dirty の記録は、古くても、失敗でも、ないものとして扱い、dirty で古い記録だけなら unknown、dirty でない古い記録もあれば stale、新しい通過があれば passed になる | — | 08 §3.1、§5.1（受け付けない記録は、ないものとして扱う） |
+| `PLAN-STATUS-VERIFY-004` | 名前の形が合うのに妥当でない verify の記録（BOM、JSON の誤り、通過なのに exitCode が0でない、シンボリックリンク）が1件でもあれば、新しい通過があっても unknown で、新しい失敗があれば failed、新しい記録がなく古い記録があれば stale のまま。role が current_gate でない妥当な記録、dirty の記録、名前の形が合わないファイルは妨げない | — | 08 §3、§3.1（exitCode、role）、§5.1 |
 | `PLAN-TRANSITION-001` | 基準版から許さない PLAN の遷移（draft→done、active→draft、done→active、cancelled→active）は PLAN-TRANSITION になる | `PLAN-TRANSITION` | 07 §4 |
 | `PLAN-TRANSITION-002` | 許す遷移（draft→active、active→done、active→cancelled、draft→cancelled）、基準版に2つある ID、新しい done の PLAN は PLAN-TRANSITION にならない | `PLAN-TRANSITION` | 07 §4、06 §4（基準版にちょうど1つの場合だけ） |
 | `PLANS-FILE-UNKNOWN-001` | .spec/plans/ の直下の、MS でも PLAN でもないエントリ（README、桁の足りない ID、小文字、大文字の拡張子、slug の空、ディレクトリ、シンボリックリンク）は PLANS-FILE-UNKNOWN になる | `PLANS-FILE-UNKNOWN` | 07 §1 |

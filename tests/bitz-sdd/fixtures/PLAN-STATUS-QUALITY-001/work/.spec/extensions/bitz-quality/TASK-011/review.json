@@ -24,7 +24,14 @@
   "requiredEvidenceIds": [
     "E1"
   ],
-  "collectedEvidence": [],
+  "collectedEvidence": [
+    {
+      "evidenceId": "E1",
+      "source": "docs/e.txt",
+      "sha256": "f12ae45612fa18c0e3d43a58e7de609ba094f34ea28477d462987947d98e734f",
+      "subjectCommit": "{{commit:1}}"
+    }
+  ],
   "missingEvidenceIds": [],
   "coreResults": [],
   "findings": [],

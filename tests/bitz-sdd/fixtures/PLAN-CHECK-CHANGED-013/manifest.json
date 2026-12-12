@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-CHECK-CHANGED-013",
+  "description": "検査を変える変更の中で TASK の changes から検査のパスを外しても PLAN-CHECK-CHANGED になり、どちらの版の範囲にも入らない TASK と範囲の重ならない新しい TASK の PLAN はならない",
+  "covers": [
+    "PLAN-CHECK-CHANGED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work"
+    }
+  ]
+}

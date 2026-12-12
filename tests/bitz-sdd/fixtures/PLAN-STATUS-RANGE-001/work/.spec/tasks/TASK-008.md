@@ -2,6 +2,8 @@
 id: TASK-008
 title: 作業の記録
 status: open
+changes:
+  - docs/
 ---
 
 # TASK-008 作業の記録

@@ -1,0 +1,33 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-STATUS-HUMAN-002",
+  "description": "検査を変える変更の中で Q2 の TASK の changes から検査のパスを外しても、基準版の範囲に当たるので人の確認が要り unknown になる。どちらの版の範囲にも入らない TASK は passed のまま",
+  "covers": [
+    "PLAN-CHECK-CHANGED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "status",
+    "PLAN-001",
+    "--base",
+    "HEAD~1",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "second",
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    },
+    {
+      "overlay": "work"
+    }
+  ]
+}

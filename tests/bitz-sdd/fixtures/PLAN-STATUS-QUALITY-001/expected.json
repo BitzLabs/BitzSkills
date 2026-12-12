@@ -248,7 +248,7 @@
         "id": "P11",
         "title": "段階",
         "passed": false,
-        "passable": true,
+        "passable": false,
         "tasks": [
           {
             "id": "TASK-011",
@@ -261,7 +261,7 @@
           {
             "kind": "quality",
             "blocking": true,
-            "result": "passed"
+            "result": "unknown"
           }
         ],
         "checkChanges": [],

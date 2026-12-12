@@ -2,6 +2,8 @@
 id: TASK-004
 title: 作業の記録
 status: open
+changes:
+  - docs/x.md
 x-plan: PLAN-001
 x-phase: P4
 x-risk: Q1

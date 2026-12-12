@@ -1,0 +1,45 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-STATUS-LINK-002",
+  "description": "保護するパスと TASK の changes のどちらがシンボリックリンク越しでも、実の位置で検査の変更を検出し（基準版の changes を含む）、パスは実の位置で返す。先がワークスペースの外のリンク、関係のない変更は当たらない",
+  "covers": [
+    "PLAN-CHECK-CHANGED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "status",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "symlinks": [
+        {
+          "path": "checks",
+          "target": "real_checks"
+        },
+        {
+          "path": "alias",
+          "target": "real_checks"
+        },
+        {
+          "path": "wf",
+          "target": ".github/workflows"
+        },
+        {
+          "path": "far",
+          "target": "../outside-of-workspace"
+        }
+      ],
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work"
+    }
+  ]
+}

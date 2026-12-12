@@ -24,7 +24,7 @@
           {
             "kind": "verify",
             "blocking": true,
-            "result": "passed"
+            "result": "unknown"
           },
           {
             "kind": "verify",
