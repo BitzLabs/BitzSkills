@@ -1,7 +1,7 @@
 # bitz-sdd の fixture の形式
 
 本書は、`bitz-sdd` の受入れに使う fixture の形と、それを実行する道具の契約を定める（ADR-091 の Decision 4）。
-fixture の期待値は、[01_共通契約.md](01_共通契約.md)、[02_note.md](02_note.md)、[04_journal.md](04_journal.md)、[05_spike.md](05_spike.md)、[06_ms.md](06_ms.md)、[07_plan.md](07_plan.md) と `schemas/` だけを根拠に決め、実装を読んで合わせない。
+fixture の期待値は、[01_共通契約.md](01_共通契約.md)、[02_note.md](02_note.md)、[04_journal.md](04_journal.md)、[05_spike.md](05_spike.md)、[06_ms.md](06_ms.md)、[07_plan.md](07_plan.md)、[08_plan_status.md](08_plan_status.md) と `schemas/` だけを根拠に決め、実装を読んで合わせない。
 
 ## 1. 置き場
 
@@ -63,6 +63,11 @@ tests/bitz-sdd/
 
 - 段は配列の順に行う。1つの段の中では、`overlay`、`delete`、`generate`、`symlinks` の順に行う。
 - 最後の段に `commitDate` がなければ、その段の変更はコミットしない作業ツリーの変更になる。
+- **コミットの ID の差し込み**（第4段）: 段の `overlay` のファイルの名前と中身（UTF-8 として読めるもの）、`delete`、`symlinks` の `path` と `target` の中の `{{commit:N}}` を、
+  N 番目（1始まり）の段のコミットの ID（40桁の小文字の16進数）に置き換えてから置く。N はその段より前の、`commitDate` のある段でなければならない。
+  `expected.json` の中の `{{commit:N}}` も、比べる前に同じく置き換える（N は `commitDate` のある段ならどれでもよい）。`generate` のパスと `args` は置き換えない。
+  差し込みのあるファイルは SHA-256 を前もって書けないので、品質の証拠（`collectedEvidence`）には差し込みのないファイルを使う。
+  verify の記録の名前（`verify-<C>.json`）と `subjectCommit` を書くために使う。
 - 1 MiB を超える添付のような大きなファイルは、`generate` で作り、fixture のディレクトリに置かない。
 
 ## 3. 実行の手順（`run_fixtures.py`）
@@ -103,7 +108,7 @@ tests/bitz-sdd/
   "result": {
     "schemaVersion": "1.0",
     "tool": "bitz-sdd",
-    "toolVersion": "0.6.0",
+    "toolVersion": "0.7.0",
     "operation": "lint",
     "status": "failed",
     "diagnostics": [
@@ -123,7 +128,8 @@ tests/bitz-sdd/
 比べ方:
 
 - `stdout: "json"` では、標準出力を JSON として読み、`operation` が `lint` なら `schemas/lint-result.schema.json` に、`report-stale` なら
-  `schemas/report-stale.schema.json` に、`report-overdue` なら `schemas/report-overdue.schema.json` に合うことを確かめる。そのうえで、`diagnostics[]` の各要素から `message` を除いたものを、`result` と**完全に**比べる
+  `schemas/report-stale.schema.json` に、`report-overdue` なら `schemas/report-overdue.schema.json` に、`plan-status` なら `schemas/plan-status.schema.json` に、`plan-next` なら同じスキーマの `$defs/planNext` に合うことを確かめる。
+  `plan-status` の `phases[].conditions[].reasons` は文言なので、`message` と同じく、比べる前に実際の結果から除く（期待値に書かない）。そのうえで、`diagnostics[]` の各要素から `message` を除いたものを、`result` と**完全に**比べる
   （キーの過不足、配列の順序と件数を含む）。
 - `stdout: "text"` では、標準出力が空でないことだけを確かめる。文言は比べない。
 - `stdout: "empty"` では、標準出力が空であることを確かめる。
@@ -133,7 +139,8 @@ tests/bitz-sdd/
 CLI と Core を呼び出さずに、次を確かめる。1件でも当たれば終了コード1とする。
 
 1. 各 fixture が §1〜§4 の形に合う（ID とディレクトリ名、必須のキー、`overlay` のディレクトリがある、`git: false` で `commitDate` を使っていない、
-   `args` に `--now` がない、`result` に `message` を補ったものがスキーマに合う）。
+   `args` に `--now` がない、`result` に `diagnostics[].message` と `phases[].conditions[].reasons` を補ったもの（空の文字列と空の配列）がスキーマに合う、
+   `{{commit:N}}` の N が §2 の条件に合う）。
 2. `covers` の各コードが、`schemas/lint-result.schema.json` の診断コードの一覧にある。
 3. 診断コードの一覧の各コードについて、そのコードを `covers` に持ち、かつ `result.diagnostics` にそのコードが現れる fixture が1件以上ある（陽性の例）。
 4. 診断コードの一覧の各コードについて、そのコードを `covers` に持ち、かつ `result.diagnostics` にそのコードが現れない fixture が1件以上ある（陰性の例。
