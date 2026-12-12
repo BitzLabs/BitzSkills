@@ -263,28 +263,38 @@
             }
           },
           "checkChanges": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "additionalProperties": false,
-              "required": [
-                "task",
-                "path"
-              ],
-              "properties": {
-                "task": {
-                  "type": "string",
-                  "pattern": "^TASK-[0-9]{3,}$"
-                },
-                "path": {
-                  "type": "string",
-                  "minLength": 1
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "task",
+                    "path"
+                  ],
+                  "properties": {
+                    "task": {
+                      "type": "string",
+                      "pattern": "^TASK-[0-9]{3,}$"
+                    },
+                    "path": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
                 }
               }
-            }
+            ]
           },
           "exitChanged": {
-            "type": "boolean"
+            "type": [
+              "boolean",
+              "null"
+            ]
           }
         }
       }
@@ -486,6 +496,9 @@
         "verifyRole": "current_gate",
         "nextTasksPlanStatuses": [
           "active"
+        ],
+        "readyPlanningStatuses": [
+          "proposed"
         ]
       }
     }
