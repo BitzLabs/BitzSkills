@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-STATUS-PROTECT-004",
+  "description": "ワークスペースがリポジトリのルートより下にあれば、リポジトリのルートの .github/workflows/ の変更は検査の変更にせず、ワークスペースの .github/workflows/ の変更だけを数える",
+  "covers": [
+    "PLAN-CHECK-CHANGED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": "proj",
+  "args": [
+    "plan",
+    "status",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work"
+    }
+  ]
+}

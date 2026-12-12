@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-STATUS-EXIT-001",
+  "description": "基準版の同じ ID の PLAN（ファイル名が違ってもよい）の同じ ID の段階と exit が違えば、今の段階と通過の記録がある段階は exitChanged が true で、後の段階と基準版にない段階は false になる",
+  "covers": [
+    "PLAN-CHECK-CHANGED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "status",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work",
+      "delete": [
+        ".spec/plans/PLAN-001-old.md"
+      ]
+    }
+  ]
+}

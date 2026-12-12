@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-STATUS-EXIT-002",
+  "description": "引用符、フローとブロックの書き方、マッピングのキーの順の違いと、題と通過の記録の変更は exit の変更でない",
+  "covers": [
+    "PLAN-CHECK-CHANGED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "status",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work"
+    }
+  ]
+}

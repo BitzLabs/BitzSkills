@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-STATUS-REVIEW-001",
+  "description": "review の条件は常に passed で止めず、段階の TASK ごとに decision と resolved が false の指摘の件数を並べ、妥当な review.json（ない、キーの重複、スキーマに合わない）がなければ null と0にする",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "status",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

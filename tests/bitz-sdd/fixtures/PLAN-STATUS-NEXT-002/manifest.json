@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-STATUS-NEXT-002",
+  "description": "すべての段階に通過の記録があれば、今の段階は null で、open の TASK があっても nextTasks は空になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "status",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-PLAN-UNAVAILABLE-001",
+  "description": "ID の PLAN ファイルがなければ、パスが null の EXT-PLAN-UNAVAILABLE を lint の診断と合わせて返し、error、終了コード3になる",
+  "covers": [
+    "EXT-PLAN-UNAVAILABLE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "status",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

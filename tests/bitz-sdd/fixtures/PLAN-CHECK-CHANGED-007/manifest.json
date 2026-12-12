@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-CHECK-CHANGED-007",
+  "description": "ステージして作業ツリーで戻した検査の変更だけがある場合も、lint は PLAN-CHECK-CHANGED を返す",
+  "covers": [
+    "PLAN-CHECK-CHANGED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "staged",
+      "stage": true
+    },
+    {
+      "overlay": "work"
+    }
+  ]
+}

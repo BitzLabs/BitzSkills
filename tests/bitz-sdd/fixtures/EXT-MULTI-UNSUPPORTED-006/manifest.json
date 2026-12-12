@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-MULTI-UNSUPPORTED-006",
+  "description": "plan status でも複合ワークスペースは EXT-MULTI-UNSUPPORTED の1件だけの error になる",
+  "covers": [
+    "EXT-MULTI-UNSUPPORTED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "status",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

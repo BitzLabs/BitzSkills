@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-STATUS-PHASE-001",
+  "description": "phase の条件は、値を使える PLAN がちょうど1つあり、その段階に通過の記録（by の欠けを含む）があれば passed、なければ failed、PLAN か段階がないか、値を使える PLAN が1つでなければ unknown になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "status",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

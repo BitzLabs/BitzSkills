@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-STATUS-PROTECT-002",
+  "description": "Git のリポジトリの外では、基準版が空なので検査の変更はなく、記録の古さを判定できないので verify と証拠は unknown になる",
+  "covers": [
+    "PLAN-CHECK-CHANGED"
+  ],
+  "git": false,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "status",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

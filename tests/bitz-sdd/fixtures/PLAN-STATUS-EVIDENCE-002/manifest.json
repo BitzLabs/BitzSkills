@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-STATUS-EVIDENCE-002",
+  "description": "同じ evidenceId の項目に集まっているものがあれば passed、なければ古いものがあれば stale、なければ判定できないものがあれば unknown、すべて不足なら failed で、証拠の間はまとめの順でまとめる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "status",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "second",
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    },
+    {
+      "overlay": "work"
+    }
+  ]
+}

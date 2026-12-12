@@ -1,0 +1,34 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-STATUS-HUMAN-001",
+  "description": "Q2 と Q3 で decision が not_ready か unknown、または検査の変更が当たれば、通過の記録のない段階では unknown、ある段階では passed になる（ready_with_conditions と Q1 の検査の変更は妨げない）",
+  "covers": [
+    "PLAN-CHECK-CHANGED",
+    "PLAN-REGRESSION"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "status",
+    "PLAN-001",
+    "--base",
+    "HEAD~1",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "second",
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    },
+    {
+      "overlay": "work"
+    }
+  ]
+}

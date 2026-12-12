@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "ARGS-039",
+  "description": "第4段の範囲の外の --run-verify は引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "status",
+    "PLAN-001",
+    "--run-verify",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

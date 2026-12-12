@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-STATUS-CHECK-LINT-002",
+  "description": "lint に error の診断があれば lint: clean は failed で、Q0 の quality も failed になる（check: clean は passed のまま、状態は passed、終了コードは0）",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "status",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "operation": "verify",
+  "status": "failed",
+  "exitCode": 1,
+  "source": "verify/TASK-004.json",
+  "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "subjectCommit": "{{commit:3}}",
+  "role": "current_gate",
+  "roleReason": "今の検証",
+  "argv": [
+    "bitz",
+    "verify",
+    "TASK-004",
+    "--format",
+    "json"
+  ],
+  "cwd": ".",
+  "rawResult": {
+    "operation": "verify",
+    "status": "failed",
+    "revision": {
+      "commit": "{{commit:3}}",
+      "dirty": true
+    }
+  },
+  "stderr": ""
+}

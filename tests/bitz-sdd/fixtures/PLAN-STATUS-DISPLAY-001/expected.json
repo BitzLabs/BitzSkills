@@ -1,0 +1,176 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.7.0",
+    "operation": "plan-status",
+    "status": "passed",
+    "plan": {
+      "id": "PLAN-001",
+      "path": ".spec/plans/PLAN-001.md",
+      "status": "active"
+    },
+    "currentPhase": "P1",
+    "phases": [
+      {
+        "id": "P1",
+        "title": "段階",
+        "passed": false,
+        "passable": true,
+        "tasks": [
+          {
+            "id": "TASK-001",
+            "path": ".spec/tasks/TASK-001.md",
+            "status": "open",
+            "display": "未着手"
+          },
+          {
+            "id": "TASK-002",
+            "path": ".spec/tasks/TASK-002.md",
+            "status": "open",
+            "display": "進行中"
+          },
+          {
+            "id": "TASK-003",
+            "path": ".spec/tasks/TASK-003.md",
+            "status": "open",
+            "display": "停止"
+          },
+          {
+            "id": "TASK-004",
+            "path": ".spec/tasks/TASK-004.md",
+            "status": "open",
+            "display": "完了待ち"
+          },
+          {
+            "id": "TASK-005",
+            "path": ".spec/tasks/TASK-005.md",
+            "status": "open",
+            "display": "未着手"
+          },
+          {
+            "id": "TASK-006",
+            "path": ".spec/tasks/TASK-006.md",
+            "status": "open",
+            "display": "停止"
+          },
+          {
+            "id": "TASK-007",
+            "path": ".spec/tasks/TASK-007.md",
+            "status": "open",
+            "display": "進行中"
+          },
+          {
+            "id": "TASK-008",
+            "path": ".spec/tasks/TASK-008.md",
+            "status": "open",
+            "display": "未着手"
+          },
+          {
+            "id": "TASK-009",
+            "path": ".spec/tasks/TASK-009.md",
+            "status": "open",
+            "display": "未着手"
+          },
+          {
+            "id": "TASK-010",
+            "path": ".spec/tasks/TASK-010.md",
+            "status": "done",
+            "display": "完了"
+          },
+          {
+            "id": "TASK-011",
+            "path": ".spec/tasks/TASK-011.md",
+            "status": "cancelled",
+            "display": "取りやめ"
+          },
+          {
+            "id": "TASK-012",
+            "path": ".spec/tasks/TASK-012.md",
+            "status": "open",
+            "display": "進行中"
+          }
+        ],
+        "conditions": [
+          {
+            "kind": "check",
+            "blocking": true,
+            "result": "passed"
+          }
+        ],
+        "checkChanges": [],
+        "exitChanged": false
+      }
+    ],
+    "nextTasks": [
+      {
+        "id": "TASK-001",
+        "path": ".spec/tasks/TASK-001.md"
+      },
+      {
+        "id": "TASK-002",
+        "path": ".spec/tasks/TASK-002.md"
+      },
+      {
+        "id": "TASK-003",
+        "path": ".spec/tasks/TASK-003.md"
+      },
+      {
+        "id": "TASK-004",
+        "path": ".spec/tasks/TASK-004.md"
+      },
+      {
+        "id": "TASK-005",
+        "path": ".spec/tasks/TASK-005.md"
+      },
+      {
+        "id": "TASK-006",
+        "path": ".spec/tasks/TASK-006.md"
+      },
+      {
+        "id": "TASK-007",
+        "path": ".spec/tasks/TASK-007.md"
+      },
+      {
+        "id": "TASK-008",
+        "path": ".spec/tasks/TASK-008.md"
+      },
+      {
+        "id": "TASK-009",
+        "path": ".spec/tasks/TASK-009.md"
+      },
+      {
+        "id": "TASK-012",
+        "path": ".spec/tasks/TASK-012.md"
+      }
+    ],
+    "diagnostics": [
+      {
+        "code": "JOURNAL-ENTRY",
+        "severity": "error",
+        "path": ".spec/journal/TASK-006.md",
+        "line": 9
+      },
+      {
+        "code": "JOURNAL-ENTRY",
+        "severity": "error",
+        "path": ".spec/journal/TASK-007.md",
+        "line": 7
+      },
+      {
+        "code": "JOURNAL-ENTRY",
+        "severity": "error",
+        "path": ".spec/journal/TASK-008.md",
+        "line": 3
+      },
+      {
+        "code": "EXT-YAML-INVALID",
+        "severity": "error",
+        "path": ".spec/journal/TASK-009.md",
+        "line": null
+      }
+    ]
+  }
+}

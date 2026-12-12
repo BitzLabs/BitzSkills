@@ -1,0 +1,184 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.7.0",
+    "operation": "plan-status",
+    "status": "passed",
+    "plan": {
+      "id": "PLAN-001",
+      "path": ".spec/plans/PLAN-001.md",
+      "status": "active"
+    },
+    "currentPhase": "P1",
+    "phases": [
+      {
+        "id": "P1",
+        "title": "段階",
+        "passed": false,
+        "passable": false,
+        "tasks": [],
+        "conditions": [
+          {
+            "kind": "verify",
+            "blocking": true,
+            "result": "passed"
+          },
+          {
+            "kind": "verify",
+            "blocking": true,
+            "result": "stale"
+          },
+          {
+            "kind": "verify",
+            "blocking": true,
+            "result": "passed"
+          },
+          {
+            "kind": "verify",
+            "blocking": true,
+            "result": "failed"
+          },
+          {
+            "kind": "verify",
+            "blocking": true,
+            "result": "unknown"
+          },
+          {
+            "kind": "verify",
+            "blocking": true,
+            "result": "failed"
+          },
+          {
+            "kind": "verify",
+            "blocking": true,
+            "result": "failed"
+          },
+          {
+            "kind": "verify",
+            "blocking": true,
+            "result": "passed"
+          },
+          {
+            "kind": "verify",
+            "blocking": true,
+            "result": "failed"
+          },
+          {
+            "kind": "verify",
+            "blocking": true,
+            "result": "unknown"
+          },
+          {
+            "kind": "verify",
+            "blocking": true,
+            "result": "passed"
+          },
+          {
+            "kind": "verify",
+            "blocking": true,
+            "result": "unknown"
+          },
+          {
+            "kind": "verify",
+            "blocking": true,
+            "result": "passed"
+          },
+          {
+            "kind": "verify",
+            "blocking": true,
+            "result": "stale"
+          },
+          {
+            "kind": "verify",
+            "blocking": true,
+            "result": "failed"
+          },
+          {
+            "kind": "verify",
+            "blocking": true,
+            "result": "stale"
+          },
+          {
+            "kind": "verify",
+            "blocking": true,
+            "result": "stale"
+          },
+          {
+            "kind": "verify",
+            "blocking": true,
+            "result": "failed"
+          },
+          {
+            "kind": "verify",
+            "blocking": true,
+            "result": "unknown"
+          },
+          {
+            "kind": "verify",
+            "blocking": true,
+            "result": "unknown"
+          }
+        ],
+        "checkChanges": [],
+        "exitChanged": false
+      },
+      {
+        "id": "P2",
+        "title": "段階",
+        "passed": false,
+        "passable": false,
+        "tasks": [
+          {
+            "id": "TASK-001",
+            "path": ".spec/tasks/TASK-001.md",
+            "status": "done",
+            "display": "完了"
+          },
+          {
+            "id": "TASK-002",
+            "path": ".spec/tasks/TASK-002.md",
+            "status": "done",
+            "display": "完了"
+          }
+        ],
+        "conditions": [
+          {
+            "kind": "verify",
+            "blocking": true,
+            "result": "stale"
+          }
+        ],
+        "checkChanges": [],
+        "exitChanged": false
+      },
+      {
+        "id": "P3",
+        "title": "段階",
+        "passed": false,
+        "passable": false,
+        "tasks": [],
+        "conditions": [
+          {
+            "kind": "verify",
+            "blocking": true,
+            "result": "unknown"
+          }
+        ],
+        "checkChanges": [],
+        "exitChanged": false
+      }
+    ],
+    "nextTasks": [],
+    "diagnostics": [
+      {
+        "code": "PLAN-EXIT-REF",
+        "severity": "error",
+        "path": ".spec/plans/PLAN-001.md",
+        "line": null
+      }
+    ]
+  }
+}

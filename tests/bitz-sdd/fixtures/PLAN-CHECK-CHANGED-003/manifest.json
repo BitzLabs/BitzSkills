@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-CHECK-CHANGED-003",
+  "description": "--base HEAD~1 を指定すると、そのコミットからのコミット済みの変更と exit の変更を PLAN-CHECK-CHANGED にする",
+  "covers": [
+    "PLAN-CHECK-CHANGED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--base",
+    "HEAD~1",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "head",
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    }
+  ]
+}

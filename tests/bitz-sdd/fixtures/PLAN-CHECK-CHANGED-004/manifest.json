@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-CHECK-CHANGED-004",
+  "description": "--base を指定しなければ HEAD が基準版なので、コミット済みの変更は PLAN-CHECK-CHANGED にならない",
+  "covers": [
+    "PLAN-CHECK-CHANGED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "head",
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    }
+  ]
+}

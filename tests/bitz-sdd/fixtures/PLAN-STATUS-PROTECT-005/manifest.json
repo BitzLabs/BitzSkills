@@ -1,0 +1,37 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-STATUS-PROTECT-005",
+  "description": "ステージだけした検査の変更と、ステージして作業ツリーで戻した検査の変更（中身の変更、消したファイル、加えたファイル。基準版と作業ツリーの差はない）を検出する",
+  "covers": [
+    "PLAN-CHECK-CHANGED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "status",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "staged",
+      "delete": [
+        ".github/workflows/b.yml"
+      ],
+      "stage": true
+    },
+    {
+      "overlay": "work",
+      "delete": [
+        ".github/workflows/new.yml"
+      ]
+    }
+  ]
+}

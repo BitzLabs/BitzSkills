@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-STATUS-STALE-003",
+  "description": ".spec/plans と .spec/journal と記録の置き場の配下、TASK 自身の文書（changes が含む場合も）は古さに数えず、ほかの TASK の文書、拡張の設定、.spec/journals のような似た名前は数える",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "status",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work"
+    }
+  ]
+}

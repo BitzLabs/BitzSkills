@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-STATUS-STALE-006",
+  "description": "ワークスペースがリポジトリのルートより下にあれば、変えたパスをワークスペースのルートからの相対に直し、外のパス（ルートの src/x.py、.github/workflows/、未追跡の top/）は古さに数えない",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": "proj",
+  "args": [
+    "plan",
+    "status",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work"
+    }
+  ]
+}

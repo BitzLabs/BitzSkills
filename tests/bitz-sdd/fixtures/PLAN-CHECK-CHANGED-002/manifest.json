@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-CHECK-CHANGED-002",
+  "description": "後の段階の TASK と exit、active でない PLAN、重ならない changes、基準版にない PLAN、基準版で値を使えない PLAN と2つある PLAN は PLAN-CHECK-CHANGED にならない",
+  "covers": [
+    "PLAN-CHECK-CHANGED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work",
+      "delete": [
+        ".spec/plans/PLAN-007-b.md"
+      ]
+    }
+  ]
+}

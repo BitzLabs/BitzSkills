@@ -2,7 +2,8 @@
 """bitz-sdd の受入れの fixture の形と網羅を監査する。CLI と Core を呼び出さない。
 
 契約は plugins/bitz-sdd/spec/03_fixtureの形式.md §5 による。§5 の1〜5に加えて、期待値が規範の結果の形
-（01_共通契約 §3 の版、§6.1 の重大度、状態、並びとまとめ、行番号、§6.2 の終了コード、02_note §11 と 04_journal §8 の report の一覧）と
+（01_共通契約 §3 の版、§6.1 の重大度、状態、並びとまとめ、行番号、§6.2 の終了コード、02_note §11 と 04_journal §8 の report の一覧、
+08_plan_status §4 と §8 の今の段階・passable・並び）と
 食い違わないことも確かめる。
 
 実行の例:
@@ -27,7 +28,7 @@ SCHEMAS = REPO / "plugins" / "bitz-sdd" / "schemas"
 ID_PATTERN = re.compile(r"^[A-Z][A-Z0-9]*(-[A-Z0-9]+)*-[0-9]{3}$")
 MANIFEST_KEYS = {"schemaVersion", "id", "description", "covers", "git", "core", "workspace", "args", "steps"}
 MANIFEST_REQUIRED = {"schemaVersion", "id", "description", "covers", "git", "args", "steps"}
-STEP_KEYS = {"overlay", "delete", "generate", "symlinks", "commitDate"}
+STEP_KEYS = {"overlay", "delete", "generate", "symlinks", "commitDate", "stage"}
 EXPECTED_KEYS = {"exitCode", "stdout", "result", "stderr"}
 NEGATIVE_EXEMPT = {"EXT-WORKSPACE-MISSING", "EXT-MULTI-UNSUPPORTED", "EXT-CORE-UNAVAILABLE", "EXT-GIT-UNAVAILABLE"}
 LINE_CODES = {  # 01_共通契約 §6.1 の line の表
@@ -39,7 +40,9 @@ LINE_CODES = {  # 01_共通契約 §6.1 の line の表
     "JOURNAL-ORDER",
     "JOURNAL-CLOSED",
 }
-TOOL_VERSION = "0.6.0"  # 01_共通契約 §3（第3段の版）
+TOOL_VERSION = "0.7.0"  # 01_共通契約 §3（第4段の版）
+COMMIT_PLACEHOLDER = re.compile(r"\{\{commit:([1-9][0-9]*)\}\}")  # 03 §2 のコミットの ID の差し込み
+COMMIT_PLACEHOLDER_START = "{{commit:"
 EXIT_BY_STATUS = {"passed": 0, "passed_with_warnings": 0, "failed": 1, "error": 3}
 
 
@@ -47,13 +50,16 @@ RESULT_SCHEMAS = {  # 03 §4: operation ごとの結果のスキーマ
     "lint": "lint-result.schema.json",
     "report-stale": "report-stale.schema.json",
     "report-overdue": "report-overdue.schema.json",
+    "plan-status": "plan-status.schema.json",
+    "plan-next": "plan-status.schema.json#/$defs/planNext",
 }
 
 
 def load_schemas():
-    schemas = {name: json.loads((SCHEMAS / name).read_text(encoding="utf-8")) for name in RESULT_SCHEMAS.values()}
+    names = {ref.partition("#")[0] for ref in RESULT_SCHEMAS.values()}
+    schemas = {name: json.loads((SCHEMAS / name).read_text(encoding="utf-8")) for name in names}
     registry = Registry().with_resources([(name, Resource.from_contents(body)) for name, body in schemas.items()])
-    validators = {op: jsonschema.Draft202012Validator(schemas[name], registry=registry) for op, name in RESULT_SCHEMAS.items()}
+    validators = {op: jsonschema.Draft202012Validator({"$ref": ref}, registry=registry) for op, ref in RESULT_SCHEMAS.items()}
     lint = schemas["lint-result.schema.json"]
     codes = lint["$defs"]["diagnostic"]["properties"]["code"]["enum"]
     severity = lint["$defs"]["severityByCode"]["const"]
@@ -64,6 +70,102 @@ def relative_path_ok(value: object) -> bool:
     if not isinstance(value, str) or not value or value.startswith("/") or "\\" in value:
         return False
     return all(part not in ("", ".", "..") for part in value.split("/"))
+
+
+def check_placeholder(where: str, text: str, allowed: set[int], problems: list[str]) -> None:
+    """{{commit:N}} の形と、N が許す段（03 §2）かを確かめる。"""
+    for match in COMMIT_PLACEHOLDER.finditer(text):
+        if int(match.group(1)) not in allowed:
+            problems.append(f"{where}: {match.group(0)} の N が、使える段（commitDate のある段。段の中ではそれより前）でない（§2）")
+    if COMMIT_PLACEHOLDER_START in COMMIT_PLACEHOLDER.sub("", text):
+        problems.append(f"{where}: {{{{commit:N}}}} の形が誤っている（§2）")
+
+
+def committed_steps(manifest: dict) -> set[int]:
+    steps = manifest.get("steps")
+    if not isinstance(steps, list):
+        return set()
+    return {i for i, step in enumerate(steps, start=1) if isinstance(step, dict) and "commitDate" in step}
+
+
+def check_placeholders(directory: Path, manifest: dict, problems: list[str]) -> None:
+    name = directory.name
+    commits = committed_steps(manifest)
+    for arg in manifest.get("args") or []:
+        if isinstance(arg, str) and COMMIT_PLACEHOLDER_START in arg:
+            problems.append(f"{name}: args の {{{{commit:N}}}} は置き換えない（§2）")
+    for index, step in enumerate(manifest.get("steps") or [], start=1):
+        if not isinstance(step, dict):
+            continue
+        where = f"{name}: steps[{index}]"
+        allowed = {n for n in commits if n < index}
+        overlay = step.get("overlay")
+        if isinstance(overlay, str) and (directory / overlay).is_dir():
+            root = directory / overlay
+            for path in sorted(root.rglob("*")):
+                relative = path.relative_to(root).as_posix()
+                check_placeholder(f"{where} の {relative} の名前", relative, allowed, problems)
+                if path.is_file():
+                    try:
+                        text = path.read_bytes().decode("utf-8")
+                    except UnicodeDecodeError:
+                        continue
+                    check_placeholder(f"{where} の {relative}", text, allowed, problems)
+        for relative in step.get("delete") or []:
+            if isinstance(relative, str):
+                check_placeholder(f"{where} の delete", relative, allowed, problems)
+        for item in step.get("symlinks") or []:
+            if isinstance(item, dict):
+                for key in ("path", "target"):
+                    if isinstance(item.get(key), str):
+                        check_placeholder(f"{where} の symlinks の {key}", item[key], allowed, problems)
+        for item in step.get("generate") or []:
+            if isinstance(item, dict) and COMMIT_PLACEHOLDER_START in str(item.get("path")):
+                problems.append(f"{where}: generate のパスの {{{{commit:N}}}} は置き換えない（§2）")
+
+
+def check_plan_result(name: str, result: dict, exit_code: object, problems: list[str]) -> None:
+    """plan status と plan next の期待値が、08_plan_status §1、§4、§8 の中で食い違わないかを確かめる。"""
+    status = result.get("status")
+    plan = result.get("plan")
+    current = result.get("currentPhase")
+    next_tasks = result.get("nextTasks") or []
+    if status == "passed" and (exit_code != 0 or plan is None):
+        problems.append(f"{name}: plan の passed の終了コードが0でないか、plan が null である（08 §1 の4、§8.1）")
+    if status == "error":
+        if exit_code != 3:
+            problems.append(f"{name}: plan の error の終了コードが3でない（08 §1）")
+        if plan is not None or current is not None or result.get("phases", []) != [] or next_tasks != []:
+            problems.append(f"{name}: plan の error で plan・currentPhase・phases・nextTasks が空でない（08 §8.1）")
+    if next_tasks != sorted(next_tasks, key=lambda t: (t.get("id", ""), t.get("path", ""))):
+        problems.append(f"{name}: nextTasks が id、パスの順でない（08 §8.2）")
+    if next_tasks and (not isinstance(plan, dict) or plan.get("status") != "active" or current is None):
+        problems.append(f"{name}: active でない PLAN か、今の段階がないのに nextTasks がある（08 §8.2）")
+    if result.get("operation") != "plan-status" or status != "passed":
+        return
+    phases = [p for p in result.get("phases") or [] if isinstance(p, dict)]
+    first = next((p.get("id") for p in phases if p.get("passed") is False), None)
+    if current != first:
+        problems.append(f"{name}: currentPhase が、通過の記録のない最初の段階 {first!r} でない（08 §4）")
+    for phase in phases:
+        where = f"{name}: 段階 {phase.get('id')}"
+        conditions = [c for c in phase.get("conditions") or [] if isinstance(c, dict)]
+        passable = all(c.get("result") == "passed" for c in conditions if c.get("blocking"))
+        if phase.get("passable") is not passable:
+            problems.append(f"{where}: passable が条件の結果から決まる {passable} でない（08 §4）")
+        if phase.get("exitChanged") and not phase.get("passed") and phase.get("id") != current:
+            problems.append(f"{where}: 今の段階でも通過の記録がある段階でもないのに exitChanged である（08 §6.2）")
+        tasks = phase.get("tasks") or []
+        if tasks != sorted(tasks, key=lambda t: (t.get("id", ""), t.get("path", ""))):
+            problems.append(f"{where}: tasks が id、パスの順でない（08 §8.1.1）")
+        changes = [(c.get("task"), c.get("path")) for c in phase.get("checkChanges") or []]
+        if changes != sorted(set(changes)):
+            problems.append(f"{where}: checkChanges が task、path の順でないか、重複がある（08 §8.1.1）")
+        for condition in conditions:
+            if condition.get("kind") == "review":
+                reviewed = [r.get("task") for r in condition.get("review") or []]
+                if reviewed != [t.get("id") for t in tasks]:
+                    problems.append(f"{where}: review[] が段階の TASK と合わない（08 §8.1.1）")
 
 
 def check_manifest(directory: Path, manifest: object, problems: list[str], codes: list[str]) -> None:
@@ -110,6 +212,7 @@ def check_manifest(directory: Path, manifest: object, problems: list[str], codes
         problems.append(f"{name}: steps が1件以上の配列でない")
         return
     overlays: set[str] = set()
+    staged = False
     for index, step in enumerate(steps, start=1):
         where = f"{name}: steps[{index}]"
         if not isinstance(step, dict):
@@ -147,7 +250,17 @@ def check_manifest(directory: Path, manifest: object, problems: list[str], codes
                 problems.append(f"{where}: symlinks の要素の形が誤っている: {item!r}")
             elif not isinstance(item["target"], str) or not item["target"]:
                 problems.append(f"{where}: symlinks の target が空でない文字列でない: {item!r}")
+        if "stage" in step:
+            if step["stage"] is not True:
+                problems.append(f"{where}: stage が true でない（§2）")
+            if "commitDate" in step:
+                problems.append(f"{where}: stage と commitDate を一緒に使っている（§2）")
+            if manifest.get("git") is False:
+                problems.append(f"{where}: git: false で stage を使っている（§2）")
+            staged = True
         if "commitDate" in step:
+            if staged and "stage" not in step:
+                problems.append(f"{where}: stage の段の後に commitDate の段がある（§2）")
             if manifest.get("git") is False:
                 problems.append(f"{where}: git: false で commitDate を使っている（§5 の1）")
             try:
@@ -202,7 +315,7 @@ def check_expected(name: str, manifest: dict, expected: object, problems: list[s
         return
     operation = result.get("operation")
     if operation not in validators:
-        problems.append(f"{name}: result.operation が lint、report-stale、report-overdue のどれでもない")
+        problems.append(f"{name}: result.operation が {'、'.join(RESULT_SCHEMAS)} のどれでもない")
         return
     diagnostics = result.get("diagnostics")
     if not isinstance(diagnostics, list):
@@ -211,8 +324,15 @@ def check_expected(name: str, manifest: dict, expected: object, problems: list[s
     for diagnostic in diagnostics:
         if isinstance(diagnostic, dict) and "message" in diagnostic:
             problems.append(f"{name}: diagnostics[] に message を書いている（§4）")
-    # message は比べないので書かない。スキーマは message を必須とするので、空の文字列を補って検証する。
-    probe = dict(result)
+    # message と reasons は比べないので書かない。スキーマは必須とするので、空の文字列と空の配列を補って検証する。
+    probe = json.loads(json.dumps(result))
+    if operation == "plan-status":
+        for phase in probe.get("phases") or []:
+            for condition in (phase.get("conditions") or []) if isinstance(phase, dict) else []:
+                if isinstance(condition, dict):
+                    if "reasons" in condition:
+                        problems.append(f"{name}: conditions[] に reasons を書いている（§4）")
+                    condition["reasons"] = []
     probe["diagnostics"] = [dict(d, message="") if isinstance(d, dict) else d for d in diagnostics]
     for error in sorted(validators[operation].iter_errors(probe), key=lambda e: list(e.path))[:5]:
         problems.append(f"{name}: result がスキーマに合わない（§5 の1）: {list(error.path)}: {error.message}")
@@ -243,6 +363,9 @@ def check_expected(name: str, manifest: dict, expected: object, problems: list[s
             problems.append(f"{name}: 終了コードが status {status} の {EXIT_BY_STATUS[status]} でない（01 §6.2）")
     if result.get("toolVersion") != TOOL_VERSION:
         problems.append(f"{name}: toolVersion が {TOOL_VERSION} でない（01 §3）")
+    check_placeholder(f"{name}: expected.json", json.dumps(expected, ensure_ascii=False), committed_steps(manifest), problems)
+    if operation in ("plan-status", "plan-next"):
+        check_plan_result(name, result, exit_code, problems)
     if operation == "report-overdue":
         if status == "passed" and exit_code != 0:
             problems.append(f"{name}: report の passed の終了コードが0でない（06 §7 の6）")
@@ -311,6 +434,7 @@ def main() -> int:
         check_manifest(directory, manifest, problems, codes)
         if not isinstance(manifest, dict):
             continue
+        check_placeholders(directory, manifest, problems)
         check_expected(name, manifest, expected, problems, validators, severity)
         result = expected.get("result") if isinstance(expected, dict) else None
         if not isinstance(result, dict) or not isinstance(result.get("diagnostics"), list):

@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-CHECK-CHANGED-005",
+  "description": "解決できない --base では PLAN-CHECK-CHANGED を判定しない",
+  "covers": [
+    "PLAN-CHECK-CHANGED",
+    "EXT-BASE-UNAVAILABLE",
+    "EXT-CORE-CHECK-FAILED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--base",
+    "no-such-revision",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "head",
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    }
+  ]
+}

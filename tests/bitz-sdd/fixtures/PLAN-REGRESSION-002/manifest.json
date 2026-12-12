@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-REGRESSION-002",
+  "description": "active でない PLAN、通過の記録のない段階の failed、unknown だけの条件、check・lint・manual・review の条件、quality の (a)(b)(g)（lint の error と not_ready）は PLAN-REGRESSION にならない",
+  "covers": [
+    "PLAN-REGRESSION"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work"
+    }
+  ]
+}

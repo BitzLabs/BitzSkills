@@ -1,0 +1,37 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.7.0",
+    "operation": "lint",
+    "status": "passed_with_warnings",
+    "diagnostics": [
+      {
+        "code": "PLAN-CHECK-CHANGED",
+        "severity": "warning",
+        "path": ".spec/plans/PLAN-001.md",
+        "line": null
+      },
+      {
+        "code": "PLAN-CHECK-CHANGED",
+        "severity": "warning",
+        "path": ".spec/plans/PLAN-002.md",
+        "line": null
+      },
+      {
+        "code": "PLAN-CHECK-CHANGED",
+        "severity": "warning",
+        "path": ".spec/plans/PLAN-003.md",
+        "line": null
+      },
+      {
+        "code": "PLAN-CHECK-CHANGED",
+        "severity": "warning",
+        "path": ".spec/plans/PLAN-004.md",
+        "line": null
+      }
+    ]
+  }
+}

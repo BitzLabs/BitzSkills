@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-STATUS-VERIFY-001",
+  "description": "verify の条件は、新しい記録に失敗が1件でもあれば failed、すべて通過なら passed、新しい記録がなく古い記録があれば stale、記録がない・dirty だけ・ないコミットだけなら unknown で、TASK の結果をまとめの順でまとめる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "status",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "second",
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    },
+    {
+      "overlay": "work"
+    }
+  ]
+}

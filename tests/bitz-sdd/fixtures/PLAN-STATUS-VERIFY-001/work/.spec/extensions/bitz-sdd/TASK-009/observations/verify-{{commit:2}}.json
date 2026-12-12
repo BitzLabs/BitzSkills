@@ -1,0 +1,27 @@
+{
+  "operation": "verify",
+  "status": "blocked",
+  "exitCode": 1,
+  "source": "verify/TASK-009.json",
+  "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "subjectCommit": "{{commit:2}}",
+  "role": "current_gate",
+  "roleReason": "今の検証",
+  "argv": [
+    "bitz",
+    "verify",
+    "TASK-009",
+    "--format",
+    "json"
+  ],
+  "cwd": ".",
+  "rawResult": {
+    "operation": "verify",
+    "status": "blocked",
+    "revision": {
+      "commit": "{{commit:2}}",
+      "dirty": false
+    }
+  },
+  "stderr": ""
+}

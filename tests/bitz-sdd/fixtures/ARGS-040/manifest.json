@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "ARGS-040",
+  "description": "plan status の --base の値がなければ引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "status",
+    "PLAN-001",
+    "--format",
+    "json",
+    "--base"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}
