@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-STATUS-SCOPE-001",
+  "description": "今の版と記録のコミットの版の範囲から、.spec/plans、.spec/journal、記録の置き場を除いて1つも残らない TASK の verify は、記録の結果によらず unknown で、addresses だけの TASK、どちらかの版にだけ範囲がある TASK、.spec/extensions/ を範囲に持つ TASK は判定できる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "status",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work"
+    }
+  ]
+}

@@ -2,6 +2,8 @@
 id: TASK-008
 title: 作業の記録
 status: done
+changes:
+  - docs/x.md
 x-plan: PLAN-001
 x-phase: P8
 ---

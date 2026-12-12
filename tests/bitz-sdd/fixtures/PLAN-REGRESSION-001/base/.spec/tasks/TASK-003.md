@@ -2,6 +2,8 @@
 id: TASK-003
 title: 作業の記録
 status: open
+changes:
+  - docs/x.md
 ---
 
 # TASK-003 作業の記録

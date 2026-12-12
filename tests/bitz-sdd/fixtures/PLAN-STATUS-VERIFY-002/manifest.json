@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
   "id": "PLAN-STATUS-VERIFY-002",
-  "description": "妥当でない verify の記録（role、operation、ファイル名と subjectCommit、status、argv、キーの重複、BOM、シンボリックリンクのファイルと途中のディレクトリ、名前、rawResult、revision、スキーマの違反、JSON の誤り）は、ないものとして扱う",
+  "description": "妥当でない verify の記録（role、operation、ファイル名と subjectCommit、status、argv、キーの重複、BOM、シンボリックリンクのファイルと途中のディレクトリ、名前、rawResult、revision、スキーマの違反、JSON の誤り）だけなら unknown で、role が current_gate でない妥当な記録と名前の形が合わないファイルは、ほかの通過の記録を妨げない",
   "covers": [],
   "git": true,
   "core": "real",

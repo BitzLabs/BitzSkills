@@ -1,0 +1,63 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-STATUS-LINK-001",
+  "description": "範囲のパスの途中か自身がシンボリックリンクなら、作業ツリーでたどった実の位置も範囲に加え（つながったリンク、先がまだないリンク、片方の版にだけある範囲を含む）、実の位置の変更で stale、変わっていなければ passed。先がワークスペースの外か循環なら、ほかに当たりがなければ unknown、あれば stale になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "status",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "symlinks": [
+        {
+          "path": "lib",
+          "target": "real"
+        },
+        {
+          "path": "core.py",
+          "target": "real/core.py"
+        },
+        {
+          "path": "chain",
+          "target": "lib"
+        },
+        {
+          "path": "keep",
+          "target": "real_keep"
+        },
+        {
+          "path": "out",
+          "target": "../outside-of-workspace"
+        },
+        {
+          "path": "loop",
+          "target": "loop2"
+        },
+        {
+          "path": "loop2",
+          "target": "loop"
+        },
+        {
+          "path": "gone",
+          "target": "real_keep/none.py"
+        },
+        {
+          "path": "made",
+          "target": "real_new/x.py"
+        }
+      ],
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work"
+    }
+  ]
+}

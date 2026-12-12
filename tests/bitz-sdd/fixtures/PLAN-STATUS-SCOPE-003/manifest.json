@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-STATUS-SCOPE-003",
+  "description": "範囲が TASK 自身の文書（その下のパスを含む）、除く入れ子のワークスペースの配下、その組み合わせだけの TASK の verify は unknown で、ほかのパスも持つ TASK、ほかの TASK の文書を持つ TASK、片方の版にだけ bitz.yaml がある入れ子を持つ TASK は判定できる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "status",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work",
+      "delete": [
+        "apps/n3/.spec/bitz.yaml"
+      ]
+    }
+  ]
+}

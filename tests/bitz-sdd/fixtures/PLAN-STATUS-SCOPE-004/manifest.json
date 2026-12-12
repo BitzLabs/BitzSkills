@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-STATUS-SCOPE-004",
+  "description": "入れ子のワークスペースを含む親のディレクトリ（apps/）を範囲に持つ TASK は、入れ子の外の変更で古くなりうるので判定でき、除く入れ子の中だけが変わった記録は passed、TASK の文書の名前を変えても今の位置と記録のコミットの版の位置だけの範囲は unknown になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "status",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work",
+      "delete": [
+        ".spec/tasks/TASK-002-old.md"
+      ]
+    }
+  ]
+}

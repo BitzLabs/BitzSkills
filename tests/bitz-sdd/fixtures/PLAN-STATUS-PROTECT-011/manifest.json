@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-STATUS-PROTECT-011",
+  "description": "検査を変える変更の中で changes を狭めるか消しても、基準版の changes と重なる検査の変更を検出し、どちらの版の範囲にも入らない検査の変更、範囲の重ならない新しい TASK、基準版に文書が2つあった TASK の前の範囲は数えない",
+  "covers": [
+    "PLAN-CHECK-CHANGED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "status",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work",
+      "delete": [
+        ".spec/tasks/TASK-006-b.md"
+      ]
+    }
+  ]
+}

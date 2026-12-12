@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
   "id": "PLAN-STATUS-STALE-003",
-  "description": ".spec/plans と .spec/journal と記録の置き場の配下、TASK 自身の文書（changes が含む場合も）は古さに数えず、ほかの TASK の文書、拡張の設定、.spec/journals のような似た名前は数える",
+  "description": ".spec/plans と .spec/journal と記録の置き場の配下、TASK 自身の文書（changes が含む場合も）は古さに数えず、ほかの TASK の文書、拡張の設定、.spec/journals のような似た名前は数える。範囲が記録の置き場だけの TASK は、判定できないので unknown になる",
   "covers": [],
   "git": true,
   "core": "real",

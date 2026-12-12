@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-STATUS-VERIFY-004",
+  "description": "名前の形が合うのに妥当でない verify の記録（BOM、JSON の誤り、通過なのに exitCode が0でない、シンボリックリンク）が1件でもあれば、新しい通過があっても unknown で、新しい失敗があれば failed、新しい記録がなく古い記録があれば stale のまま。role が current_gate でない妥当な記録、dirty の記録、名前の形が合わないファイルは妨げない",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "status",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "second",
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    },
+    {
+      "overlay": "work",
+      "symlinks": [
+        {
+          "path": ".spec/extensions/bitz-sdd/TASK-013/observations/verify-{{commit:2}}.json",
+          "target": "../../../../../records/x.json"
+        }
+      ]
+    }
+  ]
+}
