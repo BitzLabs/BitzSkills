@@ -296,6 +296,7 @@
 | `EXT-WRITE-REFUSED-028` | 題のリンクの参照先がなければ、H1 が LINK-BROKEN に当たるので、採った番号のファイルの EXT-WRITE-REFUSED になり、.spec/plans/ も作らない | `EXT-WRITE-REFUSED`、`LINK-BROKEN` | 09 §5.3（読み直し）、§1.1（error なら何も書かない） |
 | `EXT-WRITE-REFUSED-029` | 題に YAML で使えない文字（U+FFFE。制御文字ではないので引数の誤りにならない）があれば、作った内容を読み直せないので EXT-WRITE-REFUSED になる | `EXT-WRITE-REFUSED` | 09 §5.3（値を使える PLAN でない）、§2、01 §5 |
 | `EXT-WRITE-REFUSED-030` | 前の記録の閉じていないコードブロックを、足した値が閉じると、日時と値が同じでも記録の件数が増えないので EXT-WRITE-REFUSED になる | `EXT-WRITE-REFUSED` | 09 §4.4 の2 |
+| `EXT-WRITE-REFUSED-031` | 前の項目の閉じていないフェンスを後の項目の値が閉じ、後の項目がコードブロックの中に入って読めなくなるなら EXT-WRITE-REFUSED になる | `EXT-WRITE-REFUSED` | 09 §4.4 の3（読んだ項目と値が等しくない） |
 | `EXT-YAML-INVALID-001` | フロントマターがない、閉じない、空、トップレベルがマッピングでない note は EXT-YAML-INVALID で、ほかの規則を行わない | `EXT-YAML-INVALID` | 01 §5（フロントマターの範囲、トップレベル）、02 §3 の3 |
 | `EXT-YAML-INVALID-002` | 構文の誤り、タグ、アンカーとエイリアス、重複したキー、マージキー、スカラーでないキーは EXT-YAML-INVALID で、ほかの規則を行わない | `EXT-YAML-INVALID`、`NOTE-FACT-EVIDENCE`、`LINK-BROKEN` | 01 §5（禁じる構文）、02 §3 の3 |
 | `EXT-YAML-INVALID-003` | UTF-8 でない note、先頭に BOM のある note と設定は EXT-YAML-INVALID になる（設定は既定の値を使う） | `EXT-YAML-INVALID` | 01 §5（UTF-8、BOM）、§8、02 §3 の2 |
