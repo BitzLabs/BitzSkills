@@ -629,6 +629,7 @@
 | `PLAN-PASS-TASK-006` | PLAN が active になる前、draft に戻した間、PLAN が値を使えない版での TASK の段階と帯は見ない | — | 10 §3.4（TASK の版の並び） |
 | `PLAN-PASS-TASK-007` | 2つ目の段階でも、TASK の変更は PLAN が active になってからの全部を見るので、前の段階を通過する前に入った TASK も joined になる | — | 10 §3.4（TASK の版の並びは X から） |
 | `PLAN-PASS-TASK-008` | 同じ id の TASK の文書が2つある版では、そのすべての文書の段階と帯を見る | — | 10 §3.4（同じ id の文書が2つ以上ある版） |
+| `PLAN-PASS-TASK-009` | PLAN を draft に戻した間に上げた帯を、PLAN だけを active にしたコミットの後で下げると、TASK を変えていないその版も見るので risk-lowered になる | — | 10 §3.4（版の並びは、TASK か PLAN を変えたコミット） |
 | `PLAN-PASS-VIEW-001` | 検査も通過の条件も変えない普通の流れ（PLAN を active にし、作業し、verify を記録する）の下見は、確認の項目が0件の ready で、何も書かない | `EXT-PASS-REFUSED`、`EXT-CONFIRM-INVALID` | 10 §3〜§5、§7、提案37 §3.8 |
 | `PLAN-PASS-VIEW-002` | manual の条件は unknown のままで ready を妨げず、同じ文の条件は1件にまとめて exit の並びで確認の項目にする | — | 10 §4、§5（manual） |
 | `PLAN-PASS-VIEW-003` | review だけの段階は、止める条件がないので、TASK が open でも ready になる | — | 10 §4（1件もなければ満たす） |

@@ -876,7 +876,7 @@ class Passage:
     def task_changes(self) -> list[dict]:
         """task-change の項目の {task, causes, risk}。"""
         versions = [self.activated]
-        for commit in self.commits(f"{self.activated}..{self.head}", ".spec/tasks"):
+        for commit in self.commits(f"{self.activated}..{self.head}", ".spec/tasks", ".spec/plans"):
             plan = self.evaluation.plan_at(commit, self.plan_id)
             if plan is not None and plan["status"] != "draft":
                 versions.append(commit)
