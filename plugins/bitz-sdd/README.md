@@ -59,6 +59,14 @@ bitz-sdd plan new --title <題> (--single-phase | --phase <題>...) [--serves <M
 - 0.4.0〜0.9.0はCLIを足した版である。3つのスキルの本文の版は、各 `SKILL.md` の `metadata.version` で管理する。`evals/skills/sdd/batches/` の測定条件は0.3.0で測った記録で、
   候補の版がplugin.jsonと一致しないので、0.4.0以降の下では起動しない（`evals/skills/sdd/batch.py`）。スキルを測り直すときは、新しい測定条件を今の版で作る。
 
+### 導入とスキルからの使い方
+
+CLIは、リポジトリのルートで `uv tool install ./plugins/bitz-sdd` を実行して入れる（`bitz-quality` の記録の形を同梱するので、プラグインのディレクトリだけを取り出した場所からは作れない）。
+Coreの `bitz` が `PATH` にないときは、環境変数 `BITZ_SDD_CORE` にCoreの起動のコマンドを書く。
+
+3つのスキルは、対象のワークスペースがPLAN・JOURNAL・NOTEなどを使っている場合だけ、このCLIを使う。使う場面は
+[`skills/sdd-implement/references/extension-cli.md`](skills/sdd-implement/references/extension-cli.md) にまとめた。この接続の後のスキルのモデル行動は、まだ測っていない。
+
 ### 書くコマンドの使い方
 
 `record verify`、`journal add`、`plan new` は、新しいファイルを作るか、JOURNALの末尾へ足すだけで、既にあるファイルを上書きしない。`plan pass` は、PLANに通過の記録だけを足し、ほかのバイトを変えない。
