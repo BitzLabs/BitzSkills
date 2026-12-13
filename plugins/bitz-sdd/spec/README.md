@@ -12,6 +12,7 @@ SDD の拡張の CLI `bitz-sdd` の規範である（ADR-091）。設計の経�
 | [06_ms.md](06_ms.md) | MS の形、規則、期日を過ぎた MS の報告（第3段） |
 | [07_plan.md](07_plan.md) | MS と PLAN の置き場、PLAN の形と静的な規則、TASK のリスクの帯（第3段） |
 | [08_plan_status.md](08_plan_status.md) | PLAN の通過の条件の評価、記録の読み方と古さ、検査の保護（第4段） |
+| [09_write_commands.md](09_write_commands.md) | 書くコマンド `record verify`、`journal add`、`plan new`（第5段の前半） |
 
 機械が読む形は `../schemas/` の JSON Schema（Draft 2020-12）を正本とする。
 
@@ -26,11 +27,12 @@ SDD の拡張の CLI `bitz-sdd` の規範である（ADR-091）。設計の経�
 | `task-extension.schema.json` | TASK の `x-plan`、`x-phase`、`x-risk`、`x-risk-downgrade`（第3段）。`$defs/rules` はリスクの帯の定数 |
 | `report-overdue.schema.json` | `bitz-sdd report --overdue --format json` の結果（第3段） |
 | `plan-status.schema.json` | `bitz-sdd plan status` と `plan next` の結果（第4段）。`$defs/rules` は記録の置き場と読み方の定数。記録の形は `bitz-quality` のスキーマを正本とする |
+| `write-result.schema.json` | 書くコマンドの結果（第5段の前半）。`$defs/rules` は書くコマンドの定数 |
 
 - 実装は、規則の定数（状態と種類の語彙、遷移、必須の節、字句の正規表現、添付の種類と上限、診断コードと重大度、設定の既定の値）を
   スキーマ（各フロントマターのスキーマと `journal-entry.schema.json`、`task-extension.schema.json` の `$defs/rules`、`lint-result.schema.json` の `$defs/severityByCode`、`config.schema.json` の `default` と `$defs/limits`）
   から読み、別に持たない（ADR-091 の Decision 1）。本文の表とスキーマが食い違う場合は、誤りとして両方を直す。
-- 検証は Draft 2020-12 で行う。`report-stale.schema.json`、`report-overdue.schema.json`、`plan-status.schema.json` は `lint-result.schema.json` の `$defs/diagnostic` を参照するので、同じ登録簿に入れて検証する。
+- 検証は Draft 2020-12 で行う。`report-stale.schema.json`、`report-overdue.schema.json`、`plan-status.schema.json`、`write-result.schema.json` は `lint-result.schema.json` の `$defs/diagnostic` を参照するので、同じ登録簿に入れて検証する。
 - スキーマの検証の違反から診断コードを決める方法は、02_note §4.1 による（キーワード `x-diagnostic`）。
 
 ## 既知の制限（第1段から）
@@ -63,7 +65,13 @@ SDD の拡張の CLI `bitz-sdd` の規範である（ADR-091）。設計の経�
   - 重大な指摘が未解決でも、レビューの `decision` が `ready` なら通す（件数は `review` の条件で見える）。
   - 通過した段階の回帰（`PLAN-REGRESSION`）は、今の段階が通過できるかに影響しない（通過は取り消さない。提案37 §3.1）。
 - rebase merge か squash merge で統合すると、コミットの ID が変わるので、前の PR で採った verify の記録とレビューの証拠は「古さを判定できない」になり、採り直しが要る（第4段）。
+  記録を含む PR は、マージコミットで統合する（09_write_commands §3.6）。
 - `.gitmodules` に `ignore = all` があると、Core の `dirty` がサブモジュールの変更を含まないので、変更したまま採った verify の記録を受け付ける（第4段）。
+  `record verify` は自分でもサブモジュールを見るので、この記録を作らない（第5段）。
+- `record verify` の作業ツリーの確認は、無視の設定に当たるファイルと、`skip-worktree` か `assume-unchanged` を付けたファイルの変更を見ない。試験がそれらに依存していると、
+  記録のコミットだけでは同じ結果を再現できない（第5段）。
+- `record verify` の `rawResult` と `stderr` には、Core の伏せ字を通らない文字（絶対パスなど）が入りうる。コミットの前に確かめる（第5段）。
+- `plan new` の番号は、別のブランチの PLAN と重なりうる。統合の後に lint の `EXT-ID-DUPLICATE` で見つかる（第5段）。
 - 部分クローンや浅いクローンでは、記録と基準版を判定できず `unknown` や警告になりやすい。CI で `plan status` を使うときは、全部の履歴と内容を取る（第4段）。
 
-第1段の範囲は note と、その検査に要る共通の部分である。第2段で JOURNAL と spike を、第3段で MS と PLAN の静的な検査とリスクの帯を、第4段で PLAN の通過の条件の評価を加えた。書き込むコマンド（第5段）、`links`、`graph` は、後の段で規範から加える。
+第1段の範囲は note と、その検査に要る共通の部分である。第2段で JOURNAL と spike を、第3段で MS と PLAN の静的な検査とリスクの帯を、第4段で PLAN の通過の条件の評価を、第5段の前半で書くコマンド（`record verify`、`journal add`、`plan new`）を加えた。`plan pass`（第5段の後半）、`links`、`graph` は、後の段で規範から加える。

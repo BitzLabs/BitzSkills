@@ -1,7 +1,7 @@
 # bitz-sdd の fixture の形式
 
 本書は、`bitz-sdd` の受入れに使う fixture の形と、それを実行する道具の契約を定める（ADR-091 の Decision 4）。
-fixture の期待値は、[01_共通契約.md](01_共通契約.md)、[02_note.md](02_note.md)、[04_journal.md](04_journal.md)、[05_spike.md](05_spike.md)、[06_ms.md](06_ms.md)、[07_plan.md](07_plan.md)、[08_plan_status.md](08_plan_status.md) と `schemas/` だけを根拠に決め、実装を読んで合わせない。
+fixture の期待値は、[01_共通契約.md](01_共通契約.md)、[02_note.md](02_note.md)、[04_journal.md](04_journal.md)、[05_spike.md](05_spike.md)、[06_ms.md](06_ms.md)、[07_plan.md](07_plan.md)、[08_plan_status.md](08_plan_status.md)、[09_write_commands.md](09_write_commands.md) と `schemas/` だけを根拠に決め、実装を読んで合わせない。
 
 ## 1. 置き場
 
@@ -54,7 +54,7 @@ tests/bitz-sdd/
 | `git` | ○ | `true` なら作業ツリーで `git init` する。`false` なら Git のリポジトリを作らない |
 | `core` | — | `"real"`（既定。実際の Core を使う）か `"unavailable"`（存在しない実行体を `BITZ_SDD_CORE` に渡す） |
 | `workspace` | — | CLI を起動する作業ディレクトリの、作業ツリーのルートからの相対パス。既定は `"."` |
-| `args` | ○ | `bitz-sdd` に渡す引数の配列。`--now` は使わない |
+| `args` | ○ | `bitz-sdd` に渡す引数の配列。`--now` は使わない。`journal add` には `--at` を必ず書く（引数の誤りの fixture を除く） |
 | `steps` | ○ | 1件以上の段の配列（§3） |
 
 段のキー:
@@ -96,7 +96,9 @@ tests/bitz-sdd/
    - CLI は道具の引数 `--cli`（既定は `uv run --project <リポジトリ>/plugins/bitz-sdd bitz-sdd`）の argv に `args` を続けて起動する
 5. 終了コード、標準出力、標準エラー出力を、`expected.json`（§4）と比べる。
 6. **書き換えの検査**: 4の直前と直後に、作業ツリーのファイル（`.git` を除く。種類、内容、実行の権限、シンボリックリンクの先）、Git の状態とインデックス
-   （`git: true` のとき）、`HOME` のファイルを観測し、違いがあれば一致しないものとする。`bitz-sdd` の今のコマンドは、どれもファイルを書かない。
+   （`git: true` のとき）、`HOME` のファイルを観測する。作業ツリーのファイルの違いが `expected.json` の `files`（§4.1）と過不足なく一致しないか、インデックスか `HOME` の
+   ファイルに違いがあれば、一致しないものとする。Git の状態の違いは、`files` の変更で説明できるもの（未追跡か変更として現れるもの）だけを許す。
+   `files` がなければ、どのファイルも変わらないことを求める。
 7. 一時ディレクトリを消す。
 
 道具はどれも、依存をファイルの先頭に書き（PEP 723）、`uv run tests/bitz-sdd/run_fixtures.py` の形で起動できるものとする。
@@ -121,7 +123,7 @@ tests/bitz-sdd/
   "result": {
     "schemaVersion": "1.0",
     "tool": "bitz-sdd",
-    "toolVersion": "0.7.0",
+    "toolVersion": "0.8.0",
     "operation": "lint",
     "status": "failed",
     "diagnostics": [
@@ -137,15 +139,35 @@ tests/bitz-sdd/
 | `stdout` | ○ | `"json"`（JSON の結果）、`"text"`（空でない人が読む形）、`"empty"`（何も書かない） |
 | `result` | `stdout` が `"json"` のとき必須 | 期待する結果。`diagnostics[].message` を書かない |
 | `stderr` | — | `"nonempty"` なら、標準エラー出力が空でないことを確かめる |
+| `files` | — | 期待するファイルの変更の配列（§4.1）。省けば変更なし |
 
 比べ方:
 
 - `stdout: "json"` では、標準出力を JSON として読み、`operation` が `lint` なら `schemas/lint-result.schema.json` に、`report-stale` なら
-  `schemas/report-stale.schema.json` に、`report-overdue` なら `schemas/report-overdue.schema.json` に、`plan-status` なら `schemas/plan-status.schema.json` に、`plan-next` なら同じスキーマの `$defs/planNext` に合うことを確かめる。
+  `schemas/report-stale.schema.json` に、`report-overdue` なら `schemas/report-overdue.schema.json` に、`plan-status` なら `schemas/plan-status.schema.json` に、`plan-next` なら同じスキーマの `$defs/planNext` に、`record-verify`、`journal-add`、`plan-new` なら `schemas/write-result.schema.json` に合うことを確かめる。
   `plan-status` の `phases[].conditions[].reasons` は文言なので、`message` と同じく、比べる前に実際の結果から除く（期待値に書かない）。そのうえで、`diagnostics[]` の各要素から `message` を除いたものを、`result` と**完全に**比べる
   （キーの過不足、配列の順序と件数を含む）。
 - `stdout: "text"` では、標準出力が空でないことだけを確かめる。文言は比べない。
 - `stdout: "empty"` では、標準出力が空であることを確かめる。
+
+### 4.1 ファイルの変更（`files`）
+
+コマンドの実行の前後で変わる、作業ツリーのファイルを、パスの順に並べる。各要素は次のキーを持つ。`text` と `record` は、どちらか1つだけを書く。
+
+| キー | 必須 | 内容 |
+|---|---|---|
+| `path` | ○ | 作業ツリーのルートからの相対パス。`{{commit:N}}` を使える |
+| `change` | ○ | `created`（実行の前になかった）か `modified`（あった） |
+| `text` | — | 実行の後の中身の全体。UTF-8 にしたバイト列を、改行を含めて完全に比べる。`{{commit:N}}` を使える |
+| `record` | — | verify の記録として比べる（下） |
+
+- 変わったファイルは、実行の権限のない、シンボリックリンクでない通常のファイルでなければならない。`modified` では、実行の前の種類と権限が変わらないことも確かめる。
+- ディレクトリは書かない。`files` のファイルの親でない、新しいディレクトリがあれば、一致しないものとする。
+- `record` は、試験の所要時間など、実行ごとに変わる値を含むので、次のとおり比べる。
+  1. ファイルの中身が、UTF-8 の JSON のオブジェクトで、`core-observation.schema.json` に合い、09_write_commands §3.5 のキーの順と整形の形（読んで同じ形で書き直すと、同じバイト列になる）である。
+  2. `record` に書いたキーの値が、記録の値と等しい。`record` には、`status`、`exitCode`、`subjectCommit`、`argv` を必ず書く。`rawResult` を書いたら、そこに書いたキーだけを比べる。
+  3. `operation`、`source`、`role`、`roleReason`、`cwd` は、`record` に書かなくても、09_write_commands §3.5 の値と比べる。
+- 試験が作るファイル（`EXT-VERIFY-UNUSABLE` の例）も、ここに書く。
 
 ## 5. 監査（`validate_fixtures.py`）
 
@@ -153,7 +175,8 @@ CLI と Core を呼び出さずに、次を確かめる。1件でも当たれば
 
 1. 各 fixture が §1〜§4 の形に合う（ID とディレクトリ名、必須のキー、`overlay` のディレクトリがある、`git: false` で `commitDate` を使っていない、
    `args` に `--now` がない、`result` に `diagnostics[].message` と `phases[].conditions[].reasons` を補ったもの（空の文字列と空の配列）がスキーマに合う、
-   `{{commit:N}}` の N が §2 の条件に合う）。
+   `{{commit:N}}` の N が §2 の条件に合う、`files` が §4.1 の形に合い、`result.written[]` のパスが `files` にあり、`change` が `created` か（`appended` に対する）`modified` で対応する、
+   `journal add` の `args` に `--at` がある）。
 2. `covers` の各コードが、`schemas/lint-result.schema.json` の診断コードの一覧にある。
 3. 診断コードの一覧の各コードについて、そのコードを `covers` に持ち、かつ `result.diagnostics` にそのコードが現れる fixture が1件以上ある（陽性の例）。
 4. 診断コードの一覧の各コードについて、そのコードを `covers` に持ち、かつ `result.diagnostics` にそのコードが現れない fixture が1件以上ある（陰性の例。
@@ -188,5 +211,6 @@ CLI と Core を呼び出さずに、次を確かめる。1件でも当たれば
 
 - 実行: 終了コード、状態、診断の過不足と順、スキーマに合わない結果、標準エラー出力の欠けを、それぞれ検出する。CLI がファイルを作る、変える、消す、
   インデックスを変える場合を検出する。正しい結果は一致とする。
+- 書くコマンド: `files` の過不足、`created` と `modified` の取り違え、中身の1バイトの違い、余分なディレクトリ、記録のキーの値、順、整形の違いを、それぞれ検出する。
 - 監査: §5 の1〜6のそれぞれの誤りを、1件ずつ検出する。
 - 独立の計算: 規則を1か所ずつ壊した計算が、どれも1件以上の fixture の期待値と食い違う（fixture が、その規則を見分けられる）。

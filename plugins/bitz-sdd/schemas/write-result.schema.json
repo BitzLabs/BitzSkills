@@ -1,0 +1,458 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "write-result.schema.json",
+  "$comment": "bitz-sdd の書くコマンド（record verify、journal add、plan new）の --format json の結果（spec/09_write_commands.md）。operation で形を選ぶ。$defs/rules は書くコマンドの定数の正本である",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/recordVerify"
+    },
+    {
+      "$ref": "#/$defs/journalAdd"
+    },
+    {
+      "$ref": "#/$defs/planNew"
+    }
+  ],
+  "$defs": {
+    "written": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "change"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "change": {
+          "enum": [
+            "created",
+            "appended"
+          ]
+        }
+      }
+    },
+    "recordVerify": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "tool",
+        "toolVersion",
+        "operation",
+        "status",
+        "written",
+        "commit",
+        "records",
+        "diagnostics"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": "1.0"
+        },
+        "tool": {
+          "const": "bitz-sdd"
+        },
+        "toolVersion": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+        },
+        "operation": {
+          "const": "record-verify"
+        },
+        "status": {
+          "enum": [
+            "passed",
+            "failed",
+            "error"
+          ]
+        },
+        "written": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/written"
+          }
+        },
+        "commit": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "records": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "task",
+              "path",
+              "status",
+              "exitCode",
+              "inChanges"
+            ],
+            "properties": {
+              "task": {
+                "type": "string",
+                "pattern": "^TASK-[0-9]{3,}$",
+                "not": {
+                  "pattern": "[\\n\\r]"
+                }
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "status": {
+                "enum": [
+                  "passed",
+                  "passed_with_warnings",
+                  "failed",
+                  "blocked",
+                  "error"
+                ]
+              },
+              "exitCode": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 4
+              },
+              "inChanges": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "diagnostics": {
+          "type": "array",
+          "items": {
+            "$ref": "lint-result.schema.json#/$defs/diagnostic"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "error"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "written": {
+                "maxItems": 0
+              },
+              "commit": {
+                "type": "null"
+              },
+              "records": {
+                "maxItems": 0
+              },
+              "diagnostics": {
+                "minItems": 1
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "written": {
+                "minItems": 1
+              },
+              "commit": {
+                "type": "string"
+              },
+              "records": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "journalAdd": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "tool",
+        "toolVersion",
+        "operation",
+        "status",
+        "written",
+        "task",
+        "at",
+        "diagnostics"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": "1.0"
+        },
+        "tool": {
+          "const": "bitz-sdd"
+        },
+        "toolVersion": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+        },
+        "operation": {
+          "const": "journal-add"
+        },
+        "status": {
+          "enum": [
+            "passed",
+            "passed_with_warnings",
+            "error"
+          ]
+        },
+        "written": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/written"
+          }
+        },
+        "task": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^TASK-[0-9]{3,}$",
+              "not": {
+                "pattern": "[\\n\\r]"
+              }
+            }
+          ]
+        },
+        "at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "diagnostics": {
+          "type": "array",
+          "items": {
+            "$ref": "lint-result.schema.json#/$defs/diagnostic"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "error"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "written": {
+                "maxItems": 0
+              },
+              "task": {
+                "type": "null"
+              },
+              "at": {
+                "type": "null"
+              },
+              "diagnostics": {
+                "minItems": 1
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "written": {
+                "minItems": 1,
+                "maxItems": 1
+              },
+              "task": {
+                "type": "string"
+              },
+              "at": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "planNew": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "tool",
+        "toolVersion",
+        "operation",
+        "status",
+        "written",
+        "plan",
+        "diagnostics"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": "1.0"
+        },
+        "tool": {
+          "const": "bitz-sdd"
+        },
+        "toolVersion": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+        },
+        "operation": {
+          "const": "plan-new"
+        },
+        "status": {
+          "enum": [
+            "passed",
+            "error"
+          ]
+        },
+        "written": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/written"
+          }
+        },
+        "plan": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "path",
+                "status"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^PLAN-[0-9]{3,}$",
+                  "not": {
+                    "pattern": "[\\n\\r]"
+                  }
+                },
+                "path": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "status": {
+                  "const": "draft"
+                }
+              }
+            }
+          ]
+        },
+        "diagnostics": {
+          "type": "array",
+          "items": {
+            "$ref": "lint-result.schema.json#/$defs/diagnostic"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "error"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "written": {
+                "maxItems": 0
+              },
+              "plan": {
+                "type": "null"
+              },
+              "diagnostics": {
+                "minItems": 1
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "written": {
+                "minItems": 1,
+                "maxItems": 1
+              },
+              "plan": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "rules": {
+      "$comment": "書くコマンドの定数（spec/09_write_commands.md）。検証には使わない。実装はここから読み、別に持たない。記録の置き場は plan-status.schema.json、JOURNAL の形は journal-entry.schema.json、PLAN の置き場と名前は plan-frontmatter.schema.json の $defs/rules による",
+      "const": {
+        "timeoutPattern": "^[1-9][0-9]{0,3}$",
+        "timeoutMax": 3600,
+        "recordSource": "stdout",
+        "recordRole": "current_gate",
+        "recordRoleReason": "bitz-sdd record verify が subjectCommit の作業ツリーで実行した結果",
+        "recordCoreName": "bitz",
+        "recordCwd": ".",
+        "journalOptions": [
+          [
+            "--status",
+            "状態"
+          ],
+          [
+            "--did",
+            "行ったこと"
+          ],
+          [
+            "--result",
+            "検証と結果"
+          ],
+          [
+            "--reason",
+            "止まった理由"
+          ],
+          [
+            "--resume",
+            "再開の条件"
+          ],
+          [
+            "--next",
+            "次に行うこと"
+          ],
+          [
+            "--summary",
+            "要約"
+          ]
+        ],
+        "planStatus": "draft",
+        "singlePhaseTitle": "実装と検証",
+        "planNumberDigits": 3,
+        "planExit": [
+          {
+            "tasks": "done"
+          },
+          {
+            "quality": {
+              "scope": "phase"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

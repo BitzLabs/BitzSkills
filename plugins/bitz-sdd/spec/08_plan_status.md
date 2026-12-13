@@ -4,7 +4,7 @@
 lint の `PLAN-REGRESSION` と `PLAN-CHECK-CHANGED` を定める（第4段）。設計の経緯は提案37 §3.1、§3.5〜§3.10 にある。PLAN の形と静的な規則は
 [07_plan.md](07_plan.md)、用語は [02_note.md](02_note.md) §1 による。
 
-第4段は記録を**読むだけ**で、書かない。`record verify`、`plan pass`、`plan new`、`plan status --run-verify` は第5段で加える。
+本書のコマンドは記録を**読むだけ**で、書かない。verify の記録は `record verify`（[09_write_commands.md](09_write_commands.md) §3）が書く。`plan pass` と `plan status --run-verify` は第5段の後半で加える。
 
 利用者の決定（2026-12-08 と 2026-12-12）:
 
