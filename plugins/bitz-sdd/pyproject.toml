@@ -1,6 +1,6 @@
 [project]
 name = "bitz-sdd"
-version = "0.6.0"
+version = "0.7.0"
 description = "BitzSkills のSDDの拡張の検査を行うCLI（ADR-091）"
 readme = "README.md"
 requires-python = ">=3.12"
@@ -29,10 +29,14 @@ packages = ["src/bitz_sdd"]
 [tool.hatch.build.targets.wheel.force-include]
 "schemas" = "bitz_sdd/schemas"
 
+# 記録の形の正本である bitz-quality のスキーマを、sdist と wheel に入れる（hatch_build.py）。
+[tool.hatch.build.hooks.custom]
+
 [tool.hatch.build.targets.sdist]
 include = [
     "/src",
     "/schemas",
+    "/hatch_build.py",
     "/README.md",
     "/LICENSE",
     "/pyproject.toml",

@@ -55,7 +55,22 @@ class Arguments(unittest.TestCase):
         "--overdue に --base": ["report", "--overdue", "--base", "HEAD"],
         "lint に --overdue": ["lint", "--overdue"],
         "--overdue の2回の指定": ["report", "--overdue", "--overdue"],
-        "plan のコマンド": ["plan", "status"],
+        "plan だけ": ["plan"],
+        "plan の未知のコマンド": ["plan", "pass", "PLAN-001"],
+        "plan のコマンドより前のオプション": ["plan", "--format", "json", "status", "PLAN-001"],
+        "PLAN の ID がない": ["plan", "status"],
+        "PLAN の ID が2つ": ["plan", "next", "PLAN-001", "PLAN-001"],
+        "PLAN の ID の桁": ["plan", "status", "PLAN-01"],
+        "PLAN の ID の全角の数字": ["plan", "status", "PLAN-００１"],
+        "PLAN の ID の末尾の改行": ["plan", "status", "PLAN-001\n"],
+        "PLAN の ID が空": ["plan", "status", ""],
+        "PLAN のファイル名": ["plan", "status", "PLAN-001.md"],
+        "plan に --stale": ["plan", "status", "PLAN-001", "--stale"],
+        "plan に --now": ["plan", "status", "PLAN-001", "--now"],
+        "plan に --task-days": ["plan", "next", "PLAN-001", "--task-days", "1"],
+        "plan に --run-verify": ["plan", "status", "PLAN-001", "--run-verify"],
+        "plan の --base の値の欠け": ["plan", "status", "PLAN-001", "--base"],
+        "plan の --format の値": ["plan", "status", "PLAN-001", "--format", "yaml"],
         "--version とほかの引数": ["--version", "lint"],
         "--help とほかの引数": ["lint", "--help"],
         "短い形": ["-h"],
@@ -80,6 +95,11 @@ class Arguments(unittest.TestCase):
             cli.parse_arguments(["report", "--now", "--overdue", "--workspace", "w"]).options,
             {"--now": True, "--overdue": True, "--workspace": "w"},
         )
+        for command in ("status", "next"):
+            for argv in (["--base", "HEAD~1", "PLAN-0012", "--format", "json"], ["PLAN-0012", "--format", "json", "--base", "HEAD~1"]):
+                parsed = cli.parse_arguments(["plan", command, *argv])
+                self.assertEqual((parsed.plan_command, parsed.plan_id), (command, "PLAN-0012"))
+                self.assertEqual(parsed.options, {"--base": "HEAD~1", "--format": "json"})
 
     def test_argument_error_writes_nothing_to_stdout_before_workspace(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -92,7 +112,7 @@ class Arguments(unittest.TestCase):
     def test_version(self) -> None:
         out = io.StringIO()
         self.assertEqual(cli.run(["--version"], stdout=out, stderr=io.StringIO()), 0)
-        self.assertEqual(out.getvalue(), "bitz-sdd 0.6.0\n")
+        self.assertEqual(out.getvalue(), "bitz-sdd 0.7.0\n")
 
 
 class CoreInvocation(unittest.TestCase):
@@ -118,7 +138,7 @@ class CoreInvocation(unittest.TestCase):
         self.assertEqual(
             [call["argv"] for call in calls],
             [
-                [";echo", "doctor", "--plugin", "bitz-sdd", "--plugin-version", "0.6.0", "--require-core-api", "^1.0", "--format", "json"],
+                [";echo", "doctor", "--plugin", "bitz-sdd", "--plugin-version", "0.7.0", "--require-core-api", "^1.0", "--format", "json"],
                 [";echo", "check", "--full", "--format", "json", "--base", "HEAD"],
             ],
         )

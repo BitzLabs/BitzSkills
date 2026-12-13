@@ -32,21 +32,27 @@ OPTIONS: dict[str, dict[str, bool]] = {
         "--now": False,
         "--format": True,
     },
+    "plan": {"--workspace": True, "--base": True, "--format": True},
 }
+PLAN_COMMANDS = ("status", "next")
 
 USAGE = """\
 使い方:
   bitz-sdd lint [--workspace <パス>] [--base <リビジョン>] [--format json|text]
   bitz-sdd report --stale [--workspace <パス>] [--note-days <日数>] [--task-days <日数>] [--now] [--format json|text]
   bitz-sdd report --overdue [--workspace <パス>] [--now] [--format json|text]
+  bitz-sdd plan status <PLAN-ID> [--workspace <パス>] [--base <リビジョン>] [--format json|text]
+  bitz-sdd plan next <PLAN-ID> [--workspace <パス>] [--base <リビジョン>] [--format json|text]
   bitz-sdd --version
   bitz-sdd --help
 
 コマンド:
   lint            SDD の拡張の文書（note、JOURNAL、spike、MS、PLAN）と、ADR の承認の前の確認、TASK のリスクの帯、
-                  ADR と TASK の大きさを検査する
+                  PLAN の通過の後の回帰と検査の変更、ADR と TASK の大きさを検査する
   report --stale  open のまま長く進んでいない note と TASK の一覧を出す（lint の外。終了コードを非0にしない）
   report --overdue 目標の時期を過ぎても終わっていない MS の一覧を出す（lint の外。終了コードを非0にしない）
+  plan status     PLAN の段階ごとに、通過の条件を評価して表示する（verify は実行せず、記録を読む。終了コードを非0にしない）
+  plan next       PLAN の今の段階の、着手できる TASK を出す
 
 オプション:
   --workspace <パス>    ワークスペースを探し始めるパス（既定は現在のディレクトリ）
@@ -69,13 +75,15 @@ class ArgumentError(Exception):
 class Arguments:
     command: str
     options: dict[str, Any] = field(default_factory=dict)
+    plan_command: str | None = None  # plan の status か next
+    plan_id: str | None = None
 
     @property
     def format(self) -> str:
         return self.options.get("--format", "text")
 
 
-def parse_arguments(argv: Sequence[str]) -> Arguments:
+def parse_arguments(argv: Sequence[str], schemas: Schemas | None = None) -> Arguments:
     """引数を解釈する。誤りは ArgumentError（ワークスペースの決定より先に判定する。01 §3）。"""
     if not argv:
         raise ArgumentError("コマンドを指定していない")
@@ -88,9 +96,20 @@ def parse_arguments(argv: Sequence[str]) -> Arguments:
         raise ArgumentError(f"未知のコマンド: {command}")
     allowed = OPTIONS[command]
     options: dict[str, Any] = {}
+    plan_command: str | None = None
+    plan_ids: list[str] = []
     index = 1
+    if command == "plan":
+        if len(argv) < 2 or argv[1] not in PLAN_COMMANDS:
+            raise ArgumentError("plan には status か next が要る")
+        plan_command = argv[1]
+        index = 2
     while index < len(argv):
         token = argv[index]
+        if plan_command is not None and not token.startswith("-"):
+            plan_ids.append(token)
+            index += 1
+            continue
         if token not in allowed:
             raise ArgumentError(f"{command} の未知のオプションか引数: {token}")
         if token in options:
@@ -115,6 +134,12 @@ def parse_arguments(argv: Sequence[str]) -> Arguments:
         for name in ("--note-days", "--task-days"):
             if name in options and not DAYS_RE.fullmatch(options[name]):
                 raise ArgumentError(f"{name} の値は 1〜999999999 の整数（先頭に0を付けない）である: {options[name]}")
+    if plan_command is not None:
+        if len(plan_ids) != 1:
+            raise ArgumentError(f"plan {plan_command} には PLAN の ID がちょうど1つ要る")
+        if not (schemas if schemas is not None else default_schemas()).plan_id_re.fullmatch(plan_ids[0]):
+            raise ArgumentError(f"PLAN の ID の形でない: {plan_ids[0]}")
+        return Arguments(command=command, options=options, plan_command=plan_command, plan_id=plan_ids[0])
     return Arguments(command=command, options=options)
 
 
@@ -189,6 +214,40 @@ def overdue_text(result: dict[str, Any]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def plan_text(result: dict[str, Any]) -> str:
+    lines = [f"bitz-sdd {result['operation'].replace('-', ' ')}: {result['status']}"]
+    if result["plan"] is not None:
+        lines.append(f"{result['plan']['id']}（{result['plan']['status']}） {result['plan']['path']}")
+        lines.append(f"今の段階: {result['currentPhase'] if result['currentPhase'] is not None else 'なし（すべて通過を記録した）'}")
+    for phase in result.get("phases", []):
+        state = "通過を記録した" if phase["passed"] else "通過できる" if phase["passable"] else "通過できない"
+        lines.append(f"段階 {phase['id']} {phase['title']}: {state}")
+        for task in phase["tasks"]:
+            lines.append(f"  TASK {task['id']}: {task['display']}")
+        for condition in phase["conditions"]:
+            note = "" if condition["blocking"] else "（止めない）"
+            lines.append(f"  条件 {condition['kind']}: {condition['result']}{note}")
+            lines += [f"    {reason}" for reason in condition["reasons"]]
+            for row in condition.get("review", []):
+                decision = row["decision"] if row["decision"] is not None else "レビューなし"
+                lines.append(f"    {row['task']}: {decision}、未解決の指摘 {row['unresolvedFindings']} 件")
+        if phase["checkChanges"] is None:
+            lines.append("  検査の変更を判定できない（基準版を使えない）")
+        for change in phase["checkChanges"] or []:
+            lines.append(f"  検査の変更 {change['task']}: {change['path']}")
+        if phase["exitChanged"] is None:
+            lines.append("  通過の条件（exit）が基準版から変わったかを判定できない")
+        elif phase["exitChanged"]:
+            lines.append("  通過の条件（exit）が基準版から変わった")
+    if result["plan"] is not None:
+        tasks = "、".join(task["id"] for task in result["nextTasks"])
+        lines.append(f"着手できる TASK: {tasks if tasks else 'なし'}")
+    if result["diagnostics"]:
+        lines.append("診断:")
+        lines += _diagnostic_lines(result)
+    return "\n".join(lines) + "\n"
+
+
 def run(
     argv: Sequence[str],
     *,
@@ -201,7 +260,7 @@ def run(
     out = stdout if stdout is not None else sys.stdout
     err = stderr if stderr is not None else sys.stderr
     try:
-        arguments = parse_arguments(argv)
+        arguments = parse_arguments(argv, schemas)
     except ArgumentError as error:
         _write(err, f"bitz-sdd: 引数の誤り: {error}\n{USAGE}")
         return EXIT_ARGUMENT_ERROR
@@ -223,6 +282,13 @@ def run(
 
             outcome = run_lint(start, arguments.options.get("--base"), loaded, env)
             text = _json(outcome.result) if arguments.format == "json" else lint_text(outcome.result)
+        elif arguments.plan_id is not None:
+            from bitz_sdd.plan_status import run_plan
+
+            outcome = run_plan(
+                start, arguments.plan_id, arguments.plan_command == "next", arguments.options.get("--base"), loaded, env
+            )
+            text = _json(outcome.result) if arguments.format == "json" else plan_text(outcome.result)
         elif "--overdue" in arguments.options:
             from bitz_sdd.overdue import run_overdue
 

@@ -31,6 +31,21 @@ class Resolution:
         return "/".join(self.parts)
 
 
+def collapse(directory_parts: tuple[str, ...], path: str) -> tuple[str, ...] | None:
+    """`.` と `..` を字句の上で畳む。ワークスペースのルートの外へ出れば None。"""
+    parts = list(directory_parts)
+    for component in path.split("/"):
+        if component in ("", "."):
+            continue
+        if component == "..":
+            if not parts:
+                return None
+            parts.pop()
+        else:
+            parts.append(component)
+    return tuple(parts)
+
+
 def resolve(schemas: Schemas, directory_parts: tuple[str, ...], target: str) -> Resolution:
     """参照先を、ワークスペースのルートからの位置（要素の並び）へ解決する。"""
     if schemas.link_skip_scheme_re.search(target) or target.startswith("/") or target.startswith("#"):
@@ -47,17 +62,8 @@ def resolve(schemas: Schemas, directory_parts: tuple[str, ...], target: str) -> 
         decoded = unquote(target, errors="strict")
     except UnicodeDecodeError:
         return Resolution(BROKEN)
-    parts = list(directory_parts)
-    for component in decoded.split("/"):
-        if component in ("", "."):
-            continue
-        if component == "..":
-            if not parts:
-                return Resolution(OUTSIDE)
-            parts.pop()
-        else:
-            parts.append(component)
-    return Resolution(POSITION, tuple(parts))
+    parts = collapse(directory_parts, decoded)
+    return Resolution(OUTSIDE) if parts is None else Resolution(POSITION, parts)
 
 
 def position_exists(root: Path, parts: tuple[str, ...]) -> bool:

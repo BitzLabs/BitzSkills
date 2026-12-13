@@ -8,6 +8,7 @@ from bitz_sdd.basever import BaseSnapshot
 from bitz_sdd.config import ExtensionConfig
 from bitz_sdd.coredocs import TASKS, CoreDocument, read_core_text
 from bitz_sdd.diagnostics import Collector
+from bitz_sdd.paths import overlaps
 from bitz_sdd.plans import PLAN, PlanDocument, PlansScan
 from bitz_sdd.schemas import Schemas
 
@@ -16,13 +17,6 @@ X_PHASE = "x-phase"
 X_RISK = "x-risk"
 X_RISK_DOWNGRADE = "x-risk-downgrade"
 CHANGES = "changes"
-
-
-def overlaps(first: str, second: str) -> bool:
-    """2つのパスが重なるか（07_plan §6.1）。末尾の / を1つずつ除き、等しいか、一方が他方と / で始まれば重なる。"""
-    a = first[:-1] if first.endswith("/") else first
-    b = second[:-1] if second.endswith("/") else second
-    return a == b or a.startswith(b + "/") or b.startswith(a + "/")
 
 
 def requires_of(schemas: Schemas, frontmatter: dict[str, Any]) -> list[str]:

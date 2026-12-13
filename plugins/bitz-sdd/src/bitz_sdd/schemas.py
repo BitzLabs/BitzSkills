@@ -28,6 +28,7 @@ MS_SCHEMA = "ms-frontmatter.schema.json"
 PLAN_SCHEMA = "plan-frontmatter.schema.json"
 TASK_EXTENSION_SCHEMA = "task-extension.schema.json"
 OVERDUE_SCHEMA = "report-overdue.schema.json"
+PLAN_STATUS_SCHEMA = "plan-status.schema.json"
 SCHEMA_FILES = (
     NOTE_SCHEMA,
     CONFIG_SCHEMA,
@@ -38,7 +39,9 @@ SCHEMA_FILES = (
     PLAN_SCHEMA,
     TASK_EXTENSION_SCHEMA,
     OVERDUE_SCHEMA,
+    PLAN_STATUS_SCHEMA,
 )
+QUALITY_PACKAGE_DIR = "quality_schemas"
 
 
 def default_schema_dir() -> Traversable:
@@ -54,6 +57,27 @@ def default_schema_dir() -> Traversable:
     if (source / NOTE_SCHEMA).is_file():
         return source
     raise FileNotFoundError("bitz-sdd のスキーマが見つからない（bitz_sdd/schemas/ も plugins/bitz-sdd/schemas/ もない）")
+
+
+def default_quality_schema_dir(first_file: str) -> Traversable:
+    """記録の形の正本（`bitz-quality` のスキーマ）のディレクトリを返す（08_plan_status §3。写しをリポジトリに持たない）。
+
+    配布物ではビルドのフック（hatch_build.py）が同梱した `bitz_sdd/quality_schemas/` を、開発の実行では
+    `plugins/bitz-quality/schemas/` を読む。
+    """
+    packaged = resources.files("bitz_sdd").joinpath(QUALITY_PACKAGE_DIR)
+    if packaged.joinpath(first_file).is_file():
+        return packaged
+    source = Path(__file__).resolve().parents[3] / "bitz-quality" / "schemas"
+    if (source / first_file).is_file():
+        return source
+    raise FileNotFoundError(
+        "bitz-quality のスキーマが見つからない（bitz_sdd/quality_schemas/ も plugins/bitz-quality/schemas/ もない）"
+    )
+
+
+def _read_json(directory: Traversable | Path, name: str) -> dict[str, Any]:
+    return json.loads(directory.joinpath(name).read_text(encoding="utf-8"))
 
 
 def _defaults(schema: dict[str, Any]) -> dict[str, Any]:
@@ -80,10 +104,19 @@ def _unanchored(pattern: str) -> str:
     return pattern
 
 
-class Schemas:
-    """4つのスキーマと、そこから読んだ規則の定数。"""
+def _task_done_status(plan_schema: dict[str, Any]) -> str:
+    """完了した TASK の状態。PLAN のスキーマの、通過の条件 `tasks` の1語の形（`tasks: done`）の値を使う。"""
+    for form in plan_schema["properties"]["phases"]["items"]["properties"]["exit"]["items"]["oneOf"]:
+        tasks = form["properties"].get("tasks")
+        if tasks is not None:
+            return next(option["const"] for option in tasks["oneOf"] if "const" in option)
+    raise ValueError("plan-frontmatter.schema.json に、通過の条件 tasks の形がない")
 
-    def __init__(self, documents: dict[str, dict[str, Any]]):
+
+class Schemas:
+    """拡張のスキーマと、記録の形の `bitz-quality` のスキーマと、そこから読んだ規則の定数。"""
+
+    def __init__(self, documents: dict[str, dict[str, Any]], quality_documents: dict[str, dict[str, Any]]):
         self.documents = documents
         self.note = documents[NOTE_SCHEMA]
         self.config = documents[CONFIG_SCHEMA]
@@ -94,6 +127,7 @@ class Schemas:
         self.plan = documents[PLAN_SCHEMA]
         self.task_extension = documents[TASK_EXTENSION_SCHEMA]
         self.overdue = documents[OVERDUE_SCHEMA]
+        self.plan_status = documents[PLAN_STATUS_SCHEMA]
         registry = Registry().with_resources(
             [(name, Resource.from_contents(document)) for name, document in documents.items()]
         )
@@ -108,6 +142,8 @@ class Schemas:
         self.plan_validator = validator(self.plan, registry=registry)
         self.task_extension_validator = validator(self.task_extension, registry=registry)
         self.overdue_validator = validator(self.overdue, registry=registry)
+        self.plan_status_validator = validator(self.plan_status, registry=registry)
+        self.plan_next_validator = validator({"$ref": f"{PLAN_STATUS_SCHEMA}#/$defs/planNext"}, registry=registry)
 
         rules = self.note["$defs"]["rules"]["const"]
         self.rules = rules
@@ -208,6 +244,43 @@ class Schemas:
         self.downgrade_keys: list[str] = list(task["downgradeKeys"])
         self.task_id_re = re.compile(task["taskIdPattern"])
 
+        status = self.plan_status["$defs"]["rules"]["const"]
+        self.plan_status_rules = status
+        self.record_root: str = status["recordRoot"]
+        self.verify_record_parts = (*self.record_root.split("/"), status["sddRecordDir"])
+        self.quality_record_parts = (*self.record_root.split("/"), status["qualityRecordDir"])
+        self.verify_record_dir: str = status["verifyRecordDir"]
+        self.verify_record_re = re.compile(status["verifyRecordPattern"])
+        self.quality_plan_file: str = status["qualityPlanFile"]
+        self.quality_review_file: str = status["qualityReviewFile"]
+        self.record_max_bytes: int = status["recordMaxBytes"]
+        self.record_passing_statuses: list[str] = list(status["passingStatuses"])
+        self.result_precedence: list[str] = list(status["resultPrecedence"])
+        self.human_review_decisions: list[str] = list(status["humanReviewDecisions"])
+        self.required_evidence_priority: str = status["requiredEvidencePriority"]
+        self.independent_bands: list[str] = list(status["independentBands"])
+        self.verify_bands: list[str] = list(status["verifyBands"])
+        self.default_protected_paths: list[str] = list(status["defaultProtectedPaths"])
+        self.extension_config_re = re.compile(status["extensionConfigPattern"])
+        self.approved_spec_status: str = status["approvedSpecStatus"]
+        self.regression_plan_statuses: list[str] = list(status["regressionPlanStatuses"])
+        self.check_changed_plan_statuses: list[str] = list(status["checkChangedPlanStatuses"])
+        self.excluded_change_prefixes: list[str] = list(status["excludedChangePrefixes"])
+        self.verify_operation: str = status["verifyOperation"]
+        self.verify_role: str = status["verifyRole"]
+        self.next_tasks_plan_statuses: list[str] = list(status["nextTasksPlanStatuses"])
+        self.ready_planning_statuses: list[str] = list(status["readyPlanningStatuses"])
+        self.journal_statuses: list[str] = list(self.journal["properties"][self.journal_status_item]["enum"])
+        self.task_done_status: str = _task_done_status(self.plan)
+        # 記録の形の検証は、bitz-quality のスキーマだけの登録簿で行う（参照は `$id` の名前による）
+        quality_registry = Registry().with_resources(
+            [(name, Resource.from_contents(document)) for name, document in quality_documents.items()]
+        )
+        names = status["qualitySchemas"]
+        self.observation_validator = validator(quality_documents[names["observation"]], registry=quality_registry)
+        self.quality_plan_validator = validator(quality_documents[names["plan"]], registry=quality_registry)
+        self.quality_review_validator = validator(quality_documents[names["review"]], registry=quality_registry)
+
         self.severity_by_code: dict[str, str] = self.lint["$defs"]["severityByCode"]["const"]
         self.config_defaults: dict[str, Any] = _defaults(self.config)
         self.config_max_bytes: int = self.config["$defs"]["limits"]["const"]["maxBytes"]
@@ -215,10 +288,12 @@ class Schemas:
         self._fence_close_cache: dict[tuple[str, int], re.Pattern[str]] = {}
 
     @classmethod
-    def load(cls, directory: Traversable | Path | None = None) -> Schemas:
+    def load(cls, directory: Traversable | Path | None = None, quality_directory: Traversable | Path | None = None) -> Schemas:
         base = default_schema_dir() if directory is None else directory
-        documents = {name: json.loads(base.joinpath(name).read_text(encoding="utf-8")) for name in SCHEMA_FILES}
-        return cls(documents)
+        documents = {name: _read_json(base, name) for name in SCHEMA_FILES}
+        quality_names = sorted(documents[PLAN_STATUS_SCHEMA]["$defs"]["rules"]["const"]["qualitySchemas"].values())
+        quality = default_quality_schema_dir(quality_names[0]) if quality_directory is None else quality_directory
+        return cls(documents, {name: _read_json(quality, name) for name in quality_names})
 
     def fence_close_re(self, char: str, count: int) -> re.Pattern[str]:
         """フェンスを閉じる行の正規表現（fenceClosePattern の {c} を開いた文字に、{n} を開いた数に置き換える。02 §6.1）。"""

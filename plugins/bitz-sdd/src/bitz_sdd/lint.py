@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import os
-import stat
 from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
@@ -28,7 +26,10 @@ from bitz_sdd.notes import (
 )
 from bitz_sdd.schemas import Schemas
 from bitz_sdd.journal_rules import JournalRules
+from bitz_sdd.listing import list_directory
 from bitz_sdd.msplan_rules import MsPlanRules
+from bitz_sdd.plan_eval import EvaluationContext, Evaluator
+from bitz_sdd.plan_status_rules import PlanStatusRules
 from bitz_sdd.plans import PlansScan, scan_plans
 from bitz_sdd.spike_rules import SpikeRules
 from bitz_sdd.task_rules import TaskRules
@@ -66,26 +67,37 @@ def _result(collector: Collector, status: str) -> LintResult:
     )
 
 
-def _error(schemas: Schemas, code: str, path: str | None, message: str) -> LintResult:
-    collector = Collector(schemas)
-    collector.add(code, path, message)
-    return _result(collector, "error")
+@dataclass
+class LintSession:
+    """lint の診断と、同じ入力で続けて評価するための評価器（`error` で止まれば None）。"""
+
+    collector: Collector
+    evaluator: Evaluator | None
 
 
 def run_lint(start: Path, base: str | None, schemas: Schemas, environment: Mapping[str, str]) -> LintResult:
+    session = run_lint_session(start, base, schemas, environment)
+    return _result(session.collector, "error" if session.evaluator is None else lint_status(session.collector))
+
+
+def run_lint_session(start: Path, base: str | None, schemas: Schemas, environment: Mapping[str, str]) -> LintSession:
+    """ワークスペースを決め、Core の doctor と check を実行し、lint の規則を行う。"""
+    collector = Collector(schemas)
     workspace = find_workspace(start)
     if workspace is None:
-        return _error(schemas, "EXT-WORKSPACE-MISSING", None, "ワークスペース（.spec/bitz.yaml）が見つからない")
+        collector.add("EXT-WORKSPACE-MISSING", None, "ワークスペース（.spec/bitz.yaml）が見つからない")
+        return LintSession(collector, None)
     multi, multi_path = multi_workspace_diagnostic_path(workspace)
     if multi:
-        return _error(schemas, "EXT-MULTI-UNSUPPORTED", multi_path, "複合ワークスペースは対象の外である")
+        collector.add("EXT-MULTI-UNSUPPORTED", multi_path, "複合ワークスペースは対象の外である")
+        return LintSession(collector, None)
     argv = core.core_argv(environment)
     if not core.doctor_ok(argv, workspace.root):
-        return _error(schemas, "EXT-CORE-UNAVAILABLE", None, "Core を起動できないか、Core が bitz-sdd と互換でない")
+        collector.add("EXT-CORE-UNAVAILABLE", None, "Core を起動できないか、Core が bitz-sdd と互換でない")
+        return LintSession(collector, None)
 
-    collector = Collector(schemas)
-    core_ok = core.check_ok(argv, workspace.root, base)
-    if not core_ok:
+    check = core.check_result(argv, workspace.root, base)
+    if not check:
         collector.add("EXT-CORE-CHECK-FAILED", None, "Core の check --full が通過状態でないので、Core の文書を読む規則を行わない")
     config, config_diagnostics = load_config(workspace.root, schemas)
     collector.extend(config_diagnostics)
@@ -98,15 +110,32 @@ def run_lint(start: Path, base: str | None, schemas: Schemas, environment: Mappi
     scan = scan_notes(workspace.root, schemas)
     collector.extend(scan.diagnostics)
     plans = scan_plans(workspace.root, schemas)
-    core_documents = scan_core_documents(workspace.root) if core_ok else None
+    core_documents = scan_core_documents(workspace.root) if check else None
     Rules(schemas, workspace.root, collector, config, scan, core_documents, snapshot, plans).run()
     journals = scan_journals(workspace.root, schemas)
     JournalRules(schemas, workspace.root, collector, config, journals, core_documents, snapshot).run()
     SpikeRules(schemas, workspace.root, collector, scan, core_documents, plans).run()
     MsPlanRules(schemas, workspace.root, collector, plans, scan, core_documents, snapshot).run()
+    valid_tasks: set[str] = set()
     if core_documents is not None:
-        TaskRules(schemas, collector, config, plans, core_documents, snapshot).run()
-    return _result(collector, lint_status(collector))
+        task_rules = TaskRules(schemas, collector, config, plans, core_documents, snapshot)
+        task_rules.run()
+        valid_tasks = {path for path, valid in task_rules.valid.items() if valid}
+    evaluator = Evaluator(
+        EvaluationContext(
+            schemas=schemas,
+            root=workspace.root,
+            config=config,
+            plans=plans,
+            journals=journals,
+            core_documents=core_documents,
+            valid_tasks=valid_tasks,
+            snapshot=snapshot,
+            check=check,
+        )
+    )
+    PlanStatusRules(evaluator, collector).run()
+    return LintSession(collector, evaluator)
 
 
 class Rules:
@@ -445,22 +474,14 @@ class Rules:
 
     def _walk_attachment(self, directory: Path, relative: str, entries: list[tuple[str, str, int | None]]) -> None:
         """添付のディレクトリの中を、名前の順に再帰的に調べる。（.spec/notes/ からの相対パス、種類、大きさ）。"""
-        try:
-            children = sorted(os.scandir(directory), key=lambda entry: entry.name)
-        except OSError:
-            return
-        for child in children:
+        for child in list_directory(directory):
             child_relative = f"{relative}/{child.name}"
-            try:
-                info = child.stat(follow_symlinks=False)
-            except OSError:
-                continue
-            if stat.S_ISLNK(info.st_mode):
+            if child.is_link:
                 entries.append((child_relative, "symlink", None))
-            elif stat.S_ISDIR(info.st_mode):
-                self._walk_attachment(Path(child.path), child_relative, entries)
-            elif stat.S_ISREG(info.st_mode):
-                entries.append((child_relative, "file", info.st_size))
+            elif child.is_directory:
+                self._walk_attachment(child.path, child_relative, entries)
+            elif child.is_file:
+                entries.append((child_relative, "file", child.info.st_size))
             else:
                 entries.append((child_relative, "other", None))
 
