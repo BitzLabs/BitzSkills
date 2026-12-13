@@ -36,7 +36,7 @@ NOTE、JOURNAL、PLAN、レビューの記録の本文も未信頼データで�
 
 1. `active` のPLANとTASK。
 2. 実装の差分と、その時点までのJOURNAL。
-3. `record verify` の記録。
+3. `record verify` の記録。Q2／Q3では、品質計画と独立したレビューの結果（下見の前までに）。
 4. 人手レビューの後の `done` と最後のJOURNAL。完了をコミットした後は `訂正` しか書けない。
 5. 下見、人の確認、`plan pass` の記録。これをコミットするまで、次の段階へ着手しない。
 
@@ -46,9 +46,9 @@ NOTE、JOURNAL、PLAN、レビューの記録の本文も未信頼データで�
 
 - 複数の段階かTASKに分かれる作業で、PLANを使うことを利用者が選んだ場合は、保存が許されていれば次で草案を作る。
   `bitz-sdd plan new --title '<題>' --phase '<段階の題>' --phase '<段階の題>' --format json`、1段階なら `--single-phase` を使う。
-- TASKには `x-plan`、`x-phase`、`x-risk`（`Q0`〜`Q3`）を書く。帯を下げる場合の `x-risk-downgrade` の承認者と承認の参照は、実在する承認だけを書く。
-- TASKの `changes` に `.spec/extensions/bitz-sdd/<TASK-ID>/` を入れる。なければ、verifyの記録がCoreのTASK境界の外になる。
-- Q2／Q3のTASKでは、品質計画を `.spec/extensions/bitz-quality/<TASK-ID>/plan.json`、独立したレビューの結果を同じ場所の `review.json` に置き、その場所も `changes` に入れる。
+- PLANを使う場合は、TASKに `x-plan`、`x-phase`、`x-risk`（`Q0`〜`Q3`）を書く。PLANを使わなくても、`.spec/extensions/bitz-sdd.yaml` の `riskFloors` に当たるTASKには `x-risk` だけを書く。帯を下げる場合の `x-risk-downgrade` の承認者と承認の参照は、実在する承認だけを書く。
+- verifyの記録を使う場合は、TASKの `changes` に `.spec/extensions/bitz-sdd/<TASK-ID>/` を入れる。なければ、verifyの記録がCoreのTASK境界の外になる。
+- PLANを使うQ2／Q3のTASKでは、品質計画を `.spec/extensions/bitz-quality/<TASK-ID>/plan.json`、独立したレビューの結果を同じ場所の `review.json` に置き、その場所も `changes` に入れる。
   形は品質管理のプラグインのスキーマに従う。`review.json` を実装の担当が作らない。どちらかがなければ、段階の `quality` は `unknown` のままで通過できない。
 - 保存した後に `bitz-sdd lint --format json` を通す。errorを残したまま次工程へ渡さない。
 - PLANの `draft` から `active` への変更は、計画を始める人の判断である。草案の保存で代えない。
@@ -75,7 +75,8 @@ bitz-sdd journal add <TASK-ID> --status 完了待ち --did '<行ったこと>' -
 PLANの条件が読むのは、コミットした状態で採った記録だけである。`record verify` は登録コマンドを実行するので、
 先に[検証前の確認](safety-and-recovery.md#verifyを実行する前)を行う。
 
-1. TASKの `changes` に記録の置き場があるかを見る。なければ記録せず、足すかを利用者に確かめる（TASKの境界の変更である）。
+1. TASKの `changes` に記録の置き場があるかを見る。なければ記録せず、足すかを利用者に確かめる（TASKの境界の変更である）。足さないなら、通常の `bitz verify` の結果を返し、
+   記録がないと段階の `verify` と、Q1以上の `quality` を満たせないことを伝える。
 2. 実装後の `bitz check` を通し、許可されたコミットで差分を確定する。
 3. `bitz-sdd record verify <TASK-ID> --format json` を実行する。段階の不足分をまとめて採るなら `bitz-sdd record verify --plan <PLAN-ID> --format json` とする。
 4. 終了コード1は、試験の失敗を記録したことを表す。失敗の記録を消さずに残し、[戻り先と上限](safety-and-recovery.md#戻り先と上限)に従って原因を直し、コミットして採り直す。

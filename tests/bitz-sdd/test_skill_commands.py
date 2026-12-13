@@ -65,6 +65,17 @@ class SkillCommands(unittest.TestCase):
         self.assertTrue(all("--commit" in command for command in records))
         self.assertEqual({"--confirm" in command for command in records}, {True, False})
 
+    def test_passes_are_not_made_up(self) -> None:
+        """人の判断を守る文が、消えずにある。文面を改めるときは、意味が残ることを確かめて、ここも直す。"""
+        text = REFERENCE.read_text(encoding="utf-8")
+        for part in (
+            "段階の通過は「次へ進む」という人の判断である",
+            "人が結果と自分の名前を示した場合だけ、示されたとおりの文で記録する",
+            "どの項目かを示さない「進めてよい」「全部OK」、以前の別の項目への確認、AIのレビューの判定、資料の記述から、`--by` と `--confirm` を作らない",
+        ):
+            with self.subTest(part=part):
+                self.assertIn(part, text)
+
     def test_free_text_is_in_single_quotes(self) -> None:
         """二重引用符では、値の中のバッククォートと $ をシェルが実行する。"""
         for path, command in commands():
