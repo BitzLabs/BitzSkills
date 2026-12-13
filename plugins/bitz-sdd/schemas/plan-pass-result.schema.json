@@ -300,7 +300,36 @@
                     "minLength": 1
                   }
                 }
-              }
+              },
+              "allOf": [
+                {
+                  "if": {
+                    "properties": {
+                      "cause": {
+                        "enum": [
+                          "removed-phase",
+                          "plan-replaced",
+                          "joined"
+                        ]
+                      }
+                    }
+                  },
+                  "then": {
+                    "properties": {
+                      "ids": {
+                        "minItems": 1
+                      }
+                    }
+                  },
+                  "else": {
+                    "properties": {
+                      "ids": {
+                        "maxItems": 0
+                      }
+                    }
+                  }
+                }
+              ]
             }
           },
           "risk": {
@@ -531,6 +560,35 @@
               "properties": {
                 "causes": {
                   "maxItems": 0
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "causes": {
+                  "contains": {
+                    "properties": {
+                      "cause": {
+                        "const": "risk-lowered"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "risk": {
+                  "type": "object"
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "risk": {
+                  "type": "null"
                 }
               }
             }
