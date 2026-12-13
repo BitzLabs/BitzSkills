@@ -102,7 +102,7 @@ plan new のオプション（--title と --phase の値は、-- で始まって
   --serves <MS-ID>      仕える MS（2つ以上指定できる）
 
 終了コード: 0 通過（書くコマンドでは、書いた）、1 error の診断がある（record verify では、失敗の記録を書いた）、
-            3 実行の誤り（書くコマンドでは、何も書いていない）、4 引数の誤り
+            3 実行の誤り（書くコマンドでは、書いていない）、4 引数の誤り
 環境変数 BITZ_SDD_CORE: Core の実行体（空白で区切った argv。既定は PATH の bitz）
 """
 
@@ -406,7 +406,7 @@ def write_text(result: dict[str, Any]) -> str:
     for item in result["written"]:
         lines.append(f"{'作った' if item['change'] == CREATED else '追記した'}: {item['path']}")
     if result["status"] == "error":
-        lines.append("何も書いていない")
+        lines.append("書いていない（理由は診断にある）")
     elif result["operation"] == "record-verify":
         lines.append("記録には試験の出力の抜粋が入る。中身を確かめてからコミットし、PR はマージコミットで統合する")
     if result["diagnostics"]:

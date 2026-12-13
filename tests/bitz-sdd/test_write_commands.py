@@ -10,6 +10,7 @@ import errno
 import hashlib
 import json
 import os
+import signal
 import stat
 import sys
 import textwrap
@@ -264,6 +265,18 @@ class UnusableResults(RecordCase):
         for part in ("out.txt", ".gitignore", "TASK-001 は passed"):
             self.assertIn(part, message)
         self.assertTrue((self.ws.root / "out.txt").exists())  # 元へ戻さない
+
+    def test_own_failure_is_told_when_the_run_changed_files(self) -> None:
+        self.core_returns("TASK-001", self.core_result("TASK-001", "failed"), 1, run="open('out.txt', 'w').close()")
+        result = self.run_json(["record", "verify", "TASK-001"], 3)
+        self.assertIn("この TASK の結果は failed", result["diagnostics"][0]["message"])
+
+    def test_index_is_not_rewritten(self) -> None:
+        index = self.ws.root / ".git/index"
+        os.utime(self.ws.root / ".spec/bitz.yaml", (1, 1))  # 日時だけが変わると、Git はふつうインデックスを書き直す
+        before = index.read_bytes()
+        self.run_json(["record", "verify", "TASK-001"], 0)
+        self.assertEqual(index.read_bytes(), before)
 
 
 class Records(RecordCase):
@@ -551,6 +564,81 @@ class JournalWriting(WriteCase):
                 # 別のプロセスも書いていれば、その分を消さないように、切り詰めない
                 expected = EXISTING.encode("utf-8") + (written[0] + other if other else b"")
                 self.assertEqual(file.read_bytes(), expected)
+
+    def test_another_process_appended_to_the_new_file(self) -> None:
+        """作ったばかりのファイルに別のプロセスが足しても、上書きせず、戻すときも消さない。"""
+        file = self.ws.root / JOURNAL
+        other = "別のプロセスの長い長い記録".encode("utf-8")
+        real_fstat, real_write = os.fstat, os.write
+
+        def append() -> None:
+            with file.open("ab") as stream:
+                stream.write(other)
+
+        def before_size(descriptor: int) -> os.stat_result:
+            append()
+            return real_fstat(descriptor)
+
+        def before_write(descriptor: int, data: bytes) -> int:
+            append()
+            return real_write(descriptor, data)
+
+        def after_write(descriptor: int) -> None:
+            append()
+            raise OSError(errno.ENOSPC, "No space left on device")
+
+        with mock.patch.object(writer.os, "fstat", before_size):
+            self.run_json(self.argv, 3)
+        self.assertEqual(file.read_bytes(), other)
+        file.unlink()
+        with mock.patch.object(writer.os, "write", before_write):
+            self.run_json(self.argv, 0)
+        self.assertTrue(file.read_bytes().startswith(other + b"# TASK-001"))
+        file.unlink()
+        with mock.patch.object(writer.os, "fsync", after_write):
+            result = self.run_json(self.argv, 3)
+        self.assertTrue(file.read_bytes().endswith(other))
+        self.assertIn(f"書きかけを除けなかった。中身を確かめて直す: {JOURNAL}", result["diagnostics"][0]["message"])
+
+    def test_file_replaced_by_another_process_is_not_restored(self) -> None:
+        """書いた後にファイルを別のものへ替えられたら、戻すときに触らない。"""
+        file = self.ws.root / JOURNAL
+        for existing in (False, True):
+            with self.subTest(existing=existing):
+                if existing:
+                    self.ws.write(JOURNAL, EXISTING)
+
+                sizes: list[int] = []
+
+                def replace(descriptor: int) -> None:
+                    size = file.stat().st_size
+                    sizes.append(size)
+                    file.rename(self.ws.tmp / "moved")
+                    file.write_bytes(b"x" * size)  # 大きさは同じにする
+                    raise OSError(errno.EIO, "I/O error")
+
+                with mock.patch.object(writer.os, "fsync", replace):
+                    self.run_json(self.argv, 3)
+                self.assertEqual(file.read_bytes(), b"x" * sizes[0])
+
+    def test_signals_wait_until_the_write_ends(self) -> None:
+        for number, expected in ((signal.SIGINT, KeyboardInterrupt), (signal.SIGTERM, SystemExit)):
+            with self.subTest(signal=number):
+                real = os.fsync
+
+                def interrupted(descriptor: int) -> None:
+                    os.kill(os.getpid(), number)
+                    real(descriptor)
+
+                previous = signal.signal(number, signal.default_int_handler if number == signal.SIGINT else lambda *_: sys.exit(1))
+                try:
+                    with mock.patch.object(writer.os, "fsync", interrupted), self.assertRaises(expected):
+                        writer.write(self.ws.root, [writer.Target(("新しい", "a"), b"a"), writer.Target(("新しい", "b"), b"b")])
+                finally:
+                    signal.signal(number, previous)
+                self.assertEqual((self.ws.root / "新しい/b").read_bytes(), b"b")  # すべて書き終えてから受け取る
+                (self.ws.root / "新しい/a").unlink()
+                (self.ws.root / "新しい/b").unlink()
 
     def test_failure_while_creating(self) -> None:
         with mock.patch.object(writer.os, "fsync", side_effect=OSError(errno.ENOSPC, "No space left on device")):
