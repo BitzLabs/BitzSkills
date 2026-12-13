@@ -1022,6 +1022,7 @@ MUTATIONS = [
     ("10 §3.4", "TASK の版を、今の版だけとする", "for commit in [*versions, self.head]:", "for commit in [self.head]:", "PLAN-PASS-TASK-001"),
     ("10 §3.4", "TASK の版を、始まりと今の版だけとする", "for commit in [*versions, self.head]:", "for commit in [self.activated, self.head]:", "PLAN-PASS-TASK-004"),
     ("10 §3.4", "TASK の版を、段階の始まりから見る", "for commit in [*versions, self.head]:", "for commit in [*(c for c in versions if not self.descends(self.since, c)), self.head]:", "PLAN-PASS-TASK-007"),
+    ("10 §3.4", "PLAN だけを変えたコミットの版を見ない", '".spec/tasks", ".spec/plans")', '".spec/tasks")', "PLAN-PASS-TASK-009"),
     ("10 §3.4", "active になったコミットの版を見ない", 'versions = [self.activated]\n', 'versions = []\n', "PLAN-PASS-TASK-001"),
     ("10 §3.4", "draft に戻した版の TASK も見る", 'if plan is not None and plan["status"] != "draft":', "if plan is not None:", "PLAN-PASS-TASK-006"),
     ("10 §3.4", "PLAN を使えない版の TASK も見る", 'if plan is not None and plan["status"] != "draft":', 'if plan is None or plan["status"] != "draft":', "PLAN-PASS-TASK-006"),
