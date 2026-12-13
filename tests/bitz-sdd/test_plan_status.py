@@ -46,7 +46,8 @@ def put(root: Path, relative: str, content: str | bytes) -> Path:
 
 
 def commit(root: Path, *paths: str) -> str:
-    git(root, "add", "--", *paths)
+    # 新しい Git（2.56.1 で確認）の `git add` は、`ignore = all` のサブモジュールを、`--force` がなければ黙って飛ばす
+    git(root, "add", "--force", "--", *paths)
     git(root, "commit", "-q", "--no-verify", "-m", "c")
     return git(root, "rev-parse", "HEAD")
 
@@ -881,7 +882,9 @@ class BaseStates(PlanCase):
 
     def test_repository_refused_by_the_owner_check(self) -> None:
         self.commit()
-        with mock.patch.dict(os.environ, {"GIT_TEST_ASSUME_DIFFERENT_OWNER": "1", "LANG": "ja_JP.UTF-8"}):
+        # 利用者か機械の設定に `safe.directory = *` があると（CI の機械など）、検査が働かず拒まれないので、設定を切る
+        isolated = {"GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"}
+        with mock.patch.dict(os.environ, {**isolated, "GIT_TEST_ASSUME_DIFFERENT_OWNER": "1", "LANG": "ja_JP.UTF-8"}):
             self.assertEqual(self.phase(), self.UNUSABLE)
 
     def test_git_file_that_points_nowhere(self) -> None:
