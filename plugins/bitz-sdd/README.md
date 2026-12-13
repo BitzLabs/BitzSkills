@@ -120,18 +120,19 @@ git add -- .spec/plans/PLAN-001.md && git commit … # 5. 記録をコミット�
 `journal add` は、TASKの経過の記録を1件、`.spec/journal/<TASK-ID>.md` の末尾へ書く。ファイルがなければ作る。
 
 ```text
-bitz-sdd journal add TASK-001 --status 進行中 --did "購読側の冪等性のキーを決めた" --next "再送の試験を足す"
-bitz-sdd journal add TASK-001 --status 停止 --did "再送の間隔を調べた" --reason "既定値がTECH-004と違う" --resume "NOTE-015で方針を決める"
+bitz-sdd journal add TASK-001 --status 進行中 --did '購読側の冪等性のキーを決めた' --next '再送の試験を足す'
+bitz-sdd journal add TASK-001 --status 停止 --did '再送の間隔を調べた' --reason '既定値がTECH-004と違う' --resume 'NOTE-015で方針を決める'
 ```
 
 - 状態は `進行中`、`停止`、`完了待ち`、`訂正` のいずれかである。記録は後から直せないので、誤りは新しい記録（完了したTASKでは `訂正`）で直す。
+  値は単一引用符で囲む。二重引用符では、値の中のバッククォートと `$` をシェルが実行・置換する。
 - 日時は `--at` で指定でき、省けば実行した時点になる。値の中の切れたリンクと、閉じていないコードブロックは、書く前に止める。
 
 `plan new` は、次の番号の `.spec/plans/PLAN-<番号>.md` に、`status: draft` のひな形を書く。通過の条件は `tasks: done` と `quality: {scope: phase}` なので、ほかの条件は `draft` の間に書き足す。
 
 ```text
-bitz-sdd plan new --title "ログイン機能の公開" --phase "実装" --phase "切替" --serves MS-001
-bitz-sdd plan new --title "設定の整理" --single-phase
+bitz-sdd plan new --title 'ログイン機能の公開' --phase '実装' --phase '切替' --serves MS-001
+bitz-sdd plan new --title '設定の整理' --single-phase
 ```
 
 配布例のローカル検査:

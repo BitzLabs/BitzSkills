@@ -8,10 +8,13 @@ import unittest
 from pathlib import Path
 
 from bitz_sdd.cli import Arguments, parse_arguments
+from bitz_sdd.schemas import Schemas
 
 SKILLS = Path(__file__).resolve().parents[2] / "plugins" / "bitz-sdd" / "skills"
 REFERENCE = SKILLS / "sdd-implement" / "references" / "extension-cli.md"
-COMMAND_RE = re.compile(r"`(bitz-sdd [^`]+)`|^(bitz-sdd .+)$", re.MULTILINE)
+# 文の中の `bitz-sdd …` と、コードブロックの中の bitz-sdd で始まる行（字下げとプロンプトは除く）
+COMMAND_RE = re.compile(r"`(bitz-sdd [^`]+)`|^[ \t]*(?:\$ )?(bitz-sdd .+)$", re.MULTILINE)
+CODE_RE = re.compile(r"`((?:EXT|NOTE|JOURNAL|PLAN|MS|TASK|ADR|SPIKE|LINK|DOC)-[A-Z][A-Z-]+)`")
 # 参照に書く置き場所の名前と、引数として正しい値
 VALUES = {
     "<TASK-ID>": "TASK-001",
@@ -56,13 +59,38 @@ class SkillCommands(unittest.TestCase):
                 self.assertTrue(targets)
                 self.assertTrue(all((skill.parent / target).resolve() == REFERENCE for target in targets))
 
-    def test_recording_a_pass_always_names_what_a_person_confirmed(self) -> None:
-        """通過を記録する例は、下見のコミットと、人が示した結果を必ず伴う。"""
+    def test_recording_a_pass_always_names_the_previewed_commit(self) -> None:
+        """通過を記録する例は、下見のコミットを必ず伴う。確認の項目がない場合の形も示す。"""
         records = [command for _, command in commands() if "--by" in command]
-        self.assertTrue(records)
-        for command in records:
-            for option in ("--commit", "--confirm"):
-                self.assertIn(option, command)
+        self.assertTrue(all("--commit" in command for command in records))
+        self.assertEqual({"--confirm" in command for command in records}, {True, False})
+
+    def test_free_text_is_in_single_quotes(self) -> None:
+        """二重引用符では、値の中のバッククォートと $ をシェルが実行する。"""
+        for path, command in commands():
+            with self.subTest(path=path, command=command):
+                self.assertNotIn('"', command)
+
+    def test_diagnostic_codes_exist(self) -> None:
+        known = set(Schemas.load().severity_by_code)
+        found = {code for path in SKILLS.rglob("*.md") for code in CODE_RE.findall(path.read_text(encoding="utf-8"))}
+        found -= {"TASK-ID", "PLAN-ID"}
+        self.assertIn("EXT-TREE-DIRTY", found)
+        self.assertEqual(found - known, set())
+
+    def test_links_and_named_sections_exist(self) -> None:
+        headings = [line.lstrip("# ") for line in REFERENCE.read_text(encoding="utf-8").splitlines() if line.startswith("#")]
+        for path in SKILLS.rglob("*.md"):
+            for target, anchor, section in re.findall(
+                r"\]\(([^)#\s]*\.md)(?:#([^)]+))?\)(?:の「([^」]+)」)?", path.read_text(encoding="utf-8")
+            ):
+                with self.subTest(path=path.name, target=target, anchor=anchor, section=section):
+                    file = (path.parent / target).resolve()
+                    self.assertTrue(file.is_file())
+                    if anchor:
+                        self.assertIn(f"## {anchor}", file.read_text(encoding="utf-8").splitlines())
+                    if section and file == REFERENCE:
+                        self.assertIn(section, headings)
 
 
 if __name__ == "__main__":
