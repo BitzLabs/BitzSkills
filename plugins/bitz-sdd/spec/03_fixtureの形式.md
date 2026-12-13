@@ -13,8 +13,14 @@ tests/bitz-sdd/
 │       ├── expected.json
 │       └── <段の名前>/          # 各段で作業ツリーへ重ねるファイル（§3）
 ├── validate_fixtures.py         # fixture の形と網羅の監査（実装を呼び出さない）
-└── run_fixtures.py              # fixture を実際の CLI で実行して比べる
+├── run_fixtures.py              # fixture を実際の CLI で実行して比べる
+├── plan_reference.py            # 08_plan_status の評価を、規範から独立に書いた計算（§5.1）
+└── test_fixture_tools.py        # 上の道具の試験（§7）
 ```
+
+- 追加するのはデータ（`manifest.json`、`expected.json`、段のファイル）だけとし、fixture や群ごとの Python を足さない（ADR-094 の再編と同じ形）。
+- Core の適合 fixture と意味が同じ処理は、`fixtures/conformance/harness.py` の関数（`safe_path`、`git`、`observe`、`compare_state`）を使い、写しを持たない。
+  参照の向きは `tests/` から `fixtures/` だけとする（ADR-049）。準備の手順（§2 の段）は、Core の操作の並びと形が違うので、本書の道具が持つ。
 
 - fixture の ID は `^[A-Z][A-Z0-9]*(-[A-Z0-9]+)*-[0-9]{3}$` とし、ディレクトリ名と `manifest.json` の `id` を一致させる。主に確かめる診断コードと連番で名付ける
   （例: `NOTE-SCHEMA-001`、`LINK-BROKEN-002`）。診断のない通過の例は `PASS-001` のように名付ける。
@@ -89,7 +95,11 @@ tests/bitz-sdd/
      `"unavailable"` なら一時ディレクトリの中の存在しないパス
    - CLI は道具の引数 `--cli`（既定は `uv run --project <リポジトリ>/plugins/bitz-sdd bitz-sdd`）の argv に `args` を続けて起動する
 5. 終了コード、標準出力、標準エラー出力を、`expected.json`（§4）と比べる。
-6. 一時ディレクトリを消す。
+6. **書き換えの検査**: 4の直前と直後に、作業ツリーのファイル（`.git` を除く。種類、内容、実行の権限、シンボリックリンクの先）、Git の状態とインデックス
+   （`git: true` のとき）、`HOME` のファイルを観測し、違いがあれば一致しないものとする。`bitz-sdd` の今のコマンドは、どれもファイルを書かない。
+7. 一時ディレクトリを消す。
+
+道具はどれも、依存をファイルの先頭に書き（PEP 723）、`uv run tests/bitz-sdd/run_fixtures.py` の形で起動できるものとする。
 
 道具の引数:
 
@@ -149,6 +159,15 @@ CLI と Core を呼び出さずに、次を確かめる。1件でも当たれば
 4. 診断コードの一覧の各コードについて、そのコードを `covers` に持ち、かつ `result.diagnostics` にそのコードが現れない fixture が1件以上ある（陰性の例。
    規則の条件の境目で診断が出ないことを確かめる）。ただし、`EXT-WORKSPACE-MISSING`、`EXT-MULTI-UNSUPPORTED`、`EXT-CORE-UNAVAILABLE`、`EXT-GIT-UNAVAILABLE` は除く。
 5. `stdout` が `"empty"` の fixture の終了コードは4である。
+6. `plan status`、`plan next`、`lint` の fixture の期待値が、`plan_reference.py` の計算（§5.1）と一致する。
+
+### 5.1 独立の計算（`plan_reference.py`）
+
+[08_plan_status.md](08_plan_status.md) の評価（条件の結果、`passable`、`currentPhase`、`nextTasks`、`checkChanges`、`exitChanged`、`PLAN-REGRESSION`、`PLAN-CHECK-CHANGED`）を、
+規範から独立に書いた計算とする。期待値の書き誤りを、CLI がなくても見つけるためである。
+
+- `bitz_sdd` を import せず、その実装を写さない。規範を改めたら、実装とは別に直す。
+- fixture の作成者が期待値と同じ読み方で書くので、規範の読み違いは見つけられない。それは、独立の検分と、別の担当が書く実装との突き合わせで見つける。
 
 ## 6. fixture の入力の注意
 
@@ -162,3 +181,12 @@ CLI と Core を呼び出さずに、次を確かめる。1件でも当たれば
 - Core の `check` の結果は Core の仕様で決まる。Core の結果を通過状態にしたい fixture では、Core の文書を Core の仕様（`docs/03.詳細設計/`）に合わせ、
   Core が `failed` にしうる書き方（関係の参照先の状態、本文の EARS-AI の規範文の候補など）を避ける。迷う場合は報告する。
 - 期待値で迷う点（規範が一意に決めていない点）は、期待値を決めずに報告する。
+
+## 7. 道具の試験（`test_fixture_tools.py`）
+
+道具が誤りを見逃さないことを、わざと壊した入力で確かめ、単体試験として毎回実行する。少なくとも次を含む。
+
+- 実行: 終了コード、状態、診断の過不足と順、スキーマに合わない結果、標準エラー出力の欠けを、それぞれ検出する。CLI がファイルを作る、変える、消す、
+  インデックスを変える場合を検出する。正しい結果は一致とする。
+- 監査: §5 の1〜6のそれぞれの誤りを、1件ずつ検出する。
+- 独立の計算: 規則を1か所ずつ壊した計算が、どれも1件以上の fixture の期待値と食い違う（fixture が、その規則を見分けられる）。
