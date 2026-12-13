@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-PASS-REFUSED-001",
+  "description": "PLAN が draft なら EXT-PASS-REFUSED の error になる（一度も active になっていない）",
+  "covers": [
+    "EXT-PASS-REFUSED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "pass",
+    "PLAN-001",
+    "P1",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "step1",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

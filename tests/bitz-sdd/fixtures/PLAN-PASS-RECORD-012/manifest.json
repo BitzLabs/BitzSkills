@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-PASS-RECORD-012",
+  "description": "--by と --confirm の文は、-- で始まっていても値とし、前後の空白（全角の空白、タブ、改行を含む）を除いて書く。番号の後の最初の = より後の全部を文とする",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "pass",
+    "PLAN-001",
+    "P1",
+    "--by",
+    "--hide \n",
+    "--commit",
+    "{{commit:2}}",
+    "--confirm",
+    "1=a=b",
+    "--confirm",
+    "2= --読んだ",
+    "--confirm",
+    "3=\t　読んだ 　\n",
+    "--at",
+    "2026-02-01",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "step1",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "step2",
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    }
+  ]
+}

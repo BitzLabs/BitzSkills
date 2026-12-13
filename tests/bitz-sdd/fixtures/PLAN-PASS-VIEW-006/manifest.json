@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-PASS-VIEW-006",
+  "description": "exit に check がなく manual だけの段階でも、Core の check が通過しなければ ready にならない",
+  "covers": [
+    "EXT-CORE-CHECK-FAILED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "pass",
+    "PLAN-001",
+    "P1",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "step1",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "step2",
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    }
+  ]
+}

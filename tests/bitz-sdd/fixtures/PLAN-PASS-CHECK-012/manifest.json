@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-PASS-CHECK-012",
+  "description": "tests の付け替えを戻しても、付け替えていたコミットで採った記録を使えば、その版との差で REQ の文書を並べる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "pass",
+    "PLAN-001",
+    "P1",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "step1",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "step2",
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    },
+    {
+      "overlay": "step3",
+      "commitDate": "2026-01-03T00:00:00+00:00"
+    },
+    {
+      "overlay": "step4",
+      "commitDate": "2026-01-04T00:00:00+00:00"
+    }
+  ]
+}

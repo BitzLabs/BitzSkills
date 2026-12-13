@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-PASS-WRITE-010",
+  "description": "引用符、バックスラッシュ、制御文字、U+2028、U+2029、U+FEFF を持つ条件の文と、U+FFFE、U+FFFF を持つ確認の文は、大文字の16進数のエスケープで書き、ほかの文字（絵文字を含む）はそのまま書く",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "pass",
+    "PLAN-001",
+    "P1",
+    "--by",
+    "山田 \"太郎\" \\",
+    "--commit",
+    "{{commit:2}}",
+    "--confirm",
+    "1=見た \"表\" \\n \ufeffと \ufffe\uffff 😀",
+    "--at",
+    "2026-02-01",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "step1",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "step2",
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0",
+  "id": "RECORD-VERIFY-019",
+  "description": "--plan は PLAN の status を問わず（draft）、--timeout の値を Core へ渡す。失敗した TASK の記録も書いて failed、終了コード1になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "record",
+    "verify",
+    "--plan",
+    "PLAN-001",
+    "--timeout",
+    "60",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "step1",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

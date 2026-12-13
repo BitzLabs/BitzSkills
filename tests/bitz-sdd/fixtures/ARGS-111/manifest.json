@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "id": "ARGS-111",
+  "description": "plan pass の段階の ID と PLAN の ID の順が逆なのは引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "pass",
+    "P1",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "step1",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

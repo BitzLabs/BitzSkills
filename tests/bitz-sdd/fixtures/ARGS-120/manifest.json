@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0",
+  "id": "ARGS-120",
+  "description": "--commit の値が HEAD なのは引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "pass",
+    "PLAN-001",
+    "P1",
+    "--by",
+    "hide",
+    "--commit",
+    "HEAD",
+    "--confirm",
+    "1=見た",
+    "--at",
+    "2026-02-01",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "step1",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-PASS-WRITE-007",
+  "description": "- だけの行の次から書いた段階と、引用符で囲んだキー、閉じる括弧が別の行の流れの形の exit でも、段階がブロックの形なら足せる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "pass",
+    "PLAN-001",
+    "P1",
+    "--by",
+    "hide",
+    "--commit",
+    "{{commit:2}}",
+    "--at",
+    "2026-02-01",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "step1",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "step2",
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-PLAN-UNAVAILABLE-009",
+  "description": "record verify --plan の PLAN ファイルがなければ、パスが null の EXT-PLAN-UNAVAILABLE だけを返し（lint の診断を含めない）、作業ツリーの変更より先に止まる",
+  "covers": [
+    "EXT-PLAN-UNAVAILABLE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "record",
+    "verify",
+    "--plan",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "step1",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "step2"
+    }
+  ]
+}

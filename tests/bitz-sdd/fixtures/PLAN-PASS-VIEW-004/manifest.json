@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-PASS-VIEW-004",
+  "description": "止める条件に通過していないもの（done でない TASK）があれば、下見は ready が偽の failed で、終了コード1になり、確認の項目も並べる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "pass",
+    "PLAN-001",
+    "P1",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "step1",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "step2",
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0",
+  "id": "TEXT-010",
+  "description": "plan pass の下見も --format を省けば text の形で、何も書かず、ready なら終了コード0になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "pass",
+    "PLAN-001",
+    "P1"
+  ],
+  "steps": [
+    {
+      "overlay": "step1",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "step2",
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    }
+  ]
+}

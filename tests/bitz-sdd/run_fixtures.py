@@ -13,11 +13,11 @@
     uv run tests/bitz-sdd/run_fixtures.py --only PASS-001
     uv run tests/bitz-sdd/run_fixtures.py --core-status
 
---core-status は CLI を起動しない補助の確認である。lint、plan status、plan next の fixture では、最後の作業ツリーで、Core の
+--core-status は CLI を起動しない補助の確認である。lint、plan status、plan next、plan pass の fixture では、最後の作業ツリーで、Core の
 `check --full --format json`（args の --base があれば同じ --base を加える）だけを実行し、Core の status を一覧にする。
 EXT-CORE-CHECK-FAILED を期待する fixture では Core が通過状態でないこと、期待しない fixture では通過状態であることを確かめる。
 record verify の fixture では、TASK ごとに Core の `verify` を実行し、期待する記録の status、終了コード、revision が、Core の結果と合い、
-failed なら commands に failed の項目があること（09_write_commands §3.4 の4）を確かめる。
+failed なら commands に failed の項目があること（09_write_commands §3.4 の4）を確かめる。--plan の fixture では、期待する結果の TASK を実行する。
 """
 
 from __future__ import annotations
@@ -199,6 +199,18 @@ def prepare(directory: Path, manifest: dict, tmp: Path, commits: dict[int, str] 
     return work
 
 
+def substitute_commits(value, commits: dict[int, str]):
+    """JSON の値の中の {{commit:N}} を置き換えた写し。"""
+    return json.loads(substitute(json.dumps(value, ensure_ascii=False), commits))
+
+
+def prepare_expected(directory: Path, manifest: dict, expected: dict, tmp: Path) -> tuple[Path, dict, dict]:
+    """作業ツリーを作り、args と期待値の {{commit:N}} を置き換えた manifest と expected を、合わせて返す（03 §2）。"""
+    commits: dict[int, str] = {}
+    work = prepare(directory, manifest, tmp, commits)
+    return work, manifest | {"args": substitute_commits(manifest["args"], commits)}, substitute_commits(expected, commits)
+
+
 def stage_changes(work: Path, only: set[str] | None = None) -> None:
     """変更されたパスを個別に指定してステージする（git add -A を使わない）。only があれば、その中のパスだけにする。"""
     status = git(work, "status", "--porcelain=v1", "-z", "--untracked-files=all", "--no-renames")
@@ -229,7 +241,9 @@ RESULT_SCHEMAS = {  # 03 §4: operation ごとの結果のスキーマ
     "record-verify": "write-result.schema.json#/$defs/recordVerify",
     "journal-add": "write-result.schema.json#/$defs/journalAdd",
     "plan-new": "write-result.schema.json#/$defs/planNew",
+    "plan-pass": "plan-pass-result.schema.json",
 }
+REFERENCED_SCHEMAS = ("plan-frontmatter.schema.json",)  # 結果のスキーマが参照する、ほかのスキーマ
 # 09_write_commands §3.5: 記録のキーの順と、値が決まっているキー
 RECORD_KEYS = ("operation", "status", "exitCode", "source", "sha256", "subjectCommit", "role", "roleReason", "argv", "cwd", "rawResult", "stderr")
 RECORD_FIXED = {
@@ -241,27 +255,35 @@ RECORD_FIXED = {
 }
 
 
+def load_result_schemas() -> dict[str, dict]:
+    names = {ref.partition("#")[0] for ref in RESULT_SCHEMAS.values()} | set(REFERENCED_SCHEMAS)
+    return {name: json.loads((SCHEMAS / name).read_text(encoding="utf-8")) for name in sorted(names)}
+
+
 def schema_validator(operation: str):
     import jsonschema
     from referencing import Registry, Resource
 
-    names = {ref.partition("#")[0] for ref in RESULT_SCHEMAS.values()}
-    schemas = {name: json.loads((SCHEMAS / name).read_text(encoding="utf-8")) for name in names}
+    schemas = load_result_schemas()
     registry = Registry().with_resources([(name, Resource.from_contents(body)) for name, body in schemas.items()])
     return jsonschema.Draft202012Validator({"$ref": RESULT_SCHEMAS[operation]}, registry=registry)
 
 
+def result_conditions(result: dict) -> list[dict]:
+    """reasons を持つ、plan-status の phases[].conditions[] と plan-pass の phase.conditions[]（03 §4）。"""
+    phases = {"plan-status": result.get("phases"), "plan-pass": [result.get("phase")]}.get(result.get("operation"))
+    lists = [phase.get("conditions") for phase in phases or [] if isinstance(phase, dict)]
+    return [condition for conditions in lists for condition in conditions or [] if isinstance(condition, dict)]
+
+
 def strip_wording(result: dict) -> dict:
-    """比べない文言（diagnostics[].message と、plan-status の phases[].conditions[].reasons）を除く（03 §4）。"""
+    """比べない文言（diagnostics[].message と、conditions[].reasons）を除く（03 §4）。"""
     stripped = json.loads(json.dumps(result))
     for diagnostic in stripped.get("diagnostics") or []:
         if isinstance(diagnostic, dict):
             diagnostic.pop("message", None)
-    if stripped.get("operation") == "plan-status":
-        for phase in stripped.get("phases") or []:
-            for condition in (phase.get("conditions") or []) if isinstance(phase, dict) else []:
-                if isinstance(condition, dict):
-                    condition.pop("reasons", None)
+    for condition in result_conditions(stripped):
+        condition.pop("reasons", None)
     return stripped
 
 
@@ -418,9 +440,7 @@ def run_one(directory: Path, cli_argv: str, core_argv: str, hash_seed: str | Non
     tmp = Path(tempfile.mkdtemp(prefix="bitz-sdd-fixture-"))
     try:
         manifest, expected = load_fixture(directory)
-        commits: dict[int, str] = {}
-        work = prepare(directory, manifest, tmp, commits)
-        expected = json.loads(substitute(json.dumps(expected, ensure_ascii=False), commits))
+        work, manifest, expected = prepare_expected(directory, manifest, expected, tmp)
         env = cli_environment(tmp, manifest, core_argv, hash_seed)
         before = observe(work, manifest)
         try:
@@ -444,13 +464,18 @@ def run_one(directory: Path, cli_argv: str, core_argv: str, hash_seed: str | Non
         shutil.rmtree(tmp, ignore_errors=True)
 
 
-def core_verify_status(args: list[str], expected: dict, commits: dict[int, str], run) -> str:
-    """record verify の fixture の前提（Core の verify の結果と、期待する記録）を確かめる。"""
-    items = json.loads(substitute(json.dumps(expected.get("files", []), ensure_ascii=False), commits))
-    records = {item["record"]["argv"][2]: item["record"] for item in items if "record" in item}
+def core_verify_status(args: list[str], expected: dict, run) -> str:
+    """record verify の fixture の前提（Core の verify の結果と、期待する記録）を確かめる。
+
+    --plan があれば、期待する記録の TASK を実行する。どの TASK を選ぶかは plan_reference.py が確かめる。
+    """
+    records = {item["record"]["argv"][2]: item["record"] for item in expected.get("files", []) if "record" in item}
+    tasks = {arg for arg in args if arg.startswith("TASK-")} | records.keys()
+    if "--plan" in args and not tasks:
+        return "OK 確かめる TASK がない"
     extra = ["--timeout", args[args.index("--timeout") + 1]] if "--timeout" in args else []
     lines, matched = [], True
-    for task in sorted({arg for arg in args if arg.startswith("TASK-")}):
+    for task in sorted(tasks):
         code, data = run(["verify", task, "--format", "json", *extra])
         status, revision = data.get("status"), data.get("revision")
         failed = sum(command.get("status") == "failed" for command in data.get("commands", []))
@@ -467,16 +492,18 @@ def core_status_one(directory: Path, core_argv: str) -> tuple[str, str]:
     manifest, expected = load_fixture(directory)
     args = manifest["args"]
     command = " ".join(args[: 1 if args[:1] == ["lint"] else 2])
-    if command not in ("lint", "plan status", "plan next", "record verify") or manifest.get("core", "real") != "real" or expected["stdout"] != "json":
+    if command not in ("lint", "plan status", "plan next", "plan pass", "record verify") or manifest.get("core", "real") != "real" or expected["stdout"] != "json":
         return fixture_id, "対象外（Core を呼ぶコマンドの JSON で、Core が real の fixture だけを見る）"
     diagnostics = expected["result"]["diagnostics"]
     codes = {d["code"] for d in diagnostics}
     if codes & {"EXT-WORKSPACE-MISSING", "EXT-MULTI-UNSUPPORTED", "EXT-CORE-UNAVAILABLE", "EXT-GIT-UNAVAILABLE", "EXT-TARGET-UNAVAILABLE"}:
         return fixture_id, "対象外（Core の check か verify の前に error で止まる）"
+    if (command == "plan pass" and "EXT-TREE-DIRTY" in codes) or (command == "record verify" and "EXT-PLAN-UNAVAILABLE" in codes):
+        return fixture_id, "対象外（Core の check か verify の前に error で止まる）"
     tmp = Path(tempfile.mkdtemp(prefix="bitz-sdd-core-"))
     try:
-        commits: dict[int, str] = {}
-        work = prepare(directory, manifest, tmp, commits)
+        work, manifest, expected = prepare_expected(directory, manifest, expected, tmp)
+        args = manifest["args"]
         cwd = work / manifest.get("workspace", ".")
         if "--workspace" in args:
             cwd = cwd / args[args.index("--workspace") + 1]
@@ -490,7 +517,7 @@ def core_status_one(directory: Path, core_argv: str) -> tuple[str, str]:
                 return result.returncode, {}
 
         if command == "record verify":
-            return fixture_id, core_verify_status(args, expected, commits, run)
+            return fixture_id, core_verify_status(args, expected, run)
         base = ["--base", args[args.index("--base") + 1]] if "--base" in args else []
         code, data = run(["check", "--full", "--format", "json", *base])
         status = data.get("status")

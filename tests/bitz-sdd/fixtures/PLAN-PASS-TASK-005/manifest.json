@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-PASS-TASK-005",
+  "description": "別の段階から入り、帯も下げた TASK は、1件の task-change に joined と risk-lowered を並べる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "pass",
+    "PLAN-001",
+    "P1",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "step1",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "step2",
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    },
+    {
+      "overlay": "step3",
+      "commitDate": "2026-01-03T00:00:00+00:00"
+    }
+  ]
+}

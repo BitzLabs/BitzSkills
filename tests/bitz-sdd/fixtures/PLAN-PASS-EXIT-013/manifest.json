@@ -1,0 +1,42 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-PASS-EXIT-013",
+  "description": "通過の記録を引き継いで PLAN の ID を変えれば、次の段階の始まりは新しい PLAN より前の passed.commit になり、置き換えた PLAN を plan-replaced に並べる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "pass",
+    "PLAN-002",
+    "P2",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "step1",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "step2",
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    },
+    {
+      "overlay": "step3",
+      "commitDate": "2026-01-03T00:00:00+00:00"
+    },
+    {
+      "overlay": "step4",
+      "delete": [
+        ".spec/plans/PLAN-001.md"
+      ],
+      "commitDate": "2026-01-04T00:00:00+00:00"
+    },
+    {
+      "overlay": "step5",
+      "commitDate": "2026-01-05T00:00:00+00:00"
+    }
+  ]
+}

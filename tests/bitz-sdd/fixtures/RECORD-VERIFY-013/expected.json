@@ -1,0 +1,183 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.9.0",
+    "operation": "record-verify",
+    "status": "passed",
+    "written": [
+      {
+        "path": ".spec/extensions/bitz-sdd/TASK-001/observations/verify-{{commit:2}}.json",
+        "change": "created"
+      },
+      {
+        "path": ".spec/extensions/bitz-sdd/TASK-004/observations/verify-{{commit:2}}.json",
+        "change": "created"
+      },
+      {
+        "path": ".spec/extensions/bitz-sdd/TASK-005/observations/verify-{{commit:2}}.json",
+        "change": "created"
+      },
+      {
+        "path": ".spec/extensions/bitz-sdd/TASK-008/observations/verify-{{commit:2}}.json",
+        "change": "created"
+      }
+    ],
+    "commit": "{{commit:2}}",
+    "records": [
+      {
+        "task": "TASK-001",
+        "path": ".spec/extensions/bitz-sdd/TASK-001/observations/verify-{{commit:2}}.json",
+        "status": "passed",
+        "exitCode": 0,
+        "inChanges": false
+      },
+      {
+        "task": "TASK-004",
+        "path": ".spec/extensions/bitz-sdd/TASK-004/observations/verify-{{commit:2}}.json",
+        "status": "passed",
+        "exitCode": 0,
+        "inChanges": false
+      },
+      {
+        "task": "TASK-005",
+        "path": ".spec/extensions/bitz-sdd/TASK-005/observations/verify-{{commit:2}}.json",
+        "status": "passed",
+        "exitCode": 0,
+        "inChanges": false
+      },
+      {
+        "task": "TASK-008",
+        "path": ".spec/extensions/bitz-sdd/TASK-008/observations/verify-{{commit:2}}.json",
+        "status": "passed",
+        "exitCode": 0,
+        "inChanges": false
+      }
+    ],
+    "diagnostics": []
+  },
+  "files": [
+    {
+      "path": ".spec/extensions/bitz-sdd/TASK-001/observations/verify-{{commit:2}}.json",
+      "change": "created",
+      "record": {
+        "status": "passed",
+        "exitCode": 0,
+        "subjectCommit": "{{commit:2}}",
+        "argv": [
+          "bitz",
+          "verify",
+          "TASK-001",
+          "--format",
+          "json"
+        ],
+        "rawResult": {
+          "operation": "verify",
+          "status": "passed",
+          "targetResults": [
+            {
+              "target": "TASK-001",
+              "status": "passed"
+            }
+          ],
+          "revision": {
+            "commit": "{{commit:2}}",
+            "dirty": false
+          }
+        }
+      }
+    },
+    {
+      "path": ".spec/extensions/bitz-sdd/TASK-004/observations/verify-{{commit:2}}.json",
+      "change": "created",
+      "record": {
+        "status": "passed",
+        "exitCode": 0,
+        "subjectCommit": "{{commit:2}}",
+        "argv": [
+          "bitz",
+          "verify",
+          "TASK-004",
+          "--format",
+          "json"
+        ],
+        "rawResult": {
+          "operation": "verify",
+          "status": "passed",
+          "targetResults": [
+            {
+              "target": "TASK-004",
+              "status": "passed"
+            }
+          ],
+          "revision": {
+            "commit": "{{commit:2}}",
+            "dirty": false
+          }
+        }
+      }
+    },
+    {
+      "path": ".spec/extensions/bitz-sdd/TASK-005/observations/verify-{{commit:2}}.json",
+      "change": "created",
+      "record": {
+        "status": "passed",
+        "exitCode": 0,
+        "subjectCommit": "{{commit:2}}",
+        "argv": [
+          "bitz",
+          "verify",
+          "TASK-005",
+          "--format",
+          "json"
+        ],
+        "rawResult": {
+          "operation": "verify",
+          "status": "passed",
+          "targetResults": [
+            {
+              "target": "TASK-005",
+              "status": "passed"
+            }
+          ],
+          "revision": {
+            "commit": "{{commit:2}}",
+            "dirty": false
+          }
+        }
+      }
+    },
+    {
+      "path": ".spec/extensions/bitz-sdd/TASK-008/observations/verify-{{commit:2}}.json",
+      "change": "created",
+      "record": {
+        "status": "passed",
+        "exitCode": 0,
+        "subjectCommit": "{{commit:2}}",
+        "argv": [
+          "bitz",
+          "verify",
+          "TASK-008",
+          "--format",
+          "json"
+        ],
+        "rawResult": {
+          "operation": "verify",
+          "status": "passed",
+          "targetResults": [
+            {
+              "target": "TASK-008",
+              "status": "passed"
+            }
+          ],
+          "revision": {
+            "commit": "{{commit:2}}",
+            "dirty": false
+          }
+        }
+      }
+    }
+  ]
+}

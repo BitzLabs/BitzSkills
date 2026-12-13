@@ -1,0 +1,13 @@
+---
+id: PLAN-001
+title: 計画の記録
+status: active
+phases:
+- id: P1
+  title: 段階
+  exit:
+  - tasks: done
+x-memo: 後のキー
+---
+
+# PLAN-001 計画の記録

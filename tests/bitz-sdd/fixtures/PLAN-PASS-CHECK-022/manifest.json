@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-PASS-CHECK-022",
+  "description": "記録の古さでは除く .spec/journal の下でも、設定が保護していれば並べ、記録の置き場の追加は並べない",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "pass",
+    "PLAN-001",
+    "P1",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "step1",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "step2",
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    },
+    {
+      "overlay": "step3",
+      "commitDate": "2026-01-03T00:00:00+00:00"
+    }
+  ]
+}

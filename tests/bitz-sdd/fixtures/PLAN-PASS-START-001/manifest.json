@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-PASS-START-001",
+  "description": "2つ目の段階の始まりは、直前の段階の passed.commit（PLAN をコミットした版ではない）で、その前の検査の変更を並べず、後の変更だけを並べる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "pass",
+    "PLAN-001",
+    "P2",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "step1",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "step2",
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    },
+    {
+      "overlay": "step3",
+      "commitDate": "2026-01-03T00:00:00+00:00"
+    },
+    {
+      "overlay": "step4",
+      "commitDate": "2026-01-04T00:00:00+00:00"
+    },
+    {
+      "overlay": "step5",
+      "commitDate": "2026-01-05T00:00:00+00:00"
+    }
+  ]
+}

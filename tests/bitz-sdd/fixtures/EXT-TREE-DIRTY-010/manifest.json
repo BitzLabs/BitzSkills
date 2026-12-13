@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-TREE-DIRTY-010",
+  "description": "無視の設定に当たるファイルは数えないので、plan pass は EXT-TREE-DIRTY にならない",
+  "covers": [
+    "EXT-TREE-DIRTY"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "pass",
+    "PLAN-001",
+    "P1",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "step1",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "step2",
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    },
+    {
+      "overlay": "step3"
+    }
+  ]
+}

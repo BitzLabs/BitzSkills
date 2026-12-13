@@ -1,0 +1,55 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.9.0",
+    "operation": "plan-pass",
+    "status": "ready",
+    "written": [],
+    "commit": "{{commit:3}}",
+    "plan": {
+      "id": "PLAN-002",
+      "path": ".spec/plans/PLAN-002.md",
+      "status": "active"
+    },
+    "phase": {
+      "id": "P2",
+      "title": "段階",
+      "tasks": [
+        {
+          "id": "TASK-002",
+          "path": ".spec/tasks/TASK-002.md",
+          "status": "done",
+          "display": "完了"
+        }
+      ],
+      "conditions": [
+        {
+          "kind": "tasks",
+          "blocking": true,
+          "result": "passed"
+        }
+      ]
+    },
+    "ready": true,
+    "since": {
+      "commit": "{{commit:2}}",
+      "reason": "previous-phase"
+    },
+    "exitHistory": [
+      {
+        "commit": "{{commit:2}}",
+        "exit": [
+          {
+            "tasks": "done"
+          }
+        ]
+      }
+    ],
+    "reviewConditions": [],
+    "confirmations": [],
+    "diagnostics": []
+  }
+}

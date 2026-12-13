@@ -1,0 +1,37 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-PASS-RECORD-001",
+  "description": "確認の項目が0件でも、--by と --commit を渡せば、段階のマッピングの終わりに commit、at、by だけの passed を足し、ほかのバイトと PLAN の status を変えない（最後の段階）",
+  "covers": [
+    "EXT-PASS-REFUSED",
+    "EXT-CONFIRM-INVALID",
+    "EXT-WRITE-REFUSED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "pass",
+    "PLAN-001",
+    "P1",
+    "--by",
+    "hide",
+    "--commit",
+    "{{commit:2}}",
+    "--at",
+    "2026-02-01",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "step1",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "step2",
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    }
+  ]
+}

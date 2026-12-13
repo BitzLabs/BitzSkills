@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-PASS-REVIEW-001",
+  "description": "exit に quality も review もなく TASK が Q0 でも、decision が not_ready と unknown の妥当なレビューを確認の項目に並べ、ready_with_conditions の条件は確認を求めず reviewConditions に並べる。妥当でないレビューと、別の段階のレビューは並べない",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "pass",
+    "PLAN-001",
+    "P1",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "step1",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "step2",
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    }
+  ]
+}

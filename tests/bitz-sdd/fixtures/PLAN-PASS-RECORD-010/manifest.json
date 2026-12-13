@@ -1,0 +1,46 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-PASS-RECORD-010",
+  "description": "同じ履歴の下見は、すべての種類の確認の項目を、表の順に1から番号を付けて並べる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "pass",
+    "PLAN-002",
+    "P1",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "step1",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "step2",
+      "delete": [
+        ".spec/plans/PLAN-001.md"
+      ],
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    },
+    {
+      "overlay": "step3",
+      "commitDate": "2026-01-03T00:00:00+00:00"
+    },
+    {
+      "overlay": "step4",
+      "commitDate": "2026-01-04T00:00:00+00:00"
+    },
+    {
+      "overlay": "step5",
+      "commitDate": "2026-01-05T00:00:00+00:00"
+    },
+    {
+      "overlay": "step6",
+      "commitDate": "2026-01-06T00:00:00+00:00"
+    }
+  ]
+}

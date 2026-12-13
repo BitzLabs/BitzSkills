@@ -1,0 +1,42 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-PASS-EXIT-010",
+  "description": "途中の、値を使えない版（未知のキー）と、同じ ID の PLAN ファイルが2つある版は飛ばし、その条件と段階を数えない",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "pass",
+    "PLAN-001",
+    "P1",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "step1",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "step2",
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    },
+    {
+      "overlay": "step3",
+      "commitDate": "2026-01-03T00:00:00+00:00"
+    },
+    {
+      "overlay": "step4",
+      "commitDate": "2026-01-04T00:00:00+00:00"
+    },
+    {
+      "overlay": "step5",
+      "delete": [
+        ".spec/plans/PLAN-001-b.md"
+      ],
+      "commitDate": "2026-01-05T00:00:00+00:00"
+    }
+  ]
+}

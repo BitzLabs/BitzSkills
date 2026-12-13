@@ -1,0 +1,38 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-PASS-VIEW-001",
+  "description": "検査も通過の条件も変えない普通の流れ（PLAN を active にし、作業し、verify を記録する）の下見は、確認の項目が0件の ready で、何も書かない",
+  "covers": [
+    "EXT-PASS-REFUSED",
+    "EXT-CONFIRM-INVALID"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "pass",
+    "PLAN-001",
+    "P1",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "step1",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "step2",
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    },
+    {
+      "overlay": "step3",
+      "commitDate": "2026-01-03T00:00:00+00:00"
+    },
+    {
+      "overlay": "step4",
+      "commitDate": "2026-01-04T00:00:00+00:00"
+    }
+  ]
+}

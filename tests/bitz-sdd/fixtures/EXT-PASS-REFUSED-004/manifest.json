@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-PASS-REFUSED-004",
+  "description": "段階の ID が PLAN になければ EXT-PASS-REFUSED になる",
+  "covers": [
+    "EXT-PASS-REFUSED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "pass",
+    "PLAN-001",
+    "P2",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "step1",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "step2",
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    }
+  ]
+}
