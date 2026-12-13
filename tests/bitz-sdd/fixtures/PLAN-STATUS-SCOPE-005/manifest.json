@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-STATUS-SCOPE-005",
+  "description": "末尾の / のない .spec/extensions/<名前> だけを範囲に持つ TASK は、今そこがディレクトリか、何もなければ、記録の置き場とみなして unknown になり、名前が .yaml で終わるか、通常のファイルがあれば判定できて、そのファイルを変えれば stale になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "status",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work"
+    }
+  ]
+}

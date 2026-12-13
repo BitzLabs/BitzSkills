@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-STATUS-PHASE-002",
+  "description": "段階の ID が重複した PLAN と、通過の日付が実在しない PLAN は値を使えないので、その段階に通過の記録があっても phase の条件は unknown で、実在する閏日なら passed になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "status",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}
