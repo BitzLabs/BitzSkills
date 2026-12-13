@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any, TextIO
 
 from bitz_sdd import __version__, timepoint, write_values
+from bitz_sdd.plans import is_pass_date
 from bitz_sdd.schemas import Schemas, default_schemas
 from bitz_sdd.writer import CREATED
 
@@ -26,9 +27,11 @@ FLAG = "flag"  # 値を取らない
 VALUE = "value"  # 値を取る。`--` で始まる値は、値の欠けとする
 TEXT = "text"  # 自由な文。`--` で始まっていても、次の引数をそのまま値とする
 
-# 書くコマンドの、自由な文を取るオプションと、2回以上指定できるオプション（09_write_commands §2）
+# 書くコマンドの、自由な文を取るオプションと、2回以上指定できるオプション（09_write_commands §2、10_plan_pass §1）
 TITLE, PHASE, SINGLE_PHASE, SERVES = "--title", "--phase", "--single-phase", "--serves"
-REPEATABLE = (PHASE, SERVES)
+PLAN_OPTION = "--plan"
+BY, COMMIT, CONFIRM, AT = "--by", "--commit", "--confirm", "--at"
+REPEATABLE = (PHASE, SERVES, CONFIRM)
 
 # コマンドごとのオプション（値を取るか）。書くコマンドは _write_options で決める
 OPTIONS: dict[str, dict[str, bool]] = {
@@ -48,7 +51,8 @@ PLAN_COMMANDS = ("status", "next")
 RECORD_VERIFY = ("record", "verify")
 JOURNAL_ADD = ("journal", "add")
 PLAN_NEW = ("plan", "new")
-WRITE_COMMANDS = (RECORD_VERIFY, JOURNAL_ADD, PLAN_NEW)
+PLAN_PASS = ("plan", "pass")
+WRITE_COMMANDS = (RECORD_VERIFY, JOURNAL_ADD, PLAN_NEW, PLAN_PASS)
 
 USAGE = """\
 使い方:
@@ -57,7 +61,10 @@ USAGE = """\
   bitz-sdd report --overdue [--workspace <パス>] [--now] [--format json|text]
   bitz-sdd plan status <PLAN-ID> [--workspace <パス>] [--base <リビジョン>] [--format json|text]
   bitz-sdd plan next <PLAN-ID> [--workspace <パス>] [--base <リビジョン>] [--format json|text]
-  bitz-sdd record verify <TASK-ID>... [--workspace <パス>] [--timeout <秒>] [--format json|text]
+  bitz-sdd plan pass <PLAN-ID> <段階の ID> [--workspace <パス>] [--format json|text]
+  bitz-sdd plan pass <PLAN-ID> <段階の ID> --by <名前> --commit <コミットの ID> [--confirm <番号>=<文>]... [--at <日>]
+                     [--workspace <パス>] [--format json|text]
+  bitz-sdd record verify (<TASK-ID>... | --plan <PLAN-ID>) [--workspace <パス>] [--timeout <秒>] [--format json|text]
   bitz-sdd journal add <TASK-ID> --status <状態> [--did <文>] [--result <文>] [--reason <文>] [--resume <文>]
                        [--next <文>] [--summary <文>] [--at <日時>] [--workspace <パス>] [--format json|text]
   bitz-sdd plan new --title <題> (--single-phase | --phase <題>...) [--serves <MS-ID>]... [--workspace <パス>] [--format json|text]
@@ -72,7 +79,11 @@ USAGE = """\
   plan status     PLAN の段階ごとに、通過の条件を評価して表示する（verify は実行せず、記録を読む。終了コードを非0にしない）
   plan next       PLAN の今の段階の、着手できる TASK を出す
   record verify   TASK ごとに Core の verify を実行し、結果を verify の記録として .spec/extensions/bitz-sdd/ に書く
-                  （作業ツリーに変更があれば実行しない。記録はコミットする）
+                  （作業ツリーに変更があれば実行しない。記録はコミットする）。--plan なら、PLAN の今の段階で、新しい通過の記録が
+                  足りない TASK を選ぶ
+  plan pass       PLAN の今の段階の通過を記録する。--by がなければ下見で、条件の評価と、人の確認が要る項目を番号付きで示すだけで
+                  書かない。確かめた人が、--by と、下見で示したコミットと、番号ごとの結果の文を付けて実行すると、PLAN に書く
+                  （エージェントは、人の判断なしに --by を付けない。記録はコミットし、マージコミットで統合する）
   journal add     TASK の経過の記録（JOURNAL）を1件、.spec/journal/<TASK-ID>.md の末尾へ書く
   plan new        PLAN のひな形を、次の番号で .spec/plans/ に書く
 
@@ -84,6 +95,15 @@ USAGE = """\
   --now                 report の基準の時点を、HEAD のコミットの日時ではなく実行した時点にする
   --timeout <秒>        record verify で Core の verify に渡す制限時間（1〜3600）
   --format json|text    結果の形（既定は text）
+
+record verify のオプション:
+  --plan <PLAN-ID>      TASK の ID の代わりに、PLAN の今の段階から対象を選ぶ
+
+plan pass のオプション（--by と --confirm の値は、-- で始まっていてもそのまま値とする）:
+  --by <名前>           通過を判断した人の名前。付けると記録する
+  --commit <ID>         下見で示された対象のコミットの ID（省略しない形）。--by があれば必須
+  --confirm <番号>=<文> 番号の項目を確かめた結果の文（項目の数だけ指定する）
+  --at <日>             通過した日（YYYY-MM-DD。既定は実行した日）
 
 journal add のオプション（値は、-- で始まっていてもそのまま値とする。--status と --at を除く）:
   --status <状態>       状態（進行中、停止、完了待ち、訂正）。必須
@@ -101,7 +121,8 @@ plan new のオプション（--title と --phase の値は、-- で始まって
   --phase <題>          段階の題（段階の数だけ指定する。--single-phase と一緒に使えない）
   --serves <MS-ID>      仕える MS（2つ以上指定できる）
 
-終了コード: 0 通過（書くコマンドでは、書いた）、1 error の診断がある（record verify では、失敗の記録を書いた）、
+終了コード: 0 通過（書くコマンドでは、書いた。plan pass の下見では、準備ができている）、1 error の診断がある（record verify では、
+            失敗の記録を書いた。plan pass では、条件か確認が足りず、書いていない）、
             3 実行の誤り（書くコマンドでは、書いていない）、4 引数の誤り
 環境変数 BITZ_SDD_CORE: Core の実行体（空白で区切った argv。既定は PATH の bitz）
 """
@@ -123,6 +144,8 @@ class Arguments:
     title: str = ""  # plan new の題
     phases: list[str] = field(default_factory=list)  # plan new の段階の題（--single-phase なら空）
     serves: list[str] = field(default_factory=list)
+    phase_id: str = ""  # plan pass の段階
+    confirms: dict[int, str] = field(default_factory=dict)  # plan pass の番号と、整えた文
 
     @property
     def format(self) -> str:
@@ -133,7 +156,9 @@ def _write_options(command: tuple[str, str], schemas: Schemas) -> dict[str, str]
     """書くコマンドのオプションと、取る値の種類（09_write_commands §2）。"""
     options = {"--workspace": VALUE, "--format": VALUE}
     if command == RECORD_VERIFY:
-        return {**options, "--timeout": VALUE}
+        return {**options, "--timeout": VALUE, PLAN_OPTION: VALUE}
+    if command == PLAN_PASS:
+        return {**options, BY: TEXT, COMMIT: VALUE, CONFIRM: TEXT, AT: VALUE}
     if command == PLAN_NEW:
         return {**options, TITLE: TEXT, PHASE: TEXT, SINGLE_PHASE: FLAG, SERVES: VALUE}
     items = {option: VALUE if name == schemas.journal_status_item else TEXT for option, name in schemas.journal_options}
@@ -174,6 +199,8 @@ def _parse_write(command: tuple[str, str], argv: Sequence[str], schemas: Schemas
     try:
         if command == PLAN_NEW:
             _plan_new_arguments(parsed, positions, schemas)
+        elif command == PLAN_PASS:
+            _plan_pass_arguments(parsed, positions, schemas)
         else:
             _task_arguments(parsed, positions, schemas)
     except write_values.ValueInvalid as error:
@@ -189,8 +216,12 @@ def _task_arguments(parsed: Arguments, positions: list[str], schemas: Schemas) -
             raise ArgumentError(f"TASK の ID の形でない: {task_id}")
     parsed.task_ids = positions
     if parsed.write_command == RECORD_VERIFY:
-        if not positions:
-            raise ArgumentError("record verify には TASK の ID が1つ以上要る")
+        plan_id = options.get(PLAN_OPTION)
+        if bool(positions) == (plan_id is not None):
+            raise ArgumentError(f"record verify には、1つ以上の TASK の ID か、{PLAN_OPTION} の、どちらか一方が要る")
+        if plan_id is not None and not schemas.plan_id_re.fullmatch(plan_id):
+            raise ArgumentError(f"PLAN の ID の形でない: {plan_id}")
+        parsed.plan_id = plan_id
         if len(set(positions)) != len(positions):
             raise ArgumentError("同じ TASK の ID を2つ以上指定した")
         timeout = options.get("--timeout")
@@ -226,6 +257,41 @@ def _plan_new_arguments(parsed: Arguments, positions: list[str], schemas: Schema
         raise ArgumentError("同じ MS の ID を2つ以上指定した")
 
 
+def _plan_pass_arguments(parsed: Arguments, positions: list[str], schemas: Schemas) -> None:
+    """plan pass の引数（10_plan_pass §1）。"""
+    options = parsed.options
+    if len(positions) != 2 or not schemas.plan_id_re.fullmatch(positions[0]) or not schemas.phase_id_re.fullmatch(positions[1]):
+        raise ArgumentError("plan pass には、PLAN の ID（PLAN-001 など）と段階の ID（P1 など）が、この順に1つずつ要る")
+    parsed.plan_id, parsed.phase_id = positions
+    if BY not in options:
+        given = [option for option in (COMMIT, CONFIRM, AT) if option in options]
+        if given:
+            raise ArgumentError(f"{given[0]} は、{BY} と一緒に使う")
+        return
+    if COMMIT not in options:
+        raise ArgumentError(f"{BY} には {COMMIT} が要る（下見で示されたコミットの ID を渡す）")
+    if not schemas.pass_commit_re.fullmatch(options[COMMIT]):
+        raise ArgumentError(f"{COMMIT} の値は、省略しないコミットの ID（40桁か64桁の小文字の16進数）である: {options[COMMIT]}")
+    if AT in options and not is_pass_date(schemas, options[AT]):
+        raise ArgumentError(f"{AT} の値が、実在する日の YYYY-MM-DD でない: {options[AT]}")
+    options[BY] = _checked_line(BY, options[BY])
+    for value in options.get(CONFIRM, []):
+        match = schemas.confirm_re.match(value)
+        if match is None:
+            raise ArgumentError(f"{CONFIRM} の値は、番号と = で始める（例: 1=確かめた）: {value}")
+        number = int(match.group(1))
+        if number in parsed.confirms:
+            raise ArgumentError(f"{CONFIRM} に同じ番号が2つ以上ある: {number}")
+        parsed.confirms[number] = _checked_line(f"{CONFIRM} {number}", value[match.end() :])
+
+
+def _checked_line(option: str, value: str) -> str:
+    try:
+        return write_values.single_line(value)
+    except write_values.ValueInvalid as error:
+        raise ArgumentError(f"{option}: {error}") from error
+
+
 def parse_arguments(argv: Sequence[str], schemas: Schemas | None = None) -> Arguments:
     """引数を解釈する。誤りは ArgumentError（ワークスペースの決定より先に判定する。01 §3）。"""
     if not argv:
@@ -249,7 +315,7 @@ def parse_arguments(argv: Sequence[str], schemas: Schemas | None = None) -> Argu
     index = 1
     if command == "plan":
         if len(argv) < 2 or argv[1] not in PLAN_COMMANDS:
-            raise ArgumentError("plan には status、next、new のどれかが要る")
+            raise ArgumentError("plan には status、next、new、pass のどれかが要る")
         plan_command = argv[1]
         index = 2
     while index < len(argv):
@@ -362,6 +428,19 @@ def overdue_text(result: dict[str, Any]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def _condition_lines(phase: dict[str, Any]) -> list[str]:
+    """段階の TASK と、条件の結果。"""
+    lines = [f"  TASK {task['id']}: {task['display']}" for task in phase["tasks"]]
+    for condition in phase["conditions"]:
+        note = "" if condition["blocking"] else "（止めない）"
+        lines.append(f"  条件 {condition['kind']}: {condition['result']}{note}")
+        lines += [f"    {reason}" for reason in condition["reasons"]]
+        for row in condition.get("review", []):
+            decision = row["decision"] if row["decision"] is not None else "レビューなし"
+            lines.append(f"    {row['task']}: {decision}、未解決の指摘 {row['unresolvedFindings']} 件")
+    return lines
+
+
 def plan_text(result: dict[str, Any]) -> str:
     lines = [f"bitz-sdd {result['operation'].replace('-', ' ')}: {result['status']}"]
     if result["plan"] is not None:
@@ -370,15 +449,7 @@ def plan_text(result: dict[str, Any]) -> str:
     for phase in result.get("phases", []):
         state = "通過を記録した" if phase["passed"] else "通過できる" if phase["passable"] else "通過できない"
         lines.append(f"段階 {phase['id']} {phase['title']}: {state}")
-        for task in phase["tasks"]:
-            lines.append(f"  TASK {task['id']}: {task['display']}")
-        for condition in phase["conditions"]:
-            note = "" if condition["blocking"] else "（止めない）"
-            lines.append(f"  条件 {condition['kind']}: {condition['result']}{note}")
-            lines += [f"    {reason}" for reason in condition["reasons"]]
-            for row in condition.get("review", []):
-                decision = row["decision"] if row["decision"] is not None else "レビューなし"
-                lines.append(f"    {row['task']}: {decision}、未解決の指摘 {row['unresolvedFindings']} 件")
+        lines += _condition_lines(phase)
         if phase["checkChanges"] is None:
             lines.append("  検査の変更を判定できない（基準版を使えない）")
         for change in phase["checkChanges"] or []:
@@ -408,7 +479,23 @@ def write_text(result: dict[str, Any]) -> str:
     if result["status"] == "error":
         lines.append("書いていない（理由は診断にある）")
     elif result["operation"] == "record-verify":
-        lines.append("記録には試験の出力の抜粋が入る。中身を確かめてからコミットし、PR はマージコミットで統合する")
+        if result["records"]:
+            lines.append("記録には試験の出力の抜粋が入る。中身を確かめてからコミットし、PR はマージコミットで統合する")
+        else:
+            lines.append("今の段階に、新しい通過の記録が足りない TASK はない（何も実行していない）")
+    if result["diagnostics"]:
+        lines.append("診断:")
+        lines += _diagnostic_lines(result)
+    return "\n".join(lines) + "\n"
+
+
+def plan_pass_text(outcome: Any) -> str:
+    from bitz_sdd.plan_pass_text import pass_text
+
+    result = outcome.result
+    lines = pass_text(result, outcome.used_commits, _condition_lines(result["phase"]) if result["phase"] is not None else [])
+    if result["written"]:
+        lines.append(f"書いた: {result['written'][0]['path']}。コミットし、記録を含む PR はマージコミットで統合する")
     if result["diagnostics"]:
         lines.append("診断:")
         lines += _diagnostic_lines(result)
@@ -419,7 +506,17 @@ def _run_write(arguments: Arguments, start: Path, schemas: Schemas, environment:
     if arguments.write_command == RECORD_VERIFY:
         from bitz_sdd.record_verify import run_record_verify
 
-        return run_record_verify(start, arguments.task_ids, arguments.options.get("--timeout"), schemas, environment)
+        return run_record_verify(
+            start, arguments.task_ids, arguments.options.get("--timeout"), schemas, environment, arguments.plan_id
+        )
+    if arguments.write_command == PLAN_PASS:
+        from bitz_sdd.plan_pass import Confirmation, run_plan_pass
+
+        options = arguments.options
+        confirmation = None
+        if BY in options:
+            confirmation = Confirmation(options[BY], options[COMMIT], arguments.confirms, options.get(AT))
+        return run_plan_pass(start, str(arguments.plan_id), arguments.phase_id, confirmation, schemas, environment)
     if arguments.write_command == JOURNAL_ADD:
         from bitz_sdd.journal_add import run_journal_add
 
@@ -465,7 +562,10 @@ def run(
             text = _json(outcome.result) if arguments.format == "json" else lint_text(outcome.result)
         elif arguments.write_command is not None:
             outcome = _run_write(arguments, start, loaded, env)
-            text = _json(outcome.result) if arguments.format == "json" else write_text(outcome.result)
+            if arguments.format == "json":
+                text = _json(outcome.result)
+            else:
+                text = plan_pass_text(outcome) if arguments.write_command == PLAN_PASS else write_text(outcome.result)
         elif arguments.plan_id is not None:
             from bitz_sdd.plan_status import run_plan
 

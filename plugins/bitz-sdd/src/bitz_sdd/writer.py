@@ -1,4 +1,4 @@
-"""書くコマンドの、書けるかの確認と書き込み（spec/09_write_commands.md §1.1、§1.2）。拡張がワークスペースへ書くのは、ここだけである。
+"""書くコマンドの、書けるかの確認と書き込み（spec/09_write_commands.md §1.1、§1.2、spec/10_plan_pass.md §8）。拡張がワークスペースへ書くのは、ここだけである。
 
 ワークスペースのルートから1要素ずつ、ディレクトリの記述子を基準に、シンボリックリンクをたどらずに開く。確かめた後に途中の要素を
 シンボリックリンクに替えられても、その先へ書かないためである。
@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import os
+import secrets
 import signal
 import stat
 from collections.abc import Iterator, Sequence
@@ -20,10 +21,13 @@ DIRECTORY_FLAGS = getattr(os, "O_PATH", os.O_RDONLY) | os.O_DIRECTORY | os.O_NOF
 CREATE_FLAGS = os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_APPEND | os.O_NOFOLLOW | os.O_CLOEXEC
 APPEND_FLAGS = os.O_WRONLY | os.O_APPEND | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC
 
+READ_FLAGS = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC
+
 DEFERRED_SIGNALS = (signal.SIGINT, signal.SIGTERM)
 
 CREATED = "created"
 APPENDED = "appended"
+MODIFIED = "modified"
 
 
 class WriteRefused(Exception):
@@ -46,6 +50,16 @@ class Target:
     @property
     def change(self) -> str:
         return CREATED if self.existing_size is None else APPENDED
+
+
+@dataclass(frozen=True)
+class Replacement:
+    """置き換えるファイル1つ（10_plan_pass §8）。"""
+
+    position: tuple[str, ...]
+    before: bytes  # 読んだときの中身。書く前に違っていれば、書かない
+    data: bytes  # 置き換えた後の中身の全体
+    change: str = MODIFIED
 
 
 def _lstat(name: str, directory: int) -> os.stat_result | None:
@@ -71,10 +85,11 @@ def _check_creatable(directory: int, position: tuple[str, ...]) -> None:
         raise WriteRefused(position, "権限がなく、作ることができない")
 
 
-def check(root: Path, position: tuple[str, ...], *, append: bool = False) -> None:
+def check(root: Path, position: tuple[str, ...], *, append: bool = False, replace: bool = False) -> None:
     """書くファイルを書けるか（§1.2）。ルートから順に見て、最初に当たった要素を WriteRefused で返す。何も作らない。
 
-    append なら、ファイルが既にあるものとして、通常のファイルで、書く権限があることを確かめる。そうでなければ、何もないことを確かめる。
+    append か replace なら、ファイルが既にあるものとして、通常のファイルで、書く権限があることを確かめる。そうでなければ、何もないことを
+    確かめる。replace なら、同じディレクトリに一時ファイルを作るので、置き場のディレクトリに書く権限も確かめる。
     """
     current = os.open(root, DIRECTORY_FLAGS & ~os.O_NOFOLLOW)
     try:
@@ -86,6 +101,8 @@ def check(root: Path, position: tuple[str, ...], *, append: bool = False) -> Non
             except OSError as error:
                 raise WriteRefused(here, f"場所を調べることができない: {error.strerror}") from error
             if info is None:
+                if replace:
+                    raise WriteRefused(here, "ない")
                 _check_creatable(current, here)
                 return  # ここから先はないので、自分で作る
             if not last:
@@ -94,12 +111,14 @@ def check(root: Path, position: tuple[str, ...], *, append: bool = False) -> Non
                 child = _open_directory(position, index, current)
                 os.close(current)
                 current = child
-            elif not append:
+            elif not append and not replace:
                 raise WriteRefused(here, "既に何かがある（上書きしない）")
             elif not stat.S_ISREG(info.st_mode):
                 raise WriteRefused(here, "シンボリックリンクでない通常のファイルでない")
             elif not os.access(name, os.W_OK, dir_fd=current):
                 raise WriteRefused(here, "権限がなく、書くことができない")
+            elif replace and not os.access(".", os.W_OK | os.X_OK, dir_fd=current):
+                raise WriteRefused(here, "置き場のディレクトリに書く権限がなく、置き換えることができない")
     finally:
         os.close(current)
 
@@ -127,7 +146,7 @@ class _Transaction:
     files: list[_Written] = field(default_factory=list)
 
     @contextmanager
-    def _parent(self, position: tuple[str, ...], *, create: bool) -> Iterator[int]:
+    def parent(self, position: tuple[str, ...], *, create: bool) -> Iterator[int]:
         """要素の親のディレクトリの記述子。create なら、途中のない要素を作る。"""
         current = os.open(self.root, DIRECTORY_FLAGS & ~os.O_NOFOLLOW)
         try:
@@ -153,7 +172,7 @@ class _Transaction:
     def write(self, target: Target) -> None:
         position = target.position
         try:
-            with self._parent(position, create=True) as parent:
+            with self.parent(position, create=True) as parent:
                 flags = CREATE_FLAGS if target.existing_size is None else APPEND_FLAGS
                 descriptor = os.open(position[-1], flags, 0o666, dir_fd=parent)
             try:
@@ -185,12 +204,12 @@ class _Transaction:
         left: list[str] = []
         for written in reversed(self.files):
             restored = False
-            with suppress(OSError, WriteRefused), self._parent(written.position, create=False) as parent:
+            with suppress(OSError, WriteRefused), self.parent(written.position, create=False) as parent:
                 restored = self._remove(written, parent) if written.before is None else self._cut(written, written.before, parent)
             if not restored and written.count:
                 left.append("/".join(written.position))
         for position in reversed(self.directories):
-            with suppress(OSError, WriteRefused), self._parent(position, create=False) as parent:
+            with suppress(OSError, WriteRefused), self.parent(position, create=False) as parent:
                 os.rmdir(position[-1], dir_fd=parent)  # 別のプロセスが中に何かを作っていれば、消えない
         return left
 
@@ -245,3 +264,62 @@ def write(root: Path, targets: Sequence[Target]) -> None:
         except BaseException:
             transaction.roll_back()
             raise
+
+
+def _unchanged(parent: int, target: Replacement) -> os.stat_result:
+    """置き換えるファイルの中身が、読んだときと同じことを確かめ、その情報を返す。シンボリックリンクはたどらない。"""
+    descriptor = os.open(target.position[-1], READ_FLAGS, dir_fd=parent)
+    try:
+        info = os.fstat(descriptor)
+        if not stat.S_ISREG(info.st_mode):
+            raise WriteRefused(target.position, "シンボリックリンクでない通常のファイルでない")
+        rest = memoryview(target.before)
+        while data := os.read(descriptor, len(rest) + 1):
+            if data != rest[: len(data)]:
+                raise WriteRefused(target.position, "読んだ後に内容が変わった（別のプロセスが書いた）")
+            rest = rest[len(data) :]
+        if rest:
+            raise WriteRefused(target.position, "読んだ後に内容が変わった（別のプロセスが書いた）")
+        return info
+    finally:
+        os.close(descriptor)
+
+
+def _write_temporary(parent: int, name: str, data: bytes, mode: int) -> None:
+    """権限を揃えた一時ファイルを作る。途中で失敗したら消す。"""
+    descriptor = os.open(name, CREATE_FLAGS, 0o600, dir_fd=parent)
+    try:
+        try:
+            written = 0
+            while written < len(data):
+                written += os.write(descriptor, data[written:])
+            os.fchmod(descriptor, mode)
+            os.fsync(descriptor)
+        finally:
+            os.close(descriptor)
+    except BaseException:
+        os.unlink(name, dir_fd=parent)
+        raise
+
+
+def replace(root: Path, target: Replacement) -> None:
+    """同じディレクトリの一時ファイルへ全体を書いてから、ファイルと置き換える（10_plan_pass §8）。
+
+    途中で失敗したら、一時ファイルを消し、元のファイルを変えずに WriteRefused を投げる。
+    """
+    position = target.position
+    temporary = f".{position[-1]}.{secrets.token_hex(8)}.tmp"
+    with _signals_deferred():
+        try:
+            with _Transaction(root).parent(position, create=False) as parent:
+                info = _unchanged(parent, target)
+                _write_temporary(parent, temporary, target.data, stat.S_IMODE(info.st_mode))
+                try:
+                    if _identity(_unchanged(parent, target)) != _identity(info):
+                        raise WriteRefused(position, "読んだ後に別のファイルに替わった")
+                    os.replace(temporary, position[-1], src_dir_fd=parent, dst_dir_fd=parent)
+                except BaseException:
+                    os.unlink(temporary, dir_fd=parent)
+                    raise
+        except OSError as error:
+            raise WriteRefused(position, f"書くことができない: {error.strerror}") from error

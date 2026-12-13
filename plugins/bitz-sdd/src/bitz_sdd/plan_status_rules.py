@@ -32,7 +32,13 @@ class PlanStatusRules:
             status = plan.frontmatter["status"]
             if status in self.schemas.regression_plan_statuses:
                 self.regression(plan)
-            if status in self.schemas.check_changed_plan_statuses:
+            before = self.evaluator.base_plans().get(plan.id)
+            before_status = before.frontmatter["status"] if before is not None else None
+            if (
+                status in self.schemas.check_changed_plan_statuses
+                # 1つの変更の中で PLAN を done か cancelled にしながら、検査や exit を緩めた場合にも知らせる
+                or before_status in self.schemas.check_changed_base_plan_statuses
+            ):
                 self.check_changed(plan)
 
     def regression(self, plan: PlanDocument) -> None:

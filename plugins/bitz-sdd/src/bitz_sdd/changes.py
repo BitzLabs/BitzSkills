@@ -69,7 +69,7 @@ class ChangeSets:
         worktree = self._worktree_changes()
         # `^{commit}` を付けて、木やブロブの ID をコミットとして扱わない
         committed = gitutil.run_git(self.root, *DIFF, "--cached", *DIFF_OPTIONS, f"{commit}^{{commit}}", "--")
-        changed = {path for path in worktree | self._relative(committed) if not self._excluded(path)}
+        changed = {path for path in worktree | self.relative(committed) if not self._excluded(path)}
         roots = self.nested_roots(commit, changed)
         return ChangeSet(tuple(sorted(changed - roots.keys())), tuple(sorted(roots.items())))
 
@@ -110,7 +110,7 @@ class ChangeSets:
             try:
                 modified = gitutil.run_git(self.root, *DIFF, *DIFF_OPTIONS, "--")
                 untracked = self._untracked()
-                self._worktree = frozenset(self._relative(modified) | self._relative(untracked))
+                self._worktree = frozenset(self.relative(modified) | self.relative(untracked))
             except gitutil.GitFailed as error:
                 self._worktree_problem = error
                 raise
@@ -125,7 +125,7 @@ class ChangeSets:
             raise gitutil.GitFailed(messages)
         return output
 
-    def _relative(self, output: bytes) -> set[str]:
+    def relative(self, output: bytes) -> set[str]:
         """リポジトリのルートからのパスの並び（NUL 区切り）を、ワークスペースのルートからの相対に直し、外のパスを除く。"""
         if not self._prefix_known:
             self._prefix = gitutil.show_prefix(self.root)

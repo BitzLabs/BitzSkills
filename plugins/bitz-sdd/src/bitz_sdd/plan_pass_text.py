@@ -1,0 +1,98 @@
+"""`bitz-sdd plan pass` の、人が読む形（spec/10_plan_pass.md §7）。"""
+
+from __future__ import annotations
+
+import json
+import shlex
+from typing import Any
+
+from bitz_sdd.history import PREVIOUS_PHASE
+from bitz_sdd.pass_record import causes_text, visible
+from bitz_sdd.plan_eval import MANUAL_CONDITION
+
+STATES = {
+    "passed": "通過を記録した",
+    "ready": "確認の項目のほかは満たしている。まだ記録していない",
+    "failed": "書いていない",
+    "error": "書いていない（理由は診断にある）",
+}
+
+
+def _compact(value: Any) -> str:
+    return json.dumps(value, ensure_ascii=False)
+
+
+def pass_text(result: dict[str, Any], used_commits: list[str], condition_lines: list[str]) -> list[str]:
+    """診断のほかの行。condition_lines は、`plan status` と同じ形の、TASK と条件の行である。"""
+    lines = [f"bitz-sdd plan pass: {result['status']}（{STATES[result['status']]}）"]
+    if result["phase"] is None:
+        return lines
+    plan, phase, commit = result["plan"], result["phase"], result["commit"]
+    since = result["since"]
+    reason = "前の段階を通過したコミット" if since["reason"] == PREVIOUS_PHASE else "PLAN が active になったコミット"
+    lines += [
+        f"{plan['id']}（{plan['status']}） {plan['path']}",
+        f"段階 {phase['id']} {phase['title']}",
+        f"対象のコミット: {commit}",
+        f"段階の始まり: {since['commit']}（{reason}）",
+        *condition_lines,
+    ]
+    if len(result["exitHistory"]) > 1:
+        lines.append("通過の条件の履歴（PLAN が active になってから）:")
+        lines += [f"  {row['commit']}: {_compact(row['exit'])}" for row in result["exitHistory"]]
+    if result["reviewConditions"]:
+        lines.append("レビューが付けた条件（確認は求めない）:")
+        for row in result["reviewConditions"]:
+            lines.append(f"  {row['task']}: {row['action']}（担当 {row['owner']}、期限か判断の時点 {row['dueOrDecisionPoint']}）")
+    lines += _confirmation_lines(result)
+    paths = [path for item in result["confirmations"] for path in item["paths"]]
+    if paths:
+        lines += _change_commands(since, commit, used_commits, paths)
+    if result["status"] == "ready":
+        lines += _record_command(result)
+    return lines
+
+
+def _confirmation_lines(result: dict[str, Any]) -> list[str]:
+    items = result["confirmations"]
+    if not items:
+        return ["人の確認が要る項目: なし"]
+    lines = ["人の確認が要る項目:"]
+    for item in items:
+        match item["kind"]:
+            case kind if kind == MANUAL_CONDITION:
+                subject = f"人が確かめる条件: {visible(item['condition'])}"
+            case "review":
+                subject = f"レビューの判定が {item['decision']} である（{item['task']}）"
+            case "check-change":
+                subject = f"検査の変更（{len(item['paths'])} 件）"
+            case "exit-change":
+                subject = f"通過の条件の変更: {causes_text(item, len(result['exitHistory']))}"
+            case _:
+                subject = f"TASK の変更（{item['task']}）: {causes_text(item, len(result['exitHistory']))}"
+        lines.append(f"  {item['number']}. {subject}")
+        lines += [f"     {visible(path)}" for path in item["paths"]]
+        if item["result"] is not None:
+            lines.append(f"     確認: {item['result']}")
+        elif result["status"] == "failed":
+            lines.append("     確認: まだない")
+    return lines
+
+
+def _change_commands(since: dict[str, str], commit: str, used_commits: list[str], paths: list[str]) -> list[str]:
+    """検査の変更の中身を見るコマンド。始まりが PLAN を active にしたコミットなら、そのコミット自身の変更も含める。"""
+    names = " ".join(shlex.quote(path) for path in paths)
+    start = f"{since['commit']}..{commit}" if since["reason"] == PREVIOUS_PHASE else f"{commit} --not {since['commit']}^@"
+    lines = [
+        "検査の変更の中身は、ワークスペースのルートで次を実行して見る:",
+        f"  git log -p -c --full-history {start} -- {names}",
+    ]
+    return lines + [f"  git diff {used} {commit} -- {names}  # 使った記録のコミットとの差" for used in used_commits if used != commit]
+
+
+def _record_command(result: dict[str, Any]) -> list[str]:
+    confirms = "".join(f" --confirm '{item['number']}=<文>'" for item in result["confirmations"])
+    return [
+        "通過を記録するには、人が上の項目を確かめてから、次を実行する（<…> は、確かめた人の名前と結果の文に替える）:",
+        f"  bitz-sdd plan pass {result['plan']['id']} {result['phase']['id']} --by '<名前>' --commit {result['commit']}{confirms}",
+    ]

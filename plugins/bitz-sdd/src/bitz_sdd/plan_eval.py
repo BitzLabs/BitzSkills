@@ -5,7 +5,7 @@ lint の規則（§7）と `plan status`、`plan next` が、同じ評価器を�
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -18,10 +18,10 @@ from bitz_sdd.coredocs import CoreDocument
 from bitz_sdd.coreversion import CommitVersions, CoreVersion, DocumentParser, test_paths_of
 from bitz_sdd.journal import JournalScan
 from bitz_sdd.paths import RealPaths, RelatedPaths, self_and_ancestors, strip_slash
-from bitz_sdd.plans import PASSED_KEY, PLAN, PlanDocument, PlansScan, classify_name, id_of, read_plan_document
+from bitz_sdd.plans import PASSED_KEY, PLAN, PlanDocument, PlansScan, single_plans
 from bitz_sdd.records import RecordReader
 from bitz_sdd.schemas import Schemas
-from bitz_sdd.task_rules import X_PHASE, X_PLAN, X_RISK, requires_of
+from bitz_sdd.task_rules import X_PHASE, X_PLAN, X_RISK, extension_is_valid, requires_of
 
 PASSED = "passed"
 FAILED = "failed"
@@ -85,7 +85,7 @@ def current_phase(plan: PlanDocument) -> dict[str, Any] | None:
     return next((phase for phase in plan.phases if not has_pass_record(phase)), None)
 
 
-def _phase_of(plan: PlanDocument, phase_id: str) -> dict[str, Any] | None:
+def phase_of(plan: PlanDocument, phase_id: str) -> dict[str, Any] | None:
     return next((phase for phase in plan.phases if phase["id"] == phase_id), None)
 
 
@@ -173,7 +173,7 @@ class Evaluator:
     def _extension_is_valid(self, task: CoreDocument, *, base: bool) -> bool:
         if not base:
             return task.path in self.context.valid_tasks
-        return next(iter(self.schemas.task_extension_validator.iter_errors(task.frontmatter)), None) is None
+        return extension_is_valid(self.schemas, task.frontmatter)
 
     def phase_tasks(self, plan: PlanDocument, phase: dict[str, Any]) -> tuple[CoreDocument, ...]:
         """段階の TASK（id、パスの順。08 §2.1）。"""
@@ -243,8 +243,13 @@ class Evaluator:
             outcomes.append(Outcome(UNKNOWN, (f"この PLAN を指すが、拡張のフィールドの誤りなどで段階に結び付けられない TASK がある: {names}",)))
         return self.combine(outcomes)
 
-    def condition(self, plan: PlanDocument, phase: dict[str, Any], condition: dict[str, Any], *, in_lint: bool) -> ConditionOutcome:
-        """通過の条件の1件を評価する。in_lint なら、quality の (a)(b)(g) を通過とみなす（08 §7）。"""
+    def condition(
+        self, plan: PlanDocument, phase: dict[str, Any], condition: dict[str, Any], *, in_lint: bool, human_elsewhere: bool = False
+    ) -> ConditionOutcome:
+        """通過の条件の1件を評価する。in_lint なら、quality の (a)(b)(g) を通過とみなす（08 §7）。
+
+        human_elsewhere なら、人の確認を別に求めるものとして、quality の (g) だけを通過とみなす（10_plan_pass §4）。
+        """
         ((kind, value),) = condition.items()
         if kind == REVIEW_CONDITION:
             return self._review(plan, phase)
@@ -265,7 +270,7 @@ class Evaluator:
         elif kind == VERIFY_CONDITION:
             outcome = self._verify_condition(plan, phase, value)
         elif kind == QUALITY_CONDITION:
-            passed = has_pass_record(phase)
+            passed = has_pass_record(phase) or human_elsewhere
             outcome = self.combine_phase(plan, phase, lambda task: self._quality(task, phase_passed=passed, in_lint=in_lint))
         else:
             raise ValueError(f"知らない通過の条件: {kind}")
@@ -333,6 +338,31 @@ class Evaluator:
         return ConditionOutcome(REVIEW_CONDITION, Outcome(PASSED, tuple(reasons)), rows)
 
     # 08 §5.1
+
+    def condition_tasks(self, phase: dict[str, Any], kind: str) -> list[str]:
+        """段階の、指定の種類の条件が `ids` で名指しする TASK の ID（exit の並び。重複なし）。"""
+        values = [condition[kind] for condition in phase["exit"] if isinstance(condition.get(kind), dict)]
+        return list(dict.fromkeys(task_id for value in values for task_id in value.get("ids", [])))
+
+    def used_commits(self, plan: PlanDocument, phase: dict[str, Any]) -> list[str]:
+        """段階の評価に使った記録のコミット（10_plan_pass §3.3 の3。重複なし、コードポイントの順）。
+
+        段階の TASK と `verify: {ids}` の TASK の新しい verify の記録（結果によらない）と、段階の TASK の集まっている証拠のもの。
+        """
+        tasks = self.phase_tasks(plan, phase)
+        named = [self.now.single_task(task_id) for task_id in self.condition_tasks(phase, VERIFY_CONDITION)]
+        commits: set[str] = set()
+        for task in {task.path: task for task in (*tasks, *named) if task is not None}.values():
+            for record in self.records.verify_records(str(task.id)).records:
+                if record.accepted and self.staleness(task, record.commit).stale is False:
+                    commits.add(record.commit)
+        for task in tasks:
+            review = self.records.quality_review(str(task.id)).value
+            for item in review["collectedEvidence"] if review is not None else []:
+                state = self._evidence_state(task, item)
+                if state is not None and state.stale is False:
+                    commits.add(item["subjectCommit"])
+        return sorted(commits)
 
     def _verify_condition(self, plan: PlanDocument, phase: dict[str, Any], value: dict[str, Any]) -> Outcome:
         if "ids" not in value:
@@ -444,14 +474,20 @@ class Evaluator:
         # 証拠を求める帯なので、必須の証拠が0件なら通さない
         return self.combine(outcomes) if outcomes else Outcome(UNKNOWN, (f"{task.id}: 品質計画に必須の証拠がない",))
 
+    def _evidence_state(self, task: CoreDocument, item: dict[str, Any]) -> Staleness | None:
+        """証拠の項目の判定（08 §3.2）。「不足」なら None、そうでなければ古さ。"""
+        if not self.records.evidence_file_matches(item["source"], item["sha256"]):
+            return None
+        return self.staleness(task, item["subjectCommit"])
+
     def _evidence_outcome(self, task: CoreDocument, evidence_id: str, items: list[dict[str, Any]]) -> Outcome:
         label = f"{task.id}: 必須の証拠 {evidence_id}"
         states: set[bool | None] = set()
         reasons: list[str] = []
         for item in items:
-            if not self.records.evidence_file_matches(item["source"], item["sha256"]):
-                continue  # 不足
-            state = self.staleness(task, item["subjectCommit"])
+            state = self._evidence_state(task, item)
+            if state is None:
+                continue
             states.add(state.stale)
             reasons += [f"{label}: {reason}" for reason in _nested_reasons(state)]
             if state.stale is None:
@@ -505,24 +541,31 @@ class Evaluator:
             self._check_changes_known = True
             changed = self._changes_from_base()
             if changed:
-                protected = self.real_paths.scope(self._protected_paths()).related
-                self._check_changes = tuple(p for p in changed if protected.hit(p) or self._is_extension_config(p))
+                snapshot = self.context.snapshot
+                configs = [self.context.config.protected_check_paths]
+                if snapshot is not None and snapshot.config is not None:
+                    configs.append(self.stored_protected_paths(snapshot.config))
+                versions = [version for version in (self.now, self.before) if version is not None]
+                self._check_changes = tuple(self.protected_among(changed, configs, versions))
             else:
                 self._check_changes = changed
         return self._check_changes
 
-    def _protected_paths(self) -> list[str]:
-        """今の版か基準版で保護されているパス（08 §6.1）。"""
-        paths = [*self.schemas.default_protected_paths, *self.context.config.protected_check_paths]
-        snapshot = self.context.snapshot
-        if snapshot is not None and snapshot.config is not None:
-            # 基準版の設定が壊れていれば、既定の値（保護に足すパスはない）になる
-            paths += parse_config(snapshot.config, self.schemas)[0].protected_check_paths
-        for version in (self.now, self.before):
-            for document in version.documents if version is not None else []:
+    def stored_protected_paths(self, config: bytes) -> list[str]:
+        """Git から取り出した拡張の設定の、保護に足すパス。設定が壊れていれば、既定の値（足すパスはない）になる。"""
+        return parse_config(config, self.schemas)[0].protected_check_paths
+
+    def protected_among(
+        self, changed: Iterable[str], configs: Iterable[list[str]], versions: Iterable[CoreVersion]
+    ) -> Iterator[str]:
+        """変えたパスのうち、どれかの版で保護されているパスに当たるもの（08 §6.1）。configs は、版ごとの設定が保護に足すパスである。"""
+        paths = [*self.schemas.default_protected_paths, *(path for config in configs for path in config)]
+        for version in versions:
+            for document in version.documents:
                 if document.directory in (REQUIREMENTS, TECHNICAL) and document.status == self.schemas.approved_spec_status:
                     paths += test_paths_of(document.frontmatter)
-        return paths
+        protected = self.real_paths.scope(paths).related
+        return (path for path in changed if protected.hit(path) or self._is_extension_config(path))
 
     def _is_extension_config(self, path: str) -> bool:
         """`.spec/extensions/` の直下の `*.yaml` か、それを含み得る `.spec/extensions` と `.spec` 自身か。"""
@@ -555,7 +598,7 @@ class Evaluator:
             return None
         base_plan = self.base_plans().get(plan.id)
         if base_plan is not None:
-            same = _phase_of(base_plan, phase["id"])
+            same = phase_of(base_plan, phase["id"])
             if same is not None and same["exit"] != phase["exit"]:
                 return True
             if self._removed_phases(plan, phase):
@@ -581,25 +624,13 @@ class Evaluator:
         if not isinstance(plan_id, str) or not isinstance(phase_id, str) or (plan_id, phase_id) == (plan.id, phase["id"]):
             return False
         base_plan = self.base_plans().get(plan_id)
-        origin = _phase_of(base_plan, phase_id) if base_plan is not None else None
+        origin = phase_of(base_plan, phase_id) if base_plan is not None else None
         return origin is not None and origin["exit"] != phase["exit"]
 
     def base_plans(self) -> dict[str, PlanDocument]:
         """基準版の PLAN（その ID のファイルがちょうど1つあり、値を使えるもの）。"""
         if self._base_plans is None:
-            stored = self.context.snapshot.plans if self.context.snapshot is not None else {}
-            names: dict[str, list[str]] = {}
-            for name in sorted(stored):
-                if classify_name(self.schemas, name) == PLAN:
-                    names.setdefault(id_of(self.schemas, PLAN, name), []).append(name)
-            self._base_plans = {}
-            for plan_id, files in names.items():
-                if len(files) != 1:
-                    continue
-                document = PlanDocument(kind=PLAN, name=files[0], path=f"{self.schemas.plans_dir}/{files[0]}", id=plan_id)
-                read_plan_document(self.schemas, document, stored[files[0]])
-                if document.usable:
-                    self._base_plans[plan_id] = document
+            self._base_plans = single_plans(self.schemas, self.context.snapshot.plans if self.context.snapshot is not None else {})
         return self._base_plans
 
     # 08 §4

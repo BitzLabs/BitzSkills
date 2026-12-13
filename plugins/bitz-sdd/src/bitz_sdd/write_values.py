@@ -1,4 +1,4 @@
-"""書くコマンドの、自由な文の値の整え方と検査（spec/09_write_commands.md §2、§4.2、§5.3）。ファイルを見ずに、引数だけで決まる。"""
+"""書くコマンドの、自由な文の値の整え方と検査（spec/09_write_commands.md §2、§4.2、§5.3、spec/10_plan_pass.md §1）。ファイルを見ずに、引数だけで決まる。"""
 
 from __future__ import annotations
 
@@ -24,6 +24,15 @@ def _check_characters(text: str, allowed: str = "") -> None:
             raise ValueInvalid(f"制御文字か行の区切りの文字 U+{ord(character):04X} がある")
         if category == "Cs":
             raise ValueInvalid("UTF-8 で表せない文字がある")
+
+
+def single_line(value: str) -> str:
+    """前後の空白を除くと空でなく、制御文字と行の区切りの文字のない文（10_plan_pass §1 の --by と --confirm）。"""
+    text = value.strip()
+    if not text:
+        raise ValueInvalid("値が空である")
+    _check_characters(text)
+    return text
 
 
 def title(validator: Any, value: str) -> str:

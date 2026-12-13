@@ -33,6 +33,11 @@ def changes_of(frontmatter: dict[str, Any]) -> list[str]:
     return [value for value in values if isinstance(value, str)] if isinstance(values, list) else []
 
 
+def extension_is_valid(schemas: Schemas, frontmatter: dict[str, Any]) -> bool:
+    """拡張のフィールドがスキーマに合うか（TASK-EXT-INVALID でないか。07_plan §5）。"""
+    return next(iter(schemas.task_extension_validator.iter_errors(frontmatter)), None) is None
+
+
 class TaskRules:
     def __init__(
         self,
@@ -83,9 +88,8 @@ class TaskRules:
 
     def run(self) -> None:
         for task in self.tasks:
-            errors = list(self.schemas.task_extension_validator.iter_errors(task.frontmatter))
-            self.valid[task.path] = not errors
-            if errors:
+            self.valid[task.path] = extension_is_valid(self.schemas, task.frontmatter)
+            if not self.valid[task.path]:
                 self.add("TASK-EXT-INVALID", task.path, "TASK の拡張のフィールド（x-plan、x-phase、x-risk、x-risk-downgrade）がスキーマに合わない")
         base_risks = self.base_risks()
         open_status = self.schemas.open_task_status

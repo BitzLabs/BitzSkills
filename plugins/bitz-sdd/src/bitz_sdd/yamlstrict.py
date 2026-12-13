@@ -24,6 +24,7 @@ from ruamel.yaml.events import (
 )
 
 MERGE_KEY = "<<"
+FOLD_MARK = "\a"  # ruamel.yaml（typ="rt"）が、折り返しの形の値の中に残す印
 
 
 class YamlInvalid(Exception):
@@ -93,7 +94,9 @@ def load(text: str) -> Any:
         if getattr(event, "tag", None) is not None:
             raise YamlInvalid("タグがある")
         if isinstance(event, ScalarEvent):
-            add(event.value, scalar=True, plain=event.style is None)
+            # 折り返しの形（>）の値には、折った位置の印が入る。元の文書は制御文字を持てないので、取り違えない
+            value = event.value.replace(FOLD_MARK, "") if event.style == ">" else event.value
+            add(value, scalar=True, plain=event.style is None)
         elif isinstance(event, (MappingStartEvent, SequenceStartEvent)):
             if stack and isinstance(stack[-1].container, dict) and stack[-1].key is _NO_KEY:
                 raise YamlInvalid("スカラーでないキーがある")

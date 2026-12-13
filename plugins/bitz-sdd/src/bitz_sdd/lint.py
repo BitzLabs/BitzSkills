@@ -34,7 +34,7 @@ from bitz_sdd.plans import PlansScan, scan_plans
 from bitz_sdd.spike_rules import SpikeRules
 from bitz_sdd.task_rules import TaskRules
 from bitz_sdd.textdoc import Body, count_size
-from bitz_sdd.workspace import open_workspace
+from bitz_sdd.workspace import Workspace, open_workspace
 
 NOTES_PARTS = (".spec", "notes")
 DERIVED_FROM = "x-derived-from"
@@ -81,7 +81,7 @@ def run_lint(start: Path, base: str | None, schemas: Schemas, environment: Mappi
 
 
 def run_lint_session(start: Path, base: str | None, schemas: Schemas, environment: Mapping[str, str]) -> LintSession:
-    """ワークスペースを決め、Core の doctor と check を実行し、lint の規則を行う。"""
+    """ワークスペースを決め、Core の doctor を実行し、check と lint の規則を行う。"""
     collector = Collector(schemas)
     workspace = open_workspace(start, collector)
     if workspace is None:
@@ -89,7 +89,11 @@ def run_lint_session(start: Path, base: str | None, schemas: Schemas, environmen
     argv = core.compatible_core(environment, workspace.root, collector)
     if argv is None:
         return LintSession(collector, None)
+    return LintSession(collector, lint_workspace(workspace, argv, base, schemas, collector))
 
+
+def lint_workspace(workspace: Workspace, argv: list[str], base: str | None, schemas: Schemas, collector: Collector) -> Evaluator:
+    """Core の check と lint の規則を行い、診断を加えて、評価器を返す。argv は、互換を確かめた Core の実行体である。"""
     check = core.check_result(argv, workspace.root, base)
     if not check:
         collector.add("EXT-CORE-CHECK-FAILED", None, "Core の check --full が通過状態でないので、Core の文書を読む規則を行わない")
@@ -129,7 +133,7 @@ def run_lint_session(start: Path, base: str | None, schemas: Schemas, environmen
         )
     )
     PlanStatusRules(evaluator, collector).run()
-    return LintSession(collector, evaluator)
+    return evaluator
 
 
 class Rules:

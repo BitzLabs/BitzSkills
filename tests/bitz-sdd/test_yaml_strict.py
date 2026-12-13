@@ -39,6 +39,11 @@ class ScalarsAreStrings(unittest.TestCase):
         value = yamlstrict.load_mapping("a:\n  - x\n  - [y, z]\nb: {c: d}\ne: |\n  t\n# 注釈\n")
         self.assertEqual(value, {"a": ["x", ["y", "z"]], "b": {"c": "d"}, "e": "t\n"})
 
+    def test_folded_scalars_have_no_marks_of_the_parser(self) -> None:
+        """折り返しの形（>）の値に、ruamel.yaml が折った位置に残す印（U+0007）が入らない。引用符の中の制御文字は残す。"""
+        self.assertEqual(yamlstrict.load_mapping("a: >-\n  一\n  二\n\n  三\n    四\n"), {"a": "一 二\n三\n  四"})
+        self.assertEqual(yamlstrict.load_mapping('a: "\\a"\n'), {"a": "\a"})
+
     def test_quoted_merge_key_is_a_string_key(self) -> None:
         # マージキーは引用符のない << だけである。引用符で囲んだ "<<" はただの文字列のキーとして読む
         self.assertEqual(yamlstrict.load_mapping('"<<": a\n'), {"<<": "a"})

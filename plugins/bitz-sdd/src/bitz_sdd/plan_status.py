@@ -11,8 +11,8 @@ from bitz_sdd import __version__
 from bitz_sdd.coredocs import CoreDocument
 from bitz_sdd.diagnostics import STATUS_EXIT, Collector
 from bitz_sdd.lint import run_lint_session
-from bitz_sdd.plan_eval import Evaluator, current_phase, has_pass_record
-from bitz_sdd.plans import PLAN, PlanDocument
+from bitz_sdd.plan_eval import ConditionOutcome, Evaluator, current_phase, has_pass_record
+from bitz_sdd.plans import PlanDocument, target_plan
 from bitz_sdd.schemas import Schemas
 
 STATUS_OPERATION = "plan-status"
@@ -44,7 +44,7 @@ def _result(
         "toolVersion": __version__,
         "operation": NEXT_OPERATION if next_only else STATUS_OPERATION,
         "status": status,
-        "plan": {"id": plan.id, "path": plan.path, "status": plan.frontmatter["status"]} if plan is not None else None,
+        "plan": plan_row(plan) if plan is not None else None,
         "currentPhase": current["id"] if current is not None else None,
     }
     if not next_only:
@@ -52,6 +52,10 @@ def _result(
     result["nextTasks"] = [{"id": task.id, "path": task.path} for task in next_tasks or []]
     result["diagnostics"] = collector.as_json()
     return PlanResult(result, STATUS_EXIT[status])
+
+
+def plan_row(plan: PlanDocument) -> dict[str, Any]:
+    return {"id": plan.id, "path": plan.path, "status": plan.frontmatter["status"]}
 
 
 def run_plan(
@@ -65,15 +69,9 @@ def run_plan(
         return _result(collector, next_only)
 
     # 3. 対象の PLAN
-    candidates = evaluator.context.plans.by_id(PLAN).get(plan_id, [])
-    if len(candidates) != 1 or not candidates[0].usable:
-        if not candidates:
-            collector.add("EXT-PLAN-UNAVAILABLE", None, f"{plan_id} の PLAN ファイルがない")
-        for candidate in candidates:
-            reason = "同じ ID の PLAN ファイルが2つ以上ある" if len(candidates) > 1 else "PLAN ファイルの値を使えない"
-            collector.add("EXT-PLAN-UNAVAILABLE", candidate.path, reason)
+    plan = target_plan(evaluator.context.plans, plan_id, collector)
+    if plan is None:
         return _result(collector, next_only)
-    plan = candidates[0]
 
     # 4. 段階と条件
     evaluator.lint_clean = not collector.has_severity("error")
@@ -82,8 +80,32 @@ def run_plan(
 
 
 def phase_result(evaluator: Evaluator, plan: PlanDocument, phase: dict[str, Any]) -> dict[str, Any]:
-    tasks = evaluator.phase_tasks(plan, phase)
     outcomes = [evaluator.condition(plan, phase, condition, in_lint=False) for condition in phase["exit"]]
+    changes: list[dict[str, Any]] | None = None  # 検査の変更を判定できなければ、TASK の有無によらず null
+    if evaluator.check_changes() is not None:
+        tasks = evaluator.phase_tasks(plan, phase)
+        pairs = sorted({(str(task.id), path) for task in tasks for path in evaluator.task_check_changes(task)})
+        changes = [{"task": task_id, "path": path} for task_id, path in pairs]
+    return {
+        "id": phase["id"],
+        "title": phase["title"],
+        "passed": has_pass_record(phase),
+        "passable": evaluator.passable(plan, phase, outcomes),
+        "tasks": task_rows(evaluator, plan, phase),
+        "conditions": condition_rows(outcomes),
+        "checkChanges": changes,
+        "exitChanged": evaluator.exit_changed(plan, phase),
+    }
+
+
+def task_rows(evaluator: Evaluator, plan: PlanDocument, phase: dict[str, Any]) -> list[dict[str, Any]]:
+    return [
+        {"id": task.id, "path": task.path, "status": task.status, "display": display(evaluator, task)}
+        for task in evaluator.phase_tasks(plan, phase)
+    ]
+
+
+def condition_rows(outcomes: list[ConditionOutcome]) -> list[dict[str, Any]]:
     conditions: list[dict[str, Any]] = []
     for item in outcomes:
         row: dict[str, Any] = {
@@ -96,22 +118,7 @@ def phase_result(evaluator: Evaluator, plan: PlanDocument, phase: dict[str, Any]
         if item.review is not None:
             row["review"] = item.review
         conditions.append(row)
-    changes: list[dict[str, Any]] | None = None  # 検査の変更を判定できなければ、TASK の有無によらず null
-    if evaluator.check_changes() is not None:
-        pairs = sorted({(str(task.id), path) for task in tasks for path in evaluator.task_check_changes(task)})
-        changes = [{"task": task_id, "path": path} for task_id, path in pairs]
-    return {
-        "id": phase["id"],
-        "title": phase["title"],
-        "passed": has_pass_record(phase),
-        "passable": evaluator.passable(plan, phase, outcomes),
-        "tasks": [
-            {"id": task.id, "path": task.path, "status": task.status, "display": display(evaluator, task)} for task in tasks
-        ],
-        "conditions": conditions,
-        "checkChanges": changes,
-        "exitChanged": evaluator.exit_changed(plan, phase),
-    }
+    return conditions
 
 
 def display(evaluator: Evaluator, task: CoreDocument) -> str:

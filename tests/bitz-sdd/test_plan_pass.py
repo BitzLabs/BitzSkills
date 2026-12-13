@@ -1,0 +1,825 @@
+"""段階の通過の記録（spec/10_plan_pass.md）の、fixture で作れない部分の単体試験（spec/03_fixtureの形式.md §7）。
+
+期待値は規範から決める。Core は偽の実行体を使い、Git は実際のリポジトリを作って確かめる。利用者と機械の Git の設定によらないように、
+設定を切って実行する。
+"""
+
+from __future__ import annotations
+
+import errno
+import json
+import os
+import shlex
+import signal
+import stat
+import subprocess
+import sys
+import textwrap
+import time
+import unittest
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
+from datetime import datetime
+from pathlib import Path
+from typing import Any
+from unittest import mock
+
+from bitz_sdd import gitutil, history, plan_pass, writer
+from bitz_sdd.changes import ChangeSets
+from bitz_sdd.gittree import ObjectReader, list_regular_files
+from bitz_sdd.plans import scan_plans
+from bitz_sdd.schemas import SCHEMA_FILES, Schemas
+from bitz_sdd.writer import Replacement, WriteRefused
+
+from sddtestlib import GIT_IDENTITY, SCHEMA_DIR, TempWorkspace, codes, run_cli
+from test_plan_status import observation, quality_review, record_path
+
+SCHEMAS = Schemas.load()
+MIB = 1 << 20
+PLAN = ".spec/plans/PLAN-001.md"
+PLAN_PARTS = tuple(PLAN.split("/"))
+CI = ".github/workflows/ci.yml"
+AT = "2026-12-13"
+DONE = "      - tasks: done\n"
+LOOSE = "      - lint: clean\n"
+MANUAL = "      - manual: 動作を見た\n"
+
+
+def phase_text(phase_id: str, exit_lines: str = DONE, passed: str = "") -> str:
+    """passed は、通過の記録のコミット。"""
+    record = f'    passed:\n      commit: "{passed}"\n      at: "2026-12-01"\n      by: "hide"\n' if passed else ""
+    return f"  - id: {phase_id}\n    title: 段階\n    exit:\n{exit_lines}{record}"
+
+
+def plan_text(*phases: str, status: str = "active", body: str = "", plan_id: str = "PLAN-001") -> str:
+    return f"---\nid: {plan_id}\ntitle: 計画\nstatus: {status}\nphases:\n{''.join(phases) or phase_text('P1')}---\n\n# {plan_id} 計画\n{body}"
+
+
+def task_text(task_id: str = "TASK-001", phase_id: str | None = "P1", *, status: str = "done", risk: str = "Q1") -> str:
+    place = f"x-plan: PLAN-001\nx-phase: {phase_id}\n" if phase_id is not None else ""
+    return f"---\nid: {task_id}\nstatus: {status}\nchanges: [src/]\n{place}x-risk: {risk}\n---\n\n# {task_id}\n"
+
+
+class PassCase(unittest.TestCase):
+    OBJECT_FORMAT = "sha1"
+
+    def setUp(self) -> None:
+        self.ws = TempWorkspace()
+        self.addCleanup(self.ws.cleanup)
+        patch = mock.patch.dict(os.environ, {**GIT_IDENTITY, "GIT_CEILING_DIRECTORIES": str(self.ws.tmp)})
+        patch.start()
+        self.addCleanup(patch.stop)
+        self.core = self.make_core()
+        self.git("init", "-q", f"--object-format={self.OBJECT_FORMAT}")
+        self.git("symbolic-ref", "HEAD", "refs/heads/main")
+        self.ws.write(CI, "strict\n")
+        self.ws.write("src/a.py", "1\n")
+
+    def make_core(self) -> str:
+        """`verify` では、今のコミットで通過した結果を返す Core。"""
+        script = self.ws.tmp / "core.py"
+        script.write_text(
+            textwrap.dedent(
+                """\
+                import json, subprocess, sys
+                if sys.argv[1] == "doctor":
+                    print(json.dumps({"checks": [{"name": "plugin", "status": "passed"}]}))
+                elif sys.argv[1] == "check":
+                    print(json.dumps({"status": "passed"}))
+                else:
+                    head = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
+                    revision = {"commit": head, "dirty": False}
+                    print(json.dumps({"operation": "verify", "status": "passed", "revision": revision, "commands": []}))
+                """
+            ),
+            encoding="utf-8",
+        )
+        return f"{sys.executable} {script}"
+
+    def git(self, *args: str) -> str:
+        return self.ws.git(*args).strip()
+
+    def commit(self, **files: str) -> str:
+        """今の変更をコミットする。files のキーは PLAN、CI、T1、T2 である。"""
+        names = {"PLAN": PLAN, "CI": CI, "T1": ".spec/tasks/TASK-001.md", "T2": ".spec/tasks/TASK-002.md"}
+        for name, text in files.items():
+            self.ws.write(names[name], text)
+        self.ws.commit_all("c")
+        return self.git("rev-parse", "HEAD")
+
+    def switch(self, branch: str, start: str | None = None) -> None:
+        self.git("checkout", "-q", *(["-b", branch, start] if start is not None else [branch]))
+
+    def merge(self, branch: str, *options: str, **files: str) -> str:
+        """合流する。files があれば、合流のコミットの中で書き換える。"""
+        self.git("merge", "-q", "--no-ff", "--no-commit", *options, branch)
+        return self.commit(**files)
+
+    def run_json(self, argv: list[str], code: int, schemas: Schemas | None = None) -> dict[str, Any]:
+        found, out, err = run_cli([*argv, "--format", "json"], self.ws.root, self.core, schemas)
+        self.assertEqual(found, code, out + err)
+        result = json.loads(out)
+        validator = SCHEMAS.plan_pass_validator if argv[0] == "plan" and argv[1] == "pass" else SCHEMAS.write_result_validator
+        self.assertEqual([error.message for error in validator.iter_errors(result)], [])
+        return result
+
+    def view(self, phase_id: str = "P1", code: int = 0, schemas: Schemas | None = None) -> dict[str, Any]:
+        return self.run_json(["plan", "pass", "PLAN-001", phase_id], code, schemas)
+
+    def record(self, *confirms: str, phase_id: str = "P1", code: int = 0, at: str | None = AT) -> dict[str, Any]:
+        argv = ["plan", "pass", "PLAN-001", phase_id, "--by", "hide", "--commit", self.git("rev-parse", "HEAD")]
+        argv += [part for confirm in confirms for part in ("--confirm", confirm)]
+        return self.run_json([*argv, "--at", at] if at is not None else argv, code)
+
+    def paths(self, result: dict[str, Any]) -> list[str]:
+        return [path for item in result["confirmations"] for path in item["paths"]]
+
+    def causes(self, result: dict[str, Any]) -> list[tuple[str | None, str, list[str]]]:
+        return [(item["task"], cause["cause"], cause["ids"]) for item in result["confirmations"] for cause in item["causes"]]
+
+    @contextmanager
+    def git_changed(self, change: Callable[[tuple[str, ...]], tuple[str, ...] | None]) -> Iterator[None]:
+        """Git の起動の引数を変える（None なら起動せず、空の出力とする）。引数を外すと落ちることを確かめるため。"""
+        real = gitutil.run_git
+
+        def run(cwd: Path, *args: str, stdin: bytes | None = None) -> bytes:
+            changed = change(args)
+            return b"" if changed is None else real(cwd, *changed, stdin=stdin)
+
+        with mock.patch.object(gitutil, "run_git", run):
+            yield
+
+    def without(self, argument: str) -> Any:
+        return self.git_changed(lambda args: tuple(arg for arg in args if arg != argument))
+
+    def leftovers(self) -> list[str]:
+        return [path.name for path in (self.ws.root / ".spec/plans").iterdir() if path.name != "PLAN-001.md"]
+
+
+class Merges(PassCase):
+    """枝の合流（§3.2〜§3.4）。"""
+
+    def test_conditions_loosened_and_restored_on_a_branch(self) -> None:
+        first = self.commit(PLAN=plan_text(), T1=task_text())
+        self.switch("side", first)
+        loose = self.commit(PLAN=plan_text(phase_text("P1", LOOSE)))
+        strict = self.commit(PLAN=plan_text())
+        self.switch("main")
+        self.commit(CI="strict\n# a\n")
+        self.merge("side")
+        rows = self.view()["exitHistory"]
+        self.assertEqual([row["commit"] for row in rows], [first, loose, strict])
+        with self.without("--full-history"):
+            self.assertEqual(len(self.view()["exitHistory"]), 1)
+
+    def test_tasks_moved_and_restored_on_a_branch(self) -> None:
+        plan = plan_text(phase_text("P1"), phase_text("P2"))
+        first = self.commit(PLAN=plan, T1=task_text())
+        self.switch("side", first)
+        self.commit(T1=task_text(phase_id="P2", risk="Q3"))
+        self.commit(T1=task_text())
+        self.switch("main")
+        self.ws.write("src/a.py", "2\n")
+        self.commit()
+        self.merge("side")
+        expected = [("TASK-001", "joined", ["PLAN-001/P2"]), ("TASK-001", "risk-lowered", [])]
+        self.assertEqual(self.causes(self.view()), expected)
+        with self.without("--full-history"):
+            self.assertEqual(self.causes(self.view()), [])
+
+    def test_checks_loosened_and_restored_on_a_branch(self) -> None:
+        first = self.commit(PLAN=plan_text(), T1=task_text())
+        self.ws.write("src/a.py", "2\n")
+        self.commit()
+        self.switch("side", first)
+        self.commit(CI="loose\n")
+        self.commit(CI="strict\n")
+        self.switch("main")
+        self.merge("side")
+        # X が最初のコミットなので、X で足したほかの検査のファイルも並ぶ
+        self.assertIn(CI, self.paths(self.view()))
+
+    def activated_after_the_checks(self) -> str:
+        """検査を置いてから PLAN を active にし、X 自身の変更に検査が入らないようにする。"""
+        self.commit(PLAN=plan_text(status="draft"), T1=task_text())
+        return self.commit(PLAN=plan_text())
+
+    def test_changes_made_by_hand_in_merges(self) -> None:
+        """2つの合流で検査を緩めて戻すと、間のほかのコミットにも、始まりとの差にも現れない。"""
+        start = self.activated_after_the_checks()
+        for number, text in enumerate(("loose\n", "strict\n")):
+            self.switch(f"side{number}", start)
+            self.ws.write(f"src/{number}.py", "1\n")
+            self.commit()
+            self.switch("main")
+            self.ws.write(f"src/main{number}.py", "1\n")
+            self.commit()
+            self.merge(f"side{number}", CI=text)
+        self.assertEqual(self.paths(self.view()), [CI])
+        with self.without("-c"):
+            self.assertEqual(self.paths(self.view()), [])
+
+    def test_changes_discarded_by_a_merge(self) -> None:
+        """古い枝の検査を選んだ合流は、どの親とも違うファイルがないので、始まりとの差でだけ分かる。"""
+        old = self.commit(PLAN=plan_text(status="draft"), T1=task_text())
+        self.commit(CI="stricter\n")
+        self.commit(PLAN=plan_text())
+        self.switch("side", old)
+        self.ws.write("src/a.py", "2\n")
+        self.commit()
+        self.merge("main", "-s", "ours", PLAN=plan_text())
+        self.assertEqual((self.ws.root / CI).read_text(), "strict\n")
+        self.assertEqual(self.paths(self.view()), [CI])
+        with self.git_changed(lambda args: None if args[0] == "diff-tree" and "--stdin" not in args else args):
+            self.assertEqual(self.paths(self.view()), [])
+
+    def test_the_same_paths_as_the_commands_of_the_specification(self) -> None:
+        """まとめて読んだ差が、規範のコマンドをコミットごとに起動した結果と同じ。"""
+        self.commit(PLAN=plan_text(), T1=task_text())
+        self.switch("side", "main")
+        self.ws.write("side 日本\n語.txt", "1")
+        self.commit(CI="side\n")
+        self.switch("main")
+        self.ws.write("main.txt", "1")
+        self.commit()
+        self.merge("side", CI="merged\n")
+        (self.ws.root / "main.txt").rename(self.ws.root / "renamed.txt")
+        head = self.commit()
+        plan = scan_plans(self.ws.root, SCHEMAS).documents[0]
+        with ObjectReader(self.ws.root) as reader:
+            found = history.PlanHistory(reader, ChangeSets(self.ws.root, SCHEMAS), self.ws.root, SCHEMAS, plan, "P1", head)
+            paths = found.changed_paths([])
+        options = "--root -r -c --name-only --no-renames --no-relative --ignore-submodules=none --no-commit-id -z".split()
+        expected = {
+            path
+            for commit in self.git("rev-list", "HEAD").split()
+            for path in self.ws.git("diff-tree", *options, commit).split("\0")
+            if path
+        }
+        self.assertEqual(paths, sorted(expected))
+        self.assertLessEqual({"side 日本\n語.txt", "main.txt", "renamed.txt", CI}, expected)
+
+    def test_tasks_on_a_draft_branch_are_not_counted(self) -> None:
+        phases = (phase_text("P1"), phase_text("P2"))
+        draft = self.commit(PLAN=plan_text(*phases, status="draft"), T1=task_text())
+        active = self.commit(PLAN=plan_text(*phases))
+        for name, start, expected in (
+            ("下書きの枝", draft, []),
+            ("active の枝", active, [("TASK-001", "joined", ["PLAN-001/P2"])]),
+        ):
+            with self.subTest(name=name):
+                branch = f"side{len(expected)}"
+                self.switch(branch, start)
+                self.commit(T1=task_text(phase_id="P2"))
+                self.commit(T1=task_text())
+                self.switch("main")
+                self.merge(branch)
+                self.assertEqual(self.causes(self.view()), expected)
+
+
+class RecordsOfOtherBranches(PassCase):
+    """別の枝で採った記録のコミットとの差（§3.3 の3）。"""
+
+    def use_record(self, commit: str) -> None:
+        self.ws.write(record_path(commit), json.dumps(observation(commit)))
+        self.commit()
+
+    def test_discarded_branch(self) -> None:
+        self.commit(PLAN=plan_text(status="draft"), T1=task_text())
+        active = self.commit(PLAN=plan_text())
+        self.switch("side", active)
+        loose = self.commit(CI="loose\n")
+        self.switch("main")
+        self.assertEqual(self.paths(self.view()), [])
+        self.use_record(loose)
+        self.assertEqual(self.paths(self.view()), [CI])
+
+    def test_old_branch(self) -> None:
+        """PLAN を active にする前に分かれた枝の、まだ検査が緩かったときの記録。"""
+        old = self.commit(PLAN=plan_text(status="draft"), T1=task_text())
+        self.commit(CI="stricter\n")
+        self.commit(PLAN=plan_text())
+        self.switch("side", old)
+        self.ws.write("other.txt", "1")
+        record = self.commit()
+        self.switch("main")
+        self.use_record(record)
+        self.assertEqual(self.paths(self.view()), [CI])
+
+    def test_text_tells_how_to_see_the_changes(self) -> None:
+        """text の案内のコマンドで、合流と X 自身の変更と、使った記録のコミットとの差を見られる。"""
+        self.commit(PLAN=plan_text(status="draft"), T1=task_text())
+        active = self.commit(PLAN=plan_text(phase_text("P1", MANUAL)), CI="first\n")
+        self.switch("side", active)
+        loose = self.commit(CI="on the side\n")
+        self.switch("main")
+        self.commit(CI="last\n")
+        self.use_record(loose)
+        _, out, _ = run_cli(["plan", "pass", "PLAN-001", "P1"], self.ws.root, self.core)
+        shown = [line for line in out.splitlines() if line.startswith("  git ")]
+        self.assertEqual(len(shown), 2, out)
+        outputs = [subprocess.run(shlex.split(line, comments=True), cwd=self.ws.root, capture_output=True, text=True, check=True).stdout for line in shown]
+        for part in ("+first", "+last"):
+            self.assertIn(part, outputs[0])
+        self.assertIn("-on the side", outputs[1])
+        head = self.git("rev-parse", "HEAD")
+        self.assertIn(f"plan pass PLAN-001 P1 --by '<名前>' --commit {head} --confirm '1=<文>' --confirm '2=<文>'", out)
+        for part in ("動作を見た", CI, active):
+            self.assertIn(part, out)
+
+
+class Start(PassCase):
+    """段階の始まり（§3.1）。"""
+
+    def test_passed_commit_that_is_not_before_the_record(self) -> None:
+        """記録した版より後に合流した枝のコミットは、対象のコミットの祖先でも、始まりに使わない。"""
+        first = self.commit(PLAN=plan_text(phase_text("P1"), phase_text("P2")), T1=task_text())
+        self.switch("side", first)
+        self.ws.write("src/side.py", "1\n")
+        side = self.commit()
+        self.switch("main")
+        for commit, reason in ((side, "activated"), (first, "previous-phase")):
+            with self.subTest(reason=reason):
+                self.switch(reason, first)
+                self.commit(PLAN=plan_text(phase_text("P1", passed=commit), phase_text("P2")), T2=task_text("TASK-002", "P2"))
+                self.merge("side")
+                self.assertEqual(self.view("P2")["since"], {"commit": first, "reason": reason})
+
+    def test_passed_commit_that_does_not_name_a_commit(self) -> None:
+        first = self.commit(PLAN=plan_text(phase_text("P1"), phase_text("P2")), T1=task_text())
+        for value in (self.git("rev-parse", f"{first}^{{tree}}"), "0" * 40, "0" * 64):
+            with self.subTest(value=value):
+                self.commit(PLAN=plan_text(phase_text("P1", passed=value), phase_text("P2")), T2=task_text("TASK-002", "P2"))
+                self.assertEqual(self.view("P2")["since"], {"commit": first, "reason": "activated"})
+        self.commit(PLAN=plan_text(phase_text("P1", passed=first), phase_text("P2")))
+        # 記録の値を書き換えた履歴が残っているので、正しい値へ戻しても使わない
+        self.assertEqual(self.view("P2")["since"]["reason"], "activated")
+
+
+class Repositories(PassCase):
+    """リポジトリの種類と状態。"""
+
+    def test_submodule_with_ignore_all(self) -> None:
+        self.ws.write(".spec/extensions/bitz-sdd.yaml", 'schemaVersion: "1.0"\nprotectedChecks:\n  paths: [lib]\n')
+        inner = self.ws.root / "lib"
+        inner.mkdir()
+
+        def advance(text: str) -> None:
+            (inner / "x.py").write_text(text)
+            self.git("-C", "lib", "add", "--", "x.py")
+            self.git("-C", "lib", "commit", "-q", "--no-verify", "-m", "c")
+            # 新しい Git（2.56.1 で確認）の `git add` は、`ignore = all` のサブモジュールを、`--force` がなければ黙って飛ばす
+            self.git("add", "--force", "--", "lib")
+
+        self.git("-C", "lib", "init", "-q")
+        self.ws.write(".gitmodules", '[submodule "lib"]\n\tpath = lib\n\turl = ./lib\n\tignore = all\n')
+        advance("1")
+        self.commit(PLAN=plan_text(status="draft"), T1=task_text())
+        self.git("config", "diff.ignoreSubmodules", "all")
+        self.commit(PLAN=plan_text())
+        self.assertEqual(self.paths(self.view()), [])
+        advance("2")
+        self.commit()
+        self.assertEqual(self.paths(self.view()), ["lib"])
+        with self.without("--ignore-submodules=none"):
+            self.assertEqual(self.paths(self.view()), [])
+
+    def test_user_settings_do_not_change_the_paths(self) -> None:
+        """`diff.relative` と、名前の変更の検出の設定によらない。"""
+        self.commit(PLAN=plan_text(status="draft"), T1=task_text())
+        self.commit(PLAN=plan_text())
+        (self.ws.root / CI).rename(self.ws.root / ".github/workflows/new.yml")
+        self.commit()
+        for name, value in (("diff.relative", "true"), ("diff.renames", "copies"), ("core.quotePath", "true"), ("log.showRoot", "false")):
+            self.git("config", name, value)
+        self.assertEqual(self.paths(self.view()), [CI, ".github/workflows/new.yml"])
+
+    def test_shallow_clone(self) -> None:
+        self.commit(PLAN=plan_text(status="draft"), T1=task_text())
+        self.commit(PLAN=plan_text())
+        clone = self.ws.tmp / "clone"
+        self.git("clone", "-q", "--depth", "1", f"file://{self.ws.root}", str(clone))
+        code, out, err = run_cli(["plan", "pass", "PLAN-001", "P1", "--format", "json"], clone, self.core)
+        self.assertEqual(code, 3, err)
+        self.assertEqual(codes(json.loads(out)), [("EXT-GIT-UNAVAILABLE", None, None)])
+        self.assertIn("浅いクローン", out)
+
+    def test_missing_objects_are_not_no_change(self) -> None:
+        """古い版の内容を取り出せなければ、変更がないことにしない。"""
+        self.commit(PLAN=plan_text(phase_text("P1", LOOSE)), T1=task_text())
+        self.commit(PLAN=plan_text())
+        self.assertEqual(self.causes(self.view()), [(None, "history", [])])
+        for name, revision in (("PLAN", f"HEAD~1:{PLAN}"), ("TASK の置き場の木", "HEAD~1:.spec/tasks"), ("コミットの木", "HEAD~1^{tree}")):
+            with self.subTest(name=name):
+                object_id = self.git("rev-parse", revision)
+                if name == "TASK の置き場の木":  # 今の版と違う木にする
+                    self.commit(T1=task_text() + "\n")
+                file = self.ws.root / ".git/objects" / object_id[:2] / object_id[2:]
+                moved = self.ws.tmp / "moved"
+                file.rename(moved)
+                try:
+                    result = self.view(code=3)
+                finally:
+                    moved.rename(file)
+                self.assertEqual([item for item in codes(result) if item[0].startswith("EXT-")], [("EXT-GIT-UNAVAILABLE", None, None)])
+
+    def test_ignored_plan_has_no_history(self) -> None:
+        """PLAN が無視の設定に当たれば、作業ツリーはきれいなのに、対象のコミットに PLAN がない。"""
+        self.ws.write(".gitignore", ".spec/plans/\n")
+        self.commit(PLAN=plan_text(), T1=task_text())
+        result = self.view(code=3)
+        self.assertEqual(codes(result), [("EXT-GIT-UNAVAILABLE", None, None)])
+        self.assertIn("無視の設定", result["diagnostics"][0]["message"])
+
+    def test_objects(self) -> None:
+        self.ws.write("実行.sh", "x")
+        (self.ws.root / "実行.sh").chmod(0o755)
+        (self.ws.root / "link").symlink_to("src")
+        head = self.commit(PLAN=plan_text(), T1=task_text())
+        with ObjectReader(self.ws.root) as reader:
+            root = reader.entry(head, ())
+            assert root is not None
+            self.assertEqual(dict(reader.files(root.object_id)), list_regular_files(self.ws.root, head, (".",)))
+            self.assertIsNone(reader.entry(head, ("src", "a.py", "b")))
+            self.assertIsNone(reader.entry(head, ("src", "none")))
+            self.assertIsNone(reader.find("0" * 40))
+            self.assertIsNone(reader.find(head[:10]))  # 省略した ID は使わない
+            self.assertTrue(reader.is_commit(head))
+            self.assertFalse(reader.is_commit(root.object_id))
+            with self.assertRaises(gitutil.GitFailed):
+                reader.read("0" * 40, b"blob")
+
+    def test_git_launches_do_not_grow_with_commits(self) -> None:
+        self.commit(PLAN=plan_text(status="draft"), T1=task_text())
+        self.commit(PLAN=plan_text())
+        real = subprocess.Popen
+        launches: list[int] = []
+        for count in (3, 20):
+            for number in range(count):
+                self.ws.write("src/a.py", f"{count} {number}\n")
+                self.commit(T1=task_text() + f"{count} {number}\n", CI=f"{count} {number}\n")
+            started: list[Any] = []
+            with mock.patch.object(subprocess, "Popen", lambda *a, **k: started.append(a) or real(*a, **k)):
+                self.assertEqual(self.paths(self.view()), [CI])
+            launches.append(len(started))
+        self.assertEqual(launches[0], launches[1])
+
+
+class Sha256(PassCase):
+    OBJECT_FORMAT = "sha256"
+
+    def test_flow(self) -> None:
+        first = self.commit(PLAN=plan_text(phase_text("P1"), phase_text("P2")), T1=task_text(), T2=task_text("TASK-002", "P2"))
+        self.assertEqual(len(first), 64)
+        self.assertEqual(self.view()["since"], {"commit": first, "reason": "activated"})
+        self.record("1=見た")
+        self.commit(CI="loose\n")
+        result = self.view("P2")
+        self.assertEqual(result["since"], {"commit": first, "reason": "previous-phase"})
+        self.assertEqual(self.paths(result), [CI])
+
+    def test_forty_digits_are_not_an_abbreviation(self) -> None:
+        first = self.commit(PLAN=plan_text(phase_text("P1"), phase_text("P2")), T1=task_text(), T2=task_text("TASK-002", "P2"))
+        self.commit(PLAN=plan_text(phase_text("P1", passed=first[:40]), phase_text("P2")))
+        self.assertEqual(self.view("P2")["since"], {"commit": first, "reason": "activated"})
+
+
+class Writing(PassCase):
+    """書く間の変更と失敗（§8）。"""
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.commit(PLAN=plan_text(status="draft"), T1=task_text())
+        self.commit(PLAN=plan_text())
+        self.file = self.ws.root / PLAN
+        self.before = self.file.read_bytes()
+
+    def refused(self, path: str = PLAN) -> str:
+        result = self.record(code=3)
+        self.assertEqual(codes(result), [("EXT-WRITE-REFUSED", path, None)])
+        self.assertEqual(self.leftovers(), [])
+        return result["diagnostics"][0]["message"]
+
+    @contextmanager
+    def after(self, module: Any, name: str, action: Callable[[], Any]) -> Iterator[None]:
+        """関数を1回呼んだ直後に、action を行う。"""
+        real = getattr(module, name)
+
+        def run(*arguments: Any, **options: Any) -> Any:
+            value = real(*arguments, **options)
+            action()
+            return value
+
+        with mock.patch.object(module, name, run):
+            yield
+
+    @contextmanager
+    def during_replace(self, name: str, function: Callable[..., Any]) -> Iterator[None]:
+        """置き換えの間だけ、os の関数を替える（Git と Core とのやり取りに影響しないように）。"""
+        real = writer.replace
+
+        def run(*arguments: Any) -> None:
+            with mock.patch.object(writer.os, name, function):
+                real(*arguments)
+
+        with mock.patch.object(writer, "replace", run):
+            yield
+
+    def test_head_moved(self) -> None:
+        def move() -> None:
+            self.git("commit", "-q", "--allow-empty", "--no-verify", "-m", "c")
+
+        with self.after(plan_pass.pass_record, "compose", move):
+            self.assertIn("HEAD", self.refused())
+        self.assertEqual(self.file.read_bytes(), self.before)
+
+    def test_worktree_changed(self) -> None:
+        with self.after(plan_pass.pass_record, "compose", lambda: self.ws.write("src/new.py", "1")):
+            self.assertIn("src/new.py", self.refused())
+        self.assertEqual(self.file.read_bytes(), self.before)
+
+    def test_plan_changed_before_the_write(self) -> None:
+        other = self.before + "別のプロセスの行\n".encode("utf-8")
+        for name, module, function in (
+            ("一時ファイルを作る前", plan_pass, "changed_paths"),
+            ("置き換える直前", writer, "_write_temporary"),
+        ):
+            for text in (other, self.before[:-5], self.before.replace(b"P1", b"P9")):
+                with self.subTest(name=name, size=len(text)):
+                    self.file.write_bytes(self.before)
+                    calls: list[int] = []
+
+                    def change() -> None:
+                        calls.append(1)
+                        if function != "changed_paths" or len(calls) == 1:
+                            self.file.write_bytes(text)
+
+                    # 作業ツリーの確認は始めにも行う（worktree.is_clean）が、書く前の確認だけを plan_pass から呼ぶ
+                    with self.after(module, function, change):
+                        self.assertIn("内容が変わった", self.refused())
+                    self.assertEqual(self.file.read_bytes(), text)
+
+    def test_plan_replaced_by_the_same_text(self) -> None:
+        """同じ内容の別のファイルに替わった場合も、ほかのプロセスが書いたものとして止まる。"""
+
+        def swap() -> None:
+            copy = self.ws.tmp / "copy"
+            copy.write_bytes(self.before)
+            copy.replace(self.file)
+
+        with self.after(writer, "_write_temporary", swap):
+            self.refused()
+        self.assertEqual(self.file.read_bytes(), self.before)
+
+    def test_failures_in_the_middle(self) -> None:
+        def full(*_: Any, **__: Any) -> Any:
+            raise OSError(errno.ENOSPC, "No space left on device")
+
+        real = os.write
+        parts: list[int] = []
+
+        def partial(descriptor: int, data: bytes) -> int:
+            if parts:
+                full()
+            parts.append(real(descriptor, data[:10]))
+            return parts[0]
+
+        for name, function in (("write", partial), ("write", full), ("fsync", full), ("fchmod", full), ("replace", full)):
+            with self.subTest(name=name, function=function.__name__):
+                with self.during_replace(name, function):
+                    self.assertIn("No space", self.refused())
+                self.assertEqual(self.file.read_bytes(), self.before)
+        self.record()  # 控えが残らず、もう一度実行すれば書ける
+
+    def test_short_writes_are_continued(self) -> None:
+        real = os.write
+        with self.during_replace("write", lambda descriptor, data: real(descriptor, data[:7])):
+            self.record()
+        self.assertGreater(len(self.file.read_bytes()), len(self.before))
+        self.assertEqual(self.git("diff", "--numstat"), f"4\t0\t{PLAN}")
+
+    def test_signals_wait_until_the_write_ends(self) -> None:
+        after = self.before + b"x"
+        for number, expected in ((signal.SIGINT, KeyboardInterrupt), (signal.SIGTERM, SystemExit)):
+            with self.subTest(signal=number):
+                self.file.write_bytes(self.before)
+                real = os.fsync
+
+                def interrupted(descriptor: int) -> None:
+                    os.kill(os.getpid(), number)
+                    real(descriptor)
+
+                previous = signal.signal(number, signal.default_int_handler if number == signal.SIGINT else lambda *_: sys.exit(1))
+                try:
+                    with mock.patch.object(writer.os, "fsync", interrupted), self.assertRaises(expected):
+                        writer.replace(self.ws.root, Replacement(PLAN_PARTS, self.before, after))
+                finally:
+                    signal.signal(number, previous)
+                self.assertEqual(self.file.read_bytes(), after)  # 置き換え終えてから受け取る
+                self.assertEqual(self.leftovers(), [])
+
+    def test_interruption_removes_the_temporary_file(self) -> None:
+        for name in ("fsync", "replace"):
+            with self.subTest(name=name):
+                with mock.patch.object(writer.os, name, side_effect=KeyboardInterrupt), self.assertRaises(KeyboardInterrupt):
+                    writer.replace(self.ws.root, Replacement(PLAN_PARTS, self.before, b"x"))
+                self.assertEqual(self.file.read_bytes(), self.before)
+                self.assertEqual(self.leftovers(), [])
+
+    def test_permissions_are_kept(self) -> None:
+        for mode in (0o640, 0o600, 0o755, 0o664):
+            with self.subTest(mode=oct(mode)):
+                self.file.write_bytes(self.before)
+                self.file.chmod(mode)
+                self.commit()  # 実行の権限は Git にも見える
+                self.record()
+                self.assertEqual(stat.S_IMODE(self.file.stat().st_mode), mode)
+
+    def test_without_permission(self) -> None:
+        for place in (self.file, self.file.parent):
+            with self.subTest(place=place.name):
+                mode = stat.S_IMODE(place.stat().st_mode)
+                place.chmod(mode & ~0o222)
+                try:
+                    if os.access(place, os.W_OK):
+                        self.skipTest("権限の検査が効かない利用者で実行している")
+                    self.assertIn("権限", self.refused())
+                finally:
+                    place.chmod(mode)
+                self.assertEqual(self.file.read_bytes(), self.before)
+
+    def test_links_on_the_way_are_not_followed(self) -> None:
+        outside = self.ws.tmp / "outside"
+        (self.ws.root / ".spec/plans").rename(outside)
+        (self.ws.root / ".spec/plans").symlink_to(outside)
+        target = Replacement(PLAN_PARTS, self.before, b"x")
+        for action in (lambda: writer.check(self.ws.root, PLAN_PARTS, replace=True), lambda: writer.replace(self.ws.root, target)):
+            with self.assertRaises(WriteRefused) as caught:
+                action()
+            self.assertEqual(caught.exception.path, ".spec/plans")
+        (self.ws.root / ".spec/plans").unlink()
+        (self.ws.root / ".spec/plans").mkdir()
+        self.file.symlink_to(outside / "PLAN-001.md")
+        for action in (lambda: writer.check(self.ws.root, PLAN_PARTS, replace=True), lambda: writer.replace(self.ws.root, target)):
+            with self.assertRaises(WriteRefused) as caught:
+                action()
+            self.assertEqual(caught.exception.path, PLAN)
+        self.assertEqual((outside / "PLAN-001.md").read_bytes(), self.before)
+
+    def test_places_replaced_by_a_link_after_the_check(self) -> None:
+        outside = self.ws.tmp / "outside"
+
+        def link() -> None:
+            (self.ws.root / ".spec/plans").rename(outside)
+            (self.ws.root / ".spec/plans").symlink_to(outside)
+
+        with self.after(plan_pass, "changed_paths", link):
+            result = self.record(code=3)
+        self.assertEqual(codes(result), [("EXT-WRITE-REFUSED", ".spec/plans", None)])
+        self.assertEqual((outside / "PLAN-001.md").read_bytes(), self.before)
+
+    def test_size_limit(self) -> None:
+        self.record()
+        added = self.file.stat().st_size - len(self.before)
+        for excess in (0, 1):
+            with self.subTest(excess=excess):
+                room = MIB - added + excess - len(self.before)
+                self.commit(PLAN=plan_text(body="x" * (room - 1) + "\n"))
+                if excess:
+                    self.assertIn("手で足す内容", self.refused())
+                else:
+                    self.record()
+                    self.assertEqual(self.file.stat().st_size, MIB)
+
+    def test_day_of_the_run(self) -> None:
+        for zone in ("XXX-14", "XXX12"):
+            with self.subTest(zone=zone), mock.patch.dict(os.environ, {"TZ": zone}):
+                time.tzset()
+                try:
+                    self.file.write_bytes(self.before)
+                    days = {datetime.now().date().isoformat()}
+                    self.record(at=None)
+                    days.add(datetime.now().date().isoformat())
+                finally:
+                    os.environ.pop("TZ")
+                    time.tzset()
+                written = scan_plans(self.ws.root, SCHEMAS).documents[0].phases[0]["passed"]
+                self.assertIn(written["at"], days)
+
+    def test_descriptors_are_closed(self) -> None:
+        if not Path("/dev/fd").is_dir():
+            self.skipTest("/dev/fd がない")
+        before = len(os.listdir("/dev/fd"))
+        self.record()
+        self.commit()
+        self.view(code=3)  # 通過を記録した段階
+        with self.assertRaises(WriteRefused):
+            writer.replace(self.ws.root, Replacement(PLAN_PARTS, b"different", b"x"))
+        self.assertEqual(len(os.listdir("/dev/fd")), before)
+
+
+class UnprintablePaths(PassCase):
+    def test_paths_that_are_not_utf8_are_replaced(self) -> None:
+        """UTF-8 で表せない名前の検査のファイルが変わっても、記録できる（10 §8）。"""
+        self.commit(T1=task_text())
+        self.commit(PLAN=plan_text())
+        directory = os.fsencode(self.ws.root / ".github/workflows")
+        os.makedirs(directory, exist_ok=True)
+        with open(os.path.join(directory, b"a\xff.yml"), "wb") as stream:
+            stream.write(b"on: push\n")
+        self.git("add", "--", ".github/workflows")
+        self.git("commit", "-q", "-m", "c")
+        self.record("1=確かめた")
+        self.assertIn('"検査の変更（.github/workflows/a\uFFFD.yml）: 確かめた"', (self.ws.root / PLAN).read_text(encoding="utf-8"))
+
+
+class OrdinaryFlow(PassCase):
+    """規範の普通の流れを、始めから終わりまで通す。"""
+
+    def test_flow(self) -> None:
+        quality = "      - tasks: done\n      - quality: {scope: phase}\n"
+        phases = [phase_text("P1", quality + MANUAL), phase_text("P2", "      - verify: {scope: phase}\n")]
+        self.commit(PLAN=plan_text(*phases, status="draft"))
+        activated = self.commit(PLAN=plan_text(*phases))
+        self.commit(T1=task_text(status="open"), T2=task_text("TASK-002", "P2"))
+        self.ws.write("src/a.py", "2\n")
+        self.commit(T1=task_text())
+
+        # 記録がないので、まだ通過できない
+        self.assertFalse(self.view(code=1)["ready"])
+        result = self.run_json(["record", "verify", "--plan", "PLAN-001"], 0)
+        self.assertEqual([row["task"] for row in result["records"]], ["TASK-001"])
+        self.commit()
+        self.assertEqual(self.run_json(["record", "verify", "--plan", "PLAN-001"], 0)["records"], [])
+
+        # 下見してから記録する
+        result = self.view()
+        self.assertEqual([item["kind"] for item in result["confirmations"]], ["manual"])
+        self.assertEqual(result["since"], {"commit": activated, "reason": "activated"})
+        first = result["commit"]
+        self.assertEqual(self.record(code=1)["status"], "failed")  # 確認が足りない
+        self.assertEqual(self.git("status", "--porcelain"), "")
+        self.record("1=画面で見た")
+        self.assertEqual(self.git("status", "--porcelain"), f"M {PLAN}")
+        self.view(phase_id="P2", code=3)  # 記録をコミットするまで、次へ進めない
+        self.commit()
+
+        # 次の段階は、前の段階を通過したコミットから始まる
+        self.assertEqual([row["task"] for row in self.run_json(["record", "verify", "--plan", "PLAN-001"], 0)["records"]], ["TASK-002"])
+        self.commit()
+        result = self.view("P2")
+        self.assertEqual((result["confirmations"], result["since"]), ([], {"commit": first, "reason": "previous-phase"}))
+        self.record(phase_id="P2")
+        self.commit()
+
+        # done にするのは人が行う
+        text = (self.ws.root / PLAN).read_text(encoding="utf-8")
+        self.assertIn("status: active", text)
+        self.commit(PLAN=text.replace("status: active", "status: done"))
+        code, out, err = run_cli(["lint", "--format", "json"], self.ws.root, self.core)
+        self.assertEqual((code, codes(json.loads(out))), (0, []), err)
+        self.assertEqual(codes(self.view("P2", code=3)), [("EXT-PASS-REFUSED", PLAN, None)])
+
+
+class FollowsSchema(PassCase):
+    """スキーマの定数を変えた写しで、挙動が変わる。"""
+
+    def modified(self, name: str, **constants: Any) -> Schemas:
+        documents = {file: json.loads((SCHEMA_DIR / file).read_text(encoding="utf-8")) for file in SCHEMA_FILES}
+        documents[name]["$defs"]["rules"]["const"].update(constants)
+        quality = SCHEMA_DIR.parents[1] / "bitz-quality" / "schemas"
+        return Schemas(documents, {path.name: json.loads(path.read_text(encoding="utf-8")) for path in quality.glob("*.json")})
+
+    def test_plan_pass_constants(self) -> None:
+        self.commit(PLAN=plan_text(phase_text("P1", MANUAL)), T1=task_text())
+        review = quality_review([], decision="ready_with_conditions")
+        review["conditions"] = [{"action": "直す", "owner": "hide", "dueOrDecisionPoint": "公開の前"}]
+        self.ws.write(".spec/extensions/bitz-quality/TASK-001/review.json", json.dumps(review))
+        self.commit()
+        name = "plan-pass-result.schema.json"
+        usual = self.view()
+        self.assertEqual([item["kind"] for item in usual["confirmations"]], ["manual", "check-change"])
+        self.assertEqual(usual["reviewConditions"], [{"task": "TASK-001", "action": "直す", "owner": "hide", "dueOrDecisionPoint": "公開の前"}])
+        other = self.modified(name, conditionalDecision="ready", confirmationKinds=["check-change", "manual"])
+        changed = self.view(schemas=other)
+        self.assertEqual([item["kind"] for item in changed["confirmations"]], ["check-change", "manual"])
+        self.assertEqual(changed["reviewConditions"], [])
+        self.view(code=3, schemas=self.modified(name, passablePlanStatuses=["draft"]))
+        item = {**usual["confirmations"][1], "paths": ["a", "b"], "result": "見た"}
+        text = plan_pass.pass_record.note(self.modified(name, notePathLimit=1), item, 1)
+        self.assertEqual(text, "検査の変更（a、ほか 1 件）: 見た")
+
+    def test_check_changed_base_statuses(self) -> None:
+        self.commit(PLAN=plan_text(phase_text("P1", DONE, "a" * 40)), T1=task_text())
+        self.ws.write(PLAN, plan_text(phase_text("P1", LOOSE, "a" * 40), status="done"))
+
+        def warned(schemas: Schemas | None = None) -> bool:
+            _, out, _ = run_cli(["lint", "--format", "json"], self.ws.root, self.core, schemas)
+            return ("PLAN-CHECK-CHANGED", PLAN, None) in codes(json.loads(out))
+
+        self.assertTrue(warned())
+        self.assertFalse(warned(self.modified("plan-status.schema.json", checkChangedBasePlanStatuses=[])))
+
+
+if __name__ == "__main__":
+    unittest.main()

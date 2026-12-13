@@ -30,6 +30,7 @@ TASK_EXTENSION_SCHEMA = "task-extension.schema.json"
 OVERDUE_SCHEMA = "report-overdue.schema.json"
 PLAN_STATUS_SCHEMA = "plan-status.schema.json"
 WRITE_SCHEMA = "write-result.schema.json"
+PLAN_PASS_SCHEMA = "plan-pass-result.schema.json"
 SCHEMA_FILES = (
     NOTE_SCHEMA,
     CONFIG_SCHEMA,
@@ -42,6 +43,7 @@ SCHEMA_FILES = (
     OVERDUE_SCHEMA,
     PLAN_STATUS_SCHEMA,
     WRITE_SCHEMA,
+    PLAN_PASS_SCHEMA,
 )
 QUALITY_PACKAGE_DIR = "quality_schemas"
 
@@ -131,6 +133,7 @@ class Schemas:
         self.overdue = documents[OVERDUE_SCHEMA]
         self.plan_status = documents[PLAN_STATUS_SCHEMA]
         self.write_result = documents[WRITE_SCHEMA]
+        self.plan_pass = documents[PLAN_PASS_SCHEMA]
         registry = Registry().with_resources(
             [(name, Resource.from_contents(document)) for name, document in documents.items()]
         )
@@ -148,6 +151,7 @@ class Schemas:
         self.plan_status_validator = validator(self.plan_status, registry=registry)
         self.plan_next_validator = validator({"$ref": f"{PLAN_STATUS_SCHEMA}#/$defs/planNext"}, registry=registry)
         self.write_result_validator = validator(self.write_result, registry=registry)
+        self.plan_pass_validator = validator(self.plan_pass, registry=registry)
         self.plan_title_validator = validator({"$ref": f"{PLAN_SCHEMA}#/properties/title"}, registry=registry)
         self.phase_title_validator = validator(
             {"$ref": f"{PLAN_SCHEMA}#/properties/phases/items/properties/title"}, registry=registry
@@ -242,9 +246,9 @@ class Schemas:
         self.plan_done_status: str = plan["doneStatus"]
         self.plan_cancelled_status: str = plan["cancelledStatus"]
         self.plan_year_range: list[int] = list(plan["yearRange"])
-        self.plan_passed_at_re = re.compile(
-            self.plan["properties"]["phases"]["items"]["properties"]["passed"]["properties"]["at"]["pattern"]
-        )
+        phase = self.plan["properties"]["phases"]["items"]["properties"]
+        self.phase_id_re = re.compile(phase["id"]["pattern"])
+        self.plan_passed_at_re = re.compile(phase["passed"]["properties"]["at"]["pattern"])
 
         task = self.task_extension["$defs"]["rules"]["const"]
         self.task_extension_rules = task
@@ -273,6 +277,7 @@ class Schemas:
         self.approved_spec_status: str = status["approvedSpecStatus"]
         self.regression_plan_statuses: list[str] = list(status["regressionPlanStatuses"])
         self.check_changed_plan_statuses: list[str] = list(status["checkChangedPlanStatuses"])
+        self.check_changed_base_plan_statuses: list[str] = list(status["checkChangedBasePlanStatuses"])
         self.excluded_change_prefixes: list[str] = list(status["excludedChangePrefixes"])
         self.verify_operation: str = status["verifyOperation"]
         self.verify_role: str = status["verifyRole"]
@@ -280,6 +285,7 @@ class Schemas:
         self.ready_planning_statuses: list[str] = list(status["readyPlanningStatuses"])
         self.journal_statuses: list[str] = list(self.journal["properties"][self.journal_status_item]["enum"])
         self.task_done_status: str = _task_done_status(self.plan)
+        self.cancelled_task_statuses: list[str] = [s for s in self.closed_task_statuses if s != self.task_done_status]
 
         write = self.write_result["$defs"]["rules"]["const"]
         self.write_rules = write
@@ -297,6 +303,16 @@ class Schemas:
         self.single_phase_title: str = write["singlePhaseTitle"]
         self.plan_number_digits: int = write["planNumberDigits"]
         self.new_plan_exit: list[dict[str, Any]] = list(write["planExit"])
+
+        passing = self.plan_pass["$defs"]["rules"]["const"]
+        self.plan_pass_rules = passing
+        self.pass_commit_re = re.compile(passing["commitPattern"])
+        self.confirm_re = re.compile(passing["confirmPattern"])
+        self.passable_plan_statuses: list[str] = list(passing["passablePlanStatuses"])
+        self.note_path_limit: int = passing["notePathLimit"]
+        self.confirmation_kinds: list[str] = list(passing["confirmationKinds"])
+        self.confirm_decisions: list[str] = list(passing["confirmDecisions"])
+        self.conditional_decision: str = passing["conditionalDecision"]
 
         # 記録の形の検証は、bitz-quality のスキーマだけの登録簿で行う（参照は `$id` の名前による）
         quality_registry = Registry().with_resources(
