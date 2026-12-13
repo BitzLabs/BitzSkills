@@ -4,7 +4,7 @@
 （`docs/04.提案資料/37_SDDの拡張のMS・PLAN・JOURNAL・spikeの設計.md`）にある。用語は [02_note.md](02_note.md) §1 による。
 
 第3段は、PLAN と TASK のフロントマターを読む静的な検査だけを行う。通過の条件の評価（`plan status`、記録の読み方、古さ、検査の保護、`PLAN-REGRESSION`、
-`PLAN-CHECK-CHANGED`）は第4段、記録を書くコマンド（`record verify`、`plan pass`、`plan new`）は第5段で加える。
+`PLAN-CHECK-CHANGED`）は第4段（[08_plan_status.md](08_plan_status.md)）、`record verify` と `plan new` は第5段の前半（[09_write_commands.md](09_write_commands.md)）で加え、`plan pass` は第5段の後半で加える。
 
 ## 1. 置き場と探索（MS と PLAN に共通）
 
