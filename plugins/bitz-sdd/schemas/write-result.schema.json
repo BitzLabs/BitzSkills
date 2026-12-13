@@ -110,20 +110,44 @@
                 "enum": [
                   "passed",
                   "passed_with_warnings",
-                  "failed",
-                  "blocked",
-                  "error"
+                  "failed"
                 ]
               },
               "exitCode": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 4
+                "enum": [
+                  0,
+                  1
+                ]
               },
               "inChanges": {
                 "type": "boolean"
               }
-            }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "status": {
+                      "const": "failed"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "exitCode": {
+                      "const": 1
+                    }
+                  }
+                },
+                "else": {
+                  "properties": {
+                    "exitCode": {
+                      "const": 0
+                    }
+                  }
+                }
+              }
+            ]
           }
         },
         "diagnostics": {
@@ -154,6 +178,13 @@
                 "maxItems": 0
               },
               "diagnostics": {
+                "contains": {
+                  "properties": {
+                    "severity": {
+                      "const": "error"
+                    }
+                  }
+                },
                 "minItems": 1
               }
             }
@@ -161,13 +192,70 @@
           "else": {
             "properties": {
               "written": {
-                "minItems": 1
+                "minItems": 1,
+                "items": {
+                  "properties": {
+                    "change": {
+                      "const": "created"
+                    }
+                  }
+                }
               },
               "commit": {
                 "type": "string"
               },
               "records": {
                 "minItems": 1
+              },
+              "diagnostics": {
+                "maxItems": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "passed"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "records": {
+                "items": {
+                  "properties": {
+                    "status": {
+                      "enum": [
+                        "passed",
+                        "passed_with_warnings"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "failed"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "records": {
+                "contains": {
+                  "properties": {
+                    "status": {
+                      "const": "failed"
+                    }
+                  }
+                }
               }
             }
           }
@@ -230,11 +318,18 @@
           ]
         },
         "at": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "minLength": 1
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(:[0-9]{2})?(Z|[+-][0-9]{2}:[0-9]{2})$",
+              "not": {
+                "pattern": "[\\n\\r]"
+              }
+            }
+          ]
         },
         "diagnostics": {
           "type": "array",
@@ -264,6 +359,13 @@
                 "type": "null"
               },
               "diagnostics": {
+                "contains": {
+                  "properties": {
+                    "severity": {
+                      "const": "error"
+                    }
+                  }
+                },
                 "minItems": 1
               }
             }
@@ -279,6 +381,46 @@
               },
               "at": {
                 "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "passed"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "diagnostics": {
+                "maxItems": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "passed_with_warnings"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "diagnostics": {
+                "minItems": 1,
+                "maxItems": 1,
+                "items": {
+                  "properties": {
+                    "code": {
+                      "const": "JOURNAL-ORDER"
+                    }
+                  }
+                }
               }
             }
           }
@@ -381,6 +523,13 @@
                 "type": "null"
               },
               "diagnostics": {
+                "contains": {
+                  "properties": {
+                    "severity": {
+                      "const": "error"
+                    }
+                  }
+                },
                 "minItems": 1
               }
             }
@@ -389,10 +538,20 @@
             "properties": {
               "written": {
                 "minItems": 1,
+                "items": {
+                  "properties": {
+                    "change": {
+                      "const": "created"
+                    }
+                  }
+                },
                 "maxItems": 1
               },
               "plan": {
                 "type": "object"
+              },
+              "diagnostics": {
+                "maxItems": 0
               }
             }
           }
@@ -451,7 +610,12 @@
               "scope": "phase"
             }
           }
-        ]
+        ],
+        "recordableResults": {
+          "passed": 0,
+          "passed_with_warnings": 0,
+          "failed": 1
+        }
       }
     }
   }
