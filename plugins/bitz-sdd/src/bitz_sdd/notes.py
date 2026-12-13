@@ -2,14 +2,13 @@
 
 from __future__ import annotations
 
-import os
-import stat
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
 from bitz_sdd import yamlstrict
 from bitz_sdd.diagnostics import Diagnostic
+from bitz_sdd.listing import is_real_directory, list_directory
 from bitz_sdd.schemas import Schemas
 from bitz_sdd.textdoc import Body, Document, read_document
 
@@ -143,29 +142,16 @@ def scan_notes(root: Path, schemas: Schemas) -> NotesScan:
     """`.spec/notes/` の直下を名前のコードポイントの順に調べて分け、note ファイルを読む（02 §2、§3）。"""
     scan = NotesScan(notes=[], attachments=[], unknown=[], diagnostics=[])
     directory = root / ".spec" / "notes"
-    try:
-        info = os.lstat(directory)
-    except OSError:
+    if not is_real_directory(directory):
         return scan
-    if not stat.S_ISDIR(info.st_mode):
-        return scan
-    try:
-        entries = sorted(os.scandir(directory), key=lambda entry: entry.name)
-    except OSError:
-        return scan
-    for entry in entries:
+    for entry in list_directory(directory):
         name = entry.name
         path = f"{NOTES_RELATIVE}/{name}"
-        try:
-            entry_stat = entry.stat(follow_symlinks=False)
-        except OSError:
-            scan.unknown.append(path)
-            continue
-        if stat.S_ISREG(entry_stat.st_mode) and schemas.note_file_re.fullmatch(name):
+        if entry.is_file and schemas.note_file_re.fullmatch(name):
             note = NoteFile(name=name, path=path, id=note_id_of(schemas, name))
             scan.notes.append(note)
-            _load_note(schemas, Path(entry.path), entry_stat.st_size, note, scan)
-        elif stat.S_ISDIR(entry_stat.st_mode) and schemas.attachment_dir_re.fullmatch(name):
+            _load_note(schemas, entry.path, entry.info.st_size, note, scan)
+        elif entry.is_directory and schemas.attachment_dir_re.fullmatch(name):
             scan.attachments.append(AttachmentDir(name=name, path=path, id=name))
         else:
             scan.unknown.append(path)

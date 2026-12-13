@@ -5,118 +5,95 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from bitz_sdd import gitutil
+from bitz_sdd import gittree, gitutil
+from bitz_sdd.config import CONFIG_RELATIVE
 from bitz_sdd.schemas import Schemas
 
-REGULAR_MODES = (b"100644", b"100755")
 NOTES_PREFIX = ".spec/notes/"
-DECISIONS_PREFIX = ".spec/decisions/"
-TASKS_PREFIX = ".spec/tasks/"
+CORE_PREFIXES = {
+    "requirements": ".spec/requirements/",
+    "technical": ".spec/technical/",
+    "decisions": ".spec/decisions/",
+    "tasks": ".spec/tasks/",
+}
 
 
 @dataclass
 class BaseSnapshot:
-    """基準版の `.spec/notes/` の直下の note ファイル、`.spec/decisions/` と `.spec/tasks/` の配下の `*.md`、
-    `.spec/journal/` の直下の JOURNAL ファイルの内容。"""
+    """基準版の、検査に使うファイルの内容。"""
 
-    notes: dict[str, bytes] = field(default_factory=dict)  # ファイル名 → 内容
-    decisions: dict[str, bytes] = field(default_factory=dict)  # ワークスペースのルートからの相対パス → 内容
-    tasks: dict[str, bytes] = field(default_factory=dict)  # ワークスペースのルートからの相対パス → 内容
-    journals: dict[str, bytes] = field(default_factory=dict)  # ファイル名 → 内容
+    notes: dict[str, bytes] = field(default_factory=dict)  # `.spec/notes/` の直下の note のファイル名 → 内容
+    requirements: dict[str, bytes] = field(default_factory=dict)  # ここから4つは、ワークスペースのルートからの相対パス → 内容
+    technical: dict[str, bytes] = field(default_factory=dict)
+    decisions: dict[str, bytes] = field(default_factory=dict)
+    tasks: dict[str, bytes] = field(default_factory=dict)
+    journals: dict[str, bytes] = field(default_factory=dict)  # `.spec/journal/` の直下の JOURNAL のファイル名 → 内容
     plans: dict[str, bytes] = field(default_factory=dict)  # `.spec/plans/` の直下の MS と PLAN のファイル名 → 内容
+    config: bytes | None = None  # 拡張の設定の内容。ファイルがなければ None
+    commit: str | None = None  # 基準版のコミット。空として扱う場合は None
+
+    def core_contents(self) -> dict[str, bytes]:
+        """Core の文書（パス → 内容）。"""
+        return {**self.requirements, **self.technical, **self.decisions, **self.tasks}
 
 
 class BaseUnavailable(Exception):
-    pass
-
-
-def _list_tree(root: Path, commit: str, journal_dir: str, plans_dir: str) -> list[tuple[str, str]]:
-    """`git ls-tree -r -z <commit> -- .spec/notes .spec/decisions .spec/tasks .spec/journal .spec/plans` の、モードが通常のファイルの項目（パス、オブジェクト）。"""
-    output = gitutil.run_git(root, "ls-tree", "-r", "-z", commit, "--", ".spec/notes", ".spec/decisions", ".spec/tasks", journal_dir, plans_dir)
-    items: list[tuple[str, str]] = []
-    for record in output.split(b"\0"):
-        if not record:
-            continue
-        meta, _, raw_path = record.partition(b"\t")
-        parts = meta.split(b" ")
-        if len(parts) != 3 or parts[0] not in REGULAR_MODES or parts[1] != b"blob":
-            continue
-        items.append((raw_path.decode("utf-8", "surrogateescape"), parts[2].decode("ascii")))
-    return items
-
-
-def _read_blobs(root: Path, objects: list[str]) -> dict[str, bytes]:
-    """オブジェクトの内容をまとめて読む（`git cat-file --batch`）。"""
-    if not objects:
-        return {}
-    unique = sorted(set(objects))
-    output = gitutil.run_git(root, "cat-file", "--batch", stdin="".join(f"{oid}\n" for oid in unique).encode("ascii"))
-    result: dict[str, bytes] = {}
-    position = 0
-    for oid in unique:
-        newline = output.index(b"\n", position)
-        header = output[position:newline].split(b" ")
-        if len(header) != 3:
-            raise gitutil.GitFailed(f"オブジェクトを読めない: {oid}")
-        size = int(header[2])
-        start = newline + 1
-        result[oid] = output[start : start + size]
-        position = start + size + 1
-    return result
+    """基準版を解決できないか、内容を取り出せない。空の基準版とは区別する。"""
 
 
 def load_base(root: Path, revision: str | None, schemas: Schemas) -> BaseSnapshot:
     """基準版を読む。
 
-    `revision` がない場合（既定の HEAD）に、リポジトリの外、Git を起動できない、HEAD を解決できない場合は、空の基準版を返す。
-    `revision` を指定してそれらに当たる場合は BaseUnavailable を投げる。
+    `revision` がない場合（既定の HEAD）に、リポジトリがないか、コミットのないリポジトリなら、空の基準版を返す。
+    HEAD の参照が壊れている場合と、リポジトリはあるが読めない場合（Git を起動できない場合を含む）は、空とせず BaseUnavailable を投げる。
+    `revision` を指定してそれらに当たる場合と、リビジョンは解決できたが一覧か文書の内容を読めない場合（部分クローンで欠けた
+    オブジェクトなど。`revision` の指定によらない）は BaseUnavailable を投げる。
     """
     explicit = revision is not None
     target = revision if explicit else "HEAD"
-    if gitutil.show_prefix(root) is None:
+    try:
+        gitutil.require_repository(root)
+    except gitutil.GitAbsent as error:
         if explicit:
-            raise BaseUnavailable("ワークスペースが Git のリポジトリの中にないか、Git を起動できない")
+            raise BaseUnavailable("ワークスペースが Git のリポジトリの中にないか、Git を起動できない") from error
         return BaseSnapshot()
+    except gitutil.GitFailed as error:
+        raise BaseUnavailable(f"Git のリポジトリを読めない: {error}") from error
     commit = gitutil.resolve_commit(root, target)
     if commit is None:
-        if explicit:
+        if explicit or not gitutil.head_is_unborn(root):
             raise BaseUnavailable(f"基準版のリビジョンを解決できない: {target}")
         return BaseSnapshot()
+    snapshot = BaseSnapshot(commit=commit)
+    journal_prefix = schemas.journal_dir + "/"
+    plans_prefix = schemas.plans_dir + "/"
+    places: list[tuple[dict[str, bytes], str, str]] = []  # 入れる先、キー、オブジェクトの ID
+    config_object: str | None = None
+    paths = (".spec/notes", *(prefix.rstrip("/") for prefix in CORE_PREFIXES.values()), schemas.journal_dir, schemas.plans_dir)
     try:
-        journal_prefix = schemas.journal_dir + "/"
-        plans_prefix = schemas.plans_dir + "/"
-        items = _list_tree(root, commit, schemas.journal_dir, schemas.plans_dir)
-        wanted: list[tuple[str, str]] = []
-        for path, oid in items:
-            if path.startswith(NOTES_PREFIX):
-                name = path[len(NOTES_PREFIX) :]
-                if "/" not in name and schemas.note_file_re.fullmatch(name):
-                    wanted.append((path, oid))
-            elif path.startswith(journal_prefix):
-                name = path[len(journal_prefix) :]
-                if "/" not in name and schemas.journal_file_re.fullmatch(name):
-                    wanted.append((path, oid))
-            elif path.startswith(plans_prefix):
-                name = path[len(plans_prefix) :]
-                if "/" not in name and (schemas.ms_file_re.fullmatch(name) or schemas.plan_file_re.fullmatch(name)):
-                    wanted.append((path, oid))
-            elif path.startswith((DECISIONS_PREFIX, TASKS_PREFIX)) and path.endswith(".md"):
-                wanted.append((path, oid))
-        blobs = _read_blobs(root, [oid for _, oid in wanted])
-    except (gitutil.GitFailed, ValueError) as error:
-        if explicit:
-            raise BaseUnavailable(f"基準版を読めない: {error}") from error
-        return BaseSnapshot()
-    snapshot = BaseSnapshot()
-    for path, oid in wanted:
-        if path.startswith(NOTES_PREFIX):
-            snapshot.notes[path[len(NOTES_PREFIX) :]] = blobs[oid]
-        elif path.startswith(journal_prefix):
-            snapshot.journals[path[len(journal_prefix) :]] = blobs[oid]
-        elif path.startswith(plans_prefix):
-            snapshot.plans[path[len(plans_prefix) :]] = blobs[oid]
-        elif path.startswith(TASKS_PREFIX):
-            snapshot.tasks[path] = blobs[oid]
-        else:
-            snapshot.decisions[path] = blobs[oid]
+        for path, oid in gittree.list_regular_files(root, commit, (*paths, CONFIG_RELATIVE)).items():
+            if path == CONFIG_RELATIVE:
+                config_object = oid
+                continue
+            core = next((name for name, prefix in CORE_PREFIXES.items() if path.startswith(prefix)), None)
+            if core is not None:
+                if path.endswith(".md"):
+                    places.append((getattr(snapshot, core), path, oid))
+                continue
+            directory, _, name = path.rpartition("/")
+            if directory + "/" == NOTES_PREFIX and schemas.note_file_re.fullmatch(name):
+                places.append((snapshot.notes, name, oid))
+            elif directory + "/" == journal_prefix and schemas.journal_file_re.fullmatch(name):
+                places.append((snapshot.journals, name, oid))
+            elif directory + "/" == plans_prefix and (schemas.ms_file_re.fullmatch(name) or schemas.plan_file_re.fullmatch(name)):
+                places.append((snapshot.plans, name, oid))
+        wanted = [oid for _, _, oid in places]
+        blobs = gittree.read_blobs(root, wanted if config_object is None else [*wanted, config_object])
+    except gitutil.GitFailed as error:
+        # 空として扱うと、検査が黙って抜ける。欠けたオブジェクトは取りに行かない（gitutil.NO_FETCH_ENVIRONMENT）
+        raise BaseUnavailable(f"基準版の一覧か文書の内容を読めない: {error}") from error
+    for target, key, oid in places:
+        target[key] = blobs[oid]
+    if config_object is not None:
+        snapshot.config = blobs[config_object]
     return snapshot

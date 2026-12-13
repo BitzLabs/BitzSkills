@@ -7,11 +7,42 @@ import subprocess
 from pathlib import Path
 
 
+# 部分クローンの欠けたオブジェクトを取りに行かない（01 §10、08 §2.3。ネットワークを使わない）。GIT_NO_LAZY_FETCH を知らない版の
+# Git でも、GIT_ALLOW_PROTOCOL に実在しない転送の名前だけを置くと、`file` を含むすべての転送が禁じられ、取得が失敗する。
+NO_FETCH_ENVIRONMENT = {"GIT_NO_LAZY_FETCH": "1", "GIT_ALLOW_PROTOCOL": "bitz-sdd-no-transport"}
+
+
+SUMMARY_LIMIT = 400  # 理由に書く文言の字数の上限
+
+
 class GitFailed(Exception):
     """Git を起動できない、または Git が失敗した。"""
 
 
+class GitAbsent(GitFailed):
+    """Git のリポジトリがない。リポジトリはあるが読めない場合とは区別する。"""
+
+
+# Git のリポジトリの外で出る文言の始まり（LC_ALL=C で起動する）。`.git` の指す先が壊れている場合は `: <パス>` が続くので当たらない
+OUTSIDE_REPOSITORY = "fatal: not a git repository (or any "
+
+
+def summary(message: str) -> str:
+    """Git の標準エラー出力の要点を1行にする。最初の行と、それが原因の行でなければ、最初の `fatal:` か `error:` の行を使う。"""
+    lines = [line.strip() for line in message.splitlines() if line.strip()]
+    if not lines:
+        return "Git が理由を出さずに失敗した"
+    cause = next((line for line in lines if line.startswith(("fatal:", "error:"))), lines[0])
+    text = cause if cause == lines[0] else f"{lines[0]} / {cause}"
+    return text if len(text) <= SUMMARY_LIMIT else text[:SUMMARY_LIMIT] + "…"
+
+
 def run_git(cwd: Path, *args: str, stdin: bytes | None = None) -> bytes:
+    return run_git_with_messages(cwd, *args, stdin=stdin)[0]
+
+
+def run_git_with_messages(cwd: Path, *args: str, stdin: bytes | None = None) -> tuple[bytes, str]:
+    """標準出力と、標準エラー出力の文言（前後の空白を除く）を返す。"""
     try:
         result = subprocess.run(
             ["git", *args],
@@ -19,12 +50,14 @@ def run_git(cwd: Path, *args: str, stdin: bytes | None = None) -> bytes:
             input=stdin,
             stdin=None if stdin is not None else subprocess.DEVNULL,
             capture_output=True,
+            env={**os.environ, **NO_FETCH_ENVIRONMENT},
         )
     except OSError as error:
         raise GitFailed(f"Git を起動できない: {error}") from error
+    messages = result.stderr.decode("utf-8", "replace").strip()
     if result.returncode != 0:
-        raise GitFailed(result.stderr.decode("utf-8", "replace").strip())
-    return result.stdout
+        raise GitFailed(messages)
+    return result.stdout, messages
 
 
 def toplevel(cwd: Path) -> Path | None:
@@ -44,6 +77,45 @@ def show_prefix(cwd: Path) -> str | None:
     except GitFailed:
         return None
     return os.fsdecode(output.rstrip(b"\n"))
+
+
+def require_repository(cwd: Path) -> None:
+    """cwd が Git のリポジトリの中で、Git が読めることを確かめる。
+
+    リポジトリがないなら GitAbsent を、リポジトリはあるが読めない（所有者の検査で拒まれた、`.git` の指す先がない、Git を起動できないが
+    `.git` がある）なら GitFailed を投げる。「ない」と「読めない」を区別しないと、検査が黙って抜ける（01 §9）。
+    """
+    try:
+        result = subprocess.run(
+            ["git", "rev-parse", "--show-prefix"],
+            cwd=cwd,
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            env={**os.environ, **NO_FETCH_ENVIRONMENT, "LC_ALL": "C"},
+        )
+    except OSError as error:
+        if any(os.path.lexists(directory / ".git") for directory in (cwd, *cwd.parents)):
+            raise GitFailed(f"リポジトリはあるが、Git を起動できない: {error}") from error
+        raise GitAbsent(f"Git を起動できない: {error}") from error
+    if result.returncode != 0:
+        message = result.stderr.decode("utf-8", "replace").strip()
+        raise GitAbsent(message) if message.startswith(OUTSIDE_REPOSITORY) else GitFailed(message)
+
+
+def head_is_unborn(cwd: Path) -> bool:
+    """HEAD を解決できないのが、コミットのないリポジトリだからか。参照が壊れているか、指すコミットがなければ偽。"""
+    try:
+        run_git(cwd, "rev-parse", "--verify", "--quiet", "HEAD")
+        return False  # 参照は値を持つが、その先のコミットを読めない
+    except GitFailed:
+        pass
+    try:
+        reference = os.fsdecode(run_git(cwd, "symbolic-ref", "--quiet", "HEAD").rstrip(b"\n"))
+        location = os.fsdecode(run_git(cwd, "rev-parse", "--git-path", reference).rstrip(b"\n"))
+    except GitFailed:
+        return False
+    # 参照のファイルがあるのに解決できなければ、壊れている
+    return bool(reference) and not os.path.lexists(cwd / location)
 
 
 def resolve_commit(cwd: Path, revision: str) -> str | None:

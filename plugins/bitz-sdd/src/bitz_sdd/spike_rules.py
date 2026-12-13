@@ -2,13 +2,12 @@
 
 from __future__ import annotations
 
-import os
-import stat
 from pathlib import Path
 
 from bitz_sdd import links
 from bitz_sdd.coredocs import CoreDocument
 from bitz_sdd.diagnostics import Collector
+from bitz_sdd.listing import is_real_directory, list_directory
 from bitz_sdd.notes import NotesScan
 from bitz_sdd.plans import PlansScan
 from bitz_sdd.schemas import Schemas
@@ -57,20 +56,9 @@ class SpikeRules:
         """`sandbox/` の直下の、シンボリックリンクでないディレクトリ（05 §1）。"""
         root_name = self.schemas.spike_root
         directory = self.root / root_name
-        try:
-            if not stat.S_ISDIR(os.lstat(directory).st_mode):
-                return []
-            entries = sorted(os.scandir(directory), key=lambda entry: entry.name)
-        except OSError:
+        if not is_real_directory(directory):
             return []
-        result: list[str] = []
-        for entry in entries:
-            try:
-                if stat.S_ISDIR(entry.stat(follow_symlinks=False).st_mode):
-                    result.append(f"{root_name}/{entry.name}")
-            except OSError:
-                continue
-        return result
+        return [f"{root_name}/{entry.name}" for entry in list_directory(directory) if entry.is_directory]
 
     def references(self) -> None:
         """SPIKE-REF: Core の文書（Core の文書を読めた場合だけ）と、読めた MS と PLAN の本文（05 §2）。"""

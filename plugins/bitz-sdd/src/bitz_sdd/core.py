@@ -65,10 +65,10 @@ def doctor_ok(argv: list[str], cwd: Path) -> bool:
     return bool(plugin_checks) and all(item.get("status") == "passed" for item in plugin_checks)
 
 
-def check_ok(argv: list[str], cwd: Path, base: str | None) -> bool:
-    """`check --full` の状態が通過状態か（§4.2 の2）。"""
+def check_result(argv: list[str], cwd: Path, base: str | None) -> bool | None:
+    """`check --full` の状態が通過状態なら True、そうでなければ False。起動できないか JSON を読めなければ None（§4.2 の2、08 §5）。"""
     command = argv + ["check", "--full", "--format", "json"]
     if base is not None:
         command += ["--base", base]
     data = _run_json(command, cwd)
-    return data is not None and data.get("status") in PASSING_CHECK_STATUSES
+    return None if data is None else data.get("status") in PASSING_CHECK_STATUSES

@@ -2,13 +2,12 @@
 
 from __future__ import annotations
 
-import os
-import stat
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from bitz_sdd import timepoint
 from bitz_sdd.diagnostics import Diagnostic
+from bitz_sdd.listing import is_real_directory, list_directory, lstat_or_none
 from bitz_sdd.schemas import Schemas
 from bitz_sdd.textdoc import BOM, Body, Heading, normalize_newlines, split_lines
 
@@ -155,39 +154,25 @@ def scan_journals(root: Path, schemas: Schemas) -> JournalScan:
     """`.spec/journal/` の直下を名前のコードポイントの順に調べ、JOURNAL ファイルを読む（04 §2、§3）。"""
     scan = JournalScan()
     directory = root.joinpath(*schemas.journal_dir.split("/"))
-    try:
-        info = os.lstat(directory)
-    except FileNotFoundError:
+    if lstat_or_none(directory) is None:
         return scan
-    except OSError:
+    if not is_real_directory(directory):
         scan.unknown.append(schemas.journal_dir)
         return scan
-    if not stat.S_ISDIR(info.st_mode):
-        scan.unknown.append(schemas.journal_dir)
-        return scan
-    try:
-        entries = sorted(os.scandir(directory), key=lambda entry: entry.name)
-    except OSError:
-        return scan
-    for entry in entries:
+    for entry in list_directory(directory):
         path = f"{schemas.journal_dir}/{entry.name}"
-        try:
-            entry_stat = entry.stat(follow_symlinks=False)
-        except OSError:
-            scan.unknown.append(path)
-            continue
-        if not (stat.S_ISREG(entry_stat.st_mode) and schemas.journal_file_re.fullmatch(entry.name)):
+        if not (entry.is_file and schemas.journal_file_re.fullmatch(entry.name)):
             scan.unknown.append(path)
             continue
         journal = JournalFile(name=entry.name, path=path, task_id=task_id_of(entry.name))
         scan.journals.append(journal)
-        if entry_stat.st_size > schemas.journal_max_bytes:
+        if entry.info.st_size > schemas.journal_max_bytes:
             scan.diagnostics.append(
                 Diagnostic("EXT-DOC-TOO-LARGE", path, None, f"JOURNAL が上限の {schemas.journal_max_bytes} バイトを超えている")
             )
             continue
         try:
-            data = Path(entry.path).read_bytes()
+            data = entry.path.read_bytes()
             journal.content = read_journal_bytes(schemas, data)
         except OSError as error:
             scan.diagnostics.append(Diagnostic("EXT-YAML-INVALID", path, None, f"JOURNAL を読めない: {error}"))

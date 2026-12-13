@@ -2,13 +2,12 @@
 
 from __future__ import annotations
 
-import os
-import stat
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 from bitz_sdd import yamlstrict
+from bitz_sdd.listing import is_real_directory, list_directory
 from bitz_sdd.textdoc import BOM, Document, read_document
 
 # Core の文書の種別のディレクトリ（Core の文書・フロントマター・状態仕様 §1）
@@ -55,20 +54,12 @@ def read_core_text(data: bytes) -> Document | None:
 def _walk_markdown(directory: Path, relative: str) -> list[tuple[Path, str]]:
     """シンボリックリンクをたどらずに、名前のコードポイントの順に `*.md` の通常のファイルを再帰的に集める。"""
     found: list[tuple[Path, str]] = []
-    try:
-        entries = sorted(os.scandir(directory), key=lambda entry: entry.name)
-    except OSError:
-        return found
-    for entry in entries:
-        try:
-            info = entry.stat(follow_symlinks=False)
-        except OSError:
-            continue
+    for entry in list_directory(directory):
         child_relative = f"{relative}/{entry.name}"
-        if stat.S_ISDIR(info.st_mode):
-            found.extend(_walk_markdown(Path(entry.path), child_relative))
-        elif stat.S_ISREG(info.st_mode) and entry.name.endswith(".md"):
-            found.append((Path(entry.path), child_relative))
+        if entry.is_directory:
+            found.extend(_walk_markdown(entry.path, child_relative))
+        elif entry.is_file and entry.name.endswith(".md"):
+            found.append((entry.path, child_relative))
     return found
 
 
@@ -76,11 +67,7 @@ def scan_core_documents(root: Path, directories: tuple[str, ...] = CORE_DIRECTOR
     documents: list[CoreDocument] = []
     for name in directories:
         directory = root / ".spec" / name
-        try:
-            info = os.lstat(directory)
-        except OSError:
-            continue
-        if not stat.S_ISDIR(info.st_mode):
+        if not is_real_directory(directory):
             continue
         for file, relative in _walk_markdown(directory, f".spec/{name}"):
             try:

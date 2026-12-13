@@ -48,6 +48,13 @@ class ExtensionConfig:
         return int(self.values["journal"]["chars"])
 
     @property
+    def protected_check_paths(self) -> list[str]:
+        """検査の保護に足すパス（01 §8、08_plan_status §6.1）。スキーマに既定の値がないので、書かなければ空とする。"""
+        value = self.values.get("protectedChecks")
+        paths = value.get("paths") if isinstance(value, dict) else None
+        return [path for path in paths if isinstance(path, str)] if isinstance(paths, list) else []
+
+    @property
     def risk_floors(self) -> list[dict[str, Any]]:
         """最低帯の設定（01 §8、07_plan §6.1）。スキーマに既定の値がないので、書かなければ空とする。"""
         value = self.values.get("riskFloors")
@@ -92,6 +99,12 @@ def load_config(root: Path, schemas: Schemas) -> tuple[ExtensionConfig, list[Dia
         data = path.read_bytes()
     except OSError as error:
         return defaults, [Diagnostic("EXT-YAML-INVALID", CONFIG_RELATIVE, None, f"拡張の設定を読めない: {error}")]
+    return parse_config(data, schemas)
+
+
+def parse_config(data: bytes, schemas: Schemas) -> tuple[ExtensionConfig, list[Diagnostic]]:
+    """設定の内容を解釈する。誤りがあれば診断を1件返し、すべての値に既定の値を使う。基準版の設定にも使う（08 §6.1）。"""
+    defaults = ExtensionConfig(copy.deepcopy(schemas.config_defaults))
     if len(data) > schemas.config_max_bytes:
         return defaults, [
             Diagnostic("EXT-DOC-TOO-LARGE", CONFIG_RELATIVE, None, f"拡張の設定が上限の {schemas.config_max_bytes} バイトを超えている")

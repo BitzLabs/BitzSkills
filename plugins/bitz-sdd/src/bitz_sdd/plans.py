@@ -2,14 +2,13 @@
 
 from __future__ import annotations
 
-import os
-import stat
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
 from bitz_sdd import timepoint
 from bitz_sdd.diagnostics import Diagnostic
+from bitz_sdd.listing import is_real_directory, list_directory, lstat_or_none
 from bitz_sdd.notes import NoteReadError, classify_violations, h1_problems, read_note_bytes
 from bitz_sdd.schemas import Schemas
 from bitz_sdd.textdoc import Body, Document
@@ -165,40 +164,26 @@ def scan_plans(root: Path, schemas: Schemas) -> PlansScan:
     """`.spec/plans/` の直下を名前のコードポイントの順に調べ、MS と PLAN を読む（07_plan §1、§2）。"""
     scan = PlansScan()
     directory = root.joinpath(*schemas.plans_dir.split("/"))
-    try:
-        info = os.lstat(directory)
-    except FileNotFoundError:
+    if lstat_or_none(directory) is None:
         return scan
-    except OSError:
+    if not is_real_directory(directory):
         scan.unknown.append(schemas.plans_dir)
         return scan
-    if not stat.S_ISDIR(info.st_mode):
-        scan.unknown.append(schemas.plans_dir)
-        return scan
-    try:
-        entries = sorted(os.scandir(directory), key=lambda entry: entry.name)
-    except OSError:
-        return scan
-    for entry in entries:
+    for entry in list_directory(directory):
         path = f"{schemas.plans_dir}/{entry.name}"
-        try:
-            entry_stat = entry.stat(follow_symlinks=False)
-        except OSError:
-            scan.unknown.append(path)
-            continue
-        kind = classify_name(schemas, entry.name) if stat.S_ISREG(entry_stat.st_mode) else None
+        kind = classify_name(schemas, entry.name) if entry.is_file else None
         if kind is None:
             scan.unknown.append(path)
             continue
         item = PlanDocument(kind=kind, name=entry.name, path=path, id=id_of(schemas, kind, entry.name))
         scan.documents.append(item)
-        if entry_stat.st_size > schemas.document_max_bytes:
+        if entry.info.st_size > schemas.document_max_bytes:
             scan.diagnostics.append(
                 Diagnostic("EXT-DOC-TOO-LARGE", path, None, f"文書が上限の {schemas.document_max_bytes} バイトを超えている")
             )
             continue
         try:
-            data = Path(entry.path).read_bytes()
+            data = entry.path.read_bytes()
         except OSError as error:
             scan.diagnostics.append(Diagnostic("EXT-YAML-INVALID", path, None, f"文書を読めない: {error}"))
             continue
