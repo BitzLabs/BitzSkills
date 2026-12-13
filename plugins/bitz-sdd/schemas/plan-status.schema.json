@@ -499,6 +499,9 @@
         ],
         "readyPlanningStatuses": [
           "proposed"
+        ],
+        "checkChangedBasePlanStatuses": [
+          "active"
         ]
       }
     }

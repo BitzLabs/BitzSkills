@@ -192,7 +192,6 @@
           "else": {
             "properties": {
               "written": {
-                "minItems": 1,
                 "items": {
                   "properties": {
                     "change": {
@@ -204,9 +203,7 @@
               "commit": {
                 "type": "string"
               },
-              "records": {
-                "minItems": 1
-              },
+              "records": {},
               "diagnostics": {
                 "maxItems": 0
               }
@@ -256,6 +253,29 @@
                     }
                   }
                 }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "records": {
+                "maxItems": 0
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "written": {
+                "maxItems": 0
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "written": {
+                "minItems": 1
               }
             }
           }

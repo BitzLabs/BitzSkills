@@ -4,7 +4,7 @@
 lint の `PLAN-REGRESSION` と `PLAN-CHECK-CHANGED` を定める（第4段）。設計の経緯は提案37 §3.1、§3.5〜§3.10 にある。PLAN の形と静的な規則は
 [07_plan.md](07_plan.md)、用語は [02_note.md](02_note.md) §1 による。
 
-本書のコマンドは記録を**読むだけ**で、書かない。verify の記録は `record verify`（[09_write_commands.md](09_write_commands.md) §3）が書く。`plan pass` と `plan status --run-verify` は第5段の後半で加える。
+本書のコマンドは記録を**読むだけ**で、書かない。verify の記録は `record verify`（[09_write_commands.md](09_write_commands.md) §3）が書く。段階の通過は `plan pass`（[10_plan_pass.md](10_plan_pass.md)）が記録する。
 
 利用者の決定（2026-12-08 と 2026-12-12）:
 
@@ -175,7 +175,7 @@ p と、通ったワークスペースの中のリンクの位置を使い、関
   2. §4.1 の「条件の変更の確認」に当たらない。
 - `review` は結果に表示するが、通過できるかに影響しない。
 - `manual` の条件、§4.1、§5.3 の人の確認は、通過の記録がない段階では満たされないので、それらに当たる段階は、通過を記録するまで「通過できる」にならない。
-  人の確認は、第5段の `plan pass` で記録する。
+  人の確認は、`plan pass`（10_plan_pass §5）で記録する。
 - 通過の記録がある段階でも、条件は評価して表示する。
 
 ### 4.1 条件の変更の確認
@@ -311,9 +311,11 @@ exit の変更は、ここでなく §4.1 で止める。
 | 規則 | 重大度 | 主語 | 条件 | Core | 基準版 |
 |---|---|---|---|---|---|
 | `PLAN-REGRESSION` | warning | PLAN | `status` が `active` の値を使える PLAN の、通過の記録がある段階のどれかで、`tasks`、`spec`、`verify`、`quality`、`phase` の条件のどれかの結果が `failed` か `stale` である。lint の中では、`quality` の (a)(b)(g) を `passed` とみなす（§5.2）。`check`、`lint`、`manual`、`review` は評価しない | 一部 | — |
-| `PLAN-CHECK-CHANGED` | warning | PLAN | `status` が `active` の値を使える PLAN で、今の段階か通過の記録がある段階の、段階の TASK のどれかに検査の変更が当たるか、それらの段階のどれかに exit の変更がある | 一部 | はい |
+| `PLAN-CHECK-CHANGED` | warning | PLAN | `status` が `active` か、基準版の PLAN（§6.2）の `status` が `active` の、値を使える PLAN で、今の段階か通過の記録がある段階の、段階の TASK のどれかに検査の変更が当たるか、それらの段階のどれかに exit の変更がある | 一部 | はい |
 
 - パスは PLAN ファイル、行は `null` とする。
+- `PLAN-CHECK-CHANGED` を基準版の `status` でも見るのは、1つの変更の中で PLAN を `done` か `cancelled` にしながら、検査や exit を緩めた場合にも知らせるためである。定数は `$defs/rules` の
+  `checkChangedPlanStatuses` と `checkChangedBasePlanStatuses` による。
 - Core の文書を読めない場合、`PLAN-REGRESSION` は `phase` の条件だけを、`PLAN-CHECK-CHANGED` は exit の変更の1と2（§6.2）だけを判定する。
 - `PLAN-CHECK-CHANGED` は、検査の変更か exit の変更を判定できない場合（§6.2）には、その判定できない部分を警告にしない（`plan status` の `null` と、基準版を使えないときの
   `EXT-BASE-UNAVAILABLE` で知らせる）。
