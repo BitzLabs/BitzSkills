@@ -12,11 +12,11 @@ from pathlib import Path
 from typing import Any, Callable
 
 import bitz_sdd
-from bitz_sdd import core
+from bitz_sdd import cli, core
 from bitz_sdd.notes import schema_violations
 from bitz_sdd.schemas import SCHEMA_FILES, Schemas, default_schema_dir
 
-from sddtestlib import PLUGIN, SCHEMA_DIR, TempWorkspace, codes, lint_json, make_fake_core, note_text
+from sddtestlib import PLUGIN, SCHEMA_DIR, TempWorkspace, codes, lint_json, make_fake_core, note_text, run_cli
 
 SOURCE = PLUGIN / "src" / "bitz_sdd"
 NOTE = ".spec/notes/NOTE-001.md"
@@ -50,7 +50,7 @@ class Versions(unittest.TestCase):
         pyproject = tomllib.loads((PLUGIN / "pyproject.toml").read_text(encoding="utf-8"))
         plugin = json.loads((PLUGIN / "plugin.json").read_text(encoding="utf-8"))
         compatibility = json.loads((PLUGIN / "core-compatibility.json").read_text(encoding="utf-8"))
-        self.assertEqual(bitz_sdd.__version__, "0.7.0")
+        self.assertEqual(bitz_sdd.__version__, "0.8.0")
         self.assertEqual(pyproject["project"]["version"], bitz_sdd.__version__)
         self.assertEqual(plugin["version"], bitz_sdd.__version__)
         self.assertEqual(compatibility["pluginVersion"], bitz_sdd.__version__)
@@ -128,6 +128,8 @@ class NoDuplicatedConstants(unittest.TestCase):
             "planned",
             "draft",
             "superseded",
+            "実装と検証",
+            "bitz-sdd record verify が subjectCommit の作業ツリーで実行した結果",
             "20000",
             "30000",
             "5000",
@@ -309,6 +311,31 @@ class BehaviourFollowsSchema(unittest.TestCase):
         routed = self.lint_with(target_x_diagnostic)
         self.assertIn(("MS-SCHEMA", ms, None), routed)
         self.assertNotIn(("MS-TARGET-FORMAT", ms, None), routed)
+
+    def test_write_command_constants(self) -> None:
+        """書くコマンドの定数も、スキーマから読む（09_write_commands）。"""
+
+        def change(documents: dict[str, dict[str, Any]]) -> None:
+            write = documents["write-result.schema.json"]["$defs"]["rules"]["const"]
+            write["timeoutMax"] = 10
+            write["singlePhaseTitle"] = "全部"
+            write["planNumberDigits"] = 4
+            write["planExit"] = [{"lint": "clean"}]
+            write["journalOptions"][1][0] = "--done"
+            documents["plan-status.schema.json"]["$defs"]["rules"]["const"]["verifyRecordPattern"] = "^v-([0-9a-f]{40})\\.txt$"
+
+        schemas, directory = modified_schemas(change)
+        self.dirs.append(directory)
+        with self.assertRaises(cli.ArgumentError):
+            cli.parse_arguments(["record", "verify", "TASK-001", "--timeout", "11"], schemas)
+        with self.assertRaises(cli.ArgumentError):
+            cli.parse_arguments(["journal", "add", "TASK-001", "--status", "進行中", "--did", "a"], schemas)
+        cli.parse_arguments(["journal", "add", "TASK-001", "--status", "進行中", "--done", "a"], schemas)
+        self.assertEqual(schemas.verify_record_name("a" * 40), f"v-{'a' * 40}.txt")
+        code, _, _ = run_cli(["plan", "new", "--title", "題", "--single-phase"], self.ws.root, self.fake, schemas)
+        self.assertEqual(code, 0)
+        text = (self.ws.root / ".spec/plans/PLAN-0001.md").read_text(encoding="utf-8")
+        self.assertIn('    title: "全部"\n    exit:\n      - lint: clean\n---\n', text)
 
     def test_transitions(self) -> None:
         self.ws.git("init", "-q")

@@ -14,7 +14,7 @@ from bitz_sdd.diagnostics import Collector
 from bitz_sdd.journal import scan_journals
 from bitz_sdd.notes import scan_notes
 from bitz_sdd.schemas import Schemas
-from bitz_sdd.workspace import find_workspace, multi_workspace_diagnostic_path
+from bitz_sdd.workspace import open_workspace
 
 NOTE_KIND = "note"
 TASK_KIND = "task"
@@ -106,13 +106,8 @@ def run_report(
 ) -> ReportResult:
     collector = Collector(schemas)
     # 1. ワークスペース
-    workspace = find_workspace(start)
+    workspace = open_workspace(start, collector)
     if workspace is None:
-        collector.add("EXT-WORKSPACE-MISSING", None, "ワークスペース（.spec/bitz.yaml）が見つからない")
-        return _result(collector, "error", None, None, None, [])
-    multi, multi_path = multi_workspace_diagnostic_path(workspace)
-    if multi:
-        collector.add("EXT-MULTI-UNSUPPORTED", multi_path, "複合ワークスペースは対象の外である")
         return _result(collector, "error", None, None, None, [])
     root = workspace.root
 

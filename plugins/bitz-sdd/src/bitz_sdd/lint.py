@@ -34,7 +34,7 @@ from bitz_sdd.plans import PlansScan, scan_plans
 from bitz_sdd.spike_rules import SpikeRules
 from bitz_sdd.task_rules import TaskRules
 from bitz_sdd.textdoc import Body, count_size
-from bitz_sdd.workspace import find_workspace, multi_workspace_diagnostic_path
+from bitz_sdd.workspace import open_workspace
 
 NOTES_PARTS = (".spec", "notes")
 DERIVED_FROM = "x-derived-from"
@@ -83,17 +83,11 @@ def run_lint(start: Path, base: str | None, schemas: Schemas, environment: Mappi
 def run_lint_session(start: Path, base: str | None, schemas: Schemas, environment: Mapping[str, str]) -> LintSession:
     """ワークスペースを決め、Core の doctor と check を実行し、lint の規則を行う。"""
     collector = Collector(schemas)
-    workspace = find_workspace(start)
+    workspace = open_workspace(start, collector)
     if workspace is None:
-        collector.add("EXT-WORKSPACE-MISSING", None, "ワークスペース（.spec/bitz.yaml）が見つからない")
         return LintSession(collector, None)
-    multi, multi_path = multi_workspace_diagnostic_path(workspace)
-    if multi:
-        collector.add("EXT-MULTI-UNSUPPORTED", multi_path, "複合ワークスペースは対象の外である")
-        return LintSession(collector, None)
-    argv = core.core_argv(environment)
-    if not core.doctor_ok(argv, workspace.root):
-        collector.add("EXT-CORE-UNAVAILABLE", None, "Core を起動できないか、Core が bitz-sdd と互換でない")
+    argv = core.compatible_core(environment, workspace.root, collector)
+    if argv is None:
         return LintSession(collector, None)
 
     check = core.check_result(argv, workspace.root, base)

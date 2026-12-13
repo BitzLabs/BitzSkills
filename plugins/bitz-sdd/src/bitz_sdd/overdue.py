@@ -12,7 +12,7 @@ from bitz_sdd.diagnostics import Collector
 from bitz_sdd.plans import MS, scan_plans
 from bitz_sdd.report import reference_point
 from bitz_sdd.schemas import Schemas
-from bitz_sdd.workspace import find_workspace, multi_workspace_diagnostic_path
+from bitz_sdd.workspace import open_workspace
 
 
 @dataclass
@@ -40,13 +40,8 @@ def _result(collector: Collector, status: str, reference: dict[str, str] | None,
 def run_overdue(start: Path, use_now: bool, schemas: Schemas, now: datetime | None = None) -> OverdueResult:
     collector = Collector(schemas)
     # 1. ワークスペース
-    workspace = find_workspace(start)
+    workspace = open_workspace(start, collector)
     if workspace is None:
-        collector.add("EXT-WORKSPACE-MISSING", None, "ワークスペース（.spec/bitz.yaml）が見つからない")
-        return _result(collector, "error", None, [])
-    multi, multi_path = multi_workspace_diagnostic_path(workspace)
-    if multi:
-        collector.add("EXT-MULTI-UNSUPPORTED", multi_path, "複合ワークスペースは対象の外である")
         return _result(collector, "error", None, [])
     root = workspace.root
 

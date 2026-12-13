@@ -55,13 +55,20 @@ class CoreVersion:
         found = self.tasks_with_id(identifier)
         return found[0] if len(found) == 1 else None
 
+    def scope_documents(self, task: CoreDocument) -> list[CoreDocument]:
+        """TASK の範囲の文書（`relations.addresses` の値の持ち主の文書。TASK 自身は入れない。同じ文書が2回以上現れてもよい）。"""
+        return [
+            owner
+            for value in addresses_of(task.frontmatter)
+            for owner in self.with_id(value.split(":", 1)[0])
+            if owner.path != task.path
+        ]
+
     def related_paths(self, task: CoreDocument) -> list[str]:
         """TASK の関係するパス（changes、範囲の文書の位置、implements、tests の path）。"""
         paths = changes_of(task.frontmatter)
-        for value in addresses_of(task.frontmatter):
-            for owner in self.with_id(value.split(":", 1)[0]):
-                if owner.path != task.path:
-                    paths += [owner.path, *implements_of(owner.frontmatter), *test_paths_of(owner.frontmatter)]
+        for owner in self.scope_documents(task):
+            paths += [owner.path, *implements_of(owner.frontmatter), *test_paths_of(owner.frontmatter)]
         return paths
 
 

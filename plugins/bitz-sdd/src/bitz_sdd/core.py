@@ -5,10 +5,12 @@ from __future__ import annotations
 import json
 import subprocess
 from collections.abc import Mapping
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 from bitz_sdd import __version__
+from bitz_sdd.diagnostics import Collector
 
 CORE_ENVIRONMENT = "BITZ_SDD_CORE"
 DEFAULT_CORE = "bitz"
@@ -26,14 +28,31 @@ def core_argv(environment: Mapping[str, str]) -> list[str]:
     return [DEFAULT_CORE]
 
 
-def _run_json(argv: list[str], cwd: Path) -> dict[str, Any] | None:
-    """シェルを介さずに起動し、標準出力を JSON のオブジェクトとして読む。起動できないか読めなければ None。"""
+@dataclass(frozen=True)
+class CoreOutput:
+    """Core の終了コードと、標準出力と標準エラー出力のバイト列。"""
+
+    exit_code: int  # シグナルで終わった場合は負
+    stdout: bytes
+    stderr: bytes
+
+
+def run_core(argv: list[str], cwd: Path) -> CoreOutput | None:
+    """シェルを介さずに起動する。起動できなければ None。"""
     try:
         result = subprocess.run(argv, cwd=cwd, stdin=subprocess.DEVNULL, capture_output=True)
     except (OSError, ValueError):
         return None
+    return CoreOutput(result.returncode, result.stdout, result.stderr)
+
+
+def _run_json(argv: list[str], cwd: Path) -> dict[str, Any] | None:
+    """起動して、標準出力を JSON のオブジェクトとして読む。起動できないか読めなければ None。"""
+    output = run_core(argv, cwd)
+    if output is None:
+        return None
     try:
-        data = json.loads(result.stdout.decode("utf-8"))
+        data = json.loads(output.stdout.decode("utf-8"))
     except (UnicodeDecodeError, ValueError):
         return None
     return data if isinstance(data, dict) else None
@@ -63,6 +82,15 @@ def doctor_ok(argv: list[str], cwd: Path) -> bool:
         return False
     plugin_checks = [item for item in checks if isinstance(item, dict) and item.get("name") == "plugin"]
     return bool(plugin_checks) and all(item.get("status") == "passed" for item in plugin_checks)
+
+
+def compatible_core(environment: Mapping[str, str], root: Path, collector: Collector) -> list[str] | None:
+    """互換の Core の argv（§4.2 の1）。起動できないか互換でなければ、診断を加えて None を返す。"""
+    argv = core_argv(environment)
+    if not doctor_ok(argv, root):
+        collector.add("EXT-CORE-UNAVAILABLE", None, "Core を起動できないか、Core が bitz-sdd と互換でない")
+        return None
+    return argv
 
 
 def check_result(argv: list[str], cwd: Path, base: str | None) -> bool | None:

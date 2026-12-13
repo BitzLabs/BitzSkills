@@ -66,8 +66,13 @@ def resolve(schemas: Schemas, directory_parts: tuple[str, ...], target: str) -> 
     return Resolution(OUTSIDE) if parts is None else Resolution(POSITION, parts)
 
 
-def position_exists(root: Path, parts: tuple[str, ...]) -> bool:
-    """途中の各要素がシンボリックリンクでないディレクトリで、最後の要素に何かがあるか（シンボリックリンクはたどらない。手順5）。"""
+def position_exists(root: Path, parts: tuple[str, ...], planned: tuple[str, ...] = ()) -> bool:
+    """途中の各要素がシンボリックリンクでないディレクトリで、最後の要素に何かがあるか（シンボリックリンクはたどらない。手順5）。
+
+    planned は、これから書くファイルの位置である。書いた後の状態で判定するため、その位置と、途中のディレクトリはあるものとする。
+    """
+    if parts and parts == planned[: len(parts)]:
+        return True
     current = root
     try:
         for component in parts[:-1]:
@@ -81,12 +86,16 @@ def position_exists(root: Path, parts: tuple[str, ...]) -> bool:
         return False
 
 
-def broken_links(schemas: Schemas, root: Path, path: str, body: Body) -> Iterator[tuple[int, str]]:
-    """文書の本文の LINK-BROKEN の行と理由（02_note §9.1。文書のあるディレクトリから解決する）。"""
-    directory = tuple(path.split("/")[:-1])
+def broken_links(schemas: Schemas, root: Path, path: str, body: Body, *, planned: bool = False) -> Iterator[tuple[int, str]]:
+    """文書の本文の LINK-BROKEN の行と理由（02_note §9.1。文書のあるディレクトリから解決する）。
+
+    planned なら、この文書をまだ書いていないものとして、書いた後の状態で参照先を判定する（09_write_commands §4.4、§5.3）。
+    """
+    position = tuple(path.split("/"))
+    directory = position[:-1]
     for link in body.links():
         resolution = resolve(schemas, directory, link.target)
         if resolution.kind == BROKEN:
             yield link.line_number, f"参照先 {link.target} を UTF-8 として戻せない"
-        elif resolution.kind == POSITION and not position_exists(root, resolution.parts):
+        elif resolution.kind == POSITION and not position_exists(root, resolution.parts, position if planned else ()):
             yield link.line_number, f"参照先 {link.target} がない"
