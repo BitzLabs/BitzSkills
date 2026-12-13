@@ -206,8 +206,10 @@ class Recorder:
         except ResultUnusable as error:
             problems.append(str(error))
         problems += self._changes_after_run()  # 試験が作業ツリーを変えたことは、ほかの理由があっても知らせる
-        if record is None or problems:
+        if record is None:
             raise ResultUnusable("。".join(problems))
+        if problems:  # 試験の合否は分かっているので、失敗が隠れないように書く
+            raise ResultUnusable("。".join([*problems, f"この TASK の結果は {record.value['status']} だった（記録していない）"]))
         return record
 
     def _record(self, task: CoreDocument, arguments: list[str], output: core.CoreOutput | None) -> Record:

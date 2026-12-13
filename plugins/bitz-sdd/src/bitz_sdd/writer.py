@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import os
+import signal
 import stat
 from collections.abc import Iterator, Sequence
 from contextlib import contextmanager, suppress
@@ -15,8 +16,11 @@ from pathlib import Path
 
 # 位置だけを得る開き方（O_PATH）があれば使う。なければ（macOS）、読む権限も要る
 DIRECTORY_FLAGS = getattr(os, "O_PATH", os.O_RDONLY) | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
-CREATE_FLAGS = os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC
+# 作った直後に別のプロセスが足しても上書きしないように、新しく作るファイルも末尾への追記で書く
+CREATE_FLAGS = os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_APPEND | os.O_NOFOLLOW | os.O_CLOEXEC
 APPEND_FLAGS = os.O_WRONLY | os.O_APPEND | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC
+
+DEFERRED_SIGNALS = (signal.SIGINT, signal.SIGTERM)
 
 CREATED = "created"
 APPENDED = "appended"
@@ -163,51 +167,81 @@ class _Transaction:
 
     def _fill(self, descriptor: int, target: Target) -> None:
         info = os.fstat(descriptor)
-        if target.existing_size is not None:
-            if not stat.S_ISREG(info.st_mode):
-                raise WriteRefused(target.position, "シンボリックリンクでない通常のファイルでない")
-            if info.st_size != target.existing_size:
-                raise WriteRefused(target.position, "読んだ後に大きさが変わった（別のプロセスが書いた）")
+        if not stat.S_ISREG(info.st_mode):
+            raise WriteRefused(target.position, "シンボリックリンクでない通常のファイルでない")
+        if info.st_size != (target.existing_size or 0):
+            raise WriteRefused(target.position, "読んだか作った後に大きさが変わった（別のプロセスが書いた）")
         written = _Written(target.position, _identity(info), target.existing_size)
         self.files.append(written)
         while written.count < len(target.data):
             written.count += os.write(descriptor, target.data[written.count :])
         os.fsync(descriptor)  # 容量の不足などを、書き終えた後の誤りとして見落とさない
 
-    def roll_back(self) -> None:
-        """自分が作ったファイルとディレクトリを消し、足した部分を除く。別のプロセスが替えたものには触らない。"""
+    def roll_back(self) -> list[str]:
+        """自分が作ったファイルとディレクトリを消し、足した部分を除く。別のプロセスが替えたものには触らない。
+
+        自分の書いた分を除けなかったファイルのパスを返す。
+        """
+        left: list[str] = []
         for written in reversed(self.files):
+            restored = False
             with suppress(OSError, WriteRefused), self._parent(written.position, create=False) as parent:
-                if written.before is None:
-                    self._remove(written, parent)
-                else:
-                    self._cut(written, written.before, parent)
+                restored = self._remove(written, parent) if written.before is None else self._cut(written, written.before, parent)
+            if not restored and written.count:
+                left.append("/".join(written.position))
         for position in reversed(self.directories):
             with suppress(OSError, WriteRefused), self._parent(position, create=False) as parent:
                 os.rmdir(position[-1], dir_fd=parent)  # 別のプロセスが中に何かを作っていれば、消えない
+        return left
 
-    def _remove(self, written: _Written, parent: int) -> None:
+    # 大きさが自分の書いた分と合わなければ、別のプロセスも書いたので、消すことも切り詰めることもしない（§1.1）。どちらも戻せたかを返す
+
+    def _remove(self, written: _Written, parent: int) -> bool:
         found = _lstat(written.position[-1], parent)
-        if found is not None and _identity(found) == written.identity:
-            os.unlink(written.position[-1], dir_fd=parent)
+        if found is None or _identity(found) != written.identity:
+            return True  # 自分の書いたファイルは、もうここにない
+        if found.st_size != written.count:
+            return False
+        os.unlink(written.position[-1], dir_fd=parent)
+        return True
 
-    def _cut(self, written: _Written, before: int, parent: int) -> None:
+    def _cut(self, written: _Written, before: int, parent: int) -> bool:
         descriptor = os.open(written.position[-1], APPEND_FLAGS, dir_fd=parent)
         try:
             info = os.fstat(descriptor)
-            # 大きさが自分の書いた分と合わなければ、別のプロセスも書いたので切り詰めない（§1.1）
-            if _identity(info) == written.identity and info.st_size == before + written.count:
-                os.ftruncate(descriptor, before)
+            if _identity(info) != written.identity:
+                return True
+            if info.st_size != before + written.count:
+                return False
+            os.ftruncate(descriptor, before)
+            return True
         finally:
             os.close(descriptor)
+
+
+@contextmanager
+def _signals_deferred() -> Iterator[None]:
+    """中断と終了の信号を待たせ、書き終えるか戻し終えてから受け取る（§1.1）。書き込みは短い。"""
+    previous = signal.pthread_sigmask(signal.SIG_BLOCK, DEFERRED_SIGNALS)
+    try:
+        yield
+    finally:
+        signal.pthread_sigmask(signal.SIG_SETMASK, previous)
 
 
 def write(root: Path, targets: Sequence[Target]) -> None:
     """すべてのファイルを順に書く。1つでも書けなければ、始める前の状態へ戻して WriteRefused を投げる。"""
     transaction = _Transaction(root)
-    try:
-        for target in targets:
-            transaction.write(target)
-    except BaseException:  # 中断（KeyboardInterrupt）でも、書きかけを残さない
-        transaction.roll_back()
-        raise
+    with _signals_deferred():
+        try:
+            for target in targets:
+                transaction.write(target)
+        except WriteRefused as error:
+            left = transaction.roll_back()
+            if left:
+                reason = f"{error.reason}。別のプロセスも書いたなどのため、書きかけを除けなかった。中身を確かめて直す: {'、'.join(left)}"
+                raise WriteRefused(error.path.split("/"), reason) from error
+            raise
+        except BaseException:
+            transaction.roll_back()
+            raise
