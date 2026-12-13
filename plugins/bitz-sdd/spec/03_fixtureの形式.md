@@ -1,7 +1,7 @@
 # bitz-sdd の fixture の形式
 
 本書は、`bitz-sdd` の受入れに使う fixture の形と、それを実行する道具の契約を定める（ADR-091 の Decision 4）。
-fixture の期待値は、[01_共通契約.md](01_共通契約.md)、[02_note.md](02_note.md)、[04_journal.md](04_journal.md)、[05_spike.md](05_spike.md)、[06_ms.md](06_ms.md)、[07_plan.md](07_plan.md)、[08_plan_status.md](08_plan_status.md)、[09_write_commands.md](09_write_commands.md) と `schemas/` だけを根拠に決め、実装を読んで合わせない。
+fixture の期待値は、[01_共通契約.md](01_共通契約.md)、[02_note.md](02_note.md)、[04_journal.md](04_journal.md)、[05_spike.md](05_spike.md)、[06_ms.md](06_ms.md)、[07_plan.md](07_plan.md)、[08_plan_status.md](08_plan_status.md)、[09_write_commands.md](09_write_commands.md)、[10_plan_pass.md](10_plan_pass.md) と `schemas/` だけを根拠に決め、実装を読んで合わせない。
 
 ## 1. 置き場
 
@@ -54,7 +54,7 @@ tests/bitz-sdd/
 | `git` | ○ | `true` なら作業ツリーで `git init` する。`false` なら Git のリポジトリを作らない |
 | `core` | — | `"real"`（既定。実際の Core を使う）か `"unavailable"`（存在しない実行体を `BITZ_SDD_CORE` に渡す） |
 | `workspace` | — | CLI を起動する作業ディレクトリの、作業ツリーのルートからの相対パス。既定は `"."` |
-| `args` | ○ | `bitz-sdd` に渡す引数の配列。`--now` は使わない。`journal add` には `--at` を必ず書く（引数の誤りの fixture を除く） |
+| `args` | ○ | `bitz-sdd` に渡す引数の配列。`--now` は使わない。`journal add` と、`--by` のある `plan pass` には `--at` を必ず書く（引数の誤りの fixture を除く） |
 | `steps` | ○ | 1件以上の段の配列（§3） |
 
 段のキー:
@@ -74,7 +74,7 @@ tests/bitz-sdd/
   後の段で作業ツリーを戻せば、「ステージして作業ツリーで戻した変更」を作れる。`stage` の段の後に `commitDate` の段を置かない（ステージした変更がそのコミットに入るため）。
 - **コミットの ID の差し込み**（第4段）: 段の `overlay` のファイルの名前と中身（UTF-8 として読めるもの）、`delete`、`symlinks` の `path` と `target` の中の `{{commit:N}}` を、
   N 番目（1始まり）の段のコミットの ID（40桁の小文字の16進数）に置き換えてから置く。N はその段より前の、`commitDate` のある段でなければならない。
-  `expected.json` の中の `{{commit:N}}` も、比べる前に同じく置き換える（N は `commitDate` のある段ならどれでもよい）。`generate` のパスと `args` は置き換えない。
+  `expected.json` の中の `{{commit:N}}` も、比べる前に同じく置き換える（N は `commitDate` のある段ならどれでもよい）。`args` の中も、CLI を起動する前に同じく置き換える（第5段の後半。N は `commitDate` のある段ならどれでもよい）。`generate` のパスは置き換えない。
   差し込みのあるファイルは SHA-256 を前もって書けないので、品質の証拠（`collectedEvidence`）には差し込みのないファイルを使う。
   verify の記録の名前（`verify-<C>.json`）と `subjectCommit` を書くために使う。
 - 1 MiB を超える添付のような大きなファイルは、`generate` で作り、fixture のディレクトリに置かない。
@@ -123,7 +123,7 @@ tests/bitz-sdd/
   "result": {
     "schemaVersion": "1.0",
     "tool": "bitz-sdd",
-    "toolVersion": "0.8.0",
+    "toolVersion": "0.9.0",
     "operation": "lint",
     "status": "failed",
     "diagnostics": [
@@ -144,8 +144,8 @@ tests/bitz-sdd/
 比べ方:
 
 - `stdout: "json"` では、標準出力を JSON として読み、`operation` が `lint` なら `schemas/lint-result.schema.json` に、`report-stale` なら
-  `schemas/report-stale.schema.json` に、`report-overdue` なら `schemas/report-overdue.schema.json` に、`plan-status` なら `schemas/plan-status.schema.json` に、`plan-next` なら同じスキーマの `$defs/planNext` に、`record-verify`、`journal-add`、`plan-new` なら `schemas/write-result.schema.json` に合うことを確かめる。
-  `plan-status` の `phases[].conditions[].reasons` は文言なので、`message` と同じく、比べる前に実際の結果から除く（期待値に書かない）。そのうえで、`diagnostics[]` の各要素から `message` を除いたものを、`result` と**完全に**比べる
+  `schemas/report-stale.schema.json` に、`report-overdue` なら `schemas/report-overdue.schema.json` に、`plan-status` なら `schemas/plan-status.schema.json` に、`plan-next` なら同じスキーマの `$defs/planNext` に、`record-verify`、`journal-add`、`plan-new` なら `schemas/write-result.schema.json` に、`plan-pass` なら `schemas/plan-pass-result.schema.json` に合うことを確かめる。
+  `plan-status` の `phases[].conditions[].reasons` と `plan-pass` の `phase.conditions[].reasons` は文言なので、`message` と同じく、比べる前に実際の結果から除く（期待値に書かない）。そのうえで、`diagnostics[]` の各要素から `message` を除いたものを、`result` と**完全に**比べる
   （キーの過不足、配列の順序と件数を含む）。
 - `stdout: "text"` では、標準出力が空でないことだけを確かめる。文言は比べない。
 - `stdout: "empty"` では、標準出力が空であることを確かめる。
@@ -177,17 +177,17 @@ CLI と Core を呼び出さずに、次を確かめる。1件でも当たれば
 1. 各 fixture が §1〜§4 の形に合う（ID とディレクトリ名、必須のキー、`overlay` のディレクトリがある、`git: false` で `commitDate` を使っていない、
    `args` に `--now` がない、`result` に `diagnostics[].message` と `phases[].conditions[].reasons` を補ったもの（空の文字列と空の配列）がスキーマに合う、
    `{{commit:N}}` の N が §2 の条件に合う（スキーマには、`{{commit:N}}` を `0` を40個並べた仮の値に置き換えてから当てる）、`files` が §4.1 の形に合い、`result.written[]` の各パスの前に、すべてに共通の1つの接頭辞（空か、ワークスペースのルートの
-   `<ディレクトリ>/`）を付けたものが `files` にあり、`change` が、`created` には `created`、`appended` には `modified` で対応する、終了コードが4でない `journal add` の `args` に `--at` がある）。
+   `<ディレクトリ>/`）を付けたものが `files` にあり、`change` が、`created` には `created`、`appended` と `modified` には `modified` で対応する、終了コードが4でない `journal add` と `--by` のある `plan pass` の `args` に `--at` がある）。
 2. `covers` の各コードが、`schemas/lint-result.schema.json` の診断コードの一覧にある。
 3. 診断コードの一覧の各コードについて、そのコードを `covers` に持ち、かつ `result.diagnostics` にそのコードが現れる fixture が1件以上ある（陽性の例）。
 4. 診断コードの一覧の各コードについて、そのコードを `covers` に持ち、かつ `result.diagnostics` にそのコードが現れない fixture が1件以上ある（陰性の例。
    規則の条件の境目で診断が出ないことを確かめる）。ただし、`EXT-WORKSPACE-MISSING`、`EXT-MULTI-UNSUPPORTED`、`EXT-CORE-UNAVAILABLE`、`EXT-GIT-UNAVAILABLE` は除く。
 5. `stdout` が `"empty"` の fixture の終了コードは4である。
-6. `plan status`、`plan next`、`lint` の fixture の期待値が、`plan_reference.py` の計算（§5.1）と一致する。
+6. `plan status`、`plan next`、`plan pass`、`lint` の fixture の期待値が、`plan_reference.py` の計算（§5.1）と一致する。
 
 ### 5.1 独立の計算（`plan_reference.py`）
 
-[08_plan_status.md](08_plan_status.md) の評価（条件の結果、`passable`、`currentPhase`、`nextTasks`、`checkChanges`、`exitChanged`、`PLAN-REGRESSION`、`PLAN-CHECK-CHANGED`）を、
+[08_plan_status.md](08_plan_status.md) の評価（条件の結果、`passable`、`currentPhase`、`nextTasks`、`checkChanges`、`exitChanged`、`PLAN-REGRESSION`、`PLAN-CHECK-CHANGED`）と、[10_plan_pass.md](10_plan_pass.md) §3〜§6 の計算（`since`、`exitHistory`、`removedPhases`、`ready`、`confirmations`、`status`）を、
 規範から独立に書いた計算とする。期待値の書き誤りを、CLI がなくても見つけるためである。
 
 - `bitz_sdd` を import せず、その実装を写さない。規範を改めたら、実装とは別に直す。

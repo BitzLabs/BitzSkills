@@ -13,6 +13,7 @@ SDD の拡張の CLI `bitz-sdd` の規範である（ADR-091）。設計の経�
 | [07_plan.md](07_plan.md) | MS と PLAN の置き場、PLAN の形と静的な規則、TASK のリスクの帯（第3段） |
 | [08_plan_status.md](08_plan_status.md) | PLAN の通過の条件の評価、記録の読み方と古さ、検査の保護（第4段） |
 | [09_write_commands.md](09_write_commands.md) | 書くコマンド `record verify`、`journal add`、`plan new`（第5段の前半） |
+| [10_plan_pass.md](10_plan_pass.md) | 段階の通過の記録 `plan pass` と、`record verify --plan`（第5段の後半） |
 
 機械が読む形は `../schemas/` の JSON Schema（Draft 2020-12）を正本とする。
 
@@ -28,11 +29,12 @@ SDD の拡張の CLI `bitz-sdd` の規範である（ADR-091）。設計の経�
 | `report-overdue.schema.json` | `bitz-sdd report --overdue --format json` の結果（第3段） |
 | `plan-status.schema.json` | `bitz-sdd plan status` と `plan next` の結果（第4段）。`$defs/rules` は記録の置き場と読み方の定数。記録の形は `bitz-quality` のスキーマを正本とする |
 | `write-result.schema.json` | 書くコマンドの結果（第5段の前半）。`$defs/rules` は書くコマンドの定数 |
+| `plan-pass-result.schema.json` | `bitz-sdd plan pass` の結果（第5段の後半）。`$defs/rules` は `plan pass` の定数 |
 
 - 実装は、規則の定数（状態と種類の語彙、遷移、必須の節、字句の正規表現、添付の種類と上限、診断コードと重大度、設定の既定の値）を
   スキーマ（各フロントマターのスキーマと `journal-entry.schema.json`、`task-extension.schema.json` の `$defs/rules`、`lint-result.schema.json` の `$defs/severityByCode`、`config.schema.json` の `default` と `$defs/limits`）
   から読み、別に持たない（ADR-091 の Decision 1）。本文の表とスキーマが食い違う場合は、誤りとして両方を直す。
-- 検証は Draft 2020-12 で行う。`report-stale.schema.json`、`report-overdue.schema.json`、`plan-status.schema.json`、`write-result.schema.json` は `lint-result.schema.json` の `$defs/diagnostic` を参照するので、同じ登録簿に入れて検証する。
+- 検証は Draft 2020-12 で行う。`report-stale.schema.json`、`report-overdue.schema.json`、`plan-status.schema.json`、`write-result.schema.json`、`plan-pass-result.schema.json` は `lint-result.schema.json` の `$defs/diagnostic` を参照するので、同じ登録簿に入れて検証する。
 - スキーマの検証の違反から診断コードを決める方法は、02_note §4.1 による（キーワード `x-diagnostic`）。
 
 ## 既知の制限（第1段から）
@@ -50,8 +52,8 @@ SDD の拡張の CLI `bitz-sdd` の規範である（ADR-091）。設計の経�
 - `exit` を変えずに、Q2 か Q3 の TASK の `x-plan` と `x-phase` を消して段階から外す変更は、取りやめの手順と同じ形なので、どの規則でも知らせない。
   PR のレビューで確かめる（第4段）。
 - まだ始まっていない後の段階の `exit` の変更は、知らせない（提案37 §3.7 の対象は、今の段階と通過した段階）。そのため、先の PR で後の段階の `exit` を弱めておくと、
-  その段階が今の段階になったときには、基準版の `exit` がすでに弱いので、exit の変更に当たらない。PR のレビューで確かめる。第5段の `plan pass` で、通過の時点に
-  `exit` の変更の経緯を人に示すことを検討する（第4段）。
+  その段階が今の段階になったときには、基準版の `exit` がすでに弱いので、exit の変更に当たらない。PR のレビューで確かめる。`plan pass` は、
+  PLAN が `active` になってからのその段階の `exit` の変更をすべて示すので、通過の時点では見える（第5段）。
 - 第4段の評価は、次のことを確かめない。`plan status` は、通過できない理由を見つける道具で、通過の判断は人が行う。
   - **比べるのは、基準版か記録のコミットとの差だけである。** 前の変更で検査の保護を外す、入れ子のワークスペースを置く、範囲を変えるなどしておけば、後の変更では検出しない。
     `--base` を指定しなければ基準版は `HEAD` なので、同じ PR の前のコミットの変更も見ない。CI では `--base` に統合先との merge base を渡す。
@@ -75,6 +77,8 @@ SDD の拡張の CLI `bitz-sdd` の規範である（ADR-091）。設計の経�
 - `record verify` の `rawResult` と `stderr` には、Core の伏せ字を通らない文字（絶対パスなど）が入りうる。コミットの前に確かめる（第5段）。
 - 記録の置き場が無視の設定に当たっていても、`record verify` は記録を書いて通過とする。コミットできないので、`git status` で確かめる（第5段）。
 - `plan new` の番号は、別のブランチの PLAN と重なりうる。統合の後に lint の `EXT-ID-DUPLICATE` で見つかる（第5段）。
+- `plan pass` は、`--by` の名前の人が本当に確かめたかと、手で書いた通過の記録を検査できない。`passed.commit` を手で新しいコミットに替えると、次の段階の始まりが後ろへずれる（第5段）。
+- `plan pass` の通過の条件の履歴は、PLAN の ID を変えると、変えたコミットから始まる。段階の始まりより後の変更だけは、TASK の所属から見える（08 §6.2 の3。第5段）。
 - 部分クローンや浅いクローンでは、記録と基準版を判定できず `unknown` や警告になりやすい。CI で `plan status` を使うときは、全部の履歴と内容を取る（第4段）。
 
-第1段の範囲は note と、その検査に要る共通の部分である。第2段で JOURNAL と spike を、第3段で MS と PLAN の静的な検査とリスクの帯を、第4段で PLAN の通過の条件の評価を、第5段の前半で書くコマンド（`record verify`、`journal add`、`plan new`）を加えた。`plan pass`（第5段の後半）、`links`、`graph` は、後の段で規範から加える。
+第1段の範囲は note と、その検査に要る共通の部分である。第2段で JOURNAL と spike を、第3段で MS と PLAN の静的な検査とリスクの帯を、第4段で PLAN の通過の条件の評価を、第5段の前半で書くコマンド（`record verify`、`journal add`、`plan new`）を、後半で段階の通過の記録（`plan pass`）を加えた。`links`、`graph` は、後の段で規範から加える。

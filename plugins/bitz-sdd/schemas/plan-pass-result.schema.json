@@ -1,0 +1,513 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "plan-pass-result.schema.json",
+  "$comment": "bitz-sdd plan pass の --format json の結果（spec/10_plan_pass.md §7）。$defs/rules は plan pass の定数の正本である",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "tool",
+    "toolVersion",
+    "operation",
+    "status",
+    "written",
+    "commit",
+    "plan",
+    "phase",
+    "ready",
+    "since",
+    "exitHistory",
+    "removedPhases",
+    "confirmations",
+    "diagnostics"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0"
+    },
+    "tool": {
+      "const": "bitz-sdd"
+    },
+    "toolVersion": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    },
+    "operation": {
+      "const": "plan-pass"
+    },
+    "status": {
+      "enum": [
+        "passed",
+        "ready",
+        "failed",
+        "error"
+      ]
+    },
+    "written": {
+      "type": "array",
+      "maxItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "change"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "change": {
+            "const": "modified"
+          }
+        }
+      }
+    },
+    "commit": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$",
+          "not": {
+            "pattern": "[\\n\\r]"
+          }
+        }
+      ]
+    },
+    "plan": {
+      "$ref": "plan-status.schema.json#/properties/plan"
+    },
+    "phase": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "plan-status.schema.json#/properties/phases/items"
+        }
+      ]
+    },
+    "ready": {
+      "type": "boolean"
+    },
+    "since": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "commit",
+            "reason"
+          ],
+          "properties": {
+            "commit": {
+              "type": "string",
+              "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$",
+              "not": {
+                "pattern": "[\\n\\r]"
+              }
+            },
+            "reason": {
+              "enum": [
+                "previous-phase",
+                "activated"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "exitHistory": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "commit",
+          "exit"
+        ],
+        "properties": {
+          "commit": {
+            "type": "string",
+            "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$",
+            "not": {
+              "pattern": "[\\n\\r]"
+            }
+          },
+          "exit": {
+            "$ref": "plan-frontmatter.schema.json#/properties/phases/items/properties/exit"
+          }
+        }
+      }
+    },
+    "removedPhases": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^P[1-9][0-9]*$",
+        "not": {
+          "pattern": "[\\n\\r]"
+        }
+      }
+    },
+    "confirmations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "number",
+          "kind",
+          "condition",
+          "task",
+          "decision",
+          "paths",
+          "result"
+        ],
+        "properties": {
+          "number": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "kind": {
+            "enum": [
+              "manual",
+              "review",
+              "check-change",
+              "exit-change"
+            ]
+          },
+          "condition": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S",
+                "not": {
+                  "pattern": "[\\n\\r]"
+                }
+              }
+            ]
+          },
+          "task": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "pattern": "^TASK-[0-9]{3,}$",
+                "not": {
+                  "pattern": "[\\n\\r]"
+                }
+              }
+            ]
+          },
+          "decision": {
+            "enum": [
+              "not_ready",
+              "unknown",
+              null
+            ]
+          },
+          "paths": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "result": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S",
+                "not": {
+                  "pattern": "[\\n\\r]"
+                }
+              }
+            ]
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "manual"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "condition": {
+                  "type": "string"
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "condition": {
+                  "type": "null"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "review",
+                    "check-change"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "task": {
+                  "type": "string"
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "task": {
+                  "type": "null"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "review"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "decision": {
+                  "type": "string"
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "decision": {
+                  "type": "null"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "check-change"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "paths": {
+                  "minItems": 1
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "paths": {
+                  "maxItems": 0
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "diagnostics": {
+      "type": "array",
+      "items": {
+        "$ref": "lint-result.schema.json#/$defs/diagnostic"
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "error"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "written": {
+            "maxItems": 0
+          },
+          "commit": {
+            "type": "null"
+          },
+          "plan": {
+            "type": "null"
+          },
+          "phase": {
+            "type": "null"
+          },
+          "ready": {
+            "const": false
+          },
+          "since": {
+            "type": "null"
+          },
+          "exitHistory": {
+            "maxItems": 0
+          },
+          "removedPhases": {
+            "maxItems": 0
+          },
+          "confirmations": {
+            "maxItems": 0
+          },
+          "diagnostics": {
+            "minItems": 1,
+            "contains": {
+              "properties": {
+                "severity": {
+                  "const": "error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "commit": {
+            "not": {
+              "type": "null"
+            }
+          },
+          "plan": {
+            "not": {
+              "type": "null"
+            }
+          },
+          "phase": {
+            "not": {
+              "type": "null"
+            }
+          },
+          "since": {
+            "not": {
+              "type": "null"
+            }
+          },
+          "exitHistory": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "passed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "written": {
+            "minItems": 1
+          },
+          "ready": {
+            "const": true
+          },
+          "confirmations": {
+            "items": {
+              "properties": {
+                "result": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "written": {
+            "maxItems": 0
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "ready"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "ready": {
+            "const": true
+          },
+          "confirmations": {
+            "items": {
+              "properties": {
+                "result": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "rules": {
+      "$comment": "plan pass の定数（spec/10_plan_pass.md）。検証には使わない。実装はここから読み、別に持たない",
+      "const": {
+        "commitPattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$",
+        "confirmPattern": "^([1-9][0-9]{0,5})=(.*)$",
+        "passablePlanStatuses": [
+          "active"
+        ],
+        "notePathLimit": 3,
+        "noteCommitDigits": 12,
+        "confirmationKinds": [
+          "manual",
+          "review",
+          "check-change",
+          "exit-change"
+        ]
+      }
+    }
+  }
+}

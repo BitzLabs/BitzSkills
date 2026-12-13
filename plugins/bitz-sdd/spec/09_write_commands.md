@@ -3,7 +3,7 @@
 本書は、拡張の文書と記録を書くコマンド（`bitz-sdd record verify`、`bitz-sdd journal add`、`bitz-sdd plan new`）を定める（第5段の前半）。
 設計の経緯は提案37 §3.4、§3.6.1、§3.6.3、§3.10、§4 にある。用語は [02_note.md](02_note.md) §1 による。
 
-段階の通過を記録する `plan pass` と、`plan status --run-verify` は、第5段の後半で加える。
+段階の通過を記録する `plan pass` と、段階の TASK をまとめて確かめる `record verify --plan` は、[10_plan_pass.md](10_plan_pass.md) で定める（第5段の後半）。
 
 利用者の決定（2026-12-13）:
 
@@ -74,7 +74,7 @@ bitz-sdd plan new --title <題> (--single-phase | --phase <題>...) [--serves <M
 次は引数の誤り（終了コード4。01_共通契約 §3）とする。ファイルを見ずに、引数だけで決まるものである。
 
 - `record` に `verify` がない、`journal` に `add` がない、`plan new` に位置の引数がある。
-- `record verify` に TASK の ID（`^TASK-[0-9]{3,}$`）が1つもないか、同じ ID が2つ以上ある。`journal add` に TASK の ID がちょうど1つない。字句に合わない ID がある。
+- `record verify` に TASK の ID（`^TASK-[0-9]{3,}$`）も `--plan`（10_plan_pass §9）もないか、同じ ID が2つ以上ある。`journal add` に TASK の ID がちょうど1つない。字句に合わない ID がある。
 - `--timeout` の値が `^[1-9][0-9]{0,3}$` に合わないか、3600 を超える（Core の `verify` と同じ範囲）。
 - `--workspace`、`--timeout`、`--format`、`--status`、`--at`、`--serves` の値が `--` で始まる（値の欠けとする）。`--title`、`--phase` と、`--status` のほかの項目のオプションは自由な文を
   取るので、`--` で始まっていても、次の引数をそのまま値とする。
