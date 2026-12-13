@@ -232,6 +232,38 @@ class Merges(PassCase):
         self.assertEqual(self.paths(self.view()), [CI])
         with self.git_changed(lambda args: None if args[0] == "diff-tree" and "--stdin" not in args else args):
             self.assertEqual(self.paths(self.view()), [])
+        # text の案内のどれかで、捨てた変更の中身が見える
+        _, out, _ = run_cli(["plan", "pass", "PLAN-001", "P1"], self.ws.root, self.core)
+        shown = [shlex.split(line, comments=True) for line in out.splitlines() if line.startswith("  git ")]
+        outputs = [subprocess.run(argv, cwd=self.ws.root, capture_output=True, text=True, check=True).stdout for argv in shown]
+        self.assertTrue(any("-stricter" in output for output in outputs), out)
+
+    def test_activated_by_a_merge_commit(self) -> None:
+        """X が合流のコミットなら、X の第1親（合流した側）と比べる。C の版が履歴の単純化で並びにない場合も、条件の履歴に入る。"""
+        old = self.commit(PLAN=plan_text(status="draft"), T1=task_text())
+        self.switch("side", old)
+        self.ws.write("src/a.py", "2\n")
+        self.commit()
+        self.switch("main")
+        self.commit(CI="stricter\n")
+        active = self.merge("side", CI="strict\n", PLAN=plan_text())
+        result = self.view()
+        self.assertEqual(result["since"], {"commit": active, "reason": "activated"})
+        self.assertEqual(self.paths(result), [CI])
+        _, out, _ = run_cli(["plan", "pass", "PLAN-001", "P1"], self.ws.root, self.core)
+        self.assertIn(f"git diff {self.git('rev-parse', active + '^1')} ", out)
+
+    def test_exit_discarded_by_a_merge(self) -> None:
+        """枝の条件を捨てて、もう一方の条件を選んだ合流の版が、履歴の最後の項目になる。"""
+        start = self.commit(PLAN=plan_text(), T1=task_text())
+        self.switch("side", start)
+        self.ws.write("src/side.py", "1\n")
+        self.commit()
+        self.switch("main")
+        loose = self.commit(PLAN=plan_text(phase_text("P1", LOOSE)))
+        self.switch("side")
+        head = self.merge("main", "-s", "ours")
+        self.assertEqual([row["commit"] for row in self.view()["exitHistory"]], [start, loose, head])
 
     def test_the_same_paths_as_the_commands_of_the_specification(self) -> None:
         """まとめて読んだ差が、規範のコマンドをコミットごとに起動した結果と同じ。"""
@@ -317,11 +349,11 @@ class RecordsOfOtherBranches(PassCase):
         self.use_record(loose)
         _, out, _ = run_cli(["plan", "pass", "PLAN-001", "P1"], self.ws.root, self.core)
         shown = [line for line in out.splitlines() if line.startswith("  git ")]
-        self.assertEqual(len(shown), 2, out)
+        self.assertEqual(len(shown), 3, out)  # 間のコミット、X の第1親との差、使った記録のコミットとの差
         outputs = [subprocess.run(shlex.split(line, comments=True), cwd=self.ws.root, capture_output=True, text=True, check=True).stdout for line in shown]
         for part in ("+first", "+last"):
             self.assertIn(part, outputs[0])
-        self.assertIn("-on the side", outputs[1])
+        self.assertIn("-on the side", outputs[2])
         head = self.git("rev-parse", "HEAD")
         self.assertIn(f"plan pass PLAN-001 P1 --by '<名前>' --commit {head} --confirm '1=<文>' --confirm '2=<文>'", out)
         for part in ("動作を見た", CI, active):
@@ -344,6 +376,26 @@ class Start(PassCase):
                 self.commit(PLAN=plan_text(phase_text("P1", passed=commit), phase_text("P2")), T2=task_text("TASK-002", "P2"))
                 self.merge("side")
                 self.assertEqual(self.view("P2")["since"], {"commit": first, "reason": reason})
+
+    def test_dates_that_go_backwards(self) -> None:
+        """コミットの日時が逆転しても、前の段階の始まりを見失わない。"""
+        dates = iter(["2026-01-01T10:00:00+00:00", "2026-01-01T11:00:00+00:00", *["2026-01-01T09:00:00+00:00"] * 12])
+
+        def commit(**files: str) -> str:
+            with mock.patch.dict(os.environ, {"GIT_COMMITTER_DATE": next(dates)}):
+                for name, text in files.items():
+                    self.ws.write({"PLAN": PLAN, "CI": CI, "T1": ".spec/tasks/TASK-001.md", "src": "src/a.py"}[name], text)
+                self.git("add", "--", ".spec", ".github", "src")
+                self.git("commit", "-q", "-m", "c")
+                return self.git("rev-parse", "HEAD")
+
+        commit(PLAN=plan_text(phase_text("P1"), phase_text("P2")), T1=task_text())
+        passed = commit(src="passed\n")
+        commit(PLAN=plan_text(phase_text("P1", passed=passed), phase_text("P2")))
+        for number in range(9):
+            commit(src=f"{number}\n")
+        # P2 の TASK はないので、条件は満たさない
+        self.assertEqual(self.view("P2", code=1)["since"], {"commit": passed, "reason": "previous-phase"})
 
     def test_passed_commit_that_does_not_name_a_commit(self) -> None:
         first = self.commit(PLAN=plan_text(phase_text("P1"), phase_text("P2")), T1=task_text())
@@ -430,6 +482,13 @@ class Repositories(PassCase):
         result = self.view(code=3)
         self.assertEqual(codes(result), [("EXT-GIT-UNAVAILABLE", None, None)])
         self.assertIn("無視の設定", result["diagnostics"][0]["message"])
+
+    def test_plan_that_differs_from_the_commit(self) -> None:
+        """`skip-worktree` を付けた PLAN の変更は、作業ツリーの確認に現れない。"""
+        self.commit(PLAN=plan_text(), T1=task_text())
+        self.git("update-index", "--skip-worktree", PLAN)
+        self.ws.write(PLAN, plan_text(phase_text("P1", LOOSE)))
+        self.assertIn(("EXT-GIT-UNAVAILABLE", None, None), codes(self.view(code=3)))
 
     def test_objects(self) -> None:
         self.ws.write("実行.sh", "x")
@@ -600,7 +659,7 @@ class Writing(PassCase):
 
     def test_signals_wait_until_the_write_ends(self) -> None:
         after = self.before + b"x"
-        for number, expected in ((signal.SIGINT, KeyboardInterrupt), (signal.SIGTERM, SystemExit)):
+        for number, expected in ((signal.SIGINT, KeyboardInterrupt), (signal.SIGTERM, SystemExit), (signal.SIGHUP, SystemExit)):
             with self.subTest(signal=number):
                 self.file.write_bytes(self.before)
                 real = os.fsync
@@ -718,7 +777,15 @@ class Writing(PassCase):
         self.assertEqual(len(os.listdir("/dev/fd")), before)
 
 
-class UnprintablePaths(PassCase):
+class UnprintableText(PassCase):
+    def test_text_replaces_control_characters(self) -> None:
+        """題に制御文字があっても、text に偽の行を作れない。"""
+        self.commit(PLAN=plan_text().replace("title: 段階", 'title: "段階\\e[2K\\x85偽"'), T1=task_text())
+        for command in (["plan", "pass", "PLAN-001", "P1"], ["plan", "status", "PLAN-001"]):
+            with self.subTest(command=command):
+                _, out, _ = run_cli(command, self.ws.root, self.core)
+                self.assertIn("段階\uFFFD[2K\uFFFD偽", out)
+
     def test_paths_that_are_not_utf8_are_replaced(self) -> None:
         """UTF-8 で表せない名前の検査のファイルが変わっても、記録できる（10 §8）。"""
         self.commit(T1=task_text())

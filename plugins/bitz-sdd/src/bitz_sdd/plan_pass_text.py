@@ -22,7 +22,7 @@ def _compact(value: Any) -> str:
     return json.dumps(value, ensure_ascii=False)
 
 
-def pass_text(result: dict[str, Any], used_commits: list[str], condition_lines: list[str]) -> list[str]:
+def pass_text(result: dict[str, Any], compared_commits: list[str], condition_lines: list[str]) -> list[str]:
     """診断のほかの行。condition_lines は、`plan status` と同じ形の、TASK と条件の行である。"""
     lines = [f"bitz-sdd plan pass: {result['status']}（{STATES[result['status']]}）"]
     if result["phase"] is None:
@@ -32,7 +32,7 @@ def pass_text(result: dict[str, Any], used_commits: list[str], condition_lines: 
     reason = "前の段階を通過したコミット" if since["reason"] == PREVIOUS_PHASE else "PLAN が active になったコミット"
     lines += [
         f"{plan['id']}（{plan['status']}） {plan['path']}",
-        f"段階 {phase['id']} {phase['title']}",
+        f"段階 {phase['id']} {visible(phase['title'])}",
         f"対象のコミット: {commit}",
         f"段階の始まり: {since['commit']}（{reason}）",
         *condition_lines,
@@ -43,11 +43,11 @@ def pass_text(result: dict[str, Any], used_commits: list[str], condition_lines: 
     if result["reviewConditions"]:
         lines.append("レビューが付けた条件（確認は求めない）:")
         for row in result["reviewConditions"]:
-            lines.append(f"  {row['task']}: {row['action']}（担当 {row['owner']}、期限か判断の時点 {row['dueOrDecisionPoint']}）")
+            lines.append(f"  {row['task']}: {visible(row['action'])}（担当 {visible(row['owner'])}、期限か判断の時点 {visible(row['dueOrDecisionPoint'])}）")
     lines += _confirmation_lines(result)
     paths = [path for item in result["confirmations"] for path in item["paths"]]
     if paths:
-        lines += _change_commands(since, commit, used_commits, paths)
+        lines += _change_commands(since, commit, compared_commits, paths)
     if result["status"] == "ready":
         lines += _record_command(result)
     return lines
@@ -79,15 +79,18 @@ def _confirmation_lines(result: dict[str, Any]) -> list[str]:
     return lines
 
 
-def _change_commands(since: dict[str, str], commit: str, used_commits: list[str], paths: list[str]) -> list[str]:
-    """検査の変更の中身を見るコマンド。始まりが PLAN を active にしたコミットなら、そのコミット自身の変更も含める。"""
+def _change_commands(since: dict[str, str], commit: str, compared_commits: list[str], paths: list[str]) -> list[str]:
+    """検査の変更の中身を見るコマンド。始まりが PLAN を active にしたコミットなら、そのコミット自身の変更も含める。
+
+    合流で捨てた変更は `git log` の差に出ないので、始まりと使った記録のコミットとの差も示す。
+    """
     names = " ".join(shlex.quote(path) for path in paths)
     start = f"{since['commit']}..{commit}" if since["reason"] == PREVIOUS_PHASE else f"{commit} --not {since['commit']}^@"
     lines = [
         "検査の変更の中身は、ワークスペースのルートで次を実行して見る:",
         f"  git log -p -c --full-history {start} -- {names}",
     ]
-    return lines + [f"  git diff {used} {commit} -- {names}  # 使った記録のコミットとの差" for used in used_commits if used != commit]
+    return lines + [f"  git diff {used} {commit} -- {names}  # 始まりか、使った記録のコミットとの差" for used in compared_commits]
 
 
 def _record_command(result: dict[str, Any]) -> list[str]:

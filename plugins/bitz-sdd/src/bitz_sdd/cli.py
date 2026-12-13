@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any, TextIO
 
 from bitz_sdd import __version__, timepoint, write_values
+from bitz_sdd.pass_record import visible
 from bitz_sdd.plans import is_pass_date
 from bitz_sdd.schemas import Schemas, default_schemas
 from bitz_sdd.writer import CREATED
@@ -448,7 +449,7 @@ def plan_text(result: dict[str, Any]) -> str:
         lines.append(f"今の段階: {result['currentPhase'] if result['currentPhase'] is not None else 'なし（すべて通過を記録した）'}")
     for phase in result.get("phases", []):
         state = "通過を記録した" if phase["passed"] else "通過できる" if phase["passable"] else "通過できない"
-        lines.append(f"段階 {phase['id']} {phase['title']}: {state}")
+        lines.append(f"段階 {phase['id']} {visible(phase['title'])}: {state}")
         lines += _condition_lines(phase)
         if phase["checkChanges"] is None:
             lines.append("  検査の変更を判定できない（基準版を使えない）")
@@ -493,7 +494,7 @@ def plan_pass_text(outcome: Any) -> str:
     from bitz_sdd.plan_pass_text import pass_text
 
     result = outcome.result
-    lines = pass_text(result, outcome.used_commits, _condition_lines(result["phase"]) if result["phase"] is not None else [])
+    lines = pass_text(result, outcome.compared_commits, _condition_lines(result["phase"]) if result["phase"] is not None else [])
     if result["written"]:
         lines.append(f"書いた: {result['written'][0]['path']}。コミットし、記録を含む PR はマージコミットで統合する")
     if result["diagnostics"]:

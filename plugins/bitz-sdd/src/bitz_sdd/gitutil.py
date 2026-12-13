@@ -77,6 +77,23 @@ def start_git(cwd: Path, *args: str) -> subprocess.Popen[bytes]:
         raise GitFailed(f"Git を起動できない: {error}") from error
 
 
+def is_ancestor(cwd: Path, commit: str, other: str) -> bool:
+    """commit が other の祖先か（自身を含む）。"""
+    try:
+        result = subprocess.run(
+            ["git", "merge-base", "--is-ancestor", commit, other],
+            cwd=cwd,
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            env={**os.environ, **NO_FETCH_ENVIRONMENT},
+        )
+    except OSError as error:
+        raise GitFailed(f"Git を起動できない: {error}") from error
+    if result.returncode not in (0, 1):
+        raise GitFailed(result.stderr.decode("utf-8", "replace").strip())
+    return result.returncode == 0
+
+
 def toplevel(cwd: Path) -> Path | None:
     """cwd を含む Git のリポジトリのルート。リポジトリの外か、Git を起動できなければ None。"""
     try:

@@ -50,7 +50,7 @@ class Confirmation:
 
 @dataclass
 class PassResult(WriteResult):
-    used_commits: list[str] = field(default_factory=list)  # 使った記録のコミット（text の案内に使う）
+    compared_commits: list[str] = field(default_factory=list)  # 検査の変更を見るために比べたコミット（text の案内に使う）
 
 
 def _failure(collector: Collector) -> PassResult:
@@ -163,7 +163,7 @@ class Review:
     exit_history: list[dict[str, Any]]
     review_conditions: list[dict[str, str]]
     confirmations: list[dict[str, Any]]
-    used_commits: list[str]
+    compared_commits: list[str]
 
     def accept(self, confirmation: Confirmation, collector: Collector) -> bool:
         """確認を照らし合わせ、受け付けた文を項目に入れる（§6）。すべての項目を確認したか。"""
@@ -192,7 +192,7 @@ class Review:
             "confirmations": self.confirmations,
         }
         made = make_result(OPERATION, status, collector, fields, [target] if target is not None else [])
-        return PassResult(made.result, made.exit_code, self.used_commits)
+        return PassResult(made.result, made.exit_code, self.compared_commits)
 
 
 def _review(evaluator: Evaluator, plan: PlanDocument, phase: dict[str, Any], root: Path, commit: str) -> Review:
@@ -228,7 +228,7 @@ def _review(evaluator: Evaluator, plan: PlanDocument, phase: dict[str, Any], roo
         exit_history=exit_history,
         review_conditions=_review_conditions(evaluator, plan, phase),
         confirmations=[_confirmation(number, item) for number, item in enumerate(items, start=1)],
-        used_commits=used,
+        compared_commits=history.compared(used),
     )
 
 
