@@ -110,7 +110,7 @@ class PlanHistory:
 
     def _versions(self) -> tuple[PlanVersion, list[PlanVersion]]:
         """始まりの版 X と、後の版（X と C を含む）。"""
-        commits = self._list(self.commit, path=self.schemas.plans_dir)
+        commits = self._list(self.commit, paths=(self.schemas.plans_dir,))
         versions = [PlanVersion(commit, plan) for commit in commits if (plan := self._plan_at(commit)) is not None]
         if self.commit not in commits:
             versions.append(self.now)
@@ -211,7 +211,7 @@ class PlanHistory:
 
     def tasks(self) -> TaskHistory:
         first = self.activated.commit
-        commits = [first, *self._list(self.commit, f"^{first}", path=TASKS_PATH), self.commit]
+        commits = [first, *self._list(self.commit, f"^{first}", paths=(TASKS_PATH, self.schemas.plans_dir)), self.commit]
         history = TaskHistory()
         places: set[str] = set()
         for commit in commits:
@@ -250,10 +250,10 @@ class PlanHistory:
 
     # Git
 
-    def _list(self, *revisions: str, path: str | None = None) -> list[str]:
-        """コミットの並び（親が先）。path があれば、その置き場を変えたもの。"""
-        options = ("--topo-order", "--reverse", "--full-history") if path is not None else ()
-        output = gitutil.run_git(self.root, "--literal-pathspecs", "rev-list", *options, *revisions, "--", *([path] if path else []))
+    def _list(self, *revisions: str, paths: tuple[str, ...] = ()) -> list[str]:
+        """コミットの並び（親が先）。paths があれば、その置き場のどれかを変えたもの。"""
+        options = ("--topo-order", "--reverse", "--full-history") if paths else ()
+        output = gitutil.run_git(self.root, "--literal-pathspecs", "rev-list", *options, *revisions, "--", *paths)
         return output.decode("ascii").split()
 
     def _first_parent(self, commit: str) -> str | None:
