@@ -260,6 +260,7 @@
 | `PLAN-CHECK-CHANGED-011` | Core の check が failed なら、TASK を弱い段階へ移しただけの PLAN は判定できないので PLAN-CHECK-CHANGED にせず、段階の ID が消えた PLAN だけを知らせる | `PLAN-CHECK-CHANGED`、`EXT-CORE-CHECK-FAILED` | 08 §6.2、§7（Core の文書を読めない場合） |
 | `PLAN-CHECK-CHANGED-012` | 弱い段階へ移した TASK が TASK-EXT-INVALID でも PLAN-CHECK-CHANGED になる | `PLAN-CHECK-CHANGED`、`TASK-EXT-INVALID` | 08 §2.1、§6.2 の3、§7 |
 | `PLAN-CHECK-CHANGED-013` | 検査を変える変更の中で TASK の changes から検査のパスを外しても PLAN-CHECK-CHANGED になり、どちらの版の範囲にも入らない TASK と範囲の重ならない新しい TASK の PLAN はならない | `PLAN-CHECK-CHANGED` | 08 §6.2、§7 |
+| `PLAN-CHECK-CHANGED-014` | TASK が満たす承認済みの REQ の試験の変更は、changes に書いていなくても、addresses を同じ変更で外しても PLAN-CHECK-CHANGED になり、満たさない REQ の試験、draft の REQ の試験、検査でない implements の変更ではならない | `PLAN-CHECK-CHANGED` | 08 §6.2（当たる、の2）、§7 |
 | `PLAN-DONE-001` | status が done で通過の記録のない段階があれば PLAN-DONE になる | `PLAN-DONE` | 07 §7 |
 | `PLAN-DONE-002` | すべての段階に通過の記録（by の欠けを含む）がある done、通過していない段階のある active は PLAN-DONE にならない | `PLAN-DONE`、`PLAN-PASS-BY` | 07 §2、§7 |
 | `PLAN-EXIT-REF-001` | 通過の条件の参照先（tasks と verify の TASK、spec の Core の文書、phase の PLAN と段階）がなければ PLAN-EXIT-REF になる | `PLAN-EXIT-REF` | 07 §3.1、§7 |
@@ -342,8 +343,10 @@
 | `PLAN-STATUS-GATE-046` | 基準版が空（コミットのないリポジトリ）なら、Core の check が failed でも exitChanged は false で、止める条件が phase だけで passed の段階は通過できる | `PLAN-CHECK-CHANGED` | 08 §6.2（基準版が空の場合） |
 | `PLAN-STATUS-HUMAN-001` | Q2 と Q3 で decision が not_ready か unknown、または検査の変更が当たれば、通過の記録のない段階では unknown、ある段階では passed になる（ready_with_conditions と Q1 の検査の変更は妨げない） | `PLAN-CHECK-CHANGED`、`PLAN-REGRESSION` | 08 §5.3、§6.2、§7 |
 | `PLAN-STATUS-HUMAN-002` | 検査を変える変更の中で Q2 の TASK の changes から検査のパスを外しても、基準版の範囲に当たるので人の確認が要り unknown になる。どちらの版の範囲にも入らない TASK は passed のまま | `PLAN-CHECK-CHANGED` | 08 §5.3 の2、§6.2（今の版か基準版の changes） |
+| `PLAN-STATUS-HUMAN-003` | Q2 の TASK が満たす REQ の試験を、changes に書かずに同じ変更で弱めれば、addresses を外した場合も人の確認が要り quality は unknown になる。満たさない REQ の試験の変更だけなら passed のまま | `PLAN-CHECK-CHANGED` | 08 §5.3 の2、§6.2（当たる、の2） |
 | `PLAN-STATUS-LINK-001` | 範囲のパスの途中か自身がシンボリックリンクなら、作業ツリーでたどった実の位置も範囲に加え（つながったリンク、先がまだないリンク、片方の版にだけある範囲を含む）、実の位置の変更で stale、変わっていなければ passed。先がワークスペースの外か循環なら、ほかに当たりがなければ unknown、あれば stale になる | — | 08 §2.4（実の位置）、§2.2 |
 | `PLAN-STATUS-LINK-002` | 保護するパスと TASK の changes のどちらがシンボリックリンク越しでも、実の位置で検査の変更を検出し（基準版の changes を含む）、パスは実の位置で返す。先がワークスペースの外のリンク、関係のない変更は当たらない | `PLAN-CHECK-CHANGED` | 08 §2.4（実の位置）、§6.1、§6.2 |
+| `PLAN-STATUS-LINK-003` | つながったリンク a → b → v1 の途中の b の先を替えれば、a/x.py を範囲に持つ記録は stale になり、替える前の先（変わっていない v1/）は passed。先がワークスペースのルート自身のリンクはどの変更とも重なり、途中でワークスペースの外を通るリンクは、当たりがなければ unknown、通ったワークスペースの中のリンクを替えれば stale になる。リンク gone を消せば、gone/x.py の親が変わったので stale になる | — | 08 §2.4（重なり、通ったリンクの位置、先がルート自身、外を通る場合） |
 | `PLAN-STATUS-MANUAL-001` | manual の条件は、その段階の通過の記録の manual に同じ文の項目があれば passed、文が違うか通過の記録がなければ unknown になる | — | 08 §4、§5（manual） |
 | `PLAN-STATUS-NEXT-001` | nextTasks は、今の段階の open の TASK のうち、requires の TASK がすべて done のもの（PLAN の外の TASK と、TASK でない参照は数え方が違う）を id の順に返し、先行が open か cancelled の TASK、ほかの段階の TASK、TASK-EXT-INVALID の TASK は入れない | — | 08 §4（今の段階）、§8.2 |
 | `PLAN-STATUS-NEXT-002` | すべての段階に通過の記録があれば、今の段階は null で、open の TASK があっても nextTasks は空になる | — | 08 §4、§8.2 |
@@ -359,6 +362,7 @@
 | `PLAN-STATUS-PROTECT-009` | .spec/extensions がシンボリックリンクで、その先を替えれば、.spec/extensions 自身の変更を検査の変更とする | `PLAN-CHECK-CHANGED` | 08 §6.1（.spec/extensions 自身）、§2.4 |
 | `PLAN-STATUS-PROTECT-010` | 入れ子のワークスペースを後から置くか消しても、その中の保護するパスの変更は検査の変更として検出し、基準版からある入れ子のワークスペースの中の変更は検出しない | `PLAN-CHECK-CHANGED` | 08 §2.3（入れ子のワークスペース）、§6.2 |
 | `PLAN-STATUS-PROTECT-011` | 検査を変える変更の中で changes を狭めるか消しても、基準版の changes と重なる検査の変更を検出し、どちらの版の範囲にも入らない検査の変更、範囲の重ならない新しい TASK、基準版に文書が2つあった TASK の前の範囲は数えない | `PLAN-CHECK-CHANGED` | 08 §6.2（今の版か基準版の changes） |
+| `PLAN-STATUS-PROTECT-012` | TASK の範囲の文書（addresses の持ち主の REQ と TECH）の保護された試験と implements の変更は、changes に書いていなくても検査の変更として当たり、addresses を同じ変更で外すか、REQ の試験を付け替えても基準版の範囲で当たる。addresses に持たない REQ の試験、draft の REQ の試験、検査でない implements の変更は当たらない | `PLAN-CHECK-CHANGED` | 08 §6.2（当たる、の2）、§6.1、§2.2 |
 | `PLAN-STATUS-QUALITY-001` | quality は帯ごとの要素をまとめ、Q0 は check と lint、Q1 は verify も、Q2 と Q3 は品質計画・証拠・独立性・人の確認も見て、x-risk のない TASK、plan.json か review.json のない TASK、required の証拠が0件の TASK は unknown、independent が false なら failed になる | — | 08 §5.2、§5.3 |
 | `PLAN-STATUS-QUALITY-002` | quality は段階の TASK の結果をまとめの順でまとめ、TASK が0件なら unknown になる | — | 08 §5（まとめの順、対象が0件）、§5.2 |
 | `PLAN-STATUS-QUALITY-003` | 品質計画の planningStatus が proposed でないか、品質計画の risk.band かレビューの riskBand が null か TASK の x-risk より低ければ unknown、同じか高ければ通り、independent が false なら riskBand が null でも failed になる | — | 08 §5.2 の (d) と (f) |
