@@ -42,6 +42,8 @@ bitz-sdd plan next <PLAN-ID> [--workspace <パス>] [--base <リビジョン>] [
 - 必要なCoreのAPIの範囲は [`core-compatibility.json`](core-compatibility.json) の `coreApi` に書く。
 - Core 1.0は `.spec/notes/` と `.spec/extensions/` を未知のエントリとして警告する。TASKの作業でNOTEを変えるときは、
   TASKの `changes` にそのファイルを入れる（Core 1.1で予約する候補。提案35 §8）。
+- `plan status` は、段階を通過できない理由を見つける道具で、通過の判断は人が行う。CIで使うときは、履歴と内容を全部取り（浅いクローンと部分クローンでは判定できない）、
+  `--base` に統合先とのmerge baseを渡す。確かめないことは、規範の[既知の制限](spec/README.md)に書く。
 - 拡張の版はCoreと別に管理し、タグは `bitz-sdd-v<版>` とする。ライセンスはMIT（`LICENSE`）。
 - 試験: 単体試験は `uv run --project plugins/bitz-sdd python -m unittest discover -s tests/bitz-sdd -p 'test_*.py'`、
   受入れの fixture は `uv run --no-project --with jsonschema==4.23.0 python tests/bitz-sdd/run_fixtures.py --jobs 6`（形の監査は同じく `validate_fixtures.py`）。
