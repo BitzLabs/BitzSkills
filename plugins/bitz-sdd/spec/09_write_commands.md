@@ -104,13 +104,14 @@ TASK ごとに Core の `verify` を実行し、その結果を、08_plan_status
 
 ### 3.2 作業ツリーの確認
 
-`git --no-optional-locks status --porcelain=v1 -z --untracked-files=all --ignore-submodules=none` を、ワークスペースのルートを作業ディレクトリとして起動し、出力が空でなければ
-`EXT-TREE-DIRTY`（パスは `null`。`message` に変更のあるパスをいくつか書く）を返す。ワークスペースの外を含む、リポジトリの全体を見る。無視の設定に当たるファイルは数えない。Git が失敗すれば `EXT-GIT-UNAVAILABLE` とする。
+`git --no-optional-locks -c status.showUntrackedFiles=all status --porcelain=v1 -z --untracked-files=all --ignore-submodules=none` を、ワークスペースのルートを作業ディレクトリとして起動し、出力が空でなければ
+`EXT-TREE-DIRTY`（パスは `null`。`message` に変更のあるパスをいくつか書く）を返す。ワークスペースの外を含む、リポジトリの全体を見る。無視の設定に当たるファイルは数えない。Git が失敗するか、正常に終わっても標準エラー出力に何かを書けば
+（読めないディレクトリがあると、Git は警告だけを出して中のファイルを一覧に入れない）、`EXT-GIT-UNAVAILABLE` とする。
 
 - 前の `record verify` の記録をまだコミットしていない場合も、これに当たる。記録をコミットしてから実行すれば、新しいコミットの記録になる。
 - 記録は、結果が `failed` でも消さずにコミットする。失敗の原因を TASK の範囲の中で直せば、失敗の記録は古くなり、新しい記録だけが使われる（08_plan_status §5.1）。範囲の外の原因（不安定な試験など）で
   失敗し、同じ範囲のまま採り直すために失敗の記録を消すときは、消した理由を JOURNAL に書く。コマンドは消したことを検査できない（README の既知の制限）。
-- サブモジュールごとの `ignore` の設定によらず、サブモジュールの変更を見る（08_plan_status §2.3 と同じ理由）。
+- サブモジュールごとの `ignore` の設定によらず、サブモジュールの変更を見る。`-c status.showUntrackedFiles=all` も要る（どちらも 08_plan_status §2.3 と同じ理由）。
 
 ### 3.3 Core の実行
 
