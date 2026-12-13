@@ -301,6 +301,7 @@
 | `PLAN-STATUS-DISPLAY-001` | open の TASK の表示は JOURNAL の最後の状態を持つ記録の状態で、JOURNAL がない・読めない・最後が訂正なら未着手、語彙にない値と状態のない記録は数えず、done は完了、cancelled は取りやめになる | — | 08 §8.3、04 §4.4 |
 | `PLAN-STATUS-EVIDENCE-001` | 証拠は、source が絶対パス・スキーム・NUL・ワークスペースの外・ない・ディレクトリ・シンボリックリンク（途中を含む）か、SHA-256 が違えば不足で failed、字句の上で畳んだパスと % や # を含む名前はそのまま読み、recommended の証拠は見ず、同じ evidenceId の required は1つとみなす | — | 08 §3.2（1〜4）、§5.2 の (e) |
 | `PLAN-STATUS-EVIDENCE-002` | 同じ evidenceId の項目に集まっているものがあれば passed、なければ古いものがあれば stale、なければ判定できないものがあれば unknown、すべて不足なら failed で、証拠の間はまとめの順でまとめる | — | 08 §3.2 の5、§5.2 の (e)、§5 |
+| `PLAN-STATUS-EVIDENCE-003` | / で始まるか、スキームで始まる source の証拠は、その文字列の位置にあたるワークスペースの中のファイルがあり、SHA-256 が合っていても不足で failed、: の前がスキームの形でない（数字で始まる、/ を含む）source は、そのままパスとして読んで passed になる | — | 08 §3.2 の1と2、§5.2 の (e) |
 | `PLAN-STATUS-EXIT-001` | 基準版の同じ ID の PLAN（ファイル名が違ってもよい）の同じ ID の段階と exit が違えば、今の段階と通過の記録がある段階は exitChanged が true で、後の段階と基準版にない段階は false になる。通過の記録がない今の段階は、TASK がないので通過できない | `PLAN-CHECK-CHANGED` | 08 §4.1、§6.2（exit の変更）、§8.1.1 |
 | `PLAN-STATUS-EXIT-002` | 引用符、フローとブロックの書き方、マッピングのキーの順の違いと、題と通過の記録の変更は exit の変更でない | `PLAN-CHECK-CHANGED` | 08 §6.2（YAML を文字列として読んだ値として比べる） |
 | `PLAN-STATUS-GATE-001` | Q2 の TASK がある今の段階の exit を弱めれば、条件がすべて passed でも通過できない | `PLAN-CHECK-CHANGED` | 08 §4.1 |
@@ -359,6 +360,7 @@
 | `PLAN-STATUS-NEXT-001` | nextTasks は、今の段階の open の TASK のうち、requires の TASK がすべて done のもの（PLAN の外の TASK と、TASK でない参照は数え方が違う）を id の順に返し、先行が open か cancelled の TASK、ほかの段階の TASK、TASK-EXT-INVALID の TASK は入れない | — | 08 §4（今の段階）、§8.2 |
 | `PLAN-STATUS-NEXT-002` | すべての段階に通過の記録があれば、今の段階は null で、open の TASK があっても nextTasks は空になる | — | 08 §4、§8.2 |
 | `PLAN-STATUS-PHASE-001` | phase の条件は、値を使える PLAN がちょうど1つあり、その段階に通過の記録（by の欠けを含む）があれば passed、なければ failed、PLAN か段階がないか、値を使える PLAN が1つでなければ unknown になる | — | 08 §5（phase）、07 §2（通過の記録がある段階） |
+| `PLAN-STATUS-PHASE-002` | 段階の ID が重複した PLAN と、通過の日付が実在しない PLAN は値を使えないので、その段階に通過の記録があっても phase の条件は unknown で、実在する閏日なら passed になる | — | 07 §2（値を使える PLAN）、§3.2、08 §5（phase） |
 | `PLAN-STATUS-PROTECT-001` | 基準版から変えた、承認済みの REQ と TECH の tests の path、.spec/bitz.yaml、.spec/extensions/ の直下の *.yaml、.github/workflows/、protectedChecks.paths は検査の変更で、changes と重なる段階の TASK ごとに task、path の順に並べる（draft の REQ の試験、その下のディレクトリの yaml は当たらない。後の段階にも表示する） | `PLAN-CHECK-CHANGED` | 08 §6.1、§6.2、§8.1.1、01 §8（protectedChecks） |
 | `PLAN-STATUS-PROTECT-002` | Git のリポジトリの外では、基準版が空なので検査の変更はなく、記録の古さを判定できないので verify と証拠は unknown になる | `PLAN-CHECK-CHANGED` | 08 §2.3（求められない）、§5.1、§5.2、§6.2 |
 | `PLAN-STATUS-PROTECT-003` | コミットのないリポジトリでは、基準版が空なので検査の変更はなく、記録の古さを判定できないので verify と証拠は unknown になる | `PLAN-CHECK-CHANGED` | 08 §2.3（求められない）、§5.1、§5.2、§6.2 |
@@ -377,11 +379,13 @@
 | `PLAN-STATUS-RANGE-001` | 記録の古さは、今の版と記録のコミットの版の関係するパスの和集合で判定し、changes を狭めるか addresses を外しても古いままで、done にするか x-risk を足すだけ、ファイル名を変えるだけでは古くならない。記録のコミットの木に TASK の文書がちょうど1つない（ない、壊れている、2つある）なら unknown、壊れた持ち主の文書は無視する | — | 08 §2.2（記録のコミットの版）、§3.1、§5.1 |
 | `PLAN-STATUS-RANGE-002` | changes が .spec/tasks/ を含む TASK のファイル名を変えても、今の位置と記録のコミットの木での位置の両方を当たりに数えないので、verify の記録は古くならない | — | 08 §2.2（T 自身の文書のパスは、C の木での位置も数えない） |
 | `PLAN-STATUS-RANGE-003` | 証拠の古さも、証拠のコミットの版の changes を含めて判定し、範囲を狭めた後でも狭める前のコミットの証拠は stale、そのコミットに TASK がなければ unknown、狭めた後のコミットの証拠は passed になる | — | 08 §2.2、§3.2 の5、§5.2 の (e) |
+| `PLAN-STATUS-RANGE-004` | Core の文書は先頭の BOM を除いて読むので、記録のコミットの版にだけ BOM がある TASK も、今の版にだけ BOM がある TASK も判定できて passed で、BOM のある持ち主の文書の implements を変えれば stale、BOM のある文書の状態も spec の条件で読む | — | 01 §4.3（先頭の BOM を除く）、08 §2.2（記録のコミットの版）、§5（spec） |
 | `PLAN-STATUS-REVIEW-001` | review の条件は常に passed で止めず、段階の TASK ごとに decision と resolved が false の指摘の件数を並べ、妥当な review.json（ない、キーの重複、スキーマに合わない）がなければ null と0にする | — | 08 §3、§4（review は影響しない）、§5（review）、§8.1.1 |
 | `PLAN-STATUS-SCOPE-001` | 今の版と記録のコミットの版の範囲から、.spec/plans、.spec/journal、記録の置き場を除いて1つも残らない TASK の verify は、記録の結果によらず unknown で、addresses だけの TASK、どちらかの版にだけ範囲がある TASK、.spec/extensions/ を範囲に持つ TASK は判定できる | — | 08 §2.2（範囲が残らない場合）、§3.1、§5.1 |
 | `PLAN-STATUS-SCOPE-002` | 証拠も、今の版と証拠のコミットの版のどちらにも範囲がなければ判定できず unknown で、証拠のコミットの版にだけ範囲があれば判定できる（verify の記録はどちらも新しい通過） | — | 08 §2.2（範囲が残らない場合）、§3.2 の5、§5.2 の (e) |
 | `PLAN-STATUS-SCOPE-003` | 範囲が TASK 自身の文書（その下のパスを含む）、除く入れ子のワークスペースの配下、その組み合わせだけの TASK の verify は unknown で、ほかのパスも持つ TASK、ほかの TASK の文書を持つ TASK、片方の版にだけ bitz.yaml がある入れ子を持つ TASK は判定できる | — | 08 §2.2（当たりうるパス）、§2.3（入れ子のワークスペース） |
 | `PLAN-STATUS-SCOPE-004` | 入れ子のワークスペースを含む親のディレクトリ（apps/）を範囲に持つ TASK は、入れ子の外の変更で古くなりうるので判定でき、除く入れ子の中だけが変わった記録は passed、TASK の文書の名前を変えても今の位置と記録のコミットの版の位置だけの範囲は unknown になる | — | 08 §2.2（当たりうるパス。今の版と C の版での位置） |
+| `PLAN-STATUS-SCOPE-005` | 末尾の / のない .spec/extensions/<名前> だけを範囲に持つ TASK は、今そこがディレクトリか、何もなければ、記録の置き場とみなして unknown になり、名前が .yaml で終わるか、通常のファイルがあれば判定できて、そのファイルを変えれば stale になる | — | 08 §2.2（当たりうるパス。末尾の / のない記録の置き場）、§5.1 |
 | `PLAN-STATUS-SPEC-001` | spec の条件は、文書の状態が指定の値なら passed、違えば failed、文書がなければ unknown で、draft の PLAN も評価し、nextTasks は空にする | — | 08 §5（spec）、§8.2、§4 |
 | `PLAN-STATUS-STALE-001` | 記録のコミットから作業ツリーまでに、変更・削除・未追跡で変えたパスが TASK の changes に当たれば stale で、無視の設定のファイル、名前が途中まで同じパス（src/aut、lib と lib2）、大文字と小文字の違うパスは当たらない。範囲のない TASK は unknown になる | — | 08 §2.2、§2.3（2と3）、§2.4、§3.1 |
 | `PLAN-STATUS-STALE-002` | コミットした変更、名前の変更の移動元と移動先、コミットした後に作業ツリーで戻した変更は stale で、後のコミットで元に戻した変更（記録のコミットとの差がない）と、変更の後のコミットの記録は古くない | — | 08 §2.3（1と2、--no-renames）、§3.1 |
@@ -401,6 +405,7 @@
 | `PLAN-STATUS-VERIFY-002` | 妥当でない verify の記録（role、operation、ファイル名と subjectCommit、status、argv、キーの重複、BOM、シンボリックリンクのファイルと途中のディレクトリ、名前、rawResult、revision、スキーマの違反、JSON の誤り）だけなら unknown で、role が current_gate でない妥当な記録と名前の形が合わないファイルは、ほかの通過の記録を妨げない | — | 08 §3、§3.1、core-observation.schema.json |
 | `PLAN-STATUS-VERIFY-003` | dirty の記録は、古くても、失敗でも、ないものとして扱い、dirty で古い記録だけなら unknown、dirty でない古い記録もあれば stale、新しい通過があれば passed になる | — | 08 §3.1、§5.1（受け付けない記録は、ないものとして扱う） |
 | `PLAN-STATUS-VERIFY-004` | 名前の形が合うのに妥当でない verify の記録（BOM、JSON の誤り、通過なのに exitCode が0でない、シンボリックリンク）が1件でもあれば、新しい通過があっても unknown で、新しい失敗があれば failed、新しい記録がなく古い記録があれば stale のまま。role が current_gate でない妥当な記録、dirty の記録、名前の形が合わないファイルは妨げない | — | 08 §3、§3.1（exitCode、role）、§5.1 |
+| `PLAN-STATUS-VERIFY-005` | rawResult.revision.commit がファイル名のコミットと等しくても、subjectCommit だけが違う verify の記録は妥当でないので unknown で、どちらも等しい記録は passed になる | — | 08 §3.1（subjectCommit）、§5.1 |
 | `PLAN-TRANSITION-001` | 基準版から許さない PLAN の遷移（draft→done、active→draft、done→active、cancelled→active）は PLAN-TRANSITION になる | `PLAN-TRANSITION` | 07 §4 |
 | `PLAN-TRANSITION-002` | 許す遷移（draft→active、active→done、active→cancelled、draft→cancelled）、基準版に2つある ID、新しい done の PLAN は PLAN-TRANSITION にならない | `PLAN-TRANSITION` | 07 §4、06 §4（基準版にちょうど1つの場合だけ） |
 | `PLANS-FILE-UNKNOWN-001` | .spec/plans/ の直下の、MS でも PLAN でもないエントリ（README、桁の足りない ID、小文字、大文字の拡張子、slug の空、ディレクトリ、シンボリックリンク）は PLANS-FILE-UNKNOWN になる | `PLANS-FILE-UNKNOWN` | 07 §1 |

@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-STATUS-RANGE-004",
+  "description": "Core の文書は先頭の BOM を除いて読むので、記録のコミットの版にだけ BOM がある TASK も、今の版にだけ BOM がある TASK も判定できて passed で、BOM のある持ち主の文書の implements を変えれば stale、BOM のある文書の状態も spec の条件で読む",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "status",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work"
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "quality-plan",
+  "advisory": true,
+  "planningStatus": "proposed",
+  "subjectCommit": null,
+  "originIds": [
+    "TASK-001"
+  ],
+  "goal": "品質を確かめる",
+  "risk": {
+    "band": "Q2",
+    "rationale": "公開契約に関わる",
+    "areas": {
+      "function": {
+        "minimumBand": null,
+        "rationale": "該当なし",
+        "openQuestions": []
+      },
+      "data": {
+        "minimumBand": null,
+        "rationale": "該当なし",
+        "openQuestions": []
+      },
+      "security": {
+        "minimumBand": null,
+        "rationale": "該当なし",
+        "openQuestions": []
+      },
+      "compatibility": {
+        "minimumBand": null,
+        "rationale": "該当なし",
+        "openQuestions": []
+      },
+      "reliability": {
+        "minimumBand": null,
+        "rationale": "該当なし",
+        "openQuestions": []
+      },
+      "performance": {
+        "minimumBand": null,
+        "rationale": "該当なし",
+        "openQuestions": []
+      },
+      "supply-chain": {
+        "minimumBand": null,
+        "rationale": "該当なし",
+        "openQuestions": []
+      },
+      "operations": {
+        "minimumBand": null,
+        "rationale": "該当なし",
+        "openQuestions": []
+      }
+    },
+    "downgradeApproval": null
+  },
+  "flow": "full",
+  "independentReviewPlanned": true,
+  "evidencePlan": [
+    {
+      "evidenceId": "E1",
+      "priority": "required",
+      "reason": "確かめる",
+      "checksCondition": "条件",
+      "method": "試験",
+      "command": null,
+      "cwd": null,
+      "safetyPrerequisites": [],
+      "owner": null
+    }
+  ],
+  "coreResults": [],
+  "notRun": [],
+  "openQuestions": [],
+  "stopConditions": [
+    "失敗したら止める"
+  ],
+  "humanDecisionPending": true
+}

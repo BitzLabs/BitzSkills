@@ -379,7 +379,7 @@ class AuditTest(TemporaryDirectoryCase):
         self.assertEqual((0, "問題: 0 件"), (code, lines[-1]))
 
 
-# 規則を1か所ずつ壊した計算。(08_plan_status の節, 壊し方, plan_reference.py の元の式, 壊した式, 食い違う fixture)
+# 規則を1か所ずつ壊した計算。(08_plan_status の節。ほかの規範はその番号も書く, 壊し方, plan_reference.py の元の式, 壊した式, 食い違う fixture)
 # fixture は、見分けるものの1つだけを書く。壊しても結果が変わりえない式（Core の check が先に失敗する場合など）は入れない。
 MUTATIONS = [
     ("2.1", "不正な TASK も段階の TASK とする", 'kind == "tasks" and valid_task(d) and d.get("x-plan") == plan_id and d.get("x-phase") == phase_id]\n        return sorted', 'kind == "tasks" and d.get("x-plan") == plan_id and d.get("x-phase") == phase_id]\n        return sorted', "PLAN-NEXT-001"),
@@ -423,6 +423,9 @@ MUTATIONS = [
     ("2.3", "入れ子のワークスペースを記録のコミットだけで決める", 'in_tree & in_work', 'in_tree', "PLAN-STATUS-SCOPE-003"),
     ("2.3", "記録のコミットを解決できないとき、古くないとする", '        if changed is None:\n            return None\n        commit = ', '        if changed is None:\n            return False\n        commit = ', "PLAN-STATUS-EVIDENCE-002"),
     ("2.2", "記録のコミットに TASK が2つ以上あっても判定する", 'if len(before) != 1:\n            return None\n        own', 'if not before:\n            return None\n        own', "PLAN-STATUS-RANGE-001"),
+    ("2.2", "末尾の / のない記録の置き場を当たりうるとする", 'record_dir = re.match(r"\\.spec/extensions/[^/]+/", path) or (', 'record_dir = re.match(r"\\.spec/extensions/[^/]+/", path) or None and (', "PLAN-STATUS-SCOPE-005"),
+    ("2.2", "末尾の / のない記録の置き場を、.yaml でも置き場とみなす", 'and not path.endswith(".yaml") and not', 'and not', "PLAN-STATUS-SCOPE-005"),
+    ("2.2", "末尾の / のない記録の置き場を、ファイルがあっても置き場とみなす", 'and not path.endswith(".yaml") and not (self.root / path).is_file()', 'and not path.endswith(".yaml")', "PLAN-STATUS-SCOPE-005"),
     ("2.4", "変えたパスが親のときに当てない", ' or p.startswith(f + "/")', '', "PLAN-STATUS-LINK-003"),
     ("2.4", "変えたパスが配下のときに当てない", ' or f.startswith(p + "/")', '', "PLAN-STATUS-PROTECT-004"),
     ("2.4", "パスを区切りで比べない", 'f.startswith(p + "/")', 'f.startswith(p)', "PLAN-STATUS-STALE-001"),
@@ -448,10 +451,14 @@ MUTATIONS = [
     ("3.1", "role の違う記録を壊れたとする", '                continue\n            outdated = self.outdated(task, path, match.group(1))', '                broken |= value["role"] != "current_gate"\n                continue\n            outdated = self.outdated(task, path, match.group(1))', "PLAN-STATUS-VERIFY-004"),
     ("3.1", "role を見ない", 'value["role"] != "current_gate" or ', '', "PLAN-STATUS-VERIFY-004"),
     ("3.1", "dirty の記録も使う", ' or value["rawResult"]["revision"]["dirty"]', '', "PLAN-STATUS-VERIFY-004"),
+    ("3.1", "subjectCommit を見ない", 'value["subjectCommit"] != commit or ', '', "PLAN-STATUS-VERIFY-005"),
     ("3.2", "証拠のパスを畳まない", 'position = posixpath.normpath(source)', 'position = source', "PLAN-STATUS-EVIDENCE-001"),
     ("3.2", "証拠のハッシュ値を見ない", 'file is None or hashlib.sha256(file.read_bytes()).hexdigest() != item["sha256"]', 'file is None', "PLAN-STATUS-EVIDENCE-001"),
     ("3.2", "証拠の古さを見ない", '"古い" if outdated else "集まっている"', '"集まっている"', "PLAN-STATUS-EVIDENCE-002"),
     ("3.2", "判定できない証拠を集まっているとする", '"判定できない" if outdated is None else ', '', "PLAN-STATUS-EVIDENCE-002"),
+    ("3.2", "証拠の絶対パスを認める", ' or source.startswith("/") or ', ' or ', "PLAN-STATUS-EVIDENCE-003"),
+    ("3.2", "証拠のスキームを認める", 're.match(r"[A-Za-z][A-Za-z0-9+.-]*:", source) or ', '', "PLAN-STATUS-EVIDENCE-003"),
+    ("3.2", "証拠のコロンを、いつもスキームとみなす", 're.match(r"[A-Za-z][A-Za-z0-9+.-]*:", source)', '":" in source', "PLAN-STATUS-EVIDENCE-003"),
     ("4", "最後の段階を今の段階とする", 'return next((phase["id"] for phase in plan["phases"] if "passed" not in phase), None)', 'return next((phase["id"] for phase in reversed(plan["phases"]) if "passed" not in phase), None)', "PLAN-STATUS-GATE-002"),
     ("4", "今の段階がないとき、最後の段階とする", 'if "passed" not in phase), None)\n\n\n# ----', 'if "passed" not in phase), plan["phases"][-1]["id"])\n\n\n# ----', "EXT-PLAN-UNAVAILABLE-006"),
     ("4", "review も止める条件とする", 'met = all(entry["result"] == PASSED for entry in conditions if entry["blocking"])', 'met = any(entry["blocking"] for entry in conditions) and all(entry["result"] == PASSED for entry in conditions)', "PLAN-STATUS-REVIEW-001"),
@@ -573,6 +580,10 @@ MUTATIONS = [
     ("8.3", "語彙にない状態も数える", ' and match.group(1).strip() in ("進行中", "停止", "完了待ち", "訂正"):', ':', "PLAN-STATUS-DISPLAY-001"),
     ("8.3", "完了した TASK に JOURNAL の状態を表示する", '        if task["status"] != "open":\n            return {"done": "完了", "cancelled": "取りやめ"}[task["status"]]\n', '', "PLAN-STATUS-DISPLAY-001"),
     ("07 §2", "PLAN-PASS-BY の違反で PLAN を使えなくする", 'if any(error.schema.get("x-diagnostic") != "PLAN-PASS-BY" for error in errors):', 'if any(True for _ in errors):', "EXT-PLAN-UNAVAILABLE-006"),
+    ("07 §2", "段階の ID の重複を認める", 'return len(set(names)) == len(names) and all(', 'return all(', "PLAN-STATUS-PHASE-002"),
+    ("07 §2", "通過の日付の実在を見ない", ' and all(real_date(p["passed"]["at"]) for p in data["phases"] if "passed" in p)', '', "PLAN-STATUS-PHASE-002"),
+    ("01 §4.3", "今の版の Core の文書の BOM を除かない", 'data = frontmatter(path.read_bytes(), strip_bom=True)', 'data = frontmatter(path.read_bytes(), strip_bom=False)', "PLAN-STATUS-RANGE-004"),
+    ("01 §4.3", "コミットの版の Core の文書の BOM を除かない", 'frontmatter(self.blob(blob), strip_bom=True)', 'frontmatter(self.blob(blob), strip_bom=False)', "PLAN-STATUS-RANGE-004"),
 ]
 
 
@@ -603,7 +614,7 @@ class ReferenceTest(unittest.TestCase):
     def test_each_broken_rule_disagrees(self) -> None:
         source = Path(plan_reference.__file__).read_text(encoding="utf-8")
         for section, name, original, broken, fixture in MUTATIONS:
-            with self.subTest(f"§{section} {name}"):
+            with self.subTest(f"{section} {name}"):
                 self.assertEqual(1, source.count(original), f"plan_reference.py に元の式がちょうど1つない: {original!r}")
                 module = types.ModuleType("broken_plan_reference")
                 module.__file__ = plan_reference.__file__

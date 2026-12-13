@@ -1,0 +1,43 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-STATUS-EVIDENCE-003",
+  "description": "/ で始まるか、スキームで始まる source の証拠は、その文字列の位置にあたるワークスペースの中のファイルがあり、SHA-256 が合っていても不足で failed、: の前がスキームの形でない（数字で始まる、/ を含む）source は、そのままパスとして読んで passed になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "status",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work",
+      "generate": [
+        {
+          "path": "docs/a.txt",
+          "bytes": 4
+        },
+        {
+          "path": "file:a.txt",
+          "bytes": 4
+        },
+        {
+          "path": "1a:b.txt",
+          "bytes": 4
+        },
+        {
+          "path": "docs/a:b.txt",
+          "bytes": 4
+        }
+      ]
+    }
+  ]
+}
