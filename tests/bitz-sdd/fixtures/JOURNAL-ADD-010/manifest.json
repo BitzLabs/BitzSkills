@@ -1,0 +1,38 @@
+{
+  "schemaVersion": "1.0",
+  "id": "JOURNAL-ADD-010",
+  "description": "すべての項目を逆の順に指定しても、記録の項目は表の順（状態、行ったこと、検証と結果、止まった理由、再開の条件、次に行うこと、要約）に並べる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "journal",
+    "add",
+    "TASK-001",
+    "--summary",
+    "要約の文",
+    "--next",
+    "次の文",
+    "--resume",
+    "条件の文",
+    "--reason",
+    "理由の文",
+    "--result",
+    "結果の文",
+    "--did",
+    "作業の文",
+    "--status",
+    "停止",
+    "--at",
+    "2026-12-13T10:00+09:00",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-WRITE-REFUSED-004",
+  "description": "複数の TASK の置き場の途中の要素がファイルなら、当たる TASK の全部について、当たった要素ごとに返し、書ける TASK の verify も実行しない",
+  "covers": [
+    "EXT-WRITE-REFUSED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "record",
+    "verify",
+    "TASK-001",
+    "TASK-002",
+    "TASK-003",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

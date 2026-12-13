@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.0",
+  "id": "ARGS-081",
+  "description": "plan new に --single-phase と --phase の両方があるのは引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "new",
+    "--title",
+    "計画",
+    "--single-phase",
+    "--phase",
+    "検証",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-WRITE-REFUSED-022",
+  "description": "値の2行目以降に水準1の見出しに見える行があると、新しい記録の JOURNAL-FORMAT になるので EXT-WRITE-REFUSED になる",
+  "covers": [
+    "EXT-WRITE-REFUSED",
+    "JOURNAL-FORMAT"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "journal",
+    "add",
+    "TASK-001",
+    "--status",
+    "進行中",
+    "--did",
+    "手順\n# 結果\n通過した",
+    "--at",
+    "2026-12-13T10:00+09:00",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

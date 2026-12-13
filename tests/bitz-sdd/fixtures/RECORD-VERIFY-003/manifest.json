@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "1.0",
+  "id": "RECORD-VERIFY-003",
+  "description": "試験が失敗した結果（failed、終了コード1）も記録し、結果は failed、終了コードは1になる",
+  "covers": [
+    "EXT-VERIFY-UNUSABLE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "record",
+    "verify",
+    "TASK-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

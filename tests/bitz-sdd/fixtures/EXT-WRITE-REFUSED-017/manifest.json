@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-WRITE-REFUSED-017",
+  "description": "CR だけで終わる JOURNAL には追記せず、EXT-WRITE-REFUSED になる",
+  "covers": [
+    "EXT-WRITE-REFUSED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "journal",
+    "add",
+    "TASK-001",
+    "--status",
+    "進行中",
+    "--did",
+    "終えた",
+    "--at",
+    "2026-12-13T10:00+09:00",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

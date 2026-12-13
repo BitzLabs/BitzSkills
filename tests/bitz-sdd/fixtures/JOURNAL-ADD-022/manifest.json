@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "1.0",
+  "id": "JOURNAL-ADD-022",
+  "description": "リポジトリの下位のワークスペースを --workspace で指定すると、JOURNAL はそのルートの下に書き、パスはルートからの相対で返す",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "journal",
+    "add",
+    "TASK-001",
+    "--workspace",
+    "proj",
+    "--status",
+    "進行中",
+    "--did",
+    "終えた",
+    "--at",
+    "2026-12-13T10:00+09:00",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

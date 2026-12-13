@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "1.0",
+  "id": "TEXT-006",
+  "description": "record verify も --format を省けば text の形で、記録を書き、failed なら終了コード1になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "record",
+    "verify",
+    "TASK-001"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

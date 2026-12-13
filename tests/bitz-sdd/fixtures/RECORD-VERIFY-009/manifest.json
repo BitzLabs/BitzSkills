@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0",
+  "id": "RECORD-VERIFY-009",
+  "description": "リポジトリの下位のワークスペースの中から起動しても、記録はワークスペースのルートの下に作り、パスはルートからの相対で返し、C の木の確認はリポジトリの中の位置で行う",
+  "covers": [
+    "EXT-VERIFY-UNUSABLE",
+    "EXT-TREE-DIRTY"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": "proj/tests",
+  "args": [
+    "record",
+    "verify",
+    "TASK-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

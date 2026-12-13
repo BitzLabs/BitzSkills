@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-WRITE-REFUSED-002",
+  "description": "記録を作る場所に、先のないシンボリックリンクがあっても、書かずに EXT-WRITE-REFUSED になる",
+  "covers": [
+    "EXT-WRITE-REFUSED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "record",
+    "verify",
+    "TASK-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "symlinks": [
+        {
+          "path": ".spec/extensions/bitz-sdd/TASK-001/observations/verify-{{commit:1}}.json",
+          "target": "no-such-file.json"
+        }
+      ]
+    }
+  ]
+}

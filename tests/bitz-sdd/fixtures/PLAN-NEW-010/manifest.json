@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-NEW-010",
+  "description": "--title と --phase の値は、-- で始まっていても、ほかのオプションの名前と同じでも、そのまま値とする",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "new",
+    "--title",
+    "--single-phase",
+    "--phase",
+    "--phase",
+    "--phase",
+    "--serves の確認",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

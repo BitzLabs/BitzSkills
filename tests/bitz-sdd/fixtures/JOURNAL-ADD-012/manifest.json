@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "1.0",
+  "id": "JOURNAL-ADD-012",
+  "description": "コードブロックを開く行で始まり、後の行で閉じる値は、項目の行をコロンで終えて、次の行から書く（閉じる行は、開いた数より多くてもよい）",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "journal",
+    "add",
+    "TASK-001",
+    "--status",
+    "進行中",
+    "--did",
+    "```text\nmake test\n```",
+    "--result",
+    "~~~\n## 見出しではない\n~~~~ \n通過した",
+    "--at",
+    "2026-12-13T10:00+09:00",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

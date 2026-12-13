@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-WRITE-REFUSED-001",
+  "description": "HEAD のコミットの記録が既にあれば（無視の設定に当たり、作業ツリーはきれい）、上書きせずに、そのファイルの EXT-WRITE-REFUSED になり、Core の verify を実行しない",
+  "covers": [
+    "EXT-WRITE-REFUSED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "record",
+    "verify",
+    "TASK-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work"
+    }
+  ]
+}

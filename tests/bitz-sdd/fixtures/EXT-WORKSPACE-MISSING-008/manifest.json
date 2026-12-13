@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-WORKSPACE-MISSING-008",
+  "description": "plan new でワークスペースがなければ EXT-WORKSPACE-MISSING の error で、.spec/ を作らない",
+  "covers": [
+    "EXT-WORKSPACE-MISSING"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "new",
+    "--title",
+    "計画",
+    "--single-phase",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

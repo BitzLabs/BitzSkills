@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-VERIFY-UNUSABLE-012",
+  "description": "範囲の REQ がなく、Core が試験を起動せずに failed を返した結果（commands に failed の項目がない）は、試験の合否を示さないので記録しない",
+  "covers": [
+    "EXT-VERIFY-UNUSABLE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "record",
+    "verify",
+    "TASK-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

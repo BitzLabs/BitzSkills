@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-NEW-015",
+  "description": "題の、新しく作る PLAN 自身と、書くために作る .spec/plans/ へのリンクは、書いた後の状態で参照先があるので書ける",
+  "covers": [
+    "LINK-BROKEN",
+    "EXT-WRITE-REFUSED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "new",
+    "--title",
+    "[この計画](PLAN-001.md) と [置き場](../plans/)",
+    "--single-phase",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

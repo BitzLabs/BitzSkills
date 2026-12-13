@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-TARGET-UNAVAILABLE-007",
+  "description": "MS ファイルの名前でも、ディレクトリなら MS ファイルではないので、EXT-TARGET-UNAVAILABLE になる",
+  "covers": [
+    "EXT-TARGET-UNAVAILABLE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "new",
+    "--title",
+    "計画",
+    "--single-phase",
+    "--serves",
+    "MS-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

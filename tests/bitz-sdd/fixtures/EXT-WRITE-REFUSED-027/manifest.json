@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-WRITE-REFUSED-027",
+  "description": ".spec/plans がディレクトリを指すシンボリックリンクなら、たどらずに .spec/plans の EXT-WRITE-REFUSED になる",
+  "covers": [
+    "EXT-WRITE-REFUSED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "new",
+    "--title",
+    "計画",
+    "--single-phase",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00",
+      "symlinks": [
+        {
+          "path": ".spec/plans",
+          "target": "../store"
+        }
+      ]
+    }
+  ]
+}

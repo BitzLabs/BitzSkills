@@ -1,0 +1,21 @@
+{
+  "exitCode": 3,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.8.0",
+    "operation": "plan-new",
+    "status": "error",
+    "written": [],
+    "plan": null,
+    "diagnostics": [
+      {
+        "code": "EXT-WRITE-REFUSED",
+        "severity": "error",
+        "path": ".spec/plans",
+        "line": null
+      }
+    ]
+  }
+}

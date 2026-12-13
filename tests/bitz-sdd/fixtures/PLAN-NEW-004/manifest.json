@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-NEW-004",
+  "description": "PLAN ファイルの名前の形に合うシンボリックリンク（先がない）と、slug の付いた名前も番号に数える",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "new",
+    "--title",
+    "計画",
+    "--single-phase",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "symlinks": [
+        {
+          "path": ".spec/plans/PLAN-020-x.md",
+          "target": "no-such-file.md"
+        }
+      ],
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

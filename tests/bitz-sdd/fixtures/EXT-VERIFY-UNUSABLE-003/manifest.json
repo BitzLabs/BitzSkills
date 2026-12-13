@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-VERIFY-UNUSABLE-003",
+  "description": "試験が、無視の設定に当たらない新しいファイルを作れば、通過していても記録を書かず、残りの TASK を実行せず、作ったファイルは消さない",
+  "covers": [
+    "EXT-VERIFY-UNUSABLE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "record",
+    "verify",
+    "TASK-001",
+    "TASK-002",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

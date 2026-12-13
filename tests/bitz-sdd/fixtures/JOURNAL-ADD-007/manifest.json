@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0",
+  "id": "JOURNAL-ADD-007",
+  "description": "最後の改行が CRLF で、その後の行が改行で終わらない JOURNAL（前の方は LF）には、CRLF で足す",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "journal",
+    "add",
+    "TASK-001",
+    "--status",
+    "進行中",
+    "--did",
+    "終えた",
+    "--at",
+    "2026-12-13T10:00+09:00",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

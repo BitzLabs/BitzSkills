@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-NEW-012",
+  "description": "YAML と Markdown で意味を持つ文字だけの題も、引用符で囲むので、読み直した題が引数と等しくなる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "new",
+    "--title",
+    "# 計画: [a, b] #",
+    "--phase",
+    "null",
+    "--phase",
+    "- {x: 1}",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

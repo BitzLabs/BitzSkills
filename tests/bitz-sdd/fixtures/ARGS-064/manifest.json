@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "id": "ARGS-064",
+  "description": "--title の値がない（引数の最後にある）のは引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "new",
+    "--single-phase",
+    "--format",
+    "json",
+    "--title"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

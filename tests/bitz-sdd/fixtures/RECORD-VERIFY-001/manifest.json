@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "RECORD-VERIFY-001",
+  "description": "TASK の Core の verify が通過すれば、HEAD のコミットの ID を名前に持つ記録を、Core の結果の全体を入れて新しく作り、passed になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "record",
+    "verify",
+    "TASK-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

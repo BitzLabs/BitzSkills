@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.0",
+  "id": "ARGS-108",
+  "description": "ワークスペースのない場所の、plan new の --serves の字句の誤りは引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "new",
+    "--title",
+    "計画",
+    "--single-phase",
+    "--serves",
+    "MS-1",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

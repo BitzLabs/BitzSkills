@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0",
+  "id": "JOURNAL-ADD-006",
+  "description": "CRLF の JOURNAL には、足す空行も、複数行の値を含む記録も、CRLF で書く",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "journal",
+    "add",
+    "TASK-001",
+    "--status",
+    "進行中",
+    "--did",
+    "1行目\n2行目\n\n4行目",
+    "--at",
+    "2026-12-13T10:00+09:00",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "1.0",
+  "id": "JOURNAL-ORDER-003",
+  "description": "journal add の日時が直前の記録の時点より前なら、書いたうえで、新しい記録の見出しの行の JOURNAL-ORDER を返し、passed_with_warnings、終了コード0になる",
+  "covers": [
+    "JOURNAL-ORDER"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "journal",
+    "add",
+    "TASK-001",
+    "--status",
+    "進行中",
+    "--did",
+    "終えた",
+    "--at",
+    "2026-12-11T23:59:59Z",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

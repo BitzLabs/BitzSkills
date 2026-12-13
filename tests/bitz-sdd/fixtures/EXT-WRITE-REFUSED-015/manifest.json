@@ -1,0 +1,37 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-WRITE-REFUSED-015",
+  "description": "1 MiB を超える JOURNAL には追記せず、EXT-WRITE-REFUSED になる",
+  "covers": [
+    "EXT-WRITE-REFUSED",
+    "EXT-DOC-TOO-LARGE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "journal",
+    "add",
+    "TASK-001",
+    "--status",
+    "進行中",
+    "--did",
+    "終えた",
+    "--at",
+    "2026-12-13T10:00+09:00",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "generate": [
+        {
+          "path": ".spec/journal/TASK-001.md",
+          "bytes": 1048577
+        }
+      ],
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

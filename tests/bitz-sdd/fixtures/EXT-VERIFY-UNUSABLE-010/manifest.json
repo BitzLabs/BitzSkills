@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-VERIFY-UNUSABLE-010",
+  "description": "TASK が cancelled で、Core の結果が blocked なら、記録を書かない（対象の TASK には数える）",
+  "covers": [
+    "EXT-VERIFY-UNUSABLE",
+    "EXT-TARGET-UNAVAILABLE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "record",
+    "verify",
+    "TASK-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

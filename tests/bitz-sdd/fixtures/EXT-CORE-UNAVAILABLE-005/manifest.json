@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-CORE-UNAVAILABLE-005",
+  "description": "record verify で Core を起動できなければ、Git のリポジトリがなく TASK がなくても EXT-CORE-UNAVAILABLE の1件だけの error になる",
+  "covers": [
+    "EXT-CORE-UNAVAILABLE",
+    "EXT-GIT-UNAVAILABLE"
+  ],
+  "git": false,
+  "core": "unavailable",
+  "workspace": ".",
+  "args": [
+    "record",
+    "verify",
+    "TASK-009",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

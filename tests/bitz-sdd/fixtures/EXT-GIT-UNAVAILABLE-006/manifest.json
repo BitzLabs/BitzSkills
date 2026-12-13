@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-GIT-UNAVAILABLE-006",
+  "description": "コミットのないリポジトリの record verify は、HEAD を解決できないので EXT-GIT-UNAVAILABLE になる",
+  "covers": [
+    "EXT-GIT-UNAVAILABLE",
+    "EXT-TREE-DIRTY"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "record",
+    "verify",
+    "TASK-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

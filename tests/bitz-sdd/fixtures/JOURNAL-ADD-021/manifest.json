@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "1.0",
+  "id": "JOURNAL-ADD-021",
+  "description": "前からある H1 の誤り、日時でない見出し、状態のない記録は、記録の件数と文字列が変わらなければ報告せずに追記する",
+  "covers": [
+    "JOURNAL-FORMAT",
+    "JOURNAL-ENTRY",
+    "EXT-WRITE-REFUSED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "journal",
+    "add",
+    "TASK-001",
+    "--status",
+    "進行中",
+    "--did",
+    "終えた",
+    "--at",
+    "2026-12-13T10:00+09:00",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

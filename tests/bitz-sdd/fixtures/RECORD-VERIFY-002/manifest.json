@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "id": "RECORD-VERIFY-002",
+  "description": "複数の TASK は、引数の順によらず、ID の順に1つずつ Core の verify を実行して、TASK ごとの記録を作る（done の TASK と、規範文のない TECH を範囲に持つ TASK も記録する）",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "record",
+    "verify",
+    "TASK-002",
+    "TASK-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}
