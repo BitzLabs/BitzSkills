@@ -8,11 +8,14 @@
 
 | 目的 | コマンド |
 |---|---|
-| 形と網羅の監査（CLI と Core を呼ばない） | `uv run --no-project --with jsonschema==4.23.0 python tests/bitz-sdd/validate_fixtures.py` |
-| CLI で実行して比べる | `uv run --no-project --with jsonschema==4.23.0 python tests/bitz-sdd/run_fixtures.py` |
-| `PYTHONHASHSEED` を変えて比べる | `uv run --no-project --with jsonschema==4.23.0 python tests/bitz-sdd/run_fixtures.py --hash-seed 1` |
-| 各 fixture の Core の `check --full` の状態を確かめる | `uv run --no-project --with jsonschema==4.23.0 python tests/bitz-sdd/run_fixtures.py --core-status` |
+| 形と網羅の監査（CLI と Core を呼ばない） | `uv run tests/bitz-sdd/validate_fixtures.py` |
+| CLI で実行して比べる（実行の前後で、作業ツリー、Git の状態とインデックス、`HOME` が変わらないことも確かめる） | `uv run tests/bitz-sdd/run_fixtures.py --jobs 6` |
+| `PYTHONHASHSEED` を変えて比べる | `uv run tests/bitz-sdd/run_fixtures.py --jobs 6 --hash-seed 12345` |
+| 各 fixture の Core の `check --full` の状態を確かめる | `uv run tests/bitz-sdd/run_fixtures.py --core-status --jobs 6` |
+| PLAN の評価の期待値を、独立の計算と突き合わせる（監査にも含む） | `uv run tests/bitz-sdd/plan_reference.py`（`--only <ID>` で絞れる） |
+| 道具の試験（bitz-sdd の単体試験に含む） | `uv run --project plugins/bitz-sdd python -m unittest discover -s tests/bitz-sdd -p 'test_fixture_tools.py'` |
 
+- 道具の依存は、各ファイルの先頭に書いてある（PEP 723）。パスの検査、準備の Git、書き換えの観測は、Core の適合 fixture と同じ関数（`fixtures/conformance/harness.py`）を使う（03 §1）。
 - `run_fixtures.py` は、03 §3 の引数（`--cli`、`--core`、`--only`、`--hash-seed`）に加えて、`--jobs`（同時に実行する数）と `--core-status` を持つ。
 - `{{commit:N}}`（03 §2）は、段の名前と中身と期待値の中で、N 番目の段のコミットの ID に置き換える。記録（`.spec/extensions/`）の名前と中身で使う。
 - `stage: true` の段（03 §2）は、その段で書いたか消したファイルだけを、パスを指定してステージし、コミットしない。
@@ -21,8 +24,13 @@
 - `HOME` を一時ディレクトリに変えても uv のキャッシュと Python を使い直せるよう、`UV_CACHE_DIR` と `UV_PYTHON_INSTALL_DIR` が未設定なら、`uv cache dir` と `uv python dir` の値を渡す（03 §3 の4）。
 - 段のコミットのメッセージは、段の配列の1始まりの番号で `step <番号>` とする（03 §3 の3）。`report --stale` の期待値の `lastCommit` は、この道具で段を行った作業ツリーで
   `git log -1 -- <パス>` が返すコミットの ID であり、作者と記録者と日時とメッセージを固定しているので、どの環境でも同じになる。
-- `validate_fixtures.py` は、03 §5 の1〜5に加えて、期待値が 01 §6.1 と §6.2（重大度、状態、並びとまとめ、行番号、終了コード）、02 §11 と 04 §8（items の並び、note と TASK のそれぞれの閾値、noteDays と taskDays）、06 §7（report --overdue の並び、passed の診断が空）、08 §4、§4.1 と §8（今の段階、passable、null の範囲、並び、error の形）、01 §3 の版（0.7.0）と食い違わないことも確かめる。
+- `validate_fixtures.py` は、03 §5 の1〜6に加えて、期待値が 01 §6.1 と §6.2（重大度、状態、並びとまとめ、行番号、終了コード）、02 §11 と 04 §8（items の並び、note と TASK のそれぞれの閾値、noteDays と taskDays）、06 §7（report --overdue の並び、passed の診断が空）、08 §4、§4.1 と §8（今の段階、passable、null の範囲、並び、error の形）、01 §3 の版（0.7.0）と食い違わないことも確かめる。
   `result` のスキーマの検証では、比べない `message` に空の文字列を、plan status の `reasons` に空の配列を補う（スキーマはどちらも必須とするため。03 §5 の1）。
+  同時に確かめる fixture の数は `--jobs` で変えられる。
+- `plan_reference.py` は、08 の評価を規範から独立に書いた計算で、`plan status`、`plan next`、`lint` の fixture の期待値と突き合わせる（03 §5.1）。Core の `check` の結果、基準版を使えるか、
+  lint の error の有無は、期待値の `diagnostics` から読む。規範を改めたら、`bitz_sdd` の実装を見ずに直す。
+- `test_fixture_tools.py` は、道具が誤りを見逃さないことを、わざと壊した入力で確かめる（03 §7）。`plan_reference.py` の式を変えたら、規則を1か所ずつ壊す一覧（`MUTATIONS`）の元の式も合わせる。
+  08 の規則を見分ける fixture を加えたら、その規則を壊した式を一覧に足す。
 
 ## covers の扱い
 
