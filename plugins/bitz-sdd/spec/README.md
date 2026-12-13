@@ -68,6 +68,7 @@ SDD の拡張の CLI `bitz-sdd` の規範である（ADR-091）。設計の経�
   記録を含む PR は、マージコミットで統合する（09_write_commands §3.6）。
 - `.gitmodules` に `ignore = all` があると、Core の `dirty` がサブモジュールの変更を含まないので、変更したまま採った verify の記録を受け付ける（第4段）。
   `record verify` は自分でもサブモジュールを見るので、この記録を作らない（第5段）。
+- `record verify` は、`blocked` と `error` の結果を記録しない。失敗の記録を消して採り直したことは検出しない。理由を JOURNAL に書く決まりとする（第5段）。
 - `record verify` の作業ツリーの確認は、無視の設定に当たるファイルと、`skip-worktree` か `assume-unchanged` を付けたファイルの変更を見ない。試験がそれらに依存していると、
   記録のコミットだけでは同じ結果を再現できない（第5段）。
 - `record verify` の `rawResult` と `stderr` には、Core の伏せ字を通らない文字（絶対パスなど）が入りうる。コミットの前に確かめる（第5段）。
