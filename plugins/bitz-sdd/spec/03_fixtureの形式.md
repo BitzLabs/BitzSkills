@@ -175,7 +175,7 @@ tests/bitz-sdd/
 CLI と Core を呼び出さずに、次を確かめる。1件でも当たれば終了コード1とする。
 
 1. 各 fixture が §1〜§4 の形に合う（ID とディレクトリ名、必須のキー、`overlay` のディレクトリがある、`git: false` で `commitDate` を使っていない、
-   `args` に `--now` がない、`result` に `diagnostics[].message` と `phases[].conditions[].reasons` を補ったもの（空の文字列と空の配列）がスキーマに合う、
+   `args` に `--now` がない、`result` に `diagnostics[].message` と `phases[].conditions[].reasons`、`phase.conditions[].reasons` を補ったもの（空の文字列と空の配列）がスキーマに合う、
    `{{commit:N}}` の N が §2 の条件に合う（スキーマには、`{{commit:N}}` を `0` を40個並べた仮の値に置き換えてから当てる）、`files` が §4.1 の形に合い、`result.written[]` の各パスの前に、すべてに共通の1つの接頭辞（空か、ワークスペースのルートの
    `<ディレクトリ>/`）を付けたものが `files` にあり、`change` が、`created` には `created`、`appended` と `modified` には `modified` で対応する、終了コードが4でない `journal add` と `--by` のある `plan pass` の `args` に `--at` がある）。
 2. `covers` の各コードが、`schemas/lint-result.schema.json` の診断コードの一覧にある。
@@ -187,9 +187,10 @@ CLI と Core を呼び出さずに、次を確かめる。1件でも当たれば
 
 ### 5.1 独立の計算（`plan_reference.py`）
 
-[08_plan_status.md](08_plan_status.md) の評価（条件の結果、`passable`、`currentPhase`、`nextTasks`、`checkChanges`、`exitChanged`、`PLAN-REGRESSION`、`PLAN-CHECK-CHANGED`）と、[10_plan_pass.md](10_plan_pass.md) §3〜§6 の計算（`since`、`exitHistory`、`removedPhases`、`ready`、`confirmations`、`status`）を、
+[08_plan_status.md](08_plan_status.md) の評価（条件の結果、`passable`、`currentPhase`、`nextTasks`、`checkChanges`、`exitChanged`、`PLAN-REGRESSION`、`PLAN-CHECK-CHANGED`）と、[10_plan_pass.md](10_plan_pass.md) §3〜§6 の計算（`status`、`phase`、`ready`、`since`、`exitHistory`、`reviewConditions`、`confirmations`）を、
 規範から独立に書いた計算とする。期待値の書き誤りを、CLI がなくても見つけるためである。
 
+- `plan pass` では、`lint: clean` の評価に `EXT-CONFIRM-INVALID` を数えない。状態が `error` になる fixture は、計算の対象の外とする。
 - `bitz_sdd` を import せず、その実装を写さない。規範を改めたら、実装とは別に直す。
 - fixture の作成者が期待値と同じ読み方で書くので、規範の読み違いは見つけられない。それは、独立の検分と、別の担当が書く実装との突き合わせで見つける。
 
@@ -215,5 +216,6 @@ CLI と Core を呼び出さずに、次を確かめる。1件でも当たれば
 - 書くコマンド: `files` の過不足、`created` と `modified` の取り違え、中身の1バイトの違い、余分なディレクトリ、記録のキーの値、順、整形の違いを、それぞれ検出する。
 - 監査: §5 の1〜6のそれぞれの誤りを、1件ずつ検出する。
 - fixture で作れない規則は、実装の単体試験で確かめる。偽の Core を使う `record verify` の使えない結果（09_write_commands §3.4 の1、2、5と、3のうち `status` と終了コードの不一致）と `sha256`、書く途中の失敗と戻し、追記の競合、
-  `--at` を省いたときの日時。
+  `--at` を省いたときの日時。`plan pass` の、枝の合流（緩めて戻した枝、合流のときの変更、捨てた枝。`--full-history` と `-c` を外すと落ちること）、浅いクローン、書く間の `HEAD` と PLAN の変更、
+  信号、置き換えの途中の失敗、権限。
 - 独立の計算: 規則を1か所ずつ壊した計算が、どれも1件以上の fixture の期待値と食い違う（fixture が、その規則を見分けられる）。

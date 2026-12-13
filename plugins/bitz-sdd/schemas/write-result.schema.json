@@ -203,7 +203,6 @@
               "commit": {
                 "type": "string"
               },
-              "records": {},
               "diagnostics": {
                 "maxItems": 0
               }

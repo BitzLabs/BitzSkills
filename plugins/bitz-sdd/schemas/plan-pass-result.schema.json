@@ -17,7 +17,7 @@
     "ready",
     "since",
     "exitHistory",
-    "removedPhases",
+    "reviewConditions",
     "confirmations",
     "diagnostics"
   ],
@@ -87,7 +87,28 @@
           "type": "null"
         },
         {
-          "$ref": "plan-status.schema.json#/properties/phases/items"
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "title",
+            "tasks",
+            "conditions"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "plan-status.schema.json#/properties/phases/items/properties/id"
+            },
+            "title": {
+              "$ref": "plan-status.schema.json#/properties/phases/items/properties/title"
+            },
+            "tasks": {
+              "$ref": "plan-status.schema.json#/properties/phases/items/properties/tasks"
+            },
+            "conditions": {
+              "$ref": "plan-status.schema.json#/properties/phases/items/properties/conditions"
+            }
+          }
         }
       ]
     },
@@ -147,14 +168,37 @@
         }
       }
     },
-    "removedPhases": {
+    "reviewConditions": {
       "type": "array",
-      "uniqueItems": true,
       "items": {
-        "type": "string",
-        "pattern": "^P[1-9][0-9]*$",
-        "not": {
-          "pattern": "[\\n\\r]"
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "task",
+          "action",
+          "owner",
+          "dueOrDecisionPoint"
+        ],
+        "properties": {
+          "task": {
+            "type": "string",
+            "pattern": "^TASK-[0-9]{3,}$",
+            "not": {
+              "pattern": "[\\n\\r]"
+            }
+          },
+          "action": {
+            "type": "string",
+            "minLength": 1
+          },
+          "owner": {
+            "type": "string",
+            "minLength": 1
+          },
+          "dueOrDecisionPoint": {
+            "type": "string",
+            "minLength": 1
+          }
         }
       }
     },
@@ -170,6 +214,8 @@
           "task",
           "decision",
           "paths",
+          "causes",
+          "risk",
           "result"
         ],
         "properties": {
@@ -182,7 +228,8 @@
               "manual",
               "review",
               "check-change",
-              "exit-change"
+              "exit-change",
+              "task-change"
             ]
           },
           "condition": {
@@ -192,11 +239,7 @@
               },
               {
                 "type": "string",
-                "minLength": 1,
-                "pattern": "\\S",
-                "not": {
-                  "pattern": "[\\n\\r]"
-                }
+                "minLength": 1
               }
             ]
           },
@@ -229,6 +272,71 @@
               "minLength": 1
             }
           },
+          "causes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "cause",
+                "ids"
+              ],
+              "properties": {
+                "cause": {
+                  "enum": [
+                    "history",
+                    "removed-phase",
+                    "plan-replaced",
+                    "joined",
+                    "left",
+                    "risk-lowered"
+                  ]
+                },
+                "ids": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            }
+          },
+          "risk": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "from",
+                  "to"
+                ],
+                "properties": {
+                  "from": {
+                    "enum": [
+                      "Q0",
+                      "Q1",
+                      "Q2",
+                      "Q3"
+                    ]
+                  },
+                  "to": {
+                    "enum": [
+                      "Q0",
+                      "Q1",
+                      "Q2",
+                      "Q3",
+                      null
+                    ]
+                  }
+                }
+              }
+            ]
+          },
           "result": {
             "anyOf": [
               {
@@ -250,7 +358,9 @@
             "if": {
               "properties": {
                 "kind": {
-                  "const": "manual"
+                  "enum": [
+                    "manual"
+                  ]
                 }
               }
             },
@@ -275,7 +385,7 @@
                 "kind": {
                   "enum": [
                     "review",
-                    "check-change"
+                    "task-change"
                   ]
                 }
               }
@@ -299,7 +409,9 @@
             "if": {
               "properties": {
                 "kind": {
-                  "const": "review"
+                  "enum": [
+                    "review"
+                  ]
                 }
               }
             },
@@ -322,7 +434,9 @@
             "if": {
               "properties": {
                 "kind": {
-                  "const": "check-change"
+                  "enum": [
+                    "check-change"
+                  ]
                 }
               }
             },
@@ -336,6 +450,86 @@
             "else": {
               "properties": {
                 "paths": {
+                  "maxItems": 0
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "exit-change"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "causes": {
+                  "minItems": 1,
+                  "items": {
+                    "properties": {
+                      "cause": {
+                        "enum": [
+                          "history",
+                          "removed-phase",
+                          "plan-replaced"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "task-change"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "causes": {
+                  "minItems": 1,
+                  "items": {
+                    "properties": {
+                      "cause": {
+                        "enum": [
+                          "joined",
+                          "left",
+                          "risk-lowered"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "risk": {
+                  "type": "null"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "exit-change",
+                    "task-change"
+                  ]
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "causes": {
                   "maxItems": 0
                 }
               }
@@ -383,9 +577,6 @@
           "exitHistory": {
             "maxItems": 0
           },
-          "removedPhases": {
-            "maxItems": 0
-          },
           "confirmations": {
             "maxItems": 0
           },
@@ -398,6 +589,9 @@
                 }
               }
             }
+          },
+          "reviewConditions": {
+            "maxItems": 0
           }
         }
       },
@@ -409,8 +603,11 @@
             }
           },
           "plan": {
-            "not": {
-              "type": "null"
+            "type": "object",
+            "properties": {
+              "status": {
+                "const": "active"
+              }
             }
           },
           "phase": {
@@ -453,6 +650,17 @@
                 }
               }
             }
+          },
+          "diagnostics": {
+            "not": {
+              "contains": {
+                "properties": {
+                  "code": {
+                    "const": "EXT-CONFIRM-INVALID"
+                  }
+                }
+              }
+            }
           }
         }
       },
@@ -485,6 +693,17 @@
                 }
               }
             }
+          },
+          "diagnostics": {
+            "not": {
+              "contains": {
+                "properties": {
+                  "code": {
+                    "const": "EXT-CONFIRM-INVALID"
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -495,18 +714,23 @@
       "$comment": "plan pass の定数（spec/10_plan_pass.md）。検証には使わない。実装はここから読み、別に持たない",
       "const": {
         "commitPattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$",
-        "confirmPattern": "^([1-9][0-9]{0,5})=(.*)$",
+        "confirmPattern": "^([1-9][0-9]{0,5})=",
         "passablePlanStatuses": [
           "active"
         ],
         "notePathLimit": 3,
-        "noteCommitDigits": 12,
         "confirmationKinds": [
           "manual",
           "review",
           "check-change",
-          "exit-change"
-        ]
+          "exit-change",
+          "task-change"
+        ],
+        "confirmDecisions": [
+          "not_ready",
+          "unknown"
+        ],
+        "conditionalDecision": "ready_with_conditions"
       }
     }
   }
