@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "id": "RECORD-VERIFY-018",
+  "description": "--plan の今の段階の exit に verify も quality もなければ、TASK に記録がなくても対象は0件で passed になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "record",
+    "verify",
+    "--plan",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "step1",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

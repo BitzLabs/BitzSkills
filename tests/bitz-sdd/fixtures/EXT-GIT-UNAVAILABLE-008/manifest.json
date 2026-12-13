@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-GIT-UNAVAILABLE-008",
+  "description": "コミットのないリポジトリの plan pass は、HEAD を解決できないので、作業ツリーの変更より先に EXT-GIT-UNAVAILABLE になる",
+  "covers": [
+    "EXT-GIT-UNAVAILABLE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "pass",
+    "PLAN-001",
+    "P1",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "step1"
+    }
+  ]
+}

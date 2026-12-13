@@ -1,0 +1,136 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.9.0",
+    "operation": "plan-pass",
+    "status": "ready",
+    "written": [],
+    "commit": "{{commit:4}}",
+    "plan": {
+      "id": "PLAN-001",
+      "path": ".spec/plans/PLAN-001.md",
+      "status": "active"
+    },
+    "phase": {
+      "id": "P1",
+      "title": "段階",
+      "tasks": [
+        {
+          "id": "TASK-001",
+          "path": ".spec/tasks/TASK-001.md",
+          "status": "done",
+          "display": "完了"
+        }
+      ],
+      "conditions": [
+        {
+          "kind": "tasks",
+          "blocking": true,
+          "result": "passed"
+        }
+      ]
+    },
+    "ready": true,
+    "since": {
+      "commit": "{{commit:2}}",
+      "reason": "activated"
+    },
+    "exitHistory": [
+      {
+        "commit": "{{commit:2}}",
+        "exit": [
+          {
+            "tasks": "done"
+          }
+        ]
+      }
+    ],
+    "reviewConditions": [],
+    "confirmations": [
+      {
+        "number": 1,
+        "kind": "task-change",
+        "condition": null,
+        "task": "TASK-002",
+        "decision": null,
+        "paths": [],
+        "causes": [
+          {
+            "cause": "left",
+            "ids": []
+          }
+        ],
+        "risk": null,
+        "result": null
+      },
+      {
+        "number": 2,
+        "kind": "task-change",
+        "condition": null,
+        "task": "TASK-003",
+        "decision": null,
+        "paths": [],
+        "causes": [
+          {
+            "cause": "left",
+            "ids": []
+          }
+        ],
+        "risk": null,
+        "result": null
+      },
+      {
+        "number": 3,
+        "kind": "task-change",
+        "condition": null,
+        "task": "TASK-004",
+        "decision": null,
+        "paths": [],
+        "causes": [
+          {
+            "cause": "left",
+            "ids": []
+          }
+        ],
+        "risk": null,
+        "result": null
+      },
+      {
+        "number": 4,
+        "kind": "task-change",
+        "condition": null,
+        "task": "TASK-005",
+        "decision": null,
+        "paths": [],
+        "causes": [
+          {
+            "cause": "left",
+            "ids": []
+          }
+        ],
+        "risk": null,
+        "result": null
+      },
+      {
+        "number": 5,
+        "kind": "task-change",
+        "condition": null,
+        "task": "TASK-006",
+        "decision": null,
+        "paths": [],
+        "causes": [
+          {
+            "cause": "left",
+            "ids": []
+          }
+        ],
+        "risk": null,
+        "result": null
+      }
+    ],
+    "diagnostics": []
+  }
+}

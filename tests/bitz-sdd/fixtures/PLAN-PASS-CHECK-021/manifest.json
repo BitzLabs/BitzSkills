@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-PASS-CHECK-021",
+  "description": "検査のファイルの追加、削除、名前の変更（元と先の両方）、空白と日本語のある名前、.spec/extensions/ の直下のほかの YAML を、コードポイントの順にすべて並べる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "pass",
+    "PLAN-001",
+    "P1",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "step1",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "step2",
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    },
+    {
+      "overlay": "step3",
+      "delete": [
+        "tests/pass.sh",
+        "checks/old.txt"
+      ],
+      "commitDate": "2026-01-03T00:00:00+00:00"
+    }
+  ]
+}

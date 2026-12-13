@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "1.0",
+  "id": "RECORD-VERIFY-016",
+  "description": "--plan の対象の TASK がすべて既に通過していれば、作業ツリーに変更があっても、何も実行せず、何も書かずに passed になる",
+  "covers": [
+    "EXT-TREE-DIRTY"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "record",
+    "verify",
+    "--plan",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "step1",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "step2",
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    },
+    {
+      "overlay": "step3"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-PASS-EXIT-012",
+  "description": "active の PLAN を消して別の ID の PLAN を active で作れば、消えた active の PLAN の ID を plan-replaced に並べる（draft だった PLAN、slug だけを変えた PLAN、残る PLAN は並べない）",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "pass",
+    "PLAN-002",
+    "P1",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "step1",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "step2",
+      "delete": [
+        ".spec/plans/PLAN-001.md",
+        ".spec/plans/PLAN-003.md",
+        ".spec/plans/PLAN-004.md",
+        ".spec/plans/PLAN-005.md"
+      ],
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    }
+  ]
+}

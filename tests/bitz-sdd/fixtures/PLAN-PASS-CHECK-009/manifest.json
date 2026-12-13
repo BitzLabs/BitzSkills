@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-PASS-CHECK-009",
+  "description": "承認済みの REQ の tests を、前からある甘い試験へ付け替えるか、TECH の tests の covers を変えれば、試験のファイルを変えなくても、その文書のパスを check-change に並べる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "pass",
+    "PLAN-001",
+    "P1",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "step1",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "step2",
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    },
+    {
+      "overlay": "step3",
+      "commitDate": "2026-01-03T00:00:00+00:00"
+    }
+  ]
+}

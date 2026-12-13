@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-PLAN-UNAVAILABLE-010",
+  "description": "record verify --plan の ID の PLAN ファイルが2つあれば、それぞれのファイルの EXT-PLAN-UNAVAILABLE だけを返す（EXT-ID-DUPLICATE は含めない）",
+  "covers": [
+    "EXT-PLAN-UNAVAILABLE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "record",
+    "verify",
+    "--plan",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "step1",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

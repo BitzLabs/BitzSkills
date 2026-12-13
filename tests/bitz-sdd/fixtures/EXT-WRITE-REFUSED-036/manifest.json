@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-WRITE-REFUSED-036",
+  "description": "H1 の ID がファイル名と違い PLAN-SCHEMA に当たる PLAN は、値を使えて評価もできるが、記録は EXT-WRITE-REFUSED になる",
+  "covers": [
+    "EXT-WRITE-REFUSED",
+    "PLAN-SCHEMA"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "pass",
+    "PLAN-001",
+    "P1",
+    "--by",
+    "hide",
+    "--commit",
+    "{{commit:2}}",
+    "--at",
+    "2026-02-01",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "step1",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "step2",
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    }
+  ]
+}

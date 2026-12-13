@@ -1,0 +1,33 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-PASS-VIEW-005",
+  "description": "Core の check が通過しなければ、段階の TASK は空で、確認の項目は manual と exit-change だけを並べ（検査の変更、レビュー、TASK の変更は並べない）、ready が偽の failed になる",
+  "covers": [
+    "EXT-CORE-CHECK-FAILED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "pass",
+    "PLAN-001",
+    "P1",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "step1",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "step2",
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    },
+    {
+      "overlay": "step3",
+      "commitDate": "2026-01-03T00:00:00+00:00"
+    }
+  ]
+}

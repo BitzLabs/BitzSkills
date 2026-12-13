@@ -1,0 +1,68 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-PASS-RECORD-009",
+  "description": "manual のほかの確認（レビュー、4件の検査の変更、通過の条件の変更、TASK の変更）は、番号の順に、種類ごとの決まった文で passed.notes へ書き、manual のキーは書かない",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "pass",
+    "PLAN-002",
+    "P1",
+    "--by",
+    "hide",
+    "--commit",
+    "{{commit:6}}",
+    "--confirm",
+    "1=確認1",
+    "--confirm",
+    "2=確認2",
+    "--confirm",
+    "3=確認3",
+    "--confirm",
+    "4=確認4",
+    "--confirm",
+    "5=確認5",
+    "--confirm",
+    "6=確認6",
+    "--confirm",
+    "7=確認7",
+    "--confirm",
+    "8=確認8",
+    "--at",
+    "2026-02-01",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "step1",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "step2",
+      "delete": [
+        ".spec/plans/PLAN-001.md"
+      ],
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    },
+    {
+      "overlay": "step3",
+      "commitDate": "2026-01-03T00:00:00+00:00"
+    },
+    {
+      "overlay": "step4",
+      "commitDate": "2026-01-04T00:00:00+00:00"
+    },
+    {
+      "overlay": "step5",
+      "commitDate": "2026-01-05T00:00:00+00:00"
+    },
+    {
+      "overlay": "step6",
+      "commitDate": "2026-01-06T00:00:00+00:00"
+    }
+  ]
+}

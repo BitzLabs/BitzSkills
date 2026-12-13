@@ -1,0 +1,34 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-PASS-CHECK-010",
+  "description": "前からある試験を使う承認済みの REQ を新しく足す、題や本文だけを変える、draft のまま tests を変える、tests を変えずに承認する、tests の書き方だけを変える、文書を移す、tests のない REQ の本文を変えるのは、どれも検査の変更にしない",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "pass",
+    "PLAN-001",
+    "P1",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "step1",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "step2",
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    },
+    {
+      "overlay": "step3",
+      "delete": [
+        ".spec/requirements/REQ-007.md"
+      ],
+      "commitDate": "2026-01-03T00:00:00+00:00"
+    }
+  ]
+}

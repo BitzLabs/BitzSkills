@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-CHECK-CHANGED-017",
+  "description": "基準版も done の PLAN、基準版が draft で cancelled にした PLAN、基準版で値を使えない PLAN を done にした場合は、exit を変えても PLAN-CHECK-CHANGED にならず、active の PLAN の通過を記録して done にしただけでもならない",
+  "covers": [
+    "PLAN-CHECK-CHANGED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "step1",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "step2"
+    }
+  ]
+}

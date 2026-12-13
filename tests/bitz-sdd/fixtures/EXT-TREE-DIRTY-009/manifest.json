@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-TREE-DIRTY-009",
+  "description": "plan pass は、下位のワークスペースの外の、リポジトリの中の変更でも EXT-TREE-DIRTY になる",
+  "covers": [
+    "EXT-TREE-DIRTY"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": "proj",
+  "args": [
+    "plan",
+    "pass",
+    "PLAN-001",
+    "P1",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "step1",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "step2"
+    }
+  ]
+}

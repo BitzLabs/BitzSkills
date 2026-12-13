@@ -1,0 +1,40 @@
+{
+  "exitCode": 3,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.9.0",
+    "operation": "plan-pass",
+    "status": "error",
+    "written": [],
+    "commit": null,
+    "plan": null,
+    "phase": null,
+    "ready": false,
+    "since": null,
+    "exitHistory": [],
+    "reviewConditions": [],
+    "confirmations": [],
+    "diagnostics": [
+      {
+        "code": "EXT-CORE-CHECK-FAILED",
+        "severity": "error",
+        "path": null,
+        "line": null
+      },
+      {
+        "code": "EXT-PASS-REFUSED",
+        "severity": "error",
+        "path": ".spec/plans/PLAN-001.md",
+        "line": null
+      },
+      {
+        "code": "PLAN-SERVES-MISSING",
+        "severity": "error",
+        "path": ".spec/plans/PLAN-002.md",
+        "line": null
+      }
+    ]
+  }
+}

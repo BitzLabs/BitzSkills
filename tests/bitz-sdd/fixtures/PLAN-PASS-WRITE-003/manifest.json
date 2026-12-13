@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-PASS-WRITE-003",
+  "description": "最後の値がブロックスカラーなら、その中の # で始まる行も値として、最後の空行（空白だけの行を含む）でない行の次に足す",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "pass",
+    "PLAN-001",
+    "P1",
+    "--by",
+    "hide",
+    "--commit",
+    "{{commit:2}}",
+    "--confirm",
+    "1=見た",
+    "--at",
+    "2026-02-01",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "step1",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "step2",
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    }
+  ]
+}

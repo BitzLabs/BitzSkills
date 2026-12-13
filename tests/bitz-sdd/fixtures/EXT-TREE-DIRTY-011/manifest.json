@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-TREE-DIRTY-011",
+  "description": "record verify --plan の対象の TASK があり、作業ツリーに変更があれば EXT-TREE-DIRTY になる",
+  "covers": [
+    "EXT-TREE-DIRTY"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "record",
+    "verify",
+    "--plan",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "step1",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "step2"
+    }
+  ]
+}

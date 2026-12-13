@@ -1,0 +1,37 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-PASS-RECORD-005",
+  "description": "すべての項目を確認しても、done でない TASK があって ready が偽なら、受け付けた文を示して failed になり、書かない",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "pass",
+    "PLAN-001",
+    "P1",
+    "--by",
+    "hide",
+    "--commit",
+    "{{commit:2}}",
+    "--confirm",
+    "1=表示を確かめた",
+    "--confirm",
+    "2=読んだ",
+    "--at",
+    "2026-02-01",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "step1",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "step2",
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    }
+  ]
+}

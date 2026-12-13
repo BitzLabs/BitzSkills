@@ -1,0 +1,114 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.9.0",
+    "operation": "plan-pass",
+    "status": "passed",
+    "written": [
+      {
+        "path": ".spec/plans/PLAN-001.md",
+        "change": "modified"
+      }
+    ],
+    "commit": "{{commit:2}}",
+    "plan": {
+      "id": "PLAN-001",
+      "path": ".spec/plans/PLAN-001.md",
+      "status": "active"
+    },
+    "phase": {
+      "id": "P1",
+      "title": "段階",
+      "tasks": [
+        {
+          "id": "TASK-001",
+          "path": ".spec/tasks/TASK-001.md",
+          "status": "done",
+          "display": "完了"
+        }
+      ],
+      "conditions": [
+        {
+          "kind": "manual",
+          "blocking": true,
+          "result": "unknown"
+        },
+        {
+          "kind": "tasks",
+          "blocking": true,
+          "result": "passed"
+        },
+        {
+          "kind": "manual",
+          "blocking": true,
+          "result": "unknown"
+        },
+        {
+          "kind": "manual",
+          "blocking": true,
+          "result": "unknown"
+        }
+      ]
+    },
+    "ready": true,
+    "since": {
+      "commit": "{{commit:2}}",
+      "reason": "activated"
+    },
+    "exitHistory": [
+      {
+        "commit": "{{commit:2}}",
+        "exit": [
+          {
+            "manual": "画面を見る"
+          },
+          {
+            "tasks": "done"
+          },
+          {
+            "manual": "手順を読む"
+          },
+          {
+            "manual": "画面を見る"
+          }
+        ]
+      }
+    ],
+    "reviewConditions": [],
+    "confirmations": [
+      {
+        "number": 1,
+        "kind": "manual",
+        "condition": "画面を見る",
+        "task": null,
+        "decision": null,
+        "paths": [],
+        "causes": [],
+        "risk": null,
+        "result": "表示を確かめた"
+      },
+      {
+        "number": 2,
+        "kind": "manual",
+        "condition": "手順を読む",
+        "task": null,
+        "decision": null,
+        "paths": [],
+        "causes": [],
+        "risk": null,
+        "result": "読んだ"
+      }
+    ],
+    "diagnostics": []
+  },
+  "files": [
+    {
+      "path": ".spec/plans/PLAN-001.md",
+      "change": "modified",
+      "text": "---\nid: PLAN-001\ntitle: 計画の記録\nstatus: active\nphases:\n  - id: P1\n    title: 段階\n    exit:\n      - manual: 画面を見る\n      - tasks: done\n      - manual: 手順を読む\n      - manual: \"画面を見る\"\n    passed:\n      commit: \"{{commit:2}}\"\n      at: \"2026-02-01\"\n      by: \"hide\"\n      manual:\n        - condition: \"画面を見る\"\n          result: \"表示を確かめた\"\n        - condition: \"手順を読む\"\n          result: \"読んだ\"\n---\n\n# PLAN-001 計画の記録\n\n## 目的\n\n目的を書く。\n"
+    }
+  ]
+}

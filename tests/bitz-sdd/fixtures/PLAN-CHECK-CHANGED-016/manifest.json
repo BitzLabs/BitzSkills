@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-CHECK-CHANGED-016",
+  "description": "基準版で active の PLAN を done にしながら、その TASK が満たす REQ の試験を変えれば PLAN-CHECK-CHANGED になる。done の PLAN なので、通過した段階の TASK が open でも PLAN-REGRESSION は出ない",
+  "covers": [
+    "PLAN-CHECK-CHANGED",
+    "PLAN-REGRESSION"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "step1",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "step2"
+    }
+  ]
+}

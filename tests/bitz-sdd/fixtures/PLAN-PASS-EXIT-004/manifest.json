@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-PASS-EXIT-004",
+  "description": "2つ目の段階の条件は、段階の始まりでなく PLAN が active になってからの全部を見るので、前の段階を通過する前の変更も履歴に入れる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "pass",
+    "PLAN-001",
+    "P2",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "step1",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "step2",
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    },
+    {
+      "overlay": "step3",
+      "commitDate": "2026-01-03T00:00:00+00:00"
+    },
+    {
+      "overlay": "step4",
+      "commitDate": "2026-01-04T00:00:00+00:00"
+    },
+    {
+      "overlay": "step5",
+      "commitDate": "2026-01-05T00:00:00+00:00"
+    }
+  ]
+}

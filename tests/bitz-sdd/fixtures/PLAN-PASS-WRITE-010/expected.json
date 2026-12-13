@@ -1,0 +1,79 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.9.0",
+    "operation": "plan-pass",
+    "status": "passed",
+    "written": [
+      {
+        "path": ".spec/plans/PLAN-001.md",
+        "change": "modified"
+      }
+    ],
+    "commit": "{{commit:2}}",
+    "plan": {
+      "id": "PLAN-001",
+      "path": ".spec/plans/PLAN-001.md",
+      "status": "active"
+    },
+    "phase": {
+      "id": "P1",
+      "title": "段階",
+      "tasks": [
+        {
+          "id": "TASK-001",
+          "path": ".spec/tasks/TASK-001.md",
+          "status": "done",
+          "display": "完了"
+        }
+      ],
+      "conditions": [
+        {
+          "kind": "manual",
+          "blocking": true,
+          "result": "unknown"
+        }
+      ]
+    },
+    "ready": true,
+    "since": {
+      "commit": "{{commit:2}}",
+      "reason": "activated"
+    },
+    "exitHistory": [
+      {
+        "commit": "{{commit:2}}",
+        "exit": [
+          {
+            "manual": "\"引用\" と \\ と \t と \u0007 \u007f\u0085 \u2028\u2029 \ufeff 😀"
+          }
+        ]
+      }
+    ],
+    "reviewConditions": [],
+    "confirmations": [
+      {
+        "number": 1,
+        "kind": "manual",
+        "condition": "\"引用\" と \\ と \t と \u0007 \u007f\u0085 \u2028\u2029 \ufeff 😀",
+        "task": null,
+        "decision": null,
+        "paths": [],
+        "causes": [],
+        "risk": null,
+        "result": "見た \"表\" \\n \ufeffと \ufffe\uffff 😀"
+      }
+    ],
+    "diagnostics": []
+  },
+  "files": [
+    {
+      "path": ".spec/plans/PLAN-001.md",
+      "change": "modified",
+      "text": "---\nid: PLAN-001\ntitle: 計画の記録\nstatus: active\nphases:\n  - id: P1\n    title: 段階\n    exit:\n      - manual: \"\\\"引用\\\" と \\\\ と \\t と \\a \\x7F\\N \\u2028\\P \\uFEFF 😀\"\n    passed:\n      commit: \"{{commit:2}}\"\n      at: \"2026-02-01\"\n      by: \"山田 \\\"太郎\\\" \\\\\"\n      manual:\n        - condition: \"\\\"引用\\\" と \\\\ と \\x09 と \\x07 \\x7F\\x85 \\u2028\\u2029 \\uFEFF 😀\"\n          result: \"見た \\\"表\\\" \\\\n \\uFEFFと \\uFFFE\\uFFFF 😀\"\n---\n\n# PLAN-001 計画の記録\n"
+    }
+  ]
+}

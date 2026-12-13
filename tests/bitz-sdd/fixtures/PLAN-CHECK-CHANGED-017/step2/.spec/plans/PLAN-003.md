@@ -1,0 +1,20 @@
+---
+id: PLAN-003
+title: 計画の記録
+status: done
+phases:
+  - id: P1
+    title: 段階
+    exit:
+      - tasks: done
+    passed:
+      commit: "1111111111111111111111111111111111111111"
+      at: "2026-01-05"
+      by: hide
+---
+
+# PLAN-003 計画の記録
+
+## 目的
+
+目的を書く。

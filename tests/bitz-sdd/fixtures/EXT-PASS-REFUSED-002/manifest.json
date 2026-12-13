@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-PASS-REFUSED-002",
+  "description": "PLAN が done なら、通過の記録のない段階でも EXT-PASS-REFUSED になる（PLAN-DONE の診断も合わせて返す）",
+  "covers": [
+    "EXT-PASS-REFUSED",
+    "PLAN-DONE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "pass",
+    "PLAN-001",
+    "P1",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "step1",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "step2",
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    }
+  ]
+}

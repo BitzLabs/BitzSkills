@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-PASS-CHECK-011",
+  "description": "新しく足した承認済みの REQ の試験も新しく足せば、C の版で保護されるので、試験のファイルだけを並べ、REQ の文書は並べない",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "pass",
+    "PLAN-001",
+    "P1",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "step1",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "step2",
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    },
+    {
+      "overlay": "step3",
+      "commitDate": "2026-01-03T00:00:00+00:00"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-PASS-TASK-004",
+  "description": "どれかの版より x-risk が低いか、消えた TASK は、x-risk-downgrade の記録があっても risk-lowered になり、from は最も高い値になる。段階に属していなかった版の値も見る。上げた TASK と、元の値へ戻した TASK はならない",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "pass",
+    "PLAN-001",
+    "P1",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "step1",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "step2",
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    },
+    {
+      "overlay": "step3",
+      "commitDate": "2026-01-03T00:00:00+00:00"
+    },
+    {
+      "overlay": "step4",
+      "commitDate": "2026-01-04T00:00:00+00:00"
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-PASS-RECORD-002",
+  "description": "manual の確認は、--confirm の順によらず番号の順に passed.manual へ書き、重複する文は1件にする。記録した後の結果でも manual の条件は unknown とする",
+  "covers": [
+    "EXT-CONFIRM-INVALID"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "pass",
+    "PLAN-001",
+    "P1",
+    "--by",
+    "hide",
+    "--commit",
+    "{{commit:2}}",
+    "--confirm",
+    "2=読んだ",
+    "--confirm",
+    "1=表示を確かめた",
+    "--at",
+    "2026-02-01",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "step1",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "step2",
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    }
+  ]
+}

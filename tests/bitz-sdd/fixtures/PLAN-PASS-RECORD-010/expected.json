@@ -1,0 +1,250 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.9.0",
+    "operation": "plan-pass",
+    "status": "ready",
+    "written": [],
+    "commit": "{{commit:6}}",
+    "plan": {
+      "id": "PLAN-002",
+      "path": ".spec/plans/PLAN-002.md",
+      "status": "active"
+    },
+    "phase": {
+      "id": "P1",
+      "title": "段階",
+      "tasks": [
+        {
+          "id": "TASK-001",
+          "path": ".spec/tasks/TASK-001.md",
+          "status": "done",
+          "display": "完了"
+        },
+        {
+          "id": "TASK-002",
+          "path": ".spec/tasks/TASK-002.md",
+          "status": "done",
+          "display": "完了"
+        },
+        {
+          "id": "TASK-004",
+          "path": ".spec/tasks/TASK-004.md",
+          "status": "done",
+          "display": "完了"
+        },
+        {
+          "id": "TASK-005",
+          "path": ".spec/tasks/TASK-005.md",
+          "status": "done",
+          "display": "完了"
+        },
+        {
+          "id": "TASK-006",
+          "path": ".spec/tasks/TASK-006.md",
+          "status": "done",
+          "display": "完了"
+        }
+      ],
+      "conditions": [
+        {
+          "kind": "tasks",
+          "blocking": true,
+          "result": "passed"
+        }
+      ]
+    },
+    "ready": true,
+    "since": {
+      "commit": "{{commit:2}}",
+      "reason": "activated"
+    },
+    "exitHistory": [
+      {
+        "commit": "{{commit:2}}",
+        "exit": [
+          {
+            "tasks": "done"
+          }
+        ]
+      },
+      {
+        "commit": "{{commit:3}}",
+        "exit": [
+          {
+            "lint": "clean"
+          }
+        ]
+      },
+      {
+        "commit": "{{commit:4}}",
+        "exit": [
+          {
+            "tasks": "done"
+          }
+        ]
+      }
+    ],
+    "reviewConditions": [
+      {
+        "task": "TASK-006",
+        "action": "監視を足す",
+        "owner": "ops",
+        "dueOrDecisionPoint": "公開の前"
+      }
+    ],
+    "confirmations": [
+      {
+        "number": 1,
+        "kind": "review",
+        "condition": null,
+        "task": "TASK-001",
+        "decision": "not_ready",
+        "paths": [],
+        "causes": [],
+        "risk": null,
+        "result": null
+      },
+      {
+        "number": 2,
+        "kind": "review",
+        "condition": null,
+        "task": "TASK-005",
+        "decision": "unknown",
+        "paths": [],
+        "causes": [],
+        "risk": null,
+        "result": null
+      },
+      {
+        "number": 3,
+        "kind": "check-change",
+        "condition": null,
+        "task": null,
+        "decision": null,
+        "paths": [
+          ".github/workflows/a.yml",
+          ".github/workflows/b.yml",
+          ".github/workflows/c.yml",
+          "tests/pass.sh"
+        ],
+        "causes": [],
+        "risk": null,
+        "result": null
+      },
+      {
+        "number": 4,
+        "kind": "exit-change",
+        "condition": null,
+        "task": null,
+        "decision": null,
+        "paths": [],
+        "causes": [
+          {
+            "cause": "history",
+            "ids": []
+          },
+          {
+            "cause": "removed-phase",
+            "ids": [
+              "P2",
+              "P10"
+            ]
+          },
+          {
+            "cause": "plan-replaced",
+            "ids": [
+              "PLAN-001"
+            ]
+          }
+        ],
+        "risk": null,
+        "result": null
+      },
+      {
+        "number": 5,
+        "kind": "task-change",
+        "condition": null,
+        "task": "TASK-002",
+        "decision": null,
+        "paths": [],
+        "causes": [
+          {
+            "cause": "joined",
+            "ids": [
+              "PLAN-002/P7",
+              "PLAN-003/P2"
+            ]
+          },
+          {
+            "cause": "risk-lowered",
+            "ids": []
+          }
+        ],
+        "risk": {
+          "from": "Q2",
+          "to": "Q0"
+        },
+        "result": null
+      },
+      {
+        "number": 6,
+        "kind": "task-change",
+        "condition": null,
+        "task": "TASK-003",
+        "decision": null,
+        "paths": [],
+        "causes": [
+          {
+            "cause": "left",
+            "ids": []
+          }
+        ],
+        "risk": null,
+        "result": null
+      },
+      {
+        "number": 7,
+        "kind": "task-change",
+        "condition": null,
+        "task": "TASK-004",
+        "decision": null,
+        "paths": [],
+        "causes": [
+          {
+            "cause": "risk-lowered",
+            "ids": []
+          }
+        ],
+        "risk": {
+          "from": "Q1",
+          "to": null
+        },
+        "result": null
+      },
+      {
+        "number": 8,
+        "kind": "task-change",
+        "condition": null,
+        "task": "TASK-005",
+        "decision": null,
+        "paths": [],
+        "causes": [
+          {
+            "cause": "risk-lowered",
+            "ids": []
+          }
+        ],
+        "risk": {
+          "from": "Q3",
+          "to": "Q1"
+        },
+        "result": null
+      }
+    ],
+    "diagnostics": []
+  }
+}

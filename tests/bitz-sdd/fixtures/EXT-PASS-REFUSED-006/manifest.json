@@ -1,0 +1,33 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-PASS-REFUSED-006",
+  "description": "既に通過を記録した段階は、次の段階が今の段階なので EXT-PASS-REFUSED になる",
+  "covers": [
+    "EXT-PASS-REFUSED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "pass",
+    "PLAN-001",
+    "P1",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "step1",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "step2",
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    },
+    {
+      "overlay": "step3",
+      "commitDate": "2026-01-03T00:00:00+00:00"
+    }
+  ]
+}

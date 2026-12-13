@@ -6,11 +6,12 @@
 """PLAN の通過の条件の評価を、規範から独立に書いた計算（03_fixtureの形式 §5.1）。
 
 plugins/bitz-sdd/spec/08_plan_status.md を節の順に書き下し、`plan status`、`plan next`、`lint` の fixture の期待値と突き合わせる。
+10_plan_pass.md の §3〜§6（`plan pass`）と §9（`record verify --plan` が選ぶ TASK）も、同じく書き下す。
 期待値の書き誤りを、CLI がなくても見つけるためのもので、`bitz_sdd` を import せず、その実装を写さない。規範を改めたら、実装とは別に直す。
 期待値と同じ読み方で書くので、規範の読み違いは見つけられない。
 
 計算しないもの（期待値の `diagnostics` から読む）: Core の文書を読めるか（`EXT-CORE-CHECK-FAILED`）、基準版を使えるか（`EXT-BASE-UNAVAILABLE`）、
-`lint: clean` の結果（severity が error の診断の有無）。ほかの lint の規則は、fixture の期待値が受け持つ。
+`lint: clean` の結果（severity が error の診断の有無）。ほかの lint の規則は、fixture の期待値が受け持つ。`plan pass` が書く中身（10 §8）も計算しない。
 
 実行の例:
     uv run tests/bitz-sdd/plan_reference.py
@@ -52,11 +53,14 @@ FILE_MODES = (b"100644", b"100755")
 PLAN_FILE = re.compile(r"(PLAN-[0-9]{3,})(-.+)?\.md")
 VERIFY_FILE = re.compile(r"verify-([0-9a-f]{40}|[0-9a-f]{64})\.json")
 TASK_ID = re.compile(r"TASK-[0-9]{3,}")
+PLAN_ID = re.compile(r"PLAN-[0-9]{3,}")
+PHASE_ID = re.compile(r"P[1-9][0-9]*")
+COMMIT_ID = re.compile(r"[0-9a-f]{40}|[0-9a-f]{64}")
 CONFIG = ".spec/extensions/bitz-sdd.yaml"
-OPERATIONS = ("lint", "plan-status", "plan-next")
+OPERATIONS = ("lint", "plan-status", "plan-next", "plan-pass", "record-verify")
 # これより先に止まる error では、評価が行われない（08 §1 の1）。
 STOPPED = {"EXT-WORKSPACE-MISSING", "EXT-MULTI-UNSUPPORTED", "EXT-CORE-UNAVAILABLE"}
-RULES = ("PLAN-REGRESSION", "PLAN-CHECK-CHANGED")
+RULES = ("PLAN-REGRESSION", "PLAN-CHECK-CHANGED", "EXT-CONFIRM-INVALID")
 
 
 # ---- 文書と記録の読み方 ----
@@ -233,14 +237,22 @@ class Evaluation:
                     found.append((match.group(1), data, path.relative_to(self.root).as_posix(), usable_plan(data)))
         return found
 
-    def base_plan(self, plan_id: str) -> dict | None:
-        """基準版の PLAN（08 §6.2）。その ID のファイルがちょうど1つあり、値を使えるもの。"""
+    def plan_files(self, commit: str) -> list[tuple[str, dict | None]]:
+        """コミットの木の .spec/plans/ の直下の PLAN ファイルの (ID, フロントマター)。"""
         found = []
-        for name, blob in self.tree(self.base, ".spec/plans/"):
+        for name, blob in self.tree(commit, ".spec/plans/"):
             match = PLAN_FILE.fullmatch(posixpath.basename(name))
-            if match and match.group(1) == plan_id and posixpath.dirname(name) == ".spec/plans":
-                found.append(frontmatter(self.blob(blob), strip_bom=False))
+            if match and posixpath.dirname(name) == ".spec/plans":
+                found.append((match.group(1), frontmatter(self.blob(blob), strip_bom=False)))
+        return found
+
+    def plan_at(self, commit: str, plan_id: str) -> dict | None:
+        """コミットの版の PLAN（08 §6.2 の「基準版の PLAN」）。その ID のファイルがちょうど1つあり、値を使えるもの。"""
+        found = [data for name, data in self.plan_files(commit) if name == plan_id]
         return found[0] if len(found) == 1 and usable_plan(found[0]) else None
+
+    def base_plan(self, plan_id: str) -> dict | None:
+        return self.plan_at(self.base, plan_id)
 
     def tasks_by_id(self, task_id: str) -> list[tuple[dict, str]]:
         return [(data, path) for kind, data, path in self.docs if kind == "tasks" and data.get("id") == task_id]
@@ -448,10 +460,10 @@ class Evaluation:
 
     # ---- 5 条件の評価 ----
 
-    def verify(self, task: dict, path: str) -> str:
-        """TASK の verify（§5.1）。"""
+    def verify_records(self, task: dict, path: str) -> tuple[list[bool], list[str], bool, bool]:
+        """新しい verify の記録が通過かと、そのコミット、古い記録と壊れた記録があるか（§5.1）。"""
         directory = f".spec/extensions/bitz-sdd/{task['id']}/observations"
-        fresh, old, broken = [], False, False
+        fresh, commits, old, broken = [], [], False, False
         for name in sorted(os.listdir(self.root / directory)) if (self.root / directory).is_dir() else []:
             match = VERIFY_FILE.fullmatch(name)
             if not match:
@@ -467,6 +479,12 @@ class Evaluation:
                 old = True
             elif outdated is False:
                 fresh.append(value["status"] in ("passed", "passed_with_warnings"))
+                commits.append(match.group(1))
+        return fresh, commits, old, broken
+
+    def verify(self, task: dict, path: str) -> str:
+        """TASK の verify（§5.1）。"""
+        fresh, _, old, broken = self.verify_records(task, path)
         if False in fresh:
             return FAILED
         if fresh:
@@ -515,16 +533,16 @@ class Evaluation:
             results.append(UNKNOWN)
         return merge(results)
 
-    def condition(self, plan_id: str, plan: dict, phase: dict, item: dict, *, check: str = PASSED, lint: str = PASSED, in_lint: bool = False) -> str:
-        """1つの通過の条件の結果（§5 の表）。"""
+    def condition(self, plan_id: str, plan: dict, phase: dict, item: dict, *, check: str = PASSED, lint: str = PASSED, in_lint: bool = False, confirmed: bool = False) -> str:
+        """1つの通過の条件の結果（§5 の表）。confirmed は、quality の人の確認を満たされたものとみなす（10 §4）。"""
         ((kind, value),) = item.items()
         if kind == "phase":
             usable = [data for name, data, _, ok in self.plans if name == value["plan"] and ok]
             target = [p for p in usable[0]["phases"] if p["id"] == value["phase"]] if len(usable) == 1 else []
             return UNKNOWN if not target else PASSED if "passed" in target[0] else FAILED
         if kind == "manual":
-            confirmed = (phase.get("passed") or {}).get("manual") or []
-            return PASSED if any(entry["condition"] == value for entry in confirmed) else UNKNOWN
+            answers = (phase.get("passed") or {}).get("manual") or []
+            return PASSED if any(entry["condition"] == value for entry in answers) else UNKNOWN
         if kind in ("check", "lint", "review"):
             return {"check": check, "lint": lint, "review": PASSED}[kind]
         if not self.core:
@@ -550,23 +568,35 @@ class Evaluation:
             elif kind == "verify":
                 results.append(self.verify(task, path))
             else:
-                results.append(self.quality(task, path, passed="passed" in phase, check=check, lint=lint, in_lint=in_lint))
+                results.append(self.quality(task, path, passed="passed" in phase or confirmed, check=check, lint=lint, in_lint=in_lint))
         return merge(results) if results else UNKNOWN
 
     # ---- 6 検査の保護 ----
 
-    def protected_paths(self) -> list[str]:
-        """保護するパス（§6.1）。今の版と基準版のどちらかで保護されているもの。"""
-        found = [".spec/bitz.yaml", ".github/workflows/"]
+    def protected_paths(self, commits: tuple[str, ...] | None = None) -> list[str]:
+        """保護するパス（§6.1）。今の版と基準版のどちらかで保護されているもの。commits を渡せば、それらの版のどれかで保護されているもの（10 §3.3）。"""
+        if commits is not None:
+            return self.widen([path for commit in commits for path in self.protected_at(self.documents_at(commit), self.settings_at(commit))])[0]
+        found = []
         for docs in [self.docs] + ([self.documents_at(self.base)] if self.base else []):
-            for kind, data, _ in docs:
-                if kind in ("requirements", "technical") and data.get("status") == "approved":
-                    found += [test["path"] for test in data.get("tests") or []]
+            found += self.protected_at(docs, [])
         settings = []
         if (self.root / CONFIG).is_file():
             settings.append((self.root / CONFIG).read_bytes())
         if self.base:
-            settings += [self.blob(blob) for _, blob in self.tree(self.base, CONFIG)]
+            settings += self.settings_at(self.base)
+        return self.widen(found + self.protected_at([], settings))[0]
+
+    def settings_at(self, commit: str) -> list[bytes]:
+        return [self.blob(blob) for _, blob in self.tree(commit, CONFIG)]
+
+    @staticmethod
+    def protected_at(docs: list[tuple[str, dict, str]], settings: list[bytes]) -> list[str]:
+        """1つの版の文書と設定が保護するパス。"""
+        found = [".spec/bitz.yaml", ".github/workflows/"]
+        for kind, data, _ in docs:
+            if kind in ("requirements", "technical") and data.get("status") == "approved":
+                found += [test["path"] for test in data.get("tests") or []]
         for raw in settings:
             try:
                 config = load_yaml(raw.decode("utf-8"))
@@ -574,11 +604,11 @@ class Evaluation:
                 continue
             if isinstance(config, dict) and validators()["config.schema.json"].is_valid(config):
                 found += (config.get("protectedChecks") or {}).get("paths") or []
-        return self.widen(found)[0]
+        return found
 
-    def is_protected(self, name: str) -> bool:
+    def is_protected(self, name: str, protected: list[str] | None = None) -> bool:
         direct = re.fullmatch(r"\.spec/extensions/[^/]+\.yaml", name) or name in (".spec", ".spec/extensions")
-        return bool(direct) or any(overlaps(name, path) for path in self.protected)
+        return bool(direct) or any(overlaps(name, path) for path in (self.protected if protected is None else protected))
 
     def check_changes(self, task: dict) -> list[str]:
         """TASK に当たる検査の変更（§6.2）。範囲は、今の版と基準版の両方で見る。"""
@@ -657,14 +687,17 @@ class Evaluation:
         """PLAN-REGRESSION と PLAN-CHECK-CHANGED の (コード, パス)。"""
         found = set()
         for plan_id, plan, path, usable in self.plans:
-            if not usable or plan["status"] != "active":
+            if not usable:
                 continue
+            active = plan["status"] == "active"
+            before = self.base_plan(plan_id) if self.base else None
+            watched = active or (before is not None and before["status"] == "active")
             for phase in plan["phases"]:
-                if "passed" in phase:
+                if active and "passed" in phase:
                     judged = [item for item in phase["exit"] if next(iter(item)) in ("tasks", "spec", "verify", "quality", "phase")]
                     if any(self.condition(plan_id, plan, phase, item, in_lint=True) in (FAILED, STALE) for item in judged):
                         found.add(("PLAN-REGRESSION", path))
-                if "passed" in phase or phase["id"] == current_phase(plan):
+                if watched and ("passed" in phase or phase["id"] == current_phase(plan)):
                     changed = any(self.check_changes(task) for task, _ in self.phase_tasks(plan_id, phase["id"]))
                     if changed or self.exit_changed(plan_id, plan, phase):
                         found.add(("PLAN-CHECK-CHANGED", path))
@@ -705,12 +738,12 @@ class Evaluation:
             found.append({"task": task["id"], "decision": value["decision"] if value else None, "unresolvedFindings": unresolved})
         return found
 
-    def phase_result(self, plan_id: str, plan: dict, phase: dict, *, check: str, lint: str) -> dict:
+    def phase_result(self, plan_id: str, plan: dict, phase: dict, *, check: str, lint: str, confirmed: bool = False) -> dict:
         """段階の結果（§8.1.1）。reasons は契約でないので持たない。"""
         conditions = []
         for item in phase["exit"]:
             kind = next(iter(item))
-            entry = {"kind": kind, "blocking": kind != "review", "result": self.condition(plan_id, plan, phase, item, check=check, lint=lint)}
+            entry = {"kind": kind, "blocking": kind != "review", "result": self.condition(plan_id, plan, phase, item, check=check, lint=lint, confirmed=confirmed)}
             if kind == "review":
                 entry["review"] = self.review(plan_id, phase["id"])
             conditions.append(entry)
@@ -728,6 +761,227 @@ class Evaluation:
         }
 
 
+class Passage:
+    """1つの段階の通過（10_plan_pass §3〜§5）。作業ツリーはきれいで、段階は今の段階とする（§2 の3と5を済ませている）。"""
+
+    def __init__(self, evaluation: Evaluation, plan_id: str, plan: dict, phase: dict) -> None:
+        self.evaluation, self.plan_id, self.plan, self.phase = evaluation, plan_id, plan, phase
+        self.head = evaluation.resolve("HEAD")
+        versions = [(commit, evaluation.plan_at(commit, plan_id)) for commit in self.commits("HEAD", ".spec/plans")]
+        versions = [(commit, version) for commit, version in versions if version is not None]
+        first = next(i for i, (_, version) in enumerate(versions) if version["status"] == "active")
+        self.activated = versions[first][0]
+        # 後の版。C の版も含める。
+        self.later = [versions[first]] + [(c, v) for c, v in versions[first + 1 :] if v["status"] != "draft" and not self.descends(self.activated, c)]
+        if self.later[-1][0] != self.head:
+            self.later.append((self.head, evaluation.plan_at(self.head, plan_id)))
+        self.since, self.reason = self.start()
+        self.from_activated = self.reason == "activated"  # 「S が X から」。1で決めた S がたまたま X と同じ場合は含めない
+        self.parent = evaluation.resolve(self.activated + "^1")
+        self.tasks = evaluation.phase_tasks(plan_id, phase["id"])
+
+    def commits(self, revisions: str, *paths: str) -> list[str]:
+        limit = ("--full-history", revisions, "--", *paths) if paths else (revisions, "--")
+        return self.evaluation.git("rev-list", "--topo-order", "--reverse", *limit).decode("ascii").split()
+
+    def descends(self, commit: str, ancestor: str) -> bool:
+        """ancestor が commit の祖先か（commit 自身を除く）。"""
+        return commit != ancestor and self.evaluation.try_git("merge-base", "--is-ancestor", ancestor, commit) is not None
+
+    # ---- 3.1 始まり ----
+
+    def start(self) -> tuple[str, str]:
+        index = self.plan["phases"].index(self.phase)
+        if index:
+            previous = self.plan["phases"][index - 1]
+            commit = previous["passed"]["commit"]
+            recorded = [(c, p["passed"]["commit"]) for c, version in self.later for p in version["phases"] if p["id"] == previous["id"] and "passed" in p]
+            known = COMMIT_ID.fullmatch(commit) and self.evaluation.resolve(commit) == commit and self.descends(self.head, commit)
+            if known and all(value == commit for _, value in recorded) and self.descends(recorded[0][0], commit):
+                return commit, "previous-phase"
+        return self.activated, "activated"
+
+    # ---- 3.2 通過の条件と段階の変更 ----
+
+    def exit_history(self) -> list[dict]:
+        found: list[dict] = []
+        for commit, version in self.later:
+            for phase in version["phases"]:
+                if phase["id"] == self.phase["id"] and (not found or found[-1]["exit"] != phase["exit"]):
+                    found.append({"commit": commit, "exit": phase["exit"]})
+        return found
+
+    def removed_phases(self) -> list[str]:
+        at_start = self.evaluation.plan_at(self.since, self.plan_id)
+        versions = [at_start or self.later[0][1]]
+        versions += [version for commit, version in self.later if not self.descends(self.since, commit)]
+        gone = {phase["id"] for version in versions for phase in version["phases"]} - {phase["id"] for phase in self.plan["phases"]}
+        return sorted(gone, key=lambda name: int(name[1:]))
+
+    def replaced_plans(self) -> list[str]:
+        repeated = not self.from_activated and (self.since == self.activated or self.descends(self.since, self.activated))
+        if self.parent is None or repeated:
+            return []
+        here = {name for name, _ in self.evaluation.plan_files(self.activated)}
+        return sorted({name for name, data in self.evaluation.plan_files(self.parent) if usable_plan(data) and data["status"] == "active" and name not in here})
+
+    # ---- 3.3 検査の変更 ----
+
+    def used_commits(self) -> set[str]:
+        """使った記録のコミット。"""
+        named = [i for item in self.phase["exit"] if "verify" in item for i in item["verify"].get("ids") or []]
+        others = [found[0] for i in named if len(found := self.evaluation.tasks_by_id(i)) == 1]
+        used = {commit for task, path in self.tasks + others for commit in self.evaluation.verify_records(task, path)[1]}
+        for task, path in self.tasks:
+            review = self.evaluation.quality_record(task["id"], "review")
+            for item in review["collectedEvidence"] if review else []:
+                if self.evaluation.evidence(task, path, item) == "集まっている":
+                    used.add(item["subjectCommit"])
+        return used
+
+    def check_changes(self) -> list[str]:
+        at_x = self.from_activated
+        between = self.commits(f"{self.since}..{self.head}") + ([self.activated] if at_x else [])
+        start = self.parent if at_x else self.since
+        used = sorted(self.used_commits())
+        names = b"".join(self.diff("--root", "-c", "--no-commit-id", commit) for commit in between)
+        names += b"".join(self.diff(commit, self.head) for commit in [start, *used] if commit)
+        prefix = self.evaluation.prefix
+        changed = {os.fsdecode(name)[len(prefix) :] for name in names.split(b"\0") if name and os.fsdecode(name).startswith(prefix)}
+        before = [commit for commit in (self.since, self.parent if at_x else None, *used) if commit]
+        protected = self.evaluation.protected_paths((self.head, *before))
+        found = {name for name in changed if self.evaluation.is_protected(name, protected)}
+        return sorted(found.union(*(self.rebound_documents(commit) for commit in before)))
+
+    def diff(self, *args: str) -> bytes:
+        options = ("-r", "--name-only", "--no-renames", "--no-relative", "--ignore-submodules=none", "-z")
+        return self.evaluation.git("diff-tree", *options, *args)
+
+    def rebound_documents(self, commit: str) -> set[str]:
+        """その版から C までに tests の値が変わった REQ と TECH の、C でのパス。"""
+
+        def by_id(version: str) -> dict[str, list[tuple[dict, str]]]:
+            found: dict[str, list[tuple[dict, str]]] = {}
+            for kind, data, path in self.evaluation.documents_at(version):
+                if kind in ("requirements", "technical") and isinstance(data.get("id"), str):
+                    found.setdefault(data["id"], []).append((data, path))
+            return found
+
+        old, new = by_id(commit), by_id(self.head)
+        pairs = [(old[name][0][0], *new[name][0]) for name in old.keys() & new.keys() if len(old[name]) == len(new[name]) == 1]
+        return {path for a, b, path in pairs if "approved" in (a.get("status"), b.get("status")) and (a.get("tests") or []) != (b.get("tests") or [])}
+
+    # ---- 3.4 TASK の変更 ----
+
+    def task_changes(self) -> list[dict]:
+        """task-change の項目の {task, causes, risk}。"""
+        versions = [self.activated]
+        for commit in self.commits(f"{self.activated}..{self.head}", ".spec/tasks"):
+            plan = self.evaluation.plan_at(commit, self.plan_id)
+            if plan is not None and plan["status"] != "draft":
+                versions.append(commit)
+        homes: dict[str, set[tuple[str, str]]] = {}
+        bands: dict[str, set[str]] = {}
+        for commit in [*versions, self.head]:
+            for kind, data, _ in self.evaluation.documents_at(commit):
+                name, plan_id, phase_id, band = (data.get(key) for key in ("id", "x-plan", "x-phase", "x-risk"))
+                if kind != "tasks" or not isinstance(name, str) or not TASK_ID.fullmatch(name):
+                    continue
+                if isinstance(plan_id, str) and isinstance(phase_id, str) and PLAN_ID.fullmatch(plan_id) and PHASE_ID.fullmatch(phase_id):
+                    homes.setdefault(name, set()).add((plan_id, phase_id))
+                if band in BANDS:
+                    bands.setdefault(name, set()).add(band)
+        here = (self.plan_id, self.phase["id"])
+        now = {task["id"]: task.get("x-risk") for task, _ in self.tasks}
+        found = []
+        for name in sorted(homes.keys() | now.keys()):
+            causes, risk = [], None
+            if name in now:
+                others = sorted(f"{plan_id}/{phase_id}" for plan_id, phase_id in homes[name] - {here})
+                if others:
+                    causes.append({"cause": "joined", "ids": others})
+                highest = max(bands.get(name, set()), default=None)
+                if highest is not None and (now[name] is None or now[name] < highest):
+                    causes.append({"cause": "risk-lowered", "ids": []})
+                    risk = {"from": highest, "to": now[name]}
+            elif here in homes[name]:
+                causes.append({"cause": "left", "ids": []})
+            if causes:
+                found.append({"task": name, "causes": causes, "risk": risk})
+        return found
+
+    # ---- 5 人の確認が要る項目 ----
+
+    def confirmations(self) -> list[dict]:
+        found: list[dict] = []
+
+        def add(kind: str, **values: object) -> None:
+            found.append({"number": len(found) + 1, "kind": kind} | dict(condition=None, task=None, decision=None, paths=[], causes=[], risk=None, result=None) | values)
+
+        for condition in dict.fromkeys(item["manual"] for item in self.phase["exit"] if "manual" in item):
+            add("manual", condition=condition)
+        if self.evaluation.core:
+            for task, _ in self.tasks:
+                review = self.evaluation.quality_record(task["id"], "review")
+                if review and review["decision"] in ("not_ready", "unknown"):
+                    add("review", task=task["id"], decision=review["decision"])
+            if paths := self.check_changes():
+                add("check-change", paths=paths)
+        causes = [{"cause": "history", "ids": []}] if len(self.exit_history()) > 1 else []
+        causes += [{"cause": name, "ids": ids} for name, ids in (("removed-phase", self.removed_phases()), ("plan-replaced", self.replaced_plans())) if ids]
+        if causes:
+            add("exit-change", causes=causes)
+        if self.evaluation.core:
+            for item in self.task_changes():
+                add("task-change", **item)
+        return found
+
+    def review_conditions(self) -> list[dict]:
+        reviews = [(task["id"], self.evaluation.quality_record(task["id"], "review")) for task, _ in self.tasks]
+        return [{"task": name, **item} for name, review in reviews if review and review["decision"] == "ready_with_conditions" for item in review["conditions"]]
+
+    def result(self, args: list[str], *, check: str, lint: str) -> dict:
+        """plan pass の結果（§4、§6、§7）。"""
+        evaluated = self.evaluation.phase_result(self.plan_id, self.plan, self.phase, check=check, lint=lint, confirmed=True)
+        ready = self.evaluation.core and all(c["result"] == PASSED for c in evaluated["conditions"] if c["blocking"] and c["kind"] != "manual")
+        items = self.confirmations()
+        recording, invalid = "--by" in args, False
+        if recording:
+            answers = dict(value.split("=", 1) for flag, value in zip(args, args[1:], strict=False) if flag == "--confirm")
+            invalid = option(args, "--commit") != self.head or bool({int(number) for number in answers} - {item["number"] for item in items})
+            if not invalid:
+                for item in items:
+                    item["result"] = answers.get(str(item["number"]), "").strip() or None
+        complete = not invalid and all(item["result"] is not None for item in items)
+        return {
+            "status": "ready" if ready and not recording else "passed" if ready and recording and complete else "failed",
+            "commit": self.head,
+            "phase": {key: evaluated[key] for key in ("id", "title", "tasks", "conditions")},
+            "ready": ready,
+            "since": {"commit": self.since, "reason": self.reason},
+            "exitHistory": self.exit_history(),
+            "reviewConditions": self.review_conditions(),
+            "confirmations": items,
+            "invalid": invalid,
+        }
+
+
+def record_tasks(evaluation: Evaluation, plan_id: str, plan: dict) -> list[str]:
+    """record verify --plan が確かめる TASK（10_plan_pass §9）。"""
+    phase = next((p for p in plan["phases"] if p["id"] == current_phase(plan)), None)
+    chosen: dict[str, tuple[dict, str]] = {}
+    for item in phase["exit"] if phase else []:
+        ((kind, value),) = item.items()
+        if kind not in ("verify", "quality"):
+            continue
+        if "ids" in value:
+            found = [evaluation.tasks_by_id(task_id)[0] for task_id in value["ids"]]
+        else:
+            found = [(task, path) for task, path in evaluation.phase_tasks(plan_id, phase["id"]) if kind == "verify" or task.get("x-risk") in BANDS[1:]]
+        chosen |= {task["id"]: (task, path) for task, path in found}
+    return sorted(name for name, (task, path) in chosen.items() if task["status"] != "cancelled" and evaluation.verify(task, path) != PASSED)
+
+
 def current_phase(plan: dict) -> str | None:
     """今の段階（08 §4）。"""
     return next((phase["id"] for phase in plan["phases"] if "passed" not in phase), None)
@@ -741,6 +995,8 @@ def applies(expected: dict) -> bool:
     result = expected.get("result")
     if not isinstance(result, dict) or result.get("operation") not in OPERATIONS:
         return False
+    if result["operation"] in ("plan-pass", "record-verify"):  # 計算するのは、止まらなかったものだけ（03 §5.1）
+        return result.get("status") != "error"
     return not {d["code"] for d in result["diagnostics"]} & STOPPED
 
 
@@ -757,22 +1013,34 @@ def workspace_root(work: Path, manifest: dict) -> Path:
 
 
 def compute(work: Path, manifest: dict, expected: dict) -> dict:
-    """準備した作業ツリーを評価する。期待値から読むのは、診断（Core、基準版、lint: clean の結果）だけ。"""
+    """準備した作業ツリーを評価する。期待値から読むのは、診断（Core、基準版、lint: clean の結果）だけ。{{commit:N}} は置き換えてから渡す。"""
+    args, operation = manifest["args"], expected["result"]["operation"]
+    if operation == "record-verify":
+        if "--plan" not in args:
+            return {}
+        evaluation = Evaluation(workspace_root(work, manifest), base=None, core=True, base_usable=True)
+        plan_id = option(args, "--plan")
+        return {"recordTasks": record_tasks(evaluation, plan_id, next(entry[1] for entry in evaluation.plans if entry[0] == plan_id))}
     diagnostics = expected["result"]["diagnostics"]
     codes = {d["code"] for d in diagnostics}
     core, base_usable = "EXT-CORE-CHECK-FAILED" not in codes, "EXT-BASE-UNAVAILABLE" not in codes
     evaluation = Evaluation(workspace_root(work, manifest), base=option(manifest["args"], "--base"), core=core, base_usable=base_usable)
     computed: dict = {"rules": sorted(evaluation.lint_rules())}
-    if expected["result"]["operation"] == "lint":
+    if operation == "lint":
         return computed
-    plan_id = manifest["args"][2]
+    plan_id = args[2]
     files = [entry for entry in evaluation.plans if entry[0] == plan_id]
     if len(files) != 1 or not files[0][3]:
         return computed | {"status": "error", "plan": None, "currentPhase": None, "nextTasks": [], "phases": []}
     _, plan, path, _ = files[0]
     # --base を解決できないと、Core の check は JSON を返さない（01 §9、08 §5 の check）。
     check = PASSED if core else UNKNOWN if not base_usable else FAILED
-    lint = FAILED if any(d["severity"] == "error" for d in diagnostics) else PASSED
+    lint = FAILED if any(d["severity"] == "error" for d in diagnostics if d["code"] != "EXT-CONFIRM-INVALID") else PASSED
+    if operation == "plan-pass":
+        phase = next(p for p in plan["phases"] if p["id"] == args[3])
+        result = Passage(evaluation, plan_id, plan, phase).result(args, check=check, lint=lint)
+        rules = sorted(computed["rules"] + ([("EXT-CONFIRM-INVALID", path)] if result.pop("invalid") else []))
+        return result | {"rules": rules, "plan": {"id": plan_id, "path": path, "status": plan["status"]}}
     return computed | {
         "status": "passed",
         "plan": {"id": plan_id, "path": path, "status": plan["status"]},
@@ -785,7 +1053,8 @@ def compute(work: Path, manifest: dict, expected: dict) -> dict:
 def compare(computed: dict, expected: dict) -> list[str]:
     """計算と期待値の違い。"""
     result = expected["result"]
-    wanted = {"rules": sorted((d["code"], d["path"]) for d in result["diagnostics"] if d["code"] in RULES), **result}
+    rules = sorted((d["code"], d["path"]) for d in result["diagnostics"] if d["code"] in RULES)
+    wanted = {"rules": rules, "recordTasks": [record["task"] for record in result.get("records", [])], **result}
     problems = []
     for key, value in computed.items():
         if key == "phases" and key in wanted and len(value) == len(wanted[key]):
@@ -804,7 +1073,8 @@ def check_fixture(directory: Path, manifest: dict, expected: dict) -> list[str]:
 
     tmp = Path(tempfile.mkdtemp(prefix="bitz-sdd-reference-"))
     try:
-        return compare(compute(run_fixtures.prepare(directory, manifest, tmp), manifest, expected), expected)
+        work, manifest, expected = run_fixtures.prepare_expected(directory, manifest, expected, tmp)
+        return compare(compute(work, manifest, expected), expected)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
@@ -812,7 +1082,7 @@ def check_fixture(directory: Path, manifest: dict, expected: dict) -> list[str]:
 def main(argv: list[str] | None = None) -> int:
     import run_fixtures
 
-    parser = argparse.ArgumentParser(description="plan status、plan next、lint の fixture の期待値を、独立の計算と突き合わせる（spec/03 §5.1）")
+    parser = argparse.ArgumentParser(description="plan status、plan next、plan pass、record verify --plan、lint の fixture の期待値を、独立の計算と突き合わせる（spec/03 §5.1）")
     parser.add_argument("--only", action="append", default=[], help="指定した fixture だけを確かめる（複数回指定できる）")
     options = parser.parse_args(argv)
     checked = failures = 0

@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "TEXT-013",
+  "description": "record verify --plan も --format を省けば text の形で、対象が0件なら何も書かず、終了コード0になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "record",
+    "verify",
+    "--plan",
+    "PLAN-001"
+  ],
+  "steps": [
+    {
+      "overlay": "step1",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

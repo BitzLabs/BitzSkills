@@ -1,0 +1,38 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-PASS-TASK-002",
+  "description": "段階から外した（x-plan と x-phase を消した）、文書を消した、別の段階か別の PLAN へ移した、途中で入れて外した TASK は left になり、ずっと別の段階の TASK はならない",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "pass",
+    "PLAN-001",
+    "P1",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "step1",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "step2",
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    },
+    {
+      "overlay": "step3",
+      "delete": [
+        ".spec/tasks/TASK-003.md"
+      ],
+      "commitDate": "2026-01-03T00:00:00+00:00"
+    },
+    {
+      "overlay": "step4",
+      "commitDate": "2026-01-04T00:00:00+00:00"
+    }
+  ]
+}

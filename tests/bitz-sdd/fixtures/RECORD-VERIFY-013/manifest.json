@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0",
+  "id": "RECORD-VERIFY-013",
+  "description": "--plan は、今の段階の verify の scope の条件から、verify がまだ通過していない TASK（記録がない、古い、失敗、current_gate でない記録だけ）を選び、取りやめた TASK、既に通過した記録のある TASK、ほかの段階の TASK、拡張のフィールドに誤りのある TASK を除いて記録する",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "record",
+    "verify",
+    "--plan",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "step1",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "step2",
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-PASS-VIEW-010",
+  "description": "リポジトリの下位のワークスペースでは、履歴とパスをワークスペースのルートからの相対で求め、ワークスペースの外の変更（リポジトリのルートの .github/workflows/ と、同じ相対パスのファイル）を検査の変更にしない",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": "proj",
+  "args": [
+    "plan",
+    "pass",
+    "PLAN-001",
+    "P1",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "step1",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "step2",
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    },
+    {
+      "overlay": "step3",
+      "commitDate": "2026-01-03T00:00:00+00:00"
+    }
+  ]
+}

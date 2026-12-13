@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-PASS-EXIT-003",
+  "description": "done と cancelled にした間の版の条件も履歴に入れる（除くのは draft だけ）",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "pass",
+    "PLAN-001",
+    "P1",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "step1",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "step2",
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    },
+    {
+      "overlay": "step3",
+      "commitDate": "2026-01-03T00:00:00+00:00"
+    },
+    {
+      "overlay": "step4",
+      "commitDate": "2026-01-04T00:00:00+00:00"
+    },
+    {
+      "overlay": "step5",
+      "commitDate": "2026-01-05T00:00:00+00:00"
+    }
+  ]
+}

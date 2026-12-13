@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0",
+  "id": "RECORD-VERIFY-015",
+  "description": "--plan は、verify の ids と quality の両方が指す TASK を1つにまとめて ID の順に記録し、ids が指す段階の外の TASK も選び、取りやめた TASK と既に通過した TASK を除く",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "record",
+    "verify",
+    "--plan",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "step1",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "step2",
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    }
+  ]
+}

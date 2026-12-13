@@ -1,0 +1,11 @@
+{
+  "exitCode": 0,
+  "stdout": "text",
+  "files": [
+    {
+      "path": ".spec/plans/PLAN-001.md",
+      "change": "modified",
+      "text": "---\nid: PLAN-001\ntitle: 計画の記録\nstatus: active\nphases:\n  - id: P1\n    title: 段階\n    exit:\n      - tasks: done\n    passed:\n      commit: \"{{commit:2}}\"\n      at: \"2026-02-01\"\n      by: \"hide\"\n---\n\n# PLAN-001 計画の記録\n\n## 目的\n\n目的を書く。\n"
+    }
+  ]
+}

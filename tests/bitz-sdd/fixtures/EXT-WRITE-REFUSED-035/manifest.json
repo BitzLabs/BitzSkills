@@ -1,0 +1,44 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-WRITE-REFUSED-035",
+  "description": "前の段階の通過の記録に by がなく PLAN-PASS-BY に当たる PLAN は、次の段階を記録しても当たるままなので EXT-WRITE-REFUSED になり、lint の診断も合わせて返す",
+  "covers": [
+    "EXT-WRITE-REFUSED",
+    "PLAN-PASS-BY"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "pass",
+    "PLAN-001",
+    "P2",
+    "--by",
+    "hide",
+    "--commit",
+    "{{commit:4}}",
+    "--at",
+    "2026-02-01",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "step1",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "step2",
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    },
+    {
+      "overlay": "step3",
+      "commitDate": "2026-01-03T00:00:00+00:00"
+    },
+    {
+      "overlay": "step4",
+      "commitDate": "2026-01-04T00:00:00+00:00"
+    }
+  ]
+}
