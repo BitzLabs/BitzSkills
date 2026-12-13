@@ -97,8 +97,8 @@ evals/skills/        # スキルの評価の実行器、ケース、契約、結
 | 性能のベースラインの監査 | `uv run fixtures/validate_benchmarks.py` |
 | スキルの評価契約の監査 | `uv run evals/skills/validate.py audit` |
 | bitz-sdd の単体試験 | `uv run --project plugins/bitz-sdd python -m unittest discover -s tests/bitz-sdd -p 'test_*.py'` |
-| bitz-sdd の fixture の監査 | `uv run --no-project --with jsonschema==4.23.0 python tests/bitz-sdd/validate_fixtures.py` |
-| bitz-sdd の fixture の実行 | `uv run --no-project --with jsonschema==4.23.0 python tests/bitz-sdd/run_fixtures.py --jobs 6`（`--hash-seed <値>` で種を変えて確かめる） |
+| bitz-sdd の fixture の監査 | `uv run tests/bitz-sdd/validate_fixtures.py` |
+| bitz-sdd の fixture の実行 | `uv run tests/bitz-sdd/run_fixtures.py --jobs 6`（`--hash-seed <値>` で種を変えて確かめる） |
 | スキルの単体試験 | `PYTHONPATH="$PWD/plugins/bitz-core/src" uv run --project plugins/bitz-core --with jsonschema==4.23.0 python -m unittest discover -s tests/skills -p 'test_*.py'` |
 
 - CI（`.github/workflows/ci.yml`）は PR と main への push で監査・単体試験・適合試験を、
