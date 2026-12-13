@@ -189,14 +189,17 @@ class PlanHistory:
         """C と比べる版のコミット（S、S が X からなら X の第1親、使った記録のコミット。重複なし）。"""
         return list(dict.fromkeys([self.since, *([self.before] if self.before is not None else []), *used]))
 
+    def compared(self, used: Iterable[str]) -> list[str]:
+        """C の木と比べるコミット（§3.3 の2と3）。"""
+        start = self.since if self.reason == PREVIOUS_PHASE else self.before
+        return [commit for commit in dict.fromkeys([*([start] if start is not None else []), *used]) if commit != self.commit]
+
     def changed_paths(self, used: Iterable[str]) -> list[str]:
         """間のコミットごとの変更と、始まりと使った記録のコミットから C への木の差（コードポイントの順）。"""
         commits = "".join(f"{commit}\n" for commit in self.between).encode("ascii")
         found = self.changes.relative(gitutil.run_git(self.root, *DIFF_COMMITS, stdin=commits))
-        start = self.since if self.reason == PREVIOUS_PHASE else self.before
-        for origin in dict.fromkeys([*([start] if start is not None else []), *used]):
-            if origin != self.commit:
-                found |= self.changes.relative(gitutil.run_git(self.root, *DIFF_TREE, origin, self.commit))
+        for origin in self.compared(used):
+            found |= self.changes.relative(gitutil.run_git(self.root, *DIFF_TREE, origin, self.commit))
         return sorted(found)
 
     def extension_config(self, commit: str) -> bytes | None:
@@ -259,7 +262,8 @@ class PlanHistory:
 
     def _is_proper_ancestor(self, commit: str, other: str) -> bool:
         """commit が other の祖先（自身を除く）か。"""
-        return commit != other and not gitutil.run_git(self.root, "rev-list", "--max-count=1", commit, f"^{other}", "--")
+        # `git rev-list --max-count=1 <commit> ^<other>` は、コミットの日時が逆転した履歴で途中で打ち切り、祖先を祖先でないと答える
+        return commit != other and gitutil.is_ancestor(self.root, commit, other)
 
     def _plan_files(self, commit: str) -> dict[str, str]:
         """コミットの木の、置き場の直下の PLAN ファイル（名前と内容の ID）。"""
