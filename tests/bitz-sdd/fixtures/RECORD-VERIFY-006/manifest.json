@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0",
+  "id": "RECORD-VERIFY-006",
+  "description": "inChanges は、末尾が / の changes の要素（TASK の記録の置き場、.spec/、observations/）で記録のパスが始まれば true、末尾に / のない要素、ほかの TASK の置き場、changes がない場合は false になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "record",
+    "verify",
+    "TASK-001",
+    "TASK-002",
+    "TASK-003",
+    "TASK-004",
+    "TASK-005",
+    "TASK-006",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

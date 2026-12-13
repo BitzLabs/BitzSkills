@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "1.0",
+  "id": "JOURNAL-ADD-014",
+  "description": "値の中の、1行目の ##、水準3の見出し、空白のない ##、字下げが4つになる ##、項目の行に似た箇条書き、閉じたコードブロックの中の ## は、記録を分けないので書ける",
+  "covers": [
+    "EXT-WRITE-REFUSED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "journal",
+    "add",
+    "TASK-001",
+    "--status",
+    "進行中",
+    "--did",
+    "## 1行目\n### 小さい見出し\n##空白なし\n  ## 字下げ\n- 状態: 停止\n```\n## コードの中\n# コードの中\n```\n最後",
+    "--at",
+    "2026-12-13T10:00+09:00",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

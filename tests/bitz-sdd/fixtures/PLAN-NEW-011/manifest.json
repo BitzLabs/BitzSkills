@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-NEW-011",
+  "description": "題の、参照先のあるリンクとインラインのコードの中のリンクと、段階の題（本文に出ない）の切れたリンクは書ける",
+  "covers": [
+    "LINK-BROKEN",
+    "EXT-WRITE-REFUSED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "new",
+    "--title",
+    "[目標](MS-001.md) と `[なし](none.md)`",
+    "--phase",
+    "[なし](none.md)",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

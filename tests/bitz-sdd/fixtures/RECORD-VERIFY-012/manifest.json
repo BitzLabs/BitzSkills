@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "1.0",
+  "id": "RECORD-VERIFY-012",
+  "description": "対象の TASK は、.spec/tasks/ の下のどの深さの、slug の付いた名前の文書でも、フロントマターの id で決める",
+  "covers": [
+    "EXT-TARGET-UNAVAILABLE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "record",
+    "verify",
+    "TASK-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

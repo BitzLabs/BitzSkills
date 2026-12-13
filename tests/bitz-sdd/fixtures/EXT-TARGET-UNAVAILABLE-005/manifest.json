@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-TARGET-UNAVAILABLE-005",
+  "description": "シンボリックリンクの TASK の文書と、キーの重複でフロントマターを読めない文書は、ないものとして扱い、EXT-TARGET-UNAVAILABLE になる",
+  "covers": [
+    "EXT-TARGET-UNAVAILABLE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "journal",
+    "add",
+    "TASK-001",
+    "--status",
+    "進行中",
+    "--did",
+    "終えた",
+    "--at",
+    "2026-12-13T10:00+09:00",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "symlinks": [
+        {
+          "path": ".spec/tasks/TASK-001.md",
+          "target": "../../other.md"
+        }
+      ],
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

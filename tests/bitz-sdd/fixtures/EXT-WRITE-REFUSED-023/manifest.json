@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-WRITE-REFUSED-023",
+  "description": "新しい記録の行のリンクの参照先がなければ EXT-WRITE-REFUSED になる（参照先は JOURNAL のあるディレクトリから解決する）",
+  "covers": [
+    "EXT-WRITE-REFUSED",
+    "LINK-BROKEN"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "journal",
+    "add",
+    "TASK-001",
+    "--status",
+    "進行中",
+    "--did",
+    "手順\n[作業](.spec/tasks/TASK-001.md) を見る",
+    "--at",
+    "2026-12-13T10:00+09:00",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

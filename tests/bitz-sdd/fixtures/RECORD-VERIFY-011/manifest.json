@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0",
+  "id": "RECORD-VERIFY-011",
+  "description": "無視の設定に当たるファイルは、実行の前からあっても試験が作っても、作業ツリーの変更に数えず、記録を書く",
+  "covers": [
+    "EXT-TREE-DIRTY",
+    "EXT-VERIFY-UNUSABLE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "record",
+    "verify",
+    "TASK-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-WRITE-REFUSED-003",
+  "description": "記録の置き場の途中の要素がディレクトリを指すシンボリックリンクなら、たどらずに、その要素の EXT-WRITE-REFUSED になる",
+  "covers": [
+    "EXT-WRITE-REFUSED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "record",
+    "verify",
+    "TASK-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "symlinks": [
+        {
+          "path": ".spec/extensions/bitz-sdd",
+          "target": "../../store"
+        }
+      ],
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

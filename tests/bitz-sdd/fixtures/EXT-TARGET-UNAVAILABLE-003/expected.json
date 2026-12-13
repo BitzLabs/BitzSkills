@@ -1,0 +1,22 @@
+{
+  "exitCode": 3,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.8.0",
+    "operation": "journal-add",
+    "status": "error",
+    "written": [],
+    "task": null,
+    "at": null,
+    "diagnostics": [
+      {
+        "code": "EXT-TARGET-UNAVAILABLE",
+        "severity": "error",
+        "path": null,
+        "line": null
+      }
+    ]
+  }
+}

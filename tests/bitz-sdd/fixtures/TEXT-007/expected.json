@@ -1,0 +1,11 @@
+{
+  "exitCode": 0,
+  "stdout": "text",
+  "files": [
+    {
+      "path": ".spec/journal/TASK-001.md",
+      "change": "created",
+      "text": "# TASK-001 経過の記録\n\n## 2026-12-13T10:00+09:00\n- 状態: 進行中\n- 行ったこと: 終えた\n"
+    }
+  ]
+}

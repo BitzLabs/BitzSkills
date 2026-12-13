@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-TARGET-UNAVAILABLE-002",
+  "description": "record verify の TASK の id を持つ文書が2つあれば、それぞれの文書に1件ずつ返し、ほかの TASK がないことも合わせて返す",
+  "covers": [
+    "EXT-TARGET-UNAVAILABLE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "record",
+    "verify",
+    "TASK-001",
+    "TASK-009",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

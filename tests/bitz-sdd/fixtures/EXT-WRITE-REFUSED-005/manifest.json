@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-WRITE-REFUSED-005",
+  "description": "共通の途中の要素 .spec/extensions がシンボリックリンクなら、2つの TASK の診断は1件にまとまる",
+  "covers": [
+    "EXT-WRITE-REFUSED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "record",
+    "verify",
+    "TASK-001",
+    "TASK-002",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "symlinks": [
+        {
+          "path": ".spec/extensions",
+          "target": "../store"
+        }
+      ],
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

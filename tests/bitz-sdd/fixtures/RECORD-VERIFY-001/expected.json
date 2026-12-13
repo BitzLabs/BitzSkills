@@ -1,0 +1,100 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.8.0",
+    "operation": "record-verify",
+    "status": "passed",
+    "written": [
+      {
+        "path": ".spec/extensions/bitz-sdd/TASK-001/observations/verify-{{commit:1}}.json",
+        "change": "created"
+      }
+    ],
+    "commit": "{{commit:1}}",
+    "records": [
+      {
+        "task": "TASK-001",
+        "path": ".spec/extensions/bitz-sdd/TASK-001/observations/verify-{{commit:1}}.json",
+        "status": "passed",
+        "exitCode": 0,
+        "inChanges": false
+      }
+    ],
+    "diagnostics": []
+  },
+  "files": [
+    {
+      "path": ".spec/extensions/bitz-sdd/TASK-001/observations/verify-{{commit:1}}.json",
+      "change": "created",
+      "record": {
+        "status": "passed",
+        "exitCode": 0,
+        "subjectCommit": "{{commit:1}}",
+        "argv": [
+          "bitz",
+          "verify",
+          "TASK-001",
+          "--format",
+          "json"
+        ],
+        "rawResult": {
+          "schemaVersion": "1.0",
+          "operation": "verify",
+          "status": "passed",
+          "scope": "selected",
+          "workspace": {
+            "id": "root",
+            "path": "."
+          },
+          "targetResults": [
+            {
+              "target": "TASK-001",
+              "status": "passed",
+              "statements": [
+                "REQ-001:AC-01"
+              ],
+              "bindingRefs": [
+                "root::default"
+              ],
+              "diagnostics": []
+            }
+          ],
+          "revision": {
+            "commit": "{{commit:1}}",
+            "dirty": false
+          },
+          "commands": [
+            {
+              "bindingId": "root::default",
+              "workspaceId": "root",
+              "name": "default",
+              "status": "passed",
+              "termination": "exit",
+              "cwd": ".",
+              "argv": [
+                "/bin/sh",
+                "tests/pass.sh"
+              ],
+              "tests": [
+                "tests/pass.sh"
+              ],
+              "covers": [
+                "REQ-001:AC-01"
+              ],
+              "exitCode": 0,
+              "timeoutSeconds": 300,
+              "stdoutExcerpt": "確かめた\n",
+              "stderrExcerpt": "",
+              "stdoutTruncated": false,
+              "stderrTruncated": false
+            }
+          ],
+          "diagnostics": []
+        }
+      }
+    }
+  ]
+}

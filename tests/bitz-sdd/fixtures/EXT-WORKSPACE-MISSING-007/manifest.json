@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-WORKSPACE-MISSING-007",
+  "description": "journal add で --workspace のパスがなければ EXT-WORKSPACE-MISSING の error になる",
+  "covers": [
+    "EXT-WORKSPACE-MISSING"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "journal",
+    "add",
+    "TASK-001",
+    "--workspace",
+    "no-such-dir",
+    "--status",
+    "進行中",
+    "--did",
+    "終えた",
+    "--at",
+    "2026-12-13T10:00+09:00",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

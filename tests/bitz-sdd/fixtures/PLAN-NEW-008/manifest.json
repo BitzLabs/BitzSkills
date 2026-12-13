@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-NEW-008",
+  "description": "題の二重引用符とバックスラッシュは、フロントマターでは置き換えて引用符で囲み、H1 には置き換えずに書く（段階の題も同じ）",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "new",
+    "--title",
+    "C:\\tmp と \"引用\" の \\\"",
+    "--phase",
+    "\"段階\\n\"",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

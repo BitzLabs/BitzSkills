@@ -1,0 +1,54 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.8.0",
+    "operation": "record-verify",
+    "status": "passed",
+    "written": [
+      {
+        "path": ".spec/extensions/bitz-sdd/TASK-001/observations/verify-{{commit:2}}.json",
+        "change": "created"
+      }
+    ],
+    "commit": "{{commit:2}}",
+    "records": [
+      {
+        "task": "TASK-001",
+        "path": ".spec/extensions/bitz-sdd/TASK-001/observations/verify-{{commit:2}}.json",
+        "status": "passed",
+        "exitCode": 0,
+        "inChanges": false
+      }
+    ],
+    "diagnostics": []
+  },
+  "files": [
+    {
+      "path": ".spec/extensions/bitz-sdd/TASK-001/observations/verify-{{commit:2}}.json",
+      "change": "created",
+      "record": {
+        "status": "passed",
+        "exitCode": 0,
+        "subjectCommit": "{{commit:2}}",
+        "argv": [
+          "bitz",
+          "verify",
+          "TASK-001",
+          "--format",
+          "json"
+        ],
+        "rawResult": {
+          "operation": "verify",
+          "status": "passed",
+          "revision": {
+            "commit": "{{commit:2}}",
+            "dirty": false
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-NEW-003",
+  "description": "番号は、欠けた番号を埋めずに最も大きいものに1を足し、PLAN ファイルの名前の形に合うディレクトリも数える",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "new",
+    "--title",
+    "計画",
+    "--single-phase",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

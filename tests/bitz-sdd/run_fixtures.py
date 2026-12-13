@@ -13,14 +13,17 @@
     uv run tests/bitz-sdd/run_fixtures.py --only PASS-001
     uv run tests/bitz-sdd/run_fixtures.py --core-status
 
---core-status は CLI を起動しない補助の確認である。各 fixture の最後の作業ツリーで、Core の
+--core-status は CLI を起動しない補助の確認である。lint、plan status、plan next の fixture では、最後の作業ツリーで、Core の
 `check --full --format json`（args の --base があれば同じ --base を加える）だけを実行し、Core の status を一覧にする。
 EXT-CORE-CHECK-FAILED を期待する fixture では Core が通過状態でないこと、期待しない fixture では通過状態であることを確かめる。
+record verify の fixture では、TASK ごとに Core の `verify` を実行し、期待する記録の status、終了コード、revision が、Core の結果と合い、
+failed なら commands に failed の項目があること（09_write_commands §3.4 の4）を確かめる。
 """
 
 from __future__ import annotations
 
 import argparse
+import ast
 import concurrent.futures
 import json
 import os
@@ -39,6 +42,7 @@ from conformance import harness  # noqa: E402
 
 FIXTURES = REPO / "tests" / "bitz-sdd" / "fixtures"
 SCHEMAS = REPO / "plugins" / "bitz-sdd" / "schemas"
+RECORD_SCHEMA = REPO / "plugins" / "bitz-quality" / "schemas" / "core-observation.schema.json"
 DEFAULT_CLI = f"uv run --project {REPO / 'plugins' / 'bitz-sdd'} bitz-sdd"
 DEFAULT_CORE = f"uv run --project {REPO / 'plugins' / 'bitz-core'} bitz"
 AUTHOR_NAME = "bitz-sdd-fixture"
@@ -222,6 +226,18 @@ RESULT_SCHEMAS = {  # 03 §4: operation ごとの結果のスキーマ
     "report-overdue": "report-overdue.schema.json",
     "plan-status": "plan-status.schema.json",
     "plan-next": "plan-status.schema.json#/$defs/planNext",
+    "record-verify": "write-result.schema.json#/$defs/recordVerify",
+    "journal-add": "write-result.schema.json#/$defs/journalAdd",
+    "plan-new": "write-result.schema.json#/$defs/planNew",
+}
+# 09_write_commands §3.5: 記録のキーの順と、値が決まっているキー
+RECORD_KEYS = ("operation", "status", "exitCode", "source", "sha256", "subjectCommit", "role", "roleReason", "argv", "cwd", "rawResult", "stderr")
+RECORD_FIXED = {
+    "operation": "verify",
+    "source": "stdout",
+    "role": "current_gate",
+    "roleReason": "bitz-sdd record verify が subjectCommit の作業ツリーで実行した結果",
+    "cwd": ".",
 }
 
 
@@ -293,12 +309,108 @@ def observe(work: Path, manifest: dict) -> dict:
     return harness.observe(work, {"home": work.parent / "home"}, use_git=manifest["git"])
 
 
-def describe_changes(before: dict, after: dict) -> list[str]:
-    names = {"repository": "作業ツリー", "git": "Git の状態かインデックス", "home": "HOME"}
-    problems = []
+def partial_differences(expected: object, actual: object, where: str) -> list[str]:
+    """オブジェクトは書いたキーだけを入れ子の中も比べ、配列は件数を合わせて要素ごとに比べる（03 §4.1 の record の2）。"""
+    if isinstance(expected, dict) and isinstance(actual, dict):
+        problems = [f"{where}.{key} がない" for key in expected if key not in actual]
+        return problems + [line for key in expected if key in actual for line in partial_differences(expected[key], actual[key], f"{where}.{key}")]
+    if isinstance(expected, list) and isinstance(actual, list) and len(expected) == len(actual):
+        return [line for i, (e, a) in enumerate(zip(expected, actual, strict=True)) for line in partial_differences(e, a, f"{where}[{i}]")]
+    if type(expected) is not type(actual) or expected != actual:  # True と 1 を区別する
+        return [f"{where}: 期待 {json.dumps(expected, ensure_ascii=False)}、実際 {json.dumps(actual, ensure_ascii=False)}"]
+    return []
+
+
+def record_differences(expected: dict, content: bytes) -> list[str]:
+    """verify の記録を、03 §4.1 の record の比べ方で比べる。"""
+    import jsonschema
+
+    try:
+        value = json.loads(content.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as error:
+        return [f"記録を JSON として読めない: {error}"]
+    if not isinstance(value, dict):
+        return ["記録が JSON のオブジェクトでない"]
+    validator = jsonschema.Draft202012Validator(json.loads(RECORD_SCHEMA.read_text(encoding="utf-8")))
+    problems = [f"記録がスキーマに合わない: {list(e.path)}: {e.message}" for e in sorted(validator.iter_errors(value), key=lambda e: list(e.path))[:5]]
+    if tuple(value) != RECORD_KEYS:
+        problems.append(f"記録のキーの順が違う: {list(value)}")
+    if (json.dumps(value, ensure_ascii=False, indent=2) + "\n").encode("utf-8") != content:
+        problems.append("記録の整形が違う（2文字の字下げ、ASCII でない文字をそのまま、末尾に LF が1つ）")
+    return problems + partial_differences(RECORD_FIXED | expected, value, "記録")
+
+
+def status_codes(status: str) -> dict[str, str]:
+    """観測した `git status --porcelain=v1` を、パスから2文字の状態への対応にする。"""
+    codes = {}
+    for line in status.splitlines():
+        path = line[3:]
+        if path.startswith('"'):  # Git は ASCII でない名前などを、C の文字列の形で引用符に入れる
+            path = os.fsdecode(ast.literal_eval("b" + path))
+        codes[path] = line[:2]
+    return codes
+
+
+def explained_status(before: dict, after: dict, paths: set[str]) -> bool:
+    """Git の状態の違いが、期待する変更で説明できるか（03 §3 の6）。インデックスは変わってはいけない。"""
+    if before is None or after is None:
+        return before == after
+    if before["index"] != after["index"]:
+        return False
+    old, new = status_codes(before["status"]), status_codes(after["status"])
+    for path in old.keys() | new.keys():
+        b, a = old.get(path), new.get(path)
+        if a == b:
+            continue
+        staged = " " if b in (None, "??") else b[0]
+        if path not in paths or (a is None and staged != " ") or (a not in (None, "??") and (a[0] != staged or a[1] not in " M")):
+            return False
+    return True
+
+
+def compare_files(expected: list[dict], before: dict, after: dict, work: Path) -> tuple[list[str], list[str]]:
+    """作業ツリーの違いを files と比べる（03 §4.1）。files との食い違いと、files にない変更のパスを返す。"""
+    problems: list[str] = []
+    paths = {item["path"] for item in expected}
+    parents = {parent.as_posix() for path in paths for parent in Path(path).parents}
+    for item in expected:
+        path, change = item["path"], item["change"]
+        old, new = before.get(path), after.get(path)
+        if new is None or new == old:
+            problems.append(f"files の {path} が{'ない' if new is None else '変わっていない'}（期待 {change}）")
+            continue
+        if new["kind"] != "file" or new["executable"]:
+            problems.append(f"files の {path} が、実行の権限のない通常のファイルでない: {new}")
+            continue
+        if change != ("created" if old is None else "modified"):
+            problems.append(f"files の {path} の変更が {change} でない（実行の前に{'なかった' if old is None else 'あった'}）")
+        if old is not None and (old["kind"] != "file" or old["executable"]):
+            problems.append(f"files の {path} の種類か権限が変わった: {old}")
+        content = (work / path).read_bytes()
+        if "record" in item:
+            problems += [f"files の {path}: {line}" for line in record_differences(item["record"], content)]
+        elif content != item["text"].encode("utf-8"):
+            problems.append(f"files の {path} の中身が違う:\n  期待: {item['text'].encode('utf-8')!r}\n  実際: {content!r}")
+    unexpected = [
+        path
+        for path in harness.differences(before, after)
+        if path not in paths and not (path in parents and path not in before and after[path]["kind"] == "directory")
+    ]
+    return problems, unexpected
+
+
+def describe_changes(before: dict, after: dict, files: list[dict], work: Path) -> list[str]:
+    """書き換えの検査（03 §3 の6）。files がなければ、どこも変わらないことを求める。"""
+    problems, unexpected = compare_files(files, before["repository"], after["repository"], work)
     for name in harness.compare_state(before, after):
-        detail = "" if name == "git" else ": " + "、".join(harness.differences(before[name], after[name])[:10])
-        problems.append(f"CLI が{names[name]}を書き換えた（03 §3 の6）{detail}")
+        if name == "repository":
+            if unexpected:
+                problems.append("CLI が作業ツリーを書き換えた（03 §3 の6）: " + "、".join(unexpected[:10]))
+        elif name == "git":
+            if not explained_status(before["git"], after["git"], {item["path"] for item in files}):
+                problems.append("CLI がGit の状態かインデックスを書き換えた（03 §3 の6）")
+        else:
+            problems.append("CLI がHOMEを書き換えた（03 §3 の6）: " + "、".join(harness.differences(before[name], after[name])[:10]))
     return problems
 
 
@@ -321,7 +433,7 @@ def run_one(directory: Path, cli_argv: str, core_argv: str, hash_seed: str | Non
             )
         except FileNotFoundError as error:
             return directory.name, [f"CLI を起動できない: {error}"]
-        changes = describe_changes(before, observe(work, manifest))
+        changes = describe_changes(before, observe(work, manifest), expected.get("files", []), work)
         problems = compare(expected, result.returncode, result.stdout, result.stderr) + changes
         if problems and result.stderr:
             problems.append("標準エラー出力: " + result.stderr.decode("utf-8", "replace")[-1500:])
@@ -332,38 +444,61 @@ def run_one(directory: Path, cli_argv: str, core_argv: str, hash_seed: str | Non
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+def core_verify_status(args: list[str], expected: dict, commits: dict[int, str], run) -> str:
+    """record verify の fixture の前提（Core の verify の結果と、期待する記録）を確かめる。"""
+    items = json.loads(substitute(json.dumps(expected.get("files", []), ensure_ascii=False), commits))
+    records = {item["record"]["argv"][2]: item["record"] for item in items if "record" in item}
+    extra = ["--timeout", args[args.index("--timeout") + 1]] if "--timeout" in args else []
+    lines, matched = [], True
+    for task in sorted({arg for arg in args if arg.startswith("TASK-")}):
+        code, data = run(["verify", task, "--format", "json", *extra])
+        status, revision = data.get("status"), data.get("revision")
+        failed = sum(command.get("status") == "failed" for command in data.get("commands", []))
+        lines.append(f"{task} exit={code} status={status} dirty={(revision or {}).get('dirty')} failed の試験={failed}")
+        if task in records:
+            record = records[task]
+            matched &= (status, code) == (record["status"], record["exitCode"]) and revision == {"commit": record["subjectCommit"], "dirty": False}
+            matched &= status != "failed" or failed > 0
+    return f"{'OK' if matched else 'MISMATCH'} {'、'.join(lines)}"
+
+
 def core_status_one(directory: Path, core_argv: str) -> tuple[str, str]:
     fixture_id = directory.name
     manifest, expected = load_fixture(directory)
     args = manifest["args"]
-    if not args or args[0] not in ("lint", "plan") or manifest.get("core", "real") != "real" or expected["stdout"] != "json":
-        return fixture_id, "対象外（lint と plan の JSON で、Core が real の fixture だけを見る）"
+    command = " ".join(args[: 1 if args[:1] == ["lint"] else 2])
+    if command not in ("lint", "plan status", "plan next", "record verify") or manifest.get("core", "real") != "real" or expected["stdout"] != "json":
+        return fixture_id, "対象外（Core を呼ぶコマンドの JSON で、Core が real の fixture だけを見る）"
     diagnostics = expected["result"]["diagnostics"]
     codes = {d["code"] for d in diagnostics}
-    if codes & {"EXT-WORKSPACE-MISSING", "EXT-MULTI-UNSUPPORTED", "EXT-CORE-UNAVAILABLE"}:
-        return fixture_id, "対象外（Core を呼ぶ前に error で止まる）"
+    if codes & {"EXT-WORKSPACE-MISSING", "EXT-MULTI-UNSUPPORTED", "EXT-CORE-UNAVAILABLE", "EXT-GIT-UNAVAILABLE", "EXT-TARGET-UNAVAILABLE"}:
+        return fixture_id, "対象外（Core の check か verify の前に error で止まる）"
     tmp = Path(tempfile.mkdtemp(prefix="bitz-sdd-core-"))
     try:
-        work = prepare(directory, manifest, tmp)
+        commits: dict[int, str] = {}
+        work = prepare(directory, manifest, tmp, commits)
         cwd = work / manifest.get("workspace", ".")
         if "--workspace" in args:
             cwd = cwd / args[args.index("--workspace") + 1]
-        argv = core_argv.split() + ["check", "--full", "--format", "json"]
-        if "--base" in args:
-            argv += ["--base", args[args.index("--base") + 1]]
         env = base_environment(tmp)
-        result = subprocess.run(argv, cwd=cwd, env=env, capture_output=True, timeout=TIMEOUT_SECONDS)
-        try:
-            data = json.loads(result.stdout.decode("utf-8"))
-            status = data.get("status")
-            core_codes = sorted({d.get("code") for d in data.get("diagnostics", [])})
-        except (UnicodeDecodeError, json.JSONDecodeError):
-            status = None
-            core_codes = []
+
+        def run(arguments: list[str]) -> tuple[int, dict]:
+            result = subprocess.run(core_argv.split() + arguments, cwd=cwd, env=env, capture_output=True, timeout=TIMEOUT_SECONDS)
+            try:
+                return result.returncode, json.loads(result.stdout.decode("utf-8"))
+            except (UnicodeDecodeError, json.JSONDecodeError):
+                return result.returncode, {}
+
+        if command == "record verify":
+            return fixture_id, core_verify_status(args, expected, commits, run)
+        base = ["--base", args[args.index("--base") + 1]] if "--base" in args else []
+        code, data = run(["check", "--full", "--format", "json", *base])
+        status = data.get("status")
+        core_codes = sorted({d.get("code") for d in data.get("diagnostics", [])})
         passing = status in ("passed", "passed_with_warnings")
         expects_failure = "EXT-CORE-CHECK-FAILED" in codes
         verdict = "OK" if passing != expects_failure else "MISMATCH"
-        return fixture_id, f"{verdict} exit={result.returncode} status={status} codes={','.join(core_codes)}"
+        return fixture_id, f"{verdict} exit={code} status={status} codes={','.join(core_codes)}"
     except Exception as error:
         return fixture_id, f"MISMATCH 準備に失敗した: {error!r}"
     finally:
@@ -377,7 +512,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--only", action="append", default=[], help="指定した fixture だけを実行する（複数回指定できる）")
     parser.add_argument("--hash-seed", default=None, help="CLI の PYTHONHASHSEED")
     parser.add_argument("--jobs", type=int, default=1, help="同時に実行する fixture の数（既定は1）")
-    parser.add_argument("--core-status", action="store_true", help="CLI を起動せず、各 fixture の Core の check の状態を一覧にする")
+    parser.add_argument("--core-status", action="store_true", help="CLI を起動せず、各 fixture の Core の check か verify の状態を一覧にする")
     options = parser.parse_args(argv)
 
     ids = list_fixture_ids()

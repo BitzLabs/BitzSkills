@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0",
+  "id": "JOURNAL-ORDER-004",
+  "description": "journal add の日時は、日時の形に合う直前の記録とだけ比べるので、それと同じ時点なら、もっと前の記録や日時でない見出しがあっても JOURNAL-ORDER にならず、前からある順の違反は報告しない",
+  "covers": [
+    "JOURNAL-ORDER",
+    "JOURNAL-FORMAT"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "journal",
+    "add",
+    "TASK-001",
+    "--status",
+    "進行中",
+    "--did",
+    "終えた",
+    "--at",
+    "2026-12-11T19:00-05:00",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

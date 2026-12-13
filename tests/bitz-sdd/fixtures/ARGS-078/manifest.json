@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "1.0",
+  "id": "ARGS-078",
+  "description": "必須でない項目の値が、全角の空白と改行だけ（前後の空白を除くと空）なのは引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "journal",
+    "add",
+    "TASK-001",
+    "--status",
+    "進行中",
+    "--did",
+    "終えた",
+    "--summary",
+    "\u3000\n ",
+    "--at",
+    "2026-12-13T10:00+09:00",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

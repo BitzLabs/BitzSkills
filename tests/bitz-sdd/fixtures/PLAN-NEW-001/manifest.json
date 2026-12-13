@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-NEW-001",
+  "description": "PLAN がなければ .spec/plans/ を作って PLAN-001 を書き、--single-phase なら題が 実装と検証 の段階を1つ持つ（Core を呼び出さないので、Core を起動できなくてもよい）",
+  "covers": [
+    "EXT-CORE-UNAVAILABLE",
+    "EXT-WRITE-REFUSED",
+    "EXT-TARGET-UNAVAILABLE"
+  ],
+  "git": true,
+  "core": "unavailable",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "new",
+    "--title",
+    "ログイン機能の公開",
+    "--single-phase",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

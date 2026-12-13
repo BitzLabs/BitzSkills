@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-TARGET-UNAVAILABLE-001",
+  "description": "record verify の TASK の文書が2つともなければ、パスが null の1件にまとまり、作業ツリーの変更より先に判定して、ほかの TASK も実行しない",
+  "covers": [
+    "EXT-TARGET-UNAVAILABLE",
+    "EXT-TREE-DIRTY"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "record",
+    "verify",
+    "TASK-001",
+    "TASK-008",
+    "TASK-009",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work"
+    }
+  ]
+}

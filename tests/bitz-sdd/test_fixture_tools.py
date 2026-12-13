@@ -50,6 +50,59 @@ MANIFEST = {
 }
 EXPECTED = {"exitCode": 1, "stdout": "json", "result": RESULT}
 FILES = {"base/.spec/bitz.yaml": 'schemaVersion: "1.0"\nlanguage: ja\nearsAi: "1.0"\n', "base/kept.txt": "a\n", "work/untracked.txt": "b\n"}
+# 書くコマンドの fixture。JOURNAL へ追記し、verify の記録を作る。
+JOURNAL = ".spec/journal/TASK-001.md"
+JOURNAL_FILES = {"base/.spec/bitz.yaml": FILES["base/.spec/bitz.yaml"], f"base/{JOURNAL}": "前\n"}
+JOURNAL_RESULT = {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": validate_fixtures.TOOL_VERSION,
+    "operation": "journal-add",
+    "status": "passed",
+    "written": [{"path": JOURNAL, "change": "appended"}],
+    "task": "TASK-001",
+    "at": "2026-12-13T10:00Z",
+    "diagnostics": [],
+}
+JOURNAL_EXPECTED = {"exitCode": 0, "stdout": "json", "result": JOURNAL_RESULT, "files": [{"path": JOURNAL, "change": "modified", "text": "前\n\n後\n"}]}
+JOURNAL_MANIFEST = {
+    **MANIFEST,
+    "covers": [],
+    "args": ["journal", "add", "TASK-001", "--status", "進行中", "--did", "後", "--at", "2026-12-13T10:00Z", "--format", "json"],
+    "steps": [{"overlay": "base", "commitDate": "2026-01-01T00:00:00+00:00"}],
+}
+RECORD_PATH = ".spec/extensions/bitz-sdd/TASK-001/observations/verify-{{commit:1}}.json"
+RECORD_RESULT = {
+    **{key: JOURNAL_RESULT[key] for key in ("schemaVersion", "tool", "toolVersion", "status", "diagnostics")},
+    "operation": "record-verify",
+    "written": [{"path": RECORD_PATH, "change": "created"}],
+    "commit": "{{commit:1}}",
+    "records": [{"task": "TASK-001", "path": RECORD_PATH, "status": "passed", "exitCode": 0, "inChanges": False}],
+}
+RECORD_WANTED = {
+    "status": "passed",
+    "exitCode": 0,
+    "subjectCommit": "{{commit:1}}",
+    "argv": ["bitz", "verify", "TASK-001", "--format", "json"],
+    "rawResult": {"status": "passed", "commands": [{"status": "passed"}]},
+}
+RECORD_EXPECTED = {"exitCode": 0, "stdout": "json", "result": RECORD_RESULT, "files": [{"path": RECORD_PATH, "change": "created", "record": RECORD_WANTED}]}
+RECORD_MANIFEST = {**JOURNAL_MANIFEST, "args": ["record", "verify", "TASK-001", "--format", "json"]}
+# 正しい記録（09_write_commands §3.5）。所要時間など、期待値に書かない値も持つ。
+RECORD = {
+    "operation": "verify",
+    "status": "passed",
+    "exitCode": 0,
+    "source": "stdout",
+    "sha256": "0" * 64,
+    "subjectCommit": "{{commit:1}}",
+    "role": "current_gate",
+    "roleReason": "bitz-sdd record verify が subjectCommit の作業ツリーで実行した結果",
+    "argv": ["bitz", "verify", "TASK-001", "--format", "json"],
+    "cwd": ".",
+    "rawResult": {"operation": "verify", "status": "passed", "commands": [{"status": "passed", "durationMs": 12, "stdoutExcerpt": "通過"}]},
+    "stderr": "",
+}
 # 1つ目の引数のファイルに書いた操作を行い、決めた標準出力、標準エラー出力、終了コードを返す。
 FAKE_CLI = """\
 import json, os, subprocess, sys
@@ -189,6 +242,137 @@ class RunTest(TemporaryDirectoryCase):
                     self.assertTrue(any(problem.startswith(f"CLI が{place}を書き換えた") for problem in problems), problems)
         outside = write_fixture(self.tmp / "outside", manifest={**MANIFEST, "git": False, "steps": [{"overlay": "base"}]})
         self.assert_detected(outside, self.cli(action='Path("new.txt").write_text("c")'), "CLI が作業ツリーを書き換えた")
+
+    def write_action(self, writes: dict[str, str], more: str = "") -> str:
+        """ファイルを書く操作。中身とパスの {{commit:1}} は、実行の時点の HEAD に置き換える。"""
+        return f"""
+commit = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
+for path, content in {writes!r}.items():
+    path = Path(path.replace("{{{{commit:1}}}}", commit))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(content.replace("{{{{commit:1}}}}", commit).encode("utf-8"))
+plan["stdout"] = plan["stdout"].replace("{{{{commit:1}}}}", commit)
+{more}
+"""
+
+    def test_expected_writes(self) -> None:
+        """files のとおりの変更だけを認める（03 §3 の6、§4.1）。"""
+        directory = write_fixture(self.tmp, JOURNAL_MANIFEST, JOURNAL_EXPECTED, JOURNAL_FILES)
+        right = "前\n\n後\n"
+
+        def cli(writes: dict[str, str], more: str = "") -> str:
+            return self.cli(result=JOURNAL_RESULT, exit_code=0, action=self.write_action(writes, more))
+
+        self.assertEqual([], self.run_one(directory, cli({JOURNAL: right})))
+        work, index = "CLI が作業ツリーを書き換えた", "CLI がGit の状態かインデックスを書き換えた"
+        cases = {
+            "書かない": (cli({}), ["が変わっていない"]),
+            "1バイトの違い": (cli({JOURNAL: "前\n\n後 \n"}), ["の中身が違う"]),
+            "末尾の改行の欠け": (cli({JOURNAL: "前\n\n後"}), ["の中身が違う"]),
+            "CRLF": (cli({JOURNAL: "前\n\n後\r\n"}), ["の中身が違う"]),
+            "BOM": (cli({JOURNAL: "\ufeff" + right}), ["の中身が違う"]),
+            "余分なファイル": (cli({JOURNAL: right, ".spec/journal/TASK-002.md": "x"}), [index, work]),
+            "余分なディレクトリ": (cli({JOURNAL: right}, 'Path(".spec/plans").mkdir()'), [work]),
+            "ファイルを消した": (cli({}, f'Path("{JOURNAL}").unlink()'), ["がない", index]),
+            "ステージした": (cli({JOURNAL: right}, f'subprocess.run(["git", "add", "--", "{JOURNAL}"], check=True)'), [index]),
+            "コミットした": (
+                cli({JOURNAL: right}, f'subprocess.run(["git", "-c", "user.name=x", "-c", "user.email=x@example.invalid", "commit", "-qm", "x", "{JOURNAL}"], check=True)'),
+                [index],
+            ),
+            "実行の権限を付けた": (cli({JOURNAL: right}, f'Path("{JOURNAL}").chmod(0o755)'), ["通常のファイルでない"]),
+            "リンクに替えた": (cli({"other": right}, f'Path("{JOURNAL}").unlink(); os.symlink("../../other", "{JOURNAL}")'), ["通常のファイルでない", index, work]),
+        }
+        for name, (argv, wanted) in cases.items():
+            with self.subTest(name):
+                problems = self.run_one(directory, argv)
+                self.assertEqual(len(wanted), len(problems), problems)
+                for problem, text in zip(problems, wanted, strict=True):
+                    self.assertIn(text, problem)
+        with self.subTest("modified を created と取り違えた期待値"):
+            wrong = write_fixture(self.tmp / "created", JOURNAL_MANIFEST, changed(JOURNAL_EXPECTED, "files", 0, "change", to="created"), JOURNAL_FILES)
+            self.assert_detected(wrong, cli({JOURNAL: right}), "の変更が created でない")
+        with self.subTest("created を modified と取り違えた期待値"):
+            files = {"base/.spec/bitz.yaml": FILES["base/.spec/bitz.yaml"]}
+            created = write_fixture(self.tmp / "new", JOURNAL_MANIFEST, changed(JOURNAL_EXPECTED, "files", 0, "change", to="created"), files)
+            self.assertEqual([], self.run_one(created, cli({JOURNAL: right})))
+            wrong = write_fixture(self.tmp / "modified", JOURNAL_MANIFEST, JOURNAL_EXPECTED, files)
+            self.assert_detected(wrong, cli({JOURNAL: right}), "の変更が modified でない")
+        with self.subTest("files を書かなければ、書いたことを検出する"):
+            without = write_fixture(self.tmp / "without", JOURNAL_MANIFEST, changed(JOURNAL_EXPECTED, "files", to=...), JOURNAL_FILES)
+            self.assertEqual(2, len(self.run_one(without, cli({JOURNAL: right}))))
+
+    def test_status_of_expected_writes(self) -> None:
+        """インデックスと作業ツリーの前の状態によらず、期待する変更だけを説明できるとする（03 §3 の6）。"""
+
+        def state(status: str, index: str = "x") -> dict:
+            return {"status": status, "index": index}
+
+        paths = {"a", "日 本"}
+        quoted = '"\\346\\227\\245 \\346\\234\\254"'
+        for before, after, wanted in [
+            ("", "?? a\n", True),
+            ("", " M a\n", True),
+            ("M  a\n", "MM a\n", True),
+            ("?? a\n", "?? a\n", True),
+            (" D a\n", "", True),
+            ("", f"?? {quoted}\n", True),
+            ("", "?? b\n", False),
+            ("", " D a\n", False),
+            ("", "M  a\n", False),
+            ("M  a\n", " M a\n", False),
+            (" M b\n", "", False),
+        ]:
+            with self.subTest(before=before, after=after):
+                self.assertEqual(wanted, run_fixtures.explained_status(state(before), state(after), paths))
+        self.assertFalse(run_fixtures.explained_status(state(""), state("", "y"), paths))
+
+    def test_verify_records(self) -> None:
+        """record の比べ方（03 §4.1 の record の1〜3）。"""
+        directory = write_fixture(self.tmp, RECORD_MANIFEST, RECORD_EXPECTED, JOURNAL_FILES)
+
+        def text(record: Any) -> str:
+            return json.dumps(record, ensure_ascii=False, indent=2) + "\n"
+
+        def cli(content: str) -> str:
+            return self.cli(result=RECORD_RESULT, exit_code=0, action=self.write_action({RECORD_PATH: content}))
+
+        self.assertEqual([], self.run_one(directory, cli(text(RECORD))))
+        reordered = {key: RECORD[key] for key in sorted(RECORD)}
+        command = RECORD["rawResult"]["commands"][0]
+        cases = {
+            "書いたキーの値": (text(changed(RECORD, "argv", 2, to="TASK-002")), "記録.argv[2]: 期待"),
+            "終了コードの型": (text(changed(RECORD, "exitCode", to=False)), "記録.exitCode: 期待"),
+            "書かなくても比べる source": (text(changed(RECORD, "source", to="verify.json")), "記録.source: 期待"),
+            "書かなくても比べる roleReason": (text(changed(RECORD, "roleReason", to="今の検証")), "記録.roleReason: 期待"),
+            "書かなくても比べる cwd": (text(changed(RECORD, "cwd", to="/work")), "記録.cwd: 期待"),
+            "rawResult の入れ子の値": (text(changed(RECORD, "rawResult", "commands", 0, "status", to="failed")), "記録.rawResult.commands[0].status: 期待"),
+            "rawResult の入れ子のキーの欠け": (text(changed(RECORD, "rawResult", "commands", 0, "status", to=...)), "記録.rawResult.commands[0].status がない"),
+            "rawResult の配列の件数": (text(changed(RECORD, "rawResult", "commands", to=[command, command])), "記録.rawResult.commands: 期待"),
+            "キーの順": (text(reordered), "キーの順が違う"),
+            "スキーマ": (text(changed(RECORD, "sha256", to="0")), "スキーマに合わない"),
+            "字下げ": (json.dumps(RECORD, ensure_ascii=False, indent=4) + "\n", "整形が違う"),
+            "ASCII への置き換え": (json.dumps(RECORD, indent=2) + "\n", "整形が違う"),
+            "末尾の改行の欠け": (text(RECORD)[:-1], "整形が違う"),
+            "末尾の改行が2つ": (text(RECORD) + "\n", "整形が違う"),
+            "キーの重複": (text(RECORD).replace('  "cwd": ".",\n', '  "cwd": ".",\n  "cwd": ".",\n'), "整形が違う"),
+            "BOM": ("\ufeff" + text(RECORD), "JSON として読めない"),
+            "オブジェクトでない": ("[]\n", "オブジェクトでない"),
+        }
+        for name, (content, wanted) in cases.items():
+            with self.subTest(name):
+                problems = self.run_one(directory, cli(content))
+                self.assertIn(wanted, "\n".join(problems))
+                self.assertTrue(all(problem.startswith("files の .spec/extensions/") for problem in problems), problems)
+                self.assertEqual(2 if name == "終了コードの型" else 1, len(problems), problems)
+
+    def test_write_results_match_their_schema(self) -> None:
+        for operation, result in (("journal-add", JOURNAL_RESULT), ("record-verify", RECORD_RESULT)):
+            result = json.loads(json.dumps(result).replace("{{commit:1}}", "0" * 40))
+            expected = {"exitCode": 0, "stdout": "json", "result": result}
+            self.assertEqual([], run_fixtures.compare(expected, 0, json.dumps(result).encode(), b""))
+            broken = changed(result, "written", 0, "change", to="modified")
+            problems = run_fixtures.compare({**expected, "result": broken}, 0, json.dumps(broken).encode(), b"")
+            self.assertTrue(problems and all("スキーマに合わない" in problem for problem in problems), (operation, problems))
 
     def test_failed_start_is_a_mismatch(self) -> None:
         self.assert_detected(write_fixture(self.tmp), str(self.tmp / "no-such-cli"), "CLI を起動できない")
@@ -337,6 +521,66 @@ class AuditTest(TemporaryDirectoryCase):
             validate_fixtures.check_expected(source.name, manifest, broken, problems, validators, severity)
             self.assertEqual(1, len(problems), problems)
             self.assertIn("reasons を書いている", problems[0])
+
+    def test_wrong_writes(self) -> None:
+        """§5 の1（files、written との対応、{{commit:N}} の仮の値、--at）。"""
+        journal = {"manifest": JOURNAL_MANIFEST, "expected": JOURNAL_EXPECTED}
+        record = {"manifest": RECORD_MANIFEST, "expected": RECORD_EXPECTED}
+        for name, fixture in {"JOURNAL": journal, "記録": record}.items():
+            with self.subTest(f"正しい{name}"):
+                problems = self.audit(write_fixture(Path(tempfile.mkdtemp(dir=self.tmp)), files=JOURNAL_FILES, **fixture))[0]
+                self.assertEqual([], problems)
+        item = JOURNAL_EXPECTED["files"][0]
+        place = RECORD_EXPECTED["files"][0]
+        later = RECORD_PATH.replace("{{commit:1}}", "{{commit:2}}")
+        nested = [{**item, "path": f"proj/{JOURNAL}"}]
+        cases = {
+            "files が配列でない": (journal, ("files",), {}, "files が配列でない"),
+            "未知のキー": (journal, ("files", 0, "mode"), "x", "未知のキーがある"),
+            "パスが外": (journal, ("files", 0, "path"), "../x", "path が相対パスでない"),
+            "change の語彙": (journal, ("files", 0, "change"), "appended", "change が created か modified でない"),
+            "text も record もない": (journal, ("files", 0, "text"), ..., "どちらか1つだけを書いていない"),
+            "text と record の両方": (record, ("files", 0, "text"), "x", "どちらか1つだけを書いていない"),
+            "text が文字列でない": (journal, ("files", 0, "text"), 1, "text が文字列でない"),
+            "record の必須のキー": (record, ("files", 0, "record", "argv"), ..., "record に必須のキー"),
+            "record の未知のキー": (record, ("files", 0, "record", "note"), "x", "record に必須のキー"),
+            "files の順": (journal, ("files",), [item, {"path": ".spec/a", "change": "created", "text": ""}], "files がパスの順でない"),
+            "files の重複": (journal, ("files",), [item, item], "files がパスの順でない"),
+            "files がない": (journal, ("files",), ..., "written の各パスに対応する files がない"),
+            "written との change の違い": (journal, ("files", 0, "change"), "created", "written の各パスに対応する files がない"),
+            "written とのパスの違い": (journal, ("files", 0, "path"), ".spec/journal/TASK-002.md", "written の各パスに対応する files がない"),
+            "接頭辞が / で終わらない": (journal, ("files", 0, "path"), f"x{JOURNAL}", "written の各パスに対応する files がない"),
+            "書いたのが別の TASK の JOURNAL": (journal, ("result", "task"), "TASK-002", "written が task の JOURNAL でない"),
+            "終了コード": (journal, ("exitCode",), 1, "終了コードが status passed の 0 でない"),
+            "files の差し込みの段": (record, ("files", 0, "record", "subjectCommit"), "{{commit:2}}", "使える段"),
+            "記録のパスとコミットの違い": (record, ("result", "records", 0, "path"), later.replace("{{commit:2}}", "0" * 40), "records のパスが"),
+            "40桁にならない差し込み": (record, ("result", "commit"), "{{commit:1}}0", "スキーマに合わない"),
+        }
+        for name, (fixture, path, value, wanted) in cases.items():
+            with self.subTest(name):
+                broken = {**fixture, "expected": changed(fixture["expected"], *path, to=value)}
+                problems = self.audit(write_fixture(Path(tempfile.mkdtemp(dir=self.tmp)), files=JOURNAL_FILES, **broken))[0]
+                self.assertTrue(any(wanted in problem for problem in problems), problems)
+        with self.subTest("下位のワークスペースの接頭辞は認める"):
+            expected = changed(JOURNAL_EXPECTED, "files", to=nested)
+            self.assertEqual([], self.audit(write_fixture(self.tmp / "nested", JOURNAL_MANIFEST, expected, JOURNAL_FILES))[0])
+        with self.subTest("接頭辞がすべてに共通でない"):
+            pair = [place, {**place, "path": RECORD_PATH.replace("TASK-001", "TASK-002")}]
+            result = {
+                **RECORD_RESULT,
+                "written": [{"path": p["path"], "change": "created"} for p in pair],
+                "records": [{**RECORD_RESULT["records"][0], "task": f"TASK-00{i}", "path": p["path"]} for i, p in enumerate(pair, start=1)],
+            }
+            both = {**RECORD_EXPECTED, "result": result, "files": pair}
+            self.assertEqual([], self.audit(write_fixture(self.tmp / "both", RECORD_MANIFEST, both, JOURNAL_FILES))[0])
+            split = {**both, "files": [pair[0], {**pair[1], "path": "proj/" + pair[1]["path"]}]}
+            self.assert_detected("written の各パスに対応する files がない", manifest=RECORD_MANIFEST, expected=split, files=JOURNAL_FILES)
+        with self.subTest("--at がない"):
+            args = [arg for arg in JOURNAL_MANIFEST["args"] if arg not in ("--at", "2026-12-13T10:00Z")]
+            manifest = {**JOURNAL_MANIFEST, "args": args}
+            self.assert_detected("journal add の args に --at がない", manifest=manifest, expected=JOURNAL_EXPECTED, files=JOURNAL_FILES)
+            refused = {"exitCode": 4, "stdout": "empty"}
+            self.assertEqual([], self.audit(write_fixture(self.tmp / "refused", manifest, refused, JOURNAL_FILES))[0])
 
     def test_unknown_covered_code(self) -> None:
         """§5 の2。"""

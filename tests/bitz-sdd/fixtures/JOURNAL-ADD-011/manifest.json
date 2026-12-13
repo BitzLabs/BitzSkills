@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "1.0",
+  "id": "JOURNAL-ADD-011",
+  "description": "複数行の値は、2行目以降の先頭に空白を2つ足し、半角の空白とタブだけの行は空の行にし、行末の空白、元の字下げ、全角の空白だけの行はそのまま残す",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "journal",
+    "add",
+    "TASK-001",
+    "--status",
+    "進行中",
+    "--did",
+    "1行目  \n2行目\n\n \t \n  字下げした行  \n\tタブの行\n\u3000\n- 箇条書き\n最後の行",
+    "--next",
+    "次の文",
+    "--at",
+    "2026-12-13T10:00+09:00",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

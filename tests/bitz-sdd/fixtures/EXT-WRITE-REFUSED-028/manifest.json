@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-WRITE-REFUSED-028",
+  "description": "題のリンクの参照先がなければ、H1 が LINK-BROKEN に当たるので、採った番号のファイルの EXT-WRITE-REFUSED になり、.spec/plans/ も作らない",
+  "covers": [
+    "EXT-WRITE-REFUSED",
+    "LINK-BROKEN"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "new",
+    "--title",
+    "[なし](none.md) の計画",
+    "--single-phase",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

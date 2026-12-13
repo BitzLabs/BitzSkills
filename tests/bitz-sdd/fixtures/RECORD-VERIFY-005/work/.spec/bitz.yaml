@@ -1,0 +1,7 @@
+schemaVersion: "1.0"
+language: ja
+earsAi: "1.0"
+verify:
+  commands:
+    default: ["/bin/sh", "{tests}"]
+profiles: {}

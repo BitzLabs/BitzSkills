@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-TARGET-UNAVAILABLE-009",
+  "description": ".spec/plans がファイルでも、MS がないことを先に判定し、EXT-TARGET-UNAVAILABLE だけを返す",
+  "covers": [
+    "EXT-TARGET-UNAVAILABLE",
+    "EXT-WRITE-REFUSED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "new",
+    "--title",
+    "計画",
+    "--single-phase",
+    "--serves",
+    "MS-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

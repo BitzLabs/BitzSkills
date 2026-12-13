@@ -1,0 +1,37 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-WRITE-REFUSED-011",
+  "description": "HEAD の別の場所に同じ id の TASK が2つあり、片方が cancelled なら、今の作業ツリーで1つの open でも EXT-WRITE-REFUSED になる",
+  "covers": [
+    "EXT-WRITE-REFUSED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "journal",
+    "add",
+    "TASK-001",
+    "--status",
+    "進行中",
+    "--did",
+    "終えた",
+    "--at",
+    "2026-12-13T10:00+09:00",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work",
+      "delete": [
+        ".spec/tasks/TASK-001-a.md",
+        ".spec/tasks/old/TASK-001-b.md"
+      ]
+    }
+  ]
+}

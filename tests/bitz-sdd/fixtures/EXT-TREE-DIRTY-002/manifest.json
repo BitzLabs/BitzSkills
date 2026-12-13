@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-TREE-DIRTY-002",
+  "description": "追跡しているファイルを変えて、ステージしていなければ EXT-TREE-DIRTY になる",
+  "covers": [
+    "EXT-TREE-DIRTY"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "record",
+    "verify",
+    "TASK-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work"
+    }
+  ]
+}

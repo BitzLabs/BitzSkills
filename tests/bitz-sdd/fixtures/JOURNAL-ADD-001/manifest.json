@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "1.0",
+  "id": "JOURNAL-ADD-001",
+  "description": "JOURNAL がなければ、.spec/journal/ を作り、H1、空行、記録の順に新しく書く（Core を呼び出さないので、Core を起動できなくてもよい）",
+  "covers": [
+    "EXT-CORE-UNAVAILABLE",
+    "EXT-WRITE-REFUSED",
+    "EXT-TARGET-UNAVAILABLE"
+  ],
+  "git": true,
+  "core": "unavailable",
+  "workspace": ".",
+  "args": [
+    "journal",
+    "add",
+    "TASK-001",
+    "--status",
+    "進行中",
+    "--did",
+    "終えた",
+    "--at",
+    "2026-12-13T10:00+09:00",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

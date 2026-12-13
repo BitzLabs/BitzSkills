@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-TREE-DIRTY-005",
+  "description": "前の record verify の記録をコミットしていなければ EXT-TREE-DIRTY で、記録があることの EXT-WRITE-REFUSED より先に判定する",
+  "covers": [
+    "EXT-TREE-DIRTY",
+    "EXT-WRITE-REFUSED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "record",
+    "verify",
+    "TASK-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work"
+    }
+  ]
+}

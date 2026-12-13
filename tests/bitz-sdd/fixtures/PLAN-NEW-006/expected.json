@@ -1,0 +1,30 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.8.0",
+    "operation": "plan-new",
+    "status": "passed",
+    "written": [
+      {
+        "path": ".spec/plans/PLAN-1001.md",
+        "change": "created"
+      }
+    ],
+    "plan": {
+      "id": "PLAN-1001",
+      "path": ".spec/plans/PLAN-1001.md",
+      "status": "draft"
+    },
+    "diagnostics": []
+  },
+  "files": [
+    {
+      "path": ".spec/plans/PLAN-1001.md",
+      "change": "created",
+      "text": "---\nid: PLAN-1001\ntitle: \"計画\"\nstatus: draft\nphases:\n  - id: P1\n    title: \"実装と検証\"\n    exit:\n      - tasks: done\n      - quality: {scope: phase}\n---\n\n# PLAN-1001 計画\n"
+    }
+  ]
+}

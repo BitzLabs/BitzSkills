@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0",
+  "id": "JOURNAL-ADD-023",
+  "description": "値は、CRLF を LF に直し、前後の空白（全角の空白、U+2028、U+0085 を含む）を除いてから検査するので、状態の前後の空白と、端の制御文字は誤りにならず、中のタブは残る",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "journal",
+    "add",
+    "TASK-001",
+    "--status",
+    " 進行中\u3000",
+    "--did",
+    "\r\n\u2028\u3000作業\tの文\r\n2行目\r\n\u0085",
+    "--at",
+    "2026-12-13T10:00+09:00",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

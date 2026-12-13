@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
   "id": "ARGS-022",
-  "description": "第2段の範囲の外の書き込むコマンド journal は引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる",
+  "description": "journal add に --status も項目もなければ引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる",
   "covers": [],
   "git": true,
   "core": "real",

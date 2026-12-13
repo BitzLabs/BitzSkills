@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "1.0",
+  "id": "RECORD-VERIFY-007",
+  "description": "--timeout の値を Core の verify へ渡し、記録の argv に --timeout と秒を続ける（オプションは TASK の ID より前にも書ける）",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "record",
+    "verify",
+    "--timeout",
+    "5",
+    "--format",
+    "json",
+    "TASK-001"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

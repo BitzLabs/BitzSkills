@@ -1,0 +1,27 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.8.0",
+    "operation": "journal-add",
+    "status": "passed",
+    "written": [
+      {
+        "path": ".spec/journal/TASK-001.md",
+        "change": "appended"
+      }
+    ],
+    "task": "TASK-001",
+    "at": "2026-12-13T10:00+09:00",
+    "diagnostics": []
+  },
+  "files": [
+    {
+      "path": ".spec/journal/TASK-001.md",
+      "change": "modified",
+      "text": "# TASK-001 経過の記録\n\n## 2026-12-13T10:00+09:00\n- 状態: 進行中\n- 行ったこと: 終えた\n"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.0",
+  "id": "TEXT-008",
+  "description": "journal add の TASK がないときも --format を省けば text の形で、何も書かず、終了コード3になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "journal",
+    "add",
+    "TASK-009",
+    "--status",
+    "進行中",
+    "--did",
+    "終えた",
+    "--at",
+    "2026-12-13T10:00+09:00"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

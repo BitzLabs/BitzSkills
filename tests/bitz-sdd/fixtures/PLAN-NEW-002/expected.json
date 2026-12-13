@@ -1,0 +1,30 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.8.0",
+    "operation": "plan-new",
+    "status": "passed",
+    "written": [
+      {
+        "path": ".spec/plans/PLAN-001.md",
+        "change": "created"
+      }
+    ],
+    "plan": {
+      "id": "PLAN-001",
+      "path": ".spec/plans/PLAN-001.md",
+      "status": "draft"
+    },
+    "diagnostics": []
+  },
+  "files": [
+    {
+      "path": ".spec/plans/PLAN-001.md",
+      "change": "created",
+      "text": "---\nid: PLAN-001\ntitle: \"公開の計画\"\nstatus: draft\nrelations:\n  serves: [MS-002, MS-001]\nphases:\n  - id: P1\n    title: \"試作\"\n    exit:\n      - tasks: done\n      - quality: {scope: phase}\n  - id: P2\n    title: \"検証\"\n    exit:\n      - tasks: done\n      - quality: {scope: phase}\n  - id: P3\n    title: \"切替\"\n    exit:\n      - tasks: done\n      - quality: {scope: phase}\n---\n\n# PLAN-001 公開の計画\n"
+    }
+  ]
+}

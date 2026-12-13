@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-NEW-002",
+  "description": "--phase と --serves は、引数の順に並べ、段階の ID を P1、P2、… とする（値を使えない MS と、slug の付いた名前の MS も、ファイルがあればよい）",
+  "covers": [
+    "EXT-TARGET-UNAVAILABLE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "new",
+    "--serves",
+    "MS-002",
+    "--phase",
+    "試作",
+    "--title",
+    "公開の計画",
+    "--serves",
+    "MS-001",
+    "--phase",
+    "検証",
+    "--phase",
+    "切替",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

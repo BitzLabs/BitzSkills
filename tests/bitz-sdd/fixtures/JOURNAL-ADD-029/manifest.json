@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0",
+  "id": "JOURNAL-ADD-029",
+  "description": "新しく作る JOURNAL の記録の、その JOURNAL 自身と、書くために作る .spec/journal/ へのリンクは、書いた後の状態で参照先があるので書ける",
+  "covers": [
+    "LINK-BROKEN",
+    "EXT-WRITE-REFUSED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "journal",
+    "add",
+    "TASK-001",
+    "--status",
+    "進行中",
+    "--did",
+    "[この記録](TASK-001.md) と [置き場](../journal/) を作った",
+    "--at",
+    "2026-12-13T10:00+09:00",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

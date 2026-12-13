@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0",
+  "id": "JOURNAL-ADD-025",
+  "description": "--at は、秒と Z のある形でも、その文字列のまま見出しと結果の at に書く",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "journal",
+    "add",
+    "TASK-001",
+    "--status",
+    "進行中",
+    "--did",
+    "終えた",
+    "--at",
+    "2024-02-29T23:59:59Z",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

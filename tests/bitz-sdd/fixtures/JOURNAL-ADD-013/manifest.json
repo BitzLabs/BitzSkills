@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "1.0",
+  "id": "JOURNAL-ADD-013",
+  "description": "コードブロックを開く行で始まっても、閉じる行がない値は、項目の行に書く（2行目以降があってもよい）",
+  "covers": [
+    "EXT-WRITE-REFUSED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "journal",
+    "add",
+    "TASK-001",
+    "--status",
+    "進行中",
+    "--did",
+    "```make test``` を実行した",
+    "--result",
+    "~~~で囲む\n通過した",
+    "--at",
+    "2026-12-13T10:00+09:00",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}
