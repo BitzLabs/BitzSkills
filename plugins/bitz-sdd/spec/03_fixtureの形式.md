@@ -183,11 +183,11 @@ CLI と Core を呼び出さずに、次を確かめる。1件でも当たれば
 4. 診断コードの一覧の各コードについて、そのコードを `covers` に持ち、かつ `result.diagnostics` にそのコードが現れない fixture が1件以上ある（陰性の例。
    規則の条件の境目で診断が出ないことを確かめる）。ただし、`EXT-WORKSPACE-MISSING`、`EXT-MULTI-UNSUPPORTED`、`EXT-CORE-UNAVAILABLE`、`EXT-GIT-UNAVAILABLE` は除く。
 5. `stdout` が `"empty"` の fixture の終了コードは4である。
-6. `plan status`、`plan next`、`plan pass`、`lint` の fixture の期待値が、`plan_reference.py` の計算（§5.1）と一致する。
+6. `plan status`、`plan next`、`plan pass`、`record verify --plan`、`lint` の fixture の期待値が、`plan_reference.py` の計算（§5.1）と一致する。
 
 ### 5.1 独立の計算（`plan_reference.py`）
 
-[08_plan_status.md](08_plan_status.md) の評価（条件の結果、`passable`、`currentPhase`、`nextTasks`、`checkChanges`、`exitChanged`、`PLAN-REGRESSION`、`PLAN-CHECK-CHANGED`）と、[10_plan_pass.md](10_plan_pass.md) §3〜§6 の計算（`status`、`phase`、`ready`、`since`、`exitHistory`、`reviewConditions`、`confirmations`）を、
+[08_plan_status.md](08_plan_status.md) の評価（条件の結果、`passable`、`currentPhase`、`nextTasks`、`checkChanges`、`exitChanged`、`PLAN-REGRESSION`、`PLAN-CHECK-CHANGED`）と、[10_plan_pass.md](10_plan_pass.md) §3〜§6 の計算（`status`、`phase`、`ready`、`since`、`exitHistory`、`reviewConditions`、`confirmations`）と、同 §9 で選ぶ TASK を、
 規範から独立に書いた計算とする。期待値の書き誤りを、CLI がなくても見つけるためである。
 
 - `plan pass` では、`lint: clean` の評価に `EXT-CONFIRM-INVALID` を数えない。状態が `error` になる fixture は、計算の対象の外とする。
@@ -216,6 +216,6 @@ CLI と Core を呼び出さずに、次を確かめる。1件でも当たれば
 - 書くコマンド: `files` の過不足、`created` と `modified` の取り違え、中身の1バイトの違い、余分なディレクトリ、記録のキーの値、順、整形の違いを、それぞれ検出する。
 - 監査: §5 の1〜6のそれぞれの誤りを、1件ずつ検出する。
 - fixture で作れない規則は、実装の単体試験で確かめる。偽の Core を使う `record verify` の使えない結果（09_write_commands §3.4 の1、2、5と、3のうち `status` と終了コードの不一致）と `sha256`、書く途中の失敗と戻し、追記の競合、
-  `--at` を省いたときの日時。`plan pass` の、枝の合流（緩めて戻した枝、合流のときの変更、捨てた枝。`--full-history` と `-c` を外すと落ちること）、別の枝で採った記録（捨てた枝、古い枝）、下書きの枝での TASK の移動、浅いクローン、書く間の `HEAD` と PLAN の変更、
+  `--at` を省いたときの日時。`plan pass` の、枝の合流（緩めて戻した枝、合流のときの変更、捨てた枝。`--full-history` と `-c` を外すと落ちること）、別の枝で採った記録（捨てた枝、古い枝）、下書きの枝での TASK の移動、`passed.commit` が最初の記録の版の祖先でない場合、浅いクローン、書く間の `HEAD` と PLAN の変更、
   信号、置き換えの途中の失敗、権限。
 - 独立の計算: 規則を1か所ずつ壊した計算が、どれも1件以上の fixture の期待値と食い違う（fixture が、その規則を見分けられる）。
