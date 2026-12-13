@@ -87,11 +87,11 @@ jobs:
       - name: bitz-sddの単体試験
         run: uv run --project plugins/bitz-sdd python -m unittest discover -s tests/bitz-sdd -p 'test_*.py'
       - name: validate_fixtures.py
-        run: uv run --no-project --with jsonschema==4.23.0 python tests/bitz-sdd/validate_fixtures.py
+        run: uv run tests/bitz-sdd/validate_fixtures.py
       - name: run_fixtures.py
-        run: uv run --no-project --with jsonschema==4.23.0 python tests/bitz-sdd/run_fixtures.py --jobs 4
+        run: uv run tests/bitz-sdd/run_fixtures.py --jobs 4
       - name: run_fixtures.py（PYTHONHASHSEEDを変える）
-        run: uv run --no-project --with jsonschema==4.23.0 python tests/bitz-sdd/run_fixtures.py --jobs 4 --hash-seed 12345
+        run: uv run tests/bitz-sdd/run_fixtures.py --jobs 4 --hash-seed 12345
 
   plan:
     name: 適合試験の分割計画
