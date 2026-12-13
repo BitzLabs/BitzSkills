@@ -101,7 +101,7 @@ bitz-sdd record verify --plan <PLAN-ID> [--workspace <パス>] [--timeout <秒>]
 
 ### 3.4 TASK の変更
 
-- **TASK の版の並び** は、X と、`git rev-list --topo-order --reverse --full-history X..C -- .spec/tasks` のコミットのうち、その版の対象の PLAN が読めて値を使え、`status` が `draft` でないものの順とし
+- **TASK の版の並び** は、X と、`git rev-list --topo-order --reverse --full-history X..C -- .spec/tasks .spec/plans` のコミット（PLAN だけを `active` に戻した版も、そのときの TASK を見るため）のうち、その版の対象の PLAN が読めて値を使え、`status` が `draft` でないものの順とし
   （古い枝の下書きを数えないため）、各コミットの Core の TASK の文書を、01_共通契約 §4.3 の読み方で読み、
   `id`（`^TASK-[0-9]{3,}$` に合うものだけ）で対応させる。同じ `id` の文書が2つ以上ある版では、そのすべてを見る。C の版も含める。
 - TASK が版で段階に**属していた**とは、その版の `x-plan` と `x-phase` の値が、ある PLAN の ID と段階の ID の形の文字列であることをいう（ほかの拡張のフィールドの誤りと、PLAN の有無は問わない）。
