@@ -96,6 +96,7 @@ T の集合の、和集合を使う。C の木の文書は、01_共通契約 §4
   これらをワークスペースのルートからの相対パスに直し、ワークスペースの外のパスを除く。
 - `--no-relative` は省かない。利用者の設定 `diff.relative=true` の下では、省くとワークスペースからのパスが出て、ワークスペースの外とみなされ、古い記録を見落とす
   （Git 2.43.0 で実測）。
+- 1と2は、`-c status.showUntrackedFiles=all` も付けて起動する（利用者の設定が `no` だと、`--ignore-submodules=none` があっても、サブモジュールの中の未追跡のファイルを見落とす。Git 2.43.0 で実測）。
 - 1と2は、`-c diff.autoRefreshIndex=true` を付けて起動する（利用者の設定が `false` だと、日時だけが変わった同じ内容のファイルが差として出る。Git 2.43.0 で実測）。
   このため、Git が `.git/index` の日時の情報を書き直すことがある。ワークスペースのファイルは変えない。
 - `--ignore-submodules=none` は引数で付ける。`.gitmodules` のサブモジュールごとの `ignore` は `-c diff.ignoreSubmodules` より優先するので、設定の形では
