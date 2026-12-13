@@ -1,18 +1,24 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.12"
+# dependencies = ["jsonschema==4.23.0", "ruamel.yaml==0.19.1", "attrs==26.1.0", "jsonschema-specifications==2025.9.1", "referencing==0.37.0", "rpds-py==2026.6.3", "typing-extensions==4.13.2"]
+# ///
 """bitz-sdd の受入れの fixture の形と網羅を監査する。CLI と Core を呼び出さない。
 
-契約は plugins/bitz-sdd/spec/03_fixtureの形式.md §5 による。§5 の1〜5に加えて、期待値が規範の結果の形
+契約は plugins/bitz-sdd/spec/03_fixtureの形式.md §5 による。§5 の1〜6に加えて、期待値が規範の結果の形
 （01_共通契約 §3 の版、§6.1 の重大度、状態、並びとまとめ、行番号、§6.2 の終了コード、02_note §11 と 04_journal §8 の report の一覧、
-08_plan_status §4 と §8 の今の段階・passable・並び）と
-食い違わないことも確かめる。
+08_plan_status §4 と §8 の今の段階・passable・並び）と食い違わないことも確かめる。
 
 実行の例:
-    uv run --no-project --with jsonschema==4.23.0 python tests/bitz-sdd/validate_fixtures.py
+    uv run tests/bitz-sdd/validate_fixtures.py
 """
 
 from __future__ import annotations
 
+import argparse
+import concurrent.futures
 import json
+import os
 import re
 import sys
 from datetime import datetime
@@ -21,9 +27,14 @@ from pathlib import Path
 import jsonschema
 from referencing import Registry, Resource
 
+sys.dont_write_bytecode = True
 REPO = Path(__file__).resolve().parents[2]
-FIXTURES = REPO / "tests" / "bitz-sdd" / "fixtures"
-SCHEMAS = REPO / "plugins" / "bitz-sdd" / "schemas"
+for entry in (str(REPO / "tests" / "bitz-sdd"), str(REPO / "fixtures")):
+    if entry not in sys.path:
+        sys.path.append(entry)
+import plan_reference  # noqa: E402
+from conformance import harness  # noqa: E402
+from run_fixtures import COMMIT_PLACEHOLDER, FIXTURES, RESULT_SCHEMAS, SCHEMAS  # noqa: E402
 
 ID_PATTERN = re.compile(r"^[A-Z][A-Z0-9]*(-[A-Z0-9]+)*-[0-9]{3}$")
 MANIFEST_KEYS = {"schemaVersion", "id", "description", "covers", "git", "core", "workspace", "args", "steps"}
@@ -41,18 +52,8 @@ LINE_CODES = {  # 01_共通契約 §6.1 の line の表
     "JOURNAL-CLOSED",
 }
 TOOL_VERSION = "0.7.0"  # 01_共通契約 §3（第4段の版）
-COMMIT_PLACEHOLDER = re.compile(r"\{\{commit:([1-9][0-9]*)\}\}")  # 03 §2 のコミットの ID の差し込み
 COMMIT_PLACEHOLDER_START = "{{commit:"
 EXIT_BY_STATUS = {"passed": 0, "passed_with_warnings": 0, "failed": 1, "error": 3}
-
-
-RESULT_SCHEMAS = {  # 03 §4: operation ごとの結果のスキーマ
-    "lint": "lint-result.schema.json",
-    "report-stale": "report-stale.schema.json",
-    "report-overdue": "report-overdue.schema.json",
-    "plan-status": "plan-status.schema.json",
-    "plan-next": "plan-status.schema.json#/$defs/planNext",
-}
 
 
 def load_schemas():
@@ -67,9 +68,14 @@ def load_schemas():
 
 
 def relative_path_ok(value: object) -> bool:
-    if not isinstance(value, str) or not value or value.startswith("/") or "\\" in value:
+    """作業ツリーのルートからの相対パスとして使えるか（準備と同じ検査を使う）。"""
+    if not isinstance(value, str):
         return False
-    return all(part not in ("", ".", "..") for part in value.split("/"))
+    try:
+        harness.safe_path(Path("work"), value)
+    except ValueError:
+        return False
+    return True
 
 
 def check_placeholder(where: str, text: str, allowed: set[int], problems: list[str]) -> None:
@@ -422,60 +428,72 @@ def check_expected(name: str, manifest: dict, expected: object, problems: list[s
             problems.append(f"{name}: report の passed で noteDays か taskDays が null である（02 §11）")
 
 
-def main() -> int:
+def audit_fixture(directory: Path, validators, codes: list[str], severity: dict[str, str], *, reference: bool = True) -> tuple[list[str], set[str], set[str]]:
+    """1件の fixture の問題（§5 の1、2、5、6）と、陽性の例と陰性の例になる診断コードを返す。"""
+    name = directory.name
+    problems: list[str] = []
+    if not ID_PATTERN.fullmatch(name):
+        problems.append(f"{name}: fixture の ID の形でない（§1）")
+    try:
+        manifest = json.loads((directory / "manifest.json").read_text(encoding="utf-8"))
+        expected = json.loads((directory / "expected.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        return [*problems, f"{name}: manifest.json か expected.json を読めない: {error}"], set(), set()
+    check_manifest(directory, manifest, problems, codes)
+    if not isinstance(manifest, dict):
+        return problems, set(), set()
+    check_placeholders(directory, manifest, problems)
+    check_expected(name, manifest, expected, problems, validators, severity)
+    result = expected.get("result") if isinstance(expected, dict) else None
+    if not isinstance(result, dict) or not isinstance(result.get("diagnostics"), list):
+        return problems, set(), set()
+    if reference and not problems:  # 形の誤った fixture は準備できないことがあるので、先に形を直す
+        try:
+            problems += [f"{name}: 独立の計算と食い違う（§5 の6）: {line}" for line in plan_reference.check_fixture(directory, manifest, expected)]
+        except Exception as error:
+            problems.append(f"{name}: 独立の計算のための準備か評価に失敗した（§5 の6）: {error!r}")
+    present = {d.get("code") for d in result["diagnostics"] if isinstance(d, dict)}
+    covers = {c for c in manifest.get("covers") or [] if isinstance(c, str)} if isinstance(manifest.get("covers"), list) else set()
+    return problems, covers & present, covers - present
+
+
+def audit_coverage(codes: list[str], positive: dict[str, int], negative: dict[str, int]) -> list[str]:
+    """診断コードごとの陽性の例と陰性の例があるか（§5 の3と4）。"""
+    problems = [f"{code}: 陽性の例（covers に持ち、結果に現れる fixture）がない（§5 の3）" for code in codes if not positive.get(code)]
+    problems += [
+        f"{code}: 陰性の例（covers に持ち、結果に現れない fixture）がない（§5 の4）" for code in codes if code not in NEGATIVE_EXEMPT and not negative.get(code)
+    ]
+    return problems
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="bitz-sdd の fixture の形と網羅を監査する（spec/03 §5）")
+    parser.add_argument("--jobs", type=int, default=min(6, os.cpu_count() or 1), help="同時に確かめる fixture の数（既定は6か CPU の数の小さいほう）")
+    options = parser.parse_args(argv)
     validators, codes, severity = load_schemas()
     problems: list[str] = []
     if sorted(codes) != sorted(severity):
         problems.append("lint-result.schema.json の code の一覧と severityByCode のキーが一致しない")
-    if not FIXTURES.is_dir():
-        print(f"fixture のディレクトリがない: {FIXTURES}")
-        return 1
-    positive = {code: [] for code in codes}
-    negative = {code: [] for code in codes}
-    count = 0
-    for directory in sorted(FIXTURES.iterdir()):
-        if not directory.is_dir():
-            continue
-        count += 1
-        name = directory.name
-        if not ID_PATTERN.fullmatch(name):
-            problems.append(f"{name}: fixture の ID の形でない（§1）")
-        try:
-            manifest = json.loads((directory / "manifest.json").read_text(encoding="utf-8"))
-            expected = json.loads((directory / "expected.json").read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError) as error:
-            problems.append(f"{name}: manifest.json か expected.json を読めない: {error}")
-            continue
-        check_manifest(directory, manifest, problems, codes)
-        if not isinstance(manifest, dict):
-            continue
-        check_placeholders(directory, manifest, problems)
-        check_expected(name, manifest, expected, problems, validators, severity)
-        result = expected.get("result") if isinstance(expected, dict) else None
-        if not isinstance(result, dict) or not isinstance(result.get("diagnostics"), list):
-            continue
-        present = {d.get("code") for d in result["diagnostics"] if isinstance(d, dict)}
-        for code in manifest.get("covers", []) if isinstance(manifest.get("covers"), list) else []:
-            if code in positive:
-                (positive if code in present else negative)[code].append(name)
-    for code in codes:
-        if not positive[code]:
-            problems.append(f"{code}: 陽性の例（covers に持ち、結果に現れる fixture）がない（§5 の3）")
-        if code not in NEGATIVE_EXEMPT and not negative[code]:
-            problems.append(f"{code}: 陰性の例（covers に持ち、結果に現れない fixture）がない（§5 の4）")
+    directories = sorted(p for p in FIXTURES.iterdir() if p.is_dir())
+    positive, negative = dict.fromkeys(codes, 0), dict.fromkeys(codes, 0)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, options.jobs)) as pool:
+        for found, shown, hidden in pool.map(lambda d: audit_fixture(d, validators, codes, severity), directories):
+            problems += found
+            for code in shown & positive.keys():
+                positive[code] += 1
+            for code in hidden & negative.keys():
+                negative[code] += 1
+    problems += audit_coverage(codes, positive, negative)
 
-    print(f"fixture: {count} 件")
+    print(f"fixture: {len(directories)} 件")
     print("コードごとの陽性と陰性の数:")
     for code in codes:
         mark = "（陰性は除外）" if code in NEGATIVE_EXEMPT else ""
-        print(f"  {code}: 陽性 {len(positive[code])}、陰性 {len(negative[code])}{mark}")
-    if problems:
-        print(f"問題: {len(problems)} 件")
-        for problem in problems:
-            print("  " + problem)
-        return 1
-    print("問題: 0 件")
-    return 0
+        print(f"  {code}: 陽性 {positive[code]}、陰性 {negative[code]}{mark}")
+    print(f"問題: {len(problems)} 件")
+    for problem in problems:
+        print("  " + problem)
+    return 1 if problems else 0
 
 
 if __name__ == "__main__":

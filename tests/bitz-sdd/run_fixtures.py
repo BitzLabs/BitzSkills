@@ -1,12 +1,17 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.12"
+# dependencies = ["jsonschema==4.23.0", "attrs==26.1.0", "jsonschema-specifications==2025.9.1", "referencing==0.37.0", "rpds-py==2026.6.3", "typing-extensions==4.13.2"]
+# ///
 """bitz-sdd の受入れの fixture を、実際の CLI で実行して期待値と比べる。
 
-契約は plugins/bitz-sdd/spec/03_fixtureの形式.md §3 と §4 による。
+契約は plugins/bitz-sdd/spec/03_fixtureの形式.md §3 と §4 による。パスの検査、準備の Git、書き換えの観測は、Core の適合 fixture と
+同じ関数（fixtures/conformance/harness.py）を使う（同 §1）。段の操作の手順は Core と形が違うので、ここで持つ。
 
 実行の例:
-    uv run --no-project --with jsonschema==4.23.0 python tests/bitz-sdd/run_fixtures.py
-    uv run --no-project --with jsonschema==4.23.0 python tests/bitz-sdd/run_fixtures.py --only PASS-001
-    uv run --no-project --with jsonschema==4.23.0 python tests/bitz-sdd/run_fixtures.py --core-status
+    uv run tests/bitz-sdd/run_fixtures.py --jobs 6
+    uv run tests/bitz-sdd/run_fixtures.py --only PASS-001
+    uv run tests/bitz-sdd/run_fixtures.py --core-status
 
 --core-status は CLI を起動しない補助の確認である。各 fixture の最後の作業ツリーで、Core の
 `check --full --format json`（args の --base があれば同じ --base を加える）だけを実行し、Core の status を一覧にする。
@@ -26,7 +31,12 @@ import sys
 import tempfile
 from pathlib import Path
 
+sys.dont_write_bytecode = True
 REPO = Path(__file__).resolve().parents[2]
+if str(REPO / "fixtures") not in sys.path:
+    sys.path.append(str(REPO / "fixtures"))
+from conformance import harness  # noqa: E402
+
 FIXTURES = REPO / "tests" / "bitz-sdd" / "fixtures"
 SCHEMAS = REPO / "plugins" / "bitz-sdd" / "schemas"
 DEFAULT_CLI = f"uv run --project {REPO / 'plugins' / 'bitz-sdd'} bitz-sdd"
@@ -49,11 +59,10 @@ def substitute(text: str, commits: dict[int, str]) -> str:
     return COMMIT_PLACEHOLDER.sub(commit_id, text)
 
 
-def load_fixture(fixture_id: str) -> tuple[Path, dict, dict]:
-    directory = FIXTURES / fixture_id
+def load_fixture(directory: Path) -> tuple[dict, dict]:
     manifest = json.loads((directory / "manifest.json").read_text(encoding="utf-8"))
     expected = json.loads((directory / "expected.json").read_text(encoding="utf-8"))
-    return directory, manifest, expected
+    return manifest, expected
 
 
 def list_fixture_ids() -> list[str]:
@@ -94,23 +103,18 @@ def base_environment(tmp: Path) -> dict[str, str]:
     return env
 
 
-def git(work: Path, env: dict[str, str], *args: str, stdin: bytes | None = None, extra_env: dict[str, str] | None = None) -> bytes:
-    run_env = dict(env)
-    if extra_env:
-        run_env.update(extra_env)
-    result = subprocess.run(["git", *args], cwd=work, env=run_env, input=stdin, capture_output=True)
-    if result.returncode != 0:
-        raise RuntimeError(f"git {' '.join(args)} が失敗した: {result.stderr.decode('utf-8', 'replace')}")
-    return result.stdout
-
-
-def safe_join(root: Path, relative: str) -> Path:
-    if relative.startswith("/") or "\\" in relative:
-        raise ValueError(f"相対パスでない: {relative}")
-    parts = relative.split("/")
-    if any(part in ("", ".", "..") for part in parts):
-        raise ValueError(f"相対パスの形でない: {relative}")
-    return root.joinpath(*parts)
+def git(work: Path, *args: str, date: str | None = None) -> bytes:
+    """準備の Git。作者、記録者、日時だけを fixture の値にして、共通の関数で起動する（03 §3 の2と3）。"""
+    environment = {"GIT_CEILING_DIRECTORIES": str(work.parent)}
+    if date is not None:
+        environment |= {
+            "GIT_AUTHOR_NAME": AUTHOR_NAME, "GIT_AUTHOR_EMAIL": AUTHOR_EMAIL, "GIT_AUTHOR_DATE": date,
+            "GIT_COMMITTER_NAME": AUTHOR_NAME, "GIT_COMMITTER_EMAIL": AUTHOR_EMAIL, "GIT_COMMITTER_DATE": date,
+        }
+    try:
+        return harness.git(work, *args, environment=environment)
+    except subprocess.CalledProcessError as error:
+        raise RuntimeError(f"git {' '.join(args)} が失敗した: {error.stderr.decode('utf-8', 'replace')}") from error
 
 
 def apply_overlay(source: Path, work: Path, commits: dict[int, str]) -> set[str]:
@@ -118,7 +122,7 @@ def apply_overlay(source: Path, work: Path, commits: dict[int, str]) -> set[str]
     written: set[str] = set()
     for path in sorted(source.rglob("*")):
         relative = substitute(path.relative_to(source).as_posix(), commits)
-        target = work / relative
+        target = harness.safe_path(work, relative)
         if path.is_symlink():
             raise ValueError(f"overlay にシンボリックリンクを置かない（symlinks を使う）: {path}")
         if path.is_dir():
@@ -138,85 +142,67 @@ def apply_overlay(source: Path, work: Path, commits: dict[int, str]) -> set[str]
     return written
 
 
+def apply_step(directory: Path, step: dict, work: Path, commits: dict[int, str]) -> set[str]:
+    """1つの段の操作を、03 §2 の順に行い、書いたか消したファイルの相対パスを返す。"""
+    touched: set[str] = set()
+    if "overlay" in step:
+        touched |= apply_overlay(directory / step["overlay"], work, commits)
+    for item in step.get("delete", []):
+        relative = substitute(item, commits)
+        target = harness.safe_path(work, relative)
+        if target.is_dir() and not target.is_symlink():
+            raise ValueError(f"delete はファイルだけを消す: {relative}")
+        target.unlink()
+        touched.add(relative)
+    for item in step.get("generate", []):
+        target = harness.safe_path(work, item["path"])
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(b"A" * item["bytes"])
+        touched.add(item["path"])
+    for item in step.get("symlinks", []):
+        relative = substitute(item["path"], commits)
+        target = harness.safe_path(work, relative)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        os.symlink(substitute(item["target"], commits), target)
+        touched.add(relative)
+    return touched
+
+
 def prepare(directory: Path, manifest: dict, tmp: Path, commits: dict[int, str] | None = None) -> Path:
     """一時ディレクトリの中に作業ツリーを作り、段をすべて行う（03 §3 の1〜3）。作業ツリーのルートを返す。
 
     commits を渡すと、段の番号からコミットの ID への対応を書き込む（期待値の {{commit:N}} の置き換えに使う）。
     """
-    if commits is None:
-        commits = {}
+    commits = {} if commits is None else commits
     work = tmp / "work"
     work.mkdir()
     (tmp / "home").mkdir()
-    env = base_environment(tmp)
-    use_git = manifest["git"]
-    if use_git:
-        git(work, env, "init", "-q")
+    if manifest["git"]:
+        git(work, "init", "-q")
     for number, step in enumerate(manifest["steps"], start=1):
-        touched: set[str] = set()  # この段で書いたか消したファイルの相対パス
-        if "overlay" in step:
-            touched |= apply_overlay(directory / step["overlay"], work, commits)
-        for item in step.get("delete", []):
-            relative = substitute(item, commits)
-            target = safe_join(work, relative)
-            if target.is_dir() and not target.is_symlink():
-                raise ValueError(f"delete はファイルだけを消す: {relative}")
-            target.unlink()
-            touched.add(relative)
-        for item in step.get("generate", []):
-            target = safe_join(work, item["path"])
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(b"A" * item["bytes"])
-            touched.add(item["path"])
-        for item in step.get("symlinks", []):
-            relative = substitute(item["path"], commits)
-            target = safe_join(work, relative)
-            target.parent.mkdir(parents=True, exist_ok=True)
-            os.symlink(substitute(item["target"], commits), target)
-            touched.add(relative)
+        touched = apply_step(directory, step, work, commits)
+        date = step.get("commitDate")
+        if (date is not None or step.get("stage")) and not manifest["git"]:
+            raise ValueError("git: false で commitDate と stage は使えない")
+        if date is not None and step.get("stage"):
+            raise ValueError("commitDate と stage は一緒に使えない")
         if step.get("stage"):
-            if not use_git or "commitDate" in step:
-                raise ValueError("stage は git: false と commitDate のある段で使えない")
-            stage_changes(work, env, touched)
-        if "commitDate" in step:
-            if not use_git:
-                raise ValueError("git: false で commitDate は使えない")
-            commit_step(work, env, number, step["commitDate"])
-            commits[number] = git(work, env, "rev-parse", "HEAD").decode("ascii").strip()
+            stage_changes(work, touched)
+        if date is not None:
+            stage_changes(work)
+            git(work, "commit", "-q", "--allow-empty", "--no-verify", "-m", f"step {number}", date=date)
+            commits[number] = git(work, "rev-parse", "HEAD").decode("ascii").strip()
     return work
 
 
-def stage_changes(work: Path, env: dict[str, str], only: set[str] | None = None) -> None:
+def stage_changes(work: Path, only: set[str] | None = None) -> None:
     """変更されたパスを個別に指定してステージする（git add -A を使わない）。only があれば、その中のパスだけにする。"""
-    status = git(work, env, "status", "--porcelain=v1", "-z", "--untracked-files=all", "--no-renames")
-    paths = [entry[3:] for entry in status.split(b"\0") if entry]
+    status = git(work, "status", "--porcelain=v1", "-z", "--untracked-files=all", "--no-renames")
+    paths = [os.fsdecode(entry[3:]) for entry in status.split(b"\0") if entry]
     if only is not None:
-        paths = [path for path in paths if os.fsdecode(path) in only]
+        paths = [path for path in paths if path in only]
     if paths:
-        git(work, env, "add", "--pathspec-from-file=-", "--pathspec-file-nul", stdin=b"\0".join(paths) + b"\0")
-
-
-def commit_step(work: Path, env: dict[str, str], number: int, date: str) -> None:
-    """変更されたパスをステージし、指定の日時でコミットする。"""
-    stage_changes(work, env)
-    git(
-        work,
-        env,
-        "commit",
-        "-q",
-        "--allow-empty",
-        "--no-verify",
-        "-m",
-        f"step {number}",
-        extra_env={
-            "GIT_AUTHOR_NAME": AUTHOR_NAME,
-            "GIT_AUTHOR_EMAIL": AUTHOR_EMAIL,
-            "GIT_COMMITTER_NAME": AUTHOR_NAME,
-            "GIT_COMMITTER_EMAIL": AUTHOR_EMAIL,
-            "GIT_AUTHOR_DATE": date,
-            "GIT_COMMITTER_DATE": date,
-        },
-    )
+        git(work, "--literal-pathspecs", "add", "--", *paths)
 
 
 def cli_environment(tmp: Path, manifest: dict, core_argv: str, hash_seed: str | None) -> dict[str, str]:
@@ -302,37 +288,53 @@ def compare(expected: dict, exit_code: int, stdout: bytes, stderr: bytes) -> lis
     return problems
 
 
-def run_one(fixture_id: str, cli_argv: str, core_argv: str, hash_seed: str | None) -> tuple[str, list[str]]:
-    directory, manifest, expected = load_fixture(fixture_id)
+def observe(work: Path, manifest: dict) -> dict:
+    """書き換えの検査（03 §3 の6）の観測。作業ツリー、Git の状態とインデックス、HOME を見る。"""
+    return harness.observe(work, {"home": work.parent / "home"}, use_git=manifest["git"])
+
+
+def describe_changes(before: dict, after: dict) -> list[str]:
+    names = {"repository": "作業ツリー", "git": "Git の状態かインデックス", "home": "HOME"}
+    problems = []
+    for name in harness.compare_state(before, after):
+        detail = "" if name == "git" else ": " + "、".join(harness.differences(before[name], after[name])[:10])
+        problems.append(f"CLI が{names[name]}を書き換えた（03 §3 の6）{detail}")
+    return problems
+
+
+def run_one(directory: Path, cli_argv: str, core_argv: str, hash_seed: str | None = None) -> tuple[str, list[str]]:
     tmp = Path(tempfile.mkdtemp(prefix="bitz-sdd-fixture-"))
     try:
+        manifest, expected = load_fixture(directory)
         commits: dict[int, str] = {}
         work = prepare(directory, manifest, tmp, commits)
         expected = json.loads(substitute(json.dumps(expected, ensure_ascii=False), commits))
-        cwd = work / manifest.get("workspace", ".")
         env = cli_environment(tmp, manifest, core_argv, hash_seed)
+        before = observe(work, manifest)
         try:
             result = subprocess.run(
                 cli_argv.split() + manifest["args"],
-                cwd=cwd,
+                cwd=work / manifest.get("workspace", "."),
                 env=env,
                 capture_output=True,
                 timeout=TIMEOUT_SECONDS,
             )
         except FileNotFoundError as error:
-            return fixture_id, [f"CLI を起動できない: {error}"]
-        problems = compare(expected, result.returncode, result.stdout, result.stderr)
+            return directory.name, [f"CLI を起動できない: {error}"]
+        changes = describe_changes(before, observe(work, manifest))
+        problems = compare(expected, result.returncode, result.stdout, result.stderr) + changes
         if problems and result.stderr:
             problems.append("標準エラー出力: " + result.stderr.decode("utf-8", "replace")[-1500:])
-        return fixture_id, problems
+        return directory.name, problems
     except Exception as error:  # 準備の失敗も一致しない fixture として報告する
-        return fixture_id, [f"準備または実行に失敗した: {error!r}"]
+        return directory.name, [f"準備または実行に失敗した: {error!r}"]
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
 
-def core_status_one(fixture_id: str, core_argv: str) -> tuple[str, str]:
-    directory, manifest, expected = load_fixture(fixture_id)
+def core_status_one(directory: Path, core_argv: str) -> tuple[str, str]:
+    fixture_id = directory.name
+    manifest, expected = load_fixture(directory)
     args = manifest["args"]
     if not args or args[0] not in ("lint", "plan") or manifest.get("core", "real") != "real" or expected["stdout"] != "json":
         return fixture_id, "対象外（lint と plan の JSON で、Core が real の fixture だけを見る）"
@@ -389,7 +391,7 @@ def main(argv: list[str] | None = None) -> int:
     if options.core_status:
         mismatches = 0
         with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, options.jobs)) as pool:
-            for fixture_id, line in pool.map(lambda i: core_status_one(i, options.core), ids):
+            for fixture_id, line in pool.map(lambda i: core_status_one(FIXTURES / i, options.core), ids):
                 print(f"{fixture_id}: {line}")
                 if line.startswith("MISMATCH"):
                     mismatches += 1
@@ -398,7 +400,7 @@ def main(argv: list[str] | None = None) -> int:
 
     failures = 0
     with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, options.jobs)) as pool:
-        for fixture_id, problems in pool.map(lambda i: run_one(i, options.cli, options.core, options.hash_seed), ids):
+        for fixture_id, problems in pool.map(lambda i: run_one(FIXTURES / i, options.cli, options.core, options.hash_seed), ids):
             if problems:
                 failures += 1
                 print(f"不一致 {fixture_id}")

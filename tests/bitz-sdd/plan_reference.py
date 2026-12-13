@@ -1,0 +1,832 @@
+#!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.12"
+# dependencies = ["jsonschema==4.23.0", "ruamel.yaml==0.19.1", "attrs==26.1.0", "jsonschema-specifications==2025.9.1", "referencing==0.37.0", "rpds-py==2026.6.3", "typing-extensions==4.13.2"]
+# ///
+"""PLAN の通過の条件の評価を、規範から独立に書いた計算（03_fixtureの形式 §5.1）。
+
+plugins/bitz-sdd/spec/08_plan_status.md を節の順に書き下し、`plan status`、`plan next`、`lint` の fixture の期待値と突き合わせる。
+期待値の書き誤りを、CLI がなくても見つけるためのもので、`bitz_sdd` を import せず、その実装を写さない。規範を改めたら、実装とは別に直す。
+期待値と同じ読み方で書くので、規範の読み違いは見つけられない。
+
+計算しないもの（期待値の `diagnostics` から読む）: Core の文書を読めるか（`EXT-CORE-CHECK-FAILED`）、基準版を使えるか（`EXT-BASE-UNAVAILABLE`）、
+`lint: clean` の結果（severity が error の診断の有無）。ほかの lint の規則は、fixture の期待値が受け持つ。
+
+実行の例:
+    uv run tests/bitz-sdd/plan_reference.py
+    uv run tests/bitz-sdd/plan_reference.py --only PLAN-STATUS-GATE-001
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime
+import hashlib
+import json
+import os
+import posixpath
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from functools import cache
+from pathlib import Path
+
+import jsonschema
+from referencing import Registry, Resource
+from ruamel.yaml import YAML
+from ruamel.yaml.error import YAMLError
+
+sys.dont_write_bytecode = True
+REPO = Path(__file__).resolve().parents[2]
+for entry in (str(REPO / "tests" / "bitz-sdd"), str(REPO / "fixtures")):
+    if entry not in sys.path:
+        sys.path.append(entry)
+from conformance import harness  # noqa: E402
+
+PASSED, FAILED, STALE, UNKNOWN = "passed", "failed", "stale", "unknown"
+BANDS = ("Q0", "Q1", "Q2", "Q3")
+DOCUMENT_DIRS = ("requirements", "technical", "decisions", "tasks")
+FILE_MODES = (b"100644", b"100755")
+PLAN_FILE = re.compile(r"(PLAN-[0-9]{3,})(-.+)?\.md")
+VERIFY_FILE = re.compile(r"verify-([0-9a-f]{40}|[0-9a-f]{64})\.json")
+TASK_ID = re.compile(r"TASK-[0-9]{3,}")
+CONFIG = ".spec/extensions/bitz-sdd.yaml"
+OPERATIONS = ("lint", "plan-status", "plan-next")
+# これより先に止まる error では、評価が行われない（08 §1 の1）。
+STOPPED = {"EXT-WORKSPACE-MISSING", "EXT-MULTI-UNSUPPORTED", "EXT-CORE-UNAVAILABLE"}
+RULES = ("PLAN-REGRESSION", "PLAN-CHECK-CHANGED")
+
+
+# ---- 文書と記録の読み方 ----
+
+
+@cache
+def validators() -> dict[str, jsonschema.Draft202012Validator]:
+    quality = {p.name: json.loads(p.read_text(encoding="utf-8")) for p in (REPO / "plugins/bitz-quality/schemas").glob("*.json")}
+    registry = Registry().with_resources([(name, Resource.from_contents(body)) for name, body in quality.items()])
+    own = {
+        name: json.loads((REPO / "plugins/bitz-sdd/schemas" / name).read_text(encoding="utf-8"))
+        for name in ("plan-frontmatter.schema.json", "task-extension.schema.json", "config.schema.json")
+    }
+    return {name: jsonschema.Draft202012Validator(body, registry=registry) for name, body in {**quality, **own}.items()}
+
+
+def load_yaml(text: str):
+    """スカラーをすべて文字列として読む（01 §5）。読めなければ None。"""
+    try:
+        return YAML(typ="base").load(text)
+    except YAMLError:
+        return None
+
+
+def frontmatter(raw: bytes, *, strip_bom: bool) -> dict | None:
+    """フロントマター。Core の文書は先頭の BOM を除いて読む（01 §4.3、§5）。読めなければ None。"""
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError:
+        return None
+    if text.startswith("﻿"):
+        if not strip_bom:
+            return None
+        text = text[1:]
+    lines = text.replace("\r\n", "\n").replace("\r", "\n").split("\n")
+    if lines[0] != "---" or "---" not in lines[1:]:
+        return None
+    data = load_yaml("\n".join(lines[1 : lines.index("---", 1)]) + "\n")
+    return data if isinstance(data, dict) else None
+
+
+def real_date(value: str) -> bool:
+    try:
+        datetime.date(*map(int, value.split("-")))
+    except ValueError:
+        return False
+    return True
+
+
+def usable_plan(data: dict | None) -> bool:
+    """値を使える PLAN（07 §2）。PLAN-PASS-BY だけの違反は妨げない。H1 とファイル名の不一致も妨げない。"""
+    if data is None:
+        return False
+    errors = validators()["plan-frontmatter.schema.json"].iter_errors(data)
+    if any(error.schema.get("x-diagnostic") != "PLAN-PASS-BY" for error in errors):
+        return False
+    names = [phase["id"] for phase in data["phases"]]
+    return len(set(names)) == len(names) and all(real_date(p["passed"]["at"]) for p in data["phases"] if "passed" in p)
+
+
+def valid_task(data: dict) -> bool:
+    """TASK-EXT-INVALID でない TASK（07 §5）。"""
+    return validators()["task-extension.schema.json"].is_valid(data)
+
+
+def merge(results: list[str]) -> str:
+    """まとめの順（08 §5）。"""
+    return next((r for r in (FAILED, STALE, UNKNOWN) if r in results), PASSED)
+
+
+def strip_slash(path: str) -> str:
+    return path[:-1] if path.endswith("/") else path
+
+
+def under(path: str, directory: str) -> bool:
+    return path == directory or path.startswith(directory + "/")
+
+
+def overlaps(changed: str, path: str) -> bool:
+    """パスの当たり（08 §2.4、07 §6.1 の重なり）。"""
+    f, p = strip_slash(changed), strip_slash(path)
+    return p == "." or f == p or f.startswith(p + "/") or p.startswith(f + "/")
+
+
+def unique_keys(pairs: list[tuple[str, object]]) -> dict:
+    if len({key for key, _ in pairs}) != len(pairs):
+        raise ValueError("キーが重複している")
+    return dict(pairs)
+
+
+class Evaluation:
+    """1つの作業ツリーの評価。core は Core の文書を読めるか、base_usable は基準版を使えるか（01 §9）。"""
+
+    def __init__(self, root: Path, *, base: str | None, core: bool, base_usable: bool) -> None:
+        self.root, self.core, self.base_usable = root, core, base_usable
+        top = self.try_git("rev-parse", "--show-toplevel")
+        self.prefix = ""  # リポジトリのルートから見たワークスペースのルート
+        self.in_git = top is not None
+        if top is not None:
+            relative = os.path.relpath(root.resolve(), Path(os.fsdecode(top).rstrip("\n")).resolve())
+            self.prefix = "" if relative == "." else relative + "/"
+        self.docs = self.current_documents() if core else []
+        self.plans = self.current_plans()
+        self.changed_cache: dict[str, set[str] | None] = {}
+        self.nested: dict[str, set[str]] = {}
+        self.docs_cache: dict[str, list[tuple[str, dict, str]]] = {}
+        # 基準版のコミット。空として扱う場合（コミットがない、Git の外）と使えない場合は None。
+        self.base = self.resolve(base or "HEAD") if base_usable else None
+        self.protected = self.protected_paths()
+
+    # ---- Git ----
+
+    def git(self, *args: str) -> bytes:
+        return harness.git(self.root, *args, environment={"GIT_CEILING_DIRECTORIES": tempfile.gettempdir()})
+
+    def try_git(self, *args: str) -> bytes | None:
+        try:
+            return self.git(*args)
+        except subprocess.CalledProcessError:
+            return None
+
+    def resolve(self, revision: str) -> str | None:
+        if not self.in_git:
+            return None
+        found = self.try_git("rev-parse", "--verify", "-q", revision + "^{commit}")
+        return found.decode("ascii").strip() if found else None
+
+    def tree(self, commit: str, *paths: str) -> list[tuple[str, str]]:
+        """コミットの木の通常のファイルの (ワークスペースからのパス, blob の ID)。"""
+        found = []
+        for line in self.git("ls-tree", "-r", "-z", commit, "--", *paths).split(b"\0"):
+            if line:
+                meta, name = line.split(b"\t", 1)
+                mode, _, blob = meta.split()
+                if mode in FILE_MODES:
+                    found.append((os.fsdecode(name), blob.decode("ascii")))
+        return found
+
+    def blob(self, blob: str) -> bytes:
+        return self.git("cat-file", "blob", blob)
+
+    # ---- 文書 ----
+
+    def current_documents(self) -> list[tuple[str, dict, str]]:
+        """今の版の Core の文書の (種別のディレクトリ, フロントマター, パス)（01 §4.3）。"""
+        found = []
+        for kind in DOCUMENT_DIRS:
+            for path in sorted((self.root / ".spec" / kind).rglob("*.md")):
+                data = frontmatter(path.read_bytes(), strip_bom=True)
+                if data:
+                    found.append((kind, data, path.relative_to(self.root).as_posix()))
+        return found
+
+    def documents_at(self, commit: str) -> list[tuple[str, dict, str]]:
+        """コミットの木の Core の文書（08 §2.2、01 §9）。読めない文書は、ないものとする。"""
+        if commit not in self.docs_cache:
+            found = []
+            for name, blob in self.tree(commit, *(f".spec/{kind}" for kind in DOCUMENT_DIRS)):
+                data = frontmatter(self.blob(blob), strip_bom=True) if name.endswith(".md") else None
+                if data:
+                    found.append((name.split("/")[1], data, name))
+            self.docs_cache[commit] = found
+        return self.docs_cache[commit]
+
+    def current_plans(self) -> list[tuple[str, dict | None, str, bool]]:
+        """今の版の PLAN ファイルの (ID, フロントマター, パス, 値を使えるか)（07 §1、§2）。"""
+        directory = self.root / ".spec/plans"
+        found = []
+        if directory.is_dir() and not directory.is_symlink():
+            for path in sorted(directory.iterdir()):
+                match = PLAN_FILE.fullmatch(path.name)
+                if match and path.is_file() and not path.is_symlink():
+                    data = frontmatter(path.read_bytes(), strip_bom=False)
+                    found.append((match.group(1), data, path.relative_to(self.root).as_posix(), usable_plan(data)))
+        return found
+
+    def base_plan(self, plan_id: str) -> dict | None:
+        """基準版の PLAN（08 §6.2）。その ID のファイルがちょうど1つあり、値を使えるもの。"""
+        found = []
+        for name, blob in self.tree(self.base, ".spec/plans/"):
+            match = PLAN_FILE.fullmatch(posixpath.basename(name))
+            if match and match.group(1) == plan_id and posixpath.dirname(name) == ".spec/plans":
+                found.append(frontmatter(self.blob(blob), strip_bom=False))
+        return found[0] if len(found) == 1 and usable_plan(found[0]) else None
+
+    def tasks_by_id(self, task_id: str) -> list[tuple[dict, str]]:
+        return [(data, path) for kind, data, path in self.docs if kind == "tasks" and data.get("id") == task_id]
+
+    # ---- 2.1 段階の TASK ----
+
+    def phase_tasks(self, plan_id: str, phase_id: str) -> list[tuple[dict, str]]:
+        found = [(d, p) for kind, d, p in self.docs if kind == "tasks" and valid_task(d) and d.get("x-plan") == plan_id and d.get("x-phase") == phase_id]
+        return sorted(found, key=lambda item: (item[0]["id"], item[1]))
+
+    @staticmethod
+    def unbound_tasks(docs: list[tuple[str, dict, str]], plan_id: str, plan: dict, phase_id: str) -> list[dict]:
+        """段階 phase_id に unknown を加える、段階に結び付けられない TASK。"""
+        names = [phase["id"] for phase in plan["phases"]]
+        found = []
+        for kind, data, _ in docs:
+            if kind != "tasks" or data.get("x-plan") != plan_id:
+                continue
+            points = isinstance(data.get("x-phase"), str) and data["x-phase"] in names
+            if valid_task(data) and points:
+                continue
+            if not points or data["x-phase"] == phase_id:
+                found.append(data)
+        return found
+
+    # ---- 2.2 TASK の範囲 ----
+
+    @staticmethod
+    def scope_documents(task: dict, docs: list[tuple[str, dict, str]]) -> list[str]:
+        """範囲の文書のパスと、その implements、tests[].path（関係するパスの2と3）。"""
+        found = []
+        for value in (task.get("relations") or {}).get("addresses") or []:
+            for _, data, path in docs:
+                if data.get("id") == value.split(":")[0]:
+                    found.append(path)
+                    found += data.get("implements") or []
+                    found += [test["path"] for test in data.get("tests") or []]
+        return found
+
+    def related_paths(self, task: dict, docs: list[tuple[str, dict, str]]) -> list[str]:
+        return list(task.get("changes") or []) + self.scope_documents(task, docs)
+
+    def cannot_hit(self, path: str, own: tuple[str, str], commit: str) -> bool:
+        """何が変わっても当たらないパスか。own は T 自身の文書の、今の版とコミットの版での位置。"""
+        p = strip_slash(path)
+        record_dir = re.match(r"\.spec/extensions/[^/]+/", path) or (
+            re.fullmatch(r"\.spec/extensions/[^/]+", path) and not path.endswith(".yaml") and not (self.root / path).is_file()
+        )
+        return bool(
+            under(p, ".spec/plans")
+            or under(p, ".spec/journal")
+            or record_dir
+            or any(under(p, document) for document in own)
+            or any(under(p, nested) for nested in self.nested[commit])
+        )
+
+    # ---- 2.3 変えたパスの集合 ----
+
+    def changed_paths(self, revision: str | None) -> set[str] | None:
+        """コミットから作業ツリーまでの変えたパス。求められなければ None。"""
+        commit = self.resolve(revision) if revision else None
+        if commit is None:
+            return None
+        if commit not in self.changed_cache:
+            diff = ("--name-only", "-z", "--no-renames", "--no-relative", "--ignore-submodules=none")
+            output = (
+                self.git("diff", "--cached", *diff, commit, "--")
+                + self.git("diff", *diff, "--")
+                + self.git("ls-files", "--others", "--exclude-standard", "--full-name", "-z")
+            )
+            names = {os.fsdecode(name) for name in output.split(b"\0") if name}
+            inside = {name[len(self.prefix) :] for name in names if name.startswith(self.prefix)}
+            self.nested[commit] = self.nested_workspaces(commit)
+            self.changed_cache[commit] = {name for name in inside if not self.excluded(name, commit)}
+        return self.changed_cache[commit]
+
+    def nested_workspaces(self, commit: str) -> set[str]:
+        """コミットの木と作業ツリーの両方で d/.spec/bitz.yaml が通常のファイルである d。"""
+        suffix = "/.spec/bitz.yaml"
+        in_tree = {name[: -len(suffix)] for name, _ in self.tree(commit) if name.endswith(suffix)}
+        in_work = set()
+        for directory, names, files in os.walk(self.root):
+            names[:] = [name for name in names if name != ".git"]
+            setting = Path(directory, "bitz.yaml")
+            if Path(directory).name == ".spec" and "bitz.yaml" in files and not setting.is_symlink():
+                in_work.add(os.path.relpath(Path(directory).parent, self.root))
+        return {d for d in in_tree & in_work if ".spec" not in d.split("/")}
+
+    def excluded(self, name: str, commit: str) -> bool:
+        directories = (".spec/plans", ".spec/journal", *self.nested[commit])
+        return any(under(name, directory) for directory in directories) or bool(re.match(r"\.spec/extensions/[^/]+/", name))
+
+    # ---- 2.4 実の位置 ----
+
+    def real_positions(self, path: str) -> tuple[list[str], bool]:
+        """パスに加える位置（通ったリンクと、たどった先）と、ワークスペースの中で解決できたか。リンクがなければ ([], True)。"""
+        root = os.path.realpath(self.root)
+        rest = [part for part in path.split("/") if part]
+        current, links, outside, followed = root, [], False, 0
+        while rest:
+            part = rest.pop(0)
+            if part == ".":
+                continue
+            if part == "..":
+                current = os.path.dirname(current)
+                continue
+            current = os.path.join(current, part)
+            if os.path.islink(current):
+                followed += 1
+                if under(current, root):
+                    links.append(os.path.relpath(current, root))
+                else:
+                    outside = True
+                if followed > 40:
+                    return links, False
+                target = os.readlink(current)
+                rest = [part for part in target.split("/") if part] + rest
+                current = "/" if target.startswith("/") else os.path.dirname(current)
+        if not followed:
+            return [], True
+        if outside or not under(current, root):
+            return links, False
+        return [*links, os.path.relpath(current, root)], True
+
+    def widen(self, paths: list[str]) -> tuple[list[str], bool]:
+        """各パスに実の位置を加える。解決できないパスがあるかも返す。"""
+        found, unresolved = list(paths), False
+        for path in paths:
+            positions, resolved = self.real_positions(path)
+            found += positions
+            unresolved |= not resolved
+        return found, unresolved
+
+    # ---- 3 記録 ----
+
+    def outdated(self, task: dict, path: str, revision: str) -> bool | None:
+        """コミットの後に、TASK の関係するパスが変わったか。判定できなければ None（08 §2.2、§3）。"""
+        changed = self.changed_paths(revision)
+        if changed is None:
+            return None
+        commit = self.resolve(revision)
+        docs = self.documents_at(commit)
+        before = [(data, name) for kind, data, name in docs if kind == "tasks" and data.get("id") == task["id"]]
+        if len(before) != 1:
+            return None
+        own = (path, before[0][1])
+        related, unresolved = self.widen(self.related_paths(task, self.docs) + self.related_paths(before[0][0], docs))
+        if all(self.cannot_hit(p, own, commit) for p in related):
+            return None
+        hit = any(overlaps(f, p) for f in changed if f not in own for p in related)
+        return None if unresolved and not hit else hit
+
+    def plain_file(self, relative: str) -> Path | None:
+        """途中がシンボリックリンクでないディレクトリで、シンボリックリンクでない通常のファイル。"""
+        current = self.root
+        *directories, name = relative.split("/")
+        for part in directories:
+            current = current / part
+            if current.is_symlink() or not current.is_dir():
+                return None
+        current = current / name
+        return current if current.is_file() and not current.is_symlink() else None
+
+    def record(self, relative: str, schema: str) -> dict | None:
+        """妥当な記録の1〜3（§3）。"""
+        path = self.plain_file(relative)
+        if path is None or path.stat().st_size > 1048576:
+            return None
+        raw = path.read_bytes()
+        if raw.startswith(b"\xef\xbb\xbf"):
+            return None
+        try:
+            value = json.loads(raw.decode("utf-8"), object_pairs_hook=unique_keys)
+        except ValueError:
+            return None
+        return value if isinstance(value, dict) and validators()[schema].is_valid(value) else None
+
+    @staticmethod
+    def sound_verify(value: dict | None, task_id: str, commit: str) -> bool:
+        """verify の記録に加える条件（§3.1）。"""
+        if value is None or value["operation"] != "verify" or value["subjectCommit"] != commit or task_id not in value["argv"]:
+            return False
+        if value["status"] in ("passed", "passed_with_warnings") and value["exitCode"] != 0:
+            return False
+        raw = value["rawResult"]
+        if not isinstance(raw, dict) or raw.get("operation") != "verify" or raw.get("status") != value["status"]:
+            return False
+        revision = raw.get("revision")
+        return isinstance(revision, dict) and set(revision) == {"commit", "dirty"} and revision["commit"] == commit and isinstance(revision["dirty"], bool)
+
+    def quality_record(self, task_id: str, kind: str) -> dict | None:
+        return self.record(f".spec/extensions/bitz-quality/{task_id}/{kind}.json", f"quality-{kind}.schema.json")
+
+    def evidence(self, task: dict, path: str, item: dict) -> str:
+        """証拠の項目の判定（§3.2）。"""
+        source = item["source"]
+        if re.match(r"[A-Za-z][A-Za-z0-9+.-]*:", source) or source.startswith("/") or "\0" in source:
+            return "不足"
+        position = posixpath.normpath(source)
+        file = None if under(position, "..") else self.plain_file(position)
+        if file is None or hashlib.sha256(file.read_bytes()).hexdigest() != item["sha256"]:
+            return "不足"
+        outdated = self.outdated(task, path, item["subjectCommit"])
+        return "判定できない" if outdated is None else "古い" if outdated else "集まっている"
+
+    # ---- 5 条件の評価 ----
+
+    def verify(self, task: dict, path: str) -> str:
+        """TASK の verify（§5.1）。"""
+        directory = f".spec/extensions/bitz-sdd/{task['id']}/observations"
+        fresh, old, broken = [], False, False
+        for name in sorted(os.listdir(self.root / directory)) if (self.root / directory).is_dir() else []:
+            match = VERIFY_FILE.fullmatch(name)
+            if not match:
+                continue
+            value = self.record(f"{directory}/{name}", "core-observation.schema.json")
+            if not self.sound_verify(value, task["id"], match.group(1)):
+                broken = True
+                continue
+            if value["role"] != "current_gate" or value["rawResult"]["revision"]["dirty"]:
+                continue
+            outdated = self.outdated(task, path, match.group(1))
+            if outdated:
+                old = True
+            elif outdated is False:
+                fresh.append(value["status"] in ("passed", "passed_with_warnings"))
+        if False in fresh:
+            return FAILED
+        if fresh:
+            return UNKNOWN if broken else PASSED
+        return STALE if old else UNKNOWN
+
+    def required_evidence(self, task: dict, path: str, plan: dict, review: dict) -> str:
+        """品質計画が求める証拠（§5.2 の (e)）。"""
+        required = {item["evidenceId"] for item in plan["evidencePlan"] if item["priority"] == "required"}
+        if not required:
+            return UNKNOWN
+        results = []
+        for evidence_id in required:
+            judged = [self.evidence(task, path, item) for item in review["collectedEvidence"] if item["evidenceId"] == evidence_id]
+            order = (("集まっている", PASSED), ("古い", STALE), ("判定できない", UNKNOWN))
+            results.append(next((result for name, result in order if name in judged), FAILED))
+        return merge(results)
+
+    def quality(self, task: dict, path: str, *, passed: bool, check: str, lint: str, in_lint: bool) -> str:
+        """TASK の quality（§5.2、§5.3）。lint の中では (a)(b)(g) を passed とみなす（§7）。"""
+        band = task.get("x-risk")
+        if band is None:
+            return UNKNOWN
+        results = [] if in_lint else [check, lint]
+        if band == "Q0":
+            return merge(results)
+        results.append(self.verify(task, path))
+        if band == "Q1":
+            return merge(results)
+        plan, review = self.quality_record(task["id"], "plan"), self.quality_record(task["id"], "review")
+
+        def lower(value: str | None) -> bool:
+            return value is None or BANDS.index(value) < BANDS.index(band)
+
+        ready = plan is not None and plan["planningStatus"] == "proposed" and not lower(plan["risk"]["band"])
+        results.append(PASSED if ready else UNKNOWN)
+        results.append(UNKNOWN if plan is None or review is None else self.required_evidence(task, path, plan, review))
+        if review is None:
+            results.append(UNKNOWN)
+        elif not review["independence"]["independent"]:
+            results.append(FAILED)
+        else:
+            results.append(UNKNOWN if lower(review["riskBand"]) else PASSED)
+        needs_human = (review is not None and review["decision"] in ("not_ready", "unknown")) or not self.base_usable or bool(self.check_changes(task))
+        if not in_lint and needs_human and not passed:
+            results.append(UNKNOWN)
+        return merge(results)
+
+    def condition(self, plan_id: str, plan: dict, phase: dict, item: dict, *, check: str = PASSED, lint: str = PASSED, in_lint: bool = False) -> str:
+        """1つの通過の条件の結果（§5 の表）。"""
+        ((kind, value),) = item.items()
+        if kind == "phase":
+            usable = [data for name, data, _, ok in self.plans if name == value["plan"] and ok]
+            target = [p for p in usable[0]["phases"] if p["id"] == value["phase"]] if len(usable) == 1 else []
+            return UNKNOWN if not target else PASSED if "passed" in target[0] else FAILED
+        if kind == "manual":
+            confirmed = (phase.get("passed") or {}).get("manual") or []
+            return PASSED if any(entry["condition"] == value for entry in confirmed) else UNKNOWN
+        if kind in ("check", "lint", "review"):
+            return {"check": check, "lint": lint, "review": PASSED}[kind]
+        if not self.core:
+            return UNKNOWN
+        if kind == "spec":
+            found = [data for _, data, _ in self.docs if data.get("id") == value["id"]]
+            return UNKNOWN if len(found) != 1 else PASSED if found[0]["status"] == value["status"] else FAILED
+        if kind in ("tasks", "verify") and "ids" in value:
+            results = []
+            for task_id in value["ids"]:
+                found = self.tasks_by_id(task_id)
+                if len(found) != 1:
+                    results.append(UNKNOWN)
+                elif kind == "verify":
+                    results.append(self.verify(*found[0]))
+                else:
+                    results.append(PASSED if found[0][0]["status"] == value["status"] else FAILED)
+            return merge(results)
+        results = [UNKNOWN] * len(self.unbound_tasks(self.docs, plan_id, plan, phase["id"]))
+        for task, path in self.phase_tasks(plan_id, phase["id"]):
+            if kind == "tasks":
+                results.append(PASSED if task["status"] == "done" else FAILED)
+            elif kind == "verify":
+                results.append(self.verify(task, path))
+            else:
+                results.append(self.quality(task, path, passed="passed" in phase, check=check, lint=lint, in_lint=in_lint))
+        return merge(results) if results else UNKNOWN
+
+    # ---- 6 検査の保護 ----
+
+    def protected_paths(self) -> list[str]:
+        """保護するパス（§6.1）。今の版と基準版のどちらかで保護されているもの。"""
+        found = [".spec/bitz.yaml", ".github/workflows/"]
+        for docs in [self.docs] + ([self.documents_at(self.base)] if self.base else []):
+            for kind, data, _ in docs:
+                if kind in ("requirements", "technical") and data.get("status") == "approved":
+                    found += [test["path"] for test in data.get("tests") or []]
+        settings = []
+        if (self.root / CONFIG).is_file():
+            settings.append((self.root / CONFIG).read_bytes())
+        if self.base:
+            settings += [self.blob(blob) for _, blob in self.tree(self.base, CONFIG)]
+        for raw in settings:
+            try:
+                config = load_yaml(raw.decode("utf-8"))
+            except UnicodeDecodeError:
+                continue
+            if isinstance(config, dict) and validators()["config.schema.json"].is_valid(config):
+                found += (config.get("protectedChecks") or {}).get("paths") or []
+        return self.widen(found)[0]
+
+    def is_protected(self, name: str) -> bool:
+        direct = re.fullmatch(r"\.spec/extensions/[^/]+\.yaml", name) or name in (".spec", ".spec/extensions")
+        return bool(direct) or any(overlaps(name, path) for path in self.protected)
+
+    def check_changes(self, task: dict) -> list[str]:
+        """TASK に当たる検査の変更（§6.2）。範囲は、今の版と基準版の両方で見る。"""
+        changed = self.changed_paths(self.base)
+        if not changed:
+            return []
+        scope = self.related_paths(task, self.docs)
+        docs = self.documents_at(self.base)
+        before = [data for kind, data, _ in docs if kind == "tasks" and data.get("id") == task["id"]]
+        if len(before) == 1:
+            scope += self.related_paths(before[0], docs)
+        scope = self.widen(scope)[0]
+        return [name for name in sorted(changed) if self.is_protected(name) and any(overlaps(name, path) for path in scope)]
+
+    def exit_changed(self, plan_id: str, plan: dict, phase: dict) -> bool | None:
+        """exit の変更（§6.2 の1〜3）。判定できなければ None。"""
+        current = current_phase(plan)
+        if "passed" not in phase and phase["id"] != current:
+            return False
+        if not self.base_usable:
+            return None
+        if self.base is None:
+            return False
+        before = self.base_plan(plan_id)
+        if before is not None:
+            # 1. 同じ段階の exit が変わった
+            if any(old["id"] == phase["id"] and old["exit"] != phase["exit"] for old in before["phases"]):
+                return True
+            # 2. 段階が消えた
+            gone = {old["id"] for old in before["phases"]} - {new["id"] for new in plan["phases"]}
+            if gone and phase["id"] == (current or plan["phases"][-1]["id"]):
+                return True
+        if not self.core:
+            return None
+        # 3. TASK に当たる exit が変わった
+        tasks = [task for task, _ in self.phase_tasks(plan_id, phase["id"])] + self.unbound_tasks(self.docs, plan_id, plan, phase["id"])
+        return any(self.moved_from_other_exit(task, plan_id, phase) for task in tasks)
+
+    def moved_from_other_exit(self, task: dict, plan_id: str, phase: dict) -> bool:
+        before = [data for kind, data, _ in self.documents_at(self.base) if kind == "tasks" and data.get("id") == task["id"]]
+        if len(before) != 1:
+            return False
+        old_plan, old_phase = before[0].get("x-plan"), before[0].get("x-phase")
+        if not isinstance(old_plan, str) or not isinstance(old_phase, str) or (old_plan, old_phase) == (plan_id, phase["id"]):
+            return False
+        source = self.base_plan(old_plan)
+        return source is not None and any(old["id"] == old_phase and old["exit"] != phase["exit"] for old in source["phases"])
+
+    # ---- 4 段階 ----
+
+    def needs_confirmation(self, plan_id: str, plan: dict, phase: dict) -> bool:
+        """条件の変更の確認に当たるか（§4.1）。"""
+        changed = self.exit_changed(plan_id, plan, phase)
+        if "passed" in phase or changed is False:
+            return False
+        if changed is None or not self.core:
+            return True
+        # Q0 と Q1 だけの段階の例外
+        before, docs = self.base_plan(plan_id), self.documents_at(self.base)
+
+        def members(version: list, source: dict, phase_id: str) -> set[str]:
+            bound = [d for kind, d, _ in version if kind == "tasks" and valid_task(d) and d.get("x-plan") == plan_id and d.get("x-phase") == phase_id]
+            return {d.get("id") for d in bound + self.unbound_tasks(version, plan_id, source, phase_id)}
+
+        ids = members(self.docs, plan, phase["id"])
+        if before is not None:
+            ids |= members(docs, before, phase["id"])
+            for phase_id in {old["id"] for old in before["phases"]} - {new["id"] for new in plan["phases"]}:
+                ids |= members(docs, before, phase_id)
+        risks = [data.get("x-risk") for version in (self.docs, docs) for kind, data, _ in version if kind == "tasks" and data.get("id") in ids]
+        return not ids or any(risk not in ("Q0", "Q1") for risk in risks)
+
+    # ---- 7 lint の規則 ----
+
+    def lint_rules(self) -> set[tuple[str, str]]:
+        """PLAN-REGRESSION と PLAN-CHECK-CHANGED の (コード, パス)。"""
+        found = set()
+        for plan_id, plan, path, usable in self.plans:
+            if not usable or plan["status"] != "active":
+                continue
+            for phase in plan["phases"]:
+                if "passed" in phase:
+                    judged = [item for item in phase["exit"] if next(iter(item)) in ("tasks", "spec", "verify", "quality", "phase")]
+                    if any(self.condition(plan_id, plan, phase, item, in_lint=True) in (FAILED, STALE) for item in judged):
+                        found.add(("PLAN-REGRESSION", path))
+                if "passed" in phase or phase["id"] == current_phase(plan):
+                    changed = any(self.check_changes(task) for task, _ in self.phase_tasks(plan_id, phase["id"]))
+                    if changed or self.exit_changed(plan_id, plan, phase):
+                        found.add(("PLAN-CHECK-CHANGED", path))
+        return found
+
+    # ---- 8 結果 ----
+
+    def display(self, task: dict) -> str:
+        """TASK の表示（§8.3）。"""
+        if task["status"] != "open":
+            return {"done": "完了", "cancelled": "取りやめ"}[task["status"]]
+        path = self.root / f".spec/journal/{task['id']}.md"
+        state = None
+        if path.is_file() and not path.read_bytes().startswith(b"\xef\xbb\xbf"):
+            for section in re.split(r"(?m)^ {0,3}##[ \t]", path.read_text(encoding="utf-8"))[1:]:
+                match = re.search(r"(?m)^- 状態[:：][ \t]?(.*)$", section)
+                if match and match.group(1).strip() in ("進行中", "停止", "完了待ち", "訂正"):
+                    state = match.group(1).strip()
+        return "未着手" if state in (None, "訂正") else state
+
+    def next_tasks(self, plan_id: str, plan: dict) -> list[dict]:
+        """着手できる TASK（§8.2）。"""
+        current = current_phase(plan)
+        if plan["status"] != "active" or current is None:
+            return []
+        found = []
+        for task, path in self.phase_tasks(plan_id, current):
+            required = [self.tasks_by_id(v) for v in (task.get("relations") or {}).get("requires") or [] if TASK_ID.fullmatch(v)]
+            if task["status"] == "open" and all(len(docs) == 1 and docs[0][0]["status"] == "done" for docs in required):
+                found.append({"id": task["id"], "path": path})
+        return found
+
+    def review(self, plan_id: str, phase_id: str) -> list[dict]:
+        found = []
+        for task, _ in self.phase_tasks(plan_id, phase_id):
+            value = self.quality_record(task["id"], "review")
+            unresolved = sum(not finding["resolved"] for finding in value["findings"]) if value else 0
+            found.append({"task": task["id"], "decision": value["decision"] if value else None, "unresolvedFindings": unresolved})
+        return found
+
+    def phase_result(self, plan_id: str, plan: dict, phase: dict, *, check: str, lint: str) -> dict:
+        """段階の結果（§8.1.1）。reasons は契約でないので持たない。"""
+        conditions = []
+        for item in phase["exit"]:
+            kind = next(iter(item))
+            entry = {"kind": kind, "blocking": kind != "review", "result": self.condition(plan_id, plan, phase, item, check=check, lint=lint)}
+            if kind == "review":
+                entry["review"] = self.review(plan_id, phase["id"])
+            conditions.append(entry)
+        tasks = self.phase_tasks(plan_id, phase["id"])
+        met = all(entry["result"] == PASSED for entry in conditions if entry["blocking"])
+        return {
+            "id": phase["id"],
+            "title": phase["title"],
+            "passed": "passed" in phase,
+            "passable": met and not self.needs_confirmation(plan_id, plan, phase),
+            "tasks": [{"id": task["id"], "path": path, "status": task["status"], "display": self.display(task)} for task, path in tasks],
+            "conditions": conditions,
+            "checkChanges": [{"task": task["id"], "path": name} for task, _ in tasks for name in self.check_changes(task)] if self.base_usable else None,
+            "exitChanged": self.exit_changed(plan_id, plan, phase),
+        }
+
+
+def current_phase(plan: dict) -> str | None:
+    """今の段階（08 §4）。"""
+    return next((phase["id"] for phase in plan["phases"] if "passed" not in phase), None)
+
+
+# ---- fixture との突き合わせ ----
+
+
+def applies(expected: dict) -> bool:
+    """この計算で確かめる fixture か。Core を呼ぶ前に止まる error は評価が行われないので、確かめない。"""
+    result = expected.get("result")
+    if not isinstance(result, dict) or result.get("operation") not in OPERATIONS:
+        return False
+    return not {d["code"] for d in result["diagnostics"]} & STOPPED
+
+
+def option(args: list[str], name: str) -> str | None:
+    return args[args.index(name) + 1] if name in args else None
+
+
+def workspace_root(work: Path, manifest: dict) -> Path:
+    root = work / manifest.get("workspace", ".") / (option(manifest["args"], "--workspace") or ".")
+    root = Path(os.path.normpath(root))
+    while not (root / ".spec/bitz.yaml").exists() and root != work:
+        root = root.parent
+    return root
+
+
+def compute(work: Path, manifest: dict, expected: dict) -> dict:
+    """準備した作業ツリーを評価する。期待値から読むのは、診断（Core、基準版、lint: clean の結果）だけ。"""
+    diagnostics = expected["result"]["diagnostics"]
+    codes = {d["code"] for d in diagnostics}
+    core, base_usable = "EXT-CORE-CHECK-FAILED" not in codes, "EXT-BASE-UNAVAILABLE" not in codes
+    evaluation = Evaluation(workspace_root(work, manifest), base=option(manifest["args"], "--base"), core=core, base_usable=base_usable)
+    computed: dict = {"rules": sorted(evaluation.lint_rules())}
+    if expected["result"]["operation"] == "lint":
+        return computed
+    plan_id = manifest["args"][2]
+    files = [entry for entry in evaluation.plans if entry[0] == plan_id]
+    if len(files) != 1 or not files[0][3]:
+        return computed | {"status": "error", "plan": None, "currentPhase": None, "nextTasks": [], "phases": []}
+    _, plan, path, _ = files[0]
+    # --base を解決できないと、Core の check は JSON を返さない（01 §9、08 §5 の check）。
+    check = PASSED if core else UNKNOWN if not base_usable else FAILED
+    lint = FAILED if any(d["severity"] == "error" for d in diagnostics) else PASSED
+    return computed | {
+        "status": "passed",
+        "plan": {"id": plan_id, "path": path, "status": plan["status"]},
+        "currentPhase": current_phase(plan),
+        "nextTasks": evaluation.next_tasks(plan_id, plan),
+        "phases": [evaluation.phase_result(plan_id, plan, phase, check=check, lint=lint) for phase in plan["phases"]],
+    }
+
+
+def compare(computed: dict, expected: dict) -> list[str]:
+    """計算と期待値の違い。"""
+    result = expected["result"]
+    wanted = {"rules": sorted((d["code"], d["path"]) for d in result["diagnostics"] if d["code"] in RULES), **result}
+    problems = []
+    for key, value in computed.items():
+        if key == "phases" and key in wanted and len(value) == len(wanted[key]):
+            for got, want in zip(value, wanted[key], strict=True):
+                problems += [f"段階 {got['id']} の {name}: 計算 {got[name]!r}、期待値 {want.get(name)!r}" for name in got if got[name] != want.get(name)]
+        elif (key != "phases" or key in wanted) and value != wanted.get(key):
+            problems.append(f"{key}: 計算 {value!r}、期待値 {wanted.get(key)!r}")
+    return problems
+
+
+def check_fixture(directory: Path, manifest: dict, expected: dict) -> list[str]:
+    """fixture を一時ディレクトリに準備し、期待値を計算と突き合わせる。確かめない fixture なら空を返す。"""
+    if not applies(expected):
+        return []
+    import run_fixtures
+
+    tmp = Path(tempfile.mkdtemp(prefix="bitz-sdd-reference-"))
+    try:
+        return compare(compute(run_fixtures.prepare(directory, manifest, tmp), manifest, expected), expected)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def main(argv: list[str] | None = None) -> int:
+    import run_fixtures
+
+    parser = argparse.ArgumentParser(description="plan status、plan next、lint の fixture の期待値を、独立の計算と突き合わせる（spec/03 §5.1）")
+    parser.add_argument("--only", action="append", default=[], help="指定した fixture だけを確かめる（複数回指定できる）")
+    options = parser.parse_args(argv)
+    checked = failures = 0
+    for fixture_id in options.only or run_fixtures.list_fixture_ids():
+        directory = run_fixtures.FIXTURES / fixture_id
+        manifest, expected = run_fixtures.load_fixture(directory)
+        checked += applies(expected)
+        problems = check_fixture(directory, manifest, expected)
+        failures += bool(problems)
+        for problem in problems:
+            print(f"{fixture_id}: {problem}")
+    print(f"{checked} 件を突き合わせ、{failures} 件が食い違った")
+    return 1 if failures else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
