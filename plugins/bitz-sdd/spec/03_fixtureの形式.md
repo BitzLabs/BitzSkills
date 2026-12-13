@@ -176,7 +176,7 @@ CLI と Core を呼び出さずに、次を確かめる。1件でも当たれば
 
 1. 各 fixture が §1〜§4 の形に合う（ID とディレクトリ名、必須のキー、`overlay` のディレクトリがある、`git: false` で `commitDate` を使っていない、
    `args` に `--now` がない、`result` に `diagnostics[].message` と `phases[].conditions[].reasons` を補ったもの（空の文字列と空の配列）がスキーマに合う、
-   `{{commit:N}}` の N が §2 の条件に合う、`files` が §4.1 の形に合い、`result.written[]` の各パスの前に、すべてに共通の1つの接頭辞（空か、ワークスペースのルートの
+   `{{commit:N}}` の N が §2 の条件に合う（スキーマには、`{{commit:N}}` を `0` を40個並べた仮の値に置き換えてから当てる）、`files` が §4.1 の形に合い、`result.written[]` の各パスの前に、すべてに共通の1つの接頭辞（空か、ワークスペースのルートの
    `<ディレクトリ>/`）を付けたものが `files` にあり、`change` が、`created` には `created`、`appended` には `modified` で対応する、終了コードが4でない `journal add` の `args` に `--at` がある）。
 2. `covers` の各コードが、`schemas/lint-result.schema.json` の診断コードの一覧にある。
 3. 診断コードの一覧の各コードについて、そのコードを `covers` に持ち、かつ `result.diagnostics` にそのコードが現れる fixture が1件以上ある（陽性の例）。
@@ -214,6 +214,6 @@ CLI と Core を呼び出さずに、次を確かめる。1件でも当たれば
   インデックスを変える場合を検出する。正しい結果は一致とする。
 - 書くコマンド: `files` の過不足、`created` と `modified` の取り違え、中身の1バイトの違い、余分なディレクトリ、記録のキーの値、順、整形の違いを、それぞれ検出する。
 - 監査: §5 の1〜6のそれぞれの誤りを、1件ずつ検出する。
-- fixture で作れない規則は、実装の単体試験で確かめる。偽の Core を使う `record verify` の使えない結果（09_write_commands §3.4 の1〜4）と `sha256`、書く途中の失敗と戻し、追記の競合、
+- fixture で作れない規則は、実装の単体試験で確かめる。偽の Core を使う `record verify` の使えない結果（09_write_commands §3.4 の1、2、4と、3のうち `status` と終了コードの不一致）と `sha256`、書く途中の失敗と戻し、追記の競合、
   `--at` を省いたときの日時。
 - 独立の計算: 規則を1か所ずつ壊した計算が、どれも1件以上の fixture の期待値と食い違う（fixture が、その規則を見分けられる）。
