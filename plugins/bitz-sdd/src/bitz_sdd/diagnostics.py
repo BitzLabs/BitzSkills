@@ -6,7 +6,7 @@ from dataclasses import dataclass
 
 from bitz_sdd.schemas import Schemas
 
-STATUS_EXIT = {"passed": 0, "passed_with_warnings": 0, "failed": 1, "error": 3}
+STATUS_EXIT = {"passed": 0, "passed_with_warnings": 0, "ready": 0, "failed": 1, "error": 3}
 
 
 @dataclass(frozen=True)

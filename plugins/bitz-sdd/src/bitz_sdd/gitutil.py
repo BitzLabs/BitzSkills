@@ -62,6 +62,21 @@ def run_git_with_messages(cwd: Path, *args: str, stdin: bytes | None = None) -> 
     return result.stdout, messages
 
 
+def start_git(cwd: Path, *args: str) -> subprocess.Popen[bytes]:
+    """標準入力と標準出力でやり取りを続ける Git を起動する。標準エラー出力は捨てる（溜まって止まらないように）。"""
+    try:
+        return subprocess.Popen(
+            ["git", *args],
+            cwd=cwd,
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            env={**os.environ, **NO_FETCH_ENVIRONMENT},
+        )
+    except OSError as error:
+        raise GitFailed(f"Git を起動できない: {error}") from error
+
+
 def toplevel(cwd: Path) -> Path | None:
     """cwd を含む Git のリポジトリのルート。リポジトリの外か、Git を起動できなければ None。"""
     try:

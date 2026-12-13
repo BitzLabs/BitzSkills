@@ -42,6 +42,10 @@ class WheelContainsSchemas(unittest.TestCase):
         self.assertEqual(len(found), 1, found)
         return found[0]
 
+    def test_list_of_schemas(self) -> None:
+        """実装が読むスキーマの一覧が、置き場のファイルと過不足なく一致する。"""
+        self.assertEqual(sorted(SCHEMA_FILES), sorted(path.name for path in SCHEMA_DIR.glob("*.json")))
+
     def check_wheel(self, wheel: Path) -> None:
         expected = {f"bitz_sdd/schemas/{name}": SCHEMA_DIR / name for name in SCHEMA_FILES}
         expected |= {f"bitz_sdd/quality_schemas/{name}": QUALITY_SCHEMA_DIR / name for name in QUALITY_FILES}

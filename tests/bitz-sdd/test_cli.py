@@ -20,6 +20,11 @@ from sddtestlib import TempWorkspace, codes, lint_json, make_fake_core, note_tex
 SCHEMAS = Schemas.load()
 
 
+PASS = ["plan", "pass", "PLAN-001", "P1"]
+COMMIT = "a" * 40
+RECORD = [*PASS, "--by", "hide", "--commit", COMMIT]
+
+
 class Arguments(unittest.TestCase):
     ERRORS = {
         "コマンドなし": [],
@@ -56,7 +61,34 @@ class Arguments(unittest.TestCase):
         "lint に --overdue": ["lint", "--overdue"],
         "--overdue の2回の指定": ["report", "--overdue", "--overdue"],
         "plan だけ": ["plan"],
-        "plan の未知のコマンド": ["plan", "pass", "PLAN-001"],
+        "plan の未知のコマンド": ["plan", "record", "PLAN-001"],
+        "plan pass の段階の ID がない": ["plan", "pass", "PLAN-001"],
+        "plan pass の逆の順": ["plan", "pass", "P1", "PLAN-001"],
+        "plan pass の余分な引数": ["plan", "pass", "PLAN-001", "P1", "P2"],
+        "plan pass の段階の ID の形": ["plan", "pass", "PLAN-001", "P01"],
+        "plan pass に --base": ["plan", "pass", "PLAN-001", "P1", "--base", "HEAD"],
+        "--by のない --commit": [*PASS, "--commit", COMMIT],
+        "--by のない --confirm": [*PASS, "--confirm", "1=a"],
+        "--by のない --at": [*PASS, "--at", "2026-12-13"],
+        "--commit のない --by": [*PASS, "--by", "hide"],
+        "--commit の省略": [*PASS, "--by", "hide", "--commit", "HEAD"],
+        "--commit の大文字": [*PASS, "--by", "hide", "--commit", "A" * 40],
+        "--commit の末尾の改行": [*PASS, "--by", "hide", "--commit", COMMIT + "\n"],
+        "--confirm の番号なし": [*RECORD, "--confirm", "a"],
+        "--confirm の0": [*RECORD, "--confirm", "0=a"],
+        "--confirm の7桁": [*RECORD, "--confirm", "1000000=a"],
+        "--confirm の空の文": [*RECORD, "--confirm", "1= "],
+        "--confirm の改行": [*RECORD, "--confirm", "1=a\nb"],
+        "--confirm の同じ番号": [*RECORD, "--confirm", "1=a", "--confirm", "1=b"],
+        "--confirm の UTF-8 で表せない文字": [*RECORD, "--confirm", "1=\udc80"],
+        "--by の制御文字": [*PASS, "--by", "a\x7fb", "--commit", COMMIT],
+        "--by が空白": [*PASS, "--by", "\u3000", "--commit", COMMIT],
+        "--at の実在しない日": [*RECORD, "--at", "2026-02-29"],
+        "--at の日時": [*RECORD, "--at", "2026-12-13T10:00Z"],
+        "record verify の対象がない": ["record", "verify"],
+        "record verify の --plan と TASK": ["record", "verify", "TASK-001", "--plan", "PLAN-001"],
+        "record verify の --plan の形": ["record", "verify", "--plan", "PLAN-1"],
+        "record verify の --plan の値の欠け": ["record", "verify", "--plan", "--timeout", "1"],
         "plan のコマンドより前のオプション": ["plan", "--format", "json", "status", "PLAN-001"],
         "PLAN の ID がない": ["plan", "status"],
         "PLAN の ID が2つ": ["plan", "next", "PLAN-001", "PLAN-001"],
@@ -113,6 +145,18 @@ class Arguments(unittest.TestCase):
         parsed = cli.parse_arguments(["record", "verify", "TASK-002", "--timeout", "3600", "TASK-001"])
         self.assertEqual((parsed.task_ids, parsed.options), (["TASK-002", "TASK-001"], {"--timeout": "3600"}))
 
+    def test_plan_pass(self) -> None:
+        """--by と --confirm の値は、-- で始まっていても値とし、最初の = より後の全部を文とする（10_plan_pass §1）。"""
+        self.assertEqual(cli.parse_arguments(PASS).options, {})
+        parsed = cli.parse_arguments(
+            ["plan", "pass", "--confirm", "2=--at", "--by", "--commit", "PLAN-001", "--commit", "b" * 64, "P10", "--confirm", "999999= a=b　"]
+        )
+        self.assertEqual((parsed.write_command, parsed.plan_id, parsed.phase_id), (cli.PLAN_PASS, "PLAN-001", "P10"))
+        self.assertEqual((parsed.options["--by"], parsed.options["--commit"]), ("--commit", "b" * 64))
+        self.assertEqual(parsed.confirms, {2: "--at", 999999: "a=b"})
+        self.assertEqual(cli.parse_arguments([*RECORD, "--at", "2028-02-29"]).options["--at"], "2028-02-29")
+        self.assertEqual(cli.parse_arguments(["record", "verify", "--plan", "PLAN-001"]).plan_id, "PLAN-001")
+
     def test_help_names_every_option(self) -> None:
         for command in cli.WRITE_COMMANDS:
             self.assertIn(f"bitz-sdd {' '.join(command)}", cli.USAGE)
@@ -130,7 +174,7 @@ class Arguments(unittest.TestCase):
     def test_version(self) -> None:
         out = io.StringIO()
         self.assertEqual(cli.run(["--version"], stdout=out, stderr=io.StringIO()), 0)
-        self.assertEqual(out.getvalue(), "bitz-sdd 0.8.0\n")
+        self.assertEqual(out.getvalue(), "bitz-sdd 0.9.0\n")
 
 
 class CoreInvocation(unittest.TestCase):
@@ -156,7 +200,7 @@ class CoreInvocation(unittest.TestCase):
         self.assertEqual(
             [call["argv"] for call in calls],
             [
-                [";echo", "doctor", "--plugin", "bitz-sdd", "--plugin-version", "0.8.0", "--require-core-api", "^1.0", "--format", "json"],
+                [";echo", "doctor", "--plugin", "bitz-sdd", "--plugin-version", "0.9.0", "--require-core-api", "^1.0", "--format", "json"],
                 [";echo", "check", "--full", "--format", "json", "--base", "HEAD"],
             ],
         )

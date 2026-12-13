@@ -5,6 +5,8 @@
 
 from __future__ import annotations
 
+import stat
+import subprocess
 import unicodedata
 from collections.abc import Iterator
 from dataclasses import dataclass
@@ -88,3 +90,116 @@ def read_blobs(root: Path, objects: list[str]) -> dict[str, bytes]:
         result[oid] = output[start : start + size]
         position = start + size + 1
     return result
+
+
+@dataclass(frozen=True)
+class TreeItem:
+    """木の直下の項目1つ。"""
+
+    name: str
+    mode: int
+    object_id: str
+
+    @property
+    def is_tree(self) -> bool:
+        return stat.S_ISDIR(self.mode)
+
+    @property
+    def is_file(self) -> bool:
+        """通常のファイルか（シンボリックリンクとサブモジュールは除く）。"""
+        return stat.S_ISREG(self.mode)
+
+
+class ObjectReader:
+    """オブジェクトを、1つの `git cat-file --batch` を動かしたまま順に読む。コミットが多くても、Git の起動は1回で済む。
+
+    with で使う。木は、同じものを何度も読むので控える。
+    """
+
+    def __init__(self, root: Path):
+        self._root = root
+        self._process: subprocess.Popen[bytes] | None = None
+        self._trees: dict[str, tuple[TreeItem, ...]] = {}
+        self._commit_trees: dict[str, str] = {}
+
+    def __enter__(self) -> ObjectReader:
+        return self
+
+    def __exit__(self, *_: object) -> None:
+        process, self._process = self._process, None
+        if process is not None:
+            process.kill()
+            process.communicate()
+
+    def _start(self) -> subprocess.Popen[bytes]:
+        if self._process is None:
+            self._process = gitutil.start_git(self._root, "cat-file", "--batch")
+        return self._process
+
+    def find(self, object_id: str) -> tuple[bytes, bytes] | None:
+        """オブジェクトの種類と内容。なければ None。"""
+        process = self._start()
+        assert process.stdin is not None and process.stdout is not None
+        try:
+            process.stdin.write(object_id.encode("ascii") + b"\n")
+            process.stdin.flush()
+            header = process.stdout.readline().split()
+            if len(header) == 2 and header[1] == b"missing":
+                return None
+            if len(header) != 3 or not header[2].isdigit():
+                raise gitutil.GitFailed(f"オブジェクトを取り出せない: {object_id}")
+            data = process.stdout.read(int(header[2]) + 1)
+        except OSError as error:
+            raise gitutil.GitFailed(f"オブジェクトを取り出せない: {object_id}: {error}") from error
+        if len(data) != int(header[2]) + 1:
+            raise gitutil.GitFailed(f"オブジェクトの内容が途中で切れている: {object_id}")
+        # 省略した ID として別のオブジェクトに解決された場合（SHA-256 のリポジトリでの40桁など）は、ないものとする
+        return (header[1], data[:-1]) if header[0] == object_id.encode("ascii") else None
+
+    def read(self, object_id: str, kind: bytes) -> bytes:
+        found = self.find(object_id)
+        if found is None or found[0] != kind:
+            raise gitutil.GitFailed(f"オブジェクトを取り出せない: {object_id}")
+        return found[1]
+
+    def is_commit(self, object_id: str) -> bool:
+        found = self.find(object_id)
+        return found is not None and found[0] == b"commit"
+
+    def items(self, tree: str) -> tuple[TreeItem, ...]:
+        """木の直下の項目。"""
+        if tree not in self._trees:
+            data = self.read(tree, b"tree")
+            size = len(tree) // 2  # ID のバイト数
+            items: list[TreeItem] = []
+            position = 0
+            while position < len(data):
+                space, end = data.index(b" ", position), data.index(b"\0", position)
+                mode, name = int(data[position:space], 8), data[space + 1 : end].decode("utf-8", "surrogateescape")
+                position = end + 1 + size
+                items.append(TreeItem(name, mode, data[end + 1 : position].hex()))
+            self._trees[tree] = tuple(items)
+        return self._trees[tree]
+
+    def entry(self, commit: str, path: tuple[str, ...]) -> TreeItem | None:
+        """コミットの木の、リポジトリのルートからの位置にある項目。なければ None。"""
+        if commit not in self._commit_trees:
+            first = self.read(commit, b"commit").split(b"\n", 1)[0].split(b" ")
+            if len(first) != 2 or first[0] != b"tree":
+                raise gitutil.GitFailed(f"コミットの木が分からない: {commit}")
+            self._commit_trees[commit] = first[1].decode("ascii")
+        item = TreeItem("", stat.S_IFDIR, self._commit_trees[commit])
+        for name in path:
+            found = next((child for child in self.items(item.object_id) if child.name == name), None) if item.is_tree else None
+            if found is None:
+                return None
+            item = found
+        return item
+
+    def files(self, tree: str, prefix: str = "") -> Iterator[tuple[str, str]]:
+        """木の下の通常のファイルの、相対パスとオブジェクトの ID（再帰）。"""
+        for item in self.items(tree):
+            if item.is_tree:
+                yield from self.files(item.object_id, f"{prefix}{item.name}/")
+            elif item.is_file:
+                yield prefix + item.name, item.object_id

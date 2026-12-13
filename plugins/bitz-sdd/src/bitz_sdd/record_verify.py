@@ -1,41 +1,40 @@
-"""`bitz-sdd record verify`（spec/09_write_commands.md §3）。Core の verify を実行し、結果を verify の記録として書く。"""
+"""`bitz-sdd record verify`（spec/09_write_commands.md §3、spec/10_plan_pass.md §9）。Core の verify を実行し、結果を verify の記録として書く。"""
 
 from __future__ import annotations
 
 import hashlib
 import json
-import os
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 from bitz_sdd import core, gitutil, writer
+from bitz_sdd.config import ExtensionConfig
 from bitz_sdd.coredocs import CoreDocument, scan_core_documents
 from bitz_sdd.coreversion import CoreVersion
 from bitz_sdd.diagnostics import Collector
 from bitz_sdd.gittree import TreePaths
+from bitz_sdd.journal import JournalScan
+from bitz_sdd.plan_eval import (
+    FAILED,
+    PASSED,
+    QUALITY_CONDITION,
+    VERIFY_CONDITION,
+    EvaluationContext,
+    Evaluator,
+    current_phase,
+)
+from bitz_sdd.plans import scan_plans, target_plan
 from bitz_sdd.records import RecordInvalid, RecordReader, parse_json_object, parse_json_record
 from bitz_sdd.schemas import Schemas
-from bitz_sdd.task_rules import changes_of
+from bitz_sdd.task_rules import X_RISK, changes_of, extension_is_valid
 from bitz_sdd.workspace import open_workspace
+from bitz_sdd.worktree import changed_paths, head_commit, is_clean, shown
 from bitz_sdd.write_result import ERROR, WriteResult, find_tasks, make_result, refuse
 from bitz_sdd.writer import Target, WriteRefused
 
 OPERATION = "record-verify"
-PASSED = "passed"
-FAILED = "failed"
-STATUS_COMMAND = (
-    "--no-optional-locks",
-    *gitutil.SHOW_UNTRACKED,
-    "status",
-    "--porcelain=v1",
-    "-z",
-    "--untracked-files=all",
-    "--ignore-submodules=none",
-)
-RENAMED = b"RC"  # 続く項目に元のパスを持つ変更の種類
-SHOWN_PATHS = 5  # message に書くパスの数の上限
 
 
 class ResultUnusable(Exception):
@@ -54,42 +53,15 @@ class Record:
         return "/".join(self.position)
 
 
-def changed_paths(root: Path) -> list[str]:
-    """リポジトリの全体の、変更のあるパス（§3.2。リポジトリのルートからの相対）。Git が失敗すれば gitutil.GitFailed。"""
-    output, messages = gitutil.run_git_with_messages(root, *STATUS_COMMAND)
-    if messages:
-        # 読めないディレクトリがあると、Git は警告だけを出して正常に終わり、中のファイルが一覧から抜ける
-        raise gitutil.GitFailed(messages)
-    fields = iter(output.split(b"\0"))
-    paths: list[str] = []
-    for field in fields:
-        if not field:
-            continue
-        paths.append(os.fsdecode(field[3:]))
-        if any(kind in RENAMED for kind in field[:2]):
-            next(fields, None)
-    return paths
-
-
-def shown(paths: Sequence[str]) -> str:
-    rest = f"、ほか {len(paths) - SHOWN_PATHS} 件" if len(paths) > SHOWN_PATHS else ""
-    return "、".join(paths[:SHOWN_PATHS]) + rest
-
-
-def head_commit(root: Path, schemas: Schemas) -> str:
-    """対象のコミット（§3.1 の2）。決まらなければ gitutil.GitFailed。"""
-    gitutil.require_repository(root)
-    commit = gitutil.resolve_commit(root, "HEAD")
-    if commit is None:
-        raise gitutil.GitFailed("HEAD のコミットを解決できない")
-    if not schemas.record_commit_re.fullmatch(commit):
-        raise gitutil.GitFailed(f"HEAD のコミットの ID が、記録の形（SHA-1 の40桁）でない: {commit}")
-    return commit
-
-
 def run_record_verify(
-    start: Path, task_ids: Sequence[str], timeout: str | None, schemas: Schemas, environment: Mapping[str, str]
+    start: Path,
+    task_ids: Sequence[str],
+    timeout: str | None,
+    schemas: Schemas,
+    environment: Mapping[str, str],
+    plan_id: str | None = None,
 ) -> WriteResult:
+    """plan_id があれば、task_ids の代わりに、その PLAN の今の段階から対象の TASK を選ぶ（10_plan_pass §9）。"""
     collector = Collector(schemas)
     failure: dict[str, Any] = {"commit": None, "records": []}
 
@@ -107,26 +79,28 @@ def run_record_verify(
 
     # 2. 対象のコミット
     try:
-        commit = head_commit(root, schemas)
+        commit = head_commit(root, schemas.record_commit_re)
     except gitutil.GitFailed as error:
         collector.add("EXT-GIT-UNAVAILABLE", None, f"対象のコミットを決められない: {gitutil.summary(str(error))}")
         return stop()
 
     # 3. 対象の TASK（ID の順）
     version = CoreVersion(scan_core_documents(root))
-    ordered = sorted(task_ids)
-    tasks = find_tasks(version, ordered, collector)
-    if len(tasks) != len(ordered):
-        return stop()
+    if plan_id is not None:
+        selected = select_tasks(root, schemas, version, plan_id, collector)
+        if selected is None:
+            return stop()
+        if not selected:
+            return make_result(OPERATION, PASSED, collector, {"commit": commit, "records": []})
+        tasks = selected
+    else:
+        ordered = sorted(task_ids)
+        tasks = find_tasks(version, ordered, collector)
+        if len(tasks) != len(ordered):
+            return stop()
 
     # 4. 作業ツリー
-    try:
-        changed = changed_paths(root)
-    except gitutil.GitFailed as error:
-        collector.add("EXT-GIT-UNAVAILABLE", None, f"作業ツリーの状態を読めない: {gitutil.summary(str(error))}")
-        return stop()
-    if changed:
-        collector.add("EXT-TREE-DIRTY", None, f"作業ツリーに変更がある。コミットしてから実行する: {shown(changed)}")
+    if not is_clean(root, collector):
         return stop()
 
     # 5. 記録を書けるか
@@ -171,6 +145,46 @@ def run_record_verify(
         for record in records
     ]
     return make_result(OPERATION, status, collector, {"commit": commit, "records": rows}, targets)
+
+
+def select_tasks(
+    root: Path, schemas: Schemas, version: CoreVersion, plan_id: str, collector: Collector
+) -> list[CoreDocument] | None:
+    """PLAN の今の段階で、新しい通過の記録が足りない TASK（10_plan_pass §9。ID の順）。決まらなければ、診断を加えて None を返す。"""
+    plans = scan_plans(root, schemas)
+    plan = target_plan(plans, plan_id, collector)
+    if plan is None:
+        return None
+    phase = current_phase(plan)
+    if phase is None:
+        return []
+    # Core の check と lint を待たないので、verify の評価に使うものだけを渡す
+    evaluator = Evaluator(
+        EvaluationContext(
+            schemas=schemas,
+            root=root,
+            config=ExtensionConfig(schemas.config_defaults),
+            plans=plans,
+            journals=JournalScan(),
+            core_documents=version.documents,
+            valid_tasks={task.path for task in version.tasks if extension_is_valid(schemas, task.frontmatter)},
+            snapshot=None,
+            check=None,
+        )
+    )
+    members = evaluator.phase_tasks(plan, phase)
+    identifiers = set(evaluator.condition_tasks(phase, VERIFY_CONDITION))
+    for condition in phase["exit"]:
+        if "scope" in condition.get(VERIFY_CONDITION, {}):
+            identifiers.update(str(task.id) for task in members)
+        elif QUALITY_CONDITION in condition:
+            identifiers.update(str(task.id) for task in members if task.frontmatter.get(X_RISK) in schemas.verify_bands)
+    ordered = sorted(identifiers)
+    tasks = find_tasks(version, ordered, collector)
+    if len(tasks) != len(ordered):
+        return None
+    cancelled = schemas.cancelled_task_statuses
+    return [task for task in tasks if task.status not in cancelled and evaluator.verify(task).result != PASSED]
 
 
 def in_changes(task: CoreDocument, path: str) -> bool:

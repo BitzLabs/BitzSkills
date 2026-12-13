@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
 from bitz_sdd import timepoint
-from bitz_sdd.diagnostics import Diagnostic
+from bitz_sdd.diagnostics import Collector, Diagnostic
 from bitz_sdd.listing import is_real_directory, list_directory, lstat_or_none
 from bitz_sdd.notes import NoteReadError, classify_violations, h1_problems, read_note_bytes
 from bitz_sdd.schemas import Schemas
@@ -30,6 +31,7 @@ class PlanDocument:
     path: str
     id: str  # ファイル名から決めた ID
     document: Document | None = None  # 読めた文書だけ
+    data: bytes = b""  # 読んだ内容
     violations: dict[str, str] = field(default_factory=dict)  # 診断コード → 理由（スキーマと、PLAN の §3.2 の2つ目と3つ目）
     h1: list[str] = field(default_factory=list)  # H1 とファイル名との ID の不一致（値を使う文書だけ）
     target: timepoint.Period | None = None  # MS の target の期間（形に合う場合だけ）
@@ -106,6 +108,13 @@ def id_of(schemas: Schemas, kind: str, name: str) -> str:
     return match.group(0)
 
 
+def is_pass_date(schemas: Schemas, text: str) -> bool:
+    """通過の記録の `at` の形で、実在する日か（07_plan §3.2）。"""
+    if not schemas.plan_passed_at_re.fullmatch(text):
+        return False
+    return timepoint.valid_date(int(text[0:4]), int(text[5:7]), int(text[8:10]), schemas.plan_year_range)
+
+
 def plan_extra_violations(schemas: Schemas, frontmatter: dict[str, Any]) -> list[str]:
     """スキーマのほかの PLAN-SCHEMA の条件のうち、値を使えなくするもの（07_plan §3.2 の2つ目と3つ目）。"""
     problems: list[str] = []
@@ -125,8 +134,7 @@ def plan_extra_violations(schemas: Schemas, frontmatter: dict[str, Any]) -> list
         if isinstance(passed, dict):
             at = passed.get("at")
             if isinstance(at, str) and schemas.plan_passed_at_re.fullmatch(at):
-                year, month, day = int(at[0:4]), int(at[5:7]), int(at[8:10])
-                if not timepoint.valid_date(year, month, day, schemas.plan_year_range):
+                if not is_pass_date(schemas, at):
                     problems.append(f"通過の記録の at が実在する日でない: {at}")
     return problems
 
@@ -152,6 +160,7 @@ def evaluate(schemas: Schemas, item: PlanDocument) -> None:
 
 def read_plan_document(schemas: Schemas, item: PlanDocument, data: bytes) -> Diagnostic | None:
     """02_note §3 の段で読む（07_plan §2）。止まれば診断を返す。"""
+    item.data = data
     try:
         item.document = read_note_bytes(schemas, data)
     except NoteReadError as error:
@@ -191,6 +200,41 @@ def scan_plans(root: Path, schemas: Schemas) -> PlansScan:
         if problem is not None:
             scan.diagnostics.append(problem)
     return scan
+
+
+def target_plan(scan: PlansScan, plan_id: str, collector: Collector) -> PlanDocument | None:
+    """コマンドの対象の PLAN（08_plan_status §1 の3）。ちょうど1つの値を使える PLAN でなければ、診断を加えて None を返す。"""
+    candidates = scan.by_id(PLAN).get(plan_id, [])
+    if len(candidates) == 1 and candidates[0].usable:
+        return candidates[0]
+    if not candidates:
+        collector.add("EXT-PLAN-UNAVAILABLE", None, f"{plan_id} の PLAN ファイルがない")
+    for candidate in candidates:
+        reason = "同じ ID の PLAN ファイルが2つ以上ある" if len(candidates) > 1 else "PLAN ファイルの値を使えない"
+        collector.add("EXT-PLAN-UNAVAILABLE", candidate.path, reason)
+    return None
+
+
+def single_plans(schemas: Schemas, contents: Mapping[str, bytes]) -> dict[str, PlanDocument]:
+    """ある版の PLAN（その ID のファイルがちょうど1つあり、値を使えるもの。08_plan_status §6.2）。contents は、置き場の直下のファイル名と内容である。"""
+    names: dict[str, list[str]] = {}
+    for name in sorted(contents):
+        if classify_name(schemas, name) == PLAN:
+            names.setdefault(id_of(schemas, PLAN, name), []).append(name)
+    found: dict[str, PlanDocument] = {}
+    for plan_id, files in names.items():
+        if len(files) == 1:
+            document = stored_plan(schemas, files[0], contents[files[0]])
+            if document.usable:
+                found[plan_id] = document
+    return found
+
+
+def stored_plan(schemas: Schemas, name: str, data: bytes) -> PlanDocument:
+    """Git などから取り出した PLAN ファイルを読む。"""
+    document = PlanDocument(kind=PLAN, name=name, path=f"{schemas.plans_dir}/{name}", id=id_of(schemas, PLAN, name))
+    read_plan_document(schemas, document, data)
+    return document
 
 
 def base_status(schemas: Schemas, kind: str, data: bytes) -> str | None:
