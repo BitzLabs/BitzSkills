@@ -1,0 +1,72 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-STATUS-LINK-003",
+  "description": "つながったリンク a → b → v1 の途中の b の先を替えれば、a/x.py を範囲に持つ記録は stale になり、替える前の先（変わっていない v1/）は passed。先がワークスペースのルート自身のリンクはどの変更とも重なり、途中でワークスペースの外を通るリンクは、当たりがなければ unknown、通ったワークスペースの中のリンクを替えれば stale になる。リンク gone を消せば、gone/x.py の親が変わったので stale になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "status",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "symlinks": [
+        {
+          "path": "a",
+          "target": "b"
+        },
+        {
+          "path": "b",
+          "target": "v1"
+        },
+        {
+          "path": "top",
+          "target": "."
+        },
+        {
+          "path": "via",
+          "target": "../outside-of-workspace"
+        },
+        {
+          "path": "c",
+          "target": "d"
+        },
+        {
+          "path": "d",
+          "target": "../outside-of-workspace"
+        },
+        {
+          "path": "gone",
+          "target": "v1"
+        }
+      ],
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "delete": [
+        "b",
+        "d",
+        "gone"
+      ]
+    },
+    {
+      "overlay": "work",
+      "symlinks": [
+        {
+          "path": "b",
+          "target": "v2"
+        },
+        {
+          "path": "d",
+          "target": "../outside-of-workspace-2"
+        }
+      ]
+    }
+  ]
+}

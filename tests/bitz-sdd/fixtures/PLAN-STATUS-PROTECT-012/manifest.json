@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-STATUS-PROTECT-012",
+  "description": "TASK の範囲の文書（addresses の持ち主の REQ と TECH）の保護された試験と implements の変更は、changes に書いていなくても検査の変更として当たり、addresses を同じ変更で外すか、REQ の試験を付け替えても基準版の範囲で当たる。addresses に持たない REQ の試験、draft の REQ の試験、検査でない implements の変更は当たらない",
+  "covers": [
+    "PLAN-CHECK-CHANGED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "status",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work"
+    }
+  ]
+}

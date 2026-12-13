@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-CHECK-CHANGED-014",
+  "description": "TASK が満たす承認済みの REQ の試験の変更は、changes に書いていなくても、addresses を同じ変更で外しても PLAN-CHECK-CHANGED になり、満たさない REQ の試験、draft の REQ の試験、検査でない implements の変更ではならない",
+  "covers": [
+    "PLAN-CHECK-CHANGED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work"
+    }
+  ]
+}
