@@ -19,7 +19,7 @@ CONFIG_DIRECTORY = ".spec"
 CONFIG_SUFFIX = "/.spec/bitz.yaml"
 # autoRefreshIndex が false だと、日時だけが変わって内容の同じファイルが差として出る。サブモジュールの扱いは引数で決める
 # （`.gitmodules` の ignore は、-c の設定より優先する）
-DIFF = ("-c", "diff.autoRefreshIndex=true", "diff")
+DIFF = ("-c", "diff.autoRefreshIndex=true", *gitutil.SHOW_UNTRACKED, "diff")
 DIFF_OPTIONS = ("--name-only", "-z", "--no-renames", "--no-relative", "--ignore-submodules=none")
 TREE_PATHS_PER_CALL = 500
 

@@ -248,6 +248,7 @@ class ChangeSetGit(GitCase):
     def test_submodule_changes_are_not_hidden_by_settings(self) -> None:
         inner, second = self.submodule()
         git(self.top, "config", "diff.ignoreSubmodules", "all")
+        git(inner, "config", "status.showUntrackedFiles", "no")  # 利用者の設定と同じく、中で動く Git に効く
         self.assertEqual(self.since(second), ())
         put(inner, "build.o", "生成物")  # サブモジュールの中で無視される生成物は、変更でない
         self.assertEqual(self.since(second), ())

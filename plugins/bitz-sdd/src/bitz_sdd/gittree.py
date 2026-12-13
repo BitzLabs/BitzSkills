@@ -5,18 +5,28 @@
 
 from __future__ import annotations
 
+import unicodedata
+from collections.abc import Iterator
+from dataclasses import dataclass
 from pathlib import Path
 
 from bitz_sdd import gitutil
+from bitz_sdd.paths import self_and_ancestors, strip_slash
 
 REGULAR_MODES = (b"100644", b"100755")
+SUBMODULE_MODE = b"160000"
 
 
-def list_regular_files(root: Path, commit: str, paths: tuple[str, ...], *, recursive: bool = True) -> dict[str, str]:
-    """コミットの木の、paths とその配下の通常のファイル（パスからオブジェクトの ID へ）。シンボリックリンクとサブモジュールは入れない。"""
-    options = ("-r", "-z") if recursive else ("-z",)
+@dataclass(frozen=True)
+class TreeEntry:
+    mode: bytes
+    kind: bytes  # blob、commit、tree
+    object_id: str
+    path: str  # 作業ディレクトリからの相対パス
+
+
+def _entries(root: Path, commit: str, options: tuple[str, ...], paths: tuple[str, ...]) -> Iterator[TreeEntry]:
     output = gitutil.run_git(root, "--literal-pathspecs", "ls-tree", *options, f"{commit}^{{commit}}", "--", *paths)
-    items: dict[str, str] = {}
     for record in output.split(b"\0"):
         if not record:
             continue
@@ -24,9 +34,38 @@ def list_regular_files(root: Path, commit: str, paths: tuple[str, ...], *, recur
         parts = meta.split(b" ")
         if len(parts) != 3:
             raise gitutil.GitFailed("git ls-tree の出力の形が想定と違う")
-        if parts[0] in REGULAR_MODES and parts[1] == b"blob":
-            items[raw_path.decode("utf-8", "surrogateescape")] = parts[2].decode("ascii")
-    return items
+        yield TreeEntry(parts[0], parts[1], parts[2].decode("ascii"), raw_path.decode("utf-8", "surrogateescape"))
+
+
+def list_regular_files(root: Path, commit: str, paths: tuple[str, ...], *, recursive: bool = True) -> dict[str, str]:
+    """コミットの木の、paths とその配下の通常のファイル（パスからオブジェクトの ID へ）。シンボリックリンクとサブモジュールは入れない。"""
+    options = ("-r", "-z") if recursive else ("-z",)
+    return {
+        entry.path: entry.object_id
+        for entry in _entries(root, commit, options, paths)
+        if entry.mode in REGULAR_MODES and entry.kind == b"blob"
+    }
+
+
+class TreePaths:
+    """コミットの木の、ワークスペースのルートからのパスの集まり（09_write_commands §3.4 の6）。
+
+    宣言と木の綴りが NFC と NFD で違っても Core は試験を見つけるので、Core と同じく NFC に正規化して比べる。
+    """
+
+    def __init__(self, root: Path, commit: str):
+        self._paths: set[str] = set()  # 項目と、その親のディレクトリ
+        self._submodules: set[str] = set()
+        for entry in _entries(root, commit, ("-r", "-z"), ()):
+            path = unicodedata.normalize("NFC", entry.path)
+            self._paths.update(self_and_ancestors(path))
+            if entry.mode == SUBMODULE_MODE:
+                self._submodules.add(path)
+
+    def contains(self, path: str) -> bool:
+        """等しいパスか、その配下のパスがあるか、サブモジュールの項目の配下にあるか。"""
+        path = unicodedata.normalize("NFC", path)
+        return strip_slash(path) in self._paths or any(part in self._submodules for part in self_and_ancestors(path))
 
 
 def read_blobs(root: Path, objects: list[str]) -> dict[str, bytes]:

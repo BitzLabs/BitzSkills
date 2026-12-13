@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from bitz_sdd import timepoint
+from bitz_sdd.coredocs import read_core_text
 from bitz_sdd.diagnostics import Diagnostic
 from bitz_sdd.listing import is_real_directory, list_directory, lstat_or_none
 from bitz_sdd.schemas import Schemas
@@ -203,3 +205,42 @@ def format_problems(schemas: Schemas, journal: JournalFile) -> list[tuple[int | 
         if record.timepoint is None:
             problems.append((record.line_number(), f"記録の見出しが日時の形でない: {record.name}"))
     return problems
+
+
+def entry_problem(schemas: Schemas, record: Record) -> str | None:
+    """JOURNAL-ENTRY の理由（04 §4.4、§4.5）。違反がなければ None。"""
+    if record.status_lines >= 2:
+        return "記録に状態の項目の行が2つ以上ある"
+    if any(True for _ in schemas.journal_entry_validator.iter_errors(record.items)):
+        return "記録の項目がスキーマに合わない（状態、必須の項目）"
+    return None
+
+
+def out_of_order(records: list[Record]) -> list[Record]:
+    """JOURNAL-ORDER に当たる記録（04 §5）。日時の形に合わない記録は飛ばす。"""
+    found: list[Record] = []
+    previous: int | None = None
+    for record in records:
+        if record.timepoint is None:
+            continue
+        if previous is not None and record.timepoint < previous:
+            found.append(record)
+        previous = record.timepoint
+    return found
+
+
+ORDER_MESSAGE = "記録の日時が直前の記録より前である"
+
+
+def closed_task_ids(schemas: Schemas, tasks: Iterable[bytes]) -> set[str]:
+    """基準版の TASK の文書の内容のうち、状態が完了か取りやめのものの `id`（04 §6、§6.2）。"""
+    closed: set[str] = set()
+    for data in tasks:
+        document = read_core_text(data)
+        if document is None:
+            continue
+        identifier = document.frontmatter.get("id")
+        status = document.frontmatter.get("status")
+        if isinstance(identifier, str) and isinstance(status, str) and status in schemas.closed_task_statuses:
+            closed.add(identifier)
+    return closed

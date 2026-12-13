@@ -29,6 +29,7 @@ PLAN_SCHEMA = "plan-frontmatter.schema.json"
 TASK_EXTENSION_SCHEMA = "task-extension.schema.json"
 OVERDUE_SCHEMA = "report-overdue.schema.json"
 PLAN_STATUS_SCHEMA = "plan-status.schema.json"
+WRITE_SCHEMA = "write-result.schema.json"
 SCHEMA_FILES = (
     NOTE_SCHEMA,
     CONFIG_SCHEMA,
@@ -40,6 +41,7 @@ SCHEMA_FILES = (
     TASK_EXTENSION_SCHEMA,
     OVERDUE_SCHEMA,
     PLAN_STATUS_SCHEMA,
+    WRITE_SCHEMA,
 )
 QUALITY_PACKAGE_DIR = "quality_schemas"
 
@@ -128,6 +130,7 @@ class Schemas:
         self.task_extension = documents[TASK_EXTENSION_SCHEMA]
         self.overdue = documents[OVERDUE_SCHEMA]
         self.plan_status = documents[PLAN_STATUS_SCHEMA]
+        self.write_result = documents[WRITE_SCHEMA]
         registry = Registry().with_resources(
             [(name, Resource.from_contents(document)) for name, document in documents.items()]
         )
@@ -144,6 +147,11 @@ class Schemas:
         self.overdue_validator = validator(self.overdue, registry=registry)
         self.plan_status_validator = validator(self.plan_status, registry=registry)
         self.plan_next_validator = validator({"$ref": f"{PLAN_STATUS_SCHEMA}#/$defs/planNext"}, registry=registry)
+        self.write_result_validator = validator(self.write_result, registry=registry)
+        self.plan_title_validator = validator({"$ref": f"{PLAN_SCHEMA}#/properties/title"}, registry=registry)
+        self.phase_title_validator = validator(
+            {"$ref": f"{PLAN_SCHEMA}#/properties/phases/items/properties/title"}, registry=registry
+        )
 
         rules = self.note["$defs"]["rules"]["const"]
         self.rules = rules
@@ -272,6 +280,24 @@ class Schemas:
         self.ready_planning_statuses: list[str] = list(status["readyPlanningStatuses"])
         self.journal_statuses: list[str] = list(self.journal["properties"][self.journal_status_item]["enum"])
         self.task_done_status: str = _task_done_status(self.plan)
+
+        write = self.write_result["$defs"]["rules"]["const"]
+        self.write_rules = write
+        self.timeout_re = re.compile(write["timeoutPattern"])
+        self.timeout_max: int = write["timeoutMax"]
+        self.record_source: str = write["recordSource"]
+        self.record_role: str = write["recordRole"]
+        self.record_role_reason: str = write["recordRoleReason"]
+        self.record_core_name: str = write["recordCoreName"]
+        self.record_cwd: str = write["recordCwd"]
+        self.recordable_results: dict[str, int] = dict(write["recordableResults"])
+        self.record_commit_re = re.compile(self.write_result["$defs"]["recordVerify"]["properties"]["commit"]["pattern"])
+        self.journal_options: list[tuple[str, str]] = [(option, item) for option, item in write["journalOptions"]]
+        self.new_plan_status: str = write["planStatus"]
+        self.single_phase_title: str = write["singlePhaseTitle"]
+        self.plan_number_digits: int = write["planNumberDigits"]
+        self.new_plan_exit: list[dict[str, Any]] = list(write["planExit"])
+
         # 記録の形の検証は、bitz-quality のスキーマだけの登録簿で行う（参照は `$id` の名前による）
         quality_registry = Registry().with_resources(
             [(name, Resource.from_contents(document)) for name, document in quality_documents.items()]
@@ -304,6 +330,19 @@ class Schemas:
             compiled = re.compile(pattern)
             self._fence_close_cache[key] = compiled
         return compiled
+
+    def verify_record_directory(self, task_id: str) -> tuple[str, ...]:
+        """TASK の verify の記録を置くディレクトリの位置（08_plan_status §3.1）。"""
+        return (*self.verify_record_parts, task_id, self.verify_record_dir)
+
+    def verify_record_name(self, commit: str) -> str:
+        """verify の記録のファイル名。記録を探す正規表現の、コミットの ID の組を置き換えて作る。"""
+        pattern = self.plan_status_rules["verifyRecordPattern"]
+        name = re.sub(r"\([^()]*\)", commit, _unanchored(pattern), count=1).replace("\\", "")
+        match = self.verify_record_re.fullmatch(name)
+        if match is None or match.group(1) != commit:
+            raise ValueError(f"plan-status.schema.json の verifyRecordPattern から、記録の名前を作れない: {pattern}")
+        return name
 
     def severity(self, code: str) -> str:
         return self.severity_by_code[code]

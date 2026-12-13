@@ -126,6 +126,15 @@ def inline_code_spans(line: str) -> list[tuple[int, int]]:
     return spans
 
 
+def closing_fence(schemas: Schemas, line: str) -> re.Pattern[str] | None:
+    """コードブロックを開く行なら、それを閉じる行の正規表現を返す（02 §6.1）。"""
+    match = schemas.fence_re.search(line)
+    if match is None:
+        return None
+    run = match.group(1)
+    return schemas.fence_close_re(run[0], len(run))
+
+
 class Body:
     """本文の行と、コードブロックの内外、見出し、タグの行、リンク。"""
 
@@ -148,17 +157,13 @@ class Body:
         closing: re.Pattern[str] | None = None
         for line in self.lines:
             if closing is None:
-                match = self.schemas.fence_re.search(line)
-                if match:
-                    run = match.group(1)
-                    closing = self.schemas.fence_close_re(run[0], len(run))
-                    marks.append(True)
-                else:
-                    marks.append(False)
+                closing = closing_fence(self.schemas, line)
+                marks.append(closing is not None)
             else:
                 marks.append(True)
                 if closing.search(line):
                     closing = None
+        self.unclosed_code = closing is not None  # 終わりがコードブロックの中か（閉じていないフェンスがある）
         return marks
 
     def _heading(self, index: int) -> Heading | None:

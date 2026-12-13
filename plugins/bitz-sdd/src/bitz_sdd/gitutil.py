@@ -11,6 +11,8 @@ from pathlib import Path
 # Git でも、GIT_ALLOW_PROTOCOL に実在しない転送の名前だけを置くと、`file` を含むすべての転送が禁じられ、取得が失敗する。
 NO_FETCH_ENVIRONMENT = {"GIT_NO_LAZY_FETCH": "1", "GIT_ALLOW_PROTOCOL": "bitz-sdd-no-transport"}
 
+# 利用者の設定が `no` だと、`--ignore-submodules=none` を付けても、サブモジュールの中の未追跡のファイルを見ない（08 §2.3、09 §3.2）
+SHOW_UNTRACKED = ("-c", "status.showUntrackedFiles=all")
 
 SUMMARY_LIMIT = 400  # 理由に書く文言の字数の上限
 

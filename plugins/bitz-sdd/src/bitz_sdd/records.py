@@ -1,4 +1,4 @@
-"""verify の記録と品質の記録の読み方（spec/08_plan_status.md §3）。記録は読むだけで、書かない。"""
+"""verify の記録と品質の記録の読み方（spec/08_plan_status.md §3）。書くのは record_verify.py である。"""
 
 from __future__ import annotations
 
@@ -64,17 +64,8 @@ def _reject_constant(name: str) -> Any:
     raise ValueError(f"JSON にない値: {name}")
 
 
-def read_json_record(root: Path, parts: tuple[str, ...], limit: int) -> dict[str, Any]:
-    """記録のファイルを §3 の1と2の条件で読む。"""
-    with open_regular(root, parts) as stream:
-        try:
-            data = stream.read(limit + 1)
-        except OSError as error:
-            raise RecordInvalid(f"読めない: {error}") from error
-    if len(data) > limit:
-        raise RecordInvalid(f"大きさが上限の {limit} バイトを超えている")
-    if data.startswith(UTF8_BOM):
-        raise RecordInvalid("先頭に BOM がある")
+def parse_json_object(data: bytes) -> dict[str, Any]:
+    """UTF-8 の JSON のオブジェクト（キーの重複がない）として読む。読めなければ RecordInvalid。"""
     try:
         value = json.loads(data.decode("utf-8"), object_pairs_hook=_unique_object, parse_constant=_reject_constant)
     except (ValueError, RecursionError) as error:
@@ -82,6 +73,25 @@ def read_json_record(root: Path, parts: tuple[str, ...], limit: int) -> dict[str
     if not isinstance(value, dict):
         raise RecordInvalid("JSON のオブジェクトでない")
     return value
+
+
+def parse_json_record(data: bytes, limit: int) -> dict[str, Any]:
+    """記録の内容を §3 の2の条件で読む。"""
+    if len(data) > limit:
+        raise RecordInvalid(f"大きさが上限の {limit} バイトを超えている")
+    if data.startswith(UTF8_BOM):
+        raise RecordInvalid("先頭に BOM がある")
+    return parse_json_object(data)
+
+
+def read_json_record(root: Path, parts: tuple[str, ...], limit: int) -> dict[str, Any]:
+    """記録のファイルを §3 の1と2の条件で読む。"""
+    with open_regular(root, parts) as stream:
+        try:
+            data = stream.read(limit + 1)
+        except OSError as error:
+            raise RecordInvalid(f"読めない: {error}") from error
+    return parse_json_record(data, limit)
 
 
 def validate(validator: Any, value: dict[str, Any]) -> None:
@@ -137,7 +147,7 @@ class RecordReader:
         result = VerifyRecords()
         if not self.schemas.task_id_re.fullmatch(task_id):
             return result
-        directory = (*self.schemas.verify_record_parts, task_id, self.schemas.verify_record_dir)
+        directory = self.schemas.verify_record_directory(task_id)
         current = self.root
         for index, component in enumerate(directory):
             current = current / component
@@ -153,8 +163,7 @@ class RecordReader:
             path = "/".join((*directory, name))
             try:
                 value = read_json_record(self.root, (*directory, name), self.schemas.record_max_bytes)
-                validate(self.schemas.observation_validator, value)
-                record = self._verify_record(value, path, match.group(1), task_id)
+                record = self.verify_record(value, path, match.group(1), task_id)
                 if value["role"] == self.schemas.verify_role:
                     result.records.append(record)  # ほかの role の記録は、妥当でも使わない（理由にも書かない）
             except RecordMissing:
@@ -163,8 +172,9 @@ class RecordReader:
                 result.problems.append(f"{path}: 妥当な記録でない: {error}")
         return result
 
-    def _verify_record(self, value: dict[str, Any], path: str, commit: str, task_id: str) -> VerifyRecord:
-        """スキーマに合う記録に、§3.1 の条件を当てる。"""
+    def verify_record(self, value: dict[str, Any], path: str, commit: str, task_id: str) -> VerifyRecord:
+        """記録に、§3 の3（スキーマ）と §3.1 の条件を当てる。合わなければ RecordInvalid。"""
+        validate(self.schemas.observation_validator, value)
         operation = self.schemas.verify_operation
         if value["operation"] != operation:
             raise RecordInvalid(f"operation が {operation} でない")

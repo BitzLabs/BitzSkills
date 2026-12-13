@@ -101,6 +101,24 @@ class Arguments(unittest.TestCase):
                 self.assertEqual((parsed.plan_command, parsed.plan_id), (command, "PLAN-0012"))
                 self.assertEqual(parsed.options, {"--base": "HEAD~1", "--format": "json"})
 
+    def test_write_commands(self) -> None:
+        """自由な文の値は、-- で始まっていても、オプションの名前と同じでも、そのまま値とする（09_write_commands §2）。"""
+        parsed = cli.parse_arguments(
+            ["journal", "add", "--did", "--next", "TASK-001", "--next", " --format\r\n続き ", "--status", "進行中", "--format", "json"]
+        )
+        self.assertEqual((parsed.write_command, parsed.task_ids, parsed.format), (cli.JOURNAL_ADD, ["TASK-001"], "json"))
+        self.assertEqual(parsed.items, {"状態": "進行中", "行ったこと": "--next", "次に行うこと": "--format\n続き"})
+        parsed = cli.parse_arguments(["plan", "new", "--phase", "--phase", "--phase", "二", "--title", "--serves", "--serves", "MS-002"])
+        self.assertEqual((parsed.title, parsed.phases, parsed.serves), ("--serves", ["--phase", "二"], ["MS-002"]))
+        parsed = cli.parse_arguments(["record", "verify", "TASK-002", "--timeout", "3600", "TASK-001"])
+        self.assertEqual((parsed.task_ids, parsed.options), (["TASK-002", "TASK-001"], {"--timeout": "3600"}))
+
+    def test_help_names_every_option(self) -> None:
+        for command in cli.WRITE_COMMANDS:
+            self.assertIn(f"bitz-sdd {' '.join(command)}", cli.USAGE)
+            for option in cli._write_options(command, SCHEMAS):
+                self.assertIn(option, cli.USAGE)
+
     def test_argument_error_writes_nothing_to_stdout_before_workspace(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             out, err = io.StringIO(), io.StringIO()
@@ -112,7 +130,7 @@ class Arguments(unittest.TestCase):
     def test_version(self) -> None:
         out = io.StringIO()
         self.assertEqual(cli.run(["--version"], stdout=out, stderr=io.StringIO()), 0)
-        self.assertEqual(out.getvalue(), "bitz-sdd 0.7.0\n")
+        self.assertEqual(out.getvalue(), "bitz-sdd 0.8.0\n")
 
 
 class CoreInvocation(unittest.TestCase):
@@ -138,7 +156,7 @@ class CoreInvocation(unittest.TestCase):
         self.assertEqual(
             [call["argv"] for call in calls],
             [
-                [";echo", "doctor", "--plugin", "bitz-sdd", "--plugin-version", "0.7.0", "--require-core-api", "^1.0", "--format", "json"],
+                [";echo", "doctor", "--plugin", "bitz-sdd", "--plugin-version", "0.8.0", "--require-core-api", "^1.0", "--format", "json"],
                 [";echo", "check", "--full", "--format", "json", "--base", "HEAD"],
             ],
         )

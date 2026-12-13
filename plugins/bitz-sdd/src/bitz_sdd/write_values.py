@@ -1,0 +1,55 @@
+"""書くコマンドの、自由な文の値の整え方と検査（spec/09_write_commands.md §2、§4.2、§5.3）。ファイルを見ずに、引数だけで決まる。"""
+
+from __future__ import annotations
+
+import unicodedata
+from typing import Any
+
+from bitz_sdd.schemas import Schemas
+
+ITEM_CONTROLS = "\n\t"  # 項目の値に書ける制御文字
+LINE_SEPARATORS = "\u2028\u2029"
+
+
+class ValueInvalid(ValueError):
+    """値が、引数の誤りに当たる。"""
+
+
+def _check_characters(text: str, allowed: str = "") -> None:
+    for character in text:
+        if character in allowed:
+            continue
+        category = unicodedata.category(character)
+        if category == "Cc" or character in LINE_SEPARATORS:
+            raise ValueInvalid(f"制御文字か行の区切りの文字 U+{ord(character):04X} がある")
+        if category == "Cs":
+            raise ValueInvalid("UTF-8 で表せない文字がある")
+
+
+def title(validator: Any, value: str) -> str:
+    """題（§5.3）。前後の空白を除き、スキーマの形に合うかを確かめる。"""
+    text = value.strip()
+    _check_characters(text)
+    if any(True for _ in validator.iter_errors(text)):
+        raise ValueInvalid("題が空か、長すぎる")
+    return text
+
+
+def journal_items(schemas: Schemas, values: dict[str, str]) -> dict[str, str]:
+    """JOURNAL の項目の名前と値（§4.2）。表の順に並べ、記録の項目のスキーマに合うかを確かめる。values はオプションと値である。"""
+    items: dict[str, str] = {}
+    for option, name in schemas.journal_options:
+        if option not in values:
+            continue
+        text = values[option].replace("\r\n", "\n").strip()
+        try:
+            _check_characters(text, ITEM_CONTROLS)
+        except ValueInvalid as error:
+            raise ValueInvalid(f"{option}: {error}") from error
+        if not text:
+            raise ValueInvalid(f"{option}: 値が空である")
+        items[name] = text
+    if any(True for _ in schemas.journal_entry_validator.iter_errors(items)):
+        statuses = "、".join(schemas.journal_statuses)
+        raise ValueInvalid(f"項目が記録の形に合わない（状態は {statuses} のいずれか。状態ごとの必須の項目は 04_journal §4.5）")
+    return items

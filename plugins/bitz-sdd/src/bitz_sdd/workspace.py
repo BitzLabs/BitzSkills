@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from bitz_sdd import gitutil, yamlstrict
+from bitz_sdd.diagnostics import Collector
 from bitz_sdd.textdoc import BOM
 
 CONFIG_RELATIVE = ".spec/bitz.yaml"
@@ -66,3 +67,16 @@ def multi_workspace_diagnostic_path(workspace: Workspace) -> tuple[bool, str | N
         if upper.is_file() and _declares_multi_workspace(upper):
             return True, None
     return False, None
+
+
+def open_workspace(start: Path, collector: Collector) -> Workspace | None:
+    """ワークスペースを決める（§2）。見つからないか複合ワークスペースなら、診断を加えて None を返す。"""
+    workspace = find_workspace(start)
+    if workspace is None:
+        collector.add("EXT-WORKSPACE-MISSING", None, "ワークスペース（.spec/bitz.yaml）が見つからない")
+        return None
+    multi, multi_path = multi_workspace_diagnostic_path(workspace)
+    if multi:
+        collector.add("EXT-MULTI-UNSUPPORTED", multi_path, "複合ワークスペースは対象の外である")
+        return None
+    return workspace

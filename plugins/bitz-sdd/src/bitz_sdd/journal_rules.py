@@ -8,7 +8,7 @@ from bitz_sdd import journal as journal_module
 from bitz_sdd import links
 from bitz_sdd.basever import BaseSnapshot
 from bitz_sdd.config import ExtensionConfig
-from bitz_sdd.coredocs import TASKS, CoreDocument, read_core_text
+from bitz_sdd.coredocs import TASKS, CoreDocument
 from bitz_sdd.diagnostics import Collector
 from bitz_sdd.journal import JournalReadError, JournalScan, JournalText, read_journal_bytes
 from bitz_sdd.schemas import Schemas
@@ -67,11 +67,9 @@ class JournalRules:
     def entries(self, journal: journal_module.JournalFile) -> None:
         assert journal.content is not None
         for record in journal.content.records:
-            if record.status_lines >= 2:
-                self.add("JOURNAL-ENTRY", journal.path, "記録に状態の項目の行が2つ以上ある", record.line_number())
-                continue
-            if any(True for _ in self.schemas.journal_entry_validator.iter_errors(record.items)):
-                self.add("JOURNAL-ENTRY", journal.path, "記録の項目がスキーマに合わない（状態、必須の項目）", record.line_number())
+            problem = journal_module.entry_problem(self.schemas, record)
+            if problem is not None:
+                self.add("JOURNAL-ENTRY", journal.path, problem, record.line_number())
 
     # 04 §5
 
@@ -84,13 +82,8 @@ class JournalRules:
 
     def order(self, journal: journal_module.JournalFile) -> None:
         assert journal.content is not None
-        previous: int | None = None
-        for record in journal.content.records:
-            if record.timepoint is None:
-                continue
-            if previous is not None and record.timepoint < previous:
-                self.add("JOURNAL-ORDER", journal.path, "記録の日時が直前の記録より前である", record.line_number())
-            previous = record.timepoint
+        for record in journal_module.out_of_order(journal.content.records):
+            self.add("JOURNAL-ORDER", journal.path, journal_module.ORDER_MESSAGE, record.line_number())
 
     def size(self, journal: journal_module.JournalFile) -> None:
         assert journal.content is not None
@@ -111,13 +104,8 @@ class JournalRules:
 
     def broken_links(self, journal: journal_module.JournalFile) -> None:
         assert journal.content is not None
-        directory = tuple(journal.path.split("/")[:-1])
-        for link in journal.content.body.links():
-            resolution = links.resolve(self.schemas, directory, link.target)
-            if resolution.kind == links.BROKEN:
-                self.add("LINK-BROKEN", journal.path, f"参照先 {link.target} を UTF-8 として戻せない", link.line_number)
-            elif resolution.kind == links.POSITION and not links.position_exists(self.root, resolution.parts):
-                self.add("LINK-BROKEN", journal.path, f"参照先 {link.target} がない", link.line_number)
+        for line, message in links.broken_links(self.schemas, self.root, journal.path, journal.content.body):
+            self.add("LINK-BROKEN", journal.path, message, line)
 
     # 04 §6
 
@@ -152,15 +140,7 @@ class JournalRules:
 
     def closed(self) -> None:
         assert self.snapshot is not None
-        closed_ids: set[str] = set()
-        for data in self.snapshot.tasks.values():
-            document = read_core_text(data)
-            if document is None:
-                continue
-            identifier = document.frontmatter.get("id")
-            status = document.frontmatter.get("status")
-            if isinstance(identifier, str) and isinstance(status, str) and status in self.schemas.closed_task_statuses:
-                closed_ids.add(identifier)
+        closed_ids = journal_module.closed_task_ids(self.schemas, self.snapshot.tasks.values())
         base = self.base_journals()
         for journal in self.scan.journals:
             if journal.content is None or journal.task_id not in closed_ids:

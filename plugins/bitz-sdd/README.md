@@ -1,4 +1,4 @@
-# bitz-sdd 0.7.0
+# bitz-sdd 0.8.0
 
 BitzSkills 2系の仕様計画と実装を支援する日本語スキルの試作版。1系とは別の実装である。
 計画の入口は `skills/sdd-plan/SKILL.md`、実装の入口は `skills/sdd-implement/SKILL.md`、
@@ -26,8 +26,9 @@ Core実行体は別途導入する。スキルの正本はリポジトリのSDD�
 第1段（0.4.0）は、検討・調査の記録（NOTE、`.spec/notes/`）の検査と、ADRの承認の前の確認、ADRとTASKの大きさの目安、放置したNOTEの報告である。
 第2段（0.5.0）で、TASKごとの経過の記録（JOURNAL、`.spec/journal/<TASK-ID>.md`）の検査と、使い捨ての検証（spike、`sandbox/<名前>/`）の検査、放置したTASKの報告を加えた。
 第3段（0.6.0）で、マイルストーン（MS）と計画（PLAN、`.spec/plans/`）の静的な検査、TASKのリスクの帯（`x-risk`、`riskFloors`）の検査、期日を過ぎたMSの報告を加えた。
-第4段（0.7.0）で、PLANの通過の条件の評価（`plan status`、`plan next`）と、通過の後の回帰と検査の変更の警告を加えた。verifyと品質の記録（`bitz-quality`）は読むだけで、書くコマンドは後の段で加える。
-CLIはCoreの公開のCLIとJSONの結果だけを使い（`bitz doctor`と`bitz check --full`）、Coreの内部APIに依存しない。
+第4段（0.7.0）で、PLANの通過の条件の評価（`plan status`、`plan next`）と、通過の後の回帰と検査の変更の警告を加えた。verifyと品質の記録（`bitz-quality`）は読むだけである。
+第5段の前半（0.8.0）で、verifyの記録（`record verify`）、JOURNALの記録（`journal add`）、PLANのひな形（`plan new`）を書くコマンドを加えた。段階の通過の記録（`plan pass`）は後の段で加える。
+CLIはCoreの公開のCLIとJSONの結果だけを使い（`bitz doctor`、`bitz check --full`と、`record verify`での`bitz verify`）、Coreの内部APIに依存しない。
 Coreの仕様文書を書き換えず、Coreの結果を変えない。
 
 ```text
@@ -36,6 +37,10 @@ bitz-sdd report --stale [--workspace <パス>] [--note-days <日数>] [--task-da
 bitz-sdd report --overdue [--workspace <パス>] [--now] [--format json|text]
 bitz-sdd plan status <PLAN-ID> [--workspace <パス>] [--base <リビジョン>] [--format json|text]
 bitz-sdd plan next <PLAN-ID> [--workspace <パス>] [--base <リビジョン>] [--format json|text]
+bitz-sdd record verify <TASK-ID>... [--workspace <パス>] [--timeout <秒>] [--format json|text]
+bitz-sdd journal add <TASK-ID> --status <状態> [--did <文>] [--result <文>] [--reason <文>] [--resume <文>]
+                     [--next <文>] [--summary <文>] [--at <日時>] [--workspace <パス>] [--format json|text]
+bitz-sdd plan new --title <題> (--single-phase | --phase <題>...) [--serves <MS-ID>]... [--workspace <パス>] [--format json|text]
 ```
 
 - 規範は [`spec/`](spec/README.md)、機械が読む形は `schemas/` のJSON Schemaを正本とする。
@@ -47,8 +52,49 @@ bitz-sdd plan next <PLAN-ID> [--workspace <パス>] [--base <リビジョン>] [
 - 拡張の版はCoreと別に管理し、タグは `bitz-sdd-v<版>` とする。ライセンスはMIT（`LICENSE`）。
 - 試験: 単体試験は `uv run --project plugins/bitz-sdd python -m unittest discover -s tests/bitz-sdd -p 'test_*.py'`、
   受入れの fixture は `uv run tests/bitz-sdd/run_fixtures.py --jobs 6`（形の監査は同じく `validate_fixtures.py`）。
-- 0.4.0〜0.7.0はCLIを足した版である。3つのスキルの本文の版は、各 `SKILL.md` の `metadata.version` で管理する。`evals/skills/sdd/batches/` の測定条件は0.3.0で測った記録で、
+- 0.4.0〜0.8.0はCLIを足した版である。3つのスキルの本文の版は、各 `SKILL.md` の `metadata.version` で管理する。`evals/skills/sdd/batches/` の測定条件は0.3.0で測った記録で、
   候補の版がplugin.jsonと一致しないので、0.4.0以降の下では起動しない（`evals/skills/sdd/batch.py`）。スキルを測り直すときは、新しい測定条件を今の版で作る。
+
+### 書くコマンドの使い方
+
+どのコマンドも、新しいファイルを作るか、JOURNALの末尾へ足すだけで、既にあるファイルを上書きしない。ステージもコミットもしない。書けないときは何も書かずに、理由の診断を返す。
+規範は [`spec/09_write_commands.md`](spec/09_write_commands.md) にある。
+
+`record verify` は、TASKごとにCoreの `verify` を実行し、結果を `.spec/extensions/bitz-sdd/<TASK-ID>/observations/verify-<コミットのID>.json` に書く。
+PLANの通過の条件の `verify` と、Q1以上の `quality` は、この記録を読む。
+
+```text
+git commit …                                       # 確かめる変更を先にコミットする
+bitz-sdd record verify TASK-001 TASK-002 --timeout 600
+git add -- .spec/extensions/bitz-sdd/TASK-001 .spec/extensions/bitz-sdd/TASK-002
+git commit …                                       # 記録をコミットする
+```
+
+- **作業ツリーに変更があると実行しない**。前の記録をコミットしていない場合も同じである。1回で複数のTASKを指定すれば、まとめて書く。
+- **試験が作るファイルは `.gitignore` に入れる**（`__pycache__/`、`.pytest_cache/`、カバレッジの結果など）。無視の設定に当たらないファイルを試験が作るか、追跡しているファイルを変えると、
+  通過していても記録を書かない。試験が変えたファイルは元へ戻さない。
+- **記録をコミットする前に、中身を確かめる**。`rawResult` と `stderr` に、Coreが伏せ字にした試験の出力の抜粋が入る。公開してよい内容かは、人が確かめる。
+- **TASKの `changes` に、記録の置き場 `.spec/extensions/bitz-sdd/<TASK-ID>/` を入れる**。入れないと、Coreの `check <TASK-ID>` が記録を境界の外の変更とする。結果の `inChanges` が `false` なら、入っていない。
+- **記録を含むPRは、マージコミットで統合する**。記録は確かめたコミットのIDを持つので、rebase mergeとsquash mergeでIDが変わると、記録の古さを判定できず、使えなくなる。
+- 試験が失敗した結果（`failed`）も記録し、終了コードは1になる。失敗の記録も消さずにコミットする。範囲の中を直せば、古い記録として使われなくなる。不安定な試験などで採り直すために消すときは、理由をJOURNALに書く。
+- 実行ファイルがない、時間切れ、REQが `draft` など、試験の合否を示さない結果は記録しない。
+
+`journal add` は、TASKの経過の記録を1件、`.spec/journal/<TASK-ID>.md` の末尾へ書く。ファイルがなければ作る。
+
+```text
+bitz-sdd journal add TASK-001 --status 進行中 --did "購読側の冪等性のキーを決めた" --next "再送の試験を足す"
+bitz-sdd journal add TASK-001 --status 停止 --did "再送の間隔を調べた" --reason "既定値がTECH-004と違う" --resume "NOTE-015で方針を決める"
+```
+
+- 状態は `進行中`、`停止`、`完了待ち`、`訂正` のいずれかである。記録は後から直せないので、誤りは新しい記録（完了したTASKでは `訂正`）で直す。
+- 日時は `--at` で指定でき、省けば実行した時点になる。値の中の切れたリンクと、閉じていないコードブロックは、書く前に止める。
+
+`plan new` は、次の番号の `.spec/plans/PLAN-<番号>.md` に、`status: draft` のひな形を書く。通過の条件は `tasks: done` と `quality: {scope: phase}` なので、ほかの条件は `draft` の間に書き足す。
+
+```text
+bitz-sdd plan new --title "ログイン機能の公開" --phase "実装" --phase "切替" --serves MS-001
+bitz-sdd plan new --title "設定の整理" --single-phase
+```
 
 配布例のローカル検査:
 
