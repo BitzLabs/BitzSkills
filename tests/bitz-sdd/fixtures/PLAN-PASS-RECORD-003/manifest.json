@@ -1,9 +1,10 @@
 {
   "schemaVersion": "1.0",
   "id": "PLAN-PASS-RECORD-003",
-  "description": "--confirm のない番号があれば、診断を出さずに failed になり、受け付けた文と、足りない項目の null を示して、書かない",
+  "description": "--confirm のない番号があれば、EXT-CONFIRM-MISSING の failed になり、受け付けた文と、足りない項目の null を示して、書かない",
   "covers": [
-    "EXT-CONFIRM-INVALID"
+    "EXT-CONFIRM-INVALID",
+    "EXT-CONFIRM-MISSING"
   ],
   "git": true,
   "core": "real",

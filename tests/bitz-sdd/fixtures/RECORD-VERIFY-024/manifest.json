@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.0",
+  "id": "RECORD-VERIFY-024",
+  "description": "--all-phases でも、今の段階より後の段階の verify の ids の TASK の欠けは見ないので、EXT-TARGET-UNAVAILABLE にならない",
+  "covers": [
+    "EXT-TARGET-UNAVAILABLE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "record",
+    "verify",
+    "--plan",
+    "PLAN-001",
+    "--all-phases",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "step1",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

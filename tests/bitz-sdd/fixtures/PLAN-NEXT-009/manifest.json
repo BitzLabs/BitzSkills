@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-NEXT-009",
+  "description": "Core の check の失敗と、すべての段階の通過の両方に当たれば、理由は先にある core-check-failed になり、今の段階は null になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "next",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

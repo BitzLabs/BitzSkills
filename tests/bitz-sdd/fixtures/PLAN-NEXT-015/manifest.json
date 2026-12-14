@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-NEXT-015",
+  "description": "今の段階の TASK がすべて done でも、PLAN にない段階を指す TASK があれば、それが open でも done でも、理由は tasks-closed になる",
+  "covers": [
+    "PLAN-PHASE-UNKNOWN"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "next",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

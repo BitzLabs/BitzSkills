@@ -1,12 +1,12 @@
 {
-  "exitCode": 0,
+  "exitCode": 1,
   "stdout": "json",
   "result": {
     "schemaVersion": "1.0",
     "tool": "bitz-sdd",
-    "toolVersion": "0.9.0",
+    "toolVersion": "0.10.0",
     "operation": "plan-status",
-    "status": "passed",
+    "status": "failed",
     "plan": {
       "id": "PLAN-001",
       "path": ".spec/plans/PLAN-001.md",

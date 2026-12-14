@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-NEXT-019",
+  "description": "Core の check が通過せず、対象の PLAN もなければ、failed でなく error、終了コード3になり、理由は null、otherTasks は空になる",
+  "covers": [
+    "EXT-CORE-CHECK-FAILED",
+    "EXT-PLAN-UNAVAILABLE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "next",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

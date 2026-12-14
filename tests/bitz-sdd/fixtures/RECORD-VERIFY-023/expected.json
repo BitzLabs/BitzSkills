@@ -1,0 +1,15 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.10.0",
+    "operation": "record-verify",
+    "status": "passed",
+    "written": [],
+    "commit": "{{commit:2}}",
+    "records": [],
+    "diagnostics": []
+  }
+}

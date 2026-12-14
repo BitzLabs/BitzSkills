@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
   "id": "PLAN-NEXT-004",
-  "description": "cancelled の PLAN では、今の段階を返すが nextTasks は空になる",
+  "description": "cancelled の PLAN では、今の段階を返すが nextTasks と otherTasks は空で、理由は plan-not-active になる",
   "covers": [],
   "git": true,
   "core": "real",

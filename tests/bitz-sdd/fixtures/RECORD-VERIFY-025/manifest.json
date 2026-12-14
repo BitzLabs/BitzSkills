@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0",
+  "id": "RECORD-VERIFY-025",
+  "description": "--all-phases がなければ、通過済みの段階の記録のない TASK を選ばず、その段階の verify の ids の TASK の欠けも見ない",
+  "covers": [
+    "EXT-TARGET-UNAVAILABLE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "record",
+    "verify",
+    "--plan",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "step1",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

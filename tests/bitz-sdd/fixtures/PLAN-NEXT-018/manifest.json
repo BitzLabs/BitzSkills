@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-NEXT-018",
+  "description": "nextTasks が空でなければ理由は null で、ほかの TASK を5つの reason で otherTasks に、パスでなく id の順に並べる。結び付けられない TASK は、拡張のフィールドの誤りを PLAN にない段階より先に、どちらも status より先に見て、後の段階を指す誤りのある TASK と、ほかの PLAN の TASK は入れない。requires-open でない TASK の requires は空になる",
+  "covers": [
+    "PLAN-PHASE-UNKNOWN",
+    "TASK-EXT-INVALID"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "next",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-NEXT-006",
+  "description": "Core の check が通過しなければ、plan next は failed、終了コード1になり、理由は core-check-failed で、nextTasks と otherTasks は空、今の段階は返す",
+  "covers": [
+    "EXT-CORE-CHECK-FAILED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "next",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

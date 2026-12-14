@@ -1,0 +1,64 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.10.0",
+    "operation": "plan-next",
+    "status": "passed",
+    "plan": {
+      "id": "PLAN-001",
+      "path": ".spec/plans/PLAN-001.md",
+      "status": "active"
+    },
+    "currentPhase": "P1",
+    "nextTasks": [],
+    "nextTasksReason": "tasks-waiting",
+    "otherTasks": [
+      {
+        "id": "TASK-010",
+        "path": ".spec/tasks/TASK-010.md",
+        "reason": "requires-open",
+        "requires": [
+          {
+            "id": "TASK-004",
+            "status": "cancelled"
+          },
+          {
+            "id": "TASK-1000",
+            "status": "open"
+          },
+          {
+            "id": "TASK-999",
+            "status": "open"
+          }
+        ]
+      },
+      {
+        "id": "TASK-011",
+        "path": ".spec/tasks/TASK-011.md",
+        "reason": "requires-open",
+        "requires": [
+          {
+            "id": "TASK-010",
+            "status": "open"
+          }
+        ]
+      },
+      {
+        "id": "TASK-1002",
+        "path": ".spec/tasks/TASK-1002.md",
+        "reason": "done",
+        "requires": []
+      },
+      {
+        "id": "TASK-200",
+        "path": ".spec/tasks/TASK-200.md",
+        "reason": "cancelled",
+        "requires": []
+      }
+    ],
+    "diagnostics": []
+  }
+}

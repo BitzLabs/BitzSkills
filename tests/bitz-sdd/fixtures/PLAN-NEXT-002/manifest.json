@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
   "id": "PLAN-NEXT-002",
-  "description": "plan next は、すべての段階に通過の記録があれば currentPhase が null、nextTasks が空で passed になる",
+  "description": "plan next は、すべての段階に通過の記録があれば currentPhase が null、nextTasks が空で、理由が all-phases-passed の passed になる",
   "covers": [],
   "git": true,
   "core": "real",

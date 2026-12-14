@@ -1,8 +1,10 @@
 {
   "schemaVersion": "1.0",
   "id": "PLAN-PASS-RECORD-005",
-  "description": "すべての項目を確認しても、done でない TASK があって ready が偽なら、受け付けた文を示して failed になり、書かない",
-  "covers": [],
+  "description": "すべての項目を確認しても、done でない TASK があって ready が偽なら、受け付けた文を示して failed になり、EXT-CONFIRM-MISSING は出さず、書かない",
+  "covers": [
+    "EXT-CONFIRM-MISSING"
+  ],
   "git": true,
   "core": "real",
   "workspace": ".",

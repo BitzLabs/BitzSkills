@@ -1,0 +1,109 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.10.0",
+    "operation": "plan-next",
+    "status": "passed",
+    "plan": {
+      "id": "PLAN-001",
+      "path": ".spec/plans/PLAN-001.md",
+      "status": "active"
+    },
+    "currentPhase": "P2",
+    "nextTasks": [
+      {
+        "id": "TASK-002",
+        "path": ".spec/tasks/TASK-002.md"
+      },
+      {
+        "id": "TASK-010",
+        "path": ".spec/tasks/a/TASK-010.md"
+      }
+    ],
+    "nextTasksReason": null,
+    "otherTasks": [
+      {
+        "id": "TASK-001",
+        "path": ".spec/tasks/TASK-001.md",
+        "reason": "done",
+        "requires": []
+      },
+      {
+        "id": "TASK-003",
+        "path": ".spec/tasks/z/TASK-003.md",
+        "reason": "requires-open",
+        "requires": [
+          {
+            "id": "TASK-002",
+            "status": "open"
+          }
+        ]
+      },
+      {
+        "id": "TASK-004",
+        "path": ".spec/tasks/TASK-004.md",
+        "reason": "cancelled",
+        "requires": []
+      },
+      {
+        "id": "TASK-005",
+        "path": ".spec/tasks/TASK-005.md",
+        "reason": "invalid-extension",
+        "requires": []
+      },
+      {
+        "id": "TASK-006",
+        "path": ".spec/tasks/TASK-006.md",
+        "reason": "invalid-extension",
+        "requires": []
+      },
+      {
+        "id": "TASK-007",
+        "path": ".spec/tasks/TASK-007.md",
+        "reason": "phase-unknown",
+        "requires": []
+      },
+      {
+        "id": "TASK-012",
+        "path": ".spec/tasks/TASK-012.md",
+        "reason": "invalid-extension",
+        "requires": []
+      }
+    ],
+    "diagnostics": [
+      {
+        "code": "TASK-EXT-INVALID",
+        "severity": "error",
+        "path": ".spec/tasks/TASK-005.md",
+        "line": null
+      },
+      {
+        "code": "TASK-EXT-INVALID",
+        "severity": "error",
+        "path": ".spec/tasks/TASK-006.md",
+        "line": null
+      },
+      {
+        "code": "PLAN-PHASE-UNKNOWN",
+        "severity": "error",
+        "path": ".spec/tasks/TASK-007.md",
+        "line": null
+      },
+      {
+        "code": "TASK-EXT-INVALID",
+        "severity": "error",
+        "path": ".spec/tasks/TASK-008.md",
+        "line": null
+      },
+      {
+        "code": "TASK-EXT-INVALID",
+        "severity": "error",
+        "path": ".spec/tasks/TASK-012.md",
+        "line": null
+      }
+    ]
+  }
+}

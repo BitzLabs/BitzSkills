@@ -4,7 +4,7 @@
   "result": {
     "schemaVersion": "1.0",
     "tool": "bitz-sdd",
-    "toolVersion": "0.9.0",
+    "toolVersion": "0.10.0",
     "operation": "plan-pass",
     "status": "error",
     "written": [],
@@ -16,6 +16,7 @@
     "exitHistory": [],
     "reviewConditions": [],
     "confirmations": [],
+    "changeCommands": [],
     "diagnostics": [
       {
         "code": "EXT-WRITE-REFUSED",

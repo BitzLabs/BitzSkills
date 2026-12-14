@@ -7,7 +7,7 @@
 
 契約は plugins/bitz-sdd/spec/03_fixtureの形式.md §5 による。§5 の1〜6に加えて、期待値が規範の結果の形
 （01_共通契約 §3 の版、§6.1 の重大度、状態、並びとまとめ、行番号、§6.2 の終了コード、02_note §11 と 04_journal §8 の report の一覧、
-08_plan_status §4 と §8 の今の段階・passable・並び、09_write_commands の書いたファイルと記録の対応、10_plan_pass §4〜§7 の状態と確認の項目）と食い違わないことも確かめる。
+08_plan_status §1、§4 と §8 の状態・今の段階・passable・着手できる TASK がない理由・並び、09_write_commands の書いたファイルと記録の対応、10_plan_pass §4〜§7 の状態・確認の項目・変更を見るコマンド）と食い違わないことも確かめる。
 
 実行の例:
     uv run tests/bitz-sdd/validate_fixtures.py
@@ -54,11 +54,17 @@ LINE_CODES = {  # 01_共通契約 §6.1 の line の表
     "JOURNAL-ORDER",
     "JOURNAL-CLOSED",
 }
-TOOL_VERSION = "0.9.0"  # 01_共通契約 §3（第5段の後半の版）
+TOOL_VERSION = "0.10.0"  # 01_共通契約 §3（使いにくさの改良の版）
 COMMIT_PLACEHOLDER_START = "{{commit:"
 EXIT_BY_STATUS = {"passed": 0, "passed_with_warnings": 0, "ready": 0, "failed": 1, "error": 3}
 WRITTEN_CHANGES = {"created": "created", "appended": "modified", "modified": "modified"}  # written の change と files の change（03 §5 の1）
 CONFIRMATION_KINDS = ("manual", "review", "check-change", "exit-change", "task-change")  # 10_plan_pass §5 の並び
+OTHER_REASONS = {  # 08_plan_status §8.2: nextTasksReason ごとの、otherTasks の reason の条件
+    "tasks-done": lambda reasons: set(reasons) == {"done"},
+    "tasks-closed": lambda reasons: "requires-open" not in reasons and set(reasons) != {"done"},
+    "tasks-waiting": lambda reasons: "requires-open" in reasons,
+    "no-tasks": lambda reasons: set(reasons) <= {"invalid-extension", "phase-unknown"},
+}
 CAUSES = ("history", "removed-phase", "plan-replaced", "joined", "left", "risk-lowered")  # 同 §5 の causes の並び
 
 
@@ -141,18 +147,20 @@ def check_plan_result(name: str, result: dict, exit_code: object, problems: list
     plan = result.get("plan")
     current = result.get("currentPhase")
     next_tasks = result.get("nextTasks") or []
-    if status == "passed" and (exit_code != 0 or plan is None):
-        problems.append(f"{name}: plan の passed の終了コードが0でないか、plan が null である（08 §1 の4、§8.1）")
+    if status in EXIT_BY_STATUS and exit_code != EXIT_BY_STATUS[status]:
+        problems.append(f"{name}: 終了コードが status {status} の {EXIT_BY_STATUS[status]} でない（08 §1、01 §6.2）")
+    if status != "error" and plan is None:
+        problems.append(f"{name}: plan の {status} で plan が null である（08 §8.1）")
     if status == "error":
-        if exit_code != 3:
-            problems.append(f"{name}: plan の error の終了コードが3でない（08 §1）")
         if plan is not None or current is not None or result.get("phases", []) != [] or next_tasks != []:
             problems.append(f"{name}: plan の error で plan・currentPhase・phases・nextTasks が空でない（08 §8.1）")
     if next_tasks != sorted(next_tasks, key=lambda t: (t.get("id", ""), t.get("path", ""))):
         problems.append(f"{name}: nextTasks が id、パスの順でない（08 §8.2）")
     if next_tasks and (not isinstance(plan, dict) or plan.get("status") != "active" or current is None):
         problems.append(f"{name}: active でない PLAN か、今の段階がないのに nextTasks がある（08 §8.2）")
-    if result.get("operation") != "plan-status" or status != "passed":
+    if result.get("operation") == "plan-next":
+        check_next_result(name, result, problems)
+    if result.get("operation") != "plan-status" or status == "error":
         return
     phases = [p for p in result.get("phases") or [] if isinstance(p, dict)]
     unknown_changes = {p.get("checkChanges") is None for p in phases}
@@ -194,6 +202,24 @@ def check_plan_result(name: str, result: dict, exit_code: object, problems: list
                     problems.append(f"{where}: review[] が段階の TASK と合わない（08 §8.1.1）")
 
 
+def check_next_result(name: str, result: dict, problems: list[str]) -> None:
+    """plan next の理由と otherTasks が、08_plan_status §8.2 の中で食い違わないかを確かめる。スキーマが求める形は、ここでは見ない。"""
+    reason, plan = result.get("nextTasksReason"), result.get("plan") or {}
+    others = [task for task in result.get("otherTasks") or [] if isinstance(task, dict)]
+    if others != sorted(others, key=lambda t: (t.get("id", ""), t.get("path", ""))):
+        problems.append(f"{name}: otherTasks が id、パスの順でない（08 §8.2）")
+    if {task.get("path") for task in others} & {task.get("path") for task in result.get("nextTasks") or []}:
+        problems.append(f"{name}: 同じ TASK が nextTasks と otherTasks の両方にある（08 §8.2）")
+    for task in others:
+        requires = [entry.get("id") for entry in task.get("requires") or []]
+        if requires != sorted(set(requires)):
+            problems.append(f"{name}: otherTasks の {task.get('id')} の requires が ID の順でないか、重複がある（08 §8.2）")
+    if reason in OTHER_REASONS and not OTHER_REASONS[reason]([task.get("reason") for task in others]):
+        problems.append(f"{name}: otherTasks の reason が、nextTasksReason の {reason} と合わない（08 §8.2）")
+    if reason is not None and reason != "core-check-failed" and (plan.get("status") == "active") == (reason == "plan-not-active"):
+        problems.append(f"{name}: nextTasksReason の {reason} が、PLAN の status と合わない（08 §8.2）")
+
+
 def check_pass_result(name: str, args: list[str], result: dict, problems: list[str]) -> None:
     """plan pass の期待値が、10_plan_pass §4〜§7 の中で食い違わないかを確かめる。スキーマが求める形は、ここでは見ない。"""
     if result.get("status") == "error":
@@ -229,8 +255,13 @@ def check_pass_result(name: str, args: list[str], result: dict, problems: list[s
     refused = "EXT-CONFIRM-INVALID" in codes
     if (refused or not recording) and any(item.get("result") is not None for item in items):
         problems.append(f"{name}: 確認を受け付けていないのに、confirmations に result がある（10 §6、§7）")
-    if recording and result["status"] == "failed" and result.get("ready") and not refused and all(item.get("result") is not None for item in items):
-        problems.append(f"{name}: 書かない理由がないのに status が failed である（10 §6）")
+    missing = recording and not refused and any(item.get("result") is None for item in items)
+    if missing != ("EXT-CONFIRM-MISSING" in codes):
+        problems.append(f"{name}: 確認の足りない項目の有無と、EXT-CONFIRM-MISSING の有無が合わない（10 §6 の3）")
+    changed = next((item.get("paths") for item in items if item.get("kind") == "check-change"), [])
+    for command in result.get("changeCommands") or []:
+        if command[-len(changed) - 1 :] != ["--", *changed]:
+            problems.append(f"{name}: changeCommands のパスが、check-change の paths と違う（10 §7）")
     if result["status"] == "passed" and [item.get("path") for item in result.get("written") or []] != [result["plan"].get("path")]:
         problems.append(f"{name}: written が対象の PLAN でない（10 §7）")
 

@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-STATUS-CORE-FAILED-003",
+  "description": "Core の check が通過せず、対象の PLAN もなければ、plan status は failed でなく error、終了コード3になる",
+  "covers": [
+    "EXT-CORE-CHECK-FAILED",
+    "EXT-PLAN-UNAVAILABLE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "status",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}
