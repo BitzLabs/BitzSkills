@@ -1,7 +1,7 @@
 ---
 id: ADR-097
 title: 進捗照会と作業記録をsdd-trackに分ける
-status: proposed
+status: accepted
 relations:
   related:
     - ADR-033
@@ -41,3 +41,4 @@ relations:
 | Date | Summary | Reference |
 |---|---|---|
 | 2026-12-15 | 進捗と記録の管理を独立させる案を起票 | 提案41 |
+| 2026-12-15 | 利用者の承認により`accepted`へ変更 | 利用者の承認 |
