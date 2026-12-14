@@ -15,6 +15,7 @@ from bitz_sdd import gitutil
 from bitz_sdd.changes import ChangeSets
 from bitz_sdd.config import CONFIG_RELATIVE
 from bitz_sdd.coredocs import read_core_text
+from bitz_sdd.coreversion import CORE_PATHS, CoreVersion, DocumentParser
 from bitz_sdd.gittree import ObjectReader
 from bitz_sdd.plan_eval import has_pass_record, phase_of
 from bitz_sdd.plans import PASSED_KEY, PLAN, PlanDocument, classify_name, id_of, single_plans, stored_plan
@@ -185,9 +186,37 @@ class PlanHistory:
 
     # 検査（§3.3）
 
-    def origins(self, used: Iterable[str]) -> list[str]:
-        """C と比べる版のコミット（S、S が X からなら X の第1親、使った記録のコミット。重複なし）。"""
-        return list(dict.fromkeys([self.since, *([self.before] if self.before is not None else []), *used]))
+    def check_inputs(self, used: Iterable[str], parser: DocumentParser) -> tuple[list[CoreVersion], list[bytes]]:
+        """検査の保護と tests の比較に使う版（先頭は C）。間のコミットでだけ使った設定や試験も拾う。"""
+        commits = dict.fromkeys([self.commit, self.since, self.before, *used, *self.between])
+        versions: list[CoreVersion] = []
+        configs: dict[str, bytes] = {}
+        blobs: dict[str, bytes] = {}
+        seen: set[tuple[tuple[str, str], ...]] = set()
+        for commit in commits:
+            if commit is None:
+                continue
+            config = self.reader.entry(commit, (*self._prefix, *CONFIG_RELATIVE.split("/")))
+            if config is not None and config.is_file and config.object_id not in configs:
+                configs[config.object_id] = self.reader.read(config.object_id, b"blob")
+            # 同じ木の組合せは1回だけ調べ、別の版でも同じ文書の内容は読み直さない。
+            trees = tuple(
+                (path, item.object_id)
+                for path in CORE_PATHS
+                if (item := self.reader.entry(commit, (*self._prefix, *path.split("/")))) is not None and item.is_tree
+            )
+            if trees in seen:
+                continue
+            seen.add(trees)
+            contents: dict[str, bytes] = {}
+            for path, tree in trees:
+                for name, oid in self.reader.files(tree):
+                    if name.endswith(".md"):
+                        if oid not in blobs:
+                            blobs[oid] = self.reader.read(oid, b"blob")
+                        contents[f"{path}/{name}"] = blobs[oid]
+            versions.append(parser.version(contents))
+        return versions, list(configs.values())
 
     def compared(self, used: Iterable[str]) -> list[str]:
         """C の木と比べるコミット（§3.3 の2と3）。"""
@@ -201,11 +230,6 @@ class PlanHistory:
         for origin in self.compared(used):
             found |= self.changes.relative(gitutil.run_git(self.root, *DIFF_TREE, origin, self.commit))
         return sorted(found)
-
-    def extension_config(self, commit: str) -> bytes | None:
-        """その版の拡張の設定の内容。ファイルがなければ None。"""
-        item = self.reader.entry(commit, (*self._prefix, *CONFIG_RELATIVE.split("/")))
-        return self.reader.read(item.object_id, b"blob") if item is not None and item.is_file else None
 
     # TASK（§3.4）
 
