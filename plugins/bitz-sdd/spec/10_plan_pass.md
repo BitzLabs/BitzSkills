@@ -17,7 +17,7 @@
 ```text
 bitz-sdd plan pass <PLAN-ID> <段階の ID> [--workspace <パス>] [--format json|text]
 bitz-sdd plan pass <PLAN-ID> <段階の ID> --by <名前> --commit <コミットの ID> [--confirm <番号>=<文>]... [--at <日>] [--workspace <パス>] [--format json|text]
-bitz-sdd record verify --plan <PLAN-ID> [--workspace <パス>] [--timeout <秒>] [--format json|text]
+bitz-sdd record verify --plan <PLAN-ID> [--all-phases] [--workspace <パス>] [--timeout <秒>] [--format json|text]
 ```
 
 1つ目は**下見**で、評価と、人の確認が要る項目の一覧を出すだけで、書かない。2つ目が記録する。
@@ -31,7 +31,7 @@ bitz-sdd record verify --plan <PLAN-ID> [--workspace <パス>] [--timeout <秒>]
 - `--by` の値か `--confirm` の文が、前後の空白（Python の `str.strip`）を除くと空になるか、除いた後に制御文字（Unicode の `Cc`。LF とタブを含む）、U+2028、U+2029、
   UTF-8 で表せない文字がある。どちらも1行の文とする。
 - `plan pass` に `--base` がある（比べる範囲は §3 で自動で決める）。
-- `record verify` に、`--plan` と TASK の ID の両方があるか、どちらもない。`--plan` の値が PLAN の ID の形でない。
+- `record verify` に、`--plan` と TASK の ID の両方があるか、どちらもない。`--plan` の値が PLAN の ID の形でない。`--plan` がないのに `--all-phases` がある。
 
 `--by` と `--confirm` は自由な文を取るので、次の引数が `--` で始まっていても値とする（09_write_commands §2）。`--confirm` だけは2回以上指定できる。
 
@@ -152,7 +152,8 @@ Core の文書を読めない場合は、`manual` と `exit-change` だけを並
 
 1. `--commit` の値が C と等しくない（一覧を見た後に `HEAD` が変わった）。
 2. `--confirm` の番号に、§5 の項目がない。
-3. `--confirm` のない番号がある。診断は出さず、足りない項目の `result` を `null` にして示す。
+3. `--confirm` のない番号がある。`EXT-CONFIRM-MISSING`（error、パスは PLAN）を1件返し、足りない項目の `result` を `null` にして示す。`message` に、足りない番号をすべて書く。
+   `ready` が偽でも返す。
 
 `ready` が真で、1〜3のどれにも当たらなければ書く。項目が0件でも `--commit` は要る（下見で条件と履歴を見てから記録するようにするため）。
 
@@ -175,12 +176,18 @@ Core の文書を読めない場合は、`manual` と `exit-change` だけを並
 | `exitHistory[]` | §3.2 の履歴の `{commit, exit}`。`exit` は文字列として読んだ YAML の値。`error` なら空の配列 |
 | `reviewConditions[]` | 段階の TASK の妥当な `review.json` のうち、`decision` が `ready_with_conditions` のものの `conditions[]` を、`{task, action, owner, dueOrDecisionPoint}` として、TASK の ID、パス、`conditions[]` の順に並べたもの。確認は求めない。`error` なら空の配列 |
 | `confirmations[]` | §5 の項目。`number`、`kind`、`condition`、`task`、`decision`、`paths`、`causes`、`risk`、`result` をすべて持ち、その `kind` が持たない値は `null`（`paths` と `causes` は空の配列）とする。`result` は `--confirm` の文（前後の空白を除いたもの）で、受け付けていなければ `null`。`error` なら空の配列 |
-| `diagnostics[]` | lint の診断と、`EXT-CONFIRM-INVALID` か §2 で止まった診断。01_共通契約 §6.1 の並び |
+| `changeCommands[]` | `check-change` の項目があるとき、その変更の中身を見るコマンドの argv の配列（下）。なければ空の配列。`error` なら空の配列 |
+| `diagnostics[]` | lint の診断と、`EXT-CONFIRM-INVALID`、`EXT-CONFIRM-MISSING`、§2 で止まった診断。01_共通契約 §6.1 の並び |
 
 - 終了コードは、`passed` と `ready` が0、`failed` が1、`error` が3とする。
-- text の形では、条件の結果、`reviewConditions`、確認が要る項目を番号付きで（`causes` と `paths` をすべて含めて）示し、履歴が2項目以上あればすべてのコミットと `exit` を示す。検査の変更の中身は
-  `git log -p -c --full-history <S>..<C> -- <パス>`（S が X からなら X も含める）と、§3.3 の2で比べたコミット（S か X の第1親）と使った記録のコミットごとの
-  `git diff <比べたコミット> <C> -- <パス>` で見られることを書く（合流で捨てた変更は、`git log` では中身が出ないため）。段階の題、条件の文、レビューの条件、パスの中の制御文字は、`notes` と同じく置き換えて示す。`ready` なら、記録するためのコマンドの形（`--commit <C>` と、番号ごとの `--confirm <番号>=<文>`）を示す。
+- text の形では、条件の結果、`reviewConditions`、確認が要る項目を番号付きで（`causes` と `paths` をすべて含めて）示し、履歴が2項目以上あればすべてのコミットと `exit` を示す。検査の変更の中身を見るコマンドは `changeCommands[]` をシェルの引用符で
+  囲んで示す。段階の題、条件の文、レビューの条件、パスの中の制御文字は、`notes` と同じく置き換えて示す（`changeCommands[]` のパスは、実行できるように置き換えず、シェルの引用符で囲む。
+  制御文字は `$'…'` の形で書く）。`ready` なら、記録するためのコマンドの形（`--commit <C>` と、番号ごとの `--confirm <番号>=<文>`）を示す。確認が要る項目が0件なら、条件の結果を見て、次へ進めると
+  人が判断してから実行する、と書く。
+- `changeCommands[]` の各要素は、ワークスペースのルートで起動する argv（文字列の配列）とし、次の順に並べる。`<パス>…` は、`check-change` の `paths` のすべてを同じ順に並べたものである。
+  1. `git --literal-pathspecs log -p -c --full-history <S>..<C> -- <パス>…`。S が X からなら、`<S>..<C>` の代わりに `<C> --not <X>^@` の3つの引数とする。
+  2. §3.3 の2で比べたコミット（S か X の第1親。ない場合と C と等しい場合は省く）と、使った記録のコミット R（コードポイントの順。C と等しいもの、前に挙げたものは省く）ごとの
+     `git --literal-pathspecs diff <比べたコミット> <C> -- <パス>…`。合流で捨てた変更は1に中身が出ないため、これで見る。
 
 ## 8. 書き込み
 
@@ -247,3 +254,6 @@ passed:
 
 対象が0件なら、何も実行せずに `passed`、終了コード0とし、`written` と `records` を空の配列、`commit` を C とする。作業ツリーの確認（09_write_commands §3.2）は、対象を決めた後に行うので、
 0件なら行わない。
+
+`--all-phases` があれば、手順2と3の「今の段階」を、最初の段階から今の段階まで（今の段階がなければ、すべての段階）のそれぞれに読み替え、集めた TASK を重複なしで合わせる。後の段階の変更で
+古くなった、通過済みの段階の記録（`PLAN-REGRESSION`）を、まとめて採り直すためである。まだ始まっていない段階は対象にしない。手順4の除き方は同じとする。
