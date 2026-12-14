@@ -264,5 +264,5 @@ passed:
 古くなった、通過済みの段階の記録を、まとめて採り直すためである。手順4の除き方は同じとする。
 
 - 今の段階より後の段階は、通過の記録があっても（`PLAN-PASS-ORDER` の違反）対象にしない。
-- どれかの段階の `verify: {ids}` の TASK がちょうど1つでなければ、全体を `EXT-TARGET-UNAVAILABLE` で止める。
+- どれかの段階の `verify: {ids}` の TASK がちょうど1つでなければ、全体を `EXT-TARGET-UNAVAILABLE` で止める。対象のすべての段階を見て、当たる診断を合わせて返す。
 - `quality` の証拠（レビューの記録）が古いことによる `PLAN-REGRESSION` は、`verify` の記録では解消しない。
