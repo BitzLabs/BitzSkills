@@ -186,12 +186,12 @@ Core の文書を読めない場合は、`manual` と `exit-change` だけを並
   制御文字は `$'…'` の形で書く）。`ready` なら、記録するためのコマンドの形（`--commit <C>` と、番号ごとの `--confirm <番号>=<文>`）を示す。確認が要る項目が0件なら、条件の結果を見て、次へ進めると
   人が判断してから実行する、と書く。
 - `changeCommands[]` の各要素は、ワークスペースのルートで起動する argv（文字列の配列）とし、次の順に並べる。`<パス>…` は、`check-change` の `paths` のすべてを同じ順に並べたものである。
-  1. `git -c log.showRoot=true -c core.quotePath=false --literal-pathspecs log -p -m --full-history <共通> <S>..<C> -- <パス>…`。S が X からなら、`<S>..<C>` の代わりに `<C> --not <X>^@` の3つの引数とする。
+  1. `git -c log.showRoot=true -c log.follow=false -c core.quotePath=false --literal-pathspecs log -p --diff-merges=separate --full-history <共通> <S>..<C> -- <パス>…`。S が X からなら、`<S>..<C>` の代わりに `<C> --not <X>^@` の3つの引数とする。
   2. §3.3 の2で比べたコミット（S か X の第1親。ない場合と C と等しい場合は省く）と、使った記録のコミット R（コードポイントの順。C と等しいもの、前に挙げたものは省く）ごとの
      `git -c core.quotePath=false --literal-pathspecs diff <共通> <比べたコミット> <C> -- <パス>…`。
 
-  `<共通>` は、`--ignore-submodules=none --text --no-ext-diff --no-textconv` の4つの引数とする（サブモジュールの `ignore`、`.gitattributes` の `-diff`、外部の差分の道具で、中身が隠れないようにするため）。
-  `-m` は、合流で捨てた変更を、合流のコミットとそれぞれの親との差で見せる。
+  `<共通>` は、`--ignore-submodules=none --text --no-ext-diff --no-textconv --no-renames` の5つの引数とする（サブモジュールの `ignore`、`.gitattributes` の `-diff`、外部の差分の道具、名前の変更の検出で、中身が隠れないようにするため）。
+  `--diff-merges=separate` は、合流で捨てた変更を、合流のコミットとそれぞれの親との差で見せる。`-m` は、利用者の設定 `log.diffMerges` で弱まるので使わない（Git 2.43.0 で実測）。
 - UTF-8 で表せないバイトを含むパスは、JSON では `paths` と同じく、孤立したサロゲートの `\udcXX` で表す。
 
 ## 8. 書き込み
