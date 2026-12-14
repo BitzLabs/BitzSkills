@@ -541,6 +541,21 @@ class Confirmations(PassCase):
         self.assertEqual(codes(result), [("EXT-CONFIRM-MISSING", PLAN, None)])
         self.assertEqual(self.git("status", "--porcelain"), "")
 
+    def test_text_tells_why_nothing_was_written(self) -> None:
+        self.commit(PLAN=plan_text(status="draft"), T1=task_text())
+        head = self.commit(PLAN=plan_text(phase_text("P1", DONE + MANUAL)))
+        record = ["plan", "pass", "PLAN-001", "P1", "--by", "hide", "--commit", head, "--at", AT]
+        _, out, _ = run_cli(record, self.ws.root, self.core)
+        self.assertIn("failed（人の確認が足りないか", out)
+        self.assertNotIn("調べていない", out)
+        self.commit(T1=task_text(status="open"))
+        _, out, _ = run_cli(record[:4], self.ws.root, self.core)
+        self.assertIn("failed（段階の条件を満たしていない", out)
+        broken = self.ws.tmp / "failing.py"
+        broken.write_text((self.ws.tmp / "core.py").read_text(encoding="utf-8").replace('{"status": "passed"}))\nelse', '{"status": "failed"}))\nelse'), encoding="utf-8")
+        _, out, _ = run_cli(record[:4], self.ws.root, f"{sys.executable} {broken}")
+        self.assertIn("TASK と検査の変更を調べていない", out)
+
     def test_text_without_items(self) -> None:
         """確認が要る項目がなくても、人の判断が要ることを書く。"""
         self.commit(PLAN=plan_text(status="draft"), T1=task_text())

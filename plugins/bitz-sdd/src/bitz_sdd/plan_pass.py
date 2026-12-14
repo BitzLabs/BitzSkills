@@ -314,7 +314,10 @@ def _change_commands(history: PlanHistory, used: list[str], paths: list[str]) ->
 
 
 def _documents_with_other_tests(schemas: Schemas, now: CoreVersion, then: CoreVersion) -> Iterator[str]:
-    """2つの版で `tests` の値が違う、どちらかの版で承認済みの REQ と TECH の、今の版でのパス。"""
+    """2つの版で `tests` の値が違う、どちらかの版で承認済みの REQ と TECH の、2つの版でのパス。
+
+    ファイル名も変えられると、今のパスだけでは、前の `tests` が案内のコマンドに出ないためである。
+    """
     for document in now.documents:
         if document.id is None:
             continue
@@ -325,7 +328,7 @@ def _documents_with_other_tests(schemas: Schemas, now: CoreVersion, then: CoreVe
             continue
         approved = any(item.status == schemas.approved_spec_status for item in pair)
         if approved and pair[0].frontmatter.get("tests", []) != pair[1].frontmatter.get("tests", []):
-            yield document.path
+            yield from (item.path for item in pair)
 
 
 def _task_changes(evaluator: Evaluator, plan: PlanDocument, phase: dict[str, Any], history: PlanHistory) -> list[dict[str, Any]]:
