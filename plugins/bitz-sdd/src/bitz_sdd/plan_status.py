@@ -11,15 +11,30 @@ from bitz_sdd import __version__
 from bitz_sdd.coredocs import CoreDocument
 from bitz_sdd.diagnostics import STATUS_EXIT, Collector
 from bitz_sdd.lint import run_lint_session
-from bitz_sdd.plan_eval import ConditionOutcome, Evaluator, current_phase, has_pass_record
+from bitz_sdd.plan_eval import FAILED, PASSED, ConditionOutcome, Evaluator, current_phase, has_pass_record
 from bitz_sdd.plans import PlanDocument, target_plan
 from bitz_sdd.schemas import Schemas
+from bitz_sdd.write_result import ERROR
 
 STATUS_OPERATION = "plan-status"
 NEXT_OPERATION = "plan-next"
 DISPLAY_NOT_STARTED = "未着手"
 DISPLAY_DONE = "完了"
 DISPLAY_CANCELLED = "取りやめ"
+
+CHECK_FAILED_CODE = "EXT-CORE-CHECK-FAILED"
+# `nextTasksReason`（08 §8.2）
+CORE_CHECK_FAILED = "core-check-failed"
+PLAN_NOT_ACTIVE = "plan-not-active"
+ALL_PHASES_PASSED = "all-phases-passed"
+NO_TASKS = "no-tasks"
+TASKS_DONE = "tasks-done"
+TASKS_CLOSED = "tasks-closed"
+TASKS_WAITING = "tasks-waiting"
+# `otherTasks[].reason`。終わった TASK と取りやめた TASK では、TASK の status をそのまま使う
+INVALID_EXTENSION = "invalid-extension"
+PHASE_UNKNOWN = "phase-unknown"
+REQUIRES_OPEN = "requires-open"
 
 
 @dataclass
@@ -34,9 +49,11 @@ def _result(
     plan: PlanDocument | None = None,
     phases: list[dict[str, Any]] | None = None,
     next_tasks: list[CoreDocument] | None = None,
+    reason: str | None = None,
+    other_tasks: list[dict[str, Any]] | None = None,
 ) -> PlanResult:
     """結果を作る。plan がなければ error の形（08 §8.1）。"""
-    status = "passed" if plan is not None else "error"
+    status = ERROR if plan is None else FAILED if collector.has_code(CHECK_FAILED_CODE) else PASSED
     current = current_phase(plan) if plan is not None else None
     result: dict[str, Any] = {
         "schemaVersion": "1.0",
@@ -50,6 +67,9 @@ def _result(
     if not next_only:
         result["phases"] = phases or []
     result["nextTasks"] = [{"id": task.id, "path": task.path} for task in next_tasks or []]
+    if next_only:
+        result["nextTasksReason"] = reason
+        result["otherTasks"] = other_tasks or []
     result["diagnostics"] = collector.as_json()
     return PlanResult(result, STATUS_EXIT[status])
 
@@ -75,8 +95,57 @@ def run_plan(
 
     # 4. 段階と条件
     evaluator.lint_clean = not collector.has_severity("error")
-    phases = [] if next_only else [phase_result(evaluator, plan, phase) for phase in plan.phases]
-    return _result(collector, next_only, plan, phases, evaluator.next_tasks(plan))
+    next_tasks = evaluator.next_tasks(plan)
+    if next_only:
+        reason, others = _other_tasks(evaluator, plan, next_tasks, collector.has_code(CHECK_FAILED_CODE))
+        return _result(collector, next_only, plan, None, next_tasks, reason, others)
+    return _result(collector, next_only, plan, [phase_result(evaluator, plan, phase) for phase in plan.phases], next_tasks)
+
+
+def _other_tasks(
+    evaluator: Evaluator, plan: PlanDocument, next_tasks: list[CoreDocument], check_failed: bool
+) -> tuple[str | None, list[dict[str, Any]]]:
+    """着手できる TASK がない理由（あれば None）と、着手できない TASK（08 §8.2）。"""
+    schemas = evaluator.schemas
+    phase = current_phase(plan)
+    if check_failed:
+        return CORE_CHECK_FAILED, []
+    if plan.frontmatter["status"] not in schemas.next_tasks_plan_statuses:
+        return PLAN_NOT_ACTIVE, []
+    if phase is None:
+        return ALL_PHASES_PASSED, []
+
+    members = evaluator.members(plan, phase["id"])
+    ready = {task.path for task in next_tasks}
+    rows = [
+        _other_task(task, INVALID_EXTENSION if task.path not in evaluator.context.valid_tasks else PHASE_UNKNOWN)
+        for task in members.unbound
+    ]
+    for task in members.tasks:
+        if task.path in ready:
+            continue
+        if task.status == schemas.open_task_status:
+            rows.append(_other_task(task, REQUIRES_OPEN, evaluator.pending_requires(task)))
+        else:
+            rows.append(_other_task(task, str(task.status)))
+    rows.sort(key=lambda row: (row["id"], row["path"]))
+
+    statuses = {task.status for task in members.tasks}
+    if next_tasks:
+        reason = None
+    elif not members.tasks:
+        reason = NO_TASKS
+    elif schemas.open_task_status in statuses:
+        reason = TASKS_WAITING
+    elif members.unbound or statuses != {schemas.task_done_status}:
+        reason = TASKS_CLOSED
+    else:
+        reason = TASKS_DONE
+    return reason, rows
+
+
+def _other_task(task: CoreDocument, reason: str, requires: list[dict[str, Any]] | None = None) -> dict[str, Any]:
+    return {"id": str(task.id), "path": task.path, "reason": reason, "requires": requires or []}
 
 
 def phase_result(evaluator: Evaluator, plan: PlanDocument, phase: dict[str, Any]) -> dict[str, Any]:

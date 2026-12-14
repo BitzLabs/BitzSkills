@@ -678,12 +678,18 @@ class Evaluator:
             task
             for task in self.phase_tasks(plan, phase)
             if task.status == self.schemas.open_task_status
-            and all(self._is_done(required) for required in requires_of(self.schemas, task.frontmatter))
+            and not self.pending_requires(task)
         ]
 
-    def _is_done(self, task_id: str) -> bool:
-        task = self.now.single_task(task_id)
-        return task is not None and task.status == self.schemas.task_done_status
+    def pending_requires(self, task: CoreDocument) -> list[dict[str, Any]]:
+        """先行する TASK のうち、終わったといえないものの `{id, status}`（コードポイントの順、重複なし）。文書がちょうど1つでなければ status は null。"""
+        rows = []
+        for required in sorted(set(requires_of(self.schemas, task.frontmatter))):
+            found = self.now.single_task(required)
+            status = found.status if found is not None else None
+            if status != self.schemas.task_done_status:
+                rows.append({"id": required, "status": status})
+        return rows
 
 
 def _band_problem(name: str, recorded: str | None, task: CoreDocument) -> str:

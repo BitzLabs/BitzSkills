@@ -18,11 +18,12 @@ from pathlib import Path
 from typing import Any
 from unittest import mock
 
-from bitz_sdd import gitutil
+from bitz_sdd import gitutil, plan_status
 from bitz_sdd.basever import BaseUnavailable, load_base
 from bitz_sdd.changes import ChangeSets
 from bitz_sdd.coreversion import CommitVersions, DocumentParser
 from bitz_sdd.paths import RealPaths, RealPosition, RelatedPaths, overlaps
+from bitz_sdd.plan_next_text import GUIDES
 from bitz_sdd.records import RecordInvalid, RecordMissing, RecordReader, read_json_record
 from bitz_sdd.schemas import SCHEMA_FILES, Schemas, default_quality_schema_dir
 
@@ -752,6 +753,150 @@ class PlanCommand(PlanCase):
         code, out, _ = run_cli(["plan", "next", "PLAN-009"], self.ws.root, self.fake)
         self.assertEqual(code, 3)
         self.assertIn("EXT-PLAN-UNAVAILABLE", out)
+
+
+class NextTasks(PlanCase):
+    """着手できる TASK がない理由と、次に行うこと（08 §8.2）。"""
+
+    EXIT = "      - tasks: done\n"
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.plan()
+
+    def plan(self, **options: Any) -> None:
+        self.ws.write(".spec/plans/PLAN-001.md", plan_text(self.EXIT, **options))
+
+    def task(self, number: int, status: str = "open", *requires: str, place: str = "x-phase: P1") -> None:
+        relations = f"relations:\n  requires: [{', '.join(requires)}]\n" if requires else ""
+        text = task_text(f"TASK-{number:03d}", extra=relations).replace("status: open", f"status: {status}").replace("x-phase: P1", place)
+        self.ws.write(f".spec/tasks/TASK-{number:03d}.md", text)
+
+    def next(self, *, code: int = 0) -> tuple[dict[str, Any], str]:
+        """JSON の結果と、text の形。"""
+        argv = ["plan", "next", "PLAN-001"]
+        found, out, err = run_cli([*argv, "--format", "json"], self.ws.root, self.fake)
+        self.assertEqual(found, code, out + err)
+        result = json.loads(out)
+        self.assertEqual([error.message for error in SCHEMAS.plan_next_validator.iter_errors(result)], [])
+        found, text, _ = run_cli(argv, self.ws.root, self.fake)
+        self.assertEqual(found, code)
+        return result, text
+
+    def rows(self, result: dict[str, Any]) -> list[tuple[str, str, list[tuple[str, str | None]]]]:
+        return [(row["id"], row["reason"], [(item["id"], item["status"]) for item in row["requires"]]) for row in result["otherTasks"]]
+
+    def test_the_schema_lists_the_reasons(self) -> None:
+        """理由の値と並びは、スキーマの一覧と同じである。"""
+        properties = SCHEMAS.plan_status["$defs"]["planNext"]["properties"]
+        reasons = [
+            plan_status.CORE_CHECK_FAILED,
+            plan_status.PLAN_NOT_ACTIVE,
+            plan_status.ALL_PHASES_PASSED,
+            plan_status.NO_TASKS,
+            plan_status.TASKS_DONE,
+            plan_status.TASKS_CLOSED,
+            plan_status.TASKS_WAITING,
+        ]
+        self.assertEqual([*reasons, None], properties["nextTasksReason"]["enum"])
+        self.assertEqual(list(GUIDES), reasons)
+        others = [plan_status.INVALID_EXTENSION, plan_status.PHASE_UNKNOWN, *SCHEMAS.closed_task_statuses, plan_status.REQUIRES_OPEN]
+        self.assertEqual(set(others), set(properties["otherTasks"]["items"]["properties"]["reason"]["enum"]))
+
+    def test_first_three_reasons_hide_the_tasks(self) -> None:
+        """先の理由に当たれば、後の理由に当たっても、それを返す。"""
+        self.task(1, "done")
+        self.plan(status="draft", passed=True)
+        make_fake_core(self.ws.tmp, check={"status": "failed"})
+        result, text = self.next(code=1)
+        self.assertEqual((result["status"], result["nextTasksReason"], result["otherTasks"]), ("failed", "core-check-failed", []))
+        self.assertIn("check --full の診断を直す", text)
+        self.assertIn("--base", text)
+        make_fake_core(self.ws.tmp)
+        result, text = self.next()
+        self.assertEqual((result["nextTasksReason"], result["otherTasks"]), ("plan-not-active", []))
+        self.assertIn("PLAN の status が draft である", text)
+        self.plan(passed=True)
+        result, text = self.next()
+        self.assertEqual((result["nextTasksReason"], result["currentPhase"], result["otherTasks"]), ("all-phases-passed", None, []))
+        self.assertIn("すべての段階の通過を記録した", text)
+
+    def test_no_tasks(self) -> None:
+        result, text = self.next()
+        self.assertEqual((result["nextTasksReason"], self.rows(result)), ("no-tasks", []))
+        self.assertIn("今の段階の TASK がない", text)
+        # 段階に結び付けられない TASK だけでは、段階の TASK は0件のまま
+        self.task(1, place="x-phase: P9")
+        self.task(2, "done", place="x-phase: 1")
+        result, text = self.next()
+        self.assertEqual((result["nextTasksReason"], self.rows(result)), ("no-tasks", [("TASK-001", "phase-unknown", []), ("TASK-002", "invalid-extension", [])]))
+        self.assertIn("x-phase の段階が PLAN にない", text)
+        self.assertIn("TASK-EXT-INVALID", text)
+
+    def test_tasks_done(self) -> None:
+        self.task(1, "done")
+        self.task(2, "done")
+        result, text = self.next()
+        self.assertEqual((result["nextTasksReason"], self.rows(result)), ("tasks-done", [("TASK-001", "done", []), ("TASK-002", "done", [])]))
+        self.assertLess(text.index("plan status PLAN-001 で条件を見て"), text.index("plan pass PLAN-001 P1 の下見"))
+
+    def test_tasks_closed(self) -> None:
+        self.task(1, "done")
+        for name, arguments, expected in (
+            ("取りやめた TASK", {"status": "cancelled"}, "cancelled"),
+            ("誤りのある TASK", {"place": "x-phase: P1\nx-risk-downgrade: x"}, "invalid-extension"),
+            ("段階のない TASK", {"status": "cancelled", "place": "x-phase: P9"}, "phase-unknown"),
+        ):
+            with self.subTest(name=name):
+                self.task(2, **arguments)
+                result, text = self.next()
+                self.assertEqual((result["nextTasksReason"], self.rows(result)), ("tasks-closed", [("TASK-001", "done", []), ("TASK-002", expected, [])]))
+                self.assertIn("取りやめた TASK は x-plan と x-phase を消して段階から外し", text)
+                self.assertIn("結び付けられない TASK は直す", text)
+
+    def test_tasks_waiting(self) -> None:
+        """先行する TASK は、終わったといえないものだけを、重複なしで ID の順に示す。"""
+        self.task(1, "open", "TASK-010", "REQ-001", "TASK-009", "TASK-008", "TASK-007", "TASK-010")
+        outside = "---\nid: TASK-{}\nstatus: {}\n---\n\n# TASK-{}\n"
+        for identifier, status in (("010", "open"), ("008", "cancelled"), ("007", "done")):
+            self.ws.write(f".spec/tasks/TASK-{identifier}.md", outside.format(identifier, status, identifier))
+        result, text = self.next()
+        pending = [("TASK-008", "cancelled"), ("TASK-009", None), ("TASK-010", "open")]
+        self.assertEqual((result["nextTasksReason"], self.rows(result)), ("tasks-waiting", [("TASK-001", "requires-open", pending)]))
+        self.assertIn("TASK-008（cancelled）、TASK-009（文書が決まらない）、TASK-010（open）", text)
+        self.assertIn("取りやめた TASK は待っても終わらないので、relations.requires を見直す", text)
+        self.task(1, "open", "TASK-010")
+        self.assertNotIn("待っても終わらない", self.next()[1])
+
+    def test_other_tasks_beside_the_next_tasks(self) -> None:
+        self.task(1, "done")
+        self.task(2, "open", "TASK-001")
+        self.task(3, "open", "TASK-002")
+        self.task(4, "cancelled")
+        self.task(5, place="x-phase: P9")
+        result, text = self.next()
+        self.assertEqual(result["nextTasks"], [{"id": "TASK-002", "path": ".spec/tasks/TASK-002.md"}])
+        self.assertIsNone(result["nextTasksReason"])
+        rows = [("TASK-001", "done", []), ("TASK-003", "requires-open", [("TASK-002", "open")]), ("TASK-004", "cancelled", []), ("TASK-005", "phase-unknown", [])]
+        self.assertEqual(self.rows(result), rows)
+        self.assertNotIn("理由:", text)
+        self.assertIn("先行する TASK が終わっていない: TASK-002（open）", text)
+
+    def test_core_check_failure_is_the_only_reason_to_fail(self) -> None:
+        """lint のほかの error では、終了コードを1にしない。"""
+        self.task(1, place="x-phase: 1")
+        for check, code in (({"status": "passed_with_warnings"}, 0), ({"status": "blocked"}, 1)):
+            with self.subTest(check=check):
+                make_fake_core(self.ws.tmp, check=check)
+                self.next(code=code)
+                found, out, _ = run_cli(["plan", "status", "PLAN-001", "--format", "json"], self.ws.root, self.fake)
+                result = json.loads(out)
+                self.assertEqual([error.message for error in SCHEMAS.plan_status_validator.iter_errors(result)], [])
+                self.assertEqual((found, result["status"]), (code, "failed" if code else "passed"))
+                self.assertIn("error", [item["severity"] for item in result["diagnostics"]])
+                self.assertEqual(len(result["phases"]), 1)  # 評価できた内容は出す
+                _, text, _ = run_cli(["plan", "status", "PLAN-001"], self.ws.root, self.fake)
+                self.assertEqual("評価が欠けている" in text, bool(code))
 
 
 class UnreadableBase(PlanCase):

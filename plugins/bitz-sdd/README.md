@@ -1,4 +1,4 @@
-# bitz-sdd 0.9.0
+# bitz-sdd 0.10.0
 
 BitzSkills 2系の仕様計画と実装を支援する日本語スキルの試作版。1系とは別の実装である。
 計画の入口は `skills/sdd-plan/SKILL.md`、実装の入口は `skills/sdd-implement/SKILL.md`、
@@ -29,6 +29,7 @@ Core実行体は別途導入する。スキルの正本はリポジトリのSDD�
 第4段（0.7.0）で、PLANの通過の条件の評価（`plan status`、`plan next`）と、通過の後の回帰と検査の変更の警告を加えた。verifyと品質の記録（`bitz-quality`）は読むだけである。
 第5段の前半（0.8.0）で、verifyの記録（`record verify`）、JOURNALの記録（`journal add`）、PLANのひな形（`plan new`）を書くコマンドを加えた。
 第5段の後半（0.9.0）で、PLANの段階の通過の記録（`plan pass`）と、段階のTASKをまとめて確かめる `record verify --plan` を加えた。
+0.10.0で、止まった理由と次に行うことを、`plan next` と `plan pass` の結果から読めるようにした。前の段階のTASKの記録もまとめて採り直す `record verify --plan --all-phases` も加えた。
 CLIはCoreの公開のCLIとJSONの結果だけを使い（`bitz doctor`、`bitz check --full`と、`record verify`での`bitz verify`）、Coreの内部APIに依存しない。
 Coreの仕様文書を書き換えず、Coreの結果を変えない。
 
@@ -41,7 +42,7 @@ bitz-sdd plan next <PLAN-ID> [--workspace <パス>] [--base <リビジョン>] [
 bitz-sdd plan pass <PLAN-ID> <段階のID> [--workspace <パス>] [--format json|text]
 bitz-sdd plan pass <PLAN-ID> <段階のID> --by <名前> --commit <コミットのID> [--confirm <番号>=<文>]... [--at <日>]
                    [--workspace <パス>] [--format json|text]
-bitz-sdd record verify (<TASK-ID>... | --plan <PLAN-ID>) [--workspace <パス>] [--timeout <秒>] [--format json|text]
+bitz-sdd record verify (<TASK-ID>... | --plan <PLAN-ID> [--all-phases]) [--workspace <パス>] [--timeout <秒>] [--format json|text]
 bitz-sdd journal add <TASK-ID> --status <状態> [--did <文>] [--result <文>] [--reason <文>] [--resume <文>]
                      [--next <文>] [--summary <文>] [--at <日時>] [--workspace <パス>] [--format json|text]
 bitz-sdd plan new --title <題> (--single-phase | --phase <題>...) [--serves <MS-ID>]... [--workspace <パス>] [--format json|text]
@@ -53,10 +54,13 @@ bitz-sdd plan new --title <題> (--single-phase | --phase <題>...) [--serves <M
   TASKの `changes` にそのファイルを入れる（Core 1.1で予約する候補。提案35 §8）。
 - `plan status` は、段階を通過できない理由を見つける道具で、通過の判断は人が行い、`plan pass` で記録する。CIで使うときは、履歴と内容を全部取り（浅いクローンと部分クローンでは判定できない）、
   `--base` に統合先とのmerge baseを渡す。確かめないことは、規範の[既知の制限](spec/README.md)に書く。
+- `plan status` と `plan next` は、Coreの `check --full` が失敗していると、状態を `failed`、終了コードを1にする（0.9.0までは `passed` と0だった。TASKとCoreの文書を読めず、評価が欠けているため）。
+  通過できない段階、lintのほかのerror、`EXT-BASE-UNAVAILABLE` では、終了コードを非0にしない。
+- `plan next` は、着手できるTASKがなければ、理由を `nextTasksReason` に返す。着手できないTASKと、待っている先行のTASKは `otherTasks` に返す。textの形では、次に行うことも示す。
 - 拡張の版はCoreと別に管理し、タグは `bitz-sdd-v<版>` とする。ライセンスはMIT（`LICENSE`）。
 - 試験: 単体試験は `uv run --project plugins/bitz-sdd python -m unittest discover -s tests/bitz-sdd -p 'test_*.py'`、
   受入れの fixture は `uv run tests/bitz-sdd/run_fixtures.py --jobs 6`（形の監査は同じく `validate_fixtures.py`）。
-- 0.4.0〜0.9.0はCLIを足した版である。3つのスキルの本文の版は、各 `SKILL.md` の `metadata.version` で管理する。`evals/skills/sdd/batches/` の測定条件は0.3.0で測った記録で、
+- 0.4.0〜0.10.0はCLIを足すか改めた版である。3つのスキルの本文の版は、各 `SKILL.md` の `metadata.version` で管理する。`evals/skills/sdd/batches/` の測定条件は0.3.0で測った記録で、
   候補の版がplugin.jsonと一致しないので、0.4.0以降の下では起動しない（`evals/skills/sdd/batch.py`）。スキルを測り直すときは、新しい測定条件を今の版で作る。
 
 ### 導入とスキルからの使い方
@@ -93,6 +97,8 @@ git commit …                                       # 記録をコミットす�
 - 実行ファイルがない、時間切れ、REQが `draft` など、試験の合否を示さない結果は記録しない。
 - `--plan <PLAN-ID>` を使うと、PLANの今の段階の `verify` と `quality` の条件に要るTASKのうち、新しい通過の記録が足りないものだけを選んで記録する。
   足りないTASKがなければ、何も実行せずに終わる。
+- `--all-phases` も付けると、最初の段階から今の段階まで（すべての段階を通過していれば、すべての段階）から選ぶ。後の段階の変更で古くなり、`PLAN-REGRESSION` が出た前の段階のverifyの記録を、
+  まとめて採り直すときに使う。レビューの記録が古いことによる `PLAN-REGRESSION` は、これでは解消しない。
 
 `plan pass` は、PLANの今の段階を次へ進めてよいかを人が判断し、その記録をPLANに残すためのコマンドである。段階の間に検査や通過の条件が変わっていれば、途中で元へ戻していても示す。
 普通の流れは次のとおり。
@@ -111,7 +117,8 @@ git add -- .spec/plans/PLAN-001.md && git commit … # 5. 記録をコミット�
 - **エージェントは、人が示した判断なしに `--by` を付けて実行しない**。段階の通過は人の判断である。下見までを行い、一覧を人に見せて、名前と、番号ごとの結果の文を受け取ってから記録する。
   コマンドは、本当に人が確かめたかを検査できない。
 - **確認が要る項目**は、`manual` の条件、`not_ready` か `unknown` のレビュー、検査の変更、通過の条件の変更、段階に入ったか外れたか帯を下げたTASKである。リスクの帯によらない。
-  1つでも `--confirm` がなければ記録しない。検査の変更の中身は、下見のtextの形が示す `git log` と `git diff` で見る。
+  1つでも `--confirm` がなければ記録せず、足りない番号を `EXT-CONFIRM-MISSING` で示す。検査の変更の中身は、下見が示す `git log` と `git diff` を、ワークスペースのルートで実行して見る
+  （JSONでは `changeCommands` のargvの配列、textではシェルの引用符で囲んだ同じコマンド）。
 - **記録を含むPRは、マージコミットで統合する**。通過の記録もコミットのIDを持つ。IDが変わると、次の段階の始まりを決められず、PLANが `active` になってからの変更をすべて示すことになる。
 - 作業ツリーに変更があると実行しない。履歴をすべて使うので、浅いクローンでは実行できない。
 - 最後の段階を記録しても、PLANの `status` は変えない。`done` にするのは人が行う。

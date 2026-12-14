@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterator, Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -12,7 +12,7 @@ from bitz_sdd import core, gitutil, pass_record, writer
 from bitz_sdd.coreversion import CoreVersion
 from bitz_sdd.diagnostics import Collector
 from bitz_sdd.gittree import ObjectReader
-from bitz_sdd.history import PlanHistory
+from bitz_sdd.history import ACTIVATED, PlanHistory
 from bitz_sdd.lint import lint_workspace
 from bitz_sdd.plan_eval import (
     MANUAL_CONDITION,
@@ -48,15 +48,10 @@ class Confirmation:
     at: str | None  # None なら実行した日
 
 
-@dataclass
-class PassResult(WriteResult):
-    compared_commits: list[str] = field(default_factory=list)  # 検査の変更を見るために比べたコミット（text の案内に使う）
-
-
-def _failure(collector: Collector) -> PassResult:
+def _failure(collector: Collector) -> WriteResult:
     empty = {"commit": None, "plan": None, "phase": None, "ready": False, "since": None}
-    made = make_result(OPERATION, ERROR, collector, {**empty, "exitHistory": [], "reviewConditions": [], "confirmations": []})
-    return PassResult(made.result, made.exit_code)
+    lists: dict[str, Any] = {"exitHistory": [], "reviewConditions": [], "confirmations": [], "changeCommands": []}
+    return make_result(OPERATION, ERROR, collector, {**empty, **lists})
 
 
 def _is_shallow(root: Path) -> bool:
@@ -70,7 +65,7 @@ def run_plan_pass(
     confirmation: Confirmation | None,
     schemas: Schemas,
     environment: Mapping[str, str],
-) -> PassResult:
+) -> WriteResult:
     """confirmation がなければ、下見だけをする。"""
     collector = Collector(schemas)
 
@@ -163,7 +158,7 @@ class Review:
     exit_history: list[dict[str, Any]]
     review_conditions: list[dict[str, str]]
     confirmations: list[dict[str, Any]]
-    compared_commits: list[str]
+    change_commands: list[list[str]]
 
     def accept(self, confirmation: Confirmation, collector: Collector) -> bool:
         """確認を照らし合わせ、受け付けた文を項目に入れる（§6）。すべての項目を確認したか。"""
@@ -178,9 +173,14 @@ class Review:
             return False
         for item in self.confirmations:
             item["result"] = confirmation.results.get(item["number"])
-        return all(item["result"] is not None for item in self.confirmations)
+        missing = [item["number"] for item in self.confirmations if item["result"] is None]
+        if missing:
+            numbers = "、".join(map(str, missing))
+            reason = f"確認の結果がない番号がある: {numbers}。確かめた結果を、番号ごとに --confirm '<番号>=<文>' で渡す"
+            collector.add("EXT-CONFIRM-MISSING", self.plan.path, reason)
+        return not missing
 
-    def result(self, collector: Collector, status: str, target: Replacement | None = None) -> PassResult:
+    def result(self, collector: Collector, status: str, target: Replacement | None = None) -> WriteResult:
         fields = {
             "commit": self.commit,
             "plan": plan_row(self.plan),
@@ -190,9 +190,9 @@ class Review:
             "exitHistory": self.exit_history,
             "reviewConditions": self.review_conditions,
             "confirmations": self.confirmations,
+            "changeCommands": self.change_commands,
         }
-        made = make_result(OPERATION, status, collector, fields, [target] if target is not None else [])
-        return PassResult(made.result, made.exit_code, self.compared_commits)
+        return make_result(OPERATION, status, collector, fields, [target] if target is not None else [])
 
 
 def _review(evaluator: Evaluator, plan: PlanDocument, phase: dict[str, Any], root: Path, commit: str) -> Review:
@@ -203,6 +203,7 @@ def _review(evaluator: Evaluator, plan: PlanDocument, phase: dict[str, Any], roo
         for text in dict.fromkeys(condition[MANUAL_CONDITION] for condition in phase["exit"] if MANUAL_CONDITION in condition)
     ]
     used = evaluator.used_commits(plan, phase) if readable else []
+    change_commands: list[list[str]] = []
     with ObjectReader(root) as reader:
         history = PlanHistory(reader, evaluator.changes, root, evaluator.schemas, plan, phase["id"], commit)
         exit_history = history.exit_history()
@@ -210,7 +211,9 @@ def _review(evaluator: Evaluator, plan: PlanDocument, phase: dict[str, Any], roo
         if readable:
             items += _not_ready_reviews(evaluator, plan, phase)
             paths = _check_changes(evaluator, history, used)
-            items += [{"kind": "check-change", "paths": paths}] if paths else []
+            if paths:
+                items.append({"kind": "check-change", "paths": paths})
+                change_commands = _change_commands(history, used, paths)
             items += _task_changes(evaluator, plan, phase, history)
     order = evaluator.schemas.confirmation_kinds
     items.sort(key=lambda item: order.index(item["kind"]))  # 種類の中の並びは、作った順のまま
@@ -228,7 +231,7 @@ def _review(evaluator: Evaluator, plan: PlanDocument, phase: dict[str, Any], roo
         exit_history=exit_history,
         review_conditions=_review_conditions(evaluator, plan, phase),
         confirmations=[_confirmation(number, item) for number, item in enumerate(items, start=1)],
-        compared_commits=history.compared(used),
+        change_commands=change_commands,
     )
 
 
@@ -292,6 +295,22 @@ def _check_changes(evaluator: Evaluator, history: PlanHistory, used: list[str]) 
     for then in versions.values():
         found.update(_documents_with_other_tests(evaluator.schemas, now, then))
     return sorted(found)
+
+
+# 検査の変更の中身を見るコマンドの、差の出し方（§7）。サブモジュールの ignore、`.gitattributes` の -diff、外部の差分の道具、名前の変更の検出で隠れないようにする
+SHOW_EVERYTHING = ("--ignore-submodules=none", "--text", "--no-ext-diff", "--no-textconv", "--no-renames")
+
+
+def _change_commands(history: PlanHistory, used: list[str], paths: list[str]) -> list[list[str]]:
+    """検査の変更の中身を、ワークスペースのルートで見るコマンドの argv（§7）。間のコミットごとの変更と、比べた版から C への差。"""
+    log = ["git", "-c", "log.showRoot=true", "-c", "log.follow=false", "-c", "core.quotePath=false", "--literal-pathspecs", "log", "-p", "--diff-merges=separate", "--full-history"]
+    diff = ["git", "-c", "core.quotePath=false", "--literal-pathspecs", "diff"]
+    # S が X からなら、X 自身の変更も含める
+    between = [history.commit, "--not", f"{history.since}^@"] if history.reason == ACTIVATED else [f"{history.since}..{history.commit}"]
+    return [
+        [*log, *SHOW_EVERYTHING, *between, "--", *paths],
+        *([*diff, *SHOW_EVERYTHING, origin, history.commit, "--", *paths] for origin in history.compared(used)),
+    ]
 
 
 def _documents_with_other_tests(schemas: Schemas, now: CoreVersion, then: CoreVersion) -> Iterator[str]:

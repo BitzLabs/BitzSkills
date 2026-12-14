@@ -60,8 +60,12 @@ def run_record_verify(
     schemas: Schemas,
     environment: Mapping[str, str],
     plan_id: str | None = None,
+    all_phases: bool = False,
 ) -> WriteResult:
-    """plan_id があれば、task_ids の代わりに、その PLAN の今の段階から対象の TASK を選ぶ（10_plan_pass §9）。"""
+    """plan_id があれば、task_ids の代わりに、その PLAN の今の段階から対象の TASK を選ぶ（10_plan_pass §9）。
+
+    all_phases なら、最初の段階から今の段階までのすべてから選ぶ。
+    """
     collector = Collector(schemas)
     failure: dict[str, Any] = {"commit": None, "records": []}
 
@@ -87,7 +91,7 @@ def run_record_verify(
     # 3. 対象の TASK（ID の順）
     version = CoreVersion(scan_core_documents(root))
     if plan_id is not None:
-        selected = select_tasks(root, schemas, version, plan_id, collector)
+        selected = select_tasks(root, schemas, version, plan_id, collector, all_phases)
         if selected is None:
             return stop()
         if not selected:
@@ -148,16 +152,21 @@ def run_record_verify(
 
 
 def select_tasks(
-    root: Path, schemas: Schemas, version: CoreVersion, plan_id: str, collector: Collector
+    root: Path, schemas: Schemas, version: CoreVersion, plan_id: str, collector: Collector, all_phases: bool
 ) -> list[CoreDocument] | None:
-    """PLAN の今の段階で、新しい通過の記録が足りない TASK（10_plan_pass §9。ID の順）。決まらなければ、診断を加えて None を返す。"""
+    """PLAN の今の段階で、新しい通過の記録が足りない TASK（10_plan_pass §9。ID の順）。決まらなければ、診断を加えて None を返す。
+
+    all_phases なら、最初の段階から今の段階まで（今の段階がなければ、すべて）の TASK を合わせる。
+    """
     plans = scan_plans(root, schemas)
     plan = target_plan(plans, plan_id, collector)
     if plan is None:
         return None
-    phase = current_phase(plan)
-    if phase is None:
-        return []
+    current = current_phase(plan)
+    if all_phases:
+        phases = plan.phases[: plan.phases.index(current) + 1] if current is not None else plan.phases
+    else:
+        phases = [current] if current is not None else []
     # Core の check と lint を待たないので、verify の評価に使うものだけを渡す
     evaluator = Evaluator(
         EvaluationContext(
@@ -172,13 +181,15 @@ def select_tasks(
             check=None,
         )
     )
-    members = evaluator.phase_tasks(plan, phase)
-    identifiers = set(evaluator.condition_tasks(phase, VERIFY_CONDITION))
-    for condition in phase["exit"]:
-        if "scope" in condition.get(VERIFY_CONDITION, {}):
-            identifiers.update(str(task.id) for task in members)
-        elif QUALITY_CONDITION in condition:
-            identifiers.update(str(task.id) for task in members if task.frontmatter.get(X_RISK) in schemas.verify_bands)
+    identifiers: set[str] = set()
+    for phase in phases:
+        members = evaluator.phase_tasks(plan, phase)
+        identifiers.update(evaluator.condition_tasks(phase, VERIFY_CONDITION))
+        for condition in phase["exit"]:
+            if "scope" in condition.get(VERIFY_CONDITION, {}):
+                identifiers.update(str(task.id) for task in members)
+            elif QUALITY_CONDITION in condition:
+                identifiers.update(str(task.id) for task in members if task.frontmatter.get(X_RISK) in schemas.verify_bands)
     ordered = sorted(identifiers)
     tasks = find_tasks(version, ordered, collector)
     if len(tasks) != len(ordered):

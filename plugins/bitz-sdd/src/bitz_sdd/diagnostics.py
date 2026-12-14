@@ -41,6 +41,9 @@ class Collector:
     def as_json(self) -> list[dict[str, object]]:
         return [to_json(self.schemas, item) for item in self.sorted()]
 
+    def has_code(self, code: str) -> bool:
+        return any(item.code == code for item in self._items.values())
+
     def has_severity(self, severity: str) -> bool:
         return any(self.schemas.severity(item.code) == severity for item in self._items.values())
 

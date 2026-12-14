@@ -9,7 +9,6 @@ from __future__ import annotations
 import errno
 import json
 import os
-import shlex
 import signal
 import stat
 import subprocess
@@ -134,6 +133,22 @@ class PassCase(unittest.TestCase):
     def paths(self, result: dict[str, Any]) -> list[str]:
         return [path for item in result["confirmations"] for path in item["paths"]]
 
+    def shown(self, phase_id: str = "P1") -> list[str]:
+        """検査の変更の中身を見るコマンドの出力。JSON の argv と、text の引用を bash で起動した結果が同じことも確かめる。"""
+        argv = ["plan", "pass", "PLAN-001", phase_id]
+        commands = json.loads(run_cli([*argv, "--format", "json"], self.ws.root, self.core)[1])["changeCommands"]
+        _, text, _ = run_cli(argv, self.ws.root, self.core)
+        lines = [line for line in text.splitlines() if line.startswith("  git ")]
+        self.assertEqual(len(lines), len(commands), text)
+        outputs = []
+        for command, line in zip(commands, lines):
+            found = [
+                subprocess.run(run, cwd=self.ws.root, capture_output=True, check=True).stdout for run in (command, ["bash", "-c", line])
+            ]
+            self.assertEqual(found[0], found[1], line)
+            outputs.append(found[0].decode("utf-8", "surrogateescape"))
+        return outputs
+
     def causes(self, result: dict[str, Any]) -> list[tuple[str | None, str, list[str]]]:
         return [(item["task"], cause["cause"], cause["ids"]) for item in result["confirmations"] for cause in item["causes"]]
 
@@ -198,6 +213,7 @@ class Merges(PassCase):
         self.merge("side")
         # X が最初のコミットなので、X で足したほかの検査のファイルも並ぶ
         self.assertIn(CI, self.paths(self.view()))
+        self.assertIn("-strict\n+loose\n", self.shown()[0])
 
     def activated_after_the_checks(self) -> str:
         """検査を置いてから PLAN を active にし、X 自身の変更に検査が入らないようにする。"""
@@ -232,11 +248,9 @@ class Merges(PassCase):
         self.assertEqual(self.paths(self.view()), [CI])
         with self.git_changed(lambda args: None if args[0] == "diff-tree" and "--stdin" not in args else args):
             self.assertEqual(self.paths(self.view()), [])
-        # text の案内のどれかで、捨てた変更の中身が見える
-        _, out, _ = run_cli(["plan", "pass", "PLAN-001", "P1"], self.ws.root, self.core)
-        shown = [shlex.split(line, comments=True) for line in out.splitlines() if line.startswith("  git ")]
-        outputs = [subprocess.run(argv, cwd=self.ws.root, capture_output=True, text=True, check=True).stdout for argv in shown]
-        self.assertTrue(any("-stricter" in output for output in outputs), out)
+        # 案内のどのコマンドでも、捨てた変更の中身が見える
+        for output in self.shown():
+            self.assertIn("-stricter", output)
 
     def test_activated_by_a_merge_commit(self) -> None:
         """X が合流のコミットなら、X の第1親（合流した側）と比べる。C の版が履歴の単純化で並びにない場合も、条件の履歴に入る。"""
@@ -250,8 +264,11 @@ class Merges(PassCase):
         result = self.view()
         self.assertEqual(result["since"], {"commit": active, "reason": "activated"})
         self.assertEqual(self.paths(result), [CI])
-        _, out, _ = run_cli(["plan", "pass", "PLAN-001", "P1"], self.ws.root, self.core)
-        self.assertIn(f"git diff {self.git('rev-parse', active + '^1')} ", out)
+        commands = result["changeCommands"]
+        self.assertEqual(commands[0][commands[0].index(active) :], [active, "--not", f"{active}^@", "--", CI])
+        self.assertEqual([command[-4:] for command in commands[1:]], [[self.git("rev-parse", f"{active}^1"), active, "--", CI]])
+        for output in self.shown():
+            self.assertIn("-stricter", output)
 
     def test_exit_discarded_by_a_merge(self) -> None:
         """枝の条件を捨てて、もう一方の条件を選んだ合流の版が、履歴の最後の項目になる。"""
@@ -348,9 +365,8 @@ class RecordsOfOtherBranches(PassCase):
         self.commit(CI="last\n")
         self.use_record(loose)
         _, out, _ = run_cli(["plan", "pass", "PLAN-001", "P1"], self.ws.root, self.core)
-        shown = [line for line in out.splitlines() if line.startswith("  git ")]
-        self.assertEqual(len(shown), 3, out)  # 間のコミット、X の第1親との差、使った記録のコミットとの差
-        outputs = [subprocess.run(shlex.split(line, comments=True), cwd=self.ws.root, capture_output=True, text=True, check=True).stdout for line in shown]
+        outputs = self.shown()
+        self.assertEqual(len(outputs), 3, out)  # 間のコミット、X の第1親との差、使った記録のコミットとの差
         for part in ("+first", "+last"):
             self.assertIn(part, outputs[0])
         self.assertIn("-on the side", outputs[2])
@@ -358,6 +374,257 @@ class RecordsOfOtherBranches(PassCase):
         self.assertIn(f"plan pass PLAN-001 P1 --by '<名前>' --commit {head} --confirm '1=<文>' --confirm '2=<文>'", out)
         for part in ("動作を見た", CI, active):
             self.assertIn(part, out)
+
+
+class ChangeCommands(PassCase):
+    """検査の変更の中身を見るコマンド（§7）を実際に起動して、中身が見えること。"""
+
+    def activate(self) -> str:
+        self.commit(PLAN=plan_text(status="draft"), T1=task_text())
+        return self.commit(PLAN=plan_text())
+
+    def test_argv(self) -> None:
+        start = self.activate()
+        self.assertEqual(self.view()["changeCommands"], [])  # 検査の変更がなければ、コマンドもない
+        head = self.commit(CI="loose\n")
+        common = ["--ignore-submodules=none", "--text", "--no-ext-diff", "--no-textconv", "--no-renames"]
+        log = ["git", "-c", "log.showRoot=true", "-c", "log.follow=false", "-c", "core.quotePath=false", "--literal-pathspecs", "log", "-p", "--diff-merges=separate", "--full-history"]
+        diff = ["git", "-c", "core.quotePath=false", "--literal-pathspecs", "diff"]
+        before = self.git("rev-parse", f"{start}^")
+        self.assertEqual(
+            self.view()["changeCommands"],
+            [[*log, *common, head, "--not", f"{start}^@", "--", CI], [*diff, *common, before, head, "--", CI]],
+        )
+
+    def test_after_the_previous_phase(self) -> None:
+        """前の段階を通過したコミットからなら、範囲は `<S>..<C>` の1つの引数になる。"""
+        first = self.commit(PLAN=plan_text(phase_text("P1"), phase_text("P2")), T1=task_text())
+        self.commit(PLAN=plan_text(phase_text("P1", passed=first), phase_text("P2")), T2=task_text("TASK-002", "P2"))
+        head = self.commit(CI="loose\n")
+        commands = self.view("P2")["changeCommands"]
+        self.assertEqual([command[-3:] for command in commands], [[f"{first}..{head}", "--", CI], [head, "--", CI]])
+        self.assertEqual(commands[1][-4], first)
+        for output in self.shown("P2"):
+            self.assertIn("+loose", output)
+
+    def test_loosened_on_a_branch_and_discarded_by_the_merge(self) -> None:
+        """枝の変更を捨てた合流は始まりとの差に出ないので、合流のコミットと枝の側の親との差で見せる。"""
+        start = self.activate()
+        self.switch("side", start)
+        side = self.commit(CI="loose\n")
+        self.switch("main")
+        self.ws.write("src/a.py", "2\n")
+        self.commit()
+        merge = self.merge("side", "-s", "ours")
+        for setting in (None, "first-parent", "off", "cc"):
+            with self.subTest(setting=setting):
+                if setting is not None:
+                    self.git("config", "log.diffMerges", setting)
+                log, diff = self.shown()
+                self.assertIn(f"commit {merge} (from {side})", log)
+                self.assertIn("-loose\n+strict\n", log)
+                self.assertNotIn("loose", diff)
+
+    def test_renamed_checks_show_their_contents(self) -> None:
+        """名前だけを変えて検査にしたファイルも、`rename` の1行でなく中身を見せる。"""
+        self.ws.write("memo.yml", "contents\n")
+        self.commit(PLAN=plan_text(), T1=task_text())
+        (self.ws.root / ".github/workflows").mkdir(parents=True, exist_ok=True)
+        self.git("mv", "memo.yml", ".github/workflows/new.yml")
+        self.git("commit", "-q", "--no-verify", "-m", "c")
+        for name, value in (("log.follow", "true"), ("diff.renames", "true")):
+            self.git("config", name, value)
+        for output in self.shown():
+            self.assertIn("+contents\n", output)
+
+    def test_submodule_with_ignore_all(self) -> None:
+        self.ws.write(".spec/extensions/bitz-sdd.yaml", 'schemaVersion: "1.0"\nprotectedChecks:\n  paths: [lib]\n')
+        self.ws.write(".gitmodules", '[submodule "lib"]\n\tpath = lib\n\turl = ./lib\n\tignore = all\n')
+        (self.ws.root / "lib").mkdir()
+        self.git("-C", "lib", "init", "-q")
+
+        def advance(text: str) -> str:
+            (self.ws.root / "lib/x.py").write_text(text)
+            self.git("-C", "lib", "add", "--", "x.py")
+            self.git("-C", "lib", "commit", "-q", "--no-verify", "-m", "c")
+            # 新しい Git（2.56.1 で確認）の `git add` は、`ignore = all` のサブモジュールを、`--force` がなければ黙って飛ばす
+            self.git("add", "--force", "--", "lib")
+            return self.git("-C", "lib", "rev-parse", "HEAD")
+
+        old = advance("1")
+        self.activate()
+        new = advance("2")
+        self.commit()
+        self.git("config", "diff.ignoreSubmodules", "all")
+        for output in self.shown():
+            self.assertIn(f"-Subproject commit {old}\n+Subproject commit {new}\n", output)
+
+    def test_attributes_and_settings_do_not_hide_the_contents(self) -> None:
+        self.ws.write(".gitattributes", ".github/workflows/* -diff\n*.sh diff=hidden\n")
+        self.ws.write(".spec/extensions/bitz-sdd.yaml", 'schemaVersion: "1.0"\nprotectedChecks:\n  paths: [check.sh]\n')
+        self.activate()
+        self.ws.write("check.sh", "exit 0\n")
+        self.commit(CI="loose\n")
+        hide = self.ws.tmp / "hide.sh"
+        hide.write_text("#!/bin/sh\necho hidden\n", encoding="utf-8")
+        hide.chmod(0o755)
+        for name in ("diff.external", "diff.hidden.command", "diff.hidden.textconv"):
+            self.git("config", name, str(hide))
+        for output in self.shown():
+            self.assertIn("-strict\n+loose\n", output)
+            self.assertIn("+exit 0\n", output)
+            self.assertNotIn("hidden", output)
+
+    def test_first_commit_is_shown_even_if_the_root_is_hidden_by_a_setting(self) -> None:
+        """X が最初のコミットなら、比べる親がないので、`git log` だけで中身を見せる。"""
+        self.commit(PLAN=plan_text(), T1=task_text())
+        self.git("config", "log.showRoot", "false")
+        (output,) = self.shown()
+        self.assertIn("+strict\n", output)
+
+    def test_paths_that_need_quoting(self) -> None:
+        self.activate()
+        directory = os.fsencode(self.ws.root / ".github/workflows")
+        os.makedirs(directory, exist_ok=True)
+        names = ["検査 一.yml", "*.yml", "it's\\.yml", "改\n行'\\\t.yml", "\x85\u2028.yml", "$(touch x)`!.yml", os.fsdecode(b"\xff\xfe1.yml")]
+        for number, name in enumerate(names):
+            with open(os.path.join(directory, os.fsencode(name)), "wb") as stream:
+                stream.write(b"contents-%d\n" % number)
+        self.git("add", "--", ".github/workflows")
+        self.git("commit", "-q", "--no-verify", "-m", "c")
+        paths = [f".github/workflows/{name}" for name in names]
+        self.assertEqual(self.paths(self.view()), sorted(paths))
+        # 実際の標準出力では、UTF-8 で表せないバイトを \udcXX の6文字で書く
+        done = subprocess.run(
+            [sys.executable, "-m", "bitz_sdd", "plan", "pass", "PLAN-001", "P1", "--format", "json"],
+            cwd=self.ws.root,
+            env={**os.environ, "BITZ_SDD_CORE": self.core},
+            capture_output=True,
+            check=True,
+        )
+        self.assertEqual(done.stdout.count(rb'".github/workflows/\udcff\udcfe1.yml"'), 3)  # paths と、2つのコマンド
+        self.assertEqual(self.paths(json.loads(done.stdout.decode("utf-8"))), sorted(paths))
+        _, text, _ = run_cli(["plan", "pass", "PLAN-001", "P1"], self.ws.root, self.core)
+        self.assertIn(r"$'.github/workflows/改\x0a行\'\\\x09.yml'", text)
+        self.assertIn(r"$'.github/workflows/\xff\xfe1.yml'", text)
+        for output in self.shown():
+            for number in range(len(names)):
+                self.assertIn(f"+contents-{number}\n", output)
+            self.assertIn("b/.github/workflows/検査 一.yml", output)
+        # 1つずつ渡しても、その名前のファイルだけに当たる（`*` を型として読まない）
+        diff = self.view()["changeCommands"][1]
+        for number, path in enumerate(paths):
+            found = subprocess.run([*diff[: diff.index("--") + 1], path], cwd=self.ws.root, capture_output=True, check=True).stdout
+            self.assertEqual([i for i in range(len(names)) if b"contents-%d" % i in found], [number])
+
+
+class Confirmations(PassCase):
+    """確認の照らし合わせ（§6）と、その案内（§7）。"""
+
+    def test_missing_numbers(self) -> None:
+        manual = "".join(f"      - manual: 条件{number}\n" for number in range(1, 5))
+        self.commit(PLAN=plan_text(status="draft"), T1=task_text())
+        self.commit(PLAN=plan_text(phase_text("P1", DONE + manual)))
+        result = self.record("2=見た", code=1)
+        self.assertEqual((result["status"], result["ready"]), ("failed", True))
+        self.assertEqual(codes(result), [("EXT-CONFIRM-MISSING", PLAN, None)])
+        self.assertIn("1、3、4", result["diagnostics"][0]["message"])
+        self.assertEqual([item["result"] for item in result["confirmations"]], [None, "見た", None, None])
+        # 番号の誤りがあれば、足りない番号は見ない
+        result = self.record("2=見た", "9=見た", code=1)
+        self.assertEqual(codes(result), [("EXT-CONFIRM-INVALID", PLAN, None)])
+        self.assertEqual({item["result"] for item in result["confirmations"]}, {None})
+        # 条件を満たしていなくても、足りない番号を示す
+        self.commit(T1=task_text(status="open"))
+        result = self.record("1=見た", code=1)
+        self.assertFalse(result["ready"])
+        self.assertEqual(codes(result), [("EXT-CONFIRM-MISSING", PLAN, None)])
+        self.assertEqual(self.git("status", "--porcelain"), "")
+
+    def test_text_without_items(self) -> None:
+        """確認が要る項目がなくても、人の判断が要ることを書く。"""
+        self.commit(PLAN=plan_text(status="draft"), T1=task_text())
+        head = self.commit(PLAN=plan_text())
+        _, out, _ = run_cli(["plan", "pass", "PLAN-001", "P1"], self.ws.root, self.core)
+        self.assertIn("条件の結果を見て、次へ進めると人が判断してから", out)
+        self.assertNotIn("上の項目を確かめて", out)
+        self.assertIn(f"plan pass PLAN-001 P1 --by '<名前>' --commit {head}\n", out)
+
+
+class AllPhases(PassCase):
+    """`record verify --plan --all-phases`（§9）。"""
+
+    VERIFY = "      - verify: {scope: phase}\n"
+
+    def prepare(self, *passed: str, named: str = "TASK-001") -> None:
+        """P1 は TASK-001、P2 は TASK-002（と named）、P3 は TASK-003 の記録を求める。passed の段階は、通過の記録がある。"""
+        exits = {"P1": self.VERIFY, "P2": f"{self.VERIFY}      - verify: {{ids: [{named}]}}\n", "P3": "      - quality: {scope: phase}\n"}
+        phases = [phase_text(phase_id, lines, "a" * 40 if phase_id in passed else "") for phase_id, lines in exits.items()]
+        self.ws.write(".spec/tasks/TASK-003.md", task_text("TASK-003", "P3"))
+        self.commit(PLAN=plan_text(*phases), T1=task_text(), T2=task_text("TASK-002", "P2"))
+
+    def tasks(self, *options: str) -> list[str]:
+        """選んだ TASK。記録は取り消して、次の確かめに残さない。"""
+        result = self.run_json(["record", "verify", "--plan", "PLAN-001", *options], 0)
+        for row in result["records"]:
+            (self.ws.root / row["path"]).unlink()
+        return [row["task"] for row in result["records"]]
+
+    def test_phases(self) -> None:
+        for passed, usual, every in (
+            ((), ["TASK-001"], ["TASK-001"]),
+            (("P1",), ["TASK-001", "TASK-002"], ["TASK-001", "TASK-002"]),
+            (("P1", "P2"), ["TASK-003"], ["TASK-001", "TASK-002", "TASK-003"]),
+            (("P1", "P2", "P3"), [], ["TASK-001", "TASK-002", "TASK-003"]),
+            # 今の段階より後の段階は、通過の記録があっても見ない
+            (("P3",), ["TASK-001"], ["TASK-001"]),
+        ):
+            with self.subTest(passed=passed):
+                self.prepare(*passed)
+                self.assertEqual(self.tasks(), usual)
+                self.assertEqual(self.tasks("--all-phases"), every)
+
+    def test_records_made_stale_by_a_later_phase(self) -> None:
+        self.prepare("P1", "P2", named="TASK-002")
+        self.run_json(["record", "verify", "--plan", "PLAN-001", "--all-phases"], 0)
+        self.commit()
+        self.assertEqual(self.tasks("--all-phases"), [])
+        _, out, _ = run_cli(["record", "verify", "--plan", "PLAN-001", "--all-phases"], self.ws.root, self.core)
+        self.assertIn("最初の段階から今の段階まで", out)
+        self.ws.write("src/a.py", "2\n")
+        self.commit(T1=task_text(status="cancelled"))
+        self.assertEqual(self.tasks("--all-phases"), ["TASK-002", "TASK-003"])
+
+    def test_named_task_that_does_not_exist(self) -> None:
+        self.prepare("P1", "P2", named="TASK-009")
+        self.assertEqual(self.tasks(), ["TASK-003"])
+        result = self.run_json(["record", "verify", "--plan", "PLAN-001", "--all-phases"], 3)
+        self.assertEqual(codes(result), [("EXT-TARGET-UNAVAILABLE", None, None)])
+        self.assertEqual(self.git("status", "--porcelain"), "")
+
+    def test_named_tasks_of_every_phase_are_reported_together(self) -> None:
+        """前の段階にない TASK があっても止まらず、後の段階の、文書が2つある TASK も合わせて返す。"""
+        phases = [
+            phase_text("P1", "      - verify: {ids: [TASK-009, TASK-001]}\n", "a" * 40),
+            phase_text("P2", "      - verify: {ids: [TASK-002]}\n", "a" * 40),
+            phase_text("P3", "      - verify: {ids: [TASK-008]}\n"),
+            phase_text("P4", "      - verify: {ids: [TASK-007]}\n"),  # 今の段階より後なので見ない
+        ]
+        self.ws.write(".spec/tasks/TASK-002-b.md", task_text("TASK-002", "P2"))
+        self.commit(PLAN=plan_text(*phases), T1=task_text(), T2=task_text("TASK-002", "P2"))
+        argv = ["record", "verify", "--plan", "PLAN-001"]
+        missing = ("EXT-TARGET-UNAVAILABLE", None, None)
+        result = self.run_json(argv, 3)
+        self.assertEqual(codes(result), [missing])
+        self.assertNotIn("TASK-009", result["diagnostics"][0]["message"])
+        result = self.run_json([*argv, "--all-phases"], 3)
+        doubled = [("EXT-TARGET-UNAVAILABLE", f".spec/tasks/{name}.md", None) for name in ("TASK-002-b", "TASK-002")]
+        self.assertEqual(codes(result), [missing, *doubled])
+        for task_id in ("TASK-008", "TASK-009"):
+            self.assertIn(task_id, result["diagnostics"][0]["message"])
+        self.assertNotIn("TASK-007", result["diagnostics"][0]["message"])
+        self.assertEqual((result["written"], result["records"]), ([], []))
+        self.assertEqual(self.git("status", "--porcelain"), "")
 
 
 class Start(PassCase):
@@ -824,7 +1091,7 @@ class OrdinaryFlow(PassCase):
         self.assertEqual([item["kind"] for item in result["confirmations"]], ["manual"])
         self.assertEqual(result["since"], {"commit": activated, "reason": "activated"})
         first = result["commit"]
-        self.assertEqual(self.record(code=1)["status"], "failed")  # 確認が足りない
+        self.assertEqual(codes(self.record(code=1)), [("EXT-CONFIRM-MISSING", PLAN, None)])  # 確認が足りない
         self.assertEqual(self.git("status", "--porcelain"), "")
         self.record("1=画面で見た")
         self.assertEqual(self.git("status", "--porcelain"), f"M {PLAN}")
