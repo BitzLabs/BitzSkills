@@ -68,6 +68,11 @@ ADR-090はCoreのタグ（`v<major>.<minor>.<patch>`）だけを決めており�
 - **Coreの`bitz`のサブコマンド（`bitz sdd lint`）とする案**: Coreにプラグインのコマンドを呼び出す仕組みが要り、Core 1.0の公開の操作の範囲（ADR-039）を広げるので採らない。
   必要になれば、`bitz-sdd`を呼び出す形で後から足せる。
 
+## Notes
+
+- 部分改訂（2026-12-14、[ADR-095](ADR-095_SDDの拡張の段階の通過の確認と記録の扱いを定める.md)）: `Decision` 1が採用した設計のうち、提案37 §3.7の「Q0とQ1は知らせるだけ」（`plan pass`について）と、§3.10の`plan status --run-verify`を、
+  ADR-095の`Decision` 1〜4へ移した。ほかの`Decision`の項目は変更しない。
+
 ## Revision History
 
 | Date | Summary | Reference |
@@ -75,3 +80,4 @@ ADR-090はCoreのタグ（`v<major>.<minor>.<patch>`）だけを決めており�
 | 2026-12-07 | 起票（`proposed`） | 提案34 §13.5、提案35〜37 |
 | 2026-12-07 | 起票の後、利用者の判断でCLIの実行体名を`sdd`から`bitz-sdd`に改めた | — |
 | 2026-12-07 | 利用者の承認により`accepted`へ変更 | — |
+| 2026-12-14 | `Decision` 1（採用した設計のうち、提案37 §3.7と§3.10の一部）を[ADR-095](ADR-095_SDDの拡張の段階の通過の確認と記録の扱いを定める.md)で部分改訂 | ADR-095 |

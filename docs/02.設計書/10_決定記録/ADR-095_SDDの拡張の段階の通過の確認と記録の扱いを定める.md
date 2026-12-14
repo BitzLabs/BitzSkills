@@ -1,7 +1,7 @@
 ---
 id: ADR-095
 title: SDDの拡張の段階の通過の確認と記録の扱いを定める
-status: proposed
+status: accepted
 relations:
   related:
     - ADR-033
@@ -54,3 +54,4 @@ SDDの拡張の設計として採用した。第5段（書くコマンドと段�
 | Date | Summary | Reference |
 |---|---|---|
 | 2026-12-14 | 起票（`proposed`） | 提案37、提案40 |
+| 2026-12-14 | 利用者の承認により`accepted`へ変更 | 利用者の承認 |
