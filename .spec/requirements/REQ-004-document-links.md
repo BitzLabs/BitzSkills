@@ -1,7 +1,7 @@
 ---
 id: REQ-004
 title: 仕様文書と拡張の文書のつながりを調べる
-status: draft
+status: approved
 ---
 # REQ-004 仕様文書と拡張の文書のつながりを調べる
 
