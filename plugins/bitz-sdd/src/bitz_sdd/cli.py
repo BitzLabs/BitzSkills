@@ -30,7 +30,7 @@ TEXT = "text"  # 自由な文。`--` で始まっていても、次の引数を�
 
 # 書くコマンドの、自由な文を取るオプションと、2回以上指定できるオプション（09_write_commands §2、10_plan_pass §1）
 TITLE, PHASE, SINGLE_PHASE, SERVES = "--title", "--phase", "--single-phase", "--serves"
-PLAN_OPTION = "--plan"
+PLAN_OPTION, ALL_PHASES = "--plan", "--all-phases"
 BY, COMMIT, CONFIRM, AT = "--by", "--commit", "--confirm", "--at"
 REPEATABLE = (PHASE, SERVES, CONFIRM)
 
@@ -65,7 +65,7 @@ USAGE = """\
   bitz-sdd plan pass <PLAN-ID> <段階の ID> [--workspace <パス>] [--format json|text]
   bitz-sdd plan pass <PLAN-ID> <段階の ID> --by <名前> --commit <コミットの ID> [--confirm <番号>=<文>]... [--at <日>]
                      [--workspace <パス>] [--format json|text]
-  bitz-sdd record verify (<TASK-ID>... | --plan <PLAN-ID>) [--workspace <パス>] [--timeout <秒>] [--format json|text]
+  bitz-sdd record verify (<TASK-ID>... | --plan <PLAN-ID> [--all-phases]) [--workspace <パス>] [--timeout <秒>] [--format json|text]
   bitz-sdd journal add <TASK-ID> --status <状態> [--did <文>] [--result <文>] [--reason <文>] [--resume <文>]
                        [--next <文>] [--summary <文>] [--at <日時>] [--workspace <パス>] [--format json|text]
   bitz-sdd plan new --title <題> (--single-phase | --phase <題>...) [--serves <MS-ID>]... [--workspace <パス>] [--format json|text]
@@ -77,11 +77,12 @@ USAGE = """\
                   PLAN の通過の後の回帰と検査の変更、ADR と TASK の大きさを検査する
   report --stale  open のまま長く進んでいない note と TASK の一覧を出す（lint の外。終了コードを非0にしない）
   report --overdue 目標の時期を過ぎても終わっていない MS の一覧を出す（lint の外。終了コードを非0にしない）
-  plan status     PLAN の段階ごとに、通過の条件を評価して表示する（verify は実行せず、記録を読む。終了コードを非0にしない）
-  plan next       PLAN の今の段階の、着手できる TASK を出す
+  plan status     PLAN の段階ごとに、通過の条件を評価して表示する（verify は実行せず、記録を読む。通過できない段階があっても、
+                  終了コードを非0にしない。Core の check が失敗していれば、評価が欠けているので1にする）
+  plan next       PLAN の今の段階の、着手できる TASK を出す。なければ、理由と次に行うことを示す（終了コードは plan status と同じ）
   record verify   TASK ごとに Core の verify を実行し、結果を verify の記録として .spec/extensions/bitz-sdd/ に書く
                   （作業ツリーに変更があれば実行しない。記録はコミットする）。--plan なら、PLAN の今の段階で、新しい通過の記録が
-                  足りない TASK を選ぶ
+                  足りない TASK を選ぶ。--all-phases も付ければ、通過を記録した前の段階からも選ぶ
   plan pass       PLAN の今の段階の通過を記録する。--by がなければ下見で、条件の評価と、人の確認が要る項目を番号付きで示すだけで
                   書かない。確かめた人が、--by と、下見で示したコミットと、番号ごとの結果の文を付けて実行すると、PLAN に書く
                   （エージェントは、人の判断なしに --by を付けない。記録はコミットし、マージコミットで統合する）
@@ -99,6 +100,7 @@ USAGE = """\
 
 record verify のオプション:
   --plan <PLAN-ID>      TASK の ID の代わりに、PLAN の今の段階から対象を選ぶ
+  --all-phases          --plan と一緒に使い、最初の段階から今の段階まで（今の段階がなければ、すべての段階）から選ぶ
 
 plan pass のオプション（--by と --confirm の値は、-- で始まっていてもそのまま値とする）:
   --by <名前>           通過を判断した人の名前。付けると記録する
@@ -122,8 +124,8 @@ plan new のオプション（--title と --phase の値は、-- で始まって
   --phase <題>          段階の題（段階の数だけ指定する。--single-phase と一緒に使えない）
   --serves <MS-ID>      仕える MS（2つ以上指定できる）
 
-終了コード: 0 通過（書くコマンドでは、書いた。plan pass の下見では、準備ができている）、1 error の診断がある（record verify では、
-            失敗の記録を書いた。plan pass では、条件か確認が足りず、書いていない）、
+終了コード: 0 通過（書くコマンドでは、書いた。plan pass の下見では、準備ができている）、1 error の診断がある（plan status と plan next では、
+            Core の check が失敗した。record verify では、失敗の記録を書いた。plan pass では、条件か確認が足りず、書いていない）、
             3 実行の誤り（書くコマンドでは、書いていない）、4 引数の誤り
 環境変数 BITZ_SDD_CORE: Core の実行体（空白で区切った argv。既定は PATH の bitz）
 """
@@ -157,7 +159,7 @@ def _write_options(command: tuple[str, str], schemas: Schemas) -> dict[str, str]
     """書くコマンドのオプションと、取る値の種類（09_write_commands §2）。"""
     options = {"--workspace": VALUE, "--format": VALUE}
     if command == RECORD_VERIFY:
-        return {**options, "--timeout": VALUE, PLAN_OPTION: VALUE}
+        return {**options, "--timeout": VALUE, PLAN_OPTION: VALUE, ALL_PHASES: FLAG}
     if command == PLAN_PASS:
         return {**options, BY: TEXT, COMMIT: VALUE, CONFIRM: TEXT, AT: VALUE}
     if command == PLAN_NEW:
@@ -222,6 +224,8 @@ def _task_arguments(parsed: Arguments, positions: list[str], schemas: Schemas) -
             raise ArgumentError(f"record verify には、1つ以上の TASK の ID か、{PLAN_OPTION} の、どちらか一方が要る")
         if plan_id is not None and not schemas.plan_id_re.fullmatch(plan_id):
             raise ArgumentError(f"PLAN の ID の形でない: {plan_id}")
+        if plan_id is None and ALL_PHASES in options:
+            raise ArgumentError(f"{ALL_PHASES} は、{PLAN_OPTION} と一緒に使う")
         parsed.plan_id = plan_id
         if len(set(positions)) != len(positions):
             raise ArgumentError("同じ TASK の ID を2つ以上指定した")
@@ -442,7 +446,9 @@ def _condition_lines(phase: dict[str, Any]) -> list[str]:
     return lines
 
 
-def plan_text(result: dict[str, Any]) -> str:
+def plan_text(result: dict[str, Any], schemas: Schemas) -> str:
+    from bitz_sdd.plan_next_text import next_lines
+
     lines = [f"bitz-sdd {result['operation'].replace('-', ' ')}: {result['status']}"]
     if result["plan"] is not None:
         lines.append(f"{result['plan']['id']}（{result['plan']['status']}） {result['plan']['path']}")
@@ -462,13 +468,17 @@ def plan_text(result: dict[str, Any]) -> str:
     if result["plan"] is not None:
         tasks = "、".join(task["id"] for task in result["nextTasks"])
         lines.append(f"着手できる TASK: {tasks if tasks else 'なし'}")
+        if "nextTasksReason" in result:
+            lines += next_lines(result, schemas)
+        elif result["status"] == "failed":
+            lines.append("Core の check --full が通過していないので、TASK と Core の文書を使う評価が欠けている。先に Core の診断を直す")
     if result["diagnostics"]:
         lines.append("診断:")
         lines += _diagnostic_lines(result)
     return "\n".join(lines) + "\n"
 
 
-def write_text(result: dict[str, Any]) -> str:
+def write_text(result: dict[str, Any], all_phases: bool = False) -> str:
     """書くコマンドの、人が読む形。"""
     lines = [f"bitz-sdd {result['operation'].replace('-', ' ')}: {result['status']}"]
     for item in result.get("records", []):
@@ -483,7 +493,8 @@ def write_text(result: dict[str, Any]) -> str:
         if result["records"]:
             lines.append("記録には試験の出力の抜粋が入る。中身を確かめてからコミットし、PR はマージコミットで統合する")
         else:
-            lines.append("今の段階に、新しい通過の記録が足りない TASK はない（何も実行していない）")
+            place = "最初の段階から今の段階まで" if all_phases else "今の段階"
+            lines.append(f"{place}に、新しい通過の記録が足りない TASK はない（何も実行していない）")
     if result["diagnostics"]:
         lines.append("診断:")
         lines += _diagnostic_lines(result)
@@ -494,7 +505,7 @@ def plan_pass_text(outcome: Any) -> str:
     from bitz_sdd.plan_pass_text import pass_text
 
     result = outcome.result
-    lines = pass_text(result, outcome.compared_commits, _condition_lines(result["phase"]) if result["phase"] is not None else [])
+    lines = pass_text(result, _condition_lines(result["phase"]) if result["phase"] is not None else [])
     if result["written"]:
         lines.append(f"書いた: {result['written'][0]['path']}。コミットし、記録を含む PR はマージコミットで統合する")
     if result["diagnostics"]:
@@ -508,7 +519,13 @@ def _run_write(arguments: Arguments, start: Path, schemas: Schemas, environment:
         from bitz_sdd.record_verify import run_record_verify
 
         return run_record_verify(
-            start, arguments.task_ids, arguments.options.get("--timeout"), schemas, environment, arguments.plan_id
+            start,
+            arguments.task_ids,
+            arguments.options.get("--timeout"),
+            schemas,
+            environment,
+            arguments.plan_id,
+            ALL_PHASES in arguments.options,
         )
     if arguments.write_command == PLAN_PASS:
         from bitz_sdd.plan_pass import Confirmation, run_plan_pass
@@ -565,15 +582,17 @@ def run(
             outcome = _run_write(arguments, start, loaded, env)
             if arguments.format == "json":
                 text = _json(outcome.result)
+            elif arguments.write_command == PLAN_PASS:
+                text = plan_pass_text(outcome)
             else:
-                text = plan_pass_text(outcome) if arguments.write_command == PLAN_PASS else write_text(outcome.result)
+                text = write_text(outcome.result, ALL_PHASES in arguments.options)
         elif arguments.plan_id is not None:
             from bitz_sdd.plan_status import run_plan
 
             outcome = run_plan(
                 start, arguments.plan_id, arguments.plan_command == "next", arguments.options.get("--base"), loaded, env
             )
-            text = _json(outcome.result) if arguments.format == "json" else plan_text(outcome.result)
+            text = _json(outcome.result) if arguments.format == "json" else plan_text(outcome.result, loaded)
         elif "--overdue" in arguments.options:
             from bitz_sdd.overdue import run_overdue
 

@@ -7,7 +7,7 @@ import shlex
 from typing import Any
 
 from bitz_sdd.history import PREVIOUS_PHASE
-from bitz_sdd.pass_record import causes_text, visible
+from bitz_sdd.pass_record import causes_text, printable, visible
 from bitz_sdd.plan_eval import MANUAL_CONDITION
 
 STATES = {
@@ -22,7 +22,22 @@ def _compact(value: Any) -> str:
     return json.dumps(value, ensure_ascii=False)
 
 
-def pass_text(result: dict[str, Any], compared_commits: list[str], condition_lines: list[str]) -> list[str]:
+def shell_quoted(argument: str) -> str:
+    """シェル（bash）で、元のバイト列の引数になる書き方。そのまま示せない文字があれば `$'…'` の形にして、1行に収める。"""
+    if all(map(printable, argument)):
+        return shlex.quote(argument)
+    parts = []
+    for character in argument:
+        if character in "\\'":
+            parts.append("\\" + character)
+        elif printable(character):
+            parts.append(character)
+        else:
+            parts += (f"\\x{byte:02x}" for byte in character.encode("utf-8", "surrogateescape"))
+    return f"$'{''.join(parts)}'"
+
+
+def pass_text(result: dict[str, Any], condition_lines: list[str]) -> list[str]:
     """診断のほかの行。condition_lines は、`plan status` と同じ形の、TASK と条件の行である。"""
     lines = [f"bitz-sdd plan pass: {result['status']}（{STATES[result['status']]}）"]
     if result["phase"] is None:
@@ -45,9 +60,9 @@ def pass_text(result: dict[str, Any], compared_commits: list[str], condition_lin
         for row in result["reviewConditions"]:
             lines.append(f"  {row['task']}: {visible(row['action'])}（担当 {visible(row['owner'])}、期限か判断の時点 {visible(row['dueOrDecisionPoint'])}）")
     lines += _confirmation_lines(result)
-    paths = [path for item in result["confirmations"] for path in item["paths"]]
-    if paths:
-        lines += _change_commands(since, commit, compared_commits, paths)
+    if result["changeCommands"]:
+        lines.append("検査の変更の中身は、ワークスペースのルートで次を実行して見る（間のコミットごとの変更と、始まりか使った記録のコミットとの差）:")
+        lines += ["  " + " ".join(map(shell_quoted, command)) for command in result["changeCommands"]]
     if result["status"] == "ready":
         lines += _record_command(result)
     return lines
@@ -79,23 +94,13 @@ def _confirmation_lines(result: dict[str, Any]) -> list[str]:
     return lines
 
 
-def _change_commands(since: dict[str, str], commit: str, compared_commits: list[str], paths: list[str]) -> list[str]:
-    """検査の変更の中身を見るコマンド。始まりが PLAN を active にしたコミットなら、そのコミット自身の変更も含める。
-
-    合流で捨てた変更は `git log` の差に出ないので、始まりと使った記録のコミットとの差も示す。
-    """
-    names = " ".join(shlex.quote(path) for path in paths)
-    start = f"{since['commit']}..{commit}" if since["reason"] == PREVIOUS_PHASE else f"{commit} --not {since['commit']}^@"
-    lines = [
-        "検査の変更の中身は、ワークスペースのルートで次を実行して見る:",
-        f"  git log -p -c --full-history {start} -- {names}",
-    ]
-    return lines + [f"  git diff {used} {commit} -- {names}  # 始まりか、使った記録のコミットとの差" for used in compared_commits]
-
-
 def _record_command(result: dict[str, Any]) -> list[str]:
     confirms = "".join(f" --confirm '{item['number']}=<文>'" for item in result["confirmations"])
+    if result["confirmations"]:
+        guide = "通過を記録するには、人が上の項目を確かめてから、次を実行する（<…> は、確かめた人の名前と結果の文に替える）:"
+    else:
+        guide = "確かめる項目はない。上の条件の結果を見て、次へ進めると人が判断してから、次を実行する（<名前> は、判断した人の名前に替える）:"
     return [
-        "通過を記録するには、人が上の項目を確かめてから、次を実行する（<…> は、確かめた人の名前と結果の文に替える）:",
+        guide,
         f"  bitz-sdd plan pass {result['plan']['id']} {result['phase']['id']} --by '<名前>' --commit {result['commit']}{confirms}",
     ]

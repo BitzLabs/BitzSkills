@@ -41,12 +41,14 @@ def quoted(text: str) -> str:
 # 確認の文
 
 
+def printable(character: str) -> bool:
+    """1行の中にそのまま示せる文字か（制御文字、行の区切りの文字、UTF-8 で表せない文字でないか）。"""
+    return unicodedata.category(character) not in ("Cc", "Cs") and character not in LINE_SEPARATORS
+
+
 def visible(text: str) -> str:
-    """制御文字、行の区切りの文字、UTF-8 で表せない文字を U+FFFD に置き換えた文（パスなどを1行で示すため）。"""
-    return "".join(
-        REPLACEMENT_CHARACTER if unicodedata.category(character) in ("Cc", "Cs") or character in LINE_SEPARATORS else character
-        for character in text
-    )
+    """そのまま示せない文字を U+FFFD に置き換えた文（パスなどを1行で示すため）。"""
+    return "".join(character if printable(character) else REPLACEMENT_CHARACTER for character in text)
 
 
 def _cause(cause: dict[str, Any], risk: dict[str, Any] | None, history: int) -> str:
