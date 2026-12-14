@@ -388,6 +388,7 @@ text の形では、理由と、次に行うことを文で示す。
 - `core-check-failed`: Core の `check --full` の診断を直す（`--base` を指定していれば、解決できるリビジョンかも確かめる）。
 - `tasks-done`: `plan status` で条件を見て、`plan pass` の下見へ進む。
 - `tasks-closed`: 取りやめた TASK は `x-plan` と `x-phase` を消して段階から外し、結び付けられない TASK は直す（そのままでは `tasks: done` を満たせない）。
+- `tasks-waiting`: 先行する TASK を先に終わらせる。取りやめたものか、後の段階のものなら、`relations.requires` か段階を見直す。
 - `requires-open`: 先行する TASK の ID と状態を示す。`cancelled` のものは待っても終わらないので、`relations.requires` を見直すことを示す。
 
 ### 8.3 TASK の表示
