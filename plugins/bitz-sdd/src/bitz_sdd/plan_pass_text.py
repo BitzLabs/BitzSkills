@@ -15,15 +15,19 @@ STATES = {
     "ready": "確認の項目のほかは満たしている。まだ記録していない",
     "error": "書いていない（理由は診断にある）",
 }
-NOT_READY = "段階の条件を満たしていない。書いていない"
-NOT_CONFIRMED = "人の確認が足りないか、受け付けられない。書いていない（理由は診断にある）"
 CHECK_FAILED_CODE = "EXT-CORE-CHECK-FAILED"
 
 
 def _state(result: dict[str, Any]) -> str:
     if result["status"] != "failed":
         return STATES[result["status"]]
-    return NOT_CONFIRMED if result["ready"] else NOT_READY
+    reasons = [] if result["ready"] else ["段階の条件を満たしていない"]
+    codes = {item["code"] for item in result["diagnostics"]}
+    if "EXT-CONFIRM-INVALID" in codes:
+        reasons.append("人の確認が無効なので、下見からやり直す")
+    elif "EXT-CONFIRM-MISSING" in codes:
+        reasons.append("人の確認が足りない。診断にある番号の項目を確かめる")
+    return "。".join([*reasons, "書いていない"])
 
 
 def _compact(value: Any) -> str:

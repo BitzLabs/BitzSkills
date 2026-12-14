@@ -280,19 +280,11 @@ def _exit_changes(history: PlanHistory, exit_history: list[dict[str, Any]]) -> l
 
 def _check_changes(evaluator: Evaluator, history: PlanHistory, used: list[str]) -> list[str]:
     """検査の変更（§3.3）。保護するパスの変更と、`tests` の値が変わった REQ と TECH の文書。"""
-    versions: dict[str, CoreVersion] = {}
-    configs: list[list[str]] = []
-    for commit in dict.fromkeys([history.commit, *history.origins(used)]):
-        version = evaluator.commits.at(commit)
-        if version is None:
-            raise gitutil.GitFailed(f"{commit} の Core の文書を取り出せない")
-        versions[commit] = version
-        config = history.extension_config(commit)
-        if config is not None:
-            configs.append(evaluator.stored_protected_paths(config))
-    found = set(evaluator.protected_among(history.changed_paths(used), configs, versions.values()))
-    now = versions.pop(history.commit)
-    for then in versions.values():
+    versions, configs = history.check_inputs(used, evaluator.commits.parser)
+    protected = (evaluator.stored_protected_paths(config) for config in configs)
+    found = set(evaluator.protected_among(history.changed_paths(used), protected, versions))
+    now = versions[0]
+    for then in versions[1:]:
         found.update(_documents_with_other_tests(evaluator.schemas, now, then))
     return sorted(found)
 

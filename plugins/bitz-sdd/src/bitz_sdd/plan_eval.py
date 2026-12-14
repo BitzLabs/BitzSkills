@@ -15,7 +15,7 @@ from bitz_sdd.basever import BaseSnapshot
 from bitz_sdd.changes import ChangeSets
 from bitz_sdd.config import ExtensionConfig, parse_config
 from bitz_sdd.coredocs import CoreDocument
-from bitz_sdd.coreversion import CommitVersions, CoreVersion, DocumentParser, test_paths_of
+from bitz_sdd.coreversion import CommitVersions, CoreVersion, DocumentParser, addresses_of, test_paths_of
 from bitz_sdd.journal import JournalScan
 from bitz_sdd.paths import RealPaths, RelatedPaths, self_and_ancestors, strip_slash
 from bitz_sdd.plans import PASSED_KEY, PLAN, PlanDocument, PlansScan, single_plans
@@ -103,10 +103,10 @@ class Members:
 
 @dataclass(frozen=True)
 class Staleness:
-    """記録のコミットから見た、TASK の関係するパスの変更（08 §3.1）。"""
+    """記録のコミットから見た、TASK の検証対象と関係するパスの変更（08 §3.1）。"""
 
     stale: bool | None  # None なら判定できない
-    reason: str = ""  # 判定できない理由
+    reason: str = ""  # 古い理由、または判定できない理由
     nested: tuple[str, ...] = ()  # 除いた変更のうち、関係するパスに当たるものがある入れ子のワークスペースのルート
 
 
@@ -180,7 +180,7 @@ class Evaluator:
         return self.members(plan, phase["id"]).tasks
 
     def staleness(self, task: CoreDocument, commit: str) -> Staleness:
-        """コミットからの変えたパスに、TASK の関係するパス（今の版と、コミットの版の和集合。08 §2.2）に当たるものがあるか。"""
+        """記録のコミットから、検証対象か関係するパス（08 §2.2）が変わったか。"""
         key = (task.path, commit)
         if key not in self._stale:
             self._stale[key] = self._evaluate_staleness(task, commit)
@@ -207,7 +207,9 @@ class Evaluator:
         related = scope.related
         nested = tuple(sorted({root for path, root in changed.nested if path not in own and related.hit(path)}))
         if any(path not in own and related.hit(path) for path in changed.paths):
-            return Staleness(True, nested=nested)
+            return Staleness(True, "関係するパスが変わった", nested)
+        if set(addresses_of(task.frontmatter)) != set(addresses_of(then.frontmatter)):
+            return Staleness(True, "relations.addresses の検証対象が変わった", nested)
         if scope.unresolved:
             names = "、".join(scope.unresolved)
             return Staleness(None, f"範囲のリンクの先か途中がワークスペースの外にあるか、循環しているか、読めない: {names}", nested)
@@ -381,6 +383,9 @@ class Evaluator:
         return self._verify[task.path]
 
     def _evaluate_verify(self, task: CoreDocument) -> Outcome:
+        if task.status in self.schemas.cancelled_task_statuses:
+            reason = f"{task.id}: 取りやめた TASK は検証できない。段階の対象なら x-plan と x-phase を消して段階から外す。verify.ids に指定していれば条件を見直す"
+            return Outcome(FAILED, (reason,))
         found = self.records.verify_records(str(task.id))
         reasons = [f"{task.id}: {problem}" for problem in found.problems]
         fresh_pass = fresh_failure = stale = False
@@ -394,7 +399,7 @@ class Evaluator:
                 reasons.append(f"{task.id}: {record.path}: 古さを判定できない: {state.reason}")
             elif state.stale:
                 stale = True
-                reasons.append(f"{task.id}: {record.path}: 記録の後に、関係するパスが変わった")
+                reasons.append(f"{task.id}: {record.path}: 記録の後に、{state.reason}")
             elif record.passed:
                 fresh_pass = True
             else:
@@ -449,8 +454,11 @@ class Evaluator:
         record = self.records.quality_review(str(task.id))
         if record.value is None:
             return Outcome(UNKNOWN, (f"{task.id}: {record.problem}",))
-        if record.value["independence"]["independent"] is not True:
+        independence = record.value["independence"]
+        if independence["independent"] is not True:
             return Outcome(FAILED, (f"{task.id}: レビューが独立でない",))
+        if independence["implementationRunId"] == independence["reviewRunId"]:
+            return Outcome(FAILED, (f"{task.id}: 実装とレビューの実行 ID が同じ",))
         if self._lower_band(record.value["riskBand"], task):
             return Outcome(UNKNOWN, (f"{task.id}: {_band_problem('レビュー', record.value['riskBand'], task)}",))
         return Outcome(PASSED)
@@ -493,7 +501,7 @@ class Evaluator:
             if state.stale is None:
                 reasons.append(f"{label}: 古さを判定できない: {state.reason}")
             elif state.stale:
-                reasons.append(f"{label}: 集めた後に、関係するパスが変わった")
+                reasons.append(f"{label}: 集めた後に、{state.reason}")
         if False in states:
             return Outcome(PASSED, tuple(reasons))
         if True in states:
