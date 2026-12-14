@@ -1,8 +1,10 @@
 {
   "schemaVersion": "1.0",
   "id": "PLAN-PASS-VIEW-002",
-  "description": "manual の条件は unknown のままで ready を妨げず、同じ文の条件は1件にまとめて exit の並びで確認の項目にする",
-  "covers": [],
+  "description": "manual の条件は unknown のままで ready を妨げず、同じ文の条件は1件にまとめて exit の並びで確認の項目にする。下見では EXT-CONFIRM-MISSING を出さない",
+  "covers": [
+    "EXT-CONFIRM-MISSING"
+  ],
   "git": true,
   "core": "real",
   "workspace": ".",

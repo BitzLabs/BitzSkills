@@ -1,0 +1,118 @@
+{
+  "exitCode": 1,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.10.0",
+    "operation": "plan-pass",
+    "status": "failed",
+    "written": [],
+    "commit": "{{commit:3}}",
+    "plan": {
+      "id": "PLAN-001",
+      "path": ".spec/plans/PLAN-001.md",
+      "status": "active"
+    },
+    "phase": {
+      "id": "P1",
+      "title": "段階",
+      "tasks": [],
+      "conditions": [
+        {
+          "kind": "manual",
+          "blocking": true,
+          "result": "unknown"
+        }
+      ]
+    },
+    "ready": true,
+    "since": {
+      "commit": "{{commit:2}}",
+      "reason": "activated"
+    },
+    "exitHistory": [
+      {
+        "commit": "{{commit:2}}",
+        "exit": [
+          {
+            "manual": "表示を見る"
+          }
+        ]
+      }
+    ],
+    "reviewConditions": [],
+    "confirmations": [
+      {
+        "number": 1,
+        "kind": "manual",
+        "condition": "表示を見る",
+        "task": null,
+        "decision": null,
+        "paths": [],
+        "causes": [],
+        "risk": null,
+        "result": "見た"
+      },
+      {
+        "number": 2,
+        "kind": "check-change",
+        "condition": null,
+        "task": null,
+        "decision": null,
+        "paths": [
+          ".github/workflows/ci.yml"
+        ],
+        "causes": [],
+        "risk": null,
+        "result": null
+      }
+    ],
+    "changeCommands": [
+      [
+        "git",
+        "-c",
+        "log.showRoot=true",
+        "-c",
+        "core.quotePath=false",
+        "--literal-pathspecs",
+        "log",
+        "-p",
+        "-m",
+        "--full-history",
+        "--ignore-submodules=none",
+        "--text",
+        "--no-ext-diff",
+        "--no-textconv",
+        "{{commit:3}}",
+        "--not",
+        "{{commit:2}}^@",
+        "--",
+        ".github/workflows/ci.yml"
+      ],
+      [
+        "git",
+        "-c",
+        "core.quotePath=false",
+        "--literal-pathspecs",
+        "diff",
+        "--ignore-submodules=none",
+        "--text",
+        "--no-ext-diff",
+        "--no-textconv",
+        "{{commit:1}}",
+        "{{commit:3}}",
+        "--",
+        ".github/workflows/ci.yml"
+      ]
+    ],
+    "diagnostics": [
+      {
+        "code": "EXT-CONFIRM-MISSING",
+        "severity": "error",
+        "path": ".spec/plans/PLAN-001.md",
+        "line": null
+      }
+    ]
+  }
+}

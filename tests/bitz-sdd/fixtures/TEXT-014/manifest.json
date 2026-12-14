@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "1.0",
+  "id": "TEXT-014",
+  "description": "Core の check が通過しないときの plan next も --format を省けば text の形で、終了コード1になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "next",
+    "PLAN-001"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

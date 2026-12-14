@@ -1,0 +1,47 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.10.0",
+    "operation": "plan-next",
+    "status": "passed",
+    "plan": {
+      "id": "PLAN-001",
+      "path": ".spec/plans/PLAN-001.md",
+      "status": "active"
+    },
+    "currentPhase": "P1",
+    "nextTasks": [],
+    "nextTasksReason": "no-tasks",
+    "otherTasks": [
+      {
+        "id": "TASK-001",
+        "path": ".spec/tasks/TASK-001.md",
+        "reason": "phase-unknown",
+        "requires": []
+      },
+      {
+        "id": "TASK-002",
+        "path": ".spec/tasks/TASK-002.md",
+        "reason": "invalid-extension",
+        "requires": []
+      }
+    ],
+    "diagnostics": [
+      {
+        "code": "PLAN-PHASE-UNKNOWN",
+        "severity": "error",
+        "path": ".spec/tasks/TASK-001.md",
+        "line": null
+      },
+      {
+        "code": "TASK-EXT-INVALID",
+        "severity": "error",
+        "path": ".spec/tasks/TASK-002.md",
+        "line": null
+      }
+    ]
+  }
+}

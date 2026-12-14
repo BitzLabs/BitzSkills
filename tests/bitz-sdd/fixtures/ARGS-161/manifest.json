@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "id": "ARGS-161",
+  "description": "record verify に TASK の ID だけがあって --plan がないのに --all-phases があるのは引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "record",
+    "verify",
+    "TASK-001",
+    "--all-phases",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "step1",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

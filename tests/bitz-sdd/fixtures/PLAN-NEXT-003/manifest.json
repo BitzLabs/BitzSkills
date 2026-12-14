@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
   "id": "PLAN-NEXT-003",
-  "description": "draft の PLAN では、今の段階を返すが nextTasks は空になる",
+  "description": "draft の PLAN では、今の段階を返すが nextTasks と otherTasks は空で、理由は plan-not-active になる",
   "covers": [],
   "git": true,
   "core": "real",

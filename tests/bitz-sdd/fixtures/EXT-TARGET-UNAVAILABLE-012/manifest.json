@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-TARGET-UNAVAILABLE-012",
+  "description": "--all-phases で、通過済みの2つの段階の verify の ids に、ない TASK がそれぞれあれば、今の段階に確かめる TASK があっても全体を EXT-TARGET-UNAVAILABLE（パスが null の1件）で止め、何も書かない",
+  "covers": [
+    "EXT-TARGET-UNAVAILABLE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "record",
+    "verify",
+    "--plan",
+    "PLAN-001",
+    "--all-phases",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "step1",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

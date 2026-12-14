@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-NEXT-014",
+  "description": "今の段階の TASK が done と cancelled だけなら、理由は tasks-closed になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "next",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

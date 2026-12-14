@@ -4,7 +4,7 @@
   "result": {
     "schemaVersion": "1.0",
     "tool": "bitz-sdd",
-    "toolVersion": "0.9.0",
+    "toolVersion": "0.10.0",
     "operation": "plan-pass",
     "status": "passed",
     "written": [
@@ -89,6 +89,48 @@
         "risk": null,
         "result": "差を読んだ"
       }
+    ],
+    "changeCommands": [
+      [
+        "git",
+        "-c",
+        "log.showRoot=true",
+        "-c",
+        "core.quotePath=false",
+        "--literal-pathspecs",
+        "log",
+        "-p",
+        "-m",
+        "--full-history",
+        "--ignore-submodules=none",
+        "--text",
+        "--no-ext-diff",
+        "--no-textconv",
+        "{{commit:2}}",
+        "--not",
+        "{{commit:2}}^@",
+        "--",
+        ".github/workflows/a.yml",
+        ".github/workflows/b.yml",
+        ".github/workflows/c.yml"
+      ],
+      [
+        "git",
+        "-c",
+        "core.quotePath=false",
+        "--literal-pathspecs",
+        "diff",
+        "--ignore-submodules=none",
+        "--text",
+        "--no-ext-diff",
+        "--no-textconv",
+        "{{commit:1}}",
+        "{{commit:2}}",
+        "--",
+        ".github/workflows/a.yml",
+        ".github/workflows/b.yml",
+        ".github/workflows/c.yml"
+      ]
     ],
     "diagnostics": []
   },

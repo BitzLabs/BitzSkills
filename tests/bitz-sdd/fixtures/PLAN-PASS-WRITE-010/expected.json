@@ -4,7 +4,7 @@
   "result": {
     "schemaVersion": "1.0",
     "tool": "bitz-sdd",
-    "toolVersion": "0.9.0",
+    "toolVersion": "0.10.0",
     "operation": "plan-pass",
     "status": "passed",
     "written": [
@@ -67,6 +67,7 @@
         "result": "見た \"表\" \\n \ufeffと \ufffe\uffff 😀"
       }
     ],
+    "changeCommands": [],
     "diagnostics": []
   },
   "files": [

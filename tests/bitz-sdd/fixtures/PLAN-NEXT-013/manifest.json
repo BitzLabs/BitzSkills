@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-NEXT-013",
+  "description": "今の段階の TASK がすべて done なら、後の段階に open の TASK と結び付けられない TASK があっても、理由は tasks-done になる",
+  "covers": [
+    "TASK-EXT-INVALID"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "next",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

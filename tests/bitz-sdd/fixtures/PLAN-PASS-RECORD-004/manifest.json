@@ -1,8 +1,10 @@
 {
   "schemaVersion": "1.0",
   "id": "PLAN-PASS-RECORD-004",
-  "description": "--confirm を1つも渡さなければ、ready が真でも、すべての項目の result が null の failed になる",
-  "covers": [],
+  "description": "--confirm を1つも渡さなければ、ready が真でも、すべての項目の result が null の、EXT-CONFIRM-MISSING の failed になる",
+  "covers": [
+    "EXT-CONFIRM-MISSING"
+  ],
   "git": true,
   "core": "real",
   "workspace": ".",

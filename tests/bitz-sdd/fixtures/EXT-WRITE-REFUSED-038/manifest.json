@@ -1,9 +1,10 @@
 {
   "schemaVersion": "1.0",
   "id": "EXT-WRITE-REFUSED-038",
-  "description": "確認が足りなければ、書けない形の PLAN でも、書けるかを確かめる前に failed になり、EXT-WRITE-REFUSED は出ない",
+  "description": "確認が足りなければ、書けない形の PLAN でも、書けるかを確かめる前に EXT-CONFIRM-MISSING の failed になり、EXT-WRITE-REFUSED は出ない",
   "covers": [
-    "EXT-WRITE-REFUSED"
+    "EXT-WRITE-REFUSED",
+    "EXT-CONFIRM-MISSING"
   ],
   "git": true,
   "core": "real",

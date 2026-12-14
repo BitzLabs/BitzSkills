@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0",
+  "id": "RECORD-VERIFY-021",
+  "description": "--all-phases は、最初の段階から今の段階までの TASK を合わせ、通過済みの段階の古い記録の TASK を選ぶ。2つの段階の条件が指す TASK は1つにまとめ、取りやめた TASK、既に通過した TASK、quality の Q0 の TASK を除き、今の段階より後の、通過の記録のある段階（PLAN-PASS-ORDER の違反）の TASK は選ばない",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "record",
+    "verify",
+    "--plan",
+    "PLAN-001",
+    "--all-phases",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "step1",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "step2",
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-CONFIRM-MISSING-007",
+  "description": "manual だけを確認して検査の変更の確認が足りなければ EXT-CONFIRM-MISSING になり、書かないときも changeCommands を返す",
+  "covers": [
+    "EXT-CONFIRM-MISSING"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "pass",
+    "PLAN-001",
+    "P1",
+    "--by",
+    "hide",
+    "--commit",
+    "{{commit:3}}",
+    "--confirm",
+    "1=見た",
+    "--at",
+    "2026-02-01",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "step1",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "step2",
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    },
+    {
+      "overlay": "step3",
+      "commitDate": "2026-01-03T00:00:00+00:00"
+    }
+  ]
+}

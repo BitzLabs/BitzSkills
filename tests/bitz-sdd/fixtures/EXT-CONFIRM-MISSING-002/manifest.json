@@ -1,0 +1,37 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-CONFIRM-MISSING-002",
+  "description": "done でない TASK があって ready が偽でも、--confirm のない番号があれば EXT-CONFIRM-MISSING になる",
+  "covers": [
+    "EXT-CONFIRM-MISSING"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "pass",
+    "PLAN-001",
+    "P1",
+    "--by",
+    "hide",
+    "--commit",
+    "{{commit:2}}",
+    "--confirm",
+    "1=見た",
+    "--at",
+    "2026-02-01",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "step1",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "step2",
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    }
+  ]
+}

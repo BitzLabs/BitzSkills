@@ -1,0 +1,37 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-CONFIRM-MISSING-001",
+  "description": "3件の項目のうち2件に --confirm がなければ、EXT-CONFIRM-MISSING は1件だけで failed になり、受け付けた文を残し、足りない項目の result を null にする",
+  "covers": [
+    "EXT-CONFIRM-MISSING"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "pass",
+    "PLAN-001",
+    "P1",
+    "--by",
+    "hide",
+    "--commit",
+    "{{commit:2}}",
+    "--confirm",
+    "2=読んだ",
+    "--at",
+    "2026-02-01",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "step1",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "step2",
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    }
+  ]
+}

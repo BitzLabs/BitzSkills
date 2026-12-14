@@ -60,7 +60,10 @@ CONFIG = ".spec/extensions/bitz-sdd.yaml"
 OPERATIONS = ("lint", "plan-status", "plan-next", "plan-pass", "record-verify")
 # これより先に止まる error では、評価が行われない（08 §1 の1）。
 STOPPED = {"EXT-WORKSPACE-MISSING", "EXT-MULTI-UNSUPPORTED", "EXT-CORE-UNAVAILABLE"}
-RULES = ("PLAN-REGRESSION", "PLAN-CHECK-CHANGED", "EXT-CONFIRM-INVALID")
+CONFIRM_RULES = ("EXT-CONFIRM-INVALID", "EXT-CONFIRM-MISSING")  # plan pass の確認の照らし合わせの診断（10 §6）。lint の診断ではない
+RULES = ("PLAN-REGRESSION", "PLAN-CHECK-CHANGED", *CONFIRM_RULES)
+# 10 §7 の <共通>
+DIFF_OPTIONS = ("--ignore-submodules=none", "--text", "--no-ext-diff", "--no-textconv")
 
 
 # ---- 文書と記録の読み方 ----
@@ -723,12 +726,56 @@ class Evaluation:
         current = current_phase(plan)
         if plan["status"] != "active" or current is None:
             return []
+        return [{"id": task["id"], "path": path} for task, path in self.phase_tasks(plan_id, current) if task["status"] == "open" and not self.waiting(task)]
+
+    def waiting(self, task: dict) -> list[dict]:
+        """先行する TASK のうち、done であるとはいえないもの（§8.2 の otherTasks[].requires）。"""
         found = []
-        for task, path in self.phase_tasks(plan_id, current):
-            required = [self.tasks_by_id(v) for v in (task.get("relations") or {}).get("requires") or [] if TASK_ID.fullmatch(v)]
-            if task["status"] == "open" and all(len(docs) == 1 and docs[0][0]["status"] == "done" for docs in required):
-                found.append({"id": task["id"], "path": path})
+        for name in sorted({v for v in (task.get("relations") or {}).get("requires") or [] if TASK_ID.fullmatch(v)}):
+            docs = self.tasks_by_id(name)
+            status = docs[0][0]["status"] if len(docs) == 1 else None
+            if status != "done":
+                found.append({"id": name, "status": status})
         return found
+
+    def unbound_with_paths(self, plan_id: str, plan: dict, phase_id: str) -> list[tuple[dict, str]]:
+        """段階に unknown を加える、段階に結び付けられない TASK と、そのパス（§2.1）。"""
+        paths = {id(data): path for _, data, path in self.docs}
+        return [(task, paths[id(task)]) for task in self.unbound_tasks(self.docs, plan_id, plan, phase_id)]
+
+    def next_tasks_reason(self, plan_id: str, plan: dict) -> str | None:
+        """着手できる TASK がない理由（§8.2 の nextTasksReason）。"""
+        if self.next_tasks(plan_id, plan):
+            return None
+        current = current_phase(plan)
+        if not self.core:
+            return "core-check-failed"
+        if plan["status"] != "active":
+            return "plan-not-active"
+        if current is None:
+            return "all-phases-passed"
+        statuses = [task["status"] for task, _ in self.phase_tasks(plan_id, current)]
+        if not statuses:
+            return "no-tasks"
+        if set(statuses) == {"done"} and not self.unbound_with_paths(plan_id, plan, current):
+            return "tasks-done"
+        return "tasks-closed" if "open" not in statuses else "tasks-waiting"
+
+    def other_tasks(self, plan_id: str, plan: dict) -> list[dict]:
+        """着手できる TASK でないもの（§8.2 の otherTasks）。"""
+        current = current_phase(plan)
+        if not self.core or plan["status"] != "active" or current is None:
+            return []
+        ready = {entry["path"] for entry in self.next_tasks(plan_id, plan)}
+        found = []
+        for task, path in self.unbound_with_paths(plan_id, plan, current):
+            reason = "phase-unknown" if valid_task(task) else "invalid-extension"
+            found.append({"id": task["id"], "path": path, "reason": reason, "requires": []})
+        for task, path in self.phase_tasks(plan_id, current):
+            if path not in ready:
+                closed = task["status"] != "open"
+                found.append({"id": task["id"], "path": path, "reason": task["status"] if closed else "requires-open", "requires": [] if closed else self.waiting(task)})
+        return sorted(found, key=lambda entry: (entry["id"], entry["path"]))
 
     def review(self, plan_id: str, phase_id: str) -> list[dict]:
         found = []
@@ -871,6 +918,24 @@ class Passage:
         pairs = [(old[name][0][0], *new[name][0]) for name in old.keys() & new.keys() if len(old[name]) == len(new[name]) == 1]
         return {path for a, b, path in pairs if "approved" in (a.get("status"), b.get("status")) and (a.get("tests") or []) != (b.get("tests") or [])}
 
+    # ---- 7 変更の中身を見るコマンド ----
+
+    def change_commands(self, items: list[dict]) -> list[list[str]]:
+        """changeCommands（10 §7）。items は確認が要る項目。"""
+        paths = next((item["paths"] for item in items if item["kind"] == "check-change"), [])
+        if not paths:
+            return []
+        span = [self.head, "--not", f"{self.activated}^@"] if self.from_activated else [f"{self.since}..{self.head}"]
+        log = ["git", "-c", "log.showRoot=true", "-c", "core.quotePath=false", "--literal-pathspecs", "log", "-p", "-m", "--full-history"]
+        found = [[*log, *DIFF_OPTIONS, *span, "--", *paths]]
+        start = self.parent if self.from_activated else self.since
+        compared = []
+        for commit in [start, *sorted(self.used_commits())]:
+            if commit not in (None, self.head, *compared):
+                compared.append(commit)
+                found.append(["git", "-c", "core.quotePath=false", "--literal-pathspecs", "diff", *DIFF_OPTIONS, commit, self.head, "--", *paths])
+        return found
+
     # ---- 3.4 TASK の変更 ----
 
     def task_changes(self) -> list[dict]:
@@ -952,6 +1017,7 @@ class Passage:
             if not invalid:
                 for item in items:
                     item["result"] = answers.get(str(item["number"]), "").strip() or None
+        missing = recording and not invalid and any(item["result"] is None for item in items)
         complete = not invalid and all(item["result"] is not None for item in items)
         return {
             "status": "ready" if ready and not recording else "passed" if ready and recording and complete else "failed",
@@ -962,15 +1028,20 @@ class Passage:
             "exitHistory": self.exit_history(),
             "reviewConditions": self.review_conditions(),
             "confirmations": items,
-            "invalid": invalid,
+            "changeCommands": self.change_commands(items),
+            "refused": [code for code, hit in zip(CONFIRM_RULES, (invalid, missing), strict=True) if hit],
         }
 
 
-def record_tasks(evaluation: Evaluation, plan_id: str, plan: dict) -> list[str]:
-    """record verify --plan が確かめる TASK（10_plan_pass §9）。"""
-    phase = next((p for p in plan["phases"] if p["id"] == current_phase(plan)), None)
+def record_tasks(evaluation: Evaluation, plan_id: str, plan: dict, *, all_phases: bool = False) -> list[str]:
+    """record verify --plan が確かめる TASK（10_plan_pass §9）。all_phases は、最初の段階から今の段階（なければ最後の段階）までを見る。"""
+    names, current = [phase["id"] for phase in plan["phases"]], current_phase(plan)
+    if all_phases:
+        phases = plan["phases"] if current is None else plan["phases"][: names.index(current) + 1]
+    else:
+        phases = [phase for phase in plan["phases"] if phase["id"] == current]
     chosen: dict[str, tuple[dict, str]] = {}
-    for item in phase["exit"] if phase else []:
+    for phase, item in [(phase, item) for phase in phases for item in phase["exit"]]:
         ((kind, value),) = item.items()
         if kind not in ("verify", "quality"):
             continue
@@ -1020,7 +1091,7 @@ def compute(work: Path, manifest: dict, expected: dict) -> dict:
             return {}
         evaluation = Evaluation(workspace_root(work, manifest), base=None, core=True, base_usable=True)
         plan_id = option(args, "--plan")
-        return {"recordTasks": record_tasks(evaluation, plan_id, next(entry[1] for entry in evaluation.plans if entry[0] == plan_id))}
+        return {"recordTasks": record_tasks(evaluation, plan_id, next(entry[1] for entry in evaluation.plans if entry[0] == plan_id), all_phases="--all-phases" in args)}
     diagnostics = expected["result"]["diagnostics"]
     codes = {d["code"] for d in diagnostics}
     core, base_usable = "EXT-CORE-CHECK-FAILED" not in codes, "EXT-BASE-UNAVAILABLE" not in codes
@@ -1031,18 +1102,21 @@ def compute(work: Path, manifest: dict, expected: dict) -> dict:
     plan_id = args[2]
     files = [entry for entry in evaluation.plans if entry[0] == plan_id]
     if len(files) != 1 or not files[0][3]:
-        return computed | {"status": "error", "plan": None, "currentPhase": None, "nextTasks": [], "phases": []}
+        stopped = {"status": "error", "plan": None, "currentPhase": None, "nextTasks": [], "phases": []}
+        return computed | stopped | ({"nextTasksReason": None, "otherTasks": []} if operation == "plan-next" else {})
     _, plan, path, _ = files[0]
     # --base を解決できないと、Core の check は JSON を返さない（01 §9、08 §5 の check）。
     check = PASSED if core else UNKNOWN if not base_usable else FAILED
-    lint = FAILED if any(d["severity"] == "error" for d in diagnostics if d["code"] != "EXT-CONFIRM-INVALID") else PASSED
+    lint = FAILED if any(d["severity"] == "error" for d in diagnostics if d["code"] not in CONFIRM_RULES) else PASSED
     if operation == "plan-pass":
         phase = next(p for p in plan["phases"] if p["id"] == args[3])
         result = Passage(evaluation, plan_id, plan, phase).result(args, check=check, lint=lint)
-        rules = sorted(computed["rules"] + ([("EXT-CONFIRM-INVALID", path)] if result.pop("invalid") else []))
+        rules = sorted(computed["rules"] + [(code, path) for code in result.pop("refused")])
         return result | {"rules": rules, "plan": {"id": plan_id, "path": path, "status": plan["status"]}}
+    if operation == "plan-next":
+        computed |= {"nextTasksReason": evaluation.next_tasks_reason(plan_id, plan), "otherTasks": evaluation.other_tasks(plan_id, plan)}
     return computed | {
-        "status": "passed",
+        "status": PASSED if core else FAILED,
         "plan": {"id": plan_id, "path": path, "status": plan["status"]},
         "currentPhase": current_phase(plan),
         "nextTasks": evaluation.next_tasks(plan_id, plan),

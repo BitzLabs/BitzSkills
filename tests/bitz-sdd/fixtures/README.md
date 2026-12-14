@@ -1,6 +1,6 @@
 # bitz-sdd の受入れの fixture
 
-`bitz-sdd` の受入れの fixture である。第1段（note の検査）、第2段（JOURNAL と spike、放置した TASK の報告）、第3段（MS と PLAN の静的な検査、TASK のリスクの帯、report --overdue）、第4段（PLAN の通過の条件の評価、記録の古さ、検査の保護）、第5段の前半（書くコマンドの `record verify`、`journal add`、`plan new`）と後半（段階の通過の記録の `plan pass` と `record verify --plan`）を含み、期待値は第5段の後半の規範（0.9.0）に合わせている。形と道具の契約は
+`bitz-sdd` の受入れの fixture である。第1段（note の検査）、第2段（JOURNAL と spike、放置した TASK の報告）、第3段（MS と PLAN の静的な検査、TASK のリスクの帯、report --overdue）、第4段（PLAN の通過の条件の評価、記録の古さ、検査の保護）、第5段の前半（書くコマンドの `record verify`、`journal add`、`plan new`）と後半（段階の通過の記録の `plan pass` と `record verify --plan`）を含み、その後の使いにくさの改良（止まった理由、足りない確認、変更を見るコマンド、`record verify --plan --all-phases`）までの規範（0.10.0）に期待値を合わせている。形と道具の契約は
 [`plugins/bitz-sdd/spec/03_fixtureの形式.md`](../../../plugins/bitz-sdd/spec/03_fixtureの形式.md) による。
 期待値は、規範（`plugins/bitz-sdd/spec/01_共通契約.md`、`02_note.md`、`04_journal.md`、`05_spike.md`、`06_ms.md`、`07_plan.md`、`08_plan_status.md`、`09_write_commands.md`、`10_plan_pass.md`）と `plugins/bitz-sdd/schemas/` だけを根拠に決め、実装を読んで合わせていない。
 
@@ -25,7 +25,7 @@
 - `HOME` を一時ディレクトリに変えても uv のキャッシュと Python を使い直せるよう、`UV_CACHE_DIR` と `UV_PYTHON_INSTALL_DIR` が未設定なら、`uv cache dir` と `uv python dir` の値を渡す（03 §3 の4）。
 - 段のコミットのメッセージは、段の配列の1始まりの番号で `step <番号>` とする（03 §3 の3）。`report --stale` の期待値の `lastCommit` は、この道具で段を行った作業ツリーで
   `git log -1 -- <パス>` が返すコミットの ID であり、作者と記録者と日時とメッセージを固定しているので、どの環境でも同じになる。
-- `validate_fixtures.py` は、03 §5 の1〜6に加えて、期待値が 01 §6.1 と §6.2（重大度、状態、並びとまとめ、行番号、終了コード）、02 §11 と 04 §8（items の並び、note と TASK のそれぞれの閾値、noteDays と taskDays）、06 §7（report --overdue の並び、passed の診断が空）、08 §4、§4.1 と §8（今の段階、passable、null の範囲、並び、error の形）、09 §1.1、§1.4、§3.5、§4.5、§5.4（書いたファイルの置き場と、`written`、`records`、`task`、`plan` の対応）、10 §4〜§7（`ready` と状態、確認の項目の番号と並び、受け付けない確認の result）、01 §3 の版（0.9.0）と食い違わないことも確かめる。
+- `validate_fixtures.py` は、03 §5 の1〜6に加えて、期待値が 01 §6.1 と §6.2（重大度、状態、並びとまとめ、行番号、終了コード）、02 §11 と 04 §8（items の並び、note と TASK のそれぞれの閾値、noteDays と taskDays）、06 §7（report --overdue の並び、passed の診断が空）、08 §1、§4、§4.1 と §8（状態、今の段階、passable、null の範囲、並び、`nextTasksReason` と `otherTasks` の対応、error の形）、09 §1.1、§1.4、§3.5、§4.5、§5.4（書いたファイルの置き場と、`written`、`records`、`task`、`plan` の対応）、10 §4〜§7（`ready` と状態、確認の項目の番号と並び、受け付けない確認の result、足りない確認の診断、`changeCommands` のパス）、01 §3 の版（0.10.0）と食い違わないことも確かめる。
   `result` のスキーマの検証では、比べない `message` に空の文字列を、`plan status` と `plan pass` の `reasons` に空の配列を補う（スキーマはどちらも必須とするため。03 §5 の1）。
   同時に確かめる fixture の数は `--jobs` で変えられる。
 - `plan_reference.py` は、08 の評価を規範から独立に書いた計算で、`plan status`、`plan next`、`lint` の fixture の期待値と突き合わせる（03 §5.1）。10 §3〜§6 の `plan pass` の計算と、10 §9 の `record verify --plan` が選ぶ TASK も含む（`status` が `error` の fixture と、`plan pass` が書く中身は計算しない）。Core の `check` の結果、基準版を使えるか、
@@ -36,7 +36,7 @@
 ## covers の扱い
 
 - 診断を確かめる fixture は、確かめるコードを `covers` に持つ。陽性の例は結果にそのコードが現れ、陰性の例は現れない（03 §5 の3と4）。
-- 診断コードを確かめない fixture（通過の例 `PASS-*`、`report --stale` と `report --overdue` の一覧の `REPORT-STALE-*` と `REPORT-OVERDUE-*`、引数の誤り `ARGS-*`、`VERSION-001`、`TEXT-*`、条件の評価を確かめる `PLAN-STATUS-*` と `PLAN-NEXT-*` の多く、書くコマンドの通過の例 `RECORD-VERIFY-*`、`JOURNAL-ADD-*`、`PLAN-NEW-*` の一部、`plan pass` の下見、履歴、記録を確かめる `PLAN-PASS-VIEW-*`、`PLAN-PASS-START-*`、`PLAN-PASS-EXIT-*`、`PLAN-PASS-CHECK-*`、`PLAN-PASS-TASK-*`、`PLAN-PASS-REVIEW-*`、`PLAN-PASS-RECORD-*`、`PLAN-PASS-WRITE-*` の多く）は `covers` を `[]` とする（03 §2）。
+- 診断コードを確かめない fixture（通過の例 `PASS-*`、`report --stale` と `report --overdue` の一覧の `REPORT-STALE-*` と `REPORT-OVERDUE-*`、引数の誤り `ARGS-*`、`VERSION-001`、`TEXT-*`、条件の評価を確かめる `PLAN-STATUS-*` と `PLAN-NEXT-*` の多く、書くコマンドの通過の例 `RECORD-VERIFY-*`、`JOURNAL-ADD-*`、`PLAN-NEW-*` の一部、`plan pass` の下見、履歴、記録を確かめる `PLAN-PASS-VIEW-*`、`PLAN-PASS-START-*`、`PLAN-PASS-EXIT-*`、`PLAN-PASS-CHECK-*`、`PLAN-PASS-COMMAND-*`、`PLAN-PASS-TASK-*`、`PLAN-PASS-REVIEW-*`、`PLAN-PASS-RECORD-*`、`PLAN-PASS-WRITE-*` の多く）は `covers` を `[]` とする（03 §2）。
 
 ## 対応表
 
@@ -215,6 +215,12 @@
 | `ARGS-158` | record verify の --plan の値がないのは引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる | — | 10 §1、01 §3、§6.2 |
 | `ARGS-159` | record verify の --plan の2回の指定は引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる | — | 10 §1、01 §3、§6.2 |
 | `ARGS-160` | plan status に record verify のオプションの --plan があるのは引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる | — | 01 §3（未知のオプション）、01 §3、§6.2 |
+| `ARGS-161` | record verify に TASK の ID だけがあって --plan がないのに --all-phases があるのは引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる | — | 10 §1、01 §3、§6.2 |
+| `ARGS-162` | record verify に --plan も TASK の ID もないのに --all-phases があるのは引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる | — | 10 §1、01 §3、§6.2 |
+| `ARGS-163` | record verify に --plan と TASK の ID と --all-phases のすべてがあるのは引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる | — | 10 §1（--all-phases は値を取らない）、01 §3、§6.2 |
+| `ARGS-164` | record verify の --all-phases の2回の指定があるのは引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる | — | 01 §3（同じオプションの2回以上の指定）、§6.2 |
+| `ARGS-165` | plan pass に record verify のオプションの --all-phases があるのは引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる | — | 01 §3（未知のオプション）、§6.2 |
+| `ARGS-166` | plan next に record verify のオプションの --all-phases があるのは引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる | — | 01 §3（未知のオプション）、§6.2 |
 | `DOC-ORPHAN-001` | 関係もリンクも出入りしない値を使える note は DOC-ORPHAN で、画像、自分の添付、自分自身、スキームのリンク、切れたリンク、値を使えない note からの follows は数えない | `DOC-ORPHAN`、`LINK-BROKEN`、`NOTE-SCHEMA` | 02 §9.2、§9.1 |
 | `DOC-ORPHAN-002` | DOC-ORPHAN は info なので、それだけなら状態は passed、終了コードは0になる | `DOC-ORPHAN` | 02 §9.2、01 §6.1、§6.2 |
 | `DOC-ORPHAN-003` | 参照先のない関係、ADR の蒸留先、ADR の本文のリンク、note どうしのリンク、値を使えない note からのリンク、related、analyzes は出入りとして数える | `DOC-ORPHAN`、`EXT-RELATED-MISSING`、`NOTE-SCHEMA` | 02 §9.2 の表 |
@@ -232,6 +238,13 @@
 | `EXT-CONFIRM-INVALID-004` | 確認の項目が0件のときに --confirm を渡せば EXT-CONFIRM-INVALID になる | `EXT-CONFIRM-INVALID` | 10 §6 の2 |
 | `EXT-CONFIRM-INVALID-005` | --commit の不一致と、ない番号の両方に当たっても、EXT-CONFIRM-INVALID は1件になる | `EXT-CONFIRM-INVALID` | 10 §6（1件返す） |
 | `EXT-CONFIRM-INVALID-006` | EXT-CONFIRM-INVALID は lint の診断ではないので、lint: clean は passed のままで ready は真になる | `EXT-CONFIRM-INVALID` | 10 §4、03 §5.1 |
+| `EXT-CONFIRM-MISSING-001` | 3件の項目のうち2件に --confirm がなければ、EXT-CONFIRM-MISSING は1件だけで failed になり、受け付けた文を残し、足りない項目の result を null にする | `EXT-CONFIRM-MISSING` | 10 §6 の3 |
+| `EXT-CONFIRM-MISSING-002` | done でない TASK があって ready が偽でも、--confirm のない番号があれば EXT-CONFIRM-MISSING になる | `EXT-CONFIRM-MISSING` | 10 §6 の3（ready が偽でも返す） |
+| `EXT-CONFIRM-MISSING-003` | EXT-CONFIRM-MISSING は lint の診断ではないので、lint: clean は passed のままで ready は真になる | `EXT-CONFIRM-MISSING` | 10 §4、03 §5.1 |
+| `EXT-CONFIRM-MISSING-004` | --commit が HEAD と違えば、足りない番号があっても EXT-CONFIRM-INVALID だけを返し、EXT-CONFIRM-MISSING は出さない | `EXT-CONFIRM-INVALID`、`EXT-CONFIRM-MISSING` | 10 §6（1か2に当たれば3は見ない） |
+| `EXT-CONFIRM-MISSING-005` | --confirm の番号の項目がなければ、足りない番号があっても EXT-CONFIRM-INVALID だけを返し、EXT-CONFIRM-MISSING は出さない | `EXT-CONFIRM-INVALID`、`EXT-CONFIRM-MISSING` | 10 §6（1か2に当たれば3は見ない） |
+| `EXT-CONFIRM-MISSING-006` | Core の check が通過しないときに確認が足りなければ、EXT-CORE-CHECK-FAILED と EXT-CONFIRM-MISSING の両方を、パスの順に返す | `EXT-CORE-CHECK-FAILED`、`EXT-CONFIRM-MISSING` | 10 §4、§6 の3（ready が偽でも返す）、01 §6.1 |
+| `EXT-CONFIRM-MISSING-007` | manual だけを確認して検査の変更の確認が足りなければ EXT-CONFIRM-MISSING になり、書かないときも changeCommands を返す | `EXT-CONFIRM-MISSING` | 10 §6 の3、§7（changeCommands） |
 | `EXT-CORE-CHECK-FAILED-001` | Core の check が failed なら EXT-CORE-CHECK-FAILED を返し、Core の文書を読む規則（と一部の規則の Core の部分）は行わず、ほかの規則は行う | `EXT-CORE-CHECK-FAILED`、`DOC-ORPHAN`、`NOTE-REF-MISSING`、`EXT-RELATED-MISSING`、`NOTE-CONCLUDED`、`NOTE-ARCHIVED`、`NOTE-ARCHIVE-READY`、`ADR-ACCEPT-TAGS`、`ADR-DERIVED-FROM-INVALID`、`TASK-SIZE`、`LINK-BROKEN` | 01 §4.2 の2、§7 の表の「Core の文書を読む」、02 §8 の表、§8.2、§8.3、§10 |
 | `EXT-CORE-CHECK-FAILED-002` | Core の check が passed_with_warnings（未知のフィールドの警告）なら通過状態とし、Core の文書を読む規則を行う | `EXT-CORE-CHECK-FAILED`、`NOTE-REF-MISSING`、`DOC-ORPHAN` | 01 §4.2 の2（passed か passed_with_warnings）、02 §8.3、§9.2 |
 | `EXT-CORE-CHECK-FAILED-003` | Core の check が failed でも、MS と PLAN の SPIKE-REF、PLAN の phase の参照、note の related の判定は行い、Core の文書を使う判定（ADR の SPIKE-REF、TASK の拡張のフィールド、TASK と Core の文書の参照）は行わない | `EXT-CORE-CHECK-FAILED`、`SPIKE-REF`、`PLAN-EXIT-REF`、`EXT-RELATED-MISSING`、`TASK-EXT-INVALID`、`TASK-RISK-REQUIRED`、`DOC-ORPHAN` | 01 §4.2 の2、05 §2（一部）、06 §5、07 §7 |
@@ -317,6 +330,8 @@
 | `EXT-TARGET-UNAVAILABLE-009` | .spec/plans がファイルでも、MS がないことを先に判定し、EXT-TARGET-UNAVAILABLE だけを返す | `EXT-TARGET-UNAVAILABLE`、`EXT-WRITE-REFUSED` | 09 §5.1 の2〜4（手順の順） |
 | `EXT-TARGET-UNAVAILABLE-010` | --plan の今の段階の verify の ids が指す TASK がなければ、作業ツリーの変更より先に、パスが null の EXT-TARGET-UNAVAILABLE になり、ほかの TASK も実行しない | `EXT-TARGET-UNAVAILABLE` | 10 §9 の3、09 §1.3 |
 | `EXT-TARGET-UNAVAILABLE-011` | --plan で選んだ段階の TASK の id を持つ文書が、段階の外にもう1つあれば、取りやめた TASK でも、それぞれの文書の EXT-TARGET-UNAVAILABLE になる | `EXT-TARGET-UNAVAILABLE` | 10 §9 の3（3は4より先）、09 §1.3 |
+| `EXT-TARGET-UNAVAILABLE-012` | --all-phases で、通過済みの2つの段階の verify の ids に、ない TASK がそれぞれあれば、今の段階に確かめる TASK があっても全体を EXT-TARGET-UNAVAILABLE（パスが null の1件）で止め、何も書かない | `EXT-TARGET-UNAVAILABLE` | 10 §9（--all-phases の ids）、09 §1.3、01 §6.1 |
+| `EXT-TARGET-UNAVAILABLE-013` | --all-phases で、通過済みの段階の verify の ids の TASK の文書が2つあれば、それぞれの文書に1件ずつ EXT-TARGET-UNAVAILABLE になり、何も書かない | `EXT-TARGET-UNAVAILABLE` | 10 §9（--all-phases の ids）、09 §1.3 |
 | `EXT-TREE-DIRTY-001` | 未追跡のファイルがあれば EXT-TREE-DIRTY（パスは null）で、Core の verify を実行しない | `EXT-TREE-DIRTY` | 09 §3.2、§3.1 の4 |
 | `EXT-TREE-DIRTY-002` | 追跡しているファイルを変えて、ステージしていなければ EXT-TREE-DIRTY になる | `EXT-TREE-DIRTY` | 09 §3.2 |
 | `EXT-TREE-DIRTY-003` | 変更をステージし、作業ツリーを HEAD の中身へ戻しても EXT-TREE-DIRTY になる | `EXT-TREE-DIRTY` | 09 §3.2 |
@@ -386,7 +401,7 @@
 | `EXT-WRITE-REFUSED-035` | 前の段階の通過の記録に by がなく PLAN-PASS-BY に当たる PLAN は、次の段階を記録しても当たるままなので EXT-WRITE-REFUSED になり、lint の診断も合わせて返す | `EXT-WRITE-REFUSED`、`PLAN-PASS-BY` | 10 §8 の3、§2 |
 | `EXT-WRITE-REFUSED-036` | H1 の ID がファイル名と違い PLAN-SCHEMA に当たる PLAN は、値を使えて評価もできるが、記録は EXT-WRITE-REFUSED になる | `EXT-WRITE-REFUSED`、`PLAN-SCHEMA` | 10 §8 の3、07 §2、§3.2 |
 | `EXT-WRITE-REFUSED-037` | 足した後のフロントマターが 32 KiB を1バイト超えるなら EXT-WRITE-REFUSED になる | `EXT-WRITE-REFUSED` | 10 §8 の3、02 §3 の4 |
-| `EXT-WRITE-REFUSED-038` | 確認が足りなければ、書けない形の PLAN でも、書けるかを確かめる前に failed になり、EXT-WRITE-REFUSED は出ない | `EXT-WRITE-REFUSED` | 10 §2 の9と10の順 |
+| `EXT-WRITE-REFUSED-038` | 確認が足りなければ、書けない形の PLAN でも、書けるかを確かめる前に EXT-CONFIRM-MISSING の failed になり、EXT-WRITE-REFUSED は出ない | `EXT-WRITE-REFUSED`、`EXT-CONFIRM-MISSING` | 10 §2 の9と10の順、§6 の3 |
 | `EXT-YAML-INVALID-001` | フロントマターがない、閉じない、空、トップレベルがマッピングでない note は EXT-YAML-INVALID で、ほかの規則を行わない | `EXT-YAML-INVALID` | 01 §5（フロントマターの範囲、トップレベル）、02 §3 の3 |
 | `EXT-YAML-INVALID-002` | 構文の誤り、タグ、アンカーとエイリアス、重複したキー、マージキー、スカラーでないキーは EXT-YAML-INVALID で、ほかの規則を行わない | `EXT-YAML-INVALID`、`NOTE-FACT-EVIDENCE`、`LINK-BROKEN` | 01 §5（禁じる構文）、02 §3 の3 |
 | `EXT-YAML-INVALID-003` | UTF-8 でない note、先頭に BOM のある note と設定は EXT-YAML-INVALID になる（設定は既定の値を使う） | `EXT-YAML-INVALID` | 01 §5（UTF-8、BOM）、§8、02 §3 の2 |
@@ -547,11 +562,25 @@
 | `PLAN-NEW-013` | Git のリポジトリの外の、下位のディレクトリから起動しても、ワークスペースのルートの下に PLAN を書く | `EXT-GIT-UNAVAILABLE` | 01 §2、09 §5.1 |
 | `PLAN-NEW-014` | 番号が0の PLAN だけがあれば、次は PLAN-001 になる | — | 09 §5.2 |
 | `PLAN-NEW-015` | 題の、新しく作る PLAN 自身と、書くために作る .spec/plans/ へのリンクは、書いた後の状態で参照先があるので書ける | `LINK-BROKEN`、`EXT-WRITE-REFUSED` | 09 §5.3、§4.4 の5（書いた後の状態で判定する）、02 §9.1 |
-| `PLAN-NEXT-001` | plan next は、今の段階の open の TASK のうち、requires の TASK がすべて done のもの（PLAN の外の TASK と、TASK でない参照は数え方が違う）を id の順に返し、先行が open か cancelled の TASK、ほかの段階の TASK、TASK-EXT-INVALID の TASK は入れない | — | 08 §1、§8.2 |
-| `PLAN-NEXT-002` | plan next は、すべての段階に通過の記録があれば currentPhase が null、nextTasks が空で passed になる | — | 08 §8.2 |
-| `PLAN-NEXT-003` | draft の PLAN では、今の段階を返すが nextTasks は空になる | — | 08 §8.2、07 §1（slug のあるファイル名） |
-| `PLAN-NEXT-004` | cancelled の PLAN では、今の段階を返すが nextTasks は空になる | — | 08 §8.2、07 §1（slug のあるファイル名） |
+| `PLAN-NEXT-001` | plan next は、今の段階の open の TASK のうち、requires の TASK がすべて done のもの（PLAN の外の TASK と、TASK でない参照は数え方が違う）を id の順に返し、先行が open か cancelled の TASK、ほかの段階の TASK、TASK-EXT-INVALID の TASK は入れない。今の段階の残りの TASK は、理由を付けて otherTasks に並べる | — | 08 §1、§8.2 |
+| `PLAN-NEXT-002` | plan next は、すべての段階に通過の記録があれば currentPhase が null、nextTasks が空で、理由が all-phases-passed の passed になる | — | 08 §8.2 |
+| `PLAN-NEXT-003` | draft の PLAN では、今の段階を返すが nextTasks と otherTasks は空で、理由は plan-not-active になる | — | 08 §8.2、07 §1（slug のあるファイル名） |
+| `PLAN-NEXT-004` | cancelled の PLAN では、今の段階を返すが nextTasks と otherTasks は空で、理由は plan-not-active になる | — | 08 §8.2、07 §1（slug のあるファイル名） |
 | `PLAN-NEXT-005` | --workspace のワークスペースの PLAN を対象にし、パスはそのワークスペースのルートからの相対で返す | — | 08 §1 の1、01 §2 |
+| `PLAN-NEXT-006` | Core の check が通過しなければ、plan next は failed、終了コード1になり、理由は core-check-failed で、nextTasks と otherTasks は空、今の段階は返す | `EXT-CORE-CHECK-FAILED` | 08 §1 の4、§8.2（nextTasksReason の core-check-failed） |
+| `PLAN-NEXT-007` | 解決できない --base では Core の check も失敗するので、plan next は failed、終了コード1になり、理由は core-check-failed になる | `EXT-BASE-UNAVAILABLE`、`EXT-CORE-CHECK-FAILED` | 08 §1 の4、§8.2、01 §9 |
+| `PLAN-NEXT-008` | Core の check の失敗と draft の PLAN の両方に当たれば、理由は先にある core-check-failed になる | — | 08 §8.2（最初に当たるもの） |
+| `PLAN-NEXT-009` | Core の check の失敗と、すべての段階の通過の両方に当たれば、理由は先にある core-check-failed になり、今の段階は null になる | — | 08 §8.2（最初に当たるもの） |
+| `PLAN-NEXT-010` | すべての段階を通過した done の PLAN では、理由は all-phases-passed より先にある plan-not-active になる | — | 08 §8.2（最初に当たるもの） |
+| `PLAN-NEXT-011` | 今の段階の TASK が0件なら、ほかの段階に TASK があっても理由は no-tasks で、otherTasks は空になる | — | 08 §8.2（nextTasksReason、otherTasks） |
+| `PLAN-NEXT-012` | 今の段階の TASK が0件なら、段階に結び付けられない TASK だけがあっても理由は no-tasks で、それらを otherTasks に並べる。lint の error があっても passed、終了コード0のままになる | `PLAN-PHASE-UNKNOWN`、`TASK-EXT-INVALID` | 08 §1 の4（lint のほかの error）、§2.1、§8.2 |
+| `PLAN-NEXT-013` | 今の段階の TASK がすべて done なら、後の段階に open の TASK と結び付けられない TASK があっても、理由は tasks-done になる | `TASK-EXT-INVALID` | 08 §2.1（加える段階）、§8.2（tasks-done） |
+| `PLAN-NEXT-014` | 今の段階の TASK が done と cancelled だけなら、理由は tasks-closed になる | — | 08 §8.2（tasks-closed の取りやめ） |
+| `PLAN-NEXT-015` | 今の段階の TASK がすべて done でも、PLAN にない段階を指す TASK があれば、それが open でも done でも、理由は tasks-closed になる | `PLAN-PHASE-UNKNOWN` | 08 §2.1、§8.2（tasks-closed の結び付けられないもの） |
+| `PLAN-NEXT-016` | 今の段階の TASK がすべて done でも、今の段階を指す拡張のフィールドに誤りのある TASK があれば、理由は tasks-closed になる | `TASK-EXT-INVALID` | 08 §2.1、§8.2（tasks-closed の結び付けられないもの） |
+| `PLAN-NEXT-017` | open の TASK がすべて先行する TASK を待っていれば、理由は tasks-waiting になる。requires には done のものと TASK でない参照を入れず、open と cancelled を ID のコードポイントの順（TASK-1000 は TASK-999 より前）に並べる | — | 08 §8.2（tasks-waiting、requires）、01 §1（コードポイント） |
+| `PLAN-NEXT-018` | nextTasks が空でなければ理由は null で、ほかの TASK を5つの reason で otherTasks に、パスでなく id の順に並べる。結び付けられない TASK は、拡張のフィールドの誤りを PLAN にない段階より先に、どちらも status より先に見て、後の段階を指す誤りのある TASK と、ほかの PLAN の TASK は入れない。requires-open でない TASK の requires は空になる | `PLAN-PHASE-UNKNOWN`、`TASK-EXT-INVALID` | 08 §2.1、§8.2（otherTasks の reason の順、並び） |
+| `PLAN-NEXT-019` | Core の check が通過せず、対象の PLAN もなければ、failed でなく error、終了コード3になり、理由は null、otherTasks は空になる | `EXT-CORE-CHECK-FAILED`、`EXT-PLAN-UNAVAILABLE` | 08 §1 の3と4、§8.2（error のとき） |
 | `PLAN-ORDER-001` | requires の先行の TASK が、同じ PLAN の後の段階にあれば PLAN-ORDER になる | `PLAN-ORDER` | 07 §7 |
 | `PLAN-ORDER-002` | 前か同じ段階の先行、別の PLAN の先行、段階が PLAN にない先行、TASK-EXT-INVALID の先行、値を使える PLAN がちょうど1つでない場合は PLAN-ORDER にならない | `PLAN-ORDER`、`PLAN-PHASE-UNKNOWN`、`TASK-EXT-INVALID`、`EXT-ID-DUPLICATE` | 07 §7（B の文書がない場合は Core が SPEC-RELATION-MISSING-001 で止めるので fixture にしない） |
 | `PLAN-PASS-BY-001` | 通過の記録の by の欠け・空、commit の大文字・桁の誤りは PLAN-PASS-BY で、値を使える PLAN のまま（commit と by の両方の欠けは PLAN-SCHEMA も） | `PLAN-PASS-BY`、`PLAN-SCHEMA`、`PLAN-SERVES-MISSING` | 07 §2、§3.3（x-diagnostic） |
@@ -578,6 +607,10 @@
 | `PLAN-PASS-CHECK-021` | 検査のファイルの追加、削除、名前の変更（元と先の両方）、空白と日本語のある名前、.spec/extensions/ の直下のほかの YAML を、コードポイントの順にすべて並べる | — | 10 §3.3（--no-renames、-z）、§5（paths の並び）、08 §6.1 |
 | `PLAN-PASS-CHECK-022` | 記録の古さでは除く .spec/journal の下でも、設定が保護していれば並べ、記録の置き場の追加は並べない | — | 10 §3.3（08 §2.3 で除くパスも除かない） |
 | `PLAN-PASS-CHECK-023` | 2つ目の段階でも、段階の始まりより前に検査を緩めて採った記録を使えば、その差を並べる | — | 10 §3.3 の3（古い記録のコミット） |
+| `PLAN-PASS-COMMAND-001` | 始まりが X からなら、changeCommands は、X 自身を含む log、X の第1親との diff、使った記録のコミットごとの diff の順に並ぶ。記録のコミットはコミットの ID の順で、2つの TASK に同じものがあっても1回だけ、X の第1親と同じものと対象のコミットと同じものは省く | — | 10 §7（changeCommands の1と2）、§3.3 の2と3 |
+| `PLAN-PASS-COMMAND-002` | 始まりが前の段階の通過のコミット S なら、changeCommands は、S..C の log、S との diff、使った記録のコミットごとの diff の順に並び、S と同じ記録のコミットは省く | — | 10 §7（changeCommands の1と2）、§3.1 の1 |
+| `PLAN-PASS-COMMAND-003` | X に親がなければ第1親との diff を省き、使った記録のコミットが X 自身なら、それとの diff を並べる | — | 10 §7（changeCommands の1と2。親がない場合）、§3.3 の3 |
+| `PLAN-PASS-COMMAND-004` | 日本語、空白、*、[ ]、引用符を含むパスも、paths と同じ文字列のまま、changeCommands の1つの引数にする（パターンに当たるだけの、変えていない a.yml は入らない） | — | 10 §7（changeCommands の <パス>…、--literal-pathspecs） |
 | `PLAN-PASS-EXIT-001` | 通過の条件をいったん緩めて元へ戻しても、履歴は3項目になり、exit-change（history）の確認を求める | — | 10 §3.2（履歴）、§5 |
 | `PLAN-PASS-EXIT-002` | 始まりの版は active の最初の版で、その前の下書きの条件と、後から draft に戻した間の条件は履歴に入れない | — | 10 §3.1（始まりの版、後の版）、§3.2 |
 | `PLAN-PASS-EXIT-003` | done と cancelled にした間の版の条件も履歴に入れる（除くのは draft だけ） | — | 10 §3.1（後の版） |
@@ -599,10 +632,10 @@
 | `PLAN-PASS-ORDER-001` | 通過の記録を持つ段階より前に通過の記録のない段階があれば PLAN-PASS-ORDER になる | `PLAN-PASS-ORDER` | 07 §7 |
 | `PLAN-PASS-ORDER-002` | 前から順に通過した段階と、通過の記録のない段階だけの PLAN は PLAN-PASS-ORDER にならない | `PLAN-PASS-ORDER` | 07 §7 |
 | `PLAN-PASS-RECORD-001` | 確認の項目が0件でも、--by と --commit を渡せば、段階のマッピングの終わりに commit、at、by だけの passed を足し、ほかのバイトと PLAN の status を変えない（最後の段階） | `EXT-PASS-REFUSED`、`EXT-CONFIRM-INVALID`、`EXT-WRITE-REFUSED` | 10 §6、§8 |
-| `PLAN-PASS-RECORD-002` | manual の確認は、--confirm の順によらず番号の順に passed.manual へ書き、重複する文は1件にする。記録した後の結果でも manual の条件は unknown とする | `EXT-CONFIRM-INVALID` | 10 §6〜§8（manual） |
-| `PLAN-PASS-RECORD-003` | --confirm のない番号があれば、診断を出さずに failed になり、受け付けた文と、足りない項目の null を示して、書かない | `EXT-CONFIRM-INVALID` | 10 §6 の3 |
-| `PLAN-PASS-RECORD-004` | --confirm を1つも渡さなければ、ready が真でも、すべての項目の result が null の failed になる | — | 10 §6 の3 |
-| `PLAN-PASS-RECORD-005` | すべての項目を確認しても、done でない TASK があって ready が偽なら、受け付けた文を示して failed になり、書かない | — | 10 §6（ready が真で、1〜3に当たらなければ書く） |
+| `PLAN-PASS-RECORD-002` | manual の確認は、--confirm の順によらず番号の順に passed.manual へ書き、重複する文は1件にする。記録した後の結果でも manual の条件は unknown とする | `EXT-CONFIRM-INVALID`、`EXT-CONFIRM-MISSING` | 10 §6〜§8（manual） |
+| `PLAN-PASS-RECORD-003` | --confirm のない番号があれば、EXT-CONFIRM-MISSING の failed になり、受け付けた文と、足りない項目の null を示して、書かない | `EXT-CONFIRM-INVALID`、`EXT-CONFIRM-MISSING` | 10 §6 の3 |
+| `PLAN-PASS-RECORD-004` | --confirm を1つも渡さなければ、ready が真でも、すべての項目の result が null の、EXT-CONFIRM-MISSING の failed になる | `EXT-CONFIRM-MISSING` | 10 §6 の3 |
+| `PLAN-PASS-RECORD-005` | すべての項目を確認しても、done でない TASK があって ready が偽なら、受け付けた文を示して failed になり、EXT-CONFIRM-MISSING は出さず、書かない | `EXT-CONFIRM-MISSING` | 10 §6（ready が真で、1〜3に当たらなければ書く） |
 | `PLAN-PASS-RECORD-006` | Core の check が通過しなければ、manual だけの段階の確認がそろっていても failed になり、書かない | `EXT-CORE-CHECK-FAILED` | 10 §4、§6 |
 | `PLAN-PASS-RECORD-007` | review だけの段階も、TASK が open のまま通過を記録できる | — | 10 §4、§8 |
 | `PLAN-PASS-RECORD-008` | 途中の段階の記録は、その段階の終わりに足し、前の段階の記録と後の段階を変えない | `EXT-PASS-REFUSED` | 10 §8（足す位置） |
@@ -631,7 +664,7 @@
 | `PLAN-PASS-TASK-008` | 同じ id の TASK の文書が2つある版では、そのすべての文書の段階と帯を見る | — | 10 §3.4（同じ id の文書が2つ以上ある版） |
 | `PLAN-PASS-TASK-009` | PLAN を draft に戻した間に上げた帯を、PLAN だけを active にしたコミットの後で下げると、TASK を変えていないその版も見るので risk-lowered になる | — | 10 §3.4（版の並びは、TASK か PLAN を変えたコミット） |
 | `PLAN-PASS-VIEW-001` | 検査も通過の条件も変えない普通の流れ（PLAN を active にし、作業し、verify を記録する）の下見は、確認の項目が0件の ready で、何も書かない | `EXT-PASS-REFUSED`、`EXT-CONFIRM-INVALID` | 10 §3〜§5、§7、提案37 §3.8 |
-| `PLAN-PASS-VIEW-002` | manual の条件は unknown のままで ready を妨げず、同じ文の条件は1件にまとめて exit の並びで確認の項目にする | — | 10 §4、§5（manual） |
+| `PLAN-PASS-VIEW-002` | manual の条件は unknown のままで ready を妨げず、同じ文の条件は1件にまとめて exit の並びで確認の項目にする。下見では EXT-CONFIRM-MISSING を出さない | `EXT-CONFIRM-MISSING` | 10 §4、§5（manual）、§6（--by がある場合だけ） |
 | `PLAN-PASS-VIEW-003` | review だけの段階は、止める条件がないので、TASK が open でも ready になる | — | 10 §4（1件もなければ満たす） |
 | `PLAN-PASS-VIEW-004` | 止める条件に通過していないもの（done でない TASK）があれば、下見は ready が偽の failed で、終了コード1になり、確認の項目も並べる | — | 10 §4、§7 |
 | `PLAN-PASS-VIEW-005` | Core の check が通過しなければ、段階の TASK は空で、確認の項目は manual と exit-change だけを並べ（検査の変更、レビュー、TASK の変更は並べない）、ready が偽の failed になる | `EXT-CORE-CHECK-FAILED` | 10 §2 の4、§4、§5、08 §2.1 |
@@ -667,8 +700,9 @@
 | `PLAN-SERVES-MISSING-002` | serves の参照先が、読めない MS ファイルとして存在すれば PLAN-SERVES-MISSING にならない | `PLAN-SERVES-MISSING`、`EXT-YAML-INVALID` | 07 §2、§7 |
 | `PLAN-STATUS-CHECK-LINT-001` | Core の check が passed_with_warnings なら check: clean は passed、lint の診断が warning だけなら lint: clean は passed で、Q0 の quality も passed になる | — | 08 §5（check、lint）、§5.2（Q0） |
 | `PLAN-STATUS-CHECK-LINT-002` | lint に error の診断があれば lint: clean は failed で、Q0 の quality も failed になる（check: clean は passed のまま、状態は passed、終了コードは0） | — | 08 §1 の4、§5（lint）、§5.2（Q0） |
-| `PLAN-STATUS-CORE-FAILED-001` | Core の check が failed なら、段階の TASK はないものとし、TASK と Core の文書を使う条件は unknown、check と lint は failed、review は空の passed で、phase と manual は評価する（PLAN-REGRESSION は phase だけを見る）。exit の変更を判定できないので、今の段階と通過の記録がある段階の exitChanged は null になる | `EXT-CORE-CHECK-FAILED`、`PLAN-REGRESSION` | 08 §2.1、§5、§6.2、§7（Core の文書を読めない場合） |
-| `PLAN-STATUS-CORE-FAILED-002` | 解決できない --base では Core の check が JSON を返さないので check: clean は unknown、lint: clean は failed になり、checkChanges と、今の段階と通過の記録がある段階の exitChanged は null になる（状態は passed、終了コードは0） | `EXT-BASE-UNAVAILABLE`、`EXT-CORE-CHECK-FAILED`、`PLAN-REGRESSION` | 08 §1 の1、§2.1、§5（check）、§6.2、§8.1.1、01 §9 |
+| `PLAN-STATUS-CORE-FAILED-001` | Core の check が failed なら、段階の TASK はないものとし、TASK と Core の文書を使う条件は unknown、check と lint は failed、review は空の passed で、phase と manual は評価する（PLAN-REGRESSION は phase だけを見る）。exit の変更を判定できないので、今の段階と通過の記録がある段階の exitChanged は null になる。評価した内容を出したうえで、状態は failed、終了コードは1になる | `EXT-CORE-CHECK-FAILED`、`PLAN-REGRESSION` | 08 §1 の4、§2.1、§5、§6.2、§7（Core の文書を読めない場合） |
+| `PLAN-STATUS-CORE-FAILED-002` | 解決できない --base では Core の check が JSON を返さないので check: clean は unknown、lint: clean は failed になり、checkChanges と、今の段階と通過の記録がある段階の exitChanged は null になる（状態は failed、終了コードは1） | `EXT-BASE-UNAVAILABLE`、`EXT-CORE-CHECK-FAILED`、`PLAN-REGRESSION` | 08 §1 の1、§2.1、§5（check）、§6.2、§8.1.1、01 §9 |
+| `PLAN-STATUS-CORE-FAILED-003` | Core の check が通過せず、対象の PLAN もなければ、plan status は failed でなく error、終了コード3になる | `EXT-CORE-CHECK-FAILED`、`EXT-PLAN-UNAVAILABLE` | 08 §1 の3と4、§8.1 |
 | `PLAN-STATUS-DISPLAY-001` | open の TASK の表示は JOURNAL の最後の状態を持つ記録の状態で、JOURNAL がない・読めない・最後が訂正なら未着手、語彙にない値と状態のない記録は数えず、done は完了、cancelled は取りやめになる | — | 08 §8.3、04 §4.4 |
 | `PLAN-STATUS-EVIDENCE-001` | 証拠は、source が絶対パス・スキーム・NUL・ワークスペースの外・ない・ディレクトリ・シンボリックリンク（途中を含む）か、SHA-256 が違えば不足で failed、字句の上で畳んだパスと % や # を含む名前はそのまま読み、recommended の証拠は見ず、同じ evidenceId の required は1つとみなす | — | 08 §3.2（1〜4）、§5.2 の (e) |
 | `PLAN-STATUS-EVIDENCE-002` | 同じ evidenceId の項目に集まっているものがあれば passed、なければ古いものがあれば stale、なければ判定できないものがあれば unknown、すべて不足なら failed で、証拠の間はまとめの順でまとめる | — | 08 §3.2 の5、§5.2 の (e)、§5 |
@@ -803,6 +837,11 @@
 | `RECORD-VERIFY-018` | --plan の今の段階の exit に verify も quality もなければ、TASK に記録がなくても対象は0件で passed になる | — | 10 §9 の3 |
 | `RECORD-VERIFY-019` | --plan は PLAN の status を問わず（draft）、--timeout の値を Core へ渡す。失敗した TASK の記録も書いて failed、終了コード1になる | — | 10 §9 の2（PLAN の status は問わない）、§1（--timeout） |
 | `RECORD-VERIFY-020` | --plan は Core の check を待たないので、ほかの TASK の関係の誤りで check が通過しない状態でも、選んだ TASK の verify を実行して記録する | — | 10 §9 の3（check は待たない） |
+| `RECORD-VERIFY-021` | --all-phases は、最初の段階から今の段階までの TASK を合わせ、通過済みの段階の古い記録の TASK を選ぶ。2つの段階の条件が指す TASK は1つにまとめ、取りやめた TASK、既に通過した TASK、quality の Q0 の TASK を除き、今の段階より後の、通過の記録のある段階（PLAN-PASS-ORDER の違反）の TASK は選ばない | — | 10 §9（--all-phases、重複なし、後の段階） |
+| `RECORD-VERIFY-022` | --all-phases は、今の段階がなければ（すべて通過した done の PLAN）すべての段階の TASK を選ぶ。オプションの順は問わない | — | 10 §9（今の段階がなければ、すべての段階） |
+| `RECORD-VERIFY-023` | --all-phases の対象の TASK がすべて既に通過していれば、作業ツリーに変更があっても、何も実行せず、何も書かずに passed になる | `EXT-TREE-DIRTY` | 10 §9（手順4、対象が0件） |
+| `RECORD-VERIFY-024` | --all-phases でも、今の段階より後の段階の verify の ids の TASK の欠けは見ないので、EXT-TARGET-UNAVAILABLE にならない | `EXT-TARGET-UNAVAILABLE` | 10 §9（後の段階は対象にしない） |
+| `RECORD-VERIFY-025` | --all-phases がなければ、通過済みの段階の記録のない TASK を選ばず、その段階の verify の ids の TASK の欠けも見ない | `EXT-TARGET-UNAVAILABLE` | 10 §9 の2と3（今の段階だけ） |
 | `REPORT-OVERDUE-001` | HEAD の時点を UTC に直した日（2027-03-01）より期間の終わりが前の、planned と active の値を使える MS を、超過の日数・ID・パスの順に返し、設定を読まない | — | 06 §3、§7 |
 | `REPORT-OVERDUE-002` | MS がなければ一覧は空で passed になる | — | 06 §7 |
 | `REPORT-STALE-001` | HEAD のコミットの日時から60日以上変更のない、値を使える open の note を、日数・ID・パスの順に返し、59日のもの、ほかの状態、値を使えない note、未コミットの note を除く | — | 02 §11 の3〜8、結果のフィールドの表 |
@@ -853,6 +892,8 @@
 | `TEXT-011` | plan pass の記録も --format を省けば text の形で、PLAN を書き、終了コード0になる | — | 01 §3、10 §7 |
 | `TEXT-012` | plan pass が書いていない（確認が足りない）ときも --format を省けば text の形で、終了コード1になる | — | 01 §3、10 §7 |
 | `TEXT-013` | record verify --plan も --format を省けば text の形で、対象が0件なら何も書かず、終了コード0になる | — | 01 §3、10 §9 |
+| `TEXT-014` | Core の check が通過しないときの plan next も --format を省けば text の形で、終了コード1になる | — | 01 §3、08 §1 の4 |
+| `TEXT-015` | Core の check が通過しないときの plan status も --format を省けば text の形で、終了コード1になる | — | 01 §3、08 §1 の4 |
 | `VERSION-001` | --version は版を標準出力へ書き、終了コード0になる | — | 01 §3（--version） |
 | `WORKSPACE-001` | --workspace の相対パスのワークスペースを検査し、パスはそのワークスペースのルートからの相対で返す | `NOTE-SECTIONS` | 01 §2 の1と2、結果のパス |
 | `WORKSPACE-002` | ワークスペースの下のディレクトリから起動しても、親の方向へ .spec/bitz.yaml を探し、パスはワークスペースのルートからの相対で返す | `NOTE-SECTIONS` | 01 §2 の1と2 |

@@ -4,7 +4,7 @@
   "result": {
     "schemaVersion": "1.0",
     "tool": "bitz-sdd",
-    "toolVersion": "0.9.0",
+    "toolVersion": "0.10.0",
     "operation": "plan-pass",
     "status": "ready",
     "written": [],
@@ -93,6 +93,7 @@
     ],
     "reviewConditions": [],
     "confirmations": [],
+    "changeCommands": [],
     "diagnostics": []
   }
 }

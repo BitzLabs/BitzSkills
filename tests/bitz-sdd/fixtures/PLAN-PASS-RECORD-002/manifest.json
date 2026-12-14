@@ -3,7 +3,8 @@
   "id": "PLAN-PASS-RECORD-002",
   "description": "manual の確認は、--confirm の順によらず番号の順に passed.manual へ書き、重複する文は1件にする。記録した後の結果でも manual の条件は unknown とする",
   "covers": [
-    "EXT-CONFIRM-INVALID"
+    "EXT-CONFIRM-INVALID",
+    "EXT-CONFIRM-MISSING"
   ],
   "git": true,
   "core": "real",

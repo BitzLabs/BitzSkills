@@ -24,6 +24,7 @@ from unittest import mock
 import plan_reference
 import run_fixtures
 import validate_fixtures
+from conformance import harness
 
 FIXTURE_ID = "TOOL-TEST-001"
 ERROR = {"code": "NOTE-SCHEMA", "severity": "error", "path": ".spec/notes/NOTE-001.md", "line": None}
@@ -146,8 +147,11 @@ PASS_RESULT = {
     "confirmations": [
         {"number": 1, "kind": "manual", "condition": "見る", "task": None, "decision": None, "paths": [], "causes": [], "risk": None, "result": "見た"},
     ],
+    "changeCommands": [],
 }
 PASS_EXPECTED = {"exitCode": 0, "stdout": "json", "result": PASS_RESULT, "files": [{"path": PLAN, "change": "modified", "text": PLAN_TEXT + PASSED_TEXT + PLAN_END}]}
+MISSING = {"code": "EXT-CONFIRM-MISSING", "severity": "error", "path": PLAN, "line": None}
+INVALID = {**MISSING, "code": "EXT-CONFIRM-INVALID"}
 # 1つ目の引数のファイルに書いた操作を行い、決めた標準出力、標準エラー出力、終了コードを返す。
 FAKE_CLI = """\
 import json, os, subprocess, sys
@@ -681,6 +685,11 @@ class AuditTest(TemporaryDirectoryCase):
         def items(*values: dict) -> list[dict]:
             return [{**value, "number": number} for number, value in enumerate(values, start=1)]
 
+        def with_commands(expected: dict) -> dict:
+            """check-change の項目があれば、スキーマが求める changeCommands を補う。"""
+            paths = next((item["paths"] for item in expected["result"]["confirmations"] if item["kind"] == "check-change"), None)
+            return expected if paths is None else changed(expected, "result", "changeCommands", to=[["git", "log", "--", *paths]])
+
         cases = {
             "スキーマに合わない kind の値": (("confirmations", 0, "paths"), ["a"], "スキーマに合わない"),
             "終了コード": (("status",), "failed", "終了コードが status failed の 1 でない"),
@@ -699,7 +708,7 @@ class AuditTest(TemporaryDirectoryCase):
         }
         for name, (path, value, wanted) in cases.items():
             with self.subTest(name):
-                found = problems(expected=changed(PASS_EXPECTED, "result", *path, to=value))
+                found = problems(expected=with_commands(changed(PASS_EXPECTED, "result", *path, to=value)))
                 self.assertTrue(any(wanted in problem for problem in found), found)
         with self.subTest("files の change"):
             found = problems(expected=changed(PASS_EXPECTED, "files", 0, "change", to="created"))
@@ -708,9 +717,29 @@ class AuditTest(TemporaryDirectoryCase):
             (found,) = problems(expected=changed(PASS_EXPECTED, "result", "since", "commit", to="{{commit:1}}"))
             self.assertIn("独立の計算と食い違う", found)
         failed = {"exitCode": 1, "stdout": "json", "result": {**PASS_RESULT, "status": "failed", "written": []}}
-        with self.subTest("書かない理由がない failed"):
+        with self.subTest("書かない理由がない failed は、スキーマに合わない"):
             found = problems(expected=failed)
-            self.assertTrue(any("書かない理由がない" in problem for problem in found), found)
+            self.assertTrue(found and all("スキーマに合わない" in problem for problem in found), found)
+        unmatched = "EXT-CONFIRM-MISSING の有無が合わない"
+        with self.subTest("確認がそろっているのに EXT-CONFIRM-MISSING がある"):
+            found = problems(expected=changed(failed, "result", "diagnostics", to=[MISSING]))
+            self.assertTrue(any(unmatched in problem for problem in found), found)
+        unanswered = changed(failed, "result", "confirmations", 0, "result", to=None)
+        with self.subTest("確認が足りないのに EXT-CONFIRM-MISSING がない"):
+            broken = changed(changed(unanswered, "result", "ready", to=False), "result", "phase", "conditions", 0, "result", to="failed")
+            found = problems(expected=broken)
+            self.assertTrue(any(unmatched in problem for problem in found), found)
+        with self.subTest("EXT-CONFIRM-INVALID と併存する"):
+            found = problems(expected=changed(unanswered, "result", "diagnostics", to=[INVALID, MISSING]))
+            self.assertTrue(any(unmatched in problem for problem in found), found)
+        with self.subTest("changeCommands のパス"):
+            listed = with_commands(changed(PASS_EXPECTED, "result", "confirmations", to=items(manual, check)))
+            for command in (["git", "log", "--", "a"], ["git", "log", "--", "b", "a"], ["git", "log", "a", "b"]):
+                found = problems(expected=changed(listed, "result", "changeCommands", to=[listed["result"]["changeCommands"][0], command]))
+                self.assertEqual(1, sum("changeCommands のパスが" in problem for problem in found), found)
+        with self.subTest("check-change があるのに changeCommands がない"):
+            found = problems(expected=changed(PASS_EXPECTED, "result", "confirmations", to=items(manual, check)))
+            self.assertTrue(any("スキーマに合わない" in problem for problem in found), found)
         args = PASS_MANIFEST["args"]
         view = {**PASS_MANIFEST, "args": [*args[:4], "--format", "json"]}
         ready = {"exitCode": 0, "stdout": "json", "result": changed({**PASS_RESULT, "status": "ready", "written": []}, "confirmations", 0, "result", to=None)}
@@ -719,13 +748,50 @@ class AuditTest(TemporaryDirectoryCase):
             found = problems(expected=ready)
             self.assertTrue(any("status が下見の ready である" in problem for problem in found), found)
         with self.subTest("下見なのに failed で、result がある"):
-            found = problems(view, failed)
+            found = problems(view, changed(failed, "result", "diagnostics", to=[INVALID]))
             self.assertTrue(any("下見の status が" in problem for problem in found) and any("確認を受け付けていない" in problem for problem in found), found)
         with self.subTest("--at がない"):
             without = {**PASS_MANIFEST, "args": [arg for arg in args if arg not in ("--at", "2026-02-01")]}
             (found,) = problems(without)
             self.assertIn("--by のある plan pass の args に --at がない", found)
             self.assertEqual([], problems(without, {"exitCode": 4, "stdout": "empty"}))
+
+    def test_wrong_next_results(self) -> None:
+        """plan status と plan next の期待値（§5 の1と、08_plan_status §1、§8）。独立の計算の前の、形の検査だけを見る。"""
+        validators, _, severity = self.schemas
+
+        def problems(name: str, *path: Any, to: Any = None) -> list[str]:
+            manifest, expected = run_fixtures.load_fixture(run_fixtures.FIXTURES / name)
+            found: list[str] = []
+            validate_fixtures.check_expected(name, manifest, changed(expected, *path, to=to) if path else expected, found, validators, severity)
+            return found
+
+        waiting, mixed, failed = "PLAN-NEXT-017", "PLAN-NEXT-018", "PLAN-STATUS-CORE-FAILED-001"
+        _, expected = run_fixtures.load_fixture(run_fixtures.FIXTURES / mixed)
+        others, ready = expected["result"]["otherTasks"], expected["result"]["nextTasks"]
+        _, expected = run_fixtures.load_fixture(run_fixtures.FIXTURES / waiting)
+        requires = expected["result"]["otherTasks"][0]["requires"]
+        schema = "スキーマに合わない"
+        cases = {
+            "failed の終了コード": (failed, ("exitCode",), 0, "終了コードが status failed の 1 でない"),
+            "Core の check の失敗で passed": (failed, ("result", "status"), "passed", schema),
+            "passed の終了コード": (mixed, ("exitCode",), 1, "終了コードが status passed の 0 でない"),
+            "plan が null": (failed, ("result", "plan"), None, "plan の failed で plan が null である"),
+            "otherTasks の順": (mixed, ("result", "otherTasks"), others[::-1], "otherTasks が id、パスの順でない"),
+            "nextTasks との重複": (mixed, ("result", "nextTasks"), [{key: others[0][key] for key in ("id", "path")}, *ready], "両方にある"),
+            "requires の順": (waiting, ("result", "otherTasks", 0, "requires"), requires[::-1], "requires が ID の順でない"),
+            "理由と reason": (waiting, ("result", "nextTasksReason"), "tasks-closed", "nextTasksReason の tasks-closed と合わない"),
+            "no-tasks なのに段階の TASK がある": (waiting, ("result", "nextTasksReason"), "no-tasks", "nextTasksReason の no-tasks と合わない"),
+            "tasks-done なのに結び付けられない TASK がある": ("PLAN-NEXT-016", ("result", "nextTasksReason"), "tasks-done", "nextTasksReason の tasks-done と合わない"),
+            "active の PLAN の plan-not-active": ("PLAN-NEXT-011", ("result", "nextTasksReason"), "plan-not-active", "PLAN の status と合わない"),
+            "active でない PLAN の no-tasks": ("PLAN-NEXT-003", ("result", "nextTasksReason"), "no-tasks", "PLAN の status と合わない"),
+            "理由がない": (waiting, ("result", "nextTasksReason"), None, schema),
+        }
+        for name, (fixture, path, value, wanted) in cases.items():
+            with self.subTest(name):
+                self.assertEqual([], problems(fixture))
+                found = problems(fixture, *path, to=value)
+                self.assertTrue(any(wanted in problem for problem in found), found)
 
     def test_unknown_covered_code(self) -> None:
         """§5 の2。"""
@@ -771,6 +837,8 @@ class AuditTest(TemporaryDirectoryCase):
 # 規則を1か所ずつ壊した計算。(08_plan_status の節。ほかの規範はその番号も書く, 壊し方, plan_reference.py の元の式, 壊した式, 食い違う fixture)
 # fixture は、見分けるものの1つだけを書く。壊しても結果が変わりえない式（Core の check が先に失敗する場合など）は入れない。
 MUTATIONS = [
+    ("1", "Core の check が通過しなくても passed とする", '"status": PASSED if core else FAILED,', '"status": PASSED,', "PLAN-STATUS-CORE-FAILED-001"),
+    ("1", "対象の PLAN がなくても、Core の check が通過しなければ failed とする", 'stopped = {"status": "error",', 'stopped = {"status": "error" if core else FAILED,', "PLAN-NEXT-019"),
     ("2.1", "不正な TASK も段階の TASK とする", 'kind == "tasks" and valid_task(d) and d.get("x-plan") == plan_id and d.get("x-phase") == phase_id]\n        return sorted', 'kind == "tasks" and d.get("x-plan") == plan_id and d.get("x-phase") == phase_id]\n        return sorted', "PLAN-NEXT-001"),
     ("2.1", "段階に結び付けられない TASK を無視する", '[UNKNOWN] * len(self.unbound_tasks(self.docs, plan_id, plan, phase["id"]))', '[]', "PLAN-STATUS-TASKS-001"),
     ("2.1", "段階に結び付けられない TASK を、いつもすべての段階へ加える", 'if not points or data["x-phase"] == phase_id:', 'if True:', "PLAN-STATUS-UNBOUND-001"),
@@ -876,7 +944,7 @@ MUTATIONS = [
     ("5", "manual の条件の文を見ない", 'any(entry["condition"] == value for entry in answers)', 'bool(answers)', "PLAN-STATUS-MANUAL-001"),
     ("5", "check: clean をいつも通す", '{"check": check, "lint": lint, "review": PASSED}', '{"check": PASSED, "lint": lint, "review": PASSED}', "PLAN-STATUS-CORE-FAILED-002"),
     ("5", "lint: clean をいつも通す", '{"check": check, "lint": lint, "review": PASSED}', '{"check": check, "lint": PASSED, "review": PASSED}', "PLAN-STATUS-CORE-FAILED-002"),
-    ("5", "lint: clean が警告でも落ちる", 'any(d["severity"] == "error" for d in diagnostics if d["code"] != "EXT-CONFIRM-INVALID")', 'bool(diagnostics)', "PLAN-STATUS-EXIT-001"),
+    ("5", "lint: clean が警告でも落ちる", 'any(d["severity"] == "error" for d in diagnostics if d["code"] not in CONFIRM_RULES)', 'bool(diagnostics)', "PLAN-STATUS-EXIT-001"),
     ("5", "基準版を使えないときの check を failed とする", 'PASSED if core else UNKNOWN if not base_usable else FAILED', 'PASSED if core else FAILED', "PLAN-STATUS-CORE-FAILED-002"),
     ("5.1", "新しい失敗があっても、通過があれば通す", 'if False in fresh:', 'if fresh and True not in fresh:', "PLAN-STATUS-VERIFY-001"),
     ("5.1", "古い記録が1件でもあれば stale とする", '        if fresh:\n', '        if fresh and not old:\n', "PLAN-STATUS-VERIFY-004"),
@@ -962,10 +1030,34 @@ MUTATIONS = [
     ("8.1", "解決済みの指摘も数える", 'sum(not finding["resolved"] for finding in value["findings"])', 'len(value["findings"])', "PLAN-STATUS-REVIEW-001"),
     ("8.1", "PLAN の重複を見ない", 'if len(files) != 1 or not files[0][3]:', 'if not files or not files[0][3]:', "EXT-PLAN-UNAVAILABLE-003"),
     ("8.2", "active でない PLAN の着手できる TASK を出す", 'if plan["status"] != "active" or current is None:', 'if current is None:', "PLAN-STATUS-SPEC-001"),
-    ("8.2", "open でない TASK も着手できるとする", 'if task["status"] == "open" and all(', 'if all(', "PLAN-STATUS-DISPLAY-001"),
-    ("8.2", "requires の TASK を見ない", 'if task["status"] == "open" and all(len(docs) == 1 and docs[0][0]["status"] == "done" for docs in required):', 'if task["status"] == "open":', "PLAN-NEXT-001"),
-    ("8.2", "requires の取りやめた TASK を済んだとする", 'docs[0][0]["status"] == "done" for docs', 'docs[0][0]["status"] != "open" for docs', "PLAN-NEXT-001"),
-    ("8.2", "requires の TASK でない ID も見る", ' if TASK_ID.fullmatch(v)]', ']', "PLAN-NEXT-001"),
+    ("8.2", "open でない TASK も着手できるとする", 'if task["status"] == "open" and not self.waiting(task)]', 'if not self.waiting(task)]', "PLAN-STATUS-DISPLAY-001"),
+    ("8.2", "requires の TASK を見ない", 'if task["status"] == "open" and not self.waiting(task)]', 'if task["status"] == "open"]', "PLAN-NEXT-001"),
+    ("8.2", "requires の取りやめた TASK を済んだとする", 'if status != "done":', 'if status not in ("done", "cancelled"):', "PLAN-NEXT-001"),
+    ("8.2", "requires の TASK でない ID も見る", 'for name in sorted({v for v in (task.get("relations") or {}).get("requires") or [] if TASK_ID.fullmatch(v)}):', 'for name in sorted({v for v in (task.get("relations") or {}).get("requires") or []}):', "PLAN-NEXT-001"),
+    ("8.2", "requires を書いた順に並べる", 'for name in sorted({v for v in (task.get("relations") or {}).get("requires") or [] if TASK_ID.fullmatch(v)}):', 'for name in [v for v in (task.get("relations") or {}).get("requires") or [] if TASK_ID.fullmatch(v)]:', "PLAN-NEXT-017"),
+    ("8.2", "requires を数の順に並べる", 'for name in sorted({v for v in (task.get("relations") or {}).get("requires") or [] if TASK_ID.fullmatch(v)}):', 'for name in sorted({v for v in (task.get("relations") or {}).get("requires") or [] if TASK_ID.fullmatch(v)}, key=lambda v: int(v[5:])):', "PLAN-NEXT-017"),
+    ("8.2", "requires の状態をいつも open とする", 'found.append({"id": name, "status": status})', 'found.append({"id": name, "status": "open"})', "PLAN-NEXT-017"),
+    ("8.2", "nextTasks が空でなくても理由を返す", '        if self.next_tasks(plan_id, plan):\n            return None\n', '', "PLAN-NEXT-018"),
+    ("8.2", "理由で、PLAN の status を Core の check より先に見る", '        if not self.core:\n            return "core-check-failed"\n        if plan["status"] != "active":\n            return "plan-not-active"\n', '        if plan["status"] != "active":\n            return "plan-not-active"\n        if not self.core:\n            return "core-check-failed"\n', "PLAN-NEXT-008"),
+    ("8.2", "理由で、段階の通過を Core の check より先に見る", '        if not self.core:\n            return "core-check-failed"\n', '        if current is None:\n            return "all-phases-passed"\n        if not self.core:\n            return "core-check-failed"\n', "PLAN-NEXT-009"),
+    ("8.2", "理由で、段階の通過を PLAN の status より先に見る", '        if plan["status"] != "active":\n            return "plan-not-active"\n', '        if current is None:\n            return "all-phases-passed"\n        if plan["status"] != "active":\n            return "plan-not-active"\n', "PLAN-NEXT-010"),
+    ("8.2", "no-tasks を、結び付けられない TASK もない場合だけとする", '        if not statuses:\n', '        if not statuses and not self.unbound_with_paths(plan_id, plan, current):\n', "PLAN-NEXT-012"),
+    ("8.2", "tasks-done で、結び付けられない TASK を見ない", ' and not self.unbound_with_paths(plan_id, plan, current):\n            return "tasks-done"', ':\n            return "tasks-done"', "PLAN-NEXT-016"),
+    ("8.2", "tasks-done で、ほかの段階の結び付けられない TASK も見る", ' and not self.unbound_with_paths(plan_id, plan, current):\n            return "tasks-done"', ' and all(valid_task(data) for kind, data, _ in self.docs if kind == "tasks"):\n            return "tasks-done"', "PLAN-NEXT-013"),
+    ("8.2", "取りやめた TASK があっても tasks-done とする", 'if set(statuses) == {"done"}', 'if "open" not in statuses', "PLAN-NEXT-014"),
+    ("8.2", "tasks-closed で、結び付けられない open の TASK を待つものとする", 'return "tasks-closed" if "open" not in statuses else', 'return "tasks-closed" if "open" not in statuses + [task["status"] for task, _ in self.unbound_with_paths(plan_id, plan, current)] else', "PLAN-NEXT-015"),
+    ("8.2", "active でない PLAN でも otherTasks を並べる", 'if not self.core or plan["status"] != "active" or current is None:', 'if not self.core or current is None:', "PLAN-NEXT-003"),
+    ("8.2", "otherTasks に、結び付けられない TASK を並べない", 'for task, path in self.unbound_with_paths(plan_id, plan, current):\n            reason', 'for task, path in []:\n            reason', "PLAN-NEXT-012"),
+    ("8.2", "otherTasks に、ほかの段階の結び付けられない TASK も並べる", 'for task, path in self.unbound_with_paths(plan_id, plan, current):\n            reason', 'for task, path in self.unbound_with_paths(plan_id, plan, current) + [(d, p) for kind, d, p in self.docs if kind == "tasks" and not valid_task(d) and d.get("x-phase") == plan["phases"][-1]["id"] != current]:\n            reason', "PLAN-NEXT-018"),
+    ("8.2", "結び付けられない TASK で、PLAN にない段階を、フィールドの誤りより先に見る", 'reason = "phase-unknown" if valid_task(task) else "invalid-extension"', 'reason = "invalid-extension" if task.get("x-phase") in [phase["id"] for phase in plan["phases"]] else "phase-unknown"', "PLAN-NEXT-018"),
+    ("8.2", "結び付けられない TASK で、status を先に見る", 'reason = "phase-unknown" if valid_task(task) else "invalid-extension"', 'reason = task["status"] if task["status"] != "open" else "phase-unknown" if valid_task(task) else "invalid-extension"', "PLAN-NEXT-018"),
+    ("8.2", "otherTasks に、着手できる TASK も並べる", '            if path not in ready:\n', '            if True:\n', "PLAN-NEXT-018"),
+    ("8.2", "nextTasks が空のときだけ otherTasks を並べる", '            if path not in ready:\n', '            if not ready:\n', "PLAN-NEXT-018"),
+    ("8.2", "otherTasks に、done の TASK を並べない", '            if path not in ready:\n', '            if path not in ready and task["status"] != "done":\n', "PLAN-NEXT-013"),
+    ("8.2", "requires-open でない TASK にも requires を並べる", '"requires": [] if closed else self.waiting(task)', '"requires": self.waiting(task)', "PLAN-NEXT-018"),
+    ("8.2", "結び付けられない TASK にも requires を並べる", '"reason": reason, "requires": []', '"reason": reason, "requires": self.waiting(task)', "PLAN-NEXT-018"),
+    ("8.2", "otherTasks をパスの順に並べる", 'key=lambda entry: (entry["id"], entry["path"]))', 'key=lambda entry: entry["path"])', "PLAN-NEXT-018"),
+    ("8.2", "otherTasks を ID の数の順に並べる", 'key=lambda entry: (entry["id"], entry["path"]))', 'key=lambda entry: int(entry["id"][5:]))', "PLAN-NEXT-017"),
     ("8.3", "訂正をそのまま表示する", 'if state in (None, "訂正") else state', 'if state is None else state', "PLAN-STATUS-DISPLAY-001"),
     ("8.3", "最初の記録の状態を表示する", '                    state = match.group(1).strip()\n', '                    state = state or match.group(1).strip()\n', "PLAN-STATUS-DISPLAY-001"),
     ("8.3", "語彙にない状態も数える", ' and match.group(1).strip() in ("進行中", "停止", "完了待ち", "訂正"):', ':', "PLAN-STATUS-DISPLAY-001"),
@@ -1039,7 +1131,8 @@ MUTATIONS = [
     ("10 §4", "review も止める条件とする", "ready = self.evaluation.core and all(", 'ready = self.evaluation.core and any(c["blocking"] for c in evaluated["conditions"]) and all(', "PLAN-PASS-VIEW-003"),
     ("10 §4", "Core の check の失敗で止めない", "ready = self.evaluation.core and all(", "ready = all(", "PLAN-PASS-VIEW-006"),
     ("10 §4", "quality の人の確認を待つ", "check=check, lint=lint, confirmed=True)", "check=check, lint=lint)", "PLAN-PASS-REVIEW-002"),
-    ("10 §4", "EXT-CONFIRM-INVALID で lint: clean を落とす", ' for d in diagnostics if d["code"] != "EXT-CONFIRM-INVALID") else', " for d in diagnostics) else", "EXT-CONFIRM-INVALID-006"),
+    ("10 §4", "EXT-CONFIRM-INVALID で lint: clean を落とす", 'if d["code"] not in CONFIRM_RULES) else', 'if d["code"] != "EXT-CONFIRM-MISSING") else', "EXT-CONFIRM-INVALID-006"),
+    ("10 §4", "EXT-CONFIRM-MISSING で lint: clean を落とす", 'if d["code"] not in CONFIRM_RULES) else', 'if d["code"] != "EXT-CONFIRM-INVALID") else', "EXT-CONFIRM-MISSING-003"),
     ("10 §5", "同じ文の manual を2件にする", 'dict.fromkeys(item["manual"] for item in self.phase["exit"] if "manual" in item)', '[item["manual"] for item in self.phase["exit"] if "manual" in item]', "PLAN-PASS-VIEW-002"),
     ("10 §5", "decision が unknown のレビューの確認を求めない", 'if review and review["decision"] in ("not_ready", "unknown"):\n                    add', 'if review and review["decision"] == "not_ready":\n                    add', "PLAN-PASS-REVIEW-001"),
     ("10 §5", "decision が ready_with_conditions でも確認を求める", 'if review and review["decision"] in ("not_ready", "unknown"):\n                    add', 'if review and review["decision"] != "ready":\n                    add', "PLAN-PASS-REVIEW-001"),
@@ -1055,13 +1148,34 @@ MUTATIONS = [
     ("10 §6", "ready が偽でも書く", '"passed" if ready and recording and complete else', '"passed" if recording and complete else', "PLAN-PASS-RECORD-005"),
     ("10 §6", "確認の文の前後の空白を除かない", 'answers.get(str(item["number"]), "").strip() or None', 'answers.get(str(item["number"])) or None', "PLAN-PASS-RECORD-012"),
     ("10 §6", "文を2つ目の = で切る", 'dict(value.split("=", 1) for flag', 'dict(value.split("=")[:2] for flag', "PLAN-PASS-RECORD-012"),
+    ("10 §6", "確認が足りなくても診断を出さない", 'missing = recording and not invalid and any(', 'missing = False and any(', "EXT-CONFIRM-MISSING-001"),
+    ("10 §6", "下見でも EXT-CONFIRM-MISSING を出す", 'missing = recording and not invalid and any(', 'missing = not invalid and any(', "PLAN-PASS-VIEW-002"),
+    ("10 §6", "EXT-CONFIRM-INVALID と EXT-CONFIRM-MISSING を両方出す", 'missing = recording and not invalid and any(', 'missing = recording and any(', "EXT-CONFIRM-MISSING-004"),
+    ("10 §6", "ready が偽なら EXT-CONFIRM-MISSING を出さない", 'missing = recording and not invalid and any(', 'missing = ready and recording and not invalid and any(', "EXT-CONFIRM-MISSING-002"),
     ("10 §7", "ready_with_conditions でないレビューの条件も並べる", 'if review and review["decision"] == "ready_with_conditions" for item', "if review for item", "PLAN-PASS-REVIEW-001"),
+    ("10 §7", "検査の変更がなくても changeCommands を返す", '        if not paths:\n            return []\n        span', '        span', "PLAN-PASS-VIEW-002"),
+    ("10 §7", "log で X 自身を見ない", 'span = [self.head, "--not", f"{self.activated}^@"] if self.from_activated else', 'span = [f"{self.activated}..{self.head}"] if self.from_activated else', "PLAN-PASS-COMMAND-001"),
+    ("10 §7", "log をいつも X から見る", 'span = [self.head, "--not", f"{self.activated}^@"] if self.from_activated else', 'span = [self.head, "--not", f"{self.activated}^@"] if True else', "PLAN-PASS-COMMAND-002"),
+    ("10 §7", "X の第1親でなく X と比べる", 'start = self.parent if self.from_activated else self.since\n        compared', 'start = self.since\n        compared', "PLAN-PASS-COMMAND-001"),
+    ("10 §7", "始まりとの diff を並べない", 'for commit in [start, *sorted(self.used_commits())]:', 'for commit in sorted(self.used_commits() - {start}):', "PLAN-PASS-COMMAND-002"),
+    ("10 §7", "使った記録のコミットとの diff を並べない", 'for commit in [start, *sorted(self.used_commits())]:', 'for commit in [start]:', "PLAN-PASS-COMMAND-001"),
+    ("10 §7", "使った記録のコミットを、履歴の順に並べる", 'for commit in [start, *sorted(self.used_commits())]:', 'for commit in [start, *(c for c in self.commits(self.head) if c in self.used_commits())]:', "PLAN-PASS-COMMAND-001"),
+    ("10 §7", "始まりと使った記録のコミットを、まとめて並べる", 'for commit in [start, *sorted(self.used_commits())]:', 'for commit in sorted({start, *self.used_commits()} - {None}):', "PLAN-PASS-COMMAND-001"),
+    ("10 §7", "前に挙げたコミットを省かない", 'if commit not in (None, self.head, *compared):', 'if commit not in (None, self.head):', "PLAN-PASS-COMMAND-002"),
+    ("10 §7", "対象のコミットと同じ記録のコミットを省かない", 'if commit not in (None, self.head, *compared):', 'if commit not in (None, *compared):', "PLAN-PASS-COMMAND-001"),
+    ("10 §7", "X に親がなくても diff を並べる", 'if commit not in (None, self.head, *compared):', 'if commit not in (self.head, *compared):', "PLAN-PASS-COMMAND-003"),
+    ("10 §7", "<共通> の --text を省く", '"--ignore-submodules=none", "--text", ', '"--ignore-submodules=none", ', "PLAN-PASS-COMMAND-001"),
     ("10 §9", "取りやめた TASK も選ぶ", 'if task["status"] != "cancelled" and evaluation.verify(task, path) != PASSED)', "if evaluation.verify(task, path) != PASSED)", "RECORD-VERIFY-013"),
     ("10 §9", "既に通過した TASK も選ぶ", 'if task["status"] != "cancelled" and evaluation.verify(task, path) != PASSED)', 'if task["status"] != "cancelled")', "RECORD-VERIFY-013"),
     ("10 §9", "記録のない TASK だけを選ぶ", "and evaluation.verify(task, path) != PASSED)", "and evaluation.verify(task, path) == UNKNOWN)", "RECORD-VERIFY-013"),
     ("10 §9", "quality から Q0 と帯のない TASK も選ぶ", 'if kind == "verify" or task.get("x-risk") in BANDS[1:]]', "]", "RECORD-VERIFY-014"),
     ("10 §9", "quality の条件を見ない", 'if kind not in ("verify", "quality"):', 'if kind != "verify":', "RECORD-VERIFY-014"),
     ("10 §9", "verify の ids を見ない", '        if "ids" in value:\n            found = [evaluation', '        if "ids" in value:\n            continue\n            found = [evaluation', "RECORD-VERIFY-015"),
+    ("10 §9", "--all-phases を見ない", 'all_phases="--all-phases" in args', 'all_phases=False', "RECORD-VERIFY-021"),
+    ("10 §9", "--all-phases がなくても、通過済みの段階を見る", 'all_phases="--all-phases" in args', 'all_phases=True', "RECORD-VERIFY-013"),
+    ("10 §9", "--all-phases で、今の段階より後の段階も見る", 'else plan["phases"][: names.index(current) + 1]', 'else plan["phases"]', "RECORD-VERIFY-021"),
+    ("10 §9", "--all-phases で、今の段階を見ない", '[: names.index(current) + 1]', '[: names.index(current)]', "RECORD-VERIFY-021"),
+    ("10 §9", "--all-phases で、今の段階がなければ0件とする", 'phases = plan["phases"] if current is None else', 'phases = [] if current is None else', "RECORD-VERIFY-022"),
 ]
 
 
@@ -1087,6 +1201,21 @@ class ReferenceTest(unittest.TestCase):
             with self.subTest(name):
                 self.assertTrue(plan_reference.applies(expected))
                 self.assertEqual([], plan_reference.compare(plan_reference.compute(work, manifest, expected), expected))
+
+    def test_change_commands_show_every_path(self) -> None:
+        """期待値の changeCommands（10 §7）が実際の Git で動き、check-change のどのパスも、どれかのコマンドが中身を見せる。"""
+        seen = 0
+        for name, (work, manifest, expected) in self.prepared.items():
+            commands = (expected.get("result") or {}).get("changeCommands")
+            if not commands:
+                continue
+            (paths,) = [item["paths"] for item in expected["result"]["confirmations"] if item["kind"] == "check-change"]
+            root = plan_reference.workspace_root(work, manifest)
+            with self.subTest(name):
+                for path in paths:
+                    self.assertTrue(any(harness.git(root, *command[1 : -len(paths)], path) for command in commands), path)
+                seen += 1
+        self.assertGreater(seen, 10)
 
     def test_each_broken_rule_disagrees(self) -> None:
         source = Path(plan_reference.__file__).read_text(encoding="utf-8")

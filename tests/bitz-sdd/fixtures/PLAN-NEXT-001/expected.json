@@ -4,7 +4,7 @@
   "result": {
     "schemaVersion": "1.0",
     "tool": "bitz-sdd",
-    "toolVersion": "0.9.0",
+    "toolVersion": "0.10.0",
     "operation": "plan-next",
     "status": "passed",
     "plan": {
@@ -25,6 +25,49 @@
       {
         "id": "TASK-009",
         "path": ".spec/tasks/sub/TASK-009.md"
+      }
+    ],
+    "nextTasksReason": null,
+    "otherTasks": [
+      {
+        "id": "TASK-003",
+        "path": ".spec/tasks/TASK-003.md",
+        "reason": "requires-open",
+        "requires": [
+          {
+            "id": "TASK-002",
+            "status": "open"
+          }
+        ]
+      },
+      {
+        "id": "TASK-004",
+        "path": ".spec/tasks/TASK-004.md",
+        "reason": "done",
+        "requires": []
+      },
+      {
+        "id": "TASK-005",
+        "path": ".spec/tasks/TASK-005.md",
+        "reason": "requires-open",
+        "requires": [
+          {
+            "id": "TASK-006",
+            "status": "cancelled"
+          }
+        ]
+      },
+      {
+        "id": "TASK-006",
+        "path": ".spec/tasks/TASK-006.md",
+        "reason": "cancelled",
+        "requires": []
+      },
+      {
+        "id": "TASK-010",
+        "path": ".spec/tasks/TASK-010.md",
+        "reason": "invalid-extension",
+        "requires": []
       }
     ],
     "diagnostics": [

@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-NEXT-017",
+  "description": "open の TASK がすべて先行する TASK を待っていれば、理由は tasks-waiting になる。requires には done のものと TASK でない参照を入れず、open と cancelled を ID のコードポイントの順（TASK-1000 は TASK-999 より前）に並べる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "next",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}
