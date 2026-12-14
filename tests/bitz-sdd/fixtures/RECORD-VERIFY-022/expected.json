@@ -49,7 +49,9 @@
           "verify",
           "TASK-001",
           "--format",
-          "json"
+          "json",
+          "--timeout",
+          "60"
         ],
         "rawResult": {
           "operation": "verify",
@@ -79,7 +81,9 @@
           "verify",
           "TASK-002",
           "--format",
-          "json"
+          "json",
+          "--timeout",
+          "60"
         ],
         "rawResult": {
           "operation": "verify",

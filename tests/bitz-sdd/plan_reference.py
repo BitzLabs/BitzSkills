@@ -63,7 +63,7 @@ STOPPED = {"EXT-WORKSPACE-MISSING", "EXT-MULTI-UNSUPPORTED", "EXT-CORE-UNAVAILAB
 CONFIRM_RULES = ("EXT-CONFIRM-INVALID", "EXT-CONFIRM-MISSING")  # plan pass の確認の照らし合わせの診断（10 §6）。lint の診断ではない
 RULES = ("PLAN-REGRESSION", "PLAN-CHECK-CHANGED", *CONFIRM_RULES)
 # 10 §7 の <共通>
-DIFF_OPTIONS = ("--ignore-submodules=none", "--text", "--no-ext-diff", "--no-textconv")
+DIFF_OPTIONS = ("--ignore-submodules=none", "--text", "--no-ext-diff", "--no-textconv", "--no-renames")
 
 
 # ---- 文書と記録の読み方 ----
@@ -926,7 +926,7 @@ class Passage:
         if not paths:
             return []
         span = [self.head, "--not", f"{self.activated}^@"] if self.from_activated else [f"{self.since}..{self.head}"]
-        log = ["git", "-c", "log.showRoot=true", "-c", "core.quotePath=false", "--literal-pathspecs", "log", "-p", "-m", "--full-history"]
+        log = ["git", "-c", "log.showRoot=true", "-c", "log.follow=false", "-c", "core.quotePath=false", "--literal-pathspecs", "log", "-p", "--diff-merges=separate", "--full-history"]
         found = [[*log, *DIFF_OPTIONS, *span, "--", *paths]]
         start = self.parent if self.from_activated else self.since
         compared = []
