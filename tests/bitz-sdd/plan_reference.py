@@ -915,8 +915,8 @@ class Passage:
             return found
 
         old, new = by_id(commit), by_id(self.head)
-        pairs = [(old[name][0][0], *new[name][0]) for name in old.keys() & new.keys() if len(old[name]) == len(new[name]) == 1]
-        return {path for a, b, path in pairs if "approved" in (a.get("status"), b.get("status")) and (a.get("tests") or []) != (b.get("tests") or [])}
+        pairs = [(*old[name][0], *new[name][0]) for name in old.keys() & new.keys() if len(old[name]) == len(new[name]) == 1]
+        return {path for a, before, b, after in pairs for path in (before, after) if "approved" in (a.get("status"), b.get("status")) and (a.get("tests") or []) != (b.get("tests") or [])}
 
     # ---- 7 変更の中身を見るコマンド ----
 
