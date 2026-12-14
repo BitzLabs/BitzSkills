@@ -64,7 +64,7 @@
         "paths": [
           "checks/\"q\".txt",
           "checks/a\tb.txt",
-          "checks/c\u2028d.txt"
+          "checks/c d.txt"
         ],
         "causes": [],
         "risk": null,
@@ -77,23 +77,26 @@
         "-c",
         "log.showRoot=true",
         "-c",
+        "log.follow=false",
+        "-c",
         "core.quotePath=false",
         "--literal-pathspecs",
         "log",
         "-p",
-        "-m",
+        "--diff-merges=separate",
         "--full-history",
         "--ignore-submodules=none",
         "--text",
         "--no-ext-diff",
         "--no-textconv",
+        "--no-renames",
         "{{commit:2}}",
         "--not",
         "{{commit:2}}^@",
         "--",
         "checks/\"q\".txt",
         "checks/a\tb.txt",
-        "checks/c\u2028d.txt"
+        "checks/c d.txt"
       ],
       [
         "git",
@@ -105,12 +108,13 @@
         "--text",
         "--no-ext-diff",
         "--no-textconv",
+        "--no-renames",
         "{{commit:1}}",
         "{{commit:2}}",
         "--",
         "checks/\"q\".txt",
         "checks/a\tb.txt",
-        "checks/c\u2028d.txt"
+        "checks/c d.txt"
       ]
     ],
     "diagnostics": []
@@ -119,7 +123,7 @@
     {
       "path": ".spec/plans/PLAN-001.md",
       "change": "modified",
-      "text": "---\nid: PLAN-001\ntitle: 計画の記録\nstatus: active\nphases:\n  - id: P1\n    title: 段階\n    exit:\n      - tasks: done\n    passed:\n      commit: \"{{commit:2}}\"\n      at: \"2026-02-01\"\n      by: \"hide\"\n      notes:\n        - \"検査の変更（checks/\\\"q\\\".txt、checks/a\ufffdb.txt、checks/c\ufffdd.txt）: 見た\"\n---\n\n# PLAN-001 計画の記録\n"
+      "text": "---\nid: PLAN-001\ntitle: 計画の記録\nstatus: active\nphases:\n  - id: P1\n    title: 段階\n    exit:\n      - tasks: done\n    passed:\n      commit: \"{{commit:2}}\"\n      at: \"2026-02-01\"\n      by: \"hide\"\n      notes:\n        - \"検査の変更（checks/\\\"q\\\".txt、checks/a�b.txt、checks/c�d.txt）: 見た\"\n---\n\n# PLAN-001 計画の記録\n"
     }
   ]
 }
