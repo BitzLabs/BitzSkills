@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
   "id": "PLAN-STATUS-RANGE-001",
-  "description": "記録の古さは、今の版と記録のコミットの版の関係するパスの和集合で判定し、changes を狭めるか addresses を外しても古いままで、done にするか x-risk を足すだけ、ファイル名を変えるだけでは古くならない。記録のコミットの木に TASK の文書がちょうど1つない（ない、壊れている、2つある）なら unknown、壊れた持ち主の文書は無視する",
+  "description": "記録の古さは今と記録時の関係するパスの和集合で判定し、changes を狭めても古いまま。TASK-008 のように記録時の参照先が読めなくても、addresses の値を外せば stale。done にするか x-risk を足すだけ、ファイル名を変えるだけでは古くならない。記録時に TASK の文書がちょうど1つない（ない、壊れている、2つある）なら unknown",
   "covers": [],
   "git": true,
   "core": "real",

@@ -15,7 +15,9 @@ from bitz_sdd import cli, core
 from bitz_sdd.diagnostics import Collector, lint_status
 from bitz_sdd.schemas import Schemas
 
-from sddtestlib import TempWorkspace, codes, lint_json, make_fake_core, note_text
+from sddtestlib import TempWorkspace, codes, lint_json, make_fake_core, note_text, run_cli
+from test_plan_pass import PassCase, phase_text, plan_text, task_text
+from test_plan_status import observation, record_path
 
 SCHEMAS = Schemas.load()
 
@@ -181,6 +183,32 @@ class Arguments(unittest.TestCase):
         out = io.StringIO()
         self.assertEqual(cli.run(["--version"], stdout=out, stderr=io.StringIO()), 0)
         self.assertEqual(out.getvalue(), "bitz-sdd 0.10.0\n")
+
+
+class CancelledVerify(PassCase):
+    def test_cancelled_task_never_satisfies_verify(self) -> None:
+        """取りやめた TASK は記録の有無によらず、段階の対象でも ID 指定でも、検証条件を満たさない。"""
+        conditions = "      - verify: {scope: phase}\n      - verify: {ids: [TASK-001]}\n"
+        head = self.commit(PLAN=plan_text(phase_text("P1", conditions)), T1=task_text(status="open"))
+        self.commit(T1=task_text(status="cancelled"))
+        for recorded in (False, True):
+            with self.subTest(recorded=recorded):
+                if recorded:
+                    self.ws.write(record_path(head), json.dumps(observation(head)))
+                    self.commit()
+                code, out, err = run_cli(["plan", "status", "PLAN-001", "--format", "json"], self.ws.root, self.core)
+                self.assertEqual(code, 0, out + err)
+                phase = json.loads(out)["phases"][0]
+                self.assertFalse(phase["passable"])
+                view = self.view(code=1)
+                self.assertFalse(view["ready"])
+                for result in (phase, view["phase"]):
+                    self.assertEqual([item["result"] for item in result["conditions"]], ["failed", "failed"])
+                    for item in result["conditions"]:
+                        reason = " ".join(item["reasons"])
+                        self.assertIn("TASK-001", reason)
+                        self.assertIn("x-plan と x-phase", reason)
+                        self.assertIn("verify.ids", reason)
 
 
 class CoreInvocation(unittest.TestCase):

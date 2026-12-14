@@ -392,7 +392,7 @@ class Evaluation:
     # ---- 3 記録 ----
 
     def outdated(self, task: dict, path: str, revision: str) -> bool | None:
-        """コミットの後に、TASK の関係するパスが変わったか。判定できなければ None（08 §2.2、§3）。"""
+        """コミットの後に、TASK の関係するパスか対象の規範文が変わったか。判定できなければ None（08 §2.2、§3）。"""
         changed = self.changed_paths(revision)
         if changed is None:
             return None
@@ -405,6 +405,10 @@ class Evaluation:
         related, unresolved = self.widen(self.related_paths(task, self.docs) + self.related_paths(before[0][0], docs))
         if all(self.cannot_hit(p, own, commit) for p in related):
             return None
+        current = (task.get("relations") or {}).get("addresses") or []
+        previous = (before[0][0].get("relations") or {}).get("addresses") or []
+        if set(current) != set(previous):
+            return True
         hit = any(overlaps(f, p) for f in changed if f not in own for p in related)
         return None if unresolved and not hit else hit
 
@@ -487,6 +491,8 @@ class Evaluation:
 
     def verify(self, task: dict, path: str) -> str:
         """TASK の verify（§5.1）。"""
+        if task["status"] == "cancelled":
+            return FAILED
         fresh, _, old, broken = self.verify_records(task, path)
         if False in fresh:
             return FAILED
@@ -527,10 +533,12 @@ class Evaluation:
         results.append(UNKNOWN if plan is None or review is None else self.required_evidence(task, path, plan, review))
         if review is None:
             results.append(UNKNOWN)
-        elif not review["independence"]["independent"]:
-            results.append(FAILED)
         else:
-            results.append(UNKNOWN if lower(review["riskBand"]) else PASSED)
+            independence = review["independence"]
+            if not independence["independent"] or independence["implementationRunId"] == independence["reviewRunId"]:
+                results.append(FAILED)
+            else:
+                results.append(UNKNOWN if lower(review["riskBand"]) else PASSED)
         needs_human = (review is not None and review["decision"] in ("not_ready", "unknown")) or not self.base_usable or bool(self.check_changes(task))
         if not in_lint and needs_human and not passed:
             results.append(UNKNOWN)
@@ -895,7 +903,9 @@ class Passage:
         names += b"".join(self.diff(commit, self.head) for commit in [start, *used] if commit)
         prefix = self.evaluation.prefix
         changed = {os.fsdecode(name)[len(prefix) :] for name in names.split(b"\0") if name and os.fsdecode(name).startswith(prefix)}
-        before = [commit for commit in (self.since, self.parent if at_x else None, *used) if commit]
+        before = {self.since, *used, *between} - {self.head}
+        if at_x and self.parent:
+            before.add(self.parent)
         protected = self.evaluation.protected_paths((self.head, *before))
         found = {name for name in changed if self.evaluation.is_protected(name, protected)}
         return sorted(found.union(*(self.rebound_documents(commit) for commit in before)))
@@ -905,7 +915,7 @@ class Passage:
         return self.evaluation.git("diff-tree", *options, *args)
 
     def rebound_documents(self, commit: str) -> set[str]:
-        """その版から C までに tests の値が変わった REQ と TECH の、C でのパス。"""
+        """その版から C までに tests の値が変わった REQ と TECH の、両方の版のパス。"""
 
         def by_id(version: str) -> dict[str, list[tuple[dict, str]]]:
             found: dict[str, list[tuple[dict, str]]] = {}

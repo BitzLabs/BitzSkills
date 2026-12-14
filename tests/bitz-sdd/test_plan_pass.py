@@ -396,6 +396,33 @@ class ChangeCommands(PassCase):
             [[*log, *common, head, "--not", f"{start}^@", "--", CI], [*diff, *common, before, head, "--", CI]],
         )
 
+    def test_temporarily_protected_checks_and_restored_tests(self) -> None:
+        """途中でだけ保護した検査と、名前も変えて試験を付け替えた文書を、元に戻しても示す。"""
+        config = ".spec/extensions/bitz-sdd.yaml"
+        plain = 'schemaVersion: "1.0"\n'
+        req = ".spec/requirements/REQ-001.md"
+        renamed = ".spec/requirements/REQ-001-other.md"
+        original = "---\nid: REQ-001\nstatus: approved\ntests:\n  - path: strict.py\n---\n"
+        self.ws.write(config, plain)
+        self.ws.write(req, original)
+        self.activate()
+        self.ws.write(config, plain + "protectedChecks:\n  paths: [protected.py]\n")
+        (self.ws.root / req).rename(self.ws.root / renamed)
+        self.ws.write(renamed, original.replace("strict.py", "loose.py"))
+        self.commit()
+        self.ws.write("protected.py", "temporary-check\n")
+        self.ws.write("loose.py", "temporary-test\n")
+        self.ws.write("other.py", "unrelated\n")
+        self.commit()
+        (self.ws.root / renamed).rename(self.ws.root / req)
+        self.ws.write(req, original)
+        self.ws.write(config, plain)
+        self.commit()
+        self.assertEqual(self.paths(self.view()), sorted([config, req, renamed, "protected.py", "loose.py"]))
+        log = self.shown()[0]
+        for change in ("+temporary-check", "+temporary-test", "+  - path: loose.py", "-  - path: loose.py"):
+            self.assertIn(change, log)
+
     def test_after_the_previous_phase(self) -> None:
         """前の段階を通過したコミットからなら、範囲は `<S>..<C>` の1つの引数になる。"""
         first = self.commit(PLAN=plan_text(phase_text("P1"), phase_text("P2")), T1=task_text())
@@ -546,9 +573,14 @@ class Confirmations(PassCase):
         head = self.commit(PLAN=plan_text(phase_text("P1", DONE + MANUAL)))
         record = ["plan", "pass", "PLAN-001", "P1", "--by", "hide", "--commit", head, "--at", AT]
         _, out, _ = run_cli(record, self.ws.root, self.core)
-        self.assertIn("failed（人の確認が足りないか", out)
+        self.assertIn("failed（人の確認が足りない。", out)
         self.assertNotIn("調べていない", out)
+        _, out, _ = run_cli([*record, "--confirm", "2=見た"], self.ws.root, self.core)
+        self.assertIn("人の確認が無効なので、下見からやり直す", out)
         self.commit(T1=task_text(status="open"))
+        _, out, _ = run_cli(record, self.ws.root, self.core)
+        self.assertIn("段階の条件を満たしていない。", out)
+        self.assertIn("人の確認が無効なので、下見からやり直す", out)
         _, out, _ = run_cli(record[:4], self.ws.root, self.core)
         self.assertIn("failed（段階の条件を満たしていない", out)
         broken = self.ws.tmp / "failing.py"
