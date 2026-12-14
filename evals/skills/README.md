@@ -37,7 +37,7 @@ uv run --python 3.12 --project plugins/bitz-core --with jsonschema==4.23.0 \
 <a id="compare-routing"></a>
 ### 開発用の入口比較（compare-routing）
 
-製品6スキルと、[sdd-track](candidates/sdd-track/SKILL.md)を加えた7スキルの説明文を[同じ16件](cases/regressions/sdd-boundaries.json)で比較する。
+[sdd-track](../../plugins/bitz-sdd/skills/sdd-track/SKILL.md)を含む製品7スキルと、単独の照会・記録も担当する[旧版の説明文](candidates/sdd-implement/SKILL.md)を使う6スキル案を[同じ16件](cases/regressions/sdd-boundaries.json)で比較する。
 次のコマンドはリポジトリのルートで実行する。課題の出力と採点だけを行い、モデルや登録試験は起動しない。
 
 ```bash
@@ -45,7 +45,12 @@ uv run --project plugins/bitz-core python evals/skills/cli.py compare-routing
 uv run --project plugins/bitz-core python evals/skills/cli.py compare-routing --prompts six
 uv run --project plugins/bitz-core python evals/skills/cli.py compare-routing --prompts seven
 uv run --project plugins/bitz-core python evals/skills/cli.py compare-routing --answers evals/skills/results/2026-12-15-sdd-boundaries/answers.json
+uv run --project plugins/bitz-core python evals/skills/cli.py compare-routing --answers evals/skills/results/2026-12-15-sdd-boundaries/product-answers.json
 ```
+
+`product-answers.json` は製品7スキルで再試行した回答と、初回の6スキルの回答を組み合わせた。
+`answers.json` は初回比較（`31bcac4a`）のもの。製品版の `sdd-implement` は説明文が異なる。再採点は製品版での再試行に数えない。
+公開・保持評価と再開では契約0.7.10の6入口に製品の本文を使う。7入口の認定には使えない。
 
 各案を別の新しい文脈で試し、対応する課題出力だけを渡す。各回答は `caseId`、`selectedEntry`、`outcome`、`events` を持つ。
 全件の回答配列を `six` と `seven` に入れたJSONを渡す。標準入力なら `--answers -` を使う。

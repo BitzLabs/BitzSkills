@@ -72,10 +72,12 @@ def _score(cases: dict, variant: str, answers: list, candidates: list, events: l
 
 def compare_routing(root: Path, skills: dict[str, Path], prompts: str | None, answers: dict | None) -> dict:
     base = root / "evals/skills"
-    require(len(skills) == 6 and "sdd-track" not in skills, "比較には製品の6スキルが必要です")
-    six = [_candidate(root, path) for path in skills.values()]
-    seven = [*six, _candidate(root, base / "candidates/sdd-track")]
-    variants = {k: sorted(v, key=lambda c: c["name"]) for k, v in zip(VARIANTS, (six, seven))}
+    require(len(skills) == 7 and {"sdd-track", "sdd-implement"} <= skills.keys(), "比較には製品の7スキルが必要です")
+    seven = {name: _candidate(root, skills[name]) for name in sorted(skills)}
+    six = {name: candidate for name, candidate in seven.items() if name != "sdd-track"}
+    # 6入口案では進捗照会も担当した。7入口の製品版から sdd-track だけを外すと、その担当がなくなる。
+    six["sdd-implement"] = _candidate(root, base / "candidates/sdd-implement")
+    variants = {"six": list(six.values()), "seven": list(seven.values())}
     rows = strict_json_loads((base / "cases/regressions/sdd-boundaries.json").read_bytes())
     require(isinstance(rows, list) and rows, "比較ケースがありません")
     cases = {}

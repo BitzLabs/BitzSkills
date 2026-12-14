@@ -70,6 +70,16 @@ def _discover_product_skills(repo_root: Path) -> dict[str, Path]:
     return skills
 
 
+def _routing_skills(repo_root: Path, evals_root: Path, version: str) -> dict[str, Path]:
+    """公開・保持・再開の候補は sixSkill 契約の入口に限り、本文には製品版を使う。"""
+    protocol = evals_root / "contracts" / version / "protocol.json"
+    if not protocol.is_file():
+        protocol = evals_root / "protocol.json"
+    entries = strict_json_loads(protocol.read_bytes())["architectures"]["six-skill"]["entries"]
+    # 0.7.10 の回答形式には sdd-track がない。比較用の説明文も実行環境には置かない。
+    return {name: path for name, path in _discover_product_skills(repo_root).items() if name in entries}
+
+
 def _resolve_subject_commit(repo_root: Path) -> str:
     try:
         proc = subprocess.run(
@@ -266,7 +276,7 @@ def _build_routing_config_from_contract(
     repetitions = int(extra.get("repetitions", 1))
     raw_case_ids = extra.get("caseIds")
     case_ids = tuple(raw_case_ids) if isinstance(raw_case_ids, list) and raw_case_ids else None
-    skills = _discover_product_skills(repo_root)
+    skills = _routing_skills(repo_root, evals_root, contract.evaluation_set_version)
     config = RoutingSuiteConfig(
         mode=mode,
         repetitions=repetitions,
@@ -430,7 +440,7 @@ def cmd_run(
     output_root = Path(args.output)
 
     if args.suite == "routing":
-        skills = _discover_product_skills(repo_root)
+        skills = _routing_skills(repo_root, evals_root, args.evaluation_set_version)
         held_out_path = Path(args.held_out_cases) if args.held_out_cases else None
         config = RoutingSuiteConfig(
             mode=args.mode,

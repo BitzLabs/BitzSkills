@@ -1,21 +1,30 @@
 # bitz-sdd 0.10.0
 
-BitzSkills 2系の仕様計画と実装を支援する日本語スキルの試作版。1系とは別の実装である。
+BitzSkills 2系の仕様計画・進捗管理・実装・収束を支援する日本語スキルの試作版。1系とは別の実装である。
 計画の入口は `skills/sdd-plan/SKILL.md`、実装の入口は `skills/sdd-implement/SKILL.md`、
-収束の入口は `skills/sdd-converge/SKILL.md`。3工程全体のモデル行動とSkill Gateは未認定。
+進捗管理の入口は `skills/sdd-track/SKILL.md`、収束の入口は `skills/sdd-converge/SKILL.md`。4スキル全体のモデル行動とSkill Gateは未認定。
 
 ## 依頼の選び方
 
 | 依頼 | 担当 | どこまで行うか |
 |---|---|---|
 | 実装前に仕様をレビューして | [sdd-plan](skills/sdd-plan/SKILL.md) | 矛盾・抜け・受入条件の検証可能性を理由とともに返す。承認は人が行う |
-| 次のTASKや、進めない理由だけ教えて | [sdd-implement](skills/sdd-implement/SKILL.md) | `plan next` または `plan status` で調べて返す。着手しない |
-| 前回の続きから実装して | sdd-implement | 経過と現在の着手条件を確認し、許可された範囲で実装・検証する |
-| 試験結果を残して | sdd-implement | 既存結果のJOURNALへの転記と、登録試験を実行する `record verify` を区別する。不明なら実行・保存前に確認する |
+| 次のTASKや、進めない理由だけ教えて | [sdd-track](skills/sdd-track/SKILL.md) | `plan next` または `plan status` で調べて返す。着手しない |
+| 前回の続きから実装して | [sdd-implement](skills/sdd-implement/SKILL.md) | 経過と現在の着手条件を確認し、許可された範囲で実装・検証する |
+| 試験結果を残して | sdd-track | 既存結果のJOURNALへの転記と、登録試験を実行する `record verify` を区別する。不明なら実行・保存前に確認する |
 | TASKの完了を検討して、段階の通過を下見して | [sdd-converge](skills/sdd-converge/SKILL.md) | 完了条件や確認項目を示す。TASKの状態変更と段階の通過記録はそれぞれ許可と人の判断を要する |
 
 Coreの結果の説明だけなら `bitz-core`、実装前の品質計画なら `quality-plan`、実装後の独立した検分なら `quality-review` を使う。
-進捗照会・記録を分ける `sdd-track` は比較用の候補で、配布する3スキルには含めない。
+
+### 進捗管理の依頼例
+
+- `$sdd-track PLAN-001 の進捗と次に着手できる TASK を教えて` — 読み取りだけで終了する。
+- `$sdd-track TASK-012 の既存の試験結果を JOURNAL に追記して` — 指定された結果を転記し、試験は再実行しない。
+- `$sdd-track TASK-012 の登録試験を実行し、検証記録を保存して` — 実行と保存の許可、安全条件を確認してから進める。
+
+実装中に必要な照会・記録は `sdd-implement` が行う。記録後に自動で TASK を完了したり段階を進めたりしない。
+
+### 計画・実装・収束の範囲
 
 機能、バグ修正、保守、スパイクの相談を既存仕様に結び付く計画へ整理する。
 計画だけの依頼は会話への提案、文書作成も依頼された場合は必要な草案の保存までを担当する。
@@ -73,7 +82,7 @@ bitz-sdd plan new --title <題> (--single-phase | --phase <題>...) [--serves <M
 - 拡張の版はCoreと別に管理し、タグは `bitz-sdd-v<版>` とする。ライセンスはMIT（`LICENSE`）。
 - 試験: 単体試験は `uv run --project plugins/bitz-sdd python -m unittest discover -s tests/bitz-sdd -p 'test_*.py'`、
   受入れの fixture は `uv run tests/bitz-sdd/run_fixtures.py --jobs 6`（形の監査は同じく `validate_fixtures.py`）。
-- 0.4.0〜0.10.0はCLIを足すか改めた版である。3つのスキルの本文の版は、各 `SKILL.md` の `metadata.version` で管理する。`evals/skills/sdd/batches/` の測定条件は0.3.0で測った記録で、
+- 0.4.0〜0.10.0はCLIを足すか改めた版である。4つのスキルの本文の版は、各 `SKILL.md` の `metadata.version` で管理する。`evals/skills/sdd/batches/` の測定条件は0.3.0で測った記録で、
   候補の版がplugin.jsonと一致しないので、0.4.0以降の下では起動しない（`evals/skills/sdd/batch.py`）。スキルを測り直すときは、新しい測定条件を今の版で作る。
 
 ### 導入とスキルからの使い方
@@ -81,7 +90,7 @@ bitz-sdd plan new --title <題> (--single-phase | --phase <題>...) [--serves <M
 CLIは、リポジトリのルートで `uv tool install ./plugins/bitz-sdd` を実行して入れる（`bitz-quality` の記録の形を同梱するので、プラグインのディレクトリだけを取り出した場所からは作れない）。
 Coreの `bitz` が `PATH` にないときは、環境変数 `BITZ_SDD_CORE` にCoreの起動のコマンドを書く。
 
-3つのスキルは、対象のワークスペースがPLAN・JOURNAL・NOTEなどを使っている場合だけ、このCLIを使う。使う場面は
+4つのスキルは、対象のワークスペースがPLAN・JOURNAL・NOTEなどを使っている場合だけ、このCLIを使う。使う場面は
 [`skills/sdd-implement/references/extension-cli.md`](skills/sdd-implement/references/extension-cli.md) にまとめた。この接続の後のスキルのモデル行動は、まだ測っていない。
 
 ### 書くコマンドの使い方

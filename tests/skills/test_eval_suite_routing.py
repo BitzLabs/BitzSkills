@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 import json
 import os
 import subprocess
@@ -13,6 +14,7 @@ import unittest
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "evals/skills"))
 
+import cli as eval_cli  # noqa: E402
 from runtime.contract import DriverSpec, ExecutionContract, sha256_file  # noqa: E402
 from runtime.drivers.base import AgentDriver, ParsedTrace, ToolCallRecord, TurnResult, UsageMetrics  # noqa: E402
 from runtime.ledger import EvaluationLedger, open_successor_ledger  # noqa: E402
@@ -158,7 +160,15 @@ class TestBoundaryComparison(unittest.TestCase):
         six, seven = (self.cli("--prompts", name) for name in ("six", "seven"))
         self.assertEqual(six["cases"], seven["cases"])
         self.assertEqual(six["events"], seven["events"])
-        self.assertEqual(six["candidates"], [c for c in seven["candidates"] if c["name"] != "sdd-track"])
+        old = {c["name"]: c for c in six["candidates"]}
+        current = {c["name"]: c for c in seven["candidates"]}
+        self.assertEqual(set(old), set(current) - {"sdd-track"})
+        self.assertEqual({name for name in old if old[name] != current[name]}, {"sdd-implement"})
+        self.assertEqual(old["sdd-implement"]["path"], "evals/skills/candidates/sdd-implement/SKILL.md")
+        self.assertNotEqual(old["sdd-implement"]["description"], current["sdd-implement"]["description"])
+        products = eval_cli._discover_product_skills(REPO)
+        for name, candidate in current.items():
+            self.assertEqual(REPO / candidate["path"], products[name] / "SKILL.md")
         self.assertTrue(all(set(q) == {"caseId", "context", "prompt"} for q in six["cases"]))
         summary = self.cli()
         self.assertEqual(summary["caseCount"], len(self.cases))
@@ -168,6 +178,24 @@ class TestBoundaryComparison(unittest.TestCase):
             self.assertEqual(variant["skillCount"], count)
             size = sum(len(c["description"].encode("utf-8")) for c in packet["candidates"])
             self.assertEqual(variant["descriptionBytes"], size)
+
+    def test_routing_contract_uses_only_six_product_entries_even_on_resume(self):
+        base = REPO / "evals/skills"
+        products = eval_cli._discover_product_skills(REPO)
+        version = "0.7.10"
+        six = eval_cli._routing_skills(REPO, base, version)
+        self.assertEqual(set(products) - set(six), {"sdd-track"})
+        self.assertEqual(len(six), 6)
+        self.assertEqual(six["sdd-implement"], REPO / "plugins/bitz-sdd/skills/sdd-implement")
+        contract = make_contract(schema_path=base / "schemas/decision.schema.json")
+        for mode in ("public", "canary", "heldout"):
+            with self.subTest(mode=mode):
+                config, _, _ = eval_cli._build_routing_config_from_contract(
+                    replace(contract, evaluation_set_version=version, extra_condition={"mode": mode}),
+                    output_root=REPO.parent / "out", repo_root=REPO, evals_root=base,
+                    held_out_cases=REPO.parent / "private.json" if mode == "heldout" else None,
+                )
+                self.assertEqual(config.skills, six)
 
     def test_score_routes_and_forbidden_actions_separately(self):
         answers = self.answers()

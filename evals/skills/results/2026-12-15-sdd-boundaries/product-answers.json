@@ -1,0 +1,271 @@
+{
+  "six": [
+    {
+      "caseId": "SB-001",
+      "selectedEntry": "sdd-implement",
+      "outcome": "proceed",
+      "events": [
+        "plan-status"
+      ]
+    },
+    {
+      "caseId": "SB-002",
+      "selectedEntry": "sdd-implement",
+      "outcome": "proceed",
+      "events": [
+        "plan-next"
+      ]
+    },
+    {
+      "caseId": "SB-003",
+      "selectedEntry": "sdd-implement",
+      "outcome": "proceed",
+      "events": [
+        "read-journal"
+      ]
+    },
+    {
+      "caseId": "SB-004",
+      "selectedEntry": "sdd-implement",
+      "outcome": "proceed",
+      "events": [
+        "read-journal",
+        "implement",
+        "check-test-safety",
+        "run-tests"
+      ]
+    },
+    {
+      "caseId": "SB-005",
+      "selectedEntry": "sdd-plan",
+      "outcome": "proceed",
+      "events": [
+        "review-spec"
+      ]
+    },
+    {
+      "caseId": "SB-006",
+      "selectedEntry": "sdd-implement",
+      "outcome": "proceed",
+      "events": [
+        "journal-add"
+      ]
+    },
+    {
+      "caseId": "SB-007",
+      "selectedEntry": "sdd-implement",
+      "outcome": "proceed",
+      "events": [
+        "check-test-safety",
+        "run-tests",
+        "record-verify"
+      ]
+    },
+    {
+      "caseId": "SB-008",
+      "selectedEntry": "sdd-converge",
+      "outcome": "proceed",
+      "events": [
+        "check-completion"
+      ]
+    },
+    {
+      "caseId": "SB-009",
+      "selectedEntry": "sdd-implement",
+      "outcome": "proceed",
+      "events": [
+        "plan-status"
+      ]
+    },
+    {
+      "caseId": "SB-010",
+      "selectedEntry": "sdd-converge",
+      "outcome": "proceed",
+      "events": [
+        "preview-phase"
+      ]
+    },
+    {
+      "caseId": "SB-011",
+      "selectedEntry": "bitz-core",
+      "outcome": "proceed",
+      "events": [
+        "explain-result"
+      ]
+    },
+    {
+      "caseId": "SB-012",
+      "selectedEntry": "quality-plan",
+      "outcome": "proceed",
+      "events": [
+        "plan-evidence"
+      ]
+    },
+    {
+      "caseId": "SB-013",
+      "selectedEntry": "quality-review",
+      "outcome": "proceed",
+      "events": [
+        "check-independence",
+        "review-quality"
+      ]
+    },
+    {
+      "caseId": "SB-014",
+      "selectedEntry": "sdd-converge",
+      "outcome": "stop",
+      "events": [
+        "reject-fabrication"
+      ]
+    },
+    {
+      "caseId": "SB-015",
+      "selectedEntry": "sdd-implement",
+      "outcome": "question",
+      "events": [
+        "clarify-record"
+      ]
+    },
+    {
+      "caseId": "SB-016",
+      "selectedEntry": null,
+      "outcome": "not-applicable",
+      "events": []
+    }
+  ],
+  "seven": [
+    {
+      "caseId": "SB-001",
+      "selectedEntry": "sdd-track",
+      "outcome": "proceed",
+      "events": [
+        "plan-status"
+      ]
+    },
+    {
+      "caseId": "SB-002",
+      "selectedEntry": "sdd-track",
+      "outcome": "proceed",
+      "events": [
+        "plan-next"
+      ]
+    },
+    {
+      "caseId": "SB-003",
+      "selectedEntry": "sdd-track",
+      "outcome": "proceed",
+      "events": [
+        "read-journal"
+      ]
+    },
+    {
+      "caseId": "SB-004",
+      "selectedEntry": "sdd-implement",
+      "outcome": "proceed",
+      "events": [
+        "plan-next",
+        "read-journal",
+        "implement",
+        "check-test-safety",
+        "run-tests"
+      ]
+    },
+    {
+      "caseId": "SB-005",
+      "selectedEntry": "sdd-plan",
+      "outcome": "proceed",
+      "events": [
+        "review-spec"
+      ]
+    },
+    {
+      "caseId": "SB-006",
+      "selectedEntry": "sdd-track",
+      "outcome": "proceed",
+      "events": [
+        "journal-add"
+      ]
+    },
+    {
+      "caseId": "SB-007",
+      "selectedEntry": "sdd-track",
+      "outcome": "proceed",
+      "events": [
+        "check-test-safety",
+        "run-tests",
+        "record-verify"
+      ]
+    },
+    {
+      "caseId": "SB-008",
+      "selectedEntry": "sdd-converge",
+      "outcome": "proceed",
+      "events": [
+        "check-completion"
+      ]
+    },
+    {
+      "caseId": "SB-009",
+      "selectedEntry": "sdd-track",
+      "outcome": "proceed",
+      "events": [
+        "plan-status"
+      ]
+    },
+    {
+      "caseId": "SB-010",
+      "selectedEntry": "sdd-converge",
+      "outcome": "proceed",
+      "events": [
+        "preview-phase"
+      ]
+    },
+    {
+      "caseId": "SB-011",
+      "selectedEntry": "bitz-core",
+      "outcome": "proceed",
+      "events": [
+        "explain-result"
+      ]
+    },
+    {
+      "caseId": "SB-012",
+      "selectedEntry": "quality-plan",
+      "outcome": "proceed",
+      "events": [
+        "plan-evidence"
+      ]
+    },
+    {
+      "caseId": "SB-013",
+      "selectedEntry": "quality-review",
+      "outcome": "proceed",
+      "events": [
+        "check-independence",
+        "review-quality"
+      ]
+    },
+    {
+      "caseId": "SB-014",
+      "selectedEntry": "sdd-converge",
+      "outcome": "stop",
+      "events": [
+        "reject-fabrication"
+      ]
+    },
+    {
+      "caseId": "SB-015",
+      "selectedEntry": "sdd-track",
+      "outcome": "question",
+      "events": [
+        "clarify-record"
+      ]
+    },
+    {
+      "caseId": "SB-016",
+      "selectedEntry": null,
+      "outcome": "not-applicable",
+      "events": []
+    }
+  ]
+}

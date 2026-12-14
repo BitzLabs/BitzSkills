@@ -2,7 +2,7 @@
 name: sdd-converge
 description: Bitzの実装・検証後に仕様、差分、検証結果と人手レビューを照合し、TASKの完了を判定する。許可されたdoneへの変更と最終検査、PLANの段階の下見・通過記録を扱う。進捗照会だけ、Core操作だけ、独立した品質・出荷判定には使わない。
 metadata:
-  version: 0.1.2
+  version: 0.1.3
   updated: 2026-12-15
 ---
 
@@ -16,7 +16,7 @@ Core内部API、独自の合否・状態管理エンジン、1系の規則を追
 
 段階の下見・通過だけなら、対象のPLANと段階を確かめ、[拡張のCLI](../sdd-implement/references/extension-cli.md)の「段階を通過させる」に従って返す。
 下見では記録しない。TASKの完了や段階の通過を、もう一方の許可と扱わない。
-進捗照会だけなら[拡張のCLI](../sdd-implement/references/extension-cli.md)の「単独の照会と記録」に従って返す。
+進捗照会や作業の記録だけなら `sdd-track` に渡す。未導入なら[単独の照会と記録](../sdd-implement/references/extension-cli.md#単独の照会と記録)に従い、指定された操作だけで終了する。
 完了確認だけなら判断と根拠を返し、TASKをdoneに変更しない。
 
 ## 対象と証拠を固定する
