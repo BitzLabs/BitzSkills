@@ -13,9 +13,17 @@ from bitz_sdd.plan_eval import MANUAL_CONDITION
 STATES = {
     "passed": "通過を記録した",
     "ready": "確認の項目のほかは満たしている。まだ記録していない",
-    "failed": "書いていない",
     "error": "書いていない（理由は診断にある）",
 }
+NOT_READY = "段階の条件を満たしていない。書いていない"
+NOT_CONFIRMED = "人の確認が足りないか、受け付けられない。書いていない（理由は診断にある）"
+CHECK_FAILED_CODE = "EXT-CORE-CHECK-FAILED"
+
+
+def _state(result: dict[str, Any]) -> str:
+    if result["status"] != "failed":
+        return STATES[result["status"]]
+    return NOT_CONFIRMED if result["ready"] else NOT_READY
 
 
 def _compact(value: Any) -> str:
@@ -39,7 +47,7 @@ def shell_quoted(argument: str) -> str:
 
 def pass_text(result: dict[str, Any], condition_lines: list[str]) -> list[str]:
     """診断のほかの行。condition_lines は、`plan status` と同じ形の、TASK と条件の行である。"""
-    lines = [f"bitz-sdd plan pass: {result['status']}（{STATES[result['status']]}）"]
+    lines = [f"bitz-sdd plan pass: {result['status']}（{_state(result)}）"]
     if result["phase"] is None:
         return lines
     plan, phase, commit = result["plan"], result["phase"], result["commit"]
@@ -59,6 +67,8 @@ def pass_text(result: dict[str, Any], condition_lines: list[str]) -> list[str]:
         lines.append("レビューが付けた条件（確認は求めない）:")
         for row in result["reviewConditions"]:
             lines.append(f"  {row['task']}: {visible(row['action'])}（担当 {visible(row['owner'])}、期限か判断の時点 {visible(row['dueOrDecisionPoint'])}）")
+    if any(item["code"] == CHECK_FAILED_CODE for item in result["diagnostics"]):
+        lines.append("Core の check --full が通過していないので、TASK と検査の変更を調べていない（下の確認の項目は、ほかにもありうる）。先に Core の診断を直す")
     lines += _confirmation_lines(result)
     if result["changeCommands"]:
         lines.append("検査の変更の中身は、ワークスペースのルートで次を実行して見る（間のコミットごとの変更と、始まりか使った記録のコミットとの差）:")

@@ -50,7 +50,7 @@ GUIDES = {
     ),
     TASKS_WAITING: (
         "open の TASK のすべてが、先行する TASK を待っている",
-        "下に示す、先行する TASK を先に終わらせる",
+        "下に示す、先行する TASK を先に終わらせる（取りやめたものか、後の段階のものなら、relations.requires か段階を見直す）",
     ),
 }
 

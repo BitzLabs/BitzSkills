@@ -865,6 +865,7 @@ class NextTasks(PlanCase):
         self.assertEqual((result["nextTasksReason"], self.rows(result)), ("tasks-waiting", [("TASK-001", "requires-open", pending)]))
         self.assertIn("TASK-008（cancelled）、TASK-009（文書が決まらない）、TASK-010（open）", text)
         self.assertIn("取りやめた TASK は待っても終わらないので、relations.requires を見直す", text)
+        self.assertIn("文書がちょうど1つに決まらない TASK は待っても終わらないので", text)
         self.task(1, "open", "TASK-010")
         self.assertNotIn("待っても終わらない", self.next()[1])
 
