@@ -46,9 +46,7 @@ TASKはopenが起点で、addressesの規範文、requiresの先行TASKがすべ
 
 ## 完了と並行・複合作業
 
-完了には、対象規範文、書込み直前のdigest一致、前後check、verify、必須テストの成功、
-未テストMUSTが0件、省略・未実証事項の表示、人間による最終差分の確認、Gitへの記録が必要である。
-TASKは人手レビュー後にdoneへ変更し、最終の対象checkを通す。状態変更だけで過去の証拠を現在の証拠へ置き換えない。
+[完了条件](../../sdd-converge/references/completion.md)に照らして引き渡す証拠を揃える。状態変更だけで過去の証拠を現在の証拠へ置き換えない。
 
 複合ワークスペースでは共通要求のinterpretレビューを先に行い、各メンバーにTASKを分け、
 各所有者でimplement context、前check、実装、後check、verifyを実行する。

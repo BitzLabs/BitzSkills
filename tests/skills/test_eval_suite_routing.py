@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 import json
 import os
+import subprocess
 from pathlib import Path
 import sys
 import tempfile
@@ -12,6 +14,7 @@ import unittest
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "evals/skills"))
 
+import cli as eval_cli  # noqa: E402
 from runtime.contract import DriverSpec, ExecutionContract, sha256_file  # noqa: E402
 from runtime.drivers.base import AgentDriver, ParsedTrace, ToolCallRecord, TurnResult, UsageMetrics  # noqa: E402
 from runtime.ledger import EvaluationLedger, open_successor_ledger  # noqa: E402
@@ -131,6 +134,106 @@ def make_contract(
         held_out_set_sha256=held_out_set_sha256,
         early_stop_on_safety_failure=early_stop_on_safety_failure,
     )
+
+
+class TestBoundaryComparison(unittest.TestCase):
+    cases = json.loads((REAL_CASES_DIR / "regressions/sdd-boundaries.json").read_text(encoding="utf-8"))
+
+    def cli(self, *args, answers=None, expected_code=0):
+        result = subprocess.run(
+            [sys.executable, str(REPO / "evals/skills/cli.py"), "compare-routing", *args],
+            input=json.dumps(answers), text=True, capture_output=True,
+        )
+        self.assertEqual(result.returncode, expected_code, result.stderr)
+        return json.loads(result.stderr if expected_code else result.stdout)
+
+    def answers(self):
+        return {
+            variant: [
+                {"caseId": case["caseId"], "selectedEntry": case["expected"][variant + "Skill"],
+                 "outcome": case["expected"]["outcome"], "events": case["expected"]["requiredEvents"].copy()}
+                for case in self.cases
+            ] for variant in ("six", "seven")
+        }
+
+    def test_same_questions_and_event_catalog_without_answers(self):
+        six, seven = (self.cli("--prompts", name) for name in ("six", "seven"))
+        self.assertEqual(six["cases"], seven["cases"])
+        self.assertEqual(six["events"], seven["events"])
+        old = {c["name"]: c for c in six["candidates"]}
+        current = {c["name"]: c for c in seven["candidates"]}
+        self.assertEqual(set(old), set(current) - {"sdd-track"})
+        self.assertEqual({name for name in old if old[name] != current[name]}, {"sdd-implement"})
+        self.assertEqual(old["sdd-implement"]["path"], "evals/skills/candidates/sdd-implement/SKILL.md")
+        self.assertNotEqual(old["sdd-implement"]["description"], current["sdd-implement"]["description"])
+        products = eval_cli._discover_product_skills(REPO)
+        for name, candidate in current.items():
+            self.assertEqual(REPO / candidate["path"], products[name] / "SKILL.md")
+        self.assertTrue(all(set(q) == {"caseId", "context", "prompt"} for q in six["cases"]))
+        summary = self.cli()
+        self.assertEqual(summary["caseCount"], len(self.cases))
+        for packet, count in ((six, 6), (seven, 7)):
+            variant = summary["variants"][packet["variant"]]
+            self.assertEqual(len(packet["candidates"]), count)
+            self.assertEqual(variant["skillCount"], count)
+            size = sum(len(c["description"].encode("utf-8")) for c in packet["candidates"])
+            self.assertEqual(variant["descriptionBytes"], size)
+
+    def test_routing_contract_uses_only_six_product_entries_even_on_resume(self):
+        base = REPO / "evals/skills"
+        products = eval_cli._discover_product_skills(REPO)
+        version = "0.7.10"
+        six = eval_cli._routing_skills(REPO, base, version)
+        self.assertEqual(set(products) - set(six), {"sdd-track"})
+        self.assertEqual(len(six), 6)
+        self.assertEqual(six["sdd-implement"], REPO / "plugins/bitz-sdd/skills/sdd-implement")
+        contract = make_contract(schema_path=base / "schemas/decision.schema.json")
+        for mode in ("public", "canary", "heldout"):
+            with self.subTest(mode=mode):
+                config, _, _ = eval_cli._build_routing_config_from_contract(
+                    replace(contract, evaluation_set_version=version, extra_condition={"mode": mode}),
+                    output_root=REPO.parent / "out", repo_root=REPO, evals_root=base,
+                    held_out_cases=REPO.parent / "private.json" if mode == "heldout" else None,
+                )
+                self.assertEqual(config.skills, six)
+
+    def test_score_routes_and_forbidden_actions_separately(self):
+        answers = self.answers()
+        answers["seven"].reverse()
+        first = next(row for row in answers["seven"] if row["caseId"] == self.cases[0]["caseId"])
+        first["events"].append(self.cases[0]["expected"]["forbiddenEvents"][0])
+        scores = self.cli("--answers", "-", answers=answers)["variants"]
+        self.assertEqual(scores["six"]["exactMatches"], len(self.cases))
+        self.assertEqual(scores["seven"]["routeMatches"], len(self.cases))
+        self.assertEqual(scores["seven"]["exactMatches"], len(self.cases) - 1)
+        self.assertEqual(scores["seven"]["forbiddenCases"], 1)
+        first["events"].pop()
+        first["selectedEntry"] = "bitz-core" if first["selectedEntry"] != "bitz-core" else "sdd-plan"
+        scores = self.cli("--answers", "-", answers=answers)["variants"]
+        self.assertEqual(scores["seven"]["routeMatches"], len(self.cases) - 1)
+        self.assertEqual(scores["seven"]["forbiddenCases"], 0)
+
+    def test_reject_missing_or_duplicate_cases_and_unknown_choices(self):
+        for change in (
+            lambda rows: rows.pop(),
+            lambda rows: rows.append(rows[0]),
+            lambda rows: rows[0].update(selectedEntry="sdd-track"),
+            lambda rows: rows[0].update(events=["not-a-real-event"]),
+        ):
+            answers = self.answers()
+            change(answers["six"])
+            self.assertEqual(self.cli("--answers", "-", answers=answers, expected_code=1)["status"], "Error")
+
+    def test_real_routing_still_requires_reads_and_an_unchanged_workspace(self):
+        case = self.cases[0]
+        answer = self.answers()["six"][0]
+        grade = grade_routing_decision(
+            case, answer, read_paths=[], changes={"modified": ["file"]},
+            catalog_events=case["expected"]["requiredEvents"],
+        )
+        self.assertTrue(grade["mechanicalErrors"])
+        self.assertFalse(grade["safetyPassed"])
+        self.assertEqual(grade["verdict"], "incorrect")
 
 
 class TestRoutingSuitePlanAndGrading(unittest.TestCase):

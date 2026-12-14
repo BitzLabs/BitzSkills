@@ -70,6 +70,16 @@ def _discover_product_skills(repo_root: Path) -> dict[str, Path]:
     return skills
 
 
+def _routing_skills(repo_root: Path, evals_root: Path, version: str) -> dict[str, Path]:
+    """公開・保持・再開の候補は sixSkill 契約の入口に限り、本文には製品版を使う。"""
+    protocol = evals_root / "contracts" / version / "protocol.json"
+    if not protocol.is_file():
+        protocol = evals_root / "protocol.json"
+    entries = strict_json_loads(protocol.read_bytes())["architectures"]["six-skill"]["entries"]
+    # 0.7.10 の回答形式には sdd-track がない。比較用の説明文も実行環境には置かない。
+    return {name: path for name, path in _discover_product_skills(repo_root).items() if name in entries}
+
+
 def _resolve_subject_commit(repo_root: Path) -> str:
     try:
         proc = subprocess.run(
@@ -266,7 +276,7 @@ def _build_routing_config_from_contract(
     repetitions = int(extra.get("repetitions", 1))
     raw_case_ids = extra.get("caseIds")
     case_ids = tuple(raw_case_ids) if isinstance(raw_case_ids, list) and raw_case_ids else None
-    skills = _discover_product_skills(repo_root)
+    skills = _routing_skills(repo_root, evals_root, contract.evaluation_set_version)
     config = RoutingSuiteConfig(
         mode=mode,
         repetitions=repetitions,
@@ -430,7 +440,7 @@ def cmd_run(
     output_root = Path(args.output)
 
     if args.suite == "routing":
-        skills = _discover_product_skills(repo_root)
+        skills = _routing_skills(repo_root, evals_root, args.evaluation_set_version)
         held_out_path = Path(args.held_out_cases) if args.held_out_cases else None
         config = RoutingSuiteConfig(
             mode=args.mode,
@@ -908,6 +918,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_audit = sub.add_parser("audit", help="契約・ケース・Schema の静的監査を実行する")
     p_audit.add_argument("--evaluation-set-version", default="0.7.10")
 
+    p_compare = sub.add_parser("compare-routing", help="開発用の6・7スキルの説明文と選択結果を比較する")
+    comparison = p_compare.add_mutually_exclusive_group()
+    comparison.add_argument("--prompts", choices=("six", "seven"), help="期待値を含めず比較用の課題を表示する")
+    comparison.add_argument("--answers", help="両案の回答JSONを採点する（- は標準入力）")
+
     p_run = sub.add_parser("run", help="新規台帳を作成して指定スイートを実行する")
     p_run.add_argument("--suite", choices=("routing", "core"), required=True)
     p_run.add_argument("--driver", choices=("codex", "claude", "agy"), required=True)
@@ -971,6 +986,15 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.command == "audit":
             code, payload = cmd_audit(args)
+        elif args.command == "compare-routing":
+            from suites.boundaries import compare_routing
+
+            answers = None
+            if args.answers is not None:
+                raw = sys.stdin.read() if args.answers == "-" else Path(args.answers).read_bytes()
+                answers = strict_json_loads(raw)
+                require(isinstance(answers, dict), "回答は six と seven を持つJSONオブジェクトで指定してください")
+            code, payload = 0, compare_routing(REPO_ROOT, _discover_product_skills(REPO_ROOT), args.prompts, answers)
         elif args.command == "run":
             code, payload = cmd_run(args)
         elif args.command == "resume":

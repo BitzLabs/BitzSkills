@@ -4,8 +4,12 @@ from __future__ import annotations
 
 import re
 import shlex
+import shutil
+import tempfile
 import unittest
 from pathlib import Path
+
+from ruamel.yaml import YAML
 
 from bitz_sdd.cli import Arguments, parse_arguments
 from bitz_sdd.schemas import Schemas
@@ -52,12 +56,39 @@ class SkillCommands(unittest.TestCase):
                 self.assertIn(f"bitz-sdd {name} ", text)
 
     def test_every_skill_points_to_the_reference(self) -> None:
-        for name in ("sdd-plan", "sdd-implement", "sdd-converge"):
+        skills = {path.parent.name: path for path in SKILLS.glob("*/SKILL.md")}
+        self.assertEqual(set(skills), {"sdd-plan", "sdd-implement", "sdd-track", "sdd-converge"})
+        for name, skill in skills.items():
             with self.subTest(name=name):
-                skill = SKILLS / name / "SKILL.md"
-                targets = re.findall(r"\]\(([^)#]*extension-cli\.md)", skill.read_text(encoding="utf-8"))
+                text = skill.read_text(encoding="utf-8")
+                self.assertTrue(text.startswith("---\n"))
+                header, body = text.removeprefix("---\n").split("\n---\n", 1)
+                metadata = YAML(typ="safe").load(header)
+                self.assertEqual(metadata["name"], name)
+                self.assertTrue(metadata["description"].strip())
+                targets = re.findall(r"\]\(([^)#]*extension-cli\.md)(?:#[^)]+)?\)", body)
                 self.assertTrue(targets)
-                self.assertTrue(all((skill.parent / target).resolve() == REFERENCE for target in targets))
+                for target in targets:
+                    self.assertEqual((skill.parent / target).resolve(), REFERENCE)
+
+    def test_standalone_operations_without_track(self) -> None:
+        """旧評価の3本だけを並べても、単独の照会・記録の手順へ直接たどり着ける。"""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            names = ("sdd-plan", "sdd-implement", "sdd-converge")
+            for name in names:
+                shutil.copytree(SKILLS / name, root / name)
+            reference = root / REFERENCE.relative_to(SKILLS)
+            section = "単独の照会と記録"
+            self.assertIn(f"## {section}", reference.read_text(encoding="utf-8").splitlines())
+            for name in names:
+                with self.subTest(name=name):
+                    skill = root / name / "SKILL.md"
+                    links = re.findall(r"\]\(([^)#\s]+\.md)(?:#([^)]+))?\)", skill.read_text(encoding="utf-8"))
+                    destinations = [((skill.parent / target).resolve(), anchor) for target, anchor in links]
+                    self.assertIn((reference, section), destinations)
+                    for path, _ in destinations:
+                        self.assertTrue(path.is_relative_to(root) and path.is_file(), path)
 
     def test_recording_a_pass_always_names_the_previewed_commit(self) -> None:
         """通過を記録する例は、下見のコミットを必ず伴う。確認の項目がない場合の形も示す。"""
@@ -96,6 +127,7 @@ class SkillCommands(unittest.TestCase):
                 r"\]\(([^)#\s]*\.md)(?:#([^)]+))?\)(?:の「([^」]+)」)?", path.read_text(encoding="utf-8")
             ):
                 with self.subTest(path=path.name, target=target, anchor=anchor, section=section):
+                    self.assertFalse(Path(target).is_absolute())
                     file = (path.parent / target).resolve()
                     self.assertTrue(file.is_file())
                     if anchor:
