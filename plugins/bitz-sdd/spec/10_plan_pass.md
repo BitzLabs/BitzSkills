@@ -148,7 +148,8 @@ Core の文書を読めない場合は、`manual` と `exit-change` だけを並
 
 ## 6. 確認の照らし合わせ
 
-`--by` がある場合に、次の順に見る。1と2は `EXT-CONFIRM-INVALID`（error、パスは PLAN）を1件返し、どの項目も確認していないものとする。
+`--by` がある場合に、次の順に見る。1か2に当たれば `EXT-CONFIRM-INVALID`（error、パスは PLAN）を1件だけ返し、
+どの項目も確認していないものとして（`result` はすべて `null`）、3は見ない。
 
 1. `--commit` の値が C と等しくない（一覧を見た後に `HEAD` が変わった）。
 2. `--confirm` の番号に、§5 の項目がない。
@@ -185,9 +186,13 @@ Core の文書を読めない場合は、`manual` と `exit-change` だけを並
   制御文字は `$'…'` の形で書く）。`ready` なら、記録するためのコマンドの形（`--commit <C>` と、番号ごとの `--confirm <番号>=<文>`）を示す。確認が要る項目が0件なら、条件の結果を見て、次へ進めると
   人が判断してから実行する、と書く。
 - `changeCommands[]` の各要素は、ワークスペースのルートで起動する argv（文字列の配列）とし、次の順に並べる。`<パス>…` は、`check-change` の `paths` のすべてを同じ順に並べたものである。
-  1. `git --literal-pathspecs log -p -c --full-history <S>..<C> -- <パス>…`。S が X からなら、`<S>..<C>` の代わりに `<C> --not <X>^@` の3つの引数とする。
+  1. `git -c log.showRoot=true -c core.quotePath=false --literal-pathspecs log -p -m --full-history <共通> <S>..<C> -- <パス>…`。S が X からなら、`<S>..<C>` の代わりに `<C> --not <X>^@` の3つの引数とする。
   2. §3.3 の2で比べたコミット（S か X の第1親。ない場合と C と等しい場合は省く）と、使った記録のコミット R（コードポイントの順。C と等しいもの、前に挙げたものは省く）ごとの
-     `git --literal-pathspecs diff <比べたコミット> <C> -- <パス>…`。合流で捨てた変更は1に中身が出ないため、これで見る。
+     `git -c core.quotePath=false --literal-pathspecs diff <共通> <比べたコミット> <C> -- <パス>…`。
+
+  `<共通>` は、`--ignore-submodules=none --text --no-ext-diff --no-textconv` の4つの引数とする（サブモジュールの `ignore`、`.gitattributes` の `-diff`、外部の差分の道具で、中身が隠れないようにするため）。
+  `-m` は、合流で捨てた変更を、合流のコミットとそれぞれの親との差で見せる。
+- UTF-8 で表せないバイトを含むパスは、JSON では `paths` と同じく、孤立したサロゲートの `\udcXX` で表す。
 
 ## 8. 書き込み
 
@@ -256,4 +261,8 @@ passed:
 0件なら行わない。
 
 `--all-phases` があれば、手順2と3の「今の段階」を、最初の段階から今の段階まで（今の段階がなければ、すべての段階）のそれぞれに読み替え、集めた TASK を重複なしで合わせる。後の段階の変更で
-古くなった、通過済みの段階の記録（`PLAN-REGRESSION`）を、まとめて採り直すためである。まだ始まっていない段階は対象にしない。手順4の除き方は同じとする。
+古くなった、通過済みの段階の記録を、まとめて採り直すためである。手順4の除き方は同じとする。
+
+- 今の段階より後の段階は、通過の記録があっても（`PLAN-PASS-ORDER` の違反）対象にしない。
+- どれかの段階の `verify: {ids}` の TASK がちょうど1つでなければ、全体を `EXT-TARGET-UNAVAILABLE` で止める。
+- `quality` の証拠（レビューの記録）が古いことによる `PLAN-REGRESSION` は、`verify` の記録では解消しない。

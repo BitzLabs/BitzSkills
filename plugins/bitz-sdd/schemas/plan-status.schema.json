@@ -342,7 +342,7 @@
         "currentPhase",
         "nextTasks",
         "nextTasksReason",
-        "waitingTasks",
+        "otherTasks",
         "diagnostics"
       ],
       "properties": {
@@ -438,12 +438,13 @@
             "plan-not-active",
             "all-phases-passed",
             "no-tasks",
+            "tasks-done",
             "tasks-closed",
             "tasks-waiting",
             null
           ]
         },
-        "waitingTasks": {
+        "otherTasks": {
           "type": "array",
           "items": {
             "type": "object",
@@ -456,15 +457,8 @@
             ],
             "properties": {
               "id": {
-                "anyOf": [
-                  {
-                    "type": "null"
-                  },
-                  {
-                    "type": "string",
-                    "pattern": "^TASK-[0-9]{3,}$"
-                  }
-                ]
+                "type": "string",
+                "pattern": "^TASK-[0-9]{3,}$"
               },
               "path": {
                 "type": "string",
@@ -476,22 +470,39 @@
                   "phase-unknown",
                   "done",
                   "cancelled",
-                  "requires"
+                  "requires-open"
                 ]
               },
               "requires": {
                 "type": "array",
                 "uniqueItems": true,
                 "items": {
-                  "type": "string",
-                  "pattern": "^TASK-[0-9]{3,}$"
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "status"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^TASK-[0-9]{3,}$"
+                    },
+                    "status": {
+                      "enum": [
+                        "open",
+                        "cancelled",
+                        null
+                      ]
+                    }
+                  }
                 }
               }
             },
             "if": {
               "properties": {
                 "reason": {
-                  "const": "requires"
+                  "const": "requires-open"
                 }
               }
             },
@@ -522,6 +533,88 @@
         {
           "if": {
             "properties": {
+              "status": {
+                "enum": [
+                  "passed",
+                  "failed"
+                ]
+              }
+            }
+          },
+          "then": {
+            "if": {
+              "properties": {
+                "diagnostics": {
+                  "contains": {
+                    "properties": {
+                      "code": {
+                        "const": "EXT-CORE-CHECK-FAILED"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "status": {
+                  "const": "failed"
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "status": {
+                  "const": "passed"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "error"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "nextTasksReason": {
+                "type": "null"
+              },
+              "otherTasks": {
+                "maxItems": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "passed",
+                  "failed"
+                ]
+              },
+              "nextTasks": {
+                "maxItems": 0
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "nextTasksReason": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
               "nextTasks": {
                 "minItems": 1
               }
@@ -531,26 +624,6 @@
             "properties": {
               "nextTasksReason": {
                 "type": "null"
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "nextTasksReason": {
-                "enum": [
-                  "core-check-failed",
-                  "plan-not-active",
-                  "all-phases-passed"
-                ]
-              }
-            }
-          },
-          "then": {
-            "properties": {
-              "waitingTasks": {
-                "maxItems": 0
               }
             }
           }
@@ -569,23 +642,90 @@
                 "const": "core-check-failed"
               }
             }
+          },
+          "else": {
+            "properties": {
+              "nextTasksReason": {
+                "not": {
+                  "const": "core-check-failed"
+                }
+              }
+            }
           }
         },
         {
           "if": {
             "properties": {
-              "status": {
-                "const": "error"
+              "nextTasksReason": {
+                "enum": [
+                  "core-check-failed",
+                  "plan-not-active",
+                  "all-phases-passed"
+                ]
               }
             }
           },
           "then": {
             "properties": {
-              "nextTasksReason": {
-                "type": "null"
-              },
-              "waitingTasks": {
+              "otherTasks": {
                 "maxItems": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "nextTasksReason": {
+                "enum": [
+                  "tasks-done",
+                  "tasks-closed",
+                  "tasks-waiting"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "otherTasks": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "nextTasksReason": {
+                "const": "all-phases-passed"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "currentPhase": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "nextTasksReason": {
+                "enum": [
+                  "no-tasks",
+                  "tasks-done",
+                  "tasks-closed",
+                  "tasks-waiting"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "currentPhase": {
+                "type": "string"
               }
             }
           }
@@ -661,5 +801,48 @@
         ]
       }
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "passed",
+              "failed"
+            ]
+          }
+        }
+      },
+      "then": {
+        "if": {
+          "properties": {
+            "diagnostics": {
+              "contains": {
+                "properties": {
+                  "code": {
+                    "const": "EXT-CORE-CHECK-FAILED"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "status": {
+              "const": "failed"
+            }
+          }
+        },
+        "else": {
+          "properties": {
+            "status": {
+              "const": "passed"
+            }
+          }
+        }
+      }
+    }
+  ]
 }
