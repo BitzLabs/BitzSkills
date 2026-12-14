@@ -786,6 +786,63 @@
           }
         }
       }
+    },
+    {
+      "if": {
+        "properties": {
+          "confirmations": {
+            "contains": {
+              "properties": {
+                "kind": {
+                  "const": "check-change"
+                }
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "changeCommands": {
+            "minItems": 1
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "changeCommands": {
+            "maxItems": 0
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "failed"
+          },
+          "ready": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "diagnostics": {
+            "contains": {
+              "properties": {
+                "code": {
+                  "enum": [
+                    "EXT-CONFIRM-INVALID",
+                    "EXT-CONFIRM-MISSING"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
     }
   ],
   "$defs": {

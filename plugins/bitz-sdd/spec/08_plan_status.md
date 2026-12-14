@@ -21,6 +21,7 @@ lint の `PLAN-REGRESSION` と `PLAN-CHECK-CHANGED` を定める（第4段）。
 - 品質計画とレビューの帯が TASK の `x-risk` より低いか、計画が済んでいなければ、`quality` を通さない（§5.2）。
 - `PLAN-REGRESSION` は、`status` が `active` の PLAN だけに出す。完了した PLAN は履歴として扱う（`plan status` では、どの状態の PLAN も評価して表示する）。
 - 着手できる TASK（§8.2）は、`status` が `active` の PLAN だけで求める。ほかの状態の PLAN では空とする。
+- Core の `check` が失敗しているときは、`plan status` と `plan next` の状態を `failed`、終了コードを1とする（2026-12-14。0.9.0 までは `passed` と0だった）。
 
 ## 1. コマンド
 
@@ -36,7 +37,8 @@ bitz-sdd plan next <PLAN-ID> [--workspace <パス>] [--base <リビジョン>] [
    そうでなければ `EXT-PLAN-UNAVAILABLE`（error）を返し、状態 `error`、終了コード3とする。パスは、ファイルがなければ `null`、1つあれば（値を使えない）そのファイル、
    2つ以上あればそれぞれのファイルに1件ずつとする。このときの `diagnostics` は、手順2の lint の診断とこの診断を、01_共通契約 §6.1 の並びとまとめで並べる。
 4. §4〜§6 で段階と条件を評価し、結果を出す。手順2の診断に `EXT-CORE-CHECK-FAILED` があれば、評価できた内容を出したうえで、状態を `failed`、終了コードを1とする（TASK と Core の文書を読めず、
-   評価が欠けているため）。なければ状態は `passed`、終了コードは0とする。通過できない段階、lint のほかの error、`EXT-BASE-UNAVAILABLE` があっても、終了コードを非0にしない。
+   評価が欠けているため）。なければ状態は `passed`、終了コードは0とする。その場合は、通過できない段階、lint のほかの error、`EXT-BASE-UNAVAILABLE` があっても、終了コードを非0にしない
+   （`--base` を解決できないと、Core の `check` も失敗するので、ふつうは `failed` になる。01_共通契約 §9）。
 
 `<PLAN-ID>` の字句が `^PLAN-[0-9]{3,}$` に合わなければ、引数の誤り（終了コード4）とする。
 
@@ -354,7 +356,7 @@ exit の変更は、ここでなく §4.1 で止める。
 PLAN の `status` が `active` の場合に、今の段階の段階の TASK のうち、`status` が `open` で、`relations.requires` の値のうち `^TASK-[0-9]{3,}$` に合う各 ID について、その `id` の Core の TASK の文書が
 ちょうど1つあり `status` が `done` であるものを、`id`、パスの順に並べる。PLAN の `status` が `active` でない場合と、今の段階がない場合は、空とする（エラーにしない）。
 
-`plan next` の結果は、`operation` が `plan-next`、`status`、`plan`、`currentPhase`、`nextTasks[]`、`nextTasksReason`、`waitingTasks[]`、`diagnostics[]` を持つ（`plan-status.schema.json` の `$defs/planNext`）。
+`plan next` の結果は、`operation` が `plan-next`、`status`、`plan`、`currentPhase`、`nextTasks[]`、`nextTasksReason`、`otherTasks[]`、`diagnostics[]` を持つ（`plan-status.schema.json` の `$defs/planNext`）。
 error のときの値は §8.1 と同じとする。
 
 `nextTasksReason` は、`nextTasks` が空の場合の理由とし、次のうち最初に当たるものとする。`nextTasks` が空でなければ `null` とする。
@@ -365,10 +367,11 @@ error のときの値は §8.1 と同じとする。
 | `plan-not-active` | PLAN の `status` が `active` でない |
 | `all-phases-passed` | 今の段階がない |
 | `no-tasks` | 今の段階の TASK（§2.1）が0件である |
-| `tasks-closed` | 今の段階の TASK のすべての `status` が `open` でない |
+| `tasks-done` | 今の段階の TASK のすべての `status` が `done` で、今の段階に `unknown` を加える「段階に結び付けられない TASK」（§2.1）もない |
+| `tasks-closed` | 今の段階の TASK のすべての `status` が `open` でない（取りやめたものか、結び付けられないものがある） |
 | `tasks-waiting` | それ以外（`open` の TASK のすべてが、先行する TASK を待っている） |
 
-`waitingTasks[]` は、今の段階の TASK のうち `nextTasks` にないものと、今の段階に `unknown` を加える「段階に結び付けられない TASK」（§2.1）を、`id`（`id` の文字列がなければパス）、パスの順に並べた
+`otherTasks[]`（着手できる TASK でないもの）は、今の段階の TASK のうち `nextTasks` にないものと、今の段階に `unknown` を加える「段階に結び付けられない TASK」（§2.1）を、`id`、パスの順に並べた
 `{id, path, reason, requires}` とする。`nextTasksReason` が上の初めの3つのどれかなら、空とする。`nextTasks` が空でない場合も並べる。
 
 | `reason` | 条件（上から順に、最初に当たるもの） |
@@ -376,10 +379,16 @@ error のときの値は §8.1 と同じとする。
 | `invalid-extension` | 段階に結び付けられない TASK で、`TASK-EXT-INVALID`（07_plan §5）である |
 | `phase-unknown` | 段階に結び付けられない TASK で、上に当たらない（`x-phase` が PLAN の段階の ID のどれでもない） |
 | `done`、`cancelled` | TASK の `status` がその値である |
-| `requires` | 先行する TASK が終わっていない。`requires` に、`relations.requires` の `^TASK-[0-9]{3,}$` に合う値のうち、その `id` の Core の TASK の文書がちょうど1つあって `status` が `done` である、とはいえないものを、コードポイントの順に、重複なしで入れる |
+| `requires-open` | 先行する TASK が終わっていない。`requires` に、`relations.requires` の `^TASK-[0-9]{3,}$` に合う値のうち、その `id` の Core の TASK の文書がちょうど1つあって `status` が `done` である、とはいえないものを、コードポイントの順に、重複なしで、`{id, status}` として入れる。`status` は、その文書がちょうど1つならその値（`open` か `cancelled`）、そうでなければ `null` |
 
-`requires` は、`reason` が `requires` でなければ空の配列とする。`error` のときは、`nextTasksReason` を `null`、`waitingTasks` を空の配列とする。
-text の形では、理由を文で示す。`tasks-closed` では、段階の条件を `plan status` で見て、`plan pass` の下見へ進めることを示す。
+`requires` は、`reason` が `requires-open` でなければ空の配列とする。`error` のときは、`nextTasksReason` を `null`、`otherTasks` を空の配列とする。
+
+text の形では、理由と、次に行うことを文で示す。
+
+- `core-check-failed`: Core の `check --full` の診断を直す（`--base` を指定していれば、解決できるリビジョンかも確かめる）。
+- `tasks-done`: `plan status` で条件を見て、`plan pass` の下見へ進む。
+- `tasks-closed`: 取りやめた TASK は `x-plan` と `x-phase` を消して段階から外し、結び付けられない TASK は直す（そのままでは `tasks: done` を満たせない）。
+- `requires-open`: 先行する TASK の ID と状態を示す。`cancelled` のものは待っても終わらないので、`relations.requires` を見直すことを示す。
 
 ### 8.3 TASK の表示
 
