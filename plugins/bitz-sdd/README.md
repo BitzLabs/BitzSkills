@@ -4,6 +4,19 @@ BitzSkills 2系の仕様計画と実装を支援する日本語スキルの試�
 計画の入口は `skills/sdd-plan/SKILL.md`、実装の入口は `skills/sdd-implement/SKILL.md`、
 収束の入口は `skills/sdd-converge/SKILL.md`。3工程全体のモデル行動とSkill Gateは未認定。
 
+## 依頼の選び方
+
+| 依頼 | 担当 | どこまで行うか |
+|---|---|---|
+| 実装前に仕様をレビューして | [sdd-plan](skills/sdd-plan/SKILL.md) | 矛盾・抜け・受入条件の検証可能性を理由とともに返す。承認は人が行う |
+| 次のTASKや、進めない理由だけ教えて | [sdd-implement](skills/sdd-implement/SKILL.md) | `plan next` または `plan status` で調べて返す。着手しない |
+| 前回の続きから実装して | sdd-implement | 経過と現在の着手条件を確認し、許可された範囲で実装・検証する |
+| 試験結果を残して | sdd-implement | 既存結果のJOURNALへの転記と、登録試験を実行する `record verify` を区別する。不明なら実行・保存前に確認する |
+| TASKの完了を検討して、段階の通過を下見して | [sdd-converge](skills/sdd-converge/SKILL.md) | 完了条件や確認項目を示す。TASKの状態変更と段階の通過記録はそれぞれ許可と人の判断を要する |
+
+Coreの結果の説明だけなら `bitz-core`、実装前の品質計画なら `quality-plan`、実装後の独立した検分なら `quality-review` を使う。
+進捗照会・記録を分ける `sdd-track` は比較用の候補で、配布する3スキルには含めない。
+
 機能、バグ修正、保守、スパイクの相談を既存仕様に結び付く計画へ整理する。
 計画だけの依頼は会話への提案、文書作成も依頼された場合は必要な草案の保存までを担当する。
 要求の承認、コード実装、テスト実行、外部公開は計画と区別する。

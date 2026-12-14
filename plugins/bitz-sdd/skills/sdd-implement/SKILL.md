@@ -1,17 +1,22 @@
 ---
 name: sdd-implement
-description: Bitzワークスペースの承認済みREQ／TECH・規範文またはopen TASKから、境界内のコードとテストを実装し、Core検査・検証と人手レビューへ渡す。仕様に沿った実装、バグ修正、保守の着手・再開に使う。計画や診断だけ、一般的な編集、総合的な出荷判断には使わない。無許可の要求変更、検査省略、危険な検証の依頼には停止理由を説明する。
+description: Bitzの承認済み仕様やopen TASKに沿って実装を開始・再開し、テストを作成・検証して失敗を修正する。単独の着手確認・進捗照会・JOURNAL追記・検証記録はsdd-trackがあればそちらを優先し、なければここで扱う。計画だけ、完了判定だけ、出荷判断には使わない。
 metadata:
-  version: 0.1.2
-  updated: 2026-12-14
+  version: 0.1.3
+  updated: 2026-12-15
 ---
 
 # 仕様に沿った実装
 
 承認された意味と変更境界を保って実装し、実結果と不足証拠を次工程へ渡す。
 bitz-core 1.0.0の公開CLIを使う。Coreスキルが利用可能ならその操作手順に従い、
-不在でも以下の公開操作で進める。CLI不在なら導入後の再開条件を示して停止する。
+不在でも以下の公開操作で進める。Coreを使う操作でCoreのCLIがなければ、導入後の再開条件を示して停止する。JOURNALの読取り・追記にはCoreは不要である。
 独自の判定器、状態管理、Core内部API、1系のルールを追加しない。
+
+## 照会・記録だけの場合
+
+対象ワークスペース、PLANやTASKのID、許可された操作を確認し、[拡張のCLI](references/extension-cli.md)の「単独の照会と記録」に従う。
+TASKに `x-plan` があっても指定された操作だけを行い、結果と不足を返して終了する。実装の再開を依頼された場合は、次の手順で前提から確認する。
 
 ## 起点・フロー・権限
 
@@ -19,6 +24,8 @@ bitz-core 1.0.0の公開CLIを使う。Coreスキルが利用可能ならその�
    計画・読取り・診断だけの依頼は実装の許可にならない。起点IDや所有者を推測しない。
 2. approvedのREQ／TECH、その規範文、またはopenのTASKを特定する。
    sdd-planの提案は入力資料であり、草案保存やcheck成功を人間の承認へ置き換えない。
+   TASKに `x-plan` があれば、実装の開始・再開のどちらでも、interpretを含むcontextの取得前に必ず[拡張のCLI](references/extension-cli.md)の「着手と再開」に従う。
+   `plan next` の `nextTasks` に対象がなければ、理由を示して止める。
 3. 暫定リスク帯と理由、簡易／完全／スパイクの選択を示す。
    局所的な機能・通常のバグ修正・保守は簡易、公開API・永続データ・セキュリティ・費用・法令・SLO・
    複数モジュールへの影響は完全フロー。不確実性の調査は本番と分離したスパイクを先に計画する。
@@ -28,7 +35,7 @@ bitz-core 1.0.0の公開CLIを使う。Coreスキルが利用可能ならその�
 
 完全フロー、複合ワークスペース、再開、状態変更の条件は[実行の参照](references/execution.md)を読む。
 対象ワークスペースが拡張の文書（`.spec/plans/`、`.spec/journal/`、`.spec/notes/`、`.spec/extensions/bitz-sdd.yaml`）を使うか、TASKに `x-plan` があるか、利用者が求めた場合は、
-[拡張のCLI](references/extension-cli.md)を読み、書込みの前に着手できるTASKかを確かめる。どれでもなければ、この参照は不要である。
+[拡張のCLI](references/extension-cli.md)の「使うかどうか」で必要な操作を確認する。どれでもなければ、この参照は不要である。
 
 ## 停止時の証拠照合
 
@@ -73,16 +80,17 @@ Coreの元status・終了コードと停止根拠に加え、何が未証明で�
 
 1. 実装後の `bitz check <ID> --format json` を実行する。TASK起点は必ずTASKを指定する。
 2. [安全と戻り先](references/safety-and-recovery.md)を読み、到達するテスト対応、登録コマンド、実行環境、
-   実差分と副作用を確認してから `bitz verify <ID> --format json` を実行する。
+   実差分と副作用を確認する。
    実行前argvの公開プレビューはない。必要な安全判断ができなければ実行しない。
-   verifyの記録を使うワークスペースでは、[拡張のCLI](references/extension-cli.md)の「verifyを記録する」に従う。
+   TASK起点でverifyの記録を使える場合だけ、[拡張のCLI](references/extension-cli.md)の「verifyを記録する」に従う。
+   REQ／TECH・規範文起点や記録を使わないTASKでは、元の起点IDで `bitz verify <ID> --format json` を実行する。
 3. 元結果、終了コード、対象ごとの診断・規範文・bindingRefs、実コマンドとテスト結果を照合する。
    非成功なら人手レビュー・完了へ進まず、「停止時の証拠照合」を行う。
 4. 対応する規範文、実テスト結果、最終差分、警告と証明していない事項を人間へ渡す。
    人手レビューが未実施ならTASKはopenのまま、不足証拠として返す。
    verifyの記録かJOURNALを使うワークスペースでは、[拡張のCLI](references/extension-cli.md)の「全体の順序」に従って残す。
-5. 人間が確認し、完了条件を満たしたTASKだけdoneへ変更し、最終 `bitz check <TASK-ID> --format json` を通す。
-   Gitへ記録する操作は既存の許可に従う。許可がなければ記録待ちとして返し、フロー完了としない。
+5. 完了まで依頼された場合は、簡易フローでも同じ証拠を[収束の手順](../sdd-converge/SKILL.md)へ引き継ぐ。
+   完了判定、TASKのdoneへの変更と最終check、段階の通過はそこで扱う。
 
 実装後の検査か検証の失敗で、参照の表の「境界内の実装修正」へ戻るものは、上限までは停止でなく自動の修正とする。
 それ以外のfailed／blocked／error、引数不正、未知の結果形式やstatusは停止する。Core成功をready・出荷・リリース許可へ変換しない。
