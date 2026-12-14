@@ -35,7 +35,8 @@ bitz-sdd plan next <PLAN-ID> [--workspace <パス>] [--base <リビジョン>] [
 3. 対象の PLAN を決める。`<PLAN-ID>` の ID を持つ PLAN ファイル（07_plan §1）がちょうど1つあり、値を使える PLAN（07_plan §2）なら、それを対象にする。
    そうでなければ `EXT-PLAN-UNAVAILABLE`（error）を返し、状態 `error`、終了コード3とする。パスは、ファイルがなければ `null`、1つあれば（値を使えない）そのファイル、
    2つ以上あればそれぞれのファイルに1件ずつとする。このときの `diagnostics` は、手順2の lint の診断とこの診断を、01_共通契約 §6.1 の並びとまとめで並べる。
-4. §4〜§6 で段階と条件を評価し、結果を出す。状態は `passed`、終了コードは0とする。通過できない段階があっても、終了コードを非0にしない。
+4. §4〜§6 で段階と条件を評価し、結果を出す。手順2の診断に `EXT-CORE-CHECK-FAILED` があれば、評価できた内容を出したうえで、状態を `failed`、終了コードを1とする（TASK と Core の文書を読めず、
+   評価が欠けているため）。なければ状態は `passed`、終了コードは0とする。通過できない段階、lint のほかの error、`EXT-BASE-UNAVAILABLE` があっても、終了コードを非0にしない。
 
 `<PLAN-ID>` の字句が `^PLAN-[0-9]{3,}$` に合わなければ、引数の誤り（終了コード4）とする。
 
@@ -325,10 +326,10 @@ exit の変更は、ここでなく §4.1 で止める。
 
 ### 8.1 `plan status`
 
-| フィールド | `passed` のとき | `error` のとき |
+| フィールド | `passed` と `failed` のとき | `error` のとき |
 |---|---|---|
 | `operation` | `plan-status` | 同じ |
-| `status` | `passed` | `error` |
+| `status` | `passed` か `failed`（§1 の4） | `error` |
 | `plan` | `{id, path, status}` | `null` |
 | `currentPhase` | 今の段階の ID。ないときは `null` | `null` |
 | `phases[]` | `phases` の並びの順に、§8.1.1 の形 | 空の配列 |
@@ -353,8 +354,32 @@ exit の変更は、ここでなく §4.1 で止める。
 PLAN の `status` が `active` の場合に、今の段階の段階の TASK のうち、`status` が `open` で、`relations.requires` の値のうち `^TASK-[0-9]{3,}$` に合う各 ID について、その `id` の Core の TASK の文書が
 ちょうど1つあり `status` が `done` であるものを、`id`、パスの順に並べる。PLAN の `status` が `active` でない場合と、今の段階がない場合は、空とする（エラーにしない）。
 
-`plan next` の結果は、`operation` が `plan-next`、`status`、`plan`、`currentPhase`、`nextTasks[]`、`diagnostics[]` を持つ（`plan-status.schema.json` の `$defs/planNext`）。
+`plan next` の結果は、`operation` が `plan-next`、`status`、`plan`、`currentPhase`、`nextTasks[]`、`nextTasksReason`、`waitingTasks[]`、`diagnostics[]` を持つ（`plan-status.schema.json` の `$defs/planNext`）。
 error のときの値は §8.1 と同じとする。
+
+`nextTasksReason` は、`nextTasks` が空の場合の理由とし、次のうち最初に当たるものとする。`nextTasks` が空でなければ `null` とする。
+
+| 値 | 条件 |
+|---|---|
+| `core-check-failed` | `EXT-CORE-CHECK-FAILED` がある |
+| `plan-not-active` | PLAN の `status` が `active` でない |
+| `all-phases-passed` | 今の段階がない |
+| `no-tasks` | 今の段階の TASK（§2.1）が0件である |
+| `tasks-closed` | 今の段階の TASK のすべての `status` が `open` でない |
+| `tasks-waiting` | それ以外（`open` の TASK のすべてが、先行する TASK を待っている） |
+
+`waitingTasks[]` は、今の段階の TASK のうち `nextTasks` にないものと、今の段階に `unknown` を加える「段階に結び付けられない TASK」（§2.1）を、`id`（`id` の文字列がなければパス）、パスの順に並べた
+`{id, path, reason, requires}` とする。`nextTasksReason` が上の初めの3つのどれかなら、空とする。`nextTasks` が空でない場合も並べる。
+
+| `reason` | 条件（上から順に、最初に当たるもの） |
+|---|---|
+| `invalid-extension` | 段階に結び付けられない TASK で、`TASK-EXT-INVALID`（07_plan §5）である |
+| `phase-unknown` | 段階に結び付けられない TASK で、上に当たらない（`x-phase` が PLAN の段階の ID のどれでもない） |
+| `done`、`cancelled` | TASK の `status` がその値である |
+| `requires` | 先行する TASK が終わっていない。`requires` に、`relations.requires` の `^TASK-[0-9]{3,}$` に合う値のうち、その `id` の Core の TASK の文書がちょうど1つあって `status` が `done` である、とはいえないものを、コードポイントの順に、重複なしで入れる |
+
+`requires` は、`reason` が `requires` でなければ空の配列とする。`error` のときは、`nextTasksReason` を `null`、`waitingTasks` を空の配列とする。
+text の形では、理由を文で示す。`tasks-closed` では、段階の条件を `plan status` で見て、`plan pass` の下見へ進めることを示す。
 
 ### 8.3 TASK の表示
 

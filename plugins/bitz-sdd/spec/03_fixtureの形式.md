@@ -123,7 +123,7 @@ tests/bitz-sdd/
   "result": {
     "schemaVersion": "1.0",
     "tool": "bitz-sdd",
-    "toolVersion": "0.9.0",
+    "toolVersion": "0.10.0",
     "operation": "lint",
     "status": "failed",
     "diagnostics": [
@@ -187,10 +187,10 @@ CLI と Core を呼び出さずに、次を確かめる。1件でも当たれば
 
 ### 5.1 独立の計算（`plan_reference.py`）
 
-[08_plan_status.md](08_plan_status.md) の評価（条件の結果、`passable`、`currentPhase`、`nextTasks`、`checkChanges`、`exitChanged`、`PLAN-REGRESSION`、`PLAN-CHECK-CHANGED`）と、[10_plan_pass.md](10_plan_pass.md) §3〜§6 の計算（`status`、`phase`、`ready`、`since`、`exitHistory`、`reviewConditions`、`confirmations`）と、同 §9 で選ぶ TASK を、
+[08_plan_status.md](08_plan_status.md) の評価（条件の結果、`passable`、`status`、`currentPhase`、`nextTasks`、`nextTasksReason`、`waitingTasks`、`checkChanges`、`exitChanged`、`PLAN-REGRESSION`、`PLAN-CHECK-CHANGED`）と、[10_plan_pass.md](10_plan_pass.md) §3〜§6 の計算（`status`、`phase`、`ready`、`since`、`exitHistory`、`reviewConditions`、`confirmations`、`changeCommands`）と、同 §9 で選ぶ TASK を、
 規範から独立に書いた計算とする。期待値の書き誤りを、CLI がなくても見つけるためである。
 
-- `plan pass` では、`lint: clean` の評価に `EXT-CONFIRM-INVALID` を数えない。状態が `error` になる fixture は、計算の対象の外とする。
+- `plan pass` では、`lint: clean` の評価に `EXT-CONFIRM-INVALID` と `EXT-CONFIRM-MISSING` を数えない。状態が `error` になる fixture は、計算の対象の外とする。
 - `bitz_sdd` を import せず、その実装を写さない。規範を改めたら、実装とは別に直す。
 - fixture の作成者が期待値と同じ読み方で書くので、規範の読み違いは見つけられない。それは、独立の検分と、別の担当が書く実装との突き合わせで見つける。
 

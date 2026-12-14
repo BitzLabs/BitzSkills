@@ -19,6 +19,7 @@
     "exitHistory",
     "reviewConditions",
     "confirmations",
+    "changeCommands",
     "diagnostics"
   ],
   "properties": {
@@ -596,6 +597,17 @@
         ]
       }
     },
+    "changeCommands": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
     "diagnostics": {
       "type": "array",
       "items": {
@@ -649,6 +661,9 @@
             }
           },
           "reviewConditions": {
+            "maxItems": 0
+          },
+          "changeCommands": {
             "maxItems": 0
           }
         }
@@ -714,7 +729,10 @@
               "contains": {
                 "properties": {
                   "code": {
-                    "const": "EXT-CONFIRM-INVALID"
+                    "enum": [
+                      "EXT-CONFIRM-INVALID",
+                      "EXT-CONFIRM-MISSING"
+                    ]
                   }
                 }
               }
@@ -757,7 +775,10 @@
               "contains": {
                 "properties": {
                   "code": {
-                    "const": "EXT-CONFIRM-INVALID"
+                    "enum": [
+                      "EXT-CONFIRM-INVALID",
+                      "EXT-CONFIRM-MISSING"
+                    ]
                   }
                 }
               }
