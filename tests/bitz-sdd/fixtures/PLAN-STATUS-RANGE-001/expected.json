@@ -59,7 +59,7 @@
           {
             "kind": "verify",
             "blocking": true,
-            "result": "passed"
+            "result": "stale"
           },
           {
             "kind": "verify",

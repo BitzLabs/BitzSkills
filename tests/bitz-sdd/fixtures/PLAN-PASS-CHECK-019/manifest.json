@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
   "id": "PLAN-PASS-CHECK-019",
-  "description": "始まりと対象のコミットのどちらでも保護されず、途中でだけ保護されていたパスの変更は並べず、設定のファイルだけを並べる",
+  "description": "始まりと対象のコミットのどちらでも保護されず、途中でだけ保護されていた pyproject.toml の変更も、設定のファイルとともに確認の対象にする",
   "covers": [],
   "git": true,
   "core": "real",

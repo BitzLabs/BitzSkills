@@ -632,6 +632,44 @@ class PlanCommand(PlanCase):
         self.assertEqual(phase["conditions"][0]["result"], "passed")
         self.assertEqual(phase["checkChanges"], [{"task": "TASK-001", "path": path}])
 
+    def write_quality_records(self, first: str) -> dict[str, Any]:
+        self.ws.write(record_path(first), json.dumps(observation(first)))
+        base = ".spec/extensions/bitz-quality/TASK-001"
+        self.ws.write(f"{base}/plan.json", json.dumps(quality_plan(("E1", "required"))))
+        evidence = {"evidenceId": "E1", "source": "src/a.py", "sha256": hashlib.sha256(b"1\n").hexdigest(), "subjectCommit": first}
+        review = quality_review([evidence])
+        self.ws.write(f"{base}/review.json", json.dumps(review))
+        return review
+
+    def test_quality_review_requires_a_different_run(self) -> None:
+        self.ws.write(".spec/plans/PLAN-001.md", plan_text("      - quality: {scope: phase}\n"))
+        self.ws.write(".spec/tasks/TASK-001.md", task_text().replace("x-risk: Q1", "x-risk: Q2"))
+        review = self.write_quality_records(self.commit())
+        self.assertEqual(self.results(), ["passed"])
+        review["independence"]["reviewRunId"] = review["independence"]["implementationRunId"]
+        self.ws.write(".spec/extensions/bitz-quality/TASK-001/review.json", json.dumps(review))
+        self.assertEqual(self.results(), ["failed"])
+
+    def test_addresses_change_invalidates_verify_and_quality_evidence(self) -> None:
+        self.ws.write(".spec/plans/PLAN-001.md", plan_text(VERIFY + "      - quality: {scope: phase}\n"))
+        path = ".spec/tasks/TASK-001.md"
+        task = task_text(extra="relations: {addresses: [REQ-001:AC-01, REQ-001:AC-02]}\n").replace("x-risk: Q1", "x-risk: Q2")
+        self.ws.write(path, task)
+        self.write_quality_records(self.commit())
+        for addresses, expected in (
+            ("REQ-001:AC-02, REQ-001:AC-01", "passed"),
+            ("REQ-001:AC-01", "stale"),
+            ("REQ-001:AC-01, REQ-001:AC-03", "stale"),
+            ("REQ-001:AC-01, REQ-001:AC-02, REQ-001:AC-03", "stale"),
+        ):
+            with self.subTest(addresses=addresses):
+                self.ws.write(path, task.replace("REQ-001:AC-01, REQ-001:AC-02", addresses))
+                self.assertEqual(self.results(), [expected, expected])
+        # verify を採り直しても、古い検証対象のままの品質の証拠は使えない。
+        second = self.commit()
+        self.ws.write(record_path(second), json.dumps(observation(second)))
+        self.assertEqual(self.results(), ["passed", "stale"])
+
     def test_evidence_with_strange_sources(self) -> None:
         self.ws.write(".spec/plans/PLAN-001.md", plan_text("      - quality: {scope: phase}\n"))
         self.ws.write(".spec/tasks/TASK-001.md", task_text().replace("x-risk: Q1", "x-risk: Q2"))
