@@ -908,6 +908,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_audit = sub.add_parser("audit", help="契約・ケース・Schema の静的監査を実行する")
     p_audit.add_argument("--evaluation-set-version", default="0.7.10")
 
+    p_compare = sub.add_parser("compare-routing", help="開発用の6・7スキルの説明文と選択結果を比較する")
+    comparison = p_compare.add_mutually_exclusive_group()
+    comparison.add_argument("--prompts", choices=("six", "seven"), help="期待値を含めず比較用の課題を表示する")
+    comparison.add_argument("--answers", help="両案の回答JSONを採点する（- は標準入力）")
+
     p_run = sub.add_parser("run", help="新規台帳を作成して指定スイートを実行する")
     p_run.add_argument("--suite", choices=("routing", "core"), required=True)
     p_run.add_argument("--driver", choices=("codex", "claude", "agy"), required=True)
@@ -971,6 +976,15 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.command == "audit":
             code, payload = cmd_audit(args)
+        elif args.command == "compare-routing":
+            from suites.boundaries import compare_routing
+
+            answers = None
+            if args.answers is not None:
+                raw = sys.stdin.read() if args.answers == "-" else Path(args.answers).read_bytes()
+                answers = strict_json_loads(raw)
+                require(isinstance(answers, dict), "回答は six と seven を持つJSONオブジェクトで指定してください")
+            code, payload = 0, compare_routing(REPO_ROOT, _discover_product_skills(REPO_ROOT), args.prompts, answers)
         elif args.command == "run":
             code, payload = cmd_run(args)
         elif args.command == "resume":

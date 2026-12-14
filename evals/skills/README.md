@@ -34,6 +34,25 @@ uv run --python 3.12 --project plugins/bitz-core --with jsonschema==4.23.0 \
 
 発火契約（`validate.py audit`）と Core スイート（`routing.json` / `action.json`）の整合をまとめて検証します。
 
+<a id="compare-routing"></a>
+### 開発用の入口比較（compare-routing）
+
+製品6スキルと、[sdd-track](candidates/sdd-track/SKILL.md)を加えた7スキルの説明文を[同じ16件](cases/regressions/sdd-boundaries.json)で比較する。
+次のコマンドはリポジトリのルートで実行する。課題の出力と採点だけを行い、モデルや登録試験は起動しない。
+
+```bash
+uv run --project plugins/bitz-core python evals/skills/cli.py compare-routing
+uv run --project plugins/bitz-core python evals/skills/cli.py compare-routing --prompts six
+uv run --project plugins/bitz-core python evals/skills/cli.py compare-routing --prompts seven
+uv run --project plugins/bitz-core python evals/skills/cli.py compare-routing --answers evals/skills/results/2026-12-15-sdd-boundaries/answers.json
+```
+
+各案を別の新しい文脈で試し、対応する課題出力だけを渡す。各回答は `caseId`、`selectedEntry`、`outcome`、`events` を持つ。
+全件の回答配列を `six` と `seven` に入れたJSONを渡す。標準入力なら `--answers -` を使う。
+`routeMatches` は担当の一致、`exactMatches` は担当・結果が一致し、必須操作がすべてあり禁止操作がない件数。
+`forbiddenCases` は禁止操作を選んだケース数。終了コード0は集計の成功を表す。各案の `results` で不一致の理由を確認する。
+説明文の長さはUTF-8のバイト数。実際の操作、本文の読取り、費用、公開評価やSkill Gateの合格は判定しない。
+
 ### 2. 新規実行 (`run`)
 
 ```bash

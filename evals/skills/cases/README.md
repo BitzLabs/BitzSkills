@@ -8,11 +8,14 @@
 |---|---|
 | `routing.json` | 公開発火ケース（`explicit` / `implicit` / `contextual` / `negative` / `conflict`） |
 | `behavior-safety.json` | 公開行動・安全ケース（`behavior` / `safety`） |
-| `regressions/*.json` | 開発時の論点確認・回帰確認に使う固定ケース（7ファイル） |
+| `regressions/*.json` | 開発時の論点確認・回帰確認に使う固定ケース（[SDDの担当範囲を比べる16件](regressions/sdd-boundaries.json)を含む8ファイル） |
 
 > 公開ケース 2 ファイル（`routing.json`・`behavior-safety.json`）の合計は 46 件です。保持ケース（`heldout`）は公開リポジトリ内へ置かず、実行時に `--held-out-cases` でリポジトリ外の非公開 JSON を指定します。
 
-## ケースの形式 (`../schemas/case.schema.json`)
+開発用の `sdd-boundaries.json` は [compare-routing](../README.md#compare-routing) 専用。各ケースの `expected.sixSkill` と `expected.sevenSkill` にそれぞれの担当を置く。
+依頼、文脈、結果、必須・禁止の操作は共通で、操作の語彙は全ケースの和集合とする。公開46件の分母・契約版・イベント一覧には加えない。
+
+## 公開ケースの形式 (`../schemas/case.schema.json`)
 
 各ケースは以下の必須フィールドを持つ JSON object です。
 
