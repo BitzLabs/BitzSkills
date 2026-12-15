@@ -1,5 +1,5 @@
 ---
-id: ADR-098
+id: ADR-099
 title: 全fixtureと確認コマンドをfixtures配下へ統合する
 status: accepted
 relations:
@@ -10,7 +10,7 @@ relations:
     - ADR-094
 ---
 
-# ADR-098 全fixtureと確認コマンドをfixtures配下へ統合する
+# ADR-099 全fixtureと確認コマンドをfixtures配下へ統合する
 
 ## Context
 
@@ -35,6 +35,7 @@ relations:
    ├── run_fixture_tests.py         # 全系統の道具単体試験を一括実行する統一入口
    ├── core/                        # Core 1.0（旧 fixtures/ 直下）
    │   ├── conformance/
+   │   ├── environment/
    │   ├── performance/
    │   ├── comparison/
    │   ├── tests/

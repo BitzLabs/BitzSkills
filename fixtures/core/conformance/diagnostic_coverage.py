@@ -35,6 +35,8 @@ def validate(ledger=None, root=ROOT):
             errors.append(f"根拠文書または理由がありません: {group['id']}")
     # このレビューで解消した不整合について、独立に固定した期待値。
     expected_rows = {
+        "INPUT-IO-DISCOVERY": ("parse", "error", "error", "stop-operation"),
+        "MULTI-IO-DISCOVERY": ("all", "error", "error", "stop-multi-workspace"),
         "CTX-COVERAGE-TEST-MUST": ("context, verify", "error", "blocked", "skip-target"),
         "CTX-COVERAGE-TEST-MUST-IMPLEMENT": ("context", "warning", "passed_with_warnings", "continue"),
         "CTX-COVERAGE-TEST-SHOULD": ("context, verify", "warning", "passed_with_warnings", "continue"),

@@ -21,7 +21,7 @@ fixtures/bitz-sdd/
 
 - 追加するのはデータ（`manifest.json`、`expected.json`、段のファイル）だけとし、fixture や群ごとの Python を足さない（ADR-094 の再編と同じ形）。
 - Core の適合 fixture と意味が同じ処理は、`fixtures/core/conformance/harness.py` の関数（`safe_path`、`git`、`observe`、`compare_state`）を使い、写しを持たない。
-  実装パッケージ（`bitz` / `bitz_sdd`）はインポートせず、スキーマ正本（`plugins/bitz-sdd/schemas/`、`plugins/bitz-quality/schemas/`）だけを参照する（ADR-049・ADR-098）。準備の手順（§2 の段）は、Core の操作の並びと形が違うので、本書の道具が持つ。
+  実装パッケージ（`bitz` / `bitz_sdd`）はインポートせず、スキーマ正本（`plugins/bitz-sdd/schemas/`、`plugins/bitz-quality/schemas/`）だけを参照する（ADR-049・ADR-099）。準備の手順（§2 の段）は、Core の操作の並びと形が違うので、本書の道具が持つ。
 
 - fixture の ID は `^[A-Z][A-Z0-9]*(-[A-Z0-9]+)*-[0-9]{3}$` とし、ディレクトリ名と `manifest.json` の `id` を一致させる。主に確かめる診断コードと連番で名付ける
   （例: `NOTE-SCHEMA-001`、`LINK-BROKEN-002`）。診断のない通過の例は `PASS-001` のように名付ける。

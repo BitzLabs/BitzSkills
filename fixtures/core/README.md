@@ -1,6 +1,6 @@
 # Core 1.0 検証基盤・fixture（`fixtures/core/`）
 
-本ディレクトリは、Bitz Core 1.0（CLI `bitz`）に対する **適合 fixture・参照 harness・監査基盤・性能 fixture・比較タスク** を所有する。Core 本体の実装（`plugins/bitz-core/`）には依存せず、`bitz` をインポートしない（[ADR-049](../../docs/02.設計書/10_決定記録/ADR-049_Coreのソースの配置と試験の構成を確定する.md)・[ADR-098](../../docs/02.設計書/10_決定記録/ADR-098_全fixtureと確認コマンドをfixtures配下へ統合する.md)）。
+本ディレクトリは、Bitz Core 1.0（CLI `bitz`）に対する **適合 fixture・参照 harness・監査基盤・性能 fixture・比較タスク** を所有する。Core 本体の実装（`plugins/bitz-core/`）には依存せず、`bitz` をインポートしない（[ADR-049](../../docs/02.設計書/10_決定記録/ADR-049_Coreのソースの配置と試験の構成を確定する.md)・[ADR-099](../../docs/02.設計書/10_決定記録/ADR-099_全fixtureと確認コマンドをfixtures配下へ統合する.md)）。
 
 検証環境: **CPython 3.12 以上** と Git（2.30 以上）を備えた Linux／macOS（POSIX。実行スクリプトはすべて PEP 723 メタデータ付き）。
 `bitz-sdd` や品質管理スキル評価を含めた全体の案内は [`fixtures/README.md`](../README.md) を参照する。

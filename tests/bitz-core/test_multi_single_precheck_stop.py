@@ -252,7 +252,7 @@ class UnregisteredNearestConfigStopTests(_WithStray):
         self.assert_stopped(result, code, workspace=None, path="tools/x", summary=UNREGISTERED_GIT)
         self.assert_doctor_stop_shape(result, ["core", "git", "catalog"])
         self.assertEqual(result["checks"][2], {"name": "catalog", "status": "blocked"})
-        self.assertEqual(result["core"]["version"], "1.0.0")
+        self.assertEqual(result["core"]["version"], bitz.__version__)
 
     def test_workspace_option_does_not_replace_the_selected_config_check(self):
         for ws in ("web", "platform", "nope"):

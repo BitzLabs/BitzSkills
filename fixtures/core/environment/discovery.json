@@ -1,0 +1,74 @@
+[
+  {
+    "conditionId": "INPUT-IO-DISCOVERY",
+    "repo": "fixtures/core/conformance/multi/MULTI-070-01/repo/apps/web",
+    "argv": [
+      "check",
+      "--full",
+      "--format",
+      "json"
+    ],
+    "denyDirectory": ".spec/requirements",
+    "exitCode": 3,
+    "expected": {
+      "operation": "check",
+      "status": "error",
+      "diagnostics": [
+        {
+          "code": "SPEC-INPUT-READ-001",
+          "severity": "error",
+          "resultStatus": "error",
+          "summary": "仕様文書の一覧を作れません",
+          "source": {
+            "kind": "file",
+            "workspaceId": "web",
+            "path": ".spec/requirements"
+          }
+        }
+      ],
+      "workspace": {
+        "id": "web",
+        "path": "."
+      },
+      "scope": "full",
+      "checkedDocumentCount": 0,
+      "checkedStatementCount": 0
+    }
+  },
+  {
+    "conditionId": "MULTI-IO-DISCOVERY",
+    "repo": "fixtures/core/conformance/multi/MULTI-070-01/repo",
+    "argv": [
+      "check",
+      "--all-workspaces",
+      "--base",
+      "HEAD",
+      "--format",
+      "json"
+    ],
+    "denyDirectory": "apps/web/.spec/requirements",
+    "exitCode": 3,
+    "expected": {
+      "operation": "check",
+      "status": "error",
+      "diagnostics": [
+        {
+          "code": "SPEC-INPUT-READ-001",
+          "severity": "error",
+          "resultStatus": "error",
+          "summary": "仕様文書の一覧を作れません",
+          "source": {
+            "kind": "file",
+            "workspaceId": "web",
+            "path": ".spec/requirements"
+          }
+        }
+      ],
+      "multiWorkspace": {
+        "id": "platform",
+        "path": "."
+      },
+      "workspaces": []
+    }
+  }
+]

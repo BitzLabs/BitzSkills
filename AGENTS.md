@@ -27,7 +27,7 @@ GitHub Release で公開した（ADR-090）。PyPI には登録していない�
 
 ```
 docs/                # 検討資料・設計書・詳細設計・提案資料（規範の正）
-fixtures/            # 全系統の fixture と監査・実行基盤（core / bitz-sdd / quality。ADR-049・ADR-098）
+fixtures/            # 全系統の fixture と監査・実行基盤（core / bitz-sdd / quality。ADR-049・ADR-099）
 fixtures/core/       # Core 1.0 の適合・性能・比較 fixture と参照適合 harness
 fixtures/bitz-sdd/   # bitz-sdd の受入れ fixture と監査・実行道具
 fixtures/quality/    # 品質管理スキル評価の合成ワークスペース fixture

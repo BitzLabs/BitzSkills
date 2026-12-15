@@ -894,7 +894,7 @@ def _run_all_workspaces_members(
     local_stmt_indices: dict[str, dict[str, dict]] = {}
 
     for wid, root, _relpath in workspaces:
-        catalog = document_mod.build_catalog(root, wid, limits=limits, qualify_summary_ids=True)
+        catalog = multirelate.member_catalog(root, wid, limits)
         for e in catalog.entries:
             e.body = None
         per_ws_entries[wid] = catalog.entries
@@ -1057,6 +1057,8 @@ def _run_all_workspaces(parsed: ParsedArgs, cwd: str, env: dict[str, str]) -> tu
     elif pre.ok:
         try:
             return _run_all_workspaces_members(parsed, cwd, env, git, pre, revision, resolved_base, started)
+        except multirelate.CatalogStopped as stop:
+            stop_diags = stop.diagnostics
         except (gitutil.GitChangesError, gitutil.GitReadError):
             # ワークスペースの変更集合、または基準版のカタログ（ルートの設定）をGitから読めない場合は、空の結果として扱わず、全体事前検査で
             # Gitの境界を確定できない場合と同じく`SPEC-MULTI-GIT-001`で止める（ADR-083の決定4）。
@@ -1247,7 +1249,7 @@ def run(parsed: ParsedArgs, cwd: str, env: dict[str, str]) -> tuple[dict, int]:
             catalog = document_mod.build_catalog(
                 loc.root, workspace_id, limits=limits, qualify_summary_ids=multi_active
             )
-            # 仕様文書のファイル数の上限の超過（`INPUT-LIMIT-SPEC-COUNT`）は`stop-operation`なので、その診断だけを返し、
+            # 仕様文書の探索失敗や件数上限の超過は`stop-operation`なので、その診断だけを返し、
             # 関係・パス・基準版との比較などの後続の検査へ進まない（診断レジストリ、安全な入出力・互換性 §4.1）。
             catalog_stopped = catalog.stopped
             if catalog_stopped:
@@ -1594,6 +1596,8 @@ def run(parsed: ParsedArgs, cwd: str, env: dict[str, str]) -> tuple[dict, int]:
                 diagnostics.extend(d.to_dict() for d in extra_diags)
                 diagnostics.extend(d.to_dict() for d in base_diags)
                 diagnostics.extend(d.to_dict() for d in change_set_path_diags)
+        except multirelate.CatalogStopped as stop:
+            diagnostics.extend(d.to_dict() for d in stop.diagnostics)
         except gitutil.GitChangesError:
             del diagnostics[stop_mark:]
             diagnostics.append(
