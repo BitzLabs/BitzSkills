@@ -2616,3 +2616,22 @@ commit `0ed3f9f63fbd38adbe72d7c291b3aa59d54bd29d`に対して`uv run fixtures/ce
 |---|---|
 | 監査 | 1つ目のReport SHA-256は`d07502b670b5ed7ae00d6bd0852d8189e6c83f0e44881c3afdb3456afd2aa5a5`、2つ目は`bded8146acc40d3dc806960c2fbfffc15e3283cada81ce827b6ca380a1267441`（自己試験の項目だけが異なる。ADR-077）。Stepの件数は89／157／230／156／410（重複なしで1042件）、手動の一覧は28件 |
 | 実行環境 | CPython 3.12.3、uv 0.11.28（x86_64-unknown-linux-gnu）、git 2.43.0、Linux x86_64 |
+
+## 2026-12-16 Core 1.1 の書込み操作の初期試験
+
+[書込み操作の仕様](../../../docs/03.詳細設計/03_操作仕様/05_書込み操作.md) と
+[適合fixture仕様](../../../docs/03.詳細設計/00_共通契約/04_適合fixture仕様.md) §1.2 に基づく追加。
+[レビュー記録](../write/README.md) に初期16件の範囲と制限を記載した。既存の Core 1.0 の Step 割当ては変更していない。
+
+`e28dd7325a205c697d59858bb7731b6f77d7cb68` で `uv run fixtures/core/certify_gate_a.py` を実行した。
+Gate A は `Allowed`、エラー0件。独立した2つのクローンで監査と試験基盤の単体試験がそれぞれ終了0となった。
+
+| 項目 | 結果 |
+|---|---|
+| 書込み操作 | `WRITE-001` ～ `WRITE-016` の静的監査に合格。Core 本体の実行は対象外 |
+| 監査レポート | 両クローンで SHA-256 が `4bd64fc8ab5c69f3d2cd41f46c83666246f49df0559378256fc09fbab84bc61b` に一致 |
+| 基盤の単体試験 | `uv run fixtures/core/run_fixture_tests.py` で99件合格 |
+| 実行環境 | CPython 3.12.3、uv 0.11.28、Git 2.43.0、Linux x86_64 |
+
+独立レビューでも同じコミットで Gate A を再実行し、同じ監査レポートの SHA-256 と判定を得た。
+書込み関連の単体試験15件に加え、REQ の下見に TASK を返す場合と、既存の配列要素の引用符を変更する場合に実行器が拒否することを確認した。
