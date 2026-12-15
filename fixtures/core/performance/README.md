@@ -27,8 +27,8 @@ v1はルートからメンバーへの`requires`を持ち、ADR-073の後は`fai
 新しい、または空の出力先へ生成し、表示されたハッシュ値を確認する。
 
 ```text
-python3 fixtures/performance/scripts/generate_fixture.py fixtures/performance/datasets/core-single-v1.json <output>
-python3 fixtures/performance/scripts/generate_fixture.py fixtures/performance/datasets/core-multi-workspace-v2.json <output>
+python3 fixtures/core/performance/scripts/generate_fixture.py fixtures/core/performance/datasets/core-single-v1.json <output>
+python3 fixtures/core/performance/scripts/generate_fixture.py fixtures/core/performance/datasets/core-multi-workspace-v2.json <output>
 ```
 
 木構造のハッシュ値は、相対パスのUnicodeのコードポイント辞書順に並べたファイルに対するSHA-256である。各ファイルのハッシュ値の入力は、UTF-8の
@@ -58,13 +58,13 @@ python3 fixtures/performance/scripts/generate_fixture.py fixtures/performance/da
 測定の前に、基準環境と隔離の機能だけを検査できる。
 
 ```text
-uv run fixtures/performance/run_benchmarks.py probe
+uv run fixtures/core/performance/run_benchmarks.py probe
 ```
 
 コミット済みのクリーンな作業ツリーから全ケースを逐次に測定し、結果のスキーマに適合するJSONを作る。
 
 ```text
-uv run fixtures/performance/run_benchmarks.py run --output /tmp/bitz-performance.json
+uv run fixtures/core/performance/run_benchmarks.py run --output /tmp/bitz-performance.json
 ```
 
 ランナーは、ユーザーのsystemdのルートスライス直下にケースごとの一時ユニットを作り、プライベートネットワークと、cgroup v2の
@@ -72,7 +72,7 @@ uv run fixtures/performance/run_benchmarks.py run --output /tmp/bitz-performance
 
 ## 4. 結果の所有
 
-受け入れたベースラインの結果は`fixtures/performance/baselines/<environment-id>/<core-commit>.json`に置く。データセット、環境の比較キー、測定の規則、受け入れたベースラインを更新する場合は、
+受け入れたベースラインの結果は`fixtures/core/performance/baselines/<environment-id>/<core-commit>.json`に置く。データセット、環境の比較キー、測定の規則、受け入れたベースラインを更新する場合は、
 同じ変更でレビューを受ける。測定結果を黙って書き換えない。
 
 2026-09-28の初回のベースライン（Coreのコミット`4b3d95982e33bf77486068df57faf3111a1c1152`、v1のデータセット）は、
@@ -95,7 +95,7 @@ Nで割った値である。`edgeDensity`は有向の関係の件数Eを N × (N
 CPython 3.12以上と`uv`がある新しいチェックアウトで、次を実行する。
 
 ```text
-uv run fixtures/validate_benchmarks.py
+uv run fixtures/core/validate_benchmarks.py
 ```
 
 このスクリプトは、検証用の依存を固定し、入力のJSONとすべてのスキーマ（結果のスキーマを含む）を検証し、参照と`comparison/`の整合を検査し、
