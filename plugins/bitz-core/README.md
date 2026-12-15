@@ -15,8 +15,8 @@ Core 1.0はPyPIへ登録せず、GitHubのタグとReleaseで配布する（ADR-
 `pip install bitz`や`uv tool install bitz`を実行しない。
 
 ```text
-uv tool install https://github.com/BitzLabs/BitzSkills/releases/download/v1.0.0/bitz-1.0.0-py3-none-any.whl
-uv tool install "git+https://github.com/BitzLabs/BitzSkills@v1.0.0#subdirectory=plugins/bitz-core"
+uv tool install https://github.com/BitzLabs/BitzSkills/releases/download/v1.0.1/bitz-1.0.1-py3-none-any.whl
+uv tool install "git+https://github.com/BitzLabs/BitzSkills@v1.0.1#subdirectory=plugins/bitz-core"
 bitz --version
 ```
 
