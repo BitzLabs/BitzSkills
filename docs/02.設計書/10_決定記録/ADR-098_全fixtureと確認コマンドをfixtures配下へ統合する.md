@@ -1,7 +1,7 @@
 ---
 id: ADR-098
 title: 全fixtureと確認コマンドをfixtures配下へ統合する
-status: proposed
+status: accepted
 relations:
   requires:
     - ADR-033
@@ -79,3 +79,4 @@ relations:
 | Date | Summary | Reference |
 |---|---|---|
 | 2026-12-15 | 起票（`proposed`） | ADR-049・091・094 |
+| 2026-12-16 | 利用者の承認により`accepted`へ変更 | — |
