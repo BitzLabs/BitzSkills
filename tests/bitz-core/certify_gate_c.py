@@ -27,15 +27,15 @@ import uuid
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tests/bitz-core"))
-sys.path.insert(0, str(ROOT / "fixtures"))
+sys.path.insert(0, str(ROOT / "fixtures/core"))
 
 import gate_c
 from conformance.selection import step_ids
 
 CORE = "plugins/bitz-core"
 UNIT_RUNNER = "tests/bitz-core/run_test_files.py"
-REFERENCE_MANIFEST = Path("fixtures/performance/environments/core-1-reference.json")
-BENCHMARK_AUDIT = "fixtures/validate_benchmarks.py"
+REFERENCE_MANIFEST = Path("fixtures/core/performance/environments/core-1-reference.json")
+BENCHMARK_AUDIT = "fixtures/core/validate_benchmarks.py"
 PRIORITY_CLOSURE_AUDIT = "tests/bitz-core/priority_closure.py"
 
 
@@ -219,7 +219,7 @@ def run_evidence(role: str, environment_id: str, python_spec: str) -> tuple[dict
                     return evidence, errors
 
             conformance = run_command(
-                [uv, "run", "--python", python_spec, "fixtures/run_conformance.py",
+                [uv, "run", "--python", python_spec, "fixtures/core/run_conformance.py",
                  "--core", CORE, "--step", "5"],
                 directory, 1200,
             )

@@ -41,26 +41,26 @@ Core実装の観測出力は、期待値の訂正、削除、緩和の根拠に�
 
 1. 追加、期待値の訂正、削除・緩和では、根拠の規範文と変更内容を、該当するfixture群のレビュー記録へ日付付きの節で記録する。
 2. fixtureの変更とCore実装の変更を同じコミットに含めない。
-3. `uv run fixtures/validate_conformance.py`を通し、`uv run fixtures/certify_gate_a.py`でGate Aを再認定して、
+3. `uv run fixtures/core/validate_conformance.py`を通し、`uv run fixtures/core/certify_gate_a.py`でGate Aを再認定して、
    結果を適合fixture検証記録へ残す。
-4. 診断レジストリ（`05_診断レジストリ.md`）の条件や意味が変わる場合は、診断の網羅表（`fixtures/conformance/diagnostic-coverage.json`）を再度レビューして更新する（[ADR-094](../../02.設計書/10_決定記録/ADR-094_適合fixtureの監査基盤を汎用データ駆動へ再編し仕様文書の全文SHA-256固定を簡素化する.md)）。
+4. 診断レジストリ（`05_診断レジストリ.md`）の条件や意味が変わる場合は、診断の網羅表（`fixtures/core/conformance/diagnostic-coverage.json`）を再度レビューして更新する（[ADR-094](../../02.設計書/10_決定記録/ADR-094_適合fixtureの監査基盤を汎用データ駆動へ再編し仕様文書の全文SHA-256固定を簡素化する.md)）。
 5. Gate Bが`Passed`になったStepの完了条件に含まれるfixtureを変更した場合は、そのStepのGate Bを判定し直す。
 
 ## 2. 配置
 
 ```text
-fixtures/conformance/single/<fixture-id>/repo/...
-fixtures/conformance/single/<fixture-id>/changes/...
-fixtures/conformance/single/<fixture-id>/manifest.json
-fixtures/conformance/single/<fixture-id>/expected/<operation>.json
-fixtures/conformance/single/<fixture-id>/expected/<operation>.txt
-fixtures/conformance/single/<fixture-id>/expected/parser-ir.json
-fixtures/conformance/multi/<fixture-id>/repo/...
-fixtures/conformance/multi/<fixture-id>/changes/...
-fixtures/conformance/multi/<fixture-id>/dataset.json
-fixtures/conformance/multi/<fixture-id>/manifest.json
-fixtures/conformance/multi/<fixture-id>/expected/<operation>.json
-fixtures/conformance/manifest.schema.json
+fixtures/core/conformance/single/<fixture-id>/repo/...
+fixtures/core/conformance/single/<fixture-id>/changes/...
+fixtures/core/conformance/single/<fixture-id>/manifest.json
+fixtures/core/conformance/single/<fixture-id>/expected/<operation>.json
+fixtures/core/conformance/single/<fixture-id>/expected/<operation>.txt
+fixtures/core/conformance/single/<fixture-id>/expected/parser-ir.json
+fixtures/core/conformance/multi/<fixture-id>/repo/...
+fixtures/core/conformance/multi/<fixture-id>/changes/...
+fixtures/core/conformance/multi/<fixture-id>/dataset.json
+fixtures/core/conformance/multi/<fixture-id>/manifest.json
+fixtures/core/conformance/multi/<fixture-id>/expected/<operation>.json
+fixtures/core/conformance/manifest.schema.json
 ```
 
 `repo/`は基準版コミットを作る前の入力の木構造とする。`changes/`は`setup.operations[]`の`source`からだけ参照できる
@@ -273,7 +273,7 @@ matrixの各行は同名のfixtureディレクトリを1つ持ち、そのディ
 データセットのマニフェストは、上限を超える1つの次元と、その他の次元を通常規模へ保つベースラインだけを持つ。
 生成器はfixture harness側の参照実装であり、Coreの実装ではない。Step 0Bの既定の検証は、同じデータセットのマニフェストを
 一定比率で縮小した規模の設定で生成器の決定論と次元の計数を照合し、実寸の生成と木構造のハッシュ値の照合は
-独立した`scale`の検証（`uv run fixtures/validate_scale.py`）で行う。
+独立した`scale`の検証（`uv run fixtures/core/validate_scale.py`）で行う。
 
 上限の境界の判定は、`limits`で小さい上限を設定したfixtureで固定する。絶対上限の値は、`limits`を宣言した設定に対する`doctor`の結果で固定する。
 実寸の上限のfixture（`MULTI-020-*`、`MULTI-021-*`、`MULTI-041-*`）と`scale`の検証は、手動で実行する検証とし、`steps.json`のStepに含めない。
@@ -1008,7 +1008,7 @@ TASKを起点にすると、目的`interpret`・`implement`・`verify`のすべ�
 [安全な入出力・互換性 §6](02_安全な入出力・互換性.md#6-正規パス)の字句のパスの規則を、`SINGLE-174`（途中のシンボリックリンク）と別に固定する（ADR-051の追加。ADR-071 Decision 1）。
 パスは、宣言したパスと、ディレクトリの項目名（ファイルシステムが返す名前）をどちらもNFCへ正規化し、セグメントごとにコードポイントの完全一致（大文字と小文字を区別する）で比べる。
 同じディレクトリに、NFCで同じ名前になる項目が複数ある（Linuxでは、NFCの名前とNFDの名前が共存できる）パスは、存在しない扱いにせず拒否し、既存の診断コードの下の専用の文言で示す。
-文言は、ユーザーが承認した値である（ADR-062。[Coreの出力文言のレビュー記録](../../../fixtures/conformance/Coreの出力文言のレビュー記録.md)の2026-11-15の節）。
+文言は、ユーザーが承認した値である（ADR-062。[Coreの出力文言のレビュー記録](../../../fixtures/core/conformance/Coreの出力文言のレビュー記録.md)の2026-11-15の節）。
 
 | 診断コード | 対象 | 文言 |
 |---|---|---|
@@ -1062,7 +1062,7 @@ NFCとNFDの名前、NFCで同じ名前になる2つの兄弟の項目は、`rep
 
 上限の境界の判定は、`bitz.yaml`の`limits`で小さい上限を設定したfixtureで固定し（§3.4）、絶対上限の値は`limits`を宣言した設定に対する`doctor`の結果で固定する
 （[安全な入出力・互換性 §4.1](02_安全な入出力・互換性.md#41-上限の設定)、[ADR-076](../../02.設計書/10_決定記録/ADR-076_上限の値を設定で小さくできるようにし、実寸の上限の検証を手動にする.md)）。
-小さい値を設定したときの`summary`は、§4.1の規則と[Coreの出力文言のレビュー記録](../../../fixtures/conformance/Coreの出力文言のレビュー記録.md)の2026-11-17の承認済みの対応表による（単位を付けた表記は3桁区切りの整数に`バイト`を付けた表記へ置き換え、値を数として持つ文言は形を変えずに値を入れる）。
+小さい値を設定したときの`summary`は、§4.1の規則と[Coreの出力文言のレビュー記録](../../../fixtures/core/conformance/Coreの出力文言のレビュー記録.md)の2026-11-17の承認済みの対応表による（単位を付けた表記は3桁区切りの整数に`バイト`を付けた表記へ置き換え、値を数として持つ文言は形を変えずに値を入れる）。
 引数列のバイト数は、終端のNULや区切りを含めない各文字列のUTF-8のバイト数とその総和で測る（ワークスペース・設定仕様 §6）ので、ちょうどの境界を固定する。フロントマターの大きさは、改行を正規化した後の本文で、区切りの行の間の各行を改行（1バイト）を含めて数え、区切りの行自身は含めない（[文書・フロントマター・状態仕様 §11](../02_仕様文書モデル/02_文書・フロントマター・状態仕様.md#11-yaml制約)）ので、LFの文書とCRLFの文書で、ちょうどの境界を固定する。
 `SINGLE-180-11`・`16`・`181`・`182-*`・`183-01`・`02`・`11`は、既存のfixture（`079-01`・`042`・`055`・`SINGLE-001`・`092`）の設定へ`limits`の行を足した入力で、期待結果は基のfixtureから導く。
 仕様文書のファイル数の超過（`INPUT-LIMIT-SPEC-COUNT`）は`parse`の操作のどれでも`stop-operation`である（[診断レジストリ](05_診断レジストリ.md)）。`SINGLE-180-14`・`15`の結果の形は、同一性を構成した後に`stop-operation`で止まる既存のfixture（`context`は`MULTI-040-08`・`MULTI-036-07`、`verify`は`SINGLE-165-01`）と、明示した起点で止まる`SINGLE-166-02`・`SINGLE-126-01`に倣う。
@@ -1114,7 +1114,7 @@ NFCとNFDの名前、NFCで同じ名前になる2つの兄弟の項目は、`rep
 `SPEC-TASK-BOUNDARY-003`（`warning`。summary「入れ子のワークスペース{path}の配下の変更を、TASK TASK-001の境界の比較から除きました」、`source.path`はルートのディレクトリのワークスペース相対のパス）を返し、
 `SPEC-TASK-BOUNDARY-001`と同じく`path`、`code`の辞書順に並べる。変更が入れ子の入れ子の配下にあるときは最も内側のルートで数え、TASKの`changes`が許可した変更でも入れ子として除いたものは数える。予約したディレクトリの除外には返さない（同 §7）。
 `SINGLE-184-*`は、TASK-001（`changes: [src/]`）を`check TASK-001 --base HEAD`で検査する。作業ツリーの`.spec/bitz.yaml`は、Gitで追跡しているか、未追跡か、無視されているかによらず数え、
-`.spec/bitz.yaml`という名前のディレクトリは数えない（[`check`仕様 §7](../03_操作仕様/02_check.md#7-task境界)。[レビュー記録](../../../fixtures/conformance/reviews/single/入れ子のワークスペースと予約したディレクトリのレビュー記録.md)）。
+`.spec/bitz.yaml`という名前のディレクトリは数えない（[`check`仕様 §7](../03_操作仕様/02_check.md#7-task境界)。[レビュー記録](../../../fixtures/core/conformance/reviews/single/入れ子のワークスペースと予約したディレクトリのレビュー記録.md)）。
 作業ワークスペースの予約したディレクトリ`.spec/journal`と`.spec/plans`の、エントリ自身とその配下の変更も比較の対象から除き、名前が似た別のエントリは除かない（同 §7）。
 `.spec/journal`と`.spec/plans`は、エントリの種別にかかわらず既知のエントリとし、探索せず、中身を読まず、未知のエントリとしても扱わない。シンボリックリンクを未知のエントリとする規則からも、
 `.spec/reports`と同じく、この2つとその中を除く（[ワークスペース・設定仕様 §3](../02_仕様文書モデル/01_ワークスペース・設定仕様.md#3-探索対象)）。
@@ -1741,14 +1741,14 @@ UTF-8でない名前は`setup.materialize`の`toBytes`で作る（§3.1の1.5。
 WSL2では、仮想ディスクを、ゲストから観測できない物理SSDとして推定しない。
 性能fixtureはmatrixへ含めず、回帰検査として独立に運用する。
 
-基準入力は、リポジトリのルートの[`fixtures/performance`](../../../fixtures/performance/README.md)に置く。バージョン管理した
+基準入力は、リポジトリのルートの[`fixtures/core/performance`](../../../fixtures/core/performance/README.md)に置く。バージョン管理した
 データセットのマニフェスト、生成器のバージョン、期待する木構造のハッシュ値の3つが一致した生成した木構造だけを測定へ使用する。単一ワークスペースは
 300 SPEC／1,000規範文／5,000関係、複合ワークスペースは20ワークスペース／1,000 SPEC／20,000関係とする。
 測定するケース、固定したSLO、基準となる環境、観測結果のフィールドは、同じディレクトリのJSONを正とする。基準の比較キーと
 一致しない実行は`not_comparable`であり、性能ゲートの成功または失敗へ数えない。
 
 人間による完了時間、仕様記述時間、レビュー時間、欠陥検出数は、
-[`fixtures/comparison`](../../../fixtures/comparison/README.md)のプロトコル、5件の比較タスク、非公開の正解表で
+[`fixtures/core/comparison`](../../../fixtures/core/comparison/README.md)のプロトコル、5件の比較タスク、非公開の正解表で
 任意に測定できる。この測定はCoreのプロセスの実時間またはメモリの結果へ混ぜず、Core 1.0のGate Cまたは
 リリースの条件にしない。有効な結果を取得するまでは、人の生産性に対する優位性を主張しない
 （[ADR-058](../../02.設計書/10_決定記録/ADR-058_Gate-Cから比較タスクの実測を外す.md)）。

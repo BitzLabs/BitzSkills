@@ -14,7 +14,7 @@ from bitz import check, context, doctor, verify
 from bitz.cliargs import parse_argv
 
 ROOT = Path(__file__).resolve().parents[2]
-CASES = json.loads((ROOT / "fixtures/environment/discovery.json").read_text(encoding="utf-8"))
+CASES = json.loads((ROOT / "fixtures/core/environment/discovery.json").read_text(encoding="utf-8"))
 SINGLE = next(case for case in CASES if case["conditionId"] == "INPUT-IO-DISCOVERY")
 MULTI = next(case for case in CASES if case["conditionId"] == "MULTI-IO-DISCOVERY")
 

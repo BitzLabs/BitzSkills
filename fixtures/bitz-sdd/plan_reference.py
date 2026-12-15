@@ -14,8 +14,8 @@ plugins/bitz-sdd/spec/08_plan_status.md を節の順に書き下し、`plan stat
 `lint: clean` の結果（severity が error の診断の有無）。ほかの lint の規則は、fixture の期待値が受け持つ。`plan pass` が書く中身（10 §8）も計算しない。
 
 実行の例:
-    uv run tests/bitz-sdd/plan_reference.py
-    uv run tests/bitz-sdd/plan_reference.py --only PLAN-STATUS-GATE-001
+    uv run fixtures/bitz-sdd/plan_reference.py
+    uv run fixtures/bitz-sdd/plan_reference.py --only PLAN-STATUS-GATE-001
 """
 
 from __future__ import annotations
@@ -41,7 +41,7 @@ from ruamel.yaml.error import YAMLError
 
 sys.dont_write_bytecode = True
 REPO = Path(__file__).resolve().parents[2]
-for entry in (str(REPO / "tests" / "bitz-sdd"), str(REPO / "fixtures")):
+for entry in (str(REPO / "fixtures" / "bitz-sdd"), str(REPO / "fixtures" / "core")):
     if entry not in sys.path:
         sys.path.append(entry)
 from conformance import harness  # noqa: E402

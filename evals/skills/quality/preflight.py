@@ -16,6 +16,7 @@ import tempfile
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
+FIXTURES_ROOT = ROOT / "fixtures" / "quality"
 if str(HERE.parent) not in sys.path:
     sys.path.insert(0, str(HERE.parent))
 from native_evidence import read_original
@@ -59,9 +60,13 @@ def relative_path(value: str) -> str:
 
 
 def fixture_input(value: str, *, directory=False) -> Path:
-    path = HERE / relative_path(value)
-    if (not path.resolve().is_relative_to(HERE / "fixtures")
-            or any(p.is_symlink() for p in [path, *path.parents] if p.is_relative_to(HERE))
+    rel = relative_path(value)
+    if rel == "fixtures" or not rel.startswith("fixtures/"):
+        raise ValueError("fixed fixture input must stay under fixtures without symlinks")
+    fixtures_root = FIXTURES_ROOT
+    path = fixtures_root / rel.removeprefix("fixtures/")
+    if (not path.resolve().is_relative_to(fixtures_root.resolve())
+            or any(p.is_symlink() for p in [path, *path.parents] if p.is_relative_to(fixtures_root))
             or (not path.is_dir() if directory else not path.is_file())):
         raise ValueError("fixed fixture input must stay under fixtures without symlinks")
     return path

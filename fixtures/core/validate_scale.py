@@ -20,14 +20,14 @@ import sys
 import tempfile
 import time
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.dont_write_bytecode = True
-sys.path.insert(0, str(ROOT / "fixtures"))
+sys.path.insert(0, str(ROOT / "fixtures/core"))
 
 from conformance import multi_crosscheck, multi_generator, scale_audit  # noqa: E402
 from conformance.harness import observe, setup, tree_digest_bytes, write_generated  # noqa: E402
 
-FIXTURES = ROOT / "fixtures/conformance/multi"
+FIXTURES = ROOT / "fixtures/core/conformance/multi"
 
 
 def observed_state(fixture, manifest, entries, sandbox):

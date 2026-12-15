@@ -6,8 +6,8 @@ fixture の期待値は、[01_共通契約.md](01_共通契約.md)、[02_note.md
 ## 1. 置き場
 
 ```text
-tests/bitz-sdd/
-├── fixtures/
+fixtures/bitz-sdd/
+├── cases/
 │   └── <fixture の ID>/
 │       ├── manifest.json
 │       ├── expected.json
@@ -15,12 +15,13 @@ tests/bitz-sdd/
 ├── validate_fixtures.py         # fixture の形と網羅の監査（実装を呼び出さない）
 ├── run_fixtures.py              # fixture を実際の CLI で実行して比べる
 ├── plan_reference.py            # 08_plan_status の評価を、規範から独立に書いた計算（§5.1）
-└── test_fixture_tools.py        # 上の道具の試験（§7）
+└── tests/
+    └── test_fixture_tools.py    # 上の道具の試験（§7）
 ```
 
 - 追加するのはデータ（`manifest.json`、`expected.json`、段のファイル）だけとし、fixture や群ごとの Python を足さない（ADR-094 の再編と同じ形）。
-- Core の適合 fixture と意味が同じ処理は、`fixtures/conformance/harness.py` の関数（`safe_path`、`git`、`observe`、`compare_state`）を使い、写しを持たない。
-  参照の向きは `tests/` から `fixtures/` だけとする（ADR-049）。準備の手順（§2 の段）は、Core の操作の並びと形が違うので、本書の道具が持つ。
+- Core の適合 fixture と意味が同じ処理は、`fixtures/core/conformance/harness.py` の関数（`safe_path`、`git`、`observe`、`compare_state`）を使い、写しを持たない。
+  実装パッケージ（`bitz` / `bitz_sdd`）はインポートせず、スキーマ正本（`plugins/bitz-sdd/schemas/`、`plugins/bitz-quality/schemas/`）だけを参照する（ADR-049・ADR-099）。準備の手順（§2 の段）は、Core の操作の並びと形が違うので、本書の道具が持つ。
 
 - fixture の ID は `^[A-Z][A-Z0-9]*(-[A-Z0-9]+)*-[0-9]{3}$` とし、ディレクトリ名と `manifest.json` の `id` を一致させる。主に確かめる診断コードと連番で名付ける
   （例: `NOTE-SCHEMA-001`、`LINK-BROKEN-002`）。診断のない通過の例は `PASS-001` のように名付ける。
@@ -101,7 +102,7 @@ tests/bitz-sdd/
    `files` がなければ、どのファイルも変わらないことを求める。
 7. 一時ディレクトリを消す。
 
-道具はどれも、依存をファイルの先頭に書き（PEP 723）、`uv run tests/bitz-sdd/run_fixtures.py` の形で起動できるものとする。
+道具はどれも、依存をファイルの先頭に書き（PEP 723）、`uv run fixtures/bitz-sdd/run_fixtures.py` の形で起動できるものとする。
 
 道具の引数:
 

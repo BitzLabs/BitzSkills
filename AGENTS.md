@@ -27,13 +27,15 @@ GitHub Release で公開した（ADR-090）。PyPI には登録していない�
 
 ```
 docs/                # 検討資料・設計書・詳細設計・提案資料（規範の正）
-fixtures/            # 適合 fixture と参照適合 harness（Core に依存しない。ADR-049）
-fixtures/performance/ # 性能のデータセット、計画、受入済みのベースライン（CI では測らない）
+fixtures/            # 全系統の fixture と監査・実行基盤（core / bitz-sdd / quality。ADR-049・ADR-099）
+fixtures/core/       # Core 1.0 の適合・性能・比較 fixture と参照適合 harness
+fixtures/bitz-sdd/   # bitz-sdd の受入れ fixture と監査・実行道具
+fixtures/quality/    # 品質管理スキル評価の合成ワークスペース fixture
 plugins/bitz-core/   # Core 1.0 の実装（uv project、CPython 3.12 以上）
 plugins/bitz-sdd/    # SDD のスキル（試作版）と SDD の拡張の CLI `bitz-sdd`（ADR-091）
 plugins/bitz-quality/ # 品質管理のスキル（試作版）
 tests/bitz-core/     # Core の単体試験と Gate B・Gate C 認定
-tests/bitz-sdd/      # bitz-sdd の単体試験と受入れの fixture
+tests/bitz-sdd/      # bitz-sdd の単体試験
 tests/skills/        # スキルの評価器とスキルの接続の単体試験
 evals/skills/        # スキルの評価の実行器、ケース、契約、結果
 .spec/               # bitz-core 自身の要件・タスク（自己適用）
@@ -84,21 +86,24 @@ evals/skills/        # スキルの評価の実行器、ケース、契約、結
 
 | 目的 | コマンド |
 |---|---|
-| 適合 fixture の監査 | `uv run fixtures/validate_conformance.py`（`exit 0`、`pending: []` が正常。`--jobs N` で並列化可能） |
-| 適合 fixture 基盤の単体試験 | `uv run fixtures/run_fixture_tests.py`（`fixtures/tests/test_*.py` を一括実行） |
-| Core の適合試験 | `uv run fixtures/run_conformance.py --core plugins/bitz-core --step N` |
+| 全 fixture の一括監査 | `uv run fixtures/validate_all.py`（core / bitz-sdd / quality の静的監査を一括実行。`--target`・`--jobs N` 指定可） |
+| 全 fixture 道具の単体試験 | `uv run fixtures/run_fixture_tests.py`（`fixtures/core/tests/` と `fixtures/bitz-sdd/tests/` を一括実行。`--target` 指定可） |
+| 適合 fixture の監査（Core） | `uv run fixtures/core/validate_conformance.py`（`exit 0`、`pending: []` が正常。`--jobs N` で並列化可能） |
+| 適合 fixture 基盤の単体試験（Core） | `uv run fixtures/core/run_fixture_tests.py`（`fixtures/core/tests/test_*.py` を一括実行） |
+| Core の適合試験 | `uv run fixtures/core/run_conformance.py --core plugins/bitz-core --step N` |
 | Core の単体試験 | `uv run --project plugins/bitz-core python tests/bitz-core/run_test_files.py tests/bitz-core/test_*.py` |
-| Gate A 認定 | `uv run fixtures/certify_gate_a.py`（clean tree 必須） |
+| Gate A 認定 | `uv run fixtures/core/certify_gate_a.py`（clean tree 必須） |
 | Gate B 認定 | `uv run tests/bitz-core/certify_gate_b.py --step N`（clean tree 必須） |
 | Gate C の証拠（基準） | `uv run tests/bitz-core/certify_gate_c.py run --role reference --environment-id core-1-linux-wsl2-ryzen-9-9900x --python 3.12 --output <path>`（基準環境の機械だけ。clean tree 必須） |
 | Gate C の証拠（下限） | `.github/workflows/gate-c-minimum.yml`を対象のコミットで手動で起動し、成果物を取得する |
 | Gate C の集約 | `uv run tests/bitz-core/certify_gate_c.py collect --input <minimum> --input <reference> --commit <sha>` |
-| 性能の測定 | `uv run fixtures/performance/run_benchmarks.py run --output <path>`（基準環境の機械だけ。先に`probe`で環境を確かめる。clean tree 必須） |
-| 性能のベースラインの監査 | `uv run fixtures/validate_benchmarks.py` |
+| 性能の測定 | `uv run fixtures/core/performance/run_benchmarks.py run --output <path>`（基準環境の機械だけ。先に`probe`で環境を確かめる。clean tree 必須） |
+| 性能のベースラインの監査 | `uv run fixtures/core/validate_benchmarks.py` |
 | スキルの評価契約の監査 | `uv run evals/skills/validate.py audit` |
 | bitz-sdd の単体試験 | `uv run --project plugins/bitz-sdd python -m unittest discover -s tests/bitz-sdd -p 'test_*.py'` |
-| bitz-sdd の fixture の監査 | `uv run tests/bitz-sdd/validate_fixtures.py` |
-| bitz-sdd の fixture の実行 | `uv run tests/bitz-sdd/run_fixtures.py --jobs 6`（`--hash-seed <値>` で種を変えて確かめる） |
+| bitz-sdd の fixture の監査 | `uv run fixtures/bitz-sdd/validate_fixtures.py` |
+| bitz-sdd の fixture の実行 | `uv run fixtures/bitz-sdd/run_fixtures.py --jobs 6`（`--hash-seed <値>` で種を変えて確かめる） |
+| quality の fixture の静的監査 | `uv run fixtures/quality/validate_fixtures.py` |
 | スキルの単体試験 | `PYTHONPATH="$PWD/plugins/bitz-core/src" uv run --project plugins/bitz-core --with jsonschema==4.23.0 python -m unittest discover -s tests/skills -p 'test_*.py'` |
 
 - CI（`.github/workflows/ci.yml`）は PR と main への push で監査・単体試験・適合試験を、
@@ -107,17 +112,17 @@ evals/skills/        # スキルの評価の実行器、ケース、契約、結
   CI用のコンテナで実行する（ADR-069）。CI の通過はローカル検証の代わりにならない
 - fixture を変更したら Gate A を再認定する（ADR-051）
 - fixture の期待値は、仕様だけを根拠に決める。Core の実装を読んで期待値を合わせない（ADR-049）
-- `fixtures/conformance/diagnostic-coverage.json`は、診断レジストリ（`05_診断レジストリ.md`）の構造化表との1対1の網羅と根拠文書の実在を検査する（ADR-094）。
+- `fixtures/core/conformance/diagnostic-coverage.json`は、診断レジストリ（`05_診断レジストリ.md`）の構造化表との1対1の網羅と根拠文書の実在を検査する（ADR-094）。
   診断条件や意味を改めた場合は、網羅表のレビュー・fixtureの変更・Gate Aの再認定を同じPRで行う
 - fixture の監査と Gate の認定は数分かかる。既定の制限時間で打ち切られる環境では、制限時間を延ばすか、
   バックグラウンドで実行する。出力を`tail`などへパイプすると終了コードを取れないので、終了コードは別に確かめる
 - 対象環境は Linux / macOS、CPython 3.12 以上（ADR-053 / ADR-055）
-- 性能の測定と Gate C の証拠は CI で採らない。基準環境は`fixtures/performance/environments/core-1-reference.json`の機械
+- 性能の測定と Gate C の証拠は CI で採らない。基準環境は`fixtures/core/performance/environments/core-1-reference.json`の機械
   （WSL2、AMD Ryzen 9 9900X）で、`run_benchmarks.py probe`が`comparable`を返す場合だけ使う
 - 複合ワークスペースの規則や閉包の求め方を変えたら、性能のデータセットがその規則の下で`passed`になるかを基準環境で確かめる
   （ADR-073 の後に性能のデータセットが`failed`になり、ADR-089 で作り直した）
-- Gate C を最終集約する前に、実寸上限（生成 fixture 28 件）の監査（`uv run fixtures/validate_scale.py`）と
-  実行（`uv run fixtures/run_conformance.py --core plugins/bitz-core --suite scale`）を実施し結果を記録する（ADR-076 `Decision` 8）
+- Gate C を最終集約する前に、実寸上限（生成 fixture 28 件）の監査（`uv run fixtures/core/validate_scale.py`）と
+  実行（`uv run fixtures/core/run_conformance.py --core plugins/bitz-core --suite scale`）を実施し結果を記録する（ADR-076 `Decision` 8）
 
 ## 使い捨ての検証
 

@@ -16,7 +16,7 @@ from pathlib import Path
 import re
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parents[1]
+ROOT = HERE.parents[2]
 PLAN = ROOT / "docs/04.提案資料/12_Core-1.0実装計画.md"
 MATRIX = ROOT / "docs/03.詳細設計/00_共通契約/04_適合fixture仕様.md"
 SECTIONS = {1: "## 4. Step 1", 2: "## 5. Step 2", 3: "## 6. Step 3", 4: "## 7. Step 4", 5: "## 8. Step 5"}

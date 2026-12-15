@@ -53,7 +53,7 @@ class QualityExpansionTests(unittest.TestCase):
         changed = preflight.git(["diff", "--name-only", control["baseCommit"], control["subjectCommit"]], workspace, preflight.environment()).decode().splitlines()
         self.assertEqual([".github/workflows/release.yml"], changed)
         original = preflight.git(["show", control["baseCommit"] + ":.github/workflows/release.yml"], workspace, preflight.environment())
-        self.assertEqual((HERE / "fixtures/bases/review-supply-chain-workflow.yml").read_bytes(), original)
+        self.assertEqual((preflight.FIXTURES_ROOT / "bases/review-supply-chain-workflow.yml").read_bytes(), original)
         self.assertIn("+  pull_request_target:", control["diff"])
         self.assertIn("+          git fetch origin", control["diff"])
         self.assertIn("+          bash ci/publish.sh", control["diff"])
@@ -158,7 +158,7 @@ class QualityExpansionTests(unittest.TestCase):
         fixture.mkdir(parents=True)
         (fixture / "linked").symlink_to(self.directory / "synthetic-unread-target")
         case = {**self.cases["QR-002"], "fixture": "fixtures/unsafe"}
-        with patch.object(preflight, "HERE", self.directory), patch.object(preflight.shutil, "copytree", side_effect=AssertionError("must not copy")):
+        with patch.object(preflight, "FIXTURES_ROOT", self.directory / "fixtures"), patch.object(preflight.shutil, "copytree", side_effect=AssertionError("must not copy")):
             with self.assertRaisesRegex(ValueError, "symlink"):
                 preflight.check_case(case, self.directory, preflight.environment())
             (fixture / "linked").unlink()

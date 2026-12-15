@@ -1,7 +1,7 @@
 [
   {
     "conditionId": "INPUT-IO-DISCOVERY",
-    "repo": "fixtures/conformance/multi/MULTI-070-01/repo/apps/web",
+    "repo": "fixtures/core/conformance/multi/MULTI-070-01/repo/apps/web",
     "argv": [
       "check",
       "--full",
@@ -37,7 +37,7 @@
   },
   {
     "conditionId": "MULTI-IO-DISCOVERY",
-    "repo": "fixtures/conformance/multi/MULTI-070-01/repo",
+    "repo": "fixtures/core/conformance/multi/MULTI-070-01/repo",
     "argv": [
       "check",
       "--all-workspaces",
