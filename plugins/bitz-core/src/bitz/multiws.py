@@ -20,6 +20,7 @@ import unicodedata
 from dataclasses import dataclass, field
 
 from . import config as config_mod
+from . import discovery
 from . import gitutil
 from . import lex
 from . import limits as limits_mod
@@ -46,7 +47,7 @@ _PRIORITY = {
 
 ROOT_CONFIG_PATH = config_mod.CONFIG_PATH  # ".spec/bitz.yaml"
 
-_SPEC_KIND_DIRS = ("requirements", "technical", "decisions", "tasks")
+_SPEC_KIND_DIRS = discovery.KIND_DIRS
 
 #: メンバー数の絶対上限（複合ワークスペース仕様 §10）。実効の上限は`multiWorkspace.maxMembers`で決め、`limits`では扱わない。
 MEMBER_COUNT_HARD_LIMIT = 100
@@ -893,18 +894,13 @@ def _config_in_excluded_area(config_path: str, exclude_parts: list[tuple[str, ..
 
 def _iter_spec_md_files(workspace_root: str):
     spec_dir = os.path.join(workspace_root, ".spec")
+    directories: set[str] = set()
+    discovery.top_level(spec_dir, directories=directories)
     for kind_dir in _SPEC_KIND_DIRS:
-        base = os.path.join(spec_dir, kind_dir)
-        if os.path.islink(base) or not os.path.isdir(base):
-            continue
-        for dirpath, dirnames, filenames in os.walk(base, followlinks=False):
-            dirnames[:] = sorted(d for d in dirnames if not os.path.islink(os.path.join(dirpath, d)))
-            for name in sorted(filenames):
-                full = os.path.join(dirpath, name)
-                if os.path.islink(full):
-                    continue
-                if name.endswith(".md"):
-                    yield full
+        if kind_dir in directories:
+            for path, is_md in discovery.walk(spec_dir, kind_dir):
+                if is_md:
+                    yield os.path.join(workspace_root, path)
 
 
 def _extract_frontmatter_dict(text: str) -> dict:
@@ -1052,8 +1048,8 @@ def _check_resource_limits(
         return _limit_diag(root_id, "memberCount", member_limit, member_count)
 
     counter = _SnapshotCounter(root_id, limits, skip_dimensions)
-    workspaces = [(root, root_config)] + [(rec.root, rec.config) for rec in members]
-    for wroot, wconfig in workspaces:
+    workspaces = [(root_id, root, root_config)] + [(rec.id, rec.root, rec.config) for rec in members]
+    for wid, wroot, wconfig in workspaces:
         cfg_path = os.path.join(wroot, ".spec", "bitz.yaml")
         try:
             cfg_size: int | None = os.path.getsize(cfg_path)
@@ -1063,24 +1059,27 @@ def _check_resource_limits(
         if diag is not None:
             return diag
 
-        for md_path in _iter_spec_md_files(wroot):
-            try:
-                size = os.path.getsize(md_path)
-            except OSError:
-                continue
-            diag = counter.add_spec_file(size)
-            if diag is not None:
-                return diag
+        try:
+            for md_path in _iter_spec_md_files(wroot):
+                try:
+                    size = os.path.getsize(md_path)
+                except OSError:
+                    continue
+                diag = counter.add_spec_file(size)
+                if diag is not None:
+                    return diag
 
-            try:
-                with open(md_path, "rb") as f:
-                    raw = f.read()
-            except OSError:
-                continue
-            diag = counter.add_spec_text(raw)
-            del raw
-            if diag is not None:
-                return diag
+                try:
+                    with open(md_path, "rb") as f:
+                        raw = f.read()
+                except OSError:
+                    continue
+                diag = counter.add_spec_text(raw)
+                del raw
+                if diag is not None:
+                    return diag
+        except discovery.DiscoveryError as exc:
+            return exc.diagnostic(wid)
 
     return counter.finish()
 

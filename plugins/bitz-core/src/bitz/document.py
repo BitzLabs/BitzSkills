@@ -17,7 +17,8 @@ from dataclasses import dataclass, field
 
 from . import frontmatter as fm_mod
 from . import limits as limits_mod
-from . import messages
+from . import discovery, lex, messages
+from .discovery import top_level as _discover_top_level
 from .config import Diagnostic
 from .earsai import ir as ir_mod
 from .earsai.parser import parse_document
@@ -27,12 +28,7 @@ from .yamlsafe import YamlForbiddenError, YamlSyntaxError, parse_yaml_subset
 # ファイル単位の上限（仕様文書の大きさ、フロントマターの大きさ、1文書の規範文の数、1文書の配列の項目の数）と仕様文書のファイル数は、
 # 呼び出し側が渡す:class:`bitz.limits.Limits`で決める（安全な入出力・互換性 §4・§4.1、ADR-076）。省略したときは絶対上限を使う。
 
-DOC_KIND_DIR = {"REQ": "requirements", "TECH": "technical", "ADR": "decisions", "TASK": "tasks"}
-DIR_TO_KIND = {v: k for k, v in DOC_KIND_DIR.items()}
-#: `.spec/`直下の、エントリの種別にかかわらず既知とし、探索せず、中身を読まないエントリ（ワークスペース・設定仕様 §3）。
-#: `reports`は結果の保存先、`journal`と`plans`は経過の記録と計画の置き場として予約したもの（ADR-074）。
-RESERVED_TOP_ENTRIES = frozenset({"reports", "journal", "plans"})
-KNOWN_TOP_ENTRIES = {"bitz.yaml", "requirements", "technical", "decisions", "tasks"} | RESERVED_TOP_ENTRIES
+DIR_TO_KIND = {v: k for k, v in lex.DOC_KIND_DIR.items()}
 
 REQUIRED_REQ_SECTIONS = ("Intent", "Acceptance Criteria", "Verification")
 ALLOWED_STATEMENT_SECTIONS = {
@@ -126,74 +122,8 @@ class CatalogResult:
     diagnostics: list[Diagnostic] = field(default_factory=list)
     checked_document_count: int = 0
     checked_statement_count: int = 0
-    #: 仕様文書のファイル数の上限を超えて操作を止めたか（`INPUT-LIMIT-SPEC-COUNT`、`stop-operation`）。
+    #: 探索の失敗またはファイル数の上限超過で操作を止めたか。
     stopped: bool = False
-
-
-def _discover_top_level(spec_dir: str) -> list[str]:
-    """`.spec/`直下の未知のエントリ名を返す（予約した`reports`・`journal`・`plans`は種別を問わず既知、探索しない）。
-
-    シンボリックリンク（ファイル・ディレクトリとも）は予約したエントリ以外なら、名前が既知の種別と一致していても
-    常に未知のエントリとする（ワークスペース・設定仕様 §1-5「シンボリックリンクをたどって、ワークスペースの外の
-    仕様文書を読み込まない」）。たどらない・読まない。
-    """
-
-    unknown: list[str] = []
-    try:
-        entries = sorted(os.listdir(spec_dir))
-    except OSError:
-        return []
-    for name in entries:
-        if name in RESERVED_TOP_ENTRIES:
-            continue
-        full = os.path.join(spec_dir, name)
-        if os.path.islink(full):
-            unknown.append(name)
-            continue
-        if name not in KNOWN_TOP_ENTRIES:
-            unknown.append(name)
-    return unknown
-
-
-def _discover_files(spec_dir: str, kind: str) -> tuple[list[str], list[str]]:
-    """種別ディレクトリの配下を自前でたどり、``(md_paths, unknown_paths)``を返す。
-
-    `os.walk`の既定の分類（`entry.is_dir()`はシンボリックリンクを追跡する）に頼らず、
-    エントリごとに`os.path.islink`を判定してシンボリックリンクをたどらない（ワークスペース・設定仕様 §1-5）。
-    `.md`以外のファイル（隠しファイル・一時ファイルを含む）とシンボリックリンクはすべて未知のエントリとして返す
-    （ワークスペース・設定仕様 §3）。
-    """
-
-    sub_name = DOC_KIND_DIR[kind]
-    sub = os.path.join(spec_dir, sub_name)
-    md_rel: list[str] = []
-    unknown_rel: list[str] = []
-    if os.path.islink(sub) or not os.path.isdir(sub):
-        return [], []
-
-    def _walk(dir_abs: str, dir_rel: str) -> None:
-        try:
-            names = sorted(os.listdir(dir_abs))
-        except OSError:
-            return
-        for name in names:
-            full = os.path.join(dir_abs, name)
-            rel = f"{dir_rel}/{name}" if dir_rel else name
-            if os.path.islink(full):
-                unknown_rel.append(rel)
-                continue
-            if os.path.isdir(full):
-                _walk(full, rel)
-            elif os.path.isfile(full):
-                if name.endswith(".md"):
-                    md_rel.append(rel)
-                else:
-                    unknown_rel.append(rel)
-
-    _walk(sub, "")
-    md_paths = sorted(f".spec/{sub_name}/{rel}" for rel in md_rel)
-    unknown_paths = sorted(f".spec/{sub_name}/{rel}" for rel in unknown_rel)
-    return md_paths, unknown_paths
 
 
 def _read_bytes(abs_path: str) -> tuple[bytes | None, bool]:
@@ -581,17 +511,21 @@ def build_catalog(
     spec_file_count_limit = limits.specFileCount
     result = CatalogResult()
     spec_dir = os.path.join(workspace_root, ".spec")
-    if not os.path.isdir(spec_dir):
-        return result
-
-    unknown_top = _discover_top_level(spec_dir)
-
-    kind_files: dict[str, list[str]] = {}
+    kind_files: dict[str, list[str]] = {kind: [] for kind in lex.DOC_KIND_DIR}
     unknown_in_kinds: list[str] = []
-    for kind in ("REQ", "TECH", "ADR", "TASK"):
-        md_paths, unknown_paths = _discover_files(spec_dir, kind)
-        kind_files[kind] = md_paths
-        unknown_in_kinds.extend(unknown_paths)
+    directories: set[str] = set()
+    try:
+        unknown_top = _discover_top_level(spec_dir, directories=directories)
+        for kind, directory in lex.DOC_KIND_DIR.items():
+            if directory in directories:
+                for path, is_md in discovery.walk(spec_dir, directory):
+                    if is_md:
+                        kind_files[kind].append(path)
+                    else:
+                        unknown_in_kinds.append(path)
+                kind_files[kind].sort()
+    except discovery.DiscoveryError as exc:
+        return CatalogResult(stopped=True, diagnostics=[exc.diagnostic(workspace_id)])
 
     # --- 仕様文書のファイル数の上限（安全な入出力 §4、`INPUT-LIMIT-SPEC-COUNT`）。`stop-operation`のため
     # 文書を1件も読まず、他の診断（未知のエントリを含む）も返さず操作を止める。

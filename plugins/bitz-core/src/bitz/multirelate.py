@@ -660,6 +660,21 @@ def coverage_diagnostics(
     return diags
 
 
+class CatalogStopped(Exception):
+    """全体事前検査の後でメンバーの一覧を作れなくなった場合の停止（ADR-098）。"""
+
+    def __init__(self, diagnostics: list[Diagnostic]):
+        super().__init__("メンバーの仕様文書の一覧を確定できません")
+        self.diagnostics = diagnostics
+
+
+def member_catalog(root: str, wid: str, limits: limits_mod.Limits) -> document_mod.CatalogResult:
+    catalog = document_mod.build_catalog(root, wid, limits=limits, qualify_summary_ids=True)
+    if catalog.stopped:
+        raise CatalogStopped(catalog.diagnostics)
+    return catalog
+
+
 def build_multi_context(
     active_ws_id: str,
     active_entries: list[DocEntry],
@@ -710,7 +725,7 @@ def build_multi_context(
         known_ws_ids.add(wid)
         if wid == active_ws_id:
             continue
-        catalog = document_mod.build_catalog(root, wid, limits=limits, qualify_summary_ids=True)
+        catalog = member_catalog(root, wid, limits)
         if not keep_body:
             for e in catalog.entries:
                 e.body = None
