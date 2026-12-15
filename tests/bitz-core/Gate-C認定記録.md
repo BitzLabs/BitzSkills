@@ -231,3 +231,37 @@ Gate Cの2環境の証拠を採り直した。対象は`main`のコミット`d13
 529037e46b0503c139531e1c661e202bdc37a6c17bc71f7f0dfd4dc7a0b7b0fc  bitz-1.0.0-py3-none-any.whl
 8aa5690bdeaa6a7a1bd84775c1635759e92221830632e8823734e2bc755920a4  bitz-1.0.0.tar.gz
 ```
+
+## 2026-12-16　Core 1.0.1 の公開判定（ADR-090・098）
+
+[公開タグ v1.0.1](https://github.com/BitzLabs/BitzSkills/releases/tag/v1.0.1) の対象は
+`main` の `0c134f3591162d585025d3a2b5a807008169396d`（[PR #500](https://github.com/BitzLabs/BitzSkills/pull/500)）。
+[CI](https://github.com/BitzLabs/BitzSkills/actions/runs/49615597838) は成功した。
+同じコミットを環境ごとに新しくチェックアウトし、実行前後に変更がないことを確認した。
+
+| 項目 | 下限環境 | 基準環境 |
+|---|---|---|
+| 採取元 | [手動実行 49615602934](https://github.com/BitzLabs/BitzSkills/actions/runs/49615602934)、成果物 16916941202 | `core-1-linux-wsl2-ryzen-9-9900x`、`probe` は `comparable` |
+| CPython | 3.12.3 | 3.12.3 |
+| 適合試験 | 1042件合格 | 1042件合格 |
+| Core 単体試験 | 1703件合格 | 1703件合格 |
+| 証拠 JSON の SHA-256 | `26dd5515f47eca0a0a99b199893e0707cbf06c7daa7107a1bb87e930d8d76c06` | `68cd49e555c40e158b026e7d195c2693d50dcfcda0a8ff7a91252fe8465eeeac` |
+
+`certify_gate_c.py collect` と独立した再集約で `gateC: Passed` を確認した。
+両環境の適合結果の SHA-256 は `bdcf66cbb01bd2a0bb9a97d4a7cd4877d3eb341f90cd39968519810110b01fc4` で一致した。
+基盤、受入済み性能ベースラインの監査、P0・P1 の11件の閉包はすべて `Passed`。未完了とエラーは0件。
+
+実寸上限は公開対象と同一のツリー `b51cc57cd7a7c6d9a683b2ddaaff44af5491e275` で確認した。
+初回の監査は一時リポジトリの後片付けで3件が失敗した。実寸確認用の Git に限り `gc.autoDetach=false` として
+`uv run fixtures/core/validate_scale.py` を再実行し、28件ともエラーなし。
+`uv run fixtures/core/run_conformance.py --core plugins/bitz-core --step 5 --suite scale` も28件すべて通過した。
+
+タグのクリーンなチェックアウトから作った公開物は事前ビルドと同じ SHA-256 だった。
+公開後に3ファイルを再取得し、`sha256sum -c SHA256SUMS` で照合した。
+新しい仮想環境に公開版の wheel を導入し、最小設定の Git リポジトリで `bitz --version` は `bitz 1.0.1`、
+`bitz doctor` は `passed`（診断0件）を確認した。
+
+```text
+85035798ce48e177f58d3d59a881f35061c6b808d17224b6061fe3044431a02f  bitz-1.0.1-py3-none-any.whl
+c60b232fe69821e30cb25dd37f6200ec95630c34101b8debb448691f95bf2523  bitz-1.0.1.tar.gz
+```
