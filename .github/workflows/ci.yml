@@ -55,7 +55,9 @@ jobs:
           version: "0.11.28"
           python-version: "3.12"
       - name: validate_conformance.py
-        run: uv run fixtures/validate_conformance.py > "$RUNNER_TEMP/audit.json"
+        run: uv run fixtures/core/validate_conformance.py > "$RUNNER_TEMP/audit.json"
+      - name: quality fixture の静的監査
+        run: uv run fixtures/quality/validate_fixtures.py
 
   unit:
     name: Coreの単体試験
@@ -87,11 +89,11 @@ jobs:
       - name: bitz-sddの単体試験
         run: uv run --project plugins/bitz-sdd python -m unittest discover -s tests/bitz-sdd -p 'test_*.py'
       - name: validate_fixtures.py
-        run: uv run tests/bitz-sdd/validate_fixtures.py
+        run: uv run fixtures/bitz-sdd/validate_fixtures.py
       - name: run_fixtures.py
-        run: uv run tests/bitz-sdd/run_fixtures.py --jobs 4
+        run: uv run fixtures/bitz-sdd/run_fixtures.py --jobs 4
       - name: run_fixtures.py（PYTHONHASHSEEDを変える）
-        run: uv run tests/bitz-sdd/run_fixtures.py --jobs 4 --hash-seed 12345
+        run: uv run fixtures/bitz-sdd/run_fixtures.py --jobs 4 --hash-seed 12345
 
   plan:
     name: 適合試験の分割計画
@@ -106,10 +108,10 @@ jobs:
         env:
           EVENT_NAME: ${{ github.event_name }}
         run: |
-          step=$(python3 -c 'import json; print(max(s["step"] for s in json.load(open("fixtures/conformance/steps.json"))["steps"]))')
+          step=$(python3 -c 'import json; print(max(s["step"] for s in json.load(open("fixtures/core/conformance/steps.json"))["steps"]))')
           replicas=2
           if [ "$EVENT_NAME" = pull_request ]; then replicas=1; fi
-          python3 fixtures/plan_conformance.py --step "$step" --shards 5 --replicas "$replicas" \
+          python3 fixtures/core/plan_conformance.py --step "$step" --shards 5 --replicas "$replicas" \
             --github-output "$GITHUB_OUTPUT" --github-summary "$GITHUB_STEP_SUMMARY"
 
   conformance-shards:
@@ -227,4 +229,4 @@ jobs:
           version: "0.11.28"
           python-version: "3.12"
       - name: certify_gate_a.py
-        run: uv run fixtures/certify_gate_a.py
+        run: uv run fixtures/core/certify_gate_a.py

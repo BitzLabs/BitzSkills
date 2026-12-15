@@ -6,12 +6,12 @@
 """bitz-sdd の受入れの fixture を、実際の CLI で実行して期待値と比べる。
 
 契約は plugins/bitz-sdd/spec/03_fixtureの形式.md §3 と §4 による。パスの検査、準備の Git、書き換えの観測は、Core の適合 fixture と
-同じ関数（fixtures/conformance/harness.py）を使う（同 §1）。段の操作の手順は Core と形が違うので、ここで持つ。
+同じ関数（fixtures/core/conformance/harness.py）を使う（同 §1）。段の操作の手順は Core と形が違うので、ここで持つ。
 
 実行の例:
-    uv run tests/bitz-sdd/run_fixtures.py --jobs 6
-    uv run tests/bitz-sdd/run_fixtures.py --only PASS-001
-    uv run tests/bitz-sdd/run_fixtures.py --core-status
+    uv run fixtures/bitz-sdd/run_fixtures.py --jobs 6
+    uv run fixtures/bitz-sdd/run_fixtures.py --only PASS-001
+    uv run fixtures/bitz-sdd/run_fixtures.py --core-status
 
 --core-status は CLI を起動しない補助の確認である。lint、plan status、plan next、plan pass の fixture では、最後の作業ツリーで、Core の
 `check --full --format json`（args の --base があれば同じ --base を加える）だけを実行し、Core の status を一覧にする。
@@ -36,11 +36,11 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 REPO = Path(__file__).resolve().parents[2]
-if str(REPO / "fixtures") not in sys.path:
-    sys.path.append(str(REPO / "fixtures"))
+if str(REPO / "fixtures" / "core") not in sys.path:
+    sys.path.append(str(REPO / "fixtures" / "core"))
 from conformance import harness  # noqa: E402
 
-FIXTURES = REPO / "tests" / "bitz-sdd" / "fixtures"
+FIXTURES = REPO / "fixtures" / "bitz-sdd" / "cases"
 SCHEMAS = REPO / "plugins" / "bitz-sdd" / "schemas"
 RECORD_SCHEMA = REPO / "plugins" / "bitz-quality" / "schemas" / "core-observation.schema.json"
 DEFAULT_CLI = f"uv run --project {REPO / 'plugins' / 'bitz-sdd'} bitz-sdd"

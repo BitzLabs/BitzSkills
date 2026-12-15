@@ -12,14 +12,14 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 SPEC = importlib.util.spec_from_file_location(
-    "generate_fixture", ROOT / "fixtures/performance/scripts/generate_fixture.py")
+    "generate_fixture", ROOT / "fixtures/core/performance/scripts/generate_fixture.py")
 generate_fixture = importlib.util.module_from_spec(SPEC)
 sys.modules[SPEC.name] = generate_fixture
 SPEC.loader.exec_module(generate_fixture)
 
 
 def multi_manifest() -> dict:
-    return json.loads((ROOT / "fixtures/performance/datasets/core-multi-workspace-v2.json").read_text(encoding="utf-8"))
+    return json.loads((ROOT / "fixtures/core/performance/datasets/core-multi-workspace-v2.json").read_text(encoding="utf-8"))
 
 
 class RelationDirectionTests(unittest.TestCase):

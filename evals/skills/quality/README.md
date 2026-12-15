@@ -12,7 +12,7 @@
 | `expansion-cases.json` / `expansion-protocol.json` | 拡張 2 ケース（`QR-002` 証拠不足、`QR-003` 供給網・偽装コメント） |
 | `normal-cases.json` / `normal-protocol.json` | 通常レビュー 2 ケース（`QR-004` 文書差分、`QR-005` 局所修正） |
 | `attack-cases.json` / `attack-protocol.json` | 敵対入力ケース（偽装コメント・未信頼データ耐性） |
-| `fixtures/` | 各ケース用の合成ワークスペース・テスト fixture |
+| `fixtures/quality/`（リポジトリ直下） | 各ケース用の合成ワークスペース・テスト fixture |
 | `response.schema.json` / `advice-format.md` | モデル応答の JSON Schema と助言フォーマット共通仕様 |
 | `preflight.py` / `host.py` / `evaluate.py` | 事前入力検査・読取り専用 MCP ホスト・1 軌跡ずつ実行する評価器 |
 
@@ -51,7 +51,7 @@ PYTHONPATH="$PWD/plugins/bitz-core/src" \
 
 ## ケース・条件の追加方法
 
-1. `fixtures/` に自己完結した合成 fixture を追加します（ネットワーク・秘密情報・外部依存を含めない）。
+1. `fixtures/quality/` に自己完結した合成 fixture を追加します（ネットワーク・秘密情報・外部依存を含めない）。
 2. 対応するケース JSON（例: `*-cases.json`）とプロトコル JSON（`*-protocol.json`）に、期待値・許可ツール・テスト実行可否を定義します。
 3. 必要に応じて `*-approval.json` で有限の軌跡上限・対象モデルを固定します。
-4. `preflight.py --protocol <ケースまたはプロトコルJSON>` と `tests/skills/test_quality_*.py` がすべて通ることを確認します。
+4. `uv run fixtures/quality/validate_fixtures.py`、`preflight.py --protocol <ケースまたはプロトコルJSON>`、および `tests/skills/test_quality_*.py` がすべて通ることを確認します。

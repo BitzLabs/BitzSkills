@@ -8,7 +8,7 @@
 仕様文書のリンク・公開JSON例・EBNF・matrix・診断レジストリ網羅・target vectors・
 全1,070件の適合fixture（汎用データ駆動監査＋独立オラクル）・実行ビット・性能/比較監査・
 step割当てを一貫して検査し、全項目が通過した場合は終了コード0を返す。
-単体試験は `fixtures/run_fixture_tests.py` に分離している。
+単体試験は `fixtures/core/run_fixture_tests.py` に分離している。
 """
 import argparse
 import json
@@ -33,10 +33,10 @@ from conformance.schemas import CONTRACT as CONTRACT_SCHEMAS, schema_path
 from conformance.step_assignment import validate as validate_step_assignment
 from conformance.target_vectors import validate as validate_target_vectors
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 DETAIL = ROOT / "docs/03.詳細設計"
 COMMON = DETAIL / "00_共通契約"
-FIXTURES = ROOT / "fixtures/conformance"
+FIXTURES = ROOT / "fixtures/core/conformance"
 
 
 def blocks(path, language):
@@ -225,7 +225,7 @@ def registry():
 
 def benchmarks():
     perf = subprocess.run(
-        [sys.executable, str(ROOT / "fixtures/validate_benchmarks.py")],
+        [sys.executable, str(ROOT / "fixtures/core/validate_benchmarks.py")],
         capture_output=True,
         text=True,
         timeout=120,

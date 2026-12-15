@@ -8,14 +8,14 @@
 
 | 目的 | コマンド |
 |---|---|
-| 形と網羅の監査（CLI と Core を呼ばない） | `uv run tests/bitz-sdd/validate_fixtures.py` |
-| CLI で実行して比べる（実行の前後で、作業ツリー、Git の状態とインデックス、`HOME` が、期待する変更（`files`。03 §4.1）のほかに変わらないことも確かめる） | `uv run tests/bitz-sdd/run_fixtures.py --jobs 6` |
-| `PYTHONHASHSEED` を変えて比べる | `uv run tests/bitz-sdd/run_fixtures.py --jobs 6 --hash-seed 12345` |
-| 各 fixture の Core の `check --full` か `verify` の状態を確かめる | `uv run tests/bitz-sdd/run_fixtures.py --core-status --jobs 6` |
-| PLAN の評価の期待値を、独立の計算と突き合わせる（監査にも含む） | `uv run tests/bitz-sdd/plan_reference.py`（`--only <ID>` で絞れる） |
-| 道具の試験（bitz-sdd の単体試験に含む） | `uv run --project plugins/bitz-sdd python -m unittest discover -s tests/bitz-sdd -p 'test_fixture_tools.py'` |
+| 形と網羅の監査（CLI と Core を呼ばない） | `uv run fixtures/bitz-sdd/validate_fixtures.py` |
+| CLI で実行して比べる（実行の前後で、作業ツリー、Git の状態とインデックス、`HOME` が、期待する変更（`files`。03 §4.1）のほかに変わらないことも確かめる） | `uv run fixtures/bitz-sdd/run_fixtures.py --jobs 6` |
+| `PYTHONHASHSEED` を変えて比べる | `uv run fixtures/bitz-sdd/run_fixtures.py --jobs 6 --hash-seed 12345` |
+| 各 fixture の Core の `check --full` か `verify` の状態を確かめる | `uv run fixtures/bitz-sdd/run_fixtures.py --core-status --jobs 6` |
+| PLAN の評価の期待値を、独立の計算と突き合わせる（監査にも含む） | `uv run fixtures/bitz-sdd/plan_reference.py`（`--only <ID>` で絞れる） |
+| 道具の試験 | `uv run fixtures/run_fixture_tests.py --target bitz-sdd` |
 
-- 道具の依存は、各ファイルの先頭に書いてある（PEP 723）。パスの検査、準備の Git、書き換えの観測は、Core の適合 fixture と同じ関数（`fixtures/conformance/harness.py`）を使う（03 §1）。
+- 道具の依存は、各ファイルの先頭に書いてある（PEP 723）。パスの検査、準備の Git、書き換えの観測は、Core の適合 fixture と同じ関数（`fixtures/core/conformance/harness.py`）を使う（03 §1）。
 - `run_fixtures.py` は、03 §3 の引数（`--cli`、`--core`、`--only`、`--hash-seed`）に加えて、`--jobs`（同時に実行する数）と `--core-status` を持つ。
 - `{{commit:N}}`（03 §2）は、段の名前と中身と、`args` と、期待値の中で、N 番目の段のコミットの ID に置き換える。記録（`.spec/extensions/`）の名前と中身で使う。
 - `stage: true` の段（03 §2）は、その段で書いたか消したファイルだけを、パスを指定してステージし、コミットしない。

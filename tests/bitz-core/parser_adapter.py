@@ -27,7 +27,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-FIXTURES_DIR = ROOT / "fixtures"
+FIXTURES_DIR = ROOT / "fixtures/core"
 CONFORMANCE_ROOT = FIXTURES_DIR / "conformance"
 CORE_SRC = ROOT / "plugins" / "bitz-core" / "src"
 

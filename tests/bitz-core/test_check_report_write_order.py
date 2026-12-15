@@ -29,8 +29,8 @@ from bitz.resultmodel import sort_diagnostics
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 RESULT_SCHEMA = REPO_ROOT / "docs" / "03.詳細設計" / "schemas" / "result.schema.json"
-BASE_REPO = REPO_ROOT / "fixtures" / "conformance" / "single" / "SINGLE-072" / "repo"
-MULTI_REPO = REPO_ROOT / "fixtures" / "conformance" / "multi" / "MULTI-011" / "repo"
+BASE_REPO = REPO_ROOT / "fixtures" / "core" / "conformance" / "single" / "SINGLE-072" / "repo"
+MULTI_REPO = REPO_ROOT / "fixtures" / "core" / "conformance" / "multi" / "MULTI-011" / "repo"
 
 _GIT_ENV = {"GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull}
 

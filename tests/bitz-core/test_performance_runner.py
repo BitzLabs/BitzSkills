@@ -11,7 +11,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 SPEC = importlib.util.spec_from_file_location(
-    "run_benchmarks", ROOT / "fixtures/performance/run_benchmarks.py")
+    "run_benchmarks", ROOT / "fixtures/core/performance/run_benchmarks.py")
 run_benchmarks = importlib.util.module_from_spec(SPEC)
 sys.modules[SPEC.name] = run_benchmarks
 SPEC.loader.exec_module(run_benchmarks)

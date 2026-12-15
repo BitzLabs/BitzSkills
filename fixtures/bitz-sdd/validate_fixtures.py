@@ -10,7 +10,7 @@
 08_plan_status §1、§4 と §8 の状態・今の段階・passable・着手できる TASK がない理由・並び、09_write_commands の書いたファイルと記録の対応、10_plan_pass §4〜§7 の状態・確認の項目・変更を見るコマンド）と食い違わないことも確かめる。
 
 実行の例:
-    uv run tests/bitz-sdd/validate_fixtures.py
+    uv run fixtures/bitz-sdd/validate_fixtures.py
 """
 
 from __future__ import annotations
@@ -29,7 +29,7 @@ from referencing import Registry, Resource
 
 sys.dont_write_bytecode = True
 REPO = Path(__file__).resolve().parents[2]
-for entry in (str(REPO / "tests" / "bitz-sdd"), str(REPO / "fixtures")):
+for entry in (str(REPO / "fixtures" / "bitz-sdd"), str(REPO / "fixtures" / "core")):
     if entry not in sys.path:
         sys.path.append(entry)
 import plan_reference  # noqa: E402

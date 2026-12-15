@@ -15,7 +15,7 @@ import tempfile
 import uuid
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "fixtures"))
+sys.path.insert(0, str(ROOT / "fixtures/core"))
 sys.path.insert(0, str(ROOT / "tests/bitz-core"))
 from conformance.selection import partition, step_ids
 from conformance.reports import environment_differences, merge_reports
@@ -64,7 +64,7 @@ def execute(args):
             if not evidence["cleanBefore"] or actual_head.returncode or actual_head.stdout.strip() != commit:
                 raise ValueError("独立したチェックアウトが指定コミットのクリーンな状態ではありません")
             report_path = output / f"{stem}-conformance.json"
-            argv = [uv, "run", "fixtures/run_conformance.py", "--core", "plugins/bitz-core",
+            argv = [uv, "run", "fixtures/core/run_conformance.py", "--core", "plugins/bitz-core",
                     "--step", str(args.step), "--shard", str(args.shard), "--shards", str(args.shards),
                     "--output", str(report_path), "--timings", str(output / f"{stem}-timings.json"), "--progress"]
             # 標準エラー出力は逐次表示する。終了まで進捗を隠さず、タイムアウト時もCIのログへ残す。

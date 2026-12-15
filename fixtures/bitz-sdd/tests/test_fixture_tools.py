@@ -21,6 +21,11 @@ from pathlib import Path
 from typing import Any
 from unittest import mock
 
+_HERE = Path(__file__).resolve().parent
+for _entry in (str(_HERE.parent), str(_HERE.parents[1] / "core")):
+    if _entry not in sys.path:
+        sys.path.insert(0, _entry)
+
 import plan_reference
 import run_fixtures
 import validate_fixtures

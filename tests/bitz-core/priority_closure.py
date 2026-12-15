@@ -8,7 +8,7 @@ import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "fixtures"))
+sys.path.insert(0, str(ROOT / "fixtures/core"))
 
 from conformance.selection import step_ids
 import conformance.diagnostic_coverage as diagnostic_coverage
@@ -63,7 +63,7 @@ def audit(root: Path = ROOT) -> dict:
     if actual != expected:
         errors.append(f"提案25のP0/P1集合が閉包定義と一致しません: {actual}")
 
-    ledger = json.loads((root / "fixtures/conformance/diagnostic-coverage.json").read_text())
+    ledger = json.loads((root / "fixtures/core/conformance/diagnostic-coverage.json").read_text())
     diagnostic = diagnostic_coverage.validate(ledger=ledger, root=root)
     if diagnostic["semantic_coverage"] != "Passed" or diagnostic["openIssues"]:
         errors.append("診断の意味の網羅のレビューに未解決項目があります")

@@ -26,8 +26,8 @@ import tomllib
 import uuid
 
 
-ROOT = Path(__file__).resolve().parents[2]
-PERFORMANCE = ROOT / "fixtures/performance"
+ROOT = Path(__file__).resolve().parents[3]
+PERFORMANCE = ROOT / "fixtures/core/performance"
 PLAN_PATH = PERFORMANCE / "benchmark-plan.json"
 RESULT_SCHEMA_PATH = PERFORMANCE / "schemas/run-result.schema.json"
 WRAPPER_PATH = PERFORMANCE / "scripts/cgroup_wrapper.sh"
@@ -448,11 +448,11 @@ def generate_datasets(checkout: Path, destination: Path, plan: dict) -> tuple[di
     manifests = {}
     digests = {}
     for identifier in identifiers:
-        manifest_path = checkout / f"fixtures/performance/datasets/{identifier}.json"
+        manifest_path = checkout / f"fixtures/core/performance/datasets/{identifier}.json"
         manifest = load_json(manifest_path)
         output = destination / identifier
         generated = checked(
-            [sys.executable, str(checkout / "fixtures/performance/scripts/generate_fixture.py"),
+            [sys.executable, str(checkout / "fixtures/core/performance/scripts/generate_fixture.py"),
              str(manifest_path), str(output)],
             cwd=checkout, timeout=300,
         )

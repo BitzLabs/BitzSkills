@@ -50,7 +50,7 @@ def checkout(commit, directory):
 
 
 def run_conformance(uv, directory, step, timeout):
-    argv = [uv, "run", "fixtures/run_conformance.py", "--core", CORE_SOURCE, "--step", str(step)]
+    argv = [uv, "run", "fixtures/core/run_conformance.py", "--core", CORE_SOURCE, "--step", str(step)]
     completed = subprocess.run(argv, cwd=directory, capture_output=True, timeout=timeout)
     return {"exitCode": completed.returncode, "stdout": completed.stdout, "stderr": completed.stderr}
 

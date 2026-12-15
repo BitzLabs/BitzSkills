@@ -30,7 +30,7 @@ class CoreSkillCommandTests(unittest.TestCase):
             workspace = Path(directory) / "workspace"
             # このfixtureの登録コマンドは /bin/true {tests}、cwdはワークスペース内。
             # ネットワーク・資格情報・書込みを使わないコマンドだけをこの検査で起動する。
-            shutil.copytree(ROOT / "fixtures/conformance/single/SINGLE-113/repo", workspace)
+            shutil.copytree(ROOT / "fixtures/core/conformance/single/SINGLE-113/repo", workspace)
             subprocess.run(["git", "init", "-b", "skill-test"], cwd=workspace, check=True, capture_output=True)
             for path in sorted(snapshot(workspace)):
                 if not path.startswith(".git/"):

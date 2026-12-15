@@ -6,8 +6,8 @@
 """Gate A の認定コマンド（ADR-094）。
 
 コミット済みの `HEAD` から独立したクローンを 2 つ作り、双方で
-`uv run fixtures/validate_conformance.py`（終了コード 0・エラー 0・レポート完全一致）および
-`uv run fixtures/run_fixture_tests.py`（終了コード 0）を検証する。
+`uv run fixtures/core/validate_conformance.py`（終了コード 0・エラー 0・レポート完全一致）および
+`uv run fixtures/core/run_fixture_tests.py`（終了コード 0）を検証する。
 """
 import argparse
 import hashlib
@@ -18,11 +18,11 @@ import shutil
 import subprocess
 import tempfile
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 CERTIFIED = "full Gate A fresh-checkout repeatability"
 CHECKOUTS = 2
-CONFORMANCE = ["fixtures/validate_conformance.py"]
-FIXTURE_TESTS = ["fixtures/run_fixture_tests.py"]
+CONFORMANCE = ["fixtures/core/validate_conformance.py"]
+FIXTURE_TESTS = ["fixtures/core/run_fixture_tests.py"]
 
 
 def git(*args, cwd=None):

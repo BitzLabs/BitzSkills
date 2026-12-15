@@ -5,7 +5,7 @@ fixture自身の形式を定めるマニフェストと副作用のスキーマ�
 """
 from pathlib import Path
 
-CONTRACT = Path(__file__).resolve().parents[2] / "docs/03.詳細設計/schemas"
+CONTRACT = Path(__file__).resolve().parents[3] / "docs/03.詳細設計/schemas"
 CONTRACT_NAMES = frozenset({"result", "frontmatter"})
 
 
