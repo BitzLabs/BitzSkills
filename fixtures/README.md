@@ -6,6 +6,19 @@
 
 ---
 
+## fixture の追加先
+
+何を検証するかで追加先を選ぶ。パスはリポジトリのルートを基準に示す。
+
+| 検証すること | 追加先 | 追加するもの |
+|---|---|---|
+| Core の CLI が仕様を満たすか | [`fixtures/conformance/`](conformance/README.md) | 適合ケースの入力と期待値。性能測定と比較タスクの置き場は次節を参照 |
+| `bitz-sdd` のコマンドが仕様を満たすか | [`tests/bitz-sdd/fixtures/`](../tests/bitz-sdd/fixtures/README.md) | ID ごとに `manifest.json`、`expected.json`、各段のファイル |
+| 品質管理スキルが適切に計画・レビューできるか | [`evals/skills/quality/fixtures/`](../evals/skills/quality/fixtures/) | [評価ケース](../evals/skills/quality/README.md)で使う合成ワークスペースと差分の比較元 |
+
+たとえば、`bitz-sdd` が Core を呼び出すケースでも、判定するのが `bitz-sdd` の出力やファイル変更なら SDD の受入れ試験に置く。
+[SDD の fixture 仕様](../plugins/bitz-sdd/spec/03_fixtureの形式.md)に従い、パスの検査や Git の操作などは [Core の参照 harness](conformance/harness.py) の関数を共有する。
+
 ## 1. ディレクトリ構成
 
 | パス | 役割 | 詳細 |
