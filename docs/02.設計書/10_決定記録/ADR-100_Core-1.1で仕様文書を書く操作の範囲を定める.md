@@ -1,11 +1,12 @@
 ---
 id: ADR-100
 title: Core 1.1で仕様文書を書く操作の範囲を定める
-status: proposed
+status: accepted
 relations:
   related:
     - ADR-033
     - ADR-038
+    - ADR-039
     - ADR-072
     - ADR-098
 ---
@@ -49,10 +50,16 @@ relations:
 ## Notes
 
 [提案43](../../04.提案資料/43_Core-1.1の書く操作の設計案.md) に操作例、現行版の実測と受入条件を示す。
-承認後に ADR-033 に従って ADR-038 の Notes と改訂履歴に部分改訂を記録し、詳細設計と適合 fixture に反映する。
+**参照の訂正（2026-12-16）**　Context、Decision 1 と Consequences が引用した ADR-038 は、すでに
+[ADR-039](ADR-039_Core-1.0の仕様構造の再編とスコープの縮小.md) で全面置換されている。
+本決定は Core 1.1 の操作を追加するもので、ADR-038 の部分改訂や再採用は行わない。
+ID 衝突時は ADR-039 Decision 6 に従い、人が改番し通常の `check` で確認する。
+新しい4操作には勝敗判定、改番候補の提示、自動改番を含めない。
 
 ## Revision History
 
 | Date | Summary | Reference |
 |---|---|---|
 | 2026-12-16 | 書込み範囲と保存前の検査を提案 | 提案43 |
+| 2026-12-16 | 利用者の明示承認により `accepted` に変更 | ADR-100 の承認 |
+| 2026-12-16 | Notes に旧決定の参照訂正を記録。承認された操作範囲は維持 | ADR-039 Decision 6 |
