@@ -44,23 +44,33 @@ def _yaml(text):
                  "アンカー、別名、明示タグを検出")
     node = loader.compose(text)
     _require(isinstance(node, yaml.MappingNode), "マッピングが必要")
-    spans = _unique((key.value, (value.start_mark.index, value.end_mark.index))
+    nodes = _unique((key.value, value)
                     for key, value in node.value if isinstance(key, yaml.ScalarNode))
     data = loader.load(text)
-    _require(data.keys() == spans.keys(), "キーの型が不正")
-    return data, spans
+    _require(data.keys() == nodes.keys(), "キーの型が不正")
+    return data, nodes
 
 
-def _document(text, changed):
+def _document(text, changed, original=None):
     match = re.fullmatch(r"---\r?\n(.*?)^---\r?\n(.*)", text, re.M | re.S)
     _require(match, "フロントマターの区切りが不正")
     header, body = match.groups()
-    fields, spans = _yaml(header)
+    fields, nodes = _yaml(header)
+    # --add-changes が追加する要素より前は、引用符とエスケープも保持する。
+    retained = {}
+    spans = []
+    for key in changed:
+        node = nodes[key]
+        spans.append((node.start_mark.index, node.end_mark.index))
+        if isinstance(node, yaml.SequenceNode):
+            count = len((original if original is not None else fields)[key])
+            retained[key] = [header[item.start_mark.index:item.end_mark.index]
+                             for item in node.value[:count]]
     # 操作で指定した値だけを比較から外す。ブロック配列の末尾の改行は残す。
-    for start, end in sorted((spans[key] for key in changed), reverse=True):
+    for start, end in sorted(spans, reverse=True):
         end = len(header[:end].rstrip("\r\n"))
         header = header[:start] + "<value>" + header[end:]
-    return fields, (match[0][:match.start(1)], header, match[0][match.end(1):]), body
+    return fields, (match[0][:match.start(1)], header, match[0][match.end(1):], retained), body
 
 
 def _check_content(case, before, after):
@@ -70,7 +80,7 @@ def _check_content(case, before, after):
     elif before is not None:
         changed = expected["fields"]
         old, protected, _ = _document(before, changed)
-        fields, actual, _ = _document(after, changed)
+        fields, actual, _ = _document(after, changed, old)
         _require(fields == old | changed, "更新後の値の不一致")
         _require(protected == actual, "指定外の記述または本文の変更")
     else:

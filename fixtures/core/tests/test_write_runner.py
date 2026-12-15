@@ -76,11 +76,14 @@ class WriteRunnerTests(unittest.TestCase):
         before = self.cases["WRITE-010"]["setup"][".spec/tasks/TASK-001.md"]
         text = before.replace("src/save.py]", "src/save.py, tests/z.py, tests/a.py]")
         self.execute(10, text)
+        self.execute(10, text.replace("src/save.py", '"src/save.py"'), reject=True)
+        self.execute(10, text.replace("tests/z.py", '"tests/z.py"'))
         self.execute(10, text.replace(" # 保持", ""), reject=True)
         self.execute(10, text.replace("'note'", "note"), reject=True)
         self.execute(10, text + "\n", reject=True)
         self.execute(10, text.replace("tests/z.py, tests/a.py", "tests/a.py, tests/z.py"), reject=True)
         self.execute(11, before.replace("src/save.py]", "src/save.py, tests/a.py]"))
+        self.execute(11, before.replace("src/save.py]", '"src/save.py", tests/a.py]'), reject=True)
         self.execute(11, before, reject=True)
 
     def test_status_and_result(self):
