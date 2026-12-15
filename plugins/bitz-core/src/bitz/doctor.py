@@ -21,7 +21,7 @@ from .errors import CliArgError
 from .resultmodel import doctor_status, sort_diagnostics, worst_status
 from .workspace import WorkspaceLocation, locate_workspace
 
-CORE_VERSION = "1.0.0"
+CORE_VERSION = "1.0.1"
 CORE_API_VERSION = "1.0"
 CORE_CAPABILITIES = ["context.v1", "check.v1", "verify.v1", "doctor.v1", "multiWorkspace.v1"]
 

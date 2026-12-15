@@ -1270,24 +1270,25 @@ def run(parsed: ParsedArgs, cwd: str, env: dict[str, str]) -> tuple[dict, int]:
     )
 
     catalog = document_mod.build_catalog(workspace_root, workspace_id, limits=limits, qualify_summary_ids=multi_active)
-    if catalog.stopped:
-        # 仕様文書のファイル数の上限の超過（`INPUT-LIMIT-SPEC-COUNT`）は`stop-operation`なので、その診断と設定の警告だけを返し、
-        # 検証対象の解決とテストコマンドの実行へ進まない（診断レジストリ、安全な入出力・互換性 §4.1）。設定の停止と同じ形で返す。
-        diags = [d.to_dict() for d in catalog.diagnostics] + config_warning_diags
+
+    def _catalog_stop(diagnostics: list[config_mod.Diagnostic]) -> tuple[dict, int]:
+        diags = [d.to_dict() for d in diagnostics] + config_warning_diags
         return _empty(workspace_id, worst_status([d["resultStatus"] for d in diags]), diags)
+
+    if catalog.stopped:
+        return _catalog_stop(catalog.diagnostics)
+
     # 検証対象が使うテスト対応の検査（`_make_test_checker`）が、修飾する前の元の文書を使うための、ワークスペースごとのカタログの文書。
     member_catalogs: dict[str, document_mod.CatalogResult] = {}
     if multi_active:
         assert multi_pre is not None
-        (
-            id_index,
-            statement_index,
-            local_id_indices,
-            local_stmt_indices,
-            known_ws_ids,
-        ) = multirelate.build_multi_context(
-            workspace_id, catalog.entries, multi_pre, keep_body=True, catalogs_out=member_catalogs
-        )
+        try:
+            indices = multirelate.build_multi_context(
+                workspace_id, catalog.entries, multi_pre, keep_body=True, catalogs_out=member_catalogs
+            )
+        except multirelate.CatalogStopped as stop:
+            return _catalog_stop(stop.diagnostics)
+        id_index, statement_index, local_id_indices, local_stmt_indices, known_ws_ids = indices
         ws_root_by_id = {wid: root for wid, root, _rel in multiws.ordered_workspaces(multi_pre)}
         ws_path_by_id = {wid: relpath for wid, _root, relpath in multiws.ordered_workspaces(multi_pre)}
     else:
@@ -1503,25 +1504,29 @@ def _run_all_workspaces(parsed: ParsedArgs, cwd: str, env: dict[str, str]) -> tu
     if pre.discovery_failed:
         raise CliArgError("verify", "複合ワークスペースのルートワークスペースの設定を発見できません")
 
-    if not pre.ok:
-        diagnostics = sort_diagnostics([d.to_dict() for d in pre.diagnostics])
-        status = status_from_diagnostics(diagnostics)
-        result: dict = {
-            "schemaVersion": "1.0",
-            "operation": "verify",
-            "status": status,
-            "scope": "all-workspaces",
-            "multiWorkspace": {"id": pre.root_id, "path": "."},
-            "workspaces": [],
-            "revision": revision,
-            "durationMs": max(0, time.monotonic_ns() // 1_000_000 - started),
-            "diagnostics": diagnostics,
-        }
-        if "--report" in parsed.flags:
-            activews.save_all_workspaces_report(pre, "verify", result)
-        return result, EXIT_CODE_BY_STATUS[result["status"]]
+    stop_diags = pre.diagnostics
+    if pre.ok:
+        try:
+            return _run_all_workspaces_members(parsed, cwd, env, git, pre, revision, started)
+        except multirelate.CatalogStopped as stop:
+            stop_diags = stop.diagnostics
 
-    return _run_all_workspaces_members(parsed, cwd, env, git, pre, revision, started)
+    diagnostics = sort_diagnostics([d.to_dict() for d in stop_diags])
+    status = status_from_diagnostics(diagnostics)
+    result: dict = {
+        "schemaVersion": "1.0",
+        "operation": "verify",
+        "status": status,
+        "scope": "all-workspaces",
+        "multiWorkspace": {"id": pre.root_id, "path": "."},
+        "workspaces": [],
+        "revision": revision,
+        "durationMs": max(0, time.monotonic_ns() // 1_000_000 - started),
+        "diagnostics": diagnostics,
+    }
+    if "--report" in parsed.flags:
+        activews.save_all_workspaces_report(pre, "verify", result)
+    return result, EXIT_CODE_BY_STATUS[result["status"]]
 
 
 def _run_all_workspaces_members(
@@ -1563,7 +1568,7 @@ def _run_all_workspaces_members(
 
     per_ws_catalog: dict[str, document_mod.CatalogResult] = {}
     for wid, root, _rel in workspaces:
-        per_ws_catalog[wid] = document_mod.build_catalog(root, wid, limits=limits, qualify_summary_ids=True)
+        per_ws_catalog[wid] = multirelate.member_catalog(root, wid, limits)
 
     entries_by_ws = {wid: cat.entries for wid, cat in per_ws_catalog.items()}
     invalid_by_ws = {
