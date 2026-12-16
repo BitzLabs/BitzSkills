@@ -501,6 +501,7 @@ def build_catalog(
     *,
     limits: limits_mod.Limits = limits_mod.ABSOLUTE,
     qualify_summary_ids: bool = False,
+    overlay: tuple[str, bytes] | None = None,
 ) -> CatalogResult:
     """ワークスペースの仕様文書の一覧を作り、各文書を検査する。
 
@@ -529,6 +530,13 @@ def build_catalog(
 
     # --- 仕様文書のファイル数の上限（安全な入出力 §4、`INPUT-LIMIT-SPEC-COUNT`）。`stop-operation`のため
     # 文書を1件も読まず、他の診断（未知のエントリを含む）も返さず操作を止める。
+    # 書込み前の検査では、候補もファイル数上限と重複検査の対象にする。
+    if overlay is not None:
+        proposed_path, _ = overlay
+        paths = kind_files[DIR_TO_KIND[proposed_path.split("/")[1]]]
+        if proposed_path not in paths:
+            paths.append(proposed_path)
+            paths.sort()
     total_md = sum(len(paths) for paths in kind_files.values())
     if total_md > spec_file_count_limit:
         result.diagnostics = [
@@ -570,7 +578,10 @@ def build_catalog(
     entries: list[DocEntry] = []
     for kind in ("REQ", "TECH", "ADR", "TASK"):
         for path in kind_files[kind]:
-            entries.append(_process_document(spec_dir, path, kind, workspace_id, limits))
+            if overlay is not None and path == overlay[0]:
+                entries.append(_process_document_content(overlay[1], path, kind, workspace_id, limits))
+            else:
+                entries.append(_process_document(spec_dir, path, kind, workspace_id, limits))
 
     # --- IDの一意性（ファイル名／フロントマターの段階を通過した文書だけを対象にする） --------
     by_id: dict[str, list[DocEntry]] = {}

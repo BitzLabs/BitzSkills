@@ -61,6 +61,17 @@ def main(argv: list[str] | None = None) -> int:
     if argv is None:
         argv = sys.argv[1:]
 
+    if argv and argv[0] in ("init", "new", "edit", "status"):
+        from . import writecontent, writeops
+
+        try:
+            args = writecontent.parse_args(argv)
+        except SystemExit as exc:
+            return exc.code
+        result, code = writeops.run(args, os.getcwd(), dict(os.environ))
+        _emit(result, args.format, writeops.render_text)
+        return code
+
     info_request = detect_info_request(argv)
     if info_request is not None:
         return _run_info_request(info_request)

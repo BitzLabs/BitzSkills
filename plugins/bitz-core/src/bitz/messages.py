@@ -556,6 +556,12 @@ HELP_TOP = """\
   verify   検証対象のテスト対応を確かめ、bitz.yamlに定義したテストコマンドを実行する
   doctor   Coreと.spec/を利用できる前提を、読取り専用で診断する
 
+単一ワークスペースの書込み操作（--dry-runで下見）:
+  init     現在のディレクトリに.spec/bitz.yamlを作る
+  new      仕様文書を採番してひな形から作る
+  edit     1件の仕様文書の関係や対応情報を変更する
+  status   1件の仕様文書の状態を変更する
+
 操作ごとの引数とオプションは、bitz <操作> --helpで表示します。
 Coreのバージョンは、bitz --versionで表示します。
 機械が読むCoreのバージョン、APIのバージョン、対応機能は、bitz doctor --format jsonのcoreを使ってください。

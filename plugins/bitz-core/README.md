@@ -1,6 +1,6 @@
 # bitz-core
 
-Bitz Core 1.0 のCLI実装（`bitz` コマンド）。`context` / `check` / `verify` / `doctor` の4操作を提供する。
+公開版 1.0.1 の CLI（`bitz`）は `context`、`check`、`verify`、`doctor` を提供する。開発中の Core 1.1 では、単一ワークスペースに仕様文書を書く4操作を追加する。
 
 - source tree: `src/bitz/`（配布物名・import package名・CLI実行体名はすべて `bitz`）
 - runtime依存: `ruamel.yaml==0.19.1`（YAML 1.2部分集合を安全に解析するためのexact pin）
@@ -19,6 +19,29 @@ uv tool install https://github.com/BitzLabs/BitzSkills/releases/download/v1.0.1/
 uv tool install "git+https://github.com/BitzLabs/BitzSkills@v1.0.1#subdirectory=plugins/bitz-core"
 bitz --version
 ```
+
+## Core 1.1 開発版で仕様文書を書く
+
+以下は開発版のソースから実行する例。公開版 1.0.1 では利用できない。
+`--project` にこの `plugins/bitz-core` の絶対パスを指定し、仕様文書を置きたい空のディレクトリで実行する。
+
+```sh
+core=/path/to/BitzSkills/plugins/bitz-core
+uv run --project "$core" bitz init --language ja
+uv run --project "$core" bitz new task --title "保存結果を確認する"
+uv run --project "$core" bitz edit TASK-001 --add-changes tests/save.py --dry-run
+uv run --project "$core" bitz edit TASK-001 --add-changes tests/save.py
+uv run --project "$core" bitz status TASK-001 done --dry-run
+```
+
+- `init` は `.spec/bitz.yaml` を作る。既存の設定を上書きしない。
+- `new` は `req`・`tech`・`adr`・`task` のいずれかを作る。新規 REQ は各節にある「未記入」を置き換え、規範文を記述してから承認する。
+- `edit` はフロントマターの関係や対応情報を変更する。題と H1 を変えるときは両方を手で更新する。
+- `status` は承認や完了を人が判断した後に実行する。例の最終行は下見なので、TASK は `open` のまま残る。
+
+下見では差分だけを確認できる。実行時に再検査するため、並行して変更があれば採番や結果は変わり得る。
+外部エディターとの同時更新は避ける。`--format json` の `diff` は対象文書の全文を含むため、ログの共有範囲に注意する。
+終了コードは成功0、検査違反1、前提不足2、入出力障害3、引数不正4。障害時は確定済みのパスを確認してから再試行する。
 
 ## リリースの手順（保守者向け）
 

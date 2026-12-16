@@ -43,7 +43,7 @@ from .config import Diagnostic
 from .document import DocEntry
 from .errors import CliArgError
 from .resultmodel import EXIT_CODE_BY_STATUS, sort_diagnostics, status_from_diagnostics, worst_status
-from .workspace import locate_workspace
+from .workspace import WorkspaceLocation, locate_workspace
 
 
 def _resolve_target(
@@ -1117,7 +1117,17 @@ def _stopped_result(
     return result, EXIT_CODE_BY_STATUS[result["status"]]
 
 
-def run(parsed: ParsedArgs, cwd: str, env: dict[str, str]) -> tuple[dict, int]:
+# 基準版と HEAD が異なるとき、差戻し確認が必要な編集だけ HEAD の一覧を読む。
+HeadCatalog = Callable[[], dict[str, DocEntry]]
+PrepareWrite = Callable[[document_mod.CatalogResult, dict[str, DocEntry], HeadCatalog], tuple[str, bytes] | None]
+
+
+def run(
+    parsed: ParsedArgs, cwd: str, env: dict[str, str], *,
+    prepare_write: PrepareWrite | None = None,
+    initial_config: bytes | None = None,
+) -> tuple[dict, int]:
+    """書込み時は基準版と現在版を確定した後、変更案を含む一覧で通常の全体検査を行う。"""
     if "--all-workspaces" in parsed.flags:
         return _run_all_workspaces(parsed, cwd, env)
 
@@ -1170,9 +1180,14 @@ def run(parsed: ParsedArgs, cwd: str, env: dict[str, str]) -> tuple[dict, int]:
         if not git.available:
             git_degraded = True
 
-    base_commit: str | None = revision["base"] if revision is not None else None
+    # 書込みでは初回コミット前のブランチでも、明示した別の基準版が解決できれば比較する。
+    # 従来の check は HEAD のない場合、revision とともに基準版も省略する。
+    if prepare_write is None or "--base" not in parsed.single:
+        base_commit = revision["base"] if revision is not None else None
 
     loc = locate_workspace(cwd, git, env)
+    if initial_config is not None:
+        loc = WorkspaceLocation(cwd, os.path.join(cwd, ".spec", "bitz.yaml"))
 
     requested_workspace = parsed.single.get("--workspace")
 
@@ -1193,7 +1208,8 @@ def run(parsed: ParsedArgs, cwd: str, env: dict[str, str]) -> tuple[dict, int]:
 
     outcome: config_mod.ConfigOutcome | None = None
     if loc.config_path is not None:
-        outcome = config_mod.read_config(loc.config_path)
+        outcome = (config_mod.load_config(initial_config) if initial_config is not None
+                   else config_mod.read_config(loc.config_path))
 
     activews.check_requested_workspace("check", requested_workspace, outcome)
 
@@ -1246,9 +1262,12 @@ def run(parsed: ParsedArgs, cwd: str, env: dict[str, str]) -> tuple[dict, int]:
             limits = limits_mod.for_workspace(
                 outcome.config, multi_pre.root_config if multi_pre is not None else None, multi_active=multi_active
             )
-            catalog = document_mod.build_catalog(
-                loc.root, workspace_id, limits=limits, qualify_summary_ids=multi_active
-            )
+            if initial_config is not None:
+                catalog = document_mod.CatalogResult()  # init は .spec が存在しない場合に限る
+            else:
+                catalog = document_mod.build_catalog(
+                    loc.root, workspace_id, limits=limits, qualify_summary_ids=multi_active
+                )
             # 仕様文書の探索失敗や件数上限の超過は`stop-operation`なので、その診断だけを返し、
             # 関係・パス・基準版との比較などの後続の検査へ進まない（診断レジストリ、安全な入出力・互換性 §4.1）。
             catalog_stopped = catalog.stopped
@@ -1282,6 +1301,25 @@ def run(parsed: ParsedArgs, cwd: str, env: dict[str, str]) -> tuple[dict, int]:
                 if revision_unreadable:
                     raise gitutil.GitChangesError("リポジトリのルート、HEADの参照、または作業ツリーの状態を読めません")
                 assert loc.root is not None
+                overlay = None
+                if prepare_write is not None:
+                    if multi_pre is not None or loc.root != cwd:
+                        raise CliArgError("check", "単一ワークスペースを確定できません")
+
+                    def head_catalog() -> dict[str, DocEntry]:
+                        if revision is None:
+                            return {}
+                        if revision["commit"] == base_commit:
+                            return preloaded_base
+                        return basecompare.load_base_catalog(
+                            git, cwd, env, revision["commit"], cwd, workspace_id, limits
+                        )
+
+                    overlay = prepare_write(catalog, preloaded_base, head_catalog)
+                    if overlay is not None:
+                        catalog = document_mod.build_catalog(loc.root, workspace_id, limits=limits, overlay=overlay)
+                        if catalog.stopped:
+                            raise multirelate.CatalogStopped(catalog.diagnostics)
                 catalog_diags = catalog.diagnostics
                 member_catalogs: dict[str, document_mod.CatalogResult] = {}
                 if multi_active:
@@ -1572,6 +1610,9 @@ def run(parsed: ParsedArgs, cwd: str, env: dict[str, str]) -> tuple[dict, int]:
                                 ),
                             )
                         )
+                    # 保存前の変更案は Git の作業ツリーに現れない。影響候補の起点に含める。
+                    if overlay is not None:
+                        changed_paths.append(gitutil.ChangedPath("M", overlay[0]))
                     changed_doc_ids = basecompare.changed_spec_document_ids(
                         changed_paths, current_by_path, base_by_path_cmp
                     )
