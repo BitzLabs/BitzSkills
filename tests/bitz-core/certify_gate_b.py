@@ -5,7 +5,7 @@
 # ///
 """Gate Bの認定コマンド（ADR-052の`Decision`の4番目の項目）。コミット済みのHEADから独立したクローンを2つ作り、
 それぞれで参照適合harnessを`--step N`で実行して結果を照合する（Step 2以降は構文解析器のアダプターも
-実行する）。作業ツリーにコミットされていない変更があれば実行しない。
+実行する）。Step 5では両クローンにCoreを導入し、書込み21件も検証する。作業ツリーにコミットされていない変更があれば実行しない。
 
 `fixtures/certify_gate_a.py`と同じ作風・構成にする。`tests/`から`fixtures/`とCoreの導入先
 `plugins/bitz-core`を参照する（ADR-049の`Decision`の6番目の項目が許す向き）。`uv run`で実行する。
@@ -16,6 +16,7 @@ Core本体が未完成の間、`fixtures/conformance/test_fake_core.py`の偽の
 """
 import hashlib
 import json
+import os
 from pathlib import Path
 import platform
 import shutil
@@ -62,6 +63,51 @@ def run_parser_adapter(uv, directory, timeout):
         return {"exitCode": None, "stdout": b"", "stderr": b"", "error": "構文解析器のアダプターがありません"}
     completed = subprocess.run([uv, "run", str(adapter)], cwd=directory, capture_output=True, timeout=timeout)
     return {"exitCode": completed.returncode, "stdout": completed.stdout, "stderr": completed.stderr, "error": None}
+
+
+def _unique_fields(pairs):
+    fields = {}
+    for key, value in pairs:
+        if key in fields:
+            raise ValueError("JSONのキーが重複しています")
+        fields[key] = value
+    return fields
+
+
+def run_writes(uv, directory, timeout):
+    """当該クローンに導入した CLI だけを、同じクローンの書込み試験へ渡す。"""
+    project_env = directory.absolute() / CORE_SOURCE / ".venv"
+    bitz = project_env / "bin" / "bitz"
+    env = {**os.environ, "UV_PROJECT_ENVIRONMENT": str(project_env)}
+    install = subprocess.run([uv, "sync", "--locked", "--project", CORE_SOURCE], cwd=directory,
+                             capture_output=True, timeout=timeout, env=env)
+    if install.returncode != 0:
+        return {"exitCode": None, "error": f"Coreの導入が終了コード{install.returncode}で失敗しました"}
+    completed = subprocess.run([uv, "run", "fixtures/core/write/runner.py", "--bitz", str(bitz)],
+                               cwd=directory, capture_output=True, timeout=timeout)
+    try:
+        report = json.loads(completed.stdout.decode("utf-8"), object_pairs_hook=_unique_fields)
+    except (ValueError, RecursionError):
+        return {"exitCode": completed.returncode, "error": "書込み試験の結果JSONの形式が不正です"}
+    return {"exitCode": completed.returncode, "report": report}
+
+
+def judge_writes(results):
+    """Step 5 のローカル認定では、独立した各実行の全件合格を必須とする。"""
+    if len(results) != CHECKOUTS:
+        return [f"書込み試験の結果は{CHECKOUTS}つ必要です"]
+    errors = []
+    for index, result in enumerate(results, 1):
+        report = result.get("report")
+        if result.get("error"):
+            errors.append(f"書込み試験{index}: {result['error']}")
+        elif type(result.get("exitCode")) is not int or result["exitCode"] != 0:
+            errors.append(f"書込み試験{index}: 終了コードが0ではありません")
+        elif not (isinstance(report, dict) and report.get("status") == "Passed"
+                  and type(report.get("count")) is int and report["count"] == 21
+                  and report.get("failures") == {}):
+            errors.append(f"書込み試験{index}: 21件すべての合格を確認できません")
+    return errors
 
 
 def _normalized_conformance_body(stdout_bytes):
@@ -142,7 +188,7 @@ def main(argv=None):
     if head.returncode != 0:
         errors.append("`HEAD`のコミットがありません")
     commit = head.stdout.strip() or None
-    conformance, parser_adapter = [], []
+    conformance, parser_adapter, writes = [], [], []
     if not errors:
         try:
             with tempfile.TemporaryDirectory(prefix="bitz-gate-b-") as temporary:
@@ -152,10 +198,14 @@ def main(argv=None):
                     conformance.append(run_conformance(uv, directory, step, 900))
                     if step >= 2:
                         parser_adapter.append(run_parser_adapter(uv, directory, 900))
+                    if step == 5:
+                        writes.append(run_writes(uv, directory, 900))
         except (OSError, RuntimeError, subprocess.SubprocessError) as error:
             errors.append(str(error).split("\n")[0])
         else:
             errors = judge(step, conformance, parser_adapter)
+            if step == 5:
+                errors.extend(judge_writes(writes))
     report = {
         "gateB": {"step": step, "result": "Passed" if not errors else "Failed"},
         "commit": commit,
@@ -169,6 +219,8 @@ def main(argv=None):
         },
         "errors": errors,
     }
+    if step == 5:
+        report["writeReports"] = writes
     print(json.dumps(report, ensure_ascii=False, sort_keys=True, indent=2))
     return 0 if not errors else 1
 
