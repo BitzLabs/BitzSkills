@@ -18,9 +18,11 @@ from ruamel import yaml
 HERE = Path(__file__).resolve().parent
 if __name__ == "__main__":
     sys.path.insert(0, str(HERE.parent))
+    # 追加ケースが共有する比較関数を同じモジュールから取得する。
+    sys.modules["write.runner"] = sys.modules[__name__]
 
 from conformance.harness import git
-from write import audit
+from write import additional, audit
 
 
 def _require(condition, message):
@@ -176,7 +178,7 @@ def main():
     if not args.bitz.is_absolute() or not args.bitz.is_file() or not os.access(args.bitz, os.X_OK):
         parser.error("実行できる bitz の絶対パスが必要")
     vectors = audit.loads((HERE / "vectors.json").read_text(encoding="utf-8"))
-    errors = audit.validate(vectors)
+    errors = audit.validate(vectors) + additional.validate()
     if errors:
         print(json.dumps({"status": "Failed", "errors": errors}, ensure_ascii=False))
         return 1
@@ -184,7 +186,12 @@ def main():
     for case in vectors:
         if errors := run_case(case, args.bitz):
             failures[case["fixtureId"]] = errors
-    print(json.dumps({"status": "Failed" if failures else "Passed", "count": len(vectors),
+    count = len(vectors)
+    for identifier, execute in additional.cases():
+        count += 1
+        if errors := execute(identifier, args.bitz):
+            failures[identifier] = errors
+    print(json.dumps({"status": "Failed" if failures else "Passed", "count": count,
                       "failures": failures}, ensure_ascii=False, indent=2))
     return int(bool(failures))
 

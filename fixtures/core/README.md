@@ -23,7 +23,7 @@
 
 | コマンド | 目的 | Core 実行 |
 |---|---|---|
-| `uv run fixtures/core/validate_conformance.py` | 仕様文書リンク・スキーマ・EBNF・matrix・診断網羅・既存 1,070 件の汎用監査・書込み16件の静的監査・Git 実行ビット・性能/比較監査・`steps.json` の一括監査（正常時は `exit 0`、`pending: []`）。`--jobs N` や `--check <検査名>` を指定可能 | なし |
+| `uv run fixtures/core/validate_conformance.py` | 仕様文書リンク・スキーマ・EBNF・matrix・診断網羅・既存 1,070 件の汎用監査・書込み21件の静的監査・Git 実行ビット・性能/比較監査・`steps.json` の一括監査（正常時は `exit 0`、`pending: []`）。`--jobs N` や `--check <検査名>` を指定可能 | なし |
 | `uv run fixtures/core/run_fixture_tests.py` | `fixtures/core/tests/test_*.py` の単体試験を一括実行（`unittest discover`） | なし |
 | `uv run fixtures/core/certify_gate_a.py` | **Gate A 認定**（clean tree の `HEAD` から独立 2 クローンを作り、監査の一致と単体試験通過を検証） | なし |
 | `uv run fixtures/core/run_conformance.py --core plugins/bitz-core --step 5` | Core に対する適合試験の実行（`--fixture ID`、`--shards`/`--shard`、`--suite scale` 等を指定可能） | あり |

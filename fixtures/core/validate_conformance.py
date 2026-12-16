@@ -32,7 +32,7 @@ from conformance.diagnostic_coverage import validate as validate_diagnostic_cove
 from conformance.schemas import CONTRACT as CONTRACT_SCHEMAS, schema_path
 from conformance.step_assignment import validate as validate_step_assignment
 from conformance.target_vectors import validate as validate_target_vectors
-from write import audit as write_audit
+from write import additional as write_additional, audit as write_audit
 
 ROOT = Path(__file__).resolve().parents[2]
 DETAIL = ROOT / "docs/03.詳細設計"
@@ -233,7 +233,8 @@ def write_vectors():
         count = 0
     else:
         count = len(vectors) if isinstance(vectors, list) else 0
-        errors = sorted(write_audit.validate(vectors))
+        errors = sorted(write_audit.validate(vectors) + write_additional.validate())
+        count += sum(1 for _ in write_additional.cases())
     return {"status": "Failed" if errors else "Passed", "cases": count, "errors": errors}
 
 

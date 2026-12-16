@@ -78,9 +78,9 @@ def judge(conformance, fixture_tests):
             writes.get("status") != "Passed"
             or writes.get("errors") != []
             or type(writes.get("cases")) is not int
-            or writes["cases"] < 16
+            or writes["cases"] < 21
         ):
-            errors.append(f"監査{index}: 書込み操作の試験ベクトル16件以上の合格を確認できません")
+            errors.append(f"監査{index}: 書込み操作の試験ベクトル21件以上の合格を確認できません")
         if failed:
             errors.append(f"監査{index}: エラーのある検査があります（{', '.join(failed)}）")
         if pending:
