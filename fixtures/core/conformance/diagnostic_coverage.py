@@ -42,6 +42,8 @@ def validate(ledger=None, root=ROOT):
         "CTX-COVERAGE-TEST-SHOULD": ("context, verify", "warning", "passed_with_warnings", "continue"),
         "MULTI-DEPENDENCY": ("context, verify", "error", "blocked", "skip-target"),
         "MULTI-DEPENDENCY-DOCTOR": ("doctor", "error", "blocked", "skip-check"),
+        "VERIFY-UNKNOWN": ("verify", "error", "blocked", "stop-operation"),
+        "VERIFY-UNASSIGNED": ("verify", "error", "blocked", "stop-operation"),
         "VERIFY-CONFIG-UNTRACKED": ("verify", "error", "blocked", "skip-binding"),
         "VERIFY-TEST-OUTSIDE-CWD": ("verify", "error", "blocked", "skip-binding"),
         "MULTI-OWNERSHIP-CWD": ("verify", "error", "failed", "skip-binding"),

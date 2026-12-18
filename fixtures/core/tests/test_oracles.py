@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import sys
 import unittest
+from unittest.mock import patch
 
 FIXTURES_ROOT = Path(__file__).resolve().parents[1]
 CONFORMANCE_ROOT = FIXTURES_ROOT / "conformance"
@@ -23,12 +24,24 @@ from conformance import (
 
 
 class DiagnosticCoverageTests(unittest.TestCase):
+    def test_invalid_command_selection_stops_the_entire_operation(self):
+        ledger = json.loads(diagnostic_coverage.LEDGER.read_text(encoding="utf-8"))
+        registry = (diagnostic_coverage.ROOT / diagnostic_coverage.REGISTRY).read_text(encoding="utf-8")
+        for condition in ("VERIFY-UNKNOWN", "VERIFY-UNASSIGNED"):
+            with self.subTest(condition=condition):
+                row = next(line for line in registry.splitlines() if line.startswith(f"| `{condition}` |"))
+                changed = registry.replace(row, row.replace("stop-operation", "skip-binding"))
+                with patch.object(Path, "read_text", return_value=changed):
+                    result = diagnostic_coverage.validate(ledger)
+                self.assertIn(f"意味の回帰があります: {condition}", result["errors"])
+                self.assertEqual(result["semantic_coverage"], "Pending")
+
     def test_ledger_passes_and_rejects_mutations(self):
         original = json.loads(diagnostic_coverage.LEDGER.read_text(encoding="utf-8"))
         res = diagnostic_coverage.validate(original)
         self.assertEqual(res["errors"], [])
         self.assertEqual(res["semantic_coverage"], "Passed")
-        self.assertEqual(res["sourceDocuments"], 17)
+        self.assertEqual(res["sourceDocuments"], 18)
 
         missing = copy.deepcopy(original)
         missing["groups"][0]["conditionIds"].pop()
