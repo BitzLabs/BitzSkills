@@ -5,7 +5,7 @@
 # ///
 """Gate Bの認定コマンド（ADR-052の`Decision`の4番目の項目）。コミット済みのHEADから独立したクローンを2つ作り、
 それぞれで参照適合harnessを`--step N`で実行して結果を照合する（Step 2以降は構文解析器のアダプターも
-実行する）。Step 5では両クローンにCoreを導入し、書込み21件も検証する。作業ツリーにコミットされていない変更があれば実行しない。
+実行する）。Step 5では両クローンにCoreを導入し、書込みとverifyの補助操作も検証する。作業ツリーにコミットされていない変更があれば実行しない。
 
 `fixtures/certify_gate_a.py`と同じ作風・構成にする。`tests/`から`fixtures/`とCoreの導入先
 `plugins/bitz-core`を参照する（ADR-049の`Decision`の6番目の項目が許す向き）。`uv run`で実行する。
@@ -74,40 +74,59 @@ def _unique_fields(pairs):
     return fields
 
 
-def run_writes(uv, directory, timeout):
-    """当該クローンに導入した CLI だけを、同じクローンの書込み試験へ渡す。"""
+def run_cli_suites(uv, directory, timeout):
+    """当該クローンに一度だけ導入した CLI を、同じクローンの両試験へ渡す。"""
     project_env = directory.absolute() / CORE_SOURCE / ".venv"
     bitz = project_env / "bin" / "bitz"
     env = {**os.environ, "UV_PROJECT_ENVIRONMENT": str(project_env)}
     install = subprocess.run([uv, "sync", "--locked", "--project", CORE_SOURCE], cwd=directory,
                              capture_output=True, timeout=timeout, env=env)
     if install.returncode != 0:
-        return {"exitCode": None, "error": f"Coreの導入が終了コード{install.returncode}で失敗しました"}
-    completed = subprocess.run([uv, "run", "fixtures/core/write/runner.py", "--bitz", str(bitz)],
-                               cwd=directory, capture_output=True, timeout=timeout)
-    try:
-        report = json.loads(completed.stdout.decode("utf-8"), object_pairs_hook=_unique_fields)
-    except (ValueError, RecursionError):
-        return {"exitCode": completed.returncode, "error": "書込み試験の結果JSONの形式が不正です"}
-    return {"exitCode": completed.returncode, "report": report}
+        failure = {"exitCode": None, "error": f"Coreの導入が終了コード{install.returncode}で失敗しました"}
+        return failure, failure
+
+    def run(suite):
+        completed = subprocess.run([uv, "run", f"fixtures/core/{suite}/runner.py", "--bitz", str(bitz)],
+                                   cwd=directory, capture_output=True, timeout=timeout)
+        try:
+            report = json.loads(completed.stdout.decode("utf-8"), object_pairs_hook=_unique_fields)
+        except (ValueError, RecursionError):
+            return {"exitCode": completed.returncode, "error": "試験の結果JSONの形式が不正です"}
+        return {"exitCode": completed.returncode, "report": report}
+
+    return run("write"), run("verify_aux")
 
 
-def judge_writes(results):
+def judge_cli_results(results, name, count_key, expected, failures_key, empty):
     """Step 5 のローカル認定では、独立した各実行の全件合格を必須とする。"""
     if len(results) != CHECKOUTS:
-        return [f"書込み試験の結果は{CHECKOUTS}つ必要です"]
+        return [f"{name}の結果は{CHECKOUTS}つ必要です"]
     errors = []
     for index, result in enumerate(results, 1):
         report = result.get("report")
         if result.get("error"):
-            errors.append(f"書込み試験{index}: {result['error']}")
+            errors.append(f"{name}{index}: {result['error']}")
         elif type(result.get("exitCode")) is not int or result["exitCode"] != 0:
-            errors.append(f"書込み試験{index}: 終了コードが0ではありません")
+            errors.append(f"{name}{index}: 終了コードが0ではありません")
         elif not (isinstance(report, dict) and report.get("status") == "Passed"
-                  and type(report.get("count")) is int and report["count"] == 21
-                  and report.get("failures") == {}):
-            errors.append(f"書込み試験{index}: 21件すべての合格を確認できません")
+                  and type(report.get(count_key)) is int and report[count_key] == expected
+                  and report.get(failures_key) == empty):
+            errors.append(f"{name}{index}: {expected}件すべての合格を確認できません")
     return errors
+
+
+def judge_writes(results):
+    return judge_cli_results(results, "書込み試験", "count", 21, "failures", {})
+
+
+def judge_verify_aux(results):
+    try:
+        vectors = json.loads((ROOT / "fixtures/core/verify_aux/vectors.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError, RecursionError):
+        return ["verify補助操作の試験件数を取得できません"]
+    if not isinstance(vectors, list) or not vectors:
+        return ["verify補助操作の試験一覧が不正です"]
+    return judge_cli_results(results, "verify補助操作試験", "cases", len(vectors), "errors", [])
 
 
 def _normalized_conformance_body(stdout_bytes):
@@ -188,7 +207,7 @@ def main(argv=None):
     if head.returncode != 0:
         errors.append("`HEAD`のコミットがありません")
     commit = head.stdout.strip() or None
-    conformance, parser_adapter, writes = [], [], []
+    conformance, parser_adapter, writes, verify_aux = [], [], [], []
     if not errors:
         try:
             with tempfile.TemporaryDirectory(prefix="bitz-gate-b-") as temporary:
@@ -199,13 +218,16 @@ def main(argv=None):
                     if step >= 2:
                         parser_adapter.append(run_parser_adapter(uv, directory, 900))
                     if step == 5:
-                        writes.append(run_writes(uv, directory, 900))
+                        write_result, aux_result = run_cli_suites(uv, directory, 900)
+                        writes.append(write_result)
+                        verify_aux.append(aux_result)
         except (OSError, RuntimeError, subprocess.SubprocessError) as error:
             errors.append(str(error).split("\n")[0])
         else:
             errors = judge(step, conformance, parser_adapter)
             if step == 5:
                 errors.extend(judge_writes(writes))
+                errors.extend(judge_verify_aux(verify_aux))
     report = {
         "gateB": {"step": step, "result": "Passed" if not errors else "Failed"},
         "commit": commit,
@@ -221,6 +243,7 @@ def main(argv=None):
     }
     if step == 5:
         report["writeReports"] = writes
+        report["verifyAuxReports"] = verify_aux
     print(json.dumps(report, ensure_ascii=False, sort_keys=True, indent=2))
     return 0 if not errors else 1
 
