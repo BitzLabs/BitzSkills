@@ -1,0 +1,329 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "index.schema.json",
+  "title": "Core 1.1 文書索引",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "operation",
+    "scope",
+    "status",
+    "workspaces",
+    "documentCount",
+    "documents",
+    "diagnostics"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.1"
+    },
+    "operation": {
+      "const": "index"
+    },
+    "scope": {
+      "enum": [
+        "workspace",
+        "all-workspaces"
+      ]
+    },
+    "status": {
+      "$ref": "result.schema.json#/$defs/status"
+    },
+    "workspaces": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "path"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "documentCount": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "documents": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "$ref": "#/$defs/document"
+      }
+    },
+    "diagnostics": {
+      "$ref": "result.schema.json#/$defs/diagnostics"
+    }
+  },
+  "if": {
+    "properties": {
+      "status": {
+        "enum": [
+          "passed",
+          "passed_with_warnings"
+        ]
+      }
+    }
+  },
+  "then": {
+    "properties": {
+      "documents": {
+        "type": "array"
+      },
+      "documentCount": {
+        "type": "integer"
+      },
+      "workspaces": {
+        "minItems": 1
+      }
+    }
+  },
+  "else": {
+    "properties": {
+      "documents": {
+        "const": null
+      },
+      "documentCount": {
+        "const": null
+      }
+    }
+  },
+  "$defs": {
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "workspaceId",
+        "target"
+      ],
+      "properties": {
+        "workspaceId": {
+          "type": "string"
+        },
+        "target": {
+          "type": "string"
+        }
+      }
+    },
+    "statement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "id",
+        "documentId",
+        "localId",
+        "source",
+        "actor",
+        "activation",
+        "modality",
+        "reason",
+        "operation",
+        "extensions",
+        "unknownExtensions",
+        "untrustedText",
+        "raw"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "documentId": {
+          "type": "string"
+        },
+        "localId": {
+          "type": "string"
+        },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "path",
+            "line",
+            "column"
+          ],
+          "properties": {
+            "path": {
+              "type": "string"
+            },
+            "line": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "column": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "actor": {
+          "type": "string"
+        },
+        "activation": {
+          "type": "object"
+        },
+        "modality": {
+          "enum": [
+            "MUST",
+            "SHOULD",
+            "MAY"
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "operation": {
+          "type": "object"
+        },
+        "extensions": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "unknownExtensions": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "untrustedText": {
+          "const": true
+        },
+        "raw": {
+          "type": "string"
+        }
+      }
+    },
+    "document": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "workspaceId",
+        "id",
+        "path",
+        "title",
+        "status",
+        "extensions",
+        "statements",
+        "relations",
+        "implements",
+        "changes",
+        "tests"
+      ],
+      "properties": {
+        "workspaceId": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "extensions": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^x-"
+          }
+        },
+        "statements": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/statement"
+          }
+        },
+        "relations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "type",
+              "workspaceId",
+              "target"
+            ],
+            "properties": {
+              "type": {
+                "type": "string"
+              },
+              "workspaceId": {
+                "type": "string"
+              },
+              "target": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "implements": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "changes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "tests": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "command",
+              "covers"
+            ],
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "command": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "covers": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/target"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
