@@ -29,7 +29,8 @@
 
 - `scope` は `selected`（対象指定）、`all`（省略）、`all-workspaces`（全体）。
   `requestedCommands` は整列済みの指定名、指定なしは空配列とする。
-- `targetResults` は通常の対象と `bindingRefs` を保持する。複合構成の対象は修飾する。
+- `targetResults` は通常の対象と `bindingRefs` を保持する。通常の §6 と同じく起動前に遮断した ID だけを参照から除き、
+  事前表示や名前による除外では参照を消さない。遮断した割当ても `bindings` に残す。起動の有無は `execution` で確認する。複合構成の対象は修飾する。
   `bindings` は全所有者を通した一覧で、`id` は通常の `bindingId`。未確定の一覧は空配列とする。
   `selected` は選択の有無、`execution` は未起動なら `not_started`、起動した場合はコマンドの状態とする。
   生成失敗は `not_started` とし、`commands` に通常の `spawn_error` の結果を残す。
