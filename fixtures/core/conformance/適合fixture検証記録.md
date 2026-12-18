@@ -2687,3 +2687,14 @@ Core 1.1 の書込み操作による実測と Gate B の判定は未実施。
 [適合試験](../verify_aux/vectors.json) に U25〜U40 を追加した。既存24件を維持し、同一対象の遮断と成功・失敗・障害、
 全遮断、共有、複合構成、事前表示と選択実行を検査する。別途 `uv run fixtures/core/run_fixture_tests.py` で118件合格。
 実 CLI の結果は [Gate B](../../../tests/bitz-core/Gate-B認定記録.md) に記録した。
+
+## 2026-12-19 拡張用ディレクトリの予約と文書索引（ADR-103・104）
+
+[索引の適合試験](../index/vectors.json) 47件を追加した。予約名の種別、TASK 境界、単独・複合の所有者、
+宣言と意味中間表現、異常終了時に部分一覧を返さないことを対象とする。
+
+`e5edfc15507c11a4716bc0a97edc5667d9a7ebb1` で独立検分し、詳細設計と試算の補足後の
+`7fabc3debad32f908e701c682b165b2f49bdb54e` で `uv run fixtures/core/certify_gate_a.py` を再実行した。
+両方とも `Allowed`、エラー0件。各2クローンで監査と基盤試験が終了0となった。
+監査レポートの SHA-256 は `605e78a707135a79decbe6089eab862a8caf23ebca174d8284734f4a4e64b1e5` で一致した。
+基盤試験は125件。実装の結果は [Gate B](../../../tests/bitz-core/Gate-B認定記録.md) に記録した。

@@ -1685,3 +1685,18 @@ GitHub Actions は `unit` ジョブで書込み21件を別に検査し、従来�
 共有時の起動回数と所有者側の診断数も照合した。従来の実装で通過し、前節の仕様との差は詳細設計の改訂で解消した。
 
 環境は CPython 3.12.3、Git 2.43.0、uv 0.11.28、Linux x86_64。ローカルの認定であり GitHub Actions と Gate C は含めない。
+
+## 2026-12-19 拡張用ディレクトリの予約と文書索引（ADR-103・104）
+
+[Gate A](../../fixtures/core/conformance/適合fixture検証記録.md) 認定後、`11a446d4cd9118d3ce7bdefc9c613e816d7c7685` の
+クリーンな作業ツリーで `uv run tests/bitz-core/certify_gate_b.py --step 5` を実行した。
+独立検分でも同じコミットで再実行した。いずれも `Passed`、終了0、エラー0件。
+各2クローンの適合レポートの SHA-256 は `2a7abbd39f0c7f068db8271724d55f33fdb604927352d7b8275557f75fc7efbf` で一致した。
+各クローンで書込み21件、`verify` の補助操作40件、[索引47件](../../fixtures/core/index/vectors.json) が通過した。
+
+初回の適合試験では検出できなかった、途中の文書消失と YAML の変換例外を独立検分で確認し、回帰試験を追加した。
+文書集合が途中で変わる試験と、初回・カタログ作成時・最終確認の各段階で親をリンクに差し替えた試験では終了3、
+サロゲートや変換できない整数を含む文書は終了1で、いずれも一覧と件数は `null` となった。
+`PYTHONHASHSEED=123 uv run --project plugins/bitz-core python tests/bitz-core/run_test_files.py tests/bitz-core/test_*.py` で1799件合格。
+
+環境は CPython 3.12.3、Git 2.43.0、uv 0.11.28、Linux x86_64。ローカルの認定であり GitHub Actions と Gate C は含めない。
