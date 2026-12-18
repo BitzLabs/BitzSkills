@@ -10,6 +10,7 @@ from . import lex, messages
 from .config import Diagnostic
 
 _RESERVED = frozenset({"reports", "journal", "plans"})
+_EXTENSION_DIRS = frozenset({"notes", "extensions", "glossary"})
 KIND_DIRS = tuple(lex.DOC_KIND_DIR.values())
 
 
@@ -47,6 +48,8 @@ def top_level(spec_dir: str, *, directories: set[str] | None = None) -> list[str
 
     unknown = []
     for name, mode in _entries(spec_dir, ".spec"):
+        if name in _EXTENSION_DIRS and stat.S_ISDIR(mode):
+            continue
         if stat.S_ISLNK(mode) or (name != "bitz.yaml" and name not in KIND_DIRS):
             unknown.append(name)
         elif name in KIND_DIRS and stat.S_ISDIR(mode) and directories is not None:
