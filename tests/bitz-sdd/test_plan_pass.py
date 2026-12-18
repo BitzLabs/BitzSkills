@@ -1117,6 +1117,23 @@ class UnprintableText(PassCase):
 class OrdinaryFlow(PassCase):
     """規範の普通の流れを、始めから終わりまで通す。"""
 
+    def test_verify_auxiliary_record_cannot_pass_phase(self) -> None:
+        """ADR-101。外側の記録が通常の合格でも、元の操作が補助操作なら通過させない。"""
+        phase = phase_text("P1", "      - verify: {scope: phase}\n")
+        head = self.commit(PLAN=plan_text(phase), T1=task_text())
+        good = observation(head)
+        for operation in ("verify-plan", "verify-selected"):
+            with self.subTest(operation=operation):
+                raw = {**good["rawResult"], "operation": operation}
+                self.ws.write(record_path(head), json.dumps({**good, "rawResult": raw}))
+                self.commit()
+                self.assertFalse(self.view(code=1)["ready"])
+                self.assertFalse(self.record(code=1)["ready"])
+                self.assertEqual(self.git("status", "--porcelain"), "")
+        self.ws.write(record_path(head), json.dumps(good))
+        self.commit()
+        self.assertTrue(self.view()["ready"])
+
     def test_flow(self) -> None:
         quality = "      - tasks: done\n      - quality: {scope: phase}\n"
         phases = [phase_text("P1", quality + MANUAL), phase_text("P2", "      - verify: {scope: phase}\n")]
