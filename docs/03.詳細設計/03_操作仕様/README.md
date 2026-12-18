@@ -15,6 +15,7 @@
 | `context` | [01_context.md](01_context.md) | 完全解決したコンテキストと古くなったコンテキスト一式の使用の防止 |
 | `check` | [02_check.md](02_check.md) | 静的検査とGitの差分保護 |
 | `verify` | [03_verify.md](03_verify.md) | 規範文対応のテストの実行 |
+| `verify --dry-run`、`verify --command` | [06_verifyの補助操作.md](06_verifyの補助操作.md) | Core 1.1 の事前表示と絞り込み実行 |
 | `doctor` | [04_doctor.md](04_doctor.md) | 導入・互換性・環境診断 |
 | `init`、`new`、`edit`、`status` | [05_書込み操作.md](05_書込み操作.md) | Core 1.1 の設定作成と仕様文書の書込み |
 

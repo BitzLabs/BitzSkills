@@ -28,6 +28,8 @@ Intent -> Context -> Pre-check -> Implement -> Post-check -> Verify -> Human Rev
 7. **人手レビュー**（Human Review）: 対応する規範文、テストの結果、最終差分、証明していない事項を人間が確認する。
 8. **完了**（Done）: TASKが起点の場合は`done`へ変更し、最終の`bitz check <TASK-ID>`を通してGitへ記録する。
 
+Core 1.1 の `verify-plan` と `verify-selected` は検証記録にも最終通過にも使わない。通常の `verify` の結果を確認する。
+
 `context`、`check`、`verify`は、`passed`または`passed_with_warnings`だけを通過状態とする。`context`ではさらに
 `resolution.complete: true`とコンテキストのハッシュ値を必要とする。`failed`、`blocked`、`error`、引数不正では
 次の段階へ進まず、`verify`が非成功の場合は人手レビューと完了へ進まない。Core 1.0は警告を昇格する`--strict`を

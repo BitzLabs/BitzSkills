@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "verify-aux.schema.json",
+  "title": "Core 1.1 verify の補助操作",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "operation", "status", "scope", "requestedCommands", "targetResults", "bindings", "commands", "diagnostics"],
+  "properties": {
+    "schemaVersion": {"const": "1.1"},
+    "operation": {"enum": ["verify-plan", "verify-selected"]},
+    "status": {"enum": ["planned", "selected_passed", "error", "failed", "blocked"]},
+    "scope": {"enum": ["selected", "all", "all-workspaces"]},
+    "requestedCommands": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "^[a-z][a-z0-9-]{0,31}$"}},
+    "targetResults": {"type": "array", "items": {
+      "type": "object", "additionalProperties": false, "required": ["target", "bindingRefs"],
+      "properties": {"target": {"type": "string"}, "bindingRefs": {"type": "array", "items": {"type": "string"}}}
+    }},
+    "bindings": {"type": "array", "items": {
+      "type": "object", "additionalProperties": false, "required": ["id", "selected", "execution", "argv", "cwd", "timeoutSeconds"],
+      "properties": {
+        "id": {"type": "string"}, "selected": {"type": "boolean"},
+        "execution": {"enum": ["not_started", "passed", "passed_with_warnings", "failed", "error"]},
+        "argv": {"type": ["array", "null"], "items": {"type": "string"}},
+        "cwd": {"type": ["string", "null"]}, "timeoutSeconds": {"type": ["integer", "null"], "minimum": 1}
+      },
+      "if": {"properties": {"selected": {"const": false}}},
+      "then": {"properties": {"execution": {"const": "not_started"}}}
+    }},
+    "commands": {"type": "array", "items": {"$ref": "result.schema.json#/$defs/command"}},
+    "diagnostics": {"$ref": "result.schema.json#/$defs/diagnostics"}
+  },
+  "if": {"properties": {"operation": {"const": "verify-plan"}}},
+  "then": {"properties": {
+    "status": {"not": {"const": "selected_passed"}}, "commands": {"maxItems": 0},
+    "bindings": {"items": {"properties": {"execution": {"const": "not_started"}}}}
+  }},
+  "else": {"properties": {
+    "status": {"not": {"const": "planned"}}, "requestedCommands": {"minItems": 1}
+  }}
+}
