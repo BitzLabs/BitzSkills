@@ -34,6 +34,7 @@ class _Index:
         self.add_diagnostics(catalog.diagnostics)
         if catalog.stopped:
             return False
+        index_inputs.verify_catalog(root, {os.path.join(root, entry.path) for entry in catalog.entries})
         valid = (entry for entry in catalog.entries if entry.counted and not entry.duplicate)
         for entry in sorted(valid, key=lambda entry: entry.doc_id):
             if "refs" in entry.frontmatter:

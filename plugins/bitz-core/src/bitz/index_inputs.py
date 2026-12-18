@@ -65,10 +65,12 @@ def _documents(root: str) -> dict[str, tuple[int, ...]]:
 class Inputs:
     files: dict[str, tuple[int, ...]] = field(default_factory=dict)
     owners: dict[str, str] = field(default_factory=dict)
+    documents: dict[str, dict[str, tuple[int, ...]]] = field(default_factory=dict)
 
     def watch(self, root: str, owner: str) -> None:
         if root not in self.owners:
-            self.files.update(_documents(root))
+            self.documents[root] = _documents(root)
+            self.files.update(self.documents[root])
             self.owners[root] = owner
 
     def opener(self, path: str, flags: int) -> int:
@@ -106,9 +108,8 @@ class Inputs:
                 raise Changed
         for root, owner in self.owners.items():
             try:
-                for path, identity in _documents(root).items():
-                    if self.files.get(path) != identity:
-                        raise Changed
+                if _documents(root) != self.documents[root]:
+                    raise Changed
             except discovery.DiscoveryError as exc:
                 return exc.diagnostic(owner)
         return None
@@ -138,3 +139,10 @@ def watch_workspace(root: str, owner: str) -> None:
     inputs = _current.get()
     if inputs is not None:
         inputs.watch(root, owner)
+
+
+def verify_catalog(root: str, paths: set[str]) -> None:
+    """前後の列挙が同じでも、カタログの作成時だけ消えた文書を検出する。"""
+    inputs = _current.get()
+    if inputs is not None and inputs.documents[root].keys() != paths:
+        raise Changed

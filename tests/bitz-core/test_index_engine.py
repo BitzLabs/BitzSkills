@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from bitz import config, document, index, index_inputs, indexdata
+from bitz import config, discovery, document, index, index_inputs, indexdata
 from bitz.cliargs import ParsedArgs
 
 CONFIG = 'schemaVersion: "1.0"\nearsAi: "1.0"\nworkspace: {id: root}\n'
@@ -108,6 +108,33 @@ class IndexEngine(unittest.TestCase):
 
     def test_removed(self):
         self.after_read(self.doc.unlink)
+
+    def test_missing_only_during_catalog(self):
+        walk = discovery.walk
+        calls = 0
+
+        def transient_gap(spec, directory):
+            nonlocal calls
+            calls += 1
+            return iter(()) if calls == 2 else walk(spec, directory)
+
+        with patch.object(discovery, "walk", transient_gap):
+            self.check_stop(3, "SPEC-INDEX-CHANGED-001")
+
+    def test_removed_at_final_enumeration(self):
+        before = index_inputs._documents(str(self.root))
+        with patch.object(index_inputs, "_documents", side_effect=[before, {}]):
+            self.check_stop(3, "SPEC-INDEX-CHANGED-001")
+
+    def test_identity_changed_at_final_enumeration(self):
+        before = index_inputs._documents(str(self.root))
+        path = str(self.doc)
+        for field in range(len(before[path])):
+            with self.subTest(field=field):
+                changed = list(before[path])
+                changed[field] += 1
+                with patch.object(index_inputs, "_documents", side_effect=[before, {path: tuple(changed)}]):
+                    self.check_stop(3, "SPEC-INDEX-CHANGED-001")
 
     def test_replaced_with_same_size_and_time(self):
         other = self.root / "other"
