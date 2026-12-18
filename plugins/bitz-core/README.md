@@ -1,6 +1,6 @@
 # bitz-core
 
-公開版 1.0.1 の CLI（`bitz`）は `context`、`check`、`verify`、`doctor` を提供する。開発中の Core 1.1 では、単一ワークスペースに仕様文書を書く4操作と、検証の事前表示・絞り込み実行を追加する。
+公開版 1.0.1 の CLI（`bitz`）は `context`、`check`、`verify`、`doctor` を提供する。開発中の Core 1.1 では、単一ワークスペースに仕様文書を書く4操作と、検証の事前表示・絞り込み実行、文書索引を追加する。
 
 - source tree: `src/bitz/`（配布物名・import package名・CLI実行体名はすべて `bitz`）
 - runtime依存: `ruamel.yaml==0.19.1`（YAML 1.2部分集合を安全に解析するためのexact pin）
@@ -52,6 +52,20 @@ uv run --project "$core" bitz status TASK-001 done --dry-run
 これらの補助操作は正常に完了しても **終了5** となり、`--report` と併用できない。
 最終判定や検証記録には、同じ対象に対して追加指定を外した `bitz verify` を使う。
 詳細は [補助操作の仕様](../../docs/03.詳細設計/03_操作仕様/06_verifyの補助操作.md) を参照する。
+
+## 開発版 1.1 で文書索引を取得する
+
+`bitz index` は現在のワークスペースの全仕様文書を状態にかかわらず JSON で返す。
+複合構成では `bitz index --workspace api` で登録済みの `api` を選び、
+`bitz index --all-workspaces` でルートとメンバーをまとめて取得できる。
+各文書には規範文の原文、関係、テスト対応、`x-` 項目が含まれる。公開や保存の前に内容を確認する。
+
+正常な0件は `documents: []`、一覧を確定できないときは `documents: null` になる。
+終了コード・操作名・版・状態と対象範囲を確認する。テストや文書生成は実行しない。
+詳細は [文書索引仕様](../../docs/03.詳細設計/03_操作仕様/07_index.md) を参照する。
+
+`.spec/notes/`・`.spec/extensions/`・`.spec/glossary/` は実ディレクトリの場合のみ予約される。
+Core は内部を仕様文書として探索しない。これらの変更も TASK の `changes` に含める。
 
 ## リリースの手順（保守者向け）
 
