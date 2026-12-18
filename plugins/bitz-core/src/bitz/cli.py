@@ -101,7 +101,12 @@ def main(argv: list[str] | None = None) -> int:
             fmt = parsed.single.get("--format", "markdown")
             _emit(result, fmt, render_context_markdown)
             return exit_code
-        # `parse_argv`は公開の4つの操作のどれかだけを返す（`cliargs.OPERATIONS`）。
+        if parsed.operation == "index":
+            from . import index as index_op
+
+            result, exit_code = index_op.run(parsed, cwd, env)
+            _write_stdout_utf8(json.dumps(result, ensure_ascii=False, separators=(",", ":")) + "\n")
+            return exit_code
         result, exit_code = verify_op.run(parsed, cwd, env)
         fmt = parsed.single.get("--format", "text")
         _emit(result, fmt, render_verify_text)

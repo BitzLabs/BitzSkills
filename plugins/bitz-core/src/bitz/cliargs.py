@@ -13,7 +13,7 @@ from . import lex
 from .errors import CliArgError
 from .lex import DOCUMENT_ID_ALL
 
-OPERATIONS = ("context", "check", "verify", "doctor")
+OPERATIONS = ("context", "check", "verify", "doctor", "index")
 
 _TIMEOUT_RE = re.compile(r"^[1-9][0-9]{0,3}$")
 _DIGEST_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
@@ -201,6 +201,27 @@ def parse_doctor(rest: list[str]) -> ParsedArgs:
     return parsed
 
 
+def parse_index(rest: list[str]) -> ParsedArgs:
+    op = "index"
+    parsed = _tokenize(
+        op,
+        rest,
+        flags={"--all-workspaces"},
+        single={"--workspace", "--format"},
+        repeat=set(),
+    )
+    if parsed.positionals:
+        raise CliArgError(op, "indexは位置引数を受け付けません")
+    if "--workspace" in parsed.single:
+        if "--all-workspaces" in parsed.flags:
+            raise CliArgError(op, "--workspaceと--all-workspacesは排他です")
+        workspace = parsed.single["--workspace"]
+        if not lex.WORKSPACE_ID_RE.fullmatch(workspace):
+            raise CliArgError(op, f"--workspaceの値が不正です: {workspace}")
+    _check_format(op, parsed, ("json",), "json")
+    return parsed
+
+
 def parse_check(rest: list[str]) -> ParsedArgs:
     op = "check"
     parsed = _tokenize(
@@ -346,4 +367,6 @@ def parse_argv(argv: list[str]) -> ParsedArgs:
         return parse_check(rest)
     if op == "verify":
         return parse_verify(rest)
+    if op == "index":
+        return parse_index(rest)
     return parse_context(rest)

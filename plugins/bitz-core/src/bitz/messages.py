@@ -555,6 +555,7 @@ HELP_TOP = """\
   check    仕様文書のEARS-AI、スキーマ、ID、関係、状態、パス、トレース、Gitの差分を検査する
   verify   検証対象のテスト対応を確かめ、bitz.yamlに定義したテストコマンドを実行する
   doctor   Coreと.spec/を利用できる前提を、読取り専用で診断する
+  index    仕様文書の宣言と解析済みの規範文をJSONで返す
 
 単一ワークスペースの書込み操作（--dry-runで下見）:
   init     現在のディレクトリに.spec/bitz.yamlを作る
@@ -710,11 +711,30 @@ Coreと.spec/を利用できる前提を、読取り専用で診断します。�
 --require-capabilityは、この3つと一緒に指定します。
 """
 
+_HELP_INDEX = """\
+使い方:
+  bitz index [--workspace <workspace-id>] [--format json]
+  bitz index --all-workspaces [--format json]
+
+仕様文書の宣言と解析済みの規範文を、文書の状態を問わず読み取ります。ファイルは変更しません。
+
+引数とオプション:
+  --workspace <workspace-id>
+      索引を作るワークスペース。省略時は作業ワークスペースが対象です。
+  --all-workspaces
+      複合ワークスペースのルートと全メンバーを対象にします。--workspaceとは同時に指定できません。
+  --format json
+      出力形式はJSONのみです。省略してもJSONで出力します。
+  --help
+      この使い方を表示します。
+"""
+
 HELP_BY_OPERATION = {
     "context": _HELP_CONTEXT,
     "check": _HELP_CHECK,
     "verify": _HELP_VERIFY,
     "doctor": _HELP_DOCTOR,
+    "index": _HELP_INDEX,
 }
 
 

@@ -1,7 +1,7 @@
 """`bitz --help`、`bitz <操作> --help`、`bitz --version`の単体試験（ADR-075、Core実行環境・CLI基盤契約 §5.1）。
 
 - 各操作の`--help`は、操作仕様（`docs/03.詳細設計/03_操作仕様/0*.md`）の§2の公開構文を一字も変えずに含み、公開構文のすべての
-  オプションを説明する。全体の`--help`は公開の4つの操作をすべて挙げる。
+  オプションを説明する。全体の`--help`は公開操作をすべて挙げる。
 - `--help`と`--version`は、ワークスペースの外でも、Gitの実行ファイルがなくても、終了コード0で標準出力だけへ書く。Gitを呼ばず、
   ファイルを作らない。標準出力はロケールの文字コードによらずUTF-8で、改行で終わる。
 - `--version`の1行は、`doctor`の結果の`core.version`と同じ値を使う。
@@ -33,6 +33,7 @@ SPEC_FILES = {
     "check": "02_check.md",
     "verify": "03_verify.md",
     "doctor": "04_doctor.md",
+    "index": "07_index.md",
 }
 SOURCE_DIR = str(Path(bitz.__file__).resolve().parents[1])  # 試験対象のCoreのsrc（PYTHONPATHで差し替えた場合も追従する）
 CONFIG = 'schemaVersion: "1.0"\nlanguage: ja\nearsAi: "1.0"\n'
@@ -151,6 +152,7 @@ class HelpTextTests(unittest.TestCase):
             ["check", "--format=json", "--help"],
             ["doctor", "--help", "--help"],
             ["context", "--help"],
+            ["index", "--report", "--format", "text", "--help"],
         ):
             with self.subTest(argv=argv):
                 code, out, err = run_in_process(argv)
