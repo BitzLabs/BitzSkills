@@ -22,6 +22,7 @@ from dataclasses import dataclass, field
 from . import config as config_mod
 from . import discovery
 from . import gitutil
+from . import index_inputs
 from . import lex
 from . import limits as limits_mod
 from . import messages
@@ -1060,6 +1061,7 @@ def _check_resource_limits(
             return diag
 
         try:
+            index_inputs.watch_workspace(wroot, wid)
             for md_path in _iter_spec_md_files(wroot):
                 try:
                     size = os.path.getsize(md_path)
@@ -1070,7 +1072,7 @@ def _check_resource_limits(
                     return diag
 
                 try:
-                    with open(md_path, "rb") as f:
+                    with index_inputs.open_input(md_path) as f:
                         raw = f.read()
                 except OSError:
                     continue

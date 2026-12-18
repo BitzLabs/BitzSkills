@@ -17,7 +17,7 @@ from dataclasses import dataclass, field
 
 from . import frontmatter as fm_mod
 from . import limits as limits_mod
-from . import discovery, lex, messages
+from . import discovery, index_inputs, lex, messages
 from .discovery import top_level as _discover_top_level
 from .config import Diagnostic
 from .earsai import ir as ir_mod
@@ -128,7 +128,7 @@ class CatalogResult:
 
 def _read_bytes(abs_path: str) -> tuple[bytes | None, bool]:
     try:
-        with open(abs_path, "rb") as f:
+        with index_inputs.open_input(abs_path) as f:
             return f.read(), True
     except OSError:
         return None, False
@@ -269,7 +269,8 @@ def _check_sections(h2_index: list[tuple[int, str]], lines: list[str], path: str
 
 
 def _process_document(
-    spec_dir: str, path: str, kind: str, workspace_id: str, limits: limits_mod.Limits = limits_mod.ABSOLUTE
+    spec_dir: str, path: str, kind: str, workspace_id: str, limits: limits_mod.Limits = limits_mod.ABSOLUTE,
+    *, declarations_only: bool = False,
 ) -> DocEntry:
     abs_path = os.path.join(spec_dir, path[len(".spec/") :])
 
@@ -278,7 +279,7 @@ def _process_document(
         entry = DocEntry(path=path, kind=kind)
         entry.hard = [_mk("SPEC-INPUT-READ-001", "error", "error", messages.SPEC_IO_UNREADABLE, path, workspace_id)]
         return entry
-    return _process_document_content(raw, path, kind, workspace_id, limits)
+    return _process_document_content(raw, path, kind, workspace_id, limits, declarations_only=declarations_only)
 
 
 def _process_document_content(
@@ -289,6 +290,7 @@ def _process_document_content(
     limits: limits_mod.Limits = limits_mod.ABSOLUTE,
     *,
     identity_only: bool = False,
+    declarations_only: bool = False,
 ) -> DocEntry:
     """バイト列から:class:`DocEntry`を組み立てる（`_process_document`のファイルの読取り以降を共有する）。
 
@@ -378,7 +380,7 @@ def _process_document_content(
     stem = basename[:-3] if basename.endswith(".md") else basename
     m = _FILE_ID_RE.match(stem)
     file_id = m.group(1) if m else None
-    if file_id != entry.doc_id:
+    if not declarations_only and file_id != entry.doc_id:
         entry.hard = [_mk("SPEC-FILE-NAME-001", "error", "failed", messages.FILE_NAME_MISMATCH, path, workspace_id, key="id")]
         return entry
 
@@ -436,6 +438,13 @@ def _process_document_content(
 
     if hard_ears:
         entry.hard = hard_ears
+        return entry
+
+    if declarations_only:
+        # index は解析済みの規範文をそのまま返す。節や配置、approved の規範文の有無は check の診断。
+        entry.statements = parse_result.statements
+        entry.statement_count = len(entry.statements)
+        entry.counted = True
         return entry
 
     # --- 配置の検査（`continue`、`skip-document`にしない） -------------------------
@@ -502,9 +511,11 @@ def build_catalog(
     limits: limits_mod.Limits = limits_mod.ABSOLUTE,
     qualify_summary_ids: bool = False,
     overlay: tuple[str, bytes] | None = None,
+    declarations_only: bool = False,
 ) -> CatalogResult:
     """ワークスペースの仕様文書の一覧を作り、各文書を検査する。
 
+    declarations_only は index 用で、ファイル名、章立て、規範文の配置と必須性を検査しない。
     ``limits``は、仕様文書のファイル数（`specFileCount`）とファイル単位の上限を決める（安全な入出力・互換性 §4.1）。
     単一ワークスペースは作業ワークスペースの設定、複合ワークスペースはルートワークスペースの設定から決めた値を渡す。
     """
@@ -579,9 +590,13 @@ def build_catalog(
     for kind in ("REQ", "TECH", "ADR", "TASK"):
         for path in kind_files[kind]:
             if overlay is not None and path == overlay[0]:
-                entries.append(_process_document_content(overlay[1], path, kind, workspace_id, limits))
+                entries.append(_process_document_content(
+                    overlay[1], path, kind, workspace_id, limits, declarations_only=declarations_only
+                ))
             else:
-                entries.append(_process_document(spec_dir, path, kind, workspace_id, limits))
+                entries.append(_process_document(
+                    spec_dir, path, kind, workspace_id, limits, declarations_only=declarations_only
+                ))
 
     # --- IDの一意性（ファイル名／フロントマターの段階を通過した文書だけを対象にする） --------
     by_id: dict[str, list[DocEntry]] = {}
