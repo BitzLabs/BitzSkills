@@ -22,5 +22,21 @@
   {"id":"U21","args":["--command"],"exit":4,"runs":[]},
   {"id":"U22","args":["--dry-run","--command","unit"],"format":"text","status":"planned","exit":5,"runs":[]},
   {"id":"U23","args":["--command","unit"],"format":"text","status":"selected_passed","exit":5,"runs":["root::unit"]},
-  {"id":"U24","setup":"green","args":[],"status":"passed","exit":0,"runs":["root::integration","root::unit"]}
+  {"id":"U24","setup":"green","args":[],"status":"passed","exit":0,"runs":["root::integration","root::unit"]},
+  {"id":"U25","setup":"partial-pass","args":["REQ-001"],"status":"blocked","exit":2,"runs":["root::unit"]},
+  {"id":"U26","setup":"partial-fail","args":["REQ-001"],"status":"failed","exit":1,"runs":["root::unit"]},
+  {"id":"U27","setup":"partial-signal","args":["REQ-001"],"status":"error","exit":3,"runs":["root::unit"]},
+  {"id":"U28","setup":"partial-none","args":["REQ-001"],"status":"blocked","exit":2,"runs":[]},
+  {"id":"U29","setup":"partial-pass","args":["REQ-001","--command","unit"],"status":"blocked","exit":2,"runs":["root::unit"]},
+  {"id":"U30","setup":"partial-fail","args":["REQ-001","--command","unit"],"status":"failed","exit":1,"runs":["root::unit"]},
+  {"id":"U31","setup":"partial-signal","args":["REQ-001","--command","unit"],"status":"error","exit":3,"runs":["root::unit"]},
+  {"id":"U32","setup":"partial-none","args":["REQ-001","--command","unit"],"status":"blocked","exit":2,"runs":[]},
+  {"id":"U33","setup":"partial-shared","args":[],"status":"blocked","exit":2,"runs":["root::unit"]},
+  {"id":"U34","setup":"partial-multi","args":["--all-workspaces"],"status":"blocked","exit":2,"runs":["api::unit"]},
+  {"id":"U35","setup":"partial-shared","args":["--command","unit"],"status":"blocked","exit":2,"runs":["root::unit"]},
+  {"id":"U36","setup":"partial-multi","args":["--all-workspaces","--command","unit"],"status":"blocked","exit":2,"runs":["api::unit"]},
+  {"id":"U37","setup":"partial-fail","args":["REQ-001","--dry-run"],"status":"blocked","exit":2,"runs":[]},
+  {"id":"U38","setup":"partial-fail","args":["REQ-001","--command","integration"],"status":"blocked","exit":2,"runs":[]},
+  {"id":"U39","setup":"partial-multi","args":["--all-workspaces","--dry-run","--command","integration"],"status":"blocked","exit":2,"runs":[]},
+  {"id":"U40","setup":"partial-multi","args":["REQ-001"],"status":"blocked","exit":2,"runs":["api::unit"]}
 ]
