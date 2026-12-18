@@ -14,6 +14,8 @@ def validate(ledger=None, root=ROOT):
     text = (root / REGISTRY).read_text()
     rows = re.findall(r"^\| `([^`]+)` \| ([^|]+) \| `([^`]+)` \| ([^|]+) \| ([^|]+) \| ([^|]+) \| `([^`]+)` \| (\d+) \| (.*)\|$", text, re.M)
     actual = {row[0] for row in rows}
+    if len(actual) != len(rows):
+        errors.append("診断レジストリの条件が重複しています")
     mapped = [identifier for group in ledger["groups"] for identifier in group["conditionIds"]]
     if len(mapped) != len(set(mapped)):
         errors.append("条件の対応が重複しています")
@@ -37,6 +39,10 @@ def validate(ledger=None, root=ROOT):
     expected_rows = {
         "INPUT-IO-DISCOVERY": ("parse", "error", "error", "stop-operation"),
         "MULTI-IO-DISCOVERY": ("all", "error", "error", "stop-multi-workspace"),
+        "WORKSPACE-CONFIG-MISSING": ("context, check, verify, index", "error", "blocked", "stop-operation"),
+        "WORKSPACE-ENTRY-UNKNOWN": ("check, index", "warning", "passed_with_warnings", "continue"),
+        "INDEX-INPUT-CHANGED": ("index", "error", "error", "stop-operation"),
+        "INDEX-OUTPUT-LIMIT": ("index", "error", "failed", "stop-operation"),
         "CTX-COVERAGE-TEST-MUST": ("context, verify", "error", "blocked", "skip-target"),
         "CTX-COVERAGE-TEST-MUST-IMPLEMENT": ("context", "warning", "passed_with_warnings", "continue"),
         "CTX-COVERAGE-TEST-SHOULD": ("context, verify", "warning", "passed_with_warnings", "continue"),
