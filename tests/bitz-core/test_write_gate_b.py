@@ -1,4 +1,4 @@
-"""Step 5 の Gate B に書込み試験とverify補助操作試験の両クローンの証拠を求める。"""
+"""Step 5 の Gate B に追加 CLI 試験の両クローンの証拠を求める。"""
 
 from contextlib import redirect_stdout
 import io
@@ -19,6 +19,10 @@ def success():
 
 def aux_success():
     return {"exitCode": 0, "report": {"status": "Passed", "cases": 2, "errors": []}}
+
+
+def index_success():
+    return {"exitCode": 0, "report": {"status": "Passed", "cases": 1, "errors": []}}
 
 
 class WriteGateTests(unittest.TestCase):
@@ -59,41 +63,60 @@ class WriteGateTests(unittest.TestCase):
         read.side_effect = OSError()
         self.assertTrue(gate.judge_verify_aux([aux_success(), aux_success()]))
 
+    @patch.object(Path, "read_text", autospec=True, return_value='[{"id":"I01"}]')
+    def test_index_requires_its_own_vectors_in_both_clones(self, read):
+        valid = index_success()
+        self.assertEqual(gate.judge_index([valid, valid]), [])
+        read.assert_called_once_with(gate.ROOT / "fixtures/core/index/vectors.json", encoding="utf-8")
+        self.assertTrue(gate.judge_index([valid]))
+        for invalid in (aux_success(), {**valid, "exitCode": 1},
+                        {**valid, "report": {**valid["report"], "errors": ["I01"]}}):
+            self.assertTrue(gate.judge_index([invalid, valid]))
+            self.assertTrue(gate.judge_index([valid, invalid]))
+        read.return_value = "[]"
+        self.assertTrue(gate.judge_index([valid, valid]))
+
     def test_install_and_run_in_each_clone(self):
         def completed(code, data=b""):
             return subprocess.CompletedProcess([], code, stdout=data)
 
         directory = Path("/tmp/checkout1")
         with patch.object(gate.subprocess, "run", return_value=completed(1)) as run:
-            failure, aux_failure = gate.run_cli_suites("uv", directory, 900)
+            failure, aux_failure, index_failure = gate.run_cli_suites("uv", directory, 900)
             self.assertTrue(gate.judge_writes([success(), failure]))
             self.assertIn("error", aux_failure)
+            self.assertIn("error", index_failure)
             run.assert_called_once()
         for output in (b"", b"invalid", b'{"count":21,"count":21}', None):
             write = completed(0, output if output is not None else json.dumps(success()["report"]).encode())
             aux = completed(0, output if output is not None else json.dumps(aux_success()["report"]).encode())
-            with patch.object(gate.subprocess, "run", side_effect=[completed(0), write, aux]) as run:
+            index = completed(0, output if output is not None else json.dumps(index_success()["report"]).encode())
+            with patch.object(gate.subprocess, "run", side_effect=[completed(0), write, aux, index]) as run:
                 reports = gate.run_cli_suites("uv", directory, 900)
                 if output is None:
-                    self.assertEqual(reports, (success(), aux_success()))
+                    self.assertEqual(reports, (success(), aux_success(), index_success()))
                 else:
                     for report in reports:
                         self.assertIn("error", report)
-                install, write_run, aux_run = run.call_args_list
+                install, write_run, aux_run, index_run = run.call_args_list
                 self.assertEqual(install.args[0], ["uv", "sync", "--locked", "--project", gate.CORE_SOURCE])
                 self.assertEqual(install.kwargs["cwd"], directory)
                 self.assertEqual(install.kwargs["env"]["UV_PROJECT_ENVIRONMENT"],
                                  str(directory / gate.CORE_SOURCE / ".venv"))
-                for runner, suite in ((write_run, "write"), (aux_run, "verify_aux")):
+                for runner, suite in ((write_run, "write"), (aux_run, "verify_aux"), (index_run, "index")):
                     self.assertEqual(runner.kwargs["cwd"], directory)
                     self.assertEqual(runner.args[0], ["uv", "run", f"fixtures/core/{suite}/runner.py", "--bitz",
                                                       str(directory / gate.CORE_SOURCE / ".venv/bin/bitz")])
 
-    def test_main_requires_both_suites_only_for_step_five(self):
+    def test_main_requires_all_suites_only_for_step_five(self):
         baseline = {"exitCode": 0, "stdout": b'{"allPassed":true}'}
         parser = {"exitCode": 0, "stdout": b"OK"}
-        for step, result, aux in ((1, None, None), (4, None, None), (5, success(), aux_success()),
-                                  (5, {}, aux_success()), (5, success(), {})):
+        for step, result, aux, index in (
+            (1, None, None, None), (4, None, None, None),
+            (5, success(), aux_success(), index_success()),
+            (5, {}, aux_success(), index_success()), (5, success(), {}, index_success()),
+            (5, success(), aux_success(), {}),
+        ):
             out = io.StringIO()
             with (patch.object(gate, "worktree_errors", return_value=[]),
                   patch.object(gate, "git", return_value=subprocess.CompletedProcess([], 0, stdout="abc")),
@@ -101,20 +124,22 @@ class WriteGateTests(unittest.TestCase):
                   patch.object(gate, "version", return_value="ignored"),
                   patch.object(gate, "checkout"), patch.object(gate, "run_conformance", return_value=baseline),
                   patch.object(gate, "run_parser_adapter", return_value=parser),
-                  patch.object(Path, "read_text", return_value='[{"id":"U01"},{"id":"U02"}]') as read,
+                  patch.object(Path, "read_text", side_effect=["[{}, {}]", "[{}]"]) as read,
                   patch.object(gate, "run_cli_suites",
-                               side_effect=[(success(), aux_success()), (result, aux)]) as suites,
+                               side_effect=[(success(), aux_success(), index_success()), (result, aux, index)]) as suites,
                   redirect_stdout(out)):
                 code = gate.main(["--step", str(step)])
             data = json.loads(out.getvalue())
-            self.assertEqual(code, int(result == {} or aux == {}))
+            self.assertEqual(code, int({} in (result, aux, index)))
             self.assertEqual(data["gateB"]["result"], "Failed" if code else "Passed")
             if step == 5:
                 self.assertEqual(data["writeReports"], [success(), result])
                 self.assertEqual(data["verifyAuxReports"], [aux_success(), aux])
+                self.assertEqual(data["indexReports"], [index_success(), index])
                 self.assertEqual(len({call.args[1] for call in suites.call_args_list}), 2)
             else:
                 suites.assert_not_called()
                 read.assert_not_called()
+                self.assertNotIn("indexReports", data)
                 self.assertNotIn("verifyAuxReports", data)
                 self.assertNotIn("writeReports", data)

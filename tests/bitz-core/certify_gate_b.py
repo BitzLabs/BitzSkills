@@ -5,7 +5,7 @@
 # ///
 """Gate Bの認定コマンド（ADR-052の`Decision`の4番目の項目）。コミット済みのHEADから独立したクローンを2つ作り、
 それぞれで参照適合harnessを`--step N`で実行して結果を照合する（Step 2以降は構文解析器のアダプターも
-実行する）。Step 5では両クローンにCoreを導入し、書込みとverifyの補助操作も検証する。作業ツリーにコミットされていない変更があれば実行しない。
+実行する）。Step 5では両クローンにCoreを導入し、書込み、verifyの補助操作、拡張用ディレクトリと文書索引も検証する。作業ツリーにコミットされていない変更があれば実行しない。
 
 `fixtures/certify_gate_a.py`と同じ作風・構成にする。`tests/`から`fixtures/`とCoreの導入先
 `plugins/bitz-core`を参照する（ADR-049の`Decision`の6番目の項目が許す向き）。`uv run`で実行する。
@@ -75,7 +75,7 @@ def _unique_fields(pairs):
 
 
 def run_cli_suites(uv, directory, timeout):
-    """当該クローンに一度だけ導入した CLI を、同じクローンの両試験へ渡す。"""
+    """当該クローンに一度だけ導入した CLI を、同じクローンの各試験へ渡す。"""
     project_env = directory.absolute() / CORE_SOURCE / ".venv"
     bitz = project_env / "bin" / "bitz"
     env = {**os.environ, "UV_PROJECT_ENVIRONMENT": str(project_env)}
@@ -83,7 +83,7 @@ def run_cli_suites(uv, directory, timeout):
                              capture_output=True, timeout=timeout, env=env)
     if install.returncode != 0:
         failure = {"exitCode": None, "error": f"Coreの導入が終了コード{install.returncode}で失敗しました"}
-        return failure, failure
+        return failure, failure, failure
 
     def run(suite):
         completed = subprocess.run([uv, "run", f"fixtures/core/{suite}/runner.py", "--bitz", str(bitz)],
@@ -94,7 +94,7 @@ def run_cli_suites(uv, directory, timeout):
             return {"exitCode": completed.returncode, "error": "試験の結果JSONの形式が不正です"}
         return {"exitCode": completed.returncode, "report": report}
 
-    return run("write"), run("verify_aux")
+    return run("write"), run("verify_aux"), run("index")
 
 
 def judge_cli_results(results, name, count_key, expected, failures_key, empty):
@@ -119,14 +119,22 @@ def judge_writes(results):
     return judge_cli_results(results, "書込み試験", "count", 21, "failures", {})
 
 
-def judge_verify_aux(results):
+def judge_vectors(results, suite, name):
     try:
-        vectors = json.loads((ROOT / "fixtures/core/verify_aux/vectors.json").read_text(encoding="utf-8"))
+        vectors = json.loads((ROOT / "fixtures/core" / suite / "vectors.json").read_text(encoding="utf-8"))
     except (OSError, ValueError, RecursionError):
-        return ["verify補助操作の試験件数を取得できません"]
+        return [f"{name}の試験件数を取得できません"]
     if not isinstance(vectors, list) or not vectors:
-        return ["verify補助操作の試験一覧が不正です"]
-    return judge_cli_results(results, "verify補助操作試験", "cases", len(vectors), "errors", [])
+        return [f"{name}の試験一覧が不正です"]
+    return judge_cli_results(results, f"{name}試験", "cases", len(vectors), "errors", [])
+
+
+def judge_verify_aux(results):
+    return judge_vectors(results, "verify_aux", "verify補助操作")
+
+
+def judge_index(results):
+    return judge_vectors(results, "index", "拡張用ディレクトリと文書索引")
 
 
 def _normalized_conformance_body(stdout_bytes):
@@ -207,7 +215,7 @@ def main(argv=None):
     if head.returncode != 0:
         errors.append("`HEAD`のコミットがありません")
     commit = head.stdout.strip() or None
-    conformance, parser_adapter, writes, verify_aux = [], [], [], []
+    conformance, parser_adapter, writes, verify_aux, index_reports = [], [], [], [], []
     if not errors:
         try:
             with tempfile.TemporaryDirectory(prefix="bitz-gate-b-") as temporary:
@@ -218,9 +226,10 @@ def main(argv=None):
                     if step >= 2:
                         parser_adapter.append(run_parser_adapter(uv, directory, 900))
                     if step == 5:
-                        write_result, aux_result = run_cli_suites(uv, directory, 900)
+                        write_result, aux_result, index_result = run_cli_suites(uv, directory, 900)
                         writes.append(write_result)
                         verify_aux.append(aux_result)
+                        index_reports.append(index_result)
         except (OSError, RuntimeError, subprocess.SubprocessError) as error:
             errors.append(str(error).split("\n")[0])
         else:
@@ -228,6 +237,7 @@ def main(argv=None):
             if step == 5:
                 errors.extend(judge_writes(writes))
                 errors.extend(judge_verify_aux(verify_aux))
+                errors.extend(judge_index(index_reports))
     report = {
         "gateB": {"step": step, "result": "Passed" if not errors else "Failed"},
         "commit": commit,
@@ -244,6 +254,7 @@ def main(argv=None):
     if step == 5:
         report["writeReports"] = writes
         report["verifyAuxReports"] = verify_aux
+        report["indexReports"] = index_reports
     print(json.dumps(report, ensure_ascii=False, sort_keys=True, indent=2))
     return 0 if not errors else 1
 
