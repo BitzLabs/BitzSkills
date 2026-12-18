@@ -652,12 +652,19 @@ _HELP_VERIFY = """\
 検証対象のコンテキストを再解決し、対象のMUSTにテスト対応があることを確かめて、
 bitz.yamlに定義したテストコマンドを実行します。--reportを指定したときだけ、結果のレポートを保存します。
 
+どちらの構文でも、--reportを外すと補助操作 [--dry-run] [--command <name>]... を指定できます。
+補助操作は正常完了でも終了コード5を返します。全件判定には両方の指定を外してください。
+
 引数とオプション:
   <req-tech-statement-task-or-spec-path>...
       検証対象。REQ ID、TECH ID、規範文ID、TASK ID、またはREQ、TECH、TASKのMarkdownのパスを指定します。
       省略すると、状態approvedのREQと、規範文を持つか、フィールドtestsを宣言する状態approvedのTECHを検証します。
   --workspace <workspace-id>
       複合ワークスペースで、作業ワークスペースを選びます。
+  --dry-run
+      テストを起動せず、実行計画を表示します。--commandと併用すると選択と除外を確認できます。
+  --command <name>
+      指定した名前のテストコマンドだけを実行します。複数の名前を選ぶにはこの指定を繰り返します。
   --timeout <seconds>
       テストコマンドのタイムアウトの秒数。1から3600までを指定します。
       設定のverify.timeoutSeconds（既定値300）より長い値を指定しても、verify.timeoutSecondsの値を使います。

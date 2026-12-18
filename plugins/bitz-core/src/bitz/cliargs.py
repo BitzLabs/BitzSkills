@@ -231,10 +231,18 @@ def parse_verify(rest: list[str]) -> ParsedArgs:
     parsed = _tokenize(
         op,
         rest,
-        flags={"--report", "--all-workspaces"},
+        flags={"--report", "--all-workspaces", "--dry-run"},
         single={"--workspace", "--timeout", "--format"},
-        repeat=set(),
+        repeat={"--command"},
     )
+    if "--report" in parsed.flags and ("--dry-run" in parsed.flags or "--command" in parsed.repeat):
+        raise CliArgError(op, "--reportは--dry-run・--commandと併用できません")
+    if "--command" in parsed.repeat:
+        names = parsed.repeat["--command"]
+        for name in names:
+            if not re.fullmatch(r"[a-z][a-z0-9-]{0,31}", name):
+                raise CliArgError(op, f"--commandの値が不正です: {name}")
+        names.sort()  # 重複は _tokenize で取り除く。
     explicit_targets = bool(parsed.positionals)
     verify_kinds = frozenset({"REQ", "TECH", "TASK"})
     for t in parsed.positionals:
