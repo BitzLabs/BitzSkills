@@ -128,6 +128,23 @@ def monitor():
         _current.reset(token)
 
 
+@contextmanager
+def directory_fd(path: str):
+    """index の探索中は列挙と種別判定に同じディレクトリを使う。"""
+    if _current.get() is None:
+        yield None
+        return
+    with _parent(path) as parent:
+        flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+        fd = os.open(os.path.basename(path), flags, dir_fd=parent)
+    try:
+        yield fd
+        if not os.path.samestat(os.fstat(fd), _stat(path)):
+            raise Changed
+    finally:
+        os.close(fd)
+
+
 def open_input(path: str):
     inputs = _current.get()
     if inputs is None:

@@ -150,6 +150,44 @@ class IndexEngine(unittest.TestCase):
     def test_config_modified(self):
         self.after_read(lambda: self.cfg.write_text(CONFIG + "# edit\n"))
 
+    def test_link_substitution_before_nested_listing(self):
+        target = self.doc.parent
+        (target / "nested").mkdir()
+        moved = self.root / "moved"
+        original = discovery._entries
+
+        def swap(directory, relative):
+            if relative == ".spec/decisions/nested":
+                target.rename(moved)
+                target.symlink_to(moved)
+            return original(directory, relative)
+
+        with patch.object(discovery, "_entries", swap):
+            items = self.check_stop(3, "SPEC-INPUT-READ-001")
+        self.assertEqual(items[0]["source"]["path"], ".spec/decisions/nested")
+
+    def test_link_substitution_during_listdir(self):
+        target = self.doc.parent
+        # 文書の読取りで再検査されない項目だけでも、親の差替えを検出する。
+        self.doc.rename(target / "original.txt")
+        outside = self.root / "outside"
+        outside.mkdir()
+        (outside / "external.md").write_text(DOC)
+        original = os.listdir
+        listed = []
+
+        def swap(path):
+            if os.path.samestat(os.stat(path), target.stat()):
+                target.rename(self.root / "moved")
+                target.symlink_to(outside)
+                listed.extend(original(path))
+                return listed
+            return original(path)
+
+        with patch.object(os, "listdir", swap):
+            self.check_stop(3, "SPEC-INDEX-CHANGED-001")
+        self.assertEqual(listed, ["original.txt"])
+
     def test_link_substitution_during_open(self):
         original = document._read_bytes
         for target in (self.doc, self.doc.parent):
