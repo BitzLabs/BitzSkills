@@ -2677,3 +2677,13 @@ Core 1.1 の書込み操作による実測と Gate B の判定は未実施。
 
 [補助操作の24件](../verify_aux/vectors.json) は U01〜U24。Gate A は試験基盤の検証であり、
 実 CLI の結果は [Gate B](../../../tests/bitz-core/Gate-B認定記録.md) に記録する。
+
+## 2026-12-18 一部遮断時の参照と状態集約（ADR-102）
+
+`8c2431140b3b8c9dbf2b3883fbf866a55e92d49f` で `uv run fixtures/core/certify_gate_a.py` を実行し、
+独立検分でも同じコミットで再実行した。ともに `Allowed`、エラー0件。各2クローンの監査と基盤試験は終了0。
+監査レポートの SHA-256 は `05c089ef466f9eadca5eb544ada661435fbc7642c6a6981985319b1201ce3a07` で一致した。
+
+[適合試験](../verify_aux/vectors.json) に U25〜U40 を追加した。既存24件を維持し、同一対象の遮断と成功・失敗・障害、
+全遮断、共有、複合構成、事前表示と選択実行を検査する。別途 `uv run fixtures/core/run_fixture_tests.py` で118件合格。
+実 CLI の結果は [Gate B](../../../tests/bitz-core/Gate-B認定記録.md) に記録した。
