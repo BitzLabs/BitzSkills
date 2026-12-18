@@ -2662,3 +2662,18 @@ Core 1.1 の書込み操作による実測と Gate B の判定は未実施。
 
 独立レビューで同じコミットの Gate A を再実行し、判定と監査レポートの SHA-256 が一致した。
 `PYTHONHASHSEED=243` でも書込み関連の単体試験24件が合格した。
+
+## 2026-12-18 Core 1.1 verify の補助操作
+
+`ed21649120331baa6330ad52dc2b18badf1506f1` で `uv run fixtures/core/certify_gate_a.py` を実行し、
+独立レビューでも同じコミットで再実行した。両方とも `Allowed`、エラー0件で、各2クローンの監査と基盤試験は終了0だった。
+
+| 項目 | 結果 |
+|---|---|
+| 監査レポートの SHA-256 | `30d09c05a3e0cf09400a15819167d5d8ab057320ca088d892ca7de6873ae0d8c` |
+| 診断 | 137条件、根拠18文書、未対応0件 |
+| 試験基盤 | `uv run fixtures/core/run_fixture_tests.py` で115件合格 |
+| 実行環境 | CPython 3.12.3、uv 0.11.28、Git 2.43.0、Linux x86_64 |
+
+[補助操作の24件](../verify_aux/vectors.json) は U01〜U24。Gate A は試験基盤の検証であり、
+実 CLI の結果は [Gate B](../../../tests/bitz-core/Gate-B認定記録.md) に記録する。
