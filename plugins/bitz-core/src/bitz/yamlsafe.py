@@ -62,6 +62,7 @@ _parse_cache_bytes = 0
 
 
 
+_SURROGATE_RE = re.compile(r"[\ud800-\udfff]")
 _INT_RE = re.compile(r"^[+-]?[0-9]+$")
 _FLOAT_RE = re.compile(
     r"^[+-]?(?:[0-9]+\.[0-9]*|\.[0-9]+)(?:[eE][+-]?[0-9]+)?$"
@@ -79,6 +80,9 @@ def _resolve_scalar(ev: ScalarEvent, path: list[str], label: str) -> object:
     if ev.tag is not None:
         raise YamlForbiddenError(f"{label}のカスタムタグは禁止です", _join_key(path))
     value = ev.value
+    # UTF-8の入力でも、引用符内のエスケープがサロゲートに展開されることがある。
+    if _SURROGATE_RE.search(value):
+        raise YamlSyntaxError(f"{label}にUTF-8で表せない文字があります", line=ev.start_mark.line)
     # style: None/'' はプレーンなスカラー、"'"/'"'/'|'/'>' は明示的に引用符で囲んだスカラーとブロックスカラー。
     style = getattr(ev, "style", None)
     if style not in (None, ""):
@@ -88,7 +92,10 @@ def _resolve_scalar(ev: ScalarEvent, path: list[str], label: str) -> object:
     if value in ("true", "false"):
         return value == "true"
     if _INT_RE.match(value):
-        return int(value, 10)
+        try:
+            return int(value, 10)
+        except ValueError as exc:
+            raise YamlSyntaxError(f"{label}の整数を変換できません", line=ev.start_mark.line) from exc
     if _FLOAT_RE.match(value):
         try:
             f = float(value)
