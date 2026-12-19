@@ -1,7 +1,7 @@
 ---
 id: "TASK-009"
 title: "スキルの手順と計画の文書を合わせる（0.12.0）"
-status: "open"
+status: "done"
 relations: {"addresses": ["REQ-005:AC-03", "REQ-005:AC-04", "REQ-005:AC-05"], "requires": ["TASK-008"]}
 changes: ["plugins/bitz-sdd/README.md", "plugins/bitz-sdd/skills/", "docs/04.提案資料/40_SDDの拡張の開発計画と進捗.md", ".spec/extensions/bitz-sdd/TASK-009/"]
 x-plan: PLAN-002
