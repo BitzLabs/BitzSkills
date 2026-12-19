@@ -6,7 +6,7 @@ relations:
   addresses: [REQ-004:AC-01, REQ-004:AC-02, REQ-004:AC-03, REQ-004:AC-04, REQ-004:AC-05]
   requires: [TASK-002]
 changes:
-  - tests/bitz-sdd/
+  - fixtures/bitz-sdd/
   - .spec/extensions/bitz-sdd/TASK-003/
 x-plan: PLAN-001
 x-phase: P2
@@ -20,5 +20,5 @@ x-risk: Q1
 
 ## Completion Criteria
 
-- `uv run tests/bitz-sdd/validate_fixtures.py`の問題が0件である
+- `uv run fixtures/bitz-sdd/validate_fixtures.py`の問題が0件である
 - 規範の条件ごとに、見分けられるfixtureがある
