@@ -1,0 +1,18 @@
+{
+  "schemaVersion": "1.0",
+  "id": "TEXT-018",
+  "description": "--format を省いた links は text の形で、空でない標準出力を書き、終了コード0になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "links",
+    "TASK-001"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

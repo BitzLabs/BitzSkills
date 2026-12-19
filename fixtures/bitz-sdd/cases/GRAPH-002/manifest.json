@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "GRAPH-002",
+  "description": "深さ2の図は距離2の節点（文書のない PLAN-002 を含む）までを持ち、距離3の節点と、それへの辺を持たない",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "graph",
+    "REQ-001",
+    "--depth",
+    "2",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

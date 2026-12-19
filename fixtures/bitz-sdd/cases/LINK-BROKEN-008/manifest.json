@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0",
+  "id": "LINK-BROKEN-008",
+  "description": "LINK-BROKEN の参照先の最後の要素の ID の文書がちょうど1つあれば、書いた文書のディレクトリからの相対パス（符号化と # か ? の後ろを付けたもの）を、行に現れる順に target ごとに1つ suggestions に付け、文書がない、2つある、TASK の JOURNAL と重なる、ID の形でない参照先と、画像の参照先には付けない",
+  "covers": [
+    "LINK-BROKEN",
+    "EXT-ID-DUPLICATE",
+    "EXT-YAML-INVALID"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "generate": [
+        {
+          "path": ".spec/notes/NOTE-004-?\":<>\u0001.md",
+          "bytes": 3
+        }
+      ]
+    }
+  ]
+}

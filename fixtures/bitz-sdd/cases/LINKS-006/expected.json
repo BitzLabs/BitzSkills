@@ -1,0 +1,49 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.11.0",
+    "operation": "links",
+    "status": "passed",
+    "document": {
+      "id": "ADR-001",
+      "kind": "decision",
+      "path": ".spec/decisions/ADR-001.md",
+      "title": "保存先を決める"
+    },
+    "outgoing": {
+      "relations": [
+        {
+          "relation": "supersedes",
+          "value": "ADR-002",
+          "id": "ADR-002",
+          "path": ".spec/decisions/ADR-002.md"
+        },
+        {
+          "relation": "x-derived-from",
+          "value": "NOTE-001",
+          "id": "NOTE-001",
+          "path": ".spec/notes/NOTE-001-保存.md"
+        }
+      ],
+      "links": [],
+      "mentions": []
+    },
+    "incoming": {
+      "relations": [
+        {
+          "relation": "requires",
+          "value": "ADR-001",
+          "id": "TECH-001",
+          "kind": "technical",
+          "path": ".spec/technical/TECH-001.md"
+        }
+      ],
+      "links": [],
+      "mentions": []
+    },
+    "diagnostics": []
+  }
+}

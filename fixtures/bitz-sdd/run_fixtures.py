@@ -18,6 +18,8 @@
 EXT-CORE-CHECK-FAILED を期待する fixture では Core が通過状態でないこと、期待しない fixture では通過状態であることを確かめる。
 record verify の fixture では、TASK ごとに Core の `verify` を実行し、期待する記録の status、終了コード、revision が、Core の結果と合い、
 failed なら commands に failed の項目があること（09_write_commands §3.4 の4）を確かめる。--plan の fixture では、期待する結果の TASK を実行する。
+links と graph の fixture では、Core の `index --format json` を実行し、EXT-CORE-INDEX-FAILED を期待する fixture では索引が通過状態でないこと、
+期待しない fixture では通過状態であること（11_links §2.1 の2）を確かめる。
 """
 
 from __future__ import annotations
@@ -242,6 +244,8 @@ RESULT_SCHEMAS = {  # 03 §4: operation ごとの結果のスキーマ
     "journal-add": "write-result.schema.json#/$defs/journalAdd",
     "plan-new": "write-result.schema.json#/$defs/planNew",
     "plan-pass": "plan-pass-result.schema.json",
+    "links": "links-result.schema.json",
+    "graph": "graph-result.schema.json",
 }
 REFERENCED_SCHEMAS = ("plan-frontmatter.schema.json",)  # 結果のスキーマが参照する、ほかのスキーマ
 # 09_write_commands §3.5: 記録のキーの順と、値が決まっているキー
@@ -298,6 +302,8 @@ def compare(expected: dict, exit_code: int, stdout: bytes, stderr: bytes) -> lis
     elif kind == "text":
         if not stdout.strip():
             problems.append("標準出力が空である（text を期待）")
+        elif "text" in expected and stdout != expected["text"].encode("utf-8"):
+            problems.append(f"標準出力が text と一致しない:\n  期待: {expected['text'].encode('utf-8')!r}\n  実際: {stdout!r}")
     else:
         try:
             actual = json.loads(stdout.decode("utf-8"))
@@ -487,12 +493,28 @@ def core_verify_status(args: list[str], expected: dict, run) -> str:
     return f"{'OK' if matched else 'MISMATCH'} {'、'.join(lines)}"
 
 
+def index_status(data: dict) -> tuple[bool, str]:
+    """Core の索引の結果を、11_links §2.1 の1と2で確かめる。通過したか（Core の文書を使えるか）と、表示する要約を返す。"""
+    documents = data.get("documents")
+    readable = data.get("operation") == "index" and data.get("schemaVersion") == "1.1"
+    passing = (
+        readable
+        and data.get("status") in ("passed", "passed_with_warnings")
+        and isinstance(documents, list)
+        and data.get("scope") == "workspace"
+        and len(data.get("workspaces") or []) == 1
+        and data.get("documentCount") == len(documents)
+    )
+    codes = sorted({d.get("code") for d in data.get("diagnostics", []) if isinstance(d, dict)}, key=str)
+    return passing, f"readable={readable} status={data.get('status')} documentCount={data.get('documentCount')} codes={','.join(map(str, codes))}"
+
+
 def core_status_one(directory: Path, core_argv: str) -> tuple[str, str]:
     fixture_id = directory.name
     manifest, expected = load_fixture(directory)
     args = manifest["args"]
-    command = " ".join(args[: 1 if args[:1] == ["lint"] else 2])
-    if command not in ("lint", "plan status", "plan next", "plan pass", "record verify") or manifest.get("core", "real") != "real" or expected["stdout"] != "json":
+    command = " ".join(args[: 1 if args[:1] in (["lint"], ["links"], ["graph"]) else 2])
+    if command not in ("lint", "plan status", "plan next", "plan pass", "record verify", "links", "graph") or manifest.get("core", "real") != "real" or expected["stdout"] != "json":
         return fixture_id, "対象外（Core を呼ぶコマンドの JSON で、Core が real の fixture だけを見る）"
     diagnostics = expected["result"]["diagnostics"]
     codes = {d["code"] for d in diagnostics}
@@ -518,6 +540,11 @@ def core_status_one(directory: Path, core_argv: str) -> tuple[str, str]:
 
         if command == "record verify":
             return fixture_id, core_verify_status(args, expected, run)
+        if command in ("links", "graph"):
+            code, data = run(["index", "--format", "json"])
+            passing, summary = index_status(data)
+            expects_failure = codes & {"EXT-CORE-INDEX-FAILED", "EXT-CORE-INDEX-UNAVAILABLE"}
+            return fixture_id, f"{'OK' if passing != bool(expects_failure) else 'MISMATCH'} exit={code} {summary}"
         base = ["--base", args[args.index("--base") + 1]] if "--base" in args else []
         code, data = run(["check", "--full", "--format", "json", *base])
         status = data.get("status")
@@ -539,7 +566,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--only", action="append", default=[], help="指定した fixture だけを実行する（複数回指定できる）")
     parser.add_argument("--hash-seed", default=None, help="CLI の PYTHONHASHSEED")
     parser.add_argument("--jobs", type=int, default=1, help="同時に実行する fixture の数（既定は1）")
-    parser.add_argument("--core-status", action="store_true", help="CLI を起動せず、各 fixture の Core の check か verify の状態を一覧にする")
+    parser.add_argument("--core-status", action="store_true", help="CLI を起動せず、各 fixture の Core の check、verify、index の状態を一覧にする")
     options = parser.parse_args(argv)
 
     ids = list_fixture_ids()

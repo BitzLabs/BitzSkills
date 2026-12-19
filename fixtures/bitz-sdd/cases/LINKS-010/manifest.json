@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "1.0",
+  "id": "LINKS-010",
+  "description": "読めない note も、ファイルがあれば ID の文書で、題は null、本文のリンクと言及はない",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "links",
+    "NOTE-004",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

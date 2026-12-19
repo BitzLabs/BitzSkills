@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "1.0",
+  "id": "LINKS-007",
+  "description": "別のワークスペースの REQ-002 への related は、同じ ID のローカルの REQ-002 へ入る関係にしない",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "links",
+    "REQ-002",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "1.0",
+  "id": "GRAPH-003",
+  "description": "mermaid は題の & # % < > \" ` を #<10進>; に、制御文字と U+2028、U+2029 を U+FFFD に替え、題が null なら ID だけ、文書がない ID と2つ以上ある ID はその旨を書き、自分への関係と重複した文書の関係も辺にする",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "graph",
+    "NOTE-010",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

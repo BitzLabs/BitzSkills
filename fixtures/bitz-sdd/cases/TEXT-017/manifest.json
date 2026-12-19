@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "TEXT-017",
+  "description": "graph の --format text は、JSON の形の mermaid と同じ文字列だけを標準出力へ書く",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "graph",
+    "REQ-001",
+    "--depth",
+    "2",
+    "--format",
+    "text"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

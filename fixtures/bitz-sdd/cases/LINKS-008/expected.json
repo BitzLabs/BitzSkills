@@ -1,0 +1,243 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.11.0",
+    "operation": "links",
+    "status": "passed",
+    "document": {
+      "id": "NOTE-001",
+      "kind": "note",
+      "path": ".spec/notes/NOTE-001-本文.md",
+      "title": "本文の調査"
+    },
+    "outgoing": {
+      "relations": [],
+      "links": [
+        {
+          "line": 11,
+          "target": "../bitz.yaml",
+          "path": ".spec/bitz.yaml",
+          "id": null,
+          "exists": true
+        },
+        {
+          "line": 11,
+          "target": "../requirements/REQ-001.md",
+          "path": ".spec/requirements/REQ-001.md",
+          "id": "REQ-001",
+          "exists": true
+        },
+        {
+          "line": 12,
+          "target": "missing.md",
+          "path": ".spec/notes/missing.md",
+          "id": null,
+          "exists": false
+        },
+        {
+          "line": 12,
+          "target": "../requirements/REQ%2D001.md",
+          "path": ".spec/requirements/REQ-001.md",
+          "id": "REQ-001",
+          "exists": true
+        },
+        {
+          "line": 12,
+          "target": "../journal/TASK-001.md",
+          "path": ".spec/journal/TASK-001.md",
+          "id": null,
+          "exists": true
+        },
+        {
+          "line": 16,
+          "target": "NOTE-002-別.md#a",
+          "path": ".spec/notes/NOTE-002-別.md",
+          "id": "NOTE-002",
+          "exists": true
+        },
+        {
+          "line": 17,
+          "target": "NOTE-001",
+          "path": ".spec/notes/NOTE-001",
+          "id": null,
+          "exists": true
+        },
+        {
+          "line": 17,
+          "target": "NOTE-003-a.md",
+          "path": ".spec/notes/NOTE-003-a.md",
+          "id": "NOTE-003",
+          "exists": true
+        },
+        {
+          "line": 17,
+          "target": "NOTE-009.md",
+          "path": ".spec/notes/NOTE-009.md",
+          "id": null,
+          "exists": false
+        }
+      ],
+      "mentions": [
+        {
+          "id": "MS-009",
+          "path": null,
+          "lines": [
+            21
+          ]
+        },
+        {
+          "id": "NOTE-003",
+          "path": null,
+          "lines": [
+            21
+          ]
+        },
+        {
+          "id": "REQ-001",
+          "path": ".spec/requirements/REQ-001.md",
+          "lines": [
+            19,
+            26
+          ]
+        },
+        {
+          "id": "REQ-0012",
+          "path": null,
+          "lines": [
+            20
+          ]
+        },
+        {
+          "id": "TASK-001",
+          "path": ".spec/tasks/TASK-001.md",
+          "lines": [
+            20
+          ]
+        },
+        {
+          "id": "TECH-001",
+          "path": ".spec/technical/TECH-001.md",
+          "lines": [
+            19
+          ]
+        }
+      ]
+    },
+    "incoming": {
+      "relations": [],
+      "links": [
+        {
+          "id": "TASK-001",
+          "kind": "journal",
+          "path": ".spec/journal/TASK-001.md",
+          "line": 5,
+          "target": "../notes/NOTE-001-本文.md"
+        },
+        {
+          "id": "NOTE-002",
+          "kind": "note",
+          "path": ".spec/notes/NOTE-002-別.md",
+          "line": 11,
+          "target": "NOTE-001-本文.md"
+        },
+        {
+          "id": "NOTE-002",
+          "kind": "note",
+          "path": ".spec/notes/NOTE-002-別.md",
+          "line": 11,
+          "target": "NOTE-001-本文.md#sec"
+        },
+        {
+          "id": "NOTE-002",
+          "kind": "note",
+          "path": ".spec/notes/NOTE-002-別.md",
+          "line": 11,
+          "target": "NOTE-001-%E6%9C%AC%E6%96%87.md"
+        },
+        {
+          "id": "NOTE-002",
+          "kind": "note",
+          "path": ".spec/notes/NOTE-002-別.md",
+          "line": 13,
+          "target": "NOTE-001-本文.md"
+        },
+        {
+          "id": "NOTE-003",
+          "kind": "note",
+          "path": ".spec/notes/NOTE-003-b.md",
+          "line": 11,
+          "target": "NOTE-001-本文.md"
+        },
+        {
+          "id": "MS-001",
+          "kind": "milestone",
+          "path": ".spec/plans/MS-001.md",
+          "line": 9,
+          "target": "../notes/NOTE-001-本文.md"
+        },
+        {
+          "id": "REQ-001",
+          "kind": "requirement",
+          "path": ".spec/requirements/REQ-001.md",
+          "line": 11,
+          "target": "../notes/NOTE-001-本文.md"
+        }
+      ],
+      "mentions": [
+        {
+          "id": "TASK-001",
+          "kind": "journal",
+          "path": ".spec/journal/TASK-001.md",
+          "lines": [
+            5
+          ]
+        },
+        {
+          "id": "NOTE-002",
+          "kind": "note",
+          "path": ".spec/notes/NOTE-002-別.md",
+          "lines": [
+            12,
+            14
+          ]
+        },
+        {
+          "id": "NOTE-003",
+          "kind": "note",
+          "path": ".spec/notes/NOTE-003-a.md",
+          "lines": [
+            11
+          ]
+        },
+        {
+          "id": "NOTE-005",
+          "kind": "note",
+          "path": ".spec/notes/NOTE-005.md",
+          "lines": [
+            14
+          ]
+        },
+        {
+          "id": "MS-001",
+          "kind": "milestone",
+          "path": ".spec/plans/MS-001.md",
+          "lines": [
+            9
+          ]
+        },
+        {
+          "id": "REQ-001",
+          "kind": "requirement",
+          "path": ".spec/requirements/REQ-001.md",
+          "lines": [
+            11
+          ]
+        }
+      ]
+    },
+    "diagnostics": []
+  }
+}

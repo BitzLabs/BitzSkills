@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "LINKS-012",
+  "description": "links は Core の check を行わないので、関係の参照先がなく Core の check が通らなくても、索引が通れば EXT-CORE-CHECK-FAILED を返さずに passed になる",
+  "covers": [
+    "EXT-CORE-CHECK-FAILED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "links",
+    "TASK-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

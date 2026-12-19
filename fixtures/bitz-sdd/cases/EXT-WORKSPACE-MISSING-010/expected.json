@@ -1,0 +1,30 @@
+{
+  "exitCode": 3,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.11.0",
+    "operation": "links",
+    "status": "error",
+    "document": null,
+    "outgoing": {
+      "relations": [],
+      "links": [],
+      "mentions": []
+    },
+    "incoming": {
+      "relations": [],
+      "links": [],
+      "mentions": []
+    },
+    "diagnostics": [
+      {
+        "code": "EXT-WORKSPACE-MISSING",
+        "severity": "error",
+        "path": null,
+        "line": null
+      }
+    ]
+  }
+}

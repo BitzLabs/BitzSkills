@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-CORE-INDEX-FAILED-001",
+  "description": "Core の索引が通過状態でなければ EXT-CORE-INDEX-FAILED を返し、Core の文書がないものとして求めた欠けた結果で failed、終了コード1になる",
+  "covers": [
+    "EXT-CORE-INDEX-FAILED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "links",
+    "NOTE-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-CORE-INDEX-FAILED-002",
+  "description": "Core の索引が通過状態でないときの Core の文書の ID の links は、EXT-CORE-INDEX-FAILED とパスが null の EXT-DOCUMENT-UNAVAILABLE で error になる",
+  "covers": [
+    "EXT-CORE-INDEX-FAILED",
+    "EXT-DOCUMENT-UNAVAILABLE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "links",
+    "REQ-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

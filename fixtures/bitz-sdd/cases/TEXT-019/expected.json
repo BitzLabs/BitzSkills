@@ -1,0 +1,6 @@
+{
+  "exitCode": 1,
+  "stdout": "text",
+  "stderr": "nonempty",
+  "text": "graph LR\n  NOTE_001[\"NOTE-001<br/>調査\"]\n  NOTE_002[\"NOTE-002<br/>続き\"]\n  REQ_001[\"REQ-001<br/>（文書がない）\"]\n  NOTE_001 -->|related| NOTE_002\n  NOTE_001 -->|analyzes| REQ_001\n  NOTE_002 -->|follows| NOTE_001\n  style NOTE_001 stroke-width:4px\n"
+}

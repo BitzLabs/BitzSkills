@@ -1,0 +1,192 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.11.0",
+    "operation": "graph",
+    "status": "passed",
+    "root": "MS-001",
+    "depth": 9,
+    "nodes": [
+      {
+        "id": "MS-001",
+        "kind": "milestone",
+        "path": ".spec/plans/MS-001.md",
+        "title": "節目1",
+        "distance": 0
+      },
+      {
+        "id": "MS-002",
+        "kind": "milestone",
+        "path": ".spec/plans/MS-002.md",
+        "title": "節目2",
+        "distance": 1
+      },
+      {
+        "id": "MS-003",
+        "kind": "milestone",
+        "path": ".spec/plans/MS-003.md",
+        "title": "節目3",
+        "distance": 1
+      },
+      {
+        "id": "TASK-001",
+        "kind": "task",
+        "path": ".spec/tasks/TASK-001.md",
+        "title": "作業",
+        "distance": 1
+      },
+      {
+        "id": "MS-004",
+        "kind": "milestone",
+        "path": ".spec/plans/MS-004.md",
+        "title": "節目4",
+        "distance": 2
+      },
+      {
+        "id": "MS-005",
+        "kind": "milestone",
+        "path": ".spec/plans/MS-005.md",
+        "title": "節目5",
+        "distance": 2
+      },
+      {
+        "id": "REQ-001",
+        "kind": "requirement",
+        "path": ".spec/requirements/REQ-001.md",
+        "title": "要求",
+        "distance": 2
+      },
+      {
+        "id": "MS-006",
+        "kind": "milestone",
+        "path": ".spec/plans/MS-006.md",
+        "title": "節目6",
+        "distance": 3
+      },
+      {
+        "id": "MS-007",
+        "kind": "milestone",
+        "path": ".spec/plans/MS-007.md",
+        "title": "節目7",
+        "distance": 4
+      },
+      {
+        "id": "MS-008",
+        "kind": "milestone",
+        "path": ".spec/plans/MS-008.md",
+        "title": "節目8",
+        "distance": 5
+      },
+      {
+        "id": "MS-009",
+        "kind": "milestone",
+        "path": ".spec/plans/MS-009.md",
+        "title": "節目9",
+        "distance": 6
+      },
+      {
+        "id": "MS-010",
+        "kind": "milestone",
+        "path": ".spec/plans/MS-010.md",
+        "title": "節目10",
+        "distance": 7
+      },
+      {
+        "id": "MS-011",
+        "kind": "milestone",
+        "path": ".spec/plans/MS-011.md",
+        "title": "節目11",
+        "distance": 8
+      },
+      {
+        "id": "MS-012",
+        "kind": "milestone",
+        "path": ".spec/plans/MS-012.md",
+        "title": "節目12",
+        "distance": 9
+      }
+    ],
+    "edges": [
+      {
+        "from": "MS-001",
+        "to": "MS-003",
+        "relation": "after"
+      },
+      {
+        "from": "MS-001",
+        "to": "TASK-001",
+        "relation": "related"
+      },
+      {
+        "from": "MS-002",
+        "to": "MS-001",
+        "relation": "after"
+      },
+      {
+        "from": "MS-002",
+        "to": "MS-005",
+        "relation": "related"
+      },
+      {
+        "from": "MS-003",
+        "to": "MS-004",
+        "relation": "after"
+      },
+      {
+        "from": "MS-004",
+        "to": "MS-005",
+        "relation": "after"
+      },
+      {
+        "from": "MS-005",
+        "to": "MS-006",
+        "relation": "after"
+      },
+      {
+        "from": "MS-006",
+        "to": "MS-007",
+        "relation": "after"
+      },
+      {
+        "from": "MS-007",
+        "to": "MS-008",
+        "relation": "after"
+      },
+      {
+        "from": "MS-008",
+        "to": "MS-009",
+        "relation": "after"
+      },
+      {
+        "from": "MS-009",
+        "to": "MS-010",
+        "relation": "after"
+      },
+      {
+        "from": "MS-010",
+        "to": "MS-011",
+        "relation": "after"
+      },
+      {
+        "from": "MS-011",
+        "to": "MS-012",
+        "relation": "after"
+      },
+      {
+        "from": "TASK-001",
+        "to": "REQ-001",
+        "relation": "addresses"
+      },
+      {
+        "from": "TASK-001",
+        "to": "REQ-001",
+        "relation": "requires"
+      }
+    ],
+    "mermaid": "graph LR\n  MS_001[\"MS-001<br/>節目1\"]\n  MS_002[\"MS-002<br/>節目2\"]\n  MS_003[\"MS-003<br/>節目3\"]\n  TASK_001[\"TASK-001<br/>作業\"]\n  MS_004[\"MS-004<br/>節目4\"]\n  MS_005[\"MS-005<br/>節目5\"]\n  REQ_001[\"REQ-001<br/>要求\"]\n  MS_006[\"MS-006<br/>節目6\"]\n  MS_007[\"MS-007<br/>節目7\"]\n  MS_008[\"MS-008<br/>節目8\"]\n  MS_009[\"MS-009<br/>節目9\"]\n  MS_010[\"MS-010<br/>節目10\"]\n  MS_011[\"MS-011<br/>節目11\"]\n  MS_012[\"MS-012<br/>節目12\"]\n  MS_001 -->|after| MS_003\n  MS_001 -->|related| TASK_001\n  MS_002 -->|after| MS_001\n  MS_002 -->|related| MS_005\n  MS_003 -->|after| MS_004\n  MS_004 -->|after| MS_005\n  MS_005 -->|after| MS_006\n  MS_006 -->|after| MS_007\n  MS_007 -->|after| MS_008\n  MS_008 -->|after| MS_009\n  MS_009 -->|after| MS_010\n  MS_010 -->|after| MS_011\n  MS_011 -->|after| MS_012\n  TASK_001 -->|addresses| REQ_001\n  TASK_001 -->|requires| REQ_001\n  style MS_001 stroke-width:4px\n",
+    "diagnostics": []
+  }
+}

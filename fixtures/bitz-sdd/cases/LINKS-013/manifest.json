@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "1.0",
+  "id": "LINKS-013",
+  "description": "TASK の x-plan は、値が PLAN の ID の形の文字列なら、x-phase がなくても、ほかの拡張のフィールド（x-risk）が誤っていても、PLAN へ入る x-plan の関係になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "links",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

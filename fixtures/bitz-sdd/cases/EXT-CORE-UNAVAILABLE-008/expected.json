@@ -1,0 +1,24 @@
+{
+  "exitCode": 3,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.11.0",
+    "operation": "graph",
+    "status": "error",
+    "root": null,
+    "depth": 2,
+    "nodes": [],
+    "edges": [],
+    "mermaid": null,
+    "diagnostics": [
+      {
+        "code": "EXT-CORE-UNAVAILABLE",
+        "severity": "error",
+        "path": null,
+        "line": null
+      }
+    ]
+  }
+}

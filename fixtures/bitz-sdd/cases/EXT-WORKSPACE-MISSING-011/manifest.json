@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-WORKSPACE-MISSING-011",
+  "description": "graph の text の形でワークスペースが見つからなければ、標準出力へ何も書かず、終了コード3になる",
+  "covers": [
+    "EXT-WORKSPACE-MISSING"
+  ],
+  "git": false,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "graph",
+    "NOTE-001"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

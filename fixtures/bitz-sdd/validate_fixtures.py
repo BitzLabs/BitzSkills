@@ -7,7 +7,8 @@
 
 契約は plugins/bitz-sdd/spec/03_fixtureの形式.md §5 による。§5 の1〜6に加えて、期待値が規範の結果の形
 （01_共通契約 §3 の版、§6.1 の重大度、状態、並びとまとめ、行番号、§6.2 の終了コード、02_note §11 と 04_journal §8 の report の一覧、
-08_plan_status §1、§4 と §8 の状態・今の段階・passable・着手できる TASK がない理由・並び、09_write_commands の書いたファイルと記録の対応、10_plan_pass §4〜§7 の状態・確認の項目・変更を見るコマンド）と食い違わないことも確かめる。
+08_plan_status §1、§4 と §8 の状態・今の段階・passable・着手できる TASK がない理由・並び、09_write_commands の書いたファイルと記録の対応、10_plan_pass §4〜§7 の状態・確認の項目・変更を見るコマンド、
+11_links §1、§4〜§6 の状態・診断・並び・図の距離と辺・mermaid の文字列・正しいパスの候補の形）と食い違わないことも確かめる。
 
 実行の例:
     uv run fixtures/bitz-sdd/validate_fixtures.py
@@ -21,6 +22,7 @@ import json
 import os
 import re
 import sys
+import unicodedata
 from datetime import datetime
 from pathlib import Path
 
@@ -40,11 +42,15 @@ ID_PATTERN = re.compile(r"^[A-Z][A-Z0-9]*(-[A-Z0-9]+)*-[0-9]{3}$")
 MANIFEST_KEYS = {"schemaVersion", "id", "description", "covers", "git", "core", "workspace", "args", "steps"}
 MANIFEST_REQUIRED = {"schemaVersion", "id", "description", "covers", "git", "args", "steps"}
 STEP_KEYS = {"overlay", "delete", "generate", "symlinks", "commitDate", "stage"}
-EXPECTED_KEYS = {"exitCode", "stdout", "result", "stderr", "files"}
+EXPECTED_KEYS = {"exitCode", "stdout", "result", "stderr", "files", "text"}
 FILE_KEYS = {"path", "change", "text", "record"}
 RECORD_REQUIRED = {"status", "exitCode", "subjectCommit", "argv"}  # 03 §4.1 の record の2
 WRITE_OPERATIONS = ("record-verify", "journal-add", "plan-new", "plan-pass")
 NEGATIVE_EXEMPT = {"EXT-WORKSPACE-MISSING", "EXT-MULTI-UNSUPPORTED", "EXT-CORE-UNAVAILABLE", "EXT-GIT-UNAVAILABLE"}
+# fixture で作れないので、陽性の例を求めないコード（03 §5 の3 のただし書き。実装の単体試験で確かめる）。
+# EXT-CORE-INDEX-UNAVAILABLE は Core 1.0 か壊れた索引の結果で起き（11_links §2.1）、fixture の Core（"real" は索引を持つ Core、"unavailable" は doctor で止まる）では作れない。
+# EXT-INPUT-CHANGED は索引を読んだ後の Core の文書の変更で起き（11_links §2.2）、CLI の実行の途中にファイルを変えられない fixture では作れない。
+POSITIVE_EXEMPT = {"EXT-CORE-INDEX-UNAVAILABLE", "EXT-INPUT-CHANGED"}
 LINE_CODES = {  # 01_共通契約 §6.1 の line の表
     "NOTE-FACT-EVIDENCE",
     "LINK-BROKEN",
@@ -54,7 +60,11 @@ LINE_CODES = {  # 01_共通契約 §6.1 の line の表
     "JOURNAL-ORDER",
     "JOURNAL-CLOSED",
 }
-TOOL_VERSION = "0.10.0"  # 01_共通契約 §3（使いにくさの改良の版）
+TOOL_VERSION = "0.11.0"  # 01_共通契約 §3（文書のつながりの版）
+CONNECTION_OPERATIONS = ("links", "graph")
+# links と graph で、1件だけで状態を error にする診断（11_links §1 の1と2、§2.1 の1と3。01_共通契約 §4.2 の最後の段落）
+CONNECTION_STOPPING = {"EXT-WORKSPACE-MISSING", "EXT-MULTI-UNSUPPORTED", "EXT-CORE-UNAVAILABLE", "EXT-CORE-INDEX-UNAVAILABLE"}
+CONNECTION_CODES = CONNECTION_STOPPING | {"EXT-DOCUMENT-UNAVAILABLE", "EXT-CORE-INDEX-FAILED", "EXT-INPUT-CHANGED"}
 COMMIT_PLACEHOLDER_START = "{{commit:"
 EXIT_BY_STATUS = {"passed": 0, "passed_with_warnings": 0, "ready": 0, "failed": 1, "error": 3}
 WRITTEN_CHANGES = {"created": "created", "appended": "modified", "modified": "modified"}  # written の change と files の change（03 §5 の1）
@@ -328,6 +338,195 @@ def check_write_result(name: str, result: dict, files: object, exit_code: object
             problems.append(f"{name}: plan のパスが、ID で決まる PLAN の置き場か、written と合わない（09 §1.1、§5.4）")
 
 
+def connection_rules() -> dict:
+    """つながりの定数（links-result.schema.json の $defs/rules。11_links）。"""
+    return load_result_schemas()["links-result.schema.json"]["$defs"]["rules"]["const"]
+
+
+def kind_of(identifier: object, rules: dict) -> str | None:
+    """ID の接頭辞で決まる kind（11_links §2.2、§5）。"""
+    return rules["kindByPrefix"].get(identifier.split("-")[0]) if isinstance(identifier, str) else None
+
+
+def check_connection_result(name: str, result: dict, exit_code: object, problems: list[str]) -> None:
+    """links と graph の期待値の状態、終了コード、診断が、11_links §1、§2 の中で食い違わないかを確かめる。スキーマが求める形は、ここでは見ない。"""
+    status = result.get("status")
+    diagnostics = [d for d in result.get("diagnostics") or [] if isinstance(d, dict)]
+    codes = [d.get("code") for d in diagnostics]
+    if status in EXIT_BY_STATUS and exit_code != EXIT_BY_STATUS[status]:
+        problems.append(f"{name}: 終了コードが status {status} の {EXIT_BY_STATUS[status]} でない（11 §1、01 §6.2）")
+    unknown = sorted(set(codes) - CONNECTION_CODES, key=str)
+    if unknown:
+        problems.append(f"{name}: links と graph が返さない診断がある: {unknown}（11 §1、§2）")
+    stopping = set(codes) & (CONNECTION_STOPPING | {"EXT-DOCUMENT-UNAVAILABLE"})
+    computed = "error" if stopping else "failed" if "EXT-CORE-INDEX-FAILED" in codes else "passed"
+    if status != computed:
+        problems.append(f"{name}: status が診断から決まる {computed} でない（11 §1 の3と4）")
+    if set(codes) & CONNECTION_STOPPING and len(diagnostics) != 1:
+        problems.append(f"{name}: ワークスペース、doctor、索引を使えない error なのに、診断が1件でない（11 §1 の1、§2.1）")
+    missing = [d.get("path") for d in diagnostics if d.get("code") == "EXT-DOCUMENT-UNAVAILABLE"]
+    if missing and not (missing == [None] or (len(missing) >= 2 and None not in missing)):
+        problems.append(f"{name}: EXT-DOCUMENT-UNAVAILABLE のパスが、文書のない1件の null か、2つ以上の文書ごとの1件でない（11 §1 の3）")
+    if result.get("operation") == "links":
+        check_links_result(name, result, problems)
+    elif status != "error":
+        check_graph_result(name, result, problems)
+
+
+def check_links_result(name: str, result: dict, problems: list[str]) -> None:
+    """links の期待値が、11_links §3、§4 の中で食い違わないかを確かめる。"""
+    rules = connection_rules()
+    document = result.get("document")
+    if not isinstance(document, dict):
+        return
+    own, own_path = document.get("id"), document.get("path")
+    if document.get("kind") != kind_of(own, rules):
+        problems.append(f"{name}: document の kind が、ID の接頭辞で決まる {kind_of(own, rules)} でない（11 §2.2）")
+    outgoing, incoming = result.get("outgoing") or {}, result.get("incoming") or {}
+
+    def items(side: dict, key: str) -> list[dict]:
+        return [item for item in side.get(key) or [] if isinstance(item, dict)]
+
+    def ordered(values: list, where: str, *, unique: bool = True) -> None:
+        if values != (sorted(set(values)) if unique else sorted(values)):
+            problems.append(f"{name}: {where}（11 §4）")
+
+    def source_kind(item: dict, where: str) -> None:
+        journal = item.get("kind") == "journal"
+        if journal and (not str(item.get("id")).startswith("TASK-") or item.get("path") != f".spec/journal/{item.get('id')}.md"):
+            problems.append(f"{name}: {where} の journal が、TASK の ID の JOURNAL のファイルでない（11 §2.2）")
+        if not journal and item.get("kind") != kind_of(item.get("id"), rules):
+            problems.append(f"{name}: {where} の kind が、ID の接頭辞で決まる kind でない（11 §2.2）")
+        if item.get("path") == own_path:
+            problems.append(f"{name}: {where} に対象の文書自身がある（入るものは対象でない文書から。11 §4）")
+
+    relations = items(outgoing, "relations")
+    ordered([(r.get("relation"), r.get("value")) for r in relations], "outgoing.relations が relation、value の順でないか、重複がある")
+    for relation in relations:
+        if relation.get("id") != str(relation.get("value")).split(":")[0]:
+            problems.append(f"{name}: outgoing.relations の id が、value（規範文の ID なら : の前）でない（11 §3.1）")
+    relations = items(incoming, "relations")
+    ordered([(r.get("relation"), r.get("value"), r.get("path")) for r in relations], "incoming.relations が relation、value、path の順でないか、重複がある")
+    for relation in relations:
+        source_kind(relation, "incoming.relations")
+        if str(relation.get("value")).split(":")[0] != own:
+            problems.append(f"{name}: incoming.relations の value が、対象の ID を示さない（11 §3.1）")
+        if (relation.get("relation") == "journal") != (relation.get("kind") == "journal"):
+            problems.append(f"{name}: incoming.relations の journal の関係が、JOURNAL からのものでない（11 §3.1）")
+    ordered([link.get("line") for link in items(outgoing, "links")], "outgoing.links が line の順でない", unique=False)
+    links = items(incoming, "links")
+    ordered([(link.get("path"), link.get("line")) for link in links], "incoming.links が path、line の順でない", unique=False)
+    for link in links:
+        source_kind(link, "incoming.links")
+    mentions = items(outgoing, "mentions")
+    ordered([mention.get("id") for mention in mentions], "outgoing.mentions が id の順でないか、重複がある")
+    if own in {mention.get("id") for mention in mentions}:
+        problems.append(f"{name}: outgoing.mentions に自分の ID がある（11 §3.3）")
+    for side in (mentions, items(incoming, "mentions")):
+        for mention in side:
+            lines = mention.get("lines") or []
+            if lines != sorted(set(lines)):
+                problems.append(f"{name}: mentions の lines が昇順でないか、重複がある（11 §3.3、§4）")
+    mentions = items(incoming, "mentions")
+    ordered([mention.get("path") for mention in mentions], "incoming.mentions が path の順でないか、重複がある")
+    for mention in mentions:
+        source_kind(mention, "incoming.mentions")
+        if mention.get("id") == own:
+            problems.append(f"{name}: incoming.mentions に、対象と同じ ID の文書がある（自分の ID への言及は数えない。11 §3.3）")
+
+
+def mermaid_text(result: dict, rules: dict) -> list[list[str]]:
+    """graph の結果から決まる mermaid の行（11_links §5）。path が null の節点は、文書がないか2つ以上あるかを結果から決められないので、2つの候補を持つ。"""
+
+    def escape(title: str) -> str:
+        out = []
+        for char in title:
+            if char in rules["mermaidEscaped"]:
+                out.append(f"#{ord(char)};")
+            elif unicodedata.category(char) == "Cc" or char in "\u2028\u2029":
+                out.append("\ufffd")
+            else:
+                out.append(char)
+        return "".join(out)
+
+    def node_name(identifier: object) -> str:
+        return str(identifier).replace("-", "_")
+
+    lines = [["graph LR"]]
+    for node in result.get("nodes") or []:
+        name, identifier = node_name(node.get("id")), node.get("id")
+        if node.get("path") is None:
+            lines.append([f'  {name}["{identifier}<br/>{label}"]' for label in (rules["missingLabel"], rules["duplicateLabel"])])
+        elif node.get("title") is None:
+            lines.append([f'  {name}["{identifier}"]'])
+        else:
+            lines.append([f'  {name}["{identifier}<br/>{escape(node["title"])}"]'])
+    lines += [[f"  {node_name(e.get('from'))} -->|{e.get('relation')}| {node_name(e.get('to'))}"] for e in result.get("edges") or []]
+    return [*lines, [f"  style {node_name(result.get('root'))} stroke-width:4px"]]
+
+
+def check_graph_result(name: str, result: dict, problems: list[str]) -> None:
+    """graph の期待値が、11_links §5 の中で食い違わないかを確かめる。"""
+    rules = connection_rules()
+    nodes = [node for node in result.get("nodes") or [] if isinstance(node, dict)]
+    edges = [edge for edge in result.get("edges") or [] if isinstance(edge, dict)]
+    keys = [(node.get("distance"), node.get("id")) for node in nodes]
+    if keys != sorted(set(keys)) or len({node.get("id") for node in nodes}) != len(nodes):
+        problems.append(f"{name}: nodes が距離、ID の順でないか、同じ ID がある（11 §5）")
+    distance = {node.get("id"): node.get("distance") for node in nodes}
+    if [identifier for identifier, d in distance.items() if d == 0] != [result.get("root")]:
+        problems.append(f"{name}: 距離0の節点が、対象の ID の1つだけでない（11 §5 の1）")
+    if any(isinstance(d, int) and isinstance(result.get("depth"), int) and d > result["depth"] for d in distance.values()):
+        problems.append(f"{name}: 距離が --depth を超える節点がある（11 §5 の1）")
+    for node in nodes:
+        if node.get("kind") != kind_of(node.get("id"), rules):
+            problems.append(f"{name}: 節点 {node.get('id')} の kind が、ID の接頭辞で決まる kind でない（11 §5）")
+        if node.get("path") is None and node.get("title") is not None:
+            problems.append(f"{name}: 節点 {node.get('id')} の path が null なのに title が null でない（11 §5）")
+    keys = [(edge.get("from"), edge.get("to"), edge.get("relation")) for edge in edges]
+    if keys != sorted(set(keys)):
+        problems.append(f"{name}: edges が from、to、relation の順でないか、重複がある（11 §5）")
+    for edge in edges:
+        ends = (distance.get(edge.get("from")), distance.get(edge.get("to")))
+        if None in ends:
+            problems.append(f"{name}: 辺 {edge.get('from')} → {edge.get('to')} の端が、図の節点でない（11 §5 の2）")
+        elif abs(ends[0] - ends[1]) > 1:
+            problems.append(f"{name}: 辺 {edge.get('from')} → {edge.get('to')} の両端の距離が2以上違う（最短の距離でない。11 §5 の1）")
+    for identifier, d in distance.items():
+        neighbours = {e.get("to") for e in edges if e.get("from") == identifier} | {e.get("from") for e in edges if e.get("to") == identifier}
+        if isinstance(d, int) and d > 0 and not any(distance.get(n) == d - 1 for n in neighbours):
+            problems.append(f"{name}: 距離 {d} の節点 {identifier} に、距離 {d - 1} の節点との辺がない（11 §5 の1）")
+    mermaid = result.get("mermaid")
+    if not isinstance(mermaid, str):
+        return
+    wanted, actual = mermaid_text(result, rules), mermaid.split("\n")
+    if actual[-1:] != [""] or len(actual) - 1 != len(wanted) or any(line not in choices for line, choices in zip(actual, wanted, strict=False)):
+        problems.append(f"{name}: mermaid が、root、nodes、edges から決まる文字列でない（11 §5）")
+
+
+def check_graph_text(name: str, text: str, problems: list[str]) -> None:
+    """graph の text の形（mermaid の文字列）の外形（11_links §5）。中身は、JSON の形の fixture の mermaid と同じ規則で決まる。"""
+    lines = text.split("\n")
+    node = re.compile(r'  [A-Z]+_[0-9]{3,}\[".*"\]')
+    edge = re.compile(r"  [A-Z]+_[0-9]{3,} -->\|[a-z-]+\| [A-Z]+_[0-9]{3,}")
+    body = lines[1:-2]
+    nodes = [line for line in body if node.fullmatch(line)]
+    if (
+        len(lines) < 4
+        or lines[0] != "graph LR"
+        or lines[-1] != ""
+        or not re.fullmatch(r"  style [A-Z]+_[0-9]{3,} stroke-width:4px", lines[-2])
+        or not nodes
+        or body != nodes + [line for line in body[len(nodes) :] if edge.fullmatch(line)]
+    ):
+        problems.append(f"{name}: text が mermaid の文字列の形（graph LR、節点、辺、style の行と、最後の LF）でない（11 §5）")
+
+
+def text_format(args: list) -> bool:
+    """--format の値が text か、--format がない（01 §3 の既定）。"""
+    return "--format" not in args or args[args.index("--format") + 1 : args.index("--format") + 2] == ["text"]
+
+
 def check_manifest(directory: Path, manifest: object, problems: list[str], codes: list[str]) -> None:
     name = directory.name
     if not isinstance(manifest, dict):
@@ -471,8 +670,19 @@ def check_expected(name: str, manifest: dict, expected: object, problems: list[s
         problems.append(f"{name}: stdout が json、text、empty のどれでもない")
     if "stderr" in expected and expected["stderr"] != "nonempty":
         problems.append(f"{name}: stderr が nonempty でない")
-    if stdout == "empty" and exit_code != 4:
-        problems.append(f"{name}: stdout が empty なのに終了コードが4でない（§5 の5）")
+    # graph の text の形の error は、終了コード3の empty で、stderr を nonempty とする（03 §5 の5 のただし書き、11_links §5）
+    graph_text = isinstance(args, list) and args[:1] == ["graph"] and text_format(args)
+    if stdout == "empty" and exit_code != 4 and not (graph_text and exit_code == 3):
+        problems.append(f"{name}: stdout が empty なのに終了コードが4でない（§5 の5。graph の text の形の error は終了コード3）")
+    if graph_text and stdout == "empty" and exit_code == 3 and expected.get("stderr") != "nonempty":
+        problems.append(f"{name}: graph の text の形の error なのに、標準エラー出力（診断）を確かめていない（11 §5）")
+    if "text" in expected:
+        if not isinstance(expected["text"], str):
+            problems.append(f"{name}: text が文字列でない（§4）")
+        elif stdout != "text" or not graph_text:
+            problems.append(f"{name}: text を、stdout が text の graph の text の形でない fixture に書いている（§4）")
+        else:
+            check_graph_text(name, expected["text"], problems)
     if stdout != "json":
         if "result" in expected:
             problems.append(f"{name}: stdout が json でないのに result がある")
@@ -511,6 +721,11 @@ def check_expected(name: str, manifest: dict, expected: object, problems: list[s
             problems.append(f"{name}: {code} の severity が {severity[code]} でない")
         if code not in LINE_CODES and d.get("line") is not None:
             problems.append(f"{name}: {code} の line が null でない")
+        targets = [item.get("target") for item in d.get("suggestions") or [] if isinstance(item, dict)]
+        if len(set(targets)) != len(targets):
+            problems.append(f"{name}: suggestions に同じ target が2つ以上ある（11 §6）")
+        if any(str(item.get("path")).startswith("./") for item in d.get("suggestions") or [] if isinstance(item, dict)):
+            problems.append(f"{name}: suggestions の path が ./ で始まる（11 §6）")
     keys = [(d.get("path"), d.get("line"), d.get("code")) for d in diagnostics]
     if len(set(keys)) != len(keys):
         problems.append(f"{name}: 同じ path・line・code の診断が2件以上ある（01 §6.1）")
@@ -535,6 +750,8 @@ def check_expected(name: str, manifest: dict, expected: object, problems: list[s
         check_pass_result(name, [arg for arg in args or [] if isinstance(arg, str)], result, problems)
     if operation in ("plan-status", "plan-next"):
         check_plan_result(name, result, exit_code, problems)
+    if operation in CONNECTION_OPERATIONS and not violations:
+        check_connection_result(name, result, exit_code, problems)
     if operation == "report-overdue":
         if status == "passed" and exit_code != 0:
             problems.append(f"{name}: report の passed の終了コードが0でない（06 §7 の6）")
@@ -607,7 +824,9 @@ def audit_fixture(directory: Path, validators, codes: list[str], severity: dict[
 
 def audit_coverage(codes: list[str], positive: dict[str, int], negative: dict[str, int]) -> list[str]:
     """診断コードごとの陽性の例と陰性の例があるか（§5 の3と4）。"""
-    problems = [f"{code}: 陽性の例（covers に持ち、結果に現れる fixture）がない（§5 の3）" for code in codes if not positive.get(code)]
+    problems = [
+        f"{code}: 陽性の例（covers に持ち、結果に現れる fixture）がない（§5 の3）" for code in codes if code not in POSITIVE_EXEMPT and not positive.get(code)
+    ]
     problems += [
         f"{code}: 陰性の例（covers に持ち、結果に現れない fixture）がない（§5 の4）" for code in codes if code not in NEGATIVE_EXEMPT and not negative.get(code)
     ]
@@ -636,7 +855,7 @@ def main(argv: list[str] | None = None) -> int:
     print(f"fixture: {len(directories)} 件")
     print("コードごとの陽性と陰性の数:")
     for code in codes:
-        mark = "（陰性は除外）" if code in NEGATIVE_EXEMPT else ""
+        mark = "（陰性は除外）" if code in NEGATIVE_EXEMPT else "（陽性は fixture で作れない）" if code in POSITIVE_EXEMPT else ""
         print(f"  {code}: 陽性 {positive[code]}、陰性 {negative[code]}{mark}")
     print(f"問題: {len(problems)} 件")
     for problem in problems:

@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-WORKSPACE-MISSING-010",
+  "description": "links でワークスペースが見つからなければ、EXT-WORKSPACE-MISSING だけで error になる",
+  "covers": [
+    "EXT-WORKSPACE-MISSING"
+  ],
+  "git": false,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "links",
+    "NOTE-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

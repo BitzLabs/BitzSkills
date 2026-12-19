@@ -1,0 +1,18 @@
+{
+  "schemaVersion": "1.0",
+  "id": "TEXT-016",
+  "description": "--format を省いた graph は text の形で、mermaid の文字列（深さの既定は1）だけを標準出力へ書く",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "graph",
+    "REQ-001"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

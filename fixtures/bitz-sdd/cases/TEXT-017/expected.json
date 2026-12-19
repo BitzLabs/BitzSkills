@@ -1,0 +1,5 @@
+{
+  "exitCode": 0,
+  "stdout": "text",
+  "text": "graph LR\n  REQ_001[\"REQ-001<br/>注文を保存する\"]\n  NOTE_001[\"NOTE-001<br/>保存先の調査\"]\n  PLAN_001[\"PLAN-001<br/>保存の計画\"]\n  TASK_001[\"TASK-001<br/>保存を作る\"]\n  TECH_001[\"TECH-001<br/>保存の方式\"]\n  ADR_001[\"ADR-001<br/>保存先を決める\"]\n  MS_001[\"MS-001<br/>保存の節目\"]\n  NOTE_002[\"NOTE-002<br/>続きの調査\"]\n  PLAN_002[\"PLAN-002<br/>（文書がない）\"]\n  TASK_002[\"TASK-002<br/>準備をする\"]\n  ADR_001 -->|x-derived-from| NOTE_001\n  MS_001 -->|related| NOTE_001\n  NOTE_001 -->|related| NOTE_002\n  NOTE_001 -->|analyzes| REQ_001\n  NOTE_001 -->|related| TECH_001\n  NOTE_002 -->|follows| NOTE_001\n  PLAN_001 -->|serves| MS_001\n  PLAN_001 -->|related| NOTE_001\n  PLAN_001 -->|exit| PLAN_002\n  PLAN_001 -->|exit| REQ_001\n  PLAN_001 -->|exit| TASK_001\n  PLAN_001 -->|exit| TASK_002\n  TASK_001 -->|x-plan| PLAN_001\n  TASK_001 -->|addresses| REQ_001\n  TASK_001 -->|requires| TASK_002\n  TECH_001 -->|requires| ADR_001\n  TECH_001 -->|refines| REQ_001\n  style REQ_001 stroke-width:4px\n"
+}

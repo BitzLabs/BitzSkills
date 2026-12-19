@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "GRAPH-004",
+  "description": "深さ9の図は、向きによらない最短の距離（近道の related で距離2になる MS-005 から数える）が9以下の節点だけを持ち、距離10の MS-013 を持たず、JOURNAL の journal を辺にしない",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "graph",
+    "MS-001",
+    "--depth",
+    "9",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "1.0",
+  "id": "LINKS-001",
+  "description": "Core の文書へ入る関係（addresses の規範文 ID ごと、refines、note の analyzes、PLAN の exit）、リンク、JOURNAL の言及を返し、形の誤った x-derived-from の要素は使わない",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "links",
+    "REQ-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

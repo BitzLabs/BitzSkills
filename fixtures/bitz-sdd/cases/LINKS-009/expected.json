@@ -1,0 +1,36 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.11.0",
+    "operation": "links",
+    "status": "passed",
+    "document": {
+      "id": "NOTE-005",
+      "kind": "note",
+      "path": ".spec/notes/NOTE-005.md",
+      "title": null
+    },
+    "outgoing": {
+      "relations": [],
+      "links": [],
+      "mentions": [
+        {
+          "id": "NOTE-001",
+          "path": ".spec/notes/NOTE-001-本文.md",
+          "lines": [
+            14
+          ]
+        }
+      ]
+    },
+    "incoming": {
+      "relations": [],
+      "links": [],
+      "mentions": []
+    },
+    "diagnostics": []
+  }
+}

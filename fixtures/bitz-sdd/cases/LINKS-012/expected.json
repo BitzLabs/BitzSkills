@@ -1,0 +1,43 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.11.0",
+    "operation": "links",
+    "status": "passed",
+    "document": {
+      "id": "TASK-001",
+      "kind": "task",
+      "path": ".spec/tasks/TASK-001.md",
+      "title": "作業の記録"
+    },
+    "outgoing": {
+      "relations": [
+        {
+          "relation": "requires",
+          "value": "TASK-404",
+          "id": "TASK-404",
+          "path": null
+        }
+      ],
+      "links": [],
+      "mentions": []
+    },
+    "incoming": {
+      "relations": [
+        {
+          "relation": "analyzes",
+          "value": "TASK-001",
+          "id": "NOTE-001",
+          "kind": "note",
+          "path": ".spec/notes/NOTE-001.md"
+        }
+      ],
+      "links": [],
+      "mentions": []
+    },
+    "diagnostics": []
+  }
+}

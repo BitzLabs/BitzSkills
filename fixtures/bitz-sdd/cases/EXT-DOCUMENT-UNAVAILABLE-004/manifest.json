@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-DOCUMENT-UNAVAILABLE-004",
+  "description": "graph の text の形は、error なら標準出力へ何も書かず、診断を標準エラー出力へ書き、終了コード3になる",
+  "covers": [
+    "EXT-DOCUMENT-UNAVAILABLE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "graph",
+    "NOTE-003",
+    "--format",
+    "text"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

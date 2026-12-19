@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-DOCUMENT-UNAVAILABLE-002",
+  "description": "JOURNAL だけがあり TASK の文書がない ID の links は、パスが null の EXT-DOCUMENT-UNAVAILABLE で error になる",
+  "covers": [
+    "EXT-DOCUMENT-UNAVAILABLE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "links",
+    "TASK-009",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

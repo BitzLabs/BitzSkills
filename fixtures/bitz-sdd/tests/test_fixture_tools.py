@@ -839,6 +839,337 @@ class AuditTest(TemporaryDirectoryCase):
         self.assertEqual((0, "問題: 0 件"), (code, lines[-1]))
 
 
+# 文書のつながり（11_links）の fixture。links と graph の結果、graph の text の形、lint の suggestions。
+GRAPH_TEXT = 'graph LR\n  REQ_001["REQ-001<br/>要求"]\n  TASK_001["TASK-001"]\n  TASK_001 -->|addresses| REQ_001\n  style REQ_001 stroke-width:4px\n'
+GRAPH_TEXT_MANIFEST = {**MANIFEST, "covers": [], "args": ["graph", "REQ-001", "--format", "text"]}
+GRAPH_TEXT_EXPECTED = {"exitCode": 0, "stdout": "text", "text": GRAPH_TEXT}
+SUGGESTED = {
+    **ERROR,
+    "code": "LINK-BROKEN",
+    "line": 3,
+    "suggestions": [{"target": "NOTE-002.md", "path": "NOTE-002-x.md"}, {"target": "../REQ-001.md", "path": "../requirements/REQ-001.md"}],
+}
+SUGGESTED_RESULT = {**RESULT, "diagnostics": [SUGGESTED]}
+# 偽の Core。index の結果を1つ目の引数のファイルから返し、ほかのコマンドは失敗する。
+FAKE_CORE = """\
+import json, sys
+from pathlib import Path
+if sys.argv[2:3] != ["index"]:
+    sys.exit(9)
+sys.stdout.write(Path(sys.argv[1]).read_text(encoding="utf-8"))
+"""
+INDEX = {
+    "schemaVersion": "1.1",
+    "operation": "index",
+    "scope": "workspace",
+    "status": "passed",
+    "workspaces": [{"id": "root", "path": "."}],
+    "diagnostics": [],
+    "documents": [],
+    "documentCount": 0,
+}
+
+
+class ConnectionRunTest(TemporaryDirectoryCase):
+    """run_fixtures.py の、links と graph の結果（03 §4）、graph の text（同 §4）、lint の suggestions の比べ方と、--core-status の索引の確認。"""
+
+    def compare(self, expected: dict, result: dict, exit_code: int | None = None) -> list[str]:
+        code = expected["exitCode"] if exit_code is None else exit_code
+        return run_fixtures.compare(expected, code, json.dumps(with_messages(result)).encode(), b"")
+
+    def test_links_and_graph_results(self) -> None:
+        for name in ("LINKS-008", "GRAPH-003", "EXT-DOCUMENT-UNAVAILABLE-003"):
+            _, expected = run_fixtures.load_fixture(run_fixtures.FIXTURES / name)
+            result = expected["result"]
+            with self.subTest(name):
+                self.assertEqual([], self.compare(expected, result))
+        _, expected = run_fixtures.load_fixture(run_fixtures.FIXTURES / "LINKS-001")
+        result = expected["result"]
+        relations = result["incoming"]["relations"]
+        cases = {
+            "関係の順": (changed(result, "incoming", "relations", to=relations[::-1]), "結果が一致しない"),
+            "関係の欠け": (changed(result, "incoming", "relations", to=relations[1:]), "結果が一致しない"),
+            "言及の行": (changed(result, "incoming", "mentions", 0, "lines", to=[5, 6]), "結果が一致しない"),
+            "スキーマ（journal は出る関係にない）": (changed(result, "outgoing", "relations", to=[{"relation": "journal", "value": "TASK-001", "id": "TASK-001", "path": None}]), "スキーマに合わない"),
+            "スキーマ（error の document）": (changed(result, "status", to="error"), "スキーマに合わない"),
+        }
+        for name, (actual, wanted) in cases.items():
+            with self.subTest(name):
+                self.assertIn(wanted, "\n".join(self.compare(expected, actual)))
+        _, expected = run_fixtures.load_fixture(run_fixtures.FIXTURES / "GRAPH-001")
+        result = expected["result"]
+        with self.subTest("graph の passed の mermaid が null"):
+            self.assertIn("スキーマに合わない", "\n".join(self.compare(expected, changed(result, "mermaid", to=None))))
+        with self.subTest("graph の辺の順"):
+            self.assertIn("結果が一致しない", "\n".join(self.compare(expected, changed(result, "edges", to=result["edges"][::-1]))))
+
+    def test_graph_text(self) -> None:
+        def problems(stdout: str) -> list[str]:
+            return run_fixtures.compare(GRAPH_TEXT_EXPECTED, 0, stdout.encode("utf-8"), b"")
+
+        self.assertEqual([], problems(GRAPH_TEXT))
+        for name, stdout in {
+            "1字の違い": GRAPH_TEXT.replace("要求", "要件"),
+            "最後の LF の欠け": GRAPH_TEXT[:-1],
+            "余分な LF": GRAPH_TEXT + "\n",
+            "CRLF": GRAPH_TEXT.replace("\n", "\r\n"),
+            "前置き": "図:\n" + GRAPH_TEXT,
+        }.items():
+            with self.subTest(name):
+                (problem,) = problems(stdout)
+                self.assertIn("標準出力が text と一致しない", problem)
+        self.assertIn("標準出力が空である", problems("")[0])
+        with self.subTest("text のない text の形は、空でないことだけを見る"):
+            self.assertEqual([], run_fixtures.compare({"exitCode": 0, "stdout": "text"}, 0, b"other\n", b""))
+        with self.subTest("実行でも比べる"):
+            directory = write_fixture(self.tmp, GRAPH_TEXT_MANIFEST, GRAPH_TEXT_EXPECTED)
+            cli = RunTest.cli(self, stdout=GRAPH_TEXT, exit_code=0)
+            self.assertEqual([], run_fixtures.run_one(directory, cli, "no-core")[1])
+            cli = RunTest.cli(self, stdout=GRAPH_TEXT.replace("addresses", "requires"), exit_code=0)
+            self.assertIn("標準出力が text と一致しない", "\n".join(run_fixtures.run_one(directory, cli, "no-core")[1]))
+
+    def test_suggestions_are_compared(self) -> None:
+        expected = {"exitCode": 1, "stdout": "json", "result": SUGGESTED_RESULT}
+        self.assertEqual([], self.compare(expected, SUGGESTED_RESULT))
+        suggestions = SUGGESTED["suggestions"]
+        cases = {
+            "suggestions の欠け": changed(SUGGESTED_RESULT, "diagnostics", 0, "suggestions", to=...),
+            "候補の順": changed(SUGGESTED_RESULT, "diagnostics", 0, "suggestions", to=suggestions[::-1]),
+            "候補の過剰": changed(SUGGESTED_RESULT, "diagnostics", 0, "suggestions", to=[*suggestions, {"target": "a.md", "path": "b.md"}]),
+            "候補の不足": changed(SUGGESTED_RESULT, "diagnostics", 0, "suggestions", to=suggestions[:1]),
+            "候補のパス": changed(SUGGESTED_RESULT, "diagnostics", 0, "suggestions", 1, "path", to="../requirements/REQ-001.md#x"),
+        }
+        for name, actual in cases.items():
+            with self.subTest(name):
+                self.assertIn("結果が一致しない", "\n".join(self.compare(expected, actual)))
+        with self.subTest("候補のない診断に suggestions を書くこと"):
+            plain = {"exitCode": 1, "stdout": "json", "result": RESULT}
+            actual = changed(RESULT, "diagnostics", 0, "suggestions", to=suggestions)
+            self.assertIn("スキーマに合わない", "\n".join(self.compare(plain, actual)))
+        with self.subTest("空の suggestions"):
+            self.assertIn("スキーマに合わない", "\n".join(self.compare(expected, changed(SUGGESTED_RESULT, "diagnostics", 0, "suggestions", to=[]))))
+
+    def test_index_status(self) -> None:
+        """11_links §2.1 の1と2。"""
+        self.assertEqual(True, run_fixtures.index_status(INDEX)[0])
+        self.assertEqual(True, run_fixtures.index_status({**INDEX, "status": "passed_with_warnings"})[0])
+        for name, broken in {
+            "failed": {**INDEX, "status": "failed", "documents": None, "documentCount": None},
+            "件数": {**INDEX, "documentCount": 1},
+            "範囲": {**INDEX, "scope": "all-workspaces"},
+            "ワークスペースが2件": {**INDEX, "workspaces": [*INDEX["workspaces"], {"id": "m", "path": "m"}]},
+            "版": {**INDEX, "schemaVersion": "1.0"},
+            "operation": {**INDEX, "operation": "check"},
+            "documents が配列でない": {**INDEX, "documents": {}},
+            "読めない": {},
+        }.items():
+            with self.subTest(name):
+                self.assertEqual(False, run_fixtures.index_status(broken)[0])
+
+    def test_core_status_of_connection_fixtures(self) -> None:
+        """--core-status は、links と graph の fixture で Core の index を実行し、EXT-CORE-INDEX-FAILED の期待と照らす。"""
+        files = {"work/.spec/bitz.yaml": FILES["base/.spec/bitz.yaml"]}
+        links = {**MANIFEST, "covers": [], "args": ["links", "NOTE-001", "--format", "json"], "steps": [{"overlay": "work"}]}
+        document = {"id": "NOTE-001", "kind": "note", "path": ".spec/notes/NOTE-001.md", "title": None}
+        empty = {"relations": [], "links": [], "mentions": []}
+        passed = {**RESULT, "operation": "links", "status": "passed", "document": document, "outgoing": empty, "incoming": empty, "diagnostics": []}
+        failed = {**passed, "status": "failed", "diagnostics": [{"code": "EXT-CORE-INDEX-FAILED", "severity": "error", "path": None, "line": None}]}
+        directory = Path(tempfile.mkdtemp(dir=self.tmp))
+        (directory / "core.py").write_text(FAKE_CORE, encoding="utf-8")
+
+        def status(result: dict | None, index: dict, args: list[str] = links["args"]) -> str:
+            expected = {"exitCode": 0, "stdout": "text"} if result is None else {"exitCode": 0, "stdout": "json", "result": result}
+            fixture = write_fixture(Path(tempfile.mkdtemp(dir=self.tmp)), {**links, "args": args}, expected, files)
+            (directory / "index.json").write_text(json.dumps(index), encoding="utf-8")
+            return run_fixtures.core_status_one(fixture, shlex.join([sys.executable, str(directory / "core.py"), str(directory / "index.json")]))[1]
+
+        self.assertTrue(status(passed, INDEX).startswith("OK"))
+        self.assertTrue(status(failed, {**INDEX, "status": "failed", "documents": None, "documentCount": None}).startswith("OK"))
+        self.assertTrue(status(passed, {**INDEX, "documentCount": 2}).startswith("MISMATCH"))
+        self.assertTrue(status(failed, INDEX).startswith("MISMATCH"))
+        graph = {**passed, "operation": "graph"}
+        self.assertTrue(status(graph, {**INDEX, "status": "blocked"}, ["graph", "NOTE-001", "--format", "json"]).startswith("MISMATCH"))
+        self.assertTrue(status(None, {**INDEX, "status": "blocked"}, ["graph", "NOTE-001"]).startswith("対象外"))
+
+
+class ConnectionAuditTest(TemporaryDirectoryCase):
+    """validate_fixtures.py の、links と graph の期待値（03 §4、§5 の1、3〜5、11_links §1、§4〜§6）。"""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.schemas = validate_fixtures.load_schemas()
+
+    def problems(self, name: str, *path: Any, to: Any = None, manifest: dict | None = None) -> list[str]:
+        """既存の fixture の期待値の1か所を変えたときの、期待値の検査の問題。"""
+        original, expected = run_fixtures.load_fixture(run_fixtures.FIXTURES / name)
+        validators, _, severity = self.schemas
+        found: list[str] = []
+        validate_fixtures.check_expected(name, manifest or original, changed(expected, *path, to=to) if path else expected, found, validators, severity)
+        return found
+
+    def assert_cases(self, cases: dict) -> None:
+        for name, (fixture, path, value, wanted) in cases.items():
+            with self.subTest(name):
+                self.assertEqual([], self.problems(fixture))
+                found = self.problems(fixture, *path, to=value)
+                self.assertTrue(any(wanted in problem for problem in found), found)
+
+    def test_wrong_links_results(self) -> None:
+        _, expected = run_fixtures.load_fixture(run_fixtures.FIXTURES / "LINKS-008")
+        out, inc = expected["result"]["outgoing"], expected["result"]["incoming"]
+        _, other = run_fixtures.load_fixture(run_fixtures.FIXTURES / "LINKS-001")
+        relations = other["result"]["incoming"]["relations"]
+        _, task = run_fixtures.load_fixture(run_fixtures.FIXTURES / "LINKS-002")
+        outgoing = task["result"]["outgoing"]["relations"]
+        failed = "EXT-CORE-INDEX-FAILED-001"
+        schema = "スキーマに合わない"
+        index_failed = {"code": "EXT-CORE-INDEX-FAILED", "severity": "error", "path": None, "line": None}
+        self.assert_cases({
+            "passed の終了コード": ("LINKS-008", ("exitCode",), 1, "終了コードが status passed の 0 でない"),
+            "failed の終了コード": (failed, ("exitCode",), 0, "終了コードが status failed の 1 でない"),
+            "索引の失敗で passed": (failed, ("result", "status"), "passed", schema),
+            "診断のない failed": (failed, ("result", "diagnostics"), [], schema),
+            "links が返さない診断": ("LINKS-008", ("result", "diagnostics"), [{**index_failed, "code": "NOTE-SIZE", "severity": "warning", "path": ".spec/notes/NOTE-001-本文.md"}], "links と graph が返さない診断"),
+            "警告だけで failed": ("LINKS-008", ("result", "status"), "failed", schema),
+            "document の kind": ("LINKS-008", ("result", "document", "kind"), "requirement", "document の kind"),
+            "出る関係の順": ("LINKS-002", ("result", "outgoing", "relations"), outgoing[::-1], "outgoing.relations が relation、value の順でない"),
+            "出る関係の id": ("LINKS-002", ("result", "outgoing", "relations", 0, "id"), "REQ-002", "outgoing.relations の id"),
+            "入る関係の順": ("LINKS-001", ("result", "incoming", "relations"), relations[::-1], "incoming.relations が relation、value、path の順でない"),
+            "入る関係の重複": ("LINKS-001", ("result", "incoming", "relations"), [relations[0], *relations], "incoming.relations が relation、value、path の順でないか、重複がある"),
+            "入る関係の kind": ("LINKS-001", ("result", "incoming", "relations", 0, "kind"), "note", "incoming.relations の kind"),
+            "入る関係の value": ("LINKS-001", ("result", "incoming", "relations", 0, "value"), "REQ-002:AC-01", "incoming.relations の value"),
+            "入る関係が自分から": ("LINKS-001", ("result", "incoming", "relations", 0, "path"), ".spec/requirements/REQ-001.md", "対象の文書自身がある"),
+            "journal の関係の kind": ("LINKS-002", ("result", "incoming", "relations", 1, "kind"), "task", "journal の関係が、JOURNAL からのものでない"),
+            "JOURNAL のパス": ("LINKS-002", ("result", "incoming", "relations", 1, "path"), ".spec/journal/TASK-002.md", "TASK の ID の JOURNAL のファイルでない"),
+            "出るリンクの順": ("LINKS-008", ("result", "outgoing", "links"), out["links"][::-1], "outgoing.links が line の順でない"),
+            "入るリンクの順": ("LINKS-008", ("result", "incoming", "links"), inc["links"][::-1], "incoming.links が path、line の順でない"),
+            "出る言及の順": ("LINKS-008", ("result", "outgoing", "mentions"), out["mentions"][::-1], "outgoing.mentions が id の順でない"),
+            "自分の ID の言及": ("LINKS-008", ("result", "outgoing", "mentions", 0, "id"), "NOTE-001", "outgoing.mentions に自分の ID がある"),
+            "言及の行の順": ("LINKS-008", ("result", "outgoing", "mentions", 2, "lines"), [26, 19], "lines が昇順でない"),
+            "入る言及の順": ("LINKS-008", ("result", "incoming", "mentions"), inc["mentions"][::-1], "incoming.mentions が path の順でない"),
+            "入る言及が同じ ID": ("LINKS-011", ("result", "incoming", "mentions", 0, "id"), "TASK-001", "incoming.mentions に、対象と同じ ID"),
+            "error の document": ("EXT-DOCUMENT-UNAVAILABLE-001", ("result", "document"), task["result"]["document"], schema),
+            "文書がないと2つの混在": ("EXT-DOCUMENT-UNAVAILABLE-001", ("result", "diagnostics", 0, "path"), None, "EXT-DOCUMENT-UNAVAILABLE のパス"),
+            "1件の文書のパス": ("EXT-DOCUMENT-UNAVAILABLE-002", ("result", "diagnostics", 0, "path"), ".spec/tasks/TASK-009.md", "EXT-DOCUMENT-UNAVAILABLE のパス"),
+            "doctor の失敗にほかの診断": ("EXT-CORE-UNAVAILABLE-007", ("result", "diagnostics"), [index_failed, {**index_failed, "code": "EXT-CORE-UNAVAILABLE"}], "診断が1件でない"),
+        } | {})
+        with self.subTest("EXT-INPUT-CHANGED の警告だけなら passed のまま"):
+            warning = [{**index_failed, "code": "EXT-INPUT-CHANGED", "severity": "warning", "path": ".spec/requirements/REQ-001.md"}]
+            self.assertEqual([], self.problems("LINKS-008", "result", "diagnostics", to=warning))
+
+    def test_wrong_graph_results(self) -> None:
+        _, expected = run_fixtures.load_fixture(run_fixtures.FIXTURES / "GRAPH-002")
+        result = expected["result"]
+        nodes, edges = result["nodes"], result["edges"]
+        mermaid = result["mermaid"]
+        _, escaped = run_fixtures.load_fixture(run_fixtures.FIXTURES / "GRAPH-003")
+        self.assert_cases({
+            "節点の順": ("GRAPH-002", ("result", "nodes"), nodes[::-1], "nodes が距離、ID の順でない"),
+            "同じ節点": ("GRAPH-002", ("result", "nodes"), [*nodes, nodes[-1]], "nodes が距離、ID の順でない"),
+            "対象でない距離0": ("GRAPH-002", ("result", "root"), "NOTE-001", "距離0の節点が、対象の ID の1つだけでない"),
+            "節点の kind": ("GRAPH-002", ("result", "nodes", 1, "kind"), "task", "kind が、ID の接頭辞で決まる kind でない"),
+            "path のない題": ("GRAPH-002", ("result", "nodes", 8, "title"), "題", "path が null なのに title が null でない"),
+            "辺の順": ("GRAPH-002", ("result", "edges"), edges[::-1], "edges が from、to、relation の順でない"),
+            "辺の重複（スキーマの uniqueItems）": ("GRAPH-002", ("result", "edges"), [edges[0], *edges], "スキーマに合わない"),
+            "図の外への辺": ("GRAPH-001", ("result", "edges", 0, "to"), "ADR-001", "端が、図の節点でない"),
+            "mermaid の1字": ("GRAPH-002", ("result", "mermaid"), mermaid.replace("保存", "保管", 1), "mermaid が、root、nodes、edges から決まる文字列でない"),
+            "mermaid の最後の LF": ("GRAPH-002", ("result", "mermaid"), mermaid[:-1], "mermaid が"),
+            "置き換えない題": ("GRAPH-003", ("result", "mermaid"), escaped["result"]["mermaid"].replace("#38;", "&"), "mermaid が"),
+            "制御文字を置き換えない題": ("GRAPH-003", ("result", "mermaid"), escaped["result"]["mermaid"].replace("\ufffd", "\t", 1), "mermaid が"),
+            "続けて置き換えた題": ("GRAPH-003", ("result", "mermaid"), escaped["result"]["mermaid"].replace("#38;", "#35;38;"), "mermaid が"),
+            "graph の終了コード": ("GRAPH-001", ("exitCode",), 3, "終了コードが status passed の 0 でない"),
+        })
+        with self.subTest("距離1の節点との辺のない距離2の節点"):
+            found = self.problems("GRAPH-002", "result", "edges", to=[e for e in edges if e["to"] != "PLAN-002"])
+            self.assertTrue(any("距離 2 の節点 PLAN-002 に、距離 1 の節点との辺がない" in p for p in found), found)
+        with self.subTest("最短でない距離"):
+            far = sorted([{**node, "distance": 3} if node["id"] == "ADR-001" else node for node in nodes], key=lambda node: (node["distance"], node["id"]))
+            found = self.problems("GRAPH-002", "result", to={**result, "depth": 3, "nodes": far})
+            self.assertTrue(any("辺 TECH-001 → ADR-001 の両端の距離が2以上違う" in p for p in found), found)
+            self.assertTrue(any("距離 3 の節点 ADR-001 に、距離 2 の節点との辺がない" in p for p in found), found)
+        with self.subTest("深さを超える距離"):
+            found = self.problems("GRAPH-002", "result", "depth", to=1)
+            self.assertTrue(any("距離が --depth を超える節点がある" in p for p in found), found)
+        with self.subTest("path が null の節点は、文書がないか2つ以上あるかを結果から決めない"):
+            swapped = escaped["result"]["mermaid"].replace("（文書がない）", "（文書が2つ以上ある）")
+            self.assertEqual([], self.problems("GRAPH-003", "result", "mermaid", to=swapped))
+
+    def test_graph_text(self) -> None:
+        def audit(manifest: dict, expected: dict) -> list[str]:
+            return validate_fixtures.audit_fixture(write_fixture(Path(tempfile.mkdtemp(dir=self.tmp)), manifest, expected), *self.schemas)[0]
+
+        self.assertEqual([], audit(GRAPH_TEXT_MANIFEST, GRAPH_TEXT_EXPECTED))
+        self.assertEqual([], audit({**GRAPH_TEXT_MANIFEST, "args": ["graph", "REQ-001"]}, GRAPH_TEXT_EXPECTED))
+        misuse = "text を、stdout が text の graph の text の形でない fixture に書いている"
+        cases = {
+            "lint の fixture": ({**MANIFEST, "covers": []}, GRAPH_TEXT_EXPECTED, misuse),
+            "links の fixture": ({**GRAPH_TEXT_MANIFEST, "args": ["links", "REQ-001", "--format", "text"]}, GRAPH_TEXT_EXPECTED, misuse),
+            "graph の JSON の形": ({**GRAPH_TEXT_MANIFEST, "args": ["graph", "REQ-001", "--format", "json"]}, GRAPH_TEXT_EXPECTED, misuse),
+            "文字列でない": (GRAPH_TEXT_MANIFEST, {**GRAPH_TEXT_EXPECTED, "text": ["graph LR"]}, "text が文字列でない"),
+            "最後の LF の欠け": (GRAPH_TEXT_MANIFEST, {**GRAPH_TEXT_EXPECTED, "text": GRAPH_TEXT[:-1]}, "mermaid の文字列の形"),
+            "style の行の欠け": (GRAPH_TEXT_MANIFEST, {**GRAPH_TEXT_EXPECTED, "text": GRAPH_TEXT.replace("  style REQ_001 stroke-width:4px\n", "")}, "mermaid の文字列の形"),
+            "辺の後の節点": (GRAPH_TEXT_MANIFEST, {**GRAPH_TEXT_EXPECTED, "text": GRAPH_TEXT.replace('  TASK_001["TASK-001"]\n  TASK_001 -->|addresses| REQ_001\n', '  TASK_001 -->|addresses| REQ_001\n  TASK_001["TASK-001"]\n')}, "mermaid の文字列の形"),
+            "見出しの行": (GRAPH_TEXT_MANIFEST, {**GRAPH_TEXT_EXPECTED, "text": GRAPH_TEXT.replace("graph LR", "graph TD")}, "mermaid の文字列の形"),
+        }
+        for name, (manifest, expected, wanted) in cases.items():
+            with self.subTest(name):
+                found = audit(manifest, expected)
+                self.assertEqual(1, len(found), found)
+                self.assertIn(wanted, found[0])
+
+    def test_empty_output_of_graph_text(self) -> None:
+        """§5 の5 の例外: graph の text の形の error は、標準出力へ何も書かず、終了コード3になる（11_links §5）。"""
+
+        def audit(manifest: dict, expected: dict) -> list[str]:
+            return validate_fixtures.audit_fixture(write_fixture(Path(tempfile.mkdtemp(dir=self.tmp)), manifest, expected), *self.schemas)[0]
+
+        error = {"exitCode": 3, "stdout": "empty", "stderr": "nonempty"}
+        self.assertEqual([], audit(GRAPH_TEXT_MANIFEST, error))
+        self.assertEqual([], audit({**GRAPH_TEXT_MANIFEST, "args": ["graph", "REQ-001"]}, error))
+        empty = "stdout が empty なのに終了コードが4でない"
+        cases = {
+            "診断を確かめない": (GRAPH_TEXT_MANIFEST, {"exitCode": 3, "stdout": "empty"}, "標準エラー出力（診断）を確かめていない"),
+            "graph の JSON の形": ({**GRAPH_TEXT_MANIFEST, "args": ["graph", "REQ-001", "--format", "json"]}, error, empty),
+            "links の text の形": ({**GRAPH_TEXT_MANIFEST, "args": ["links", "REQ-001"]}, error, empty),
+            "lint": ({**MANIFEST, "covers": []}, error, empty),
+            "graph の failed": (GRAPH_TEXT_MANIFEST, {**error, "exitCode": 1}, empty),
+        }
+        for name, (manifest, expected, wanted) in cases.items():
+            with self.subTest(name):
+                found = audit(manifest, expected)
+                self.assertEqual(1, len(found), found)
+                self.assertIn(wanted, found[0])
+
+    def test_wrong_suggestions(self) -> None:
+        def audit(result: dict) -> list[str]:
+            expected = {"exitCode": 1, "stdout": "json", "result": result}
+            return validate_fixtures.audit_fixture(write_fixture(Path(tempfile.mkdtemp(dir=self.tmp)), {**MANIFEST, "covers": ["LINK-BROKEN"]}, expected), *self.schemas)[0]
+
+        self.assertEqual([], audit(SUGGESTED_RESULT))
+        suggestions = SUGGESTED["suggestions"]
+        cases = {
+            "同じ target": (changed(SUGGESTED_RESULT, "diagnostics", 0, "suggestions", to=[suggestions[0], suggestions[0]]), "同じ target が2つ以上ある"),
+            "./ で始まる": (changed(SUGGESTED_RESULT, "diagnostics", 0, "suggestions", 0, "path", to="./NOTE-002-x.md"), "./ で始まる"),
+            "LINK-BROKEN でない": (changed(SUGGESTED_RESULT, "diagnostics", 0, "code", to="NOTE-SCHEMA"), "スキーマに合わない"),
+            "空": (changed(SUGGESTED_RESULT, "diagnostics", 0, "suggestions", to=[]), "スキーマに合わない"),
+            "キーの欠け": (changed(SUGGESTED_RESULT, "diagnostics", 0, "suggestions", 0, "target", to=...), "スキーマに合わない"),
+        }
+        for name, (result, wanted) in cases.items():
+            with self.subTest(name):
+                self.assertIn(wanted, "\n".join(audit(result)))
+
+    def test_codes_that_fixtures_cannot_make(self) -> None:
+        """陽性の例を作れないコード（POSITIVE_EXEMPT）は、陽性の例を求めず、陰性の例は求める（§5 の3と4）。"""
+        self.assertEqual({"EXT-CORE-INDEX-UNAVAILABLE", "EXT-INPUT-CHANGED"}, validate_fixtures.POSITIVE_EXEMPT)
+        codes = ["EXT-INPUT-CHANGED", "EXT-DOCUMENT-UNAVAILABLE"]
+        both = dict.fromkeys(codes, 1)
+        self.assertEqual([], validate_fixtures.audit_coverage(codes, {**both, "EXT-INPUT-CHANGED": 0}, both))
+        (problem,) = validate_fixtures.audit_coverage(codes, both, {**both, "EXT-INPUT-CHANGED": 0})
+        self.assertIn("EXT-INPUT-CHANGED: 陰性の例", problem)
+        (problem,) = validate_fixtures.audit_coverage(codes, {**both, "EXT-DOCUMENT-UNAVAILABLE": 0}, both)
+        self.assertIn("EXT-DOCUMENT-UNAVAILABLE: 陽性の例", problem)
+
+
 # 規則を1か所ずつ壊した計算。(08_plan_status の節。ほかの規範はその番号も書く, 壊し方, plan_reference.py の元の式, 壊した式, 食い違う fixture)
 # fixture は、見分けるものの1つだけを書く。壊しても結果が変わりえない式（Core の check が先に失敗する場合など）は入れない。
 MUTATIONS = [

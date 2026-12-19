@@ -1,0 +1,174 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.11.0",
+    "operation": "graph",
+    "status": "passed",
+    "root": "REQ-001",
+    "depth": 2,
+    "nodes": [
+      {
+        "id": "REQ-001",
+        "kind": "requirement",
+        "path": ".spec/requirements/REQ-001.md",
+        "title": "注文を保存する",
+        "distance": 0
+      },
+      {
+        "id": "NOTE-001",
+        "kind": "note",
+        "path": ".spec/notes/NOTE-001-保存.md",
+        "title": "保存先の調査",
+        "distance": 1
+      },
+      {
+        "id": "PLAN-001",
+        "kind": "plan",
+        "path": ".spec/plans/PLAN-001.md",
+        "title": "保存の計画",
+        "distance": 1
+      },
+      {
+        "id": "TASK-001",
+        "kind": "task",
+        "path": ".spec/tasks/TASK-001.md",
+        "title": "保存を作る",
+        "distance": 1
+      },
+      {
+        "id": "TECH-001",
+        "kind": "technical",
+        "path": ".spec/technical/TECH-001.md",
+        "title": "保存の方式",
+        "distance": 1
+      },
+      {
+        "id": "ADR-001",
+        "kind": "decision",
+        "path": ".spec/decisions/ADR-001.md",
+        "title": "保存先を決める",
+        "distance": 2
+      },
+      {
+        "id": "MS-001",
+        "kind": "milestone",
+        "path": ".spec/plans/MS-001.md",
+        "title": "保存の節目",
+        "distance": 2
+      },
+      {
+        "id": "NOTE-002",
+        "kind": "note",
+        "path": ".spec/notes/NOTE-002.md",
+        "title": "続きの調査",
+        "distance": 2
+      },
+      {
+        "id": "PLAN-002",
+        "kind": "plan",
+        "path": null,
+        "title": null,
+        "distance": 2
+      },
+      {
+        "id": "TASK-002",
+        "kind": "task",
+        "path": ".spec/tasks/TASK-002.md",
+        "title": "準備をする",
+        "distance": 2
+      }
+    ],
+    "edges": [
+      {
+        "from": "ADR-001",
+        "to": "NOTE-001",
+        "relation": "x-derived-from"
+      },
+      {
+        "from": "MS-001",
+        "to": "NOTE-001",
+        "relation": "related"
+      },
+      {
+        "from": "NOTE-001",
+        "to": "NOTE-002",
+        "relation": "related"
+      },
+      {
+        "from": "NOTE-001",
+        "to": "REQ-001",
+        "relation": "analyzes"
+      },
+      {
+        "from": "NOTE-001",
+        "to": "TECH-001",
+        "relation": "related"
+      },
+      {
+        "from": "NOTE-002",
+        "to": "NOTE-001",
+        "relation": "follows"
+      },
+      {
+        "from": "PLAN-001",
+        "to": "MS-001",
+        "relation": "serves"
+      },
+      {
+        "from": "PLAN-001",
+        "to": "NOTE-001",
+        "relation": "related"
+      },
+      {
+        "from": "PLAN-001",
+        "to": "PLAN-002",
+        "relation": "exit"
+      },
+      {
+        "from": "PLAN-001",
+        "to": "REQ-001",
+        "relation": "exit"
+      },
+      {
+        "from": "PLAN-001",
+        "to": "TASK-001",
+        "relation": "exit"
+      },
+      {
+        "from": "PLAN-001",
+        "to": "TASK-002",
+        "relation": "exit"
+      },
+      {
+        "from": "TASK-001",
+        "to": "PLAN-001",
+        "relation": "x-plan"
+      },
+      {
+        "from": "TASK-001",
+        "to": "REQ-001",
+        "relation": "addresses"
+      },
+      {
+        "from": "TASK-001",
+        "to": "TASK-002",
+        "relation": "requires"
+      },
+      {
+        "from": "TECH-001",
+        "to": "ADR-001",
+        "relation": "requires"
+      },
+      {
+        "from": "TECH-001",
+        "to": "REQ-001",
+        "relation": "refines"
+      }
+    ],
+    "mermaid": "graph LR\n  REQ_001[\"REQ-001<br/>注文を保存する\"]\n  NOTE_001[\"NOTE-001<br/>保存先の調査\"]\n  PLAN_001[\"PLAN-001<br/>保存の計画\"]\n  TASK_001[\"TASK-001<br/>保存を作る\"]\n  TECH_001[\"TECH-001<br/>保存の方式\"]\n  ADR_001[\"ADR-001<br/>保存先を決める\"]\n  MS_001[\"MS-001<br/>保存の節目\"]\n  NOTE_002[\"NOTE-002<br/>続きの調査\"]\n  PLAN_002[\"PLAN-002<br/>（文書がない）\"]\n  TASK_002[\"TASK-002<br/>準備をする\"]\n  ADR_001 -->|x-derived-from| NOTE_001\n  MS_001 -->|related| NOTE_001\n  NOTE_001 -->|related| NOTE_002\n  NOTE_001 -->|analyzes| REQ_001\n  NOTE_001 -->|related| TECH_001\n  NOTE_002 -->|follows| NOTE_001\n  PLAN_001 -->|serves| MS_001\n  PLAN_001 -->|related| NOTE_001\n  PLAN_001 -->|exit| PLAN_002\n  PLAN_001 -->|exit| REQ_001\n  PLAN_001 -->|exit| TASK_001\n  PLAN_001 -->|exit| TASK_002\n  TASK_001 -->|x-plan| PLAN_001\n  TASK_001 -->|addresses| REQ_001\n  TASK_001 -->|requires| TASK_002\n  TECH_001 -->|requires| ADR_001\n  TECH_001 -->|refines| REQ_001\n  style REQ_001 stroke-width:4px\n",
+    "diagnostics": []
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "1.0",
+  "id": "LINKS-003",
+  "description": "note から出る関係（analyzes、related）と入る関係（follows、MS と PLAN の related、ADR の x-derived-from）を、relation、value、path の順に返す",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "links",
+    "NOTE-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

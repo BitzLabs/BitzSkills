@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "1.0",
+  "id": "LINKS-004",
+  "description": "PLAN から出る exit（tasks と verify の ids、spec、phase の plan。段階をまたいでまとめ、文書のない PLAN の path は null）、serves、related と、入る x-plan（形に合う文字列だけ）を返す",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "links",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

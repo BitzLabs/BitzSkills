@@ -1,0 +1,49 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.11.0",
+    "operation": "links",
+    "status": "passed",
+    "document": {
+      "id": "MS-001",
+      "kind": "milestone",
+      "path": ".spec/plans/MS-001.md",
+      "title": "保存の節目"
+    },
+    "outgoing": {
+      "relations": [
+        {
+          "relation": "after",
+          "value": "MS-002",
+          "id": "MS-002",
+          "path": ".spec/plans/MS-002.md"
+        },
+        {
+          "relation": "related",
+          "value": "NOTE-001",
+          "id": "NOTE-001",
+          "path": ".spec/notes/NOTE-001-保存.md"
+        }
+      ],
+      "links": [],
+      "mentions": []
+    },
+    "incoming": {
+      "relations": [
+        {
+          "relation": "serves",
+          "value": "MS-001",
+          "id": "PLAN-001",
+          "kind": "plan",
+          "path": ".spec/plans/PLAN-001.md"
+        }
+      ],
+      "links": [],
+      "mentions": []
+    },
+    "diagnostics": []
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-CORE-INDEX-FAILED-003",
+  "description": "Core の索引が通過状態でなければ、graph も Core の文書のない図を返して failed になり、Core の文書の ID の節点は（文書がない）になる",
+  "covers": [
+    "EXT-CORE-INDEX-FAILED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "graph",
+    "NOTE-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}
