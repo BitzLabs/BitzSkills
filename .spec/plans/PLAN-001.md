@@ -26,6 +26,17 @@ phases:
       - quality: {scope: phase}
       - manual: 実際の文書で links と graph を使い、欲しい情報が得られることを確かめた
       - manual: 実装を作業者と別の担当が検分し、残った重大な指摘がないことを確かめた
+    passed:
+      commit: "57b401f8b0c30ea795e6250addf16c6ba46a5689"
+      at: "2026-12-19"
+      by: "hide"
+      manual:
+        - condition: "実際の文書で links と graph を使い、欲しい情報が得られることを確かめた"
+          result: "REQ-004 と PLAN-001 で links と graph を使い、関係・言及・図が期待どおりに得られた"
+        - condition: "実装を作業者と別の担当が検分し、残った重大な指摘がないことを確かめた"
+          result: "独立の検分で PASS。重大な指摘は残っていない"
+      notes:
+        - "検査の変更（.spec/bitz.yaml、.spec/requirements/REQ-004-document-links.md、tests/bitz-sdd/test_links.py）: 検査の変更は追加だけで、bitz-sdd の試験の登録と新しい試験である"
 ---
 
 # PLAN-001 文書のつながりを調べるコマンドを加える（E04）
