@@ -21,7 +21,7 @@ from .errors import CliArgError
 from .resultmodel import doctor_status, sort_diagnostics, worst_status
 from .workspace import WorkspaceLocation, locate_workspace
 
-CORE_VERSION = "1.0.1"
+CORE_VERSION = "1.1.0"
 CORE_API_VERSION = "1.0"
 CORE_CAPABILITIES = ["context.v1", "check.v1", "verify.v1", "doctor.v1", "multiWorkspace.v1"]
 
@@ -518,7 +518,7 @@ def _diagnose_workspace(
             )
     checks.append({"name": "command", "status": command_status})
 
-    # 8. impact（影響候補の件数は数えず、常に検査項目の状態`info`を返す。件数を数える処理は1.1で加える（提案34 §13.2））
+    # 8. impact（影響候補の件数は数えず、常に検査項目の状態`info`を返す）
     checks.append({"name": "impact", "status": "info"})
 
     for d in outcome.warnings:

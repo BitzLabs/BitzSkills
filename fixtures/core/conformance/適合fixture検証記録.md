@@ -2698,3 +2698,12 @@ Core 1.1 の書込み操作による実測と Gate B の判定は未実施。
 両方とも `Allowed`、エラー0件。各2クローンで監査と基盤試験が終了0となった。
 監査レポートの SHA-256 は `605e78a707135a79decbe6089eab862a8caf23ebca174d8284734f4a4e64b1e5` で一致した。
 基盤試験は125件。実装の結果は [Gate B](../../../tests/bitz-core/Gate-B認定記録.md) に記録した。
+
+## 2026-12-19 Core 1.1.0 の版表示（ADR-105）
+
+`0d069bd78b4f4f4085b59ffacdb2f9cb234049be` で `uv run fixtures/core/validate_conformance.py` は `Passed`、未完了0件。
+`uv run fixtures/core/certify_gate_a.py` と独立検分はともに `Allowed`、エラー0件。各2クローンで
+監査と基盤試験が終了0となり、監査結果の SHA-256 は `e9580d1ed476486d7a75255dd95cc598cda731f6d005fe26ed8f3a5ccdbb12c9` で一致した。
+
+単一22件、複合43件の `expected/doctor.json` は `core.version` だけを `1.0.1` から `1.1.0` に変更した。
+`core.apiVersion` と `schemaVersion` は `1.0` を維持した。実装の試験は [Gate B](../../../tests/bitz-core/Gate-B認定記録.md) を参照。

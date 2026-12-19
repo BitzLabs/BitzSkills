@@ -1,7 +1,7 @@
 [project]
 name = "bitz"
-version = "1.0.1"
-description = "Bitz Core 1.0 — SPEC駆動開発を支えるCLI"
+version = "1.1.0"
+description = "Bitz Core 1.1 — SPEC駆動開発を支えるCLI"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]

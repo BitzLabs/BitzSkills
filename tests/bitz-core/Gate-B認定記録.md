@@ -1700,3 +1700,16 @@ GitHub Actions は `unit` ジョブで書込み21件を別に検査し、従来�
 `PYTHONHASHSEED=123 uv run --project plugins/bitz-core python tests/bitz-core/run_test_files.py tests/bitz-core/test_*.py` で1799件合格。
 
 環境は CPython 3.12.3、Git 2.43.0、uv 0.11.28、Linux x86_64。ローカルの認定であり GitHub Actions と Gate C は含めない。
+
+## 2026-12-19 Core 1.1.0 の版更新と追加3群の共通化（ADR-105）
+
+[Gate A](../../fixtures/core/conformance/適合fixture検証記録.md) の再認定後、`afdad25b4f6a05c446705a1b4e9ae2ae5e4200a7` の
+クリーンな作業ツリーで `uv run tests/bitz-core/certify_gate_b.py --step 5` を実行した。
+独立検分でも同じコミットで実行し、いずれも `Passed`、終了0、エラー0件。
+各2クローンで適合試験1,042件と書込み21件、検証補助40件、予約・索引47件が通過した。
+適合レポートの SHA-256 は `2a7abbd39f0c7f068db8271724d55f33fdb604927352d7b8275557f75fc7efbf` で一致した。
+環境は Linux x86_64、CPython 3.12.3、Git 2.43.0、uv 0.11.28。
+
+追加3群は [Gate B・C の共通処理](cli_suites.py) で実行し、試験定義から件数を求めた。
+`PYTHONHASHSEED=306 uv run --project plugins/bitz-core python tests/bitz-core/run_test_files.py tests/bitz-core/test_*gate*.py` は48件合格。
+基準環境での事前確認は[提案42 §3.3](../../docs/04.提案資料/42_Core-1.1開発計画と進捗.md)に記載した。公開判定は未実施。

@@ -30,7 +30,7 @@ sys.path.insert(0, str(ROOT / "tests/bitz-core"))
 sys.path.insert(0, str(ROOT / "fixtures/core"))
 
 import gate_c
-from conformance.selection import step_ids
+from cli_suites import SUITES, parse_json, run_cli_suites
 
 CORE = "plugins/bitz-core"
 UNIT_RUNNER = "tests/bitz-core/run_test_files.py"
@@ -64,11 +64,26 @@ def load_reference_manifest(cwd: Path) -> dict:
     return json.loads((cwd / REFERENCE_MANIFEST).read_text(encoding="utf-8"))
 
 
-def load_reference_manifest_at(commit: str) -> dict:
-    result = git("show", f"{commit}:{REFERENCE_MANIFEST.as_posix()}")
+def load_definitions(directory: Path) -> dict:
+    """実行元の import キャッシュを使わず、対象のクローンから試験定義を得る。"""
+    result = subprocess.run(
+        [sys.executable, "-I", "-B", str(Path(__file__).resolve().with_name("cli_suites.py"))],
+        cwd=directory, capture_output=True, text=True, timeout=120,
+    )
     if result.returncode != 0:
-        raise RuntimeError(result.stderr.strip() or "対象コミットの基準環境のマニフェストを読めません")
-    return json.loads(result.stdout)
+        raise RuntimeError("対象コミットの試験定義を取得できません: " + result.stderr.strip().split("\n")[-1])
+    definitions = parse_json(result.stdout)
+    if not (isinstance(definitions, dict) and isinstance(definitions.get("fixtureIds"), list)
+            and definitions["fixtureIds"] and isinstance(definitions.get("cliCounts"), dict)):
+        raise ValueError("対象コミットの試験定義が不正です")
+    return definitions
+
+
+def load_target(commit: str) -> tuple[dict, dict]:
+    with tempfile.TemporaryDirectory(prefix="bitz-gate-c-definitions-") as temporary:
+        directory = Path(temporary) / "checkout"
+        checkout(commit, directory)
+        return load_reference_manifest(directory), load_definitions(directory)
 
 
 def command_output(argv: list[str]) -> str:
@@ -186,6 +201,7 @@ def run_evidence(role: str, environment_id: str, python_spec: str) -> tuple[dict
         "cleanAfter": False,
         "environment": {},
         "conformance": {},
+        "cliSuites": {},
         "unit": {},
         "errors": errors,
     }
@@ -236,6 +252,14 @@ def run_evidence(role: str, environment_id: str, python_spec: str) -> tuple[dict
             if conformance["exitCode"] != 0:
                 errors.append("適合試験が成功しませんでした")
 
+            definitions = load_definitions(directory)
+            results = run_cli_suites(uv, directory, 900, python_spec=python_spec)
+            evidence["cliSuites"] = dict(zip(SUITES, results, strict=True))
+            try:
+                gate_c.validate_cli_suites(evidence["cliSuites"], definitions["cliCounts"])
+            except ValueError as error:
+                errors.append(str(error))
+
             tests = sorted(str(path.relative_to(directory))
                            for path in (directory / "tests/bitz-core").glob("test_*.py"))
             unit = run_command(
@@ -255,7 +279,7 @@ def run_evidence(role: str, environment_id: str, python_spec: str) -> tuple[dict
             evidence["cleanAfter"] = clean(directory)
             if not evidence["cleanBefore"] or not evidence["cleanAfter"]:
                 errors.append("新しいチェックアウトが実行前後でクリーンではありません")
-    except (OSError, RuntimeError, subprocess.SubprocessError) as error:
+    except (OSError, RuntimeError, ValueError, RecursionError, subprocess.SubprocessError) as error:
         errors.append(str(error).split("\n")[0])
     evidence["errors"] = errors
     return evidence, errors
@@ -378,22 +402,27 @@ def main(argv: list[str] | None = None) -> int:
         write_json(evidence, args.output)
         return 0 if not errors else 1
 
-    head = git("rev-parse", "--verify", "HEAD")
-    commit = args.commit or (head.stdout.strip() if head.returncode == 0 else "")
+    commit = args.commit
+    if commit is None:
+        head = git("rev-parse", "--verify", "HEAD")
+        commit = head.stdout.strip() if head.returncode == 0 else ""
     try:
-        rows = [json.loads(Path(path).read_text(encoding="utf-8")) for path in args.input]
-        manifest = load_reference_manifest_at(commit)
+        if not re.fullmatch(r"[0-9a-f]{40}", commit):
+            raise ValueError("対象コミットが40桁SHAではありません")
+        rows = [parse_json(Path(path).read_text(encoding="utf-8")) for path in args.input]
+        manifest, definitions = load_target(commit)
         performance, performance_errors = run_performance_evidence(commit)
         if performance_errors:
             raise RuntimeError(performance_errors[0])
         priority_closure, priority_errors = run_priority_closure_evidence(commit)
         if priority_errors:
             raise RuntimeError(priority_errors[0])
-        report = gate_c.collect(rows, commit=commit, fixture_ids=step_ids(5),
+        report = gate_c.collect(rows, commit=commit, fixture_ids=definitions["fixtureIds"],
+                                cli_counts=definitions["cliCounts"],
                                 reference_manifest=manifest,
                                 performance_evidence=performance,
                                 priority_closure_evidence=priority_closure)
-    except (OSError, RuntimeError, ValueError, json.JSONDecodeError) as error:
+    except (OSError, RuntimeError, ValueError, RecursionError, subprocess.SubprocessError) as error:
         report = {"schemaVersion": 1, "commit": commit, "gateC": "Failed",
                   "gateCFoundation": "Failed", "gateCPerformance": "Failed",
                   "gateCPriorityClosure": "Failed",

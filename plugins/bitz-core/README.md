@@ -1,6 +1,6 @@
 # bitz-core
 
-公開版 1.0.1 の CLI（`bitz`）は `context`、`check`、`verify`、`doctor` を提供する。開発中の Core 1.1 では、単一ワークスペースに仕様文書を書く4操作と、検証の事前表示・絞り込み実行、文書索引を追加する。
+公開版 1.0.1 の CLI（`bitz`）は `context`、`check`、`verify`、`doctor` を提供する。公開準備中の Core 1.1.0 では、単一ワークスペースに仕様文書を書く4操作と、検証の事前表示・絞り込み実行、文書索引を追加する。
 
 - source tree: `src/bitz/`（配布物名・import package名・CLI実行体名はすべて `bitz`）
 - runtime依存: `ruamel.yaml==0.19.1`（YAML 1.2部分集合を安全に解析するためのexact pin）
@@ -11,7 +11,7 @@
 
 ## 導入
 
-Core 1.0はPyPIへ登録せず、GitHubのタグとReleaseで配布する（ADR-090）。PyPIの`bitz`は別のプロジェクトなので、
+Core はPyPIへ登録せず、GitHubのタグとReleaseで配布する（ADR-090）。PyPIの`bitz`は別のプロジェクトなので、
 `pip install bitz`や`uv tool install bitz`を実行しない。
 
 ```text
@@ -70,12 +70,17 @@ Core は内部を仕様文書として探索しない。これらの変更も TA
 ## リリースの手順（保守者向け）
 
 1. 版の値が、`pyproject.toml`の`version`、`src/bitz/__init__.py`の`__version__`、`src/bitz/doctor.py`の`CORE_VERSION`、
-   `plugin.json`の`version`、`CHANGELOG.md`の見出しで一致していることを確かめる。`CHANGELOG.md`の日付はタグを付ける日にする。
+   `plugin.json`の`version`、`uv.lock`の`bitz`、`CHANGELOG.md`の見出しで一致していることを確かめる。`CHANGELOG.md`の日付はタグを付ける日にする。
+   `doctor` の期待値と `--version` のメジャー・マイナーの一致を確認し、期待値の変更後は Gate A と Gate B を採り直す。
 2. `main`の確定したコミットで、Gate Cの2環境の証拠を採り直して集約し、`gateC: "Passed"`を得る（ADR-090の5番目の項目）。
    下限の環境は`.github/workflows/gate-c-minimum.yml`を対象のコミットで手動で起動し、基準の環境は基準の機械で
    `uv run tests/bitz-core/certify_gate_c.py run --role reference ...`を実行し、`certify_gate_c.py collect`で集約する
    （[提案12 §9.1](../../docs/04.提案資料/12_Core-1.0実装計画.md#91-gate-c-core-10のリリース受入)）。結果は
    [Gate C認定記録](../../tests/bitz-core/Gate-C認定記録.md)に書く。
+   Core 1.1.0 では各環境の `cliSuites` の `write`、`verify_aux`、`index` について終了0、全件合格と
+   対象コミットの試験定義との件数の一致を確認する（[ADR-105](../../docs/02.設計書/10_決定記録/ADR-105_Core-1.1の採用範囲と公開前の受入条件を定める.md)）。
+   最終集約前に `uv run fixtures/core/validate_scale.py` と
+   `uv run fixtures/core/run_conformance.py --core plugins/bitz-core --step 5 --suite scale` で実寸上限を確認する。
 3. そのコミットに注釈付きのタグ`v<major>.<minor>.<patch>`を付けて、`git push origin v<major>.<minor>.<patch>`で送る。
    タグのpushは、`AGENTS.md`で許可したpushの形に入らないので、利用者の確認を得てから行う。
 4. タグのクリーンなチェックアウトで`uv build --project plugins/bitz-core --out-dir <出力先>`を実行し、wheelとsdistを作る。

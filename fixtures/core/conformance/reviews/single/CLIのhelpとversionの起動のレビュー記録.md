@@ -87,3 +87,13 @@ CLIの引数の境界の群の続きとして`SINGLE-127-20`〜`46`の27件を�
 - `fake_core.py`の偽のCoreは、`--version`に期待値のパッチ部を1つ進めた1行を返し、harnessがパッチ部を比べないことを通しで確かめる。
 - `test_runner.py`に`stdoutVersionLine`の陽性（パッチ部だけの違い）と陰性（上記の形の違い、`<major>`と`<minor>`の違い、空でない標準エラー出力、
   違う終了コード、形の誤った`cli-output.json`と`core.version`）の試験を加えた。
+
+## 2026-12-19 Core 1.1.0 の版表示の期待値の訂正
+
+利用者が承認した ADR-105 の決定1、`bitz doctor`仕様 §4・§7、Core実行環境・CLI基盤契約 §5.1、
+適合fixture仕様 §3・§4 と `SINGLE-127-34` に従い、単一ワークスペースの `expected/doctor.json` 全22件で
+`core.version` を `1.0.1` から `1.1.0` に改めた。`core.apiVersion` と `schemaVersion` は `1.0` を維持し、
+対応機能、診断、入力、副作用、比較範囲は変えていない。
+
+`SINGLE-127-34`、`40`、`42`、`44` の `stdoutVersionLine` は `doctor` の期待値を参照するため、
+`bitz 1.1.<patch>` と LF の1行を照合する。従来どおりパッチ部は比較しない。
