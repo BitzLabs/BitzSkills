@@ -75,7 +75,7 @@ bitz-sdd graph <ID> [--depth <深さ>] [--workspace <パス>] [--format json|tex
 |---|---|---|
 | Core の文書 | 索引の `relations[].type` の値 | 索引の `relations[].target`。`type` は Core の語彙（`requires`、`refines`、`addresses`、`supersedes`、`related`）のどれかで、ほかの値の要素は使わない |
 | ADR | `x-derived-from` | 索引の `extensions` の `x-derived-from` の要素（02_note §10.1 の形に合うとき） |
-| TASK | `x-plan` | 索引の `extensions` の `x-plan` の値（07_plan §5 のスキーマの `x-plan` の形に合う文字列のとき） |
+| TASK | `x-plan` | 索引の `extensions` の `x-plan` の値（07_plan §5 のスキーマの `x-plan` の形に合う文字列のとき。`x-phase` の有無とほかの拡張のフィールドは問わない） |
 | 値を使える note | `analyzes`、`follows`、`related` | `relations` の同じ名前の配列の要素 |
 | 値を使える MS | `after`、`related` | 同上 |
 | 値を使える PLAN | `serves`、`related` | 同上 |
@@ -147,7 +147,7 @@ bitz-sdd graph <ID> [--depth <深さ>] [--workspace <パス>] [--format json|tex
 | `operation` | `graph` |
 | `status` | `passed`、`failed`、`error`（§1） |
 | `root` | 対象の ID。`error` なら `null` |
-| `depth` | 深さの整数 |
+| `depth` | 深さの整数（指定した値、なければ既定の1。`error` でも同じ） |
 | `nodes[]` | `{id, kind, path, title, distance}`。距離、ID の順。`kind` は ID の接頭辞で決める（`REQ` は `requirement`、`TECH` は `technical`、`ADR` は `decision`、`MS` は `milestone`、ほかは小文字）。`path` はその ID の `journal` でない文書がちょうど1つでなければ `null`。`title` は、`path` が `null` か値を使えなければ `null` |
 | `edges[]` | `{from, to, relation}`。この順に比べて並べる |
 | `mermaid` | 図の文字列（下）。`error` なら `null` |
@@ -165,7 +165,7 @@ graph LR
 
 1. `graph LR` の行。
 2. `nodes[]` の順に、`  <名前>["<ID><br/><題>"]`。名前は ID の `-` を `_` に替えたものとする。題が `null` で `path` があれば `  <名前>["<ID>"]`、`path` が `null` なら、その ID の文書がなければ `  <名前>["<ID><br/>（文書がない）"]`、2つ以上あれば `  <名前>["<ID><br/>（文書が2つ以上ある）"]` とする。
-   題の中の `&`、`#`、`%`、`<`、`>`、`"`、`` ` `` は、`#<10進のコードポイント>;` に替え（例: `"` は `#34;`）、制御文字（`Cc`）、U+2028、U+2029 は U+FFFD に替える。
+   題の中の `&`、`#`、`%`、`<`、`>`、`"`、`` ` `` は、元の題の1文字ずつに `#<10進のコードポイント>;` へ替え（例: `"` は `#34;`。替えた後の `#` をもう一度替えない）、制御文字（`Cc`）、U+2028、U+2029 は U+FFFD に替える。
 3. `edges[]` の順に、`  <from の名前> -->|<relation>| <to の名前>`。
 4. `  style <対象の名前> stroke-width:4px`。
 
@@ -175,7 +175,7 @@ text の形では、`mermaid` の文字列だけを標準出力へ書く（文�
 
 lint の `LINK-BROKEN` の診断に、正しいパスの候補を `suggestions` として付ける。診断を返す条件と重大度は変えない。ほかの診断には付けない。
 
-`LINK-BROKEN` になる1つの参照先 t について、次をすべて満たすとき、候補がある。
+`LINK-BROKEN` になる1つの参照先 t について、次をすべて満たすとき、候補がある。画像（`!` で始まる一致）の参照先には、候補を付けない（画像は文書を指さないため）。
 
 1. 02_note §9.1 の手順4で位置が決まり、その最後の要素が `^(REQ|TECH|ADR|TASK|NOTE|MS|PLAN)-[0-9]{3,}(?![0-9])` に一致する（先頭から一致すればよい）。一致した部分を ID とする。
 2. その ID の `journal` でない文書が、ちょうど1つある。ただし、最後の要素がちょうど `<TASK-ID>.md` で、その TASK の JOURNAL もあれば、候補が2つになるので提示しない（どちらを指したか決まらないため）。lint は索引を使わないので、文書は lint と同じ読み方（01_共通契約 §4.3、02_note §2、07_plan §1）で求め、
