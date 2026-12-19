@@ -235,6 +235,8 @@ TASK の `status` が `cancelled` なら過去の記録によらず `failed` と
 - そうでなく、古さを判定できて古い記録があれば `stale`。
 - それ以外（記録がない、受け付けない記録だけ（古いものを含む）、古さを判定できない記録だけ）は `unknown`。
 
+TASK の結果が新しい記録で決まった場合（`passed` と、新しい記録に「失敗」がある `failed`）は、その条件の `reasons`（§8.1.1）に、その TASK の古い記録、古さを判定できない記録、受け付けない記録についての理由を書かない。結果を決めていない記録の理由は、採り直した後も残り続け、条件が満たされていないように読めるためである（提案40 §3.4 の発見6）。`quality` の (c) も同じとする。`reasons` は契約にしない（§8.1.1）ので、fixture では比べず、実装の単体試験で確かめる。
+
 ### 5.2 TASK の quality
 
 TASK の `x-risk`（07_plan §5）がなければ `unknown` とする。帯ごとに、次の要素の結果を、まとめの順でまとめる。
@@ -330,6 +332,8 @@ exit の変更は、ここでなく §4.1 で止める。
 - `PLAN-CHECK-CHANGED` は、検査の変更か exit の変更を判定できない場合（§6.2）には、その判定できない部分を警告にしない（`plan status` の `null` と、基準版を使えないときの
   `EXT-BASE-UNAVAILABLE` で知らせる）。
 - `PLAN-REGRESSION` の `unknown` は警告にしない（浅いクローンで記録のコミットがない場合などに、誤った警告を出さないため）。
+- `PLAN-REGRESSION` の `message` には、段階ごとに、当たった条件と結果を書く。当たった `verify` か `quality` の条件に、§5.1 の結果が `stale` の TASK が1つでもあれば、記録を採り直すコマンド
+  `bitz-sdd record verify --plan <PLAN-ID> --all-phases`（`<PLAN-ID>` は PLAN の `id`）を、変更をコミットしてからワークスペースのルートで実行するように書く。`main` の取り込みなど、自分の変更でない変更でも記録は古くなるためである（提案40 §3.4 の発見8）。`message` は契約にしない（01_共通契約 §6.1）ので、fixture では比べず、実装の単体試験で確かめる。
 
 ## 8. 結果
 
@@ -357,6 +361,11 @@ exit の変更は、ここでなく §4.1 で止める。
 | `conditions[].review[]` | 段階の TASK の `id`、パスの順に、`{task, decision, unresolvedFindings}`。妥当な `review.json` がなければ `decision` は `null`、`unresolvedFindings` は0 |
 | `checkChanges[]` | 段階の TASK に当たる検査の変更の `{task, path}` を、`task`、`path` の順に。同じ組は1つにまとめる。検査の変更を判定できない場合（§6.2）は、段階の TASK の有無によらず、すべての段階で `null` |
 | `exitChanged` | この段階に exit の変更があるか（§6.2。対象外の段階は `false`）。対象の段階で判定できない場合は `null` |
+
+#### 8.1.2 text の形
+
+PLAN の `status` が `active` で、今の段階がない（すべての段階に通過の記録がある）場合は、`plan status` の text の形に、すべての段階の通過を記録したことと、PLAN の `status` を `done` にすることを示す。
+`active` のままだと、後の変更で記録が古くなるたびに `PLAN-REGRESSION` が出るためである（`done` の PLAN には出さない。本書の冒頭。提案40 §3.4 の発見8）。`plan next` は §8.2 の `all-phases-passed` で示す。
 
 ### 8.2 着手できる TASK
 
@@ -393,6 +402,7 @@ error のときの値は §8.1 と同じとする。
 text の形では、理由と、次に行うことを文で示す。
 
 - `core-check-failed`: Core の `check --full` の診断を直す（`--base` を指定していれば、解決できるリビジョンかも確かめる）。
+- `all-phases-passed`: すべての段階の通過を記録したので、PLAN の `status` を `done` にする（§8.1.2）。
 - `tasks-done`: `plan status` で条件を見て、`plan pass` の下見へ進む。
 - `tasks-closed`: 取りやめた TASK は `x-plan` と `x-phase` を消して段階から外し、結び付けられない TASK は直す（そのままでは `tasks: done` を満たせない）。
 - `tasks-waiting`: 先行する TASK を先に終わらせる。取りやめたものか、後の段階のものなら、`relations.requires` か段階を見直す。

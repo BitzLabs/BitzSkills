@@ -171,7 +171,7 @@ Core の文書を読めない場合は、`manual` と `exit-change` だけを並
 | `written[]` | 記録したときだけ、PLAN の `{path, change}`。`change` は `modified` |
 | `commit` | C。`error` なら `null` |
 | `plan` | `{id, path, status}`。`error` なら `null` |
-| `phase` | 対象の段階の `{id, title, tasks, conditions}`。`tasks` と `conditions` は 08_plan_status §8.1.1 の形で、結果は §4 による。`error` なら `null` |
+| `phase` | 対象の段階の `{id, title, tasks, conditions}`。`tasks` と `conditions` は 08_plan_status §8.1.1 の形で、結果は §4 による。ただし `status` が `passed`（記録した）なら、`manual` の条件は、書いた通過の記録で評価し直した結果（08_plan_status §5 の表。受け付けた確認と同じ文の条件は `passed` で、`reasons` は空）とする（下の注記）。`error` なら `null` |
 | `ready` | §4。`error` なら `false` |
 | `since` | `{commit, reason}`。段階の始まり S。`reason` は `previous-phase`（§3.1 の1）か `activated`（§3.1 の2）。`error` なら `null` |
 | `exitHistory[]` | §3.2 の履歴の `{commit, exit}`。`exit` は文字列として読んだ YAML の値。`error` なら空の配列 |
@@ -181,6 +181,7 @@ Core の文書を読めない場合は、`manual` と `exit-change` だけを並
 | `diagnostics[]` | lint の診断と、`EXT-CONFIRM-INVALID`、`EXT-CONFIRM-MISSING`、§2 で止まった診断。01_共通契約 §6.1 の並び |
 
 - 終了コードは、`passed` と `ready` が0、`failed` が1、`error` が3とする。
+- `passed` のときの `manual` の評価し直しは、記録の後に `plan status` を実行したときの `manual` の結果と同じにするためである（提案40 §3.4 の発見3）。記録するには、すべての確認の項目に結果が要る（§6 の3）ので、`passed` では、段階の `manual` の条件はすべて `passed` になる。ほかの条件は、記録の前の評価（§4）のままとする。
 - text の形では、条件の結果、`reviewConditions`、確認が要る項目を番号付きで（`causes` と `paths` をすべて含めて）示し、履歴が2項目以上あればすべてのコミットと `exit` を示す。検査の変更の中身を見るコマンドは `changeCommands[]` をシェルの引用符で
   囲んで示す。段階の題、条件の文、レビューの条件、パスの中の制御文字は、`notes` と同じく置き換えて示す（`changeCommands[]` のパスは、実行できるように置き換えず、シェルの引用符で囲む。
   制御文字は `$'…'` の形で書く）。`ready` なら、記録するためのコマンドの形（`--commit <C>` と、番号ごとの `--confirm <番号>=<文>`）を示す。確認が要る項目が0件なら、条件の結果を見て、次へ進めると
