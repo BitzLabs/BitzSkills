@@ -65,10 +65,14 @@
             "EXT-CONFIRM-INVALID",
             "EXT-CONFIRM-MISSING",
             "EXT-CORE-CHECK-FAILED",
+            "EXT-CORE-INDEX-FAILED",
+            "EXT-CORE-INDEX-UNAVAILABLE",
             "EXT-CORE-UNAVAILABLE",
             "EXT-DOC-TOO-LARGE",
+            "EXT-DOCUMENT-UNAVAILABLE",
             "EXT-GIT-UNAVAILABLE",
             "EXT-ID-DUPLICATE",
+            "EXT-INPUT-CHANGED",
             "EXT-MULTI-UNSUPPORTED",
             "EXT-PASS-REFUSED",
             "EXT-PLAN-UNAVAILABLE",
@@ -161,6 +165,40 @@
         },
         "message": {
           "type": "string"
+        },
+        "suggestions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "target",
+              "path"
+            ],
+            "properties": {
+              "target": {
+                "type": "string",
+                "minLength": 1
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      },
+      "if": {
+        "required": [
+          "suggestions"
+        ]
+      },
+      "then": {
+        "properties": {
+          "code": {
+            "const": "LINK-BROKEN"
+          }
         }
       }
     },
@@ -176,10 +214,14 @@
         "EXT-CONFIRM-INVALID": "error",
         "EXT-CONFIRM-MISSING": "error",
         "EXT-CORE-CHECK-FAILED": "error",
+        "EXT-CORE-INDEX-FAILED": "error",
+        "EXT-CORE-INDEX-UNAVAILABLE": "error",
         "EXT-CORE-UNAVAILABLE": "error",
         "EXT-DOC-TOO-LARGE": "error",
+        "EXT-DOCUMENT-UNAVAILABLE": "error",
         "EXT-GIT-UNAVAILABLE": "error",
         "EXT-ID-DUPLICATE": "error",
+        "EXT-INPUT-CHANGED": "warning",
         "EXT-MULTI-UNSUPPORTED": "error",
         "EXT-PASS-REFUSED": "error",
         "EXT-PLAN-UNAVAILABLE": "error",
