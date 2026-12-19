@@ -108,6 +108,19 @@ class WriteGateTests(unittest.TestCase):
                     self.assertEqual(runner.args[0], ["uv", "run", f"fixtures/core/{suite}/runner.py", "--bitz",
                                                       str(directory / gate.CORE_SOURCE / ".venv/bin/bitz")])
 
+    def test_explicit_python_and_checkout_override_inherited_environment(self):
+        directory = Path("/tmp/checkout2")
+        completed = subprocess.CompletedProcess([], 0, stdout=b"{}")
+        with (patch.dict("os.environ", {"PYTHONPATH": "/other", "UV_PROJECT_ENVIRONMENT": "/other"}),
+              patch.object(gate.subprocess, "run", return_value=completed) as run):
+            gate.run_cli_suites("uv", directory, 900, python_spec="3.12")
+        for call in run.call_args_list:
+            args = call.args[0]
+            self.assertEqual(args[args.index("--python") + 1], "3.12")
+            env = call.kwargs["env"]
+            self.assertNotIn("PYTHONPATH", env)
+            self.assertEqual(env["UV_PROJECT_ENVIRONMENT"], str(directory / gate.CORE_SOURCE / ".venv"))
+
     def test_main_requires_all_suites_only_for_step_five(self):
         baseline = {"exitCode": 0, "stdout": b'{"allPassed":true}'}
         parser = {"exitCode": 0, "stdout": b"OK"}
@@ -124,7 +137,7 @@ class WriteGateTests(unittest.TestCase):
                   patch.object(gate, "version", return_value="ignored"),
                   patch.object(gate, "checkout"), patch.object(gate, "run_conformance", return_value=baseline),
                   patch.object(gate, "run_parser_adapter", return_value=parser),
-                  patch.object(Path, "read_text", side_effect=["[{}, {}]", "[{}]"]) as read,
+                  patch.object(Path, "read_text", side_effect=[json.dumps([{}] * 16), "[{}, {}]", "[{}]"]) as read,
                   patch.object(gate, "run_cli_suites",
                                side_effect=[(success(), aux_success(), index_success()), (result, aux, index)]) as suites,
                   redirect_stdout(out)):

@@ -6,6 +6,8 @@ import hashlib
 import json
 import re
 
+from cli_suites import SUITES, validate_result
+
 ROLES = ("minimum", "reference")
 MINIMUM_ENVIRONMENT_ID = "minimum-cpython-3-12"
 PYTHON_MINOR = (3, 12)
@@ -277,7 +279,16 @@ def conformance_digest(report: dict) -> str:
     return _digest(_normalized_conformance(report))
 
 
-def validate_evidence(row: dict, *, commit: str, fixture_ids: list[str],
+def validate_cli_suites(results: dict, counts: dict) -> None:
+    _error(isinstance(counts, dict) and set(counts) == set(SUITES),
+           "追加CLI試験の件数定義が不正です")
+    _error(isinstance(results, dict) and set(results) == set(SUITES),
+           "追加CLI試験の3群の証跡が必要です")
+    for suite in SUITES:
+        validate_result(suite, results[suite], counts[suite])
+
+
+def validate_evidence(row: dict, *, commit: str, fixture_ids: list[str], cli_counts: dict,
                       reference_manifest: dict) -> dict:
     _error(isinstance(row, dict), "証跡はオブジェクトでなければなりません")
     _error(row.get("schemaVersion") == 1, "証跡の`schemaVersion`が不正です")
@@ -337,6 +348,8 @@ def validate_evidence(row: dict, *, commit: str, fixture_ids: list[str],
            and SHA256.fullmatch(conformance["stderrSha256"]) is not None,
            "適合試験の`stderrSha256`が不正です")
 
+    validate_cli_suites(row.get("cliSuites"), cli_counts)
+
     unit = row.get("unit")
     _error(isinstance(unit, dict), "Core単体試験の証跡がありません")
     _error(unit.get("exitCode") == 0, "Core単体試験の終了コードが0ではありません")
@@ -354,19 +367,20 @@ def validate_evidence(row: dict, *, commit: str, fixture_ids: list[str],
         "python": environment["python"],
         "executable": environment["executable"],
         "fixtureCount": len(fixtures),
+        "cliSuiteCounts": cli_counts,
         "unitTests": unit["testsRun"],
         "conformanceSha256": conformance_digest(report),
     }
 
 
-def collect(rows: list[dict], *, commit: str, fixture_ids: list[str],
+def collect(rows: list[dict], *, commit: str, fixture_ids: list[str], cli_counts: dict,
             reference_manifest: dict, performance_evidence: dict,
             priority_closure_evidence: dict) -> dict:
     _error(isinstance(reference_manifest, dict), "基準環境のマニフェストがありません")
     _error(re.fullmatch(r"[0-9a-f]{40}", commit) is not None, "対象コミットが40桁SHAではありません")
     _error(len(rows) == len(ROLES), "下限環境と基準環境の2件の証跡が必要です")
     validated = [validate_evidence(row, commit=commit, fixture_ids=fixture_ids,
-                                   reference_manifest=reference_manifest) for row in rows]
+                                   cli_counts=cli_counts, reference_manifest=reference_manifest) for row in rows]
     by_role = {entry["role"]: entry for entry in validated}
     _error(set(by_role) == set(ROLES) and len(by_role) == len(validated),
            "下限環境と基準環境が1件ずつ必要です")
@@ -402,6 +416,7 @@ def collect(rows: list[dict], *, commit: str, fixture_ids: list[str],
         "priorityClosure": priority_closure,
         "covered": [
             "all conformance fixtures on CPython 3.12 minimum and reference roles",
+            "write, verify_aux and index CLI suites in both roles",
             "Core unit tests on Linux in both roles",
             "cross-environment conformance determinism",
             "reference environment manifest and observed comparison key",

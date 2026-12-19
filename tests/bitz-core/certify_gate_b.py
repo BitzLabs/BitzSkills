@@ -16,7 +16,6 @@ Core本体が未完成の間、`fixtures/conformance/test_fake_core.py`の偽の
 """
 import hashlib
 import json
-import os
 from pathlib import Path
 import platform
 import shutil
@@ -27,7 +26,9 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2]
 CHECKOUTS = 2
 PARSER_ADAPTER = "tests/bitz-core/parser_adapter.py"
-CORE_SOURCE = "plugins/bitz-core"
+sys.path.insert(0, str(ROOT / "fixtures/core"))
+
+from cli_suites import CORE_SOURCE, run_cli_suites, suite_count, validate_result
 
 
 def git(*args, cwd=None):
@@ -65,76 +66,32 @@ def run_parser_adapter(uv, directory, timeout):
     return {"exitCode": completed.returncode, "stdout": completed.stdout, "stderr": completed.stderr, "error": None}
 
 
-def _unique_fields(pairs):
-    fields = {}
-    for key, value in pairs:
-        if key in fields:
-            raise ValueError("JSONのキーが重複しています")
-        fields[key] = value
-    return fields
-
-
-def run_cli_suites(uv, directory, timeout):
-    """当該クローンに一度だけ導入した CLI を、同じクローンの各試験へ渡す。"""
-    project_env = directory.absolute() / CORE_SOURCE / ".venv"
-    bitz = project_env / "bin" / "bitz"
-    env = {**os.environ, "UV_PROJECT_ENVIRONMENT": str(project_env)}
-    install = subprocess.run([uv, "sync", "--locked", "--project", CORE_SOURCE], cwd=directory,
-                             capture_output=True, timeout=timeout, env=env)
-    if install.returncode != 0:
-        failure = {"exitCode": None, "error": f"Coreの導入が終了コード{install.returncode}で失敗しました"}
-        return failure, failure, failure
-
-    def run(suite):
-        completed = subprocess.run([uv, "run", f"fixtures/core/{suite}/runner.py", "--bitz", str(bitz)],
-                                   cwd=directory, capture_output=True, timeout=timeout)
-        try:
-            report = json.loads(completed.stdout.decode("utf-8"), object_pairs_hook=_unique_fields)
-        except (ValueError, RecursionError):
-            return {"exitCode": completed.returncode, "error": "試験の結果JSONの形式が不正です"}
-        return {"exitCode": completed.returncode, "report": report}
-
-    return run("write"), run("verify_aux"), run("index")
-
-
-def judge_cli_results(results, name, count_key, expected, failures_key, empty):
-    """Step 5 のローカル認定では、独立した各実行の全件合格を必須とする。"""
+def judge_cli_results(results, suite):
     if len(results) != CHECKOUTS:
-        return [f"{name}の結果は{CHECKOUTS}つ必要です"]
+        return [f"{suite} の結果は{CHECKOUTS}つ必要です"]
+    try:
+        expected = suite_count(ROOT, suite)
+    except (ImportError, OSError, ValueError, RecursionError) as error:
+        return [f"{suite} の試験件数を取得できません: {error}"]
     errors = []
     for index, result in enumerate(results, 1):
-        report = result.get("report")
-        if result.get("error"):
-            errors.append(f"{name}{index}: {result['error']}")
-        elif type(result.get("exitCode")) is not int or result["exitCode"] != 0:
-            errors.append(f"{name}{index}: 終了コードが0ではありません")
-        elif not (isinstance(report, dict) and report.get("status") == "Passed"
-                  and type(report.get(count_key)) is int and report[count_key] == expected
-                  and report.get(failures_key) == empty):
-            errors.append(f"{name}{index}: {expected}件すべての合格を確認できません")
+        try:
+            validate_result(suite, result, expected)
+        except ValueError as error:
+            errors.append(f"クローン{index}: {error}")
     return errors
 
 
 def judge_writes(results):
-    return judge_cli_results(results, "書込み試験", "count", 21, "failures", {})
-
-
-def judge_vectors(results, suite, name):
-    try:
-        vectors = json.loads((ROOT / "fixtures/core" / suite / "vectors.json").read_text(encoding="utf-8"))
-    except (OSError, ValueError, RecursionError):
-        return [f"{name}の試験件数を取得できません"]
-    if not isinstance(vectors, list) or not vectors:
-        return [f"{name}の試験一覧が不正です"]
-    return judge_cli_results(results, f"{name}試験", "cases", len(vectors), "errors", [])
+    return judge_cli_results(results, "write")
 
 
 def judge_verify_aux(results):
-    return judge_vectors(results, "verify_aux", "verify補助操作")
+    return judge_cli_results(results, "verify_aux")
 
 
 def judge_index(results):
-    return judge_vectors(results, "index", "拡張用ディレクトリと文書索引")
+    return judge_cli_results(results, "index")
 
 
 def _normalized_conformance_body(stdout_bytes):
