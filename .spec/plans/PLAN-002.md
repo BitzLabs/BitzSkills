@@ -1,7 +1,7 @@
 ---
 id: PLAN-002
 title: "実地の利用で見つけた使いにくさを直す（E03の発見、0.12.0）"
-status: active
+status: done
 phases:
   - id: P1
     title: "要件と規範"
