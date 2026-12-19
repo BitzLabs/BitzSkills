@@ -185,8 +185,55 @@ class LinksReturnsConnections(LinksCase):
         core = self.standard()
         code, out, err = run_cli(["links", "REQ-001"], self.ws.root, core)
         self.assertEqual(code, 0, err)
-        for expected in ("出るもの:", "入るもの:", "TASK-001 作業 .spec/tasks/TASK-001.md の addresses REQ-001:AC-01", "NOTE-001 調査"):
+        for expected in ("出るもの:", "入るもの:", "    TASK-001 作業 .spec/tasks/TASK-001.md: addresses REQ-001:AC-01\n", "NOTE-001 調査"):
             self.assertIn(expected, out)
+
+    def test_text_form_groups_rows_and_replaces_control_characters(self) -> None:
+        """同じ文書の行をまとめ、文書がないのか2つ以上あるのかを区別し、題とパスの制御文字、U+2028、U+2029 を U+FFFD に替える。"""
+        self.ws.write(
+            ".spec/notes/NOTE-001-a\x1bb.md",
+            note_text(
+                "NOTE-001",
+                title='"題\\x07\\u2028"',
+                extra_frontmatter="relations:\n  related: [NOTE-002, NOTE-003, REQ-009]\n",
+                extra_body="\n[x](NOTE-002-a.md) [y](NOTE-002-a.md#s)\n",
+            ),
+        )
+        self.ws.write(".spec/notes/NOTE-002-a.md", note_text("NOTE-002", extra_body="\n[1](NOTE-001-a%1Bb.md) [2](NOTE-001-a%1Bb.md#x)\n"))
+        self.ws.write(".spec/notes/NOTE-003-a.md", note_text("NOTE-003"))
+        self.ws.write(".spec/notes/NOTE-003-b.md", note_text("NOTE-003"))
+        code, out, err = run_cli(["links", "NOTE-001"], self.ws.root, self.core([]))
+        self.assertEqual(code, 0, err)
+        self.assertNotIn("\x1b", out)
+        self.assertNotIn("\x07", out)
+        self.assertNotIn("\u2028", out)
+        self.assertIn("対象: NOTE-001 題\ufffd\ufffd .spec/notes/NOTE-001-a\ufffdb.md（note）", out)
+        self.assertIn("    NOTE-003（文書が2つ以上ある）: related NOTE-003\n", out)
+        self.assertIn("    REQ-009（文書がない）: related REQ-009\n", out)
+        self.assertIn("    NOTE-002 検討 .spec/notes/NOTE-002-a.md: 33行 NOTE-002-a.md、33行 NOTE-002-a.md#s\n", out)
+        self.assertIn("    NOTE-002 検討 .spec/notes/NOTE-002-a.md: 31行 NOTE-001-a%1Bb.md、31行 NOTE-001-a%1Bb.md#x\n", out)
+
+    def test_self_relation_is_only_outgoing(self) -> None:
+        self.ws.write(".spec/notes/NOTE-001.md", note_text("NOTE-001", extra_frontmatter="relations:\n  related: [NOTE-001]\n"))
+        _, result, _ = self.run_json(["links", "NOTE-001"], self.core([]))
+        self.assertEqual(result["outgoing"]["relations"], [{"relation": "related", "value": "NOTE-001", "id": "NOTE-001", "path": ".spec/notes/NOTE-001.md"}])
+        self.assertEqual(result["incoming"]["relations"], [])
+
+    def test_x_derived_from_is_a_relation_only_of_adr(self) -> None:
+        self.ws.write(".spec/notes/NOTE-001.md", note_text("NOTE-001"))
+        self.ws.write(".spec/tasks/TASK-001.md", core_file("TASK-001", status="open"))
+        self.ws.write(".spec/decisions/ADR-001.md", core_file("ADR-001", status="proposed"))
+        derived = {"x-derived-from": ["NOTE-001"]}
+        core = self.core(
+            [
+                core_entry("ADR-001", ".spec/decisions/ADR-001.md", status="proposed", extensions=derived),
+                core_entry("TASK-001", ".spec/tasks/TASK-001.md", status="open", extensions=derived),
+            ]
+        )
+        _, result, _ = self.run_json(["links", "TASK-001"], core)
+        self.assertEqual(result["outgoing"]["relations"], [])
+        _, result, _ = self.run_json(["links", "NOTE-001"], core)
+        self.assertEqual([(item["relation"], item["id"]) for item in result["incoming"]["relations"]], [("x-derived-from", "ADR-001")])
 
 
 class GraphReturnsMermaid(LinksCase):
@@ -214,11 +261,17 @@ class GraphReturnsMermaid(LinksCase):
         label = doclinks.mermaid_label(SCHEMAS, 'a\\b "c" `d` #1&<>% \t\u2028\u2029\x7f')
         self.assertEqual(label, "a\\b #34;c#34; #96;d#96; #35;1#38;#60;#62;#37; \ufffd\ufffd\ufffd\ufffd")
 
+    def test_colon_in_title_does_not_break_mermaid(self) -> None:
+        self.ws.write(".spec/notes/NOTE-001.md", note_text("NOTE-001", title="'style:a\"'"))
+        code, out, err = run_cli(["graph", "NOTE-001"], self.ws.root, self.core([]))
+        self.assertEqual((code, err), (0, ""))
+        self.assertEqual(out, 'graph LR\n  NOTE_001["NOTE-001<br/>style#58;a#34;"]\n  style NOTE_001 stroke-width:4px\n')
+
     def test_backslash_in_title_is_kept_in_mermaid(self) -> None:
         self.ws.write(".spec/notes/NOTE-001.md", note_text("NOTE-001", title="'C:\\dir `x`'"))
         code, out, err = run_cli(["graph", "NOTE-001"], self.ws.root, self.core([]))
         self.assertEqual((code, err), (0, ""))
-        self.assertEqual(out, 'graph LR\n  NOTE_001["NOTE-001<br/>C:\\dir #96;x#96;"]\n  style NOTE_001 stroke-width:4px\n')
+        self.assertEqual(out, 'graph LR\n  NOTE_001["NOTE-001<br/>C#58;\\dir #96;x#96;"]\n  style NOTE_001 stroke-width:4px\n')
 
 
 class BrokenLinkSuggestions(LinksCase):
@@ -254,6 +307,43 @@ class BrokenLinkSuggestions(LinksCase):
         self.assertEqual(code, 3, err)
         message = json.loads(out)["diagnostics"][0]["message"]
         self.assertIn("../notes/NOTE-002-x.md", message)
+
+    def journal_add_message(self, did: str) -> str:
+        self.ws.write(".spec/tasks/TASK-001.md", core_file("TASK-001", title="作業", status="open"))
+        code, out, err = run_cli(
+            ["journal", "add", "TASK-001", "--status", "進行中", "--did", did, "--at", "2026-12-01T10:00Z", "--format", "json"],
+            self.ws.root,
+            make_fake_core(self.ws.tmp),
+        )
+        self.assertEqual(code, 3, err)
+        self.assertFalse((self.ws.root / ".spec/journal/TASK-001.md").exists())
+        return json.loads(out)["diagnostics"][0]["message"]
+
+    def test_journal_add_does_not_suggest_when_the_new_journal_overlaps(self) -> None:
+        """最後の要素がちょうど TASK-001.md なら、これから書く TASK-001 の JOURNAL と TASK の文書のどちらか決まらないので、候補を出さない。"""
+        self.assertNotIn("候補", self.journal_add_message("[作業](../TASK-001.md)"))
+        self.assertIn("候補: ../tasks/TASK-001.md", self.journal_add_message("[作業](../TASK-001-x.md)"))
+
+    def test_plan_new_message_has_candidate(self) -> None:
+        self.ws.write(".spec/notes/NOTE-002-x.md", note_text("NOTE-002"))
+        code, out, err = run_cli(
+            ["plan", "new", "--title", "[調査](NOTE-002.md)の計画", "--single-phase", "--format", "json"],
+            self.ws.root,
+            make_fake_core(self.ws.tmp),
+        )
+        self.assertEqual(code, 3, err)
+        result = json.loads(out)
+        self.assertEqual([item["code"] for item in result["diagnostics"]], ["EXT-WRITE-REFUSED"])
+        self.assertIn("../notes/NOTE-002-x.md", result["diagnostics"][0]["message"])
+        self.assertFalse((self.ws.root / ".spec/plans").exists())
+
+    def test_lint_text_shows_candidates(self) -> None:
+        self.ws.write(".spec/notes/NOTE-001.md", note_text("NOTE-001", extra_body="\n[続き](NOTE-002.md)\n"))
+        self.ws.write(".spec/notes/NOTE-002-x.md", note_text("NOTE-002", extra_frontmatter="relations:\n  follows: [NOTE-001]\n"))
+        code, out, err = run_cli(["lint"], self.ws.root, make_fake_core(self.ws.tmp))
+        self.assertEqual(code, 1, err)
+        self.assertIn("LINK-BROKEN .spec/notes/NOTE-001.md:31", out)
+        self.assertIn("\n    候補: NOTE-002.md → NOTE-002-x.md\n", out)
 
 
 class MissingDocument(LinksCase):

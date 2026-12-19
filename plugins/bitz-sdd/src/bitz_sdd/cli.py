@@ -440,6 +440,8 @@ def _diagnostic_lines(result: dict[str, Any]) -> list[str]:
         if item["line"] is not None:
             where = f"{where}:{item['line']}"
         lines.append(f"  {item['severity']} {item['code']} {where}: {item['message']}")
+        for suggestion in item.get("suggestions", []):  # 正しいパスの候補（11_links §6）
+            lines.append(f"    候補: {visible(suggestion['target'])} → {visible(suggestion['path'])}")
     return lines
 
 

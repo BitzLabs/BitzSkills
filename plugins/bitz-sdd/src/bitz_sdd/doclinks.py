@@ -13,6 +13,7 @@ from bitz_sdd import __version__, core, links
 from bitz_sdd.connections import JOURNAL_KIND, Collection, Doc, collect, kind_of, target_id
 from bitz_sdd.coreindex import FAILED, UNAVAILABLE, read_index
 from bitz_sdd.diagnostics import STATUS_EXIT, Collector
+from bitz_sdd.pass_record import visible
 from bitz_sdd.schemas import Schemas
 from bitz_sdd.workspace import open_workspace
 
@@ -31,6 +32,7 @@ class Outcome:
     result: dict[str, Any]
     exit_code: int
     titles: dict[str, str | None] = field(default_factory=dict)  # パス → 題（links の text の形に使う）
+    counts: dict[str, int] = field(default_factory=dict)  # ID → JOURNAL でない文書の数（同じく）
 
 
 @dataclass
@@ -149,6 +151,7 @@ def run_links(start: Path, document_id: str, schemas: Schemas, environment: Mapp
     status = _status(prepared)
     result = _header(LINKS_OPERATION, status)
     titles: dict[str, str | None] = {}
+    counts: dict[str, int] = {}
     if prepared is None:
         result |= {"document": None, "outgoing": _empty(), "incoming": _empty()}
     else:
@@ -157,8 +160,9 @@ def run_links(start: Path, document_id: str, schemas: Schemas, environment: Mapp
         result["outgoing"] = _outgoing(collection, target)
         result["incoming"] = _incoming(collection, target)
         titles = {document.path: document.title for document in collection.documents}
+        counts = {identifier: len(found) for identifier, found in collection.by_id.items()}
     result["diagnostics"] = collector.as_json()
-    return Outcome(result, STATUS_EXIT[status], titles)
+    return Outcome(result, STATUS_EXIT[status], titles, counts)
 
 
 # graph（§5）
@@ -264,51 +268,72 @@ def run_graph(start: Path, document_id: str, depth: int, schemas: Schemas, envir
 # text の形
 
 
-def _describe(identifier: str, title: str | None, path: str | None) -> str:
-    if path is None:
-        return f"{identifier}（文書がないか、2つ以上ある）"
-    return f"{identifier} {title} {path}" if title is not None else f"{identifier} {path}"
+@dataclass
+class _Group:
+    """text の形の、同じ文書の行をまとめたもの。"""
+
+    label: str
+    items: list[str] = field(default_factory=list)
 
 
-def _source(item: dict[str, Any], titles: Mapping[str, str | None]) -> str:
-    """入るものの、宣言するか書いた文書（JOURNAL は経過の記録と分かるようにする）。"""
-    described = _describe(item["id"], titles.get(item["path"]), item["path"])
-    return f"{described}（経過の記録）" if item["kind"] == JOURNAL_KIND else described
+def _grouped(pairs: list[tuple[str, str]]) -> list[str]:
+    """（文書の見出し、項目）を、見出しの最初に現れた順にまとめる。"""
+    groups: dict[str, _Group] = {}
+    for label, item in pairs:
+        groups.setdefault(label, _Group(label)).items.append(item)
+    return [f"    {group.label}: {'、'.join(group.items)}" for group in groups.values()]
+
+
+def _lines(numbers: list[int]) -> str:
+    return "、".join(str(number) for number in numbers) + "行"
 
 
 def links_text(outcome: Outcome) -> str:
-    """links の人が読む形（契約にしない。§4）。出るものと入るものを、関係、リンク、言及に分け、文書ごとに ID、題、パスで示す。"""
+    """links の人が読む形（契約にしない。§4）。
+
+    出るものと入るものを、関係、リンク、言及に分け、文書ごとに ID、題、パスで示し、同じ文書の行をまとめる。
+    参照先の文書がないのか2つ以上あるのかを区別し、題とパスの制御文字、U+2028、U+2029 は U+FFFD に替える。
+    """
     result = outcome.result
-    titles = outcome.titles
+    titles, counts = outcome.titles, outcome.counts
+
+    def describe(identifier: str, path: str | None, kind: str | None = None) -> str:
+        if path is None:
+            return f"{identifier}（{'文書が2つ以上ある' if counts.get(identifier, 0) > 1 else '文書がない'}）"
+        title = titles.get(path)
+        text = f"{identifier} {visible(title)} {visible(path)}" if title is not None else f"{identifier} {visible(path)}"
+        return f"{text}（経過の記録）" if kind == JOURNAL_KIND else text
+
     lines = [f"bitz-sdd links: {result['status']}"]
     document = result["document"]
     if document is not None:
-        lines.append(f"対象: {_describe(document['id'], document['title'], document['path'])}（{document['kind']}）")
+        lines.append(f"対象: {describe(document['id'], document['path'])}（{document['kind']}）")
         out, into = result["outgoing"], result["incoming"]
         lines.append("出るもの:")
         lines.append(f"  関係 {len(out['relations'])} 本")
-        for item in out["relations"]:
-            title = titles.get(item["path"]) if item["path"] is not None else None
-            lines.append(f"    {item['relation']} {item['value']} → {_describe(item['id'], title, item['path'])}")
+        lines += _grouped([(describe(item["id"], item["path"]), f"{item['relation']} {visible(item['value'])}") for item in out["relations"]])
         lines.append(f"  リンク {len(out['links'])} 件")
+        pairs = []
         for item in out["links"]:
-            where = f"{item['path']}" if item["exists"] else f"{item['path']}（参照先がない）"
-            target = f" → {_describe(item['id'], titles.get(item['path']), item['path'])}" if item["id"] is not None else ""
-            lines.append(f"    {item['line']}行 {item['target']}: {where}{target}")
+            if item["id"] is not None:
+                label = describe(item["id"], item["path"])
+            elif item["exists"]:
+                label = f"{visible(item['path'])}（文書でない）"
+            else:
+                label = f"{visible(item['path'])}（参照先がない）"
+            pairs.append((label, f"{item['line']}行 {visible(item['target'])}"))
+        lines += _grouped(pairs)
         lines.append(f"  言及 {len(out['mentions'])} 件")
-        for item in out["mentions"]:
-            title = titles.get(item["path"]) if item["path"] is not None else None
-            numbers = "、".join(str(number) for number in item["lines"])
-            lines.append(f"    {_describe(item['id'], title, item['path'])}（{numbers}行）")
+        lines += [f"    {describe(item['id'], item['path'])}: {_lines(item['lines'])}" for item in out["mentions"]]
         lines.append("入るもの:")
         lines.append(f"  関係 {len(into['relations'])} 本")
-        for item in into["relations"]:
-            lines.append(f"    {_source(item, titles)} の {item['relation']} {item['value']}")
+        lines += _grouped(
+            [(describe(item["id"], item["path"], item["kind"]), f"{item['relation']} {visible(item['value'])}") for item in into["relations"]]
+        )
         lines.append(f"  リンク {len(into['links'])} 件")
-        for item in into["links"]:
-            lines.append(f"    {_source(item, titles)} の {item['line']}行 {item['target']}")
+        lines += _grouped(
+            [(describe(item["id"], item["path"], item["kind"]), f"{item['line']}行 {visible(item['target'])}") for item in into["links"]]
+        )
         lines.append(f"  言及 {len(into['mentions'])} 件")
-        for item in into["mentions"]:
-            numbers = "、".join(str(number) for number in item["lines"])
-            lines.append(f"    {_source(item, titles)}（{numbers}行）")
+        lines += [f"    {describe(item['id'], item['path'], item['kind'])}: {_lines(item['lines'])}" for item in into["mentions"]]
     return "\n".join(lines) + "\n"
