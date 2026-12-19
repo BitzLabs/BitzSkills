@@ -4,7 +4,7 @@
 >
 > **位置づけ**　Core 1.1 の機能の候補、着手順、完了条件と進捗を管理する非規範の計画
 >
-> **判断理由**　**`Active`**（書込み4操作、`verify` の補助操作、拡張用ディレクトリの予約と文書索引はローカルの Gate B 合格。残る候補は §1 で管理）
+> **判断理由**　**`Active`**（1.1.0 のローカル Gate A・B は再認定済み。公開対象の確定と Gate C の両環境での判定が残る）
 >
 > **参照先**　[提案34 §13](34_Coreと評価処理の現状整理と今後の方向性.md)、[提案40 E05](40_SDDの拡張の開発計画と進捗.md)、[提案43](43_仕様文書からのドキュメント生成と用語集の設計.md)、[提案44](44_共通テスト運営と構造化設計制度の設計.md)、[決定記録](../02.設計書/10_決定記録/README.md)
 >
@@ -28,7 +28,8 @@
 
 ADR-103・104 の予約と文書索引は `7fabc3de` で Gate A、`11a446d4` でローカルの Gate B Step 5 に合格した。
 [PR #505](https://github.com/BitzLabs/BitzSkills/pull/505) で統合し、[main の CI](https://github.com/BitzLabs/BitzSkills/actions/runs/50420218644) は Gate A・B を含む17件が通過した。
-残る移管候補2件は [提案47](47_TASKの変更パスとJOURNALの再開範囲.md) に実測をまとめ、ADR-105 で保留とした。次は提案40 E03 で変更パスの利用先と再開時の不足を確認する。
+残る移管候補2件は [提案47](47_TASKの変更パスとJOURNALの再開範囲.md) に実測をまとめ、ADR-105 で保留とした。提案40 E03 での実地評価は別途進める。
+作業ブランチの `936bd408` で版更新、`afdad25b` で基準環境の事前確認を終えた（§3.3）。次は公開対象を main で確定する。
 
 ### 1.1 Core 1.1 に含める範囲と優先順位（案）
 
@@ -172,10 +173,10 @@ SDD の検証記録と段階通過が補助操作を拒否することも回帰�
 | 順序 | 状況 | 確認すること |
 |---|---|---|
 | 1. 追加操作の受入れ | 開発版で合格 | 書込み21件、検証補助40件、予約・索引47件。内訳は [Gate B 認定記録](../../tests/bitz-core/Gate-B認定記録.md) と §3.2 を参照 |
-| 2. Gate C の証拠 | 追加3群は未対応 | [採取処理](../../tests/bitz-core/certify_gate_c.py) と[集約処理](../../tests/bitz-core/gate_c.py) で各環境の実行と照合を確認する。片方だけ欠落、件数違い、失敗、形式不正で判定を通さない |
-| 3. 版と期待値 | 現在は `1.0.1` | `doctor` の期待値を先に揃え Gate A を再認定する。実装は別コミットで `pyproject.toml`、`uv.lock`、`__version__`、`CORE_VERSION`、`plugin.json` の版を揃える。配布説明と導入手順を見直し、変更記録にタグの日付を記す |
-| 4. 公開対象の確定 | 未実施 | Gate B を再認定し、統合先 main の対象コミットと CI 結果を記録する。実寸上限28件を `uv run fixtures/core/validate_scale.py` と `uv run fixtures/core/run_conformance.py --core plugins/bitz-core --step 5 --suite scale` で監査・実行する |
-| 5. Gate C | 未実施 | 同一コミットで承認後の下限環境の手動実行と、`probe` が `comparable` の基準環境での採取を行う。両証拠を `collect` で集約し、性能ベースライン監査、P0・P1 の確認を含む `gateC: Passed` を独立検分する |
+| 2. Gate C の証拠 | 追加3群の実行・照合を `3affbb8d` で実装 | [採取処理](../../tests/bitz-core/certify_gate_c.py) と[集約処理](../../tests/bitz-core/gate_c.py) で各環境の実行と照合を確認する。片方だけ欠落、件数違い、失敗、形式不正で判定を通さない |
+| 3. 版と期待値 | `1.1.0` へ更新済み。公開日は未記入 | `0d069bd7` で `doctor` の期待値を更新し Gate A を再認定した。実装と配布情報は `936bd408` で更新した。公開対象の確定前に導入手順と変更記録の日付を確認する |
+| 4. 公開対象の確定 | 未実施 | 作業ブランチの Gate B は再認定済み。統合先 main の対象コミットと CI 結果を記録する。実寸上限28件を `uv run fixtures/core/validate_scale.py` と `uv run fixtures/core/run_conformance.py --core plugins/bitz-core --step 5 --suite scale` で監査・実行する |
+| 5. Gate C | 基準環境で事前確認済み。公開判定は未実施 | 同一コミットで承認後の下限環境の手動実行と、`probe` が `comparable` の基準環境での採取を行う。両証拠を `collect` で集約し、性能ベースライン監査、P0・P1 の確認を含む `gateC: Passed` を独立検分する |
 | 6. 公開と照合 | 未実施 | 公開承認を得て合格したコミットに注釈付きタグ `v1.1.0` を付ける。タグから wheel・sdist・SHA256SUMS を作成し、公開後に再取得して照合する。隔離導入で版と `doctor` を確認する |
 
 [公開手順](../../plugins/bitz-core/README.md) に従い、[Gate C 認定記録](../../tests/bitz-core/Gate-C認定記録.md) には
@@ -199,6 +200,22 @@ SDD の検証記録と段階通過が補助操作を拒否することも回帰�
 [適合試験の実行器](../../fixtures/core/conformance/runner.py) は `doctor` の期待値から版を取得し、`--version` の
 メジャー・マイナーと照合する。この時点の単一・複合の `expected/doctor.json` 65件はすべて `core.version` が `1.0.1` だった。
 今回のファイルは開発版の一時ビルドで、公開済みの 1.0.1 と同じ名前になる。検証後に破棄した。1.1.0 の公開証拠には使わない。
+
+### 3.3 Core 1.1.0 の基準環境での事前確認（2026-12-19）
+
+対象は作業ブランチの `afdad25b4f6a05c446705a1b4e9ae2ae5e4200a7`。基準機の `probe` は `comparable` だった。
+`uv run tests/bitz-core/certify_gate_c.py run --role reference --environment-id core-1-linux-wsl2-ryzen-9-9900x --python 3.12`
+で採取し、同じコミットの試験定義と環境情報で `validate_evidence` を実行した。チェックアウトは実行前後ともクリーン。
+従来の適合試験1,042件、書込み21件、検証補助40件、予約・索引47件、Core 単体試験1,807件が合格した。
+基準環境の証拠 JSON の SHA-256 は `e81130b8ec4d9dd55395e685f1a2787ec3c928b3a2f75c2461e6a2a4f1417914`。
+
+- `run_performance_evidence` と `run_priority_closure_evidence` を別々のクローンで実行し、受入済み性能ベースラインと P0・P1 の11件を再監査した。いずれも終了0で、各検証関数の照合も通過した。
+- 集約試験用データで、環境2種と試験3群の各組合せに、群の欠落、終了コードへの真偽値混入、件数不足、余分な結果項目、失敗状態、エラーの混入を各1つ加えた。36通りすべてを拒否した。
+- 独立検分で、従来の証拠では真偽値が整数として通ることが分かった。`afdad25b` で整数の型を厳密に照合し、版・終了コード・件数などの不正な8例を拒否することを確認した。
+- プラグインの変更が最後に入った `936bd408` で、§3.2 と同じ方法で `bitz-1.1.0-py3-none-any.whl` と `bitz-1.1.0.tar.gz` を作成した。隔離導入した wheel で `bitz --version` は `bitz 1.1.0`、`doctor` は `passed`、API 版 `1.0`、診断0件。追加108件も通過した。
+- `936bd408` の `uv run fixtures/bitz-sdd/run_fixtures.py --jobs 4 --hash-seed <値>` は `1` と `12345` の両方で856件中856件が一致した。
+
+下限環境の手動実行と2環境の集約は未実施。公開時には main の同じコミットで基準環境の証拠も採り直す。
 
 ## 4. 旧資料の扱い
 
