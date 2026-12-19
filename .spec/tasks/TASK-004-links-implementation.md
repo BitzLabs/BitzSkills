@@ -20,6 +20,7 @@ x-risk: Q1
 ## Objective
 
 確定した規範とfixtureのとおりに、`links`、`graph`、切れたリンクの正しいパスの提示を実装し、fixtureで作れない部分の単体試験を書く。
+`plugins/bitz-sdd/schemas/`に加えたスキーマを、配布物のスキーマの一覧と`tests/bitz-sdd/test_wheel.py`に加える（TASK-002の後、この TASK まで単体試験が4件落ちる）。
 単体試験をREQ-004の`tests`へ登録し、`.spec/bitz.yaml`へbitz-sddの試験のコマンドを足す。
 
 ## Completion Criteria
