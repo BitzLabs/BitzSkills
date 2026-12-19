@@ -1,7 +1,7 @@
 ---
 id: TASK-004
 title: linksとgraphを実装する
-status: open
+status: done
 relations:
   addresses: [REQ-004:AC-01, REQ-004:AC-02, REQ-004:AC-03, REQ-004:AC-04, REQ-004:AC-05]
   requires: [TASK-003]
