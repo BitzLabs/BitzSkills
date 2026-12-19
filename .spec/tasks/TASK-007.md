@@ -1,7 +1,7 @@
 ---
 id: "TASK-007"
 title: "E03の発見を直すfixtureを作る"
-status: "open"
+status: "done"
 relations: {"addresses": ["REQ-005:AC-01", "REQ-005:AC-02", "REQ-005:AC-03", "REQ-005:AC-04", "REQ-005:AC-05"], "requires": ["TASK-006"]}
 changes: ["fixtures/bitz-sdd/", ".spec/extensions/bitz-sdd/TASK-007/"]
 x-plan: PLAN-002
