@@ -1,6 +1,6 @@
 # bitz-core
 
-公開版 1.0.1 の CLI（`bitz`）は `context`、`check`、`verify`、`doctor` を提供する。公開準備中の Core 1.1.0 では、単一ワークスペースに仕様文書を書く4操作と、検証の事前表示・絞り込み実行、文書索引を追加する。
+Core 1.1.0 の CLI（`bitz`）は `context`、`check`、`verify`、`doctor` に加え、単一ワークスペースで仕様文書を書く `init`、`new`、`edit`、`status` と、文書索引を取得する `index` を提供する。
 
 - source tree: `src/bitz/`（配布物名・import package名・CLI実行体名はすべて `bitz`）
 - runtime依存: `ruamel.yaml==0.19.1`（YAML 1.2部分集合を安全に解析するためのexact pin）
@@ -14,27 +14,26 @@
 Core はPyPIへ登録せず、GitHubのタグとReleaseで配布する（ADR-090）。PyPIの`bitz`は別のプロジェクトなので、
 `pip install bitz`や`uv tool install bitz`を実行しない。
 
+次のどちらか一方で導入し、`bitz --version` で `bitz 1.1.0` と表示されることを確認する。
+
 ```text
-uv tool install https://github.com/BitzLabs/BitzSkills/releases/download/v1.0.1/bitz-1.0.1-py3-none-any.whl
-uv tool install "git+https://github.com/BitzLabs/BitzSkills@v1.0.1#subdirectory=plugins/bitz-core"
-bitz --version
+uv tool install https://github.com/BitzLabs/BitzSkills/releases/download/v1.1.0/bitz-1.1.0-py3-none-any.whl
+uv tool install "git+https://github.com/BitzLabs/BitzSkills@v1.1.0#subdirectory=plugins/bitz-core"
 ```
 
-## Core 1.1 開発版で仕様文書を書く
+## 仕様文書を書く
 
-以下は開発版のソースから実行する例。公開版 1.0.1 では利用できない。
-`--project` にこの `plugins/bitz-core` の絶対パスを指定し、仕様文書を置きたい空のディレクトリで実行する。
+以下は Core 1.1.0 を導入した後、新しい Git リポジトリのルートで実行する例。
 
 ```sh
-core=/path/to/BitzSkills/plugins/bitz-core
-uv run --project "$core" bitz init --language ja
-uv run --project "$core" bitz new task --title "保存結果を確認する"
-uv run --project "$core" bitz edit TASK-001 --add-changes tests/save.py --dry-run
-uv run --project "$core" bitz edit TASK-001 --add-changes tests/save.py
-uv run --project "$core" bitz status TASK-001 done --dry-run
+bitz init --language ja
+bitz new task --title "保存結果を確認する"
+bitz edit TASK-001 --add-changes tests/save.py --dry-run
+bitz edit TASK-001 --add-changes tests/save.py
+bitz status TASK-001 done --dry-run
 ```
 
-- `init` は `.spec/bitz.yaml` を作る。既存の設定を上書きしない。
+- `init` は `.spec/bitz.yaml` を作る。既存の `.spec` または上位のワークスペースがあると停止する。
 - `new` は `req`・`tech`・`adr`・`task` のいずれかを作る。新規 REQ は各節にある「未記入」を置き換え、規範文を記述してから承認する。
 - `edit` はフロントマターの関係や対応情報を変更する。題と H1 を変えるときは両方を手で更新する。
 - `status` は承認や完了を人が判断した後に実行する。例の最終行は下見なので、TASK は `open` のまま残る。
@@ -43,7 +42,7 @@ uv run --project "$core" bitz status TASK-001 done --dry-run
 外部エディターとの同時更新は避ける。`--format json` の `diff` は対象文書の全文を含むため、ログの共有範囲に注意する。
 終了コードは成功0、検査違反1、前提不足2、入出力障害3、引数不正4。障害時は確定済みのパスを確認してから再試行する。
 
-## 開発版 1.1 でテストの範囲を確認する
+## テストの範囲を確認する
 
 `bitz verify --dry-run` で引数列・作業ディレクトリ・タイムアウトを確認できる。テストは起動しない。
 `bitz verify --command unit` は `unit` だけを実行する。複数の名前を選ぶには `--command` を繰り返す。
@@ -53,7 +52,7 @@ uv run --project "$core" bitz status TASK-001 done --dry-run
 最終判定や検証記録には、同じ対象に対して追加指定を外した `bitz verify` を使う。
 詳細は [補助操作の仕様](../../docs/03.詳細設計/03_操作仕様/06_verifyの補助操作.md) を参照する。
 
-## 開発版 1.1 で文書索引を取得する
+## 文書索引を取得する
 
 `bitz index` は現在のワークスペースの全仕様文書を状態にかかわらず JSON で返す。
 複合構成では `bitz index --workspace api` で登録済みの `api` を選び、
