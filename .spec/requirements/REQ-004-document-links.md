@@ -25,4 +25,4 @@ tests:
 
 ## Verification
 
-`tests/bitz-sdd/`の単体試験と受入れのfixtureで確かめる。試験は実装の段階で作り、できてから`tests`へ登録する。今は、どの句も未検証である。
+`tests/bitz-sdd/`の単体試験と受入れのfixtureで確かめる。単体試験は`tests/bitz-sdd/test_links.py`で、AC-01〜05のすべてを`tests`へ登録した。受入れのfixtureは`fixtures/bitz-sdd/cases/`にある。
