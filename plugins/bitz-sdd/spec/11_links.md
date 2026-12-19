@@ -148,7 +148,7 @@ bitz-sdd graph <ID> [--depth <深さ>] [--workspace <パス>] [--format json|tex
 | `status` | `passed`、`failed`、`error`（§1） |
 | `root` | 対象の ID。`error` なら `null` |
 | `depth` | 深さの整数 |
-| `nodes[]` | `{id, kind, path, title, distance}`。距離、ID の順。`kind` は ID の接頭辞で決める（`REQ` は `requirement`、`TECH` は `technical`、`ADR` は `decision`、`MS` は `milestone`、ほかは小文字）。`path` は文書がちょうど1つでなければ `null`。`title` は、`path` が `null` か値を使えなければ `null` |
+| `nodes[]` | `{id, kind, path, title, distance}`。距離、ID の順。`kind` は ID の接頭辞で決める（`REQ` は `requirement`、`TECH` は `technical`、`ADR` は `decision`、`MS` は `milestone`、ほかは小文字）。`path` はその ID の `journal` でない文書がちょうど1つでなければ `null`。`title` は、`path` が `null` か値を使えなければ `null` |
 | `edges[]` | `{from, to, relation}`。この順に比べて並べる |
 | `mermaid` | 図の文字列（下）。`error` なら `null` |
 | `diagnostics[]` | 01_共通契約 §6.1 の形と並び |
