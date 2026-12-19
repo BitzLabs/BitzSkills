@@ -1,7 +1,7 @@
 ---
 id: "TASK-006"
 title: "E03の発見を直す規範とスキーマを書く"
-status: "open"
+status: "done"
 relations: {"addresses": ["REQ-005:AC-01", "REQ-005:AC-02", "REQ-005:AC-03", "REQ-005:AC-04", "REQ-005:AC-05"]}
 changes: ["plugins/bitz-sdd/spec/", "plugins/bitz-sdd/schemas/", ".spec/requirements/REQ-005.md", ".spec/extensions/bitz-sdd/TASK-006/"]
 x-plan: PLAN-002
