@@ -179,3 +179,10 @@ Gitでコミット済み（`baseCommit`は全体）で、リポジトリのル�
     `$/checks: 期待=length=9 実際=length=8`と`$/workspace/path: 期待=apps/web 実際=.`の2点で失敗する。
   - `workspace.path`は直ったが`catalog`を置く前のCore（コミット`a4ff1308`の`plugins/bitz-core`）: 3件とも`$/checks: 期待=length=9 実際=length=8`の1点で失敗する。
   - `catalog`を置く修正と、単独の`doctor`の全体事前検査を`HEAD`まで広げる修正の後のCore（HEAD）: 3件とも通る。Coreの出力は期待値を決めた後に、一致を確かめるためだけに使った。
+
+## 2026-12-19 Core 1.1.0 の版表示の期待値の訂正
+
+利用者が承認した ADR-105 の決定1、`bitz doctor`仕様 §4・§7、Core実行環境・CLI基盤契約 §5.1、
+適合fixture仕様 §3・§4 と `SINGLE-127-34` に従い、複合ワークスペースの `expected/doctor.json` 全43件で
+`core.version` を `1.0.1` から `1.1.0` に改めた。`core.apiVersion` と `schemaVersion` は `1.0` を維持し、
+対応機能、診断、入力、副作用、比較範囲は変えていない。
