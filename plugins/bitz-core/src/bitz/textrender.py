@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+
 from .textutil import sanitize_control_chars
 
 
@@ -78,7 +80,33 @@ def render_check_text(result: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
+def _render_verify_aux_text(result: dict) -> str:
+    label = "事前表示" if result["operation"] == "verify-plan" else "絞り込み実行"
+    bindings = result["bindings"]
+    selected = sum(b["selected"] for b in bindings)
+    started = sum(b["execution"] != "not_started" for b in bindings)
+    lines = [
+        f"{label}（全件判定には使用不可） {result['status']} scope={result['scope']} "
+        f"targets={len(result['targetResults'])} bindings={len(bindings)} selected={selected} "
+        f"started={started} diagnostics={len(result['diagnostics'])}"
+    ]
+    for binding in bindings:
+        selection = "選択" if binding["selected"] else "除外"
+        argv = json.dumps(binding["argv"], ensure_ascii=False)
+        cwd = json.dumps(binding["cwd"], ensure_ascii=False)
+        timeout = json.dumps(binding["timeoutSeconds"])
+        lines.append(sanitize_control_chars(
+            f"  {binding['id']} {selection} {binding['execution']} "
+            f"argv={argv} cwd={cwd} timeoutSeconds={timeout}"
+        ))
+    for diagnostic in result["diagnostics"]:
+        lines.extend(_diagnostic_line(diagnostic))
+    return "\n".join(lines) + "\n"
+
+
 def render_verify_text(result: dict) -> str:
+    if result.get("operation") in ("verify-plan", "verify-selected"):
+        return _render_verify_aux_text(result)
     scope = result.get("scope")
     if scope == "all-workspaces":
         n_targets = sum(len(w.get("targetResults", [])) for w in result.get("workspaces", []))

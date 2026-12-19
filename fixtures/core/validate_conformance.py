@@ -5,7 +5,7 @@
 # ///
 """適合fixtureの読取り専用の監査（ADR-094）。
 
-仕様文書のリンク・公開JSON例・EBNF・matrix・診断レジストリ網羅・target vectors・
+仕様文書のリンク・公開JSON例・EBNF・matrix・診断レジストリ網羅・target vectors・書込み試験ベクトル・
 全1,070件の適合fixture（汎用データ駆動監査＋独立オラクル）・実行ビット・性能/比較監査・
 step割当てを一貫して検査し、全項目が通過した場合は終了コード0を返す。
 単体試験は `fixtures/core/run_fixture_tests.py` に分離している。
@@ -32,6 +32,7 @@ from conformance.diagnostic_coverage import validate as validate_diagnostic_cove
 from conformance.schemas import CONTRACT as CONTRACT_SCHEMAS, schema_path
 from conformance.step_assignment import validate as validate_step_assignment
 from conformance.target_vectors import validate as validate_target_vectors
+from write import additional as write_additional, audit as write_audit
 
 ROOT = Path(__file__).resolve().parents[2]
 DETAIL = ROOT / "docs/03.詳細設計"
@@ -223,6 +224,20 @@ def registry():
     return coverage
 
 
+def write_vectors():
+    path = ROOT / "fixtures/core/write/vectors.json"
+    try:
+        vectors = write_audit.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError, RecursionError) as exc:
+        errors = [f"write/vectors.json を読み込めません（{type(exc).__name__}）"]
+        count = 0
+    else:
+        count = len(vectors) if isinstance(vectors, list) else 0
+        errors = sorted(write_audit.validate(vectors) + write_additional.validate())
+        count += sum(1 for _ in write_additional.cases())
+    return {"status": "Failed" if errors else "Passed", "cases": count, "errors": errors}
+
+
 def benchmarks():
     perf = subprocess.run(
         [sys.executable, str(ROOT / "fixtures/core/validate_benchmarks.py")],
@@ -248,6 +263,7 @@ def parse_args(argv=None):
             "links",
             "environment_contract",
             "target_vectors",
+            "write_vectors",
             "fixtures",
             "executable_bits",
             "benchmarks",
@@ -280,6 +296,8 @@ def main(argv=None):
         checks["environment_contract"] = check_environment_contract(ROOT)
     if want("target_vectors"):
         checks["target_vectors"] = validate_target_vectors()
+    if want("write_vectors"):
+        checks["write_vectors"] = write_vectors()
     if want("fixtures"):
         checks["fixtures"] = validate_fixtures_all(root=FIXTURES, jobs=args.jobs)
         checks["fixture_coverage"] = fixture_coverage(checks["fixtures"])
@@ -299,6 +317,8 @@ def main(argv=None):
         pending.append("Diagnostic semantic coverage")
     if "target_vectors" in checks and checks["target_vectors"]["status"] != "Passed":
         pending.append("target expansion vectors")
+    if "write_vectors" in checks and checks["write_vectors"]["status"] != "Passed":
+        pending.append("write vectors")
 
     passed = not pending and all(not result.get("errors") for result in checks.values())
     report = {

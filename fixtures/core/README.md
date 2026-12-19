@@ -1,6 +1,6 @@
-# Core 1.0 検証基盤・fixture（`fixtures/core/`）
+# Core 検証基盤・fixture（`fixtures/core/`）
 
-本ディレクトリは、Bitz Core 1.0（CLI `bitz`）に対する **適合 fixture・参照 harness・監査基盤・性能 fixture・比較タスク** を所有する。Core 本体の実装（`plugins/bitz-core/`）には依存せず、`bitz` をインポートしない（[ADR-049](../../docs/02.設計書/10_決定記録/ADR-049_Coreのソースの配置と試験の構成を確定する.md)・[ADR-099](../../docs/02.設計書/10_決定記録/ADR-099_全fixtureと確認コマンドをfixtures配下へ統合する.md)）。
+本ディレクトリは、Bitz Core（CLI `bitz`）に対する **適合 fixture・参照 harness・監査基盤・性能 fixture・比較タスク** を所有する。Core 本体の実装（`plugins/bitz-core/`）には依存せず、`bitz` をインポートしない（[ADR-049](../../docs/02.設計書/10_決定記録/ADR-049_Coreのソースの配置と試験の構成を確定する.md)・[ADR-099](../../docs/02.設計書/10_決定記録/ADR-099_全fixtureと確認コマンドをfixtures配下へ統合する.md)）。
 
 検証環境: **CPython 3.12 以上** と Git（2.30 以上）を備えた Linux／macOS（POSIX。実行スクリプトはすべて PEP 723 メタデータ付き）。
 `bitz-sdd` や品質管理スキル評価を含めた全体の案内は [`fixtures/README.md`](../README.md) を参照する。
@@ -10,6 +10,7 @@
 | パス | 役割 | 詳細 |
 |---|---|---|
 | [`conformance/`](conformance/) | 適合 fixture 全 **1,070 件**（Step 1〜5 対象 1,042 件＋手動実寸上限 28 件）、参照 harness、汎用データ駆動監査、独立オラクル、レビュー記録 | [conformance/README.md](conformance/README.md) |
+| [`write/`](write/) | Core 1.1 の書込み操作の監査と CLI 試験 | [write/README.md](write/README.md) |
 | [`tests/`](tests/) | 監査基盤・参照 harness・ランナー・オラクル・Gate A・実寸上限・性能/比較監査の単体試験（`test_*.py`） | `uv run fixtures/core/run_fixture_tests.py` |
 | [`performance/`](performance/) | 決定論的な性能データセット、環境定義、測定計画、受入済みベースライン、回帰比較ランナー（`run_benchmarks.py`） | [performance/README.md](performance/README.md) |
 | [`comparison/`](comparison/) | 仕様記述・レビュー効果の比較タスク固定資産（[ADR-058](../../docs/02.設計書/10_決定記録/ADR-058_Gate-Cから比較タスクの実測を外す.md) により実測は任意の研究扱い） | [comparison/README.md](comparison/README.md) |
@@ -22,7 +23,7 @@
 
 | コマンド | 目的 | Core 実行 |
 |---|---|---|
-| `uv run fixtures/core/validate_conformance.py` | 仕様文書リンク・スキーマ・EBNF・matrix・診断網羅・全 1,070 件の汎用監査・Git 実行ビット・性能/比較監査・`steps.json` の一括監査（正常時は `exit 0`、`pending: []`）。`--jobs N` や `--check <検査名>` を指定可能 | なし |
+| `uv run fixtures/core/validate_conformance.py` | 仕様文書リンク・スキーマ・EBNF・matrix・診断網羅・既存 1,070 件の汎用監査・書込み21件の静的監査・Git 実行ビット・性能/比較監査・`steps.json` の一括監査（正常時は `exit 0`、`pending: []`）。`--jobs N` や `--check <検査名>` を指定可能 | なし |
 | `uv run fixtures/core/run_fixture_tests.py` | `fixtures/core/tests/test_*.py` の単体試験を一括実行（`unittest discover`） | なし |
 | `uv run fixtures/core/certify_gate_a.py` | **Gate A 認定**（clean tree の `HEAD` から独立 2 クローンを作り、監査の一致と単体試験通過を検証） | なし |
 | `uv run fixtures/core/run_conformance.py --core plugins/bitz-core --step 5` | Core に対する適合試験の実行（`--fixture ID`、`--shards`/`--shard`、`--suite scale` 等を指定可能） | あり |

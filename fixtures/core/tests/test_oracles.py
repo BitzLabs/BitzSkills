@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import sys
 import unittest
+from unittest.mock import patch
 
 FIXTURES_ROOT = Path(__file__).resolve().parents[1]
 CONFORMANCE_ROOT = FIXTURES_ROOT / "conformance"
@@ -23,12 +24,41 @@ from conformance import (
 
 
 class DiagnosticCoverageTests(unittest.TestCase):
+    def test_registry_rejects_changes_to_operations_effects_and_control(self):
+        ledger = json.loads(diagnostic_coverage.LEDGER.read_text(encoding="utf-8"))
+        registry = (diagnostic_coverage.ROOT / diagnostic_coverage.REGISTRY).read_text(encoding="utf-8")
+        mutations = (
+            ("VERIFY-UNKNOWN", "stop-operation", "skip-binding"),
+            ("VERIFY-UNASSIGNED", "stop-operation", "skip-binding"),
+            ("WORKSPACE-CONFIG-MISSING", ", index", ""),
+            ("WORKSPACE-ENTRY-UNKNOWN", ", index", ""),
+            ("INDEX-INPUT-CHANGED", "error | error", "error | failed"),
+            ("INDEX-OUTPUT-LIMIT", "error | failed", "error | error"),
+        )
+        for condition, before, after in mutations:
+            with self.subTest(condition=condition):
+                row = next(line for line in registry.splitlines() if line.startswith(f"| `{condition}` |"))
+                changed = registry.replace(row, row.replace(before, after))
+                with patch.object(Path, "read_text", return_value=changed):
+                    result = diagnostic_coverage.validate(ledger)
+                self.assertIn(f"意味の回帰があります: {condition}", result["errors"])
+                self.assertEqual(result["semantic_coverage"], "Pending")
+
+    def test_registry_rejects_duplicate_conditions(self):
+        ledger = json.loads(diagnostic_coverage.LEDGER.read_text(encoding="utf-8"))
+        registry = (diagnostic_coverage.ROOT / diagnostic_coverage.REGISTRY).read_text(encoding="utf-8")
+        row = next(line for line in registry.splitlines() if line.startswith("| `INDEX-INPUT-CHANGED` |"))
+        with patch.object(Path, "read_text", return_value=registry + "\n" + row):
+            result = diagnostic_coverage.validate(ledger)
+        self.assertIn("診断レジストリの条件が重複しています", result["errors"])
+        self.assertEqual(result["semantic_coverage"], "Pending")
+
     def test_ledger_passes_and_rejects_mutations(self):
         original = json.loads(diagnostic_coverage.LEDGER.read_text(encoding="utf-8"))
         res = diagnostic_coverage.validate(original)
         self.assertEqual(res["errors"], [])
         self.assertEqual(res["semantic_coverage"], "Passed")
-        self.assertEqual(res["sourceDocuments"], 17)
+        self.assertEqual(res["sourceDocuments"], 19)
 
         missing = copy.deepcopy(original)
         missing["groups"][0]["conditionIds"].pop()

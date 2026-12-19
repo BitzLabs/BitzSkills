@@ -223,6 +223,30 @@ class UnusableResults(RecordCase):
                 self.core_returns("TASK-002", output, code)
                 self.unusable()
 
+    def test_verify_auxiliary_results_cannot_be_recorded(self) -> None:
+        """ADR-101。現在の revision と成功・失敗の組が揃っていても操作名を確認する。"""
+        for operation, status, code in (
+            ("verify-plan", "planned", 5),
+            ("verify-selected", "selected_passed", 5),
+            ("verify-plan", "planned", 0),
+            ("verify-selected", "selected_passed", 0),
+            ("verify-plan", "passed", 5),
+            ("verify-selected", "passed", 5),
+            ("verify-plan", "passed", 0),
+            ("verify-selected", "passed", 0),
+            ("verify-selected", "failed", 1),
+        ):
+            with self.subTest(operation=operation, status=status, code=code):
+                raw = self.core_result("TASK-002", operation=operation)
+                raw["status"] = status
+                if operation == "verify-plan":
+                    raw["commands"] = []
+                elif status == "failed":
+                    raw["commands"][0]["status"] = "failed"
+                self.core_returns("TASK-002", raw, code)
+                self.unusable()
+                self.assertEqual(self.calls()[-1], ["verify", "TASK-002", "--format", "json"])
+
     def test_signal(self) -> None:
         self.core_returns("TASK-002", self.core_result("TASK-002"), run="os.kill(os.getpid(), 9)")
         self.unusable()

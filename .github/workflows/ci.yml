@@ -71,6 +71,12 @@ jobs:
           python-version: "3.12"
       - name: run_test_files.py
         run: uv run --project plugins/bitz-core python tests/bitz-core/run_test_files.py tests/bitz-core/test_*.py
+      - name: Core 1.1 の書込み操作の適合試験
+        run: uv run fixtures/core/write/runner.py --bitz "$GITHUB_WORKSPACE/plugins/bitz-core/.venv/bin/bitz"
+      - name: Core 1.1 の verify 補助操作の適合試験
+        run: uv run fixtures/core/verify_aux/runner.py --bitz "$GITHUB_WORKSPACE/plugins/bitz-core/.venv/bin/bitz"
+      - name: Core 1.1 の拡張用ディレクトリと文書索引の適合試験
+        run: uv run fixtures/core/index/runner.py --bitz "$GITHUB_WORKSPACE/plugins/bitz-core/.venv/bin/bitz"
       - name: 適合・監査基盤の単体試験
         run: uv run fixtures/run_fixture_tests.py
 

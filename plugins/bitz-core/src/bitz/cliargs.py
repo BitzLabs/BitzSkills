@@ -13,7 +13,7 @@ from . import lex
 from .errors import CliArgError
 from .lex import DOCUMENT_ID_ALL
 
-OPERATIONS = ("context", "check", "verify", "doctor")
+OPERATIONS = ("context", "check", "verify", "doctor", "index")
 
 _TIMEOUT_RE = re.compile(r"^[1-9][0-9]{0,3}$")
 _DIGEST_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
@@ -201,6 +201,27 @@ def parse_doctor(rest: list[str]) -> ParsedArgs:
     return parsed
 
 
+def parse_index(rest: list[str]) -> ParsedArgs:
+    op = "index"
+    parsed = _tokenize(
+        op,
+        rest,
+        flags={"--all-workspaces"},
+        single={"--workspace", "--format"},
+        repeat=set(),
+    )
+    if parsed.positionals:
+        raise CliArgError(op, "indexは位置引数を受け付けません")
+    if "--workspace" in parsed.single:
+        if "--all-workspaces" in parsed.flags:
+            raise CliArgError(op, "--workspaceと--all-workspacesは排他です")
+        workspace = parsed.single["--workspace"]
+        if not lex.WORKSPACE_ID_RE.fullmatch(workspace):
+            raise CliArgError(op, f"--workspaceの値が不正です: {workspace}")
+    _check_format(op, parsed, ("json",), "json")
+    return parsed
+
+
 def parse_check(rest: list[str]) -> ParsedArgs:
     op = "check"
     parsed = _tokenize(
@@ -231,10 +252,18 @@ def parse_verify(rest: list[str]) -> ParsedArgs:
     parsed = _tokenize(
         op,
         rest,
-        flags={"--report", "--all-workspaces"},
+        flags={"--report", "--all-workspaces", "--dry-run"},
         single={"--workspace", "--timeout", "--format"},
-        repeat=set(),
+        repeat={"--command"},
     )
+    if "--report" in parsed.flags and ("--dry-run" in parsed.flags or "--command" in parsed.repeat):
+        raise CliArgError(op, "--reportは--dry-run・--commandと併用できません")
+    if "--command" in parsed.repeat:
+        names = parsed.repeat["--command"]
+        for name in names:
+            if not re.fullmatch(r"[a-z][a-z0-9-]{0,31}", name):
+                raise CliArgError(op, f"--commandの値が不正です: {name}")
+        names.sort()  # 重複は _tokenize で取り除く。
     explicit_targets = bool(parsed.positionals)
     verify_kinds = frozenset({"REQ", "TECH", "TASK"})
     for t in parsed.positionals:
@@ -338,4 +367,6 @@ def parse_argv(argv: list[str]) -> ParsedArgs:
         return parse_check(rest)
     if op == "verify":
         return parse_verify(rest)
+    if op == "index":
+        return parse_index(rest)
     return parse_context(rest)

@@ -1,6 +1,6 @@
 # bitz-core
 
-Bitz Core 1.0 のCLI実装（`bitz` コマンド）。`context` / `check` / `verify` / `doctor` の4操作を提供する。
+公開版 1.0.1 の CLI（`bitz`）は `context`、`check`、`verify`、`doctor` を提供する。開発中の Core 1.1 では、単一ワークスペースに仕様文書を書く4操作と、検証の事前表示・絞り込み実行、文書索引を追加する。
 
 - source tree: `src/bitz/`（配布物名・import package名・CLI実行体名はすべて `bitz`）
 - runtime依存: `ruamel.yaml==0.19.1`（YAML 1.2部分集合を安全に解析するためのexact pin）
@@ -19,6 +19,53 @@ uv tool install https://github.com/BitzLabs/BitzSkills/releases/download/v1.0.1/
 uv tool install "git+https://github.com/BitzLabs/BitzSkills@v1.0.1#subdirectory=plugins/bitz-core"
 bitz --version
 ```
+
+## Core 1.1 開発版で仕様文書を書く
+
+以下は開発版のソースから実行する例。公開版 1.0.1 では利用できない。
+`--project` にこの `plugins/bitz-core` の絶対パスを指定し、仕様文書を置きたい空のディレクトリで実行する。
+
+```sh
+core=/path/to/BitzSkills/plugins/bitz-core
+uv run --project "$core" bitz init --language ja
+uv run --project "$core" bitz new task --title "保存結果を確認する"
+uv run --project "$core" bitz edit TASK-001 --add-changes tests/save.py --dry-run
+uv run --project "$core" bitz edit TASK-001 --add-changes tests/save.py
+uv run --project "$core" bitz status TASK-001 done --dry-run
+```
+
+- `init` は `.spec/bitz.yaml` を作る。既存の設定を上書きしない。
+- `new` は `req`・`tech`・`adr`・`task` のいずれかを作る。新規 REQ は各節にある「未記入」を置き換え、規範文を記述してから承認する。
+- `edit` はフロントマターの関係や対応情報を変更する。題と H1 を変えるときは両方を手で更新する。
+- `status` は承認や完了を人が判断した後に実行する。例の最終行は下見なので、TASK は `open` のまま残る。
+
+下見では差分だけを確認できる。実行時に再検査するため、並行して変更があれば採番や結果は変わり得る。
+外部エディターとの同時更新は避ける。`--format json` の `diff` は対象文書の全文を含むため、ログの共有範囲に注意する。
+終了コードは成功0、検査違反1、前提不足2、入出力障害3、引数不正4。障害時は確定済みのパスを確認してから再試行する。
+
+## 開発版 1.1 でテストの範囲を確認する
+
+`bitz verify --dry-run` で引数列・作業ディレクトリ・タイムアウトを確認できる。テストは起動しない。
+`bitz verify --command unit` は `unit` だけを実行する。複数の名前を選ぶには `--command` を繰り返す。
+両方を指定すると、選んだ割当てと除外した割当てを起動前に確認できる。
+
+これらの補助操作は正常に完了しても **終了5** となり、`--report` と併用できない。
+最終判定や検証記録には、同じ対象に対して追加指定を外した `bitz verify` を使う。
+詳細は [補助操作の仕様](../../docs/03.詳細設計/03_操作仕様/06_verifyの補助操作.md) を参照する。
+
+## 開発版 1.1 で文書索引を取得する
+
+`bitz index` は現在のワークスペースの全仕様文書を状態にかかわらず JSON で返す。
+複合構成では `bitz index --workspace api` で登録済みの `api` を選び、
+`bitz index --all-workspaces` でルートとメンバーをまとめて取得できる。
+各文書には規範文の原文、関係、テスト対応、`x-` 項目が含まれる。公開や保存の前に内容を確認する。
+
+正常な0件は `documents: []`、一覧を確定できないときは `documents: null` になる。
+終了コード・操作名・版・状態と対象範囲を確認する。テストや文書生成は実行しない。
+詳細は [文書索引仕様](../../docs/03.詳細設計/03_操作仕様/07_index.md) を参照する。
+
+`.spec/notes/`・`.spec/extensions/`・`.spec/glossary/` は実ディレクトリの場合のみ予約される。
+Core は内部を仕様文書として探索しない。これらの変更も TASK の `changes` に含める。
 
 ## リリースの手順（保守者向け）
 

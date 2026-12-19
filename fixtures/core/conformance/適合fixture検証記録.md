@@ -2616,3 +2616,85 @@ commit `0ed3f9f63fbd38adbe72d7c291b3aa59d54bd29d`に対して`uv run fixtures/ce
 |---|---|
 | 監査 | 1つ目のReport SHA-256は`d07502b670b5ed7ae00d6bd0852d8189e6c83f0e44881c3afdb3456afd2aa5a5`、2つ目は`bded8146acc40d3dc806960c2fbfffc15e3283cada81ce827b6ca380a1267441`（自己試験の項目だけが異なる。ADR-077）。Stepの件数は89／157／230／156／410（重複なしで1042件）、手動の一覧は28件 |
 | 実行環境 | CPython 3.12.3、uv 0.11.28（x86_64-unknown-linux-gnu）、git 2.43.0、Linux x86_64 |
+
+## 2026-12-16 Core 1.1 の書込み操作の初期試験
+
+[書込み操作の仕様](../../../docs/03.詳細設計/03_操作仕様/05_書込み操作.md) と
+[適合fixture仕様](../../../docs/03.詳細設計/00_共通契約/04_適合fixture仕様.md) §1.2 に基づく追加。
+[レビュー記録](../write/README.md) に初期16件の範囲と制限を記載した。既存の Core 1.0 の Step 割当ては変更していない。
+
+`e28dd7325a205c697d59858bb7731b6f77d7cb68` で `uv run fixtures/core/certify_gate_a.py` を実行した。
+Gate A は `Allowed`、エラー0件。独立した2つのクローンで監査と試験基盤の単体試験がそれぞれ終了0となった。
+
+| 項目 | 結果 |
+|---|---|
+| 書込み操作 | `WRITE-001` ～ `WRITE-016` の静的監査に合格。Core 本体の実行は対象外 |
+| 監査レポート | 両クローンで SHA-256 が `4bd64fc8ab5c69f3d2cd41f46c83666246f49df0559378256fc09fbab84bc61b` に一致 |
+| 基盤の単体試験 | `uv run fixtures/core/run_fixture_tests.py` で99件合格 |
+| 実行環境 | CPython 3.12.3、uv 0.11.28、Git 2.43.0、Linux x86_64 |
+
+独立レビューでも同じコミットで Gate A を再実行し、同じ監査レポートの SHA-256 と判定を得た。
+書込み関連の単体試験15件に加え、REQ の下見に TASK を返す場合と、既存の配列要素の引用符を変更する場合に実行器が拒否することを確認した。
+
+## 2026-12-16 書込み操作の採番・並行作成・保存失敗の追加
+
+[適合fixture仕様 §1.3](../../../docs/03.詳細設計/00_共通契約/04_適合fixture仕様.md) に従い、
+[書込み試験](../write/README.md) に `WRITE-017` ～ `WRITE-021` を追加した。
+初期16件の期待値と既存の Step 割当てに変更はない。
+
+`fa3943264f8a397484fabb1a4698e9bc6b24b024` で `uv run fixtures/core/certify_gate_a.py` を実行した。
+Gate A は `Allowed`、エラー0件。独立した2つのクローンで監査・単体試験はいずれも終了0。
+
+| 項目 | 結果 |
+|---|---|
+| 静的監査 | 書込み21件、リンク721件、全体 `Passed`、`pending: []` |
+| 監査レポート | 両クローンの SHA-256 は `418b5ebc867156e313c4829efa54a73b928a702fcabb385395fd95881129171b` |
+| 試験基盤 | `uv run fixtures/core/run_fixture_tests.py` で111件合格。うち書込みの `test_write_*.py` は24件 |
+| 実行環境 | CPython 3.12.3、uv 0.11.28、Git 2.43.0、Linux x86_64 |
+
+Core 1.0.1 の `check --full --base HEAD` でも4つの独立した一時リポジトリで文書の組合せを確認した。
+TASK の999と1000、007と009と010の組合せは終了0だった。基準版の009が消えた状態では、
+008だけの場合も008と010の場合も `SPEC-STATE-TRANSITION-001` で終了1だった。
+
+書込みの確認は模擬 CLI に対する試験基盤の検証である。並行起動のすべての実行順、実行中に消える一時物、確定後の障害は網羅していない。
+実行前後の権限比較には対象ファイルとその親を含むが、リポジトリルート自体のモードは含まない。
+Core 1.1 の書込み操作による実測と Gate B の判定は未実施。
+
+独立レビューで同じコミットの Gate A を再実行し、判定と監査レポートの SHA-256 が一致した。
+`PYTHONHASHSEED=243` でも書込み関連の単体試験24件が合格した。
+
+## 2026-12-18 Core 1.1 verify の補助操作
+
+`ed21649120331baa6330ad52dc2b18badf1506f1` で `uv run fixtures/core/certify_gate_a.py` を実行し、
+独立レビューでも同じコミットで再実行した。両方とも `Allowed`、エラー0件で、各2クローンの監査と基盤試験は終了0だった。
+
+| 項目 | 結果 |
+|---|---|
+| 監査レポートの SHA-256 | `30d09c05a3e0cf09400a15819167d5d8ab057320ca088d892ca7de6873ae0d8c` |
+| 診断 | 137条件、根拠18文書、未対応0件 |
+| 試験基盤 | `uv run fixtures/core/run_fixture_tests.py` で115件合格 |
+| 実行環境 | CPython 3.12.3、uv 0.11.28、Git 2.43.0、Linux x86_64 |
+
+[補助操作の24件](../verify_aux/vectors.json) は U01〜U24。Gate A は試験基盤の検証であり、
+実 CLI の結果は [Gate B](../../../tests/bitz-core/Gate-B認定記録.md) に記録する。
+
+## 2026-12-18 一部遮断時の参照と状態集約（ADR-102）
+
+`8c2431140b3b8c9dbf2b3883fbf866a55e92d49f` で `uv run fixtures/core/certify_gate_a.py` を実行し、
+独立検分でも同じコミットで再実行した。ともに `Allowed`、エラー0件。各2クローンの監査と基盤試験は終了0。
+監査レポートの SHA-256 は `05c089ef466f9eadca5eb544ada661435fbc7642c6a6981985319b1201ce3a07` で一致した。
+
+[適合試験](../verify_aux/vectors.json) に U25〜U40 を追加した。既存24件を維持し、同一対象の遮断と成功・失敗・障害、
+全遮断、共有、複合構成、事前表示と選択実行を検査する。別途 `uv run fixtures/core/run_fixture_tests.py` で118件合格。
+実 CLI の結果は [Gate B](../../../tests/bitz-core/Gate-B認定記録.md) に記録した。
+
+## 2026-12-19 拡張用ディレクトリの予約と文書索引（ADR-103・104）
+
+[索引の適合試験](../index/vectors.json) 47件を追加した。予約名の種別、TASK 境界、単独・複合の所有者、
+宣言と意味中間表現、異常終了時に部分一覧を返さないことを対象とする。
+
+`e5edfc15507c11a4716bc0a97edc5667d9a7ebb1` で独立検分し、詳細設計と試算の補足後の
+`7fabc3debad32f908e701c682b165b2f49bdb54e` で `uv run fixtures/core/certify_gate_a.py` を再実行した。
+両方とも `Allowed`、エラー0件。各2クローンで監査と基盤試験が終了0となった。
+監査レポートの SHA-256 は `605e78a707135a79decbe6089eab862a8caf23ebca174d8284734f4a4e64b1e5` で一致した。
+基盤試験は125件。実装の結果は [Gate B](../../../tests/bitz-core/Gate-B認定記録.md) に記録した。

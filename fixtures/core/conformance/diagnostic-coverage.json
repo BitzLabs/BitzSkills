@@ -14,6 +14,8 @@
     "docs/03.詳細設計/03_操作仕様/02_check.md",
     "docs/03.詳細設計/03_操作仕様/03_verify.md",
     "docs/03.詳細設計/03_操作仕様/04_doctor.md",
+    "docs/03.詳細設計/03_操作仕様/06_verifyの補助操作.md",
+    "docs/03.詳細設計/03_操作仕様/07_index.md",
     "docs/03.詳細設計/03_操作仕様/README.md",
     "docs/03.詳細設計/01_EARS-AI/01_EARS-AI言語・意味中間表現仕様.md",
     "docs/03.詳細設計/01_EARS-AI/02_EARS-AI適合性・移行仕様.md",
@@ -84,9 +86,23 @@
       ],
       "sources": [
         "docs/03.詳細設計/02_仕様文書モデル/01_ワークスペース・設定仕様.md",
-        "docs/03.詳細設計/00_共通契約/02_安全な入出力・互換性.md"
+        "docs/03.詳細設計/00_共通契約/02_安全な入出力・互換性.md",
+        "docs/03.詳細設計/03_操作仕様/07_index.md"
       ],
-      "rationale": "§1、§3: 設定不在と未知entry。cacheは未知entry規則だけ適用。 ADR-074（2026-11-18）: `.spec/journal`と`.spec/plans`は`.spec/reports`と同じく、エントリの種別にかかわらず既知のエントリとし、探索せず、中身を読まず、`WORKSPACE-ENTRY-UNKNOWN`にしない（ワークスペース・設定仕様 §3、診断レジストリ）。ディレクトリはSINGLE-185-01・02、通常のファイルはSINGLE-185-03、シンボリックリンクはSINGLE-185-04、複合ワークスペースのメンバーはMULTI-070-01、`context`・`verify`・`doctor`はSINGLE-185-06〜08。予約した名前と完全に一致しない`.spec/journal.txt`と`.spec/plans.txt`は未知のファイルのまま（SINGLE-185-05）。シンボリックリンクを未知のエントリとする規則から、`.spec/reports`に加えて`.spec/journal`、`.spec/plans`とその中を除く（2026-11-18の明確化）。中のファイル、ディレクトリ、リンク先のないシンボリックリンクはSINGLE-185-09・10。`check TASK-001`（`scope: selected`）でも`.spec/`の直下の未知のファイルは`WORKSPACE-ENTRY-UNKNOWN`になる（SINGLE-184-25の`.spec/plans.md`。TASK境界の診断と同じパスに並ぶ）。未知のディレクトリの`summary`と、そのディレクトリの中身を個別に報告するかは規範文が定めないので、`.spec/notes/`の対照は置いていない。"
+      "rationale": "§1、§3: 設定不在と未知entry。cacheは未知entry規則だけ適用。 ADR-074（2026-11-18）: `.spec/journal`と`.spec/plans`は`.spec/reports`と同じく、エントリの種別にかかわらず既知のエントリとし、探索せず、中身を読まず、`WORKSPACE-ENTRY-UNKNOWN`にしない（ワークスペース・設定仕様 §3、診断レジストリ）。ディレクトリはSINGLE-185-01・02、通常のファイルはSINGLE-185-03、シンボリックリンクはSINGLE-185-04、複合ワークスペースのメンバーはMULTI-070-01、`context`・`verify`・`doctor`はSINGLE-185-06〜08。予約した名前と完全に一致しない`.spec/journal.txt`と`.spec/plans.txt`は未知のファイルのまま（SINGLE-185-05）。シンボリックリンクを未知のエントリとする規則から、`.spec/reports`に加えて`.spec/journal`、`.spec/plans`とその中を除く（2026-11-18の明確化）。中のファイル、ディレクトリ、リンク先のないシンボリックリンクはSINGLE-185-09・10。`check TASK-001`（`scope: selected`）でも`.spec/`の直下の未知のファイルは`WORKSPACE-ENTRY-UNKNOWN`になる（SINGLE-184-25の`.spec/plans.md`。TASK境界の診断と同じパスに並ぶ）。ADR-103・104（ワークスペース・設定仕様 §3、index §3）では、設定不在は index も遮断する。check と index は .spec/ 直下の notes、extensions、glossary が実ディレクトリなら探索も警告もしない。同名の通常ファイル、リンク、類似名には未知のエントリの警告を返す。"
+    },
+    {
+      "id": "index",
+      "conditionIds": [
+        "INDEX-INPUT-CHANGED",
+        "INDEX-OUTPUT-LIMIT"
+      ],
+      "sources": [
+        "docs/03.詳細設計/03_操作仕様/07_index.md",
+        "docs/03.詳細設計/00_共通契約/05_診断レジストリ.md",
+        "docs/03.詳細設計/00_共通契約/01_結果・診断・終了コード.md"
+      ],
+      "rationale": "ADR-104、index §3・§4。読取り中の設定・仕様文書の追加、消失、置換、更新の検出は障害（error）。非 ASCII 文字をエスケープせず区切りに空白を入れない documents 配列の UTF-8 表現が 64 MiB を超えた場合は失敗（failed）。どちらも操作を停止し、documents と documentCount を null とする。"
     },
     {
       "id": "frontmatter",
@@ -256,6 +272,18 @@
         "docs/03.詳細設計/02_仕様文書モデル/05_複合ワークスペース仕様.md"
       ],
       "rationale": "binding不足、対象0件、展開後上限、事前環境不足とspawn後障害を区別。非0 exitはDiagnosticなし。 未追跡設定はGit利用可能時に遮断。cwd包含はverifyだけで検査し独立bindingを継続。cwdがシンボリックリンクを含むなどディレクトリとして存在しなければ、単一・複合とも起動前に遮断（VERIFY-CWD-UNAVAILABLE）。 検証対象が使うテスト対応のパスとcoversの不正はcheckと同じ診断で検証対象をfailed（skip-target）。 ADR-076: 展開後上限の3つの値は`limits`で小さくでき、条件と継続単位は同じ（SINGLE-182-*。要素数の超過はSINGLE-182-07。バイト数は終端を含めないUTF-8のバイト数で測る）。 ADR-073（2026-11-29）: `VERIFY-TEST-COVERAGE-INVALID`の説明に、向きに反する要素は`MULTI-DIRECTION-COVERS-VERIFY`とすることを加えた（`verify` §4の4.）。検査するのはコンテキストとカバレッジが通過状態の検証対象が使うテスト対応だけで、起点の`refines`が向きに反してコンテキストが失敗した検証対象のテスト対応は検査しない（MULTI-076-13）。不在の規範文は`VERIFY-TEST-COVERAGE-INVALID`（MULTI-076-14）。条件は増やさない。"
+    },
+    {
+      "id": "verify-selection",
+      "conditionIds": [
+        "VERIFY-UNKNOWN",
+        "VERIFY-UNASSIGNED"
+      ],
+      "sources": [
+        "docs/03.詳細設計/03_操作仕様/06_verifyの補助操作.md",
+        "docs/03.詳細設計/00_共通契約/05_診断レジストリ.md"
+      ],
+      "rationale": "verify の補助操作 §2 では、指定名に定義がない場合（U07）と定義はあるが対象に割当てがない場合（U08）を区別する。どちらも選択全体を遮断し、有効な指定を含めて起動しない。起動前に遮断された割当ては未割当てに数えず、全体停止・対象0件の場合は選択診断を追加しない。"
     },
     {
       "id": "report",

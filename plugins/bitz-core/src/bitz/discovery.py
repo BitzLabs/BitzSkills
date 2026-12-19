@@ -6,10 +6,11 @@ import os
 import stat
 from collections.abc import Iterator
 
-from . import lex, messages
+from . import index_inputs, lex, messages
 from .config import Diagnostic
 
 _RESERVED = frozenset({"reports", "journal", "plans"})
+_EXTENSION_DIRS = frozenset({"notes", "extensions", "glossary"})
 KIND_DIRS = tuple(lex.DOC_KIND_DIR.values())
 
 
@@ -28,18 +29,21 @@ class DiscoveryError(Exception):
 
 def _entries(directory: str, relative: str) -> Iterator[tuple[str, int]]:
     try:
-        names = sorted(os.listdir(directory))
+        with index_inputs.directory_fd(directory) as fd:
+            for name in sorted(os.listdir(directory if fd is None else fd)):
+                if relative == ".spec" and name in _RESERVED:
+                    continue
+                # isdir や isfile は権限不足や列挙後の消失も False にするので、種別を直接調べる。
+                try:
+                    if fd is None:
+                        info = os.lstat(os.path.join(directory, name))
+                    else:
+                        info = os.stat(name, dir_fd=fd, follow_symlinks=False)
+                except OSError as exc:
+                    raise DiscoveryError(f"{relative}/{name}") from exc
+                yield name, info.st_mode
     except OSError as exc:
         raise DiscoveryError(relative) from exc
-    for name in names:
-        if relative == ".spec" and name in _RESERVED:
-            continue
-        # isdir や isfile は権限不足や列挙後の消失も False にするので、種別を直接調べる。
-        try:
-            mode = os.lstat(os.path.join(directory, name)).st_mode
-        except OSError as exc:
-            raise DiscoveryError(f"{relative}/{name}") from exc
-        yield name, mode
 
 
 def top_level(spec_dir: str, *, directories: set[str] | None = None) -> list[str]:
@@ -47,6 +51,8 @@ def top_level(spec_dir: str, *, directories: set[str] | None = None) -> list[str
 
     unknown = []
     for name, mode in _entries(spec_dir, ".spec"):
+        if name in _EXTENSION_DIRS and stat.S_ISDIR(mode):
+            continue
         if stat.S_ISLNK(mode) or (name != "bitz.yaml" and name not in KIND_DIRS):
             unknown.append(name)
         elif name in KIND_DIRS and stat.S_ISDIR(mode) and directories is not None:

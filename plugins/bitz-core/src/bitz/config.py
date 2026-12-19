@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from . import index_inputs
 from . import lex
 from . import limits as limits_mod
 from . import messages
@@ -574,7 +575,7 @@ def read_config(
     `INPUT-IO-CONFIG`（`SPEC-INPUT-READ-001`、重大度`error`）として操作を止める。
     """
     try:
-        with open(path, "rb") as f:
+        with index_inputs.open_input(path) as f:
             raw = f.read(CONFIG_LIMIT_BYTES + 1)
     except OSError:
         outcome = ConfigOutcome()

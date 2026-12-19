@@ -61,6 +61,17 @@ def main(argv: list[str] | None = None) -> int:
     if argv is None:
         argv = sys.argv[1:]
 
+    if argv and argv[0] in ("init", "new", "edit", "status"):
+        from . import writecontent, writeops
+
+        try:
+            args = writecontent.parse_args(argv)
+        except SystemExit as exc:
+            return exc.code
+        result, code = writeops.run(args, os.getcwd(), dict(os.environ))
+        _emit(result, args.format, writeops.render_text)
+        return code
+
     info_request = detect_info_request(argv)
     if info_request is not None:
         return _run_info_request(info_request)
@@ -90,7 +101,12 @@ def main(argv: list[str] | None = None) -> int:
             fmt = parsed.single.get("--format", "markdown")
             _emit(result, fmt, render_context_markdown)
             return exit_code
-        # `parse_argv`は公開の4つの操作のどれかだけを返す（`cliargs.OPERATIONS`）。
+        if parsed.operation == "index":
+            from . import index as index_op
+
+            result, exit_code = index_op.run(parsed, cwd, env)
+            _write_stdout_utf8(json.dumps(result, ensure_ascii=False, separators=(",", ":")) + "\n")
+            return exit_code
         result, exit_code = verify_op.run(parsed, cwd, env)
         fmt = parsed.single.get("--format", "text")
         _emit(result, fmt, render_verify_text)

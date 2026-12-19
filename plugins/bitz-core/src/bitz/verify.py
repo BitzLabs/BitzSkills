@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import os
 import time
+from dataclasses import dataclass, field
 
 from . import activews
 from . import config as config_mod
@@ -637,6 +638,7 @@ def _process_single_target(
     cycle_diagnostics_for=None,
     duplicates: dupclosure.DuplicateTracker | None = None,
     direction: multirelate.DirectionScope | None = None,
+    referenced_owners: set[str] | None = None,
 ) -> tuple[dict, list[tuple[str, str, str, str, str, int]]]:
     """1つの検証対象を解決する。``(entry_out, needed_pairs)``を返す。
 
@@ -689,6 +691,8 @@ def _process_single_target(
     )
     if expansion is None:
         return _root_missing()
+    if referenced_owners is not None and multi_active:
+        referenced_owners.update(context_mod._owner_of(doc_id, workspace_id) for doc_id in expansion.context_documents)
 
     duplicate_diags = (
         duplicates.diagnostics(duplicates.traversed_by_roots([root_id], "verify")) if duplicates is not None else []
@@ -947,6 +951,64 @@ def _binding_order(ws_root_by_id: dict[str, str]):
     return lambda key: (position[key[0]], key[1])
 
 
+@dataclass
+class _Auxiliary:
+    """通常の解決・起動前検査を共有し、その結果に対してだけ選択を適用する（ADR-101）。"""
+
+    dry_run: bool
+    names: set[str]
+    owners: set[str] = field(default_factory=set)
+    bindings: list[dict] = field(default_factory=list)
+
+    def selected(self, name: str) -> bool:
+        return not self.names or name in self.names
+
+    def selection_diagnostics(self, resolved_commands_for) -> list[dict]:
+        assigned = {b["id"].split("::", 1)[1] for b in self.bindings}
+        missing = self.names - assigned
+        if not missing:
+            return []
+        defined = {name for wid in sorted(self.owners) for name in resolved_commands_for(wid)}
+        diagnostics = []
+        for name in sorted(missing):
+            if name in defined:
+                code = "SPEC-VERIFY-UNASSIGNED-001"
+                summary = f"コマンド {name} は定義されていますが、検証対象に割り当てられていません"
+            else:
+                code = "SPEC-VERIFY-UNKNOWN-001"
+                summary = f"コマンド {name} は対象範囲に定義されていません"
+            diagnostics.append(_invocation_diag(code, "error", "blocked", summary, "--command"))
+        return diagnostics
+
+    def result(self, resolved: dict, exit_code: int) -> tuple[dict, int]:
+        # 単独・全体・全体事前検査での停止を同じ形式へ投影する。対象の通過状態は外へ出さない。
+        diagnostics = list(resolved["diagnostics"])
+        targets = []
+        commands = []
+        for owner in resolved.get("workspaces", [resolved]):
+            if owner is not resolved:
+                diagnostics.extend(owner["diagnostics"])
+            commands.extend(owner["commands"])
+            for target in owner["targetResults"]:
+                diagnostics.extend(target["diagnostics"])
+                targets.append({"target": target["target"], "bindingRefs": target["bindingRefs"]})
+        executed = {c["bindingId"]: c["status"] for c in commands if c["termination"] != "spawn_error"}
+        for binding in self.bindings:
+            binding["execution"] = executed.get(binding["id"], "not_started")
+        status = resolved["status"] if exit_code else ("planned" if self.dry_run else "selected_passed")
+        return {
+            "schemaVersion": "1.1",
+            "operation": "verify-plan" if self.dry_run else "verify-selected",
+            "scope": resolved["scope"],
+            "status": status,
+            "requestedCommands": sorted(self.names),
+            "targetResults": targets,
+            "bindings": self.bindings,
+            "commands": commands,
+            "diagnostics": sort_diagnostics(diagnostics),
+        }, exit_code or 5
+
+
 def _plan_and_run_bindings(
     needs: dict[tuple[str, str], dict],
     *,
@@ -957,6 +1019,7 @@ def _plan_and_run_bindings(
     effective_timeout_for,
     multi_root_id: str | None = None,
     limits: limits_mod.Limits = limits_mod.ABSOLUTE,
+    aux: _Auxiliary | None = None,
 ):
     """``needs``（``(workspace_id, コマンド名) -> {"tests": set, "covers": set, "decls": set}``。``decls``は
     ``(宣言した仕様文書のパス, その文書の`tests`の添字, テストのパス)``の集合）からテスト割当ての実行計画を
@@ -1084,6 +1147,22 @@ def _plan_and_run_bindings(
                         )
                         diag = _env_diag("SPEC-VERIFY-BLOCKED-001", "error", "blocked", summary, "command", f"{ws_id}::{name}")
 
+        if aux is not None:
+            # 遮断した割当ても表示し、定義済みの指定が「割当てなし」になるのを防ぐ。
+            public_argv = expanded
+            if not expanded:
+                template = cmd_def["argv"]
+                if "{tests}" in template and any(
+                    not pathown.within(os.path.join(workspace_root, t), cwd_lexical) for t in tests_sorted
+                ):
+                    public_argv = None
+                else:
+                    public_argv = _expand_argv(template, tests_sorted, cwd_lexical, workspace_root)
+            aux.bindings.append({
+                "id": f"{ws_id}::{name}", "selected": aux.selected(name),
+                "argv": public_argv, "cwd": cmd_cwd_rel, "timeoutSeconds": effective_timeout_for(ws_id),
+            })
+
         if diag is not None:
             blocked[(ws_id, name)] = diag
             top_diagnostics.append(diag)
@@ -1095,7 +1174,14 @@ def _plan_and_run_bindings(
 
     commands_by_key: dict[tuple[str, str], dict] = {}
     status_by_key: dict[tuple[str, str], str] = {}
+    if aux is not None:
+        selection_diags = aux.selection_diagnostics(resolved_commands_for)
+        top_diagnostics.extend(selection_diags)
+        if aux.dry_run or selection_diags:
+            return commands_by_key, status_by_key, blocked, launched, top_diagnostics
     for ws_id, name in sorted(plan, key=order):
+        if aux is not None and not aux.selected(name):
+            continue
         info = plan[(ws_id, name)]
         effective_timeout = effective_timeout_for(ws_id)
         child_env = dict(env)
@@ -1163,11 +1249,16 @@ def _apply_binding_results(target_entries: list[dict], blocked_keys: dict[tuple[
 
 
 def run(parsed: ParsedArgs, cwd: str, env: dict[str, str]) -> tuple[dict, int]:
+    names = set(parsed.repeat.get("--command", []))
+    dry_run = "--dry-run" in parsed.flags
+    aux = _Auxiliary(dry_run, names) if dry_run or names else None
+    run_scope = _run_all_workspaces if "--all-workspaces" in parsed.flags else _run_single
+    outcome = run_scope(parsed, cwd, env, aux)
+    return aux.result(*outcome) if aux is not None else outcome
+
+
+def _run_single(parsed: ParsedArgs, cwd: str, env: dict[str, str], aux: _Auxiliary | None) -> tuple[dict, int]:
     started = time.monotonic_ns() // 1_000_000
-
-    if "--all-workspaces" in parsed.flags:
-        return _run_all_workspaces(parsed, cwd, env)
-
     want_report = "--report" in parsed.flags
     cli_timeout = parsed.single.get("--timeout")
     scope = "selected" if parsed.positionals else "all"
@@ -1434,6 +1525,7 @@ def run(parsed: ParsedArgs, cwd: str, env: dict[str, str]) -> tuple[dict, int]:
             cycle_diagnostics_for=cycle_diagnostics_for,
             duplicates=duplicates,
             direction=direction,
+            referenced_owners=aux.owners if aux is not None else None,
         )
         target_entries.append(entry_out)
         for ws_id, name, path, cover, doc_path, test_index in needed_pairs:
@@ -1447,11 +1539,13 @@ def run(parsed: ParsedArgs, cwd: str, env: dict[str, str]) -> tuple[dict, int]:
     if limit_stop is not None:
         return limit_stop
 
+    if aux is not None:
+        aux.owners.add(workspace_id)
     commands_by_key, status_by_key, blocked_keys, _launched_keys, binding_top_diags = _plan_and_run_bindings(
         needs, ws_root_by_id=ws_root_by_id, resolved_commands_for=_resolved_commands_for,
         git=git, env=env, effective_timeout_for=_effective_timeout_for,
         multi_root_id=multi_pre.root_id if multi_active and multi_pre is not None else None,
-        limits=limits,
+        limits=limits, aux=aux,
     )
     top_diagnostics.extend(binding_top_diags)
     _apply_binding_results(target_entries, blocked_keys, status_by_key)
@@ -1487,7 +1581,7 @@ def run(parsed: ParsedArgs, cwd: str, env: dict[str, str]) -> tuple[dict, int]:
     return result, EXIT_CODE_BY_STATUS[status]
 
 
-def _run_all_workspaces(parsed: ParsedArgs, cwd: str, env: dict[str, str]) -> tuple[dict, int]:
+def _run_all_workspaces(parsed: ParsedArgs, cwd: str, env: dict[str, str], aux: _Auxiliary | None) -> tuple[dict, int]:
     """`verify --all-workspaces`（複合ワークスペース仕様 §8、`bitz verify`仕様 §10）。"""
 
     started = time.monotonic_ns() // 1_000_000
@@ -1507,7 +1601,7 @@ def _run_all_workspaces(parsed: ParsedArgs, cwd: str, env: dict[str, str]) -> tu
     stop_diags = pre.diagnostics
     if pre.ok:
         try:
-            return _run_all_workspaces_members(parsed, cwd, env, git, pre, revision, started)
+            return _run_all_workspaces_members(parsed, cwd, env, git, pre, revision, started, aux)
         except multirelate.CatalogStopped as stop:
             stop_diags = stop.diagnostics
 
@@ -1537,6 +1631,7 @@ def _run_all_workspaces_members(
     pre: multiws.PrecheckResult,
     revision: dict | None,
     started: int,
+    aux: _Auxiliary | None,
 ) -> tuple[dict, int]:
     want_report = "--report" in parsed.flags
     cli_timeout = parsed.single.get("--timeout")
@@ -1679,10 +1774,12 @@ def _run_all_workspaces_members(
             )
         )
 
+    if aux is not None:
+        aux.owners.update(ws_root_by_id)
     commands_by_key, status_by_key, blocked_keys, launched_keys, binding_top_diags = _plan_and_run_bindings(
         needs, ws_root_by_id=ws_root_by_id, resolved_commands_for=_resolved_commands_for,
         git=git, env=env, effective_timeout_for=_effective_timeout_for, multi_root_id=pre.root_id,
-        limits=limits,
+        limits=limits, aux=aux if any_targets else None,
     )
     # 起動前に遮断した診断（skip-binding）と、起動した後に検出した診断（タイムアウト・シグナル・起動失敗）は、
     # テスト割当てを所有するワークスペースへ1件だけ置き、最上位へ複製しない（verify.md §6）。

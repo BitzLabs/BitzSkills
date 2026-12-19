@@ -73,6 +73,14 @@ def judge(conformance, fixture_tests):
             errors.append(f"監査{index}: レポートの形式が不正です{stderr_tail(result)}")
             continue
         compared.append(json.dumps(report, ensure_ascii=False, sort_keys=True))
+        writes = report["checks"].get("write_vectors", {})
+        if (
+            writes.get("status") != "Passed"
+            or writes.get("errors") != []
+            or type(writes.get("cases")) is not int
+            or writes["cases"] < 21
+        ):
+            errors.append(f"監査{index}: 書込み操作の試験ベクトル21件以上の合格を確認できません")
         if failed:
             errors.append(f"監査{index}: エラーのある検査があります（{', '.join(failed)}）")
         if pending:
