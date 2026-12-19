@@ -60,7 +60,7 @@ LINE_CODES = {  # 01_共通契約 §6.1 の line の表
     "JOURNAL-ORDER",
     "JOURNAL-CLOSED",
 }
-TOOL_VERSION = "0.11.0"  # 01_共通契約 §3（文書のつながりの版）
+TOOL_VERSION = "0.12.0"  # 01_共通契約 §3（実地の利用で見つけた使いにくさの改良の版）
 CONNECTION_OPERATIONS = ("links", "graph")
 # links と graph で、1件だけで状態を error にする診断（11_links §1 の1と2、§2.1 の1と3。01_共通契約 §4.2 の最後の段落）
 CONNECTION_STOPPING = {"EXT-WORKSPACE-MISSING", "EXT-MULTI-UNSUPPORTED", "EXT-CORE-UNAVAILABLE", "EXT-CORE-INDEX-UNAVAILABLE"}
@@ -244,7 +244,10 @@ def check_pass_result(name: str, args: list[str], result: dict, problems: list[s
     met = "EXT-CORE-CHECK-FAILED" not in codes and all(c.get("result") == "passed" for c in conditions if c.get("blocking") and c.get("kind") != "manual")
     if result.get("ready") != met:
         problems.append(f"{name}: ready が、Core の check と、manual のほかの止める条件の結果から決まる {met} でない（10 §4）")
-    if any(c.get("result") != "unknown" for c in conditions if c.get("kind") == "manual"):
+    if result["status"] == "passed":
+        if any(c.get("result") != "passed" for c in conditions if c.get("kind") == "manual"):
+            problems.append(f"{name}: 記録したのに、manual の条件の結果が passed でない（10 §7。書いた通過の記録で評価し直す）")
+    elif any(c.get("result") != "unknown" for c in conditions if c.get("kind") == "manual"):
         problems.append(f"{name}: manual の条件の結果が unknown でない（10 §4）")
     items = [item for item in result.get("confirmations") or [] if isinstance(item, dict)]
     if [item.get("number") for item in items] != list(range(1, len(items) + 1)):
@@ -330,6 +333,12 @@ def check_write_result(name: str, result: dict, files: object, exit_code: object
         places = [f".spec/extensions/bitz-sdd/{task}/observations/verify-{result.get('commit')}.json" for task in tasks]
         if [record.get("path") for record in records] != places or sorted(places) != paths:
             problems.append(f"{name}: records のパスが、TASK と commit で決まる記録の置き場か、written と合わない（09 §1.1、§3.5）")
+        local = [d.get("path") for d in result.get("diagnostics") or [] if isinstance(d, dict) and d.get("code") == "EXT-RECORD-LOCAL-PATH"]
+        if any(path not in places for path in local):
+            problems.append(f"{name}: EXT-RECORD-LOCAL-PATH のパスが、書いた記録のパスでない（09 §3.5.1）")
+        wanted = "failed" if any(record.get("status") == "failed" for record in records) else "passed_with_warnings" if local else "passed"
+        if status != wanted:
+            problems.append(f"{name}: status が、記録の status と EXT-RECORD-LOCAL-PATH から決まる {wanted} でない（09 §3.5）")
     elif operation == "journal-add" and paths != [f".spec/journal/{result.get('task')}.md"]:
         problems.append(f"{name}: written が task の JOURNAL でない（09 §1.1、§4.5）")
     elif operation == "plan-new":

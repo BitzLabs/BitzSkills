@@ -143,7 +143,8 @@ PASS_RESULT = {
         "id": "P1",
         "title": "段階",
         "tasks": [],
-        "conditions": [{"kind": "check", "blocking": True, "result": "passed"}, {"kind": "manual", "blocking": True, "result": "unknown"}],
+        # 記録したので、manual の条件は書いた通過の記録で評価し直して passed（10 §7）
+        "conditions": [{"kind": "check", "blocking": True, "result": "passed"}, {"kind": "manual", "blocking": True, "result": "passed"}],
     },
     "ready": True,
     "since": {"commit": "{{commit:2}}", "reason": "activated"},
@@ -180,6 +181,10 @@ def changed(value: Any, *path: Any, to: Any) -> Any:
     else:
         target[path[-1]] = copy.deepcopy(to)
     return value
+
+
+# 記録しなかった plan pass の結果の元。manual の条件は unknown のまま（10 §4）
+UNRECORDED_RESULT = changed({**PASS_RESULT, "written": []}, "phase", "conditions", 1, "result", to="unknown")
 
 
 def with_messages(result: dict) -> dict:
@@ -675,6 +680,31 @@ class AuditTest(TemporaryDirectoryCase):
             refused = {"exitCode": 4, "stdout": "empty"}
             self.assertEqual([], self.audit(write_fixture(self.tmp / "refused", manifest, refused, JOURNAL_FILES))[0])
 
+    def test_record_verify_status_and_local_path(self) -> None:
+        """record verify の状態と EXT-RECORD-LOCAL-PATH（09 §3.5、§3.5.1）。"""
+        warning = {"code": "EXT-RECORD-LOCAL-PATH", "severity": "warning", "path": RECORD_PATH, "line": None}
+        warned = changed(changed(RECORD_EXPECTED, "result", "status", to="passed_with_warnings"), "result", "diagnostics", to=[warning])
+        manifest = {**RECORD_MANIFEST, "covers": ["EXT-RECORD-LOCAL-PATH"]}
+
+        def problems(expected: dict) -> list[str]:
+            return self.audit(write_fixture(Path(tempfile.mkdtemp(dir=self.tmp)), manifest, expected, JOURNAL_FILES))[0]
+
+        self.assertEqual([], problems(warned))
+        failed_record = changed(changed(warned, "result", "records", 0, "status", to="failed"), "result", "records", 0, "exitCode", to=1)
+        failed = changed(changed(failed_record, "result", "status", to="failed"), "exitCode", to=1)
+        self.assertEqual([], problems(failed), "failed の記録と警告は両方あってよい")
+        cases = {
+            "警告のパスが書いた記録でない": (changed(warned, "result", "diagnostics", 0, "path", to=".spec/tasks/TASK-001.md"), "EXT-RECORD-LOCAL-PATH のパスが"),
+            "警告があるのに passed": (changed(warned, "result", "status", to="passed"), "から決まる passed_with_warnings でない"),
+            "警告がないのに passed_with_warnings": (changed(warned, "result", "diagnostics", to=[]), "から決まる passed でない"),
+            "failed の記録があるのに passed_with_warnings": (changed(failed, "result", "status", to="passed_with_warnings"), "から決まる failed でない"),
+            "failed の結果に error の診断がある": (changed(failed, "result", "diagnostics", 0, to={**warning, "code": "EXT-VERIFY-UNUSABLE", "severity": "error"}), "スキーマに合わない"),
+        }
+        for name, (expected, wanted) in cases.items():
+            with self.subTest(name):
+                found = problems(expected)
+                self.assertTrue(any(wanted in problem for problem in found), found)
+
     def test_wrong_pass_results(self) -> None:
         """plan pass の期待値（§5 の1と、10_plan_pass §4〜§7）。"""
 
@@ -702,7 +732,7 @@ class AuditTest(TemporaryDirectoryCase):
             "written のパス": (("plan", "path"), ".spec/plans/PLAN-001-b.md", "written が対象の PLAN でない"),
             "reasons を書いた": (("phase", "conditions", 0, "reasons"), [], "reasons を書いている"),
             "条件が failed なのに ready": (("phase", "conditions", 0, "result"), "failed", "ready が、Core の check と"),
-            "manual が passed": (("phase", "conditions", 1, "result"), "passed", "manual の条件の結果が unknown でない"),
+            "記録したのに manual が unknown": (("phase", "conditions", 1, "result"), "unknown", "manual の条件の結果が passed でない"),
             "番号": (("confirmations", 0, "number"), 2, "1からの連番でない"),
             "kind の順": (("confirmations",), items(check, manual), "kind の並びか件数"),
             "check-change が2件": (("confirmations",), items(manual, check, check), "kind の並びか件数"),
@@ -721,7 +751,7 @@ class AuditTest(TemporaryDirectoryCase):
         with self.subTest("形は正しい since の書き誤りは、独立の計算が見つける"):
             (found,) = problems(expected=changed(PASS_EXPECTED, "result", "since", "commit", to="{{commit:1}}"))
             self.assertIn("独立の計算と食い違う", found)
-        failed = {"exitCode": 1, "stdout": "json", "result": {**PASS_RESULT, "status": "failed", "written": []}}
+        failed = {"exitCode": 1, "stdout": "json", "result": {**UNRECORDED_RESULT, "status": "failed"}}
         with self.subTest("書かない理由がない failed は、スキーマに合わない"):
             found = problems(expected=failed)
             self.assertTrue(found and all("スキーマに合わない" in problem for problem in found), found)
@@ -747,11 +777,17 @@ class AuditTest(TemporaryDirectoryCase):
             self.assertTrue(any("スキーマに合わない" in problem for problem in found), found)
         args = PASS_MANIFEST["args"]
         view = {**PASS_MANIFEST, "args": [*args[:4], "--format", "json"]}
-        ready = {"exitCode": 0, "stdout": "json", "result": changed({**PASS_RESULT, "status": "ready", "written": []}, "confirmations", 0, "result", to=None)}
+        ready = {"exitCode": 0, "stdout": "json", "result": changed({**UNRECORDED_RESULT, "status": "ready"}, "confirmations", 0, "result", to=None)}
         self.assertEqual([], problems(view, ready))
         with self.subTest("--by があるのに ready"):
             found = problems(expected=ready)
             self.assertTrue(any("status が下見の ready である" in problem for problem in found), found)
+        with self.subTest("記録していない（下見）のに manual が passed"):
+            found = problems(view, changed(ready, "result", "phase", "conditions", 1, "result", to="passed"))
+            self.assertTrue(any("manual の条件の結果が unknown でない" in problem for problem in found), found)
+        with self.subTest("書いていない failed なのに manual が passed"):
+            found = problems(expected=changed(changed(failed, "result", "diagnostics", to=[INVALID]), "result", "phase", "conditions", 1, "result", to="passed"))
+            self.assertTrue(any("manual の条件の結果が unknown でない" in problem for problem in found), found)
         with self.subTest("下見なのに failed で、result がある"):
             found = problems(view, changed(failed, "result", "diagnostics", to=[INVALID]))
             self.assertTrue(any("下見の status が" in problem for problem in found) and any("確認を受け付けていない" in problem for problem in found), found)
@@ -1491,6 +1527,10 @@ MUTATIONS = [
     ("10 §6", "下見でも EXT-CONFIRM-MISSING を出す", 'missing = recording and not invalid and any(', 'missing = not invalid and any(', "PLAN-PASS-VIEW-002"),
     ("10 §6", "EXT-CONFIRM-INVALID と EXT-CONFIRM-MISSING を両方出す", 'missing = recording and not invalid and any(', 'missing = recording and any(', "EXT-CONFIRM-MISSING-004"),
     ("10 §6", "ready が偽なら EXT-CONFIRM-MISSING を出さない", 'missing = recording and not invalid and any(', 'missing = ready and recording and not invalid and any(', "EXT-CONFIRM-MISSING-002"),
+    ("10 §7", "記録しても manual の条件を評価し直さない", '        if status == "passed":\n            # 記録したなら', '        if False:\n            # 記録したなら', "PLAN-PASS-RECORD-002"),
+    ("10 §7", "下見でも manual の条件を評価し直す", '        if status == "passed":\n            # 記録したなら', '        if status in ("passed", "ready"):\n            # 記録したなら', "PLAN-PASS-VIEW-002"),
+    ("10 §7", "確認が足りず書かなくても、受け付けた確認で評価し直す", '        if status == "passed":\n            # 記録したなら', '        if recording and not invalid:\n            # 記録したなら', "EXT-CONFIRM-MISSING-002"),
+    ("10 §7", "ready が偽で書かなくても、確認がそろえば評価し直す", '        if status == "passed":\n            # 記録したなら', '        if recording and complete:\n            # 記録したなら', "PLAN-PASS-RECORD-005"),
     ("10 §7", "ready_with_conditions でないレビューの条件も並べる", 'if review and review["decision"] == "ready_with_conditions" for item', "if review for item", "PLAN-PASS-REVIEW-001"),
     ("10 §7", "検査の変更がなくても changeCommands を返す", '        if not paths:\n            return []\n        span', '        span', "PLAN-PASS-VIEW-002"),
     ("10 §7", "log で X 自身を見ない", 'span = [self.head, "--not", f"{self.activated}^@"] if self.from_activated else', 'span = [f"{self.activated}..{self.head}"] if self.from_activated else', "PLAN-PASS-COMMAND-001"),

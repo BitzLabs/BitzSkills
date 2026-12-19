@@ -1,6 +1,6 @@
 # bitz-sdd の受入れの fixture
 
-`bitz-sdd` の受入れの fixture である。第1段（note の検査）、第2段（JOURNAL と spike、放置した TASK の報告）、第3段（MS と PLAN の静的な検査、TASK のリスクの帯、report --overdue）、第4段（PLAN の通過の条件の評価、記録の古さ、検査の保護）、第5段の前半（書くコマンドの `record verify`、`journal add`、`plan new`）と後半（段階の通過の記録の `plan pass` と `record verify --plan`）を含み、その後の使いにくさの改良（止まった理由、足りない確認、変更を見るコマンド、`record verify --plan --all-phases`）と、文書のつながり（`links`、`graph`、切れたリンクの正しいパスの提示）までの規範（0.11.0）に期待値を合わせている。形と道具の契約は
+`bitz-sdd` の受入れの fixture である。第1段（note の検査）、第2段（JOURNAL と spike、放置した TASK の報告）、第3段（MS と PLAN の静的な検査、TASK のリスクの帯、report --overdue）、第4段（PLAN の通過の条件の評価、記録の古さ、検査の保護）、第5段の前半（書くコマンドの `record verify`、`journal add`、`plan new`）と後半（段階の通過の記録の `plan pass` と `record verify --plan`）を含み、その後の使いにくさの改良（止まった理由、足りない確認、変更を見るコマンド、`record verify --plan --all-phases`）と、文書のつながり（`links`、`graph`、切れたリンクの正しいパスの提示）、実地の利用で見つけた使いにくさの改良（記録した後の `manual` の評価し直し、記録の中の手元の絶対パスの警告 `EXT-RECORD-LOCAL-PATH`）までの規範（0.12.0）に期待値を合わせている。形と道具の契約は
 [`plugins/bitz-sdd/spec/03_fixtureの形式.md`](../../../plugins/bitz-sdd/spec/03_fixtureの形式.md) による。
 期待値は、規範（`plugins/bitz-sdd/spec/01_共通契約.md`、`02_note.md`、`04_journal.md`、`05_spike.md`、`06_ms.md`、`07_plan.md`、`08_plan_status.md`、`09_write_commands.md`、`10_plan_pass.md`、`11_links.md`）と `plugins/bitz-sdd/schemas/` だけを根拠に決め、実装を読んで合わせていない。
 
@@ -26,7 +26,7 @@
 - `HOME` を一時ディレクトリに変えても uv のキャッシュと Python を使い直せるよう、`UV_CACHE_DIR` と `UV_PYTHON_INSTALL_DIR` が未設定なら、`uv cache dir` と `uv python dir` の値を渡す（03 §3 の4）。
 - 段のコミットのメッセージは、段の配列の1始まりの番号で `step <番号>` とする（03 §3 の3）。`report --stale` の期待値の `lastCommit` は、この道具で段を行った作業ツリーで
   `git log -1 -- <パス>` が返すコミットの ID であり、作者と記録者と日時とメッセージを固定しているので、どの環境でも同じになる。
-- `validate_fixtures.py` は、03 §5 の1〜6に加えて、期待値が 01 §6.1 と §6.2（重大度、状態、並びとまとめ、行番号、終了コード）、02 §11 と 04 §8（items の並び、note と TASK のそれぞれの閾値、noteDays と taskDays）、06 §7（report --overdue の並び、passed の診断が空）、08 §1、§4、§4.1 と §8（状態、今の段階、passable、null の範囲、並び、`nextTasksReason` と `otherTasks` の対応、error の形）、09 §1.1、§1.4、§3.5、§4.5、§5.4（書いたファイルの置き場と、`written`、`records`、`task`、`plan` の対応）、10 §4〜§7（`ready` と状態、確認の項目の番号と並び、受け付けない確認の result、足りない確認の診断、`changeCommands` のパス）、11 §1、§4〜§6（`links` と `graph` の状態と診断と終了コード、出入りの配列の並び、自分の ID の扱い、図の節点の並びと距離と辺、`root`、`nodes`、`edges` から決まる `mermaid`、`suggestions` の target の重複と `./`）、01 §3 の版（0.11.0）と食い違わないことも確かめる。
+- `validate_fixtures.py` は、03 §5 の1〜6に加えて、期待値が 01 §6.1 と §6.2（重大度、状態、並びとまとめ、行番号、終了コード）、02 §11 と 04 §8（items の並び、note と TASK のそれぞれの閾値、noteDays と taskDays）、06 §7（report --overdue の並び、passed の診断が空）、08 §1、§4、§4.1 と §8（状態、今の段階、passable、null の範囲、並び、`nextTasksReason` と `otherTasks` の対応、error の形）、09 §1.1、§1.4、§3.5、§3.5.1、§4.5、§5.4（書いたファイルの置き場と、`written`、`records`、`task`、`plan` の対応、`record verify` の状態と `EXT-RECORD-LOCAL-PATH` のパス）、10 §4〜§7（`ready` と状態、`manual` の条件の結果（記録したら `passed`、ほかは `unknown`）、確認の項目の番号と並び、受け付けない確認の result、足りない確認の診断、`changeCommands` のパス）、11 §1、§4〜§6（`links` と `graph` の状態と診断と終了コード、出入りの配列の並び、自分の ID の扱い、図の節点の並びと距離と辺、`root`、`nodes`、`edges` から決まる `mermaid`、`suggestions` の target の重複と `./`）、01 §3 の版（0.12.0）と食い違わないことも確かめる。
   `expected.json` の `text`（03 §4）は、`graph` の text の形の fixture だけに書け、mermaid の文字列の形（`graph LR`、節点、辺、`style` の行と最後の LF）であることを確かめる。`graph` の text の形の error は標準出力へ何も書かない（11 §5）ので、`stdout: "empty"` で終了コード3を認め、そのときは `stderr: "nonempty"` を求める（03 §5 の5 の例外）。
   `EXT-CORE-INDEX-UNAVAILABLE` と `EXT-INPUT-CHANGED` は fixture で作れない（fixture の Core は索引を持ち、CLI の実行の途中に Core の文書を変えられない）ので、陽性の例を求めず、陰性の例だけを求める（03 §5 の3 の例外。実装の単体試験で確かめる）。
   `result` のスキーマの検証では、比べない `message` に空の文字列を、`plan status` と `plan pass` の `reasons` に空の配列を補う（スキーマはどちらも必須とするため。03 §5 の1）。
@@ -330,6 +330,13 @@
 | `EXT-PLAN-UNAVAILABLE-008` | plan pass の PLAN が値を使えなければ、段階の ID によらず、そのファイルの EXT-PLAN-UNAVAILABLE を PLAN-SCHEMA と合わせて返す | `EXT-PLAN-UNAVAILABLE`、`PLAN-SCHEMA` | 10 §2 の4と5の順 |
 | `EXT-PLAN-UNAVAILABLE-009` | record verify --plan の PLAN ファイルがなければ、パスが null の EXT-PLAN-UNAVAILABLE だけを返し（lint の診断を含めない）、作業ツリーの変更より先に止まる | `EXT-PLAN-UNAVAILABLE` | 10 §9 の1 |
 | `EXT-PLAN-UNAVAILABLE-010` | record verify --plan の ID の PLAN ファイルが2つあれば、それぞれのファイルの EXT-PLAN-UNAVAILABLE だけを返す（EXT-ID-DUPLICATE は含めない） | `EXT-PLAN-UNAVAILABLE` | 10 §9 の1、08 §1 の3 |
+| `EXT-RECORD-LOCAL-PATH-001` | 試験がワークスペースのルートの絶対パスを標準出力へ書けば、記録を書き、その記録の EXT-RECORD-LOCAL-PATH（warning）を返して、結果は passed_with_warnings、終了コードは0になる | `EXT-RECORD-LOCAL-PATH` | 09 §3.5.1 の1（ワークスペースのルート）、§3.5（結果の status）、§1.4、03 §4.1 |
+| `EXT-RECORD-LOCAL-PATH-002` | 試験が環境変数 HOME の絶対パスを標準エラー出力へ書けば、記録を書き、その記録の EXT-RECORD-LOCAL-PATH（warning）を返して、結果は passed_with_warnings になる | `EXT-RECORD-LOCAL-PATH` | 09 §3.5.1 の2（HOME）、03 §3 の4（HOME は一時ディレクトリの中） |
+| `EXT-RECORD-LOCAL-PATH-003` | 試験が失敗し、ワークスペースのルートの絶対パスを書けば、失敗の記録を書き、結果は failed、終了コードは1で、EXT-RECORD-LOCAL-PATH（warning）も返す | `EXT-RECORD-LOCAL-PATH` | 09 §3.5.1、§3.5（failed が先）、write-result.schema.json の recordVerify |
+| `EXT-RECORD-LOCAL-PATH-004` | EXT-RECORD-LOCAL-PATH は手元のパスが入った記録ごとに1件で、1つの記録に何回、何種類入っても1件とし、ルートの後に文字が続くパスも部分文字列として当たる。入らない記録には返さない | `EXT-RECORD-LOCAL-PATH` | 09 §3.5.1（記録ごとに1件、部分文字列）、01 §6.1（並び） |
+| `EXT-RECORD-LOCAL-PATH-005` | リポジトリの下位のワークスペースで、試験がリポジトリのルート（ワークスペースのルートの親）の絶対パスと、ルートの最後の1文字を除いた文字列を書いても、ワークスペースのルートも HOME も含まないので EXT-RECORD-LOCAL-PATH にならず、passed になる | `EXT-RECORD-LOCAL-PATH` | 09 §3.5.1 の1（ルートの絶対パスを部分文字列として含む場合だけ） |
+| `EXT-RECORD-LOCAL-PATH-006` | 試験がワークスペースのルートの絶対パスを書いても、新しいファイルを作って結果を使えなければ、記録を書かないので、EXT-VERIFY-UNUSABLE だけを返し、EXT-RECORD-LOCAL-PATH にならない | `EXT-RECORD-LOCAL-PATH`、`EXT-VERIFY-UNUSABLE` | 09 §3.1 の7（書いた記録を調べる）、§3.4 の7、§1.4（error の手順の診断だけ） |
+| `EXT-RECORD-LOCAL-PATH-007` | record verify --plan で選んだ TASK の記録に、ワークスペースのルートの絶対パスが入れば、その記録の EXT-RECORD-LOCAL-PATH を返し、入らない記録には返さず、結果は passed_with_warnings になる | `EXT-RECORD-LOCAL-PATH` | 09 §3.5.1、10 §9 |
 | `EXT-RELATED-MISSING-001` | related の参照先の note か Core の文書がなければ、note ごとに1件の EXT-RELATED-MISSING（warning）になる | `EXT-RELATED-MISSING` | 02 §8.3、01 §6.1（まとめ）、§6.2 |
 | `EXT-RELATED-MISSING-002` | related の参照先が、読めない note ファイル、ADR、TASK、REQ、TECH として存在すれば、EXT-RELATED-MISSING にならない | `EXT-RELATED-MISSING`、`EXT-YAML-INVALID` | 02 §2（ファイル名で存在を数える）、§3、§8.3、01 §4.3 |
 | `EXT-RELATED-MISSING-003` | MS と PLAN の related の参照先（note、MS、PLAN、Core の文書）がなければ、文書ごとに1件の EXT-RELATED-MISSING（warning）になる | `EXT-RELATED-MISSING` | 06 §5、07 §7 |
@@ -681,7 +688,7 @@
 | `PLAN-PASS-ORDER-001` | 通過の記録を持つ段階より前に通過の記録のない段階があれば PLAN-PASS-ORDER になる | `PLAN-PASS-ORDER` | 07 §7 |
 | `PLAN-PASS-ORDER-002` | 前から順に通過した段階と、通過の記録のない段階だけの PLAN は PLAN-PASS-ORDER にならない | `PLAN-PASS-ORDER` | 07 §7 |
 | `PLAN-PASS-RECORD-001` | 確認の項目が0件でも、--by と --commit を渡せば、段階のマッピングの終わりに commit、at、by だけの passed を足し、ほかのバイトと PLAN の status を変えない（最後の段階） | `EXT-PASS-REFUSED`、`EXT-CONFIRM-INVALID`、`EXT-WRITE-REFUSED` | 10 §6、§8 |
-| `PLAN-PASS-RECORD-002` | manual の確認は、--confirm の順によらず番号の順に passed.manual へ書き、重複する文は1件にする。記録した後の結果でも manual の条件は unknown とする | `EXT-CONFIRM-INVALID`、`EXT-CONFIRM-MISSING` | 10 §6〜§8（manual） |
+| `PLAN-PASS-RECORD-002` | manual の確認は、--confirm の順によらず番号の順に passed.manual へ書き、重複する文は1件にする。記録した後の結果では、manual の条件を、書いた通過の記録で評価し直して passed とする | `EXT-CONFIRM-INVALID`、`EXT-CONFIRM-MISSING` | 10 §6〜§8（manual）、§7（記録した後の manual の評価し直し） |
 | `PLAN-PASS-RECORD-003` | --confirm のない番号があれば、EXT-CONFIRM-MISSING の failed になり、受け付けた文と、足りない項目の null を示して、書かない | `EXT-CONFIRM-INVALID`、`EXT-CONFIRM-MISSING` | 10 §6 の3 |
 | `PLAN-PASS-RECORD-004` | --confirm を1つも渡さなければ、ready が真でも、すべての項目の result が null の、EXT-CONFIRM-MISSING の failed になる | `EXT-CONFIRM-MISSING` | 10 §6 の3 |
 | `PLAN-PASS-RECORD-005` | すべての項目を確認しても、done でない TASK があって ready が偽なら、受け付けた文を示して failed になり、EXT-CONFIRM-MISSING は出さず、書かない | `EXT-CONFIRM-MISSING` | 10 §6（ready が真で、1〜3に当たらなければ書く） |
@@ -948,6 +955,11 @@
 | `TEXT-018` | --format を省いた links は text の形で、空でない標準出力を書き、終了コード0になる | — | 11 §4（text の形）、01 §3 |
 | `TEXT-019` | failed の graph の text の形も mermaid の文字列だけを標準出力へ書き、診断を標準エラー出力へ書き、終了コード1になる | — | 11 §5（text の形、診断は標準エラー出力）、§1 の4 |
 | `TEXT-020` | graph の text の形は、置き換えた題を含む mermaid の文字列と等しい | — | 11 §5（text の形、置き換え） |
+| `TEXT-021` | active の PLAN のすべての段階に通過の記録があるときの plan status も、--format を省けば text の形で、終了コード0になる | — | 01 §3、08 §8.1.2 |
+| `TEXT-022` | active の PLAN のすべての段階に通過の記録があるとき（all-phases-passed）の plan next も、--format を省けば text の形で、終了コード0になる | — | 01 §3、08 §8.2（all-phases-passed） |
+| `TEXT-023` | すべての段階に通過の記録がある active の PLAN に、古い verify の記録による PLAN-REGRESSION があるときの plan status も、--format を省けば text の形で、終了コード0になる | — | 01 §3、08 §7（PLAN-REGRESSION の message）、§8.1.2 |
+| `TEXT-024` | すべての段階に通過の記録がある active の PLAN に、PLAN-REGRESSION があるときの plan next も、--format を省けば text の形で、終了コード0になる | — | 01 §3、08 §8.2、§8.1.2 |
+| `TEXT-025` | record verify の記録に手元のパスが入っても、--format を省けば text の形で、記録を書き、passed_with_warnings なので終了コード0になる | — | 01 §3、09 §3.5.1、§1.4 |
 | `VERSION-001` | --version は版を標準出力へ書き、終了コード0になる | — | 01 §3（--version） |
 | `WORKSPACE-001` | --workspace の相対パスのワークスペースを検査し、パスはそのワークスペースのルートからの相対で返す | `NOTE-SECTIONS` | 01 §2 の1と2、結果のパス |
 | `WORKSPACE-002` | ワークスペースの下のディレクトリから起動しても、親の方向へ .spec/bitz.yaml を探し、パスはワークスペースのルートからの相対で返す | `NOTE-SECTIONS` | 01 §2 の1と2 |

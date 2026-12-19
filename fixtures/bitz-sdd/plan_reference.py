@@ -1029,8 +1029,15 @@ class Passage:
                     item["result"] = answers.get(str(item["number"]), "").strip() or None
         missing = recording and not invalid and any(item["result"] is None for item in items)
         complete = not invalid and all(item["result"] is not None for item in items)
+        status = "ready" if ready and not recording else "passed" if ready and recording and complete else "failed"
+        if status == "passed":
+            # 記録したなら、manual の条件は、書いた通過の記録で評価し直す（10 §7）。ほかの条件は §4 の評価のまま。
+            written = {**self.phase, "passed": {"manual": [{"condition": item["condition"], "result": item["result"]} for item in items if item["kind"] == "manual"]}}
+            for item, entry in zip(self.phase["exit"], evaluated["conditions"], strict=True):
+                if "manual" in item:
+                    entry["result"] = self.evaluation.condition(self.plan_id, self.plan, written, item)
         return {
-            "status": "ready" if ready and not recording else "passed" if ready and recording and complete else "failed",
+            "status": status,
             "commit": self.head,
             "phase": {key: evaluated[key] for key in ("id", "title", "tasks", "conditions")},
             "ready": ready,

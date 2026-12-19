@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-RECORD-LOCAL-PATH-005",
+  "description": "リポジトリの下位のワークスペースで、試験がリポジトリのルート（ワークスペースのルートの親）の絶対パスと、ルートの最後の1文字を除いた文字列を書いても、ワークスペースのルートも HOME も含まないので EXT-RECORD-LOCAL-PATH にならず、passed になる",
+  "covers": [
+    "EXT-RECORD-LOCAL-PATH"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": "proj",
+  "args": [
+    "record",
+    "verify",
+    "TASK-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

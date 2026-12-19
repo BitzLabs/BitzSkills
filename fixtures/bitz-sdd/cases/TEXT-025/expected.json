@@ -1,0 +1,45 @@
+{
+  "exitCode": 0,
+  "stdout": "text",
+  "files": [
+    {
+      "path": ".spec/extensions/bitz-sdd/TASK-001/observations/verify-{{commit:1}}.json",
+      "change": "created",
+      "record": {
+        "status": "passed",
+        "exitCode": 0,
+        "subjectCommit": "{{commit:1}}",
+        "argv": [
+          "bitz",
+          "verify",
+          "TASK-001",
+          "--format",
+          "json"
+        ],
+        "rawResult": {
+          "operation": "verify",
+          "status": "passed",
+          "revision": {
+            "commit": "{{commit:1}}",
+            "dirty": false
+          },
+          "targetResults": [
+            {
+              "target": "TASK-001",
+              "status": "passed"
+            }
+          ],
+          "commands": [
+            {
+              "tests": [
+                "tests/root.sh"
+              ],
+              "status": "passed",
+              "exitCode": 0
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

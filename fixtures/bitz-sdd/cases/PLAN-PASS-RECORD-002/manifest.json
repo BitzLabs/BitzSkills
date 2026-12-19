@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
   "id": "PLAN-PASS-RECORD-002",
-  "description": "manual の確認は、--confirm の順によらず番号の順に passed.manual へ書き、重複する文は1件にする。記録した後の結果でも manual の条件は unknown とする",
+  "description": "manual の確認は、--confirm の順によらず番号の順に passed.manual へ書き、重複する文は1件にする。記録した後の結果では、manual の条件を、書いた通過の記録で評価し直して passed とする",
   "covers": [
     "EXT-CONFIRM-INVALID",
     "EXT-CONFIRM-MISSING"

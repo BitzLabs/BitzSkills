@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-RECORD-LOCAL-PATH-004",
+  "description": "EXT-RECORD-LOCAL-PATH は手元のパスが入った記録ごとに1件で、1つの記録に何回、何種類入っても1件とし、ルートの後に文字が続くパスも部分文字列として当たる。入らない記録には返さない",
+  "covers": [
+    "EXT-RECORD-LOCAL-PATH"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "record",
+    "verify",
+    "TASK-003",
+    "TASK-001",
+    "TASK-002",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}
