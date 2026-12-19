@@ -6,6 +6,7 @@ import hashlib
 import importlib.util
 import json
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -26,6 +27,7 @@ SPEC.loader.exec_module(certify_gate_c)
 
 COMMIT = "a" * 40
 IDS = step_ids(5)
+COUNTS = {"write": 21, "verify_aux": 40, "index": 47}
 EMPTY = hashlib.sha256(b"").hexdigest()
 REFERENCE_MANIFEST = {
     "schemaVersion": "1.0",
@@ -99,6 +101,11 @@ def evidence(role: str) -> dict:
             **host,
         },
         "conformance": {"exitCode": 0, "report": report, "stderrSha256": EMPTY},
+        "cliSuites": {
+            "write": {"exitCode": 0, "report": {"status": "Passed", "count": 21, "failures": {}}},
+            "verify_aux": {"exitCode": 0, "report": {"status": "Passed", "cases": 40, "errors": []}},
+            "index": {"exitCode": 0, "report": {"status": "Passed", "cases": 47, "errors": []}},
+        },
         "unit": {"exitCode": 0, "testsRun": 552,
                  "stdoutSha256": EMPTY, "stderrSha256": EMPTY},
         "errors": [],
@@ -155,7 +162,7 @@ def priority_closure_evidence() -> dict:
 
 def collected(rows=None):
     return gate_c.collect(rows or [evidence("minimum"), evidence("reference")],
-                          commit=COMMIT, fixture_ids=IDS,
+                          commit=COMMIT, fixture_ids=IDS, cli_counts=COUNTS,
                           reference_manifest=REFERENCE_MANIFEST,
                           performance_evidence=performance_evidence(),
                           priority_closure_evidence=priority_closure_evidence())
@@ -175,13 +182,148 @@ class CollectionTests(unittest.TestCase):
         self.assertEqual(result["priorityClosure"]["findingCount"], 11)
         self.assertEqual(set(result["environments"]), {"minimum", "reference"})
         self.assertEqual(result["performance"]["baselines"][0]["cases"], 7)
+        for environment in result["environments"].values():
+            self.assertEqual(environment["cliSuiteCounts"], COUNTS)
+
+    def test_target_definitions_include_additional_write_cases(self):
+        self.assertEqual(certify_gate_c.load_definitions(ROOT), {"fixtureIds": IDS, "cliCounts": COUNTS})
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            with self.assertRaises(RuntimeError):
+                certify_gate_c.load_definitions(root)
+            core = root / "fixtures/core"
+            for suite in (*COUNTS, "conformance"):
+                (core / suite).mkdir(parents=True)
+            for suite in COUNTS:
+                (core / suite / "vectors.json").write_text('[{"id":"one"}]', encoding="utf-8")
+            (core / "conformance/selection.py").write_text(
+                'def step_ids(step): return ["target"]', encoding="utf-8")
+            (core / "write/additional.py").write_text(
+                'def cases(): return range(2)\ndef validate(): return []', encoding="utf-8")
+            self.assertEqual(certify_gate_c.load_definitions(root),
+                             {"fixtureIds": ["target"], "cliCounts": {"write": 3, "verify_aux": 1, "index": 1}})
+            (core / "index/vectors.json").write_text("[]", encoding="utf-8")
+            with self.assertRaises(RuntimeError):
+                certify_gate_c.load_definitions(root)
+
+    def test_each_role_requires_all_cli_suites(self):
+        for role in gate_c.ROLES:
+            rows = [evidence("minimum"), evidence("reference")]
+            row = rows[gate_c.ROLES.index(role)]
+            suites = row.pop("cliSuites")
+            with self.assertRaises(ValueError):
+                collected(rows)
+            for suite in COUNTS:
+                row["cliSuites"] = {key: value for key, value in suites.items() if key != suite}
+                with self.assertRaises(ValueError):
+                    collected(rows)
+                row["cliSuites"][suite] = suites["verify_aux" if suite != "verify_aux" else "index"]
+                with self.assertRaises(ValueError):
+                    collected(rows)
+
+    def test_cli_result_types_and_failures(self):
+        suites = evidence("minimum")["cliSuites"]
+        for suite, count in COUNTS.items():
+            valid = suites[suite]
+            key, failures = ("count", "failures") if suite == "write" else ("cases", "errors")
+            for bad in (None, [], {}, {"exitCode": 0}, {"report": valid["report"]},
+                        {**valid, "error": "failure"}, {**valid, "report": []},
+                        *({**valid, "exitCode": code} for code in (1, False, 0.0, "0", None))):
+                with self.subTest(suite=suite, bad=bad), self.assertRaises(ValueError):
+                    gate_c.validate_cli_suites({**suites, suite: bad}, COUNTS)
+            for field, values in (("status", ("Failed", True)), (key, (count - 1, count + 1, float(count),
+                                                                        True, str(count), 0)),
+                                  (failures, (["error"], {"case": "error"}, [] if suite == "write" else {}))):
+                for value in (*values, None):
+                    report = valid["report"].copy()
+                    if value is None:
+                        del report[field]
+                    else:
+                        report[field] = value
+                    with self.subTest(suite=suite, field=field, value=value), self.assertRaises(ValueError):
+                        gate_c.validate_cli_suites({**suites, suite: {**valid, "report": report}}, COUNTS)
+
+    def test_integer_fields_reject_booleans_and_floats_in_both_roles(self):
+        for path, values in (
+            (("schemaVersion",), (True, 1.0)),
+            (("environment", "logicalCores"), (True, 24.0)),
+            (("environment", "ramBytes"), (True, 16_106_127_360.0)),
+            (("conformance", "exitCode"), (False, 0.0)),
+            (("conformance", "report", "counts", "passed"), (True, float(len(IDS)))),
+            (("conformance", "report", "counts", "failed"), (False, 0.0)),
+            (("conformance", "report", "counts", "error"), (False, 0.0)),
+            (("unit", "exitCode"), (False, 0.0)),
+            (("unit", "testsRun"), (True, 552.0)),
+        ):
+            for value in values:
+                rows = [evidence("minimum"), evidence("reference")]
+                # 両環境を同じ値にして、件数やハッシュの環境間比較では検出できないようにする。
+                for row in rows:
+                    target = row
+                    for key in path[:-1]:
+                        target = target[key]
+                    target[path[-1]] = value
+                with self.subTest(path=path, value=value), self.assertRaises(ValueError):
+                    collected(rows)
+
+    def test_audit_integer_fields_reject_booleans_and_floats(self):
+        for row, validate, kwargs, fields in (
+            (performance_evidence(), gate_c.validate_performance_evidence,
+             {"reference_manifest": REFERENCE_MANIFEST}, (
+                 (("report", "schemas"), (True, 8.0)),
+                 (("report", "inputs"), (True, 12.0)),
+                 (("report", "generationRunsPerDataset"), (True, 2.0)),
+                 (("report", "shapeRejectionChecks"), (True, 2.0)),
+                 (("report", "baselines", 0, "cases"), (True, 7.0)),
+             )),
+            (priority_closure_evidence(), gate_c.validate_priority_closure_evidence,
+             {"fixture_ids": IDS}, ((("report", "fixtureCount"), (True, float(len(IDS)))),)),
+        ):
+            for path, values in ((("schemaVersion",), (True, 1.0)),
+                                 (("exitCode",), (False, 0.0)), *fields):
+                for value in values:
+                    bad = copy.deepcopy(row)
+                    target = bad
+                    for key in path[:-1]:
+                        target = target[key]
+                    target[path[-1]] = value
+                    encoded = (json.dumps(bad["report"], ensure_ascii=False,
+                                          sort_keys=True, indent=2) + "\n").encode()
+                    bad["stdoutSha256"] = hashlib.sha256(encoded).hexdigest()
+                    with self.subTest(audit=validate.__name__, path=path, value=value):
+                        with self.assertRaises(ValueError):
+                            validate(bad, commit=COMMIT, **kwargs)
+
+    def test_both_roles_run_cli_suites_in_checkout(self):
+        for role in gate_c.ROLES:
+            row = evidence(role)
+            suites = row["cliSuites"]
+            for failed in (False, True):
+                if failed:
+                    suites["index"]["exitCode"] = 1
+                with (mock.patch.object(certify_gate_c, "git", return_value=subprocess.CompletedProcess(
+                          [], 0, stdout=COMMIT)),
+                      mock.patch.object(certify_gate_c, "clean", return_value=True),
+                      mock.patch.object(certify_gate_c, "checkout") as checkout,
+                      mock.patch.object(certify_gate_c.shutil, "which", return_value="uv"),
+                      mock.patch.object(certify_gate_c, "python_environment", return_value=row["environment"]),
+                      mock.patch.object(certify_gate_c, "observed_host_environment", return_value={}),
+                      mock.patch.object(certify_gate_c, "load_reference_manifest", return_value=REFERENCE_MANIFEST),
+                      mock.patch.object(certify_gate_c, "load_definitions", return_value={"cliCounts": COUNTS}),
+                      mock.patch.object(certify_gate_c, "run_cli_suites", return_value=tuple(suites.values())) as run,
+                      mock.patch.object(certify_gate_c, "run_command", return_value={
+                          "exitCode": 0, "stdout": b"{}", "stderr": b"Ran 1 test in 1s"})):
+                    result, errors = certify_gate_c.run_evidence(role, row["environmentId"], "3.12")
+                self.assertEqual(bool(errors), failed, errors)
+                self.assertEqual(result["cliSuites"], suites)
+                run.assert_called_once_with("uv", checkout.call_args.args[1], 900, python_spec="3.12")
 
     def test_forged_performance_success_is_rejected(self):
         def assert_rejected(performance):
             with self.assertRaises(ValueError):
                 gate_c.collect(
                     [evidence("minimum"), evidence("reference")],
-                    commit=COMMIT, fixture_ids=IDS,
+                    commit=COMMIT, fixture_ids=IDS, cli_counts=COUNTS,
                     reference_manifest=REFERENCE_MANIFEST,
                     performance_evidence=performance,
                     priority_closure_evidence=priority_closure_evidence(),
@@ -240,7 +382,7 @@ class CollectionTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 gate_c.collect(
                     [evidence("minimum"), evidence("reference")],
-                    commit=COMMIT, fixture_ids=IDS,
+                    commit=COMMIT, fixture_ids=IDS, cli_counts=COUNTS,
                     reference_manifest=REFERENCE_MANIFEST,
                     performance_evidence=performance_evidence(),
                     priority_closure_evidence=closure,
@@ -415,8 +557,9 @@ class CollectionTests(unittest.TestCase):
                 path.write_text(json.dumps(evidence(role)), encoding="utf-8")
                 inputs.extend(["--input", str(path)])
             output = root / "result.json"
-            with (mock.patch.object(certify_gate_c, "load_reference_manifest_at",
-                                    return_value=REFERENCE_MANIFEST),
+            with (mock.patch.object(certify_gate_c, "load_target",
+                                    return_value=(REFERENCE_MANIFEST, {"fixtureIds": IDS,
+                                                                      "cliCounts": COUNTS})) as target,
                   mock.patch.object(certify_gate_c, "run_performance_evidence",
                                     return_value=(performance, [])) as performance_audit,
                   mock.patch.object(certify_gate_c, "run_priority_closure_evidence",
@@ -425,12 +568,35 @@ class CollectionTests(unittest.TestCase):
                     "collect", *inputs, "--commit", COMMIT, "--output", str(output),
                 ])
             self.assertEqual(code, 0)
+            target.assert_called_once_with(COMMIT)
             performance_audit.assert_called_once_with(COMMIT)
             closure_audit.assert_called_once_with(COMMIT)
             result = json.loads(output.read_text(encoding="utf-8"))
             self.assertEqual(result["gateCPerformance"], "Passed")
             self.assertEqual(result["gateCPriorityClosure"], "Passed")
             self.assertEqual(result["pending"], [])
+
+    def test_collect_rejects_matching_but_incomplete_results_and_duplicate_keys(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            paths = [root / f"{role}.json" for role in gate_c.ROLES]
+            for role, path in zip(gate_c.ROLES, paths, strict=True):
+                path.write_text(json.dumps(evidence(role)), encoding="utf-8")
+            output = root / "result.json"
+            argv = ["collect", "--input", str(paths[0]), "--input", str(paths[1]),
+                    "--commit", COMMIT, "--output", str(output)]
+            definitions = {"fixtureIds": IDS, "cliCounts": {**COUNTS, "index": 48}}
+            with (mock.patch.object(certify_gate_c, "load_target", return_value=(REFERENCE_MANIFEST, definitions)),
+                  mock.patch.object(certify_gate_c, "run_performance_evidence", return_value=(performance_evidence(), [])),
+                  mock.patch.object(certify_gate_c, "run_priority_closure_evidence",
+                                    return_value=(priority_closure_evidence(), []))):
+                self.assertEqual(certify_gate_c.main(argv), 1)
+                self.assertIn("48件", json.loads(output.read_text(encoding="utf-8"))["errors"][0])
+                definitions["cliCounts"] = COUNTS
+                paths[0].write_text(json.dumps(evidence("minimum")).replace(
+                    '"count": 21', '"count": 0, "count": 21'), encoding="utf-8")
+                self.assertEqual(certify_gate_c.main(argv), 1)
+                self.assertIn("重複", json.loads(output.read_text(encoding="utf-8"))["errors"][0])
 
     def test_unit_count_parser_accepts_unittest_summary_only(self):
         self.assertEqual(certify_gate_c.unit_test_count(

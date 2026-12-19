@@ -105,6 +105,22 @@ Gate A では基盤の単体試験で入力・期待値を監査する。Gate B 
 予約候補3か所は実ディレクトリ・同名ファイル・リンク・類似名を区別し、許可外の変更を見逃さない。
 索引は単独・複合の所有者、参照、状態、原文、拡張値、テスト対応、空と失敗の区別、無変更を照合する。
 
+### 1.6 Core 1.1.0 の Gate C
+
+[ADR-105](../../02.設計書/10_決定記録/ADR-105_Core-1.1の採用範囲と公開前の受入条件を定める.md) に従い、
+下限・基準の各環境で公開対象コミットから導入した CLI に対して、従来の試験に加えて次の3群を実行する。
+各環境の証拠の `cliSuites` に群ごとの `exitCode` と `report` を保存する。
+
+| 群 | 対象コミットでの件数の求め方 | 全件合格時の結果 |
+|---|---|---|
+| `write` | `fixtures/core/write/vectors.json` の要素数と `additional.cases()` の件数の和 | `count` が一致し `failures` が空のオブジェクト |
+| `verify_aux` | `fixtures/core/verify_aux/vectors.json` の要素数 | `cases` が一致し `errors` が空の配列 |
+| `index` | `fixtures/core/index/vectors.json` の要素数 | `cases` が一致し `errors` が空の配列 |
+
+集約時は対象コミットの試験定義を使い、両環境の全群で終了コードが整数の0、`report.status` が `Passed`、
+件数が正の整数で上表を満たすことを確認する。真偽値を整数として扱わない。定義の取得失敗、証拠の欠落、
+形式不正、対象コミットや件数の不一致、試験失敗があれば Gate C は合格としない。
+
 ## 2. 配置
 
 ```text
@@ -835,7 +851,7 @@ harnessは、fixtureごとにリポジトリとは別の空ディレクトリを
 | `SINGLE-127-31` | `check "" --help`（空文字列の位置引数） | check | 結果なし／0 | `--help`が空文字列の位置引数より優先する |
 | `SINGLE-127-32` | `doctor --help --help` | doctor | 結果なし／0 | `--help`の反復を重複として扱わない |
 | `SINGLE-127-33` | `foo --help` | なし | 結果なし／4 | 未知の操作。標準出力は空、標準エラー出力は`bitz: `で始まる空でない1行 |
-| `SINGLE-127-34` | `--version` | なし | 結果なし／0 | 標準出力は`bitz 1.0.<patch>`とLFの1行（`doctor`の結果の`core.version`と同じ値。パッチ部は§4により比べない）。標準エラー出力は空。結果とレポートなし |
+| `SINGLE-127-34` | `--version` | なし | 結果なし／0 | 標準出力は`bitz <major>.<minor>.<patch>`（Core 1.1.0 は `bitz 1.1.0`）とLFの1行（`doctor`の結果の`core.version`と同じ値。パッチ部は§4により比べない）。標準エラー出力は空。結果とレポートなし |
 | `SINGLE-127-35` | `--version check` | なし | 結果なし／4 | `--version`はほかの要素を伴えば受け付けない。`SINGLE-127-33`と同じ出力の契約 |
 | `SINGLE-127-36` | `check --version` | check | 結果なし／4 | 未知のオプション。標準エラー出力は`bitz: check: `で始まる1行 |
 | `SINGLE-127-37` | `--version --version` | なし | 結果なし／4 | `SINGLE-127-33`と同じ出力の契約 |

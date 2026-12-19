@@ -6,6 +6,8 @@ import hashlib
 import json
 import re
 
+from cli_suites import SUITES, validate_result
+
 ROLES = ("minimum", "reference")
 MINIMUM_ENVIRONMENT_ID = "minimum-cpython-3-12"
 PYTHON_MINOR = (3, 12)
@@ -53,6 +55,11 @@ def _error(condition: bool, message: str) -> None:
         raise ValueError(message)
 
 
+def _integer_equals(value: object, expected: int) -> bool:
+    # JSONの真偽値や浮動小数点数も、Pythonでは整数と等しくなることがある。
+    return type(value) is int and value == expected
+
+
 def _python_minor(value: str) -> tuple[int, int] | None:
     matched = re.match(r"^(\d+)\.(\d+)(?:\.|$)", value)
     return tuple(map(int, matched.groups())) if matched else None
@@ -81,7 +88,7 @@ def environment_fingerprint(environment: dict) -> str:
     for field in FINGERPRINT_FIELDS:
         value = environment.get(field)
         if field == "logicalCores":
-            _error(isinstance(value, int) and value > 0,
+            _error(type(value) is int and value > 0,
                    f"`environment.{field}`が不正です")
         else:
             _error(isinstance(value, str) and bool(value),
@@ -104,14 +111,14 @@ def validate_performance_evidence(row: dict, *, commit: str,
                                   reference_manifest: dict) -> dict:
     """新しいチェックアウトで実行した性能ベースラインの監査の証跡を検査する。"""
     _error(isinstance(row, dict), "性能ベースラインの監査の証跡がありません")
-    _error(row.get("schemaVersion") == 1, "性能ベースラインの監査の証跡の`schemaVersion`が不正です")
+    _error(_integer_equals(row.get("schemaVersion"), 1), "性能ベースラインの監査の証跡の`schemaVersion`が不正です")
     _error(row.get("commit") == commit, "性能ベースラインの監査の証跡の`commit`が対象コミットと一致しません")
     _error(isinstance(row.get("checkoutId"), str) and row["checkoutId"],
            "性能ベースラインの監査の証跡の`checkoutId`がありません")
     _error(row.get("cleanBefore") is True and row.get("cleanAfter") is True,
            "性能ベースラインの監査の新しいチェックアウトがクリーンではありません")
     _error(row.get("errors") == [], "性能ベースラインの監査の証跡にエラーがあります")
-    _error(row.get("exitCode") == 0, "性能ベースラインの監査の終了コードが0ではありません")
+    _error(_integer_equals(row.get("exitCode"), 0), "性能ベースラインの監査の終了コードが0ではありません")
     for name in ("stdoutSha256", "stderrSha256"):
         _error(isinstance(row.get(name), str) and SHA256.fullmatch(row[name]) is not None,
                f"性能ベースラインの監査の証跡の{name}が不正です")
@@ -122,13 +129,13 @@ def validate_performance_evidence(row: dict, *, commit: str,
     report_bytes = (json.dumps(report, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode()
     _error(row["stdoutSha256"] == hashlib.sha256(report_bytes).hexdigest(),
            "性能ベースラインの監査のレポートのハッシュ値が標準出力と一致しません")
-    _error(isinstance(report.get("schemas"), int) and report["schemas"] > 0,
+    _error(type(report.get("schemas")) is int and report["schemas"] > 0,
            "性能ベースラインの監査のスキーマ件数がありません")
-    _error(isinstance(report.get("inputs"), int) and report["inputs"] > 0,
+    _error(type(report.get("inputs")) is int and report["inputs"] > 0,
            "性能ベースラインの監査の入力件数がありません")
-    _error(report.get("generationRunsPerDataset") == 2,
+    _error(_integer_equals(report.get("generationRunsPerDataset"), 2),
            "性能データセットの決定性検査が2回実行されていません")
-    _error(isinstance(report.get("shapeRejectionChecks"), int)
+    _error(type(report.get("shapeRejectionChecks")) is int
            and report["shapeRejectionChecks"] > 0,
            "性能データセットの形状陰性対照がありません")
 
@@ -147,7 +154,7 @@ def validate_performance_evidence(row: dict, *, commit: str,
                "性能ベースラインの`coreCommit`が不正です")
         _error(environment_id == expected_environment,
                "性能ベースラインの`environmentId`が基準環境のマニフェストと一致しません")
-        _error(isinstance(baseline.get("cases"), int) and baseline["cases"] > 0,
+        _error(type(baseline.get("cases")) is int and baseline["cases"] > 0,
                "性能ベースラインのケース件数がありません")
         _error(baseline.get("status") == "Passed", "性能ベースラインが`Passed`ではありません")
         _error(isinstance(baseline.get("sha256"), str)
@@ -183,13 +190,13 @@ def validate_priority_closure_evidence(row: dict, *, commit: str,
                                        fixture_ids: list[str]) -> dict:
     """対象コミットで再計算した提案25のP0/P1の閉包の証跡を検査する。"""
     _error(isinstance(row, dict), "P0/P1閉包の証跡がありません")
-    _error(row.get("schemaVersion") == 1, "P0/P1閉包の証跡の`schemaVersion`が不正です")
+    _error(_integer_equals(row.get("schemaVersion"), 1), "P0/P1閉包の証跡の`schemaVersion`が不正です")
     _error(row.get("commit") == commit, "P0/P1閉包の証跡の`commit`が対象コミットと一致しません")
     _error(isinstance(row.get("checkoutId"), str) and row["checkoutId"],
            "P0/P1閉包の証跡の`checkoutId`がありません")
     _error(row.get("cleanBefore") is True and row.get("cleanAfter") is True,
            "P0/P1閉包監査の新しいチェックアウトがクリーンではありません")
-    _error(row.get("exitCode") == 0, "P0/P1閉包監査の終了コードが0ではありません")
+    _error(_integer_equals(row.get("exitCode"), 0), "P0/P1閉包監査の終了コードが0ではありません")
     _error(row.get("errors") == [], "P0/P1閉包監査の証跡にエラーがあります")
     for name in ("stdoutSha256", "stderrSha256"):
         _error(isinstance(row.get(name), str) and SHA256.fullmatch(row[name]) is not None,
@@ -210,7 +217,7 @@ def validate_priority_closure_evidence(row: dict, *, commit: str,
            "提案25のP0/P1集合が閉包対象と一致しません")
     _error(report.get("diagnosticCoverage") == "Passed",
            "診断の意味の網羅のレビューが通過していません")
-    _error(report.get("fixtureCount") == len(fixture_ids),
+    _error(_integer_equals(report.get("fixtureCount"), len(fixture_ids)),
            "P0/P1閉包監査のfixture件数が全matrixと一致しません")
 
     findings = report.get("findings")
@@ -243,6 +250,8 @@ def validate_reference_environment(environment: dict, manifest: dict) -> None:
     _error(isinstance(comparison, dict) and isinstance(tools, dict),
            "基準環境のマニフェストの比較条件がありません")
 
+    _error(type(comparison.get("logicalCores")) is int and type(environment.get("logicalCores")) is int,
+           "基準環境のlogicalCoresが整数ではありません")
     exact = {
         "system": ("os", comparison.get("os")),
         "platformClass": ("platformClass", comparison.get("platformClass")),
@@ -260,7 +269,7 @@ def validate_reference_environment(environment: dict, manifest: dict) -> None:
 
     ram = environment.get("ramBytes")
     minimum_ram = comparison.get("minimumRamBytes")
-    _error(isinstance(ram, int) and isinstance(minimum_ram, int) and ram >= minimum_ram,
+    _error(type(ram) is int and type(minimum_ram) is int and ram >= minimum_ram,
            "基準環境のRAMがマニフェストの下限を満たしません")
     expected_python = tools.get("pythonVersion", "")
     _error(expected_python.endswith(".x")
@@ -277,10 +286,19 @@ def conformance_digest(report: dict) -> str:
     return _digest(_normalized_conformance(report))
 
 
-def validate_evidence(row: dict, *, commit: str, fixture_ids: list[str],
+def validate_cli_suites(results: dict, counts: dict) -> None:
+    _error(isinstance(counts, dict) and set(counts) == set(SUITES),
+           "追加CLI試験の件数定義が不正です")
+    _error(isinstance(results, dict) and set(results) == set(SUITES),
+           "追加CLI試験の3群の証跡が必要です")
+    for suite in SUITES:
+        validate_result(suite, results[suite], counts[suite])
+
+
+def validate_evidence(row: dict, *, commit: str, fixture_ids: list[str], cli_counts: dict,
                       reference_manifest: dict) -> dict:
     _error(isinstance(row, dict), "証跡はオブジェクトでなければなりません")
-    _error(row.get("schemaVersion") == 1, "証跡の`schemaVersion`が不正です")
+    _error(_integer_equals(row.get("schemaVersion"), 1), "証跡の`schemaVersion`が不正です")
     _error(row.get("commit") == commit, "証跡の`commit`が対象コミットと一致しません")
     role = row.get("role")
     _error(role in ROLES, "未知の環境のロールです")
@@ -308,6 +326,7 @@ def validate_evidence(row: dict, *, commit: str, fixture_ids: list[str],
            "`machine`の環境の証跡がありません")
     _error(isinstance(environment.get("git"), str) and environment["git"],
            "Gitの環境の証跡がありません")
+    _error(type(environment.get("ramBytes")) is int, "環境のramBytesが整数ではありません")
     fingerprint = environment_fingerprint(environment)
     if role == "reference":
         _error(row.get("referenceManifestSha256") == manifest_digest(reference_manifest),
@@ -316,7 +335,7 @@ def validate_evidence(row: dict, *, commit: str, fixture_ids: list[str],
 
     conformance = row.get("conformance")
     _error(isinstance(conformance, dict), "適合試験の証跡がありません")
-    _error(conformance.get("exitCode") == 0, "適合試験の終了コードが0ではありません")
+    _error(_integer_equals(conformance.get("exitCode"), 0), "適合試験の終了コードが0ではありません")
     report = conformance.get("report")
     _error(isinstance(report, dict), "適合試験のレポートがありません")
     _error(report.get("allPassed") is True, "適合試験が全件成功していません")
@@ -327,7 +346,8 @@ def validate_evidence(row: dict, *, commit: str, fixture_ids: list[str],
     _error(all(entry.get("result") == "passed" and entry.get("differences") == []
                for entry in fixtures), "適合試験に非成功または差分があります")
     counts = report.get("counts")
-    _error(counts == {"passed": len(fixture_ids), "failed": 0, "error": 0},
+    _error(counts == {"passed": len(fixture_ids), "failed": 0, "error": 0}
+           and all(type(value) is int for value in counts.values()),
            "適合試験の件数が結果と一致しません")
     report_environment = report.get("environment")
     _error(isinstance(report_environment, dict), "適合試験の環境情報がありません")
@@ -337,10 +357,12 @@ def validate_evidence(row: dict, *, commit: str, fixture_ids: list[str],
            and SHA256.fullmatch(conformance["stderrSha256"]) is not None,
            "適合試験の`stderrSha256`が不正です")
 
+    validate_cli_suites(row.get("cliSuites"), cli_counts)
+
     unit = row.get("unit")
     _error(isinstance(unit, dict), "Core単体試験の証跡がありません")
-    _error(unit.get("exitCode") == 0, "Core単体試験の終了コードが0ではありません")
-    _error(isinstance(unit.get("testsRun"), int) and unit["testsRun"] > 0,
+    _error(_integer_equals(unit.get("exitCode"), 0), "Core単体試験の終了コードが0ではありません")
+    _error(type(unit.get("testsRun")) is int and unit["testsRun"] > 0,
            "Core単体試験の実行件数がありません")
     for name in ("stdoutSha256", "stderrSha256"):
         _error(isinstance(unit.get(name), str) and SHA256.fullmatch(unit[name]) is not None,
@@ -354,19 +376,20 @@ def validate_evidence(row: dict, *, commit: str, fixture_ids: list[str],
         "python": environment["python"],
         "executable": environment["executable"],
         "fixtureCount": len(fixtures),
+        "cliSuiteCounts": cli_counts,
         "unitTests": unit["testsRun"],
         "conformanceSha256": conformance_digest(report),
     }
 
 
-def collect(rows: list[dict], *, commit: str, fixture_ids: list[str],
+def collect(rows: list[dict], *, commit: str, fixture_ids: list[str], cli_counts: dict,
             reference_manifest: dict, performance_evidence: dict,
             priority_closure_evidence: dict) -> dict:
     _error(isinstance(reference_manifest, dict), "基準環境のマニフェストがありません")
     _error(re.fullmatch(r"[0-9a-f]{40}", commit) is not None, "対象コミットが40桁SHAではありません")
     _error(len(rows) == len(ROLES), "下限環境と基準環境の2件の証跡が必要です")
     validated = [validate_evidence(row, commit=commit, fixture_ids=fixture_ids,
-                                   reference_manifest=reference_manifest) for row in rows]
+                                   cli_counts=cli_counts, reference_manifest=reference_manifest) for row in rows]
     by_role = {entry["role"]: entry for entry in validated}
     _error(set(by_role) == set(ROLES) and len(by_role) == len(validated),
            "下限環境と基準環境が1件ずつ必要です")
@@ -402,6 +425,7 @@ def collect(rows: list[dict], *, commit: str, fixture_ids: list[str],
         "priorityClosure": priority_closure,
         "covered": [
             "all conformance fixtures on CPython 3.12 minimum and reference roles",
+            "write, verify_aux and index CLI suites in both roles",
             "Core unit tests on Linux in both roles",
             "cross-environment conformance determinism",
             "reference environment manifest and observed comparison key",

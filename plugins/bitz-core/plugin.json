@@ -1,6 +1,6 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "bitz-core",
-  "version": "1.0.1",
-  "description": "Bitz Core 1.0 CLI（context / check / verify / doctor）と、操作を安全に実行し公開結果を説明する日本語スキルを提供するAgent Pluginsパッケージ"
+  "version": "1.1.0",
+  "description": "Bitz Core 1.1 CLI（init / new / edit / status / index / context / check / verify / doctor）と、操作を安全に実行し公開結果を説明する日本語スキルを提供するAgent Pluginsパッケージ"
 }
