@@ -184,7 +184,6 @@ CLI と Core を呼び出さずに、次を確かめる。1件でも当たれば
 2. `covers` の各コードが、`schemas/lint-result.schema.json` の診断コードの一覧にある。
 3. 診断コードの一覧の各コードについて、そのコードを `covers` に持ち、かつ `result.diagnostics` にそのコードが現れる fixture が1件以上ある（陽性の例）。
    ただし、`EXT-CORE-INDEX-UNAVAILABLE` と `EXT-INPUT-CHANGED` は fixture で作れない（fixture の Core は索引を持ち、索引の後に文書を変えられない）ので、陽性の例を求めず、実装の単体試験で確かめる。
-   `EXT-RECORD-LOCAL-PATH` も、記録の中身が実行ごとに変わる一時ディレクトリのパスを含むことになり、`files` の期待値を決められないので、陽性の例を求めず、実装の単体試験で確かめる。
 4. 診断コードの一覧の各コードについて、そのコードを `covers` に持ち、かつ `result.diagnostics` にそのコードが現れない fixture が1件以上ある（陰性の例。
    規則の条件の境目で診断が出ないことを確かめる）。ただし、`EXT-WORKSPACE-MISSING`、`EXT-MULTI-UNSUPPORTED`、`EXT-CORE-UNAVAILABLE`、`EXT-GIT-UNAVAILABLE` は除く。
 5. `stdout` が `"empty"` の fixture の終了コードは4である。ただし、`graph` の text の形で状態が `error` の fixture は、終了コード3で、`stderr` を `"nonempty"` とする（11_links §5）。
