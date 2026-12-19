@@ -24,6 +24,10 @@ from bitz_sdd.schemas import Schemas
 from sddtestlib import BITZ_YAML, codes, make_fake_core, run_cli
 
 SCHEMAS = Schemas.load()
+
+
+def codes_of(result: dict[str, Any]) -> list[str]:
+    return [item["code"] for item in result["diagnostics"]]
 LOCAL = "EXT-RECORD-LOCAL-PATH"
 COMMAND = "bitz-sdd record verify --plan PLAN-001 --all-phases"
 
@@ -185,6 +189,27 @@ class RegressionMessage(ps.PlanCase):
         self.assertIn("P1 の tasks が failed、verify が stale", message)
         self.assertIn(COMMAND, message)
 
+    def test_two_phases(self) -> None:
+        passed = f"    passed: {{commit: {'a' * 40}, at: '2026-01-01', by: hide}}\n"
+        self.ws.write(
+            ".spec/plans/PLAN-001.md",
+            "---\nid: PLAN-001\ntitle: 計画\nstatus: active\nphases:\n"
+            f"  - id: P1\n    title: 一\n    exit:\n      - tasks: done\n{passed}"
+            f"  - id: P2\n    title: 二\n    exit:\n      - tasks: done\n{ps.VERIFY}{passed}"
+            "  - id: P3\n    title: 三\n    exit:\n      - tasks: done\n"
+            "---\n\n# PLAN-001 計画\n",
+        )
+        self.ws.write(".spec/tasks/TASK-001.md", ps.task_text())
+        self.ws.write(".spec/tasks/TASK-002.md", ps.task_text("TASK-002").replace("x-phase: P1", "x-phase: P2").replace("status: open", "status: done"))
+        first = self.commit()
+        self.ws.write(ps.record_path(first, "TASK-002"), json.dumps(ps.observation(first, "TASK-002")))
+        self.ws.write("src/a.py", "2\n")
+        self.commit()
+        message = self.regression()
+        self.assertIn("P1 の tasks が failed。P2 の verify が stale。", message)
+        self.assertNotIn("P3", message)  # 通過の記録がない段階は見ない
+        self.assertIn(COMMAND, message)
+
     def test_failed_tasks_only_do_not_tell_the_command(self) -> None:
         self.ws.write(".spec/plans/PLAN-001.md", ps.plan_text("      - tasks: done\n", passed=True))
         self.ws.write(".spec/tasks/TASK-001.md", ps.task_text())
@@ -272,8 +297,27 @@ class DoneGuidance(ps.PlanCase):
         status_text, next_text, result = self.texts()
         self.assertEqual(result["nextTasksReason"], "core-check-failed")
         for text in (status_text, next_text):
-            check = text.index("Core の check --full の診断を直す")
-            self.assertLess(check, text.index("それから、人が PLAN の status を done にする"), text)
+            check = text.index("Core の check --full の診断を直す（--base を指定していれば、解決できるリビジョンかも確かめる）")
+            again = text.index("直したら bitz-sdd plan status PLAN-001 を実行し直し、PLAN-REGRESSION がないこと")
+            self.assertLess(check, again, text)
+            self.assertLess(again, text.index("確かめてから、人が PLAN の status を done にする"), text)
+            self.assertNotIn("それから、", text)
+
+    def test_core_check_failure_and_regression(self) -> None:
+        """Core の文書を使わない phase の条件の回帰は、Core の check が失敗していても出る。案内は check、回帰、done の順。"""
+        self.ws.write(".spec/plans/PLAN-001.md", ps.plan_text("      - phase: {plan: PLAN-002, phase: P1}\n", passed=True))
+        self.ws.write(".spec/plans/PLAN-002.md", ps.plan_text("      - tasks: done\n", plan_id="PLAN-002"))
+        self.ws.write(".spec/tasks/TASK-001.md", ps.task_text(plan_id="PLAN-002"))
+        make_fake_core(self.ws.tmp, check={"status": "blocked"})
+        status_text, next_text, result = self.texts()
+        self.assertEqual(result["nextTasksReason"], "core-check-failed")
+        self.assertIn("PLAN-REGRESSION", codes_of(result))
+        for text in (status_text, next_text):
+            check = text.index("Core の check --full の診断を直す（--base")
+            fix = text.index("回帰（診断の PLAN-REGRESSION）を、診断の案内")
+            done = text.index("を実行し直し、PLAN-REGRESSION がないこと（あれば先に直す）を確かめてから、人が PLAN の status を done にする")
+            self.assertLess(check, fix, text)
+            self.assertLess(fix, done, text)
 
     def test_core_check_failure_with_a_current_phase(self) -> None:
         self.write_plan(passed=False)
@@ -372,6 +416,13 @@ class LocalPathRules(unittest.TestCase):
         ):
             with self.subTest(start=str(start)):
                 self.assertEqual(localpath.lexical_root(start, root), str(expected))
+        # 途中のシンボリックリンクで、上がった先がルートでなくなる候補は使わない
+        (self.tmp / "lnk").symlink_to(root / "src")
+        (alias / "ws" / "src" / "deep").mkdir()
+        for start in (self.tmp / "lnk", self.tmp / "lnk" / "deep"):
+            with self.subTest(start=str(start)):
+                self.assertIsNone(localpath.lexical_root(start, root))
+        self.assertEqual(localpath.local_paths(None, str(root), {}), {str(root): {"root"}})
 
     def test_message_does_not_contain_paths(self) -> None:
         message = localpath.local_path_message("TASK-001", ["root", "home"], "failed")
@@ -422,6 +473,15 @@ class LocalPathRecords(wc.RecordCase):
                 result = self.verify({}, cwd=self.ws.tmp, workspace="alias/ws/src/..")
                 self.assertEqual([code for code, _, _ in codes(result)], [LOCAL] if expected else [])
                 self.assertEqual(result["status"], "passed_with_warnings" if expected else "passed")
+
+    def test_link_on_the_way_is_not_a_root(self) -> None:
+        """`lnk -> ws/tests` で `--workspace lnk` なら、字句の上で上がった先（lnk の親）はルートでないので使わない。"""
+        (self.ws.tmp / "lnk").symlink_to(self.real_root / "tests")
+        for printed, expected in ((str(self.ws.tmp), False), (str(self.real_tmp), False), (str(self.real_root), True)):
+            with self.subTest(printed=printed):
+                self.prints(f"{printed}\n")
+                result = self.verify({}, cwd=self.ws.tmp, workspace="lnk")
+                self.assertEqual([code for code, _, _ in codes(result)], [LOCAL] if expected else [])
 
     def test_pwd_is_not_used(self) -> None:
         before = os.getcwd()

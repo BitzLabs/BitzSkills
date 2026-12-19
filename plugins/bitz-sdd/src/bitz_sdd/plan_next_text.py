@@ -70,22 +70,31 @@ def has_regression(result: dict[str, Any]) -> bool:
     return any(item["code"] == REGRESSION_CODE and item["path"] == path for item in result["diagnostics"])
 
 
+DONE_LINE = "人が PLAN の status を done にする（active のままだと、後の変更で記録が古くなるたびに PLAN-REGRESSION が出る。done の PLAN には出ない）"
+
+
 def done_lines(result: dict[str, Any]) -> list[str]:
-    """すべての段階の通過を記録した `active` の PLAN を `done` にする案内（08 §8.1.2）。回帰と Core の check の失敗を先に直す。"""
+    """すべての段階の通過を記録した `active` の PLAN を `done` にする案内（08 §8.1.2）。Core の check の失敗と回帰を先に直す。
+
+    Core の check が失敗していると、Core の文書を使う条件の回帰を評価できない（08 §7）ので、直した後に plan status で回帰を確かめてから done にする。
+    """
     first: list[str] = []
-    if result["status"] == "failed":
-        first.append("Core の check --full の診断を直す")
+    check_failed = result["status"] == "failed"
+    if check_failed:
+        first.append(GUIDES[CORE_CHECK_FAILED][1])
     if has_regression(result):
         first.append(
             "通過を記録した段階の条件の回帰（診断の PLAN-REGRESSION）を、診断の案内（古い記録の採り直しなど）に従って直す。"
             "done にすると回帰の警告が出なくなるので、done にする前に直す"
         )
-    then = "それから、" if first else ""
-    return [
-        *first,
-        f"{then}人が PLAN の status を done にする"
-        "（active のままだと、後の変更で記録が古くなるたびに PLAN-REGRESSION が出る。done の PLAN には出ない）",
-    ]
+    if check_failed:
+        last = (
+            f"直したら bitz-sdd plan status {result['plan']['id']} を実行し直し、PLAN-REGRESSION がないこと（あれば先に直す）を確かめてから、"
+            + DONE_LINE
+        )
+    else:
+        last = ("それから、" if first else "") + DONE_LINE
+    return [*first, last]
 
 
 def next_lines(result: dict[str, Any], schemas: Schemas) -> list[str]:
