@@ -1,7 +1,7 @@
 ---
 id: PLAN-001
 title: "文書のつながりを調べるコマンドを加える（E04）"
-status: active
+status: done
 phases:
   - id: P1
     title: "要件と規範"
