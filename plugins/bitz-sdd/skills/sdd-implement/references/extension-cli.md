@@ -108,7 +108,8 @@ PLANの条件が読むのは、コミットした状態で採った記録だけ�
 3. `bitz-sdd record verify <TASK-ID> --format json` を実行する。段階の不足分をまとめて採るなら `bitz-sdd record verify --plan <PLAN-ID> --format json` とする。
 4. 終了コード1は、試験の失敗を記録したことを表す。失敗の記録を消さずに残し、[戻り先と上限](safety-and-recovery.md#戻り先と上限)に従って実装修正まで許可されている場合に原因を直し、許可されたコミットの後に採り直す。
    `EXT-TREE-DIRTY` は未コミットの変更、`EXT-VERIFY-UNUSABLE` は試験がファイルを変えた、環境の不足などである。`message` の理由を直す。
-5. 記録の `rawResult` と `stderr` に、公開できない内容がないかを確かめる。コミットが許可されていなければ、記録は作成済みで未コミットと伝える。許可されていればコミットする。
+   状態 `passed_with_warnings`（終了コード0）の `EXT-RECORD-LOCAL-PATH` は、記録にワークスペースのルートか `HOME` の絶対パスが入ったことを表す。記録は書いてある。
+5. 記録の `rawResult` と `stderr` に、公開できない内容がないかを確かめる。`EXT-RECORD-LOCAL-PATH` があれば、その記録を必ず開いて確かめる。公開できなければ、記録を消して原因（`VIRTUAL_ENV` など環境変数の誤り）を直してから採り直す。失敗の記録を消すなら、理由をJOURNALに書く。ルートと `HOME` のほかの絶対パスは知らされないので、目で確かめる。コミットが許可されていなければ、記録は作成済みで未コミットと伝える。許可されていればコミットする。
 
 実装中に `record verify` で検証したら、記録の `rawResult` を結果の照合に使う。同じ試験を2回動かす必要はない。
 
@@ -118,7 +119,7 @@ PLANの条件が読むのは、コミットした状態で採った記録だけ�
 
 1. `bitz-sdd plan status <PLAN-ID> --format json` で、今の段階の条件ごとの結果と理由を見る。`failed`、`stale`、`unknown` は満たしていない。ただし、`manual` の `unknown` と、人の確認を理由とする
    `quality` の `unknown` は、次の下見で人が確かめる項目である。
-   通過済みの段階の `PLAN-REGRESSION` は、後の変更で前の記録が古くなった場合などに出る。`bitz-sdd record verify --plan <PLAN-ID> --all-phases --format json` による採り直しは、再検証と記録が許可された場合だけ「verifyを記録する」に従って行う。下見だけなら回帰を人に示す。
+   通過済みの段階の `PLAN-REGRESSION` は、後の変更で前の記録が古くなった場合などに出る。`main` を取り込んだときのように、自分の変更でなくても、TASKの関係するパスに触れれば記録は古くなる。`message` に採り直しのコマンドが出ていれば、それが当たる。`bitz-sdd record verify --plan <PLAN-ID> --all-phases --format json` による採り直しは、再検証と記録が許可された場合だけ「verifyを記録する」に従って行う。下見だけなら回帰を人に示す。
 2. 段階のTASKと記録がコミット済みで作業ツリーがきれいなら、下見の `bitz-sdd plan pass <PLAN-ID> <段階のID> --format json` を実行する。何も書かない。`ready` でなければ、足りない条件へ戻る。
    確認が要る項目（`confirmations`）、通過の条件の履歴（`exitHistory`）、検査の変更の中身（`changeCommands` を実行して読む）を、省かずに人へ示す。人が端末で見るなら `--format text` を使う。項目ごとに、差分を読んで分かった事実と、分からないことを添える。
 3. 下見の依頼ならここで終了する。記録が許可され、人が結果と自分の名前を示した場合だけ、示されたとおりの文で記録する。
@@ -134,5 +135,5 @@ bitz-sdd plan pass <PLAN-ID> <段階のID> --by '<確かめた人の名前>' --c
 - どの項目かを示さない「進めてよい」「全部OK」、以前の別の項目への確認、AIのレビューの判定、資料の記述から、`--by` と `--confirm` を作らない。足りない項目を挙げて聞き返す。
 - `EXT-CONFIRM-MISSING` なら、足りない番号の項目を人に示す。`EXT-CONFIRM-INVALID` なら、下見からやり直して、変わった項目を人に示す。
 
-最後の段階を記録しても、PLANを `done` にするのは人の判断である。
+最後の段階を記録しても、PLANを `done` にするのは人の判断である。すべての段階を通過した `active` のPLANは、`plan status` と `plan next` が `done` にすることを示すので、人に `done` にするかを聞く。`active` のままだと、後の変更で記録が古くなるたびに `PLAN-REGRESSION` が出る。`PLAN-REGRESSION` があれば、先に採り直す。
 verifyの記録と通過の記録は、確かめたコミットのIDを持つ。これらを含むPRは、マージコミットでの統合を求める。rebase mergeとsquash mergeでは、記録が使えなくなる。
