@@ -555,8 +555,9 @@
         "graphExcludedRelations": [
           "journal"
         ],
-        "mermaidEscaped": "&#<>\"`",
-        "missingLabel": "（文書がない）"
+        "mermaidEscaped": "&#%<>\"`",
+        "missingLabel": "（文書がない）",
+        "duplicateLabel": "（文書が2つ以上ある）"
       }
     }
   }

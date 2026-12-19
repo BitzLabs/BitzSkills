@@ -141,6 +141,7 @@ fixtures/bitz-sdd/
 | `result` | `stdout` が `"json"` のとき必須 | 期待する結果。`diagnostics[].message` を書かない |
 | `stderr` | — | `"nonempty"` なら、標準エラー出力が空でないことを確かめる |
 | `files` | — | 期待するファイルの変更の配列（§4.1）。省けば変更なし |
+| `text` | — | `stdout` が `"text"` のとき、標準出力の全体と等しいことを確かめる文字列（`graph` の fixture だけで使う） |
 
 比べ方:
 
