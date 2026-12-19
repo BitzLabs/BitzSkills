@@ -1,7 +1,7 @@
 ---
 id: TASK-002
 title: linksとgraphの規範とスキーマを書く
-status: open
+status: done
 relations:
   addresses: [REQ-004:AC-01, REQ-004:AC-02, REQ-004:AC-03, REQ-004:AC-04, REQ-004:AC-05]
 changes:
