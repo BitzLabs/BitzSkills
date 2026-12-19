@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "1.0",
+  "id": "TEXT-020",
+  "description": "graph の text の形は、置き換えた題を含む mermaid の文字列と等しい",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "graph",
+    "NOTE-010",
+    "--format",
+    "text"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

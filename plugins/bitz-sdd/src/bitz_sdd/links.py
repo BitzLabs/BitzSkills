@@ -13,7 +13,7 @@ from urllib.parse import unquote
 from bitz_sdd.schemas import Schemas
 
 if TYPE_CHECKING:
-    from bitz_sdd.textdoc import Body
+    from bitz_sdd.textdoc import Body, Link
 
 SKIP = "skip"  # 手順1、2で検査しない
 BROKEN = "broken"  # 手順3で UTF-8 として戻せない
@@ -86,8 +86,26 @@ def position_exists(root: Path, parts: tuple[str, ...], planned: tuple[str, ...]
         return False
 
 
-def broken_links(schemas: Schemas, root: Path, path: str, body: Body, *, planned: bool = False) -> Iterator[tuple[int, str]]:
-    """文書の本文の LINK-BROKEN の行と理由（02_note §9.1。文書のあるディレクトリから解決する）。
+@dataclass(frozen=True)
+class BrokenLink:
+    """LINK-BROKEN になるリンクか画像。"""
+
+    link: Link
+    resolution: Resolution
+    message: str
+
+    @property
+    def line(self) -> int:
+        return self.link.line_number
+
+
+def directory_of(path: str) -> tuple[str, ...]:
+    """ワークスペースのルートからの相対パスの、ディレクトリの要素。"""
+    return tuple(path.split("/")[:-1])
+
+
+def broken_links(schemas: Schemas, root: Path, path: str, body: Body, *, planned: bool = False) -> Iterator[BrokenLink]:
+    """文書の本文の LINK-BROKEN のリンク（02_note §9.1。文書のあるディレクトリから解決する）。
 
     planned なら、この文書をまだ書いていないものとして、書いた後の状態で参照先を判定する（09_write_commands §4.4、§5.3）。
     """
@@ -96,6 +114,6 @@ def broken_links(schemas: Schemas, root: Path, path: str, body: Body, *, planned
     for link in body.links():
         resolution = resolve(schemas, directory, link.target)
         if resolution.kind == BROKEN:
-            yield link.line_number, f"参照先 {link.target} を UTF-8 として戻せない"
+            yield BrokenLink(link, resolution, f"参照先 {link.target} を UTF-8 として戻せない")
         elif resolution.kind == POSITION and not position_exists(root, resolution.parts, position if planned else ()):
-            yield link.line_number, f"参照先 {link.target} がない"
+            yield BrokenLink(link, resolution, f"参照先 {link.target} がない")

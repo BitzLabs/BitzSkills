@@ -1,4 +1,4 @@
-# bitz-sdd 0.10.0
+# bitz-sdd 0.11.0
 
 BitzSkills 2系の仕様計画・進捗管理・実装・収束を支援する日本語スキルの試作版。1系とは別の実装である。
 計画の入口は `skills/sdd-plan/SKILL.md`、実装の入口は `skills/sdd-implement/SKILL.md`、
@@ -39,7 +39,7 @@ Core通過をTASK完了や出荷許可に置き換えない。
 Q2／Q3の独立品質検分と、SDDの人手レビュー・TASK状態変更・Git記録は個別に確認する。
 収束担当は独立品質レビューを自己認定しない。
 
-bitz-core 1.0.0の公開CLI、Linux / macOS、CPython 3.12以上が必要である。
+bitz-core 1.0.0の公開CLI、Linux / macOS、CPython 3.12以上が必要である（CLIの `links` と `graph` だけは、Core 1.1以上の文書索引 `bitz index` も要る）。
 Core実行体は別途導入する。スキルの正本はリポジトリのSDDフロー、SPECモデル、EARS-AI、ADR-060。本文と参照はそれらの利用手順である。
 
 ## SDDの拡張のCLI `bitz-sdd`
@@ -52,7 +52,8 @@ Core実行体は別途導入する。スキルの正本はリポジトリのSDD�
 第5段の前半（0.8.0）で、verifyの記録（`record verify`）、JOURNALの記録（`journal add`）、PLANのひな形（`plan new`）を書くコマンドを加えた。
 第5段の後半（0.9.0）で、PLANの段階の通過の記録（`plan pass`）と、段階のTASKをまとめて確かめる `record verify --plan` を加えた。
 0.10.0で、止まった理由と次に行うことを、`plan next` と `plan pass` の結果から読めるようにした。前の段階のTASKの記録もまとめて採り直す `record verify --plan --all-phases` も加えた。
-CLIはCoreの公開のCLIとJSONの結果だけを使い（`bitz doctor`、`bitz check --full`と、`record verify`での`bitz verify`）、Coreの内部APIに依存しない。
+0.11.0で、文書のつながりを調べる `links` と `graph` と、切れたリンクの正しいパスの提示（lintの `LINK-BROKEN` の `suggestions`）を加えた。
+CLIはCoreの公開のCLIとJSONの結果だけを使い（`bitz doctor`、`bitz check --full`と、`record verify`での`bitz verify`、`links` と `graph` での `bitz index`）、Coreの内部APIに依存しない。
 Coreの仕様文書を書き換えず、Coreの結果を変えない。
 
 ```text
@@ -68,6 +69,8 @@ bitz-sdd record verify (<TASK-ID>... | --plan <PLAN-ID> [--all-phases]) [--works
 bitz-sdd journal add <TASK-ID> --status <状態> [--did <文>] [--result <文>] [--reason <文>] [--resume <文>]
                      [--next <文>] [--summary <文>] [--at <日時>] [--workspace <パス>] [--format json|text]
 bitz-sdd plan new --title <題> (--single-phase | --phase <題>...) [--serves <MS-ID>]... [--workspace <パス>] [--format json|text]
+bitz-sdd links <ID> [--workspace <パス>] [--format json|text]
+bitz-sdd graph <ID> [--depth <深さ>] [--workspace <パス>] [--format json|text]
 ```
 
 - 規範は [`spec/`](spec/README.md)、機械が読む形は `schemas/` のJSON Schemaを正本とする。
@@ -82,7 +85,7 @@ bitz-sdd plan new --title <題> (--single-phase | --phase <題>...) [--serves <M
 - 拡張の版はCoreと別に管理し、タグは `bitz-sdd-v<版>` とする。ライセンスはMIT（`LICENSE`）。
 - 試験: 単体試験は `uv run --project plugins/bitz-sdd python -m unittest discover -s tests/bitz-sdd -p 'test_*.py'`、
   受入れの fixture は `uv run fixtures/bitz-sdd/run_fixtures.py --jobs 6`（形の監査は同じく `validate_fixtures.py`、道具の試験は `uv run fixtures/run_fixture_tests.py --target bitz-sdd`）。
-- 0.4.0〜0.10.0はCLIを足すか改めた版である。4つのスキルの本文の版は、各 `SKILL.md` の `metadata.version` で管理する。`evals/skills/sdd/batches/` の測定条件は0.3.0で測った記録で、
+- 0.4.0〜0.11.0はCLIを足すか改めた版である。4つのスキルの本文の版は、各 `SKILL.md` の `metadata.version` で管理する。`evals/skills/sdd/batches/` の測定条件は0.3.0で測った記録で、
   候補の版がplugin.jsonと一致しないので、0.4.0以降の下では起動しない（`evals/skills/sdd/batch.py`）。スキルを測り直すときは、新しい測定条件を今の版で作る。
 
 ### 導入とスキルからの使い方
@@ -92,6 +95,25 @@ Coreの `bitz` が `PATH` にないときは、環境変数 `BITZ_SDD_CORE` にC
 
 4つのスキルは、対象のワークスペースがPLAN・JOURNAL・NOTEなどを使っている場合だけ、このCLIを使う。使う場面は
 [`skills/sdd-implement/references/extension-cli.md`](skills/sdd-implement/references/extension-cli.md) にまとめた。この接続の後のスキルのモデル行動は、まだ測っていない。
+
+### 文書のつながりの調べ方
+
+`links` と `graph` は、REQ、TECH、ADR、TASK、NOTE、MS、PLANのIDを1つ取り、ファイルを書かない。規範は [`spec/11_links.md`](spec/11_links.md) にある。
+
+- **Core 1.1以上の文書索引（`bitz index`）が要る。** Coreの文書の一覧と関係は索引から読み、Core 1.0のように `index` がないCoreでは `EXT-CORE-INDEX-UNAVAILABLE` で止まる（終了コード3）。
+  索引が通過しない（Coreの文書に誤りがある）と、Coreの文書を含まない欠けた結果を返し、`EXT-CORE-INDEX-FAILED` で終了コード1にする。理由は `bitz index` で見る。
+  Coreの `check` と拡張の `lint` は行わない。
+- `links` は、その文書から出るつながりと、その文書へ入るつながりを、型のある関係（Coreの `relations`、ADRの `x-derived-from`、TASKの `x-plan`、NOTE・MS・PLANの `relations`、PLANの通過の条件の参照先、JOURNALとTASK）、
+  本文のリンク、本文での言及（リンクにしていない `REQ-001` などのID）に分けて返す。文書を変えたときに影響する文書と、根拠になった文書を探すのに使う。
+- `graph` は、`--depth`（1〜9、既定は1）までの型のある関係を、Mermaidの図にする。textの形では図の文字列だけを標準出力へ書くので、そのまま文書へ貼れる。診断は標準エラー出力へ書く。JOURNALは図に入れない。
+
+```text
+bitz-sdd links REQ-004 --format json
+bitz-sdd graph PLAN-001 --depth 2 > plan-001.mmd
+```
+
+lintは、切れたリンクの参照先のファイル名にあるID（`NOTE-002.md` の `NOTE-002` など）の文書が別のパスにちょうど1つあれば、`LINK-BROKEN` の診断の `suggestions` に、リンクを書いた文書からの正しい相対パスを示す。
+lintはCoreの索引を使わないので、Coreの文書は `check --full` が通過したときだけ候補にする。
 
 ### 書くコマンドの使い方
 

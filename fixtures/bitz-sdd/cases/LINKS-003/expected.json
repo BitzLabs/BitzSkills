@@ -1,0 +1,76 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.11.0",
+    "operation": "links",
+    "status": "passed",
+    "document": {
+      "id": "NOTE-001",
+      "kind": "note",
+      "path": ".spec/notes/NOTE-001-保存.md",
+      "title": "保存先の調査"
+    },
+    "outgoing": {
+      "relations": [
+        {
+          "relation": "analyzes",
+          "value": "REQ-001",
+          "id": "REQ-001",
+          "path": ".spec/requirements/REQ-001.md"
+        },
+        {
+          "relation": "related",
+          "value": "NOTE-002",
+          "id": "NOTE-002",
+          "path": ".spec/notes/NOTE-002.md"
+        },
+        {
+          "relation": "related",
+          "value": "TECH-001",
+          "id": "TECH-001",
+          "path": ".spec/technical/TECH-001.md"
+        }
+      ],
+      "links": [],
+      "mentions": []
+    },
+    "incoming": {
+      "relations": [
+        {
+          "relation": "follows",
+          "value": "NOTE-001",
+          "id": "NOTE-002",
+          "kind": "note",
+          "path": ".spec/notes/NOTE-002.md"
+        },
+        {
+          "relation": "related",
+          "value": "NOTE-001",
+          "id": "MS-001",
+          "kind": "milestone",
+          "path": ".spec/plans/MS-001.md"
+        },
+        {
+          "relation": "related",
+          "value": "NOTE-001",
+          "id": "PLAN-001",
+          "kind": "plan",
+          "path": ".spec/plans/PLAN-001.md"
+        },
+        {
+          "relation": "x-derived-from",
+          "value": "NOTE-001",
+          "id": "ADR-001",
+          "kind": "decision",
+          "path": ".spec/decisions/ADR-001.md"
+        }
+      ],
+      "links": [],
+      "mentions": []
+    },
+    "diagnostics": []
+  }
+}

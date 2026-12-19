@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "GRAPH-001",
+  "description": "深さ1の図は、向きによらず1つたどった節点と、両端が図に入る型のある関係（同じ向きの同じ relation は値が違っても1本）だけを持ち、JOURNAL の journal を除く",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "graph",
+    "REQ-001",
+    "--depth",
+    "1",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

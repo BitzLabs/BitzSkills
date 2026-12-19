@@ -6,5 +6,8 @@ verify:
     default:
       argv: [uv, run, --project, plugins/bitz-core, python, tests/bitz-core/run_test_files.py, "{tests}"]
       cwd: .
+    bitz-sdd:
+      argv: [uv, run, --project, ../../plugins/bitz-sdd, python, -m, unittest, "{tests}"]
+      cwd: tests/bitz-sdd
 safety:
   protectApprovedRequirements: true

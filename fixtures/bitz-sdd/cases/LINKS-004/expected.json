@@ -1,0 +1,73 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.11.0",
+    "operation": "links",
+    "status": "passed",
+    "document": {
+      "id": "PLAN-001",
+      "kind": "plan",
+      "path": ".spec/plans/PLAN-001.md",
+      "title": "保存の計画"
+    },
+    "outgoing": {
+      "relations": [
+        {
+          "relation": "exit",
+          "value": "PLAN-002",
+          "id": "PLAN-002",
+          "path": null
+        },
+        {
+          "relation": "exit",
+          "value": "REQ-001",
+          "id": "REQ-001",
+          "path": ".spec/requirements/REQ-001.md"
+        },
+        {
+          "relation": "exit",
+          "value": "TASK-001",
+          "id": "TASK-001",
+          "path": ".spec/tasks/TASK-001.md"
+        },
+        {
+          "relation": "exit",
+          "value": "TASK-002",
+          "id": "TASK-002",
+          "path": ".spec/tasks/TASK-002.md"
+        },
+        {
+          "relation": "related",
+          "value": "NOTE-001",
+          "id": "NOTE-001",
+          "path": ".spec/notes/NOTE-001-保存.md"
+        },
+        {
+          "relation": "serves",
+          "value": "MS-001",
+          "id": "MS-001",
+          "path": ".spec/plans/MS-001.md"
+        }
+      ],
+      "links": [],
+      "mentions": []
+    },
+    "incoming": {
+      "relations": [
+        {
+          "relation": "x-plan",
+          "value": "PLAN-001",
+          "id": "TASK-001",
+          "kind": "task",
+          "path": ".spec/tasks/TASK-001.md"
+        }
+      ],
+      "links": [],
+      "mentions": []
+    },
+    "diagnostics": []
+  }
+}

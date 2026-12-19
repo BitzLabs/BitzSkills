@@ -1,0 +1,94 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.11.0",
+    "operation": "graph",
+    "status": "passed",
+    "root": "REQ-001",
+    "depth": 1,
+    "nodes": [
+      {
+        "id": "REQ-001",
+        "kind": "requirement",
+        "path": ".spec/requirements/REQ-001.md",
+        "title": "注文を保存する",
+        "distance": 0
+      },
+      {
+        "id": "NOTE-001",
+        "kind": "note",
+        "path": ".spec/notes/NOTE-001-保存.md",
+        "title": "保存先の調査",
+        "distance": 1
+      },
+      {
+        "id": "PLAN-001",
+        "kind": "plan",
+        "path": ".spec/plans/PLAN-001.md",
+        "title": "保存の計画",
+        "distance": 1
+      },
+      {
+        "id": "TASK-001",
+        "kind": "task",
+        "path": ".spec/tasks/TASK-001.md",
+        "title": "保存を作る",
+        "distance": 1
+      },
+      {
+        "id": "TECH-001",
+        "kind": "technical",
+        "path": ".spec/technical/TECH-001.md",
+        "title": "保存の方式",
+        "distance": 1
+      }
+    ],
+    "edges": [
+      {
+        "from": "NOTE-001",
+        "to": "REQ-001",
+        "relation": "analyzes"
+      },
+      {
+        "from": "NOTE-001",
+        "to": "TECH-001",
+        "relation": "related"
+      },
+      {
+        "from": "PLAN-001",
+        "to": "NOTE-001",
+        "relation": "related"
+      },
+      {
+        "from": "PLAN-001",
+        "to": "REQ-001",
+        "relation": "exit"
+      },
+      {
+        "from": "PLAN-001",
+        "to": "TASK-001",
+        "relation": "exit"
+      },
+      {
+        "from": "TASK-001",
+        "to": "PLAN-001",
+        "relation": "x-plan"
+      },
+      {
+        "from": "TASK-001",
+        "to": "REQ-001",
+        "relation": "addresses"
+      },
+      {
+        "from": "TECH-001",
+        "to": "REQ-001",
+        "relation": "refines"
+      }
+    ],
+    "mermaid": "graph LR\n  REQ_001[\"REQ-001<br/>注文を保存する\"]\n  NOTE_001[\"NOTE-001<br/>保存先の調査\"]\n  PLAN_001[\"PLAN-001<br/>保存の計画\"]\n  TASK_001[\"TASK-001<br/>保存を作る\"]\n  TECH_001[\"TECH-001<br/>保存の方式\"]\n  NOTE_001 -->|analyzes| REQ_001\n  NOTE_001 -->|related| TECH_001\n  PLAN_001 -->|related| NOTE_001\n  PLAN_001 -->|exit| REQ_001\n  PLAN_001 -->|exit| TASK_001\n  TASK_001 -->|x-plan| PLAN_001\n  TASK_001 -->|addresses| REQ_001\n  TECH_001 -->|refines| REQ_001\n  style REQ_001 stroke-width:4px\n",
+    "diagnostics": []
+  }
+}

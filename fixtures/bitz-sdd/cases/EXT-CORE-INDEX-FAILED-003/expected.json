@@ -1,0 +1,62 @@
+{
+  "exitCode": 1,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.11.0",
+    "operation": "graph",
+    "status": "failed",
+    "root": "NOTE-001",
+    "depth": 1,
+    "nodes": [
+      {
+        "id": "NOTE-001",
+        "kind": "note",
+        "path": ".spec/notes/NOTE-001.md",
+        "title": "調査",
+        "distance": 0
+      },
+      {
+        "id": "NOTE-002",
+        "kind": "note",
+        "path": ".spec/notes/NOTE-002.md",
+        "title": "続き",
+        "distance": 1
+      },
+      {
+        "id": "REQ-001",
+        "kind": "requirement",
+        "path": null,
+        "title": null,
+        "distance": 1
+      }
+    ],
+    "edges": [
+      {
+        "from": "NOTE-001",
+        "to": "NOTE-002",
+        "relation": "related"
+      },
+      {
+        "from": "NOTE-001",
+        "to": "REQ-001",
+        "relation": "analyzes"
+      },
+      {
+        "from": "NOTE-002",
+        "to": "NOTE-001",
+        "relation": "follows"
+      }
+    ],
+    "mermaid": "graph LR\n  NOTE_001[\"NOTE-001<br/>調査\"]\n  NOTE_002[\"NOTE-002<br/>続き\"]\n  REQ_001[\"REQ-001<br/>（文書がない）\"]\n  NOTE_001 -->|related| NOTE_002\n  NOTE_001 -->|analyzes| REQ_001\n  NOTE_002 -->|follows| NOTE_001\n  style NOTE_001 stroke-width:4px\n",
+    "diagnostics": [
+      {
+        "code": "EXT-CORE-INDEX-FAILED",
+        "severity": "error",
+        "path": null,
+        "line": null
+      }
+    ]
+  }
+}

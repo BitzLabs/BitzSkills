@@ -1,0 +1,84 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.11.0",
+    "operation": "graph",
+    "status": "passed",
+    "root": "NOTE-010",
+    "depth": 1,
+    "nodes": [
+      {
+        "id": "NOTE-010",
+        "kind": "note",
+        "path": ".spec/notes/NOTE-010.md",
+        "title": "A&B #1 100% <x> \"q\" `c`",
+        "distance": 0
+      },
+      {
+        "id": "NOTE-011",
+        "kind": "note",
+        "path": ".spec/notes/NOTE-011.md",
+        "title": "制御\t文字\u0007ととと と ",
+        "distance": 1
+      },
+      {
+        "id": "NOTE-012",
+        "kind": "note",
+        "path": ".spec/notes/NOTE-012.md",
+        "title": null,
+        "distance": 1
+      },
+      {
+        "id": "NOTE-013",
+        "kind": "note",
+        "path": null,
+        "title": null,
+        "distance": 1
+      },
+      {
+        "id": "REQ-404",
+        "kind": "requirement",
+        "path": null,
+        "title": null,
+        "distance": 1
+      }
+    ],
+    "edges": [
+      {
+        "from": "NOTE-010",
+        "to": "NOTE-010",
+        "relation": "related"
+      },
+      {
+        "from": "NOTE-010",
+        "to": "NOTE-011",
+        "relation": "related"
+      },
+      {
+        "from": "NOTE-010",
+        "to": "NOTE-012",
+        "relation": "related"
+      },
+      {
+        "from": "NOTE-010",
+        "to": "NOTE-013",
+        "relation": "related"
+      },
+      {
+        "from": "NOTE-010",
+        "to": "REQ-404",
+        "relation": "related"
+      },
+      {
+        "from": "NOTE-013",
+        "to": "NOTE-010",
+        "relation": "related"
+      }
+    ],
+    "mermaid": "graph LR\n  NOTE_010[\"NOTE-010<br/>A#38;B #35;1 100#37; #60;x#62; #34;q#34; #96;c#96;\"]\n  NOTE_011[\"NOTE-011<br/>制御�文字�と�と�と�と�\"]\n  NOTE_012[\"NOTE-012\"]\n  NOTE_013[\"NOTE-013<br/>（文書が2つ以上ある）\"]\n  REQ_404[\"REQ-404<br/>（文書がない）\"]\n  NOTE_010 -->|related| NOTE_010\n  NOTE_010 -->|related| NOTE_011\n  NOTE_010 -->|related| NOTE_012\n  NOTE_010 -->|related| NOTE_013\n  NOTE_010 -->|related| REQ_404\n  NOTE_013 -->|related| NOTE_010\n  style NOTE_010 stroke-width:4px\n",
+    "diagnostics": []
+  }
+}

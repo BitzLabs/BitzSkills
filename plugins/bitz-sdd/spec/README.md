@@ -14,6 +14,7 @@ SDD の拡張の CLI `bitz-sdd` の規範である（ADR-091）。設計の経�
 | [08_plan_status.md](08_plan_status.md) | PLAN の通過の条件の評価、記録の読み方と古さ、検査の保護（第4段） |
 | [09_write_commands.md](09_write_commands.md) | 書くコマンド `record verify`、`journal add`、`plan new`（第5段の前半） |
 | [10_plan_pass.md](10_plan_pass.md) | 段階の通過の記録 `plan pass` と、`record verify --plan`（第5段の後半） |
+| [11_links.md](11_links.md) | 文書のつながり `links` と `graph`、切れたリンクの正しいパスの提示（0.11.0） |
 
 機械が読む形は `../schemas/` の JSON Schema（Draft 2020-12）を正本とする。
 
@@ -30,11 +31,12 @@ SDD の拡張の CLI `bitz-sdd` の規範である（ADR-091）。設計の経�
 | `plan-status.schema.json` | `bitz-sdd plan status` と `plan next` の結果（第4段）。`$defs/rules` は記録の置き場と読み方の定数。記録の形は `bitz-quality` のスキーマを正本とする |
 | `write-result.schema.json` | 書くコマンドの結果（第5段の前半）。`$defs/rules` は書くコマンドの定数 |
 | `plan-pass-result.schema.json` | `bitz-sdd plan pass` の結果（第5段の後半）。`$defs/rules` は `plan pass` の定数 |
+| `links-result.schema.json`、`graph-result.schema.json` | `bitz-sdd links` と `bitz-sdd graph` の結果（0.11.0）。`links-result` の `$defs/rules` は、つながりの定数 |
 
 - 実装は、規則の定数（状態と種類の語彙、遷移、必須の節、字句の正規表現、添付の種類と上限、診断コードと重大度、設定の既定の値）を
   スキーマ（各フロントマターのスキーマと `journal-entry.schema.json`、`task-extension.schema.json` の `$defs/rules`、`lint-result.schema.json` の `$defs/severityByCode`、`config.schema.json` の `default` と `$defs/limits`）
   から読み、別に持たない（ADR-091 の Decision 1）。本文の表とスキーマが食い違う場合は、誤りとして両方を直す。
-- 検証は Draft 2020-12 で行う。`report-stale.schema.json`、`report-overdue.schema.json`、`plan-status.schema.json`、`write-result.schema.json`、`plan-pass-result.schema.json` は `lint-result.schema.json` の `$defs/diagnostic` を参照するので、同じ登録簿に入れて検証する。
+- 検証は Draft 2020-12 で行う。`report-stale.schema.json`、`report-overdue.schema.json`、`plan-status.schema.json`、`write-result.schema.json`、`plan-pass-result.schema.json`、`links-result.schema.json`、`graph-result.schema.json` は `lint-result.schema.json` の `$defs/diagnostic` を参照するので、同じ登録簿に入れて検証する。
 - スキーマの検証の違反から診断コードを決める方法は、02_note §4.1 による（キーワード `x-diagnostic`）。
 
 ## 既知の制限（第1段から）
@@ -84,4 +86,4 @@ SDD の拡張の CLI `bitz-sdd` の規範である（ADR-091）。設計の経�
   変える前の検査の変更も見えない（第5段）。
 - 部分クローンや浅いクローンでは、記録と基準版を判定できず `unknown` や警告になりやすい。CI で `plan status` を使うときは、全部の履歴と内容を取る（第4段）。
 
-第1段の範囲は note と、その検査に要る共通の部分である。第2段で JOURNAL と spike を、第3段で MS と PLAN の静的な検査とリスクの帯を、第4段で PLAN の通過の条件の評価を、第5段の前半で書くコマンド（`record verify`、`journal add`、`plan new`）を、後半で段階の通過の記録（`plan pass`）を加えた。`links`、`graph` は、後の段で規範から加える。
+第1段の範囲は note と、その検査に要る共通の部分である。第2段で JOURNAL と spike を、第3段で MS と PLAN の静的な検査とリスクの帯を、第4段で PLAN の通過の条件の評価を、第5段の前半で書くコマンド（`record verify`、`journal add`、`plan new`）を、後半で段階の通過の記録（`plan pass`）を加えた。0.11.0 で文書のつながりを加えた。ほかは、後の段で規範から加える。

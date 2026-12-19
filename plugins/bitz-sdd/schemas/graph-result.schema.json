@@ -1,0 +1,273 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "graph-result.schema.json",
+  "$comment": "bitz-sdd graph --format json の結果（spec/11_links.md §5）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "tool",
+    "toolVersion",
+    "operation",
+    "status",
+    "root",
+    "depth",
+    "nodes",
+    "edges",
+    "mermaid",
+    "diagnostics"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0"
+    },
+    "tool": {
+      "const": "bitz-sdd"
+    },
+    "toolVersion": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    },
+    "operation": {
+      "const": "graph"
+    },
+    "status": {
+      "enum": [
+        "passed",
+        "failed",
+        "error"
+      ]
+    },
+    "root": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "pattern": "^(?:REQ|TECH|ADR|TASK|NOTE|MS|PLAN)-[0-9]{3,}$",
+          "not": {
+            "pattern": "[\\n\\r]"
+          }
+        }
+      ]
+    },
+    "depth": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "path",
+          "title",
+          "distance"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^(?:REQ|TECH|ADR|TASK|NOTE|MS|PLAN)-[0-9]{3,}$",
+            "not": {
+              "pattern": "[\\n\\r]"
+            }
+          },
+          "kind": {
+            "enum": [
+              "requirement",
+              "technical",
+              "decision",
+              "task",
+              "note",
+              "milestone",
+              "plan"
+            ]
+          },
+          "path": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "minLength": 1
+              }
+            ]
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "minLength": 1
+              }
+            ]
+          },
+          "distance": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9
+          }
+        }
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "from",
+          "to",
+          "relation"
+        ],
+        "properties": {
+          "from": {
+            "type": "string",
+            "pattern": "^(?:REQ|TECH|ADR|TASK|NOTE|MS|PLAN)-[0-9]{3,}$",
+            "not": {
+              "pattern": "[\\n\\r]"
+            }
+          },
+          "to": {
+            "type": "string",
+            "pattern": "^(?:REQ|TECH|ADR|TASK|NOTE|MS|PLAN)-[0-9]{3,}$",
+            "not": {
+              "pattern": "[\\n\\r]"
+            }
+          },
+          "relation": {
+            "enum": [
+              "requires",
+              "refines",
+              "addresses",
+              "supersedes",
+              "related",
+              "x-derived-from",
+              "x-plan",
+              "analyzes",
+              "follows",
+              "after",
+              "serves",
+              "exit"
+            ]
+          }
+        }
+      },
+      "uniqueItems": true
+    },
+    "mermaid": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "pattern": "^graph LR\\n"
+        }
+      ]
+    },
+    "diagnostics": {
+      "type": "array",
+      "items": {
+        "$ref": "lint-result.schema.json#/$defs/diagnostic"
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "error"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "root": {
+            "type": "null"
+          },
+          "nodes": {
+            "maxItems": 0
+          },
+          "edges": {
+            "maxItems": 0
+          },
+          "mermaid": {
+            "type": "null"
+          },
+          "diagnostics": {
+            "minItems": 1
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "root": {
+            "type": "string"
+          },
+          "nodes": {
+            "minItems": 1
+          },
+          "mermaid": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "failed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "diagnostics": {
+            "contains": {
+              "properties": {
+                "code": {
+                  "const": "EXT-CORE-INDEX-FAILED"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "passed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "diagnostics": {
+            "not": {
+              "contains": {
+                "properties": {
+                  "severity": {
+                    "const": "error"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

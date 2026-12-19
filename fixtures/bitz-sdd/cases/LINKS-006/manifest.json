@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "1.0",
+  "id": "LINKS-006",
+  "description": "ADR から出る supersedes と x-derived-from、入る requires を返す",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "links",
+    "ADR-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

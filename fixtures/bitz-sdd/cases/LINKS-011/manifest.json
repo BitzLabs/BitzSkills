@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "LINKS-011",
+  "description": "TASK の ID は JOURNAL でなく TASK の文書を指し、JOURNAL からは journal の関係が入り、JOURNAL のファイルへのリンクは TASK へ入るリンクでない",
+  "covers": [
+    "EXT-DOCUMENT-UNAVAILABLE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "links",
+    "TASK-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

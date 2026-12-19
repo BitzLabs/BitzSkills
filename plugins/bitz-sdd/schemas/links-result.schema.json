@@ -1,0 +1,575 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "links-result.schema.json",
+  "$comment": "bitz-sdd links --format json の結果（spec/11_links.md §4）。$defs/rules は、つながりの定数の正本である",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "tool",
+    "toolVersion",
+    "operation",
+    "status",
+    "document",
+    "outgoing",
+    "incoming",
+    "diagnostics"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0"
+    },
+    "tool": {
+      "const": "bitz-sdd"
+    },
+    "toolVersion": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    },
+    "operation": {
+      "const": "links"
+    },
+    "status": {
+      "enum": [
+        "passed",
+        "failed",
+        "error"
+      ]
+    },
+    "document": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "kind",
+            "path",
+            "title"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^(?:REQ|TECH|ADR|TASK|NOTE|MS|PLAN)-[0-9]{3,}$",
+              "not": {
+                "pattern": "[\\n\\r]"
+              }
+            },
+            "kind": {
+              "enum": [
+                "requirement",
+                "technical",
+                "decision",
+                "task",
+                "note",
+                "milestone",
+                "plan"
+              ]
+            },
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "title": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string",
+                  "minLength": 1
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "outgoing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "relations",
+        "links",
+        "mentions"
+      ],
+      "properties": {
+        "relations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "relation",
+              "value",
+              "id",
+              "path"
+            ],
+            "properties": {
+              "relation": {
+                "enum": [
+                  "requires",
+                  "refines",
+                  "addresses",
+                  "supersedes",
+                  "related",
+                  "x-derived-from",
+                  "x-plan",
+                  "analyzes",
+                  "follows",
+                  "after",
+                  "serves",
+                  "exit"
+                ]
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^(?:REQ|TECH|ADR|TASK|NOTE|MS|PLAN)-[0-9]{3,}$",
+                "not": {
+                  "pattern": "[\\n\\r]"
+                }
+              },
+              "path": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "line",
+              "target",
+              "path",
+              "id",
+              "exists"
+            ],
+            "properties": {
+              "line": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "target": {
+                "type": "string",
+                "minLength": 1
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "id": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^(?:REQ|TECH|ADR|TASK|NOTE|MS|PLAN)-[0-9]{3,}$",
+                    "not": {
+                      "pattern": "[\\n\\r]"
+                    }
+                  }
+                ]
+              },
+              "exists": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "mentions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "path",
+              "lines"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^(?:REQ|TECH|ADR|TASK|NOTE|MS|PLAN)-[0-9]{3,}$",
+                "not": {
+                  "pattern": "[\\n\\r]"
+                }
+              },
+              "path": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                ]
+              },
+              "lines": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "incoming": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "relations",
+        "links",
+        "mentions"
+      ],
+      "properties": {
+        "relations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "relation",
+              "value",
+              "id",
+              "kind",
+              "path"
+            ],
+            "properties": {
+              "relation": {
+                "enum": [
+                  "requires",
+                  "refines",
+                  "addresses",
+                  "supersedes",
+                  "related",
+                  "x-derived-from",
+                  "x-plan",
+                  "analyzes",
+                  "follows",
+                  "after",
+                  "serves",
+                  "exit",
+                  "journal"
+                ]
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^(?:REQ|TECH|ADR|TASK|NOTE|MS|PLAN)-[0-9]{3,}$",
+                "not": {
+                  "pattern": "[\\n\\r]"
+                }
+              },
+              "kind": {
+                "enum": [
+                  "requirement",
+                  "technical",
+                  "decision",
+                  "task",
+                  "note",
+                  "milestone",
+                  "plan",
+                  "journal"
+                ]
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "kind",
+              "path",
+              "line",
+              "target"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^(?:REQ|TECH|ADR|TASK|NOTE|MS|PLAN)-[0-9]{3,}$",
+                "not": {
+                  "pattern": "[\\n\\r]"
+                }
+              },
+              "kind": {
+                "enum": [
+                  "requirement",
+                  "technical",
+                  "decision",
+                  "task",
+                  "note",
+                  "milestone",
+                  "plan",
+                  "journal"
+                ]
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "line": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "target": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "mentions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "kind",
+              "path",
+              "lines"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^(?:REQ|TECH|ADR|TASK|NOTE|MS|PLAN)-[0-9]{3,}$",
+                "not": {
+                  "pattern": "[\\n\\r]"
+                }
+              },
+              "kind": {
+                "enum": [
+                  "requirement",
+                  "technical",
+                  "decision",
+                  "task",
+                  "note",
+                  "milestone",
+                  "plan",
+                  "journal"
+                ]
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "lines": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "diagnostics": {
+      "type": "array",
+      "items": {
+        "$ref": "lint-result.schema.json#/$defs/diagnostic"
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "error"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "document": {
+            "type": "null"
+          },
+          "outgoing": {
+            "properties": {
+              "relations": {
+                "maxItems": 0
+              },
+              "links": {
+                "maxItems": 0
+              },
+              "mentions": {
+                "maxItems": 0
+              }
+            }
+          },
+          "incoming": {
+            "properties": {
+              "relations": {
+                "maxItems": 0
+              },
+              "links": {
+                "maxItems": 0
+              },
+              "mentions": {
+                "maxItems": 0
+              }
+            }
+          },
+          "diagnostics": {
+            "minItems": 1
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "document": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "failed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "diagnostics": {
+            "contains": {
+              "properties": {
+                "code": {
+                  "const": "EXT-CORE-INDEX-FAILED"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "passed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "diagnostics": {
+            "not": {
+              "contains": {
+                "properties": {
+                  "severity": {
+                    "const": "error"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "rules": {
+      "$comment": "つながりの定数（spec/11_links.md）。検証には使わない。実装はここから読み、別に持たない",
+      "const": {
+        "idPattern": "^(?:REQ|TECH|ADR|TASK|NOTE|MS|PLAN)-[0-9]{3,}$",
+        "depthPattern": "^[1-9]$",
+        "defaultDepth": 1,
+        "mentionPattern": "(?<![A-Za-z0-9_-])(?:REQ|TECH|ADR|TASK|NOTE|MS|PLAN)-[0-9]{3,}(?![A-Za-z0-9_])",
+        "linkTargetIdPattern": "^(?:REQ|TECH|ADR|TASK|NOTE|MS|PLAN)-[0-9]{3,}(?![0-9])",
+        "kindByPrefix": {
+          "REQ": "requirement",
+          "TECH": "technical",
+          "ADR": "decision",
+          "TASK": "task",
+          "NOTE": "note",
+          "MS": "milestone",
+          "PLAN": "plan"
+        },
+        "coreRelations": [
+          "requires",
+          "refines",
+          "addresses",
+          "supersedes",
+          "related"
+        ],
+        "noteRelations": [
+          "analyzes",
+          "follows",
+          "related"
+        ],
+        "milestoneRelations": [
+          "after",
+          "related"
+        ],
+        "planRelations": [
+          "serves",
+          "related"
+        ],
+        "derivedFromRelation": "x-derived-from",
+        "planRelation": "x-plan",
+        "exitRelation": "exit",
+        "journalRelation": "journal",
+        "graphExcludedRelations": [
+          "journal"
+        ],
+        "mermaidEscaped": "&#%:<>\"`",
+        "missingLabel": "（文書がない）",
+        "duplicateLabel": "（文書が2つ以上ある）",
+        "suggestionEncoded": "()%#?\":`\\<>",
+        "mermaidReplacedSeparators": "  ",
+        "coreIndex": {
+          "operation": "index",
+          "schemaVersion": "1.1",
+          "scope": "workspace",
+          "passingStatuses": [
+            "passed",
+            "passed_with_warnings"
+          ]
+        }
+      }
+    }
+  }
+}

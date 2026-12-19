@@ -1,0 +1,167 @@
+{
+  "exitCode": 1,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.11.0",
+    "operation": "lint",
+    "status": "failed",
+    "diagnostics": [
+      {
+        "code": "LINK-BROKEN",
+        "severity": "error",
+        "path": ".spec/journal/TASK-001.md",
+        "line": 5,
+        "suggestions": [
+          {
+            "target": "TASK-002.md",
+            "path": "../tasks/TASK-002.md"
+          }
+        ]
+      },
+      {
+        "code": "LINK-BROKEN",
+        "severity": "error",
+        "path": ".spec/notes/NOTE-001.md",
+        "line": 33,
+        "suggestions": [
+          {
+            "target": "NOTE-002.md",
+            "path": "NOTE-002-日本%20語%E3%80%80%28案%29%231%25.md"
+          }
+        ]
+      },
+      {
+        "code": "LINK-BROKEN",
+        "severity": "error",
+        "path": ".spec/notes/NOTE-001.md",
+        "line": 34,
+        "suggestions": [
+          {
+            "target": "../REQ-001.md",
+            "path": "../requirements/sub%20dir/REQ-001.md"
+          },
+          {
+            "target": "REQ-001-old.md#節?x",
+            "path": "../requirements/sub%20dir/REQ-001.md#節?x"
+          },
+          {
+            "target": "TASK-002.md?v=1#a",
+            "path": "../tasks/TASK-002.md?v=1#a"
+          }
+        ]
+      },
+      {
+        "code": "LINK-BROKEN",
+        "severity": "error",
+        "path": ".spec/notes/NOTE-001.md",
+        "line": 35,
+        "suggestions": [
+          {
+            "target": "NOTE%2D002.md",
+            "path": "NOTE-002-日本%20語%E3%80%80%28案%29%231%25.md"
+          }
+        ]
+      },
+      {
+        "code": "LINK-BROKEN",
+        "severity": "error",
+        "path": ".spec/notes/NOTE-001.md",
+        "line": 36,
+        "suggestions": [
+          {
+            "target": "NOTE-004.md",
+            "path": "NOTE-004-%3F%22%3A%3C%3E%01.md"
+          }
+        ]
+      },
+      {
+        "code": "LINK-BROKEN",
+        "severity": "error",
+        "path": ".spec/notes/NOTE-001.md",
+        "line": 37,
+        "suggestions": [
+          {
+            "target": "TASK-001-x.md",
+            "path": "../tasks/TASK-001.md"
+          }
+        ]
+      },
+      {
+        "code": "LINK-BROKEN",
+        "severity": "error",
+        "path": ".spec/notes/NOTE-001.md",
+        "line": 38,
+        "suggestions": [
+          {
+            "target": "NOTE-002x.md",
+            "path": "NOTE-002-日本%20語%E3%80%80%28案%29%231%25.md"
+          }
+        ]
+      },
+      {
+        "code": "LINK-BROKEN",
+        "severity": "error",
+        "path": ".spec/notes/NOTE-001.md",
+        "line": 39,
+        "suggestions": [
+          {
+            "target": "NOTE-002.md",
+            "path": "NOTE-002-日本%20語%E3%80%80%28案%29%231%25.md"
+          },
+          {
+            "target": "MS-001.md",
+            "path": "../plans/MS-001.md"
+          },
+          {
+            "target": "NOTE-002.md#x",
+            "path": "NOTE-002-日本%20語%E3%80%80%28案%29%231%25.md#x"
+          }
+        ]
+      },
+      {
+        "code": "LINK-BROKEN",
+        "severity": "error",
+        "path": ".spec/notes/NOTE-001.md",
+        "line": 40,
+        "suggestions": [
+          {
+            "target": "../plans/MS-001-old.md",
+            "path": "../plans/MS-001.md"
+          }
+        ]
+      },
+      {
+        "code": "EXT-ID-DUPLICATE",
+        "severity": "error",
+        "path": ".spec/notes/NOTE-003-a.md",
+        "line": null
+      },
+      {
+        "code": "EXT-ID-DUPLICATE",
+        "severity": "error",
+        "path": ".spec/notes/NOTE-003-b.md",
+        "line": null
+      },
+      {
+        "code": "EXT-YAML-INVALID",
+        "severity": "error",
+        "path": ".spec/notes/NOTE-004-?\":<>\u0001.md",
+        "line": null
+      },
+      {
+        "code": "LINK-BROKEN",
+        "severity": "error",
+        "path": ".spec/plans/PLAN-001.md",
+        "line": 14,
+        "suggestions": [
+          {
+            "target": "NOTE-002.md",
+            "path": "../notes/NOTE-002-日本%20語%E3%80%80%28案%29%231%25.md"
+          }
+        ]
+      }
+    ]
+  }
+}

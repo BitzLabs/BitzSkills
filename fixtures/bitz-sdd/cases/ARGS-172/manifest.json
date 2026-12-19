@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "1.0",
+  "id": "ARGS-172",
+  "description": "links の ID の接頭辞が対象の種類でない（JOURNAL）なら引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "links",
+    "JOURNAL-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

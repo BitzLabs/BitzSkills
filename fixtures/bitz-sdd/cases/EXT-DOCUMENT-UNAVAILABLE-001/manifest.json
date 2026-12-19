@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-DOCUMENT-UNAVAILABLE-001",
+  "description": "links の対象の ID の文書が2つあれば、それぞれのパスの EXT-DOCUMENT-UNAVAILABLE で error になる",
+  "covers": [
+    "EXT-DOCUMENT-UNAVAILABLE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "links",
+    "NOTE-003",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

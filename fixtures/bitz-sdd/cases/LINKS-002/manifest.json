@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "1.0",
+  "id": "LINKS-002",
+  "description": "TASK から出る関係（規範文 ID の値は : の前を ID とし、x-plan、requires）と入る関係（同じ TASK を複数の段階と条件で参照する PLAN の exit は1本、JOURNAL の journal）を返し、別のワークスペースへの参照を除く",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "links",
+    "TASK-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

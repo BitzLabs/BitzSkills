@@ -1,7 +1,7 @@
 # bitz-sdd の fixture の形式
 
 本書は、`bitz-sdd` の受入れに使う fixture の形と、それを実行する道具の契約を定める（ADR-091 の Decision 4）。
-fixture の期待値は、[01_共通契約.md](01_共通契約.md)、[02_note.md](02_note.md)、[04_journal.md](04_journal.md)、[05_spike.md](05_spike.md)、[06_ms.md](06_ms.md)、[07_plan.md](07_plan.md)、[08_plan_status.md](08_plan_status.md)、[09_write_commands.md](09_write_commands.md)、[10_plan_pass.md](10_plan_pass.md) と `schemas/` だけを根拠に決め、実装を読んで合わせない。
+fixture の期待値は、[01_共通契約.md](01_共通契約.md)、[02_note.md](02_note.md)、[04_journal.md](04_journal.md)、[05_spike.md](05_spike.md)、[06_ms.md](06_ms.md)、[07_plan.md](07_plan.md)、[08_plan_status.md](08_plan_status.md)、[09_write_commands.md](09_write_commands.md)、[10_plan_pass.md](10_plan_pass.md)、[11_links.md](11_links.md) と `schemas/` だけを根拠に決め、実装を読んで合わせない。
 
 ## 1. 置き場
 
@@ -124,7 +124,7 @@ fixtures/bitz-sdd/
   "result": {
     "schemaVersion": "1.0",
     "tool": "bitz-sdd",
-    "toolVersion": "0.10.0",
+    "toolVersion": "0.11.0",
     "operation": "lint",
     "status": "failed",
     "diagnostics": [
@@ -141,14 +141,16 @@ fixtures/bitz-sdd/
 | `result` | `stdout` が `"json"` のとき必須 | 期待する結果。`diagnostics[].message` を書かない |
 | `stderr` | — | `"nonempty"` なら、標準エラー出力が空でないことを確かめる |
 | `files` | — | 期待するファイルの変更の配列（§4.1）。省けば変更なし |
+| `text` | — | `stdout` が `"text"` のとき、標準出力の全体と等しいことを確かめる文字列（`graph` の fixture だけで使う） |
 
 比べ方:
 
 - `stdout: "json"` では、標準出力を JSON として読み、`operation` が `lint` なら `schemas/lint-result.schema.json` に、`report-stale` なら
-  `schemas/report-stale.schema.json` に、`report-overdue` なら `schemas/report-overdue.schema.json` に、`plan-status` なら `schemas/plan-status.schema.json` に、`plan-next` なら同じスキーマの `$defs/planNext` に、`record-verify`、`journal-add`、`plan-new` なら `schemas/write-result.schema.json` に、`plan-pass` なら `schemas/plan-pass-result.schema.json` に合うことを確かめる。
+  `schemas/report-stale.schema.json` に、`report-overdue` なら `schemas/report-overdue.schema.json` に、`plan-status` なら `schemas/plan-status.schema.json` に、`plan-next` なら同じスキーマの `$defs/planNext` に、`record-verify`、`journal-add`、`plan-new` なら `schemas/write-result.schema.json` に、`plan-pass` なら `schemas/plan-pass-result.schema.json` に、`links` なら `schemas/links-result.schema.json` に、`graph` なら `schemas/graph-result.schema.json` に合うことを確かめる。
   `plan-status` の `phases[].conditions[].reasons` と `plan-pass` の `phase.conditions[].reasons` は文言なので、`message` と同じく、比べる前に実際の結果から除く（期待値に書かない）。そのうえで、`diagnostics[]` の各要素から `message` を除いたものを、`result` と**完全に**比べる
   （キーの過不足、配列の順序と件数を含む）。
-- `stdout: "text"` では、標準出力が空でないことだけを確かめる。文言は比べない。
+- `stdout: "text"` では、標準出力が空でないことだけを確かめる。文言は比べない。ただし、`expected.json` に `text`（文字列）があれば、標準出力の全体がそれと等しいことを確かめる（`graph` の text の形。
+  ほかのコマンドの fixture では使わない）。
 - `stdout: "empty"` では、標準出力が空であることを確かめる。
 
 ### 4.1 ファイルの変更（`files`）
@@ -181,9 +183,10 @@ CLI と Core を呼び出さずに、次を確かめる。1件でも当たれば
    `<ディレクトリ>/`）を付けたものが `files` にあり、`change` が、`created` には `created`、`appended` と `modified` には `modified` で対応する、終了コードが4でない `journal add` と `--by` のある `plan pass` の `args` に `--at` がある）。
 2. `covers` の各コードが、`schemas/lint-result.schema.json` の診断コードの一覧にある。
 3. 診断コードの一覧の各コードについて、そのコードを `covers` に持ち、かつ `result.diagnostics` にそのコードが現れる fixture が1件以上ある（陽性の例）。
+   ただし、`EXT-CORE-INDEX-UNAVAILABLE` と `EXT-INPUT-CHANGED` は fixture で作れない（fixture の Core は索引を持ち、索引の後に文書を変えられない）ので、陽性の例を求めず、実装の単体試験で確かめる。
 4. 診断コードの一覧の各コードについて、そのコードを `covers` に持ち、かつ `result.diagnostics` にそのコードが現れない fixture が1件以上ある（陰性の例。
    規則の条件の境目で診断が出ないことを確かめる）。ただし、`EXT-WORKSPACE-MISSING`、`EXT-MULTI-UNSUPPORTED`、`EXT-CORE-UNAVAILABLE`、`EXT-GIT-UNAVAILABLE` は除く。
-5. `stdout` が `"empty"` の fixture の終了コードは4である。
+5. `stdout` が `"empty"` の fixture の終了コードは4である。ただし、`graph` の text の形で状態が `error` の fixture は、終了コード3で、`stderr` を `"nonempty"` とする（11_links §5）。
 6. `plan status`、`plan next`、`plan pass`、`record verify --plan`、`lint` の fixture の期待値が、`plan_reference.py` の計算（§5.1）と一致する。
 
 ### 5.1 独立の計算（`plan_reference.py`）

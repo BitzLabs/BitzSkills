@@ -48,6 +48,13 @@ OPTIONS: dict[str, dict[str, bool]] = {
     },
     "plan": {"--workspace": True, "--base": True, "--format": True},
 }
+# links と graph のオプション（値を取るか。11_links §1）
+DEPTH = "--depth"
+CONNECTION_OPTIONS: dict[str, dict[str, bool]] = {
+    "links": {"--workspace": True, "--format": True},
+    "graph": {"--workspace": True, "--format": True, DEPTH: True},
+}
+GRAPH = "graph"
 PLAN_COMMANDS = ("status", "next")
 RECORD_VERIFY = ("record", "verify")
 JOURNAL_ADD = ("journal", "add")
@@ -69,6 +76,8 @@ USAGE = """\
   bitz-sdd journal add <TASK-ID> --status <状態> [--did <文>] [--result <文>] [--reason <文>] [--resume <文>]
                        [--next <文>] [--summary <文>] [--at <日時>] [--workspace <パス>] [--format json|text]
   bitz-sdd plan new --title <題> (--single-phase | --phase <題>...) [--serves <MS-ID>]... [--workspace <パス>] [--format json|text]
+  bitz-sdd links <ID> [--workspace <パス>] [--format json|text]
+  bitz-sdd graph <ID> [--depth <深さ>] [--workspace <パス>] [--format json|text]
   bitz-sdd --version
   bitz-sdd --help
 
@@ -88,6 +97,11 @@ USAGE = """\
                   （エージェントは、人の判断なしに --by を付けない。記録はコミットし、マージコミットで統合する）
   journal add     TASK の経過の記録（JOURNAL）を1件、.spec/journal/<TASK-ID>.md の末尾へ書く
   plan new        PLAN のひな形を、次の番号で .spec/plans/ に書く
+  links           文書（REQ、TECH、ADR、TASK、NOTE、MS、PLAN の ID）から出るつながりと、入るつながりを、型のある関係、
+                  本文のリンク、本文での言及に分けて示す（ファイルを書かない）
+  graph           文書から --depth までの型のある関係を、Mermaid の図にする。text の形では図の文字列だけを書き、
+                  診断は標準エラー出力へ書く（ファイルを書かない）
+                  links と graph は Core 1.1 以上の文書索引（bitz index）を使い、Core の check と拡張の lint は行わない
 
 オプション:
   --workspace <パス>    ワークスペースを探し始めるパス（既定は現在のディレクトリ）
@@ -96,6 +110,7 @@ USAGE = """\
   --task-days <日数>    report --stale の TASK の閾値（1〜999999999）
   --now                 report の基準の時点を、HEAD のコミットの日時ではなく実行した時点にする
   --timeout <秒>        record verify で Core の verify に渡す制限時間（1〜3600）
+  --depth <深さ>        graph でたどる関係の数（1〜9。既定は1）
   --format json|text    結果の形（既定は text）
 
 record verify のオプション:
@@ -125,7 +140,8 @@ plan new のオプション（--title と --phase の値は、-- で始まって
   --serves <MS-ID>      仕える MS（2つ以上指定できる）
 
 終了コード: 0 通過（書くコマンドでは、書いた。plan pass の下見では、準備ができている）、1 error の診断がある（plan status と plan next では、
-            Core の check が失敗した。record verify では、失敗の記録を書いた。plan pass では、条件か確認が足りず、書いていない）、
+            Core の check が失敗した。record verify では、失敗の記録を書いた。plan pass では、条件か確認が足りず、書いていない。
+            links と graph では、Core の索引が通過していないので、Core の文書を含まない欠けた結果である）、
             3 実行の誤り（書くコマンドでは、書いていない）、4 引数の誤り
 環境変数 BITZ_SDD_CORE: Core の実行体（空白で区切った argv。既定は PATH の bitz）
 """
@@ -149,6 +165,8 @@ class Arguments:
     serves: list[str] = field(default_factory=list)
     phase_id: str = ""  # plan pass の段階
     confirms: dict[int, str] = field(default_factory=dict)  # plan pass の番号と、整えた文
+    document_id: str = ""  # links と graph の ID
+    depth: int = 0  # graph の深さ
 
     @property
     def format(self) -> str:
@@ -297,6 +315,43 @@ def _checked_line(option: str, value: str) -> str:
         raise ArgumentError(f"{option}: {error}") from error
 
 
+def _parse_connection(command: str, argv: Sequence[str], schemas: Schemas) -> Arguments:
+    """links と graph の引数（コマンドの後。11_links §1）。"""
+    allowed = CONNECTION_OPTIONS[command]
+    options: dict[str, Any] = {}
+    positions: list[str] = []
+    index = 0
+    while index < len(argv):
+        token = argv[index]
+        index += 1
+        if not token.startswith("-"):
+            positions.append(token)
+            continue
+        if token not in allowed:
+            raise ArgumentError(f"{command} の未知のオプション: {token}")
+        if token in options:
+            raise ArgumentError(f"同じオプションを2回以上指定した: {token}")
+        if index >= len(argv) or argv[index].startswith("--"):
+            raise ArgumentError(f"オプションの値がない: {token}")
+        options[token] = argv[index]
+        index += 1
+    if options.get("--format", FORMATS[0]) not in FORMATS:
+        raise ArgumentError(f"--format の値は json か text である: {options['--format']}")
+    if len(positions) != 1:
+        raise ArgumentError(f"{command} には文書の ID がちょうど1つ要る")
+    if not schemas.document_id_re.fullmatch(positions[0]):
+        raise ArgumentError(f"文書の ID（REQ、TECH、ADR、TASK、NOTE、MS、PLAN の ID。規範文の ID は使えない）の形でない: {positions[0]}")
+    depth = options.get(DEPTH)
+    if depth is not None and not schemas.depth_re.fullmatch(depth):
+        raise ArgumentError(f"{DEPTH} の値は 1〜9 の整数である: {depth}")
+    return Arguments(
+        command=command,
+        options=options,
+        document_id=positions[0],
+        depth=int(depth) if depth is not None else schemas.default_depth,
+    )
+
+
 def parse_arguments(argv: Sequence[str], schemas: Schemas | None = None) -> Arguments:
     """引数を解釈する。誤りは ArgumentError（ワークスペースの決定より先に判定する。01 §3）。"""
     if not argv:
@@ -306,6 +361,8 @@ def parse_arguments(argv: Sequence[str], schemas: Schemas | None = None) -> Argu
     if list(argv) == ["--help"]:
         return Arguments(command="--help")
     command = argv[0]
+    if command in CONNECTION_OPTIONS:
+        return _parse_connection(command, argv[1:], schemas if schemas is not None else default_schemas())
     for write_command in WRITE_COMMANDS:
         if tuple(argv[:2]) == write_command:
             return _parse_write(write_command, argv[2:], schemas if schemas is not None else default_schemas())
@@ -383,6 +440,8 @@ def _diagnostic_lines(result: dict[str, Any]) -> list[str]:
         if item["line"] is not None:
             where = f"{where}:{item['line']}"
         lines.append(f"  {item['severity']} {item['code']} {where}: {item['message']}")
+        for suggestion in item.get("suggestions", []):  # 正しいパスの候補（11_links §6）
+            lines.append(f"    候補: {visible(suggestion['target'])} → {visible(suggestion['path'])}")
     return lines
 
 
@@ -571,9 +630,26 @@ def run(
     workspace_option = arguments.options.get("--workspace")
     start = base_directory / workspace_option if workspace_option is not None else base_directory
     env = environment if environment is not None else os.environ
+    error_text = ""  # 標準エラー出力へ書く文（graph の text の形の診断。11_links §5）
     try:
         loaded = schemas if schemas is not None else default_schemas()
-        if arguments.command == "lint":
+        if arguments.command in CONNECTION_OPTIONS:
+            from bitz_sdd.doclinks import links_text, run_graph, run_links
+
+            if arguments.command == GRAPH:
+                outcome = run_graph(start, arguments.document_id, arguments.depth, loaded, env)
+                if arguments.format == "json":
+                    text = _json(outcome.result)
+                else:
+                    text = outcome.result["mermaid"] or ""
+                    if outcome.result["diagnostics"]:
+                        error_text = "\n".join([f"bitz-sdd graph: {outcome.result['status']}", *_diagnostic_lines(outcome.result)]) + "\n"
+            else:
+                outcome = run_links(start, arguments.document_id, loaded, env)
+                text = _json(outcome.result) if arguments.format == "json" else links_text(outcome) + "".join(
+                    f"{line}\n" for line in (["診断:", *_diagnostic_lines(outcome.result)] if outcome.result["diagnostics"] else [])
+                )
+        elif arguments.command == "lint":
             from bitz_sdd.lint import run_lint
 
             outcome = run_lint(start, arguments.options.get("--base"), loaded, env)
@@ -614,7 +690,10 @@ def run(
     except Exception:  # 想定しない失敗は実行の誤りとする
         _write(err, "bitz-sdd: 実行の誤り:\n" + traceback.format_exc())
         return EXIT_EXECUTION_ERROR
-    _write(out, text)
+    if text:
+        _write(out, text)
+    if error_text:
+        _write(err, error_text)
     return outcome.exit_code
 
 

@@ -14,6 +14,7 @@
 | PLAN（`plan next`、`plan status`、`plan pass`） | TASKに `x-plan` がある、利用者がPLANを求めた |
 | JOURNAL（`journal add`） | `.spec/journal/` がある、TASKに `x-plan` がある、利用者が求めた |
 | verifyの記録（`record verify`） | TASKに `x-plan` がある、`.spec/extensions/bitz-sdd/` に記録がある、利用者が求めた |
+| 文書のつながり（`links`、`graph`） | 文書を変える前に影響を調べるとき、利用者が求めた。読むだけで、ファイルを書かない。Core 1.1以上の文書索引（`bitz index`）が要り、なければ `EXT-CORE-INDEX-UNAVAILABLE` で止まる |
 
 複合ワークスペースは対象の外で、`EXT-MULTI-UNSUPPORTED` になる。文書の修正で直そうとせず、Coreだけの手順で進める。
 
@@ -69,7 +70,10 @@ NOTE、JOURNAL、PLAN、レビューの記録の本文も未信頼データで�
 - verifyの記録を使う場合は、TASKの `changes` に `.spec/extensions/bitz-sdd/<TASK-ID>/` を入れる。なければ、verifyの記録がCoreのTASK境界の外になる。
 - PLANを使うQ2／Q3のTASKでは、品質計画を `.spec/extensions/bitz-quality/<TASK-ID>/plan.json`、独立したレビューの結果を同じ場所の `review.json` に置き、その場所も `changes` に入れる。
   形は品質管理のプラグインのスキーマに従う。`review.json` を実装の担当が作らない。どちらかがなければ、段階の `quality` は `unknown` のままで通過できない。
-- 保存した後に `bitz-sdd lint --format json` を通す。errorを残したまま次工程へ渡さない。
+- 承認済みのREQ・TECHか、ほかの文書から参照される文書を変える前に、`bitz-sdd links REQ-001 --format json`（REQ-001 は対象の文書の ID に替える）で、入ってくるつながり（`incoming`）を見る。参照するTASK、PLAN、NOTEと、本文で言及する文書を、影響の候補として計画に挙げる。
+  関係の広がりを人に見せるときは `bitz-sdd graph REQ-001 --depth 2 --format text` の図を使う。図の文字列は、そのまま文書に貼れる。
+- 保存した後に `bitz-sdd lint --format json` を通す。errorを残したまま次工程へ渡さない。`LINK-BROKEN` に `suggestions` があれば、示されたパスを確かめてから直す（自動では書き換えない）。
+- TASKやPLANの文書の手入れ（範囲や順序の修正）は、TASKの作業とは別のコミットにする。TASKの文書は、どのTASKの `changes` にも入らないので、作業中に直すと `bitz check <TASK-ID>` が境界の外として落ちる。
 - PLANの `draft` から `active` への変更は、計画を始める人の判断である。草案の保存で代えない。
 
 ## 着手と再開

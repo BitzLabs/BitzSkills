@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from bitz_sdd.schemas import Schemas
 
@@ -15,6 +15,8 @@ class Diagnostic:
     path: str | None
     line: int | None
     message: str
+    # 正しいパスの候補（target, path）。LINK-BROKEN だけが持つ（11_links §6）
+    suggestions: tuple[tuple[str, str], ...] = field(default=())
 
 
 class Collector:
@@ -24,16 +26,30 @@ class Collector:
         self.schemas = schemas
         self._items: dict[tuple[str | None, int | None, str], Diagnostic] = {}
 
-    def add(self, code: str, path: str | None, message: str, line: int | None = None) -> None:
+    def add(
+        self,
+        code: str,
+        path: str | None,
+        message: str,
+        line: int | None = None,
+        suggestions: tuple[tuple[str, str], ...] = (),
+    ) -> None:
+        """同じ path、line、code の診断は1件にまとめる。候補は現れた順に足し、同じ target は1つにまとめる（11_links §6）。"""
         if code not in self.schemas.severity_by_code:
             raise KeyError(f"診断コードの一覧にないコード: {code}")
         key = (path, line, code)
-        if key not in self._items:
-            self._items[key] = Diagnostic(code=code, path=path, line=line, message=message)
+        current = self._items.get(key)
+        if current is None:
+            current = Diagnostic(code=code, path=path, line=line, message=message)
+        merged = list(current.suggestions)
+        for target, candidate in suggestions:
+            if all(target != known for known, _ in merged):
+                merged.append((target, candidate))
+        self._items[key] = Diagnostic(current.code, current.path, current.line, current.message, tuple(merged))
 
     def extend(self, diagnostics: list[Diagnostic]) -> None:
         for item in diagnostics:
-            self.add(item.code, item.path, item.message, item.line)
+            self.add(item.code, item.path, item.message, item.line, item.suggestions)
 
     def sorted(self) -> list[Diagnostic]:
         return sorted(self._items.values(), key=sort_key)
@@ -60,13 +76,16 @@ def sort_key(item: Diagnostic) -> tuple[int, str, int, int, str]:
 
 
 def to_json(schemas: Schemas, item: Diagnostic) -> dict[str, object]:
-    return {
+    result: dict[str, object] = {
         "code": item.code,
         "severity": schemas.severity(item.code),
         "path": item.path,
         "line": item.line,
         "message": item.message,
     }
+    if item.suggestions:  # 候補がなければキーを書かない（11_links §6）
+        result["suggestions"] = [{"target": target, "path": path} for target, path in item.suggestions]
+    return result
 
 
 def lint_status(collector: Collector) -> str:

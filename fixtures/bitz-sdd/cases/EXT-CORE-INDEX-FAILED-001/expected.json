@@ -1,0 +1,72 @@
+{
+  "exitCode": 1,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.11.0",
+    "operation": "links",
+    "status": "failed",
+    "document": {
+      "id": "NOTE-001",
+      "kind": "note",
+      "path": ".spec/notes/NOTE-001.md",
+      "title": "調査"
+    },
+    "outgoing": {
+      "relations": [
+        {
+          "relation": "analyzes",
+          "value": "REQ-001",
+          "id": "REQ-001",
+          "path": null
+        },
+        {
+          "relation": "related",
+          "value": "NOTE-002",
+          "id": "NOTE-002",
+          "path": ".spec/notes/NOTE-002.md"
+        }
+      ],
+      "links": [
+        {
+          "line": 14,
+          "target": "../requirements/REQ-001.md",
+          "path": ".spec/requirements/REQ-001.md",
+          "id": null,
+          "exists": true
+        }
+      ],
+      "mentions": [
+        {
+          "id": "REQ-001",
+          "path": null,
+          "lines": [
+            14
+          ]
+        }
+      ]
+    },
+    "incoming": {
+      "relations": [
+        {
+          "relation": "follows",
+          "value": "NOTE-001",
+          "id": "NOTE-002",
+          "kind": "note",
+          "path": ".spec/notes/NOTE-002.md"
+        }
+      ],
+      "links": [],
+      "mentions": []
+    },
+    "diagnostics": [
+      {
+        "code": "EXT-CORE-INDEX-FAILED",
+        "severity": "error",
+        "path": null,
+        "line": null
+      }
+    ]
+  }
+}

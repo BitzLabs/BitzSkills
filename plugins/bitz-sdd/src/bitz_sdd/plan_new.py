@@ -11,6 +11,7 @@ from bitz_sdd.diagnostics import Collector
 from bitz_sdd.listing import is_real_directory, list_directory, lstat_or_none
 from bitz_sdd.plans import MS, PLAN, PLAN_SCHEMA_CODE, PlanDocument, id_of, read_plan_document, scan_plans
 from bitz_sdd.schemas import Schemas
+from bitz_sdd.suggestions import workspace_suggester
 from bitz_sdd.workspace import open_workspace
 from bitz_sdd.write_result import ERROR, WriteResult, make_result, refuse
 from bitz_sdd.writer import Target, WriteRefused
@@ -68,7 +69,8 @@ def confirm(
         raise WriteRefused(position, f"作った内容が PLAN の形に合わない: {reasons[0]}")
     if plan.frontmatter["title"] != title or [phase["title"] for phase in plan.phases] != list(phases):
         raise WriteRefused(position, "作った PLAN を読み直すと、題が指定したものと異なる")
-    for _, message in links.broken_links(schemas, root, plan.path, plan.body(schemas), planned=True):
+    for broken in links.broken_links(schemas, root, plan.path, plan.body(schemas), planned=True):
+        message = workspace_suggester(root, schemas).message(plan.path, broken)
         raise WriteRefused(position, f"題のリンクが切れている: {message}")
 
 

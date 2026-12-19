@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-DOCUMENT-UNAVAILABLE-003",
+  "description": "文書のない ID の graph は、パスが null の EXT-DOCUMENT-UNAVAILABLE で error になり、root、nodes、edges、mermaid は空で、depth は指定の値になる",
+  "covers": [
+    "EXT-DOCUMENT-UNAVAILABLE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "graph",
+    "NOTE-009",
+    "--depth",
+    "3",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

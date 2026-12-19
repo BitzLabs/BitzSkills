@@ -1,0 +1,5 @@
+{
+  "exitCode": 0,
+  "stdout": "text",
+  "text": "graph LR\n  NOTE_010[\"NOTE-010<br/>A#38;B #35;1 100#37; #60;x#62; #34;q#34; #96;c#96;\"]\n  NOTE_011[\"NOTE-011<br/>制御�文字�と�と�と�と�\"]\n  NOTE_012[\"NOTE-012\"]\n  NOTE_013[\"NOTE-013<br/>（文書が2つ以上ある）\"]\n  REQ_404[\"REQ-404<br/>（文書がない）\"]\n  NOTE_010 -->|related| NOTE_010\n  NOTE_010 -->|related| NOTE_011\n  NOTE_010 -->|related| NOTE_012\n  NOTE_010 -->|related| NOTE_013\n  NOTE_010 -->|related| REQ_404\n  NOTE_013 -->|related| NOTE_010\n  style NOTE_010 stroke-width:4px\n"
+}

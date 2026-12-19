@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "1.0",
+  "id": "ARGS-169",
+  "description": "links の ID が規範文の ID（REQ-001:AC-01）なら引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "links",
+    "REQ-001:AC-01",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

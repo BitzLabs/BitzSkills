@@ -17,6 +17,7 @@ from bitz_sdd.notes import schema_violations
 from bitz_sdd.schemas import SCHEMA_FILES, Schemas, default_schema_dir
 
 from sddtestlib import PLUGIN, SCHEMA_DIR, TempWorkspace, codes, lint_json, make_fake_core, note_text, run_cli
+from test_links import core_entry, core_file, index_result, make_index_core
 
 SOURCE = PLUGIN / "src" / "bitz_sdd"
 NOTE = ".spec/notes/NOTE-001.md"
@@ -50,7 +51,7 @@ class Versions(unittest.TestCase):
         pyproject = tomllib.loads((PLUGIN / "pyproject.toml").read_text(encoding="utf-8"))
         plugin = json.loads((PLUGIN / "plugin.json").read_text(encoding="utf-8"))
         compatibility = json.loads((PLUGIN / "core-compatibility.json").read_text(encoding="utf-8"))
-        self.assertEqual(bitz_sdd.__version__, "0.10.0")
+        self.assertEqual(bitz_sdd.__version__, "0.11.0")
         self.assertEqual(pyproject["project"]["version"], bitz_sdd.__version__)
         self.assertEqual(plugin["version"], bitz_sdd.__version__)
         self.assertEqual(compatibility["pluginVersion"], bitz_sdd.__version__)
@@ -391,3 +392,65 @@ class SchemaViolationCodes(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def connection_rules(documents: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    return documents["links-result.schema.json"]["$defs"]["rules"]["const"]
+
+
+class ConnectionsFollowSchema(unittest.TestCase):
+    """つながりの定数（links-result の $defs/rules）を変えた写しを使うと、links、graph、候補の挙動が変わる（spec/11_links.md）。"""
+
+    def setUp(self) -> None:
+        self.ws = TempWorkspace()
+        self.dirs: list[Path] = []
+
+    def tearDown(self) -> None:
+        self.ws.cleanup()
+        for directory in self.dirs:
+            shutil.rmtree(directory, ignore_errors=True)
+
+    def schemas_with(self, change: Callable[[dict[str, Any]], None]) -> Schemas:
+        schemas, directory = modified_schemas(lambda documents: change(connection_rules(documents)))
+        self.dirs.append(directory)
+        return schemas
+
+    def links_status(self, schemas: Schemas | None) -> tuple[int, str, list[str]]:
+        self.ws.write(".spec/requirements/REQ-001.md", core_file("REQ-001"))
+        self.ws.write(NOTE, note_text(extra_frontmatter="relations:\n  analyzes: [REQ-001]\n"))
+        core = make_index_core(self.ws.tmp, json.dumps(index_result([core_entry("REQ-001", ".spec/requirements/REQ-001.md")])).encode("utf-8"))
+        # 索引が通らなくても文書が決まるように、note を対象にする（Core の文書がないものとして欠けた結果になる）
+        code, out, _ = run_cli(["links", "NOTE-001", "--format", "json"], self.ws.root, core, schemas)
+        result = json.loads(out)
+        return code, result["status"], [item["code"] for item in result["diagnostics"]]
+
+    def test_suggestion_encoded(self) -> None:
+        self.ws.write(NOTE, note_text(extra_body="\n[続き](NOTE-002.md)\n"))
+        self.ws.write(".spec/notes/NOTE-002-(a).md", note_text("NOTE-002", extra_frontmatter="relations:\n  follows: [NOTE-001]\n"))
+        fake = make_fake_core(self.ws.tmp)
+
+        def suggested(schemas: Schemas | None) -> str:
+            _, result = lint_json(self.ws.root, fake, schemas)
+            return next(item for item in result["diagnostics"] if item["code"] == "LINK-BROKEN")["suggestions"][0]["path"]
+
+        self.assertEqual(suggested(None), "NOTE-002-%28a%29.md")
+        changed = self.schemas_with(lambda rules: rules.__setitem__("suggestionEncoded", rules["suggestionEncoded"].replace("(", "")))
+        self.assertEqual(suggested(changed), "NOTE-002-(a%29.md")
+
+    def test_mermaid_replaced_separators(self) -> None:
+        from bitz_sdd.doclinks import mermaid_label
+
+        self.assertEqual(mermaid_label(Schemas.load(), "a\u2028x"), "a\ufffdx")
+        changed = self.schemas_with(lambda rules: rules.__setitem__("mermaidReplacedSeparators", "x"))
+        self.assertEqual(mermaid_label(changed, "a\u2028x"), "a\u2028\ufffd")
+
+    def test_core_index(self) -> None:
+        self.assertEqual(self.links_status(None), (0, "passed", []))
+        version = self.schemas_with(lambda rules: rules["coreIndex"].__setitem__("schemaVersion", "9.9"))
+        self.assertEqual(self.links_status(version), (3, "error", ["EXT-CORE-INDEX-UNAVAILABLE"]))
+        operation = self.schemas_with(lambda rules: rules["coreIndex"].__setitem__("operation", "catalog"))
+        self.assertEqual(self.links_status(operation), (3, "error", ["EXT-CORE-INDEX-UNAVAILABLE"]))
+        scope = self.schemas_with(lambda rules: rules["coreIndex"].__setitem__("scope", "all-workspaces"))
+        self.assertEqual(self.links_status(scope)[:2], (1, "failed"))
+        passing = self.schemas_with(lambda rules: rules["coreIndex"].__setitem__("passingStatuses", ["passed_with_warnings"]))
+        self.assertEqual(self.links_status(passing)[:2], (1, "failed"))

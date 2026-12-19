@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "1.0",
+  "id": "TEXT-019",
+  "description": "failed の graph の text の形も mermaid の文字列だけを標準出力へ書き、診断を標準エラー出力へ書き、終了コード1になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "graph",
+    "NOTE-001",
+    "--format",
+    "text"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

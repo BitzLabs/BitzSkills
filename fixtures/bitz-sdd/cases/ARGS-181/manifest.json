@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "1.0",
+  "id": "ARGS-181",
+  "description": "ワークスペースのない場所でも、graph の --depth の誤りを先に判定し、EXT-WORKSPACE-MISSING にならないで、標準出力に何も書かず、終了コード4になる",
+  "covers": [],
+  "git": false,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "graph",
+    "REQ-001",
+    "--depth",
+    "a"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

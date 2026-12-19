@@ -1,0 +1,68 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.11.0",
+    "operation": "links",
+    "status": "passed",
+    "document": {
+      "id": "TASK-001",
+      "kind": "task",
+      "path": ".spec/tasks/TASK-001.md",
+      "title": "保存を作る"
+    },
+    "outgoing": {
+      "relations": [
+        {
+          "relation": "addresses",
+          "value": "REQ-001:AC-01",
+          "id": "REQ-001",
+          "path": ".spec/requirements/REQ-001.md"
+        },
+        {
+          "relation": "addresses",
+          "value": "REQ-001:AC-02",
+          "id": "REQ-001",
+          "path": ".spec/requirements/REQ-001.md"
+        },
+        {
+          "relation": "requires",
+          "value": "TASK-002",
+          "id": "TASK-002",
+          "path": ".spec/tasks/TASK-002.md"
+        },
+        {
+          "relation": "x-plan",
+          "value": "PLAN-001",
+          "id": "PLAN-001",
+          "path": ".spec/plans/PLAN-001.md"
+        }
+      ],
+      "links": [],
+      "mentions": []
+    },
+    "incoming": {
+      "relations": [
+        {
+          "relation": "exit",
+          "value": "TASK-001",
+          "id": "PLAN-001",
+          "kind": "plan",
+          "path": ".spec/plans/PLAN-001.md"
+        },
+        {
+          "relation": "journal",
+          "value": "TASK-001",
+          "id": "TASK-001",
+          "kind": "journal",
+          "path": ".spec/journal/TASK-001.md"
+        }
+      ],
+      "links": [],
+      "mentions": []
+    },
+    "diagnostics": []
+  }
+}
