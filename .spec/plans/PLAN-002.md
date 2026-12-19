@@ -26,6 +26,17 @@ phases:
       - quality: {scope: phase}
       - manual: 通過の記録の後の表示と、記録が古くなったときの案内を、このリポジトリの PLAN で確かめた
       - manual: 実装を作業者と別の担当が検分し、残った重大な指摘がないことを確かめた
+    passed:
+      commit: "3a3844d9cc71906b67447ef1a49fcdf13a3efa54"
+      at: "2026-12-20"
+      by: "hide"
+      manual:
+        - condition: "通過の記録の後の表示と、記録が古くなったときの案内を、このリポジトリの PLAN で確かめた"
+          result: "使い捨ての複製で、記録の後の manual の passed、done の案内、PLAN-REGRESSION の採り直しのコマンドが表示されることを確かめた"
+        - condition: "実装を作業者と別の担当が検分し、残った重大な指摘がないことを確かめた"
+          result: "独立の検分で PASS。指摘を直した後の再検分も PASS で、重大な指摘は残っていない"
+      notes:
+        - "検査の変更（.spec/requirements/REQ-005.md、tests/bitz-sdd/test_e03_fixes.py）: 検査の変更は追加だけで、REQ-005 の試験の登録と新しい試験である"
 ---
 
 # PLAN-002 実地の利用で見つけた使いにくさを直す（E03の発見、0.12.0）
