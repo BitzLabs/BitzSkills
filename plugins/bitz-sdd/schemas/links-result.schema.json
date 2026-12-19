@@ -557,7 +557,18 @@
         ],
         "mermaidEscaped": "&#%<>\"`",
         "missingLabel": "（文書がない）",
-        "duplicateLabel": "（文書が2つ以上ある）"
+        "duplicateLabel": "（文書が2つ以上ある）",
+        "suggestionEncoded": "()%#?\":`\\<>",
+        "mermaidReplacedSeparators": "  ",
+        "coreIndex": {
+          "operation": "index",
+          "schemaVersion": "1.1",
+          "scope": "workspace",
+          "passingStatuses": [
+            "passed",
+            "passed_with_warnings"
+          ]
+        }
       }
     }
   }

@@ -35,13 +35,13 @@ bitz-sdd graph <ID> [--depth <深さ>] [--workspace <パス>] [--format json|tex
 
 手順2の結果を、次の順に確かめる。`index` の終了コードは見ず、標準出力の JSON の内容だけで決める（01_共通契約 §4.2 の `doctor` と同じ）。
 
-1. 起動できない、標準出力を UTF-8 の JSON のオブジェクトとして読めない、`operation` が `index` でない、`schemaVersion` が `1.1` でない、のどれかに当たれば、`EXT-CORE-INDEX-UNAVAILABLE`（error）を1件返し、
+1. 起動できない、標準出力を UTF-8 の JSON のオブジェクトとして読めない、`operation` が `index` でない、`schemaVersion` が `1.1` でない（この2つの値はスキーマの `$defs/rules` の `coreIndex` による）、のどれかに当たれば、`EXT-CORE-INDEX-UNAVAILABLE`（error）を1件返し、
    状態 `error`、終了コード3とする。Core 1.0 は `index` を持たないので、ここに当たる。`message` に、Core 1.1 以上が要ることを書く。
    Core 1.1 の開発版は、`doctor` の API の版を 1.0 と返し、`index` の有無を `doctor` から知る方法がないので、`index` を実際に起動して確かめる。
 2. `status` が `passed` か `passed_with_warnings` でないか、`documents` が配列でないか、`scope` が `workspace` でないか、`workspaces` がちょうど1件でないか、`documentCount` が `documents` の件数と等しくなければ、
    `EXT-CORE-INDEX-FAILED`（error）を1件返す。このとき Core の文書はないものとして先へ進む。`message` に、Core の `status` と、`bitz index` で理由を見られることを書く。
 3. 通った場合、`documents` の各要素を Core の文書とする。拡張が使うのは、`id`、`path`、`title`、`status`、`extensions`、`relations` の `type`、`workspaceId`、`target` だけとする。
-   要素のどれかが次の形に合わなければ、`EXT-CORE-INDEX-UNAVAILABLE` とする（1と同じく、状態 `error`、終了コード3）。`id` が `^(REQ|TECH|ADR|TASK)-[0-9]{3,}$` に合う文字列、`path`、`title`、`status` が文字列、
+   `workspaces[0]` が `id` を文字列で持つオブジェクトでないか、要素のどれかが次の形に合わなければ、`EXT-CORE-INDEX-UNAVAILABLE` とする（1と同じく、状態 `error`、終了コード3）。`id` が `^(REQ|TECH|ADR|TASK)-[0-9]{3,}$` に合う文字列、`path`、`title`、`status` が文字列（`title` が空の文字列なら、題は `null` とする）、
    `extensions` がオブジェクト、`relations` が配列で、その各要素の `type`、`workspaceId`、`target` が文字列。
 4. 関係は、`workspaceId` が `workspaces[0].id` と等しい要素だけを使う（別のワークスペースへの参照を、同じ ID のローカルの文書へ結ばないため。07_index §5）。
    `path` は、ワークスペースのルートからの相対パスとして扱う。
@@ -97,7 +97,7 @@ bitz-sdd graph <ID> [--depth <深さ>] [--workspace <パス>] [--format json|tex
 ### 3.3 言及
 
 本文の、次の正規表現の一致を**言及**とする。§3.2 の正規表現のリンクか画像の一致の範囲にかかる一致は、リンクとして数えるかによらず（インラインのコードの中の一致と、検査しない参照先を含む）除く。
-それ以外は、インラインのコードの中も数える。例えば、`` `[REQ-001](x.md)` `` の `REQ-001` は数えず、`` `REQ-001` `` は数える。
+それ以外は、インラインのコードの中も数える。例えば、`` `[REQ-001](11_links.md)` `` の `REQ-001` は数えず、`` `REQ-001` `` は数える。
 
 ```text
 (?<![A-Za-z0-9_-])(?:REQ|TECH|ADR|TASK|NOTE|MS|PLAN)-[0-9]{3,}(?![A-Za-z0-9_])
@@ -135,7 +135,7 @@ bitz-sdd graph <ID> [--depth <深さ>] [--workspace <パス>] [--format json|tex
 
 ## 5. `graph` の結果
 
-図は、§3.1 の型のある関係のうち、`journal` を除いたものだけで作る（JOURNAL は文書の構造でなく経過の記録なので、図に入れない。REQ-004 の AC-02 の「型のある関係」も、この意味とする）。**節点**は ID とする（値の参照先の文書がない ID も節点になる）。
+図は、本文を使わない（Core の文書の本文を読まず、`EXT-INPUT-CHANGED` も返さない）。図は、§3.1 の型のある関係のうち、`journal` を除いたものだけで作る（JOURNAL は文書の構造でなく経過の記録なので、図に入れない。REQ-004 の AC-02 の「型のある関係」も、この意味とする）。**節点**は ID とする（値の参照先の文書がない ID も節点になる）。
 
 1. 対象の ID を距離0とする。節点に入る関係と出る関係の両方を、向きによらず1つたどるごとに、距離を1増やす。距離は、対象からの最短の距離とする。距離が `--depth` 以下の ID を図に入れる。
 2. 図の両端の節点がどちらも図に入る関係を、すべて**辺**にする。同じ向きの同じ `relation` は、値が違っても1本にまとめる。
@@ -184,7 +184,7 @@ lint の `LINK-BROKEN` の診断に、正しいパスの候補を `suggestions` 
 候補は、リンクを書いた文書のあるディレクトリから、その文書への相対パスとし、次のとおり書く。
 
 - `/` で区切り、上のディレクトリは `..` で書く。同じディレクトリなら、ファイル名だけを書く（`./` を付けない）。
-- 空白（Python の `str.isspace`）、`(`、`)`、`%`、`#`、`?`、`"`、`:`、`` ` ``、`\`、`<`、`>`、制御文字（`Cc`）は、UTF-8 のバイトごとに `%XX`（大文字の16進数）で書く。
+- 空白（Python の `str.isspace`）、制御文字（`Cc`）と、スキーマの `$defs/rules` の `suggestionEncoded` の文字（`(`、`)`、`%`、`#`、`?`、`"`、`:`、`` ` ``、`\`、`<`、`>`）は、UTF-8 のバイトごとに `%XX`（大文字の16進数）で書く。
 - t に `#` か `?` があれば、最初のそれから後を、そのまま後ろに付ける。
 
 `suggestions` は `{target, path}` の配列とする。`target` は t のとおりの文字列、`path` は候補である。1つの診断は、同じ行の切れたリンクをまとめたもの（01_共通契約 §6.1）なので、候補のあるものを行に現れる順に並べ、
