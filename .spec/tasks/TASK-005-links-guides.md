@@ -1,7 +1,7 @@
 ---
 id: TASK-005
 title: スキルの手順と計画の文書を合わせる
-status: open
+status: done
 relations:
   addresses: [REQ-004:AC-01, REQ-004:AC-03]
   requires: [TASK-004]
