@@ -243,6 +243,57 @@ class CollectionTests(unittest.TestCase):
                     with self.subTest(suite=suite, field=field, value=value), self.assertRaises(ValueError):
                         gate_c.validate_cli_suites({**suites, suite: {**valid, "report": report}}, COUNTS)
 
+    def test_integer_fields_reject_booleans_and_floats_in_both_roles(self):
+        for path, values in (
+            (("schemaVersion",), (True, 1.0)),
+            (("environment", "logicalCores"), (True, 24.0)),
+            (("environment", "ramBytes"), (True, 16_106_127_360.0)),
+            (("conformance", "exitCode"), (False, 0.0)),
+            (("conformance", "report", "counts", "passed"), (True, float(len(IDS)))),
+            (("conformance", "report", "counts", "failed"), (False, 0.0)),
+            (("conformance", "report", "counts", "error"), (False, 0.0)),
+            (("unit", "exitCode"), (False, 0.0)),
+            (("unit", "testsRun"), (True, 552.0)),
+        ):
+            for value in values:
+                rows = [evidence("minimum"), evidence("reference")]
+                # 両環境を同じ値にして、件数やハッシュの環境間比較では検出できないようにする。
+                for row in rows:
+                    target = row
+                    for key in path[:-1]:
+                        target = target[key]
+                    target[path[-1]] = value
+                with self.subTest(path=path, value=value), self.assertRaises(ValueError):
+                    collected(rows)
+
+    def test_audit_integer_fields_reject_booleans_and_floats(self):
+        for row, validate, kwargs, fields in (
+            (performance_evidence(), gate_c.validate_performance_evidence,
+             {"reference_manifest": REFERENCE_MANIFEST}, (
+                 (("report", "schemas"), (True, 8.0)),
+                 (("report", "inputs"), (True, 12.0)),
+                 (("report", "generationRunsPerDataset"), (True, 2.0)),
+                 (("report", "shapeRejectionChecks"), (True, 2.0)),
+                 (("report", "baselines", 0, "cases"), (True, 7.0)),
+             )),
+            (priority_closure_evidence(), gate_c.validate_priority_closure_evidence,
+             {"fixture_ids": IDS}, ((("report", "fixtureCount"), (True, float(len(IDS)))),)),
+        ):
+            for path, values in ((("schemaVersion",), (True, 1.0)),
+                                 (("exitCode",), (False, 0.0)), *fields):
+                for value in values:
+                    bad = copy.deepcopy(row)
+                    target = bad
+                    for key in path[:-1]:
+                        target = target[key]
+                    target[path[-1]] = value
+                    encoded = (json.dumps(bad["report"], ensure_ascii=False,
+                                          sort_keys=True, indent=2) + "\n").encode()
+                    bad["stdoutSha256"] = hashlib.sha256(encoded).hexdigest()
+                    with self.subTest(audit=validate.__name__, path=path, value=value):
+                        with self.assertRaises(ValueError):
+                            validate(bad, commit=COMMIT, **kwargs)
+
     def test_both_roles_run_cli_suites_in_checkout(self):
         for role in gate_c.ROLES:
             row = evidence(role)
