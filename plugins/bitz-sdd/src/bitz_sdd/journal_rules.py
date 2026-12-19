@@ -5,13 +5,13 @@ from __future__ import annotations
 from pathlib import Path
 
 from bitz_sdd import journal as journal_module
-from bitz_sdd import links
 from bitz_sdd.basever import BaseSnapshot
 from bitz_sdd.config import ExtensionConfig
 from bitz_sdd.coredocs import TASKS, CoreDocument
 from bitz_sdd.diagnostics import Collector
 from bitz_sdd.journal import JournalReadError, JournalScan, JournalText, read_journal_bytes
 from bitz_sdd.schemas import Schemas
+from bitz_sdd.suggestions import Suggester, add_broken_links
 
 
 class JournalRules:
@@ -24,8 +24,10 @@ class JournalRules:
         scan: JournalScan,
         core_documents: list[CoreDocument] | None,
         snapshot: BaseSnapshot | None,
+        suggester: Suggester | None = None,
     ):
         self.schemas = schemas
+        self.suggester = suggester
         self.root = root
         self.collector = collector
         self.config = config
@@ -104,8 +106,7 @@ class JournalRules:
 
     def broken_links(self, journal: journal_module.JournalFile) -> None:
         assert journal.content is not None
-        for line, message in links.broken_links(self.schemas, self.root, journal.path, journal.content.body):
-            self.add("LINK-BROKEN", journal.path, message, line)
+        add_broken_links(self.schemas, self.root, self.collector, journal.path, journal.content.body, self.suggester)
 
     # 04 §6
 

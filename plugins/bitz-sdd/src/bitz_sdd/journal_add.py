@@ -18,6 +18,7 @@ from bitz_sdd.journal import JournalFile, JournalReadError, Record, read_journal
 from bitz_sdd.listing import lstat_or_none
 from bitz_sdd.records import RecordInvalid, RecordMissing, open_regular
 from bitz_sdd.schemas import Schemas
+from bitz_sdd.suggestions import workspace_suggester
 from bitz_sdd.textdoc import closing_fence
 from bitz_sdd.workspace import open_workspace
 from bitz_sdd.write_result import ERROR, WriteResult, find_tasks, make_result, refuse
@@ -133,8 +134,9 @@ def compose(
         raise WriteRefused(position, "新しい記録を読み直すと、指定した日時か項目の値と異なる")
     if after.body.unclosed_code:
         raise WriteRefused(position, "足した後の終わりがコードブロックの中である（閉じていないフェンスがある）")
-    for line, message in links.broken_links(schemas, root, path, after.body, planned=True):
-        if line >= start:
+    for broken in links.broken_links(schemas, root, path, after.body, planned=True):
+        if broken.line >= start:
+            message = workspace_suggester(root, schemas, [task_id]).message(path, broken)
             raise WriteRefused(position, f"新しい記録のリンクが切れている: {message}")
     late = any(found is record for found in journal_module.out_of_order(after.records))
     return added, record, late

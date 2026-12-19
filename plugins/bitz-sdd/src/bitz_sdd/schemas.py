@@ -31,6 +31,8 @@ OVERDUE_SCHEMA = "report-overdue.schema.json"
 PLAN_STATUS_SCHEMA = "plan-status.schema.json"
 WRITE_SCHEMA = "write-result.schema.json"
 PLAN_PASS_SCHEMA = "plan-pass-result.schema.json"
+LINKS_SCHEMA = "links-result.schema.json"
+GRAPH_SCHEMA = "graph-result.schema.json"
 SCHEMA_FILES = (
     NOTE_SCHEMA,
     CONFIG_SCHEMA,
@@ -44,6 +46,8 @@ SCHEMA_FILES = (
     PLAN_STATUS_SCHEMA,
     WRITE_SCHEMA,
     PLAN_PASS_SCHEMA,
+    LINKS_SCHEMA,
+    GRAPH_SCHEMA,
 )
 QUALITY_PACKAGE_DIR = "quality_schemas"
 
@@ -134,6 +138,8 @@ class Schemas:
         self.plan_status = documents[PLAN_STATUS_SCHEMA]
         self.write_result = documents[WRITE_SCHEMA]
         self.plan_pass = documents[PLAN_PASS_SCHEMA]
+        self.links_result = documents[LINKS_SCHEMA]
+        self.graph_result = documents[GRAPH_SCHEMA]
         registry = Registry().with_resources(
             [(name, Resource.from_contents(document)) for name, document in documents.items()]
         )
@@ -152,6 +158,9 @@ class Schemas:
         self.plan_next_validator = validator({"$ref": f"{PLAN_STATUS_SCHEMA}#/$defs/planNext"}, registry=registry)
         self.write_result_validator = validator(self.write_result, registry=registry)
         self.plan_pass_validator = validator(self.plan_pass, registry=registry)
+        self.links_result_validator = validator(self.links_result, registry=registry)
+        self.graph_result_validator = validator(self.graph_result, registry=registry)
+        self.x_plan_validator = validator({"$ref": f"{TASK_EXTENSION_SCHEMA}#/properties/x-plan"}, registry=registry)
         self.plan_title_validator = validator({"$ref": f"{PLAN_SCHEMA}#/properties/title"}, registry=registry)
         self.phase_title_validator = validator(
             {"$ref": f"{PLAN_SCHEMA}#/properties/phases/items/properties/title"}, registry=registry
@@ -313,6 +322,34 @@ class Schemas:
         self.confirmation_kinds: list[str] = list(passing["confirmationKinds"])
         self.confirm_decisions: list[str] = list(passing["confirmDecisions"])
         self.conditional_decision: str = passing["conditionalDecision"]
+
+        connection = self.links_result["$defs"]["rules"]["const"]
+        self.links_rules = connection
+        self.document_id_re = re.compile(connection["idPattern"])
+        self.depth_re = re.compile(connection["depthPattern"])
+        self.default_depth: int = connection["defaultDepth"]
+        self.mention_re = re.compile(connection["mentionPattern"])
+        self.link_target_id_re = re.compile(connection["linkTargetIdPattern"])
+        self.kind_by_prefix: dict[str, str] = dict(connection["kindByPrefix"])
+        self.core_relations: list[str] = list(connection["coreRelations"])
+        self.note_relations: list[str] = list(connection["noteRelations"])
+        self.milestone_relations: list[str] = list(connection["milestoneRelations"])
+        self.plan_relations: list[str] = list(connection["planRelations"])
+        self.derived_from_relation: str = connection["derivedFromRelation"]
+        self.plan_relation: str = connection["planRelation"]
+        self.exit_relation: str = connection["exitRelation"]
+        self.journal_relation: str = connection["journalRelation"]
+        self.graph_excluded_relations: list[str] = list(connection["graphExcludedRelations"])
+        self.mermaid_escaped: str = connection["mermaidEscaped"]
+        self.missing_label: str = connection["missingLabel"]
+        self.duplicate_label: str = connection["duplicateLabel"]
+        self.suggestion_encoded: str = connection["suggestionEncoded"]
+        self.mermaid_replaced_separators: str = connection["mermaidReplacedSeparators"]
+        index = connection["coreIndex"]
+        self.core_index_operation: str = index["operation"]
+        self.core_index_schema_version: str = index["schemaVersion"]
+        self.core_index_scope: str = index["scope"]
+        self.core_index_passing_statuses: list[str] = list(index["passingStatuses"])
 
         # 記録の形の検証は、bitz-quality のスキーマだけの登録簿で行う（参照は `$id` の名前による）
         quality_registry = Registry().with_resources(

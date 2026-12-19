@@ -32,6 +32,7 @@ from bitz_sdd.plan_eval import EvaluationContext, Evaluator
 from bitz_sdd.plan_status_rules import PlanStatusRules
 from bitz_sdd.plans import PlansScan, scan_plans
 from bitz_sdd.spike_rules import SpikeRules
+from bitz_sdd.suggestions import Suggester, add_broken_links, lint_suggester
 from bitz_sdd.task_rules import TaskRules
 from bitz_sdd.textdoc import Body, count_size
 from bitz_sdd.workspace import Workspace, open_workspace
@@ -109,11 +110,12 @@ def lint_workspace(workspace: Workspace, argv: list[str], base: str | None, sche
     collector.extend(scan.diagnostics)
     plans = scan_plans(workspace.root, schemas)
     core_documents = scan_core_documents(workspace.root) if check else None
-    Rules(schemas, workspace.root, collector, config, scan, core_documents, snapshot, plans).run()
     journals = scan_journals(workspace.root, schemas)
-    JournalRules(schemas, workspace.root, collector, config, journals, core_documents, snapshot).run()
+    suggester = lint_suggester(schemas, scan, plans, core_documents, journals)
+    Rules(schemas, workspace.root, collector, config, scan, core_documents, snapshot, plans, suggester).run()
+    JournalRules(schemas, workspace.root, collector, config, journals, core_documents, snapshot, suggester).run()
     SpikeRules(schemas, workspace.root, collector, scan, core_documents, plans).run()
-    MsPlanRules(schemas, workspace.root, collector, plans, scan, core_documents, snapshot).run()
+    MsPlanRules(schemas, workspace.root, collector, plans, scan, core_documents, snapshot, suggester).run()
     valid_tasks: set[str] = set()
     if core_documents is not None:
         task_rules = TaskRules(schemas, collector, config, plans, core_documents, snapshot)
@@ -147,8 +149,10 @@ class Rules:
         core_documents: list[CoreDocument] | None,
         snapshot: BaseSnapshot | None,
         plans: PlansScan | None = None,
+        suggester: Suggester | None = None,
     ):
         self.schemas = schemas
+        self.suggester = suggester  # LINK-BROKEN の正しいパスの候補（11_links §6）
         self.root = root
         self.collector = collector
         self.config = config
@@ -411,13 +415,7 @@ class Rules:
         return tuple(path.split("/")[:-1])
 
     def broken_links(self, note: NoteFile) -> None:
-        directory = self._directory_parts(note.path)
-        for link in self.body(note).links():
-            resolution = links.resolve(self.schemas, directory, link.target)
-            if resolution.kind == links.BROKEN:
-                self.add("LINK-BROKEN", note.path, f"参照先 {link.target} を UTF-8 として戻せない", link.line_number)
-            elif resolution.kind == links.POSITION and not links.position_exists(self.root, resolution.parts):
-                self.add("LINK-BROKEN", note.path, f"参照先 {link.target} がない", link.line_number)
+        add_broken_links(self.schemas, self.root, self.collector, note.path, self.body(note), self.suggester)
 
     # 02 §9.2
 

@@ -2,6 +2,10 @@
 id: REQ-004
 title: 仕様文書と拡張の文書のつながりを調べる
 status: approved
+tests:
+  - path: tests/bitz-sdd/test_links.py
+    command: bitz-sdd
+    covers: [REQ-004:AC-01, REQ-004:AC-02, REQ-004:AC-03, REQ-004:AC-04, REQ-004:AC-05]
 ---
 # REQ-004 仕様文書と拡張の文書のつながりを調べる
 

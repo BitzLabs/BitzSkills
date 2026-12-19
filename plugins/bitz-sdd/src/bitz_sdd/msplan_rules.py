@@ -5,7 +5,6 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from bitz_sdd import links
 from bitz_sdd.basever import BaseSnapshot
 from bitz_sdd.coredocs import CoreDocument
 from bitz_sdd.diagnostics import Collector
@@ -13,6 +12,7 @@ from bitz_sdd.graph import cyclic_nodes
 from bitz_sdd.notes import NotesScan
 from bitz_sdd.plans import MS, PASSED_KEY, PLAN, SCHEMA_CODES, PlanDocument, PlansScan, base_status, classify_name, id_of
 from bitz_sdd.schemas import Schemas
+from bitz_sdd.suggestions import Suggester, add_broken_links
 
 # 通過の条件のキーと、参照先を持つ値のキー（07_plan §3.1）
 CONDITION_TASKS = "tasks"
@@ -31,8 +31,10 @@ class MsPlanRules:
         notes: NotesScan,
         core_documents: list[CoreDocument] | None,
         snapshot: BaseSnapshot | None,
+        suggester: Suggester | None = None,
     ):
         self.schemas = schemas
+        self.suggester = suggester
         self.root = root
         self.collector = collector
         self.plans = plans
@@ -64,8 +66,7 @@ class MsPlanRules:
                 self.add(code, document.path, message)
             for message in document.h1:
                 self.add(SCHEMA_CODES[document.kind], document.path, message)
-            for line, message in links.broken_links(self.schemas, self.root, document.path, document.body(self.schemas)):
-                self.add("LINK-BROKEN", document.path, message, line)
+            add_broken_links(self.schemas, self.root, self.collector, document.path, document.body(self.schemas), self.suggester)
         for ms in self.plans.usable(MS):
             self.ms_rules(ms)
             self.related(ms)
@@ -188,6 +189,28 @@ class MsPlanRules:
             if usable and not any(target_phase in candidate.phase_ids() for candidate in usable):
                 return [f"{target_plan} の {target_phase}"]
         return []
+
+
+def exit_references(plan: PlanDocument) -> list[str]:
+    """値を使える PLAN の通過の条件の参照先（07_plan §3.1 の「参照」）を、段階と条件の順に返す。
+
+    `tasks` と `verify` の `ids` の各値、`spec` の `id`、`phase` の `plan` である（11_links §3.1 の `exit`）。
+    """
+    found: list[str] = []
+    for phase in plan.phases:
+        for condition in phase.get("exit", []):
+            if not isinstance(condition, dict):
+                continue
+            for key, value in condition.items():
+                if not isinstance(value, dict):
+                    continue
+                if key in (CONDITION_TASKS, CONDITION_VERIFY) and isinstance(value.get("ids"), list):
+                    found.extend(item for item in value["ids"] if isinstance(item, str))
+                elif key == CONDITION_SPEC and isinstance(value.get("id"), str):
+                    found.append(value["id"])
+                elif key == CONDITION_PHASE and isinstance(value.get("plan"), str):
+                    found.append(value["plan"])
+    return found
 
 
 def _group(documents: list[PlanDocument]) -> dict[str, list[PlanDocument]]:
