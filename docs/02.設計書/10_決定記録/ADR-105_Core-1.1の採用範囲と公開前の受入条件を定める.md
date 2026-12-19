@@ -1,7 +1,7 @@
 ---
 id: ADR-105
 title: Core 1.1の採用範囲と公開前の受入条件を定める
-status: proposed
+status: accepted
 relations:
   related:
     - ADR-090
@@ -57,3 +57,4 @@ Gate B と同じ試験定義を使う。現在の内訳は書込み21件、検�
 | Date | Summary | Reference |
 |---|---|---|
 | 2026-12-19 | Core 1.1.0 の採用範囲と追加3群の受入条件を提案 | 提案42・47 |
+| 2026-12-19 | 利用者の明示承認により `accepted` に変更 | ADR-105 の承認 |
