@@ -1,4 +1,4 @@
-# bitz-sdd 0.11.0
+# bitz-sdd 0.12.0
 
 BitzSkills 2系の仕様計画・進捗管理・実装・収束を支援する日本語スキルの試作版。1系とは別の実装である。
 計画の入口は `skills/sdd-plan/SKILL.md`、実装の入口は `skills/sdd-implement/SKILL.md`、
@@ -53,6 +53,10 @@ Core実行体は別途導入する。スキルの正本はリポジトリのSDD�
 第5段の後半（0.9.0）で、PLANの段階の通過の記録（`plan pass`）と、段階のTASKをまとめて確かめる `record verify --plan` を加えた。
 0.10.0で、止まった理由と次に行うことを、`plan next` と `plan pass` の結果から読めるようにした。前の段階のTASKの記録もまとめて採り直す `record verify --plan --all-phases` も加えた。
 0.11.0で、文書のつながりを調べる `links` と `graph` と、切れたリンクの正しいパスの提示（lintの `LINK-BROKEN` の `suggestions`）を加えた。
+0.12.0で、実地の利用で見つけた使いにくさを直した（提案40 §3.4 の発見3・6・7・8）。`plan pass` で記録した後の結果は、`manual` の条件を満たしたものとして示す。
+新しいverifyの記録があるTASKは、古い記録の理由を `verify` と `quality` の条件の理由に書かない。`PLAN-REGRESSION` は、古いverifyの記録を採り直すコマンドを示す。
+すべての段階を通過した `active` のPLANでは、`plan status` と `plan next` のtextの形で、PLANを `done` にすることを示す。
+`record verify` は、書いた記録にワークスペースのルートか `HOME` の絶対パスが入っていれば、`EXT-RECORD-LOCAL-PATH`（warning）で知らせる。
 CLIはCoreの公開のCLIとJSONの結果だけを使い（`bitz doctor`、`bitz check --full`と、`record verify`での`bitz verify`、`links` と `graph` での `bitz index`）、Coreの内部APIに依存しない。
 Coreの仕様文書を書き換えず、Coreの結果を変えない。
 
@@ -85,7 +89,7 @@ bitz-sdd graph <ID> [--depth <深さ>] [--workspace <パス>] [--format json|tex
 - 拡張の版はCoreと別に管理し、タグは `bitz-sdd-v<版>` とする。ライセンスはMIT（`LICENSE`）。
 - 試験: 単体試験は `uv run --project plugins/bitz-sdd python -m unittest discover -s tests/bitz-sdd -p 'test_*.py'`、
   受入れの fixture は `uv run fixtures/bitz-sdd/run_fixtures.py --jobs 6`（形の監査は同じく `validate_fixtures.py`、道具の試験は `uv run fixtures/run_fixture_tests.py --target bitz-sdd`）。
-- 0.4.0〜0.11.0はCLIを足すか改めた版である。4つのスキルの本文の版は、各 `SKILL.md` の `metadata.version` で管理する。`evals/skills/sdd/batches/` の測定条件は0.3.0で測った記録で、
+- 0.4.0〜0.12.0はCLIを足すか改めた版である。4つのスキルの本文の版は、各 `SKILL.md` の `metadata.version` で管理する。`evals/skills/sdd/batches/` の測定条件は0.3.0で測った記録で、
   候補の版がplugin.jsonと一致しないので、0.4.0以降の下では起動しない（`evals/skills/sdd/batch.py`）。スキルを測り直すときは、新しい測定条件を今の版で作る。
 
 ### 導入とスキルからの使い方
@@ -135,6 +139,10 @@ git commit …                                       # 記録をコミットす�
 - **試験が作るファイルは `.gitignore` に入れる**（`__pycache__/`、`.pytest_cache/`、カバレッジの結果など）。無視の設定に当たらないファイルを試験が作るか、追跡しているファイルを変えると、
   通過していても記録を書かない。試験が変えたファイルは元へ戻さない。
 - **記録をコミットする前に、中身を確かめる**。`rawResult` と `stderr` に、Coreが伏せ字にした試験の出力の抜粋が入る。公開してよい内容かは、人が確かめる。
+  書いた記録にワークスペースのルートか `HOME` の絶対パスが入っていれば、記録はそのまま書き、`EXT-RECORD-LOCAL-PATH`（warning）を返して、結果の `status` を `passed_with_warnings` にする（失敗の記録があれば `failed`）。
+  公開してよくなければ、記録を消し、原因（試験の出力や環境変数の誤りなど）を直してから採り直す。失敗の記録を消すときは、理由をJOURNALに書く。
+  既知の制限: 部分文字列で比べるので、ルートが `/a/ws` なら `/a/ws2` にも、`HOME` が短い値なら関係のないパス（`HOME` が `/u` なら `/usr/…`）にも当たる。
+  それ以外の絶対パス（`/usr/…`、`HOME` の外の仮想環境など）は見つけない。
 - **TASKの `changes` に、記録の置き場 `.spec/extensions/bitz-sdd/<TASK-ID>/` を入れる**。入れないと、Coreの `check <TASK-ID>` が記録を境界の外の変更とする。結果の `inChanges` が `false` なら、入っていない。
 - **記録を含むPRは、マージコミットで統合する**。記録は確かめたコミットのIDを持つので、rebase mergeとsquash mergeでIDが変わると、記録の古さを判定できず、使えなくなる。
 - TASKの `relations.addresses` で検証対象を追加・削除・置換したら、verifyの記録と品質の証拠を採り直す。順序を入れ替えただけなら採り直す必要はない。
@@ -145,7 +153,7 @@ git commit …                                       # 記録をコミットす�
   取りやめたTASKは実行対象から除く。実行対象がなければ何も記録せずに終わる。
   取りやめたTASKが検証条件に残っていると、過去の記録があっても条件を満たせない。段階への割当てと `verify.ids` を見直す。
 - `--all-phases` も付けると、最初の段階から今の段階まで（すべての段階を通過していれば、すべての段階）から選ぶ。後の段階の変更で古くなり、`PLAN-REGRESSION` が出た前の段階のverifyの記録を、
-  まとめて採り直すときに使う。レビューの記録が古いことによる `PLAN-REGRESSION` は、これでは解消しない。
+  まとめて採り直すときに使う（`PLAN-REGRESSION` の診断が、このコマンドを示す）。`main` の取り込みなど、自分の変更でない変更でも記録は古くなる。レビューの記録が古いことによる `PLAN-REGRESSION` は、これでは解消しない。
 
 `plan pass` は、PLANの今の段階を次へ進めてよいかを人が判断し、その記録をPLANに残すためのコマンドである。段階の間に検査や通過の条件が変わっていれば、途中で元へ戻していても示す。
 普通の流れは次のとおり。
@@ -168,7 +176,8 @@ git add -- .spec/plans/PLAN-001.md && git commit … # 5. 記録をコミット�
   （JSONでは `changeCommands` のargvの配列、textではシェルの引用符で囲んだ同じコマンド）。
 - **記録を含むPRは、マージコミットで統合する**。通過の記録もコミットのIDを持つ。IDが変わると、次の段階の始まりを決められず、PLANが `active` になってからの変更をすべて示すことになる。
 - 作業ツリーに変更があると実行しない。履歴をすべて使うので、浅いクローンでは実行できない。
-- 最後の段階を記録しても、PLANの `status` は変えない。`done` にするのは人が行う。
+- 最後の段階を記録しても、PLANの `status` は変えない。`done` にするのは人が行う。`active` のままだと、後の変更で記録が古くなるたびに `PLAN-REGRESSION` が出るので、
+  `plan status` と `plan next` のtextの形が `done` にすることを示す（回帰があれば、先に直すことを示す）。
 - 終了コードは、記録したか、下見で準備ができていれば0、条件が未達か、確認が不足または無効なら1、実行できないか書けなければ3である。
 
 `journal add` は、TASKの経過の記録を1件、`.spec/journal/<TASK-ID>.md` の末尾へ書く。ファイルがなければ作る。

@@ -33,7 +33,7 @@ GUIDES = {
     ),
     ALL_PHASES_PASSED: (
         "すべての段階の通過を記録した",
-        "PLAN を終えるなら、人が status を done にする",
+        "人が PLAN の status を done にする",
     ),
     NO_TASKS: (
         "今の段階の TASK がない",
@@ -55,12 +55,54 @@ GUIDES = {
 }
 
 
+REGRESSION_CODE = "PLAN-REGRESSION"
+
+
+def all_phases_passed(result: dict[str, Any], schemas: Schemas) -> bool:
+    """`active` の PLAN で、今の段階がない（すべての段階に通過の記録がある）か（08 §8.1.2）。"""
+    plan = result["plan"]
+    return plan is not None and plan["status"] in schemas.regression_plan_statuses and result["currentPhase"] is None
+
+
+def has_regression(result: dict[str, Any]) -> bool:
+    """対象の PLAN に `PLAN-REGRESSION` があるか。"""
+    path = result["plan"]["path"]
+    return any(item["code"] == REGRESSION_CODE and item["path"] == path for item in result["diagnostics"])
+
+
+def done_lines(result: dict[str, Any]) -> list[str]:
+    """すべての段階の通過を記録した `active` の PLAN を `done` にする案内（08 §8.1.2）。回帰と Core の check の失敗を先に直す。"""
+    first: list[str] = []
+    if result["status"] == "failed":
+        first.append("Core の check --full の診断を直す")
+    if has_regression(result):
+        first.append(
+            "通過を記録した段階の条件の回帰（診断の PLAN-REGRESSION）を、診断の案内（古い記録の採り直しなど）に従って直す。"
+            "done にすると回帰の警告が出なくなるので、done にする前に直す"
+        )
+    then = "それから、" if first else ""
+    return [
+        *first,
+        f"{then}人が PLAN の status を done にする"
+        "（active のままだと、後の変更で記録が古くなるたびに PLAN-REGRESSION が出る。done の PLAN には出ない）",
+    ]
+
+
 def next_lines(result: dict[str, Any], schemas: Schemas) -> list[str]:
     lines = []
-    if result["nextTasksReason"] is not None:
-        reason, action = GUIDES[result["nextTasksReason"]]
+    reason_code = result["nextTasksReason"]
+    if reason_code is not None:
+        reason, action = GUIDES[reason_code]
         values = {"plan": result["plan"]["id"], "status": result["plan"]["status"], "phase": result["currentPhase"]}
-        lines += [f"理由: {reason.format(**values)}", f"次に行うこと: {action.format(**values)}"]
+        lines.append(f"理由: {reason.format(**values)}")
+        if reason_code in (ALL_PHASES_PASSED, CORE_CHECK_FAILED) and all_phases_passed(result, schemas):
+            if reason_code == CORE_CHECK_FAILED:
+                lines.append("すべての段階の通過を記録している")
+            steps = done_lines(result)
+            lines.append(f"次に行うこと: {steps[0]}")
+            lines += [f"  {step}" for step in steps[1:]]
+        else:
+            lines.append(f"次に行うこと: {action.format(**values)}")
     if result["otherTasks"]:
         lines.append("今の段階の、ほかの TASK:")
         for row in result["otherTasks"]:

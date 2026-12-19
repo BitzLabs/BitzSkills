@@ -16,6 +16,7 @@ from bitz_sdd.coreversion import CoreVersion
 from bitz_sdd.diagnostics import Collector
 from bitz_sdd.gittree import TreePaths
 from bitz_sdd.journal import JournalScan
+from bitz_sdd.localpath import lexical_root, local_path_message, local_paths, matched_kinds
 from bitz_sdd.plan_eval import (
     FAILED,
     PASSED,
@@ -35,6 +36,7 @@ from bitz_sdd.write_result import ERROR, WriteResult, find_tasks, make_result, r
 from bitz_sdd.writer import Target, WriteRefused
 
 OPERATION = "record-verify"
+PASSED_WITH_WARNINGS = "passed_with_warnings"
 
 
 class ResultUnusable(Exception):
@@ -137,7 +139,18 @@ def run_record_verify(
     except WriteRefused as error:
         refuse(collector, error)
         return stop()
-    status = FAILED if any(record.value["status"] == FAILED for record in records) else PASSED
+    # 書いた記録の中の手元の絶対パス（§3.5.1）。記録の中身は変えない
+    paths = local_paths(lexical_root(start, root), str(root), environment)
+    for record in records:
+        kinds = matched_kinds(record.data, paths)
+        if kinds:
+            collector.add("EXT-RECORD-LOCAL-PATH", record.path, local_path_message(str(record.task.id), kinds, record.value["status"]))
+    if any(record.value["status"] == FAILED for record in records):
+        status = FAILED
+    elif collector.has_code("EXT-RECORD-LOCAL-PATH"):
+        status = PASSED_WITH_WARNINGS
+    else:
+        status = PASSED
     rows = [
         {
             "task": record.task.id,
