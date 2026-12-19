@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-RECORD-LOCAL-PATH-006",
+  "description": "試験がワークスペースのルートの絶対パスを書いても、新しいファイルを作って結果を使えなければ、記録を書かないので、EXT-VERIFY-UNUSABLE だけを返し、EXT-RECORD-LOCAL-PATH にならない",
+  "covers": [
+    "EXT-RECORD-LOCAL-PATH",
+    "EXT-VERIFY-UNUSABLE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "record",
+    "verify",
+    "TASK-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

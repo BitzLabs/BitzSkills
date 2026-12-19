@@ -25,7 +25,7 @@ from bitz_sdd.plan_eval import (
     phase_of,
 )
 from bitz_sdd.plan_status import condition_rows, plan_row, task_rows
-from bitz_sdd.plans import PlanDocument, target_plan
+from bitz_sdd.plans import PASSED_KEY, PlanDocument, target_plan
 from bitz_sdd.schemas import Schemas
 from bitz_sdd.task_rules import X_RISK
 from bitz_sdd.workspace import open_workspace
@@ -128,7 +128,23 @@ def run_plan_pass(
     except WriteRefused as error:
         refuse(collector, error)
         return _failure(collector)
+    review.phase["conditions"] = _recorded_conditions(evaluator, plan, phase, value, review.phase["conditions"])
     return review.result(collector, PASSED, target)
+
+
+def _recorded_conditions(
+    evaluator: Evaluator, plan: PlanDocument, phase: dict[str, Any], value: dict[str, Any], rows: list[dict[str, Any]]
+) -> list[dict[str, Any]]:
+    """`manual` の条件を、書いた通過の記録で評価し直す（§9 の `phase`）。ほかの条件は記録の前の評価のままとする。
+
+    記録の後に `plan status` を実行したときの `manual` の結果と同じにするためである。
+    """
+    recorded = {**phase, PASSED_KEY: value}
+    updated = list(rows)
+    for index, condition in enumerate(phase["exit"]):
+        if MANUAL_CONDITION in condition:
+            updated[index] = condition_rows([evaluator.condition(plan, recorded, condition, in_lint=False)])[0]
+    return updated
 
 
 def _refusal(schemas: Schemas, plan: PlanDocument, phase: dict[str, Any] | None, phase_id: str) -> str | None:

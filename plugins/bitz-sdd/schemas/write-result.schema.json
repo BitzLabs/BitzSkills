@@ -65,6 +65,7 @@
         "status": {
           "enum": [
             "passed",
+            "passed_with_warnings",
             "failed",
             "error"
           ]
@@ -204,7 +205,16 @@
                 "type": "string"
               },
               "diagnostics": {
-                "maxItems": 0
+                "items": {
+                  "properties": {
+                    "code": {
+                      "const": "EXT-RECORD-LOCAL-PATH"
+                    },
+                    "severity": {
+                      "const": "warning"
+                    }
+                  }
+                }
               }
             }
           }
@@ -213,7 +223,10 @@
           "if": {
             "properties": {
               "status": {
-                "const": "passed"
+                "enum": [
+                  "passed",
+                  "passed_with_warnings"
+                ]
               }
             }
           },
@@ -230,6 +243,38 @@
                     }
                   }
                 }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "passed"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "diagnostics": {
+                "maxItems": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "passed_with_warnings"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "diagnostics": {
+                "minItems": 1
               }
             }
           }

@@ -124,7 +124,7 @@ fixtures/bitz-sdd/
   "result": {
     "schemaVersion": "1.0",
     "tool": "bitz-sdd",
-    "toolVersion": "0.11.0",
+    "toolVersion": "0.12.0",
     "operation": "lint",
     "status": "failed",
     "diagnostics": [

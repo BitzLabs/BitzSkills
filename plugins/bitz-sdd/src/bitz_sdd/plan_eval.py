@@ -387,24 +387,29 @@ class Evaluator:
             reason = f"{task.id}: 取りやめた TASK は検証できない。段階の対象なら x-plan と x-phase を消して段階から外す。verify.ids に指定していれば条件を見直す"
             return Outcome(FAILED, (reason,))
         found = self.records.verify_records(str(task.id))
-        reasons = [f"{task.id}: {problem}" for problem in found.problems]
+        reasons = [f"{task.id}: {problem}" for problem in found.problems]  # 妥当でない記録の理由は、常に書く
+        undecided: list[str] = []  # 結果を決めていない記録（古い、古さを判定できない、受け付けない）の理由
         fresh_pass = fresh_failure = stale = False
         for record in found.records:
             if not record.accepted:
-                reasons.append(f"{task.id}: {record.path}: 作業ツリーに変更があるまま実行した記録なので受け付けない")
+                undecided.append(f"{task.id}: {record.path}: 作業ツリーに変更があるまま実行した記録なので受け付けない")
                 continue
             state = self.staleness(task, record.commit)
-            reasons += [f"{task.id}: {record.path}: {reason}" for reason in _nested_reasons(state)]
+            nested = [f"{task.id}: {record.path}: {reason}" for reason in _nested_reasons(state)]
             if state.stale is None:
-                reasons.append(f"{task.id}: {record.path}: 古さを判定できない: {state.reason}")
+                undecided += [*nested, f"{task.id}: {record.path}: 古さを判定できない: {state.reason}"]
             elif state.stale:
                 stale = True
-                reasons.append(f"{task.id}: {record.path}: 記録の後に、{state.reason}")
+                undecided += [*nested, f"{task.id}: {record.path}: 記録の後に、{state.reason}"]
             elif record.passed:
                 fresh_pass = True
+                reasons += nested
             else:
                 fresh_failure = True
-                reasons.append(f"{task.id}: {record.path}: verify が通過していない")
+                reasons += [*nested, f"{task.id}: {record.path}: verify が通過していない"]
+        # 新しい記録があれば、結果を決めていない記録の理由は書かない（08 §5.1）。採り直した後も残り、満たされていないように読めるため
+        if not (fresh_pass or fresh_failure):
+            reasons += undecided
         if fresh_failure:
             return Outcome(FAILED, tuple(reasons))
         if fresh_pass:
@@ -426,7 +431,7 @@ class Evaluator:
         if band in self.schemas.verify_bands:
             outcomes.append(self.verify(task))
         if band in self.schemas.independent_bands:
-            outcomes += [self._quality_plan(task), self._required_evidence(task), self._independence(task)]
+            outcomes += [self._quality_plan(task), self.required_evidence(task), self._independence(task)]
             if not in_lint:
                 outcomes.append(self._human(task, phase_passed=phase_passed))
         # lint の中の Q0 は、見る要素がないので通過とみなす
@@ -463,7 +468,7 @@ class Evaluator:
             return Outcome(UNKNOWN, (f"{task.id}: {_band_problem('レビュー', record.value['riskBand'], task)}",))
         return Outcome(PASSED)
 
-    def _required_evidence(self, task: CoreDocument) -> Outcome:
+    def required_evidence(self, task: CoreDocument) -> Outcome:
         if task.path not in self._evidence:
             self._evidence[task.path] = self._evaluate_evidence(task)
         return self._evidence[task.path]

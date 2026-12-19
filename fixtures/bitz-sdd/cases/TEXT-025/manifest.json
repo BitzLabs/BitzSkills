@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "1.0",
+  "id": "TEXT-025",
+  "description": "record verify の記録に手元のパスが入っても、--format を省けば text の形で、記録を書き、passed_with_warnings なので終了コード0になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "record",
+    "verify",
+    "TASK-001"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

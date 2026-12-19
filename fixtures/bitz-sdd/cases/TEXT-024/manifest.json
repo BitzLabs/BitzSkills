@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "id": "TEXT-024",
+  "description": "すべての段階に通過の記録がある active の PLAN に、PLAN-REGRESSION があるときの plan next も、--format を省けば text の形で、終了コード0になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "next",
+    "PLAN-001"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work"
+    }
+  ]
+}

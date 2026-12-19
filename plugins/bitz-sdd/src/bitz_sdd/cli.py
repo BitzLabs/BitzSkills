@@ -506,7 +506,7 @@ def _condition_lines(phase: dict[str, Any]) -> list[str]:
 
 
 def plan_text(result: dict[str, Any], schemas: Schemas) -> str:
-    from bitz_sdd.plan_next_text import next_lines
+    from bitz_sdd.plan_next_text import all_phases_passed, done_lines, next_lines
 
     lines = [f"bitz-sdd {result['operation'].replace('-', ' ')}: {result['status']}"]
     if result["plan"] is not None:
@@ -529,8 +529,12 @@ def plan_text(result: dict[str, Any], schemas: Schemas) -> str:
         lines.append(f"着手できる TASK: {tasks if tasks else 'なし'}")
         if "nextTasksReason" in result:
             lines += next_lines(result, schemas)
-        elif result["status"] == "failed":
-            lines.append("Core の check --full が通過していないので、TASK と Core の文書を使う評価が欠けている。先に Core の診断を直す")
+        else:
+            if result["status"] == "failed":
+                lines.append("Core の check --full が通過していないので、TASK と Core の文書を使う評価が欠けている。先に Core の診断を直す")
+            if all_phases_passed(result, schemas):  # 08 §8.1.2
+                lines.append("すべての段階の通過を記録した。次に行うこと:")
+                lines += [f"  {step}" for step in done_lines(result)]
     if result["diagnostics"]:
         lines.append("診断:")
         lines += _diagnostic_lines(result)

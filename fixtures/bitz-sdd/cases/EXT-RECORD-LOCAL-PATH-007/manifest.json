@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-RECORD-LOCAL-PATH-007",
+  "description": "record verify --plan で選んだ TASK の記録に、ワークスペースのルートの絶対パスが入れば、その記録の EXT-RECORD-LOCAL-PATH を返し、入らない記録には返さず、結果は passed_with_warnings になる",
+  "covers": [
+    "EXT-RECORD-LOCAL-PATH"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "record",
+    "verify",
+    "--plan",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}
