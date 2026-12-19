@@ -265,3 +265,45 @@ Gate Cの2環境の証拠を採り直した。対象は`main`のコミット`d13
 85035798ce48e177f58d3d59a881f35061c6b808d17224b6061fe3044431a02f  bitz-1.0.1-py3-none-any.whl
 c60b232fe69821e30cb25dd37f6200ec95630c34101b8debb448691f95bf2523  bitz-1.0.1.tar.gz
 ```
+
+## 2026-12-19　Core 1.1.0 の公開判定（ADR-090・105）
+
+[公開タグ v1.1.0](https://github.com/BitzLabs/BitzSkills/releases/tag/v1.1.0) は main の
+`2fc12ceb6ad9993f8dc77cfc1111435254d3d37d` に付けた注釈付きタグである。[CI](https://github.com/BitzLabs/BitzSkills/actions/runs/50458846090) は17件成功。
+下限・基準ともこのコミットから独立したクローンを作り、実行前後に変更がないことを確認した。
+
+| 項目 | 下限環境 | 基準環境 |
+|---|---|---|
+| 採取元 | [手動実行 50458848052](https://github.com/BitzLabs/BitzSkills/actions/runs/50458848052)、成果物 17297644000 | `core-1-linux-wsl2-ryzen-9-9900x`、`probe` は `comparable` |
+| CPython | 3.12.3 | 3.12.3 |
+| 従来の適合試験 | 1,042件合格 | 1,042件合格 |
+| 書込み・検証補助・予約と索引 | 21・40・47件合格 | 21・40・47件合格 |
+| Core 単体試験 | 1,807件合格 | 1,807件合格 |
+| 証拠 JSON の SHA-256 | `644eb5eccc2aefa2066c32611b9be5d121582fb54286a4eb4c6215e9a1a84f7a` | `ec42b22e256f0a71c4ba385494ee002235f8c155807ad58fa5e53caddec6bd4f` |
+
+`uv run tests/bitz-core/certify_gate_c.py collect --input <下限> --input <基準> --commit <公開対象>` と
+下限環境の成果物を別途取得した独立検分で、いずれも終了0、`gateC: Passed` を確認した。
+適合結果の SHA-256 は `bdcf66cbb01bd2a0bb9a97d4a7cd4877d3eb341f90cd39968519810110b01fc4` で一致した。
+追加3群は両環境で対象コミットの試験定義と一致した。基盤、受入済み性能ベースライン7件の監査、
+P0・P1 の11件の閉包はすべて `Passed`。未完了とエラーは0件。
+
+### 実寸上限
+
+[PR #507](https://github.com/BitzLabs/BitzSkills/pull/507) 統合前の `882e978dd` と公開対象の Git ツリーは
+ともに `57884574e7a83022128cb47e1c6638d98d644461`。初回の監査では `MULTI-020-03` と `MULTI-021-02` の
+一時リポジトリの後片付けで `Directory not empty` となった。実寸試験用の Git に限り `gc.autoDetach=false` を指定し、
+`uv run fixtures/core/validate_scale.py` の再実行で28件、エラー0件。
+`uv run fixtures/core/run_conformance.py --core plugins/bitz-core --step 5 --suite scale` は28件合格、失敗・エラー0件。
+両方の対象 ID が一致し、差分はなかった。
+
+### 公開後の照合
+
+タグのクリーンなチェックアウトで `uv build --offline --project plugins/bitz-core` を実行した。
+事前ビルドと SHA-256 が一致した。公開後に3ファイルを取得し、`SHA256SUMS` の一致と `sha256sum -c SHA256SUMS` の成功を確認した。
+取得した wheel を新しい仮想環境に導入し、`bitz --version` は `bitz 1.1.0`、最小設定の Git リポジトリで
+`bitz doctor --format json` は `passed`、API 版 `1.0`、診断0件だった。公開版で追加3群108件が通過した。
+
+```text
+99be89f966c8055780a8c03cb270d1b611ce989099bcce0e3da4937fd2de0c6f  bitz-1.1.0-py3-none-any.whl
+7a2ee9aa282be8d92aa3da1638dbb0f0defd4a0cbaab08a6f7a7c2a8f78c0335  bitz-1.1.0.tar.gz
+```
