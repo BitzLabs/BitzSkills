@@ -1,7 +1,7 @@
 ---
 id: "TASK-014"
 title: "今のコードと試験を計測し、結果を提案44に書く"
-status: "open"
+status: "done"
 changes: ["docs/04.提案資料/44_共通テスト運営と構造化設計制度の設計.md"]
 x-plan: PLAN-004
 x-phase: P1
