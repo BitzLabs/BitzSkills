@@ -20,7 +20,7 @@ phases:
       - verify: {scope: phase}
       - quality: {scope: phase}
       - manual: Claude Code、Codex、Antigravity のそれぞれが、7つのスキルを認識することを確かめた
-      - manual: スキルの評価の作業場所に、このリポジトリに置いたスキルが読み込まれないことを確かめた
+      - manual: スキルの評価と試行の作業場所に、このリポジトリに置いたスキルが読み込まれないか、読み込む場合は作業場所の規則で防ぐことを確かめた
       - manual: 配置と案内を作業者と別の担当が検分し、残った重大な指摘がないことを確かめた
   - id: P3
     title: "実地の利用"
@@ -51,7 +51,8 @@ Claude Code、Codex、Antigravity がこのリポジトリの作業で使える�
 | 配置 | 版を固定した複製を1か所（`.agents/skills/`。Antigravity の読み込み先）に置き、`.claude/skills` と `.codex/skills` からシンボリックリンクで指す |
 | 版 | 7つのスキルとも `main` の `de3b4b35` の内容に固定する。版のタグは作らない（E06 の承認は要らない）。Core のスキルと実装は、このコミットと `v1.1.0` で差がない |
 | 実行体 | 利用者が各自の環境へ `uv tool install` で入れる（Core は `v1.1.0`、`bitz-sdd` は `de3b4b35`）。リポジトリの外への書き込みなので、エージェントは実行しない |
-| 作業の範囲 | `.spec` の PLAN で管理する作業だけ。Core の fixture と実装は、AGENTS.md の委譲の順序と競合しうるので対象にしない |
+| 作業の範囲 | `.spec` の PLAN で管理する作業だけ。範囲の外（4つ）と、範囲の中での担当の分け方は[提案48](../../docs/04.提案資料/48_スキルのこのリポジトリへの反映.md) §4 による |
+| 品質の記録の形と例 | `de3b4b35` の `plugins/bitz-quality/schemas/` と `examples/` も `.agents/schemas/` と `.agents/examples/` に固定して置く（スキルの本文のリンクを複製の中で解決するため） |
 
 スキルの配置先は、[提案38](../../docs/04.提案資料/38_評価基盤の再編設計.md) §4.2 の2026-12-08の実測（Codex は `.codex/skills/`、
 Antigravity は `.agents/skills/`、Claude Code は `.claude/skills/`）による。各 CLI がシンボリックリンクをたどるかは、確かめていない。
