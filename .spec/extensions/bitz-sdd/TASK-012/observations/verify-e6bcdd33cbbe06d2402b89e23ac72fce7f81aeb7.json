@@ -1,0 +1,82 @@
+{
+  "operation": "verify",
+  "status": "passed",
+  "exitCode": 0,
+  "source": "stdout",
+  "sha256": "c996ea039626376ed12b1a559f03262c0f5b3751fe57be1b95f875f166e3dfef",
+  "subjectCommit": "e6bcdd33cbbe06d2402b89e23ac72fce7f81aeb7",
+  "role": "current_gate",
+  "roleReason": "bitz-sdd record verify が subjectCommit の作業ツリーで実行した結果",
+  "argv": [
+    "bitz",
+    "verify",
+    "TASK-012",
+    "--format",
+    "json"
+  ],
+  "cwd": ".",
+  "rawResult": {
+    "schemaVersion": "1.0",
+    "operation": "verify",
+    "status": "passed",
+    "scope": "selected",
+    "workspace": {
+      "id": "root",
+      "path": "."
+    },
+    "targetResults": [
+      {
+        "target": "TASK-012",
+        "status": "passed",
+        "contextDigest": "sha256:2dfa64ad76ea4bf47df5acea2ceb9308663c641cdbe4d26e33ccc9cbc22da34d",
+        "statements": [
+          "REQ-006:AC-04"
+        ],
+        "bindingRefs": [
+          "root::skills"
+        ],
+        "diagnostics": []
+      }
+    ],
+    "revision": {
+      "commit": "e6bcdd33cbbe06d2402b89e23ac72fce7f81aeb7",
+      "dirty": false
+    },
+    "commands": [
+      {
+        "bindingId": "root::skills",
+        "workspaceId": "root",
+        "name": "skills",
+        "status": "passed",
+        "termination": "exit",
+        "cwd": "tests/skills",
+        "argv": [
+          "uv",
+          "run",
+          "--project",
+          "../../plugins/bitz-core",
+          "python",
+          "-m",
+          "unittest",
+          "test_repo_skills.py"
+        ],
+        "tests": [
+          "tests/skills/test_repo_skills.py"
+        ],
+        "covers": [
+          "REQ-006:AC-04"
+        ],
+        "exitCode": 0,
+        "timeoutSeconds": 300,
+        "stdoutExcerpt": "",
+        "stderrExcerpt": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n.......\n----------------------------------------------------------------------\nRan 7 tests in 0.122s\n\nOK\n",
+        "stdoutTruncated": false,
+        "stderrTruncated": false,
+        "durationMs": 266
+      }
+    ],
+    "durationMs": 451,
+    "diagnostics": []
+  },
+  "stderr": ""
+}
