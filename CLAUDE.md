@@ -13,6 +13,14 @@
 - 応答が英語主体になると、Stop hook の japanese-guard（`.claude/hooks/japanese-guard/`）が終了を止め、日本語で
   書き直させる。差し戻されたら、指示どおり英語の箇所だけを日本語で書き直す
 
+## スキル
+
+- `.claude/skills`は`.agents/skills`へのシンボリックリンクで、7つのスキルがセッションのスキルの一覧に現れる
+  （2026-12-20、クラウドのセッションで、複製を置いた後に一覧に現れたことを確かめた）。使う範囲と優先順位は AGENTS.md の「スキルの利用」に従う
+- サブエージェント（`fixture-author`、`implementer`）への委譲の指示には、Skill ツールとスキルを使わないことを書く
+- `deny`の`Bash(git add .:*)`は先頭の文字列で照合するので、`git add .agents/...`のように`.`で始まるパスを先頭に置くと拒否される。
+  `.`で始まらないパスを先に並べる
+
 ## Git 操作の許可設定
 
 `.claude/settings.json`は、`AGENTS.md`で許可したpushの3つの形だけを完全一致で許可し、
