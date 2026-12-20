@@ -1,7 +1,7 @@
 ---
 id: TASK-017
 title: "用語集 spec と lint の受入れ fixture を作る"
-status: open
+status: done
 relations: {"addresses": ["REQ-009:AC-01", "REQ-009:AC-02", "REQ-009:AC-03", "REQ-009:AC-04", "REQ-009:AC-05", "REQ-009:AC-06"], "requires": ["TASK-016"]}
 changes: ["fixtures/bitz-sdd/", "plugins/bitz-sdd/spec/", "plugins/bitz-sdd/schemas/", ".spec/extensions/bitz-sdd/TASK-017/", ".spec/extensions/bitz-quality/TASK-017/"]
 x-plan: PLAN-005
