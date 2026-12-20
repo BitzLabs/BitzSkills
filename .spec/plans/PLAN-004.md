@@ -20,8 +20,8 @@ phases:
       - lint: clean
       - verify: {scope: phase}
       - quality: {scope: phase}
-      - manual: bitz verify --dry-run、unit のコマンドを指定した bitz verify --command（終了コード5）、引数を付けない bitz verify（終了コード0）を、このリポジトリで実行して結果を記録した
-      - manual: CI と Gate C の認定の道具が集める単体試験のファイルの一覧と件数が、移す前と後で減っていないことを確かめた
+      - manual: bitz verify --dry-run、unit の2つのコマンドをそれぞれ指定した bitz verify --command（終了コード5）、引数を付けない bitz verify（終了コード0）を、このリポジトリで実行して結果を記録した
+      - manual: CI と Gate C の認定の道具が集める単体試験のファイル（ファイル名で対応付ける）と試験の件数（Gate C の testsRun を含む）が、移す前と後で減っていないことを確かめた
   - id: P3
     title: "arch と分岐カバレッジ"
     exit:
@@ -74,7 +74,9 @@ Core 1.1.0 の `verify --dry-run` と `verify --command` を実際に使う。
 - P2 の TASK の `changes` には、次を含める: `tests/unit/`、UnitRunner の置き場、移す前の試験ファイル、REQ-001、REQ-007、`.spec/bitz.yaml`、`.github/workflows/ci.yml`、
   `tests/bitz-core/certify_gate_c.py`、`tests/bitz-core/run_test_files.py`、AGENTS.md（検証コマンドと構成の図）、`agents/fixture-author.md`（`tests/unit/bitz-core/` も変更しない対象にする）、
   implementer の定義（`.claude/agents/implementer.md`、`.codex/agents/implementer.toml`、`.agents/plugins/bitz-subagents/agents/implementer.md`）、`plugins/bitz-core/README.md`、
-  `plugins/bitz-sdd/README.md`、`tests/bitz-sdd/sddtestlib.py`、verify と品質の記録の置き場
+  `plugins/bitz-sdd/README.md`、`tests/bitz-sdd/sddtestlib.py`、`tests/bitz-core/test_gate_c.py`（AC-13 の試験の置き場の候補）、`.claude/settings.json`（UnitRunner のコマンドの許可。
+  AGENTS.md の検証コマンドと対応させる。変える前に差分を利用者に示す）、verify と品質の記録の置き場
+- UnitRunner 自身の試験は、UnitRunner を子のプロセスとして起動すると遮断に当たるので、`tests/unit/` に置かない。置き場は P2 の設計で決める
 - 遅い2件の試験を軽くしたときは、軽くした試験が、出力を全部保持する実装や再帰で落ちる実装で失敗することを確かめ、検分で示す（D12）
 - 提案資料を、verify と quality の条件を持つ段階（P2、P3）の TASK の `changes` に入れない（提案40 §3.4 の発見13）。結果は、それらの条件を持たない P4 の TASK で書く。
   P2 と P3 の経過は、JOURNAL とこの PLAN の本文に書く
@@ -84,6 +86,21 @@ Core 1.1.0 の `verify --dry-run` と `verify --command` を実際に使う。
 
 - 2026-12-20: P1 の方針と要求の草案を reviewer が独立に検分し、FAIL（重大3件、中11件）。重大の S1（Gate C の範囲）と S3（循環の扱い）と中の指摘を直し、
   S2（REQ-008 の承認の時点）、中 M10（5秒の範囲）、中 M11（CI での遮断）は利用者が決めた（D14〜D16）。中 M8 の指摘で、REQ の登録の書き換えの対象を REQ-001 に改めた
+- 2026-12-20: 別の reviewer が是正を再検分し、FAIL（重大1件、中1件、軽微11件）。前回の重大3件は解消。重大の N1（正常の句と異常の句が同じ場合に違う終了コードを求める）は、
+  REQ-007 の AC-08 と REQ-008 の AC-05、AC-06、AC-13〜15 に異常の句に当たらない条件を加えて直した。中 N2 と軽微の一部は、REQ-008 を承認する前に決めることとして下に挙げた
+
+## REQ-008 を承認する前に決めること
+
+P3 の初めに、利用者が決める（再検分の指摘による）。
+
+- 循環の単位（2つ以上のモジュールからなる強連結成分か、単純な閉路か）と、例外を当てる規則（モジュールの集合が一致する場合だけか）（N2）
+- import をモジュールの間の辺へ直す規則（`from . import x` と `from .m import f` の行き先、親のパッケージの `__init__` への辺、サブパッケージの書き方）。
+  計測は `TYPE_CHECKING` の中の import を除いていないので、既存の2つの循環を REQ の定義で数え直す（N2）
+- 変えた行がある純粋核のモジュールが分岐カバレッジのデータにない場合を、エラー（終了コード2）とするか0%とするか（L5）。AC-12 の「unit の層の試験を……実行したデータ」を「指定したデータ」に改めるか
+- 基準版の既定の値。用語集の「基準版」は既定を `HEAD` とするが、`HEAD` ではコミット済みの変更が変えた行に入らず、D10 の意図が働かない（L6）
+- ruff の版の固定（複雑度の値は版で変わりうる）（L8）
+- Git がまだ追跡していない新しいファイルと、名前の変更を、変えた行でどう扱うか（L9）
+- AC-01 の「列挙していないモジュール」を同じパッケージに限る解釈（L7）
 
 ## 確かめていないこと
 
