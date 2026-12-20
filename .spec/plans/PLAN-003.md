@@ -11,6 +11,13 @@ phases:
       - check: clean
       - lint: clean
       - manual: 方針を作業者と別の担当が検分し、残った重大な指摘がないことを確かめた
+    passed:
+      commit: "6ef91444a5538dd4d7e076637e206764c78b3fcc"
+      at: "2026-12-20"
+      by: "hide"
+      manual:
+        - condition: "方針を作業者と別の担当が検分し、残った重大な指摘がないことを確かめた"
+          result: "独立の検分を2回受け、2回とも PASS。重大な指摘は残っていない"
   - id: P2
     title: "配置と案内"
     exit:
