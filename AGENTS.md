@@ -188,7 +188,7 @@ fixture に現れない挙動を、実際の Git リポジトリで確かめる�
   `.claude/`と`.codex/`の下の`skills`、`schemas`、`examples`は、これらを指すシンボリックリンクである
 - 内容は`.agents/skills-pin.json`に記録したコミットの`plugins/*/`に固定している。`.agents/`の下の複製を直接編集しない。
   直すのは正本の`plugins/*/`で、複製を新しいコミットへ更新するときは別の TASK とし、記録を改めて
-  `tests/skills/test_repo_skills.py`で一致を確かめる（提案48 §7）
+  `tests/skills/test_repo_skills.py`で一致を確かめる。導入のコマンド（下の「実行体」）も同じ版へ改め、更新したコミットを提案48に記録する（提案48 §7）
 
 ### 使う範囲
 
@@ -198,8 +198,11 @@ fixture に現れない挙動を、実際の Git リポジトリで確かめる�
   3. 版のタグと公開
   4. スキルの評価と実操作の試行の実行
 - 本ファイルが優先する。スキルの手順と本ファイルが食い違えば本ファイルに従い、食い違いと、範囲の外でスキルが選ばれた場面を提案48に記録する
+- 範囲の中でも、本ファイルの役割の分担は変えない。ADR、仕様、提案資料の文言は司令塔が書き、`sdd-plan`は草案と検分の手順として使う。
+  独立の検分は`reviewer`が行い、`quality-review`の記録には作業者と別の実行であることを書く
 - `fixture-author`と`implementer`は、対象（Core か`bitz-sdd`か）を問わずスキルを使わない。範囲の中の fixture と実装の作業でも、
-  `sdd-implement`は司令塔が委譲の前後の確認（`plan next`、`context`、TASK の境界の検査）にだけ使い、実装と試験は上の順序で委譲する
+  `sdd-implement`は司令塔が委譲の前後の確認（`plan next`、`context`、TASK の境界の検査）にだけ使い、実装と試験は
+  「サブエージェントへの委譲」の節の順序で委譲する。これは行動の原則で、機械では制限できない
 - REQ の承認、TASK を`done`にすること、段階の通過（`plan pass`）は利用者が決める。エージェントは`plan pass`の`--by`を利用者の判断なしに付けない
 
 ### 実行体
@@ -213,15 +216,17 @@ uv tool install "git+https://github.com/BitzLabs/BitzSkills@de3b4b35a6766a5f2680
 ```
 
 - 導入の後、`bitz --version`が`bitz 1.1.0`を、`bitz-sdd --version`が`bitz-sdd 0.12.0`を示すことを確かめる
-- `bitz`が`PATH`にないと、`bitz-sdd`は`EXT-CORE-UNAVAILABLE`（終了コード3）で止まる
-- 浅いクローンでは、`bitz-sdd plan pass`が`EXT-GIT-UNAVAILABLE`で止まり、`tests/skills/test_repo_skills.py`も固定したコミットを読めずに失敗する。
+- `bitz`が`PATH`にないと、Core を呼ぶ`bitz-sdd`のコマンド（`lint`など）は`EXT-CORE-UNAVAILABLE`（終了コード3）で止まる
+- 浅いクローンでは、`bitz-sdd plan pass`が`EXT-GIT-UNAVAILABLE`で止まる。固定したコミットが履歴の外にあれば、`tests/skills/test_repo_skills.py`も失敗する。
   `git fetch --unshallow`で履歴を取ってから実行する
 
 ### 評価の作業場所（暫定）
 
-リポジトリの中に作った作業場所で、各 CLI がこのリポジトリのスキルを読むかを確かめるまで（PLAN-003 の P2）、
+PLAN-003 の P2 で、リポジトリの中に作った作業場所で各 CLI がこのリポジトリのスキルを読むかを確かめ、その結果を受けて本節を改めるまで、
 スキルの評価と実操作の試行をリポジトリの中で行わない。リポジトリの外で行うには、ガードレールのとおり利用者の承認が要る。
-その確認のために`.venv/probe-*`で各 CLI を起動することは、この規則の例外とする。
+読むと分かった場合は、評価と試行の作業場所をリポジトリの外に限る規則へ改める（提案48 §6）。
+その確認のために`.venv/probe-*`で各 CLI を起動することは、本節の規則の例外とする。ガードレールの例外ではない。
+確認は利用者が手元の CLI で行う（PLAN-003）。
 
 ## 並行開発と worktree 運用
 
