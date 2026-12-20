@@ -6,3 +6,9 @@
 - 止まった理由: P2 の manual の条件3件が、利用者の手元での確認を待っている（Codex と Antigravity が7つのスキルを認識するか、リポジトリの中に作った作業場所でこのリポジトリのスキルを読むか、配置と案内の独立の検分）
 - 再開の条件: P2 の通過を記録すること（plan pass PLAN-003 P2 で下見し、利用者の判断で --by を付ける）。リポジトリの中の作業場所でスキルを読むと分かった場合は、先に AGENTS.md の「評価の作業場所（暫定）」を改める
 - 次に行うこと: P3 で、次の観察の候補を提案48 と提案40 に書く。(1) 浅いクローンでは plan pass が EXT-GIT-UNAVAILABLE で止まり、git fetch --unshallow で解消した。(2) TASK-012 が TASK-011 を requires に持つため、TASK-011 が open の間は TASK-012 の verify を記録できず、段階の終わりにまとめて記録できなかった。TASK の順に done にして記録した。(3) uv run --project plugins/bitz-sdd で record verify を実行すると、VIRTUAL_ENV の絶対パスが記録に入った（提案40 の発見7 の再発）。env -u VIRTUAL_ENV で実行し直した。提案48 を変えると TASK-012 の記録が古くなり PLAN-REGRESSION が出るので、record verify --plan PLAN-003 --all-phases で採り直す。main へはマージコミットで統合する（P1 の通過の記録がコミット 6ef91444 を指すため）
+
+## 2026-12-20T22:07:41+09:00
+- 状態: 停止
+- 行ったこと: Antigravity で claude/sharp-cerf-h2tcht の環境（bitz 1.1.0、bitz-sdd 0.12.0、非浅いクローン）とスキル認識を確認した。7つのスキル（bitz-core、sdd-plan、sdd-implement、sdd-track、sdd-converge、quality-plan、quality-review）すべてが .agents/skills/ から認識された
+- 止まった理由: P2 の manual 条件の残り（Claude Code・Codex での認識、.venv/probe-* での読み込み確認、配置と案内の独立の検分）が未完了
+- 再開の条件: P2 の残りの確認を終え、plan pass PLAN-003 P2 で下見し利用者の判断で --by を付けて通過を記録すること
