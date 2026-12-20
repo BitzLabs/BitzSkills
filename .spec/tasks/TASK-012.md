@@ -1,7 +1,7 @@
 ---
 id: TASK-012
 title: "スキルの使い方を共通ルールと各CLIの補足に書く"
-status: open
+status: done
 relations: {"addresses": ["REQ-006:AC-04"], "requires": ["TASK-011"]}
 changes: ["AGENTS.md", "CLAUDE.md", ".codex/instructions.md", "tests/skills/test_repo_skills.py", ".spec/requirements/REQ-006.md", ".spec/extensions/bitz-sdd/TASK-012/", ".spec/extensions/bitz-quality/TASK-012/", "docs/04.提案資料/48_スキルのこのリポジトリへの反映.md"]
 x-plan: PLAN-003
