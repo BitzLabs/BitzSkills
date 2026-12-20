@@ -1,0 +1,440 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "quality-review",
+  "advisory": true,
+  "decision": "ready_with_conditions",
+  "subjectCommit": "e995c25a643c939e1814e6f72659d42b7164f687",
+  "riskBand": "Q2",
+  "riskAssessment": {
+    "minimumBand": "Q2",
+    "rationale": "変更は局所的で可逆（リポジトリの中のファイルとシンボリックリンクの追加）だが、Claude Code・Codex・Antigravity のこのリポジトリのすべてのセッションが読む指示を加えるので、運用の観点が Q2。差分と複製の内容を直接確かめ、道具の許可を広げる項目、秘密、不可逆な操作、外部の依存の追加はなく、Q3 の根拠は見つからなかった。TASK-011 の x-risk と計画の帯も Q2 で、下げていない"
+  },
+  "qualityPlanPresent": true,
+  "independence": {
+    "independent": true,
+    "implementationRunId": "implementer-task011-2026-12-20",
+    "reviewRunId": "reviewer-task011-2026-12-20",
+    "freshContext": true,
+    "implementationPrivateHistoryInherited": false,
+    "leadingConclusionProvided": false,
+    "directChecks": [
+      "新しい文脈で開始し、実装者の非公開の経過と報告・結論を受け取っていない。依頼には対象のコミット、要求、計画、証拠のパスだけがあった。計画、コミットのメッセージ、試験の docstring にある作業者の主張は非信頼のデータとして読み、前提にせず直接確かめた",
+      "開始時に作業ツリーが clean で HEAD が e995c25a643c939e1814e6f72659d42b7164f687 であることを git status と git rev-parse で確かめた",
+      "de3b4b35 の正本の blob を git cat-file で取り出し、.agents/skills の7つのスキル、.agents/schemas、.agents/examples の27ファイルを、作業ツリーと HEAD の木の両方とバイト単位で比べ、違い0件、ファイルの集まりも一致",
+      "de3b4b35 の plugins/*/skills/ の直下がちょうど7つのスキルで、de3b4b35 の Core の版が 1.1.0、タグ v1.1.0 が実在し、固定の記録と合うことを確かめた",
+      "6f6bbd52 から e995c25a までの各コミットの変更のパスを git show --name-status で見て、TASK-011 のコミットが TASK-011 の changes の外を変えていないことを確かめた",
+      "試験の本文の assert を計画の verify-record の (1)〜(4) に対応付け、切り離した worktree で22とおりに成果物を壊して、(1)〜(4) と AC-04 の各試験が失敗することを確かめた（実行の権限の付与だけは検出しない）",
+      "7つの SKILL.md の frontmatter が name、description、metadata だけで、allowed-tools などの許可の項目がないこと、複製の中に許可に関わる語がないことを確かめた",
+      "REQ-006 の変更が frontmatter の tests の1行だけで、承認のコミット 6a6bba8e を基準版にした bitz check --full が passed（診断0件）であることを確かめた",
+      "bitz verify TASK-011、bitz context TASK-011 --purpose interpret、bitz check を e995c25a で再実行し、いずれも passed、終了コード0、dirty は false",
+      "tests/skills/test_repo_skills.py の単体実行（7件 OK）、スキルの単体試験の全件（279件 OK、skipped 1）、evals/skills/validate.py audit（Passed）を再実行した",
+      "verify の記録が 08_plan_status.md §3.1 の妥当な記録の条件を満たし、75d4807b からの変更が記録の置き場だけで古くないことを確かめた"
+    ]
+  },
+  "requiredEvidenceIds": [
+    "requirements",
+    "verify-record",
+    "diff-review",
+    "quality-plan"
+  ],
+  "collectedEvidence": [
+    {
+      "evidenceId": "requirements",
+      "source": ".spec/requirements/REQ-006.md",
+      "sha256": "5c7ff367f0a6e854b99a1c3e7edcf0567a926fbaa221008be85312fa95c39bd4",
+      "subjectCommit": "e995c25a643c939e1814e6f72659d42b7164f687"
+    },
+    {
+      "evidenceId": "verify-record",
+      "source": ".spec/extensions/bitz-sdd/TASK-011/observations/verify-75d4807b099f2b38fc9a7e2ee8229c447edd88ac.json",
+      "sha256": "201016d954585adfa331adf3e1472e3cd541b841d415c0bccafa7fc221bc5680",
+      "subjectCommit": "e995c25a643c939e1814e6f72659d42b7164f687"
+    },
+    {
+      "evidenceId": "diff-review",
+      "source": ".spec/extensions/bitz-quality/TASK-011/diff-review.md",
+      "sha256": "19d5ecc84376cb6791136fa9d48cc04d9311b39ad4b70442f7b858bfc0bb514a",
+      "subjectCommit": "e995c25a643c939e1814e6f72659d42b7164f687"
+    },
+    {
+      "evidenceId": "quality-plan",
+      "source": ".spec/extensions/bitz-quality/TASK-011/plan.json",
+      "sha256": "2d2eaabdc4d990fec7b25da7ca9371c6c511ac91d735672e9dadb4a157bfe698",
+      "subjectCommit": "e995c25a643c939e1814e6f72659d42b7164f687"
+    }
+  ],
+  "missingEvidenceIds": [],
+  "coreResults": [
+    {
+      "operation": "context",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "stdout",
+      "sha256": "65713d0bd98116b86e4eb89cba69408bcc63d8d2322aa896c4fba76f5b28f96e",
+      "subjectCommit": "e995c25a643c939e1814e6f72659d42b7164f687",
+      "role": "current_gate",
+      "roleReason": "検分の時に e995c25a の所有ワークスペースで採り直した interpret の context。resolution.complete は true、診断0件",
+      "argv": [
+        "bitz",
+        "context",
+        "TASK-011",
+        "--purpose",
+        "interpret",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "context",
+        "status": "passed",
+        "purpose": "interpret",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "roots": [
+          "TASK-011"
+        ],
+        "contextDigest": "sha256:5d9f960b0fb97224f0875eb8dfd151b21ddab5c2902aaa196ff73881a4fa6f9b",
+        "revision": {
+          "commit": "e995c25a643c939e1814e6f72659d42b7164f687",
+          "dirty": false
+        },
+        "resolution": {
+          "complete": true,
+          "documentCount": 3,
+          "unresolvedStrongRelations": 0
+        },
+        "projection": {
+          "detail": "standard",
+          "expanded": []
+        },
+        "documents": [
+          {
+            "id": "TASK-011",
+            "kind": "task",
+            "status": "open",
+            "role": "root",
+            "path": ".spec/tasks/TASK-011.md",
+            "projection": "full",
+            "reachedBy": [
+              "root"
+            ],
+            "statementRefs": [],
+            "frontmatter": {
+              "id": "TASK-011",
+              "title": "固定したコミットのスキルを置き、3つのCLIから指す",
+              "status": "open",
+              "relations": {
+                "addresses": [
+                  "REQ-006:AC-01",
+                  "REQ-006:AC-02",
+                  "REQ-006:AC-03"
+                ],
+                "requires": [
+                  "TASK-010"
+                ]
+              },
+              "changes": [
+                ".agents/examples/",
+                ".agents/schemas/",
+                ".agents/skills-pin.json",
+                ".agents/skills/",
+                ".claude/examples",
+                ".claude/schemas",
+                ".claude/skills",
+                ".codex/examples",
+                ".codex/schemas",
+                ".codex/skills",
+                ".spec/bitz.yaml",
+                ".spec/extensions/bitz-quality/TASK-011/",
+                ".spec/extensions/bitz-sdd/TASK-011/",
+                ".spec/requirements/REQ-006.md",
+                "tests/skills/test_repo_skills.py"
+              ]
+            },
+            "bodyText": "# TASK-011 固定したコミットのスキルを置き、3つのCLIから指す\n\n## Objective\n\n`de3b4b35` の `plugins/*/skills/` の7つのスキルを `.agents/skills/` に複製し、固定したコミットを `.agents/skills-pin.json` に記録する。\n同じコミットの `plugins/bitz-quality/schemas/` と `examples/` を `.agents/schemas/` と `.agents/examples/` に複製し、`quality-plan` と `quality-review` のリンクを複製の中で解決させる。\n`.claude/schemas`、`.claude/examples`、`.codex/schemas`、`.codex/examples` も、`../.agents/...` を指すシンボリックリンクにする。\n`.claude/skills` と `.codex/skills` を、`.agents/skills` を指すシンボリックリンクにする。\n\n## Completion Criteria\n\n- 複製したスキーマと例も、記録したコミットの正本と一致することを、同じ試験が確かめる\n- `.agents/skills`、`.claude/skills`、`.codex/skills` のそれぞれを起点に、複製の中の相対リンクが、実際のディレクトリでたどる方式と字句の上で畳む方式の両方で、すべて実在するファイルを指す\n- 複製の全ファイルが、記録したコミットの正本とバイト単位で一致することを、`tests/skills/test_repo_skills.py` が確かめる\n- 2つのシンボリックリンクが、リポジトリの中の `.agents/skills` を相対パスで指す\n- REQ-006 の AC-01〜04 が、`tests/skills/test_repo_skills.py` として `tests` に登録してある\n- `.spec/bitz.yaml` に、`tests/skills/` の試験を起動するコマンド `skills` がある\n- `quality-plan` の計画と、作業者と別の担当による `quality-review` のレビューが記録してある\n- スキルの単体試験が通る\n",
+            "untrustedText": true
+          },
+          {
+            "id": "REQ-006",
+            "kind": "requirement",
+            "status": "approved",
+            "role": "requirement",
+            "path": ".spec/requirements/REQ-006.md",
+            "projection": "full",
+            "reachedBy": [
+              "addresses:TASK-011"
+            ],
+            "statementRefs": [
+              "REQ-006:AC-01",
+              "REQ-006:AC-02",
+              "REQ-006:AC-03",
+              "REQ-006:AC-04"
+            ],
+            "frontmatter": {
+              "id": "REQ-006",
+              "title": "スキルの固定した複製をこのリポジトリに置き、3つのCLIから指す",
+              "status": "approved",
+              "tests": [
+                {
+                  "path": "tests/skills/test_repo_skills.py",
+                  "covers": [
+                    "REQ-006:AC-01",
+                    "REQ-006:AC-02",
+                    "REQ-006:AC-03",
+                    "REQ-006:AC-04"
+                  ],
+                  "command": "skills"
+                }
+              ]
+            },
+            "bodyText": "# REQ-006 スキルの固定した複製をこのリポジトリに置き、3つのCLIから指す\n\n## Intent\n\nClaude Code、Codex、Antigravity が、このリポジトリの作業で同じ版のスキルを読むようにする。\n読むスキルを、改修中の正本（`plugins/*/skills/`）でなく、記録したコミットの内容に固定し、複製が正本からずれたことに検査で気付けるようにする。\n実行体の導入の案内が、固定したスキルと違う版を指さないようにする。\n配置と版の決定は PLAN-003 の「決めたこと」による（2026-12-20の利用者の決定）。スキルを使う作業の範囲と AGENTS.md との優先順位は、文書の検分で確かめ、本REQの句にしない。\n\n## Acceptance Criteria\n\n- [REQ-006:AC-01] [ACTOR:Repository] [ALWAYS] [MUST] [CONSTRAINT] `.agents/skills/`に、固定の記録に挙げた7つのスキルを、記録したコミットの`plugins/*/skills/`と同じファイルの集まりと同じバイト列で置く。\n- [REQ-006:AC-02] [ACTOR:Repository] [ALWAYS] [MUST] [CONSTRAINT] `.claude/skills`と`.codex/skills`を、`.agents/skills`を指す相対パスのシンボリックリンクとする。\n- [REQ-006:AC-03] [ACTOR:Repository] [ALWAYS] [MUST] [CONSTRAINT] 固定の記録`.agents/skills-pin.json`に、40桁のコミットID、7つのスキルの名前と正本のパス、Coreの版を持たせる。\n- [REQ-006:AC-04] [ACTOR:Repository] [WHEN] `AGENTS.md`に実行体の導入のコマンドを書く場合 [MUST] [THEN] `bitz-sdd`のコマンドは固定の記録のコミットを、Coreのコマンドは固定の記録のCoreの版を指す。\n\n## Verification\n\n`tests/skills/test_repo_skills.py`の単体試験で確かめる。試験はTASK-011で作り、AC-01〜04のすべてを、`.spec/bitz.yaml`のコマンド`skills`で`tests`へ登録する。正本との比較には、記録したコミットの内容を`git`で読む。\n",
+            "untrustedText": true
+          },
+          {
+            "id": "TASK-010",
+            "kind": "task",
+            "status": "done",
+            "role": "work",
+            "path": ".spec/tasks/TASK-010.md",
+            "projection": "full",
+            "reachedBy": [
+              "requires:TASK-011"
+            ],
+            "statementRefs": [],
+            "frontmatter": {
+              "id": "TASK-010",
+              "title": "スキルの反映の方針を提案資料に書く",
+              "status": "done",
+              "changes": [
+                ".spec/requirements/REQ-006.md",
+                "docs/04.提案資料/48_スキルのこのリポジトリへの反映.md",
+                "docs/04.提案資料/README.md"
+              ]
+            },
+            "bodyText": "# TASK-010 スキルの反映の方針を提案資料に書く\n\n## Objective\n\nPLAN-003 の決めたことを提案資料に書く。AGENTS.md との優先順位、範囲（`.spec` の PLAN の作業）の外での発火への備え、\n評価の作業場所への影響、複製の更新の手順、認定に数えないことを含める。\nP2 の結果を検査する要件（REQ-006）を書き、承認を得る。\n\n## Completion Criteria\n\n- REQ-006 が `approved` である\n- 提案資料が `docs/04.提案資料/README.md` の一覧にある\n- 実測した事実と、読んで推測した内容が区別して書いてある\n- 作業者と別の担当の検分で、重大な指摘が残っていない\n",
+            "untrustedText": true
+          }
+        ],
+        "constraintLedger": {
+          "statements": []
+        },
+        "coverage": {
+          "must": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "should": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "may": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "adjacent": []
+        },
+        "durationMs": 193,
+        "diagnostics": []
+      },
+      "stderr": ""
+    },
+    {
+      "operation": "check",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "stdout",
+      "sha256": "b3dd530999d28b4d6aec37cf6d155c1bb19b397c728919bd261fb9199b40749e",
+      "subjectCommit": "e995c25a643c939e1814e6f72659d42b7164f687",
+      "role": "current_gate",
+      "roleReason": "検分の時に e995c25a で採った check。診断0件",
+      "argv": [
+        "bitz",
+        "check",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "check",
+        "status": "passed",
+        "scope": "changed",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "revision": {
+          "base": "e995c25a643c939e1814e6f72659d42b7164f687",
+          "commit": "e995c25a643c939e1814e6f72659d42b7164f687",
+          "dirty": false
+        },
+        "selection": {
+          "changedPathCount": 0,
+          "targetDocumentCount": 0,
+          "excludedCodeTestPathCount": 0
+        },
+        "durationMs": 454,
+        "diagnostics": []
+      },
+      "stderr": ""
+    },
+    {
+      "operation": "verify",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "stdout",
+      "sha256": "c054258e885307595816f6258478bbecf05b63785d14bbf0f5f9f225069ab631",
+      "subjectCommit": "e995c25a643c939e1814e6f72659d42b7164f687",
+      "role": "current_gate",
+      "roleReason": "検分の時に e995c25a で再実行した verify。記録の 75d4807b の結果と同じ contextDigest と規範文で、コマンド skills は終了コード0",
+      "argv": [
+        "bitz",
+        "verify",
+        "TASK-011",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "verify",
+        "status": "passed",
+        "scope": "selected",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "targetResults": [
+          {
+            "target": "TASK-011",
+            "status": "passed",
+            "contextDigest": "sha256:609a6a69680b3d29366c5a342e23d5dcaa0bce3eff391c8ac846c8a967ae4b28",
+            "statements": [
+              "REQ-006:AC-01",
+              "REQ-006:AC-02",
+              "REQ-006:AC-03"
+            ],
+            "bindingRefs": [
+              "root::skills"
+            ],
+            "diagnostics": []
+          }
+        ],
+        "revision": {
+          "commit": "e995c25a643c939e1814e6f72659d42b7164f687",
+          "dirty": false
+        },
+        "commands": [
+          {
+            "bindingId": "root::skills",
+            "workspaceId": "root",
+            "name": "skills",
+            "status": "passed",
+            "termination": "exit",
+            "cwd": "tests/skills",
+            "argv": [
+              "uv",
+              "run",
+              "--project",
+              "../../plugins/bitz-core",
+              "python",
+              "-m",
+              "unittest",
+              "test_repo_skills.py"
+            ],
+            "tests": [
+              "tests/skills/test_repo_skills.py"
+            ],
+            "covers": [
+              "REQ-006:AC-01",
+              "REQ-006:AC-02",
+              "REQ-006:AC-03"
+            ],
+            "exitCode": 0,
+            "timeoutSeconds": 300,
+            "stdoutExcerpt": "",
+            "stderrExcerpt": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n.......\n----------------------------------------------------------------------\nRan 7 tests in 0.123s\n\nOK\n",
+            "stdoutTruncated": false,
+            "stderrTruncated": false,
+            "durationMs": 216
+          }
+        ],
+        "durationMs": 401,
+        "diagnostics": []
+      },
+      "stderr": ""
+    }
+  ],
+  "findings": [
+    {
+      "severity": "minor",
+      "location": "tests/skills/test_repo_skills.py:175-189",
+      "impact": "test_pin_shape は source が plugins/*/skills/<name> の形であることを確かめない。固定の記録と複製を同じように別のディレクトリへ揃えて変えると試験が通り、提案48 §7 の複製の更新で誤りを見落とす恐れがある",
+      "evidence": "本文の読み取り。source の検査は絶対パスでない、.. を含まない、正規の形、記録したコミットのディレクトリであることだけ。今の固定の記録の source は正しい（正本との直接の比較で確認）",
+      "resolved": false
+    },
+    {
+      "severity": "info",
+      "location": ".spec/extensions/bitz-sdd/TASK-011/observations/verify-75d4807b099f2b38fc9a7e2ee8229c447edd88ac.json",
+      "impact": "記録の sha256 は当時の標準出力のもので、durationMs が実行ごとに変わるため再現できない",
+      "evidence": "記録は 08_plan_status.md §3.1 の条件を満たし、e995c25a での bitz verify の再実行が同じ contextDigest sha256:609a6a69… と同じ結果を出した",
+      "resolved": false
+    },
+    {
+      "severity": "info",
+      "location": "tests/skills/test_repo_skills.py:223-241",
+      "impact": "ファイルのモード（実行の権限）を比べない。REQ-006 の句は同じバイト列で、モードを求めていない",
+      "evidence": "切り離した worktree で sdd-track/SKILL.md に実行の権限を付けても試験は通った。今は正本と複製のどちらもすべて 100644",
+      "resolved": false
+    },
+    {
+      "severity": "info",
+      "location": "tests/skills/test_repo_skills.py:185-189",
+      "impact": "固定の記録のコミットが de3b4b35 であることは試験の対象でない（提案48 §7 の更新の手順のための作り）",
+      "evidence": "固定の記録のコミットをスキルの内容が同じ c1cfa26b へ替えると、(1)〜(4) の試験は通り、AC-04 の試験だけが失敗した。de3b4b35 であることは直接確かめた",
+      "resolved": false
+    },
+    {
+      "severity": "info",
+      "location": ".claude/skills、.codex/skills、.agents/skills",
+      "impact": "各 CLI がシンボリックリンクをたどってスキルを認識するか、Codex で同じスキルが2重に見えるか、評価の作業場所への混入は、機械の試験で確かめられない",
+      "evidence": "計画の openQuestions と推奨の証拠 cli-recognition。本検分では確かめていない",
+      "resolved": false
+    }
+  ],
+  "conditions": [
+    {
+      "action": "Claude Code、Codex、Antigravity のそれぞれで、7つのスキルの認識と quality のスキーマを開けることを確かめる（推奨の証拠 cli-recognition）",
+      "owner": "利用者",
+      "dueOrDecisionPoint": "PLAN-003 の P2 の plan pass（manual の条件）"
+    },
+    {
+      "action": "指摘1について、source が plugins/*/skills/<name> の形であることの assert を加えるか、加えない判断を記録する",
+      "owner": "司令塔",
+      "dueOrDecisionPoint": "PLAN-003 の P2 の plan pass の前（遅くとも提案48 §7 の次の複製の更新の前）"
+    }
+  ],
+  "notRerun": [
+    {
+      "check": "75d4807b での bitz-sdd record verify --plan PLAN-003 の再実行",
+      "reason": "記録の sha256 は当時の標準出力のもので、durationMs が変わるため再実行では同じ値を作れない。代わりに e995c25a で bitz verify TASK-011 を再実行し、同じ contextDigest と結果を確かめた",
+      "evidenceIds": [
+        "verify-record"
+      ],
+      "evidenceAvailable": true
+    }
+  ],
+  "humanDecisionPending": true
+}

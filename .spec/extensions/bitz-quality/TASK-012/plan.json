@@ -1,0 +1,363 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "quality-plan",
+  "advisory": true,
+  "planningStatus": "proposed",
+  "subjectCommit": "fba11846eda62e3aae6fb721cd67026719bf91f5",
+  "originIds": [
+    "REQ-006:AC-04",
+    "TASK-012"
+  ],
+  "goal": "AGENTS.md と各 CLI の補足に、スキルを使う範囲、AGENTS.md の優先、担当の分け方、承認、実行体の導入と版の確かめ方、複製の更新、評価の作業場所の暫定の規則を書く変更について、提案48 との一致と、導入のコマンドの版の一致を示す",
+  "risk": {
+    "band": "Q2",
+    "rationale": "共通ルールの AGENTS.md は Claude Code・Codex・Antigravity のすべての作業が読む規範で、誤りはすべてのセッションの振る舞いに及ぶ（運用の観点が Q2）。TASK-012 の x-risk も Q2",
+    "areas": {
+      "function": {
+        "minimumBand": "Q1",
+        "rationale": "提案48 §4・§6・§7 の決定と REQ-006 AC-04 を、文言として正しく写す",
+        "openQuestions": []
+      },
+      "data": {
+        "minimumBand": "Q0",
+        "rationale": "データを扱わない",
+        "openQuestions": []
+      },
+      "security": {
+        "minimumBand": "Q1",
+        "rationale": "ガードレール（リポジトリの外への書き込み、承認の代行の禁止）を弱める記述を入れないこと。実行体の導入をエージェントが行わないことを明記する",
+        "openQuestions": []
+      },
+      "compatibility": {
+        "minimumBand": "Q1",
+        "rationale": "既存の AGENTS.md の規則（委譲の順序、fixture と実装の分離、検証義務）と矛盾しないこと",
+        "openQuestions": []
+      },
+      "reliability": {
+        "minimumBand": "Q0",
+        "rationale": "実行時の処理を変えない",
+        "openQuestions": []
+      },
+      "performance": {
+        "minimumBand": "Q0",
+        "rationale": "性能に関わらない",
+        "openQuestions": []
+      },
+      "supply-chain": {
+        "minimumBand": "Q1",
+        "rationale": "導入のコマンドが、公開版の v1.1.0 と固定したコミットを指し、ほかの取得元を案内しないこと",
+        "openQuestions": []
+      },
+      "operations": {
+        "minimumBand": "Q2",
+        "rationale": "すべてのエージェントの作業手順に影響する。範囲の外での発火や、評価の作業場所への混入を防ぐ規則を含む",
+        "openQuestions": [
+          "P2 の人の確認の結果に応じて、評価の作業場所の規則を暫定から確定へ改める必要があるか"
+        ]
+      }
+    },
+    "downgradeApproval": null
+  },
+  "flow": "full",
+  "independentReviewPlanned": true,
+  "coreResults": [
+    {
+      "operation": "context",
+      "status": "passed",
+      "exitCode": 0,
+      "source": ".spec/extensions/bitz-quality/TASK-012/context-TASK-012.json",
+      "sha256": "6d6f4b1a1d28d6e90bd846cfccdd92d8bf247188a8be634b8d234125273a2562",
+      "subjectCommit": "fba11846eda62e3aae6fb721cd67026719bf91f5",
+      "role": "current_gate",
+      "roleReason": "TASK-012 の着手前に、clean な作業ツリーで interpret の context を採った一次結果。resolution.complete は true、診断なし",
+      "argv": [
+        "bitz",
+        "context",
+        "TASK-012",
+        "--purpose",
+        "interpret",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "context",
+        "status": "passed",
+        "purpose": "interpret",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "roots": [
+          "TASK-012"
+        ],
+        "contextDigest": "sha256:5d3ed1f470e1847786bb7b38e89e07e464bf047887ccb14ae23bf8977b9e0152",
+        "revision": {
+          "commit": "fba11846eda62e3aae6fb721cd67026719bf91f5",
+          "dirty": false
+        },
+        "resolution": {
+          "complete": true,
+          "documentCount": 4,
+          "unresolvedStrongRelations": 0
+        },
+        "projection": {
+          "detail": "standard",
+          "expanded": []
+        },
+        "documents": [
+          {
+            "id": "TASK-012",
+            "kind": "task",
+            "status": "open",
+            "role": "root",
+            "path": ".spec/tasks/TASK-012.md",
+            "projection": "full",
+            "reachedBy": [
+              "root"
+            ],
+            "statementRefs": [],
+            "frontmatter": {
+              "id": "TASK-012",
+              "title": "スキルの使い方を共通ルールと各CLIの補足に書く",
+              "status": "open",
+              "relations": {
+                "addresses": [
+                  "REQ-006:AC-04"
+                ],
+                "requires": [
+                  "TASK-011"
+                ]
+              },
+              "changes": [
+                ".codex/instructions.md",
+                ".spec/extensions/bitz-quality/TASK-012/",
+                ".spec/extensions/bitz-sdd/TASK-012/",
+                ".spec/requirements/REQ-006.md",
+                "AGENTS.md",
+                "CLAUDE.md",
+                "docs/04.提案資料/48_スキルのこのリポジトリへの反映.md",
+                "tests/skills/test_repo_skills.py"
+              ]
+            },
+            "bodyText": "# TASK-012 スキルの使い方を共通ルールと各CLIの補足に書く\n\n## Objective\n\nAGENTS.md に、スキルを使う作業の範囲、AGENTS.md が優先すること、実行体の導入と版の確かめ方、複製を更新する手順を書く。\nCLAUDE.md と `.codex/instructions.md` には、各 CLI に固有のことだけを書く。\n\n## Completion Criteria\n\n- 提案48 §4 の範囲の外の4つ（Core の fixture と実装、Gate の認定、版のタグと公開、スキルの評価と実操作の試行の実行）でスキルの手順に従わないことが、AGENTS.md に書いてある\n- `fixture-author` と `implementer` が対象を問わずスキルを使わないこと、`sdd-implement` は司令塔が委譲の前後の確認にだけ使うことが書いてある\n- P2 の確認の結果に応じて、評価と試行の作業場所の規則（提案48 §6）が書いてある\n- 実行体の導入のコマンドと、`bitz --version` と `bitz-sdd --version` の確かめ方が書いてある\n- 導入のコマンドが固定の記録と同じ版を指すことを、`tests/skills/test_repo_skills.py` が確かめる\n- `quality-plan` の計画と、作業者と別の担当による `quality-review` のレビューが記録してある\n- 作業者と別の担当の検分で、重大な指摘が残っていない\n",
+            "untrustedText": true
+          },
+          {
+            "id": "REQ-006",
+            "kind": "requirement",
+            "status": "approved",
+            "role": "requirement",
+            "path": ".spec/requirements/REQ-006.md",
+            "projection": "full",
+            "reachedBy": [
+              "addresses:TASK-012"
+            ],
+            "statementRefs": [
+              "REQ-006:AC-01",
+              "REQ-006:AC-02",
+              "REQ-006:AC-03",
+              "REQ-006:AC-04"
+            ],
+            "frontmatter": {
+              "id": "REQ-006",
+              "title": "スキルの固定した複製をこのリポジトリに置き、3つのCLIから指す",
+              "status": "approved",
+              "tests": [
+                {
+                  "path": "tests/skills/test_repo_skills.py",
+                  "covers": [
+                    "REQ-006:AC-01",
+                    "REQ-006:AC-02",
+                    "REQ-006:AC-03",
+                    "REQ-006:AC-04"
+                  ],
+                  "command": "skills"
+                }
+              ]
+            },
+            "bodyText": "# REQ-006 スキルの固定した複製をこのリポジトリに置き、3つのCLIから指す\n\n## Intent\n\nClaude Code、Codex、Antigravity が、このリポジトリの作業で同じ版のスキルを読むようにする。\n読むスキルを、改修中の正本（`plugins/*/skills/`）でなく、記録したコミットの内容に固定し、複製が正本からずれたことに検査で気付けるようにする。\n実行体の導入の案内が、固定したスキルと違う版を指さないようにする。\n配置と版の決定は PLAN-003 の「決めたこと」による（2026-12-20の利用者の決定）。スキルを使う作業の範囲と AGENTS.md との優先順位は、文書の検分で確かめ、本REQの句にしない。\n\n## Acceptance Criteria\n\n- [REQ-006:AC-01] [ACTOR:Repository] [ALWAYS] [MUST] [CONSTRAINT] `.agents/skills/`に、固定の記録に挙げた7つのスキルを、記録したコミットの`plugins/*/skills/`と同じファイルの集まりと同じバイト列で置く。\n- [REQ-006:AC-02] [ACTOR:Repository] [ALWAYS] [MUST] [CONSTRAINT] `.claude/skills`と`.codex/skills`を、`.agents/skills`を指す相対パスのシンボリックリンクとする。\n- [REQ-006:AC-03] [ACTOR:Repository] [ALWAYS] [MUST] [CONSTRAINT] 固定の記録`.agents/skills-pin.json`に、40桁のコミットID、7つのスキルの名前と正本のパス、Coreの版を持たせる。\n- [REQ-006:AC-04] [ACTOR:Repository] [WHEN] `AGENTS.md`に実行体の導入のコマンドを書く場合 [MUST] [THEN] `bitz-sdd`のコマンドは固定の記録のコミットを、Coreのコマンドは固定の記録のCoreの版を指す。\n\n## Verification\n\n`tests/skills/test_repo_skills.py`の単体試験で確かめる。試験はTASK-011で作り、AC-01〜04のすべてを、`.spec/bitz.yaml`のコマンド`skills`で`tests`へ登録する。正本との比較には、記録したコミットの内容を`git`で読む。\n",
+            "untrustedText": true
+          },
+          {
+            "id": "TASK-011",
+            "kind": "task",
+            "status": "open",
+            "role": "work",
+            "path": ".spec/tasks/TASK-011.md",
+            "projection": "full",
+            "reachedBy": [
+              "requires:TASK-012"
+            ],
+            "statementRefs": [],
+            "frontmatter": {
+              "id": "TASK-011",
+              "title": "固定したコミットのスキルを置き、3つのCLIから指す",
+              "status": "open",
+              "relations": {
+                "addresses": [
+                  "REQ-006:AC-01",
+                  "REQ-006:AC-02",
+                  "REQ-006:AC-03"
+                ],
+                "requires": [
+                  "TASK-010"
+                ]
+              },
+              "changes": [
+                ".agents/examples/",
+                ".agents/schemas/",
+                ".agents/skills-pin.json",
+                ".agents/skills/",
+                ".claude/examples",
+                ".claude/schemas",
+                ".claude/skills",
+                ".codex/examples",
+                ".codex/schemas",
+                ".codex/skills",
+                ".spec/bitz.yaml",
+                ".spec/extensions/bitz-quality/TASK-011/",
+                ".spec/extensions/bitz-sdd/TASK-011/",
+                ".spec/requirements/REQ-006.md",
+                "tests/skills/test_repo_skills.py"
+              ]
+            },
+            "bodyText": "# TASK-011 固定したコミットのスキルを置き、3つのCLIから指す\n\n## Objective\n\n`de3b4b35` の `plugins/*/skills/` の7つのスキルを `.agents/skills/` に複製し、固定したコミットを `.agents/skills-pin.json` に記録する。\n同じコミットの `plugins/bitz-quality/schemas/` と `examples/` を `.agents/schemas/` と `.agents/examples/` に複製し、`quality-plan` と `quality-review` のリンクを複製の中で解決させる。\n`.claude/schemas`、`.claude/examples`、`.codex/schemas`、`.codex/examples` も、`../.agents/...` を指すシンボリックリンクにする。\n`.claude/skills` と `.codex/skills` を、`.agents/skills` を指すシンボリックリンクにする。\n\n## Completion Criteria\n\n- 複製したスキーマと例も、記録したコミットの正本と一致することを、同じ試験が確かめる\n- `.agents/skills`、`.claude/skills`、`.codex/skills` のそれぞれを起点に、複製の中の相対リンクが、実際のディレクトリでたどる方式と字句の上で畳む方式の両方で、すべて実在するファイルを指す\n- 複製の全ファイルが、記録したコミットの正本とバイト単位で一致することを、`tests/skills/test_repo_skills.py` が確かめる\n- 2つのシンボリックリンクが、リポジトリの中の `.agents/skills` を相対パスで指す\n- REQ-006 の AC-01〜04 が、`tests/skills/test_repo_skills.py` として `tests` に登録してある\n- `.spec/bitz.yaml` に、`tests/skills/` の試験を起動するコマンド `skills` がある\n- `quality-plan` の計画と、作業者と別の担当による `quality-review` のレビューが記録してある\n- スキルの単体試験が通る\n",
+            "untrustedText": true
+          },
+          {
+            "id": "TASK-010",
+            "kind": "task",
+            "status": "done",
+            "role": "work",
+            "path": ".spec/tasks/TASK-010.md",
+            "projection": "full",
+            "reachedBy": [
+              "requires:TASK-011"
+            ],
+            "statementRefs": [],
+            "frontmatter": {
+              "id": "TASK-010",
+              "title": "スキルの反映の方針を提案資料に書く",
+              "status": "done",
+              "changes": [
+                ".spec/requirements/REQ-006.md",
+                "docs/04.提案資料/48_スキルのこのリポジトリへの反映.md",
+                "docs/04.提案資料/README.md"
+              ]
+            },
+            "bodyText": "# TASK-010 スキルの反映の方針を提案資料に書く\n\n## Objective\n\nPLAN-003 の決めたことを提案資料に書く。AGENTS.md との優先順位、範囲（`.spec` の PLAN の作業）の外での発火への備え、\n評価の作業場所への影響、複製の更新の手順、認定に数えないことを含める。\nP2 の結果を検査する要件（REQ-006）を書き、承認を得る。\n\n## Completion Criteria\n\n- REQ-006 が `approved` である\n- 提案資料が `docs/04.提案資料/README.md` の一覧にある\n- 実測した事実と、読んで推測した内容が区別して書いてある\n- 作業者と別の担当の検分で、重大な指摘が残っていない\n",
+            "untrustedText": true
+          }
+        ],
+        "constraintLedger": {
+          "statements": []
+        },
+        "coverage": {
+          "must": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "should": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "may": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "adjacent": []
+        },
+        "durationMs": 177,
+        "diagnostics": []
+      },
+      "stderr": ""
+    }
+  ],
+  "notRun": [
+    {
+      "check": "bitz-sdd record verify --plan PLAN-003",
+      "reason": "AGENTS.md に導入のコマンドを書いた後、P2 の TASK がすべて終わってからまとめて採る",
+      "evidenceIds": [
+        "verify-record"
+      ],
+      "evidenceAvailable": false
+    }
+  ],
+  "evidencePlan": [
+    {
+      "evidenceId": "requirements",
+      "priority": "required",
+      "reason": "REQ-006 AC-04 と提案48 の決定を、意味を変えずに写す",
+      "checksCondition": "AC-04 の句、TASK-012 の Completion Criteria、提案48 §4（範囲の外の4つ、担当の分け方、承認、導入）・§6（暫定の規則）・§7（更新）",
+      "method": "REQ-006・提案48 と context の一次結果の直接の確認",
+      "command": [
+        "bitz",
+        "context",
+        "TASK-012",
+        "--purpose",
+        "interpret",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "safetyPrerequisites": [
+        "作業ツリーが clean であること"
+      ],
+      "owner": "司令塔"
+    },
+    {
+      "evidenceId": "verify-record",
+      "priority": "required",
+      "reason": "AGENTS.md の導入のコマンドが固定の記録と同じ版を指すことを、登録した試験の assert で示す",
+      "checksCondition": "tests/skills/test_repo_skills.py の test_install_commands_point_to_pinned_versions が、uv tool install と BitzSkills を含む行のうち plugins/bitz-sdd の行が pin の commit を、plugins/bitz-core の行が @v<core.version> を含むことを assert する。該当の行が0件でも合格するので、AGENTS.md に2つの行があることは diff-review で確かめる",
+      "method": "Core の verify を bitz-sdd record verify で記録する",
+      "command": [
+        "bitz-sdd",
+        "record",
+        "verify",
+        "--plan",
+        "PLAN-003"
+      ],
+      "cwd": ".",
+      "safetyPrerequisites": [
+        "変更をコミットして作業ツリーが clean であること",
+        "bitz と bitz-sdd が PATH にあること"
+      ],
+      "owner": "司令塔"
+    },
+    {
+      "evidenceId": "diff-review",
+      "priority": "required",
+      "reason": "共通ルールの変更が、提案48 と一致し、既存のガードレールを弱めないことを、作業者と別の文脈で確かめる",
+      "checksCondition": "差分が TASK-012 の changes の中だけであること、AGENTS.md に導入の2行があること、範囲の外の4つ・担当の分け方・承認・暫定の規則が提案48 と一致すること、既存の規則と矛盾しないこと",
+      "method": "reviewer による独立の検分",
+      "command": null,
+      "cwd": null,
+      "safetyPrerequisites": [
+        "作業者と別の実行であること",
+        "確定したコミットを渡すこと"
+      ],
+      "owner": "独立レビュー担当（reviewer）"
+    }
+  ],
+  "openQuestions": [
+    "評価の作業場所の規則を、P2 の人の確認の後に確定へ改めるか"
+  ],
+  "stopConditions": [
+    "提案48 の決定と違う規則が要ると分かった場合",
+    "既存のガードレールを変える必要が出た場合",
+    "TASK-012 の changes の外を変える必要が出た場合"
+  ],
+  "humanDecisionPending": true
+}

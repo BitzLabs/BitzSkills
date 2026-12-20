@@ -15,6 +15,12 @@
 - コードベースの広範な探索には `.codex/agents/explorer.toml` の `explorer` を使う。
   同名の組み込みエージェントより、この専用定義が優先される。探索役の行動原則はこの TOML に記載する
 
+## スキル
+
+- `.codex/skills`は`.agents/skills`へのシンボリックリンクである。使う範囲と優先順位は AGENTS.md の「スキルの利用」に従う
+- PLAN-003 の P2 では、WSL 上の Codex CLI 0.177.4 の `skills/list` に、7つのスキルがそれぞれ1件、`.agents/skills/` のパスで現れた。
+- `fixture-author`と`implementer`への委譲の指示には、スキルを使わないことを書く
+
 ## 委譲と検収
 
 - 担当範囲と役割定義のパスを渡して起動し、必要な結果を回収してから司令塔が統合・検収する

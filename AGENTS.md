@@ -39,6 +39,7 @@ tests/bitz-sdd/      # bitz-sdd の単体試験
 tests/skills/        # スキルの評価器とスキルの接続の単体試験
 evals/skills/        # スキルの評価の実行器、ケース、契約、結果
 .spec/               # bitz-core 自身の要件・タスク（自己適用）
+.agents/skills/      # 試行中のスキルの固定した複製（「スキルの利用」の節。.claude/ と .codex/ からリンク）
 .venv/probe-*/       # 使い捨ての検証（Git で管理しない。「使い捨ての検証」の節）
 .worktrees/          # 並行作業用の git worktree（Git で管理しない。「並行開発と worktree 運用」の節）
 ```
@@ -174,6 +175,59 @@ fixture に現れない挙動を、実際の Git リポジトリで確かめる�
 - サブエージェントの同時起動は最大6体とする。利用環境の上限がこれより低い場合は、その上限に従う
 
 コードベースの広範な探索は、各 CLI の専用指示にある探索用エージェントへ委譲する。
+
+## スキルの利用（試行中）
+
+7つのスキル（`bitz-core`、`sdd-plan`、`sdd-implement`、`sdd-track`、`sdd-converge`、`quality-plan`、`quality-review`）を、
+このリポジトリの作業で試している（PLAN-003。方針は`docs/04.提案資料/48_スキルのこのリポジトリへの反映.md`）。
+試行の結果は評価の認定に数えない。
+
+### 置き場と版
+
+- スキルは`.agents/skills/`に、`quality-plan`と`quality-review`が参照するスキーマと例は`.agents/schemas/`と`.agents/examples/`に置く。
+  `.claude/`と`.codex/`の下の`skills`、`schemas`、`examples`は、これらを指すシンボリックリンクである
+- 内容は`.agents/skills-pin.json`に記録したコミットの`plugins/*/`に固定している。`.agents/`の下の複製を直接編集しない。
+  直すのは正本の`plugins/*/`で、複製を新しいコミットへ更新するときは別の TASK とし、記録を改めて
+  `tests/skills/test_repo_skills.py`で一致を確かめる。導入のコマンド（下の「実行体」）も同じ版へ改め、更新したコミットを提案48に記録する（提案48 §7）
+
+### 使う範囲
+
+- 使うのは、`.spec`の PLAN で管理する作業だけとする。次の4つは範囲の外で、スキルが選ばれてもその手順に従わない
+  1. Core の fixture と実装
+  2. Gate の認定
+  3. 版のタグと公開
+  4. スキルの評価と実操作の試行の実行
+- 本ファイルが優先する。スキルの手順と本ファイルが食い違えば本ファイルに従い、食い違いと、範囲の外でスキルが選ばれた場面を提案48に記録する
+- 範囲の中でも、本ファイルの役割の分担は変えない。ADR、仕様、提案資料の文言は司令塔が書き、`sdd-plan`は草案と検分の手順として使う。
+  独立の検分は`reviewer`が行い、`quality-review`の記録には作業者と別の実行であることを書く
+- `fixture-author`と`implementer`は、対象（Core か`bitz-sdd`か）を問わずスキルを使わない。範囲の中の fixture と実装の作業でも、
+  `sdd-implement`は司令塔が委譲の前後の確認（`plan next`、`context`、TASK の境界の検査）にだけ使い、実装と試験は
+  「サブエージェントへの委譲」の節の順序で委譲する。これは行動の原則で、機械では制限できない
+- REQ の承認、TASK を`done`にすること、段階の通過（`plan pass`）は利用者が決める。エージェントは`plan pass`の`--by`を利用者の判断なしに付けない
+
+### 実行体
+
+スキルは Core の`bitz`と`bitz-sdd`を呼ぶ。導入はリポジトリの外への書き込みなので、エージェントは実行せず、利用者が各自の環境で行う。
+版は固定の記録に合わせる（REQ-006 AC-04。`tests/skills/test_repo_skills.py`が確かめる）。
+
+```
+uv tool install "git+https://github.com/BitzLabs/BitzSkills@v1.1.0#subdirectory=plugins/bitz-core"
+uv tool install "git+https://github.com/BitzLabs/BitzSkills@de3b4b35a6766a5f2680ee70bf2bd2fa309df85b#subdirectory=plugins/bitz-sdd"
+```
+
+- 導入の後、`bitz --version`が`bitz 1.1.0`を、`bitz-sdd --version`が`bitz-sdd 0.12.0`を示すことを確かめる
+- `bitz`が`PATH`にないと、Core を呼ぶ`bitz-sdd`のコマンド（`lint`など）は`EXT-CORE-UNAVAILABLE`（終了コード3）で止まる
+- 浅いクローンでは、`bitz-sdd plan pass`が`EXT-GIT-UNAVAILABLE`で止まる。固定したコミットが履歴の外にあれば、`tests/skills/test_repo_skills.py`も失敗する。
+  `git fetch --unshallow`で履歴を取ってから実行する
+
+### 評価の作業場所
+
+スキルの評価と実操作の試行の作業場所は、このリポジトリの外に置く。出力先の下に作業場所を作る実行器では、出力先も外に置く。
+リポジトリの外への書き込みには、ガードレールのとおり利用者の明示承認を得る。
+
+PLAN-003 の P2 では、WSL 上の Claude Code、Codex、Antigravity のすべてで、リポジトリ内の通常の子ディレクトリから
+親の7つのスキルが一覧に現れた。子ディレクトリ内で `git init` した作業場所では親のスキルは一覧に現れなかった。
+確認した版と場所は [TASK-013 の経過の記録](.spec/journal/TASK-013.md) にある（提案48 §6）。
 
 ## 並行開発と worktree 運用
 

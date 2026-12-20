@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "commit": "de3b4b35a6766a5f2680ee70bf2bd2fa309df85b",
+  "core": {
+    "version": "1.1.0",
+    "tag": "v1.1.0"
+  },
+  "skills": [
+    {"name": "bitz-core", "source": "plugins/bitz-core/skills/bitz-core"},
+    {"name": "sdd-plan", "source": "plugins/bitz-sdd/skills/sdd-plan"},
+    {"name": "sdd-implement", "source": "plugins/bitz-sdd/skills/sdd-implement"},
+    {"name": "sdd-track", "source": "plugins/bitz-sdd/skills/sdd-track"},
+    {"name": "sdd-converge", "source": "plugins/bitz-sdd/skills/sdd-converge"},
+    {"name": "quality-plan", "source": "plugins/bitz-quality/skills/quality-plan"},
+    {"name": "quality-review", "source": "plugins/bitz-quality/skills/quality-review"}
+  ],
+  "resources": [
+    {"path": ".agents/schemas", "source": "plugins/bitz-quality/schemas"},
+    {"path": ".agents/examples", "source": "plugins/bitz-quality/examples"}
+  ]
+}
