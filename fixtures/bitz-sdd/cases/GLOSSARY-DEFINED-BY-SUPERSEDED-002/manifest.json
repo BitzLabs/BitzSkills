@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "GLOSSARY-DEFINED-BY-SUPERSEDED-002",
+  "description": "definedBy の参照先が有効な後継（approved の REQ/TECH、accepted の ADR）から supersedes されている場合は GLOSSARY-DEFINED-BY-SUPERSEDED を返す",
+  "covers": [
+    "GLOSSARY-DEFINED-BY-SUPERSEDED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

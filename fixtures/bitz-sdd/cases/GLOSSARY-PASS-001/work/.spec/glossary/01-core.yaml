@@ -1,0 +1,13 @@
+schemaVersion: "1.0"
+domain: コア概念
+order: "1"
+terms:
+  - id: TERM-CORE-001
+    ja: 仕様文書
+    en: SpecDoc
+    identifiers: [spec_doc, bitz.spec]
+    definition: 仕様を記した文書。
+    definedBy: [REQ-001, TECH-001, ADR-001]
+    forbid: [SpecDoc, 旧仕様]
+    related: [TERM-EXT-001]
+    notes: 定義元では英語初出括弧を許す。

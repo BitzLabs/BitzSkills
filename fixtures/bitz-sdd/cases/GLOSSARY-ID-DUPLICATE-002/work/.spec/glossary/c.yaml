@@ -1,0 +1,6 @@
+schemaVersion: "1.0"
+domain: C
+terms:
+  - id: TERM-CORE-002
+    ja: 共通名称
+    definition: 定義C。

@@ -1,0 +1,21 @@
+schemaVersion: "1.0"
+domain: 詳細領域
+order: "2"
+terms:
+  - id: TERM-CORE-001
+    ja: 仕様文書
+    en: Specification Document
+    identifiers:
+      - spec_doc
+    definition: |
+      1行目の定義。
+      2行目の定義。
+    definedBy:
+      - REQ-001
+    forbid:
+      - 旧仕様書
+    related:
+      - TERM-CORE-001
+    notes: |
+      備考1行目。
+      備考2行目。

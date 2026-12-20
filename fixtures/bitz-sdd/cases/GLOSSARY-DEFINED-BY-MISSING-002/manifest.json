@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "GLOSSARY-DEFINED-BY-MISSING-002",
+  "description": "definedBy の参照先（REQ・TECH・ADR）がすべて bitz index に存在し有効な状態であれば GLOSSARY-DEFINED-BY-MISSING にならない",
+  "covers": [
+    "GLOSSARY-DEFINED-BY-MISSING",
+    "GLOSSARY-DEFINED-BY-SUPERSEDED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

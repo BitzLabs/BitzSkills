@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0",
+  "id": "GLOSSARY-CORE-FAILED-001",
+  "description": "Core の check --full が失敗した場合は definedBy 検査と Core 文書の禁止語検査を行わず、related・未知ファイル・拡張文書の禁止語検査は継続する",
+  "covers": [
+    "EXT-CORE-CHECK-FAILED",
+    "GLOSSARY-FILE-UNKNOWN",
+    "GLOSSARY-RELATED-MISSING",
+    "GLOSSARY-FORBID-TERM",
+    "GLOSSARY-DEFINED-BY-MISSING"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

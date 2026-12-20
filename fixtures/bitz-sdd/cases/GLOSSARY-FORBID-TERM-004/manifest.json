@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "GLOSSARY-FORBID-TERM-004",
+  "description": "定義元の英語初出括弧（半角・全角・複数出現・リテラル一致・和集合）を除外し、非定義元・別用語禁止語・括弧外・リテラル不一致は検出する",
+  "covers": [
+    "GLOSSARY-FORBID-TERM"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "GLOSSARY-FORBID-TERM-002",
+  "description": "除外状態・置換済み Core 文書・JOURNAL・用語集自身・フロントマター・大文字小文字違い・notes の語では GLOSSARY-FORBID-TERM にならない",
+  "covers": [
+    "GLOSSARY-FORBID-TERM"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

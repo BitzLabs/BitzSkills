@@ -1,0 +1,9 @@
+schemaVersion: "1.0"
+domain: 共通
+terms:
+  - id: TERM-CORE-001
+    ja: 正式語
+    definition: 定義。
+    definedBy: [REQ-999]
+    related: [TERM-CORE-999]
+    forbid: [BadWord]

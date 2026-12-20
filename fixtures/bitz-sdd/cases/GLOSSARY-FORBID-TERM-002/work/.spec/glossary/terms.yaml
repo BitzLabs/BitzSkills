@@ -1,0 +1,8 @@
+schemaVersion: "1.0"
+domain: 共通
+terms:
+  - id: TERM-CORE-001
+    ja: 正式語
+    definition: OldTerm の代わりに使う。
+    forbid: [OldTerm]
+    notes: NotesOnlyWord は禁止語ではない。

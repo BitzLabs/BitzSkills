@@ -1,0 +1,7 @@
+schemaVersion: "1.0"
+domain: D1
+terms:
+  - id: TERM-CORE-001
+    ja: 語1
+    definition: 定義1。
+    definedBy: [ADR-001]

@@ -1,0 +1,7 @@
+schemaVersion: "1.0"
+domain: 共通
+terms:
+  - id: TERM-CORE-001
+    ja: 語1
+    definition: 定義1。
+    definedBy: [REQ-001, REQ-003, TECH-001, ADR-001, ADR-003]

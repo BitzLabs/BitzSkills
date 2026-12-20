@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "GLOSSARY-FILE-UNKNOWN-004",
+  "description": ".spec/glossary がディレクトリでない通常ファイルの場合は用語集の規則を行わず診断を出さない",
+  "covers": [
+    "GLOSSARY-FILE-UNKNOWN",
+    "GLOSSARY-SCHEMA"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

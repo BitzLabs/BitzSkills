@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "id": "GLOSSARY-FILE-UNKNOWN-003",
+  "description": ".spec/glossary/ が存在しないワークスペースでは用語集に関する診断を出さない（REQ-009:AC-05）",
+  "covers": [
+    "GLOSSARY-FILE-UNKNOWN",
+    "GLOSSARY-SCHEMA",
+    "GLOSSARY-FORBID-TERM"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

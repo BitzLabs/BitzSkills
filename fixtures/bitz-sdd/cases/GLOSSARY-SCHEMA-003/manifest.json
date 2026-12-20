@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "GLOSSARY-SCHEMA-003",
+  "description": "用語集ファイルに YAML 禁止構文（タグ・アンカー・マージキー・重複キー・非スカラーキー・複数ドキュメント・非マッピング・構文誤り）があると GLOSSARY-SCHEMA になる",
+  "covers": [
+    "GLOSSARY-SCHEMA"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}
