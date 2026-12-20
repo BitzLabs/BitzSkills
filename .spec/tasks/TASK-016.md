@@ -1,7 +1,7 @@
 ---
 id: TASK-016
 title: "用語集 spec と lint の規範文書と JSON Schema を書く"
-status: open
+status: done
 changes: ["plugins/bitz-sdd/spec/", "plugins/bitz-sdd/schemas/"]
 x-plan: PLAN-005
 x-phase: P1
