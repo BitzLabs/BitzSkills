@@ -7,6 +7,7 @@ phases:
     title: "方針"
     exit:
       - tasks: done
+      - spec: {id: REQ-006, status: approved}
       - check: clean
       - lint: clean
       - manual: 方針を作業者と別の担当が検分し、残った重大な指摘がないことを確かめた
@@ -16,7 +17,8 @@ phases:
       - tasks: done
       - check: clean
       - lint: clean
-      - manual: quality-plan と quality-review を使い、品質の計画とレビューの結果を提案資料に記録した
+      - verify: {scope: phase}
+      - quality: {scope: phase}
       - manual: Claude Code、Codex、Antigravity のそれぞれが、7つのスキルを認識することを確かめた
       - manual: スキルの評価の作業場所に、このリポジトリに置いたスキルが読み込まれないことを確かめた
       - manual: 配置と案内を作業者と別の担当が検分し、残った重大な指摘がないことを確かめた
@@ -57,8 +59,10 @@ Antigravity は `.agents/skills/`、Claude Code は `.claude/skills/`）によ�
 ## 進め方
 
 - P1 で、上の決定、AGENTS.md との優先順位、範囲の外での発火への備え、評価の作業場所への影響を提案資料に書き、独立の検分を受ける。
-- P2 で、複製を置いて正本との一致を検査する試験を加え、AGENTS.md と各 CLI の補足に使い方を書く。品質の計画とレビューは、
-  `quality-plan` と `quality-review` を使い、結果を提案資料に記録する（REQ がなく verify の記録を採れないので、`quality` の条件は使わない）。3つの CLI での認識は、利用者の手元で確かめる。
+  配置と案内の結果を検査できるように、要件（REQ-006）を書いて承認を得る。
+- P2 で、複製を置いて正本との一致を検査する試験を加え、AGENTS.md と各 CLI の補足に使い方を書く。P2 の TASK は Q2 とし、
+  品質の計画とレビューを `quality-plan` と `quality-review` で記録して、`quality` の条件で機械的に検査する（Q1 では計画とレビューの記録を検査しない。
+  `plugins/bitz-sdd/spec/08_plan_status.md` §5.2）。`verify` の記録は、P2 の TASK がすべて終わってからまとめて採る。3つの CLI での認識は、利用者の手元で確かめる。
 - P3 では、この PLAN の外の PLAN の作業で、スキルを通して進める。P3 の TASK は、観察を記録するだけとする。
 - 複製を新しいコミットへ更新するときは、別の TASK とし、正本との一致の検査で確かめる。
 - 段階の通過は利用者が判断する。記録を含むので、PR はマージコミットで統合する。

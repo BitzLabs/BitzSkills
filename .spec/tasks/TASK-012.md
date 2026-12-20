@@ -2,11 +2,11 @@
 id: TASK-012
 title: "スキルの使い方を共通ルールと各CLIの補足に書く"
 status: open
-relations: {"requires": ["TASK-011"]}
-changes: ["AGENTS.md", "CLAUDE.md", ".codex/instructions.md", "docs/04.提案資料/48_スキルのこのリポジトリへの反映.md"]
+relations: {"addresses": ["REQ-006:AC-04"], "requires": ["TASK-011"]}
+changes: ["AGENTS.md", "CLAUDE.md", ".codex/instructions.md", ".spec/extensions/bitz-sdd/TASK-012/", ".spec/extensions/bitz-quality/TASK-012/", "docs/04.提案資料/48_スキルのこのリポジトリへの反映.md"]
 x-plan: PLAN-003
 x-phase: P2
-x-risk: Q1
+x-risk: Q2
 ---
 
 # TASK-012 スキルの使い方を共通ルールと各CLIの補足に書く
@@ -20,4 +20,6 @@ CLAUDE.md と `.codex/instructions.md` には、各 CLI に固有のことだけ
 
 - 範囲の外（Core の fixture と実装）でスキルの手順に従わないことが、AGENTS.md に書いてある
 - 実行体の導入のコマンドと、`bitz --version` と `bitz-sdd --version` の確かめ方が書いてある
+- 導入のコマンドが固定の記録と同じ版を指すことを、`tests/skills/test_repo_skills.py` が確かめる
+- `quality-plan` の計画と、作業者と別の担当による `quality-review` のレビューが記録してある
 - 作業者と別の担当の検分で、重大な指摘が残っていない
