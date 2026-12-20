@@ -52,7 +52,7 @@ Claude Code、Codex、Antigravity がこのリポジトリの作業で使える�
 | 版 | 7つのスキルとも `main` の `de3b4b35` の内容に固定する。版のタグは作らない（E06 の承認は要らない）。Core のスキルと実装は、このコミットと `v1.1.0` で差がない |
 | 実行体 | 利用者が各自の環境へ `uv tool install` で入れる（Core は `v1.1.0`、`bitz-sdd` は `de3b4b35`）。リポジトリの外への書き込みなので、エージェントは実行しない |
 | 作業の範囲 | `.spec` の PLAN で管理する作業だけ。範囲の外（4つ）と、範囲の中での担当の分け方は[提案48](../../docs/04.提案資料/48_スキルのこのリポジトリへの反映.md) §4 による |
-| 品質の記録の形と例 | `de3b4b35` の `plugins/bitz-quality/schemas/` と `examples/` も `.agents/schemas/` と `.agents/examples/` に固定して置く（スキルの本文のリンクを複製の中で解決するため） |
+| 品質の記録の形と例 | `de3b4b35` の `plugins/bitz-quality/schemas/` と `examples/` も `.agents/schemas/` と `.agents/examples/` に固定して置く（スキルの本文のリンクを複製の中で解決するため）。`.claude/` と `.codex/` の下にも、`schemas` と `examples` を `../.agents/...` へのシンボリックリンクとして置く |
 
 スキルの配置先は、[提案38](../../docs/04.提案資料/38_評価基盤の再編設計.md) §4.2 の2026-12-08の実測（Codex は `.codex/skills/`、
 Antigravity は `.agents/skills/`、Claude Code は `.claude/skills/`）による。各 CLI がシンボリックリンクをたどるかは、確かめていない。
@@ -66,7 +66,7 @@ Antigravity は `.agents/skills/`、Claude Code は `.claude/skills/`）によ�
   `plugins/bitz-sdd/spec/08_plan_status.md` §5.2）。`verify` の記録は、P2 の TASK がすべて終わってからまとめて採る。3つの CLI での認識は、利用者の手元で確かめる。
 - P3 では、この PLAN の外の PLAN の作業で、スキルを通して進める。P3 の TASK は、観察を記録するだけとする。
 - 複製を新しいコミットへ更新するときは、別の TASK とし、正本との一致の検査で確かめる。
-- 段階の通過は利用者が判断する。記録を含むので、PR はマージコミットで統合する。
+- TASK を `done` にすることと段階の通過は、利用者が判断する。記録を含むので、PR はマージコミットで統合する。TASK-011 と TASK-012 は同じ PR で統合する。
 
 ## 確かめていないこと
 
