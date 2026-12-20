@@ -1,7 +1,7 @@
 ---
 id: PLAN-005
 title: "用語集 spec（.spec/glossary/*.yaml）と bitz-sdd lint 統合（提案43 第1段）"
-status: active
+status: done
 phases:
   - id: P1
     title: "要件と規範"
