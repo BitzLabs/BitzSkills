@@ -1,0 +1,7 @@
+schemaVersion: "1.0"
+domain: B
+terms:
+  - id: TERM-EXT-001
+    ja: 語3
+    definition: 定義3。
+    related: [TERM-CORE-001]

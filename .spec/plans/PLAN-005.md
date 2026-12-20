@@ -1,7 +1,7 @@
 ---
 id: PLAN-005
 title: "用語集 spec（.spec/glossary/*.yaml）と bitz-sdd lint 統合（提案43 第1段）"
-status: active
+status: done
 phases:
   - id: P1
     title: "要件と規範"
@@ -11,6 +11,13 @@ phases:
       - check: clean
       - lint: clean
       - manual: 規範と JSON Schema を作業者と別の担当が検分し、残った重大な指摘がないことを確かめた
+    passed:
+      commit: "ed4251955a65e6c87698b76a8cb2cab176759723"
+      at: "2026-12-20"
+      by: "hide"
+      manual:
+        - condition: "規範と JSON Schema を作業者と別の担当が検分し、残った重大な指摘がないことを確かめた"
+          result: "独立の検分を2回受け、2回目は PASS。重大な指摘は残っていない"
   - id: P2
     title: "fixture と実装"
     exit:
@@ -21,6 +28,17 @@ phases:
       - quality: {scope: phase}
       - manual: docs/用語集.md の一部を YAML 化した検証で、bitz-sdd lint の用語集検査と禁止語検出が動くことを確かめた
       - manual: 実装を作業者と別の担当が検分し、残った重大な指摘がないことを確かめた
+    passed:
+      commit: "8575d5fa12d39e3e0663f1bd0ecd93971e9a6ae7"
+      at: "2026-12-21"
+      by: "hide"
+      manual:
+        - condition: "docs/用語集.md の一部を YAML 化した検証で、bitz-sdd lint の用語集検査と禁止語検出が動くことを確かめた"
+          result: "docs/用語集.md の TERM-WS-003 を YAML 化した検証で、定義元英語初出括弧の除外と禁止語検出（GLOSSARY-FORBID-TERM）が動くことを確かめた"
+        - condition: "実装を作業者と別の担当が検分し、残った重大な指摘がないことを確かめた"
+          result: "TASK-017 と TASK-018 を作業者と別の担当が独立検分し、いずれも ready で重大な指摘は残っていない。全 947 件の受入れ fixture が一致した（test_wheel の uv build 3件は PR の CI で確認する）"
+      notes:
+        - "検査の変更（.spec/requirements/REQ-009.md、tests/bitz-sdd/test_glossary.py）: REQ-009.md への新規試験登録と tests/bitz-sdd/test_glossary.py の新規作成であり、意図した変更である"
 ---
 
 # PLAN-005 用語集 spec（.spec/glossary/*.yaml）と bitz-sdd lint 統合（提案43 第1段）

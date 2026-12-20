@@ -1,0 +1,10 @@
+schemaVersion: "1.0"
+domain: A
+terms:
+  - id: TERM-CORE-001
+    ja: 語1
+    definition: 定義1。
+    related: [TERM-CORE-001, TERM-CORE-002, TERM-EXT-001]
+  - id: TERM-CORE-002
+    ja: 語2
+    definition: 定義2。

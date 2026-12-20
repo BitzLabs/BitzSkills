@@ -1,0 +1,6 @@
+schemaVersion: "1.0"
+domain: B
+terms:
+  - id: TERM-CORE-001
+    ja: 語B
+    definition: 定義B。

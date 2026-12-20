@@ -1,0 +1,25 @@
+{
+  "exitCode": 1,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.13.0",
+    "operation": "lint",
+    "status": "failed",
+    "diagnostics": [
+      {
+        "code": "GLOSSARY-ID-DUPLICATE",
+        "severity": "error",
+        "path": ".spec/glossary/same-id.yaml",
+        "line": null
+      },
+      {
+        "code": "GLOSSARY-ID-DUPLICATE",
+        "severity": "error",
+        "path": ".spec/glossary/same-ja.yaml",
+        "line": null
+      }
+    ]
+  }
+}

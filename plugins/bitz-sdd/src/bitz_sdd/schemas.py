@@ -33,6 +33,7 @@ WRITE_SCHEMA = "write-result.schema.json"
 PLAN_PASS_SCHEMA = "plan-pass-result.schema.json"
 LINKS_SCHEMA = "links-result.schema.json"
 GRAPH_SCHEMA = "graph-result.schema.json"
+GLOSSARY_SCHEMA = "glossary.schema.json"
 SCHEMA_FILES = (
     NOTE_SCHEMA,
     CONFIG_SCHEMA,
@@ -48,6 +49,7 @@ SCHEMA_FILES = (
     PLAN_PASS_SCHEMA,
     LINKS_SCHEMA,
     GRAPH_SCHEMA,
+    GLOSSARY_SCHEMA,
 )
 QUALITY_PACKAGE_DIR = "quality_schemas"
 
@@ -140,6 +142,7 @@ class Schemas:
         self.plan_pass = documents[PLAN_PASS_SCHEMA]
         self.links_result = documents[LINKS_SCHEMA]
         self.graph_result = documents[GRAPH_SCHEMA]
+        self.glossary = documents[GLOSSARY_SCHEMA]
         registry = Registry().with_resources(
             [(name, Resource.from_contents(document)) for name, document in documents.items()]
         )
@@ -160,6 +163,7 @@ class Schemas:
         self.plan_pass_validator = validator(self.plan_pass, registry=registry)
         self.links_result_validator = validator(self.links_result, registry=registry)
         self.graph_result_validator = validator(self.graph_result, registry=registry)
+        self.glossary_validator = validator(self.glossary, registry=registry)
         self.x_plan_validator = validator({"$ref": f"{TASK_EXTENSION_SCHEMA}#/properties/x-plan"}, registry=registry)
         self.plan_title_validator = validator({"$ref": f"{PLAN_SCHEMA}#/properties/title"}, registry=registry)
         self.phase_title_validator = validator(
@@ -350,6 +354,17 @@ class Schemas:
         self.core_index_schema_version: str = index["schemaVersion"]
         self.core_index_scope: str = index["scope"]
         self.core_index_passing_statuses: list[str] = list(index["passingStatuses"])
+
+        glossary = self.glossary["$defs"]["rules"]["const"]
+        self.glossary_rules = glossary
+        self.glossary_dir: str = glossary["glossaryDir"]
+        self.glossary_file_re = re.compile(glossary["glossaryFilePattern"])
+        self.glossary_max_bytes: int = glossary["maxBytes"]
+        self.glossary_quote_line_re = re.compile(glossary["quoteLinePattern"])
+        self.glossary_defined_by_paren_re = re.compile(glossary["definedByParenPattern"])
+        self.glossary_defined_by_excluded_statuses: list[str] = list(glossary["definedByExcludedStatuses"])
+        self.glossary_defined_by_active_successor_status: dict[str, str] = dict(glossary["definedByActiveSuccessorStatus"])
+        self.glossary_forbid_excluded_statuses: list[str] = list(glossary["forbidExcludedStatuses"])
 
         # 記録の形の検証は、bitz-quality のスキーマだけの登録簿で行う（参照は `$id` の名前による）
         quality_registry = Registry().with_resources(

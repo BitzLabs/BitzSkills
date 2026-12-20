@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "GLOSSARY-ID-DUPLICATE-002",
+  "description": "別ファイル間で terms[].id または terms[].ja が重複すると、重複を含むすべてのファイルに GLOSSARY-ID-DUPLICATE を返す",
+  "covers": [
+    "GLOSSARY-ID-DUPLICATE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

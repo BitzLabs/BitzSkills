@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "glossary.schema.json",
+  "$comment": "用語集 spec（.spec/glossary/*.yaml、spec/12_glossary.md）。値はすべて文字列として読んだ後に検証する。$defs/rules は用語集検査の定数の正本である",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "domain",
+    "terms"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0"
+    },
+    "domain": {
+      "$ref": "#/$defs/line"
+    },
+    "order": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]*$",
+      "not": {
+        "pattern": "[\\n\\r]"
+      }
+    },
+    "terms": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/term"
+      }
+    }
+  },
+  "$defs": {
+    "line": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "not": {
+        "pattern": "[\\n\\r]"
+      }
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "termId": {
+      "type": "string",
+      "pattern": "^TERM-[A-Z0-9]+-[0-9]{3,}$",
+      "not": {
+        "pattern": "[\\n\\r]"
+      }
+    },
+    "definedById": {
+      "type": "string",
+      "pattern": "^(?:REQ|TECH|ADR)-[0-9]{3,}$",
+      "not": {
+        "pattern": "[\\n\\r]"
+      }
+    },
+    "term": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "ja",
+        "definition"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/termId"
+        },
+        "ja": {
+          "$ref": "#/$defs/line"
+        },
+        "en": {
+          "$ref": "#/$defs/line"
+        },
+        "identifiers": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/line"
+          }
+        },
+        "definition": {
+          "$ref": "#/$defs/text"
+        },
+        "definedBy": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/definedById"
+          }
+        },
+        "forbid": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/line"
+          }
+        },
+        "related": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/termId"
+          }
+        },
+        "notes": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    },
+    "rules": {
+      "const": {
+        "glossaryDir": ".spec/glossary",
+        "glossaryFilePattern": "^[^./][^/]*\\.yaml$",
+        "maxBytes": 1048576,
+        "quoteLinePattern": "^ {0,3}>",
+        "definedByParenPattern": "[ \\u3000]*(?:\\([^()\\n]*\\)|（[^（）\\n]*）)",
+        "definedByExcludedStatuses": [
+          "rejected",
+          "superseded"
+        ],
+        "definedByActiveSuccessorStatus": {
+          "REQ": "approved",
+          "TECH": "approved",
+          "ADR": "accepted"
+        },
+        "forbidExcludedStatuses": [
+          "rejected",
+          "superseded",
+          "archived",
+          "abandoned",
+          "cancelled"
+        ]
+      }
+    }
+  }
+}

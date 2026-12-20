@@ -1,0 +1,31 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.13.0",
+    "operation": "lint",
+    "status": "passed_with_warnings",
+    "diagnostics": [
+      {
+        "code": "GLOSSARY-DEFINED-BY-SUPERSEDED",
+        "severity": "warning",
+        "path": ".spec/glossary/01-req.yaml",
+        "line": null
+      },
+      {
+        "code": "GLOSSARY-DEFINED-BY-SUPERSEDED",
+        "severity": "warning",
+        "path": ".spec/glossary/02-tech.yaml",
+        "line": null
+      },
+      {
+        "code": "GLOSSARY-DEFINED-BY-SUPERSEDED",
+        "severity": "warning",
+        "path": ".spec/glossary/03-adr.yaml",
+        "line": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0",
+  "id": "GLOSSARY-FILE-UNKNOWN-001",
+  "description": ".spec/glossary/ 直下のサブディレクトリ・シンボリックリンク・非.yaml・ドット始まり・.yaml単体は GLOSSARY-FILE-UNKNOWN になり、サブディレクトリ内は探索しない",
+  "covers": [
+    "GLOSSARY-FILE-UNKNOWN"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "symlinks": [
+        {
+          "path": ".spec/glossary/link.yaml",
+          "target": "core.yaml"
+        }
+      ]
+    }
+  ]
+}

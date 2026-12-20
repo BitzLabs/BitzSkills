@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "GLOSSARY-DEFINED-BY-MISSING-001",
+  "description": "definedBy の参照先文書 ID が bitz index に存在しない場合は GLOSSARY-DEFINED-BY-MISSING を返す",
+  "covers": [
+    "GLOSSARY-DEFINED-BY-MISSING"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

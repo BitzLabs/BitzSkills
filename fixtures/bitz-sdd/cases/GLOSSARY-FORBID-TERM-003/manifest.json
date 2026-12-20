@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "GLOSSARY-FORBID-TERM-003",
+  "description": "フェンスコードブロック・引用行・インラインコード・リンク/画像URLは除外され、空白4つ引用・閉じないバッククォート・リンクテキスト内は検出する",
+  "covers": [
+    "GLOSSARY-FORBID-TERM"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

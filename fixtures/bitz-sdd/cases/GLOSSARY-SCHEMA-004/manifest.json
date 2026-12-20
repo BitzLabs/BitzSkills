@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "GLOSSARY-SCHEMA-004",
+  "description": "用語集ファイルのトップレベルでスキーマ違反（必須欠け・未知キー・schemaVersion不正・order不正・domain空白/改行）があると GLOSSARY-SCHEMA になる",
+  "covers": [
+    "GLOSSARY-SCHEMA"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

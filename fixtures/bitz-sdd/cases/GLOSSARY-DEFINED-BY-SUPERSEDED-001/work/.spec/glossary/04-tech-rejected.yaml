@@ -1,0 +1,7 @@
+schemaVersion: "1.0"
+domain: D4
+terms:
+  - id: TERM-CORE-004
+    ja: 語4
+    definition: 定義4。
+    definedBy: [TECH-001]

@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "GLOSSARY-DEFINED-BY-SUPERSEDED-003",
+  "description": "draft の後継 REQ/TECH や proposed の後継 ADR による supersedes、および outdated/proposed 自身の参照は GLOSSARY-DEFINED-BY-SUPERSEDED にならない",
+  "covers": [
+    "GLOSSARY-DEFINED-BY-SUPERSEDED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

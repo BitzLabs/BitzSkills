@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "GLOSSARY-FILE-UNKNOWN-002",
+  "description": ".spec/glossary/ 直下に妥当な *.yaml ファイルのみがある場合は GLOSSARY-FILE-UNKNOWN にならない",
+  "covers": [
+    "GLOSSARY-FILE-UNKNOWN"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

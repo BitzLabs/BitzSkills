@@ -1,0 +1,6 @@
+schemaVersion: "1.0"
+domain: 共通
+terms:
+  - id: TERM-core-001
+    ja: 語
+    definition: 定義。

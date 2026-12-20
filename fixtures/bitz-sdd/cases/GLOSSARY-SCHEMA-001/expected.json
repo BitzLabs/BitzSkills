@@ -1,0 +1,19 @@
+{
+  "exitCode": 1,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.13.0",
+    "operation": "lint",
+    "status": "failed",
+    "diagnostics": [
+      {
+        "code": "GLOSSARY-SCHEMA",
+        "severity": "error",
+        "path": ".spec/glossary/huge.yaml",
+        "line": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "GLOSSARY-FORBID-TERM-001",
+  "description": "現行の Core 文書（REQ・TECH・ADR・TASK）および拡張文書（note・MS・PLAN）の本文にある禁止語を行番号付きで検出し、1行の複数一致は1件にまとめる",
+  "covers": [
+    "GLOSSARY-FORBID-TERM"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "GLOSSARY-RELATED-MISSING-002",
+  "description": "related が自分自身・同一ファイル内の別用語・別ファイルの用語 ID を参照する場合は GLOSSARY-RELATED-MISSING にならない",
+  "covers": [
+    "GLOSSARY-RELATED-MISSING"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

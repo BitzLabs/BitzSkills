@@ -1,8 +1,8 @@
 # bitz-sdd の受入れの fixture
 
-`bitz-sdd` の受入れの fixture である。第1段（note の検査）、第2段（JOURNAL と spike、放置した TASK の報告）、第3段（MS と PLAN の静的な検査、TASK のリスクの帯、report --overdue）、第4段（PLAN の通過の条件の評価、記録の古さ、検査の保護）、第5段の前半（書くコマンドの `record verify`、`journal add`、`plan new`）と後半（段階の通過の記録の `plan pass` と `record verify --plan`）を含み、その後の使いにくさの改良（止まった理由、足りない確認、変更を見るコマンド、`record verify --plan --all-phases`）と、文書のつながり（`links`、`graph`、切れたリンクの正しいパスの提示）、実地の利用で見つけた使いにくさの改良（記録した後の `manual` の評価し直し、記録の中の手元の絶対パスの警告 `EXT-RECORD-LOCAL-PATH`）までの規範（0.12.0）に期待値を合わせている。形と道具の契約は
+`bitz-sdd` の受入れの fixture である。第1段（note の検査）、第2段（JOURNAL と spike、放置した TASK の報告）、第3段（MS と PLAN の静的な検査、TASK のリスクの帯、report --overdue）、第4段（PLAN の通過の条件の評価、記録の古さ、検査の保護）、第5段の前半（書くコマンドの `record verify`、`journal add`、`plan new`）と後半（段階の通過の記録の `plan pass` と `record verify --plan`）を含み、その後の使いにくさの改良（止まった理由、足りない確認、変更を見るコマンド、`record verify --plan --all-phases`）と、文書のつながり（`links`、`graph`、切れたリンクの正しいパスの提示）、実地の利用で見つけた使いにくさの改良（記録した後の `manual` の評価し直し、記録の中の手元の絶対パスの警告 `EXT-RECORD-LOCAL-PATH`）、用語集 spec と `lint` の用語集検査（`.spec/glossary/*.yaml`）までの規範（0.13.0）に期待値を合わせている。形と道具の契約は
 [`plugins/bitz-sdd/spec/03_fixtureの形式.md`](../../../plugins/bitz-sdd/spec/03_fixtureの形式.md) による。
-期待値は、規範（`plugins/bitz-sdd/spec/01_共通契約.md`、`02_note.md`、`04_journal.md`、`05_spike.md`、`06_ms.md`、`07_plan.md`、`08_plan_status.md`、`09_write_commands.md`、`10_plan_pass.md`、`11_links.md`）と `plugins/bitz-sdd/schemas/` だけを根拠に決め、実装を読んで合わせていない。
+期待値は、規範（`plugins/bitz-sdd/spec/01_共通契約.md`、`02_note.md`、`04_journal.md`、`05_spike.md`、`06_ms.md`、`07_plan.md`、`08_plan_status.md`、`09_write_commands.md`、`10_plan_pass.md`、`11_links.md`、`12_glossary.md`）と `plugins/bitz-sdd/schemas/` だけを根拠に決め、実装を読んで合わせていない。
 
 ## 道具
 
@@ -26,7 +26,7 @@
 - `HOME` を一時ディレクトリに変えても uv のキャッシュと Python を使い直せるよう、`UV_CACHE_DIR` と `UV_PYTHON_INSTALL_DIR` が未設定なら、`uv cache dir` と `uv python dir` の値を渡す（03 §3 の4）。
 - 段のコミットのメッセージは、段の配列の1始まりの番号で `step <番号>` とする（03 §3 の3）。`report --stale` の期待値の `lastCommit` は、この道具で段を行った作業ツリーで
   `git log -1 -- <パス>` が返すコミットの ID であり、作者と記録者と日時とメッセージを固定しているので、どの環境でも同じになる。
-- `validate_fixtures.py` は、03 §5 の1〜6に加えて、期待値が 01 §6.1 と §6.2（重大度、状態、並びとまとめ、行番号、終了コード）、02 §11 と 04 §8（items の並び、note と TASK のそれぞれの閾値、noteDays と taskDays）、06 §7（report --overdue の並び、passed の診断が空）、08 §1、§4、§4.1 と §8（状態、今の段階、passable、null の範囲、並び、`nextTasksReason` と `otherTasks` の対応、error の形）、09 §1.1、§1.4、§3.5、§3.5.1、§4.5、§5.4（書いたファイルの置き場と、`written`、`records`、`task`、`plan` の対応、`record verify` の状態と `EXT-RECORD-LOCAL-PATH` のパス）、10 §4〜§7（`ready` と状態、`manual` の条件の結果（記録したら `passed`、ほかは `unknown`）、確認の項目の番号と並び、受け付けない確認の result、足りない確認の診断、`changeCommands` のパス）、11 §1、§4〜§6（`links` と `graph` の状態と診断と終了コード、出入りの配列の並び、自分の ID の扱い、図の節点の並びと距離と辺、`root`、`nodes`、`edges` から決まる `mermaid`、`suggestions` の target の重複と `./`）、01 §3 の版（0.12.0）と食い違わないことも確かめる。
+- `validate_fixtures.py` は、03 §5 の1〜6に加えて、期待値が 01 §6.1 と §6.2（重大度、状態、並びとまとめ、行番号、終了コード）、02 §11 と 04 §8（items の並び、note と TASK のそれぞれの閾値、noteDays と taskDays）、06 §7（report --overdue の並び、passed の診断が空）、08 §1、§4、§4.1 と §8（状態、今の段階、passable、null の範囲、並び、`nextTasksReason` と `otherTasks` の対応、error の形）、09 §1.1、§1.4、§3.5、§3.5.1、§4.5、§5.4（書いたファイルの置き場と、`written`、`records`、`task`、`plan` の対応、`record verify` の状態と `EXT-RECORD-LOCAL-PATH` のパス）、10 §4〜§7（`ready` と状態、`manual` の条件の結果（記録したら `passed`、ほかは `unknown`）、確認の項目の番号と並び、受け付けない確認の result、足りない確認の診断、`changeCommands` のパス）、11 §1、§4〜§6（`links` と `graph` の状態と診断と終了コード、出入りの配列の並び、自分の ID の扱い、図の節点の並びと距離と辺、`root`、`nodes`、`edges` から決まる `mermaid`、`suggestions` の target の重複と `./`）、01 §3 の版（0.13.0）と食い違わないことも確かめる。
   `expected.json` の `text`（03 §4）は、`graph` の text の形の fixture だけに書け、mermaid の文字列の形（`graph LR`、節点、辺、`style` の行と最後の LF）であることを確かめる。`graph` の text の形の error は標準出力へ何も書かない（11 §5）ので、`stdout: "empty"` で終了コード3を認め、そのときは `stderr: "nonempty"` を求める（03 §5 の5 の例外）。
   `EXT-CORE-INDEX-UNAVAILABLE` と `EXT-INPUT-CHANGED` は fixture で作れない（fixture の Core は索引を持ち、CLI の実行の途中に Core の文書を変えられない）ので、陽性の例を求めず、陰性の例だけを求める（03 §5 の3 の例外。実装の単体試験で確かめる）。
   `result` のスキーマの検証では、比べない `message` に空の文字列を、`plan status` と `plan pass` の `reasons` に空の配列を補う（スキーマはどちらも必須とするため。03 §5 の1）。
@@ -444,6 +444,35 @@
 | `EXT-YAML-INVALID-004` | YAML として読めない設定は EXT-YAML-INVALID で、すべての値に既定を使う（601行の note は NOTE-SIZE） | `EXT-YAML-INVALID`、`NOTE-SIZE` | 01 §8（読めなければ EXT-YAML-INVALID、既定の値を使う）、02 §10.3 |
 | `EXT-YAML-INVALID-005` | CRLF の note、null・2027・true などのスカラー（すべて文字列）、x- の入れ子、コメントは読める（陰性の例） | `EXT-YAML-INVALID`、`NOTE-SCHEMA`、`NOTE-QUESTION` | 01 §5（改行の正規化、スカラーはすべて文字列）、02 §4 |
 | `EXT-YAML-INVALID-006` | 区切りはちょうど --- の行だけで、フロントマターの中の --- の行は2つ目のドキュメント、閉じの行が --- だけならフロントマターが閉じず、どちらも EXT-YAML-INVALID になる（本文の --- の行は影響しない） | `EXT-YAML-INVALID` | 01 §5（区切りの行、複数のドキュメント）、02 §3 の3 |
+| `GLOSSARY-CORE-FAILED-001` | Core の check --full が失敗した場合は definedBy 検査と Core 文書の禁止語検査を行わず、related・未知ファイル・拡張文書の禁止語検査は継続する | `EXT-CORE-CHECK-FAILED`、`GLOSSARY-FILE-UNKNOWN`、`GLOSSARY-RELATED-MISSING`、`GLOSSARY-FORBID-TERM`、`GLOSSARY-DEFINED-BY-MISSING` | 12 §4.1、§5、§6.1 |
+| `GLOSSARY-DEFINED-BY-MISSING-001` | definedBy の参照先文書 ID が bitz index に存在しない場合は GLOSSARY-DEFINED-BY-MISSING を返す | `GLOSSARY-DEFINED-BY-MISSING` | 12 §4.2 |
+| `GLOSSARY-DEFINED-BY-MISSING-002` | definedBy の参照先（REQ・TECH・ADR）がすべて bitz index に存在し有効な状態であれば GLOSSARY-DEFINED-BY-MISSING にならない | `GLOSSARY-DEFINED-BY-MISSING`、`GLOSSARY-DEFINED-BY-SUPERSEDED` | 12 §4.2 |
+| `GLOSSARY-DEFINED-BY-SUPERSEDED-001` | definedBy の参照先が superseded の ADR または rejected の REQ・TECH・ADR である場合は GLOSSARY-DEFINED-BY-SUPERSEDED を返す | `GLOSSARY-DEFINED-BY-SUPERSEDED` | 12 §4.2 |
+| `GLOSSARY-DEFINED-BY-SUPERSEDED-002` | definedBy の参照先が有効な後継（approved の REQ/TECH、accepted の ADR）から supersedes されている場合は GLOSSARY-DEFINED-BY-SUPERSEDED を返す | `GLOSSARY-DEFINED-BY-SUPERSEDED` | 12 §4.2 |
+| `GLOSSARY-DEFINED-BY-SUPERSEDED-003` | draft の後継 REQ/TECH や proposed の後継 ADR による supersedes、および outdated/proposed 自身の参照は GLOSSARY-DEFINED-BY-SUPERSEDED にならない | `GLOSSARY-DEFINED-BY-SUPERSEDED` | 12 §4.2 |
+| `GLOSSARY-FILE-UNKNOWN-001` | .spec/glossary/ 直下のサブディレクトリ・シンボリックリンク・非.yaml・ドット始まり・.yaml単体は GLOSSARY-FILE-UNKNOWN になり、サブディレクトリ内は探索しない | `GLOSSARY-FILE-UNKNOWN` | 12 §1 |
+| `GLOSSARY-FILE-UNKNOWN-002` | .spec/glossary/ 直下に妥当な *.yaml ファイルのみがある場合は GLOSSARY-FILE-UNKNOWN にならない | `GLOSSARY-FILE-UNKNOWN` | 12 §1 |
+| `GLOSSARY-FILE-UNKNOWN-003` | .spec/glossary/ が存在しないワークスペースでは用語集に関する診断を出さない（REQ-009:AC-05） | `GLOSSARY-FILE-UNKNOWN`、`GLOSSARY-SCHEMA`、`GLOSSARY-FORBID-TERM` | 12 §1、REQ-009:AC-05 |
+| `GLOSSARY-FILE-UNKNOWN-004` | .spec/glossary がディレクトリでない通常ファイルの場合は用語集の規則を行わず診断を出さない | `GLOSSARY-FILE-UNKNOWN`、`GLOSSARY-SCHEMA` | 12 §1 |
+| `GLOSSARY-FILE-UNKNOWN-005` | .spec/glossary がシンボリックリンクの場合は用語集の規則を行わず診断を出さない | `GLOSSARY-FILE-UNKNOWN`、`GLOSSARY-SCHEMA` | 12 §1 |
+| `GLOSSARY-FORBID-TERM-001` | 現行の Core 文書（REQ・TECH・ADR・TASK）および拡張文書（note・MS・PLAN）の本文にある禁止語を行番号付きで検出し、1行の複数一致は1件にまとめる | `GLOSSARY-FORBID-TERM` | 12 §6.1、§6.3 |
+| `GLOSSARY-FORBID-TERM-002` | 除外状態・置換済み Core 文書・JOURNAL・用語集自身・フロントマター・大文字小文字違い・notes の語では GLOSSARY-FORBID-TERM にならない | `GLOSSARY-FORBID-TERM` | 12 §2.1、§6.1、§6.2、§6.3 |
+| `GLOSSARY-FORBID-TERM-003` | フェンスコードブロック・引用行・インラインコード・リンク/画像URLは除外され、空白4つ引用・閉じないバッククォート・リンクテキスト内は検出する | `GLOSSARY-FORBID-TERM` | 12 §6.2 の1〜4 |
+| `GLOSSARY-FORBID-TERM-004` | 定義元の英語初出括弧（半角・全角・複数出現・リテラル一致・和集合）を除外し、非定義元・別用語禁止語・括弧外・リテラル不一致は検出する | `GLOSSARY-FORBID-TERM` | 12 §6.2 の5 |
+| `GLOSSARY-FORBID-TERM-005` | 除外領域（インラインコード・定義元初出括弧）の前後を連結して禁止語に偽一致させない | `GLOSSARY-FORBID-TERM` | 12 §6.3 |
+| `GLOSSARY-ID-DUPLICATE-001` | 同一ファイル内で terms[].id または terms[].ja が重複すると GLOSSARY-ID-DUPLICATE になり、同一ファイル内の複数重複は1件にまとめる | `GLOSSARY-ID-DUPLICATE` | 12 §3 |
+| `GLOSSARY-ID-DUPLICATE-002` | 別ファイル間で terms[].id または terms[].ja が重複すると、重複を含むすべてのファイルに GLOSSARY-ID-DUPLICATE を返す | `GLOSSARY-ID-DUPLICATE` | 12 §3 |
+| `GLOSSARY-ID-DUPLICATE-003` | terms[].id が異なり terms[].ja も大文字と小文字を区別して一致しなければ GLOSSARY-ID-DUPLICATE にならない | `GLOSSARY-ID-DUPLICATE` | 12 §3 |
+| `GLOSSARY-PASS-001` | 複数用語集ファイル・全任意フィールド・空の terms 配列・現行 Core/拡張文書がある正常系で診断なしの passed になり、ファイルを書き換えない | — | 12 §1〜§7、REQ-009:AC-06 |
+| `GLOSSARY-RELATED-MISSING-001` | related が存在しない用語 ID または GLOSSARY-SCHEMA で値を使えないファイルの用語 ID を参照する場合は GLOSSARY-RELATED-MISSING を返す | `GLOSSARY-RELATED-MISSING`、`GLOSSARY-SCHEMA` | 12 §2、§5 |
+| `GLOSSARY-RELATED-MISSING-002` | related が自分自身・同一ファイル内の別用語・別ファイルの用語 ID を参照する場合は GLOSSARY-RELATED-MISSING にならない | `GLOSSARY-RELATED-MISSING` | 12 §5 |
+| `GLOSSARY-SCHEMA-001` | 用語集ファイルが 1 MiB（1,048,576 バイト）を超えると中身を読まずに GLOSSARY-SCHEMA になる | `GLOSSARY-SCHEMA` | 12 §2 の1 |
+| `GLOSSARY-SCHEMA-002` | 用語集ファイルに先頭 BOM または不正な UTF-8 バイト列があると GLOSSARY-SCHEMA になる | `GLOSSARY-SCHEMA` | 12 §2 の2、01 §5 |
+| `GLOSSARY-SCHEMA-003` | 用語集ファイルに YAML 禁止構文（タグ・アンカー・マージキー・重複キー・非スカラーキー・複数ドキュメント・非マッピング・構文誤り）があると GLOSSARY-SCHEMA になる | `GLOSSARY-SCHEMA` | 12 §2 の2、01 §5 |
+| `GLOSSARY-SCHEMA-004` | 用語集ファイルのトップレベルでスキーマ違反（必須欠け・未知キー・schemaVersion不正・order不正・domain空白/改行）があると GLOSSARY-SCHEMA になる | `GLOSSARY-SCHEMA` | 12 §2 の3、glossary.schema.json |
+| `GLOSSARY-SCHEMA-005` | 用語集ファイルの terms[] 内でスキーマ違反（ID形式不正・空文字・空白のみ・definedBy不正・配列重複・related不正・identifiers改行・未知キー）があると GLOSSARY-SCHEMA になる | `GLOSSARY-SCHEMA` | 12 §2 の3、glossary.schema.json |
+| `GLOSSARY-SCHEMA-006` | GLOSSARY-SCHEMA になったファイルは値を使えないため、そのファイルの用語に対する重複・definedBy・related・禁止語の検査を行わない | `GLOSSARY-SCHEMA`、`GLOSSARY-ID-DUPLICATE`、`GLOSSARY-DEFINED-BY-MISSING`、`GLOSSARY-RELATED-MISSING`、`GLOSSARY-FORBID-TERM` | 12 §2 |
+| `GLOSSARY-SCHEMA-007` | 空の terms 配列・全任意フィールド・複数行 definition/notes・order・CRLF 改行を含む妥当な用語集ファイルは GLOSSARY-SCHEMA にならない | `GLOSSARY-SCHEMA` | 12 §2、01 §5、glossary.schema.json |
 | `GRAPH-001` | 深さ1の図は、向きによらず1つたどった節点と、両端が図に入る型のある関係（同じ向きの同じ relation は値が違っても1本）だけを持ち、JOURNAL の journal を除く | — | 11 §5 の1と2、§5 の mermaid |
 | `GRAPH-002` | 深さ2の図は距離2の節点（文書のない PLAN-002 を含む）までを持ち、距離3の節点と、それへの辺を持たない | — | 11 §5 の1と2、§5（文書がない節点） |
 | `GRAPH-003` | mermaid は題の & # % < > " ` を #<10進>; に、制御文字と U+2028、U+2029 を U+FFFD に替え、題が null なら ID だけ、文書がない ID と2つ以上ある ID はその旨を書き、自分への関係と重複した文書の関係も辺にする | — | 11 §5（mermaid の置き換え、題が null、文書がない、2つ以上ある）、§3.1（自分自身への関係） |

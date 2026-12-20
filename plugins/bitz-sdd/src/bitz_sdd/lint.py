@@ -12,6 +12,7 @@ from bitz_sdd.basever import BaseSnapshot, BaseUnavailable, load_base
 from bitz_sdd.config import ExtensionConfig, load_config
 from bitz_sdd.coredocs import DECISIONS, TASKS, CoreDocument, read_core_text, scan_core_documents
 from bitz_sdd.diagnostics import STATUS_EXIT, Collector, lint_status
+from bitz_sdd.glossary_rules import GlossaryRules
 from bitz_sdd.graph import cyclic_nodes
 from bitz_sdd.journal import scan_journals
 from bitz_sdd.notes import (
@@ -116,6 +117,7 @@ def lint_workspace(workspace: Workspace, argv: list[str], base: str | None, sche
     JournalRules(schemas, workspace.root, collector, config, journals, core_documents, snapshot, suggester).run()
     SpikeRules(schemas, workspace.root, collector, scan, core_documents, plans).run()
     MsPlanRules(schemas, workspace.root, collector, plans, scan, core_documents, snapshot, suggester).run()
+    GlossaryRules(schemas, workspace.root, argv, collector, scan, plans, core_documents).run()
     valid_tasks: set[str] = set()
     if core_documents is not None:
         task_rules = TaskRules(schemas, collector, config, plans, core_documents, snapshot)

@@ -1,0 +1,6 @@
+schemaVersion: "1.0"
+domain: D
+terms:
+  - id: TERM-CORE-003
+    ja: 共通名称
+    definition: 定義D。

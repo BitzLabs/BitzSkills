@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0",
+  "id": "GLOSSARY-SCHEMA-006",
+  "description": "GLOSSARY-SCHEMA になったファイルは値を使えないため、そのファイルの用語に対する重複・definedBy・related・禁止語の検査を行わない",
+  "covers": [
+    "GLOSSARY-SCHEMA",
+    "GLOSSARY-ID-DUPLICATE",
+    "GLOSSARY-DEFINED-BY-MISSING",
+    "GLOSSARY-RELATED-MISSING",
+    "GLOSSARY-FORBID-TERM"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

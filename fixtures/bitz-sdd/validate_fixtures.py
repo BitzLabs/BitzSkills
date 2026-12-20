@@ -59,8 +59,9 @@ LINE_CODES = {  # 01_共通契約 §6.1 の line の表
     "JOURNAL-ENTRY",
     "JOURNAL-ORDER",
     "JOURNAL-CLOSED",
+    "GLOSSARY-FORBID-TERM",
 }
-TOOL_VERSION = "0.12.0"  # 01_共通契約 §3（実地の利用で見つけた使いにくさの改良の版）
+TOOL_VERSION = "0.13.0"  # 01_共通契約 §3（用語集 spec と lint の版）
 CONNECTION_OPERATIONS = ("links", "graph")
 # links と graph で、1件だけで状態を error にする診断（11_links §1 の1と2、§2.1 の1と3。01_共通契約 §4.2 の最後の段落）
 CONNECTION_STOPPING = {"EXT-WORKSPACE-MISSING", "EXT-MULTI-UNSUPPORTED", "EXT-CORE-UNAVAILABLE", "EXT-CORE-INDEX-UNAVAILABLE"}

@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "1.0",
+  "id": "GLOSSARY-PASS-001",
+  "description": "複数用語集ファイル・全任意フィールド・空の terms 配列・現行 Core/拡張文書がある正常系で診断なしの passed になり、ファイルを書き換えない",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

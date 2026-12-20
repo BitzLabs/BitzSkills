@@ -1,0 +1,21 @@
+schemaVersion: "1.0"
+domain: 共通
+terms:
+  - id: TERM-CORE-001
+    ja: 仕様文書
+    en: SpecDoc
+    definition: 定義1。
+    definedBy: [REQ-001]
+    forbid: [SpecDoc]
+  - id: TERM-CORE-002
+    ja: A+B
+    en: AlphaBeta
+    definition: 定義2。
+    definedBy: [REQ-001]
+    forbid: [AlphaBeta]
+  - id: TERM-CORE-003
+    ja: 別用語
+    en: OtherTerm
+    definition: 定義3。
+    definedBy: [REQ-002]
+    forbid: [OtherTerm]

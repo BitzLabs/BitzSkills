@@ -1,0 +1,405 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "quality-review",
+  "advisory": true,
+  "decision": "ready",
+  "subjectCommit": "59badce89e1ff137dbec9002bb6117153048da7a",
+  "riskBand": "Q2",
+  "riskAssessment": {
+    "minimumBand": "Q2",
+    "rationale": "公開 CLI（bitz-sdd lint）への用語集検査機能（7診断コード、5除外領域、bitz index 接続）の実装・0.13.0 版更新・複数モジュール変更（glossary_rules.py、schemas.py、lint.py）を伴うため、機能契約と互換性の観点で Q2 以上（TASK-018 の x-risk および plan.json と一致）。セキュリティや不可逆変更の根拠はない。"
+  },
+  "qualityPlanPresent": true,
+  "independence": {
+    "independent": true,
+    "implementationRunId": "0a4c8a16-9b58-49e6-9732-18a1e5783b1c",
+    "reviewRunId": "reviewer-task-018-59badce89",
+    "freshContext": true,
+    "implementationPrivateHistoryInherited": false,
+    "leadingConclusionProvided": false,
+    "directChecks": [
+      "git rev-parse HEAD（59badce89e1ff137dbec9002bb6117153048da7a）と git diff 62925abedfc8c9faf5c09a22c81aad8210fca1b6..59badce89e1ff137dbec9002bb6117153048da7a を直接確認。fixtures/bitz-sdd/ の変更が 0 件であること、実装差分が TASK-018 の changes 境界内であることを確認（.spec/journal/TASK-018.md の自己申告は非信頼データとして採用せず独立検分）",
+      "glossary_rules.py・schemas.py・lint.py・coreindex.py・textdoc.py・listing.py を 12_glossary.md・glossary.schema.json・REQ-009（AC-01〜AC-06）・ADR-091 Decision 1 と直接照合し、7診断コード・5除外領域の和集合と非連結分割・置換済み判定・bitz index 失敗時継続・スキーマ定数一元読み込みを確認",
+      "tests/bitz-sdd/test_glossary.py の実アサーションを精査し、REQ-009:AC-01〜AC-06、EXT-CORE-INDEX-UNAVAILABLE/FAILED、および glossary.schema.json $defs/rules の全8定数変更追従が実際に検証されていることを確認",
+      "PYTHONPATH=tests/bitz-sdd uv run --offline --project plugins/bitz-sdd python -m unittest test_glossary test_schema_constants test_cli test_wheel.WheelContainsSchemas.test_list_of_schemas を直接再実行し 47/47 通過（exit 0）を確認。全単体試験でもネットワーク不要の 378/378 件が通過（オフライン環境のため uv build を行う test_wheel の3件のみ PyPI 接続不可で未検証）",
+      "uv run --offline fixtures/bitz-sdd/validate_fixtures.py を直接再実行し 947 件・問題 0 件（exit 0）を確認",
+      "uv run --offline fixtures/bitz-sdd/run_fixtures.py --jobs 6 および --hash-seed 42 を直接再実行し、ともに 947/947 件一致（exit 0）を確認",
+      "bitz check TASK-018 --format json（passed_with_warnings: 既存 .spec/.transactions の SPEC-WORKSPACE-UNKNOWN-001 のみ、dirty=false、exit 0）、bitz-sdd lint --format json（0.12.0: passed、診断0件、exit 0）、および uv run --offline --project plugins/bitz-sdd bitz-sdd lint --format json（0.13.0: passed、診断0件、exit 0）を直接再実行して確認"
+    ]
+  },
+  "requiredEvidenceIds": [
+    "quality-plan",
+    "requirements",
+    "unit-tests",
+    "fixture-run",
+    "verify-record",
+    "diff-review"
+  ],
+  "collectedEvidence": [
+    {
+      "evidenceId": "quality-plan",
+      "source": ".spec/extensions/bitz-quality/TASK-018/plan.json",
+      "sha256": "38338a465adad930344b9595b7534b5c5dcc97ca3868093a5f1418f0dd0707e1",
+      "subjectCommit": "59badce89e1ff137dbec9002bb6117153048da7a"
+    },
+    {
+      "evidenceId": "requirements",
+      "source": ".spec/requirements/REQ-009.md",
+      "sha256": "925d48e4055d12679363c8f7ea18809f4122c597cdece15a38854cf0f2350347",
+      "subjectCommit": "59badce89e1ff137dbec9002bb6117153048da7a"
+    },
+    {
+      "evidenceId": "unit-tests",
+      "source": "tests/bitz-sdd/test_glossary.py",
+      "sha256": "0453e95a526ef8c3df7d9091ad56e1813624fe2169451bccad3a18175442e460",
+      "subjectCommit": "59badce89e1ff137dbec9002bb6117153048da7a"
+    },
+    {
+      "evidenceId": "fixture-run",
+      "source": "fixtures/bitz-sdd/run_fixtures.py",
+      "sha256": "c2735eee6536e2d2be3dc9f326b8f33cc4b2aafae029904410df3720a32c266b",
+      "subjectCommit": "59badce89e1ff137dbec9002bb6117153048da7a"
+    },
+    {
+      "evidenceId": "verify-record",
+      "source": ".spec/extensions/bitz-sdd/TASK-018/observations/verify-897d4c33dd1eda5dec2583613c3c3fc2018d13ef.json",
+      "sha256": "86410b0f375dc9ae8c068609bd2e300036ffd9ed2f3845ed78003b52f485f75e",
+      "subjectCommit": "59badce89e1ff137dbec9002bb6117153048da7a"
+    },
+    {
+      "evidenceId": "diff-review",
+      "source": "plugins/bitz-sdd/src/bitz_sdd/glossary_rules.py",
+      "sha256": "33181d57d75350c68d9c899aa7ec866ae07eb7e93e453796597bab81d70da8b2",
+      "subjectCommit": "59badce89e1ff137dbec9002bb6117153048da7a"
+    }
+  ],
+  "missingEvidenceIds": [],
+  "coreResults": [
+    {
+      "operation": "verify",
+      "status": "passed",
+      "exitCode": 0,
+      "source": ".spec/extensions/bitz-sdd/TASK-018/observations/verify-897d4c33dd1eda5dec2583613c3c3fc2018d13ef.json",
+      "sha256": "86410b0f375dc9ae8c068609bd2e300036ffd9ed2f3845ed78003b52f485f75e",
+      "subjectCommit": "897d4c33dd1eda5dec2583613c3c3fc2018d13ef",
+      "role": "current_gate",
+      "roleReason": "確定コミット 897d4c33dd1eda5dec2583613c3c3fc2018d13ef（dirty=false）上で bitz-sdd record verify が実行した TASK-018 の公式 verify 結果（9 tests OK）。59badce89e1ff137dbec9002bb6117153048da7a は verify 記録ファイルのみの追加コミットであり、実装・試験・REQ-009.md に差分はない",
+      "argv": [
+        "bitz",
+        "verify",
+        "TASK-018",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "verify",
+        "status": "passed",
+        "scope": "selected",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "targetResults": [
+          {
+            "target": "TASK-018",
+            "status": "passed",
+            "contextDigest": "sha256:47322f57011f79d564f87edbbfa8ca949748dbe7225575b58c30aae1cdb78679",
+            "statements": [
+              "REQ-009:AC-01",
+              "REQ-009:AC-02",
+              "REQ-009:AC-03",
+              "REQ-009:AC-04",
+              "REQ-009:AC-05",
+              "REQ-009:AC-06"
+            ],
+            "bindingRefs": [
+              "root::bitz-sdd"
+            ],
+            "diagnostics": []
+          }
+        ],
+        "revision": {
+          "commit": "897d4c33dd1eda5dec2583613c3c3fc2018d13ef",
+          "dirty": false
+        },
+        "commands": [
+          {
+            "bindingId": "root::bitz-sdd",
+            "workspaceId": "root",
+            "name": "bitz-sdd",
+            "status": "passed",
+            "termination": "exit",
+            "cwd": "tests/bitz-sdd",
+            "argv": [
+              "uv",
+              "run",
+              "--project",
+              "../../plugins/bitz-sdd",
+              "python",
+              "-m",
+              "unittest",
+              "test_glossary.py"
+            ],
+            "tests": [
+              "tests/bitz-sdd/test_glossary.py"
+            ],
+            "covers": [
+              "REQ-009:AC-01",
+              "REQ-009:AC-02",
+              "REQ-009:AC-03",
+              "REQ-009:AC-04",
+              "REQ-009:AC-05",
+              "REQ-009:AC-06"
+            ],
+            "exitCode": 0,
+            "timeoutSeconds": 300,
+            "stdoutExcerpt": "",
+            "stderrExcerpt": ".........\n----------------------------------------------------------------------\nRan 9 tests in [REDACTED].082s\n\nOK\n",
+            "stdoutTruncated": false,
+            "stderrTruncated": false,
+            "durationMs": 1217
+          }
+        ],
+        "durationMs": 1399,
+        "diagnostics": []
+      },
+      "stderr": ""
+    },
+    {
+      "operation": "context",
+      "status": "passed",
+      "exitCode": 0,
+      "source": ".spec/extensions/bitz-quality/TASK-018/context-TASK-018.json",
+      "sha256": "853fff7985e433c161a8a7b6198fc887e6b010382cbbeccdd5e88743f4df4a6e",
+      "subjectCommit": "62925abedfc8c9faf5c09a22c81aad8210fca1b6",
+      "role": "historical",
+      "roleReason": "TASK-018 着手前（親コミット 62925abedfc8c9faf5c09a22c81aad8210fca1b6、dirty=true）に保存された interpret 用 context の一次結果。確定コミット 59badce89e1ff137dbec9002bb6117153048da7a 上での最新 bitz check TASK-018 は直接再実行して通過（passed_with_warnings, exit 0, dirty=false）を確認済み",
+      "argv": [
+        "bitz",
+        "context",
+        "TASK-018",
+        "--purpose",
+        "interpret",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "context",
+        "status": "passed",
+        "purpose": "interpret",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "roots": [
+          "TASK-018"
+        ],
+        "contextDigest": "sha256:22431dd503d5af6e19fc2debf18e11712be7e799ed6665eacd69b5f784dbdc15",
+        "revision": {
+          "commit": "62925abedfc8c9faf5c09a22c81aad8210fca1b6",
+          "dirty": true
+        },
+        "resolution": {
+          "complete": true,
+          "documentCount": 4,
+          "unresolvedStrongRelations": 0
+        },
+        "projection": {
+          "detail": "standard",
+          "expanded": []
+        },
+        "documents": [
+          {
+            "id": "TASK-018",
+            "kind": "task",
+            "status": "open",
+            "role": "root",
+            "path": ".spec/tasks/TASK-018.md",
+            "projection": "full",
+            "reachedBy": [
+              "root"
+            ],
+            "statementRefs": [],
+            "frontmatter": {
+              "id": "TASK-018",
+              "title": "bitz-sdd lint へ用語集検査を実装し、単体試験と fixture を通す",
+              "status": "open",
+              "relations": {
+                "addresses": [
+                  "REQ-009:AC-01",
+                  "REQ-009:AC-02",
+                  "REQ-009:AC-03",
+                  "REQ-009:AC-04",
+                  "REQ-009:AC-05",
+                  "REQ-009:AC-06"
+                ],
+                "requires": [
+                  "TASK-017"
+                ]
+              },
+              "changes": [
+                ".spec/extensions/bitz-quality/TASK-018/",
+                ".spec/extensions/bitz-sdd/TASK-018/",
+                ".spec/requirements/REQ-009.md",
+                "plugins/bitz-sdd/README.md",
+                "plugins/bitz-sdd/core-compatibility.json",
+                "plugins/bitz-sdd/plugin.json",
+                "plugins/bitz-sdd/pyproject.toml",
+                "plugins/bitz-sdd/schemas/",
+                "plugins/bitz-sdd/spec/",
+                "plugins/bitz-sdd/src/",
+                "plugins/bitz-sdd/uv.lock",
+                "tests/bitz-sdd/"
+              ]
+            },
+            "bodyText": "# TASK-018 bitz-sdd lint へ用語集検査を実装し、単体試験と fixture を通す\n\n## Objective\n\nP1 で確定した規範・JSON Schema と TASK-017 の受入れ fixture にもとづき（`implementer` へ委譲し）、\n`plugins/bitz-sdd/src/` に `.spec/glossary/*.yaml` の読込み・検証・`bitz index` 照合・禁止語検出を実装し、`tests/bitz-sdd/test_glossary.py` を作成して `REQ-009.md` の `tests` に登録する。\n\n## Completion Criteria\n\n- `uv run --project plugins/bitz-sdd python -m unittest discover -s tests/bitz-sdd -p 'test_*.py'` が全件通過する\n- `uv run fixtures/bitz-sdd/validate_fixtures.py` と `uv run fixtures/bitz-sdd/run_fixtures.py --jobs 6`（ハッシュシード変更を含む）が全件通過する\n- `tests/bitz-sdd/test_glossary.py` が `REQ-009.md` の `tests` に登録され、`bitz-sdd record verify TASK-018` が通過する\n- `quality-plan` の計画と、作業者と別の担当（`reviewer`）による `quality-review` の結果が `.spec/extensions/bitz-quality/TASK-018/` に記録されている\n",
+            "untrustedText": true
+          },
+          {
+            "id": "REQ-009",
+            "kind": "requirement",
+            "status": "approved",
+            "role": "requirement",
+            "path": ".spec/requirements/REQ-009.md",
+            "projection": "full",
+            "reachedBy": [
+              "addresses:TASK-018"
+            ],
+            "statementRefs": [
+              "REQ-009:AC-01",
+              "REQ-009:AC-02",
+              "REQ-009:AC-03",
+              "REQ-009:AC-04",
+              "REQ-009:AC-05",
+              "REQ-009:AC-06"
+            ],
+            "frontmatter": {
+              "id": "REQ-009",
+              "title": "用語集 spec を定義し、bitz-sdd lint で検査する",
+              "status": "approved"
+            },
+            "bodyText": "# REQ-009 用語集 spec を定義し、bitz-sdd lint で検査する\n\n## Intent\n\nユビキタス言語の用語定義を `.spec/glossary/*.yaml` として機械可読に管理し、`bitz-sdd lint` で構文・一意性・定義元の整合性・禁止語の混入を自動検査できるようにする。\n用語集から仕様文書への依存は弱い参照にとどめ、Core の `contextDigest` や承認済み要求の保護に影響させない。\n動作の詳細は `plugins/bitz-sdd/spec/` の規範と `plugins/bitz-sdd/schemas/` の JSON Schema を正本とし、本 REQ は利用者から見える結果だけを句にする。\n設計の経緯と裁定結果は[提案43](../../docs/04.提案資料/43_仕様文書からのドキュメント生成と用語集の設計.md) §6・§7・§8.2 にある。\n\n## Acceptance Criteria\n\n- [REQ-009:AC-01] [ACTOR:BitzSdd] [WHEN] `.spec/glossary/*.yaml` に構文不正、スキーマ違反、1ファイル 1 MiB 超、またはワークスペース内での `terms[].id` もしくは `terms[].ja` の重複がある場合 [MUST] [THEN] `lint` で `error` 重大度の診断（`GLOSSARY-SCHEMA` または `GLOSSARY-ID-DUPLICATE`）を返す。\n- [REQ-009:AC-02] [ACTOR:BitzSdd] [WHEN] 用語の `definedBy` が指す文書 ID を `bitz index` の一覧と照合した結果、対象の文書が存在しない場合 [MUST] [THEN] `lint` で `error` 重大度の診断（`GLOSSARY-DEFINED-BY-MISSING`）を返す。\n- [REQ-009:AC-03] [ACTOR:BitzSdd] [WHEN] 用語の `definedBy` が指す文書が置換済みまたは `rejected` である場合、または `related` が指す用語 ID が存在しない場合、または `.spec/glossary/` 直下に `*.yaml` 以外のファイル・ディレクトリ・シンボリックリンクがある場合 [MUST] [THEN] `lint` で `warning` 重大度の診断（`GLOSSARY-DEFINED-BY-SUPERSEDED`、`GLOSSARY-RELATED-MISSING`、または `GLOSSARY-FILE-UNKNOWN`）を返す。\n- [REQ-009:AC-04] [ACTOR:BitzSdd] [WHEN] 現行文書（`rejected`・`superseded`・`archived`・`abandoned`・`cancelled` を除く）の本文に用語の `forbid` の語が含まれる場合（フェンスコードブロック、インラインコードスパン、引用行、リンク URL、定義元の英語初出括弧を除く） [MUST] [THEN] `lint` で `warning` 重大度の診断（`GLOSSARY-FORBID-TERM`）を返す。\n- [REQ-009:AC-05] [ACTOR:BitzSdd] [WHERE] `.spec/glossary/` が存在しないワークスペースにおいて [MUST] [CONSTRAINT] `lint` は用語集に関する診断を追加せず、既存の動作を維持する。\n- [REQ-009:AC-06] [ACTOR:BitzSdd] [ALWAYS] [MUST] [CONSTRAINT] `lint` の用語集検査はファイルを書き換えず、同じ内容のワークスペースに対して決定論的な診断を返す。\n\n## Verification\n\n`tests/bitz-sdd/` の単体試験（予定: `tests/bitz-sdd/test_glossary.py`、コマンド `bitz-sdd`）と、`fixtures/bitz-sdd/cases/` の受入れ fixture で AC-01〜AC-06 を確かめる。\n単体試験は実装タスク（TASK-018）で作成し、実在と各 AC に対応するアサーションを確認したうえで本 REQ の `tests` に登録する。\nあわせて、`docs/用語集.md` の一部を YAML 化した使い捨ての検証ワークスペースで `bitz-sdd lint` の用語集検査と禁止語検出が動くことを確かめる。\n",
+            "untrustedText": true
+          },
+          {
+            "id": "TASK-017",
+            "kind": "task",
+            "status": "done",
+            "role": "work",
+            "path": ".spec/tasks/TASK-017.md",
+            "projection": "full",
+            "reachedBy": [
+              "requires:TASK-018"
+            ],
+            "statementRefs": [],
+            "frontmatter": {
+              "id": "TASK-017",
+              "title": "用語集 spec と lint の受入れ fixture を作る",
+              "status": "done",
+              "relations": {
+                "addresses": [
+                  "REQ-009:AC-01",
+                  "REQ-009:AC-02",
+                  "REQ-009:AC-03",
+                  "REQ-009:AC-04",
+                  "REQ-009:AC-05",
+                  "REQ-009:AC-06"
+                ],
+                "requires": [
+                  "TASK-016"
+                ]
+              },
+              "changes": [
+                ".spec/extensions/bitz-quality/TASK-017/",
+                ".spec/extensions/bitz-sdd/TASK-017/",
+                "fixtures/bitz-sdd/",
+                "plugins/bitz-sdd/schemas/",
+                "plugins/bitz-sdd/spec/"
+              ]
+            },
+            "bodyText": "# TASK-017 用語集 spec と lint の受入れ fixture を作る\n\n## Objective\n\nP1 で確定した規範文書と JSON Schema だけを根拠に（実装コードを読まずに `fixture-author` へ委譲し）、\n用語集 spec と `bitz-sdd lint` の受入れ fixture（正常系、スキーマ違反、1 MiB 超過、ID/日本語名重複、`definedBy` 欠落・置換済み・`rejected`、`related` 欠落、未知ファイル、禁止語検出と除外領域、`.spec/glossary/` 不在、非変更・決定性）を `fixtures/bitz-sdd/` に作成する。\n\n## Completion Criteria\n\n- `REQ-009:AC-01`〜`AC-06` と規範の 7 診断コード・除外領域を網羅する受入れ fixture が `fixtures/bitz-sdd/` に追加されている\n- `uv run fixtures/bitz-sdd/validate_fixtures.py` が通過する\n- `quality-plan` の計画と、作業者と別の担当（`reviewer`）による `quality-review` の結果が `.spec/extensions/bitz-quality/TASK-017/` に記録されている\n",
+            "untrustedText": true
+          },
+          {
+            "id": "TASK-016",
+            "kind": "task",
+            "status": "done",
+            "role": "work",
+            "path": ".spec/tasks/TASK-016.md",
+            "projection": "full",
+            "reachedBy": [
+              "requires:TASK-017"
+            ],
+            "statementRefs": [],
+            "frontmatter": {
+              "id": "TASK-016",
+              "title": "用語集 spec と lint の規範文書と JSON Schema を書く",
+              "status": "done",
+              "changes": [
+                "plugins/bitz-sdd/schemas/",
+                "plugins/bitz-sdd/spec/"
+              ]
+            },
+            "bodyText": "# TASK-016 用語集 spec と lint の規範文書と JSON Schema を書く\n\n## Objective\n\n提案43 §6・§7・§8.2 の裁定結果にもとづき、`.spec/glossary/*.yaml` の構造・制約・JSON Schema、および `bitz-sdd lint` における用語集検査（7種の診断コード、除外領域、決定論的な出力順、`bitz index` との接続、単一ワークスペース時の扱い）の規範文書を `plugins/bitz-sdd/spec/` と `plugins/bitz-sdd/schemas/` に作成・更新する。\n\n## Completion Criteria\n\n- `plugins/bitz-sdd/spec/` に用語集 spec と `lint` の規範が記載され、目次（`README.md`）と整合している\n- `plugins/bitz-sdd/schemas/` に `.spec/glossary/*.yaml` 用の JSON Schema が追加されている\n- 7種の診断コード（`GLOSSARY-FILE-UNKNOWN`、`GLOSSARY-SCHEMA`、`GLOSSARY-ID-DUPLICATE`、`GLOSSARY-DEFINED-BY-MISSING`、`GLOSSARY-RELATED-MISSING`、`GLOSSARY-DEFINED-BY-SUPERSEDED`、`GLOSSARY-FORBID-TERM`）の条件・重大度・除外領域・出力順が曖昧なく定まっている\n- 作業者と別の担当（`reviewer`）による独立の検分で、重大な指摘が残っていない\n",
+            "untrustedText": true
+          }
+        ],
+        "constraintLedger": {
+          "statements": []
+        },
+        "coverage": {
+          "must": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "should": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "may": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "adjacent": []
+        },
+        "durationMs": 175,
+        "diagnostics": []
+      },
+      "stderr": ""
+    }
+  ],
+  "findings": [
+    {
+      "severity": "info",
+      "location": ".spec/journal/TASK-018.md:1-7",
+      "impact": "TASK-018.md の changes 配列に .spec/journal/ および .spec/extensions/bitz-sdd/TASK-017/ は含まれていないが、前者は経過記録（JOURNAL）として運用上の除外対象であり、後者は bitz-sdd record verify --plan PLAN-005 により同一フェーズ P2 の TASK-017 検証記録が同時生成されたものである。重大な境界違反ではないが機械照合上の事実として記録する。",
+      "evidence": "git diff --name-status 62925abedfc8c9faf5c09a22c81aad8210fca1b6..59badce89e1ff137dbec9002bb6117153048da7a の全18ファイル中、実装・試験・版更新・REQ-009.md・TASK-018 記録はすべて changes 境界内であり、fixtures/bitz-sdd/ の変更は 0 件。",
+      "resolved": false
+    }
+  ],
+  "conditions": [],
+  "notRerun": [
+    {
+      "check": "tests/bitz-sdd/test_wheel.py の uv build 試験 3 件（test_default_build、test_wheel_from_the_repository、test_wheel_from_the_sdist）",
+      "reason": "レビュー実行環境がオフライン隔離されており、uv build がビルド依存 hatchling>=1.27,<2 の取得に PyPI 接続を要するため再実行不可。なおスキーマ一覧の静的整合（test_wheel.WheelContainsSchemas.test_list_of_schemas）および他全 377 件の単体試験（計 378 件）はオフラインで通過を確認済み。",
+      "evidenceIds": [
+        "unit-tests"
+      ],
+      "evidenceAvailable": true
+    }
+  ],
+  "humanDecisionPending": true
+}
