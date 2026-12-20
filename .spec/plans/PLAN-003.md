@@ -29,6 +29,20 @@ phases:
       - manual: Claude Code、Codex、Antigravity のそれぞれが、7つのスキルを認識することを確かめた
       - manual: スキルの評価と試行の作業場所に、このリポジトリに置いたスキルが読み込まれないか、読み込む場合は作業場所の規則で防ぐことを確かめた
       - manual: 配置と案内を作業者と別の担当が検分し、残った重大な指摘がないことを確かめた
+    passed:
+      commit: "514f9ce608cd159be4febe0db570fc8c4874bef7"
+      at: "2026-12-20"
+      by: "hide"
+      manual:
+        - condition: "Claude Code、Codex、Antigravity のそれぞれが、7つのスキルを認識することを確かめた"
+          result: "WSL の Claude Code 2.1.346、Codex CLI 0.177.4、Antigravity 1.5.26 で、7つのスキルを確かめた（Codex では各1件）。クラウドの Claude Code でも7件を観察した（TASK-013 の JOURNAL）"
+        - condition: "スキルの評価と試行の作業場所に、このリポジトリに置いたスキルが読み込まれないか、読み込む場合は作業場所の規則で防ぐことを確かめた"
+          result: "3つの CLI のすべてで、リポジトリの中の普通の子ディレクトリから親の7つのスキルが見えた。git init した作業場所では0件だった。読み込まれるので、AGENTS.md の「評価の作業場所」で作業場所をリポジトリの外に限った（41109737）"
+        - condition: "配置と案内を作業者と別の担当が検分し、残った重大な指摘がないことを確かめた"
+          result: "TASK-011 と TASK-012 を、作業者と別の実行が検分した。どちらも ready_with_conditions で、重大な指摘はない。TASK-012 は、規則を改めた後の 855d0b77 で再検分した。残る軽微な指摘2件は、提案48 §7 のとおり次の複製の更新で直す"
+      notes:
+        - "検査の変更（.spec/bitz.yaml、.spec/requirements/REQ-006.md、tests/skills/test_repo_skills.py）: 検査の変更3件（.spec/bitz.yaml、REQ-006、tests/skills/test_repo_skills.py）は、TASK-011 で試験を登録したもので、意図した変更である"
+        - "通過の条件の変更（条件の履歴 2 件）: 条件の履歴2件は、P1 の通過より前（708118f5）に、検分の指摘を受けて人の確認の条件2の文言を改めたものである"
   - id: P3
     title: "実地の利用"
     exit:
