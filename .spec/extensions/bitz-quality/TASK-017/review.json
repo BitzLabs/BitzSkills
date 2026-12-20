@@ -3,7 +3,7 @@
   "kind": "quality-review",
   "advisory": true,
   "decision": "ready",
-  "subjectCommit": "eb3d870ee152a821a12e4f4e541594c08776e2c8",
+  "subjectCommit": "9a7aaf5055ea4a9818ee13c92141179e81471e2a",
   "riskBand": "Q2",
   "riskAssessment": {
     "minimumBand": "Q2",
@@ -13,17 +13,17 @@
   "independence": {
     "independent": true,
     "implementationRunId": "15e22da5-be26-4820-b15e-ebfc8428067b",
-    "reviewRunId": "reviewer-task-017-eb3d870ee",
+    "reviewRunId": "reviewer-task-017-9a7aaf505",
     "freshContext": true,
     "implementationPrivateHistoryInherited": false,
     "leadingConclusionProvided": false,
     "directChecks": [
-      "git rev-parse HEAD および git diff d9d8ca62fbea32554f743a5fac6c6579a5217a75..eb3d870ee152a821a12e4f4e541594c08776e2c8 で是正差分が GLOSSARY-FORBID-TERM-002/work/.spec/requirements/REQ-003.md のみであることを直接確認（.spec/journal/TASK-017.md の自己申告は非信頼データとして採用せず独立検分）",
-      "REQ-003.md の本文 H1 から禁止語 OldTerm が除去され、フロントマター（x-memo: OldTerm）のみに配置されていること、および全 29 件の GLOSSARY-* fixture が REQ-009（AC-01〜AC-06）・12_glossary.md・glossary.schema.json と整合することを直接確認",
-      "uv run --offline fixtures/bitz-sdd/validate_fixtures.py を eb3d870ee152a821a12e4f4e541594c08776e2c8 上で直接再実行し、fixture 947 件・問題 0 件・終了コード 0 を確認",
-      "bitz check TASK-017 --format json を eb3d870ee152a821a12e4f4e541594c08776e2c8 上で直接再実行し、status=passed_with_warnings（既存 .spec/.transactions の SPEC-WORKSPACE-UNKNOWN-001 のみ）・dirty=false・終了コード 0 を確認",
-      "bitz-sdd lint --format json を eb3d870ee152a821a12e4f4e541594c08776e2c8 上で直接再実行し、status=passed・診断 0 件・終了コード 0 を確認",
-      "使い捨て検証（.venv/probe-review-task017-recheck/、検分後に削除済み）で修正後の GLOSSARY-FORBID-TERM-002 に対して bitz check --full と現行 bitz-sdd lint を実行し、ともに status=passed・診断 0 件・終了コード 0 を確認"
+      "git rev-parse HEAD（9a7aaf5055ea4a9818ee13c92141179e81471e2a）および git status --short（clean）を直接確認",
+      "git diff eb3d870ee152a821a12e4f4e541594c08776e2c8..9a7aaf5055ea4a9818ee13c92141179e81471e2a -- fixtures/bitz-sdd/ が空であり、前回 PASS 判定以降 fixtures/bitz-sdd/ に一切変更がないことを直接確認",
+      "git diff eb3d870ee152a821a12e4f4e541594c08776e2c8..9a7aaf5055ea4a9818ee13c92141179e81471e2a -- .spec/requirements/REQ-009.md がフロントマターの tests 登録（tests/bitz-sdd/test_glossary.py、covers AC-01〜AC-06）のみで、受入条件（AC-01〜AC-06）の意味に変更がないことを直接確認",
+      ".spec/extensions/bitz-sdd/TASK-017/observations/verify-897d4c33dd1eda5dec2583613c3c3fc2018d13ef.json を直接読み込み、operation=verify・status=passed・exitCode=0・dirty=false を確認",
+      "uv run --offline fixtures/bitz-sdd/validate_fixtures.py を 9a7aaf5055ea4a9818ee13c92141179e81471e2a 上で直接再実行し、fixture 947 件・問題 0 件・終了コード 0 を確認",
+      "bitz check TASK-017 --format json（passed_with_warnings、dirty=false、終了コード 0）および bitz-sdd lint --format json（passed、診断 0 件、終了コード 0）を 9a7aaf5055ea4a9818ee13c92141179e81471e2a 上で直接再実行して確認"
     ]
   },
   "requiredEvidenceIds": [
@@ -37,43 +37,43 @@
       "evidenceId": "quality-plan",
       "source": ".spec/extensions/bitz-quality/TASK-017/plan.json",
       "sha256": "1ec1f0f67ef019c8f95595f68313e001912b8afd6666059dbe3d1f51b67c745a",
-      "subjectCommit": "eb3d870ee152a821a12e4f4e541594c08776e2c8"
+      "subjectCommit": "9a7aaf5055ea4a9818ee13c92141179e81471e2a"
     },
     {
       "evidenceId": "requirements",
       "source": ".spec/requirements/REQ-009.md",
-      "sha256": "c824a971958433bfa01bc100a4996d9c4bea10275a5efda5b897c14239c8f899",
-      "subjectCommit": "eb3d870ee152a821a12e4f4e541594c08776e2c8"
+      "sha256": "925d48e4055d12679363c8f7ea18809f4122c597cdece15a38854cf0f2350347",
+      "subjectCommit": "9a7aaf5055ea4a9818ee13c92141179e81471e2a"
     },
     {
       "evidenceId": "requirements",
       "source": "plugins/bitz-sdd/spec/12_glossary.md",
       "sha256": "c564e61f4f567d84f811346056de49481ab2bfeab84f80421d6d85776344c92d",
-      "subjectCommit": "eb3d870ee152a821a12e4f4e541594c08776e2c8"
+      "subjectCommit": "9a7aaf5055ea4a9818ee13c92141179e81471e2a"
     },
     {
       "evidenceId": "requirements",
       "source": "plugins/bitz-sdd/schemas/glossary.schema.json",
       "sha256": "769000ab84faefb19cd8af24d68114fca22a3ac69a7333e26d27729fda148751",
-      "subjectCommit": "eb3d870ee152a821a12e4f4e541594c08776e2c8"
+      "subjectCommit": "9a7aaf5055ea4a9818ee13c92141179e81471e2a"
     },
     {
       "evidenceId": "fixture-audit",
       "source": "fixtures/bitz-sdd/validate_fixtures.py",
       "sha256": "61b95e66313c450741cfb50d99944a3db73f3dcef3b98300dbdd7fe5b69bef88",
-      "subjectCommit": "eb3d870ee152a821a12e4f4e541594c08776e2c8"
+      "subjectCommit": "9a7aaf5055ea4a9818ee13c92141179e81471e2a"
     },
     {
       "evidenceId": "diff-review",
       "source": "fixtures/bitz-sdd/cases/GLOSSARY-FORBID-TERM-002/expected.json",
       "sha256": "4b388442717052e2a32b961421b32030e6ae67485d9d12f690827507156bd8b8",
-      "subjectCommit": "eb3d870ee152a821a12e4f4e541594c08776e2c8"
+      "subjectCommit": "9a7aaf5055ea4a9818ee13c92141179e81471e2a"
     },
     {
       "evidenceId": "diff-review",
       "source": "fixtures/bitz-sdd/cases/GLOSSARY-FORBID-TERM-002/work/.spec/requirements/REQ-003.md",
       "sha256": "15ee08f259604f225abad3408dc0b8220344a5b7f618aec12f5b12c877a57704",
-      "subjectCommit": "eb3d870ee152a821a12e4f4e541594c08776e2c8"
+      "subjectCommit": "9a7aaf5055ea4a9818ee13c92141179e81471e2a"
     }
   ],
   "missingEvidenceIds": [],
@@ -86,7 +86,7 @@
       "sha256": "1881163ffbe7bf50d726b01c4ca02ac6985b9b26fe83d2c194face7d04a19e3a",
       "subjectCommit": "51c637d3a5371b2c2c7c723f22de5e3403f65a25",
       "role": "historical",
-      "roleReason": "TASK-017 着手前（親コミット 51c637d3a5371b2c2c7c723f22de5e3403f65a25、dirty=true）に保存された interpret 用 context の一次結果。確定コミット eb3d870ee152a821a12e4f4e541594c08776e2c8 上での最新 check は直接再実行して通過（passed_with_warnings, exit 0, dirty=false）を確認済みだが、レビュー中は編集禁止のため未保存であり、実在ファイルである本件のみを historical として記録する",
+      "roleReason": "TASK-017 着手前（親コミット 51c637d3a5371b2c2c7c723f22de5e3403f65a25、dirty=true）に保存された interpret 用 context の一次結果",
       "argv": [
         "bitz",
         "context",
@@ -244,6 +244,98 @@
         "diagnostics": []
       },
       "stderr": ""
+    },
+    {
+      "operation": "verify",
+      "status": "passed",
+      "exitCode": 0,
+      "source": ".spec/extensions/bitz-sdd/TASK-017/observations/verify-897d4c33dd1eda5dec2583613c3c3fc2018d13ef.json",
+      "sha256": "3960f5dc637bbd5b1787886eb689eb7c22b5c5f1b69d536f21faf9dfa6fd9eb6",
+      "subjectCommit": "897d4c33dd1eda5dec2583613c3c3fc2018d13ef",
+      "role": "historical",
+      "roleReason": "bitz-sdd record verify により 897d4c33dd1eda5dec2583613c3c3fc2018d13ef で保存された TASK-017 の verify 一次結果（status=passed, exitCode=0, dirty=false）。最新コミット 9a7aaf5055ea4a9818ee13c92141179e81471e2a では fixtures/bitz-sdd/ に変更がなく、REQ-009.md の変更も tests 登録のみであることを確認済み",
+      "argv": [
+        "bitz",
+        "verify",
+        "TASK-017",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "verify",
+        "status": "passed",
+        "scope": "selected",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "targetResults": [
+          {
+            "target": "TASK-017",
+            "status": "passed",
+            "contextDigest": "sha256:53177ab6dc181e071bfd9fc11b9f5b892142d1561876eb23381ed92f1feb09ad",
+            "statements": [
+              "REQ-009:AC-01",
+              "REQ-009:AC-02",
+              "REQ-009:AC-03",
+              "REQ-009:AC-04",
+              "REQ-009:AC-05",
+              "REQ-009:AC-06"
+            ],
+            "bindingRefs": [
+              "root::bitz-sdd"
+            ],
+            "diagnostics": []
+          }
+        ],
+        "revision": {
+          "commit": "897d4c33dd1eda5dec2583613c3c3fc2018d13ef",
+          "dirty": false
+        },
+        "commands": [
+          {
+            "bindingId": "root::bitz-sdd",
+            "workspaceId": "root",
+            "name": "bitz-sdd",
+            "status": "passed",
+            "termination": "exit",
+            "cwd": "tests/bitz-sdd",
+            "argv": [
+              "uv",
+              "run",
+              "--project",
+              "../../plugins/bitz-sdd",
+              "python",
+              "-m",
+              "unittest",
+              "test_glossary.py"
+            ],
+            "tests": [
+              "tests/bitz-sdd/test_glossary.py"
+            ],
+            "covers": [
+              "REQ-009:AC-01",
+              "REQ-009:AC-02",
+              "REQ-009:AC-03",
+              "REQ-009:AC-04",
+              "REQ-009:AC-05",
+              "REQ-009:AC-06"
+            ],
+            "exitCode": 0,
+            "timeoutSeconds": 300,
+            "stdoutExcerpt": "",
+            "stderrExcerpt": ".........\n----------------------------------------------------------------------\nRan 9 tests in [REDACTED].078s\n\nOK\n",
+            "stdoutTruncated": false,
+            "stderrTruncated": false,
+            "durationMs": 1217
+          }
+        ],
+        "durationMs": 1400,
+        "diagnostics": []
+      },
+      "stderr": ""
     }
   ],
   "findings": [
@@ -251,14 +343,14 @@
       "severity": "major",
       "location": "fixtures/bitz-sdd/cases/GLOSSARY-FORBID-TERM-002/work/.spec/requirements/REQ-003.md:9",
       "impact": "前コミット d9d8ca62fbea32554f743a5fac6c6579a5217a75 では現行文書 REQ-003.md の本文 H1 に禁止語 OldTerm が含まれ、expected.json（diagnostics=[]）と 12_glossary.md §6.2 が矛盾していた。",
-      "evidence": "eb3d870ee152a821a12e4f4e541594c08776e2c8 にて title と H1 を「後継要件」へ改め、禁止語 OldTerm をフロントマター x-memo のみへ移したことを確認。使い捨て検証でも bitz check --full および現行 bitz-sdd lint がともに passed（診断 0 件）となることを確認し解消済み。",
+      "evidence": "eb3d870ee152a821a12e4f4e541594c08776e2c8 にて title と H1 を「後継要件」へ改め、禁止語 OldTerm をフロントマター x-memo のみへ移したことを確認。9a7aaf5055ea4a9818ee13c92141179e81471e2a 時点でも fixtures/bitz-sdd/ に変更はなく解消済みを維持している。",
       "resolved": true
     },
     {
       "severity": "info",
       "location": ".spec/journal/TASK-017.md:1-7",
       "impact": "TASK-017.md の changes 配列に .spec/journal/ は含まれていないが、経過記録（JOURNAL）として .spec/journal/TASK-017.md が追加されている。他 TASK（TASK-016 等）でも JOURNAL は changes に列挙せず運用する慣例があるため重大な境界違反ではないが、機械照合上の事実として記録する。",
-      "evidence": "51c637d3a5371b2c2c7c723f22de5e3403f65a25..eb3d870ee152a821a12e4f4e541594c08776e2c8 の差分 932 件中、TASK-017.md の changes 外は .spec/journal/TASK-017.md の 1 件のみ。",
+      "evidence": "TASK-017 成果物において TASK-017.md の changes 外にあるのは .spec/journal/TASK-017.md の 1 件のみ。",
       "resolved": false
     }
   ],
@@ -266,7 +358,7 @@
   "notRerun": [
     {
       "check": "bitz-sdd 受入れ fixture の実行（uv run fixtures/bitz-sdd/run_fixtures.py --jobs 6）",
-      "reason": "TASK-017 は実装前の受入れ fixture 作成であり、用語集検査の実装は後続の TASK-018 で行うため未実行（plan.json の fixture-run-deferred と一致）",
+      "reason": "TASK-017 の品質計画（plan.json）において受入れ fixture の実 CLI 実行は後続の TASK-018（fixture-run-deferred）で検証する計画であり、本タスクの必須証拠の対象外",
       "evidenceIds": [
         "fixture-run-deferred"
       ],
