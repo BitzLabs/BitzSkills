@@ -2,7 +2,7 @@
 name: sdd-plan
 description: BitzのREQ／TECH草案、受入条件、TASK案とSDD計画を作る。実装前の仕様レビューで矛盾・抜け・検証可能性も確認する。承認の代行や無許可の意味変更は止める。Core検査だけ、実装、実装後の独立品質レビューには使わない。
 metadata:
-  version: 0.1.7
+  version: 0.1.8
   updated: 2026-12-15
 ---
 
@@ -54,6 +54,8 @@ Core不在、引数不正、結果不明、failed／blocked／error、不完全�
 小さな保守には不要な新規REQ／TECHを作らない。不具合に合わせて期待動作を書き換えない。
 EARS-AIには主体、条件、強度、観測可能な応答・制約を書く。未合意の数値を確定値にしない。
 TASKは規範文をrelations.addresses、前提をrelations.requires、境界をchangesへ記す。
+後のTASKの作業中に前のTASKの範囲（規範、スキーマなど）を直す見込みがあれば、後のTASKのchangesにもその範囲を含める。
+TASKやPLANの文書の手入れはどのTASKの境界にも入らないので、作業と別のコミットにする（境界は弱めない）。
 draft要求、未完了の先行TASK、不明な境界を実装着手可能として渡さない。
 
 既存テストは本文のassertが実際に検査する条件を読み、契約の各条件に対応付ける。
