@@ -1,7 +1,7 @@
 ---
 id: TASK-018
 title: "bitz-sdd lint へ用語集検査を実装し、単体試験と fixture を通す"
-status: open
+status: done
 relations: {"addresses": ["REQ-009:AC-01", "REQ-009:AC-02", "REQ-009:AC-03", "REQ-009:AC-04", "REQ-009:AC-05", "REQ-009:AC-06"], "requires": ["TASK-017"]}
 changes: ["plugins/bitz-sdd/src/", "plugins/bitz-sdd/spec/", "plugins/bitz-sdd/schemas/", "plugins/bitz-sdd/pyproject.toml", "plugins/bitz-sdd/plugin.json", "plugins/bitz-sdd/core-compatibility.json", "plugins/bitz-sdd/uv.lock", "plugins/bitz-sdd/README.md", "tests/bitz-sdd/", ".spec/requirements/REQ-009.md", ".spec/extensions/bitz-sdd/TASK-018/", ".spec/extensions/bitz-quality/TASK-018/"]
 x-plan: PLAN-005
