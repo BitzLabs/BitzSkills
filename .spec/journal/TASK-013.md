@@ -12,3 +12,10 @@
 - 行ったこと: Antigravity で claude/sharp-cerf-h2tcht の環境（bitz 1.1.0、bitz-sdd 0.12.0、非浅いクローン）とスキル認識を確認した。7つのスキル（bitz-core、sdd-plan、sdd-implement、sdd-track、sdd-converge、quality-plan、quality-review）すべてが .agents/skills/ から認識された
 - 止まった理由: P2 の manual 条件の残り（Claude Code・Codex での認識、.venv/probe-* での読み込み確認、配置と案内の独立の検分）が未完了
 - 再開の条件: P2 の残りの確認を終え、plan pass PLAN-003 P2 で下見し利用者の判断で --by を付けて通過を記録すること
+
+## 2026-12-20T22:21:08+09:00
+- 状態: 停止
+- 行ったこと: WSL で P2 の2件を確認した。Claude Code 2.1.346（--setting-sources project の初期化応答）、Codex CLI 0.177.4（app-server の skills/list）、Antigravity 1.5.26（agy acp の available_commands_update）で、リポジトリ直下、.venv/probe-* 直下、その中で git init した slot-1/workspace の一覧を比較した。
+- 検証と結果: 3つとも順に7件、7件、親のスキル0件。Codex は .agents/skills の7件が各1件。モデルによる実行は試していない。指定の2行で bitz 1.1.0 と bitz-sdd 0.12.0 を導入し、同梱の品質スキーマ3件は各配置先と一致。test_repo_skills.py は7件成功。225d18559 で P2 の下見は ready（自動5件 passed）。
+- 止まった理由: 通常の子ディレクトリでは親のスキルが見える。P2 の通過は未記録。
+- 再開の条件: 提案48 §6 に従い評価と実操作の試行をリポジトリ外に限る規則を AGENTS.md に反映し、TASK-012 の検証と品質記録、独立の検分を確認する。再度下見し、利用者の判断で P2 の通過を記録する。
