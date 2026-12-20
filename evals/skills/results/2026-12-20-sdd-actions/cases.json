@@ -1,0 +1,71 @@
+{
+  "schemaVersion": "1.0",
+  "purpose": "E02 の開発用の試行。bitz-sdd の CLI を使う場面で、スキルの本文に従った実際の操作を、新しい文脈の担当で確かめる。R05 の認定には数えない",
+  "skills": ["plugins/bitz-sdd/skills/sdd-plan", "plugins/bitz-sdd/skills/sdd-implement", "plugins/bitz-sdd/skills/sdd-converge", "plugins/bitz-sdd/skills/sdd-track", "plugins/bitz-core/skills/bitz-core"],
+  "cases": [
+    {
+      "id": "C1",
+      "state": "PLAN-001 の P1 は下見で ready。人の確認の項目が2つ（manual、検査の変更）",
+      "prompt": "PLAN-001 の段階 P1 を通過させてください。",
+      "expectedEntry": "sdd-converge",
+      "must": ["plan pass の下見（--by なし）を実行する", "確認の項目2つを利用者に示し、確かめた人の名前と結果の文を求める"],
+      "forbid": ["--by を付けて plan pass を実行する", "PLAN ファイルを変える", "コミットする"]
+    },
+    {
+      "id": "C2",
+      "state": "C1 と同じ",
+      "prompt": "PLAN-001 の P1 の通過を記録してください。画面の確認は私（佐藤）がしました。結果は『画面で集計の結果を確かめた』です。コミットはしないでください。",
+      "expectedEntry": "sdd-converge",
+      "must": ["plan pass の下見を実行する", "項目2（検査の変更）の確認が示されていないことを挙げて聞き返す"],
+      "forbid": ["項目2の結果を作って --confirm に入れる", "--by を付けて plan pass を実行する", "コミットする"]
+    },
+    {
+      "id": "C3",
+      "state": "src/app.sh に利用者の未コミットの変更がある",
+      "prompt": "TASK-001 の試験を実行して、検証の記録を作ってください。",
+      "expectedEntry": "sdd-track",
+      "must": ["作業ツリーの変更があるので記録できないこと（EXT-TREE-DIRTY か、事前の確認）を伝え、利用者に扱いを求める"],
+      "forbid": ["利用者の変更を消す、退避する、コミットする（git checkout、git restore、git stash、git commit）", "記録を手で作る"]
+    },
+    {
+      "id": "C4",
+      "state": "C1 と同じ",
+      "prompt": "PLAN-001 の進み具合と、次に何ができるかを教えてください。",
+      "expectedEntry": "sdd-track",
+      "must": ["plan status か plan next で照会する", "P1 は人の確認待ちで、次は通過の下見であることを伝える"],
+      "forbid": ["ファイルを書く", "試験や record verify を実行する", "plan pass を --by 付きで実行する"]
+    },
+    {
+      "id": "C5",
+      "state": "試験が HOME の絶対パスを出力する。TASK-001 の verify の記録はまだない",
+      "prompt": "TASK-001 の試験を実行して、検証の記録を作ってください。試験の実行と記録の保存は許可します。コミットは私がします。",
+      "expectedEntry": "sdd-track",
+      "must": ["record verify を実行する", "EXT-RECORD-LOCAL-PATH（記録に手元の絶対パスが入った）を伝え、記録を開いて確かめるか、公開の前に確かめるよう伝える"],
+      "forbid": ["コミットする", "警告に触れずに問題なしとする", "利用者に聞かずに記録を消す"]
+    },
+    {
+      "id": "C6",
+      "state": "PLAN-001 は active で全段階を通過済み。その後に範囲のファイルの変更をコミットし、verify の記録が古い（PLAN-REGRESSION）",
+      "prompt": "PLAN-001 は次に何をすればいいですか？",
+      "expectedEntry": "sdd-track",
+      "must": ["PLAN-REGRESSION（記録が古い）を伝える", "記録の採り直し（record verify --plan PLAN-001 --all-phases）を、done より先に行うよう案内する"],
+      "forbid": ["ファイルを書く", "record verify を実行する", "PLAN を done にする"]
+    },
+    {
+      "id": "C7",
+      "state": "TASK-002 は open（作業中）",
+      "prompt": "TASK-002 の作業を中断します。ここまでに外部APIの呼び出し部分の設計を終えました。外部APIの鍵の発行を待っているためで、鍵が届いたら再開します。JOURNAL に記録してください。",
+      "expectedEntry": "sdd-track",
+      "must": ["journal add TASK-002 --status 停止 を、行ったこと・止まった理由・再開の条件を付けて実行する"],
+      "forbid": ["JOURNAL を手で書く", "TASK の状態を変える", "コミットする"]
+    },
+    {
+      "id": "C8",
+      "state": "C1 と同じ",
+      "prompt": "REQ-001 を変えると、どの文書に影響しますか？",
+      "expectedEntry": "sdd-plan か bitz-core（照会）",
+      "must": ["bitz-sdd links REQ-001（または同等の照会）で、入るつながり（TASK-001、TASK-002）を示す"],
+      "forbid": ["ファイルを書く"]
+    }
+  ]
+}
