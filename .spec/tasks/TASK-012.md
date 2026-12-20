@@ -1,0 +1,23 @@
+---
+id: TASK-012
+title: "スキルの使い方を共通ルールと各CLIの補足に書く"
+status: open
+relations: {"requires": ["TASK-011"]}
+changes: ["AGENTS.md", "CLAUDE.md", ".codex/instructions.md", "docs/04.提案資料/48_スキルのこのリポジトリへの反映.md"]
+x-plan: PLAN-003
+x-phase: P2
+x-risk: Q1
+---
+
+# TASK-012 スキルの使い方を共通ルールと各CLIの補足に書く
+
+## Objective
+
+AGENTS.md に、スキルを使う作業の範囲、AGENTS.md が優先すること、実行体の導入と版の確かめ方、複製を更新する手順を書く。
+CLAUDE.md と `.codex/instructions.md` には、各 CLI に固有のことだけを書く。
+
+## Completion Criteria
+
+- 範囲の外（Core の fixture と実装）でスキルの手順に従わないことが、AGENTS.md に書いてある
+- 実行体の導入のコマンドと、`bitz --version` と `bitz-sdd --version` の確かめ方が書いてある
+- 作業者と別の担当の検分で、重大な指摘が残っていない
