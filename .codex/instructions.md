@@ -18,7 +18,7 @@
 ## スキル
 
 - `.codex/skills`は`.agents/skills`へのシンボリックリンクである。使う範囲と優先順位は AGENTS.md の「スキルの利用」に従う
-- Codex がリンクをたどってスキルを認識するか、`.agents/skills`も読んで同じスキルが2重に見えるかは、まだ確かめていない（PLAN-003 の P2）
+- PLAN-003 の P2 では、WSL 上の Codex CLI 0.177.4 の `skills/list` に、7つのスキルがそれぞれ1件、`.agents/skills/` のパスで現れた。
 - `fixture-author`と`implementer`への委譲の指示には、スキルを使わないことを書く
 
 ## 委譲と検収
