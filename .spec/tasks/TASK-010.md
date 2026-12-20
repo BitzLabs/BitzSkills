@@ -1,7 +1,7 @@
 ---
 id: TASK-010
 title: "スキルの反映の方針を提案資料に書く"
-status: open
+status: done
 changes: [".spec/requirements/REQ-006.md", "docs/04.提案資料/48_スキルのこのリポジトリへの反映.md", "docs/04.提案資料/README.md"]
 x-plan: PLAN-003
 x-phase: P1
