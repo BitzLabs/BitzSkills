@@ -3,11 +3,11 @@
   "kind": "quality-review",
   "advisory": true,
   "decision": "ready_with_conditions",
-  "subjectCommit": "0447eb0c52a2927ec8b49bb297fecb774b6ab61a",
+  "subjectCommit": "b4ff289ac1ba10e22c34534b19cd639c60afc76a",
   "riskBand": "Q2",
   "riskAssessment": {
     "minimumBand": "Q2",
-    "rationale": "変更は文書だけで可逆だが、AGENTS.md は Claude Code・Codex・Antigravity のすべてのセッションと担当が読む共通ルールで、誤りはすべての作業の手順に及ぶので運用の観点が Q2。差分を直接読み、ガードレールを緩める記述、道具の許可の変更、秘密、不可逆な操作、取得元の追加はなく、Q3 の根拠は見つからなかった。導入の2行は公開版 v1.1.0 と固定したコミットだけを指す。TASK-012 の x-risk と計画の帯も Q2 で、下げていない"
+    "rationale": "変更は文書だけで可逆だが、AGENTS.md は Claude Code・Codex・Antigravity のすべてのセッションと担当が読む共通ルールで、誤りはすべての作業の手順に及ぶので運用の観点が Q2。是正の差分（e6bcdd33）も直接読み、ガードレールを緩める記述、道具の許可の変更、秘密、不可逆な操作、取得元の追加はなく、Q3 の根拠は見つからなかった。TASK-012 の x-risk と計画の帯も Q2 で、下げていない"
   },
   "qualityPlanPresent": true,
   "independence": {
@@ -18,16 +18,14 @@
     "implementationPrivateHistoryInherited": false,
     "leadingConclusionProvided": false,
     "directChecks": [
-      "新しい文脈で開始し、作業者（司令塔）の非公開の経過と結論を受け取っていない。依頼には対象のコミット、要求、計画、方針の節、証拠のパス、確かめる観点だけがあり、合格の結論は含まれていなかった。コミットのメッセージ、計画の rationale、提案48 の進捗の行にある作業者の主張は非信頼のデータとして読み、前提にせず一次資料と再実行で確かめた",
-      "開始時に作業ツリーが clean で HEAD が 0447eb0c52a2927ec8b49bb297fecb774b6ab61a であることを git status --porcelain と git rev-parse HEAD で確かめた",
-      "git show で 75d4807b と 6e8e221c の差分を読み、AGENTS.md の「スキルの利用（試行中）」（179〜224 行目）を提案48 §4・§6・§7・§8 と1項目ずつ照合した。範囲の外の4つ、AGENTS.md の優先、fixture-author と implementer がスキルを使わないこと、sdd-implement の使い方、利用者が決めること、実行体の導入をエージェントがしないこと、暫定の規則と例外が一致した。欠落と曖昧さは軽微の指摘1・4",
-      "AGENTS.md の既存の規則（ガードレール、委譲の順序、検証義務、使い捨ての検証）を読み、新しい節がそれらを緩めないことを確かめた。.agents/plugins/bitz-subagents/agents/*.md と agents/*.md が最初に AGENTS.md を読ませることも確かめた",
-      "導入の2行（AGENTS.md 211〜212 行目）が .agents/skills-pin.json の commit de3b4b35a6766a5f2680ee70bf2bd2fa309df85b と core.version 1.1.0 を指すことを読み、v1.1.0 と de3b4b35 の pyproject.toml の版を git show で確かめた。plugins/bitz-core/.venv/bin/bitz --version は bitz 1.1.0、plugins/bitz-sdd/.venv/bin/bitz-sdd --version は bitz-sdd 0.12.0（どちらも終了コード0）。手元の実行体のソースが固定した版と同じことを git diff --stat で確かめた",
-      "bitz のない PATH で bitz-sdd lint は EXT-CORE-UNAVAILABLE（終了コード3）、bitz-sdd --version は終了コード0 だった",
-      "tests/skills で test_repo_skills.py を再実行し7件 OK（終了コード0）。bitz verify TASK-012 は passed（終了コード0）で、contextDigest が verify の記録と同じ。bitz check TASK-012 と bitz context TASK-012 --purpose interpret は passed、診断0件",
-      "使い捨ての detached worktree .worktrees/probe-review-task012 で、TASK-012 の4つのコミットごとに bitz check TASK-012 --base <c>^ を実行し4件とも passed。範囲全体を基準にした失敗（SPEC-TASK-BOUNDARY-001 4件）は TASK-011 のコミットのパスだけによることを確かめた",
-      "同じ worktree で AGENTS.md の導入の行を8通りに書き換えて AC-04 の試験を実行し、版の違い（M1・M2・M3・M6）は検出、別のリポジトリ・注釈の中のコミット・行の継続（M4・M7・M8）は見落とすことを確かめた。worktree は clean を確かめてから git worktree remove で解除した",
-      "verify の記録を 08_plan_status.md §3.1 の条件と照合し、ae9be213 からの変更が .spec/extensions/ の下だけで古くならないことを確かめた。bitz-sdd plan status PLAN-003 で P2 の verify が passed であることを確かめた"
+      "作業者（司令塔）と別の文脈で検分した。前回の検分（0447eb0c）の自分の記録は読んだが、作業者の非公開の経過は受け取っていない。依頼文にあった是正の内容の説明は非信頼のデータとして扱い、git diff 329c2122..b4ff289a の差分と1項目ずつ照合した。合格の結論は依頼文に含まれていなかった",
+      "開始時に作業ツリーが clean で HEAD が b4ff289ac1ba10e22c34534b19cd639c60afc76a であることを git status --porcelain と git rev-parse HEAD で確かめた。329c2122 でコミットされた前回の記録のハッシュが、前回私が測った値と同じであることを確かめた",
+      "AGENTS.md の 191・201〜205・219〜220・225〜229 行目と CLAUDE.md の 18〜19・28〜30 行目を読み、前回の軽微1・2・4と情報5〜7が解消したことを確かめた。提案48 §4（86〜92 行目）・§6（116〜122 行目）・§7（126〜134 行目）と照合し一致した",
+      "新しい行が既存の委譲の順序、ガードレール、検証義務、使い捨ての検証と矛盾せず、それらを緩めないことを確かめた。.claude/settings.json は変わっていない",
+      "TASK-012 の差分の境界を bitz check TASK-012 --base 0447eb0c で確かめ、passed（診断0件）。コミットごとの変更パスも TASK-012 の changes の中にあった",
+      "tests/skills で test_repo_skills.py を再実行し7件 OK（終了コード0）。install_line_violations に今の AGENTS.md を渡すと違反0件、メモリの上で bitz-sdd のコミットと Core の版を変えた文ではそれぞれ1件。導入の行は 214〜215 行目の2行だけ",
+      "bitz verify TASK-012 は passed（終了コード0）で、contextDigest が新しい verify の記録（e6bcdd33）と同じ。bitz check TASK-012 と bitz context TASK-012 --purpose interpret は passed、診断0件",
+      "新しい verify の記録を 08_plan_status.md §3.1 の条件と照合し、e6bcdd33 からの変更が .spec/extensions/ の下だけで古くならないことを確かめた"
     ]
   },
   "requiredEvidenceIds": [
@@ -41,25 +39,25 @@
       "evidenceId": "requirements",
       "source": ".spec/requirements/REQ-006.md",
       "sha256": "5c7ff367f0a6e854b99a1c3e7edcf0567a926fbaa221008be85312fa95c39bd4",
-      "subjectCommit": "0447eb0c52a2927ec8b49bb297fecb774b6ab61a"
+      "subjectCommit": "b4ff289ac1ba10e22c34534b19cd639c60afc76a"
     },
     {
       "evidenceId": "verify-record",
-      "source": ".spec/extensions/bitz-sdd/TASK-012/observations/verify-ae9be21311cef6d5fa14916d679e4f4157084145.json",
-      "sha256": "a7b53a0e3719cd99730bbdc9601c9b94b15494ff8217a45edfd79284998521e3",
-      "subjectCommit": "0447eb0c52a2927ec8b49bb297fecb774b6ab61a"
+      "source": ".spec/extensions/bitz-sdd/TASK-012/observations/verify-e6bcdd33cbbe06d2402b89e23ac72fce7f81aeb7.json",
+      "sha256": "6c3eef5a912573b4c2be309edffd9282f75771d5d8259b12cf7bcbdda128d43e",
+      "subjectCommit": "b4ff289ac1ba10e22c34534b19cd639c60afc76a"
     },
     {
       "evidenceId": "diff-review",
       "source": ".spec/extensions/bitz-quality/TASK-012/diff-review.md",
-      "sha256": "560c98b7b12323b0dd4090ea486ff0d995dbedace3b097c1851fdecc17bf4c26",
-      "subjectCommit": "0447eb0c52a2927ec8b49bb297fecb774b6ab61a"
+      "sha256": "c152a92b9573e0a9ea94f7d411c87822fa5007e106579f1cb6c27b3cf600d4af",
+      "subjectCommit": "b4ff289ac1ba10e22c34534b19cd639c60afc76a"
     },
     {
       "evidenceId": "quality-plan",
       "source": ".spec/extensions/bitz-quality/TASK-012/plan.json",
       "sha256": "2300685a3dd2915e9c4542f95bbb307ddf896aef81c8c82757d47a404dfa49d7",
-      "subjectCommit": "0447eb0c52a2927ec8b49bb297fecb774b6ab61a"
+      "subjectCommit": "b4ff289ac1ba10e22c34534b19cd639c60afc76a"
     }
   ],
   "missingEvidenceIds": [],
@@ -69,10 +67,10 @@
       "status": "passed",
       "exitCode": 0,
       "source": "stdout",
-      "sha256": "b8ae4a4fa6318367c596c45d2272e2cd1f6ec2e6b74a322a9a2a926630aca7f7",
-      "subjectCommit": "0447eb0c52a2927ec8b49bb297fecb774b6ab61a",
+      "sha256": "4965f754ef1e5632cb462e512185479145ab74f7e5b78480ba20d78bf4852e63",
+      "subjectCommit": "b4ff289ac1ba10e22c34534b19cd639c60afc76a",
       "role": "current_gate",
-      "roleReason": "検分の時に 0447eb0c の所有ワークスペースで採り直した interpret の context。resolution.complete は true、診断0件",
+      "roleReason": "是正の再検分の時に b4ff289a の所有ワークスペースで採り直した interpret の context。resolution.complete は true、診断0件",
       "argv": [
         "bitz",
         "context",
@@ -97,7 +95,7 @@
         ],
         "contextDigest": "sha256:983556c80d6639adc0abb86577a992e49f941f64df510935e4a359ce3fc04875",
         "revision": {
-          "commit": "0447eb0c52a2927ec8b49bb297fecb774b6ab61a",
+          "commit": "b4ff289ac1ba10e22c34534b19cd639c60afc76a",
           "dirty": false
         },
         "resolution": {
@@ -281,7 +279,7 @@
           },
           "adjacent": []
         },
-        "durationMs": 234,
+        "durationMs": 211,
         "diagnostics": []
       },
       "stderr": ""
@@ -291,10 +289,10 @@
       "status": "passed",
       "exitCode": 0,
       "source": "stdout",
-      "sha256": "f79dbb2328053faca9539991b1ca16898e209c020dcf02b25177464aa88998ca",
-      "subjectCommit": "0447eb0c52a2927ec8b49bb297fecb774b6ab61a",
+      "sha256": "409ae31540ebadc06f99941e0d2e91250e8d4c5b6e74895d2f4668482dec0b4c",
+      "subjectCommit": "b4ff289ac1ba10e22c34534b19cd639c60afc76a",
       "role": "current_gate",
-      "roleReason": "検分の時に 0447eb0c で採った check。clean な作業ツリーで診断0件。コミットごとの境界は使い捨ての worktree で別に確かめた（directChecks）",
+      "roleReason": "是正の再検分の時に b4ff289a で採った check。clean な作業ツリーで診断0件。0447eb0c からの差分の境界は --base 0447eb0c で別に確かめた（directChecks）",
       "argv": [
         "bitz",
         "check",
@@ -313,13 +311,13 @@
           "path": "."
         },
         "revision": {
-          "base": "0447eb0c52a2927ec8b49bb297fecb774b6ab61a",
-          "commit": "0447eb0c52a2927ec8b49bb297fecb774b6ab61a",
+          "base": "b4ff289ac1ba10e22c34534b19cd639c60afc76a",
+          "commit": "b4ff289ac1ba10e22c34534b19cd639c60afc76a",
           "dirty": false
         },
         "checkedDocumentCount": 5,
         "checkedStatementCount": 4,
-        "durationMs": 569,
+        "durationMs": 632,
         "diagnostics": []
       },
       "stderr": ""
@@ -329,10 +327,10 @@
       "status": "passed",
       "exitCode": 0,
       "source": "stdout",
-      "sha256": "f231ecca3f795c669fd352cddf40ee1216fab1a03eba18d5332a045f2ac240e2",
-      "subjectCommit": "0447eb0c52a2927ec8b49bb297fecb774b6ab61a",
+      "sha256": "5582e379dd45c04f573947f408a7110c324ee4d0eca6cbc9cb3ed13050c95074",
+      "subjectCommit": "b4ff289ac1ba10e22c34534b19cd639c60afc76a",
       "role": "current_gate",
-      "roleReason": "検分の時に 0447eb0c で再実行した verify。記録（ae9be213）と同じ contextDigest と規範文 REQ-006:AC-04 で、コマンド skills は終了コード0",
+      "roleReason": "是正の再検分の時に b4ff289a で再実行した verify。新しい記録（e6bcdd33）と同じ contextDigest と規範文 REQ-006:AC-04 で、コマンド skills は終了コード0",
       "argv": [
         "bitz",
         "verify",
@@ -365,7 +363,7 @@
           }
         ],
         "revision": {
-          "commit": "0447eb0c52a2927ec8b49bb297fecb774b6ab61a",
+          "commit": "b4ff289ac1ba10e22c34534b19cd639c60afc76a",
           "dirty": false
         },
         "commands": [
@@ -395,13 +393,13 @@
             "exitCode": 0,
             "timeoutSeconds": 300,
             "stdoutExcerpt": "",
-            "stderrExcerpt": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n.......\n----------------------------------------------------------------------\nRan 7 tests in 0.123s\n\nOK\n",
+            "stderrExcerpt": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n.......\n----------------------------------------------------------------------\nRan 7 tests in 0.124s\n\nOK\n",
             "stdoutTruncated": false,
             "stderrTruncated": false,
-            "durationMs": 267
+            "durationMs": 266
           }
         ],
-        "durationMs": 488,
+        "durationMs": 481,
         "diagnostics": []
       },
       "stderr": ""
@@ -410,70 +408,84 @@
   "findings": [
     {
       "severity": "minor",
-      "location": "AGENTS.md:222-224",
-      "impact": "暫定の規則の終わりを「確かめるまで」と確認の出来事に結んでいるので、確認の結果が「読む」でも、本節を改める前に字句の上では禁止が切れる。AGENTS.md だけを読むセッションには、提案48 §6 の「読む場合は外に限る規則を書く」が見えない",
-      "evidence": "本文の読み取りと提案48 §6（116〜122 行目）との照合。PLAN-003 の P2 の manual の条件（読み込む場合は規則で防ぐことを確かめた）で補われる。案: 「P2 の結果を受けて本節を改めるまで」とする",
-      "resolved": false
+      "location": "AGENTS.md:225-229",
+      "impact": "前回の軽微1。暫定の規則の終わりが確認の出来事に結ばれ、本節を改める前に字句の上で禁止が切れる恐れがあった",
+      "evidence": "e6bcdd33 で「その結果を受けて本節を改めるまで」とし、読むと分かった場合に外に限る規則へ改めることを加えた。提案48 §6 と一致することを確かめた",
+      "resolved": true
     },
     {
       "severity": "minor",
-      "location": "CLAUDE.md:21-22",
-      "impact": "deny の Bash(git add .:*) を避けるために「. で始まらないパスを先に並べる」とだけ書き、git add AGENTS.md . のような広い指定も通ることに触れない。規則の目的を読み手が外す恐れがある。節も「スキル」で、Git の許可設定の節と離れている",
-      "evidence": "本文と .claude/settings.json 56 行目の読み取り。設定は変えておらず、ガードレールを緩めてはいない。AGENTS.md の「git add -A と広いパス指定を使わない」に従い、個別のファイルを並べる場合に限ると書くのが適切",
-      "resolved": false
+      "location": "CLAUDE.md:28-30",
+      "impact": "前回の軽微2。git add の並べ方の注意が、広い指定も通ることに触れず、節も離れていた",
+      "evidence": "e6bcdd33 で「Git 操作の許可設定」の節へ移し、個別の指定に限ること、広い指定は AGENTS.md のとおり使わないこと、試していない推測であることを書いた。設定は変わっていない",
+      "resolved": true
     },
     {
       "severity": "minor",
       "location": "tests/skills/test_repo_skills.py:127-138",
-      "impact": "install_line_violations は uv tool install と bitzskills を同じ行に含む行だけを見て、コミットは行のどこかにあれば合格とする。別のリポジトリを指す行、注釈にコミットを置いた行、行の継続で分けた行の版の違いを見落とし、将来の書き換えで AC-04 の違反に気付けない恐れがある",
-      "evidence": "使い捨ての worktree での変異 M4・M7・M8 で試験が OK（終了コード0）。M1・M2・M3・M6 は検出（終了コード1）。今の AGENTS.md の2行は正しい。計画の checksCondition の範囲の内側",
+      "impact": "前回の軽微3。AC-04 の検査は、別のリポジトリを指す行、注釈にコミットを置いた行、行の継続で分けた行の版の違いを見落とし、将来の書き換えで AC-04 の違反に気付けない恐れがある",
+      "evidence": "試験は変わっていない（前回の変異 M4・M7・M8 で OK）。今の AGENTS.md の2行は正しい。提案48 §7（132〜134 行目）に、次の複製の更新の TASK で直すと記録した。判断は司令塔による",
       "resolved": false
     },
     {
       "severity": "minor",
-      "location": "AGENTS.md:189-191, AGENTS.md:200-204",
-      "impact": "提案48 §4 の、sdd-plan を草案と検分の手順として使うこと、独立の検分は reviewer が行い quality-review に別の実行と書くこと、機械では制限できない行動の原則であることを書いていない。§7 の、導入のコマンドを同じ版へ改めることと更新したコミットを提案48 に記録することも書いていない。202 行目の「上の順序」は直前の4つの並びとも読める",
-      "evidence": "提案48 §4（86〜92 行目）・§7（126〜129 行目）との照合。TASK-012 の Completion Criteria の各項目は満たし、どれも提案48 を参照すれば分かる",
-      "resolved": false
+      "location": "AGENTS.md:191, AGENTS.md:201-205",
+      "impact": "前回の軽微4。提案48 §4・§7 の項目の欠落と「上の順序」の曖昧さ",
+      "evidence": "e6bcdd33 で役割の分担、行動の原則であること、導入のコマンドの更新と提案48 への記録、「「サブエージェントへの委譲」の節の順序」を書いた。提案48 §4・§7 と一致することを確かめた",
+      "resolved": true
     },
     {
       "severity": "info",
-      "location": "AGENTS.md:216-218",
-      "impact": "bitz がないと止まるのは Core を呼ぶコマンドで、bitz-sdd --version は止まらない。浅いクローンで試験が失敗するのは固定したコミットが深さの外にある場合である。利用者の行動は誤らせない",
-      "evidence": "bitz のない PATH で bitz-sdd --version は終了コード0、bitz-sdd lint は終了コード3（EXT-CORE-UNAVAILABLE）。浅いクローンの挙動は de3b4b35 の 10_plan_pass.md 44 行目と test_repo_skills.py 51〜71 行目の読み取り（実行していない）",
-      "resolved": false
+      "location": "AGENTS.md:219-220",
+      "impact": "前回の情報5。EXT-CORE-UNAVAILABLE と浅いクローンでの失敗の条件が広く書かれていた",
+      "evidence": "e6bcdd33 で Core を呼ぶコマンドに限ること、固定したコミットが履歴の外にある場合に限ることを書いた。前回の実測と合う",
+      "resolved": true
     },
     {
       "severity": "info",
-      "location": "AGENTS.md:224",
-      "impact": "例外は本節の規則からの例外でガードレールからの例外ではないが、そう書いていない。CLI の起動はホームディレクトリへの記録や資格情報の利用を伴いうる（推測。確かめていない）",
-      "evidence": "本文の読み取り。PLAN-003 の進め方は「3つの CLI での認識は、利用者の手元で確かめる」としている",
-      "resolved": false
+      "location": "AGENTS.md:228-229",
+      "impact": "前回の情報6。例外がガードレールの例外でないことが書かれていなかった",
+      "evidence": "e6bcdd33 で「ガードレールの例外ではない」「確認は利用者が手元の CLI で行う（PLAN-003）」を加えた",
+      "resolved": true
     },
     {
       "severity": "info",
       "location": "CLAUDE.md:18-19",
-      "impact": "クラウドのセッションでの1回の観察を現在形で書いている。手元の Claude Code の CLI では確かめていない",
-      "evidence": "日付と場所は書いてあり、提案48 §10 の行と一致する。検分の担当は観察を再現できない（サブエージェントの文脈にスキルの一覧がない）。P2 の manual の条件で確かめる項目",
+      "impact": "前回の情報7。1回の観察を現在形で書いていた",
+      "evidence": "e6bcdd33 で1回の観察として過去形にし、ほかの環境では確かめていないと書いた",
+      "resolved": true
+    },
+    {
+      "severity": "info",
+      "location": "CLAUDE.md:30",
+      "impact": "「先頭が.でなければ拒否されずに通る」も規則の書き方から推した内容だが、括弧の「試していない」は29行目に付いている。読み手の行動（広い指定を使わない）は変わらない",
+      "evidence": "本文の読み取り。拒否されるはずの操作の試行はしていない",
+      "resolved": false
+    },
+    {
+      "severity": "info",
+      "location": "docs/04.提案資料/48_スキルのこのリポジトリへの反映.md:132-134",
+      "impact": "軽微3の先送りの判断は司令塔によるもので、利用者の決定ではない",
+      "evidence": "提案48 §7 の本文に「司令塔が次の更新に回すと決めた」とある。TASK-011 の軽微の指摘の先送りは利用者の決定だった（同 130〜131 行目）",
       "resolved": false
     }
   ],
   "conditions": [
     {
-      "action": "Claude Code、Codex、Antigravity のそれぞれで7つのスキルの認識を確かめ、リポジトリの中の作業場所（.venv/probe-*）から各 CLI がこのリポジトリのスキルを読むかを確かめる。その結果に応じて AGENTS.md の「評価の作業場所（暫定）」を確定の規則へ改めるか、暫定のまま残す判断を記録する（TASK-012 の Completion Criteria の3つ目は、今は暫定の規則として満たしている）",
+      "action": "Claude Code、Codex、Antigravity のそれぞれで7つのスキルの認識を確かめ、リポジトリの中の作業場所（.venv/probe-*）から各 CLI がこのリポジトリのスキルを読むかを確かめる。その結果を受けて AGENTS.md の「評価の作業場所（暫定）」を改める（TASK-012 の Completion Criteria の3つ目は、今は暫定の規則として満たしている）",
       "owner": "利用者（確認）と司令塔（AGENTS.md の改訂）",
       "dueOrDecisionPoint": "PLAN-003 の P2 の plan pass（manual の条件）"
     },
     {
-      "action": "軽微の指摘1〜4について、直すか、直さない判断を提案48 に記録する",
-      "owner": "司令塔",
-      "dueOrDecisionPoint": "TASK-012 を done にする判断の前（指摘3は遅くとも提案48 §7 の次の複製の更新の TASK）"
+      "action": "AC-04 の検査の見落とし（軽微、未解消）を直す。先送りの判断が司令塔によることを、TASK-012 を done にする時に利用者が確かめる",
+      "owner": "司令塔（修正）と利用者（先送りの確認）",
+      "dueOrDecisionPoint": "TASK-012 を done にする判断の時（修正は提案48 §7 の次の複製の更新の TASK）"
     }
   ],
   "notRerun": [
     {
-      "check": "ae9be213 での bitz-sdd record verify --plan PLAN-003 の再実行",
-      "reason": "記録の sha256 は当時の標準出力のもので、durationMs が変わるため再実行では同じ値を作れない。代わりに 0447eb0c で bitz verify TASK-012 を再実行し、同じ contextDigest と結果を確かめた",
+      "check": "e6bcdd33 での bitz-sdd record verify --plan PLAN-003 の再実行",
+      "reason": "記録の sha256 は当時の標準出力のもので、durationMs が変わるため再実行では同じ値を作れない。代わりに b4ff289a で bitz verify TASK-012 を再実行し、同じ contextDigest と結果を確かめた",
       "evidenceIds": [
         "verify-record"
       ],
@@ -481,7 +493,7 @@
     },
     {
       "check": "AGENTS.md の2行による GitHub からの uv tool install",
-      "reason": "リポジトリの外への書き込みとネットワークを伴い、AGENTS.md のとおり利用者が行う作業である。版の一致は固定の記録、タグ、pyproject.toml、手元の実行体の --version で確かめた",
+      "reason": "リポジトリの外への書き込みとネットワークを伴い、AGENTS.md のとおり利用者が行う作業である。版の一致は前回、固定の記録、タグ、pyproject.toml、手元の実行体の --version で確かめ、導入の2行は是正で変わっていない",
       "evidenceIds": [],
       "evidenceAvailable": false
     },
