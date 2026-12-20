@@ -1,7 +1,7 @@
 ---
 id: TASK-011
 title: "固定したコミットのスキルを置き、3つのCLIから指す"
-status: open
+status: done
 relations: {"addresses": ["REQ-006:AC-01", "REQ-006:AC-02", "REQ-006:AC-03"], "requires": ["TASK-010"]}
 changes: [".agents/skills/", ".agents/schemas/", ".agents/examples/", ".agents/skills-pin.json", ".claude/skills", ".claude/schemas", ".claude/examples", ".codex/skills", ".codex/schemas", ".codex/examples", "tests/skills/test_repo_skills.py", ".spec/bitz.yaml", ".spec/requirements/REQ-006.md", ".spec/extensions/bitz-sdd/TASK-011/", ".spec/extensions/bitz-quality/TASK-011/"]
 x-plan: PLAN-003
