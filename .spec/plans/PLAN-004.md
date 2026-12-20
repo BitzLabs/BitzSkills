@@ -10,7 +10,8 @@ phases:
       - check: clean
       - lint: clean
       - manual: 計測の結果をもとに、純粋核と外殻の分け方、tests/unit/ の置き場、閾値の扱いを利用者が決めた
-      - manual: REQ-007 と REQ-008 を利用者が承認した
+      - spec: {id: REQ-007, status: approved}
+      - spec: {id: REQ-008, status: approved}
       - manual: 方針と要求を作業者と別の担当が検分し、残った重大な指摘がないことを確かめた
   - id: P2
     title: "unit の層"
