@@ -17,6 +17,7 @@ from . import verify as verify_op
 from .cliargs import InfoRequest, detect_info_request, parse_argv
 from .contextrender import render_context_markdown
 from .errors import CliArgError
+from .stdio import write_stdout_utf8 as _write_stdout_utf8
 from .textrender import render_check_text, render_doctor_text, render_verify_text
 from .textutil import sanitize_control_chars
 
@@ -24,21 +25,6 @@ from .textutil import sanitize_control_chars
 def _write_stderr_line(context: str, reason: str) -> None:
     message = sanitize_control_chars(f"bitz: {context}: {reason}")
     sys.stderr.write(message + "\n")
-
-
-def _write_stdout_utf8(text: str) -> None:
-    """標準出力へUTF-8で書く（`--help`の出力はUTF-8であることが契約。Core実行環境・CLI基盤契約 §5.1）。
-
-    ロケールの文字コードによらずUTF-8のバイト列を書くため、テキストの層を通さずバイナリの層へ書く。
-    バイナリの層を持たない置き換えられた標準出力（試験の``io.StringIO``など）には、そのまま書く。
-    """
-    buffer = getattr(sys.stdout, "buffer", None)
-    if buffer is None:
-        sys.stdout.write(text)
-        return
-    sys.stdout.flush()
-    buffer.write(text.encode("utf-8"))
-    buffer.flush()
 
 
 def _run_info_request(request: InfoRequest) -> int:
