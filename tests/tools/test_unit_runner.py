@@ -845,6 +845,15 @@ class ExitCodeTests(_RunnerCase):
         self.assertIn("SyntaxError", proc.stderr)
         self.assert_last_lines(proc, 0, "FAILED (file errors=2)")
 
+    def test_system_exit_while_loading_is_reported_and_other_files_still_run(self) -> None:
+        exiting = self.write("exit_on_load.py", "import sys\nsys.exit(0)\n")
+        passing = self.write("passing_after.py", "class Case(unittest.TestCase):\n    def test_ok(self):\n        pass\n")
+        proc = self.run_runner(exiting, passing)
+        self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
+        self.assertIn(f"エラー: {exiting}: 読み込みで例外が起きました", proc.stderr)
+        self.assertIn("SystemExit", proc.stderr)
+        self.assert_last_lines(proc, 1, "FAILED (file errors=1)")
+
     def test_file_without_tests_is_an_error(self) -> None:
         path = self.write("empty.py", "VALUE = 1\n")
         proc = self.run_runner(path)
