@@ -1,7 +1,7 @@
 ---
 id: TASK-035
 title: "更新した7スキルの回帰試験と実操作の結果を記録する"
-status: open
+status: done
 relations: {requires: ["TASK-034"]}
 changes: ["evals/skills/results/2026-12-22-plan008-actions/"]
 x-plan: PLAN-008
