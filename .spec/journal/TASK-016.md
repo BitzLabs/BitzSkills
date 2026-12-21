@@ -16,3 +16,9 @@
 - 行ったこと: 独立品質レビュー（ready_with_conditions、軽微2件）の指摘を implementer が直した。準備と後始末の通常の例外と SystemExit の試験5件を加え、区間の外の SystemExit をファイルのエラーに数える
 - 検証と結果: 司令塔が再実行: 32件成功。has_file_error から fixture_errors を外した写しで9件失敗
 - 次に行うこと: record verify を採り直し、別の reviewer に再レビューを頼む
+
+## 2026-12-21T05:08:52+00:00
+- 状態: 進行中
+- 行ったこと: 再レビュー（ready_with_conditions、軽微2件）の軽微1に、読み込みの間の SystemExit の試験を加えた（司令塔。1ファイルの軽微な作業）。軽微2（os._exit で報告なしに終了コード0）と macOS の実行は、利用者に判断を求める
+- 検証と結果: 33件成功。except (Exception, SystemExit) を except Exception に戻した写しで、加えた試験が失敗した
+- 次に行うこと: record verify を採り直し、別の reviewer に再レビューを頼む
