@@ -284,6 +284,22 @@ class AllSplitPositionsTests(unittest.TestCase):
             )
 
 
+class TailConstantTests(unittest.TestCase):
+    """`MemoryBoundTests`が小さく差し替える2つの定数の、実際の値と関係を確かめる。
+
+    `MemoryBoundTests`は定数を差し替えて確かめるので、定数そのものの取り違え（間引きの閾値を大きくしすぎるなど）を
+    見逃す。ここで、末尾の上限が仕様の64 KiBであること（`03_verify.md` の `stdoutExcerpt` の項）と、間引きの閾値が
+    上限以上（上限のバイト数を切り出せる文字数を保つ）かつ上限の4倍以下（ピークのメモリを上限の定数倍に抑える）であることを確かめる。
+    """
+
+    def test_tail_limit_is_64_kib(self):
+        self.assertEqual(redact._TAIL_LIMIT_BYTES, 65536)
+
+    def test_trim_threshold_is_between_limit_and_four_times_limit(self):
+        self.assertGreaterEqual(redact._TAIL_TRIM_THRESHOLD_CHARS, redact._TAIL_LIMIT_BYTES)
+        self.assertLessEqual(redact._TAIL_TRIM_THRESHOLD_CHARS, redact._TAIL_LIMIT_BYTES * 4)
+
+
 class MemoryBoundTests(unittest.TestCase):
     """検収是正5: 巨大な出力でもメモリが有界であること。
 
