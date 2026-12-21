@@ -355,12 +355,28 @@ class ErrorTests(ArchCheckCase):
         self.write("src/pkg/b.py", "from . import a\nX = 1\n")  # ruff を起動する変えた行
 
     def assert_error(self, result, *fragments: str) -> None:
+        """何も求められない異常（設定、作業ツリー、構文解析）: 理由を標準エラー出力に書き、標準出力は空で、終了コード2。"""
         code, stdout, stderr = result
         self.assertEqual(code, 2, f"stdout:\n{stdout}\nstderr:\n{stderr}")
         self.assertIn("エラー:", stderr)
         for fragment in fragments:
             self.assertIn(fragment, stderr)
         self.assertEqual(stdout, "")
+
+    def assert_error_with_report(self, result, *fragments: str) -> None:
+        """基準版と ruff の異常（F1）: 求められる違反（a と b の循環）を標準出力に書き、理由を標準エラー出力に書いて、
+        終了コード2。集計の行は異常を示し、正常の集計の行の形をとらない。"""
+        code, stdout, stderr = result
+        self.assertEqual(code, 2, f"stdout:\n{stdout}\nstderr:\n{stderr}")
+        self.assertIn("エラー:", stderr)
+        for fragment in fragments:
+            self.assertIn(fragment, stderr)
+        self.assertNotEqual(stdout, "", f"求められる違反が標準出力にありません。stderr:\n{stderr}")
+        self.assertEqual(stdout.splitlines()[0], "循環: pkg.a, pkg.b")
+        self.assertRegex(stdout.splitlines()[-1],
+                         r"^ArchCheck: 異常があります（終了コード2。理由は標準エラー出力）。純粋核の依存の向きと循環の違反 1 件")
+        self.assertNotIn("ArchCheck: 違反", stdout)
+        self.assertEqual(len(stdout.splitlines()), 2)
 
     def fake_ruff(self, body: str) -> list[str]:
         self.fakes = getattr(self, "fakes", 0) + 1
@@ -394,9 +410,10 @@ class ErrorTests(ArchCheckCase):
 
     def test_base_and_git_errors(self):
         """AC-11: 基準版を指定していない、空、解決できない、Git の作業ツリーの外。"""
-        self.assert_error(self.run_check(None), "--base")
-        self.assert_error(self.run_check(""), "指定していません")
-        self.assert_error(self.run_check("no-such-revision"), "基準版を解決できません: no-such-revision")
+        self.assert_error_with_report(self.run_check(None), "--base")
+        self.assert_error_with_report(self.run_check(""), "指定していません")
+        self.assert_error_with_report(self.run_check("no-such-revision"), "基準版を解決できません: no-such-revision")
+        # Git の作業ツリーのルートを求められなければ、検査の対象のファイルが決まらないので、何も報告しない
         outside = tempfile.TemporaryDirectory(prefix="bitz-arch-outside-")
         self.addCleanup(outside.cleanup)
         config = str(self.sandbox.root / "arch-config.json")
@@ -417,6 +434,10 @@ class ErrorTests(ArchCheckCase):
             "not json": (self.fake_ruff("print('nope')\nsys.exit(1)\n"), "JSON として解釈できません"),
             "not list": (self.fake_ruff("print('{}')\nsys.exit(0)\n"), "配列ではありません"),
             "exit one without findings": (self.fake_ruff("print('[]')\nsys.exit(1)\n"), "指摘がありません"),
+            "exit zero with findings": (self.fake_ruff(
+                "print(json.dumps([{'code': 'PLR0913', 'message': 'Too many parameters in function definition"
+                " (6 > 5)', 'filename': sys.argv[-1], 'location': {'row': 1, 'column': 5}}]))\nsys.exit(0)\n"),
+                "終了コード0で終わりましたが、指摘があります"),
             "unknown code": (self.fake_ruff(
                 "print(json.dumps([{'code': 'E501', 'message': 'x', 'filename': sys.argv[-1],"
                 " 'location': {'row': 1, 'column': 1}}]))\nsys.exit(1)\n"), "解釈できません: E501"),
@@ -433,16 +454,20 @@ class ErrorTests(ArchCheckCase):
         }
         for name, (command, fragment) in cases.items():
             with self.subTest(case=name):
-                self.assert_error(self.run_check(self.base, ruff_command=command), "ruff", fragment)
+                self.assert_error_with_report(self.run_check(self.base, ruff_command=command), "ruff", fragment)
 
     def test_ruff_version_is_checked_even_without_changed_lines(self):
         """AC-11: 変えた行がなくても ruff の版を確かめる。"""
         self.sandbox.commit("src")
-        self.assert_error(self.run_check("HEAD", ruff_command=[sys.executable, "-c", "print('ruff 0.18.0')"]),
-                          "0.17.8 ではありません")
+        self.assert_error_with_report(
+            self.run_check("HEAD", ruff_command=[sys.executable, "-c", "print('ruff 0.18.0')"]), "0.17.8 ではありません")
 
     def test_unparsable_files(self):
-        """AC-12: 検査の対象のファイルを構文解析できなければ、ファイルと理由を書いて終了コード2。"""
+        """AC-12: 検査の対象のファイルを構文解析できなければ、ファイルと理由を書いて終了コード2。
+
+        そのファイルの辺が欠けると循環とその例外の当たり外れが決まらないので、循環（a と b）は報告せず、
+        集計の行に循環を検査していないことを書く。
+        """
         cases = {
             "src/pkg/broken.py": "def broken(:\n",
             "src/pkg/sub/untracked.py": "x = = 1\n",
@@ -454,13 +479,155 @@ class ErrorTests(ArchCheckCase):
                 target = self.sandbox.root / path
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes(content if isinstance(content, bytes) else content.encode("utf-8"))
-                self.assert_error(self.run_check(self.base), path, "構文解析できません")
+                code, stdout, stderr = self.run_check(self.base)
+                self.assertEqual(code, 2, f"stdout:\n{stdout}\nstderr:\n{stderr}")
+                self.assertIn(f"エラー: 検査の対象のファイル {path}: 構文解析できません", stderr)
+                self.assertEqual(stdout.splitlines(), [
+                    "ArchCheck: 異常があります（終了コード2。理由は標準エラー出力）。純粋核の依存の向きの違反 0 件、"
+                    f"警告 0 件。循環（循環の例外と古くなった例外を含む）と、変えた関数の複雑度と引数の数は検査していません（基準版 {self.base[:12]}）"])
                 target.unlink()
         # 検査の対象でないファイル（*.pyi、除外したファイル）は構文解析しない
         self.write("src/pkg/stub.pyi", "def broken(:\n")
         self.write(".gitignore", "ignored.py\n")
         self.write("src/pkg/ignored.py", "def broken(:\n")
         self.assert_result(self.run_check(self.base), 1, violations=1)  # a と b の循環だけ
+
+
+class ErrorWithViolationsTests(ArchCheckCase):
+    """F1: 異常（AC-11）と違反が重なっても、求められる違反と報告（AC-01〜05）を標準出力に書いてから終了コード2で終わる。
+
+    基準版と ruff によらない純粋核の依存の向きと循環は報告し、変えた関数の複雑度と引数の数（AC-06、AC-07）は
+    検査しない。何も求められない異常（AC-10、Git の作業ツリーの外、AC-12）では、標準出力は空のまま。
+    """
+
+    pure_core = ["pkg", "pkg.core"]
+    cycle_exceptions = [["pkg.d", "pkg.e"], ["pkg.x", "pkg.y"]]
+
+    def setUp(self):
+        super().setUp()
+        self.write("src/pkg/core.py", "import subprocess\nfrom . import shell\n")
+        self.write("src/pkg/shell.py", "X = 1\n")
+        self.write("src/pkg/a.py", "from . import b\n")
+        self.write("src/pkg/b.py", "from . import a\n")
+        self.write("src/pkg/d.py", "from . import e\n")
+        self.write("src/pkg/e.py", "from . import d\n")
+        self.write("src/pkg/x.py", "X = 1\n")
+        self.write("src/pkg/y.py", "Y = 1\n")
+        self.base = self.commit()
+        # 変えた関数の複雑度の警告に当たる変更（異常がなければ警告になる）
+        self.write("src/pkg/shell.py", "X = 1\n\n\n" + complex_function("big", 12))
+        self.expected_stdout = [
+            "純粋核の違反: pkg.core（src/pkg/core.py:1）が、I/O のモジュール subprocess を import しています",
+            "純粋核の違反: pkg.core（src/pkg/core.py:2）が、純粋核に列挙していない pkg.shell を import しています",
+            "循環: pkg.a, pkg.b",
+            "循環（例外に当たり、違反に数えない）: pkg.d, pkg.e",
+        ]
+        self.stale = "警告: パッケージ pkg の循環の例外 [pkg.x, pkg.y] に当たる循環がありません"
+
+    def assert_reported_with_error(self, result, *fragments: str, base: str | None) -> None:
+        code, stdout, stderr = result
+        self.assertEqual(code, 2, f"stdout:\n{stdout}\nstderr:\n{stderr}")
+        self.assertNotEqual(stdout, "", f"求められる違反が標準出力にありません。stderr:\n{stderr}")
+        lines = stdout.splitlines()
+        self.assertEqual(lines[:-1], self.expected_stdout)
+        base_text = f"（基準版 {base[:12]}）" if base else ""
+        self.assertEqual(lines[-1], "ArchCheck: 異常があります（終了コード2。理由は標準エラー出力）。純粋核の依存の向きと循環の"
+                                    f"違反 3 件、警告 1 件。変えた関数の複雑度と引数の数は検査していません{base_text}")
+        errors = [line for line in stderr.splitlines() if line.startswith("エラー: ")]
+        self.assertTrue(errors, stderr)
+        for fragment in fragments:
+            self.assertIn(fragment, stderr)
+        self.assertEqual(self.warnings(stderr), [self.stale])  # 複雑度の警告は書かない
+
+    def test_without_errors_for_comparison(self):
+        """比べる元: 異常がなければ、同じ違反と、複雑度の警告を書いて終了コード1。"""
+        _, stdout, stderr = result = self.run_check(self.base)
+        self.assert_result(result, 1, violations=3)
+        self.assertEqual(stdout.splitlines()[:-1], self.expected_stdout)
+        self.assertEqual(len(self.warnings(stderr)), 2)
+        self.assertNotIn("エラー:", stderr)
+
+    def test_base_errors(self):
+        """AC-11 の基準版: 指定していない、解決できない。"""
+        self.assert_reported_with_error(self.run_check(None), "エラー: Git: 基準版（--base）を指定していません",
+                                        base=None)
+        self.assert_reported_with_error(self.run_check("no-such-revision"),
+                                        "エラー: Git: 基準版を解決できません: no-such-revision", base=None)
+
+    def test_ruff_errors(self):
+        """AC-11 の ruff: 版が違う、異常終了した。基準版は解決できたので集計の行に書く。"""
+        crash = [sys.executable, "-c", ("import sys\nif sys.argv[1:] == ['--version']:\n    print('ruff 0.17.8')\n"
+                                        "else:\n    sys.exit(2)\n")]
+        self.assert_reported_with_error(self.run_check(self.base, ruff_command=crash),
+                                        "エラー: ruff: ruff が異常終了しました（終了コード 2）", base=self.base)
+        wrong = [sys.executable, "-c", "print('ruff 0.17.7')"]
+        self.assert_reported_with_error(self.run_check(self.base, ruff_command=wrong),
+                                        "エラー: ruff: ruff の版が 0.17.8 ではありません: 0.17.7", base=self.base)
+
+    def test_several_errors(self):
+        """基準版と ruff の異常が同時に当たっても、違反を報告し、理由を少なくとも1つ書いて終了コード2。"""
+        wrong = [sys.executable, "-c", "print('ruff 0.17.7')"]
+        self.assert_reported_with_error(self.run_check("no-such-revision", ruff_command=wrong),
+                                        "基準版を解決できません", base=None)
+
+    def test_errors_without_report_keep_stdout_empty(self):
+        """何も求められない異常: 設定の不正。違反があっても標準出力は空。"""
+        (self.sandbox.root / "broken.json").write_text("{", encoding="utf-8")
+        for name, result in (
+            ("broken config", self.run_check(self.base, config="broken.json")),
+            ("config and base", self.run_check("no-such-revision", config="broken.json")),
+        ):
+            with self.subTest(case=name):
+                code, stdout, stderr = result
+                self.assertEqual((code, stdout), (2, ""), stderr)
+                self.assertIn("エラー: 設定: 設定を JSON として読めません", stderr)
+
+    def test_unparsable_file_reports_pure_core_violations(self):
+        """AC-12: 構文解析できないファイルがあっても、純粋核の違反（AC-01、AC-02）は報告する。循環、例外に当たる
+        循環、古くなった例外の警告（AC-03〜05）と複雑度の警告は書かず、集計の行にそれを示して終了コード2。"""
+        self.write("src/pkg/broken.py", "def broken(:\n")
+        code, stdout, stderr = self.run_check(self.base)
+        self.assertEqual(code, 2, f"stdout:\n{stdout}\nstderr:\n{stderr}")
+        self.assertEqual(stdout.splitlines(), [
+            *self.expected_stdout[:2],
+            "ArchCheck: 異常があります（終了コード2。理由は標準エラー出力）。純粋核の依存の向きの違反 2 件、警告 0 件。"
+            f"循環（循環の例外と古くなった例外を含む）と、変えた関数の複雑度と引数の数は検査していません（基準版 {self.base[:12]}）"])
+        self.assertNotIn("循環:", stdout)
+        self.assertNotIn("循環（例外に当たり", stdout)
+        self.assertIn("エラー: 検査の対象のファイル src/pkg/broken.py: 構文解析できません", stderr)
+        self.assertEqual(self.warnings(stderr), [])  # 古くなった例外の警告も複雑度の警告も書かない
+
+    def test_unparsable_pure_core_module_has_no_violations(self):
+        """AC-12: 構文解析できないファイル自身が純粋核のモジュールなら、その違反は求められないので書かない。"""
+        self.write("src/pkg/core.py", "import subprocess\nfrom . import shell\ndef broken(:\n")
+        code, stdout, stderr = self.run_check(self.base)
+        self.assertEqual(code, 2, f"stdout:\n{stdout}\nstderr:\n{stderr}")
+        self.assertEqual(len(stdout.splitlines()), 1, stdout)
+        self.assertIn("純粋核の依存の向きの違反 0 件", stdout)
+        self.assertIn("エラー: 検査の対象のファイル src/pkg/core.py: 構文解析できません", stderr)
+
+
+class ViolationOrderTests(ArchCheckCase):
+    """F6: 純粋核の違反の行は、モジュール、行の番号、import の対象の順に並べる（辺と I/O の別によらない）。"""
+
+    pure_core = ["pkg", "pkg.alpha", "pkg.core"]
+
+    def test_order(self):
+        self.write("src/pkg/alpha.py", "from . import zeta\n")
+        self.write("src/pkg/zeta.py", "")
+        self.write("src/pkg/beta.py", "")
+        self.write("src/pkg/core.py", "import tempfile\nfrom . import zeta, beta\nimport subprocess, pkg.zeta\n")
+        self.commit()
+        _, stdout, _ = result = self.run_check()
+        self.assert_result(result, 1, violations=6)
+        self.assertEqual([line for line in stdout.splitlines() if line.startswith("純粋核の違反")], [
+            "純粋核の違反: pkg.alpha（src/pkg/alpha.py:1）が、純粋核に列挙していない pkg.zeta を import しています",
+            "純粋核の違反: pkg.core（src/pkg/core.py:1）が、I/O のモジュール tempfile を import しています",
+            "純粋核の違反: pkg.core（src/pkg/core.py:2）が、純粋核に列挙していない pkg.beta を import しています",
+            "純粋核の違反: pkg.core（src/pkg/core.py:2）が、純粋核に列挙していない pkg.zeta を import しています",
+            "純粋核の違反: pkg.core（src/pkg/core.py:3）が、純粋核に列挙していない pkg.zeta を import しています",
+            "純粋核の違反: pkg.core（src/pkg/core.py:3）が、I/O のモジュール subprocess を import しています",
+        ])
 
 
 class CommandLineTests(ArchCheckCase):
@@ -480,9 +647,14 @@ class CommandLineTests(ArchCheckCase):
         completed = self.run_cli("--base", base, "--config", "arch-config.json")
         self.assertEqual(completed.returncode, 1, completed.stderr)
         self.assertIn("循環: pkg.a, pkg.b", completed.stdout)
-        completed = self.run_cli("--config", "arch-config.json")
+        completed = self.run_cli("--config", "arch-config.json")  # 基準版がなくても循環は報告する（F1）
         self.assertEqual(completed.returncode, 2)
         self.assertIn("--base", completed.stderr)
+        self.assertIn("循環: pkg.a, pkg.b", completed.stdout)
+        self.assertIn("ArchCheck: 異常があります", completed.stdout)
+        completed = self.run_cli("--base", base)  # 設定を指定しなければ、何も求められない
+        self.assertEqual(completed.returncode, 2)
+        self.assertIn("--config", completed.stderr)
         self.assertEqual(completed.stdout, "")
 
 

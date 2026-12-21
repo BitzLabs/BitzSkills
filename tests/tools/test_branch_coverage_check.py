@@ -133,13 +133,33 @@ class BranchCoverageCase(unittest.TestCase):
         self.assertEqual(stderr, "")
 
     def assert_error(self, result, *fragments: str) -> None:
-        """AC-17〜20: 理由を標準エラー出力に書き、終了コード2。報告は書かない。"""
+        """AC-17、AC-19、AC-20 の設定: 理由を標準エラー出力に書き、終了コード2。報告を求められないので、標準出力は空。"""
         code, stdout, stderr = result
         self.assertEqual(code, 2, f"stdout:\n{stdout}\nstderr:\n{stderr}")
         self.assertEqual(stdout, "")
         self.assertTrue(stderr.startswith("エラー: "), stderr)
         for fragment in fragments:
             self.assertIn(fragment, stderr)
+
+    def assert_error_with_report(self, result, summary: str, *fragments: str) -> str:
+        """F1（AC-18、AC-20 の閾値）: 求められる報告を標準出力に書き、理由を標準エラー出力に書いて、終了コード2。
+
+        集計の行は異常を示す文で始め、正常の集計の行の形（`BranchCoverageCheck: 変えた行の分岐`）をとらない。
+        """
+        code, stdout, stderr = result
+        self.assertEqual(code, 2, f"stdout:\n{stdout}\nstderr:\n{stderr}")
+        self.assertNotEqual(stdout, "", f"求められる報告が標準出力にありません。stderr:\n{stderr}")
+        last = stdout.splitlines()[-1]
+        self.assertTrue(last.startswith("BranchCoverageCheck: 異常があります（終了コード2。理由は標準エラー出力。"
+                                        "閾値とは比べていません）。"), last)
+        self.assertIn(summary, last)
+        self.assertNotIn("BranchCoverageCheck: 変えた行の分岐", stdout)
+        self.assertNotIn("BranchCoverageCheck: 純粋核のモジュールの変えた行に分岐がありません", stdout)
+        self.assertNotIn("を下回っています", stdout)
+        self.assertTrue(stderr.startswith("エラー: "), stderr)
+        for fragment in fragments:
+            self.assertIn(fragment, stderr)
+        return stdout
 
 
 class ReportTests(BranchCoverageCase):
@@ -439,7 +459,10 @@ class ErrorTests(BranchCoverageCase):
     def test_module_not_in_data(self):
         """AC-18: 変えた行がある純粋核のモジュールがデータに含まれなければ、そのモジュールと理由を書いて2。"""
         data = self.record("import pkg.other\n", name="other.coverage")
-        self.assert_error(self.run_check(self.base, data), "pkg.core", CORE, "データに含まれません")
+        stdout = self.assert_error_with_report(
+            self.run_check(self.base, data), "求められなかったモジュール（pkg.core）を除く、純粋核のモジュールの変えた行に分岐がありません",
+            "pkg.core", CORE, "データに含まれません")
+        self.assertEqual(len(stdout.splitlines()), 1)
 
     def test_module_not_in_data_without_changes_is_not_an_error(self):
         """AC-18 は変えた行がある純粋核のモジュールだけ。変えていないものと純粋核でないものは問わない。"""
@@ -454,7 +477,8 @@ class ErrorTests(BranchCoverageCase):
         for name, content in cases.items():
             with self.subTest(case=name):
                 (self.sandbox.root / CORE).write_bytes(content)
-                self.assert_error(self.run_check(self.base, self.data), "pkg.core", CORE, "構文解析できません")
+                self.assert_error_with_report(self.run_check(self.base, self.data), "（pkg.core）を除く",
+                                              "pkg.core", CORE, "構文解析できません")
         # 純粋核でないモジュールは構文解析しない
         self.write(CORE, "def classify(x):\n    return 0\n")
         self.write("src/pkg/other.py", "def other(:\n")
@@ -496,16 +520,94 @@ class ErrorTests(BranchCoverageCase):
         self.assert_report(self.run_check(self.base, self.data), 0, 1, 2, "50.00%", [f"{CORE}:2->4"])
 
     def test_threshold_errors(self):
-        """AC-20: 閾値が0以上100以下の数でない。"""
+        """AC-20: 閾値が0以上100以下の数でない。報告（AC-13）は閾値によらないので書く（F1）。"""
         for threshold in ("-1", "-0.0001", "100.0001", "101", "abc", "", " ", "nan", "NaN", "inf", "-inf", "1e3",
                           "50%", "0x10"):
             with self.subTest(threshold=threshold):
-                self.assert_error(self.run_check(self.base, self.data, threshold), "エラー: 閾値: ")
+                self.assert_error_with_report(self.run_check(self.base, self.data, threshold),
+                                              "純粋核のモジュールの変えた行の分岐 通った 1 / 全体 2、割合 50.00%",
+                                              "エラー: 閾値: ")
         for threshold in ("0", "100", "1e1", "100.000"):
             with self.subTest(threshold=threshold):
                 code, _, stderr = self.run_check(self.base, self.data, threshold)
                 self.assertIn(code, (0, 1))
                 self.assertEqual(stderr, "")
+
+
+class ErrorWithReportTests(BranchCoverageCase):
+    """F1: 異常（AC-18、AC-20 の閾値）と報告が重なっても、求められる報告（AC-13）を標準出力に書いてから終了コード2。
+
+    何も求められない異常（AC-17、AC-19、AC-20 の設定）では、標準出力は空のまま。
+    """
+
+    pure_core = ["pkg", "pkg.core", "pkg.extra"]
+
+    def setUp(self):
+        super().setUp()
+        self.write(CORE, "def classify(x):\n    return 0\n")
+        self.write("src/pkg/extra.py", "def tail(x):\n    return 0\n")
+        self.base = self.commit()
+        self.write(CORE, "def classify(x):\n    if x:\n        return 1\n    return 0\n")
+        self.write("src/pkg/extra.py", "def tail(x):\n    if x:\n        return 1\n    return 0\n")
+        self.both = self.record("import pkg.core, pkg.extra\npkg.core.classify(1)\npkg.extra.tail(0)\n")
+
+    def test_without_errors_for_comparison(self):
+        """比べる元: 異常がなければ、2つのモジュールの報告と閾値の比較（終了コード1）。"""
+        stdout = self.assert_report(self.run_check(self.base, self.both, "60"), 1, 2, 4, "50.00%",
+                                    [f"{CORE}:2->4", "src/pkg/extra.py:2->3"])
+        self.assertIn("割合が閾値 60% を下回っています", stdout)
+
+    def test_module_missing_from_data_reports_the_others(self):
+        """AC-18: データにないモジュール（pkg.extra）を除いて、pkg.core の報告を書く。閾値とは比べない。"""
+        data = self.record("import pkg.core\npkg.core.classify(1)\n", name="core-only.coverage")
+        _, stdout, _ = result = self.run_check(self.base, data, "100")
+        self.assert_error_with_report(
+            result, "求められなかったモジュール（pkg.extra）を除く、純粋核のモジュールの変えた行の分岐 通った 1 / 全体 2、割合 50.00%",
+            "エラー: モジュール pkg.extra（src/pkg/extra.py）: コードの分岐カバレッジのデータに含まれません")
+        self.assertEqual(stdout.splitlines()[:-1], [f"pkg.core（{CORE}）: 通った 1 / 全体 2",
+                                                    f"通っていない分岐: {CORE}:2->4"])
+        self.assertNotIn("extra", stdout.split("求められなかった")[0])
+
+    def test_unparsable_module_reports_the_others(self):
+        """AC-18: 構文解析できないモジュール（pkg.core）を除いて、pkg.extra の報告を書く。"""
+        (self.sandbox.root / CORE).write_bytes(b"def classify(x:\n")
+        _, stdout, _ = result = self.run_check(self.base, self.both)
+        self.assert_error_with_report(
+            result, "求められなかったモジュール（pkg.core）を除く、純粋核のモジュールの変えた行の分岐 通った 1 / 全体 2",
+            "エラー: モジュール pkg.core（src/pkg/core.py）: 構文解析できません")
+        self.assertEqual(stdout.splitlines()[:-1], ["pkg.extra（src/pkg/extra.py）: 通った 1 / 全体 2",
+                                                    "通っていない分岐: src/pkg/extra.py:2->3"])
+
+    def test_several_module_errors_and_threshold(self):
+        """AC-18 が2つのモジュールに当たり、閾値も不正: 理由をすべて書き、報告は分岐がないことだけ。"""
+        data = self.record("pass\n", name="nothing.coverage")
+        _, stdout, _ = result = self.run_check(self.base, data, "abc")
+        self.assert_error_with_report(
+            result, "求められなかったモジュール（pkg.core, pkg.extra）を除く、純粋核のモジュールの変えた行に分岐がありません",
+            "エラー: 閾値: ", "モジュール pkg.core", "モジュール pkg.extra")
+        self.assertEqual(len(stdout.splitlines()), 1)
+
+    def test_threshold_error_reports_everything(self):
+        """AC-20 の閾値: 報告はすべて書き、閾値とは比べない。"""
+        _, stdout, _ = result = self.run_check(self.base, self.both, "101")
+        self.assert_error_with_report(result, "。純粋核のモジュールの変えた行の分岐 通った 2 / 全体 4、割合 50.00%",
+                                      "エラー: 閾値: 閾値が0以上100以下ではありません: 101")
+        self.assertEqual(stdout.splitlines()[:-1], [
+            f"pkg.core（{CORE}）: 通った 1 / 全体 2", "pkg.extra（src/pkg/extra.py）: 通った 1 / 全体 2",
+            f"通っていない分岐: {CORE}:2->4", "通っていない分岐: src/pkg/extra.py:2->3"])
+
+    def test_errors_without_report_keep_stdout_empty(self):
+        """設定の不正、データの異常、基準版を解決できない: 閾値も不正でも、標準出力は空。"""
+        (self.sandbox.root / "broken.json").write_text("{", encoding="utf-8")
+        cases = {
+            "config": (self.run_check(self.base, self.both, "abc", config="broken.json"), "エラー: 設定: "),
+            "data": (self.run_check(self.base, self.sandbox.home / "missing.coverage", "abc"), "エラー: データ: "),
+            "base": (self.run_check("no-such-revision", self.both, "abc"), "エラー: Git: 基準版を解決できません"),
+        }
+        for name, (result, fragment) in cases.items():
+            with self.subTest(case=name):
+                self.assert_error(result, fragment)
+                self.assertIn("エラー: 閾値: ", result[2])
 
 
 class CommandLineTests(BranchCoverageCase):

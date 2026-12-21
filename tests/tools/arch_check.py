@@ -5,6 +5,15 @@
 - 違反（純粋核の依存の向き、例外に当たらない循環）と、例外に当たる循環は標準出力に書く
 - 警告（古くなった循環の例外、変えた関数の複雑度と引数の数）と異常の理由は標準エラー出力に書く
 - 終了コード: 違反が0件なら0、1件以上なら1、設定・Git・ruff・構文解析の異常なら2
+- 異常があっても、求められる違反は標準出力に書いてから終了コード2で終わる。基準版を指定していないか
+  解決できない、基準版との差分を Git で求められない、ruff の異常では、純粋核の依存の向きと循環（基準版と
+  ruff によらない）を報告し、変えた関数の複雑度と引数の数は検査しない。最後の集計の行は「異常があります」で
+  始め、正常の集計の行（`ArchCheck: 違反 …`）と見分けられるようにする
+- 検査の対象のファイルを読めないか構文解析できない場合は、ほかのモジュールの純粋核の依存の向きの違反
+  （そのモジュール自身の import とモジュールの名前の集合だけで決まる）を報告し、循環、例外に当たる循環、
+  古くなった例外の警告は書かない（そのファイルの辺が欠けると、循環とその例外の当たり外れが決まらないため）。
+  読めないファイル自身が純粋核のモジュールでも、その違反は求められないので書かない
+- 設定の異常、Git の作業ツリーのルートか検査の対象のファイルを求められない場合は、標準出力に何も書かない
 
 基準版は既定の値を持たない。作業ディレクトリを含む Git の作業ツリーのルートを、設定のパスの基準にする。
 REQ-008 の語の求め方は `changed_lines.py` に置く（BranchCoverageCheck と共有する）。
@@ -186,12 +195,18 @@ class Report:
     warnings: list[str]
 
 
-def check_package(package: cl.PackageConfig, modules: dict[str, Module]) -> Report:
-    """純粋核の依存の向き（AC-01、AC-02）と循環（AC-03〜05）。"""
+def check_package(package: cl.PackageConfig, modules: dict[str, Module], names: set[str], *,
+                  check_cycles: bool = True) -> Report:
+    """純粋核の依存の向き（AC-01、AC-02）と循環（AC-03〜05）。
+
+    `names` は検査の対象のファイルのすべてのモジュールの名前（構文解析できないものを含む。`modules` は
+    構文解析できたものだけ）。`check_cycles` が偽なら、循環と古くなった例外は求めない（グラフが欠けるため）。
+    純粋核の違反は、モジュール、行の番号、import の対象の順に並べる（出力を決定的にする）。循環はその後に書く。
+    """
     report = Report([], [], [])
-    names = {m.target.module for m in modules.values()}
     graph: dict[str, set[str]] = {name: set() for name in names}
     pure_core = set(package.pure_core)
+    pure_violations: list[tuple[str, int, str, str]] = []  # (モジュール, 行の番号, 対象, 文)
     for module in sorted(modules.values(), key=lambda m: m.target.module):
         source = module.target.module
         statements = cl.collect_imports(module.tree)
@@ -204,17 +219,20 @@ def check_package(package: cl.PackageConfig, modules: dict[str, Module]) -> Repo
         for edge in edges:
             if edge.target not in pure_core:
                 state = "" if edge.target in names else "（作業ツリーにないモジュール）"
-                report.violations.append(
-                    f"純粋核の違反: {source}（{module.target.path}:{edge.lineno}）が、純粋核に列挙していない "
-                    f"{edge.target}{state} を import しています")
+                text = (f"純粋核の違反: {source}（{module.target.path}:{edge.lineno}）が、純粋核に列挙していない "
+                        f"{edge.target}{state} を import しています")
+                pure_violations.append((source, edge.lineno, edge.target, text))
         for statement in statements:
             if statement.level != 0 or not statement.module:
                 continue
             top = statement.module.split(".")[0]
             if top in IO_MODULES:
-                report.violations.append(
-                    f"純粋核の違反: {source}（{module.target.path}:{statement.lineno}）が、I/O のモジュール "
-                    f"{statement.module} を import しています")
+                text = (f"純粋核の違反: {source}（{module.target.path}:{statement.lineno}）が、I/O のモジュール "
+                        f"{statement.module} を import しています")
+                pure_violations.append((source, statement.lineno, statement.module, text))
+    report.violations += [text for *_, text in sorted(pure_violations)]
+    if not check_cycles:
+        return report
     exceptions = {frozenset(e): e for e in package.cycle_exceptions}
     matched: set[frozenset[str]] = set()
     for component in cl.cycles(graph):
@@ -252,45 +270,96 @@ def complexity_warnings(findings: list[Finding], changed: dict[str, set[int]],
     return warnings
 
 
+def error_text(error: Exception) -> str:
+    """異常の理由の行（標準エラー出力に書く）。"""
+    if isinstance(error, cl.ConfigError):
+        return f"エラー: 設定: {error}"
+    if isinstance(error, cl.GitError):
+        return f"エラー: Git: {error}"
+    if isinstance(error, RuffError):
+        return f"エラー: ruff: {error}"
+    if isinstance(error, cl.SourceError):
+        return f"エラー: 検査の対象のファイル {error.path}: {error.reason}"
+    raise TypeError(error)
+
+
+def summary_line(violations: int, warnings: int, base_commit: str | None, errors: bool,
+                 cycles_checked: bool = True) -> str:
+    """最後の集計の行。異常があれば、正常の集計の行と見分けられる文にし、検査していないものを示す。"""
+    base_text = f"（基準版 {base_commit[:12]}）" if base_commit is not None else ""
+    if not errors:
+        return f"ArchCheck: 違反 {violations} 件、警告 {warnings} 件{base_text}"
+    prefix = "ArchCheck: 異常があります（終了コード2。理由は標準エラー出力）。"
+    if cycles_checked:
+        return (f"{prefix}純粋核の依存の向きと循環の違反 {violations} 件、警告 {warnings} 件。"
+                f"変えた関数の複雑度と引数の数は検査していません{base_text}")
+    return (f"{prefix}純粋核の依存の向きの違反 {violations} 件、警告 {warnings} 件。"
+            f"循環（循環の例外と古くなった例外を含む）と、変えた関数の複雑度と引数の数は検査していません{base_text}")
+
+
 def run(base: str | None, config_path: Path, *, cwd: Path, ruff_command: list[str],
         stdout, stderr) -> int:
+    """検査する。設定・作業ツリーの異常は例外のまま返し（標準出力に何も書かない）、構文解析・基準版・差分・
+    ruff の異常は理由を集めて、求められる違反を報告してから終了コード2で終わる。"""
     config = cl.load_config(config_path if config_path.is_absolute() else cwd / config_path)
     root = cl.git_root(cwd)
-    base_commit = cl.resolve_base(root, base)
     cl.check_package_directories(root, config)
-    packages: list[tuple[cl.PackageConfig, dict[str, Module]]] = []
+    errors: list[str] = []
+    packages: list[tuple[cl.PackageConfig, dict[str, Module], set[str]]] = []
     for package in config.packages:
         targets = cl.target_files(root, package)
-        cl.check_listed_modules(package, {t.module for t in targets})
+        names = {t.module for t in targets}
+        cl.check_listed_modules(package, names)
         modules: dict[str, Module] = {}
         for target in targets:
-            source = cl.read_source(root, target)
-            modules[target.path] = Module(package, target, cl.parse_source(target.path, source), source)
-        packages.append((package, modules))
-    check_ruff_version(ruff_command, root)
+            try:
+                source = cl.read_source(root, target)
+                modules[target.path] = Module(package, target, cl.parse_source(target.path, source), source)
+            except cl.SourceError as error:  # AC-12: ほかのモジュールの純粋核の違反は報告する
+                errors.append(error_text(error))
+        packages.append((package, modules, names))
+    cycles_checked = not errors
+
+    base_commit: str | None = None
+    try:
+        base_commit = cl.resolve_base(root, base)
+    except cl.GitError as error:
+        errors.append(error_text(error))
+    try:
+        check_ruff_version(ruff_command, root)
+    except RuffError as error:
+        errors.append(error_text(error))
 
     violations: list[str] = []
     exempted: list[str] = []
     warnings: list[str] = []
     all_modules: dict[str, Module] = {}
-    changed: dict[str, set[int]] = {}
-    for package, modules in packages:
-        report = check_package(package, modules)
+    for package, modules, names in packages:
+        report = check_package(package, modules, names, check_cycles=cycles_checked)
         violations += report.violations
         exempted += report.exempted
         warnings += report.warnings
-        changed.update(cl.changed_lines(root, base_commit, package, [m.target for m in modules.values()]))
         all_modules.update(modules)
-    paths = sorted(path for path, lines in changed.items() if lines)
-    if paths:
-        findings = interpret_findings(run_ruff(ruff_command, root, paths), root, all_modules)
-        warnings += complexity_warnings(findings, changed, all_modules)
+
+    if not errors:  # 変えた関数の複雑度と引数の数は、基準版と ruff が使えるときだけ求める（AC-06、AC-07）
+        try:
+            changed: dict[str, set[int]] = {}
+            for package, modules, _ in packages:
+                changed.update(cl.changed_lines(root, base_commit, package, [m.target for m in modules.values()]))
+            paths = sorted(path for path, lines in changed.items() if lines)
+            if paths:
+                findings = interpret_findings(run_ruff(ruff_command, root, paths), root, all_modules)
+                warnings += complexity_warnings(findings, changed, all_modules)
+        except (cl.GitError, RuffError) as error:
+            errors.append(error_text(error))
 
     for line in [*violations, *exempted]:
         print(line, file=stdout)
-    for line in warnings:
+    for line in [*warnings, *errors]:
         print(line, file=stderr)
-    print(f"ArchCheck: 違反 {len(violations)} 件、警告 {len(warnings)} 件（基準版 {base_commit[:12]}）", file=stdout)
+    print(summary_line(len(violations), len(warnings), base_commit, bool(errors), cycles_checked), file=stdout)
+    if errors:
+        return EXIT_ERROR
     return EXIT_VIOLATION if violations else EXIT_OK
 
 
@@ -299,7 +368,8 @@ def main(argv: list[str] | None = None, *, cwd: Path | None = None, ruff_command
     stdout = sys.stdout if stdout is None else stdout
     stderr = sys.stderr if stderr is None else stderr
     parser = _Parser(description="純粋核の依存の向き、import の循環、変えた関数の複雑度を検査する（REQ-008）。")
-    parser.add_argument("--base", required=True, help="基準版（Git のリビジョン）。既定の値はない")
+    # 基準版がなくても純粋核の依存の向きと循環は報告するので、--base の有無は run で確かめる（AC-11）
+    parser.add_argument("--base", help="基準版（Git のリビジョン）。必須で、既定の値はない")
     parser.add_argument("--config", required=True, type=Path, help="設定のパス")
     try:
         args = parser.parse_args(argv)
@@ -307,15 +377,9 @@ def main(argv: list[str] | None = None, *, cwd: Path | None = None, ruff_command
                    ruff_command=default_ruff_command() if ruff_command is None else ruff_command,
                    stdout=stdout, stderr=stderr)
     except _ArgumentError as error:
-        print(f"エラー: 引数が正しくありません（基準版 --base と設定 --config は必須です）: {error}", file=stderr)
-    except cl.ConfigError as error:
-        print(f"エラー: 設定: {error}", file=stderr)
-    except cl.GitError as error:
-        print(f"エラー: Git: {error}", file=stderr)
-    except RuffError as error:
-        print(f"エラー: ruff: {error}", file=stderr)
-    except cl.SourceError as error:
-        print(f"エラー: 検査の対象のファイル {error.path}: {error.reason}", file=stderr)
+        print(f"エラー: 引数が正しくありません（設定 --config と基準版 --base は必須です）: {error}", file=stderr)
+    except (cl.ConfigError, cl.GitError, RuffError, cl.SourceError) as error:
+        print(error_text(error), file=stderr)
     return EXIT_ERROR
 
 
