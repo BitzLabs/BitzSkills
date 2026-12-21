@@ -1,7 +1,7 @@
 ---
 id: PLAN-006
 title: "単一ワークスペースの doc build / --check と章立てマニフェスト（提案43 第2段）"
-status: active
+status: done
 phases:
   - id: P1
     title: "要件と規範"
@@ -28,6 +28,17 @@ phases:
       - quality: {scope: phase}
       - manual: リポジトリ自身の .spec/ から使い捨ての出力先または検証環境で doc build と --check を実行し、既存ファイルと安全共存して生成・鮮度検査が動くことを確かめた
       - manual: 実装を作業者と別の担当が検分し、残った重大な指摘がないことを確かめた
+    passed:
+      commit: "e62a45a9e96fdbe78a4bbcb9c9033a710e436224"
+      at: "2026-12-21"
+      by: "hide"
+      manual:
+        - condition: "リポジトリ自身の .spec/ から使い捨ての出力先または検証環境で doc build と --check を実行し、既存ファイルと安全共存して生成・鮮度検査が動くことを確かめた"
+          result: "本リポジトリの .spec/ を複製した使い捨て環境で doc build と --check を実行し、手書きファイル共存・完全一致・衝突保護を確認した"
+        - condition: "実装を作業者と別の担当が検分し、残った重大な指摘がないことを確かめた"
+          result: "独立 reviewer の Q2 品質レビュー（TASK-020 / TASK-021 ともに ready、未解決重大指摘 0 件）を確認した"
+      notes:
+        - "検査の変更（.spec/requirements/REQ-010.md、tests/bitz-sdd/test_doc_build.py）: REQ-010.md の tests 登録のみの変更と test_doc_build.py の新規追加差分を確認した"
 ---
 
 # PLAN-006 単一ワークスペースの doc build / --check と章立てマニフェスト（提案43 第2段）
