@@ -37,6 +37,12 @@ phases:
       - check: clean
       - lint: clean
       - quality: {scope: phase}
+    passed:
+      commit: "e4bc1d894cf68b1c2eb0b799159970b7f8aaa703"
+      at: "2026-12-21"
+      by: "hide"
+      notes:
+        - "検査の変更（.spec/requirements/REQ-012.md、tests/bitz-sdd/test_skill_workflow.py）: 利用者がREQ-012の試験登録とtest_skill_workflow.pyの追加を了承し、TASK-033完了とP3通過を承認した。"
   - id: P4
     title: "品質計画と独立レビュー"
     exit:
