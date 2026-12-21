@@ -814,6 +814,21 @@ class ExitCodeTests(_RunnerCase):
         self.assertIn("(value=2)", proc.stdout)
         self.assert_last_lines(proc, 1, "FAILED (failures=1)")
 
+    def test_erroring_subtest_exits_one(self) -> None:
+        body = """
+            class Case(unittest.TestCase):
+                def test_sub(self):
+                    for value in (1, 2):
+                        with self.subTest(value=value):
+                            if value == 2:
+                                raise ValueError("subTest の中の例外")
+        """
+        proc = self.run_runner(self.write("subtest_error.py", body))
+        self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
+        self.assertIn("(value=2)", proc.stdout)
+        self.assertIn("ValueError: subTest の中の例外", proc.stdout)
+        self.assert_last_lines(proc, 1, "FAILED (errors=1)")
+
     def test_error_exits_one(self) -> None:
         body = """
             class Case(unittest.TestCase):
