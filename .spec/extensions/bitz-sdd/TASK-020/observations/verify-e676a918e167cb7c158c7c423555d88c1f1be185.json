@@ -1,0 +1,92 @@
+{
+  "operation": "verify",
+  "status": "passed",
+  "exitCode": 0,
+  "source": "stdout",
+  "sha256": "6574f8a0c374bbf797f0e97915d3e9dd400a85a53619e9cb5519c54dc8c1a527",
+  "subjectCommit": "e676a918e167cb7c158c7c423555d88c1f1be185",
+  "role": "current_gate",
+  "roleReason": "bitz-sdd record verify が subjectCommit の作業ツリーで実行した結果",
+  "argv": [
+    "bitz",
+    "verify",
+    "TASK-020",
+    "--format",
+    "json"
+  ],
+  "cwd": ".",
+  "rawResult": {
+    "schemaVersion": "1.0",
+    "operation": "verify",
+    "status": "passed",
+    "scope": "selected",
+    "workspace": {
+      "id": "root",
+      "path": "."
+    },
+    "targetResults": [
+      {
+        "target": "TASK-020",
+        "status": "passed",
+        "contextDigest": "sha256:a5ca41bdcc568104746a727214df8add4059af454349353bd2703e91e5c2e659",
+        "statements": [
+          "REQ-010:AC-01",
+          "REQ-010:AC-02",
+          "REQ-010:AC-03",
+          "REQ-010:AC-04",
+          "REQ-010:AC-05",
+          "REQ-010:AC-06"
+        ],
+        "bindingRefs": [
+          "root::bitz-sdd"
+        ],
+        "diagnostics": []
+      }
+    ],
+    "revision": {
+      "commit": "e676a918e167cb7c158c7c423555d88c1f1be185",
+      "dirty": false
+    },
+    "commands": [
+      {
+        "bindingId": "root::bitz-sdd",
+        "workspaceId": "root",
+        "name": "bitz-sdd",
+        "status": "passed",
+        "termination": "exit",
+        "cwd": "tests/bitz-sdd",
+        "argv": [
+          "uv",
+          "run",
+          "--project",
+          "../../plugins/bitz-sdd",
+          "python",
+          "-m",
+          "unittest",
+          "test_doc_build.py"
+        ],
+        "tests": [
+          "tests/bitz-sdd/test_doc_build.py"
+        ],
+        "covers": [
+          "REQ-010:AC-01",
+          "REQ-010:AC-02",
+          "REQ-010:AC-03",
+          "REQ-010:AC-04",
+          "REQ-010:AC-05",
+          "REQ-010:AC-06"
+        ],
+        "exitCode": 0,
+        "timeoutSeconds": 300,
+        "stdoutExcerpt": "",
+        "stderrExcerpt": "......\n----------------------------------------------------------------------\nRan 6 tests in 0.900s\n\nOK\n",
+        "stdoutTruncated": false,
+        "stderrTruncated": false,
+        "durationMs": 1067
+      }
+    ],
+    "durationMs": 1253,
+    "diagnostics": []
+  },
+  "stderr": ""
+}
