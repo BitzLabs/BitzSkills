@@ -1,5 +1,5 @@
 ---
-id: TASK-022
+id: TASK-025
 title: "複合ワークスペースの doc build / --check の規範文書と JSON Schema を更新する"
 status: done
 changes: ["plugins/bitz-sdd/spec/", "plugins/bitz-sdd/schemas/"]
@@ -8,7 +8,7 @@ x-phase: P1
 x-risk: Q1
 ---
 
-# TASK-022 複合ワークスペースの doc build / --check の規範文書と JSON Schema を更新する
+# TASK-025 複合ワークスペースの doc build / --check の規範文書と JSON Schema を更新する
 
 ## Objective
 

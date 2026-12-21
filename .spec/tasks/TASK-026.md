@@ -1,15 +1,15 @@
 ---
-id: TASK-023
+id: TASK-026
 title: "複合ワークスペースの doc build / --check の受入れ fixture を作り既存 fixture を更新する"
 status: done
-relations: {"addresses": ["REQ-011:AC-01", "REQ-011:AC-02", "REQ-011:AC-03", "REQ-011:AC-04", "REQ-011:AC-05", "REQ-011:AC-06", "REQ-011:AC-07"], "requires": ["TASK-022"]}
-changes: ["fixtures/bitz-sdd/", "plugins/bitz-sdd/spec/", "plugins/bitz-sdd/schemas/", ".spec/extensions/bitz-sdd/TASK-023/", ".spec/extensions/bitz-quality/TASK-023/"]
+relations: {"addresses": ["REQ-011:AC-01", "REQ-011:AC-02", "REQ-011:AC-03", "REQ-011:AC-04", "REQ-011:AC-05", "REQ-011:AC-06", "REQ-011:AC-07"], "requires": ["TASK-025"]}
+changes: ["fixtures/bitz-sdd/", "plugins/bitz-sdd/spec/", "plugins/bitz-sdd/schemas/", ".spec/extensions/bitz-sdd/TASK-026/", ".spec/extensions/bitz-quality/TASK-026/"]
 x-plan: PLAN-007
 x-phase: P2
 x-risk: Q2
 ---
 
-# TASK-023 複合ワークスペースの doc build / --check の受入れ fixture を作り既存 fixture を更新する
+# TASK-026 複合ワークスペースの doc build / --check の受入れ fixture を作り既存 fixture を更新する
 
 ## Objective
 
@@ -21,4 +21,4 @@ P1 で確定した規範文書と JSON Schema だけを根拠に（実装コー�
 
 - `REQ-011:AC-01`〜`AC-07` と規範の全ルールを網羅する受入れ fixture が `fixtures/bitz-sdd/` に追加され、`DOC-MULTI-UNSUPPORTED-001` が新仕様と整合している
 - `uv run fixtures/bitz-sdd/validate_fixtures.py` および `uv run fixtures/run_fixture_tests.py --target bitz-sdd` が通過する
-- `quality-plan` の計画と、作業者と別の担当（`reviewer`）による `quality-review` の結果が `.spec/extensions/bitz-quality/TASK-023/` に記録されている
+- `quality-plan` の計画と、作業者と別の担当（`reviewer`）による `quality-review` の結果が `.spec/extensions/bitz-quality/TASK-026/` に記録されている
