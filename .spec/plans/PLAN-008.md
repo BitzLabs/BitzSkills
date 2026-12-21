@@ -10,6 +10,13 @@ phases:
       - check: clean
       - lint: clean
       - manual: 独立検分で対応範囲と要件に重大な指摘が残っていない
+    passed:
+      commit: "0d478eab2164d01e75b217899ee392f8b0e6cbc6"
+      at: "2026-12-21"
+      by: "hide"
+      manual:
+        - condition: "独立検分で対応範囲と要件に重大な指摘が残っていない"
+          result: "利用者が独立検分で重大な指摘がなく検査が通ればP1通過と承認。ba1bdb64bの独立検分で重大0件、承認反映後の全自動条件も通過。"
   - id: P2
     title: "Core の操作と結果"
     exit:
