@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "DOC-CONFIG-SCHEMA-008",
+  "description": "異なる章の chapters[].docs に同じ文書 ID が重複している場合は DOC-CONFIG-SCHEMA になる",
+  "covers": [
+    "DOC-CONFIG-SCHEMA"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "1.0",
+  "id": "DOC-ARGS-001",
+  "description": "doc の後に build がない場合は引数の誤り（終了コード 4）になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "doc"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

@@ -51,7 +51,7 @@ class Versions(unittest.TestCase):
         pyproject = tomllib.loads((PLUGIN / "pyproject.toml").read_text(encoding="utf-8"))
         plugin = json.loads((PLUGIN / "plugin.json").read_text(encoding="utf-8"))
         compatibility = json.loads((PLUGIN / "core-compatibility.json").read_text(encoding="utf-8"))
-        self.assertEqual(bitz_sdd.__version__, "0.12.0")
+        self.assertEqual(bitz_sdd.__version__, "0.14.0")
         self.assertEqual(pyproject["project"]["version"], bitz_sdd.__version__)
         self.assertEqual(plugin["version"], bitz_sdd.__version__)
         self.assertEqual(compatibility["pluginVersion"], bitz_sdd.__version__)
@@ -454,3 +454,70 @@ class ConnectionsFollowSchema(unittest.TestCase):
         self.assertEqual(self.links_status(scope)[:2], (1, "failed"))
         passing = self.schemas_with(lambda rules: rules["coreIndex"].__setitem__("passingStatuses", ["passed_with_warnings"]))
         self.assertEqual(self.links_status(passing)[:2], (1, "failed"))
+
+
+class DocBuildFollowsSchema(unittest.TestCase):
+    """doc build・章立てマニフェスト・管理マニフェストの定数がスキーマに追従すること（spec/13_doc_build.md）。"""
+
+    def setUp(self) -> None:
+        self.ws = TempWorkspace()
+        self.dirs: list[Path] = []
+
+    def tearDown(self) -> None:
+        self.ws.cleanup()
+        for directory in self.dirs:
+            shutil.rmtree(directory, ignore_errors=True)
+
+    def schemas_with(self, change: Callable[[dict[str, dict[str, Any]]], None]) -> Schemas:
+        schemas, directory = modified_schemas(change)
+        self.dirs.append(directory)
+        return schemas
+
+    def _detailed_entry(self, doc_id: str, path: str, title: str = "題", status: str = "approved") -> dict[str, Any]:
+        return {
+            **core_entry(doc_id, path, title=title, status=status),
+            "statements": [],
+            "implements": [],
+            "tests": [],
+            "changes": [],
+        }
+
+    def test_doc_config_rules_followed(self) -> None:
+        from test_glossary import make_lint_index_core
+
+        self.ws.write(".spec/requirements/REQ-001.md", core_file("REQ-001", status="approved"))
+        payload = json.dumps(index_result([self._detailed_entry("REQ-001", ".spec/requirements/REQ-001.md")])).encode("utf-8")
+        fake_core = make_lint_index_core(self.ws.tmp, index_stdout=payload)
+
+        def change(documents: dict[str, dict[str, Any]]) -> None:
+            doc_rules = documents["doc-config.schema.json"]["$defs"]["rules"]["const"]
+            doc_rules["defaultOutputDir"] = "custom-out"
+            doc_rules["generatedMarker"] = "<!-- CUSTOM MARKER -->"
+            doc_rules["manifestFileName"] = ".custom-manifest.json"
+
+        schemas = self.schemas_with(change)
+        code, out, err = run_cli(["doc", "build", "--format", "json"], self.ws.root, fake_core, schemas)
+        self.assertEqual(code, 0, err)
+        result = json.loads(out)
+        schemas.doc_build_result_validator.validate(result)
+        self.assertEqual(result["outputDir"], "custom-out")
+        readme = (self.ws.root / "custom-out" / "README.md").read_text(encoding="utf-8")
+        self.assertTrue(readme.startswith("<!-- CUSTOM MARKER -->\n"))
+        self.assertTrue((self.ws.root / "custom-out" / ".custom-manifest.json").is_file())
+
+    def test_doc_manifest_schema_followed(self) -> None:
+        from test_glossary import make_lint_index_core
+
+        self.ws.write(".spec/requirements/REQ-001.md", core_file("REQ-001", status="approved"))
+        self.ws.write("docs/.bitz-doc-manifest.json", json.dumps({"schemaVersion": "1.0", "generator": "bitz-sdd", "files": []}))
+        payload = json.dumps(index_result([self._detailed_entry("REQ-001", ".spec/requirements/REQ-001.md")])).encode("utf-8")
+        fake_core = make_lint_index_core(self.ws.tmp, index_stdout=payload)
+
+        def change(documents: dict[str, dict[str, Any]]) -> None:
+            documents["doc-manifest.schema.json"]["properties"]["generator"]["const"] = "other-tool"
+
+        schemas = self.schemas_with(change)
+        code, out, _ = run_cli(["doc", "build", "--format", "json"], self.ws.root, fake_core, schemas)
+        self.assertEqual(code, 1)
+        result = json.loads(out)
+        self.assertEqual([d["code"] for d in result["diagnostics"]], ["DOC-MANIFEST-INVALID"])

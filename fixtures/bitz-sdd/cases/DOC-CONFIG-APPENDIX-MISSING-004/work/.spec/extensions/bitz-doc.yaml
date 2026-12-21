@@ -1,0 +1,4 @@
+schemaVersion: "1.0"
+appendices:
+  - title: "入門"
+    source: "guides/intro.md"

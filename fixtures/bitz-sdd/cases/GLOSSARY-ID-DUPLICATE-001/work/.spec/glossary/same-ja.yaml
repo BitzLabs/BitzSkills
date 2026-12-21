@@ -1,0 +1,9 @@
+schemaVersion: "1.0"
+domain: 日本語名重複
+terms:
+  - id: TERM-CORE-010
+    ja: 仕様文書
+    definition: 定義1。
+  - id: TERM-CORE-011
+    ja: 仕様文書
+    definition: 定義2。

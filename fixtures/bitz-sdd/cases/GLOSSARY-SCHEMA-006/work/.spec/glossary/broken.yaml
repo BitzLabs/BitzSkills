@@ -1,0 +1,10 @@
+schemaVersion: "1.0"
+domain: 破損
+unknownTop: true
+terms:
+  - id: TERM-CORE-001
+    ja: 仕様文書
+    definition: 定義。
+    definedBy: [REQ-999]
+    related: [TERM-CORE-999]
+    forbid: [禁止語テスト]

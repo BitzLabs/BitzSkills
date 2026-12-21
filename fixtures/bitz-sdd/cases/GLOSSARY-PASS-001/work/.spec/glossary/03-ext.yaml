@@ -1,0 +1,7 @@
+schemaVersion: "1.0"
+domain: 拡張概念
+terms:
+  - id: TERM-EXT-001
+    ja: 検討記録
+    definition: 検討の経過を残す文書。
+    related: [TERM-CORE-001]

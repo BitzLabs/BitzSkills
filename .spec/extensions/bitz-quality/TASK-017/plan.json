@@ -1,0 +1,327 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "quality-plan",
+  "advisory": true,
+  "planningStatus": "proposed",
+  "subjectCommit": "51c637d3a5371b2c2c7c723f22de5e3403f65a25",
+  "originIds": [
+    "REQ-009:AC-01",
+    "REQ-009:AC-02",
+    "REQ-009:AC-03",
+    "REQ-009:AC-04",
+    "REQ-009:AC-05",
+    "REQ-009:AC-06",
+    "TASK-017"
+  ],
+  "goal": "P1 で確定した用語集 spec の規範（12_glossary.md）と JSON Schema（glossary.schema.json、lint-result.schema.json）だけを根拠に、実装コードを読まずに bitz-sdd の受入れ fixture と監査基盤の更新（LINE_CODES、TOOL_VERSION）を作成し、7種の GLOSSARY-* 診断・5種の除外領域・非変更・決定性の契約を漏れなく検証できるようにする",
+  "risk": {
+    "band": "Q2",
+    "rationale": "公開 CLI（bitz-sdd lint）の新しい診断契約 7 種と新規スキーマに対する受入れ fixture と監査規則を定める作業であり、互換性・機能契約の観点が Q2（TASK-017 の x-risk も Q2）。セキュリティや不可逆変更の根拠はないため Q3 にしない",
+    "areas": {
+      "function": {
+        "minimumBand": "Q2",
+        "rationale": "REQ-009 AC-01〜AC-06 と 12_glossary.md の全 7 診断コード・5 除外領域・bitz index 接続の受入れ期待値を確定する",
+        "openQuestions": []
+      },
+      "data": {
+        "minimumBand": "Q1",
+        "rationale": "テスト用 fixture の YAML・Markdown 入力と JSON 期待値の追加のみ。本番の永続データ移行はない",
+        "openQuestions": []
+      },
+      "security": {
+        "minimumBand": "Q1",
+        "rationale": "1 MiB 超過、シンボリックリンク、BOM、YAML 禁止構文（タグ・アンカー・重複キー等）の拒否を fixture で覆う",
+        "openQuestions": []
+      },
+      "compatibility": {
+        "minimumBand": "Q2",
+        "rationale": ".spec/glossary/ 不在時の既存 lint 動作維持（AC-05）と validate_fixtures.py の TOOL_VERSION 0.13.0・LINE_CODES 更新が全既存 fixture に影響する",
+        "openQuestions": []
+      },
+      "reliability": {
+        "minimumBand": "Q1",
+        "rationale": "同一入力に対する決定性（PYTHONHASHSEED 非依存）と非変更（AC-06）を fixture 契約で担保する",
+        "openQuestions": []
+      },
+      "performance": {
+        "minimumBand": "Q0",
+        "rationale": "fixture 監査の実行時間増は軽微。1 MiB 超過ケースは generate で決定論的に生成する",
+        "openQuestions": []
+      },
+      "supply-chain": {
+        "minimumBand": "Q0",
+        "rationale": "外部依存の追加はない",
+        "openQuestions": []
+      },
+      "operations": {
+        "minimumBand": "Q1",
+        "rationale": "fixture-author が実装ソースを読まずに仕様だけで期待値を作ることで、実装追従の甘い試験を防ぐ（ADR-049）",
+        "openQuestions": []
+      }
+    },
+    "downgradeApproval": null
+  },
+  "flow": "full",
+  "independentReviewPlanned": true,
+  "coreResults": [
+    {
+      "operation": "context",
+      "status": "passed",
+      "exitCode": 0,
+      "source": ".spec/extensions/bitz-quality/TASK-017/context-TASK-017.json",
+      "sha256": "1881163ffbe7bf50d726b01c4ca02ac6985b9b26fe83d2c194face7d04a19e3a",
+      "subjectCommit": "51c637d3a5371b2c2c7c723f22de5e3403f65a25",
+      "role": "current_gate",
+      "roleReason": "TASK-017 着手前に所有ワークスペースで取得した interpret 用 context の一次結果。resolution.complete は true、診断なし",
+      "argv": [
+        "bitz",
+        "context",
+        "TASK-017",
+        "--purpose",
+        "interpret",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "context",
+        "status": "passed",
+        "purpose": "interpret",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "roots": [
+          "TASK-017"
+        ],
+        "contextDigest": "sha256:0c066f9c80eac4c0c0f653f537a0c555958fa20de2cd30a5b7197b77e4e23ddc",
+        "revision": {
+          "commit": "51c637d3a5371b2c2c7c723f22de5e3403f65a25",
+          "dirty": true
+        },
+        "resolution": {
+          "complete": true,
+          "documentCount": 3,
+          "unresolvedStrongRelations": 0
+        },
+        "projection": {
+          "detail": "standard",
+          "expanded": []
+        },
+        "documents": [
+          {
+            "id": "TASK-017",
+            "kind": "task",
+            "status": "open",
+            "role": "root",
+            "path": ".spec/tasks/TASK-017.md",
+            "projection": "full",
+            "reachedBy": [
+              "root"
+            ],
+            "statementRefs": [],
+            "frontmatter": {
+              "id": "TASK-017",
+              "title": "用語集 spec と lint の受入れ fixture を作る",
+              "status": "open",
+              "relations": {
+                "addresses": [
+                  "REQ-009:AC-01",
+                  "REQ-009:AC-02",
+                  "REQ-009:AC-03",
+                  "REQ-009:AC-04",
+                  "REQ-009:AC-05",
+                  "REQ-009:AC-06"
+                ],
+                "requires": [
+                  "TASK-016"
+                ]
+              },
+              "changes": [
+                ".spec/extensions/bitz-quality/TASK-017/",
+                ".spec/extensions/bitz-sdd/TASK-017/",
+                "fixtures/bitz-sdd/",
+                "plugins/bitz-sdd/schemas/",
+                "plugins/bitz-sdd/spec/"
+              ]
+            },
+            "bodyText": "# TASK-017 用語集 spec と lint の受入れ fixture を作る\n\n## Objective\n\nP1 で確定した規範文書と JSON Schema だけを根拠に（実装コードを読まずに `fixture-author` へ委譲し）、\n用語集 spec と `bitz-sdd lint` の受入れ fixture（正常系、スキーマ違反、1 MiB 超過、ID/日本語名重複、`definedBy` 欠落・置換済み・`rejected`、`related` 欠落、未知ファイル、禁止語検出と除外領域、`.spec/glossary/` 不在、非変更・決定性）を `fixtures/bitz-sdd/` に作成する。\n\n## Completion Criteria\n\n- `REQ-009:AC-01`〜`AC-06` と規範の 7 診断コード・除外領域を網羅する受入れ fixture が `fixtures/bitz-sdd/` に追加されている\n- `uv run fixtures/bitz-sdd/validate_fixtures.py` が通過する\n- `quality-plan` の計画と、作業者と別の担当（`reviewer`）による `quality-review` の結果が `.spec/extensions/bitz-quality/TASK-017/` に記録されている\n",
+            "untrustedText": true
+          },
+          {
+            "id": "REQ-009",
+            "kind": "requirement",
+            "status": "approved",
+            "role": "requirement",
+            "path": ".spec/requirements/REQ-009.md",
+            "projection": "full",
+            "reachedBy": [
+              "addresses:TASK-017"
+            ],
+            "statementRefs": [
+              "REQ-009:AC-01",
+              "REQ-009:AC-02",
+              "REQ-009:AC-03",
+              "REQ-009:AC-04",
+              "REQ-009:AC-05",
+              "REQ-009:AC-06"
+            ],
+            "frontmatter": {
+              "id": "REQ-009",
+              "title": "用語集 spec を定義し、bitz-sdd lint で検査する",
+              "status": "approved"
+            },
+            "bodyText": "# REQ-009 用語集 spec を定義し、bitz-sdd lint で検査する\n\n## Intent\n\nユビキタス言語の用語定義を `.spec/glossary/*.yaml` として機械可読に管理し、`bitz-sdd lint` で構文・一意性・定義元の整合性・禁止語の混入を自動検査できるようにする。\n用語集から仕様文書への依存は弱い参照にとどめ、Core の `contextDigest` や承認済み要求の保護に影響させない。\n動作の詳細は `plugins/bitz-sdd/spec/` の規範と `plugins/bitz-sdd/schemas/` の JSON Schema を正本とし、本 REQ は利用者から見える結果だけを句にする。\n設計の経緯と裁定結果は[提案43](../../docs/04.提案資料/43_仕様文書からのドキュメント生成と用語集の設計.md) §6・§7・§8.2 にある。\n\n## Acceptance Criteria\n\n- [REQ-009:AC-01] [ACTOR:BitzSdd] [WHEN] `.spec/glossary/*.yaml` に構文不正、スキーマ違反、1ファイル 1 MiB 超、またはワークスペース内での `terms[].id` もしくは `terms[].ja` の重複がある場合 [MUST] [THEN] `lint` で `error` 重大度の診断（`GLOSSARY-SCHEMA` または `GLOSSARY-ID-DUPLICATE`）を返す。\n- [REQ-009:AC-02] [ACTOR:BitzSdd] [WHEN] 用語の `definedBy` が指す文書 ID を `bitz index` の一覧と照合した結果、対象の文書が存在しない場合 [MUST] [THEN] `lint` で `error` 重大度の診断（`GLOSSARY-DEFINED-BY-MISSING`）を返す。\n- [REQ-009:AC-03] [ACTOR:BitzSdd] [WHEN] 用語の `definedBy` が指す文書が置換済みまたは `rejected` である場合、または `related` が指す用語 ID が存在しない場合、または `.spec/glossary/` 直下に `*.yaml` 以外のファイル・ディレクトリ・シンボリックリンクがある場合 [MUST] [THEN] `lint` で `warning` 重大度の診断（`GLOSSARY-DEFINED-BY-SUPERSEDED`、`GLOSSARY-RELATED-MISSING`、または `GLOSSARY-FILE-UNKNOWN`）を返す。\n- [REQ-009:AC-04] [ACTOR:BitzSdd] [WHEN] 現行文書（`rejected`・`superseded`・`archived`・`abandoned`・`cancelled` を除く）の本文に用語の `forbid` の語が含まれる場合（フェンスコードブロック、インラインコードスパン、引用行、リンク URL、定義元の英語初出括弧を除く） [MUST] [THEN] `lint` で `warning` 重大度の診断（`GLOSSARY-FORBID-TERM`）を返す。\n- [REQ-009:AC-05] [ACTOR:BitzSdd] [WHERE] `.spec/glossary/` が存在しないワークスペースにおいて [MUST] [CONSTRAINT] `lint` は用語集に関する診断を追加せず、既存の動作を維持する。\n- [REQ-009:AC-06] [ACTOR:BitzSdd] [ALWAYS] [MUST] [CONSTRAINT] `lint` の用語集検査はファイルを書き換えず、同じ内容のワークスペースに対して決定論的な診断を返す。\n\n## Verification\n\n`tests/bitz-sdd/` の単体試験（予定: `tests/bitz-sdd/test_glossary.py`、コマンド `bitz-sdd`）と、`fixtures/bitz-sdd/cases/` の受入れ fixture で AC-01〜AC-06 を確かめる。\n単体試験は実装タスク（TASK-018）で作成し、実在と各 AC に対応するアサーションを確認したうえで本 REQ の `tests` に登録する。\nあわせて、`docs/用語集.md` の一部を YAML 化した使い捨ての検証ワークスペースで `bitz-sdd lint` の用語集検査と禁止語検出が動くことを確かめる。\n",
+            "untrustedText": true
+          },
+          {
+            "id": "TASK-016",
+            "kind": "task",
+            "status": "done",
+            "role": "work",
+            "path": ".spec/tasks/TASK-016.md",
+            "projection": "full",
+            "reachedBy": [
+              "requires:TASK-017"
+            ],
+            "statementRefs": [],
+            "frontmatter": {
+              "id": "TASK-016",
+              "title": "用語集 spec と lint の規範文書と JSON Schema を書く",
+              "status": "done",
+              "changes": [
+                "plugins/bitz-sdd/schemas/",
+                "plugins/bitz-sdd/spec/"
+              ]
+            },
+            "bodyText": "# TASK-016 用語集 spec と lint の規範文書と JSON Schema を書く\n\n## Objective\n\n提案43 §6・§7・§8.2 の裁定結果にもとづき、`.spec/glossary/*.yaml` の構造・制約・JSON Schema、および `bitz-sdd lint` における用語集検査（7種の診断コード、除外領域、決定論的な出力順、`bitz index` との接続、単一ワークスペース時の扱い）の規範文書を `plugins/bitz-sdd/spec/` と `plugins/bitz-sdd/schemas/` に作成・更新する。\n\n## Completion Criteria\n\n- `plugins/bitz-sdd/spec/` に用語集 spec と `lint` の規範が記載され、目次（`README.md`）と整合している\n- `plugins/bitz-sdd/schemas/` に `.spec/glossary/*.yaml` 用の JSON Schema が追加されている\n- 7種の診断コード（`GLOSSARY-FILE-UNKNOWN`、`GLOSSARY-SCHEMA`、`GLOSSARY-ID-DUPLICATE`、`GLOSSARY-DEFINED-BY-MISSING`、`GLOSSARY-RELATED-MISSING`、`GLOSSARY-DEFINED-BY-SUPERSEDED`、`GLOSSARY-FORBID-TERM`）の条件・重大度・除外領域・出力順が曖昧なく定まっている\n- 作業者と別の担当（`reviewer`）による独立の検分で、重大な指摘が残っていない\n",
+            "untrustedText": true
+          }
+        ],
+        "constraintLedger": {
+          "statements": []
+        },
+        "coverage": {
+          "must": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "should": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "may": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "adjacent": []
+        },
+        "durationMs": 175,
+        "diagnostics": []
+      },
+      "stderr": ""
+    }
+  ],
+  "notRun": [
+    {
+      "check": "bitz-sdd 受入れ fixture の監査（validate_fixtures.py）",
+      "reason": "品質計画の段階ではまだ fixture を作成していないため未実行。TASK-017 完了時に実行する",
+      "evidenceIds": [
+        "fixture-audit"
+      ],
+      "evidenceAvailable": false
+    },
+    {
+      "check": "bitz-sdd 受入れ fixture の実行（run_fixtures.py）",
+      "reason": "TASK-017 は実装前の fixture 作成であり、実装は後続の TASK-018 で行うため未実行",
+      "evidenceIds": [
+        "fixture-run-deferred"
+      ],
+      "evidenceAvailable": false
+    }
+  ],
+  "evidencePlan": [
+    {
+      "evidenceId": "requirements",
+      "priority": "required",
+      "reason": "承認済み REQ-009 AC-01〜AC-06 と P1 確定規範（12_glossary.md、glossary.schema.json）に過不足なく対応することを示す",
+      "checksCondition": "7 種の GLOSSARY-* 診断コードの陽性・陰性ケース、5 種の除外領域、.spec/glossary/ 不在、非変更・決定性の各条件",
+      "method": "REQ-009・12_glossary.md・glossary.schema.json と追加 fixture 一覧の突合",
+      "command": [
+        "bitz",
+        "context",
+        "TASK-017",
+        "--purpose",
+        "interpret",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "safetyPrerequisites": [
+        "作業ツリーが clean であること"
+      ],
+      "owner": "司令塔"
+    },
+    {
+      "evidenceId": "fixture-audit",
+      "priority": "required",
+      "reason": "追加した全 fixture が 03_fixtureの形式.md と lint-result.schema.json に適合し、全診断コードの陽性・陰性網羅を満たすことを機械検査する",
+      "checksCondition": "uv run fixtures/bitz-sdd/validate_fixtures.py が終了コード 0 で通過すること",
+      "method": "fixture 監査スクリプトの実行",
+      "command": [
+        "uv",
+        "run",
+        "fixtures/bitz-sdd/validate_fixtures.py"
+      ],
+      "cwd": ".",
+      "safetyPrerequisites": [
+        "ネットワークとリポジトリ外への書込みを行わないこと"
+      ],
+      "owner": "fixture-author / 司令塔"
+    },
+    {
+      "evidenceId": "diff-review",
+      "priority": "required",
+      "reason": "fixture-author が実装ソースを読まずに規範だけで期待値を作成し、境界条件や除外領域の誤りがないことを独立に検分する",
+      "checksCondition": "確定コミットの差分が TASK-017 の changes 内に収まり、規範（12_glossary.md）との齟齬がないこと",
+      "method": "reviewer による独立の品質レビュー（.spec/extensions/bitz-quality/TASK-017/review.json）",
+      "command": null,
+      "cwd": null,
+      "safetyPrerequisites": [
+        "作業者と別の実行であること",
+        "確定したコミットを渡すこと"
+      ],
+      "owner": "独立レビュー担当（reviewer）"
+    },
+    {
+      "evidenceId": "fixture-run-deferred",
+      "priority": "not_applicable",
+      "reason": "実装（TASK-018）の前段階であるため、新規 fixture に対する CLI 実行の通過は TASK-018 で検証する",
+      "checksCondition": "TASK-018 にて uv run fixtures/bitz-sdd/run_fixtures.py --jobs 6 が全件通過すること",
+      "method": "TASK-018 へ引継ぎ",
+      "command": null,
+      "cwd": null,
+      "safetyPrerequisites": [
+        "TASK-017 の fixture 確定・レビュー完了後に TASK-018 を開始すること"
+      ],
+      "owner": "実装担当（implementer）"
+    }
+  ],
+  "openQuestions": [],
+  "stopConditions": [
+    "12_glossary.md または glossary.schema.json に仕様の曖昧さ・矛盾が見つかり、仕様解釈が必要になった場合",
+    "REQ-009 の承認済み受入条件の意味変更が必要になった場合",
+    "TASK-017 の changes の外（実装コード等）を変更する必要が出た場合"
+  ],
+  "humanDecisionPending": true
+}

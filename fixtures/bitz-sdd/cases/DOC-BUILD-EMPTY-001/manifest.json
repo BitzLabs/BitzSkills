@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "DOC-BUILD-EMPTY-001",
+  "description": "文書が 0 件かつ既存の管理マニフェストがある場合は全削除せず DOC-BUILD-EMPTY で停止する",
+  "covers": [
+    "DOC-BUILD-EMPTY"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "doc",
+    "build",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

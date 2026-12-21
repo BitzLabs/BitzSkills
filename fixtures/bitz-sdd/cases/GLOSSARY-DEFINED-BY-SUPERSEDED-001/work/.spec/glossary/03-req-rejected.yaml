@@ -1,0 +1,7 @@
+schemaVersion: "1.0"
+domain: D3
+terms:
+  - id: TERM-CORE-003
+    ja: 語3
+    definition: 定義3。
+    definedBy: [REQ-001]

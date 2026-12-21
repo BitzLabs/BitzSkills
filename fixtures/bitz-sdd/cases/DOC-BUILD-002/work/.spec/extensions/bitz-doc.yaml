@@ -1,0 +1,17 @@
+schemaVersion: "1.0"
+outputDir: "generated/spec-docs"
+title: "カスタム仕様書"
+summary: "カスタム出力先のテスト"
+chapters:
+  - id: "ch-req"
+    title: "要件"
+    docs: [REQ-001]
+  - id: "ch-draft"
+    title: "草案のみ"
+    docs: [REQ-002]
+  - id: "ch-adr"
+    title: "決定"
+    docs: [ADR-001, ADR-002]
+appendices:
+  - title: "付録"
+    source: "guides/appendix.md"

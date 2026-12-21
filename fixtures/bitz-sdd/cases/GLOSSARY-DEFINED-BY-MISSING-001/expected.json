@@ -1,0 +1,25 @@
+{
+  "exitCode": 1,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.14.0",
+    "operation": "lint",
+    "status": "failed",
+    "diagnostics": [
+      {
+        "code": "GLOSSARY-DEFINED-BY-MISSING",
+        "severity": "error",
+        "path": ".spec/glossary/missing-adr.yaml",
+        "line": null
+      },
+      {
+        "code": "GLOSSARY-DEFINED-BY-MISSING",
+        "severity": "error",
+        "path": ".spec/glossary/missing-req.yaml",
+        "line": null
+      }
+    ]
+  }
+}

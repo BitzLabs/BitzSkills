@@ -1,0 +1,6 @@
+schemaVersion: "1.0"
+domain: &d 共通
+terms:
+  - id: TERM-A-001
+    ja: *d
+    definition: 定義。

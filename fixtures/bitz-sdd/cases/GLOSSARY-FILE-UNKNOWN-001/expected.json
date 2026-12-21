@@ -1,0 +1,55 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.14.0",
+    "operation": "lint",
+    "status": "passed_with_warnings",
+    "diagnostics": [
+      {
+        "code": "GLOSSARY-FILE-UNKNOWN",
+        "severity": "warning",
+        "path": ".spec/glossary/.hidden.yaml",
+        "line": null
+      },
+      {
+        "code": "GLOSSARY-FILE-UNKNOWN",
+        "severity": "warning",
+        "path": ".spec/glossary/.yaml",
+        "line": null
+      },
+      {
+        "code": "GLOSSARY-FILE-UNKNOWN",
+        "severity": "warning",
+        "path": ".spec/glossary/README.md",
+        "line": null
+      },
+      {
+        "code": "GLOSSARY-FILE-UNKNOWN",
+        "severity": "warning",
+        "path": ".spec/glossary/UPPER.YAML",
+        "line": null
+      },
+      {
+        "code": "GLOSSARY-FILE-UNKNOWN",
+        "severity": "warning",
+        "path": ".spec/glossary/extra.yml",
+        "line": null
+      },
+      {
+        "code": "GLOSSARY-FILE-UNKNOWN",
+        "severity": "warning",
+        "path": ".spec/glossary/link.yaml",
+        "line": null
+      },
+      {
+        "code": "GLOSSARY-FILE-UNKNOWN",
+        "severity": "warning",
+        "path": ".spec/glossary/sub",
+        "line": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "exitCode": 1,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.14.0",
+    "operation": "lint",
+    "status": "failed",
+    "diagnostics": [
+      {
+        "code": "EXT-CORE-CHECK-FAILED",
+        "severity": "error",
+        "path": null,
+        "line": null
+      },
+      {
+        "code": "GLOSSARY-FILE-UNKNOWN",
+        "severity": "warning",
+        "path": ".spec/glossary/README.md",
+        "line": null
+      },
+      {
+        "code": "GLOSSARY-RELATED-MISSING",
+        "severity": "warning",
+        "path": ".spec/glossary/terms.yaml",
+        "line": null
+      },
+      {
+        "code": "GLOSSARY-FORBID-TERM",
+        "severity": "warning",
+        "path": ".spec/notes/NOTE-001.md",
+        "line": 16
+      }
+    ]
+  }
+}

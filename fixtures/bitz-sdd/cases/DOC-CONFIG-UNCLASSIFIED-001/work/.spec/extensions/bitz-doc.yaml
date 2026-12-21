@@ -1,0 +1,5 @@
+schemaVersion: "1.0"
+chapters:
+  - id: "ch1"
+    title: "第1章"
+    docs: [REQ-001]

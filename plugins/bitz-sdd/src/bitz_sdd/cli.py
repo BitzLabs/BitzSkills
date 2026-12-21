@@ -61,6 +61,12 @@ JOURNAL_ADD = ("journal", "add")
 PLAN_NEW = ("plan", "new")
 PLAN_PASS = ("plan", "pass")
 WRITE_COMMANDS = (RECORD_VERIFY, JOURNAL_ADD, PLAN_NEW, PLAN_PASS)
+DOC_BUILD = ("doc", "build")
+DOC_BUILD_OPTIONS: dict[str, bool] = {
+    "--workspace": True,
+    "--check": False,
+    "--format": True,
+}
 
 USAGE = """\
 使い方:
@@ -78,6 +84,7 @@ USAGE = """\
   bitz-sdd plan new --title <題> (--single-phase | --phase <題>...) [--serves <MS-ID>]... [--workspace <パス>] [--format json|text]
   bitz-sdd links <ID> [--workspace <パス>] [--format json|text]
   bitz-sdd graph <ID> [--depth <深さ>] [--workspace <パス>] [--format json|text]
+  bitz-sdd doc build [--workspace <パス>] [--check] [--format json|text]
   bitz-sdd --version
   bitz-sdd --help
 
@@ -102,6 +109,8 @@ USAGE = """\
   graph           文書から --depth までの型のある関係を、Mermaid の図にする。text の形では図の文字列だけを書き、
                   診断は標準エラー出力へ書く（ファイルを書かない）
                   links と graph は Core 1.1 以上の文書索引（bitz index）を使い、Core の check と拡張の lint は行わない
+  doc build       単一ワークスペースの仕様文書から GFM ドキュメントを決定論的に生成する。--check を付けると
+                  ファイルを一切変更せずに鮮度・衝突を検査する（差分・衝突があれば終了コード1）
 
 オプション:
   --workspace <パス>    ワークスペースを探し始めるパス（既定は現在のディレクトリ）
@@ -111,6 +120,7 @@ USAGE = """\
   --now                 report の基準の時点を、HEAD のコミットの日時ではなく実行した時点にする
   --timeout <秒>        record verify で Core の verify に渡す制限時間（1〜3600）
   --depth <深さ>        graph でたどる関係の数（1〜9。既定は1）
+  --check               doc build でファイルを変更せずに鮮度・衝突だけを検査する
   --format json|text    結果の形（既定は text）
 
 record verify のオプション:
@@ -352,6 +362,33 @@ def _parse_connection(command: str, argv: Sequence[str], schemas: Schemas) -> Ar
     )
 
 
+def _parse_doc_build(argv: Sequence[str]) -> Arguments:
+    """doc build の引数（`doc` の後。13_doc_build §1.1）。"""
+    if not argv or argv[0] != DOC_BUILD[1]:
+        raise ArgumentError("doc には build が要る")
+    options: dict[str, Any] = {}
+    index = 1
+    while index < len(argv):
+        token = argv[index]
+        if not token.startswith("-"):
+            raise ArgumentError(f"doc build は位置引数を取らない: {token}")
+        if token not in DOC_BUILD_OPTIONS:
+            raise ArgumentError(f"doc build の未知のオプション: {token}")
+        if token in options:
+            raise ArgumentError(f"同じオプションを2回以上指定した: {token}")
+        if DOC_BUILD_OPTIONS[token]:
+            if index + 1 >= len(argv) or argv[index + 1].startswith("--"):
+                raise ArgumentError(f"オプションの値がない: {token}")
+            options[token] = argv[index + 1]
+            index += 2
+        else:
+            options[token] = True
+            index += 1
+    if options.get("--format", FORMATS[0]) not in FORMATS:
+        raise ArgumentError(f"--format の値は json か text である: {options['--format']}")
+    return Arguments(command=DOC_BUILD[0], options=options)
+
+
 def parse_arguments(argv: Sequence[str], schemas: Schemas | None = None) -> Arguments:
     """引数を解釈する。誤りは ArgumentError（ワークスペースの決定より先に判定する。01 §3）。"""
     if not argv:
@@ -361,6 +398,8 @@ def parse_arguments(argv: Sequence[str], schemas: Schemas | None = None) -> Argu
     if list(argv) == ["--help"]:
         return Arguments(command="--help")
     command = argv[0]
+    if command == DOC_BUILD[0]:
+        return _parse_doc_build(argv[1:])
     if command in CONNECTION_OPTIONS:
         return _parse_connection(command, argv[1:], schemas if schemas is not None else default_schemas())
     for write_command in WRITE_COMMANDS:
@@ -653,6 +692,11 @@ def run(
                 text = _json(outcome.result) if arguments.format == "json" else links_text(outcome) + "".join(
                     f"{line}\n" for line in (["診断:", *_diagnostic_lines(outcome.result)] if outcome.result["diagnostics"] else [])
                 )
+        elif arguments.command == DOC_BUILD[0]:
+            from bitz_sdd.doc_build import doc_build_text, run_doc_build
+
+            outcome = run_doc_build(start, "--check" in arguments.options, loaded, env)
+            text = _json(outcome.result) if arguments.format == "json" else doc_build_text(outcome.result)
         elif arguments.command == "lint":
             from bitz_sdd.lint import run_lint
 

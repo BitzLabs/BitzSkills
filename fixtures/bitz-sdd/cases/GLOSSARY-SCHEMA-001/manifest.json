@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0",
+  "id": "GLOSSARY-SCHEMA-001",
+  "description": "用語集ファイルが 1 MiB（1,048,576 バイト）を超えると中身を読まずに GLOSSARY-SCHEMA になる",
+  "covers": [
+    "GLOSSARY-SCHEMA"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "generate": [
+        {
+          "path": ".spec/glossary/huge.yaml",
+          "bytes": 1048577
+        }
+      ]
+    }
+  ]
+}

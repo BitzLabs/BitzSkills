@@ -1,0 +1,15 @@
+schemaVersion: "1.0"
+domain: ID重複
+terms:
+  - id: TERM-CORE-001
+    ja: 語1
+    definition: 定義1。
+  - id: TERM-CORE-001
+    ja: 語2
+    definition: 定義2。
+  - id: TERM-CORE-002
+    ja: 語3
+    definition: 定義3。
+  - id: TERM-CORE-002
+    ja: 語4
+    definition: 定義4。

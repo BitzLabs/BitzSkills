@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "DOC-BUILD-CONFLICT-006",
+  "description": "生成対象と重ならない既存の手書きファイルは DOC-BUILD-CONFLICT にならず無傷で共存する",
+  "covers": [
+    "DOC-BUILD-CONFLICT"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "doc",
+    "build",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

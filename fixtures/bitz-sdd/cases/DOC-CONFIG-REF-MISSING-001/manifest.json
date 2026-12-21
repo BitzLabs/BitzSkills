@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "DOC-CONFIG-REF-MISSING-001",
+  "description": "chapters[].docs に存在しない文書 ID がある場合は lint で DOC-CONFIG-REF-MISSING になる",
+  "covers": [
+    "DOC-CONFIG-REF-MISSING"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

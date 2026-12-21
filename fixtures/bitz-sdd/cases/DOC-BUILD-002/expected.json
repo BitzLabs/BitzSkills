@@ -1,0 +1,80 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.14.0",
+    "operation": "doc-build",
+    "status": "passed",
+    "checkOnly": false,
+    "outputDir": "generated/spec-docs",
+    "written": [
+      "README.md",
+      "archive/ADR-002.md",
+      "book/ch-adr.md",
+      "book/ch-req.md",
+      "glossary.md",
+      "review-dashboard.md",
+      "roadmap.md",
+      "specs/ADR-001.md",
+      "specs/REQ-001.md",
+      "specs/REQ-002.md",
+      "traceability.md"
+    ],
+    "unchanged": [],
+    "deleted": [],
+    "diagnostics": []
+  },
+  "files": [
+    {
+      "path": "generated/spec-docs/.bitz-doc-manifest.json",
+      "change": "created",
+      "text": "{\n  \"schemaVersion\": \"1.0\",\n  \"generator\": \"bitz-sdd\",\n  \"files\": [\n    \"README.md\",\n    \"archive/ADR-002.md\",\n    \"book/ch-adr.md\",\n    \"book/ch-req.md\",\n    \"glossary.md\",\n    \"review-dashboard.md\",\n    \"roadmap.md\",\n    \"specs/ADR-001.md\",\n    \"specs/REQ-001.md\",\n    \"specs/REQ-002.md\",\n    \"traceability.md\"\n  ]\n}\n"
+    },
+    {
+      "path": "generated/spec-docs/README.md",
+      "change": "created"
+    },
+    {
+      "path": "generated/spec-docs/archive/ADR-002.md",
+      "change": "created"
+    },
+    {
+      "path": "generated/spec-docs/book/ch-adr.md",
+      "change": "created"
+    },
+    {
+      "path": "generated/spec-docs/book/ch-req.md",
+      "change": "created"
+    },
+    {
+      "path": "generated/spec-docs/glossary.md",
+      "change": "created"
+    },
+    {
+      "path": "generated/spec-docs/review-dashboard.md",
+      "change": "created"
+    },
+    {
+      "path": "generated/spec-docs/roadmap.md",
+      "change": "created"
+    },
+    {
+      "path": "generated/spec-docs/specs/ADR-001.md",
+      "change": "created"
+    },
+    {
+      "path": "generated/spec-docs/specs/REQ-001.md",
+      "change": "created"
+    },
+    {
+      "path": "generated/spec-docs/specs/REQ-002.md",
+      "change": "created"
+    },
+    {
+      "path": "generated/spec-docs/traceability.md",
+      "change": "created"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "DOC-MANIFEST-INVALID-002",
+  "description": "既存の .bitz-doc-manifest.json がスキーマ違反の場合は書込み・削除せず DOC-MANIFEST-INVALID で停止する",
+  "covers": [
+    "DOC-MANIFEST-INVALID"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "doc",
+    "build",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "exitCode": 1,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.14.0",
+    "operation": "lint",
+    "status": "failed",
+    "diagnostics": [
+      {
+        "code": "GLOSSARY-SCHEMA",
+        "severity": "error",
+        "path": ".spec/glossary/01-tag.yaml",
+        "line": null
+      },
+      {
+        "code": "GLOSSARY-SCHEMA",
+        "severity": "error",
+        "path": ".spec/glossary/02-anchor.yaml",
+        "line": null
+      },
+      {
+        "code": "GLOSSARY-SCHEMA",
+        "severity": "error",
+        "path": ".spec/glossary/03-merge.yaml",
+        "line": null
+      },
+      {
+        "code": "GLOSSARY-SCHEMA",
+        "severity": "error",
+        "path": ".spec/glossary/04-dup-key.yaml",
+        "line": null
+      },
+      {
+        "code": "GLOSSARY-SCHEMA",
+        "severity": "error",
+        "path": ".spec/glossary/05-complex-key.yaml",
+        "line": null
+      },
+      {
+        "code": "GLOSSARY-SCHEMA",
+        "severity": "error",
+        "path": ".spec/glossary/06-multi-doc.yaml",
+        "line": null
+      },
+      {
+        "code": "GLOSSARY-SCHEMA",
+        "severity": "error",
+        "path": ".spec/glossary/07-top-list.yaml",
+        "line": null
+      },
+      {
+        "code": "GLOSSARY-SCHEMA",
+        "severity": "error",
+        "path": ".spec/glossary/08-syntax.yaml",
+        "line": null
+      }
+    ]
+  }
+}

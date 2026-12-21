@@ -1,0 +1,31 @@
+{
+  "exitCode": 1,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.14.0",
+    "operation": "lint",
+    "status": "failed",
+    "diagnostics": [
+      {
+        "code": "GLOSSARY-SCHEMA",
+        "severity": "error",
+        "path": ".spec/glossary/broken.yaml",
+        "line": null
+      },
+      {
+        "code": "GLOSSARY-RELATED-MISSING",
+        "severity": "warning",
+        "path": ".spec/glossary/main.yaml",
+        "line": null
+      },
+      {
+        "code": "GLOSSARY-RELATED-MISSING",
+        "severity": "warning",
+        "path": ".spec/glossary/ref-broken.yaml",
+        "line": null
+      }
+    ]
+  }
+}

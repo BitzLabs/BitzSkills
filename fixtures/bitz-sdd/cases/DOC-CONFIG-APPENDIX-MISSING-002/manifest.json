@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0",
+  "id": "DOC-CONFIG-APPENDIX-MISSING-002",
+  "description": "appendices[].source がディレクトリまたはシンボリックリンクの場合は lint で DOC-CONFIG-APPENDIX-MISSING になる",
+  "covers": [
+    "DOC-CONFIG-APPENDIX-MISSING"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "symlinks": [
+        {
+          "path": "guides/link.md",
+          "target": "real.md"
+        }
+      ]
+    }
+  ]
+}

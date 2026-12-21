@@ -1,0 +1,31 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.14.0",
+    "operation": "lint",
+    "status": "passed_with_warnings",
+    "diagnostics": [
+      {
+        "code": "GLOSSARY-FORBID-TERM",
+        "severity": "warning",
+        "path": ".spec/requirements/REQ-002.md",
+        "line": 11
+      },
+      {
+        "code": "GLOSSARY-FORBID-TERM",
+        "severity": "warning",
+        "path": ".spec/requirements/REQ-002.md",
+        "line": 12
+      },
+      {
+        "code": "GLOSSARY-FORBID-TERM",
+        "severity": "warning",
+        "path": ".spec/requirements/REQ-002.md",
+        "line": 13
+      }
+    ]
+  }
+}

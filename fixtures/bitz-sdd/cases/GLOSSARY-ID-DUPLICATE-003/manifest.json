@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "GLOSSARY-ID-DUPLICATE-003",
+  "description": "terms[].id が異なり terms[].ja も大文字と小文字を区別して一致しなければ GLOSSARY-ID-DUPLICATE にならない",
+  "covers": [
+    "GLOSSARY-ID-DUPLICATE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

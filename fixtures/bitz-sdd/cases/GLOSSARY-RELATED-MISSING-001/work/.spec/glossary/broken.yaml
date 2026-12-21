@@ -1,0 +1,7 @@
+schemaVersion: "1.0"
+domain: 破損
+extra: x
+terms:
+  - id: TERM-BROKEN-001
+    ja: 破損語
+    definition: 定義。

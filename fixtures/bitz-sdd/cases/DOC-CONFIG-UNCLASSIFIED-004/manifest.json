@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "DOC-CONFIG-UNCLASSIFIED-004",
+  "description": "現行有効文書がすべて分類済みであれば draft や superseded や TASK が章外でも DOC-CONFIG-UNCLASSIFIED にならない",
+  "covers": [
+    "DOC-CONFIG-UNCLASSIFIED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

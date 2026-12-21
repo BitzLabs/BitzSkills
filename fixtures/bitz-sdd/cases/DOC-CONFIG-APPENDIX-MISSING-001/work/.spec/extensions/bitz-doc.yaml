@@ -1,0 +1,4 @@
+schemaVersion: "1.0"
+appendices:
+  - title: "存在しない付録"
+    source: "guides/missing.md"

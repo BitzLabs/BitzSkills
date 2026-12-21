@@ -59,8 +59,18 @@ LINE_CODES = {  # 01_共通契約 §6.1 の line の表
     "JOURNAL-ENTRY",
     "JOURNAL-ORDER",
     "JOURNAL-CLOSED",
+    "GLOSSARY-FORBID-TERM",
 }
-TOOL_VERSION = "0.12.0"  # 01_共通契約 §3（実地の利用で見つけた使いにくさの改良の版）
+TOOL_VERSION = "0.14.0"  # 01_共通契約 §3（単一ワークスペースのドキュメント生成の版）
+DOC_BUILD_ERROR_CODES = {"EXT-WORKSPACE-MISSING", "EXT-MULTI-UNSUPPORTED", "EXT-CORE-UNAVAILABLE", "EXT-CORE-INDEX-UNAVAILABLE"}
+DOC_BUILD_STOP_EARLY = DOC_BUILD_ERROR_CODES | {
+    "EXT-CORE-CHECK-FAILED",
+    "EXT-CORE-INDEX-FAILED",
+    "DOC-CONFIG-SCHEMA",
+    "DOC-CONFIG-REF-MISSING",
+    "DOC-CONFIG-APPENDIX-MISSING",
+}
+DOC_BUILD_STOP_LATE = {"EXT-INPUT-CHANGED", "DOC-BUILD-EMPTY", "DOC-MANIFEST-INVALID", "DOC-BUILD-CONFLICT"}
 CONNECTION_OPERATIONS = ("links", "graph")
 # links と graph で、1件だけで状態を error にする診断（11_links §1 の1と2、§2.1 の1と3。01_共通契約 §4.2 の最後の段落）
 CONNECTION_STOPPING = {"EXT-WORKSPACE-MISSING", "EXT-MULTI-UNSUPPORTED", "EXT-CORE-UNAVAILABLE", "EXT-CORE-INDEX-UNAVAILABLE"}
@@ -279,8 +289,8 @@ def check_pass_result(name: str, args: list[str], result: dict, problems: list[s
         problems.append(f"{name}: written が対象の PLAN でない（10 §7）")
 
 
-def check_files(name: str, files: object, problems: list[str]) -> None:
-    """expected.json の files の形（03 §4.1）を確かめる。"""
+def check_files(name: str, files: object, problems: list[str], *, allow_doc_build: bool = False) -> None:
+    """expected.json の files の形（03 §4.1、doc-build は deleted と text 省略を許す）を確かめる。"""
     if not isinstance(files, list):
         problems.append(f"{name}: files が配列でない（§4.1）")
         return
@@ -294,10 +304,19 @@ def check_files(name: str, files: object, problems: list[str]) -> None:
             problems.append(f"{where} に未知のキーがある: {sorted(unknown)}（§4.1）")
         if not relative_path_ok(item.get("path")):
             problems.append(f"{where}: path が相対パスでない: {item.get('path')!r}（§4.1）")
-        if item.get("change") not in ("created", "modified"):
-            problems.append(f"{where}: change が created か modified でない（§4.1）")
-        if ("text" in item) == ("record" in item):
-            problems.append(f"{where}: text と record のどちらか1つだけを書いていない（§4.1）")
+        change = item.get("change")
+        if allow_doc_build:
+            if change not in ("created", "modified", "deleted"):
+                problems.append(f"{where}: change が created、modified、deleted のどれでもない（§4.1）")
+            if change == "deleted" and ("text" in item or "record" in item):
+                problems.append(f"{where}: deleted に text か record を書いている（§4.1）")
+            if change in ("created", "modified") and "record" in item:
+                problems.append(f"{where}: doc-build の files に record は使えない（§4.1）")
+        else:
+            if change not in ("created", "modified"):
+                problems.append(f"{where}: change が created か modified でない（§4.1）")
+            if ("text" in item) == ("record" in item):
+                problems.append(f"{where}: text と record のどちらか1つだけを書いていない（§4.1）")
         if "text" in item and not isinstance(item["text"], str):
             problems.append(f"{where}: text が文字列でない（§4.1）")
         if "record" in item:
@@ -307,6 +326,90 @@ def check_files(name: str, files: object, problems: list[str]) -> None:
     paths = [item.get("path") for item in files if isinstance(item, dict) and isinstance(item.get("path"), str)]
     if paths != sorted(set(paths)):
         problems.append(f"{name}: files がパスの順でないか、重複がある（§4.1）")
+
+
+def check_doc_build_result(name: str, args: list[str], result: dict, files: object, exit_code: object, problems: list[str]) -> None:
+    """doc build の期待値が、13_doc_build §1.2・§3・§6 の中で食い違わないかを確かめる。"""
+    status = result.get("status")
+    check_only = result.get("checkOnly")
+    output_dir = result.get("outputDir")
+    written = result.get("written") or []
+    unchanged = result.get("unchanged") or []
+    deleted = result.get("deleted") or []
+    diagnostics = [d for d in result.get("diagnostics") or [] if isinstance(d, dict)]
+    codes = {d.get("code") for d in diagnostics}
+    if status in EXIT_BY_STATUS and exit_code != EXIT_BY_STATUS[status]:
+        problems.append(f"{name}: 終了コードが status {status} の {EXIT_BY_STATUS[status]} でない（13 §6、01 §6.2）")
+    if check_only != ("--check" in args):
+        problems.append(f"{name}: checkOnly が --check の有無と一致しない（13 §6）")
+    if status == "error":
+        if len(diagnostics) != 1 or not (codes <= DOC_BUILD_ERROR_CODES):
+            problems.append(f"{name}: doc-build の error なのに、診断が error 停止コード1件でない（13 §1.2）")
+    else:
+        severities = {d.get("severity") for d in diagnostics}
+        computed = "failed" if ("error" in severities or "EXT-INPUT-CHANGED" in codes) else "passed_with_warnings" if "warning" in severities else "passed"
+        if status != computed:
+            problems.append(f"{name}: status が診断から決まる {computed} でない（13 §1.2、01 §6.1）")
+    for field_name, items in (("written", written), ("unchanged", unchanged), ("deleted", deleted)):
+        if items != sorted(set(items)):
+            problems.append(f"{name}: {field_name} がコードポイント辞書順でないか、重複がある（13 §6）")
+    if (set(written) & set(unchanged)) or (set(written) & set(deleted)) or (set(unchanged) & set(deleted)):
+        problems.append(f"{name}: written・unchanged・deleted に重複するパスがある（13 §6）")
+    file_items = files if isinstance(files, list) else []
+    if codes & DOC_BUILD_STOP_EARLY:
+        if output_dir is not None or written or unchanged or deleted:
+            problems.append(f"{name}: 手順 1〜5 で停止したのに outputDir が null か written/unchanged/deleted が空でない（13 §6）")
+    elif codes & DOC_BUILD_STOP_LATE:
+        if not isinstance(output_dir, str) or written or unchanged or deleted:
+            problems.append(f"{name}: 手順 6〜8 で停止したのに outputDir が文字列でないか written/unchanged/deleted が空でない（13 §6）")
+    else:
+        if not isinstance(output_dir, str):
+            problems.append(f"{name}: doc-build の手順 9 で outputDir が null である（13 §6）")
+    if (check_only or status in ("failed", "error")) and file_items:
+        problems.append(f"{name}: checkOnly または failed/error なのに files が空でない（13 §1.2・§3）")
+    if check_only and isinstance(output_dir, str) and not (codes & (DOC_BUILD_STOP_EARLY | DOC_BUILD_STOP_LATE)):
+        stale_paths = [d.get("path") for d in diagnostics if d.get("code") == "DOC-BUILD-STALE"]
+        expected_stale = sorted(f"{output_dir}/{rel}" for rel in (*written, *deleted))
+        if stale_paths != expected_stale:
+            problems.append(f"{name}: DOC-BUILD-STALE のパス一覧が written + deleted と一致しない（13 §1.2 の9）")
+    if not check_only and status in ("passed", "passed_with_warnings") and isinstance(output_dir, str):
+        changes = {item["path"]: item.get("change") for item in file_items if isinstance(item, dict) and isinstance(item.get("path"), str)}
+        manifest_rel = f"{output_dir}/.bitz-doc-manifest.json"
+        expected_rel_paths = [f"{output_dir}/{rel}" for rel in (*written, *deleted)]
+        prefixes = {""} | {
+            path[: -len(sample)]
+            for sample in (expected_rel_paths[:1] or [manifest_rel])
+            for path in changes
+            if path.endswith("/" + sample)
+        }
+
+        def matches_prefix(prefix: str) -> bool:
+            w_ok = all(changes.get(prefix + f"{output_dir}/{rel}") in ("created", "modified") for rel in written)
+            d_ok = all(changes.get(prefix + f"{output_dir}/{rel}") == "deleted" for rel in deleted)
+            allowed = {prefix + f"{output_dir}/{rel}" for rel in (*written, *deleted)} | {prefix + manifest_rel}
+            extra_ok = set(changes) <= allowed
+            return w_ok and d_ok and extra_ok
+
+        matched = [prefix for prefix in sorted(prefixes) if matches_prefix(prefix)]
+        if not matched:
+            problems.append(f"{name}: files が written・deleted・.bitz-doc-manifest.json と対応しない（13 §1.2・§6）")
+        else:
+            manifest_path = matched[0] + manifest_rel
+            manifest_entry = next((item for item in file_items if isinstance(item, dict) and item.get("path") == manifest_path), None)
+            if manifest_entry and "text" in manifest_entry and isinstance(manifest_entry["text"], str):
+                try:
+                    manifest_obj = json.loads(manifest_entry["text"])
+                except ValueError as error:
+                    problems.append(f"{name}: {manifest_path} の text が JSON でない: {error}")
+                else:
+                    manifest_schema = load_result_schemas()["doc-manifest.schema.json"]
+                    m_errors = list(jsonschema.Draft202012Validator(manifest_schema).iter_errors(manifest_obj))
+                    if m_errors:
+                        problems.append(f"{name}: {manifest_path} が doc-manifest.schema.json に合わない: {m_errors[0].message}")
+                    if manifest_entry["text"] != json.dumps(manifest_obj, ensure_ascii=False, indent=2) + "\n":
+                        problems.append(f"{name}: {manifest_path} がインデント 2・末尾改行ありの整形でない（13 §3）")
+                    if manifest_obj.get("files") != sorted((*written, *unchanged)):
+                        problems.append(f"{name}: {manifest_path} の files が written + unchanged の辞書順と一致しない（13 §3）")
 
 
 def check_write_result(name: str, result: dict, files: object, exit_code: object, problems: list[str]) -> None:
@@ -667,8 +770,11 @@ def check_expected(name: str, manifest: dict, expected: object, problems: list[s
     if not isinstance(exit_code, int) or isinstance(exit_code, bool):
         problems.append(f"{name}: exitCode が整数でない")
     files = expected.get("files", [])
-    check_files(name, files, problems)
     args = manifest.get("args")
+    is_doc_build = (isinstance(args, list) and args[:2] == ["doc", "build"]) or (
+        isinstance(expected.get("result"), dict) and expected["result"].get("operation") == "doc-build"
+    )
+    check_files(name, files, problems, allow_doc_build=is_doc_build)
     if isinstance(args, list) and args[:2] == ["journal", "add"] and exit_code != 4 and "--at" not in args:
         problems.append(f"{name}: journal add の args に --at がない（§5 の1）")
     if isinstance(args, list) and args[:2] == ["plan", "pass"] and "--by" in args and exit_code != 4 and "--at" not in args:
@@ -761,6 +867,8 @@ def check_expected(name: str, manifest: dict, expected: object, problems: list[s
         check_plan_result(name, result, exit_code, problems)
     if operation in CONNECTION_OPERATIONS and not violations:
         check_connection_result(name, result, exit_code, problems)
+    if operation == "doc-build" and not violations:
+        check_doc_build_result(name, [arg for arg in args or [] if isinstance(arg, str)], result, files, exit_code, problems)
     if operation == "report-overdue":
         if status == "passed" and exit_code != 0:
             problems.append(f"{name}: report の passed の終了コードが0でない（06 §7 の6）")

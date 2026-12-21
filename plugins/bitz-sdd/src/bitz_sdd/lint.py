@@ -7,11 +7,13 @@ from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 from typing import Any, Callable
 
-from bitz_sdd import __version__, core, links
+from bitz_sdd import __version__, core, coreindex, links
 from bitz_sdd.basever import BaseSnapshot, BaseUnavailable, load_base
 from bitz_sdd.config import ExtensionConfig, load_config
 from bitz_sdd.coredocs import DECISIONS, TASKS, CoreDocument, read_core_text, scan_core_documents
 from bitz_sdd.diagnostics import STATUS_EXIT, Collector, lint_status
+from bitz_sdd.doc_config import DocConfigRules
+from bitz_sdd.glossary_rules import GlossaryRules
 from bitz_sdd.graph import cyclic_nodes
 from bitz_sdd.journal import scan_journals
 from bitz_sdd.notes import (
@@ -116,6 +118,15 @@ def lint_workspace(workspace: Workspace, argv: list[str], base: str | None, sche
     JournalRules(schemas, workspace.root, collector, config, journals, core_documents, snapshot, suggester).run()
     SpikeRules(schemas, workspace.root, collector, scan, core_documents, plans).run()
     MsPlanRules(schemas, workspace.root, collector, plans, scan, core_documents, snapshot, suggester).run()
+    cached_index: list[coreindex.CoreIndex] = []
+
+    def get_index() -> coreindex.CoreIndex:
+        if not cached_index:
+            cached_index.append(coreindex.read_index(schemas, argv, workspace.root))
+        return cached_index[0]
+
+    GlossaryRules(schemas, workspace.root, argv, collector, scan, plans, core_documents, get_index).run()
+    DocConfigRules(schemas, workspace.root, collector, core_documents is not None, get_index).run()
     valid_tasks: set[str] = set()
     if core_documents is not None:
         task_rules = TaskRules(schemas, collector, config, plans, core_documents, snapshot)

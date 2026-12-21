@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "DOC-CONFIG-UNCLASSIFIED-001",
+  "description": "chapters ありで未分類の現行有効文書がある場合は lint で DOC-CONFIG-UNCLASSIFIED（info）になる",
+  "covers": [
+    "DOC-CONFIG-UNCLASSIFIED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+schemaVersion: "1.0"
+domain: 拡張
+terms:
+  - id: TERM-EXT-001
+    ja: 拡張文書
+    definition: 拡張の文書。

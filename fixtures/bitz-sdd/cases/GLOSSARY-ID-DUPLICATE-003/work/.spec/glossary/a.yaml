@@ -1,0 +1,6 @@
+schemaVersion: "1.0"
+domain: A
+terms:
+  - id: TERM-CORE-001
+    ja: API
+    definition: 大文字。
