@@ -1,7 +1,7 @@
 ---
 id: PLAN-003
 title: "スキルをこのリポジトリの作業に反映し、実地で試す"
-status: active
+status: done
 phases:
   - id: P1
     title: "方針"
