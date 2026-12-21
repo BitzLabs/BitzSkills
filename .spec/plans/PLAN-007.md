@@ -12,6 +12,13 @@ phases:
       - check: clean
       - lint: clean
       - manual: 規範と JSON Schema を作業者と別の担当が検分し、残った重大な指摘がないことを確かめた
+    passed:
+      commit: "5f1dcff4695900acb2247833e788b03778ae96ef"
+      at: "2026-12-21"
+      by: "HIDE"
+      manual:
+        - condition: "規範と JSON Schema を作業者と別の担当が検分し、残った重大な指摘がないことを確かめた"
+          result: "独立の検分を2回受け、2回目は PASS。重大な指摘は残っていない"
   - id: P2
     title: "fixture と実装"
     exit:
