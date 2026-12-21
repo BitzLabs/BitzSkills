@@ -251,7 +251,7 @@ Core の複合ワークスペース構成・除外範囲・入れ子の複合ワ
 複合ワークスペース全体の表紙（`<outputDir>/README.md`）には、先頭生成マーカー＋空行の後に次を出力する。
 
 1. **タイトルと要約**: H1 `# <ルート設定の title（未指定時は defaultTitle）>`、ルート設定に `summary` があれば空行の後に要約段落。
-2. **ワークスペース一覧（`## ワークスペース一覧`）**: ルートを先頭、メンバーを `workspace.id` のコードポイント辞書順とした表（列: `ワークスペース`［`[<id>](<id>/README.md)`］、`役割`［`ルート` / `メンバー`］、`パス`［コードスパン。ルートは `` `.` ``］、`タイトル`［各ワークスペースの設定の `title`、未指定時は `defaultTitle`］、`文書数`［そのワークスペースの Core 文書＋値を使える NOTE・MS・PLAN の合計件数］）。
+2. **ワークスペース一覧（`## ワークスペース一覧`）**: ルートを先頭、メンバーを `workspace.id` のコードポイント辞書順とした表（列: `ワークスペース`［`<id>` を表示ラベルとして `<id>/README.md` へリンク］、`役割`［`ルート` / `メンバー`］、`パス`［コードスパン。ルートは `` `.` ``］、`タイトル`［各ワークスペースの設定の `title`、未指定時は `defaultTitle`］、`文書数`［そのワークスペースの Core 文書＋値を使える NOTE・MS・PLAN の合計件数］）。
 3. **ワークスペース横断依存図（`## ワークスペース横断依存図`）**:
    - エッジの抽出:
      - Core 文書の `relations[]` のうち、`type` が Core の 5 語彙（`requires`、`refines`、`addresses`、`supersedes`、`related`）のいずれかであり、`target_ws != src_ws` かつ `target_ws` がカタログに含まれる組 `(src_ws, type, target_ws)`。
@@ -271,8 +271,8 @@ Core の複合ワークスペース構成・除外範囲・入れ子の複合ワ
   - 同一ワークスペース内の参照（`target_ws == current_ws`）は、単一ワークスペース（§4）と同じ相対リンクとローカル表記を使う。
   - 別ワークスペースへの参照（`target_ws != current_ws`）は、参照先 `(target_ws, targetDocId)` が索引に存在する場合、出力元ページの `<outputDir>` 相対パスから参照先ページ `<target_ws>/<specs|archive>/<targetDocId>.md` への POSIX 相対パスでリンクし（例: `specs/` や `archive/` からは `../../<target_ws>/specs/<targetDocId>.md`、`traceability.md` からは `../<target_ws>/specs/<targetDocId>.md`）、表示ラベルを `<target_ws>::<target>`（正規修飾形式）とする。参照先が索引に存在しない場合はコードスパン `` `<target_ws>::<target>` `` とする。
 - **逆引き参照（個別仕様ページの `逆引き関係` 行および `traceability.md`）**:
-  - 個別仕様ページ（`<ws-id>/specs/<ID>.md`、`<ws-id>/archive/<ID>.md`）の `逆引き関係` 行には、同一ワークスペースからの参照に加えて他ワークスペースからの参照も含める。並び順は **`(rel_type, src_ws, src_id, target)` のコードポイント辞書順**とし、各要素は `{rel_type} ← {src_link} ({code_span(target)})` で表す（`target` は参照先すなわち自ワークスペース内のローカル ID または規範文 ID。他ワークスペース `src_ws` の `src_link` は `[<src_ws>::<src_id>](<相対リンク>)`）。
-  - `traceability.md` の `具体化先`（`refines` 逆引き）および `担当 TASK`（`addresses` 逆引き）は、対象規範文またはその所有文書を指す `(src_ws, src_id)` の集合（同一・別ワークスペースの両方を含む）を **`(src_ws, src_id)` のコードポイント辞書順**で並べ、同一ワークスペースなら `[<src_id>](<相対リンク>)`、別ワークスペースなら `[<src_ws>::<src_id>](<相対リンク>)` でリンクする。
+  - 個別仕様ページ（`<ws-id>/specs/<ID>.md`、`<ws-id>/archive/<ID>.md`）の `逆引き関係` 行には、同一ワークスペースからの参照に加えて他ワークスペースからの参照も含める。並び順は **`(rel_type, src_ws, src_id, target)` のコードポイント辞書順**とし、各要素は `{rel_type} ← {src_link} ({code_span(target)})` で表す（`target` は参照先すなわち自ワークスペース内のローカル ID または規範文 ID。他ワークスペース `src_ws` の `src_link` は `<src_ws>::<src_id>` を表示ラベルとする上の相対リンク）。
+  - `traceability.md` の `具体化先`（`refines` 逆引き）および `担当 TASK`（`addresses` 逆引き）は、対象規範文またはその所有文書を指す `(src_ws, src_id)` の集合（同一・別ワークスペースの両方を含む）を **`(src_ws, src_id)` のコードポイント辞書順**で並べ、同一ワークスペースなら `<src_id>`、別ワークスペースなら `<src_ws>::<src_id>` を表示ラベルとする相対リンクで出力する。
 - **横断実装パス集約（`traceability.md` の `実装パス` 列）**:
   - `traceability.md` の `実装パス` 列には、所有文書自身の `implements` に加えて、上の `具体化先`（`refines` 逆引き、他ワークスペースの文書を含む）が宣言した `implements` も集約する。
   - 自ワークスペースの文書が宣言したパスは `` `<path>` ``、別ワークスペース `owner_ws` の文書が宣言したパスは `` `<owner_ws>::<path>` `` とし、重複を除いて表示文字列のコードポイント辞書順で列挙する。
@@ -282,7 +282,7 @@ Core の複合ワークスペース構成・除外範囲・入れ子の複合ワ
 
 ### 7.5 各ワークスペース内ページの差分と用語集の完全独立
 
-- **上位への戻りリンク**: 各ワークスペースの表紙 `<ws-id>/README.md` の先頭生成マーカー＋空行の直後（H1 タイトル `# <title>` の直前）に、`[← 複合ワークスペース全体へ](../README.md)` と空行 1 行を出力する。
+- **上位への戻りリンク**: 各ワークスペースの表紙 `<ws-id>/README.md` の先頭生成マーカー＋空行の直後（H1 タイトル `# <title>` の直前）に、`← 複合ワークスペース全体へ` を表示ラベルとして `../README.md` へリンクする Markdown リンク行と空行 1 行を出力する。
 - **個別仕様ページの「元パス」欄**: メタ情報表の「元パス」欄は、単一ワークスペースと同じく**所有者ワークスペースのルートからの相対パス**（例: `.spec/technical/TECH-010.md`）を表示する。
 - **ワークスペース内 Mermaid 図の範囲**: 各ワークスペースの表紙 `<ws-id>/README.md` の「全体関係図」および `book/<chapter-id>.md` の「章内関係図」は、そのワークスペース内の文書どうしの関係（`target_ws == current_ws`）だけを描画し、別ワークスペースへの参照や別ワークスペースの同名 ID を結ばない。
 - **付録リンク**: 各ワークスペース `W` の `<ws-id>/README.md` の付録リンクは、`<multiRoot>/<outputDir>/<W.id>/README.md` から `<multiRoot>/<W.path>/<appendices[].source>` への POSIX 相対パスで解決する。
