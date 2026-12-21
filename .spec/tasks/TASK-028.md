@@ -1,7 +1,7 @@
 ---
 id: "TASK-028"
 title: "依存の向きと循環と変えた関数の複雑度を検査する ArchCheck を作る"
-status: "open"
+status: "done"
 relations: {"addresses": ["REQ-008:AC-01", "REQ-008:AC-02", "REQ-008:AC-03", "REQ-008:AC-04", "REQ-008:AC-05", "REQ-008:AC-06", "REQ-008:AC-07", "REQ-008:AC-08", "REQ-008:AC-09", "REQ-008:AC-10", "REQ-008:AC-11", "REQ-008:AC-12"]}
 changes: ["tests/tools/arch_check.py", "tests/tools/changed_lines.py", "tests/tools/arch-config.json", "tests/tools/test_arch_check.py", "tests/tools/test_changed_lines.py", ".spec/requirements/REQ-008.md", ".spec/bitz.yaml", ".github/workflows/ci.yml", "tests/tools/test_repo_wiring.py", "AGENTS.md", ".spec/extensions/bitz-sdd/TASK-028/", ".spec/extensions/bitz-quality/TASK-028/"]
 x-plan: PLAN-004
