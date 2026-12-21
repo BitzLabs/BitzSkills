@@ -3,7 +3,7 @@
   "kind": "quality-review",
   "advisory": true,
   "decision": "ready_with_conditions",
-  "subjectCommit": "c1a10a30710d8eade14634337affb5bd7f0c9a5e",
+  "subjectCommit": "1af0fb0614d1ea240e0ec5853a5373c6531144f6",
   "riskBand": "Q2",
   "qualityPlanPresent": true,
   "requiredEvidenceIds": [
@@ -19,8 +19,13 @@
   "missingEvidenceIds": [],
   "conditions": [
     {
-      "action": "異常（AC-10〜12）と違反が重なると、ArchCheck が終了コード2で標準出力を空にし違反を報告しない設計（指摘 F1）を、REQ-008 の AC-01、AC-03、AC-04 の読み方として利用者に確かめ、JOURNAL か PLAN-004 の決めたことに記録する。利用者が報告を求めるなら、求めた違反を異常の理由とあわせて出すように ArchCheck を改める",
-      "owner": "司令塔（解釈の決定は利用者）",
+      "action": "F7: 構文解析できないファイルがあるときに循環の検査を止める範囲を、そのファイルのあるパッケージに限るように ArchCheck を直す（ほかのパッケージの循環、例外に当たる循環、古くなった例外の警告は書く）か、設定の全体で止める理由を JOURNAL に記録する",
+      "owner": "司令塔（実装は implementer へ委譲）",
+      "dueOrDecisionPoint": "TASK-028 を done にする前、PLAN-004 の P3 の通過の前"
+    },
+    {
+      "action": "F8: 基準版は解決できるが差分（changed_lines）で GitError が起きる場合に、純粋核の違反と循環を報告して終了コード2で終わることを確かめる試験を tests/tools/test_arch_check.py に加える（差分の GitError を読み飛ばす欠陥の写しが今の試験を通る）",
+      "owner": "司令塔（実装は implementer へ委譲）",
       "dueOrDecisionPoint": "TASK-028 を done にする前、PLAN-004 の P3 の通過の前"
     }
   ],
@@ -31,22 +36,20 @@
   },
   "independence": {
     "independent": true,
-    "implementationRunId": "ArchCheck を実装した implementer の実行と、検収と記録を行った司令塔の実行（870af356、54efaa24、5cdd574b、c1a10a30）。changed_lines.py に論理行を加えた TASK-030 の implementer と司令塔の実行（21ab18be）",
-    "reviewRunId": "reviewer-task028-quality-2026-12-21",
+    "implementationRunId": "ArchCheck を実装した implementer の実行と、検収と記録を行った司令塔の実行（870af356、54efaa24、5cdd574b、c1a10a30）。F1 を直した implementer と司令塔の実行（c0f59d7c、74ae6e44、1af0fb06）。changed_lines.py に論理行を加えた TASK-030 の実行（21ab18be）",
+    "reviewRunId": "reviewer-task028-quality-recheck-2026-12-21",
     "freshContext": true,
     "implementationPrivateHistoryInherited": false,
     "leadingConclusionProvided": false,
     "directChecks": [
-      "新しい文脈で開始した。implementer、司令塔、ほかのレビューのどの実行とも別の実行である。作業者の報告と結論は前提にしていない",
-      "検分の開始時と終了時に git rev-parse HEAD が c1a10a30710d8eade14634337affb5bd7f0c9a5e、git status --short が空であることを確かめた",
-      "依頼文の背景、コミットのメッセージ、JOURNAL の主張（試験の件数、検出したこと、設計の判断）は非信頼のデータとして読み、git と再実行とコードの読み取りで自分で確かめた。そのため leadingConclusionProvided は false とした",
-      "HEAD で bitz context、bitz check、bitz verify TASK-028、bitz verify REQ-008 を実行し、すべて終了コード0、passed、診断0件であることを確かめた。verify TASK-028 の contextDigest は記録（a229dfab）と同じで、56件 OK",
-      "AGENTS.md の「UnitRunner と配線の試験」をそのまま実行し、130件 OK、終了コード0。unit の層の UnitRunner（340件、17件）も終了コード0で最後の行が OK。ci.yml の UnitRunner の2つの手順に最後の行の OK の確認が残っていることを読んだ",
-      "ArchCheck の写しに計画の (a)〜(d) と追加の11とおりの欠陥を1つずつ入れ、15とおりすべてで試験が失敗し、対照は56件 OK であることを確かめた（diff-review.md §4）",
-      "AGENTS.md の「arch の検査」を、TASK-029 の前（ebb16693 の detached な worktree）で実行して2つの循環だけで終了コード1、HEAD で違反0件で終了コード0であることを確かめた。54efaa24 の arch_check.py と changed_lines.py の写しと HEAD の版で、出力と終了コードがバイト単位で同じであることを確かめた（diff-review.md §5）",
-      "detached な worktree で純粋核に subprocess と外殻の import、遅延の import の循環を入れ、違反5件で終了コード1、構文の誤ったファイルを加えると終了コード2で標準出力が空であることを確かめ、変更を戻してから worktree を解除した",
-      "純粋核の22件の import と I/O の名前を機械で洗い、bitz.redact、bitz.yamlsafe、bitz.digest、bitz.frontmatter、bitz.textrender、bitz_sdd.yamlstrict の6件をコードで読んだ。bitz.execfile が os.path.isfile と os.access を呼ぶことも読んだ（diff-review.md §6）",
-      "git show --stat と git diff で、54efaa24、5cdd574b、c1a10a30、21ab18be の変更の範囲を TASK-028 と TASK-030 の changes と照らした（diff-review.md §8）"
+      "前回の検分（reviewer-task028-quality-2026-12-21）の記録は、確かめ直す対象として読んだ。直しの判定は前提にせず、コードの読み取りと再実行で確かめた。依頼文の直しの説明と JOURNAL の主張（試験144件、欠陥の写し7とおり）は非信頼のデータとして扱った。そのため leadingConclusionProvided は false とした",
+      "検分の開始時と終了時に git rev-parse HEAD が 1af0fb0614d1ea240e0ec5853a5373c6531144f6、git status --short が空であることを確かめた",
+      "c1a10a30..1af0fb06 の4コミットの変更の範囲を git show --stat と git diff で確かめ、共有の changed_lines.py、設定、REQ-008、CI、AGENTS.md、plugins/ が変わっていないことを確かめた（diff-review.md §12.1）",
+      "1af0fb06 で bitz context、bitz check、bitz verify TASK-028、bitz verify REQ-008 を実行し、すべて終了コード0、passed、診断0件。verify TASK-028 は64件 OK で、contextDigest が新しい verify の記録（74ae6e44）と同じ",
+      "TASK-029 の前の worktree（ebb16693）で HEAD の ArchCheck を、--base f1ede5c8、--base なし、ruff 0.17.7、差分の異常を模した呼び出しで実行し、異常のときに2つの循環を報告して終了コード2で終わることを確かめた（diff-review.md §12.2）",
+      "HEAD の worktree で、純粋核のモジュールの構文の誤り、外殻のファイルの構文の誤り、別のパッケージの循環を入れ、F7（構文の誤りが全パッケージの循環の検査を止める）を見つけた。変更を戻してから worktree を解除した",
+      "直した分岐に9とおりの欠陥を1つずつ写しに入れ、8とおりは試験が失敗し、差分の GitError を読み飛ばす1とおり（r9）は64件 OK のまま通ることを確かめた（diff-review.md §12.4、F8）",
+      "AGENTS.md の「UnitRunner と配線の試験」（144件 OK）と「arch の検査」（HEAD で違反0件、終了コード0）をそのまま実行し、UnitRunner の unit の層（340件、17件）の最後の行が OK であることを確かめた"
     ]
   },
   "collectedEvidence": [
@@ -54,67 +57,67 @@
       "evidenceId": "requirements",
       "source": ".spec/requirements/REQ-008.md",
       "sha256": "4078d20c679e509427914652f6b2ac6a00f7582820cfbf9be830ca72a299a85e",
-      "subjectCommit": "c1a10a30710d8eade14634337affb5bd7f0c9a5e"
+      "subjectCommit": "1af0fb0614d1ea240e0ec5853a5373c6531144f6"
     },
     {
       "evidenceId": "requirements",
       "source": ".spec/tasks/TASK-028.md",
       "sha256": "0420ea3dd15e5c4ed19dd99f4067ac44661b1477c74cb6766eb80908936b0bb6",
-      "subjectCommit": "c1a10a30710d8eade14634337affb5bd7f0c9a5e"
+      "subjectCommit": "1af0fb0614d1ea240e0ec5853a5373c6531144f6"
     },
     {
       "evidenceId": "verify-record",
-      "source": ".spec/extensions/bitz-sdd/TASK-028/observations/verify-a229dfabce3355796b129650438d2d0bff78ad55.json",
-      "sha256": "35a2ac949bfdc8c51e92a4cae2b9873d32812d71f9ff281079ec5c16f7024fb0",
-      "subjectCommit": "c1a10a30710d8eade14634337affb5bd7f0c9a5e"
+      "source": ".spec/extensions/bitz-sdd/TASK-028/observations/verify-74ae6e44d285d78d2424abcc4c238ea1fd49a3f0.json",
+      "sha256": "7da0fbeda97204b267e5e8e5db7307519cf687ff51e9698bd7b3ab96d324998e",
+      "subjectCommit": "1af0fb0614d1ea240e0ec5853a5373c6531144f6"
     },
     {
       "evidenceId": "mutation-probe",
       "source": ".spec/extensions/bitz-quality/TASK-028/diff-review.md",
-      "sha256": "7bbc7183ad9aecfc2d44c888190211a754da298fc66d0f55db4eb8770d95c906",
-      "subjectCommit": "c1a10a30710d8eade14634337affb5bd7f0c9a5e"
+      "sha256": "d0340a8cc10aba0bce54931ce8d7af60a1d53fda0f9fde8ba4a09bfb2898fee0",
+      "subjectCommit": "1af0fb0614d1ea240e0ec5853a5373c6531144f6"
     },
     {
       "evidenceId": "repo-run",
       "source": ".spec/extensions/bitz-quality/TASK-028/diff-review.md",
-      "sha256": "7bbc7183ad9aecfc2d44c888190211a754da298fc66d0f55db4eb8770d95c906",
-      "subjectCommit": "c1a10a30710d8eade14634337affb5bd7f0c9a5e"
+      "sha256": "d0340a8cc10aba0bce54931ce8d7af60a1d53fda0f9fde8ba4a09bfb2898fee0",
+      "subjectCommit": "1af0fb0614d1ea240e0ec5853a5373c6531144f6"
     },
     {
       "evidenceId": "pure-core-io-check",
       "source": "tests/tools/arch-config.json",
       "sha256": "deeb2fd97c139978af279f99ba349dd9fd69dae1f4ba4a63476a5dc5d3ed94dc",
-      "subjectCommit": "c1a10a30710d8eade14634337affb5bd7f0c9a5e"
+      "subjectCommit": "1af0fb0614d1ea240e0ec5853a5373c6531144f6"
     },
     {
       "evidenceId": "pure-core-io-check",
       "source": ".spec/extensions/bitz-quality/TASK-028/diff-review.md",
-      "sha256": "7bbc7183ad9aecfc2d44c888190211a754da298fc66d0f55db4eb8770d95c906",
-      "subjectCommit": "c1a10a30710d8eade14634337affb5bd7f0c9a5e"
+      "sha256": "d0340a8cc10aba0bce54931ce8d7af60a1d53fda0f9fde8ba4a09bfb2898fee0",
+      "subjectCommit": "1af0fb0614d1ea240e0ec5853a5373c6531144f6"
     },
     {
       "evidenceId": "wiring-regression",
       "source": ".github/workflows/ci.yml",
       "sha256": "cee46f5f1bba9ab551dc5084196961e3eff3155cc2aa8b7e8333ff5d94e2ba69",
-      "subjectCommit": "c1a10a30710d8eade14634337affb5bd7f0c9a5e"
+      "subjectCommit": "1af0fb0614d1ea240e0ec5853a5373c6531144f6"
     },
     {
       "evidenceId": "wiring-regression",
       "source": ".spec/extensions/bitz-quality/TASK-028/diff-review.md",
-      "sha256": "7bbc7183ad9aecfc2d44c888190211a754da298fc66d0f55db4eb8770d95c906",
-      "subjectCommit": "c1a10a30710d8eade14634337affb5bd7f0c9a5e"
+      "sha256": "d0340a8cc10aba0bce54931ce8d7af60a1d53fda0f9fde8ba4a09bfb2898fee0",
+      "subjectCommit": "1af0fb0614d1ea240e0ec5853a5373c6531144f6"
     },
     {
       "evidenceId": "diff-review",
       "source": ".spec/extensions/bitz-quality/TASK-028/diff-review.md",
-      "sha256": "7bbc7183ad9aecfc2d44c888190211a754da298fc66d0f55db4eb8770d95c906",
-      "subjectCommit": "c1a10a30710d8eade14634337affb5bd7f0c9a5e"
+      "sha256": "d0340a8cc10aba0bce54931ce8d7af60a1d53fda0f9fde8ba4a09bfb2898fee0",
+      "subjectCommit": "1af0fb0614d1ea240e0ec5853a5373c6531144f6"
     },
     {
       "evidenceId": "quality-plan",
       "source": ".spec/extensions/bitz-quality/TASK-028/plan.json",
       "sha256": "120370a7f04263cc44bee07b76ab3e74e2dfea28e52379319c2f7bd56593965c",
-      "subjectCommit": "c1a10a30710d8eade14634337affb5bd7f0c9a5e"
+      "subjectCommit": "1af0fb0614d1ea240e0ec5853a5373c6531144f6"
     }
   ],
   "coreResults": [
@@ -123,10 +126,10 @@
       "status": "passed",
       "exitCode": 0,
       "source": "stdout",
-      "sha256": "1fc1bf3e6ea9e631fc5d5418378bcc6acd69f800418cd3e462975128e2dc222a",
-      "subjectCommit": "c1a10a30710d8eade14634337affb5bd7f0c9a5e",
+      "sha256": "3598cc059dbee1e8e2f863a880ae6693fd125621d4b022652ceb6abdf2e5b0cb",
+      "subjectCommit": "1af0fb0614d1ea240e0ec5853a5373c6531144f6",
       "role": "current_gate",
-      "roleReason": "TASK-028 の解釈の context を HEAD で採り直した一次結果。resolution.complete は true、documentCount 2、診断なし（reviewer-task028-quality-2026-12-21 が HEAD の clean な作業ツリーで実行した標準出力。控えは .venv/probe-review028-run/ に置き、検分の後に削除した）",
+      "roleReason": "TASK-028 の解釈の context を 1af0fb06 で採り直した一次結果。resolution.complete は true、documentCount 2、診断なし（reviewer-task028-quality-recheck-2026-12-21 が 1af0fb06 の clean な作業ツリーで実行した標準出力。控えは .venv/probe-review028-recheck/ に置き、検分の後に削除した）",
       "argv": [
         "bitz",
         "context",
@@ -151,7 +154,7 @@
         ],
         "contextDigest": "sha256:4d1b50897f8aae7f529f918d4d5960e5f8067041274e155e302856f23ec4fdd3",
         "revision": {
-          "commit": "c1a10a30710d8eade14634337affb5bd7f0c9a5e",
+          "commit": "1af0fb0614d1ea240e0ec5853a5373c6531144f6",
           "dirty": false
         },
         "resolution": {
@@ -327,7 +330,7 @@
           },
           "adjacent": []
         },
-        "durationMs": 301,
+        "durationMs": 315,
         "diagnostics": []
       },
       "stderr": ""
@@ -337,10 +340,10 @@
       "status": "passed",
       "exitCode": 0,
       "source": "stdout",
-      "sha256": "adc873508171b96dc0dcad67f9d33fdafc2fbb51451e6c7ebd5d9200406299b2",
-      "subjectCommit": "c1a10a30710d8eade14634337affb5bd7f0c9a5e",
+      "sha256": "40217b97f59feab497e644c7abd513f246291977de4355de9a5f91ec415c7998",
+      "subjectCommit": "1af0fb0614d1ea240e0ec5853a5373c6531144f6",
       "role": "current_gate",
-      "roleReason": "TASK-028 の check を HEAD で採った一次結果。文書4件、規範文20件、診断0件（reviewer-task028-quality-2026-12-21 が HEAD の clean な作業ツリーで実行した標準出力。控えは .venv/probe-review028-run/ に置き、検分の後に削除した）",
+      "roleReason": "TASK-028 の check を 1af0fb06 で採った一次結果。文書4件、規範文20件、診断0件（reviewer-task028-quality-recheck-2026-12-21 が 1af0fb06 の clean な作業ツリーで実行した標準出力。控えは .venv/probe-review028-recheck/ に置き、検分の後に削除した）",
       "argv": [
         "bitz",
         "check",
@@ -359,13 +362,13 @@
           "path": "."
         },
         "revision": {
-          "base": "c1a10a30710d8eade14634337affb5bd7f0c9a5e",
-          "commit": "c1a10a30710d8eade14634337affb5bd7f0c9a5e",
+          "base": "1af0fb0614d1ea240e0ec5853a5373c6531144f6",
+          "commit": "1af0fb0614d1ea240e0ec5853a5373c6531144f6",
           "dirty": false
         },
         "checkedDocumentCount": 4,
         "checkedStatementCount": 20,
-        "durationMs": 699,
+        "durationMs": 725,
         "diagnostics": []
       },
       "stderr": ""
@@ -375,10 +378,10 @@
       "status": "passed",
       "exitCode": 0,
       "source": "stdout",
-      "sha256": "2cfa7fb70e82523b72a1733257cd9a878d1f1d6ba3d5584ca66d76a36068cb18",
-      "subjectCommit": "c1a10a30710d8eade14634337affb5bd7f0c9a5e",
+      "sha256": "1efed90eba9d517debccca9cdb84705274ea7011dc7764c6ca679188f9237167",
+      "subjectCommit": "1af0fb0614d1ea240e0ec5853a5373c6531144f6",
       "role": "current_gate",
-      "roleReason": "TASK-028 の verify を HEAD で再実行した一次結果。AC-01〜12、tools-arch で56件 OK、contextDigest は verify の記録（a229dfab）と同じ（reviewer-task028-quality-2026-12-21 が HEAD の clean な作業ツリーで実行した標準出力。控えは .venv/probe-review028-run/ に置き、検分の後に削除した）",
+      "roleReason": "TASK-028 の verify を 1af0fb06 で再実行した一次結果。AC-01〜12、tools-arch で64件 OK、contextDigest は verify の記録（74ae6e44）と同じ（reviewer-task028-quality-recheck-2026-12-21 が 1af0fb06 の clean な作業ツリーで実行した標準出力。控えは .venv/probe-review028-recheck/ に置き、検分の後に削除した）",
       "argv": [
         "bitz",
         "verify",
@@ -422,7 +425,7 @@
           }
         ],
         "revision": {
-          "commit": "c1a10a30710d8eade14634337affb5bd7f0c9a5e",
+          "commit": "1af0fb0614d1ea240e0ec5853a5373c6531144f6",
           "dirty": false
         },
         "commands": [
@@ -468,13 +471,13 @@
             "exitCode": 0,
             "timeoutSeconds": 300,
             "stdoutExcerpt": "",
-            "stderrExcerpt": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n........................................................\n----------------------------------------------------------------------\nRan 56 tests in 3.287s\n\nOK\n",
+            "stderrExcerpt": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n................................................................\n----------------------------------------------------------------------\nRan 64 tests in 4.236s\n\nOK\n",
             "stdoutTruncated": false,
             "stderrTruncated": false,
-            "durationMs": 3485
+            "durationMs": 4432
           }
         ],
-        "durationMs": 3755,
+        "durationMs": 4728,
         "diagnostics": []
       },
       "stderr": ""
@@ -484,10 +487,10 @@
       "status": "passed",
       "exitCode": 0,
       "source": "stdout",
-      "sha256": "79675fc0fe9aefe66a26c294502965a37396ae347282ccb4027bcaeb104318e4",
-      "subjectCommit": "c1a10a30710d8eade14634337affb5bd7f0c9a5e",
+      "sha256": "be0cbf2bd04b232f74485ad2844a46fcb44dcdc00c045f21ef5f44ea4c2a06dd",
+      "subjectCommit": "1af0fb0614d1ea240e0ec5853a5373c6531144f6",
       "role": "current_gate",
-      "roleReason": "REQ-008 の verify を HEAD で実行した一次結果。規範文20件、tools-arch で85件 OK（reviewer-task028-quality-2026-12-21 が HEAD の clean な作業ツリーで実行した標準出力。控えは .venv/probe-review028-run/ に置き、検分の後に削除した）",
+      "roleReason": "REQ-008 の verify を 1af0fb06 で実行した一次結果。規範文20件、tools-arch で99件 OK（reviewer-task028-quality-recheck-2026-12-21 が 1af0fb06 の clean な作業ツリーで実行した標準出力。控えは .venv/probe-review028-recheck/ に置き、検分の後に削除した）",
       "argv": [
         "bitz",
         "verify",
@@ -539,7 +542,7 @@
           }
         ],
         "revision": {
-          "commit": "c1a10a30710d8eade14634337affb5bd7f0c9a5e",
+          "commit": "1af0fb0614d1ea240e0ec5853a5373c6531144f6",
           "dirty": false
         },
         "commands": [
@@ -595,13 +598,13 @@
             "exitCode": 0,
             "timeoutSeconds": 300,
             "stdoutExcerpt": "",
-            "stderrExcerpt": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n.....................................................................................\n----------------------------------------------------------------------\nRan 85 tests in 9.954s\n\nOK\n",
+            "stderrExcerpt": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n...................................................................................................\n----------------------------------------------------------------------\nRan 99 tests in 12.669s\n\nOK\n",
             "stdoutTruncated": false,
             "stderrTruncated": false,
-            "durationMs": 10138
+            "durationMs": 12914
           }
         ],
-        "durationMs": 10463,
+        "durationMs": 13185,
         "diagnostics": []
       },
       "stderr": ""
@@ -610,53 +613,90 @@
   "findings": [
     {
       "severity": "minor",
-      "location": "tests/tools/arch_check.py:255-294、:297-319、tests/tools/test_arch_check.py:353、:363",
-      "impact": "異常（AC-10〜12）と違反が重なると終了コード2で標準出力を空にし、違反を報告しない。AC-08 が AC-10〜12 を優先するので終了コードとは矛盾しないが、AC-01、AC-03、AC-04 の「報告する」は条件を付けておらず、REQ-008 が重なりを定めるのは終了コード2の句どうしだけである。異常を直して再実行すれば違反は報告されるので、違反を見落として終了コード0になる経路ではない。設計の判断の記録が JOURNAL にも PLAN-004 にもない",
-      "evidence": "ErrorTests は循環のある合成のパッケージで異常を起こし、標準出力が空であることを assert している。detached な worktree で純粋核の違反と構文の誤りを同時に入れると、終了コード2で標準出力が空だった（diff-review.md §5、§9 F1）",
-      "resolved": false
+      "location": "tests/tools/arch_check.py（前回の条件 F1。c1a10a30 の :255-319）",
+      "impact": "異常と違反が重なると違反を報告しなかった。c0f59d7c で、基準版、ruff、差分の異常では純粋核の違反と循環を、構文解析の異常ではほかのモジュールの純粋核の違反を報告してから終了コード2で終わるように直した。パッケージをまたぐ残りは F7",
+      "evidence": "TASK-029 の前の worktree で --base なし、ruff 0.17.7、差分の異常を模した呼び出しのどれでも、2つの循環と異常の集計の行を書いて終了コード2（diff-review.md §12.2）",
+      "resolved": true
     },
     {
       "severity": "minor",
       "location": "コミット 54efaa24 の .spec/plans/PLAN-004.md と .spec/tasks/TASK-028.md",
-      "impact": "TASK-028 の changes の外の2ファイルを feat のコミットで変えた。内容は司令塔の記録で、bitz.execfile を外す利用者の決定と合うが、TASK-028 と関わらない PLAN-003 の観察の書き先の運用の変更も混ざっている",
-      "evidence": "git show --stat 54efaa24 の12ファイルのうち、TASK-028 の changes の外はこの2件だけ（diff-review.md §8）",
+      "impact": "TASK-028 の changes の外の2ファイルを feat のコミットで変えた。push 済みなので、利用者の判断で記録だけにする",
+      "evidence": "git show --stat 54efaa24（diff-review.md §8）",
       "resolved": false
     },
     {
       "severity": "info",
       "location": "tests/tools/changed_lines.py:648-652",
-      "impact": "elif TYPE_CHECKING: の本体の import も除く。条件が TYPE_CHECKING だけの if 文なので REQ-008 の読み方として外れていないが、試験はない",
-      "evidence": "collect_imports に if A/elif TYPE_CHECKING/import と if TYPE_CHECKING/elif B/import の源を与え、後者の import だけを集めた（diff-review.md §9 F3）",
+      "impact": "elif TYPE_CHECKING: の本体の import も除く。司令塔が挙動を変えずに利用者に上げる",
+      "evidence": "diff-review.md §9 F3。changed_lines.py は c1a10a30 から変わっていない",
       "resolved": false
     },
     {
       "severity": "info",
       "location": "tests/tools/changed_lines.py:414 ほか",
-      "impact": "想定の外の例外（ファイルの読み直しの OSError など）は捕まえず、Python の既定の終了コード1（違反の終了コード）になる。0にはならない。起きるのは実行中にファイルが消えた場合などに限る",
-      "evidence": "main は ConfigError、GitError、RuffError、SourceError、引数の誤りだけを捕まえる（arch_check.py:309-319）",
+      "impact": "想定の外の例外は捕まえず、Python の既定の終了コード1（違反の終了コード）になる。0にはならない",
+      "evidence": "main が捕まえるのは ConfigError、GitError、RuffError、SourceError と引数の誤りだけ（arch_check.py:379-383）",
       "resolved": false
     },
     {
       "severity": "info",
-      "location": "tests/tools/arch_check.py:121-122",
-      "impact": "ruff が終了コード0で指摘を返した場合を異常にする分岐に試験がない（終了コード1で指摘なしの場合は試験がある）",
-      "evidence": "test_arch_check.py の test_ruff_errors の13とおりに該当の場合がない",
+      "location": "tests/tools/arch_check.py:130-131（前回の F5）",
+      "impact": "ruff が終了コード0で指摘を返す場合の試験がなかった。c0f59d7c で試験を加えた",
+      "evidence": "test_ruff_errors の exit zero with findings",
+      "resolved": true
+    },
+    {
+      "severity": "info",
+      "location": "tests/tools/arch_check.py:209-233（前回の F6）",
+      "impact": "純粋核の違反の並びが行の番号の順でなかった。c0f59d7c で（モジュール、行、対象）の順にした",
+      "evidence": "ViolationOrderTests。並べ替えを外した写し（r8）で6件が失敗",
+      "resolved": true
+    },
+    {
+      "severity": "minor",
+      "location": "tests/tools/arch_check.py:321（cycles_checked）、:12-15",
+      "impact": "あるパッケージのファイルを構文解析できないと、グラフの欠けないほかのパッケージの循環、例外に当たる循環、古くなった例外の警告も書かない。求められる違反を報告するという F1 の直しの方針と、docstring の理由（そのファイルの辺が欠けると当たり外れが決まらない）に合わない。終了コードは2なので見落としにはつながらない",
+      "evidence": "HEAD の worktree で bitz_sdd.graph と bitz_sdd.yamlstrict の循環だけなら「循環: bitz_sdd.graph, bitz_sdd.yamlstrict」で終了コード1。bitz に構文の誤ったファイルを足すと、標準出力は集計の行だけになり、bitz_sdd の循環を書かない（diff-review.md §12.3）",
+      "resolved": false
+    },
+    {
+      "severity": "minor",
+      "location": "tests/tools/arch_check.py:353-354、tests/tools/test_arch_check.py",
+      "impact": "差分（changed_lines）の GitError を異常として集める分岐に試験がない。読み飛ばす欠陥は、差分の異常を黙って終了コード0か1にするが、試験が検出しない。今の実装は正しく終了コード2で終わる",
+      "evidence": "except を GitError で pass にした写し（r9）で64件 OK。cl.changed_lines を GitError を送出する関数に差し替えて main を呼ぶと、今の実装は循環2件と異常の集計を書いて終了コード2（diff-review.md §12.2、§12.4）",
       "resolved": false
     },
     {
       "severity": "info",
-      "location": "tests/tools/arch_check.py:204-217",
-      "impact": "純粋核の違反の行は、辺の違反を先に、I/O のモジュールの違反を後に出すので、行の番号の順にならない。REQ-008 は並びを定めていない",
-      "evidence": "抜き取りで lex.py:103 の違反が lex.py:102 の違反より先に出た（diff-review.md §5）",
+      "location": "tests/tools/arch_check.py:286-297（summary_line）",
+      "impact": "異常のときの集計の行は「ArchCheck: 異常があります」で始まり、正常の行と先頭で区別できるが、行の中に「…の違反 0 件、警告 0 件。」を含む。先頭を見ずに「違反 0 件」だけを探す仕組みは取り違えうる",
+      "evidence": "--base なしの実行の集計の行（diff-review.md §12.2）",
+      "resolved": false
+    },
+    {
+      "severity": "info",
+      "location": "tests/tools/arch_check.py:286-297、:314-321",
+      "impact": "構文解析できないファイル自身が純粋核のとき、集計の行はそのモジュールを検査していないことを書かない。標準エラー出力の理由の行がファイルを示し、終了コードは2",
+      "evidence": "bitz.lex に構文の誤りを入れた抜き取りで、集計は「純粋核の依存の向きの違反 1 件」（bitz_sdd.graph の違反だけ）だった（diff-review.md §12.3）",
       "resolved": false
     }
   ],
   "notRerun": [
     {
       "check": "bitz-sdd record verify TASK-028 の再実行",
-      "reason": "記録のファイルを書くので、この検分で書いてよいファイルの外になる。代わりに HEAD で bitz verify TASK-028 を再実行し、passed と記録と同じ contextDigest を確かめた",
+      "reason": "記録のファイルを書くので、この検分で書いてよいファイルの外になる。代わりに 1af0fb06 で bitz verify TASK-028 を再実行し、passed と記録（74ae6e44）と同じ contextDigest を確かめた",
       "evidenceIds": [
         "verify-record"
+      ],
+      "evidenceAvailable": true
+    },
+    {
+      "check": "差分の異常を実際の Git で起こすこと",
+      "reason": "抜き取りのリポジトリのオブジェクトを消す手順を使わず、changed_lines を差し替えて main を呼ぶ形で確かめた",
+      "evidenceIds": [
+        "mutation-probe",
+        "diff-review"
       ],
       "evidenceAvailable": true
     },
@@ -670,7 +710,7 @@
     },
     {
       "check": "GitHub Actions での CI の実行",
-      "reason": "このブランチの CI の結果は見ていない。CI の手順の形は ci.yml を読み、同じコマンドを手元で実行した",
+      "reason": "このブランチの CI の結果は見ていない。ci.yml は変わっておらず、同じコマンドを手元で実行した",
       "evidenceIds": [
         "wiring-regression"
       ],
@@ -678,7 +718,7 @@
     },
     {
       "check": "root 以外のユーザーでの実行と、権限で読めないファイル",
-      "reason": "この環境は root で動いており、読めないファイルを作れない。tests/tools の130件は root で通った",
+      "reason": "この環境は root で動いており、読めないファイルを作れない。tests/tools の144件は root で通った",
       "evidenceIds": [
         "verify-record"
       ],

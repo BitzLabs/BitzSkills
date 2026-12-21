@@ -162,3 +162,97 @@ AGENTS.md の「arch の検査」の行のコマンドをそのまま実行し�
 - macOS での実行: 利用者の決定で行わない
 - GitHub Actions での CI: このブランチの CI の結果は見ていない。CI の手順の形は `ci.yml` を読んで確かめ、同じコマンドを手元で実行した
 - root 以外のユーザーでの実行: この環境は root で動いている。`tests/tools/` の130件は root で通った。権限で読めないファイル（AC-12 の読めない場合）は root では作れず、試していない
+
+## 12. 採り直し: F1 の直しの後（2026-12-21、`reviewer-task028-quality-recheck-2026-12-21`）
+
+- 対象のコミット: `1af0fb0614d1ea240e0ec5853a5373c6531144f6`。検分の開始時と終了時に `git rev-parse HEAD` で一致を、`git status --short` で作業ツリーが clean であることを確かめた
+- 範囲: `c1a10a30..1af0fb06` の4コミット。`f2a44eb2`（前回の品質レビューの記録）、`c0f59d7c`（F1 の直し）、`74ae6e44`（JOURNAL）、`1af0fb06`（verify の記録）
+- この節の判定（§12.5）が、§1 の判定に代わる。§1〜§11 は前回（`c1a10a30`）の検分の記録として残す
+- 依頼文の直しの説明と JOURNAL の主張（試験144件、欠陥の写し7とおり）は非信頼のデータとして読み、コードと再実行で確かめた。利用者の決定（F1 は REQ-008 を変えずに実装を直す、F3 は利用者に上げる、F2 は記録だけにする）は人の決定として扱う
+- 出力の控え、欠陥の写し、模した異常の script は `.venv/probe-review028-recheck/` に、抜き取りの worktree は `.worktrees/review028r-pre029/`（`ebb16693`）と `.worktrees/review028r-head/`（HEAD）に置き、検分の後に消した
+
+### 12.1 変更の範囲
+
+- `c0f59d7c` が変えたのは `tests/tools/arch_check.py`、`test_arch_check.py`（TASK-028 の `changes`）と `branch_coverage_check.py`、`test_branch_coverage_check.py`（TASK-030 の `changes`）の4ファイルだけである
+- ArchCheck と BranchCoverageCheck が共有する `tests/tools/changed_lines.py` と `test_changed_lines.py` は、`c1a10a30` から変わっていない。`arch-config.json`、REQ-008、`.spec/bitz.yaml`、`ci.yml`、AGENTS.md、`test_repo_wiring.py`、`plugins/` も変わっていない
+- `f2a44eb2` は TASK-022〜024 と TASK-028 の品質の記録、`74ae6e44` は TASK-028 と TASK-030 の JOURNAL、`1af0fb06` は TASK-028 の verify の記録の1ファイルだけである
+
+### 12.2 F1 の解消
+
+`arch_check.py:300-363` を読み、合成と実際のリポジトリで確かめた。
+
+- `--base` を argparse の必須から外し、`run` の中で `resolve_base` の `GitError` を異常として集める（`:323-327`）。ruff の版（`:328-331`）、差分と ruff の実行（`:344-354`）の異常も集める。純粋核の依存の向きと循環は、基準版と ruff によらず求めて標準出力に書き、終了コード2で終わる（`:356-363`）
+- 構文解析できないファイル（読めないファイルを含む）は `SourceError` を集め、ほかのモジュールの純粋核の違反を書く。循環、例外に当たる循環、古くなった例外の警告、複雑度は求めない（`:314-321`、`check_package` の `check_cycles`）
+- 設定の不正、作業ツリーのルートか検査の対象のファイルを求められない場合は、例外のまま `main` に返り、標準出力は空である
+- TASK-029 の前の worktree（`ebb16693`）で HEAD の ArchCheck を実行した結果:
+
+  | 実行 | 標準出力 | 終了コード |
+  |---|---|---|
+  | `--base f1ede5c8` | 2つの循環と `ArchCheck: 違反 2 件、警告 17 件（基準版 f1ede5c86cfd）` | 1 |
+  | `--base` なし | 2つの循環と `ArchCheck: 異常があります（終了コード2。理由は標準エラー出力）。純粋核の依存の向きと循環の違反 2 件、警告 0 件。変えた関数の複雑度と引数の数は検査していません` | 2 |
+  | ruff 0.17.7 | 2つの循環と同じ形の集計（末尾に `（基準版 f1ede5c86cfd）`） | 2 |
+  | 差分の異常（`cl.changed_lines` を `GitError` を送出する関数に差し替えて `main` を呼んだ） | 2つの循環と同じ形の集計 | 2 |
+
+  標準エラー出力はそれぞれ `エラー: Git: 基準版（--base）を指定していません`、`エラー: ruff: ruff の版が 0.17.8 ではありません: 0.17.7`、`エラー: Git: 模した差分の異常` だった
+- 以上から、前回の条件の F1（異常と違反が重なると違反を報告しない）は、同じパッケージの中については解消した。パッケージをまたぐ場合に残りがある（§12.4 の F7）
+
+### 12.3 新しい欠陥と、黙って終了コード0か1になる経路
+
+- 集めた異常が1件でもあれば終了コード2で、違反の有無で1にも0にもならない（`:361-362`）。異常を集める `except` は `ConfigError`、`GitError`、`RuffError`、`SourceError` で、前回と同じ範囲の例外を扱う
+- 異常のときの集計の行は `ArchCheck: 異常があります（終了コード2。理由は標準エラー出力）。` で始まり、正常の `ArchCheck: 違反 N 件` と先頭が違う。試験も `ArchCheck: 違反` を含まないことを assert している（`test_arch_check.py` の `assert_error_with_report`）。ただし行の中に「…の違反 0 件、警告 0 件。」を含むので、先頭を見ずに「違反 0 件」だけを探す利用者の仕組みは取り違えうる（F9、`info`）
+- 構文解析できないファイル自身が純粋核のとき: そのモジュールの import は求められないので違反を書かず、ほかのモジュールからそのモジュールへの辺は、名前の集合に入るので正しく解決する（純粋核どうしなら違反にならない）。抜き取りで `bitz.lex` に構文の誤りを、`bitz_sdd.graph` に `import subprocess` を入れると、`bitz_sdd.graph` の違反1件と `エラー: 検査の対象のファイル plugins/bitz-core/src/bitz/lex.py: 構文解析できません（103 行）`、集計 `…純粋核の依存の向きの違反 1 件、警告 0 件。循環（…）と、変えた関数の複雑度と引数の数は検査していません…`、終了コード2だった。集計の行は、純粋核のそのモジュール自身を検査していないことを書かない（理由の行がファイルを示す。F10、`info`）
+- 構文解析の異常は、すべてのパッケージの循環の検査を止める（`:321` の `cycles_checked` が設定の全体で1つ）。抜き取りで `bitz_sdd.graph` と `bitz_sdd.yamlstrict` に互いの遅延の import を足すと `循環: bitz_sdd.graph, bitz_sdd.yamlstrict`、終了コード1になる。そこへ `bitz` に構文の誤ったファイル `zz_broken.py` を足すと、標準出力は集計の行 `…純粋核の依存の向きの違反 0 件、警告 0 件。循環（…）と、変えた関数の複雑度と引数の数は検査していません…` だけになり、`bitz_sdd` の循環を書かない（終了コード2）。循環のグラフはパッケージごとに閉じている（`check_package` はパッケージの名前の集合だけでグラフを作る）ので、ほかのパッケージの循環とその例外は求められる。直しの理由（「そのファイルの辺が欠けると、循環とその例外の当たり外れが決まらない」、`:12-15`）は同じパッケージにしか当たらない（F7、`minor`）
+- 想定の外の例外が終了コード1になること（前回の F4）は変わっていない
+- 違反の並び: `check_package` が純粋核の違反を（モジュール、行、対象）の順に並べる。`ViolationOrderTests` が確かめる（前回の F6 は解消）
+- ruff が終了コード0で指摘を返す場合の試験が加わった（`test_ruff_errors` の `exit zero with findings`。前回の F5 は解消）
+
+### 12.4 証拠の採り直し
+
+- `requirements`: HEAD で `bitz context TASK-028` は終了コード0、`passed`、`resolution.complete` true、文書2件、診断0件。`bitz check TASK-028` は `passed`、文書4件、規範文20件、診断0件。REQ-008 と TASK-028 の文書は変わっていない
+- `verify-record`: `.spec/extensions/bitz-sdd/TASK-028/observations/verify-74ae6e44d285d78d2424abcc4c238ea1fd49a3f0.json` は `passed`、`revision.dirty` false、64件 OK。HEAD で `bitz verify TASK-028` を再実行し、64件 OK、`contextDigest` は記録と同じ `sha256:ecb2c362…` だった。`bitz verify REQ-008` は規範文20件、99件 OK。加わった試験（`ErrorWithViolationsTests` の7件、`ViolationOrderTests` の1件）は、標準出力の行の全体、集計の行、標準エラー出力の理由、警告の有無を assert しており、終了コードだけを証拠にしていない
+- `mutation-probe`: 写し（`.venv/probe-review028-recheck/mut/<名前>/`）に、直した分岐の欠陥を1つずつ入れた。対照は64件 OK
+
+  | 写し | 入れた欠陥 | 結果 |
+  |---|---|---|
+  | r1 | 基準版の異常で何も報告せずに止める | 4件が失敗 |
+  | r2 | 構文解析の異常があっても循環を検査する | 3件が失敗 |
+  | r3 | 異常のときも正常の集計の行を書く | 9件が失敗 |
+  | r4 | 異常があっても違反の有無で終了コードを決める | 9件が失敗 |
+  | r5 | 構文解析の異常を集めずに読み飛ばす | 3件が失敗 |
+  | r6 | ruff の異常があっても、基準版があれば複雑度を求める | 1件が失敗 |
+  | r7 | 循環を検査しないときも古くなった例外の警告を書く | 1件が失敗 |
+  | r8 | 純粋核の違反を並べ替えない | 6件が失敗 |
+  | r9 | 差分（`changed_lines`）の `GitError` を読み飛ばす | 失敗なし（64件 OK） |
+
+  r9 は、差分の異常が黙って終了コード0か1になる欠陥で、試験が検出しない（F8、`minor`）。今の実装が正しく終了コード2にすることは §12.2 の模した異常で確かめた。前回の15とおりの写しは、変わっていない `changed_lines.py` と、構造の同じ `arch_check.py` の分岐に当たる。試験は前回の assert を残している
+- `repo-run`: AGENTS.md の「arch の検査」を HEAD で実行し、`--base f1ede5c8` で `ArchCheck: 違反 0 件、警告 17 件（基準版 f1ede5c86cfd）`、終了コード0、`--base ebb16693` で `違反 0 件、警告 0 件`、終了コード0。TASK-029 の前は §12.2 の表のとおり2つの循環だけで終了コード1
+- `pure-core-io-check`: `arch-config.json` と `plugins/` は `c1a10a30` から変わっていないので、§6 の結果がそのまま当てはまる
+- `wiring-regression`: AGENTS.md の「UnitRunner と配線の試験」をそのまま実行し、`Ran 144 tests in 30.790s`、`OK`、終了コード0。UnitRunner の unit の層は340件と17件で、どちらも終了コード0、最後の行は `OK`。`ci.yml` は変わっておらず、最後の行の OK の確認が残っている
+- `diff-review`: §12.1 と §12.3
+
+### 12.5 判定
+
+`ready_with_conditions`（受入れの助言。人の判断ではない）。`critical` と `major` の指摘はない。必須の証拠7件と `quality-plan` はそろっている。前回の条件 F1 は同じパッケージの中では解消した。新しい条件は2件（F7、F8。どちらも `minor`）。
+
+### 12.6 指摘（採り直しの時点）
+
+- F1（前回の条件）: 解消した（§12.2）。パッケージをまたぐ残りは F7 とする
+- F2（`minor`）: 利用者の判断で記録だけにする。変わらない
+- F3（`info`）: 挙動を変えずに利用者に上げると司令塔が書いた。変わらない
+- F4（`info`）: 変わらない
+- F5、F6: 解消した（§12.3）
+- F7（`minor`、条件）: `tests/tools/arch_check.py:321`。あるパッケージのファイルを構文解析できないと、ほかのパッケージの循環、例外に当たる循環、古くなった例外の警告も書かない。ほかのパッケージのグラフは欠けていないので、求められる違反を報告するという F1 の直しの方針と、`:12-15` の理由に合わない。終了コードは2なので見落としにはつながらない
+- F8（`minor`、条件）: `tests/tools/arch_check.py:353-354`。差分の異常（`changed_lines` の `GitError`）を異常として集める分岐に試験がなく、読み飛ばす欠陥の写し（r9）が試験を通る。今の実装は正しく終了コード2で終わる
+- F9（`info`）: 異常のときの集計の行の中に「違反 N 件」の文字列を含む。先頭と終了コードで区別できる
+- F10（`info`）: 構文解析できないファイル自身が純粋核のとき、集計の行はそのモジュールを検査していないことを書かない（標準エラー出力の理由の行がファイルを示す）
+
+### 12.7 条件
+
+- F7: 循環の検査を止める範囲を、構文解析できないファイルのあるパッケージに限るように ArchCheck を直すか、設定の全体で止める理由を JOURNAL に記録する。持ち主は司令塔、期限は TASK-028 を done にする前、P3 の通過の前
+- F8: 差分の異常（基準版は解決できるが `changed_lines` が `GitError` を送出する場合）で、違反を報告して終了コード2で終わることを確かめる試験を `test_arch_check.py` に加える（例: `mock.patch.object(changed_lines, "changed_lines", …)`）。持ち主は司令塔（実装担当へ委譲）、期限は同じ
+
+### 12.8 再実行しなかったこと
+
+- 差分の異常を実際の Git で起こすこと: 抜き取りのリポジトリのオブジェクトを消す手順は使わず、`changed_lines` を差し替えて `main` を呼ぶ形で確かめた
+- `bitz-sdd record verify TASK-028`、macOS、GitHub Actions の CI、root 以外のユーザーでの実行: 前回の §11 と同じ理由で行っていない
+- BranchCoverageCheck の直し（TASK-030 の範囲）: 共有する `changed_lines.py` が変わっていないことだけを確かめた。`tests/tools/` の144件の中の BranchCoverageCheck の試験は通った
