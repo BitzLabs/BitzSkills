@@ -1,0 +1,225 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "quality-review",
+  "advisory": true,
+  "decision": "ready",
+  "subjectCommit": "d18225209612db6ac3c031add8af9fdaafeadc5e",
+  "riskBand": "Q2",
+  "riskAssessment": {
+    "minimumBand": "Q2",
+    "rationale": "公開CLIへの新規サブコマンド（doc build / --check）と8診断コード追加、既存docs/との安全共存を伴うファイル書込み・削除、および0.14.0版更新を含むため機能契約・データ保護・互換性の観点がQ2。計画のQ2帯をそのまま維持する。"
+  },
+  "qualityPlanPresent": true,
+  "independence": {
+    "independent": true,
+    "implementationRunId": "67e24e2d-61d4-4b12-a78b-dff4102c42bb",
+    "reviewRunId": "83fae683-5705-43b2-ab52-0b0120496a9d",
+    "freshContext": true,
+    "implementationPrivateHistoryInherited": false,
+    "leadingConclusionProvided": false,
+    "directChecks": [
+      "git diff 6beb04c1a908bdcf62311873b2a54c0ff0e0c8a1..d18225209612db6ac3c031add8af9fdaafeadc5e の全変更ファイルと TASK-021 changes 境界、fixtures/bitz-sdd/ 非改変、REQ-010.md の tests フロントマターのみ変更を直接確認",
+      "plugins/bitz-sdd/src/bitz_sdd/{doc_config.py,doc_render.py,doc_build.py,schemas.py,coreindex.py,glossary_rules.py,lint.py,cli.py} と 13_doc_build.md・3スキーマ・ADR-091 Decision 1 の整合を直接検分",
+      "tests/bitz-sdd/test_doc_build.py および test_schema_constants.py の実アサーションを REQ-010:AC-01〜AC-06 および TASK-020 引き継ぎ必須条件と直接照合",
+      "UV_OFFLINE=1 uv run --offline --project plugins/bitz-sdd python -m unittest discover -s tests/bitz-sdd -p 'test_*.py' を再実行（389件 OK、exit 0）",
+      "uv run --offline fixtures/bitz-sdd/validate_fixtures.py を再実行（1000件・問題0件、exit 0）",
+      "UV_OFFLINE=1 uv run --offline fixtures/bitz-sdd/run_fixtures.py --jobs 6 --hash-seed 7 を再実行（1000/1000一致、exit 0）",
+      "bitz check TASK-021 --format json（passed_with_warnings、exit 0）および bitz-sdd lint --format json（0.12.0・開発版0.14.0ともに passed、exit 0）を再実行"
+    ]
+  },
+  "requiredEvidenceIds": [
+    "quality-plan",
+    "requirements",
+    "unit-tests",
+    "fixture-run",
+    "verify-record",
+    "diff-review"
+  ],
+  "collectedEvidence": [
+    {
+      "evidenceId": "quality-plan",
+      "source": ".spec/extensions/bitz-quality/TASK-021/plan.json",
+      "sha256": "1a9d61d8319b6aeafbe5e9e66a26908fe37eaade01ad87fc020044d3f9232542",
+      "subjectCommit": "d18225209612db6ac3c031add8af9fdaafeadc5e"
+    },
+    {
+      "evidenceId": "requirements",
+      "source": ".spec/requirements/REQ-010.md",
+      "sha256": "da472b529de3c388503fe005e4749a095f4340aab53981f0ffa4fcf65ad6f2d1",
+      "subjectCommit": "d18225209612db6ac3c031add8af9fdaafeadc5e"
+    },
+    {
+      "evidenceId": "unit-tests",
+      "source": "tests/bitz-sdd/test_doc_build.py",
+      "sha256": "57ca65748499166cd7fd072966dddcfcf503bacf6183d107b3de5a6bad335d88",
+      "subjectCommit": "d18225209612db6ac3c031add8af9fdaafeadc5e"
+    },
+    {
+      "evidenceId": "fixture-run",
+      "source": "fixtures/bitz-sdd/run_fixtures.py",
+      "sha256": "e8b42cb70784178a49265562fce06b5f5e41134701a873ea40a17b61e1129e27",
+      "subjectCommit": "d18225209612db6ac3c031add8af9fdaafeadc5e"
+    },
+    {
+      "evidenceId": "verify-record",
+      "source": ".spec/extensions/bitz-sdd/TASK-021/observations/verify-e676a918e167cb7c158c7c423555d88c1f1be185.json",
+      "sha256": "9f3b1baeee05d5b30c75ee33793de55fb19274b4c5c8de214524205074add0dc",
+      "subjectCommit": "d18225209612db6ac3c031add8af9fdaafeadc5e"
+    },
+    {
+      "evidenceId": "diff-review",
+      "source": "plugins/bitz-sdd/src/bitz_sdd/doc_build.py",
+      "sha256": "1921b43430238ab499189abd3741452667016f7a72dad8af66b1d301782456e6",
+      "subjectCommit": "d18225209612db6ac3c031add8af9fdaafeadc5e"
+    }
+  ],
+  "missingEvidenceIds": [],
+  "coreResults": [
+    {
+      "operation": "check",
+      "status": "passed_with_warnings",
+      "exitCode": 0,
+      "source": "stdout",
+      "sha256": "963e19cb0276a7223453c4acfa7724f0f67dec7a969d1b29aa3caa32c2d4b6ae",
+      "subjectCommit": "d18225209612db6ac3c031add8af9fdaafeadc5e",
+      "role": "current_gate",
+      "roleReason": "独立レビュー担当が対象コミットで再実行した bitz check TASK-021 の一次結果（.spec/.transactions の既存警告のみ、境界外エラーなし）",
+      "argv": [
+        "bitz",
+        "check",
+        "TASK-021",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "check",
+        "status": "passed_with_warnings",
+        "scope": "selected",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "revision": {
+          "base": "d18225209612db6ac3c031add8af9fdaafeadc5e",
+          "commit": "d18225209612db6ac3c031add8af9fdaafeadc5e",
+          "dirty": false
+        },
+        "checkedDocumentCount": 4,
+        "checkedStatementCount": 6,
+        "durationMs": 630,
+        "diagnostics": [
+          {
+            "code": "SPEC-WORKSPACE-UNKNOWN-001",
+            "severity": "warning",
+            "resultStatus": "passed_with_warnings",
+            "summary": ".spec/内の未知のファイルを仕様文書として読みません",
+            "source": {
+              "kind": "file",
+              "workspaceId": "root",
+              "path": ".spec/.transactions"
+            }
+          }
+        ]
+      },
+      "stderr": ""
+    },
+    {
+      "operation": "verify",
+      "status": "passed",
+      "exitCode": 0,
+      "source": ".spec/extensions/bitz-sdd/TASK-021/observations/verify-e676a918e167cb7c158c7c423555d88c1f1be185.json",
+      "sha256": "9f3b1baeee05d5b30c75ee33793de55fb19274b4c5c8de214524205074add0dc",
+      "subjectCommit": "e676a918e167cb7c158c7c423555d88c1f1be185",
+      "role": "current_gate",
+      "roleReason": "bitz-sdd record verify が subjectCommit の作業ツリーで実行した結果",
+      "argv": [
+        "bitz",
+        "verify",
+        "TASK-021",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "verify",
+        "status": "passed",
+        "scope": "selected",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "targetResults": [
+          {
+            "target": "TASK-021",
+            "status": "passed",
+            "contextDigest": "sha256:a18bdd67eb1de2ef3646185349d6a7f294a46e43c17402bbbb01168f35ac4f12",
+            "statements": [
+              "REQ-010:AC-01",
+              "REQ-010:AC-02",
+              "REQ-010:AC-03",
+              "REQ-010:AC-04",
+              "REQ-010:AC-05",
+              "REQ-010:AC-06"
+            ],
+            "bindingRefs": [
+              "root::bitz-sdd"
+            ],
+            "diagnostics": []
+          }
+        ],
+        "revision": {
+          "commit": "e676a918e167cb7c158c7c423555d88c1f1be185",
+          "dirty": false
+        },
+        "commands": [
+          {
+            "bindingId": "root::bitz-sdd",
+            "workspaceId": "root",
+            "name": "bitz-sdd",
+            "status": "passed",
+            "termination": "exit",
+            "cwd": "tests/bitz-sdd",
+            "argv": [
+              "uv",
+              "run",
+              "--project",
+              "../../plugins/bitz-sdd",
+              "python",
+              "-m",
+              "unittest",
+              "test_doc_build.py"
+            ],
+            "tests": [
+              "tests/bitz-sdd/test_doc_build.py"
+            ],
+            "covers": [
+              "REQ-010:AC-01",
+              "REQ-010:AC-02",
+              "REQ-010:AC-03",
+              "REQ-010:AC-04",
+              "REQ-010:AC-05",
+              "REQ-010:AC-06"
+            ],
+            "exitCode": 0,
+            "timeoutSeconds": 300,
+            "stdoutExcerpt": "",
+            "stderrExcerpt": "......\n----------------------------------------------------------------------\nRan 6 tests in 0.885s\n\nOK\n",
+            "stdoutTruncated": false,
+            "stderrTruncated": false,
+            "durationMs": 1067
+          }
+        ],
+        "durationMs": 1258,
+        "diagnostics": []
+      },
+      "stderr": ""
+    }
+  ],
+  "findings": [],
+  "conditions": [],
+  "notRerun": [],
+  "humanDecisionPending": true
+}
