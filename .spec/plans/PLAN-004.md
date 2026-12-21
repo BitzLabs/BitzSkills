@@ -98,6 +98,7 @@ Core 1.1.0 の `verify --dry-run` と `verify --command` を実際に使う。
 | REQ-008 の論点（2026-12-21） | 循環は2つ以上のモジュールからなる強連結成分を1件と数え、例外はモジュールの集合が一致する場合だけ当てる（N2）。import の辺は名指しした先だけに張り、親のパッケージの `__init__` への暗黙の辺は張らない（N2。最上位の両パッケージの `__init__.py` に import はない。サブパッケージ `bitz.earsai` の `__init__.py` は import を持ち、暗黙の辺を張ると `bitz.earsai`・`bitz.earsai.lexer`・`bitz.earsai.parser` が3つ目の循環になる。REQ-008 の承認のときに利用者が確かめる）。データにない純粋核のモジュールは終了コード2とし、AC-12（今の AC-13）は「指定したデータ」とする（L5）。基準版は既定を持たず、毎回指定する（L6）。ruff は 0.17.8 に固定する（L8）。追跡していない新しいファイルは全行、名前の変更は改名の検出で対応付けて差分の行だけを変えた行とする（L9）。AC-01 は同じパッケージに限り、外部のライブラリは禁じない（L7） |
 | REQ-008 の検分の指摘（2026-12-21） | 独立の検分（c7b644fe が対象）の指摘を受けて、司令塔が次の定義を REQ-008 の草案に加えた。REQ-008 の承認のときに利用者が確かめる。絶対の形の import も相対の形と同じ規則で辺に直し、パッケージの `__init__.py` はパッケージの名前で表して純粋核に列挙できる（`from bitz_sdd import __version__` のため）。検査の対象のファイルは、パッケージの下の追跡している `*.py` と、除外されない追跡していない `*.py` とする。改名の検出は類似度50%で行い、利用者の `diff.*` の設定によらない。追跡していないファイルは改名の対応付けに使わない。削除だけの箇所は直前と直後の行を変えた行とする。`TYPE_CHECKING` の除外は単純な形の条件だけに当てる。ruff は注記 `# noqa` に従わない。coverage は 7.18.0 に固定する。閾値は0以上100以下の百分率とする。再検分（2d9d6841 が対象）の指摘で、変えた行の分岐を coverage の解析が数える組と論理行で定め、ruff を起動できない場合、分岐や版の合わないデータ、構文解析の失敗、パッケージのディレクトリがない場合を終了コード2の句に加えた。差分はパッケージのディレクトリに絞り、`.gitattributes` の差分の属性によらず、パッケージの外から移したファイルは全行とし、作業ツリーにないファイルは対象から外した。終了コード2の句が重なるときは理由を少なくとも1つ書けばよいとし、PLR0913 の説明を `dummy-variable-rgx` に改めた。3回目の検分（793391a9 が対象）の指摘で、論理行を複合文の節ごとのヘッダーの行と定め、ruff の異常終了を終了コードで定めた。古いデータの検出と、消したモジュールを名指す辺の扱いは P3 の TASK の設計で決める。設定の不正と古くなった循環の例外の受入条件を加え、受入条件の番号を AC-01〜20 に振り直した |
 | 純粋核のモジュール（2026-12-21） | 利用者が、ファイル、環境、時刻、標準出力を直接扱わず、依存が純粋核の中で閉じるモジュールの集合に決めた（P3 の manual の1件目）。`bitz` の20件: `bitz`、`bitz.cliargs`、`bitz.contextrender`、`bitz.digest`、`bitz.earsai`、`bitz.earsai.ir`、`bitz.earsai.lexer`、`bitz.earsai.parser`、`bitz.earsai.scanner`、`bitz.errors`、`bitz.execfile`、`bitz.frontmatter`、`bitz.lex`、`bitz.limits`、`bitz.messages`、`bitz.redact`、`bitz.resultmodel`、`bitz.textrender`、`bitz.textutil`、`bitz.yamlsafe`。`bitz_sdd` の3件: `bitz_sdd`、`bitz_sdd.graph`、`bitz_sdd.yamlstrict`。候補は、司令塔が `ast` で関数の名前（`open`、`read_bytes`、`stat`、`now` など）と属性（`environ`、`stdout` など）から I/O の呼び出しを判定し、依存が閉じるまで除いて求めた目安である。このほかの候補として、REQ-008 の AC-02 の4つのモジュールを import しないだけで閉じる集合（`bitz` 26件、`bitz_sdd` 21件。ファイルを読み書きするモジュールを含む）と、構文解析の核だけの集合を示した。設定に書く TASK で、各モジュールの I/O の有無をコードで確かめ直し、合わないものがあれば変えずに利用者に上げる。`bitz_sdd` の規則のモジュールの多くはファイルを直接読むので純粋核に入らないことを、P4 で提案44 に書く |
+| 純粋核から `bitz.execfile` を外す（2026-12-21） | TASK-028 でコードを確かめ直したところ、`bitz.execfile` の関数 `resolve_executable` が、ファイルの存在と実行権を `os.path.isfile` と `os.access` で直接調べていた。利用者が純粋核から外すことに決めた。純粋核は `bitz` の19件と `bitz_sdd` の3件になる。ほかの純粋核のモジュールは `bitz.execfile` を import していない |
 
 ## 進め方
 
@@ -120,7 +121,8 @@ Core 1.1.0 の `verify --dry-run` と `verify --command` を実際に使う。
   TASK-028 は P2 の TASK-024 の `changes`（`.github/workflows/ci.yml`、`tests/tools/test_repo_wiring.py`、AGENTS.md）を変えるので、P2 の verify と品質の記録は、P3 の変更が終わってから P3 を通過する前に採り直す
 - 提案資料を、verify と quality の条件を持つ段階（P2、P3）の TASK の `changes` に入れない（提案40 §3.4 の発見13）。結果は、それらの条件を持たない P4 の TASK で書く。
   P2 と P3 の経過は、JOURNAL とこの PLAN の本文に書く
-- この PLAN の作業で、PLAN-003 の P3 の観察（sdd-track に照会だけを頼む、0.12.0 の改良と提案40 の発見1・4 の運用、AGENTS.md との食い違い、範囲の外でのスキルの選択）を行い、TASK-013 の JOURNAL に書く
+- この PLAN の作業で、PLAN-003 の P3 の観察（sdd-track に照会だけを頼む、0.12.0 の改良と提案40 の発見1・4 の運用、AGENTS.md との食い違い、範囲の外でのスキルの選択）を行い、TASK-013 の JOURNAL に書く。
+  PLAN-003 は origin/main で done になり（PR #532、2026-12-21）、TASK-013 も done になったので、以後の観察は TASK-013 には書かず、この PLAN の TASK の JOURNAL に書き、P4 で提案48 に書く
 
 ## 経過の記録
 

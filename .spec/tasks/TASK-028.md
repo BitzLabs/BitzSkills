@@ -19,7 +19,8 @@ REQ-008 の語（設定、パッケージ、モジュールの名前、検査の
 
 - 実行の形: `uv run --project plugins/bitz-core --with ruff==0.17.8 python tests/tools/arch_check.py --base <基準版> --config tests/tools/arch-config.json`
 - 設定 `tests/tools/arch-config.json` には、パッケージごとに、名前、リポジトリのルートからのディレクトリ、純粋核のモジュール、循環の例外（モジュールの名前の配列の配列）を書く。
-  純粋核には、PLAN-004 の決めたこと「純粋核のモジュール（2026-12-21）」の `bitz` の20件と `bitz_sdd` の3件を書き、循環の例外は空にする（ADR-106）
+  純粋核には、PLAN-004 の決めたこと「純粋核のモジュール（2026-12-21）」の `bitz` の20件と `bitz_sdd` の3件を書き、循環の例外は空にする（ADR-106）。
+  このうち `bitz.execfile` は、コードを確かめ直した結果、2026-12-21 に利用者が純粋核から外した（PLAN-004 の決めたこと）。設定には `bitz` の19件を書く
 - 純粋核の各モジュールに I/O の呼び出しがないことを、設定に書く前にコードで確かめ直す。合わないモジュールがあれば、設定を変えずに司令塔へ報告する
 - 試験は Git と ruff を子のプロセスとして起動するので、`tests/unit/` に置かず、`tests/tools/` に置く（REQ-008 の Verification）
 - 試験を実行するコマンド `tools-arch` を `.spec/bitz.yaml` に加える（`uv run --project plugins/bitz-core --with ruff==0.17.8 --with coverage==7.18.0 python tests/bitz-core/run_test_files.py {tests}`）。

@@ -18,5 +18,8 @@ verify:
     unit-sdd:
       argv: [uv, run, --project, plugins/bitz-sdd, python, tests/tools/unit_runner.py, "{tests}"]
       cwd: .
+    tools-arch:
+      argv: [uv, run, --project, plugins/bitz-core, --with, ruff==0.17.8, --with, coverage==7.18.0, python, tests/bitz-core/run_test_files.py, "{tests}"]
+      cwd: .
 safety:
   protectApprovedRequirements: true

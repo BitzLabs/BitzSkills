@@ -84,8 +84,9 @@ jobs:
       - name: run_test_files.py
         run: uv run --project plugins/bitz-core python tests/bitz-core/run_test_files.py tests/bitz-core/test_*.py
       # UnitRunner 自身の試験と、CI・Gate C・.spec/bitz.yaml の配線の試験。子のプロセスを起動するので UnitRunner では実行しない。
+      # ArchCheck（REQ-008）の試験が ruff と coverage を使うので、版を固定して加える。
       - name: UnitRunner と配線の試験
-        run: uv run --project plugins/bitz-core python tests/bitz-core/run_test_files.py tests/tools/test_*.py
+        run: uv run --project plugins/bitz-core --with ruff==0.17.8 --with coverage==7.18.0 python tests/bitz-core/run_test_files.py tests/tools/test_*.py
       - name: Core 1.1 の書込み操作の適合試験
         run: uv run fixtures/core/write/runner.py --bitz "$GITHUB_WORKSPACE/plugins/bitz-core/.venv/bin/bitz"
       - name: Core 1.1 の verify 補助操作の適合試験

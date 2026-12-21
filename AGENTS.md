@@ -106,7 +106,8 @@ evals/skills/        # スキルの評価の実行器、ケース、契約、結
 | スキルの評価契約の監査 | `uv run evals/skills/validate.py audit` |
 | bitz-sdd の単体試験 | `uv run --project plugins/bitz-sdd python -m unittest discover -s tests/bitz-sdd -p 'test_*.py'` |
 | bitz-sdd の unit の層の単体試験 | `uv run --project plugins/bitz-sdd python tests/tools/unit_runner.py tests/unit/bitz-sdd/test_*.py`（UnitRunner） |
-| UnitRunner と配線の試験 | `uv run --project plugins/bitz-core python tests/bitz-core/run_test_files.py tests/tools/test_*.py`（子のプロセスを起動するので UnitRunner では実行しない） |
+| UnitRunner と配線の試験 | `uv run --project plugins/bitz-core --with ruff==0.17.8 --with coverage==7.18.0 python tests/bitz-core/run_test_files.py tests/tools/test_*.py`（子のプロセスを起動するので UnitRunner では実行しない。ArchCheck の試験が ruff と coverage を使う） |
+| arch の検査 | `uv run --project plugins/bitz-core --with ruff==0.17.8 python tests/tools/arch_check.py --base <基準版> --config tests/tools/arch-config.json`（ArchCheck。REQ-008。`--base`は必須で既定の値を持たない。違反が0件なら終了コード0、1件以上なら1、異常なら2） |
 | bitz-sdd の fixture の監査 | `uv run fixtures/bitz-sdd/validate_fixtures.py` |
 | bitz-sdd の fixture の実行 | `uv run fixtures/bitz-sdd/run_fixtures.py --jobs 6`（`--hash-seed <値>` で種を変えて確かめる） |
 | quality の fixture の静的監査 | `uv run fixtures/quality/validate_fixtures.py` |
