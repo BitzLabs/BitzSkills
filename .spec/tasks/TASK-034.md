@@ -1,7 +1,7 @@
 ---
 id: TASK-034
 title: "品質計画と独立レビューでCore 1.1の観測と全件合格の根拠を区別する"
-status: open
+status: done
 relations:
   addresses: ["REQ-012:AC-03", "REQ-012:AC-06", "REQ-012:AC-07"]
   requires: ["TASK-033"]
