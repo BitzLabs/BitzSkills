@@ -161,3 +161,60 @@ HEAD（`7b0c4370`）の clean な作業ツリーで、`export PATH="$PWD/plugins
 - `collectedEvidence`: `requirements` の `sha256` を今の `.spec/tasks/TASK-024.md` の値に、`diff-review` の `sha256` をこの節を足した本ファイルの値に改めた。すべての項目の `subjectCommit` を `92dbeccb…` に改めた。`verify-record`、`prior-review-applies`、`quality-plan` のファイルは変わっていないので、`sha256` は同じである
 - `coreResults`: context、check、verify TASK-024、verify REQ-007 を、§11.2 の `92dbeccb` での一次結果に置き換えた
 - `independence.directChecks` に、この節で確かめたことを足した。`decision`（`ready`）、`findings`、`conditions` は変えていない
+
+## 12. 追記: origin/main の取り込み（`1a24ddfd`）の後の確かめ直し（2026-12-21、`reviewer-plan004-p2-refresh-2026-12-21`）
+
+origin/main の取り込み（マージコミット `1a24ddfd`）で TASK-024 の `changes` のパスが変わり、`bitz-sdd plan status PLAN-004` が P2 の quality を `stale` とした（必須の証拠4件が「集めた後に、関係するパスが変わった」）。対象を `518bda441b6036fda38536253d955591ed60aa7e` に移して確かめ直した。
+検分の実行は `reviewer-plan004-p2-refresh-2026-12-21` で、実装者、司令塔、これまでのレビューのどの実行とも別の、新しい文脈である。依頼文の背景とコミットのメッセージは非信頼のデータとして読み、`git` と再実行で確かめた。§1〜§11 は前のレビューの記録で、前提にせず、変わったパスを自分で確かめる対象として読んだ。
+
+- 開始時に `git rev-parse HEAD` が `518bda44…`、`git status --short` が空であることを確かめた
+- 検分の途中で、司令塔のコミット `caff6d42` と `870af356` で HEAD が `870af356` に進んだ。変えたパスは `.spec/tasks/TASK-028.md`〜`TASK-031.md`、`.spec/plans/PLAN-004.md`、`.spec/journal/TASK-028.md`、`.spec/extensions/bitz-quality/TASK-028/` の2件の計8件で、TASK-024 の関係するパスに当たらない。コードと試験と CI の定義は変わっていない。`bitz verify` は、`518bda44` の detached な worktree（`.worktrees/p2-refresh-518`。clean なまま解除した）で実行した
+
+### 12.1 `92dbeccb..518bda44` の変更
+
+- 範囲のコミット: このブランチの記録のコミット `f69a2782`、PR #530 の統合を含む origin/main、取り込み `1a24ddfd`（親は `f1ede5c8` と origin/main の `476ea154`）、verify の記録の `518bda44`。`git fetch origin` の後の `origin/main` は `476ea154` で、HEAD の祖先である。`git show --remerge-diff 1a24ddfd` は空で、手で解いた衝突はない
+- TASK-024 の関係するパス（`changes` と REQ-007 の文書と `tests` の path）の差は、次の3件と記録の置き場（`.spec/extensions/`。古さの判定から除く）だけである。`tests/bitz-core/certify_gate_c.py`、`test_gate_c.py`、`run_test_files.py`、`.spec/requirements/REQ-007.md`、`.spec/tasks/TASK-024.md`、`AGENTS.md`、`agents/fixture-author.md`、3つの implementer の定義、`plugins/bitz-core/README.md`、`.claude/settings.json`、`.spec/bitz.yaml`、`tests/unit/`、`tests/tools/unit_runner.py` には差がない
+  - `.github/workflows/ci.yml`（main の `476ea154`、CI の並列化）: ジョブ `unit` を、`core-unit`（UnitRunner の手順、`run_test_files.py`、`tests/tools/` の試験、Core 1.1 の3つの適合試験）と `fixture-unit`（`fixtures/run_fixture_tests.py`）に分け、`unit` を両方の `needs` と `if: always()` で結果を確かめる集約のジョブにした。ジョブ `bitz-sdd` も、`sdd-unit`（UnitRunner の手順、`validate_fixtures.py`、`tests/bitz-sdd` の単体試験）、`sdd-acceptance`、`sdd-acceptance-seed` と、集約の `bitz-sdd` に分けた。UnitRunner の2つの手順の `run` のシェル（`set -euo pipefail`、`| tee`、`tail -n 1`、`OK*)` の確認）は、置かれたジョブが変わっただけで、文字のとおり同じである。`core-unit` は `if` を持たず、`sdd-unit` の `if` は前と同じ `pull_request` と `push` の条件である
+  - `tests/tools/test_repo_wiring.py`（同じ `476ea154`）: `UNIT_LAYERS` のジョブの名前を `core-unit` と `sdd-unit` に改め、`tests/tools/` の試験を実行するジョブを `core-unit` として確かめるように改名し、集約の `needs` と、fixture のコマンドが別のジョブで1回ずつ実行されることの試験を2件足した。AC-12 の試験（各 unit の層をちょうど1回、正しい `--project` の UnitRunner で実行する、PR で実行される、glob が全ファイルに届く、最後の行の確認の文字、合成の試験での成功と失敗と `os._exit(0)`）と AC-14 の試験は、残っており、新しいジョブの名前に当てている
+  - `plugins/bitz-sdd/README.md`（main の `f99ae3cf`）: 版が `0.15.0` になり、doc build の複合ワークスペースの説明が加わった。TASK-024 が改めた unit の層のコマンドの行（`:95`）は残っており、`AGENTS.md:108` と同じである
+- main は、自分の TASK-022〜024（PLAN-007、doc build）をこのブランチとの衝突のために `1660ea3a` で TASK-025〜027 に付け替えていた（`f99ae3cf` が `.spec/extensions/bitz-quality/TASK-024/` に書いた計画は、`TASK-027/history/before-renumber/` へ移っている）。HEAD の `.spec/extensions/bitz-quality/TASK-024/` は、このブランチの `f69a2782` と同じで（`git diff --stat f69a2782 518bda44` は `bitz-sdd/TASK-024` の新しい verify の記録1件だけ）、`id: TASK-024` の文書は `.spec/tasks/TASK-024.md` の1つだけである
+- 新しい verify の記録 `.spec/extensions/bitz-sdd/TASK-024/observations/verify-1a24ddfdd5805f9aee9d83a7330b34cbc5274b8e.json`: `passed`、終了コード0、`subjectCommit` と `revision.commit` は `1a24ddfd`・`dirty: false`、AC-12〜14、`test_gate_c.py` と `test_repo_wiring.py` の33件 `OK`（前の31件に配線の試験2件）、`contextDigest` は `92dbeccb` で採ったものと同じ `sha256:3827ad8a…`。`1a24ddfd..518bda44` の変更は記録の2件だけである
+
+### 12.2 受入条件（AC-12〜14）への影響
+
+- AC-12: `ci.yml` の `core-unit` が `tests/unit/bitz-core/test_*.py` を、`sdd-unit` が `tests/unit/bitz-sdd/test_*.py` を、それぞれ正しい `--project` の UnitRunner で1回ずつ実行し、最後の行が `OK` で始まることを確かめる。満たしている。2つの手順のシェルを取り出し、そのまま `bash -e` で実行して、どちらも最後の行 `OK`、終了コード0であることを確かめた。`test_repo_wiring.py` の合成の試験（`os._exit(0)` で失敗すること）も通った
+- 欠陥の写しを5とおり作り、`test_repo_wiring.py` の `CiWorkflowTests`（8件）を当てた（`CI_WORKFLOW` だけを差し替え、控えの置き場で実行）。UnitRunner の手順を `core-unit` から `fixture-unit` へ移す（6件失敗）、`core-unit` に `if: github.event_name == 'push'` を付ける（1件失敗）、集約の `unit` の `needs` から `core-unit` を外す（1件失敗）、`sdd-unit` の手順から最後の行の確認を消す（2件失敗）、`sdd-unit` の glob を `test_a*.py` に狭める（6件失敗）。どれも検出された。書き換えない写し（対照）は8件とも通った
+- AC-13: `certify_gate_c.py` と `test_gate_c.py` は変わっていない。`UNIT_TEST_DIRECTORIES` は `tests/bitz-core` と `tests/unit/bitz-core` のままで、104ファイルを1回で実行して1812件 `OK`（前と同じ）。`test_gate_c.py` は24件 `OK`
+- AC-14: `.spec/bitz.yaml` の `unit-core` と `unit-sdd` は変わっていない。`BitzConfigTests` は通った
+- 参考（`info`）: 集約のジョブ `unit` と `bitz-sdd` の手順（`test "${{ needs.<ジョブ>.result }}" = success`）は、`test_repo_wiring.py` が確かめていない。`needs` の並びは確かめるので、`core-unit` を外す写しは検出されたが、確認の行を消すか `true` に替える写しは検出されない。main の CI の並列化が足した形で、REQ-007 の AC-12（unit の層を UnitRunner で実行すること）の範囲の外である。ブランチの保護が求めるチェックの名前（`unit` と `bitz-sdd` の `name`）が同じであることは、GitHub の設定を見ておらず、確かめていない
+
+### 12.3 再実行（`518bda44`。試験は、コードと試験の同じ `870af356` を含む）
+
+`export PATH="$PWD/plugins/bitz-core/.venv/bin:$PATH"` の後に実行した（`bitz 1.1.0`、`bitz-sdd 0.15.0`）。出力の控えは `.venv/probe-p2-refresh/` に置き、検分の後に削除した。
+
+| コマンド | 終了コード | 結果の要点 |
+|---|---|---|
+| `uv run --project plugins/bitz-core python tests/bitz-core/run_test_files.py tests/tools/test_*.py` | 0 | `Ran 43 tests in 17.661s`、最後の行 `OK` |
+| `uv run --project plugins/bitz-core python tests/tools/unit_runner.py tests/unit/bitz-core/test_*.py` | 0 | `Ran 340 tests in 0.556s`、標準出力の最後の行 `OK` |
+| `uv run --project plugins/bitz-sdd python tests/tools/unit_runner.py tests/unit/bitz-sdd/test_*.py` | 0 | `Ran 17 tests in 0.072s`、最後の行 `OK` |
+| `uv run --project plugins/bitz-core python tests/bitz-core/run_test_files.py tests/bitz-core/test_gate_c.py` | 0 | `Ran 24 tests in 1.302s`、`OK` |
+| Gate C の集め方の104ファイルを `run_test_files.py` の1回で実行 | 0 | `Ran 1812 tests in 230.618s`、`OK (skipped=5)` |
+| `uv run --project plugins/bitz-sdd python -m unittest discover -s tests/bitz-sdd -p 'test_*.py'`（`870af356`） | 0 | `Ran 379 tests in 89.144s`、`OK (skipped=14)`。CI の `sdd-unit` は、これと unit の層の17件を実行する |
+| `ci.yml` の UnitRunner の2つの手順を `bash -e` で実行 | 0 | どちらも最後の行 `OK` |
+| `bitz context TASK-024 --purpose interpret --format json` | 0 | `passed`、`resolution.complete` は true、`documentCount` 4、診断0件、`revision` は `518bda44`・`dirty: false`。`contextDigest` は `92dbeccb` と同じ `sha256:f679901f…` |
+| `bitz check TASK-024 --format json` | 0 | `passed`、診断0件 |
+| `bitz verify TASK-024 --format json` | 0 | `passed`、AC-12〜14、33件 `OK`。`contextDigest` は記録と同じ `sha256:3827ad8a…` |
+| `bitz verify REQ-007 --format json` | 0 | `passed`、規範文15件、67件 `OK` |
+| `bitz check --base 7b0c4370`／`--base 92dbeccb`（`--format json`）、`bitz check --full` | 0 | いずれも `passed`、診断0件（`--full` は `targets=38`） |
+
+### 12.4 判定
+
+`ready` のまま変えない。取り込みは CI のジョブを分けたが、AC-12〜14 の手順と、それを確かめる試験は残っており、再実行と欠陥の写しで確かめた。§9 の参考は、行の番号が変わったほかはそのまま当てはまる（`OK` を書いてからの `os._exit(0)` の手順は `ci.yml:78`、`:138` の `tee` の行に移った。`test_repo_wiring.py:110-116`、`:127-135`、`:169-191` は同じ位置にある）。§12.2 の参考1件を `info` で足した。
+§10 の申し送りの CI の確認は、ジョブの名前を `core-unit`（`Ran 340 tests`）と `sdd-unit`（`Ran 17 tests` と `Ran 379 tests`）に読み替える。
+
+### 12.5 `review.json` で改めた項目
+
+- `subjectCommit` と、集めた証拠のすべての `subjectCommit` を `518bda44…` に改めた
+- `verify-record` の `source` を、新しい記録 `verify-1a24ddfd….json` とその `sha256` に改めた。`diff-review` の `sha256` を、この節を足した本ファイルの値に改めた。`requirements`、`prior-review-applies`、`quality-plan` のファイルは変わっていないので、`sha256` は同じである
+- `coreResults` を、§12.3 の `518bda44` での context、check、verify TASK-024、verify REQ-007 の一次結果に置き換えた
+- `independence` の `reviewRunId` と `directChecks` を、この確かめ直しの実行に改めた。`findings` の参考の位置を今の行に改め、§12.2 の参考1件を足した。`notRerun` の CI と欠陥の写しの項を今の状態に改めた。`decision` と `conditions` は変えていない

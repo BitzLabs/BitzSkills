@@ -3,7 +3,7 @@
   "kind": "quality-review",
   "advisory": true,
   "decision": "ready",
-  "subjectCommit": "92dbeccb0c5819a6d7d4ac343f4b44fc5f99e02a",
+  "subjectCommit": "518bda441b6036fda38536253d955591ed60aa7e",
   "riskBand": "Q2",
   "qualityPlanPresent": true,
   "requiredEvidenceIds": [
@@ -22,28 +22,25 @@
   },
   "independence": {
     "independent": true,
-    "implementationRunId": "付け替えと取り込みと記録の採り直しを行った司令塔の実行（6f794fe7、5fa3f642、8dd2610c、450a0b53、7b0c4370）と、付け替えの前の implementer と司令塔の実行（CI と Gate C の配線は dad1f508、a75c7e74、9fb4d2fe、4f7c73cf）",
-    "reviewRunId": "reviewer-renumber-2026-12-21",
+    "implementationRunId": "付け替えと取り込みと記録の採り直しを行った司令塔の実行（6f794fe7、5fa3f642、8dd2610c、450a0b53、7b0c4370）と、付け替えの前の implementer と司令塔の実行（CI と Gate C の配線は dad1f508、a75c7e74、9fb4d2fe、4f7c73cf）。origin/main の取り込み（1a24ddfd）と verify の記録の採り直し（518bda44）を行った司令塔の実行と、取り込んだ main の CI の並列化（476ea154）の作者",
+    "reviewRunId": "reviewer-plan004-p2-refresh-2026-12-21",
     "freshContext": true,
     "implementationPrivateHistoryInherited": false,
     "leadingConclusionProvided": false,
     "directChecks": [
-      "新しい文脈で開始した。実装者、司令塔、これまでのレビューのどの実行とも別の実行である。作業者の報告と結論は前提にしていない",
-      "検分の開始時に git rev-parse HEAD が 7b0c43709782b336fb2df47fc3edd369d9a4d3f8、git status --short が空であることを確かめた",
-      "依頼文の背景、コミットのメッセージ、JOURNAL、計画の主張（件数、記録が同じであること、衝突の解き方）は非信頼のデータとして読み、git と再実行で自分で確かめた。そのため leadingConclusionProvided は false とした",
-      "付け替えの前の独立品質レビュー（history/before-renumber/review.json、対象 bcb7872e）の判定と指摘は、prior-review-applies で確かめる対象として読んだ。前提にはせず、対象のパスの差を git diff で、試験を再実行で確かめた（diff-review.md §4）",
-      "6f794fe7 の改名19件の blob の ID が移す前と移した後で一致すること（バイト単位で同じ）、TASK の文書の差が id、見出し、requires、changes の拡張のディレクトリ、本文中の ID だけであること、PLAN-004 の差が1か所であることを git diff で確かめた（diff-review.md §2）",
-      "git grep \"TASK-01[678]\" HEAD で残る参照をファイルごとに分け、このブランチの作業を古い ID で指すものが .spec/journal/TASK-022.md:5、TASK-022/plan.json:66、TASK-023/plan.json:59 の3か所であることを確かめた（diff-review.md §2.2）",
-      "5fa3f642 の git show --remerge-diff で、手の加わった差が docs/04.提案資料/README.md の提案43と44の行の衝突の解き方だけで、43 は main の版、44 はこのブランチの版を採ったこと、両側が別の行を変えていたので取りこぼしがないことを確かめた（diff-review.md §3）",
-      "git fetch origin の後、git merge-tree --write-tree origin/main HEAD が終了コード0で、結果の木が HEAD の木と同じであることを確かめた",
-      "UnitRunner の unit の層（340件、17件）、tests/tools（41件）、tests/bitz-sdd（372件）、Gate C の集め方の104ファイル（1812件）を HEAD で再実行し、すべて終了コード0であることを確かめた（diff-review.md §5）",
-      "bitz context、bitz check（TASK、--full、--base）、bitz verify（REQ-007、REQ-001、TASK-022〜024、引数なし）、bitz-sdd lint、bitz-sdd plan status PLAN-004 を HEAD で実行し、すべて終了コード0、実行の後も git status --short が空であることを確かめた",
-      "bcb7872e..HEAD の TASK-024 の changes のパスの差が、main の .agents/plugins/bitz-subagents/agents/implementer.md の model: inherit の1行と plugins/bitz-sdd/README.md の版と用語集・doc build の説明だけで、TASK-024 が改めた description と unit の層のコマンドの行が残っていることを確かめた",
-      "origin/main に TASK-022〜024 の文書と記録がなく、merge-tree が衝突なしで HEAD と同じ木を返すことで、付け替えの前の条件（ID の衝突）が解消したことを確かめた",
-      "bitz verify TASK-024 が passed、31件 OK、contextDigest が記録（8dd2610c）と同じ sha256:eccd8ee5… であることを確かめた",
-      "追記（TASK-024 を done にした後）: 確かめ直しの開始時に git rev-parse HEAD が 92dbeccb0c5819a6d7d4ac343f4b44fc5f99e02a、git status --short が空であることを確かめた",
-      "追記: git diff 7b0c4370 92dbeccb -- .spec/tasks/TASK-024.md が status の1行（open → done）だけであること、7b0c4370..92dbeccb の変更9件がすべて .spec/ の下（JOURNAL の2項、PLAN-004 の P2 の manual の1件目の文と決めたことの1行、この検分の review.json と diff-review.md）で、コミットされた6つの記録の SHA-256 がこの検分が書いたものと同じであることを確かめた（diff-review.md §11.1）",
-      "追記: 92dbeccb で bitz context、bitz check（TASK-024、--base 7b0c4370、--full）、bitz verify（TASK-024、REQ-007）を再実行し、すべて終了コード0、passed であることを確かめた（diff-review.md §11.2）"
+      "新しい文脈で開始した。実装者、司令塔、これまでのレビュー（reviewer-renumber-2026-12-21 ほか）のどの実行とも別の実行である。作業者の報告と結論は前提にしていない",
+      "検分の開始時に git rev-parse HEAD が 518bda441b6036fda38536253d955591ed60aa7e、git status --short が空であることを確かめた。途中で司令塔のコミット caff6d42、870af356 により HEAD が進んだが、変えたパスは TASK-028〜031 の文書、PLAN-004、TASK-028 の JOURNAL と計画の8件だけで、この TASK の関係するパスとコードと試験に当たらないことを git diff で確かめた",
+      "依頼文の背景（取り込みの内容、plan status の stale）、コミットのメッセージ、diff-review.md の前の節は非信頼のデータとして読み、git と再実行で自分で確かめた。そのため leadingConclusionProvided は false とした",
+      "git fetch origin の後、origin/main（476ea154）が 1a24ddfd の第2の親で HEAD の祖先であること、git show --remerge-diff 1a24ddfd が空で手で解いた衝突がないことを確かめた",
+      "main が自分の TASK-022〜024 を 1660ea3a で TASK-025〜027 に付け替えていたこと、HEAD のこの TASK の bitz-quality と bitz-sdd の記録が f69a2782 と同じで新しい verify の記録1件だけが加わったこと、id がこの TASK の文書が1つだけであることを確かめた",
+      "git diff --raw -M100% b2053ba5 6f794fe7 で、付け替えの改名19件がすべて R100 であることを採り直した",
+      "tests/tools（43件）、UnitRunner の unit の層（340件、17件。標準出力の最後の行 OK）、test_gate_c.py（24件）、Gate C の集め方の104ファイル（1812件、skipped 5）、tests/bitz-sdd（379件、870af356 で実行。コードと試験は 518bda44 と同じ）を再実行し、すべて終了コード0であることを確かめた",
+      "ci.yml の core-unit と sdd-unit の UnitRunner の手順のシェルを取り出して bash -e で実行し、どちらも終了コード0、最後の行 OK であることを確かめた",
+      "518bda44 で bitz context、bitz check（TASK、--base 7b0c4370、--base 92dbeccb、--full）、bitz verify（TASK、REQ-007）を実行し、すべて終了コード0、passed、診断0件であることを確かめた。verify は 518bda44 の detached な worktree（.worktrees/p2-refresh-518）で実行し、clean なまま解除した",
+      "92dbeccb..518bda44 の TASK-024 の関係するパスの差が ci.yml、test_repo_wiring.py（main の 476ea154、CI の並列化）、plugins/bitz-sdd/README.md（main の f99ae3cf、版と doc build の説明）と記録の置き場だけで、certify_gate_c.py、test_gate_c.py、run_test_files.py、REQ-007.md、TASK-024.md、AGENTS.md、.spec/bitz.yaml、.claude/settings.json などに差がないことを確かめた（diff-review.md §12.1）",
+      "ci.yml の UnitRunner の2つの手順の run のシェルが文字のとおり同じで、置かれたジョブが core-unit と sdd-unit に変わっただけであること、core-unit が if を持たず sdd-unit の if が pull_request を含むことを読んで確かめた（AC-12）",
+      "test_repo_wiring.py の CiWorkflowTests に、取り込んだ後の ci.yml の欠陥の写し5とおりを当て、すべて検出され、対照は8件とも通ることを確かめた（diff-review.md §12.2）",
+      "新しい verify の記録（verify-1a24ddfd…）が passed、33件 OK で、518bda44 で再実行した bitz verify TASK-024 の contextDigest（sha256:3827ad8a…）と同じであることを確かめた"
     ]
   },
   "collectedEvidence": [
@@ -51,31 +48,31 @@
       "evidenceId": "requirements",
       "source": ".spec/tasks/TASK-024.md",
       "sha256": "941530b065cc62cadb1c30a857aba2ab19f0f3ee134c8fa809a891ab9c6840a4",
-      "subjectCommit": "92dbeccb0c5819a6d7d4ac343f4b44fc5f99e02a"
+      "subjectCommit": "518bda441b6036fda38536253d955591ed60aa7e"
     },
     {
       "evidenceId": "verify-record",
-      "source": ".spec/extensions/bitz-sdd/TASK-024/observations/verify-8dd2610c697d6b98c2f960c8270297f4f72a5793.json",
-      "sha256": "04a4564baf17fd0904f699fd55643bdf656ccb152315d4978b57bcfeb597698c",
-      "subjectCommit": "92dbeccb0c5819a6d7d4ac343f4b44fc5f99e02a"
+      "source": ".spec/extensions/bitz-sdd/TASK-024/observations/verify-1a24ddfdd5805f9aee9d83a7330b34cbc5274b8e.json",
+      "sha256": "f640d2b555e9ad2cc980e37237c830b736623e0744001d046be414717a195c44",
+      "subjectCommit": "518bda441b6036fda38536253d955591ed60aa7e"
     },
     {
       "evidenceId": "prior-review-applies",
       "source": ".spec/extensions/bitz-quality/TASK-024/history/before-renumber/review.json",
       "sha256": "893e6cbdb8c5cd46c98aae44497385c29c5b8174329997c75c30c18f70aae618",
-      "subjectCommit": "92dbeccb0c5819a6d7d4ac343f4b44fc5f99e02a"
+      "subjectCommit": "518bda441b6036fda38536253d955591ed60aa7e"
     },
     {
       "evidenceId": "diff-review",
       "source": ".spec/extensions/bitz-quality/TASK-024/diff-review.md",
-      "sha256": "05254089b148df92e29b589b774afe2a85252204a27ebaeaeb5ddf61f140f43b",
-      "subjectCommit": "92dbeccb0c5819a6d7d4ac343f4b44fc5f99e02a"
+      "sha256": "f2eb3a4fb9164f53aaa28d6535960fbc7c05f6f33cb5967dffa3f404c79537ad",
+      "subjectCommit": "518bda441b6036fda38536253d955591ed60aa7e"
     },
     {
       "evidenceId": "quality-plan",
       "source": ".spec/extensions/bitz-quality/TASK-024/plan.json",
       "sha256": "68cb24854dd867a1ef5e781e150160d7b58a71330793b73ee8dc725877c72877",
-      "subjectCommit": "92dbeccb0c5819a6d7d4ac343f4b44fc5f99e02a"
+      "subjectCommit": "518bda441b6036fda38536253d955591ed60aa7e"
     }
   ],
   "coreResults": [
@@ -84,10 +81,10 @@
       "status": "passed",
       "exitCode": 0,
       "source": "stdout",
-      "sha256": "991a5a5fb9e6801f91cad10d7d136b6afcd38c3e010135eecf2ac6b712a6192f",
-      "subjectCommit": "92dbeccb0c5819a6d7d4ac343f4b44fc5f99e02a",
+      "sha256": "e3d16c41f31758e046141d810bacdcf74e3bd9426ba14146c80c280fe9160c67",
+      "subjectCommit": "518bda441b6036fda38536253d955591ed60aa7e",
       "role": "current_gate",
-      "roleReason": "TASK-024 を done にした後の解釈の context の一次結果。resolution.complete は true、診断なし。7b0c4370 の結果との差は TASK-024 の status と contextDigest と revision だけ（reviewer-renumber-2026-12-21 が 92dbeccb の clean な作業ツリーで実行した標準出力。控えは .venv/probe-review-renumber/ に置き、検分の後に削除した）",
+      "roleReason": "TASK-024 の解釈の context を 518bda44 で採り直した一次結果。resolution.complete は true、documentCount 4、診断なし。contextDigest は 92dbeccb と同じ（reviewer-plan004-p2-refresh-2026-12-21 が 518bda44 の clean な作業ツリーで実行した標準出力。控えは .venv/probe-p2-refresh/ に置き、検分の後に削除した）",
       "argv": [
         "bitz",
         "context",
@@ -112,7 +109,7 @@
         ],
         "contextDigest": "sha256:f679901f2ba9157c8b908d4516c009506e927220cb15e7d5c2b9e32563b853f3",
         "revision": {
-          "commit": "92dbeccb0c5819a6d7d4ac343f4b44fc5f99e02a",
+          "commit": "518bda441b6036fda38536253d955591ed60aa7e",
           "dirty": false
         },
         "resolution": {
@@ -365,7 +362,7 @@
           },
           "adjacent": []
         },
-        "durationMs": 255,
+        "durationMs": 243,
         "diagnostics": []
       },
       "stderr": ""
@@ -375,10 +372,10 @@
       "status": "passed",
       "exitCode": 0,
       "source": "stdout",
-      "sha256": "b6f1a7d3c2632d29998b9eb9491e4d7a39b51f1c53228b360f2479c62c2488d2",
-      "subjectCommit": "92dbeccb0c5819a6d7d4ac343f4b44fc5f99e02a",
+      "sha256": "4af043a4a65e8bf8dfefe770ddace59c6f649ea7274c75724a6fadc15739254d",
+      "subjectCommit": "518bda441b6036fda38536253d955591ed60aa7e",
       "role": "current_gate",
-      "roleReason": "TASK-024 の check を確かめ直したコミットで採った一次結果。診断0件（reviewer-renumber-2026-12-21 が 92dbeccb の clean な作業ツリーで実行した標準出力。控えは .venv/probe-review-renumber/ に置き、検分の後に削除した）",
+      "roleReason": "TASK-024 の check を 518bda44 で採り直した一次結果。診断0件（reviewer-plan004-p2-refresh-2026-12-21 が 518bda44 の clean な作業ツリーで実行した標準出力。控えは .venv/probe-p2-refresh/ に置き、検分の後に削除した）",
       "argv": [
         "bitz",
         "check",
@@ -397,13 +394,13 @@
           "path": "."
         },
         "revision": {
-          "base": "92dbeccb0c5819a6d7d4ac343f4b44fc5f99e02a",
-          "commit": "92dbeccb0c5819a6d7d4ac343f4b44fc5f99e02a",
+          "base": "518bda441b6036fda38536253d955591ed60aa7e",
+          "commit": "518bda441b6036fda38536253d955591ed60aa7e",
           "dirty": false
         },
         "checkedDocumentCount": 4,
         "checkedStatementCount": 15,
-        "durationMs": 591,
+        "durationMs": 665,
         "diagnostics": []
       },
       "stderr": ""
@@ -413,10 +410,10 @@
       "status": "passed",
       "exitCode": 0,
       "source": "stdout",
-      "sha256": "5a18d24ec9ffdc89c325f0bd8be805bb8be215fa2b887900f03c83e20704945a",
-      "subjectCommit": "92dbeccb0c5819a6d7d4ac343f4b44fc5f99e02a",
+      "sha256": "a0720f7cb87d09226785ad9fb8ed4891cfdba41495e2d687e18e605a07013e32",
+      "subjectCommit": "518bda441b6036fda38536253d955591ed60aa7e",
       "role": "current_gate",
-      "roleReason": "TASK-024 の verify を確かめ直したコミットで採った一次結果。AC-12〜14、31件 OK（reviewer-renumber-2026-12-21 が 92dbeccb の clean な作業ツリーで実行した標準出力。控えは .venv/probe-review-renumber/ に置き、検分の後に削除した）",
+      "roleReason": "TASK-024 の verify を 518bda44 で採り直した一次結果。AC-12〜14、33件 OK、contextDigest は記録と同じ（reviewer-plan004-p2-refresh-2026-12-21 が 518bda44 の detached な worktree（clean）で実行した標準出力。控えは .venv/probe-p2-refresh/ に置き、検分の後に削除した）",
       "argv": [
         "bitz",
         "verify",
@@ -451,7 +448,7 @@
           }
         ],
         "revision": {
-          "commit": "92dbeccb0c5819a6d7d4ac343f4b44fc5f99e02a",
+          "commit": "518bda441b6036fda38536253d955591ed60aa7e",
           "dirty": false
         },
         "commands": [
@@ -484,13 +481,13 @@
             "exitCode": 0,
             "timeoutSeconds": 300,
             "stdoutExcerpt": "",
-            "stderrExcerpt": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n...............................\n----------------------------------------------------------------------\nRan 31 tests in 3.103s\n\nOK\n",
+            "stderrExcerpt": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n.................................\n----------------------------------------------------------------------\nRan 33 tests in 3.133s\n\nOK\n",
             "stdoutTruncated": false,
             "stderrTruncated": false,
-            "durationMs": 3380
+            "durationMs": 3534
           }
         ],
-        "durationMs": 3603,
+        "durationMs": 3776,
         "diagnostics": []
       },
       "stderr": ""
@@ -500,10 +497,10 @@
       "status": "passed",
       "exitCode": 0,
       "source": "stdout",
-      "sha256": "25df754b701e3b0f1b872e01b020545d7fb1b05816a3915458eb7f751a1db9f4",
-      "subjectCommit": "92dbeccb0c5819a6d7d4ac343f4b44fc5f99e02a",
+      "sha256": "10a02ce2e96e8fc0bb232cd8ab0a7454343482775e630144056c498ccac9e497",
+      "subjectCommit": "518bda441b6036fda38536253d955591ed60aa7e",
       "role": "current_gate",
-      "roleReason": "REQ-007 の verify を確かめ直したコミットで採った一次結果。規範文15件、65件 OK（reviewer-renumber-2026-12-21 が 92dbeccb の clean な作業ツリーで実行した標準出力。控えは .venv/probe-review-renumber/ に置き、検分の後に削除した）",
+      "roleReason": "REQ-007 の verify を 518bda44 で採り直した一次結果。規範文15件、67件 OK（reviewer-plan004-p2-refresh-2026-12-21 が 518bda44 の detached な worktree（clean）で実行した標準出力。控えは .venv/probe-p2-refresh/ に置き、検分の後に削除した）",
       "argv": [
         "bitz",
         "verify",
@@ -550,7 +547,7 @@
           }
         ],
         "revision": {
-          "commit": "92dbeccb0c5819a6d7d4ac343f4b44fc5f99e02a",
+          "commit": "518bda441b6036fda38536253d955591ed60aa7e",
           "dirty": false
         },
         "commands": [
@@ -597,13 +594,13 @@
             "exitCode": 0,
             "timeoutSeconds": 300,
             "stdoutExcerpt": "",
-            "stderrExcerpt": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n.................................................................\n----------------------------------------------------------------------\nRan 65 tests in 18.981s\n\nOK\n",
+            "stderrExcerpt": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n...................................................................\n----------------------------------------------------------------------\nRan 67 tests in 19.224s\n\nOK\n",
             "stdoutTruncated": false,
             "stderrTruncated": false,
-            "durationMs": 19211
+            "durationMs": 19417
           }
         ],
-        "durationMs": 19455,
+        "durationMs": 19637,
         "diagnostics": []
       },
       "stderr": ""
@@ -619,16 +616,23 @@
     },
     {
       "severity": "info",
-      "location": ".github/workflows/ci.yml:80、:117、tests/tools/test_repo_wiring.py:110-116、:127-135、:169-190、.spec/bitz.yaml の unit-sdd、AGENTS.md:97（付け替えの前のレビューの参考）",
-      "impact": "付け替えの前のレビューの参考（OK を書いてからの os._exit(0) で手順が通る、pull_request の文字列だけの確認、pipefail の文字列だけの確認、unit-sdd を使う登録がない、AGENTS.md:97 と Gate C の対象の違い）は、対象のファイルが変わっていないのでそのまま当てはまる",
-      "evidence": "git diff bcb7872e HEAD -- .github/workflows/ci.yml tests/tools/test_repo_wiring.py .spec/bitz.yaml AGENTS.md が空（diff-review.md §4）",
+      "location": ".github/workflows/ci.yml:78、:138（取り込みの前の :80、:117）、tests/tools/test_repo_wiring.py:110-116、:127-135、:169-191、.spec/bitz.yaml の unit-sdd、AGENTS.md:97（付け替えの前のレビューの参考）",
+      "impact": "付け替えの前のレビューの参考（OK を書いてからの os._exit(0) で手順が通る、pull_request の文字列だけの確認、pipefail の文字列だけの確認、unit-sdd を使う登録がない、AGENTS.md:97 と Gate C の対象の違い）は、取り込みで UnitRunner の手順が core-unit と sdd-unit のジョブに移り行の番号が変わったほかは、そのまま当てはまる",
+      "evidence": "git diff 92dbeccb 518bda44 -- .github/workflows/ci.yml tests/tools/test_repo_wiring.py で、UnitRunner の手順の run のシェルと、該当の試験が変わっていないことを確かめた。.spec/bitz.yaml と AGENTS.md は差がない（diff-review.md §12.1、§12.4）",
+      "resolved": false
+    },
+    {
+      "severity": "info",
+      "location": ".github/workflows/ci.yml:109-119、:177-188（集約のジョブ unit と bitz-sdd）、tests/tools/test_repo_wiring.py:137-146",
+      "impact": "取り込んだ main の CI の並列化（476ea154）が足した集約のジョブの確認の行（test \"${{ needs.<ジョブ>.result }}\" = success）は、test_repo_wiring.py が確かめていない。needs の並びは確かめるが、確認の行を消すか true に替えても試験は通る。REQ-007 AC-12 の範囲（unit の層を UnitRunner で実行すること）の外で、AC-12〜14 の判定には影響しない",
+      "evidence": "欠陥の写し5とおり（UnitRunner の手順の移動、core-unit の if、unit の needs から core-unit を外す、sdd-unit の最後の行の確認を消す、sdd-unit の glob を狭める）は CiWorkflowTests がすべて検出し、対照は8件とも通った。確認の行は試験の中に参照がない（diff-review.md §12.2）",
       "resolved": false
     }
   ],
   "notRerun": [
     {
       "check": "bitz-sdd record verify TASK-024 の再実行",
-      "reason": "再実行すると記録のファイルを書くことになり、この検分で書いてよいファイルの外になる。代わりに 7b0c4370 で bitz verify TASK-024 を再実行し、passed と記録と同じ contextDigest を確かめた",
+      "reason": "再実行すると記録のファイルを書くことになり、この検分で書いてよいファイルの外になる。代わりに 518bda44 で bitz verify を再実行し、passed と新しい記録（1a24ddfd）と同じ contextDigest を確かめた",
       "evidenceIds": [
         "verify-record"
       ],
@@ -644,7 +648,7 @@
     },
     {
       "check": "GitHub Actions での CI の実行",
-      "reason": "7b0c4370 と 92dbeccb のどちらも、チェックの実行は0件だった（REST API の check-runs の total_count）。このブランチの PR は #519 と #520 で、どちらも閉じている",
+      "reason": "518bda44 と 870af356 のどちらも、チェックの実行は0件だった（REST API の check-runs の total_count）。このブランチの PR は #519、#520、#530 で、どれも閉じている",
       "evidenceIds": [
         "prior-review-applies"
       ],
@@ -652,7 +656,7 @@
     },
     {
       "check": "付け替えの前の欠陥の写し15とおりと ci-last-line の合成の試験の採り直し",
-      "reason": "対象のファイル（ci.yml、certify_gate_c.py、test_gate_c.py、test_repo_wiring.py、.spec/bitz.yaml）が bcb7872e から変わっていない",
+      "reason": "certify_gate_c.py、test_gate_c.py、.spec/bitz.yaml は bcb7872e から変わっていない。変わった ci.yml と test_repo_wiring.py には、取り込んだ後の形で欠陥の写し5とおりを作り直し、すべて検出されることを確かめた（diff-review.md §12.2）。ci-last-line の合成の試験は test_repo_wiring.py の中の試験として再実行で通った",
       "evidenceIds": [
         "prior-review-applies"
       ],
@@ -660,7 +664,7 @@
     },
     {
       "check": "Gate C の認定（certify_gate_c.py run）",
-      "reason": "基準環境の機械だけで行う。代わりに Gate C の手順と同じ104ファイルを run_test_files.py の1回で実行し、1812件 OK を確かめた",
+      "reason": "基準環境の機械だけで行う。代わりに Gate C の手順と同じ104ファイルを run_test_files.py の1回で実行し、1812件 OK（skipped 5）を確かめた",
       "evidenceIds": [
         "prior-review-applies"
       ],
