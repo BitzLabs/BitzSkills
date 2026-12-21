@@ -17,3 +17,9 @@
 - 行ったこと: 付け替えと取り込みについての独立品質レビュー（reviewer-renumber-2026-12-21、対象 7b0c4370）が、TASK-022〜024 の3件とも ready を出した。TASK-024 の付け替えの前の条件（origin/main との ID の衝突）は、git merge-tree --write-tree origin/main HEAD が終了コード0で解消を確かめた。参考の R1（TASK-022 の JOURNAL の前の項で、範囲の置き換えが漏れて「TASK-022〜018」になった）と R2（TASK-022 と TASK-023 の plan.json の risk の rationale に古い ID が残る）は、成果物と証拠に影響しないので直さず、ここに記録する。正しくはどちらも TASK-022〜024 を指す
 - 検証と結果: review.json をコミットした後の plan status PLAN-004 の P2 は、check、lint、verify、quality が passed、tasks は TASK-024 が open なので failed、manual の2件は人の確認を待つ
 - 次に行うこと: 利用者の判断で TASK-024 を done にし、P2 の manual の確認を受けて P2 の通過を記録する
+
+## 2026-12-21T10:16:39+00:00
+- 状態: 完了待ち
+- 行ったこと: PLAN-004 の P2 の manual の1件目のコマンドを 7592346a（clean）で実行した
+- 検証と結果: bitz verify --dry-run は status planned、終了コード5（default、bitz-sdd、skills、unit-core の4つの束）。bitz verify --command unit-core は selected_passed、終了コード5。bitz verify --command unit-sdd は blocked、終了コード2、診断 SPEC-VERIFY-UNASSIGNED-001（unit-sdd を使う試験の登録がない。tests/unit/bitz-sdd/test_yaml_strict.py は bitz-sdd の spec/01 §5 の試験で、.spec の REQ の受入条件に対応しない）。引数を付けない bitz verify は passed、終了コード0（bitz-sdd、default、skills、unit-core）。manual の文の「unit の2つのコマンドをそれぞれ指定した bitz verify --command（終了コード5）」は unit-sdd では満たされない
+- 次に行うこと: manual の扱い（PLAN-004 の文を実際に合わせて改めるか、unit-sdd の試験を登録するか）を利用者に決めてもらう
