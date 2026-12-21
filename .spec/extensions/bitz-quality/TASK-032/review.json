@@ -27,7 +27,8 @@
   "requiredEvidenceIds": [
     "requirements",
     "regression",
-    "diff-review"
+    "diff-review",
+    "quality-plan"
   ],
   "collectedEvidence": [
     {
@@ -46,6 +47,12 @@
       "evidenceId": "diff-review",
       "source": ".spec/extensions/bitz-quality/TASK-032/diff-review.md",
       "sha256": "81bb04f68f0ddc52af68ede19d0e69ddac7ad7f9260d53b7c6df055ef301e38b",
+      "subjectCommit": "205a1cb5b4368beb34554bdb951f14fee9e8958e"
+    },
+    {
+      "evidenceId": "quality-plan",
+      "source": ".spec/extensions/bitz-quality/TASK-032/plan.json",
+      "sha256": "72c72e68169709037669f54b9a8294167612bf4ccde8afcdb6da578575fbb198",
       "subjectCommit": "205a1cb5b4368beb34554bdb951f14fee9e8958e"
     }
   ],
