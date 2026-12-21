@@ -1,7 +1,7 @@
 ---
 id: TASK-033
 title: "SDD 4スキルに仕様の保存と検証の補助操作と文書生成を反映する"
-status: open
+status: done
 relations:
   addresses: ["REQ-012:AC-02", "REQ-012:AC-03", "REQ-012:AC-04", "REQ-012:AC-05"]
   requires: ["TASK-032"]
