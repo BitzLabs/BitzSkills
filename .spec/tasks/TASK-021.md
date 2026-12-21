@@ -1,7 +1,7 @@
 ---
 id: TASK-021
 title: "bitz-sdd doc build / --check とマニフェスト検査を実装し、単体試験と fixture を通す"
-status: open
+status: done
 relations: {"addresses": ["REQ-010:AC-01", "REQ-010:AC-02", "REQ-010:AC-03", "REQ-010:AC-04", "REQ-010:AC-05", "REQ-010:AC-06"], "requires": ["TASK-020"]}
 changes: ["plugins/bitz-sdd/src/", "plugins/bitz-sdd/spec/", "plugins/bitz-sdd/schemas/", "plugins/bitz-sdd/pyproject.toml", "plugins/bitz-sdd/plugin.json", "plugins/bitz-sdd/core-compatibility.json", "plugins/bitz-sdd/uv.lock", "plugins/bitz-sdd/README.md", "tests/bitz-sdd/", ".spec/requirements/REQ-010.md", ".spec/extensions/bitz-sdd/TASK-021/", ".spec/extensions/bitz-quality/TASK-021/"]
 x-plan: PLAN-006
