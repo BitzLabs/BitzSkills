@@ -64,6 +64,13 @@ phases:
       - check: clean
       - lint: clean
       - quality: {scope: phase}
+    passed:
+      commit: "26c5a9b7e7e9740c50edb8fa3847e24bd9c1cacd"
+      at: "2026-12-22"
+      by: "hide"
+      manual:
+        - condition: "回帰試験と実操作の結果を記録し、正式評価とは分けた"
+          result: "回帰試験と7場面の実操作結果を開発用として記録し、正式評価と区別したことを示してTASK-035完了とP5通過を確認し、利用者から進めるよう指示を受けた。"
   - id: P6
     title: "固定複製の更新"
     exit:
