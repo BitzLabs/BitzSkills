@@ -31,7 +31,7 @@ phases:
       - lint: clean
       - verify: {scope: phase}
       - quality: {scope: phase}
-      - manual: bitz verify --dry-run、unit の2つのコマンドをそれぞれ指定した bitz verify --command（終了コード5）、引数を付けない bitz verify（終了コード0）を、このリポジトリで実行して結果を記録した
+      - manual: bitz verify --dry-run、unit-core を指定した bitz verify --command（終了コード5）、unit-sdd を指定した bitz verify --command（登録された試験がないので blocked、終了コード2）、引数を付けない bitz verify（終了コード0）を、このリポジトリで実行して結果を記録した
       - manual: CI と Gate C の認定の道具が集める単体試験のファイル（ファイル名で対応付ける）と試験の件数（Gate C の testsRun を含む）が、移す前と後で減っていないことを確かめた
   - id: P3
     title: "arch と分岐カバレッジ"
@@ -77,6 +77,7 @@ Core 1.1.0 の `verify --dry-run` と `verify --command` を実際に使う。
 | 速度の目安の「全体」 | UnitRunner を1回実行するごとの合計（D15） |
 | CI での遮断 | CI の単体試験の手順でも UnitRunner で実行する（D16） |
 | 遮断を回り込む経路（2026-12-21） | 差し替えていない下の層の関数（`posix.system` など）、試験自身が差し替えを戻すこと、`os._exit` は REQ-007 の範囲の外として受け入れ、REQ-007 を変えない。`os._exit` で失敗が隠れることに備え、TASK-024 で CI の手順に UnitRunner の出力の最後の行が `OK` で始まることの確認を加える。macOS では実行しない。提案44 には P4 で書く |
+| P2 の manual の verify のコマンド（2026-12-21） | unit-sdd を使う試験の登録がないので、`bitz verify --command unit-sdd` は `SPEC-VERIFY-UNASSIGNED-001` で blocked（終了コード2）になる。`tests/unit/bitz-sdd/test_yaml_strict.py` は bitz-sdd の spec/01 §5 の試験で、`.spec` の REQ の受入条件に対応しない。P2 の manual の文をこの結果に合わせて改める。unit-sdd の試験を登録するための REQ は P2 で起こさない |
 
 ## 進め方
 
