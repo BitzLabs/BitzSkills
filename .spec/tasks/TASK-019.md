@@ -1,7 +1,7 @@
 ---
 id: TASK-019
 title: "doc build / --check と章立てマニフェストの規範文書と JSON Schema を書く"
-status: open
+status: done
 changes: ["plugins/bitz-sdd/spec/", "plugins/bitz-sdd/schemas/"]
 x-plan: PLAN-006
 x-phase: P1
