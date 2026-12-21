@@ -1,7 +1,7 @@
 ---
 id: ADR-106
 title: Coreの既存のインポートの循環を例外にせず取り除く
-status: proposed
+status: accepted
 relations:
   related:
     - ADR-033
@@ -64,3 +64,4 @@ D11 のとおり例外として列挙し、別の PLAN で直す案では、検�
 | Date | Summary | Reference |
 |---|---|---|
 | 2026-12-21 | 既存の2つの循環を例外にせず取り除くことを提案 | 提案44 D11、PLAN-004 |
+| 2026-12-21 | 利用者の明示承認により `accepted` に変更 | ADR-106 の承認 |
