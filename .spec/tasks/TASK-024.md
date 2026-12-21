@@ -1,7 +1,7 @@
 ---
 id: "TASK-024"
 title: "CI と Gate C と文書を unit の層に合わせる"
-status: "open"
+status: "done"
 relations: {"addresses": ["REQ-007:AC-12", "REQ-007:AC-13", "REQ-007:AC-14"], "requires": ["TASK-023"]}
 changes: [".github/workflows/ci.yml", "tests/bitz-core/certify_gate_c.py", "tests/bitz-core/test_gate_c.py", "tests/bitz-core/run_test_files.py", "tests/tools/test_repo_wiring.py", ".spec/requirements/REQ-007.md", "AGENTS.md", "agents/fixture-author.md", ".claude/agents/implementer.md", ".codex/agents/implementer.toml", ".agents/plugins/bitz-subagents/agents/implementer.md", "plugins/bitz-core/README.md", "plugins/bitz-sdd/README.md", ".claude/settings.json", ".spec/extensions/bitz-sdd/TASK-024/", ".spec/extensions/bitz-quality/TASK-024/"]
 x-plan: PLAN-004
