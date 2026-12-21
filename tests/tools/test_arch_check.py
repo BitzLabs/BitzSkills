@@ -597,6 +597,51 @@ class ErrorWithViolationsTests(ArchCheckCase):
         self.assertIn("エラー: 検査の対象のファイル src/pkg/broken.py: 構文解析できません", stderr)
         self.assertEqual(self.warnings(stderr), [])  # 古くなった例外の警告も複雑度の警告も書かない
 
+    def test_diff_errors(self):
+        """F8、AC-11 の差分: 基準版との差分を Git で求められなければ、違反と報告を書いてから終了コード2。
+
+        基準版と ruff の版の確かめは通った後の異常なので、集計の行に基準版を書く。
+        """
+        def broken_diff(*_args, **_kwargs):
+            raise arch_check.cl.GitError("差分を求められません（試験の模擬）")
+
+        with mock.patch.object(arch_check.cl, "changed_lines", side_effect=broken_diff) as patched:
+            result = self.run_check(self.base)
+        self.assertTrue(patched.called, "差分を求める呼び出しがありません")
+        self.assert_reported_with_error(result, "エラー: Git: 差分を求められません（試験の模擬）", base=self.base)
+
+    def test_unparsable_file_keeps_cycles_of_other_packages(self):
+        """F7、AC-12: 循環のグラフはパッケージごとに閉じているので、構文解析できないファイルのパッケージの循環だけを
+        検査せず、ほかのパッケージの循環、例外に当たる循環、古くなった例外の警告は書く。"""
+        self.write("src/other/__init__.py", "")
+        self.write("src/other/p.py", "from . import q\n")
+        self.write("src/other/q.py", "from . import p\n")
+        self.write("src/other/r.py", "from . import s\n")
+        self.write("src/other/s.py", "from . import r\n")
+        self.write("src/other/u.py", "U = 1\n")
+        self.write("src/other/v.py", "V = 1\n")
+        config = json.loads((self.sandbox.root / "arch-config.json").read_text(encoding="utf-8"))
+        config["packages"].append({"name": "other", "path": "src/other", "pureCore": [],
+                                   "cycleExceptions": [["other.r", "other.s"], ["other.u", "other.v"]]})
+        (self.sandbox.root / "arch-config.json").write_text(json.dumps(config), encoding="utf-8")
+        base = self.commit()
+        _, stdout, stderr = result = self.run_check(base)  # 比べる元: 異常がなければ両方の循環を書く
+        self.assert_result(result, 1, violations=4)
+        self.assertIn("循環: other.p, other.q", stdout)
+        self.write("src/pkg/broken.py", "def broken(:\n")
+        code, stdout, stderr = self.run_check(base)
+        self.assertEqual(code, 2, f"stdout:\n{stdout}\nstderr:\n{stderr}")
+        self.assertEqual(stdout.splitlines(), [
+            *self.expected_stdout[:2],
+            "循環: other.p, other.q",
+            "循環（例外に当たり、違反に数えない）: other.r, other.s",
+            "ArchCheck: 異常があります（終了コード2。理由は標準エラー出力）。純粋核の依存の向きと、ほかのパッケージの"
+            "循環の違反 3 件、警告 1 件。パッケージ pkg の循環（循環の例外と古くなった例外を含む）と、"
+            f"変えた関数の複雑度と引数の数は検査していません（基準版 {base[:12]}）"])
+        self.assertIn("エラー: 検査の対象のファイル src/pkg/broken.py: 構文解析できません", stderr)
+        self.assertEqual(self.warnings(stderr),
+                         ["警告: パッケージ other の循環の例外 [other.u, other.v] に当たる循環がありません"])
+
     def test_unparsable_pure_core_module_has_no_violations(self):
         """AC-12: 構文解析できないファイル自身が純粋核のモジュールなら、その違反は求められないので書かない。"""
         self.write("src/pkg/core.py", "import subprocess\nfrom . import shell\ndef broken(:\n")

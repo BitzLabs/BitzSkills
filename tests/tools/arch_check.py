@@ -10,8 +10,9 @@
   ruff によらない）を報告し、変えた関数の複雑度と引数の数は検査しない。最後の集計の行は「異常があります」で
   始め、正常の集計の行（`ArchCheck: 違反 …`）と見分けられるようにする
 - 検査の対象のファイルを読めないか構文解析できない場合は、ほかのモジュールの純粋核の依存の向きの違反
-  （そのモジュール自身の import とモジュールの名前の集合だけで決まる）を報告し、循環、例外に当たる循環、
-  古くなった例外の警告は書かない（そのファイルの辺が欠けると、循環とその例外の当たり外れが決まらないため）。
+  （そのモジュール自身の import とモジュールの名前の集合だけで決まる）を報告し、そのファイルのパッケージの
+  循環、例外に当たる循環、古くなった例外の警告は書かない（そのファイルの辺が欠けると、循環とその例外の
+  当たり外れが決まらないため）。循環のグラフはパッケージごとに閉じているので、ほかのパッケージの循環は報告する。
   読めないファイル自身が純粋核のモジュールでも、その違反は求められないので書かない
 - 設定の異常、Git の作業ツリーのルートか検査の対象のファイルを求められない場合は、標準出力に何も書かない
 
@@ -284,17 +285,26 @@ def error_text(error: Exception) -> str:
 
 
 def summary_line(violations: int, warnings: int, base_commit: str | None, errors: bool,
-                 cycles_checked: bool = True) -> str:
-    """最後の集計の行。異常があれば、正常の集計の行と見分けられる文にし、検査していないものを示す。"""
+                 cycles_unchecked: list[str] | None = None, packages: int = 1) -> str:
+    """最後の集計の行。異常があれば、正常の集計の行と見分けられる文にし、検査していないものを示す。
+
+    `cycles_unchecked` は、構文解析できないファイルがあって循環を検査していないパッケージの名前。
+    `packages` は設定のパッケージの数（すべてのパッケージの循環を検査していないかを見分ける）。
+    """
     base_text = f"（基準版 {base_commit[:12]}）" if base_commit is not None else ""
     if not errors:
         return f"ArchCheck: 違反 {violations} 件、警告 {warnings} 件{base_text}"
     prefix = "ArchCheck: 異常があります（終了コード2。理由は標準エラー出力）。"
-    if cycles_checked:
+    unchecked = sorted(cycles_unchecked or [])
+    if not unchecked:
         return (f"{prefix}純粋核の依存の向きと循環の違反 {violations} 件、警告 {warnings} 件。"
                 f"変えた関数の複雑度と引数の数は検査していません{base_text}")
-    return (f"{prefix}純粋核の依存の向きの違反 {violations} 件、警告 {warnings} 件。"
-            f"循環（循環の例外と古くなった例外を含む）と、変えた関数の複雑度と引数の数は検査していません{base_text}")
+    if len(unchecked) >= packages:
+        return (f"{prefix}純粋核の依存の向きの違反 {violations} 件、警告 {warnings} 件。"
+                f"循環（循環の例外と古くなった例外を含む）と、変えた関数の複雑度と引数の数は検査していません{base_text}")
+    return (f"{prefix}純粋核の依存の向きと、ほかのパッケージの循環の違反 {violations} 件、警告 {warnings} 件。"
+            f"パッケージ {', '.join(unchecked)} の循環（循環の例外と古くなった例外を含む）と、"
+            f"変えた関数の複雑度と引数の数は検査していません{base_text}")
 
 
 def run(base: str | None, config_path: Path, *, cwd: Path, ruff_command: list[str],
@@ -306,6 +316,7 @@ def run(base: str | None, config_path: Path, *, cwd: Path, ruff_command: list[st
     cl.check_package_directories(root, config)
     errors: list[str] = []
     packages: list[tuple[cl.PackageConfig, dict[str, Module], set[str]]] = []
+    cycles_unchecked: list[str] = []  # 構文解析できないファイルがあり、循環を検査しないパッケージ（F7）
     for package in config.packages:
         targets = cl.target_files(root, package)
         names = {t.module for t in targets}
@@ -317,8 +328,9 @@ def run(base: str | None, config_path: Path, *, cwd: Path, ruff_command: list[st
                 modules[target.path] = Module(package, target, cl.parse_source(target.path, source), source)
             except cl.SourceError as error:  # AC-12: ほかのモジュールの純粋核の違反は報告する
                 errors.append(error_text(error))
+                if package.name not in cycles_unchecked:
+                    cycles_unchecked.append(package.name)
         packages.append((package, modules, names))
-    cycles_checked = not errors
 
     base_commit: str | None = None
     try:
@@ -335,7 +347,7 @@ def run(base: str | None, config_path: Path, *, cwd: Path, ruff_command: list[st
     warnings: list[str] = []
     all_modules: dict[str, Module] = {}
     for package, modules, names in packages:
-        report = check_package(package, modules, names, check_cycles=cycles_checked)
+        report = check_package(package, modules, names, check_cycles=package.name not in cycles_unchecked)
         violations += report.violations
         exempted += report.exempted
         warnings += report.warnings
@@ -357,7 +369,8 @@ def run(base: str | None, config_path: Path, *, cwd: Path, ruff_command: list[st
         print(line, file=stdout)
     for line in [*warnings, *errors]:
         print(line, file=stderr)
-    print(summary_line(len(violations), len(warnings), base_commit, bool(errors), cycles_checked), file=stdout)
+    print(summary_line(len(violations), len(warnings), base_commit, bool(errors), cycles_unchecked,
+                       len(config.packages)), file=stdout)
     if errors:
         return EXIT_ERROR
     return EXIT_VIOLATION if violations else EXIT_OK
