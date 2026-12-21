@@ -91,6 +91,7 @@ bitz-sdd doc build [--workspace <パス>] [--check] [--format json|text]
 - `plan next` は、着手できるTASKがなければ、理由を `nextTasksReason` に返す。着手できないTASKと、待っている先行のTASKは `otherTasks` に返す。textの形では、次に行うことも示す。
 - 拡張の版はCoreと別に管理し、タグは `bitz-sdd-v<版>` とする。ライセンスはMIT（`LICENSE`）。
 - 試験: 単体試験は `uv run --project plugins/bitz-sdd python -m unittest discover -s tests/bitz-sdd -p 'test_*.py'`、
+  unit の層の単体試験は `uv run --project plugins/bitz-sdd python tests/tools/unit_runner.py tests/unit/bitz-sdd/test_*.py`（UnitRunner。REQ-007）、
   受入れの fixture は `uv run fixtures/bitz-sdd/run_fixtures.py --jobs 6`（形の監査は同じく `validate_fixtures.py`、道具の試験は `uv run fixtures/run_fixture_tests.py --target bitz-sdd`）。
 - 0.4.0〜0.14.0はCLIを足すか改めた版である。4つのスキルの本文の版は、各 `SKILL.md` の `metadata.version` で管理する。`evals/skills/sdd/batches/` の測定条件は0.3.0で測った記録で、
   候補の版がplugin.jsonと一致しないので、0.4.0以降の下では起動しない（`evals/skills/sdd/batch.py`）。スキルを測り直すときは、新しい測定条件を今の版で作る。

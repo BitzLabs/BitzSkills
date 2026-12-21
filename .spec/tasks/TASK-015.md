@@ -1,7 +1,7 @@
 ---
 id: "TASK-015"
 title: "試験の層の要求と、純粋核と外殻の分け方を決める"
-status: "open"
+status: "done"
 relations: {"requires": ["TASK-014"]}
 changes: ["docs/04.提案資料/44_共通テスト運営と構造化設計制度の設計.md", ".spec/requirements/REQ-007.md", ".spec/requirements/REQ-008.md"]
 x-plan: PLAN-004

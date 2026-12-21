@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sys
 import unittest
 
 from bitz_sdd import yamlstrict
@@ -94,12 +95,27 @@ class ForbiddenForms(unittest.TestCase):
                     yamlstrict.load_mapping(text)
 
     def test_deep_nesting_does_not_crash(self) -> None:
-        depth = 1500
+        # 深い入れ子でも、YamlInvalid 以外の例外（RecursionError など）で落ちないことを確かめる。
+        # 入れ子の深さは、再帰の上限を超える深さにする。ruamel.yaml の走査は深さの2乗以上の時間がかかる
+        # （深さ1500で約3秒）ので、深さを大きくする代わりに、この試験の間だけ再帰の上限を下げる。
+        # 上限は、いまのスタックの深さに headroom を足した値とする。今の実装（スタックを自分で持つ）が使う
+        # 追加のフレームは約20で、入れ子1段ごとに1つ以上のフレームを使う再帰の実装は、depth 段で必ず上限を超える。
+        headroom = 100
+        depth = 300
         text = "a: " + "[" * depth + "]" * depth + "\n"
+        frame = sys._getframe()
+        current = 0
+        while frame is not None:
+            current += 1
+            frame = frame.f_back
+        original_limit = sys.getrecursionlimit()
+        sys.setrecursionlimit(current + headroom)
         try:
             value = yamlstrict.load_mapping(text)
         except yamlstrict.YamlInvalid:
             return
+        finally:
+            sys.setrecursionlimit(original_limit)
         node = value["a"]
         for _ in range(depth - 1):
             node = node[0]

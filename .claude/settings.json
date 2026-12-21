@@ -32,6 +32,8 @@
       "Bash(uv run fixtures/quality/validate_fixtures.py:*)",
       "Bash(uv run tests/bitz-core/certify_gate_b.py:*)",
       "Bash(uv run --project plugins/bitz-core python tests/bitz-core/run_test_files.py:*)",
+      "Bash(uv run --project plugins/bitz-core python tests/tools/unit_runner.py:*)",
+      "Bash(uv run --project plugins/bitz-sdd python tests/tools/unit_runner.py:*)",
       "Bash(uv run --project plugins/bitz-core --with jsonschema==4.23.0 python -m unittest:*)",
       "Bash(uv run evals/skills/validate.py:*)"
     ],
