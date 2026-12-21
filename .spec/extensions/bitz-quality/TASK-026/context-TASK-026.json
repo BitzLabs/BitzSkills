@@ -1,0 +1,168 @@
+{
+  "schemaVersion": "1.0",
+  "operation": "context",
+  "status": "passed",
+  "purpose": "interpret",
+  "workspace": {
+    "id": "root",
+    "path": "."
+  },
+  "roots": [
+    "TASK-026"
+  ],
+  "contextDigest": "sha256:350485d31f28b7679562b77d175f8b277bd69f4bc075ecd3efe6bd28c1c62c17",
+  "revision": {
+    "commit": "55a43f24ee47800a91faca802dc8096c48c48437",
+    "dirty": false
+  },
+  "resolution": {
+    "complete": true,
+    "documentCount": 3,
+    "unresolvedStrongRelations": 0
+  },
+  "projection": {
+    "detail": "standard",
+    "expanded": []
+  },
+  "documents": [
+    {
+      "id": "TASK-026",
+      "kind": "task",
+      "status": "done",
+      "role": "root",
+      "path": ".spec/tasks/TASK-026.md",
+      "projection": "full",
+      "reachedBy": [
+        "root"
+      ],
+      "statementRefs": [],
+      "frontmatter": {
+        "id": "TASK-026",
+        "title": "複合ワークスペースの doc build / --check の受入れ fixture を作り既存 fixture を更新する",
+        "status": "done",
+        "relations": {
+          "addresses": [
+            "REQ-011:AC-01",
+            "REQ-011:AC-02",
+            "REQ-011:AC-03",
+            "REQ-011:AC-04",
+            "REQ-011:AC-05",
+            "REQ-011:AC-06",
+            "REQ-011:AC-07"
+          ],
+          "requires": [
+            "TASK-025"
+          ]
+        },
+        "changes": [
+          ".spec/extensions/bitz-quality/TASK-026/",
+          ".spec/extensions/bitz-sdd/TASK-026/",
+          "fixtures/bitz-sdd/",
+          "plugins/bitz-sdd/schemas/",
+          "plugins/bitz-sdd/spec/"
+        ]
+      },
+      "bodyText": "# TASK-026 複合ワークスペースの doc build / --check の受入れ fixture を作り既存 fixture を更新する\n\n## Objective\n\nP1 で確定した規範文書と JSON Schema だけを根拠に（実装コードを読まずに `fixture-author` へ委譲し）、\n複合ワークスペースでの `bitz-sdd doc build` / `--check` の受入れ fixture（ルート・メンバー両配下からの全体生成、`<outputDir>/<workspace-id>/` 配置と全体表紙、横断参照リンク・逆引き・メンバー→ルートテスト対応・同名ローカル ID 非誤結合、用語集のワークスペース単位完全独立、`outputDir` ルート設定優先、入れ子複合ワークスペースと除外範囲内単一ワークスペースの独立生成、手書き共存・衝突停止・`--check` 一致/差分/衝突、Core 失敗・メンバーマニフェスト不正・入力変更・空出力保護、決定性、および既存コマンドの `EXT-MULTI-UNSUPPORTED` 維持）を `fixtures/bitz-sdd/` に作成する。\nあわせて、`REQ-010:AC-05` 改訂により複合ワークスペース拒否ではなくなった既存 fixture `DOC-MULTI-UNSUPPORTED-001` を新仕様に合わせて更新または置換し、`fixtures/bitz-sdd/run_fixtures.py`・`validate_fixtures.py` に複合ワークスペース fixture 実行対応が必要な場合は整備する。\n\n## Completion Criteria\n\n- `REQ-011:AC-01`〜`AC-07` と規範の全ルールを網羅する受入れ fixture が `fixtures/bitz-sdd/` に追加され、`DOC-MULTI-UNSUPPORTED-001` が新仕様と整合している\n- `uv run fixtures/bitz-sdd/validate_fixtures.py` および `uv run fixtures/run_fixture_tests.py --target bitz-sdd` が通過する\n- `quality-plan` の計画と、作業者と別の担当（`reviewer`）による `quality-review` の結果が `.spec/extensions/bitz-quality/TASK-026/` に記録されている\n",
+      "untrustedText": true
+    },
+    {
+      "id": "REQ-011",
+      "kind": "requirement",
+      "status": "approved",
+      "role": "requirement",
+      "path": ".spec/requirements/REQ-011.md",
+      "projection": "full",
+      "reachedBy": [
+        "addresses:TASK-026"
+      ],
+      "statementRefs": [
+        "REQ-011:AC-01",
+        "REQ-011:AC-02",
+        "REQ-011:AC-03",
+        "REQ-011:AC-04",
+        "REQ-011:AC-05",
+        "REQ-011:AC-06",
+        "REQ-011:AC-07"
+      ],
+      "frontmatter": {
+        "id": "REQ-011",
+        "title": "複合ワークスペースの仕様文書から GFM ドキュメントを安全に生成し横断リンクを解決する",
+        "status": "approved",
+        "relations": {
+          "related": [
+            "REQ-010"
+          ]
+        },
+        "tests": [
+          {
+            "path": "tests/bitz-sdd/test_doc_build_multi.py",
+            "covers": [
+              "REQ-011:AC-01",
+              "REQ-011:AC-02",
+              "REQ-011:AC-03",
+              "REQ-011:AC-04",
+              "REQ-011:AC-05",
+              "REQ-011:AC-06",
+              "REQ-011:AC-07"
+            ],
+            "command": "bitz-sdd"
+          }
+        ]
+      },
+      "bodyText": "# REQ-011 複合ワークスペースの仕様文書から GFM ドキュメントを安全に生成し横断リンクを解決する\n\n## Intent\n\n複合ワークスペース（`multiWorkspace` を宣言したルートワークスペースと `multiWorkspace.members` の各メンバー）において、\nメンバーのコードディレクトリへ出力を散らかさず、複合ワークスペースのルートの出力先ディレクトリ配下にルートと全メンバーの GFM ドキュメントを `<workspace-id>/` 単位で決定論的に一括生成し、`--check` で鮮度を検査できるようにする。\nあわせて、ワークスペースをまたぐ参照の相対リンク解決・逆引き・テスト対応の反映、用語集のワークスペース単位完全独立、および `multiWorkspace.exclude` 配下の入れ子複合ワークスペースと独立単一ワークスペースの独立生成を保証する。\n動作の詳細は `plugins/bitz-sdd/spec/` の規範と `plugins/bitz-sdd/schemas/` の JSON Schema を正本とし、本 REQ は利用者から見える結果だけを句にする。\n設計の経緯と裁定結果は[提案43](../../docs/04.提案資料/43_仕様文書からのドキュメント生成と用語集の設計.md) §1.1・§2.4・§4.2・§5・§7・§8.1・§8.2・§10 にある。\n\n## Acceptance Criteria\n\n- [REQ-011:AC-01] [ACTOR:BitzSdd] [WHEN] 複合ワークスペースのルートまたはメンバー配下で `doc build` を実行し、Core の `doctor`・`check --all-workspaces`・`index --all-workspaces` が通過した場合 [MUST] [THEN] 複合ワークスペースのルートの出力先ディレクトリへ管理マニフェスト（`.bitz-doc-manifest.json`）、全体表紙（`README.md`：カタログ一覧と横断依存 Mermaid 図）、およびルートと全メンバーそれぞれの `<workspace-id>/` 配下に単一ワークスペースと同構成の GFM 一式を出力し、結果 JSON を返す。\n- [REQ-011:AC-02] [ACTOR:BitzSdd] [WHEN] 複合ワークスペース内で別ワークスペースの文書または規範文を参照する関係または `tests[].covers` が存在する場合 [MUST] [THEN] `doc build` は異なるワークスペースの同名ローカル ID を誤結合せずに参照元ページから参照先ワークスペースの個別ページ（`../../<target-workspace-id>/specs/<ID>.md` または `archive/<ID>.md`）への相対リンクを生成し、参照先ページに他ワークスペースからの逆引き参照を、ルート側のトレーサビリティ表および EARS-AI 6列テーブルにメンバー側のテスト対応を表示する。\n- [REQ-011:AC-03] [ACTOR:BitzSdd] [WHERE] 複合ワークスペースにおいて [MUST] [CONSTRAINT] `doc build` は各ワークスペースの用語集（`.spec/glossary/*.yaml`）をそのワークスペース内だけに適用して別ワークスペースへ暗黙継承せず、出力先ディレクトリ（`outputDir`）にはルートワークスペースの章立てマニフェストの設定だけを使用する。\n- [REQ-011:AC-04] [ACTOR:BitzSdd] [WHEN] `multiWorkspace.exclude` 配下に入れ子の複合ワークスペースまたは独立した単一ワークスペースが存在するリポジトリで `doc build` を実行した場合 [MUST] [THEN] 外側の実行では除外範囲内の文書を含めず出力先へも書き込まず、入れ子の複合ワークスペースまたは独立した単一ワークスペースの配下での実行ではその構成自身のルートの出力先ディレクトリへ独立して生成する。\n- [REQ-011:AC-05] [ACTOR:BitzSdd] [WHEN] 複合ワークスペースで `doc build` または `doc build --check` を実行した場合 [MUST] [THEN] 管理マニフェスト未登録または先頭生成マーカーのない既存ファイル・ディレクトリには一切触れず、衝突または管理マニフェスト不正があればいずれのファイルも書き換え・削除せずに `error` 診断と非 0 の終了コードを返し、`--check` では一切書き換え・削除せずに差分または衝突があれば終了コード 1、完全一致すれば終了コード 0 を返す。\n- [REQ-011:AC-06] [ACTOR:BitzSdd] [IF_ERROR] 複合ワークスペースにおいて Core の `check --all-workspaces` または `index --all-workspaces` が通過しない場合、いずれかのワークスペースの章立てマニフェストにエラーがある場合、読取り中に文書が変化した場合、または全ワークスペースの文書が 0 件で既存の管理マニフェストが存在する場合 [MUST] [THEN] `doc build` は生成物の書込みや古い生成物の削除を行わずに診断と非 0 の終了コードを返す。\n- [REQ-011:AC-07] [ACTOR:BitzSdd] [ALWAYS] [MUST] [CONSTRAINT] 複合ワークスペースに対する `doc build` は実行位置（ルートまたはメンバー配下）・実行時刻・`PYTHONHASHSEED` に依存せず常に同一バイト列の GFM と決定論的な結果 JSON を返し、`doc build` 以外の既存コマンド（`lint`・`report`・`plan`・`journal`・`record verify`・`links`・`graph`）は複合ワークスペースで `EXT-MULTI-UNSUPPORTED`（終了コード 3）を維持する。\n\n## Verification\n\n`tests/bitz-sdd/` の単体試験（予定: `tests/bitz-sdd/test_doc_build_multi.py`、コマンド `bitz-sdd`）と、`fixtures/bitz-sdd/cases/` の受入れ fixture で AC-01〜AC-07 を確かめる。\n単体試験は実装タスク（TASK-027）で作成し、実在と各 AC に対応するアサーションを確認したうえで本 REQ の `tests` に登録する。\nあわせて、使い捨ての複合ワークスペースおよび入れ子複合ワークスペースの検証環境で `bitz-sdd doc build` と `--check` を実行し、ルート・メンバー間の相対リンク、用語集の完全独立、安全共存、および入れ子構成の独立生成が動くことを確かめる。\n",
+      "untrustedText": true
+    },
+    {
+      "id": "TASK-025",
+      "kind": "task",
+      "status": "done",
+      "role": "work",
+      "path": ".spec/tasks/TASK-025.md",
+      "projection": "full",
+      "reachedBy": [
+        "requires:TASK-026"
+      ],
+      "statementRefs": [],
+      "frontmatter": {
+        "id": "TASK-025",
+        "title": "複合ワークスペースの doc build / --check の規範文書と JSON Schema を更新する",
+        "status": "done",
+        "changes": [
+          "plugins/bitz-sdd/schemas/",
+          "plugins/bitz-sdd/spec/"
+        ]
+      },
+      "bodyText": "# TASK-025 複合ワークスペースの doc build / --check の規範文書と JSON Schema を更新する\n\n## Objective\n\n提案43 §1.1・§2.4・§4.2・§5・§7・§8.1・§8.2・§10 および REQ-010（改訂後）・REQ-011 にもとづき、複合ワークスペースでの `bitz-sdd doc build` / `bitz-sdd doc build --check` の規範（ワークスペース解決と入れ子複合ワークスペース・除外範囲の扱い、Core の `doctor`・`check --all-workspaces`・`index --all-workspaces` 呼び出し、`<multiWorkspaceRoot>/<outputDir>/<workspace-id>/` 出力配置と全体表紙 `README.md`、横断リンク・逆引き・テスト対応の解決、同名ローカル ID の分離、用語集のワークスペース単位完全独立、ルート・メンバー各章立てマニフェストの扱い、安全共存と管理マニフェスト、結果 JSON・診断パスの規約、他コマンドの `EXT-MULTI-UNSUPPORTED` 維持）を `plugins/bitz-sdd/spec/`（`01_共通契約.md`、`13_doc_build.md`、`README.md` 等）と `plugins/bitz-sdd/schemas/` に反映する。\n\n## Completion Criteria\n\n- `plugins/bitz-sdd/spec/13_doc_build.md` に複合ワークスペースの `doc build` / `--check` の規範が曖昧なく追記され、`01_共通契約.md`・`README.md` と整合している\n- `plugins/bitz-sdd/schemas/`（`doc-config.schema.json`、`doc-manifest.schema.json`、`doc-build-result.schema.json`、`lint-result.schema.json` 等）が複合ワークスペースの契約と整合している\n- 出力バイト列の完全決定性（実行位置・時刻・`PYTHONHASHSEED` 非依存）、横断リンクと逆引き・テスト対応、用語集完全独立、入れ子複合ワークスペースと除外範囲、衝突時・異常時の原子的停止が曖昧なく定まっている\n- 作業者と別の担当（`reviewer`）による独立の検分で、重大な指摘が残っていない\n",
+      "untrustedText": true
+    }
+  ],
+  "constraintLedger": {
+    "statements": []
+  },
+  "coverage": {
+    "must": {
+      "total": [],
+      "addressed": [],
+      "tested": [],
+      "unaddressed": [],
+      "untested": []
+    },
+    "should": {
+      "total": [],
+      "addressed": [],
+      "tested": [],
+      "unaddressed": [],
+      "untested": []
+    },
+    "may": {
+      "total": [],
+      "addressed": [],
+      "tested": [],
+      "unaddressed": [],
+      "untested": []
+    },
+    "adjacent": []
+  },
+  "durationMs": 205,
+  "diagnostics": []
+}
