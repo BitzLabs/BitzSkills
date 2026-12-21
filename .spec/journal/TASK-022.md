@@ -39,3 +39,9 @@
 - 行ったこと: 4回目の独立品質レビュー（reviewer4、対象 5251e468）が ready（条件なし、参考5件）を出した。参考の5件（試験ファイルの外の遮断の経路の試験、load_tests の例外の理由の試験、到達しない守りの分岐、準備の SkipTest が要約に出ないこと、run を差し替えた TestCase）は、いまの実装が失敗を成功と数えることを示さないので、直さずに記録だけにする
 - 検証と結果: reviewer4 の再実行: verify passed（34件）、欠陥の写し37とおりのうち34とおりを検出
 - 次に行うこと: 利用者の判断で done にし、TASK-023 に進む
+
+## 2026-12-21T09:59:53+00:00
+- 状態: 訂正
+- 行ったこと: origin/main の PLAN-005 が TASK-016〜018 を使っていたため（TASK-024 の付け替えの前の独立品質レビューが git merge-tree で検出）、利用者の決定で TASK-016 を TASK-022 に付け替えた（6f794fe7）。TASK の文書と JOURNAL と PLAN-004 の ID を改め、付け替えの前の品質の記録と検証記録は内容を変えずに .spec/extensions/bitz-quality/TASK-022/history/before-renumber/ と .spec/extensions/bitz-sdd/TASK-022/history/before-renumber/ へ移した。この JOURNAL の前の項の TASK-016〜018 も TASK-022〜024 に読み替えて改めた。その後 origin/main（ab4ff082）を取り込んだ（5fa3f642。衝突は docs/04.提案資料/README.md の提案43と44の行だけで、43 は main の版、44 はこのブランチの版を採った）。TASK の状態（done）は変えていない
+- 検証と結果: 付け替えと取り込みの後に、品質の計画を採り直し（context は 5fa3f642、clean）、record verify TASK-022 を 8dd2610c で採り直して passed。取り込んだ後の木で UnitRunner（340件、17件）、tests/tools（41件）、bitz-sdd の単体試験（372件）がすべて終了コード0。bitz check --full は診断0件
+- 次に行うこと: 付け替えと取り込みについての独立品質レビューを頼む
