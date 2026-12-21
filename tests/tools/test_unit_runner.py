@@ -549,6 +549,114 @@ class FileIntervalCountingTests(_RunnerCase):
         self.assert_last_lines(proc, 0, "FAILED (file errors=1)")
 
 
+class FixtureExceptionTests(_RunnerCase):
+    """AC-09: 遮断と関係のない例外や SystemExit が、モジュールとクラスの準備と後始末で起きても、ファイルのエラーに数える。"""
+
+    # 場面の名前（unittest がエラーに付ける名前と同じ） -> (合成の試験の本文、走る試験の件数)
+    # setUpModule と setUpClass が失敗すると、その試験は走らない（失敗の件数は0のまま）
+    FIXTURES = {
+        "setUpModule": ("""
+            def setUpModule():
+                __RAISE__
+
+
+            class Case(unittest.TestCase):
+                def test_ok(self):
+                    pass
+        """, 0),
+        "setUpClass": ("""
+            class Case(unittest.TestCase):
+                @classmethod
+                def setUpClass(cls):
+                    __RAISE__
+
+                def test_ok(self):
+                    pass
+        """, 0),
+        "tearDownClass": ("""
+            class Case(unittest.TestCase):
+                @classmethod
+                def tearDownClass(cls):
+                    __RAISE__
+
+                def test_ok(self):
+                    pass
+        """, 1),
+        "tearDownModule": ("""
+            def tearDownModule():
+                __RAISE__
+
+
+            class Case(unittest.TestCase):
+                def test_ok(self):
+                    pass
+        """, 1),
+    }
+
+    def test_ordinary_exception_in_fixture_is_a_file_error(self) -> None:
+        for fixture, (body, ran) in self.FIXTURES.items():
+            with self.subTest(fixture=fixture):
+                source = body.replace("__RAISE__", f"raise ValueError('{fixture} で壊れる')")
+                path = self.write(f"fixture_error_{fixture}.py", source)
+                proc = self.run_runner(path)
+                self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
+                self.assertIn(f"ERROR: {path}: {fixture} (", proc.stdout)
+                self.assertIn(f"ValueError: {fixture} で壊れる", proc.stdout)
+                self.assertIn("遮断に当たった試験: 0件、試験ファイル: 0件", proc.stdout)
+                self.assert_last_lines(proc, ran, "FAILED (file errors=1)")
+
+    def test_system_exit_in_fixture_is_a_file_error(self) -> None:
+        for fixture, (body, ran) in self.FIXTURES.items():
+            with self.subTest(fixture=fixture):
+                path = self.write(f"fixture_exit_{fixture}.py", body.replace("__RAISE__", "sys.exit(0)"))
+                proc = self.run_runner(path)
+                self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
+                self.assertIn(f"ERROR: {path}: モジュールとクラスの準備と後始末で SystemExit が送出された", proc.stdout)
+                self.assertIn("SystemExit", proc.stdout)
+                # tearDownModule の SystemExit でも、それより前に走った試験は数える
+                self.assert_last_lines(proc, ran, "FAILED (file errors=1)")
+
+    def test_system_exit_in_set_up_class_does_not_stop_later_files(self) -> None:
+        first = self.write("exit_in_setup_class.py", """
+            class Case(unittest.TestCase):
+                @classmethod
+                def setUpClass(cls):
+                    sys.exit(0)
+
+                def test_never_runs(self):
+                    pass
+        """)
+        second = self.write("after_exit.py", """
+            class Later(unittest.TestCase):
+                def test_ok(self):
+                    pass
+
+                def test_fails(self):
+                    self.assertEqual(1, 2)
+        """)
+        proc = self.run_runner(first, second)
+        self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
+        self.assertIn(f"ERROR: {first}: モジュールとクラスの準備と後始末で SystemExit が送出された", proc.stdout)
+        self.assertNotIn("test_never_runs", proc.stdout)
+        self.assertIn("FAIL: after_exit.Later.test_fails", proc.stdout)
+        self.assert_last_lines(proc, 2, "FAILED (failures=1, file errors=1)")
+
+    def test_system_exit_inside_a_test_is_a_test_error(self) -> None:
+        body = """
+            class Case(unittest.TestCase):
+                def test_exits(self):
+                    sys.exit(0)
+
+                def test_ok(self):
+                    pass
+        """
+        proc = self.run_runner(self.write("exit_in_test.py", body))
+        self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
+        self.assertIn("ERROR: exit_in_test.Case.test_exits", proc.stdout)
+        self.assertIn("SystemExit", proc.stdout)
+        self.assert_last_lines(proc, 2, "FAILED (errors=1)")
+
+
 class TimingWarningTests(_RunnerCase):
     """AC-05〜07: 1件0.5秒、合計5秒を超えたら標準エラー出力に警告を書き、終了コードは変えない。"""
 
@@ -890,6 +998,31 @@ class InProcessIsolationTests(unittest.TestCase):
         self.assertNotIn(str(Path(directory)), sys.path)
         # 取り外した後は、実際のプロセスの起動ができる
         self.assertEqual(subprocess.run([sys.executable, "-c", "pass"], check=False).returncode, 0)
+
+    def test_keyboard_interrupt_propagates_and_isolation_is_removed(self) -> None:
+        before = self._snapshot()
+        with tempfile.TemporaryDirectory(prefix="unit-runner-inproc-") as directory:
+            path = Path(directory) / "inproc_interrupt.py"
+            path.write_text(
+                textwrap.dedent("""
+                    import unittest
+
+
+                    class Case(unittest.TestCase):
+                        @classmethod
+                        def setUpClass(cls):
+                            raise KeyboardInterrupt
+
+                        def test_ok(self):
+                            pass
+                """),
+                encoding="utf-8",
+            )
+            out, err = io.StringIO(), io.StringIO()
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                with self.assertRaises(KeyboardInterrupt):
+                    self.runner.main([str(path)])
+        self.assertEqual(self._snapshot(), before)
 
     def test_no_arguments_returns_one_in_process(self) -> None:
         err = io.StringIO()

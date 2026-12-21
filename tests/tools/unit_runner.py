@@ -344,6 +344,12 @@ def _run_file(arg: str, index: int, log: _HitLog) -> _FileOutcome:
     started = time.perf_counter()
     try:
         suite.run(result)
+    except SystemExit:
+        # 試験の区間の中の SystemExit は unittest が試験のエラーにするので、ここへ来るのは区間の外
+        # （setUpModule、setUpClass、tearDownClass、tearDownModule）の SystemExit である。
+        # そのファイルのエラーに数え、残りのファイルの実行と報告を続ける。KeyboardInterrupt は捕まえない。
+        reason = "".join(traceback.format_exception(*sys.exc_info())).rstrip()
+        result.fixture_errors.append(("モジュールとクラスの準備と後始末で SystemExit が送出された", reason))
     finally:
         outcome.duration = time.perf_counter() - started
         log.current = None
