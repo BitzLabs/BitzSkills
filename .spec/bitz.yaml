@@ -12,5 +12,11 @@ verify:
     skills:
       argv: [uv, run, --project, ../../plugins/bitz-core, python, -m, unittest, "{tests}"]
       cwd: tests/skills
+    unit-core:
+      argv: [uv, run, --project, plugins/bitz-core, python, tests/tools/unit_runner.py, "{tests}"]
+      cwd: .
+    unit-sdd:
+      argv: [uv, run, --project, plugins/bitz-sdd, python, tests/tools/unit_runner.py, "{tests}"]
+      cwd: .
 safety:
   protectApprovedRequirements: true

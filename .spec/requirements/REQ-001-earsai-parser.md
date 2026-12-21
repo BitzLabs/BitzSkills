@@ -8,11 +8,11 @@ implements:
   - plugins/bitz-core/src/bitz/earsai/parser.py
   - plugins/bitz-core/src/bitz/earsai/ir.py
 tests:
-  - path: tests/bitz-core/test_earsai_parser.py
+  - path: tests/unit/bitz-core/test_earsai_parser.py
     covers: [REQ-001:AC-01, REQ-001:AC-02, REQ-001:AC-03, REQ-001:AC-05, REQ-001:AC-06]
-  - path: tests/bitz-core/test_earsai_scanner.py
+  - path: tests/unit/bitz-core/test_earsai_scanner.py
     covers: [REQ-001:AC-04]
-verify: default
+verify: unit-core
 ---
 # REQ-001 EARS-AI規範文の解析
 
