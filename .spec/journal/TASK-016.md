@@ -22,3 +22,9 @@
 - 行ったこと: 再レビュー（ready_with_conditions、軽微2件）の軽微1に、読み込みの間の SystemExit の試験を加えた（司令塔。1ファイルの軽微な作業）。軽微2（os._exit で報告なしに終了コード0）と macOS の実行は、利用者に判断を求める
 - 検証と結果: 33件成功。except (Exception, SystemExit) を except Exception に戻した写しで、加えた試験が失敗した
 - 次に行うこと: record verify を採り直し、別の reviewer に再レビューを頼む
+
+## 2026-12-21T05:27:37+00:00
+- 状態: 進行中
+- 行ったこと: 3回目のレビュー（ready_with_conditions、軽微2件）の指摘1に、subTest の中のエラーの試験を加えた（司令塔）。指摘2（os._exit と、試験自身が遮断を外す経路）と macOS は利用者の判断を待つ
+- 検証と結果: 34件成功。addSubTest のエラーの側を数えない写しで、加えた試験が失敗した
+- 次に行うこと: record verify を採り直し、4回目のレビューを頼む
