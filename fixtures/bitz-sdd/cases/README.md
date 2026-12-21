@@ -1,8 +1,8 @@
 # bitz-sdd の受入れの fixture
 
-`bitz-sdd` の受入れの fixture である。第1段（note の検査）、第2段（JOURNAL と spike、放置した TASK の報告）、第3段（MS と PLAN の静的な検査、TASK のリスクの帯、report --overdue）、第4段（PLAN の通過の条件の評価、記録の古さ、検査の保護）、第5段の前半（書くコマンドの `record verify`、`journal add`、`plan new`）と後半（段階の通過の記録の `plan pass` と `record verify --plan`）を含み、その後の使いにくさの改良（止まった理由、足りない確認、変更を見るコマンド、`record verify --plan --all-phases`）と、文書のつながり（`links`、`graph`、切れたリンクの正しいパスの提示）、実地の利用で見つけた使いにくさの改良（記録した後の `manual` の評価し直し、記録の中の手元の絶対パスの警告 `EXT-RECORD-LOCAL-PATH`）、用語集 spec と `lint` の用語集検査（`.spec/glossary/*.yaml`）までの規範（0.13.0）に期待値を合わせている。形と道具の契約は
+`bitz-sdd` の受入れの fixture である。第1段（note の検査）、第2段（JOURNAL と spike、放置した TASK の報告）、第3段（MS と PLAN の静的な検査、TASK のリスクの帯、report --overdue）、第4段（PLAN の通過の条件の評価、記録の古さ、検査の保護）、第5段の前半（書くコマンドの `record verify`、`journal add`、`plan new`）と後半（段階の通過の記録の `plan pass` と `record verify --plan`）を含み、その後の使いにくさの改良（止まった理由、足りない確認、変更を見るコマンド、`record verify --plan --all-phases`）と、文書のつながり（`links`、`graph`、切れたリンクの正しいパスの提示）、実地の利用で見つけた使いにくさの改良（記録した後の `manual` の評価し直し、記録の中の手元の絶対パスの警告 `EXT-RECORD-LOCAL-PATH`）、用語集 spec と `lint` の用語集検査（`.spec/glossary/*.yaml`）、単一ワークスペースのドキュメント生成 `doc build` / `--check` と章立てマニフェスト検査（`.spec/extensions/bitz-doc.yaml`）までの規範（0.14.0）に期待値を合わせている。形と道具の契約は
 [`plugins/bitz-sdd/spec/03_fixtureの形式.md`](../../../plugins/bitz-sdd/spec/03_fixtureの形式.md) による。
-期待値は、規範（`plugins/bitz-sdd/spec/01_共通契約.md`、`02_note.md`、`04_journal.md`、`05_spike.md`、`06_ms.md`、`07_plan.md`、`08_plan_status.md`、`09_write_commands.md`、`10_plan_pass.md`、`11_links.md`、`12_glossary.md`）と `plugins/bitz-sdd/schemas/` だけを根拠に決め、実装を読んで合わせていない。
+期待値は、規範（`plugins/bitz-sdd/spec/01_共通契約.md`、`02_note.md`、`04_journal.md`、`05_spike.md`、`06_ms.md`、`07_plan.md`、`08_plan_status.md`、`09_write_commands.md`、`10_plan_pass.md`、`11_links.md`、`12_glossary.md`、`13_doc_build.md`）と `plugins/bitz-sdd/schemas/` だけを根拠に決め、実装を読んで合わせていない。
 
 ## 道具
 
@@ -22,11 +22,11 @@
 - `--core-status` は CLI を起動せず、`lint`、`plan status`、`plan next`、`plan pass` の fixture の最後の作業ツリーで、Core の `check --full --format json`（`args` の `--base` があれば同じ `--base`）だけを実行する。
   `EXT-CORE-CHECK-FAILED` を期待する fixture では Core が通過状態でないこと、期待しない fixture では通過状態（`passed` か `passed_with_warnings`）であることを確かめる。
   `record verify` の fixture では、TASK ごとに Core の `verify` を実行し、期待する記録の `status`、終了コード、コミットが、Core の結果と合い、`failed` なら `commands` に `failed` の項目があること（09 §3.4 の4）を確かめる。`EXT-VERIFY-UNUSABLE` と `EXT-TREE-DIRTY` の fixture では、Core の結果を表示するだけで、判定しない。`record verify --plan` の fixture では、期待する記録の TASK だけを実行する（どの TASK を選ぶかは `plan_reference.py` が確かめる）。
-  `links` と `graph` の JSON の形の fixture では、Core の `index --format json` を実行し、`EXT-CORE-INDEX-FAILED` を期待する fixture では索引が 11 §2.1 の2で通らないこと、期待しない fixture では通ること（`status`、`scope`、`workspaces`、`documentCount`）を確かめる。
+  `links` と `graph` の JSON の形の fixture では、Core の `index --format json` を実行し、`EXT-CORE-INDEX-FAILED` を期待する fixture では索引が 11 §2.1 の2で通らないこと、期待しない fixture では通ること（`status`、`scope`、`workspaces`、`documentCount`）を確かめる。`doc build` の JSON の形の fixture では、Core の `check --full --format json` と `index --format json` を実行し、`EXT-CORE-CHECK-FAILED`・`EXT-CORE-INDEX-FAILED` の期待と一致することを確かめる。
 - `HOME` を一時ディレクトリに変えても uv のキャッシュと Python を使い直せるよう、`UV_CACHE_DIR` と `UV_PYTHON_INSTALL_DIR` が未設定なら、`uv cache dir` と `uv python dir` の値を渡す（03 §3 の4）。
 - 段のコミットのメッセージは、段の配列の1始まりの番号で `step <番号>` とする（03 §3 の3）。`report --stale` の期待値の `lastCommit` は、この道具で段を行った作業ツリーで
   `git log -1 -- <パス>` が返すコミットの ID であり、作者と記録者と日時とメッセージを固定しているので、どの環境でも同じになる。
-- `validate_fixtures.py` は、03 §5 の1〜6に加えて、期待値が 01 §6.1 と §6.2（重大度、状態、並びとまとめ、行番号、終了コード）、02 §11 と 04 §8（items の並び、note と TASK のそれぞれの閾値、noteDays と taskDays）、06 §7（report --overdue の並び、passed の診断が空）、08 §1、§4、§4.1 と §8（状態、今の段階、passable、null の範囲、並び、`nextTasksReason` と `otherTasks` の対応、error の形）、09 §1.1、§1.4、§3.5、§3.5.1、§4.5、§5.4（書いたファイルの置き場と、`written`、`records`、`task`、`plan` の対応、`record verify` の状態と `EXT-RECORD-LOCAL-PATH` のパス）、10 §4〜§7（`ready` と状態、`manual` の条件の結果（記録したら `passed`、ほかは `unknown`）、確認の項目の番号と並び、受け付けない確認の result、足りない確認の診断、`changeCommands` のパス）、11 §1、§4〜§6（`links` と `graph` の状態と診断と終了コード、出入りの配列の並び、自分の ID の扱い、図の節点の並びと距離と辺、`root`、`nodes`、`edges` から決まる `mermaid`、`suggestions` の target の重複と `./`）、01 §3 の版（0.13.0）と食い違わないことも確かめる。
+- `validate_fixtures.py` は、03 §5 の1〜6に加えて、期待値が 01 §6.1 と §6.2（重大度、状態、並びとまとめ、行番号、終了コード）、02 §11 と 04 §8（items の並び、note と TASK のそれぞれの閾値、noteDays と taskDays）、06 §7（report --overdue の並び、passed の診断が空）、08 §1、§4、§4.1 と §8（状態、今の段階、passable、null の範囲、並び、`nextTasksReason` と `otherTasks` の対応、error の形）、09 §1.1、§1.4、§3.5、§3.5.1、§4.5、§5.4（書いたファイルの置き場と、`written`、`records`、`task`、`plan` の対応、`record verify` の状態と `EXT-RECORD-LOCAL-PATH` のパス）、10 §4〜§7（`ready` と状態、`manual` の条件の結果（記録したら `passed`、ほかは `unknown`）、確認の項目の番号と並び、受け付けない確認の result、足りない確認の診断、`changeCommands` のパス）、11 §1、§4〜§6（`links` と `graph` の状態と診断と終了コード、出入りの配列の並び、自分の ID の扱い、図の節点の並びと距離と辺、`root`、`nodes`、`edges` から決まる `mermaid`、`suggestions` の target の重複と `./`）、13 §1.2・§3・§6（`doc build` の状態・`checkOnly`・`outputDir`・`written`/`unchanged`/`deleted`・`DOC-BUILD-STALE`・`files`・`.bitz-doc-manifest.json` の整合）、01 §3 の版（0.14.0）と食い違わないことも確かめる。
   `expected.json` の `text`（03 §4）は、`graph` の text の形の fixture だけに書け、mermaid の文字列の形（`graph LR`、節点、辺、`style` の行と最後の LF）であることを確かめる。`graph` の text の形の error は標準出力へ何も書かない（11 §5）ので、`stdout: "empty"` で終了コード3を認め、そのときは `stderr: "nonempty"` を求める（03 §5 の5 の例外）。
   `EXT-CORE-INDEX-UNAVAILABLE` と `EXT-INPUT-CHANGED` は fixture で作れない（fixture の Core は索引を持ち、CLI の実行の途中に Core の文書を変えられない）ので、陽性の例を求めず、陰性の例だけを求める（03 §5 の3 の例外。実装の単体試験で確かめる）。
   `result` のスキーマの検証では、比べない `message` に空の文字列を、`plan status` と `plan pass` の `reasons` に空の配列を補う（スキーマはどちらも必須とするため。03 §5 の1）。
@@ -239,11 +239,64 @@
 | `ARGS-179` | graph に ID がなければ引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる | — | 11 §1、01 §3（引数の誤り）、§6.2 |
 | `ARGS-180` | graph に lint のオプションの --base があれば引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる | — | 01 §3（未知のオプション）、11 §1、§6.2 |
 | `ARGS-181` | ワークスペースのない場所でも、graph の --depth の誤りを先に判定し、EXT-WORKSPACE-MISSING にならないで、標準出力に何も書かず、終了コード4になる | — | 01 §3（引数の誤りはワークスペースの決定より先）、11 §1、§6.2 |
+| `DOC-ARGS-001` | doc の後に build がない場合は引数の誤り（終了コード 4）になる | — | 13 §1.1、01 §3、§6.2 |
+| `DOC-ARGS-002` | doc の後に build 以外のサブコマンドがある場合は引数の誤り（終了コード 4）になる | — | 13 §1.1、01 §3、§6.2 |
+| `DOC-ARGS-003` | doc build に位置引数がある場合は引数の誤り（終了コード 4）になる | — | 13 §1.1、01 §3、§6.2 |
+| `DOC-ARGS-004` | doc build に未知のオプションがある場合は引数の誤り（終了コード 4）になる | — | 13 §1.1、01 §3、§6.2 |
+| `DOC-ARGS-005` | doc build で --check を 2 回指定した場合は引数の誤り（終了コード 4）になる | — | 13 §1.1、01 §3、§6.2 |
+| `DOC-ARGS-006` | doc build で --format の値が json でも text でもない場合は引数の誤り（終了コード 4）になる | — | 13 §1.1、01 §3、§6.2 |
+| `DOC-BUILD-001` | マニフェストなしの初回 doc build で 5 ビュー・specs・archive・book/unclassified.md・管理マニフェストを生成し手書き資料と共存する | — | 13 §1.2、§3、§4、§4.1、§6 |
+| `DOC-BUILD-002` | 章立てマニフェスト・カスタム出力先・用語集・付録ありの doc build で glossary.md と章ページを生成し draft のみの章は book/ に作らず置換済み ADR を archive/ へ振り分ける | — | 13 §1.2、§2、§3、§4、§4.1、§6 |
+| `DOC-BUILD-003` | 再生成で不要になった古い生成物と空の生成サブディレクトリを削除し既存の手書きファイルを無傷で残す | — | 13 §1.2 の9、§3、§6 |
+| `DOC-BUILD-004` | --format を省いた doc build は text 出力で生成を行い終了コード 0 になる | — | 13 §1、01 §3、§6.2 |
+| `DOC-BUILD-CONFLICT-001` | 管理マニフェスト未登録の既存ファイルと衝突した場合は一切書込み・削除せず DOC-BUILD-CONFLICT で停止する | `DOC-BUILD-CONFLICT` | 13 §1.2 の8、§3、§6 |
+| `DOC-BUILD-CONFLICT-002` | 管理対象ファイルの先頭生成マーカーが消されている場合は一切書込み・削除せず DOC-BUILD-CONFLICT で停止する | `DOC-BUILD-CONFLICT` | 13 §1.2 の8、§3、§6 |
+| `DOC-BUILD-CONFLICT-003` | 削除対象ファイルの先頭生成マーカーが消されている場合は一切書込み・削除せず DOC-BUILD-CONFLICT で停止する | `DOC-BUILD-CONFLICT` | 13 §1.2 の8、§3、§6 |
+| `DOC-BUILD-CONFLICT-004` | 出力先ディレクトリ自体が通常ファイルの場合は DOC-BUILD-CONFLICT で停止する | `DOC-BUILD-CONFLICT` | 13 §3、§6 |
+| `DOC-BUILD-CONFLICT-005` | 出力先ディレクトリ自体がシンボリックリンクの場合は DOC-BUILD-CONFLICT で停止する | `DOC-BUILD-CONFLICT` | 13 §3、§6 |
+| `DOC-BUILD-CONFLICT-006` | 生成対象と重ならない既存の手書きファイルは DOC-BUILD-CONFLICT にならず無傷で共存する | `DOC-BUILD-CONFLICT` | 13 §3、§6 |
+| `DOC-BUILD-EMPTY-001` | 文書が 0 件かつ既存の管理マニフェストがある場合は全削除せず DOC-BUILD-EMPTY で停止する | `DOC-BUILD-EMPTY` | 13 §1.2 の6、§6 |
+| `DOC-BUILD-EMPTY-002` | 文書が 0 件でも既存の管理マニフェストがない場合は初回生成として DOC-BUILD-EMPTY にならず通過する | `DOC-BUILD-EMPTY` | 13 §1.2 の6、§4、§6 |
+| `DOC-BUILD-EMPTY-003` | 既存の管理マニフェストがあっても文書が 1 件以上あれば DOC-BUILD-EMPTY にならない | `DOC-BUILD-EMPTY` | 13 §1.2 の6、§6 |
+| `DOC-BUILD-STALE-001` | doc build --check で出力先に未生成ファイルがある場合は非変更で DOC-BUILD-STALE と終了コード 1 を返す | `DOC-BUILD-STALE` | 13 §1.2 の9、§6 |
+| `DOC-BUILD-STALE-002` | doc build --check で更新対象と削除対象の差分がある場合は非変更で各ファイルに DOC-BUILD-STALE を返す | `DOC-BUILD-STALE` | 13 §1.2 の9、§6 |
+| `DOC-BUILD-STALE-003` | --check を付けない doc build では出力先が空でも DOC-BUILD-STALE にならず生成して通過する | `DOC-BUILD-STALE` | 13 §1.2 の9、§6 |
+| `DOC-BUILD-STALE-004` | doc build --check でも未管理ファイル衝突があれば手順 8 の DOC-BUILD-CONFLICT で停止し DOC-BUILD-STALE にならない | `DOC-BUILD-STALE`、`DOC-BUILD-CONFLICT` | 13 §1.2 の8・9、§3、§6 |
+| `DOC-CONFIG-APPENDIX-MISSING-001` | appendices[].source が存在しないパスの場合は lint で DOC-CONFIG-APPENDIX-MISSING になる | `DOC-CONFIG-APPENDIX-MISSING` | 13 §2.1 |
+| `DOC-CONFIG-APPENDIX-MISSING-002` | appendices[].source がディレクトリまたはシンボリックリンクの場合は lint で DOC-CONFIG-APPENDIX-MISSING になる | `DOC-CONFIG-APPENDIX-MISSING` | 13 §2.1 |
+| `DOC-CONFIG-APPENDIX-MISSING-003` | appendices[].source が存在しないパスの場合は doc build で DOC-CONFIG-APPENDIX-MISSING となり書込みせず停止する | `DOC-CONFIG-APPENDIX-MISSING` | 13 §1.2 の5、§2.1、§6 |
+| `DOC-CONFIG-APPENDIX-MISSING-004` | appendices[].source がワークスペース内の既存通常ファイルの場合は DOC-CONFIG-APPENDIX-MISSING にならない | `DOC-CONFIG-APPENDIX-MISSING` | 13 §2.1 |
+| `DOC-CONFIG-REF-MISSING-001` | chapters[].docs に存在しない文書 ID がある場合は lint で DOC-CONFIG-REF-MISSING になる | `DOC-CONFIG-REF-MISSING` | 13 §2.1 |
+| `DOC-CONFIG-REF-MISSING-002` | chapters[].docs に存在しない文書 ID がある場合は doc build で DOC-CONFIG-REF-MISSING となり書込みせず停止する | `DOC-CONFIG-REF-MISSING` | 13 §1.2 の5、§2.1、§6 |
+| `DOC-CONFIG-REF-MISSING-003` | chapters[].docs のすべての文書 ID が bitz index に存在する場合は DOC-CONFIG-REF-MISSING にならない | `DOC-CONFIG-REF-MISSING` | 13 §2.1 |
+| `DOC-CONFIG-SCHEMA-001` | 章立てマニフェストが 64 KiB を超える場合は DOC-CONFIG-SCHEMA になる | `DOC-CONFIG-SCHEMA` | 13 §2 |
+| `DOC-CONFIG-SCHEMA-002` | 章立てマニフェストに BOM が付いている場合は DOC-CONFIG-SCHEMA になる | `DOC-CONFIG-SCHEMA` | 13 §2、01 §5 |
+| `DOC-CONFIG-SCHEMA-003` | 章立てマニフェストに YAML 禁止構文（アンカー・エイリアス）がある場合は DOC-CONFIG-SCHEMA になる | `DOC-CONFIG-SCHEMA` | 13 §2、01 §5 |
+| `DOC-CONFIG-SCHEMA-004` | outputDir の先頭要素が禁止プレフィックス（.spec や .git）の場合は DOC-CONFIG-SCHEMA になる | `DOC-CONFIG-SCHEMA` | 13 §2、doc-config.schema.json |
+| `DOC-CONFIG-SCHEMA-005` | outputDir が末尾スラッシュや .. を含む場合は DOC-CONFIG-SCHEMA になる | `DOC-CONFIG-SCHEMA` | 13 §2、doc-config.schema.json |
+| `DOC-CONFIG-SCHEMA-006` | chapters[].id に予約 ID unclassified を指定した場合は DOC-CONFIG-SCHEMA になる | `DOC-CONFIG-SCHEMA` | 13 §2、doc-config.schema.json |
+| `DOC-CONFIG-SCHEMA-007` | chapters[].id が重複している場合は DOC-CONFIG-SCHEMA になる | `DOC-CONFIG-SCHEMA` | 13 §2 |
+| `DOC-CONFIG-SCHEMA-008` | 異なる章の chapters[].docs に同じ文書 ID が重複している場合は DOC-CONFIG-SCHEMA になる | `DOC-CONFIG-SCHEMA` | 13 §2 |
+| `DOC-CONFIG-SCHEMA-009` | 章立てマニフェストがシンボリックリンクの場合は doc build で DOC-CONFIG-SCHEMA となり書込みせず停止する | `DOC-CONFIG-SCHEMA` | 13 §1.2 の5、§2、§6 |
+| `DOC-CONFIG-SCHEMA-010` | ちょうど 64 KiB で先頭要素が .spec でない outputDir を持つ妥当な章立てマニフェストは DOC-CONFIG-SCHEMA にならない | `DOC-CONFIG-SCHEMA` | 13 §2、doc-config.schema.json |
+| `DOC-CONFIG-SCHEMA-011` | 章立てマニフェストが存在しない場合は DOC-CONFIG-SCHEMA にならない | `DOC-CONFIG-SCHEMA` | 13 §2 |
+| `DOC-CONFIG-UNCLASSIFIED-001` | chapters ありで未分類の現行有効文書がある場合は lint で DOC-CONFIG-UNCLASSIFIED（info）になる | `DOC-CONFIG-UNCLASSIFIED` | 13 §2.1 |
+| `DOC-CONFIG-UNCLASSIFIED-002` | chapters ありで未分類の現行有効文書がある場合は doc build で info 診断を出しつつ book/unclassified.md を生成して通過する | `DOC-CONFIG-UNCLASSIFIED` | 13 §1.2、§2.1、§4、§4.1、§6 |
+| `DOC-CONFIG-UNCLASSIFIED-003` | chapters 未指定または空配列のときは現行有効文書があっても DOC-CONFIG-UNCLASSIFIED にならない | `DOC-CONFIG-UNCLASSIFIED` | 13 §2.1 |
+| `DOC-CONFIG-UNCLASSIFIED-004` | 現行有効文書がすべて分類済みであれば draft や superseded や TASK が章外でも DOC-CONFIG-UNCLASSIFIED にならない | `DOC-CONFIG-UNCLASSIFIED` | 13 §2.1、§4.1 |
+| `DOC-CORE-FAILED-001` | Core の check --full が失敗した場合は EXT-CORE-CHECK-FAILED で書込み・削除せず停止する | `EXT-CORE-CHECK-FAILED` | 13 §1.2 の3、§6 |
+| `DOC-CORE-UNAVAILABLE-001` | Core を起動できない場合は doc build が EXT-CORE-UNAVAILABLE（error、終了コード 3）で停止する | `EXT-CORE-UNAVAILABLE` | 13 §1.2 の2、§6 |
+| `DOC-MANIFEST-INVALID-001` | 既存の .bitz-doc-manifest.json が壊れた JSON の場合は書込み・削除せず DOC-MANIFEST-INVALID で停止する | `DOC-MANIFEST-INVALID` | 13 §1.2 の8、§3、§6 |
+| `DOC-MANIFEST-INVALID-002` | 既存の .bitz-doc-manifest.json がスキーマ違反の場合は書込み・削除せず DOC-MANIFEST-INVALID で停止する | `DOC-MANIFEST-INVALID` | 13 §1.2 の8、§3、§6 |
+| `DOC-MANIFEST-INVALID-003` | 既存の .bitz-doc-manifest.json がシンボリックリンクの場合は DOC-MANIFEST-INVALID で停止する | `DOC-MANIFEST-INVALID` | 13 §1.2 の8、§3、§6 |
+| `DOC-MANIFEST-INVALID-004` | 妥当な .bitz-doc-manifest.json がある場合の再生成は DOC-MANIFEST-INVALID にならない | `DOC-MANIFEST-INVALID` | 13 §3、§6 |
+| `DOC-MULTI-UNSUPPORTED-001` | 複合ワークスペースでは doc build が EXT-MULTI-UNSUPPORTED（error、終了コード 3）で停止する | `EXT-MULTI-UNSUPPORTED` | 13 §1.2 の1、01 §2、§6 |
 | `DOC-ORPHAN-001` | 関係もリンクも出入りしない値を使える note は DOC-ORPHAN で、画像、自分の添付、自分自身、スキームのリンク、切れたリンク、値を使えない note からの follows は数えない | `DOC-ORPHAN`、`LINK-BROKEN`、`NOTE-SCHEMA` | 02 §9.2、§9.1 |
 | `DOC-ORPHAN-002` | DOC-ORPHAN は info なので、それだけなら状態は passed、終了コードは0になる | `DOC-ORPHAN` | 02 §9.2、01 §6.1、§6.2 |
 | `DOC-ORPHAN-003` | 参照先のない関係、ADR の蒸留先、ADR の本文のリンク、note どうしのリンク、値を使えない note からのリンク、related、analyzes は出入りとして数える | `DOC-ORPHAN`、`EXT-RELATED-MISSING`、`NOTE-SCHEMA` | 02 §9.2 の表 |
 | `DOC-ORPHAN-004` | x-derived-from が noteIdArray に合わない ADR は蒸留先でないので、その ADR からの入りは数えず DOC-ORPHAN になる | `DOC-ORPHAN`、`ADR-DERIVED-FROM-INVALID` | 02 §9.2（自分の蒸留先である ADR）、§1、§10.1 |
 | `DOC-ORPHAN-005` | 値を使える MS と PLAN（H1 の不一致を含む）の related と、読めた MS と PLAN の本文のリンクは note への入りとして数え、値を使えない MS の related は数えない | `DOC-ORPHAN`、`MS-SCHEMA` | 02 §9.2（第3段で MS と PLAN を加えた）、06 §2（値を使える MS） |
+| `DOC-WORKSPACE-MISSING-001` | ワークスペースが見つからない場合は doc build が EXT-WORKSPACE-MISSING（error、終了コード 3）で停止する | `EXT-WORKSPACE-MISSING` | 13 §1.2 の1、01 §2、§6 |
 | `EXT-BASE-UNAVAILABLE-001` | 解決できない --base は EXT-BASE-UNAVAILABLE と EXT-CORE-CHECK-FAILED を返し、基準版を使う規則（遷移、ADR の承認の前の確認）を行わない | `EXT-BASE-UNAVAILABLE`、`EXT-CORE-CHECK-FAILED`、`NOTE-TRANSITION`、`ADR-ACCEPT-TAGS` | 01 §9（--base を解決できない場合）、§4.2 の2、03 §6 |
 | `EXT-BASE-UNAVAILABLE-002` | Git のリポジトリの外で --base を指定すると、EXT-BASE-UNAVAILABLE と EXT-CORE-CHECK-FAILED になる | `EXT-BASE-UNAVAILABLE`、`EXT-CORE-CHECK-FAILED` | 01 §9、03 §6 |
 | `EXT-BASE-UNAVAILABLE-003` | コミットのないリポジトリで --base HEAD を指定すると、EXT-BASE-UNAVAILABLE と EXT-CORE-CHECK-FAILED になる | `EXT-BASE-UNAVAILABLE`、`EXT-CORE-CHECK-FAILED` | 01 §9、03 §6 |
@@ -993,4 +1046,4 @@
 | `WORKSPACE-001` | --workspace の相対パスのワークスペースを検査し、パスはそのワークスペースのルートからの相対で返す | `NOTE-SECTIONS` | 01 §2 の1と2、結果のパス |
 | `WORKSPACE-002` | ワークスペースの下のディレクトリから起動しても、親の方向へ .spec/bitz.yaml を探し、パスはワークスペースのルートからの相対で返す | `NOTE-SECTIONS` | 01 §2 の1と2 |
 
-規範の節は、`01` が `01_共通契約.md`、`02` が `02_note.md`、`03` が `03_fixtureの形式.md`、`04` が `04_journal.md`、`05` が `05_spike.md`、`06` が `06_ms.md`、`07` が `07_plan.md`、`08` が `08_plan_status.md`、`09` が `09_write_commands.md`、`10` が `10_plan_pass.md`、`11` が `11_links.md` を指す。
+規範の節は、`01` が `01_共通契約.md`、`02` が `02_note.md`、`03` が `03_fixtureの形式.md`、`04` が `04_journal.md`、`05` が `05_spike.md`、`06` が `06_ms.md`、`07` が `07_plan.md`、`08` が `08_plan_status.md`、`09` が `09_write_commands.md`、`10` が `10_plan_pass.md`、`11` が `11_links.md`、`12` が `12_glossary.md`、`13` が `13_doc_build.md` を指す。

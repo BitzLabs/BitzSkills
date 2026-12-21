@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "DOC-CONFIG-SCHEMA-006",
+  "description": "chapters[].id に予約 ID unclassified を指定した場合は DOC-CONFIG-SCHEMA になる",
+  "covers": [
+    "DOC-CONFIG-SCHEMA"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "DOC-CORE-UNAVAILABLE-001",
+  "description": "Core を起動できない場合は doc build が EXT-CORE-UNAVAILABLE（error、終了コード 3）で停止する",
+  "covers": [
+    "EXT-CORE-UNAVAILABLE"
+  ],
+  "git": true,
+  "core": "unavailable",
+  "workspace": ".",
+  "args": [
+    "doc",
+    "build",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

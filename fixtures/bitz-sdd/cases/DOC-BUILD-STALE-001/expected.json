@@ -1,0 +1,61 @@
+{
+  "exitCode": 1,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.14.0",
+    "operation": "doc-build",
+    "status": "failed",
+    "checkOnly": true,
+    "outputDir": "docs",
+    "written": [
+      "README.md",
+      "book/unclassified.md",
+      "review-dashboard.md",
+      "roadmap.md",
+      "specs/REQ-001.md",
+      "traceability.md"
+    ],
+    "unchanged": [],
+    "deleted": [],
+    "diagnostics": [
+      {
+        "code": "DOC-BUILD-STALE",
+        "severity": "error",
+        "path": "docs/README.md",
+        "line": null
+      },
+      {
+        "code": "DOC-BUILD-STALE",
+        "severity": "error",
+        "path": "docs/book/unclassified.md",
+        "line": null
+      },
+      {
+        "code": "DOC-BUILD-STALE",
+        "severity": "error",
+        "path": "docs/review-dashboard.md",
+        "line": null
+      },
+      {
+        "code": "DOC-BUILD-STALE",
+        "severity": "error",
+        "path": "docs/roadmap.md",
+        "line": null
+      },
+      {
+        "code": "DOC-BUILD-STALE",
+        "severity": "error",
+        "path": "docs/specs/REQ-001.md",
+        "line": null
+      },
+      {
+        "code": "DOC-BUILD-STALE",
+        "severity": "error",
+        "path": "docs/traceability.md",
+        "line": null
+      }
+    ]
+  }
+}

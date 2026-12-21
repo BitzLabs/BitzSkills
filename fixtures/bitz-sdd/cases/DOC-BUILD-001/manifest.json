@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "1.0",
+  "id": "DOC-BUILD-001",
+  "description": "マニフェストなしの初回 doc build で 5 ビュー・specs・archive・book/unclassified.md・管理マニフェストを生成し手書き資料と共存する",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "doc",
+    "build",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

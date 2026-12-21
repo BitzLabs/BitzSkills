@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "DOC-CONFIG-SCHEMA-011",
+  "description": "章立てマニフェストが存在しない場合は DOC-CONFIG-SCHEMA にならない",
+  "covers": [
+    "DOC-CONFIG-SCHEMA"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

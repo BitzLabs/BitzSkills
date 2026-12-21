@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "DOC-CONFIG-REF-MISSING-002",
+  "description": "chapters[].docs に存在しない文書 ID がある場合は doc build で DOC-CONFIG-REF-MISSING となり書込みせず停止する",
+  "covers": [
+    "DOC-CONFIG-REF-MISSING"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "doc",
+    "build",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

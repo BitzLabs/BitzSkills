@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "DOC-BUILD-CONFLICT-004",
+  "description": "出力先ディレクトリ自体が通常ファイルの場合は DOC-BUILD-CONFLICT で停止する",
+  "covers": [
+    "DOC-BUILD-CONFLICT"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "doc",
+    "build",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

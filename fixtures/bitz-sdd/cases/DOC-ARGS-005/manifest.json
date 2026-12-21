@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "1.0",
+  "id": "DOC-ARGS-005",
+  "description": "doc build で --check を 2 回指定した場合は引数の誤り（終了コード 4）になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "doc",
+    "build",
+    "--check",
+    "--check"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

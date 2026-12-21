@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0",
+  "id": "DOC-CONFIG-SCHEMA-001",
+  "description": "章立てマニフェストが 64 KiB を超える場合は DOC-CONFIG-SCHEMA になる",
+  "covers": [
+    "DOC-CONFIG-SCHEMA"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "generate": [
+        {
+          "path": ".spec/extensions/bitz-doc.yaml",
+          "bytes": 65537
+        }
+      ]
+    }
+  ]
+}

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -27,6 +28,10 @@ class GlossaryTerm:
     defined_by: tuple[str, ...]
     forbid: tuple[str, ...]
     related: tuple[str, ...]
+    en: str | None = None
+    identifiers: tuple[str, ...] = ()
+    definition: str = ""
+    notes: str | None = None
 
 
 @dataclass(frozen=True)
@@ -36,6 +41,8 @@ class GlossaryFile:
     name: str
     path: str
     terms: tuple[GlossaryTerm, ...]
+    domain: str = ""
+    order: int | None = None
 
 
 @dataclass
@@ -96,9 +103,15 @@ def _load_glossary_file(schemas: Schemas, file: Path, path: str, size: int) -> t
                 defined_by=tuple(item.get("definedBy", ())),
                 forbid=tuple(item.get("forbid", ())),
                 related=tuple(item.get("related", ())),
+                en=item.get("en"),
+                identifiers=tuple(item.get("identifiers", ())),
+                definition=item["definition"],
+                notes=item.get("notes"),
             )
         )
-    return GlossaryFile(name=file.name, path=path, terms=tuple(terms)), None
+    raw_order = value.get("order")
+    order = int(raw_order) if isinstance(raw_order, str) else None
+    return GlossaryFile(name=file.name, path=path, terms=tuple(terms), domain=value["domain"], order=order), None
 
 
 def scan_glossary(root: Path, schemas: Schemas) -> GlossaryScan:
@@ -120,9 +133,11 @@ def scan_glossary(root: Path, schemas: Schemas) -> GlossaryScan:
     return scan
 
 
-def _superseded_ids(schemas: Schemas, documents: list[coreindex.IndexDocument]) -> set[str]:
-    """同種別の適用可能な別文書から supersedes で参照されている文書 ID の集合（12_glossary §4.2）。"""
-    active_by_prefix = schemas.glossary_defined_by_active_successor_status
+def superseded_ids(
+    active_by_prefix: dict[str, str],
+    documents: list[coreindex.IndexDocument],
+) -> set[str]:
+    """同種別の適用可能な別文書から supersedes で参照されている文書 ID の集合（12_glossary §4.2、13_doc_build §4.1）。"""
     superseded: set[str] = set()
     for document in documents:
         prefix = _prefix(document.id)
@@ -202,6 +217,7 @@ class GlossaryRules:
         notes_scan: NotesScan,
         plans_scan: PlansScan,
         core_documents: list[CoreDocument] | None,
+        get_index: Callable[[], coreindex.CoreIndex] | None = None,
     ):
         self.schemas = schemas
         self.root = root
@@ -210,6 +226,7 @@ class GlossaryRules:
         self.notes_scan = notes_scan
         self.plans_scan = plans_scan
         self.core_documents = core_documents
+        self._get_index = get_index
 
     def run(self) -> None:
         scan = scan_glossary(self.root, self.schemas)
@@ -222,13 +239,13 @@ class GlossaryRules:
         self._related(scan.files)
         superseded: set[str] = set()
         if self.core_documents is not None:
-            index = coreindex.read_index(self.schemas, self.argv, self.root)
+            index = self._get_index() if self._get_index is not None else coreindex.read_index(self.schemas, self.argv, self.root)
             if index.state == coreindex.UNAVAILABLE:
                 self.collector.add("EXT-CORE-INDEX-UNAVAILABLE", None, index.reason)
             elif index.state == coreindex.FAILED:
                 self.collector.add("EXT-CORE-INDEX-FAILED", None, index.reason)
             else:
-                superseded = _superseded_ids(self.schemas, index.documents)
+                superseded = superseded_ids(self.schemas.glossary_defined_by_active_successor_status, index.documents)
                 self._defined_by(scan.files, index.documents, superseded)
         self._forbid(scan.files, superseded)
 

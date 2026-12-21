@@ -1,7 +1,7 @@
 ---
 id: TASK-020
 title: "doc build / --check と章立てマニフェストの受入れ fixture を作る"
-status: open
+status: done
 relations: {"addresses": ["REQ-010:AC-01", "REQ-010:AC-02", "REQ-010:AC-03", "REQ-010:AC-04", "REQ-010:AC-05", "REQ-010:AC-06"], "requires": ["TASK-019"]}
 changes: ["fixtures/bitz-sdd/", "plugins/bitz-sdd/spec/", "plugins/bitz-sdd/schemas/", ".spec/extensions/bitz-sdd/TASK-020/", ".spec/extensions/bitz-quality/TASK-020/"]
 x-plan: PLAN-006

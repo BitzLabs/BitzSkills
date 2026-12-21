@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "DOC-CONFIG-REF-MISSING-003",
+  "description": "chapters[].docs のすべての文書 ID が bitz index に存在する場合は DOC-CONFIG-REF-MISSING にならない",
+  "covers": [
+    "DOC-CONFIG-REF-MISSING"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

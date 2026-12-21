@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "1.0",
+  "id": "DOC-BUILD-STALE-004",
+  "description": "doc build --check でも未管理ファイル衝突があれば手順 8 の DOC-BUILD-CONFLICT で停止し DOC-BUILD-STALE にならない",
+  "covers": [
+    "DOC-BUILD-STALE",
+    "DOC-BUILD-CONFLICT"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "doc",
+    "build",
+    "--check",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

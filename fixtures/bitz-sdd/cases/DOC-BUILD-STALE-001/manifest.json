@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "id": "DOC-BUILD-STALE-001",
+  "description": "doc build --check で出力先に未生成ファイルがある場合は非変更で DOC-BUILD-STALE と終了コード 1 を返す",
+  "covers": [
+    "DOC-BUILD-STALE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "doc",
+    "build",
+    "--check",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

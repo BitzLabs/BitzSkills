@@ -20,7 +20,7 @@ UNAVAILABLE = "unavailable"  # EXT-CORE-INDEX-UNAVAILABLE（状態 error）
 
 @dataclass(frozen=True)
 class IndexDocument:
-    """索引の Core の文書のうち、拡張が使う項目（§2.1 の3）。"""
+    """索引の Core の文書のうち、拡張が使う項目（§2.1 の3、13_doc_build §1.2 の4）。"""
 
     id: str
     path: str
@@ -28,6 +28,10 @@ class IndexDocument:
     status: str
     extensions: dict[str, Any]
     relations: tuple[tuple[str, str], ...]  # 同じワークスペースの関係の（type、target）。並びは索引のとおり
+    statements: tuple[dict[str, Any], ...] = ()
+    implements: tuple[str, ...] = ()
+    tests: tuple[dict[str, Any], ...] = ()
+    changes: tuple[str, ...] = ()
 
 
 @dataclass
@@ -35,14 +39,15 @@ class CoreIndex:
     state: str
     reason: str = ""  # 診断の文に使う理由
     documents: list[IndexDocument] = field(default_factory=list)
+    workspace_id: str = ""
 
 
 def _strings(item: dict[str, Any], keys: tuple[str, ...]) -> bool:
     return all(isinstance(item.get(key), str) for key in keys)
 
 
-def _document(schemas: Schemas, item: Any, workspace_id: str) -> IndexDocument | None:
-    """要素の形（§2.1 の3）に合えば、拡張が使う項目を返す。合わなければ None。"""
+def _document(schemas: Schemas, item: Any, workspace_id: str, *, detailed: bool = False) -> IndexDocument | None:
+    """要素の形（§2.1 の3、13_doc_build §1.2 の4）に合えば、拡張が使う項目を返す。合わなければ None。"""
     if not isinstance(item, dict) or not _strings(item, ("id", "path", "title", "status")):
         return None
     if not schemas.core_id_re.fullmatch(item["id"]):
@@ -56,10 +61,42 @@ def _document(schemas: Schemas, item: Any, workspace_id: str) -> IndexDocument |
             return None
         if relation["workspaceId"] == workspace_id:  # 別のワークスペースへの参照は使わない（§2.1 の4）
             used.append((relation["type"], relation["target"]))
-    return IndexDocument(item["id"], item["path"], item["title"], item["status"], extensions, tuple(used))
+    if not detailed:
+        return IndexDocument(item["id"], item["path"], item["title"], item["status"], extensions, tuple(used))
+    statements = item.get("statements")
+    implements = item.get("implements")
+    tests = item.get("tests")
+    changes = item.get("changes")
+    if (
+        not isinstance(statements, list)
+        or not isinstance(implements, list)
+        or not isinstance(tests, list)
+        or not isinstance(changes, list)
+    ):
+        return None
+    if not all(isinstance(s, dict) for s in statements):
+        return None
+    if not all(isinstance(p, str) for p in implements):
+        return None
+    if not all(isinstance(t, dict) for t in tests):
+        return None
+    if not all(isinstance(c, str) for c in changes):
+        return None
+    return IndexDocument(
+        item["id"],
+        item["path"],
+        item["title"],
+        item["status"],
+        extensions,
+        tuple(used),
+        tuple(statements),
+        tuple(implements),
+        tuple(tests),
+        tuple(changes),
+    )
 
 
-def read_index(schemas: Schemas, argv: list[str], root: Path) -> CoreIndex:
+def read_index(schemas: Schemas, argv: list[str], root: Path, *, detailed: bool = False) -> CoreIndex:
     """`index` を、ワークスペースのルートを作業ディレクトリとして起動し、§2.1 の順に確かめる。終了コードは見ない。"""
     output = run_core(argv + [schemas.core_index_operation, "--format", "json"], root)
     if output is None:
@@ -93,8 +130,8 @@ def read_index(schemas: Schemas, argv: list[str], root: Path) -> CoreIndex:
         return CoreIndex(UNAVAILABLE, "Core の index の workspaces の要素の形が誤っている")
     found: list[IndexDocument] = []
     for item in documents:
-        document = _document(schemas, item, workspace["id"])
+        document = _document(schemas, item, workspace["id"], detailed=detailed)
         if document is None:
             return CoreIndex(UNAVAILABLE, "Core の index の documents の要素の形が誤っている")
         found.append(document)
-    return CoreIndex(AVAILABLE, documents=found)
+    return CoreIndex(AVAILABLE, documents=found, workspace_id=workspace["id"])

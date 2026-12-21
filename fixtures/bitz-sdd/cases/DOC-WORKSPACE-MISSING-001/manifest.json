@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "DOC-WORKSPACE-MISSING-001",
+  "description": "ワークスペースが見つからない場合は doc build が EXT-WORKSPACE-MISSING（error、終了コード 3）で停止する",
+  "covers": [
+    "EXT-WORKSPACE-MISSING"
+  ],
+  "git": false,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "doc",
+    "build",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

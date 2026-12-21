@@ -1,0 +1,61 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.14.0",
+    "operation": "doc-build",
+    "status": "passed",
+    "checkOnly": false,
+    "outputDir": "docs",
+    "written": [
+      "README.md",
+      "review-dashboard.md",
+      "roadmap.md",
+      "specs/REQ-001.md",
+      "traceability.md"
+    ],
+    "unchanged": [],
+    "deleted": [
+      "book/old-chap.md",
+      "specs/REQ-099.md"
+    ],
+    "diagnostics": []
+  },
+  "files": [
+    {
+      "path": "docs/.bitz-doc-manifest.json",
+      "change": "modified",
+      "text": "{\n  \"schemaVersion\": \"1.0\",\n  \"generator\": \"bitz-sdd\",\n  \"files\": [\n    \"README.md\",\n    \"review-dashboard.md\",\n    \"roadmap.md\",\n    \"specs/REQ-001.md\",\n    \"traceability.md\"\n  ]\n}\n"
+    },
+    {
+      "path": "docs/README.md",
+      "change": "modified"
+    },
+    {
+      "path": "docs/book/old-chap.md",
+      "change": "deleted"
+    },
+    {
+      "path": "docs/review-dashboard.md",
+      "change": "modified"
+    },
+    {
+      "path": "docs/roadmap.md",
+      "change": "modified"
+    },
+    {
+      "path": "docs/specs/REQ-001.md",
+      "change": "modified"
+    },
+    {
+      "path": "docs/specs/REQ-099.md",
+      "change": "deleted"
+    },
+    {
+      "path": "docs/traceability.md",
+      "change": "modified"
+    }
+  ]
+}

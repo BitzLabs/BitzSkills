@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "1.0",
+  "id": "DOC-BUILD-003",
+  "description": "再生成で不要になった古い生成物と空の生成サブディレクトリを削除し既存の手書きファイルを無傷で残す",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "doc",
+    "build",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

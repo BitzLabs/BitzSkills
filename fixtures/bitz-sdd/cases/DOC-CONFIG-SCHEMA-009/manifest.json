@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0",
+  "id": "DOC-CONFIG-SCHEMA-009",
+  "description": "章立てマニフェストがシンボリックリンクの場合は doc build で DOC-CONFIG-SCHEMA となり書込みせず停止する",
+  "covers": [
+    "DOC-CONFIG-SCHEMA"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "doc",
+    "build",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "symlinks": [
+        {
+          "path": ".spec/extensions/bitz-doc.yaml",
+          "target": "../../real-config.yaml"
+        }
+      ]
+    }
+  ]
+}
