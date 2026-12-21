@@ -1,7 +1,7 @@
 ---
 id: TASK-024
 title: "複合ワークスペースの doc build / --check を実装し、単体試験と fixture を通す"
-status: open
+status: done
 relations: {"addresses": ["REQ-011:AC-01", "REQ-011:AC-02", "REQ-011:AC-03", "REQ-011:AC-04", "REQ-011:AC-05", "REQ-011:AC-06", "REQ-011:AC-07"], "requires": ["TASK-023"]}
 changes: ["plugins/bitz-sdd/src/", "plugins/bitz-sdd/spec/", "plugins/bitz-sdd/schemas/", "plugins/bitz-sdd/pyproject.toml", "plugins/bitz-sdd/plugin.json", "plugins/bitz-sdd/core-compatibility.json", "plugins/bitz-sdd/uv.lock", "plugins/bitz-sdd/README.md", "tests/bitz-sdd/", ".spec/requirements/REQ-011.md", ".spec/extensions/bitz-sdd/TASK-024/", ".spec/extensions/bitz-quality/TASK-024/"]
 x-plan: PLAN-007
