@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0",
+  "id": "DOC-MULTI-STALE-002",
+  "description": "複合ワークスペースで doc build --check 実行時に未管理ファイル衝突があれば手順 7 の DOC-BUILD-CONFLICT で停止し DOC-BUILD-STALE にならない",
+  "covers": [
+    "DOC-BUILD-STALE",
+    "DOC-BUILD-CONFLICT"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "doc",
+    "build",
+    "--check",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

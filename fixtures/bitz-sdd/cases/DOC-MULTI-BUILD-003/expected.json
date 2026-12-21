@@ -1,0 +1,111 @@
+{
+  "exitCode": 0,
+  "stdout": "text",
+  "files": [
+    {
+      "path": "docs/.bitz-doc-manifest.json",
+      "change": "created",
+      "text": "{\n  \"schemaVersion\": \"1.0\",\n  \"generator\": \"bitz-sdd\",\n  \"files\": [\n    \"README.md\",\n    \"api/README.md\",\n    \"api/book/unclassified.md\",\n    \"api/review-dashboard.md\",\n    \"api/roadmap.md\",\n    \"api/specs/REQ-001.md\",\n    \"api/traceability.md\",\n    \"platform/README.md\",\n    \"platform/book/ch-platform.md\",\n    \"platform/review-dashboard.md\",\n    \"platform/roadmap.md\",\n    \"platform/specs/ADR-001.md\",\n    \"platform/specs/MS-001.md\",\n    \"platform/specs/NOTE-001.md\",\n    \"platform/specs/PLAN-001.md\",\n    \"platform/specs/REQ-001.md\",\n    \"platform/specs/TASK-001.md\",\n    \"platform/traceability.md\",\n    \"web/README.md\",\n    \"web/book/ch-ui.md\",\n    \"web/review-dashboard.md\",\n    \"web/roadmap.md\",\n    \"web/specs/TASK-001.md\",\n    \"web/specs/TECH-001.md\",\n    \"web/traceability.md\"\n  ]\n}\n"
+    },
+    {
+      "path": "docs/README.md",
+      "change": "created"
+    },
+    {
+      "path": "docs/api/README.md",
+      "change": "created"
+    },
+    {
+      "path": "docs/api/book/unclassified.md",
+      "change": "created"
+    },
+    {
+      "path": "docs/api/review-dashboard.md",
+      "change": "created"
+    },
+    {
+      "path": "docs/api/roadmap.md",
+      "change": "created"
+    },
+    {
+      "path": "docs/api/specs/REQ-001.md",
+      "change": "created"
+    },
+    {
+      "path": "docs/api/traceability.md",
+      "change": "created"
+    },
+    {
+      "path": "docs/platform/README.md",
+      "change": "created"
+    },
+    {
+      "path": "docs/platform/book/ch-platform.md",
+      "change": "created"
+    },
+    {
+      "path": "docs/platform/review-dashboard.md",
+      "change": "created"
+    },
+    {
+      "path": "docs/platform/roadmap.md",
+      "change": "created"
+    },
+    {
+      "path": "docs/platform/specs/ADR-001.md",
+      "change": "created"
+    },
+    {
+      "path": "docs/platform/specs/MS-001.md",
+      "change": "created"
+    },
+    {
+      "path": "docs/platform/specs/NOTE-001.md",
+      "change": "created"
+    },
+    {
+      "path": "docs/platform/specs/PLAN-001.md",
+      "change": "created"
+    },
+    {
+      "path": "docs/platform/specs/REQ-001.md",
+      "change": "created"
+    },
+    {
+      "path": "docs/platform/specs/TASK-001.md",
+      "change": "created"
+    },
+    {
+      "path": "docs/platform/traceability.md",
+      "change": "created"
+    },
+    {
+      "path": "docs/web/README.md",
+      "change": "created"
+    },
+    {
+      "path": "docs/web/book/ch-ui.md",
+      "change": "created"
+    },
+    {
+      "path": "docs/web/review-dashboard.md",
+      "change": "created"
+    },
+    {
+      "path": "docs/web/roadmap.md",
+      "change": "created"
+    },
+    {
+      "path": "docs/web/specs/TASK-001.md",
+      "change": "created"
+    },
+    {
+      "path": "docs/web/specs/TECH-001.md",
+      "change": "created"
+    },
+    {
+      "path": "docs/web/traceability.md",
+      "change": "created"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "id": "DOC-MULTI-COEXIST-001",
+  "description": "複合ワークスペースの再生成で既存の手書きファイルを無傷で残しつつ古い生成物と空サブディレクトリを削除し DOC-BUILD-CONFLICT にならない",
+  "covers": [
+    "DOC-BUILD-CONFLICT"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "doc",
+    "build",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

@@ -532,7 +532,7 @@ class DocBuildAcceptanceCriteria(DocBuildCase):
         self.assertIn(("DOC-CONFIG-SCHEMA", ".spec/extensions/bitz-doc.yaml", None), codes(l_res2))
 
     def test_ac05_core_failures_input_changed_and_index_unavailable(self) -> None:
-        """AC-05 + TASK-020引き継ぎ#4: check 失敗、複合ワークスペース、EXT-CORE-INDEX-UNAVAILABLE、EXT-INPUT-CHANGED。"""
+        """AC-05 + TASK-020引き継ぎ#4: 単一ワークスペースの check 失敗、EXT-CORE-INDEX-UNAVAILABLE、EXT-CORE-INDEX-FAILED、EXT-INPUT-CHANGED。"""
         req_path = ".spec/requirements/REQ-001.md"
         self.ws.write(req_path, core_file("REQ-001", status="approved"))
         before = snapshot(self.ws.root)
@@ -581,13 +581,18 @@ class DocBuildAcceptanceCriteria(DocBuildCase):
         self.assertEqual(codes(res), [("EXT-INPUT-CHANGED", req_path, None)])
         self.assertEqual(snapshot(self.ws.root), before_changed)
 
-        # 5. 複合ワークスペース（EXT-MULTI-UNSUPPORTED）
-        self.ws.write(".spec/bitz.yaml", 'schemaVersion: "1.0"\nmultiWorkspace:\n  members: []\n')
-        code, out, _ = self.run_doc_build(core_stale_index)
-        self.assertEqual(code, 3)
+        # 5. EXT-CORE-INDEX-FAILED（index の status が failed）
+        core_index_failed = self.build_core(
+            [detailed_entry("REQ-001", req_path)],
+            index_overrides={"status": "failed", "documents": None, "documentCount": None},
+        )
+        code, out, _ = self.run_doc_build(core_index_failed)
+        self.assertEqual(code, 1)
         res = json.loads(out)
-        self.assertEqual(res["status"], "error")
-        self.assertEqual(codes(res), [("EXT-MULTI-UNSUPPORTED", ".spec/bitz.yaml", None)])
+        self.assertEqual(res["status"], "failed")
+        self.assertIsNone(res["outputDir"])
+        self.assertEqual(codes(res), [("EXT-CORE-INDEX-FAILED", None, None)])
+        self.assertEqual(snapshot(self.ws.root), before_changed)
 
     def test_ac06_determinism_across_pythonhashseed(self) -> None:
         """AC-06 + TASK-020引き継ぎ#2: PYTHONHASHSEED=1 と 42 で全 GFM・マニフェスト・結果 JSON が完全一致する。"""

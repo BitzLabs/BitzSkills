@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "doc-build-result.schema.json",
-  "$comment": "bitz-sdd doc build --format json の結果（spec/13_doc_build.md §6）",
+  "$comment": "bitz-sdd doc build --format json の結果（spec/13_doc_build.md §6・§7.6）",
   "type": "object",
   "additionalProperties": false,
   "required": [

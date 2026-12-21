@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "id": "DOC-MULTI-EMPTY-002",
+  "description": "複合ワークスペースでメンバーが文書 0 件でもルートに 1 件文書があれば既存管理マニフェストがあっても DOC-BUILD-EMPTY にならず生成する",
+  "covers": [
+    "DOC-BUILD-EMPTY"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "doc",
+    "build",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

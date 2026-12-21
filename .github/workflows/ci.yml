@@ -59,8 +59,8 @@ jobs:
       - name: quality fixture の静的監査
         run: uv run fixtures/quality/validate_fixtures.py
 
-  unit:
-    name: Coreの単体試験
+  core-unit:
+    name: Coreの単体試験と拡張機能の適合試験
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -69,8 +69,6 @@ jobs:
         with:
           version: "0.11.28"
           python-version: "3.12"
-      - name: run_test_files.py
-        run: uv run --project plugins/bitz-core python tests/bitz-core/run_test_files.py tests/bitz-core/test_*.py
       # unit の層は UnitRunner で実行する（REQ-007 AC-12）。試験の中の`os._exit(0)`などで報告なしに終了コード0に
       # なる場合に備え、標準出力の最後の行が`OK`で始まることも確かめる。警告は標準エラー出力なので、この確認に入らない。
       - name: unit の層の単体試験（UnitRunner）
@@ -83,6 +81,8 @@ jobs:
             OK*) ;;
             *) echo "::error::UnitRunner の標準出力の最後の行が OK で始まりません: ${last}"; exit 1 ;;
           esac
+      - name: run_test_files.py
+        run: uv run --project plugins/bitz-core python tests/bitz-core/run_test_files.py tests/bitz-core/test_*.py
       # UnitRunner 自身の試験と、CI・Gate C・.spec/bitz.yaml の配線の試験。子のプロセスを起動するので UnitRunner では実行しない。
       - name: UnitRunner と配線の試験
         run: uv run --project plugins/bitz-core python tests/bitz-core/run_test_files.py tests/tools/test_*.py
@@ -92,11 +92,34 @@ jobs:
         run: uv run fixtures/core/verify_aux/runner.py --bitz "$GITHUB_WORKSPACE/plugins/bitz-core/.venv/bin/bitz"
       - name: Core 1.1 の拡張用ディレクトリと文書索引の適合試験
         run: uv run fixtures/core/index/runner.py --bitz "$GITHUB_WORKSPACE/plugins/bitz-core/.venv/bin/bitz"
+
+  fixture-unit:
+    name: 適合・監査基盤の単体試験
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7  # v10.2.0
+        with:
+          version: "0.11.28"
+          python-version: "3.12"
       - name: 適合・監査基盤の単体試験
         run: uv run fixtures/run_fixture_tests.py
 
-  bitz-sdd:
-    name: bitz-sddの単体試験と受入れのfixture
+  unit:
+    name: Coreの単体試験
+    needs: [core-unit, fixture-unit]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: 全ジョブの成功を確認
+        run: |
+          test "${{ needs.core-unit.result }}" = success
+          test "${{ needs.fixture-unit.result }}" = success
+
+  sdd-unit:
+    name: bitz-sddの単体試験とfixtureの監査
     # SDDの拡張のCLI（ADR-091）。PRとmainへのpushで実行する。
     if: github.event_name == 'pull_request' || github.event_name == 'push'
     runs-on: ubuntu-24.04
@@ -107,9 +130,7 @@ jobs:
         with:
           version: "0.11.28"
           python-version: "3.12"
-      - name: bitz-sddの単体試験
-        run: uv run --project plugins/bitz-sdd python -m unittest discover -s tests/bitz-sdd -p 'test_*.py'
-      # unit の層は UnitRunner で実行する（REQ-007 AC-12）。最後の行の確認は、ジョブ`unit`の同じ手順と同じ。
+      # unit の層は UnitRunner で実行する（REQ-007 AC-12）。最後の行の確認は、ジョブ`core-unit`の同じ手順と同じ。
       - name: bitz-sdd の unit の層の単体試験（UnitRunner）
         run: |
           set -euo pipefail
@@ -122,10 +143,49 @@ jobs:
           esac
       - name: validate_fixtures.py
         run: uv run fixtures/bitz-sdd/validate_fixtures.py
+      - name: bitz-sddの単体試験
+        run: uv run --project plugins/bitz-sdd python -m unittest discover -s tests/bitz-sdd -p 'test_*.py'
+
+  sdd-acceptance:
+    name: bitz-sddの受入れ試験（通常）
+    if: github.event_name == 'pull_request' || github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7  # v10.2.0
+        with:
+          version: "0.11.28"
+          python-version: "3.12"
       - name: run_fixtures.py
         run: uv run fixtures/bitz-sdd/run_fixtures.py --jobs 4
+
+  sdd-acceptance-seed:
+    name: bitz-sddの受入れ試験（PYTHONHASHSEED=12345）
+    if: github.event_name == 'pull_request' || github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7  # v10.2.0
+        with:
+          version: "0.11.28"
+          python-version: "3.12"
       - name: run_fixtures.py（PYTHONHASHSEEDを変える）
         run: uv run fixtures/bitz-sdd/run_fixtures.py --jobs 4 --hash-seed 12345
+
+  bitz-sdd:
+    name: bitz-sddの単体試験と受入れのfixture
+    needs: [sdd-unit, sdd-acceptance, sdd-acceptance-seed]
+    if: always() && (github.event_name == 'pull_request' || github.event_name == 'push')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: 全ジョブの成功を確認
+        run: |
+          test "${{ needs.sdd-unit.result }}" = success
+          test "${{ needs.sdd-acceptance.result }}" = success
+          test "${{ needs.sdd-acceptance-seed.result }}" = success
 
   plan:
     name: 適合試験の分割計画

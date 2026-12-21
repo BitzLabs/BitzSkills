@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "id": "DOC-MULTI-UNCLASSIFIED-001",
+  "description": "ルートとメンバーの両方に未分類の現行有効文書がある場合はそれぞれの multiRoot 相対パスに DOC-CONFIG-UNCLASSIFIED（info）を返しつつ生成して通過する",
+  "covers": [
+    "DOC-CONFIG-UNCLASSIFIED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "doc",
+    "build",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

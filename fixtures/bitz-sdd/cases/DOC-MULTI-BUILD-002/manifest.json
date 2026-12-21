@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "DOC-MULTI-BUILD-002",
+  "description": "複合ワークスペースのメンバー配下サブディレクトリから doc build を実行してもルート実行と同一の docs/ 配下・マニフェスト・結果 JSON になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": "apps/web/src",
+  "args": [
+    "doc",
+    "build",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

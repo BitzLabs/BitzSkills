@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "doc-manifest.schema.json",
-  "$comment": "生成管理マニフェスト（<outputDir>/.bitz-doc-manifest.json、spec/13_doc_build.md §3）",
+  "$comment": "生成管理マニフェスト（<outputDir>/.bitz-doc-manifest.json、spec/13_doc_build.md §3・§7.2）",
   "type": "object",
   "additionalProperties": false,
   "required": [

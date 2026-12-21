@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "id": "DOC-MULTI-CONFLICT-004",
+  "description": "複合ワークスペースで未管理ファイル衝突と先頭生成マーカー欠落がある場合は一切書込み・削除せず DOC-BUILD-CONFLICT で停止する",
+  "covers": [
+    "DOC-BUILD-CONFLICT"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "doc",
+    "build",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

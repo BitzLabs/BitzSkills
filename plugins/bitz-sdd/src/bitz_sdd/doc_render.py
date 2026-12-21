@@ -1,4 +1,4 @@
-"""Doc IR の構築と GFM レンダリング（spec/13_doc_build.md §4〜§5）。"""
+"""Doc IR の構築と GFM レンダリング（spec/13_doc_build.md §4〜§5・§7.3〜§7.5）。"""
 
 from __future__ import annotations
 
@@ -8,9 +8,9 @@ import unicodedata
 from dataclasses import dataclass, field
 from typing import Any
 
-from bitz_sdd.connections import core_relations, id_prefix, kind_of, target_id
+from bitz_sdd.connections import DECISION_PREFIX, TASK_PREFIX, core_relations, id_prefix, kind_of, target_id
 from bitz_sdd.coreindex import IndexDocument
-from bitz_sdd.doc_config import DocConfig
+from bitz_sdd.doc_config import DocConfig, superseded_qualified_ids
 from bitz_sdd.doclinks import REPLACEMENT, node_name
 from bitz_sdd.glossary_rules import GlossaryFile, GlossaryTerm, superseded_ids
 from bitz_sdd.msplan_rules import exit_references
@@ -25,6 +25,7 @@ _TABLE_RE = re.compile(r"^\s*\|")
 _OPEN_TAG = "OPEN"
 _REFINES = "refines"
 _ADDRESSES = "addresses"
+_COVERS_LABEL = "covers"
 _MUST_MODALITY = "MUST"
 _KIND_ORDER = ("REQ", "TECH", "ADR", "TASK", "NOTE", "MS", "PLAN")
 
@@ -51,11 +52,13 @@ class DocItem:
     implements: tuple[str, ...] = ()
     tests: tuple[dict[str, Any], ...] = ()
     changes: tuple[str, ...] = ()
+    workspace_id: str = ""
+    qualified_relations: tuple[tuple[str, str, str], ...] = ()
 
 
 @dataclass
 class DocIR:
-    """ワークスペース全体の Doc IR。"""
+    """1ワークスペース分の Doc IR（単一・複合共通）。"""
 
     schemas: Schemas
     config: DocConfig
@@ -67,6 +70,38 @@ class DocIR:
     tests_by_statement: dict[str, list[str]] = field(default_factory=dict)
     refines_by_target: dict[str, list[str]] = field(default_factory=dict)
     addresses_by_target: dict[str, list[str]] = field(default_factory=dict)
+    is_multi: bool = False
+    workspace_path: str = "."
+    root_output_dir: str = ""
+    global_by_key: dict[tuple[str, str], DocItem] = field(default_factory=dict)
+    qualified_incoming: dict[tuple[str, str], list[tuple[str, str, str, str]]] = field(default_factory=dict)
+    qualified_tests_by_statement: dict[tuple[str, str], list[str]] = field(default_factory=dict)
+    qualified_refines_by_target: dict[tuple[str, str], list[tuple[str, str]]] = field(default_factory=dict)
+    qualified_addresses_by_target: dict[tuple[str, str], list[tuple[str, str]]] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
+class WorkspaceDocInput:
+    """複合ワークスペースの1ワークスペース分の読込み済み入力。"""
+
+    workspace_id: str
+    workspace_path: str
+    config: DocConfig
+    core_entries: list[tuple[IndexDocument, Body, dict[str, Any]]]
+    notes: list[NoteFile]
+    plans: list[PlanDocument]
+    glossary_files: list[GlossaryFile]
+
+
+@dataclass
+class MultiDocIR:
+    """複合ワークスペース全体の Doc IR（13_doc_build §7.3〜§7.5）。"""
+
+    schemas: Schemas
+    root_output_dir: str
+    root_config: DocConfig
+    workspaces: list[DocIR]
+    cross_edges: list[tuple[str, str, str]]
 
 
 def escape_cell(text: str) -> str:
@@ -178,29 +213,55 @@ def _unique_pairs(pairs: list[tuple[str, str]]) -> tuple[tuple[str, str], ...]:
     return tuple(result)
 
 
-def build_doc_ir(
+def _unique_triples(triples: list[tuple[str, str, str]]) -> tuple[tuple[str, str, str], ...]:
+    seen: set[tuple[str, str, str]] = set()
+    result: list[tuple[str, str, str]] = []
+    for triple in triples:
+        if triple not in seen:
+            seen.add(triple)
+            result.append(triple)
+    return tuple(result)
+
+
+def _qualified_core_relations(schemas: Schemas, item: IndexDocument, workspace_id: str) -> tuple[tuple[str, str, str], ...]:
+    """Core 文書の関係（別ワークスペース参照を含む Core 5 語彙、ADR の x-derived-from、TASK の x-plan）。"""
+    source_rels = item.all_relations if item.all_relations else tuple((k, workspace_id, v) for k, v in item.relations)
+    triples: list[tuple[str, str, str]] = [
+        (kind, target_ws, value) for kind, target_ws, value in source_rels if kind in schemas.core_relations
+    ]
+    prefix = id_prefix(item.id)
+    if prefix == DECISION_PREFIX and schemas.derived_from_relation in item.extensions:
+        value = item.extensions[schemas.derived_from_relation]
+        if not any(True for _ in schemas.note_id_array_validator.iter_errors(value)):
+            triples += [(schemas.derived_from_relation, workspace_id, element) for element in value]
+    if prefix == TASK_PREFIX and schemas.plan_relation in item.extensions:
+        value = item.extensions[schemas.plan_relation]
+        if not any(True for _ in schemas.x_plan_validator.iter_errors(value)):
+            triples.append((schemas.plan_relation, workspace_id, value))
+    return _unique_triples(triples)
+
+
+def _build_workspace_items(
     schemas: Schemas,
-    config: DocConfig,
     workspace_id: str,
     core_entries: list[tuple[IndexDocument, Body, dict[str, Any]]],
     notes: list[NoteFile],
     plans: list[PlanDocument],
-    glossary_files: list[GlossaryFile],
-) -> DocIR:
-    """読み込んだ文書群から決定論的な Doc IR を構築する。"""
-    index_docs = [entry[0] for entry in core_entries]
-    superseded = superseded_ids(schemas.doc_active_book_statuses, index_docs)
+    superseded_keys: set[tuple[str, str]],
+    output_prefix: str,
+) -> list[DocItem]:
+    """1ワークスペース分の DocItem 一覧を構築する。"""
     archive_statuses = set(schemas.doc_archive_statuses)
-
     items: list[DocItem] = []
 
     for index_doc, body, frontmatter in core_entries:
         prefix = id_prefix(index_doc.id)
-        is_superseded = index_doc.id in superseded
+        is_superseded = (workspace_id, index_doc.id) in superseded_keys
         is_archived = index_doc.status in archive_statuses or is_superseded
         is_active_book = schemas.doc_active_book_statuses.get(prefix) == index_doc.status and not is_superseded
-        output_rel = f"archive/{index_doc.id}.md" if is_archived else f"specs/{index_doc.id}.md"
+        output_rel = f"{output_prefix}archive/{index_doc.id}.md" if is_archived else f"{output_prefix}specs/{index_doc.id}.md"
         relations = tuple(core_relations(schemas, index_doc))
+        qualified_relations = _qualified_core_relations(schemas, index_doc, workspace_id)
         summary = extract_summary(schemas, frontmatter, body)
         items.append(
             DocItem(
@@ -222,6 +283,8 @@ def build_doc_ir(
                 implements=index_doc.implements,
                 tests=index_doc.tests,
                 changes=index_doc.changes,
+                workspace_id=workspace_id,
+                qualified_relations=qualified_relations,
             )
         )
 
@@ -233,8 +296,9 @@ def build_doc_ir(
         body = note.document.body(schemas)
         prefix = id_prefix(note.id)
         is_archived = status in archive_statuses
-        output_rel = f"archive/{note.id}.md" if is_archived else f"specs/{note.id}.md"
+        output_rel = f"{output_prefix}archive/{note.id}.md" if is_archived else f"{output_prefix}specs/{note.id}.md"
         relations = _unique_pairs([(name, value) for name in schemas.note_relations for value in note.relation(name)])
+        qualified_relations = tuple((name, workspace_id, value) for name, value in relations)
         items.append(
             DocItem(
                 id=note.id,
@@ -251,6 +315,8 @@ def build_doc_ir(
                 superseded=False,
                 active_book=False,
                 output_rel=output_rel,
+                workspace_id=workspace_id,
+                qualified_relations=qualified_relations,
             )
         )
 
@@ -262,11 +328,13 @@ def build_doc_ir(
         body = plan_doc.body(schemas)
         prefix = id_prefix(plan_doc.id)
         is_archived = status in archive_statuses
-        output_rel = f"archive/{plan_doc.id}.md" if is_archived else f"specs/{plan_doc.id}.md"
+        output_rel = f"{output_prefix}archive/{plan_doc.id}.md" if is_archived else f"{output_prefix}specs/{plan_doc.id}.md"
         names = schemas.milestone_relations if plan_doc.kind == MS else schemas.plan_relations
         pairs = [(name, value) for name in names for value in plan_doc.relation(name)]
         if plan_doc.kind == PLAN:
             pairs += [(schemas.exit_relation, value) for value in exit_references(plan_doc)]
+        unique_pairs = _unique_pairs(pairs)
+        qualified_relations = tuple((name, workspace_id, value) for name, value in unique_pairs)
         items.append(
             DocItem(
                 id=plan_doc.id,
@@ -278,39 +346,54 @@ def build_doc_ir(
                 summary=extract_summary(schemas, plan_doc.frontmatter, body),
                 body=body,
                 frontmatter=plan_doc.frontmatter,
-                relations=_unique_pairs(pairs),
+                relations=unique_pairs,
                 archived=is_archived,
                 superseded=False,
                 active_book=False,
                 output_rel=output_rel,
+                workspace_id=workspace_id,
+                qualified_relations=qualified_relations,
             )
         )
 
     items.sort(key=lambda item: (item.id, item.path))
-    by_id: dict[str, DocItem] = {}
-    for item in items:
-        by_id.setdefault(item.id, item)
+    return items
 
-    # 逆引きインデックス構築
-    incoming: dict[str, set[tuple[str, str, str]]] = {}
-    refines: dict[str, set[str]] = {}
-    addresses: dict[str, set[str]] = {}
-    for item in items:
-        for rel_type, raw_value in item.relations:
+
+def _build_global_indexes(
+    schemas: Schemas,
+    all_items: list[DocItem],
+) -> tuple[
+    dict[tuple[str, str], DocItem],
+    dict[tuple[str, str], list[tuple[str, str, str, str]]],
+    dict[tuple[str, str], list[str]],
+    dict[tuple[str, str], list[tuple[str, str]]],
+    dict[tuple[str, str], list[tuple[str, str]]],
+]:
+    """全ワークスペース横断の逆引き・テスト対応インデックスを (workspaceId, id) キーで構築する（§7.4）。"""
+    global_by_key: dict[tuple[str, str], DocItem] = {}
+    for item in all_items:
+        global_by_key.setdefault((item.workspace_id, item.id), item)
+
+    incoming: dict[tuple[str, str], set[tuple[str, str, str, str]]] = {}
+    refines: dict[tuple[str, str], set[tuple[str, str]]] = {}
+    addresses: dict[tuple[str, str], set[tuple[str, str]]] = {}
+    for item in all_items:
+        for rel_type, target_ws, raw_value in item.qualified_relations:
             tid = target_id(schemas, raw_value)
-            if tid is not None and tid != item.id:
-                incoming.setdefault(tid, set()).add((rel_type, item.id, raw_value))
+            if tid is not None and (target_ws, tid) != (item.workspace_id, item.id):
+                incoming.setdefault((target_ws, tid), set()).add((rel_type, item.workspace_id, item.id, raw_value))
             if rel_type == _REFINES:
-                refines.setdefault(raw_value, set()).add(item.id)
+                refines.setdefault((target_ws, raw_value), set()).add((item.workspace_id, item.id))
                 if tid is not None and tid != raw_value:
-                    refines.setdefault(tid, set()).add(item.id)
+                    refines.setdefault((target_ws, tid), set()).add((item.workspace_id, item.id))
             if rel_type == _ADDRESSES:
-                addresses.setdefault(raw_value, set()).add(item.id)
+                addresses.setdefault((target_ws, raw_value), set()).add((item.workspace_id, item.id))
                 if tid is not None and tid != raw_value:
-                    addresses.setdefault(tid, set()).add(item.id)
+                    addresses.setdefault((target_ws, tid), set()).add((item.workspace_id, item.id))
 
-    tests_map: dict[str, set[str]] = {}
-    for item in items:
+    tests_map: dict[tuple[str, str], set[str]] = {}
+    for item in all_items:
         for test in item.tests:
             test_path = test.get("path")
             covers = test.get("covers")
@@ -319,8 +402,41 @@ def build_doc_ir(
             for cover in covers:
                 if not isinstance(cover, dict):
                     continue
-                if cover.get("workspaceId") == workspace_id and isinstance(cover.get("target"), str):
-                    tests_map.setdefault(cover["target"], set()).add(test_path)
+                cover_ws = cover.get("workspaceId")
+                cover_target = cover.get("target")
+                if isinstance(cover_ws, str) and isinstance(cover_target, str):
+                    display = test_path if item.workspace_id == cover_ws else f"{item.workspace_id}::{test_path}"
+                    tests_map.setdefault((cover_ws, cover_target), set()).add(display)
+
+    return (
+        global_by_key,
+        {k: sorted(v) for k, v in incoming.items()},
+        {k: sorted(v) for k, v in tests_map.items()},
+        {k: sorted(v) for k, v in refines.items()},
+        {k: sorted(v) for k, v in addresses.items()},
+    )
+
+
+def build_doc_ir(
+    schemas: Schemas,
+    config: DocConfig,
+    workspace_id: str,
+    core_entries: list[tuple[IndexDocument, Body, dict[str, Any]]],
+    notes: list[NoteFile],
+    plans: list[PlanDocument],
+    glossary_files: list[GlossaryFile],
+) -> DocIR:
+    """単一ワークスペースの読込み済み文書群から決定論的な Doc IR を構築する。"""
+    index_docs = [entry[0] for entry in core_entries]
+    superseded = superseded_ids(schemas.doc_active_book_statuses, index_docs)
+    superseded_keys = {(workspace_id, doc_id) for doc_id in superseded}
+    items = _build_workspace_items(schemas, workspace_id, core_entries, notes, plans, superseded_keys, "")
+
+    by_id: dict[str, DocItem] = {}
+    for item in items:
+        by_id.setdefault(item.id, item)
+
+    global_by_key, q_incoming, q_tests, q_refines, q_addresses = _build_global_indexes(schemas, items)
 
     ordered_glossary = sorted(
         glossary_files,
@@ -334,10 +450,115 @@ def build_doc_ir(
         items=items,
         by_id=by_id,
         glossary_files=ordered_glossary,
-        incoming_relations={k: sorted(v) for k, v in incoming.items()},
-        tests_by_statement={k: sorted(v) for k, v in tests_map.items()},
-        refines_by_target={k: sorted(v) for k, v in refines.items()},
-        addresses_by_target={k: sorted(v) for k, v in addresses.items()},
+        incoming_relations={
+            doc_id: [(rel, src_id, raw) for rel, _src_ws, src_id, raw in entries]
+            for (ws, doc_id), entries in q_incoming.items()
+            if ws == workspace_id
+        },
+        tests_by_statement={stmt_id: paths for (ws, stmt_id), paths in q_tests.items() if ws == workspace_id},
+        refines_by_target={
+            target: [src_id for _src_ws, src_id in entries]
+            for (ws, target), entries in q_refines.items()
+            if ws == workspace_id
+        },
+        addresses_by_target={
+            target: [src_id for _src_ws, src_id in entries]
+            for (ws, target), entries in q_addresses.items()
+            if ws == workspace_id
+        },
+        is_multi=False,
+        workspace_path=".",
+        root_output_dir=config.output_dir,
+        global_by_key=global_by_key,
+        qualified_incoming=q_incoming,
+        qualified_tests_by_statement=q_tests,
+        qualified_refines_by_target=q_refines,
+        qualified_addresses_by_target=q_addresses,
+    )
+
+
+def build_multi_doc_ir(
+    schemas: Schemas,
+    root_output_dir: str,
+    root_config: DocConfig,
+    workspace_inputs: list[WorkspaceDocInput],
+) -> MultiDocIR:
+    """複合ワークスペースの全ワークスペース入力から決定論的な MultiDocIR を構築する（§7.3〜§7.5）。"""
+    all_index_docs = [entry[0] for ws_input in workspace_inputs for entry in ws_input.core_entries]
+    superseded_keys = superseded_qualified_ids(schemas.doc_active_book_statuses, all_index_docs)
+
+    items_by_ws: list[tuple[WorkspaceDocInput, list[DocItem]]] = []
+    all_items: list[DocItem] = []
+    for ws_input in workspace_inputs:
+        ws_items = _build_workspace_items(
+            schemas,
+            ws_input.workspace_id,
+            ws_input.core_entries,
+            ws_input.notes,
+            ws_input.plans,
+            superseded_keys,
+            f"{ws_input.workspace_id}/",
+        )
+        items_by_ws.append((ws_input, ws_items))
+        all_items.extend(ws_items)
+
+    global_by_key, q_incoming, q_tests, q_refines, q_addresses = _build_global_indexes(schemas, all_items)
+
+    ws_irs: list[DocIR] = []
+    for ws_input, ws_items in items_by_ws:
+        by_id: dict[str, DocItem] = {}
+        for item in ws_items:
+            by_id.setdefault(item.id, item)
+        ordered_glossary = sorted(
+            ws_input.glossary_files,
+            key=lambda gf: (0, gf.order, gf.name) if gf.order is not None else (1, 0, gf.name),
+        )
+        ws_irs.append(
+            DocIR(
+                schemas=schemas,
+                config=ws_input.config,
+                workspace_id=ws_input.workspace_id,
+                items=ws_items,
+                by_id=by_id,
+                glossary_files=ordered_glossary,
+                is_multi=True,
+                workspace_path=ws_input.workspace_path,
+                root_output_dir=root_output_dir,
+                global_by_key=global_by_key,
+                qualified_incoming=q_incoming,
+                qualified_tests_by_statement=q_tests,
+                qualified_refines_by_target=q_refines,
+                qualified_addresses_by_target=q_addresses,
+            )
+        )
+
+    # 横断依存図のエッジ抽出（§7.3 の3）
+    catalog_ids = {ws_input.workspace_id for ws_input in workspace_inputs}
+    core_rel_set = set(schemas.core_relations)
+    cross_edges_set: set[tuple[str, str, str]] = set()
+    for ws_input in workspace_inputs:
+        src_ws = ws_input.workspace_id
+        for index_doc, _, _ in ws_input.core_entries:
+            for rel_type, target_ws, _ in index_doc.all_relations:
+                if rel_type in core_rel_set and target_ws != src_ws and target_ws in catalog_ids:
+                    cross_edges_set.add((src_ws, rel_type, target_ws))
+            for test in index_doc.tests:
+                covers = test.get("covers")
+                if not isinstance(covers, list):
+                    continue
+                for cover in covers:
+                    if not isinstance(cover, dict):
+                        continue
+                    cws = cover.get("workspaceId")
+                    if isinstance(cws, str) and cws != src_ws and cws in catalog_ids:
+                        cross_edges_set.add((src_ws, _COVERS_LABEL, cws))
+
+    return MultiDocIR(
+        schemas=schemas,
+        root_output_dir=root_output_dir,
+        root_config=root_config,
+        workspaces=ws_irs,
+        cross_edges=sorted(cross_edges_set),
     )
 
 
@@ -353,6 +574,20 @@ def _link_doc(ir: DocIR, from_rel: str, doc_id: str) -> str:
     if target is None:
         return cell_code(doc_id)
     return f"[{escape_cell(doc_id)}]({_rel_link(from_rel, target.output_rel)})"
+
+
+def _link_qualified_doc(ir: DocIR, from_rel: str, target_ws: str, doc_id: str) -> str:
+    """ワークスペース付き参照先のリンク。同一ワークスペースはローカル表記、別ワークスペースは `<ws>::<id>` 表記。"""
+    label = doc_id if target_ws == ir.workspace_id else f"{target_ws}::{doc_id}"
+    target = ir.global_by_key.get((target_ws, doc_id))
+    if target is None:
+        return cell_code(label)
+    return f"[{escape_cell(label)}]({_rel_link(from_rel, target.output_rel)})"
+
+
+def _ws_rel(ir: DocIR, page_rel: str) -> str:
+    """`<outputDir>` 相対パスを返す（複合ワークスペースでは `<ws-id>/` 接頭辞を付ける）。"""
+    return f"{ir.workspace_id}/{page_rel}" if ir.is_multi else page_rel
 
 
 def _mermaid_block(schemas: Schemas, nodes: list[tuple[str, str]], edges: list[tuple[str, str, str]]) -> list[str]:
@@ -415,7 +650,7 @@ def _format_ears_table(ir: DocIR, statements: list[dict[str, Any]], raw_lines: l
         if ext_parts:
             behavior = f"{behavior} {' '.join(ext_parts)}"
 
-        tests = ir.tests_by_statement.get(stmt_id, [])
+        tests = ir.qualified_tests_by_statement.get((ir.workspace_id, stmt_id), [])
         tests_cell = ", ".join(cell_code(path) for path in tests) if tests else "⚠️ 未テスト"
 
         lines.append(
@@ -593,18 +828,20 @@ def _render_spec_page(ir: DocIR, item: DocItem) -> bytes:
     lines.append(f"| 元パス | {cell_code(item.path)} |")
 
     outgoing_parts: list[str] = []
-    for rel_type, raw_value in sorted(item.relations):
+    for rel_type, target_ws, raw_value in sorted(set(item.qualified_relations)):
         tid = target_id(ir.schemas, raw_value)
-        if tid is not None and tid in ir.by_id:
-            link_text = f"[{escape_cell(raw_value)}]({_rel_link(from_rel, ir.by_id[tid].output_rel)})"
+        label = raw_value if target_ws == ir.workspace_id else f"{target_ws}::{raw_value}"
+        target_doc = ir.global_by_key.get((target_ws, tid)) if tid is not None else None
+        if target_doc is not None:
+            link_text = f"[{escape_cell(label)}]({_rel_link(from_rel, target_doc.output_rel)})"
             outgoing_parts.append(f"{escape_cell(rel_type)}: {link_text}")
         else:
-            outgoing_parts.append(f"{escape_cell(rel_type)}: {cell_code(raw_value)}")
+            outgoing_parts.append(f"{escape_cell(rel_type)}: {cell_code(label)}")
     lines.append(f"| 宣言関係 | {', '.join(outgoing_parts) if outgoing_parts else '-'} |")
 
     incoming_parts: list[str] = []
-    for rel_type, src_id, raw_value in ir.incoming_relations.get(item.id, []):
-        src_link = _link_doc(ir, from_rel, src_id)
+    for rel_type, src_ws, src_id, raw_value in ir.qualified_incoming.get((ir.workspace_id, item.id), []):
+        src_link = _link_qualified_doc(ir, from_rel, src_ws, src_id)
         incoming_parts.append(f"{escape_cell(rel_type)} ← {src_link} ({cell_code(raw_value)})")
     lines.append(f"| 逆引き関係 | {', '.join(incoming_parts) if incoming_parts else '-'} |")
     lines.append("")
@@ -647,8 +884,8 @@ def _book_chapters(ir: DocIR) -> list[tuple[str, str, str | None, list[DocItem]]
 
 
 def _render_chapter_page(ir: DocIR, chapter_id: str, title: str, summary: str | None, items: list[DocItem]) -> bytes:
-    """現行有効仕様ブックの章ページ（`book/<chapter-id>.md`）を生成する（§4）。"""
-    from_rel = f"book/{chapter_id}.md"
+    """現行有効仕様ブックの章ページ（`book/<chapter-id>.md`）を生成する（§4・§7.5）。"""
+    from_rel = _ws_rel(ir, f"book/{chapter_id}.md")
     lines = [f"# {title}", ""]
     if summary:
         lines.extend([summary, ""])
@@ -670,7 +907,9 @@ def _render_chapter_page(ir: DocIR, chapter_id: str, title: str, summary: str | 
     chapter_ids = {item.id for item in items}
     edges_set: set[tuple[str, str, str]] = set()
     for item in items:
-        for rel_type, raw_value in item.relations:
+        for rel_type, target_ws, raw_value in item.qualified_relations:
+            if target_ws != ir.workspace_id:
+                continue
             tid = target_id(ir.schemas, raw_value)
             if tid is not None and tid in chapter_ids and tid != item.id:
                 edges_set.add((node_name(item.id), node_name(tid), rel_type))
@@ -682,8 +921,11 @@ def _render_chapter_page(ir: DocIR, chapter_id: str, title: str, summary: str | 
 
 
 def _render_readme(ir: DocIR, chapters: list[tuple[str, str, str | None, list[DocItem]]]) -> bytes:
-    """表紙（`README.md`）を生成する（§4）。"""
-    lines = [f"# {ir.config.title}", ""]
+    """表紙（`README.md` または `<ws-id>/README.md`）を生成する（§4・§7.5）。"""
+    lines: list[str] = []
+    if ir.is_multi:
+        lines.extend(["[← 複合ワークスペース全体へ](../README.md)", ""])
+    lines.extend([f"# {ir.config.title}", ""])
     if ir.config.summary:
         lines.extend([ir.config.summary, ""])
 
@@ -723,14 +965,21 @@ def _render_readme(ir: DocIR, chapters: list[tuple[str, str, str | None, list[Do
     if ir.config.appendices:
         lines.extend(["", "## 付録", ""])
         for appendix in ir.config.appendices:
-            rel_path = posixpath.relpath(appendix.source, ir.config.output_dir)
+            if ir.is_multi:
+                from_dir = f"{ir.root_output_dir}/{ir.workspace_id}"
+                target_from_multi = appendix.source if ir.workspace_path == "." else f"{ir.workspace_path}/{appendix.source}"
+                rel_path = posixpath.relpath(target_from_multi, from_dir)
+            else:
+                rel_path = posixpath.relpath(appendix.source, ir.config.output_dir)
             lines.append(f"- [{escape_cell(appendix.title)}]({rel_path})")
 
-    # 全体関係図
+    # 全体関係図（自ワークスペース内の文書どうしのみ。§7.5）
     edges_set: set[tuple[str, str, str]] = set()
     used_ids: set[str] = set()
     for item in ir.items:
-        for rel_type, raw_value in item.relations:
+        for rel_type, target_ws, raw_value in item.qualified_relations:
+            if target_ws != ir.workspace_id:
+                continue
             tid = target_id(ir.schemas, raw_value)
             if tid is not None and tid in ir.by_id and tid != item.id:
                 edges_set.add((node_name(item.id), node_name(tid), rel_type))
@@ -744,8 +993,8 @@ def _render_readme(ir: DocIR, chapters: list[tuple[str, str, str | None, list[Do
 
 
 def _render_glossary(ir: DocIR) -> bytes:
-    """用語集（`glossary.md`）を生成する（§4）。"""
-    from_rel = "glossary.md"
+    """用語集（`glossary.md`）を生成する（§4・§7.5）。"""
+    from_rel = _ws_rel(ir, "glossary.md")
     lines = ["# 用語集", ""]
 
     ident_rows: list[tuple[str, str, str]] = []
@@ -794,8 +1043,8 @@ def _render_glossary(ir: DocIR) -> bytes:
 
 
 def _render_traceability(ir: DocIR) -> bytes:
-    """トレーサビリティ表（`traceability.md`）を生成する（§4）。"""
-    from_rel = "traceability.md"
+    """トレーサビリティ表（`traceability.md`）を生成する（§4・§7.4）。"""
+    from_rel = _ws_rel(ir, "traceability.md")
     lines = ["# トレーサビリティ表", ""]
 
     rows: list[str] = []
@@ -804,20 +1053,35 @@ def _render_traceability(ir: DocIR) -> bytes:
             continue
         for stmt in item.statements:
             stmt_id = str(stmt.get("id", ""))
-            refiners = sorted(set(ir.refines_by_target.get(stmt_id, [])) | set(ir.refines_by_target.get(item.id, [])))
-            refiners_cell = ", ".join(_link_doc(ir, from_rel, doc_id) for doc_id in refiners) if refiners else "-"
+            refiners = sorted(
+                set(ir.qualified_refines_by_target.get((ir.workspace_id, stmt_id), []))
+                | set(ir.qualified_refines_by_target.get((ir.workspace_id, item.id), []))
+            )
+            refiners_cell = (
+                ", ".join(_link_qualified_doc(ir, from_rel, ref_ws, ref_id) for ref_ws, ref_id in refiners)
+                if refiners
+                else "-"
+            )
 
-            tasks = sorted(set(ir.addresses_by_target.get(stmt_id, [])) | set(ir.addresses_by_target.get(item.id, [])))
-            tasks_cell = ", ".join(_link_doc(ir, from_rel, tid) for tid in tasks) if tasks else "-"
+            tasks = sorted(
+                set(ir.qualified_addresses_by_target.get((ir.workspace_id, stmt_id), []))
+                | set(ir.qualified_addresses_by_target.get((ir.workspace_id, item.id), []))
+            )
+            tasks_cell = (
+                ", ".join(_link_qualified_doc(ir, from_rel, task_ws, task_id) for task_ws, task_id in tasks)
+                if tasks
+                else "-"
+            )
 
             impl_set: set[str] = set(item.implements)
-            for ref_id in refiners:
-                ref_doc = ir.by_id.get(ref_id)
+            for ref_ws, ref_id in refiners:
+                ref_doc = ir.global_by_key.get((ref_ws, ref_id))
                 if ref_doc is not None:
-                    impl_set.update(ref_doc.implements)
+                    for impl_path in ref_doc.implements:
+                        impl_set.add(impl_path if ref_ws == ir.workspace_id else f"{ref_ws}::{impl_path}")
             impl_cell = ", ".join(cell_code(path) for path in sorted(impl_set)) if impl_set else "-"
 
-            tests = ir.tests_by_statement.get(stmt_id, [])
+            tests = ir.qualified_tests_by_statement.get((ir.workspace_id, stmt_id), [])
             tests_cell = f"✅ {', '.join(cell_code(path) for path in tests)}" if tests else "⚠️ 未テスト"
 
             rows.append(
@@ -840,8 +1104,8 @@ def _render_traceability(ir: DocIR) -> bytes:
 
 
 def _render_roadmap(ir: DocIR) -> bytes:
-    """ロードマップ（`roadmap.md`）を生成する（§4）。"""
-    from_rel = "roadmap.md"
+    """ロードマップ（`roadmap.md`）を生成する（§4・§7.5）。"""
+    from_rel = _ws_rel(ir, "roadmap.md")
     lines = ["# ロードマップ", ""]
 
     milestones = [item for item in ir.items if item.prefix == "MS"]
@@ -931,8 +1195,8 @@ def _render_roadmap(ir: DocIR) -> bytes:
 
 
 def _render_review_dashboard(ir: DocIR) -> bytes:
-    """レビューダッシュボード（`review-dashboard.md`）を生成する（§4）。"""
-    from_rel = "review-dashboard.md"
+    """レビューダッシュボード（`review-dashboard.md`）を生成する（§4・§7.4）。"""
+    from_rel = _ws_rel(ir, "review-dashboard.md")
     lines = ["# レビューダッシュボード", ""]
 
     pending_statuses = set(ir.schemas.doc_review_pending_statuses)
@@ -955,7 +1219,7 @@ def _render_review_dashboard(ir: DocIR) -> bytes:
             continue
         for stmt in item.statements:
             stmt_id = str(stmt.get("id", ""))
-            if stmt.get("modality") == _MUST_MODALITY and not ir.tests_by_statement.get(stmt_id):
+            if stmt.get("modality") == _MUST_MODALITY and not ir.qualified_tests_by_statement.get((ir.workspace_id, stmt_id)):
                 untested.append((item, stmt))
     if untested:
         lines.extend(["| 規範文 ID | 文書 | 実行主体 | 振る舞い・制約 |", "|---|---|---|---|"])
@@ -1002,19 +1266,79 @@ def _render_review_dashboard(ir: DocIR) -> bytes:
 
 
 def render_all(ir: DocIR) -> dict[str, bytes]:
-    """Doc IR から出力先配下の全 GFM ファイル（`<outputDir>` 相対パス → UTF-8 バイト列）を決定論的に生成する。"""
+    """1ワークスペース分の Doc IR から全 GFM ファイル（`<outputDir>` 相対パス → UTF-8 バイト列）を決定論的に生成する。"""
     files: dict[str, bytes] = {}
     chapters = _book_chapters(ir)
 
-    files["README.md"] = _render_readme(ir, chapters)
+    files[_ws_rel(ir, "README.md")] = _render_readme(ir, chapters)
     for chapter_id, title, summary, chapter_items in chapters:
-        files[f"book/{chapter_id}.md"] = _render_chapter_page(ir, chapter_id, title, summary, chapter_items)
+        files[_ws_rel(ir, f"book/{chapter_id}.md")] = _render_chapter_page(ir, chapter_id, title, summary, chapter_items)
     for item in ir.items:
         files[item.output_rel] = _render_spec_page(ir, item)
     if ir.glossary_files:
-        files["glossary.md"] = _render_glossary(ir)
-    files["traceability.md"] = _render_traceability(ir)
-    files["roadmap.md"] = _render_roadmap(ir)
-    files["review-dashboard.md"] = _render_review_dashboard(ir)
+        files[_ws_rel(ir, "glossary.md")] = _render_glossary(ir)
+    files[_ws_rel(ir, "traceability.md")] = _render_traceability(ir)
+    files[_ws_rel(ir, "roadmap.md")] = _render_roadmap(ir)
+    files[_ws_rel(ir, "review-dashboard.md")] = _render_review_dashboard(ir)
 
+    return dict(sorted(files.items()))
+
+
+def _render_multi_readme(multi_ir: MultiDocIR) -> bytes:
+    """複合ワークスペース全体の表紙（`<outputDir>/README.md`）を生成する（13_doc_build §7.3）。"""
+    lines = [f"# {multi_ir.root_config.title}", ""]
+    if multi_ir.root_config.summary:
+        lines.extend([multi_ir.root_config.summary, ""])
+
+    lines.extend(
+        [
+            "## ワークスペース一覧",
+            "",
+            "| ワークスペース | 役割 | パス | タイトル | 文書数 |",
+            "|---|---|---|---|---|",
+        ]
+    )
+    for idx, ws_ir in enumerate(multi_ir.workspaces):
+        role = "ルート" if idx == 0 else "メンバー"
+        ws_link = f"[{escape_cell(ws_ir.workspace_id)}]({ws_ir.workspace_id}/README.md)"
+        lines.append(
+            f"| {ws_link} | {role} | {cell_code(ws_ir.workspace_path)} "
+            f"| {escape_cell(ws_ir.config.title)} | {len(ws_ir.items)} |"
+        )
+
+    lines.extend(["", "## ワークスペース横断依存図", ""])
+    if multi_ir.cross_edges:
+        nodes = [
+            (
+                f"ws_{ws_ir.workspace_id.replace('-', '_')}",
+                f"{ws_ir.workspace_id}（{'ルート' if idx == 0 else 'メンバー'}）",
+            )
+            for idx, ws_ir in enumerate(multi_ir.workspaces)
+        ]
+        mermaid_edges = [
+            (
+                f"ws_{src_ws.replace('-', '_')}",
+                f"ws_{dst_ws.replace('-', '_')}",
+                label,
+            )
+            for src_ws, label, dst_ws in multi_ir.cross_edges
+        ]
+        lines.extend(_mermaid_block(multi_ir.schemas, nodes, mermaid_edges))
+    else:
+        lines.append("横断参照はありません。")
+
+    if multi_ir.root_config.appendices:
+        lines.extend(["", "## 付録", ""])
+        for appendix in multi_ir.root_config.appendices:
+            rel_path = posixpath.relpath(appendix.source, multi_ir.root_output_dir)
+            lines.append(f"- [{escape_cell(appendix.title)}]({rel_path})")
+
+    return _wrap_page(multi_ir.schemas, lines)
+
+
+def render_multi_all(multi_ir: MultiDocIR) -> dict[str, bytes]:
+    """複合ワークスペース全体の全 GFM ファイル（`<outputDir>` 相対パス → UTF-8 バイト列）を決定論的に生成する。"""
+    files: dict[str, bytes] = {"README.md": _render_multi_readme(multi_ir)}
+    for ws_ir in multi_ir.workspaces:
+        files.update(render_all(ws_ir))
     return dict(sorted(files.items()))

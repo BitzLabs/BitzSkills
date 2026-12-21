@@ -1,0 +1,55 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.15.0",
+    "operation": "doc-build",
+    "status": "passed",
+    "checkOnly": false,
+    "outputDir": "docs",
+    "written": [
+      "README.md",
+      "book/unclassified.md",
+      "review-dashboard.md",
+      "roadmap.md",
+      "specs/REQ-001.md",
+      "traceability.md"
+    ],
+    "unchanged": [],
+    "deleted": [],
+    "diagnostics": []
+  },
+  "files": [
+    {
+      "path": "apps/web/samples/demo/docs/.bitz-doc-manifest.json",
+      "change": "created",
+      "text": "{\n  \"schemaVersion\": \"1.0\",\n  \"generator\": \"bitz-sdd\",\n  \"files\": [\n    \"README.md\",\n    \"book/unclassified.md\",\n    \"review-dashboard.md\",\n    \"roadmap.md\",\n    \"specs/REQ-001.md\",\n    \"traceability.md\"\n  ]\n}\n"
+    },
+    {
+      "path": "apps/web/samples/demo/docs/README.md",
+      "change": "created"
+    },
+    {
+      "path": "apps/web/samples/demo/docs/book/unclassified.md",
+      "change": "created"
+    },
+    {
+      "path": "apps/web/samples/demo/docs/review-dashboard.md",
+      "change": "created"
+    },
+    {
+      "path": "apps/web/samples/demo/docs/roadmap.md",
+      "change": "created"
+    },
+    {
+      "path": "apps/web/samples/demo/docs/specs/REQ-001.md",
+      "change": "created"
+    },
+    {
+      "path": "apps/web/samples/demo/docs/traceability.md",
+      "change": "created"
+    }
+  ]
+}

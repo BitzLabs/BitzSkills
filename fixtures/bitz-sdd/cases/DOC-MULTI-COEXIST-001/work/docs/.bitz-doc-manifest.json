@@ -1,0 +1,9 @@
+{
+  "schemaVersion": "1.0",
+  "generator": "bitz-sdd",
+  "files": [
+    "README.md",
+    "removed-ws/README.md",
+    "web/specs/REQ-099.md"
+  ]
+}
