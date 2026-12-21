@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "DOC-MULTI-GLOSSARY-001",
+  "description": "複合ワークスペースでは用語集をワークスペース単位で独立生成し（用語集のないメンバーには glossary.md を作らない）ルートの outputDir のみを使う",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "doc",
+    "build",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

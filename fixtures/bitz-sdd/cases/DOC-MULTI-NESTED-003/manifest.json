@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "DOC-MULTI-NESTED-003",
+  "description": "exclude 配下の独立単一ワークスペースから実行すると単一ワークスペース構成として自身の docs/ へ独立生成する",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": "sandbox/standalone",
+  "args": [
+    "doc",
+    "build",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

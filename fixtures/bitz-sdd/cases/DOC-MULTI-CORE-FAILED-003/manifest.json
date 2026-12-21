@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "DOC-MULTI-CORE-FAILED-003",
+  "description": "Git 不在の複合ワークスペースで doc build を実行すると Core の check --all-workspaces 非通過により EXT-CORE-CHECK-FAILED で無変更停止する",
+  "covers": [
+    "EXT-CORE-CHECK-FAILED"
+  ],
+  "git": false,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "doc",
+    "build",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

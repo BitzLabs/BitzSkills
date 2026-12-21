@@ -1,0 +1,10 @@
+schemaVersion: "1.0"
+title: "プラットフォーム仕様書"
+summary: "全体プラットフォームの仕様"
+chapters:
+  - id: "ch-platform"
+    title: "共通基盤"
+    docs: [REQ-001, ADR-001]
+appendices:
+  - title: "運用ガイド"
+    source: "guides/ops.md"

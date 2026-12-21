@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "DOC-MULTI-NESTED-005",
+  "description": "exclude 配下の経路上に .spec/bitz.yaml が 1 つもないディレクトリから実行すると外側の複合ワークスペースルートへ生成する",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": "sandbox/empty-area",
+  "args": [
+    "doc",
+    "build",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

@@ -1712,6 +1712,110 @@ if {rmdir_old!r}:
         bad_stale = changed(base_expected, "result", "diagnostics", 0, "path", to="docs/other.md")
         self.assertTrue(any("DOC-BUILD-STALE のパス一覧" in p for p in validate_fixtures.audit_fixture(write_fixture(self.tmp / "bad3", manifest, bad_stale, files), *self.schemas)[0]))
 
+    def test_multi_workspace_doc_build_prefixes_and_errors(self) -> None:
+        """複合ワークスペースのメンバー配下実行・入れ子複合ワークスペース・0.15.0 の error 停止条件（13 §7）。"""
+        marker = run_fixtures.doc_generated_marker()
+        result = {
+            "schemaVersion": "1.0",
+            "tool": "bitz-sdd",
+            "toolVersion": validate_fixtures.TOOL_VERSION,
+            "operation": "doc-build",
+            "status": "passed",
+            "checkOnly": False,
+            "outputDir": "docs",
+            "written": ["README.md", "platform/README.md", "web/README.md"],
+            "unchanged": [],
+            "deleted": [],
+            "diagnostics": [],
+        }
+        manifest_text = json.dumps({"schemaVersion": "1.0", "generator": "bitz-sdd", "files": result["written"]}, ensure_ascii=False, indent=2) + "\n"
+        # 1. メンバー配下（workspace: "apps/web"）から実行して複合ワークスペースルート docs/ へ出力
+        member_manifest = {
+            **MANIFEST,
+            "covers": [],
+            "workspace": "apps/web",
+            "args": ["doc", "build", "--format", "json"],
+            "steps": [{"overlay": "base", "commitDate": "2026-01-01T00:00:00+00:00"}],
+        }
+        member_expected = {
+            "exitCode": 0,
+            "stdout": "json",
+            "result": result,
+            "files": [
+                {"path": "docs/.bitz-doc-manifest.json", "change": "created", "text": manifest_text},
+                {"path": "docs/README.md", "change": "created"},
+                {"path": "docs/platform/README.md", "change": "created"},
+                {"path": "docs/web/README.md", "change": "created"},
+            ],
+        }
+        member_files = {
+            "base/.spec/bitz.yaml": FILES["base/.spec/bitz.yaml"],
+            "base/apps/web/.spec/bitz.yaml": FILES["base/.spec/bitz.yaml"],
+        }
+        member_dir = write_fixture(self.tmp / "member", member_manifest, member_expected, member_files)
+        self.assertEqual([], validate_fixtures.audit_fixture(member_dir, *self.schemas)[0])
+        cli_dir = Path(tempfile.mkdtemp(dir=self.tmp))
+        md_body = f"{marker}\n\n# ok\n"
+        action = f"""
+root = Path.cwd().parents[1]
+for rel in {result["written"]!r}:
+    p = root / "docs" / rel
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text({md_body!r}, encoding="utf-8")
+(root / "docs" / ".bitz-doc-manifest.json").write_text({manifest_text!r}, encoding="utf-8")
+"""
+        (cli_dir / "cli.py").write_text(FAKE_CLI, encoding="utf-8")
+        (cli_dir / "plan.json").write_text(json.dumps({"action": action, "stdout": json.dumps(result), "stderr": "", "exit": 0}), encoding="utf-8")
+        cli_argv = shlex.join([sys.executable, str(cli_dir / "cli.py"), str(cli_dir / "plan.json")])
+        self.assertEqual([], run_fixtures.run_one(member_dir, cli_argv, "no-core")[1])
+
+        # 2. 入れ子複合ワークスペース（workspace: "nested/apps/sub"）から入れ子ルート nested/docs/ へ出力
+        nested_manifest = {**member_manifest, "workspace": "nested/apps/sub"}
+        nested_expected = {
+            **member_expected,
+            "files": [{**item, "path": f"nested/{item['path']}"} for item in member_expected["files"]],
+        }
+        nested_files = {
+            "base/.spec/bitz.yaml": FILES["base/.spec/bitz.yaml"],
+            "base/nested/.spec/bitz.yaml": FILES["base/.spec/bitz.yaml"],
+            "base/nested/apps/sub/.spec/bitz.yaml": FILES["base/.spec/bitz.yaml"],
+        }
+        nested_dir = write_fixture(self.tmp / "nested", nested_manifest, nested_expected, nested_files)
+        self.assertEqual([], validate_fixtures.audit_fixture(nested_dir, *self.schemas)[0])
+        self.assertEqual([], run_fixtures.run_one(nested_dir, cli_argv, "no-core")[1])
+
+        # 3. doc build で旧 EXT-MULTI-UNSUPPORTED（error）は 0.15.0 で拒否する
+        multi_err = {
+            "exitCode": 3,
+            "stdout": "json",
+            "result": {
+                **result,
+                "status": "error",
+                "outputDir": None,
+                "written": [],
+                "diagnostics": [{"code": "EXT-MULTI-UNSUPPORTED", "severity": "error", "path": ".spec/bitz.yaml", "line": None}],
+            },
+        }
+        err_manifest = {**member_manifest, "workspace": ".", "covers": ["EXT-MULTI-UNSUPPORTED"]}
+        problems = validate_fixtures.audit_fixture(write_fixture(self.tmp / "old-multi", err_manifest, multi_err, member_files), *self.schemas)[0]
+        self.assertTrue(any("error 停止コード1件でない" in p for p in problems), problems)
+
+        # 4. DOC-BUILD-CONFLICT で outputDir が null だと検出する
+        bad_conflict = {
+            "exitCode": 1,
+            "stdout": "json",
+            "result": {
+                **result,
+                "status": "failed",
+                "outputDir": None,
+                "written": [],
+                "diagnostics": [{"code": "DOC-BUILD-CONFLICT", "severity": "error", "path": "apps/web", "line": None}],
+            },
+        }
+        conflict_manifest = {**member_manifest, "workspace": ".", "covers": ["DOC-BUILD-CONFLICT"]}
+        problems = validate_fixtures.audit_fixture(write_fixture(self.tmp / "bad-conflict", conflict_manifest, bad_conflict, member_files), *self.schemas)[0]
+        self.assertTrue(any("outputDir が文字列でない" in p for p in problems), problems)
+
 
 if __name__ == "__main__":
     unittest.main()

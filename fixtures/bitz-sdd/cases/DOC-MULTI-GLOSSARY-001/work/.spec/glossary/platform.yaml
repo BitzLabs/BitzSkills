@@ -1,0 +1,7 @@
+schemaVersion: "1.0"
+domain: 基盤用語
+terms:
+  - id: TERM-PLAT-001
+    ja: 基盤
+    definition: 共通の基盤。
+    definedBy: [REQ-001]

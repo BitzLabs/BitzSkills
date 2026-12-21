@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "id": "DOC-MULTI-CONFLICT-005",
+  "description": "複合ワークスペースでルートの outputDir（app）とメンバー path（apps/web）がセグメント単位で包含されない場合は DOC-BUILD-CONFLICT にならず生成する",
+  "covers": [
+    "DOC-BUILD-CONFLICT"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "doc",
+    "build",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "DOC-MULTI-BUILD-003",
+  "description": "複合ワークスペースで --workspace にメンバー配下を指定し --format を省いた doc build は text 出力でルート docs/ へ生成し終了コード 0 になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "doc",
+    "build",
+    "--workspace",
+    "apps/web/src"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

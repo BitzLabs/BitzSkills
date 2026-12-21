@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "id": "DOC-MULTI-EMPTY-001",
+  "description": "複合ワークスペースで全ワークスペースの文書が 0 件かつ既存の管理マニフェストがある場合は全削除せず DOC-BUILD-EMPTY で停止する",
+  "covers": [
+    "DOC-BUILD-EMPTY"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "doc",
+    "build",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

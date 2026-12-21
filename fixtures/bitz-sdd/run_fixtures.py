@@ -535,20 +535,21 @@ def core_verify_status(args: list[str], expected: dict, run) -> str:
     return f"{'OK' if matched else 'MISMATCH'} {'、'.join(lines)}"
 
 
-def index_status(data: dict) -> tuple[bool, str]:
-    """Core の索引の結果を、11_links §2.1 の1と2で確かめる。通過したか（Core の文書を使えるか）と、表示する要約を返す。"""
+def index_status(data: dict, *, all_workspaces: bool = False) -> tuple[bool, str]:
+    """Core の索引の結果を、11_links §2.1・13_doc_build §7.2 で確かめる。通過したかと、表示する要約を返す。"""
     documents = data.get("documents")
+    workspaces = data.get("workspaces") or []
     readable = data.get("operation") == "index" and data.get("schemaVersion") == "1.1"
+    scope_ok = (data.get("scope") == "all-workspaces" and len(workspaces) >= 2) if all_workspaces else (data.get("scope") == "workspace" and len(workspaces) == 1)
     passing = (
         readable
         and data.get("status") in ("passed", "passed_with_warnings")
         and isinstance(documents, list)
-        and data.get("scope") == "workspace"
-        and len(data.get("workspaces") or []) == 1
+        and scope_ok
         and data.get("documentCount") == len(documents)
     )
     codes = sorted({d.get("code") for d in data.get("diagnostics", []) if isinstance(d, dict)}, key=str)
-    return passing, f"readable={readable} status={data.get('status')} documentCount={data.get('documentCount')} codes={','.join(map(str, codes))}"
+    return passing, f"readable={readable} status={data.get('status')} scope={data.get('scope')} documentCount={data.get('documentCount')} codes={','.join(map(str, codes))}"
 
 
 def core_status_one(directory: Path, core_argv: str) -> tuple[str, str]:
@@ -588,18 +589,22 @@ def core_status_one(directory: Path, core_argv: str) -> tuple[str, str]:
             expects_failure = codes & {"EXT-CORE-INDEX-FAILED", "EXT-CORE-INDEX-UNAVAILABLE"}
             return fixture_id, f"{'OK' if passing != bool(expects_failure) else 'MISMATCH'} exit={code} {summary}"
         if command == "doc build":
-            check_code, check_data = run(["check", "--full", "--format", "json"])
+            check_code, check_data = run(["check", "--all-workspaces", "--format", "json"])
+            is_multi = not (check_code == 4 and not check_data)
+            if not is_multi:
+                check_code, check_data = run(["check", "--full", "--format", "json"])
             check_status = check_data.get("status")
             check_codes = sorted({d.get("code") for d in check_data.get("diagnostics", [])})
             check_passing = check_status in ("passed", "passed_with_warnings")
             if "EXT-CORE-CHECK-FAILED" in codes:
                 verdict = "OK" if not check_passing else "MISMATCH"
-                return fixture_id, f"{verdict} check_exit={check_code} check_status={check_status} codes={','.join(check_codes)}"
-            idx_code, idx_data = run(["index", "--format", "json"])
-            idx_passing, idx_summary = index_status(idx_data)
+                return fixture_id, f"{verdict} multi={is_multi} check_exit={check_code} check_status={check_status} codes={','.join(check_codes)}"
+            idx_args = ["index", "--all-workspaces", "--format", "json"] if is_multi else ["index", "--format", "json"]
+            idx_code, idx_data = run(idx_args)
+            idx_passing, idx_summary = index_status(idx_data, all_workspaces=is_multi)
             expects_idx_failure = bool(codes & {"EXT-CORE-INDEX-FAILED", "EXT-CORE-INDEX-UNAVAILABLE"})
             verdict = "OK" if check_passing and (idx_passing != expects_idx_failure) else "MISMATCH"
-            return fixture_id, f"{verdict} check_status={check_status} index_exit={idx_code} {idx_summary}"
+            return fixture_id, f"{verdict} multi={is_multi} check_status={check_status} index_exit={idx_code} {idx_summary}"
         base = ["--base", args[args.index("--base") + 1]] if "--base" in args else []
         code, data = run(["check", "--full", "--format", "json", *base])
         status = data.get("status")
