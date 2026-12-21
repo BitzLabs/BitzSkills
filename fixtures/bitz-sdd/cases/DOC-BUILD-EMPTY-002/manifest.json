@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "DOC-BUILD-EMPTY-002",
+  "description": "文書が 0 件でも既存の管理マニフェストがない場合は初回生成として DOC-BUILD-EMPTY にならず通過する",
+  "covers": [
+    "DOC-BUILD-EMPTY"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "doc",
+    "build",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

@@ -1,0 +1,327 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "quality-plan",
+  "advisory": true,
+  "planningStatus": "proposed",
+  "subjectCommit": "87aaea15f9f1d4ba9662be977205809142909418",
+  "originIds": [
+    "REQ-010:AC-01",
+    "REQ-010:AC-02",
+    "REQ-010:AC-03",
+    "REQ-010:AC-04",
+    "REQ-010:AC-05",
+    "REQ-010:AC-06",
+    "TASK-020"
+  ],
+  "goal": "P1 で確定した規範（13_doc_build.md）と 3 つの JSON Schema（doc-config / doc-manifest / doc-build-result）だけを根拠に、実装コードを読まずに doc build / --check と章立てマニフェスト lint の受入れ fixture・監査基盤更新（RESULT_SCHEMAS、TOOL_VERSION 0.14.0）を作成し、新規 8 診断コードと安全共存・鮮度検査の契約を漏れなく検証できるようにする",
+  "risk": {
+    "band": "Q2",
+    "rationale": "公開 CLI（bitz-sdd doc build / --check、lint）の新規コマンド契約・8 診断コード・ファイル書込み/削除の安全境界に対する受入れ fixture と監査基盤更新であり、機能契約・互換性・安全境界の観点が Q2（TASK-020 の x-risk も Q2）。不可逆な外部操作はないため Q3 にしない",
+    "areas": {
+      "function": {
+        "minimumBand": "Q2",
+        "rationale": "REQ-010 AC-01〜AC-06 と 13_doc_build.md の 8 診断コード、5 ビュー＋用語集ビュー、安全共存・衝突停止、--check 鮮度検査の期待値を確定する",
+        "openQuestions": []
+      },
+      "data": {
+        "minimumBand": "Q1",
+        "rationale": "テスト用 fixture の YAML・Markdown 入力と JSON 期待値の追加のみ",
+        "openQuestions": []
+      },
+      "security": {
+        "minimumBand": "Q2",
+        "rationale": "未管理ファイル・マーカー欠落ファイル・シンボリックリンク・.spec/.git 出力先への書込み/削除を一切行わずに停止する安全境界を fixture で覆う",
+        "openQuestions": []
+      },
+      "compatibility": {
+        "minimumBand": "Q2",
+        "rationale": ".spec/extensions/bitz-doc.yaml 不在時の既存 lint 動作維持と validate_fixtures.py / run_fixtures.py の 0.14.0・doc-build 操作追加が全既存 fixture に影響する",
+        "openQuestions": []
+      },
+      "reliability": {
+        "minimumBand": "Q1",
+        "rationale": "決定性（AC-06）と --check の非変更（AC-03）を fixture 契約で担保する",
+        "openQuestions": []
+      },
+      "performance": {
+        "minimumBand": "Q0",
+        "rationale": "fixture 監査の実行時間増は軽微",
+        "openQuestions": []
+      },
+      "supply-chain": {
+        "minimumBand": "Q0",
+        "rationale": "外部依存の追加はない",
+        "openQuestions": []
+      },
+      "operations": {
+        "minimumBand": "Q1",
+        "rationale": "fixture-author が実装ソースを読まずに仕様だけで期待値を作る（ADR-049）",
+        "openQuestions": []
+      }
+    },
+    "downgradeApproval": null
+  },
+  "flow": "full",
+  "independentReviewPlanned": true,
+  "coreResults": [
+    {
+      "operation": "context",
+      "status": "passed",
+      "exitCode": 0,
+      "source": ".spec/extensions/bitz-quality/TASK-020/context-TASK-020.json",
+      "sha256": "dc4ce9d77926eaf8f21fc369ae72a91554360dfcdd60756950085d76a034cb8e",
+      "subjectCommit": "87aaea15f9f1d4ba9662be977205809142909418",
+      "role": "current_gate",
+      "roleReason": "TASK-020 着手前に所有ワークスペースで取得した interpret 用 context の一次結果。resolution.complete は true、診断なし",
+      "argv": [
+        "bitz",
+        "context",
+        "TASK-020",
+        "--purpose",
+        "interpret",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "context",
+        "status": "passed",
+        "purpose": "interpret",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "roots": [
+          "TASK-020"
+        ],
+        "contextDigest": "sha256:c75b2445f24dfba1f7d90f1577a61f84536d26acc398197a12a5a413ba356868",
+        "revision": {
+          "commit": "87aaea15f9f1d4ba9662be977205809142909418",
+          "dirty": true
+        },
+        "resolution": {
+          "complete": true,
+          "documentCount": 3,
+          "unresolvedStrongRelations": 0
+        },
+        "projection": {
+          "detail": "standard",
+          "expanded": []
+        },
+        "documents": [
+          {
+            "id": "TASK-020",
+            "kind": "task",
+            "status": "open",
+            "role": "root",
+            "path": ".spec/tasks/TASK-020.md",
+            "projection": "full",
+            "reachedBy": [
+              "root"
+            ],
+            "statementRefs": [],
+            "frontmatter": {
+              "id": "TASK-020",
+              "title": "doc build / --check と章立てマニフェストの受入れ fixture を作る",
+              "status": "open",
+              "relations": {
+                "addresses": [
+                  "REQ-010:AC-01",
+                  "REQ-010:AC-02",
+                  "REQ-010:AC-03",
+                  "REQ-010:AC-04",
+                  "REQ-010:AC-05",
+                  "REQ-010:AC-06"
+                ],
+                "requires": [
+                  "TASK-019"
+                ]
+              },
+              "changes": [
+                ".spec/extensions/bitz-quality/TASK-020/",
+                ".spec/extensions/bitz-sdd/TASK-020/",
+                "fixtures/bitz-sdd/",
+                "plugins/bitz-sdd/schemas/",
+                "plugins/bitz-sdd/spec/"
+              ]
+            },
+            "bodyText": "# TASK-020 doc build / --check と章立てマニフェストの受入れ fixture を作る\n\n## Objective\n\nP1 で確定した規範文書と JSON Schema だけを根拠に（実装コードを読まずに `fixture-author` へ委譲し）、\n`bitz-sdd doc build` / `--check` と `.spec/extensions/bitz-doc.yaml` の `lint` 検査の受入れ fixture（5 ビュー生成、EARS-AI 6列テーブル＋`<details>`、用語集 `glossary.md` とミニ辞書、手書きファイル共存・衝突停止・古い生成物削除、`--check` 一致/差分/衝突、マニフェスト不正・参照切れ・未分類、Core 失敗/複合ワークスペース拒否、決定性）を `fixtures/bitz-sdd/` に作成する。\n\n## Completion Criteria\n\n- `REQ-010:AC-01`〜`AC-06` と規範の全診断コード・生成ルールを網羅する受入れ fixture が `fixtures/bitz-sdd/` に追加されている\n- `uv run fixtures/bitz-sdd/validate_fixtures.py` が通過する\n- `quality-plan` の計画と、作業者と別の担当（`reviewer`）による `quality-review` の結果が `.spec/extensions/bitz-quality/TASK-020/` に記録されている\n",
+            "untrustedText": true
+          },
+          {
+            "id": "REQ-010",
+            "kind": "requirement",
+            "status": "approved",
+            "role": "requirement",
+            "path": ".spec/requirements/REQ-010.md",
+            "projection": "full",
+            "reachedBy": [
+              "addresses:TASK-020"
+            ],
+            "statementRefs": [
+              "REQ-010:AC-01",
+              "REQ-010:AC-02",
+              "REQ-010:AC-03",
+              "REQ-010:AC-04",
+              "REQ-010:AC-05",
+              "REQ-010:AC-06"
+            ],
+            "frontmatter": {
+              "id": "REQ-010",
+              "title": "単一ワークスペースの仕様文書から GFM ドキュメントを安全に生成し鮮度を検査する",
+              "status": "approved"
+            },
+            "bodyText": "# REQ-010 単一ワークスペースの仕様文書から GFM ドキュメントを安全に生成し鮮度を検査する\n\n## Intent\n\n単一ワークスペースの `.spec/`（Core 文書・拡張文書・用語集 spec・章立てマニフェスト）を唯一の正本としたまま、\n人間が読みやすくレビューしやすい GitHub Flavored Markdown（GFM）一式を `bitz-sdd doc build` で決定論的に生成し、\n`bitz-sdd doc build --check` で生成物の鮮度と手編集の有無を検査できるようにする。\nまた、既存の `docs/` 配下の手書き資料と安全共存し、未管理ファイルの上書きや削除を防ぐ。\n動作の詳細は `plugins/bitz-sdd/spec/` の規範と `plugins/bitz-sdd/schemas/` の JSON Schema を正本とし、本 REQ は利用者から見える結果だけを句にする。\n設計の経緯と裁定結果は[提案43](../../docs/04.提案資料/43_仕様文書からのドキュメント生成と用語集の設計.md) §3・§4.1・§4.3・§5・§6.4・§7・§8.2 にある。\n\n## Acceptance Criteria\n\n- [REQ-010:AC-01] [ACTOR:BitzSdd] [WHEN] 単一ワークスペースで `doc build` を実行し、Core の `doctor`・`check --full`・`index` が通過した場合 [MUST] [THEN] 出力先ディレクトリへ管理マニフェスト（`.bitz-doc-manifest.json`）、表紙（`README.md`）、現行有効仕様ブック（`book/`）、個別仕様ページ（`specs/`）、トレーサビリティ表（`traceability.md`）、ロードマップ（`roadmap.md`）、レビューダッシュボード（`review-dashboard.md`）、履歴（`archive/`）、および用語集がある場合は `glossary.md` と各仕様ページ末尾のミニ辞書を、固定の先頭生成マーカーと EARS-AI 6列テーブル＋`<details>` 原文を含む GFM として出力し、結果 JSON を返す。\n- [REQ-010:AC-02] [ACTOR:BitzSdd] [WHEN] `doc build` の再生成において、出力先に管理マニフェスト未登録または先頭生成マーカーがない既存ファイルと衝突した場合 [MUST] [THEN] いずれのファイルも書き換え・削除せずに `error` 診断と非 0 の終了コードを返し、管理マニフェストにない既存ファイルやディレクトリには一切触れない。\n- [REQ-010:AC-03] [ACTOR:BitzSdd] [WHEN] `doc build --check` を実行した場合 [MUST] [THEN] 出力先のファイルを一切書き換え・削除せずに現在の出力先と再生成結果の差分（追加・変更・削除・衝突）を判定し、差分または衝突があれば終了コード 1、完全一致すれば終了コード 0 を返す。\n- [REQ-010:AC-04] [ACTOR:BitzSdd] [WHEN] `.spec/extensions/bitz-doc.yaml` が存在し、スキーマ違反、存在しない文書 ID の指定、または存在しない付録パス（`appendices[].source`）の指定がある場合 [MUST] [THEN] `lint` および `doc build` で `error` 重大度の診断を返す。\n- [REQ-010:AC-05] [ACTOR:BitzSdd] [IF_ERROR] Core の `check --full` または `index` が通過しない場合、あるいは複合ワークスペースである場合 [MUST] [THEN] `doc build` は生成物の書込みや古い生成物の削除を行わずに診断と非 0 の終了コードを返す。\n- [REQ-010:AC-06] [ACTOR:BitzSdd] [ALWAYS] [MUST] [CONSTRAINT] `doc build` は同じ内容のワークスペースに対して実行時刻や `PYTHONHASHSEED` に依存せず常に同一バイト列の GFM と決定論的な結果 JSON を返す。\n\n## Verification\n\n`tests/bitz-sdd/` の単体試験（予定: `tests/bitz-sdd/test_doc_build.py`、コマンド `bitz-sdd`）と、`fixtures/bitz-sdd/cases/` の受入れ fixture で AC-01〜AC-06 を確かめる。\n単体試験は実装タスク（TASK-021）で作成し、実在と各 AC に対応するアサーションを確認したうえで本 REQ の `tests` に登録する。\nあわせて、リポジトリ自身の `.spec/` から使い捨ての出力先で `bitz-sdd doc build` と `--check` を実行し、既存ファイルと安全共存して生成・鮮度検査が動くことを確かめる。\n",
+            "untrustedText": true
+          },
+          {
+            "id": "TASK-019",
+            "kind": "task",
+            "status": "done",
+            "role": "work",
+            "path": ".spec/tasks/TASK-019.md",
+            "projection": "full",
+            "reachedBy": [
+              "requires:TASK-020"
+            ],
+            "statementRefs": [],
+            "frontmatter": {
+              "id": "TASK-019",
+              "title": "doc build / --check と章立てマニフェストの規範文書と JSON Schema を書く",
+              "status": "done",
+              "changes": [
+                "plugins/bitz-sdd/schemas/",
+                "plugins/bitz-sdd/spec/"
+              ]
+            },
+            "bodyText": "# TASK-019 doc build / --check と章立てマニフェストの規範文書と JSON Schema を書く\n\n## Objective\n\n提案43 §3・§4.1・§4.3・§5・§6.4・§7・§8.2 の裁定結果にもとづき、章立てマニフェスト（`.spec/extensions/bitz-doc.yaml`）、生成管理マニフェスト（`.bitz-doc-manifest.json`）、安全共存ルール、5 ビュー＋用語集ビューと EARS-AI 6列テーブル＋`<details>` の GFM 出力規則、`bitz-sdd doc build` / `--check` のコマンド契約・結果 JSON スキーマ、および `bitz-sdd lint` でのマニフェスト検査の規範文書と JSON Schema を `plugins/bitz-sdd/spec/` と `plugins/bitz-sdd/schemas/` に作成・更新する。\n\n## Completion Criteria\n\n- `plugins/bitz-sdd/spec/` に `doc build` と章立てマニフェストの規範文書が追加され、`01_共通契約.md`・`README.md` と整合している\n- `plugins/bitz-sdd/schemas/` に章立てマニフェスト・管理マニフェスト・`doc build` 結果の JSON Schema が追加され、`lint-result.schema.json` の診断コードと整合している\n- 出力バイト列の完全決定性、先頭生成マーカーによる上書き・削除・衝突停止ルール、EARS-AI テーブルエスケープ、未分類章と診断重大度が曖昧なく定まっている\n- 作業者と別の担当（`reviewer`）による独立の検分で、重大な指摘が残っていない\n",
+            "untrustedText": true
+          }
+        ],
+        "constraintLedger": {
+          "statements": []
+        },
+        "coverage": {
+          "must": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "should": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "may": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "adjacent": []
+        },
+        "durationMs": 180,
+        "diagnostics": []
+      },
+      "stderr": ""
+    }
+  ],
+  "notRun": [
+    {
+      "check": "bitz-sdd 受入れ fixture の監査（validate_fixtures.py）",
+      "reason": "品質計画の段階ではまだ fixture を作成していないため未実行。TASK-020 完了時に実行する",
+      "evidenceIds": [
+        "fixture-audit"
+      ],
+      "evidenceAvailable": false
+    },
+    {
+      "check": "bitz-sdd 受入れ fixture の実行（run_fixtures.py）",
+      "reason": "TASK-020 は実装前の fixture 作成であり、実装は後続の TASK-021 で行うため未実行",
+      "evidenceIds": [
+        "fixture-run-deferred"
+      ],
+      "evidenceAvailable": false
+    }
+  ],
+  "evidencePlan": [
+    {
+      "evidenceId": "requirements",
+      "priority": "required",
+      "reason": "承認済み REQ-010 AC-01〜AC-06 と P1 確定規範（13_doc_build.md・3 スキーマ）に過不足なく対応することを示す",
+      "checksCondition": "8 種の DOC-* 診断コードの陽性・陰性ケース、安全共存・衝突停止、--check 非変更、Core 失敗/複合拒否の各条件",
+      "method": "REQ-010・13_doc_build.md・3 スキーマと追加 fixture 一覧の突合",
+      "command": [
+        "bitz",
+        "context",
+        "TASK-020",
+        "--purpose",
+        "interpret",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "safetyPrerequisites": [
+        "作業ツリーが clean であること"
+      ],
+      "owner": "司令塔"
+    },
+    {
+      "evidenceId": "fixture-audit",
+      "priority": "required",
+      "reason": "追加した全 fixture が 03_fixtureの形式.md・lint-result.schema.json・doc-build-result.schema.json に適合し、全診断コードの陽性・陰性網羅を満たすことを機械検査する",
+      "checksCondition": "uv run --offline fixtures/bitz-sdd/validate_fixtures.py および fixtures/run_fixture_tests.py --target bitz-sdd が終了コード 0 で通過すること",
+      "method": "fixture 監査スクリプトと道具の単体試験の実行",
+      "command": [
+        "uv",
+        "run",
+        "fixtures/bitz-sdd/validate_fixtures.py"
+      ],
+      "cwd": ".",
+      "safetyPrerequisites": [
+        "ネットワークとリポジトリ外への書込みを行わないこと"
+      ],
+      "owner": "fixture-author / 司令塔"
+    },
+    {
+      "evidenceId": "diff-review",
+      "priority": "required",
+      "reason": "fixture-author が実装ソースを読まずに規範だけで期待値を作成し、仕様との食い違いがないことを独立に検分する",
+      "checksCondition": "確定コミットの差分が TASK-020 の changes 内に収まり、規範（13_doc_build.md）との齟齬がないこと",
+      "method": "reviewer による独立の品質レビュー（.spec/extensions/bitz-quality/TASK-020/review.json）",
+      "command": null,
+      "cwd": null,
+      "safetyPrerequisites": [
+        "作業者と別の実行であること",
+        "確定したコミットを渡すこと"
+      ],
+      "owner": "独立レビュー担当（reviewer）"
+    },
+    {
+      "evidenceId": "fixture-run-deferred",
+      "priority": "not_applicable",
+      "reason": "実装（TASK-021）の前段階であるため、新規 fixture に対する CLI 実行の通過は TASK-021 で検証する",
+      "checksCondition": "TASK-021 にて uv run fixtures/bitz-sdd/run_fixtures.py --jobs 6 が全件通過すること",
+      "method": "TASK-021 へ引継ぎ",
+      "command": null,
+      "cwd": null,
+      "safetyPrerequisites": [
+        "TASK-020 の fixture 確定・レビュー完了後に TASK-021 を開始すること"
+      ],
+      "owner": "実装担当（implementer）"
+    }
+  ],
+  "openQuestions": [],
+  "stopConditions": [
+    "13_doc_build.md または 3 スキーマに仕様の曖昧さ・矛盾が見つかり、仕様解釈が必要になった場合",
+    "REQ-010 の承認済み受入条件の意味変更が必要になった場合",
+    "TASK-020 の changes の外（実装コード等）を変更する必要が出た場合"
+  ],
+  "humanDecisionPending": true
+}

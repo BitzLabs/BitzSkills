@@ -1609,5 +1609,109 @@ class ReferenceTest(unittest.TestCase):
                 self.assertTrue(module.compare(module.compute(work, manifest, expected), expected), f"{fixture} が見分けない")
 
 
+class DocBuildToolsTest(TemporaryDirectoryCase):
+    """doc-build 用の run_fixtures / validate_fixtures の拡張（13 §1.2・§3・§6）。"""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.schemas = validate_fixtures.load_schemas()
+
+    def test_generated_markdown_and_deleted_files(self) -> None:
+        marker = run_fixtures.doc_generated_marker()
+        manifest = {
+            **MANIFEST,
+            "covers": [],
+            "args": ["doc", "build", "--format", "json"],
+            "steps": [{"overlay": "base", "commitDate": "2026-01-01T00:00:00+00:00"}],
+        }
+        result = {
+            "schemaVersion": "1.0",
+            "tool": "bitz-sdd",
+            "toolVersion": validate_fixtures.TOOL_VERSION,
+            "operation": "doc-build",
+            "status": "passed",
+            "checkOnly": False,
+            "outputDir": "docs",
+            "written": ["README.md"],
+            "unchanged": [],
+            "deleted": ["old/obsolete.md"],
+            "diagnostics": [],
+        }
+        manifest_text = json.dumps({"schemaVersion": "1.0", "generator": "bitz-sdd", "files": ["README.md"]}, ensure_ascii=False, indent=2) + "\n"
+        expected = {
+            "exitCode": 0,
+            "stdout": "json",
+            "result": result,
+            "files": [
+                {"path": "docs/.bitz-doc-manifest.json", "change": "modified", "text": manifest_text},
+                {"path": "docs/README.md", "change": "created"},
+                {"path": "docs/old/obsolete.md", "change": "deleted"},
+            ],
+        }
+        files = {
+            "base/.spec/bitz.yaml": FILES["base/.spec/bitz.yaml"],
+            "base/docs/.bitz-doc-manifest.json": json.dumps({"schemaVersion": "1.0", "generator": "bitz-sdd", "files": ["old/obsolete.md"]}, indent=2) + "\n",
+            "base/docs/old/obsolete.md": f"{marker}\n\n# old\n",
+        }
+        directory = write_fixture(self.tmp, manifest, expected, files)
+        # 監査が通る
+        self.assertEqual([], validate_fixtures.audit_fixture(directory, *self.schemas)[0])
+
+        def fake_cli(readme_bytes: bytes, *, delete_old: bool = True, rmdir_old: bool = True) -> str:
+            cli_dir = Path(tempfile.mkdtemp(dir=self.tmp))
+            action = f"""
+Path("docs/README.md").write_bytes({readme_bytes!r})
+Path("docs/.bitz-doc-manifest.json").write_text({manifest_text!r}, encoding="utf-8")
+if {delete_old!r}:
+    Path("docs/old/obsolete.md").unlink()
+if {rmdir_old!r}:
+    Path("docs/old").rmdir()
+"""
+            (cli_dir / "cli.py").write_text(FAKE_CLI, encoding="utf-8")
+            (cli_dir / "plan.json").write_text(
+                json.dumps({"action": action, "stdout": json.dumps(result), "stderr": "", "exit": 0}),
+                encoding="utf-8",
+            )
+            return shlex.join([sys.executable, str(cli_dir / "cli.py"), str(cli_dir / "plan.json")])
+
+        self.assertEqual([], run_fixtures.run_one(directory, fake_cli(f"{marker}\n\n# ok\n".encode("utf-8")), "no-core")[1])
+        # マーカー欠落・CRLF・末尾改行欠け・削除漏れをそれぞれ検出する
+        self.assertTrue(any("先頭生成マーカー" in p for p in run_fixtures.run_one(directory, fake_cli(b"# no marker\n"), "no-core")[1]))
+        self.assertTrue(any("改行が LF でない" in p for p in run_fixtures.run_one(directory, fake_cli(f"{marker}\r\n".encode("utf-8")), "no-core")[1]))
+        self.assertTrue(any("末尾に改行がない" in p for p in run_fixtures.run_one(directory, fake_cli(marker.encode("utf-8")), "no-core")[1]))
+        self.assertTrue(any("消えていない" in p for p in run_fixtures.run_one(directory, fake_cli(f"{marker}\n".encode("utf-8"), delete_old=False, rmdir_old=False), "no-core")[1]))
+
+    def test_validate_doc_build_invariants(self) -> None:
+        manifest = {
+            **MANIFEST,
+            "covers": ["DOC-BUILD-STALE"],
+            "args": ["doc", "build", "--check", "--format", "json"],
+            "steps": [{"overlay": "base"}],
+        }
+        stale_result = {
+            "schemaVersion": "1.0",
+            "tool": "bitz-sdd",
+            "toolVersion": validate_fixtures.TOOL_VERSION,
+            "operation": "doc-build",
+            "status": "failed",
+            "checkOnly": True,
+            "outputDir": "docs",
+            "written": ["README.md"],
+            "unchanged": [],
+            "deleted": [],
+            "diagnostics": [{"code": "DOC-BUILD-STALE", "severity": "error", "path": "docs/README.md", "line": None}],
+        }
+        base_expected = {"exitCode": 1, "stdout": "json", "result": stale_result}
+        files = {"base/.spec/bitz.yaml": FILES["base/.spec/bitz.yaml"]}
+        self.assertEqual([], validate_fixtures.audit_fixture(write_fixture(self.tmp / "ok", manifest, base_expected, files), *self.schemas)[0])
+        # checkOnly 不一致、files 非空、STALE パス不一致を検出する
+        bad_check = changed(base_expected, "result", "checkOnly", to=False)
+        self.assertTrue(any("checkOnly" in p for p in validate_fixtures.audit_fixture(write_fixture(self.tmp / "bad1", manifest, bad_check, files), *self.schemas)[0]))
+        bad_files = {**base_expected, "files": [{"path": "docs/README.md", "change": "created"}]}
+        self.assertTrue(any("files が空でない" in p for p in validate_fixtures.audit_fixture(write_fixture(self.tmp / "bad2", manifest, bad_files, files), *self.schemas)[0]))
+        bad_stale = changed(base_expected, "result", "diagnostics", 0, "path", to="docs/other.md")
+        self.assertTrue(any("DOC-BUILD-STALE のパス一覧" in p for p in validate_fixtures.audit_fixture(write_fixture(self.tmp / "bad3", manifest, bad_stale, files), *self.schemas)[0]))
+
+
 if __name__ == "__main__":
     unittest.main()

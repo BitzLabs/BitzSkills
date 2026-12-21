@@ -1,0 +1,13 @@
+{
+  "schemaVersion": "1.0",
+  "generator": "bitz-sdd",
+  "files": [
+    "README.md",
+    "book/old-chap.md",
+    "review-dashboard.md",
+    "roadmap.md",
+    "specs/REQ-001.md",
+    "specs/REQ-099.md",
+    "traceability.md"
+  ]
+}

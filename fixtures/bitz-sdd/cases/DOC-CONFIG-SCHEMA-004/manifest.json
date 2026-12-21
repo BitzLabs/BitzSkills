@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "DOC-CONFIG-SCHEMA-004",
+  "description": "outputDir の先頭要素が禁止プレフィックス（.spec や .git）の場合は DOC-CONFIG-SCHEMA になる",
+  "covers": [
+    "DOC-CONFIG-SCHEMA"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "1.0",
+  "id": "DOC-ARGS-006",
+  "description": "doc build で --format の値が json でも text でもない場合は引数の誤り（終了コード 4）になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "doc",
+    "build",
+    "--format",
+    "yaml"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

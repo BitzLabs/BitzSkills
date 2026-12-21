@@ -1,0 +1,5 @@
+schemaVersion: "1.0"
+chapters:
+  - id: "all"
+    title: "全体"
+    docs: [REQ-001, TECH-001, ADR-001, ADR-002]

@@ -246,8 +246,9 @@ RESULT_SCHEMAS = {  # 03 §4: operation ごとの結果のスキーマ
     "plan-pass": "plan-pass-result.schema.json",
     "links": "links-result.schema.json",
     "graph": "graph-result.schema.json",
+    "doc-build": "doc-build-result.schema.json",
 }
-REFERENCED_SCHEMAS = ("plan-frontmatter.schema.json",)  # 結果のスキーマが参照する、ほかのスキーマ
+REFERENCED_SCHEMAS = ("plan-frontmatter.schema.json", "doc-config.schema.json", "doc-manifest.schema.json")  # 結果のスキーマが参照する、ほかのスキーマ
 # 09_write_commands §3.5: 記録のキーの順と、値が決まっているキー
 RECORD_KEYS = ("operation", "status", "exitCode", "source", "sha256", "subjectCommit", "role", "roleReason", "argv", "cwd", "rawResult", "stderr")
 RECORD_FIXED = {
@@ -379,31 +380,66 @@ def status_codes(status: str) -> dict[str, str]:
     return codes
 
 
-def explained_status(before: dict, after: dict, paths: set[str]) -> bool:
+def explained_status(before: dict, after: dict, paths: set[str], deleted_paths: set[str] | None = None) -> bool:
     """Git の状態の違いが、期待する変更で説明できるか（03 §3 の6）。インデックスは変わってはいけない。"""
     if before is None or after is None:
         return before == after
     if before["index"] != after["index"]:
         return False
+    deleted = deleted_paths or set()
     old, new = status_codes(before["status"]), status_codes(after["status"])
     for path in old.keys() | new.keys():
         b, a = old.get(path), new.get(path)
         if a == b:
             continue
         staged = " " if b in (None, "??") else b[0]
-        if path not in paths or (a is None and staged != " ") or (a not in (None, "??") and (a[0] != staged or a[1] not in " M")):
+        allowed_wt = " MD" if path in deleted else " M"
+        if path not in paths or (a is None and staged != " ") or (a not in (None, "??") and (a[0] != staged or a[1] not in allowed_wt)):
             return False
     return True
 
 
+def doc_generated_marker() -> str:
+    """生成 Markdown の先頭生成マーカー（doc-config.schema.json の $defs/rules）。"""
+    return load_result_schemas()["doc-config.schema.json"]["$defs"]["rules"]["const"]["generatedMarker"]
+
+
+def generated_markdown_differences(content: bytes) -> list[str]:
+    """text を省いた doc build 生成 Markdown の規範要件（UTF-8、LF、末尾改行、先頭生成マーカー。13 §1.2・§3）を確かめる。"""
+    try:
+        text = content.decode("utf-8")
+    except UnicodeDecodeError as error:
+        return [f"UTF-8 として読めない: {error}"]
+    if text.startswith("\ufeff"):
+        return ["BOM が付いている"]
+    if "\r" in text:
+        return ["改行が LF でない（CR を含む）"]
+    if not text.endswith("\n"):
+        return ["末尾に改行がない"]
+    first_line = text.split("\n", 1)[0]
+    marker = doc_generated_marker()
+    if first_line != marker:
+        return [f"1行目が先頭生成マーカー {marker!r} でない: {first_line!r}"]
+    return []
+
+
 def compare_files(expected: list[dict], before: dict, after: dict, work: Path) -> tuple[list[str], list[str]]:
-    """作業ツリーの違いを files と比べる（03 §4.1）。files との食い違いと、files にない変更のパスを返す。"""
+    """作業ツリーの違いを files と比べる（03 §4.1、13 §3）。files との食い違いと、files にない変更のパスを返す。"""
     problems: list[str] = []
     paths = {item["path"] for item in expected}
-    parents = {parent.as_posix() for path in paths for parent in Path(path).parents}
+    created_or_modified = {item["path"] for item in expected if item["change"] != "deleted"}
+    deleted = {item["path"] for item in expected if item["change"] == "deleted"}
+    parents = {parent.as_posix() for path in created_or_modified for parent in Path(path).parents}
+    deleted_parents = {parent.as_posix() for path in deleted for parent in Path(path).parents}
     for item in expected:
         path, change = item["path"], item["change"]
         old, new = before.get(path), after.get(path)
+        if change == "deleted":
+            if old is None:
+                problems.append(f"files の {path} が実行の前にない（期待 deleted）")
+            elif new is not None:
+                problems.append(f"files の {path} が消えていない（期待 deleted）")
+            continue
         if new is None or new == old:
             problems.append(f"files の {path} が{'ない' if new is None else '変わっていない'}（期待 {change}）")
             continue
@@ -417,12 +453,17 @@ def compare_files(expected: list[dict], before: dict, after: dict, work: Path) -
         content = (work / path).read_bytes()
         if "record" in item:
             problems += [f"files の {path}: {line}" for line in record_differences(item["record"], content)]
-        elif content != item["text"].encode("utf-8"):
-            problems.append(f"files の {path} の中身が違う:\n  期待: {item['text'].encode('utf-8')!r}\n  実際: {content!r}")
+        elif "text" in item:
+            if content != item["text"].encode("utf-8"):
+                problems.append(f"files の {path} の中身が違う:\n  期待: {item['text'].encode('utf-8')!r}\n  実際: {content!r}")
+        else:
+            problems += [f"files の {path}: {line}" for line in generated_markdown_differences(content)]
     unexpected = [
         path
         for path in harness.differences(before, after)
-        if path not in paths and not (path in parents and path not in before and after[path]["kind"] == "directory")
+        if path not in paths
+        and not (path in parents and path not in before and after[path]["kind"] == "directory")
+        and not (path in deleted_parents and path in before and before[path]["kind"] == "directory" and path not in after)
     ]
     return problems, unexpected
 
@@ -435,7 +476,8 @@ def describe_changes(before: dict, after: dict, files: list[dict], work: Path) -
             if unexpected:
                 problems.append("CLI が作業ツリーを書き換えた（03 §3 の6）: " + "、".join(unexpected[:10]))
         elif name == "git":
-            if not explained_status(before["git"], after["git"], {item["path"] for item in files}):
+            deleted_paths = {item["path"] for item in files if item.get("change") == "deleted"}
+            if not explained_status(before["git"], after["git"], {item["path"] for item in files}, deleted_paths):
                 problems.append("CLI がGit の状態かインデックスを書き換えた（03 §3 の6）")
         else:
             problems.append("CLI がHOMEを書き換えた（03 §3 の6）: " + "、".join(harness.differences(before[name], after[name])[:10]))
@@ -514,7 +556,7 @@ def core_status_one(directory: Path, core_argv: str) -> tuple[str, str]:
     manifest, expected = load_fixture(directory)
     args = manifest["args"]
     command = " ".join(args[: 1 if args[:1] in (["lint"], ["links"], ["graph"]) else 2])
-    if command not in ("lint", "plan status", "plan next", "plan pass", "record verify", "links", "graph") or manifest.get("core", "real") != "real" or expected["stdout"] != "json":
+    if command not in ("lint", "plan status", "plan next", "plan pass", "record verify", "links", "graph", "doc build") or manifest.get("core", "real") != "real" or expected["stdout"] != "json":
         return fixture_id, "対象外（Core を呼ぶコマンドの JSON で、Core が real の fixture だけを見る）"
     diagnostics = expected["result"]["diagnostics"]
     codes = {d["code"] for d in diagnostics}
@@ -545,6 +587,19 @@ def core_status_one(directory: Path, core_argv: str) -> tuple[str, str]:
             passing, summary = index_status(data)
             expects_failure = codes & {"EXT-CORE-INDEX-FAILED", "EXT-CORE-INDEX-UNAVAILABLE"}
             return fixture_id, f"{'OK' if passing != bool(expects_failure) else 'MISMATCH'} exit={code} {summary}"
+        if command == "doc build":
+            check_code, check_data = run(["check", "--full", "--format", "json"])
+            check_status = check_data.get("status")
+            check_codes = sorted({d.get("code") for d in check_data.get("diagnostics", [])})
+            check_passing = check_status in ("passed", "passed_with_warnings")
+            if "EXT-CORE-CHECK-FAILED" in codes:
+                verdict = "OK" if not check_passing else "MISMATCH"
+                return fixture_id, f"{verdict} check_exit={check_code} check_status={check_status} codes={','.join(check_codes)}"
+            idx_code, idx_data = run(["index", "--format", "json"])
+            idx_passing, idx_summary = index_status(idx_data)
+            expects_idx_failure = bool(codes & {"EXT-CORE-INDEX-FAILED", "EXT-CORE-INDEX-UNAVAILABLE"})
+            verdict = "OK" if check_passing and (idx_passing != expects_idx_failure) else "MISMATCH"
+            return fixture_id, f"{verdict} check_status={check_status} index_exit={idx_code} {idx_summary}"
         base = ["--base", args[args.index("--base") + 1]] if "--base" in args else []
         code, data = run(["check", "--full", "--format", "json", *base])
         status = data.get("status")

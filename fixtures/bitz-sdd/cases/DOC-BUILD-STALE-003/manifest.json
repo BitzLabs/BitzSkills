@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "DOC-BUILD-STALE-003",
+  "description": "--check を付けない doc build では出力先が空でも DOC-BUILD-STALE にならず生成して通過する",
+  "covers": [
+    "DOC-BUILD-STALE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "doc",
+    "build",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

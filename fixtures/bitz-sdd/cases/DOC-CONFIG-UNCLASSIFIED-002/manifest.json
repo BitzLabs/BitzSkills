@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "DOC-CONFIG-UNCLASSIFIED-002",
+  "description": "chapters ありで未分類の現行有効文書がある場合は doc build で info 診断を出しつつ book/unclassified.md を生成して通過する",
+  "covers": [
+    "DOC-CONFIG-UNCLASSIFIED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "doc",
+    "build",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

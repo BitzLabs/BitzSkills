@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "DOC-CONFIG-UNCLASSIFIED-003",
+  "description": "chapters 未指定または空配列のときは現行有効文書があっても DOC-CONFIG-UNCLASSIFIED にならない",
+  "covers": [
+    "DOC-CONFIG-UNCLASSIFIED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

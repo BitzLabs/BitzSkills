@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "1.0",
+  "id": "DOC-BUILD-002",
+  "description": "章立てマニフェスト・カスタム出力先・用語集・付録ありの doc build で glossary.md と章ページを生成し draft のみの章は book/ に作らず置換済み ADR を archive/ へ振り分ける",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "doc",
+    "build",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

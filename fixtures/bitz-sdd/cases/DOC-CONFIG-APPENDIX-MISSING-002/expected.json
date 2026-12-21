@@ -1,0 +1,19 @@
+{
+  "exitCode": 1,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.14.0",
+    "operation": "lint",
+    "status": "failed",
+    "diagnostics": [
+      {
+        "code": "DOC-CONFIG-APPENDIX-MISSING",
+        "severity": "error",
+        "path": ".spec/extensions/bitz-doc.yaml",
+        "line": null
+      }
+    ]
+  }
+}
