@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "doc-config.schema.json",
-  "$comment": "章立てマニフェスト（.spec/extensions/bitz-doc.yaml、spec/13_doc_build.md §2）。値はすべて文字列として読んだ後に検証する。$defs/rules は doc build とマニフェスト検査の定数の正本である",
+  "$comment": "章立てマニフェスト（.spec/extensions/bitz-doc.yaml、spec/13_doc_build.md §2・§7）。値はすべて文字列として読んだ後に検証する。$defs/rules は doc build とマニフェスト検査の定数の正本である",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -179,7 +179,12 @@
           "Acceptance Criteria",
           "Contract",
           "Constraints"
-        ]
+        ],
+        "workspaceIdPattern": "^[a-z][a-z0-9-]{0,31}$",
+        "allWorkspacesScope": "all-workspaces",
+        "multiMaxMembersDefault": 20,
+        "multiMaxMembersLimit": 100,
+        "multiMaxExcludeCount": 100
       }
     }
   }
