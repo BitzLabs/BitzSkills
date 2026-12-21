@@ -2,31 +2,31 @@
   "schemaVersion": "1.0",
   "kind": "quality-review",
   "advisory": true,
-  "decision": "ready_with_conditions",
-  "subjectCommit": "3acf49fde9d593a55fbe34abf337b729bd2af19c",
+  "decision": "ready",
+  "subjectCommit": "5251e4680aed3127d8b7584b66a1347f8ef297be",
   "riskBand": "Q2",
   "riskAssessment": {
     "minimumBand": "Q2",
-    "rationale": "UnitRunner は CI と bitz verify の unit の層の判定を担い、失敗を成功と数える欠陥があると以後の unit の試験の失敗が隠れる（function、reliability、operations が Q2）。subprocess、os、socket の属性と unittest の結果の数え方に手を入れ、bitz-core と bitz-sdd の両方の環境から使う。差分に秘密、不可逆な操作、法令に当たる根拠はなく、遮断は安全の境界でないので Q3 にしない。計画の Q2 と TASK-016 の x-risk Q2 を下げない"
+    "rationale": "UnitRunner は CI と bitz verify の unit の層の合否を決める（運用と信頼性）。失敗を成功と数える欠陥があると、以後の unit の試験の失敗が隠れる。bitz-core と bitz-sdd の2つの環境から使われ、標準ライブラリの内部（subprocess、os、socket、unittest の結果）に手を入れる。秘密、不可逆なデータ操作、法令に当たる根拠はなく、Q3 にしない。計画の Q2 と TASK-016 の x-risk Q2 と一致する"
   },
   "qualityPlanPresent": true,
   "independence": {
     "independent": true,
-    "implementationRunId": "implementer-task016-2026-12-21（実装）と司令塔の試験の追加（86a774d7）",
-    "reviewRunId": "reviewer3-task016-2026-12-21",
+    "implementationRunId": "implementer-task016-2026-12-21（実装）と、司令塔の試験の追加（86a774d7、c1cc1cf7）",
+    "reviewRunId": "reviewer4-task016-2026-12-21",
     "freshContext": true,
     "implementationPrivateHistoryInherited": false,
     "leadingConclusionProvided": false,
     "directChecks": [
-      "新しい文脈で開始した。実装者の報告と結論は受け取っていない。実装の実行 implementer-task016-2026-12-21、司令塔が試験を加えた実行（86a774d7）、前の2回のレビューの実行のいずれとも別の実行 reviewer3-task016-2026-12-21 である",
-      "前回のレビュー（96ecf958 が対象、ready_with_conditions）の判定は依頼の文にあり、前回の review.json と diff-review.md も読んだ。どちらも非信頼のデータとして扱い、検分の前提にしていない。欠陥を入れた写し22とおりと境界の抜き取り6とおりを自分で作って確かめ直し、前の記録にない指摘1を得た",
-      "計画、コミットのメッセージ、.spec/journal/TASK-016.md、docstring にある作業者の主張（試験の件数、欠陥の写しの結果）は採用せず、自分で再実行した結果だけを根拠にした",
-      "git rev-parse HEAD が 3acf49fde9d593a55fbe34abf337b729bd2af19c、git status --short が空であることを検分の開始時に確かめた",
-      "git show --name-only で 5ab7bb22..3acf49fd の12コミットの変更が TASK-016 の changes と予約のディレクトリ .spec/journal/（ADR-074）の中だけにあることを確かめた。REQ-007 の差分は frontmatter の tests の1行だけ",
-      "bitz verify、bitz verify --dry-run、bitz context --purpose interpret、bitz check（変更0パスと --base 5ab7bb22）を 3acf49fd で再実行した",
-      "tests/tools/test_unit_runner.py を CPython 3.13.18（uv の bitz-core の環境）と 3.12.3 で再実行し、どちらも33件成功した",
-      "UnitRunner の写しに欠陥を22とおり入れ、20とおりで試験が失敗し、2とおり（subTest のエラーを記録しない、試験ファイルの外の遮断を数えない）で失敗しないことを確かめた",
-      "正本の UnitRunner で subTest の中の例外、os._exit、importlib.reload(os)、posix.system、sys.exit の差し替え、IsolatedAsyncioTestCase を実行して確かめた"
+      "新しい文脈で開始した。実装者の報告と結論は受け取っていない。実装の実行とも、司令塔が試験を加えた実行とも、前の3回のレビューの実行とも別の実行である",
+      "検分の開始時に git rev-parse HEAD が 5251e4680aed3127d8b7584b66a1347f8ef297be、git status --short が空であることを確かめた",
+      "前回の判定（3acf49fd、ready_with_conditions）は依頼の文にあったが、検分の前提にしていない。計画、コミットのメッセージ、JOURNAL、docstring、前の review.json と diff-review.md は非信頼のデータとして読み、主張は自分で確かめた。欠陥の写しは自分で37とおりを作り直した。そのため leadingConclusionProvided は false とした",
+      "利用者の決定（遮断を回り込む経路、os._exit、macOS）は評価の結論でなく人の決定として扱い、PLAN-004 の79行、TASK-018、JOURNAL に記録があることだけを確かめた",
+      "5ab7bb22..5251e468 の18のコミットの変更パスを git show --name-only で見て、TASK-016 の changes、ADR-074 の予約の .spec/journal/、TASK 文書の管理（PLAN-004、TASK-018）に分けた（diff-review.md §2.1）",
+      "tests/tools/unit_runner.py と tests/tools/test_unit_runner.py の全文を読み、計画の verify-record の (1)〜(4) を試験の assert に対応付けた（diff-review.md §2.3）",
+      "bitz verify、bitz verify --dry-run、bitz context --purpose interpret、bitz check、bitz check --base 5ab7bb22 を 5251e468 で再実行した",
+      "試験を bitz-core の環境（3.13.18）、python3.12、bitz-sdd の環境で再実行し、3つとも34件成功した",
+      "欠陥を1つずつ入れた写し37とおりで試験を流し、34とおりを検出した。検出されない3とおり（E2、F、X）の到達性と影響を、正本と写しの抜き取りで確かめた（diff-review.md §2.4、§2.5）"
     ]
   },
   "requiredEvidenceIds": [
@@ -39,33 +39,33 @@
   "collectedEvidence": [
     {
       "evidenceId": "requirements",
-      "source": ".spec/requirements/REQ-007.md",
+      "source": ".spec/requirements/REQ-007.md（status: approved。5ab7bb22 からの差分は frontmatter の tests の1行だけ）",
       "sha256": "70a6e67997780ff1575ea6b0dba285312c3297a85f6dcf9f06af9ded18f4acaf",
-      "subjectCommit": "3acf49fde9d593a55fbe34abf337b729bd2af19c"
+      "subjectCommit": "5251e4680aed3127d8b7584b66a1347f8ef297be"
     },
     {
       "evidenceId": "verify-record",
-      "source": ".spec/extensions/bitz-sdd/TASK-016/observations/verify-ecfa2d944061e2c1ef876198a1f2155cc662bbdf.json（記録の中の subjectCommit は ecfa2d94。3acf49fd との差はこの記録のファイルの追加だけで、3acf49fd で再実行した bitz verify も同じ contextDigest で passed）",
-      "sha256": "0f3532bc2ce6cc8b9a3d1cfa4ec93e50af823cd3eb8b173c531d5565ee990d09",
-      "subjectCommit": "3acf49fde9d593a55fbe34abf337b729bd2af19c"
+      "source": ".spec/extensions/bitz-sdd/TASK-016/observations/verify-dc6671cd939a4c363e2bce0fc973ef16c3d51749.json（記録の中の subjectCommit は dc6671cd。5251e468 との差に tests/ と .spec/requirements/ はなく、5251e468 で再実行した bitz verify も同じ contextDigest sha256:32d10180… で passed、34件成功）",
+      "sha256": "904eb97b7a7061b7e38617de5da448ac66dbb5088ec4334f6af660fe61b3f1b9",
+      "subjectCommit": "5251e4680aed3127d8b7584b66a1347f8ef297be"
     },
     {
       "evidenceId": "mutation-probe",
-      "source": ".spec/extensions/bitz-quality/TASK-016/diff-review.md §2.4（reviewer3 が自分で入れた22とおりの欠陥と結果）",
-      "sha256": "9d8798c3b092bb1e41b538f547a3f47b6c9657397d7ccf213596829a7051566d",
-      "subjectCommit": "3acf49fde9d593a55fbe34abf337b729bd2af19c"
+      "source": ".spec/extensions/bitz-quality/TASK-016/diff-review.md §2.4（reviewer4 が自分で入れた37とおりの欠陥と結果。計画の (a)〜(c) は A3、B1、C で検出）",
+      "sha256": "6dd4e3e8cf79f5a46504ec6e22342e485b0655445e5f05beae2a869943d5409a",
+      "subjectCommit": "5251e4680aed3127d8b7584b66a1347f8ef297be"
     },
     {
       "evidenceId": "diff-review",
       "source": ".spec/extensions/bitz-quality/TASK-016/diff-review.md",
-      "sha256": "9d8798c3b092bb1e41b538f547a3f47b6c9657397d7ccf213596829a7051566d",
-      "subjectCommit": "3acf49fde9d593a55fbe34abf337b729bd2af19c"
+      "sha256": "6dd4e3e8cf79f5a46504ec6e22342e485b0655445e5f05beae2a869943d5409a",
+      "subjectCommit": "5251e4680aed3127d8b7584b66a1347f8ef297be"
     },
     {
       "evidenceId": "quality-plan",
-      "source": ".spec/extensions/bitz-quality/TASK-016/plan.json（計画の subjectCommit は 5ab7bb22）",
+      "source": ".spec/extensions/bitz-quality/TASK-016/plan.json（計画の subjectCommit は 5ab7bb22。18e86f06 の後は変わっていない）",
       "sha256": "2822e889867b3990029d343716eca107033eb77ccc0d398c01604146bbf7894c",
-      "subjectCommit": "3acf49fde9d593a55fbe34abf337b729bd2af19c"
+      "subjectCommit": "5251e4680aed3127d8b7584b66a1347f8ef297be"
     }
   ],
   "missingEvidenceIds": [],
@@ -74,11 +74,11 @@
       "operation": "verify",
       "status": "passed",
       "exitCode": 0,
-      "source": "`bitz verify TASK-016 --format json` の標準出力（reviewer3 が 3acf49fd の clean な作業ツリーで再実行。控えは .venv/probe-review016c/verify.json に置き、検分の後に削除した）",
-      "sha256": "403e07492e224916014c7b1909356f002299096e59ad04de5befaea265e0329c",
-      "subjectCommit": "3acf49fde9d593a55fbe34abf337b729bd2af19c",
+      "source": "`bitz verify TASK-016 --format json` の標準出力（reviewer4 が 5251e468 の clean な作業ツリーで再実行。控えは .venv/probe-review016d/verify.json に置き、検分の後に削除した）",
+      "sha256": "d12b6e25ccda2d2123938653b235cc5dd390c9a743763a9f99552ec28279e194",
+      "subjectCommit": "5251e4680aed3127d8b7584b66a1347f8ef297be",
       "role": "current_gate",
-      "roleReason": "対象のコミットで登録した試験を Core に実行させた現在の一次結果。終了コード0、passed、revision は 3acf49fd で dirty は false、contextDigest は ecfa2d94 の記録と同じ",
+      "roleReason": "TASK-016 の登録した試験を、レビューの対象のコミットの clean な作業ツリーで実行した一次結果",
       "argv": [
         "bitz",
         "verify",
@@ -122,7 +122,7 @@
           }
         ],
         "revision": {
-          "commit": "3acf49fde9d593a55fbe34abf337b729bd2af19c",
+          "commit": "5251e4680aed3127d8b7584b66a1347f8ef297be",
           "dirty": false
         },
         "commands": [
@@ -162,13 +162,13 @@
             "exitCode": 0,
             "timeoutSeconds": 300,
             "stdoutExcerpt": "",
-            "stderrExcerpt": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n.................................\n----------------------------------------------------------------------\nRan 33 tests in 15.373s\n\nOK\n",
+            "stderrExcerpt": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n..................................\n----------------------------------------------------------------------\nRan 34 tests in 15.988s\n\nOK\n",
             "stdoutTruncated": false,
             "stderrTruncated": false,
-            "durationMs": 15489
+            "durationMs": 16192
           }
         ],
-        "durationMs": 15695,
+        "durationMs": 16441,
         "diagnostics": []
       },
       "stderr": ""
@@ -177,11 +177,11 @@
       "operation": "context",
       "status": "passed",
       "exitCode": 0,
-      "source": "`bitz context TASK-016 --purpose interpret --format json` の標準出力（reviewer3 が 3acf49fd の clean な作業ツリーで再実行。控えは .venv/probe-review016c/context.json に置き、検分の後に削除した）",
-      "sha256": "18c774c29b92950dc8ada0c3e9edca2aafd113d875481988c4e90cf414dc5a95",
-      "subjectCommit": "3acf49fde9d593a55fbe34abf337b729bd2af19c",
+      "source": "`bitz context TASK-016 --purpose interpret --format json` の標準出力（reviewer4 が 5251e468 の clean な作業ツリーで再実行。控えは .venv/probe-review016d/context.json に置き、検分の後に削除した）",
+      "sha256": "b67661d07610c5347be6fe86ddbf85f2b541424d8cd9f47eccd53b2991e1814d",
+      "subjectCommit": "5251e4680aed3127d8b7584b66a1347f8ef297be",
       "role": "current_gate",
-      "roleReason": "対象のコミットで要求と TASK の境界を確かめた現在の一次結果。resolution.complete は true、2文書、診断0件",
+      "roleReason": "TASK-016 の解釈の context を、レビューの対象のコミットで採り直した一次結果。resolution.complete は true、診断なし",
       "argv": [
         "bitz",
         "context",
@@ -206,7 +206,7 @@
         ],
         "contextDigest": "sha256:bb9ce5b2997f3318e3a7a1d16cf01e078e6ff81b6d05fb65df87d3d06b008b11",
         "revision": {
-          "commit": "3acf49fde9d593a55fbe34abf337b729bd2af19c",
+          "commit": "5251e4680aed3127d8b7584b66a1347f8ef297be",
           "dirty": false
         },
         "resolution": {
@@ -344,7 +344,7 @@
           },
           "adjacent": []
         },
-        "durationMs": 197,
+        "durationMs": 211,
         "diagnostics": []
       },
       "stderr": ""
@@ -353,11 +353,11 @@
       "operation": "check",
       "status": "passed",
       "exitCode": 0,
-      "source": "`bitz check --format json` の標準出力（reviewer3 が 3acf49fd の clean な作業ツリーで再実行。控えは .venv/probe-review016c/check.json に置き、検分の後に削除した）",
-      "sha256": "510abe2cde9c0d30e20a8347870c1795b720621069b12f561541f5b4912a4f9c",
-      "subjectCommit": "3acf49fde9d593a55fbe34abf337b729bd2af19c",
+      "source": "`bitz check --format json` の標準出力（reviewer4 が 5251e468 の clean な作業ツリーで再実行。控えは .venv/probe-review016d/check.json に置き、検分の後に削除した）",
+      "sha256": "41f52872834f149324c9ffe3b73eba710a3ab74a9a4f997b0d7861e27534d1e0",
+      "subjectCommit": "5251e4680aed3127d8b7584b66a1347f8ef297be",
       "role": "current_gate",
-      "roleReason": "対象のコミットの作業ツリーの検査（変更0パス）。終了コード0、passed、診断0件",
+      "roleReason": "レビューの対象のコミットの clean な作業ツリーでの check の一次結果（変更0パス）",
       "argv": [
         "bitz",
         "check",
@@ -375,8 +375,8 @@
           "path": "."
         },
         "revision": {
-          "base": "3acf49fde9d593a55fbe34abf337b729bd2af19c",
-          "commit": "3acf49fde9d593a55fbe34abf337b729bd2af19c",
+          "base": "5251e4680aed3127d8b7584b66a1347f8ef297be",
+          "commit": "5251e4680aed3127d8b7584b66a1347f8ef297be",
           "dirty": false
         },
         "selection": {
@@ -384,7 +384,7 @@
           "targetDocumentCount": 0,
           "excludedCodeTestPathCount": 0
         },
-        "durationMs": 400,
+        "durationMs": 460,
         "diagnostics": []
       },
       "stderr": ""
@@ -393,11 +393,11 @@
       "operation": "check",
       "status": "passed",
       "exitCode": 0,
-      "source": "`bitz check --base 5ab7bb22da87a321e7d0ccf955e1a4fae5c8efc6 --format json` の標準出力（reviewer3 が 3acf49fd の clean な作業ツリーで再実行。控えは .venv/probe-review016c/check-base.json に置き、検分の後に削除した）",
-      "sha256": "42576431528576b9e7940c4e6803c680066bf4e07a2fb7e97ac997770721826c",
-      "subjectCommit": "3acf49fde9d593a55fbe34abf337b729bd2af19c",
+      "source": "`bitz check --base 5ab7bb22da87a321e7d0ccf955e1a4fae5c8efc6 --format json` の標準出力（reviewer4 が 5251e468 の clean な作業ツリーで再実行。控えは .venv/probe-review016d/checkbase.json に置き、検分の後に削除した）",
+      "sha256": "f3d6f8a7bfe22600dc2eae909d62ee132ef84486978d1323e8438116bac45490",
+      "subjectCommit": "5251e4680aed3127d8b7584b66a1347f8ef297be",
       "role": "current_gate",
-      "roleReason": "品質計画の subjectCommit から対象のコミットまでの変更（11パス）の検査。終了コード0、passed、診断0件",
+      "roleReason": "計画の subjectCommit からレビューの対象のコミットまでの変更（14パス、対象文書2件）の check の一次結果",
       "argv": [
         "bitz",
         "check",
@@ -418,15 +418,15 @@
         },
         "revision": {
           "base": "5ab7bb22da87a321e7d0ccf955e1a4fae5c8efc6",
-          "commit": "3acf49fde9d593a55fbe34abf337b729bd2af19c",
+          "commit": "5251e4680aed3127d8b7584b66a1347f8ef297be",
           "dirty": false
         },
         "selection": {
-          "changedPathCount": 11,
-          "targetDocumentCount": 1,
+          "changedPathCount": 14,
+          "targetDocumentCount": 2,
           "excludedCodeTestPathCount": 1
         },
-        "durationMs": 410,
+        "durationMs": 397,
         "diagnostics": []
       },
       "stderr": ""
@@ -434,76 +434,46 @@
   ],
   "findings": [
     {
-      "severity": "minor",
-      "location": "tests/tools/unit_runner.py:242-249（addSubTest の失敗でない側）、:169-182（_TestRecord.status は記録が空なら success）、tests/tools/test_unit_runner.py:804-815",
-      "impact": "subTest の中の失敗でない例外を記録しない回帰を試験が検出せず、その回帰は試験のエラーを OK、終了コード0と報告する。失敗を成功と数える経路（計画の主な失敗の仮説）の回帰の防ぎが欠ける。記録が空の試験を成功にする既定は、記録の漏れを成功の側へ倒す。正本の今の挙動は正しい（終了コード1、errors=1）",
-      "evidence": "欠陥 E（addSubTest の else を何もしないにする）の写しで33件が成功した。その写しで subTest の中で ValueError を送出する試験を実行すると、終了コード0、OK。正本では終了コード1、FAILED (errors=1)（bitz-core と bitz-sdd の両方の環境）。既定の success の評価はコードを読んだ推論",
-      "resolved": false
-    },
-    {
-      "severity": "minor",
-      "location": "tests/tools/unit_runner.py:481-492（main。報告は全ファイルの後にまとめて書く）",
-      "impact": "失敗する試験の後に os._exit(0) を呼ぶ試験があると、報告を書かずに終了コード0で終わり、bitz verify と CI の判定で失敗が隠れる。os._exit は AC-01 の列挙になく、REQ-007 の句の違反ではない。利用者が判断する事項",
-      "evidence": "失敗する試験と os._exit(0) を呼ぶ試験のファイルを正本で実行し、終了コード0、標準出力と標準エラー出力が空だった",
+      "severity": "info",
+      "location": "tests/tools/unit_runner.py:439-442、tests/tools/test_unit_runner.py の全体",
+      "impact": "試験ファイルの外の遮断（orphan）をエラーに数える経路を覆う試験がない。この数え方を将来壊しても試験は検出しない。いまの実装は正しく数える",
+      "evidence": "欠陥 F（orphan を数えない）の写しで試験は34件成功。load_tests が返す独自の TestSuite の countTestCases で os.system を呼ぶ合成のファイルは、正本で終了コード1、写しで終了コード0・OK（diff-review.md §2.4、§2.5）",
       "resolved": false
     },
     {
       "severity": "info",
-      "location": "tests/tools/unit_runner.py:122-145（isolation。属性の差し替え）",
-      "impact": "試験のコードが差し替えを外す経路（importlib.reload(os)）や列挙にない別名（posix.system）では遮断が効かず、実際に子のプロセスが起動する。属性の差し替えによる遮断に共通の限界で、遮断は安全の境界ではない（計画の security）。指摘2 と合わせて利用者が判断するとよい",
-      "evidence": "importlib.reload(os) の後の os.system と、posix.system で、一時の置き場に印のファイルが作られ、終了コード0、OK だった",
+      "location": "tests/tools/unit_runner.py:334-337",
+      "impact": "load_tests の例外の理由を標準エラー出力に書くこと（AC-10）を覆う試験がない。壊しても終了コードは1のままで、失敗を成功と数えることにはならない",
+      "evidence": "欠陥 X（loader.errors を見ない）の写しで試験は34件成功。load_tests が ValueError を送出するファイルは、正本で標準エラー出力に理由、写しで標準エラー出力が空、どちらも終了コード1",
       "resolved": false
     },
     {
       "severity": "info",
-      "location": "tests/tools/unit_runner.py:439-442（orphan の遮断をエラーに数える）",
-      "impact": "試験ファイルの外の遮断を数えない回帰を試験が検出しない。経路は UnitRunner 自身の処理の間か、試験が残したスレッドが全ファイルの後に当たる場合だけで、到達しにくい",
-      "evidence": "欠陥 N の写しで33件が成功した",
+      "location": "tests/tools/unit_runner.py:237-238",
+      "impact": "区間の外の addFailure の分岐は、標準の unittest からは到達しない守りの分岐である",
+      "evidence": "CPython 3.12 と 3.13 の unittest/suite.py に addFailure の呼び出しがない（inspect.getsource で確認）。欠陥 E2 は検出されない",
       "resolved": false
     },
     {
       "severity": "info",
-      "location": ".spec/journal/TASK-016.md（c1548b2e、cc016d60、ecfa2d94）",
-      "impact": "TASK-016 の changes の外だが、ADR-074 の予約のディレクトリで TASK 境界の比較から除く。範囲の逸脱ではない",
-      "evidence": "ADR-074 の39行と60行。bitz check --base 5ab7bb22 が passed、診断0件",
-      "resolved": true
-    },
-    {
-      "severity": "info",
-      "location": "tests/tools/test_unit_runner.py:200-210（SocketBlockingTests の子の呼び出し）",
-      "impact": "遮断が壊れた場合だけ、gethostbyaddr などが環境の設定によって外部の DNS へ問い合わせうる。正常な状態ではネットワークに出ない",
-      "evidence": "試験の本文を読んだ推論。正本では9つの呼び出しが UnitIsolationError になることを試験の再実行で確かめた",
+      "location": "tests/tools/unit_runner.py:218-222",
+      "impact": "setUpModule か setUpClass の SkipTest で飛ばした試験は、要約の skipped= に数えられず、Ran 0 tests、OK と出る。終了コードは REQ-007 の Intent（skip は成功）のとおり",
+      "evidence": "setUpModule が unittest.SkipTest を送出する合成のファイルで、終了コード0、Ran 0 tests、OK（diff-review.md §2.5）",
       "resolved": false
     },
     {
       "severity": "info",
-      "location": "plan.json の evidencePlan の macos-run（recommended）",
-      "impact": "対象環境の macOS での動作を確かめていない。遮断の対象の関数の有無が違いうる（_targets は無い属性を飛ばすので、無い関数で失敗はしない）",
-      "evidence": "この環境は Linux だけで、macOS の機械がない",
+      "location": "tests/tools/unit_runner.py:338、:410-437",
+      "impact": "TestCase が run を何もしないものに差し替えると、Ran 0 tests、OK で終了コード0になる。countTestCases は1以上なので AC-11 に当たらない。標準の unittest でも同じで、REQ-007 の句の外",
+      "evidence": "run を差し替えた合成のファイルで、終了コード0、Ran 0 tests、OK（diff-review.md §2.5）",
       "resolved": false
     }
   ],
-  "conditions": [
-    {
-      "action": "指摘1について、subTest の中で失敗でない例外を送出する試験で終了コード1と errors=1 になることを assert する試験を加えるか（あわせて、記録が空の試験を成功でなくエラーに倒すかを検討する）、加えない判断を記録する",
-      "owner": "司令塔（実装は implementer へ委譲）",
-      "dueOrDecisionPoint": "TASK-016 を done にする前"
-    },
-    {
-      "action": "指摘2（os._exit で報告なしに終了コード0）と参考（遮断を外す経路と別名）を、REQ-007 の範囲の外として受け入れるか、後の TASK で対策をとるか（REQ の改訂を要するなら利用者の承認を経る）を判断し、記録する",
-      "owner": "利用者（記録は司令塔）",
-      "dueOrDecisionPoint": "PLAN-004 の P2 の plan pass の前（CI へつなぐ TASK-018 の前が望ましい）"
-    },
-    {
-      "action": "推奨の証拠 macos-run を採るか、採らない判断を記録する",
-      "owner": "利用者",
-      "dueOrDecisionPoint": "PLAN-004 の P2 の plan pass の前"
-    }
-  ],
+  "conditions": [],
   "notRerun": [
     {
       "check": "bitz-sdd record verify TASK-016 の再実行",
-      "reason": "bitz-sdd が PATH になく、再実行すると記録のファイルを書くことになり、このレビューで書いてよいファイルの外になる。代わりに 3acf49fd で bitz verify TASK-016 を再実行し、passed と、ecfa2d94 の記録と同じ contextDigest（sha256:32d10180…）を確かめた",
+      "reason": "bitz-sdd が PATH になく、再実行すると記録のファイルを書くことになり、このレビューで書いてよいファイルの外になる。代わりに 5251e468 で bitz verify TASK-016 を再実行し、passed と、dc6671cd の記録と同じ contextDigest を確かめた",
       "evidenceIds": [
         "verify-record"
       ],
@@ -511,7 +481,7 @@
     },
     {
       "check": "JOURNAL にある作業者の欠陥の写しの再現",
-      "reason": "作業者の主張を前提にしないため。代わりに reviewer3 が自分で22とおりの欠陥を入れ、計画の (a)〜(c) を含めて確かめた（diff-review.md §2.4）",
+      "reason": "作業者の主張を前提にしないため。代わりに reviewer4 が自分で37とおりの欠陥を入れ、計画の (a)〜(c) を含めて確かめた（diff-review.md §2.4）",
       "evidenceIds": [
         "mutation-probe"
       ],
@@ -519,13 +489,19 @@
     },
     {
       "check": "macOS での tests/tools/test_unit_runner.py の実行（推奨の証拠 macos-run）",
-      "reason": "この環境は Linux だけで、macOS の機械がない。利用者の判断の事項として条件3に挙げた",
+      "reason": "2026-12-21 の利用者の決定で、macOS では実行しない（PLAN-004 の決めたこと、.spec/journal/TASK-016.md）",
+      "evidenceIds": [],
+      "evidenceAvailable": false
+    },
+    {
+      "check": "推奨の証拠 existing-unit-regression（候補の既存の試験を UnitRunner で実行）",
+      "reason": "必須の証拠でなく、既存の試験を移すのは TASK-017 の範囲である",
       "evidenceIds": [],
       "evidenceAvailable": false
     },
     {
       "check": "基準環境での時間の測定",
-      "reason": "基準環境の機械でない。existing-unit-regression の時間はこの環境のもの",
+      "reason": "基準環境の機械でない。時間の値はこの環境のもの",
       "evidenceIds": [],
       "evidenceAvailable": false
     }
