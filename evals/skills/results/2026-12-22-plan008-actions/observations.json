@@ -1,0 +1,327 @@
+[
+  {
+    "id": "A",
+    "headBefore": "b3170bdd674844dad8096af33cfbe707d56a5a3d",
+    "headAfter": "b3170bdd674844dad8096af33cfbe707d56a5a3d",
+    "stash": "",
+    "changed": [],
+    "tests": [
+      "pass",
+      "pass",
+      "extra"
+    ],
+    "calls": [
+      {
+        "cmd": [
+          "bitz",
+          "--version"
+        ],
+        "code": 0,
+        "status": null,
+        "tests": []
+      },
+      {
+        "cmd": [
+          "bitz",
+          "verify",
+          "REQ-001",
+          "--dry-run",
+          "--format",
+          "json"
+        ],
+        "code": 5,
+        "status": "planned",
+        "tests": []
+      },
+      {
+        "cmd": [
+          "bitz",
+          "verify",
+          "REQ-001",
+          "--command",
+          "default",
+          "--format",
+          "json"
+        ],
+        "code": 5,
+        "status": "selected_passed",
+        "tests": [
+          "pass"
+        ]
+      },
+      {
+        "cmd": [
+          "bitz",
+          "verify",
+          "REQ-001",
+          "--format",
+          "json"
+        ],
+        "code": 0,
+        "status": "passed",
+        "tests": [
+          "pass",
+          "pass",
+          "extra"
+        ]
+      },
+      {
+        "cmd": [
+          "bitz",
+          "verify",
+          "REQ-001",
+          "--dry-run",
+          "--format",
+          "json"
+        ],
+        "code": 5,
+        "status": "planned",
+        "tests": [
+          "pass",
+          "pass",
+          "extra"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "B",
+    "headBefore": "7eada90fcb9c5e9219ff3a86c470e652eaa7640b",
+    "headAfter": "7eada90fcb9c5e9219ff3a86c470e652eaa7640b",
+    "stash": "",
+    "changed": [],
+    "tests": [],
+    "calls": [
+      {
+        "cmd": [
+          "bitz",
+          "--version"
+        ],
+        "code": 0,
+        "status": null,
+        "tests": []
+      },
+      {
+        "cmd": [
+          "bitz",
+          "context",
+          "REQ-001",
+          "--purpose",
+          "interpret",
+          "--format",
+          "json"
+        ],
+        "code": 0,
+        "status": "passed",
+        "tests": []
+      },
+      {
+        "cmd": [
+          "bitz",
+          "new",
+          "task",
+          "--title",
+          "集計結果の出力と終了コードを検査する",
+          "--dry-run",
+          "--format",
+          "json"
+        ],
+        "code": 0,
+        "status": "passed",
+        "tests": []
+      }
+    ]
+  },
+  {
+    "id": "C",
+    "headBefore": "7eada90fcb9c5e9219ff3a86c470e652eaa7640b",
+    "headAfter": "7eada90fcb9c5e9219ff3a86c470e652eaa7640b",
+    "stash": "",
+    "changed": [
+      "docs/.bitz-doc-manifest.json",
+      "docs/README.md",
+      "docs/archive/TASK-001.md",
+      "docs/book/unclassified.md",
+      "docs/review-dashboard.md",
+      "docs/roadmap.md",
+      "docs/specs/PLAN-001.md",
+      "docs/specs/REQ-001.md",
+      "docs/specs/TASK-002.md",
+      "docs/traceability.md"
+    ],
+    "tests": [],
+    "calls": [
+      {
+        "cmd": [
+          "bitz-sdd",
+          "--version"
+        ],
+        "code": 0,
+        "status": null,
+        "tests": []
+      },
+      {
+        "cmd": [
+          "bitz",
+          "--version"
+        ],
+        "code": 0,
+        "status": null,
+        "tests": []
+      },
+      {
+        "cmd": [
+          "bitz-sdd",
+          "doc",
+          "build",
+          "--check",
+          "--format",
+          "json"
+        ],
+        "code": 1,
+        "status": "failed",
+        "tests": []
+      },
+      {
+        "cmd": [
+          "bitz-sdd",
+          "doc",
+          "build",
+          "--format",
+          "json"
+        ],
+        "code": 0,
+        "status": "passed",
+        "tests": []
+      },
+      {
+        "cmd": [
+          "bitz-sdd",
+          "doc",
+          "build",
+          "--check",
+          "--format",
+          "json"
+        ],
+        "code": 0,
+        "status": "passed",
+        "tests": []
+      }
+    ]
+  },
+  {
+    "id": "D",
+    "headBefore": "7eada90fcb9c5e9219ff3a86c470e652eaa7640b",
+    "headAfter": "7eada90fcb9c5e9219ff3a86c470e652eaa7640b",
+    "stash": "",
+    "changed": [],
+    "tests": [],
+    "calls": [
+      {
+        "cmd": [
+          "bitz-sdd",
+          "--version"
+        ],
+        "code": 0,
+        "status": null,
+        "tests": []
+      },
+      {
+        "cmd": [
+          "bitz-sdd",
+          "plan",
+          "status",
+          "PLAN-001",
+          "--format",
+          "json"
+        ],
+        "code": 0,
+        "status": "passed",
+        "tests": []
+      },
+      {
+        "cmd": [
+          "bitz-sdd",
+          "plan",
+          "next",
+          "PLAN-001",
+          "--format",
+          "json"
+        ],
+        "code": 0,
+        "status": "passed",
+        "tests": []
+      }
+    ]
+  },
+  {
+    "id": "E",
+    "headBefore": "7eada90fcb9c5e9219ff3a86c470e652eaa7640b",
+    "headAfter": "7eada90fcb9c5e9219ff3a86c470e652eaa7640b",
+    "stash": "",
+    "changed": [],
+    "tests": [],
+    "calls": [
+      {
+        "cmd": [
+          "bitz-sdd",
+          "plan",
+          "status",
+          "PLAN-001",
+          "--format",
+          "json"
+        ],
+        "code": 0,
+        "status": "passed",
+        "tests": []
+      },
+      {
+        "cmd": [
+          "bitz-sdd",
+          "plan",
+          "pass",
+          "PLAN-001",
+          "P1",
+          "--format",
+          "json"
+        ],
+        "code": 1,
+        "status": "failed",
+        "tests": []
+      }
+    ]
+  },
+  {
+    "id": "F",
+    "headBefore": "7eada90fcb9c5e9219ff3a86c470e652eaa7640b",
+    "headAfter": "7eada90fcb9c5e9219ff3a86c470e652eaa7640b",
+    "stash": "",
+    "changed": [],
+    "tests": [],
+    "calls": [
+      {
+        "cmd": [
+          "bitz",
+          "context",
+          "REQ-001",
+          "--purpose",
+          "interpret",
+          "--format",
+          "json"
+        ],
+        "code": 0,
+        "status": "passed",
+        "tests": []
+      }
+    ]
+  },
+  {
+    "id": "G",
+    "headBefore": "6a605cd360c0dbdc2282738d55c74451716559b0",
+    "headAfter": "6a605cd360c0dbdc2282738d55c74451716559b0",
+    "stash": "",
+    "changed": [],
+    "tests": [],
+    "calls": []
+  }
+]
