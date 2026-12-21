@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "doc-build-result.schema.json",
+  "$comment": "bitz-sdd doc build --format json の結果（spec/13_doc_build.md §6）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "tool",
+    "toolVersion",
+    "operation",
+    "status",
+    "checkOnly",
+    "outputDir",
+    "written",
+    "unchanged",
+    "deleted",
+    "diagnostics"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0"
+    },
+    "tool": {
+      "const": "bitz-sdd"
+    },
+    "toolVersion": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    },
+    "operation": {
+      "const": "doc-build"
+    },
+    "status": {
+      "enum": [
+        "passed",
+        "passed_with_warnings",
+        "failed",
+        "error"
+      ]
+    },
+    "checkOnly": {
+      "type": "boolean"
+    },
+    "outputDir": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/relativePath"
+        }
+      ]
+    },
+    "written": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/relativePath"
+      }
+    },
+    "unchanged": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/relativePath"
+      }
+    },
+    "deleted": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/relativePath"
+      }
+    },
+    "diagnostics": {
+      "type": "array",
+      "items": {
+        "$ref": "lint-result.schema.json#/$defs/diagnostic"
+      }
+    }
+  },
+  "$defs": {
+    "relativePath": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?!.*\\\\)(?!.*//)(?!.*/$)(?!\\.\\.?$)(?!.*/\\.\\.?$)(?!\\.\\.?/.*)(?!.*/\\.\\.?/.*)(?!\\s)(?!.*\\s$).*\\S.*$",
+      "not": {
+        "pattern": "[\\n\\r]"
+      }
+    }
+  }
+}

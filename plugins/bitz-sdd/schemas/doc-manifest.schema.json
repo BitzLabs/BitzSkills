@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "doc-manifest.schema.json",
+  "$comment": "生成管理マニフェスト（<outputDir>/.bitz-doc-manifest.json、spec/13_doc_build.md §3）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "generator",
+    "files"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0"
+    },
+    "generator": {
+      "const": "bitz-sdd"
+    },
+    "files": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "^(?!/)(?!.*\\\\)(?!.*//)(?!.*/$)(?!\\.\\.?$)(?!.*/\\.\\.?$)(?!\\.\\.?/.*)(?!.*/\\.\\.?/.*)(?!\\s)(?!.*\\s$).*\\S.*$",
+        "not": {
+          "pattern": "[\\n\\r]"
+        }
+      }
+    }
+  }
+}
