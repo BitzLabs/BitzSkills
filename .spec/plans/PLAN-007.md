@@ -1,7 +1,7 @@
 ---
 id: PLAN-007
 title: "複合ワークスペースの doc build / --check 対応（提案43 第3段）"
-status: active
+status: done
 phases:
   - id: P1
     title: "要件と規範"
@@ -29,6 +29,17 @@ phases:
       - quality: {scope: phase}
       - manual: 使い捨ての複合ワークスペースおよび入れ子複合ワークスペースの検証環境で doc build と --check を実行し、ルート・メンバー間の相対リンク、用語集の完全独立、安全共存、および入れ子構成の独立生成が動くことを確かめた
       - manual: 実装を作業者と別の担当が検分し、残った重大な指摘がないことを確かめた
+    passed:
+      commit: "6db6bcfd4fa84e9d053a0749469a1c77fa5bac1c"
+      at: "2026-12-21"
+      by: "HIDE"
+      manual:
+        - condition: "使い捨ての複合ワークスペースおよび入れ子複合ワークスペースの検証環境で doc build と --check を実行し、ルート・メンバー間の相対リンク、用語集の完全独立、安全共存、および入れ子構成の独立生成が動くことを確かめた"
+          result: "司令塔と独立レビュー担当が実 Core 1.1.0 の使い捨て複合・入れ子複合環境で doc build / --check を実行し、相対リンク・用語集完全独立・安全共存・入れ子独立生成を確認した"
+        - condition: "実装を作業者と別の担当が検分し、残った重大な指摘がないことを確かめた"
+          result: "独立 reviewer の Q2 品質レビュー（TASK-023 / TASK-024 ともに ready、未解決重大・軽微指摘 0 件）および全 396 単体試験・全 1,031 受入れ fixture 一致を確認した"
+      notes:
+        - "検査の変更（.spec/requirements/REQ-011.md、tests/bitz-sdd/test_doc_build.py、tests/bitz-sdd/test_doc_build_multi.py）: REQ-011.md の tests 登録のみ、test_doc_build.py の REQ-010:AC-05 改訂に伴う単一テスト置換、test_doc_build_multi.py の新規追加であり、意図した変更であることを確認した"
 ---
 
 # PLAN-007 複合ワークスペースの doc build / --check 対応（提案43 第3段）
