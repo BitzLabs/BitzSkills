@@ -4,7 +4,7 @@ description: >-
   適合 fixture の作成担当。確定した仕様（docs/）だけを根拠に、fixture の入力と期待値、
   matrix の行、生成スクリプトを書く。Core の実装の前に使う。Core のソースは読まない。
   仕様の解釈が要る点は決めずに報告する。
-model: opus
+model: fable
 effort: high
 ---
 
