@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "id": "DOC-MULTI-MANIFEST-001",
+  "description": "複合ワークスペースで既存の管理マニフェストが壊れた JSON の場合は書込み・削除せず DOC-MANIFEST-INVALID で停止する",
+  "covers": [
+    "DOC-MANIFEST-INVALID"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "doc",
+    "build",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

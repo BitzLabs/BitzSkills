@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "id": "DOC-MULTI-CONFIG-SCHEMA-001",
+  "description": "メンバーの章立てマニフェストに禁止出力先（.spec/out）がある場合は multiRoot 相対パスで DOC-CONFIG-SCHEMA となり無変更停止する",
+  "covers": [
+    "DOC-CONFIG-SCHEMA"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "doc",
+    "build",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # bitz-sdd の受入れの fixture
 
-`bitz-sdd` の受入れの fixture である。第1段（note の検査）、第2段（JOURNAL と spike、放置した TASK の報告）、第3段（MS と PLAN の静的な検査、TASK のリスクの帯、report --overdue）、第4段（PLAN の通過の条件の評価、記録の古さ、検査の保護）、第5段の前半（書くコマンドの `record verify`、`journal add`、`plan new`）と後半（段階の通過の記録の `plan pass` と `record verify --plan`）を含み、その後の使いにくさの改良（止まった理由、足りない確認、変更を見るコマンド、`record verify --plan --all-phases`）と、文書のつながり（`links`、`graph`、切れたリンクの正しいパスの提示）、実地の利用で見つけた使いにくさの改良（記録した後の `manual` の評価し直し、記録の中の手元の絶対パスの警告 `EXT-RECORD-LOCAL-PATH`）、用語集 spec と `lint` の用語集検査（`.spec/glossary/*.yaml`）、単一ワークスペースのドキュメント生成 `doc build` / `--check` と章立てマニフェスト検査（`.spec/extensions/bitz-doc.yaml`）までの規範（0.14.0）に期待値を合わせている。形と道具の契約は
+`bitz-sdd` の受入れの fixture である。第1段（note の検査）、第2段（JOURNAL と spike、放置した TASK の報告）、第3段（MS と PLAN の静的な検査、TASK のリスクの帯、report --overdue）、第4段（PLAN の通過の条件の評価、記録の古さ、検査の保護）、第5段の前半（書くコマンドの `record verify`、`journal add`、`plan new`）と後半（段階の通過の記録の `plan pass` と `record verify --plan`）を含み、その後の使いにくさの改良（止まった理由、足りない確認、変更を見るコマンド、`record verify --plan --all-phases`）と、文書のつながり（`links`、`graph`、切れたリンクの正しいパスの提示）、実地の利用で見つけた使いにくさの改良（記録した後の `manual` の評価し直し、記録の中の手元の絶対パスの警告 `EXT-RECORD-LOCAL-PATH`）、用語集 spec と `lint` の用語集検査（`.spec/glossary/*.yaml`）、単一・複合ワークスペースのドキュメント生成 `doc build` / `--check` と章立てマニフェスト検査（`.spec/extensions/bitz-doc.yaml`）までの規範（0.15.0）に期待値を合わせている。形と道具の契約は
 [`plugins/bitz-sdd/spec/03_fixtureの形式.md`](../../../plugins/bitz-sdd/spec/03_fixtureの形式.md) による。
 期待値は、規範（`plugins/bitz-sdd/spec/01_共通契約.md`、`02_note.md`、`04_journal.md`、`05_spike.md`、`06_ms.md`、`07_plan.md`、`08_plan_status.md`、`09_write_commands.md`、`10_plan_pass.md`、`11_links.md`、`12_glossary.md`、`13_doc_build.md`）と `plugins/bitz-sdd/schemas/` だけを根拠に決め、実装を読んで合わせていない。
 
@@ -22,11 +22,11 @@
 - `--core-status` は CLI を起動せず、`lint`、`plan status`、`plan next`、`plan pass` の fixture の最後の作業ツリーで、Core の `check --full --format json`（`args` の `--base` があれば同じ `--base`）だけを実行する。
   `EXT-CORE-CHECK-FAILED` を期待する fixture では Core が通過状態でないこと、期待しない fixture では通過状態（`passed` か `passed_with_warnings`）であることを確かめる。
   `record verify` の fixture では、TASK ごとに Core の `verify` を実行し、期待する記録の `status`、終了コード、コミットが、Core の結果と合い、`failed` なら `commands` に `failed` の項目があること（09 §3.4 の4）を確かめる。`EXT-VERIFY-UNUSABLE` と `EXT-TREE-DIRTY` の fixture では、Core の結果を表示するだけで、判定しない。`record verify --plan` の fixture では、期待する記録の TASK だけを実行する（どの TASK を選ぶかは `plan_reference.py` が確かめる）。
-  `links` と `graph` の JSON の形の fixture では、Core の `index --format json` を実行し、`EXT-CORE-INDEX-FAILED` を期待する fixture では索引が 11 §2.1 の2で通らないこと、期待しない fixture では通ること（`status`、`scope`、`workspaces`、`documentCount`）を確かめる。`doc build` の JSON の形の fixture では、Core の `check --full --format json` と `index --format json` を実行し、`EXT-CORE-CHECK-FAILED`・`EXT-CORE-INDEX-FAILED` の期待と一致することを確かめる。
+  `links` と `graph` の JSON の形の fixture では、Core の `index --format json` を実行し、`EXT-CORE-INDEX-FAILED` を期待する fixture では索引が 11 §2.1 の2で通らないこと、期待しない fixture では通ること（`status`、`scope`、`workspaces`、`documentCount`）を確かめる。`doc build` の JSON の形の fixture では、複合ワークスペースなら Core の `check --all-workspaces --format json` と `index --all-workspaces --format json`、単一ワークスペースなら `check --full --format json` と `index --format json` を実行し、`EXT-CORE-CHECK-FAILED`・`EXT-CORE-INDEX-FAILED` の期待と一致することを確かめる。
 - `HOME` を一時ディレクトリに変えても uv のキャッシュと Python を使い直せるよう、`UV_CACHE_DIR` と `UV_PYTHON_INSTALL_DIR` が未設定なら、`uv cache dir` と `uv python dir` の値を渡す（03 §3 の4）。
 - 段のコミットのメッセージは、段の配列の1始まりの番号で `step <番号>` とする（03 §3 の3）。`report --stale` の期待値の `lastCommit` は、この道具で段を行った作業ツリーで
   `git log -1 -- <パス>` が返すコミットの ID であり、作者と記録者と日時とメッセージを固定しているので、どの環境でも同じになる。
-- `validate_fixtures.py` は、03 §5 の1〜6に加えて、期待値が 01 §6.1 と §6.2（重大度、状態、並びとまとめ、行番号、終了コード）、02 §11 と 04 §8（items の並び、note と TASK のそれぞれの閾値、noteDays と taskDays）、06 §7（report --overdue の並び、passed の診断が空）、08 §1、§4、§4.1 と §8（状態、今の段階、passable、null の範囲、並び、`nextTasksReason` と `otherTasks` の対応、error の形）、09 §1.1、§1.4、§3.5、§3.5.1、§4.5、§5.4（書いたファイルの置き場と、`written`、`records`、`task`、`plan` の対応、`record verify` の状態と `EXT-RECORD-LOCAL-PATH` のパス）、10 §4〜§7（`ready` と状態、`manual` の条件の結果（記録したら `passed`、ほかは `unknown`）、確認の項目の番号と並び、受け付けない確認の result、足りない確認の診断、`changeCommands` のパス）、11 §1、§4〜§6（`links` と `graph` の状態と診断と終了コード、出入りの配列の並び、自分の ID の扱い、図の節点の並びと距離と辺、`root`、`nodes`、`edges` から決まる `mermaid`、`suggestions` の target の重複と `./`）、13 §1.2・§3・§6（`doc build` の状態・`checkOnly`・`outputDir`・`written`/`unchanged`/`deleted`・`DOC-BUILD-STALE`・`files`・`.bitz-doc-manifest.json` の整合）、01 §3 の版（0.14.0）と食い違わないことも確かめる。
+- `validate_fixtures.py` は、03 §5 の1〜6に加えて、期待値が 01 §6.1 と §6.2（重大度、状態、並びとまとめ、行番号、終了コード）、02 §11 と 04 §8（items の並び、note と TASK のそれぞれの閾値、noteDays と taskDays）、06 §7（report --overdue の並び、passed の診断が空）、08 §1、§4、§4.1 と §8（状態、今の段階、passable、null の範囲、並び、`nextTasksReason` と `otherTasks` の対応、error の形）、09 §1.1、§1.4、§3.5、§3.5.1、§4.5、§5.4（書いたファイルの置き場と、`written`、`records`、`task`、`plan` の対応、`record verify` の状態と `EXT-RECORD-LOCAL-PATH` のパス）、10 §4〜§7（`ready` と状態、`manual` の条件の結果（記録したら `passed`、ほかは `unknown`）、確認の項目の番号と並び、受け付けない確認の result、足りない確認の診断、`changeCommands` のパス）、11 §1、§4〜§6（`links` と `graph` の状態と診断と終了コード、出入りの配列の並び、自分の ID の扱い、図の節点の並びと距離と辺、`root`、`nodes`、`edges` から決まる `mermaid`、`suggestions` の target の重複と `./`）、13 §1.2・§3・§6・§7（`doc build` の状態・`checkOnly`・`outputDir`・`written`/`unchanged`/`deleted`・`DOC-BUILD-STALE`・`files`・`.bitz-doc-manifest.json` の整合）、01 §3 の版（0.15.0）と食い違わないことも確かめる。
   `expected.json` の `text`（03 §4）は、`graph` の text の形の fixture だけに書け、mermaid の文字列の形（`graph LR`、節点、辺、`style` の行と最後の LF）であることを確かめる。`graph` の text の形の error は標準出力へ何も書かない（11 §5）ので、`stdout: "empty"` で終了コード3を認め、そのときは `stderr: "nonempty"` を求める（03 §5 の5 の例外）。
   `EXT-CORE-INDEX-UNAVAILABLE` と `EXT-INPUT-CHANGED` は fixture で作れない（fixture の Core は索引を持ち、CLI の実行の途中に Core の文書を変えられない）ので、陽性の例を求めず、陰性の例だけを求める（03 §5 の3 の例外。実装の単体試験で確かめる）。
   `result` のスキーマの検証では、比べない `message` に空の文字列を、`plan status` と `plan pass` の `reasons` に空の配列を補う（スキーマはどちらも必須とするため。03 §5 の1）。
@@ -290,7 +290,36 @@
 | `DOC-MANIFEST-INVALID-002` | 既存の .bitz-doc-manifest.json がスキーマ違反の場合は書込み・削除せず DOC-MANIFEST-INVALID で停止する | `DOC-MANIFEST-INVALID` | 13 §1.2 の8、§3、§6 |
 | `DOC-MANIFEST-INVALID-003` | 既存の .bitz-doc-manifest.json がシンボリックリンクの場合は DOC-MANIFEST-INVALID で停止する | `DOC-MANIFEST-INVALID` | 13 §1.2 の8、§3、§6 |
 | `DOC-MANIFEST-INVALID-004` | 妥当な .bitz-doc-manifest.json がある場合の再生成は DOC-MANIFEST-INVALID にならない | `DOC-MANIFEST-INVALID` | 13 §3、§6 |
-| `DOC-MULTI-UNSUPPORTED-001` | 複合ワークスペースでは doc build が EXT-MULTI-UNSUPPORTED（error、終了コード 3）で停止する | `EXT-MULTI-UNSUPPORTED` | 13 §1.2 の1、01 §2、§6 |
+| `DOC-MULTI-BUILD-001` | 複合ワークスペースのルートから doc build を実行すると全体表紙と <ws-id>/ 配下に全ワークスペース分を一括生成し手書き資料と共存する | — | 13 §7.1〜§7.3、§7.6 |
+| `DOC-MULTI-BUILD-002` | 複合ワークスペースのメンバー配下サブディレクトリから doc build を実行してもルート実行と同一の docs/ 配下・マニフェスト・結果 JSON になる | — | 13 §7.1〜§7.3、§7.6 |
+| `DOC-MULTI-BUILD-003` | 複合ワークスペースで --workspace にメンバー配下を指定し --format を省いた doc build は text 出力でルート docs/ へ生成し終了コード 0 になる | — | 13 §7.1、§7.6、01 §3、§6.2 |
+| `DOC-MULTI-COEXIST-001` | 複合ワークスペースの再生成で既存の手書きファイルを無傷で残しつつ古い生成物と空サブディレクトリを削除し DOC-BUILD-CONFLICT にならない | `DOC-BUILD-CONFLICT` | 13 §7.2 の7・8、§3、§6 |
+| `DOC-MULTI-CONFIG-APPENDIX-001` | メンバーの章立てマニフェストの appendices[].source がルートにのみ存在しメンバーにない場合は DOC-CONFIG-APPENDIX-MISSING で無変更停止する | `DOC-CONFIG-APPENDIX-MISSING` | 13 §7.2 の4、§2.1、§6 |
+| `DOC-MULTI-CONFIG-REF-001` | メンバーの章立てマニフェストがルートのみに存在する文書 ID を指定した場合は別ワークスペースの ID を流用せず DOC-CONFIG-REF-MISSING で無変更停止する | `DOC-CONFIG-REF-MISSING` | 13 §7.2 の4、§2.1、§6 |
+| `DOC-MULTI-CONFIG-SCHEMA-001` | メンバーの章立てマニフェストに禁止出力先（.spec/out）がある場合は multiRoot 相対パスで DOC-CONFIG-SCHEMA となり無変更停止する | `DOC-CONFIG-SCHEMA` | 13 §7.2 の4、§2、§6 |
+| `DOC-MULTI-CONFLICT-001` | 複合ワークスペースでルートの outputDir がメンバーの path と一致する場合は DOC-BUILD-CONFLICT で無変更停止する | `DOC-BUILD-CONFLICT` | 13 §7.2 の7、§6 |
+| `DOC-MULTI-CONFLICT-002` | 複合ワークスペースでルートの outputDir がメンバーの path 配下にある場合は DOC-BUILD-CONFLICT で無変更停止する | `DOC-BUILD-CONFLICT` | 13 §7.2 の7、§6 |
+| `DOC-MULTI-CONFLICT-003` | 複合ワークスペースでメンバーの path がルートの outputDir 配下にある場合は DOC-BUILD-CONFLICT で無変更停止する | `DOC-BUILD-CONFLICT` | 13 §7.2 の7、§6 |
+| `DOC-MULTI-CONFLICT-004` | 複合ワークスペースで未管理ファイル衝突と先頭生成マーカー欠落がある場合は一切書込み・削除せず DOC-BUILD-CONFLICT で停止する | `DOC-BUILD-CONFLICT` | 13 §7.2 の7、§3、§6 |
+| `DOC-MULTI-CONFLICT-005` | 複合ワークスペースでルートの outputDir（app）とメンバー path（apps/web）がセグメント単位で包含されない場合は DOC-BUILD-CONFLICT にならず生成する | `DOC-BUILD-CONFLICT` | 13 §7.2 の7、§6 |
+| `DOC-MULTI-CORE-FAILED-001` | 複合ワークスペースでメンバーに Core 仕様エラーがある場合は EXT-CORE-CHECK-FAILED・outputDir null で無変更停止する | `EXT-CORE-CHECK-FAILED` | 13 §7.2 の2、§6 |
+| `DOC-MULTI-CORE-FAILED-002` | 複合ワークスペースにカタログ未登録の .spec/ がある場合は check --all-workspaces 非通過により EXT-CORE-CHECK-FAILED で無変更停止する | `EXT-CORE-CHECK-FAILED` | 13 §7.2 の2、§6 |
+| `DOC-MULTI-CORE-FAILED-003` | Git 不在の複合ワークスペースで doc build を実行すると Core の check --all-workspaces 非通過により EXT-CORE-CHECK-FAILED で無変更停止する | `EXT-CORE-CHECK-FAILED` | 13 §7.1、§7.2 の2、§6 |
+| `DOC-MULTI-EMPTY-001` | 複合ワークスペースで全ワークスペースの文書が 0 件かつ既存の管理マニフェストがある場合は全削除せず DOC-BUILD-EMPTY で停止する | `DOC-BUILD-EMPTY` | 13 §7.2 の5、§6 |
+| `DOC-MULTI-EMPTY-002` | 複合ワークスペースでメンバーが文書 0 件でもルートに 1 件文書があれば既存管理マニフェストがあっても DOC-BUILD-EMPTY にならず生成する | `DOC-BUILD-EMPTY` | 13 §7.2 の5、§6 |
+| `DOC-MULTI-GLOSSARY-001` | 複合ワークスペースでは用語集をワークスペース単位で独立生成し（用語集のないメンバーには glossary.md を作らない）ルートの outputDir のみを使う | — | 13 §7.2 の4、§7.3、§7.5 |
+| `DOC-MULTI-MANIFEST-001` | 複合ワークスペースで既存の管理マニフェストが壊れた JSON の場合は書込み・削除せず DOC-MANIFEST-INVALID で停止する | `DOC-MANIFEST-INVALID` | 13 §7.2 の7、§3、§6 |
+| `DOC-MULTI-NESTED-001` | exclude 配下に入れ子複合ワークスペースと独立単一ワークスペースがあっても外側実行では除外範囲を含めず書き込まない | — | 13 §7.1、§7.2 |
+| `DOC-MULTI-NESTED-002` | exclude 配下の入れ子複合ワークスペースのメンバー配下から実行すると入れ子自身の docs/ へ独立して複合生成する | — | 13 §7.1、§7.2 |
+| `DOC-MULTI-NESTED-003` | exclude 配下の独立単一ワークスペースから実行すると単一ワークスペース構成として自身の docs/ へ独立生成する | — | 13 §7.1、§1.2 |
+| `DOC-MULTI-NESTED-004` | メンバー配下ディレクトリを exclude に書いた合法構成でメンバー配下除外内の独立単一ワークスペースが単一構成として動く | — | 13 §7.1、§1.2 |
+| `DOC-MULTI-NESTED-005` | exclude 配下の経路上に .spec/bitz.yaml が 1 つもないディレクトリから実行すると外側の複合ワークスペースルートへ生成する | — | 13 §7.1、§7.2 |
+| `DOC-MULTI-NESTED-006` | 外側の exclude に不正な入れ子があり除外を信用できる条件を満たさない場合は除外範囲内からの実行でも外側複合ワークスペースとして Core 失敗になる | `EXT-CORE-CHECK-FAILED` | 13 §7.1、§7.2 の2 |
+| `DOC-MULTI-STALE-001` | 複合ワークスペースのメンバー配下から doc build --check を実行し追加・更新・削除の差分がある場合は非変更で各ファイルに DOC-BUILD-STALE と終了コード 1 を返す | `DOC-BUILD-STALE` | 13 §7.2 の8、§1.2 の9、§6、§7.6 |
+| `DOC-MULTI-STALE-002` | 複合ワークスペースで doc build --check 実行時に未管理ファイル衝突があれば手順 7 の DOC-BUILD-CONFLICT で停止し DOC-BUILD-STALE にならない | `DOC-BUILD-STALE`、`DOC-BUILD-CONFLICT` | 13 §7.2 の7・8、§3、§6 |
+| `DOC-MULTI-UNCLASSIFIED-001` | ルートとメンバーの両方に未分類の現行有効文書がある場合はそれぞれの multiRoot 相対パスに DOC-CONFIG-UNCLASSIFIED（info）を返しつつ生成して通過する | `DOC-CONFIG-UNCLASSIFIED` | 13 §7.2 の4、§2.1、§6 |
+| `DOC-MULTI-UNCLASSIFIED-002` | メンバーによる横断 supersedes で置換済みとなったルート文書は章外でも DOC-CONFIG-UNCLASSIFIED にならず archive/ へ振り分けられる | `DOC-CONFIG-UNCLASSIFIED` | 13 §7.2 の4、§7.4、§4.1 |
+| `DOC-MULTI-XREF-001` | 横断 refines・requires・related・covers・implements・横断 supersedes と同名ローカル ID を持つ複合ワークスペースで置換済みルート文書のみ archive/ へ振り分ける | — | 13 §7.4、§4.1、§7.3 |
 | `DOC-ORPHAN-001` | 関係もリンクも出入りしない値を使える note は DOC-ORPHAN で、画像、自分の添付、自分自身、スキームのリンク、切れたリンク、値を使えない note からの follows は数えない | `DOC-ORPHAN`、`LINK-BROKEN`、`NOTE-SCHEMA` | 02 §9.2、§9.1 |
 | `DOC-ORPHAN-002` | DOC-ORPHAN は info なので、それだけなら状態は passed、終了コードは0になる | `DOC-ORPHAN` | 02 §9.2、01 §6.1、§6.2 |
 | `DOC-ORPHAN-003` | 参照先のない関係、ADR の蒸留先、ADR の本文のリンク、note どうしのリンク、値を使えない note からのリンク、related、analyzes は出入りとして数える | `DOC-ORPHAN`、`EXT-RELATED-MISSING`、`NOTE-SCHEMA` | 02 §9.2 の表 |
@@ -365,6 +394,8 @@
 | `EXT-MULTI-UNSUPPORTED-008` | journal add でも複合ワークスペースは EXT-MULTI-UNSUPPORTED の error になる | `EXT-MULTI-UNSUPPORTED` | 01 §2 の4、09 §4.1 の1 |
 | `EXT-MULTI-UNSUPPORTED-009` | plan new でも複合ワークスペースは EXT-MULTI-UNSUPPORTED の error になる | `EXT-MULTI-UNSUPPORTED` | 01 §2 の4、09 §5.1 の1 |
 | `EXT-MULTI-UNSUPPORTED-010` | plan pass でも複合ワークスペースは EXT-MULTI-UNSUPPORTED の error になる | `EXT-MULTI-UNSUPPORTED` | 01 §2 の4、10 §2 の1 |
+| `EXT-MULTI-UNSUPPORTED-011` | links でも複合ワークスペースは引き続き EXT-MULTI-UNSUPPORTED（error、終了コード 3）になる | `EXT-MULTI-UNSUPPORTED` | 01 §2、11 §1、13 §7.6 |
+| `EXT-MULTI-UNSUPPORTED-012` | graph でも複合ワークスペースは引き続き EXT-MULTI-UNSUPPORTED（error、終了コード 3）になる | `EXT-MULTI-UNSUPPORTED` | 01 §2、11 §1、13 §7.6 |
 | `EXT-PASS-REFUSED-001` | PLAN が draft なら EXT-PASS-REFUSED の error になる（一度も active になっていない） | `EXT-PASS-REFUSED` | 10 §2 の5 |
 | `EXT-PASS-REFUSED-002` | PLAN が done なら、通過の記録のない段階でも EXT-PASS-REFUSED になる（PLAN-DONE の診断も合わせて返す） | `EXT-PASS-REFUSED`、`PLAN-DONE` | 10 §2 の5、§2（lint の診断を合わせる） |
 | `EXT-PASS-REFUSED-003` | PLAN が cancelled なら、--by を渡しても EXT-PASS-REFUSED になり、書かない | `EXT-PASS-REFUSED` | 10 §2 の5 |

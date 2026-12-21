@@ -1,0 +1,6 @@
+schemaVersion: "1.0"
+title: "Web 仕様書"
+chapters:
+  - id: "ch-ui"
+    title: "UI 設計"
+    docs: [TECH-001]

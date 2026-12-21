@@ -1,0 +1,90 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.15.0",
+    "operation": "doc-build",
+    "status": "passed",
+    "checkOnly": false,
+    "outputDir": "docs",
+    "written": [
+      "README.md",
+      "nested-root/README.md",
+      "nested-root/book/unclassified.md",
+      "nested-root/review-dashboard.md",
+      "nested-root/roadmap.md",
+      "nested-root/specs/REQ-001.md",
+      "nested-root/traceability.md",
+      "sub/README.md",
+      "sub/book/unclassified.md",
+      "sub/review-dashboard.md",
+      "sub/roadmap.md",
+      "sub/specs/REQ-001.md",
+      "sub/traceability.md"
+    ],
+    "unchanged": [],
+    "deleted": [],
+    "diagnostics": []
+  },
+  "files": [
+    {
+      "path": "sandbox/nested-multi/docs/.bitz-doc-manifest.json",
+      "change": "created",
+      "text": "{\n  \"schemaVersion\": \"1.0\",\n  \"generator\": \"bitz-sdd\",\n  \"files\": [\n    \"README.md\",\n    \"nested-root/README.md\",\n    \"nested-root/book/unclassified.md\",\n    \"nested-root/review-dashboard.md\",\n    \"nested-root/roadmap.md\",\n    \"nested-root/specs/REQ-001.md\",\n    \"nested-root/traceability.md\",\n    \"sub/README.md\",\n    \"sub/book/unclassified.md\",\n    \"sub/review-dashboard.md\",\n    \"sub/roadmap.md\",\n    \"sub/specs/REQ-001.md\",\n    \"sub/traceability.md\"\n  ]\n}\n"
+    },
+    {
+      "path": "sandbox/nested-multi/docs/README.md",
+      "change": "created"
+    },
+    {
+      "path": "sandbox/nested-multi/docs/nested-root/README.md",
+      "change": "created"
+    },
+    {
+      "path": "sandbox/nested-multi/docs/nested-root/book/unclassified.md",
+      "change": "created"
+    },
+    {
+      "path": "sandbox/nested-multi/docs/nested-root/review-dashboard.md",
+      "change": "created"
+    },
+    {
+      "path": "sandbox/nested-multi/docs/nested-root/roadmap.md",
+      "change": "created"
+    },
+    {
+      "path": "sandbox/nested-multi/docs/nested-root/specs/REQ-001.md",
+      "change": "created"
+    },
+    {
+      "path": "sandbox/nested-multi/docs/nested-root/traceability.md",
+      "change": "created"
+    },
+    {
+      "path": "sandbox/nested-multi/docs/sub/README.md",
+      "change": "created"
+    },
+    {
+      "path": "sandbox/nested-multi/docs/sub/book/unclassified.md",
+      "change": "created"
+    },
+    {
+      "path": "sandbox/nested-multi/docs/sub/review-dashboard.md",
+      "change": "created"
+    },
+    {
+      "path": "sandbox/nested-multi/docs/sub/roadmap.md",
+      "change": "created"
+    },
+    {
+      "path": "sandbox/nested-multi/docs/sub/specs/REQ-001.md",
+      "change": "created"
+    },
+    {
+      "path": "sandbox/nested-multi/docs/sub/traceability.md",
+      "change": "created"
+    }
+  ]
+}

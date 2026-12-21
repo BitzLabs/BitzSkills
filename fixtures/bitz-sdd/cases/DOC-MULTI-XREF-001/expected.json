@@ -1,0 +1,135 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.15.0",
+    "operation": "doc-build",
+    "status": "passed",
+    "checkOnly": false,
+    "outputDir": "docs",
+    "written": [
+      "README.md",
+      "api/README.md",
+      "api/book/unclassified.md",
+      "api/review-dashboard.md",
+      "api/roadmap.md",
+      "api/specs/TECH-001.md",
+      "api/traceability.md",
+      "platform/README.md",
+      "platform/archive/REQ-002.md",
+      "platform/book/unclassified.md",
+      "platform/review-dashboard.md",
+      "platform/roadmap.md",
+      "platform/specs/REQ-001.md",
+      "platform/traceability.md",
+      "web/README.md",
+      "web/book/unclassified.md",
+      "web/review-dashboard.md",
+      "web/roadmap.md",
+      "web/specs/REQ-001.md",
+      "web/specs/REQ-002.md",
+      "web/specs/TECH-001.md",
+      "web/traceability.md"
+    ],
+    "unchanged": [],
+    "deleted": [],
+    "diagnostics": []
+  },
+  "files": [
+    {
+      "path": "docs/.bitz-doc-manifest.json",
+      "change": "created",
+      "text": "{\n  \"schemaVersion\": \"1.0\",\n  \"generator\": \"bitz-sdd\",\n  \"files\": [\n    \"README.md\",\n    \"api/README.md\",\n    \"api/book/unclassified.md\",\n    \"api/review-dashboard.md\",\n    \"api/roadmap.md\",\n    \"api/specs/TECH-001.md\",\n    \"api/traceability.md\",\n    \"platform/README.md\",\n    \"platform/archive/REQ-002.md\",\n    \"platform/book/unclassified.md\",\n    \"platform/review-dashboard.md\",\n    \"platform/roadmap.md\",\n    \"platform/specs/REQ-001.md\",\n    \"platform/traceability.md\",\n    \"web/README.md\",\n    \"web/book/unclassified.md\",\n    \"web/review-dashboard.md\",\n    \"web/roadmap.md\",\n    \"web/specs/REQ-001.md\",\n    \"web/specs/REQ-002.md\",\n    \"web/specs/TECH-001.md\",\n    \"web/traceability.md\"\n  ]\n}\n"
+    },
+    {
+      "path": "docs/README.md",
+      "change": "created"
+    },
+    {
+      "path": "docs/api/README.md",
+      "change": "created"
+    },
+    {
+      "path": "docs/api/book/unclassified.md",
+      "change": "created"
+    },
+    {
+      "path": "docs/api/review-dashboard.md",
+      "change": "created"
+    },
+    {
+      "path": "docs/api/roadmap.md",
+      "change": "created"
+    },
+    {
+      "path": "docs/api/specs/TECH-001.md",
+      "change": "created"
+    },
+    {
+      "path": "docs/api/traceability.md",
+      "change": "created"
+    },
+    {
+      "path": "docs/platform/README.md",
+      "change": "created"
+    },
+    {
+      "path": "docs/platform/archive/REQ-002.md",
+      "change": "created"
+    },
+    {
+      "path": "docs/platform/book/unclassified.md",
+      "change": "created"
+    },
+    {
+      "path": "docs/platform/review-dashboard.md",
+      "change": "created"
+    },
+    {
+      "path": "docs/platform/roadmap.md",
+      "change": "created"
+    },
+    {
+      "path": "docs/platform/specs/REQ-001.md",
+      "change": "created"
+    },
+    {
+      "path": "docs/platform/traceability.md",
+      "change": "created"
+    },
+    {
+      "path": "docs/web/README.md",
+      "change": "created"
+    },
+    {
+      "path": "docs/web/book/unclassified.md",
+      "change": "created"
+    },
+    {
+      "path": "docs/web/review-dashboard.md",
+      "change": "created"
+    },
+    {
+      "path": "docs/web/roadmap.md",
+      "change": "created"
+    },
+    {
+      "path": "docs/web/specs/REQ-001.md",
+      "change": "created"
+    },
+    {
+      "path": "docs/web/specs/REQ-002.md",
+      "change": "created"
+    },
+    {
+      "path": "docs/web/specs/TECH-001.md",
+      "change": "created"
+    },
+    {
+      "path": "docs/web/traceability.md",
+      "change": "created"
+    }
+  ]
+}

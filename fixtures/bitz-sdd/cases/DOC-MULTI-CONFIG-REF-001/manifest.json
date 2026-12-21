@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "id": "DOC-MULTI-CONFIG-REF-001",
+  "description": "メンバーの章立てマニフェストがルートのみに存在する文書 ID を指定した場合は別ワークスペースの ID を流用せず DOC-CONFIG-REF-MISSING で無変更停止する",
+  "covers": [
+    "DOC-CONFIG-REF-MISSING"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "doc",
+    "build",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

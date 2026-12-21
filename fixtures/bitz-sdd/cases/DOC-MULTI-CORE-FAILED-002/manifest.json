@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "id": "DOC-MULTI-CORE-FAILED-002",
+  "description": "複合ワークスペースにカタログ未登録の .spec/ がある場合は check --all-workspaces 非通過により EXT-CORE-CHECK-FAILED で無変更停止する",
+  "covers": [
+    "EXT-CORE-CHECK-FAILED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "doc",
+    "build",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "DOC-MULTI-BUILD-001",
+  "description": "複合ワークスペースのルートから doc build を実行すると全体表紙と <ws-id>/ 配下に全ワークスペース分を一括生成し手書き資料と共存する",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "doc",
+    "build",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

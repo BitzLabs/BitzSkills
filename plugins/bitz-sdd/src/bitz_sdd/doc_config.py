@@ -12,7 +12,7 @@ from typing import Any
 from bitz_sdd import coreindex, yamlstrict
 from bitz_sdd.connections import id_prefix
 from bitz_sdd.diagnostics import Collector, Diagnostic
-from bitz_sdd.glossary_rules import superseded_ids
+from bitz_sdd.glossary_rules import SUPERSEDES_RELATION, superseded_ids
 from bitz_sdd.schemas import Schemas
 from bitz_sdd.textdoc import BOM, normalize_newlines
 
@@ -77,10 +77,35 @@ def _is_regular_path(root: Path, parts: tuple[str, ...]) -> bool:
         return False
 
 
-def load_doc_config(root: Path, schemas: Schemas) -> tuple[DocConfig, list[Diagnostic]]:
-    """章立てマニフェストを読み、構文・スキーマ・追加制約を検査する（13_doc_build §2）。"""
-    config_rel = schemas.doc_config_path
-    parts = tuple(config_rel.split("/"))
+def superseded_qualified_ids(
+    active_by_prefix: dict[str, str],
+    documents: list[coreindex.IndexDocument],
+) -> set[tuple[str, str]]:
+    """全ワークスペース横断で、同種別の適用可能状態の別文書から supersedes されている (workspaceId, docId) の集合（13_doc_build §7.4）。"""
+    superseded: set[tuple[str, str]] = set()
+    for document in documents:
+        prefix = id_prefix(document.id)
+        if active_by_prefix.get(prefix) != document.status:
+            continue
+        for rel_type, target_ws, target in document.all_relations:
+            if (
+                rel_type == SUPERSEDES_RELATION
+                and (target_ws, target) != (document.workspace_id, document.id)
+                and id_prefix(target) == prefix
+            ):
+                superseded.add((target_ws, target))
+    return superseded
+
+
+def load_doc_config(
+    root: Path,
+    schemas: Schemas,
+    *,
+    config_diag_path: str | None = None,
+) -> tuple[DocConfig, list[Diagnostic]]:
+    """章立てマニフェストを読み、構文・スキーマ・追加制約を検査する（13_doc_build §2・§7.2）。"""
+    config_rel = config_diag_path if config_diag_path is not None else schemas.doc_config_path
+    parts = tuple(schemas.doc_config_path.split("/"))
     current = root
     for component in parts[:-1]:
         current = current / component
@@ -236,11 +261,14 @@ def validate_doc_config_refs(
     config: DocConfig,
     index_documents: list[coreindex.IndexDocument] | None,
     collector: Collector,
+    *,
+    config_diag_path: str | None = None,
+    superseded_override: set[str] | None = None,
 ) -> None:
-    """値を使える章立てマニフェストの参照検査（13_doc_build §2.1）。"""
+    """値を使える章立てマニフェストの参照検査（13_doc_build §2.1・§7.2）。"""
     if not (config.present and config.usable):
         return
-    config_rel = schemas.doc_config_path
+    config_rel = config_diag_path if config_diag_path is not None else schemas.doc_config_path
 
     for appendix in config.appendices:
         parts = tuple(appendix.source.split("/"))
@@ -265,7 +293,11 @@ def validate_doc_config_refs(
                 )
 
     if config.chapters:
-        superseded = superseded_ids(schemas.doc_active_book_statuses, index_documents)
+        superseded = (
+            superseded_override
+            if superseded_override is not None
+            else superseded_ids(schemas.doc_active_book_statuses, index_documents)
+        )
         active_ids = {
             document.id
             for document in index_documents

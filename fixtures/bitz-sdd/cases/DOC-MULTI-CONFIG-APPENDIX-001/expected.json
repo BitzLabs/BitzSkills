@@ -1,0 +1,24 @@
+{
+  "exitCode": 1,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.15.0",
+    "operation": "doc-build",
+    "status": "failed",
+    "checkOnly": false,
+    "outputDir": null,
+    "written": [],
+    "unchanged": [],
+    "deleted": [],
+    "diagnostics": [
+      {
+        "code": "DOC-CONFIG-APPENDIX-MISSING",
+        "severity": "error",
+        "path": "apps/web/.spec/extensions/bitz-doc.yaml",
+        "line": null
+      }
+    ]
+  }
+}

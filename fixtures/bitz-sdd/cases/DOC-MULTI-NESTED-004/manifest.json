@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "DOC-MULTI-NESTED-004",
+  "description": "メンバー配下ディレクトリを exclude に書いた合法構成でメンバー配下除外内の独立単一ワークスペースが単一構成として動く",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": "apps/web/samples/demo",
+  "args": [
+    "doc",
+    "build",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

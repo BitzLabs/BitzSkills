@@ -100,3 +100,10 @@ def check_result(argv: list[str], cwd: Path, base: str | None) -> bool | None:
         command += ["--base", base]
     data = _run_json(command, cwd)
     return None if data is None else data.get("status") in PASSING_CHECK_STATUSES
+
+
+def check_all_workspaces_result(argv: list[str], cwd: Path) -> bool | None:
+    """`check --all-workspaces` の状態が通過状態なら True、そうでなければ False。起動できないか JSON を読めなければ None（13_doc_build §7.2 の2）。"""
+    command = argv + ["check", "--all-workspaces", "--format", "json"]
+    data = _run_json(command, cwd)
+    return None if data is None else data.get("status") in PASSING_CHECK_STATUSES

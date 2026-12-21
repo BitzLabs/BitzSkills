@@ -1,0 +1,24 @@
+{
+  "exitCode": 1,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.15.0",
+    "operation": "doc-build",
+    "status": "failed",
+    "checkOnly": false,
+    "outputDir": "docs",
+    "written": [],
+    "unchanged": [],
+    "deleted": [],
+    "diagnostics": [
+      {
+        "code": "DOC-MANIFEST-INVALID",
+        "severity": "error",
+        "path": "docs/.bitz-doc-manifest.json",
+        "line": null
+      }
+    ]
+  }
+}

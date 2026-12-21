@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "1.0",
+  "id": "DOC-MULTI-STALE-001",
+  "description": "複合ワークスペースのメンバー配下から doc build --check を実行し追加・更新・削除の差分がある場合は非変更で各ファイルに DOC-BUILD-STALE と終了コード 1 を返す",
+  "covers": [
+    "DOC-BUILD-STALE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": "apps/web",
+  "args": [
+    "doc",
+    "build",
+    "--check",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

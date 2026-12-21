@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "DOC-MULTI-NESTED-002",
+  "description": "exclude 配下の入れ子複合ワークスペースのメンバー配下から実行すると入れ子自身の docs/ へ独立して複合生成する",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": "sandbox/nested-multi/services/sub",
+  "args": [
+    "doc",
+    "build",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

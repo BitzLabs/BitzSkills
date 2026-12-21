@@ -61,8 +61,8 @@ LINE_CODES = {  # 01_共通契約 §6.1 の line の表
     "JOURNAL-CLOSED",
     "GLOSSARY-FORBID-TERM",
 }
-TOOL_VERSION = "0.14.0"  # 01_共通契約 §3（単一ワークスペースのドキュメント生成の版）
-DOC_BUILD_ERROR_CODES = {"EXT-WORKSPACE-MISSING", "EXT-MULTI-UNSUPPORTED", "EXT-CORE-UNAVAILABLE", "EXT-CORE-INDEX-UNAVAILABLE"}
+TOOL_VERSION = "0.15.0"  # 01_共通契約 §3（複合ワークスペースのドキュメント生成の版）
+DOC_BUILD_ERROR_CODES = {"EXT-WORKSPACE-MISSING", "EXT-CORE-UNAVAILABLE", "EXT-CORE-INDEX-UNAVAILABLE"}
 DOC_BUILD_STOP_EARLY = DOC_BUILD_ERROR_CODES | {
     "EXT-CORE-CHECK-FAILED",
     "EXT-CORE-INDEX-FAILED",
@@ -329,7 +329,7 @@ def check_files(name: str, files: object, problems: list[str], *, allow_doc_buil
 
 
 def check_doc_build_result(name: str, args: list[str], result: dict, files: object, exit_code: object, problems: list[str]) -> None:
-    """doc build の期待値が、13_doc_build §1.2・§3・§6 の中で食い違わないかを確かめる。"""
+    """doc build の期待値が、13_doc_build §1.2・§3・§6・§7 の中で食い違わないかを確かめる。"""
     status = result.get("status")
     check_only = result.get("checkOnly")
     output_dir = result.get("outputDir")

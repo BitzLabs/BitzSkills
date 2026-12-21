@@ -174,6 +174,7 @@ class Schemas:
         self.graph_result_validator = validator(self.graph_result, registry=registry)
         self.glossary_validator = validator(self.glossary, registry=registry)
         self.doc_config_validator = validator(self.doc_config, registry=registry)
+        self.doc_relative_path_validator = validator({"$ref": f"{DOC_CONFIG_SCHEMA}#/$defs/relativePath"}, registry=registry)
         self.doc_manifest_validator = validator(self.doc_manifest, registry=registry)
         self.doc_build_result_validator = validator(self.doc_build_result, registry=registry)
         self.x_plan_validator = validator({"$ref": f"{TASK_EXTENSION_SCHEMA}#/properties/x-plan"}, registry=registry)
@@ -397,6 +398,11 @@ class Schemas:
         self.doc_modality_labels: dict[str, str] = dict(doc["modalityLabels"])
         self.doc_operation_labels: dict[str, str] = dict(doc["operationLabels"])
         self.doc_ears_section_names: list[str] = list(doc["earsSectionNames"])
+        self.doc_workspace_id_re = re.compile(doc["workspaceIdPattern"])
+        self.doc_all_workspaces_scope: str = doc["allWorkspacesScope"]
+        self.doc_multi_max_members_default: int = doc["multiMaxMembersDefault"]
+        self.doc_multi_max_members_limit: int = doc["multiMaxMembersLimit"]
+        self.doc_multi_max_exclude_count: int = doc["multiMaxExcludeCount"]
 
         # 記録の形の検証は、bitz-quality のスキーマだけの登録簿で行う（参照は `$id` の名前による）
         quality_registry = Registry().with_resources(

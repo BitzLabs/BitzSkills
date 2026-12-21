@@ -1,0 +1,4 @@
+schemaVersion: "1.0"
+appendices:
+  - title: "共有付録"
+    source: "guides/shared.md"

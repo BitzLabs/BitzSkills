@@ -51,7 +51,7 @@ class Versions(unittest.TestCase):
         pyproject = tomllib.loads((PLUGIN / "pyproject.toml").read_text(encoding="utf-8"))
         plugin = json.loads((PLUGIN / "plugin.json").read_text(encoding="utf-8"))
         compatibility = json.loads((PLUGIN / "core-compatibility.json").read_text(encoding="utf-8"))
-        self.assertEqual(bitz_sdd.__version__, "0.14.0")
+        self.assertEqual(bitz_sdd.__version__, "0.15.0")
         self.assertEqual(pyproject["project"]["version"], bitz_sdd.__version__)
         self.assertEqual(plugin["version"], bitz_sdd.__version__)
         self.assertEqual(compatibility["pluginVersion"], bitz_sdd.__version__)
@@ -521,3 +521,55 @@ class DocBuildFollowsSchema(unittest.TestCase):
         self.assertEqual(code, 1)
         result = json.loads(out)
         self.assertEqual([d["code"] for d in result["diagnostics"]], ["DOC-MANIFEST-INVALID"])
+
+    def test_multi_doc_build_constants_followed(self) -> None:
+        from test_glossary import make_lint_index_core
+
+        self.ws.git("init", "-q")
+        self.ws.write(
+            ".spec/bitz.yaml",
+            'schemaVersion: "1.0"\n'
+            "language: ja\n"
+            'earsAi: "1.0"\n'
+            "workspace:\n  id: platform\n"
+            "multiWorkspace:\n"
+            "  members:\n"
+            "    - id: web\n"
+            "      path: apps/web\n",
+        )
+        self.ws.write("apps/web/.spec/bitz.yaml", 'schemaVersion: "1.0"\nlanguage: ja\nearsAi: "1.0"\nworkspace:\n  id: web\n')
+        self.ws.write(".spec/requirements/REQ-001.md", core_file("REQ-001", status="approved"))
+        self.ws.write("apps/web/.spec/requirements/REQ-001.md", core_file("REQ-001", status="approved"))
+        multi_payload = json.dumps(
+            {
+                "schemaVersion": "1.1",
+                "operation": "index",
+                "status": "passed",
+                "scope": "all-workspaces",
+                "workspaces": [{"id": "platform", "path": "."}, {"id": "web", "path": "apps/web"}],
+                "documentCount": 2,
+                "documents": [
+                    {**self._detailed_entry("REQ-001", ".spec/requirements/REQ-001.md"), "workspaceId": "platform"},
+                    {**self._detailed_entry("REQ-001", ".spec/requirements/REQ-001.md"), "workspaceId": "web"},
+                ],
+                "diagnostics": [],
+            },
+            ensure_ascii=False,
+        ).encode("utf-8")
+        fake_core = make_lint_index_core(self.ws.tmp, index_stdout=multi_payload)
+
+        # allWorkspacesScope を変えると EXT-CORE-INDEX-FAILED になる
+        def change_scope(documents: dict[str, dict[str, Any]]) -> None:
+            documents["doc-config.schema.json"]["$defs"]["rules"]["const"]["allWorkspacesScope"] = "custom-all"
+
+        code, out, _ = run_cli(["doc", "build", "--format", "json"], self.ws.root, fake_core, self.schemas_with(change_scope))
+        self.assertEqual(code, 1)
+        self.assertEqual([d["code"] for d in json.loads(out)["diagnostics"]], ["EXT-CORE-INDEX-FAILED"])
+
+        # workspaceIdPattern を変えると EXT-CORE-INDEX-UNAVAILABLE になる
+        def change_ws_pattern(documents: dict[str, dict[str, Any]]) -> None:
+            documents["doc-config.schema.json"]["$defs"]["rules"]["const"]["workspaceIdPattern"] = "^ws-[0-9]+$"
+
+        code2, out2, _ = run_cli(["doc", "build", "--format", "json"], self.ws.root, fake_core, self.schemas_with(change_ws_pattern))
+        self.assertEqual(code2, 3)
+        self.assertEqual([d["code"] for d in json.loads(out2)["diagnostics"]], ["EXT-CORE-INDEX-UNAVAILABLE"])
