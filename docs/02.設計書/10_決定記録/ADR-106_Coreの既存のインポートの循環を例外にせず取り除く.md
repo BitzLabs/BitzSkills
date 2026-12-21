@@ -27,7 +27,7 @@ PLAN-004 の P3 の初めに、REQ-008 を承認する前の論点（インポ�
 - 最上位のパッケージ`bitz` と`bitz_sdd` の`__init__.py` には、インポートがない。
   サブパッケージ`bitz.earsai` の`__init__.py` は、モジュール`parser` と`scanner` をインポートしている。
 - REQ-008 の草案は、インポートが暗に実行する親のパッケージの`__init__.py` への辺を張らない。
-  張ると、`bitz.earsai`・`bitz.earsai.lexer`・`bitz.earsai.parser` が3つ目の循環になる。
+  張ると、モジュール`bitz.earsai`・`bitz.earsai.lexer`・`bitz.earsai.parser` が3つ目の循環になる。
   この循環は、サブパッケージの公開の名前を`__init__.py` で読み込むことによるもので、遅延のインポートで依存を避けたものではない。
 
 利用者は、循環を例外として残すのは設計の問題であり、直すべきだと判断した（2026-12-21）。
