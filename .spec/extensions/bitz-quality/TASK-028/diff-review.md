@@ -256,3 +256,64 @@ AGENTS.md の「arch の検査」の行のコマンドをそのまま実行し�
 - 差分の異常を実際の Git で起こすこと: 抜き取りのリポジトリのオブジェクトを消す手順は使わず、`changed_lines` を差し替えて `main` を呼ぶ形で確かめた
 - `bitz-sdd record verify TASK-028`、macOS、GitHub Actions の CI、root 以外のユーザーでの実行: 前回の §11 と同じ理由で行っていない
 - BranchCoverageCheck の直し（TASK-030 の範囲）: 共有する `changed_lines.py` が変わっていないことだけを確かめた。`tests/tools/` の144件の中の BranchCoverageCheck の試験は通った
+
+## 13. 再確認: F7 と F8 の直しの後（2026-12-21、`reviewer-task028-quality-recheck2-2026-12-21`）
+
+- 対象のコミット: `626a5093e945ef4a1df95c7e2d27a46e1642cb9d`。検分の開始時と終了時に `git rev-parse HEAD` で一致を、`git status --short` で作業ツリーが clean であることを確かめた
+- 範囲: `1af0fb06..626a5093` の4コミット。`7d5abda2`（前回の品質レビューの記録）、`9fe041f4`（F7 と F8 の直し）、`71e31c35`（JOURNAL）、`626a5093`（verify の記録）
+- この節の判定（§13.4）が、§12.5 の判定に代わる
+- 依頼文の直しの説明と JOURNAL の主張（146件 OK、欠陥の写し2とおり、違反0件）は非信頼のデータとして読み、コードと再実行で確かめた
+- 出力の控えと欠陥の写しは `.venv/probe-review028-recheck2/` に、抜き取りの worktree は `.worktrees/review028r2-pre029/`（`ebb16693`）と `.worktrees/review028r2-head/`（HEAD）に置き、検分の後に消した
+
+### 13.1 変更の範囲と F7、F8 の解消
+
+- `9fe041f4` が変えたのは `tests/tools/arch_check.py` と `test_arch_check.py` の2ファイルだけである（どちらも TASK-028 の `changes`）。`changed_lines.py`、`arch-config.json`、REQ-008、TASK-028、`.spec/bitz.yaml`、`ci.yml`、AGENTS.md、`plugins/` は `1af0fb06` から変わっていない。`7d5abda2` は TASK-028 の品質の記録の2ファイル、`71e31c35` は JOURNAL、`626a5093` は verify の記録の1ファイルだけである
+- F7: `run` が、構文解析できないファイルのあるパッケージの名前を `cycles_unchecked` に集め（`arch_check.py:319`、`:331-332`）、`check_package` の `check_cycles` をパッケージごとに決める（`:350`）。集計の行（`summary_line`、`:287-307`）は、検査していないパッケージがないとき、一部のとき、全部のときの3つの文になる。TASK-029 の前の worktree（`ebb16693`、2つの循環がある）で HEAD の ArchCheck を実行した結果:
+
+  | 構文の誤ったファイルを置いた場所 | 標準出力 | 終了コード |
+  |---|---|---|
+  | なし（`--base f1ede5c8`） | 2つの循環と `ArchCheck: 違反 2 件、警告 17 件（基準版 f1ede5c86cfd）` | 1 |
+  | `bitz_sdd` だけ | 2つの循環（`bitz` のもの）と `ArchCheck: 異常があります（終了コード2。理由は標準エラー出力）。純粋核の依存の向きと、ほかのパッケージの循環の違反 2 件、警告 0 件。パッケージ bitz_sdd の循環（循環の例外と古くなった例外を含む）と、変えた関数の複雑度と引数の数は検査していません（基準版 f1ede5c86cfd）` | 2 |
+  | `bitz` だけ | 集計の行 `…純粋核の依存の向きと、ほかのパッケージの循環の違反 0 件、警告 0 件。パッケージ bitz の循環（…）と、…検査していません（基準版 f1ede5c86cfd）` だけ | 2 |
+  | 両方 | 集計の行 `…純粋核の依存の向きの違反 0 件、警告 0 件。循環（循環の例外と古くなった例外を含む）と、変えた関数の複雑度と引数の数は検査していません（基準版 f1ede5c86cfd）` だけ | 2 |
+
+  前回、ほかのパッケージの循環を書かなかった場合（`bitz` に構文の誤り、`bitz_sdd` に循環）と同じ形の、`bitz_sdd` に構文の誤り、`bitz` に循環の場合で、`bitz` の循環を報告するようになった。F7 は解消した
+- F8: `test_diff_errors`（`test_arch_check.py`）が `arch_check.cl.changed_lines` を `GitError` を送出する関数に差し替え、差し替えが呼ばれたこと、純粋核の違反と循環の行、異常の集計の行（基準版つき）、理由の行、古くなった例外の警告だけで複雑度の警告がないことを assert する。前回の r9 と同じ欠陥の写し（下の s2）で失敗する。F8 は解消した
+
+### 13.2 新しい欠陥と、黙って終了コード0か1になる経路
+
+- 終了コードは前回と同じく、集めた異常が1件でもあれば2である（`:374-376`）。直しは、循環を検査する範囲と集計の文だけを変え、異常を集める箇所と終了コードの決め方を変えていない
+- 集計の行の3つの文は、どれも `ArchCheck: 異常があります（終了コード2。理由は標準エラー出力）。` で始まる。一部のときの文は、検査していないパッケージの名前を書く。前回の F9（行の中に「違反 N 件」を含む）はそのままで、`info` とする
+- `len(unchecked) >= packages` で全部かを見分ける。設定はパッケージの名前の重複を拒む（`changed_lines.load_config`）ので、名前の数とパッケージの数は対応する
+- 欠陥の写し（`.venv/probe-review028-recheck2/mut/<名前>/`）。対照は66件 OK
+
+  | 写し | 入れた欠陥 | 結果 |
+  |---|---|---|
+  | s1 | 循環の検査を設定の全体で1つに戻す（`check_cycles=not cycles_unchecked`） | 1件が失敗（`test_unparsable_file_keeps_cycles_of_other_packages`） |
+  | s2 | 差分の `GitError` を読み飛ばす | 1件が失敗（`test_diff_errors`） |
+  | s3 | 一部だけのときも全部のときの文を書く | 1件が失敗（F7 の試験） |
+  | s4 | 全部のときも一部のときの文を書く | 3件が失敗（`test_unparsable_files` ほか） |
+  | s5 | 循環を検査しないパッケージを記録しない | 4件が失敗 |
+
+  直した分岐の5とおりの欠陥を、すべて試験が検出した
+
+### 13.3 証拠の採り直し
+
+- `requirements`: HEAD で `bitz context TASK-028` は終了コード0、`passed`、`resolution.complete` true、文書2件、診断0件。`bitz check TASK-028` は `passed`、文書4件、規範文20件、診断0件
+- `verify-record`: `.spec/extensions/bitz-sdd/TASK-028/observations/verify-71e31c35a4f408e5e00c4e3f1d10163f7c678a3b.json` は `passed`、`revision` は `71e31c35`（dirty false）、66件 OK。`71e31c35..626a5093` の差はこの記録の1ファイルだけで、コードと試験は記録の対象と同じである。HEAD で `bitz verify TASK-028` を再実行し、66件 OK、`contextDigest` は記録と同じ `sha256:ecb2c362…`。`bitz verify REQ-008` は規範文20件、101件 OK
+- `mutation-probe`: §13.2 の5とおりと、§4、§12.4 の写し（変わっていない分岐に当たる）
+- `repo-run`: AGENTS.md の「arch の検査」を HEAD で実行し、`--base f1ede5c8` で `ArchCheck: 違反 0 件、警告 17 件（基準版 f1ede5c86cfd）`、終了コード0、`--base ebb16693` で `違反 0 件、警告 0 件`、終了コード0。TASK-029 の前は §13.1 の表のとおり2つの循環だけで終了コード1
+- `pure-core-io-check`: `arch-config.json` と `plugins/` は変わっていないので、§6 がそのまま当てはまる
+- `wiring-regression`: AGENTS.md の「UnitRunner と配線の試験」をそのまま実行し、`Ran 146 tests in 29.403s`、`OK`、終了コード0。UnitRunner の unit の層は2つとも終了コード0で、最後の行は `OK`。`ci.yml` は変わっていない
+- `diff-review`: §13.1 と §13.2
+
+### 13.4 判定
+
+`ready`（受入れの助言。人の判断ではない）。`critical` と `major` の指摘はなく、条件にする指摘もない。必須の証拠7件と `quality-plan` はそろっている。
+
+- F1、F5、F6、F7、F8 は解消した
+- 残る指摘: F2（`minor`。push 済みなので利用者の判断で記録だけにする）、F3（`info`。利用者に上げる）、F4、F9、F10（`info`）
+
+### 13.5 再実行しなかったこと
+
+- `bitz-sdd record verify TASK-028`、差分の異常を実際の Git で起こすこと、macOS、GitHub Actions の CI、root 以外のユーザーでの実行: §11、§12.8 と同じ理由で行っていない
