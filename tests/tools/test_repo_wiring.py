@@ -30,8 +30,8 @@ CHILD_TIMEOUT = 120
 
 # unit の層の置き場 -> (CI のジョブ、UnitRunner を実行する uv の project、.spec/bitz.yaml のコマンドの名前)
 UNIT_LAYERS = {
-    "tests/unit/bitz-core": ("unit", "plugins/bitz-core", "unit-core"),
-    "tests/unit/bitz-sdd": ("bitz-sdd", "plugins/bitz-sdd", "unit-sdd"),
+    "tests/unit/bitz-core": ("core-unit", "plugins/bitz-core", "unit-core"),
+    "tests/unit/bitz-sdd": ("sdd-unit", "plugins/bitz-sdd", "unit-sdd"),
 }
 
 SYNTHETIC_TESTS = {
@@ -134,9 +134,33 @@ class CiWorkflowTests(unittest.TestCase):
                 self.assertIn("tail -n 1", script)
                 self.assertIn("OK*)", script)
 
-    def test_tools_tests_run_in_unit_job(self):
-        """AC-12 に付随する: ジョブ `unit` が `tests/tools/` の試験（UnitRunner 自身と配線の試験）をすべて実行する。"""
-        runs = [str(step.get("run", "")) for step in self.jobs["unit"]["steps"]]
+    def test_parallel_jobs_feed_their_original_checks(self):
+        """分割した試験を独立に開始し、元のチェックで全ジョブを集約する。"""
+        for check, workers in {
+            "unit": ["core-unit", "fixture-unit"],
+            "bitz-sdd": ["sdd-unit", "sdd-acceptance", "sdd-acceptance-seed"],
+        }.items():
+            with self.subTest(check=check):
+                self.assertCountEqual(self.jobs[check]["needs"], workers)
+                for worker in workers:
+                    self.assertNotIn("needs", self.jobs[worker])
+
+    def test_fixture_commands_run_once_in_separate_jobs(self):
+        """基盤の単体試験と受入れの各条件を、それぞれのジョブで1回ずつ実行する。"""
+        acceptance = "uv run fixtures/bitz-sdd/run_fixtures.py --jobs 4"
+        for worker, command in {
+            "fixture-unit": "uv run fixtures/run_fixture_tests.py",
+            "sdd-acceptance": acceptance,
+            "sdd-acceptance-seed": acceptance + " --hash-seed 12345",
+        }.items():
+            with self.subTest(worker=worker):
+                matches = [name for name, job in self.jobs.items() for step in job.get("steps", [])
+                           if step.get("run", "").strip() == command]
+                self.assertEqual(matches, [worker])
+
+    def test_tools_tests_run_in_core_unit_job(self):
+        """AC-12 に付随する: ジョブ `core-unit` が `tests/tools/` の試験（UnitRunner 自身と配線の試験）をすべて実行する。"""
+        runs = [str(step.get("run", "")) for step in self.jobs["core-unit"]["steps"]]
         command = "uv run --project plugins/bitz-core python tests/bitz-core/run_test_files.py tests/tools/test_*.py"
         self.assertEqual(sum(command in run for run in runs), 1)
         self.assertEqual(sorted((ROOT / "tests/tools").rglob("test_*.py")),
