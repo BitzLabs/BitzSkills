@@ -58,7 +58,7 @@ phases:
       - verify: {scope: phase}
       - quality: {scope: phase}
       - manual: 純粋核として列挙するモジュールを、利用者が決めた
-      - manual: bitz の既存の2つの循環を取り除いた変更で、arch の循環が0件になり、Core の単体試験と全 Step の適合試験が通り、Gate B の認定をローカルで通したことを記録した
+      - manual: bitz の既存の2つの循環を取り除いた変更で、arch の循環が0件になり、AGENTS.md の検証コマンドの「Core の単体試験」「Core の unit の層の単体試験」「Core の適合試験」（Step 5 まで）が通り、「Gate B 認定」（--step 5）をローカルで通したことを記録した
       - manual: arch とコードの分岐カバレッジの検査を、このリポジトリで実行して結果を記録した
   - id: P4
     title: "記録"
@@ -95,8 +95,8 @@ Core 1.1.0 の `verify --dry-run` と `verify --command` を実際に使う。
 | 遮断を回り込む経路（2026-12-21） | 差し替えていない下の層の関数（`posix.system` など）、試験自身が差し替えを戻すこと、`os._exit` は REQ-007 の範囲の外として受け入れ、REQ-007 を変えない。`os._exit` で失敗が隠れることに備え、TASK-024 で CI の手順に UnitRunner の出力の最後の行が `OK` で始まることの確認を加える。macOS では実行しない。提案44 には P4 で書く |
 | P2 の manual の verify のコマンド（2026-12-21） | unit-sdd を使う試験の登録がないので、`bitz verify --command unit-sdd` は `SPEC-VERIFY-UNASSIGNED-001` で blocked（終了コード2）になる。`tests/unit/bitz-sdd/test_yaml_strict.py` は bitz-sdd の spec/01 §5 の試験で、`.spec` の REQ の受入条件に対応しない。P2 の manual の文をこの結果に合わせて改める。unit-sdd の試験を登録するための REQ は P2 で起こさない |
 | 既存の循環（2026-12-21） | 既存の2つの循環は、置き場所の悪い依存を関数の中の遅延の import で避けたものなので、例外として列挙せず、P3 で `bitz` の振る舞いを変えずに取り除く。D11 の例外の部分を ADR-106（proposed）で改める。循環の例外を列挙する仕組み（REQ-008 の AC-04 と AC-05）は残し、設定には何も列挙しない。P3 の manual の1件目から「循環の例外」を除いた |
-| REQ-008 の論点（2026-12-21） | 循環は2つ以上のモジュールからなる強連結成分を1件と数え、例外はモジュールの集合が一致する場合だけ当てる（N2）。import の辺は名指しした先だけに張り、親のパッケージの `__init__` への暗黙の辺は張らない（N2。最上位の両パッケージの `__init__.py` に import はない。サブパッケージ `bitz.earsai` の `__init__.py` は import を持ち、暗黙の辺を張ると `bitz.earsai`・`bitz.earsai.lexer`・`bitz.earsai.parser` が3つ目の循環になる。REQ-008 の承認のときに利用者が確かめる）。データにない純粋核のモジュールは終了コード2とし、AC-12 は「指定したデータ」とする（L5）。基準版は既定を持たず、毎回指定する（L6）。ruff は 0.17.8 に固定する（L8）。追跡していない新しいファイルは全行、名前の変更は改名の検出で対応付けて差分の行だけを変えた行とする（L9）。AC-01 は同じパッケージに限り、外部のライブラリは禁じない（L7） |
-| REQ-008 の検分の指摘（2026-12-21） | 独立の検分（c7b644fe が対象）の指摘を受けて、司令塔が次の定義を REQ-008 の草案に加えた。REQ-008 の承認のときに利用者が確かめる。絶対の形の import も相対の形と同じ規則で辺に直し、パッケージの `__init__.py` はパッケージの名前で表して純粋核に列挙できる（`from bitz_sdd import __version__` のため）。検査の対象のファイルは、パッケージの下の追跡している `*.py` と、除外されない追跡していない `*.py` とする。改名の検出は類似度50%で行い、利用者の `diff.*` の設定によらない。追跡していないファイルは改名の対応付けに使わない。削除だけの箇所は直前と直後の行を変えた行とする。`TYPE_CHECKING` の除外は単純な形の条件だけに当てる。ruff は注記 `# noqa` に従わない。coverage は 7.18.0 に固定する。閾値は0以上100以下の百分率とする。設定の不正と古くなった循環の例外の受入条件を加え、受入条件の番号を AC-01〜20 に振り直した |
+| REQ-008 の論点（2026-12-21） | 循環は2つ以上のモジュールからなる強連結成分を1件と数え、例外はモジュールの集合が一致する場合だけ当てる（N2）。import の辺は名指しした先だけに張り、親のパッケージの `__init__` への暗黙の辺は張らない（N2。最上位の両パッケージの `__init__.py` に import はない。サブパッケージ `bitz.earsai` の `__init__.py` は import を持ち、暗黙の辺を張ると `bitz.earsai`・`bitz.earsai.lexer`・`bitz.earsai.parser` が3つ目の循環になる。REQ-008 の承認のときに利用者が確かめる）。データにない純粋核のモジュールは終了コード2とし、AC-12（今の AC-13）は「指定したデータ」とする（L5）。基準版は既定を持たず、毎回指定する（L6）。ruff は 0.17.8 に固定する（L8）。追跡していない新しいファイルは全行、名前の変更は改名の検出で対応付けて差分の行だけを変えた行とする（L9）。AC-01 は同じパッケージに限り、外部のライブラリは禁じない（L7） |
+| REQ-008 の検分の指摘（2026-12-21） | 独立の検分（c7b644fe が対象）の指摘を受けて、司令塔が次の定義を REQ-008 の草案に加えた。REQ-008 の承認のときに利用者が確かめる。絶対の形の import も相対の形と同じ規則で辺に直し、パッケージの `__init__.py` はパッケージの名前で表して純粋核に列挙できる（`from bitz_sdd import __version__` のため）。検査の対象のファイルは、パッケージの下の追跡している `*.py` と、除外されない追跡していない `*.py` とする。改名の検出は類似度50%で行い、利用者の `diff.*` の設定によらない。追跡していないファイルは改名の対応付けに使わない。削除だけの箇所は直前と直後の行を変えた行とする。`TYPE_CHECKING` の除外は単純な形の条件だけに当てる。ruff は注記 `# noqa` に従わない。coverage は 7.18.0 に固定する。閾値は0以上100以下の百分率とする。再検分（2d9d6841 が対象）の指摘で、変えた行の分岐を coverage の解析が数える組と論理行で定め、ruff を起動できない場合、分岐や版の合わないデータ、構文解析の失敗、パッケージのディレクトリがない場合を終了コード2の句に加え、差分をパッケージのディレクトリに絞った。設定の不正と古くなった循環の例外の受入条件を加え、受入条件の番号を AC-01〜20 に振り直した |
 
 ## 進め方
 
@@ -106,7 +106,7 @@ Core 1.1.0 の `verify --dry-run` と `verify --command` を実際に使う。
   ただし、`bitz` の既存の2つの循環を取り除く変更（ADR-106）に限り、`plugins/bitz-core/src/bitz/` の変更を `implementer` へ委譲する。fixture は変えない
 - 循環を取り除く TASK は、P3 の TASK として TASK、JOURNAL、verify と品質の記録で管理する。Core の実装は AGENTS.md の「スキルの利用」の「使う範囲」の外なので、
   この TASK ではスキルの手順に従わない（`sdd-implement` による前後の確認も使わない）。記録は、司令塔と `reviewer` がスキルを使わずに作る。
-  受入れでは、ADR-106 の Decision 3 のとおり、arch の循環が0件であること、Core の単体試験と全 Step の適合試験が通ること、Gate B の認定をローカルで通すことを確かめる
+  受入れでは、ADR-106 の Decision 3 のとおり、arch の循環が0件であること、Core の単体試験（unit の層を含む）と Step 5 までの適合試験が通ること、Gate B の認定（`--step 5`）をローカルで通すことを確かめる
 - P2 の TASK の `changes` には、次を含める: `tests/unit/`、UnitRunner の置き場、移す前の試験ファイル、REQ-001、REQ-007、`.spec/bitz.yaml`、`.github/workflows/ci.yml`、
   `tests/bitz-core/certify_gate_c.py`、`tests/bitz-core/run_test_files.py`、AGENTS.md（検証コマンドと構成の図）、`agents/fixture-author.md`（`tests/unit/bitz-core/` も変更しない対象にする）、
   implementer の定義（`.claude/agents/implementer.md`、`.codex/agents/implementer.toml`、`.agents/plugins/bitz-subagents/agents/implementer.md`）、`plugins/bitz-core/README.md`、
