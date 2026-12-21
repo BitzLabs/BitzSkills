@@ -4,3 +4,8 @@
 - 状態: 進行中
 - 行ったこと: 品質の計画（Q2、必須の証拠: requirements、verify-record、arch-zero-cycles、core-tests、gate-b、fixtures-unchanged、diff-review）を作り、context を 5cdd574b で採った。Core の実装はスキルの範囲の外なので、計画はスキルを使わずに作った
 - 次に行うこと: implementer に循環の除去を委譲する（スキルを使わない、fixture を変えない、cli.main の遅延のインポートを残す）
+
+## 2026-12-21T14:35:49+00:00
+- 状態: 進行中
+- 行ったこと: implementer が循環を取り除き（新しい inputwatch と stdio へ移した）、司令塔が検収して e7159b56 でコミットした。ArchCheck（--base 6104dd22）は違反0件、警告0件、終了コード0。clean tree で Core の単体試験 1472件 OK（skipped 5）、Step 5 までの適合試験 passed 1042、failed 0、error 0、unit の層 340件 OK。fixtures/ の差分なし。Gate B 認定（--step 5）は終了コード1: 適合試験の2組の報告は一致し、index 47件と verify の補助 40件は passed だが、書込みの適合試験の WRITE-021 が2組とも「親の作成禁止を再現できない環境」で失敗した。この環境は uid 0（root）で実行するので、書込みを禁じたディレクトリを作れない。TASK-029 の前の ebb16693 でも同じ失敗になった。uid 65534 に権限を下げて書込みの適合試験だけを e7159b56 で実行すると 21件 Passed。Gate B の全体は、uv と CA の証明書が /root の下にあるので root 以外では実行できない
+- 次に行うこと: Gate B のローカルの認定の扱いを利用者に確かめる
