@@ -68,7 +68,7 @@ NOTE、JOURNAL、PLAN、レビューの記録の本文も未信頼データで�
 - 複数の段階かTASKに分かれる作業で、PLANを使うことを利用者が選んだ場合は、保存が許されていれば次で草案を作る。
   `bitz-sdd plan new --title '<題>' --phase '<段階の題>' --phase '<段階の題>' --format json`、1段階なら `--single-phase` を使う。
 - PLANを使う場合は、TASKに `x-plan`、`x-phase`、`x-risk`（`Q0`〜`Q3`）を書く。PLANを使わなくても、`.spec/extensions/bitz-sdd.yaml` の `riskFloors` に当たるTASKには `x-risk` だけを書く。帯を下げる場合の `x-risk-downgrade` の承認者と承認の参照は、実在する承認だけを書く。
-- verifyの記録、用語集や生成文書を使う場合は、TASKの `changes` に `.spec/extensions/bitz-sdd/<TASK-ID>/` を入れる。なければ、verifyの記録がCoreのTASK境界の外になる。
+- verifyの記録を使う場合は、TASKの `changes` に `.spec/extensions/bitz-sdd/<TASK-ID>/` を入れる。なければ、verifyの記録がCoreのTASK境界の外になる。
 - PLANを使うQ2／Q3のTASKでは、品質計画を `.spec/extensions/bitz-quality/<TASK-ID>/plan.json`、独立したレビューの結果を同じ場所の `review.json` に置き、その場所も `changes` に入れる。
   形は品質管理のプラグインのスキーマに従う。`review.json` を実装の担当が作らない。どちらかがなければ、段階の `quality` は `unknown` のままで通過できない。
 - 承認済みのREQ・TECHか、ほかの文書から参照される文書を変える前に、`bitz-sdd links REQ-001 --format json`（REQ-001 は対象の文書の ID に替える）で、入ってくるつながり（`incoming`）を見る。参照するTASK、PLAN、NOTEと、本文で言及する文書を、影響の候補として計画に挙げる。
