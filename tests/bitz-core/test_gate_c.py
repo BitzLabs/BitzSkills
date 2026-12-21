@@ -160,6 +160,14 @@ def priority_closure_evidence() -> dict:
     }
 
 
+def fake_checkout(commit, directory, files=("tests/bitz-core/test_alpha.py", "tests/unit/bitz-core/test_beta.py")):
+    """`checkout`の代わりに、Core単体試験の置き場に試験ファイルだけを置く。"""
+    for relative in files:
+        path = Path(directory) / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("", encoding="utf-8")
+
+
 def collected(rows=None):
     return gate_c.collect(rows or [evidence("minimum"), evidence("reference")],
                           commit=COMMIT, fixture_ids=IDS, cli_counts=COUNTS,
@@ -304,7 +312,7 @@ class CollectionTests(unittest.TestCase):
                 with (mock.patch.object(certify_gate_c, "git", return_value=subprocess.CompletedProcess(
                           [], 0, stdout=COMMIT)),
                       mock.patch.object(certify_gate_c, "clean", return_value=True),
-                      mock.patch.object(certify_gate_c, "checkout") as checkout,
+                      mock.patch.object(certify_gate_c, "checkout", side_effect=fake_checkout) as checkout,
                       mock.patch.object(certify_gate_c.shutil, "which", return_value="uv"),
                       mock.patch.object(certify_gate_c, "python_environment", return_value=row["environment"]),
                       mock.patch.object(certify_gate_c, "observed_host_environment", return_value={}),
@@ -597,6 +605,57 @@ class CollectionTests(unittest.TestCase):
                     '"count": 21', '"count": 0, "count": 21'), encoding="utf-8")
                 self.assertEqual(certify_gate_c.main(argv), 1)
                 self.assertIn("重複", json.loads(output.read_text(encoding="utf-8"))["errors"][0])
+
+    def test_unit_test_files_include_every_unit_layer_test_file(self):
+        """REQ-007 AC-13: Gate C の単体試験の手順が集める試験ファイルに、`tests/unit/bitz-core/` の試験ファイルがすべて入る。
+
+        従来の `tests/bitz-core/` の試験ファイルもすべて残り、ファイル名が2つの置き場で重ならないことも確かめる。
+        """
+        files = certify_gate_c.unit_test_files(ROOT)
+        unit_layer = sorted(path.relative_to(ROOT).as_posix()
+                            for path in (ROOT / "tests/unit/bitz-core").glob("test_*.py"))
+        legacy = sorted(path.relative_to(ROOT).as_posix()
+                        for path in (ROOT / "tests/bitz-core").glob("test_*.py"))
+        self.assertTrue(unit_layer)
+        self.assertTrue(legacy)
+        self.assertEqual(files, sorted(unit_layer + legacy))
+        self.assertEqual(len({Path(path).stem for path in files}), len(files))
+
+    def test_unit_run_passes_both_directories_to_one_runner_call(self):
+        """REQ-007 AC-13: `run_evidence` が、2つの置き場の試験ファイルを `run_test_files.py` の1回の実行に渡す。"""
+        row = evidence("minimum")
+        with (mock.patch.object(certify_gate_c, "git", return_value=subprocess.CompletedProcess(
+                  [], 0, stdout=COMMIT)),
+              mock.patch.object(certify_gate_c, "clean", return_value=True),
+              mock.patch.object(certify_gate_c, "checkout", side_effect=fake_checkout),
+              mock.patch.object(certify_gate_c.shutil, "which", return_value="uv"),
+              mock.patch.object(certify_gate_c, "python_environment", return_value=row["environment"]),
+              mock.patch.object(certify_gate_c, "observed_host_environment", return_value={}),
+              mock.patch.object(certify_gate_c, "load_definitions", return_value={"cliCounts": COUNTS}),
+              mock.patch.object(certify_gate_c, "run_cli_suites", return_value=tuple(row["cliSuites"].values())),
+              mock.patch.object(certify_gate_c, "run_command", return_value={
+                  "exitCode": 0, "stdout": b"{}", "stderr": b"Ran 2 tests in 1s"}) as run):
+            result, errors = certify_gate_c.run_evidence("minimum", row["environmentId"], "3.12")
+        self.assertEqual(errors, [])
+        unit_calls = [call for call in run.call_args_list if certify_gate_c.UNIT_RUNNER in call.args[0]]
+        self.assertEqual(len(unit_calls), 1)
+        argv = unit_calls[0].args[0]
+        self.assertEqual(argv[argv.index(certify_gate_c.UNIT_RUNNER) + 1:],
+                         ["tests/bitz-core/test_alpha.py", "tests/unit/bitz-core/test_beta.py"])
+        self.assertEqual(result["unit"]["testsRun"], 2)
+
+    def test_unit_test_files_reject_missing_directory_and_duplicate_names(self):
+        """REQ-007 AC-13: 置き場が空のときと、ファイル名が置き場をまたいで重なるときは、集めずに止める。"""
+        cases = {
+            "unit の層が空": ("tests/bitz-core/test_alpha.py",),
+            "従来の置き場が空": ("tests/unit/bitz-core/test_beta.py",),
+            "ファイル名の重なり": ("tests/bitz-core/test_alpha.py", "tests/unit/bitz-core/test_alpha.py"),
+        }
+        for label, files in cases.items():
+            with self.subTest(label), tempfile.TemporaryDirectory() as temporary:
+                fake_checkout(COMMIT, temporary, files)
+                with self.assertRaises(ValueError):
+                    certify_gate_c.unit_test_files(Path(temporary))
 
     def test_unit_count_parser_accepts_unittest_summary_only(self):
         self.assertEqual(certify_gate_c.unit_test_count(

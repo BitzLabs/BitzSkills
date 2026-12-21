@@ -34,8 +34,10 @@ fixtures/quality/    # 品質管理スキル評価の合成ワークスペース
 plugins/bitz-core/   # Core 1.0 の実装（uv project、CPython 3.12 以上）
 plugins/bitz-sdd/    # SDD のスキル（試作版）と SDD の拡張の CLI `bitz-sdd`（ADR-091）
 plugins/bitz-quality/ # 品質管理のスキル（試作版）
-tests/bitz-core/     # Core の単体試験と Gate B・Gate C 認定
-tests/bitz-sdd/      # bitz-sdd の単体試験
+tests/bitz-core/     # Core の単体試験（unit の層の外）と Gate B・Gate C 認定
+tests/bitz-sdd/      # bitz-sdd の単体試験（unit の層の外）
+tests/unit/          # unit の層の単体試験（bitz-core / bitz-sdd。UnitRunner で実行する。REQ-007）
+tests/tools/         # UnitRunner とその試験、CI・Gate C・.spec/bitz.yaml の配線の試験
 tests/skills/        # スキルの評価器とスキルの接続の単体試験
 evals/skills/        # スキルの評価の実行器、ケース、契約、結果
 .spec/               # bitz-core 自身の要件・タスク（自己適用）
@@ -93,6 +95,7 @@ evals/skills/        # スキルの評価の実行器、ケース、契約、結
 | 適合 fixture 基盤の単体試験（Core） | `uv run fixtures/core/run_fixture_tests.py`（`fixtures/core/tests/test_*.py` を一括実行） |
 | Core の適合試験 | `uv run fixtures/core/run_conformance.py --core plugins/bitz-core --step N` |
 | Core の単体試験 | `uv run --project plugins/bitz-core python tests/bitz-core/run_test_files.py tests/bitz-core/test_*.py` |
+| Core の unit の層の単体試験 | `uv run --project plugins/bitz-core python tests/tools/unit_runner.py tests/unit/bitz-core/test_*.py`（UnitRunner。プロセスの起動とソケットの接続と名前の解決を遮断して実行する。REQ-007） |
 | Gate A 認定 | `uv run fixtures/core/certify_gate_a.py`（clean tree 必須） |
 | Gate B 認定 | `uv run tests/bitz-core/certify_gate_b.py --step N`（clean tree 必須） |
 | Gate C の証拠（基準） | `uv run tests/bitz-core/certify_gate_c.py run --role reference --environment-id core-1-linux-wsl2-ryzen-9-9900x --python 3.12 --output <path>`（基準環境の機械だけ。clean tree 必須） |
@@ -102,6 +105,8 @@ evals/skills/        # スキルの評価の実行器、ケース、契約、結
 | 性能のベースラインの監査 | `uv run fixtures/core/validate_benchmarks.py` |
 | スキルの評価契約の監査 | `uv run evals/skills/validate.py audit` |
 | bitz-sdd の単体試験 | `uv run --project plugins/bitz-sdd python -m unittest discover -s tests/bitz-sdd -p 'test_*.py'` |
+| bitz-sdd の unit の層の単体試験 | `uv run --project plugins/bitz-sdd python tests/tools/unit_runner.py tests/unit/bitz-sdd/test_*.py`（UnitRunner） |
+| UnitRunner と配線の試験 | `uv run --project plugins/bitz-core python tests/bitz-core/run_test_files.py tests/tools/test_*.py`（子のプロセスを起動するので UnitRunner では実行しない） |
 | bitz-sdd の fixture の監査 | `uv run fixtures/bitz-sdd/validate_fixtures.py` |
 | bitz-sdd の fixture の実行 | `uv run fixtures/bitz-sdd/run_fixtures.py --jobs 6`（`--hash-seed <値>` で種を変えて確かめる） |
 | quality の fixture の静的監査 | `uv run fixtures/quality/validate_fixtures.py` |
@@ -111,6 +116,9 @@ evals/skills/        # スキルの評価の実行器、ケース、契約、結
   main への push・週次・手動で Gate A / Gate B 認定を実行する。適合試験は5分割し（ADR-088）、main等では独立2組の
   全件結果とParser出力を集約してGate Bを判定する（ADR-056）。適合試験の分割と集約は、digestで固定した
   CI用のコンテナで実行する（ADR-069）。CI の通過はローカル検証の代わりにならない
+- CI は unit の層を UnitRunner で実行し、終了コードに加えて、標準出力の最後の行が`OK`で始まることを確かめる
+  （試験の中の`os._exit(0)`などで報告なしに終了コード0になる場合に備える）。Gate C の認定の単体試験は、
+  `tests/bitz-core/`と`tests/unit/bitz-core/`の試験ファイルを`run_test_files.py`の1回の実行でまとめて実行する（REQ-007 AC-12、AC-13）
 - fixture を変更したら Gate A を再認定する（ADR-051）
 - fixture の期待値は、仕様だけを根拠に決める。Core の実装を読んで期待値を合わせない（ADR-049）
 - `fixtures/core/conformance/diagnostic-coverage.json`は、診断レジストリ（`05_診断レジストリ.md`）の構造化表との1対1の網羅と根拠文書の実在を検査する（ADR-094）。

@@ -7,7 +7,7 @@
   `plugins/bitz-core/src/` を読まない。Core を実行して出力を期待値へ写さない（ADR-049）
 - 既存の fixture と汎用監査（`fixtures/core/conformance/audit.py`）、参照 harness の作りに合わせる
 - 仕様が期待値を一意に決めない場合は、自分で決めずに「仕様解釈」として報告する
-- 指示された範囲だけを変更する。`plugins/` と `tests/bitz-core/` は変更しない
+- 指示された範囲だけを変更する。`plugins/`、`tests/bitz-core/`、`tests/unit/bitz-core/` は変更しない
 - コミットは指示された場合だけ行う
 - 一時ファイル（試験の出力の控え、作業用のスクリプト、抜き取りのリポジトリ）を、リポジトリの外（`/tmp` などの OS の一時ディレクトリ）に書かない。
   `.venv/probe-<名前>/` に置き、終わったら `AGENTS.md` の「使い捨ての検証」の方法で消す（リポジトリの外への書き込みは、利用者の確認が要る操作である）

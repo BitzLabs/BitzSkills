@@ -6,7 +6,8 @@ Core 1.1.0 の CLI（`bitz`）は `context`、`check`、`verify`、`doctor` に�
 - runtime依存: `ruamel.yaml==0.19.1`（YAML 1.2部分集合を安全に解析するためのexact pin）
 - 実行: `uv run --project . bitz <operation> [...]`
 - ライセンス: MIT（[`LICENSE`](LICENSE)）
-- 試験: `tests/bitz-core/`（このディレクトリの外。ADR-049）
+- 試験: `tests/bitz-core/` と、unit の層の `tests/unit/bitz-core/`（どちらもこのディレクトリの外。ADR-049）。unit の層は、リポジトリのルートで
+  `uv run --project plugins/bitz-core python tests/tools/unit_runner.py tests/unit/bitz-core/test_*.py` で実行する（UnitRunner。REQ-007）
 - 変更の記録: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## 導入

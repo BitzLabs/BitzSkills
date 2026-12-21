@@ -2,6 +2,7 @@
 
 import tracemalloc
 import unittest
+from unittest import mock
 
 from bitz import redact
 
@@ -283,32 +284,67 @@ class AllSplitPositionsTests(unittest.TestCase):
             )
 
 
+class TailConstantTests(unittest.TestCase):
+    """`MemoryBoundTests`が小さく差し替える2つの定数の、実際の値と関係を確かめる。
+
+    `MemoryBoundTests`は定数を差し替えて確かめるので、定数そのものの取り違え（間引きの閾値を大きくしすぎるなど）を
+    見逃す。ここで、末尾の上限が仕様の64 KiBであること（`03_verify.md` の `stdoutExcerpt` の項）と、間引きの閾値が
+    上限以上（上限のバイト数を切り出せる文字数を保つ）かつ上限の4倍以下（ピークのメモリを上限の定数倍に抑える）であることを確かめる。
+    """
+
+    def test_tail_limit_is_64_kib(self):
+        self.assertEqual(redact._TAIL_LIMIT_BYTES, 65536)
+
+    def test_trim_threshold_is_between_limit_and_four_times_limit(self):
+        self.assertGreaterEqual(redact._TAIL_TRIM_THRESHOLD_CHARS, redact._TAIL_LIMIT_BYTES)
+        self.assertLessEqual(redact._TAIL_TRIM_THRESHOLD_CHARS, redact._TAIL_LIMIT_BYTES * 4)
+
+
 class MemoryBoundTests(unittest.TestCase):
-    """検収是正5: 巨大な出力でもメモリが有界であること。"""
+    """検収是正5: 巨大な出力でもメモリが有界であること。
 
-    def test_ten_mib_output_keeps_bounded_peak_memory(self):
-        chunk = ("x" * 8192).encode("ascii")
-        redactor = redact.StreamRedactor({"BITZ_TEST_TOKEN": "irrelevant-secret-value"})
-        # ウォームアップ（インポートや初回のアロケーションのオーバーヘッドを測定対象から外す）。
-        for _ in range(4):
-            redactor.feed(chunk)
+    出力の全体を保持しないこと（追跡したピークのメモリが、入力の総量に比例して増えないこと）を確かめる。
+    実際の上限（64 KiB、間引きの閾値は4倍の256 Ki文字）のままでは、正しい実装もピークが約0.7 MBになり、
+    それと区別できる量を流し込むと、tracemalloc の下で数秒から数十秒かかる。そこで末尾の上限と間引きの閾値を、
+    比を保ったまま小さくして、同じ性質を少ない入力で確かめる。64 KiB の上限そのものは
+    `TruncationTests`（`test_raw_over_64kib_sets_truncated_true` など）が確かめる。
+    """
 
-        tracemalloc.start()
-        try:
-            total_fed = 0
-            target = 10 * 1024 * 1024
-            while total_fed < target:
+    # 末尾の上限（バイト）。間引きの閾値は、実装と同じく上限の4倍（文字）とする。
+    TAIL_LIMIT = 128
+    CHUNK = 128
+    # 流し込む総量。上限の256倍。
+    TOTAL = 32 * 1024
+    # ピークの閾値。総量の4分の1（総量の半分より十分に小さい）で、出力の全体を保持する実装は必ず超える。
+    # 正しい実装のピークは約2.2 KB（CPython 3.13 で測った値）で、閾値はその約3.7倍の余裕を持つ。
+    PEAK_LIMIT = TOTAL // 4
+
+    def test_large_output_keeps_bounded_peak_memory(self):
+        chunk = b"x" * self.CHUNK
+        with mock.patch.object(redact, "_TAIL_LIMIT_BYTES", self.TAIL_LIMIT), mock.patch.object(
+            redact, "_TAIL_TRIM_THRESHOLD_CHARS", self.TAIL_LIMIT * 4
+        ):
+            redactor = redact.StreamRedactor({"BITZ_TEST_TOKEN": "irrelevant-secret-value"})
+            # ウォームアップ（インポートや初回のアロケーションのオーバーヘッドを測定対象から外す）。
+            # 間引きの閾値を超える量を流し、末尾の間引きを1回以上起こしてから測る。
+            for _ in range(self.TAIL_LIMIT * 4 // self.CHUNK * 2):
                 redactor.feed(chunk)
-                total_fed += len(chunk)
-            excerpt, truncated = redactor.close()
-            current, peak = tracemalloc.get_traced_memory()
-        finally:
-            tracemalloc.stop()
+
+            tracemalloc.start()
+            try:
+                total_fed = 0
+                while total_fed < self.TOTAL:
+                    redactor.feed(chunk)
+                    total_fed += len(chunk)
+                excerpt, truncated = redactor.close()
+                current, peak = tracemalloc.get_traced_memory()
+            finally:
+                tracemalloc.stop()
 
         self.assertTrue(truncated)
-        self.assertLessEqual(len(excerpt.encode("utf-8")), 65536)
-        # 10 MiB相当を流し込んでも、追跡したピークは数MB程度に収まるはず（出力全体を保持していない証跡）。
-        self.assertLess(peak, 5 * 1024 * 1024, f"peak={peak} bytes: 出力総量へ依存して増加しています")
+        self.assertLessEqual(len(excerpt.encode("utf-8")), self.TAIL_LIMIT)
+        # 総量を流し込んでも、追跡したピークは総量の4分の1に収まるはず（出力全体を保持していない証跡）。
+        self.assertLess(peak, self.PEAK_LIMIT, f"peak={peak} bytes: 出力総量へ依存して増加しています")
 
 
 if __name__ == "__main__":

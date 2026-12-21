@@ -34,6 +34,9 @@ from cli_suites import SUITES, parse_json, run_cli_suites
 
 CORE = "plugins/bitz-core"
 UNIT_RUNNER = "tests/bitz-core/run_test_files.py"
+# Core単体試験の手順が集める試験ファイルの置き場。unit の層（REQ-007 AC-13）も含め、`UNIT_RUNNER`の1回の実行で
+# まとめて実行し、`testsRun`を1つの数として出す。各置き場の直下の`test_*.py`を集める（再帰しない）。
+UNIT_TEST_DIRECTORIES = ("tests/bitz-core", "tests/unit/bitz-core")
 REFERENCE_MANIFEST = Path("fixtures/core/performance/environments/core-1-reference.json")
 BENCHMARK_AUDIT = "fixtures/core/validate_benchmarks.py"
 PRIORITY_CLOSURE_AUDIT = "tests/bitz-core/priority_closure.py"
@@ -177,6 +180,29 @@ def unit_test_count(stdout: bytes, stderr: bytes) -> int | None:
     return int(matched.group(1)) if matched else None
 
 
+def unit_test_files(directory: Path) -> list[str]:
+    """Core単体試験の手順が実行する試験ファイルを、`directory`からの相対パスで集める（REQ-007 AC-13）。
+
+    `UNIT_TEST_DIRECTORIES`の各置き場の直下の`test_*.py`をすべて集め、パスの順に並べる。
+    置き場に試験ファイルが1つもない場合と、ファイル名（stem）が置き場をまたいで重なる場合は`ValueError`を送出する。
+    `UNIT_RUNNER`はモジュール名をファイルの stem から作るので、重なりを許すと試験の名前が区別できなくなる。
+    """
+    files: list[Path] = []
+    for relative in UNIT_TEST_DIRECTORIES:
+        found = sorted((directory / relative).glob("test_*.py"))
+        if not found:
+            raise ValueError(f"Core単体試験の試験ファイルが`{relative}`にありません")
+        files.extend(found)
+    seen: dict[str, Path] = {}
+    for path in files:
+        if path.stem in seen:
+            raise ValueError(
+                f"Core単体試験のファイル名が重なっています: "
+                f"{seen[path.stem].relative_to(directory).as_posix()}、{path.relative_to(directory).as_posix()}")
+        seen[path.stem] = path
+    return sorted(path.relative_to(directory).as_posix() for path in files)
+
+
 def run_evidence(role: str, environment_id: str, python_spec: str) -> tuple[dict, list[str]]:
     errors: list[str] = []
     uv = shutil.which("uv")
@@ -260,8 +286,7 @@ def run_evidence(role: str, environment_id: str, python_spec: str) -> tuple[dict
             except ValueError as error:
                 errors.append(str(error))
 
-            tests = sorted(str(path.relative_to(directory))
-                           for path in (directory / "tests/bitz-core").glob("test_*.py"))
+            tests = unit_test_files(directory)
             unit = run_command(
                 [uv, "run", "--python", python_spec, "--project", CORE, "python",
                  UNIT_RUNNER, *tests],

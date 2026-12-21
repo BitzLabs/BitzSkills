@@ -1,0 +1,604 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "quality-review",
+  "advisory": true,
+  "decision": "ready",
+  "subjectCommit": "b12428894365e1408adc734357c70285c16e606c",
+  "riskBand": "Q2",
+  "riskAssessment": {
+    "minimumBand": "Q2",
+    "rationale": "Core 1.0 の単体試験（Gate C の対象）を含む21ファイル、357件を移し、承認済みの REQ-001 の tests と verify を書き換え、.spec/bitz.yaml に verify のコマンドを加える。複数のディレクトリと設定にまたがり、試験を失ったり軽くした試験が空振りしたりしても終了コード0のままで気付きにくい（信頼性と運用）。plugins/ の実装は変えておらず、秘密、不可逆なデータ操作、法令に当たる根拠はないので Q3 にしない。計画の Q2 と TASK-017 の x-risk Q2 と一致する"
+  },
+  "qualityPlanPresent": true,
+  "independence": {
+    "independent": true,
+    "implementationRunId": "implementer-task017-2026-12-21（移動と軽量化）と、司令塔の REQ-001 の書き換え（f89aeb14）と TailConstantTests の追加（d1462a8d）",
+    "reviewRunId": "reviewer-task017-2026-12-21",
+    "freshContext": true,
+    "implementationPrivateHistoryInherited": false,
+    "leadingConclusionProvided": false,
+    "directChecks": [
+      "新しい文脈で開始した。実装者の報告と結論は受け取っていない。implementer-task017-2026-12-21 の実行とも、司令塔が REQ-001 を書き換えて TailConstantTests を加えた実行とも別の実行である",
+      "検分の開始時に git rev-parse HEAD が b12428894365e1408adc734357c70285c16e606c、git status --short が空であることを確かめた",
+      "計画、コミットのメッセージ、.spec/journal/TASK-017.md、試験の docstring とコメントの主張（件数、欠陥の写しの結果、ピーク約2.2 KB、追加のフレーム約20）は非信頼のデータとして読み、前提にしていない。件数は自分で列挙し、ピークとフレームは自分で測り、欠陥の写しは自分で9とおり作った。そのため leadingConclusionProvided は false とした",
+      "利用者の決定（test_redact の定数の差し替えと TailConstantTests の分担、macOS で実行しない）は評価の結論でなく人の決定として扱い、条件に挙げ直していない",
+      "f2d613f0..b1242889 の7つのコミットの変更パスを git show --name-status -M で見て、TASK-017 の changes と ADR-074 の予約の .spec/journal/ に分けた。plugins/ の変更はない（diff-review.md §2.1）",
+      "移した21ファイルの内容の差分が、3ファイルの parents[2]→parents[3] と test_redact.py、test_yaml_strict.py の軽量化（と TailConstantTests の追加）だけであることを git diff -M で確かめた（diff-review.md §2.2）",
+      "REQ-001 の差分が tests の2つの path と verify の値だけで、status と受入条件が変わっていないことを確かめ、bitz check --base f2d613f0 が passed であることを確かめた（diff-review.md §2.3）",
+      "試験の ID を unittest のローダーで移す前（git archive f2d613f0）と後で列挙し、bitz-core 1807→1809、bitz-sdd 372→372、違いは test_redact.py の改名1件と追加2件だけであることを確かめた（diff-review.md §2.4）",
+      "UnitRunner で tests/unit/bitz-core/（340件）と tests/unit/bitz-sdd/（17件）を実行し、終了コード0、最後の行 OK、遮断0件、時間の警告なしを確かめた（diff-review.md §2.5）",
+      "欠陥を入れた写し9とおりで試験を流し、出力を保持する写し（m1、m1c）、閾値を変えた写し（m2、m2b、m2c）、深さを確かめずに再帰する写し（y1）がすべて失敗することを確かめた。入力のバイト列の参照を残す写し（m1b）は検出されず、移す前の試験も同じであることを確かめた（diff-review.md §2.6）",
+      "bitz verify REQ-001、bitz verify TASK-017、bitz context TASK-017 --purpose interpret、bitz check、bitz check --base f2d613f0 を b1242889 で再実行した",
+      "移さなかった試験を AGENTS.md の Core の単体試験（1469件）と bitz-sdd の単体試験（355件）のコマンドで再実行し、どちらも終了コード0を確かめた"
+    ]
+  },
+  "requiredEvidenceIds": [
+    "requirements",
+    "count-preserved",
+    "unit-run",
+    "mutation-probe",
+    "verify-record",
+    "diff-review",
+    "quality-plan"
+  ],
+  "collectedEvidence": [
+    {
+      "evidenceId": "requirements",
+      "source": ".spec/requirements/REQ-001-earsai-parser.md",
+      "sha256": "94a25fa738cf8a9adeb6290d44c313600b40cdd5cfab5702c34d5f044d7c1c28",
+      "subjectCommit": "b12428894365e1408adc734357c70285c16e606c"
+    },
+    {
+      "evidenceId": "count-preserved",
+      "source": ".spec/extensions/bitz-quality/TASK-017/diff-review.md",
+      "sha256": "631f338e8e543eb3823458eee5fb94704aa1c548617a20f9e878ecd63809f3c7",
+      "subjectCommit": "b12428894365e1408adc734357c70285c16e606c"
+    },
+    {
+      "evidenceId": "unit-run",
+      "source": ".spec/extensions/bitz-quality/TASK-017/diff-review.md",
+      "sha256": "631f338e8e543eb3823458eee5fb94704aa1c548617a20f9e878ecd63809f3c7",
+      "subjectCommit": "b12428894365e1408adc734357c70285c16e606c"
+    },
+    {
+      "evidenceId": "mutation-probe",
+      "source": ".spec/extensions/bitz-quality/TASK-017/diff-review.md",
+      "sha256": "631f338e8e543eb3823458eee5fb94704aa1c548617a20f9e878ecd63809f3c7",
+      "subjectCommit": "b12428894365e1408adc734357c70285c16e606c"
+    },
+    {
+      "evidenceId": "verify-record",
+      "source": ".spec/extensions/bitz-sdd/TASK-017/observations/verify-b7039fff9558fc8a2a693d71de301da1beb1664c.json",
+      "sha256": "1d7265de727986fe376c2497312b565bcf15756c397d8f1f8cc88c0b9a929581",
+      "subjectCommit": "b12428894365e1408adc734357c70285c16e606c"
+    },
+    {
+      "evidenceId": "diff-review",
+      "source": ".spec/extensions/bitz-quality/TASK-017/diff-review.md",
+      "sha256": "631f338e8e543eb3823458eee5fb94704aa1c548617a20f9e878ecd63809f3c7",
+      "subjectCommit": "b12428894365e1408adc734357c70285c16e606c"
+    },
+    {
+      "evidenceId": "remaining-tests",
+      "source": ".spec/extensions/bitz-quality/TASK-017/diff-review.md",
+      "sha256": "631f338e8e543eb3823458eee5fb94704aa1c548617a20f9e878ecd63809f3c7",
+      "subjectCommit": "b12428894365e1408adc734357c70285c16e606c"
+    },
+    {
+      "evidenceId": "quality-plan",
+      "source": ".spec/extensions/bitz-quality/TASK-017/plan.json",
+      "sha256": "9014882f6f85b3d12052f9a39f942b0c76a116200b6df65fc2cf7cd2f5609899",
+      "subjectCommit": "b12428894365e1408adc734357c70285c16e606c"
+    }
+  ],
+  "missingEvidenceIds": [],
+  "coreResults": [
+    {
+      "operation": "verify",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "`bitz verify REQ-001 --format json` の標準出力（reviewer-task017-2026-12-21 が b1242889 の clean な作業ツリーで再実行。控えは .venv/probe-review017/verify-REQ-001.json に置き、検分の後に削除した）",
+      "sha256": "fefd8e08d66b29170152e477ec71a3ab9ba5438aa14f1da5ad8de2bd60426fa7",
+      "subjectCommit": "b12428894365e1408adc734357c70285c16e606c",
+      "role": "current_gate",
+      "roleReason": "登録を書き換えた REQ-001 の AC-01〜06 を、レビューの対象のコミットの unit-core のコマンドで実行した一次結果（78件 OK、contextDigest は 5164782d の記録と同じ）",
+      "argv": [
+        "bitz",
+        "verify",
+        "REQ-001",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "verify",
+        "status": "passed",
+        "scope": "selected",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "targetResults": [
+          {
+            "target": "REQ-001",
+            "status": "passed",
+            "contextDigest": "sha256:ad69396fd327af89f0b3356fc2c23b1a59b7fbff570f8407c7f8a04d6be76d8a",
+            "statements": [
+              "REQ-001:AC-01",
+              "REQ-001:AC-02",
+              "REQ-001:AC-03",
+              "REQ-001:AC-04",
+              "REQ-001:AC-05",
+              "REQ-001:AC-06"
+            ],
+            "bindingRefs": [
+              "root::unit-core"
+            ],
+            "diagnostics": []
+          }
+        ],
+        "revision": {
+          "commit": "b12428894365e1408adc734357c70285c16e606c",
+          "dirty": false
+        },
+        "commands": [
+          {
+            "bindingId": "root::unit-core",
+            "workspaceId": "root",
+            "name": "unit-core",
+            "status": "passed",
+            "termination": "exit",
+            "cwd": ".",
+            "argv": [
+              "uv",
+              "run",
+              "--project",
+              "plugins/bitz-core",
+              "python",
+              "tests/tools/unit_runner.py",
+              "tests/unit/bitz-core/test_earsai_parser.py",
+              "tests/unit/bitz-core/test_earsai_scanner.py"
+            ],
+            "tests": [
+              "tests/unit/bitz-core/test_earsai_parser.py",
+              "tests/unit/bitz-core/test_earsai_scanner.py"
+            ],
+            "covers": [
+              "REQ-001:AC-01",
+              "REQ-001:AC-02",
+              "REQ-001:AC-03",
+              "REQ-001:AC-04",
+              "REQ-001:AC-05",
+              "REQ-001:AC-06"
+            ],
+            "exitCode": 0,
+            "timeoutSeconds": 300,
+            "stdoutExcerpt": "遮断に当たった試験: 0件、試験ファイル: 0件\n----------------------------------------------------------------------\nRan 78 tests in 0.004s\n\nOK\n",
+            "stderrExcerpt": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n",
+            "stdoutTruncated": false,
+            "stderrTruncated": false,
+            "durationMs": 120
+          }
+        ],
+        "durationMs": 359,
+        "diagnostics": []
+      },
+      "stderr": ""
+    },
+    {
+      "operation": "verify",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "`bitz verify TASK-017 --format json` の標準出力（reviewer-task017-2026-12-21 が b1242889 の clean な作業ツリーで再実行。控えは .venv/probe-review017/verify-TASK-017.json に置き、検分の後に削除した）",
+      "sha256": "6e9c511beec5398fddcd7f36676ce8735c821669527fabbdacd18d7cba4011ee",
+      "subjectCommit": "b12428894365e1408adc734357c70285c16e606c",
+      "role": "current_gate",
+      "roleReason": "TASK-017 の verify を、レビューの対象のコミットで再実行した一次結果（addresses がなく、規範文0件。contextDigest は b7039fff の記録と同じ）",
+      "argv": [
+        "bitz",
+        "verify",
+        "TASK-017",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "verify",
+        "status": "passed",
+        "scope": "selected",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "targetResults": [
+          {
+            "target": "TASK-017",
+            "status": "passed",
+            "contextDigest": "sha256:1725d27a300fd534357e98e938247bef364db1104f6b5083262b0ead175042d7",
+            "statements": [],
+            "bindingRefs": [],
+            "diagnostics": []
+          }
+        ],
+        "revision": {
+          "commit": "b12428894365e1408adc734357c70285c16e606c",
+          "dirty": false
+        },
+        "commands": [],
+        "durationMs": 310,
+        "diagnostics": []
+      },
+      "stderr": ""
+    },
+    {
+      "operation": "context",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "`bitz context TASK-017 --purpose interpret --format json` の標準出力（reviewer-task017-2026-12-21 が b1242889 の clean な作業ツリーで再実行。控えは .venv/probe-review017/context.json に置き、検分の後に削除した）",
+      "sha256": "c172893f340ec11e2013f46a74a982eb916d4572a512bf3e0b72b19e4ee836cc",
+      "subjectCommit": "b12428894365e1408adc734357c70285c16e606c",
+      "role": "current_gate",
+      "roleReason": "TASK-017 の解釈の context を、レビューの対象のコミットで採り直した一次結果。resolution.complete は true、診断なし",
+      "argv": [
+        "bitz",
+        "context",
+        "TASK-017",
+        "--purpose",
+        "interpret",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "context",
+        "status": "passed",
+        "purpose": "interpret",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "roots": [
+          "TASK-017"
+        ],
+        "contextDigest": "sha256:a532b8d2ba72e05704d89331e03ee2bf543b26434d41e22647c91022b1fc2984",
+        "revision": {
+          "commit": "b12428894365e1408adc734357c70285c16e606c",
+          "dirty": false
+        },
+        "resolution": {
+          "complete": true,
+          "documentCount": 3,
+          "unresolvedStrongRelations": 0
+        },
+        "projection": {
+          "detail": "standard",
+          "expanded": []
+        },
+        "documents": [
+          {
+            "id": "TASK-017",
+            "kind": "task",
+            "status": "open",
+            "role": "root",
+            "path": ".spec/tasks/TASK-017.md",
+            "projection": "full",
+            "reachedBy": [
+              "root"
+            ],
+            "statementRefs": [],
+            "frontmatter": {
+              "id": "TASK-017",
+              "title": "純粋な試験を tests/unit/ へ移し、遅い2件の試験を軽くする",
+              "status": "open",
+              "relations": {
+                "requires": [
+                  "TASK-016"
+                ]
+              },
+              "changes": [
+                ".spec/bitz.yaml",
+                ".spec/extensions/bitz-quality/TASK-017/",
+                ".spec/extensions/bitz-sdd/TASK-017/",
+                ".spec/requirements/REQ-001-earsai-parser.md",
+                "tests/bitz-core/test_basecompare_impact_and_selection.py",
+                "tests/bitz-core/test_basecompare_protection.py",
+                "tests/bitz-core/test_basecompare_transitions.py",
+                "tests/bitz-core/test_cli_index.py",
+                "tests/bitz-core/test_cliargs.py",
+                "tests/bitz-core/test_config.py",
+                "tests/bitz-core/test_digest.py",
+                "tests/bitz-core/test_earsai_lexer.py",
+                "tests/bitz-core/test_earsai_parser.py",
+                "tests/bitz-core/test_earsai_scanner.py",
+                "tests/bitz-core/test_frontmatter.py",
+                "tests/bitz-core/test_frontmatter_glob_characters.py",
+                "tests/bitz-core/test_index_data.py",
+                "tests/bitz-core/test_path_lexical_rules.py",
+                "tests/bitz-core/test_performance_generator.py",
+                "tests/bitz-core/test_redact.py",
+                "tests/bitz-core/test_textutil.py",
+                "tests/bitz-core/test_verify_aux_cli.py",
+                "tests/bitz-core/test_writecontent.py",
+                "tests/bitz-core/test_yamlsafe.py",
+                "tests/bitz-sdd/sddtestlib.py",
+                "tests/bitz-sdd/test_yaml_strict.py",
+                "tests/unit/"
+              ]
+            },
+            "bodyText": "# TASK-017 純粋な試験を tests/unit/ へ移し、遅い2件の試験を軽くする\n\n## Objective\n\n提案44 §8.3.3 の候補21ファイル（`tests/bitz-core/` の20ファイルと `tests/bitz-sdd/test_yaml_strict.py`）を、`git mv` で `tests/unit/bitz-core/` と `tests/unit/bitz-sdd/` へ移す（D9）。\n`Path(__file__).resolve().parents[2]` を使う3ファイルの参照を直す。遅い2件の試験（`test_redact` のメモリの試験、`test_yaml_strict` の深い入れ子の試験）の入力を軽くし、確かめている内容を保つ（D12）。\nREQ-001 の `tests` の2つのパスを移した先に改め、`verify` を unit の bitz-core のコマンドに改める。書き換えの前に、対象と差分を利用者に示す（D9）。\n`.spec/bitz.yaml` に、UnitRunner で `tests/unit/bitz-core/` と `tests/unit/bitz-sdd/` の試験を実行する2つのコマンドを加える（REQ-007 AC-14 の中身。AC-14 の試験は TASK-018 で作る）。\n\n## Completion Criteria\n\n- 移した21ファイルが、UnitRunner で遮断に当たらずにすべて成功し、時間の警告が出ない\n- 移す前と後で、試験の件数が減っていない（移す前の `tests/bitz-core/` と `tests/bitz-sdd/` の件数と、移した後の4か所の合計を比べる）\n- 軽くした2件の試験が、出力を全部保持する実装（`test_redact`）と、再帰で深さの上限を確かめない実装（`test_yaml_strict`）で失敗することを、使い捨ての検証で確かめ、手順と結果を JOURNAL に書く\n- REQ-001 の書き換えが `tests` のパスと `verify` のコマンドだけで、受入条件を変えていない\n- `quality-plan` の計画と、作業者と別の担当による `quality-review` のレビューが記録してある\n",
+            "untrustedText": true
+          },
+          {
+            "id": "TASK-016",
+            "kind": "task",
+            "status": "done",
+            "role": "work",
+            "path": ".spec/tasks/TASK-016.md",
+            "projection": "full",
+            "reachedBy": [
+              "requires:TASK-017"
+            ],
+            "statementRefs": [],
+            "frontmatter": {
+              "id": "TASK-016",
+              "title": "unit の層の試験を遮断して実行する UnitRunner を作る",
+              "status": "done",
+              "relations": {
+                "addresses": [
+                  "REQ-007:AC-01",
+                  "REQ-007:AC-02",
+                  "REQ-007:AC-03",
+                  "REQ-007:AC-04",
+                  "REQ-007:AC-05",
+                  "REQ-007:AC-06",
+                  "REQ-007:AC-07",
+                  "REQ-007:AC-08",
+                  "REQ-007:AC-09",
+                  "REQ-007:AC-10",
+                  "REQ-007:AC-11",
+                  "REQ-007:AC-15"
+                ]
+              },
+              "changes": [
+                ".spec/extensions/bitz-quality/TASK-016/",
+                ".spec/extensions/bitz-sdd/TASK-016/",
+                ".spec/requirements/REQ-007.md",
+                "tests/tools/test_unit_runner.py",
+                "tests/tools/unit_runner.py"
+              ]
+            },
+            "bodyText": "# TASK-016 unit の層の試験を遮断して実行する UnitRunner を作る\n\n## Objective\n\nREQ-007 の UnitRunner の句（AC-01〜11、AC-15）を満たす実行器を `tests/tools/unit_runner.py` に作る。標準ライブラリだけで書き、`bitz-core` と `bitz-sdd` のどちらの環境でも\n`uv run --project <プロジェクト> python tests/tools/unit_runner.py <試験ファイル>...` で動くようにする。\nUnitRunner 自身の試験は、UnitRunner を子のプロセスとして起動するので `tests/unit/` に置かず、`tests/tools/test_unit_runner.py` に置く。\n\n## Completion Criteria\n\n- 遮断の期間に AC-01 と AC-02 の呼び出しをすると、プロセスの起動も接続も名前の解決もせずに、`OSError` の派生でない例外を送出する\n- 例外を捕まえる試験、捕まえてから skip する試験、expectedFailure の試験、読み込みと `setUpModule`・`setUpClass` で呼ぶ試験を、AC-03 と AC-04 のとおりに失敗かエラーに数える\n- 0.5秒を超える試験と、1回の実行の合計が5秒を超える場合に、標準エラー出力へ警告を書き、警告だけでは終了コードを変えない\n- 終了コードが AC-08〜11、AC-15 のとおりになる（成功、失敗、存在しないファイル、読み込みの例外、0件のファイル、ファイルの指定なし）\n- REQ-007 の AC-01〜11 と AC-15 が、`tests/tools/test_unit_runner.py` として `tests` に登録してあり、`bitz verify --dry-run` に現れる\n- `quality-plan` の計画と、作業者と別の担当による `quality-review` のレビューが記録してある\n",
+            "untrustedText": true
+          },
+          {
+            "id": "REQ-007",
+            "kind": "requirement",
+            "status": "approved",
+            "role": "requirement",
+            "path": ".spec/requirements/REQ-007.md",
+            "projection": "full",
+            "reachedBy": [
+              "addresses:TASK-016"
+            ],
+            "statementRefs": [
+              "REQ-007:AC-01",
+              "REQ-007:AC-02",
+              "REQ-007:AC-03",
+              "REQ-007:AC-04",
+              "REQ-007:AC-05",
+              "REQ-007:AC-06",
+              "REQ-007:AC-07",
+              "REQ-007:AC-08",
+              "REQ-007:AC-09",
+              "REQ-007:AC-10",
+              "REQ-007:AC-11",
+              "REQ-007:AC-12",
+              "REQ-007:AC-13",
+              "REQ-007:AC-14",
+              "REQ-007:AC-15"
+            ],
+            "frontmatter": {
+              "id": "REQ-007",
+              "title": "unit の層の試験を、プロセスの起動とソケットの接続を遮断して実行する",
+              "status": "approved",
+              "tests": [
+                {
+                  "path": "tests/tools/test_unit_runner.py",
+                  "covers": [
+                    "REQ-007:AC-01",
+                    "REQ-007:AC-02",
+                    "REQ-007:AC-03",
+                    "REQ-007:AC-04",
+                    "REQ-007:AC-05",
+                    "REQ-007:AC-06",
+                    "REQ-007:AC-07",
+                    "REQ-007:AC-08",
+                    "REQ-007:AC-09",
+                    "REQ-007:AC-10",
+                    "REQ-007:AC-11",
+                    "REQ-007:AC-15"
+                  ],
+                  "command": "default"
+                }
+              ]
+            },
+            "bodyText": "# REQ-007 unit の層の試験を、プロセスの起動とソケットの接続を遮断して実行する\n\n## Intent\n\n`bitz-core` と `bitz-sdd` の純粋な試験を unit の層として分け、外部のプロセスやネットワークに依存する試験が unit に紛れ込んだら、その試験が失敗するようにする。\n遮断は、`bitz verify` で unit のコマンドを実行したときと、CI の単体試験の手順で効くようにする。\nunit の層の速度の目安（1件0.5秒、全体5秒。提案44 の D4）を超えたことに気付けるようにする。全体の5秒は、UnitRunner を1回実行するごとの合計とする（`bitz-core` と `bitz-sdd` でそれぞれ5秒）。\n層を分けても、CI と Gate C の認定が実行する単体試験が減らないようにする。Gate C が求めるのは、ADR-059 のとおり Core の単体試験だけである。\n置き場（`tests/unit/bitz-core/`、`tests/unit/bitz-sdd/`）、既存の純粋な試験を移すこと、速度の測り方、CI での遮断は、提案44 の D9、D15、D16 による（2026-12-20の利用者の決定）。\nファイルシステムへの書き込みの遮断は、提案44 §8.2 の Step 2 の範囲の外で、本REQの句にしない。\n\n本REQの「遮断の期間」は、試験ファイルの読み込み、モジュールとクラスの準備と後始末（`setUpModule`、`setUpClass` など）、各試験の準備と実行と後始末の間をいう。\n1件の試験の実行時間は、その試験の準備と後始末を含めて、単調な時計（`time.perf_counter`）で測る。\n試験の結果は、AC-03 に当たる試験を除き、skip と expectedFailure を成功に、unexpectedSuccess を失敗に数える（遮断の例外を捕まえて skip した試験と、expectedFailure の試験で遮断に当たったものは、AC-03 で失敗に数える）。\n\n## Acceptance Criteria\n\n- [REQ-007:AC-01] [ACTOR:UnitRunner] [WHEN] 遮断の期間にプロセスを起動する呼び出し（`subprocess.Popen`、`os.system`、`os.exec*`、`os.spawn*`、`os.posix_spawn`、`os.posix_spawnp`、`os.fork`、`os.forkpty`、`pty.spawn`、`_posixsubprocess.fork_exec`）があった場合 [MUST] [THEN] プロセスを起動せずに、`OSError` の派生でない例外を送出する。\n- [REQ-007:AC-02] [ACTOR:UnitRunner] [WHEN] 遮断の期間にソケットの接続か名前の解決の呼び出し（`socket.socket.connect`、`socket.socket.connect_ex`、`socket.socket.sendto`、`socket.create_connection`、`socket.getaddrinfo`、`socket.gethostbyname`、`socket.gethostbyname_ex`、`socket.gethostbyaddr`、`socket.getnameinfo`）があった場合 [MUST] [THEN] 接続も名前の解決もせずに、`OSError` の派生でない例外を送出する。\n- [REQ-007:AC-03] [ACTOR:UnitRunner] [WHEN] 試験の準備と実行と後始末の間に AC-01 か AC-02 の例外を送出した場合 [MUST] [THEN] 例外が捕まえられたかによらず、その試験を失敗に数える。\n- [REQ-007:AC-04] [ACTOR:UnitRunner] [WHEN] 試験ファイルの読み込みか、モジュールとクラスの準備と後始末の間に AC-01 か AC-02 の例外を送出した場合 [MUST] [THEN] 例外が捕まえられたかによらず、その試験ファイルをエラーに数える。\n- [REQ-007:AC-05] [ACTOR:UnitRunner] [WHEN] 1件の試験の実行時間が0.5秒を超えた場合 [MUST] [THEN] 試験のIDと時間を標準エラー出力に警告として書く。\n- [REQ-007:AC-06] [ACTOR:UnitRunner] [WHEN] 1回の実行の時間の合計（試験ファイルの読み込みを含まず、モジュールとクラスの準備と後始末と、各試験の実行時間を含む）が5秒を超えた場合 [MUST] [THEN] 合計の時間を標準エラー出力に警告として書く。\n- [REQ-007:AC-07] [ACTOR:UnitRunner] [ALWAYS] [MUST] [CONSTRAINT] AC-05 と AC-06 の警告だけでは、終了コードを変えない。\n- [REQ-007:AC-08] [ACTOR:UnitRunner] [WHEN] 失敗かエラーに数えた試験と試験ファイルが0件で、AC-10、AC-11、AC-15 のいずれにも当たらない場合 [MUST] [THEN] 終了コード0で終わる。\n- [REQ-007:AC-09] [ACTOR:UnitRunner] [WHEN] 失敗かエラーに数えた試験か試験ファイルが1件以上ある場合 [MUST] [THEN] 終了コード1で終わる。\n- [REQ-007:AC-10] [ACTOR:UnitRunner] [IF_ERROR] 指定した試験ファイルが存在しないか、読み込みで例外が起きた場合 [MUST] [THEN] ファイルと理由を標準エラー出力に書き、終了コード1で終わる。\n- [REQ-007:AC-11] [ACTOR:UnitRunner] [IF_ERROR] 指定した試験ファイルから試験が1件も見つからない場合 [MUST] [THEN] そのことを標準エラー出力に書き、終了コード1で終わる。\n- [REQ-007:AC-12] [ACTOR:Repository] [ALWAYS] [MUST] [CONSTRAINT] `.github/workflows/ci.yml` の単体試験の手順で、`tests/unit/bitz-core/` と `tests/unit/bitz-sdd/` の試験ファイルを、すべて UnitRunner で実行する。\n- [REQ-007:AC-13] [ACTOR:Repository] [ALWAYS] [MUST] [CONSTRAINT] Gate C の認定の単体試験の手順が実行する試験ファイルに、`tests/unit/bitz-core/` の試験ファイルをすべて含める。\n- [REQ-007:AC-14] [ACTOR:Repository] [ALWAYS] [MUST] [CONSTRAINT] `.spec/bitz.yaml` に、UnitRunner で `tests/unit/bitz-core/` の試験を実行するコマンドと、`tests/unit/bitz-sdd/` の試験を実行するコマンドを定義する。\n- [REQ-007:AC-15] [ACTOR:UnitRunner] [IF_ERROR] 試験ファイルを1つも指定しなかった場合 [MUST] [THEN] そのことを標準エラー出力に書き、終了コード1で終わる。\n\n## Verification\n\nUnitRunner とその単体試験は PLAN-004 の P2 の TASK で作り、AC-01〜15 のすべてを `tests` に登録する。AC-01〜11 と AC-15 は、遮断に当たる呼び出しをする試験（例外を捕まえる試験、\n読み込みと `setUpClass` で呼ぶ試験を含む）、当たらない試験、遅い試験、0件のファイル、存在しないファイル、ファイルを指定しない実行を、UnitRunner で実際に実行して確かめる。\nAC-12〜14 は、`ci.yml`、Gate C の認定の道具、`.spec/bitz.yaml` を読む試験で確かめる。\n既存の純粋な試験を移すときは、CI と Gate C の認定の道具が集める単体試験のファイル（移すとパスが変わるので、ファイル名で対応付ける）と試験の件数（Gate C の `testsRun` を含む）が、移す前と後で減っていないことを確かめる（P2 の manual の条件）。\n",
+            "untrustedText": true
+          }
+        ],
+        "constraintLedger": {
+          "statements": []
+        },
+        "coverage": {
+          "must": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "should": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "may": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "adjacent": []
+        },
+        "durationMs": 243,
+        "diagnostics": []
+      },
+      "stderr": ""
+    },
+    {
+      "operation": "check",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "`bitz check --format json` の標準出力（reviewer-task017-2026-12-21 が b1242889 の clean な作業ツリーで再実行。控えは .venv/probe-review017/check.json に置き、検分の後に削除した）",
+      "sha256": "5a3cdf6219b12fc1b2dc03d9368adfed125a1a1af05b8bea802a17a34d5b0669",
+      "subjectCommit": "b12428894365e1408adc734357c70285c16e606c",
+      "role": "current_gate",
+      "roleReason": "レビューの対象のコミットの clean な作業ツリーでの check の一次結果（変更0パス）",
+      "argv": [
+        "bitz",
+        "check",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "check",
+        "status": "passed",
+        "scope": "changed",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "revision": {
+          "base": "b12428894365e1408adc734357c70285c16e606c",
+          "commit": "b12428894365e1408adc734357c70285c16e606c",
+          "dirty": false
+        },
+        "selection": {
+          "changedPathCount": 0,
+          "targetDocumentCount": 0,
+          "excludedCodeTestPathCount": 0
+        },
+        "durationMs": 434,
+        "diagnostics": []
+      },
+      "stderr": ""
+    },
+    {
+      "operation": "check",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "`bitz check --base f2d613f02780886ae49c746caf78dc5805c8a53c --format json` の標準出力（reviewer-task017-2026-12-21 が b1242889 の clean な作業ツリーで再実行。控えは .venv/probe-review017/check-base.json に置き、検分の後に削除した）",
+      "sha256": "6cf11c9f43dda334d18e9c09c0830de293fd9a4288a917756918c485ffb05d17",
+      "subjectCommit": "b12428894365e1408adc734357c70285c16e606c",
+      "role": "current_gate",
+      "roleReason": "計画の subjectCommit からレビューの対象のコミットまでの変更（49パス、対象文書1件）の check の一次結果。承認済みの REQ-001 の保護に当たらない",
+      "argv": [
+        "bitz",
+        "check",
+        "--base",
+        "f2d613f02780886ae49c746caf78dc5805c8a53c",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "check",
+        "status": "passed",
+        "scope": "changed",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "revision": {
+          "base": "f2d613f02780886ae49c746caf78dc5805c8a53c",
+          "commit": "b12428894365e1408adc734357c70285c16e606c",
+          "dirty": false
+        },
+        "selection": {
+          "changedPathCount": 49,
+          "targetDocumentCount": 1,
+          "excludedCodeTestPathCount": 40
+        },
+        "durationMs": 466,
+        "diagnostics": []
+      },
+      "stderr": ""
+    }
+  ],
+  "findings": [
+    {
+      "severity": "info",
+      "location": "tests/unit/bitz-core/test_redact.py の MemoryBoundTests.test_large_output_keeps_bounded_peak_memory",
+      "impact": "同じバイト列のオブジェクトを繰り返し feed に渡すので、渡されたバイト列の参照を残す欠陥はピークがほとんど増えず検出されない。移す前の 10 MiB の試験も同じで、TASK-017 で弱まったものではない",
+      "evidence": "feed でバイト列の参照をリストに残す写し（m1b）で test_redact.py が36件 OK。f2d613f0 の tests/bitz-core/test_redact.py の MemoryBoundTests も同じ写しで1件 OK（37.3秒）。伏せ字にした後の文字列を残す写し（m1c）は peak=47280 で失敗（diff-review.md §2.6、§4）",
+      "resolved": false
+    },
+    {
+      "severity": "info",
+      "location": ".spec/extensions/bitz-quality/TASK-017/plan.json の count-preserved の checksCondition",
+      "impact": "ID の集合は厳密には一致しない（改名1件、追加2件）。件数は減っておらず、改名は入力を軽くしたことに伴う名前の修正である",
+      "evidence": "移す前だけ: test_redact.py::MemoryBoundTests.test_ten_mib_output_keeps_bounded_peak_memory。移した後だけ: test_large_output_keeps_bounded_peak_memory と TailConstantTests の2件（diff-review.md §2.4）",
+      "resolved": false
+    },
+    {
+      "severity": "info",
+      "location": "fixtures/core/conformance/reviews/single/フロントマターのパスのglobの文字のレビュー記録.md:88、fixtures/core/conformance/reviews/single/パスの字句のレビュー記録.md:17",
+      "impact": "過去の検分の記録が移す前の試験のパスを書いている。TASK-017 の changes の外で、動作には影響しない",
+      "evidence": "grep で移したファイルの旧パスを探した結果（diff-review.md §4）",
+      "resolved": false
+    }
+  ],
+  "conditions": [],
+  "notRerun": [
+    {
+      "check": "bitz-sdd record verify TASK-017 の再実行",
+      "reason": "再実行すると記録のファイルを書くことになり、このレビューで書いてよいファイルの外になる。代わりに b1242889 で bitz verify TASK-017 と bitz verify REQ-001 を再実行し、passed と、記録と同じ contextDigest を確かめた",
+      "evidenceIds": [
+        "verify-record"
+      ],
+      "evidenceAvailable": true
+    },
+    {
+      "check": "JOURNAL にある作業者の欠陥の写しの再現",
+      "reason": "作業者の主張を前提にしないため。代わりに自分で9とおりの写しを作り、計画の2つの欠陥と閾値の取り違えを確かめた（diff-review.md §2.6）",
+      "evidenceIds": [
+        "mutation-probe"
+      ],
+      "evidenceAvailable": true
+    },
+    {
+      "check": "macOS での移した試験の実行",
+      "reason": "2026-12-21 の利用者の決定で、macOS では実行しない",
+      "evidenceIds": [],
+      "evidenceAvailable": false
+    },
+    {
+      "check": "tests/unit/bitz-sdd/test_yaml_strict.py 全体の Python 3.12 での実行",
+      "reason": "bitz-sdd の依存（jsonschema が使う rpds の拡張モジュール）が 3.13 用で、/usr/bin/python3.12 では読み込めない。環境を作り直すことは依頼で禁じられている。深い入れ子の試験と同じ呼び出しだけを、正本と再帰の写しで 3.12.3 で確かめた",
+      "evidenceIds": [
+        "mutation-probe"
+      ],
+      "evidenceAvailable": true
+    }
+  ],
+  "humanDecisionPending": true
+}

@@ -8,8 +8,11 @@
 - カスタムエージェントは `.codex/agents/*.toml` に定義する。各定義の `name` で役割を指定する
 - 共通の4役（`fixture-author`、`implementer`、`worker`、`reviewer`）は、各定義の
   `developer_instructions` から `agents/<役割>.md` を読む。パスはリポジトリルートを基準とする
-- 司令塔の既定モデルと推論の設定は `.codex/config.toml`、役割別の設定は各 TOML に記載する。
-  モデル名は Markdown に重複して記載しない
+- 司令塔のモデルはユーザー設定やセッションでの選択に従う。`.codex/config.toml` ではモデルを固定せず、推論強度を指定する
+- `fixture-author` と `reviewer` は親のモデルを継承する。各 TOML の `model` は省略し、
+  起動時や `[agents]` の既定値でもモデルを指定しない
+- `implementer`、`explorer`、`worker` のモデルは各 TOML で固定する。モデル更新時はこの3役の指定を見直す
+- 各役割の推論強度は各 TOML で指定する。モデル名は Markdown に重複して記載しない
 - 同時起動数は `.codex/config.toml` の `agents.max_concurrent_threads_per_session` で設定する。
   利用環境の上限がこれより低い場合は、その上限に従う
 - コードベースの広範な探索には `.codex/agents/explorer.toml` の `explorer` を使う。

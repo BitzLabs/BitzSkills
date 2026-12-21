@@ -10,8 +10,19 @@ phases:
       - check: clean
       - lint: clean
       - manual: 計測の結果をもとに、純粋核と外殻の分け方、tests/unit/ の置き場、閾値の扱いを利用者が決めた
-      - manual: REQ-007 と REQ-008 を利用者が承認した
+      - spec: {id: REQ-007, status: approved}
       - manual: 方針と要求を作業者と別の担当が検分し、残った重大な指摘がないことを確かめた
+    passed:
+      commit: "2be311d19b5eef082459770a3cae1685bace6dad"
+      at: "2026-12-20"
+      by: "hide"
+      manual:
+        - condition: "計測の結果をもとに、純粋核と外殻の分け方、tests/unit/ の置き場、閾値の扱いを利用者が決めた"
+          result: "D9〜D16 で、tests/unit/ への移動、変えた関数だけに複雑度の警告を当てること、純粋核を設定に列挙すること、遅い2件の試験を軽くすること、分岐の単位の道具を作ること、REQ-008 を P3 で承認すること、5秒は1回の実行ごとに数えること、CI でも UnitRunner を使うことを、利用者が決めた"
+        - condition: "方針と要求を作業者と別の担当が検分し、残った重大な指摘がないことを確かめた"
+          result: "reviewer の3回の独立の検分のうち、3回目（2be311d1 の祖先 6092946a が対象）が PASS で、重大な指摘は0件。中と軽微の指摘は直したか、REQ-008 を承認する前に決めることとして挙げた"
+      notes:
+        - "通過の条件の変更（条件の履歴 3 件）: 承認を手で確かめる条件を spec の条件に替え、D14 で REQ-008 の承認を P3 に移した。どちらも利用者が決めた変更である"
   - id: P2
     title: "unit の層"
     exit:
@@ -20,17 +31,39 @@ phases:
       - lint: clean
       - verify: {scope: phase}
       - quality: {scope: phase}
-      - manual: bitz verify --dry-run、bitz verify --command unit（終了コード5）、全件の bitz verify（終了コード0）を、このリポジトリで実行して結果を記録した
-      - manual: CI と Gate B の認定が、移した試験を以前と同じ件数だけ実行することを確かめた
+      - manual: bitz verify --dry-run、unit-core を指定した bitz verify --command（終了コード5）、unit-sdd を指定した bitz verify --command（登録された試験がないので blocked、終了コード2）、引数を付けない bitz verify（終了コード0）を、このリポジトリで実行して結果を記録した
+      - manual: CI と Gate C の認定の道具が集める単体試験のファイル（ファイル名で対応付ける）と試験の件数（Gate C の testsRun を含む）が、移す前と後で減っていないことを確かめた
+    passed:
+      commit: "f69a2782f5a8deec006d64b3320e4febb59a16b8"
+      at: "2026-12-21"
+      by: "hide"
+      manual:
+        - condition: "bitz verify --dry-run、unit-core を指定した bitz verify --command（終了コード5）、unit-sdd を指定した bitz verify --command（登録された試験がないので blocked、終了コード2）、引数を付けない bitz verify（終了コード0）を、このリポジトリで実行して結果を記録した"
+          result: "7592346a で実行し、TASK-024 の経過に記録した。--dry-run は planned（終了コード5）、--command unit-core は selected_passed（終了コード5）、--command unit-sdd は SPEC-VERIFY-UNASSIGNED-001 で blocked（終了コード2）、引数なしは passed（終了コード0）"
+        - condition: "CI と Gate C の認定の道具が集める単体試験のファイル（ファイル名で対応付ける）と試験の件数（Gate C の testsRun を含む）が、移す前と後で減っていないことを確かめた"
+          result: "Gate C の手順が集める104ファイルは移す前（cb3ff16f^）とファイル名の集合が一致し、1回の実行の件数は1807件から1812件で減っていない。CI の bitz-sdd の14ファイルは集合が一致し、372件から372件。司令塔と2回の独立品質レビューで確かめた"
+      notes:
+        - "検査の変更（.github/workflows/ci.yml、.spec/bitz.yaml、.spec/requirements/REQ-001-earsai-parser.md、ほか 12 件）: ci.yml、bitz.yaml、REQ-001、REQ-007、tests の下の UnitRunner と unit の層の変更は TASK-022〜024 の変更で、独立品質レビューで確かめた。REQ-009、REQ-010、tests/bitz-sdd/test_doc_build.py、test_glossary.py は origin/main の取り込み（PLAN-005/006）による"
+        - "通過の条件の変更（条件の履歴 6 件）: P2 の manual の文は計画を作って検分する間に改めた。最後の変更（3553538c）は利用者の判断で unit-sdd の結果に合わせた"
+        - "TASK の変更（TASK-016: 段階から外れた）: origin/main との ID の衝突のため、このブランチの TASK-016 を TASK-022 に付け替えた。今の TASK-016 は origin/main の PLAN-005 の TASK"
+        - "TASK の変更（TASK-017: 段階から外れた）: origin/main との ID の衝突のため、このブランチの TASK-017 を TASK-023 に付け替えた。今の TASK-017 は origin/main の PLAN-005 の TASK"
+        - "TASK の変更（TASK-018: 段階から外れた）: origin/main との ID の衝突のため、このブランチの TASK-018 を TASK-024 に付け替えた。今の TASK-018 は origin/main の PLAN-005 の TASK"
   - id: P3
     title: "arch と分岐カバレッジ"
     exit:
+      - spec: {id: REQ-008, status: approved}
       - tasks: done
       - check: clean
       - lint: clean
       - verify: {scope: phase}
       - quality: {scope: phase}
-      - manual: arch と差分の分岐カバレッジを、このリポジトリで実行して結果を記録した
+      - manual: 純粋核として列挙するモジュールと循環の例外を、利用者が決めた
+      - manual: arch とコードの分岐カバレッジの検査を、このリポジトリで実行して結果を記録した
+  - id: P4
+    title: "記録"
+    exit:
+      - tasks: done
+      - lint: clean
       - manual: 計測と導入の結果を提案44 と提案40 に書いた
 ---
 
@@ -39,24 +72,68 @@ phases:
 ## 目的
 
 [提案44](../../docs/04.提案資料/44_共通テスト運営と構造化設計制度の設計.md) §8.2 の Step 2 を、このリポジトリで行う。`bitz-core` と `bitz-sdd` の試験に、
-unit の層（subprocess とソケットの遮断、時間の警告）と、`arch`（依存の向き、複雑度、引数の数）と差分の分岐カバレッジを入れ、
+unit の層（プロセスの起動とソケットの接続の遮断、時間の警告）と、`arch`（依存の向き、循環、複雑度、引数の数）とコードの分岐カバレッジの検査を入れ、
 Core 1.1.0 の `verify --dry-run` と `verify --command` を実際に使う。
 
 ## 決めたこと（2026-12-20、利用者）
 
+詳細は提案44 §9.1 の D9〜D16 にある。
+
 | 項目 | 決定 |
 |---|---|
-| 試験の置き場 | 純粋な試験を `tests/unit/` の下へ移す（提案44 の D6 の「既存の試験を大きく移さない」を改める。置き場の細部は P1 で決める） |
-| PLAN の範囲 | 計測と方針（P1）、unit の層（P2）、arch と分岐カバレッジ（P3）。CI への組み込みと Step 3（ADR とスキルの規範）は後の PLAN に回す |
-| REQ の登録の書き換え | 承認済みの REQ-001〜004 の `tests` の `command` を `default` から `unit` に変えることは、受入条件を変えないので意味の変更としない。書き換える前に、対象と差分を利用者に示す |
+| 試験の置き場 | 既存の純粋な試験を `tests/unit/bitz-core/` と `tests/unit/bitz-sdd/` へ移す（D9。提案44 の D6 の「既存の試験を大きく移さない」を、純粋な試験の範囲で改める） |
+| PLAN の範囲 | 計測と方針（P1）、unit の層（P2）、arch と分岐カバレッジ（P3）、記録（P4）。`arch` の CI への組み込みと Step 3（ADR とスキルの規範）は後の PLAN に回す |
+| REQ の登録の書き換え | 移した試験を登録している承認済みの REQ（計測の時点では REQ-001 だけ）の `tests` のパスと `verify` のコマンドを変えることは、受入条件を変えないので意味の変更としない（D9）。書き換える前に、対象と差分を利用者に示す |
+| 複雑度と引数の数 | 変えた関数だけに当て、超えたら警告にする（D10） |
+| 純粋核と循環 | 純粋核は設定に列挙する。既存の2つの循環は例外として列挙して報告だけにし、それ以外の循環は違反にする（D11）。列挙は P3 で利用者が決める |
+| 遅い2件の試験 | 入力を軽くして unit に移す。確かめている内容は保つ（D12） |
+| コードの分岐カバレッジ | 分岐の単位で測る道具を作る（D13） |
+| REQ-008 の承認 | P3 の初めに判断する（D14） |
+| 速度の目安の「全体」 | UnitRunner を1回実行するごとの合計（D15） |
+| CI での遮断 | CI の単体試験の手順でも UnitRunner で実行する（D16） |
+| 遮断を回り込む経路（2026-12-21） | 差し替えていない下の層の関数（`posix.system` など）、試験自身が差し替えを戻すこと、`os._exit` は REQ-007 の範囲の外として受け入れ、REQ-007 を変えない。`os._exit` で失敗が隠れることに備え、TASK-024 で CI の手順に UnitRunner の出力の最後の行が `OK` で始まることの確認を加える。macOS では実行しない。提案44 には P4 で書く |
+| P2 の manual の verify のコマンド（2026-12-21） | unit-sdd を使う試験の登録がないので、`bitz verify --command unit-sdd` は `SPEC-VERIFY-UNASSIGNED-001` で blocked（終了コード2）になる。`tests/unit/bitz-sdd/test_yaml_strict.py` は bitz-sdd の spec/01 §5 の試験で、`.spec` の REQ の受入条件に対応しない。P2 の manual の文をこの結果に合わせて改める。unit-sdd の試験を登録するための REQ は P2 で起こさない |
 
 ## 進め方
 
-- 計測と、試験の道具の実装は、サブエージェントへ委譲する。提案資料と REQ の文言は司令塔が書く。Core の fixture と `plugins/bitz-core/src/` には触れない
-- 提案資料を、verify と quality の条件を持つ段階の TASK の `changes` に入れない（提案40 §3.4 の発見13）。結果は P3 の最後の TASK でまとめて書く
+- 提案資料、REQ、AGENTS.md、`agents/` の役割定義の文言は、司令塔が書く
+- 試験の移動、`parents[2]` の直し、遅い2件の試験の軽量化、UnitRunner と ArchCheck と BranchCoverageCheck の実装とその単体試験は、`implementer` へ委譲する。
+  委譲の指示には、Skill ツールとスキルを使わないことを書く。Core の fixture と `plugins/*/src/` には触れない
+- P2 の TASK の `changes` には、次を含める: `tests/unit/`、UnitRunner の置き場、移す前の試験ファイル、REQ-001、REQ-007、`.spec/bitz.yaml`、`.github/workflows/ci.yml`、
+  `tests/bitz-core/certify_gate_c.py`、`tests/bitz-core/run_test_files.py`、AGENTS.md（検証コマンドと構成の図）、`agents/fixture-author.md`（`tests/unit/bitz-core/` も変更しない対象にする）、
+  implementer の定義（`.claude/agents/implementer.md`、`.codex/agents/implementer.toml`、`.agents/plugins/bitz-subagents/agents/implementer.md`）、`plugins/bitz-core/README.md`、
+  `plugins/bitz-sdd/README.md`、`tests/bitz-sdd/sddtestlib.py`、`tests/bitz-core/test_gate_c.py`（AC-13 の試験の置き場の候補）、`.claude/settings.json`（UnitRunner のコマンドの許可。
+  AGENTS.md の検証コマンドと対応させる。変える前に差分を利用者に示す）、verify と品質の記録の置き場
+- UnitRunner 自身の試験は、UnitRunner を子のプロセスとして起動すると遮断に当たるので、`tests/unit/` に置かない。置き場は P2 の設計で決める
+- 遅い2件の試験を軽くしたときは、軽くした試験が、出力を全部保持する実装や再帰で落ちる実装で失敗することを確かめ、検分で示す（D12）
+- 提案資料を、verify と quality の条件を持つ段階（P2、P3）の TASK の `changes` に入れない（提案40 §3.4 の発見13）。結果は、それらの条件を持たない P4 の TASK で書く。
+  P2 と P3 の経過は、JOURNAL とこの PLAN の本文に書く
 - この PLAN の作業で、PLAN-003 の P3 の観察（sdd-track に照会だけを頼む、0.12.0 の改良と提案40 の発見1・4 の運用、AGENTS.md との食い違い、範囲の外でのスキルの選択）を行い、TASK-013 の JOURNAL に書く
+
+## 経過の記録
+
+- 2026-12-20: P1 の方針と要求の草案を reviewer が独立に検分し、FAIL（重大3件、中11件）。重大の S1（Gate C の範囲）と S3（循環の扱い）と中の指摘を直し、
+  S2（REQ-008 の承認の時点）、中 M10（5秒の範囲）、中 M11（CI での遮断）は利用者が決めた（D14〜D16）。中 M8 の指摘で、REQ の登録の書き換えの対象を REQ-001 に改めた
+- 2026-12-20: 別の reviewer が是正を再検分し、FAIL（重大1件、中1件、軽微11件）。前回の重大3件は解消。重大の N1（正常の句と異常の句が同じ場合に違う終了コードを求める）は、
+  REQ-007 の AC-08 と REQ-008 の AC-05、AC-06、AC-13〜15 に異常の句に当たらない条件を加えて直した。中 N2 と軽微の一部は、REQ-008 を承認する前に決めることとして下に挙げた
+- 2026-12-20: 3人目の reviewer が是正を検分し、PASS（重大0件）。中の M-a（skip と expectedFailure の数え方と AC-03）、M-b（分岐がないときの AC-13 と AC-15）と、
+  軽微の AC-14 の読み方、ファイルを指定しない実行（REQ-007 に AC-15 を加えた）、名前の解決の関数の漏れ、基準版を決める時点の書き方、提案44 の冒頭の状態を直した。
+  「P3 の初めに決める」順序は機械では確かめられないので、REQ-008 を承認するまで P3 の TASK に着手しない運用で守る
+
+## REQ-008 を承認する前に決めること
+
+P3 の初めに、利用者が決める（再検分の指摘による）。
+
+- 循環の単位（2つ以上のモジュールからなる強連結成分か、単純な閉路か）と、例外を当てる規則（モジュールの集合が一致する場合だけか）（N2）
+- import をモジュールの間の辺へ直す規則（`from . import x` と `from .m import f` の行き先、親のパッケージの `__init__` への辺、サブパッケージの書き方）。
+  計測は `TYPE_CHECKING` の中の import を除いていないので、既存の2つの循環を REQ の定義で数え直す（N2）
+- 変えた行がある純粋核のモジュールが分岐カバレッジのデータにない場合を、エラー（終了コード2）とするか0%とするか（L5）。AC-12 の「unit の層の試験を……実行したデータ」を「指定したデータ」に改めるか
+- 基準版の既定の値。用語集の「基準版」は既定を `HEAD` とするが、`HEAD` ではコミット済みの変更が変えた行に入らず、D10 の意図が働かない（L6）
+- ruff の版の固定（複雑度の値は版で変わりうる）（L8）
+- Git がまだ追跡していない新しいファイルと、名前の変更を、変えた行でどう扱うか（L9）
+- AC-01 の「列挙していないモジュール」を同じパッケージに限る解釈（L7）
 
 ## 確かめていないこと
 
-- `tests/unit/` へ移したときに直す参照の数（TASK-014 で計測する）
-- 既存のコードに、依存の向きの違反や循環があるか（TASK-014 で計測する）
+- 移した後に、CI と Gate C の認定の道具が、移す前と同じ件数の単体試験を集めること（P2 で確かめる）
+- 基準版の既定の値と、`.spec/bitz.yaml` の `arch` などのコマンドの形（P3 の設計で決める）

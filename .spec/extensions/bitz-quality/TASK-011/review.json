@@ -3,7 +3,7 @@
   "kind": "quality-review",
   "advisory": true,
   "decision": "ready_with_conditions",
-  "subjectCommit": "e995c25a643c939e1814e6f72659d42b7164f687",
+  "subjectCommit": "80a12d7dc51aaed173a2df3e81836849aea59965",
   "riskBand": "Q2",
   "riskAssessment": {
     "minimumBand": "Q2",
@@ -28,7 +28,8 @@
       "REQ-006 の変更が frontmatter の tests の1行だけで、承認のコミット 6a6bba8e を基準版にした bitz check --full が passed（診断0件）であることを確かめた",
       "bitz verify TASK-011、bitz context TASK-011 --purpose interpret、bitz check を e995c25a で再実行し、いずれも passed、終了コード0、dirty は false",
       "tests/skills/test_repo_skills.py の単体実行（7件 OK）、スキルの単体試験の全件（279件 OK、skipped 1）、evals/skills/validate.py audit（Passed）を再実行した",
-      "verify の記録が 08_plan_status.md §3.1 の妥当な記録の条件を満たし、75d4807b からの変更が記録の置き場だけで古くないことを確かめた"
+      "verify の記録が 08_plan_status.md §3.1 の妥当な記録の条件を満たし、75d4807b からの変更が記録の置き場だけで古くないことを確かめた",
+      "2026-12-21 の確かめ直し（実行 reviewer-plan003-refresh-2026-12-21、新しい文脈、実装者の非公開の経過を受け取っていない）: 開始時に HEAD が 80a12d7dc51aaed173a2df3e81836849aea59965 で git status --short が空であることを確かめた。git diff e995c25a..80a12d7d を TASK-011 の changes に絞ると、変わったのは .spec/bitz.yaml だけ（f89aeb14、PLAN-004 の TASK-023。verify のコマンド unit-core と unit-sdd の追加で、skills の argv と cwd は同じ）。複製、シンボリックリンク、tests/skills/test_repo_skills.py、REQ-006 は変わっていない。bitz verify TASK-011 の束縛は root::skills だけで contextDigest は新しい記録と同じ。context の違いは TASK-011 の状態だけ。新しい検証記録 verify-8bbd4760….json は passed、exitCode 0、dirty false で、80a12d7d は記録2件の追加だけ。条件1は P2 の通過の記録（by hide、514f9ce6）の manual で人の確認として受け入れ済み、条件2は提案48 §7 に次の複製の更新で直すという利用者の決定があり、assert は未追加。bitz verify REQ-006、bitz verify/context/check TASK-011（いずれも passed、終了コード0、dirty false）、スキルの単体試験の全件（279件 OK、skipped 1）を再実行した。bitz check TASK-011 --base e995c25a は他の PLAN の作業による境界の診断で failed になり、境界の判断には使わなかった。判定、指摘、条件を変えるものは見つからなかった（diff-review.md §7）"
     ]
   },
   "requiredEvidenceIds": [
@@ -42,25 +43,25 @@
       "evidenceId": "requirements",
       "source": ".spec/requirements/REQ-006.md",
       "sha256": "5c7ff367f0a6e854b99a1c3e7edcf0567a926fbaa221008be85312fa95c39bd4",
-      "subjectCommit": "e995c25a643c939e1814e6f72659d42b7164f687"
+      "subjectCommit": "80a12d7dc51aaed173a2df3e81836849aea59965"
     },
     {
       "evidenceId": "verify-record",
-      "source": ".spec/extensions/bitz-sdd/TASK-011/observations/verify-75d4807b099f2b38fc9a7e2ee8229c447edd88ac.json",
-      "sha256": "201016d954585adfa331adf3e1472e3cd541b841d415c0bccafa7fc221bc5680",
-      "subjectCommit": "e995c25a643c939e1814e6f72659d42b7164f687"
+      "source": ".spec/extensions/bitz-sdd/TASK-011/observations/verify-8bbd47602e1c2ef6b7262cb8a4a2724fe7f48845.json",
+      "sha256": "0c1a02292cd1aa204fc8f205dffa14b89803ac7dec95576fa17728fc79029b5d",
+      "subjectCommit": "80a12d7dc51aaed173a2df3e81836849aea59965"
     },
     {
       "evidenceId": "diff-review",
       "source": ".spec/extensions/bitz-quality/TASK-011/diff-review.md",
-      "sha256": "19d5ecc84376cb6791136fa9d48cc04d9311b39ad4b70442f7b858bfc0bb514a",
-      "subjectCommit": "e995c25a643c939e1814e6f72659d42b7164f687"
+      "sha256": "b60369d16e36014764915ba9dd227f8891aeec92e2c7767ff8402c8163dcbf4c",
+      "subjectCommit": "80a12d7dc51aaed173a2df3e81836849aea59965"
     },
     {
       "evidenceId": "quality-plan",
       "source": ".spec/extensions/bitz-quality/TASK-011/plan.json",
       "sha256": "2d2eaabdc4d990fec7b25da7ca9371c6c511ac91d735672e9dadb4a157bfe698",
-      "subjectCommit": "e995c25a643c939e1814e6f72659d42b7164f687"
+      "subjectCommit": "80a12d7dc51aaed173a2df3e81836849aea59965"
     }
   ],
   "missingEvidenceIds": [],
@@ -70,10 +71,10 @@
       "status": "passed",
       "exitCode": 0,
       "source": "stdout",
-      "sha256": "65713d0bd98116b86e4eb89cba69408bcc63d8d2322aa896c4fba76f5b28f96e",
-      "subjectCommit": "e995c25a643c939e1814e6f72659d42b7164f687",
+      "sha256": "25d3f44cbc17d6bda01e1df6eb808f2cea59a7518f6d1bf1f3edf617ec3e7317",
+      "subjectCommit": "80a12d7dc51aaed173a2df3e81836849aea59965",
       "role": "current_gate",
-      "roleReason": "検分の時に e995c25a の所有ワークスペースで採り直した interpret の context。resolution.complete は true、診断0件",
+      "roleReason": "2026-12-21 の確かめ直し（reviewer-plan003-refresh-2026-12-21）で 80a12d7d の clean な作業ツリーで採り直した interpret の context。resolution.complete は true、診断0件。e995c25a の結果との違いは TASK-011 の状態（open から done）だけ",
       "argv": [
         "bitz",
         "context",
@@ -96,9 +97,9 @@
         "roots": [
           "TASK-011"
         ],
-        "contextDigest": "sha256:5d9f960b0fb97224f0875eb8dfd151b21ddab5c2902aaa196ff73881a4fa6f9b",
+        "contextDigest": "sha256:20bf45e0f867a3dd9fd802c6ca105d296f5abdec0b480787a4b414fd498f4233",
         "revision": {
-          "commit": "e995c25a643c939e1814e6f72659d42b7164f687",
+          "commit": "80a12d7dc51aaed173a2df3e81836849aea59965",
           "dirty": false
         },
         "resolution": {
@@ -114,7 +115,7 @@
           {
             "id": "TASK-011",
             "kind": "task",
-            "status": "open",
+            "status": "done",
             "role": "root",
             "path": ".spec/tasks/TASK-011.md",
             "projection": "full",
@@ -125,7 +126,7 @@
             "frontmatter": {
               "id": "TASK-011",
               "title": "固定したコミットのスキルを置き、3つのCLIから指す",
-              "status": "open",
+              "status": "done",
               "relations": {
                 "addresses": [
                   "REQ-006:AC-01",
@@ -245,7 +246,7 @@
           },
           "adjacent": []
         },
-        "durationMs": 193,
+        "durationMs": 224,
         "diagnostics": []
       },
       "stderr": ""
@@ -255,13 +256,14 @@
       "status": "passed",
       "exitCode": 0,
       "source": "stdout",
-      "sha256": "b3dd530999d28b4d6aec37cf6d155c1bb19b397c728919bd261fb9199b40749e",
-      "subjectCommit": "e995c25a643c939e1814e6f72659d42b7164f687",
+      "sha256": "704fa5a689a6218b0b042a6045f30f18c52b7994a6235f0321183d08f0f66a9c",
+      "subjectCommit": "80a12d7dc51aaed173a2df3e81836849aea59965",
       "role": "current_gate",
-      "roleReason": "検分の時に e995c25a で採った check。診断0件",
+      "roleReason": "2026-12-21 の確かめ直し（reviewer-plan003-refresh-2026-12-21）で 80a12d7d の clean な作業ツリーで採った TASK-011 の check。診断0件",
       "argv": [
         "bitz",
         "check",
+        "TASK-011",
         "--format",
         "json"
       ],
@@ -270,22 +272,19 @@
         "schemaVersion": "1.0",
         "operation": "check",
         "status": "passed",
-        "scope": "changed",
+        "scope": "selected",
         "workspace": {
           "id": "root",
           "path": "."
         },
         "revision": {
-          "base": "e995c25a643c939e1814e6f72659d42b7164f687",
-          "commit": "e995c25a643c939e1814e6f72659d42b7164f687",
+          "base": "80a12d7dc51aaed173a2df3e81836849aea59965",
+          "commit": "80a12d7dc51aaed173a2df3e81836849aea59965",
           "dirty": false
         },
-        "selection": {
-          "changedPathCount": 0,
-          "targetDocumentCount": 0,
-          "excludedCodeTestPathCount": 0
-        },
-        "durationMs": 454,
+        "checkedDocumentCount": 4,
+        "checkedStatementCount": 4,
+        "durationMs": 603,
         "diagnostics": []
       },
       "stderr": ""
@@ -295,10 +294,10 @@
       "status": "passed",
       "exitCode": 0,
       "source": "stdout",
-      "sha256": "c054258e885307595816f6258478bbecf05b63785d14bbf0f5f9f225069ab631",
-      "subjectCommit": "e995c25a643c939e1814e6f72659d42b7164f687",
+      "sha256": "7d0ef14cd3b6fd6345d61bcd2453847b230c805e9a3033ba1f624121b5d5da8a",
+      "subjectCommit": "80a12d7dc51aaed173a2df3e81836849aea59965",
       "role": "current_gate",
-      "roleReason": "検分の時に e995c25a で再実行した verify。記録の 75d4807b の結果と同じ contextDigest と規範文で、コマンド skills は終了コード0",
+      "roleReason": "2026-12-21 の確かめ直し（reviewer-plan003-refresh-2026-12-21）で 80a12d7d で再実行した verify。新しい記録（8bbd4760）と同じ contextDigest sha256:89183912… と規範文で、束縛は root::skills だけ、コマンド skills は終了コード0",
       "argv": [
         "bitz",
         "verify",
@@ -320,7 +319,7 @@
           {
             "target": "TASK-011",
             "status": "passed",
-            "contextDigest": "sha256:609a6a69680b3d29366c5a342e23d5dcaa0bce3eff391c8ac846c8a967ae4b28",
+            "contextDigest": "sha256:89183912c24b7c926203d681e32216ef8733997ca87104a84393c480fc9f44fa",
             "statements": [
               "REQ-006:AC-01",
               "REQ-006:AC-02",
@@ -333,7 +332,7 @@
           }
         ],
         "revision": {
-          "commit": "e995c25a643c939e1814e6f72659d42b7164f687",
+          "commit": "80a12d7dc51aaed173a2df3e81836849aea59965",
           "dirty": false
         },
         "commands": [
@@ -365,13 +364,13 @@
             "exitCode": 0,
             "timeoutSeconds": 300,
             "stdoutExcerpt": "",
-            "stderrExcerpt": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n.......\n----------------------------------------------------------------------\nRan 7 tests in 0.123s\n\nOK\n",
+            "stderrExcerpt": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n.......\n----------------------------------------------------------------------\nRan 7 tests in 0.146s\n\nOK\n",
             "stdoutTruncated": false,
             "stderrTruncated": false,
-            "durationMs": 216
+            "durationMs": 267
           }
         ],
-        "durationMs": 401,
+        "durationMs": 520,
         "diagnostics": []
       },
       "stderr": ""
@@ -428,8 +427,8 @@
   ],
   "notRerun": [
     {
-      "check": "75d4807b での bitz-sdd record verify --plan PLAN-003 の再実行",
-      "reason": "記録の sha256 は当時の標準出力のもので、durationMs が変わるため再実行では同じ値を作れない。代わりに e995c25a で bitz verify TASK-011 を再実行し、同じ contextDigest と結果を確かめた",
+      "check": "8bbd4760 での bitz-sdd record verify --plan PLAN-003 の再実行",
+      "reason": "記録の sha256 は当時の標準出力のもので、durationMs が変わるため再実行では同じ値を作れない。代わりに 80a12d7d で bitz verify TASK-011 を再実行し、同じ contextDigest と結果を確かめた（2026-12-21 の確かめ直し）",
       "evidenceIds": [
         "verify-record"
       ],
