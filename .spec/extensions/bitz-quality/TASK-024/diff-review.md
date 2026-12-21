@@ -126,3 +126,38 @@ HEAD（`7b0c4370`）の clean な作業ツリーで、`export PATH="$PWD/plugins
 
 - PR を作った後、`ci-run`（ジョブ `unit` と `bitz-sdd` の成功と、ログの `Ran 340 tests`、`Ran 17 tests`、ジョブ `bitz-sdd` の `Ran 372 tests`）を確かめる
 - TASK-024 を `done` にするか、PLAN-004 の P2 を通すかは利用者が決める
+
+## 11. 追記: TASK-024 を `done` にした後の確かめ直し（2026-12-21、`reviewer-renumber-2026-12-21` の続き）
+
+利用者の判断で TASK-024 を `done` にした後、この `review.json` の `requirements` の証拠（`.spec/tasks/TASK-024.md`）の `sha256` がファイルと合わなくなった。対象を `92dbeccb0c5819a6d7d4ac343f4b44fc5f99e02a` に移して確かめ直した。開始時に `git rev-parse HEAD` で一致を、`git status --short` で clean を確かめた。
+
+### 11.1 `7b0c4370..92dbeccb` の変更
+
+コミットは `9290dd3a`、`7592346a`、`e7a2983d`、`3553538c`、`92dbeccb` の5つで、変えたパスは9件、すべて `.spec/` の下である（`bitz check --base 7b0c4370` の `changedPathCount` 9、`excludedCodeTestPathCount` 0）。コードと試験と設定は変わっていない。
+
+- `.spec/tasks/TASK-024.md`: `git diff 7b0c4370 92dbeccb` の差は `status: "open"` → `status: "done"` の1行だけである。`id`、`relations`、`changes`、`x-*`、本文は同じ
+- `.spec/extensions/bitz-quality/TASK-022`〜`TASK-024` の `review.json` と `diff-review.md`（`9290dd3a`）: コミットされた6つのファイルの SHA-256 は、この検分が書いたものと同じである（`git show HEAD:<path> | sha256sum` で確かめた）。中身は変えられていない
+- `.spec/journal/TASK-024.md`: 2つの項が加わった。独立品質レビューの結果（R1、R2 を直さずに記録すること）と、P2 の manual の verify のコマンドの実行結果である。どちらも記録で、判定の対象を変えない
+- `.spec/plans/PLAN-004.md`: P2 の manual の1件目の文を「unit-core を指定した `bitz verify --command`（終了コード5）、unit-sdd を指定した `bitz verify --command`（登録された試験がないので blocked、終了コード2）」に改め、「決めたこと」の表に1行を足した。unit-sdd を使う登録がないことは、§9 の2で当てはまるとした付け替えの前の参考（`.spec/bitz.yaml` の `unit-sdd`）と同じ事実で、REQ-007 AC-14（定義を求める句）にも反しない。manual の確認と P2 の通過は利用者が決める
+
+この変更は、§1 の判定（`ready`）と §9 の指摘を変えない。
+
+### 11.2 再実行（`92dbeccb`、clean）
+
+| コマンド | 終了コード | 結果の要点 |
+|---|---|---|
+| `bitz context TASK-024 --purpose interpret --format json` | 0 | `passed`、`resolution.complete` は true、`documentCount` 4、`revision` は `92dbeccb`・`dirty: false`。`7b0c4370` の結果との差は TASK-024 の `status`（`open` → `done`）、`contextDigest`（`sha256:f679901f…`）、`revision`、`durationMs` だけである |
+| `bitz check TASK-024 --format json` | 0 | `passed`、診断0件 |
+| `bitz check --base 7b0c4370 --format json` | 0 | `passed`、`changedPathCount` 9、`targetDocumentCount` 1、診断0件 |
+| `bitz check --full` | 0 | `targets=34`、診断0件 |
+| `bitz verify TASK-024 --format json` | 0 | `passed`、AC-12〜14、31件 `OK`。`contextDigest` は `sha256:3827ad8a…` で、`status` が変わったので記録（`8dd2610c`）の `sha256:eccd8ee5…` と違う。`bitz-sdd plan status` は記録を古いとしていない（P2 の verify は passed） |
+| `bitz verify REQ-007 --format json` | 0 | `passed`、規範文15件、65件 `OK` |
+
+試験とコードが変わっていないので、§5 の試験の再実行（UnitRunner、`tests/tools`、`tests/bitz-sdd`、Gate C の集め方）は採り直していない。HEAD（`92dbeccb`）のチェックの実行は0件だった。
+
+### 11.3 `review.json` で改めた項目
+
+- `subjectCommit` を `92dbeccb…` に改めた。`quality-review` の形は、集めた証拠の `subjectCommit` と、`current_gate` の Core の結果の `revision.commit` が、レビューの `subjectCommit` と同じであることを求めるため
+- `collectedEvidence`: `requirements` の `sha256` を今の `.spec/tasks/TASK-024.md` の値に、`diff-review` の `sha256` をこの節を足した本ファイルの値に改めた。すべての項目の `subjectCommit` を `92dbeccb…` に改めた。`verify-record`、`prior-review-applies`、`quality-plan` のファイルは変わっていないので、`sha256` は同じである
+- `coreResults`: context、check、verify TASK-024、verify REQ-007 を、§11.2 の `92dbeccb` での一次結果に置き換えた
+- `independence.directChecks` に、この節で確かめたことを足した。`decision`（`ready`）、`findings`、`conditions` は変えていない

@@ -3,7 +3,7 @@
   "kind": "quality-review",
   "advisory": true,
   "decision": "ready",
-  "subjectCommit": "7b0c43709782b336fb2df47fc3edd369d9a4d3f8",
+  "subjectCommit": "92dbeccb0c5819a6d7d4ac343f4b44fc5f99e02a",
   "riskBand": "Q2",
   "qualityPlanPresent": true,
   "requiredEvidenceIds": [
@@ -40,39 +40,42 @@
       "bitz context、bitz check（TASK、--full、--base）、bitz verify（REQ-007、REQ-001、TASK-022〜024、引数なし）、bitz-sdd lint、bitz-sdd plan status PLAN-004 を HEAD で実行し、すべて終了コード0、実行の後も git status --short が空であることを確かめた",
       "bcb7872e..HEAD の TASK-024 の changes のパスの差が、main の .agents/plugins/bitz-subagents/agents/implementer.md の model: inherit の1行と plugins/bitz-sdd/README.md の版と用語集・doc build の説明だけで、TASK-024 が改めた description と unit の層のコマンドの行が残っていることを確かめた",
       "origin/main に TASK-022〜024 の文書と記録がなく、merge-tree が衝突なしで HEAD と同じ木を返すことで、付け替えの前の条件（ID の衝突）が解消したことを確かめた",
-      "bitz verify TASK-024 が passed、31件 OK、contextDigest が記録（8dd2610c）と同じ sha256:eccd8ee5… であることを確かめた"
+      "bitz verify TASK-024 が passed、31件 OK、contextDigest が記録（8dd2610c）と同じ sha256:eccd8ee5… であることを確かめた",
+      "追記（TASK-024 を done にした後）: 確かめ直しの開始時に git rev-parse HEAD が 92dbeccb0c5819a6d7d4ac343f4b44fc5f99e02a、git status --short が空であることを確かめた",
+      "追記: git diff 7b0c4370 92dbeccb -- .spec/tasks/TASK-024.md が status の1行（open → done）だけであること、7b0c4370..92dbeccb の変更9件がすべて .spec/ の下（JOURNAL の2項、PLAN-004 の P2 の manual の1件目の文と決めたことの1行、この検分の review.json と diff-review.md）で、コミットされた6つの記録の SHA-256 がこの検分が書いたものと同じであることを確かめた（diff-review.md §11.1）",
+      "追記: 92dbeccb で bitz context、bitz check（TASK-024、--base 7b0c4370、--full）、bitz verify（TASK-024、REQ-007）を再実行し、すべて終了コード0、passed であることを確かめた（diff-review.md §11.2）"
     ]
   },
   "collectedEvidence": [
     {
       "evidenceId": "requirements",
       "source": ".spec/tasks/TASK-024.md",
-      "sha256": "e7447d960ae784702bc64964fac69a026121bb9dc1dcb47ed1bbae808941ec63",
-      "subjectCommit": "7b0c43709782b336fb2df47fc3edd369d9a4d3f8"
+      "sha256": "941530b065cc62cadb1c30a857aba2ab19f0f3ee134c8fa809a891ab9c6840a4",
+      "subjectCommit": "92dbeccb0c5819a6d7d4ac343f4b44fc5f99e02a"
     },
     {
       "evidenceId": "verify-record",
       "source": ".spec/extensions/bitz-sdd/TASK-024/observations/verify-8dd2610c697d6b98c2f960c8270297f4f72a5793.json",
       "sha256": "04a4564baf17fd0904f699fd55643bdf656ccb152315d4978b57bcfeb597698c",
-      "subjectCommit": "7b0c43709782b336fb2df47fc3edd369d9a4d3f8"
+      "subjectCommit": "92dbeccb0c5819a6d7d4ac343f4b44fc5f99e02a"
     },
     {
       "evidenceId": "prior-review-applies",
       "source": ".spec/extensions/bitz-quality/TASK-024/history/before-renumber/review.json",
       "sha256": "893e6cbdb8c5cd46c98aae44497385c29c5b8174329997c75c30c18f70aae618",
-      "subjectCommit": "7b0c43709782b336fb2df47fc3edd369d9a4d3f8"
+      "subjectCommit": "92dbeccb0c5819a6d7d4ac343f4b44fc5f99e02a"
     },
     {
       "evidenceId": "diff-review",
       "source": ".spec/extensions/bitz-quality/TASK-024/diff-review.md",
-      "sha256": "19240e50a3f236b3a4b81fb231bfefc98ed0b1fd2354318282d8ad1a290271d8",
-      "subjectCommit": "7b0c43709782b336fb2df47fc3edd369d9a4d3f8"
+      "sha256": "05254089b148df92e29b589b774afe2a85252204a27ebaeaeb5ddf61f140f43b",
+      "subjectCommit": "92dbeccb0c5819a6d7d4ac343f4b44fc5f99e02a"
     },
     {
       "evidenceId": "quality-plan",
       "source": ".spec/extensions/bitz-quality/TASK-024/plan.json",
       "sha256": "68cb24854dd867a1ef5e781e150160d7b58a71330793b73ee8dc725877c72877",
-      "subjectCommit": "7b0c43709782b336fb2df47fc3edd369d9a4d3f8"
+      "subjectCommit": "92dbeccb0c5819a6d7d4ac343f4b44fc5f99e02a"
     }
   ],
   "coreResults": [
@@ -81,10 +84,10 @@
       "status": "passed",
       "exitCode": 0,
       "source": "stdout",
-      "sha256": "02d21cac40b66052325fcabd69c1037e7911c7ef15fb6105b0ab6e8fa83daa7b",
-      "subjectCommit": "7b0c43709782b336fb2df47fc3edd369d9a4d3f8",
+      "sha256": "991a5a5fb9e6801f91cad10d7d136b6afcd38c3e010135eecf2ac6b712a6192f",
+      "subjectCommit": "92dbeccb0c5819a6d7d4ac343f4b44fc5f99e02a",
       "role": "current_gate",
-      "roleReason": "TASK-024 の解釈の context を、検分の対象のコミットで採り直した一次結果。resolution.complete は true、診断なし。contextDigest は計画の記録（5fa3f642）と同じ（reviewer-renumber-2026-12-21 が 7b0c4370 の clean な作業ツリーで実行した標準出力。控えは .venv/probe-review-renumber/ に置き、検分の後に削除した）",
+      "roleReason": "TASK-024 を done にした後の解釈の context の一次結果。resolution.complete は true、診断なし。7b0c4370 の結果との差は TASK-024 の status と contextDigest と revision だけ（reviewer-renumber-2026-12-21 が 92dbeccb の clean な作業ツリーで実行した標準出力。控えは .venv/probe-review-renumber/ に置き、検分の後に削除した）",
       "argv": [
         "bitz",
         "context",
@@ -107,9 +110,9 @@
         "roots": [
           "TASK-024"
         ],
-        "contextDigest": "sha256:5d865c45feedad3858d61d9ea84b95cd2aa9c25b9beeb74f49d7491f1f1b6867",
+        "contextDigest": "sha256:f679901f2ba9157c8b908d4516c009506e927220cb15e7d5c2b9e32563b853f3",
         "revision": {
-          "commit": "7b0c43709782b336fb2df47fc3edd369d9a4d3f8",
+          "commit": "92dbeccb0c5819a6d7d4ac343f4b44fc5f99e02a",
           "dirty": false
         },
         "resolution": {
@@ -125,7 +128,7 @@
           {
             "id": "TASK-024",
             "kind": "task",
-            "status": "open",
+            "status": "done",
             "role": "root",
             "path": ".spec/tasks/TASK-024.md",
             "projection": "full",
@@ -136,7 +139,7 @@
             "frontmatter": {
               "id": "TASK-024",
               "title": "CI と Gate C と文書を unit の層に合わせる",
-              "status": "open",
+              "status": "done",
               "relations": {
                 "addresses": [
                   "REQ-007:AC-12",
@@ -362,7 +365,7 @@
           },
           "adjacent": []
         },
-        "durationMs": 253,
+        "durationMs": 255,
         "diagnostics": []
       },
       "stderr": ""
@@ -372,10 +375,10 @@
       "status": "passed",
       "exitCode": 0,
       "source": "stdout",
-      "sha256": "58613e7d35f628d5dcdb62dcd940132c861e2e2d5c6c7140a6acdefab9946647",
-      "subjectCommit": "7b0c43709782b336fb2df47fc3edd369d9a4d3f8",
+      "sha256": "b6f1a7d3c2632d29998b9eb9491e4d7a39b51f1c53228b360f2479c62c2488d2",
+      "subjectCommit": "92dbeccb0c5819a6d7d4ac343f4b44fc5f99e02a",
       "role": "current_gate",
-      "roleReason": "TASK-024 の check を検分の対象のコミットで採り直した一次結果。診断0件（reviewer-renumber-2026-12-21 が 7b0c4370 の clean な作業ツリーで実行した標準出力。控えは .venv/probe-review-renumber/ に置き、検分の後に削除した）",
+      "roleReason": "TASK-024 の check を確かめ直したコミットで採った一次結果。診断0件（reviewer-renumber-2026-12-21 が 92dbeccb の clean な作業ツリーで実行した標準出力。控えは .venv/probe-review-renumber/ に置き、検分の後に削除した）",
       "argv": [
         "bitz",
         "check",
@@ -394,13 +397,13 @@
           "path": "."
         },
         "revision": {
-          "base": "7b0c43709782b336fb2df47fc3edd369d9a4d3f8",
-          "commit": "7b0c43709782b336fb2df47fc3edd369d9a4d3f8",
+          "base": "92dbeccb0c5819a6d7d4ac343f4b44fc5f99e02a",
+          "commit": "92dbeccb0c5819a6d7d4ac343f4b44fc5f99e02a",
           "dirty": false
         },
         "checkedDocumentCount": 4,
         "checkedStatementCount": 15,
-        "durationMs": 623,
+        "durationMs": 591,
         "diagnostics": []
       },
       "stderr": ""
@@ -410,10 +413,10 @@
       "status": "passed",
       "exitCode": 0,
       "source": "stdout",
-      "sha256": "15ea96af75b077fe10bd66ce2107ceaa3dd81a3454038def509e6a1a0ea5be42",
-      "subjectCommit": "7b0c43709782b336fb2df47fc3edd369d9a4d3f8",
+      "sha256": "5a18d24ec9ffdc89c325f0bd8be805bb8be215fa2b887900f03c83e20704945a",
+      "subjectCommit": "92dbeccb0c5819a6d7d4ac343f4b44fc5f99e02a",
       "role": "current_gate",
-      "roleReason": "TASK-024 の verify を検分の対象のコミットで採り直した一次結果。AC-12〜14、31件 OK、contextDigest は記録と同じ（reviewer-renumber-2026-12-21 が 7b0c4370 の clean な作業ツリーで実行した標準出力。控えは .venv/probe-review-renumber/ に置き、検分の後に削除した）",
+      "roleReason": "TASK-024 の verify を確かめ直したコミットで採った一次結果。AC-12〜14、31件 OK（reviewer-renumber-2026-12-21 が 92dbeccb の clean な作業ツリーで実行した標準出力。控えは .venv/probe-review-renumber/ に置き、検分の後に削除した）",
       "argv": [
         "bitz",
         "verify",
@@ -435,7 +438,7 @@
           {
             "target": "TASK-024",
             "status": "passed",
-            "contextDigest": "sha256:eccd8ee51280840ab4216c2b905561a06abb93e38257c6dce096e1d175b5ce7a",
+            "contextDigest": "sha256:3827ad8a0377c233d6b8d7123b2a4916bb9077576fac6c708e6a2a3077a4c262",
             "statements": [
               "REQ-007:AC-12",
               "REQ-007:AC-13",
@@ -448,7 +451,7 @@
           }
         ],
         "revision": {
-          "commit": "7b0c43709782b336fb2df47fc3edd369d9a4d3f8",
+          "commit": "92dbeccb0c5819a6d7d4ac343f4b44fc5f99e02a",
           "dirty": false
         },
         "commands": [
@@ -481,13 +484,13 @@
             "exitCode": 0,
             "timeoutSeconds": 300,
             "stdoutExcerpt": "",
-            "stderrExcerpt": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n...............................\n----------------------------------------------------------------------\nRan 31 tests in 2.942s\n\nOK\n",
+            "stderrExcerpt": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n...............................\n----------------------------------------------------------------------\nRan 31 tests in 3.103s\n\nOK\n",
             "stdoutTruncated": false,
             "stderrTruncated": false,
-            "durationMs": 3131
+            "durationMs": 3380
           }
         ],
-        "durationMs": 3369,
+        "durationMs": 3603,
         "diagnostics": []
       },
       "stderr": ""
@@ -497,10 +500,10 @@
       "status": "passed",
       "exitCode": 0,
       "source": "stdout",
-      "sha256": "263a1684a3ce7cfafc497eb5211a584e8579b4ffac9e4af4e073ace0efa1e610",
-      "subjectCommit": "7b0c43709782b336fb2df47fc3edd369d9a4d3f8",
+      "sha256": "25df754b701e3b0f1b872e01b020545d7fb1b05816a3915458eb7f751a1db9f4",
+      "subjectCommit": "92dbeccb0c5819a6d7d4ac343f4b44fc5f99e02a",
       "role": "current_gate",
-      "roleReason": "REQ-007 の verify を検分の対象のコミットで採り直した一次結果。規範文15件、65件 OK（reviewer-renumber-2026-12-21 が 7b0c4370 の clean な作業ツリーで実行した標準出力。控えは .venv/probe-review-renumber/ に置き、検分の後に削除した）",
+      "roleReason": "REQ-007 の verify を確かめ直したコミットで採った一次結果。規範文15件、65件 OK（reviewer-renumber-2026-12-21 が 92dbeccb の clean な作業ツリーで実行した標準出力。控えは .venv/probe-review-renumber/ に置き、検分の後に削除した）",
       "argv": [
         "bitz",
         "verify",
@@ -547,7 +550,7 @@
           }
         ],
         "revision": {
-          "commit": "7b0c43709782b336fb2df47fc3edd369d9a4d3f8",
+          "commit": "92dbeccb0c5819a6d7d4ac343f4b44fc5f99e02a",
           "dirty": false
         },
         "commands": [
@@ -594,13 +597,13 @@
             "exitCode": 0,
             "timeoutSeconds": 300,
             "stdoutExcerpt": "",
-            "stderrExcerpt": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n.................................................................\n----------------------------------------------------------------------\nRan 65 tests in 19.341s\n\nOK\n",
+            "stderrExcerpt": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n.................................................................\n----------------------------------------------------------------------\nRan 65 tests in 18.981s\n\nOK\n",
             "stdoutTruncated": false,
             "stderrTruncated": false,
-            "durationMs": 19517
+            "durationMs": 19211
           }
         ],
-        "durationMs": 19779,
+        "durationMs": 19455,
         "diagnostics": []
       },
       "stderr": ""
@@ -641,7 +644,7 @@
     },
     {
       "check": "GitHub Actions での CI の実行",
-      "reason": "HEAD（7b0c4370）のチェックの実行は0件だった（REST API の check-runs の total_count）。このブランチの PR は #519 と #520 で、どちらも閉じている",
+      "reason": "7b0c4370 と 92dbeccb のどちらも、チェックの実行は0件だった（REST API の check-runs の total_count）。このブランチの PR は #519 と #520 で、どちらも閉じている",
       "evidenceIds": [
         "prior-review-applies"
       ],
