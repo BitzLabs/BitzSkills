@@ -39,31 +39,31 @@
   "collectedEvidence": [
     {
       "evidenceId": "requirements",
-      "source": ".spec/requirements/REQ-007.md（status: approved。5ab7bb22 からの差分は frontmatter の tests の1行だけ）",
+      "source": ".spec/requirements/REQ-007.md",
       "sha256": "70a6e67997780ff1575ea6b0dba285312c3297a85f6dcf9f06af9ded18f4acaf",
       "subjectCommit": "5251e4680aed3127d8b7584b66a1347f8ef297be"
     },
     {
       "evidenceId": "verify-record",
-      "source": ".spec/extensions/bitz-sdd/TASK-016/observations/verify-dc6671cd939a4c363e2bce0fc973ef16c3d51749.json（記録の中の subjectCommit は dc6671cd。5251e468 との差に tests/ と .spec/requirements/ はなく、5251e468 で再実行した bitz verify も同じ contextDigest sha256:32d10180… で passed、34件成功）",
+      "source": ".spec/extensions/bitz-sdd/TASK-016/observations/verify-dc6671cd939a4c363e2bce0fc973ef16c3d51749.json",
       "sha256": "904eb97b7a7061b7e38617de5da448ac66dbb5088ec4334f6af660fe61b3f1b9",
       "subjectCommit": "5251e4680aed3127d8b7584b66a1347f8ef297be"
     },
     {
       "evidenceId": "mutation-probe",
-      "source": ".spec/extensions/bitz-quality/TASK-016/diff-review.md §2.4（reviewer4 が自分で入れた37とおりの欠陥と結果。計画の (a)〜(c) は A3、B1、C で検出）",
-      "sha256": "6dd4e3e8cf79f5a46504ec6e22342e485b0655445e5f05beae2a869943d5409a",
+      "source": ".spec/extensions/bitz-quality/TASK-016/diff-review.md",
+      "sha256": "a65848b08e1eb25200363d8c7b6cb9d09f95a63a3d1f329ac8e39d74bc8aef56",
       "subjectCommit": "5251e4680aed3127d8b7584b66a1347f8ef297be"
     },
     {
       "evidenceId": "diff-review",
       "source": ".spec/extensions/bitz-quality/TASK-016/diff-review.md",
-      "sha256": "6dd4e3e8cf79f5a46504ec6e22342e485b0655445e5f05beae2a869943d5409a",
+      "sha256": "a65848b08e1eb25200363d8c7b6cb9d09f95a63a3d1f329ac8e39d74bc8aef56",
       "subjectCommit": "5251e4680aed3127d8b7584b66a1347f8ef297be"
     },
     {
       "evidenceId": "quality-plan",
-      "source": ".spec/extensions/bitz-quality/TASK-016/plan.json（計画の subjectCommit は 5ab7bb22。18e86f06 の後は変わっていない）",
+      "source": ".spec/extensions/bitz-quality/TASK-016/plan.json",
       "sha256": "2822e889867b3990029d343716eca107033eb77ccc0d398c01604146bbf7894c",
       "subjectCommit": "5251e4680aed3127d8b7584b66a1347f8ef297be"
     }

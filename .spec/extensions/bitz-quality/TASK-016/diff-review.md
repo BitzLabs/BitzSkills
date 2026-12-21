@@ -183,3 +183,12 @@ REQ-007 の差分（`git diff 5ab7bb22 HEAD -- .spec/requirements/REQ-007.md`）
 - `bitz-sdd record verify TASK-016` の再実行。`bitz-sdd` が `PATH` になく、再実行すると記録のファイルを書くことになり、本検分で書いてよいファイルの外になる。代わりに `bitz verify TASK-016` を `5251e468` で再実行した
 - JOURNAL にある作業者の欠陥の写しの再現。作業者の主張を前提にしないため、自分で37とおりを作り直した
 - CI（`.github/workflows/ci.yml`）での実行。CI への接続は TASK-018 の範囲である
+
+## 7. 証拠の記録の注記
+
+`review.json` の `collectedEvidence` の `source` にはファイルのパスだけを書く。各証拠の補足を、ここに書く。
+
+- `requirements`（`.spec/requirements/REQ-007.md`）: `status: approved`。`5ab7bb22` からの差分は、frontmatter の `tests` の1行だけである（§2.1）
+- `verify-record`（`.spec/extensions/bitz-sdd/TASK-016/observations/verify-dc6671cd939a4c363e2bce0fc973ef16c3d51749.json`）: 記録の中の `subjectCommit` は `dc6671cd` である。`5251e468` との差に `tests/` と `.spec/requirements/` はない。`5251e468` で再実行した `bitz verify` も、同じ `contextDigest`（`sha256:32d10180…`）で `passed`、34件成功だった（§2.7）
+- `mutation-probe`（本ファイル）: §2.4 に書いた、reviewer4 が自分で入れた37とおりの欠陥と結果である。計画の (a)〜(c) は、A3、B1、C で検出した
+- `quality-plan`（`.spec/extensions/bitz-quality/TASK-016/plan.json`）: 計画の `subjectCommit` は `5ab7bb22` で、`18e86f06` の後は変わっていない
