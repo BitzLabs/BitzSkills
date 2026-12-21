@@ -1,7 +1,7 @@
 ---
 id: TASK-032
 title: "bitz-core に書込みと索引と検証の補助操作を反映する"
-status: open
+status: done
 relations:
   addresses: ["REQ-012:AC-01", "REQ-012:AC-02", "REQ-012:AC-03"]
 changes: ["plugins/bitz-core/skills/bitz-core/", "tests/skills/test_core_skill_commands.py", ".spec/requirements/REQ-012.md", ".spec/extensions/bitz-sdd/TASK-032/", ".spec/extensions/bitz-quality/TASK-032/"]
