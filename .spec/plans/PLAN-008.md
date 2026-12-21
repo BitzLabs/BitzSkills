@@ -50,6 +50,12 @@ phases:
       - check: clean
       - lint: clean
       - quality: {scope: phase}
+    passed:
+      commit: "0ccf1c3cab4ff773b99ac295fbcce39446c58dd0"
+      at: "2026-12-22"
+      by: "hide"
+      notes:
+        - "検査の変更（.spec/requirements/REQ-012.md、tests/bitz-sdd/test_quality_observations.py）: 利用者がREQ-012への試験登録とtest_quality_observations.pyの追加を了承し、TASK-034の完了とP4通過を承認した。"
   - id: P5
     title: "回帰試験と実操作"
     exit:
