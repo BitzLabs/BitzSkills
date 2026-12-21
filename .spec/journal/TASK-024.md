@@ -11,3 +11,9 @@
 - 行ったこと: origin/main の PLAN-005 が TASK-016〜018 を使っていたため（TASK-024 の付け替えの前の独立品質レビューが git merge-tree で検出）、利用者の決定で TASK-018 を TASK-024 に付け替えた（6f794fe7）。TASK の文書と JOURNAL と PLAN-004 の ID を改め、付け替えの前の品質の記録と検証記録は内容を変えずに .spec/extensions/bitz-quality/TASK-024/history/before-renumber/ と .spec/extensions/bitz-sdd/TASK-024/history/before-renumber/ へ移した。この JOURNAL の前の項の TASK-016〜018 も TASK-022〜024 に読み替えて改めた。その後 origin/main（ab4ff082）を取り込んだ（5fa3f642。衝突は docs/04.提案資料/README.md の提案43と44の行だけで、43 は main の版、44 はこのブランチの版を採った）
 - 検証と結果: 付け替えと取り込みの後に、品質の計画を採り直し（context は 5fa3f642、clean）、record verify TASK-024 を 8dd2610c で採り直して passed。取り込んだ後の木で UnitRunner（340件、17件）、tests/tools（41件）、bitz-sdd の単体試験（372件）がすべて終了コード0。bitz check --full は診断0件
 - 次に行うこと: 付け替えと取り込みについての独立品質レビューを頼む
+
+## 2026-12-21T10:15:21+00:00
+- 状態: 完了待ち
+- 行ったこと: 付け替えと取り込みについての独立品質レビュー（reviewer-renumber-2026-12-21、対象 7b0c4370）が、TASK-022〜024 の3件とも ready を出した。TASK-024 の付け替えの前の条件（origin/main との ID の衝突）は、git merge-tree --write-tree origin/main HEAD が終了コード0で解消を確かめた。参考の R1（TASK-022 の JOURNAL の前の項で、範囲の置き換えが漏れて「TASK-022〜018」になった）と R2（TASK-022 と TASK-023 の plan.json の risk の rationale に古い ID が残る）は、成果物と証拠に影響しないので直さず、ここに記録する。正しくはどちらも TASK-022〜024 を指す
+- 検証と結果: review.json をコミットした後の plan status PLAN-004 の P2 は、check、lint、verify、quality が passed、tasks は TASK-024 が open なので failed、manual の2件は人の確認を待つ
+- 次に行うこと: 利用者の判断で TASK-024 を done にし、P2 の manual の確認を受けて P2 の通過を記録する
