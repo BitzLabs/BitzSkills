@@ -1,7 +1,7 @@
 ---
 id: TASK-023
 title: "複合ワークスペースの doc build / --check の受入れ fixture を作り既存 fixture を更新する"
-status: open
+status: done
 relations: {"addresses": ["REQ-011:AC-01", "REQ-011:AC-02", "REQ-011:AC-03", "REQ-011:AC-04", "REQ-011:AC-05", "REQ-011:AC-06", "REQ-011:AC-07"], "requires": ["TASK-022"]}
 changes: ["fixtures/bitz-sdd/", "plugins/bitz-sdd/spec/", "plugins/bitz-sdd/schemas/", ".spec/extensions/bitz-sdd/TASK-023/", ".spec/extensions/bitz-quality/TASK-023/"]
 x-plan: PLAN-007
