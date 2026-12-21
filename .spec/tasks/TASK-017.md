@@ -1,7 +1,7 @@
 ---
 id: "TASK-017"
 title: "純粋な試験を tests/unit/ へ移し、遅い2件の試験を軽くする"
-status: "open"
+status: "done"
 relations: {"requires": ["TASK-016"]}
 changes: ["tests/unit/", "tests/bitz-core/test_basecompare_impact_and_selection.py", "tests/bitz-core/test_basecompare_protection.py", "tests/bitz-core/test_basecompare_transitions.py", "tests/bitz-core/test_cli_index.py", "tests/bitz-core/test_cliargs.py", "tests/bitz-core/test_config.py", "tests/bitz-core/test_digest.py", "tests/bitz-core/test_earsai_lexer.py", "tests/bitz-core/test_earsai_parser.py", "tests/bitz-core/test_earsai_scanner.py", "tests/bitz-core/test_frontmatter.py", "tests/bitz-core/test_frontmatter_glob_characters.py", "tests/bitz-core/test_index_data.py", "tests/bitz-core/test_path_lexical_rules.py", "tests/bitz-core/test_performance_generator.py", "tests/bitz-core/test_redact.py", "tests/bitz-core/test_textutil.py", "tests/bitz-core/test_verify_aux_cli.py", "tests/bitz-core/test_writecontent.py", "tests/bitz-core/test_yamlsafe.py", "tests/bitz-sdd/test_yaml_strict.py", "tests/bitz-sdd/sddtestlib.py", ".spec/requirements/REQ-001-earsai-parser.md", ".spec/bitz.yaml", ".spec/extensions/bitz-sdd/TASK-017/", ".spec/extensions/bitz-quality/TASK-017/"]
 x-plan: PLAN-004
