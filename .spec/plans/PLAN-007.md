@@ -1,7 +1,7 @@
 ---
 id: PLAN-007
 title: "複合ワークスペースの doc build / --check 対応（提案43 第3段）"
-status: draft
+status: active
 phases:
   - id: P1
     title: "要件と規範"
