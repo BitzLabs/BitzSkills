@@ -1,0 +1,165 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "quality-review",
+  "advisory": true,
+  "decision": "ready_with_conditions",
+  "subjectCommit": "965978f508e76299e6e09f085d1687b3e1f69100",
+  "riskBand": "Q2",
+  "riskAssessment": {
+    "minimumBand": "Q2",
+    "rationale": "公開 CLI（bitz-sdd doc build / --check）の複合ワークスペース契約・入れ子/除外範囲判定・横断リンク/逆引き/テスト対応・outputDir/メンバー双方向衝突防止を規定する受入れ fixture 32件（DOC-MULTI-* 30件、EXT-MULTI-UNSUPPORTED-011..012 2件）の追加、旧 DOC-MULTI-UNSUPPORTED-001 の削除、および全 1,031 件に対する監査・実行基盤（TOOL_VERSION 0.15.0）の更新であり、機能契約・互換性・安全境界の観点から Q2（plan.json および TASK-023 の x-risk と一致）。不可逆な外部操作はないため Q3 には該当しない。"
+  },
+  "qualityPlanPresent": true,
+  "independence": {
+    "independent": true,
+    "implementationRunId": "df887bc4-2272-48f4-a032-2869528638d7",
+    "reviewRunId": "96921012-adaf-4f2c-b192-f80b2166c114",
+    "freshContext": true,
+    "implementationPrivateHistoryInherited": false,
+    "leadingConclusionProvided": false,
+    "directChecks": [
+      "TASK-023.md・REQ-010.md・REQ-011.md・PLAN-007.md・plan.json・context-TASK-023.json・01_共通契約.md・03_fixtureの形式.md・13_doc_build.md（特に §7）および doc-config / doc-manifest / doc-build-result スキーマを一次資料として直接読了",
+      "fixtures/bitz-sdd/validate_fixtures.py・run_fixtures.py・tests/test_fixture_tools.py・cases/README.md の全変更および新規 32 件（DOC-MULTI-* 30件・EXT-MULTI-UNSUPPORTED-011..012 2件）の全 manifest.json・expected.json・overlay ファイルを直接読了・規範照合し、旧 DOC-MULTI-UNSUPPORTED-001 不在・全 814 件 JSON の toolVersion=0.15.0・README 対応表 1,031 件完全一致・bitz/bitz_sdd 非 import を確認",
+      "uv run --offline fixtures/bitz-sdd/validate_fixtures.py を直接再実行し、fixture 1,031 件・問題 0 件・exit 0 を確認",
+      "uv run --offline fixtures/run_fixture_tests.py --target bitz-sdd を直接再実行し、42 tests OK・exit 0 を確認",
+      "uv run --offline fixtures/bitz-sdd/run_fixtures.py --core-status --jobs 6 --core \"uv run --offline --project plugins/bitz-core bitz\" を新規 DOC-MULTI-* 30件および既存単一 DOC-* 52件に対して直接実行し、いずれも Core の状態が意図と食い違う fixture: 0 件・exit 0 を確認",
+      "実 Core 1.1.0 による bitz index --all-workspaces / bitz index を全通過系 DOC-MULTI-* 14件に実行し、出力された workspaces・documents・relations・implements・tests[].covers と各 expected.json の written・deleted・files・diagnostics の整合を独立検算で確認",
+      "uv run --offline --project plugins/bitz-core bitz check --full --format json を直接再実行し、status=passed・checkedDocumentCount=33・checkedStatementCount=46・diagnostics=[]・exit 0（stdout sha256: 065c25ac91de11e26bed8e838199fe28bb1e4d96c19e3a769ed95f12efa5079c）を確認（worktree サンドボックス制約により git rev-parse HEAD は exit 128、bitz check TASK-023 は SPEC-TASK-BOUNDARY-002 / blocked / exit 2 となることも実測確認）",
+      "作業者の非公開会話履歴や合格結論を前提として継承しておらず、全判定は一次資料の読了・直接再実行・ホスト提供の bitz check TASK-023 一次生 JSON のみに基づく"
+    ]
+  },
+  "requiredEvidenceIds": [
+    "quality-plan",
+    "requirements",
+    "fixture-audit",
+    "diff-review"
+  ],
+  "collectedEvidence": [
+    {
+      "evidenceId": "quality-plan",
+      "source": ".spec/extensions/bitz-quality/TASK-023/plan.json",
+      "sha256": "03e558e5b95dcb32dd1d08b68ab89a83e902374f98ba0384d16cf0c91c5a2c4c",
+      "subjectCommit": "965978f508e76299e6e09f085d1687b3e1f69100"
+    },
+    {
+      "evidenceId": "requirements",
+      "source": ".spec/requirements/REQ-011.md",
+      "sha256": "46fe9e9015893669d49be206b3e31eddfdebf50f0ac35315b64cda1d7494fafe",
+      "subjectCommit": "965978f508e76299e6e09f085d1687b3e1f69100"
+    },
+    {
+      "evidenceId": "fixture-audit",
+      "source": "fixtures/bitz-sdd/validate_fixtures.py",
+      "sha256": "f7dd37c7be4f9fd0f3a4433baa6ff59f02b47bf8a638522f782666250fb967e5",
+      "subjectCommit": "965978f508e76299e6e09f085d1687b3e1f69100"
+    },
+    {
+      "evidenceId": "diff-review",
+      "source": "fixtures/bitz-sdd/cases/README.md",
+      "sha256": "8cbeaec131b63201d4748f681f825ac24f448426d39764b4e6439bb0c7ea46e2",
+      "subjectCommit": "965978f508e76299e6e09f085d1687b3e1f69100"
+    }
+  ],
+  "missingEvidenceIds": [],
+  "coreResults": [
+    {
+      "operation": "check",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "host:bitz check TASK-023 --format json",
+      "sha256": "7ad8399d5680b96239c033f914cbf28dab7bc53081186504e0f5d4cd00a06199",
+      "subjectCommit": "965978f508e76299e6e09f085d1687b3e1f69100",
+      "role": "current_gate",
+      "roleReason": "対象コミット 965978f508e76299e6e09f085d1687b3e1f69100（dirty: false）に対してホスト側で実行された bitz check TASK-023 の一次生出力（worktree サンドボックス内では外部 .git にアクセスできず blocked となるため、ホスト一次出力とサンドボックス内 bitz check --full 直接再実行を併用して確認）",
+      "argv": [
+        "bitz",
+        "check",
+        "TASK-023",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "check",
+        "status": "passed",
+        "scope": "selected",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "revision": {
+          "base": "965978f508e76299e6e09f085d1687b3e1f69100",
+          "commit": "965978f508e76299e6e09f085d1687b3e1f69100",
+          "dirty": false
+        },
+        "checkedDocumentCount": 4,
+        "checkedStatementCount": 7,
+        "durationMs": 566,
+        "diagnostics": []
+      },
+      "stderr": ""
+    }
+  ],
+  "findings": [
+    {
+      "severity": "minor",
+      "location": "fixtures/bitz-sdd/cases/DOC-MULTI-STALE-001..002",
+      "impact": "REQ-011:AC-05 の複合ワークスペースでの --check 完全一致（終了コード 0・status=passed・written=[]・deleted=[]・unchanged=[...]）は、実装前の受入れ fixture 単体では事前生成 GFM バイト列を固定できないため未実証である。",
+      "evidence": "DOC-MULTI-STALE-001 は差分あり（終了コード 1・DOC-BUILD-STALE）、DOC-MULTI-STALE-002 は衝突停止（終了コード 1・DOC-BUILD-CONFLICT）のみを覆う。TASK-020 と同じ設計制約であり、TASK-024 の単体試験（tests/bitz-sdd/test_doc_build_multi.py）で doc build 直後の --check（ルートおよびメンバー配下）を実証する必要がある。",
+      "resolved": false
+    },
+    {
+      "severity": "minor",
+      "location": "fixtures/bitz-sdd/cases/DOC-MULTI-BUILD-001,DOC-MULTI-XREF-001,DOC-MULTI-GLOSSARY-001",
+      "impact": "REQ-011:AC-01〜AC-03・AC-07 および 13_doc_build.md §7.3〜§7.5 の生成 GFM 本文詳細（全体表紙カタログ表・横断依存 Mermaid 図・付録リンク、各ワークスペース表紙の戻りリンク、横断相対リンク ../../<ws>/specs|archive/<ID>.md、逆引き行ソート順、implements・tests[].covers の 6列テーブル/traceability/review-dashboard 集約、ワークスペース内 Mermaid 図の非誤結合、用語集ミニ辞書の完全独立、および実行位置・PYTHONHASHSEED 非依存のバイト列同一性）は、受入れ fixture では 03_fixtureの形式.md §4.1 に従い生成 Markdown の text を省略しているため本文レベルでは未実証である。",
+      "evidence": "全 DOC-MULTI-* の expected.json では .bitz-doc-manifest.json 以外の生成 Markdown は text 省略（UTF-8・LF・末尾改行・先頭生成マーカー検査のみ）となっている。TASK-024 の単体試験で内容アサーションおよびルート/メンバー配下・PYTHONHASHSEED 変更でのバイト列一致を実証する必要がある。",
+      "resolved": false
+    },
+    {
+      "severity": "minor",
+      "location": "fixtures/bitz-sdd/validate_fixtures.py:50-53",
+      "impact": "REQ-011:AC-06 のうち、複合ワークスペースでの EXT-CORE-INDEX-UNAVAILABLE・EXT-CORE-INDEX-FAILED（index --all-workspaces 不正・失敗）および EXT-INPUT-CHANGED（読取り中のルート・メンバー文書変更）は fixture の制約上作れず未実証である。",
+      "evidence": "03_fixtureの形式.md §5 の 3 および validate_fixtures.py:50-53 のとおり、実 Core を使う fixture では index 非対応・途中変更を再現できない。TASK-024 の単体試験（偽 Core 等）でこれら 3 診断と出力無変更停止を実証する必要がある。",
+      "resolved": false
+    },
+    {
+      "severity": "info",
+      "location": "fixtures/bitz-sdd/validate_fixtures.py:398-413",
+      "impact": "今回の新規 DOC-MULTI-* 30件を含む全 doc-build fixture では .bitz-doc-manifest.json に text が記載されており実害はないが、将来 .bitz-doc-manifest.json の text を省略した fixture が作られても validate_fixtures.py が拒否せず、run_fixtures.py:459-460 が Markdown マーカー検査を当てて失敗する既存挙動が残っている。",
+      "evidence": "validate_fixtures.py:399 は `if manifest_entry and \"text\" in manifest_entry` のときのみ JSON/スキーマ検証を行い、text 欠如を問題として報告しない。全 DOC-MULTI-* の .bitz-doc-manifest.json に text があることをスクリプトで確認済み（実害なしの参考所見）。",
+      "resolved": false
+    }
+  ],
+  "conditions": [
+    {
+      "action": "TASK-024 の単体試験（tests/bitz-sdd/test_doc_build_multi.py）で、(1) 複合ワークスペースでの doc build 直後の --check 完全一致（終了コード 0・ルート/メンバー両配下）、(2) 全体表紙・横断相対リンク・逆引き・implements/tests[].covers 集約・同名ローカル ID 非誤結合・用語集ミニ辞書完全独立・付録相対リンクの GFM 本文アサーション、(3) 複合ワークスペースでの EXT-CORE-INDEX-UNAVAILABLE・EXT-CORE-INDEX-FAILED・EXT-INPUT-CHANGED、および outputDir/メンバー包含衝突の既存マニフェスト読込み前優先停止と NFC 正規化、(4) ルート/メンバー配下実行および PYTHONHASHSEED 変更での生成 GFM バイト列完全一致を実証すること",
+      "owner": "implementer（TASK-024）",
+      "dueOrDecisionPoint": "TASK-024 の完了判定および PLAN-007 P2 の通過判定前"
+    },
+    {
+      "action": "TASK-024 の実装完了後に uv run fixtures/bitz-sdd/run_fixtures.py --jobs 6 および --hash-seed を変えた実行で全 1,031 件（新規 DOC-MULTI-* 30件および EXT-MULTI-UNSUPPORTED-011..012 を含む）が一致することを検証し、必要なら TASK-023 の引き継ぎ条件解消として確認すること",
+      "owner": "implementer / reviewer（TASK-024）",
+      "dueOrDecisionPoint": "TASK-024 の完了判定および PLAN-007 P2 の通過判定前"
+    }
+  ],
+  "notRerun": [
+    {
+      "check": "git rev-parse / git diff --name-only および bitz check TASK-023（Git 境界検査）のサブエージェント内再実行",
+      "reason": "worktree の .git がサンドボックス外のパス（/home/hide/BitzLabs/BitzSkills/.git/worktrees/proposal_forty_three_section_three）を指しており、サンドボックス内で git rev-parse HEAD が終了コード 128、bitz check TASK-023 が SPEC-TASK-BOUNDARY-002（blocked、終了コード 2）となるため再実行不可。代わりにホスト側で同一コミット 965978f508e76299e6e09f085d1687b3e1f69100（dirty: false）に対して実行された bitz check TASK-023 --format json の一次生出力（status: passed、exitCode: 0）と、サンドボックス内での bitz check --full --format json 直接再実行（status: passed、exitCode: 0）および全成果物ファイルの直接読了により確認した。",
+      "evidenceIds": [
+        "diff-review"
+      ],
+      "evidenceAvailable": true
+    },
+    {
+      "check": "uv run fixtures/bitz-sdd/run_fixtures.py --jobs 6（全 1,031 件の CLI 実実行）",
+      "reason": "TASK-023 は実装前の受入れ fixture 作成段階であり、複合ワークスペース doc build の実装は後続の TASK-024 で行うため plan.json の fixture-run-deferred（not_applicable）に従い未実行。なお CLI を起動しない run_fixtures.py --core-status（実 Core 1.1.0 の check / index 整合確認）は新規 DOC-MULTI-* 30件および既存単一 DOC-* 52件すべてに対して直接実行し 0 件不一致を確認した。",
+      "evidenceIds": [
+        "fixture-run-deferred"
+      ],
+      "evidenceAvailable": false
+    }
+  ],
+  "humanDecisionPending": true
+}
