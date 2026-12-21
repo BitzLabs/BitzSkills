@@ -3,25 +3,24 @@
   "kind": "quality-review",
   "advisory": true,
   "decision": "ready",
-  "subjectCommit": "205a1cb5b4368beb34554bdb951f14fee9e8958e",
+  "subjectCommit": "87b5de3ddfb3277a9b77badb64c62bda2c027ac2",
   "riskBand": "Q2",
   "riskAssessment": {
     "minimumBand": "Q2",
-    "rationale": "公開スキルにおける状態変更と試験起動の判断、部分検証の扱いに影響する。"
+    "rationale": "書込みと試験起動の許可、選択検証の扱いに影響する。"
   },
   "qualityPlanPresent": true,
   "independence": {
     "independent": true,
     "implementationRunId": "coretext-coretest-032",
-    "reviewRunId": "review32",
+    "reviewRunId": "review33",
     "freshContext": true,
     "implementationPrivateHistoryInherited": false,
     "leadingConclusionProvided": false,
     "directChecks": [
-      "e83a6b22c..205a1cb5b の9ファイルと TASK 境界、承認済みの3句、書込みの許可、版、複合索引と終了5の説明を照合。CLI 本体と固定複製の変更なし。",
-      "実装用 context は完全解決、警告なし。基準 e83a6b22c での TASK の check と git diff --check は終了0。",
-      "登録コマンド、試験、差分と隔離先を確認してオフラインで再実行。下見は planned/5 で未起動。全名を指定した --command skills は selected_passed/5。通常の検証は passed/0、3件 OK。前後とも clean。",
-      "8f655f34e からの差分は検証記録だけ。標準出力の SHA-256 を再構成して照合し、通常検証で対象3句と digest の一致を確認。"
+      "review33 は記録の分割前の 9adc5a315 で TASK-032 の変更、品質計画、要求と検証記録を独立して照合した。REQ-012 の受入条件に変更なし。",
+      "解釈用 context は2文書を完全解決。check と通常の verify は診断なし、終了0。Core の3件で下見の無変更、索引、起動の有無、選択の終了5と通常の終了0を確認。",
+      "記録を分けた後、司令塔が git diff --exit-code で検分時と TASK-032 の範囲、共通の REQ と登録された両試験の同一性を確認。検証用 context、境界付き check と通常 verify を再実行した。"
     ]
   },
   "requiredEvidenceIds": [
@@ -34,26 +33,26 @@
     {
       "evidenceId": "requirements",
       "source": ".spec/requirements/REQ-012.md",
-      "sha256": "e953913b819f456ef4a21e01db65a8085cd6cccf0e24f11ae5679fe557525f57",
-      "subjectCommit": "205a1cb5b4368beb34554bdb951f14fee9e8958e"
+      "sha256": "b13d3690f250b05a9c447cb544e208973d5c685cb36c346625daf4b5487611af",
+      "subjectCommit": "87b5de3ddfb3277a9b77badb64c62bda2c027ac2"
     },
     {
       "evidenceId": "regression",
-      "source": ".spec/extensions/bitz-sdd/TASK-032/observations/verify-8f655f34e74ed2cc7b137250f15a7f5ec2f7b493.json",
-      "sha256": "b4eb62e9d3760d249103ab6ba239546f717e3b511aa592a0cf4f484fdc24fc1f",
-      "subjectCommit": "205a1cb5b4368beb34554bdb951f14fee9e8958e"
+      "source": ".spec/extensions/bitz-sdd/TASK-032/observations/verify-be9170d00f8b06f8ab1e5e6dc769bca3c8cdd073.json",
+      "sha256": "d445a3f614f758badb2fcf49fc8a6997169357b5b84314d2b5c035ff6a4dedde",
+      "subjectCommit": "87b5de3ddfb3277a9b77badb64c62bda2c027ac2"
     },
     {
       "evidenceId": "diff-review",
       "source": ".spec/extensions/bitz-quality/TASK-032/diff-review.md",
-      "sha256": "81bb04f68f0ddc52af68ede19d0e69ddac7ad7f9260d53b7c6df055ef301e38b",
-      "subjectCommit": "205a1cb5b4368beb34554bdb951f14fee9e8958e"
+      "sha256": "d3732af2b3e8daeac6efed75b28f0c748e3f3f448c09834980c565262760012d",
+      "subjectCommit": "87b5de3ddfb3277a9b77badb64c62bda2c027ac2"
     },
     {
       "evidenceId": "quality-plan",
       "source": ".spec/extensions/bitz-quality/TASK-032/plan.json",
       "sha256": "72c72e68169709037669f54b9a8294167612bf4ccde8afcdb6da578575fbb198",
-      "subjectCommit": "205a1cb5b4368beb34554bdb951f14fee9e8958e"
+      "subjectCommit": "87b5de3ddfb3277a9b77badb64c62bda2c027ac2"
     }
   ],
   "missingEvidenceIds": [],
@@ -63,16 +62,16 @@
       "status": "passed",
       "exitCode": 0,
       "source": "stdout",
-      "sha256": "157f4ae3dec00f59eaaa9b5c6aa9e53d2f26f47db7dfa4ada0b5cc5c99b836dd",
-      "subjectCommit": "205a1cb5b4368beb34554bdb951f14fee9e8958e",
+      "sha256": "93f70cb9d4839281d708ffff52ff4ad2b9a428d9b30ee4e5c061abf4b1630c54",
+      "subjectCommit": "87b5de3ddfb3277a9b77badb64c62bda2c027ac2",
       "role": "current_gate",
-      "roleReason": "独立検分の対象コミットで司令塔が再実行した一次結果",
+      "roleReason": "検分の対象コミットで司令塔が再実行した一次結果",
       "argv": [
         "bitz",
         "context",
         "TASK-032",
         "--purpose",
-        "implement",
+        "verify",
         "--format",
         "json"
       ],
@@ -81,7 +80,7 @@
         "schemaVersion": "1.0",
         "operation": "context",
         "status": "passed",
-        "purpose": "implement",
+        "purpose": "verify",
         "workspace": {
           "id": "root",
           "path": "."
@@ -89,9 +88,9 @@
         "roots": [
           "TASK-032"
         ],
-        "contextDigest": "sha256:ba6b77ed027f59ef312dc90b4ce375c6ff61c24c63a1cbad9d255d3da8de1a82",
+        "contextDigest": "sha256:4a50959562adc0a46abefd0333e2d2cedb8313c0d5275dfa650e5baa887fa46a",
         "revision": {
-          "commit": "205a1cb5b4368beb34554bdb951f14fee9e8958e",
+          "commit": "87b5de3ddfb3277a9b77badb64c62bda2c027ac2",
           "dirty": false
         },
         "resolution": {
@@ -107,7 +106,7 @@
           {
             "id": "TASK-032",
             "kind": "task",
-            "status": "open",
+            "status": "done",
             "role": "root",
             "path": ".spec/tasks/TASK-032.md",
             "projection": "full",
@@ -118,7 +117,7 @@
             "frontmatter": {
               "id": "TASK-032",
               "title": "bitz-core に書込みと索引と検証の補助操作を反映する",
-              "status": "open",
+              "status": "done",
               "relations": {
                 "addresses": [
                   "REQ-012:AC-01",
@@ -162,6 +161,14 @@
               "status": "approved",
               "tests": [
                 {
+                  "path": "tests/bitz-sdd/test_skill_workflow.py",
+                  "covers": [
+                    "REQ-012:AC-04",
+                    "REQ-012:AC-05"
+                  ],
+                  "command": "bitz-sdd"
+                },
+                {
                   "path": "tests/skills/test_core_skill_commands.py",
                   "covers": [
                     "REQ-012:AC-01",
@@ -172,7 +179,7 @@
                 }
               ]
             },
-            "bodyText": "# REQ-012 7スキルで Core 1.1 と bitz-sdd 0.15 の操作と結果を使い分ける\n\n## Intent\n\n利用者が頼んだ範囲で下見、実行、記録を区別し、意図しない書込みや部分検証による完了判断を防ぐ。\n既存の7スキルと共通観測形式を対象とする。CLI の仕様、承認権限、固定複製の要求（REQ-006）は変えない。\n\n## Acceptance Criteria\n\n- [REQ-012:AC-01] [ACTOR:Skills] [WHEN] Core の操作だけを依頼された場合 [MUST] [THEN] bitz-core は従来の4操作に加え、単一ワークスペースの init・new・edit・status と単一・複合の index の対象、実行条件、結果を案内し、利用できない機能を実行済みとしない。\n- [REQ-012:AC-02] [ACTOR:Skills] [WHEN] 仕様文書の書込みを扱う場合 [MUST] [THEN] 下見と保存を区別し、下見だけの依頼では保存せず、承認・完了を伴う状態変更には人の判断を求め、実行後は実際の変更先と結果を確認する。\n- [REQ-012:AC-03] [ACTOR:Skills] [WHEN] verify の事前表示または絞り込み実行を扱う場合 [MUST] [THEN] planned と selected_passed の終了5をそれぞれ未実行と選択範囲の成功として示し、全名指定を含め、全件検証の成功、正式な検証記録、段階通過の根拠に使わない。\n- [REQ-012:AC-04] [ACTOR:Skills] [WHEN] SDD の用語集、章立て、生成文書を扱う場合 [MUST] [THEN] 対応版と対象を確認し、単一の lint、単一・複合の doc build とその読み取り専用の --check を使い分け、鮮度の照会だけでは再生成しない。\n- [REQ-012:AC-05] [ACTOR:Skills] [WHEN] 既存 PLAN の照会や再開、検証記録、段階通過を扱う場合 [MUST] [THEN] sdd-track の単独照会では試験も書込みもせず、実装再開は sdd-implement、段階の下見と通過は sdd-converge に引き渡し、既存結果の転記と試験を伴う正式記録を区別する。\n- [REQ-012:AC-06] [ACTOR:Skills] [WHEN] 品質計画または独立レビューで検証の安全性を判断する場合 [MUST] [THEN] 事前表示で確認できる引数列、作業ディレクトリ、タイムアウトと、実行の許可、実際の試験結果を区別し、計画だけでは試験を起動しない。\n- [REQ-012:AC-07] [ACTOR:Skills] [WHEN] 品質の共通観測形式で Core の結果を記録する場合 [MUST] [THEN] 従来の有効な記録を維持し、追加5操作と verify の補助操作を表現でき、終了5と補助操作の状態の不正な組合せ、および補助操作を全件検証の合格証拠とする判定を拒む。\n\n## Verification\n\n正本と参照資料の照合、実際の CLI 出力と品質スキーマの正負例、各スキルの実操作で確認する。\n下見前後のファイルと試験起動の有無、選択範囲、失敗時の終了値、承認の有無を観察する。\n対象は PLAN-008 に記す。TASK-032 の試験は単一の CLI 例、下見の無変更、試験起動の有無を検査する。複合とモデルの判断は別途確認する。\n",
+            "bodyText": "# REQ-012 7スキルで Core 1.1 と bitz-sdd 0.15 の操作と結果を使い分ける\n\n## Intent\n\n利用者が頼んだ範囲で下見、実行、記録を区別し、意図しない書込みや部分検証による完了判断を防ぐ。\n既存の7スキルと共通観測形式を対象とする。CLI の仕様、承認権限、固定複製の要求（REQ-006）は変えない。\n\n## Acceptance Criteria\n\n- [REQ-012:AC-01] [ACTOR:Skills] [WHEN] Core の操作だけを依頼された場合 [MUST] [THEN] bitz-core は従来の4操作に加え、単一ワークスペースの init・new・edit・status と単一・複合の index の対象、実行条件、結果を案内し、利用できない機能を実行済みとしない。\n- [REQ-012:AC-02] [ACTOR:Skills] [WHEN] 仕様文書の書込みを扱う場合 [MUST] [THEN] 下見と保存を区別し、下見だけの依頼では保存せず、承認・完了を伴う状態変更には人の判断を求め、実行後は実際の変更先と結果を確認する。\n- [REQ-012:AC-03] [ACTOR:Skills] [WHEN] verify の事前表示または絞り込み実行を扱う場合 [MUST] [THEN] planned と selected_passed の終了5をそれぞれ未実行と選択範囲の成功として示し、全名指定を含め、全件検証の成功、正式な検証記録、段階通過の根拠に使わない。\n- [REQ-012:AC-04] [ACTOR:Skills] [WHEN] SDD の用語集、章立て、生成文書を扱う場合 [MUST] [THEN] 対応版と対象を確認し、単一の lint、単一・複合の doc build とその読み取り専用の --check を使い分け、鮮度の照会だけでは再生成しない。\n- [REQ-012:AC-05] [ACTOR:Skills] [WHEN] 既存 PLAN の照会や再開、検証記録、段階通過を扱う場合 [MUST] [THEN] sdd-track の単独照会では試験も書込みもせず、実装再開は sdd-implement、段階の下見と通過は sdd-converge に引き渡し、既存結果の転記と試験を伴う正式記録を区別する。\n- [REQ-012:AC-06] [ACTOR:Skills] [WHEN] 品質計画または独立レビューで検証の安全性を判断する場合 [MUST] [THEN] 事前表示で確認できる引数列、作業ディレクトリ、タイムアウトと、実行の許可、実際の試験結果を区別し、計画だけでは試験を起動しない。\n- [REQ-012:AC-07] [ACTOR:Skills] [WHEN] 品質の共通観測形式で Core の結果を記録する場合 [MUST] [THEN] 従来の有効な記録を維持し、追加5操作と verify の補助操作を表現でき、終了5と補助操作の状態の不正な組合せ、および補助操作を全件検証の合格証拠とする判定を拒む。\n\n## Verification\n\n正本と参照資料の照合、実際の CLI 出力と品質スキーマの正負例、各スキルの実操作で確認する。\n下見前後のファイルと試験起動の有無、選択範囲、失敗時の終了値、承認の有無を観察する。\n対象は PLAN-008 に記す。TASK-032 の試験は単一の CLI 例、下見の無変更、試験起動の有無を検査する。TASK-033 の試験は単一で用語集・章立ての検査と PLAN の照会、単一と複合で文書生成と鮮度検査を確認する。モデルの判断は別途確認する。\n",
             "untrustedText": true
           }
         ],
@@ -264,7 +271,7 @@
           },
           "adjacent": []
         },
-        "durationMs": 185,
+        "durationMs": 188,
         "diagnostics": []
       },
       "stderr": ""
@@ -274,16 +281,16 @@
       "status": "passed",
       "exitCode": 0,
       "source": "stdout",
-      "sha256": "03069dc0114453a86de038cd83abdf3fd7600f023a0b96ac17227c1292fdd6b5",
-      "subjectCommit": "205a1cb5b4368beb34554bdb951f14fee9e8958e",
+      "sha256": "7b8010293b70a0dd246671af840878496b086a9ac3eac96381726fa22d225115",
+      "subjectCommit": "87b5de3ddfb3277a9b77badb64c62bda2c027ac2",
       "role": "current_gate",
-      "roleReason": "独立検分の対象コミットで司令塔が再実行した一次結果",
+      "roleReason": "検分の対象コミットで司令塔が再実行した一次結果",
       "argv": [
         "bitz",
         "check",
         "TASK-032",
         "--base",
-        "e83a6b22c",
+        "f25f7e669",
         "--format",
         "json"
       ],
@@ -298,13 +305,13 @@
           "path": "."
         },
         "revision": {
-          "base": "e83a6b22ca581238da534e55c435b3f2d21e02ca",
-          "commit": "205a1cb5b4368beb34554bdb951f14fee9e8958e",
+          "base": "f25f7e669309a4ce61a05568b9fe3e5a6c5a0c88",
+          "commit": "87b5de3ddfb3277a9b77badb64c62bda2c027ac2",
           "dirty": false
         },
-        "checkedDocumentCount": 2,
+        "checkedDocumentCount": 3,
         "checkedStatementCount": 7,
-        "durationMs": 611,
+        "durationMs": 573,
         "diagnostics": []
       },
       "stderr": ""
@@ -314,10 +321,10 @@
       "status": "passed",
       "exitCode": 0,
       "source": "stdout",
-      "sha256": "dbed6b8ec15316042f28dc7d74391dec4af0a97f53595bc354b02e287198abb3",
-      "subjectCommit": "205a1cb5b4368beb34554bdb951f14fee9e8958e",
+      "sha256": "85ad7c9102b969d3639ea4bb510c336c0bf9e280c7ea646e1aab756836443c7f",
+      "subjectCommit": "87b5de3ddfb3277a9b77badb64c62bda2c027ac2",
       "role": "current_gate",
-      "roleReason": "独立検分の対象コミットで司令塔が再実行した一次結果",
+      "roleReason": "検分の対象コミットで司令塔が再実行した一次結果",
       "argv": [
         "bitz",
         "verify",
@@ -339,7 +346,7 @@
           {
             "target": "TASK-032",
             "status": "passed",
-            "contextDigest": "sha256:689875d77013e87aa205177110b714bf2727043a42f5f3ee20fc67566f9109a8",
+            "contextDigest": "sha256:4a50959562adc0a46abefd0333e2d2cedb8313c0d5275dfa650e5baa887fa46a",
             "statements": [
               "REQ-012:AC-01",
               "REQ-012:AC-02",
@@ -352,7 +359,7 @@
           }
         ],
         "revision": {
-          "commit": "205a1cb5b4368beb34554bdb951f14fee9e8958e",
+          "commit": "87b5de3ddfb3277a9b77badb64c62bda2c027ac2",
           "dirty": false
         },
         "commands": [
@@ -384,13 +391,13 @@
             "exitCode": 0,
             "timeoutSeconds": 300,
             "stdoutExcerpt": "",
-            "stderrExcerpt": "...\n----------------------------------------------------------------------\nRan 3 tests in 3.268s\n\nOK\n",
+            "stderrExcerpt": "...\n----------------------------------------------------------------------\nRan 3 tests in 3.286s\n\nOK\n",
             "stdoutTruncated": false,
             "stderrTruncated": false,
             "durationMs": 3372
           }
         ],
-        "durationMs": 3567,
+        "durationMs": 3563,
         "diagnostics": []
       },
       "stderr": ""
