@@ -119,3 +119,52 @@ REQ-006 の `Verification` が、この登録を求めている。承認のコ�
 - `75d4807b` での `bitz-sdd record verify` の再実行（記録のハッシュは再現できないため、`e995c25a` での `bitz verify` で代えた）。
 - TASK-012 の内容（`AGENTS.md`、`CLAUDE.md`、`.codex/instructions.md`、提案48 の変更）の検分。AC-04 の試験の検出の力だけを確かめた。
 - macOS での実行（Linux だけで実行した）。
+
+## 7. 2026-12-21 の確かめ直し（`80a12d7d`）
+
+PLAN-003 の P2 の `quality` が `stale`（`PLAN-REGRESSION`）になったので、前の検分の後の変更が判定と指摘を変えないかを確かめ直した。
+実行は `reviewer-plan003-refresh-2026-12-21`（新しい文脈。実装者の非公開の経過を受け取っていない）。
+対象は `80a12d7dc51aaed173a2df3e81836849aea59965` で、開始時に `git rev-parse HEAD` が一致し、`git status --short` が空であることを確かめた。
+判定（`ready_with_conditions`）、§4 の指摘、§5 の条件は変えない。
+
+### 7.1 前の検分の後の変更（実行して確かめた）
+
+- `git diff e995c25a..80a12d7d` を TASK-011 の `changes` に絞ると、変わったのは `.spec/bitz.yaml` だけだった（f89aeb14。PLAN-004 の TASK-023 の `changes` にある）。
+  verify のコマンド `unit-core` と `unit-sdd` を加える6行の追加で、コマンド `skills` の `argv` と `cwd` は変わっていない。
+- `.agents/skills/`、`.agents/schemas/`、`.agents/examples/`、`.agents/skills-pin.json`、6つのシンボリックリンク、`tests/skills/test_repo_skills.py`、`.spec/requirements/REQ-006.md` は変わっていない。
+  REQ-006 の SHA-256 は前と同じ `5c7ff367…`。`.agents/plugins/` の変更は TASK-011 の `changes` の外である。
+- `bitz verify TASK-011` の束縛は `root::skills` だけで、`contextDigest` は新しい検証記録と同じ `sha256:89183912…`。加えた2つのコマンドは REQ-006 の受入条件に結び付いていない。
+- `bitz context TASK-011 --purpose interpret` の `contextDigest` は `5d9f960b…` から `20bf45e0…` に変わった。前の結果と比べた違いは、TASK-011 の状態が `open` から `done` になったことだけだった。
+- `bitz check TASK-011 --base e995c25a` は `failed`（`SPEC-TASK-BOUNDARY-001` が1052件、`SPEC-TASK-BOUNDARY-003` が81件）。前の検分の後に統合した他の PLAN の作業（例: `.agents/plugins/bitz-subagents/agents/fixture-author.md`）が TASK-011 の境界の外として出たもので、TASK-011 の変更ではない。
+  このため境界の判断には使わず、上の `git diff` を changes に絞って確かめた。
+- `tests/skills/test_repo_skills.py` は `e995c25a` から変わっていないので、§4 の指摘の場所（175-189行、223-241行、185-189行）は同じ内容を指す。
+
+### 7.2 条件の今の状態（記録を読んで確かめた。解消したことにはしない）
+
+1. 条件1（3つの CLI での認識）: PLAN-003 の P2 の通過の記録（`passed`、`by: hide`、2026-12-20、コミット `514f9ce6`）の `manual` の1件目に、WSL の Claude Code 2.1.346、Codex CLI 0.177.4、Antigravity 1.5.26 で7つのスキルを確かめた結果がある。人の確認として受け入れ済みである。
+   本検分では CLI を起動していない。
+2. 条件2（指摘1の assert）: 提案48 §7 に、次に複製を更新する TASK で `test_pin_shape` に assert を加える、という2026-12-20の利用者の決定が記録されている。assert はまだない（試験は変わっていない）。
+   加えない判断ではなく、先送りの判断として記録されている。指摘1は未解消のままである。
+
+### 7.3 検証記録
+
+- 新しい記録 `.spec/extensions/bitz-sdd/TASK-011/observations/verify-8bbd47602e1c2ef6b7262cb8a4a2724fe7f48845.json` は `status: passed`、`exitCode: 0`、`revision.dirty: false`、`subjectCommit` は `8bbd4760`。
+  `80a12d7d` は記録2件を加えただけなので（`git show --name-status`）、記録は古くない。
+- §4 の指摘2（記録の `sha256` を再現できない）は、新しい記録にも同じく当てはまる。指摘の場所は前の記録のままにした。
+
+### 7.4 再実行したコマンド（`80a12d7d`、`PATH` に `plugins/bitz-core/.venv/bin`）
+
+| コマンド | 終了コード | 結果 |
+|---|---|---|
+| `bitz verify REQ-006 --format json` | 0 | `passed`、AC-01〜04、`root::skills` の7件 OK、`dirty: false` |
+| `bitz verify TASK-011 --format json` | 0 | `passed`、`contextDigest` `sha256:89183912…`（新しい記録と同じ）、`dirty: false` |
+| `bitz context TASK-011 --purpose interpret --format json` | 0 | `passed`、`resolution.complete: true`、診断0件、`dirty: false` |
+| `bitz check TASK-011 --format json` | 0 | `passed`、診断0件、`dirty: false` |
+| `bitz check TASK-011 --base e995c25a… --format json` | 1 | `failed`（§7.1。他の PLAN の作業による境界の診断） |
+| `PYTHONPATH="$PWD/plugins/bitz-core/src" uv run --project plugins/bitz-core --with jsonschema==4.23.0 python -m unittest discover -s tests/skills -p 'test_*.py'` | 0 | `Ran 279 tests`、`OK (skipped=1)` |
+
+### 7.5 改めた記録と、確かめていないこと
+
+- `review.json` の `subjectCommit`、`collectedEvidence` の4件の `subjectCommit`、`verify-record` の `source` と `sha256`、本書の `sha256`、`coreResults` の3件（context、check、verify）を `80a12d7d` で採り直した結果に改めた。
+  `notRerun` の1件を新しい記録に合わせ、`independence.directChecks` に本節の確かめ直しを加えた。判定、指摘、条件は変えていない。
+- 3つの CLI での読み込み、`bitz-sdd record verify` の再実行、macOS での実行は、確かめていない。
