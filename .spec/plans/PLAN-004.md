@@ -33,6 +33,21 @@ phases:
       - quality: {scope: phase}
       - manual: bitz verify --dry-run、unit-core を指定した bitz verify --command（終了コード5）、unit-sdd を指定した bitz verify --command（登録された試験がないので blocked、終了コード2）、引数を付けない bitz verify（終了コード0）を、このリポジトリで実行して結果を記録した
       - manual: CI と Gate C の認定の道具が集める単体試験のファイル（ファイル名で対応付ける）と試験の件数（Gate C の testsRun を含む）が、移す前と後で減っていないことを確かめた
+    passed:
+      commit: "f69a2782f5a8deec006d64b3320e4febb59a16b8"
+      at: "2026-12-21"
+      by: "hide"
+      manual:
+        - condition: "bitz verify --dry-run、unit-core を指定した bitz verify --command（終了コード5）、unit-sdd を指定した bitz verify --command（登録された試験がないので blocked、終了コード2）、引数を付けない bitz verify（終了コード0）を、このリポジトリで実行して結果を記録した"
+          result: "7592346a で実行し、TASK-024 の経過に記録した。--dry-run は planned（終了コード5）、--command unit-core は selected_passed（終了コード5）、--command unit-sdd は SPEC-VERIFY-UNASSIGNED-001 で blocked（終了コード2）、引数なしは passed（終了コード0）"
+        - condition: "CI と Gate C の認定の道具が集める単体試験のファイル（ファイル名で対応付ける）と試験の件数（Gate C の testsRun を含む）が、移す前と後で減っていないことを確かめた"
+          result: "Gate C の手順が集める104ファイルは移す前（cb3ff16f^）とファイル名の集合が一致し、1回の実行の件数は1807件から1812件で減っていない。CI の bitz-sdd の14ファイルは集合が一致し、372件から372件。司令塔と2回の独立品質レビューで確かめた"
+      notes:
+        - "検査の変更（.github/workflows/ci.yml、.spec/bitz.yaml、.spec/requirements/REQ-001-earsai-parser.md、ほか 12 件）: ci.yml、bitz.yaml、REQ-001、REQ-007、tests の下の UnitRunner と unit の層の変更は TASK-022〜024 の変更で、独立品質レビューで確かめた。REQ-009、REQ-010、tests/bitz-sdd/test_doc_build.py、test_glossary.py は origin/main の取り込み（PLAN-005/006）による"
+        - "通過の条件の変更（条件の履歴 6 件）: P2 の manual の文は計画を作って検分する間に改めた。最後の変更（3553538c）は利用者の判断で unit-sdd の結果に合わせた"
+        - "TASK の変更（TASK-016: 段階から外れた）: origin/main との ID の衝突のため、このブランチの TASK-016 を TASK-022 に付け替えた。今の TASK-016 は origin/main の PLAN-005 の TASK"
+        - "TASK の変更（TASK-017: 段階から外れた）: origin/main との ID の衝突のため、このブランチの TASK-017 を TASK-023 に付け替えた。今の TASK-017 は origin/main の PLAN-005 の TASK"
+        - "TASK の変更（TASK-018: 段階から外れた）: origin/main との ID の衝突のため、このブランチの TASK-018 を TASK-024 に付け替えた。今の TASK-018 は origin/main の PLAN-005 の TASK"
   - id: P3
     title: "arch と分岐カバレッジ"
     exit:
