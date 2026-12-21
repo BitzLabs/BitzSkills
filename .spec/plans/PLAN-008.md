@@ -24,6 +24,12 @@ phases:
       - check: clean
       - lint: clean
       - quality: {scope: phase}
+    passed:
+      commit: "9d491ca04c89d583c2dc603466278ccbbda17509"
+      at: "2026-12-21"
+      by: "hide"
+      notes:
+        - "検査の変更（.spec/requirements/REQ-012.md、tests/skills/test_core_skill_commands.py）: 利用者がREQ-012への試験登録とtest_core_skill_commands.pyへの7例追加を確認項目1として了承し、TASK-032完了とP2通過を承認した。"
   - id: P3
     title: "SDD の計画から完了まで"
     exit:
