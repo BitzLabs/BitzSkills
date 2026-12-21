@@ -1,10 +1,11 @@
-"""`bitz-sdd doc build` / `--check` の実行（spec/13_doc_build.md §1、§3、§6）。"""
+"""`bitz-sdd doc build` / `--check` の実行（spec/13_doc_build.md §1、§3、§6、§7）。"""
 
 from __future__ import annotations
 
 import json
 import os
 import stat
+import unicodedata
 from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
@@ -13,15 +14,15 @@ from typing import Any
 from bitz_sdd import __version__, core, coreindex
 from bitz_sdd.coredocs import read_core_text
 from bitz_sdd.diagnostics import STATUS_EXIT, Collector, lint_status
-from bitz_sdd.doc_config import load_doc_config, validate_doc_config_refs
-from bitz_sdd.doc_render import build_doc_ir, render_all
+from bitz_sdd.doc_config import DocConfig, load_doc_config, superseded_qualified_ids, validate_doc_config_refs
+from bitz_sdd.doc_render import WorkspaceDocInput, build_doc_ir, build_multi_doc_ir, render_all, render_multi_all
 from bitz_sdd.glossary_rules import scan_glossary
 from bitz_sdd.notes import scan_notes
 from bitz_sdd.plans import scan_plans
 from bitz_sdd.records import RecordInvalid, RecordMissing, open_regular
 from bitz_sdd.schemas import Schemas
 from bitz_sdd.textdoc import Body, normalize_newlines
-from bitz_sdd.workspace import open_workspace
+from bitz_sdd.workspace import resolve_doc_workspace
 
 DOC_BUILD_OPERATION = "doc-build"
 MANIFEST_SCHEMA_VERSION = "1.0"
@@ -65,8 +66,10 @@ def _read_core_document(
     root: Path,
     item: coreindex.IndexDocument,
     collector: Collector,
+    *,
+    diag_path: str | None = None,
 ) -> tuple[Body, dict[str, Any]] | None:
-    """Core 文書の本文を読む。読めないか id/status が索引と違えば EXT-INPUT-CHANGED（13_doc_build §1.2 の6）。"""
+    """Core 文書の本文を読む。読めないか id/status が索引と違えば EXT-INPUT-CHANGED（13_doc_build §1.2 の6・§7.2 の5）。"""
     parts = tuple(item.path.split("/"))
     read = None
     if all(part not in ("", ".", "..") for part in parts):
@@ -78,7 +81,7 @@ def _read_core_document(
     if read is None or read.frontmatter.get("id") != item.id or read.frontmatter.get("status") != item.status:
         collector.add(
             "EXT-INPUT-CHANGED",
-            item.path,
+            diag_path if diag_path is not None else item.path,
             "Core の索引を読んだ後に文書が変わったか読めないため、ドキュメント生成を停止する",
         )
         return None
@@ -215,89 +218,24 @@ def _cleanup_empty_dirs(output_root: Path, deleted: list[str]) -> None:
             pass
 
 
-def run_doc_build(
-    start: Path,
+def _paths_overlap_nfc(path_a: str, path_b: str) -> bool:
+    """Unicode NFC 正規化・`/` 区切りのセグメント単位で一致または双方向包含関係にあるか（13_doc_build §7.2 の7）。"""
+    segs_a = tuple(unicodedata.normalize("NFC", part) for part in path_a.split("/"))
+    segs_b = tuple(unicodedata.normalize("NFC", part) for part in path_b.split("/"))
+    common = min(len(segs_a), len(segs_b))
+    return segs_a[:common] == segs_b[:common]
+
+
+def _apply_or_check_output(
+    root: Path,
+    output_dir: str,
+    generated: dict[str, bytes],
     check_only: bool,
     schemas: Schemas,
-    environment: Mapping[str, str],
+    collector: Collector,
 ) -> DocBuildOutcome:
-    """`bitz-sdd doc build` / `--check` を手順 1〜9 に従って実行する（13_doc_build §1.2）。"""
-    collector = Collector(schemas)
-
-    # 1. ワークスペース決定
-    workspace = open_workspace(start, collector)
-    if workspace is None:
-        return _outcome(collector, "error", check_only, None)
-
-    # 2. Core 互換確認
-    argv = core.compatible_core(environment, workspace.root, collector)
-    if argv is None:
-        return _outcome(collector, "error", check_only, None)
-
-    # 3. Core 検査
-    if not core.check_result(argv, workspace.root, None):
-        collector.add("EXT-CORE-CHECK-FAILED", None, "Core の check --full が通過状態でない")
-        return _outcome(collector, "failed", check_only, None)
-
-    # 4. Core 文書索引
-    index = coreindex.read_index(schemas, argv, workspace.root, detailed=True)
-    if index.state == coreindex.UNAVAILABLE:
-        collector.add("EXT-CORE-INDEX-UNAVAILABLE", None, f"{index.reason}。{INDEX_REQUIRED}")
-        return _outcome(collector, "error", check_only, None)
-    if index.state == coreindex.FAILED:
-        collector.add("EXT-CORE-INDEX-FAILED", None, f"{index.reason}。Core の index が通過状態でない")
-        return _outcome(collector, "failed", check_only, None)
-
-    # 5. 章立てマニフェストの読込み・検査
-    config, config_diags = load_doc_config(workspace.root, schemas)
-    collector.extend(config_diags)
-    if config.present and config.usable:
-        validate_doc_config_refs(workspace.root, schemas, config, index.documents, collector)
-    if collector.has_severity("error"):
-        return _outcome(collector, "failed", check_only, None)
-
-    output_dir = config.output_dir
-
-    # 6. 拡張文書・用語集の読込みと入力変更検出
-    core_entries: list[tuple[coreindex.IndexDocument, Body, dict[str, Any]]] = []
-    input_changed = False
-    for index_doc in index.documents:
-        loaded = _read_core_document(schemas, workspace.root, index_doc, collector)
-        if loaded is None:
-            input_changed = True
-        else:
-            core_entries.append((index_doc, loaded[0], loaded[1]))
-    if input_changed:
-        return _outcome(collector, "failed", check_only, output_dir)
-
-    notes_scan = scan_notes(workspace.root, schemas)
-    usable_notes = [note for note in notes_scan.notes if note.usable and note.document is not None]
-    plans_scan = scan_plans(workspace.root, schemas)
-    usable_plans = [plan for plan in plans_scan.documents if plan.usable and plan.readable]
-    glossary_scan = scan_glossary(workspace.root, schemas)
-    usable_glossary = list(glossary_scan.files)
-
-    # 空ワークスペース保護（DOC-BUILD-EMPTY）
-    if (
-        not index.documents
-        and not usable_notes
-        and not usable_plans
-        and not usable_glossary
-        and _manifest_exists(workspace.root, output_dir, schemas.doc_manifest_file_name)
-    ):
-        collector.add(
-            "DOC-BUILD-EMPTY",
-            f"{output_dir}/{schemas.doc_manifest_file_name}",
-            "対象文書・用語集がいずれも 0 件であり既存の管理マニフェストが存在するため、全削除を防ぐため停止する",
-        )
-        return _outcome(collector, "failed", check_only, output_dir)
-
-    # 7. Doc IR 構築と GFM 生成（メモリ上）
-    ir = build_doc_ir(schemas, config, index.workspace_id, core_entries, usable_notes, usable_plans, usable_glossary)
-    generated = render_all(ir)
-
-    # 8. 安全共存検査と差分判定
-    safe, output_exists = _check_output_dir_safety(workspace.root, output_dir)
+    """安全共存検査・差分判定・出力または --check を実行する（13_doc_build §1.2 の8〜9・§3・§7.2 の7〜8）。"""
+    safe, output_exists = _check_output_dir_safety(root, output_dir)
     if not safe:
         collector.add(
             "DOC-BUILD-CONFLICT",
@@ -306,7 +244,7 @@ def run_doc_build(
         )
         return _outcome(collector, "failed", check_only, output_dir)
 
-    output_root = workspace.root.joinpath(*output_dir.split("/"))
+    output_root = root.joinpath(*output_dir.split("/"))
     previous_files: set[str]
     if output_exists:
         loaded_manifest = _load_existing_manifest(output_root, output_dir, schemas, collector)
@@ -390,7 +328,6 @@ def run_doc_build(
     if has_conflict:
         return _outcome(collector, "failed", check_only, output_dir)
 
-    # 9. 出力または鮮度検査
     if check_only:
         stale_paths = sorted(set(written) | set(deleted))
         if stale_paths:
@@ -403,7 +340,6 @@ def run_doc_build(
             return _outcome(collector, "failed", True, output_dir, written, unchanged, deleted)
         return _outcome(collector, lint_status(collector), True, output_dir, written, unchanged, deleted)
 
-    # ファイル書込み・削除・管理マニフェスト更新
     output_root.mkdir(parents=True, exist_ok=True)
     for rel_path in written:
         target = output_root.joinpath(*rel_path.split("/"))
@@ -424,6 +360,223 @@ def run_doc_build(
     (output_root / schemas.doc_manifest_file_name).write_bytes(manifest_bytes)
 
     return _outcome(collector, lint_status(collector), False, output_dir, written, unchanged, deleted)
+
+
+def _run_single_doc_build(
+    root: Path,
+    check_only: bool,
+    schemas: Schemas,
+    environment: Mapping[str, str],
+    collector: Collector,
+) -> DocBuildOutcome:
+    """単一ワークスペースの `doc build` 手順 2〜9（13_doc_build §1.2）。"""
+    # 2. Core 互換確認
+    argv = core.compatible_core(environment, root, collector)
+    if argv is None:
+        return _outcome(collector, "error", check_only, None)
+
+    # 3. Core 検査
+    if not core.check_result(argv, root, None):
+        collector.add("EXT-CORE-CHECK-FAILED", None, "Core の check --full が通過状態でない")
+        return _outcome(collector, "failed", check_only, None)
+
+    # 4. Core 文書索引
+    index = coreindex.read_index(schemas, argv, root, detailed=True)
+    if index.state == coreindex.UNAVAILABLE:
+        collector.add("EXT-CORE-INDEX-UNAVAILABLE", None, f"{index.reason}。{INDEX_REQUIRED}")
+        return _outcome(collector, "error", check_only, None)
+    if index.state == coreindex.FAILED:
+        collector.add("EXT-CORE-INDEX-FAILED", None, f"{index.reason}。Core の index が通過状態でない")
+        return _outcome(collector, "failed", check_only, None)
+
+    # 5. 章立てマニフェストの読込み・検査
+    config, config_diags = load_doc_config(root, schemas)
+    collector.extend(config_diags)
+    if config.present and config.usable:
+        validate_doc_config_refs(root, schemas, config, index.documents, collector)
+    if collector.has_severity("error"):
+        return _outcome(collector, "failed", check_only, None)
+
+    output_dir = config.output_dir
+
+    # 6. 拡張文書・用語集の読込みと入力変更検出
+    core_entries: list[tuple[coreindex.IndexDocument, Body, dict[str, Any]]] = []
+    input_changed = False
+    for index_doc in index.documents:
+        loaded = _read_core_document(schemas, root, index_doc, collector)
+        if loaded is None:
+            input_changed = True
+        else:
+            core_entries.append((index_doc, loaded[0], loaded[1]))
+    if input_changed:
+        return _outcome(collector, "failed", check_only, output_dir)
+
+    notes_scan = scan_notes(root, schemas)
+    usable_notes = [note for note in notes_scan.notes if note.usable and note.document is not None]
+    plans_scan = scan_plans(root, schemas)
+    usable_plans = [plan for plan in plans_scan.documents if plan.usable and plan.readable]
+    glossary_scan = scan_glossary(root, schemas)
+    usable_glossary = list(glossary_scan.files)
+
+    # 空ワークスペース保護（DOC-BUILD-EMPTY）
+    if (
+        not index.documents
+        and not usable_notes
+        and not usable_plans
+        and not usable_glossary
+        and _manifest_exists(root, output_dir, schemas.doc_manifest_file_name)
+    ):
+        collector.add(
+            "DOC-BUILD-EMPTY",
+            f"{output_dir}/{schemas.doc_manifest_file_name}",
+            "対象文書・用語集がいずれも 0 件であり既存の管理マニフェストが存在するため、全削除を防ぐため停止する",
+        )
+        return _outcome(collector, "failed", check_only, output_dir)
+
+    # 7. Doc IR 構築と GFM 生成（メモリ上）
+    ir = build_doc_ir(schemas, config, index.workspace_id, core_entries, usable_notes, usable_plans, usable_glossary)
+    generated = render_all(ir)
+
+    # 8〜9. 安全共存検査・差分判定・出力または鮮度検査
+    return _apply_or_check_output(root, output_dir, generated, check_only, schemas, collector)
+
+
+def _run_multi_doc_build(
+    multi_root: Path,
+    check_only: bool,
+    schemas: Schemas,
+    environment: Mapping[str, str],
+    collector: Collector,
+) -> DocBuildOutcome:
+    """複合ワークスペースの `doc build` 手順 1〜8（13_doc_build §7.2）。"""
+    # 1. Core 互換確認
+    argv = core.compatible_core(environment, multi_root, collector)
+    if argv is None:
+        return _outcome(collector, "error", check_only, None)
+
+    # 2. Core 全体検査
+    if not core.check_all_workspaces_result(argv, multi_root):
+        collector.add("EXT-CORE-CHECK-FAILED", None, "Core の check --all-workspaces が通過状態でない")
+        return _outcome(collector, "failed", check_only, None)
+
+    # 3. Core 全体文書索引
+    index = coreindex.read_all_workspaces_index(schemas, argv, multi_root)
+    if index.state == coreindex.UNAVAILABLE:
+        collector.add("EXT-CORE-INDEX-UNAVAILABLE", None, f"{index.reason}。{INDEX_REQUIRED}")
+        return _outcome(collector, "error", check_only, None)
+    if index.state == coreindex.FAILED:
+        collector.add("EXT-CORE-INDEX-FAILED", None, f"{index.reason}。Core の index --all-workspaces が通過状態でない")
+        return _outcome(collector, "failed", check_only, None)
+
+    # 4. 各ワークスペースの章立てマニフェストの読込み・検査（全ワークスペースを検査してから判定）
+    docs_by_ws: dict[str, list[coreindex.IndexDocument]] = {ws.id: [] for ws in index.workspaces}
+    for doc in index.documents:
+        docs_by_ws[doc.workspace_id].append(doc)
+    superseded_keys = superseded_qualified_ids(schemas.doc_active_book_statuses, index.documents)
+
+    configs_by_ws: dict[str, DocConfig] = {}
+    for ws in index.workspaces:
+        ws_root = multi_root if ws.path == "." else multi_root.joinpath(*ws.path.split("/"))
+        config_diag_path = schemas.doc_config_path if ws.path == "." else f"{ws.path}/{schemas.doc_config_path}"
+        ws_config, config_diags = load_doc_config(ws_root, schemas, config_diag_path=config_diag_path)
+        collector.extend(config_diags)
+        configs_by_ws[ws.id] = ws_config
+        if ws_config.present and ws_config.usable:
+            ws_superseded = {doc_id for w_id, doc_id in superseded_keys if w_id == ws.id}
+            validate_doc_config_refs(
+                ws_root,
+                schemas,
+                ws_config,
+                docs_by_ws[ws.id],
+                collector,
+                config_diag_path=config_diag_path,
+                superseded_override=ws_superseded,
+            )
+    if collector.has_severity("error"):
+        return _outcome(collector, "failed", check_only, None)
+
+    root_ws = index.workspaces[0]
+    root_config = configs_by_ws[root_ws.id]
+    output_dir = root_config.output_dir
+
+    # 5. 各ワークスペースの拡張文書・用語集の読込みと入力変更検出
+    ws_inputs: list[WorkspaceDocInput] = []
+    input_changed = False
+    total_items = 0
+    for ws in index.workspaces:
+        ws_root = multi_root if ws.path == "." else multi_root.joinpath(*ws.path.split("/"))
+        ws_docs = docs_by_ws[ws.id]
+        core_entries: list[tuple[coreindex.IndexDocument, Body, dict[str, Any]]] = []
+        for index_doc in ws_docs:
+            diag_path = index_doc.path if ws.path == "." else f"{ws.path}/{index_doc.path}"
+            loaded = _read_core_document(schemas, ws_root, index_doc, collector, diag_path=diag_path)
+            if loaded is None:
+                input_changed = True
+            else:
+                core_entries.append((index_doc, loaded[0], loaded[1]))
+        notes_scan = scan_notes(ws_root, schemas)
+        usable_notes = [note for note in notes_scan.notes if note.usable and note.document is not None]
+        plans_scan = scan_plans(ws_root, schemas)
+        usable_plans = [plan for plan in plans_scan.documents if plan.usable and plan.readable]
+        glossary_scan = scan_glossary(ws_root, schemas)
+        usable_glossary = list(glossary_scan.files)
+        total_items += len(ws_docs) + len(usable_notes) + len(usable_plans) + len(usable_glossary)
+        ws_inputs.append(
+            WorkspaceDocInput(
+                workspace_id=ws.id,
+                workspace_path=ws.path,
+                config=configs_by_ws[ws.id],
+                core_entries=core_entries,
+                notes=usable_notes,
+                plans=usable_plans,
+                glossary_files=usable_glossary,
+            )
+        )
+    if input_changed:
+        return _outcome(collector, "failed", check_only, output_dir)
+
+    if total_items == 0 and _manifest_exists(multi_root, output_dir, schemas.doc_manifest_file_name):
+        collector.add(
+            "DOC-BUILD-EMPTY",
+            f"{output_dir}/{schemas.doc_manifest_file_name}",
+            "全ワークスペースの対象文書・用語集がいずれも 0 件であり既存の管理マニフェストが存在するため、全削除を防ぐため停止する",
+        )
+        return _outcome(collector, "failed", check_only, output_dir)
+
+    # 6. 複合 Doc IR 構築と GFM 生成（メモリ上）
+    multi_ir = build_multi_doc_ir(schemas, output_dir, root_config, ws_inputs)
+    generated = render_multi_all(multi_ir)
+
+    # 7. 既存管理マニフェスト読込みより前に、ルート outputDir とメンバー path の重なりを検査
+    for ws in index.workspaces[1:]:
+        if _paths_overlap_nfc(output_dir, ws.path):
+            collector.add(
+                "DOC-BUILD-CONFLICT",
+                output_dir,
+                f"出力先 {output_dir} がメンバーワークスペース {ws.id}（{ws.path}）と重なっている",
+            )
+            return _outcome(collector, "failed", check_only, output_dir)
+
+    # 7後半〜8. 安全共存検査・差分判定・出力または鮮度検査
+    return _apply_or_check_output(multi_root, output_dir, generated, check_only, schemas, collector)
+
+
+def run_doc_build(
+    start: Path,
+    check_only: bool,
+    schemas: Schemas,
+    environment: Mapping[str, str],
+) -> DocBuildOutcome:
+    """`bitz-sdd doc build` / `--check` を実行する（13_doc_build §1.2・§7.1〜§7.2）。"""
+    collector = Collector(schemas)
+
+    # 1. ワークスペース決定（単一・複合・入れ子・除外範囲）
+    workspace = resolve_doc_workspace(start, schemas, collector)
+    if workspace is None:
+        return _outcome(collector, "error", check_only, None)
+    if workspace.is_multi:
+        return _run_multi_doc_build(workspace.root, check_only, schemas, environment, collector)
+    return _run_single_doc_build(workspace.root, check_only, schemas, environment, collector)
 
 
 def doc_build_text(result: dict[str, Any]) -> str:

@@ -1,4 +1,4 @@
-# bitz-sdd 0.14.0
+# bitz-sdd 0.15.0
 
 BitzSkills 2系の仕様計画・進捗管理・実装・収束を支援する日本語スキルの試作版。1系とは別の実装である。
 計画の入口は `skills/sdd-plan/SKILL.md`、実装の入口は `skills/sdd-implement/SKILL.md`、
@@ -59,7 +59,8 @@ Core実行体は別途導入する。スキルの正本はリポジトリのSDD�
 `record verify` は、書いた記録にワークスペースのルートか `HOME` の絶対パスが入っていれば、`EXT-RECORD-LOCAL-PATH`（warning）で知らせる。
 0.13.0で、用語集 spec（`.spec/glossary/*.yaml`）と `lint` の用語集検査（構文・一意性・定義元の照合・関連用語・禁止語の検出。規範は [`spec/12_glossary.md`](spec/12_glossary.md)）を加えた。
 0.14.0で、単一ワークスペースの仕様文書から GFM ドキュメントを安全・決定論的に生成し鮮度を検査する `doc build` / `--check` と、章立てマニフェスト（`.spec/extensions/bitz-doc.yaml`）の `lint` 検査（規範は [`spec/13_doc_build.md`](spec/13_doc_build.md)）を加えた。
-CLIはCoreの公開のCLIとJSONの結果だけを使い（`bitz doctor`、`bitz check --full`と、`record verify`での`bitz verify`、`links`・`graph`・用語集検査・`doc build`・章立てマニフェスト検査での `bitz index`）、Coreの内部APIに依存しない。
+0.15.0で、`doc build` / `--check` の複合ワークスペース対応（ルートと全メンバーの `<workspace-id>/` 出力、全体表紙、横断リンク・逆引き・テスト対応、用語集のワークスペース単位完全独立、`exclude` 配下の入れ子複合ワークスペースと独立単一ワークスペース。規範は [`spec/13_doc_build.md`](spec/13_doc_build.md) §7）を加えた。
+CLIはCoreの公開のCLIとJSONの結果だけを使い（`bitz doctor`、`bitz check --full`・`bitz check --all-workspaces` と、`record verify`での`bitz verify`、`links`・`graph`・用語集検査・`doc build`・章立てマニフェスト検査での `bitz index`・`bitz index --all-workspaces`）、Coreの内部APIに依存しない。
 Coreの仕様文書を書き換えず、Coreの結果を変えない。
 
 ```text
@@ -92,7 +93,7 @@ bitz-sdd doc build [--workspace <パス>] [--check] [--format json|text]
 - 拡張の版はCoreと別に管理し、タグは `bitz-sdd-v<版>` とする。ライセンスはMIT（`LICENSE`）。
 - 試験: 単体試験は `uv run --project plugins/bitz-sdd python -m unittest discover -s tests/bitz-sdd -p 'test_*.py'`、
   受入れの fixture は `uv run fixtures/bitz-sdd/run_fixtures.py --jobs 6`（形の監査は同じく `validate_fixtures.py`、道具の試験は `uv run fixtures/run_fixture_tests.py --target bitz-sdd`）。
-- 0.4.0〜0.14.0はCLIを足すか改めた版である。4つのスキルの本文の版は、各 `SKILL.md` の `metadata.version` で管理する。`evals/skills/sdd/batches/` の測定条件は0.3.0で測った記録で、
+- 0.4.0〜0.15.0はCLIを足すか改めた版である。4つのスキルの本文の版は、各 `SKILL.md` の `metadata.version` で管理する。`evals/skills/sdd/batches/` の測定条件は0.3.0で測った記録で、
   候補の版がplugin.jsonと一致しないので、0.4.0以降の下では起動しない（`evals/skills/sdd/batch.py`）。スキルを測り直すときは、新しい測定条件を今の版で作る。
 
 ### 導入とスキルからの使い方
