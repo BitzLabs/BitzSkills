@@ -1,7 +1,7 @@
 ---
 id: TASK-013
 title: "実地の利用で見たことを記録する"
-status: open
+status: done
 relations: {"requires": ["TASK-012"]}
 changes: ["docs/04.提案資料/48_スキルのこのリポジトリへの反映.md", "docs/04.提案資料/40_SDDの拡張の開発計画と進捗.md"]
 x-plan: PLAN-003

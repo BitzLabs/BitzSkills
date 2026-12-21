@@ -1,7 +1,7 @@
 ---
 id: PLAN-003
 title: "スキルをこのリポジトリの作業に反映し、実地で試す"
-status: active
+status: done
 phases:
   - id: P1
     title: "方針"
@@ -52,6 +52,21 @@ phases:
       - manual: 作業を中断し、別の担当かセッションが JOURNAL から再開した
       - manual: bitz-sdd 0.12.0 の改良と、提案40の発見1・4の運用を、この PLAN の外の PLAN で使った
       - manual: AGENTS.md の手順との競合と、範囲の外での発火の有無を記録した
+    passed:
+      commit: "a85c3bf70f91d7fcb14bab97689aec35cd6205ff"
+      at: "2026-12-21"
+      by: "hide"
+      manual:
+        - condition: "sdd-track をスキルを通して使い、照会だけの依頼で変更も試験の起動もしないことを確かめた"
+          result: "hide として1〜5を承認します"
+        - condition: "作業を中断し、別の担当かセッションが JOURNAL から再開した"
+          result: "hide として1〜5を承認します"
+        - condition: "bitz-sdd 0.12.0 の改良と、提案40の発見1・4の運用を、この PLAN の外の PLAN で使った"
+          result: "hide として1〜5を承認します"
+        - condition: "AGENTS.md の手順との競合と、範囲の外での発火の有無を記録した"
+          result: "hide として1〜5を承認します"
+      notes:
+        - "検査の変更（.github/workflows/ci.yml、.spec/bitz.yaml、.spec/requirements/REQ-001-earsai-parser.md、ほか 14 件）: hide として1〜5を承認します"
 ---
 
 # PLAN-003 スキルをこのリポジトリの作業に反映し、実地で試す
