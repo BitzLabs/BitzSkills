@@ -108,6 +108,9 @@ evals/skills/        # スキルの評価の実行器、ケース、契約、結
 | bitz-sdd の unit の層の単体試験 | `uv run --project plugins/bitz-sdd python tests/tools/unit_runner.py tests/unit/bitz-sdd/test_*.py`（UnitRunner） |
 | UnitRunner と配線の試験 | `uv run --project plugins/bitz-core --with ruff==0.17.8 --with coverage==7.18.0 python tests/bitz-core/run_test_files.py tests/tools/test_*.py`（子のプロセスを起動するので UnitRunner では実行しない。ArchCheck の試験が ruff と coverage を使う） |
 | arch の検査 | `uv run --project plugins/bitz-core --with ruff==0.17.8 python tests/tools/arch_check.py --base <基準版> --config tests/tools/arch-config.json`（ArchCheck。REQ-008。`--base`は必須で既定の値を持たない。違反が0件なら終了コード0、1件以上なら1、異常なら2） |
+| 分岐カバレッジのデータの採取（Core） | `mkdir -p .venv/coverage && uv run --project plugins/bitz-core --with coverage==7.18.0 python -m coverage run --branch --source=plugins/bitz-core/src/bitz --data-file=.venv/coverage/unit.coverage tests/tools/unit_runner.py tests/unit/bitz-core/test_*.py`（unit の層の試験を、分岐を記録する coverage の下で UnitRunner で実行する。データは前の内容を消して作り直す） |
+| 分岐カバレッジのデータの採取（bitz-sdd） | `uv run --project plugins/bitz-sdd --with coverage==7.18.0 python -m coverage run --branch --append --source=plugins/bitz-sdd/src/bitz_sdd --data-file=.venv/coverage/unit.coverage tests/tools/unit_runner.py tests/unit/bitz-sdd/test_*.py`（Core の行の後に実行し、同じデータに加える。設定は`bitz_sdd`の純粋核も列挙しているので、加えないと`bitz_sdd`の変えた行で終了コード2になる） |
+| 分岐カバレッジの検査 | `uv run --project plugins/bitz-core --with coverage==7.18.0 python tests/tools/branch_coverage_check.py --base <基準版> --config tests/tools/arch-config.json --data <データのファイル> [--threshold <0〜100>]`（BranchCoverageCheck。REQ-008。`--base`は必須で既定の値を持たない。データは上の2行で採った`.venv/coverage/unit.coverage`。割合を丸める前の値が閾値を下回れば終了コード1、閾値がないか閾値以上か、変えた行に分岐がなければ0、異常なら2。作業ツリーと違うソースで採った古いデータは検出しないので、ソースか試験を変えたら、検査の前に上の2行でデータを採り直す） |
 | bitz-sdd の fixture の監査 | `uv run fixtures/bitz-sdd/validate_fixtures.py` |
 | bitz-sdd の fixture の実行 | `uv run fixtures/bitz-sdd/run_fixtures.py --jobs 6`（`--hash-seed <値>` で種を変えて確かめる） |
 | quality の fixture の静的監査 | `uv run fixtures/quality/validate_fixtures.py` |
@@ -246,7 +249,7 @@ PLAN-003 の P2 では、WSL 上の Claude Code、Codex、Antigravity のすべ�
 
 - 手動・エージェント（Codex / Antigravity 等）で作る worktree の置き場は、リポジトリ内の `.worktrees/<短い作業名>/` とする（`.gitignore` で Git 管理外とする）
 - Claude Code の組み込み機能で作られる `.claude/worktrees/` はそのまま許容する
-- `.venv/` には worktree を置かない（`.venv/` は Python 環境と使い捨て検証 `.venv/probe-<名前>/` のみに使う）
+- `.venv/` には worktree を置かない（`.venv/` は Python 環境、使い捨て検証 `.venv/probe-<名前>/`、分岐カバレッジのデータ `.venv/coverage/` のみに使う）
 - リポジトリの外には作らない（ガードレールに従う）
 
 ### 作成

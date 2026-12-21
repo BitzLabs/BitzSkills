@@ -8,6 +8,7 @@ REQ-008 の「本REQで使う語」の次の語を、標準ライブラリだけ
 - 基準版: `resolve_base`（既定の値を持たない）
 - 変えた行: `changed_lines`
 - 関数の範囲: `function_ranges`
+- 変えた行の分岐の論理行: `logical_lines`、`logical_line_of`
 - import と import の辺: `collect_imports`、`import_edges`
 - 循環: `strongly_connected_components`、`cycles`
 
@@ -18,12 +19,15 @@ Git は子のプロセスとして固定の引数で起動し、シェルを介�
 from __future__ import annotations
 
 import ast
+import bisect
 from dataclasses import dataclass, field
+import io
 import json
 import os
 from pathlib import Path, PurePosixPath
 import re
 import subprocess
+import tokenize
 
 CONFIG_SCHEMA_VERSION = "1.0"
 PACKAGE_KEYS = {"name", "path", "pureCore", "cycleExceptions"}
@@ -448,6 +452,170 @@ def function_ranges(tree: ast.Module) -> list[FunctionRange]:
 
     visit(tree, "")
     return result
+
+
+# ---------------------------------------------------------------- 論理行（変えた行の分岐）
+
+
+@dataclass(frozen=True)
+class LogicalLine:
+    """論理行。`start` から `end` までの行（両端を含む）。`header` は複合文の節のヘッダーか。"""
+
+    start: int
+    end: int
+    header: bool
+
+    def lines(self) -> set[int]:
+        return set(range(self.start, self.end + 1))
+
+
+_SKIPPED_TOKENS = {tokenize.ENCODING, tokenize.NL, tokenize.NEWLINE, tokenize.COMMENT, tokenize.INDENT,
+                   tokenize.DEDENT, tokenize.ENDMARKER}
+_OPENING, _CLOSING = set("([{"), set(")]}")
+_HEADER_KEYWORDS = {
+    ast.If: ("if", "elif"), ast.For: ("for",), ast.AsyncFor: ("async",), ast.While: ("while",),
+    ast.With: ("with",), ast.AsyncWith: ("async",), ast.Try: ("try",), ast.TryStar: ("try",),
+    ast.Match: ("match",), ast.FunctionDef: ("def",), ast.AsyncFunctionDef: ("async",),
+    ast.ClassDef: ("class",), ast.ExceptHandler: ("except",),
+}
+
+
+class _Tokens:
+    """構文解析できたソースの字句（改行、注釈、字下げの字句を除く）。"""
+
+    def __init__(self, path: str, source: bytes):
+        try:
+            self.tokens = [t for t in tokenize.tokenize(io.BytesIO(source).readline) if t.type not in _SKIPPED_TOKENS]
+        except (tokenize.TokenError, SyntaxError, UnicodeDecodeError) as error:
+            raise SourceError(path, f"字句に分けられません: {error}") from None
+        self.path = path
+        self.first_on_line: dict[int, int] = {}
+        for index, token in enumerate(self.tokens):
+            self.first_on_line.setdefault(token.start[0], index)
+        self.start_lines = [token.start[0] for token in self.tokens]
+
+    def keyword_at_line(self, line: int, keywords: tuple[str, ...]) -> int:
+        """`line` の行の最初の字句（節の始まりの予約語）の位置。"""
+        index = self.first_on_line.get(line)
+        if index is None or self.tokens[index].string not in keywords:
+            raise SourceError(self.path, f"{line} 行に {'/'.join(keywords)} の節の始まりがありません")
+        return index
+
+    def keyword_after_line(self, line: int, keyword: str) -> int:
+        """`line` の行より後の最初の字句（`else`、`finally`、`case`）の位置。"""
+        index = bisect.bisect_right(self.start_lines, line)
+        if index < len(self.tokens):
+            token = self.tokens[index]
+            if token.type == tokenize.NAME and token.string == keyword:
+                return index
+        raise SourceError(self.path, f"{line} 行の後に {keyword} の節の始まりがありません")
+
+    def header_end(self, start: int) -> int:
+        """`start` の字句から始まるヘッダーを終える `:`（括弧と lambda の中のものを除く）の行。"""
+        depth = 0
+        lambdas: list[int] = []
+        for token in self.tokens[start:]:
+            if token.type == tokenize.NAME and token.string == "lambda":
+                lambdas.append(depth)
+            elif token.type == tokenize.OP:
+                if token.string in _OPENING:
+                    depth += 1
+                elif token.string in _CLOSING:
+                    depth -= 1
+                elif token.string == ":":
+                    if lambdas and lambdas[-1] == depth:
+                        lambdas.pop()
+                    elif depth == 0:
+                        return token.start[0]
+        raise SourceError(self.path, f"{self.tokens[start].start[0]} 行のヘッダーの終わりがありません")
+
+
+def logical_lines(path: str, tree: ast.Module, source: bytes) -> list[LogicalLine]:
+    """REQ-008 の「変えた行の分岐」の論理行をすべて求める。
+
+    単純な文はその文のすべての行。複合文は、節（`if`、`elif`、`else`、`for`、`while`、`try`、`except`、
+    `finally`、`with`、`match`、`case`、`def`、`class` など）ごとのヘッダーの行（節の始まりの字句から、
+    ヘッダーを終える `:` の行まで）で、本体の行とほかの節のヘッダーの行は含めない。
+    デコレーターは、それぞれ単純な文と同じく、その式のすべての行とする。
+    """
+    tokens = _Tokens(path, source)
+    result: list[LogicalLine] = []
+
+    def header_at(line: int, keywords: tuple[str, ...]) -> int:
+        index = tokens.keyword_at_line(line, keywords)
+        end = tokens.header_end(index)
+        result.append(LogicalLine(line, end, True))
+        return end
+
+    def header_after(line: int, keyword: str) -> int:
+        index = tokens.keyword_after_line(line, keyword)
+        start = tokens.tokens[index].start[0]
+        end = tokens.header_end(index)
+        result.append(LogicalLine(start, end, True))
+        return end
+
+    def is_elif(node: ast.If) -> bool:
+        index = tokens.first_on_line.get(node.lineno)
+        return index is not None and tokens.tokens[index].string == "elif"
+
+    def visit_body(statements: list[ast.stmt]) -> None:
+        for statement in statements:
+            visit(statement)
+
+    def visit(node: ast.stmt) -> None:
+        keywords = _HEADER_KEYWORDS.get(type(node))
+        if keywords is None:
+            result.append(LogicalLine(node.lineno, node.end_lineno or node.lineno, False))
+            return
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            for decorator in node.decorator_list:
+                result.append(LogicalLine(decorator.lineno, decorator.end_lineno or decorator.lineno, False))
+        end = header_at(node.lineno, keywords)
+        if isinstance(node, ast.Match):
+            previous = end
+            for case in node.cases:
+                header_after(previous, "case")
+                visit_body(case.body)
+                previous = case.body[-1].end_lineno or previous
+            return
+        visit_body(node.body)
+        last = node.body[-1].end_lineno
+        if isinstance(node, (ast.Try, ast.TryStar)):
+            for handler in node.handlers:
+                header_at(handler.lineno, ("except",))
+                visit_body(handler.body)
+                last = handler.body[-1].end_lineno
+        orelse = getattr(node, "orelse", [])
+        if orelse:
+            if isinstance(node, ast.If) and len(orelse) == 1 and isinstance(orelse[0], ast.If) and is_elif(orelse[0]):
+                visit(orelse[0])
+            else:
+                header_after(last, "else")
+                visit_body(orelse)
+            last = orelse[-1].end_lineno
+        if isinstance(node, (ast.Try, ast.TryStar)) and node.finalbody:
+            header_after(last, "finally")
+            visit_body(node.finalbody)
+
+    visit_body(tree.body)
+    return sorted(result, key=lambda item: (item.start, item.end, item.header))
+
+
+def logical_line_of(lines: list[LogicalLine], lineno: int) -> set[int]:
+    """分岐の起点の行 `lineno` が属する論理行。
+
+    coverage は複数の行にわたる文の行を最初の行に直すので、起点の行は節のヘッダーの最初の行になる。
+    ヘッダーに属さない行（ふつうは起こらない）は、その行を含む単純な文の行を合わせたものとし、
+    どの文にも属さなければその行だけとする。
+    """
+    for line in lines:
+        if line.header and line.start <= lineno <= line.end:
+            return line.lines()
+    simple = set()
+    for line in lines:
+        if not line.header and line.start <= lineno <= line.end:
+            simple |= line.lines()
+    return simple or {lineno}
 
 
 # ---------------------------------------------------------------- import と import の辺

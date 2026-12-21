@@ -510,6 +510,95 @@ class ImportTests(unittest.TestCase):
         })
 
 
+class LogicalLineTests(unittest.TestCase):
+    """変えた行の分岐の論理行: 単純な文はそのすべての行、複合文は節ごとのヘッダーの行（本体とほかの節を含めない）。"""
+
+    SOURCE = """\
+        import os
+
+
+        @decorator(
+            1)
+        async def f(a, b=lambda: 0) -> dict[str,
+                                            int]:
+            x = {"k": 1,
+                 "v": 2}
+            if a: return 1
+            elif (b and
+                  a):
+                pass
+            else:
+                pass
+            for i in a:
+                pass
+            else:
+                pass
+            while lambda: a:
+                break
+            try:
+                pass
+            except (ValueError,
+                    TypeError) as error:
+                pass
+            else:
+                pass
+            finally:
+                pass
+            async with a as c, b:
+                pass
+            match a:
+                case {"k": 1}:
+                    pass
+                case [p,
+                      q] if p:
+                    pass
+            class C:
+                y: int = 1
+        """
+
+    @staticmethod
+    def logical(source: str) -> list[cl.LogicalLine]:
+        data = textwrap.dedent(source).encode("utf-8")
+        return cl.logical_lines("m.py", ast.parse(data), data)
+
+    def test_clauses_and_statements(self):
+        expected = [
+            (1, 1, False), (4, 5, False), (6, 7, True), (8, 9, False), (10, 10, False), (10, 10, True),
+            (11, 12, True), (13, 13, False), (14, 14, True), (15, 15, False), (16, 16, True), (17, 17, False),
+            (18, 18, True), (19, 19, False), (20, 20, True), (21, 21, False), (22, 22, True), (23, 23, False),
+            (24, 25, True), (26, 26, False), (27, 27, True), (28, 28, False), (29, 29, True), (30, 30, False),
+            (31, 31, True), (32, 32, False), (33, 33, True), (34, 34, True), (35, 35, False), (36, 37, True),
+            (38, 38, False), (39, 39, True), (40, 40, False),
+        ]
+        self.assertEqual([(x.start, x.end, x.header) for x in self.logical(self.SOURCE)], expected)
+
+    def test_else_if_is_not_elif_and_try_finally(self):
+        source = """\
+            if a:
+                pass
+            else:
+                if b:
+                    pass
+            try:
+                pass
+            finally:
+                pass
+            """
+        expected = [(1, 1, True), (2, 2, False), (3, 3, True), (4, 4, True), (5, 5, False), (6, 6, True),
+                    (7, 7, False), (8, 8, True), (9, 9, False)]
+        self.assertEqual([(x.start, x.end, x.header) for x in self.logical(source)], expected)
+
+    def test_logical_line_of(self):
+        lines = self.logical(self.SOURCE)
+        self.assertEqual(cl.logical_line_of(lines, 11), {11, 12})
+        self.assertEqual(cl.logical_line_of(lines, 12), {11, 12})
+        self.assertEqual(cl.logical_line_of(lines, 10), {10})  # 同じ行の本体でなく、ヘッダー
+        self.assertEqual(cl.logical_line_of(lines, 36), {36, 37})
+        self.assertEqual(cl.logical_line_of(lines, 6), {6, 7})  # デコレーターの行を含めない
+        self.assertEqual(cl.logical_line_of(lines, 8), {8, 9})  # ヘッダーでない行は単純な文
+        self.assertEqual(cl.logical_line_of(lines, 2), {2})  # どの文にも属さない行
+
+
 class CycleTests(unittest.TestCase):
     """循環: 2つ以上のモジュールからなる強連結成分。1つの循環を1件と数える。"""
 
