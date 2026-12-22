@@ -1,0 +1,99 @@
+{
+  "operation": "verify",
+  "status": "passed",
+  "exitCode": 0,
+  "source": "stdout",
+  "sha256": "f3e34dcb651c0f897d2afe0db93cba22fbb33a79bdf35c863ee6d1b950b48766",
+  "subjectCommit": "c5a5b56800c20b7ac7637c587b79321b9fc7cd3f",
+  "role": "current_gate",
+  "roleReason": "bitz-sdd record verify が subjectCommit の作業ツリーで実行した結果",
+  "argv": [
+    "bitz",
+    "verify",
+    "TASK-030",
+    "--format",
+    "json"
+  ],
+  "cwd": ".",
+  "rawResult": {
+    "schemaVersion": "1.0",
+    "operation": "verify",
+    "status": "passed",
+    "scope": "selected",
+    "workspace": {
+      "id": "root",
+      "path": "."
+    },
+    "targetResults": [
+      {
+        "target": "TASK-030",
+        "status": "passed",
+        "contextDigest": "sha256:80c1e92f72be8ceca4e909b4183dc484d0aa11bdaf6e38c36d9ee8d8c3911e86",
+        "statements": [
+          "REQ-008:AC-13",
+          "REQ-008:AC-14",
+          "REQ-008:AC-15",
+          "REQ-008:AC-16",
+          "REQ-008:AC-17",
+          "REQ-008:AC-18",
+          "REQ-008:AC-19",
+          "REQ-008:AC-20"
+        ],
+        "bindingRefs": [
+          "root::tools-arch"
+        ],
+        "diagnostics": []
+      }
+    ],
+    "revision": {
+      "commit": "c5a5b56800c20b7ac7637c587b79321b9fc7cd3f",
+      "dirty": false
+    },
+    "commands": [
+      {
+        "bindingId": "root::tools-arch",
+        "workspaceId": "root",
+        "name": "tools-arch",
+        "status": "passed",
+        "termination": "exit",
+        "cwd": ".",
+        "argv": [
+          "uv",
+          "run",
+          "--project",
+          "plugins/bitz-core",
+          "--with",
+          "ruff==0.17.8",
+          "--with",
+          "coverage==7.18.0",
+          "python",
+          "tests/bitz-core/run_test_files.py",
+          "tests/tools/test_branch_coverage_check.py"
+        ],
+        "tests": [
+          "tests/tools/test_branch_coverage_check.py"
+        ],
+        "covers": [
+          "REQ-008:AC-13",
+          "REQ-008:AC-14",
+          "REQ-008:AC-15",
+          "REQ-008:AC-16",
+          "REQ-008:AC-17",
+          "REQ-008:AC-18",
+          "REQ-008:AC-19",
+          "REQ-008:AC-20"
+        ],
+        "exitCode": 0,
+        "timeoutSeconds": 300,
+        "stdoutExcerpt": "",
+        "stderrExcerpt": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n...................................\n----------------------------------------------------------------------\nRan 35 tests in 6.014s\n\nOK\n",
+        "stdoutTruncated": false,
+        "stderrTruncated": false,
+        "durationMs": 6182
+      }
+    ],
+    "durationMs": 6414,
+    "diagnostics": []
+  },
+  "stderr": ""
+}
