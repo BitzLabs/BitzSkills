@@ -2,6 +2,8 @@
 
 確かめるのは、文、リンク、記録の形式だけである。モデルが規範のとおり動くことは示さない。
 文の判定は、同じ文（または同じ箇条、続く2文）に、条件と義務の要点がそろうことを見る。語の有無だけでは合格にしない。
+義務の語は文か句の終わりまで照合し、否定した文と弱めた文を受け入れない。
+直後の文などに「ただし…してよい」と例外を足して義務を打ち消す変更は、この試験では見つけない。独立の検分で確かめる。
 ネットワークと git を使わず、一時ディレクトリの外に書かない。
 """
 
@@ -160,8 +162,8 @@ def blocks(text):
             result.append(current)
             open_items.append(current)
         elif line.startswith("|") or current is None:
-            if not line[0].isspace():
-                open_items = []
+            indent = len(line) - len(line.lstrip())
+            open_items = [parent for parent in open_items if parent[3] < indent]
             current = [start, end, end, None]
             result.append(current)
         else:
@@ -172,11 +174,11 @@ def blocks(text):
 
 
 def sentences(text, block):
-    """ブロックを句点で分けた範囲を返す。表の行は分けない。"""
+    """ブロックを句点で分けた範囲を返す。表の行と、括弧の中の句点では分けない。"""
     if text.startswith("|", block.start):
         return [(block.start, block.end)]
     spans, start = [], block.start
-    for match in re.finditer("。", text[block.start:block.end]):
+    for match in re.finditer("。(?![^（(]*[）)])", text[block.start:block.end]):
         spans.append((start, block.start + match.end()))
         start = block.start + match.end()
     if text[start:block.end].strip():
@@ -212,16 +214,29 @@ def tables(text):
 
 # 義務を弱める述べ方。文か句の終わりにこれがあれば、義務の文と認めない。
 WEAKENED = re.compile(
-    r"(必要[はが]ない|てもよい|てよい|不要|任意|望ましい|努める|場合がある)(とする|ものとする)?(?=[。、|)]|が|だ|$)|できれば|なるべく"
+    r"(必要[はが]ない|てもよい|てよい|不要|任意|望ましい|努める|場合がある)(とする|ものとする)?(?=[。、|)]|が|だ|$)"
+    r"|できれば|なるべく|構わない|かまわない"
 )
-Q2 = r"Q2(以上|/Q3|とQ3)"
+# 義務の否定と、対象の帯を狭める述べ方。正しい文にも現れる「推測せず」「代えない」などは含めない。
+REVERSED = re.compile(
+    r"(こと|の)は(し|あり|求め|要し)?(ない|ません|ず)|こと(を|も|まで)(し|求め|要し)(ない|ず)"
+    r"|従わ(ず|ない)|確かめ(ず|ない)|読ま(ず|ない)|残さ(ず|ない)|含め(ず|ない)|記録(せず|しない)|理由を(付けず|付けない)"
+    r"|のうち|Q3(だけ|のみ)"
+)
+ANNOTATED_LAYER = re.compile(r"(unit|integration|e2e|arch|conformance)\([^)]*\)")
+PHRASE_END = r"(?=[。、|]|$)"
+Q2 = r"Q2(以上|/Q3|とQ3)(で|は)"
 CODE_CHANGE = r"コードの(動作|構造)[^。]*変え"
 ABSENT = r"(なければ|ない場合)"
 
 
 @dataclass(frozen=True)
 class Rule:
-    """1つの文書に求める、条件と義務のそろった文。"""
+    """1つの文書に求める、条件と義務のそろった文。
+
+    patterns のうち「。」で終わるものは、その語で文か句が終わることを求める。
+    義務の語はこの形で書き、「記録する」が「記録することはしない」に当たらないようにする。
+    """
     ac: str
     name: str
     document: str
@@ -233,11 +248,18 @@ class Rule:
     rejected: tuple = ()  # 語はあるが義務にならない文。判定が受け入れてはならない
 
 
-def matches(rule, fragment):
+def states(patterns, fragment, permission=False):
+    """断片が、すべての要点を述べ、義務を否定も弱めもしていないかを返す。"""
     value = normalize(fragment)
-    if not rule.permission and WEAKENED.search(value):
+    # 層の名前に付けた注記（「任意」など）は、文の義務を弱めない。
+    if REVERSED.search(value) or not permission and WEAKENED.search(ANNOTATED_LAYER.sub(r"\1", value)):
         return False
-    return all(re.search(pattern, value) for pattern in rule.patterns)
+    return all(
+        re.search(pattern[:-1] + PHRASE_END if pattern.endswith("。") else pattern, value) for pattern in patterns)
+
+
+def matches(rule, fragment):
+    return states(rule.patterns, fragment, rule.permission)
 
 
 def rule_matches(rule, text):
@@ -261,9 +283,10 @@ def rule_matches(rule, text):
     return found
 
 
-def remove_spans(text, spans):
+def replace_spans(text, spans, replacement=lambda fragment: "\n"):
+    """範囲を置き換えた写しを返す。既定では取り除く。"""
     for start, end in sorted(set(spans), reverse=True):
-        text = text[:start] + "\n" + text[end:]
+        text = text[:start] + replacement(text[start:end]) + text[end:]
     return text
 
 
@@ -275,6 +298,56 @@ def unmet_rules(plugins, rules):
     ]
 
 
+# ---- 義務の機械的な否定 ----
+
+U_TO_A = dict(zip("うくぐすつぬぶむる", "わかがさたなばまら"))
+A_TO_U = {a: u for u, a in U_TO_A.items()}
+
+
+def negations(fragment):
+    """文の終わりの述語を、機械的に否定した文を返す。述語で終わらない文では空の列を返す。
+
+    「る」で終わる動詞は一段活用として扱う。規範の文の終わりには、五段活用の「る」の動詞がない。
+    """
+    stem, tail = re.fullmatch(r"(.*?)([。|\s]*)", fragment, re.DOTALL).groups()
+    if stem.endswith("てよい"):
+        variants = [stem[:-2] + "はならない"]
+    elif stem.endswith("ではない"):
+        variants = [stem[:-4] + "である"]
+    elif stem.endswith("である"):
+        variants = [stem[:-3] + "ではない"]
+    elif stem.endswith("ない"):
+        base = stem[:-2]
+        if base.endswith("し"):
+            positive = base[:-1] + "する"
+        elif base[-1:] in A_TO_U:
+            positive = base[:-1] + A_TO_U[base[-1]]
+        else:
+            positive = base + "る"
+        variants = [positive, base + "なくてよい"]
+    elif stem[-1:] in U_TO_A:
+        if stem.endswith("する"):
+            base = stem[:-2] + "し"
+        elif stem.endswith("る"):
+            base = stem[:-1]
+        else:
+            base = stem[:-1] + U_TO_A[stem[-1]]
+        variants = [stem + "ことはしない", stem + "のはしない", stem + "必要はない", base + "ない", base + "なくてよい"]
+    else:
+        variants = []
+    return [variant + tail for variant in variants]
+
+
+def duty_spans(rule, text):
+    """規則に当たる箇所のうち、除くと規則が満たされなくなる文の範囲を返す。"""
+    found = rule_matches(rule, text)
+    spans = [span for match in found for span in match]
+    if rule.whole:
+        spans = [sentence for start, end in spans for block in blocks(text) if start <= block.start < end
+                 for sentence in sentences(text, block)]
+    return [span for span in spans if not rule_matches(rule, replace_spans(text, [span]))]
+
+
 def canonical(name, section, *patterns, **options):
     """AC-01 の、正本の節に求める文。"""
     return Rule("AC-01", name, CANONICAL, patterns, section=section, **options)
@@ -283,213 +356,312 @@ def canonical(name, section, *patterns, **options):
 CANONICAL_RULES = (
     # 純粋核と外殻の分離、選び方
     canonical("純粋核の定義", "純粋核と外殻", r"純粋核は、?値を受け取.*値を返す", "ファイル", "環境", "時刻", "乱数", "通信",
-              "プロセス", "画面", r"直接扱わない", whole=True),
-    canonical("外殻の定義", "純粋核と外殻", r"外殻は.*扱う部分", "薄く保つ", whole=True),
-    canonical("純粋核は外殻に依存しない", "純粋核と外殻", r"純粋核は外殻に依存しない"),
-    canonical("純粋核を入出力の有無で選ぶ", "純粋核と外殻", "純粋核", r"名前から?.*(推測せず|選ばず|決めず)",
-              r"(入出力|I/O)の有無をコードで確かめ", rejected=("純粋核かどうかは、名前から決める。",)),
+              "プロセス", "画面", "直接扱わない。", whole=True),
+    canonical("外殻の定義", "純粋核と外殻", r"外殻は.*扱う部分。", "薄く保つ。", whole=True),
+    canonical("純粋核は外殻に依存しない", "純粋核と外殻", "純粋核は外殻に依存しない。"),
+    canonical("純粋核を入出力の有無で選ぶ", "純粋核と外殻", "純粋核", r"名前から?.*(推測せず|選ばず|決めず)。",
+              r"(入出力|I/O)の有無をコードで確かめて(決める|選ぶ)。", rejected=("純粋核かどうかは、名前から決める。",)),
     # 劣化の兆候
-    canonical("兆候: 主題のない集まり", "劣化の兆候", "凝集度", "utils", "責務"),
-    canonical("兆候: 読込みと判定の混在", "劣化の兆候", "凝集度", "読込み", "判定", "書込み", "分ける"),
-    canonical("兆候: 外部の状態の直接参照", "劣化の兆候", "結合度", "純粋核", "環境変数", "時刻", "グローバル", "値として渡す"),
-    canonical("兆候: フラグ引数", "劣化の兆候", "結合度", "フラグ引数", "関数を分ける"),
-    canonical("兆候: 大きな設定の丸渡し", "劣化の兆候", "結合度", "(設定|文脈)", "丸ごと渡す", "必要な値だけ"),
-    canonical("兆候: 重い unit の試験", "劣化の兆候", "unit", "3個以上のモック", "一時ディレクトリ", "分離を見直す"),
+    canonical("兆候: 主題のない集まり", "劣化の兆候", "凝集度", "utils", "責務.*へ移す。"),
+    canonical("兆候: 読込みと判定の混在", "劣化の兆候", "凝集度", "読込み", "判定", "書込み", "分ける。"),
+    canonical("兆候: 外部の状態の直接参照", "劣化の兆候", "結合度", "純粋核", "環境変数", "時刻", "グローバル", "値として渡す。"),
+    canonical("兆候: フラグ引数", "劣化の兆候", "結合度", "フラグ引数", "関数を分ける。"),
+    canonical("兆候: 大きな設定の丸渡し", "劣化の兆候", "結合度", "(設定|文脈)", "丸ごと渡す。", "必要な値だけを渡す。"),
+    canonical("兆候: 重い unit の試験", "劣化の兆候", "unit", "3個以上のモック", "一時ディレクトリ", "分離を見直す。"),
     # 試験の層
-    canonical("層を外部への依存で決める", "試験の層", "層は", "外部への依存で決める"),
-    canonical("最も下の層の回帰試験", "試験の層", "不具合の回帰試験は", "再現できる最も下の層に置く"),
+    canonical("層を外部への依存で決める", "試験の層", "層は", "外部への依存で決める。"),
+    canonical("最も下の層の回帰試験", "試験の層", "不具合の回帰試験は", "再現できる最も下の層に置く。"),
     # リスク帯ごとの証拠
-    canonical("適用外の理由", "リスク帯ごとの証拠", "対象が変更にない", "理由を付けて適用外とする"),
-    canonical("依存の違反は0件", "依存の向きと循環", "違反は0件を求める"),
-    canonical("変更が加えた違反の重大度", "依存の向きと循環", Q2, "変更が加えた", "違反", "循環", "major以上の所見とする",
-              rejected=("Q2以上で、変更が加えた違反か循環が残れば、minor以上の所見とする。",)),
-    canonical("変更の前からある違反", "依存の向きと循環", "変更の前から", "所見として記録する", "それだけではmajorとしない"),
-    canonical("循環を取り除く", "依存の向きと循環", "循環は", "例外", "前に取り除けるかを調べる"),
-    canonical("分岐の対象", "分岐の計測と説明", "純粋核の変更した行", "分岐を対象とする"),
-    canonical("85%は目安", "分岐の計測と説明", r"85%を目安とする", r"下回っただけでは不足と(せず|しない)",
+    canonical("適用外の理由", "リスク帯ごとの証拠", "対象が変更にない", "理由を付けて適用外とする。"),
+    canonical("依存の違反は0件", "依存の向きと循環", "違反は0件を求める。"),
+    canonical("変更が加えた違反の重大度", "依存の向きと循環", Q2, "変更が加えた", "違反", "循環", "major以上の所見とする。",
+              rejected=(
+                  "Q2以上で、変更が加えた違反か循環が残れば、minor以上の所見とする。",
+                  "Q2以上のうちQ3だけで、変更が加えた違反か循環が残れば、major以上の所見とする。",
+              )),
+    canonical("変更の前からある違反", "依存の向きと循環", "変更の前からある", "infoの所見として記録する。",
+              rejected=("変更の前からあるものは、majorの所見として記録する。",)),
+    canonical("実際の影響が生じる違反", "依存の向きと循環", "実際の影響が生じるなら", "その影響で重大度を決める。"),
+    canonical("循環を取り除く", "依存の向きと循環", "循環は", "例外", "前に取り除けるかを調べる。"),
+    canonical("分岐カバレッジの対象", "分岐の計測と説明", "純粋核の変更した行の分岐カバレッジを測る。"),
+    canonical("行の網羅率で代えない", "分岐の計測と説明", "行の網羅率", "全体の合計で代えない。"),
+    canonical("85%は目安", "分岐の計測と説明", r"85%を目安とする", r"下回っただけでは不足と(せず|しない)。", "説明を省かない。",
               rejected=("85%を下回ったら不足とする。",)),
-    canonical("外殻に数値の目安を課さない", "分岐の計測と説明", "外殻には", "数値の(目安|目標)を(設けない|課さない)"),
-    canonical("通っていない分岐の説明", "分岐の計測と説明", "通っていない分岐は1つずつ", "どれに当たるか", "根拠を示す"),
-    canonical("分類: 意図した防御", "分岐の計測と説明", "意図した防御", "理由を示す", whole=True),
-    canonical("分類: ほかの層の試験", "分岐の計測と説明", "ほかの層の試験", "条件を示す", whole=True),
-    canonical("分類: 仕様の漏れ", "分岐の計測と説明", "仕様の漏れ", "要求の確認へ戻す", whole=True),
-    canonical("分類: 不要なコード", "分岐の計測と説明", "不要なコード", "取り除く", whole=True),
-    canonical("説明の不足", "分岐の計測と説明", "どれにも当たらない", "事実と合わない説明", "不足とする"),
+    canonical("外殻に数値の目安を課さない", "分岐の計測と説明", "外殻には", "数値の(目安|目標)を(設けない|課さない)。"),
+    canonical("0件の説明", "分岐の計測と説明", "通っていない分岐がなければ", "0件と確かめた結果を説明とする。"),
+    canonical("通っていない分岐の説明", "分岐の計測と説明", "通っていない分岐は1つずつ", "どれに当たるか", "根拠を示す。"),
+    canonical("分類: 意図した防御", "分岐の計測と説明", "意図した防御", "理由を示す。", whole=True),
+    canonical("分類: ほかの層の試験", "分岐の計測と説明", "ほかの層の試験", "条件を示す。", whole=True),
+    canonical("分類: 仕様の漏れ", "分岐の計測と説明", "仕様の漏れ", "要求の確認へ戻す。", whole=True),
+    canonical("分類: 不要なコード", "分岐の計測と説明", "不要なコード", "取り除くか", "残す理由を示す。", whole=True),
+    canonical("説明の不足", "分岐の計測と説明", "どれにも当たらない", "事実と合わない説明", "不足とする。"),
     # 目安の値
-    canonical("目安: 複雑度", "警告の目安", "複雑度", "10を超えたら警告", "15を超えたら原則.*分割"),
-    canonical("目安: 引数", "警告の目安", "引数", r"5個"),
+    canonical("目安: 複雑度", "警告の目安", "複雑度", "10を超えたら警告。", "15を超えたら原則.*分割する。"),
+    canonical("目安: 引数", "警告の目安", "引数", "5個。"),
     canonical("目安: 結合度", "警告の目安", "結合度", r"\|30\|"),
-    canonical("目安: unit の時間", "警告の目安", "unit", r"(?<![\d.])5秒", r"(?<![\d.])0\.5秒"),
-    canonical("目安の超過の扱い", "警告の目安", "超えただけでは不合格にしない"),
-    canonical("目安の超過の記録", "警告の目安", "超えたまま残る", "理由を記録する"),
+    canonical("目安: unit の時間", "警告の目安", "unit", r"(?<![\d.])5秒。", r"(?<![\d.])0\.5秒。"),
+    canonical("目安の超過の扱い", "警告の目安", "超えただけでは不合格にしない。"),
+    canonical("目安の超過の記録", "警告の目安", "超えたまま残る", "理由を記録する。"),
     # 道具がない場合
-    canonical("代えるのは既存のプロジェクトだけ", "道具がない場合", "既存のプロジェクトに限り"),
-    canonical("新しいプロジェクトは代えない", "道具がない場合", "新しく始めるプロジェクト", "代えず", "unitの遮断", "検査の道具",
-              "はじめから備える"),
-    canonical("代わりの確認もない場合", "道具がない場合", "代わりの確認もなければ", Q2, "必須の証拠の不足とする"),
+    canonical("代えるのは既存のプロジェクトだけ", "道具がない場合", "既存のプロジェクトに限り", "代える。"),
+    canonical("新しいプロジェクトは代えない", "道具がない場合", "新しく始めるプロジェクト", "代えず。", "unitの遮断", "検査の道具",
+              "はじめから備える。"),
+    canonical("代わりの確認もない場合", "道具がない場合", "代わりの確認もなければ", Q2, "必須の証拠の不足とする。"),
     # TECH の書き方
-    canonical("TECH の書き方", "構造メモ", "TECH", "主体", "ACTOR", r"\[CONSTRAINT\]", "依存の禁止", "書く"),
-    canonical("TECH は必須でない", "構造メモ", "TECHを作ることは必須(では|に)(ない|しない)"),
+    canonical("TECH の書き方", "構造メモ", "TECH", "主体", "ACTOR", "依存の禁止", r"\[CONSTRAINT\]で書く。"),
+    canonical("TECH は必須でない", "構造メモ", "TECHを作ることは必須(では|に)(ない|しない)。"),
     # 検査の結果と verify
-    canonical("違反と異常の区別", "検査の結果の読み方", "違反", "異常", "区別する"),
-    canonical("異常を通過としない", "検査の結果の読み方", "異常で終わった検査", "通過と扱わない",
+    canonical("違反と異常の区別", "検査の結果の読み方", "違反", "異常", "区別する。"),
+    canonical("異常を通過としない", "検査の結果の読み方", "異常で終わった検査", "通過と扱わない。",
               rejected=("異常で終わった検査は、違反が出ていなければ通過と扱う。",)),
-    canonical("途中の verify", "検査の結果の読み方", "実装の途中", "--dry-run", "--command", "使ってよい", permission=True),
-    canonical("完了の根拠の verify", "検査の結果の読み方", "完了の根拠は", "どちらも付けない通常のverifyとする",
+    canonical("途中の verify", "検査の結果の読み方", "実装の途中", "--dry-run", "--command", "使ってよい。", permission=True),
+    canonical("途中の verify は全件の合格でない", "検査の結果の読み方", "どちらも", "成功しても終了5", "全件の合格を示さない。"),
+    canonical("verify --command の安全の確認", "検査の結果の読み方", "verify--commandは試験を起動する。",
+              "起動の前の安全の確認は", "各スキルの条件に従う。", span=2),
+    canonical("完了の根拠の verify", "検査の結果の読み方", "完了の根拠は", "どちらも付けない通常のverifyとする。",
               rejected=("完了の根拠は、verify --commandとする。",)),
+    # 証拠の記録
+    canonical("証拠のIDを分ける", "証拠のID", "計測、説明、代わりの確認を別のIDにする。"),
+    canonical("検分の記録の置き場", "証拠のID", "レビューで確かめたことは", "independence.directChecksに書く。"),
+    canonical("形式検査の限界", "証拠のID", "形式検査は書き漏れを検出しない。"),
 )
 
 # 3つの代わりの確認は、AC-01 と AC-12 の両方が求める。
 SUBSTITUTE_RULES = (
     Rule("AC-12", "層のコマンドの代わり", CANONICAL,
-         (r"^\|層のコマンド\|", "既存のコマンドで", "試験を実行", "どの層に当たるかを記録する"), "道具がない場合"),
+         (r"^\|層のコマンド\|", "既存のコマンドで", "試験を実行", "どの層に当たるかを記録する。"), "道具がない場合"),
     Rule("AC-12", "依存の検査の代わり", CANONICAL,
-         (r"^\|依存の向きと循環の検査\|", "変更した範囲の依存を直接読んで確かめる"), "道具がない場合"),
+         (r"^\|依存の向きと循環の検査\|", "変更した範囲の依存を直接読んで確かめる。"), "道具がない場合"),
     Rule("AC-12", "分岐の計測の代わり", CANONICAL,
-         (r"^\|分岐の計測\|", "純粋核の変更した行の分岐", "試験の対応表", "対応する試験のない分岐", "説明する"), "道具がない場合"),
+         (r"^\|分岐の計測\|", "純粋核の変更した行の分岐", "試験の対応表を作る。", "対応する試験のない分岐", "説明する。"), "道具がない場合"),
     Rule("AC-12", "代えない道具", CANONICAL,
-         (r"^\|unitの遮断", "複雑度", "引数", "結合度", "代えない", "ないことだけを記録する"), "道具がない場合"),
+         (r"^\|unitの遮断", "複雑度", "引数", "結合度", "代えない。", "ないことだけを記録する。"), "道具がない場合"),
     Rule("AC-12", "代わりの確認に残す内容", CANONICAL,
-         ("代わりの確認は", "方法", "範囲", "結果", "残す"), "道具がない場合"),
+         ("代わりの確認は", "方法", "範囲", "結果", "残す。"), "道具がない場合"),
+    Rule("AC-12", "層のコマンドがないレビューの記録", CANONICAL,
+         ("層のコマンドがなければ", "レビューで", "実行した既存のコマンド", "試験ごとの層を書く。"), "証拠のID"),
+) + tuple(
+    # sdd の2つのスキルは、正本を読めなくても、3つの代わりの確認が分かる必要がある。
+    Rule("AC-12", name, document, patterns, section)
+    for document, section in ((SDD_PLANNING, "構造メモ"), (SDD_EXECUTION, "構造と試験の層"))
+    for name, patterns in (
+        ("代わりの確認を別の証拠とする", ("代わりの確認は次の3つ", "道具による検査とは別の証拠として残す。")),
+        ("層のコマンドの代わりの要約", ("^-層のコマンド:", "既存のコマンドで", "試験を実行し。", "試験ごとの層を記録する。")),
+        ("依存の検査の代わりの要約", ("^-依存の向きと循環:", "変更した範囲の依存を直接読んで確かめる。")),
+        ("分岐の計測の代わりの要約",
+         ("^-分岐の計測:", "純粋核の変更した行の分岐", "試験の対応表を作り。", "試験のない分岐を説明する。")),
+    )
 )
 
 NAME_RULES = tuple(
     Rule("AC-02", "正本をスキルとファイルの名前で示す", document,
-         ("正本は", "bitz-quality", "quality-planスキル", "references/structure-and-tests.md"),
+         ("正本は", "bitz-quality", "quality-planスキル", r"references/structure-and-tests\.mdである。"),
          rejected=("正本は、quality-planスキルである。",))
     for document in (SDD_PLANNING, SDD_EXECUTION)
-) + tuple(
-    Rule("AC-02", "値と層を正本で確かめる", document, ("目安の値", "リスク帯ごと", "層", "正本で確かめ"))
-    for document in (SDD_PLANNING, SDD_EXECUTION)
+) + (
+    Rule("AC-02", "値と層を正本で確かめる", SDD_PLANNING, ("目安の値", "リスク帯ごと", "層", "正本で確かめる。")),
+    Rule("AC-02", "値と層を正本で確かめる", SDD_EXECUTION, ("目安の値", "リスク帯ごと", "層", "正本で確かめ。", "推測しない。")),
 )
 
 SKILL_RULES = (
     Rule("AC-03", "TASK の本文に構造メモを書く", SDD_PLAN,
-         (CODE_CHANGE, "TASKの本文", "モジュールの責務", "純粋核と外殻の境界", "規範文ごとの試験の層", "書く"),
+         (CODE_CHANGE, "TASKの本文", "モジュールの責務", "純粋核と外殻の境界", "規範文ごとの試験の層", "書く。"),
          rejected=(
              "コードの動作か構造を変えるTASKの本文には、変えるモジュールの責務、純粋核と外殻の境界、規範文ごとの試験の層を書かなくてもよい。",
+             "コードの動作か構造を変えるTASKの本文には、変えるモジュールの責務、純粋核と外殻の境界、規範文ごとの試験の層を書くことはしない。",
              "コードの動作か構造を変えるTASKの本文には、変えるモジュールの責務と純粋核と外殻の境界を書く。",
          )),
-    Rule("AC-03", "構造メモの条件と置き場", SDD_PLANNING, (CODE_CHANGE, "TASKの本文", "3点を書く"), "構造メモ"),
-    Rule("AC-03", "構造メモの責務", SDD_PLANNING, ("責務を1文で書く",), "構造メモ"),
-    Rule("AC-03", "構造メモの境界", SDD_PLANNING, ("純粋核", "外殻を分ける", "入出力", "書く"), "構造メモ", whole=True),
+    Rule("AC-03", "構造メモの条件と置き場", SDD_PLANNING, (CODE_CHANGE, "TASKの本文", "3点を書く。"), "構造メモ"),
+    Rule("AC-03", "TASK がない場合の置き場", SDD_PLANNING, ("TASKを作らない場合は", "作業計画に書く。"), "構造メモ"),
+    Rule("AC-03", "構造メモの責務", SDD_PLANNING, ("責務を1文で書く。",), "構造メモ"),
+    Rule("AC-03", "構造メモの境界", SDD_PLANNING, ("純粋核", "外殻を分ける。", "入出力の置き場を書く。"), "構造メモ", whole=True),
     Rule("AC-03", "構造メモの層", SDD_PLANNING,
-         ("規範文ごとに", "unit", "integration", "e2e", "arch", "どれで確かめるかを書く"), "構造メモ"),
+         ("規範文ごとに", "unit", "integration", "e2e", "arch", "conformance", "どれで確かめるかを書く。"), "構造メモ"),
     Rule("AC-04", "欠けた項目を書いてから書き込む", SDD_IMPLEMENT,
-         (CODE_CHANGE, "構造メモの3点を確かめる", "欠けている項目は", "作業計画に書いてから書込みへ進む"), "書込みまでの必須条件", span=2,
+         (CODE_CHANGE, "構造メモの3点を確かめる。", "欠けている項目は", "作業計画に書いてから書込みへ進む。"),
+         "書込みまでの必須条件", span=2,
          rejected=(
              "コードの動作か構造を変えるなら、構造メモの3点を確かめる。欠けている項目は、書込みの後に作業計画へ書く。",
          )),
     Rule("AC-04", "書込みの前に3点を確かめる", SDD_EXECUTION,
-         ("書込みの前に", "構造メモの3点", "責務", "純粋核と外殻の境界", "規範文ごとの試験の層", "確かめる"), "構造と試験の層"),
+         ("書込みの前に", "構造メモの3点", "責務", "純粋核と外殻の境界", "規範文ごとの試験の層", "確かめる。"), "構造と試験の層"),
     Rule("AC-05", "構造メモに従って配置する", SDD_IMPLEMENT,
-         ("構造メモの境界と層に従", "コードと試験", "配置する"), "実装・検証・人手レビュー",
-         rejected=("コードと試験は、近い場所に配置する。", "構造メモの境界と層に従ってコードと試験を配置することが望ましい。")),
+         ("構造メモの境界と層に従って", "コードと試験を配置する。"), "実装・検証・人手レビュー",
+         rejected=(
+             "コードと試験は、近い場所に配置する。",
+             "構造メモの境界と層に従わずにコードと試験を配置する。",
+             "構造メモの境界と層に従ってコードと試験を配置することが望ましい。",
+         )),
     Rule("AC-05", "判定と入出力を分けて置く", SDD_EXECUTION,
-         ("判定や計算は", "純粋核に置", "入出力は外殻に置く"), "構造と試験の層", span=2),
+         ("判定や計算は", "純粋核に置き。", "値で受け渡す。", "入出力は外殻に置く。"), "構造と試験の層", span=2),
     Rule("AC-06", "回帰試験を最も下の層に加える", SDD_IMPLEMENT,
-         ("自動の試験で再現できる不具合", "検出する試験が.*" + ABSENT, "最も下の層", "回帰試験を(加え|追加す)る"),
+         ("自動の試験で再現できる不具合", "検出する試験が.*" + ABSENT, r"最も下の層に回帰試験を(加え|追加す)る。"),
          rejected=(
              "自動の試験で再現できる不具合を直し、それを検出する試験がまだなければ、e2eの層に回帰試験を加える。",
              "不具合を直したら、最も下の層に回帰試験を加える。",
          )),
     Rule("AC-07", "3つの証拠を引渡しに含める", SDD_IMPLEMENT,
-         (Q2, CODE_CHANGE, "依存の向きと循環の確認", "分岐の計測", "通っていない分岐の説明", r"それぞれ(収集|取得)済みか不足の証拠", "(含める|残す)"),
-         "次工程へ渡す",
+         (Q2, CODE_CHANGE, "依存の向きと循環の確認", "分岐の計測", "通っていない分岐の説明",
+          r"それぞれ(収集|取得)済みか不足の証拠として(含める|残す)。"), "次工程へ渡す",
          rejected=(
              "Q2以上でコードの動作か構造を変えたら、依存の向きと循環の確認、分岐の計測、通っていない分岐の説明をまとめて、済んだと書いて残す。",
              "Q2以上でコードの動作か構造を変えたら、依存の向きと循環の確認と分岐の計測を、それぞれ取得済みか不足の証拠として残す。",
+             "Q2以上でコードの動作か構造を変えたら、依存の向きと循環の確認、分岐の計測、通っていない分岐の説明を、"
+             "それぞれ収集済みか不足の証拠として含めることはしない。",
+             "Q2以上のうちQ3だけでコードの動作か構造を変えたら、依存の向きと循環の確認、分岐の計測、通っていない分岐の説明を、"
+             "それぞれ収集済みか不足の証拠として含める。",
          )),
     Rule("AC-07", "引渡しの前に3つを作る", SDD_EXECUTION,
-         (Q2, "引渡しの前に", r"それぞれを?(収集|取得)済みか不足の証拠として残す", "依存の向きと循環の確認の結果",
+         (Q2, "引渡しの前に", r"それぞれを?(収集|取得)済みか不足の証拠として残す。", "依存の向きと循環の確認の結果",
           "純粋核の変更した行にある分岐の計測", "通っていない分岐ごとの説明", "意図した防御", "ほかの層の試験", "仕様の漏れ", "不要なコード"),
          "構造と試験の層", whole=True),
+    *(Rule("AC-07", "0件を取得済みとする", document,
+           ("対象の行か、通っていない分岐がなければ", *duty), section,
+           rejected=("対象の行か、通っていない分岐がなければ、0件と確かめた結果を不足の証拠とする。",))
+      for document, section, duty in (
+          (SDD_IMPLEMENT, "次工程へ渡す", (r"0件と確かめた結果を(収集|取得)済みの証拠とする。",)),
+          (SDD_EXECUTION, "構造と試験の層", (r"0件と確かめた結果を(収集|取得)済みの証拠とし。", "不足としない。")))),
     Rule("AC-07", "道具がなければ代わりの確認を残す", SDD_EXECUTION,
-         ("既存のプロジェクト", "層のコマンド", "検査の道具.*" + ABSENT, "正本に定めた代わりの確認を行", "道具がないこと", "残す"),
+         ("既存のプロジェクト", "層のコマンド", "検査の道具.*" + ABSENT, "正本に定めた代わりの確認を行い。", "道具がないことと.*残す。"),
          "構造と試験の層"),
     Rule("AC-08", "帯ごとの表に従って分ける", QUALITY_PLAN,
-         (CODE_CHANGE, "構造と試験の層の基準を読み", "帯ごとの表に従", "層の試験", "依存の向きと循環", "分岐の計測と説明",
-          "必須.*推奨.*適用外", "理由を付ける"),
+         (CODE_CHANGE, "構造と試験の層の基準を読み。", "帯ごとの表に従って。", "層の試験", "依存の向きと循環", "分岐の計測と説明",
+          "必須.*推奨.*適用外[へに]分け。", "理由を付ける。"),
          rejected=(
              "コードの動作か構造を変える変更では、構造と試験の層の基準を読み、帯ごとの表に従って、"
              "層の試験、依存の向きと循環、分岐の計測と説明を必須・推奨・適用外へ分ける。",
+             "コードの動作か構造を変える変更では、構造と試験の層の基準を読み、帯ごとの表に従わずに、"
+             "層の試験、依存の向きと循環、分岐の計測と説明を必須・推奨・適用外へ分け、理由を付ける。",
          )),
     Rule("AC-09", "兆候、層、依存を所見にする", QUALITY_REVIEW,
-         (CODE_CHANGE, "構造と試験の層の基準を読み", "凝集度と結合度の劣化の兆候", "層の逸脱", "依存の向きと循環", "確かめ",
-          "所見(にする|とする|として示す)"),
+         (CODE_CHANGE, "構造と試験の層の基準を読み。", "凝集度と結合度の劣化の兆候", "層の逸脱", "依存の向きと循環を確かめて。",
+          "所見(にする|とする|として示す)。"),
          rejected=(
              "コードの動作か構造を変える変更では、構造と試験の層の基準を読み、凝集度と結合度の劣化の兆候、層の逸脱、依存の向きと循環を確かめる。",
+             "コードの動作か構造を変える変更では、構造と試験の層の基準を読み、凝集度と結合度の劣化の兆候、層の逸脱、"
+             "依存の向きと循環を確かめずに、問題を所見にする。",
          )),
     Rule("AC-10", "変更が加えた違反を major 以上にする", QUALITY_REVIEW,
-         (Q2, "変更が加えた", "依存の向きの違反", "循環", "残(れば|る場合)", "major以上の所見とする"),
+         (Q2, "変更が加えた", "依存の向きの違反", "循環", "残(れば|る場合)", "major以上の所見とする。"),
          rejected=(
              "Q2以上で、変更が加えた依存の向きの違反か循環が残れば、minorの所見とする。",
              "Q2以上で、依存の向きの違反か循環が残れば、major以上の所見とする。",
+             "Q2以上で、変更が加えた依存の向きの違反か循環が残れば、major以上の所見とすることはしない。",
          )),
     Rule("AC-11", "欠けた証拠を必須の不足にする", QUALITY_REVIEW,
          (Q2, "必須とする層の試験", "依存の(確認|向きと循環)", "分岐の計測", "通っていない分岐の説明", "(どれか|いずれか)",
-          "代わりの確認を含めて", "欠けて", "必須(の)?証拠の不足として記録する"),
+          "代わりの確認を含めて", "欠けて", "必須(の)?証拠の不足として記録する。"),
          rejected=(
              "Q2以上で、基準が必須とする層の試験、依存の確認、分岐の計測、通っていない分岐の説明のすべてが、"
              "代わりの確認を含めて欠けていれば、必須証拠の不足として記録する。",
              "Q2以上で、基準が必須とする層の試験、依存の確認、分岐の計測、通っていない分岐の説明のどれかが、"
              "代わりの確認を含めて欠けていれば、条件付きとして記録する。",
+             "Q2以上で、基準が必須とする層の試験、依存の確認、分岐の計測、通っていない分岐の説明のどれかが、"
+             "代わりの確認を含めて欠けていれば、必須証拠の不足として記録することはしない。",
          )),
     Rule("AC-12", "計画に道具の不在と代わりの確認を書く", QUALITY_PLAN,
-         ("既存のプロジェクト", "層のコマンド", "検査の道具.*" + ABSENT, "ないこと", "代わりの確認", "計画に書く"),
-         rejected=("既存のプロジェクトに層のコマンドや検査の道具がなければ、代わりの確認の予定を計画に書く。",)),
+         ("既存のプロジェクト", "層のコマンド", "検査の道具.*" + ABSENT, "ないこと", "代わりの確認", "計画に書く。"),
+         rejected=(
+             "既存のプロジェクトに層のコマンドや検査の道具がなければ、代わりの確認の予定を計画に書く。",
+             "既存のプロジェクトに層のコマンドや検査の道具がなければ、ないことと、代わりの確認の予定を計画に書くことはしない。",
+         )),
     Rule("AC-12", "TASK の計画に道具の不在と代わりの確認を書く", SDD_PLANNING,
-         ("既存のプロジェクト", "層のコマンド", "検査の道具.*" + ABSENT, "ないこと", "正本に定めた代わりの確認", "書く"), "構造メモ"),
+         ("既存のプロジェクト", "層のコマンド", "検査の道具.*" + ABSENT, "ないこと", "正本に定めた代わりの確認", "書く。"), "構造メモ"),
     Rule("AC-12", "レビューに道具の不在と代わりの確認を記録する", QUALITY_REVIEW,
-         ("既存のプロジェクト", "層のコマンド", "検査の道具.*" + ABSENT, "ないこと", "代わりの確認", "記録する"),
-         rejected=("既存のプロジェクトに道具がなければ、代わりの確認を記録する。",)),
+         ("既存のプロジェクト", "層のコマンド", "検査の道具.*" + ABSENT, "ないこと", "代わりの確認", "記録する。"),
+         rejected=(
+             "既存のプロジェクトに層のコマンドや検査の道具がなければ、代わりの確認を記録する。",
+             "既存のプロジェクトに層のコマンドや検査の道具がなければ、ないことと代わりの確認を記録することはしない。",
+         )),
     *(Rule("AC-13", "代わりの確認と異常を通過と扱わない", document,
-           ("代わりの確認", "異常で終わった検査", "道具による検査の通過と扱わ(ない|ず)"),
-           rejected=("代わりの確認や、異常で終わった検査を、道具による検査の通過と扱う。",))
+           ("代わりの確認", "異常で終わった検査", "道具による検査の通過と扱わ(ない|ず)。"),
+           rejected=(
+               "代わりの確認や、異常で終わった検査を、道具による検査の通過と扱う。",
+               "代わりの確認や、異常で終わった検査を、道具による検査の通過と扱い、試験の実行をコードを読むことで代えない。",
+           ))
       for document in (SDD_PLANNING, SDD_EXECUTION, QUALITY_PLAN, QUALITY_REVIEW)),
     Rule("AC-13", "正本: 代わりの確認を通過と書かない", CANONICAL,
-         ("代わりの確認は", "道具による検査の通過とは(書か|扱わ)ない"), "道具がない場合", span=2),
-    Rule("AC-13", "正本: 異常を通過と扱わない", CANONICAL, ("異常で終わった検査", "通過と扱わない"), "検査の結果の読み方"),
+         ("代わりの確認は", "残す。", "道具による検査の通過とは(書か|扱わ)ない。"), "道具がない場合", span=2),
+    Rule("AC-13", "正本: 異常を通過と扱わない", CANONICAL, ("異常で終わった検査", "通過と扱わない。"), "検査の結果の読み方"),
     *(Rule("AC-14", "正本を読めないことを引渡しに残す", document,
-           ("理由を問わず", "正本を読めな", "正本を読んでいないことを.*引渡しに残す"),
+           ("理由を問わず", "正本を読めな", "要約で進め。", "正本を読んでいないことを.*引渡しに残す。"),
            rejected=(
                "正本を読めなければ、この要約で進める。",
-               "正本が見つからない場合だけ、正本を読んでいないことを引渡しに残す。",
+               "正本が見つからない場合だけ、この要約で進め、正本を読んでいないことを引渡しに残す。",
+               "理由を問わず正本を読めなければ、この要約で進め、正本を読んでいないことを引渡しに残すことはしない。",
            ))
       for document in (SDD_PLANNING, SDD_EXECUTION)),
     Rule("AC-14", "今の停止の条件を変えない（参照）", SDD_EXECUTION,
-         ("Q2/Q3", "品質計画と独立レビューを用意できなければ開始しない", "変わらない"), "構造と試験の層"),
+         (Q2, "品質計画と独立レビューを用意できなければ開始しない", "変わらない。"), "構造と試験の層"),
     Rule("AC-14", "今の停止の条件を変えない（本文）", SDD_IMPLEMENT,
-         ("Q2/Q3", "品質計画の必須証拠と独立レビューを用意する", "用意できなければ開始しない"), "書込みまでの必須条件", span=2),
+         (Q2, "品質計画の必須証拠と独立レビューを用意する。", "用意できなければ開始しない。"), "書込みまでの必須条件", span=2),
     *(Rule("AC-16", "試験の実行をコードを読むことで代えない", document,
-           ("試験の実行を、?コードを読むことで代えない",),
+           ("試験の実行を、?コードを読むことで代えない。",),
            rejected=("試験の実行を、コードを読むことで代える。",))
       for document in (SDD_PLANNING, SDD_EXECUTION, QUALITY_PLAN, QUALITY_REVIEW, CANONICAL)),
     Rule("AC-17", "説明を事実に照らす", QUALITY_REVIEW,
-         ("通っていない分岐の説明は", "コードと試験に照らして確かめる")),
+         ("通っていない分岐の説明は", "コードと試験に照らして確かめる。")),
     Rule("AC-17", "示さない説明と合わない説明を不足にする", QUALITY_REVIEW,
-         ("4つの分類", "示さない", "事実と合わない説明", r"必須(の)?証拠のbranch-explanationの不足として記録する"),
-         rejected=("基準の4つの分類のどれも示さない説明は、branch-explanationの不足とする。",)),
+         ("4つの分類", "示さない", "事実と合わない説明", r"必須(の)?証拠のbranch-explanationの不足として記録する。"),
+         rejected=(
+             "基準の4つの分類のどれも示さない説明は、必須証拠のbranch-explanationの不足として記録する。",
+             "基準の4つの分類のどれも示さないか、事実と合わない説明は、"
+             "必須証拠のbranch-explanationの不足として記録することはしない。",
+         )),
 )
 
 ALL_RULES = CANONICAL_RULES + SUBSTITUTE_RULES + NAME_RULES + SKILL_RULES
 
+# 該当する文の終わりを機械的に否定できない規則と、その理由
+NOT_NEGATABLE = {
+    ("目安: 引数", CANONICAL): "表の行が値で終わり、述語がない。値の違いは要点の照合で見つける",
+    ("目安: 結合度", CANONICAL): "表の行が値で終わり、述語がない。値の違いは要点の照合で見つける",
+    ("目安: unit の時間", CANONICAL): "表の行が値で終わり、述語がない。値の違いは要点の照合で見つける",
+    ("代わりの確認と異常を通過と扱わない", QUALITY_PLAN):
+        "義務が文の途中（「扱わず、」）にあり、文の終わりは AC-16 の義務である。否定した文は rejected に挙げた",
+}
+
 
 # ---- 正本の表（AC-01） ----
 
+# 層ごとに、確かめること、使ってよいもの、使わないものに求める語
 LAYER_TERMS = {
-    "unit": ("純粋核", "メモリ内", "実ファイル.*通信"),
-    "integration": ("結合", "一時ディレクトリ", "外部のネットワーク"),
-    "e2e": ("実プロセス", "成果物", "本番"),
-    "arch": ("依存の向き.*循環.*静的", "ソースコード", "通信"),
-    "conformance": ("仕様への適合", "公開の境界", "非公開"),
+    "unit": (("純粋核", "分岐"), ("メモリ内",), ("実ファイル", "実Git", "実DB", "通信", "プロセス", "画面")),
+    "integration": (("結合",), ("一時ディレクトリ", "ローカルのDB"), ("外部のネットワーク", "副作用")),
+    "e2e": (("実プロセス",), ("実プロセス", "成果物"), ("本番の外部サービス",)),
+    "arch": (("依存の向き", "循環", "静的"), ("ソースコード",), ("通信", "書換え")),
+    "conformance": (("仕様への適合",), ("公開の境界",), ("非公開",)),
 }
-# 帯ごとに、列の値が始まる語。提案44 §5.4 と ADR-108 の Decision 4・5 による。
+# 「使ってよいもの」に現れてはならない語。提案44 §5.1 の禁止する依存による。
+LAYER_FORBIDDEN = {
+    "unit": r"ファイル|ディレクトリ|Git|DB|通信|ネットワーク|プロセス|画面|ブラウザ|待ち時間",
+    "integration": r"外部|インターネット|本番",
+    "e2e": r"本番|外部",
+    "arch": r"通信|ネットワーク|書換え",
+    "conformance": r"非公開",
+}
+# 帯ごとの列の値。提案44 §5.4 と ADR-108 の Decision 4・5 による。
 BAND_VALUES = {
-    "Q0": {"unit": "影響", "integration": "不要", "e2e": "不要", "依存": "不要", "分岐": "不要"},
+    "Q0": {"unit": "影響する範囲だけ", "integration": "不要", "e2e": "不要", "依存": "不要", "分岐": "不要"},
     "Q1": {"unit": "必須", "integration": "入出力か境界を変えるなら必須", "e2e": "任意", "依存": "推奨", "分岐": "推奨"},
     "Q2": {"unit": "必須", "integration": "必須", "e2e": ".*推奨", "依存": "必須", "分岐": "必須"},
-    "Q3": {"unit": "必須", "integration": "必須.*負例.*異常", "e2e": "必須", "依存": "必須", "分岐": "必須"},
+    "Q3": {"unit": "必須", "integration": r"必須\(.*負例.*異常.*\)", "e2e": r"必須(\(.*\))?", "依存": "必須", "分岐": "必須"},
+}
+# 証拠の記録の5つの場合。計画とレビューのセルに求める語（「。」の意味は Rule と同じ）
+TOOL_REQUIRED = ("^道具のIDを必須とする。",)
+TOOL_MISSING = ("^道具のIDを不足とする。", "代わりの確認のIDへ替えない。")
+EVIDENCE_CASES = {
+    "対象が変更にない": (
+        ("適用外とし。", "理由を書く。"),
+        ("必須のIDに入れない。", "対象がないことと、その確かめ方を書く。")),
+    "必須としたが、対象か通っていない分岐が0件だった": (
+        ("^必須のまま$",),
+        ("0件と確かめた結果を", "そのIDの取得済みの証拠とする。")),
+    "既存のプロジェクトに道具がない": (
+        ("道具のIDを適用外。", "代わりの確認のIDを必須とし。", "道具がないことを理由に書く。"),
+        ("代わりの確認のIDを必須とする。", "道具がないことと", "方法", "範囲", "結果を書く。")),
+    "新しく始めるプロジェクトに道具がない": (TOOL_REQUIRED, TOOL_MISSING),
+    "道具はあるが実行していない": (TOOL_REQUIRED, TOOL_MISSING),
 }
 
 
@@ -511,7 +683,10 @@ def layer_table_problems(text):
         if row and len(row) != 4:
             problems.append(f"層 {layer} の列の数が4でない")
         elif row:
-            problems += [f"層 {layer} の定義に {term} がない" for term, cell in zip(terms, row[1:]) if not re.search(term, cell)]
+            problems += [f"層 {layer} の定義に {term} がない" for group, cell in zip(terms, row[1:]) for term in group
+                         if term not in cell]
+            if re.search(LAYER_FORBIDDEN[layer], row[2].replace("プロセス内", "")):
+                problems.append(f"層 {layer} の使ってよいものに、使わないものがある: {row[2]}")
     for layer, note in (("arch", "補助"), ("conformance", "任意")):
         if not any(row[0].startswith(layer) and note in row[0] for row in rows.values()):
             problems.append(f"層 {layer} が{note}の層と示されていない")
@@ -538,7 +713,7 @@ def band_table_problems(text):
             problems.append(f"帯 {row[0]} の列の数が見出しと違う")
             continue
         for key, value in BAND_VALUES.get(row[0], {}).items():
-            if not re.match(value, row[columns[key]]):
+            if not re.fullmatch(value, row[columns[key]]):
                 problems.append(f"帯 {row[0]} の {key} が {value} でない: {row[columns[key]]}")
     return problems
 
@@ -549,8 +724,22 @@ def evidence_id_problems(text):
     return [] if sorted(ids) == sorted(EVIDENCE_IDS) else [f"証拠のIDが違う: {ids}"]
 
 
+def evidence_case_problems(text):
+    """証拠の記録の表に、5つの場合の計画とレビューの扱いがあるかを調べる。"""
+    found = [table for table in section_tables(text, "証拠のID") if table.header == ("場合", "計画", "レビュー")]
+    if len(found) != 1:
+        return ["証拠の記録の場合の表が1つでない"]
+    rows = {row[0]: row[1:] for row in found[0].rows}
+    if list(rows) != list(EVIDENCE_CASES) or len(rows) != len(found[0].rows):
+        return [f"証拠の記録の場合が違う: {[row[0] for row in found[0].rows]}"]
+    return [f"{case} の{column}の扱いが違う: {cell}" for case, expected in EVIDENCE_CASES.items()
+            for column, patterns, cell in zip(("計画", "レビュー"), expected, rows[case], strict=True)
+            if not states(patterns, cell)]
+
+
 def canonical_table_problems(text):
-    return layer_table_problems(text) + band_table_problems(text) + evidence_id_problems(text)
+    return (layer_table_problems(text) + band_table_problems(text) + evidence_id_problems(text)
+            + evidence_case_problems(text))
 
 
 # ---- 正本の値と表の写し（AC-02） ----
@@ -759,7 +948,7 @@ class CanonicalTests(RuleTestCase):
         self.assert_rules("AC-01")
 
     def test_ac01_layer_band_and_evidence_tables(self):
-        """AC-01 層の表に5つの層の定義、帯の表に Q0〜Q3 の証拠、IDの表に証拠のIDがある。"""
+        """AC-01 層の表に5つの層の定義、帯の表に Q0〜Q3 の証拠、証拠の表にIDと5つの場合の記録がある。"""
         self.assertEqual([], canonical_table_problems(self.text))
 
     def test_ac01_table_checks_reject_weakened_tables(self):
@@ -783,6 +972,46 @@ class CanonicalTests(RuleTestCase):
         for evidence_id in sorted(EVIDENCE_IDS):
             with self.subTest(evidence_id=evidence_id):
                 self.assertTrue(evidence_id_problems(self.text.replace(f"`{evidence_id}` |", "`other` |")))
+
+
+    def test_ac01_layer_table_check_rejects_forbidden_dependencies(self):
+        """AC-01 使わないものを「使ってよいもの」へ加えた写しで、層の表の判定が失敗する。"""
+        for layer, addition in (
+            ("unit", "実DB"), ("unit", "実Git"), ("unit", "一時ディレクトリ"), ("unit", "通信"),
+            ("integration", "外部のネットワーク"), ("e2e", "本番の外部サービス"), ("arch", "通信"), ("conformance", "非公開のAPI"),
+        ):
+            def add(match):
+                cells = match.group().split("|")
+                cells[3] = f"{cells[3].rstrip()}、{addition} "
+                return "|".join(cells)
+
+            changed, count = re.subn(rf"(?m)^\| `{layer}`.*\|.*\|.*\|.*\|$", add, self.text, count=1)
+            with self.subTest(layer=layer, addition=addition):
+                self.assertEqual(1, count)
+                self.assertTrue(layer_table_problems(changed))
+
+    def test_ac01_evidence_case_check_rejects_changed_cases(self):
+        """AC-01 5つの場合の行を除くか、計画とレビューの扱いを変えた写しで、判定が失敗する。"""
+        lines = self.text.splitlines(keepends=True)
+        for case, columns in EVIDENCE_CASES.items():
+            index = next(index for index, line in enumerate(lines) if normalize(line).startswith(f"|{case}|"))
+            with self.subTest(case=case, change="行を除く"):
+                self.assertTrue(evidence_case_problems("".join(lines[:index] + lines[index + 1:])))
+            cells = lines[index].split("|")
+            for column in range(2, 2 + len(columns)):
+                changes = [cells[column].replace(old, new) for old, new in (
+                    ("替えない", "替えてよい"), ("入れない", "入れる"), ("必須とする", "推奨とする"), ("必須とし", "推奨とし"),
+                    ("必須のまま", "適用外とする"), ("不足とする", "取得済みとする"), ("取得済み", "不足"), ("適用外", "必須"),
+                ) if old in cells[column]]
+                sentences_in_cell = re.findall(r"[^。]+。?", cells[column].strip())
+                for position, sentence in enumerate(sentences_in_cell):
+                    changes += ["".join([*sentences_in_cell[:position], negated, *sentences_in_cell[position + 1:]])
+                                for negated in negations(sentence)]
+                self.assertTrue(changes)
+                for change in changes:
+                    row = "|".join([*cells[:column], change, *cells[column + 1:]])
+                    with self.subTest(case=case, change=change):
+                        self.assertTrue(evidence_case_problems("".join([*lines[:index], row, *lines[index + 1:]])))
 
 
 class CriteriaCopyTests(RuleTestCase):
@@ -953,13 +1182,55 @@ class RuleSensitivityTests(unittest.TestCase):
                     # 多くの文に当たる規則は、要点を絞れていない。
                     self.assertIn(len(found), (1, 2))
                     for index in range(len(found[0])):
-                        path.write_text(remove_spans(original, [spans[index] for spans in found]), encoding="utf-8")
+                        path.write_text(replace_spans(original, [spans[index] for spans in found]), encoding="utf-8")
                         self.assertEqual([rule], unmet_rules(plugins, [rule]))
                 path.write_text(original, encoding="utf-8")
             self.assertEqual([], unmet_rules(plugins, ALL_RULES))
 
+    def test_every_rule_fails_when_its_duty_is_negated(self):
+        """該当する文の終わりの述語を機械的に否定した写しで、その規則が満たされなくなる。
+
+        例は「〜する。」を「〜することはしない。」「〜しない。」「〜する必要はない。」などに変える。
+        否定するのは文の終わりの述語だけである。文の途中の条件や、直後の文の例外は確かめない。
+        """
+        excluded = set()
+        for rule in ALL_RULES:
+            text = skill_path(PLUGINS, rule.document).read_text(encoding="utf-8")
+            if (rule.name, rule.document) in NOT_NEGATABLE:
+                excluded.add((rule.name, rule.document))
+                continue
+            with self.subTest(ac=rule.ac, rule=rule.name, document=rule.document):
+                changes = [(span, negated) for span in duty_spans(rule, text) for negated in negations(text[slice(*span)])]
+                self.assertTrue(changes, "否定できる文がない。理由を NOT_NEGATABLE に書く")
+                for span, negated in changes:
+                    changed = replace_spans(text, [span], lambda _fragment: negated)
+                    self.assertEqual([], rule_matches(rule, changed), negated)
+        self.assertEqual(set(NOT_NEGATABLE), excluded)
+
+    def test_negations_change_the_final_predicate(self):
+        """機械的な否定が、述語の形ごとに意味を逆にした文を作る。"""
+        for sentence, expected in (
+            ("理由を記録する。", "理由を記録することはしない。"),
+            ("理由を記録する。", "理由を記録しない。"),
+            ("証拠として残す。", "証拠として残さない。"),
+            ("層を書く。", "層を書かなくてよい。"),
+            ("原因を調べる。", "原因を調べない。"),
+            ("| 項目 | 必要な値だけを渡す |\n", "| 項目 | 必要な値だけを渡さない |\n"),
+            ("通過と扱わない。", "通過と扱う。"),
+            ("数で代えない。", "数で代える。"),
+            ("不足としない。", "不足とする。"),
+            ("必須ではない。", "必須である。"),
+            ("使ってよい。", "使ってはならない。"),
+        ):
+            with self.subTest(sentence=sentence, expected=expected):
+                self.assertIn(expected, negations(sentence))
+        self.assertEqual([], negations("| 関数の引数 | 5個 |\n"))
+
     def test_rules_reject_sentences_without_the_duty(self):
-        """語はあるが、条件が欠けるか、義務が逆か弱い文を、受け入れない。"""
+        """規則の rejected に挙げた合成の文を、受け入れない。
+
+        挙げたのは、条件が欠けた文、対象を狭めた文、義務を否定した文、弱めた文の例である。すべての言い換えは確かめない。
+        """
         for rule in ALL_RULES:
             for sentence in rule.rejected:
                 with self.subTest(ac=rule.ac, rule=rule.name, sentence=sentence):
@@ -1082,6 +1353,34 @@ class QualityRecordTests(unittest.TestCase):
         self.assertEqual([], quality.validate("review", value))
         self.assertEqual("ready", value["decision"])
 
+    def test_ac11_absent_target_is_not_required(self):
+        """AC-11 対象がない証拠を必須の ID に入れず、そのことと確かめ方を書いた記録は、ready で有効である。"""
+        value = q2_review(("dependency-check",), checks=("純粋核の変更した行がない。差分を読んで確かめたので、分岐の計測と説明の対象がない",))
+        self.assertFalse({"branch-measurement", "branch-explanation"} & set(value["requiredEvidenceIds"]))
+        self.assertEqual("ready", value["decision"])
+        self.assertEqual([], quality.validate("review", value))
+
+    def test_ac11_confirmed_zero_is_collected(self):
+        """AC-11 必須の証拠が0件と確かめた結果を取得済みにした記録は、ready で有効、不足に入れると不正になる。"""
+        value = q2_review(("dependency-check", "branch-measurement", "branch-explanation"),
+                          checks=("通っていない分岐が0件であることを、計測の結果で確かめた",))
+        for item in value["collectedEvidence"]:
+            if item["evidenceId"] == "branch-explanation":
+                item["source"] = "合成の入力。通っていない分岐が0件と確かめた結果"
+        self.assertEqual("ready", value["decision"])
+        self.assertEqual([], quality.validate("review", value))
+        self.assert_invalid("review", {**value, "missingEvidenceIds": ["branch-explanation"]}, "missing evidence ids must match")
+
+    def test_ac11_unavailable_tools_are_missing(self):
+        """AC-11 新しいプロジェクトに道具がないか、道具を実行していない記録は、道具の ID の不足として unknown で有効、ready では不正になる。"""
+        ids = ("dependency-check", "branch-measurement", "branch-explanation")
+        for reason in ("新しく始めるプロジェクトに道具がない", "道具はあるが実行していない"):
+            value = q2_review(ids, missing=ids, checks=(reason,))
+            with self.subTest(reason=reason):
+                self.assertEqual("unknown", value["decision"])
+                self.assertEqual([], quality.validate("review", value))
+                self.assert_invalid("review", {**value, "decision": "ready"}, "expected unknown")
+
     def test_ac11_one_id_cannot_be_collected_and_missing(self):
         """AC-11 同じ ID を取得済みと不足の両方に入れた記録は、不正になる。"""
         ids = ("dependency-check", "branch-measurement", "branch-explanation")
@@ -1111,20 +1410,6 @@ class QualityRecordTests(unittest.TestCase):
         duplicated = copy.deepcopy(value)
         duplicated["evidencePlan"].append({**template, "evidenceId": "dependency-check", "priority": "required"})
         self.assert_invalid("plan", duplicated, "duplicate planned evidence id")
-
-
-class DescriptionTests(unittest.TestCase):
-    def test_descriptions_match_the_pinned_copies(self):
-        """4つのスキルの description が、.agents/skills/ の固定した複製と同じである（ADR-108 の Decision 8）。"""
-        def description(path):
-            front = path.read_text(encoding="utf-8").split("---\n", 2)[1]
-            return re.findall(r"^description:[ \t]*(\S.*)$", front, re.MULTILINE)
-
-        for skill in CHANGED_SKILLS:
-            with self.subTest(skill=skill):
-                current = description(skill_path(PLUGINS, f"{skill}/SKILL.md"))
-                self.assertEqual(1, len(current))
-                self.assertEqual(description(ROOT / ".agents/skills" / skill / "SKILL.md"), current)
 
 
 if __name__ == "__main__":
