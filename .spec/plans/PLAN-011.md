@@ -1,7 +1,7 @@
 ---
 id: PLAN-011
 title: "リポジトリ自身の doc build 生成土台と CI 鮮度検査（提案43 第4段・第1計画）"
-status: active
+status: done
 relations:
   serves:
     - MS-001
@@ -19,6 +19,15 @@ phases:
       - lint: clean
       - manual: 利用者が ADR-109 を承認して accepted とし、ADR-033 に従い ADR-107 および ADR-056 へ部分改訂の 3 点記録を反映した
       - manual: 独立の検分で ADR-109・MS-001・MS-002・REQ-015・PLAN-011・TASK-045 に重大な指摘が残っていないことを確かめた
+    passed:
+      commit: "f802703a4a7f08e6d751d555e8863fd564fd3694"
+      at: "2026-12-22"
+      by: "HIDE"
+      manual:
+        - condition: "利用者が ADR-109 を承認して accepted とし、ADR-033 に従い ADR-107 および ADR-056 へ部分改訂の 3 点記録を反映した"
+          result: "PR #543（f802703a4）で ADR-109 を承認し accepted へ変更、ADR-107 と ADR-056 へ ADR-033 の 3 点記録を反映済みであることを確認した"
+        - condition: "独立の検分で ADR-109・MS-001・MS-002・REQ-015・PLAN-011・TASK-045 に重大な指摘が残っていないことを確かめた"
+          result: "独立 reviewer の再検分で CONDITIONAL_PASS（重大指摘 0 件）を確認し、条件の中 2 件・軽微 3 件をすべて反映済みであることを確認した"
   - id: P2
     title: "生成土台と CI 鮮度検査"
     exit:
@@ -29,6 +38,17 @@ phases:
       - quality: {scope: phase}
       - manual: TASK-045 完了後の独立コミットで bitz-sdd doc build を実行し、docs/ への安全共存生成と --check 通過、および共存対象の手書き資産 6 項目の無変更を確かめた
       - manual: PR の CI ログで自己適用 3 検査（check / lint / doc build --check）が実行されて成功したことを確かめた
+    passed:
+      commit: "38d2c1b7ffdbbdc32b48927bef9626ce0fecc37a"
+      at: "2026-12-23"
+      by: "HIDE"
+      manual:
+        - condition: "TASK-045 完了後の独立コミットで bitz-sdd doc build を実行し、docs/ への安全共存生成と --check 通過、および共存対象の手書き資産 6 項目の無変更を確かめた"
+          result: "独立コミット（e7ab3d28c・52b62474d）で bitz-sdd doc build を実行し、doc build --check 通過（81 ファイル）と共存対象の手書き資産 6 項目の無変更（git diff 0 件）を確認した"
+        - condition: "PR の CI ログで自己適用 3 検査（check / lint / doc build --check）が実行されて成功したことを確かめた"
+          result: "PR #548 の GitHub Actions Run 51088286570（Job 157751373469）で core-unit の自己適用 3 検査および全 17 チェックの成功と Contents: read 権限維持を確認した"
+      notes:
+        - "検査の変更（.github/workflows/ci.yml、.spec/bitz.yaml、.spec/extensions/bitz-doc.yaml、ほか 6 件）: 検査関連の変更のうち .spec/bitz.yaml・REQ-014・test_structure_rules.py は origin/main（PLAN-010）の取り込みによるもの、.github/workflows/ci.yml・.spec/extensions/bitz-doc.yaml・REQ-015 の tests 登録・test_ci_changes.py・test_repo_wiring.py・test_self_doc_spec.py は TASK-045 による ADR-109・REQ-015 の実装と試験追加であり既存契約を弱めていないことを独立レビューと利用者承認で確認した"
 ---
 
 # PLAN-011 リポジトリ自身の doc build 生成土台と CI 鮮度検査（提案43 第4段・第1計画）

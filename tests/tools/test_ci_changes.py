@@ -1,9 +1,10 @@
-"""CI の変更範囲判定（`tests/tools/ci_changes.py`）の単体試験・統合試験（ADR-107）。
+"""CI の変更範囲判定（`tests/tools/ci_changes.py`）の単体試験・統合試験（ADR-107 / ADR-109 / REQ-015 AC-03）。
 
-`is_spec_only_path`・`classify_changes`・`classify_change_entries`・`parse_raw_diff_z`・
-`format_github_summary` の網羅試験と、一時 Git リポジトリでのマージコミット差分・
+`is_spec_only_path`・`is_doc_build_managed_path`・`classify_changes`・`classify_change_entries`・
+`parse_raw_diff_z`・`format_github_summary` の網羅試験と、一時 Git リポジトリでのマージコミット差分・
 2 親検証・オプション注入拒否・リネーム・シンボリックリンク・日本語パス・
-`.spec/bitz.yaml` 除外・異常系・`--github-output` / `--github-summary` 出力の統合試験を行う。
+`.spec/bitz.yaml` 除外・`doc build` 管理対象パス 9 種の許可と手書き `docs/` 等の除外・
+異常系・`--github-output` / `--github-summary` 出力の統合試験を行う。
 
 Git を子のプロセスとして起動するので、unit の層（`tests/unit/`）には置かない。
 """
@@ -171,6 +172,156 @@ class PureClassificationTests(unittest.TestCase):
         for path in invalid_paths:
             with self.subTest(path=path):
                 self.assertFalse(ci_changes.is_spec_only_path(path))
+
+    def test_is_spec_only_path_accepts_all_nine_doc_build_managed_paths(self) -> None:
+        managed_paths = [
+            "docs/.bitz-doc-manifest.json",
+            "docs/README.md",
+            "docs/glossary.md",
+            "docs/traceability.md",
+            "docs/roadmap.md",
+            "docs/review-dashboard.md",
+            "docs/book/core.md",
+            "docs/book/unclassified.md",
+            "docs/book/日本語.md",
+            "docs/book/a.md",
+            "docs/specs/REQ-015.md",
+            "docs/specs/PLAN-011.md",
+            "docs/archive/TASK-001.md",
+            "docs/archive/REQ-001.md",
+        ]
+        for path in managed_paths:
+            with self.subTest(path=path):
+                self.assertTrue(ci_changes.is_doc_build_managed_path(path))
+                self.assertTrue(ci_changes.is_spec_only_path(path))
+
+    def test_is_spec_only_path_rejects_handwritten_and_unmanaged_docs_paths(self) -> None:
+        rejected_docs_paths = [
+            "docs",
+            "docs/",
+            "docs/01.検討資料/01_概要.md",
+            "docs/02.設計書/10_決定記録/ADR-109.md",
+            "docs/03.詳細設計/schemas/result.schema.json",
+            "docs/04.提案資料/43_仕様文書からのドキュメント生成と用語集の設計.md",
+            "docs/表記規則.md",
+            "docs/用語集.md",
+            "docs/other.md",
+            "docs/index.md",
+            "docs/README.MD",
+            "docs/README.txt",
+            "docs/.bitz-doc-manifest.json.bak",
+            "docs/book",
+            "docs/book/",
+            "docs/book/.md",
+            "docs/specs/.md",
+            "docs/archive/.md",
+            "docs/book/sub/a.md",
+            "docs/specs/sub/REQ-015.md",
+            "docs/archive/2026/TASK-001.md",
+            "docs/book/core.txt",
+            "docs/book/core.MD",
+            "docs/book/core.md.bak",
+            "docs/specs/REQ-015.json",
+            "docs/archive/TASK-001.yaml",
+            "/docs/README.md",
+            "docs//README.md",
+            "docs/./README.md",
+            "docs/book/./a.md",
+            "docs/book/../README.md",
+            "docs/book/a.md/",
+            "docs\\README.md",
+            "docs/book\\a.md",
+            "docs/book/a\nb.md",
+            "docs/book/a\r.md",
+            "docs/book/a\x00.md",
+            "docs/book/a\x7f.md",
+        ]
+        for path in rejected_docs_paths:
+            with self.subTest(path=path):
+                self.assertFalse(ci_changes.is_doc_build_managed_path(path))
+                self.assertFalse(ci_changes.is_spec_only_path(path))
+
+    def test_classify_changes_doc_build_combinations(self) -> None:
+        all_nine = [
+            "docs/.bitz-doc-manifest.json",
+            "docs/README.md",
+            "docs/glossary.md",
+            "docs/traceability.md",
+            "docs/roadmap.md",
+            "docs/review-dashboard.md",
+            "docs/book/core.md",
+            "docs/specs/REQ-015.md",
+            "docs/archive/TASK-001.md",
+        ]
+        docs_only = ci_changes.classify_changes(all_nine, event_name="pull_request")
+        self.assertTrue(docs_only.spec_only)
+        self.assertFalse(docs_only.run_full)
+
+        mixed_spec_and_docs = ci_changes.classify_changes(
+            [".spec/extensions/bitz-doc.yaml", *all_nine],
+            event_name="pull_request",
+        )
+        self.assertTrue(mixed_spec_and_docs.spec_only)
+        self.assertFalse(mixed_spec_and_docs.run_full)
+
+        for excluded in (
+            "docs/01.検討資料/a.md",
+            "docs/02.設計書/a.md",
+            "docs/03.詳細設計/a.md",
+            "docs/04.提案資料/a.md",
+            "docs/表記規則.md",
+            "docs/用語集.md",
+            "docs/book/sub/a.md",
+            "docs/book/.md",
+            "docs/book/a.txt",
+            "docs/unknown.md",
+        ):
+            with self.subTest(excluded=excluded):
+                decision = ci_changes.classify_changes(
+                    [".spec/tasks/TASK-045.md", "docs/README.md", excluded],
+                    event_name="pull_request",
+                )
+                self.assertFalse(decision.spec_only)
+                self.assertTrue(decision.run_full)
+
+        for event_name in ("push", "schedule", "workflow_dispatch"):
+            with self.subTest(event=event_name):
+                decision = ci_changes.classify_changes(all_nine, event_name=event_name)
+                self.assertFalse(decision.spec_only)
+                self.assertTrue(decision.run_full)
+
+    def test_classify_change_entries_enforces_allowed_file_modes_on_doc_build_paths(self) -> None:
+        target_paths = (
+            "docs/.bitz-doc-manifest.json",
+            "docs/README.md",
+            "docs/book/core.md",
+            "docs/specs/REQ-015.md",
+            "docs/archive/TASK-001.md",
+        )
+        for path in target_paths:
+            for old_mode, new_mode, status in (
+                ("000000", "100644", "A"),
+                ("100644", "100755", "M"),
+                ("100755", "000000", "D"),
+            ):
+                with self.subTest(path=path, old=old_mode, new=new_mode):
+                    entry = ci_changes.ChangeEntry(old_mode, new_mode, status, path)
+                    decision = ci_changes.classify_change_entries([entry], event_name="pull_request")
+                    self.assertTrue(decision.spec_only)
+                    self.assertFalse(decision.run_full)
+
+            for old_mode, new_mode, status in (
+                ("000000", "120000", "A"),
+                ("120000", "100644", "T"),
+                ("100644", "120000", "T"),
+                ("000000", "160000", "A"),
+                ("160000", "000000", "D"),
+            ):
+                with self.subTest(rejected=path, old=old_mode, new=new_mode):
+                    entry = ci_changes.ChangeEntry(old_mode, new_mode, status, path)
+                    decision = ci_changes.classify_change_entries([entry], event_name="pull_request")
+                    self.assertFalse(decision.spec_only)
+                    self.assertTrue(decision.run_full)
 
     def test_classify_changes_pull_request_cases(self) -> None:
         spec_only = ci_changes.classify_changes(
@@ -614,6 +765,83 @@ class GitIntegrationTests(unittest.TestCase):
                     ],
                 )
                 self.assertIn(f"`{event_name}`", summary_file.read_text(encoding="utf-8"))
+
+    def test_pr_merge_spec_and_doc_build_managed_paths_is_spec_only(self) -> None:
+        repo = self._init_base_repo()
+
+        def apply_changes() -> None:
+            paths = [
+                ".spec/extensions/bitz-doc.yaml",
+                "docs/.bitz-doc-manifest.json",
+                "docs/README.md",
+                "docs/glossary.md",
+                "docs/traceability.md",
+                "docs/roadmap.md",
+                "docs/review-dashboard.md",
+                "docs/book/core.md",
+                "docs/specs/REQ-015.md",
+                "docs/archive/TASK-001.md",
+            ]
+            for path in paths:
+                repo.write(path, f"# {path}\n")
+            repo.commit("spec と doc build 管理対象 9 種を追加", *paths)
+
+        base_sha, _ = repo.make_pr_merge(apply_changes)
+        completed = repo.run_cli("--event", "pull_request")
+        self.assertEqual(completed.returncode, 0, completed.stderr)
+        payload = json.loads(completed.stdout)
+        self.assertTrue(payload["spec_only"])
+        self.assertFalse(payload["run_full"])
+        self.assertEqual(payload["base_sha"], base_sha)
+        self.assertEqual(payload["changed_count"], 10)
+
+    def test_pr_merge_handwritten_docs_or_unmanaged_docs_triggers_full_run(self) -> None:
+        excluded_paths = [
+            "docs/01.検討資料/note.md",
+            "docs/02.設計書/design.md",
+            "docs/03.詳細設計/schemas/result.schema.json",
+            "docs/04.提案資料/43.md",
+            "docs/表記規則.md",
+            "docs/用語集.md",
+            "docs/unknown.md",
+            "docs/book/sub/a.md",
+            "docs/book/.md",
+            "docs/specs/REQ-015.txt",
+        ]
+        for excluded in excluded_paths:
+            with self.subTest(excluded=excluded):
+                repo = self._init_base_repo()
+
+                def apply_changes(target: str = excluded) -> None:
+                    repo.write("docs/README.md", "# generated\n")
+                    repo.write(target, "# handwritten or unmanaged\n")
+                    repo.commit("docs 変更", "docs/README.md", target)
+
+                repo.make_pr_merge(apply_changes)
+                completed = repo.run_cli("--event", "pull_request")
+                self.assertEqual(completed.returncode, 0, completed.stderr)
+                payload = json.loads(completed.stdout)
+                self.assertFalse(payload["spec_only"])
+                self.assertTrue(payload["run_full"])
+
+    def test_pr_merge_symlink_on_doc_build_managed_path_triggers_full_run(self) -> None:
+        for managed in ("docs/README.md", "docs/book/core.md"):
+            with self.subTest(managed=managed):
+                repo = self._init_base_repo()
+
+                def apply_changes(target: str = managed) -> None:
+                    link_path = repo.root / target
+                    link_path.parent.mkdir(parents=True, exist_ok=True)
+                    os.symlink("../README.md", link_path)
+                    repo.commit("doc build 管理対象パスへシンボリックリンクを追加", target)
+
+                repo.make_pr_merge(apply_changes)
+                completed = repo.run_cli("--event", "pull_request")
+                self.assertEqual(completed.returncode, 0, completed.stderr)
+                payload = json.loads(completed.stdout)
+                self.assertFalse(payload["spec_only"])
+                self.assertTrue(payload["run_full"])
+                self.assertEqual(payload["changed_paths"], [managed])
 
     def test_external_diff_env_does_not_affect_result(self) -> None:
         repo = self._init_base_repo()
