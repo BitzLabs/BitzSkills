@@ -13,7 +13,9 @@ from bitz_github.target import is_repository_name
 
 USAGE = """\
 使い方: github_setup.py policy [--repo <owner>/<repo>] [--draft <パス>] [--format json|text]
+        github_setup.py check [--repo <owner>/<repo>] [--draft <パス>] [--format json|text]
         github_setup.py --help"""
+COMMANDS = ("policy", "check")
 FORMATS = ("json", "text")
 OPTIONS = ("--repo", "--draft", "--format")
 
@@ -22,6 +24,7 @@ _OPTION_NAME = re.compile(r"--[A-Za-z][A-Za-z-]*")
 
 @dataclass(frozen=True)
 class Options:
+    command: str
     repo: str | None
     draft: str | None
     format: str
@@ -52,8 +55,8 @@ def _split(arguments: Sequence[str]) -> tuple[list[str], list[tuple[str, str | N
 
 def _command_reasons(positionals: Sequence[str]) -> list[str]:
     if not positionals:
-        return ["コマンド `policy` がない"]
-    reasons = [] if positionals[0] == "policy" else ["知らないコマンドがある。使えるのは `policy` だけである"]
+        return ["コマンド `policy` か `check` がない"]
+    reasons = [] if positionals[0] in COMMANDS else ["知らないコマンドがある。使えるのは `policy` と `check` である"]
     if len(positionals) > 1:
         reasons.append("余分な引数がある")
     return reasons
@@ -94,4 +97,4 @@ def parse(arguments: Sequence[str]) -> Options | list[str]:
     if reasons:
         return reasons
     values = {name: value for name, value in options if value is not None}
-    return Options(values.get("--repo"), values.get("--draft"), values.get("--format", "text"))
+    return Options(positionals[0], values.get("--repo"), values.get("--draft"), values.get("--format", "text"))

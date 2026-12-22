@@ -78,7 +78,7 @@ def _choice(*values: str) -> Check:
     return _text(lambda value: value in values, f"{'、'.join(f'`{value}`' for value in values)} のどれでもない")
 
 
-def _array(item: Check, *, minimum: int = 0, unique: bool = True) -> Check:
+def _array(item: Check, *, minimum: int = 0, maximum: int | None = None, unique: bool = True) -> Check:
     """配列の規則。重複は、型の合う要素どうしで調べ、後に現れた要素の誤りとする。"""
 
     def check(key: str, value: object) -> Iterator[Problem]:
@@ -87,6 +87,8 @@ def _array(item: Check, *, minimum: int = 0, unique: bool = True) -> Check:
             return
         if len(value) < minimum:
             yield _value_problem(key, f"要素が{minimum}件以上ない")
+        if maximum is not None and len(value) > maximum:
+            yield _value_problem(key, f"要素が{maximum}件を超えている")
         first: dict[object, int] = {}
         for index, element in enumerate(value):
             problems = list(item(f"{key}[{index}]", element))
@@ -156,7 +158,7 @@ FIELDS: Mapping[KeyPath, Field] = {
     ("security", "privateVulnerabilityReporting"): Field(_boolean),
     ("files", "required"): Field(_array(_text(
         _is_relative_path,
-        "リポジトリのルートからの相対パスでない（空、`.`、`..` の成分とバックスラッシュを含められない）"))),
+        "リポジトリのルートからの相対パスでない（空、`.`、`..` の成分とバックスラッシュを含められない）"), maximum=50)),
     ("issue", "language"): Field(
         _text(lambda value: value == "reporter" or _LANGUAGE.fullmatch(value), "`reporter` でも言語のタグでもない"),
         default="reporter"),
@@ -177,7 +179,7 @@ def dotted(path: KeyPath) -> str:
     return ".".join(path)
 
 
-def _lookup(document: Mapping[str, object], path: KeyPath) -> object | None:
+def lookup(document: Mapping[str, object], path: KeyPath) -> object | None:
     """`path` の値を返す。書かれていないか、途中が表でなければ `None` を返す（TOML の値は `None` にならない）。"""
     value: object = document
     for name in path:
@@ -206,22 +208,22 @@ def _check_table(document: Mapping[str, object], parent: KeyPath = ()) -> Iterat
 
 def _check_required(document: Mapping[str, object]) -> Iterator[Problem]:
     for path, field in FIELDS.items():
-        if field.required and _lookup(document, path) is None:
+        if field.required and lookup(document, path) is None:
             yield Problem("POLICY-KEY-MISSING", dotted(path), "必須のキーがない")
 
 
 def _valid_value(document: Mapping[str, object], path: KeyPath) -> object | None:
     """それ自身の規則に合う値だけを返す。組合せの検査に使う。"""
-    value = _lookup(document, path)
+    value = lookup(document, path)
     if value is None or any(FIELDS[path].check(dotted(path), value)):
         return None
     return value
 
 
 def _check_merge_method(document: Mapping[str, object]) -> Iterator[Problem]:
-    if _lookup(document, ("merge", "defaultMethod")) is None:
+    if lookup(document, ("merge", "defaultMethod")) is None:
         return
-    if _lookup(document, ("merge", "methods")) is None:
+    if lookup(document, ("merge", "methods")) is None:
         yield Problem("POLICY-KEY-MISSING", "merge.methods", "`merge.defaultMethod` を書くなら、このキーも必要である")
         return
     default = _valid_value(document, ("merge", "defaultMethod"))
@@ -257,7 +259,7 @@ def completed(document: Mapping[str, object]) -> dict[str, object]:
     """誤りのない方針に、省いた値を補う。設定の期待値を書くキーは補わない。キーは規範の順に並べる。"""
     result: dict[str, object] = {}
     for path in _ORDER:
-        value = _lookup(document, path)
+        value = lookup(document, path)
         if path in FIELDS:
             value = FIELDS[path].default if value is None else copy.deepcopy(value)
         elif value is not None:

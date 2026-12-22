@@ -13,8 +13,8 @@
 | 種別 | TASK |
 | 状態 | `done` |
 | 元パス | `.spec/tasks/TASK-046.md` |
-| 宣言関係 | addresses: [REQ-016:AC-01](../specs/REQ-016.md), addresses: [REQ-016:AC-02](../specs/REQ-016.md), addresses: [REQ-016:AC-03](../specs/REQ-016.md), addresses: [REQ-016:AC-04](../specs/REQ-016.md), addresses: [REQ-016:AC-05](../specs/REQ-016.md), addresses: [REQ-016:AC-06](../specs/REQ-016.md), addresses: [REQ-016:AC-07](../specs/REQ-016.md), addresses: [REQ-016:AC-08](../specs/REQ-016.md), addresses: [REQ-016:AC-09](../specs/REQ-016.md), addresses: [REQ-016:AC-10](../specs/REQ-016.md), addresses: [REQ-016:AC-11](../specs/REQ-016.md), addresses: [REQ-016:AC-12](../specs/REQ-016.md), x-plan: [PLAN-012](../specs/PLAN-012.md) |
-| 逆引き関係 | requires ← [TASK-047](../specs/TASK-047.md) (`TASK-046`) |
+| 宣言関係 | addresses: [REQ-016:AC-01](../specs/REQ-016.md), addresses: [REQ-016:AC-02](../specs/REQ-016.md), addresses: [REQ-016:AC-03](../specs/REQ-016.md), addresses: [REQ-016:AC-04](../specs/REQ-016.md), addresses: [REQ-016:AC-05](../specs/REQ-016.md), addresses: [REQ-016:AC-06](../specs/REQ-016.md), addresses: [REQ-016:AC-07](../specs/REQ-016.md), addresses: [REQ-016:AC-08](../specs/REQ-016.md), addresses: [REQ-016:AC-09](../specs/REQ-016.md), addresses: [REQ-016:AC-10](../specs/REQ-016.md), addresses: [REQ-016:AC-11](../specs/REQ-016.md), addresses: [REQ-016:AC-12](../specs/REQ-016.md), x-plan: [PLAN-012](PLAN-012.md) |
+| 逆引き関係 | requires ← [TASK-047](TASK-047.md) (`TASK-046`) |
 
 
 # TASK-046 方針ファイルの規範を書き、既定のブランチの版の読み取りと検証を作る

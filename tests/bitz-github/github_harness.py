@@ -32,12 +32,15 @@ FAKE_GH = """\
 #!{python} -IS
 import json, os, sys, time
 home = os.path.dirname(os.path.abspath(__file__))
-with open(os.path.join(home, "gh.log"), "a", encoding="utf-8") as log:
-    log.write(json.dumps({{"argv": sys.argv[1:], "environment": dict(os.environ)}}) + "\\n")
 with open(os.path.join(home, "routes.json"), encoding="utf-8") as stream:
     route = json.load(stream).get(sys.argv[-1])
+with open(os.path.join(home, "gh.log"), "a", encoding="utf-8") as log:
+    entry = {{"argv": sys.argv[1:], "environment": dict(os.environ), "planned": route is not None}}
+    log.write(json.dumps(entry) + "\\n")
 if route is None:
     sys.exit(99)
+if route.get("last"):  # この応答を返した後は、`gh` を起動できなくする
+    os.chmod(os.path.abspath(__file__), 0o644)
 time.sleep(route["sleep"])
 sys.stderr.write(route["stderr"])
 sys.stdout.buffer.write(route["stdout"].encode("utf-8"))
@@ -176,6 +179,17 @@ class ToolCase(unittest.TestCase):
     def gh_calls(self) -> list[dict]:
         log = self.bin / "gh.log"
         return [json.loads(line) for line in log.read_text(encoding="utf-8").splitlines()] if log.exists() else []
+
+    def assert_planned_gets(self) -> None:
+        """受け取った要求が、すべて用意したパスへの GET である。用意のないパスは、余分な要求か、パスの誤りである。"""
+        for call in self.gh_calls():
+            argv = call["argv"]
+            self.assertTrue(call["planned"], f"想定しない要求: {argv[-1]}")
+            self.assertEqual(argv[:1] + argv[2:6], ["api", "--hostname", "github.com", "--method", "GET"])
+            self.assertFalse({"-f", "-F", "--field", "--raw-field", "--input", "--paginate"} & set(argv))
+
+    def clear_calls(self) -> None:
+        (self.bin / "gh.log").unlink(missing_ok=True)
 
     def endpoints(self) -> list[str]:
         return [call["argv"][-1] for call in self.gh_calls()]

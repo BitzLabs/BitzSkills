@@ -14,6 +14,7 @@
     "archive/PLAN-009.md",
     "archive/PLAN-010.md",
     "archive/PLAN-011.md",
+    "archive/PLAN-012.md",
     "archive/PLAN-013.md",
     "archive/TASK-001.md",
     "archive/TASK-002.md",
@@ -61,6 +62,7 @@
     "archive/TASK-044.md",
     "archive/TASK-045.md",
     "archive/TASK-046.md",
+    "archive/TASK-047.md",
     "archive/TASK-048.md",
     "book/core.md",
     "book/github.md",
@@ -73,7 +75,6 @@
     "roadmap.md",
     "specs/MS-001.md",
     "specs/MS-002.md",
-    "specs/PLAN-012.md",
     "specs/REQ-001.md",
     "specs/REQ-002.md",
     "specs/REQ-003.md",
@@ -92,7 +93,6 @@
     "specs/REQ-016.md",
     "specs/REQ-017.md",
     "specs/REQ-018.md",
-    "specs/TASK-047.md",
     "specs/TECH-001.md",
     "traceability.md"
   ]

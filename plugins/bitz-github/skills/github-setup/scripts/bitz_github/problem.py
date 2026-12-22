@@ -1,4 +1,4 @@
-"""結果に示す誤りと、誤りのコードから決まる状態と終了コード（規範 §5.1、§5.2）。"""
+"""結果に示す誤りと、誤りのコードから決まる状態と終了コード（規範 01 §5.1、§5.2）。"""
 
 from __future__ import annotations
 
@@ -6,7 +6,8 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 
 VALID, INVALID, UNRESOLVED = "valid", "invalid", "unresolved"
-EXIT_CODES = {VALID: 0, INVALID: 4, UNRESOLVED: 3}
+MATCHED, MISMATCHED = "matched", "mismatched"  # コマンド `check` だけの状態（規範 02 §1）
+EXIT_CODES = {VALID: 0, MATCHED: 0, MISMATCHED: 1, UNRESOLVED: 3, INVALID: 4}
 
 STATUS_BY_CODE = {
     "POLICY-TOO-LARGE": INVALID,

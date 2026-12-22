@@ -17,6 +17,7 @@ from bitz_github.problem import Problem
 from bitz_github.target import is_repository_name
 
 DONE, TIMEOUT, UNAVAILABLE = "done", "timeout", "unavailable"
+UNINTERPRETABLE = "応答を解釈できない"
 
 _HEAD = re.compile(rb"HTTP/[0-9.]+ ([0-9]{3})\b.*?\r?\n\r?\n", re.DOTALL)
 _COMMIT_ID = re.compile(r"[0-9a-f]{40}|[0-9a-f]{64}")
@@ -63,43 +64,73 @@ def _unresolved(subject: str, reason: str) -> Problem:
     return Problem("GITHUB-UNRESOLVED", None, f"{subject}を確かめられない: {reason}")
 
 
-def _status_reason(status: int) -> str:
+def status_reason(status: int) -> str:
     default = "GitHub の側の誤り" if status >= 500 else "想定しない応答"
     return f"HTTP {status}（{_STATUS_REASONS.get(status, default)}）"
 
 
-def _split_reply(raw: RawReply, subject: str) -> tuple[int, bytes] | Problem:
-    """`gh` の結果を、HTTP の状態コードと本文に分ける。"""
-    if raw.outcome == UNAVAILABLE:
-        return Problem("GH-UNAVAILABLE", None, "`gh` を起動できない。GitHub CLI を導入し、`PATH` に置く")
+@dataclass(frozen=True)
+class Reply:
+    """HTTP の応答。`exit_code` は `gh` の終了コードで、400以上の状態コードでは0にならない。"""
+
+    status: int
+    head: str
+    body: bytes
+    exit_code: int
+
+
+def split_reply(raw: RawReply) -> Reply | str:
+    """`gh` の結果を HTTP の応答に分ける。応答を得られていなければ、その理由を返す。"""
     if raw.outcome == TIMEOUT:
-        return _unresolved(subject, "制限時間の中に応答がない")
+        return "制限時間の中に応答がない"
     head = _HEAD.match(raw.output)
-    if head is None:
-        if raw.exit_code == _GH_EXIT_AUTH:
-            return _unresolved(subject, "`gh` が GitHub に認証されていない")
-        return _unresolved(subject, f"`gh` から HTTP の応答を得られない（`gh` の終了コード {raw.exit_code}）")
-    return int(head.group(1)), raw.output[head.end():]
+    if head is not None:
+        return Reply(int(head.group(1)), head.group().decode("latin-1"), raw.output[head.end():], raw.exit_code)
+    if raw.exit_code == _GH_EXIT_AUTH:
+        return "`gh` が GitHub に認証されていない"
+    return f"`gh` から HTTP の応答を得られない（`gh` の終了コード {raw.exit_code}）"
+
+
+def json_body(reply: Reply) -> object | None:
+    """本文の JSON の値を返す。JSON として読めなければ `None` を返す。"""
+    try:
+        return json.loads(reply.body.decode("utf-8"))
+    except (ValueError, RecursionError):
+        return None
+
+
+def success_json(reply: Reply) -> tuple[object, str | None]:
+    """200の応答の JSON の値と、読めない理由の組を返す。読めれば、理由は `None` である。"""
+    if reply.status != 200:
+        return None, status_reason(reply.status)
+    if reply.exit_code != 0:
+        return None, f"応答の途中で `gh` が失敗した（`gh` の終了コード {reply.exit_code}）"
+    value = json_body(reply)
+    return value, UNINTERPRETABLE if value is None else None
+
+
+def gh_unavailable() -> Problem:
+    return Problem("GH-UNAVAILABLE", None, "`gh` を起動できない。GitHub CLI を導入し、`PATH` に置く")
+
+
+def _split_or_problem(raw: RawReply, subject: str) -> Reply | Problem:
+    if raw.outcome == UNAVAILABLE:
+        return gh_unavailable()
+    reply = split_reply(raw)
+    return _unresolved(subject, reply) if isinstance(reply, str) else reply
 
 
 def _read_json(raw: RawReply, subject: str) -> object | Problem:
     """200の応答の JSON の値を返す。"""
-    reply = _split_reply(raw, subject)
+    reply = _split_or_problem(raw, subject)
     if isinstance(reply, Problem):
         return reply
-    status, body = reply
-    if status != 200:
-        return _unresolved(subject, _status_reason(status))
-    if raw.exit_code != 0:
-        return _unresolved(subject, f"応答の途中で `gh` が失敗した（`gh` の終了コード {raw.exit_code}）")
-    try:
-        return json.loads(body.decode("utf-8"))
-    except (ValueError, RecursionError):
-        return _uninterpretable(subject)
+    value, reason = success_json(reply)
+    return value if reason is None else _unresolved(subject, reason)
 
 
 def _uninterpretable(subject: str) -> Problem:
-    return _unresolved(subject, "応答を解釈できない")
+    return _unresolved(subject, UNINTERPRETABLE)
 
 
 def read_repository(raw: RawReply, name: str) -> Repository | Problem:
@@ -136,8 +167,8 @@ def read_head_commit(raw: RawReply, branch: str) -> str | Problem:
 def read_policy_content(raw: RawReply) -> bytes | Problem:
     """方針ファイルの取得の応答から、内容を読む。リポジトリとコミットを読めた後の404だけを、方針がないとする。"""
     subject = "方針ファイルの有無と内容"
-    reply = _split_reply(raw, subject)
-    if not isinstance(reply, Problem) and reply[0] == 404:
+    reply = _split_or_problem(raw, subject)
+    if isinstance(reply, Reply) and reply.status == 404:
         return Problem("POLICY-NOT-FOUND", None, f"既定のブランチの先頭のコミットに `{POLICY_PATH}` がない")
     value = _read_json(raw, subject)
     if isinstance(value, Problem):

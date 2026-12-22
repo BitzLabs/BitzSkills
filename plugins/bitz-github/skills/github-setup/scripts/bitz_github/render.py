@@ -68,42 +68,63 @@ def _json_escape(character: str) -> str:
     return "".join(f"\\u{digits[start:start + 4]}" for start in range(0, len(digits), 4))
 
 
+def source_document(source: Source) -> dict[str, object]:
+    return {"kind": source.kind, "path": source.path, "branch": source.branch, "commit": source.commit}
+
+
+def errors_document(problems: Sequence[Problem]) -> list[dict[str, object]]:
+    return [{"code": p.code, "key": p.key, "message": p.message} for p in ordered(problems)]
+
+
+def json_text(document: Mapping[str, object]) -> str:
+    return _json_escaped(json.dumps(document, ensure_ascii=False, indent=2)) + "\n"
+
+
+def visible_lines(lines: Sequence[str]) -> str:
+    return "".join(f"{visible(line)}\n" for line in lines)
+
+
 def as_document(outcome: Outcome) -> dict[str, object]:
-    source = outcome.source
     return {
         "schemaVersion": SCHEMA_VERSION,
         "operation": "policy",
         "status": outcome.status,
         "repository": outcome.repository,
-        "source": {"kind": source.kind, "path": source.path, "branch": source.branch, "commit": source.commit},
+        "source": source_document(outcome.source),
         "policy": outcome.policy,
-        "errors": [{"code": p.code, "key": p.key, "message": p.message} for p in ordered(outcome.problems)],
+        "errors": errors_document(outcome.problems),
     }
 
 
 def to_json(outcome: Outcome) -> str:
-    return _json_escaped(json.dumps(as_document(outcome), ensure_ascii=False, indent=2)) + "\n"
+    return json_text(as_document(outcome))
 
 
-def to_text(outcome: Outcome) -> str:
-    source = outcome.source
-    lines = [
-        f"状態: {outcome.status}（{_STATUS_TEXT[outcome.status]}）",
-        f"対象のリポジトリ: {outcome.repository or '決まっていない'}",
-        f"方針の出所: {_SOURCE_TEXT[source.kind]}（{source.path}）",
-    ]
+def source_lines(source: Source) -> list[str]:
+    lines = [f"方針の出所: {_SOURCE_TEXT[source.kind]}（{source.path}）"]
     if source.branch is not None:
         lines.append(f"既定のブランチ: {source.branch}")
     if source.commit is not None:
         lines.append(f"読んだコミット: {source.commit}")
+    return lines
+
+
+def error_lines(problems: Sequence[Problem]) -> list[str]:
+    if not problems:
+        return []
+    return ["誤り:", *(f"  {p.code}{f' {p.key}' if p.key is not None else ''}: {p.message}" for p in ordered(problems))]
+
+
+def to_text(outcome: Outcome) -> str:
+    lines = [
+        f"状態: {outcome.status}（{_STATUS_TEXT[outcome.status]}）",
+        f"対象のリポジトリ: {outcome.repository or '決まっていない'}",
+        *source_lines(outcome.source),
+    ]
     if outcome.policy is not None:
         lines.append("方針:")
         lines += [f"  {key} = {json.dumps(value, ensure_ascii=False)}" for key, value in policy_lines(outcome.policy)]
-    if outcome.problems:
-        lines.append("誤り:")
-        lines += [f"  {p.code}{f' {p.key}' if p.key is not None else ''}: {p.message}"
-                  for p in ordered(outcome.problems)]
-    return "".join(f"{visible(line)}\n" for line in lines)
+    return visible_lines([*lines, *error_lines(outcome.problems)])
 
 
 def render(outcome: Outcome, output_format: str) -> str:

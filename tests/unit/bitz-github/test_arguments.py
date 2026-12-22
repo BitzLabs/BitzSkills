@@ -20,12 +20,20 @@ class ArgumentTests(unittest.TestCase):
             self.assertIn(part, reason)
 
     def test_defaults(self):
-        self.assertEqual(parse(["policy"]), Options(repo=None, draft=None, format="text"))
+        self.assertEqual(parse(["policy"]), Options(command="policy", repo=None, draft=None, format="text"))
 
     def test_every_option_in_both_forms(self):
-        expected = Options(repo="owner/repo", draft="a b.toml", format="json")
+        expected = Options(command="policy", repo="owner/repo", draft="a b.toml", format="json")
         self.assertEqual(parse(["policy", "--repo", "owner/repo", "--draft", "a b.toml", "--format", "json"]), expected)
         self.assertEqual(parse(["--format=json", "--draft=a b.toml", "policy", "--repo=owner/repo"]), expected)
+
+    def test_check_takes_the_same_options(self):
+        """規範 02 §1: 引数の規則は `policy` と同じとする。"""
+        self.assertEqual(parse(["check"]), Options(command="check", repo=None, draft=None, format="text"))
+        self.assertEqual(parse(["check", "--draft=d", "--repo", "o/r", "--format", "json"]),
+                         Options(command="check", repo="o/r", draft="d", format="json"))
+        self.assert_reasons(["policy", "check"], "余分な引数")
+        self.assert_reasons(["check", "--fix"], "`--fix`")
 
     def test_draft_path_is_kept_as_written(self):
         self.assertEqual(parse(["policy", "--draft", "./x/../y=z"]).draft, "./x/../y=z")
@@ -33,8 +41,8 @@ class ArgumentTests(unittest.TestCase):
         self.assertEqual(parse(["policy", "--draft=--odd"]).draft, "--odd")
 
     def test_command_is_required_and_single(self):
-        self.assert_reasons([], "`policy` がない")
-        self.assert_reasons(["check"], "知らないコマンド")
+        self.assert_reasons([], "`policy` か `check` がない")
+        self.assert_reasons(["apply"], "知らないコマンド")
         self.assert_reasons(["policy", "extra"], "余分な引数")
 
     def test_repeated_options(self):
@@ -77,7 +85,7 @@ class ArgumentTests(unittest.TestCase):
         self.assertEqual(parse(["policy", "--repo", "octo_corp/repo"]).repo, "octo_corp/repo")
 
     def test_all_reasons_are_reported_together(self):
-        self.assert_reasons(["check", "--repo", "x", "--nope", "--format", "xml"],
+        self.assert_reasons(["apply", "--repo", "x", "--nope", "--format", "xml"],
                             "知らないコマンド", "`--repo`", "`--nope`", "`--format`")
 
     def test_reasons_never_repeat_values(self):
@@ -92,7 +100,7 @@ class ArgumentTests(unittest.TestCase):
                 self.assertNotIn("user", "".join(reasons))
 
     def test_usage_lists_every_option(self):
-        for word in ("policy", "--repo", "--draft", "--format", "json|text", "--help"):
+        for word in ("policy", "check", "--repo", "--draft", "--format", "json|text", "--help"):
             self.assertIn(word, USAGE)
 
 

@@ -19,7 +19,7 @@ from github_harness import PLUGIN, SCRIPTS  # noqa: E402
 
 sys.path.insert(0, str(SCRIPTS))
 
-from bitz_github import policy  # noqa: E402
+from bitz_github import compare, policy  # noqa: E402
 from bitz_github.problem import STATUS_BY_CODE  # noqa: E402
 
 NORM = (PLUGIN / "spec/01_policy.md").read_text(encoding="utf-8")
@@ -114,11 +114,33 @@ class KeyAgreementTests(unittest.TestCase):
         for node in found:
             self.assertIs(node["additionalProperties"], False)
 
+    def test_compared_keys_are_the_items(self):
+        """規範 01 §4 の「比較」が「する」のキーが、チェックの項目と順序まで一致する。報告の項目は、必須のチェックの直後にある。"""
+        rows = re.findall(r"(?m)^\| `([^`]+)` \|.*\| (する|しない) \|", section("4. キー"))
+        compared = {key for key, column in rows if column == "する"}
+        self.assertIn("issue.labels.<名前>", compared)
+        expected = [key for key in norm_table()
+                    if key in compared or key.startswith("issue.labels.")]
+        items = list(compare.ITEM_KEYS)
+        position = items.index("merge.requiredChecks.reported")
+        self.assertEqual(items[position - 1], "merge.requiredChecks")
+        self.assertEqual(items[:position] + items[position + 1:], expected)
+
     def test_error_codes_are_the_same(self):
         """§5.2 の表のコードと状態が、実装と一致する。"""
         rows = re.findall(r"(?m)^\| `([A-Z-]+)` \| `([a-z]+)` \|", section("5.2 誤りのコード"))
         self.assertEqual(dict(rows), STATUS_BY_CODE)
         self.assertEqual(len(rows), 15)
+
+
+class SkillReferenceTests(unittest.TestCase):
+    def test_keys_in_the_skill_are_the_copy_of_the_norm(self):
+        """スキルだけを導入してもキーを確かめられるように、規範 §4 をそのまま同梱している。"""
+        reference = (SCRIPTS.parent / "references/policy-keys.md").read_text(encoding="utf-8")
+        copied = reference.split("\n## キー\n\n", 1)[1]
+        self.assertIn("| `merge.methods` |", copied)
+        self.assertEqual(copied, NORM.split("\n## 4. キー\n\n", 1)[1].split("\n## 5. ", 1)[0])
+        self.assertIn("(references/policy-keys.md)", (SCRIPTS.parent / "SKILL.md").read_text(encoding="utf-8"))
 
 
 class SchemaAgreementTests(unittest.TestCase):
@@ -152,7 +174,8 @@ class SchemaAgreementTests(unittest.TestCase):
         values = [
             True, False, 0, 1, 10, 11, 365, 366, -1, 1.5, "", "merge", "squash", "auto", "ask", "read", "all", "selected",
             "1.0", "reporter", "ja", "en-US", "x" * 50, "x" * 51, "x" * 201, " x", "x ", "a\nb", "a\n", "a\x9f", "a/", "a/\n",
-            [], ["merge"], ["merge", "rebase"], ["merge", "merge"], ["feat/"], ["feat/\n"], ["DeployKey", "Team:3"],
+            [], ["merge"], ["merge", "rebase"], ["merge", "merge"], ["feat/"], ["feat/\n"], ["DeployKey", "Team:3"], ["User:1"],
+            [f"f{index}" for index in range(50)], [f"f{index}" for index in range(51)],
             ["Team:0"], ["x" * 200], ["x" * 201], [" x"], [""], [1], [True], ["a/b", ".github/c"], ["a/../b"], ["/a"],
             ["a/"], ["a\\b"], ["a\n"], [["make"]], [["make", "make", ""]], [["make"], ["make"]], [[]], [[""]], [["a", 1]],
             [["a", "\x1b"]], {}, {"a": 1},

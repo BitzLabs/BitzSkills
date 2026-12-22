@@ -2,6 +2,7 @@
 """`github-setup` スキルの道具の入口。
 
 `python3 <スキル>/scripts/github_setup.py policy [--repo <owner>/<repo>] [--draft <パス>] [--format json|text]`
+`python3 <スキル>/scripts/github_setup.py check [--repo <owner>/<repo>] [--draft <パス>] [--format json|text]`
 `python3 <スキル>/scripts/github_setup.py --help`
 
 Python 3.12 以上の標準ライブラリと、`gh`、`git` だけを使う（ADR-110）。GitHub と作業ツリーに書き込まない。
@@ -36,9 +37,14 @@ def run(arguments):
     here = os.path.dirname(os.path.realpath(__file__))
     if here not in sys.path:
         sys.path.insert(0, here)
-    from bitz_github.cli import main
+    try:
+        from bitz_github.cli import main
 
-    return main(arguments)
+        return main(arguments)
+    except Exception as unexpected:
+        # Python が例外で終わるときの終了コード1は、`check` の不一致と同じなので、そのまま終わらせない。例外の文は示さない
+        sys.stderr.write("エラー: 想定外の例外が起きた: %s\n" % type(unexpected).__name__)
+        return EXIT_UNRESOLVED
 
 
 if __name__ == "__main__":
