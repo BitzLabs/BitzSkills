@@ -11,3 +11,9 @@
 - 行ったこと: 全 206 語を .spec/glossary/01-product.yaml〜10-flow.yaml（order 1〜10、forbid 85 語、除外 12 語と未移管定義元は notes 保持）へ移管し、docs/表記規則.md（冒頭・§2 の 3/5/6・§3.3・§11 追加、§10 保持）・.spec/extensions/bitz-doc.yaml（REQ-018・独立章 glossary-conventions）・AGENTS.md・移行案内化した旧 docs/用語集.md・tests/tools/test_self_glossary_spec.py を実装し、REQ-018 へ tests 登録した
 - 検証と結果: tests/tools/test_*.py 全 236 件通過、PYTHONHASHSEED=12345 で test_self_glossary_spec.py 全 5 件通過、bitz check --full 診断 0 件、bitz-sdd lint 終了コード 0（エラー 0・DOC-CONFIG-UNCLASSIFIED 0・LINK-BROKEN 0・既知許容 4 ファイルの GLOSSARY-FORBID-TERM 19 件のみ）、validate_conformance.py 通過（links 785 件エラー 0・pending []）
 - 次に行うこと: TASK-048 実装をコミットし、独立コミットで bitz-sdd doc build を実行したうえで record verify TASK-048 と P2 PR 作成へ進む
+
+## 2026-12-23T06:30:49+09:00
+- 状態: 進行中
+- 行ったこと: 独立コミット（ffe15b421）で bitz-sdd doc build を実行し、clean tree 上で bitz-sdd record verify TASK-048 を実行して検証記録を採取した
+- 検証と結果: doc build: passed（glossary.md・book/glossary-conventions.md 生成、book/unclassified.md 自動削除、--check 通過）、record verify TASK-048: passed（verify-ffe15b42144fa26793c4e0641582d505ecb284f4.json、exitCode 0）
+- 次に行うこと: 検証記録をコミットして P2 PR を作成し、GitHub Actions の全必須チェック通過を確認したうえで独立 reviewer による Q2 品質レビューを実施する
