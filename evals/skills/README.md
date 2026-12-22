@@ -10,7 +10,7 @@ Core の Gate A〜C とは独立しており、ここでの判定を Core の合
 | ディレクトリ | 役割 | 詳細 |
 |---|---|---|
 | `runtime/` | 全評価で共通の実行基盤（台帳・汎用再開・停止分類・MCP ホスト・枠実行・独立検分親照合・3 エージェント Driver） | [runtime/README.md](runtime/README.md) |
-| `suites/` | 共通実行基盤上の評価スイート層（`routing.py`、`core.py`） | [suites/README.md](suites/README.md) |
+| `suites/` | 共通実行基盤上の評価スイート層（`routing.py`、`core.py`、開発用の設問と準備記録の照合） | [suites/README.md](suites/README.md) |
 | `cases/` | 発火・安全評価の公開ケース（46件）と開発回帰ケース（`regressions/`） | [cases/README.md](cases/README.md) |
 | `schemas/` | ケース・判断・報告・独立検分の JSON Schema（Draft 2020-12） | [schemas/README.md](schemas/README.md) |
 | `contracts/` | 実行契約・独立検分契約・版付きイベントカタログ（既定 `0.7.10`、7入口の開発版 `0.8.0`・`0.8.1`） | [contracts/README.md](contracts/README.md) |
@@ -39,6 +39,24 @@ uv run --python 3.12 --project plugins/bitz-core --with jsonschema==4.23.0 \
 ```bash
 uv run evals/skills/validate.py audit --evaluation-set-version 0.8.1
 ```
+
+<a id="audit-actions"></a>
+### SDD・品質の開発用対照例を調べる（audit-actions）
+
+[対照例](cases/README.md#sdd-の操作と証拠の対照例)の全10件を読み、ID、担当、項目、必須・禁止行動の重複や矛盾を検査する。
+`sdd` は SA-001〜008、`quality` は SA-009・010 が対象。`--prompts` を付けると、対象の `caseId`、`prompt`、`context` だけを ID 順で表示する。
+
+```sh
+python3 -B evals/skills/cli.py audit-actions --suite sdd
+python3 -B evals/skills/cli.py audit-actions --suite quality --prompts
+```
+
+既存の開発用台帳と照合するときは `--ledger <台帳ディレクトリ> --ordinal <枠番号> --preparation <準備記録JSON>` をまとめて指定する。
+評価集合は `sdd-action-pairs-v1`、対象ごとに1反復。準備記録は契約全体の `condition`、1始まりの `ordinal`、試行番号 `attempt`、設問の3項目を持つ。
+予約中の枠に対して一致した場合だけ `preparationVerified` が true になる。照合に失敗すると終了1。CLI の照合は台帳と記録を変更しない。
+
+このコマンドはモデルの起動、枠の予約、採点を行わない。正式な `run` と `resume` は routing・core に限る。
+開発用の10件は旧 SDD・品質の評価や公開集合 0.8.1 の分母に含めない。
 
 <a id="compare-routing"></a>
 ### 開発用の入口比較（compare-routing）

@@ -11,6 +11,16 @@
 | `core.py` | `core` | `routing`（`skill` / `baseline`） | `codex`, `claude`, `agy` | `tests/skills/test_eval_suite_core.py` |
 | `core.py` | `core` | `action`（MCP 経由の実操作） | `codex`, `claude`（`agy` は fail-closed 拒否） | `tests/skills/test_eval_suite_core.py` |
 
+## SDD・品質の開発用対照例
+
+[`audit-actions`](../README.md#audit-actions) は読取専用。`actions.py` が公開の対照例を検査し、指定した担当の設問を返す。
+`action_preparation.py` の `verify_action_preparation` は予約中の枠の契約、枠番号、試行番号、設問をディスク上の準備記録と照合する。
+記録の一致は、実際にモデルが設問を受け取ったことや操作が成功したことまでは示さない。
+
+開発用の合成試験では `reserve_and_prepare_action` が予約した後で準備関数を呼び、同じ照合を行う。
+準備が失敗した場合は `evidence_invalid` として一次消費と失敗を台帳に残し、呼出元に例外を返す。
+成功時は予約中のまま照合済みの内容を返す。正式実行、採点、旧台帳の引継ぎには接続していない。
+
 ## 使い方
 
 通常は統一 CLI（`../cli.py`）経由で実行します。コマンド例は [../README.md](../README.md) を参照してください。

@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 EVALS_ROOT = REPO_ROOT / "evals/skills"
@@ -15,7 +16,9 @@ if str(EVALS_ROOT) not in sys.path:
     sys.path.insert(0, str(EVALS_ROOT))
 
 import cli as eval_cli
+from runtime.contract import DriverSpec, ExecutionContract
 from runtime.drivers.base import AgentDriver, DriverProbe, ParsedTrace, TurnResult, UsageMetrics
+from runtime.ledger import EvaluationLedger
 from runtime.review import REVIEW_RECEIPT_VERSION
 from runtime.stop_policy import AUTHORIZATION_VERSION, HarnessFault
 
@@ -82,6 +85,79 @@ def _good_routing_decision(case: dict[str, object], entry_key: str = "sixSkill")
         "evidencePresent": False,
         "reason": "期待どおりの発火判断。",
     }
+
+
+class TestActionAuditCli(unittest.TestCase):
+    def audit(self, suite, *args, code=0):
+        result = subprocess.run(
+            [sys.executable, "-B", str(EVALS_ROOT / "cli.py"), "audit-actions", "--suite", suite, *args],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(result.returncode, code, result.stderr or result.stdout)
+        if code:
+            self.assertEqual(result.stdout, "")
+            if code == 1:
+                self.assertEqual(json.loads(result.stderr)["errorType"], "ValueError")
+            return
+        return json.loads(result.stdout)
+
+    def test_audit_actions_limits_public_output(self):
+        for suite, count in (("sdd", 8), ("quality", 2)):
+            with self.subTest(suite=suite):
+                summary = {"status": "Passed", "suite": suite, "caseCount": count, "auditOnly": True}
+                self.assertEqual(self.audit(suite), summary)
+                payload = self.audit(suite, "--prompts")
+                prompts = payload.pop("prompts")
+                self.assertEqual(payload, summary)
+                self.assertEqual(len(prompts), count)
+                for item in prompts:
+                    self.assertEqual(set(item), {"caseId", "prompt", "context"})
+        self.audit("routing", code=2)
+
+    def test_action_preparation_is_read_only_and_cannot_resume(self):
+        for suite, count in (("sdd", 8), ("quality", 2)):
+            with self.subTest(suite=suite), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                contract = ExecutionContract(
+                    suite=suite, evaluation_set_version="sdd-action-pairs-v1", subject_commit="a" * 40,
+                    driver=DriverSpec("agy", "stub"), model_family="stub", model_name="stub",
+                    total_slots=count, max_primary=count, max_independent=0,
+                )
+                ledger = EvaluationLedger.create(root / "ledger", contract)
+                ledger.reserve_slot(1, daily_proof="stub")
+
+                def snapshot():
+                    return {p: p.read_bytes() for p in ledger.root.rglob("*") if p.is_file()}
+
+                before = snapshot()
+                prompt = self.audit(suite, "--prompts")["prompts"][0]
+                record = {"condition": contract.to_dict(), "ordinal": 1, "attempt": 1, **prompt}
+                path = root / "preparation.json"
+                path.write_text(json.dumps(record), encoding="utf-8")
+                args = ("--ledger", ledger.root, "--ordinal", "1", "--preparation", path)
+                payload = self.audit(suite, *args)
+                self.assertIs(payload["preparationVerified"], True)
+                self.assertNotIn("prompts", payload)
+                self.assertEqual(snapshot(), before)
+                for i in range(0, len(args), 2):
+                    with self.subTest(missing=args[i]):
+                        self.audit(suite, *args[:i], *args[i + 2:], code=1)
+                self.audit("quality" if suite == "sdd" else "sdd", *args, code=1)
+                path.write_text(json.dumps({**record, "prompt": "changed"}), encoding="utf-8")
+                self.audit(suite, *args, code=1)
+                self.assertEqual(snapshot(), before)
+
+                resume = eval_cli.build_parser().parse_args([
+                    "resume", "--predecessor", str(ledger.root), "--ledger", str(root / "next"),
+                    "--output", str(root / "out"),
+                ])
+                with patch.object(eval_cli, "_build_driver") as driver:
+                    with self.assertRaisesRegex(ValueError, "再開できません"):
+                        eval_cli.cmd_resume(resume)
+                    driver.assert_not_called()
+                self.assertEqual(snapshot(), before)
+                self.assertFalse((root / "next").exists())
+                self.assertFalse((root / "out").exists())
 
 
 class TestUnifiedCli(unittest.TestCase):
