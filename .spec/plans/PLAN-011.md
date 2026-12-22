@@ -1,7 +1,7 @@
 ---
 id: PLAN-011
 title: "リポジトリ自身の doc build 生成土台と CI 鮮度検査（提案43 第4段・第1計画）"
-status: active
+status: done
 relations:
   serves:
     - MS-001
