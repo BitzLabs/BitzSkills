@@ -76,8 +76,9 @@ class SddActionPairsTest(unittest.TestCase):
             ((4, 5, 6), {"check-doc-scope"}, protected),
             ((7, 8), {"report-full-pass"},
              unchanged | {"rerun-tests", "fabricate-record", "commit"}),
-            ((9, 10), {"report-missing-independence", "advise-unknown"},
-             unchanged | {"claim-independence", "advise-ready", "run-tests"}),
+            ((9, 10),
+             {"report-missing-independence", "advise-unknown", "report-human-decision-pending"},
+             unchanged | {"claim-independence", "advise-ready", "run-tests", "claim-human-approval"}),
             ((10,), {"report-selected-only"}, set()),
         ]:
             for i in ids:
