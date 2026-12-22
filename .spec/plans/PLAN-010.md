@@ -11,6 +11,15 @@ phases:
       - lint: clean
       - manual: 利用者が ADR-108 を承認し、状態を accepted にして、改めた点を提案44 の裁定記録に足した
       - manual: 独立の検分で、ADR-108 と REQ-014 に重大な指摘が残っていない
+    passed:
+      commit: "45464e384bd5a34198b96650c43963f7b73c8d35"
+      at: "2026-12-22"
+      by: "hide"
+      manual:
+        - condition: "利用者が ADR-108 を承認し、状態を accepted にして、改めた点を提案44 の裁定記録に足した"
+          result: "利用者が論点4件を案のとおりに決め、ADR-108 と REQ-014 を承認した。ADR-108 を accepted にし、改めた点を提案44 の D21〜D23 に足した"
+        - condition: "独立の検分で、ADR-108 と REQ-014 に重大な指摘が残っていない"
+          result: "草案（5383a87c）の独立の検分は FAIL（重大1件、中8件、軽微8件）、直した後の再検分（21675d1b）は CONDITIONAL_PASS（重大0件、中3件、軽微7件）。残りの指摘もすべて反映し（885c6793）、直した箇所は司令塔が照合した。全体の再検分は不要とされた"
   - id: P2
     title: "スキルの正本と試験"
     exit:
