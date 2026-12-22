@@ -46,6 +46,13 @@ phases:
       - lint: clean
       - quality: {scope: phase}
       - manual: 固定したコミットと複製の一致を試験で確かめ、結果と残件を提案44 と提案48 に書いた
+    passed:
+      commit: "ba607d3f977508ceba2c013d38a1cf5c40555099"
+      at: "2026-12-22"
+      by: "hide"
+      manual:
+        - condition: "固定したコミットと複製の一致を試験で確かめ、結果と残件を提案44 と提案48 に書いた"
+          result: ".agents/ の28ファイルが固定したコミット bfb43a715 の正本と一致することを、test_repo_skills.py と、独立の検分者の git での照合で確かめた。結果と残件は提案44 の §8.6、更新の履歴は提案48 の §7 にある"
 ---
 
 # PLAN-010 試験の層と構造の規範をスキルに統合する（提案44 Step 3）
