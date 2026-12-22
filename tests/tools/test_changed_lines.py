@@ -12,9 +12,11 @@ GIT_CONFIG_NOSYSTEM を付け、ほかの GIT_* の環境変数を除いて実�
 from __future__ import annotations
 
 import ast
+import io
 import json
 import os
 from pathlib import Path, PurePosixPath
+import re
 import subprocess
 import sys
 import tempfile
@@ -73,6 +75,46 @@ class GitSandbox:
             self.git("add", "--", *paths)
         self.git("commit", "-q", "--allow-empty", "-m", message)
         return self.git("rev-parse", "HEAD").strip()
+
+
+class ProbeError(Exception):
+    """検査のどの異常の扱いにも当たらない、試験のための例外。"""
+
+
+def explode(*_args, **_kwargs):
+    """検査の途中の関数と差し替えて、想定外の例外を起こす。"""
+    raise ProbeError("試験の想定外の例外")
+
+
+# `explode` が例外を起こしたファイルと行の番号（docstring の次の行）と、例外の型と文。traceback の形
+EXPLODED = re.compile(rf'File "{re.escape(explode.__code__.co_filename)}", line {explode.__code__.co_firstlineno + 2}, '
+                      r"in explode\n(?:.*\n)*.*\bProbeError: 試験の想定外の例外\n")
+
+
+def unreadable(path: str, *, after: int = 0):
+    """`path` で終わるファイルの内容の読み込みを、`after` 回だけ通した後は権限の異常にする（root で実行しても読めない形）。"""
+    real = Path.read_bytes
+    reads = 0
+
+    def read_bytes(self):
+        nonlocal reads
+        if self.as_posix().endswith(path):
+            reads += 1
+            if reads > after:
+                raise PermissionError(13, "Permission denied", str(self))
+        return real(self)
+
+    return mock.patch.object(Path, "read_bytes", read_bytes)
+
+
+def replace_git_output(subcommand: str, output: bytes):
+    """`subcommand` を引数に含む Git の起動の出力だけを差し替える（ほかの起動はそのまま実行する）。"""
+    real = cl.run_git
+
+    def fake(root, args, **kwargs):
+        return output if subcommand in args else real(root, args, **kwargs)
+
+    return mock.patch.object(cl, "run_git", side_effect=fake)
 
 
 def numbered(count: int, prefix: str = "line") -> str:
@@ -362,6 +404,19 @@ class ChangedLinesTests(unittest.TestCase):
             self.assertEqual(self.changed(base), expected)
 
 
+    def test_unreadable_file_is_a_source_error(self):
+        """ファイルを読めなければ、追跡の有無によらず、ファイルと理由を持つ SourceError。"""
+        self.sandbox.write("src/pkg/tracked.py", "a = 1\n")
+        base = self.sandbox.commit("src")
+        self.sandbox.write("src/pkg/tracked.py", "a = 2\n")
+        self.sandbox.write("src/pkg/untracked.py", "b = 1\n")
+        for path in ("src/pkg/tracked.py", "src/pkg/untracked.py"):
+            with self.subTest(path=path), unreadable(path), self.assertRaises(cl.SourceError) as caught:
+                self.changed(base)
+            self.assertEqual(caught.exception.path, path)
+            self.assertTrue(caught.exception.reason.startswith("読めません: "), caught.exception.reason)
+
+
 class ParseDiffTests(unittest.TestCase):
     """差分の塊の中身が見出しに似ていても、見出しとして読まない。"""
 
@@ -385,6 +440,59 @@ class ParseDiffTests(unittest.TestCase):
         self.assertEqual(cl.hunk_changed_lines(cl.DiffHunk(0, 0), 10), {1})
         self.assertEqual(cl.hunk_changed_lines(cl.DiffHunk(10, 0), 10), {10})
         self.assertEqual(cl.hunk_changed_lines(cl.DiffHunk(0, 0), 0), set())
+
+
+class UnexpectedErrorTests(unittest.TestCase):
+    """AC-21、AC-22 の書き方: 例外の型と文、起きたファイルと行の番号。"""
+
+    @staticmethod
+    def written(function) -> str:
+        stderr = io.StringIO()
+        try:
+            function()
+        except Exception as error:
+            cl.write_unexpected_error(error, stderr)
+        return stderr.getvalue()
+
+    def test_type_text_file_and_line(self):
+        text = self.written(explode)
+        self.assertTrue(text.startswith("エラー: 想定外の例外が起きました"), text)
+        self.assertRegex(text, EXPLODED)
+        self.assertTrue(text.endswith("\n"))
+
+    def test_exception_whose_text_cannot_be_made(self):
+        """文を作れない例外でも、型とファイルを書き、別の例外を起こさない。"""
+        class Unprintable(Exception):
+            def __str__(self):
+                raise RuntimeError("文を作れません")
+
+        def fail():
+            raise Unprintable
+
+        text = self.written(fail)
+        self.assertIn("Unprintable", text)
+        self.assertIn(f'File "{fail.__code__.co_filename}", line {fail.__code__.co_firstlineno + 1}, in fail', text)
+
+
+class SourceReadTests(unittest.TestCase):
+    """検査の対象のファイルを読めないか構文解析できなければ、ファイルと理由を持つ SourceError。"""
+
+    def test_parser_limits(self):
+        """`ast.parse` の RecursionError と MemoryError も、構文解析できないものとして扱う（文が空でも型を書く）。"""
+        for error in (RecursionError("maximum recursion depth exceeded"), MemoryError()):
+            with (self.subTest(error=type(error).__name__), mock.patch.object(cl.ast, "parse", side_effect=error),
+                  self.assertRaises(cl.SourceError) as caught):
+                cl.parse_source("src/pkg/deep.py", b"x = 1\n")
+            self.assertEqual(caught.exception.path, "src/pkg/deep.py")
+            self.assertIn(f"構文解析できません: {type(error).__name__}", caught.exception.reason)
+
+    def test_unreadable_source(self):
+        with tempfile.TemporaryDirectory(prefix="bitz-arch-") as directory:
+            target = cl.TargetFile("src/pkg/gone.py", "pkg.gone", False, True)
+            with self.assertRaises(cl.SourceError) as caught:
+                cl.read_source(Path(directory), target)
+        self.assertEqual(caught.exception.path, "src/pkg/gone.py")
+        self.assertTrue(caught.exception.reason.startswith("読めません: "), caught.exception.reason)
 
 
 class FunctionRangeTests(unittest.TestCase):

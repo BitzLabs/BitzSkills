@@ -1,7 +1,7 @@
 ---
 id: "TASK-039"
 title: "書込みの操作の --help が UTF-8 のバイト列を書くことの試験を加える"
-status: "open"
+status: "done"
 changes: ["tests/bitz-core/test_cli_help_version.py", ".spec/extensions/bitz-sdd/TASK-039/", ".spec/extensions/bitz-quality/TASK-039/"]
 x-plan: PLAN-009
 x-phase: P2

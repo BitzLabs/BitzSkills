@@ -44,6 +44,9 @@ INFO_ARGVS = (
     ["--version"],
     *([op, "--help"] for op in OPERATIONS),
 )
+# 書込みの操作。`--help`は`cli.py`の案内の経路でなく`writecontent.py`が書くので、`OPERATIONS`に含まれない。
+WRITE_OPERATIONS = ("init", "new", "edit", "status")
+NON_UTF8_ENV = {"PYTHONIOENCODING": "ascii", "LC_ALL": "C", "PYTHONUTF8": "0"}
 
 
 def public_syntax(operation: str) -> list[str]:
@@ -269,10 +272,22 @@ class SubprocessTests(unittest.TestCase):
         self.assertFalse((repo / ".spec" / "reports").exists())
 
     def test_stdout_is_utf8_regardless_of_locale_encoding(self):
-        env = {**self.env, "PYTHONIOENCODING": "ascii", "LC_ALL": "C", "PYTHONUTF8": "0"}
+        env = {**self.env, **NON_UTF8_ENV}
         for argv in (["--help"], ["check", "--help"], ["--version"]):
             with self.subTest(argv=argv):
                 self.assert_info_output(self.run_cli(argv, cwd=self.outside, env=env), argv)
+
+    def test_write_operation_help_is_utf8_regardless_of_locale_encoding(self):
+        # 文言は契約でないので、空でないUTF-8で改行で終わることと、ASCIIだけでないこと（文字コードの違いが現れる条件）だけを見る。
+        env = {**self.env, **NON_UTF8_ENV}
+        for operation in WRITE_OPERATIONS:
+            with self.subTest(operation=operation):
+                proc = self.run_cli([operation, "--help"], cwd=self.outside, env=env)
+                self.assertEqual((proc.returncode, proc.stderr), (0, b""))
+                text = proc.stdout.decode("utf-8")
+                self.assertTrue(text.strip())
+                self.assertFalse(text.isascii())
+                self.assertTrue(text.endswith("\n"))
 
     def test_version_matches_doctor_core_version(self):
         proc = self.run_cli(["--version"], cwd=self.outside)

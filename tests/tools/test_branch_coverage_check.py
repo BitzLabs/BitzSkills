@@ -1,4 +1,4 @@
-"""BranchCoverageCheck（`tests/tools/branch_coverage_check.py`）の試験（REQ-008 の AC-13〜20）。
+"""BranchCoverageCheck（`tests/tools/branch_coverage_check.py`）の試験（REQ-008 の AC-13〜20、AC-22）。
 
 小さな合成のパッケージと Git の履歴を試験の一時ディレクトリに作り、coverage 7.18.0 で実際に記録したデータを
 読ませて、変えた行の分岐の数と割合、通っていない分岐の位置、閾値と異常の終了コードを確かめる。
@@ -27,7 +27,7 @@ if str(TOOLS) not in sys.path:
     sys.path.insert(0, str(TOOLS))
 
 import branch_coverage_check as bcc  # noqa: E402
-from test_changed_lines import GitSandbox  # noqa: E402
+from test_changed_lines import EXPLODED, GitSandbox, explode, replace_git_output, unreadable  # noqa: E402
 
 BRANCH_COVERAGE_CHECK = TOOLS / "branch_coverage_check.py"
 CHILD_TIMEOUT = 300
@@ -456,6 +456,11 @@ class ErrorTests(BranchCoverageCase):
         with mock.patch.object(coverage, "__version__", "7.19.0"):
             self.assert_error(self.run_check(self.base, self.data), "coverage の版が 7.18.0 ではありません: 7.19.0")
 
+    def test_coverage_cannot_be_imported(self):
+        """AC-17: 実行中の coverage を読み込めなければ2。"""
+        with mock.patch.dict(sys.modules, {"coverage": None}):
+            self.assert_error(self.run_check(self.base, self.data), "エラー: coverage: coverage を読み込めません")
+
     def test_module_not_in_data(self):
         """AC-18: 変えた行がある純粋核のモジュールがデータに含まれなければ、そのモジュールと理由を書いて2。"""
         data = self.record("import pkg.other\n", name="other.coverage")
@@ -473,7 +478,8 @@ class ErrorTests(BranchCoverageCase):
 
     def test_unparsable_module(self):
         """AC-18: 変えた行がある純粋核のモジュールを構文解析できなければ、そのモジュールと理由を書いて2。"""
-        cases = {"syntax": b"def classify(x:\n", "encoding": b"x = '\xff'\n", "nul": b"x = 1\0\n"}
+        cases = {"syntax": b"def classify(x:\n", "encoding": b"x = '\xff'\n", "nul": b"x = 1\0\n",
+                 "deep": b"x = " + b"-" * 200000 + b"1\n"}  # deep は構文解析器の上限（SyntaxError でない例外）
         for name, content in cases.items():
             with self.subTest(case=name):
                 (self.sandbox.root / CORE).write_bytes(content)
@@ -483,6 +489,63 @@ class ErrorTests(BranchCoverageCase):
         self.write(CORE, "def classify(x):\n    return 0\n")
         self.write("src/pkg/other.py", "def other(:\n")
         self.assert_no_branches(self.run_check(self.base, self.data, "100"))
+
+    def test_unreadable_module(self):
+        """AC-18: 変えた行を求めた後に読めなくなったら、ほかのモジュールの報告を続け、モジュールと理由を書いて2。"""
+        with unreadable(CORE, after=1):
+            result = self.run_check(self.base, self.data)
+        self.assert_error_with_report(result, "（pkg.core）を除く", f"エラー: モジュール pkg.core（{CORE}）: 読めません: ")
+        self.assertNotIn("想定外の例外", result[2])
+
+    def test_file_unreadable_when_finding_changed_lines(self):
+        """AC-18: 変えた行を求めるときに読めなければ、追跡の有無によらず、モジュールの名前と理由を書いて2。標準出力は空。"""
+        self.write_config(pure_core=["pkg", "pkg.core", "pkg.fresh"])
+        self.write("src/pkg/fresh.py", "def fresh(x):\n    if x:\n        return 1\n")
+        for module, path in (("pkg.core", CORE), ("pkg.fresh", "src/pkg/fresh.py")):
+            with self.subTest(module=module), unreadable(path):
+                result = self.run_check(self.base, self.data, "abc")
+                self.assert_error(result, "エラー: 閾値: ", f"エラー: モジュール {module}（{path}）: 読めません: ")
+                self.assertNotIn("想定外の例外", result[2])
+
+    def test_module_coverage_cannot_analyze(self):
+        """AC-18: coverage で解析できなければ（coverage が読む前に壊れたか消えた場合で確かめる）、モジュールと理由を書いて2。"""
+        real = bcc.module_branches
+        changes = {"broken": lambda path: path.write_text("def classify(x:\n", encoding="utf-8"), "gone": Path.unlink}
+        for name, change in changes.items():
+            def analyze(data, root, target, *rest, change=change):
+                change(root / target.path)
+                return real(data, root, target, *rest)
+
+            with self.subTest(case=name), mock.patch.object(bcc, "module_branches", side_effect=analyze):
+                self.write(CORE, "def classify(x):\n    if x:\n        return 1\n    return 0\n")
+                result = self.run_check(self.base, self.data)
+                self.assert_error_with_report(result, "（pkg.core）を除く",
+                                              f"エラー: モジュール pkg.core（{CORE}）: coverage で解析できません: ")
+                self.assertNotIn("想定外の例外", result[2])
+
+    def test_argument_errors(self):
+        """AC-19: 引数の形が正しくない（知らない引数、余分な引数、値のない引数）。"""
+        common = ["--base", self.base, "--config", "arch-config.json", "--data", str(self.data)]
+        cases = {
+            "unknown option": ([*common, "--unknown"], "--unknown"),
+            "extra argument": ([*common, "extra"], "extra"),
+            "no value": ([*common, "--threshold"], "--threshold"),
+        }
+        for name, (argv, fragment) in cases.items():
+            with self.subTest(case=name):
+                stdout, stderr = io.StringIO(), io.StringIO()
+                code = bcc.main(argv, cwd=self.sandbox.root, stdout=stdout, stderr=stderr)
+                self.assert_error((code, stdout.getvalue(), stderr.getvalue()), "エラー: 引数が正しくありません", fragment)
+
+    def test_uninterpretable_git_output(self):
+        """AC-19: Git が終了コード0で終わっても、出力を解釈できなければ終了コード2。"""
+        for argument, output, fragment in (
+            ("--show-toplevel", b"\n", "エラー: Git: Git の作業ツリーのルートを求められません"),
+            ("--verify", b"garbage\n", "エラー: Git: 基準版を解決できません"),
+            ("diff", b"garbage\n", "エラー: Git: Git の差分を解釈できません"),
+        ):
+            with self.subTest(argument=argument), replace_git_output(argument, output):
+                self.assert_error(self.run_check(self.base, self.data), fragment)
 
     def test_base_and_git_errors(self):
         """AC-19: 基準版を指定していない、空、解決できない、Git を使えない。"""
@@ -610,6 +673,59 @@ class ErrorWithReportTests(BranchCoverageCase):
                 self.assertIn("エラー: 閾値: ", result[2])
 
 
+class UnexpectedErrorTests(BranchCoverageCase):
+    """AC-22: 想定外の例外は、型と文、起きたファイルと行の番号を標準エラー出力に書き、閾値割れでも終了コード2。"""
+
+    def setUp(self):
+        super().setUp()
+        self.write(CORE, "def classify(x):\n    return 0\n")
+        self.base = self.commit()
+        self.write(CORE, "def classify(x):\n    if x:\n        return 1\n    return 0\n")
+        self.data = self.record("import pkg.core\npkg.core.classify(1)\n")
+
+    def assert_unexpected(self, result) -> None:
+        code, stdout, stderr = result
+        self.assertEqual(code, 2, f"stdout:\n{stdout}\nstderr:\n{stderr}")
+        self.assertRegex(stderr, EXPLODED)
+        for line in [*stdout.splitlines(), *stderr.splitlines()]:
+            self.assertFalse(line.startswith("BranchCoverageCheck:"), line)
+
+    def test_without_exceptions_for_comparison(self):
+        """比べる元: 例外がなければ、閾値を下回って終了コード1。"""
+        self.assert_report(self.run_check(self.base, self.data, "100"), 1, 1, 2, "50.00%", [f"{CORE}:2->4"])
+
+    def test_exception_at_each_stage(self):
+        """引数の解析器の組立て、閾値、設定、データ、差分、論理行、分岐の解析、集計のどこで起きても同じ。"""
+        cases = [(bcc, "_Parser"), (bcc, "parse_threshold"), (bcc.cl, "load_config"), (bcc, "load_data"),
+                 (bcc.cl, "changed_lines"), (bcc.cl, "logical_lines"), (bcc, "branch_arcs"),
+                 (bcc, "percent_text"), (bcc, "summary_line")]
+        for module, name in cases:
+            with self.subTest(function=name), mock.patch.object(module, name, side_effect=explode) as patched:
+                result = self.run_check(self.base, self.data, "100")
+                self.assertTrue(patched.called)
+                self.assert_unexpected(result)
+
+    def test_collected_errors_are_written_too(self):
+        """それまでに見つけた異常（閾値）の理由も、想定外の例外とあわせて1回だけ書く。"""
+        for module, name in ((bcc.cl, "load_config"), (bcc, "summary_line")):
+            with self.subTest(function=name), mock.patch.object(module, name, side_effect=explode):
+                result = self.run_check(self.base, self.data, "abc")
+                self.assert_unexpected(result)
+                self.assertEqual(result[2].count("エラー: 閾値: 閾値が数ではありません"), 1, result[2])
+
+    def test_exception_while_handling_an_error(self):
+        """異常の理由を作る途中で起きた例外も、想定外の例外として扱う。"""
+        with mock.patch.object(bcc, "error_text", side_effect=explode):
+            self.assert_unexpected(self.run_check(self.base, self.data, config="missing.json"))
+
+    def test_interrupt_is_not_caught(self):
+        """利用者の中断は捕まえず、`main` の外へ出す。"""
+        for module, name in ((bcc.cl, "load_config"), (bcc, "summary_line")):
+            with (self.subTest(function=name), mock.patch.object(module, name, side_effect=KeyboardInterrupt),
+                  self.assertRaises(KeyboardInterrupt)):
+                self.run_check(self.base, self.data)
+
+
 class CommandLineTests(BranchCoverageCase):
     """実行の形（`python tests/tools/branch_coverage_check.py --base ... --config ... --data ...`）での終了コード。"""
 
@@ -635,6 +751,28 @@ class CommandLineTests(BranchCoverageCase):
         self.assertEqual(completed.returncode, 2)
         self.assertIn("--base", completed.stderr)
         self.assertEqual(completed.stdout, "")
+
+    def test_help_exits_zero(self):
+        """AC-22 の外: `--help` は使い方を書いて終了コード0。"""
+        completed = self.run_cli("--help")
+        self.assertEqual(completed.returncode, 0, completed.stderr)
+        self.assertIn("--threshold", completed.stdout)
+        self.assertEqual(completed.stderr, "")
+
+    def test_unexpected_exception_exits_two(self):
+        """AC-22: 差し替えずに起こせる想定外の例外（作業ディレクトリが消えている）で、プロセスの終了コードが2。"""
+        gone = self.sandbox.home / "gone"
+        gone.mkdir()
+        script = ("import os, runpy, sys\nos.rmdir(os.getcwd())\n"
+                  "path = sys.argv[1]\nsys.argv = sys.argv[1:]\nrunpy.run_path(path, run_name='__main__')\n")
+        completed = subprocess.run([sys.executable, "-c", script, str(BRANCH_COVERAGE_CHECK), "--base", "HEAD",
+                                    "--config", "arch-config.json", "--data", "data.coverage"], cwd=gone,
+                                   env=dict(os.environ), capture_output=True, text=True, timeout=CHILD_TIMEOUT,
+                                   check=False)
+        self.assertEqual(completed.returncode, 2, completed.stderr)
+        self.assertEqual(completed.stdout, "")
+        self.assertRegex(completed.stderr, r'File ".*branch_coverage_check\.py", line \d+')
+        self.assertIn("\nFileNotFoundError: ", completed.stderr)
 
 
 if __name__ == "__main__":
