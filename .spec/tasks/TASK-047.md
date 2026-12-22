@@ -1,7 +1,7 @@
 ---
 id: "TASK-047"
 title: "GitHub の設定のチェックと、github-setup スキルの初版を作る"
-status: "open"
+status: "done"
 relations:
   addresses:
     - REQ-017:AC-01
