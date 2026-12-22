@@ -1,7 +1,7 @@
 ---
 id: PLAN-012
 title: "リポジトリ自身の用語集を .spec/glossary/*.yaml と TECH-001 へ完全移行する（提案43 第4段・第2計画）"
-status: draft
+status: active
 relations:
   serves:
     - MS-001

@@ -1,7 +1,7 @@
 ---
 id: "TECH-001"
 title: "用語集の多義語書き分け・訳語決定・改訂履歴・識別子改名表"
-status: "draft"
+status: "approved"
 relations:
   related:
     - REQ-009
