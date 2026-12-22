@@ -1,7 +1,7 @@
 ---
 id: "TASK-030"
 title: "変えた行のコードの分岐カバレッジを測る BranchCoverageCheck を作る"
-status: "open"
+status: "done"
 relations: {"addresses": ["REQ-008:AC-13", "REQ-008:AC-14", "REQ-008:AC-15", "REQ-008:AC-16", "REQ-008:AC-17", "REQ-008:AC-18", "REQ-008:AC-19", "REQ-008:AC-20"], "requires": ["TASK-028"]}
 changes: ["tests/tools/branch_coverage_check.py", "tests/tools/changed_lines.py", "tests/tools/test_branch_coverage_check.py", "tests/tools/test_changed_lines.py", ".spec/requirements/REQ-008.md", "AGENTS.md", ".spec/extensions/bitz-sdd/TASK-030/", ".spec/extensions/bitz-quality/TASK-030/"]
 x-plan: PLAN-004

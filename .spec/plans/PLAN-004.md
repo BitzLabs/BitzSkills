@@ -58,7 +58,7 @@ phases:
       - verify: {scope: phase}
       - quality: {scope: phase}
       - manual: 純粋核として列挙するモジュールを、利用者が決めた
-      - manual: bitz の既存の2つの循環を取り除いた変更で、arch の循環が0件になり、AGENTS.md の検証コマンドの「Core の単体試験」「Core の unit の層の単体試験」「Core の適合試験」（Step 5 まで）が通り、「Gate B 認定」（--step 5）をローカルで通したことを記録した
+      - manual: bitz の既存の2つの循環を取り除いた変更で、arch の循環が0件になり、AGENTS.md の検証コマンドの「Core の単体試験」「Core の unit の層の単体試験」「Core の適合試験」（Step 5 まで）が通り、「Gate B 認定」（--step 5）をローカルで実行して、root で再現できない WRITE-021 のほかに失敗がなく、root 以外で書込みの適合試験の全件が通ったことを記録した
       - manual: arch とコードの分岐カバレッジの検査を、このリポジトリで実行して結果を記録した
   - id: P4
     title: "記録"
@@ -101,6 +101,9 @@ Core 1.1.0 の `verify --dry-run` と `verify --command` を実際に使う。
 | 純粋核から `bitz.execfile` を外す（2026-12-21） | TASK-028 でコードを確かめ直したところ、`bitz.execfile` の関数 `resolve_executable` が、ファイルの存在と実行権を `os.path.isfile` と `os.access` で直接調べていた。利用者が純粋核から外すことに決めた。純粋核は `bitz` の19件と `bitz_sdd` の3件になる。ほかの純粋核のモジュールは `bitz.execfile` を import していない |
 | Gate B のローカルの認定（2026-12-21） | TASK-029 の e7159b56 で、clean tree で Gate B 認定（`--step 5`）を実行すると、書込みの適合試験の WRITE-021 だけが2組とも「親の作成禁止を再現できない環境」で失敗した（終了コード1）。この環境は uid 0（root）で実行するので、書込みを禁じたディレクトリを作れない。TASK-029 の前の ebb16693 でも同じである。適合試験の2組の報告は一致し、index と verify の補助は passed。uid 65534 に権限を下げて書込みの適合試験だけを実行すると 21件 Passed。利用者が、これで P3 の manual と ADR-106 の Decision 3 の「Gate B をローカルで通す」に代え、main へ統合した後の CI で Gate B の認定を確かめることに決めた |
 | `elif TYPE_CHECKING:` の本体（2026-12-21） | TASK-028 の独立品質レビューの指摘 F3。REQ-008 は単純な形の `if TYPE_CHECKING:` の本体を import から除くと定め、`if X: … elif TYPE_CHECKING:` の本体は書いていない。実装は、実行時に動かない本体なのでこれも除いていた。利用者が、除いたままにすることに決めた。REQ-008 の文は変えない |
+| Gate B の条件の文（2026-12-22） | TASK-029 の独立品質レビュー（2b0249b8 が対象、ready_with_conditions）が、TASK-029 の完了条件、P3 の manual、ADR-106 の Decision 3 の文と、上の行の代わりの確認との食い違いを指摘した。利用者が、TASK-029 の完了条件と P3 の条件の文を代わりの確認に合わせて改めることに決めた。ADR-106 の本文は変えない。ADR-106 の Decision 3 の「ローカルで実行して通る」を文字どおりには満たしていないことは、この行に残す。main への統合の後の CI では、「Coreの適合試験」（Gate B の集約。書込みの適合試験を含まない）と「Coreの単体試験と拡張機能の適合試験」（WRITE-021 を含む）の両方が通ることを確かめる |
+| 想定外の例外の終了コード（2026-12-22） | ArchCheck と BranchCoverageCheck は、想定外の例外が起きると Python の既定の終了コード1になり、違反や閾値割れと区別できない（TASK-028 のレビューの F4、TASK-030 のレビューの F1）。成功と取り違えることはない。利用者が、今は直さず、P4 で提案44 に残件として書くことに決めた |
+| 独立品質レビューのモデル（2026-12-22） | 定義（`.claude/agents/reviewer.md`）の fable が利用の上限に達したので、利用者の決定で、TASK-029 と TASK-030 のレビューだけを opus で行った。定義は変えていない |
 
 ## 進め方
 
@@ -110,7 +113,7 @@ Core 1.1.0 の `verify --dry-run` と `verify --command` を実際に使う。
   ただし、`bitz` の既存の2つの循環を取り除く変更（ADR-106）に限り、`plugins/bitz-core/src/bitz/` の変更を `implementer` へ委譲する。fixture は変えない
 - 循環を取り除く TASK は、P3 の TASK として TASK、JOURNAL、verify と品質の記録で管理する。Core の実装は AGENTS.md の「スキルの利用」の「使う範囲」の外なので、
   この TASK ではスキルの手順に従わない（`sdd-implement` による前後の確認も使わない）。記録は、司令塔と `reviewer` がスキルを使わずに作る。
-  受入れでは、ADR-106 の Decision 3 のとおり、arch の循環が0件であること、Core の単体試験（unit の層を含む）と Step 5 までの適合試験が通ること、Gate B の認定（`--step 5`）をローカルで通すことを確かめる
+  受入れでは、ADR-106 の Decision 3 のとおり、arch の循環が0件であること、Core の単体試験（unit の層を含む）と Step 5 までの適合試験が通ること、Gate B の認定（`--step 5`）をローカルで通すこと（root で再現できない WRITE-021 は、root 以外での確認で代える。「決めたこと」の「Gate B のローカルの認定」）を確かめる
 - P2 の TASK の `changes` には、次を含める: `tests/unit/`、UnitRunner の置き場、移す前の試験ファイル、REQ-001、REQ-007、`.spec/bitz.yaml`、`.github/workflows/ci.yml`、
   `tests/bitz-core/certify_gate_c.py`、`tests/bitz-core/run_test_files.py`、AGENTS.md（検証コマンドと構成の図）、`agents/fixture-author.md`（`tests/unit/bitz-core/` も変更しない対象にする）、
   implementer の定義（`.claude/agents/implementer.md`、`.codex/agents/implementer.toml`、`.agents/plugins/bitz-subagents/agents/implementer.md`）、`plugins/bitz-core/README.md`、
