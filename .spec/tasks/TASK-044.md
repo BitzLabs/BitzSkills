@@ -1,7 +1,7 @@
 ---
 id: "TASK-044"
 title: "固定したスキルの複製を更新し、Step 3 の結果を書く"
-status: "open"
+status: "done"
 relations: {"addresses": ["REQ-006:AC-01", "REQ-006:AC-02", "REQ-006:AC-03", "REQ-006:AC-04"], "requires": ["TASK-042", "TASK-043"]}
 changes: [".agents/", "AGENTS.md", "docs/04.提案資料/44_共通テスト運営と構造化設計制度の設計.md", "docs/04.提案資料/48_スキルのこのリポジトリへの反映.md", "docs/04.提案資料/31_スキル統合残件の開発計画と進捗.md", "docs/04.提案資料/README.md", ".spec/extensions/bitz-sdd/TASK-044/", ".spec/extensions/bitz-quality/TASK-044/"]
 x-plan: PLAN-010
