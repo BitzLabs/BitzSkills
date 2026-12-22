@@ -1,7 +1,7 @@
 ---
 id: PLAN-012
 title: "GitHub の方針ファイルと、読み取りだけの設定のチェックを作る（提案49 S1・S2）"
-status: active
+status: done
 relations:
   related:
     - REQ-016
