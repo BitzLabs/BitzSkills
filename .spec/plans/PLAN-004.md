@@ -1,7 +1,7 @@
 ---
 id: PLAN-004
 title: "試験の層と構造の検査をこのリポジトリに入れる（提案44 Step 2）"
-status: active
+status: done
 phases:
   - id: P1
     title: "計測と方針"
@@ -60,12 +60,33 @@ phases:
       - manual: 純粋核として列挙するモジュールを、利用者が決めた
       - manual: bitz の既存の2つの循環を取り除いた変更で、arch の循環が0件になり、AGENTS.md の検証コマンドの「Core の単体試験」「Core の unit の層の単体試験」「Core の適合試験」（Step 5 まで）が通り、「Gate B 認定」（--step 5）をローカルで実行して、root で再現できない WRITE-021 のほかに失敗がなく、root 以外で書込みの適合試験の全件が通ったことを記録した
       - manual: arch とコードの分岐カバレッジの検査を、このリポジトリで実行して結果を記録した
+    passed:
+      commit: "034dce62c0ee2b9c56fe75dab4fa92aea0570e38"
+      at: "2026-12-22"
+      by: "hide"
+      manual:
+        - condition: "純粋核として列挙するモジュールを、利用者が決めた"
+          result: "2026-12-21 に、I/O を直接扱わず依存が純粋核の中で閉じる集合を利用者が選び、直接ファイルを調べる `bitz.execfile` を外すことも利用者が決めた。`bitz` の19件と `bitz_sdd` の3件を `tests/tools/arch-config.json` に列挙し、循環の例外は置いていない"
+        - condition: "bitz の既存の2つの循環を取り除いた変更で、arch の循環が0件になり、AGENTS.md の検証コマンドの「Core の単体試験」「Core の unit の層の単体試験」「Core の適合試験」（Step 5 まで）が通り、「Gate B 認定」（--step 5）をローカルで実行して、root で再現できない WRITE-021 のほかに失敗がなく、root 以外で書込みの適合試験の全件が通ったことを記録した"
+          result: "`e7159b56` で ArchCheck の循環は0件。Core の単体試験1472件、unit の層340件、Step 5 までの適合試験1042件が通った。Gate B 認定（--step 5）のローカルの実行は、root で再現できない WRITE-021 のほかに失敗がなく、uid 65534 で書込みの適合試験21件が通った。統合の後の main の CI（`23ab0bc3`）でも、Gate B の集約と、WRITE-021 を含む書込みの適合試験21件が Passed"
+        - condition: "arch とコードの分岐カバレッジの検査を、このリポジトリで実行して結果を記録した"
+          result: "基準版 `f1ede5c8` で実行し、TASK-031 の経過に記録した。ArchCheck は違反0件、警告17件（すべて main から取り込んだ `bitz_sdd` の関数）、終了コード0。分岐カバレッジは、純粋核の変えた行に分岐がなく割合は出ない（終了コード0）。参考に `063ad673` を基準版にすると 72/120（60.00%）"
+      notes:
+        - "検査の変更（.github/workflows/ci.yml、.spec/bitz.yaml、.spec/requirements/REQ-001-earsai-parser.md、ほか 13 件）: `REQ-008`、`.spec/bitz.yaml`、`tests/tools` の試験4件、`ci.yml` への ruff と coverage の追加は TASK-028〜030 の変更で、独立品質レビューで確かめた。`REQ-011`、`REQ-012`、`tests/bitz-sdd` と `tests/skills` の試験、`ci.yml` のジョブの分割は origin/main の取り込みによる。`REQ-001` は、段階の始まりと今とで差がない"
+        - "通過の条件の変更（条件の履歴 15 件）: P3 の条件は、REQ-008 の承認の条件を加え、循環を例外にせず取り除く決定（ADR-106）に合わせて改めた。最後の変更（`a2a67b3f`）は、Gate B のローカルの認定を root 以外での確認で代える利用者の決定に、文を合わせたもの"
   - id: P4
     title: "記録"
     exit:
       - tasks: done
       - lint: clean
       - manual: 計測と導入の結果を提案44 と提案40 に書いた
+    passed:
+      commit: "3e60bd0becf64bd9b2eaf21fef52942106ebf153"
+      at: "2026-12-22"
+      by: "hide"
+      manual:
+        - condition: "計測と導入の結果を提案44 と提案40 に書いた"
+          result: "提案44 の §8.3 に計測、§8.4 に導入の結果、計画から変えた点、受け入れた限界、残件4件を書き、§9.1 に D17〜D19 を足した。提案40 の §3.4 に発見15〜19 を書いた。提案48 にもスキルの利用の観察を書いた。独立の検分は PASS（軽微あり）で、指摘はすべて直した"
 ---
 
 # PLAN-004 試験の層と構造の検査をこのリポジトリに入れる（提案44 Step 2）
