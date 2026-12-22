@@ -35,6 +35,12 @@ phases:
       - lint: clean
       - verify: {scope: phase}
       - quality: {scope: phase}
+    passed:
+      commit: "b09e4b773751c74540c9d63a36f2bad26b23b24b"
+      at: "2026-12-23"
+      by: "hide"
+      notes:
+        - "検査の変更（.github/workflows/ci.yml、.spec/bitz.yaml、.spec/requirements/REQ-016.md、ほか 9 件）: 新しい試験、コマンド、CI の専用のジョブを加えた。既存の試験の変更は、検査の手順の数をジョブごとに厳密に比べる形に改めた2件だけで、独立レビューで弱まっていないことを確かめた"
   - id: P3
     title: "設定のチェックとスキル"
     exit:

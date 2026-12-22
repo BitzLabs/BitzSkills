@@ -1,7 +1,7 @@
 ---
 id: "TASK-046"
 title: "方針ファイルの規範を書き、既定のブランチの版の読み取りと検証を作る"
-status: "open"
+status: "done"
 relations:
   addresses:
     - REQ-016:AC-01

@@ -396,6 +396,93 @@ jobs:
           test "${{ needs.sdd-acceptance.result }}" = success
           test "${{ needs.sdd-acceptance-seed.result }}" = success
 
+  bitz-github:
+    name: bitz-githubの試験と構造の検査
+    # GitとGitHubの支援のプラグイン（ADR-110、REQ-016）。必須のチェックの集約には加えない。
+    needs: [changes]
+    if: needs.changes.outputs.run_full == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          # 最後の手順の2つの検査が、基準版との差分を求める（ジョブ`core-unit`と同じ）。
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7  # v10.2.0
+        with:
+          version: "0.11.28"
+          python-version: "3.12"
+      # 最後の行の確認は、ジョブ`core-unit`の同じ手順と同じ。
+      - name: bitz-github の unit の層の単体試験（UnitRunner）
+        run: |
+          set -euo pipefail
+          output="$RUNNER_TEMP/unit-github.txt"
+          uv run --project plugins/bitz-core python tests/tools/unit_runner.py tests/unit/bitz-github/test_*.py | tee "$output"
+          last=$(tail -n 1 "$output")
+          case "$last" in
+            OK*) ;;
+            *) echo "::error::UnitRunner の標準出力の最後の行が OK で始まりません: ${last}"; exit 1 ;;
+          esac
+      # 偽の gh と実際の git を使う。実際の GitHub とは通信しない。
+      - name: bitz-github の integration の層の試験
+        run: uv run --project plugins/bitz-core --with jsonschema==4.23.0 python tests/bitz-core/run_test_files.py tests/bitz-github/test_*.py
+      # 純粋核の依存の向き、循環、変えた行の分岐カバレッジの検査。基準版の決め方と判定は、ジョブ`core-unit`の最後の手順と同じ。
+      - name: ArchCheck と BranchCoverageCheck（bitz-github）
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          failed=0
+
+          case "$EVENT_NAME" in
+            pull_request) base='HEAD^1' ;;
+            push) base="$PUSH_BEFORE" ;;
+            *) base='HEAD' ;;
+          esac
+          commit=$(git rev-parse --verify --quiet "${base}^{commit}") || commit='解決できません'
+          echo "起動の種類: ${EVENT_NAME}、基準版: ${base}（${commit}）"
+
+          echo "--- ArchCheck"
+          code=0
+          uv run --project plugins/bitz-core --with ruff==0.17.8 python tests/tools/arch_check.py --base "$base" --config tests/tools/arch-config-github.json || code=$?
+          if [ "$code" -ne 0 ]; then
+            echo "::error::ArchCheck が終了コード ${code} で終わりました（1 は違反、2 は異常）"
+            failed=1
+          fi
+
+          echo "--- 分岐カバレッジのデータの採取（bitz-github）"
+          data="$RUNNER_TEMP/github.coverage"
+          collected=1
+          code=0
+          output="$RUNNER_TEMP/coverage-unit-github.txt"
+          uv run --project plugins/bitz-core --with coverage==7.18.0 python -m coverage run --branch --source=plugins/bitz-github/skills/github-setup/scripts/bitz_github --data-file="$data" tests/tools/unit_runner.py tests/unit/bitz-github/test_*.py | tee "$output" || code=$?
+          if [ "$code" -ne 0 ]; then
+            echo "::error::分岐カバレッジのデータの採取（bitz-github）が終了コード ${code} で終わりました"
+            collected=0
+          fi
+          last=$(tail -n 1 "$output")
+          case "$last" in
+            OK*) ;;
+            *) echo "::error::分岐カバレッジのデータの採取（bitz-github）で、UnitRunner の標準出力の最後の行が OK で始まりません: ${last}"
+               collected=0 ;;
+          esac
+
+          echo "--- BranchCoverageCheck"
+          if [ "$collected" -eq 1 ]; then
+            code=0
+            uv run --project plugins/bitz-core --with coverage==7.18.0 python tests/tools/branch_coverage_check.py --base "$base" --config tests/tools/arch-config-github.json --data "$data" || code=$?
+            if [ "$code" -ne 0 ]; then
+              echo "::error::BranchCoverageCheck が終了コード ${code} で終わりました（2 は異常）"
+              failed=1
+            fi
+          else
+            echo "::error::分岐カバレッジのデータを採れなかったので、BranchCoverageCheck を実行していません"
+            failed=1
+          fi
+
+          exit "$failed"
+
   plan:
     name: 適合試験の分割計画
     needs: [changes]
