@@ -2,14 +2,14 @@
 name: sdd-converge
 description: Bitzの実装・検証後に仕様、差分、検証結果と人手レビューを照合し、TASKの完了を判定する。許可されたdoneへの変更と最終検査、PLANの段階の下見・通過記録を扱う。進捗照会だけ、Core操作だけ、独立した品質・出荷判定には使わない。
 metadata:
-  version: 0.1.3
-  updated: 2026-12-15
+  version: 0.1.4
+  updated: 2026-12-21
 ---
 
 # 仕様・実装・完了証拠の収束
 
 実装と直接証拠を仕様へ対応付け、未証明事項と戻り先を残して完了を提案する。
-bitz-core 1.0.0の公開CLIと、対象プロジェクトのSDDフローを使う。
+bitz-core 1.1.0の公開CLIと、対象プロジェクトのSDDフローを使う。
 Core内部API、独自の合否・状態管理エンジン、1系の規則を追加しない。
 
 ## 依頼の範囲を決める
@@ -18,6 +18,8 @@ Core内部API、独自の合否・状態管理エンジン、1系の規則を追
 下見では記録しない。TASKの完了や段階の通過を、もう一方の許可と扱わない。
 進捗照会や作業の記録だけなら `sdd-track` に渡す。未導入なら[単独の照会と記録](../sdd-implement/references/extension-cli.md#単独の照会と記録)に従い、指定された操作だけで終了する。
 完了確認だけなら判断と根拠を返し、TASKをdoneに変更しない。
+文書生成や鮮度検査だけなら `sdd-implement` に渡す。生成文書が完了条件に含まれるなら、[用語集と生成文書](../sdd-implement/references/extension-cli.md#用語集と生成文書)に従い、
+対象範囲の `bitz-sdd doc build --check` の結果を照合する。鮮度の不足を無断の再生成で補わない。
 
 ## 対象と証拠を固定する
 
@@ -42,7 +44,8 @@ Core内部API、独自の合否・状態管理エンジン、1系の規則を追
 
 verifyを起動する前に[安全と戻り先](../sdd-implement/references/safety-and-recovery.md)を読み、
 登録コマンド、到達するテストと依存コードの実差分、cwd、副作用、隔離と許可を確認する。
-安全を制約できなければ未実行として止める。結果のcommands[].argvは実行後の記録であり事前previewではない。
+安全を制約できなければ未実行として止める。事前確認には対応版で `verify --dry-run` を使う。
+`planned` と `selected_passed`（終了5）は、未実行と選択範囲だけの成功を示す。全名指定でも段階通過や正式記録には使わない。
 既存ログ、常に成功するスタブ、形式だけの通過を実テストへ代用しない。
 
 passed／passed_with_warningsだけが通過状態で、contextはresolution.complete=trueとdigestも必要である。

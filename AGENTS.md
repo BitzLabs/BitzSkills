@@ -220,10 +220,10 @@ fixture に現れない挙動を、実際の Git リポジトリで確かめる�
 
 ```
 uv tool install "git+https://github.com/BitzLabs/BitzSkills@v1.1.0#subdirectory=plugins/bitz-core"
-uv tool install "git+https://github.com/BitzLabs/BitzSkills@de3b4b35a6766a5f2680ee70bf2bd2fa309df85b#subdirectory=plugins/bitz-sdd"
+uv tool install "git+https://github.com/BitzLabs/BitzSkills@deeca3090e2a3f8e2964d23d5068f908c02232f0#subdirectory=plugins/bitz-sdd"
 ```
 
-- 導入の後、`bitz --version`が`bitz 1.1.0`を、`bitz-sdd --version`が`bitz-sdd 0.12.0`を示すことを確かめる
+- 導入の後、`bitz --version`が`bitz 1.1.0`を、`bitz-sdd --version`が`bitz-sdd 0.15.0`を示すことを確かめる
 - `bitz`が`PATH`にないと、Core を呼ぶ`bitz-sdd`のコマンド（`lint`など）は`EXT-CORE-UNAVAILABLE`（終了コード3）で止まる
 - 浅いクローンでは、`bitz-sdd plan pass`が`EXT-GIT-UNAVAILABLE`で止まる。固定したコミットが履歴の外にあれば、`tests/skills/test_repo_skills.py`も失敗する。
   `git fetch --unshallow`で履歴を取ってから実行する

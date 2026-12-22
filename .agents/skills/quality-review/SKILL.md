@@ -2,8 +2,8 @@
 name: quality-review
 description: Bitzの実装後の変更を独立した文脈で検分し、要求・差分・実試験・安全・証拠の不足からready、条件付き、not_ready、unknownの受入れ助言を返す。独立品質レビュー、品質証拠の確認、受入れ判断の相談で使う。品質計画の作成、仕様草案、コード修正、Core検査だけ、出荷承認には使わない。重大事項と証拠不足を相殺せず、独立性が成立しなければその不足を明記する。
 metadata:
-  version: 0.1.4
-  updated: 2026-11-25
+  version: 0.1.5
+  updated: 2026-12-22
 ---
 
 # 品質の独立レビュー
@@ -51,7 +51,9 @@ known major/criticalのnot_readyでも品質計画の必須不足を省略しな
 
 安全に再実行できる検査は自分で実行する。先に登録コマンド、テスト本文/差分、cwd、書込み先、ネットワーク、資格情報、隔離、許可を確認する。
 秘密を読まず、依存導入・外部送信・公開・破壊操作の許可を推定しない。
-安全を制約できない場合や、Coreが提供しない正確なargv previewが必要な場合は起動せず、未再実行の理由と不足証拠を残す。
+展開後の条件を調べるときはCore 1.1の `verify --dry-run` で `bindings` の `argv`・`cwd`・`timeoutSeconds` を確認する。
+事前表示は試験を起動せず、実行の許可も与えない。旧版や未解決の値で必要な確認ができない場合や安全を制約できない場合は、
+試験を起動せず、未再実行の理由と不足証拠を残す。
 これを理由なく再実行済みや安全確認済みとして扱わない。レビューの依頼を無許可のコード・試験・設定修正に使わない。
 
 ## 助言を出す
@@ -72,7 +74,10 @@ not_readyでも必須不足とindependent=falseを別項目へ残す。計画書
 advisory=true、Coreの元status/exit、証拠、独立性、必須不足、所見、人間判断未了を保持する。
 coreResultsは[共通観測形式](../../schemas/core-observation.schema.json)で元JSON全体とstderr・argv・cwd・対象ref・取得先/hashを保持する。
 role=current_gateは現在の通過判定用、historical/expected_negativeは理由付きの過去参照/意図した不適合試験とする。
-現在のfailedはnot_ready、blocked/error/終了4や必要context/checkの不足・未確定ref・dirty・不完全解決はunknownとする。重大事項は優先する。
+補助操作の成功だけを `supplemental` として保持できる。`verify-plan` のplanned（終了5）は未実行、
+`verify-selected` のselected_passed（終了5）は選択範囲だけの成功である。全名指定でも全件合格に使わない。
+全件の根拠には同じ対象の通常のverifyが必要である。current_gateに終了5があればunknownとし、既知の重大事項があればnot_readyを優先する。
+補助操作の失敗も元の状態と終了コードを残す。現在のfailedはnot_ready、blocked/error/終了4や必要context/checkの不足・未確定ref・dirty・不完全解決はunknownとする。重大事項は優先する。
 過去参照や期待した不適合を現在の通過に代用しない。分類と元JSONを直接検分し、結果がない終了4のstatus/rawResultはnullへ保つ。
 notRerunはevidenceIdsとevidenceAvailableで必須証拠へ結び付け、未取得を取得済みとして宣言しない。
 形式通過を意味の正しさ・Skill Gate通過・出荷許可にしない。品質レビュー完了を要求承認やTASK doneへ変えない。
