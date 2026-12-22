@@ -46,3 +46,27 @@ PLAN-004、CLI の実装、評価の認定、仕様文書の一括移行、公�
 - Core の書込み、補助操作、索引は ADR-100、101、104 と Core の操作仕様による。書込みの下見は成功0、verify の補助操作の正常終了は5。選択の失敗や遮断は実際の結果を使う。
 - bitz-sdd の用語集は 0.13、単一の生成は 0.14、複合の生成は 0.15 から。plugins/bitz-sdd/spec/12_glossary.md と同 13_doc_build.md を参照する。複合の生成でも lint は単一の範囲に限る。
 - 作業開始時の固定版は Core 1.1.0 と bitz-sdd 0.12.0。P6 まで固定複製を直接直さない。旧版で未対応の機能は、対象版の有無を調べてから使う。
+
+<details>
+<summary>この仕様で登場する用語</summary>
+
+| ID | 用語 | 識別子 | 定義 |
+|---|---|---|---|
+| `TERM-CONF-004` | 単体試験 | `tests/bitz-core/` | Core固有の試験 |
+| `TERM-CONF-006` | 監査 | `validate_conformance.py` | JSONの例、スキーマ、EBNF、診断レジストリ、matrix、リンクを検査すること。自然言語の意味は検査しない |
+| `TERM-CONF-012` | 認定 | `certify_gate_a.py`, `certify_gate_b.py`, `certify_gate_c.py` | 固定した認定コマンドで、コミット済みの`HEAD`のクリーンな作業ツリーと独立した新しいチェックアウトで全件を実行して合否を決め、結果と実行環境を記録すること |
+| `TERM-OPS-001` | 検査 | `check` | 仕様文書、関係、トレース、Gitの差分を静的に検査する操作 |
+| `TERM-OPS-010` | 検証 | `verify` | 対象規範文に対応するテストコマンドを実行する操作 |
+| `TERM-PROD-002` | Core | `bitz-core`, `bitz` | EARS-AIの構文解析と意味中間表現、仕様文書モデル、閉包とコンテキストのハッシュ値、静的検査、テストコマンドの実行、共通の結果・診断・終了コード・レポートを所有する実装 |
+| `TERM-PROD-003` | `bitz`コマンド | `bitz` | Coreを起動するコマンド。どの導入経路でも名前は`bitz`とする |
+| `TERM-PROD-004` | 公開操作 | `context`, `check`, `verify`, `doctor` | Coreが提供する4つの操作 |
+| `TERM-PROD-006` | スキル | `bitz-sdd` | Agent Pluginsの`skills/`に置く自然言語の手順で、アダプターの一形態。通常の利用では`bitz-core`とSDD用のスキル（`bitz-sdd`）を導入する |
+| `TERM-PROD-007` | プラグイン | `bitz-core`, `bitz-sdd` | Agent Plugins準拠の配布単位。`bitz-core`、`bitz-sdd`、任意の独立した拡張がある |
+| `TERM-REL-006` | 参照先 | `crossWorkspaceEdges[].target` | 関係が指す文書または規範文 |
+| `TERM-RES-001` | 結果 | `schemas/result.schema.json` | すべての操作が共有する結果の形 |
+| `TERM-SPEC-001` | 仕様文書 | - | ワークスペースの`.spec/requirements/`、`technical/`、`decisions/`、`tasks/`の配下にあるMarkdownファイルの総称。種別（REQ、TECH、ADR、TASK）は置いたディレクトリで決まる |
+| `TERM-SPEC-003` | 要求（REQ） | `REQ`, `kind: requirement` | 利用者が期待する振る舞い、または制約を記述する中心的な契約 |
+| `TERM-SPEC-005` | 決定記録（ADR） | `ADR`, `kind: decision` | 重要な判断と理由の記録。実装パスやテストコマンドを所有しない |
+| `TERM-SPEC-006` | タスク（TASK） | `TASK`, `kind: task` | 進行中の作業を一時的に分割したもの。要求やIssueの代わりではない |
+
+</details>

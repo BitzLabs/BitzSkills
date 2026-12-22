@@ -28,3 +28,13 @@
 
 - P3 の `manual` の条件ごとに、見たこと（起きなかった場合はその旨）が提案資料に書いてある
 - 誤った担当の選択、不要な再実行、範囲の外での発火、AGENTS.md との競合が、件数と場面で書いてある
+
+<details>
+<summary>この仕様で登場する用語</summary>
+
+| ID | 用語 | 識別子 | 定義 |
+|---|---|---|---|
+| `TERM-PROD-006` | スキル | `bitz-sdd` | Agent Pluginsの`skills/`に置く自然言語の手順で、アダプターの一形態。通常の利用では`bitz-core`とSDD用のスキル（`bitz-sdd`）を導入する |
+| `TERM-SPEC-006` | タスク（TASK） | `TASK`, `kind: task` | 進行中の作業を一時的に分割したもの。要求やIssueの代わりではない |
+
+</details>

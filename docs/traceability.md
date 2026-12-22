@@ -156,8 +156,8 @@
 | `REQ-017:AC-18` | [REQ-017](specs/REQ-017.md) | - | [TASK-047](archive/TASK-047.md) | - | ✅ `tests/bitz-github/test_check_command.py` |
 | `REQ-017:AC-19` | [REQ-017](specs/REQ-017.md) | - | [TASK-047](archive/TASK-047.md) | - | ✅ `tests/bitz-github/test_check_command.py`, `tests/bitz-github/test_entry_point.py`, `tests/bitz-github/test_shell_failures.py` |
 | `REQ-017:AC-20` | [REQ-017](specs/REQ-017.md) | - | [TASK-047](archive/TASK-047.md) | - | ✅ `tests/bitz-github/test_check_command.py`, `tests/unit/bitz-github/test_checkrender.py`, `tests/unit/bitz-github/test_settings.py` |
-| `REQ-018:AC-01` | [REQ-018](specs/REQ-018.md) | - | [TASK-048](specs/TASK-048.md) | - | ⚠️ 未テスト |
-| `REQ-018:AC-02` | [REQ-018](specs/REQ-018.md) | - | [TASK-048](specs/TASK-048.md) | - | ⚠️ 未テスト |
-| `REQ-018:AC-03` | [REQ-018](specs/REQ-018.md) | - | [TASK-048](specs/TASK-048.md) | - | ⚠️ 未テスト |
-| `REQ-018:AC-04` | [REQ-018](specs/REQ-018.md) | - | [TASK-048](specs/TASK-048.md) | - | ⚠️ 未テスト |
-| `REQ-018:AC-05` | [REQ-018](specs/REQ-018.md) | - | [TASK-048](specs/TASK-048.md) | - | ⚠️ 未テスト |
+| `REQ-018:AC-01` | [REQ-018](specs/REQ-018.md) | - | [TASK-048](archive/TASK-048.md) | - | ✅ `tests/tools/test_self_glossary_spec.py` |
+| `REQ-018:AC-02` | [REQ-018](specs/REQ-018.md) | - | [TASK-048](archive/TASK-048.md) | - | ✅ `tests/tools/test_self_glossary_spec.py` |
+| `REQ-018:AC-03` | [REQ-018](specs/REQ-018.md) | - | [TASK-048](archive/TASK-048.md) | - | ✅ `tests/tools/test_self_glossary_spec.py` |
+| `REQ-018:AC-04` | [REQ-018](specs/REQ-018.md) | - | [TASK-048](archive/TASK-048.md) | - | ✅ `tests/tools/test_self_glossary_spec.py` |
+| `REQ-018:AC-05` | [REQ-018](specs/REQ-018.md) | - | [TASK-048](archive/TASK-048.md) | - | ✅ `tests/tools/test_self_glossary_spec.py` |
