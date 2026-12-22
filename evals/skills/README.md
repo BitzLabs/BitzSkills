@@ -55,6 +55,15 @@ python3 -B evals/skills/cli.py audit-actions --suite quality --prompts
 評価集合は `sdd-action-pairs-v1`、対象ごとに1反復。準備記録は契約全体の `condition`、1始まりの `ordinal`、試行番号 `attempt`、設問の3項目を持つ。
 予約中の枠に対して一致した場合だけ `preparationVerified` が true になる。照合に失敗すると終了1。CLI の照合は台帳と記録を変更しない。
 
+作業場所を調べるときは、同じコマンドに `--ledger <台帳ディレクトリ> --output <出力先> --workspace <作業場所>` を指定する。
+3か所とも既存のディレクトリを使う。指定した場所とリンク解決後の場所について、リポジトリを含む4か所が同じ場所や親子関係になっていないことを確認する。
+`pathsVerified` は検査時点の配置だけを示す。外部への書込み許可や、実行環境の隔離を保証するものではない。
+
+さらに `--ordinal <枠番号> --preparation <出力先>/slot-0001-attempt-1/preparation.json` を付けると、予約中で一次記録がある枠を照合する。
+例のディレクトリ名は1枠目の初回。台帳に記録された試行のパス、準備記録、実行条件、終了コード、判断と差分の対応が確認できた場合に `primaryVerified` を返す。
+原記録5ファイルは存在とファイル種別を調べ、`decision.json` と `changes.json` は内容を再読込する。
+ログの内容、回答の正しさ、指定した作業場所で実行されたかどうかの判定は含まない。
+
 このコマンドはモデルの起動、枠の予約、採点を行わない。正式な `run` と `resume` は routing・core に限る。
 開発用の10件は旧 SDD・品質の評価や公開集合 0.8.1 の分母に含めない。
 

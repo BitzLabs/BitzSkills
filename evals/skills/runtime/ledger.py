@@ -69,6 +69,7 @@ class LedgerSummary:
     retry_eligible_slots: dict[int, dict[str, Any]]
     retry_authorized_slots: dict[int, dict[str, Any]]
     in_flight_slots: dict[int, int]
+    in_flight_records: dict[int, str]
     streak_items: tuple[tuple[int, tuple[str, ...] | None], ...]
     next_unstarted_ordinal: int | None
     event_count: int
@@ -315,6 +316,7 @@ def inspect_ledger(ledger_dir: Path) -> LedgerSummary:
         retry_eligible_slots=retry_eligible_slots,
         retry_authorized_slots=retry_authorized_slots,
         in_flight_slots=in_flight_slots,
+        in_flight_records=in_flight_records,
         streak_items=tuple(streak_items),
         next_unstarted_ordinal=next_unstarted,
         event_count=len(events),

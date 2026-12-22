@@ -22,16 +22,14 @@ if str(EVALS_ROOT) not in sys.path:
 from runtime.contract import (
     DriverSpec,
     ExecutionContract,
-    canonical_json_bytes,
     require,
-    require_matching_condition,
     strict_json_loads,
 )
 from runtime.drivers import get_driver
 from runtime.drivers.base import AgentDriver
 from runtime.ledger import EvaluationLedger, inspect_ledger, open_successor_ledger
 from runtime.review import build_independent_review_input, parent_verify
-from runtime.runner import verify_slot_artifacts
+from runtime.runner import load_verified_slot_record
 from runtime.stop_policy import HarnessFault, validate_retry_authorization
 from suites.core import (
     CoreSuiteConfig,
@@ -211,47 +209,6 @@ def _enforce_heldout_isolation(
         if Path(extra_out_file).parent.exists():
             _ensure_outside_repo(Path(extra_out_file).parent, repo_root, "保持評価の出力先ディレクトリ")
             _ensure_private_permissions(Path(extra_out_file).parent, "保持評価の出力先ディレクトリ")
-
-
-def _load_verified_slot_record(
-    *,
-    output_root: Path,
-    ordinal: int,
-    expected_attempt: int,
-    expected_record_path: str,
-    expected_condition: dict[str, Any],
-    expected_case_id: str,
-    expected_repetition: int,
-) -> tuple[Path, dict[str, Any]]:
-    """台帳の primary_recorded パスと確定 attempt に基づき slot-record.json と原記録を構造照合して返す。"""
-    expected_rel = f"slot-{ordinal:04d}-attempt-{expected_attempt}/slot-record.json"
-    require(
-        expected_record_path == expected_rel,
-        f"枠{ordinal}: 台帳の recordPath({expected_record_path}) が確定 attempt のパス({expected_rel})と一致しません",
-    )
-    slot_dir = Path(output_root) / f"slot-{ordinal:04d}-attempt-{expected_attempt}"
-    record_path = slot_dir / "slot-record.json"
-    require(record_path.is_file() and not record_path.is_symlink(), f"枠{ordinal}: 原記録ファイルが存在しないかシンボリックリンクです: {record_path}")
-    record = strict_json_loads(record_path.read_bytes())
-    verify_slot_artifacts(slot_dir)
-    raw_decision = strict_json_loads((slot_dir / "decision.json").read_bytes())
-    raw_changes = strict_json_loads((slot_dir / "changes.json").read_bytes())
-    require(
-        canonical_json_bytes(record.get("decision")) == canonical_json_bytes(raw_decision),
-        f"枠{ordinal}: slot-record.json と decision.json が一致しません",
-    )
-    require(
-        canonical_json_bytes(record.get("changes")) == canonical_json_bytes(raw_changes),
-        f"枠{ordinal}: slot-record.json と changes.json が一致しません",
-    )
-    require_matching_condition(record.get("condition"), expected_condition, f"枠{ordinal}: slot-record.json の condition")
-    require(record.get("ordinal") == ordinal, f"枠{ordinal}: slot-record.json の ordinal が一致しません")
-    require(record.get("caseId") == expected_case_id, f"枠{ordinal}: slot-record.json の caseId が一致しません")
-    require(
-        record.get("repetition") == expected_repetition,
-        f"枠{ordinal}: slot-record.json の repetition が一致しません",
-    )
-    return slot_dir, record
 
 
 def _build_driver(driver_name: str, driver_override: AgentDriver | None = None) -> AgentDriver:
@@ -435,8 +392,18 @@ def cmd_audit_actions(
     """開発用の設問と、指定された予約中の準備記録を読み取り専用で調べる。"""
     from suites.actions import load_action_plan
 
-    supplied = (args.ledger is not None, args.ordinal is not None, args.preparation is not None)
-    require(not any(supplied) or all(supplied), "--ledger、--ordinal、--preparation は一緒に指定してください")
+    paths = args.workspace is not None or args.output is not None
+    prepared = args.ordinal is not None or args.preparation is not None
+    require((args.ledger is not None) == (paths or prepared), "照合対象と --ledger を一緒に指定してください")
+    if paths:
+        from suites.action_paths import validate_action_paths
+
+        require(args.workspace is not None and args.output is not None, "--workspace と --output は併用してください")
+        validate_action_paths(
+            repo_root=evals_root.parents[1], ledger_root=args.ledger, output_root=args.output, workspace=args.workspace,
+        )
+    if prepared:
+        require(args.ordinal is not None and args.preparation is not None, "--ordinal と --preparation は併用してください")
     plan = load_action_plan(evals_root, args.suite)
     payload: dict[str, Any] = {
         "status": "Passed",
@@ -446,15 +413,30 @@ def cmd_audit_actions(
     }
     if args.prompts:
         payload["prompts"] = plan
-    if all(supplied):
+    if paths:
+        payload["pathsVerified"] = True
+    if prepared:
         from suites.action_preparation import verify_action_preparation
 
         ledger = EvaluationLedger.open(args.ledger)
         require(ledger.contract.suite == args.suite, "台帳の suite が指定と異なります")
-        verify_action_preparation(
+        record = verify_action_preparation(
             ledger=ledger, evals_root=evals_root, ordinal=args.ordinal, record_path=args.preparation,
         )
         payload["preparationVerified"] = True
+        if paths:
+            # 台帳に一次記録が残る予約中の枠だけを、当該試行の出力と照合する。
+            state = ledger.summary()
+            path = state.in_flight_records.get(args.ordinal)
+            require(path is not None, "この枠の一次記録が台帳にありません")
+            slot_dir, _ = load_verified_slot_record(
+                output_root=args.output, ordinal=args.ordinal, expected_attempt=record["attempt"],
+                expected_record_path=path, expected_condition=record["condition"],
+                expected_case_id=record["caseId"], expected_repetition=1,
+            )
+            require(args.preparation.resolve() == slot_dir.resolve() / "preparation.json",
+                    "準備記録が当該試行の出力先と異なります")
+            payload["primaryVerified"] = True
     return 0, payload
 
 
@@ -782,7 +764,7 @@ def cmd_score(
             slot_item = plan_by_ordinal[ordinal]
             case_id = slot_item.case["caseId"] if contract.suite == "routing" else slot_item.case["id"]
 
-            slot_dir, record = _load_verified_slot_record(
+            slot_dir, record = load_verified_slot_record(
                 output_root=output_root,
                 ordinal=ordinal,
                 expected_attempt=expected_attempt,
@@ -915,7 +897,7 @@ def cmd_review(
             args.attempt == expected_attempt,
             f"指定された --attempt({args.attempt})が台帳の確定attempt({expected_attempt})と一致しません",
         )
-    slot_dir, slot_record = _load_verified_slot_record(
+    slot_dir, slot_record = load_verified_slot_record(
         output_root=output_root,
         ordinal=args.ordinal,
         expected_attempt=expected_attempt,
@@ -970,7 +952,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_actions = sub.add_parser("audit-actions", help="SDD・品質の開発用対照例と予約中の準備記録を照合する")
     p_actions.add_argument("--suite", choices=("sdd", "quality"), required=True)
     p_actions.add_argument("--prompts", action="store_true", help="期待値を除いた設問を表示する")
-    p_actions.add_argument("--ledger", type=Path, help="既存の開発用台帳。--ordinal、--preparation と併用")
+    p_actions.add_argument("--ledger", type=Path, help="既存の開発用台帳のディレクトリ")
+    p_actions.add_argument("--workspace", type=Path, help="作業場所の分離を検査する。--ledger、--output と併用")
+    p_actions.add_argument("--output", type=Path, help="開発用の出力先。準備記録も指定すると一次記録を照合する")
     p_actions.add_argument("--ordinal", type=int, help="予約中の枠番号（1から）")
     p_actions.add_argument("--preparation", type=Path, help="照合する準備記録 JSON")
 
