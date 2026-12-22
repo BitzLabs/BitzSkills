@@ -19,6 +19,15 @@ phases:
       - lint: clean
       - manual: 利用者が ADR-109 を承認して accepted とし、ADR-033 に従い ADR-107 および ADR-056 へ部分改訂の 3 点記録を反映した
       - manual: 独立の検分で ADR-109・MS-001・MS-002・REQ-015・PLAN-011・TASK-045 に重大な指摘が残っていないことを確かめた
+    passed:
+      commit: "f802703a4a7f08e6d751d555e8863fd564fd3694"
+      at: "2026-12-22"
+      by: "HIDE"
+      manual:
+        - condition: "利用者が ADR-109 を承認して accepted とし、ADR-033 に従い ADR-107 および ADR-056 へ部分改訂の 3 点記録を反映した"
+          result: "PR #543（f802703a4）で ADR-109 を承認し accepted へ変更、ADR-107 と ADR-056 へ ADR-033 の 3 点記録を反映済みであることを確認した"
+        - condition: "独立の検分で ADR-109・MS-001・MS-002・REQ-015・PLAN-011・TASK-045 に重大な指摘が残っていないことを確かめた"
+          result: "独立 reviewer の再検分で CONDITIONAL_PASS（重大指摘 0 件）を確認し、条件の中 2 件・軽微 3 件をすべて反映済みであることを確認した"
   - id: P2
     title: "生成土台と CI 鮮度検査"
     exit:
