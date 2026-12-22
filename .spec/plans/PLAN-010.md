@@ -1,7 +1,7 @@
 ---
 id: PLAN-010
 title: "試験の層と構造の規範をスキルに統合する（提案44 Step 3）"
-status: active
+status: done
 phases:
   - id: P1
     title: "決定と要求"
