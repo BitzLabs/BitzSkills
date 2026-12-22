@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "1.0",
+  "packages": [
+    {
+      "name": "bitz_github",
+      "path": "plugins/bitz-github/skills/github-setup/scripts/bitz_github",
+      "pureCore": [
+        "bitz_github",
+        "bitz_github.api",
+        "bitz_github.arguments",
+        "bitz_github.policy",
+        "bitz_github.problem",
+        "bitz_github.render",
+        "bitz_github.target"
+      ],
+      "cycleExceptions": []
+    }
+  ]
+}
