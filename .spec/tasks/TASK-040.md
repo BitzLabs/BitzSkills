@@ -1,7 +1,7 @@
 ---
 id: "TASK-040"
 title: "2つの検査を CI の手順に加える"
-status: "open"
+status: "done"
 relations: {"addresses": ["REQ-013:AC-01", "REQ-013:AC-02", "REQ-013:AC-03", "REQ-013:AC-04", "REQ-013:AC-05", "REQ-013:AC-06", "REQ-013:AC-07"], "requires": ["TASK-038"]}
 changes: [".github/workflows/ci.yml", "tests/tools/test_repo_wiring.py", "AGENTS.md", ".spec/requirements/REQ-013.md", ".spec/extensions/bitz-sdd/TASK-040/", ".spec/extensions/bitz-quality/TASK-040/"]
 x-plan: PLAN-009
