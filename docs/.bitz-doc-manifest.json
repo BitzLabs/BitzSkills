@@ -67,6 +67,7 @@
     "roadmap.md",
     "specs/MS-001.md",
     "specs/MS-002.md",
+    "specs/PLAN-012.md",
     "specs/REQ-001.md",
     "specs/REQ-002.md",
     "specs/REQ-003.md",
@@ -82,6 +83,10 @@
     "specs/REQ-013.md",
     "specs/REQ-014.md",
     "specs/REQ-015.md",
+    "specs/REQ-016.md",
+    "specs/REQ-017.md",
+    "specs/TASK-046.md",
+    "specs/TASK-047.md",
     "traceability.md"
   ]
 }
