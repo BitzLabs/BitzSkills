@@ -26,6 +26,10 @@ ROOT = Path(__file__).resolve().parents[2]
 CI_WORKFLOW = ROOT / ".github/workflows/ci.yml"
 BITZ_CONFIG = ROOT / ".spec/bitz.yaml"
 UNIT_RUNNER = "tests/tools/unit_runner.py"
+# `tests/tools/` の試験の実行の形。ArchCheck（REQ-008）の試験が ruff と coverage を使うので、版を固定して加える
+TOOLS_WITH = ["--with", "ruff==0.17.8", "--with", "coverage==7.18.0"]
+TOOLS_TESTS_COMMAND = ("uv run --project plugins/bitz-core " + " ".join(TOOLS_WITH)
+                       + " python tests/bitz-core/run_test_files.py tests/tools/test_*.py")
 CHILD_TIMEOUT = 120
 
 # unit の層の置き場 -> (CI のジョブ、UnitRunner を実行する uv の project、.spec/bitz.yaml のコマンドの名前)
@@ -161,8 +165,7 @@ class CiWorkflowTests(unittest.TestCase):
     def test_tools_tests_run_in_core_unit_job(self):
         """AC-12 に付随する: ジョブ `core-unit` が `tests/tools/` の試験（UnitRunner 自身と配線の試験）をすべて実行する。"""
         runs = [str(step.get("run", "")) for step in self.jobs["core-unit"]["steps"]]
-        command = "uv run --project plugins/bitz-core python tests/bitz-core/run_test_files.py tests/tools/test_*.py"
-        self.assertEqual(sum(command in run for run in runs), 1)
+        self.assertEqual(sum(TOOLS_TESTS_COMMAND in run for run in runs), 1)
         self.assertEqual(sorted((ROOT / "tests/tools").rglob("test_*.py")),
                          sorted((ROOT / "tests/tools").glob("test_*.py")))
 
@@ -227,6 +230,26 @@ class BitzConfigTests(unittest.TestCase):
                 self.assertTrue((cwd / project / "pyproject.toml").is_file())
                 self.assertTrue((cwd / UNIT_RUNNER).is_file())
                 self.assertTrue((cwd / directory).is_dir())
+
+    def test_tools_arch_command_runs_tools_tests_with_ruff_and_coverage(self):
+        """REQ-008 の試験: `tools-arch` は、版を固定した ruff と coverage を加えて run_test_files.py を `{tests}` に当てる。"""
+        config = load_yaml(BITZ_CONFIG)
+        command = config["verify"]["commands"]["tools-arch"]
+        self.assertEqual(command["argv"], ["uv", "run", "--project", "plugins/bitz-core", *TOOLS_WITH, "python",
+                                           "tests/bitz-core/run_test_files.py", "{tests}"])
+        self.assertEqual(command["cwd"], ".")
+        cwd = BITZ_CONFIG.parent.parent / command["cwd"]
+        self.assertTrue((cwd / "plugins/bitz-core/pyproject.toml").is_file())
+        self.assertTrue((cwd / "tests/bitz-core/run_test_files.py").is_file())
+        for name in ("test_arch_check.py", "test_changed_lines.py"):
+            self.assertTrue((cwd / "tests/tools" / name).is_file())
+
+    def test_agents_md_lists_the_tools_commands(self):
+        """AGENTS.md の検証コマンドの表が、CI と同じ形で `tests/tools/` の試験を実行し、ArchCheck の形を示す。"""
+        text = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        self.assertIn(f"`{TOOLS_TESTS_COMMAND}`", text)
+        self.assertIn("`uv run --project plugins/bitz-core --with ruff==0.17.8 python tests/tools/arch_check.py "
+                      "--base <基準版> --config tests/tools/arch-config.json`", text)
 
 
 if __name__ == "__main__":
