@@ -124,3 +124,8 @@
 | `REQ-015:AC-04` | [REQ-015](specs/REQ-015.md) | - | [TASK-045](archive/TASK-045.md) | - | ✅ `tests/tools/test_repo_wiring.py` |
 | `REQ-015:AC-05` | [REQ-015](specs/REQ-015.md) | - | [TASK-045](archive/TASK-045.md) | - | ✅ `tests/tools/test_repo_wiring.py` |
 | `REQ-015:AC-06` | [REQ-015](specs/REQ-015.md) | - | [TASK-045](archive/TASK-045.md) | - | ✅ `tests/tools/test_repo_wiring.py` |
+| `REQ-016:AC-01` | [REQ-016](specs/REQ-016.md) | - | [TASK-046](specs/TASK-046.md) | - | ⚠️ 未テスト |
+| `REQ-016:AC-02` | [REQ-016](specs/REQ-016.md) | - | [TASK-046](specs/TASK-046.md) | - | ⚠️ 未テスト |
+| `REQ-016:AC-03` | [REQ-016](specs/REQ-016.md) | - | [TASK-046](specs/TASK-046.md) | - | ⚠️ 未テスト |
+| `REQ-016:AC-04` | [REQ-016](specs/REQ-016.md) | - | [TASK-046](specs/TASK-046.md) | - | ⚠️ 未テスト |
+| `REQ-016:AC-05` | [REQ-016](specs/REQ-016.md) | - | [TASK-046](specs/TASK-046.md) | - | ⚠️ 未テスト |

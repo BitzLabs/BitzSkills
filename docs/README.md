@@ -8,10 +8,13 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 
 | 種別 | 状態 | 件数 |
 |---|---|---|
-| REQ | `approved` | 15 |
+| REQ | `approved` | 16 |
+| TECH | `approved` | 1 |
 | TASK | `done` | 45 |
+| TASK | `open` | 1 |
 | MS | `active` | 1 |
 | MS | `planned` | 1 |
+| PLAN | `active` | 1 |
 | PLAN | `done` | 11 |
 
 ## 章立て目次
@@ -20,6 +23,7 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 - [SDD 拡張とドキュメント生成](book/sdd-extension.md)（6 件）
 - [スキル統合と運用](book/skills.md)（3 件）
 - [テスト隔離と品質検査 CI](book/quality-ci.md)（3 件）
+- [未分類](book/unclassified.md)（2 件）
 
 ## ビュー一覧
 
@@ -52,6 +56,7 @@ graph LR
   PLAN_009["PLAN-009#58; 依存の向き、循環、分岐カバレッジの検査を CI で実行する"]
   PLAN_010["PLAN-010#58; 試験の層と構造の規範をスキルに統合する（提案44 Step 3）"]
   PLAN_011["PLAN-011#58; リポジトリ自身の doc build 生成土台と CI 鮮度検査（提案43 第4段・第1計画）"]
+  PLAN_012["PLAN-012#58; リポジトリ自身の用語集を .spec/glossary/*.yaml と TECH-001 へ完全移行する（提案43 第4段・第2計画）"]
   REQ_003["REQ-003#58; 明示reportの保存先をsymlinkへ逸らさない"]
   REQ_004["REQ-004#58; 仕様文書と拡張の文書のつながりを調べる"]
   REQ_005["REQ-005#58; 実地の利用で見つけたbitz-sddの使いにくさを直す"]
@@ -65,6 +70,7 @@ graph LR
   REQ_013["REQ-013#58; 依存の向き、循環、分岐カバレッジの検査を CI で実行する"]
   REQ_014["REQ-014#58; SDD と品質管理のスキルが、試験の層と構造の同じ基準で計画、実装、検分をする"]
   REQ_015["REQ-015#58; リポジトリ自身の仕様文書からドキュメントを安全生成し鮮度と整合を CI で常時検査する"]
+  REQ_016["REQ-016#58; リポジトリ自身の用語集を .spec/glossary/*.yaml と TECH-001 へ移管し生成と lint を常時検査する"]
   TASK_001["TASK-001#58; 明示reportの保存をdirectory fd基準の操作へ改める"]
   TASK_002["TASK-002#58; linksとgraphの規範とスキーマを書く"]
   TASK_003["TASK-003#58; linksとgraphのfixtureを作る"]
@@ -110,6 +116,8 @@ graph LR
   TASK_043["TASK-043#58; 用語集と設計書を、試験の層と構造の規範に合わせる"]
   TASK_044["TASK-044#58; 固定したスキルの複製を更新し、Step 3 の結果を書く"]
   TASK_045["TASK-045#58; 章立てマニフェストの作成と ADR-109・CI 自己適用 3 検査の配線・試験"]
+  TASK_046["TASK-046#58; リポジトリ自身の用語集 10 ファイル YAML 化・表記規則統合・参照切替・検証試験の実装"]
+  TECH_001["TECH-001#58; 用語集の多義語書き分け・訳語決定・改訂履歴・識別子改名表"]
   MS_001 -->|related| REQ_009
   MS_001 -->|related| REQ_010
   MS_001 -->|related| REQ_011
@@ -137,10 +145,22 @@ graph LR
   PLAN_011 -->|related| REQ_013
   PLAN_011 -->|exit| REQ_015
   PLAN_011 -->|related| REQ_015
+  PLAN_012 -->|serves| MS_001
+  PLAN_012 -->|related| REQ_009
+  PLAN_012 -->|related| REQ_010
+  PLAN_012 -->|related| REQ_015
+  PLAN_012 -->|exit| REQ_016
+  PLAN_012 -->|related| REQ_016
+  PLAN_012 -->|exit| TECH_001
+  PLAN_012 -->|related| TECH_001
   REQ_011 -->|related| REQ_010
   REQ_015 -->|related| REQ_009
   REQ_015 -->|related| REQ_010
   REQ_015 -->|related| REQ_013
+  REQ_016 -->|related| REQ_009
+  REQ_016 -->|related| REQ_010
+  REQ_016 -->|related| REQ_015
+  REQ_016 -->|related| TECH_001
   TASK_001 -->|addresses| REQ_003
   TASK_002 -->|x-plan| PLAN_001
   TASK_002 -->|addresses| REQ_004
@@ -248,4 +268,10 @@ graph LR
   TASK_044 -->|requires| TASK_043
   TASK_045 -->|x-plan| PLAN_011
   TASK_045 -->|addresses| REQ_015
+  TASK_046 -->|x-plan| PLAN_012
+  TASK_046 -->|addresses| REQ_016
+  TASK_046 -->|requires| TECH_001
+  TECH_001 -->|related| REQ_009
+  TECH_001 -->|related| REQ_015
+  TECH_001 -->|related| REQ_016
 ```

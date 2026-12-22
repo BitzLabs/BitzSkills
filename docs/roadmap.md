@@ -50,6 +50,9 @@ graph LR
   PLAN_011["PLAN-011#58; リポジトリ自身の doc build 生成土台と CI 鮮度検査（提案43 第4段・第1計画）"]
   PLAN_011_P1["PLAN-011/P1#58; 要件と計画"]
   PLAN_011_P2["PLAN-011/P2#58; 生成土台と CI 鮮度検査"]
+  PLAN_012["PLAN-012#58; リポジトリ自身の用語集を .spec/glossary/*.yaml と TECH-001 へ完全移行する（提案43 第4段・第2計画）"]
+  PLAN_012_P1["PLAN-012/P1#58; 要件と計画"]
+  PLAN_012_P2["PLAN-012/P2#58; 用語集の正本移管と検証"]
   TASK_002["TASK-002#58; linksとgraphの規範とスキーマを書く"]
   TASK_003["TASK-003#58; linksとgraphのfixtureを作る"]
   TASK_004["TASK-004#58; linksとgraphを実装する"]
@@ -94,7 +97,9 @@ graph LR
   TASK_043["TASK-043#58; 用語集と設計書を、試験の層と構造の規範に合わせる"]
   TASK_044["TASK-044#58; 固定したスキルの複製を更新し、Step 3 の結果を書く"]
   TASK_045["TASK-045#58; 章立てマニフェストの作成と ADR-109・CI 自己適用 3 検査の配線・試験"]
+  TASK_046["TASK-046#58; リポジトリ自身の用語集 10 ファイル YAML 化・表記規則統合・参照切替・検証試験の実装"]
   MS_001 -->|serves| PLAN_011
+  MS_001 -->|serves| PLAN_012
   PLAN_001 -->|phase| PLAN_001_P1
   PLAN_001 -->|phase| PLAN_001_P2
   PLAN_001_P1 -->|task| TASK_002
@@ -170,6 +175,9 @@ graph LR
   PLAN_011 -->|phase| PLAN_011_P1
   PLAN_011 -->|phase| PLAN_011_P2
   PLAN_011_P2 -->|task| TASK_045
+  PLAN_012 -->|phase| PLAN_012_P1
+  PLAN_012 -->|phase| PLAN_012_P2
+  PLAN_012_P2 -->|task| TASK_046
 ```
 
 ## マイルストーン一覧
@@ -266,3 +274,10 @@ graph LR
 |---|---|---|---|
 | `P1` | 要件と計画 | ✅ 通過済 | - |
 | `P2` | 生成土台と CI 鮮度検査 | ✅ 通過済 | [TASK-045](archive/TASK-045.md) (`done`) |
+
+### [PLAN-012](specs/PLAN-012.md): リポジトリ自身の用語集を .spec/glossary/*.yaml と TECH-001 へ完全移行する（提案43 第4段・第2計画） (`active`)
+
+| 段階 | タイトル | 通過 | 担当 TASK |
+|---|---|---|---|
+| `P1` | 要件と計画 | 未通過 | - |
+| `P2` | 用語集の正本移管と検証 | 未通過 | [TASK-046](specs/TASK-046.md) (`open`) |
