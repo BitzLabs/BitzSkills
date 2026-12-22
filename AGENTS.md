@@ -230,7 +230,7 @@ fixture に現れない挙動を、実際の Git リポジトリで確かめる�
 
 ```
 uv tool install "git+https://github.com/BitzLabs/BitzSkills@v1.1.0#subdirectory=plugins/bitz-core"
-uv tool install "git+https://github.com/BitzLabs/BitzSkills@deeca3090e2a3f8e2964d23d5068f908c02232f0#subdirectory=plugins/bitz-sdd"
+uv tool install "git+https://github.com/BitzLabs/BitzSkills@bfb43a71541929a9260b03eb71831a993d3eb568#subdirectory=plugins/bitz-sdd"
 ```
 
 - 導入の後、`bitz --version`が`bitz 1.1.0`を、`bitz-sdd --version`が`bitz-sdd 0.15.0`を示すことを確かめる
