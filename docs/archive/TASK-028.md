@@ -42,3 +42,30 @@ REQ-008 の語（設定、パッケージ、モジュールの名前、検査の
 - このリポジトリで実行し、循環が `{bitz.config, bitz.discovery, bitz.index_inputs}` と `{bitz.cli, bitz.writecontent, bitz.writeops}` の2件だけで、純粋核の違反が0件であることを JOURNAL に書く
 - AGENTS.md の検証コマンドをそのまま実行して、すべて成功する
 - 品質の計画と、作業者と別の担当による独立品質レビューが記録してある
+
+<details>
+<summary>この仕様で登場する用語</summary>
+
+| ID | 用語 | 識別子 | 定義 |
+|---|---|---|---|
+| `TERM-CONF-004` | 単体試験 | `tests/bitz-core/` | Core固有の試験 |
+| `TERM-FLOW-005` | 純粋核 | - | 値を受け取って値を返し、ファイル、環境、時刻、乱数、通信、プロセス、画面を直接扱わない部分 |
+| `TERM-FLOW-007` | 試験の層 | `unit`, `integration`, `e2e`, `arch`, `conformance` | 使ってよい外部への依存で分けた試験の区分 |
+| `TERM-OPS-001` | 検査 | `check` | 仕様文書、関係、トレース、Gitの差分を静的に検査する操作 |
+| `TERM-OPS-010` | 検証 | `verify` | 対象規範文に対応するテストコマンドを実行する操作 |
+| `TERM-OPS-017` | 引数列テンプレート | `argv`, `{tests}` | コマンドの引数列。`{tests}`は対象のテストのパスへ展開する |
+| `TERM-PROD-002` | Core | `bitz-core`, `bitz` | EARS-AIの構文解析と意味中間表現、仕様文書モデル、閉包とコンテキストのハッシュ値、静的検査、テストコマンドの実行、共通の結果・診断・終了コード・レポートを所有する実装 |
+| `TERM-PROD-003` | `bitz`コマンド | `bitz` | Coreを起動するコマンド。どの導入経路でも名前は`bitz`とする |
+| `TERM-PROD-004` | 公開操作 | `context`, `check`, `verify`, `doctor` | Coreが提供する4つの操作 |
+| `TERM-PROD-007` | プラグイン | `bitz-core`, `bitz-sdd` | Agent Plugins準拠の配布単位。`bitz-core`、`bitz-sdd`、任意の独立した拡張がある |
+| `TERM-REL-026` | カバレッジ | `coverage` | 対象規範文を規範強度ごとに、全体、対応済み、テスト済み、未対応、未テストに分けた集計 |
+| `TERM-RES-001` | 結果 | `schemas/result.schema.json` | すべての操作が共有する結果の形 |
+| `TERM-RES-005` | 終了コード | - | 0〜3は結果の状態に対応する。4は引数不正 |
+| `TERM-SPEC-003` | 要求（REQ） | `REQ`, `kind: requirement` | 利用者が期待する振る舞い、または制約を記述する中心的な契約 |
+| `TERM-SPEC-005` | 決定記録（ADR） | `ADR`, `kind: decision` | 重要な判断と理由の記録。実装パスやテストコマンドを所有しない |
+| `TERM-SPEC-006` | タスク（TASK） | `TASK`, `kind: task` | 進行中の作業を一時的に分割したもの。要求やIssueの代わりではない |
+| `TERM-SPEC-024` | 基準版 | `--base`, `revision.base` | Gitで比較する元の版。`--base`があればそのコミット、なければ`HEAD` |
+| `TERM-WS-015` | リポジトリのルート | - | 対象のGitリポジトリの最上位ディレクトリ |
+| `TERM-WS-026` | 設定ファイル | `.spec/bitz.yaml` | ワークスペースの設定の正本 |
+
+</details>

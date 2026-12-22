@@ -65,3 +65,28 @@ Antigravity は `.agents/skills/`、Claude Code は `.claude/skills/`）によ�
 - 2026-12-20: この承認を提案48 に書き足したところ、提案48 が TASK-012 の `changes` に入っているため、P2 の `verify` と `quality` が `stale` になった。
   提案48 をレビューを受けた版の内容に戻し、記録は本節に置いた。P3 で TASK-013 が提案48 を更新すると、P2 の記録が古くなり `PLAN-REGRESSION` が出る見込みである
   （提案40 の発見8 と同じ形。経過を書く文書を前の段階の TASK の `changes` に入れたため）。P3 でそうなった場合は、`record verify --plan PLAN-003 --all-phases` で採り直す。
+
+<details>
+<summary>この仕様で登場する用語</summary>
+
+| ID | 用語 | 識別子 | 定義 |
+|---|---|---|---|
+| `TERM-CONF-012` | 認定 | `certify_gate_a.py`, `certify_gate_b.py`, `certify_gate_c.py` | 固定した認定コマンドで、コミット済みの`HEAD`のクリーンな作業ツリーと独立した新しいチェックアウトで全件を実行して合否を決め、結果と実行環境を記録すること |
+| `TERM-CTX-004` | 目的 | `--purpose` | 閉包の規則を選ぶ指定。解釈、実装、検証の3つ |
+| `TERM-OPS-001` | 検査 | `check` | 仕様文書、関係、トレース、Gitの差分を静的に検査する操作 |
+| `TERM-OPS-010` | 検証 | `verify` | 対象規範文に対応するテストコマンドを実行する操作 |
+| `TERM-PROD-002` | Core | `bitz-core`, `bitz` | EARS-AIの構文解析と意味中間表現、仕様文書モデル、閉包とコンテキストのハッシュ値、静的検査、テストコマンドの実行、共通の結果・診断・終了コード・レポートを所有する実装 |
+| `TERM-PROD-003` | `bitz`コマンド | `bitz` | Coreを起動するコマンド。どの導入経路でも名前は`bitz`とする |
+| `TERM-PROD-004` | 公開操作 | `context`, `check`, `verify`, `doctor` | Coreが提供する4つの操作 |
+| `TERM-PROD-006` | スキル | `bitz-sdd` | Agent Pluginsの`skills/`に置く自然言語の手順で、アダプターの一形態。通常の利用では`bitz-core`とSDD用のスキル（`bitz-sdd`）を導入する |
+| `TERM-PROD-007` | プラグイン | `bitz-core`, `bitz-sdd` | Agent Plugins準拠の配布単位。`bitz-core`、`bitz-sdd`、任意の独立した拡張がある |
+| `TERM-RES-001` | 結果 | `schemas/result.schema.json` | すべての操作が共有する結果の形 |
+| `TERM-RES-002` | 状態（結果の） | `status` | 操作全体またはワークスペースごとの結果。値は TECH-001 §1.3 の表のとおり |
+| `TERM-RES-010` | 診断コード | `code` | 診断の永続的な識別子。基本の形は`<OWNER>-<AREA>-<NNN>`。再利用と意味の変更を禁止する |
+| `TERM-SPEC-003` | 要求（REQ） | `REQ`, `kind: requirement` | 利用者が期待する振る舞い、または制約を記述する中心的な契約 |
+| `TERM-SPEC-006` | タスク（TASK） | `TASK`, `kind: task` | 進行中の作業を一時的に分割したもの。要求やIssueの代わりではない |
+| `TERM-SPEC-010` | 本文 | `bodyText` | フロントマターの終わりから文書の末尾まで |
+| `TERM-SPEC-011` | 文書の状態 | `status` | 種別ごとの状態。REQとTECHは`draft`、`approved`、`outdated`、`rejected`。ADRは`proposed`、`accepted`、`rejected`、`superseded`。TASKは`open`、`done`、`cancelled` |
+| `TERM-SPEC-020` | 変更許可パス | `changes` | TASKのフロントマターのフィールド。変更してよいファイルのパスと、末尾が`/`のディレクトリの接頭辞を並べる |
+
+</details>

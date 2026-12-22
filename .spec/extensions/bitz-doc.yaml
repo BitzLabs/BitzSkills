@@ -20,6 +20,7 @@ chapters:
       - "REQ-010"
       - "REQ-011"
       - "REQ-015"
+      - "REQ-018"
   - id: "skills"
     title: "スキル統合と運用"
     summary: "リポジトリ内のスキル複製配置、7 スキルの Core 1.1 / bitz-sdd 0.15 対応、および試験の層と構造の基準統合に関する要件。"
@@ -40,6 +41,11 @@ chapters:
     docs:
       - "REQ-016"
       - "REQ-017"
+  - id: "glossary-conventions"
+    title: "用語と表記の運用・経緯"
+    summary: "多義語の書き分け、訳語の決定、識別子の改名、補助一覧表、および用語集改訂履歴に関する技術参照文書。"
+    docs:
+      - "TECH-001"
 appendices:
   - title: "表記規則"
     source: "docs/表記規則.md"
