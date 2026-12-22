@@ -294,9 +294,9 @@ graph LR
 | `P2` | 方針ファイルの規範と読み取り | ✅ 通過済 | [TASK-046](archive/TASK-046.md) (`done`) |
 | `P3` | 設定のチェックとスキル | 未通過 | [TASK-047](specs/TASK-047.md) (`open`) |
 
-### [PLAN-013](specs/PLAN-013.md): リポジトリ自身の用語集を .spec/glossary/*.yaml と TECH-001 へ完全移行する（提案43 第4段・第2計画） (`active`)
+### [PLAN-013](archive/PLAN-013.md): リポジトリ自身の用語集を .spec/glossary/*.yaml と TECH-001 へ完全移行する（提案43 第4段・第2計画） (`done`)
 
 | 段階 | タイトル | 通過 | 担当 TASK |
 |---|---|---|---|
 | `P1` | 要件と計画 | ✅ 通過済 | - |
-| `P2` | 用語集の正本移管と検証 | 未通過 | [TASK-048](specs/TASK-048.md) (`open`) |
+| `P2` | 用語集の正本移管と検証 | ✅ 通過済 | [TASK-048](archive/TASK-048.md) (`done`) |
