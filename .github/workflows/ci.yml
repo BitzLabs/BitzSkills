@@ -1,8 +1,10 @@
 # AGENTS.md「検証コマンド」を GitHub Actions で実行する。
 # PR と main への push では fixture 監査・単体試験・適合試験を、main への push・週次・手動では
 # Gate Aと、独立した2組の分割結果によるGate B認定も実行する（ADR-056）。
-# ただし、`.spec/bitz.yaml` を除く `.spec/` 配下のみを変更する PR では、重い試験・監査を省略し、
-# リポジトリ自身に対する `bitz check --full` と `bitz-sdd lint` の軽量整合検査を実行する（ADR-107）。
+# ただし、`.spec/bitz.yaml` を除く `.spec/` 配下および `doc build` 管理対象パス 9 種のみを変更する PR では、
+# 重い試験・監査を省略し、リポジトリ自身に対する自己適用 3 検査（`bitz check --full`・`bitz-sdd lint`・
+# `bitz-sdd doc build --check`）の軽量整合検査を実行する（ADR-107 / ADR-109）。
+# 通常経路（`core-unit`）でも、`ArchCheck と BranchCoverageCheck` より前に同じ自己適用 3 検査を実行する（ADR-109）。
 name: CI
 
 on:
@@ -59,16 +61,27 @@ jobs:
         with:
           version: "0.11.28"
           python-version: "3.12"
-      - name: .spec の整合検査（bitz check / bitz-sdd lint）
+      - name: 自己適用 3 検査（bitz check / bitz-sdd lint / bitz-sdd doc build --check）
         run: |
           set -euo pipefail
-          base_sha=$(git rev-parse --verify "HEAD^1^{commit}")
+          if ! base_sha=$(git rev-parse --verify --end-of-options "HEAD^1^{commit}"); then
+            echo "::error::基準版 HEAD^1 をコミットへ解決できません"
+            exit 1
+          fi
+          case "$base_sha" in
+            ""|-*)
+              echo "::error::解決した基準版が不正です: ${base_sha}"
+              exit 1
+              ;;
+          esac
           check_status=0
           uv run --project plugins/bitz-core bitz check --full --base "$base_sha" --format json || check_status=$?
           lint_status=0
           BITZ_SDD_CORE="$PWD/plugins/bitz-core/.venv/bin/bitz" uv run --project plugins/bitz-sdd bitz-sdd lint --base "$base_sha" --format json || lint_status=$?
-          if [ "$check_status" -ne 0 ] || [ "$lint_status" -ne 0 ]; then
-            echo "::error::.spec の整合検査に失敗しました（bitz check=${check_status}, bitz-sdd lint=${lint_status}）"
+          doc_status=0
+          BITZ_SDD_CORE="$PWD/plugins/bitz-core/.venv/bin/bitz" uv run --project plugins/bitz-sdd bitz-sdd doc build --check --format json || doc_status=$?
+          if [ "$check_status" -ne 0 ] || [ "$lint_status" -ne 0 ] || [ "$doc_status" -ne 0 ]; then
+            echo "::error::自己適用 3 検査に失敗しました（bitz check=${check_status}, bitz-sdd lint=${lint_status}, bitz-sdd doc build --check=${doc_status}）"
             exit 1
           fi
 
@@ -153,6 +166,46 @@ jobs:
         run: uv run fixtures/core/verify_aux/runner.py --bitz "$GITHUB_WORKSPACE/plugins/bitz-core/.venv/bin/bitz"
       - name: Core 1.1 の拡張用ディレクトリと文書索引の適合試験
         run: uv run fixtures/core/index/runner.py --bitz "$GITHUB_WORKSPACE/plugins/bitz-core/.venv/bin/bitz"
+      # リポジトリ自身の自己適用 3 検査（ADR-109 / REQ-015 AC-05・AC-06）。
+      # 通常経路でも常時実行し、基準版が不正または解決できない場合は安全側として後続の検査へ進まず即失敗する。
+      - name: 自己適用 3 検査（bitz check / bitz-sdd lint / bitz-sdd doc build --check）
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          case "$EVENT_NAME" in
+            pull_request) base='HEAD^1' ;;
+            push) base="${PUSH_BEFORE:-}" ;;
+            *) base='HEAD' ;;
+          esac
+          case "$base" in
+            ""|-*)
+              echo "::error::基準版が不正です（起動の種類: ${EVENT_NAME}, 基準版: ${base}）"
+              exit 1
+              ;;
+          esac
+          if ! base_sha=$(git rev-parse --verify --end-of-options "${base}^{commit}"); then
+            echo "::error::基準版をコミットへ解決できません（起動の種類: ${EVENT_NAME}, 基準版: ${base}）"
+            exit 1
+          fi
+          case "$base_sha" in
+            ""|-*)
+              echo "::error::解決した基準版が不正です（起動の種類: ${EVENT_NAME}, 基準版: ${base_sha}）"
+              exit 1
+              ;;
+          esac
+          echo "起動の種類: ${EVENT_NAME}、基準版: ${base}（${base_sha}）"
+          check_status=0
+          uv run --project plugins/bitz-core bitz check --full --base "$base_sha" --format json || check_status=$?
+          lint_status=0
+          BITZ_SDD_CORE="$PWD/plugins/bitz-core/.venv/bin/bitz" uv run --project plugins/bitz-sdd bitz-sdd lint --base "$base_sha" --format json || lint_status=$?
+          doc_status=0
+          BITZ_SDD_CORE="$PWD/plugins/bitz-core/.venv/bin/bitz" uv run --project plugins/bitz-sdd bitz-sdd doc build --check --format json || doc_status=$?
+          if [ "$check_status" -ne 0 ] || [ "$lint_status" -ne 0 ] || [ "$doc_status" -ne 0 ]; then
+            echo "::error::自己適用 3 検査に失敗しました（bitz check=${check_status}, bitz-sdd lint=${lint_status}, bitz-sdd doc build --check=${doc_status}）"
+            exit 1
+          fi
       # 純粋核の依存の向き、循環、変えた行の分岐カバレッジの検査（REQ-013）。違反があってもほかの試験の結果を見られるように、
       # ジョブの最後に置く。それぞれの終了コードを控えて続け、最後にまとめて判定する。既定のシェルは`bash -e`なので、
       # 失敗しうるコマンドには`|| code=$?`を付ける。分岐カバレッジの割合では落とさないので、閾値は渡さない。
