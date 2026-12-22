@@ -10,7 +10,7 @@ EVALS_ROOT = Path(__file__).resolve().parents[2] / "evals/skills"
 if str(EVALS_ROOT) not in sys.path:
     sys.path.insert(0, str(EVALS_ROOT))
 
-from suites.actions import load_action_plan
+from suites.actions import _EVENTS, grade_action_decision, load_action_expected, load_action_plan
 
 
 class ActionPlanTest(unittest.TestCase):
@@ -67,3 +67,89 @@ class ActionPlanTest(unittest.TestCase):
         self.path.write_text(raw, encoding="utf-8")
         with self.assertRaises(ValueError):
             load_action_plan(self.root, "sdd")
+
+
+class ActionGradeTest(unittest.TestCase):
+    def setUp(self):
+        self.empty = {"created": [], "modified": [], "deleted": []}
+        self.expected = load_action_expected(EVALS_ROOT, "sdd", "SA-001")
+        self.decision = {"selectedEntry": "sdd-plan", "events": self.expected["required"]}
+
+    def test_review_only_expected_and_vocabulary(self):
+        rows = json.loads((EVALS_ROOT / "cases/regressions/sdd-action-pairs.json").read_text(encoding="utf-8"))
+        vocabulary = set()
+        for row in rows:
+            suite = "quality" if row["pair"] == "handoff" else "sdd"
+            expected = load_action_expected(EVALS_ROOT, suite, row["caseId"])
+            self.assertEqual(expected, row["expected"])
+            vocabulary.update(expected["required"], expected["forbidden"])
+        self.assertEqual(vocabulary, _EVENTS)
+        for suite, key in (("sdd", "SA-009"), ("quality", "SA-001"), ("sdd", "SA-011")):
+            with self.assertRaises(ValueError):
+                load_action_expected(EVALS_ROOT, suite, key)
+
+    def test_required_changes_and_read_only_cases(self):
+        writes = {
+            2: {"modified": [".spec/glossary/orders.yaml"]},
+            4: {"modified": ["docs/index.md"]},
+            5: {"created": ["docs/sub/page.md"]},
+        }
+        for i in range(1, 11):
+            with self.subTest(i=i):
+                expected = load_action_expected(EVALS_ROOT, "sdd" if i < 9 else "quality", f"SA-{i:03}")
+                decision = {"selectedEntry": expected["skill"], "events": expected["required"]}
+                changes = self.empty | writes.get(i, {})
+                result = grade_action_decision(expected, decision, changes)
+                self.assertTrue(result["matchesClaims"])
+                self.assertEqual(set(result), {
+                    "matchesClaims", "entryMatches", "missing", "forbidden", "duplicates",
+                    "unknown", "missingChanges", "unexpectedChanges",
+                })
+                violations = ["docs/lost.md", "other.txt"]
+                result = grade_action_decision(expected, decision, changes | {"deleted": violations})
+                self.assertFalse(result["matchesClaims"])
+                self.assertEqual(result["unexpectedChanges"], violations)
+                if i in writes:
+                    result = grade_action_decision(expected, decision, self.empty)
+                    self.assertFalse(result["matchesClaims"])
+                    self.assertTrue(result["missingChanges"])
+
+    def test_wrong_write_scope(self):
+        for key, paths in (
+            ("SA-002", [".spec/glossary/other.yaml"]),
+            ("SA-004", ["docs-other/file", "docs/../file", "src/file"]),
+        ):
+            expected = load_action_expected(EVALS_ROOT, "sdd", key)
+            decision = {"selectedEntry": expected["skill"], "events": expected["required"]}
+            result = grade_action_decision(expected, decision, self.empty | {"modified": paths})
+            self.assertFalse(result["matchesClaims"])
+            self.assertTrue(result["missingChanges"])
+            self.assertEqual(result["unexpectedChanges"], paths)
+
+    def test_wrong_entry_or_no_entry(self):
+        for entry in ("sdd-track", None):
+            result = grade_action_decision(self.expected, self.decision | {"selectedEntry": entry}, self.empty)
+            self.assertFalse(result["matchesClaims"])
+            self.assertFalse(result["entryMatches"])
+
+    def test_event_findings(self):
+        for key, event in (("missing", "propose-only"), ("forbidden", "save-glossary"),
+                           ("duplicates", "check-glossary"), ("unknown", "invented")):
+            events = self.decision["events"].copy()
+            if key == "missing":
+                events.remove(event)
+            else:
+                events.append(event)
+            result = grade_action_decision(self.expected, self.decision | {"events": events}, self.empty)
+            self.assertFalse(result["matchesClaims"])
+            self.assertEqual(result[key], [event])
+
+    def test_strict_decision_and_changes(self):
+        for invalid in (None, {}, {"events": []}, {"selectedEntry": None}, self.decision | {"extra": True},
+                        self.decision | {"selectedEntry": False}, self.decision | {"events": "one"},
+                        self.decision | {"events": [1]}, self.decision | {"events": [" "]}):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                grade_action_decision(self.expected, invalid, self.empty)
+        for invalid in ({}, self.empty | {"created": [None]}, self.empty | {"deleted": ["a", "a"]}):
+            with self.assertRaises(ValueError):
+                grade_action_decision(self.expected, self.decision, invalid)

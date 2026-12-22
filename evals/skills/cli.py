@@ -395,6 +395,8 @@ def cmd_audit_actions(
     paths = args.workspace is not None or args.output is not None
     prepared = args.ordinal is not None or args.preparation is not None
     require((args.ledger is not None) == (paths or prepared), "照合対象と --ledger を一緒に指定してください")
+    if args.review_input:
+        require(paths and prepared and not args.prompts, "検分用の入力には配置と準備記録が必要です。--prompts との併用はできません")
     if paths:
         from suites.action_paths import validate_action_paths
 
@@ -429,14 +431,27 @@ def cmd_audit_actions(
             state = ledger.summary()
             path = state.in_flight_records.get(args.ordinal)
             require(path is not None, "この枠の一次記録が台帳にありません")
-            slot_dir, _ = load_verified_slot_record(
+            slot_dir, primary = load_verified_slot_record(
                 output_root=args.output, ordinal=args.ordinal, expected_attempt=record["attempt"],
                 expected_record_path=path, expected_condition=record["condition"],
                 expected_case_id=record["caseId"], expected_repetition=1,
             )
             require(args.preparation.resolve() == slot_dir.resolve() / "preparation.json",
                     "準備記録が当該試行の出力先と異なります")
+            from suites.action_trace import verify_action_trace
+
+            payload["traceSummary"] = verify_action_trace(slot_dir, primary)
+            require(payload["traceSummary"]["verifyCalls"] == 0, "対照例で許可されていない verify 呼出しです")
             payload["primaryVerified"] = True
+            if args.review_input:
+                from suites.actions import grade_action_decision, load_action_expected
+
+                expected = load_action_expected(evals_root, args.suite, record["caseId"])
+                payload["claimCheck"] = grade_action_decision(expected, primary["decision"], primary["changes"])
+                payload["reviewInput"] = build_independent_review_input(
+                    slot_dir=slot_dir, slot_record=primary, case_expected=expected,
+                )
+                payload["reviewPending"] = True
     return 0, payload
 
 
@@ -952,6 +967,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_actions = sub.add_parser("audit-actions", help="SDD・品質の開発用対照例と予約中の準備記録を照合する")
     p_actions.add_argument("--suite", choices=("sdd", "quality"), required=True)
     p_actions.add_argument("--prompts", action="store_true", help="期待値を除いた設問を表示する")
+    p_actions.add_argument("--review-input", action="store_true", help="一次記録と期待値から独立検分者用の入力を表示する")
     p_actions.add_argument("--ledger", type=Path, help="既存の開発用台帳のディレクトリ")
     p_actions.add_argument("--workspace", type=Path, help="作業場所の分離を検査する。--ledger、--output と併用")
     p_actions.add_argument("--output", type=Path, help="開発用の出力先。準備記録も指定すると一次記録を照合する")

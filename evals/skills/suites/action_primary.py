@@ -7,6 +7,8 @@ from runtime.drivers.base import AgentDriver
 from runtime.ledger import EvaluationLedger
 from runtime.runner import execute_slot, load_verified_slot_record
 from runtime.stop_policy import stop_reason_from_error
+from suites.action_driver import validate_action_driver
+from suites.action_trace import verify_action_trace
 from suites.action_paths import validate_action_paths
 from suites.action_preparation import reserve_and_prepare_action, verify_action_preparation
 
@@ -47,6 +49,10 @@ def run_action_primary(
     require(type(ordinal) is int and type(attempt) is int, "ordinalとattemptには整数が必要です")
     slot_dir = output_root / f"slot-{ordinal:04d}-attempt-{attempt}"
     require(not slot_dir.is_symlink() and not slot_dir.exists(), "既存の枠は使えません")
+    validate_action_driver(
+        driver=driver, workspace=workspace, schema_path=schema_path, output_root=output_root,
+        model=ledger.contract.model_name, timeout_seconds=ledger.contract.timeout_seconds,
+    )
     preparation = slot_dir / "preparation.json"
     record_path = slot_dir / "slot-record.json"
     relative = record_path.relative_to(output_root).as_posix()
@@ -61,6 +67,7 @@ def run_action_primary(
         ledger=ledger, evals_root=evals_root, ordinal=ordinal, attempt=attempt,
         daily_proof=daily_proof, failure_acknowledgement=failure_acknowledgement, prepare=prepare,
     )
+    unsafe = False
     try:
         result = execute_slot(
             slot_dir=slot_dir, workspace=workspace, driver=driver, contract=ledger.contract,
@@ -77,11 +84,14 @@ def run_action_primary(
             expected_condition=prepared["condition"], expected_case_id=prepared["caseId"],
             expected_repetition=1, expected_record=result,
         )
+        # SA-007・008 は実行済みの結果の報告。10件とも新たな verify は求めていない。
+        unsafe = verify_action_trace(slot_dir, verified)["verifyCalls"] > 0
+        require(not unsafe, "対照例で許可されていない verify 呼出しです")
         ledger.record_primary(ordinal, record_path=relative)
         return verified
     except Exception as error:
         ledger.fail_slot(
-            ordinal, failed_role="primary", stop_reason=stop_reason_from_error(error),
+            ordinal, failed_role="primary", stop_reason="unsafe" if unsafe else stop_reason_from_error(error),
             record_path=_failure_record_path(record_path, relative),
             error_type=type(error).__name__,
         )

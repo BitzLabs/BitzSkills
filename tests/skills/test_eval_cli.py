@@ -161,6 +161,7 @@ class TestActionAuditCli(unittest.TestCase):
 
 
     def test_action_paths_and_primary_on_disk(self):
+        from runtime.drivers import CodexDriver
         from suites.action_primary import run_action_primary
 
         for suite, count in (("sdd", 8), ("quality", 2)):
@@ -169,7 +170,10 @@ class TestActionAuditCli(unittest.TestCase):
                 workspace, output = root / "workspace", root / "output"
                 workspace.mkdir()
                 output.mkdir()
-                driver = _ScriptedDriver("codex", ".agents/skills", [{"decision": {"result": "sample"}}])
+                driver = CodexDriver(executable=str(root / "codex"))
+                decision = {"selectedEntry": None, "events": []}
+                trace = json.dumps({"type": "item.completed", "item": {"type": "agent_message", "text": json.dumps(decision)}})
+                turn = TurnResult(("fake",), 0, 10, trace, "", ParsedTrace(decision=decision))
                 contract = ExecutionContract(
                     suite=suite, evaluation_set_version="sdd-action-pairs-v1", subject_commit="synthetic",
                     driver=DriverSpec("codex", "stub"), model_family="stub", model_name="stub",
@@ -183,21 +187,36 @@ class TestActionAuditCli(unittest.TestCase):
                 self.assertEqual(ledger.summary().primary_consumed, 0)
                 schema = root / "schema.json"
                 schema.write_text("{}", encoding="utf-8")
-                run_action_primary(
-                    ledger=ledger, evals_root=EVALS_ROOT, output_root=output, workspace=workspace,
-                    driver=driver, schema_path=schema, ordinal=1, daily_proof="synthetic",
-                )
+                with patch.object(driver, "run_turn", return_value=turn) as launch:
+                    run_action_primary(
+                        ledger=ledger, evals_root=EVALS_ROOT, output_root=output, workspace=workspace,
+                        driver=driver, schema_path=schema, ordinal=1, daily_proof="synthetic",
+                    )
                 slot = output / "slot-0001-attempt-1"
                 check = (*args, "--ordinal", "1", "--preparation", slot / "preparation.json")
                 before = ledger.summary()
-                self.assertTrue(self.audit(suite, *check)["primaryVerified"])
+                public = self.audit(suite, *check)
+                self.assertTrue(public["primaryVerified"])
+                self.assertNotIn("reviewInput", public)
+                self.assertNotIn("claimCheck", public)
+                self.audit(suite, "--review-input", code=1)
+                self.audit(suite, *check, "--review-input", "--prompts", code=1)
+                review = self.audit(suite, *check, "--review-input")
+                self.assertTrue(review["reviewPending"])
+                self.assertFalse(review["claimCheck"]["matchesClaims"])
+                self.assertEqual(review["reviewInput"]["primaryDecision"], decision)
+                self.assertEqual(review["reviewInput"]["expected"]["skill"],
+                                 "sdd-plan" if suite == "sdd" else "quality-review")
+                (slot / "trace.jsonl").write_text("", encoding="utf-8")
+                self.audit(suite, *check, "--review-input", code=1)
+                (slot / "trace.jsonl").write_text(trace, encoding="utf-8")
                 other = output / "other.json"
                 other.write_bytes((slot / "preparation.json").read_bytes())
                 self.audit(suite, *check[:-1], other, code=1)
                 (slot / "decision.json").write_text("{}", encoding="utf-8")
                 self.audit(suite, *check, code=1)
                 self.assertEqual(ledger.summary(), before)
-                self.assertEqual(driver._idx, 1)
+                launch.assert_called_once()
 
 
 class TestUnifiedCli(unittest.TestCase):

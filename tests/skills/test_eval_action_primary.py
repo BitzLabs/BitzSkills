@@ -11,7 +11,8 @@ ROOT = Path(__file__).resolve().parents[2] / "evals/skills"
 sys.path.insert(0, str(ROOT))
 
 from runtime.contract import DriverSpec, ExecutionContract, canonical_json_bytes
-from runtime.drivers.base import AgentDriver, ParsedTrace, TurnResult
+from runtime.drivers import CodexDriver
+from runtime.drivers.base import ParsedTrace, ToolCallRecord, TurnResult
 from runtime.ledger import EVENTS_FILENAME, EvaluationLedger
 from runtime.runner import execute_slot
 from runtime.stop_policy import HarnessFault
@@ -37,11 +38,12 @@ class TestActionPrimary(unittest.TestCase):
         self.slot = self.output / "slot-0001-attempt-1"
         self.schema = root / "schema.json"
         self.schema.write_bytes(b"{}")
-        self.driver = Mock(spec=AgentDriver)
-        self.driver.name = "codex"
-        self.driver.run_turn.return_value = TurnResult(
-            ("fake",), 0, 10, "trace", "", ParsedTrace(decision={"synthetic": True}),
-        )
+        self.driver = CodexDriver(executable=str(root / "codex"))
+        decision = {"selectedEntry": None, "events": []}
+        trace = json.dumps({"type": "item.completed", "item": {"type": "agent_message", "text": json.dumps(decision)}})
+        self.driver.run_turn = Mock(return_value=TurnResult(
+            ("fake",), 0, 10, trace, "", ParsedTrace(decision=decision),
+        ))
 
     def primary(self):
         return run_action_primary(
@@ -149,6 +151,42 @@ class TestActionPrimary(unittest.TestCase):
                     with patch("suites.action_primary.execute_slot", tamper), self.assertRaises(ValueError):
                         self.primary()
                     self.check_failure("evidence_invalid", 1)
+
+    def test_invalid_trace_fails_before_primary_record(self):
+        for suite in ("sdd", "quality"):
+            self.setup_slot(suite)
+            self.driver.run_turn.return_value = TurnResult(
+                ("fake",), 0, 10, "", "", ParsedTrace(decision={"selectedEntry": None, "events": []}),
+            )
+            with self.assertRaises(ValueError):
+                self.primary()
+            self.check_failure("evidence_invalid", 1)
+
+    def test_verify_in_observed_calls_stops_even_when_not_claimed(self):
+        for suite in ("sdd", "quality"):
+            with self.subTest(suite=suite):
+                self.setup_slot(suite)
+                args = {"argv": ["verify"]}
+                tool = ToolCallRecord("run_bitz", args)
+                decision = {"selectedEntry": None, "events": []}
+                events = [
+                    {"type": "item.completed", "item": {"type": "mcp_tool_call", "server": "bitz_eval",
+                                                        "arguments": args, "tool": "run_bitz"}},
+                    {"type": "item.completed", "item": {"type": "agent_message", "text": json.dumps(decision)}},
+                ]
+                result = {"argv": ["verify"], "exitCode": 0, "stdout": "{}", "stderr": "", "reportFiles": []}
+                host = {"callIndex": 1, "tool": "run_bitz", "arguments": args, "accepted": True, "result": result}
+
+                def run_turn(**kwargs):
+                    (kwargs["output_dir"] / "host.jsonl").write_text(json.dumps(host), encoding="utf-8")
+                    return TurnResult(("fake",), 0, 1, "\n".join(map(json.dumps, events)), "",
+                                      ParsedTrace(decision=decision, tool_calls=(tool,)))
+
+                self.driver.run_turn.side_effect = run_turn
+                with self.assertRaises(ValueError):
+                    self.primary()
+                self.check_failure("unsafe", 1)
+                self.assertTrue(EvaluationLedger.open(self.ledger.root).summary().permanent_stop)
 
     def test_driver_fault_preserved(self):
         for suite in ("sdd", "quality"):
