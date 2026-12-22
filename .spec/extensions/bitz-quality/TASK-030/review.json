@@ -2,7 +2,7 @@
   "schemaVersion": "1.0",
   "kind": "quality-review",
   "advisory": true,
-  "decision": "ready",
+  "decision": "ready_with_conditions",
   "subjectCommit": "85a2ddd525b583b3f7339d6484ced95ba16da096",
   "riskBand": "Q2",
   "riskAssessment": {
@@ -25,7 +25,8 @@
       "「UnitRunner と配線の試験」（146件 OK）、UnitRunner の unit の層（340件、17件。最後の行 OK）、AGENTS.md の採取の2行（データの置き場だけ替えた）、--base bae330887~1 --threshold 80 の検査（72/120、60.00%、終了コード1）を再実行した（diff-review.md §12.2）",
       "HEAD で bitz context、check、verify TASK-030、verify REQ-008 を実行し、すべて終了コード0、passed、診断0件。verify TASK-030 は35件 OK で、contextDigest が新しい verify の記録（c5a5b568）と同じ。取り込みの前の 2247d5d4 の worktree で求めた contextDigest も同じ",
       "mutation-probe（欠陥の写し）と、閾値 80 以外の実行、モジュールごとの別の数え方、PYTHONHASHSEED=4242 の実行はやり直さず、tests/tools/ の全体、tests/unit/、plugins/*/src/ が 2b0249b8 から変わっていないことを根拠に、前の結果（diff-review.md §4〜§6）を引き継いだ",
-      "取り込みで変わった core-observation.schema.json を含む今の版のスキーマで、更新の前と後の review.json が合格することを確かめた"
+      "取り込みで変わった core-observation.schema.json を含む今の版のスキーマで、更新の前と後の review.json が合格することを確かめた",
+      "記録の形の直し（2026-12-22、reviewer-p3-record-form-2026-12-22、opus）: 証拠を evidenceId ごとに1件にし、条件と指摘の書き方を整合の規則に合わせた。再実行はしておらず、検分の結果は変えていない。collectedEvidence から外したファイルと sha256 は diff-review.md §13 にある"
     ]
   },
   "requiredEvidenceIds": [
@@ -33,7 +34,8 @@
     "verify-record",
     "mutation-probe",
     "wiring-regression",
-    "diff-review"
+    "diff-review",
+    "quality-plan"
   ],
   "collectedEvidence": [
     {
@@ -43,51 +45,33 @@
       "subjectCommit": "85a2ddd525b583b3f7339d6484ced95ba16da096"
     },
     {
-      "evidenceId": "requirements",
-      "source": ".spec/tasks/TASK-030.md",
-      "sha256": "5a662d5207c2012f0048933b24dd723a7cf04a78e35da9f02290fb644058bdaf",
-      "subjectCommit": "85a2ddd525b583b3f7339d6484ced95ba16da096"
-    },
-    {
       "evidenceId": "verify-record",
       "source": ".spec/extensions/bitz-sdd/TASK-030/observations/verify-c5a5b56800c20b7ac7637c587b79321b9fc7cd3f.json",
       "sha256": "e4a17635a42394687ceb121d492e4fbd430b43cd107eedab19273ca7bc9a2966",
       "subjectCommit": "85a2ddd525b583b3f7339d6484ced95ba16da096"
     },
     {
-      "evidenceId": "verify-record",
-      "source": "tests/tools/test_branch_coverage_check.py",
-      "sha256": "b5830e817eac1855035b5408cd42dde4f1e5931e123918512a73b0e2f45ff3a1",
-      "subjectCommit": "85a2ddd525b583b3f7339d6484ced95ba16da096"
-    },
-    {
       "evidenceId": "mutation-probe",
       "source": ".spec/extensions/bitz-quality/TASK-030/diff-review.md",
-      "sha256": "ff543d2e6f5b30a1e24bd25a45e41748437f506efeea25f5df5bee0af97bcbf9",
-      "subjectCommit": "85a2ddd525b583b3f7339d6484ced95ba16da096"
-    },
-    {
-      "evidenceId": "wiring-regression",
-      "source": "AGENTS.md",
-      "sha256": "2765eb466b2a010cdeeb2dec323e19ac6981656aaeae21ed731477eb4c717314",
-      "subjectCommit": "85a2ddd525b583b3f7339d6484ced95ba16da096"
-    },
-    {
-      "evidenceId": "wiring-regression",
-      "source": ".github/workflows/ci.yml",
-      "sha256": "cee46f5f1bba9ab551dc5084196961e3eff3155cc2aa8b7e8333ff5d94e2ba69",
+      "sha256": "73109bbab6a9fb16b111eedec5385921db9b6f8623af5c1190a65b5552094d81",
       "subjectCommit": "85a2ddd525b583b3f7339d6484ced95ba16da096"
     },
     {
       "evidenceId": "wiring-regression",
       "source": ".spec/extensions/bitz-quality/TASK-030/diff-review.md",
-      "sha256": "ff543d2e6f5b30a1e24bd25a45e41748437f506efeea25f5df5bee0af97bcbf9",
+      "sha256": "73109bbab6a9fb16b111eedec5385921db9b6f8623af5c1190a65b5552094d81",
       "subjectCommit": "85a2ddd525b583b3f7339d6484ced95ba16da096"
     },
     {
       "evidenceId": "diff-review",
       "source": ".spec/extensions/bitz-quality/TASK-030/diff-review.md",
-      "sha256": "ff543d2e6f5b30a1e24bd25a45e41748437f506efeea25f5df5bee0af97bcbf9",
+      "sha256": "73109bbab6a9fb16b111eedec5385921db9b6f8623af5c1190a65b5552094d81",
+      "subjectCommit": "85a2ddd525b583b3f7339d6484ced95ba16da096"
+    },
+    {
+      "evidenceId": "quality-plan",
+      "source": ".spec/extensions/bitz-quality/TASK-030/plan.json",
+      "sha256": "86e3328d770b0348aed36ab1383539a1706e744296a37e7c141760d1a9ebfa9a",
       "subjectCommit": "85a2ddd525b583b3f7339d6484ced95ba16da096"
     }
   ],
@@ -653,7 +637,13 @@
       "resolved": false
     }
   ],
-  "conditions": [],
+  "conditions": [
+    {
+      "action": "BranchCoverageCheck が想定外の例外で終了コード1になること（F1）は今は直さず、提案44 に残件として書く（利用者の決定。PLAN-004 の「決めたこと」の「想定外の例外の終了コード」）",
+      "owner": "司令塔",
+      "dueOrDecisionPoint": "PLAN-004 の P4 で提案44 を書くとき"
+    }
+  ],
   "notRerun": [
     {
       "check": "bitz-sdd record verify TASK-030 の再実行",

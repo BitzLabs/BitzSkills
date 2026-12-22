@@ -125,3 +125,24 @@ HEAD の worktree に1つずつ欠陥を入れ、試験が検出するかを確�
 - macOS での実行（利用者の決定で行わない）
 - CPython 3.12 での実行。この検分の試験は CPython 3.13.18 で行った
 - 写し A と B では、Core の単体試験の全件と適合試験を流していない（`test_index_engine.py` で検出したので止めた）
+
+## 12. 記録の形の直し（2026-12-22、`reviewer-p3-record-form-2026-12-22`）
+
+`plugins/bitz-quality/scripts/validate_quality.py` の整合の規則に合わせて、`review.json` の形だけを直した。直した実行は `reviewer-p3-record-form-2026-12-22`（opus）で、この節より前の検分の実行とは別である。試験と検査の再実行はしていない。`subjectCommit`、verify の記録、`coreResults` は変えていない。
+
+- 判定は `ready_with_conditions` のまま変わらない
+- F1 と §10 の条件2は、解消したものとして扱った。根拠は次の文を読んで確かめたことである。TASK-029 の Completion Criteria と PLAN-004 の P3 の manual は、`a2a67b3f` で代わりの確認の文に改めてある。PLAN-004 の「Gate B の条件の文（2026-12-22）」の行は、ADR-106 の本文を変えないことと、ADR-106 の Decision 3 の「ローカルで実行して通る」を文字どおりには満たしていないことを残している。条件2が求めたのは、どこに残すかを利用者が決めることなので、これで満たす。`plan.json` の `gate-b` の文は計画の時点のままである
+- 条件（2件）: §10 の条件1（統合の後の CI で両方のジョブを確かめる。F7 もこれに当たる）はそのまま残る。F2 を P4 で残件として書くことを加えた（JOURNAL の 2026-12-22T03:33:42 の項）
+- `gate-b` は、計画の条件（`certify_gate_b.py --step 5` が通る）を文字どおりには満たしていない。集めた証拠は、利用者の決定による代わりの確認（§6。root では WRITE-021 だけが失敗し、uid 65534 で21件 Passed）である
+- `notRerun` の2件の `evidenceIds` を空にした。「統合の後の CI での Gate B」と「CPython 3.12 での実行」の結果は手に入っておらず（`evidenceAvailable` は false のまま）、集めた `gate-b`（代わりの確認）と `core-tests`（CPython 3.13.18 での実行）とは別の証拠である。前の記録は、これらを同じ ID で指していたので、集めた証拠が手に入らないと読めた
+- 1つの `evidenceId` の証拠を1件にした。`collectedEvidence` から外したファイルは次のとおりで、`sha256` は `2b0249b8` での値である
+
+| evidenceId | ファイル | sha256 |
+|---|---|---|
+| `requirements` | `.spec/tasks/TASK-029.md` | `6270d778cacb857da01bcf9c8d66019a22ea7feb22cd590a8923e0bfc9a69d5f` |
+| `arch-zero-cycles` | `tests/tools/arch-config.json` | `deeb2fd97c139978af279f99ba349dd9fd69dae1f4ba4a63476a5dc5d3ed94dc` |
+| `gate-b` | `.spec/journal/TASK-029.md` | `bd63817c94d0255648abcc7b9705011d129809d89f15060d7533c04a7034d29c` |
+| `gate-b` | `.spec/plans/PLAN-004.md` | `f98107eb5ba01b87b7d98c73a4059f17855e0d8df25f3ff3a8d71a7ce1998a94` |
+| `diff-review` | `plugins/bitz-core/src/bitz/index_inputs.py` | `3aa50b5404fcb1889589e6de10fd5796ff5092c5802647ef98f4a738a9e43f58` |
+| `diff-review` | `plugins/bitz-core/src/bitz/inputwatch.py` | `57cc519f843e4c526cb4fc68463ea4301f1b1a8f82d9d28f0bf1884fae20a0c9` |
+| `diff-review` | `plugins/bitz-core/src/bitz/stdio.py` | `49270b1cd5ee48ccd1abbaec23e83ddaf8234045cfa12c2cc09b6c1963fcb420` |

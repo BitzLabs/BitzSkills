@@ -26,7 +26,9 @@
       "Core の単体試験1472件 OK（skipped 5）、unit の層340件 OK、Step 5 までの適合試験 passed 1042 を再実行した（diff-review.md §4）",
       "書込みの適合試験を、前後の版でそれぞれ root と uid 65534 で実行し、root では WRITE-021 だけが失敗し、uid 65534 では21件 Passed であることを確かめた（diff-review.md §6）",
       "4とおりの欠陥の写しを作り、3とおりは試験が検出し、1とおり（書込みの操作の --help だけの欠陥）は検出しないことを確かめた（diff-review.md §8）",
-      "bitz-sdd lint は終了コード0、error 0件、warning 0件"
+      "bitz-sdd lint は終了コード0、error 0件、warning 0件",
+      "gate-b は、計画の条件（certify_gate_b.py --step 5 が通る）を文字どおりには満たしていない。集めたのは、利用者の決定による代わりの確認（root では WRITE-021 だけが失敗し、uid 65534 で21件 Passed）である（diff-review.md §6）",
+      "記録の形の直し（2026-12-22、reviewer-p3-record-form-2026-12-22、opus）: 証拠を evidenceId ごとに1件にし、条件と指摘の書き方を整合の規則に合わせた。再実行はしておらず、検分の結果は変えていない。collectedEvidence から外したファイルと sha256 は diff-review.md §12 にある"
     ]
   },
   "requiredEvidenceIds": [
@@ -47,18 +49,6 @@
       "subjectCommit": "2b0249b8d7edc0a1b5ce0a68a2454629f1063a19"
     },
     {
-      "evidenceId": "requirements",
-      "source": ".spec/tasks/TASK-029.md",
-      "sha256": "6270d778cacb857da01bcf9c8d66019a22ea7feb22cd590a8923e0bfc9a69d5f",
-      "subjectCommit": "2b0249b8d7edc0a1b5ce0a68a2454629f1063a19"
-    },
-    {
-      "evidenceId": "requirements",
-      "source": ".spec/extensions/bitz-quality/TASK-029/diff-review.md",
-      "sha256": "eab95afe818fcc40e25e7eb0251370cf2afe472ffd21c07bba6c62a408585e9d",
-      "subjectCommit": "2b0249b8d7edc0a1b5ce0a68a2454629f1063a19"
-    },
-    {
       "evidenceId": "verify-record",
       "source": ".spec/extensions/bitz-sdd/TASK-029/observations/verify-f16c8513da47383e4e428644ee3b637315c8726e.json",
       "sha256": "8250bb9d54f4227d9ca216615b069fab3bb22d0b7d9b7daf975e7415a332b2e9",
@@ -67,67 +57,31 @@
     {
       "evidenceId": "arch-zero-cycles",
       "source": ".spec/extensions/bitz-quality/TASK-029/diff-review.md",
-      "sha256": "eab95afe818fcc40e25e7eb0251370cf2afe472ffd21c07bba6c62a408585e9d",
-      "subjectCommit": "2b0249b8d7edc0a1b5ce0a68a2454629f1063a19"
-    },
-    {
-      "evidenceId": "arch-zero-cycles",
-      "source": "tests/tools/arch-config.json",
-      "sha256": "deeb2fd97c139978af279f99ba349dd9fd69dae1f4ba4a63476a5dc5d3ed94dc",
+      "sha256": "83fe25cdcf419cc4b66979d0ad508727cf4f3ab97b010b54d5e368558e521704",
       "subjectCommit": "2b0249b8d7edc0a1b5ce0a68a2454629f1063a19"
     },
     {
       "evidenceId": "core-tests",
       "source": ".spec/extensions/bitz-quality/TASK-029/diff-review.md",
-      "sha256": "eab95afe818fcc40e25e7eb0251370cf2afe472ffd21c07bba6c62a408585e9d",
-      "subjectCommit": "2b0249b8d7edc0a1b5ce0a68a2454629f1063a19"
-    },
-    {
-      "evidenceId": "gate-b",
-      "source": ".spec/journal/TASK-029.md",
-      "sha256": "bd63817c94d0255648abcc7b9705011d129809d89f15060d7533c04a7034d29c",
-      "subjectCommit": "2b0249b8d7edc0a1b5ce0a68a2454629f1063a19"
-    },
-    {
-      "evidenceId": "gate-b",
-      "source": ".spec/plans/PLAN-004.md",
-      "sha256": "f98107eb5ba01b87b7d98c73a4059f17855e0d8df25f3ff3a8d71a7ce1998a94",
+      "sha256": "83fe25cdcf419cc4b66979d0ad508727cf4f3ab97b010b54d5e368558e521704",
       "subjectCommit": "2b0249b8d7edc0a1b5ce0a68a2454629f1063a19"
     },
     {
       "evidenceId": "gate-b",
       "source": ".spec/extensions/bitz-quality/TASK-029/diff-review.md",
-      "sha256": "eab95afe818fcc40e25e7eb0251370cf2afe472ffd21c07bba6c62a408585e9d",
+      "sha256": "83fe25cdcf419cc4b66979d0ad508727cf4f3ab97b010b54d5e368558e521704",
       "subjectCommit": "2b0249b8d7edc0a1b5ce0a68a2454629f1063a19"
     },
     {
       "evidenceId": "fixtures-unchanged",
       "source": ".spec/extensions/bitz-quality/TASK-029/diff-review.md",
-      "sha256": "eab95afe818fcc40e25e7eb0251370cf2afe472ffd21c07bba6c62a408585e9d",
+      "sha256": "83fe25cdcf419cc4b66979d0ad508727cf4f3ab97b010b54d5e368558e521704",
       "subjectCommit": "2b0249b8d7edc0a1b5ce0a68a2454629f1063a19"
     },
     {
       "evidenceId": "diff-review",
       "source": ".spec/extensions/bitz-quality/TASK-029/diff-review.md",
-      "sha256": "eab95afe818fcc40e25e7eb0251370cf2afe472ffd21c07bba6c62a408585e9d",
-      "subjectCommit": "2b0249b8d7edc0a1b5ce0a68a2454629f1063a19"
-    },
-    {
-      "evidenceId": "diff-review",
-      "source": "plugins/bitz-core/src/bitz/index_inputs.py",
-      "sha256": "3aa50b5404fcb1889589e6de10fd5796ff5092c5802647ef98f4a738a9e43f58",
-      "subjectCommit": "2b0249b8d7edc0a1b5ce0a68a2454629f1063a19"
-    },
-    {
-      "evidenceId": "diff-review",
-      "source": "plugins/bitz-core/src/bitz/inputwatch.py",
-      "sha256": "57cc519f843e4c526cb4fc68463ea4301f1b1a8f82d9d28f0bf1884fae20a0c9",
-      "subjectCommit": "2b0249b8d7edc0a1b5ce0a68a2454629f1063a19"
-    },
-    {
-      "evidenceId": "diff-review",
-      "source": "plugins/bitz-core/src/bitz/stdio.py",
-      "sha256": "49270b1cd5ee48ccd1abbaec23e83ddaf8234045cfa12c2cc09b6c1963fcb420",
+      "sha256": "83fe25cdcf419cc4b66979d0ad508727cf4f3ab97b010b54d5e368558e521704",
       "subjectCommit": "2b0249b8d7edc0a1b5ce0a68a2454629f1063a19"
     },
     {
@@ -474,8 +428,8 @@
       "severity": "minor",
       "location": ".spec/extensions/bitz-quality/TASK-029/plan.json の gate-b、.spec/tasks/TASK-029.md の Completion Criteria、ADR-106 の Decision 3（F1）",
       "impact": "Gate B のローカルの認定は通っていない。利用者の決定で代わりの確認にしたことは JOURNAL と PLAN-004 に食い違いなくあるが、計画の gate-b と TASK-029 の Completion Criteria の文はそのままで、accepted の ADR の確かめ方を PLAN の記録だけで代えている",
-      "evidence": "JOURNAL の 14:35:49 と 14:36:56、PLAN-004 の「Gate B のローカルの認定」の行。代わりの確認は再現した（diff-review.md §6）",
-      "resolved": false
+      "evidence": "JOURNAL の 14:35:49 と 14:36:56、PLAN-004 の「Gate B のローカルの認定」の行。代わりの確認は再現した（diff-review.md §6）。その後、利用者の決定で TASK-029 の Completion Criteria と PLAN-004 の P3 の manual の文が改められ（a2a67b3f）、ADR-106 の Decision 3 を文字どおりには満たさないことは PLAN-004 の「Gate B の条件の文」の行に残った（diff-review.md §12）",
+      "resolved": true
     },
     {
       "severity": "minor",
@@ -527,9 +481,9 @@
       "dueOrDecisionPoint": "main へ統合した後、P3 を通過する前"
     },
     {
-      "action": "Gate B のローカルの認定を代えたことを、PLAN-004 の記録だけにするか、TASK-029 の Completion Criteria や ADR-106 の部分改訂にも残すかを決める",
-      "owner": "利用者（司令塔が上げる）",
-      "dueOrDecisionPoint": "TASK-029 を done にする前"
+      "action": "書込みの操作の --help が UTF-8 のバイト列をバイナリの層へ書くことを確かめる試験がないこと（F2）を、残件として書く",
+      "owner": "司令塔",
+      "dueOrDecisionPoint": "PLAN-004 の P4（JOURNAL の 2026-12-22T03:33:42 の項）"
     }
   ],
   "notRerun": [
@@ -543,10 +497,8 @@
     },
     {
       "check": "統合の後の CI での Gate B",
-      "reason": "まだ統合していない",
-      "evidenceIds": [
-        "gate-b"
-      ],
+      "reason": "まだ統合していない。この CI の結果は手に入っておらず、集めた gate-b（利用者の決定による代わりの確認）とは別の証拠である。条件の1件目で確かめる",
+      "evidenceIds": [],
       "evidenceAvailable": false
     },
     {
@@ -559,10 +511,8 @@
     },
     {
       "check": "CPython 3.12 での実行",
-      "reason": "手元の環境の CPython 3.13.18 で実行した",
-      "evidenceIds": [
-        "core-tests"
-      ],
+      "reason": "手元の環境の CPython 3.13.18 で実行した。3.12 での結果は手に入っておらず、集めた core-tests は 3.13.18 での結果である",
+      "evidenceIds": [],
       "evidenceAvailable": false
     },
     {

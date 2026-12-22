@@ -24,7 +24,8 @@
       "ArchCheck を --base f1ede5c8 で実行し、終了コード0、違反0件、警告17件（複雑度13件、うち15を超えるもの9件、最大24、引数の数4件、すべて bitz_sdd）を数え直した。循環と純粋核の外への依存が0件であることを ast による別のスクリプトでも確かめた",
       "AGENTS.md の採取の2行を置き場だけ .venv/probe-review031/ に替えて実行し（Core 340件 OK、bitz-sdd 17件 OK）、BranchCoverageCheck を f1ede5c8（変えた行に分岐がない、終了コード0）と bae330887~1（72/120、60.00%、終了コード0。bitz 37/60、bitz_sdd 35/60）で実行した。作業者が残した .venv/coverage/unit.coverage での標準出力ともバイト単位で一致した",
       "警告のある5ファイルを f1ede5c8..HEAD で変えたコミットが origin/main の祖先の f99ae3cfe だけであること、変わった純粋核のモジュールが bitz_sdd の __init__ の版の1行だけであることを git log と git diff で確かめた",
-      "bitz context、check、verify TASK-031 を HEAD で実行し、すべて終了コード0、passed、診断0件"
+      "bitz context、check、verify TASK-031 を HEAD で実行し、すべて終了コード0、passed、診断0件",
+      "記録の形の直し（2026-12-22、reviewer-p3-record-form-2026-12-22、opus）: 証拠を evidenceId ごとに1件にし、条件と指摘の書き方を整合の規則に合わせた。再実行はしておらず、検分の結果は変えていない。collectedEvidence から外したファイルと sha256 は diff-review.md §8 にある"
     ]
   },
   "requiredEvidenceIds": [
@@ -38,14 +39,8 @@
   "collectedEvidence": [
     {
       "evidenceId": "requirements",
-      "source": ".spec/tasks/TASK-031.md",
-      "sha256": "eef6be4128650cc9aa43f9b7c0a7a879915b9c7b44cd1d40851b4f1284a8233d",
-      "subjectCommit": "1f18e082bae97333a54143b41acf01e18b2f2b54"
-    },
-    {
-      "evidenceId": "requirements",
-      "source": ".spec/journal/TASK-031.md",
-      "sha256": "ce27ca0bac3101ec2593a52d857c28e8e6a1547a8defa91ffdeb4e691ba347c9",
+      "source": ".spec/extensions/bitz-quality/TASK-031/diff-review.md",
+      "sha256": "0a1afe49d994dac733d00bb21a4fdd668d41216689f4c2c56a32c6ac0d9a7ab1",
       "subjectCommit": "1f18e082bae97333a54143b41acf01e18b2f2b54"
     },
     {
@@ -56,44 +51,26 @@
     },
     {
       "evidenceId": "arch-run",
-      "source": ".spec/journal/TASK-031.md",
-      "sha256": "ce27ca0bac3101ec2593a52d857c28e8e6a1547a8defa91ffdeb4e691ba347c9",
-      "subjectCommit": "1f18e082bae97333a54143b41acf01e18b2f2b54"
-    },
-    {
-      "evidenceId": "arch-run",
       "source": ".spec/extensions/bitz-quality/TASK-031/diff-review.md",
-      "sha256": "6a28708b9e5b60256c6737fb3a532f75790dde93f7c319919f8e036e12119864",
-      "subjectCommit": "1f18e082bae97333a54143b41acf01e18b2f2b54"
-    },
-    {
-      "evidenceId": "coverage-run",
-      "source": ".spec/journal/TASK-031.md",
-      "sha256": "ce27ca0bac3101ec2593a52d857c28e8e6a1547a8defa91ffdeb4e691ba347c9",
+      "sha256": "0a1afe49d994dac733d00bb21a4fdd668d41216689f4c2c56a32c6ac0d9a7ab1",
       "subjectCommit": "1f18e082bae97333a54143b41acf01e18b2f2b54"
     },
     {
       "evidenceId": "coverage-run",
       "source": ".spec/extensions/bitz-quality/TASK-031/diff-review.md",
-      "sha256": "6a28708b9e5b60256c6737fb3a532f75790dde93f7c319919f8e036e12119864",
-      "subjectCommit": "1f18e082bae97333a54143b41acf01e18b2f2b54"
-    },
-    {
-      "evidenceId": "commands-match",
-      "source": "AGENTS.md",
-      "sha256": "8237ada5165e50a86def67663a2d1ebf5b4fc70f463d6daa130f272b5e5ec65b",
+      "sha256": "0a1afe49d994dac733d00bb21a4fdd668d41216689f4c2c56a32c6ac0d9a7ab1",
       "subjectCommit": "1f18e082bae97333a54143b41acf01e18b2f2b54"
     },
     {
       "evidenceId": "commands-match",
       "source": ".spec/extensions/bitz-quality/TASK-031/diff-review.md",
-      "sha256": "6a28708b9e5b60256c6737fb3a532f75790dde93f7c319919f8e036e12119864",
+      "sha256": "0a1afe49d994dac733d00bb21a4fdd668d41216689f4c2c56a32c6ac0d9a7ab1",
       "subjectCommit": "1f18e082bae97333a54143b41acf01e18b2f2b54"
     },
     {
       "evidenceId": "diff-review",
       "source": ".spec/extensions/bitz-quality/TASK-031/diff-review.md",
-      "sha256": "6a28708b9e5b60256c6737fb3a532f75790dde93f7c319919f8e036e12119864",
+      "sha256": "0a1afe49d994dac733d00bb21a4fdd668d41216689f4c2c56a32c6ac0d9a7ab1",
       "subjectCommit": "1f18e082bae97333a54143b41acf01e18b2f2b54"
     }
   ],

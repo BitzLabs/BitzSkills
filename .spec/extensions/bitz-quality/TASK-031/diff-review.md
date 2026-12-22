@@ -58,3 +58,18 @@ ArchCheck の「違反 0 件」は循環と依存の向きをまとめた数な�
 - 作業者の `.venv/probe-task031/` のデータ（残っていない）。自分のデータで代えた
 - AGENTS.md の採取の2行を `.venv/coverage/` の置き場のまま実行すること（作業者のデータを上書きしないため）
 - CI と macOS での実行
+
+## 8. 記録の形の直し（2026-12-22、`reviewer-p3-record-form-2026-12-22`）
+
+`plugins/bitz-quality/scripts/validate_quality.py` の整合の規則に合わせて、`review.json` の形だけを直した。直した実行は `reviewer-p3-record-form-2026-12-22`（opus）で、この節より前の検分の実行とは別である。試験と検査の再実行はしていない。`subjectCommit`、verify の記録、`coreResults` は変えていない。
+
+- 判定は `ready` のまま変わらず、条件もない
+- 1つの `evidenceId` の証拠を1件にした。`requirements` は、対象の2ファイルが検分の後に変わったので、照合の結果を書いた本ファイルに代えた。`collectedEvidence` から外したファイルは次のとおりで、`sha256` は `1f18e082` での値である
+
+| evidenceId | ファイル | sha256 |
+|---|---|---|
+| `requirements` | `.spec/tasks/TASK-031.md` | `eef6be4128650cc9aa43f9b7c0a7a879915b9c7b44cd1d40851b4f1284a8233d` |
+| `requirements` | `.spec/journal/TASK-031.md` | `ce27ca0bac3101ec2593a52d857c28e8e6a1547a8defa91ffdeb4e691ba347c9` |
+| `arch-run` | `.spec/journal/TASK-031.md` | `ce27ca0bac3101ec2593a52d857c28e8e6a1547a8defa91ffdeb4e691ba347c9` |
+| `coverage-run` | `.spec/journal/TASK-031.md` | `ce27ca0bac3101ec2593a52d857c28e8e6a1547a8defa91ffdeb4e691ba347c9` |
+| `commands-match` | `AGENTS.md` | `8237ada5165e50a86def67663a2d1ebf5b4fc70f463d6daa130f272b5e5ec65b` |

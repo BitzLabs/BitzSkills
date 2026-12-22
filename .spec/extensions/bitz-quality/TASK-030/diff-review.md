@@ -190,3 +190,19 @@ TASK-030 の関係するパス（`changes`、TASK の文書、REQ-008 とその 
 - 前の指摘は引き継いだ。F1（想定外の例外の終了コード1）には、その後の利用者の決定（今は直さず、P4 で提案44 に残件として書く。PLAN-004 の「決めたこと」）を書き足した
 - `.agents/schemas/core-observation.schema.json` は `90c265e5` で変わった（操作、状態、終了コード5、役割 `supplemental` の追加と、その組合せの制約）。前の版の `review.json` も、この節に合わせて更新した `review.json` も、今の版の `quality-review.schema.json` に合格した（`jsonschema` 4.23.0、`referencing.Registry`）
 - 参考: `plugins/bitz-quality/scripts/validate_quality.py`（スキーマの外の整合の規則）は、前の版の `review.json` を4件で不合格とする（同じ `evidenceId` の証拠が複数ある、`requiredEvidenceIds` に `quality-plan` がない、`qualityPlanPresent` が true なのに `quality-plan` の証拠がない、未解消の `minor` に条件がない）。どの規則も `2b0249b8` の時点からあり、取り込みで生じたものではない。証拠の構成と、F1 の扱いは前のレビューのまま引き継いだ
+
+## 13. 記録の形の直し（2026-12-22、`reviewer-p3-record-form-2026-12-22`）
+
+`plugins/bitz-quality/scripts/validate_quality.py` の整合の規則に合わせて、`review.json` の形だけを直した。直した実行は `reviewer-p3-record-form-2026-12-22`（opus）で、§12 の確かめ直しと同じ文脈である。試験と検査の再実行はしていない。`subjectCommit`、verify の記録、`coreResults` は変えていない。
+
+- 判定は `ready` から `ready_with_conditions` に変わった。未解消の `minor` である F1 に、critical でない条件を付けるという形の規則による。新しい指摘や、再実行の結果の違いによるものではない。§12.3 の証拠の評価は変わらない
+- 条件（1件）: F1 は今は直さず、P4 で提案44 に残件として書く（利用者の決定。PLAN-004 の「決めたこと」の「想定外の例外の終了コード」）
+- `quality-plan` を必須の証拠と集めた証拠に加えた。`plan.json` は §1 の前の「品質計画」の行のとおり最初のレビューで読んだもので、`85a2ddd5` から変わっていない
+- 1つの `evidenceId` の証拠を1件にした。`collectedEvidence` から外したファイルは次のとおりで、`sha256` は `85a2ddd5` での値である
+
+| evidenceId | ファイル | sha256 |
+|---|---|---|
+| `requirements` | `.spec/tasks/TASK-030.md` | `5a662d5207c2012f0048933b24dd723a7cf04a78e35da9f02290fb644058bdaf` |
+| `verify-record` | `tests/tools/test_branch_coverage_check.py` | `b5830e817eac1855035b5408cd42dde4f1e5931e123918512a73b0e2f45ff3a1` |
+| `wiring-regression` | `AGENTS.md` | `2765eb466b2a010cdeeb2dec323e19ac6981656aaeae21ed731477eb4c717314` |
+| `wiring-regression` | `.github/workflows/ci.yml` | `cee46f5f1bba9ab551dc5084196961e3eff3155cc2aa8b7e8333ff5d94e2ba69` |

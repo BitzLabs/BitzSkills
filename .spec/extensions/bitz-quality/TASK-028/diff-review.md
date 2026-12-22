@@ -363,3 +363,17 @@ TASK-028 の関係するパス（`changes`、TASK の文書、REQ-008 とその 
 - 前の指摘は引き継いだ。F3（`elif TYPE_CHECKING:`）と F4（想定外の例外の終了コード1）には、その後の利用者の決定（前者は除いたままにする、後者は今は直さず P4 で提案44 に残件として書く。どちらも PLAN-004 の「決めたこと」）を書き足した
 - `.agents/schemas/core-observation.schema.json` は `90c265e5` で変わった（操作、状態、終了コード5、役割 `supplemental` の追加と、その組合せの制約）。前の版の `review.json` も、この節に合わせて更新した `review.json` も、今の版の `quality-review.schema.json` に合格した（`jsonschema` 4.23.0、`referencing.Registry`）
 - 参考: `plugins/bitz-quality/scripts/validate_quality.py`（スキーマの外の整合の規則）は、前の版の `review.json` を2件で不合格とする（同じ `evidenceId` の証拠が複数ある、未解消の `minor` に条件がない）。どちらの規則も `626a5093` の時点からあり、取り込みで生じたものではない。証拠の並べ方と、F2 を記録だけにする扱いは前のレビューのまま引き継いだ
+
+## 15. 記録の形の直し（2026-12-22、`reviewer-p3-record-form-2026-12-22`）
+
+`plugins/bitz-quality/scripts/validate_quality.py` の整合の規則に合わせて、`review.json` の形だけを直した。直した実行は `reviewer-p3-record-form-2026-12-22`（opus）で、§14 の確かめ直しと同じ文脈である。試験と検査の再実行はしていない。`subjectCommit`、verify の記録、`coreResults` は変えていない。
+
+- 判定は `ready` から `ready_with_conditions` に変わった。未解消の `minor` である F2 に、critical でない条件を付けるという形の規則による。新しい指摘や、再実行の結果の違いによるものではない。§14.3 の証拠の評価は変わらない
+- 条件（1件）: F2 は、push 済みの履歴を書き換えず、記録に残すだけにする。JOURNAL の 2026-12-21T15:08:10 の項に記録済みで、追加の対応はない
+- 1つの `evidenceId` の証拠を1件にした。`collectedEvidence` から外したファイルは次のとおりで、`sha256` は `85a2ddd5` での値である
+
+| evidenceId | ファイル | sha256 |
+|---|---|---|
+| `requirements` | `.spec/tasks/TASK-028.md` | `361e98b23892611bfb0ceb9a1701d46c10ab54ba3df12761a6e075bc412b9b8d` |
+| `pure-core-io-check` | `tests/tools/arch-config.json` | `deeb2fd97c139978af279f99ba349dd9fd69dae1f4ba4a63476a5dc5d3ed94dc` |
+| `wiring-regression` | `.github/workflows/ci.yml` | `cee46f5f1bba9ab551dc5084196961e3eff3155cc2aa8b7e8333ff5d94e2ba69` |

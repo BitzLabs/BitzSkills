@@ -2,7 +2,7 @@
   "schemaVersion": "1.0",
   "kind": "quality-review",
   "advisory": true,
-  "decision": "ready",
+  "decision": "ready_with_conditions",
   "subjectCommit": "85a2ddd525b583b3f7339d6484ced95ba16da096",
   "riskBand": "Q2",
   "qualityPlanPresent": true,
@@ -17,7 +17,13 @@
     "quality-plan"
   ],
   "missingEvidenceIds": [],
-  "conditions": [],
+  "conditions": [
+    {
+      "action": "コミット 54efaa24 に TASK-028 の changes の外の2ファイルが混ざったこと（F2）は、push 済みの履歴を書き換えず、記録に残すだけにする",
+      "owner": "司令塔",
+      "dueOrDecisionPoint": "JOURNAL の 2026-12-21T15:08:10 の項に記録済み。追加の対応はない"
+    }
+  ],
   "humanDecisionPending": true,
   "riskAssessment": {
     "minimumBand": "Q2",
@@ -38,7 +44,8 @@
       "「UnitRunner と配線の試験」（146件 OK）、UnitRunner の unit の層（340件、17件。最後の行 OK）、ArchCheck の --base f1ede5c8（違反0件、警告17件、終了コード0）を再実行した（diff-review.md §14.2）",
       "HEAD で bitz context、check、verify TASK-028、verify REQ-008 を実行し、すべて終了コード0、passed、診断0件。verify TASK-028 は66件 OK で、contextDigest が新しい verify の記録（69e05e3c）と同じ。取り込みの前の 2247d5d4 の worktree で求めた contextDigest も同じ",
       "mutation-probe（欠陥の写し）と pure-core-io-check（I/O の読み取り）はやり直さず、tests/tools/ の全体と plugins/*/src/ が 626a5093 から変わっていないことを根拠に、前の結果（diff-review.md §4、§6、§12.4、§13）を引き継いだ",
-      "取り込みで変わった core-observation.schema.json を含む今の版のスキーマで、更新の前と後の review.json が合格することを確かめた"
+      "取り込みで変わった core-observation.schema.json を含む今の版のスキーマで、更新の前と後の review.json が合格することを確かめた",
+      "記録の形の直し（2026-12-22、reviewer-p3-record-form-2026-12-22、opus）: 証拠を evidenceId ごとに1件にし、条件と指摘の書き方を整合の規則に合わせた。再実行はしておらず、検分の結果は変えていない。collectedEvidence から外したファイルと sha256 は diff-review.md §15 にある"
     ]
   },
   "collectedEvidence": [
@@ -46,12 +53,6 @@
       "evidenceId": "requirements",
       "source": ".spec/requirements/REQ-008.md",
       "sha256": "4078d20c679e509427914652f6b2ac6a00f7582820cfbf9be830ca72a299a85e",
-      "subjectCommit": "85a2ddd525b583b3f7339d6484ced95ba16da096"
-    },
-    {
-      "evidenceId": "requirements",
-      "source": ".spec/tasks/TASK-028.md",
-      "sha256": "361e98b23892611bfb0ceb9a1701d46c10ab54ba3df12761a6e075bc412b9b8d",
       "subjectCommit": "85a2ddd525b583b3f7339d6484ced95ba16da096"
     },
     {
@@ -63,43 +64,31 @@
     {
       "evidenceId": "mutation-probe",
       "source": ".spec/extensions/bitz-quality/TASK-028/diff-review.md",
-      "sha256": "ec048af91c18ed7be1a59da65a68a6addc7ca62c710f36adc420bcf42d0d0321",
+      "sha256": "307b79e6fcde7b8a7bfed7d8466a429d406f94cef36f26293640efd99111b366",
       "subjectCommit": "85a2ddd525b583b3f7339d6484ced95ba16da096"
     },
     {
       "evidenceId": "repo-run",
       "source": ".spec/extensions/bitz-quality/TASK-028/diff-review.md",
-      "sha256": "ec048af91c18ed7be1a59da65a68a6addc7ca62c710f36adc420bcf42d0d0321",
-      "subjectCommit": "85a2ddd525b583b3f7339d6484ced95ba16da096"
-    },
-    {
-      "evidenceId": "pure-core-io-check",
-      "source": "tests/tools/arch-config.json",
-      "sha256": "deeb2fd97c139978af279f99ba349dd9fd69dae1f4ba4a63476a5dc5d3ed94dc",
+      "sha256": "307b79e6fcde7b8a7bfed7d8466a429d406f94cef36f26293640efd99111b366",
       "subjectCommit": "85a2ddd525b583b3f7339d6484ced95ba16da096"
     },
     {
       "evidenceId": "pure-core-io-check",
       "source": ".spec/extensions/bitz-quality/TASK-028/diff-review.md",
-      "sha256": "ec048af91c18ed7be1a59da65a68a6addc7ca62c710f36adc420bcf42d0d0321",
-      "subjectCommit": "85a2ddd525b583b3f7339d6484ced95ba16da096"
-    },
-    {
-      "evidenceId": "wiring-regression",
-      "source": ".github/workflows/ci.yml",
-      "sha256": "cee46f5f1bba9ab551dc5084196961e3eff3155cc2aa8b7e8333ff5d94e2ba69",
+      "sha256": "307b79e6fcde7b8a7bfed7d8466a429d406f94cef36f26293640efd99111b366",
       "subjectCommit": "85a2ddd525b583b3f7339d6484ced95ba16da096"
     },
     {
       "evidenceId": "wiring-regression",
       "source": ".spec/extensions/bitz-quality/TASK-028/diff-review.md",
-      "sha256": "ec048af91c18ed7be1a59da65a68a6addc7ca62c710f36adc420bcf42d0d0321",
+      "sha256": "307b79e6fcde7b8a7bfed7d8466a429d406f94cef36f26293640efd99111b366",
       "subjectCommit": "85a2ddd525b583b3f7339d6484ced95ba16da096"
     },
     {
       "evidenceId": "diff-review",
       "source": ".spec/extensions/bitz-quality/TASK-028/diff-review.md",
-      "sha256": "ec048af91c18ed7be1a59da65a68a6addc7ca62c710f36adc420bcf42d0d0321",
+      "sha256": "307b79e6fcde7b8a7bfed7d8466a429d406f94cef36f26293640efd99111b366",
       "subjectCommit": "85a2ddd525b583b3f7339d6484ced95ba16da096"
     },
     {
