@@ -29,6 +29,15 @@ phases:
       - verify: {scope: phase}
       - quality: {scope: phase}
       - manual: スキルの単体試験と評価契約の監査（evals/skills/validate.py audit）が通り、4つのスキルの description が変わっていないことを確かめて記録した
+    passed:
+      commit: "bc8f8b6e030c0837ec3f7997650fb01ef8a7a659"
+      at: "2026-12-22"
+      by: "hide"
+      manual:
+        - condition: "スキルの単体試験と評価契約の監査（evals/skills/validate.py audit）が通り、4つのスキルの description が変わっていないことを確かめて記録した"
+          result: "スキルの単体試験351件（skip 1件）と評価契約の監査が通り、4つのスキルの description が59b790c2a から変わっていないことを、司令塔と独立の検分者が確かめた。結果は TASK-042 の diff-review.md にある"
+      notes:
+        - "検査の変更（.spec/bitz.yaml、.spec/requirements/REQ-014.md、tests/skills/test_structure_rules.py）: .spec/bitz.yaml はコマンド skills への jsonschema の追加、REQ-014 は試験の登録だけ、test_structure_rules.py は新しい試験44件である。利用者が受け入れた。逆転を見逃す文は残件に書いた"
   - id: P3
     title: "固定した複製の更新と記録"
     exit:
