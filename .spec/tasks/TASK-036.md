@@ -1,7 +1,7 @@
 ---
 id: TASK-036
 title: "試行した7スキルと品質の記録形式を固定し、導入案内と一致検査を更新する"
-status: open
+status: done
 relations:
   addresses: ["REQ-006:AC-01", "REQ-006:AC-02", "REQ-006:AC-03", "REQ-006:AC-04"]
   requires: ["TASK-035"]
