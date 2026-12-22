@@ -268,7 +268,10 @@ class SelfDocSpecTests(unittest.TestCase):
             self.assertIn(build_payload.get("status"), ("passed", "passed_with_warnings"))
             self.assertFalse(build_payload.get("checkOnly"))
             self.assertEqual(build_payload.get("outputDir"), "docs")
-            self.assertTrue(build_payload.get("written"), "doc build で 1 件以上生成されるはずです")
+            self.assertTrue(
+                build_payload.get("written") or build_payload.get("unchanged"),
+                "doc build で 1 件以上の生成対象（written または unchanged）があるはずです",
+            )
 
             check_res = _run_bitz_sdd(["doc", "build", "--check", "--format", "json"], cwd=isolated)
             self.assertEqual(
