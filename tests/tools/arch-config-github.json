@@ -8,9 +8,15 @@
         "bitz_github",
         "bitz_github.api",
         "bitz_github.arguments",
+        "bitz_github.checkrender",
+        "bitz_github.compare",
         "bitz_github.policy",
         "bitz_github.problem",
+        "bitz_github.protection",
+        "bitz_github.reading",
         "bitz_github.render",
+        "bitz_github.reports",
+        "bitz_github.settings",
         "bitz_github.target"
       ],
       "cycleExceptions": []

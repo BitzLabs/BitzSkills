@@ -14,19 +14,20 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from github_harness import SCRIPTS, SECRET, HEAD, REPOSITORY, POLICY, ToolCase, head, policy_file, repository, routes  # noqa: E402
+from github_harness import SCRIPTS, SECRET, HEAD, REPOSITORY, POLICY, ToolCase, head, http, policy_file, repository, routes  # noqa: E402
+from settings_replies import ACTIONS, settings_routes  # noqa: E402
 
 sys.path.insert(0, str(SCRIPTS))
 
-from bitz_github import api, cli, ghclient, gitremote  # noqa: E402
+from bitz_github import api, cli, collect, compare, ghclient, gitremote, settings  # noqa: E402
 
 
 class InProcessTests(ToolCase):
-    def run_main(self, *arguments: str) -> tuple[int, dict]:
+    def run_main(self, *arguments: str, command: str = "policy") -> tuple[int, dict]:
         buffer = io.BytesIO()
         stream = io.TextIOWrapper(buffer, encoding="utf-8")
         with mock.patch.dict(os.environ, self.environment(), clear=True), contextlib.redirect_stdout(stream):
-            code = cli.main(["policy", "--format", "json", "--repo", "owner/repo", *arguments])
+            code = cli.main([command, "--format", "json", "--repo", "owner/repo", *arguments])
         text = buffer.getvalue().decode("utf-8")
         self.assertNotIn(SECRET, text)
         return code, json.loads(text)
@@ -59,6 +60,31 @@ class InProcessTests(ToolCase):
                 error, = document["errors"]
                 self.assertEqual((error["code"], error["key"]), ("INTERNAL", None))
                 self.assertRegex(error["message"], r"RuntimeError（cli\.py:[0-9]+）")
+
+    def test_unexpected_exception_in_the_check(self):
+        """REQ-017 AC-19: 取得、比較、組立てのどこで例外が起きても、不一致の終了コード1にせず、3で終わる。例外の文は示さない。"""
+        self.install_gh(settings_routes(**{ACTIONS: http(200, {"enabled": False})}))
+        self.assertEqual(self.run_main(command="check")[0], 1)
+        for owner, name in ((collect.Collector, "snapshot"), (settings, "classic_path"), (collect, "listing"),
+                            (compare, "compare"), (compare, "expectations")):
+            with self.subTest(name=name), mock.patch.object(owner, name, side_effect=[RuntimeError(SECRET)] * 9):
+                code, document = self.run_main(command="check")
+                self.assertEqual((code, document["status"], document["items"]), (3, "unresolved", []))
+                self.assertEqual(document["counts"]["mismatch"], 0)
+                error, = document["errors"]
+                self.assertEqual((error["code"], error["key"]), ("INTERNAL", None))
+                self.assertRegex(error["message"], r"RuntimeError（[a-z]+\.py:[0-9]+）")
+
+    def test_slow_reply_leaves_the_other_items(self):
+        """REQ-017 AC-07、AC-08: 1つの要求が時間切れになっても、残りの項目のチェックを続ける。"""
+        self.install_gh(settings_routes(**{ACTIONS: {**http(200, {}), "sleep": 20}}))
+        with mock.patch.object(ghclient, "TIMEOUT_SECONDS", 1):
+            code, document = self.run_main(command="check")
+        self.assertEqual(code, 3)
+        results = {item["key"]: item for item in document["items"]}
+        self.assertEqual(results["actions.allowedActions"]["result"], "unresolved")
+        self.assertIn("制限時間", results["actions.allowedActions"]["reason"])
+        self.assertEqual(document["counts"]["unresolved"], 1)
 
     def test_git_timeout_is_no_candidate(self):
         """AC-12: `git` が応答しなければ、候補が0の場合と同じとする。"""

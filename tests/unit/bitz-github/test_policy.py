@@ -223,6 +223,11 @@ class ValueTests(PolicyCase):
             for value in ("", "/etc/passwd", "a//b", "a/", "./a", "a/../b", "..", ".", "a\\\\b", "a\\u0000")
         })
 
+    def test_required_files_are_at_most_50(self):
+        """規範 01 §4: 50件ちょうどは受け付け、51件は配列の誤りとする。"""
+        files = [f'"f{index}"' for index in range(51)]
+        self.check("files.required", [f"[{', '.join(files[:50])}]"], {f"[{', '.join(files)}]": "POLICY-VALUE"})
+
     def test_issue_language(self):
         self.check("issue.language", ['"reporter"', '"ja"', '"en-US"', '"zho-Hant-TW"'], dict.fromkeys(
             ['"japanese"', '"JA"', '"j"', '"en_US"', '"en-"', '"en-a"', '"en-abcdefghi"', '""'], "POLICY-VALUE"))

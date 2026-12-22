@@ -46,6 +46,16 @@ class SyntaxTests(unittest.TestCase):
 
 
 class VersionTests(ToolCase):
+    def test_unexpected_exception_is_not_a_mismatch(self):
+        """REQ-017 AC-19: 道具を読み込めない場合なども、不一致の終了コード1にせず、3で終わる。"""
+        shutil.copytree(SCRIPTS, self.work / "scripts")
+        for source in ("raise RuntimeError('SECRET')\n", "def (\n"):
+            (self.work / "scripts/bitz_github/compare.py").write_text(source, encoding="utf-8")
+            result = self.run_tool("check", "--repo", "owner/repo", script=self.work / "scripts/github_setup.py")
+            self.assertEqual((result.code, result.stdout), (3, ""))
+            self.assertIn("想定外の例外", result.stderr)
+            self.assertNotIn("SECRET", result.stderr)
+
     def test_boundary(self):
         # `__main__` として実行しないので、道具は動かない
         version_error = runpy.run_path(str(ENTRY), run_name="entry")["version_error"]
