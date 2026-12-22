@@ -38,6 +38,17 @@ phases:
       - quality: {scope: phase}
       - manual: TASK-045 完了後の独立コミットで bitz-sdd doc build を実行し、docs/ への安全共存生成と --check 通過、および共存対象の手書き資産 6 項目の無変更を確かめた
       - manual: PR の CI ログで自己適用 3 検査（check / lint / doc build --check）が実行されて成功したことを確かめた
+    passed:
+      commit: "38d2c1b7ffdbbdc32b48927bef9626ce0fecc37a"
+      at: "2026-12-23"
+      by: "HIDE"
+      manual:
+        - condition: "TASK-045 完了後の独立コミットで bitz-sdd doc build を実行し、docs/ への安全共存生成と --check 通過、および共存対象の手書き資産 6 項目の無変更を確かめた"
+          result: "独立コミット（e7ab3d28c・52b62474d）で bitz-sdd doc build を実行し、doc build --check 通過（81 ファイル）と共存対象の手書き資産 6 項目の無変更（git diff 0 件）を確認した"
+        - condition: "PR の CI ログで自己適用 3 検査（check / lint / doc build --check）が実行されて成功したことを確かめた"
+          result: "PR #548 の GitHub Actions Run 51088286570（Job 157751373469）で core-unit の自己適用 3 検査および全 17 チェックの成功と Contents: read 権限維持を確認した"
+      notes:
+        - "検査の変更（.github/workflows/ci.yml、.spec/bitz.yaml、.spec/extensions/bitz-doc.yaml、ほか 6 件）: 検査関連の変更のうち .spec/bitz.yaml・REQ-014・test_structure_rules.py は origin/main（PLAN-010）の取り込みによるもの、.github/workflows/ci.yml・.spec/extensions/bitz-doc.yaml・REQ-015 の tests 登録・test_ci_changes.py・test_repo_wiring.py・test_self_doc_spec.py は TASK-045 による ADR-109・REQ-015 の実装と試験追加であり既存契約を弱めていないことを独立レビューと利用者承認で確認した"
 ---
 
 # PLAN-011 リポジトリ自身の doc build 生成土台と CI 鮮度検査（提案43 第4段・第1計画）
