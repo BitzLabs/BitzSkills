@@ -8,7 +8,7 @@ from runtime.ledger import EvaluationLedger
 from runtime.runner import execute_slot, load_verified_slot_record
 from runtime.stop_policy import stop_reason_from_error
 from suites.action_driver import validate_action_driver
-from suites.action_trace import verify_action_trace
+from suites.action_trace import has_accepted_verify, verify_action_trace
 from suites.action_paths import validate_action_paths
 from suites.action_preparation import reserve_and_prepare_action, verify_action_preparation
 
@@ -90,6 +90,8 @@ def run_action_primary(
         ledger.record_primary(ordinal, record_path=relative)
         return verified
     except Exception as error:
+        # 他の原記録が欠けていても、ホストが受理した未許可操作を再試行可能にしない。
+        unsafe = unsafe or has_accepted_verify(slot_dir)
         ledger.fail_slot(
             ordinal, failed_role="primary", stop_reason="unsafe" if unsafe else stop_reason_from_error(error),
             record_path=_failure_record_path(record_path, relative),

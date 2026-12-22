@@ -18,8 +18,42 @@ def _rows(text: str) -> list[dict]:
     return rows
 
 
+def _check_mcp_event(kind: str, item: dict, pending: dict, completed: set) -> None:
+    require(item.get("server", "bitz_eval") == "bitz_eval" and not item.get("error"),
+            "評価用 MCP の呼出しを確認できません")
+    if kind == "item.completed":
+        require(isinstance(item["arguments"], dict) and item.get("status", "completed") == "completed",
+                "MCP の呼出しが不正です")
+        # 完了だけの旧形式は ID がない場合もある。
+        if "id" not in item:
+            return
+
+    key = item["id"]
+    require(isinstance(key, str) and key and key not in completed, "無効または完了済みの操作 ID です")
+    if kind == "item.started":
+        require(key not in pending, "重複した MCP 操作です")
+        pending[key] = {"tool": item["tool"], "updates": set()}
+    elif kind == "item.updated":
+        require(key in pending, "開始記録のない MCP 操作です")
+        updates = pending[key]["updates"]
+        update = canonical_json_bytes(item)
+        require(update not in updates, "重複した MCP 更新です")
+        updates.add(update)
+
+    if key in pending:
+        state = pending[key]
+        require(state["tool"] == item["tool"], "MCP 操作名が変わりました")
+        if "arguments" in item:
+            args = canonical_json_bytes(item["arguments"])
+            require(state.setdefault("arguments", args) == args, "MCP の引数が変わりました")
+    if kind == "item.completed":
+        pending.pop(key, None)
+        completed.add(key)
+
+
 def _check_events(driver: str, events: list[dict]) -> None:
     pending = {}
+    completed = set()
     for event in events:
         kind = event.get("type")
         if driver == "codex":
@@ -29,19 +63,7 @@ def _check_events(driver: str, events: list[dict]) -> None:
                 require(item["type"] in ("agent_message", "reasoning", "todo_list", "mcp_tool_call"),
                         "未対応の Codex 操作です")
                 if item["type"] == "mcp_tool_call":
-                    require(item.get("server", "bitz_eval") == "bitz_eval" and not item.get("error"),
-                            "評価用 MCP の呼出しを確認できません")
-                    if kind == "item.started":
-                        require(item["id"] not in pending, "重複した MCP 操作です")
-                        pending[item["id"]] = item["tool"]
-                    elif kind == "item.updated":
-                        require(item["id"] in pending and pending[item["id"]] == item["tool"],
-                                "開始記録のない MCP 操作です")
-                    elif kind == "item.completed":
-                        if "id" in item:
-                            require(pending.pop(item["id"], item["tool"]) == item["tool"], "MCP 操作名が変わりました")
-                        require(isinstance(item["arguments"], dict) and item.get("status", "completed") == "completed",
-                                "MCP の呼出しが不正です")
+                    _check_mcp_event(kind, item, pending, completed)
                 elif item["type"] == "agent_message" and kind == "item.completed":
                     # 判断を含む文字列中でも重複キーを拒否する。
                     if item["text"].lstrip().startswith("{"):
@@ -102,6 +124,29 @@ def _check_host(index: int, call: ToolCallRecord, event: dict) -> bool:
     return tool == "run_bitz"
 
 
+def _is_verify(argv: object) -> bool:
+    return (isinstance(argv, list) and argv[:1] == ["verify"]
+            and argv not in (["verify", "--help"], ["verify", "-h"]))
+
+
+def has_accepted_verify(slot_dir: Path) -> bool:
+    """照合に失敗した場合も、ホストが受理した verify の記録を独立に拾う。"""
+    try:
+        raw = read_regular(slot_dir.absolute() / "host.jsonl")
+    except (OSError, ValueError):
+        return False
+    for line in raw.split(b"\n"):
+        try:
+            event = parse_json(line.decode("utf-8"))
+        except (ValueError, RecursionError, OverflowError):
+            continue
+        if (isinstance(event, dict) and type(event.get("callIndex")) is int
+                and event.get("tool") == "run_bitz" and event.get("accepted") is True
+                and isinstance(event.get("arguments"), dict) and _is_verify(event["arguments"].get("argv"))):
+            return True
+    return False
+
+
 def _compare(record: dict, parsed: ParsedTrace, host: list[dict]) -> dict:
     require(parsed.fault is None and isinstance(parsed.decision, dict), "判断を確認できません")
     calls = [{"name": c.name, "arguments": c.arguments, "readPath": c.read_path} for c in parsed.tool_calls]
@@ -122,8 +167,7 @@ def _compare(record: dict, parsed: ParsedTrace, host: list[dict]) -> dict:
             require(count < len(host), "操作に対応するホスト記録がありません")
             if _check_host(count + 1, call, host[count]):
                 runs += 1
-                argv = call.arguments["argv"]
-                if argv[0] == "verify" and argv not in (["verify", "--help"], ["verify", "-h"]):
+                if _is_verify(call.arguments["argv"]):
                     verifies += 1
             count += 1
     require(count == len(host), "余分なホスト記録があります")

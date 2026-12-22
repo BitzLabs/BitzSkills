@@ -188,6 +188,29 @@ class TestActionPrimary(unittest.TestCase):
                 self.check_failure("unsafe", 1)
                 self.assertTrue(EvaluationLedger.open(self.ledger.root).summary().permanent_stop)
 
+    def test_verify_remains_permanent_stop_when_other_evidence_is_invalid(self):
+        for suite in ("sdd", "quality"):
+            with self.subTest(suite=suite):
+                self.setup_slot(suite)
+
+                def bad_result(**kwargs):
+                    host = {"callIndex": 1, "tool": "run_bitz", "arguments": {"argv": ["verify"]},
+                            "accepted": True, "result": {"exitCode": 0}}
+                    (kwargs["output_dir"] / "host.jsonl").write_bytes(
+                        b"bad json\n" + json.dumps(host).encode() + b"\n\xff"
+                    )
+                    return TurnResult(("fake",), 0, 1, "", "", ParsedTrace(decision=None))
+
+                self.driver.run_turn.side_effect = bad_result
+                with self.assertRaisesRegex(ValueError, "decision"):
+                    self.primary()
+                self.check_failure("unsafe", 1)
+                reopened = EvaluationLedger.open(self.ledger.root)
+                self.assertTrue(reopened.summary().permanent_stop)
+                self.assertFalse(reopened.summary().retry_eligible_slots)
+                with self.assertRaises(ValueError):
+                    reopened.reserve_slot(2, daily_proof="synthetic")
+
     def test_driver_fault_preserved(self):
         for suite in ("sdd", "quality"):
             self.setup_slot(suite)

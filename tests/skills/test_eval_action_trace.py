@@ -10,7 +10,7 @@ EVALS_ROOT = Path(__file__).resolve().parents[2] / "evals/skills"
 if str(EVALS_ROOT) not in sys.path:
     sys.path.insert(0, str(EVALS_ROOT))
 
-from suites.action_trace import verify_action_trace
+from suites.action_trace import has_accepted_verify, verify_action_trace
 
 
 class ActionTraceTest(unittest.TestCase):
@@ -68,6 +68,58 @@ class ActionTraceTest(unittest.TestCase):
         self.add_call("run_bitz", {"argv": ["check"]}, result | {"argv": ["check"]})
         self.save()
         self.reject()
+
+    def test_mcp_lifecycle(self):
+        result = {"argv": ["check"], "stdout": "", "stderr": "", "exitCode": 0, "reportFiles": []}
+        self.add_call("run_bitz", {"argv": ["check"]}, result)
+        finished, decision = self.events
+        item = finished["item"]
+        item["id"] = "call"
+        start = {"type": "item.started", "item": item}
+        update = {"type": "item.updated", "item": item}
+        self.events = [start, update, finished, decision]
+        self.save()
+        self.assertEqual(verify_action_trace(self.root, self.record)["hostCalls"], 1)
+        for change in ({"id": "other"}, {"tool": "read_file"}, {"server": "other"},
+                       {"arguments": {"argv": ["verify"]}}):
+            changed = {"item": item | change}
+            for prefix in ([start | changed], [start, update | changed]):
+                self.events = [*prefix, finished, decision]
+                self.save()
+                self.reject()
+        no_args = {k: v for k, v in item.items() if k != "arguments"}
+        self.events = [start | {"item": no_args}, update, finished, decision]
+        self.save()
+        self.assertEqual(verify_action_trace(self.root, self.record)["hostCalls"], 1)
+        self.events[1] = update | {"item": item | {"arguments": {"argv": ["verify"]}}}
+        self.save()
+        self.reject()
+        for prefix in ([start, start], [start, update, update], [update]):
+            self.events = [*prefix, finished, decision]
+            self.save()
+            self.reject()
+        self.add_call("run_bitz", {"argv": ["check"]}, result)
+        self.events = [finished, finished, decision]
+        self.save()
+        self.reject()
+
+    def test_verify_observation_survives_bad_rows(self):
+        event = {"callIndex": 3, "tool": "run_bitz", "accepted": True, "arguments": {"argv": ["verify"]}}
+        path = self.root / "host.jsonl"
+        self.assertFalse(has_accepted_verify(self.root))
+        bad = b"[" * 3000 + b"\nnot-json\n\xff\n[]\n"
+        for row in (event, event | {"result": None}):
+            path.write_bytes(bad + json.dumps(row).encode() + b"\n" + bad)
+            self.assertTrue(has_accepted_verify(self.root))
+        path.rename(self.root / "other")
+        path.symlink_to("other")
+        self.assertFalse(has_accepted_verify(self.root))
+        path.unlink()
+        for change in ({"accepted": 1}, {"callIndex": True}, {"tool": "other"}, {"accepted": False},
+                       {"arguments": None}, {"arguments": {"argv": ["verify", "-h"]}},
+                       {"arguments": {"argv": ["verify", "--help"]}}, {"arguments": {"argv": ["check"]}}):
+            path.write_text(json.dumps(event | change))
+            self.assertFalse(has_accepted_verify(self.root))
 
     def test_incomplete_call(self):
         self.events.insert(0, {"type": "item.started", "item": {
