@@ -1,7 +1,7 @@
 ---
 id: "TASK-037"
 title: "計測と導入の結果を提案44、提案40、提案48に書く"
-status: "open"
+status: "done"
 relations: {"requires": ["TASK-031"]}
 changes: ["docs/04.提案資料/44_共通テスト運営と構造化設計制度の設計.md", "docs/04.提案資料/40_SDDの拡張の開発計画と進捗.md", "docs/04.提案資料/48_スキルのこのリポジトリへの反映.md", "docs/04.提案資料/README.md"]
 x-plan: PLAN-004
