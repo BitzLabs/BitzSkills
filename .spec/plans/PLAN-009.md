@@ -11,6 +11,13 @@ phases:
       - check: clean
       - lint: clean
       - manual: 独立の検分で、REQ-008 の変更と REQ-013 に重大な指摘が残っていない
+    passed:
+      commit: "9b6cec8066926a5f9a96f06107f65b3090a0a75d"
+      at: "2026-12-22"
+      by: "hide"
+      manual:
+        - condition: "独立の検分で、REQ-008 の変更と REQ-013 に重大な指摘が残っていない"
+          result: "草案（`ef322b32`）の独立の検分は FAIL（重大0件、中5件、軽微7件）、直した後の再検分（`dc228f8d`）は CONDITIONAL_PASS（重大0件、中1件、軽微3件）。残りの指摘は検分の案に沿って直し（`12d0a390`）、再検分は不要とされた。2026-12-22 に利用者が、REQ-008 の変更と REQ-013 を承認した"
   - id: P2
     title: "道具と CI"
     exit:
