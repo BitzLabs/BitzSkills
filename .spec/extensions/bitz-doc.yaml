@@ -34,6 +34,12 @@ chapters:
       - "REQ-007"
       - "REQ-008"
       - "REQ-013"
+  - id: "github"
+    title: "Git と GitHub の支援"
+    summary: "GitHub の運用の方針ファイルと、リポジトリの設定のチェックに関する要件。"
+    docs:
+      - "REQ-016"
+      - "REQ-017"
 appendices:
   - title: "表記規則"
     source: "docs/表記規則.md"

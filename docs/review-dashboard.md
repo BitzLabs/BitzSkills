@@ -8,7 +8,40 @@
 
 ## 未テスト MUST 規範文
 
-未テストの MUST 規範文はありません。
+| 規範文 ID | 文書 | 実行主体 | 振る舞い・制約 |
+|---|---|---|---|
+| `REQ-016:AC-01` | [REQ-016](specs/REQ-016.md) | `PolicyReader` | 応答: 既定のブランチの版を読み、対象のリポジトリ、既定のブランチの名前、読んだコミットの ID を結果に示す |
+| `REQ-016:AC-02` | [REQ-016](specs/REQ-016.md) | `PolicyReader` | 制約: 草案が指定されていない場合に、手元の作業ツリーと既定でないブランチにある方針ファイルの値を使わない |
+| `REQ-016:AC-03` | [REQ-016](specs/REQ-016.md) | `PolicyReader` | 応答: 草案を読み、対象のリポジトリと、草案を使ったことを結果に示す |
+| `REQ-016:AC-04` | [REQ-016](specs/REQ-016.md) | `PolicyReader` | 応答: 方針がないことを示し、設定を比べずに終了コード4で終わる |
+| `REQ-016:AC-05` | [REQ-016](specs/REQ-016.md) | `PolicyReader` | 応答: 見つけた誤りごとにキーの場所と理由を示し、設定を比べずに終了コード4で終わる |
+| `REQ-016:AC-06` | [REQ-016](specs/REQ-016.md) | `PolicyReader` | 応答: 食い違いを示し、設定を比べずに終了コード4で終わる |
+| `REQ-016:AC-07` | [REQ-016](specs/REQ-016.md) | `PolicyReader` | 応答: その操作の値を ask とする |
+| `REQ-016:AC-08` | [REQ-016](specs/REQ-016.md) | `PolicyReader` | 応答: 確かめられない理由を示し、方針がないとは示さずに終了コード3で終わる |
+| `REQ-016:AC-09` | [REQ-016](specs/REQ-016.md) | `PolicyReader` | 応答: 理由を示し、既定のブランチの版で代えずに終了コード4で終わる |
+| `REQ-016:AC-10` | [REQ-016](specs/REQ-016.md) | `PolicyReader` | 応答: 指定されたリポジトリだけを対象とする |
+| `REQ-016:AC-11` | [REQ-016](specs/REQ-016.md) | `PolicyReader` | 応答: そのリポジトリを対象とする |
+| `REQ-016:AC-12` | [REQ-016](specs/REQ-016.md) | `PolicyReader` | 応答: 候補を示して引数での指定を求め、推測で選ばずに終了コード4で終わる |
+| `REQ-017:AC-01` | [REQ-017](specs/REQ-017.md) | `SettingsCheck` | 制約: GitHub への要求を GET だけとし、GitHub の設定、Git の状態、作業ツリーのファイルを変えない |
+| `REQ-017:AC-02` | [REQ-017](specs/REQ-017.md) | `SettingsCheck` | 応答: 規範が定めるすべての項目に、結果を1つずつ付けて示す |
+| `REQ-017:AC-03` | [REQ-017](specs/REQ-017.md) | `SettingsCheck` | 応答: 規範の比較の規則に従って一致か不一致とし、期待値と実際の値を示す |
+| `REQ-017:AC-04` | [REQ-017](specs/REQ-017.md) | `SettingsCheck` | 応答: 結果を対象外とする |
+| `REQ-017:AC-05` | [REQ-017](specs/REQ-017.md) | `SettingsCheck` | 応答: 組織のものを含む有効なルールセットと、従来のブランチ保護の両方を調べ、規範の合成の規則に従って実際の値を決める |
+| `REQ-017:AC-06` | [REQ-017](specs/REQ-017.md) | `SettingsCheck` | 応答: 結果を利用不可とし、理由を示す |
+| `REQ-017:AC-07` | [REQ-017](specs/REQ-017.md) | `SettingsCheck` | 応答: 結果を確認不能とし、理由を示す |
+| `REQ-017:AC-08` | [REQ-017](specs/REQ-017.md) | `SettingsCheck` | 応答: 残りの項目のチェックを続ける |
+| `REQ-017:AC-09` | [REQ-017](specs/REQ-017.md) | `SettingsCheck` | 応答: GitHub で必須になっているかによらず、必須のチェックの報告の項目を一致とする |
+| `REQ-017:AC-10` | [REQ-017](specs/REQ-017.md) | `SettingsCheck` | 応答: 項目の結果と分けて示し、それだけを理由に不一致としない |
+| `REQ-017:AC-11` | [REQ-017](specs/REQ-017.md) | `SettingsCheck` | 応答: 不一致か利用不可が1件以上あれば終了コード1、どちらもなく確認不能が1件以上あれば3、どれもなければ0で終わる |
+| `REQ-017:AC-12` | [REQ-017](specs/REQ-017.md) | `SettingsCheck` | 制約: テキストの出力では GitHub から得た文字列の制御文字を無害な表記に替え、どの出力にも認証情報を含めない |
+| `REQ-017:AC-13` | [REQ-017](specs/REQ-017.md) | `SettingsCheck` | 応答: 設定のチェックを実行できる |
+| `REQ-017:AC-14` | [REQ-017](specs/REQ-017.md) | `SettingsCheck` | 応答: 必須のチェックの報告の項目を確認不能とする |
+| `REQ-017:AC-15` | [REQ-017](specs/REQ-017.md) | `SettingsCheck` | 応答: 必須のチェックの報告の項目を不一致とし、その名前を示す |
+| `REQ-017:AC-16` | [REQ-017](specs/REQ-017.md) | `SettingsCheck` | 応答: 読めない値が何であっても一致か不一致のどちらかに決まるならその結果とし、決まらなければ確認不能として理由を示す |
+| `REQ-017:AC-17` | [REQ-017](specs/REQ-017.md) | `SettingsCheck` | 応答: リポジトリの設定と、有効なルールセットと、従来のブランチ保護のすべてが許す方法だけを、実際に許可された方法とする |
+| `REQ-017:AC-18` | [REQ-017](specs/REQ-017.md) | `SettingsCheck` | 応答: 理由を示し、GitHub への要求を行わずに終了コード4で終わる |
+| `REQ-017:AC-19` | [REQ-017](specs/REQ-017.md) | `SettingsCheck` | 応答: 理由を示し、不一致とは示さずに終了コード3で終わる |
+| `REQ-017:AC-20` | [REQ-017](specs/REQ-017.md) | `SettingsCheck` | 応答: 説明、公開範囲、フォークの PR のワークフローの承認の設定を、項目の結果と分けて、値か確かめられない理由とともに示す |
 
 ## 未解決の問い・検討
 
