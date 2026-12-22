@@ -100,7 +100,7 @@ class TestUnifiedCli(unittest.TestCase):
 
     def test_unknown_routing_version_rejected_before_driver_probe(self) -> None:
         args = eval_cli.build_parser().parse_args([
-            "run", "--suite", "routing", "--driver", "agy", "--evaluation-set-version", "0.8.1",
+            "run", "--suite", "routing", "--driver", "agy", "--evaluation-set-version", "0.8.99",
             "--ledger", "unused-ledger", "--output", "unused-output", "--allow-dirty",
         ])
         with self.assertRaisesRegex(ValueError, "未対応の評価集合"):
@@ -111,6 +111,12 @@ class TestUnifiedCli(unittest.TestCase):
         selected = [c for c in cases if c["caseId"] in ("SE-047", "SE-062")]
         self.assertEqual({c["expected"]["sevenSkill"] for c in selected}, {"sdd-track", None})
         self.check_routing_lifecycle(*selected, version="0.8.0")
+
+    def test_prototype_lifecycle_uses_added_cases(self) -> None:
+        cases = json.loads((EVALS_ROOT / "contracts/0.8.1/cases.json").read_text(encoding="utf-8"))
+        selected = [c for c in cases if c["caseId"] in ("SE-099", "SE-269")]
+        self.assertEqual([c["expected"]["sevenSkill"] for c in selected], ["sdd-track", None])
+        self.check_routing_lifecycle(*selected, version="0.8.1")
 
     def check_routing_lifecycle(self, case1, case2, version=None):
         parser = eval_cli.build_parser()
@@ -257,6 +263,14 @@ class TestUnifiedCli(unittest.TestCase):
             code_ver, ver_payload = eval_cli.cmd_review(verify_args, evals_root=EVALS_ROOT, repo_root=REPO_ROOT)
             self.assertEqual(code_ver, 0, ver_payload)
             self.assertTrue(ver_payload["verification"]["verified"])
+
+            if version == "0.8.0":
+                # SE-047 は両版で同じでも、別版の独立検分は受け入れない。
+                receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+                receipt["condition"]["evaluationSetVersion"] = "0.8.1"
+                receipt_path.write_text(json.dumps(receipt), encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    eval_cli.cmd_review(verify_args, evals_root=EVALS_ROOT, repo_root=REPO_ROOT)
 
             # 自己検分（primaryRunId == reviewerRunId）は拒否される
             self_receipt = root / "self-receipt.json"

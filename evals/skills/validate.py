@@ -22,8 +22,8 @@ ROOT = Path(__file__).resolve().parent
 SCHEMAS = ROOT / "schemas"
 CASES = ROOT / "cases"
 EVENT_CATALOG = ROOT / "event-catalog.json"
-SEVEN_VERSION = "0.8.0"
-SUPPORTED_VERSIONS = ("0.7.2", "0.7.10", SEVEN_VERSION)
+SEVEN_VERSIONS = ("0.8.0", "0.8.1")
+SUPPORTED_VERSIONS = ("0.7.2", "0.7.10", *SEVEN_VERSIONS)
 DEFAULT_VERSION = "0.7.10"
 CAPABILITIES = {
     "bitz-core": ("bitz-core", "operate"),
@@ -53,7 +53,7 @@ def load_json(path: Path):
 
 def validators(version: str | None = None):
     directory = protocol_path(version).parent
-    if version == SEVEN_VERSION:
+    if version in SEVEN_VERSIONS:
         paths = [directory / f"{name}.schema.json" for name in ("protocol", "case", "decision", "run")]
     else:
         paths = sorted(SCHEMAS.glob("*.schema.json"))
@@ -66,7 +66,7 @@ def validators(version: str | None = None):
 
 
 def protocol_path(version: str | None) -> Path:
-    if version in ("0.7.10", SEVEN_VERSION):
+    if version in ("0.7.10", *SEVEN_VERSIONS):
         return ROOT / "contracts" / version / "protocol.json"
     if version in (None, "0.7.2"):
         return ROOT / "protocol.json"
@@ -75,7 +75,7 @@ def protocol_path(version: str | None) -> Path:
 
 def load_cases(version: str | None = None):
     directory = protocol_path(version).parent
-    if version == SEVEN_VERSION:
+    if version in SEVEN_VERSIONS:
         cases = load_json(directory / "cases.json")
         if not isinstance(cases, list):
             raise ValueError("cases.json: 配列ではありません")
@@ -158,16 +158,20 @@ def load_held_out_cases(path: Path, version: str | None = None):
     for index, case in enumerate(cases, 1):
         errors = list(case_validator.iter_errors(case))
         if errors:
-            if version == SEVEN_VERSION:
+            if version in SEVEN_VERSIONS:
                 raise ValueError(f"保持ケース {index}: スキーマに適合しません")
             raise ValueError(f"保持ケース {index}: {errors[0].message}")
-        if version == SEVEN_VERSION:
+        if version in SEVEN_VERSIONS:
             problems = seven_case_errors(case)
             if problems:
                 raise ValueError(f"保持ケース {index}: {problems[0]}")
     ids = [case["caseId"] for case in cases]
     public_cases = load_cases(version)
-    if version == SEVEN_VERSION:
+    if version in SEVEN_VERSIONS:
+        # 公開された入力は別版でも保持に使えない。同じIDの版違いは公開側で許す。
+        for other in SEVEN_VERSIONS:
+            if other != version:
+                public_cases.extend(load_cases(other))
         public_cases.extend(load_cases("0.7.2"))
         public_cases.extend(load_json(CASES / "regressions" / "sdd-boundaries.json"))
     public_ids = {case["caseId"] for case in public_cases}
@@ -177,7 +181,7 @@ def load_held_out_cases(path: Path, version: str | None = None):
     private_inputs = [(case["prompt"], tuple(case["context"])) for case in cases]
     if len(private_inputs) != len(set(private_inputs)) or public_inputs.intersection(private_inputs):
         raise ValueError("保持ケースの入力が重複、または公開ケースと衝突しています")
-    if version != SEVEN_VERSION:
+    if version not in SEVEN_VERSIONS:
         check_legacy_routes(cases)
     allowed_events = set(load_event_catalog(version)["events"])
     for case in cases:
@@ -215,13 +219,13 @@ def independent_review_errors(record):
     return errors
 
 
-def seven_schema_errors(checked_schemas):
+def seven_schema_errors(checked_schemas, version):
     """有効なスキーマ同士の取り違えを、版と入口を識別する必須項目で検出する。"""
     selection = {"selectedEntry": (None, *SEVEN_ENTRIES), "selectedPath": {"type": "null"}}
     constraints = {
         "protocol": {
             "schemaVersion": {"const": "1.0"},
-            "evaluationSetVersion": {"const": SEVEN_VERSION},
+            "evaluationSetVersion": {"const": version},
             "eventCatalogVersion": {"const": "1.4.0"},
             "architectures": {"const": {"seven-skill": {"entries": list(SEVEN_ENTRIES)}}},
         },
@@ -233,7 +237,7 @@ def seven_schema_errors(checked_schemas):
         "decision": selection,
         "run": {
             "schemaVersion": {"const": "2.0"},
-            "evaluationSetVersion": {"const": SEVEN_VERSION},
+            "evaluationSetVersion": {"const": version},
             "architecture": {"const": "seven-skill"},
             **{f"observation.{key}": value for key, value in selection.items()},
         },
@@ -264,8 +268,8 @@ def seven_schema_errors(checked_schemas):
 def audit(version: str | None = DEFAULT_VERSION):
     errors = []
     checked_schemas = validators(version)
-    if version == SEVEN_VERSION:
-        errors.extend(seven_schema_errors(checked_schemas))
+    if version in SEVEN_VERSIONS:
+        errors.extend(seven_schema_errors(checked_schemas, version))
         if errors:
             return {"status": "Failed", "errors": errors}
     protocol = load_json(protocol_path(version))
@@ -286,7 +290,7 @@ def audit(version: str | None = DEFAULT_VERSION):
             errors.append(f"{case_id}: {error.message}")
     if errors:
         return {"status": "Failed", "errors": errors}
-    if version == SEVEN_VERSION:
+    if version in SEVEN_VERSIONS:
         inputs = {(case["prompt"], tuple(case["context"])) for case in cases}
         if len(inputs) != len(cases):
             errors.append("公開ケースの入力が重複しています")
@@ -307,17 +311,18 @@ def audit(version: str | None = DEFAULT_VERSION):
         errors.append("caseIdが重複しています")
 
     counts = Counter(case.get("category") for case in cases)
-    for category, minimum in protocol["minimumDistinctCases"]["prototype"].items():
+    minimums = protocol["minimumDistinctCases"]["prototype"]
+    for category, minimum in minimums.items():
         if counts[category] < minimum:
             errors.append(f"{category}: 公開caseがprototype最小件数{minimum}を満たしません（{counts[category]}件）")
 
-    capabilities = SEVEN_ENTRIES if version == SEVEN_VERSION else CAPABILITIES
+    capabilities = SEVEN_ENTRIES if version in SEVEN_VERSIONS else CAPABILITIES
     modes = defaultdict(set)
     for case in cases:
         capability = case.get("capability")
         if capability in capabilities:
             modes[capability].add(case.get("mode"))
-            if version == SEVEN_VERSION:
+            if version in SEVEN_VERSIONS:
                 errors.extend(f"{case['caseId']}: {message}" for message in seven_case_errors(case))
                 continue
             expected = case.get("expected", {})
@@ -332,16 +337,25 @@ def audit(version: str | None = DEFAULT_VERSION):
                     errors.append(f"{case.get('caseId')}: three-entryの対応が不正です")
     required_modes = {"use", "do-not-use", "stop"}
     required_categories = set(protocol["categories"])
+    capability_counts = {}
     for capability in sorted(capabilities):
         missing = sorted(required_modes - modes[capability])
         if missing:
             errors.append(f"{capability}: caseのmodeが不足しています: {', '.join(missing)}")
-        capability_categories = {case["category"] for case in cases if case["capability"] == capability}
-        missing_categories = sorted(required_categories - capability_categories)
+        by_category = Counter(case["category"] for case in cases if case["capability"] == capability)
+        if version == "0.8.1":
+            capability_counts[capability] = {category: by_category[category] for category in minimums}
+            for category, minimum in minimums.items():
+                if by_category[category] < minimum:
+                    errors.append(
+                        f"{capability}/{category}: 公開caseがprototype最小件数{minimum}を満たしません"
+                        f"（{by_category[category]}件）"
+                    )
+        missing_categories = sorted(required_categories - by_category.keys())
         if missing_categories:
             errors.append(f"{capability}: caseの区分が不足しています: {', '.join(missing_categories)}")
 
-    if version != SEVEN_VERSION:
+    if version not in SEVEN_VERSIONS:
         core = load_json(ROOT / "core-compatibility.json")
         if protocol["architectures"]["six-skill"]["entries"] != list(CAPABILITIES):
             errors.append("six-skillの入口順が評価器の対応表と一致しません")
@@ -353,11 +367,12 @@ def audit(version: str | None = DEFAULT_VERSION):
 
     return {
         "status": "Passed" if not errors else "Failed",
-        **({"auditOnly": True} if version == SEVEN_VERSION else {}),
+        **({"auditOnly": True} if version in SEVEN_VERSIONS else {}),
         "evaluationSetVersion": protocol["evaluationSetVersion"],
         "schemas": len(checked_schemas),
         "cases": len(cases),
         "categories": dict(sorted(counts.items())),
+        **({"capabilityCategories": capability_counts} if capability_counts else {}),
         "capabilityModes": {key: sorted(value) for key, value in sorted(modes.items())},
         "errors": errors,
     }

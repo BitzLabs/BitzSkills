@@ -91,6 +91,40 @@ class SkillEvalValidateTests(unittest.TestCase):
         self.assertEqual("1.4.0", skill_eval.load_event_catalog("0.8.0")["catalogVersion"])
         self.assertEqual({"protocol", "case", "decision", "run"}, set(skill_eval.validators("0.8.0")))
 
+    def test_prototype_counts_are_per_entry_and_preserve_previous_cases(self) -> None:
+        previous = skill_eval.load_cases("0.8.0")
+        self.assertEqual(67, len(previous))
+        cases = skill_eval.load_cases("0.8.1")
+        self.assertEqual(previous, cases[:67])
+        report = skill_eval.audit("0.8.1")
+        self.assertEqual("Passed", report["status"], report["errors"])
+        self.assertTrue(report["auditOnly"])
+        self.assertEqual(280, report["cases"])
+        minimums = skill_eval.load_json(skill_eval.protocol_path("0.8.1"))["minimumDistinctCases"]["prototype"]
+        self.assertEqual({entry: minimums for entry in skill_eval.SEVEN_ENTRIES}, report["capabilityCategories"])
+
+        # 負例は期待担当が null。対象だけ移すと総数も全体の区分別件数も変わらない。
+        case = next(c for c in cases if c["capability"] == "sdd-track" and c["category"] == "negative")
+        case["capability"] = "sdd-plan"
+        with mock.patch.object(skill_eval, "load_cases", return_value=cases):
+            failed = skill_eval.audit("0.8.1")
+        self.assertEqual(report["categories"], failed["categories"])
+        self.assertEqual(9, failed["capabilityCategories"]["sdd-track"]["negative"])
+        self.assertEqual("Failed", failed["status"])
+        self.assertEqual(["sdd-track/negative: 公開caseがprototype最小件数10を満たしません（9件）"], failed["errors"])
+
+    def test_seven_contract_schema_version_cannot_be_substituted(self) -> None:
+        with synthetic_held_out_workspace() as (public, _):
+            for name in ("protocol.schema.json", "run.schema.json"):
+                path = public / "contracts/0.8.1" / name
+                raw = path.read_bytes()
+                shutil.copyfile(public / "contracts/0.8.0" / name, path)
+                with self.subTest(name=name):
+                    report = skill_eval.audit("0.8.1")
+                    self.assertEqual("Failed", report["status"])
+                    self.assertIn(f"{name}: evaluationSetVersion", str(report["errors"]))
+                path.write_bytes(raw)
+
     def test_seven_audit_rejects_swapped_or_weakened_schemas(self) -> None:
         with synthetic_held_out_workspace() as (public, _):
             directory = public / "contracts/0.8.0"
@@ -249,6 +283,16 @@ class SkillEvalValidateTests(unittest.TestCase):
                 path.write_text(json.dumps({"setVersion": "test", "cases": [bad]}), encoding="utf-8")
                 with self.subTest(bad=bad), self.assertRaises(ValueError):
                     skill_eval.load_held_out_cases(path, "0.8.0")
+
+    def test_new_public_cases_are_excluded_from_both_seven_held_out_sets(self) -> None:
+        with synthetic_held_out_workspace() as (_, private):
+            path = private / "held.json"
+            added = skill_eval.load_cases("0.8.1")[67]
+            for case in (dict(added, caseId="SE-901"), dict(added, prompt="保持用の別入力")):
+                path.write_text(json.dumps({"setVersion": "test", "cases": [case]}), encoding="utf-8")
+                for version in ("0.8.0", "0.8.1"):
+                    with self.subTest(version=version), self.assertRaisesRegex(ValueError, "公開ケースと衝突"):
+                        skill_eval.load_held_out_cases(path, version)
 
     def test_seven_errors_do_not_reveal_private_input(self) -> None:
         with synthetic_held_out_workspace() as (public, private):

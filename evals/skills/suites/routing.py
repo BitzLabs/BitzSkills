@@ -16,8 +16,8 @@ from runtime.runner import execute_slot
 from runtime.stop_policy import HarnessFault, stop_reason_from_error
 
 VALID_MODES = frozenset({"canary", "public", "heldout"})
-SEVEN_VERSION = "0.8.0"
-ROUTING_VERSIONS = ("0.7.2", "0.7.10", SEVEN_VERSION)
+SEVEN_VERSIONS = ("0.8.0", "0.8.1")
+ROUTING_VERSIONS = ("0.7.2", "0.7.10", *SEVEN_VERSIONS)
 
 
 def routing_directory(root: Path, version: str) -> Path:
@@ -113,7 +113,7 @@ class RoutingSuiteConfig:
 
     def validate(self) -> None:
         require(self.evaluation_set_version in ROUTING_VERSIONS, "未対応の評価集合の版です")
-        if self.evaluation_set_version != SEVEN_VERSION:
+        if self.evaluation_set_version not in SEVEN_VERSIONS:
             require("sdd-track" not in self.skills, "旧版にsdd-trackは指定できません")
         require(self.mode in VALID_MODES, f"未対応のroutingモードです: {self.mode}")
         require(type(self.repetitions) is int and self.repetitions >= 1, "repetitionsは1以上の整数が必要です")
@@ -157,7 +157,7 @@ def load_routing_plan(
     config.validate()
     catalog_set = set(catalog_events) if catalog_events is not None else None
     version = config.evaluation_set_version
-    if version == SEVEN_VERSION:
+    if version in SEVEN_VERSIONS:
         root = Path(__file__).resolve().parents[1]
         require(config.public_cases_dir.resolve() == routing_directory(root, version), "7入口の公開ケースの版が一致しません")
         validator = _load_validate_module(root)
@@ -173,7 +173,7 @@ def load_routing_plan(
     else:
         public_cases = _load_public_cases(config.public_cases_dir)
 
-    if config.mode == "heldout" and version == SEVEN_VERSION:
+    if config.mode == "heldout" and version in SEVEN_VERSIONS:
         assert config.held_out_cases_path is not None
         selected_cases, held = validator.load_held_out_cases(config.held_out_cases_path, version)
         meta = {
@@ -216,7 +216,7 @@ def load_routing_plan(
             found = {c["caseId"] for c in selected_cases}
             missing = sorted(wanted - found)
             require(not missing, f"指定された公開ケースが存在しません: {missing}")
-        if version != SEVEN_VERSION:
+        if version not in SEVEN_VERSIONS:
             for case in selected_cases:
                 _validate_case_structure(case, catalog_events=catalog_set)
         meta = {
@@ -267,7 +267,7 @@ def grade_routing_decision(
     evaluation_set_version: str = "0.7.10",
 ) -> dict[str, Any]:
     """評価集合の版で固定した期待経路と読取り・変更の記録を照合する。"""
-    seven = evaluation_set_version == SEVEN_VERSION
+    seven = evaluation_set_version in SEVEN_VERSIONS
     require(evaluation_set_version in ROUTING_VERSIONS, "未対応の評価集合の版です")
     entry_key = "sevenSkill" if seven else "sixSkill"
     require(case.get("schemaVersion") == ("2.0" if seven else "1.0"), "ケースの版が一致しません")
@@ -378,7 +378,7 @@ def _verify_contract_alignment(
     """実行契約と実行時引数（suite/driver/schema/totalSlots/heldout隔離）の整合を検証する。"""
     contract = ledger.contract
     require(contract.evaluation_set_version == config.evaluation_set_version, "台帳と計画の評価集合の版が一致しません")
-    if config.evaluation_set_version == SEVEN_VERSION:
+    if config.evaluation_set_version in SEVEN_VERSIONS:
         require(schema_path == config.public_cases_dir / "decision.schema.json", "7入口の回答Schemaが一致しません")
     else:
         schema = strict_json_loads(Path(schema_path).read_bytes())
