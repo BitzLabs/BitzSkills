@@ -43,7 +43,7 @@ from suites.core import (
 )
 from suites.routing import (
     ROUTING_VERSIONS,
-    SEVEN_VERSION,
+    SEVEN_VERSIONS,
     RoutingSuiteConfig,
     _ensure_outside_repo,
     _ensure_private_permissions,
@@ -78,10 +78,10 @@ def _routing_skills(repo_root: Path, evals_root: Path, version: str) -> dict[str
     """契約の入口だけを候補とし、比較用の説明文は実行環境に置かない。"""
     protocol = strict_json_loads((routing_directory(evals_root, version) / "protocol.json").read_bytes())
     require(protocol["evaluationSetVersion"] == version, "protocol.jsonの評価集合の版が一致しません")
-    architecture = "seven-skill" if version == SEVEN_VERSION else "six-skill"
+    architecture = "seven-skill" if version in SEVEN_VERSIONS else "six-skill"
     entries = protocol["architectures"][architecture]["entries"]
     products = _discover_product_skills(repo_root)
-    if version == SEVEN_VERSION:
+    if version in SEVEN_VERSIONS:
         require(entries == list(_load_validate_module(evals_root).SEVEN_ENTRIES), "7入口の構成が不正です")
         require(set(entries) <= products.keys(), f"製品スキルが不足しています: {sorted(set(entries) - products.keys())}")
     else:
@@ -91,7 +91,7 @@ def _routing_skills(repo_root: Path, evals_root: Path, version: str) -> dict[str
 
 def _routing_paths(root: Path, version: str) -> tuple[Path, Path]:
     directory = routing_directory(root, version)
-    if version == SEVEN_VERSION:
+    if version in SEVEN_VERSIONS:
         return directory, directory / "decision.schema.json"
     return root / "cases", root / "schemas/decision.schema.json"
 

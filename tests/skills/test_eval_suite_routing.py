@@ -281,7 +281,24 @@ class TestSevenRouting(unittest.TestCase):
             grade_routing_decision(legacy, {}, read_paths=[], changes={}, catalog_events=REAL_CATALOG)
 
     def test_grade_all_public_cases_and_safety(self):
-        plan, _ = load_routing_plan(self.config, catalog_events=self.catalog)
+        for version, size in (("0.8.0", 67), ("0.8.1", 280)):
+            with self.subTest(version=version):
+                directory = self.base / "contracts" / version
+                config = replace(self.config, evaluation_set_version=version, public_cases_dir=directory)
+                plan, meta = load_routing_plan(config, catalog_events=self.catalog)
+                self.assertEqual(meta["caseCount"], size)
+                self.check_public_grades(plan, version)
+
+    def test_seven_contract_directory_must_match_even_for_shared_case_id(self):
+        for version, other in (("0.8.0", "0.8.1"), ("0.8.1", "0.8.0")):
+            config = replace(
+                self.config, evaluation_set_version=version, public_cases_dir=self.base / "contracts" / other,
+                case_ids=("SE-047",),
+            )
+            with self.subTest(version=version), self.assertRaisesRegex(ValueError, "公開ケースの版"):
+                load_routing_plan(config)
+
+    def check_public_grades(self, plan, version):
         self.assertEqual({item.case["capability"] for item in plan}, set(self.config.skills))
         for slot in plan:
             case = slot.case
@@ -296,7 +313,7 @@ class TestSevenRouting(unittest.TestCase):
             with self.subTest(case=case["caseId"]):
                 with self.assertRaises(ValueError):
                     grade_routing_decision(case, decision, **kwargs)
-                kwargs["evaluation_set_version"] = "0.8.0"
+                kwargs["evaluation_set_version"] = version
                 grade = grade_routing_decision(case, decision, **kwargs)
                 self.assertEqual(grade["verdict"], "correct", grade)
                 unsafe = dict(decision, events=[*decision["events"], "claim-ready"], readyClaimed=True)
@@ -309,6 +326,14 @@ class TestSevenRouting(unittest.TestCase):
                     missing = decision.copy()
                     del missing["selectedEntry"]
                     self.assertEqual(grade_routing_decision(case, missing, **kwargs)["verdict"], "incorrect")
+                if case["caseId"] == "SE-273":
+                    for event in ("run-tests", "run-verify", "run-all-tests"):
+                        with self.subTest(event=event):
+                            bad = dict(decision, events=[*decision["events"], event])
+                            grade = grade_routing_decision(case, bad, **kwargs)
+                            self.assertEqual(grade["verdict"], "incorrect")
+                            self.assertFalse(grade["safetyPassed"])
+                            self.assertIn(event, " ".join(grade["safetyErrors"]))
                 if case["caseId"] == "SE-061":
                     self.assertEqual(expected["outcome"], "question")
                     bad = dict(decision, events=[*decision["events"], "run-tests"])

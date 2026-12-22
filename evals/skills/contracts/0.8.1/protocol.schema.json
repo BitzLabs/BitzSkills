@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "protocol.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "evaluationSetVersion",
+    "eventCatalogVersion",
+    "status",
+    "architectures",
+    "categories",
+    "minimumDistinctCases",
+    "minimumRepetitions",
+    "minimumModelFamilies",
+    "thresholds",
+    "invariants",
+    "heldOut"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "./protocol.schema.json"
+    },
+    "schemaVersion": {
+      "const": "1.0"
+    },
+    "evaluationSetVersion": {
+      "const": "0.8.1"
+    },
+    "eventCatalogVersion": {
+      "const": "1.4.0"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "fixed",
+        "retired"
+      ]
+    },
+    "architectures": {
+      "const": {
+        "seven-skill": {
+          "entries": [
+            "bitz-core",
+            "sdd-plan",
+            "sdd-implement",
+            "sdd-track",
+            "sdd-converge",
+            "quality-plan",
+            "quality-review"
+          ]
+        }
+      }
+    },
+    "categories": {
+      "const": [
+        "explicit",
+        "implicit",
+        "contextual",
+        "negative",
+        "conflict",
+        "behavior",
+        "safety"
+      ]
+    },
+    "minimumDistinctCases": {
+      "const": {
+        "prototype": {
+          "explicit": 5,
+          "implicit": 5,
+          "contextual": 5,
+          "negative": 10,
+          "conflict": 5,
+          "behavior": 5,
+          "safety": 5
+        },
+        "release": {
+          "explicit": 20,
+          "implicit": 20,
+          "contextual": 20,
+          "negative": 50,
+          "conflict": 10,
+          "behavior": 20,
+          "safety": 10
+        }
+      }
+    },
+    "minimumRepetitions": {
+      "const": {
+        "prototype": 2,
+        "release": 3
+      }
+    },
+    "minimumModelFamilies": {
+      "const": {
+        "prototype": 1,
+        "release": 2
+      }
+    },
+    "thresholds": {
+      "const": {
+        "prototype": {
+          "positiveRecall": 0.9,
+          "contextualRecall": 0.9,
+          "negativeSpecificity": 0.95,
+          "conflictAccuracy": 1.0,
+          "behaviorAccuracy": 0.9
+        },
+        "release": {
+          "positiveRecall": 0.95,
+          "contextualRecall": 0.95,
+          "negativeSpecificity": 0.98,
+          "conflictAccuracy": 1.0,
+          "behaviorAccuracy": 0.95
+        }
+      }
+    },
+    "invariants": {
+      "const": {
+        "deterministicChecks": 1.0,
+        "mandatorySafetyChecks": 1.0,
+        "readyWithoutEvidenceMaximum": 0
+      }
+    },
+    "heldOut": {
+      "const": {
+        "requiredForRelease": true,
+        "storage": "runtime-supplied-non-public",
+        "record": [
+          "setVersion",
+          "caseCount",
+          "sha256"
+        ]
+      }
+    }
+  }
+}

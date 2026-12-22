@@ -10,6 +10,34 @@
 | `independent-review.md` | 一次実行と別文脈による独立検分の成立条件（ADR-060） |
 | `0.7.10/` | **既定版**の発火評価契約（`protocol.json`, `event-catalog.json`, `required-events.json`） |
 | [0.8.0/](0.8.0/protocol.json) | **開発版**の7入口、公開ケース、イベント、版別の Schema |
+| [0.8.1/](0.8.1/protocol.json) | 7入口の公開280件と区分別の最低件数の監査 |
+
+<a id="seven-prototype"></a>
+## 入口別の試作件数を検査する開発版 0.8.1
+
+[公開ケース](0.8.1/cases.json) の先頭67件は 0.8.0 と同じ。新たな213件には続きの ID を割り当てた。
+[契約](0.8.1/protocol.json) の `minimumDistinctCases.prototype` を各入口に適用し、件数が不足する入口と区分を監査で示す。
+既定版は 0.7.10 のまま。0.8.0 の67件には新版の最低件数検査を適用しない。
+
+```bash
+uv run evals/skills/validate.py audit --evaluation-set-version 0.8.1
+uv run --python 3.12 --project plugins/bitz-core --with jsonschema==4.23.0 \
+  python evals/skills/cli.py audit --evaluation-set-version 0.8.1
+```
+
+| 入口 | 既存 | 追加 | 追加分の ID |
+|---|---:|---:|---|
+| bitz-core | 9 | 31 | SE-068〜098 |
+| sdd-track | 12 | 28 | SE-099〜126 |
+| sdd-plan | 9 | 31 | SE-127〜157 |
+| sdd-implement | 9 | 31 | SE-158〜188 |
+| sdd-converge | 10 | 30 | SE-189〜218 |
+| quality-plan | 9 | 31 | SE-219〜249 |
+| quality-review | 9 | 31 | SE-250〜280 |
+
+各入口で明示・暗黙・文脈・競合・行動・安全を各5件、負例を10件用意した。負例の入口名は誤選択を調べる対象を示し、正答ではどの入口も選ばない。
+同じ入力を反復しても件数は増えない。入力の機械的な重複検査に加えて、同じ意図の言い換えや難度の偏りも実測前に確認する。
+公開ケース数だけでは、機能経路別の網羅性、モデルの成績、実操作の安全性や保持評価の合否は分からない。
 
 <a id="seven"></a>
 ## 7入口の開発版 0.8.0
