@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import argparse
 from datetime import datetime, timezone
-import importlib.util
 import json
 import os
 from pathlib import Path
@@ -43,11 +42,16 @@ from suites.core import (
     run_core_slots,
 )
 from suites.routing import (
+    ROUTING_VERSIONS,
+    SEVEN_VERSION,
     RoutingSuiteConfig,
     _ensure_outside_repo,
     _ensure_private_permissions,
+    _load_validate_module,
+    _validate_decision_against_schema,
     grade_routing_decision,
     load_routing_plan,
+    routing_directory,
     run_routing_slots,
 )
 
@@ -71,13 +75,25 @@ def _discover_product_skills(repo_root: Path) -> dict[str, Path]:
 
 
 def _routing_skills(repo_root: Path, evals_root: Path, version: str) -> dict[str, Path]:
-    """公開・保持・再開の候補は sixSkill 契約の入口に限り、本文には製品版を使う。"""
-    protocol = evals_root / "contracts" / version / "protocol.json"
-    if not protocol.is_file():
-        protocol = evals_root / "protocol.json"
-    entries = strict_json_loads(protocol.read_bytes())["architectures"]["six-skill"]["entries"]
-    # 0.7.10 の回答形式には sdd-track がない。比較用の説明文も実行環境には置かない。
-    return {name: path for name, path in _discover_product_skills(repo_root).items() if name in entries}
+    """契約の入口だけを候補とし、比較用の説明文は実行環境に置かない。"""
+    protocol = strict_json_loads((routing_directory(evals_root, version) / "protocol.json").read_bytes())
+    require(protocol["evaluationSetVersion"] == version, "protocol.jsonの評価集合の版が一致しません")
+    architecture = "seven-skill" if version == SEVEN_VERSION else "six-skill"
+    entries = protocol["architectures"][architecture]["entries"]
+    products = _discover_product_skills(repo_root)
+    if version == SEVEN_VERSION:
+        require(entries == list(_load_validate_module(evals_root).SEVEN_ENTRIES), "7入口の構成が不正です")
+        require(set(entries) <= products.keys(), f"製品スキルが不足しています: {sorted(set(entries) - products.keys())}")
+    else:
+        require("sdd-track" not in entries, "旧版の入口にsdd-trackは指定できません")
+    return {name: path for name, path in products.items() if name in entries}
+
+
+def _routing_paths(root: Path, version: str) -> tuple[Path, Path]:
+    directory = routing_directory(root, version)
+    if version == SEVEN_VERSION:
+        return directory, directory / "decision.schema.json"
+    return root / "cases", root / "schemas/decision.schema.json"
 
 
 def _resolve_subject_commit(repo_root: Path) -> str:
@@ -127,20 +143,11 @@ def _resolve_daily_proof(raw: str | None, *, suite: str) -> str | dict[str, Any]
 
 
 def _load_catalog_events(evals_root: Path, version: str) -> list[str]:
-    version_path = evals_root / "contracts" / version / "event-catalog.json"
-    catalog_path = version_path if version_path.is_file() else (evals_root / "event-catalog.json")
+    catalog_path = routing_directory(evals_root, version) / "event-catalog.json"
     data = strict_json_loads(catalog_path.read_bytes())
     events = data.get("events", [])
     require(isinstance(events, list) and bool(events), f"event-catalog.json が不正です: {catalog_path}")
     return list(events)
-
-
-def _load_validate_module(evals_root: Path) -> Any:
-    spec = importlib.util.spec_from_file_location("evals_skills_validate", evals_root / "validate.py")
-    require(spec is not None and spec.loader is not None, "validate.py を読み込めません")
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
 
 
 def _serialize_summary(summary: Any) -> dict[str, Any]:
@@ -277,10 +284,12 @@ def _build_routing_config_from_contract(
     raw_case_ids = extra.get("caseIds")
     case_ids = tuple(raw_case_ids) if isinstance(raw_case_ids, list) and raw_case_ids else None
     skills = _routing_skills(repo_root, evals_root, contract.evaluation_set_version)
+    cases_dir, schema_path = _routing_paths(evals_root, contract.evaluation_set_version)
     config = RoutingSuiteConfig(
         mode=mode,
         repetitions=repetitions,
-        public_cases_dir=evals_root / "cases",
+        public_cases_dir=cases_dir,
+        evaluation_set_version=contract.evaluation_set_version,
         output_root=output_root,
         repo_root=repo_root,
         skills=skills,
@@ -288,7 +297,6 @@ def _build_routing_config_from_contract(
         held_out_cases_path=held_out_cases,
     )
     catalog_events = _load_catalog_events(evals_root, contract.evaluation_set_version)
-    schema_path = evals_root / "schemas" / "decision.schema.json"
     return config, catalog_events, schema_path
 
 
@@ -428,6 +436,8 @@ def cmd_run(
 ) -> tuple[int, dict[str, Any]]:
     """新規台帳を作成し、指定スイートの枠を最大 --max-slots 枠実行する。"""
     require(type(args.max_slots) is int and args.max_slots >= 1, "--max-slots は1以上の整数が必要です")
+    if args.suite == "routing":
+        require(args.evaluation_set_version in ROUTING_VERSIONS, "未対応の評価集合の版です")
     _ensure_clean_worktree(repo_root, allow_dirty=bool(getattr(args, "allow_dirty", False)))
     driver = _build_driver(args.driver, driver_override=driver_override)
     driver_spec = _driver_spec_from_driver(driver)
@@ -441,11 +451,13 @@ def cmd_run(
 
     if args.suite == "routing":
         skills = _routing_skills(repo_root, evals_root, args.evaluation_set_version)
+        cases_dir, schema_path = _routing_paths(evals_root, args.evaluation_set_version)
         held_out_path = Path(args.held_out_cases) if args.held_out_cases else None
         config = RoutingSuiteConfig(
             mode=args.mode,
             repetitions=args.repetitions,
-            public_cases_dir=evals_root / "cases",
+            public_cases_dir=cases_dir,
+            evaluation_set_version=args.evaluation_set_version,
             output_root=output_root,
             repo_root=repo_root,
             skills=skills,
@@ -454,7 +466,6 @@ def cmd_run(
         )
         catalog_events = _load_catalog_events(evals_root, args.evaluation_set_version)
         plan, meta = load_routing_plan(config, catalog_events=catalog_events)
-        schema_path = evals_root / "schemas" / "decision.schema.json"
         contract = ExecutionContract(
             suite="routing",
             evaluation_set_version=args.evaluation_set_version,
@@ -587,6 +598,8 @@ def cmd_resume(
 
     prev_ledger = EvaluationLedger.open(predecessor_dir)
     contract = prev_ledger.contract
+    if contract.suite == "routing":
+        require(contract.evaluation_set_version in ROUTING_VERSIONS, "未対応の評価集合の版です")
     condition = contract.to_dict()
 
     if args.driver:
@@ -750,12 +763,14 @@ def cmd_score(
             raw_changes = strict_json_loads((slot_dir / "changes.json").read_bytes())
 
             if contract.suite == "routing":
+                _validate_decision_against_schema(raw_decision, loaded["schemaPath"])
                 grade = grade_routing_decision(
                     slot_item.case,
                     raw_decision,
                     read_paths=record.get("readPaths", []),
                     changes=raw_changes,
                     catalog_events=loaded["catalogEvents"],
+                    evaluation_set_version=contract.evaluation_set_version,
                 )
             else:
                 host_log = slot_dir / "host.jsonl"
@@ -878,6 +893,8 @@ def cmd_review(
         expected_repetition=slot_item.repetition,
     )
 
+    if contract.suite == "routing":
+        _validate_decision_against_schema(slot_record["decision"], loaded["schemaPath"])
     if args.review_action == "prepare":
         review_input = build_independent_review_input(
             slot_dir=slot_dir,

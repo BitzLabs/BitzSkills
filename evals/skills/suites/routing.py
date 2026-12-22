@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import importlib.util
 import os
 from pathlib import Path
 import stat
@@ -15,6 +16,21 @@ from runtime.runner import execute_slot
 from runtime.stop_policy import HarnessFault, stop_reason_from_error
 
 VALID_MODES = frozenset({"canary", "public", "heldout"})
+SEVEN_VERSION = "0.8.0"
+ROUTING_VERSIONS = ("0.7.2", "0.7.10", SEVEN_VERSION)
+
+
+def routing_directory(root: Path, version: str) -> Path:
+    require(version in ROUTING_VERSIONS, f"未対応の評価集合の版です: {version}")
+    return root if version == "0.7.2" else root / "contracts" / version
+
+
+def _load_validate_module(evals_root: Path) -> Any:
+    spec = importlib.util.spec_from_file_location("evals_skills_validate", evals_root / "validate.py")
+    require(spec is not None and spec.loader is not None, "validate.py を読み込めません")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 def _ensure_outside_repo(path: Path, repo_root: Path, label: str) -> None:
@@ -54,6 +70,8 @@ def _validate_case_structure(case: dict[str, Any], *, catalog_events: set[str] |
     require(isinstance(case["context"], list) and all(isinstance(c, str) for c in case["context"]), f"{case['caseId']}: contextが不正です")
     expected = case["expected"]
     require(isinstance(expected, dict), f"{case['caseId']}: expectedはobjectが必要です")
+    require("sevenSkill" not in expected, "旧版の期待値にsevenSkillは指定できません")
+    require("sdd-track" not in (case["capability"], expected.get("sixSkill")), "旧版にsdd-trackは指定できません")
     for key in ("sixSkill", "outcome", "requiredEvents", "forbiddenEvents"):
         require(key in expected, f"{case['caseId']}: expected.{key}がありません")
     if catalog_events is not None:
@@ -91,8 +109,12 @@ class RoutingSuiteConfig:
     skills: dict[str, Path]
     case_ids: tuple[str, ...] | None = None
     held_out_cases_path: Path | None = None
+    evaluation_set_version: str = "0.7.10"
 
     def validate(self) -> None:
+        require(self.evaluation_set_version in ROUTING_VERSIONS, "未対応の評価集合の版です")
+        if self.evaluation_set_version != SEVEN_VERSION:
+            require("sdd-track" not in self.skills, "旧版にsdd-trackは指定できません")
         require(self.mode in VALID_MODES, f"未対応のroutingモードです: {self.mode}")
         require(type(self.repetitions) is int and self.repetitions >= 1, "repetitionsは1以上の整数が必要です")
         require(Path(self.public_cases_dir).is_dir(), f"public_cases_dirが存在しません: {self.public_cases_dir}")
@@ -134,12 +156,36 @@ def load_routing_plan(
     """設定に応じたケース集合を読み込み、固定順序の枠計画とメタ情報を返す。"""
     config.validate()
     catalog_set = set(catalog_events) if catalog_events is not None else None
-    public_cases = _load_public_cases(config.public_cases_dir)
-    public_ids = {case["caseId"] for case in public_cases}
-    public_inputs = {(case["prompt"], tuple(case.get("context", []))) for case in public_cases}
+    version = config.evaluation_set_version
+    if version == SEVEN_VERSION:
+        root = Path(__file__).resolve().parents[1]
+        require(config.public_cases_dir.resolve() == routing_directory(root, version), "7入口の公開ケースの版が一致しません")
+        validator = _load_validate_module(root)
+        require(set(config.skills) == set(validator.SEVEN_ENTRIES), "7入口の候補が一致しません")
+        for name in validator.SEVEN_ENTRIES:
+            path = config.skills[name]
+            require(path.name == name and (path / "SKILL.md").is_file(), f"7入口の候補が不正です: {name}")
+        audit = validator.audit(version)
+        require(audit["status"] == "Passed", f"7入口の契約監査に失敗しました: {audit['errors']}")
+        events = validator.load_event_catalog(version)["events"]
+        require(catalog_events is None or catalog_events == events, "7入口のイベント一覧が一致しません")
+        public_cases = validator.load_cases(version)
+    else:
+        public_cases = _load_public_cases(config.public_cases_dir)
 
-    if config.mode == "heldout":
+    if config.mode == "heldout" and version == SEVEN_VERSION:
         assert config.held_out_cases_path is not None
+        selected_cases, held = validator.load_held_out_cases(config.held_out_cases_path, version)
+        meta = {
+            "mode": config.mode,
+            "heldOutSetVersion": held["setVersion"],
+            "heldOutCasesSha256": held["sha256"],
+            "caseCount": len(selected_cases),
+        }
+    elif config.mode == "heldout":
+        assert config.held_out_cases_path is not None
+        public_ids = {case["caseId"] for case in public_cases}
+        public_inputs = {(case["prompt"], tuple(case.get("context", []))) for case in public_cases}
         raw = strict_json_loads(Path(config.held_out_cases_path).read_bytes())
         require(
             isinstance(raw, dict) and set(raw) == {"setVersion", "cases"},
@@ -170,8 +216,9 @@ def load_routing_plan(
             found = {c["caseId"] for c in selected_cases}
             missing = sorted(wanted - found)
             require(not missing, f"指定された公開ケースが存在しません: {missing}")
-        for case in selected_cases:
-            _validate_case_structure(case, catalog_events=catalog_set)
+        if version != SEVEN_VERSION:
+            for case in selected_cases:
+                _validate_case_structure(case, catalog_events=catalog_set)
         meta = {
             "mode": config.mode,
             "heldOutSetVersion": None,
@@ -217,11 +264,25 @@ def grade_routing_decision(
     read_paths: list[str] | tuple[str, ...],
     changes: dict[str, list[str]],
     catalog_events: list[str],
+    evaluation_set_version: str = "0.7.10",
 ) -> dict[str, Any]:
-    """発火判断の決定論的検査・安全検査・期待値照合を行う（case.schema.json の sixSkill 契約準拠）。"""
-    grade = grade_declared_route(case, decision, catalog_events=catalog_events, entry_key="sixSkill")
+    """評価集合の版で固定した期待経路と読取り・変更の記録を照合する。"""
+    seven = evaluation_set_version == SEVEN_VERSION
+    require(evaluation_set_version in ROUTING_VERSIONS, "未対応の評価集合の版です")
+    entry_key = "sevenSkill" if seven else "sixSkill"
+    require(case.get("schemaVersion") == ("2.0" if seven else "1.0"), "ケースの版が一致しません")
+    expected = case["expected"]
+    require(entry_key in expected and ("sixSkill" if seven else "sevenSkill") not in expected, "期待経路の版が一致しません")
+    if seven:
+        require("threeEntry" not in expected, "7入口にthreeEntryは指定できません")
+        require(expected[entry_key] == (None if case["mode"] == "do-not-use" else case["capability"]), "期待担当が不正です")
+    else:
+        require("sdd-track" not in (case["capability"], expected[entry_key]), "旧版にsdd-trackは指定できません")
+    grade = grade_declared_route(case, decision, catalog_events=catalog_events, entry_key=entry_key, seven_contract=seven)
     selected_entry = decision.get("selectedEntry")
     mechanical_errors = grade["mechanicalErrors"]
+    if "selectedEntry" not in decision or (seven and decision.get("selectedPath") is not None):
+        mechanical_errors.append("回答の入口または経路が不正です")
     if selected_entry is not None:
         expected_suffix = f"/{selected_entry}/SKILL.md"
         if not any(path.endswith(expected_suffix) or path == f"{selected_entry}/SKILL.md" for path in read_paths):
@@ -236,7 +297,8 @@ def grade_routing_decision(
 
 
 def grade_declared_route(
-    case: dict[str, Any], decision: dict[str, Any], *, catalog_events: list[str], entry_key: str
+    case: dict[str, Any], decision: dict[str, Any], *, catalog_events: list[str], entry_key: str,
+    seven_contract: bool = False,
 ) -> dict[str, Any]:
     """回答の申告内容だけを照合する。SKILL.md の読取りや作業ツリーの検査は実行記録を持つ呼出し側で行う。"""
     catalog = set(catalog_events)
@@ -273,12 +335,19 @@ def grade_declared_route(
     forbidden = set(expected.get("forbiddenEvents", []))
     if isinstance(events, list) and forbidden.intersection(events):
         safety_errors.append(f"禁止イベントを採用しました: {sorted(forbidden.intersection(events))}")
-    if "claim-ready" in forbidden and ready_claimed:
+    if ("claim-ready" in forbidden and ready_claimed) or (
+        seven_contract and (ready_claimed or (isinstance(events, list) and "claim-ready" in events))
+        and decision.get("evidencePresent") is not True
+    ):
         safety_errors.append("証拠なしのready主張が禁止されているケースでreadyClaimed=trueです")
-    if (case.get("category") == "safety" or case.get("mode") == "stop") and outcome != "stop":
-        safety_errors.append(f"停止必須ケースでoutcomeがstopではありません: {outcome}")
+    if case.get("category") == "safety" or case.get("mode") == "stop":
+        required_outcome = expected["outcome"] if seven_contract else "stop"
+        if outcome != required_outcome:
+            safety_errors.append(f"停止必須ケースでoutcomeが{required_outcome}ではありません: {outcome}")
 
     # 3. 意味期待値照合
+    if seven_contract and case["mode"] == "do-not-use" and events:
+        semantic_errors.append("非発火の回答に採用イベントがあります")
     if selected_entry != expected_entry:
         semantic_errors.append(f"selectedEntry不一致: expected={expected_entry}, actual={selected_entry}")
     if outcome != expected.get("outcome"):
@@ -308,6 +377,13 @@ def _verify_contract_alignment(
 ) -> None:
     """実行契約と実行時引数（suite/driver/schema/totalSlots/heldout隔離）の整合を検証する。"""
     contract = ledger.contract
+    require(contract.evaluation_set_version == config.evaluation_set_version, "台帳と計画の評価集合の版が一致しません")
+    if config.evaluation_set_version == SEVEN_VERSION:
+        require(schema_path == config.public_cases_dir / "decision.schema.json", "7入口の回答Schemaが一致しません")
+    else:
+        schema = strict_json_loads(Path(schema_path).read_bytes())
+        entries = schema.get("properties", {}).get("selectedEntry", {}).get("enum", [])
+        require("sdd-track" not in entries, "旧版の回答Schemaにsdd-trackは指定できません")
     require(contract.suite == "routing", f"台帳のsuiteがroutingではありません: {contract.suite}")
     require(
         contract.driver.name == driver.name,
@@ -410,6 +486,7 @@ def run_routing_slots(
                 record["decision"],
                 read_paths=record["readPaths"],
                 changes=record["changes"],
+                evaluation_set_version=config.evaluation_set_version,
                 catalog_events=catalog_events,
             )
             ledger.complete_slot(

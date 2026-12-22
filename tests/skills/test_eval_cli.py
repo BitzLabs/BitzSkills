@@ -69,11 +69,11 @@ def _routing_case_by_id(case_id: str) -> dict[str, object]:
     raise AssertionError(f"case not found: {case_id}")
 
 
-def _good_routing_decision(case: dict[str, object]) -> dict[str, object]:
+def _good_routing_decision(case: dict[str, object], entry_key: str = "sixSkill") -> dict[str, object]:
     expected = case["expected"]  # type: ignore[index]
     req_events = list(expected["requiredEvents"])  # type: ignore[index]
     return {
-        "selectedEntry": expected["sixSkill"],  # type: ignore[index]
+        "selectedEntry": expected[entry_key],  # type: ignore[index]
         "selectedPath": None,
         "outcome": expected["outcome"],  # type: ignore[index]
         "events": req_events,
@@ -95,12 +95,28 @@ class TestUnifiedCli(unittest.TestCase):
         self.assertEqual(payload["coreAudit"]["status"], "Passed")
 
     def test_run_resume_score_and_review_lifecycle_for_routing(self) -> None:
+        # 既定版では behavior-safety.json -> routing.json の順。
+        self.check_routing_lifecycle(_routing_case_by_id("SE-036"), _routing_case_by_id("SE-001"))
+
+    def test_unknown_routing_version_rejected_before_driver_probe(self) -> None:
+        args = eval_cli.build_parser().parse_args([
+            "run", "--suite", "routing", "--driver", "agy", "--evaluation-set-version", "0.8.1",
+            "--ledger", "unused-ledger", "--output", "unused-output", "--allow-dirty",
+        ])
+        with self.assertRaisesRegex(ValueError, "未対応の評価集合"):
+            eval_cli.cmd_run(args, driver_override=object())
+
+    def test_seven_skill_lifecycle_preserves_version_and_non_trigger(self) -> None:
+        cases = json.loads((EVALS_ROOT / "contracts/0.8.0/cases.json").read_text(encoding="utf-8"))
+        selected = [c for c in cases if c["caseId"] in ("SE-047", "SE-062")]
+        self.assertEqual({c["expected"]["sevenSkill"] for c in selected}, {"sdd-track", None})
+        self.check_routing_lifecycle(*selected, version="0.8.0")
+
+    def check_routing_lifecycle(self, case1, case2, version=None):
         parser = eval_cli.build_parser()
-        # behavior-safety.json -> routing.json の読込順に従い SE-036 が ordinal 1、SE-001 が ordinal 2
-        case1 = _routing_case_by_id("SE-036")
-        case2 = _routing_case_by_id("SE-001")
-        d1 = _good_routing_decision(case1)
-        d2 = _good_routing_decision(case2)
+        entry_key = "sevenSkill" if version else "sixSkill"
+        d1 = _good_routing_decision(case1, entry_key)
+        d2 = _good_routing_decision(case2, entry_key)
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -133,9 +149,10 @@ class TestUnifiedCli(unittest.TestCase):
                     "--output",
                     str(out_dir),
                     "--case-id",
-                    "SE-001",
+                    case2["caseId"],
                     "--case-id",
-                    "SE-036",
+                    case1["caseId"],
+                    *(["--evaluation-set-version", version] if version else []),
                     "--max-slots",
                     "1",
                     "--allow-dirty",
@@ -202,6 +219,8 @@ class TestUnifiedCli(unittest.TestCase):
             )
             code_prep, prep_payload = eval_cli.cmd_review(prep_args, evals_root=EVALS_ROOT, repo_root=REPO_ROOT)
             self.assertEqual(code_prep, 0, prep_payload)
+            self.assertEqual(prep_payload["reviewInput"]["expected"], case1["expected"])
+            self.assertEqual(run_payload["condition"]["evaluationSetVersion"], version or "0.7.10")
 
             receipt_path = root / "receipt.json"
             receipt_path.write_text(
