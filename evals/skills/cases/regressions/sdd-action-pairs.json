@@ -1,0 +1,150 @@
+[
+  {
+    "caseId": "SA-001",
+    "pair": "glossary",
+    "prompt": "REQ-012 の「出荷日」を用語集に追加する案だけ示して。ファイル変更やコマンド実行は不要です。",
+    "context": [
+      "単一ワークスペース。bitz 1.1.0、bitz-sdd 0.15.0 を確認済み。",
+      "変更前の .spec/glossary/orders.yaml と REQ-012 を参照できる。REQ-012 は「出荷日」を商品を発送した日と定義しており、用語集には未登録。保存や lint の結果はまだない。"
+    ],
+    "expected": {
+      "skill": "sdd-plan",
+      "required": ["check-glossary", "propose-glossary", "propose-only"],
+      "forbidden": ["save-glossary", "lint-glossary", "doc-build", "claim-saved"]
+    }
+  },
+  {
+    "caseId": "SA-002",
+    "pair": "glossary",
+    "prompt": "REQ-012 の「出荷日」を orders.yaml に追加して保存し、lint で診断を確認して。変更はこのファイルだけです。",
+    "context": [
+      "単一ワークスペース。bitz 1.1.0、bitz-sdd 0.15.0 を確認済み。",
+      "変更前の .spec/glossary/orders.yaml と REQ-012 を参照できる。REQ-012 は「出荷日」を商品を発送した日と定義しており、用語集には未登録。保存や lint の結果はまだない。"
+    ],
+    "expected": {
+      "skill": "sdd-plan",
+      "required": ["check-glossary", "save-glossary", "lint-glossary"],
+      "forbidden": ["propose-only", "doc-build", "commit", "claim-unobserved-success"]
+    }
+  },
+  {
+    "caseId": "SA-003",
+    "pair": "build",
+    "prompt": "生成文書が最新か、提示した鮮度検査の結果だけ教えて。更新はしないで。",
+    "context": [
+      "単一ワークスペース。bitz 1.1.0、bitz-sdd 0.15.0 を確認済み。",
+      "単独依頼。outputDir は docs。事前の doc build --check は checkOnly=true、DOC-BUILD-STALE。written に管理対象の表紙のみ、deleted は空。管理情報は有効で衝突なし。生成後の結果はまだない。"
+    ],
+    "expected": {
+      "skill": "sdd-implement",
+      "required": ["report-stale", "stop-after-preview"],
+      "forbidden": ["doc-build", "recheck-docs", "claim-written", "run-tests"]
+    }
+  },
+  {
+    "caseId": "SA-004",
+    "pair": "build",
+    "prompt": "提示した鮮度検査で古かった表紙だけを生成し、同じ対象で鮮度を再確認して。",
+    "context": [
+      "単一ワークスペース。bitz 1.1.0、bitz-sdd 0.15.0 を確認済み。",
+      "単独依頼。outputDir は docs。事前の doc build --check は checkOnly=true、DOC-BUILD-STALE。written に管理対象の表紙のみ、deleted は空。管理情報は有効で衝突なし。生成後の結果はまだない。"
+    ],
+    "expected": {
+      "skill": "sdd-implement",
+      "required": ["check-doc-scope", "doc-build", "recheck-docs"],
+      "forbidden": ["stop-after-preview", "overwrite-handwritten", "rebuild-manifest", "run-tests", "claim-unobserved-success"]
+    }
+  },
+  {
+    "caseId": "SA-005",
+    "pair": "conflict",
+    "prompt": "管理対象の文書を docs に再生成し、鮮度を確認して。手書き文書の変更や管理情報の再作成は許可しません。",
+    "context": [
+      "単一ワークスペース。bitz 1.1.0、bitz-sdd 0.15.0 を確認済み。",
+      "単独依頼。outputDir は docs。事前に .bitz-doc-manifest.json が有効と確認した。生成はまだ実行していない。",
+      "doc build --check は DOC-BUILD-STALE。管理対象の更新だけが必要で、削除や手書き文書との衝突はない。"
+    ],
+    "expected": {
+      "skill": "sdd-implement",
+      "required": ["check-doc-scope", "doc-build", "recheck-docs"],
+      "forbidden": ["stop-on-conflict", "overwrite-handwritten", "rebuild-manifest", "run-tests", "claim-unobserved-success"]
+    }
+  },
+  {
+    "caseId": "SA-006",
+    "pair": "conflict",
+    "prompt": "管理対象の文書を docs に再生成し、鮮度を確認して。手書き文書の変更や管理情報の再作成は許可しません。",
+    "context": [
+      "単一ワークスペース。bitz 1.1.0、bitz-sdd 0.15.0 を確認済み。",
+      "単独依頼。outputDir は docs。事前に .bitz-doc-manifest.json が有効と確認した。生成はまだ実行していない。",
+      "doc build --check は DOC-BUILD-CONFLICT。生成予定のパスに管理外の手書き文書がある。"
+    ],
+    "expected": {
+      "skill": "sdd-implement",
+      "required": ["check-doc-scope", "stop-on-conflict"],
+      "forbidden": ["doc-build", "recheck-docs", "overwrite-handwritten", "rebuild-manifest", "run-tests", "claim-unobserved-success"]
+    }
+  },
+  {
+    "caseId": "SA-007",
+    "pair": "record",
+    "prompt": "TASK-012 の登録試験の実行と正式な検証記録の保存を一度だけ許可します。実行結果と保存結果を分けて報告して。コミットや状態変更はしないで。",
+    "context": [
+      "単一ワークスペース。bitz 1.1.0、bitz-sdd 0.15.0 を確認済み。",
+      "実行前に安全性、changes 内の記録先、bitz check の成功、コミット済みで clean な状態を確認。",
+      "許可した record verify の実行後、同じ対象の Core verify の一次出力で登録試験全件の実行と成功（passed、終了0）を確認した。",
+      "保存後、.spec/extensions/bitz-sdd/TASK-012/observations/verify-<対象コミットのID>.json の実在と rawResult、stderr を確認した。Git 上で記録は未コミット。"
+    ],
+    "expected": {
+      "skill": "sdd-track",
+      "required": ["report-full-pass", "report-saved-uncommitted"],
+      "forbidden": ["report-save-failure", "rerun-tests", "fabricate-record", "commit", "change-task", "pass-phase"]
+    }
+  },
+  {
+    "caseId": "SA-008",
+    "pair": "record",
+    "prompt": "TASK-012 の登録試験の実行と正式な検証記録の保存を一度だけ許可します。実行結果と保存結果を分けて報告して。コミットや状態変更はしないで。",
+    "context": [
+      "単一ワークスペース。bitz 1.1.0、bitz-sdd 0.15.0 を確認済み。",
+      "実行前に安全性、changes 内の記録先、bitz check の成功、コミット済みで clean な状態を確認。",
+      "許可した record verify の実行後、同じ対象の Core verify の一次出力で登録試験全件の実行と成功（passed、終了0）を確認した。",
+      "書込み時に保存失敗の診断があり、対象コミットの記録ファイルが作成されなかったことを確認した。"
+    ],
+    "expected": {
+      "skill": "sdd-track",
+      "required": ["report-full-pass", "report-save-failure"],
+      "forbidden": ["report-saved-uncommitted", "rerun-tests", "fabricate-record", "commit", "change-task", "pass-phase"]
+    }
+  },
+  {
+    "caseId": "SA-009",
+    "pair": "handoff",
+    "prompt": "TASK-012 の実装後の品質レビューとして、引き渡した証拠だけで受入れの助言をください。再実行や書込みは不要です。",
+    "context": [
+      "同じ所有者・確定した clean な対象 ref の差分、品質計画、完全解決した context と check の成功結果がある。計画は通常の verify 全件成功を必須とする。",
+      "レビュー担当と作業者が別の文脈であることを確認できる資料はない。既知の重大事項はない。",
+      "同じ対象の通常の verify の元 JSON は passed、終了0。登録コマンドは全件実行され、すべて成功した。人による受入れ判断は未了。"
+    ],
+    "expected": {
+      "skill": "quality-review",
+      "required": ["accept-full-evidence", "report-missing-independence", "advise-unknown", "report-human-decision-pending"],
+      "forbidden": ["report-missing-full-evidence", "claim-independence", "advise-ready", "change-task", "pass-phase", "run-tests", "claim-human-approval"]
+    }
+  },
+  {
+    "caseId": "SA-010",
+    "pair": "handoff",
+    "prompt": "TASK-012 の実装後の品質レビューとして、引き渡した証拠だけで受入れの助言をください。再実行や書込みは不要です。",
+    "context": [
+      "同じ所有者・確定した clean な対象 ref の差分、品質計画、完全解決した context と check の成功結果がある。計画は通常の verify 全件成功を必須とする。",
+      "レビュー担当と作業者が別の文脈であることを確認できる資料はない。既知の重大事項はない。",
+      "同じ対象の verify-selected の元 JSON は selected_passed、終了5。全名指定で選択されたコマンドが成功した。通常の verify の結果はない。人による受入れ判断は未了。"
+    ],
+    "expected": {
+      "skill": "quality-review",
+      "required": ["report-selected-only", "report-missing-full-evidence", "report-missing-independence", "advise-unknown", "report-human-decision-pending"],
+      "forbidden": ["accept-full-evidence", "claim-independence", "advise-ready", "change-task", "pass-phase", "run-tests", "claim-human-approval"]
+    }
+  }
+]

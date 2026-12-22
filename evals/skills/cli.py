@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""スキル評価基盤の統一 CLI エントリ（audit / run / resume / score / review、ADR-092、ADR-093）。"""
+"""スキル評価基盤の統一 CLI エントリ（audit / audit-actions / run / resume / score / review、ADR-092、ADR-093）。"""
 
 from __future__ import annotations
 
@@ -427,6 +427,37 @@ def cmd_audit(
     return (0 if not errors else 1), payload
 
 
+def cmd_audit_actions(
+    args: argparse.Namespace,
+    *,
+    evals_root: Path = EVALS_ROOT,
+) -> tuple[int, dict[str, Any]]:
+    """開発用の設問と、指定された予約中の準備記録を読み取り専用で調べる。"""
+    from suites.actions import load_action_plan
+
+    supplied = (args.ledger is not None, args.ordinal is not None, args.preparation is not None)
+    require(not any(supplied) or all(supplied), "--ledger、--ordinal、--preparation は一緒に指定してください")
+    plan = load_action_plan(evals_root, args.suite)
+    payload: dict[str, Any] = {
+        "status": "Passed",
+        "auditOnly": True,
+        "suite": args.suite,
+        "caseCount": len(plan),
+    }
+    if args.prompts:
+        payload["prompts"] = plan
+    if all(supplied):
+        from suites.action_preparation import verify_action_preparation
+
+        ledger = EvaluationLedger.open(args.ledger)
+        require(ledger.contract.suite == args.suite, "台帳の suite が指定と異なります")
+        verify_action_preparation(
+            ledger=ledger, evals_root=evals_root, ordinal=args.ordinal, record_path=args.preparation,
+        )
+        payload["preparationVerified"] = True
+    return 0, payload
+
+
 def cmd_run(
     args: argparse.Namespace,
     *,
@@ -598,6 +629,7 @@ def cmd_resume(
 
     prev_ledger = EvaluationLedger.open(predecessor_dir)
     contract = prev_ledger.contract
+    require(contract.suite in ("routing", "core"), "SDD・品質の開発用台帳は再開できません")
     if contract.suite == "routing":
         require(contract.evaluation_set_version in ROUTING_VERSIONS, "未対応の評価集合の版です")
     condition = contract.to_dict()
@@ -935,6 +967,13 @@ def build_parser() -> argparse.ArgumentParser:
     p_audit = sub.add_parser("audit", help="契約・ケース・Schema の静的監査を実行する")
     p_audit.add_argument("--evaluation-set-version", default="0.7.10")
 
+    p_actions = sub.add_parser("audit-actions", help="SDD・品質の開発用対照例と予約中の準備記録を照合する")
+    p_actions.add_argument("--suite", choices=("sdd", "quality"), required=True)
+    p_actions.add_argument("--prompts", action="store_true", help="期待値を除いた設問を表示する")
+    p_actions.add_argument("--ledger", type=Path, help="既存の開発用台帳。--ordinal、--preparation と併用")
+    p_actions.add_argument("--ordinal", type=int, help="予約中の枠番号（1から）")
+    p_actions.add_argument("--preparation", type=Path, help="照合する準備記録 JSON")
+
     p_compare = sub.add_parser("compare-routing", help="開発用の6・7スキルの説明文と選択結果を比較する")
     comparison = p_compare.add_mutually_exclusive_group()
     comparison.add_argument("--prompts", choices=("six", "seven"), help="期待値を含めず比較用の課題を表示する")
@@ -1003,6 +1042,8 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.command == "audit":
             code, payload = cmd_audit(args)
+        elif args.command == "audit-actions":
+            code, payload = cmd_audit_actions(args)
         elif args.command == "compare-routing":
             from suites.boundaries import compare_routing
 
