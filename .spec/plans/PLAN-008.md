@@ -1,7 +1,7 @@
 ---
 id: PLAN-008
 title: "Core 1.1 と SDD 0.15 の操作を7スキルに反映する"
-status: active
+status: done
 phases:
   - id: P1
     title: "対応範囲と要件"
@@ -79,6 +79,15 @@ phases:
       - check: clean
       - lint: clean
       - quality: {scope: phase}
+    passed:
+      commit: "0022f6e1da5c319b9b339e34771f28e575e4a1c4"
+      at: "2026-12-22"
+      by: "hide"
+      manual:
+        - condition: "固定コミットとの一致と導入案内を試験で確認した"
+          result: "固定コミットと複製27件の一致、導入元と版の検査結果を確認し、利用者がTASK-036完了とP6通過を承認した。"
+      notes:
+        - "検査の変更（tests/skills/test_repo_skills.py）: 利用者が正本パス、導入先と版、注釈と継続行に関する検査の強化を承認した。"
 ---
 
 # PLAN-008 Core 1.1 と SDD 0.15 の操作を7スキルに反映する
