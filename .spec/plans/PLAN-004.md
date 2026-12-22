@@ -1,7 +1,7 @@
 ---
 id: PLAN-004
 title: "試験の層と構造の検査をこのリポジトリに入れる（提案44 Step 2）"
-status: active
+status: done
 phases:
   - id: P1
     title: "計測と方針"
