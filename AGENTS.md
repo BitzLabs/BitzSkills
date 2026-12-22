@@ -184,6 +184,9 @@ fixture に現れない挙動を、実際の Git リポジトリで確かめる�
   検収と Gate B とする。`implementer`へは、確定した fixture を渡す
 - 1 ファイルの軽微な作業は委譲せず司令塔が行う（往復コストが節約分を上回る）
 - 委譲時は目的・対象範囲・編集の可否・期待する成果物・報告形式・検証方法を指示に含める。使い捨ての検証の置き場の名前（`.venv/probe-<名前>/`）も指示する
+- コードの動作か構造を変える作業を`implementer`へ委譲するときは、構造メモの3点（変えるモジュールの責務、純粋核と外殻の境界、規範文ごとの試験の層）と、
+  リスク帯に応じて必要な証拠を指示に書く。基準の正本は、`quality-plan`スキルの`references/structure-and-tests.md`である（ADR-108）。
+  Core の実装でも同じとする。基準を指示で渡すもので、`implementer`にスキルの手順を使わせることではない
 - 各サブエージェントは作業開始前に本ファイルと対応する共通役割定義を読む
 - 同じファイルを複数のエージェントに同時編集させない。並行する作業は担当範囲を分ける
 - 検収は司令塔が行う。サブエージェントの報告を信用せず、fixture に現れない欠陥を probe・
@@ -230,7 +233,7 @@ fixture に現れない挙動を、実際の Git リポジトリで確かめる�
 
 ```
 uv tool install "git+https://github.com/BitzLabs/BitzSkills@v1.1.0#subdirectory=plugins/bitz-core"
-uv tool install "git+https://github.com/BitzLabs/BitzSkills@deeca3090e2a3f8e2964d23d5068f908c02232f0#subdirectory=plugins/bitz-sdd"
+uv tool install "git+https://github.com/BitzLabs/BitzSkills@bfb43a71541929a9260b03eb71831a993d3eb568#subdirectory=plugins/bitz-sdd"
 ```
 
 - 導入の後、`bitz --version`が`bitz 1.1.0`を、`bitz-sdd --version`が`bitz-sdd 0.15.0`を示すことを確かめる

@@ -1,7 +1,7 @@
 ---
 id: PLAN-010
 title: "試験の層と構造の規範をスキルに統合する（提案44 Step 3）"
-status: active
+status: done
 phases:
   - id: P1
     title: "決定と要求"
@@ -46,6 +46,13 @@ phases:
       - lint: clean
       - quality: {scope: phase}
       - manual: 固定したコミットと複製の一致を試験で確かめ、結果と残件を提案44 と提案48 に書いた
+    passed:
+      commit: "ba607d3f977508ceba2c013d38a1cf5c40555099"
+      at: "2026-12-22"
+      by: "hide"
+      manual:
+        - condition: "固定したコミットと複製の一致を試験で確かめ、結果と残件を提案44 と提案48 に書いた"
+          result: ".agents/ の28ファイルが固定したコミット bfb43a715 の正本と一致することを、test_repo_skills.py と、独立の検分者の git での照合で確かめた。結果と残件は提案44 の §8.6、更新の履歴は提案48 の §7 にある"
 ---
 
 # PLAN-010 試験の層と構造の規範をスキルに統合する（提案44 Step 3）
@@ -90,7 +97,7 @@ TASK は、REQ-014 の承認の後に作る。ID は、作る前に`origin/main`
 |---|---|---|---|
 | TASK-042 正本を作り、4つのスキルから使う | P2 | `structure-and-tests.md`、`quality-plan`、`quality-review`、`sdd-plan`、`sdd-implement` とその参照資料、README と版、試験、REQ-014 の`tests`、`.spec/bitz.yaml` のコマンド`skills` への`jsonschema` の追加 | Q2 |
 | TASK-043 用語集と設計書を合わせる | P2 | 用語集に純粋核、外殻、試験の層、分岐カバレッジを加え、「品質属性と安全境界」から ADR-108 を参照する | Q0 |
-| 固定した複製を更新し、結果を書く | P3 | `.agents/`、`AGENTS.md` の導入のコマンド、提案44、提案48。P2 を`main` に統合した後のコミットに固定する | Q2 |
+| TASK-044 固定した複製を更新し、結果を書く | P3 | `.agents/`、`AGENTS.md` の導入のコマンド、提案44、提案48。P2 を`main` に統合した後のコミットに固定する | Q2 |
 
 - スキルの本文と参照資料は規範の文なので、司令塔が書く。試験は、Skill ツールとスキルを使わないことを指示して委譲する。検分は`reviewer` が行う
 - P1 で REQ を承認してから P2 で試験を登録するまで、引数を付けない`bitz verify` は`CTX-COVERAGE-TEST-001` で止まる。CI は`bitz verify` を実行しないので受け入れる
