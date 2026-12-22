@@ -1,7 +1,7 @@
 ---
 id: "TASK-041"
 title: "統合の後の CI を確かめ、結果を提案44 に書く"
-status: "open"
+status: "done"
 relations: {"requires": ["TASK-038", "TASK-039", "TASK-040"]}
 changes: ["docs/04.提案資料/44_共通テスト運営と構造化設計制度の設計.md", "docs/04.提案資料/README.md"]
 x-plan: PLAN-009
