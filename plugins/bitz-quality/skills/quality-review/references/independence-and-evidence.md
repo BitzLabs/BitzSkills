@@ -21,6 +21,14 @@ leadingConclusionProvidedは、先行者の評価結論を検分の前提・根�
 Core結果の状態と終了コードは原本から転記し、非規範のreadyへ変換しない。
 成功を示すログでも、実assertが要求を検査しない場合は要件実証の不足を残す。
 
+Core 1.1の `init`・`new`・`edit`・`status` は単一ワークスペースの書込み操作である。検分のために保存を繰り返さない。
+`dryRun` が真なら終了0でも未保存。`writtenPaths` を実差分と照合し、状態の保存と人の承認を分けて確認する。
+`diff` は変更前後の全文を含む。許可された保管場所と共有範囲を守り、原本を安全に扱えなければ取得せず不足として残す。
+`index` では `scope` と所有者を照合する。失敗時の一覧のnullを正常な0件に数えない。
+`verify --command` だけなら実際に試験を起動し得る。`--dry-run` と併用すれば事前表示だけとなる。
+選択した割当てと実際の起動を `bindings` の `selected`・`execution` と `commands` で区別し、除外分の診断も保持する。
+正式な検証記録には補助指定のない `operation: verify` の結果を使う。
+
 評価形式の必須証拠はrequiredEvidenceIdで列挙し、取得済みはcollectedEvidenceの同じIDとhashで示す。
 未取得はmissingEvidenceIdへ残す。criticalFindingが1件でもあればnot_ready。
 Q2/Q3の品質計画はquality-planという必須証拠IDで、取得先/hashまたはmissingEvidenceIds/notRerunの不足を保持する。

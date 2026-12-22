@@ -1,0 +1,119 @@
+{
+  "operation": "verify",
+  "status": "passed",
+  "exitCode": 0,
+  "source": "stdout",
+  "sha256": "3037e26452243e77e4f3734d996f2c61f39bcc137927c7cc6078ea113799171f",
+  "subjectCommit": "ccaabd4f21bc64a285ded921290d01f6540d3d1b",
+  "role": "current_gate",
+  "roleReason": "bitz-sdd record verify が subjectCommit の作業ツリーで実行した結果",
+  "argv": [
+    "bitz",
+    "verify",
+    "TASK-033",
+    "--format",
+    "json"
+  ],
+  "cwd": ".",
+  "rawResult": {
+    "schemaVersion": "1.0",
+    "operation": "verify",
+    "status": "passed",
+    "scope": "selected",
+    "workspace": {
+      "id": "root",
+      "path": "."
+    },
+    "targetResults": [
+      {
+        "target": "TASK-033",
+        "status": "passed",
+        "contextDigest": "sha256:71ec561c1b261d9d5a54b1fc0bd737052ac12f4097be3d1a91f06e439f9ef751",
+        "statements": [
+          "REQ-012:AC-02",
+          "REQ-012:AC-03",
+          "REQ-012:AC-04",
+          "REQ-012:AC-05"
+        ],
+        "bindingRefs": [
+          "root::bitz-sdd",
+          "root::skills"
+        ],
+        "diagnostics": []
+      }
+    ],
+    "revision": {
+      "commit": "ccaabd4f21bc64a285ded921290d01f6540d3d1b",
+      "dirty": false
+    },
+    "commands": [
+      {
+        "bindingId": "root::bitz-sdd",
+        "workspaceId": "root",
+        "name": "bitz-sdd",
+        "status": "passed",
+        "termination": "exit",
+        "cwd": "tests/bitz-sdd",
+        "argv": [
+          "uv",
+          "run",
+          "--project",
+          "../../plugins/bitz-sdd",
+          "python",
+          "-m",
+          "unittest",
+          "test_skill_workflow.py"
+        ],
+        "tests": [
+          "tests/bitz-sdd/test_skill_workflow.py"
+        ],
+        "covers": [
+          "REQ-012:AC-04",
+          "REQ-012:AC-05"
+        ],
+        "exitCode": 0,
+        "timeoutSeconds": 300,
+        "stdoutExcerpt": "",
+        "stderrExcerpt": "..\n----------------------------------------------------------------------\nRan 2 tests in 4.558s\n\nOK\n",
+        "stdoutTruncated": false,
+        "stderrTruncated": false,
+        "durationMs": 4727
+      },
+      {
+        "bindingId": "root::skills",
+        "workspaceId": "root",
+        "name": "skills",
+        "status": "passed",
+        "termination": "exit",
+        "cwd": "tests/skills",
+        "argv": [
+          "uv",
+          "run",
+          "--project",
+          "../../plugins/bitz-core",
+          "python",
+          "-m",
+          "unittest",
+          "test_core_skill_commands.py"
+        ],
+        "tests": [
+          "tests/skills/test_core_skill_commands.py"
+        ],
+        "covers": [
+          "REQ-012:AC-02",
+          "REQ-012:AC-03"
+        ],
+        "exitCode": 0,
+        "timeoutSeconds": 300,
+        "stdoutExcerpt": "",
+        "stderrExcerpt": "...\n----------------------------------------------------------------------\nRan 3 tests in 3.256s\n\nOK\n",
+        "stdoutTruncated": false,
+        "stderrTruncated": false,
+        "durationMs": 3372
+      }
+    ],
+    "durationMs": 8295,
+    "diagnostics": []
+  },
+  "stderr": ""
+}

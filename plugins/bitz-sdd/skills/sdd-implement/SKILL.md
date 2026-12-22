@@ -1,19 +1,25 @@
 ---
 name: sdd-implement
-description: Bitzの承認済み仕様やopen TASKに沿って実装を開始・再開し、テストを作成・検証して失敗を修正する。x-planがある場合は着手・再開前にplan nextで確認する。単独の照会・記録はsdd-trackに渡す。計画だけ、完了判定だけ、出荷判断には使わない。
+description: Bitzの承認済み仕様やopen TASKに沿って実装を開始・再開し、テストを作成・検証して失敗を修正する。x-planがある場合は着手・再開前にplan nextで確認する。仕様文書からのドキュメント生成と鮮度確認だけの依頼も扱う。PLANの単独照会・記録はsdd-trackに渡す。計画だけ、完了判定だけ、出荷判断には使わない。
 metadata:
-  version: 0.1.4
-  updated: 2026-12-15
+  version: 0.1.5
+  updated: 2026-12-21
 ---
 
 # 仕様に沿った実装
 
 承認された意味と変更境界を保って実装し、実結果と不足証拠を次工程へ渡す。
-bitz-core 1.0.0の公開CLIを使う。Coreスキルが利用可能ならその操作手順に従い、
+bitz-core 1.1.0の公開CLIを使う。Coreスキルが利用可能ならその操作手順に従い、
 不在でも以下の公開操作で進める。Coreを使う操作でCoreのCLIがなければ、導入後の再開条件を示して停止する。
 独自の判定器、状態管理、Core内部API、1系のルールを追加しない。
 
 着手可否や前回の状況の照会、JOURNAL追記、検証記録だけなら `sdd-track` に渡す。未導入なら[単独の照会と記録](references/extension-cli.md#単独の照会と記録)に従い、指定された操作だけで終了する。実装を再開する依頼は以下の前提から確認する。
+
+## 生成文書を扱う場合
+
+生成や鮮度確認だけなら、対象と権限を確認し、[用語集と生成文書](references/extension-cli.md#用語集と生成文書)に従って結果と不足を返す。実装・試験を追加しない。
+単一はbitz-sdd 0.14、複合は0.15以降を確認する。鮮度確認は `bitz-sdd doc build --check` だけで終え、古くても再生成しない。
+生成は出力先と変更範囲を確かめ、許可された場合だけ `bitz-sdd doc build` を実行して鮮度を再検査する。TASKの一部なら以下の着手・書込み条件も守る。
 
 ## 起点・フロー・権限
 
@@ -31,7 +37,7 @@ bitz-core 1.0.0の公開CLIを使う。Coreスキルが利用可能ならその�
    不足している承認は待つ。承認済みREQ／TECHの意味変更を実装やテスト修正に紛れ込ませない。
 
 完全フロー、複合ワークスペース、再開、状態変更の条件は[実行の参照](references/execution.md)を読む。
-対象ワークスペースが拡張の文書（`.spec/plans/`、`.spec/journal/`、`.spec/notes/`、`.spec/extensions/bitz-sdd.yaml`）を使うか、TASKに `x-plan` があるか、利用者が求めた場合は、
+対象ワークスペースが拡張の文書（`.spec/plans/`、`.spec/journal/`、`.spec/notes/`、`.spec/glossary/`、`.spec/extensions/bitz-doc.yaml`、`.spec/extensions/bitz-sdd.yaml`）を使うか、TASKに `x-plan` があるか、利用者が求めた場合は、
 [拡張のCLI](references/extension-cli.md)の「使うかどうか」で必要な操作を確認する。どれでもなければ、この参照は不要である。
 
 ## 停止時の証拠照合
@@ -78,7 +84,8 @@ Coreの元status・終了コードと停止根拠に加え、何が未証明で�
 1. 実装後の `bitz check <ID> --format json` を実行する。TASK起点は必ずTASKを指定する。
 2. [安全と戻り先](references/safety-and-recovery.md)を読み、到達するテスト対応、登録コマンド、実行環境、
    実差分と副作用を確認する。
-   実行前argvの公開プレビューはない。必要な安全判断ができなければ実行しない。
+   必要に応じてCore 1.1の `verify --dry-run` で起動前に確認する。必要な安全判断ができなければ試験を起動しない。
+   `--command` だけなら絞り込み実行となる。補助操作の終了5は全件合格や正式な記録に使わない。
    TASK起点でverifyの記録を使える場合だけ、[拡張のCLI](references/extension-cli.md)の「verifyを記録する」に従う。
    REQ／TECH・規範文起点や記録を使わないTASKでは、元の起点IDで `bitz verify <ID> --format json` を実行する。
 3. 元結果、終了コード、対象ごとの診断・規範文・bindingRefs、実コマンドとテスト結果を照合する。

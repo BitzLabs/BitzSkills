@@ -283,6 +283,82 @@ class QualityContractTests(unittest.TestCase):
         self.assertFalse(data["certifiesQuality"])
         self.assertEqual("format-and-declared-consistency", data["scope"])
 
+    def test_core_11_operations_retain_original_result(self):
+        for operation in ("init", "new", "edit", "status", "index"):
+            with self.subTest(operation=operation):
+                value = complete_review()
+                item = core_observation(operation=operation)
+                del item["rawResult"]["revision"]
+                value["coreResults"].append(item)
+                self.assertEqual([], quality.validate("review", value))
+                item["rawResult"]["operation"] = "verify"
+                self.assert_invalid("review", value)
+
+    def test_auxiliary_success_is_supplemental_and_cannot_satisfy_a_current_gate(self):
+        for operation, status in (("verify-plan", "planned"), ("verify-selected", "selected_passed")):
+            with self.subTest(operation=operation):
+                review = complete_review()
+                plan = example("local-change-plan.json")
+                plan.update(subjectCommit=review["subjectCommit"], planningStatus="proposed")
+                item = core_observation(status, operation, "supplemental")
+                self.assertEqual(5, item["exitCode"])
+                del item["rawResult"]["revision"]
+                plan["coreResults"].append(item)
+                review["coreResults"].append(item)
+                self.assertEqual([], quality.validate("plan", plan))
+                self.assertEqual([], quality.validate("review", review))
+                item["role"] = "current_gate"
+                self.assert_invalid("plan", plan, "non-success")
+                plan["planningStatus"] = "needs_information"
+                self.assertEqual([], quality.validate("plan", plan))
+                self.assert_invalid("review", review, "expected unknown")
+                review["decision"] = "unknown"
+                self.assertEqual([], quality.validate("review", review))
+                review["coreResults"].append(core_observation("failed", "verify"))
+                self.assert_invalid("review", review, "expected not_ready")
+                review["decision"] = "not_ready"
+                self.assertEqual([], quality.validate("review", review))
+
+    def test_auxiliary_observations_reject_contradictions_in_schema_and_checker(self):
+        schema = json.loads((PACKAGE / "schemas/core-observation.schema.json").read_text())
+        validator = Draft202012Validator(schema)
+        for operation, status, code, role in (
+            ("verify-plan", "selected_passed", 5, "current_gate"),
+            ("verify-selected", "planned", 5, "current_gate"),
+            ("verify-plan", "passed_with_warnings", 0, "current_gate"),
+            ("verify-selected", "passed", 0, "current_gate"),
+            ("verify-selected", "selected_passed", 0, "current_gate"),
+            ("verify", "planned", 5, "current_gate"),
+            ("check", "passed", 5, "current_gate"),
+            ("index", "passed", 0, "supplemental"),
+            ("verify-plan", "blocked", 2, "supplemental"),
+        ):
+            item = core_observation(status, operation, role)
+            item["exitCode"] = code
+            with self.subTest(operation=operation, status=status, code=code, role=role):
+                self.assertFalse(validator.is_valid(item))
+                self.assertTrue(quality.validate_core_results({"coreResults": [item], "subjectCommit": item["subjectCommit"]}))
+        for field, replacement in (("operation", "verify"), ("status", "passed")):
+            item = core_observation("selected_passed", "verify-selected", "supplemental")
+            item["rawResult"][field] = replacement
+            with self.subTest(raw_field=field):
+                self.assertFalse(validator.is_valid(item))
+                self.assertTrue(quality.validate_core_results({"coreResults": [item]}))
+
+    def test_auxiliary_errors_remain_visible_as_current_gates(self):
+        for operation in ("verify-plan", "verify-selected"):
+            for status in ("blocked", "failed", "error", None):
+                with self.subTest(operation=operation, status=status):
+                    value = complete_review()
+                    item = core_observation(status, operation)
+                    if status is None:
+                        item.update(rawResult=None, stderr="bitz: verify: invalid argument")
+                    value["coreResults"].append(item)
+                    expected = "not_ready" if status == "failed" else "unknown"
+                    self.assert_invalid("review", value, f"expected {expected}")
+                    value["decision"] = expected
+                    self.assertEqual([], quality.validate("review", value))
+
     def test_current_core_failure_overrides_missing_evidence(self):
         value = example("missing-evidence-review.json")
         value["subjectCommit"] = "a" * 40

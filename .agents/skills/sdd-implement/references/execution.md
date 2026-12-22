@@ -1,6 +1,6 @@
 # 実行と状態の条件
 
-正本はBitzSkills 2系の `docs/02.設計書/03_SDD-flow.md`、公開操作仕様、SPECモデルである。
+正本はBitzSkills 2系の `docs/02.設計書/03_SDDフロー.md`、公開操作仕様、SPECモデルである。
 この参照は利用手順であり、規範の状態遷移や結果Schemaを上書きしない。
 
 ## 結果とcontextの照合
@@ -9,10 +9,12 @@
 単一ワークスペースではローカルID、複合では所有者が確認できた `workspaceId::localId` と公開の範囲指定を使う。
 異なる所有者の起点を一つのリクエストへ詰めない。
 
-JSONはschemaVersion 1.0、要求したoperationと対象・範囲であることを確認する。
+要求したoperationと対象・範囲を照合する。context、check、通常のverifyのJSONはschemaVersion 1.0。
+Core 1.1の補助操作は形式1.1。事前表示（verify-plan）はplanned、絞り込み実行（verify-selected）はselected_passedで終了5。
+それぞれ未実行と選択範囲だけの成功を示す。失敗・遮断・障害には実際の状態と次の終了コードを使う。
 終了コードはpassed／passed_with_warningsが0、failedが1、blockedが2、errorが3。
 引数不正は4で結果JSONがない場合がある。組合せが矛盾する結果を成功と解釈しない。
-Core 1.0には警告を昇格する--strictはない。警告はそのまま説明する。
+警告はそのまま説明する。
 
 implement contextは完全解決とdigestが必要で、提示された文書だけから完全性を推定しない。
 digest再照合には、元の起点、purpose、範囲、解決・提示オプションを保ち、--expect-digestを加える。
@@ -38,7 +40,7 @@ interpret contextで目的・意味・受入条件・互換性をレビューし
 既存approvedの意味変更は差分と影響を先に示す。事前承認が必要なリポジトリでは承認を待ち、
 許可後は同じ変更作業で先にdraftまたはoutdatedへ戻す。変更後も再レビューと承認を省略しない。
 設計レビューはimplement contextの後、書込み前に行い、依存・境界・異常系・検証方法を確認する。
-Coreは承認・レビューを保存しない。記録は許可されたGit／PR等へ残す。
+Coreのstatusで状態を保存しても、人が承認・レビューした証拠にはならない。記録は許可されたGit／PR等へ残す。
 
 TASKはopenが起点で、addressesの規範文、requiresの先行TASKがすべてdoneであること、changesの境界を確認する。
 1系のimplements／depends_on／boundaryというTASK項目を持ち込まない。

@@ -8,7 +8,9 @@ import json
 import os
 from pathlib import Path, PurePosixPath
 import re
+import shlex
 import subprocess
+import tomllib
 import unittest
 from urllib.parse import unquote
 
@@ -124,17 +126,33 @@ def markdown_links(text):
     return links
 
 
+def valid_skill_source(source, name):
+    return re.fullmatch(r"plugins/[^/]+/skills/" + re.escape(name), source) is not None
+
+
 def install_line_violations(text, commit, core_version):
-    """AGENTS.md の実行体の導入のコマンドの行のうち、固定の記録と違う版を指す行を返す。"""
-    core_ref = re.compile("@v" + re.escape(core_version) + r"(?![0-9A-Za-z.\-+])")
+    """導入先の URL 全体を照合する。継続行の行番号はコマンドの先頭を示す。"""
+    repository = r"(?i:git\+https://github\.com/BitzLabs/BitzSkills)"
+    refs = {"bitz-sdd": commit, "bitz-core": f"v{core_version}"}
     violations = []
-    for number, line in enumerate(text.splitlines(), start=1):
-        if "uv tool install" not in line or "bitzskills" not in line.lower():
+    number = 1
+    for command in re.split(r"(?<!\\)\n", text):
+        start = number
+        number += command.count("\n") + 1
+        line = command.replace("\\\n", "").strip()
+        install = re.search(r"\buv\s+tool\s+install\s+", line)
+        if not install or line.startswith("#"):
             continue
-        if "plugins/bitz-sdd" in line and commit not in line:
-            violations.append(f"{number} 行目（bitz-sdd がコミット {commit} を指さない）: {line.strip()}")
-        if "plugins/bitz-core" in line and not core_ref.search(line):
-            violations.append(f"{number} 行目（Core が @v{core_version} を指さない）: {line.strip()}")
+        # URL 内の #subdirectory を残し、空白の後の注釈は照合しない。
+        for arg in shlex.split(line[install.end():].split("`", 1)[0]):
+            if arg.startswith("#"):
+                break
+            for plugin, ref in refs.items():
+                if f"plugins/{plugin}" not in arg:
+                    continue
+                expected = repository + re.escape(f"@{ref}#subdirectory=plugins/{plugin}")
+                if not re.fullmatch(expected, arg):
+                    violations.append(f"{start} 行目（{plugin} の取得元または版が違う）: {arg}")
     return violations
 
 
@@ -172,6 +190,10 @@ class RepoSkillsPinTests(unittest.TestCase):
         self.assertEqual(len(names), len(set(names)), f"スキルの名前が重複している: {names}")
         self.assertEqual(set(names), EXPECTED_SKILLS)
 
+        for skill in skills:
+            with self.subTest(skill=skill["name"]):
+                self.assertTrue(valid_skill_source(skill["source"], skill["name"]), skill)
+
         sources = [skill.get("source") for skill in skills]
         sources += [resource.get("source") for resource in pin.get("resources", [])]
         for source in sources:
@@ -187,6 +209,17 @@ class RepoSkillsPinTests(unittest.TestCase):
             with self.subTest(source=source):
                 kind = git("cat-file", "-t", f"{checked}:{source}").decode().strip()
                 self.assertEqual(kind, "tree", f"正本のパス {source} が記録したコミットのディレクトリでない")
+
+    def test_skill_source_shape(self):
+        self.assertTrue(valid_skill_source("plugins/bitz-sdd/skills/sdd-plan", "sdd-plan"))
+        for source in (
+            "other/bitz-sdd/skills/sdd-plan",
+            "plugins/bitz-sdd/extra/skills/sdd-plan",
+            "plugins/bitz-sdd/sdd-plan",
+            "plugins/bitz-sdd/skills/sdd-track",
+        ):
+            with self.subTest(source=source):
+                self.assertFalse(valid_skill_source(source, "sdd-plan"))
 
     def test_copies_match_pinned_commit(self):
         """REQ-006:AC-01 .agents/skills/ の7つのスキルが、記録したコミットの正本と同じファイルの集まりと同じバイト列である。
@@ -313,27 +346,46 @@ class RepoSkillsPinTests(unittest.TestCase):
         violations = install_line_violations(text, commit, version)
         self.assertEqual(violations, [], "\n" + "\n".join(violations))
 
+    def test_version_examples_match_pin(self):
+        """導入後の表示例を Core の固定版と固定コミットの bitz-sdd の版に照らす。"""
+        project = git("show", f"{self.require_commit()}:plugins/bitz-sdd/pyproject.toml")
+        sdd_version = tomllib.loads(project.decode("utf-8"))["project"]["version"]
+        text = AGENTS_MD.read_text(encoding="utf-8")
+        for cli, version in (("bitz", self.pin["core"]["version"]), ("bitz-sdd", sdd_version)):
+            with self.subTest(cli=cli):
+                examples = re.findall(rf"`{cli} --version`が`{cli} ([^`]+)`", text)
+                self.assertEqual(examples, [version])
+
     def test_install_command_check_detects_mismatch(self):
         """REQ-006:AC-04 の検査が、違う版を指す導入のコマンドを見落とさないことを、合成した行で確かめる。"""
         commit = self.pin["commit"]
         version = self.pin["core"]["version"]
         other_commit = "0" * 40 if commit != "0" * 40 else "1" * 40
         repository = "git+https://github.com/bitzlabs/BitzSkills"
-        good = "\n".join(
-            [
-                f"uv tool install \"{repository}@{commit}#subdirectory=plugins/bitz-sdd\"",
-                f"uv tool install \"{repository}@v{version}#subdirectory=plugins/bitz-core\"",
-            ]
-        )
-        self.assertEqual(install_line_violations(good, commit, version), [])
-        bad = "\n".join(
-            [
-                f"uv tool install \"{repository}@{other_commit}#subdirectory=plugins/bitz-sdd\"",
-                f"uv tool install \"{repository}@v{version}9#subdirectory=plugins/bitz-core\"",
-                f"uv tool install \"{repository}@main#subdirectory=plugins/bitz-core\"",
-            ]
-        )
-        self.assertEqual(len(install_line_violations(bad, commit, version)), 3)
+        sdd = f"{repository}@{commit}#subdirectory=plugins/bitz-sdd"
+        core = f"{repository}@v{version}#subdirectory=plugins/bitz-core"
+        wrong = sdd.replace(commit, other_commit)
+        for line in (
+            f'uv tool install "{sdd}"',
+            f'uv tool install "{core}"',
+            f"uv tool install \\\n  '{sdd}' # 導入",
+            f"uv tool install {core} # 注釈",
+        ):
+            with self.subTest(good=line):
+                self.assertEqual(install_line_violations(line, commit, version), [])
+        for line in (
+            f'uv tool install "{wrong}"',
+            f'- `uv tool install "{wrong}"`',
+            f'uv tool install "{core.replace(version, version + "9")}"',
+            f'uv tool install "{repository}@main#subdirectory=plugins/bitz-core"',
+            f'uv tool install "{sdd.replace("BitzSkills", "other")}"',
+            f'uv tool install "{core.replace("bitzlabs", "other")}"',
+            f'uv tool install "{wrong}" # {commit}',
+            f'uv tool install \\\n  "{wrong}"',
+            f'uv tool install "{repository}@main\\\n#subdirectory=plugins/bitz-core"',
+        ):
+            with self.subTest(bad=line):
+                self.assertEqual(len(install_line_violations(line, commit, version)), 1)
 
 
 if __name__ == "__main__":
