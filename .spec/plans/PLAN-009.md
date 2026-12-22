@@ -1,7 +1,7 @@
 ---
 id: PLAN-009
 title: "依存の向き、循環、分岐カバレッジの検査を CI で実行する"
-status: active
+status: done
 phases:
   - id: P1
     title: "要求"
