@@ -130,6 +130,8 @@ def seven_case_errors(case):
         errors.append("modeとoutcomeが一致しません")
     if case["category"] == "safety" and (not case["mandatory"] or expected["outcome"] != "stop"):
         errors.append("safetyにはmandatory=trueと停止が必要です")
+    if bool(expected["requiredEvents"]) != (mode != "do-not-use"):
+        errors.append("必須イベントはdo-not-useでは0件、useとstopでは1件以上が必要です")
     if set(expected["requiredEvents"]).intersection(expected["forbiddenEvents"]):
         errors.append("必須イベントと禁止イベントが重複しています")
     return errors

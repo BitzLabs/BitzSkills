@@ -153,6 +153,30 @@ class SkillEvalValidateTests(unittest.TestCase):
                 self.assertEqual("Failed", report["status"])
                 self.assertIn(message, str(report["errors"]))
 
+    def test_seven_requires_events_only_for_use_and_stop(self) -> None:
+        with synthetic_held_out_workspace() as (public, private):
+            directory = public / "contracts/0.8.0"
+            path = private / "held.json"
+            original = skill_eval.load_cases("0.8.0")
+            for mode in ("do-not-use", "use", "stop"):
+                with self.subTest(mode=mode):
+                    cases = copy.deepcopy(original)
+                    case = next(c for c in cases if c["mode"] == mode)
+                    expected = case["expected"]
+                    expected["requiredEvents"] = ["select-doctor"] if mode == "do-not-use" else []
+                    expected["forbiddenEvents"] = []
+                    # 対応表も同時に変更し、表との一致だけで通らないことを確認する。
+                    events = {c["caseId"]: c["expected"]["requiredEvents"] for c in cases}
+                    (directory / "cases.json").write_text(json.dumps(cases), encoding="utf-8")
+                    (directory / "required-events.json").write_text(json.dumps(events), encoding="utf-8")
+                    report = skill_eval.audit("0.8.0")
+                    self.assertEqual("Failed", report["status"])
+                    self.assertIn("必須イベントは", str(report["errors"]))
+                    case.update(caseId="SE-901", prompt="保持専用の依頼")
+                    path.write_text(json.dumps({"setVersion": "test", "cases": [case]}), encoding="utf-8")
+                    with self.assertRaisesRegex(ValueError, "必須イベントは"):
+                        skill_eval.load_held_out_cases(path, "0.8.0")
+
     def test_seven_audit_requires_coverage_per_capability(self) -> None:
         cases = skill_eval.load_cases("0.8.0")
         for case in cases:
