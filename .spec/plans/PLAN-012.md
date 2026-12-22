@@ -19,7 +19,7 @@ phases:
       - spec: {id: TECH-001, status: approved}
       - check: clean
       - lint: clean
-      - manual: 利用者が禁止語（forbid）と文脈依存注意（notes）の振り分け方針および bitz-doc.yaml への独立章 glossary-conventions 追加を決定し、REQ-016 と TECH-001 を承認して approved とした
+      - manual: 利用者が禁止語（forbid）と文脈依存注意（notes）の振り分け方針・TECH-001 既知警告の許容・bitz-doc.yaml への独立章 glossary-conventions 追加を決定し、REQ-016 と TECH-001 を承認して approved とした
       - manual: 独立の検分で REQ-016・TECH-001・PLAN-012・TASK-046 に重大な指摘が残っていないことを確かめた
   - id: P2
     title: "用語集の正本移管と検証"
@@ -38,11 +38,13 @@ phases:
 ## 目的
 
 [提案43](../../docs/04.提案資料/43_仕様文書からのドキュメント生成と用語集の設計.md) 第4段の 2 番目の実行計画（`MS-001` 構成 2）として、
-手書きの [docs/用語集.md](../../docs/用語集.md) の正本を `.spec/glossary/01-product.yaml`〜`10-flow.yaml`（全 206 語）、[TECH-001](../technical/TECH-001.md)（補助小表・多義語・訳語決定・改訂履歴・識別子改名表）、および [表記規則](../../docs/表記規則.md) §11（用語集の使い方）へ完全移管し、`bitz-sdd doc build` による `docs/glossary.md` 自動生成と `bitz-sdd lint` による用語集検査を CI で常時稼働させる。
+手書きの [docs/用語集.md](../../docs/用語集.md) の正本を `.spec/glossary/01-product.yaml`〜`10-flow.yaml`（全 206 語）、`TECH-001`（補助小表・多義語・訳語決定・改訂履歴・識別子改名表）、および [表記規則](../../docs/表記規則.md) §11（用語集の使い方）へ完全移管し、`bitz-sdd doc build` による `docs/glossary.md` 自動生成と `bitz-sdd lint` による用語集検査を CI で常時稼働させる。
 
 ## 非目標
 
-- 既存の承認済み `REQ`（`REQ-001` の `規範行`・`REQ-003` の `明示report` 等）の文言修正（`MS-002` で扱う）
+- 既存の承認済み `REQ`（`REQ-001` の `規範行`・`REQ-003` の `明示report` 等）の文言修正（`MS-002` で扱う）および完了済み `TASK-001`（`明示report`）の書き換え
+- `bitz-sdd lint` における文書単位の禁止語検査除外機構の追加（将来の別計画で検討する）
+- 特殊表記 11 語の `ja` 正規化（1 対 1 移管を優先し、将来の別計画で検討する）
 - `docs/02.設計書/`・`docs/03.詳細設計/`・`docs/02.設計書/10_決定記録/`（ADR）の `.spec/` 正本移管と、未移管定義元の `definedBy` 昇格（`MS-001` 構成 3〜4）
 - 旧 `docs/用語集.md` の物理削除・契約 JSON Schema の `schemas/core/` 移設・Core 適合監査切替・Gate A 再認定（`MS-001` 構成 5）
 - `bitz-core` および `bitz-sdd` の機能追加
@@ -51,12 +53,13 @@ phases:
 
 | # | 論点 | 決定 | 理由 |
 |---|---|---|---|
-| 1 | 禁止語（`forbid`）と文脈依存注意（`notes`）の振り分け | 案 A: 部分文字列一致で誤爆しない明確な禁止語・旧称のみ `forbid` へ入れ、文脈依存・短語誤爆する 9 語（`句`、`IR`、`無視`、`ignore`、`ゲート`、`陳腐化`、`部分検証`、`コア`、`連合`）は `notes` に保持する。承認済み `REQ-001`・`REQ-003` の修正は `MS-002` へ送る | `12_glossary.md` §2.1・§6.3 の仕様に適合させ、誤爆警告を避けつつ真の禁止語混入を可視化するため |
+| 1 | 禁止語（`forbid`）と文脈依存注意（`notes`）の振り分け | 案 A・案 2A: 部分文字列一致で正当表記（`表記規則.md` §4.2・§6）・他用語 `en`/`ja`・一般語へ誤爆しない明確な禁止語 85 語のみ `forbid` へ入れ、文脈依存・誤爆する 12 語（`句`、`IR`、`無視`、`ignore`、`ゲート`、`陳腐化`、`部分検証`、`コア`、`連合`、`取り止め`、`バインディング`、`Digest`）は `notes` に保持する。誤爆のない `統合検証` は `forbid` 維持。承認済み `REQ-001`・`REQ-003` の修正は `MS-002` へ送る | `12_glossary.md` §2.1・§6.3 の仕様に適合させ、誤爆警告を避けつつ真の禁止語混入を可視化するため |
 | 2 | `TECH-001` の `bitz-doc.yaml` 上の配置先 | 独立章 `glossary-conventions`（用語と表記の運用・経緯）を新設して `TECH-001` を収録する（`REQ-016` は `sdd-extension` 章） | 用語集の運用・多義語・訳語決定の経緯を独立した入口から辿れるようにするため |
+| 3 | `TECH-001` 自身および完了済み `TASK-001` の `GLOSSARY-FORBID-TERM` 警告の扱い | 案 1A: `TECH-001` は `.spec/technical/` に維持し、訳語決定・多義語見出しの歴史記録として発生する `TECH-001` の警告（約 15 行）および完了済み `TASK-001`（1 行）・既存承認済み `REQ-001`（2 行）・`REQ-003`（1 行）を既知の許容警告（`warning`、終了コード 0、`lint: clean` 通過）として明記する | `MS-001` の `.spec/` 正本化方針と独立章収録を維持しつつ、歴史記録の原文を歪めないため |
 
 ## 進め方
 
-- **P1（要件と計画）**: 草案（`REQ-016`、`TECH-001`、`PLAN-012`、`TASK-046`）を独立 `reviewer` が検分し、利用者の承認により `REQ-016` と `TECH-001` を `approved`、`PLAN-012` を `active` にする。P1 PR でも `ADR-109` に従い独立コミットで `bitz-sdd doc build` を実行し、軽量経路（`spec-check`）の通過を確認してから `main` へ統合する。
-- **P2（用語集の正本移管と検証）**: `TASK-046`（Q2）で 10 ドメインファイル（`.spec/glossary/01-product.yaml`〜`10-flow.yaml`）、`docs/表記規則.md` §11、`.spec/extensions/bitz-doc.yaml`、`AGENTS.md`、移行案内化した旧 `docs/用語集.md`、および新規試験 `tests/tools/test_self_glossary_spec.py` と `REQ-016` の `tests` 登録を実装する。`record verify`・独立品質レビュー・利用者承認を経て `done` とし、独立コミットで `bitz-sdd doc build` を実行して `docs/glossary.md` 等を生成する。
+- **P1（要件と計画）**: 草案（`REQ-016`、`TECH-001`、`PLAN-012`、`TASK-046`）を独立 `reviewer` が検分し、利用者の承認により `REQ-016` と `TECH-001` を `approved`、`PLAN-012` を `active` にする。P1 PR でも `ADR-109` に従い独立コミットで `bitz-sdd doc build` を実行し、軽量経路（`spec-check`）の通過を確認してから `main` へ統合する。なお、P1 時点では `.spec/extensions/bitz-doc.yaml` が未更新のため、P1 PR の `doc build` では一時的に `docs/book/unclassified.md` が生成され `bitz-sdd lint` に `DOC-CONFIG-UNCLASSIFIED`（`info`: `REQ-016, TECH-001`）が 1 件出るが、P2（`TASK-046`）で `bitz-doc.yaml` を更新した後の `doc build` で解消・自動削除される。
+- **P2（用語集の正本移管と検証）**: `TASK-046`（Q2）で 10 ドメインファイル（`.spec/glossary/01-product.yaml`〜`10-flow.yaml`）、`docs/表記規則.md`（冒頭・§2 の 3・5・6、§3.3 の参照切替および §11 追加）、`.spec/extensions/bitz-doc.yaml`、`AGENTS.md`、移行案内化した旧 `docs/用語集.md`、および新規試験 `tests/tools/test_self_glossary_spec.py` と `REQ-016` の `tests` 登録を実装する。`record verify`・独立品質レビュー・利用者承認を経て `done` とし、独立コミットで `bitz-sdd doc build` を実行して `docs/glossary.md` 等を生成する。
 - **`plan pass`・`PLAN-012` 完了後の鮮度維持**: `TASK-046` `done`・`plan pass PLAN-012 P2`・`PLAN-012` `done` の後に最終の独立コミットで `bitz-sdd doc build` を再実行し、全 CI チェック通過後にマージコミットで統合する。
 - **提案資料の進捗更新**: `PLAN-012` 完了後の別 PR で提案43 と一覧の進捗欄を更新する（提案40 発見13）。

@@ -32,8 +32,8 @@ x-risk: Q2
 
 承認済み `REQ-016`（AC-01〜AC-05）および `TECH-001` に基づき、旧 `docs/用語集.md` の正本を `.spec/glossary/` へ移管し、関連文書の参照切替と検証試験の実装・登録を行う。
 
-- `.spec/glossary/01-product.yaml`〜`10-flow.yaml`（`order: "1"`〜`"10"`）を作成し、移管対象 206 語すべてを重複のない `id`・`ja` で収録する。一意な禁止語を `forbid`、文脈依存の除外語群（9 語）・未移管定義元・備考を `notes` へ保持する。
-- `docs/表記規則.md` 末尾へ `## 11. 用語集の使い方`（旧 §1）を追加し、冒頭の用語集参照先を `.spec/glossary/*.yaml`（閲覧用 `docs/glossary.md`）・`TECH-001` へ更新する。
+- `.spec/glossary/01-product.yaml`〜`10-flow.yaml`（`order: "1"`〜`"10"`）を作成し、移管対象 206 語すべてを旧「日本語名」列と完全一致する `ja` および一意な `id` で収録する。一意な禁止語（85 語）を `forbid`、文脈依存の除外語群（12 語）・未移管定義元・備考を `notes` へ保持する。
+- `docs/表記規則.md` 末尾へ `## 11. 用語集の使い方`（旧 §1）を追加し、冒頭（L6）および現行規則本文内（§2 の 3・5・6、§3.3）の旧用語集列・節参照を `.spec/glossary/*.yaml`（閲覧用 `docs/glossary.md`）・`TECH-001` へ更新する（§10 決定記録は保持）。
 - `.spec/extensions/bitz-doc.yaml` の `sdd-extension` 章に `REQ-016` を、独立章 `glossary-conventions` に `TECH-001` を収録する。
 - `AGENTS.md` の用語集参照先を切り替え、旧 `docs/用語集.md` を物理削除せず正本移管先への移行案内文書へ置換する。
 - `tests/tools/test_self_glossary_spec.py` を実装して `REQ-016` の `tests`（`tools-arch`）へ登録する。
