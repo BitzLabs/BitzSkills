@@ -1,7 +1,7 @@
 ---
 id: "TASK-043"
 title: "用語集と設計書を、試験の層と構造の規範に合わせる"
-status: "open"
+status: "done"
 relations: {}
 changes: ["docs/用語集.md", "docs/02.設計書/02_品質属性と安全境界.md"]
 x-plan: PLAN-010

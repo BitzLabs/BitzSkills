@@ -1,7 +1,7 @@
 ---
 id: "TASK-042"
 title: "試験の層と構造の規範の正本を作り、4つのスキルから使う"
-status: "open"
+status: "done"
 relations: {"addresses": ["REQ-014:AC-01", "REQ-014:AC-02", "REQ-014:AC-03", "REQ-014:AC-04", "REQ-014:AC-05", "REQ-014:AC-06", "REQ-014:AC-07", "REQ-014:AC-08", "REQ-014:AC-09", "REQ-014:AC-10", "REQ-014:AC-11", "REQ-014:AC-12", "REQ-014:AC-13", "REQ-014:AC-14", "REQ-014:AC-15", "REQ-014:AC-16", "REQ-014:AC-17"]}
 changes: ["plugins/bitz-quality/skills/", "plugins/bitz-quality/README.md", "plugins/bitz-quality/plugin.json", "plugins/bitz-sdd/skills/sdd-plan/", "plugins/bitz-sdd/skills/sdd-implement/", "tests/skills/test_structure_rules.py", ".spec/bitz.yaml", ".spec/requirements/REQ-014.md", ".spec/extensions/bitz-sdd/TASK-042/", ".spec/extensions/bitz-quality/TASK-042/"]
 x-plan: PLAN-010
