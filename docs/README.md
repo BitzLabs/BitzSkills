@@ -8,19 +8,19 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 
 | 種別 | 状態 | 件数 |
 |---|---|---|
-| REQ | `approved` | 14 |
-| TASK | `done` | 41 |
+| REQ | `approved` | 15 |
+| TASK | `done` | 44 |
 | TASK | `open` | 1 |
 | MS | `active` | 1 |
 | MS | `planned` | 1 |
 | PLAN | `active` | 1 |
-| PLAN | `done` | 9 |
+| PLAN | `done` | 10 |
 
 ## 章立て目次
 
 - [Bitz Core 基盤](book/core.md)（3 件）
 - [SDD 拡張とドキュメント生成](book/sdd-extension.md)（6 件）
-- [スキル統合と運用](book/skills.md)（2 件）
+- [スキル統合と運用](book/skills.md)（3 件）
 - [テスト隔離と品質検査 CI](book/quality-ci.md)（3 件）
 
 ## ビュー一覧
@@ -52,6 +52,7 @@ graph LR
   PLAN_007["PLAN-007#58; 複合ワークスペースの doc build / --check 対応（提案43 第3段）"]
   PLAN_008["PLAN-008#58; Core 1.1 と SDD 0.15 の操作を7スキルに反映する"]
   PLAN_009["PLAN-009#58; 依存の向き、循環、分岐カバレッジの検査を CI で実行する"]
+  PLAN_010["PLAN-010#58; 試験の層と構造の規範をスキルに統合する（提案44 Step 3）"]
   PLAN_011["PLAN-011#58; リポジトリ自身の doc build 生成土台と CI 鮮度検査（提案43 第4段・第1計画）"]
   REQ_003["REQ-003#58; 明示reportの保存先をsymlinkへ逸らさない"]
   REQ_004["REQ-004#58; 仕様文書と拡張の文書のつながりを調べる"]
@@ -64,6 +65,7 @@ graph LR
   REQ_011["REQ-011#58; 複合ワークスペースの仕様文書から GFM ドキュメントを安全に生成し横断リンクを解決する"]
   REQ_012["REQ-012#58; 7スキルで Core 1.1 と bitz-sdd 0.15 の操作と結果を使い分ける"]
   REQ_013["REQ-013#58; 依存の向き、循環、分岐カバレッジの検査を CI で実行する"]
+  REQ_014["REQ-014#58; SDD と品質管理のスキルが、試験の層と構造の同じ基準で計画、実装、検分をする"]
   REQ_015["REQ-015#58; リポジトリ自身の仕様文書からドキュメントを安全生成し鮮度と整合を CI で常時検査する"]
   TASK_001["TASK-001#58; 明示reportの保存をdirectory fd基準の操作へ改める"]
   TASK_002["TASK-002#58; linksとgraphの規範とスキーマを書く"]
@@ -106,6 +108,9 @@ graph LR
   TASK_039["TASK-039#58; 書込みの操作の --help が UTF-8 のバイト列を書くことの試験を加える"]
   TASK_040["TASK-040#58; 2つの検査を CI の手順に加える"]
   TASK_041["TASK-041#58; 統合の後の CI を確かめ、結果を提案44 に書く"]
+  TASK_042["TASK-042#58; 試験の層と構造の規範の正本を作り、4つのスキルから使う"]
+  TASK_043["TASK-043#58; 用語集と設計書を、試験の層と構造の規範に合わせる"]
+  TASK_044["TASK-044#58; 固定したスキルの複製を更新し、Step 3 の結果を書く"]
   TASK_045["TASK-045#58; 章立てマニフェストの作成と ADR-109・CI 自己適用 3 検査の配線・試験"]
   MS_001 -->|related| REQ_009
   MS_001 -->|related| REQ_010
@@ -127,6 +132,7 @@ graph LR
   PLAN_008 -->|exit| REQ_012
   PLAN_009 -->|exit| REQ_008
   PLAN_009 -->|exit| REQ_013
+  PLAN_010 -->|exit| REQ_014
   PLAN_011 -->|serves| MS_001
   PLAN_011 -->|related| REQ_009
   PLAN_011 -->|related| REQ_010
@@ -235,6 +241,13 @@ graph LR
   TASK_041 -->|requires| TASK_038
   TASK_041 -->|requires| TASK_039
   TASK_041 -->|requires| TASK_040
+  TASK_042 -->|x-plan| PLAN_010
+  TASK_042 -->|addresses| REQ_014
+  TASK_043 -->|x-plan| PLAN_010
+  TASK_044 -->|x-plan| PLAN_010
+  TASK_044 -->|addresses| REQ_006
+  TASK_044 -->|requires| TASK_042
+  TASK_044 -->|requires| TASK_043
   TASK_045 -->|x-plan| PLAN_011
   TASK_045 -->|addresses| REQ_015
 ```

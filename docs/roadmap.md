@@ -43,6 +43,10 @@ graph LR
   PLAN_009_P1["PLAN-009/P1#58; 要求"]
   PLAN_009_P2["PLAN-009/P2#58; 道具と CI"]
   PLAN_009_P3["PLAN-009/P3#58; 記録"]
+  PLAN_010["PLAN-010#58; 試験の層と構造の規範をスキルに統合する（提案44 Step 3）"]
+  PLAN_010_P1["PLAN-010/P1#58; 決定と要求"]
+  PLAN_010_P2["PLAN-010/P2#58; スキルの正本と試験"]
+  PLAN_010_P3["PLAN-010/P3#58; 固定した複製の更新と記録"]
   PLAN_011["PLAN-011#58; リポジトリ自身の doc build 生成土台と CI 鮮度検査（提案43 第4段・第1計画）"]
   PLAN_011_P1["PLAN-011/P1#58; 要件と計画"]
   PLAN_011_P2["PLAN-011/P2#58; 生成土台と CI 鮮度検査"]
@@ -86,6 +90,9 @@ graph LR
   TASK_039["TASK-039#58; 書込みの操作の --help が UTF-8 のバイト列を書くことの試験を加える"]
   TASK_040["TASK-040#58; 2つの検査を CI の手順に加える"]
   TASK_041["TASK-041#58; 統合の後の CI を確かめ、結果を提案44 に書く"]
+  TASK_042["TASK-042#58; 試験の層と構造の規範の正本を作り、4つのスキルから使う"]
+  TASK_043["TASK-043#58; 用語集と設計書を、試験の層と構造の規範に合わせる"]
+  TASK_044["TASK-044#58; 固定したスキルの複製を更新し、Step 3 の結果を書く"]
   TASK_045["TASK-045#58; 章立てマニフェストの作成と ADR-109・CI 自己適用 3 検査の配線・試験"]
   MS_001 -->|serves| PLAN_011
   PLAN_001 -->|phase| PLAN_001_P1
@@ -154,6 +161,12 @@ graph LR
   PLAN_009_P2 -->|task| TASK_039
   PLAN_009_P2 -->|task| TASK_040
   PLAN_009_P3 -->|task| TASK_041
+  PLAN_010 -->|phase| PLAN_010_P1
+  PLAN_010 -->|phase| PLAN_010_P2
+  PLAN_010 -->|phase| PLAN_010_P3
+  PLAN_010_P2 -->|task| TASK_042
+  PLAN_010_P2 -->|task| TASK_043
+  PLAN_010_P3 -->|task| TASK_044
   PLAN_011 -->|phase| PLAN_011_P1
   PLAN_011 -->|phase| PLAN_011_P2
   PLAN_011_P2 -->|task| TASK_045
@@ -238,6 +251,14 @@ graph LR
 | `P1` | 要求 | ✅ 通過済 | - |
 | `P2` | 道具と CI | ✅ 通過済 | [TASK-038](archive/TASK-038.md) (`done`), [TASK-039](archive/TASK-039.md) (`done`), [TASK-040](archive/TASK-040.md) (`done`) |
 | `P3` | 記録 | ✅ 通過済 | [TASK-041](archive/TASK-041.md) (`done`) |
+
+### [PLAN-010](archive/PLAN-010.md): 試験の層と構造の規範をスキルに統合する（提案44 Step 3） (`done`)
+
+| 段階 | タイトル | 通過 | 担当 TASK |
+|---|---|---|---|
+| `P1` | 決定と要求 | ✅ 通過済 | - |
+| `P2` | スキルの正本と試験 | ✅ 通過済 | [TASK-042](archive/TASK-042.md) (`done`), [TASK-043](archive/TASK-043.md) (`done`) |
+| `P3` | 固定した複製の更新と記録 | ✅ 通過済 | [TASK-044](archive/TASK-044.md) (`done`) |
 
 ### [PLAN-011](specs/PLAN-011.md): リポジトリ自身の doc build 生成土台と CI 鮮度検査（提案43 第4段・第1計画） (`active`)
 
