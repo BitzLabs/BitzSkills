@@ -1,0 +1,560 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "quality-review",
+  "advisory": true,
+  "decision": "ready",
+  "subjectCommit": "1f18e082bae97333a54143b41acf01e18b2f2b54",
+  "riskBand": "Q1",
+  "riskAssessment": {
+    "minimumBand": "Q1",
+    "rationale": "道具の実行と結果の記録だけで、6797347e..HEAD の差分にコード、試験、設定の変更はない。記録の誤りは後の判断の材料を誤らせるが、再実行で直せる。計画の Q1 と TASK-031 の x-risk Q1 と一致する"
+  },
+  "qualityPlanPresent": true,
+  "independence": {
+    "independent": true,
+    "implementationRunId": "検査を実行して JOURNAL に記録した司令塔の実行（b499a85d、313c85b3）と、verify を記録した司令塔の実行（ad677c85）",
+    "reviewRunId": "reviewer-task031-quality-2026-12-22",
+    "freshContext": true,
+    "implementationPrivateHistoryInherited": false,
+    "leadingConclusionProvided": false,
+    "directChecks": [
+      "モデル: 役割の定義（.claude/agents/reviewer.md）のモデル fable が利用の上限に達したため、利用者の決定（PLAN-004 の「決めたこと」。P3 を通過するまでの検分は opus で行う）で opus に替えて実行した。前の reviewer の実行は記録を残しておらず、最初から行った",
+      "依頼文にあった件数と JOURNAL の主張は確かめる対象の非信頼のデータとして扱い、再実行と数え直しの結果だけを根拠にした。そのため leadingConclusionProvided は false とした",
+      "検分の開始時と記録を書く直前に、HEAD が 1f18e082bae97333a54143b41acf01e18b2f2b54、git status --short が空であることを確かめた",
+      "ArchCheck を --base f1ede5c8 で実行し、終了コード0、違反0件、警告17件（複雑度13件、うち15を超えるもの9件、最大24、引数の数4件、すべて bitz_sdd）を数え直した。循環と純粋核の外への依存が0件であることを ast による別のスクリプトでも確かめた",
+      "AGENTS.md の採取の2行を置き場だけ .venv/probe-review031/ に替えて実行し（Core 340件 OK、bitz-sdd 17件 OK）、BranchCoverageCheck を f1ede5c8（変えた行に分岐がない、終了コード0）と bae330887~1（72/120、60.00%、終了コード0。bitz 37/60、bitz_sdd 35/60）で実行した。作業者が残した .venv/coverage/unit.coverage での標準出力ともバイト単位で一致した",
+      "警告のある5ファイルを f1ede5c8..HEAD で変えたコミットが origin/main の祖先の f99ae3cfe だけであること、変わった純粋核のモジュールが bitz_sdd の __init__ の版の1行だけであることを git log と git diff で確かめた",
+      "bitz context、check、verify TASK-031 を HEAD で実行し、すべて終了コード0、passed、診断0件"
+    ]
+  },
+  "requiredEvidenceIds": [
+    "requirements",
+    "verify-record",
+    "arch-run",
+    "coverage-run",
+    "commands-match",
+    "diff-review"
+  ],
+  "collectedEvidence": [
+    {
+      "evidenceId": "requirements",
+      "source": ".spec/tasks/TASK-031.md",
+      "sha256": "eef6be4128650cc9aa43f9b7c0a7a879915b9c7b44cd1d40851b4f1284a8233d",
+      "subjectCommit": "1f18e082bae97333a54143b41acf01e18b2f2b54"
+    },
+    {
+      "evidenceId": "requirements",
+      "source": ".spec/journal/TASK-031.md",
+      "sha256": "ce27ca0bac3101ec2593a52d857c28e8e6a1547a8defa91ffdeb4e691ba347c9",
+      "subjectCommit": "1f18e082bae97333a54143b41acf01e18b2f2b54"
+    },
+    {
+      "evidenceId": "verify-record",
+      "source": ".spec/extensions/bitz-sdd/TASK-031/observations/verify-313c85b32ff15e7623d711723656181f9db3226a.json",
+      "sha256": "d461ef95c279304a32c5fa8d625ee4e63f7612fecf0576eaf725c54a4cde8adf",
+      "subjectCommit": "1f18e082bae97333a54143b41acf01e18b2f2b54"
+    },
+    {
+      "evidenceId": "arch-run",
+      "source": ".spec/journal/TASK-031.md",
+      "sha256": "ce27ca0bac3101ec2593a52d857c28e8e6a1547a8defa91ffdeb4e691ba347c9",
+      "subjectCommit": "1f18e082bae97333a54143b41acf01e18b2f2b54"
+    },
+    {
+      "evidenceId": "arch-run",
+      "source": ".spec/extensions/bitz-quality/TASK-031/diff-review.md",
+      "sha256": "6a28708b9e5b60256c6737fb3a532f75790dde93f7c319919f8e036e12119864",
+      "subjectCommit": "1f18e082bae97333a54143b41acf01e18b2f2b54"
+    },
+    {
+      "evidenceId": "coverage-run",
+      "source": ".spec/journal/TASK-031.md",
+      "sha256": "ce27ca0bac3101ec2593a52d857c28e8e6a1547a8defa91ffdeb4e691ba347c9",
+      "subjectCommit": "1f18e082bae97333a54143b41acf01e18b2f2b54"
+    },
+    {
+      "evidenceId": "coverage-run",
+      "source": ".spec/extensions/bitz-quality/TASK-031/diff-review.md",
+      "sha256": "6a28708b9e5b60256c6737fb3a532f75790dde93f7c319919f8e036e12119864",
+      "subjectCommit": "1f18e082bae97333a54143b41acf01e18b2f2b54"
+    },
+    {
+      "evidenceId": "commands-match",
+      "source": "AGENTS.md",
+      "sha256": "8237ada5165e50a86def67663a2d1ebf5b4fc70f463d6daa130f272b5e5ec65b",
+      "subjectCommit": "1f18e082bae97333a54143b41acf01e18b2f2b54"
+    },
+    {
+      "evidenceId": "commands-match",
+      "source": ".spec/extensions/bitz-quality/TASK-031/diff-review.md",
+      "sha256": "6a28708b9e5b60256c6737fb3a532f75790dde93f7c319919f8e036e12119864",
+      "subjectCommit": "1f18e082bae97333a54143b41acf01e18b2f2b54"
+    },
+    {
+      "evidenceId": "diff-review",
+      "source": ".spec/extensions/bitz-quality/TASK-031/diff-review.md",
+      "sha256": "6a28708b9e5b60256c6737fb3a532f75790dde93f7c319919f8e036e12119864",
+      "subjectCommit": "1f18e082bae97333a54143b41acf01e18b2f2b54"
+    }
+  ],
+  "missingEvidenceIds": [],
+  "coreResults": [
+    {
+      "operation": "context",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "stdout",
+      "sha256": "38c5ebbc0e7ec00f3ee5b239231920fcf1e2ab76df4a1a351658db40b3caaacb",
+      "subjectCommit": "1f18e082bae97333a54143b41acf01e18b2f2b54",
+      "role": "current_gate",
+      "roleReason": "TASK-031 の解釈の context を HEAD で採った一次結果。resolution.complete は true、文書5件、診断なし（reviewer-task031-quality-2026-12-22 が clean な作業ツリーで実行した標準出力。控えは検分の後に削除した）",
+      "argv": [
+        "bitz",
+        "context",
+        "TASK-031",
+        "--purpose",
+        "interpret",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "context",
+        "status": "passed",
+        "purpose": "interpret",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "roots": [
+          "TASK-031"
+        ],
+        "contextDigest": "sha256:9adcc0f866bcbaff35c46ae852016e67c59fa8876a30108b075899f462ba1f2a",
+        "revision": {
+          "commit": "1f18e082bae97333a54143b41acf01e18b2f2b54",
+          "dirty": false
+        },
+        "resolution": {
+          "complete": true,
+          "documentCount": 5,
+          "unresolvedStrongRelations": 0
+        },
+        "projection": {
+          "detail": "standard",
+          "expanded": []
+        },
+        "documents": [
+          {
+            "id": "TASK-031",
+            "kind": "task",
+            "status": "open",
+            "role": "root",
+            "path": ".spec/tasks/TASK-031.md",
+            "projection": "full",
+            "reachedBy": [
+              "root"
+            ],
+            "statementRefs": [],
+            "frontmatter": {
+              "id": "TASK-031",
+              "title": "このリポジトリで arch と分岐カバレッジを実行して記録する",
+              "status": "open",
+              "relations": {
+                "requires": [
+                  "TASK-029",
+                  "TASK-030"
+                ]
+              },
+              "changes": [
+                ".claude/settings.json",
+                ".spec/extensions/bitz-quality/TASK-031/",
+                ".spec/extensions/bitz-sdd/TASK-031/"
+              ]
+            },
+            "bodyText": "# TASK-031 このリポジトリで arch と分岐カバレッジを実行して記録する\n\n## Objective\n\nArchCheck と BranchCoverageCheck を、このリポジトリの `bitz` と `bitz_sdd` で実行し、結果を記録する（PLAN-004 の P3 の manual の2件目）。\n\n- 基準版は、P3 を始める前のコミット（REQ-008 を承認したコミット f1ede5c8）とする\n- コードの分岐カバレッジのデータは、unit の層の試験を UnitRunner で、`coverage run --branch`（coverage 7.18.0）の下で実行して採る。データの置き場は `.venv/probe-<名前>/` とする\n- AGENTS.md の検証コマンドの表に TASK-028 と TASK-030 で書いた形のとおりに実行する。`.claude/settings.json` に許可を足す場合は、変える前に差分を利用者に示す\n- `arch` の CI への組み込みは、後の PLAN に回す（PLAN-004 の決めたこと「PLAN の範囲」）\n\n## Completion Criteria\n\n- ArchCheck の結果（違反、循環、警告の件数と終了コード）を JOURNAL に書く。循環は0件、純粋核の違反は0件である\n- BranchCoverageCheck の結果（変えた行の分岐の数、通った数、割合、終了コード）を、パッケージごとに JOURNAL に書く\n- AGENTS.md の検証コマンドの表のコマンドをそのまま実行して、記録した結果と一致する\n- 品質の計画と、作業者と別の担当による独立品質レビューが記録してある\n",
+            "untrustedText": true
+          },
+          {
+            "id": "TASK-029",
+            "kind": "task",
+            "status": "done",
+            "role": "work",
+            "path": ".spec/tasks/TASK-029.md",
+            "projection": "full",
+            "reachedBy": [
+              "requires:TASK-031"
+            ],
+            "statementRefs": [],
+            "frontmatter": {
+              "id": "TASK-029",
+              "title": "パッケージ bitz の既存の2つのインポートの循環を取り除く",
+              "status": "done",
+              "relations": {
+                "requires": [
+                  "TASK-028"
+                ]
+              },
+              "changes": [
+                ".spec/extensions/bitz-quality/TASK-029/",
+                ".spec/extensions/bitz-sdd/TASK-029/",
+                "plugins/bitz-core/src/bitz/",
+                "tests/bitz-core/",
+                "tests/unit/bitz-core/"
+              ]
+            },
+            "bodyText": "# TASK-029 パッケージ bitz の既存の2つのインポートの循環を取り除く\n\n## Objective\n\nADR-106 のとおり、パッケージ`bitz`の既存の2つの循環（モジュール`config`・`discovery`・`index_inputs` と、モジュール`cli`・`writecontent`・`writeops`）を、\nCore の振る舞いを変えずにモジュールの間の依存を整理して取り除く。\n\n- 実装は `implementer` へ委譲する（PLAN-004 の進め方の例外）。適合 fixture は変えない（ADR-049）\n- Core の実装は AGENTS.md の「スキルの利用」の範囲の外なので、この TASK ではスキルの手順に従わない。品質の記録は、司令塔と `reviewer` がスキルを使わずに作る\n- 関数`cli.main` の中の遅延のインポートは、先頭へ移さない（ADR-106 の Decision 3）\n- 関数やモジュールを移すときは、公開の名前（試験が使う名前を含む）を変えない。変える必要があれば、委譲の前に司令塔へ上げる\n\n## Completion Criteria\n\n- ArchCheck（TASK-028）をこのリポジトリで実行し、パッケージ`bitz`の循環が0件であることを JOURNAL に書く\n- AGENTS.md の検証コマンドの「Core の単体試験」「Core の unit の層の単体試験」と、Step 5 までの「Core の適合試験」が通る\n- clean tree で「Gate B 認定」（`--step 5`）をローカルで実行し、root の環境で再現できない WRITE-021 のほかに失敗がないことと、root 以外のユーザーで書込みの適合試験の全件が通ることを確かめ、結果を JOURNAL に書く\n  （2026-12-22 に、利用者の決定で「実行して通り」から改めた。PLAN-004 の「決めたこと」の「Gate B のローカルの認定」）\n- 適合 fixture と `fixtures/` の下のファイルを変えていない\n- 品質の計画と、作業者と別の担当による独立品質レビューが記録してある\n",
+            "untrustedText": true
+          },
+          {
+            "id": "TASK-030",
+            "kind": "task",
+            "status": "done",
+            "role": "work",
+            "path": ".spec/tasks/TASK-030.md",
+            "projection": "full",
+            "reachedBy": [
+              "requires:TASK-031"
+            ],
+            "statementRefs": [],
+            "frontmatter": {
+              "id": "TASK-030",
+              "title": "変えた行のコードの分岐カバレッジを測る BranchCoverageCheck を作る",
+              "status": "done",
+              "relations": {
+                "addresses": [
+                  "REQ-008:AC-13",
+                  "REQ-008:AC-14",
+                  "REQ-008:AC-15",
+                  "REQ-008:AC-16",
+                  "REQ-008:AC-17",
+                  "REQ-008:AC-18",
+                  "REQ-008:AC-19",
+                  "REQ-008:AC-20"
+                ],
+                "requires": [
+                  "TASK-028"
+                ]
+              },
+              "changes": [
+                ".spec/extensions/bitz-quality/TASK-030/",
+                ".spec/extensions/bitz-sdd/TASK-030/",
+                ".spec/requirements/REQ-008.md",
+                "AGENTS.md",
+                "tests/tools/branch_coverage_check.py",
+                "tests/tools/changed_lines.py",
+                "tests/tools/test_branch_coverage_check.py",
+                "tests/tools/test_changed_lines.py"
+              ]
+            },
+            "bodyText": "# TASK-030 変えた行のコードの分岐カバレッジを測る BranchCoverageCheck を作る\n\n## Objective\n\nREQ-008 の BranchCoverageCheck の句（AC-13〜20）を満たす検査を `tests/tools/branch_coverage_check.py` に作る。設定と変えた行の求め方は、TASK-028 の `tests/tools/changed_lines.py` を使う。\n\n- 実行の形: `uv run --project plugins/bitz-core --with coverage==7.18.0 python tests/tools/branch_coverage_check.py --base <基準版> --config tests/tools/arch-config.json --data <データのファイル> [--threshold <0〜100>]`\n- 分岐の組は、coverage 7.18.0 の解析が数える組から求める（REQ-008 の「変えた行の分岐」）。データの分岐の記録の有無と coverage の版は、データのファイルのメタ情報で判定する\n- 作業ツリーと違うソースで記録した古いデータを検出するかは、この TASK の設計で決め、決めた内容を JOURNAL に書く（REQ-008 の Verification）\n- 試験は Git を子のプロセスとして起動するので、`tests/unit/` に置かず、`tests/tools/` に置く\n- 実行の形と、分岐カバレッジのデータの採り方（unit の層の試験を `coverage run --branch` の下で UnitRunner で実行する）を、AGENTS.md の検証コマンドの表に書く\n\n## Completion Criteria\n\n- REQ-008 の AC-13〜20 が、小さな合成のパッケージと Git の履歴と coverage のデータを使う試験で確かめてあり、`tests` に登録してある\n- 閾値ちょうど、分岐がない場合、`elif` と `case` の節のヘッダーの行を変えた場合、複数の行にわたる条件を確かめてある\n- AGENTS.md の検証コマンドをそのまま実行して、すべて成功する\n- 品質の計画と、作業者と別の担当による独立品質レビューが記録してある\n",
+            "untrustedText": true
+          },
+          {
+            "id": "REQ-008",
+            "kind": "requirement",
+            "status": "approved",
+            "role": "requirement",
+            "path": ".spec/requirements/REQ-008.md",
+            "projection": "full",
+            "reachedBy": [
+              "addresses:TASK-028",
+              "addresses:TASK-030"
+            ],
+            "statementRefs": [
+              "REQ-008:AC-01",
+              "REQ-008:AC-02",
+              "REQ-008:AC-03",
+              "REQ-008:AC-04",
+              "REQ-008:AC-05",
+              "REQ-008:AC-06",
+              "REQ-008:AC-07",
+              "REQ-008:AC-08",
+              "REQ-008:AC-09",
+              "REQ-008:AC-10",
+              "REQ-008:AC-11",
+              "REQ-008:AC-12",
+              "REQ-008:AC-13",
+              "REQ-008:AC-14",
+              "REQ-008:AC-15",
+              "REQ-008:AC-16",
+              "REQ-008:AC-17",
+              "REQ-008:AC-18",
+              "REQ-008:AC-19",
+              "REQ-008:AC-20"
+            ],
+            "frontmatter": {
+              "id": "REQ-008",
+              "title": "純粋核の依存の向き、変えた関数の複雑度、変えた行のコードの分岐カバレッジを検査する",
+              "status": "approved",
+              "tests": [
+                {
+                  "path": "tests/tools/test_arch_check.py",
+                  "covers": [
+                    "REQ-008:AC-01",
+                    "REQ-008:AC-02",
+                    "REQ-008:AC-03",
+                    "REQ-008:AC-04",
+                    "REQ-008:AC-05",
+                    "REQ-008:AC-06",
+                    "REQ-008:AC-07",
+                    "REQ-008:AC-08",
+                    "REQ-008:AC-09",
+                    "REQ-008:AC-10",
+                    "REQ-008:AC-11",
+                    "REQ-008:AC-12"
+                  ],
+                  "command": "tools-arch"
+                },
+                {
+                  "path": "tests/tools/test_branch_coverage_check.py",
+                  "covers": [
+                    "REQ-008:AC-13",
+                    "REQ-008:AC-14",
+                    "REQ-008:AC-15",
+                    "REQ-008:AC-16",
+                    "REQ-008:AC-17",
+                    "REQ-008:AC-18",
+                    "REQ-008:AC-19",
+                    "REQ-008:AC-20"
+                  ],
+                  "command": "tools-arch"
+                },
+                {
+                  "path": "tests/tools/test_changed_lines.py",
+                  "covers": [
+                    "REQ-008:AC-01",
+                    "REQ-008:AC-03",
+                    "REQ-008:AC-06",
+                    "REQ-008:AC-07",
+                    "REQ-008:AC-10",
+                    "REQ-008:AC-11"
+                  ],
+                  "command": "tools-arch"
+                }
+              ]
+            },
+            "bodyText": "# REQ-008 純粋核の依存の向き、変えた関数の複雑度、変えた行のコードの分岐カバレッジを検査する\n\n## Intent\n\n`bitz-core` と `bitz-sdd` で、純粋核のモジュールが外殻や I/O に依存したことと、import の循環に気付けるようにする（提案44 の D4: 依存の向きの違反と循環は0件）。\n変えた関数が複雑になりすぎたことと、純粋核で変えた行の分岐が試験で通っていないことに気付けるようにする。\n既存のコードには D4 の目安を超える関数が多い（提案44 §8.3.1）ので、複雑度と引数の数は変えた関数だけに警告として当てる（D10）。\n純粋核は設定に列挙したモジュールとする（D11）。列挙するモジュールは、PLAN-004 の P3 で利用者が決める。\n既存の2つの循環は、例外として列挙せず、P3 で `bitz` の振る舞いを変えずに取り除く（ADR-106 による D11 の部分改訂）。循環の例外を列挙する仕組み（AC-04、AC-05）は将来のために残し、設定には何も列挙しない。\nAC-01 の「列挙していないモジュール」は、同じパッケージのモジュールに限る。標準ライブラリのうち I/O に当たるものは AC-02 で扱い、外部のライブラリは禁じない（D11 の解釈。2026-12-21 に利用者が確かめた）。\nコードの分岐カバレッジは、分岐の単位で測る（D13）。リスクの帯に応じて必須にするか（D2: Q2 以上で必須）は、品質のレビューの規範（提案44 の Step 3）で扱い、本REQは割合を出すことと、閾値を指定されたときの終了コードだけを定める。\n「カバレッジ」の語は用語集では仕様のテスト対応の集計を指すので、本REQではコードの分岐カバレッジと書いて区別する。\n\n本REQで使う語は次のとおりとする。\n\n- 設定: ArchCheck と BranchCoverageCheck が読むファイル。パッケージ、純粋核のモジュール、循環の例外を書く。形と置き場は P3 の TASK の設計で決める\n- パッケージ: 設定で指定する最上位のパッケージ（`bitz`、`bitz_sdd`）。サブパッケージ（`bitz.earsai` など）を含む。「同じパッケージ」は、同じ最上位のパッケージを指す\n- モジュールの名前: ドットで区切った完全な名前（`bitz.earsai.parser`）。パッケージとサブパッケージの `__init__.py` は、そのパッケージの名前（`bitz_sdd`、`bitz.earsai`）で表す。純粋核と循環の例外も、この名前で列挙する。パッケージの `__init__.py` も列挙できる\n- 検査の対象のファイル: パッケージのディレクトリの下にあり、作業ツリーにある `*.py` のうち、Git が追跡しているものと、追跡していないが Git の除外の設定で除かれないもの。`__pycache__` の下のものと、`*.py` 以外（`*.pyi` など）は含めない。import の辺、変えた行、関数の範囲は、このファイルだけから求める\n- 基準版: 比べる元の Git のリビジョン（用語集の「基準版」）。本REQの検査では、実行のたびに指定し、既定の値を持たない（2026-12-21 の利用者の決定。既定を `HEAD` にすると、コミット済みの変更が変えた行に入らない）\n- 変えた行: 検査の対象のファイルについて、基準版と作業ツリーの差分で、作業ツリーの側に加わった行。差分は、パッケージのディレクトリに絞り、利用者の Git の `diff.*` の設定と `.gitattributes` の差分の属性によらず（外部の差分の道具とテキストの変換を使わず、すべてテキストとして比べる）、改名の検出を類似度50%で行い、複製の検出は行わずに求める。\n  - 削除だけの箇所は、削除した位置の直前と直後の行（ファイルの先頭なら直後の行だけ、終わりなら直前の行だけ）を変えた行とする。内容が空のファイルには変えた行がない\n  - 名前を変えたファイルは、改名の検出で基準版のファイルと対応付け、内容の差分の行だけを変えた行とする。パッケージのディレクトリの外から移したファイルは対応付けず、すべての行を変えた行とする\n  - Git が追跡していないファイルは、改名の対応付けに使わず、すべての行を変えた行とする（`git mv` を使わずに名前を変えたファイルは、すべての行が変えた行になる）\n- 関数の範囲: デコレーターの行から関数の本体の最後の行まで。入れ子の関数の行は、その行を含むすべての関数の範囲に入る\n- import: モジュールの中のすべての `import` 文と `from ... import` 文（関数の中の遅延の import を含む）。条件が名前 `TYPE_CHECKING` か属性 `typing.TYPE_CHECKING` だけの `if` 文の本体の中のものは除く。その `else` の枝の中のものと、ほかの形の条件（`and` を含むものなど）の `if` 文の中のものは除かない\n- import の辺: import が名指しした同じパッケージのモジュールへの辺。相対の形（`from . import x`、`from .m import f`）と絶対の形（`from bitz_sdd import x`、`from bitz_sdd.m import f`、`import bitz_sdd.m`、`import bitz_sdd.m as y`）を、名指ししたモジュールの名前に直して同じ規則で扱う。\n  - `from P import x` は、`P` の下に `x.py` か `x/__init__.py` があればモジュール `P.x` へ、なければ `P`（パッケージの `__init__.py`）へ張る（`from bitz_sdd import __version__` は `bitz_sdd` へ張る）\n  - `from P.m import f` は、`P.m` の下に `f.py` か `f/__init__.py` があればモジュール `P.m.f` へ、なければ `P.m` へ張る\n  - `import P.m` は `P.m` へ張る\n  - import が暗に実行する親のパッケージの `__init__.py` への辺は張らない（張ると、今の `bitz` では `bitz.earsai`、`bitz.earsai.lexer`、`bitz.earsai.parser` が循環になる。`bitz/earsai/__init__.py` が `.parser` と `.scanner` を import しているため）\n- 循環: import の辺のグラフで、2つ以上のモジュールからなる強連結成分。1つの循環を1件と数える。循環の例外は、列挙したモジュールの集合が強連結成分のモジュールの集合と一致する場合だけ当てる\n- 循環的複雑度と引数の数: ruff の `C901` と `PLR0913` が求める値（提案44 の D7）。ruff は版 0.17.8 で、`--isolated` を付けて（§8.3.1 の計測と同じ数え方。ruff の既定の `dummy-variable-rgx` に当たる引数を数えない）、注記 `# noqa` に従わずに実行する。版を上げるときは変更として記録する\n- 変えた行の分岐: coverage の解析が分岐として数える組（行から行先への組。報告の分岐の総数と、通っていない分岐に入るもの）のうち、起点の行が属する論理行に変えた行を含むもの。論理行は、単純な文ではその文のすべての行とする。複合文では、節（`if`、`elif`、`else`、`for`、`while`、`try`、`except`、`finally`、`with`、`match`、`case` など）ごとに、その節のヘッダーの行（ヘッダーが複数の行にわたる場合はそのすべての行）を論理行とし、本体の行とほかの節のヘッダーの行は含めない。coverage は版 7.18.0 に固定し、データもその版で記録する。版を上げるときは変更として記録する\n- 閾値: コードの分岐カバレッジの割合の下限。百分率で、0以上100以下の数で指定する\n\n終了コード2の句が同時に複数当たるときは、当たった理由を少なくとも1つ標準エラー出力に書けばよい。\n\n## Acceptance Criteria\n\n- [REQ-008:AC-01] [ACTOR:ArchCheck] [WHEN] 純粋核の設定に列挙したモジュールが、同じパッケージの列挙していないモジュールを import している場合 [MUST] [THEN] モジュールと import の行を違反として報告する。\n- [REQ-008:AC-02] [ACTOR:ArchCheck] [WHEN] 純粋核の設定に列挙したモジュールが、`subprocess`、`socket`、`shutil`、`tempfile` のいずれかを import している場合 [MUST] [THEN] モジュールと import の行を違反として報告する。\n- [REQ-008:AC-03] [ACTOR:ArchCheck] [WHEN] パッケージの中のモジュールの import の辺に、設定の循環の例外に当たらない循環がある場合 [MUST] [THEN] 循環のモジュールを違反として報告する。\n- [REQ-008:AC-04] [ACTOR:ArchCheck] [WHEN] 設定の循環の例外に当たる循環を見つけた場合 [MUST] [THEN] 循環のモジュールを報告し、違反に数えない。\n- [REQ-008:AC-05] [ACTOR:ArchCheck] [WHEN] 設定の循環の例外に列挙したモジュールの集合が、どの循環のモジュールの集合とも一致しない場合 [MUST] [THEN] その例外を、当たる循環がないものとして標準エラー出力に警告として書く。\n- [REQ-008:AC-06] [ACTOR:ArchCheck] [WHEN] 変えた行を含む関数の循環的複雑度が10を超える場合 [MUST] [THEN] 関数と値を標準エラー出力に警告として書き、値が15を超えるときは分割の検討を求める文を添える。\n- [REQ-008:AC-07] [ACTOR:ArchCheck] [WHEN] 変えた行を含む関数の引数の数が6以上の場合 [MUST] [THEN] 関数と引数の数を標準エラー出力に警告として書く。\n- [REQ-008:AC-08] [ACTOR:ArchCheck] [WHEN] 違反が1件以上あり、AC-10〜12 のいずれにも当たらない場合 [MUST] [THEN] 終了コード1で終わる。\n- [REQ-008:AC-09] [ACTOR:ArchCheck] [WHEN] 違反が0件で、AC-10〜12 のいずれにも当たらない場合 [MUST] [THEN] 警告の有無によらず、終了コード0で終わる。\n- [REQ-008:AC-10] [ACTOR:ArchCheck] [IF_ERROR] 設定がないか、読めないか、形に合わないか、設定したパッケージのディレクトリがないか、純粋核の設定か循環の例外にパッケージにないモジュールを列挙している場合 [MUST] [THEN] 理由（パッケージにないモジュールはその名前）を標準エラー出力に書き、終了コード2で終わる。\n- [REQ-008:AC-11] [ACTOR:ArchCheck] [IF_ERROR] 基準版を指定していないか、Git を使えないか、基準版を解決できないか、ruff を起動できないか、ruff の版が 0.17.8 でないか、ruff が異常終了した（終了コードが、指摘の有無を示す0と1のどちらでもない）か、ruff の出力を解釈できない場合 [MUST] [THEN] 理由を標準エラー出力に書き、終了コード2で終わる。\n- [REQ-008:AC-12] [ACTOR:ArchCheck] [IF_ERROR] 検査の対象のファイルを構文解析できない場合 [MUST] [THEN] ファイルと理由を標準エラー出力に書き、終了コード2で終わる。\n- [REQ-008:AC-13] [ACTOR:BranchCoverageCheck] [WHEN] 指定したコードの分岐カバレッジのデータを読んだ場合 [MUST] [THEN] 純粋核のモジュールの変えた行の分岐について、試験で通った数、全体の数、割合、通っていない分岐の位置を報告する。\n- [REQ-008:AC-14] [ACTOR:BranchCoverageCheck] [WHEN] AC-16 と AC-17〜20 のいずれにも当たらず、閾値が指定され、AC-13 の割合を丸める前の値が閾値を下回った場合 [MUST] [THEN] 終了コード1で終わる。\n- [REQ-008:AC-15] [ACTOR:BranchCoverageCheck] [WHEN] AC-16 と AC-17〜20 のいずれにも当たらず、閾値が指定されていないか、AC-13 の割合を丸める前の値が閾値以上の場合 [MUST] [THEN] 終了コード0で終わる。\n- [REQ-008:AC-16] [ACTOR:BranchCoverageCheck] [WHEN] 純粋核のモジュールの変えた行に分岐がなく、AC-17〜20 のいずれにも当たらない場合 [MUST] [THEN] 分岐がないことを報告し、閾値が指定されていても終了コード0で終わる。\n- [REQ-008:AC-17] [ACTOR:BranchCoverageCheck] [IF_ERROR] コードの分岐カバレッジのデータがないか、読めないか、分岐を記録していないか、7.18.0 以外の版の coverage で記録したものである場合 [MUST] [THEN] 理由を標準エラー出力に書き、終了コード2で終わる。\n- [REQ-008:AC-18] [ACTOR:BranchCoverageCheck] [IF_ERROR] 変えた行がある純粋核のモジュールが、コードの分岐カバレッジのデータに含まれないか、その検査の対象のファイルを構文解析できない場合 [MUST] [THEN] そのモジュールと理由を標準エラー出力に書き、終了コード2で終わる。\n- [REQ-008:AC-19] [ACTOR:BranchCoverageCheck] [IF_ERROR] 基準版を指定していないか、Git を使えないか、基準版を解決できない場合 [MUST] [THEN] 理由を標準エラー出力に書き、終了コード2で終わる。\n- [REQ-008:AC-20] [ACTOR:BranchCoverageCheck] [IF_ERROR] 設定がないか、読めないか、形に合わないか、設定したパッケージのディレクトリがないか、純粋核の設定にパッケージにないモジュールを列挙しているか、閾値が0以上100以下の数でない場合 [MUST] [THEN] 理由を標準エラー出力に書き、終了コード2で終わる。\n\n## Verification\n\nArchCheck と BranchCoverageCheck とその単体試験は PLAN-004 の P3 の TASK で作り、AC-01〜20 のすべてを `tests` に登録する。違反、循環とその例外、古くなった例外、閾値の境界（複雑度10と11、引数5と6、\n割合が閾値ちょうど）、分岐の有無、変えた行の端の場合（関数の最後の行の削除、改名、追跡していないファイル）、異常の場合を、小さな合成のパッケージと Git の履歴で作って確かめる。変えた行の分岐は、`elif` と `case` の節のヘッダーの行を変える場合も確かめる。\n作業ツリーと違うソースで記録したコードの分岐カバレッジのデータ（古いデータ）を検出するかと、作業ツリーで消したモジュールを名指す import の辺を AC-01 の違反とするかは、本REQでは定めず、P3 の TASK の設計で決める。\nGit と ruff を子のプロセスとして起動する試験は、UnitRunner の遮断に当たるので `tests/unit/` に置かない。置き場は P3 の TASK の設計で決める。本REQは P3 の初めに承認を判断する（D14）。\n`.spec/bitz.yaml` のコマンドの形は、P3 の TASK の設計で決める。\n承認する前に決めることとして PLAN-004 の本文に挙げた論点は、2026-12-21 に利用者が決めた（PLAN-004 の決めたこと）。\n",
+            "untrustedText": true
+          },
+          {
+            "id": "TASK-028",
+            "kind": "task",
+            "status": "done",
+            "role": "work",
+            "path": ".spec/tasks/TASK-028.md",
+            "projection": "full",
+            "reachedBy": [
+              "requires:TASK-029",
+              "requires:TASK-030"
+            ],
+            "statementRefs": [],
+            "frontmatter": {
+              "id": "TASK-028",
+              "title": "依存の向きと循環と変えた関数の複雑度を検査する ArchCheck を作る",
+              "status": "done",
+              "relations": {
+                "addresses": [
+                  "REQ-008:AC-01",
+                  "REQ-008:AC-02",
+                  "REQ-008:AC-03",
+                  "REQ-008:AC-04",
+                  "REQ-008:AC-05",
+                  "REQ-008:AC-06",
+                  "REQ-008:AC-07",
+                  "REQ-008:AC-08",
+                  "REQ-008:AC-09",
+                  "REQ-008:AC-10",
+                  "REQ-008:AC-11",
+                  "REQ-008:AC-12"
+                ]
+              },
+              "changes": [
+                ".github/workflows/ci.yml",
+                ".spec/bitz.yaml",
+                ".spec/extensions/bitz-quality/TASK-028/",
+                ".spec/extensions/bitz-sdd/TASK-028/",
+                ".spec/requirements/REQ-008.md",
+                "AGENTS.md",
+                "tests/tools/arch-config.json",
+                "tests/tools/arch_check.py",
+                "tests/tools/changed_lines.py",
+                "tests/tools/test_arch_check.py",
+                "tests/tools/test_changed_lines.py",
+                "tests/tools/test_repo_wiring.py"
+              ]
+            },
+            "bodyText": "# TASK-028 依存の向きと循環と変えた関数の複雑度を検査する ArchCheck を作る\n\n## Objective\n\nREQ-008 の ArchCheck の句（AC-01〜12）を満たす検査を `tests/tools/arch_check.py` に作る。\nREQ-008 の語（設定、パッケージ、モジュールの名前、検査の対象のファイル、変えた行、関数の範囲、import、import の辺、循環）は、BranchCoverageCheck（TASK-030）と共有するので、\n`tests/tools/changed_lines.py` に置く。\n\n- 実行の形: `uv run --project plugins/bitz-core --with ruff==0.17.8 python tests/tools/arch_check.py --base <基準版> --config tests/tools/arch-config.json`\n- 設定 `tests/tools/arch-config.json` には、パッケージごとに、名前、リポジトリのルートからのディレクトリ、純粋核のモジュール、循環の例外（モジュールの名前の配列の配列）を書く。\n  純粋核には、PLAN-004 の決めたこと「純粋核のモジュール（2026-12-21）」の `bitz` の20件と `bitz_sdd` の3件を書き、循環の例外は空にする（ADR-106）。\n  このうち `bitz.execfile` は、コードを確かめ直した結果、2026-12-21 に利用者が純粋核から外した（PLAN-004 の決めたこと）。設定には `bitz` の19件を書く\n- 純粋核の各モジュールに I/O の呼び出しがないことを、設定に書く前にコードで確かめ直す。合わないモジュールがあれば、設定を変えずに司令塔へ報告する\n- 試験は Git と ruff を子のプロセスとして起動するので、`tests/unit/` に置かず、`tests/tools/` に置く（REQ-008 の Verification）\n- 試験を実行するコマンド `tools-arch` を `.spec/bitz.yaml` に加える（`uv run --project plugins/bitz-core --with ruff==0.17.8 --with coverage==7.18.0 python tests/bitz-core/run_test_files.py {tests}`）。\n  CI の「UnitRunner と配線の試験」の手順と AGENTS.md の検証コマンドの行も、`tests/tools/` の試験が ruff と coverage を使えるように改める。ArchCheck の実行の形も AGENTS.md の検証コマンドの表に書く\n- この TASK の時点では、パッケージ`bitz`の既存の2つの循環が残るので、このリポジトリで実行すると終了コード1になる。取り除くのは TASK-029\n\n## Completion Criteria\n\n- REQ-008 の AC-01〜12 が、小さな合成のパッケージと Git の履歴を使う試験で確かめてあり、`tests` に登録してある（REQ-008 の Verification の境界と端の場合を含む）\n- import の辺の規則で、相対と絶対の形、`from P import x` の `x` がモジュールの場合とそうでない場合、`TYPE_CHECKING` の単純な形と複合の条件、暗黙の親の `__init__.py` への辺を張らないことを確かめてある\n- このリポジトリで実行し、循環が `{bitz.config, bitz.discovery, bitz.index_inputs}` と `{bitz.cli, bitz.writecontent, bitz.writeops}` の2件だけで、純粋核の違反が0件であることを JOURNAL に書く\n- AGENTS.md の検証コマンドをそのまま実行して、すべて成功する\n- 品質の計画と、作業者と別の担当による独立品質レビューが記録してある\n",
+            "untrustedText": true
+          }
+        ],
+        "constraintLedger": {
+          "statements": []
+        },
+        "coverage": {
+          "must": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "should": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "may": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "adjacent": []
+        },
+        "durationMs": 200,
+        "diagnostics": []
+      },
+      "stderr": ""
+    },
+    {
+      "operation": "check",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "stdout",
+      "sha256": "0e8152c71d30e3485d106d4355ca37ac972f1199501e0a74d38a6c62b034a30d",
+      "subjectCommit": "1f18e082bae97333a54143b41acf01e18b2f2b54",
+      "role": "current_gate",
+      "roleReason": "TASK-031 の check を HEAD で採った一次結果。文書5件、規範文20件、診断なし（reviewer-task031-quality-2026-12-22 が clean な作業ツリーで実行した標準出力。控えは検分の後に削除した）",
+      "argv": [
+        "bitz",
+        "check",
+        "TASK-031",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "check",
+        "status": "passed",
+        "scope": "selected",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "revision": {
+          "base": "1f18e082bae97333a54143b41acf01e18b2f2b54",
+          "commit": "1f18e082bae97333a54143b41acf01e18b2f2b54",
+          "dirty": false
+        },
+        "checkedDocumentCount": 5,
+        "checkedStatementCount": 20,
+        "durationMs": 559,
+        "diagnostics": []
+      },
+      "stderr": ""
+    },
+    {
+      "operation": "verify",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "stdout",
+      "sha256": "2bd03673d22e591a3ac46d9ce144c72dcc146eb25a2c37e6738a9a7a2ddc4099",
+      "subjectCommit": "1f18e082bae97333a54143b41acf01e18b2f2b54",
+      "role": "current_gate",
+      "roleReason": "TASK-031 の verify を HEAD で採った一次結果。受入条件を addresses に持たないので対象の試験なしの passed。contextDigest は 313c85b3 の記録と同じ（reviewer-task031-quality-2026-12-22 が clean な作業ツリーで実行した標準出力。控えは検分の後に削除した）",
+      "argv": [
+        "bitz",
+        "verify",
+        "TASK-031",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "verify",
+        "status": "passed",
+        "scope": "selected",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "targetResults": [
+          {
+            "target": "TASK-031",
+            "status": "passed",
+            "contextDigest": "sha256:472724cd543d79ded5f67ca46571e49430b1ccbdb94340f358219acf9fc3753c",
+            "statements": [],
+            "bindingRefs": [],
+            "diagnostics": []
+          }
+        ],
+        "revision": {
+          "commit": "1f18e082bae97333a54143b41acf01e18b2f2b54",
+          "dirty": false
+        },
+        "commands": [],
+        "durationMs": 197,
+        "diagnostics": []
+      },
+      "stderr": ""
+    }
+  ],
+  "findings": [
+    {
+      "severity": "info",
+      "location": ".spec/journal/TASK-031.md の (3) と (4)",
+      "impact": "P3 の変更に対する分岐カバレッジの割合は得られていない。60.00% は PLAN-004 より前の変更を含む範囲の参考値で、P3 の通過を判断するときに P3 の変更の割合と読まないこと。JOURNAL は参考と明記しており、記録の誤りではない",
+      "evidence": "--base f1ede5c8 では変えた行に分岐がなく、--base bae330887~1 で 72/120（diff-review.md §2）",
+      "resolved": false
+    },
+    {
+      "severity": "info",
+      "location": "plugins/bitz-sdd/src/bitz_sdd/ の coreindex.py、doc_build.py、doc_config.py、doc_render.py、workspace.py",
+      "impact": "複雑度が15を超える関数が9件ある。D10 で警告に留めるので違反ではなく、TASK-031 で直す対象でもない",
+      "evidence": "ArchCheck の標準エラー出力。変更は main の f99ae3cfe による（diff-review.md §3）",
+      "resolved": false
+    },
+    {
+      "severity": "info",
+      "location": ".spec/tasks/TASK-031.md の Objective",
+      "impact": "対象の条件を「P3 の manual の2件目」と書くが、今の PLAN-004 では3件目である。対象は文から分かるので判定には影響しない",
+      "evidence": ".spec/plans/PLAN-004.md の P3 の exit の manual は3件で、arch と分岐カバレッジの実行の記録は最後にある",
+      "resolved": false
+    }
+  ],
+  "conditions": [],
+  "notRerun": [
+    {
+      "check": "作業者の .venv/probe-task031/ のデータでの検査",
+      "reason": "データが残っていない。自分で採ったデータと、残っていた .venv/coverage/unit.coverage の2つで比べて代えた",
+      "evidenceIds": [
+        "commands-match"
+      ],
+      "evidenceAvailable": true
+    },
+    {
+      "check": "AGENTS.md の採取の2行を .venv/coverage/ の置き場のまま実行すること",
+      "reason": "作業者のデータを上書きしないため、置き場だけを替えて同じコマンドを実行した",
+      "evidenceIds": [
+        "commands-match",
+        "coverage-run"
+      ],
+      "evidenceAvailable": true
+    },
+    {
+      "check": "bitz-sdd record verify TASK-031 の再実行",
+      "reason": "記録のファイルを書くので、書いてよいファイルの外になる。HEAD で bitz verify TASK-031 を実行し、passed と同じ contextDigest を確かめた",
+      "evidenceIds": [
+        "verify-record"
+      ],
+      "evidenceAvailable": true
+    }
+  ],
+  "humanDecisionPending": true
+}
