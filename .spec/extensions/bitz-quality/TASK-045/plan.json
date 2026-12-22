@@ -72,7 +72,7 @@
       "sha256": "4ea61bb4340c07fe3f08fa3c805d3e55904b5de6b2a8592fe1ade593a40b3fe8",
       "subjectCommit": "dc9e1c352125698f0b1dac41615970286790879e",
       "role": "current_gate",
-      "roleReason": "P1 通過確定後の clean な作業ツリーで interpret 用 context を取得した一次結果。resolution.complete は true、revision.dirty は false、診断 0 件",
+      "roleReason": "P1 通過確定後の作業ツリーで interpret 用 context を取得した一次結果（出力先 context-TASK-045.json のリダイレクト作成直後のため revision.dirty は true）。resolution.complete は true、診断 0 件",
       "argv": [
         "bitz",
         "context",
