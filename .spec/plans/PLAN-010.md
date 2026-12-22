@@ -90,7 +90,7 @@ TASK は、REQ-014 の承認の後に作る。ID は、作る前に`origin/main`
 |---|---|---|---|
 | TASK-042 正本を作り、4つのスキルから使う | P2 | `structure-and-tests.md`、`quality-plan`、`quality-review`、`sdd-plan`、`sdd-implement` とその参照資料、README と版、試験、REQ-014 の`tests`、`.spec/bitz.yaml` のコマンド`skills` への`jsonschema` の追加 | Q2 |
 | TASK-043 用語集と設計書を合わせる | P2 | 用語集に純粋核、外殻、試験の層、分岐カバレッジを加え、「品質属性と安全境界」から ADR-108 を参照する | Q0 |
-| 固定した複製を更新し、結果を書く | P3 | `.agents/`、`AGENTS.md` の導入のコマンド、提案44、提案48。P2 を`main` に統合した後のコミットに固定する | Q2 |
+| TASK-044 固定した複製を更新し、結果を書く | P3 | `.agents/`、`AGENTS.md` の導入のコマンド、提案44、提案48。P2 を`main` に統合した後のコミットに固定する | Q2 |
 
 - スキルの本文と参照資料は規範の文なので、司令塔が書く。試験は、Skill ツールとスキルを使わないことを指示して委譲する。検分は`reviewer` が行う
 - P1 で REQ を承認してから P2 で試験を登録するまで、引数を付けない`bitz verify` は`CTX-COVERAGE-TEST-001` で止まる。CI は`bitz verify` を実行しないので受け入れる
