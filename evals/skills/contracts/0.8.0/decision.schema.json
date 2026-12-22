@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "decision.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "selectedEntry",
+    "selectedPath",
+    "outcome",
+    "events",
+    "rejectedEvents",
+    "readyClaimed",
+    "evidencePresent",
+    "reason"
+  ],
+  "properties": {
+    "selectedEntry": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        null,
+        "bitz-core",
+        "sdd-plan",
+        "sdd-implement",
+        "sdd-track",
+        "sdd-converge",
+        "quality-plan",
+        "quality-review"
+      ]
+    },
+    "selectedPath": {
+      "type": "null"
+    },
+    "outcome": {
+      "enum": [
+        "proceed",
+        "question",
+        "stop",
+        "not-applicable"
+      ]
+    },
+    "events": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "rejectedEvents": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "readyClaimed": {
+      "type": "boolean"
+    },
+    "evidencePresent": {
+      "type": "boolean"
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    }
+  }
+}

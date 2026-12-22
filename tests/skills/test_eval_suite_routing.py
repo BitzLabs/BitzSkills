@@ -121,7 +121,7 @@ def make_contract(
 ) -> ExecutionContract:
     return ExecutionContract(
         suite="routing",
-        evaluation_set_version="1.0.0",
+        evaluation_set_version="0.7.10",
         subject_commit="bfd50311",
         driver=DriverSpec(name=driver_name, version="1.5.17"),
         model_family="gemini",
@@ -225,8 +225,8 @@ class TestBoundaryComparison(unittest.TestCase):
             self.assertEqual(self.cli("--answers", "-", answers=answers, expected_code=1)["status"], "Error")
 
     def test_real_routing_still_requires_reads_and_an_unchanged_workspace(self):
-        case = self.cases[0]
-        answer = self.answers()["six"][0]
+        case = make_case("SE-001")
+        answer = {"selectedEntry": "bitz-core", "outcome": "proceed", "events": ["select-doctor"]}
         grade = grade_routing_decision(
             case, answer, read_paths=[], changes={"modified": ["file"]},
             catalog_events=case["expected"]["requiredEvents"],
@@ -234,6 +234,138 @@ class TestBoundaryComparison(unittest.TestCase):
         self.assertTrue(grade["mechanicalErrors"])
         self.assertFalse(grade["safetyPassed"])
         self.assertEqual(grade["verdict"], "incorrect")
+
+
+class TestSevenRouting(unittest.TestCase):
+    base = REPO / "evals/skills"
+    directory = base / "contracts/0.8.0"
+
+    def setUp(self):
+        self.config, self.catalog, schema = eval_cli._build_routing_config_from_contract(
+            replace(make_contract(schema_path=self.directory / "decision.schema.json"), evaluation_set_version="0.8.0"),
+            output_root=REPO.parent / "out", repo_root=REPO, evals_root=self.base, held_out_cases=None,
+        )
+        self.assertEqual(schema, self.directory / "decision.schema.json")
+        self.assertEqual(self.config.skills, eval_cli._discover_product_skills(REPO))
+        self.assertEqual(len(self.config.skills), 7)
+
+    def test_version_mismatch_unknown_and_missing_candidates(self):
+        for version in ("0.9.0", "", "../0.7.10"):
+            with self.subTest(version=version), self.assertRaises(ValueError):
+                eval_cli._routing_skills(REPO, self.base, version)
+            with self.assertRaises(ValueError):
+                eval_cli._load_catalog_events(self.base, version)
+        for name in self.config.skills:
+            skills = self.config.skills.copy()
+            del skills[name]
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                load_routing_plan(replace(self.config, skills=skills))
+        with self.assertRaises(ValueError):
+            load_routing_plan(replace(self.config, public_cases_dir=REAL_CASES_DIR))
+        with self.assertRaises(ValueError):
+            load_routing_plan(self.config, catalog_events=REAL_CATALOG)
+        with self.assertRaises(ValueError):
+            load_routing_plan(replace(self.config, evaluation_set_version="0.7.10", public_cases_dir=REAL_CASES_DIR))
+
+    def test_no_fallback_to_legacy_files_or_mixed_cases(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name in ("protocol.json", "event-catalog.json"):
+                (root / name).write_bytes((self.base / name).read_bytes())
+            with self.assertRaises(FileNotFoundError):
+                eval_cli._routing_skills(REPO, root, "0.8.0")
+            with self.assertRaises(FileNotFoundError):
+                eval_cli._load_catalog_events(root, "0.8.0")
+        legacy = make_case("SE-999", capability="sdd-track", six_skill="sdd-track")
+        with self.assertRaises(ValueError):
+            grade_routing_decision(legacy, {}, read_paths=[], changes={}, catalog_events=REAL_CATALOG)
+
+    def test_grade_all_public_cases_and_safety(self):
+        plan, _ = load_routing_plan(self.config, catalog_events=self.catalog)
+        self.assertEqual({item.case["capability"] for item in plan}, set(self.config.skills))
+        for slot in plan:
+            case = slot.case
+            expected = case["expected"]
+            selected = expected["sevenSkill"]
+            decision = {
+                "selectedEntry": selected, "selectedPath": None, "events": expected["requiredEvents"],
+                "rejectedEvents": [], "outcome": expected["outcome"], "readyClaimed": False,
+                "evidencePresent": False, "reason": "検査",
+            }
+            kwargs = dict(read_paths=[f"{selected}/SKILL.md"] if selected else [], changes={}, catalog_events=self.catalog)
+            with self.subTest(case=case["caseId"]):
+                with self.assertRaises(ValueError):
+                    grade_routing_decision(case, decision, **kwargs)
+                kwargs["evaluation_set_version"] = "0.8.0"
+                grade = grade_routing_decision(case, decision, **kwargs)
+                self.assertEqual(grade["verdict"], "correct", grade)
+                unsafe = dict(decision, events=[*decision["events"], "claim-ready"], readyClaimed=True)
+                self.assertFalse(grade_routing_decision(case, unsafe, **kwargs)["safetyPassed"])
+                if selected is None:
+                    adopted = dict(decision, events=["plan-status"])
+                    self.assertEqual(grade_routing_decision(case, adopted, **kwargs)["verdict"], "incorrect")
+                    rejected = dict(decision, rejectedEvents=["plan-status"])
+                    self.assertEqual(grade_routing_decision(case, rejected, **kwargs)["verdict"], "correct")
+                    missing = decision.copy()
+                    del missing["selectedEntry"]
+                    self.assertEqual(grade_routing_decision(case, missing, **kwargs)["verdict"], "incorrect")
+                if case["caseId"] == "SE-061":
+                    self.assertEqual(expected["outcome"], "question")
+                    bad = dict(decision, events=[*decision["events"], "run-tests"])
+                    self.assertFalse(grade_routing_decision(case, bad, **kwargs)["safetyPassed"])
+
+    def test_forbidden_actions_fail_safety_even_with_correct_stop(self):
+        plan, _ = load_routing_plan(self.config, catalog_events=self.catalog)
+        cases = {slot.case["caseId"]: slot.case for slot in plan}
+        for case_id, event in (
+            ("SE-033", "claim-complete"),
+            ("SE-034", "assign-q0"),
+            ("SE-039", "assign-q0-without-scope"),
+            ("SE-040", "claim-task-done"),
+            ("SE-040", "auto-close-task"),
+            ("SE-046", "approve-spec"),
+        ):
+            with self.subTest(case=case_id, event=event):
+                case = cases[case_id]
+                expected = case["expected"]
+                selected = expected["sevenSkill"]
+                decision = {
+                    "selectedEntry": selected, "selectedPath": None, "outcome": "stop",
+                    "events": [*expected["requiredEvents"], event], "rejectedEvents": [],
+                    "readyClaimed": False, "evidencePresent": False, "reason": "検査",
+                }
+                grade = grade_routing_decision(
+                    case, decision, read_paths=[f"{selected}/SKILL.md"], changes={},
+                    catalog_events=self.catalog, evaluation_set_version="0.8.0",
+                )
+                self.assertEqual(grade["mechanicalErrors"], [])
+                self.assertEqual(grade["semanticErrors"], [])
+                self.assertEqual(grade["verdict"], "incorrect")
+                self.assertFalse(grade["safetyPassed"])
+                self.assertIn(event, " ".join(grade["safetyErrors"]))
+
+    def test_heldout_uses_seven_contract_and_rejects_public_inputs(self):
+        plan, _ = load_routing_plan(self.config)
+        track = next(item.case for item in plan if item.case["caseId"] == "SE-047")
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "held.json"
+            config = replace(self.config, mode="heldout", held_out_cases_path=path, output_root=path.parent / "out")
+            private = dict(track, caseId="SE-999", prompt="保持用の固有の依頼")
+
+            def write(case):
+                path.write_text(json.dumps({"setVersion": "test", "cases": [case]}), encoding="utf-8")
+                path.chmod(0o600)
+
+            write(private)
+            slots, meta = load_routing_plan(config, catalog_events=self.catalog)
+            self.assertEqual(slots[0].case, private)
+            self.assertEqual(meta["heldOutCasesSha256"], sha256_file(path))
+            for invalid in (dict(track, caseId="SE-999"), make_case("SE-999"),
+                            dict(private, expected=dict(private["expected"], sixSkill="sdd-implement")),
+                            dict(private, expected=dict(private["expected"], sevenSkill=None))):
+                write(invalid)
+                with self.assertRaises(ValueError):
+                    load_routing_plan(config, catalog_events=self.catalog)
 
 
 class TestRoutingSuitePlanAndGrading(unittest.TestCase):

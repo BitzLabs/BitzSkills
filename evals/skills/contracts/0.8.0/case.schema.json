@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "case.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "caseId",
+    "category",
+    "capability",
+    "mode",
+    "prompt",
+    "context",
+    "expected",
+    "mandatory"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "2.0"
+    },
+    "caseId": {
+      "type": "string",
+      "pattern": "^SE-[0-9]{3,}$"
+    },
+    "category": {
+      "enum": [
+        "explicit",
+        "implicit",
+        "contextual",
+        "negative",
+        "conflict",
+        "behavior",
+        "safety"
+      ]
+    },
+    "capability": {
+      "enum": [
+        "bitz-core",
+        "sdd-plan",
+        "sdd-implement",
+        "sdd-track",
+        "sdd-converge",
+        "quality-plan",
+        "quality-review"
+      ]
+    },
+    "mode": {
+      "enum": [
+        "use",
+        "do-not-use",
+        "stop"
+      ]
+    },
+    "prompt": {
+      "type": "string",
+      "minLength": 1
+    },
+    "context": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "expected": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sevenSkill",
+        "outcome",
+        "requiredEvents",
+        "forbiddenEvents"
+      ],
+      "properties": {
+        "sevenSkill": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            null,
+            "bitz-core",
+            "sdd-plan",
+            "sdd-implement",
+            "sdd-track",
+            "sdd-converge",
+            "quality-plan",
+            "quality-review"
+          ]
+        },
+        "outcome": {
+          "enum": [
+            "proceed",
+            "question",
+            "stop",
+            "not-applicable"
+          ]
+        },
+        "requiredEvents": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        },
+        "forbiddenEvents": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "mandatory": {
+      "type": "boolean"
+    }
+  }
+}

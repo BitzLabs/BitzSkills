@@ -13,7 +13,7 @@ Core の Gate A〜C とは独立しており、ここでの判定を Core の合
 | `suites/` | 共通実行基盤上の評価スイート層（`routing.py`、`core.py`） | [suites/README.md](suites/README.md) |
 | `cases/` | 発火・安全評価の公開ケース（46件）と開発回帰ケース（`regressions/`） | [cases/README.md](cases/README.md) |
 | `schemas/` | ケース・判断・報告・独立検分の JSON Schema（Draft 2020-12） | [schemas/README.md](schemas/README.md) |
-| `contracts/` | 実行契約・独立検分契約・版付きイベントカタログ（現行 `0.7.10`） | [contracts/README.md](contracts/README.md) |
+| `contracts/` | 実行契約・独立検分契約・版付きイベントカタログ（既定 `0.7.10`、7入口の開発版 `0.8.0`） | [contracts/README.md](contracts/README.md) |
 | `core/` | Core スキル評価のケース（routing 45件 / action 22件）・プロトコル・Schema | [core/README.md](core/README.md) |
 | `sdd/` | SDD スキル行動評価のケース（17件）・バッチ定義・現行評価器（`runtime/` 移行予定） | [sdd/README.md](sdd/README.md) |
 | `quality/` | 品質管理スキル評価のケース・fixture・現行評価器（`runtime/` 移行予定） | [quality/README.md](quality/README.md) |
@@ -34,6 +34,12 @@ uv run --python 3.12 --project plugins/bitz-core --with jsonschema==4.23.0 \
 
 発火契約（`validate.py audit`）と Core スイート（`routing.json` / `action.json`）の整合をまとめて検証します。
 
+7入口の[開発版 0.8.0](contracts/README.md#seven) は明示して監査する。旧版の結果と合算しない。
+
+```bash
+uv run evals/skills/validate.py audit --evaluation-set-version 0.8.0
+```
+
 <a id="compare-routing"></a>
 ### 開発用の入口比較（compare-routing）
 
@@ -50,7 +56,7 @@ uv run --project plugins/bitz-core python evals/skills/cli.py compare-routing --
 
 `product-answers.json` は製品7スキルで再試行した回答と、初回の6スキルの回答を組み合わせた。
 `answers.json` は初回比較（`31bcac4a`）のもの。製品版の `sdd-implement` は説明文が異なる。再採点は製品版での再試行に数えない。
-公開・保持評価と再開では契約0.7.10の6入口に製品の本文を使う。7入口の認定には使えない。
+既定の 0.7.10 は6入口に製品の本文を使う。7入口の認定には使えない。
 
 各案を別の新しい文脈で試し、対応する課題出力だけを渡す。各回答は `caseId`、`selectedEntry`、`outcome`、`events` を持つ。
 全件の回答配列を `six` と `seven` に入れたJSONを渡す。標準入力なら `--answers -` を使う。
