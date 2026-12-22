@@ -27,7 +27,7 @@ python3 <スキル>/scripts/github_setup.py check [--repo <owner>/<repo>] [--dra
 - 一覧は `per_page=100` と `page` を付けて読む。応答の `Link` ヘッダーに `rel="next"` がある間、`page` を1ずつ増やす。応答が示す URL はたどらない。
   50ページを読んでも続きがあれば、最後まで読めなかったものとする。
 - 下の表の要求の応答は、状態コードと、表に書いた形で解釈する。表にない状態コード、形の違い、必要な項目の不足は「読めない」とし、理由を示す。
-- ブランチの名前とファイルのパスは、URL に使えない文字を符号化する。
+- ブランチの名前とファイルのパスは、URL に使えない文字を符号化する。ブランチの名前の `/` は、ルールと従来の保護の要求では `%2F` とする。
 
 | 名前 | 要求（`repos/<owner>/<repo>` の後） | 読めた場合 | 設定がないと確かめられた場合 | 利用不可と確かめられた場合 |
 |---|---|---|---|---|
@@ -55,7 +55,7 @@ python3 <スキル>/scripts/github_setup.py check [--repo <owner>/<repo>] [--dra
 ## 3. 項目
 
 項目の `key` は方針のキーと同じとし、必須のチェックの報告だけ `merge.requiredChecks.reported` とする。`issue.labels` は、9つの名前ごとに1つの項目とする。
-方針に期待値がなければ対象外とする。`merge.requiredChecks.reported` は、`merge.requiredChecks` がないか空なら対象外とする。
+方針に期待値がなければ対象外とする。`merge.requiredChecks` の配列が空なら期待値がないものとし、`merge.requiredChecks` と `merge.requiredChecks.reported` を対象外とする。
 
 ### 3.1 合成しない項目
 
@@ -83,6 +83,7 @@ python3 <スキル>/scripts/github_setup.py check [--repo <owner>/<repo>] [--dra
 - **リポジトリの設定**: リポジトリの `allow_merge_commit`、`allow_squash_merge`、`allow_rebase_merge`。統合の方法だけで使う。
 
 仕組みごとに、読めた（設定がない場合を含む）、利用不可、読めない、のどれかとする。利用不可の仕組みは、制限も保護もないものとして合成する。
+制限は足されるだけなので、途中まで読めた仕組みでも、読めた制限は成り立つものとして使う。応答の一部だけが欠けた場合は、その欠けた部分が影響する項目だけを、一部を読めないものとする。
 
 ### 3.3 合成する項目
 
@@ -117,7 +118,7 @@ python3 <スキル>/scripts/github_setup.py check [--repo <owner>/<repo>] [--dra
   `required_pull_request_reviews.bypass_pull_request_allowances` の `users`、`teams`、`apps` を、`User:<番号>`、`Team:<番号>`、`Integration:<番号>` として加える。
 - 表記にできない種類は `<種類>` のまま実際の値に示し、方針にない者とする。
 - どちらの仕組みにもルールか保護がなければ、迂回できる者を定める保護がないので、期待値によらず不一致とし、その理由を示す。
-- ルールセットのどれかの `bypass_actors` を読めなければ、この項目では、ルールセットを読めない仕組みとする。
+- ルールセットのどれかの `bypass_actors` を読めなければ、この項目の一部を読めないものとする。読めたルールセットの者は数える。
 - 従来の保護を独自の役割の権限で迂回できる者は、API に現れないので数えられない。
 
 ### 3.5 統合の方法
@@ -134,7 +135,7 @@ python3 <スキル>/scripts/github_setup.py check [--repo <owner>/<repo>] [--dra
 1. 方針の名前ごとに、提供元のアプリの指定を、ルールセットの `integration_id` と従来の保護の `app_id` から求める。値がないか負の数なら、指定がないとする。同じ名前に複数の指定があれば、すべての報告を求める。
 2. 調べる PR を新しい順に見て、先頭のコミットのチェックとステータスから報告を探す。すべての名前の報告が見つかれば、そこで止めてよい。
 3. 指定がなければ、チェックの `name` かステータスの `context` が等しければ報告とする。結論によらない。
-4. 指定があれば、チェックの `name` と `app.id` が等しければ報告とする。名前が等しいステータスだけが見つかった場合は、提供元を確かめられないものとする。
+4. 指定があれば、チェックの `name` と `app.id` が等しければ報告とする。名前が等しいステータスだけが見つかった場合と、名前が等しいチェックに `app` がない場合は、提供元を確かめられないものとする。
 5. 結果は次の順で決める。
 
 | 条件 | 結果 |
@@ -154,7 +155,7 @@ python3 <スキル>/scripts/github_setup.py check [--repo <owner>/<repo>] [--dra
   - `label`: 方針のどのラベルとも等しくないラベル
   - `required-check`: 方針の必須のチェックにない、必須のチェック
   - `rule`: §3.3〜§3.5 で使わない種類のルールと、使う種類のうち、対応する項目のすべてに期待値がないもの
-  - `classic-protection`: 従来の保護で有効な `required_signatures`、`required_conversation_resolution`、`lock_branch`、`block_creations`、`restrictions` と、対応する項目のすべてに期待値がない保護
+  - `classic-protection`: 従来の保護で有効な `required_signatures`、`required_conversation_resolution`、`lock_branch`、`block_creations`、`restrictions` と、対応する項目のすべてに期待値がない保護。`name` は API の項目名とする（強制プッシュの禁止は `allow_force_pushes`）。`branch.bypassActors` に対応する保護は、`required_pull_request_reviews` と `enforce_admins` とする
 - 読めないために全部を示せなければ、その理由を `unlistedNotes` に示す。
 - **表示だけの情報**: `description`、`visibility`、`forkPullRequestApproval`（フォークの承認の `approval_policy`）を `information` に示す。読めなければ値を `null` とし、理由を示す。
 
