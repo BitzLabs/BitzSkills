@@ -1,0 +1,61 @@
+---
+id: "TASK-047"
+title: "GitHub の設定のチェックと、github-setup スキルの初版を作る"
+status: "open"
+relations:
+  addresses:
+    - REQ-017:AC-01
+    - REQ-017:AC-02
+    - REQ-017:AC-03
+    - REQ-017:AC-04
+    - REQ-017:AC-05
+    - REQ-017:AC-06
+    - REQ-017:AC-07
+    - REQ-017:AC-08
+    - REQ-017:AC-09
+    - REQ-017:AC-10
+    - REQ-017:AC-11
+    - REQ-017:AC-12
+    - REQ-017:AC-13
+  requires:
+    - TASK-046
+changes:
+  - "plugins/bitz-github/"
+  - "tests/unit/bitz-github/"
+  - "tests/bitz-github/"
+  - "tests/tools/arch-config-github.json"
+  - ".github/workflows/ci.yml"
+  - "tests/tools/test_repo_wiring.py"
+  - ".spec/bitz.yaml"
+  - "AGENTS.md"
+  - ".spec/requirements/REQ-017.md"
+  - ".spec/extensions/bitz-sdd/TASK-047/"
+  - ".spec/extensions/bitz-quality/TASK-047/"
+x-plan: PLAN-012
+x-phase: P3
+x-risk: Q2
+---
+
+# TASK-047 GitHub の設定のチェックと、github-setup スキルの初版を作る
+
+## Objective
+
+規範に項目と比較の規則を加え、SettingsCheck を作る（REQ-017）。`github-setup` スキルの初版として、方針の草案を作る手順と、チェックを実行して結果を説明する手順を書く。
+設定の適用を求められたら、この版ではできないことを伝えて止まるように書く。
+
+構造メモ:
+
+- 責務: 取得は、GitHub の応答を項目の実際の値か、確かめられない理由に直す。比較は、方針と実際の値から、項目の結果を返す。表示は、結果を JSON かテキストに直す。
+- 境界: 応答の解釈、保護の合成、比較、終了コードの決定、表示の組立てを純粋核とする。`gh` の起動と標準出力への書き出しを外殻とする。外殻は GET の要求だけを作れる形にする。
+- 試験の層: AC-02〜AC-04、AC-10〜AC-12 は `unit`、AC-01、AC-05〜AC-09 は `gh` の代役を使う `integration`、AC-13 は `e2e` で確かめる。AC-05〜AC-07 の応答の解釈は `unit` でも確かめる。
+
+## Completion Criteria
+
+- 規範に、すべての項目の API、比較の規則、利用不可と確認不能を見分ける条件がある
+- 従来のブランチ保護だけ、ルールセットだけ、両方、組織のルールセットの各場合を試験で確かめている
+- 権限の不足で項目を省いた応答、404、通信の失敗を、一致としない試験がある
+- 代役が受け取った要求がすべて GET であることを試験で確かめている
+- AC-01〜AC-13 を REQ-017 の `tests` に登録し、`record verify` が通過している
+- このリポジトリで実行した結果と、同じ時点の `gh api` の結果を比べた記録が JOURNAL にある
+- `github-setup` の本文に、設定を変える操作がない
+- 品質の計画と、作業者と別の担当による独立品質レビューが記録してある
