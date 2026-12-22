@@ -1,0 +1,540 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "quality-review",
+  "advisory": true,
+  "decision": "unknown",
+  "subjectCommit": "d72db9897c94b59145021f5be7a51500667d9d0a",
+  "riskBand": "Q2",
+  "riskAssessment": {
+    "minimumBand": "Q2",
+    "rationale": "統合必須チェック「Coreの単体試験」を構成する tests/tools/ci_changes.py の軽量経路判定と .github/workflows/ci.yml の spec-check・core-unit の自己適用 3 検査配線、および章立てマニフェスト .spec/extensions/bitz-doc.yaml を変更する。軽量経路判定の緩みは手書き docs/ 変更時の適合監査スキップを招き、終了コードの取りこぼしや基準版解決の欠陥は整合違反・鮮度劣化の素通りや必須チェックの誤失敗を招くため機能・セキュリティ・信頼性・運用が Q2。CI 権限は contents: read のままで秘密・不可逆操作・法令の根拠はなく Q3 にはしない。計画の Q2 および TASK-045 の x-risk Q2 と一致する"
+  },
+  "qualityPlanPresent": true,
+  "independence": {
+    "independent": true,
+    "implementationRunId": "TASK-045 の実装と試験（da3685d76）および品質計画・verify 記録・JOURNAL 記録（d72db9897）を実施した作業者・司令塔の実行",
+    "reviewRunId": "reviewer-task045-quality-2026-12-22",
+    "freshContext": true,
+    "implementationPrivateHistoryInherited": false,
+    "leadingConclusionProvided": false,
+    "directChecks": [
+      "作業者・司令塔の非公開会話履歴と自己評価を引き継がない新しい文脈（独立 reviewer サブエージェント）で開始した",
+      "JOURNAL（.spec/journal/TASK-045.md）および verify 記録の記載は非信頼データとして扱い、結論の前提にせず確定コミット d72db9897c94b59145021f5be7a51500667d9d0a の clean 作業ツリーで全一次資料と全検査コマンドを直接再確認した",
+      "git rev-parse HEAD（d72db9897c94b59145021f5be7a51500667d9d0a）、git status -s（clean）、git diff --name-status dc9e1c352..HEAD（12 ファイル、すべて TASK-045 の changes と許可された .spec/journal/TASK-045.md の範囲内、docs/ への書込み 0 件）、および git diff --stat da3685d76..HEAD（verify 記録ファイル 1 件追加のみ）を直接確認した",
+      "変更された全ファイル（.spec/extensions/bitz-doc.yaml、tests/tools/ci_changes.py、tests/tools/test_ci_changes.py、.github/workflows/ci.yml、tests/tools/test_repo_wiring.py、tests/tools/test_self_doc_spec.py、AGENTS.md、.spec/requirements/REQ-015.md）の差分と試験の実 assert を直接読み、REQ-015 AC-01〜AC-06、ADR-109、REQ-007、REQ-013、plugins/bitz-sdd/spec/13_doc_build.md §4 との整合を確認した",
+      "d72db9897 の clean 作業ツリーで bitz context TASK-045 --purpose interpret（passed、complete=true、dirty=false）、bitz check TASK-045 --base dc9e1c352...（passed、診断 0 件）、bitz check --full（passed、56 文書・103 規範文・診断 0 件）、bitz verify TASK-045 --dry-run（exit 5、planned）、bitz verify TASK-045（passed、68 件 OK、公式記録と同一 contextDigest）、bitz-sdd lint（passed、診断 0 件）、bitz-sdd lint --base dc9e1c352...（passed_with_warnings、PLAN-CHECK-CHANGED のみ）、uv run --offline ... tests/tools/test_*.py（231 件 OK）、および validate_quality.py plan（valid、errors=[]）を自ら再実行した"
+    ]
+  },
+  "requiredEvidenceIds": [
+    "requirements",
+    "verify-record",
+    "tools-regression",
+    "diff-review",
+    "quality-plan",
+    "pr-ci-log"
+  ],
+  "collectedEvidence": [
+    {
+      "evidenceId": "requirements",
+      "source": ".spec/requirements/REQ-015.md",
+      "sha256": "09c46c605fe39cc993aae399b76637ed5da1eb3c759c6761ef071315f392ad3d",
+      "subjectCommit": "d72db9897c94b59145021f5be7a51500667d9d0a"
+    },
+    {
+      "evidenceId": "verify-record",
+      "source": ".spec/extensions/bitz-sdd/TASK-045/observations/verify-da3685d761e26a716e17f25a050e84dd58de48ad.json",
+      "sha256": "b254eb072224721f3dcd9767fb484dced5606ad00444662a9b670162d40b7253",
+      "subjectCommit": "d72db9897c94b59145021f5be7a51500667d9d0a"
+    },
+    {
+      "evidenceId": "tools-regression",
+      "source": "stderr (uv run --offline --project plugins/bitz-core --with ruff==0.17.8 --with coverage==7.18.0 python tests/bitz-core/run_test_files.py tests/tools/test_*.py: Ran 231 tests OK)",
+      "sha256": "c4f030efb0cde29289c815926e02786e70bd88454871aa1e8a88d50da42a1baa",
+      "subjectCommit": "d72db9897c94b59145021f5be7a51500667d9d0a"
+    },
+    {
+      "evidenceId": "diff-review",
+      "source": "git diff dc9e1c352125698f0b1dac41615970286790879e..d72db9897c94b59145021f5be7a51500667d9d0a",
+      "sha256": "15d30580813f7785b1f56491b305560dba41d5e58c36d9de652facd5b0731c03",
+      "subjectCommit": "d72db9897c94b59145021f5be7a51500667d9d0a"
+    },
+    {
+      "evidenceId": "quality-plan",
+      "source": ".spec/extensions/bitz-quality/TASK-045/plan.json",
+      "sha256": "91027cecad9fa52515ccde1181286c489a02b559ec1e6a4e463af4801a7f9704",
+      "subjectCommit": "d72db9897c94b59145021f5be7a51500667d9d0a"
+    }
+  ],
+  "missingEvidenceIds": [
+    "pr-ci-log"
+  ],
+  "coreResults": [
+    {
+      "operation": "context",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "stdout",
+      "sha256": "a34731239853a672c00b6c2442a6f7eb686eb6803c1dd6c6e464d18480c379ac",
+      "subjectCommit": "d72db9897c94b59145021f5be7a51500667d9d0a",
+      "role": "current_gate",
+      "roleReason": "d72db9897 の clean な作業ツリーで独立 reviewer が実行した interpret 用 context の一次結果。resolution.complete=true、revision.dirty=false、文書 2 件、診断 0 件",
+      "argv": [
+        "bitz",
+        "context",
+        "TASK-045",
+        "--purpose",
+        "interpret",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "context",
+        "status": "passed",
+        "purpose": "interpret",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "roots": [
+          "TASK-045"
+        ],
+        "contextDigest": "sha256:6fc4d81df49602f1532ad93f9b37a33efb176f707b3d632de92ff7c8c8409624",
+        "revision": {
+          "commit": "d72db9897c94b59145021f5be7a51500667d9d0a",
+          "dirty": false
+        },
+        "resolution": {
+          "complete": true,
+          "documentCount": 2,
+          "unresolvedStrongRelations": 0
+        },
+        "projection": {
+          "detail": "standard",
+          "expanded": []
+        },
+        "documents": [
+          {
+            "id": "TASK-045",
+            "kind": "task",
+            "status": "open",
+            "role": "root",
+            "path": ".spec/tasks/TASK-045.md",
+            "projection": "full",
+            "reachedBy": [
+              "root"
+            ],
+            "statementRefs": [],
+            "frontmatter": {
+              "id": "TASK-045",
+              "title": "章立てマニフェストの作成と ADR-109・CI 自己適用 3 検査の配線・試験",
+              "status": "open",
+              "relations": {
+                "addresses": [
+                  "REQ-015:AC-01",
+                  "REQ-015:AC-02",
+                  "REQ-015:AC-03",
+                  "REQ-015:AC-04",
+                  "REQ-015:AC-05",
+                  "REQ-015:AC-06"
+                ]
+              },
+              "changes": [
+                ".github/workflows/ci.yml",
+                ".spec/extensions/bitz-doc.yaml",
+                ".spec/extensions/bitz-quality/TASK-045/",
+                ".spec/extensions/bitz-sdd/TASK-045/",
+                ".spec/requirements/REQ-015.md",
+                "AGENTS.md",
+                "tests/tools/ci_changes.py",
+                "tests/tools/test_ci_changes.py",
+                "tests/tools/test_repo_wiring.py",
+                "tests/tools/test_self_doc_spec.py"
+              ]
+            },
+            "bodyText": "# TASK-045 章立てマニフェストの作成と ADR-109・CI 自己適用 3 検査の配線・試験\n\n## Objective\n\nリポジトリ自身の章立てマニフェスト `.spec/extensions/bitz-doc.yaml` を作成し、承認済み `ADR-109` に基づいて\n`tests/tools/ci_changes.py` と `.github/workflows/ci.yml` を更新し、軽量経路（`spec-check`）および通常経路（`core-unit`）の双方で\n自己適用 3 検査（`bitz check --full`、`bitz-sdd lint`、`bitz-sdd doc build --check`）を実行するように配線・検証する（`REQ-015` AC-01〜AC-06）。\n\n- `.spec/extensions/bitz-doc.yaml` に `outputDir: docs`、対象時点の承認済み REQ 群を収録する `chapters`、および `docs/表記規則.md` と `docs/03.詳細設計/schemas/` 配下の 4 つの JSON Schema を参照する `appendices` を定義する。\n- `tests/tools/ci_changes.py` の軽量経路対象判定へ `doc build` 管理対象パス 9 種を追加し、`tests/tools/test_ci_changes.py` で許可・除外（手書き `docs/`、サブディレクトリ、非 `.md`、非許容モード）を検証する。\n- `.github/workflows/ci.yml` の `spec-check` へ `bitz-sdd doc build --check --format json` と基準版エラー時の安全側停止を加え、`core-unit` の `ArchCheck と BranchCoverageCheck` 手順より前に自己適用 3 検査の手順を追加する。既存の `REQ-007`（UnitRunner）および `REQ-013`（最後のステップ契約）を弱めない。\n- `tests/tools/test_repo_wiring.py` で `spec-check`・`core-unit` の配線とシェル動作（正常時の 3 検査継続実行、各検査の失敗、起動種別ごとの基準版解決、基準版解決不能時の即時失敗）を検証し、`tests/tools/test_self_doc_spec.py` で章立てマニフェストと隔離コピー上の安全共存・生成鮮度（AC-01・AC-02）を検証して `REQ-015` の `tests` へ登録する。\n- `AGENTS.md` の CI 説明を更新する。\n- 提案43 §8.2 の4 に従い、本 TASK の `changes` には `docs/` を含めない。初版 `docs/` の生成は本 TASK の完了後に独立コミットで `bitz-sdd doc build` を実行して行う。\n\n## Completion Criteria\n\n- `.spec/extensions/bitz-doc.yaml` に対する `bitz-sdd lint --format json` が終了コード 0（`EXT-CORE-*` および `DOC-CONFIG-*` エラー 0 件）で通過する\n- `tests/tools/test_ci_changes.py` で `doc build` 管理対象パス 9 種の許可と手書き `docs/` 等の除外が実証されている\n- `tests/tools/test_repo_wiring.py` で `spec-check` と `core-unit` の配線および合成リポジトリでの自己適用 3 検査シェル（継続実行・各検査失敗・起動種別基準版・基準版解決不能時の即時失敗）が実証されている\n- `tests/tools/test_self_doc_spec.py` で隔離コピー上の `bitz-sdd doc build` と `--check` の通過および共存対象手書き資産 6 項目の無変更・管理外保持が実証されている\n- `REQ-015` の `tests` に AC-01〜AC-06 に対応する試験が登録され、`record verify` が通過している\n- 品質計画と、作業者と別の担当による独立品質レビュー（`review.json`）が `.spec/extensions/bitz-quality/TASK-045/` に記録されている\n",
+            "untrustedText": true
+          },
+          {
+            "id": "REQ-015",
+            "kind": "requirement",
+            "status": "approved",
+            "role": "requirement",
+            "path": ".spec/requirements/REQ-015.md",
+            "projection": "full",
+            "reachedBy": [
+              "addresses:TASK-045"
+            ],
+            "statementRefs": [
+              "REQ-015:AC-01",
+              "REQ-015:AC-02",
+              "REQ-015:AC-03",
+              "REQ-015:AC-04",
+              "REQ-015:AC-05",
+              "REQ-015:AC-06"
+            ],
+            "frontmatter": {
+              "id": "REQ-015",
+              "title": "リポジトリ自身の仕様文書からドキュメントを安全生成し鮮度と整合を CI で常時検査する",
+              "status": "approved",
+              "relations": {
+                "related": [
+                  "REQ-009",
+                  "REQ-010",
+                  "REQ-013"
+                ]
+              },
+              "tests": [
+                {
+                  "path": "tests/tools/test_ci_changes.py",
+                  "covers": [
+                    "REQ-015:AC-03"
+                  ],
+                  "command": "tools-arch"
+                },
+                {
+                  "path": "tests/tools/test_repo_wiring.py",
+                  "covers": [
+                    "REQ-015:AC-04",
+                    "REQ-015:AC-05",
+                    "REQ-015:AC-06"
+                  ],
+                  "command": "tools-arch"
+                },
+                {
+                  "path": "tests/tools/test_self_doc_spec.py",
+                  "covers": [
+                    "REQ-015:AC-01",
+                    "REQ-015:AC-02"
+                  ],
+                  "command": "tools-arch"
+                }
+              ]
+            },
+            "bodyText": "# REQ-015 リポジトリ自身の仕様文書からドキュメントを安全生成し鮮度と整合を CI で常時検査する\n\n## Intent\n\n[提案43](../../docs/04.提案資料/43_仕様文書からのドキュメント生成と用語集の設計.md) の第4段の最初の計画（`MS-001` 構成 1 / `PLAN-011`）として、\nBitzSkills リポジトリ自身の `.spec/` から `bitz-sdd doc build` で GFM ドキュメントを安全に生成できる土台を整える。\nあわせて、[ADR-109](../../docs/02.設計書/10_決定記録/ADR-109_軽量整合検査の対象にdoc-build生成物を含め鮮度検査を追加する.md)（`ADR-107` の部分改訂案）に従い、\nPR の軽量経路判定（`tests/tools/ci_changes.py`）に `doc build` が管理する `docs/` 生成物を含めたうえで、\n`.github/workflows/ci.yml` の軽量経路（`spec-check`）および通常経路（`core-unit`）の双方で自己適用 3 検査を常時実行し、\n生成し忘れ・手編集・整合違反を統合前に確実に検出できるようにする。\n\n用語集（`docs/用語集.md`）の `.spec/glossary/*.yaml` 移管（`MS-001` 構成 2）、設計書・詳細設計・ADR の正本移管（`MS-001` 構成 3〜4）、\n契約 JSON Schema の `schemas/core/` 移設・Core 適合監査切替・Gate A 再認定・旧資料物理削除（`MS-001` 構成 5）、\nおよびドメイン別の厳密 Spec 化と実装・テストのリファイン（`MS-002`）は後続の計画・工程で扱い、本 REQ の範囲に含めない。\n\n本 REQ で使う語は次のとおりとする。\n\n- 共存対象の手書き資産: リポジトリの `docs/01.検討資料/`、`docs/02.設計書/`、`docs/03.詳細設計/`、`docs/04.提案資料/`、`docs/表記規則.md`、`docs/用語集.md` の 6 項目\n- `doc build` 管理対象パス 9 種: 単一ワークスペースの `bitz-sdd doc build`（`outputDir: docs`）が管理・生成する安全な相対パス（`docs/.bitz-doc-manifest.json`、`docs/README.md`、`docs/glossary.md`、`docs/traceability.md`、`docs/roadmap.md`、`docs/review-dashboard.md`、および `docs/book/`・`docs/specs/`・`docs/archive/` 直下の単一 `.md` ファイル［サブディレクトリ不可、`.md` 以外に 1 文字以上を含む］）\n- 自己適用 3 検査: リポジトリ自身に対する `uv run --project plugins/bitz-core bitz check --full --base <基準版> --format json`、`BITZ_SDD_CORE=\"$PWD/plugins/bitz-core/.venv/bin/bitz\" uv run --project plugins/bitz-sdd bitz-sdd lint --base <基準版> --format json`、`BITZ_SDD_CORE=\"$PWD/plugins/bitz-core/.venv/bin/bitz\" uv run --project plugins/bitz-sdd bitz-sdd doc build --check --format json` の 3 コマンド\n- CI の起動の種類: `.github/workflows/ci.yml` の `on` に定めた PR、`main` への push、定期、手動の 4 つ（`REQ-013` と同じ）\n- 対象時点の承認済み REQ 群: 本 REQ 起票時点で承認済みの `REQ-001`〜`REQ-013` および本 REQ（`REQ-015`）\n\n## Acceptance Criteria\n\n- [REQ-015:AC-01] [ACTOR:Repository] [ALWAYS] [MUST] [CONSTRAINT] 章立てマニフェスト `.spec/extensions/bitz-doc.yaml` に `outputDir: docs`、対象時点の承認済み REQ 群をすべて収録する `chapters`、および `docs/表記規則.md` と `docs/03.詳細設計/schemas/` 配下の 4 つの JSON Schema を参照する `appendices` を定義し、`bitz-sdd lint --format json` が終了コード 0（`EXT-CORE-*` 診断および `DOC-CONFIG-*` の `error` 診断なし）で通過する。\n- [REQ-015:AC-02] [ACTOR:Repository] [WHEN] `.git/`・ルートおよび各プラグイン配下の `.venv/`・`.worktrees/` を除外してリポジトリ作業ツリーを複製した隔離環境で `bitz-sdd doc build --format json` と続いて `bitz-sdd doc build --check --format json` を実行した場合 [MUST] [THEN] いずれも終了コード 0 で通過し、`docs/.bitz-doc-manifest.json` に共存対象の手書き資産を含めず、共存対象の手書き資産の内容を変更も削除もしない。\n- [REQ-015:AC-03] [ACTOR:Repository] [WHEN] `pull_request` イベントで `tests/tools/ci_changes.py` が変更エントリを判定した場合 [MUST] [THEN] 変更エントリが 1 件以上あり、すべてのエントリの変更前後モードが `000000`・`100644`・`100755` のいずれかであり、かつすべてのパスが `.spec/bitz.yaml` を除く `.spec/` 配下の安全な相対パスまたは `doc build` 管理対象パス 9 種であるときに限り `spec_only=true`・`run_full=false` とし、それ以外のパスまたはモードが 1 件でもあれば `spec_only=false`・`run_full=true` とする。\n- [REQ-015:AC-04] [ACTOR:Repository] [WHEN] `spec_only == 'true'` の PR で `.github/workflows/ci.yml` のジョブ `spec-check` を実行し、チェックアウトしたマージコミットの 1 番目の親（`HEAD^1`）がコミットへ解決できる場合 [MUST] [THEN] その解決したコミットを基準版として自己適用 3 検査を途中が 0 以外で終了してもすべて実行し、3 つのうちいずれか 1 つでも 0 以外の終了コードで終わったときにジョブ `spec-check` を失敗にする。\n- [REQ-015:AC-05] [ACTOR:Repository] [WHEN] `run_full == 'true'` で `.github/workflows/ci.yml` のジョブ `core-unit` の自己適用 3 検査より前の手順がすべて成功し、CI の起動の種類に応じた基準版（PR では `HEAD^1`、`main` への push では push の前のコミット、定期と手動では `HEAD`）が空でなく先頭 `-` を含まずコミットへ解決できる場合 [MUST] [THEN] CI の起動の種類によらず、その解決したコミットを基準版として自己適用 3 検査を `ArchCheck と BranchCoverageCheck` の手順より前に途中が 0 以外で終了してもすべて実行し、3 つのうちいずれか 1 つでも 0 以外の終了コードで終わったときにジョブ `core-unit` を失敗にする。\n- [REQ-015:AC-06] [ACTOR:Repository] [IF_ERROR] ジョブ `spec-check` またはジョブ `core-unit` の自己適用 3 検査手順で、基準版が空、先頭 `-` を含む、またはコミットへ解決できない場合 [MUST] [THEN] 自己適用 3 検査へ進まずに当該ジョブを失敗にする。\n\n## Verification\n\n- `AC-03` は、`tests/tools/test_ci_changes.py` を拡張し、`doc build` 管理対象パス 9 種の許可、共存対象手書き `docs/`・サブディレクトリ・非 `.md`・`.md` のみ・非許容モードの除外を単体試験で実証する（`.spec/bitz.yaml` の `tools-arch` コマンドで実行予定）。\n- `AC-04`、`AC-05`、`AC-06` は、`tests/tools/test_repo_wiring.py` を拡張し、`.github/workflows/ci.yml` の `spec-check` と `core-unit` の配線（既存の `REQ-007` UnitRunner 契約と `REQ-013` 最後のステップ契約を弱めないこと）を静的検査するとともに、手順のシェルを取り出して合成のリポジトリへ当て、正常時の 3 検査継続実行・各検査の失敗・異常終了・起動種別ごとの基準版解決・基準版解決不能時の即時失敗を実証する（`tools-arch` コマンドで実行予定）。\n- `AC-01` と `AC-02` は、新規試験 `tests/tools/test_self_doc_spec.py`（`tools-arch` コマンドで実行予定）で検証する。CI（`core-unit`）とローカル双方でグローバル導入物（`PATH` 上の `bitz` / `bitz-sdd`）に依存しないよう、Core はリポジトリ内の `plugins/bitz-core/.venv/bin/bitz` を第一選択（不在時はパスに空白を含まない前提で `sys.executable -m bitz.cli`）として `BITZ_SDD_CORE` に指定し、`bitz-sdd` は `plugins/bitz-sdd/.venv/bin/bitz-sdd`（存在時）または `PYTHONPATH=plugins/bitz-sdd/src` 経由の `python -m bitz_sdd`（`ruamel.yaml`・`jsonschema` 具備時）／`uv run --project plugins/bitz-sdd bitz-sdd` で起動する。隔離コピーは `.git/`・ルートおよび各プラグイン配下の `.venv/`・`.worktrees/` を除外した作業ツリー複製を `tempfile` の一時ディレクトリへ作成して実行し、リポジトリ本体を汚さない。\n- 実リポジトリ本体の `docs/` 初版生成・鮮度一致（`bitz-sdd doc build --check` 終了コード 0）と PR の CI 実稼働は、`TASK-045` 完了後の独立コミットで `bitz-sdd doc build` を実行したうえで、`PLAN-011` の P2 の `manual` 条件および PR の CI ログで確かめる。\n- いずれの試験も現時点では未実装のため、`tests` フィールドへの登録は `PLAN-011` の P2（`TASK-045`）で実装・確認後に行う。\n",
+            "untrustedText": true
+          }
+        ],
+        "constraintLedger": {
+          "statements": []
+        },
+        "coverage": {
+          "must": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "should": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "may": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "adjacent": []
+        },
+        "durationMs": 198,
+        "diagnostics": []
+      },
+      "stderr": ""
+    },
+    {
+      "operation": "check",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "stdout",
+      "sha256": "fe92aac07e076357b519b9fc0b1af384f8adaece977586c386b6168edd8cf328",
+      "subjectCommit": "d72db9897c94b59145021f5be7a51500667d9d0a",
+      "role": "current_gate",
+      "roleReason": "d72db9897 の clean な作業ツリーで独立 reviewer が実行した基準版 dc9e1c352 付き TASK-045 check の一次結果。2 文書・6 規範文・診断 0 件",
+      "argv": [
+        "bitz",
+        "check",
+        "TASK-045",
+        "--base",
+        "dc9e1c352125698f0b1dac41615970286790879e",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "check",
+        "status": "passed",
+        "scope": "selected",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "revision": {
+          "base": "dc9e1c352125698f0b1dac41615970286790879e",
+          "commit": "d72db9897c94b59145021f5be7a51500667d9d0a",
+          "dirty": false
+        },
+        "checkedDocumentCount": 2,
+        "checkedStatementCount": 6,
+        "durationMs": 634,
+        "diagnostics": []
+      },
+      "stderr": ""
+    },
+    {
+      "operation": "check",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "stdout",
+      "sha256": "22e9a24d5c8724d965581e40dc87f9cdbaf8632dc839251332271c26d8b96c6c",
+      "subjectCommit": "d72db9897c94b59145021f5be7a51500667d9d0a",
+      "role": "current_gate",
+      "roleReason": "d72db9897 の clean な作業ツリーで独立 reviewer が実行した check --full の一次結果。56 文書・103 規範文・診断 0 件",
+      "argv": [
+        "bitz",
+        "check",
+        "--full",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "check",
+        "status": "passed",
+        "scope": "full",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "revision": {
+          "base": "d72db9897c94b59145021f5be7a51500667d9d0a",
+          "commit": "d72db9897c94b59145021f5be7a51500667d9d0a",
+          "dirty": false
+        },
+        "checkedDocumentCount": 56,
+        "checkedStatementCount": 103,
+        "durationMs": 413,
+        "diagnostics": []
+      },
+      "stderr": ""
+    },
+    {
+      "operation": "verify-plan",
+      "status": "planned",
+      "exitCode": 5,
+      "source": "stdout",
+      "sha256": "a196ab1118b40a55ededc53492a4e9481e8caeb077174ad796af398a807270ad",
+      "subjectCommit": "d72db9897c94b59145021f5be7a51500667d9d0a",
+      "role": "supplemental",
+      "roleReason": "d72db9897 で verify 実起動前にコマンド・cwd・timeoutSeconds を事前確認した補助結果（未実行・planned）",
+      "argv": [
+        "bitz",
+        "verify",
+        "TASK-045",
+        "--dry-run",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.1",
+        "operation": "verify-plan",
+        "scope": "selected",
+        "status": "planned",
+        "requestedCommands": [],
+        "targetResults": [
+          {
+            "target": "TASK-045",
+            "bindingRefs": [
+              "root::tools-arch"
+            ]
+          }
+        ],
+        "bindings": [
+          {
+            "id": "root::tools-arch",
+            "selected": true,
+            "argv": [
+              "uv",
+              "run",
+              "--project",
+              "plugins/bitz-core",
+              "--with",
+              "ruff==0.17.8",
+              "--with",
+              "coverage==7.18.0",
+              "python",
+              "tests/bitz-core/run_test_files.py",
+              "tests/tools/test_ci_changes.py",
+              "tests/tools/test_repo_wiring.py",
+              "tests/tools/test_self_doc_spec.py"
+            ],
+            "cwd": ".",
+            "timeoutSeconds": 300,
+            "execution": "not_started"
+          }
+        ],
+        "commands": [],
+        "diagnostics": []
+      },
+      "stderr": ""
+    },
+    {
+      "operation": "verify",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "stdout",
+      "sha256": "d7ce1dae34168ca12972d5c9d63c0e7d00add7e691451f8a9ea491bd6d66dea0",
+      "subjectCommit": "d72db9897c94b59145021f5be7a51500667d9d0a",
+      "role": "current_gate",
+      "roleReason": "d72db9897 の clean な作業ツリーで独立 reviewer が実行した TASK-045 の通常 verify 一次結果。REQ-015:AC-01〜AC-06、68 件 OK、contextDigest は公式記録（da3685d76）と完全一致",
+      "argv": [
+        "bitz",
+        "verify",
+        "TASK-045",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "verify",
+        "status": "passed",
+        "scope": "selected",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "targetResults": [
+          {
+            "target": "TASK-045",
+            "status": "passed",
+            "contextDigest": "sha256:ca90aeff7fc5c05af78efca9669bddfe9f6faae04444a1feb8e68557c77a02d5",
+            "statements": [
+              "REQ-015:AC-01",
+              "REQ-015:AC-02",
+              "REQ-015:AC-03",
+              "REQ-015:AC-04",
+              "REQ-015:AC-05",
+              "REQ-015:AC-06"
+            ],
+            "bindingRefs": [
+              "root::tools-arch"
+            ],
+            "diagnostics": []
+          }
+        ],
+        "revision": {
+          "commit": "d72db9897c94b59145021f5be7a51500667d9d0a",
+          "dirty": false
+        },
+        "commands": [
+          {
+            "bindingId": "root::tools-arch",
+            "workspaceId": "root",
+            "name": "tools-arch",
+            "status": "passed",
+            "termination": "exit",
+            "cwd": ".",
+            "argv": [
+              "uv",
+              "run",
+              "--project",
+              "plugins/bitz-core",
+              "--with",
+              "ruff==0.17.8",
+              "--with",
+              "coverage==7.18.0",
+              "python",
+              "tests/bitz-core/run_test_files.py",
+              "tests/tools/test_ci_changes.py",
+              "tests/tools/test_repo_wiring.py",
+              "tests/tools/test_self_doc_spec.py"
+            ],
+            "tests": [
+              "tests/tools/test_ci_changes.py",
+              "tests/tools/test_repo_wiring.py",
+              "tests/tools/test_self_doc_spec.py"
+            ],
+            "covers": [
+              "REQ-015:AC-01",
+              "REQ-015:AC-02",
+              "REQ-015:AC-03",
+              "REQ-015:AC-04",
+              "REQ-015:AC-05",
+              "REQ-015:AC-06"
+            ],
+            "exitCode": 0,
+            "timeoutSeconds": 300,
+            "stdoutExcerpt": "",
+            "stderrExcerpt": "....................................................................\n----------------------------------------------------------------------\nRan 68 tests in 20.040s\n\nOK\n",
+            "stdoutTruncated": false,
+            "stderrTruncated": false,
+            "durationMs": 20166
+          }
+        ],
+        "durationMs": 20377,
+        "diagnostics": []
+      },
+      "stderr": ""
+    }
+  ],
+  "findings": [
+    {
+      "severity": "minor",
+      "location": ".spec/extensions/bitz-quality/TASK-045/plan.json:75,101",
+      "impact": "品質計画の coreResults[0].roleReason に「clean な作業ツリーで」「revision.dirty は false」と記載されているが、同要素の rawResult.revision.dirty および一次ファイル .spec/extensions/bitz-quality/TASK-045/context-TASK-045.json の実値は true である。validate_quality.py plan は valid を返し、確定コミット d72db9897 の clean 作業ツリーでの再取得で resolution.complete=true・dirty=false・診断 0 件を直接確認済みのため実装品質への重大影響はないが、計画記録内の事実記述に不整合が残っている",
+      "evidence": "plan.json の 75 行目と 101 行目、および .spec/extensions/bitz-quality/TASK-045/context-TASK-045.json の revision フィールド（{\"commit\": \"dc9e1c352125698f0b1dac41615970286790879e\", \"dirty\": true}）を直接確認した",
+      "resolved": false
+    },
+    {
+      "severity": "info",
+      "location": "tests/tools/test_repo_wiring.py:408-429",
+      "impact": "test_spec_check_job_wiring は自己適用 3 検査ステップ単体のキー集合（name と run のみ）を厳密検査しているが、spec-check ジョブ直下の continue-on-error の不在は明示 assert していない。現行の .github/workflows/ci.yml の spec-check ジョブに continue-on-error はなく、REQ-015 および ADR-109 への違反はない",
+      "evidence": ".github/workflows/ci.yml:50-86 および tests/tools/test_repo_wiring.py:408-429 を直接確認した",
+      "resolved": false
+    }
+  ],
+  "conditions": [
+    {
+      "action": ".spec/extensions/bitz-quality/TASK-045/plan.json:75 の roleReason にある revision.dirty 記述不整合（minor）について、このまま記録上の軽微差異として許容するか修正するかを判断する",
+      "owner": "司令塔",
+      "dueOrDecisionPoint": "TASK-045 の受入れ・done 変更を利用者が判断するとき"
+    }
+  ],
+  "notRerun": [
+    {
+      "check": "PR 上の CI 実稼働ログ確認（GitHub Actions での自己適用 3 検査実行）",
+      "reason": "検分時点（d72db9897）は PR 作成前であり、品質計画 plan.json が required として定めた pr-ci-log（TASK-045 完了と独立コミットでの初版 doc build 後に作成した PR の CI ログ）は未収集である。未収集の必須証拠を取得済みとして扱えないため missingEvidenceIds に残し、判定を unknown とする",
+      "evidenceIds": [
+        "pr-ci-log"
+      ],
+      "evidenceAvailable": false
+    },
+    {
+      "check": "bitz-sdd record verify TASK-045 の再実行",
+      "reason": "独立レビュー中はリポジトリ本体へ書き込めないため、記録ファイルを生成する record verify は実行していない。代わりに d72db9897 の clean 作業ツリーで通常の bitz verify TASK-045 --format json を再実行し、da3685d76 の公式記録と同一の contextDigest・68 件 OK・passed を直接確認し、da3685d76..d72db9897 の差分が公式 verify 記録の追加のみであることを確認した",
+      "evidenceIds": [
+        "verify-record"
+      ],
+      "evidenceAvailable": true
+    },
+    {
+      "check": "Core の単体試験全件・適合試験・Gate A/B 認定の手元再実行",
+      "reason": "本 TASK の変更範囲（.spec/extensions/bitz-doc.yaml、tests/tools/、.github/workflows/ci.yml、AGENTS.md、.spec/requirements/REQ-015.md）および品質計画の必須証拠（tools-regression: tests/tools/test_*.py 全 231 件）の範囲外であり、ローカルでの長時間試験は省略した",
+      "evidenceIds": [
+        "tools-regression"
+      ],
+      "evidenceAvailable": true
+    }
+  ],
+  "humanDecisionPending": true
+}
