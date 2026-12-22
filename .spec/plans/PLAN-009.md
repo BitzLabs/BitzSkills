@@ -1,7 +1,7 @@
 ---
 id: PLAN-009
 title: "依存の向き、循環、分岐カバレッジの検査を CI で実行する"
-status: active
+status: done
 phases:
   - id: P1
     title: "要求"
@@ -44,6 +44,15 @@ phases:
       - tasks: done
       - lint: clean
       - manual: main へ統合した後の CI で2つの検査が動き、基準版が push の前のコミットであることを確かめ、結果を提案44 に書いた
+    passed:
+      commit: "c8c417a76a71b0441f5d1006f7453556c84537ac"
+      at: "2026-12-22"
+      by: "hide"
+      manual:
+        - condition: "main へ統合した後の CI で2つの検査が動き、基準版が push の前のコミットであることを確かめ、結果を提案44 に書いた"
+          result: "`main` への push の CI（実行 51031842383、統合した `678fd566`）で2つの検査が動き、基準版は push の前の `main` のコミット `b74f822c` だった。違反0件、警告0件で、22件のジョブはすべて成功した。結果と残件を提案44 の §8.5 に、CI で落とす条件の決定を D20 に書き、独立の検分で確かめた"
+      notes:
+        - "検査の変更（.spec/requirements/REQ-008.md、.spec/requirements/REQ-013.md）: 中身の変更はない。P2 の通過のコミット `5a8a882d` との差分は空で、`main` でのマージコミットが、P2 で確認済みの試験の登録を取り込んだために挙がったものである"
 ---
 
 # PLAN-009 依存の向き、循環、分岐カバレッジの検査を CI で実行する
