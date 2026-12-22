@@ -64,11 +64,13 @@
     "book/quality-ci.md",
     "book/sdd-extension.md",
     "book/skills.md",
+    "book/unclassified.md",
     "review-dashboard.md",
     "roadmap.md",
     "specs/MS-001.md",
     "specs/MS-002.md",
     "specs/PLAN-012.md",
+    "specs/PLAN-013.md",
     "specs/REQ-001.md",
     "specs/REQ-002.md",
     "specs/REQ-003.md",
@@ -86,8 +88,11 @@
     "specs/REQ-015.md",
     "specs/REQ-016.md",
     "specs/REQ-017.md",
+    "specs/REQ-018.md",
     "specs/TASK-046.md",
     "specs/TASK-047.md",
+    "specs/TASK-048.md",
+    "specs/TECH-001.md",
     "traceability.md"
   ]
 }
