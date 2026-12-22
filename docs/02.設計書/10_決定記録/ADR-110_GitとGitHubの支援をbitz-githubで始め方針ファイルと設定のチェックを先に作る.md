@@ -1,7 +1,7 @@
 ---
 id: ADR-110
 title: GitとGitHubの支援をbitz-githubで始め方針ファイルと設定のチェックを先に作る
-status: proposed
+status: accepted
 relations:
   related:
     - ADR-055
@@ -58,3 +58,4 @@ GitHub の設定は、同じ項目を複数の仕組みで持つ。2026-12-22 �
 | Date | Summary | Reference |
 |---|---|---|
 | 2026-12-23 | 提案49 の D1〜D6 と、最初の範囲、道具の形を提案 | 提案49、PLAN-012 |
+| 2026-12-23 | 利用者の明示承認により `accepted` に変更 | ADR-110 の承認 |

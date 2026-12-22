@@ -151,4 +151,4 @@
 | [ADR-107](ADR-107_spec配下のみを変更するPRでCIを軽量整合検査へ切り替える.md) | .spec配下のみを変更するPRでCIを軽量整合検査へ切り替える | accepted | ADR-033・056・088, CI |
 | [ADR-108](ADR-108_試験の層と構造の規範の正本を品質管理のスキルに置く.md) | 試験の層と構造の規範の正本を品質管理のスキルに置く | accepted | ADR-060・097・101・106, 提案44 |
 | [ADR-109](ADR-109_軽量整合検査の対象にdoc-build生成物を含め鮮度検査を追加する.md) | 軽量整合検査の対象にdoc-build生成物を含め鮮度検査を追加する | accepted | ADR-033・056・107, 提案43, CI |
-| [ADR-110](ADR-110_GitとGitHubの支援をbitz-githubで始め方針ファイルと設定のチェックを先に作る.md) | GitとGitHubの支援をbitz-githubで始め方針ファイルと設定のチェックを先に作る | proposed | ADR-055・060・091・097, 提案49 |
+| [ADR-110](ADR-110_GitとGitHubの支援をbitz-githubで始め方針ファイルと設定のチェックを先に作る.md) | GitとGitHubの支援をbitz-githubで始め方針ファイルと設定のチェックを先に作る | accepted | ADR-055・060・091・097, 提案49 |
