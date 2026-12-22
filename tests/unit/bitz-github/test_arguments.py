@@ -1,0 +1,100 @@
+"""引数の解釈の単体試験（REQ-016 AC-10、規範 §3.1、§5）。"""
+
+from pathlib import Path
+import sys
+import unittest
+
+SCRIPTS = Path(__file__).resolve().parents[3] / "plugins/bitz-github/skills/github-setup/scripts"
+sys.path.insert(0, str(SCRIPTS))
+
+from bitz_github.arguments import USAGE, Options, is_help, parse  # noqa: E402
+
+
+class ArgumentTests(unittest.TestCase):
+    def assert_reasons(self, arguments: list[str], *parts: str) -> None:
+        """理由の数と順序が合い、それぞれが `parts` の語を含む。"""
+        result = parse(arguments)
+        self.assertIsInstance(result, list, f"{arguments} が正しい引数になりました")
+        self.assertEqual(len(result), len(parts), result)
+        for reason, part in zip(result, parts):
+            self.assertIn(part, reason)
+
+    def test_defaults(self):
+        self.assertEqual(parse(["policy"]), Options(repo=None, draft=None, format="text"))
+
+    def test_every_option_in_both_forms(self):
+        expected = Options(repo="owner/repo", draft="a b.toml", format="json")
+        self.assertEqual(parse(["policy", "--repo", "owner/repo", "--draft", "a b.toml", "--format", "json"]), expected)
+        self.assertEqual(parse(["--format=json", "--draft=a b.toml", "policy", "--repo=owner/repo"]), expected)
+
+    def test_draft_path_is_kept_as_written(self):
+        self.assertEqual(parse(["policy", "--draft", "./x/../y=z"]).draft, "./x/../y=z")
+        self.assertEqual(parse(["policy", "--draft", "-"]).draft, "-")
+        self.assertEqual(parse(["policy", "--draft=--odd"]).draft, "--odd")
+
+    def test_command_is_required_and_single(self):
+        self.assert_reasons([], "`policy` がない")
+        self.assert_reasons(["check"], "知らないコマンド")
+        self.assert_reasons(["policy", "extra"], "余分な引数")
+
+    def test_repeated_options(self):
+        self.assert_reasons(["policy", "--repo", "a/b", "--repo", "a/b"], "`--repo` を2度")
+        self.assert_reasons(["policy", "--format=json", "--format", "text"], "`--format` を2度")
+
+    def test_abbreviations_and_unknown_options(self):
+        for name in ("--rep", "--form", "--dr", "--hel", "--Repo"):
+            with self.subTest(name=name):
+                self.assert_reasons(["policy", f"{name}=json"], f"`{name}`")
+        self.assert_reasons(["policy", "-h"], "知らないオプションがある")
+        self.assert_reasons(["policy", "--"], "知らないオプションがある")
+
+    def test_help_is_accepted_only_alone(self):
+        """規範 §5: `--help` は単独で指定する。ほかの引数と一緒なら、引数の誤りとする。"""
+        self.assertTrue(is_help(["--help"]))
+        for arguments in (["policy", "--help"], ["--help", "policy"], ["policy", "--help=x"]):
+            with self.subTest(arguments=arguments):
+                self.assertFalse(is_help(arguments))
+                self.assert_reasons(arguments, "`--help` は単独")
+        self.assertFalse(is_help(["--help", "--help"]))
+        self.assertIsInstance(parse(["--help", "--help"]), list)
+        self.assertFalse(is_help([]))
+
+    def test_missing_and_invalid_values(self):
+        self.assert_reasons(["policy", "--repo"], "`--repo` の値がない")
+        self.assert_reasons(["policy", "--draft", "--format", "json"], "`--draft` の値がない")
+        for value in ("yaml", "JSON", ""):
+            with self.subTest(value=value):
+                self.assert_reasons(["policy", f"--format={value}"], "`--format` の値")
+
+    def test_repo_must_be_owner_and_repo(self):
+        for value in ("", "repo", "a/b/c", "a.b/c", "a/b c", "a/.", "a/..", "/b", "a/", "a/b\n", "あ/b",
+                      "https://github.com/a/b"):
+            with self.subTest(value=value):
+                self.assert_reasons(["policy", f"--repo={value}"], "`--repo` の値")
+
+    def test_owner_may_contain_an_underscore(self):
+        """規範 §3.1: 組織が管理する利用者の名前には、下線がある。"""
+        self.assertEqual(parse(["policy", "--repo", "octo_corp/repo"]).repo, "octo_corp/repo")
+
+    def test_all_reasons_are_reported_together(self):
+        self.assert_reasons(["check", "--repo", "x", "--nope", "--format", "xml"],
+                            "知らないコマンド", "`--repo`", "`--nope`", "`--format`")
+
+    def test_reasons_never_repeat_values(self):
+        """URL の利用者名とパスワードを、誤りの文に写さない。"""
+        secret = "https://user:hunter2@github.com/a/b"
+        for arguments in (["policy", "--repo", secret], ["policy", secret], [secret], ["policy", f"--url={secret}"],
+                          ["policy", f"-u{secret}"], ["policy", f"--{secret}"], ["policy", "--format", secret]):
+            with self.subTest(arguments=arguments):
+                reasons = parse(arguments)
+                self.assertIsInstance(reasons, list)
+                self.assertNotIn("hunter2", "".join(reasons))
+                self.assertNotIn("user", "".join(reasons))
+
+    def test_usage_lists_every_option(self):
+        for word in ("policy", "--repo", "--draft", "--format", "json|text", "--help"):
+            self.assertIn(word, USAGE)
+
+
+if __name__ == "__main__":
+    unittest.main()

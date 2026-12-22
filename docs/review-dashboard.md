@@ -10,18 +10,6 @@
 
 | 規範文 ID | 文書 | 実行主体 | 振る舞い・制約 |
 |---|---|---|---|
-| `REQ-016:AC-01` | [REQ-016](specs/REQ-016.md) | `PolicyReader` | 応答: 既定のブランチの版を読み、対象のリポジトリ、既定のブランチの名前、読んだコミットの ID を結果に示す |
-| `REQ-016:AC-02` | [REQ-016](specs/REQ-016.md) | `PolicyReader` | 制約: 草案が指定されていない場合に、手元の作業ツリーと既定でないブランチにある方針ファイルの値を使わない |
-| `REQ-016:AC-03` | [REQ-016](specs/REQ-016.md) | `PolicyReader` | 応答: 草案を読み、対象のリポジトリと、草案を使ったことを結果に示す |
-| `REQ-016:AC-04` | [REQ-016](specs/REQ-016.md) | `PolicyReader` | 応答: 方針がないことを示し、設定を比べずに終了コード4で終わる |
-| `REQ-016:AC-05` | [REQ-016](specs/REQ-016.md) | `PolicyReader` | 応答: 見つけた誤りごとにキーの場所と理由を示し、設定を比べずに終了コード4で終わる |
-| `REQ-016:AC-06` | [REQ-016](specs/REQ-016.md) | `PolicyReader` | 応答: 食い違いを示し、設定を比べずに終了コード4で終わる |
-| `REQ-016:AC-07` | [REQ-016](specs/REQ-016.md) | `PolicyReader` | 応答: その操作の値を ask とする |
-| `REQ-016:AC-08` | [REQ-016](specs/REQ-016.md) | `PolicyReader` | 応答: 確かめられない理由を示し、方針がないとは示さずに終了コード3で終わる |
-| `REQ-016:AC-09` | [REQ-016](specs/REQ-016.md) | `PolicyReader` | 応答: 理由を示し、既定のブランチの版で代えずに終了コード4で終わる |
-| `REQ-016:AC-10` | [REQ-016](specs/REQ-016.md) | `PolicyReader` | 応答: 指定されたリポジトリだけを対象とする |
-| `REQ-016:AC-11` | [REQ-016](specs/REQ-016.md) | `PolicyReader` | 応答: そのリポジトリを対象とする |
-| `REQ-016:AC-12` | [REQ-016](specs/REQ-016.md) | `PolicyReader` | 応答: 候補を示して引数での指定を求め、推測で選ばずに終了コード4で終わる |
 | `REQ-017:AC-01` | [REQ-017](specs/REQ-017.md) | `SettingsCheck` | 制約: GitHub への要求を GET だけとし、GitHub の設定、Git の状態、作業ツリーのファイルを変えない |
 | `REQ-017:AC-02` | [REQ-017](specs/REQ-017.md) | `SettingsCheck` | 応答: 規範が定めるすべての項目に、結果を1つずつ付けて示す |
 | `REQ-017:AC-03` | [REQ-017](specs/REQ-017.md) | `SettingsCheck` | 応答: 規範の比較の規則に従って一致か不一致とし、期待値と実際の値を示す |

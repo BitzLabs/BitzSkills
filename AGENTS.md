@@ -34,9 +34,11 @@ fixtures/quality/    # 品質管理スキル評価の合成ワークスペース
 plugins/bitz-core/   # Core 1.0 の実装（uv project、CPython 3.12 以上）
 plugins/bitz-sdd/    # SDD のスキル（試作版）と SDD の拡張の CLI `bitz-sdd`（ADR-091）
 plugins/bitz-quality/ # 品質管理のスキル（試作版）
+plugins/bitz-github/ # Git と GitHub の支援のスキルと道具（試作版。ADR-110）
 tests/bitz-core/     # Core の単体試験（unit の層の外）と Gate B・Gate C 認定
 tests/bitz-sdd/      # bitz-sdd の単体試験（unit の層の外）
-tests/unit/          # unit の層の単体試験（bitz-core / bitz-sdd。UnitRunner で実行する。REQ-007）
+tests/bitz-github/   # bitz-github の integration の層の試験（偽の gh を使い、GitHub と通信しない）
+tests/unit/          # unit の層の単体試験（bitz-core / bitz-sdd / bitz-github。UnitRunner で実行する。REQ-007）
 tests/tools/         # UnitRunner とその試験、CI・Gate C・.spec/bitz.yaml の配線の試験
 tests/skills/        # スキルの評価器とスキルの接続の単体試験
 evals/skills/        # スキルの評価の実行器、ケース、契約、結果
@@ -107,6 +109,9 @@ evals/skills/        # スキルの評価の実行器、ケース、契約、結
 | スキルの評価契約の監査 | `uv run evals/skills/validate.py audit` |
 | bitz-sdd の単体試験 | `uv run --project plugins/bitz-sdd python -m unittest discover -s tests/bitz-sdd -p 'test_*.py'` |
 | bitz-sdd の unit の層の単体試験 | `uv run --project plugins/bitz-sdd python tests/tools/unit_runner.py tests/unit/bitz-sdd/test_*.py`（UnitRunner） |
+| bitz-github の unit の層の単体試験 | `uv run --project plugins/bitz-core python tests/tools/unit_runner.py tests/unit/bitz-github/test_*.py`（UnitRunner） |
+| bitz-github の integration の層の試験 | `uv run --project plugins/bitz-core --with jsonschema==4.23.0 python tests/bitz-core/run_test_files.py tests/bitz-github/test_*.py` |
+| bitz-github の arch と分岐カバレッジの検査 | 下の ArchCheck と BranchCoverageCheck の行の`--config`を`tests/tools/arch-config-github.json`に替える。データは`mkdir -p .venv/coverage && uv run --project plugins/bitz-core --with coverage==7.18.0 python -m coverage run --branch --source=plugins/bitz-github/skills/github-setup/scripts/bitz_github --data-file=.venv/coverage/github.coverage tests/tools/unit_runner.py tests/unit/bitz-github/test_*.py`で採る |
 | UnitRunner と配線の試験 | `uv run --project plugins/bitz-core --with ruff==0.17.8 --with coverage==7.18.0 python tests/bitz-core/run_test_files.py tests/tools/test_*.py`（子のプロセスを起動するので UnitRunner では実行しない。ArchCheck の試験が ruff と coverage を使う） |
 | arch の検査 | `uv run --project plugins/bitz-core --with ruff==0.17.8 python tests/tools/arch_check.py --base <基準版> --config tests/tools/arch-config.json`（ArchCheck。REQ-008。`--base`は必須で既定の値を持たない。違反が0件なら終了コード0、1件以上なら1、異常なら2） |
 | 分岐カバレッジのデータの採取（Core） | `mkdir -p .venv/coverage && uv run --project plugins/bitz-core --with coverage==7.18.0 python -m coverage run --branch --source=plugins/bitz-core/src/bitz --data-file=.venv/coverage/unit.coverage tests/tools/unit_runner.py tests/unit/bitz-core/test_*.py`（unit の層の試験を、分岐を記録する coverage の下で UnitRunner で実行する。データは前の内容を消して作り直す） |
@@ -135,6 +140,7 @@ evals/skills/        # スキルの評価の実行器、ケース、契約、結
   基準版は、PR ではマージコミットの1番目の親、`main`への push では push の前のコミット、定期と手動ではチェックアウトしたコミットとする。
   依存の向きの違反、循環、異常（終了コード2）、データを採る試験の失敗は、必須のチェック「Coreの単体試験」を落とす。
   複雑度と引数の数の警告と、分岐カバレッジの割合では落とさない。結果は CI のログで見る
+- CI のジョブ`bitz-github`は、`plugins/bitz-github`の unit と integration の試験、ArchCheck、BranchCoverageCheck を専用の設定で実行する。必須のチェックには加えていない（PLAN-012）
 - fixture を変更したら Gate A を再認定する（ADR-051）
 - fixture の期待値は、仕様だけを根拠に決める。Core の実装を読んで期待値を合わせない（ADR-049）
 - `fixtures/core/conformance/diagnostic-coverage.json`は、診断レジストリ（`05_診断レジストリ.md`）の構造化表との1対1の網羅と根拠文書の実在を検査する（ADR-094）。
