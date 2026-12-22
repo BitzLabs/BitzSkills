@@ -21,6 +21,15 @@ phases:
       - lint: clean
       - manual: 利用者が禁止語（forbid）と文脈依存注意（notes）の振り分け方針・TECH-001 既知警告の許容・bitz-doc.yaml への独立章 glossary-conventions 追加を決定し、REQ-018 と TECH-001 を承認して approved とした
       - manual: 独立の検分で REQ-018・TECH-001・PLAN-013・TASK-048 に重大な指摘が残っていないことを確かめた
+    passed:
+      commit: "ae08481878bc6994e9ebe8d310f6da736f2a99ab"
+      at: "2026-12-23"
+      by: "HIDE"
+      manual:
+        - condition: "利用者が禁止語（forbid）と文脈依存注意（notes）の振り分け方針・TECH-001 既知警告の許容・bitz-doc.yaml への独立章 glossary-conventions 追加を決定し、REQ-018 と TECH-001 を承認して approved とした"
+          result: "2026-12-23 に利用者が禁止語と文脈依存注意の振り分け方針（案A・案2A）、TECH-001 既知警告の許容（案1A）、bitz-doc.yaml への独立章 glossary-conventions 追加を決定し、PR #554（ae0848187）で REQ-018 と TECH-001 を approved、PLAN-013 を active とした"
+        - condition: "独立の検分で REQ-018・TECH-001・PLAN-013・TASK-048 に重大な指摘が残っていないことを確かめた"
+          result: "独立 reviewer の再検分で PASS（重大 0 件・軽微 0 件）を確認し、PR #554 の軽量整合検査（spec-check）通過と main 統合を確認した"
   - id: P2
     title: "用語集の正本移管と検証"
     exit:
