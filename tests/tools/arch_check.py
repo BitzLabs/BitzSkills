@@ -1,10 +1,10 @@
-"""ArchCheck: 純粋核の依存の向き、import の循環、変えた関数の複雑度を検査する（REQ-008 の AC-01〜12）。
+"""ArchCheck: 純粋核の依存の向き、import の循環、変えた関数の複雑度を検査する（REQ-008 の AC-01〜12、AC-21）。
 
 `uv run --project plugins/bitz-core --with ruff==0.17.8 python tests/tools/arch_check.py --base <基準版> --config tests/tools/arch-config.json`
 
 - 違反（純粋核の依存の向き、例外に当たらない循環）と、例外に当たる循環は標準出力に書く
 - 警告（古くなった循環の例外、変えた関数の複雑度と引数の数）と異常の理由は標準エラー出力に書く
-- 終了コード: 違反が0件なら0、1件以上なら1、設定・Git・ruff・構文解析の異常なら2
+- 終了コード: 違反が0件なら0、1件以上なら1、引数・設定・Git・ruff・構文解析の異常か想定外の例外なら2
 - 異常があっても、求められる違反は標準出力に書いてから終了コード2で終わる。基準版を指定していないか
   解決できない、基準版との差分を Git で求められない、ruff の異常では、純粋核の依存の向きと循環（基準版と
   ruff によらない）を報告し、変えた関数の複雑度と引数の数は検査しない。最後の集計の行は「異常があります」で
@@ -15,6 +15,8 @@
   当たり外れが決まらないため）。循環のグラフはパッケージごとに閉じているので、ほかのパッケージの循環は報告する。
   読めないファイル自身が純粋核のモジュールでも、その違反は求められないので書かない
 - 設定の異常、Git の作業ツリーのルートか検査の対象のファイルを求められない場合は、標準出力に何も書かない
+- 想定外の例外（AC-21）では、例外の型と文、起きたファイルと行の番号を標準エラー出力に書く。集計の行は書かず、
+  違反の報告はそろわないことがある。`--help` の `SystemExit` と利用者の中断（`KeyboardInterrupt`）は捕まえない
 
 基準版は既定の値を持たない。作業ディレクトリを含む Git の作業ツリーのルートを、設定のパスの基準にする。
 REQ-008 の語の求め方は `changed_lines.py` に置く（BranchCoverageCheck と共有する）。
@@ -85,20 +87,29 @@ def default_ruff_command() -> list[str]:
 
 def _run_ruff(command: list[str], args: list[str], root: Path) -> subprocess.CompletedProcess:
     try:
-        return subprocess.run([*command, *args], cwd=root, capture_output=True, text=True,
+        return subprocess.run([*command, *args], cwd=root, capture_output=True,
                               timeout=RUFF_TIMEOUT, check=False)
     except (OSError, subprocess.TimeoutExpired) as error:
         raise RuffError(f"ruff を起動できません: {error}") from None
 
 
+def _decode_output(output: bytes) -> str:
+    """ruff の標準出力を UTF-8 として読む。読めなければ、解釈できない出力とする。"""
+    try:
+        return output.decode("utf-8")
+    except UnicodeDecodeError as error:
+        raise RuffError(f"ruff の出力を UTF-8 として解釈できません: {error}") from None
+
+
 def check_ruff_version(command: list[str], root: Path) -> None:
     completed = _run_ruff(command, ["--version"], root)
     if completed.returncode != 0:
-        detail = (completed.stderr or completed.stdout).strip()
+        detail = (completed.stderr or completed.stdout).decode("utf-8", "replace").strip()
         raise RuffError(f"ruff を起動できません（終了コード {completed.returncode}）: {detail}")
-    match = re.fullmatch(r"ruff (\S+)\s*", completed.stdout)
+    output = _decode_output(completed.stdout)
+    match = re.fullmatch(r"ruff (\S+)\s*", output)
     if match is None:
-        raise RuffError(f"ruff の版の出力を解釈できません: {completed.stdout.strip()!r}")
+        raise RuffError(f"ruff の版の出力を解釈できません: {output.strip()!r}")
     if match.group(1) != RUFF_VERSION:
         raise RuffError(f"ruff の版が {RUFF_VERSION} ではありません: {match.group(1)}")
 
@@ -118,10 +129,10 @@ def ruff_argv(paths: list[str]) -> list[str]:
 def run_ruff(command: list[str], root: Path, paths: list[str]) -> list[dict]:
     completed = _run_ruff(command, ruff_argv(paths), root)
     if completed.returncode not in (0, 1):
-        detail = completed.stderr.strip()
+        detail = completed.stderr.decode("utf-8", "replace").strip()
         raise RuffError(f"ruff が異常終了しました（終了コード {completed.returncode}）: {detail}")
     try:
-        data = json.loads(completed.stdout)
+        data = json.loads(_decode_output(completed.stdout))
     except json.JSONDecodeError as error:
         raise RuffError(f"ruff の出力を JSON として解釈できません: {error}") from None
     if not isinstance(data, list):
@@ -163,7 +174,7 @@ def interpret_findings(data: list[dict], root: Path, modules: dict[str, Module])
             row = entry["location"]["row"]
         except (KeyError, TypeError):
             raise RuffError(f"ruff の指摘を解釈できません: {entry!r}") from None
-        if not isinstance(row, int) or not isinstance(message, str) or not isinstance(filename, str):
+        if not isinstance(row, int) or not all(isinstance(text, str) for text in (code, message, filename)):
             raise RuffError(f"ruff の指摘を解釈できません: {entry!r}")
         pattern = {"C901": _C901, "PLR0913": _PLR0913}.get(code)
         match = pattern.fullmatch(message) if pattern else None
@@ -362,7 +373,7 @@ def run(base: str | None, config_path: Path, *, cwd: Path, ruff_command: list[st
             if paths:
                 findings = interpret_findings(run_ruff(ruff_command, root, paths), root, all_modules)
                 warnings += complexity_warnings(findings, changed, all_modules)
-        except (cl.GitError, RuffError) as error:
+        except (cl.GitError, RuffError, cl.SourceError) as error:
             errors.append(error_text(error))
 
     for line in [*violations, *exempted]:
@@ -376,10 +387,9 @@ def run(base: str | None, config_path: Path, *, cwd: Path, ruff_command: list[st
     return EXIT_VIOLATION if violations else EXIT_OK
 
 
-def main(argv: list[str] | None = None, *, cwd: Path | None = None, ruff_command: list[str] | None = None,
-         stdout=None, stderr=None) -> int:
-    stdout = sys.stdout if stdout is None else stdout
-    stderr = sys.stderr if stderr is None else stderr
+def _parse_and_run(argv: list[str] | None, *, cwd: Path | None, ruff_command: list[str] | None,
+                   stdout, stderr) -> int:
+    """引数を読んで検査する。異常は理由を書いて終了コード2を返し、想定外の例外はそのまま外へ出す。"""
     parser = _Parser(description="純粋核の依存の向き、import の循環、変えた関数の複雑度を検査する（REQ-008）。")
     # 基準版がなくても純粋核の依存の向きと循環は報告するので、--base の有無は run で確かめる（AC-11）
     parser.add_argument("--base", help="基準版（Git のリビジョン）。必須で、既定の値はない")
@@ -393,6 +403,17 @@ def main(argv: list[str] | None = None, *, cwd: Path | None = None, ruff_command
         print(f"エラー: 引数が正しくありません（設定 --config と基準版 --base は必須です）: {error}", file=stderr)
     except (cl.ConfigError, cl.GitError, RuffError, cl.SourceError) as error:
         print(error_text(error), file=stderr)
+    return EXIT_ERROR
+
+
+def main(argv: list[str] | None = None, *, cwd: Path | None = None, ruff_command: list[str] | None = None,
+         stdout=None, stderr=None) -> int:
+    stdout = sys.stdout if stdout is None else stdout
+    stderr = sys.stderr if stderr is None else stderr
+    try:
+        return _parse_and_run(argv, cwd=cwd, ruff_command=ruff_command, stdout=stdout, stderr=stderr)
+    except Exception as error:  # AC-21: 違反（終了コード1）と区別する。SystemExit と KeyboardInterrupt は捕まえない
+        cl.write_unexpected_error(error, stderr)
     return EXIT_ERROR
 
 
