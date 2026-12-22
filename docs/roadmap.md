@@ -260,9 +260,9 @@ graph LR
 | `P2` | スキルの正本と試験 | ✅ 通過済 | [TASK-042](archive/TASK-042.md) (`done`), [TASK-043](archive/TASK-043.md) (`done`) |
 | `P3` | 固定した複製の更新と記録 | ✅ 通過済 | [TASK-044](archive/TASK-044.md) (`done`) |
 
-### [PLAN-011](specs/PLAN-011.md): リポジトリ自身の doc build 生成土台と CI 鮮度検査（提案43 第4段・第1計画） (`active`)
+### [PLAN-011](archive/PLAN-011.md): リポジトリ自身の doc build 生成土台と CI 鮮度検査（提案43 第4段・第1計画） (`done`)
 
 | 段階 | タイトル | 通過 | 担当 TASK |
 |---|---|---|---|
 | `P1` | 要件と計画 | ✅ 通過済 | - |
-| `P2` | 生成土台と CI 鮮度検査 | 未通過 | [TASK-045](specs/TASK-045.md) (`open`) |
+| `P2` | 生成土台と CI 鮮度検査 | ✅ 通過済 | [TASK-045](archive/TASK-045.md) (`done`) |
