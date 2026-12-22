@@ -52,26 +52,26 @@
     },
     {
       "evidenceId": "arch",
-      "source": "stdout: uv run --project plugins/bitz-core --with ruff==0.17.8 python tests/tools/arch_check.py --base origin/main --config tests/tools/arch-config-github.json",
-      "sha256": "d572264b4fa555233f43a9050ae53873171347050151c4f1affbfe8ba8906425",
+      "source": ".spec/extensions/bitz-quality/TASK-046/arch.md",
+      "sha256": "dbf378db9b59ab29db7b208390e94c080a737447835bfc34380da45624b335d4",
       "subjectCommit": "2e4f3bec73447930296de69ac3537730ccc4b8dd"
     },
     {
       "evidenceId": "branch-coverage",
-      "source": "stdout: uv run --project plugins/bitz-core --with coverage==7.18.0 python tests/tools/branch_coverage_check.py --base origin/main --config tests/tools/arch-config-github.json --data <検分者が採り直したデータ>",
-      "sha256": "facc4b455300a2c1e8b1f5268981aa6c99fc3b593200dcc7473d701d78b88e70",
+      "source": ".spec/extensions/bitz-quality/TASK-046/branch-coverage.md",
+      "sha256": "f4cbd5dd30094ceba80f1800db4c7aaae96a41372c32cfeb69d92b817af4e64c",
       "subjectCommit": "2e4f3bec73447930296de69ac3537730ccc4b8dd"
     },
     {
       "evidenceId": "diff-review",
-      "source": "stdout: git diff origin/main...HEAD（origin/main は ae08481878bc6994e9ebe8d310f6da736f2a99ab）",
-      "sha256": "386e5584a91f66565dd6955736990c1240ead5db2f3ee484fd13080b2780623e",
+      "source": ".spec/extensions/bitz-quality/TASK-046/diff-review.md",
+      "sha256": "96ffabca58c7501220ebd2814263625b0f3ed8d64c81da56f1d57ede178e2ef6",
       "subjectCommit": "2e4f3bec73447930296de69ac3537730ccc4b8dd"
     },
     {
       "evidenceId": "pr-ci-log",
-      "source": "gh api --method GET repos/BitzLabs/BitzSkills/actions/jobs/158050074689/logs（PR #555、run 51173718002、ジョブ「bitz-githubの試験と構造の検査」）",
-      "sha256": "3c50891db538c651dd93205eb0395404b3795713343303d8688acaafa410b8cb",
+      "source": ".spec/extensions/bitz-quality/TASK-046/pr-ci-log.md",
+      "sha256": "2dfe30a2e3939ed8b5cd5c2c9d6db1c157d444b8d92c6740fdec853b9f5d6693",
       "subjectCommit": "2e4f3bec73447930296de69ac3537730ccc4b8dd"
     },
     {
