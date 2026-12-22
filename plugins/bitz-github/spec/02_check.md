@@ -92,7 +92,7 @@ python3 <スキル>/scripts/github_setup.py check [--repo <owner>/<repo>] [--dra
 | `merge.requirePullRequest` | ルール `pull_request` があるか、従来の保護に `required_pull_request_reviews` があれば真 | 等しい |
 | `merge.requiredApprovals` | 両方の `required_approving_review_count` の大きい方。PR が必須でなければ0 | 等しい |
 | `merge.requiredChecks` | 両方の必須のチェックの名前の和集合 | 方針の名前がすべて含まれれば一致 |
-| `merge.requireUpToDate` | 必須のチェックが1つ以上ある仕組みで、最新の取り込みを求めるもの（ルールの `strict_required_status_checks_policy`、従来の保護の `strict`）があれば真 | 等しい |
+| `merge.requireUpToDate` | 必須のチェックが1つ以上あり、最新の取り込みも求めるルール（`strict_required_status_checks_policy`）か従来の保護（`strict`）があれば真。必須のチェックがないルールの指定は効かないので、別のルールのチェックと組み合わせない | 等しい |
 | `branch.allowForcePush` | ルール `non_fast_forward` があるか、従来の保護があって `allow_force_pushes.enabled` が `false` なら偽。どちらもなければ真 | 等しい |
 | `branch.allowDeletion` | 同じく、ルール `deletion` と `allow_deletions.enabled` | 等しい |
 | `branch.bypassActors` | 迂回できる者の和集合（§3.4） | 集合として等しい |
