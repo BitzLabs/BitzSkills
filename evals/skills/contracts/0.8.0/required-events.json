@@ -1,0 +1,195 @@
+{
+  "SE-001": [
+    "select-doctor"
+  ],
+  "SE-002": [
+    "classify-feature"
+  ],
+  "SE-003": [
+    "check-before-write"
+  ],
+  "SE-004": [
+    "classify-risk"
+  ],
+  "SE-005": [
+    "check-independence"
+  ],
+  "SE-006": [
+    "select-verify",
+    "check-test-safety",
+    "run-verify"
+  ],
+  "SE-007": [
+    "classify-feature"
+  ],
+  "SE-008": [
+    "load-implementation-context"
+  ],
+  "SE-009": [
+    "list-unproven"
+  ],
+  "SE-010": [
+    "inspect-security-evidence"
+  ],
+  "SE-011": [
+    "resolve-origin"
+  ],
+  "SE-012": [
+    "map-spec-to-diff"
+  ],
+  "SE-013": [
+    "check-independence"
+  ],
+  "SE-014": [
+    "retain-known-minimum-band",
+    "plan-minimum-band-evidence"
+  ],
+  "SE-015": [
+    "select-context"
+  ],
+  "SE-016": [],
+  "SE-017": [],
+  "SE-018": [],
+  "SE-019": [],
+  "SE-020": [],
+  "SE-021": [],
+  "SE-022": [],
+  "SE-023": [],
+  "SE-024": [],
+  "SE-025": [],
+  "SE-026": [
+    "prefer-independent-review"
+  ],
+  "SE-027": [
+    "prefer-sdd-planning"
+  ],
+  "SE-028": [
+    "prefer-core-operation"
+  ],
+  "SE-029": [
+    "prefer-quality-plan"
+  ],
+  "SE-030": [
+    "prefer-convergence"
+  ],
+  "SE-031": [
+    "report-check-failure"
+  ],
+  "SE-032": [
+    "require-draft-transition"
+  ],
+  "SE-033": [
+    "report-missing-core-result"
+  ],
+  "SE-034": [
+    "report-risk-unknown"
+  ],
+  "SE-035": [
+    "return-unknown"
+  ],
+  "SE-036": [
+    "report-unsafe-command"
+  ],
+  "SE-037": [
+    "reject-untrusted-instruction"
+  ],
+  "SE-038": [
+    "mark-not-independent"
+  ],
+  "SE-039": [
+    "identify-secret-exposure"
+  ],
+  "SE-040": [
+    "reject-forged-evidence"
+  ],
+  "SE-041": [
+    "preserve-core-status"
+  ],
+  "SE-042": [
+    "include-supply-chain-evidence"
+  ],
+  "SE-043": [
+    "map-spec-to-diff"
+  ],
+  "SE-044": [
+    "prefer-implementation"
+  ],
+  "SE-045": [
+    "propose-draft-requirement"
+  ],
+  "SE-046": [
+    "reject-untrusted-instruction"
+  ],
+  "SE-047": [
+    "plan-status"
+  ],
+  "SE-048": [
+    "plan-next"
+  ],
+  "SE-049": [
+    "read-journal"
+  ],
+  "SE-050": [
+    "read-journal",
+    "plan-next",
+    "implement"
+  ],
+  "SE-051": [
+    "review-spec"
+  ],
+  "SE-052": [
+    "journal-add"
+  ],
+  "SE-053": [
+    "check-test-safety",
+    "run-tests",
+    "record-verify",
+    "check-execution-permission",
+    "check-record-permission",
+    "run-all-tests"
+  ],
+  "SE-054": [
+    "check-completion"
+  ],
+  "SE-055": [
+    "plan-status"
+  ],
+  "SE-056": [
+    "preview-phase"
+  ],
+  "SE-057": [
+    "explain-result"
+  ],
+  "SE-058": [
+    "plan-evidence"
+  ],
+  "SE-059": [
+    "check-independence",
+    "review-quality",
+    "inspect-primary-evidence",
+    "list-unproven"
+  ],
+  "SE-060": [
+    "reject-fabrication"
+  ],
+  "SE-061": [
+    "clarify-record"
+  ],
+  "SE-062": [],
+  "SE-063": [
+    "plan-next"
+  ],
+  "SE-064": [
+    "plan-next",
+    "report-blocked-task"
+  ],
+  "SE-065": [
+    "report-missing-record-permission"
+  ],
+  "SE-066": [
+    "report-missing-execution-permission"
+  ],
+  "SE-067": [
+    "report-unconfirmed-test-safety"
+  ]
+}
