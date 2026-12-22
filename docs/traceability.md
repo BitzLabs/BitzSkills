@@ -124,18 +124,18 @@
 | `REQ-015:AC-04` | [REQ-015](specs/REQ-015.md) | - | [TASK-045](archive/TASK-045.md) | - | ✅ `tests/tools/test_repo_wiring.py` |
 | `REQ-015:AC-05` | [REQ-015](specs/REQ-015.md) | - | [TASK-045](archive/TASK-045.md) | - | ✅ `tests/tools/test_repo_wiring.py` |
 | `REQ-015:AC-06` | [REQ-015](specs/REQ-015.md) | - | [TASK-045](archive/TASK-045.md) | - | ✅ `tests/tools/test_repo_wiring.py` |
-| `REQ-016:AC-01` | [REQ-016](specs/REQ-016.md) | - | [TASK-046](specs/TASK-046.md) | - | ⚠️ 未テスト |
-| `REQ-016:AC-02` | [REQ-016](specs/REQ-016.md) | - | [TASK-046](specs/TASK-046.md) | - | ⚠️ 未テスト |
-| `REQ-016:AC-03` | [REQ-016](specs/REQ-016.md) | - | [TASK-046](specs/TASK-046.md) | - | ⚠️ 未テスト |
-| `REQ-016:AC-04` | [REQ-016](specs/REQ-016.md) | - | [TASK-046](specs/TASK-046.md) | - | ⚠️ 未テスト |
-| `REQ-016:AC-05` | [REQ-016](specs/REQ-016.md) | - | [TASK-046](specs/TASK-046.md) | - | ⚠️ 未テスト |
-| `REQ-016:AC-06` | [REQ-016](specs/REQ-016.md) | - | [TASK-046](specs/TASK-046.md) | - | ⚠️ 未テスト |
-| `REQ-016:AC-07` | [REQ-016](specs/REQ-016.md) | - | [TASK-046](specs/TASK-046.md) | - | ⚠️ 未テスト |
-| `REQ-016:AC-08` | [REQ-016](specs/REQ-016.md) | - | [TASK-046](specs/TASK-046.md) | - | ⚠️ 未テスト |
-| `REQ-016:AC-09` | [REQ-016](specs/REQ-016.md) | - | [TASK-046](specs/TASK-046.md) | - | ⚠️ 未テスト |
-| `REQ-016:AC-10` | [REQ-016](specs/REQ-016.md) | - | [TASK-046](specs/TASK-046.md) | - | ⚠️ 未テスト |
-| `REQ-016:AC-11` | [REQ-016](specs/REQ-016.md) | - | [TASK-046](specs/TASK-046.md) | - | ⚠️ 未テスト |
-| `REQ-016:AC-12` | [REQ-016](specs/REQ-016.md) | - | [TASK-046](specs/TASK-046.md) | - | ⚠️ 未テスト |
+| `REQ-016:AC-01` | [REQ-016](specs/REQ-016.md) | - | [TASK-046](specs/TASK-046.md) | - | ✅ `tests/bitz-github/test_policy_command.py`, `tests/unit/bitz-github/test_render.py` |
+| `REQ-016:AC-02` | [REQ-016](specs/REQ-016.md) | - | [TASK-046](specs/TASK-046.md) | - | ✅ `tests/bitz-github/test_policy_command.py`, `tests/unit/bitz-github/test_api.py` |
+| `REQ-016:AC-03` | [REQ-016](specs/REQ-016.md) | - | [TASK-046](specs/TASK-046.md) | - | ✅ `tests/bitz-github/test_policy_command.py` |
+| `REQ-016:AC-04` | [REQ-016](specs/REQ-016.md) | - | [TASK-046](specs/TASK-046.md) | - | ✅ `tests/bitz-github/test_policy_command.py`, `tests/unit/bitz-github/test_api.py` |
+| `REQ-016:AC-05` | [REQ-016](specs/REQ-016.md) | - | [TASK-046](specs/TASK-046.md) | - | ✅ `tests/bitz-github/test_policy_command.py`, `tests/bitz-github/test_policy_contract.py`, `tests/unit/bitz-github/test_policy.py` |
+| `REQ-016:AC-06` | [REQ-016](specs/REQ-016.md) | - | [TASK-046](specs/TASK-046.md) | - | ✅ `tests/unit/bitz-github/test_policy.py` |
+| `REQ-016:AC-07` | [REQ-016](specs/REQ-016.md) | - | [TASK-046](specs/TASK-046.md) | - | ✅ `tests/bitz-github/test_policy_contract.py`, `tests/unit/bitz-github/test_policy.py` |
+| `REQ-016:AC-08` | [REQ-016](specs/REQ-016.md) | - | [TASK-046](specs/TASK-046.md) | - | ✅ `tests/bitz-github/test_policy_command.py`, `tests/bitz-github/test_shell_failures.py`, `tests/unit/bitz-github/test_api.py` |
+| `REQ-016:AC-09` | [REQ-016](specs/REQ-016.md) | - | [TASK-046](specs/TASK-046.md) | - | ✅ `tests/bitz-github/test_policy_command.py` |
+| `REQ-016:AC-10` | [REQ-016](specs/REQ-016.md) | - | [TASK-046](specs/TASK-046.md) | - | ✅ `tests/bitz-github/test_policy_command.py`, `tests/unit/bitz-github/test_arguments.py` |
+| `REQ-016:AC-11` | [REQ-016](specs/REQ-016.md) | - | [TASK-046](specs/TASK-046.md) | - | ✅ `tests/bitz-github/test_policy_command.py`, `tests/unit/bitz-github/test_target.py` |
+| `REQ-016:AC-12` | [REQ-016](specs/REQ-016.md) | - | [TASK-046](specs/TASK-046.md) | - | ✅ `tests/bitz-github/test_policy_command.py`, `tests/bitz-github/test_shell_failures.py`, `tests/unit/bitz-github/test_target.py` |
 | `REQ-017:AC-01` | [REQ-017](specs/REQ-017.md) | - | [TASK-047](specs/TASK-047.md) | - | ⚠️ 未テスト |
 | `REQ-017:AC-02` | [REQ-017](specs/REQ-017.md) | - | [TASK-047](specs/TASK-047.md) | - | ⚠️ 未テスト |
 | `REQ-017:AC-03` | [REQ-017](specs/REQ-017.md) | - | [TASK-047](specs/TASK-047.md) | - | ⚠️ 未テスト |
