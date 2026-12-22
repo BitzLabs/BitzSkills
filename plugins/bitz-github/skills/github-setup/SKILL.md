@@ -42,7 +42,7 @@ python3 <スキル>/scripts/github_setup.py check  [--repo <owner>/<repo>] [--dr
 6. `policy --draft` で誤りを直し、`check --draft` で今の設定との差を示す。
 7. 方針は、既定のブランチに統合されるまで効かないことを伝える。コミット、プッシュ、PR は、それぞれ利用者の依頼に従う。
 
-キーの一覧は、道具の誤りの文か、プラグインの `spec/01_policy.md` で確かめる。推測でキーを作らない。
+書けるキー、値、省いたときの意味は、[方針ファイルのキー](references/policy-keys.md)で確かめる。推測でキーを作らない。
 
 ## 設定をチェックする
 

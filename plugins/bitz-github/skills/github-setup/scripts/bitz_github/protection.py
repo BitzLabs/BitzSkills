@@ -80,9 +80,8 @@ def combine(parts: Sequence[Protection]) -> Protection:
 
 
 def _mechanism(parts: Sequence[Protection]) -> Protection:
-    """1つの仕組みにまとめる。最新の取り込みは、必須のチェックが1つ以上ある仕組みでだけ求められる。"""
-    whole = combine([Protection(), *parts])
-    return replace(whole, strict=whole.strict and bool(whole.checks))
+    """1つの仕組みにまとめる。部分がなければ、制限のない仕組みとする。"""
+    return combine([Protection(), *parts])
 
 
 def _gap(source: str, reason: str, *aspects: str) -> Protection:
@@ -152,10 +151,15 @@ def _pull_request_rule(fields: _Fields) -> Protection:
     return Protection(pull_request=True, approvals=approvals, methods=methods)  # type: ignore[arg-type]
 
 
+def _required_checks(checks: Sequence[Check], strict: object) -> Protection:
+    """必須のチェックの制限。最新の取り込みは、同じルールか保護に必須のチェックが1つ以上あるときだけ効く。"""
+    return Protection(checks=frozenset(checks), strict=strict is True and bool(checks))
+
+
 def _checks_rule(fields: _Fields) -> Protection:
     checks = fields.elements("required_status_checks", _app_check("context", "integration_id"), CHECKS, STRICT)
     strict = fields.read(FieldSpec(("strict_required_status_checks_policy",), bool), False, STRICT)
-    return Protection(checks=frozenset(checks), strict=strict is True)
+    return _required_checks(checks, strict)
 
 
 def _merge_queue_rule(fields: _Fields) -> Protection:
@@ -279,8 +283,8 @@ def _classic_checks(fields: _Fields) -> Protection:
     # `contexts` は、提供元の指定のない古い形の名前の一覧である
     contexts = required.elements("contexts", _text, CHECKS, STRICT) if required.has("contexts") else []
     strict = required.read(FieldSpec(("strict",), bool), False, STRICT)
-    return Protection(checks=frozenset([*checks, *((name, None) for name in contexts)]), strict=strict is True,
-                      names=frozenset(("required_status_checks",)))
+    part = _required_checks([*checks, *((name, None) for name in contexts)], strict)
+    return replace(part, names=frozenset(("required_status_checks",)))
 
 
 # 有効か無効かだけの保護: 名前、保護がかかる値、影響する側面、かかったときの制限

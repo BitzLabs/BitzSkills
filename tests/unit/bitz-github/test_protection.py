@@ -145,6 +145,8 @@ CASES = {
         ("必須のチェックがあるのは、求めない側の仕組みだけ", rulesets(status_checks("a")), classic(classic_checks(strict=True)),
          False, M, False),
         ("求めるが、必須のチェックがない（ルールセット）", rulesets(status_checks(strict=True)), NO_CLASSIC, True, X, False),
+        ("求めるルールに必須のチェックがなく、別のルールにある", rulesets(status_checks(strict=True), status_checks("a")), NO_CLASSIC,
+         True, X, False),
         ("従来の保護を読めず、読めた範囲で真", rulesets(status_checks("a", strict=True)), UNREAD_CLASSIC, True, M, True),
         ("従来の保護を読めず、読めた範囲で真、期待は偽", rulesets(status_checks("a", strict=True)), UNREAD_CLASSIC, False, X, True),
         ("従来の保護を読めず、読めた範囲で偽", rulesets(status_checks("a")), UNREAD_CLASSIC, False, U, None),

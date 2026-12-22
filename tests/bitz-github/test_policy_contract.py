@@ -133,6 +133,16 @@ class KeyAgreementTests(unittest.TestCase):
         self.assertEqual(len(rows), 15)
 
 
+class SkillReferenceTests(unittest.TestCase):
+    def test_keys_in_the_skill_are_the_copy_of_the_norm(self):
+        """スキルだけを導入してもキーを確かめられるように、規範 §4 をそのまま同梱している。"""
+        reference = (SCRIPTS.parent / "references/policy-keys.md").read_text(encoding="utf-8")
+        copied = reference.split("\n## キー\n\n", 1)[1]
+        self.assertIn("| `merge.methods` |", copied)
+        self.assertEqual(copied, NORM.split("\n## 4. キー\n\n", 1)[1].split("\n## 5. ", 1)[0])
+        self.assertIn("(references/policy-keys.md)", (SCRIPTS.parent / "SKILL.md").read_text(encoding="utf-8"))
+
+
 class SchemaAgreementTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
