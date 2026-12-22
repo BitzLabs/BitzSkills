@@ -10,7 +10,7 @@ verify:
       argv: [uv, run, --project, ../../plugins/bitz-sdd, python, -m, unittest, "{tests}"]
       cwd: tests/bitz-sdd
     skills:
-      argv: [uv, run, --project, ../../plugins/bitz-core, python, -m, unittest, "{tests}"]
+      argv: [uv, run, --project, ../../plugins/bitz-core, --with, jsonschema==4.23.0, python, -m, unittest, "{tests}"]
       cwd: tests/skills
     unit-core:
       argv: [uv, run, --project, plugins/bitz-core, python, tests/tools/unit_runner.py, "{tests}"]
