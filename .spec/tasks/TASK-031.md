@@ -1,7 +1,7 @@
 ---
 id: "TASK-031"
 title: "このリポジトリで arch と分岐カバレッジを実行して記録する"
-status: "open"
+status: "done"
 relations: {"requires": ["TASK-029", "TASK-030"]}
 changes: [".claude/settings.json", ".spec/extensions/bitz-sdd/TASK-031/", ".spec/extensions/bitz-quality/TASK-031/"]
 x-plan: PLAN-004
@@ -13,7 +13,7 @@ x-risk: Q1
 
 ## Objective
 
-ArchCheck と BranchCoverageCheck を、このリポジトリの `bitz` と `bitz_sdd` で実行し、結果を記録する（PLAN-004 の P3 の manual の2件目）。
+ArchCheck と BranchCoverageCheck を、このリポジトリの `bitz` と `bitz_sdd` で実行し、結果を記録する（PLAN-004 の P3 の manual の3件目）。
 
 - 基準版は、P3 を始める前のコミット（REQ-008 を承認したコミット f1ede5c8）とする
 - コードの分岐カバレッジのデータは、unit の層の試験を UnitRunner で、`coverage run --branch`（coverage 7.18.0）の下で実行して採る。データの置き場は `.venv/probe-<名前>/` とする
