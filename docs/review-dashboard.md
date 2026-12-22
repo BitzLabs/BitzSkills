@@ -10,26 +10,6 @@
 
 | 規範文 ID | 文書 | 実行主体 | 振る舞い・制約 |
 |---|---|---|---|
-| `REQ-017:AC-01` | [REQ-017](specs/REQ-017.md) | `SettingsCheck` | 制約: GitHub への要求を GET だけとし、GitHub の設定、Git の状態、作業ツリーのファイルを変えない |
-| `REQ-017:AC-02` | [REQ-017](specs/REQ-017.md) | `SettingsCheck` | 応答: 規範が定めるすべての項目に、結果を1つずつ付けて示す |
-| `REQ-017:AC-03` | [REQ-017](specs/REQ-017.md) | `SettingsCheck` | 応答: 規範の比較の規則に従って一致か不一致とし、期待値と実際の値を示す |
-| `REQ-017:AC-04` | [REQ-017](specs/REQ-017.md) | `SettingsCheck` | 応答: 結果を対象外とする |
-| `REQ-017:AC-05` | [REQ-017](specs/REQ-017.md) | `SettingsCheck` | 応答: 組織のものを含む有効なルールセットと、従来のブランチ保護の両方を調べ、規範の合成の規則に従って実際の値を決める |
-| `REQ-017:AC-06` | [REQ-017](specs/REQ-017.md) | `SettingsCheck` | 応答: 結果を利用不可とし、理由を示す |
-| `REQ-017:AC-07` | [REQ-017](specs/REQ-017.md) | `SettingsCheck` | 応答: 結果を確認不能とし、理由を示す |
-| `REQ-017:AC-08` | [REQ-017](specs/REQ-017.md) | `SettingsCheck` | 応答: 残りの項目のチェックを続ける |
-| `REQ-017:AC-09` | [REQ-017](specs/REQ-017.md) | `SettingsCheck` | 応答: GitHub で必須になっているかによらず、必須のチェックの報告の項目を一致とする |
-| `REQ-017:AC-10` | [REQ-017](specs/REQ-017.md) | `SettingsCheck` | 応答: 項目の結果と分けて示し、それだけを理由に不一致としない |
-| `REQ-017:AC-11` | [REQ-017](specs/REQ-017.md) | `SettingsCheck` | 応答: 不一致か利用不可が1件以上あれば終了コード1、どちらもなく確認不能が1件以上あれば3、どれもなければ0で終わる |
-| `REQ-017:AC-12` | [REQ-017](specs/REQ-017.md) | `SettingsCheck` | 制約: テキストの出力では GitHub から得た文字列の制御文字を無害な表記に替え、どの出力にも認証情報を含めない |
-| `REQ-017:AC-13` | [REQ-017](specs/REQ-017.md) | `SettingsCheck` | 応答: 設定のチェックを実行できる |
-| `REQ-017:AC-14` | [REQ-017](specs/REQ-017.md) | `SettingsCheck` | 応答: 必須のチェックの報告の項目を確認不能とする |
-| `REQ-017:AC-15` | [REQ-017](specs/REQ-017.md) | `SettingsCheck` | 応答: 必須のチェックの報告の項目を不一致とし、その名前を示す |
-| `REQ-017:AC-16` | [REQ-017](specs/REQ-017.md) | `SettingsCheck` | 応答: 読めない値が何であっても一致か不一致のどちらかに決まるならその結果とし、決まらなければ確認不能として理由を示す |
-| `REQ-017:AC-17` | [REQ-017](specs/REQ-017.md) | `SettingsCheck` | 応答: リポジトリの設定と、有効なルールセットと、従来のブランチ保護のすべてが許す方法だけを、実際に許可された方法とする |
-| `REQ-017:AC-18` | [REQ-017](specs/REQ-017.md) | `SettingsCheck` | 応答: 理由を示し、GitHub への要求を行わずに終了コード4で終わる |
-| `REQ-017:AC-19` | [REQ-017](specs/REQ-017.md) | `SettingsCheck` | 応答: 理由を示し、不一致とは示さずに終了コード3で終わる |
-| `REQ-017:AC-20` | [REQ-017](specs/REQ-017.md) | `SettingsCheck` | 応答: 説明、公開範囲、フォークの PR のワークフローの承認の設定を、項目の結果と分けて、値か確かめられない理由とともに示す |
 | `REQ-018:AC-01` | [REQ-018](specs/REQ-018.md) | `Repository` | 制約: .spec/glossary/ 直下に 10 ドメインファイル（01-product.yaml〜10-flow.yaml、order: "1"〜"10"）を配置して移管対象 206 語すべてを旧「日本語名」列と完全一致する重複のない ja および重複のない id で収録し、一意な禁止語（85 語）を forbid へ、文脈依存の除外語群（12 語。forbid には含めない）・未移管の定義元・備考を notes へ保持したうえで、bitz-sdd lint --format json が終了コード 0（EXT-CORE-*、GLOSSARY-SCHEMA、GLOSSARY-ID-DUPLICATE、GLOSSARY-DEFINED-BY-MISSING、GLOSSARY-DEFINED-BY-SUPERSEDED、GLOSSARY-RELATED-MISSING、GLOSSARY-FILE-UNKNOWN 診断 0 件）で通過する |
 | `REQ-018:AC-02` | [REQ-018](specs/REQ-018.md) | `Repository` | 応答: 終了コード 0 で通過しつつ、当該文書・当該行に対して GLOSSARY-FORBID-TERM（warning）を返す |
 | `REQ-018:AC-03` | [REQ-018](specs/REQ-018.md) | `Repository` | 制約: .spec/technical/TECH-001.md（規範文なし TECH）に旧 docs/用語集.md の §12（多義語の書き分け）・§13（訳語の決定）・§15（改訂履歴）・付録A（識別子の改名）・補助小表 4 件（関係型・役割・結果の状態・工程名）を収録し、docs/表記規則.md に新節 ## 11. 用語集の使い方 として旧 §1（使い方）を統合し、.spec/extensions/bitz-doc.yaml の sdd-extension 章に REQ-018 を、独立章 glossary-conventions に TECH-001 を収録したうえで、bitz check --full --format json と bitz-sdd lint --format json が error 診断 0 件かつ DOC-CONFIG-UNCLASSIFIED 0 件で通過する |
