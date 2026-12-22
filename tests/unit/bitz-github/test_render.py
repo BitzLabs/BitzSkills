@@ -45,9 +45,11 @@ class JsonTests(unittest.TestCase):
                                               "branch": None, "commit": None})
 
     def test_control_characters_are_escaped(self):
-        source = Source("draft", "a\x1b\x7f\x9b\ud800い\n")
+        source = Source("draft", "a\x1b\x7f\x9b\ud800い\n\u202e\u2028\U000e0001\U0001f600")
         text = render(Outcome(None, source, None, [Problem("DRAFT-UNREADABLE", None, "x")]), "json")
-        self.assertNotRegex(text.replace("\n", ""), "[\x00-\x1f\x7f-\x9f\ud800-\udfff]")
+        self.assertNotRegex(text.replace("\n", ""), "[\x00-\x1f\x7f-\x9f\ud800-\udfff\u202e\u2028\U000e0001]")
+        self.assertIn("い", text)
+        self.assertIn("\U0001f600", text)
         self.assertEqual(json.loads(text)["source"]["path"], source.path)
 
 
@@ -68,13 +70,19 @@ class TextTests(unittest.TestCase):
 
     def test_control_characters_from_outside_are_made_visible(self):
         """GitHub、方針ファイル、引数から得た文字列の制御文字は、`\\x1b` のような表記になる。"""
-        self.assertEqual(visible("a\x1b[31m\n\t\x00\x7f\x9b\u200bあ"), "a\\x1b[31m\\x0a\\x09\\x00\\x7f\\x9b\u200bあ")
+        self.assertEqual(visible("a\x1b[31m\n\t\x00\x7f\x9b\u200bあ"), "a\\x1b[31m\\x0a\\x09\\x00\\x7f\\x9b\\u200bあ")
         problems = [Problem("POLICY-KEY-UNKNOWN", "a\x1b]0;x\x07", "m\r")]
         outcome = Outcome("o/r", Source("default-branch", "p", "b\x9b2J", None), None, problems)
         text = render(outcome, "text")
         self.assertNotRegex(text.replace("\n", ""), "[\x00-\x1f\x7f-\x9f]")
         for part in ("a\\x1b]0;x\\x07", "m\\x0d", "b\\x9b2J"):
             self.assertIn(part, text)
+
+    def test_format_characters_are_made_visible(self):
+        """規範 §5.3: `Cf`、U+2028、U+2029 も替える。U+00FF 以下、BMP の中、BMP の外で表記が違う。"""
+        self.assertEqual(visible("a\u202eb\u2066\u200d\ufeff\xad\u2028\u2029\U000e0001"),
+                         "a\\u202eb\\u2066\\u200d\\ufeff\\xad\\u2028\\u2029\\U000e0001")
+        self.assertEqual(visible("日本語 é \U0001f600\u3000"), "日本語 é \U0001f600\u3000")
 
     def test_usage_error(self):
         self.assertEqual(usage_error(["一\x1b", "二"], "使い方\n 続き"), "エラー: 一\\x1b\nエラー: 二\n使い方\n 続き\n")

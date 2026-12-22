@@ -152,7 +152,7 @@ class PolicyReplyTests(ApiCase):
         """1 MB を超えるファイルの応答には、内容が入らない。"""
         body = file_body(b"", size=2_000_000, encoding="none")
         self.assertEqual(api.read_policy_content(reply(200, body)).code, "POLICY-TOO-LARGE")
-        content = b"#" * (64 * 1024)
+        content = b"#" * (16 * 1024)
         self.assertEqual(api.read_policy_content(reply(200, file_body(content))), content)
         self.assertEqual(api.read_policy_content(reply(200, file_body(content + b"#"))).code, "POLICY-TOO-LARGE")
 

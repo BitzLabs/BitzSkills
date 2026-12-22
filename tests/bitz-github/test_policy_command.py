@@ -90,7 +90,7 @@ class DefaultBranchTests(ToolCase):
         cases = {
             "POLICY-TOML": policy_file("[merge\n"),
             "POLICY-ENCODING": policy_file("\ufeff" + policy_text("bom")),
-            "POLICY-TOO-LARGE": policy_file(policy_text("large") + "#" * 64 * 1024),
+            "POLICY-TOO-LARGE": policy_file(policy_text("large") + "#" * 16 * 1024),
             "POLICY-NOT-FILE": http(200, []),
         }
         for code, reply in cases.items():
@@ -202,7 +202,7 @@ class DraftTests(ToolCase):
         self.remove("gh")
         self.remove("git")
         cases = {"POLICY-KEY-MISSING": "", "POLICY-TOML": "=", "POLICY-ENCODING": b"\xff",
-                 "POLICY-TOO-LARGE": "#" * (64 * 1024 + 1),
+                 "POLICY-TOO-LARGE": "#" * (16 * 1024 + 1),
                  "POLICY-MERGE-METHOD": 'schemaVersion = "1.0"\nmerge = {methods = ["merge"], defaultMethod = "squash"}\n'}
         for code, content in cases.items():
             with self.subTest(code=code):
@@ -210,6 +210,16 @@ class DraftTests(ToolCase):
                 self.assert_result(self.run_json("--draft", "draft.toml"), 4, code)
         self.write("draft.toml", policy_text("draft"))
         self.assert_result(self.run_json(*REPO, "--draft", "draft.toml"), 3, "GH-UNAVAILABLE")
+
+    def test_size_limit(self):
+        """規範 §1: 草案も既定のブランチの版も、16 KiB ちょうどは読み、1バイト超えれば誤りとする。"""
+        exact = policy_text("x").ljust(16 * 1024, "#")
+        for text, code, errors in ((exact, 0, ()), (exact + "#", 4, ("POLICY-TOO-LARGE",))):
+            with self.subTest(size=len(text)):
+                self.write("draft.toml", text)
+                self.install_gh(routes(policy=policy_file(text)))
+                self.assert_result(self.run_json(*REPO, "--draft", "draft.toml"), code, *errors)
+                self.assert_result(self.run_json(*REPO), code, *errors)
 
 
 class TargetTests(ToolCase):
@@ -234,7 +244,8 @@ class TargetTests(ToolCase):
 
     def test_single_remote_repository(self):
         """AC-11: リモートが指す GitHub のリポジトリが1つなら、それを対象とする。GitHub でないリモートは数えない。"""
-        self.init_repository("git@github.com:owner/repo.git", "/srv/git/mirror.git", "https://gitlab.com/x/y")
+        self.init_repository("git@github.com:owner/repo.git", "/srv/git/mirror.git", "https://gitlab.com/x/y",
+                             "http://example.org/x/y", "file:///srv/z")
         self.install_gh(routes())
         self.assertEqual(self.assert_result(self.run_json(), 0)["repository"], "owner/repo")
 
@@ -288,12 +299,22 @@ class TargetTests(ToolCase):
         self.init_repository("https://github.com/owner/repo")
         self.install_gh(routes())
         for url in ("https://alice:hunter2@github.com:443/other/repo", "ssh://git@ssh.github.com:443/other/repo",
-                    "alice@github.com:other/repo", "http://github.com/other/repo", "git://github.com/other/repo"):
+                    "alice@github.com:other/repo", "http://github.com/other/repo", "git://github.com/other/repo",
+                    "https://www.github.com/other/repo", "git@github.com-work:org/app.git", "git@github-work:org/app",
+                    "github-work:org/app", "git@git.example.org:org/app", "ssh://git@git.example.org/org/app",
+                    "ext::ssh git@github.com %S org/app"):
             with self.subTest(url=url):
                 self.git("remote", "add", "odd", url)
                 self.assert_unreadable("odd")
                 self.git("remote", "remove", "odd")
         self.assert_result(self.run_json(), 0)
+
+    def test_url_rewritten_to_an_ssh_alias(self):
+        """AC-12、規範 §3.1: `insteadOf` で SSH の別名に替わるリモートは、替わった後の URL で判定する。"""
+        self.init_repository("https://github.com/owner/repo", "https://github.com/org/app")
+        self.git("config", "url.git@github-work:org/.insteadOf", "https://github.com/org/")
+        self.install_gh(routes())
+        self.assert_unreadable("remote1")
 
     def test_remote_without_a_url(self):
         """AC-12、規範 §3.1: 取得用の URL の設定がないリモートも、読めないリモートとする。"""

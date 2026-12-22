@@ -5,7 +5,6 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 import json
-import re
 import unicodedata
 
 from bitz_github.policy import POLICY_PATH, policy_lines
@@ -14,8 +13,8 @@ from bitz_github.problem import Problem, ordered, status_of
 SCHEMA_VERSION = "1.0"
 _STATUS_TEXT = {"valid": "正しい方針を読めた", "invalid": "誤りがある", "unresolved": "確かめられない"}
 _SOURCE_TEXT = {"default-branch": "既定のブランチの版", "draft": "草案"}
-# JSON のエスケープが必須でない制御文字と、UTF-8 で書けないサロゲート
-_UNESCAPED = re.compile("[\x7f-\x9f\ud800-\udfff]")
+# 端末の表示を変えうる文字の一般カテゴリー: 制御文字、書式の文字（双方向の制御文字を含む）、行と段落の区切り
+_INVISIBLE = ("Cc", "Cf", "Zl", "Zp")
 
 
 @dataclass(frozen=True)
@@ -46,8 +45,27 @@ class Outcome:
 
 
 def visible(text: str) -> str:
-    """制御文字を `\\x1b` のような表記に替える。端末が制御列として解釈するのを防ぐ。"""
-    return "".join(f"\\x{ord(c):02x}" if unicodedata.category(c) == "Cc" else c for c in text)
+    """制御文字と書式の文字を、`\\x1b` や `\\u202e` のような表記に替える。表示の乗っ取りと見せかけを防ぐ。"""
+    return "".join(_escaped(c) if unicodedata.category(c) in _INVISIBLE else c for c in text)
+
+
+def _escaped(character: str) -> str:
+    code = ord(character)
+    if code <= 0xFF:
+        return f"\\x{code:02x}"
+    return f"\\u{code:04x}" if code <= 0xFFFF else f"\\U{code:08x}"
+
+
+def _json_escaped(text: str) -> str:
+    """`visible` と同じ文字と、UTF-8 で書けないサロゲート（`Cs`）を、JSON のエスケープにする。JSON の値は変わらない。"""
+    return "".join(
+        _json_escape(c) if c != "\n" and unicodedata.category(c) in (*_INVISIBLE, "Cs") else c for c in text)
+
+
+def _json_escape(character: str) -> str:
+    """BMP の外の文字は、JSON の規則に従ってサロゲートの組にする。"""
+    digits = character.encode("utf-16-be", "surrogatepass").hex()
+    return "".join(f"\\u{digits[start:start + 4]}" for start in range(0, len(digits), 4))
 
 
 def as_document(outcome: Outcome) -> dict[str, object]:
@@ -64,8 +82,7 @@ def as_document(outcome: Outcome) -> dict[str, object]:
 
 
 def to_json(outcome: Outcome) -> str:
-    text = json.dumps(as_document(outcome), ensure_ascii=False, indent=2)
-    return _UNESCAPED.sub(lambda match: f"\\u{ord(match.group()):04x}", text) + "\n"
+    return _json_escaped(json.dumps(as_document(outcome), ensure_ascii=False, indent=2)) + "\n"
 
 
 def to_text(outcome: Outcome) -> str:

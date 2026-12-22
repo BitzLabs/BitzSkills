@@ -16,7 +16,7 @@ import unicodedata
 from bitz_github.problem import Problem, ordered
 
 POLICY_PATH = ".github/bitz-github.toml"
-MAX_BYTES = 64 * 1024
+MAX_BYTES = 16 * 1024
 
 LABEL_NAMES = ("bug", "enhancement", "documentation", "question", "needsTriage", "needsInfo", "accepted",
                "duplicate", "wontfix")
@@ -29,7 +29,7 @@ KeyPath = tuple[str, ...]
 Check = Callable[[str, object], Iterator[Problem]]
 
 _PREFIX = re.compile(r"[a-z0-9][a-z0-9._-]*/")
-_BYPASS_ACTOR = re.compile(r"OrganizationAdmin|DeployKey|(?:RepositoryRole|Team|Integration):[1-9][0-9]*")
+_BYPASS_ACTOR = re.compile(r"OrganizationAdmin|DeployKey|(?:RepositoryRole|Team|Integration|User):[1-9][0-9]*")
 _LANGUAGE = re.compile(r"[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*")
 _TOML_POSITION = re.compile(r"\(at line ([0-9]+), column ([0-9]+)\)")
 
@@ -137,7 +137,8 @@ FIELDS: Mapping[KeyPath, Field] = {
     ("branch", "allowDeletion"): Field(_boolean),
     ("branch", "bypassActors"): Field(_array(_text(
         _BYPASS_ACTOR.fullmatch,
-        "`OrganizationAdmin`、`DeployKey`、`RepositoryRole:<番号>`、`Team:<番号>`、`Integration:<番号>` のどれでもない"))),
+        "`OrganizationAdmin`、`DeployKey`、`RepositoryRole:<番号>`、`Team:<番号>`、`Integration:<番号>`、"
+        "`User:<番号>` のどれでもない"))),
     ("branch", "deleteAfterMerge"): Field(_boolean),
     ("merge", "methods"): Field(_array(_choice(*MERGE_METHODS), minimum=1)),
     ("merge", "defaultMethod"): Field(_choice(*MERGE_METHODS)),
@@ -302,7 +303,7 @@ def read_policy(content: bytes) -> dict[str, object] | list[Problem]:
 
 
 def too_large() -> Problem:
-    return Problem("POLICY-TOO-LARGE", None, "64 KiB を超えている")
+    return Problem("POLICY-TOO-LARGE", None, "16 KiB を超えている")
 
 
 def policy_lines(policy: Mapping[str, object], parent: KeyPath = ()) -> Sequence[tuple[str, object]]:

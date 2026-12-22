@@ -19,10 +19,10 @@ def remotes(*urls: str | None) -> list[Remote]:
 
 class RepositoryNameTests(unittest.TestCase):
     def test_names(self):
-        for name in ("a/b", "A-1/x_y.z-0", "a/.github", "a/..."):
+        for name in ("a/b", "octo_corp/r", "A-1/x_y.z-0", "a/.github", "a/..."):
             with self.subTest(name=name):
                 self.assertTrue(is_repository_name(name))
-        for name in ("a", "a/", "/a", "a/b/c", "a.b/c", "a_b/c", "a/.", "a/..", "a/b\n", " a/b", "a/b?x", "é/b"):
+        for name in ("a", "a/", "/a", "a/b/c", "a.b/c", "a/.", "a/..", "a/b\n", " a/b", "a/b?x", "é/b"):
             with self.subTest(name=name):
                 self.assertFalse(is_repository_name(name))
 
@@ -40,34 +40,53 @@ class RemoteUrlTests(unittest.TestCase):
             with self.subTest(url=url):
                 self.assertEqual(repository_of_url(url), "Owner/repo")
 
+    def test_owner_with_an_underscore(self):
+        for url in ("https://github.com/octo_corp/r", "git@github.com:octo_corp/r.git", "ssh://git@github.com/octo_corp/r"):
+            with self.subTest(url=url):
+                self.assertEqual(repository_of_url(url), "octo_corp/r")
+
     def test_repository_names_with_dots(self):
         self.assertEqual(repository_of_url("https://github.com/o/site.github.io"), "o/site.github.io")
         self.assertEqual(repository_of_url("https://github.com/o/a.git.git"), "o/a.git")
 
-    def test_other_hosts_and_local_paths_are_ignored(self):
-        """規範 §3.1: ほかのホストの URL とローカルのパスは、候補にも読めないリモートにも数えない。"""
+    def test_urls_that_are_surely_not_github_are_ignored(self):
+        """規範 §3.1: `https`、`http`、`git`、`ftp`、`ftps` のほかのホスト、`file` の URL、ローカルのパスだけを除く。"""
         for url in (
-            "https://gitlab.com/o/r", "https://github.com.example.org/o/r", "https://example.org/github.com/o/r",
-            "https://example.org/@github.com/o/r", "https://notgithub.com/o/r", "https://api.github.com/o/r",
-            "ssh://github.com@example.org/o/r", "git@example.org:o/r", "git@example.org:github.com/r",
-            "git@example.org:a@github.com:o/r", "work-alias:o/r", "/srv/git/r.git", "../github.com/r", "./github.com:o/r",
-            "C:\\repo", "file:///srv/r.git",
+            "https://gitlab.com/o/r", "https://alice:pw@gitlab.com:8443/o/r", "http://example.org/o/r",
+            "git://example.org/o/r", "ftp://example.org/r", "ftps://example.org/r", "https://gitlab.com", "https://[::1]:80/r",
+            "https://github.com.example.org/o/r", "https://example.org/github.com/o/r", "https://example.org/@github.com/o/r",
+            "https://notgithub.com/o/r", "https://api.github.com/o/r", "https://github.com-work/o/r",
+            "file:///srv/r.git", "file://github.com/o/r", "/srv/git/r.git", "/srv/a:b/r", "../github.com/r",
+            "./github.com:o/r", "r", "sub/dir",
         ):
             with self.subTest(url=url):
                 self.assertIsNone(repository_of_url(url))
                 self.assertEqual(choose(remotes("https://github.com/Owner/repo", url)), "Owner/repo")
 
-    def test_unreadable_github_urls(self):
-        """AC-12、規範 §3.1: 形に合わないがホストが GitHub の URL は、候補の数によらず対象を決めさせない。URL は示さない。"""
+    def test_unreadable_urls(self):
+        """AC-12、規範 §3.1: GitHub でないと確実に分からない URL は、候補の数によらず対象を決めさせない。URL は示さない。"""
         for url in (
-            "https://github.com:443/o/r", "https://alice:hunter2@github.com:443/o/r", "ssh://git@github.com:22/o/r",
-            "ssh://git@ssh.github.com:443/o/r", "https://ssh.github.com/o/r", "ssh://alice@github.com/o/r",
-            "ssh://github.com/o/r", "alice@github.com:o/r", "github.com:o/r", "[git@github.com:22]:o/r",
-            "[github.com]:o/r", "a@b@github.com:o/r", "http://github.com/o/r", "git://github.com/o/r",
-            "git+ssh://git@github.com/o/r", "http://GitHub.COM/o/r", "HTTPS://github.com/o/r", "https://github.com./o/r",
-            "https://github.com/o", "https://github.com", "https://github.com?x", "https://github.com/o/..",
-            "https://github.com/o//r", "https://github.com/o/r/tree/main", "https://github.com/o/r?x", "git@github.com:/o/r",
-            "https://github.com/o/r\n", "https://alice:hun#ter2@github.com/o/r",
+            # 形に合わないが、ホストが GitHub
+            "https://github.com:443/o/r", "https://alice:hunter2@github.com:443/o/r", "https://www.github.com/o/r",
+            "https://WWW.GitHub.com/o/r.git", "https://ssh.github.com/o/r", "http://github.com/o/r", "http://GitHub.COM/o/r",
+            "git://github.com/o/r", "https://github.com./o/r", "https://github.com/o", "https://github.com",
+            "https://github.com/o/..", "https://github.com/o//r", "https://github.com/o/r/tree/main",
+            "https://github.com/o/r?x", "https://github.com/o/r\n", "https://github.com/a.b/r",
+            # SSH の形。別名があるので、ホストによらない
+            "git@github.com-work:org/app.git", "git@github-work:o/r", "github-work:o/r", "work:r", "git@gitlab.com:o/r",
+            "git@www.github.com:o/r", "alice@github.com:o/r", "github.com:o/r", "git@github.com:/o/r",
+            "[git@github.com:22]:o/r", "[github.com]:o/r", "a@b@github.com:o/r", "git@host:github.com/r", "C:\\repo",
+            "ssh://git@github.com:22/o/r", "ssh://git@ssh.github.com:443/o/r", "ssh://alice@github.com/o/r",
+            "ssh://github.com/o/r", "ssh://git@github-work/o/r", "ssh://git@gitlab.com/o/r", "ssh://github.com@example.org/o/r",
+            "git+ssh://git@github.com/o/r", "ssh+git://git@example.org/o/r",
+            # 知らないスキームとリモートヘルパー
+            "ext::ssh -i key git@github.com %S /o/r", "https::https://gitlab.com/o/r", "foo://gitlab.com/o/r",
+            "persistent-https://gitlab.com/o/r", "HTTPS://gitlab.com/o/r", "file:/srv/r", "gh:o/r",
+            # ホストを決められない
+            "https://", "https:///o/r", "https:/gitlab.com/o/r", "https://github.com?x", "https://example.org#@github.com/o/r",
+            "https://alice:hun#ter2@github.com/o/r", "https://alice:hun/ter2@github.com/o/r",
+            "https://example.org\\@github.com/o/r", "https://github%2ecom/o/r", "https://\uff47ithub.com/o/r",
+            "https://exa mple.org/o/r",
         ):
             for others, shown in (((), "候補は0件"), (("https://github.com/Owner/repo",), "Owner/repo"),
                                   (("git@github.com:a/b", "git@github.com:c/d"), "a/b、c/d")):

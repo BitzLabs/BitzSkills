@@ -11,18 +11,18 @@ import re
 
 from bitz_github.problem import Problem
 
-_OWNER = r"[A-Za-z0-9-]+"
+_OWNER = r"[A-Za-z0-9_-]+"
 _REPO = r"[A-Za-z0-9._-]+"
 _REPOSITORY_NAME = re.compile(f"{_OWNER}/(?P<repo>{_REPO})")
 _REMOTE_URL = re.compile(
-    r"(?:https://(?:[^/?#]*@)?(?i:github\.com)/|git@(?i:github\.com):|ssh://git@(?i:github\.com)/)"
+    r"(?:https://(?:[^/?#\\]*@)?(?i:github\.com)/|git@(?i:github\.com):|ssh://git@(?i:github\.com)/)"
     f"(?P<name>{_OWNER}/{_REPO}?)"
     r"(?:\.git)?/?"
 )
-# 上の形に合わない URL のホストを読む。迷う書き方は、除かずに「読めないリモート」になる側へ寄せる
-_GITHUB_HOSTS = ("github.com", "ssh.github.com")
-_URL_HOST = re.compile(r"[A-Za-z][A-Za-z0-9+.-]*://(?:[^/]*@)?(?P<host>[^/:?#]*)")
-_SCP_HOST = re.compile(r"\[?(?:[^/:]*@)?(?P<host>[^/:@\]]+)(?::[0-9]+)?\]?:")
+_GITHUB_HOSTS = ("github.com", "www.github.com", "ssh.github.com")
+# 接続先のホストを URL だけから決められる形。符号化や記号の混ざった、読み手によってホストの解釈が分かれる書き方は含めない
+_HOST_URL = re.compile(
+    r"(?:https?|git|ftps?)://(?:[^/?#\\]*@)?(?P<host>[A-Za-z0-9._-]+|\[[0-9A-Fa-f:.]+\])(?::[0-9]*)?(?:/.*)?", re.DOTALL)
 
 
 @dataclass(frozen=True)
@@ -47,14 +47,25 @@ def repository_of_url(url: str) -> str | None:
     return match.group("name")
 
 
+def _is_surely_not_github(url: str) -> bool:
+    """GitHub でないことが URL だけで確実に分かるかを返す。
+
+    SSH のホストは設定で別名を付けられ、リモートヘルパーの接続先は決まった形がないので、どちらも確実とはしない。
+    """
+    before, colon, _ = url.partition(":")
+    if not colon or "/" in before:  # ローカルのパス。`:` が先にあれば SSH の形で、Git の見分け方と同じである
+        return True
+    if url.startswith("file://"):
+        return True
+    match = _HOST_URL.fullmatch(url)
+    return match is not None and match.group("host").rstrip(".").lower() not in _GITHUB_HOSTS
+
+
 def _is_unreadable(remote: Remote) -> bool:
-    """URL を得られないか、GitHub を指すのにリポジトリを読み取れないリモートかを返す。"""
+    """候補にならず、GitHub でないとも確実に分からないリモートかを返す。URL を得られないものを含む。"""
     if remote.url is None:
         return True
-    if repository_of_url(remote.url) is not None:
-        return False
-    match = _URL_HOST.match(remote.url) or _SCP_HOST.match(remote.url)
-    return match is not None and match.group("host").rstrip(".").lower() in _GITHUB_HOSTS
+    return repository_of_url(remote.url) is None and not _is_surely_not_github(remote.url)
 
 
 def _shown_name(name: str) -> str:
@@ -80,7 +91,7 @@ def choose(remotes: Sequence[Remote]) -> str | Problem:
         return names[0]
     shown = f"候補: {'、'.join(names)}" if names else "候補は0件"
     if unreadable:
-        reason = f"GitHub のリポジトリを読み取れないリモートがある（{'、'.join(unreadable)}。{shown}）"
+        reason = f"GitHub のリポジトリかどうかを URL から決められないリモートがある（{'、'.join(unreadable)}。{shown}）"
     elif names:
         reason = f"作業ツリーのリモートが指す GitHub のリポジトリが{len(names)}件ある（{shown}）"
     else:

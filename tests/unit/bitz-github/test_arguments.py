@@ -67,10 +67,14 @@ class ArgumentTests(unittest.TestCase):
                 self.assert_reasons(["policy", f"--format={value}"], "`--format` の値")
 
     def test_repo_must_be_owner_and_repo(self):
-        for value in ("", "repo", "a/b/c", "a_b/c", "a/b c", "a/.", "a/..", "/b", "a/", "a/b\n", "あ/b",
+        for value in ("", "repo", "a/b/c", "a.b/c", "a/b c", "a/.", "a/..", "/b", "a/", "a/b\n", "あ/b",
                       "https://github.com/a/b"):
             with self.subTest(value=value):
                 self.assert_reasons(["policy", f"--repo={value}"], "`--repo` の値")
+
+    def test_owner_may_contain_an_underscore(self):
+        """規範 §3.1: 組織が管理する利用者の名前には、下線がある。"""
+        self.assertEqual(parse(["policy", "--repo", "octo_corp/repo"]).repo, "octo_corp/repo")
 
     def test_all_reasons_are_reported_together(self):
         self.assert_reasons(["check", "--repo", "x", "--nope", "--format", "xml"],

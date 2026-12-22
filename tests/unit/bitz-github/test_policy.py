@@ -5,6 +5,7 @@
 
 from pathlib import Path
 import sys
+import tomllib
 import unittest
 
 SCRIPTS = Path(__file__).resolve().parents[3] / "plugins/bitz-github/skills/github-setup/scripts"
@@ -45,9 +46,11 @@ class PolicyCase(unittest.TestCase):
 class ContentTests(PolicyCase):
     """AC-05: 内容を TOML として読めない場合。"""
 
-    def test_size_limit_is_64_kib(self):
+    def test_size_limit_is_16_kib(self):
+        """上限ちょうどは読み、1バイト超えれば誤りとする。"""
         base = HEADER.encode()
-        exact = base + b"#" * (64 * 1024 - len(base))
+        exact = base + b"#" * (16 * 1024 - len(base))
+        self.assertEqual(len(exact), 16384)
         self.assertIsInstance(read_policy(exact), dict)
         self.assertEqual([p.code for p in read_policy(exact + b"#")], ["POLICY-TOO-LARGE"])
 
@@ -59,13 +62,20 @@ class ContentTests(PolicyCase):
                 self.assertEqual([(p.code, p.key) for p in result], [("POLICY-ENCODING", None)])
 
     def test_broken_toml_reports_the_position_without_the_content(self):
-        problem, = self.assert_rejects("[merge]\nmethods = SECRET\n", ("POLICY-TOML", None))
+        """TOML の例外の文には、方針の内容が入ることがある。文を写さず、行と列だけを示す。"""
+        for text in ("[SECRET]\n[SECRET]\n", "[a]\nSECRET.b = 1\n[a.SECRET]\n"):
+            with self.subTest(text=text):
+                with self.assertRaises(tomllib.TOMLDecodeError) as raised:
+                    tomllib.loads(HEADER + text)
+                self.assertIn("SECRET", str(raised.exception))  # 写せば漏れる入力であることの確認
+                problem, = self.assert_rejects(text, ("POLICY-TOML", None))
+                self.assertNotIn("SECRET", problem.message)
+        problem, = self.assert_rejects("[merge]\nmethods = x\n", ("POLICY-TOML", None))
         self.assertIn("3行11列", problem.message)
-        self.assertNotIn("SECRET", problem.message)
 
     def test_unusual_toml_failures_are_toml_errors(self):
         """重複したキー、閉じない文字列、桁の多すぎる整数、深すぎる入れ子も、TOML の誤りとする。"""
-        for text in ('schemaVersion = "1.0"\n', 'a = "', "a = 1" + "0" * 5000 + "\n", "a = " + "[" * 30000):
+        for text in ('schemaVersion = "1.0"\n', 'a = "', "a = 1" + "0" * 5000 + "\n", "a = " + "[" * 10000):
             with self.subTest(text=text[:20]):
                 self.assert_rejects(text, ("POLICY-TOML", None))
 
@@ -142,6 +152,7 @@ class ValueTests(PolicyCase):
 
     def test_integers_reject_booleans_and_floats(self):
         for key, low, high in (("merge.requiredApprovals", 0, 10), ("issue.needsInfoDays", 1, 365)):
+            # `1.0` は、JSON Schema では整数になるが、TOML では小数なので型の違いとする
             self.check(key, [str(low), str(high)], {
                 str(low - 1): "POLICY-VALUE", str(high + 1): "POLICY-VALUE",
                 "true": "POLICY-TYPE", "false": "POLICY-TYPE", "1.0": "POLICY-TYPE", '"1"': "POLICY-TYPE",
@@ -170,14 +181,15 @@ class ValueTests(PolicyCase):
 
     def test_bypass_actors(self):
         self.check("branch.bypassActors", [
-            "[]", '["OrganizationAdmin", "DeployKey", "RepositoryRole:5", "Team:10", "Integration:1"]',
+            "[]", '["OrganizationAdmin", "DeployKey", "RepositoryRole:5", "Team:10", "Integration:1", "User:7"]',
             '["Team:1", "Integration:1"]',
         ], {
             '["Team:0"]': ("POLICY-VALUE", "[0]"), '["Team:01"]': ("POLICY-VALUE", "[0]"),
             '["Team:"]': ("POLICY-VALUE", "[0]"), '["Team"]': ("POLICY-VALUE", "[0]"),
             '["OrganizationAdmin:1"]': ("POLICY-VALUE", "[0]"), '["DeployKey:1"]': ("POLICY-VALUE", "[0]"),
             '["Team:-1"]': ("POLICY-VALUE", "[0]"), '["Team:１"]': ("POLICY-VALUE", "[0]"),
-            '["User:1"]': ("POLICY-VALUE", "[0]"), '["DeployKey", "DeployKey"]': ("POLICY-VALUE", "[1]"),
+            '["User:0"]': ("POLICY-VALUE", "[0]"), '["User:octocat"]': ("POLICY-VALUE", "[0]"),
+            '["Role:1"]': ("POLICY-VALUE", "[0]"), '["DeployKey", "DeployKey"]': ("POLICY-VALUE", "[1]"),
             "[5]": ("POLICY-TYPE", "[0]"), "true": "POLICY-TYPE",
         })
 

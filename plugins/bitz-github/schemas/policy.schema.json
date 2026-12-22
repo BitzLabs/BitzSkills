@@ -25,7 +25,7 @@
           "uniqueItems": true,
           "items": {
             "$ref": "#/$defs/text",
-            "pattern": "^(OrganizationAdmin|DeployKey|(RepositoryRole|Team|Integration):[1-9][0-9]*)$"
+            "pattern": "^(OrganizationAdmin|DeployKey|(RepositoryRole|Team|Integration|User):[1-9][0-9]*)$"
           }
         },
         "deleteAfterMerge": {"type": "boolean"}

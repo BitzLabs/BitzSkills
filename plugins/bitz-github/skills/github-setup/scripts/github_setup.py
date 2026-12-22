@@ -5,6 +5,9 @@
 `python3 <スキル>/scripts/github_setup.py --help`
 
 Python 3.12 以上の標準ライブラリと、`gh`、`git` だけを使う（ADR-110）。GitHub と作業ツリーに書き込まない。
+
+このファイルは、古い Python 3 でも構文解析できる書き方に限る（f-string、型の注釈、`match` を使わない）。版の確認より先に
+構文の誤りで止まると、必要な版を示せないためである。`bitz_github` は、版を確かめた後に import する。
 """
 
 import sys
@@ -14,11 +17,29 @@ sys.dont_write_bytecode = True
 
 import os  # noqa: E402
 
-_HERE = os.path.dirname(os.path.realpath(__file__))
-if _HERE not in sys.path:
-    sys.path.insert(0, _HERE)
+REQUIRED_VERSION = (3, 12)
+EXIT_UNRESOLVED = 3
 
-from bitz_github.cli import main  # noqa: E402
+
+def version_error(version):
+    """Python の版が古ければ、必要な版を示す文を返す。足りていれば `None` を返す。"""
+    if tuple(version[:2]) >= REQUIRED_VERSION:
+        return None
+    return "エラー: Python %d.%d 以上が必要である（この Python は %d.%d）" % (REQUIRED_VERSION + tuple(version[:2]))
+
+
+def run(arguments):
+    error = version_error(sys.version_info)
+    if error is not None:
+        sys.stderr.write(error + "\n")
+        return EXIT_UNRESOLVED
+    here = os.path.dirname(os.path.realpath(__file__))
+    if here not in sys.path:
+        sys.path.insert(0, here)
+    from bitz_github.cli import main
+
+    return main(arguments)
+
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    sys.exit(run(sys.argv[1:]))
