@@ -1,7 +1,7 @@
 ---
 id: "TASK-045"
 title: "章立てマニフェストの作成と ADR-109・CI 自己適用 3 検査の配線・試験"
-status: "open"
+status: "done"
 relations:
   addresses:
     - REQ-015:AC-01
