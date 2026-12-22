@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""PR の変更範囲を判定し、`.spec/` 配下のみの軽量整合検査経路へ切り替えるかを決める（ADR-107）。
+"""PR の変更範囲を判定し、軽量整合検査経路へ切り替えるかを決める（ADR-107 / ADR-109）。
 
 `pull_request` で起動した CI に限り、第 1 親（既定では `HEAD^1`）から `HEAD` までの
 変更エントリ（パスとファイルモード）を Git から取得する。既定の `HEAD^1` と `HEAD` を
 使う場合は `HEAD^2` の存在も検証し、2 親のマージコミットであることを確かめる。
 
-変更エントリが 1 件以上あり、すべてのエントリが `.spec/bitz.yaml` を除く `.spec/` 配下の
-安全な相対パスであり、かつ変更前後のファイルモードが通常ファイルまたは不在
+変更エントリが 1 件以上あり、すべてのエントリが `.spec/bitz.yaml` を除く `.spec/` 配下
+または単一ワークスペースの `bitz-sdd doc build`（`outputDir: docs`）が管理・生成する
+9 種の安全な相対パスであり、かつ変更前後のファイルモードが通常ファイルまたは不在
 （`000000`・`100644`・`100755`）であるときだけ軽量経路（`spec_only=true`、`run_full=false`）と
 判定する。
 
@@ -32,6 +33,20 @@ SUMMARY_PATH_LIMIT = 20
 # 軽量経路で許容するファイルモード（不在、通常ファイル、実行可能通常ファイル）。
 # シンボリックリンク（`120000`）やサブモジュール（`160000`）は安全側で除外する。
 ALLOWED_FILE_MODES = frozenset({"000000", "100644", "100755"})
+
+# `bitz-sdd doc build`（`outputDir: docs`）が管理・生成する固定ファイル 6 種（ADR-109）。
+DOC_BUILD_FIXED_FILES = frozenset(
+    {
+        "docs/.bitz-doc-manifest.json",
+        "docs/README.md",
+        "docs/glossary.md",
+        "docs/traceability.md",
+        "docs/roadmap.md",
+        "docs/review-dashboard.md",
+    }
+)
+# `bitz-sdd doc build` が直下に単一 `.md` ファイルを生成するディレクトリ 3 種（ADR-109）。
+DOC_BUILD_MD_DIRS = frozenset({"book", "specs", "archive"})
 
 _HEX_COMMIT_RE = re.compile(r"^[0-9a-f]{40}(?:[0-9a-f]{24})?$")
 _OCTAL_MODE_RE = re.compile(r"^[0-7]{6}$")
@@ -81,18 +96,38 @@ def _has_control_char(text: str) -> bool:
     return any(ord(ch) < 32 or ord(ch) == 0x7F for ch in text)
 
 
-def is_spec_only_path(path: str) -> bool:
-    """パスが `.spec/bitz.yaml` を除く `.spec/` 配下の安全な相対パスかを判定する。"""
+def _safe_relative_parts(path: str) -> list[str] | None:
     if not path or path.startswith("/") or "\\" in path:
-        return False
+        return None
     if _has_control_char(path):
-        return False
+        return None
     parts = path.split("/")
-    if len(parts) < 2 or parts[0] != ".spec":
-        return False
     if any(part in ("", ".", "..") for part in parts):
+        return None
+    return parts
+
+
+def is_doc_build_managed_path(path: str) -> bool:
+    """パスが `bitz-sdd doc build`（`outputDir: docs`）の管理対象パス 9 種かを判定する（ADR-109）。"""
+    parts = _safe_relative_parts(path)
+    if parts is None:
         return False
-    return parts != [".spec", "bitz.yaml"]
+    if path in DOC_BUILD_FIXED_FILES:
+        return True
+    if len(parts) == 3 and parts[0] == "docs" and parts[1] in DOC_BUILD_MD_DIRS:
+        filename = parts[2]
+        return filename.endswith(".md") and len(filename) > len(".md")
+    return False
+
+
+def is_spec_only_path(path: str) -> bool:
+    """パスが `.spec/bitz.yaml` を除く `.spec/` 配下、または `doc build` 管理対象パス 9 種かを判定する（ADR-107 / ADR-109）。"""
+    parts = _safe_relative_parts(path)
+    if parts is None:
+        return False
+    if parts[0] == ".spec":
+        return len(parts) >= 2 and parts != [".spec", "bitz.yaml"]
+    return is_doc_build_managed_path(path)
 
 
 def is_allowed_file_mode(mode: str) -> bool:
@@ -340,7 +375,7 @@ def format_github_summary(result: EvaluationResult) -> str:
         else "通常経路（`spec_only=false`、`run_full=true`）"
     )
     lines = [
-        "### 変更範囲の判定（ADR-107）",
+        "### 変更範囲の判定（ADR-107 / ADR-109）",
         "",
         f"- イベント: {_format_code_span(decision.event_name)}",
         f"- 判定結果: {route_label}",
@@ -369,7 +404,7 @@ def format_github_summary(result: EvaluationResult) -> str:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="PR の変更範囲を判定し、軽量整合検査経路へ切り替えるかを決める（ADR-107）。"
+        description="PR の変更範囲を判定し、軽量整合検査経路へ切り替えるかを決める（ADR-107 / ADR-109）。"
     )
     parser.add_argument("--event", required=True, help="GitHub Actions のイベント名（`github.event_name`）")
     parser.add_argument("--repo", type=Path, default=Path("."), help="対象リポジトリのルート（既定値: `.`）")

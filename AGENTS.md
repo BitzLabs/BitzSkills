@@ -119,8 +119,13 @@ evals/skills/        # スキルの評価の実行器、ケース、契約、結
 - CI（`.github/workflows/ci.yml`）は PR と main への push で監査・単体試験・適合試験を、
   main への push・週次・手動で Gate A / Gate B 認定を実行する。適合試験は5分割し（ADR-088）、main等では独立2組の
   全件結果とParser出力を集約してGate Bを判定する（ADR-056）。適合試験の分割と集約は、digestで固定した
-  CI用のコンテナで実行する（ADR-069）。ただし、`.spec/bitz.yaml` を除く `.spec/` 配下のみを変更する PR では、
-  重い試験・監査を省略し、リポジトリ自身に対する `bitz check --full` と `bitz-sdd lint` の軽量整合検査を実行する（ADR-107）。
+  CI用のコンテナで実行する（ADR-069）。ただし、`.spec/bitz.yaml` を除く `.spec/` 配下および
+  `doc build` 管理対象パス 9 種（`docs/.bitz-doc-manifest.json`・`docs/README.md`・`docs/glossary.md`・
+  `docs/traceability.md`・`docs/roadmap.md`・`docs/review-dashboard.md`・`docs/book/*.md`・`docs/specs/*.md`・
+  `docs/archive/*.md`）のみを変更する PR では、重い試験・監査を省略し、リポジトリ自身に対する自己適用 3 検査
+  （`bitz check --full`・`bitz-sdd lint`・`bitz-sdd doc build --check`）の軽量整合検査（`spec-check`）を
+  実行する（ADR-107・ADR-109）。通常経路（`core-unit`）でも、`ArchCheck と BranchCoverageCheck` の前に
+  同じ自己適用 3 検査を実行する（ADR-109・REQ-015）。
   CI の通過はローカル検証の代わりにならない
 - CI は unit の層を UnitRunner で実行し、終了コードに加えて、標準出力の最後の行が`OK`で始まることを確かめる
   （試験の中の`os._exit(0)`などで報告なしに終了コード0になる場合に備える）。Gate C の認定の単体試験は、

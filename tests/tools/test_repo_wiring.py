@@ -1,8 +1,8 @@
-"""CI と `.spec/bitz.yaml` の配線の試験（REQ-007 の AC-12、AC-14、REQ-013 の AC-01〜07、ADR-107）。
+"""CI と `.spec/bitz.yaml` の配線の試験（REQ-007 の AC-12、AC-14、REQ-013 の AC-01〜07、REQ-015 の AC-04〜06、ADR-107、ADR-109）。
 
 `.github/workflows/ci.yml` と `.spec/bitz.yaml` を読み、UnitRunner の手順とコマンド、
-および `.spec/` 配下のみの PR で軽量整合検査へ切り替える配線を確かめる。
-CI の UnitRunner の手順、`unit` の集約手順、`spec-check` の検査手順は、
+軽量整合検査へ切り替える配線、および `spec-check`・`core-unit` の自己適用 3 検査の配線を確かめる。
+CI の UnitRunner の手順、`unit` の集約手順、`spec-check` と `core-unit` の自己適用 3 検査手順は、
 `run` のシェルを取り出して実際に `bash -e` で実行し、期待する終了コードと動作を確かめる。
 Gate C の認定の手順（REQ-007 の AC-13）は `tests/bitz-core/test_gate_c.py` で確かめる。
 
@@ -268,7 +268,18 @@ class CiWorkflowTests(unittest.TestCase):
                         self.assertTrue(completed.stdout.rstrip("\n").splitlines()[-1].startswith("OK"), message)
 
 
-# ---------------------------------------------------------------- ADR-107（`.spec/` 配下のみの PR 軽量整合検査）
+# ---------------------------------------------------------------- ADR-107 / ADR-109（軽量整合検査と自己適用 3 検査）
+
+SELF_CHECK_STEP_NAME = "自己適用 3 検査（bitz check / bitz-sdd lint / bitz-sdd doc build --check）"
+SELF_CHECK_CMD = 'uv run --project plugins/bitz-core bitz check --full --base "$base_sha" --format json'
+SELF_LINT_CMD = (
+    'BITZ_SDD_CORE="$PWD/plugins/bitz-core/.venv/bin/bitz" '
+    'uv run --project plugins/bitz-sdd bitz-sdd lint --base "$base_sha" --format json'
+)
+SELF_DOC_CHECK_CMD = (
+    'BITZ_SDD_CORE="$PWD/plugins/bitz-core/.venv/bin/bitz" '
+    "uv run --project plugins/bitz-sdd bitz-sdd doc build --check --format json"
+)
 
 
 def _step_by_name(job: dict, name: str) -> dict:
@@ -285,8 +296,72 @@ def _checkout_step(job: dict) -> dict:
     return matches[0]
 
 
+def _replace_self_check_commands(testcase: unittest.TestCase, script: str) -> str:
+    """自己適用 3 検査のシェルから `uv run ...` の 3 コマンドを偽スクリプト呼び出しへ置換する。"""
+    replaced = script.replace(SELF_CHECK_CMD, '"$FAKE_CHECK" --base "$base_sha"')
+    replaced = replaced.replace(
+        SELF_LINT_CMD,
+        'BITZ_SDD_CORE="$PWD/plugins/bitz-core/.venv/bin/bitz" "$FAKE_LINT" --base "$base_sha"',
+    )
+    replaced = replaced.replace(
+        SELF_DOC_CHECK_CMD,
+        'BITZ_SDD_CORE="$PWD/plugins/bitz-core/.venv/bin/bitz" "$FAKE_DOC" --check',
+    )
+    testcase.assertNotEqual(replaced, script)
+    testcase.assertNotIn("uv run", replaced)
+    return replaced
+
+
+def _write_fake_self_check_scripts(temp_path: Path) -> tuple[Path, Path, Path]:
+    fake_check = temp_path / "fake_check.sh"
+    fake_check.write_text(
+        "#!/usr/bin/env bash\n"
+        'printf "check %s\\n" "$*" >> "$CALL_LOG"\n'
+        'exit "$FAKE_CHECK_EXIT"\n',
+        encoding="utf-8",
+    )
+    fake_check.chmod(0o755)
+
+    fake_lint = temp_path / "fake_lint.sh"
+    fake_lint.write_text(
+        "#!/usr/bin/env bash\n"
+        'printf "lint %s CORE=%s\\n" "$*" "$BITZ_SDD_CORE" >> "$CALL_LOG"\n'
+        'exit "$FAKE_LINT_EXIT"\n',
+        encoding="utf-8",
+    )
+    fake_lint.chmod(0o755)
+
+    fake_doc = temp_path / "fake_doc.sh"
+    fake_doc.write_text(
+        "#!/usr/bin/env bash\n"
+        'printf "doc %s CORE=%s\\n" "$*" "$BITZ_SDD_CORE" >> "$CALL_LOG"\n'
+        'exit "$FAKE_DOC_EXIT"\n',
+        encoding="utf-8",
+    )
+    fake_doc.chmod(0o755)
+    return fake_check, fake_lint, fake_doc
+
+
+def _isolated_git_env(temp_path: Path) -> dict[str, str]:
+    global_config = temp_path / "global.gitconfig"
+    if not global_config.exists():
+        global_config.write_text("", encoding="utf-8")
+    git_env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
+    git_env.update(
+        {
+            "GIT_CONFIG_GLOBAL": str(global_config),
+            "GIT_CONFIG_NOSYSTEM": "1",
+            "GIT_AUTHOR_NAME": "Test User",
+            "GIT_AUTHOR_EMAIL": "test@example.com",
+            "GIT_COMMITTER_NAME": "Test User",
+            "GIT_COMMITTER_EMAIL": "test@example.com",
+        }
+    )
+    return git_env
+
+
 class SpecOnlyFastPathWiringTests(unittest.TestCase):
-    """ADR-107: `.spec/` 配下のみを変更する PR 向け軽量整合検査経路の配線試験。"""
+    """ADR-107 / ADR-109 / REQ-015 AC-04・AC-06: 軽量整合検査経路の配線と `spec-check` シェル試験。"""
 
     @classmethod
     def setUpClass(cls):
@@ -331,7 +406,7 @@ class SpecOnlyFastPathWiringTests(unittest.TestCase):
         )
 
     def test_spec_check_job_wiring(self):
-        """`spec-check` ジョブが `spec_only == 'true'` で実行され、全履歴チェックアウトと両検査を行う。"""
+        """`spec-check` ジョブが `spec_only == 'true'` で実行され、全履歴チェックアウトと自己適用 3 検査を行う。"""
         job = self.jobs["spec-check"]
         self.assertEqual(job.get("name"), "仕様文書の軽量整合検査")
         self.assertEqual(job.get("needs"), ["changes"])
@@ -341,18 +416,16 @@ class SpecOnlyFastPathWiringTests(unittest.TestCase):
         self.assertEqual(checkout_with.get("fetch-depth"), 0)
         self.assertNotIn("ref", checkout_with)
 
-        step = _step_by_name(job, ".spec の整合検査（bitz check / bitz-sdd lint）")
+        step = _step_by_name(job, SELF_CHECK_STEP_NAME)
+        self.assertEqual(set(step), {"name", "run"})
         script = step["run"]
-        self.assertIn('base_sha=$(git rev-parse --verify "HEAD^1^{commit}")', script)
-        self.assertIn(
-            'uv run --project plugins/bitz-core bitz check --full --base "$base_sha" --format json',
-            script,
-        )
-        self.assertIn(
-            'BITZ_SDD_CORE="$PWD/plugins/bitz-core/.venv/bin/bitz" '
-            'uv run --project plugins/bitz-sdd bitz-sdd lint --base "$base_sha" --format json',
-            script,
-        )
+        self.assertNotIn("${{", script)
+        self.assertIn("set -euo pipefail", script)
+        self.assertIn('git rev-parse --verify --end-of-options "HEAD^1^{commit}"', script)
+        self.assertEqual(script.count(SELF_CHECK_CMD), 1)
+        self.assertEqual(script.count(SELF_LINT_CMD), 1)
+        self.assertEqual(script.count(SELF_DOC_CHECK_CMD), 1)
+        self.assertEqual(script.count("uv run "), 3)
 
     def test_skippable_jobs_and_certify_wiring(self):
         """スキップ対象ジョブは `changes` と `run_full == 'true'` に配線され、`certify` は独立を維持する。"""
@@ -581,41 +654,16 @@ class SpecOnlyFastPathWiringTests(unittest.TestCase):
                     else:
                         self.assertNotEqual(completed.returncode, 0, f"case={case_name} は失敗すべきです")
 
-    def test_spec_check_shell_runs_both_checks_and_passes_head_parent(self):
-        """`spec-check` のシェルが `HEAD^1` を基準版として渡し、片方失敗でも両方実行して失敗終了する。"""
-        step = _step_by_name(self.jobs["spec-check"], ".spec の整合検査（bitz check / bitz-sdd lint）")
-        script = step["run"]
-
-        check_cmd = 'uv run --project plugins/bitz-core bitz check --full --base "$base_sha" --format json'
-        lint_cmd = (
-            'BITZ_SDD_CORE="$PWD/plugins/bitz-core/.venv/bin/bitz" '
-            'uv run --project plugins/bitz-sdd bitz-sdd lint --base "$base_sha" --format json'
-        )
-        replaced = script.replace(check_cmd, '"$FAKE_CHECK" --base "$base_sha"')
-        replaced = replaced.replace(
-            lint_cmd,
-            'BITZ_SDD_CORE="$PWD/plugins/bitz-core/.venv/bin/bitz" "$FAKE_LINT" --base "$base_sha"',
-        )
-        self.assertNotEqual(replaced, script)
-        self.assertNotIn("uv run", replaced)
+    def test_spec_check_shell_runs_all_three_checks_and_passes_head_parent(self):
+        """AC-04: `spec-check` のシェルが `HEAD^1` を基準版として渡し、途中失敗でも 3 検査すべて実行して判定する。"""
+        step = _step_by_name(self.jobs["spec-check"], SELF_CHECK_STEP_NAME)
+        replaced = _replace_self_check_commands(self, step["run"])
 
         with tempfile.TemporaryDirectory(prefix="bitz-spec-check-") as temporary:
             temp_path = Path(temporary)
             repo = temp_path / "repo"
             repo.mkdir()
-            global_config = temp_path / "global.gitconfig"
-            global_config.write_text("", encoding="utf-8")
-            git_env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
-            git_env.update(
-                {
-                    "GIT_CONFIG_GLOBAL": str(global_config),
-                    "GIT_CONFIG_NOSYSTEM": "1",
-                    "GIT_AUTHOR_NAME": "Test User",
-                    "GIT_AUTHOR_EMAIL": "test@example.com",
-                    "GIT_COMMITTER_NAME": "Test User",
-                    "GIT_COMMITTER_EMAIL": "test@example.com",
-                }
-            )
+            git_env = _isolated_git_env(temp_path)
 
             def git(*args: str) -> str:
                 res = subprocess.run(
@@ -643,34 +691,19 @@ class SpecOnlyFastPathWiringTests(unittest.TestCase):
             git("checkout", "main")
             git("merge", "--no-ff", "pr", "-m", "merge pr")
 
-            fake_check = temp_path / "fake_check.sh"
-            fake_check.write_text(
-                "#!/usr/bin/env bash\n"
-                'printf "check %s\\n" "$*" >> "$CALL_LOG"\n'
-                'exit "$FAKE_CHECK_EXIT"\n',
-                encoding="utf-8",
-            )
-            fake_check.chmod(0o755)
-
-            fake_lint = temp_path / "fake_lint.sh"
-            fake_lint.write_text(
-                "#!/usr/bin/env bash\n"
-                'printf "lint %s CORE=%s\\n" "$*" "$BITZ_SDD_CORE" >> "$CALL_LOG"\n'
-                'exit "$FAKE_LINT_EXIT"\n',
-                encoding="utf-8",
-            )
-            fake_lint.chmod(0o755)
-
+            fake_check, fake_lint, fake_doc = _write_fake_self_check_scripts(temp_path)
             script_file = temp_path / "spec_check.sh"
             script_file.write_text(replaced, encoding="utf-8")
 
             matrix = [
-                ("both_pass", 0, 0, 0),
-                ("check_fail_lint_pass", 1, 0, 1),
-                ("check_pass_lint_fail", 0, 1, 1),
-                ("both_fail", 2, 3, 1),
+                ("all_pass", 0, 0, 0, 0),
+                ("check_fail", 1, 0, 0, 1),
+                ("lint_fail", 0, 1, 0, 1),
+                ("doc_fail", 0, 0, 1, 1),
+                ("check_and_doc_fail", 1, 0, 1, 1),
+                ("all_fail_abnormal", 2, 3, 4, 1),
             ]
-            for name, check_exit, lint_exit, expected_exit in matrix:
+            for name, check_exit, lint_exit, doc_exit, expected_exit in matrix:
                 with self.subTest(case=name):
                     call_log = temp_path / f"calls-{name}.log"
                     env = dict(git_env)
@@ -678,8 +711,10 @@ class SpecOnlyFastPathWiringTests(unittest.TestCase):
                         {
                             "FAKE_CHECK": str(fake_check),
                             "FAKE_LINT": str(fake_lint),
+                            "FAKE_DOC": str(fake_doc),
                             "FAKE_CHECK_EXIT": str(check_exit),
                             "FAKE_LINT_EXIT": str(lint_exit),
+                            "FAKE_DOC_EXIT": str(doc_exit),
                             "CALL_LOG": str(call_log),
                         }
                     )
@@ -697,18 +732,365 @@ class SpecOnlyFastPathWiringTests(unittest.TestCase):
                         f"stdout:\n{completed.stdout}\nstderr:\n{completed.stderr}",
                     )
                     lines = call_log.read_text(encoding="utf-8").splitlines()
+                    core_bin = f"{repo}/plugins/bitz-core/.venv/bin/bitz"
                     self.assertEqual(
                         lines,
                         [
                             f"check --base {expected_base_sha}",
-                            f"lint --base {expected_base_sha} CORE={repo}/plugins/bitz-core/.venv/bin/bitz",
+                            f"lint --base {expected_base_sha} CORE={core_bin}",
+                            f"doc --check CORE={core_bin}",
                         ],
                     )
                     if expected_exit != 0:
                         self.assertIn(
-                            f".spec の整合検査に失敗しました（bitz check={check_exit}, bitz-sdd lint={lint_exit}）",
+                            "自己適用 3 検査に失敗しました（"
+                            f"bitz check={check_exit}, bitz-sdd lint={lint_exit}, "
+                            f"bitz-sdd doc build --check={doc_exit}）",
                             completed.stdout,
                         )
+
+    def test_spec_check_shell_fails_immediately_when_head_parent_unresolvable(self):
+        """AC-06: `spec-check` で `HEAD^1` がコミットへ解決できない場合、3 検査を 1 回も実行せず即失敗する。"""
+        step = _step_by_name(self.jobs["spec-check"], SELF_CHECK_STEP_NAME)
+        replaced = _replace_self_check_commands(self, step["run"])
+
+        with tempfile.TemporaryDirectory(prefix="bitz-spec-check-noparent-") as temporary:
+            temp_path = Path(temporary)
+            repo = temp_path / "repo"
+            repo.mkdir()
+            git_env = _isolated_git_env(temp_path)
+
+            def git(*args: str) -> None:
+                subprocess.run(
+                    ["git", *args],
+                    cwd=repo,
+                    env=git_env,
+                    capture_output=True,
+                    text=True,
+                    check=True,
+                )
+
+            # 単一コミットのみ（HEAD^1 が存在しない）
+            git("init", "-b", "main")
+            (repo / ".spec").mkdir()
+            (repo / ".spec/tasks.md").write_text("root\n", encoding="utf-8")
+            git("add", ".spec/tasks.md")
+            git("commit", "-m", "initial")
+
+            fake_check, fake_lint, fake_doc = _write_fake_self_check_scripts(temp_path)
+            script_file = temp_path / "spec_check.sh"
+            script_file.write_text(replaced, encoding="utf-8")
+            call_log = temp_path / "calls.log"
+            env = dict(git_env)
+            env.update(
+                {
+                    "FAKE_CHECK": str(fake_check),
+                    "FAKE_LINT": str(fake_lint),
+                    "FAKE_DOC": str(fake_doc),
+                    "FAKE_CHECK_EXIT": "0",
+                    "FAKE_LINT_EXIT": "0",
+                    "FAKE_DOC_EXIT": "0",
+                    "CALL_LOG": str(call_log),
+                }
+            )
+            completed = subprocess.run(
+                ["bash", "-e", str(script_file)],
+                cwd=repo,
+                env=env,
+                capture_output=True,
+                text=True,
+                timeout=CHILD_TIMEOUT,
+            )
+            self.assertNotEqual(completed.returncode, 0)
+            self.assertIn("::error::", completed.stdout)
+            self.assertFalse(call_log.exists(), "基準版解決不能時に 3 検査が実行されてはいけません")
+
+
+class CoreUnitSelfDocCheckTests(unittest.TestCase):
+    """REQ-015 AC-05・AC-06 / ADR-109: `core-unit` の自己適用 3 検査の配線とシェル動作の試験。"""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.workflow = load_yaml(CI_WORKFLOW)
+        cls.job = cls.workflow["jobs"]["core-unit"]
+        cls.step = _step_by_name(cls.job, SELF_CHECK_STEP_NAME)
+
+    def test_core_unit_self_check_step_wiring_and_order(self):
+        """AC-05: 自己適用 3 検査が拡張ディレクトリ適合試験の後、`ArchCheck と BranchCoverageCheck` より前に配線される。"""
+        steps = self.job["steps"]
+        names = [step.get("name") for step in steps]
+        index_pos = names.index("Core 1.1 の拡張用ディレクトリと文書索引の適合試験")
+        self_check_pos = names.index(SELF_CHECK_STEP_NAME)
+        arch_pos = names.index("ArchCheck と BranchCoverageCheck")
+
+        self.assertGreater(self_check_pos, index_pos)
+        self.assertLess(self_check_pos, arch_pos)
+        # REQ-013 の最後の手順契約を弱めないこと
+        self.assertEqual(arch_pos, len(steps) - 1)
+
+        self.assertEqual(set(self.step), {"name", "env", "run"})
+        self.assertEqual(
+            self.step["env"],
+            {
+                "EVENT_NAME": "${{ github.event_name }}",
+                "PUSH_BEFORE": "${{ github.event.before }}",
+            },
+        )
+        script = self.step["run"]
+        self.assertNotIn("${{", script)
+        self.assertIn("set -euo pipefail", script)
+        self.assertIn('git rev-parse --verify --end-of-options "${base}^{commit}"', script)
+        self.assertEqual(script.count(SELF_CHECK_CMD), 1)
+        self.assertEqual(script.count(SELF_LINT_CMD), 1)
+        self.assertEqual(script.count(SELF_DOC_CHECK_CMD), 1)
+        self.assertEqual(script.count("uv run "), 3)
+
+    def _make_history(self, temp_path: Path, *, merge_pr: bool) -> tuple[Path, dict[str, str], dict[str, str]]:
+        repo = temp_path / "repo"
+        repo.mkdir()
+        git_env = _isolated_git_env(temp_path)
+
+        def git(*args: str) -> str:
+            res = subprocess.run(
+                ["git", *args],
+                cwd=repo,
+                env=git_env,
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            return res.stdout.strip()
+
+        def commit(label: str, filename: str, text: str) -> str:
+            target = repo / filename
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(text, encoding="utf-8")
+            git("add", "--", filename)
+            git("commit", "-m", label)
+            return git("rev-parse", "HEAD")
+
+        git("init", "-b", "main")
+        commits: dict[str, str] = {"base": commit("base", ".spec/base.md", "base\n")}
+        if merge_pr:
+            git("checkout", "-b", "feature")
+            commits["feature"] = commit("feature", ".spec/feature.md", "feature\n")
+            git("checkout", "main")
+            commits["side"] = commit("side", ".spec/side.md", "side\n")
+            git("checkout", "--detach")
+            git("merge", "--no-ff", "-m", "merge", "feature")
+        else:
+            commits["side"] = commit("side", ".spec/side.md", "side\n")
+            commits["feature"] = commit("feature", ".spec/feature.md", "feature\n")
+        commits["HEAD"] = git("rev-parse", "HEAD")
+        commits["HEAD_TREE"] = git("rev-parse", "HEAD^{tree}")
+        return repo, git_env, commits
+
+    def test_core_unit_self_check_shell_resolves_base_for_all_four_events(self):
+        """AC-05: 4 起動種別すべてで期待どおりの基準版を解決し、3 検査すべて実行して成功する。"""
+        replaced = _replace_self_check_commands(self, self.step["run"])
+
+        cases = [
+            ("pull_request", True, "feature", "side"),
+            ("push", False, "base", "base"),
+            ("schedule", False, "", "HEAD"),
+            ("workflow_dispatch", False, "", "HEAD"),
+        ]
+        for event_name, merge_pr, before_key, expected_key in cases:
+            with self.subTest(event=event_name):
+                with tempfile.TemporaryDirectory(prefix=f"bitz-core-self-{event_name}-") as temporary:
+                    temp_path = Path(temporary)
+                    repo, git_env, commits = self._make_history(temp_path, merge_pr=merge_pr)
+                    fake_check, fake_lint, fake_doc = _write_fake_self_check_scripts(temp_path)
+                    script_file = temp_path / "self_check.sh"
+                    script_file.write_text(replaced, encoding="utf-8")
+                    call_log = temp_path / "calls.log"
+                    env = dict(git_env)
+                    env.update(
+                        {
+                            "EVENT_NAME": event_name,
+                            "PUSH_BEFORE": commits[before_key] if before_key else "",
+                            "FAKE_CHECK": str(fake_check),
+                            "FAKE_LINT": str(fake_lint),
+                            "FAKE_DOC": str(fake_doc),
+                            "FAKE_CHECK_EXIT": "0",
+                            "FAKE_LINT_EXIT": "0",
+                            "FAKE_DOC_EXIT": "0",
+                            "CALL_LOG": str(call_log),
+                        }
+                    )
+                    completed = subprocess.run(
+                        ["bash", "-e", str(script_file)],
+                        cwd=repo,
+                        env=env,
+                        capture_output=True,
+                        text=True,
+                        timeout=CHILD_TIMEOUT,
+                    )
+                    self.assertEqual(
+                        completed.returncode,
+                        0,
+                        f"stdout:\n{completed.stdout}\nstderr:\n{completed.stderr}",
+                    )
+                    expected_sha = commits[expected_key]
+                    core_bin = f"{repo}/plugins/bitz-core/.venv/bin/bitz"
+                    self.assertEqual(
+                        call_log.read_text(encoding="utf-8").splitlines(),
+                        [
+                            f"check --base {expected_sha}",
+                            f"lint --base {expected_sha} CORE={core_bin}",
+                            f"doc --check CORE={core_bin}",
+                        ],
+                    )
+
+    def test_core_unit_self_check_shell_continues_and_fails_on_any_nonzero(self):
+        """AC-05: 3 検査のいずれかが 0 以外で終わっても最後まで実行し、ジョブを失敗にする。"""
+        replaced = _replace_self_check_commands(self, self.step["run"])
+
+        with tempfile.TemporaryDirectory(prefix="bitz-core-self-fail-") as temporary:
+            temp_path = Path(temporary)
+            repo, git_env, commits = self._make_history(temp_path, merge_pr=False)
+            fake_check, fake_lint, fake_doc = _write_fake_self_check_scripts(temp_path)
+            script_file = temp_path / "self_check.sh"
+            script_file.write_text(replaced, encoding="utf-8")
+
+            matrix = [
+                ("check_fail", 1, 0, 0),
+                ("lint_fail", 0, 1, 0),
+                ("doc_fail", 0, 0, 1),
+                ("check_and_lint_fail", 2, 3, 0),
+                ("all_fail", 2, 1, 3),
+            ]
+            for name, check_exit, lint_exit, doc_exit in matrix:
+                with self.subTest(case=name):
+                    call_log = temp_path / f"calls-{name}.log"
+                    env = dict(git_env)
+                    env.update(
+                        {
+                            "EVENT_NAME": "push",
+                            "PUSH_BEFORE": commits["base"],
+                            "FAKE_CHECK": str(fake_check),
+                            "FAKE_LINT": str(fake_lint),
+                            "FAKE_DOC": str(fake_doc),
+                            "FAKE_CHECK_EXIT": str(check_exit),
+                            "FAKE_LINT_EXIT": str(lint_exit),
+                            "FAKE_DOC_EXIT": str(doc_exit),
+                            "CALL_LOG": str(call_log),
+                        }
+                    )
+                    completed = subprocess.run(
+                        ["bash", "-e", str(script_file)],
+                        cwd=repo,
+                        env=env,
+                        capture_output=True,
+                        text=True,
+                        timeout=CHILD_TIMEOUT,
+                    )
+                    self.assertEqual(completed.returncode, 1)
+                    core_bin = f"{repo}/plugins/bitz-core/.venv/bin/bitz"
+                    self.assertEqual(
+                        call_log.read_text(encoding="utf-8").splitlines(),
+                        [
+                            f"check --base {commits['base']}",
+                            f"lint --base {commits['base']} CORE={core_bin}",
+                            f"doc --check CORE={core_bin}",
+                        ],
+                    )
+                    self.assertIn(
+                        "自己適用 3 検査に失敗しました（"
+                        f"bitz check={check_exit}, bitz-sdd lint={lint_exit}, "
+                        f"bitz-sdd doc build --check={doc_exit}）",
+                        completed.stdout,
+                    )
+
+    def test_core_unit_self_check_shell_fails_immediately_on_invalid_or_unresolvable_base(self):
+        """AC-06: 基準版が空・先頭 `-`・解決不能・非コミットのとき、3 検査へ進まず即失敗する。"""
+        replaced = _replace_self_check_commands(self, self.step["run"])
+
+        with tempfile.TemporaryDirectory(prefix="bitz-core-self-badbase-") as temporary:
+            temp_path = Path(temporary)
+            repo, git_env, commits = self._make_history(temp_path, merge_pr=False)
+            fake_check, fake_lint, fake_doc = _write_fake_self_check_scripts(temp_path)
+            script_file = temp_path / "self_check.sh"
+            script_file.write_text(replaced, encoding="utf-8")
+
+            bad_push_bases = [
+                ("empty", ""),
+                ("leading_dash_short", "-n"),
+                ("leading_dash_long", "--all"),
+                ("zero_commit", ZERO_COMMIT),
+                ("nonexistent_ref", "refs/heads/does-not-exist"),
+                ("tree_object", commits["HEAD_TREE"]),
+            ]
+            for label, bad_base in bad_push_bases:
+                with self.subTest(case=label):
+                    call_log = temp_path / f"calls-{label}.log"
+                    env = dict(git_env)
+                    env.update(
+                        {
+                            "EVENT_NAME": "push",
+                            "PUSH_BEFORE": bad_base,
+                            "FAKE_CHECK": str(fake_check),
+                            "FAKE_LINT": str(fake_lint),
+                            "FAKE_DOC": str(fake_doc),
+                            "FAKE_CHECK_EXIT": "0",
+                            "FAKE_LINT_EXIT": "0",
+                            "FAKE_DOC_EXIT": "0",
+                            "CALL_LOG": str(call_log),
+                        }
+                    )
+                    completed = subprocess.run(
+                        ["bash", "-e", str(script_file)],
+                        cwd=repo,
+                        env=env,
+                        capture_output=True,
+                        text=True,
+                        timeout=CHILD_TIMEOUT,
+                    )
+                    self.assertNotEqual(completed.returncode, 0, f"case={label} は失敗すべきです")
+                    self.assertIn("::error::", completed.stdout)
+                    self.assertFalse(call_log.exists(), f"case={label} で 3 検査が実行されてはいけません")
+
+        # 単一コミットのみ（HEAD^1 が存在しない）での pull_request
+        with tempfile.TemporaryDirectory(prefix="bitz-core-self-pr-noparent-") as temporary:
+            temp_path = Path(temporary)
+            repo = temp_path / "repo"
+            repo.mkdir()
+            git_env = _isolated_git_env(temp_path)
+            subprocess.run(["git", "init", "-b", "main"], cwd=repo, env=git_env, check=True, capture_output=True)
+            (repo / ".spec").mkdir()
+            (repo / ".spec/root.md").write_text("root\n", encoding="utf-8")
+            subprocess.run(["git", "add", ".spec/root.md"], cwd=repo, env=git_env, check=True, capture_output=True)
+            subprocess.run(["git", "commit", "-m", "root"], cwd=repo, env=git_env, check=True, capture_output=True)
+
+            fake_check, fake_lint, fake_doc = _write_fake_self_check_scripts(temp_path)
+            script_file = temp_path / "self_check.sh"
+            script_file.write_text(replaced, encoding="utf-8")
+            call_log = temp_path / "calls-pr-noparent.log"
+            env = dict(git_env)
+            env.update(
+                {
+                    "EVENT_NAME": "pull_request",
+                    "PUSH_BEFORE": "",
+                    "FAKE_CHECK": str(fake_check),
+                    "FAKE_LINT": str(fake_lint),
+                    "FAKE_DOC": str(fake_doc),
+                    "FAKE_CHECK_EXIT": "0",
+                    "FAKE_LINT_EXIT": "0",
+                    "FAKE_DOC_EXIT": "0",
+                    "CALL_LOG": str(call_log),
+                }
+            )
+            completed = subprocess.run(
+                ["bash", "-e", str(script_file)],
+                cwd=repo,
+                env=env,
+                capture_output=True,
+                text=True,
+                timeout=CHILD_TIMEOUT,
+            )
+            self.assertNotEqual(completed.returncode, 0)
+            self.assertIn("::error::", completed.stdout)
+            self.assertFalse(call_log.exists())
 
 
 # ---------------------------------------------------------------- CI の検査の手順（REQ-013）
