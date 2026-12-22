@@ -10,6 +10,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "evals/skills"))
@@ -288,6 +289,58 @@ class TestSevenRouting(unittest.TestCase):
                 plan, meta = load_routing_plan(config, catalog_events=self.catalog)
                 self.assertEqual(meta["caseCount"], size)
                 self.check_public_grades(plan, version)
+
+    def test_install_failure_consumes_reserved_slot_without_starting_model(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            schema = self.base / "contracts/0.8.1/decision.schema.json"
+            contract = replace(
+                make_contract(schema_path=schema, total_slots=1),
+                evaluation_set_version="0.8.1",
+                extra_condition={"caseIds": ["SE-047"]},
+            )
+            config, catalog, schema = eval_cli._build_routing_config_from_contract(
+                contract, output_root=root / "out", repo_root=REPO, evals_root=self.base, held_out_cases=None,
+            )
+            ledger_dir = root / "ledger"
+            ledger = EvaluationLedger.create(ledger_dir, contract)
+            driver = ScriptedDriver([])
+
+            reservations = []
+
+            def fail_install(workspace, skills):
+                reservations.append(EvaluationLedger.open(ledger_dir).summary().in_flight_slots)
+                raise OSError("skill installation failed")
+
+            with (
+                patch.object(driver, "install_skills", side_effect=fail_install),
+                patch.object(driver, "run_turn") as turn,
+            ):
+                result, = run_routing_slots(
+                    ledger=ledger, config=config, driver=driver, schema_path=schema,
+                    catalog_events=catalog, daily_proof=DAILY_PROOF, max_slots_this_run=1,
+                )
+            self.assertEqual(reservations, [{1: 1}])
+            turn.assert_not_called()
+            self.assertEqual(result["status"], "failed")
+            self.assertEqual(result["stopReason"], "evidence_invalid")
+
+            reopened = EvaluationLedger.open(ledger_dir)
+            state = reopened.summary()
+            self.assertEqual(state.primary_consumed, 1)
+            self.assertEqual(state.in_flight_slots, {})
+            self.assertEqual(state.completed_slots, {})
+            failure = state.failed_slots[1]
+            self.assertEqual(failure["failedRole"], "primary")
+            self.assertEqual(failure["stopReason"], "evidence_invalid")
+            self.assertEqual(failure["causeClass"], "evidence")
+            self.assertEqual(failure["errorType"], "OSError")
+            self.assertIsNone(failure["recordPath"])
+            with self.assertRaisesRegex(ValueError, "既に失敗記録"):
+                reopened.reserve_slot(1, daily_proof=DAILY_PROOF)
+            with self.assertRaisesRegex(ValueError, "再試行承認がありません"):
+                reopened.reserve_slot(1, daily_proof=DAILY_PROOF, attempt=2)
+            self.assertEqual(reopened.summary(), state)
 
     def test_seven_contract_directory_must_match_even_for_shared_case_id(self):
         for version, other in (("0.8.0", "0.8.1"), ("0.8.1", "0.8.0")):
