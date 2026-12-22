@@ -42,11 +42,6 @@
 | `REQ-017:AC-18` | [REQ-017](specs/REQ-017.md) | `SettingsCheck` | 応答: 理由を示し、GitHub への要求を行わずに終了コード4で終わる |
 | `REQ-017:AC-19` | [REQ-017](specs/REQ-017.md) | `SettingsCheck` | 応答: 理由を示し、不一致とは示さずに終了コード3で終わる |
 | `REQ-017:AC-20` | [REQ-017](specs/REQ-017.md) | `SettingsCheck` | 応答: 説明、公開範囲、フォークの PR のワークフローの承認の設定を、項目の結果と分けて、値か確かめられない理由とともに示す |
-| `REQ-018:AC-01` | [REQ-018](specs/REQ-018.md) | `Repository` | 制約: .spec/glossary/ 直下に 10 ドメインファイル（01-product.yaml〜10-flow.yaml、order: "1"〜"10"）を配置して移管対象 206 語すべてを旧「日本語名」列と完全一致する重複のない ja および重複のない id で収録し、一意な禁止語（85 語）を forbid へ、文脈依存の除外語群（12 語。forbid には含めない）・未移管の定義元・備考を notes へ保持したうえで、bitz-sdd lint --format json が終了コード 0（EXT-CORE-*、GLOSSARY-SCHEMA、GLOSSARY-ID-DUPLICATE、GLOSSARY-DEFINED-BY-MISSING、GLOSSARY-DEFINED-BY-SUPERSEDED、GLOSSARY-RELATED-MISSING、GLOSSARY-FILE-UNKNOWN 診断 0 件）で通過する |
-| `REQ-018:AC-02` | [REQ-018](specs/REQ-018.md) | `Repository` | 応答: 終了コード 0 で通過しつつ、当該文書・当該行に対して GLOSSARY-FORBID-TERM（warning）を返す |
-| `REQ-018:AC-03` | [REQ-018](specs/REQ-018.md) | `Repository` | 制約: .spec/technical/TECH-001.md（規範文なし TECH）に旧 docs/用語集.md の §12（多義語の書き分け）・§13（訳語の決定）・§15（改訂履歴）・付録A（識別子の改名）・補助小表 4 件（関係型・役割・結果の状態・工程名）を収録し、docs/表記規則.md に新節 ## 11. 用語集の使い方 として旧 §1（使い方）を統合し、.spec/extensions/bitz-doc.yaml の sdd-extension 章に REQ-018 を、独立章 glossary-conventions に TECH-001 を収録したうえで、bitz check --full --format json と bitz-sdd lint --format json が error 診断 0 件かつ DOC-CONFIG-UNCLASSIFIED 0 件で通過する |
-| `REQ-018:AC-04` | [REQ-018](specs/REQ-018.md) | `Repository` | 応答: いずれも終了コード 0 で通過し、docs/glossary.md（10 ドメイン見出しと移管対象 206 語すべてを収録）・docs/specs/TECH-001.md・docs/book/glossary-conventions.md を生成して docs/.bitz-doc-manifest.json に登録し、共存対象の手書き資産 6 項目を管理マニフェストに含めず内容を変更も削除もしない |
-| `REQ-018:AC-05` | [REQ-018](specs/REQ-018.md) | `Repository` | 制約: AGENTS.md の用語集参照先、および docs/表記規則.md の冒頭・現行規則本文内（§2 の 3・5・6、§3.3）の旧用語集列・節参照を .spec/glossary/*.yaml（閲覧用 docs/glossary.md）および TECH-001 へ切り替え（§10 決定記録の歴史記述は保持）、旧 docs/用語集.md は物理削除せず正本移管先（.spec/glossary/*.yaml、docs/glossary.md、TECH-001、docs/表記規則.md §11）への移行案内文書として保持し、bitz-sdd lint で LINK-BROKEN 診断 0 件とする |
 
 ## 未解決の問い・検討
 

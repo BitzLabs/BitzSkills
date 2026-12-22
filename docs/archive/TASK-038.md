@@ -34,3 +34,18 @@ ArchCheck と BranchCoverageCheck が、想定外の例外（REQ-008 の語）�
 - REQ-008 の変更で AC-11、AC-12、AC-17〜19 に書き加えた理由のそれぞれに、終了コード2を確かめる試験がある（足りないものは加える）
 - UnitRunner と配線の試験（AGENTS.md の検証コマンド）が通り、このリポジトリでの2つの検査の結果が変更の前と同じである
 - 品質の計画と、作業者と別の担当による独立品質レビューが記録してある
+
+<details>
+<summary>この仕様で登場する用語</summary>
+
+| ID | 用語 | 識別子 | 定義 |
+|---|---|---|---|
+| `TERM-EARS-006` | 理由 | `[REASON]`, `reason` | `SHOULD`の理由。`MUST`と`MAY`には付けない |
+| `TERM-OPS-001` | 検査 | `check` | 仕様文書、関係、トレース、Gitの差分を静的に検査する操作 |
+| `TERM-OPS-010` | 検証 | `verify` | 対象規範文に対応するテストコマンドを実行する操作 |
+| `TERM-RES-001` | 結果 | `schemas/result.schema.json` | すべての操作が共有する結果の形 |
+| `TERM-RES-005` | 終了コード | - | 0〜3は結果の状態に対応する。4は引数不正 |
+| `TERM-SPEC-003` | 要求（REQ） | `REQ`, `kind: requirement` | 利用者が期待する振る舞い、または制約を記述する中心的な契約 |
+| `TERM-SPEC-006` | タスク（TASK） | `TASK`, `kind: task` | 進行中の作業を一時的に分割したもの。要求やIssueの代わりではない |
+
+</details>

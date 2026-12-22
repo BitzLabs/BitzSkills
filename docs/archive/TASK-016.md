@@ -29,3 +29,24 @@
 - `plugins/bitz-sdd/schemas/` に `.spec/glossary/*.yaml` 用の JSON Schema が追加されている
 - 7種の診断コード（`GLOSSARY-FILE-UNKNOWN`、`GLOSSARY-SCHEMA`、`GLOSSARY-ID-DUPLICATE`、`GLOSSARY-DEFINED-BY-MISSING`、`GLOSSARY-RELATED-MISSING`、`GLOSSARY-DEFINED-BY-SUPERSEDED`、`GLOSSARY-FORBID-TERM`）の条件・重大度・除外領域・出力順が曖昧なく定まっている
 - 作業者と別の担当（`reviewer`）による独立の検分で、重大な指摘が残っていない
+
+<details>
+<summary>この仕様で登場する用語</summary>
+
+| ID | 用語 | 識別子 | 定義 |
+|---|---|---|---|
+| `TERM-EARS-002` | 規範文 | `statement` | IDを持つ1行の要求の文。行の継続を認めない |
+| `TERM-OPS-001` | 検査 | `check` | 仕様文書、関係、トレース、Gitの差分を静的に検査する操作 |
+| `TERM-PROD-002` | Core | `bitz-core`, `bitz` | EARS-AIの構文解析と意味中間表現、仕様文書モデル、閉包とコンテキストのハッシュ値、静的検査、テストコマンドの実行、共通の結果・診断・終了コード・レポートを所有する実装 |
+| `TERM-PROD-003` | `bitz`コマンド | `bitz` | Coreを起動するコマンド。どの導入経路でも名前は`bitz`とする |
+| `TERM-PROD-006` | スキル | `bitz-sdd` | Agent Pluginsの`skills/`に置く自然言語の手順で、アダプターの一形態。通常の利用では`bitz-core`とSDD用のスキル（`bitz-sdd`）を導入する |
+| `TERM-PROD-007` | プラグイン | `bitz-core`, `bitz-sdd` | Agent Plugins準拠の配布単位。`bitz-core`、`bitz-sdd`、任意の独立した拡張がある |
+| `TERM-RES-001` | 結果 | `schemas/result.schema.json` | すべての操作が共有する結果の形 |
+| `TERM-RES-009` | 診断 | `diagnostics[]` | 結果に含める、1件の問題の記述。`code`、`severity`、`resultStatus`、`summary`、`source`を持つ |
+| `TERM-RES-010` | 診断コード | `code` | 診断の永続的な識別子。基本の形は`<OWNER>-<AREA>-<NNN>`。再利用と意味の変更を禁止する |
+| `TERM-RES-012` | 重大度 | `severity` | 診断の表示上の重さ。結果の状態とは別の軸 |
+| `TERM-SPEC-006` | タスク（TASK） | `TASK`, `kind: task` | 進行中の作業を一時的に分割したもの。要求やIssueの代わりではない |
+| `TERM-WS-001` | ワークスペース | `workspace`, `workspaceId`, `--workspace` | 1つの`.spec/bitz.yaml`、仕様文書、所有するコード・テストから成る単位 |
+| `TERM-WS-002` | 単一ワークスペース | - | 複合ワークスペースを宣言しない構成（Gitのリポジトリのルートの設定が`multiWorkspace`を宣言しないときは、その下で`multiWorkspace`を宣言した設定で決まる構成も含む）、または複合ワークスペースの除外した範囲の中で`multiWorkspace`を宣言しない設定で決まる構成。指定したパスまたは現在のディレクトリから親の方向へ探し、最初に見つかった`.spec/bitz.yaml`で1つのワークスペースを決める |
+
+</details>
