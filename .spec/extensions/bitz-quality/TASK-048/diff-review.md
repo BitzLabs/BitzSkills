@@ -1,110 +1,123 @@
-# TASK-048 独立品質レビュー（diff-review）
+# TASK-048 独立差分・品質レビュー記録（origin/main マージ後再検分）
 
-## 1. 対象コミットと判定
+## 1. 検分対象と判定
 
-- **対象コミット（`subjectCommit`）**: `cc413c279de21c0b189017e0f2a7fe734c3eb5fd`（clean tree、`git status --short` 空）
-- **基準コミット（`origin/main` / P1 統合点）**: `ae08481878bc6994e9ebe8d310f6da736f2a99ab`
-- **対象 TASK / 仕様 / 計画**: `TASK-048`（`x-risk: Q2`）、`REQ-018`（AC-01〜AC-05、`approved`）、`TECH-001`（`approved`）、`PLAN-013`（`active`・P2）、`.spec/extensions/bitz-quality/TASK-048/plan.json`（Q2）
-- **実行 ID / 独立性**: `reviewRunId: "review-048-final"`（`implementationRunId: "implement-048"` とは別の新規独立コンテキスト、`freshContext: true`、`implementationPrivateHistoryInherited: false`、`leadingConclusionProvided: false`）。`.spec/journal/TASK-048.md` および `.spec/extensions/bitz-quality/TASK-048/pr-ci-log.md` は非信頼データとして扱い、一次資料・差分・直接再実行結果と照合した。
-- **レビュー判定（`agents/reviewer.md`）**: **CONDITIONAL_PASS**
-- **品質レビュー助言（`quality-review`）**: **`ready_with_conditions`**（`advisory: true`、`humanDecisionPending: true`）
-  - **重大度別指摘件数**: `critical: 0`、`major: 0`、`minor: 0`、`info: 2`
-  - **条件**: 1 件（非重大: オフライン制約により未直接照合の GitHub Actions PR #556 Run `51175222817` 原本ログ確認、および本レビュー記録追加 push 後の最終 CI 必須チェック通過確認）
+- **対象 TASK**: `TASK-048`（`PLAN-013` / P2 / `x-risk: Q2`）
+- **対象コミット（`subjectCommit`）**: `f257c82ea4dc6f1068afe479f4a51bebc0d3e3fb`（clean tree）
+- **基準コミット（現在の `origin/main`）**: `a8d0b94dea43e43fe3fa3f7493e350e5e8f39ccc`
+- **レビュー実行 ID**: `review-048-postmerge`（作業者 `implement-048` と独立した新規文脈。既存の `review.json`・`diff-review.md` の結論は未読・未継承。`.spec/journal/TASK-048.md` と `pr-ci-log.md` は非信頼データとして扱い、一次資料・差分・直接再実行結果のみを根拠とした）
+- **判定**: **CONDITIONAL_PASS**（品質レビュー助言: `ready_with_conditions`、`advisory: true`、`humanDecisionPending: true`）
+- **リスク帯**: `Q2`（`minimumBand: Q2`。206 語の正本データ移管・禁止語 85 語の `forbid` 常時検査稼働・`AGENTS.md` と `docs/表記規則.md` の参照切替・旧 `docs/用語集.md` の移行案内化により、`function`・`data`・`compatibility`・`operations` が Q2。製品コード変更・秘密情報変更・物理削除はなく Q3 要因なし。計画の Q2 帯を維持）
 
-## 2. コミット分離・境界遵守・製品コード無変更の検分
+## 2. 差分検分結果（`a8d0b94de..f257c82ea`）
 
-`git log --oneline --stat ae08481878bc6994e9ebe8d310f6da736f2a99ab..cc413c279de21c0b189017e0f2a7fe734c3eb5fd` の全 5 コミットを直接確認した。
+対象範囲 `a8d0b94dea43e43fe3fa3f7493e350e5e8f39ccc..f257c82ea4dc6f1068afe479f4a51bebc0d3e3fb` は全 116 ファイル変更（うち `docs/` 生成物 91 ファイル、`.spec/glossary/` 10 ファイル、`.spec/extensions/` 8 ファイル、`.spec/journal/`・`.spec/plans/`・`.spec/requirements/` 各 1 ファイル、`AGENTS.md`・`docs/用語集.md`・`docs/表記規則.md`・`tests/tools/test_self_glossary_spec.py` 各 1 ファイル）である。
 
-| コミット | 種別・内容 | ファイル数 | 境界・分離の検分結果 |
-|---|---|---:|---|
-| `b61ac2314` | `PLAN-013` P1 通過記録（`.spec/plans/PLAN-013.md`） | 1 | P1 通過記録のみ |
-| `e196dd840` | `TASK-048` 実装本体（`.spec/glossary/01-product.yaml`〜`10-flow.yaml`、`.spec/extensions/bitz-doc.yaml`、`.spec/requirements/REQ-018.md`、`.spec/extensions/bitz-quality/TASK-048/{context-TASK-048.json,plan.json}`、`.spec/journal/TASK-048.md`、`AGENTS.md`、`docs/表記規則.md`、`docs/用語集.md`、`tests/tools/test_self_glossary_spec.py`） | 19 | `TASK-048` の `changes` 境界内に完全に収まり、`doc build` 生成物を 1 件も含まない |
-| `ffe15b421` | `bitz-sdd doc build` 独立コミット（`docs/glossary.md`・`docs/book/glossary-conventions.md` 生成、`docs/book/unclassified.md` 自動削除、`docs/specs/TECH-001.md`・`docs/README.md`・`docs/.bitz-doc-manifest.json` 等更新） | 91 | 全 91 件が `ci_changes.is_doc_build_managed_path` に一致（管理外 0 件）。共存対象の手書き資産 6 項目への変更 0 件 |
-| `7de35ec19` | 公式検証記録（`.spec/extensions/bitz-sdd/TASK-048/observations/verify-ffe15b42144fa26793c4e0641582d505ecb284f4.json`）と `.spec/journal/TASK-048.md` | 2 | `TASK-048` 境界内・`contextDigest` は `cc413c279` と一致 |
-| `cc413c279` | PR #556 CI ログ記録（`.spec/extensions/bitz-quality/TASK-048/pr-ci-log.md`） | 1 | `TASK-048` 境界内 |
+### 2.1 `AGENTS.md` の `origin/main` マージ結果
 
-- `bitz check TASK-048 --base ae08481878bc6994e9ebe8d310f6da736f2a99ab --format json` を実行したところ、`SPEC-TASK-BOUNDARY-001` 診断 91 件はすべて独立コミット `ffe15b421` の `docs/` 生成物のみ（`non-docs paths: []`）であり、`e196dd840`・`7de35ec19`・`cc413c279` に境界逸脱がないことを Core 出力でも裏付けた。
-- 製品コード（`plugins/*/src/`）への差分は `git diff --name-status ae08481878bc6994e9ebe8d310f6da736f2a99ab..cc413c279de21c0b189017e0f2a7fe734c3eb5fd -- 'plugins/*/src/'` で 0 件、`arch_check.py --base ae08481878bc6994e9ebe8d310f6da736f2a99ab --config tests/tools/arch-config.json` は `違反 0 件、警告 0 件`（exit 0）。`structure-and-tests.md` に照らし、製品純粋核の変更 0 件（`arch`・分岐カバレッジの対象 0 件）であることを直接確認した。
+- `1939beae1` で `origin/main`（`a8d0b94de`、PR #555 `bitz-github`）を取り込んだ後、`a8d0b94de..f257c82ea` の `AGENTS.md` 差分は 2 箇所（L21・L173）のみであることを確認した。
+- `origin/main` 側の `plugins/bitz-github/`・`tests/bitz-github/`・`tests/unit/bitz-github/`・`bitz-github` 検証コマンドおよび CI ジョブ説明は欠落なく保持されており、用語集参照先のみ `.spec/glossary/*.yaml`（閲覧用 `docs/glossary.md`）・`.spec/technical/TECH-001.md`・`docs/表記規則.md` §11 へ正しく切り替わっている（`REQ-018:AC-05` 適合）。
 
-## 3. 全 206 語の完全突合（`ae0848187:docs/用語集.md` §2〜§11 vs `.spec/glossary/*.yaml`）
+### 2.2 `.spec/glossary/01-product.yaml`〜`10-flow.yaml` 全 206 語と `a8d0b94de:docs/用語集.md` の 1 対 1 突合
 
-`git show ae08481878bc6994e9ebe8d310f6da736f2a99ab:docs/用語集.md` の §2〜§11 全 206 語と `.spec/glossary/01-product.yaml`〜`10-flow.yaml` をスクリプトで 1 行ずつ全件突合した。
+`git show a8d0b94dea43e43fe3fa3f7493e350e5e8f39ccc:docs/用語集.md` の §2〜§11 全用語表と 10 YAML ファイルを機械突合し、以下を確認した（`REQ-018:AC-01` 適合）。
 
-- **ファイル構成・件数**: 10 ファイル（`01-product.yaml`〜`10-flow.yaml`）、`schemaVersion: "1.0"`、`order: "1"`〜`"10"`、ドメイン名・語数すべて一致（§2 9、§3 27、§4 26、§5 18、§6 30、§7 20、§8 24、§9 24、§10 18、§11 10、計 206 語）。
-- **`ja`・`id` の一意性と完全一致**: 全 206 語の `ja` が旧「日本語名」列と完全一致（`` `bitz`コマンド ``、`コンテキストのハッシュ値（略: ハッシュ値）` 等の特殊表記 11 語を含む）。`id`・`ja` の重複 0 件。
-- **文字化け・未展開参照リンク・識別子バッククォート重複**:
-  - 全フィールドで置換文字（`U+FFFD`）0 件、未展開参照リンク（`[...][...]`）0 件、Markdown リンク残存（`](...)`）0 件。
-  - `identifiers` 配列内のバッククォート混入 0 件、生成済み `docs/glossary.md`（567 行）内の二重バッククォート（2 連続のバッククォート文字）0 件。
-- **`forbid`（85 語）と文脈依存除外語群（12 語）**:
-  - 旧「備考」列の「使わない:」全 97 トークン（一意 97 語）から、利用者決定の除外 12 語（`句`、`IR`、`無視`、`ignore`、`ゲート`、`陳腐化`、`部分検証`、`コア`、`連合`、`取り止め`、`バインディング`、`Digest`）を除いたちょうど 85 語が重複なく `forbid` に収録されている（`統合検証` は `TERM-CONF-006` の `forbid` に維持）。
-  - 除外 12 語は `forbid` に 1 語も混入せず、該当用語の `notes` にすべて保持されている。
-- **未移管定義元と備考の保持**:
-  - 全 206 語で `definedBy` は未設定、`notes` に旧「定義元」列の平文が `定義元（未移管）: ...` として漏れなく保持されている。
-  - 旧本文との差分はすべて意図的かつ妥当な参照更新のみであることを全件確認した: `definition` 2 件（`TERM-REL-024` の「下表」→`TECH-001 §1.2 の表`、`TERM-RES-002` の「下表」→`TECH-001 §1.3 の表`）、非識別子記述の `notes` 移行 3 件（`TERM-CTX-002`・`TERM-RES-005`・`TERM-RES-006` の「識別子補足」）、および `notes` 内の旧節参照更新 37 件（`§12`→`TECH-001 §2`、`§13`→`TECH-001 §3`、`§15`→`TECH-001 §4`、ドメイン YAML ファイル名、`docs/表記規則.md`）。
+| ファイル | `order` | ドメイン | 語数（旧 / YAML） | `ja` 差異 | `en` 差異 | `definedBy` 設定数 |
+|---|---:|---|---:|---:|---:|---:|
+| `01-product.yaml` | `"1"` | 製品と構成 | 9 / 9 | 0 | 0 | 0 |
+| `02-workspace.yaml` | `"2"` | ワークスペースと設定 | 27 / 27 | 0 | 0 | 0 |
+| `03-spec-model.yaml` | `"3"` | 仕様文書モデル | 26 / 26 | 0 | 0 | 0 |
+| `04-ears-ai.yaml` | `"4"` | EARS-AI | 18 / 18 | 0 | 0 | 0 |
+| `05-relations.yaml` | `"5"` | 関係とトレース | 30 / 30 | 0 | 0 | 0 |
+| `06-context.yaml` | `"6"` | コンテキスト | 20 / 20 | 0 | 0 | 0 |
+| `07-operations.yaml` | `"7"` | 検査・検証・環境診断 | 24 / 24 | 0 | 0 | 0 |
+| `08-results.yaml` | `"8"` | 結果と診断 | 24 / 24 | 0 | 0 | 0 |
+| `09-conformance.yaml` | `"9"` | 適合性と品質ゲート | 18 / 18 | 0 | 0 | 0 |
+| `10-flow.yaml` | `"10"` | 開発フロー | 10 / 10 | 0 | 0 | 0 |
+| **合計** | — | — | **206 / 206** | **0** | **0** | **0** |
 
-## 4. 関連文書・試験の実効性・ADR-108 構造メモの検分
+- **定義文（`definition`）**: 204 語が原文完全一致。残り 2 語（`TERM-REL-024` 役割、`TERM-RES-002` 状態（結果の））は旧本文の「下表」を移管先の `TECH-001 §1.2 の表`・`TECH-001 §1.3 の表` へ適切に更新しており意味の変更はない。
+- **識別子（`identifiers`）と補足**: 旧「識別子」列の列挙値・形式補足（18 語）はすべて各用語の `notes` に「識別子補足:」として欠落なく保持されている。
+- **未移管定義元と備考**: 全 206 語で `definedBy` は未設定であり、旧「定義元」列の内容は全件 `notes` の「定義元（未移管）:」に保持されている。旧「備考」列の節参照（`§12`・`§13`・`§9`・`§10`）も移管先（`TECH-001 §2`・`§3`・`08-results.yaml`・`09-conformance.yaml`）へ正確に更新されている。
+- **禁止語（`forbid`）85 語と文脈依存除外 12 語**: 旧「使わない:」の全 97 一意トークンから、利用者決定の文脈依存 12 語（`コア`、`連合`、`無視`、`ignore`、`句`、`IR`、`Digest`、`陳腐化`、`バインディング`、`部分検証`、`ゲート`、`取り止め`）のみが `forbid` から除外され該当用語の `notes` に保持されており、残り 85 語（`統合検証` 含む）が重複なく `forbid` へ収録されている。
 
-- **`docs/表記規則.md`**: 冒頭（L6）、§2 の 3（L30-31）・5（L38）・6（L41）、§3.3（L86）が `.spec/glossary/*.yaml`（`docs/glossary.md`）・`[TECH-001](../.spec/technical/TECH-001.md)`・`.spec/notes/` へ切替済み。§10 決定記録の歴史記述（L419-439、特に 2026-09-27 の「用語集 §13」原文）は未改変で保持。末尾へ `## 11. 用語集の使い方`（L441-451）として旧 §1 が統合されている。
-- **`.spec/extensions/bitz-doc.yaml`**: `sdd-extension` 章に `REQ-018`（L23）、新設の独立章 `glossary-conventions`（L44-48）に `TECH-001` を収録。
-- **`AGENTS.md`**: 冒頭リポジトリ概要（L21）および「文書の作法」（L167）の双方が `.spec/glossary/*.yaml`・`docs/glossary.md`・`.spec/technical/TECH-001.md` へ切替済み。
-- **旧 `docs/用語集.md`**: 物理削除せず、`.spec/glossary/`・`docs/glossary.md`・`TECH-001`・`docs/表記規則.md` §11 および `MS-001` 構成 5 への移行案内文書として保持（既存 ADR-047 等の相対リンクを非破壊）。
-- **`tests/tools/test_self_glossary_spec.py`（942 行）**:
-  - `REQ-018:AC-01`〜`AC-05` を 5 つのテストメソッドで実 assert 検証しており、`REQ-018.md` の `tests`（`command: "tools-arch"`）へ全 5 AC が登録済み。
-  - ADR-108 構造メモに従い、純粋データ検査関数群（`validate_glossary_payloads`・`validate_tech_001_text`・`validate_style_guide_text`・`validate_agents_and_old_glossary_text`・`validate_generated_glossary_markdown`）と外殻ヘルパー（`_run_bitz`・`_run_bitz_sdd`・`_copy_isolated_workspace`・`_snapshot_handwritten_assets`）を明確に分離し、子プロセス起動のため `tests/tools/` に適切配置している。
+### 2.3 `docs/表記規則.md`・`.spec/extensions/bitz-doc.yaml`・`docs/用語集.md`・`TECH-001.md`
 
-## 5. 指摘（重大度順）
+- `docs/表記規則.md`: 冒頭（L6）、§2 の 3・5・6、§3.3 の旧用語集参照が `.spec/glossary/*.yaml`（閲覧用 `docs/glossary.md`）および `[TECH-001](../.spec/technical/TECH-001.md)` へ切り替えられ、末尾に `## 11. 用語集の使い方`（旧 §1）が追加されている。§10 決定記録（2026-09-27〜2026-12-07）の歴史記述は改変されず保持されている（`REQ-018:AC-03`, `AC-05` 適合）。
+- `.spec/extensions/bitz-doc.yaml`: `sdd-extension` 章へ `REQ-018` を収録し、独立章 `glossary-conventions` を新設して `TECH-001` を収録している（`REQ-018:AC-03` 適合）。
+- `docs/用語集.md`: 物理削除せず、`.spec/glossary/`・`docs/glossary.md`・`TECH-001`（正本および `specs/TECH-001.md`）・`docs/表記規則.md` §11 への移行案内文書（18 行）へ置換され、後続の物理削除計画（`MS-001` 構成 5）および `ADR-047` 等からのリンク維持理由が明記されている（`REQ-018:AC-05` 適合）。
+- `.spec/technical/TECH-001.md`: 規範文 0 件（`bitz index` で `statements: []` 確認）で、§1（補助小表 4 件）・§2（多義語の書き分け）・§3（訳語の決定）・§4（改訂履歴および旧 §14 解消経緯）・§5（識別子の改名）の 5 節を完備している（`REQ-018:AC-03` 適合）。
+
+### 2.4 `tests/tools/test_self_glossary_spec.py` の実効性と構造メモ（ADR-108）適合
+
+- 純粋なデータ検査ヘルパー（L405-588: `validate_glossary_payloads`, `validate_tech_001_text`, `validate_style_guide_text`, `validate_agents_and_old_glossary_text`, `validate_generated_glossary_markdown`）と、子プロセス起動・隔離コピー作成・SHA-256 採取の外殻（L596-939）が分離されている。
+- 子プロセスを起動するため `tests/unit/` ではなく `tests/tools/`（`tools-arch`）に配置されており、試験の層（ADR-108）に適合する。
+- `REQ-018:AC-01`〜`AC-05` の各規範文が実 assert に対応付いている:
+  - `AC-01`: 10 ファイル・`order`・206 語 `ja` 完全一致・85 語 `forbid`・12 語除外と `notes` 保持・未移管定義元 `notes` 保持・`bitz-sdd lint` exit 0 および用語集系 6 診断と `EXT-CORE-*` の 0 件を検証。
+  - `AC-02`: 隔離コピー上の `.spec/requirements/REQ-018.md` 末尾へ `単独構成` を挿入し、`bitz-sdd lint --format json` の exit 0・`status: "passed_with_warnings"`・該当パスおよび挿入行番号での `GLOSSARY-FORBID-TERM`（`warning`）1 件検出を実証。
+  - `AC-03`: `TECH-001` の 5 節・`bitz index` 上の規範文 0 件・`docs/表記規則.md` §11・`bitz-doc.yaml` の章配置・`bitz check --full` と `bitz-sdd lint` の `error` 0 件および `DOC-CONFIG-UNCLASSIFIED` 0 件を検証。
+  - `AC-04`: `.git/`・`.venv/`・`.worktrees/`・`plugins/*/.venv` 除外の隔離コピーで `doc build` → `doc build --check` を実行し、`docs/glossary.md`（10 見出し・206 語）・`docs/specs/TECH-001.md`・`docs/book/glossary-conventions.md` 生成とマニフェスト登録、`book/unclassified.md` 削除、手書き資産 6 項目の管理外保持と SHA-256 不変、さらにリポジトリ本体 `docs/` への非書込みを検証。
+  - `AC-05`: `AGENTS.md`・`docs/表記規則.md`（§10 歴史記述保持含む）・移行案内化した `docs/用語集.md` と `bitz-sdd lint` の `LINK-BROKEN` 0 件を検証。
+
+### 2.5 `TASK-048` 境界遵守・`doc build` コミット分離・製品コード無変更
+
+- **製品コード無変更**: `a8d0b94de..f257c82ea` で `plugins/`・`fixtures/`・`.github/` への変更は 0 件。`tests/` の変更は `tests/tools/test_self_glossary_spec.py` のみ。
+- **コミット分離**:
+  - 実装コミット `e196dd840`（19 ファイル）は `TASK-048` の `changes`（18 ファイル）と `.spec/journal/TASK-048.md`（`.spec/` 配下）のみを変更し、`doc build` 生成物を 1 件も含まない。
+  - 生成コミット `ffe15b421`（91 ファイル）は全件 `ci_changes.is_doc_build_managed_path` 対象のみ。
+  - `bitz check TASK-048 --base a8d0b94dea43e43fe3fa3f7493e350e5e8f39ccc --format json` の `SPEC-TASK-BOUNDARY-001` 91 件はすべて `doc build` 管理対象パスであり、`doc build` 以外の境界逸脱は 0 件であることを直接確認した。
+- **実リポジトリ `docs/` の状態**: `docs/.bitz-doc-manifest.json`（93 ファイル）に `glossary.md`・`specs/TECH-001.md`・`book/glossary-conventions.md` が登録され、`book/unclassified.md` は削除済み、共存手書き資産 6 項目はマニフェストに 0 件である。
+
+## 3. 指摘事項（重大度順）
 
 - **critical**: 0 件
 - **major**: 0 件
-- **minor**: 0 件
+- **minor**: 1 件（未解消・明示条件付き）
+  1. **`pr-ci-log.md` は `origin/main` マージ前（`7de35ec19`）の CI 記録であり、post-merge コミット `f257c82ea` の GitHub Actions CI 再実行が未実施**
+     - **場所**: `.spec/extensions/bitz-quality/TASK-048/pr-ci-log.md:3-6`
+     - **影響**: `pr-ci-log.md` は PR #556 の Run `51175222817`（head `7de35ec19`、基準 `ae0848187`）の通過記録であり、`origin/main`（`a8d0b94de`、PR #555 `bitz-github`）取り込み後の `f257c82ea`（ローカル `[ahead 20]`）はまだ push されていない。ローカルでの同等検証はすべて通過しているが、リモート CI（`bitz-github` ジョブおよび `a8d0b94de` 基準の `core-unit`）の通過は push 後に確認する必要がある。
+     - **根拠**: `git status --short --branch` で `ahead 20`、`pr-ci-log.md` L5-6 で `headSha: 7de35ec1950fc98ac5c80e7293fbe1ff06971c5d`・`HEAD^1: ae08481878bc6994e9ebe8d310f6da736f2a99ab` を直接確認。
+     - **条件**: 最終コミット（`TASK-048` `done`・`plan pass`・最終 `doc build` を含む）を PR #556 へ push し、GitHub Actions 全必須チェックと自己適用 3 検査が `a8d0b94de` 基準で通過することをマージ前に確認する。
 - **info**: 2 件
-  1. **`info` — `tests/tools/test_self_glossary_spec.py:838-919`（`test_ac04_isolated_doc_build_generates_glossary_and_preserves_handwritten_assets`）**
-     - **影響**: 独立コミット `ffe15b421` で `docs/` が最新化された現在の作業ツリーでは、隔離コピーに既存の最新 `docs/` が含まれるため、隔離コピー上の `bitz-sdd doc build` は全 93 ファイルが `unchanged`（`written: []`）で完了し、新規書込み経路を通らない。`REQ-018:AC-04` の要件自体は満たしており `bitz-sdd` 側の単体・fixture 試験が新規生成動作を担保しているが、将来の改善余地として隔離コピー内の管理対象ファイルを削除して再生成を検証するケースを追加できる。
-     - **根拠**: `test_ac04_isolated_doc_build_generates_glossary_and_preserves_handwritten_assets`（L848-879）の実装確認および `bitz-sdd doc build --check --format json` 実測（`written: []`, `unchanged: 93`, `deleted: []`）。
-  2. **`info` — `.spec/extensions/bitz-quality/TASK-048/pr-ci-log.md:1-65`**
-     - **影響**: オフライン環境のため GitHub Actions API へ直接接続して PR #556 Run `51175222817`（`headSha: 7de35ec1950fc98ac5c80e7293fbe1ff06971c5d`）の原本ログを独立取得できていない。また本レビュー記録（`diff-review.md`・`review.json`）追加コミット後の最終 CI 実行は未実施である。なお、`pr-ci-log.md` に記録された全数値（`checkedDocumentCount: 67`、`checkedStatementCount: 157`、`GLOSSARY-FORBID-TERM: 19`［既知 4 ファイルのみ］、`unchanged: 93`、`Ran 236 tests`、`ArchCheck: 違反 0 件`）はローカル独立再実行の実測と完全に一致した。
-     - **根拠**: `pr-ci-log.md` 全文と下記 §6 の独立再実行出力の照合。
+  1. **`origin/main`（`a8d0b94de`）取り込みに伴う `PLAN-012` の `PLAN-REGRESSION` 警告（`warning`、終了コード 0）**
+     - **場所**: `.spec/plans/PLAN-012.md` / `AGENTS.md`
+     - **影響**: `bitz-sdd lint --base a8d0b94de --format json` および `bitz-sdd plan status PLAN-013` で、`PLAN-012`（`TASK-046` の `changes` に `AGENTS.md` を含む）に対して `PLAN-REGRESSION`（`warning`: P2 の `verify`・`quality` が stale）が 1 件出力される。`TASK-048` が `REQ-018:AC-05` に従い `AGENTS.md`（L21・L173）を更新したことによる計画間パス重複であり、`error` ではなく終了コード 0 のため `PLAN-013` P2 の通過を阻害しない。`PLAN-012` の再記録要否は `TASK-048` の範囲外である。
+  2. **既知許容の `GLOSSARY-FORBID-TERM` 警告 19 件（4 ファイル）および `PLAN-013` P2 残手順**
+     - **場所**: `.spec/technical/TECH-001.md`（15 件）、`.spec/requirements/REQ-001-earsai-parser.md`（2 件）、`.spec/requirements/REQ-003-report-safety.md`（1 件）、`.spec/tasks/TASK-001-report-safety.md`（1 件）
+     - **影響**: すべて利用者決定（`PLAN-013` 決めたこと #3・案 1A）で許容済みの 4 ファイル 19 件のみであり、現行仕様文書への想定外誤爆は 0 件であることを実測確認した。なお `TASK-048` は現在 `open` であり、利用者承認後の `done` 化・`plan pass PLAN-013 P2`・`PLAN-013` `done`・最終独立コミットでの `bitz-sdd doc build` 再実行がマージ前条件として残る。
 
-## 6. 再実行したコマンドとその実測出力（対象コミット `cc413c279de21c0b189017e0f2a7fe734c3eb5fd`）
+## 4. 再実行したコマンドと実測結果（`HEAD = f257c82ea4dc6f1068afe479f4a51bebc0d3e3fb`）
 
-### 6.1 Core 公開操作（`current_gate`）
+### 4.1 Core・SDD・品質計画検証コマンド
 
-1. `UV_OFFLINE=1 uv run --project plugins/bitz-core bitz context TASK-048 --purpose verify --format json`
-   - 終了コード: `0`、`status: "passed"`、`revision: {"commit": "cc413c279de21c0b189017e0f2a7fe734c3eb5fd", "dirty": false}`、`resolution: {"complete": true, "documentCount": 2, "unresolvedStrongRelations": 0}`、`contextDigest: "sha256:09d09bbb978cf06e0a37d2908b30400ff8f225ead74779600c38eec3ccb75c98"`（公式 `verify-ffe15b42144fa26793c4e0641582d505ecb284f4.json` と完全一致）、`coverage.must.unaddressed: []`、`coverage.must.untested: []`、`diagnostics: []`（stdout SHA-256: `f5358ea7243729d0a9b2c0412dd2645e3fb26b25f96c25a220a3cdc3a79f2136`）
-2. `UV_OFFLINE=1 uv run --project plugins/bitz-core bitz check TASK-048 --format json`
-   - 終了コード: `0`、`status: "passed"`、`checkedDocumentCount: 3`、`checkedStatementCount: 5`、`diagnostics: []`（stdout SHA-256: `e213707c1e64af6e59c91458f46f27d3f93e7797f531065ec4d0ffeddb73510c`）
-3. `UV_OFFLINE=1 uv run --project plugins/bitz-core bitz check --full --base ae08481878bc6994e9ebe8d310f6da736f2a99ab --format json`
-   - 終了コード: `0`、`status: "passed"`、`checkedDocumentCount: 67`、`checkedStatementCount: 157`、`diagnostics: []`（stdout SHA-256: `a66e3351b284d0a88bb5d2f9ccb27bf13a253da7f954e80ce5f7801f1f1e0824`）
+| コマンド | 終了コード | 実測結果 |
+|---|---:|---|
+| `UV_OFFLINE=1 uv run --project plugins/bitz-core bitz context TASK-048 --purpose verify --format json` | 0 | `status: "passed"`, `revision: {commit: "f257c82ea4dc6f1068afe479f4a51bebc0d3e3fb", dirty: false}`, `resolution: {complete: true, documentCount: 2, unresolvedStrongRelations: 0}`, `contextDigest: "sha256:09d09bbb978cf06e0a37d2908b30400ff8f225ead74779600c38eec3ccb75c98"`, `coverage.must`: 5/5 addressed & tested, `diagnostics: []` |
+| `UV_OFFLINE=1 uv run --project plugins/bitz-core bitz check TASK-048 --format json` | 0 | `status: "passed"`, `scope: "selected"`, `revision.commit: "f257c82ea..."`, `dirty: false`, `checkedDocumentCount: 3`, `checkedStatementCount: 5`, `diagnostics: []` |
+| `UV_OFFLINE=1 uv run --project plugins/bitz-core bitz check --full --base a8d0b94dea43e43fe3fa3f7493e350e5e8f39ccc --format json` | 0 | `status: "passed"`, `scope: "full"`, `revision: {base: "a8d0b94de...", commit: "f257c82ea...", dirty: false}`, `checkedDocumentCount: 67`, `checkedStatementCount: 157`, `diagnostics: []` |
+| `UV_OFFLINE=1 uv run --project plugins/bitz-core bitz verify TASK-048 --dry-run --format json` | 5 | `operation: "verify-plan"`, `status: "planned"`, `bindings[0]`: `root::tools-arch`（`tests/tools/test_self_glossary_spec.py`、`cwd: "."`、`timeoutSeconds: 300`、`execution: "not_started"`）、安全確認完了 |
+| `UV_OFFLINE=1 uv run --project plugins/bitz-core bitz verify TASK-048 --format json` | 0 | `status: "passed"`, `revision: {commit: "f257c82ea...", dirty: false}`, `contextDigest: "sha256:09d09bbb..."`（公式 `verify-1939beae1...json` と同一）, `Ran 5 tests ... OK`, `diagnostics: []` |
+| `BITZ_SDD_CORE="$PWD/plugins/bitz-core/.venv/bin/bitz" UV_OFFLINE=1 uv run --project plugins/bitz-sdd bitz-sdd lint --base a8d0b94dea43e43fe3fa3f7493e350e5e8f39ccc --format json` | 0 | `status: "passed_with_warnings"`, `error: 0`, `EXT-CORE-*: 0`, 用語集系 6 診断: 0, `DOC-CONFIG-UNCLASSIFIED: 0`, `LINK-BROKEN: 0`。警告計 21 件（既知許容 `GLOSSARY-FORBID-TERM` 19 件、`PLAN-CHECK-CHANGED` 1 件、`PLAN-012` `PLAN-REGRESSION` 1 件） |
+| `BITZ_SDD_CORE="$PWD/plugins/bitz-core/.venv/bin/bitz" UV_OFFLINE=1 uv run --project plugins/bitz-sdd bitz-sdd doc build --check --format json` | 0 | `status: "passed"`, `checkOnly: true`, `outputDir: "docs"`, `written: []`, `unchanged: 93`, `deleted: []`, `diagnostics: []` |
+| `UV_OFFLINE=1 uv run --project plugins/bitz-core --with ruff==0.17.8 python tests/tools/arch_check.py --base a8d0b94dea43e43fe3fa3f7493e350e5e8f39ccc --config tests/tools/arch-config.json` | 0 | `ArchCheck: 違反 0 件、警告 0 件（基準版 a8d0b94dea43）` |
+| `UV_OFFLINE=1 uv run --project plugins/bitz-sdd python plugins/bitz-quality/scripts/validate_quality.py plan .spec/extensions/bitz-quality/TASK-048/plan.json` | 0 | `{"status": "valid", "scope": "format-and-declared-consistency", "certifiesQuality": false, "errors": []}` |
 
-### 6.2 `bitz-sdd` 検査・鮮度確認・`ArchCheck`・品質計画検証
+### 4.2 `tools-regression` 再実行証拠
 
-4. `BITZ_SDD_CORE="$PWD/plugins/bitz-core/.venv/bin/bitz" UV_OFFLINE=1 uv run --project plugins/bitz-sdd bitz-sdd lint --base ae08481878bc6994e9ebe8d310f6da736f2a99ab --format json`
-   - 終了コード: `0`、`status: "passed_with_warnings"`、診断計 20 件（`error: 0`、`EXT-CORE-*: 0`、`GLOSSARY-SCHEMA` / `GLOSSARY-ID-DUPLICATE` / `GLOSSARY-DEFINED-BY-*` / `GLOSSARY-RELATED-MISSING` / `GLOSSARY-FILE-UNKNOWN` すべて `0`、`DOC-CONFIG-UNCLASSIFIED: 0`、`LINK-BROKEN: 0`）
-   - 内訳: `PLAN-CHECK-CHANGED` 1 件（`.spec/plans/PLAN-013.md`）、`GLOSSARY-FORBID-TERM` 19 件（すべて利用者決定の既知許容 4 ファイルのみ: `REQ-001-earsai-parser.md` 2 件、`REQ-003-report-safety.md` 1 件、`TASK-001-report-safety.md` 1 件、`TECH-001.md` 15 件）
-5. `BITZ_SDD_CORE="$PWD/plugins/bitz-core/.venv/bin/bitz" UV_OFFLINE=1 uv run --project plugins/bitz-sdd bitz-sdd doc build --check --format json`
-   - 終了コード: `0`、`status: "passed"`、`checkOnly: true`、`outputDir: "docs"`、`written: []`、`unchanged: 93 files`、`deleted: []`、`diagnostics: []`
-6. `UV_OFFLINE=1 uv run --project plugins/bitz-core --with ruff==0.17.8 python tests/tools/arch_check.py --base ae08481878bc6994e9ebe8d310f6da736f2a99ab --config tests/tools/arch-config.json`
-   - 終了コード: `0`、出力: `ArchCheck: 違反 0 件、警告 0 件（基準版 ae08481878bc）`
-7. `UV_OFFLINE=1 uv run --project plugins/bitz-sdd python plugins/bitz-quality/scripts/validate_quality.py plan .spec/extensions/bitz-quality/TASK-048/plan.json`
-   - 終了コード: `0`、出力: `{"status": "valid", "scope": "format-and-declared-consistency", "certifiesQuality": false, "errors": []}`
+- **コマンド 1**: `UV_OFFLINE=1 uv run --project plugins/bitz-core --with ruff==0.17.8 --with coverage==7.18.0 python tests/bitz-core/run_test_files.py tests/tools/test_*.py`
+- **終了コード**: `0`
+- **実測出力**: `Ran 243 tests in 71.219s` / `OK`（`origin/main` の `bitz-github` 配線試験追加分を含む全 243 件通過）
+- **コマンド 2（再現性確認）**: `PYTHONHASHSEED=12345 UV_OFFLINE=1 uv run --project plugins/bitz-core --with ruff==0.17.8 --with coverage==7.18.0 python tests/bitz-core/run_test_files.py tests/tools/test_self_glossary_spec.py`
+- **終了コード**: `0`
+- **実測出力**: `Ran 5 tests in 26.188s` / `OK`
 
-### 6.3 ツール回帰試験（`tools-regression` 証拠）
+### 4.3 `conformance-audit` 再実行証拠
 
-8. `UV_OFFLINE=1 uv run --project plugins/bitz-core --with ruff==0.17.8 --with coverage==7.18.0 python tests/bitz-core/run_test_files.py tests/tools/test_self_glossary_spec.py tests/tools/test_self_doc_spec.py`
-   - 終了コード: `0`、`Ran 8 tests in 39.449s` / `OK`
-9. `UV_OFFLINE=1 uv run --project plugins/bitz-core --with ruff==0.17.8 --with coverage==7.18.0 python tests/bitz-core/run_test_files.py tests/tools/test_*.py`
-   - 終了コード: `0`、`Ran 236 tests in 71.202s` / `OK`
-10. `PYTHONHASHSEED=12345 UV_OFFLINE=1 uv run --project plugins/bitz-core --with ruff==0.17.8 --with coverage==7.18.0 python tests/bitz-core/run_test_files.py tests/tools/test_self_glossary_spec.py`
-   - 終了コード: `0`、`Ran 5 tests in 28.509s` / `OK`
+- **コマンド**: `UV_OFFLINE=1 uv run fixtures/core/validate_conformance.py --jobs 6`
+- **終了コード**: `0`
+- **実測出力要約**: `status: "Passed"`, `pending: []`, `links: {checked: 785, errors: []}`, `fixture_coverage: {matrix_ids: 1070, verified: 1070, errors: [], status: "Passed"}`, `registry: {conditions: 139, mappedConditions: 139, errors: [], openIssues: [], semantic_coverage: "Passed"}`, `benchmarks.status: "Passed"`, `fixtures.status: "Passed"`（`standardCount: 1042`, `generatedCount: 28`）
 
-### 6.4 適合 fixture 監査（`conformance-audit` 証拠）
+## 5. 確認できなかった範囲
 
-11. `UV_OFFLINE=1 uv run fixtures/core/validate_conformance.py --jobs 6`
-   - 終了コード: `0`、`"status": "Passed"`、`"pending": []`
-   - `"links": {"checked": 785, "errors": []}`、`"fixture_coverage": {"matrix_ids": 1070, "verified": 1070, "status": "Passed"}`、`"registry": {"conditions": 139, "mappedConditions": 139, "openIssues": [], "semantic_coverage": "Passed"}`
-
-## 7. 確認できなかった範囲（`notRerun`）および残条件
-
-- **GitHub Actions 原本ログの直接取得・照合（`pr-ci-log`）**: オフライン制約により GitHub Actions API へ直接接続できず、リポジトリ内 `pr-ci-log.md` の記載値とローカル独立実測の照合にとどめた。
-- **`cc413c279de21c0b189017e0f2a7fe734c3eb5fd` 上での `bitz-sdd record verify TASK-048` の再書込み（`verify-record`）**: レビュー中の作業ツリー無変更原則により新規観測ファイルは書き込んでいない。`ffe15b421..cc413c279de21c0b189017e0f2a7fe734c3eb5fd` の差分は証拠ファイルと JOURNAL のみで `contextDigest` が一致しており、対象試験を含む `tests/tools/test_*.py` 全 236 件および `PYTHONHASHSEED=12345` 実行を `cc413c279de21c0b189017e0f2a7fe734c3eb5fd` 上で直接再実行して `OK` を確認済み。
-- **残条件（非重大）**: 利用者（最終判断者）および司令塔が GitHub Actions 上で PR #556 Run `51175222817` の原本ログ（自己適用 3 検査・適合 fixture 監査・権限 `Contents: read`）を直接照合し、本レビュー記録（`diff-review.md`・`review.json`）追加 push 後の最終 CI 必須チェック通過を確認したうえで、`TASK-048` の `done` 変更および `PLAN-013` P2 `manual` 条件通過を判断すること。
+- `f257c82ea`（`origin/main` マージ後）および後続の `TASK-048` `done`・最終 `doc build` コミットを push した後の GitHub Actions CI 実行結果（push およびリモート CI 起動はレビュー範囲外のため未再実行。マージ前の確認条件とした）。
+- 製品純粋核（`plugins/bitz-core/src/`・`plugins/bitz-sdd/src/`・`plugins/bitz-github/`）の変更が 0 件のため、分岐カバレッジデータの再採取は実施していない（`git diff --name-only a8d0b94de..f257c82ea -- plugins/` が空であり、`ArchCheck` も違反 0 件・警告 0 件を確認済み）。
