@@ -545,7 +545,17 @@ class CoreUnitCheckStepTests(unittest.TestCase):
         self.assertEqual(unit["if"], "always()")
         self.assertNotIn("continue-on-error", unit)
         self.assertEqual([set(step) for step in unit["steps"]], [{"name", "run"}])
-        self.assertIn('test "${{ needs.core-unit.result }}" = success', unit["steps"][0]["run"].splitlines())
+        # 前に`exit 0`や`set +e`が入ると無条件に通るので、行の全体を比べる
+        self.assertEqual(unit["steps"][0]["run"].splitlines(),
+                         [f'test "${{{{ needs.{job}.result }}}}" = success' for job in ("core-unit", "fixture-unit")])
+
+    def test_workflow_starts_on_the_four_events_without_filters(self):
+        """AC-01、AC-02、AC-03: CI の起動の種類は4つで、PR を絞り込まず、push は `main` だけである。"""
+        events = self.workflow["on"]
+        self.assertEqual(set(events), {"pull_request", "push", "schedule", "workflow_dispatch"})
+        self.assertIsNone(events["pull_request"])
+        self.assertEqual(events["push"], {"branches": ["main"]})
+        self.assertTrue(events["schedule"])
 
 
 class CoreUnitCheckStepRunTests(unittest.TestCase):
