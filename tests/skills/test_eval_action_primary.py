@@ -158,3 +158,22 @@ class TestActionPrimary(unittest.TestCase):
                 self.primary()
             self.check_failure("quota_exhausted", 1)
             self.assertTrue((self.slot / "slot-record.json").is_file())
+
+    def test_record_permission_error_preserves_driver_fault(self):
+        original = Path.is_file
+        for suite in ("sdd", "quality"):
+            with self.subTest(suite=suite):
+                self.setup_slot(suite)
+                fault = HarnessFault("quota_exhausted", "synthetic")
+                self.driver.run_turn.side_effect = fault
+
+                def restricted(path):
+                    if path == self.slot / "slot-record.json":
+                        raise PermissionError("synthetic")
+                    return original(path)
+
+                with patch.object(Path, "is_file", restricted), self.assertRaises(HarnessFault) as raised:
+                    self.primary()
+                self.assertIs(raised.exception, fault)
+                self.check_failure("quota_exhausted", 1)
+                self.assertIsNone(self.events()[-1]["recordPath"])

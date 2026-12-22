@@ -16,6 +16,16 @@ def _question(prepared: dict) -> str:
     return canonical_json_bytes(fields).decode("utf-8")
 
 
+def _failure_record_path(record_path: Path, relative: str) -> str | None:
+    """記録先を確認できなくても元の障害を台帳に残す。"""
+    try:
+        if record_path.parent.is_symlink() or record_path.is_symlink():
+            return None
+        return relative if record_path.is_file() else None
+    except OSError:
+        return None
+
+
 def run_action_primary(
     *,
     ledger: EvaluationLedger,
@@ -72,7 +82,7 @@ def run_action_primary(
     except Exception as error:
         ledger.fail_slot(
             ordinal, failed_role="primary", stop_reason=stop_reason_from_error(error),
-            record_path=relative if record_path.is_file() and not record_path.is_symlink() else None,
+            record_path=_failure_record_path(record_path, relative),
             error_type=type(error).__name__,
         )
         raise
