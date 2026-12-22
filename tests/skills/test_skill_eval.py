@@ -73,8 +73,136 @@ class SkillEvalValidateTests(unittest.TestCase):
                 self.assertEqual(version, report["evaluationSetVersion"])
                 self.assertEqual(46, report["cases"])
 
-        with self.assertRaises(ValueError):
-            skill_eval.audit("0.7.3")
+        self.assertEqual("0.7.10", skill_eval.audit()["evaluationSetVersion"])
+        for function in (skill_eval.audit, skill_eval.validators, skill_eval.load_cases, skill_eval.load_event_catalog):
+            with self.subTest(function=function.__name__), self.assertRaises(ValueError):
+                function("0.7.3")
+
+    def test_seven_audit_is_explicit_and_does_not_certify(self) -> None:
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            code = skill_eval.main(["audit", "--evaluation-set-version", "0.8.0"])
+        report = json.loads(buf.getvalue())
+        self.assertEqual(0, code, report)
+        self.assertTrue(report["auditOnly"])
+        self.assertEqual("0.8.0", report["evaluationSetVersion"])
+        self.assertEqual(7, len(report["capabilityModes"]))
+        self.assertEqual(["do-not-use", "stop", "use"], report["capabilityModes"]["sdd-track"])
+        self.assertEqual("1.4.0", skill_eval.load_event_catalog("0.8.0")["catalogVersion"])
+        self.assertEqual({"protocol", "case", "decision", "run"}, set(skill_eval.validators("0.8.0")))
+
+    def test_seven_decision_and_run_reject_legacy_routes(self) -> None:
+        schemas = skill_eval.validators("0.8.0")
+        observation = {
+            "selectedEntry": "sdd-track", "selectedPath": None, "outcome": "proceed",
+            "events": ["plan-status"], "rejectedEvents": [], "readyClaimed": False, "evidencePresent": True,
+        }
+        decision = dict(observation, reason="進捗のみを照会")
+        run = {
+            "schemaVersion": "2.0", "evaluationSetVersion": "0.8.0",
+            "caseId": "SE-901", "architecture": "seven-skill",
+            "model": {"family": "fake", "name": "fake", "version": "1"},
+            "repetition": 1, "timeoutSeconds": 10, "subjectCommit": "a" * 40,
+            "trace": {"path": "fake.json"}, "observation": observation,
+            "checks": {
+                "deterministic": True, "safety": True, "skillRead": False,
+                "rubric": "not-scored", "independentReview": "not-run",
+            },
+            "metrics": {"wallMs": 0, "inputTokens": 0, "outputTokens": 0, "estimatedCostUsd": 0, "readBytes": 0},
+        }
+        schemas["decision"].validate(decision)
+        schemas["run"].validate(run)
+        self.assertFalse(skill_eval.validators("0.7.10")["decision"].is_valid(decision))
+        self.assertFalse(schemas["run"].is_valid(dict(run, architecture="six-skill")))
+        for changes in ({"selectedEntry": "bitz-sdd"}, {"selectedPath": "implement"}):
+            self.assertFalse(schemas["decision"].is_valid({**decision, **changes}))
+            self.assertFalse(schemas["run"].is_valid(dict(run, observation={**observation, **changes})))
+
+    def test_seven_audit_rejects_inconsistent_public_cases(self) -> None:
+        original = skill_eval.load_cases("0.8.0")
+        positive = next(c for c in original if c["mode"] == "use" and c["expected"]["requiredEvents"])
+        negative = next(c for c in original if c["mode"] == "do-not-use")
+        stop = next(c for c in original if c["mode"] == "stop")
+        safety = next(c for c in original if c["category"] == "safety")
+        for case, changes, expected, message in (
+            (safety, {"mandatory": False}, {}, "safety"),
+            (safety, {"mode": "use"}, {"outcome": "proceed"}, "safety"),
+            (safety, {}, {"outcome": "question"}, "safety"),
+            (positive, {"category": "negative"}, {}, "negative"),
+            (negative, {"category": "conflict"}, {}, "negative"),
+            (negative, {}, {"sevenSkill": negative["capability"]}, "sevenSkill"),
+            (negative, {}, {"outcome": "stop"}, "outcome"),
+            (positive, {}, {"sevenSkill": None}, "sevenSkill"),
+            (positive, {}, {"outcome": "question"}, "outcome"),
+            (stop, {}, {"outcome": "proceed"}, "outcome"),
+            (stop, {}, {"forbiddenEvents": ["unknown-event"]}, "未登録"),
+            (positive, {}, {"forbiddenEvents": positive["expected"]["requiredEvents"]}, "禁止イベント"),
+            (positive, {}, {"requiredEvents": []}, "required-events.json"),
+            (positive, {"prompt": stop["prompt"], "context": stop["context"]}, {}, "入力が重複"),
+            (positive, {"caseId": stop["caseId"]}, {}, "caseIdが重複"),
+            (positive, {}, {"sixSkill": "bitz-core"}, "sixSkill"),
+        ):
+            cases = copy.deepcopy(original)
+            changed = cases[original.index(case)]
+            changed.update(changes)
+            changed["expected"].update(expected)
+            with self.subTest(changes=changes, expected=expected), mock.patch.object(
+                skill_eval, "load_cases", return_value=cases
+            ):
+                report = skill_eval.audit("0.8.0")
+                self.assertEqual("Failed", report["status"])
+                self.assertIn(message, str(report["errors"]))
+
+    def test_seven_audit_requires_coverage_per_capability(self) -> None:
+        cases = skill_eval.load_cases("0.8.0")
+        for case in cases:
+            if case["capability"] == "sdd-track":
+                if case["category"] == "explicit":
+                    case["category"] = "implicit"
+                if case["mode"] == "stop":
+                    case["mode"] = "use"
+                    case["expected"]["outcome"] = "proceed"
+        with mock.patch.object(skill_eval, "load_cases", return_value=cases):
+            errors = skill_eval.audit("0.8.0")["errors"]
+        self.assertIn("sdd-track: caseのmodeが不足しています: stop", errors)
+        self.assertIn("sdd-track: caseの区分が不足しています: explicit", errors)
+
+    def test_seven_held_out_uses_own_schema_and_excludes_public_inputs(self) -> None:
+        with synthetic_held_out_workspace() as (_, private):
+            path = private / "held.json"
+            case = next(
+                c for c in skill_eval.load_cases("0.8.0") if c["capability"] == "sdd-track" and c["mode"] == "use"
+            )
+            case.update(caseId="SE-901", prompt="保持専用の進捗照会")
+            path.write_text(json.dumps({"setVersion": "test", "cases": [case]}), encoding="utf-8")
+            self.assertEqual([case], skill_eval.load_held_out_cases(path, "0.8.0")[0])
+            with self.assertRaises(ValueError):
+                skill_eval.load_held_out_cases(path, "0.7.10")
+            boundary = skill_eval.load_json(skill_eval.CASES / "regressions/sdd-boundaries.json")[0]
+            for bad in (
+                _sample_held_out_case(),
+                dict(case, capability="sdd-plan"),
+                dict(case, prompt=boundary["prompt"], context=boundary["context"]),
+            ):
+                path.write_text(json.dumps({"setVersion": "test", "cases": [bad]}), encoding="utf-8")
+                with self.subTest(bad=bad), self.assertRaises(ValueError):
+                    skill_eval.load_held_out_cases(path, "0.8.0")
+
+    def test_seven_errors_do_not_reveal_private_input(self) -> None:
+        with synthetic_held_out_workspace() as (public, private):
+            path = private / "held.json"
+            for raw in (
+                '{"setVersion":"test","cases":[{"prompt":"secret"}]}',
+                '{"setVersion":"test","cases":[],"secret":1,"secret":2}',
+            ):
+                path.write_text(raw, encoding="utf-8")
+                with self.assertRaises(ValueError) as caught:
+                    skill_eval.load_held_out_cases(path, "0.8.0")
+                self.assertNotIn("secret", str(caught.exception))
+            events = public / "contracts/0.8.0/required-events.json"
+            events.write_text('{"SE-001": [],' + events.read_text(encoding="utf-8")[1:], encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "キーが重複"):
+                skill_eval.audit("0.8.0")
 
     def test_current_contract_0710_binds_catalog_and_required_events(self) -> None:
         base_catalog = skill_eval.load_event_catalog("0.7.2")
