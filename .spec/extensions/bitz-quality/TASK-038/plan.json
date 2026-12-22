@@ -65,10 +65,10 @@
       "status": "passed",
       "exitCode": 0,
       "source": ".spec/extensions/bitz-quality/TASK-038/context-TASK-038.json",
-      "sha256": "f65bc07dac23723180844212bc52ab4c01549f4653ca8ec07d88a0fe4e8289a6",
+      "sha256": "324e5893bf7a89208eb974f55858aa386956c0ae08222c193644c026077436e6",
       "subjectCommit": "69e80d596892fe9f6daad7b0982ae1c9176afb11",
       "role": "current_gate",
-      "roleReason": "実装の前の clean な作業ツリーで interpret の context を採った一次結果。resolution.complete は true、診断なし",
+      "roleReason": "実装の前のコミットの clean な作業ツリーで interpret の context を採った一次結果。resolution.complete は true、診断なし。はじめの記録は作業ツリーに未追跡のファイルがある状態で採っていたので、独立の検分の指摘を受けて、同じコミットの clean な worktree で採り直した。contextDigest は同じ",
       "argv": [
         "bitz",
         "context",
@@ -94,7 +94,7 @@
         "contextDigest": "sha256:eef5b0bbcaafeb19cb505b8e2ecf51798435ea439b12956e54a4a555050c959a",
         "revision": {
           "commit": "69e80d596892fe9f6daad7b0982ae1c9176afb11",
-          "dirty": true
+          "dirty": false
         },
         "resolution": {
           "complete": true,
@@ -258,7 +258,7 @@
           },
           "adjacent": []
         },
-        "durationMs": 344,
+        "durationMs": 574,
         "diagnostics": []
       },
       "stderr": ""
