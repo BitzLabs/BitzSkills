@@ -40,6 +40,17 @@ phases:
       - quality: {scope: phase}
       - manual: TASK-048 完了後の独立コミットで bitz-sdd doc build を実行し、docs/glossary.md・docs/specs/TECH-001.md・docs/book/glossary-conventions.md の生成と --check 通過、および共存対象の手書き資産 6 項目が管理マニフェストに含まれず非破壊であることを確かめた
       - manual: PR の CI ログで自己適用 3 検査（check / lint / doc build --check）と適合 fixture 監査が成功し、GLOSSARY-FORBID-TERM 警告の棚卸し結果を確認したことを確かめた
+    passed:
+      commit: "a6fe326e0c9b6ece1a45c4bb370eaec9063c26f7"
+      at: "2026-12-23"
+      by: "HIDE"
+      manual:
+        - condition: "TASK-048 完了後の独立コミットで bitz-sdd doc build を実行し、docs/glossary.md・docs/specs/TECH-001.md・docs/book/glossary-conventions.md の生成と --check 通過、および共存対象の手書き資産 6 項目が管理マニフェストに含まれず非破壊であることを確かめた"
+          result: "独立コミット（ffe15b421）で bitz-sdd doc build を実行し、docs/glossary.md・docs/specs/TECH-001.md・docs/book/glossary-conventions.md の生成、book/unclassified.md の削除、--check 通過（93 files unchanged）、および共存手書き資産 6 項目の非破壊・管理マニフェスト非収録を確認済み。PLAN-013 done 後も最終独立コミットで再実行して --check 通過を確認する"
+        - condition: "PR の CI ログで自己適用 3 検査（check / lint / doc build --check）と適合 fixture 監査が成功し、GLOSSARY-FORBID-TERM 警告の棚卸し結果を確認したことを確かめた"
+          result: "PR #556 の CI（Run 51175222817）で自己適用 3 検査と適合 fixture 監査を含む全 17 ジョブの成功、および既知許容 4 ファイル計 19 件の GLOSSARY-FORBID-TERM 警告棚卸し（想定外誤爆 0 件）を確認済み。origin/main（a8d0b94de）取り込み後の最終 push でも全必須チェック通過を確認してからマージする"
+      notes:
+        - "検査の変更（.github/workflows/ci.yml、.spec/bitz.yaml、.spec/extensions/bitz-doc.yaml、ほか 12 件）: TASK-048 による検査系変更は .spec/extensions/bitz-doc.yaml・REQ-018.md（tests 登録）・tests/tools/test_self_glossary_spec.py（新規追加）のみで既存試験の弱体化はない。他パスは origin/main（PR #555 PLAN-012）取り込みによる正当な追加であり、tests/tools/test_*.py 全 243 件通過を確認済み"
 ---
 
 # PLAN-013 リポジトリ自身の用語集を .spec/glossary/*.yaml と TECH-001 へ完全移行する（提案43 第4段・第2計画）
