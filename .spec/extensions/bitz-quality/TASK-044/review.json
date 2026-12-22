@@ -3,7 +3,7 @@
   "kind": "quality-review",
   "advisory": true,
   "decision": "ready",
-  "subjectCommit": "bb5eaff2ff0a30c1236154ed505aea0eb10cff6a",
+  "subjectCommit": "05071e25039f10a22882d830dc3dbec920b55287",
   "riskBand": "Q2",
   "riskAssessment": {
     "minimumBand": "Q2",
@@ -21,7 +21,8 @@
       "検分者が、.agents の28ファイルを固定したコミットの正本とオブジェクト ID で照合し、欠けも余分もないことを確かめた。",
       "検分者が、提案44、48、31 の件数、コミットの ID、残件を、PLAN-010、品質の記録、ADR-108、git の履歴と照合した。",
       "製品のソースコードを変えていないので、依存の向きと分岐の証拠は必須のIDに入れない。変更の一覧で確かめた。",
-      "2回目と3回目の検分は、同じ検分者が続けて行った。作業者の非公開の履歴は引き継いでいない。"
+      "2回目から4回目の検分は、同じ検分者が続けて行った。作業者の非公開の履歴は引き継いでいない。",
+      "検分者が見たのは 4302f8a89 までである。その後の文言の修正（AGENTS.md の1文と提案44 の残件11）は、検分者の判断により司令塔が照合した。"
     ]
   },
   "requiredEvidenceIds": [
@@ -35,25 +36,25 @@
       "evidenceId": "requirements",
       "source": ".spec/requirements/REQ-006.md",
       "sha256": "5c7ff367f0a6e854b99a1c3e7edcf0567a926fbaa221008be85312fa95c39bd4",
-      "subjectCommit": "bb5eaff2ff0a30c1236154ed505aea0eb10cff6a"
+      "subjectCommit": "05071e25039f10a22882d830dc3dbec920b55287"
     },
     {
       "evidenceId": "regression",
-      "source": ".spec/extensions/bitz-sdd/TASK-044/observations/verify-6a5454be88322933f94579edf0a25e5b788b580f.json",
-      "sha256": "8ac1b3ce1167f333fce47abe3e6a655a3fbb625dff588d8e5376dc845a1680bf",
-      "subjectCommit": "bb5eaff2ff0a30c1236154ed505aea0eb10cff6a"
+      "source": ".spec/extensions/bitz-sdd/TASK-044/observations/verify-05071e25039f10a22882d830dc3dbec920b55287.json",
+      "sha256": "aa661271e30d3068b855cc38bf9392ce8db67c1bd1ce6818c08f9c3e55c552b8",
+      "subjectCommit": "05071e25039f10a22882d830dc3dbec920b55287"
     },
     {
       "evidenceId": "diff-review",
       "source": ".spec/extensions/bitz-quality/TASK-044/diff-review.md",
-      "sha256": "c32a9d577730952eb862c98776eb80c36d4ca7b0c83f9e4a07424dbbd92795c0",
-      "subjectCommit": "bb5eaff2ff0a30c1236154ed505aea0eb10cff6a"
+      "sha256": "6493c66e4c347185c0987df6d10fbe8fa20f337bfc7d2f129406469bc9f9d127",
+      "subjectCommit": "05071e25039f10a22882d830dc3dbec920b55287"
     },
     {
       "evidenceId": "quality-plan",
       "source": ".spec/extensions/bitz-quality/TASK-044/plan.json",
       "sha256": "cfe8330793672d3fa15ad79e5bf9434ca44f2d470c1140968f2b08e1160b5058",
-      "subjectCommit": "bb5eaff2ff0a30c1236154ed505aea0eb10cff6a"
+      "subjectCommit": "05071e25039f10a22882d830dc3dbec920b55287"
     }
   ],
   "missingEvidenceIds": [],
@@ -63,16 +64,16 @@
       "status": "passed",
       "exitCode": 0,
       "source": "stdout",
-      "sha256": "b9162afdf097a62ac6e5dc997335b5f2e93666b37331a6427700c8c75d23dd9f",
-      "subjectCommit": "bb5eaff2ff0a30c1236154ed505aea0eb10cff6a",
+      "sha256": "1c95aa5afbff8ad01d798b275069d1ff8c130e1c4386487218d1e80582113d9c",
+      "subjectCommit": "05071e25039f10a22882d830dc3dbec920b55287",
       "role": "current_gate",
-      "roleReason": "独立検分と同じコミットで、司令塔が再実行した結果",
+      "roleReason": "最後の修正の後に、司令塔が再実行した結果",
       "argv": [
         "bitz",
         "context",
         "TASK-044",
         "--purpose",
-        "implement",
+        "verify",
         "--format",
         "json"
       ],
@@ -81,7 +82,7 @@
         "schemaVersion": "1.0",
         "operation": "context",
         "status": "passed",
-        "purpose": "implement",
+        "purpose": "verify",
         "workspace": {
           "id": "root",
           "path": "."
@@ -89,14 +90,14 @@
         "roots": [
           "TASK-044"
         ],
-        "contextDigest": "sha256:52769fffc297bae666d63f3c48cf565d20ba2514b5b0fb9fa366c98c9a80c1ec",
+        "contextDigest": "sha256:c764e64d06d153dc9b6d3f172d140c2932004de4f3928ee0b83708a22e89463a",
         "revision": {
-          "commit": "bb5eaff2ff0a30c1236154ed505aea0eb10cff6a",
+          "commit": "05071e25039f10a22882d830dc3dbec920b55287",
           "dirty": false
         },
         "resolution": {
           "complete": true,
-          "documentCount": 5,
+          "documentCount": 2,
           "unresolvedStrongRelations": 0
         },
         "projection": {
@@ -107,7 +108,7 @@
           {
             "id": "TASK-044",
             "kind": "task",
-            "status": "open",
+            "status": "done",
             "role": "root",
             "path": ".spec/tasks/TASK-044.md",
             "projection": "full",
@@ -118,7 +119,7 @@
             "frontmatter": {
               "id": "TASK-044",
               "title": "固定したスキルの複製を更新し、Step 3 の結果を書く",
-              "status": "open",
+              "status": "done",
               "relations": {
                 "addresses": [
                   "REQ-006:AC-01",
@@ -179,143 +180,6 @@
               ]
             },
             "bodyText": "# REQ-006 スキルの固定した複製をこのリポジトリに置き、3つのCLIから指す\n\n## Intent\n\nClaude Code、Codex、Antigravity が、このリポジトリの作業で同じ版のスキルを読むようにする。\n読むスキルを、改修中の正本（`plugins/*/skills/`）でなく、記録したコミットの内容に固定し、複製が正本からずれたことに検査で気付けるようにする。\n実行体の導入の案内が、固定したスキルと違う版を指さないようにする。\n配置と版の決定は PLAN-003 の「決めたこと」による（2026-12-20の利用者の決定）。スキルを使う作業の範囲と AGENTS.md との優先順位は、文書の検分で確かめ、本REQの句にしない。\n\n## Acceptance Criteria\n\n- [REQ-006:AC-01] [ACTOR:Repository] [ALWAYS] [MUST] [CONSTRAINT] `.agents/skills/`に、固定の記録に挙げた7つのスキルを、記録したコミットの`plugins/*/skills/`と同じファイルの集まりと同じバイト列で置く。\n- [REQ-006:AC-02] [ACTOR:Repository] [ALWAYS] [MUST] [CONSTRAINT] `.claude/skills`と`.codex/skills`を、`.agents/skills`を指す相対パスのシンボリックリンクとする。\n- [REQ-006:AC-03] [ACTOR:Repository] [ALWAYS] [MUST] [CONSTRAINT] 固定の記録`.agents/skills-pin.json`に、40桁のコミットID、7つのスキルの名前と正本のパス、Coreの版を持たせる。\n- [REQ-006:AC-04] [ACTOR:Repository] [WHEN] `AGENTS.md`に実行体の導入のコマンドを書く場合 [MUST] [THEN] `bitz-sdd`のコマンドは固定の記録のコミットを、Coreのコマンドは固定の記録のCoreの版を指す。\n\n## Verification\n\n`tests/skills/test_repo_skills.py`の単体試験で確かめる。試験はTASK-011で作り、AC-01〜04のすべてを、`.spec/bitz.yaml`のコマンド`skills`で`tests`へ登録する。正本との比較には、記録したコミットの内容を`git`で読む。\n",
-            "untrustedText": true
-          },
-          {
-            "id": "TASK-042",
-            "kind": "task",
-            "status": "done",
-            "role": "work",
-            "path": ".spec/tasks/TASK-042.md",
-            "projection": "full",
-            "reachedBy": [
-              "requires:TASK-044"
-            ],
-            "statementRefs": [],
-            "frontmatter": {
-              "id": "TASK-042",
-              "title": "試験の層と構造の規範の正本を作り、4つのスキルから使う",
-              "status": "done",
-              "relations": {
-                "addresses": [
-                  "REQ-014:AC-01",
-                  "REQ-014:AC-02",
-                  "REQ-014:AC-03",
-                  "REQ-014:AC-04",
-                  "REQ-014:AC-05",
-                  "REQ-014:AC-06",
-                  "REQ-014:AC-07",
-                  "REQ-014:AC-08",
-                  "REQ-014:AC-09",
-                  "REQ-014:AC-10",
-                  "REQ-014:AC-11",
-                  "REQ-014:AC-12",
-                  "REQ-014:AC-13",
-                  "REQ-014:AC-14",
-                  "REQ-014:AC-15",
-                  "REQ-014:AC-16",
-                  "REQ-014:AC-17"
-                ]
-              },
-              "changes": [
-                ".spec/bitz.yaml",
-                ".spec/extensions/bitz-quality/TASK-042/",
-                ".spec/extensions/bitz-sdd/TASK-042/",
-                ".spec/requirements/REQ-014.md",
-                "plugins/bitz-quality/README.md",
-                "plugins/bitz-quality/plugin.json",
-                "plugins/bitz-quality/skills/",
-                "plugins/bitz-sdd/skills/sdd-implement/",
-                "plugins/bitz-sdd/skills/sdd-plan/",
-                "tests/skills/test_structure_rules.py"
-              ]
-            },
-            "bodyText": "# TASK-042 試験の層と構造の規範の正本を作り、4つのスキルから使う\n\n## Objective\n\nADR-108 の基準を`quality-plan` の参照資料`structure-and-tests.md` に書き、`quality-plan`、`quality-review`、`sdd-plan`、`sdd-implement` の手順につなぐ。\nCore、`bitz-sdd` の CLI、品質の記録のスキーマ、4つのスキルの`description`、`.agents/` の固定した複製は変えない。\n\n## Completion Criteria\n\n- REQ-014 の17件の規範文に、対応する文がスキルか正本にあり、試験を`tests` に登録してある\n- 目安の値を`sdd-*` に書き加えた写しと、リンクを壊した写しで、試験が失敗する\n- `.spec/bitz.yaml` のコマンド`skills` で`jsonschema` を使う試験が動き、既存の`skills` の試験も通る\n- スキルの単体試験と評価契約の監査が通り、4つのスキルの`description` が変わっていない\n- 品質の計画と、作業者と別の担当による独立品質レビューが記録してある\n",
-            "untrustedText": true
-          },
-          {
-            "id": "TASK-043",
-            "kind": "task",
-            "status": "done",
-            "role": "work",
-            "path": ".spec/tasks/TASK-043.md",
-            "projection": "full",
-            "reachedBy": [
-              "requires:TASK-044"
-            ],
-            "statementRefs": [],
-            "frontmatter": {
-              "id": "TASK-043",
-              "title": "用語集と設計書を、試験の層と構造の規範に合わせる",
-              "status": "done",
-              "changes": [
-                "docs/02.設計書/02_品質属性と安全境界.md",
-                "docs/用語集.md"
-              ]
-            },
-            "bodyText": "# TASK-043 用語集と設計書を、試験の層と構造の規範に合わせる\n\n## Objective\n\nADR-108 で使う語を用語集に加え、設計書から ADR-108 を参照する。Core の動作と既存の語の意味は変えない。\n\n## Completion Criteria\n\n- 用語集に、純粋核、外殻、試験の層、分岐カバレッジがあり、仕様のカバレッジ（`coverage`）との違いが分かる\n- 「品質属性と安全境界」の品質モデルから ADR-108 をたどれる\n",
-            "untrustedText": true
-          },
-          {
-            "id": "REQ-014",
-            "kind": "requirement",
-            "status": "approved",
-            "role": "requirement",
-            "path": ".spec/requirements/REQ-014.md",
-            "projection": "full",
-            "reachedBy": [
-              "addresses:TASK-042"
-            ],
-            "statementRefs": [
-              "REQ-014:AC-01",
-              "REQ-014:AC-02",
-              "REQ-014:AC-03",
-              "REQ-014:AC-04",
-              "REQ-014:AC-05",
-              "REQ-014:AC-06",
-              "REQ-014:AC-07",
-              "REQ-014:AC-08",
-              "REQ-014:AC-09",
-              "REQ-014:AC-10",
-              "REQ-014:AC-11",
-              "REQ-014:AC-12",
-              "REQ-014:AC-13",
-              "REQ-014:AC-14",
-              "REQ-014:AC-15",
-              "REQ-014:AC-16",
-              "REQ-014:AC-17"
-            ],
-            "frontmatter": {
-              "id": "REQ-014",
-              "title": "SDD と品質管理のスキルが、試験の層と構造の同じ基準で計画、実装、検分をする",
-              "status": "approved",
-              "tests": [
-                {
-                  "path": "tests/skills/test_structure_rules.py",
-                  "covers": [
-                    "REQ-014:AC-01",
-                    "REQ-014:AC-02",
-                    "REQ-014:AC-03",
-                    "REQ-014:AC-04",
-                    "REQ-014:AC-05",
-                    "REQ-014:AC-06",
-                    "REQ-014:AC-07",
-                    "REQ-014:AC-08",
-                    "REQ-014:AC-09",
-                    "REQ-014:AC-10",
-                    "REQ-014:AC-11",
-                    "REQ-014:AC-12",
-                    "REQ-014:AC-13",
-                    "REQ-014:AC-14",
-                    "REQ-014:AC-15",
-                    "REQ-014:AC-16",
-                    "REQ-014:AC-17"
-                  ],
-                  "command": "skills"
-                }
-              ]
-            },
-            "bodyText": "# REQ-014 SDD と品質管理のスキルが、試験の層と構造の同じ基準で計画、実装、検分をする\n\n## Intent\n\nエージェントに実装を任せると、I/O と判定が1つの関数に混ざり、小さな分岐まで重い結合試験で確かめる形になりやすい。\n計画、実装、検分の各スキルが同じ基準を使い、この偏りを実装の前と独立の検分で見つけられるようにする。\n決定は ADR-108 による。入口の7スキル、Core の操作、品質の記録のスキーマは変えない。言語別の雛形と、新しく始めるプロジェクトに層の配置、共通のコマンド名、`unit`の遮断、検査の道具を備えさせることは、提案44 の Step 4 で扱い、対象外とする。\n\n語の意味は次のとおりとする。\n\n- 正本: `plugins/bitz-quality/skills/quality-plan/references/structure-and-tests.md`\n- 純粋核: ファイル、環境、時刻、乱数、通信、プロセス、画面を直接扱わず、値を受け取って値を返す部分。外殻は、それらを扱う部分\n- 純粋核の範囲: プロジェクトの設定に一覧があればそれ、なければ構造メモの境界で決める\n- 既存のプロジェクト: この基準を使い始める前からコードがあるもの。代わりの確認を認めるのは、これに限る\n- 代わりの確認: 層のコマンドか検査の道具がない場合に、ADR-108 の Decision 6 で認めるもの\n- 通常の`verify`: `--dry-run`も`--command`も付けないもの\n- 層: `unit`、`integration`、`e2e`、`arch`、`conformance`\n- コードを変える変更: コードの動作か構造を変えるもの。注釈や整形だけの変更は含まない\n- 引渡し: 次の工程へ渡す記録（`handoff`）。会話で渡す場合はその返答\n- 構造メモ: 変えるモジュールの責務、純粋核と外殻の境界、規範文ごとの試験の層の3点\n\n## Acceptance Criteria\n\n- [REQ-014:AC-01] [ACTOR:QualityPlan] [ALWAYS] [MUST] [CONSTRAINT] ADR-108 の Decision 1 に挙げた基準を、正本の1ファイルに持つ。\n- [REQ-014:AC-02] [ACTOR:SddSkills] [ALWAYS] [MUST] [CONSTRAINT] `sdd-plan`と`sdd-implement`は、正本の目安の値とリスク帯ごとの層の表を持たず、正本をスキルとファイルの名前で示す。\n- [REQ-014:AC-03] [ACTOR:SddPlan] [WHEN] コードを変えるTASKの案を作る場合 [MUST] [THEN] 構造メモをTASKの本文の案に書く。\n- [REQ-014:AC-04] [ACTOR:SddImplement] [WHEN] コードを変える書込みの前に、構造メモの項目が起点の文書に欠けている場合 [MUST] [THEN] 欠けた項目を作業計画に書いてから書込みへ進む。\n- [REQ-014:AC-05] [ACTOR:SddImplement] [WHEN] コードと試験を書く場合 [MUST] [THEN] 構造メモの境界と層に従って配置する。\n- [REQ-014:AC-06] [ACTOR:SddImplement] [WHEN] 自動の試験で再現できる不具合を直し、それを検出する試験がまだない場合 [MUST] [THEN] 再現できる最も下の層に回帰試験を加える。\n- [REQ-014:AC-07] [ACTOR:SddImplement] [WHEN] Q2以上のコードを変える変更を引き渡す場合 [MUST] [THEN] 依存の向きと循環の確認の結果、純粋核の変更した行の分岐の計測、通っていない分岐の説明のそれぞれ（道具がなければ代わりの確認）を、取得済みか不足の証拠として引渡しに残す。\n- [REQ-014:AC-08] [ACTOR:QualityPlan] [WHEN] コードを変える変更の証拠を計画する場合 [MUST] [THEN] 層と構造の証拠を、正本のリスク帯ごとの表に従って、必須、推奨、適用外に理由を付けて分ける。\n- [REQ-014:AC-09] [ACTOR:QualityReview] [WHEN] コードを変える変更を検分する場合 [MUST] [THEN] 凝集度と結合度の劣化の兆候、層の逸脱、依存の向きと循環を正本に照らして確かめ、問題を所見として示す。\n- [REQ-014:AC-10] [ACTOR:QualityReview] [IF_ERROR] Q2以上で、変更が加えた依存の向きの違反か循環が残る場合 [MUST] [THEN] 重大度が`major`以上の所見とする。\n- [REQ-014:AC-11] [ACTOR:QualityReview] [IF_ERROR] Q2以上で、正本が必須とする層の試験、依存の向きと循環の確認、分岐の計測、通っていない分岐の説明のいずれかが、代わりの確認を含めて欠けている場合 [MUST] [THEN] 欠けたものを必須の証拠の不足として記録する。\n- [REQ-014:AC-12] [ACTOR:QualitySkills] [IF_ERROR] 既存のプロジェクトで、層のコマンド、依存の検査、分岐の計測の道具のいずれかがない場合 [MUST] [THEN] 道具がないことと、正本に定めた代わりの確認を記録する。\n- [REQ-014:AC-13] [ACTOR:Skills] [ALWAYS] [MUST] [CONSTRAINT] 代わりの確認と、異常で終わった検査を、道具による検査の通過と扱わない。\n- [REQ-014:AC-14] [ACTOR:SddSkills] [IF_ERROR] 理由を問わず正本を読めない場合 [MUST] [THEN] 正本を読んでいないことを引渡しに残す。\n- [REQ-014:AC-15] [ACTOR:Skills] [ALWAYS] [MUST] [CONSTRAINT] 正本へのリンクは、`plugins/`の配置と、7つのスキルを1つのディレクトリに並べた配置の両方で解決する。\n- [REQ-014:AC-16] [ACTOR:Skills] [ALWAYS] [MUST] [CONSTRAINT] 試験の実行を、コードを読むことで代えない。\n- [REQ-014:AC-17] [ACTOR:QualityReview] [IF_ERROR] 通っていない分岐の説明が、意図した防御、ほかの層の試験、仕様の漏れ、不要なコードのどれに当たるかを示さないか、事実と合わない場合 [MUST] [THEN] その説明を必須の証拠の不足として記録する。\n\n正本を読めない場合も、Q2以上で品質の計画と独立レビューを用意できなければ実装を始めないという、`sdd-implement`の今の停止の条件は変えない。\n\n## Verification\n\nPLAN-010 の P2 で`tests/skills/test_structure_rules.py`を作り、`.spec/bitz.yaml`のコマンド`skills`で登録する。\nAC-01、AC-02、AC-15 は、ファイルの中身と、2つの配置でのリンクの解決を調べる。AC-02 は、目安の値を書き加えた写しで試験が失敗することも確かめる。\nAC-03〜AC-14、AC-16、AC-17 は、スキルの本文か正本にその手順と条件があることを調べる。モデルがそのとおり動くことは、この試験では示せない。独立の検分で文の意味を確かめ、実際の動きは提案44 の Step 4 で確かめる。\nAC-11 と AC-12 の記録が、今の品質の記録の形式で表せることを、`validate_quality.py`に合成の記録を渡して確かめる。証拠の ID は、計測、説明、代わりの確認で分ける。\n形式の検査は、書き漏れを検出しない。道具がないことの記載と、代わりの確認の中身は、独立の検分で確かめる。\n",
             "untrustedText": true
           }
         ],
@@ -423,7 +287,7 @@
           },
           "adjacent": []
         },
-        "durationMs": 254,
+        "durationMs": 635,
         "diagnostics": []
       },
       "stderr": ""
@@ -433,10 +297,10 @@
       "status": "passed",
       "exitCode": 0,
       "source": "stdout",
-      "sha256": "097bba5818d2ebcb1d7fa724c7fafb47d5c9c7309117d6598beb00aaf197f655",
-      "subjectCommit": "bb5eaff2ff0a30c1236154ed505aea0eb10cff6a",
+      "sha256": "1aa9a9c8e721206a14ad855e876564c6191d76a4f551a65af4c82a4bf92b60c6",
+      "subjectCommit": "05071e25039f10a22882d830dc3dbec920b55287",
       "role": "current_gate",
-      "roleReason": "独立検分と同じコミットで、司令塔が再実行した結果",
+      "roleReason": "最後の修正の後に、司令塔が再実行した結果",
       "argv": [
         "bitz",
         "check",
@@ -458,12 +322,12 @@
         },
         "revision": {
           "base": "39251f376dc9531c754b525368f47834c8283fd3",
-          "commit": "bb5eaff2ff0a30c1236154ed505aea0eb10cff6a",
+          "commit": "05071e25039f10a22882d830dc3dbec920b55287",
           "dirty": false
         },
         "checkedDocumentCount": 8,
         "checkedStatementCount": 21,
-        "durationMs": 885,
+        "durationMs": 1841,
         "diagnostics": []
       },
       "stderr": ""
@@ -473,10 +337,10 @@
       "status": "passed",
       "exitCode": 0,
       "source": "stdout",
-      "sha256": "cc87533cc4b161d1199d5c94e79d8b2bd292f244ff3f3a473b068d98031d70c2",
-      "subjectCommit": "bb5eaff2ff0a30c1236154ed505aea0eb10cff6a",
+      "sha256": "bf2be8e8324d445ba8bde4654bdb7dcd050e57a52c8b5575a845d8d1d0f9882f",
+      "subjectCommit": "05071e25039f10a22882d830dc3dbec920b55287",
       "role": "current_gate",
-      "roleReason": "独立検分と同じコミットで、司令塔が再実行した結果",
+      "roleReason": "bitz-sdd record verify が subjectCommit の作業ツリーで実行した結果",
       "argv": [
         "bitz",
         "verify",
@@ -498,7 +362,7 @@
           {
             "target": "TASK-044",
             "status": "passed",
-            "contextDigest": "sha256:a87eb0340e7d32d72920174f6bd9931f4dd37028cfceb133d5192e2d3b7ce6e9",
+            "contextDigest": "sha256:c764e64d06d153dc9b6d3f172d140c2932004de4f3928ee0b83708a22e89463a",
             "statements": [
               "REQ-006:AC-01",
               "REQ-006:AC-02",
@@ -512,7 +376,7 @@
           }
         ],
         "revision": {
-          "commit": "bb5eaff2ff0a30c1236154ed505aea0eb10cff6a",
+          "commit": "05071e25039f10a22882d830dc3dbec920b55287",
           "dirty": false
         },
         "commands": [
@@ -547,13 +411,13 @@
             "exitCode": 0,
             "timeoutSeconds": 300,
             "stdoutExcerpt": "",
-            "stderrExcerpt": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n.........\n----------------------------------------------------------------------\nRan 9 tests in 0.161s\n\nOK\n",
+            "stderrExcerpt": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n.........\n----------------------------------------------------------------------\nRan 9 tests in 0.135s\n\nOK\n",
             "stdoutTruncated": false,
             "stderrTruncated": false,
-            "durationMs": 317
+            "durationMs": 266
           }
         ],
-        "durationMs": 638,
+        "durationMs": 523,
         "diagnostics": []
       },
       "stderr": ""
