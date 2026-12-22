@@ -66,6 +66,7 @@ relations:
 - `Decision`の2番目の項目のうち「認定は必ず`full`の全対象を使う」は、[ADR-076](ADR-076_上限の値を設定で小さくできるようにし、実寸の上限の検証を手動にする.md)で部分改訂した（実寸の上限のfixtureと`scale`の検証を、Gate A、Gate B、CIの認定の対象から外し、手動の検証とする）。
 - `Decision`の5番目の項目の「4分割」と同時に動かすワーカーの数の初期値は、[ADR-088](ADR-088_適合試験のCIの分割の数を5に改める.md)で5に部分改訂した。
 - `Decision`の5番目の項目の「PRは5分割の1組を実行する」は、[ADR-107](ADR-107_spec配下のみを変更するPRでCIを軽量整合検査へ切り替える.md)で部分改訂した（`.spec/bitz.yaml`を除く`.spec/`配下の通常ファイルのみを変更するPRでは重い試験・監査を省略し、リポジトリ自身に対する`bitz check --full`と`bitz-sdd lint`の軽量整合検査を実行する）。
+- 上記の`Decision`の5番目の項目の例外範囲と通常経路の検査は、[ADR-109](ADR-109_軽量整合検査の対象にdoc-build生成物を含め鮮度検査を追加する.md)でさらに部分改訂した（軽量経路の対象に単一ワークスペースの`doc build`管理対象パス9種を含め、`spec-check`および通常経路`core-unit`の双方で`bitz-sdd doc build --check`を含む自己適用3検査を実行する）。
 
 ## Revision History
 
@@ -77,3 +78,4 @@ relations:
 | 2026-11-17 | Decision 2を部分改訂 | ADR-076 |
 | 2026-12-06 | Decision 5を部分改訂 | ADR-088 |
 | 2026-12-22 | Decision 5を部分改訂（`.spec/`配下のみを変更するPRの例外） | ADR-107 |
+| 2026-12-22 | Decision 5を部分改訂（`doc build`管理対象パス9種の例外拡張と自己適用3検査） | ADR-109 |
