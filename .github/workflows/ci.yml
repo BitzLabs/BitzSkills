@@ -1,6 +1,8 @@
 # AGENTS.md「検証コマンド」を GitHub Actions で実行する。
 # PR と main への push では fixture 監査・単体試験・適合試験を、main への push・週次・手動では
 # Gate Aと、独立した2組の分割結果によるGate B認定も実行する（ADR-056）。
+# ただし、`.spec/bitz.yaml` を除く `.spec/` 配下のみを変更する PR では、重い試験・監査を省略し、
+# リポジトリ自身に対する `bitz check --full` と `bitz-sdd lint` の軽量整合検査を実行する（ADR-107）。
 name: CI
 
 on:
@@ -22,8 +24,58 @@ env:
   PYTHONDONTWRITEBYTECODE: "1"
 
 jobs:
+  changes:
+    name: 変更範囲の判定
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      spec_only: ${{ steps.changes.outputs.spec_only }}
+      run_full: ${{ steps.changes.outputs.run_full }}
+      # `base_sha` と `changed_count` は診断および後続の拡張用に公開する。
+      # `spec-check` は自身のチェックアウトから `HEAD^1` を直接解決する。
+      base_sha: ${{ steps.changes.outputs.base_sha }}
+      changed_count: ${{ steps.changes.outputs.changed_count }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
+      - id: changes
+        name: 変更範囲の判定
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: python3 tests/tools/ci_changes.py --event "$EVENT_NAME" --github-output "$GITHUB_OUTPUT" --github-summary "$GITHUB_STEP_SUMMARY"
+
+  spec-check:
+    name: 仕様文書の軽量整合検査
+    needs: [changes]
+    if: needs.changes.outputs.spec_only == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7  # v10.2.0
+        with:
+          version: "0.11.28"
+          python-version: "3.12"
+      - name: .spec の整合検査（bitz check / bitz-sdd lint）
+        run: |
+          set -euo pipefail
+          base_sha=$(git rev-parse --verify "HEAD^1^{commit}")
+          check_status=0
+          uv run --project plugins/bitz-core bitz check --full --base "$base_sha" --format json || check_status=$?
+          lint_status=0
+          BITZ_SDD_CORE="$PWD/plugins/bitz-core/.venv/bin/bitz" uv run --project plugins/bitz-sdd bitz-sdd lint --base "$base_sha" --format json || lint_status=$?
+          if [ "$check_status" -ne 0 ] || [ "$lint_status" -ne 0 ]; then
+            echo "::error::.spec の整合検査に失敗しました（bitz check=${check_status}, bitz-sdd lint=${lint_status}）"
+            exit 1
+          fi
+
   skill-eval-audit:
     name: スキル評価契約の監査
+    needs: [changes]
+    if: needs.changes.outputs.run_full == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -44,6 +96,8 @@ jobs:
 
   audit:
     name: 適合fixtureの監査
+    needs: [changes]
+    if: needs.changes.outputs.run_full == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -61,6 +115,8 @@ jobs:
 
   core-unit:
     name: Coreの単体試験と拡張機能の適合試験
+    needs: [changes]
+    if: needs.changes.outputs.run_full == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -96,6 +152,8 @@ jobs:
 
   fixture-unit:
     name: 適合・監査基盤の単体試験
+    needs: [changes]
+    if: needs.changes.outputs.run_full == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -109,20 +167,40 @@ jobs:
 
   unit:
     name: Coreの単体試験
-    needs: [core-unit, fixture-unit]
+    needs: [changes, spec-check, core-unit, fixture-unit]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - name: 全ジョブの成功を確認
+        env:
+          CHANGES_RESULT: ${{ needs.changes.result }}
+          SPEC_ONLY: ${{ needs.changes.outputs.spec_only }}
+          RUN_FULL: ${{ needs.changes.outputs.run_full }}
+          SPEC_CHECK_RESULT: ${{ needs.spec-check.result }}
+          CORE_UNIT_RESULT: ${{ needs.core-unit.result }}
+          FIXTURE_UNIT_RESULT: ${{ needs.fixture-unit.result }}
         run: |
-          test "${{ needs.core-unit.result }}" = success
-          test "${{ needs.fixture-unit.result }}" = success
+          set -euo pipefail
+          test "$CHANGES_RESULT" = success
+          if [ "$SPEC_ONLY" = true ]; then
+            test "$RUN_FULL" = false
+            test "$SPEC_CHECK_RESULT" = success
+            test "$CORE_UNIT_RESULT" = skipped
+            test "$FIXTURE_UNIT_RESULT" = skipped
+          else
+            test "$SPEC_ONLY" = false
+            test "$RUN_FULL" = true
+            test "$SPEC_CHECK_RESULT" = skipped
+            test "$CORE_UNIT_RESULT" = success
+            test "$FIXTURE_UNIT_RESULT" = success
+          fi
 
   sdd-unit:
     name: bitz-sddの単体試験とfixtureの監査
     # SDDの拡張のCLI（ADR-091）。PRとmainへのpushで実行する。
-    if: github.event_name == 'pull_request' || github.event_name == 'push'
+    needs: [changes]
+    if: needs.changes.outputs.run_full == 'true' && (github.event_name == 'pull_request' || github.event_name == 'push')
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -149,7 +227,8 @@ jobs:
 
   sdd-acceptance:
     name: bitz-sddの受入れ試験（通常）
-    if: github.event_name == 'pull_request' || github.event_name == 'push'
+    needs: [changes]
+    if: needs.changes.outputs.run_full == 'true' && (github.event_name == 'pull_request' || github.event_name == 'push')
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -163,7 +242,8 @@ jobs:
 
   sdd-acceptance-seed:
     name: bitz-sddの受入れ試験（PYTHONHASHSEED=12345）
-    if: github.event_name == 'pull_request' || github.event_name == 'push'
+    needs: [changes]
+    if: needs.changes.outputs.run_full == 'true' && (github.event_name == 'pull_request' || github.event_name == 'push')
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -177,8 +257,8 @@ jobs:
 
   bitz-sdd:
     name: bitz-sddの単体試験と受入れのfixture
-    needs: [sdd-unit, sdd-acceptance, sdd-acceptance-seed]
-    if: always() && (github.event_name == 'pull_request' || github.event_name == 'push')
+    needs: [changes, sdd-unit, sdd-acceptance, sdd-acceptance-seed]
+    if: always() && needs.changes.result == 'success' && needs.changes.outputs.run_full == 'true' && (github.event_name == 'pull_request' || github.event_name == 'push')
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -190,6 +270,8 @@ jobs:
 
   plan:
     name: 適合試験の分割計画
+    needs: [changes]
+    if: needs.changes.outputs.run_full == 'true'
     runs-on: ubuntu-24.04
     outputs:
       step: ${{ steps.plan.outputs.step }}
@@ -259,8 +341,8 @@ jobs:
 
   conformance:
     name: Coreの適合試験
-    needs: [plan, conformance-shards]
-    if: always()
+    needs: [changes, plan, conformance-shards]
+    if: always() && needs.changes.result == 'success' && needs.changes.outputs.run_full == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     # 分割と集約は、版を固定したCI用のイメージで実行する（ADR-069）。digestは.github/workflows/ci-image.ymlの出力。
