@@ -1,8 +1,9 @@
-"""CI と `.spec/bitz.yaml` の配線の試験（REQ-007 の AC-12、AC-14 と、REQ-013 の AC-01〜07）。
+"""CI と `.spec/bitz.yaml` の配線の試験（REQ-007 の AC-12、AC-14、REQ-013 の AC-01〜07、ADR-107）。
 
-`.github/workflows/ci.yml` と `.spec/bitz.yaml` を読み、UnitRunner の手順とコマンドを確かめる。
-CI の UnitRunner の手順は、`run` のシェルを取り出し、UnitRunner を合成の試験ファイルに当てて実際に実行し、
-報告なしに終了コード0で終わる場合（`os._exit(0)`）も失敗させることを確かめる。
+`.github/workflows/ci.yml` と `.spec/bitz.yaml` を読み、UnitRunner の手順とコマンド、
+および `.spec/` 配下のみの PR で軽量整合検査へ切り替える配線を確かめる。
+CI の UnitRunner の手順、`unit` の集約手順、`spec-check` の検査手順は、
+`run` のシェルを取り出して実際に `bash -e` で実行し、期待する終了コードと動作を確かめる。
 Gate C の認定の手順（REQ-007 の AC-13）は `tests/bitz-core/test_gate_c.py` で確かめる。
 
 CI の検査の手順（REQ-013。ArchCheck、分岐カバレッジのデータの採取、BranchCoverageCheck）は、`run` のシェルを取り出し、
@@ -10,7 +11,7 @@ CI の検査の手順（REQ-013。ArchCheck、分岐カバレッジのデータ�
 受けたコマンドを記録し、`--project` をこのリポジトリの絶対パスに直して本物の `uv` を起動するシェルに置き換える。
 ruff と coverage は手順の中の `uv run --with` が用意するので、この試験を実行する環境には要らない。
 
-子のプロセス（bash と UnitRunner）を起動するので、この試験は unit の層（`tests/unit/`）に置かない。
+子のプロセス（bash、Git、UnitRunner）を起動するので、この試験は unit の層（`tests/unit/`）に置かない。
 YAML の読み込みに Core の依存の ruamel.yaml を使うので、`--project plugins/bitz-core` で実行する。
 `uv run --project plugins/bitz-core python tests/bitz-core/run_test_files.py tests/tools/test_repo_wiring.py`
 """
@@ -156,12 +157,18 @@ class CiWorkflowTests(unittest.TestCase):
                         self.assertIs(other, step, f"`{other_job}`に {directory} を実行する別の手順があります")
 
     def test_unit_runner_jobs_run_on_pull_requests(self):
-        """AC-12: unit の層を実行するジョブが、PR で実行されないような条件を持たない。"""
+        """AC-12 / ADR-107: unit の層を実行するジョブが、通常経路の PR で確実に実行される条件を持つ。"""
+        expected_conditions = {
+            "core-unit": "needs.changes.outputs.run_full == 'true'",
+            "sdd-unit": (
+                "needs.changes.outputs.run_full == 'true' && "
+                "(github.event_name == 'pull_request' || github.event_name == 'push')"
+            ),
+        }
         for directory, (job_name, _, _) in UNIT_LAYERS.items():
             with self.subTest(job=job_name):
-                condition = self.jobs[job_name].get("if")
-                if condition is not None:
-                    self.assertIn("pull_request", condition)
+                self.assertEqual(self.jobs[job_name].get("needs"), ["changes"])
+                self.assertEqual(self.jobs[job_name].get("if"), expected_conditions[job_name])
 
     def test_glob_reaches_every_unit_layer_test_file(self):
         """AC-12: シェルの `test_*.py` は再帰しないので、unit の層の試験ファイルがすべて置き場の直下にあることを確かめる。"""
@@ -183,15 +190,19 @@ class CiWorkflowTests(unittest.TestCase):
                 self.assertIn("OK*)", script)
 
     def test_parallel_jobs_feed_their_original_checks(self):
-        """分割した試験を独立に開始し、元のチェックで全ジョブを集約する。"""
-        for check, workers in {
-            "unit": ["core-unit", "fixture-unit"],
-            "bitz-sdd": ["sdd-unit", "sdd-acceptance", "sdd-acceptance-seed"],
-        }.items():
+        """分割した試験は `changes` のみに依存して独立に開始し、元のチェックで全ジョブを集約する。"""
+        expected = {
+            "unit": (["core-unit", "fixture-unit"], ["changes", "spec-check", "core-unit", "fixture-unit"]),
+            "bitz-sdd": (
+                ["sdd-unit", "sdd-acceptance", "sdd-acceptance-seed"],
+                ["changes", "sdd-unit", "sdd-acceptance", "sdd-acceptance-seed"],
+            ),
+        }
+        for check, (workers, aggregated) in expected.items():
             with self.subTest(check=check):
-                self.assertCountEqual(self.jobs[check]["needs"], workers)
+                self.assertCountEqual(self.jobs[check]["needs"], aggregated)
                 for worker in workers:
-                    self.assertNotIn("needs", self.jobs[worker])
+                    self.assertEqual(self.jobs[worker].get("needs"), ["changes"])
 
     def test_fixture_commands_run_once_in_separate_jobs(self):
         """基盤の単体試験と受入れの各条件を、それぞれのジョブで1回ずつ実行する。"""
@@ -255,6 +266,449 @@ class CiWorkflowTests(unittest.TestCase):
                         self.assertIn("警告:", completed.stderr, message)
                     if code == 0:
                         self.assertTrue(completed.stdout.rstrip("\n").splitlines()[-1].startswith("OK"), message)
+
+
+# ---------------------------------------------------------------- ADR-107（`.spec/` 配下のみの PR 軽量整合検査）
+
+
+def _step_by_name(job: dict, name: str) -> dict:
+    matches = [step for step in job.get("steps", []) if step.get("name") == name]
+    if len(matches) != 1:
+        raise AssertionError(f"ステップ `{name}` が 1 件ではありません: {len(matches)}")
+    return matches[0]
+
+
+def _checkout_step(job: dict) -> dict:
+    matches = [step for step in job.get("steps", []) if str(step.get("uses", "")).startswith("actions/checkout@")]
+    if len(matches) != 1:
+        raise AssertionError(f"`actions/checkout` ステップが 1 件ではありません: {len(matches)}")
+    return matches[0]
+
+
+class SpecOnlyFastPathWiringTests(unittest.TestCase):
+    """ADR-107: `.spec/` 配下のみを変更する PR 向け軽量整合検査経路の配線試験。"""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.workflow = load_yaml(CI_WORKFLOW)
+        cls.jobs = cls.workflow["jobs"]
+
+    def test_pull_request_trigger_has_no_path_filters(self):
+        """ワークフローレベルの `paths` / `paths-ignore` を使わない（必須チェック未報告を防ぐ）。"""
+        on_section = self.workflow["on"]
+        pr_config = on_section["pull_request"]
+        if isinstance(pr_config, dict):
+            self.assertNotIn("paths", pr_config)
+            self.assertNotIn("paths-ignore", pr_config)
+
+    def test_changes_job_wiring(self):
+        """`changes` ジョブが先頭で全履歴チェックアウトし、4 つの出力を `ci_changes.py` から生成する。"""
+        self.assertEqual(next(iter(self.jobs)), "changes")
+        job = self.jobs["changes"]
+        self.assertNotIn("needs", job)
+        self.assertEqual(
+            job["outputs"],
+            {
+                "spec_only": "${{ steps.changes.outputs.spec_only }}",
+                "run_full": "${{ steps.changes.outputs.run_full }}",
+                "base_sha": "${{ steps.changes.outputs.base_sha }}",
+                "changed_count": "${{ steps.changes.outputs.changed_count }}",
+            },
+        )
+        checkout = _checkout_step(job)
+        checkout_with = checkout.get("with", {})
+        self.assertEqual(checkout_with.get("fetch-depth"), 0)
+        self.assertNotIn("ref", checkout_with)
+
+        change_steps = [step for step in job["steps"] if step.get("id") == "changes"]
+        self.assertEqual(len(change_steps), 1)
+        step = change_steps[0]
+        self.assertEqual(step.get("env"), {"EVENT_NAME": "${{ github.event_name }}"})
+        self.assertEqual(
+            step["run"].strip(),
+            'python3 tests/tools/ci_changes.py --event "$EVENT_NAME" '
+            '--github-output "$GITHUB_OUTPUT" --github-summary "$GITHUB_STEP_SUMMARY"',
+        )
+
+    def test_spec_check_job_wiring(self):
+        """`spec-check` ジョブが `spec_only == 'true'` で実行され、全履歴チェックアウトと両検査を行う。"""
+        job = self.jobs["spec-check"]
+        self.assertEqual(job.get("name"), "仕様文書の軽量整合検査")
+        self.assertEqual(job.get("needs"), ["changes"])
+        self.assertEqual(job.get("if"), "needs.changes.outputs.spec_only == 'true'")
+        checkout = _checkout_step(job)
+        checkout_with = checkout.get("with", {})
+        self.assertEqual(checkout_with.get("fetch-depth"), 0)
+        self.assertNotIn("ref", checkout_with)
+
+        step = _step_by_name(job, ".spec の整合検査（bitz check / bitz-sdd lint）")
+        script = step["run"]
+        self.assertIn('base_sha=$(git rev-parse --verify "HEAD^1^{commit}")', script)
+        self.assertIn(
+            'uv run --project plugins/bitz-core bitz check --full --base "$base_sha" --format json',
+            script,
+        )
+        self.assertIn(
+            'BITZ_SDD_CORE="$PWD/plugins/bitz-core/.venv/bin/bitz" '
+            'uv run --project plugins/bitz-sdd bitz-sdd lint --base "$base_sha" --format json',
+            script,
+        )
+
+    def test_skippable_jobs_and_certify_wiring(self):
+        """スキップ対象ジョブは `changes` と `run_full == 'true'` に配線され、`certify` は独立を維持する。"""
+        run_full_only = "needs.changes.outputs.run_full == 'true'"
+        run_full_pr_or_push = (
+            "needs.changes.outputs.run_full == 'true' && "
+            "(github.event_name == 'pull_request' || github.event_name == 'push')"
+        )
+        for name in ("skill-eval-audit", "audit", "core-unit", "fixture-unit", "plan"):
+            with self.subTest(job=name):
+                self.assertEqual(self.jobs[name].get("needs"), ["changes"])
+                self.assertEqual(self.jobs[name].get("if"), run_full_only)
+
+        for name in ("sdd-unit", "sdd-acceptance", "sdd-acceptance-seed"):
+            with self.subTest(job=name):
+                self.assertEqual(self.jobs[name].get("needs"), ["changes"])
+                self.assertEqual(self.jobs[name].get("if"), run_full_pr_or_push)
+
+        self.assertCountEqual(
+            self.jobs["bitz-sdd"].get("needs"),
+            ["changes", "sdd-unit", "sdd-acceptance", "sdd-acceptance-seed"],
+        )
+        self.assertEqual(
+            self.jobs["bitz-sdd"].get("if"),
+            "always() && needs.changes.result == 'success' && " + run_full_pr_or_push,
+        )
+
+        self.assertEqual(self.jobs["conformance-shards"].get("needs"), "plan")
+        self.assertCountEqual(
+            self.jobs["conformance"].get("needs"),
+            ["changes", "plan", "conformance-shards"],
+        )
+        self.assertEqual(
+            self.jobs["conformance"].get("if"),
+            "always() && needs.changes.result == 'success' && " + run_full_only,
+        )
+
+        self.assertNotIn("needs", self.jobs["certify"])
+        self.assertEqual(self.jobs["certify"].get("if"), "github.event_name != 'pull_request'")
+
+    def test_unit_aggregation_job_wiring_and_shell_behavior(self):
+        """`unit` 集約ステップの配線とシェル実行を全経路・異常・矛盾ケースで検証する。"""
+        job = self.jobs["unit"]
+        self.assertEqual(job["name"], "Coreの単体試験")
+        self.assertEqual(job.get("if"), "always()")
+        self.assertCountEqual(job.get("needs"), ["changes", "spec-check", "core-unit", "fixture-unit"])
+
+        step = _step_by_name(job, "全ジョブの成功を確認")
+        self.assertEqual(
+            step.get("env"),
+            {
+                "CHANGES_RESULT": "${{ needs.changes.result }}",
+                "SPEC_ONLY": "${{ needs.changes.outputs.spec_only }}",
+                "RUN_FULL": "${{ needs.changes.outputs.run_full }}",
+                "SPEC_CHECK_RESULT": "${{ needs.spec-check.result }}",
+                "CORE_UNIT_RESULT": "${{ needs.core-unit.result }}",
+                "FIXTURE_UNIT_RESULT": "${{ needs.fixture-unit.result }}",
+            },
+        )
+        script = step["run"]
+
+        cases = [
+            (
+                "normal_success",
+                {
+                    "CHANGES_RESULT": "success",
+                    "SPEC_ONLY": "false",
+                    "RUN_FULL": "true",
+                    "SPEC_CHECK_RESULT": "skipped",
+                    "CORE_UNIT_RESULT": "success",
+                    "FIXTURE_UNIT_RESULT": "success",
+                },
+                0,
+            ),
+            (
+                "normal_core_unit_failure",
+                {
+                    "CHANGES_RESULT": "success",
+                    "SPEC_ONLY": "false",
+                    "RUN_FULL": "true",
+                    "SPEC_CHECK_RESULT": "skipped",
+                    "CORE_UNIT_RESULT": "failure",
+                    "FIXTURE_UNIT_RESULT": "success",
+                },
+                1,
+            ),
+            (
+                "normal_fixture_unit_failure",
+                {
+                    "CHANGES_RESULT": "success",
+                    "SPEC_ONLY": "false",
+                    "RUN_FULL": "true",
+                    "SPEC_CHECK_RESULT": "skipped",
+                    "CORE_UNIT_RESULT": "success",
+                    "FIXTURE_UNIT_RESULT": "failure",
+                },
+                1,
+            ),
+            (
+                "spec_only_success",
+                {
+                    "CHANGES_RESULT": "success",
+                    "SPEC_ONLY": "true",
+                    "RUN_FULL": "false",
+                    "SPEC_CHECK_RESULT": "success",
+                    "CORE_UNIT_RESULT": "skipped",
+                    "FIXTURE_UNIT_RESULT": "skipped",
+                },
+                0,
+            ),
+            (
+                "spec_only_spec_check_failure",
+                {
+                    "CHANGES_RESULT": "success",
+                    "SPEC_ONLY": "true",
+                    "RUN_FULL": "false",
+                    "SPEC_CHECK_RESULT": "failure",
+                    "CORE_UNIT_RESULT": "skipped",
+                    "FIXTURE_UNIT_RESULT": "skipped",
+                },
+                1,
+            ),
+            (
+                "spec_only_core_unit_not_skipped",
+                {
+                    "CHANGES_RESULT": "success",
+                    "SPEC_ONLY": "true",
+                    "RUN_FULL": "false",
+                    "SPEC_CHECK_RESULT": "success",
+                    "CORE_UNIT_RESULT": "success",
+                    "FIXTURE_UNIT_RESULT": "skipped",
+                },
+                1,
+            ),
+            (
+                "spec_only_fixture_unit_not_skipped",
+                {
+                    "CHANGES_RESULT": "success",
+                    "SPEC_ONLY": "true",
+                    "RUN_FULL": "false",
+                    "SPEC_CHECK_RESULT": "success",
+                    "CORE_UNIT_RESULT": "skipped",
+                    "FIXTURE_UNIT_RESULT": "failure",
+                },
+                1,
+            ),
+            (
+                "changes_failure",
+                {
+                    "CHANGES_RESULT": "failure",
+                    "SPEC_ONLY": "",
+                    "RUN_FULL": "",
+                    "SPEC_CHECK_RESULT": "skipped",
+                    "CORE_UNIT_RESULT": "skipped",
+                    "FIXTURE_UNIT_RESULT": "skipped",
+                },
+                1,
+            ),
+            (
+                "contradiction_both_true",
+                {
+                    "CHANGES_RESULT": "success",
+                    "SPEC_ONLY": "true",
+                    "RUN_FULL": "true",
+                    "SPEC_CHECK_RESULT": "success",
+                    "CORE_UNIT_RESULT": "skipped",
+                    "FIXTURE_UNIT_RESULT": "skipped",
+                },
+                1,
+            ),
+            (
+                "contradiction_both_false",
+                {
+                    "CHANGES_RESULT": "success",
+                    "SPEC_ONLY": "false",
+                    "RUN_FULL": "false",
+                    "SPEC_CHECK_RESULT": "skipped",
+                    "CORE_UNIT_RESULT": "success",
+                    "FIXTURE_UNIT_RESULT": "success",
+                },
+                1,
+            ),
+            (
+                "contradiction_empty_spec_only_with_run_full",
+                {
+                    "CHANGES_RESULT": "success",
+                    "SPEC_ONLY": "",
+                    "RUN_FULL": "true",
+                    "SPEC_CHECK_RESULT": "skipped",
+                    "CORE_UNIT_RESULT": "success",
+                    "FIXTURE_UNIT_RESULT": "success",
+                },
+                1,
+            ),
+            (
+                "normal_spec_check_not_skipped",
+                {
+                    "CHANGES_RESULT": "success",
+                    "SPEC_ONLY": "false",
+                    "RUN_FULL": "true",
+                    "SPEC_CHECK_RESULT": "failure",
+                    "CORE_UNIT_RESULT": "success",
+                    "FIXTURE_UNIT_RESULT": "success",
+                },
+                1,
+            ),
+        ]
+
+        with tempfile.TemporaryDirectory(prefix="bitz-unit-agg-") as temporary:
+            script_file = Path(temporary) / "unit_agg.sh"
+            script_file.write_text(script, encoding="utf-8")
+            for case_name, env_vars, expected_code in cases:
+                with self.subTest(case=case_name):
+                    env = dict(os.environ)
+                    env.update(env_vars)
+                    completed = subprocess.run(
+                        ["bash", "-e", str(script_file)],
+                        cwd=ROOT,
+                        env=env,
+                        capture_output=True,
+                        text=True,
+                        timeout=CHILD_TIMEOUT,
+                    )
+                    if expected_code == 0:
+                        self.assertEqual(completed.returncode, 0, completed.stderr)
+                    else:
+                        self.assertNotEqual(completed.returncode, 0, f"case={case_name} は失敗すべきです")
+
+    def test_spec_check_shell_runs_both_checks_and_passes_head_parent(self):
+        """`spec-check` のシェルが `HEAD^1` を基準版として渡し、片方失敗でも両方実行して失敗終了する。"""
+        step = _step_by_name(self.jobs["spec-check"], ".spec の整合検査（bitz check / bitz-sdd lint）")
+        script = step["run"]
+
+        check_cmd = 'uv run --project plugins/bitz-core bitz check --full --base "$base_sha" --format json'
+        lint_cmd = (
+            'BITZ_SDD_CORE="$PWD/plugins/bitz-core/.venv/bin/bitz" '
+            'uv run --project plugins/bitz-sdd bitz-sdd lint --base "$base_sha" --format json'
+        )
+        replaced = script.replace(check_cmd, '"$FAKE_CHECK" --base "$base_sha"')
+        replaced = replaced.replace(
+            lint_cmd,
+            'BITZ_SDD_CORE="$PWD/plugins/bitz-core/.venv/bin/bitz" "$FAKE_LINT" --base "$base_sha"',
+        )
+        self.assertNotEqual(replaced, script)
+        self.assertNotIn("uv run", replaced)
+
+        with tempfile.TemporaryDirectory(prefix="bitz-spec-check-") as temporary:
+            temp_path = Path(temporary)
+            repo = temp_path / "repo"
+            repo.mkdir()
+            global_config = temp_path / "global.gitconfig"
+            global_config.write_text("", encoding="utf-8")
+            git_env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
+            git_env.update(
+                {
+                    "GIT_CONFIG_GLOBAL": str(global_config),
+                    "GIT_CONFIG_NOSYSTEM": "1",
+                    "GIT_AUTHOR_NAME": "Test User",
+                    "GIT_AUTHOR_EMAIL": "test@example.com",
+                    "GIT_COMMITTER_NAME": "Test User",
+                    "GIT_COMMITTER_EMAIL": "test@example.com",
+                }
+            )
+
+            def git(*args: str) -> str:
+                res = subprocess.run(
+                    ["git", *args],
+                    cwd=repo,
+                    env=git_env,
+                    capture_output=True,
+                    text=True,
+                    check=True,
+                )
+                return res.stdout.strip()
+
+            git("init", "-b", "main")
+            (repo / ".spec").mkdir()
+            (repo / ".spec/tasks.md").write_text("base\n", encoding="utf-8")
+            git("add", ".spec/tasks.md")
+            git("commit", "-m", "base")
+            expected_base_sha = git("rev-parse", "HEAD")
+
+            git("checkout", "-b", "pr")
+            (repo / ".spec/tasks.md").write_text("pr\n", encoding="utf-8")
+            git("add", ".spec/tasks.md")
+            git("commit", "-m", "pr change")
+
+            git("checkout", "main")
+            git("merge", "--no-ff", "pr", "-m", "merge pr")
+
+            fake_check = temp_path / "fake_check.sh"
+            fake_check.write_text(
+                "#!/usr/bin/env bash\n"
+                'printf "check %s\\n" "$*" >> "$CALL_LOG"\n'
+                'exit "$FAKE_CHECK_EXIT"\n',
+                encoding="utf-8",
+            )
+            fake_check.chmod(0o755)
+
+            fake_lint = temp_path / "fake_lint.sh"
+            fake_lint.write_text(
+                "#!/usr/bin/env bash\n"
+                'printf "lint %s CORE=%s\\n" "$*" "$BITZ_SDD_CORE" >> "$CALL_LOG"\n'
+                'exit "$FAKE_LINT_EXIT"\n',
+                encoding="utf-8",
+            )
+            fake_lint.chmod(0o755)
+
+            script_file = temp_path / "spec_check.sh"
+            script_file.write_text(replaced, encoding="utf-8")
+
+            matrix = [
+                ("both_pass", 0, 0, 0),
+                ("check_fail_lint_pass", 1, 0, 1),
+                ("check_pass_lint_fail", 0, 1, 1),
+                ("both_fail", 2, 3, 1),
+            ]
+            for name, check_exit, lint_exit, expected_exit in matrix:
+                with self.subTest(case=name):
+                    call_log = temp_path / f"calls-{name}.log"
+                    env = dict(git_env)
+                    env.update(
+                        {
+                            "FAKE_CHECK": str(fake_check),
+                            "FAKE_LINT": str(fake_lint),
+                            "FAKE_CHECK_EXIT": str(check_exit),
+                            "FAKE_LINT_EXIT": str(lint_exit),
+                            "CALL_LOG": str(call_log),
+                        }
+                    )
+                    completed = subprocess.run(
+                        ["bash", "-e", str(script_file)],
+                        cwd=repo,
+                        env=env,
+                        capture_output=True,
+                        text=True,
+                        timeout=CHILD_TIMEOUT,
+                    )
+                    self.assertEqual(
+                        completed.returncode,
+                        expected_exit,
+                        f"stdout:\n{completed.stdout}\nstderr:\n{completed.stderr}",
+                    )
+                    lines = call_log.read_text(encoding="utf-8").splitlines()
+                    self.assertEqual(
+                        lines,
+                        [
+                            f"check --base {expected_base_sha}",
+                            f"lint --base {expected_base_sha} CORE={repo}/plugins/bitz-core/.venv/bin/bitz",
+                        ],
+                    )
+                    if expected_exit != 0:
+                        self.assertIn(
+                            f".spec の整合検査に失敗しました（bitz check={check_exit}, bitz-sdd lint={lint_exit}）",
+                            completed.stdout,
+                        )
 
 
 # ---------------------------------------------------------------- CI の検査の手順（REQ-013）
@@ -509,7 +963,9 @@ class CoreUnitCheckStepTests(unittest.TestCase):
         self.assertEqual(collect_steps(self.job), [self.step])
         # `if`、`continue-on-error`、`shell`、`working-directory` などを持たない
         self.assertEqual(set(self.step), {"name", "env", "run"})
-        for key in ("if", "continue-on-error", "defaults"):
+        # ジョブ `core-unit` は ADR-107 の通常経路条件（`run_full == 'true'`）のみを持ち、失敗無視・defaults を持たない
+        self.assertEqual(self.job.get("if"), "needs.changes.outputs.run_full == 'true'")
+        for key in ("continue-on-error", "defaults"):
             self.assertNotIn(key, self.job)
         self.assertNotIn("defaults", self.workflow)
 
@@ -538,16 +994,33 @@ class CoreUnitCheckStepTests(unittest.TestCase):
         self.assertEqual(checkouts[0].get("with"), {"fetch-depth": 0})
 
     def test_required_check_needs_core_unit_success(self):
-        """AC-04: 必須のチェック「Coreの単体試験」（ジョブ `unit`）が、ジョブ `core-unit` の成功を求める。"""
+        """AC-04 / ADR-107: 必須のチェック「Coreの単体試験」（ジョブ `unit`）が通常経路で `core-unit` の成功を求める。"""
         unit = self.workflow["jobs"]["unit"]
         self.assertEqual(unit["name"], "Coreの単体試験")
         self.assertIn("core-unit", unit["needs"])
         self.assertEqual(unit["if"], "always()")
         self.assertNotIn("continue-on-error", unit)
-        self.assertEqual([set(step) for step in unit["steps"]], [{"name", "run"}])
+        self.assertEqual([set(step) for step in unit["steps"]], [{"name", "env", "run"}])
         # 前に`exit 0`や`set +e`が入ると無条件に通るので、行の全体を比べる
-        self.assertEqual(unit["steps"][0]["run"].splitlines(),
-                         [f'test "${{{{ needs.{job}.result }}}}" = success' for job in ("core-unit", "fixture-unit")])
+        self.assertEqual(
+            unit["steps"][0]["run"].splitlines(),
+            [
+                "set -euo pipefail",
+                'test "$CHANGES_RESULT" = success',
+                'if [ "$SPEC_ONLY" = true ]; then',
+                '  test "$RUN_FULL" = false',
+                '  test "$SPEC_CHECK_RESULT" = success',
+                '  test "$CORE_UNIT_RESULT" = skipped',
+                '  test "$FIXTURE_UNIT_RESULT" = skipped',
+                "else",
+                '  test "$SPEC_ONLY" = false',
+                '  test "$RUN_FULL" = true',
+                '  test "$SPEC_CHECK_RESULT" = skipped',
+                '  test "$CORE_UNIT_RESULT" = success',
+                '  test "$FIXTURE_UNIT_RESULT" = success',
+                "fi",
+            ],
+        )
 
     def test_workflow_starts_on_the_four_events_without_filters(self):
         """AC-01、AC-02、AC-03: CI の起動の種類は4つで、PR を絞り込まず、push は `main` だけである。"""
