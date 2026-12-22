@@ -1,0 +1,99 @@
+{
+  "operation": "verify",
+  "status": "passed",
+  "exitCode": 0,
+  "source": "stdout",
+  "sha256": "35c2ac9fe4c7931fef9033cb9f1fcea7ceab6ebbeb96fdb3222169eb23ae3a46",
+  "subjectCommit": "906a0e4a3a0fc52fc3cfa98b7ed1f7319496990f",
+  "role": "current_gate",
+  "roleReason": "bitz-sdd record verify が subjectCommit の作業ツリーで実行した結果",
+  "argv": [
+    "bitz",
+    "verify",
+    "TASK-045",
+    "--format",
+    "json"
+  ],
+  "cwd": ".",
+  "rawResult": {
+    "schemaVersion": "1.0",
+    "operation": "verify",
+    "status": "passed",
+    "scope": "selected",
+    "workspace": {
+      "id": "root",
+      "path": "."
+    },
+    "targetResults": [
+      {
+        "target": "TASK-045",
+        "status": "passed",
+        "contextDigest": "sha256:ca90aeff7fc5c05af78efca9669bddfe9f6faae04444a1feb8e68557c77a02d5",
+        "statements": [
+          "REQ-015:AC-01",
+          "REQ-015:AC-02",
+          "REQ-015:AC-03",
+          "REQ-015:AC-04",
+          "REQ-015:AC-05",
+          "REQ-015:AC-06"
+        ],
+        "bindingRefs": [
+          "root::tools-arch"
+        ],
+        "diagnostics": []
+      }
+    ],
+    "revision": {
+      "commit": "906a0e4a3a0fc52fc3cfa98b7ed1f7319496990f",
+      "dirty": false
+    },
+    "commands": [
+      {
+        "bindingId": "root::tools-arch",
+        "workspaceId": "root",
+        "name": "tools-arch",
+        "status": "passed",
+        "termination": "exit",
+        "cwd": ".",
+        "argv": [
+          "uv",
+          "run",
+          "--project",
+          "plugins/bitz-core",
+          "--with",
+          "ruff==0.17.8",
+          "--with",
+          "coverage==7.18.0",
+          "python",
+          "tests/bitz-core/run_test_files.py",
+          "tests/tools/test_ci_changes.py",
+          "tests/tools/test_repo_wiring.py",
+          "tests/tools/test_self_doc_spec.py"
+        ],
+        "tests": [
+          "tests/tools/test_ci_changes.py",
+          "tests/tools/test_repo_wiring.py",
+          "tests/tools/test_self_doc_spec.py"
+        ],
+        "covers": [
+          "REQ-015:AC-01",
+          "REQ-015:AC-02",
+          "REQ-015:AC-03",
+          "REQ-015:AC-04",
+          "REQ-015:AC-05",
+          "REQ-015:AC-06"
+        ],
+        "exitCode": 0,
+        "timeoutSeconds": 300,
+        "stdoutExcerpt": "",
+        "stderrExcerpt": "....................................................................\n----------------------------------------------------------------------\nRan 68 tests in [REDACTED]9.802s\n\nOK\n",
+        "stdoutTruncated": false,
+        "stderrTruncated": false,
+        "durationMs": 19917
+      }
+    ],
+    "durationMs": 20131,
+    "diagnostics": []
+  },
+  "stderr": ""
+}
