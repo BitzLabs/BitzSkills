@@ -4,7 +4,7 @@ description: >-
   独立レビュー担当。Step の完了判定、Gate 判定、是正後の「解消済み」主張、
   仕様・設計の妥当性を、作業者と独立したコンテキストで検分する。
   自己レビューで判定を確定させず、判定の前に必ず使う。
-model: fable
+model: opus
 effort: high
 tools: Read, Grep, Glob, Bash
 ---
