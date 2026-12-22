@@ -215,9 +215,59 @@ def independent_review_errors(record):
     return errors
 
 
+def seven_schema_errors(checked_schemas):
+    """有効なスキーマ同士の取り違えを、版と入口を識別する必須項目で検出する。"""
+    selection = {"selectedEntry": (None, *SEVEN_ENTRIES), "selectedPath": {"type": "null"}}
+    constraints = {
+        "protocol": {
+            "schemaVersion": {"const": "1.0"},
+            "evaluationSetVersion": {"const": SEVEN_VERSION},
+            "eventCatalogVersion": {"const": "1.4.0"},
+            "architectures": {"const": {"seven-skill": {"entries": list(SEVEN_ENTRIES)}}},
+        },
+        "case": {
+            "schemaVersion": {"const": "2.0"},
+            "capability": SEVEN_ENTRIES,
+            "expected.sevenSkill": (None, *SEVEN_ENTRIES),
+        },
+        "decision": selection,
+        "run": {
+            "schemaVersion": {"const": "2.0"},
+            "evaluationSetVersion": {"const": SEVEN_VERSION},
+            "architecture": {"const": "seven-skill"},
+            **{f"observation.{key}": value for key, value in selection.items()},
+        },
+    }
+    errors = []
+    for name, fields in constraints.items():
+        for path, expected in fields.items():
+            rule = checked_schemas[name].schema
+            for key in path.split("."):
+                if not isinstance(rule, dict) or key not in rule.get("required", []):
+                    rule = None
+                    break
+                rule = rule.get("properties", {}).get(key)
+            if isinstance(expected, tuple):
+                # enum の順序は問わず、type 等で候補の一部が除外される場合も検出する。
+                valid = (
+                    isinstance(rule, dict)
+                    and len(rule.get("enum", [])) == len(expected)
+                    and all(value in rule["enum"] and Draft202012Validator(rule).is_valid(value) for value in expected)
+                )
+            else:
+                valid = rule == expected
+            if not valid:
+                errors.append(f"{name}.schema.json: {path}が7入口の契約と一致しません")
+    return errors
+
+
 def audit(version: str | None = DEFAULT_VERSION):
     errors = []
     checked_schemas = validators(version)
+    if version == SEVEN_VERSION:
+        errors.extend(seven_schema_errors(checked_schemas))
+        if errors:
+            return {"status": "Failed", "errors": errors}
     protocol = load_json(protocol_path(version))
     catalog = load_event_catalog(version)
     for error in checked_schemas["protocol"].iter_errors(protocol):
@@ -243,8 +293,6 @@ def audit(version: str | None = DEFAULT_VERSION):
         requirements = load_json(protocol_path(version).with_name("required-events.json"))
         if requirements != {case["caseId"]: case["expected"]["requiredEvents"] for case in cases}:
             errors.append("required-events.jsonと公開ケースの必須イベントが一致しません")
-        if protocol["architectures"]["seven-skill"]["entries"] != list(SEVEN_ENTRIES):
-            errors.append("seven-skillの入口順が評価器の対応表と一致しません")
     public_events = {
         event
         for case in cases

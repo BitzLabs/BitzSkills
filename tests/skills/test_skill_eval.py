@@ -91,6 +91,44 @@ class SkillEvalValidateTests(unittest.TestCase):
         self.assertEqual("1.4.0", skill_eval.load_event_catalog("0.8.0")["catalogVersion"])
         self.assertEqual({"protocol", "case", "decision", "run"}, set(skill_eval.validators("0.8.0")))
 
+    def test_seven_audit_rejects_swapped_or_weakened_schemas(self) -> None:
+        with synthetic_held_out_workspace() as (public, _):
+            directory = public / "contracts/0.8.0"
+            for name in ("protocol", "case", "decision", "run"):
+                path = directory / f"{name}.schema.json"
+                raw = path.read_bytes()
+                with self.subTest(legacy=name):
+                    shutil.copyfile(public / "schemas" / path.name, path)
+                    report = skill_eval.audit("0.8.0")
+                    self.assertEqual("Failed", report["status"])
+                    self.assertIn(path.name, str(report["errors"]))
+                path.write_bytes(raw)
+            for name, key, replacement in (
+                ("decision", "selectedEntry", {"enum": [*skill_eval.SEVEN_ENTRIES, None, "bitz-sdd"]}),
+                ("decision", "selectedEntry", {"enum": list(skill_eval.SEVEN_ENTRIES)}),
+                ("decision", "selectedPath", {"type": ["string", "null"]}),
+                ("run", "observation.selectedEntry", {"type": "string"}),
+                ("run", "observation.selectedPath", {}),
+                ("run", "evaluationSetVersion", {"type": "string"}),
+                ("run", "architecture", {"enum": ["seven-skill", "six-skill"]}),
+                ("case", "expected.sevenSkill", {"type": ["string", "null"]}),
+                ("protocol", "evaluationSetVersion", {"type": "string"}),
+            ):
+                path = directory / f"{name}.schema.json"
+                raw = path.read_bytes()
+                schema = json.loads(raw)
+                owner = schema
+                *parents, field = key.split(".")
+                for parent in parents:
+                    owner = owner["properties"][parent]
+                owner["properties"][field] = replacement
+                with self.subTest(schema=name, field=key):
+                    path.write_text(json.dumps(schema), encoding="utf-8")
+                    report = skill_eval.audit("0.8.0")
+                    self.assertEqual("Failed", report["status"])
+                    self.assertIn(key, str(report["errors"]))
+                path.write_bytes(raw)
+
     def test_seven_decision_and_run_reject_legacy_routes(self) -> None:
         schemas = skill_eval.validators("0.8.0")
         observation = {
