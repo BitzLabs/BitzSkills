@@ -1,4 +1,4 @@
-"""ArchCheck（`tests/tools/arch_check.py`）の試験（REQ-008 の AC-01〜12）。
+"""ArchCheck（`tests/tools/arch_check.py`）の試験（REQ-008 の AC-01〜12、AC-21）。
 
 小さな合成のパッケージと Git の履歴を試験の一時ディレクトリに作り、ArchCheck を実行して、違反の報告、
 循環とその例外、古くなった例外、変えた関数の複雑度と引数の数の警告、終了コードを確かめる。
@@ -25,7 +25,7 @@ if str(TOOLS) not in sys.path:
     sys.path.insert(0, str(TOOLS))
 
 import arch_check  # noqa: E402
-from test_changed_lines import GitSandbox  # noqa: E402
+from test_changed_lines import EXPLODED, GitSandbox, explode, replace_git_output, unreadable  # noqa: E402
 
 ARCH_CHECK = TOOLS / "arch_check.py"
 CHILD_TIMEOUT = 300
@@ -408,6 +408,55 @@ class ErrorTests(ArchCheckCase):
         self.write_config(pure_core=["other.mod"])
         self.assert_error(self.run_check(self.base), "other.mod")
 
+    def test_argument_errors(self):
+        """AC-11: 引数の形が正しくない（設定がない、知らない引数、値のない引数）。"""
+        common = ["--base", self.base, "--config", "arch-config.json"]
+        cases = {
+            "no config": (["--base", self.base], "--config"),
+            "unknown option": ([*common, "--unknown"], "--unknown"),
+            "extra argument": ([*common, "extra"], "extra"),
+            "no value": (["--config", "arch-config.json", "--base"], "--base"),
+        }
+        for name, (argv, fragment) in cases.items():
+            with self.subTest(case=name):
+                stdout, stderr = io.StringIO(), io.StringIO()
+                code = arch_check.main(argv, cwd=self.sandbox.root, stdout=stdout, stderr=stderr)
+                self.assert_error((code, stdout.getvalue(), stderr.getvalue()), "エラー: 引数が正しくありません", fragment)
+
+    def test_uninterpretable_git_output(self):
+        """AC-11: Git が終了コード0で終わっても、出力を解釈できなければ終了コード2。"""
+        with replace_git_output("--show-toplevel", b"\n"):
+            self.assert_error(self.run_check(self.base), "エラー: Git: Git の作業ツリーのルートを求められません")
+        with replace_git_output("--verify", b"garbage\n"):
+            self.assert_error_with_report(self.run_check(self.base), "エラー: Git: 基準版を解決できません")
+        with replace_git_output("diff", b"garbage\n"):
+            self.assert_error_with_report(self.run_check(self.base), "エラー: Git: Git の差分を解釈できません")
+
+    def test_unreadable_file(self):
+        """AC-12: 検査の対象のファイルを読めなければ（一覧を求めた後に消えた場合で確かめる）、ファイルと理由を書いて2。"""
+        self.write("src/pkg/gone.py", "X = 1\n")
+        real = arch_check.cl.read_source
+
+        def vanish(root, target):
+            if target.path == "src/pkg/gone.py":
+                (root / target.path).unlink()
+            return real(root, target)
+
+        with mock.patch.object(arch_check.cl, "read_source", side_effect=vanish):
+            code, stdout, stderr = self.run_check(self.base)
+        self.assertEqual(code, 2, f"stdout:\n{stdout}\nstderr:\n{stderr}")
+        self.assertIn("エラー: 検査の対象のファイル src/pkg/gone.py: 読めません: ", stderr)
+        self.assertNotIn("想定外の例外", stderr)
+        self.assertEqual(len(stdout.splitlines()), 1, stdout)
+        self.assertTrue(stdout.startswith("ArchCheck: 異常があります（終了コード2。"), stdout)
+
+    def test_file_unreadable_when_finding_changed_lines(self):
+        """AC-12: 構文解析の後、変えた行を求めるときに読めなくなっても、違反を報告し、ファイルと理由を書いて2。"""
+        with unreadable("src/pkg/b.py", after=1):
+            result = self.run_check(self.base)
+        self.assert_error_with_report(result, "エラー: 検査の対象のファイル src/pkg/b.py: 読めません: ")
+        self.assertNotIn("想定外の例外", result[2])
+
     def test_base_and_git_errors(self):
         """AC-11: 基準版を指定していない、空、解決できない、Git の作業ツリーの外。"""
         self.assert_error_with_report(self.run_check(None), "--base")
@@ -432,6 +481,15 @@ class ErrorTests(ArchCheckCase):
             "crash": (self.fake_ruff("sys.stderr.write('panic')\nsys.exit(2)\n"), "異常終了しました（終了コード 2）"),
             "signal": (self.fake_ruff("import os, signal\nos.kill(os.getpid(), signal.SIGKILL)\n"), "異常終了しました"),
             "not json": (self.fake_ruff("print('nope')\nsys.exit(1)\n"), "JSON として解釈できません"),
+            "not utf-8": (self.fake_ruff("sys.stdout.buffer.write(b'[\\xff]')\nsys.exit(0)\n"),
+                          "UTF-8 として解釈できません"),
+            "version not utf-8": ([sys.executable, "-c", "import sys; sys.stdout.buffer.write(b'ruff \\xff')"],
+                                  "UTF-8 として解釈できません"),
+            "crash with stderr not utf-8": (self.fake_ruff("sys.stderr.buffer.write(b'\\xff')\nsys.exit(2)\n"),
+                                            "異常終了しました（終了コード 2）"),
+            "code not a string": (self.fake_ruff(
+                "print(json.dumps([{'code': [], 'message': 'x', 'filename': sys.argv[-1],"
+                " 'location': {'row': 1, 'column': 1}}]))\nsys.exit(1)\n"), "ruff の指摘を解釈できません"),
             "not list": (self.fake_ruff("print('{}')\nsys.exit(0)\n"), "配列ではありません"),
             "exit one without findings": (self.fake_ruff("print('[]')\nsys.exit(1)\n"), "指摘がありません"),
             "exit zero with findings": (self.fake_ruff(
@@ -473,6 +531,7 @@ class ErrorTests(ArchCheckCase):
             "src/pkg/sub/untracked.py": "x = = 1\n",
             "src/pkg/latin.py": b"x = '\xff'\n",
             "src/pkg/nul.py": b"x = 1\0\n",
+            "src/pkg/deep.py": b"x = " + b"-" * 200000 + b"1\n",  # 構文解析器の上限（SyntaxError でない例外）
         }
         for path, content in cases.items():
             with self.subTest(path=path):
@@ -652,6 +711,53 @@ class ErrorWithViolationsTests(ArchCheckCase):
         self.assertIn("エラー: 検査の対象のファイル src/pkg/core.py: 構文解析できません", stderr)
 
 
+class UnexpectedErrorTests(ArchCheckCase):
+    """AC-21: 想定外の例外は、型と文、起きたファイルと行の番号を標準エラー出力に書き、違反があっても終了コード2。"""
+
+    def setUp(self):
+        super().setUp()
+        self.write("src/pkg/a.py", "from . import b\n")
+        self.write("src/pkg/b.py", "from . import a\n")  # 違反（循環）
+        self.base = self.commit()
+        self.write("src/pkg/b.py", "from . import a\n\n\n" + complex_function("big", 12))  # ruff の指摘に当たる変更
+
+    def assert_unexpected(self, result) -> None:
+        code, stdout, stderr = result
+        self.assertEqual(code, 2, f"stdout:\n{stdout}\nstderr:\n{stderr}")
+        self.assertRegex(stderr, EXPLODED)
+        for line in [*stdout.splitlines(), *stderr.splitlines()]:
+            self.assertFalse(line.startswith("ArchCheck:"), line)
+
+    def test_without_exceptions_for_comparison(self):
+        """比べる元: 例外がなければ、違反1件で終了コード1。"""
+        self.assert_result(self.run_check(self.base), 1, violations=1)
+
+    def test_exception_at_each_stage(self):
+        """引数の解析器の組立て、設定、検査の対象のファイル、循環、差分、ruff の指摘、集計のどこで起きても同じ。"""
+        cases = [(arch_check, "_Parser"), (arch_check.cl, "load_config"), (arch_check.cl, "target_files"),
+                 (arch_check, "check_ruff_version"), (arch_check.cl, "cycles"), (arch_check.cl, "changed_lines"),
+                 (arch_check, "interpret_findings"), (arch_check, "complexity_warnings"),
+                 (arch_check, "summary_line")]
+        for module, name in cases:
+            with self.subTest(function=name), mock.patch.object(module, name, side_effect=explode) as patched:
+                result = self.run_check(self.base)
+                self.assertTrue(patched.called)
+                self.assert_unexpected(result)
+
+    def test_exception_while_handling_an_error(self):
+        """異常の理由を作る途中で起きた例外も、想定外の例外として扱う。"""
+        with mock.patch.object(arch_check, "error_text", side_effect=explode):
+            self.assert_unexpected(self.run_check(self.base, config="missing.json"))
+            self.assert_unexpected(self.run_check("no-such-revision"))
+
+    def test_interrupt_is_not_caught(self):
+        """利用者の中断は捕まえず、`main` の外へ出す。"""
+        for module, name in ((arch_check.cl, "load_config"), (arch_check, "summary_line")):
+            with (self.subTest(function=name), mock.patch.object(module, name, side_effect=KeyboardInterrupt),
+                  self.assertRaises(KeyboardInterrupt)):
+                self.run_check(self.base)
+
+
 class ViolationOrderTests(ArchCheckCase):
     """F6: 純粋核の違反の行は、モジュール、行の番号、import の対象の順に並べる（辺と I/O の別によらない）。"""
 
@@ -701,6 +807,27 @@ class CommandLineTests(ArchCheckCase):
         self.assertEqual(completed.returncode, 2)
         self.assertIn("--config", completed.stderr)
         self.assertEqual(completed.stdout, "")
+
+    def test_help_exits_zero(self):
+        """AC-21 の外: `--help` は使い方を書いて終了コード0。"""
+        completed = self.run_cli("--help")
+        self.assertEqual(completed.returncode, 0, completed.stderr)
+        self.assertIn("--base", completed.stdout)
+        self.assertEqual(completed.stderr, "")
+
+    def test_unexpected_exception_exits_two(self):
+        """AC-21: 差し替えずに起こせる想定外の例外（作業ディレクトリが消えている）で、プロセスの終了コードが2。"""
+        gone = self.sandbox.home / "gone"
+        gone.mkdir()
+        script = ("import os, runpy, sys\nos.rmdir(os.getcwd())\n"
+                  "path = sys.argv[1]\nsys.argv = sys.argv[1:]\nrunpy.run_path(path, run_name='__main__')\n")
+        completed = subprocess.run([sys.executable, "-c", script, str(ARCH_CHECK), "--base", "HEAD",
+                                    "--config", "arch-config.json"], cwd=gone, env=dict(os.environ),
+                                   capture_output=True, text=True, timeout=CHILD_TIMEOUT, check=False)
+        self.assertEqual(completed.returncode, 2, completed.stderr)
+        self.assertEqual(completed.stdout, "")
+        self.assertRegex(completed.stderr, r'File ".*arch_check\.py", line \d+')
+        self.assertIn("\nFileNotFoundError: ", completed.stderr)
 
 
 if __name__ == "__main__":

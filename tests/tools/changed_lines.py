@@ -12,6 +12,8 @@ REQ-008 の「本REQで使う語」の次の語を、標準ライブラリだけ
 - import と import の辺: `collect_imports`、`import_edges`
 - 循環: `strongly_connected_components`、`cycles`
 
+2つの検査の入口（`main`）が想定外の例外を書く処理（`write_unexpected_error`）も、ここに1つ置く。
+
 Git は子のプロセスとして固定の引数で起動し、シェルを介さない。利用者の Git の `diff.*` の設定と
 `.gitattributes` の差分の属性に結果が左右されないように、差分の取り方を引数で固定する（`git_diff_argv`）。
 """
@@ -28,6 +30,7 @@ from pathlib import Path, PurePosixPath
 import re
 import subprocess
 import tokenize
+import traceback
 
 CONFIG_SCHEMA_VERSION = "1.0"
 PACKAGE_KEYS = {"name", "path", "pureCore", "cycleExceptions"}
@@ -52,6 +55,15 @@ class SourceError(Exception):
         super().__init__(f"{path}: {reason}")
         self.path = path
         self.reason = reason
+
+
+# ---------------------------------------------------------------- 想定外の例外
+
+
+def write_unexpected_error(error: Exception, stderr) -> None:
+    """想定外の例外の型と文、起きたファイルと行の番号を、traceback の形で書く（REQ-008 の AC-21、AC-22）。"""
+    lines = ["エラー: 想定外の例外が起きました（終了コード2）\n", *traceback.format_exception(error)]
+    print("".join(lines), end="", file=stderr)
 
 
 # ---------------------------------------------------------------- 設定
@@ -269,6 +281,8 @@ def parse_source(path: str, source: bytes) -> ast.Module:
         raise SourceError(path, f"構文解析できません（{error.lineno} 行）: {error.msg}") from None
     except (ValueError, UnicodeDecodeError) as error:
         raise SourceError(path, f"構文解析できません: {error}") from None
+    except (RecursionError, MemoryError) as error:  # 式の入れ子が深すぎるソース。文が空のことがあるので型も書く
+        raise SourceError(path, f"構文解析できません: {type(error).__name__}: {error}") from None
 
 
 def line_count(source: bytes) -> int:
@@ -406,12 +420,12 @@ def hunk_changed_lines(hunk: DiffHunk, total_lines: int) -> set[int]:
 
 def changed_lines(root: Path, base_commit: str, package: PackageConfig,
                   targets: list[TargetFile]) -> dict[str, set[int]]:
-    """パッケージの検査の対象のファイルごとの変えた行（空の集合も含む）。"""
+    """パッケージの検査の対象のファイルごとの変えた行（空の集合も含む）。ファイルを読めなければ SourceError。"""
     output = run_git(root, git_diff_argv(base_commit, package.path))
     hunks = parse_diff(output)
     result: dict[str, set[int]] = {}
     for target in targets:
-        total = line_count((root / target.path).read_bytes()) if (root / target.path).is_file() else 0
+        total = line_count(read_source(root, target)) if (root / target.path).is_file() else 0
         if not target.tracked:
             lines = set(range(1, total + 1))  # 追跡していないファイルは、改名の対応付けに使わず、すべての行
         else:

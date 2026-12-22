@@ -1,0 +1,714 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "quality-review",
+  "advisory": true,
+  "decision": "ready_with_conditions",
+  "subjectCommit": "6ea08f884a292136ce44686a4e8dae4c5ad70632",
+  "riskBand": "Q2",
+  "riskAssessment": {
+    "minimumBand": "Q2",
+    "rationale": "統合に必須のチェックの手順を変える。終了コードを捨てれば違反が黙って通り、基準版を取り違えれば報告が誤り、誤って落とせばすべての PR が止まる（機能、信頼性、運用）。権限は contents: read のままで、秘密、不可逆な操作、法令に当たる根拠はないので Q3 にしない。計画の Q2 と TASK-040 の x-risk Q2 と一致する"
+  },
+  "qualityPlanPresent": true,
+  "independence": {
+    "independent": true,
+    "implementationRunId": "ci.yml、test_repo_wiring.py、REQ-013 の tests を変えた implementer の実行（c9ee75f38）と、AGENTS.md（c9ee75f38）、L1 と L2 の直し（299dfa8ec）、計画（f1e9ec842）、検収、verify の記録（b4fdc9855、5579acc1e）、JOURNAL（12d56e145、6ea08f884）を行った司令塔の実行",
+    "reviewRunId": "reviewer-task040-quality-2026-12-22",
+    "freshContext": true,
+    "implementationPrivateHistoryInherited": false,
+    "leadingConclusionProvided": false,
+    "directChecks": [
+      "新しい文脈で開始した。implementer と司令塔のどの実行とも別の実行である",
+      "検分した版は 12d56e145（1回目）から 6ea08f884（この記録）へ移った。同じ検分の実行が、1回目に軽微3件（L1〜L3）を報告し、その後の差分（test_repo_wiring.py、verify の記録、JOURNAL だけ）を読んで、この記録を書いた",
+      "L1 と L2 は、この検分の案に沿って司令塔が直した。直ったことは、崩した写しをこの検分が自分で作り直して確かめた。直し自体は書いていない",
+      "依頼文と JOURNAL は、検収の結果と CI のログの読み取りの結果を示していた。前提にせず、写し、手順の実行、試験、CI のログの読み取りを自分でやり直した",
+      "6ea08f884 の clean な作業ツリーで、bitz context、check、verify TASK-040、verify REQ-007、UnitRunner と配線の試験（189件 OK）を実行した",
+      "崩した写し48通りを自分で作り、43通りの検出を確かめた（diff-review.md §4）。司令塔の写しは使っていない",
+      "ci.yml から取り出した最後の手順を、偽の uv を使わずに、使い捨てのクローンの8つの場面で実行した（diff-review.md §6）",
+      "PR #538 の CI の実行 51023593521 のジョブ 157529492553 のログと、マージコミットの親を、GitHub の API の読み取りで自分で確かめた（diff-review.md §7）",
+      "CI が実行した 5579acc1e と 6ea08f884 で、tests/、.github/、plugins/、fixtures/、AGENTS.md、.spec/requirements/ の内容が同じことを git rev-parse で確かめた"
+    ]
+  },
+  "requiredEvidenceIds": [
+    "requirements",
+    "verify-record",
+    "mutation-probe",
+    "wiring-regression",
+    "pr-ci-log",
+    "diff-review",
+    "quality-plan"
+  ],
+  "collectedEvidence": [
+    {
+      "evidenceId": "requirements",
+      "source": ".spec/requirements/REQ-013.md",
+      "sha256": "e474817f8bba6098ea5d7ab49575499c01cba61c88aa8fa3317ab3c2ea377d1e",
+      "subjectCommit": "6ea08f884a292136ce44686a4e8dae4c5ad70632"
+    },
+    {
+      "evidenceId": "verify-record",
+      "source": ".spec/extensions/bitz-sdd/TASK-040/observations/verify-299dfa8ec3709626c1dbb5b8da8821f35e98d3fc.json",
+      "sha256": "60f166610edfa65d9a24757ac92c3417d477040cb17c50ea74652e4193945f16",
+      "subjectCommit": "6ea08f884a292136ce44686a4e8dae4c5ad70632"
+    },
+    {
+      "evidenceId": "mutation-probe",
+      "source": ".spec/extensions/bitz-quality/TASK-040/diff-review.md",
+      "sha256": "08ca6f84ef811cb469f435186b050ee2578726b76401a3daff7d66e0450b827d",
+      "subjectCommit": "6ea08f884a292136ce44686a4e8dae4c5ad70632"
+    },
+    {
+      "evidenceId": "wiring-regression",
+      "source": ".spec/extensions/bitz-quality/TASK-040/diff-review.md",
+      "sha256": "08ca6f84ef811cb469f435186b050ee2578726b76401a3daff7d66e0450b827d",
+      "subjectCommit": "6ea08f884a292136ce44686a4e8dae4c5ad70632"
+    },
+    {
+      "evidenceId": "pr-ci-log",
+      "source": ".spec/extensions/bitz-quality/TASK-040/diff-review.md",
+      "sha256": "08ca6f84ef811cb469f435186b050ee2578726b76401a3daff7d66e0450b827d",
+      "subjectCommit": "6ea08f884a292136ce44686a4e8dae4c5ad70632"
+    },
+    {
+      "evidenceId": "diff-review",
+      "source": ".spec/extensions/bitz-quality/TASK-040/diff-review.md",
+      "sha256": "08ca6f84ef811cb469f435186b050ee2578726b76401a3daff7d66e0450b827d",
+      "subjectCommit": "6ea08f884a292136ce44686a4e8dae4c5ad70632"
+    },
+    {
+      "evidenceId": "quality-plan",
+      "source": ".spec/extensions/bitz-quality/TASK-040/plan.json",
+      "sha256": "c15a60a12da076b0b1bbf8767deca070f4499f0b2b535438ca3d83daa548f7b0",
+      "subjectCommit": "6ea08f884a292136ce44686a4e8dae4c5ad70632"
+    }
+  ],
+  "missingEvidenceIds": [],
+  "coreResults": [
+    {
+      "operation": "context",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "stdout",
+      "sha256": "e132c630e0e58f76b21fd4051d80d9f02c81e27ea2b50fd697800d4091074e84",
+      "subjectCommit": "6ea08f884a292136ce44686a4e8dae4c5ad70632",
+      "role": "current_gate",
+      "roleReason": "TASK-040 の解釈の context の一次結果。resolution.complete は true、文書4件、診断なし（reviewer-task040-quality-2026-12-22 が 6ea08f884 の clean な作業ツリーで実行した標準出力。控えは検分の後に削除した）",
+      "argv": [
+        "bitz",
+        "context",
+        "TASK-040",
+        "--purpose",
+        "interpret",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "context",
+        "status": "passed",
+        "purpose": "interpret",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "roots": [
+          "TASK-040"
+        ],
+        "contextDigest": "sha256:65e9e238609068f82c6c962a5a219b9186c2e3d7cab79bfd95b6ba6341d1bd0d",
+        "revision": {
+          "commit": "6ea08f884a292136ce44686a4e8dae4c5ad70632",
+          "dirty": false
+        },
+        "resolution": {
+          "complete": true,
+          "documentCount": 4,
+          "unresolvedStrongRelations": 0
+        },
+        "projection": {
+          "detail": "standard",
+          "expanded": []
+        },
+        "documents": [
+          {
+            "id": "TASK-040",
+            "kind": "task",
+            "status": "open",
+            "role": "root",
+            "path": ".spec/tasks/TASK-040.md",
+            "projection": "full",
+            "reachedBy": [
+              "root"
+            ],
+            "statementRefs": [],
+            "frontmatter": {
+              "id": "TASK-040",
+              "title": "2つの検査を CI の手順に加える",
+              "status": "open",
+              "relations": {
+                "addresses": [
+                  "REQ-013:AC-01",
+                  "REQ-013:AC-02",
+                  "REQ-013:AC-03",
+                  "REQ-013:AC-04",
+                  "REQ-013:AC-05",
+                  "REQ-013:AC-06",
+                  "REQ-013:AC-07"
+                ],
+                "requires": [
+                  "TASK-038"
+                ]
+              },
+              "changes": [
+                ".github/workflows/ci.yml",
+                ".spec/extensions/bitz-quality/TASK-040/",
+                ".spec/extensions/bitz-sdd/TASK-040/",
+                ".spec/requirements/REQ-013.md",
+                "AGENTS.md",
+                "tests/tools/test_repo_wiring.py"
+              ]
+            },
+            "bodyText": "# TASK-040 2つの検査を CI の手順に加える\n\n## Objective\n\n`.github/workflows/ci.yml` のジョブ `core-unit` に、ArchCheck、分岐カバレッジのデータの採取、BranchCoverageCheck を実行する手順を加える（REQ-013）。手順の形は PLAN-009 の「進め方」の「CI の手順」に従う。\n\n- ジョブの最後に1つの手順として置き、それぞれの終了コードを控えて最後にまとめて判定する\n- チェックアウトで履歴をすべて取得する（`fetch-depth: 0`）\n- 今の UnitRunner の手順は変えない。`test_repo_wiring.py` の REQ-007 AC-12 の試験は、データを採る手順を分けて数えるように改め、弱めない\n- ruff は 0.17.8、coverage は 7.18.0 に固定する（REQ-008）\n\n## Completion Criteria\n\n- 手順のシェルを取り出して合成のリポジトリに当てる試験で、違反なし、ArchCheck の違反、異常（終了コード2）、データを採る試験の失敗、両方の失敗のそれぞれの結果と、実行された検査を確かめている\n- 起動の種類（PR、push、定期、手動）ごとの基準版を確かめる試験がある\n- AC-01〜07 を REQ-013 の `tests` に登録してある\n- 試験が、手順を欠いた写し、終了コードを捨てる写し、基準版を取り違える写しで失敗する\n- AGENTS.md の CI の説明を、検査を実行する形に改めてある\n- PR の CI のログで、2つの検査が動き、基準版がマージコミットの1番目の親であることを確かめて JOURNAL に書いてある\n- 品質の計画と、作業者と別の担当による独立品質レビューが記録してある\n",
+            "untrustedText": true
+          },
+          {
+            "id": "REQ-013",
+            "kind": "requirement",
+            "status": "approved",
+            "role": "requirement",
+            "path": ".spec/requirements/REQ-013.md",
+            "projection": "full",
+            "reachedBy": [
+              "addresses:TASK-040"
+            ],
+            "statementRefs": [
+              "REQ-013:AC-01",
+              "REQ-013:AC-02",
+              "REQ-013:AC-03",
+              "REQ-013:AC-04",
+              "REQ-013:AC-05",
+              "REQ-013:AC-06",
+              "REQ-013:AC-07"
+            ],
+            "frontmatter": {
+              "id": "REQ-013",
+              "title": "依存の向き、循環、分岐カバレッジの検査を CI で実行する",
+              "status": "approved",
+              "tests": [
+                {
+                  "path": "tests/tools/test_repo_wiring.py",
+                  "covers": [
+                    "REQ-013:AC-01",
+                    "REQ-013:AC-02",
+                    "REQ-013:AC-03",
+                    "REQ-013:AC-04",
+                    "REQ-013:AC-05",
+                    "REQ-013:AC-06",
+                    "REQ-013:AC-07"
+                  ],
+                  "command": "tools-arch"
+                }
+              ]
+            },
+            "bodyText": "# REQ-013 依存の向き、循環、分岐カバレッジの検査を CI で実行する\n\n## Intent\n\n純粋核の依存の向きの違反と、import の循環（REQ-008）が、手で検査を実行し忘れたために `main` へ入ることを防ぐ。\n変えた関数の複雑度と引数の数の警告と、変えた行のコードの分岐カバレッジは、CI のログで見られるようにする。警告と分岐カバレッジの割合では CI を落とさない（D10、PLAN-009 の決めたこと1）。\n依存の向きの違反と循環では、変更のリスクの帯によらず CI を落とす（D4、PLAN-009 の決めたこと2）。\n検査が異常で終わったとき（REQ-008 の終了コード2）は、検査できていないので CI を落とす。\n\n本REQで使う語は次のとおりとする。ArchCheck、BranchCoverageCheck、基準版、純粋核、閾値は、REQ-008 の語と同じとする。\n\n- CI の検査の手順: `.github/workflows/ci.yml` のジョブ `core-unit` の、ArchCheck、分岐カバレッジのデータの採取、BranchCoverageCheck を実行する手順。ジョブ `core-unit` は、`main` への統合に必須のチェック「Coreの単体試験」が成功を求めるジョブである\n- CI の起動の種類: `ci.yml` の `on` に書いた、PR、`main` への push、定期、手動の4つ\n- unit の層の試験: `tests/unit/bitz-core/` と `tests/unit/bitz-sdd/` の試験（REQ-007）\n\n## Acceptance Criteria\n\n- [REQ-013:AC-01] [ACTOR:Repository] [WHEN] ジョブ `core-unit` の、CI の検査の手順より前の手順がすべて成功した場合 [MUST] [THEN] CI の起動の種類によらず、ArchCheck を実行する。\n- [REQ-013:AC-02] [ACTOR:Repository] [WHEN] ジョブ `core-unit` の、CI の検査の手順より前の手順がすべて成功し、AC-07 に当たらない場合 [MUST] [THEN] CI の起動の種類と ArchCheck の終了コードによらず、BranchCoverageCheck を実行する。\n- [REQ-013:AC-03] [ACTOR:Repository] [ALWAYS] [MUST] [CONSTRAINT] CI の検査の手順の基準版を、PR ではチェックアウトしたマージコミットの1番目の親、`main` への push では push の前の `main` のコミット、定期と手動ではチェックアウトしたコミットとする。\n- [REQ-013:AC-04] [ACTOR:Repository] [WHEN] CI の検査の手順で ArchCheck か BranchCoverageCheck が0以外の終了コードで終わった場合 [MUST] [THEN] ジョブ `core-unit` を失敗にする。\n- [REQ-013:AC-05] [ACTOR:Repository] [ALWAYS] [MUST] [CONSTRAINT] CI の検査の手順の BranchCoverageCheck に、同じジョブの実行で unit の層の試験をすべて UnitRunner で実行して採ったデータを渡す。\n- [REQ-013:AC-06] [ACTOR:Repository] [ALWAYS] [MUST] [CONSTRAINT] CI の検査の手順の BranchCoverageCheck に、閾値を指定しない。\n- [REQ-013:AC-07] [ACTOR:Repository] [WHEN] CI の検査の手順で、分岐カバレッジのデータを採るコマンドが0以外の終了コードで終わったか、UnitRunner の標準出力の最後の行が `OK` で始まらない場合 [MUST] [THEN] ジョブ `core-unit` を失敗にする。\n\n## Verification\n\n`ci.yml` を読み、手順の置き場、条件、コマンド、版の固定を確かめる試験を `tests/tools/test_repo_wiring.py` に加える。\n手順のシェルは取り出して、合成の Git の履歴とパッケージに当てて実行し、違反、異常、違反なしのそれぞれの終了コードと、起動の種類ごとの基準版を確かめる。\nGitHub の上で実際に渡る値（マージコミットの親、push の前のコミット）は、単体試験では確かめられない。PR と、`main` へ統合した後の CI のログで確かめ、PLAN-009 の P3 の TASK の JOURNAL に書く。\n定期と手動の起動は、手順のシェルの試験だけで確かめる。手動の起動には利用者の承認が要る（AGENTS.md）。\n試験は PLAN-009 の P2 で作り、AC-01〜07 を `tests` に登録する。\n",
+            "untrustedText": true
+          },
+          {
+            "id": "TASK-038",
+            "kind": "task",
+            "status": "done",
+            "role": "work",
+            "path": ".spec/tasks/TASK-038.md",
+            "projection": "full",
+            "reachedBy": [
+              "requires:TASK-040"
+            ],
+            "statementRefs": [],
+            "frontmatter": {
+              "id": "TASK-038",
+              "title": "2つの検査が想定外の例外で終了コード2で終わるようにする",
+              "status": "done",
+              "relations": {
+                "addresses": [
+                  "REQ-008:AC-21",
+                  "REQ-008:AC-22"
+                ]
+              },
+              "changes": [
+                ".spec/extensions/bitz-quality/TASK-038/",
+                ".spec/extensions/bitz-sdd/TASK-038/",
+                ".spec/requirements/REQ-008.md",
+                "tests/tools/arch_check.py",
+                "tests/tools/branch_coverage_check.py",
+                "tests/tools/changed_lines.py",
+                "tests/tools/test_arch_check.py",
+                "tests/tools/test_branch_coverage_check.py",
+                "tests/tools/test_changed_lines.py"
+              ]
+            },
+            "bodyText": "# TASK-038 2つの検査が想定外の例外で終了コード2で終わるようにする\n\n## Objective\n\nArchCheck と BranchCoverageCheck が、想定外の例外（REQ-008 の語）を違反や閾値割れと区別できる終了コード2で終わるようにする。\n\n- 例外の型と文、起きたファイルと行の番号を標準エラー出力に書く。集計の行は書かない\n- `--help` は終了コード0のままにする。利用者の中断と `SystemExit` は捕まえない\n- 今の異常の扱い（理由と、求められる違反の報告）は変えない\n\n## Completion Criteria\n\n- 検査の途中の関数を例外を起こすものに差し替えた試験が、2つの道具のそれぞれにあり、REQ-008 の `tests` に AC-21 と AC-22 を登録してある\n- 例外を捕まえる処理を外した写しで、加えた試験が失敗する\n- REQ-008 の変更で AC-11、AC-12、AC-17〜19 に書き加えた理由のそれぞれに、終了コード2を確かめる試験がある（足りないものは加える）\n- UnitRunner と配線の試験（AGENTS.md の検証コマンド）が通り、このリポジトリでの2つの検査の結果が変更の前と同じである\n- 品質の計画と、作業者と別の担当による独立品質レビューが記録してある\n",
+            "untrustedText": true
+          },
+          {
+            "id": "REQ-008",
+            "kind": "requirement",
+            "status": "approved",
+            "role": "requirement",
+            "path": ".spec/requirements/REQ-008.md",
+            "projection": "full",
+            "reachedBy": [
+              "addresses:TASK-038"
+            ],
+            "statementRefs": [
+              "REQ-008:AC-01",
+              "REQ-008:AC-02",
+              "REQ-008:AC-03",
+              "REQ-008:AC-04",
+              "REQ-008:AC-05",
+              "REQ-008:AC-06",
+              "REQ-008:AC-07",
+              "REQ-008:AC-08",
+              "REQ-008:AC-09",
+              "REQ-008:AC-10",
+              "REQ-008:AC-11",
+              "REQ-008:AC-12",
+              "REQ-008:AC-13",
+              "REQ-008:AC-14",
+              "REQ-008:AC-15",
+              "REQ-008:AC-16",
+              "REQ-008:AC-17",
+              "REQ-008:AC-18",
+              "REQ-008:AC-19",
+              "REQ-008:AC-20",
+              "REQ-008:AC-21",
+              "REQ-008:AC-22"
+            ],
+            "frontmatter": {
+              "id": "REQ-008",
+              "title": "純粋核の依存の向き、変えた関数の複雑度、変えた行のコードの分岐カバレッジを検査する",
+              "status": "approved",
+              "tests": [
+                {
+                  "path": "tests/tools/test_arch_check.py",
+                  "covers": [
+                    "REQ-008:AC-01",
+                    "REQ-008:AC-02",
+                    "REQ-008:AC-03",
+                    "REQ-008:AC-04",
+                    "REQ-008:AC-05",
+                    "REQ-008:AC-06",
+                    "REQ-008:AC-07",
+                    "REQ-008:AC-08",
+                    "REQ-008:AC-09",
+                    "REQ-008:AC-10",
+                    "REQ-008:AC-11",
+                    "REQ-008:AC-12",
+                    "REQ-008:AC-21"
+                  ],
+                  "command": "tools-arch"
+                },
+                {
+                  "path": "tests/tools/test_branch_coverage_check.py",
+                  "covers": [
+                    "REQ-008:AC-13",
+                    "REQ-008:AC-14",
+                    "REQ-008:AC-15",
+                    "REQ-008:AC-16",
+                    "REQ-008:AC-17",
+                    "REQ-008:AC-18",
+                    "REQ-008:AC-19",
+                    "REQ-008:AC-20",
+                    "REQ-008:AC-22"
+                  ],
+                  "command": "tools-arch"
+                },
+                {
+                  "path": "tests/tools/test_changed_lines.py",
+                  "covers": [
+                    "REQ-008:AC-01",
+                    "REQ-008:AC-03",
+                    "REQ-008:AC-06",
+                    "REQ-008:AC-07",
+                    "REQ-008:AC-10",
+                    "REQ-008:AC-11"
+                  ],
+                  "command": "tools-arch"
+                }
+              ]
+            },
+            "bodyText": "# REQ-008 純粋核の依存の向き、変えた関数の複雑度、変えた行のコードの分岐カバレッジを検査する\n\n## Intent\n\n`bitz-core` と `bitz-sdd` で、純粋核のモジュールが外殻や I/O に依存したことと、import の循環に気付けるようにする（提案44 の D4: 依存の向きの違反と循環は0件）。\n変えた関数が複雑になりすぎたことと、純粋核で変えた行の分岐が試験で通っていないことに気付けるようにする。\n既存のコードには D4 の目安を超える関数が多い（提案44 §8.3.1）ので、複雑度と引数の数は変えた関数だけに警告として当てる（D10）。\n純粋核は設定に列挙したモジュールとする（D11）。列挙するモジュールは、PLAN-004 の P3 で利用者が決める。\n既存の2つの循環は、例外として列挙せず、P3 で `bitz` の振る舞いを変えずに取り除く（ADR-106 による D11 の部分改訂）。循環の例外を列挙する仕組み（AC-04、AC-05）は将来のために残し、設定には何も列挙しない。\nAC-01 の「列挙していないモジュール」は、同じパッケージのモジュールに限る。標準ライブラリのうち I/O に当たるものは AC-02 で扱い、外部のライブラリは禁じない（D11 の解釈。2026-12-21 に利用者が確かめた）。\nコードの分岐カバレッジは、分岐の単位で測る（D13）。リスクの帯に応じて必須にするか（D2: Q2 以上で必須）は、品質のレビューの規範（提案44 の Step 3）で扱い、本REQは割合を出すことと、閾値を指定されたときの終了コードだけを定める。\n「カバレッジ」の語は用語集では仕様のテスト対応の集計を指すので、本REQではコードの分岐カバレッジと書いて区別する。\n\n本REQで使う語は次のとおりとする。\n\n- 設定: ArchCheck と BranchCoverageCheck が読むファイル。パッケージ、純粋核のモジュール、循環の例外を書く。形と置き場は P3 の TASK の設計で決める\n- パッケージ: 設定で指定する最上位のパッケージ（`bitz`、`bitz_sdd`）。サブパッケージ（`bitz.earsai` など）を含む。「同じパッケージ」は、同じ最上位のパッケージを指す\n- モジュールの名前: ドットで区切った完全な名前（`bitz.earsai.parser`）。パッケージとサブパッケージの `__init__.py` は、そのパッケージの名前（`bitz_sdd`、`bitz.earsai`）で表す。純粋核と循環の例外も、この名前で列挙する。パッケージの `__init__.py` も列挙できる\n- 検査の対象のファイル: パッケージのディレクトリの下にあり、作業ツリーにある `*.py` のうち、Git が追跡しているものと、追跡していないが Git の除外の設定で除かれないもの。`__pycache__` の下のものと、`*.py` 以外（`*.pyi` など）は含めない。import の辺、変えた行、関数の範囲は、このファイルだけから求める\n- 基準版: 比べる元の Git のリビジョン（用語集の「基準版」）。本REQの検査では、実行のたびに指定し、既定の値を持たない（2026-12-21 の利用者の決定。既定を `HEAD` にすると、コミット済みの変更が変えた行に入らない）\n- 変えた行: 検査の対象のファイルについて、基準版と作業ツリーの差分で、作業ツリーの側に加わった行。差分は、パッケージのディレクトリに絞り、利用者の Git の `diff.*` の設定と `.gitattributes` の差分の属性によらず（外部の差分の道具とテキストの変換を使わず、すべてテキストとして比べる）、改名の検出を類似度50%で行い、複製の検出は行わずに求める。\n  - 削除だけの箇所は、削除した位置の直前と直後の行（ファイルの先頭なら直後の行だけ、終わりなら直前の行だけ）を変えた行とする。内容が空のファイルには変えた行がない\n  - 名前を変えたファイルは、改名の検出で基準版のファイルと対応付け、内容の差分の行だけを変えた行とする。パッケージのディレクトリの外から移したファイルは対応付けず、すべての行を変えた行とする\n  - Git が追跡していないファイルは、改名の対応付けに使わず、すべての行を変えた行とする（`git mv` を使わずに名前を変えたファイルは、すべての行が変えた行になる）\n- 関数の範囲: デコレーターの行から関数の本体の最後の行まで。入れ子の関数の行は、その行を含むすべての関数の範囲に入る\n- import: モジュールの中のすべての `import` 文と `from ... import` 文（関数の中の遅延の import を含む）。条件が名前 `TYPE_CHECKING` か属性 `typing.TYPE_CHECKING` だけの `if` 文の本体の中のものは除く。その `else` の枝の中のものと、ほかの形の条件（`and` を含むものなど）の `if` 文の中のものは除かない\n- import の辺: import が名指しした同じパッケージのモジュールへの辺。相対の形（`from . import x`、`from .m import f`）と絶対の形（`from bitz_sdd import x`、`from bitz_sdd.m import f`、`import bitz_sdd.m`、`import bitz_sdd.m as y`）を、名指ししたモジュールの名前に直して同じ規則で扱う。\n  - `from P import x` は、`P` の下に `x.py` か `x/__init__.py` があればモジュール `P.x` へ、なければ `P`（パッケージの `__init__.py`）へ張る（`from bitz_sdd import __version__` は `bitz_sdd` へ張る）\n  - `from P.m import f` は、`P.m` の下に `f.py` か `f/__init__.py` があればモジュール `P.m.f` へ、なければ `P.m` へ張る\n  - `import P.m` は `P.m` へ張る\n  - import が暗に実行する親のパッケージの `__init__.py` への辺は張らない（張ると、今の `bitz` では `bitz.earsai`、`bitz.earsai.lexer`、`bitz.earsai.parser` が循環になる。`bitz/earsai/__init__.py` が `.parser` と `.scanner` を import しているため）\n- 循環: import の辺のグラフで、2つ以上のモジュールからなる強連結成分。1つの循環を1件と数える。循環の例外は、列挙したモジュールの集合が強連結成分のモジュールの集合と一致する場合だけ当てる\n- 循環的複雑度と引数の数: ruff の `C901` と `PLR0913` が求める値（提案44 の D7）。ruff は版 0.17.8 で、`--isolated` を付けて（§8.3.1 の計測と同じ数え方。ruff の既定の `dummy-variable-rgx` に当たる引数を数えない）、注記 `# noqa` に従わずに実行する。版を上げるときは変更として記録する\n- 変えた行の分岐: coverage の解析が分岐として数える組（行から行先への組。報告の分岐の総数と、通っていない分岐に入るもの）のうち、起点の行が属する論理行に変えた行を含むもの。論理行は、単純な文ではその文のすべての行とする。複合文では、節（`if`、`elif`、`else`、`for`、`while`、`try`、`except`、`finally`、`with`、`match`、`case` など）ごとに、その節のヘッダーの行（ヘッダーが複数の行にわたる場合はそのすべての行）を論理行とし、本体の行とほかの節のヘッダーの行は含めない。coverage は版 7.18.0 に固定し、データもその版で記録する。版を上げるときは変更として記録する\n- 閾値: コードの分岐カバレッジの割合の下限。百分率で、0以上100以下の数で指定する\n- 想定外の例外: 検査の入口（`main`）が始まってから終わるまでに起きた、`Exception` から派生する例外のうち、検査が異常として扱い、理由を書いて終了コード2で終わるもの以外。次は含めず、本REQの範囲の外とする\n  - 使い方の表示（`--help`）などの `SystemExit` と、利用者の中断（`KeyboardInterrupt`）\n  - 標準出力か標準エラー出力への書込みの失敗\n  - 入口が始まる前と終わった後の異常（Python や uv の起動の失敗、道具のモジュールの読み込みの失敗、終了処理の失敗）\n\n想定外の例外が起きたときは、AC-01〜07 と AC-13 の報告がそろわなくてもよい。集計の行（`ArchCheck:` か `BranchCoverageCheck:` で始まる、結果をまとめた行）は書かない（2026-12-22 の利用者の決定。PLAN-009）。\n\n終了コード2の句が同時に複数当たるときは、当たった理由を少なくとも1つ標準エラー出力に書けばよい。\n\n## Acceptance Criteria\n\n- [REQ-008:AC-01] [ACTOR:ArchCheck] [WHEN] 純粋核の設定に列挙したモジュールが、同じパッケージの列挙していないモジュールを import している場合 [MUST] [THEN] モジュールと import の行を違反として報告する。\n- [REQ-008:AC-02] [ACTOR:ArchCheck] [WHEN] 純粋核の設定に列挙したモジュールが、`subprocess`、`socket`、`shutil`、`tempfile` のいずれかを import している場合 [MUST] [THEN] モジュールと import の行を違反として報告する。\n- [REQ-008:AC-03] [ACTOR:ArchCheck] [WHEN] パッケージの中のモジュールの import の辺に、設定の循環の例外に当たらない循環がある場合 [MUST] [THEN] 循環のモジュールを違反として報告する。\n- [REQ-008:AC-04] [ACTOR:ArchCheck] [WHEN] 設定の循環の例外に当たる循環を見つけた場合 [MUST] [THEN] 循環のモジュールを報告し、違反に数えない。\n- [REQ-008:AC-05] [ACTOR:ArchCheck] [WHEN] 設定の循環の例外に列挙したモジュールの集合が、どの循環のモジュールの集合とも一致しない場合 [MUST] [THEN] その例外を、当たる循環がないものとして標準エラー出力に警告として書く。\n- [REQ-008:AC-06] [ACTOR:ArchCheck] [WHEN] 変えた行を含む関数の循環的複雑度が10を超える場合 [MUST] [THEN] 関数と値を標準エラー出力に警告として書き、値が15を超えるときは分割の検討を求める文を添える。\n- [REQ-008:AC-07] [ACTOR:ArchCheck] [WHEN] 変えた行を含む関数の引数の数が6以上の場合 [MUST] [THEN] 関数と引数の数を標準エラー出力に警告として書く。\n- [REQ-008:AC-08] [ACTOR:ArchCheck] [WHEN] 違反が1件以上あり、AC-10〜12 と AC-21 のいずれにも当たらない場合 [MUST] [THEN] 終了コード1で終わる。\n- [REQ-008:AC-09] [ACTOR:ArchCheck] [WHEN] 違反が0件で、AC-10〜12 と AC-21 のいずれにも当たらない場合 [MUST] [THEN] 警告の有無によらず、終了コード0で終わる。\n- [REQ-008:AC-10] [ACTOR:ArchCheck] [IF_ERROR] 設定がないか、読めないか、形に合わないか、設定したパッケージのディレクトリがないか、純粋核の設定か循環の例外にパッケージにないモジュールを列挙している場合 [MUST] [THEN] 理由（パッケージにないモジュールはその名前）を標準エラー出力に書き、終了コード2で終わる。\n- [REQ-008:AC-11] [ACTOR:ArchCheck] [IF_ERROR] 引数の形が正しくないか、基準版を指定していないか、Git を使えないか、Git の出力を解釈できないか、基準版を解決できないか、ruff を起動できないか、ruff の版が 0.17.8 でないか、ruff が異常終了した（終了コードが、指摘の有無を示す0と1のどちらでもない）か、ruff の出力を解釈できない場合 [MUST] [THEN] 理由を標準エラー出力に書き、終了コード2で終わる。\n- [REQ-008:AC-12] [ACTOR:ArchCheck] [IF_ERROR] 検査の対象のファイルを読めないか、構文解析できない場合 [MUST] [THEN] ファイルと理由を標準エラー出力に書き、終了コード2で終わる。\n- [REQ-008:AC-13] [ACTOR:BranchCoverageCheck] [WHEN] 指定したコードの分岐カバレッジのデータを読んだ場合 [MUST] [THEN] 純粋核のモジュールの変えた行の分岐について、試験で通った数、全体の数、割合、通っていない分岐の位置を報告する。\n- [REQ-008:AC-14] [ACTOR:BranchCoverageCheck] [WHEN] AC-16〜20 と AC-22 のいずれにも当たらず、閾値が指定され、AC-13 の割合を丸める前の値が閾値を下回った場合 [MUST] [THEN] 終了コード1で終わる。\n- [REQ-008:AC-15] [ACTOR:BranchCoverageCheck] [WHEN] AC-16〜20 と AC-22 のいずれにも当たらず、閾値が指定されていないか、AC-13 の割合を丸める前の値が閾値以上の場合 [MUST] [THEN] 終了コード0で終わる。\n- [REQ-008:AC-16] [ACTOR:BranchCoverageCheck] [WHEN] 純粋核のモジュールの変えた行に分岐がなく、AC-17〜20 と AC-22 のいずれにも当たらない場合 [MUST] [THEN] 分岐がないことを報告し、閾値が指定されていても終了コード0で終わる。\n- [REQ-008:AC-17] [ACTOR:BranchCoverageCheck] [IF_ERROR] コードの分岐カバレッジのデータがないか、読めないか、分岐を記録していないか、7.18.0 以外の版の coverage で記録したものであるか、実行中の coverage を読み込めないか、その版が 7.18.0 でない場合 [MUST] [THEN] 理由を標準エラー出力に書き、終了コード2で終わる。\n- [REQ-008:AC-18] [ACTOR:BranchCoverageCheck] [IF_ERROR] 変えた行がある純粋核のモジュールが、コードの分岐カバレッジのデータに含まれないか、その検査の対象のファイルを読めないか、構文解析できないか、coverage で解析できない場合 [MUST] [THEN] そのモジュールと理由を標準エラー出力に書き、終了コード2で終わる。\n- [REQ-008:AC-19] [ACTOR:BranchCoverageCheck] [IF_ERROR] 引数の形が正しくないか、基準版を指定していないか、Git を使えないか、Git の出力を解釈できないか、基準版を解決できない場合 [MUST] [THEN] 理由を標準エラー出力に書き、終了コード2で終わる。\n- [REQ-008:AC-20] [ACTOR:BranchCoverageCheck] [IF_ERROR] 設定がないか、読めないか、形に合わないか、設定したパッケージのディレクトリがないか、純粋核の設定にパッケージにないモジュールを列挙しているか、閾値が0以上100以下の数でない場合 [MUST] [THEN] 理由を標準エラー出力に書き、終了コード2で終わる。\n- [REQ-008:AC-21] [ACTOR:ArchCheck] [IF_ERROR] 想定外の例外が起きた場合 [MUST] [THEN] 例外の型と文、起きたファイルと行の番号を標準エラー出力に書き、終了コード2で終わる。\n- [REQ-008:AC-22] [ACTOR:BranchCoverageCheck] [IF_ERROR] 想定外の例外が起きた場合 [MUST] [THEN] 例外の型と文、起きたファイルと行の番号を標準エラー出力に書き、終了コード2で終わる。\n\n## Verification\n\nArchCheck と BranchCoverageCheck とその単体試験は PLAN-004 の P3 の TASK で作り、AC-01〜20 のすべてを `tests` に登録する。違反、循環とその例外、古くなった例外、閾値の境界（複雑度10と11、引数5と6、\n割合が閾値ちょうど）、分岐の有無、変えた行の端の場合（関数の最後の行の削除、改名、追跡していないファイル）、異常の場合を、小さな合成のパッケージと Git の履歴で作って確かめる。変えた行の分岐は、`elif` と `case` の節のヘッダーの行を変える場合も確かめる。\n作業ツリーと違うソースで記録したコードの分岐カバレッジのデータ（古いデータ）を検出するかと、作業ツリーで消したモジュールを名指す import の辺を AC-01 の違反とするかは、本REQでは定めず、P3 の TASK の設計で決める。\nGit と ruff を子のプロセスとして起動する試験は、UnitRunner の遮断に当たるので `tests/unit/` に置かない。置き場は P3 の TASK の設計で決める。本REQは P3 の初めに承認を判断する（D14）。\n`.spec/bitz.yaml` のコマンドの形は、P3 の TASK の設計で決める。\nAC-21 と AC-22 は PLAN-009 の P2 の TASK で作り、検査の途中の関数を、例外を起こすものに差し替えて確かめる。`--help` が終了コード0のままであることも確かめる。\n承認する前に決めることとして PLAN-004 の本文に挙げた論点は、2026-12-21 に利用者が決めた（PLAN-004 の決めたこと）。\n",
+            "untrustedText": true
+          }
+        ],
+        "constraintLedger": {
+          "statements": []
+        },
+        "coverage": {
+          "must": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "should": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "may": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "adjacent": []
+        },
+        "durationMs": 317,
+        "diagnostics": []
+      },
+      "stderr": ""
+    },
+    {
+      "operation": "check",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "stdout",
+      "sha256": "e1da0fa332c4ded658a387a691c9be0f455c055f63b5a27b8e8ada0b4e02b78e",
+      "subjectCommit": "6ea08f884a292136ce44686a4e8dae4c5ad70632",
+      "role": "current_gate",
+      "roleReason": "TASK-040 の check の一次結果。文書7件、規範文29件、診断0件（reviewer-task040-quality-2026-12-22 が 6ea08f884 の clean な作業ツリーで実行した標準出力。控えは検分の後に削除した）",
+      "argv": [
+        "bitz",
+        "check",
+        "TASK-040",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "check",
+        "status": "passed",
+        "scope": "selected",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "revision": {
+          "base": "6ea08f884a292136ce44686a4e8dae4c5ad70632",
+          "commit": "6ea08f884a292136ce44686a4e8dae4c5ad70632",
+          "dirty": false
+        },
+        "checkedDocumentCount": 7,
+        "checkedStatementCount": 29,
+        "durationMs": 733,
+        "diagnostics": []
+      },
+      "stderr": ""
+    },
+    {
+      "operation": "verify",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "stdout",
+      "sha256": "b6b45e735b5c8af2258cd3d39921e02020b3cf3479eea48fb2141413d0067b63",
+      "subjectCommit": "6ea08f884a292136ce44686a4e8dae4c5ad70632",
+      "role": "current_gate",
+      "roleReason": "TASK-040 の verify の一次結果。REQ-013 の AC-01〜07、26件 OK。contextDigest は verify の記録（299dfa8ec）と同じ（reviewer-task040-quality-2026-12-22 が 6ea08f884 の clean な作業ツリーで実行した標準出力。控えは検分の後に削除した）",
+      "argv": [
+        "bitz",
+        "verify",
+        "TASK-040",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "verify",
+        "status": "passed",
+        "scope": "selected",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "targetResults": [
+          {
+            "target": "TASK-040",
+            "status": "passed",
+            "contextDigest": "sha256:7834df1b161fee3c7319fb1cc6e51173e930a6cf710652457f07efddc51bc0ec",
+            "statements": [
+              "REQ-013:AC-01",
+              "REQ-013:AC-02",
+              "REQ-013:AC-03",
+              "REQ-013:AC-04",
+              "REQ-013:AC-05",
+              "REQ-013:AC-06",
+              "REQ-013:AC-07"
+            ],
+            "bindingRefs": [
+              "root::tools-arch"
+            ],
+            "diagnostics": []
+          }
+        ],
+        "revision": {
+          "commit": "6ea08f884a292136ce44686a4e8dae4c5ad70632",
+          "dirty": false
+        },
+        "commands": [
+          {
+            "bindingId": "root::tools-arch",
+            "workspaceId": "root",
+            "name": "tools-arch",
+            "status": "passed",
+            "termination": "exit",
+            "cwd": ".",
+            "argv": [
+              "uv",
+              "run",
+              "--project",
+              "plugins/bitz-core",
+              "--with",
+              "ruff==0.17.8",
+              "--with",
+              "coverage==7.18.0",
+              "python",
+              "tests/bitz-core/run_test_files.py",
+              "tests/tools/test_repo_wiring.py"
+            ],
+            "tests": [
+              "tests/tools/test_repo_wiring.py"
+            ],
+            "covers": [
+              "REQ-013:AC-01",
+              "REQ-013:AC-02",
+              "REQ-013:AC-03",
+              "REQ-013:AC-04",
+              "REQ-013:AC-05",
+              "REQ-013:AC-06",
+              "REQ-013:AC-07"
+            ],
+            "exitCode": 0,
+            "timeoutSeconds": 300,
+            "stdoutExcerpt": "",
+            "stderrExcerpt": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n..........................\n----------------------------------------------------------------------\nRan 26 tests in 5.584s\n\nOK\n",
+            "stdoutTruncated": false,
+            "stderrTruncated": false,
+            "durationMs": 5848
+          }
+        ],
+        "durationMs": 6165,
+        "diagnostics": []
+      },
+      "stderr": ""
+    },
+    {
+      "operation": "verify",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "stdout",
+      "sha256": "f7126213a400c21d2783d94d9c7735056384632c2ae049464a3dacaca530f5d8",
+      "subjectCommit": "6ea08f884a292136ce44686a4e8dae4c5ad70632",
+      "role": "current_gate",
+      "roleReason": "REQ-007 の verify の一次結果。AC-12 の試験を含む84件 OK（reviewer-task040-quality-2026-12-22 が 6ea08f884 の clean な作業ツリーで実行した標準出力。控えは検分の後に削除した）",
+      "argv": [
+        "bitz",
+        "verify",
+        "REQ-007",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "verify",
+        "status": "passed",
+        "scope": "selected",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "targetResults": [
+          {
+            "target": "REQ-007",
+            "status": "passed",
+            "contextDigest": "sha256:26e4d3608803d2125ea9f835596d153b47fe34218e465089fc61667becdc0bdf",
+            "statements": [
+              "REQ-007:AC-01",
+              "REQ-007:AC-02",
+              "REQ-007:AC-03",
+              "REQ-007:AC-04",
+              "REQ-007:AC-05",
+              "REQ-007:AC-06",
+              "REQ-007:AC-07",
+              "REQ-007:AC-08",
+              "REQ-007:AC-09",
+              "REQ-007:AC-10",
+              "REQ-007:AC-11",
+              "REQ-007:AC-12",
+              "REQ-007:AC-13",
+              "REQ-007:AC-14",
+              "REQ-007:AC-15"
+            ],
+            "bindingRefs": [
+              "root::default"
+            ],
+            "diagnostics": []
+          }
+        ],
+        "revision": {
+          "commit": "6ea08f884a292136ce44686a4e8dae4c5ad70632",
+          "dirty": false
+        },
+        "commands": [
+          {
+            "bindingId": "root::default",
+            "workspaceId": "root",
+            "name": "default",
+            "status": "passed",
+            "termination": "exit",
+            "cwd": ".",
+            "argv": [
+              "uv",
+              "run",
+              "--project",
+              "plugins/bitz-core",
+              "python",
+              "tests/bitz-core/run_test_files.py",
+              "tests/bitz-core/test_gate_c.py",
+              "tests/tools/test_repo_wiring.py",
+              "tests/tools/test_unit_runner.py"
+            ],
+            "tests": [
+              "tests/bitz-core/test_gate_c.py",
+              "tests/tools/test_repo_wiring.py",
+              "tests/tools/test_unit_runner.py"
+            ],
+            "covers": [
+              "REQ-007:AC-01",
+              "REQ-007:AC-02",
+              "REQ-007:AC-03",
+              "REQ-007:AC-04",
+              "REQ-007:AC-05",
+              "REQ-007:AC-06",
+              "REQ-007:AC-07",
+              "REQ-007:AC-08",
+              "REQ-007:AC-09",
+              "REQ-007:AC-10",
+              "REQ-007:AC-11",
+              "REQ-007:AC-12",
+              "REQ-007:AC-13",
+              "REQ-007:AC-14",
+              "REQ-007:AC-15"
+            ],
+            "exitCode": 0,
+            "timeoutSeconds": 300,
+            "stdoutExcerpt": "",
+            "stderrExcerpt": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n....................................................................................\n----------------------------------------------------------------------\nRan 84 tests in 22.614s\n\nOK\n",
+            "stdoutTruncated": false,
+            "stderrTruncated": false,
+            "durationMs": 22818
+          }
+        ],
+        "durationMs": 23101,
+        "diagnostics": []
+      },
+      "stderr": ""
+    }
+  ],
+  "findings": [
+    {
+      "severity": "minor",
+      "location": ".github/workflows/ci.yml の check_collected",
+      "impact": "L3: 標準出力の控えを作れないと tail の失敗でその場で止まり、原因の ::error:: とまとめの判定が出ない。必ず失敗の側に倒れるので AC-04 と AC-07 に反せず、影響は原因の読みやすさだけである",
+      "evidence": "RUNNER_TEMP を実在しない場所にして手順を実行すると、tail の誤りの文だけが出て終了コード1になった（diff-review.md §6、§8）",
+      "resolved": false
+    },
+    {
+      "severity": "minor",
+      "location": "tests/tools/test_repo_wiring.py の test_required_check_needs_core_unit_success",
+      "impact": "L1: 集約のジョブ unit の行の前に exit 0 か set +e を加えて必須のチェックを無条件に通す変更を、試験が見つけなかった。299dfa8ec で行の全体を比べるようになった",
+      "evidence": "12d56e145 では2通りの写しで失敗せず、6ea08f884 では同じ2通りを含む4通りがすべて失敗した（diff-review.md §4）",
+      "resolved": true
+    },
+    {
+      "severity": "minor",
+      "location": "tests/tools/test_repo_wiring.py の CoreUnitCheckStepTests",
+      "impact": "L2: CI の起動の種類を減らす変更と、PR を絞り込む変更を、試験が見つけなかった。299dfa8ec で on の形を確かめる試験が加わった",
+      "evidence": "12d56e145 では2通りの写しで失敗せず、6ea08f884 では同じ2通りを含む5通りがすべて失敗した（diff-review.md §4）",
+      "resolved": true
+    },
+    {
+      "severity": "info",
+      "location": "tests/tools/test_repo_wiring.py",
+      "impact": "L4: 最後の行の確認を *OK*) に緩める、permissions を contents: write にする、検査の手順の前に git checkout の手順を加える、cron の曜日を変える、の4つを試験が見つけない。1つ目は終了コードの確認が残り、ほかの3つは REQ-013 も計画も試験を求めていない。今の ci.yml にはどれもない",
+      "evidence": "4通りの写しで試験が失敗しなかった（diff-review.md §4、§8）",
+      "resolved": false
+    }
+  ],
+  "conditions": [
+    {
+      "action": "L3（標準出力の控えを作れないときに原因の ::error:: が出ないこと）を残すか直すかを決め、残す場合は提案44 の残件に書く",
+      "owner": "司令塔",
+      "dueOrDecisionPoint": "判断は TASK-040 を done にするかを利用者が決めるとき。記載は PLAN-009 の P3（TASK-041）で提案44 を書くとき"
+    },
+    {
+      "action": "この記録を加えた PR #538 の最終の先頭で、必須のチェック3件が成功し、検査の手順の基準版がそのマージコミットの1番目の親であることを CI のログで確かめる",
+      "owner": "司令塔",
+      "dueOrDecisionPoint": "PR #538 の統合の前"
+    }
+  ],
+  "notRerun": [
+    {
+      "check": "6ea08f884 を先頭とする PR の CI",
+      "reason": "6ea08f884 は検分のときに push されていない。CI が実行した 5579acc1e との差分は JOURNAL の6行の追加だけなので、5579acc1e の結果を引き継いだ",
+      "evidenceIds": [
+        "pr-ci-log"
+      ],
+      "evidenceAvailable": true
+    },
+    {
+      "check": "main への push の CI での基準版（計画の main-ci-log。推奨）",
+      "reason": "統合の後でなければ確かめられない。PLAN-009 の P3 の TASK-041 で確かめる",
+      "evidenceIds": [],
+      "evidenceAvailable": false
+    },
+    {
+      "check": "定期と手動の起動、fork からの PR の、GitHub の上での実行",
+      "reason": "REQ-013 は、定期と手動を手順のシェルの試験だけで確かめると定めている。手動の起動には利用者の承認が要る。fork からの PR は ci.yml を読んで確かめただけである",
+      "evidenceIds": [],
+      "evidenceAvailable": false
+    },
+    {
+      "check": "bitz-sdd record verify TASK-040 の再実行",
+      "reason": "記録のファイルを書くので、この検分で書いてよいファイルの外になる。bitz verify TASK-040 を再実行し、記録と同じ contextDigest を確かめた",
+      "evidenceIds": [
+        "verify-record"
+      ],
+      "evidenceAvailable": true
+    },
+    {
+      "check": "PYTHONHASHSEED と並行の実行を変えた安定性の確認と、構文の誤りのあるモジュールの場面の、6ea08f884 でのやり直し",
+      "reason": "ci.yml と検査の道具は 12d56e145 と同じで、試験の変更は YAML を読む assert だけなので、12d56e145 での結果を引き継いだ",
+      "evidenceIds": [
+        "wiring-regression",
+        "diff-review"
+      ],
+      "evidenceAvailable": true
+    },
+    {
+      "check": "Core の単体試験の全件、適合試験、Gate の認定の手元での実行",
+      "reason": "依頼により省いた。PR の CI では、Core の単体試験1473件が OK で、Coreの適合試験が success だった。Gate A 認定は PR では実行しない",
+      "evidenceIds": [
+        "pr-ci-log"
+      ],
+      "evidenceAvailable": true
+    }
+  ],
+  "humanDecisionPending": true
+}

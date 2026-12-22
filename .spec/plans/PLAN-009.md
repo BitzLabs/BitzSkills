@@ -1,7 +1,7 @@
 ---
 id: PLAN-009
 title: "依存の向き、循環、分岐カバレッジの検査を CI で実行する"
-status: active
+status: done
 phases:
   - id: P1
     title: "要求"
@@ -29,12 +29,30 @@ phases:
       - verify: {scope: phase}
       - quality: {scope: phase}
       - manual: CI の手順のシェルを取り出して、違反、異常（終了コード2）、データを採る試験の失敗のそれぞれで失敗し、違反がなければ成功することを確かめて記録した
+    passed:
+      commit: "5a8a882d219d87bb8c02fb9f1aeb515560d03014"
+      at: "2026-12-22"
+      by: "hide"
+      manual:
+        - condition: "CI の手順のシェルを取り出して、違反、異常（終了コード2）、データを採る試験の失敗のそれぞれで失敗し、違反がなければ成功することを確かめて記録した"
+          result: "手順のシェルを合成のリポジトリで実行する試験（`tests/tools/test_repo_wiring.py`、26件 OK）で、違反、異常、データを採る試験の失敗のそれぞれで失敗し、違反がなければ成功することを確かめた。手順を計画の12通りに崩した写しは、すべて試験が失敗した。PR #538 の CI（実行 51023593521）でも2つの検査が成功し、基準版は `main` の先頭（`47fbdfd0`）だった。結果は TASK-040 の JOURNAL と品質レビューに記録した"
+      notes:
+        - "検査の変更（.github/workflows/ci.yml、.spec/requirements/REQ-008.md、.spec/requirements/REQ-013.md、ほか 4 件）: `REQ-008` と `REQ-013` は試験の登録だけ、`ci.yml` は2つの検査の手順と履歴の取得の追加、`tests/tools` の試験4件は TASK-038 と TASK-040 の変更で、意図した変更である。`REQ-007` AC-12 の試験は、分岐カバレッジのデータを採る手順1つだけを例外にするよう書き換え、弱まっていないことを独立品質レビューで確かめた"
   - id: P3
     title: "記録"
     exit:
       - tasks: done
       - lint: clean
       - manual: main へ統合した後の CI で2つの検査が動き、基準版が push の前のコミットであることを確かめ、結果を提案44 に書いた
+    passed:
+      commit: "c8c417a76a71b0441f5d1006f7453556c84537ac"
+      at: "2026-12-22"
+      by: "hide"
+      manual:
+        - condition: "main へ統合した後の CI で2つの検査が動き、基準版が push の前のコミットであることを確かめ、結果を提案44 に書いた"
+          result: "`main` への push の CI（実行 51031842383、統合した `678fd566`）で2つの検査が動き、基準版は push の前の `main` のコミット `b74f822c` だった。違反0件、警告0件で、22件のジョブはすべて成功した。結果と残件を提案44 の §8.5 に、CI で落とす条件の決定を D20 に書き、独立の検分で確かめた"
+      notes:
+        - "検査の変更（.spec/requirements/REQ-008.md、.spec/requirements/REQ-013.md）: 中身の変更はない。P2 の通過のコミット `5a8a882d` との差分は空で、`main` でのマージコミットが、P2 で確認済みの試験の登録を取り込んだために挙がったものである"
 ---
 
 # PLAN-009 依存の向き、循環、分岐カバレッジの検査を CI で実行する

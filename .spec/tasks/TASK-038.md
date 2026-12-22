@@ -1,7 +1,7 @@
 ---
 id: "TASK-038"
 title: "2つの検査が想定外の例外で終了コード2で終わるようにする"
-status: "open"
+status: "done"
 relations: {"addresses": ["REQ-008:AC-21", "REQ-008:AC-22"]}
 changes: ["tests/tools/arch_check.py", "tests/tools/branch_coverage_check.py", "tests/tools/changed_lines.py", "tests/tools/test_arch_check.py", "tests/tools/test_branch_coverage_check.py", "tests/tools/test_changed_lines.py", ".spec/requirements/REQ-008.md", ".spec/extensions/bitz-sdd/TASK-038/", ".spec/extensions/bitz-quality/TASK-038/"]
 x-plan: PLAN-009

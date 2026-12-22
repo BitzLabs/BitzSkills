@@ -125,6 +125,10 @@ evals/skills/        # スキルの評価の実行器、ケース、契約、結
 - CI は unit の層を UnitRunner で実行し、終了コードに加えて、標準出力の最後の行が`OK`で始まることを確かめる
   （試験の中の`os._exit(0)`などで報告なしに終了コード0になる場合に備える）。Gate C の認定の単体試験は、
   `tests/bitz-core/`と`tests/unit/bitz-core/`の試験ファイルを`run_test_files.py`の1回の実行でまとめて実行する（REQ-007 AC-12、AC-13）
+- CI のジョブ`core-unit`は、最後の手順で、ArchCheck、分岐カバレッジのデータの採取、BranchCoverageCheck を実行する（REQ-013）。
+  基準版は、PR ではマージコミットの1番目の親、`main`への push では push の前のコミット、定期と手動ではチェックアウトしたコミットとする。
+  依存の向きの違反、循環、異常（終了コード2）、データを採る試験の失敗は、必須のチェック「Coreの単体試験」を落とす。
+  複雑度と引数の数の警告と、分岐カバレッジの割合では落とさない。結果は CI のログで見る
 - fixture を変更したら Gate A を再認定する（ADR-051）
 - fixture の期待値は、仕様だけを根拠に決める。Core の実装を読んで期待値を合わせない（ADR-049）
 - `fixtures/core/conformance/diagnostic-coverage.json`は、診断レジストリ（`05_診断レジストリ.md`）の構造化表との1対1の網羅と根拠文書の実在を検査する（ADR-094）。
