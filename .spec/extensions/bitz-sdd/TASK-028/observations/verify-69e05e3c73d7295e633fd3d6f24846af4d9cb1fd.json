@@ -1,0 +1,109 @@
+{
+  "operation": "verify",
+  "status": "passed",
+  "exitCode": 0,
+  "source": "stdout",
+  "sha256": "497942d1f62a501f0e22d8025b6018885ec0b823b3fcd0b0b158e0114ee3cfe9",
+  "subjectCommit": "69e05e3c73d7295e633fd3d6f24846af4d9cb1fd",
+  "role": "current_gate",
+  "roleReason": "bitz-sdd record verify が subjectCommit の作業ツリーで実行した結果",
+  "argv": [
+    "bitz",
+    "verify",
+    "TASK-028",
+    "--format",
+    "json"
+  ],
+  "cwd": ".",
+  "rawResult": {
+    "schemaVersion": "1.0",
+    "operation": "verify",
+    "status": "passed",
+    "scope": "selected",
+    "workspace": {
+      "id": "root",
+      "path": "."
+    },
+    "targetResults": [
+      {
+        "target": "TASK-028",
+        "status": "passed",
+        "contextDigest": "sha256:6afe8b3872bc155b0a11d9b04e8e7839ec1040b57558976b04b9615d39e143df",
+        "statements": [
+          "REQ-008:AC-01",
+          "REQ-008:AC-02",
+          "REQ-008:AC-03",
+          "REQ-008:AC-04",
+          "REQ-008:AC-05",
+          "REQ-008:AC-06",
+          "REQ-008:AC-07",
+          "REQ-008:AC-08",
+          "REQ-008:AC-09",
+          "REQ-008:AC-10",
+          "REQ-008:AC-11",
+          "REQ-008:AC-12"
+        ],
+        "bindingRefs": [
+          "root::tools-arch"
+        ],
+        "diagnostics": []
+      }
+    ],
+    "revision": {
+      "commit": "69e05e3c73d7295e633fd3d6f24846af4d9cb1fd",
+      "dirty": false
+    },
+    "commands": [
+      {
+        "bindingId": "root::tools-arch",
+        "workspaceId": "root",
+        "name": "tools-arch",
+        "status": "passed",
+        "termination": "exit",
+        "cwd": ".",
+        "argv": [
+          "uv",
+          "run",
+          "--project",
+          "plugins/bitz-core",
+          "--with",
+          "ruff==0.17.8",
+          "--with",
+          "coverage==7.18.0",
+          "python",
+          "tests/bitz-core/run_test_files.py",
+          "tests/tools/test_arch_check.py",
+          "tests/tools/test_changed_lines.py"
+        ],
+        "tests": [
+          "tests/tools/test_arch_check.py",
+          "tests/tools/test_changed_lines.py"
+        ],
+        "covers": [
+          "REQ-008:AC-01",
+          "REQ-008:AC-02",
+          "REQ-008:AC-03",
+          "REQ-008:AC-04",
+          "REQ-008:AC-05",
+          "REQ-008:AC-06",
+          "REQ-008:AC-07",
+          "REQ-008:AC-08",
+          "REQ-008:AC-09",
+          "REQ-008:AC-10",
+          "REQ-008:AC-11",
+          "REQ-008:AC-12"
+        ],
+        "exitCode": 0,
+        "timeoutSeconds": 300,
+        "stdoutExcerpt": "",
+        "stderrExcerpt": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n..................................................................\n----------------------------------------------------------------------\nRan 66 tests in 3.293s\n\nOK\n",
+        "stdoutTruncated": false,
+        "stderrTruncated": false,
+        "durationMs": 3624
+      }
+    ],
+    "durationMs": 3842,
+    "diagnostics": []
+  },
+  "stderr": ""
+}

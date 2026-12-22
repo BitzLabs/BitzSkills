@@ -6,7 +6,7 @@ import os
 import stat
 from collections.abc import Iterator
 
-from . import index_inputs, lex, messages
+from . import inputwatch, lex, messages
 from .config import Diagnostic
 
 _RESERVED = frozenset({"reports", "journal", "plans"})
@@ -29,7 +29,7 @@ class DiscoveryError(Exception):
 
 def _entries(directory: str, relative: str) -> Iterator[tuple[str, int]]:
     try:
-        with index_inputs.directory_fd(directory) as fd:
+        with inputwatch.directory_fd(directory) as fd:
             for name in sorted(os.listdir(directory if fd is None else fd)):
                 if relative == ".spec" and name in _RESERVED:
                     continue

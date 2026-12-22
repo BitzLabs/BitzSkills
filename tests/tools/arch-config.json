@@ -1,0 +1,41 @@
+{
+  "schemaVersion": "1.0",
+  "packages": [
+    {
+      "name": "bitz",
+      "path": "plugins/bitz-core/src/bitz",
+      "pureCore": [
+        "bitz",
+        "bitz.cliargs",
+        "bitz.contextrender",
+        "bitz.digest",
+        "bitz.earsai",
+        "bitz.earsai.ir",
+        "bitz.earsai.lexer",
+        "bitz.earsai.parser",
+        "bitz.earsai.scanner",
+        "bitz.errors",
+        "bitz.frontmatter",
+        "bitz.lex",
+        "bitz.limits",
+        "bitz.messages",
+        "bitz.redact",
+        "bitz.resultmodel",
+        "bitz.textrender",
+        "bitz.textutil",
+        "bitz.yamlsafe"
+      ],
+      "cycleExceptions": []
+    },
+    {
+      "name": "bitz_sdd",
+      "path": "plugins/bitz-sdd/src/bitz_sdd",
+      "pureCore": [
+        "bitz_sdd",
+        "bitz_sdd.graph",
+        "bitz_sdd.yamlstrict"
+      ],
+      "cycleExceptions": []
+    }
+  ]
+}

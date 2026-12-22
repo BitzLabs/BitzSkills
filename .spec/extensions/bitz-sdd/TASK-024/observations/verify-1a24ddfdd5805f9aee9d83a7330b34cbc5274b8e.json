@@ -1,0 +1,87 @@
+{
+  "operation": "verify",
+  "status": "passed",
+  "exitCode": 0,
+  "source": "stdout",
+  "sha256": "9c138f75ed7dd57fe071cfd61b0ffb8414fe5d990676ecd678f267d0c021fe5e",
+  "subjectCommit": "1a24ddfdd5805f9aee9d83a7330b34cbc5274b8e",
+  "role": "current_gate",
+  "roleReason": "bitz-sdd record verify が subjectCommit の作業ツリーで実行した結果",
+  "argv": [
+    "bitz",
+    "verify",
+    "TASK-024",
+    "--format",
+    "json"
+  ],
+  "cwd": ".",
+  "rawResult": {
+    "schemaVersion": "1.0",
+    "operation": "verify",
+    "status": "passed",
+    "scope": "selected",
+    "workspace": {
+      "id": "root",
+      "path": "."
+    },
+    "targetResults": [
+      {
+        "target": "TASK-024",
+        "status": "passed",
+        "contextDigest": "sha256:3827ad8a0377c233d6b8d7123b2a4916bb9077576fac6c708e6a2a3077a4c262",
+        "statements": [
+          "REQ-007:AC-12",
+          "REQ-007:AC-13",
+          "REQ-007:AC-14"
+        ],
+        "bindingRefs": [
+          "root::default"
+        ],
+        "diagnostics": []
+      }
+    ],
+    "revision": {
+      "commit": "1a24ddfdd5805f9aee9d83a7330b34cbc5274b8e",
+      "dirty": false
+    },
+    "commands": [
+      {
+        "bindingId": "root::default",
+        "workspaceId": "root",
+        "name": "default",
+        "status": "passed",
+        "termination": "exit",
+        "cwd": ".",
+        "argv": [
+          "uv",
+          "run",
+          "--project",
+          "plugins/bitz-core",
+          "python",
+          "tests/bitz-core/run_test_files.py",
+          "tests/bitz-core/test_gate_c.py",
+          "tests/tools/test_repo_wiring.py"
+        ],
+        "tests": [
+          "tests/bitz-core/test_gate_c.py",
+          "tests/tools/test_repo_wiring.py"
+        ],
+        "covers": [
+          "REQ-007:AC-12",
+          "REQ-007:AC-13",
+          "REQ-007:AC-14"
+        ],
+        "exitCode": 0,
+        "timeoutSeconds": 300,
+        "stdoutExcerpt": "",
+        "stderrExcerpt": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n.................................\n----------------------------------------------------------------------\nRan 33 tests in 2.899s\n\nOK\n",
+        "stdoutTruncated": false,
+        "stderrTruncated": false,
+        "durationMs": 3082
+      }
+    ],
+    "durationMs": 3328,
+    "diagnostics": []
+  },
+  "stderr": ""
+}

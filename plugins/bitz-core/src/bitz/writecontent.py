@@ -10,6 +10,7 @@ from ruamel.yaml.error import YAMLError
 from ruamel.yaml.nodes import MappingNode, ScalarNode, SequenceNode
 
 from . import basecompare, frontmatter as fm, yamlsafe
+from .stdio import write_stdout_utf8
 
 _TEMPLATES = {
     "req": ("draft", ("Intent", "Acceptance Criteria", "Verification")),
@@ -70,8 +71,6 @@ def _test_input(value):
 
 
 def _help(op):
-    from .cli import _write_stdout_utf8
-
     lines = [f"bitz {_SYNTAX[op]} [--dry-run] [--format text|json]",
              "--dry-run  書き込まず変更案を表示    --format  出力形式を選択"]
     if op == "init":
@@ -83,7 +82,7 @@ def _help(op):
         lines.append("配列項目（反復可） " + " ".join(("--" if op == "new" else "") + f for f in _ARRAYS))
         lines.append("--tests の値は path、covers、任意の command を含む JSON オブジェクト")
         lines.append("--verify  REQ・TECH の検証コマンド名を設定")
-    _write_stdout_utf8("\n".join(lines) + "\n")
+    write_stdout_utf8("\n".join(lines) + "\n")
 
 
 def parse_args(argv: list[str]) -> Namespace:

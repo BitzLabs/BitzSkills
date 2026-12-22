@@ -57,7 +57,8 @@ phases:
       - lint: clean
       - verify: {scope: phase}
       - quality: {scope: phase}
-      - manual: 純粋核として列挙するモジュールと循環の例外を、利用者が決めた
+      - manual: 純粋核として列挙するモジュールを、利用者が決めた
+      - manual: bitz の既存の2つの循環を取り除いた変更で、arch の循環が0件になり、AGENTS.md の検証コマンドの「Core の単体試験」「Core の unit の層の単体試験」「Core の適合試験」（Step 5 まで）が通り、「Gate B 認定」（--step 5）をローカルで実行して、root で再現できない WRITE-021 のほかに失敗がなく、root 以外で書込みの適合試験の全件が通ったことを記録した
       - manual: arch とコードの分岐カバレッジの検査を、このリポジトリで実行して結果を記録した
   - id: P4
     title: "記録"
@@ -85,7 +86,7 @@ Core 1.1.0 の `verify --dry-run` と `verify --command` を実際に使う。
 | PLAN の範囲 | 計測と方針（P1）、unit の層（P2）、arch と分岐カバレッジ（P3）、記録（P4）。`arch` の CI への組み込みと Step 3（ADR とスキルの規範）は後の PLAN に回す |
 | REQ の登録の書き換え | 移した試験を登録している承認済みの REQ（計測の時点では REQ-001 だけ）の `tests` のパスと `verify` のコマンドを変えることは、受入条件を変えないので意味の変更としない（D9）。書き換える前に、対象と差分を利用者に示す |
 | 複雑度と引数の数 | 変えた関数だけに当て、超えたら警告にする（D10） |
-| 純粋核と循環 | 純粋核は設定に列挙する。既存の2つの循環は例外として列挙して報告だけにし、それ以外の循環は違反にする（D11）。列挙は P3 で利用者が決める |
+| 純粋核と循環 | 純粋核は設定に列挙する。既存の2つの循環は例外として列挙して報告だけにし、それ以外の循環は違反にする（D11）。列挙は P3 で利用者が決める。既存の2つの循環の扱いは、2026-12-21 に ADR-106 で改めた（下の「既存の循環」の行） |
 | 遅い2件の試験 | 入力を軽くして unit に移す。確かめている内容は保つ（D12） |
 | コードの分岐カバレッジ | 分岐の単位で測る道具を作る（D13） |
 | REQ-008 の承認 | P3 の初めに判断する（D14） |
@@ -93,12 +94,27 @@ Core 1.1.0 の `verify --dry-run` と `verify --command` を実際に使う。
 | CI での遮断 | CI の単体試験の手順でも UnitRunner で実行する（D16） |
 | 遮断を回り込む経路（2026-12-21） | 差し替えていない下の層の関数（`posix.system` など）、試験自身が差し替えを戻すこと、`os._exit` は REQ-007 の範囲の外として受け入れ、REQ-007 を変えない。`os._exit` で失敗が隠れることに備え、TASK-024 で CI の手順に UnitRunner の出力の最後の行が `OK` で始まることの確認を加える。macOS では実行しない。提案44 には P4 で書く |
 | P2 の manual の verify のコマンド（2026-12-21） | unit-sdd を使う試験の登録がないので、`bitz verify --command unit-sdd` は `SPEC-VERIFY-UNASSIGNED-001` で blocked（終了コード2）になる。`tests/unit/bitz-sdd/test_yaml_strict.py` は bitz-sdd の spec/01 §5 の試験で、`.spec` の REQ の受入条件に対応しない。P2 の manual の文をこの結果に合わせて改める。unit-sdd の試験を登録するための REQ は P2 で起こさない |
+| 既存の循環（2026-12-21） | 既存の2つの循環は、置き場所の悪い依存を関数の中の遅延の import で避けたものなので、例外として列挙せず、P3 で `bitz` の振る舞いを変えずに取り除く。D11 の例外の部分を ADR-106 で改める（2026-12-21 に利用者が承認し、accepted）。循環の例外を列挙する仕組み（REQ-008 の AC-04 と AC-05）は残し、設定には何も列挙しない。P3 の manual の1件目から「循環の例外」を除いた |
+| REQ-008 の論点（2026-12-21） | 循環は2つ以上のモジュールからなる強連結成分を1件と数え、例外はモジュールの集合が一致する場合だけ当てる（N2）。import の辺は名指しした先だけに張り、親のパッケージの `__init__` への暗黙の辺は張らない（N2。最上位の両パッケージの `__init__.py` に import はない。サブパッケージ `bitz.earsai` の `__init__.py` は import を持ち、暗黙の辺を張ると `bitz.earsai`・`bitz.earsai.lexer`・`bitz.earsai.parser` が3つ目の循環になる。REQ-008 の承認のときに利用者が確かめる）。データにない純粋核のモジュールは終了コード2とし、AC-12（今の AC-13）は「指定したデータ」とする（L5）。基準版は既定を持たず、毎回指定する（L6）。ruff は 0.17.8 に固定する（L8）。追跡していない新しいファイルは全行、名前の変更は改名の検出で対応付けて差分の行だけを変えた行とする（L9）。AC-01 は同じパッケージに限り、外部のライブラリは禁じない（L7） |
+| REQ-008 の検分の指摘（2026-12-21） | 独立の検分（c7b644fe が対象）の指摘を受けて、司令塔が次の定義を REQ-008 の草案に加えた。REQ-008 の承認のときに利用者が確かめる。絶対の形の import も相対の形と同じ規則で辺に直し、パッケージの `__init__.py` はパッケージの名前で表して純粋核に列挙できる（`from bitz_sdd import __version__` のため）。検査の対象のファイルは、パッケージの下の追跡している `*.py` と、除外されない追跡していない `*.py` とする。改名の検出は類似度50%で行い、利用者の `diff.*` の設定によらない。追跡していないファイルは改名の対応付けに使わない。削除だけの箇所は直前と直後の行を変えた行とする。`TYPE_CHECKING` の除外は単純な形の条件だけに当てる。ruff は注記 `# noqa` に従わない。coverage は 7.18.0 に固定する。閾値は0以上100以下の百分率とする。再検分（2d9d6841 が対象）の指摘で、変えた行の分岐を coverage の解析が数える組と論理行で定め、ruff を起動できない場合、分岐や版の合わないデータ、構文解析の失敗、パッケージのディレクトリがない場合を終了コード2の句に加えた。差分はパッケージのディレクトリに絞り、`.gitattributes` の差分の属性によらず、パッケージの外から移したファイルは全行とし、作業ツリーにないファイルは対象から外した。終了コード2の句が重なるときは理由を少なくとも1つ書けばよいとし、PLR0913 の説明を `dummy-variable-rgx` に改めた。3回目の検分（793391a9 が対象）の指摘で、論理行を複合文の節ごとのヘッダーの行と定め、ruff の異常終了を終了コードで定めた。古いデータの検出と、消したモジュールを名指す辺の扱いは P3 の TASK の設計で決める。設定の不正と古くなった循環の例外の受入条件を加え、受入条件の番号を AC-01〜20 に振り直した |
+| 純粋核のモジュール（2026-12-21） | 利用者が、ファイル、環境、時刻、標準出力を直接扱わず、依存が純粋核の中で閉じるモジュールの集合に決めた（P3 の manual の1件目）。`bitz` の20件: `bitz`、`bitz.cliargs`、`bitz.contextrender`、`bitz.digest`、`bitz.earsai`、`bitz.earsai.ir`、`bitz.earsai.lexer`、`bitz.earsai.parser`、`bitz.earsai.scanner`、`bitz.errors`、`bitz.execfile`、`bitz.frontmatter`、`bitz.lex`、`bitz.limits`、`bitz.messages`、`bitz.redact`、`bitz.resultmodel`、`bitz.textrender`、`bitz.textutil`、`bitz.yamlsafe`。`bitz_sdd` の3件: `bitz_sdd`、`bitz_sdd.graph`、`bitz_sdd.yamlstrict`。候補は、司令塔が `ast` で関数の名前（`open`、`read_bytes`、`stat`、`now` など）と属性（`environ`、`stdout` など）から I/O の呼び出しを判定し、依存が閉じるまで除いて求めた目安である。このほかの候補として、REQ-008 の AC-02 の4つのモジュールを import しないだけで閉じる集合（`bitz` 26件、`bitz_sdd` 21件。ファイルを読み書きするモジュールを含む）と、構文解析の核だけの集合を示した。設定に書く TASK で、各モジュールの I/O の有無をコードで確かめ直し、合わないものがあれば変えずに利用者に上げる。`bitz_sdd` の規則のモジュールの多くはファイルを直接読むので純粋核に入らないことを、P4 で提案44 に書く |
+| 純粋核から `bitz.execfile` を外す（2026-12-21） | TASK-028 でコードを確かめ直したところ、`bitz.execfile` の関数 `resolve_executable` が、ファイルの存在と実行権を `os.path.isfile` と `os.access` で直接調べていた。利用者が純粋核から外すことに決めた。純粋核は `bitz` の19件と `bitz_sdd` の3件になる。ほかの純粋核のモジュールは `bitz.execfile` を import していない |
+| Gate B のローカルの認定（2026-12-21） | TASK-029 の e7159b56 で、clean tree で Gate B 認定（`--step 5`）を実行すると、書込みの適合試験の WRITE-021 だけが2組とも「親の作成禁止を再現できない環境」で失敗した（終了コード1）。この環境は uid 0（root）で実行するので、書込みを禁じたディレクトリを作れない。TASK-029 の前の ebb16693 でも同じである。適合試験の2組の報告は一致し、index と verify の補助は passed。uid 65534 に権限を下げて書込みの適合試験だけを実行すると 21件 Passed。利用者が、これで P3 の manual と ADR-106 の Decision 3 の「Gate B をローカルで通す」に代え、main へ統合した後の CI で Gate B の認定を確かめることに決めた |
+| `elif TYPE_CHECKING:` の本体（2026-12-21） | TASK-028 の独立品質レビューの指摘 F3。REQ-008 は単純な形の `if TYPE_CHECKING:` の本体を import から除くと定め、`if X: … elif TYPE_CHECKING:` の本体は書いていない。実装は、実行時に動かない本体なのでこれも除いていた。利用者が、除いたままにすることに決めた。REQ-008 の文は変えない |
+| Gate B の条件の文（2026-12-22） | TASK-029 の独立品質レビュー（2b0249b8 が対象、ready_with_conditions）が、TASK-029 の完了条件、P3 の manual、ADR-106 の Decision 3 の文と、上の行の代わりの確認との食い違いを指摘した。利用者が、TASK-029 の完了条件と P3 の条件の文を代わりの確認に合わせて改めることに決めた。ADR-106 の本文は変えない。ADR-106 の Decision 3 の「ローカルで実行して通る」を文字どおりには満たしていないことは、この行に残す。main への統合の後の CI では、「Coreの適合試験」（Gate B の集約。書込みの適合試験を含まない）と「Coreの単体試験と拡張機能の適合試験」（WRITE-021 を含む）の両方が通ることを確かめる |
+| 想定外の例外の終了コード（2026-12-22） | ArchCheck と BranchCoverageCheck は、想定外の例外が起きると Python の既定の終了コード1になり、違反や閾値割れと区別できない（TASK-028 のレビューの F4、TASK-030 のレビューの F1）。成功と取り違えることはない。利用者が、今は直さず、P4 で提案44 に残件として書くことに決めた |
+| 独立品質レビューのモデル（2026-12-22） | 定義（`.claude/agents/reviewer.md`）の fable が利用の上限に達したので、利用者の決定で、TASK-029 と TASK-030 のレビューを opus で行った。TASK-031 のレビューも fable の上限で止まったので、利用者が、P3 を通過するまでの検分は opus で行うことに決めた。このブランチでは定義を変えていない。その後、main の 9c53ca76 が定義を opus に戻したので、取り込みの後は定義どおりのモデルになった |
+| P3 の通過の時期（2026-12-22） | TASK-029 の独立品質レビューが、main への統合の後の CI の確認を、P3 を通過する前に行うことを条件にした。利用者が、P3 の変更を先に PR で main へ統合し、統合の後の CI で「Coreの適合試験」と「Coreの単体試験と拡張機能の適合試験」が通ることを確かめてから、P3 の通過を記録することに決めた |
 
 ## 進め方
 
 - 提案資料、REQ、AGENTS.md、`agents/` の役割定義の文言は、司令塔が書く
 - 試験の移動、`parents[2]` の直し、遅い2件の試験の軽量化、UnitRunner と ArchCheck と BranchCoverageCheck の実装とその単体試験は、`implementer` へ委譲する。
-  委譲の指示には、Skill ツールとスキルを使わないことを書く。Core の fixture と `plugins/*/src/` には触れない
+  委譲の指示には、Skill ツールとスキルを使わないことを書く。Core の fixture と `plugins/*/src/` には触れない。
+  ただし、`bitz` の既存の2つの循環を取り除く変更（ADR-106）に限り、`plugins/bitz-core/src/bitz/` の変更を `implementer` へ委譲する。fixture は変えない
+- 循環を取り除く TASK は、P3 の TASK として TASK、JOURNAL、verify と品質の記録で管理する。Core の実装は AGENTS.md の「スキルの利用」の「使う範囲」の外なので、
+  この TASK ではスキルの手順に従わない（`sdd-implement` による前後の確認も使わない）。記録は、司令塔と `reviewer` がスキルを使わずに作る。
+  受入れでは、ADR-106 の Decision 3 のとおり、arch の循環が0件であること、Core の単体試験（unit の層を含む）と Step 5 までの適合試験が通ること、Gate B の認定（`--step 5`）をローカルで通すこと（root で再現できない WRITE-021 は、root 以外での確認で代える。「決めたこと」の「Gate B のローカルの認定」）を確かめる
 - P2 の TASK の `changes` には、次を含める: `tests/unit/`、UnitRunner の置き場、移す前の試験ファイル、REQ-001、REQ-007、`.spec/bitz.yaml`、`.github/workflows/ci.yml`、
   `tests/bitz-core/certify_gate_c.py`、`tests/bitz-core/run_test_files.py`、AGENTS.md（検証コマンドと構成の図）、`agents/fixture-author.md`（`tests/unit/bitz-core/` も変更しない対象にする）、
   implementer の定義（`.claude/agents/implementer.md`、`.codex/agents/implementer.toml`、`.agents/plugins/bitz-subagents/agents/implementer.md`）、`plugins/bitz-core/README.md`、
@@ -106,9 +122,13 @@ Core 1.1.0 の `verify --dry-run` と `verify --command` を実際に使う。
   AGENTS.md の検証コマンドと対応させる。変える前に差分を利用者に示す）、verify と品質の記録の置き場
 - UnitRunner 自身の試験は、UnitRunner を子のプロセスとして起動すると遮断に当たるので、`tests/unit/` に置かない。置き場は P2 の設計で決める
 - 遅い2件の試験を軽くしたときは、軽くした試験が、出力を全部保持する実装や再帰で落ちる実装で失敗することを確かめ、検分で示す（D12）
+- P3 の TASK は、TASK-028（ArchCheck）、TASK-029（循環の除去）、TASK-030（BranchCoverageCheck）、TASK-031（このリポジトリでの実行）の順に進める。
+  TASK-028 と TASK-030 は、REQ-008、AGENTS.md、`tests/tools/changed_lines.py` を共有するので、両方の変更が終わってから、両方の品質の証拠を集める。
+  TASK-028 は P2 の TASK-024 の `changes`（`.github/workflows/ci.yml`、`tests/tools/test_repo_wiring.py`、AGENTS.md）を変えるので、P2 の verify と品質の記録は、P3 の変更が終わってから P3 を通過する前に採り直す
 - 提案資料を、verify と quality の条件を持つ段階（P2、P3）の TASK の `changes` に入れない（提案40 §3.4 の発見13）。結果は、それらの条件を持たない P4 の TASK で書く。
   P2 と P3 の経過は、JOURNAL とこの PLAN の本文に書く
-- この PLAN の作業で、PLAN-003 の P3 の観察（sdd-track に照会だけを頼む、0.12.0 の改良と提案40 の発見1・4 の運用、AGENTS.md との食い違い、範囲の外でのスキルの選択）を行い、TASK-013 の JOURNAL に書く
+- この PLAN の作業で、PLAN-003 の P3 の観察（sdd-track に照会だけを頼む、0.12.0 の改良と提案40 の発見1・4 の運用、AGENTS.md との食い違い、範囲の外でのスキルの選択）を行い、TASK-013 の JOURNAL に書く。
+  PLAN-003 は origin/main で done になり（PR #532、2026-12-21）、TASK-013 も done になったので、以後の観察は TASK-013 には書かず、この PLAN の TASK の JOURNAL に書き、P4 で提案48 に書く
 
 ## 経過の記録
 
@@ -122,7 +142,7 @@ Core 1.1.0 の `verify --dry-run` と `verify --command` を実際に使う。
 
 ## REQ-008 を承認する前に決めること
 
-P3 の初めに、利用者が決める（再検分の指摘による）。
+P3 の初めに、利用者が決める（再検分の指摘による）。2026-12-21 にすべて決めた。決めた内容は、決めたことの表の「REQ-008 の論点（2026-12-21）」と「既存の循環（2026-12-21）」の行にある。その後の検分の指摘で司令塔が加えた定義は「REQ-008 の検分の指摘（2026-12-21）」の行にあり、REQ-008 の承認のときに利用者が確かめる。受入条件の番号は、その時に AC-01〜20 に振り直した（この節と経過の記録の番号は、振り直す前のもの）。
 
 - 循環の単位（2つ以上のモジュールからなる強連結成分か、単純な閉路か）と、例外を当てる規則（モジュールの集合が一致する場合だけか）（N2）
 - import をモジュールの間の辺へ直す規則（`from . import x` と `from .m import f` の行き先、親のパッケージの `__init__` への辺、サブパッケージの書き方）。
@@ -136,4 +156,4 @@ P3 の初めに、利用者が決める（再検分の指摘による）。
 ## 確かめていないこと
 
 - 移した後に、CI と Gate C の認定の道具が、移す前と同じ件数の単体試験を集めること（P2 で確かめる）
-- 基準版の既定の値と、`.spec/bitz.yaml` の `arch` などのコマンドの形（P3 の設計で決める）
+- `.spec/bitz.yaml` の `arch` などのコマンドの形（P3 の設計で決める。基準版は既定を持たないと 2026-12-21 に決めた）
