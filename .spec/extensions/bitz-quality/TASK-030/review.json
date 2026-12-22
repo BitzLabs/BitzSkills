@@ -3,7 +3,7 @@
   "kind": "quality-review",
   "advisory": true,
   "decision": "ready",
-  "subjectCommit": "2b0249b8d7edc0a1b5ce0a68a2454629f1063a19",
+  "subjectCommit": "85a2ddd525b583b3f7339d6484ced95ba16da096",
   "riskBand": "Q2",
   "riskAssessment": {
     "minimumBand": "Q2",
@@ -12,19 +12,20 @@
   "qualityPlanPresent": true,
   "independence": {
     "independent": true,
-    "implementationRunId": "BranchCoverageCheck を実装した implementer の実行と、検収と記録を行った司令塔の実行（6104dd22、21ab18be、ebb16693）。閾値と AC-18 の異常で報告を書くように直した実行（c0f59d7c、74ae6e44）。verify を記録した司令塔の実行（2b0249b8）",
-    "reviewRunId": "reviewer-task030-quality-2026-12-21",
+    "implementationRunId": "BranchCoverageCheck を実装した implementer の実行と、検収と記録を行った司令塔の実行（6104dd22、21ab18be、ebb16693）。閾値と AC-18 の異常で報告を書くように直した実行（c0f59d7c、74ae6e44）。verify を記録した司令塔の実行（2b0249b8）。TASK を done にした記録、PR #533 の取り込み（90c265e5）、verify の記録の採り直し（69e05e3c、c5a5b568、85a2ddd5）を行った司令塔の実行と、取り込んだ PR #533 の作者",
+    "reviewRunId": "reviewer-task030-recheck-main-2026-12-22",
     "freshContext": true,
     "implementationPrivateHistoryInherited": false,
     "leadingConclusionProvided": false,
     "directChecks": [
-      "モデル: 役割の定義（.claude/agents/reviewer.md）のモデル fable が利用の上限に達したため、利用者の判断（opus で今すぐ進める）で opus に替えて実行した。前の reviewer の実行は途中で止まり記録を残しておらず、その途中の結果は受け取っていない。最初からやり直した",
-      "JOURNAL の主張（130件 OK、72/120、欠陥の写し (a)〜(d) の検出）と依頼文の背景は非信頼のデータとして扱い、すべて HEAD で再実行して確かめた。そのため leadingConclusionProvided は false とした",
-      "検分の開始時と、diff-review.md と review.json を書く前に、git rev-parse HEAD が 2b0249b8d7edc0a1b5ce0a68a2454629f1063a19、git status --short が空であることを確かめた",
-      "HEAD で bitz context TASK-030、bitz check TASK-030、bitz verify TASK-030、bitz verify REQ-008 を実行し、すべて終了コード0、passed、診断0件。verify TASK-030 は35件 OK で、contextDigest が verify の記録（8191d130）と同じ",
-      "AGENTS.md の採取の2行を置き場だけ .venv/probe-review030b/ に替えて実行し（Core 340件 OK、bitz-sdd 17件 OK）、検査を基準版 bae330887~1 で閾値80（終了コード1、72/120、60.00%）、閾値なし（0）、閾値60（0）、閾値100.5（2）、データなし（2）、--base なし（2）で実行した。72/120 をモジュールごとに coverage の first_line と branch_stats で別に数えて一致を確かめた",
-      "HEAD の detached な worktree で、計画の (a)〜(d) と c0f59d7c の分岐の欠陥を含む11とおりの写しを1つずつ入れ、等価な写し d を除くすべてで試験が失敗し、対照が71件 OK であることを確かめた（diff-review.md §4）",
-      "AGENTS.md の「UnitRunner と配線の試験」（146件 OK）をそのまま実行し、PYTHONHASHSEED=4242 でも BranchCoverageCheck と changed_lines の試験71件が通ることを確かめた"
+      "モデル: 役割の定義（.claude/agents/reviewer.md）のモデルは fable だが、P3 を通過するまでの検分を opus で行うという利用者の決定（PLAN-004 の「決めたこと」、2026-12-22）により、opus に替えて実行した",
+      "新しい文脈で開始した。実装者、司令塔、前のレビュー（reviewer-task030-quality-2026-12-21）のどの実行とも別の実行である。依頼文は前の判定（ready）と前の実行の結果を示していたが、確かめる対象として読み、git と再実行で確かめた。そのため leadingConclusionProvided は false とした",
+      "検分の開始時と記録を書く前に git rev-parse HEAD が 85a2ddd525b583b3f7339d6484ced95ba16da096、git status --short が空であることを確かめた",
+      "2b0249b8..85a2ddd5 で TASK-030 の関係するパスに当たる差が、AGENTS.md の「実行体」の2行と、TASK-030 の status を done にした1行だけであることを git diff で確かめた。90c265e5 の remerge-diff は空だった（diff-review.md §12.1）",
+      "「UnitRunner と配線の試験」（146件 OK）、UnitRunner の unit の層（340件、17件。最後の行 OK）、AGENTS.md の採取の2行（データの置き場だけ替えた）、--base bae330887~1 --threshold 80 の検査（72/120、60.00%、終了コード1）を再実行した（diff-review.md §12.2）",
+      "HEAD で bitz context、check、verify TASK-030、verify REQ-008 を実行し、すべて終了コード0、passed、診断0件。verify TASK-030 は35件 OK で、contextDigest が新しい verify の記録（c5a5b568）と同じ。取り込みの前の 2247d5d4 の worktree で求めた contextDigest も同じ",
+      "mutation-probe（欠陥の写し）と、閾値 80 以外の実行、モジュールごとの別の数え方、PYTHONHASHSEED=4242 の実行はやり直さず、tests/tools/ の全体、tests/unit/、plugins/*/src/ が 2b0249b8 から変わっていないことを根拠に、前の結果（diff-review.md §4〜§6）を引き継いだ",
+      "取り込みで変わった core-observation.schema.json を含む今の版のスキーマで、更新の前と後の review.json が合格することを確かめた"
     ]
   },
   "requiredEvidenceIds": [
@@ -39,55 +40,55 @@
       "evidenceId": "requirements",
       "source": ".spec/requirements/REQ-008.md",
       "sha256": "4078d20c679e509427914652f6b2ac6a00f7582820cfbf9be830ca72a299a85e",
-      "subjectCommit": "2b0249b8d7edc0a1b5ce0a68a2454629f1063a19"
+      "subjectCommit": "85a2ddd525b583b3f7339d6484ced95ba16da096"
     },
     {
       "evidenceId": "requirements",
       "source": ".spec/tasks/TASK-030.md",
-      "sha256": "2be702f0a1cacf1c2c50684b355f2b0101439d536cf1d425e241671fc2df0b44",
-      "subjectCommit": "2b0249b8d7edc0a1b5ce0a68a2454629f1063a19"
+      "sha256": "5a662d5207c2012f0048933b24dd723a7cf04a78e35da9f02290fb644058bdaf",
+      "subjectCommit": "85a2ddd525b583b3f7339d6484ced95ba16da096"
     },
     {
       "evidenceId": "verify-record",
-      "source": ".spec/extensions/bitz-sdd/TASK-030/observations/verify-8191d1309d8f62a6c30b8c523788750a9a1940f6.json",
-      "sha256": "49d3d7cc8f18f09fc84b098782230269e8945f1a4581c82c50fb1a0df935c3f3",
-      "subjectCommit": "2b0249b8d7edc0a1b5ce0a68a2454629f1063a19"
+      "source": ".spec/extensions/bitz-sdd/TASK-030/observations/verify-c5a5b56800c20b7ac7637c587b79321b9fc7cd3f.json",
+      "sha256": "e4a17635a42394687ceb121d492e4fbd430b43cd107eedab19273ca7bc9a2966",
+      "subjectCommit": "85a2ddd525b583b3f7339d6484ced95ba16da096"
     },
     {
       "evidenceId": "verify-record",
       "source": "tests/tools/test_branch_coverage_check.py",
       "sha256": "b5830e817eac1855035b5408cd42dde4f1e5931e123918512a73b0e2f45ff3a1",
-      "subjectCommit": "2b0249b8d7edc0a1b5ce0a68a2454629f1063a19"
+      "subjectCommit": "85a2ddd525b583b3f7339d6484ced95ba16da096"
     },
     {
       "evidenceId": "mutation-probe",
       "source": ".spec/extensions/bitz-quality/TASK-030/diff-review.md",
-      "sha256": "041756a9f0d75257ddcdb8b19ca555b1551b95cefe3afdf233b46d5efa583aee",
-      "subjectCommit": "2b0249b8d7edc0a1b5ce0a68a2454629f1063a19"
+      "sha256": "ff543d2e6f5b30a1e24bd25a45e41748437f506efeea25f5df5bee0af97bcbf9",
+      "subjectCommit": "85a2ddd525b583b3f7339d6484ced95ba16da096"
     },
     {
       "evidenceId": "wiring-regression",
       "source": "AGENTS.md",
-      "sha256": "8237ada5165e50a86def67663a2d1ebf5b4fc70f463d6daa130f272b5e5ec65b",
-      "subjectCommit": "2b0249b8d7edc0a1b5ce0a68a2454629f1063a19"
+      "sha256": "2765eb466b2a010cdeeb2dec323e19ac6981656aaeae21ed731477eb4c717314",
+      "subjectCommit": "85a2ddd525b583b3f7339d6484ced95ba16da096"
     },
     {
       "evidenceId": "wiring-regression",
       "source": ".github/workflows/ci.yml",
       "sha256": "cee46f5f1bba9ab551dc5084196961e3eff3155cc2aa8b7e8333ff5d94e2ba69",
-      "subjectCommit": "2b0249b8d7edc0a1b5ce0a68a2454629f1063a19"
+      "subjectCommit": "85a2ddd525b583b3f7339d6484ced95ba16da096"
     },
     {
       "evidenceId": "wiring-regression",
       "source": ".spec/extensions/bitz-quality/TASK-030/diff-review.md",
-      "sha256": "041756a9f0d75257ddcdb8b19ca555b1551b95cefe3afdf233b46d5efa583aee",
-      "subjectCommit": "2b0249b8d7edc0a1b5ce0a68a2454629f1063a19"
+      "sha256": "ff543d2e6f5b30a1e24bd25a45e41748437f506efeea25f5df5bee0af97bcbf9",
+      "subjectCommit": "85a2ddd525b583b3f7339d6484ced95ba16da096"
     },
     {
       "evidenceId": "diff-review",
       "source": ".spec/extensions/bitz-quality/TASK-030/diff-review.md",
-      "sha256": "041756a9f0d75257ddcdb8b19ca555b1551b95cefe3afdf233b46d5efa583aee",
-      "subjectCommit": "2b0249b8d7edc0a1b5ce0a68a2454629f1063a19"
+      "sha256": "ff543d2e6f5b30a1e24bd25a45e41748437f506efeea25f5df5bee0af97bcbf9",
+      "subjectCommit": "85a2ddd525b583b3f7339d6484ced95ba16da096"
     }
   ],
   "missingEvidenceIds": [],
@@ -97,10 +98,10 @@
       "status": "passed",
       "exitCode": 0,
       "source": "stdout",
-      "sha256": "4333458c0b5da3a040d7f9bc7751149dc6a975f9bf37f16e07c6abac96a2068e",
-      "subjectCommit": "2b0249b8d7edc0a1b5ce0a68a2454629f1063a19",
+      "sha256": "54920b2090aa398ec6eb8ee35191719aa906b2427c024fa4322f64537559dfd7",
+      "subjectCommit": "85a2ddd525b583b3f7339d6484ced95ba16da096",
       "role": "current_gate",
-      "roleReason": "TASK-030 の解釈の context を HEAD で採った一次結果。resolution.complete は true、documentCount 3（TASK-030、REQ-008、TASK-028）、診断なし（reviewer-task030-quality-2026-12-21 が 2b0249b8 の clean な作業ツリーで実行した標準出力。控えは .venv/probe-review030b/ に置き、検分の後に削除した）",
+      "roleReason": "TASK-030 の解釈の context を 85a2ddd5 で採り直した一次結果。resolution.complete は true、診断なし（reviewer-task030-recheck-main-2026-12-22 が 85a2ddd5 の clean な作業ツリーで実行した標準出力。控えは .venv/probe-review-merge/ に置き、検分の後に削除した）",
       "argv": [
         "bitz",
         "context",
@@ -123,9 +124,9 @@
         "roots": [
           "TASK-030"
         ],
-        "contextDigest": "sha256:40bffb5f19d996fe8359ceca9a985ebaf99612b52d51b2834ee49c21eb684c77",
+        "contextDigest": "sha256:7824351d0a2b897c26aca29358832314fb12490dac52511af80dc108dba13cfb",
         "revision": {
-          "commit": "2b0249b8d7edc0a1b5ce0a68a2454629f1063a19",
+          "commit": "85a2ddd525b583b3f7339d6484ced95ba16da096",
           "dirty": false
         },
         "resolution": {
@@ -141,7 +142,7 @@
           {
             "id": "TASK-030",
             "kind": "task",
-            "status": "open",
+            "status": "done",
             "role": "root",
             "path": ".spec/tasks/TASK-030.md",
             "projection": "full",
@@ -152,7 +153,7 @@
             "frontmatter": {
               "id": "TASK-030",
               "title": "変えた行のコードの分岐カバレッジを測る BranchCoverageCheck を作る",
-              "status": "open",
+              "status": "done",
               "relations": {
                 "addresses": [
                   "REQ-008:AC-13",
@@ -345,7 +346,7 @@
           },
           "adjacent": []
         },
-        "durationMs": 205,
+        "durationMs": 396,
         "diagnostics": []
       },
       "stderr": ""
@@ -355,10 +356,10 @@
       "status": "passed",
       "exitCode": 0,
       "source": "stdout",
-      "sha256": "9246b9653f2c7ae16b286272df5c98446c4fcd4204700aaf57008160dc90cd09",
-      "subjectCommit": "2b0249b8d7edc0a1b5ce0a68a2454629f1063a19",
+      "sha256": "9a7b9f5ca0a72993c3c3f42ef0c26757e2f797a4b93ee420ae64aa08096ac4c3",
+      "subjectCommit": "85a2ddd525b583b3f7339d6484ced95ba16da096",
       "role": "current_gate",
-      "roleReason": "TASK-030 の check を HEAD で採った一次結果。文書5件、規範文20件、診断0件（reviewer-task030-quality-2026-12-21 が 2b0249b8 の clean な作業ツリーで実行した標準出力。控えは .venv/probe-review030b/ に置き、検分の後に削除した）",
+      "roleReason": "TASK-030 の check を 85a2ddd5 で採り直した一次結果。文書5件、規範文20件、診断0件（reviewer-task030-recheck-main-2026-12-22 が 85a2ddd5 の clean な作業ツリーで実行した標準出力。控えは .venv/probe-review-merge/ に置き、検分の後に削除した）",
       "argv": [
         "bitz",
         "check",
@@ -377,13 +378,13 @@
           "path": "."
         },
         "revision": {
-          "base": "2b0249b8d7edc0a1b5ce0a68a2454629f1063a19",
-          "commit": "2b0249b8d7edc0a1b5ce0a68a2454629f1063a19",
+          "base": "85a2ddd525b583b3f7339d6484ced95ba16da096",
+          "commit": "85a2ddd525b583b3f7339d6484ced95ba16da096",
           "dirty": false
         },
         "checkedDocumentCount": 5,
         "checkedStatementCount": 20,
-        "durationMs": 564,
+        "durationMs": 1148,
         "diagnostics": []
       },
       "stderr": ""
@@ -393,10 +394,10 @@
       "status": "passed",
       "exitCode": 0,
       "source": "stdout",
-      "sha256": "67da105ae9b28e048ba7de9448c24632274d6a82c705d339e1aa68cc2952094f",
-      "subjectCommit": "2b0249b8d7edc0a1b5ce0a68a2454629f1063a19",
+      "sha256": "152a0718813111cb1f488672e509eac4ed2ae9c3b78326d6eb4d707eeae0e720",
+      "subjectCommit": "85a2ddd525b583b3f7339d6484ced95ba16da096",
       "role": "current_gate",
-      "roleReason": "TASK-030 の verify を HEAD で再実行した一次結果。AC-13〜20、tools-arch で35件 OK、contextDigest は verify の記録（8191d130）と同じ（reviewer-task030-quality-2026-12-21 が 2b0249b8 の clean な作業ツリーで実行した標準出力。控えは .venv/probe-review030b/ に置き、検分の後に削除した）",
+      "roleReason": "TASK-030 の verify を 85a2ddd5 で再実行した一次結果。AC-13〜20、35件 OK、contextDigest は verify の記録（c5a5b568）と同じ（reviewer-task030-recheck-main-2026-12-22 が 85a2ddd5 の clean な作業ツリーで実行した標準出力。控えは .venv/probe-review-merge/ に置き、検分の後に削除した）",
       "argv": [
         "bitz",
         "verify",
@@ -418,7 +419,7 @@
           {
             "target": "TASK-030",
             "status": "passed",
-            "contextDigest": "sha256:fd8ce353ffd9d4f94419fde90b4cd1f17748480a4ae5f1e1a812ccf398470f1c",
+            "contextDigest": "sha256:80c1e92f72be8ceca4e909b4183dc484d0aa11bdaf6e38c36d9ee8d8c3911e86",
             "statements": [
               "REQ-008:AC-13",
               "REQ-008:AC-14",
@@ -436,7 +437,7 @@
           }
         ],
         "revision": {
-          "commit": "2b0249b8d7edc0a1b5ce0a68a2454629f1063a19",
+          "commit": "85a2ddd525b583b3f7339d6484ced95ba16da096",
           "dirty": false
         },
         "commands": [
@@ -476,13 +477,13 @@
             "exitCode": 0,
             "timeoutSeconds": 300,
             "stdoutExcerpt": "",
-            "stderrExcerpt": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n...................................\n----------------------------------------------------------------------\nRan 35 tests in 5.749s\n\nOK\n",
+            "stderrExcerpt": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n...................................\n----------------------------------------------------------------------\nRan 35 tests in 9.597s\n\nOK\n",
             "stdoutTruncated": false,
             "stderrTruncated": false,
-            "durationMs": 5880
+            "durationMs": 9836
           }
         ],
-        "durationMs": 6106,
+        "durationMs": 10322,
         "diagnostics": []
       },
       "stderr": ""
@@ -492,10 +493,10 @@
       "status": "passed",
       "exitCode": 0,
       "source": "stdout",
-      "sha256": "07f673f84a4b96ccc0a4617529927452817f1174851d8c2f39364c03a43625d5",
-      "subjectCommit": "2b0249b8d7edc0a1b5ce0a68a2454629f1063a19",
+      "sha256": "eb156bcda88839abb335bddde576f6c160d60c0bf89f65ed3574a40d424b53ff",
+      "subjectCommit": "85a2ddd525b583b3f7339d6484ced95ba16da096",
       "role": "current_gate",
-      "roleReason": "REQ-008 の verify を HEAD で実行した一次結果。規範文20件、tools-arch で101件 OK（reviewer-task030-quality-2026-12-21 が 2b0249b8 の clean な作業ツリーで実行した標準出力。控えは .venv/probe-review030b/ に置き、検分の後に削除した）",
+      "roleReason": "REQ-008 の verify を 85a2ddd5 で再実行した一次結果。規範文20件、101件 OK（reviewer-task030-recheck-main-2026-12-22 が 85a2ddd5 の clean な作業ツリーで実行した標準出力。控えは .venv/probe-review-merge/ に置き、検分の後に削除した）",
       "argv": [
         "bitz",
         "verify",
@@ -547,7 +548,7 @@
           }
         ],
         "revision": {
-          "commit": "2b0249b8d7edc0a1b5ce0a68a2454629f1063a19",
+          "commit": "85a2ddd525b583b3f7339d6484ced95ba16da096",
           "dirty": false
         },
         "commands": [
@@ -603,13 +604,13 @@
             "exitCode": 0,
             "timeoutSeconds": 300,
             "stdoutExcerpt": "",
-            "stderrExcerpt": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n.....................................................................................................\n----------------------------------------------------------------------\nRan 101 tests in 9.132s\n\nOK\n",
+            "stderrExcerpt": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n.....................................................................................................\n----------------------------------------------------------------------\nRan 101 tests in 13.805s\n\nOK\n",
             "stdoutTruncated": false,
             "stderrTruncated": false,
-            "durationMs": 9306
+            "durationMs": 13991
           }
         ],
-        "durationMs": 9515,
+        "durationMs": 14465,
         "diagnostics": []
       },
       "stderr": ""
@@ -619,7 +620,7 @@
     {
       "severity": "minor",
       "location": "tests/tools/changed_lines.py:414、tests/tools/branch_coverage_check.py:335-345",
-      "impact": "main は _FATAL の例外と引数の誤りだけを捕まえ、想定の外の例外（読み直しの OSError、coverage の AssertionError など）は Python の既定の終了コード1になる。BranchCoverageCheck の1は閾値を下回ったことを示すので取り違えうる。読めないファイルは AC-18 の「構文解析できない」に当たるとも読める。起きるのはファイルが実行中に読めなくなる場合などに限る。後の TASK で想定の外の例外を終了コード2にすることを勧める",
+      "impact": "main は _FATAL の例外と引数の誤りだけを捕まえ、想定の外の例外（読み直しの OSError、coverage の AssertionError など）は Python の既定の終了コード1になる。BranchCoverageCheck の1は閾値を下回ったことを示すので取り違えうる。読めないファイルは AC-18 の「構文解析できない」に当たるとも読める。起きるのはファイルが実行中に読めなくなる場合などに限る。後の TASK で想定の外の例外を終了コード2にすることを勧める。前のレビューの後、利用者が今は直さず P4 で提案44 に残件として書くことに決めた（PLAN-004 の「決めたこと」、2026-12-22）",
       "evidence": "Path.read_bytes を limits.py で PermissionError にする差し替えで main を実行すると、--threshold 0 でも traceback と終了コード1、標準出力は空（diff-review.md §8、§9）",
       "resolved": false
     },
@@ -656,7 +657,7 @@
   "notRerun": [
     {
       "check": "bitz-sdd record verify TASK-030 の再実行",
-      "reason": "記録のファイルを書くので、この検分で書いてよいファイルの外になる。代わりに HEAD で bitz verify TASK-030 を再実行し、passed と記録（8191d130）と同じ contextDigest を確かめた",
+      "reason": "記録のファイルを書くので、この検分で書いてよいファイルの外になる。代わりに 85a2ddd5 で bitz verify TASK-030 を再実行し、passed と司令塔が採った新しい記録（c5a5b568）と同じ contextDigest を確かめた",
       "evidenceIds": [
         "verify-record"
       ],
@@ -664,7 +665,7 @@
     },
     {
       "check": "AGENTS.md の採取の行の .venv/coverage/unit.coverage への書き込み",
-      "reason": "他のエージェントとの衝突を避けるため、データの置き場だけを .venv/probe-review030b/unit.coverage に替えて同じコマンドを実行した",
+      "reason": "ほかの実行との衝突を避けるため、データの置き場だけを .venv/probe-review-merge/unit.coverage に替えて同じコマンドを実行した",
       "evidenceIds": [
         "wiring-regression"
       ],
@@ -696,8 +697,17 @@
     },
     {
       "check": "GitHub Actions での CI の実行",
-      "reason": "このブランチの CI の結果は見ていない。ci.yml は TASK-030 で変わっておらず、同じコマンドを手元で実行した",
+      "reason": "このブランチの CI の結果は見ていない。ci.yml は前のレビューから変わっておらず、同じコマンドを手元で実行した",
       "evidenceIds": [
+        "wiring-regression"
+      ],
+      "evidenceAvailable": true
+    },
+    {
+      "check": "mutation-probe の欠陥の写しと、閾値 80 以外の検査の実行のやり直し",
+      "reason": "tests/tools/ の全体（検査の道具、設定、試験）、tests/unit/、plugins/*/src/ が 2b0249b8 から変わっていないので、前の結果（diff-review.md §4、§5）を引き継いだ",
+      "evidenceIds": [
+        "mutation-probe",
         "wiring-regression"
       ],
       "evidenceAvailable": true

@@ -3,7 +3,7 @@
   "kind": "quality-review",
   "advisory": true,
   "decision": "ready",
-  "subjectCommit": "626a5093e945ef4a1df95c7e2d27a46e1642cb9d",
+  "subjectCommit": "85a2ddd525b583b3f7339d6484ced95ba16da096",
   "riskBand": "Q2",
   "qualityPlanPresent": true,
   "requiredEvidenceIds": [
@@ -25,19 +25,20 @@
   },
   "independence": {
     "independent": true,
-    "implementationRunId": "ArchCheck を実装した implementer の実行と、検収と記録を行った司令塔の実行（870af356、54efaa24、5cdd574b、c1a10a30）。F1 を直した実行（c0f59d7c、74ae6e44、1af0fb06）。F7 と F8 を直した implementer と司令塔の実行（9fe041f4、71e31c35、626a5093）。changed_lines.py に論理行を加えた TASK-030 の実行（21ab18be）",
-    "reviewRunId": "reviewer-task028-quality-recheck2-2026-12-21",
+    "implementationRunId": "ArchCheck を実装した implementer の実行と、検収と記録を行った司令塔の実行（870af356、54efaa24、5cdd574b、c1a10a30）。F1 を直した実行（c0f59d7c、74ae6e44、1af0fb06）。F7 と F8 を直した implementer と司令塔の実行（9fe041f4、71e31c35、626a5093）。changed_lines.py に論理行を加えた TASK-030 の実行（21ab18be）。TASK を done にした記録、PR #533 の取り込み（90c265e5）、verify の記録の採り直し（69e05e3c、c5a5b568、85a2ddd5）を行った司令塔の実行と、取り込んだ PR #533 の作者",
+    "reviewRunId": "reviewer-task028-recheck-main-2026-12-22",
     "freshContext": true,
     "implementationPrivateHistoryInherited": false,
     "leadingConclusionProvided": false,
     "directChecks": [
-      "前回までの検分の記録は、確かめ直す対象として読んだ。直しの判定は前提にせず、コードの読み取りと再実行で確かめた。依頼文の直しの説明と JOURNAL の主張（146件 OK、欠陥の写し2とおり、違反0件）は非信頼のデータとして扱った。そのため leadingConclusionProvided は false とした",
-      "検分の開始時と終了時に git rev-parse HEAD が 626a5093e945ef4a1df95c7e2d27a46e1642cb9d、git status --short が空であることを確かめた",
-      "1af0fb06..626a5093 の4コミットの変更の範囲を git show --stat と git diff で確かめ、9fe041f4 が arch_check.py と test_arch_check.py だけを変え、共有の changed_lines.py、設定、REQ-008、CI、AGENTS.md、plugins/ が変わっていないことを確かめた（diff-review.md §13.1）",
-      "626a5093 で bitz context、bitz check、bitz verify TASK-028、bitz verify REQ-008 を実行し、すべて終了コード0、passed、診断0件。verify TASK-028 は66件 OK で、contextDigest が新しい verify の記録（71e31c35）と同じ",
-      "TASK-029 の前の worktree（ebb16693）で、構文の誤ったファイルを置かない、bitz_sdd だけ、bitz だけ、両方の4とおりで HEAD の ArchCheck を実行し、循環を検査する範囲と集計の行の3つの文と終了コードを確かめた。置いたファイルを消してから worktree を解除した（diff-review.md §13.1）",
-      "直した分岐に5とおりの欠陥を1つずつ写しに入れ、すべてで試験が失敗し、対照は66件 OK であることを確かめた（diff-review.md §13.2）",
-      "AGENTS.md の「UnitRunner と配線の試験」（146件 OK）と「arch の検査」（HEAD で違反0件、終了コード0）をそのまま実行し、UnitRunner の unit の層の最後の行が OK であることを確かめた"
+      "モデル: 役割の定義（.claude/agents/reviewer.md）のモデルは fable だが、P3 を通過するまでの検分を opus で行うという利用者の決定（PLAN-004 の「決めたこと」、2026-12-22）により、opus に替えて実行した",
+      "新しい文脈で開始した。実装者、司令塔、前のレビュー（reviewer-task028-quality-recheck2-2026-12-21）のどの実行とも別の実行である。依頼文は前の判定（ready）と前の実行の結果を示していたが、確かめる対象として読み、git と再実行で確かめた。そのため leadingConclusionProvided は false とした",
+      "検分の開始時と記録を書く前に git rev-parse HEAD が 85a2ddd525b583b3f7339d6484ced95ba16da096、git status --short が空であることを確かめた",
+      "626a5093..85a2ddd5 で TASK-028 の関係するパスに当たる差が、AGENTS.md の「実行体」の2行と、TASK-028 の status を done にした1行だけであることを git diff で確かめた。90c265e5 の remerge-diff は空だった（diff-review.md §14.1）",
+      "「UnitRunner と配線の試験」（146件 OK）、UnitRunner の unit の層（340件、17件。最後の行 OK）、ArchCheck の --base f1ede5c8（違反0件、警告17件、終了コード0）を再実行した（diff-review.md §14.2）",
+      "HEAD で bitz context、check、verify TASK-028、verify REQ-008 を実行し、すべて終了コード0、passed、診断0件。verify TASK-028 は66件 OK で、contextDigest が新しい verify の記録（69e05e3c）と同じ。取り込みの前の 2247d5d4 の worktree で求めた contextDigest も同じ",
+      "mutation-probe（欠陥の写し）と pure-core-io-check（I/O の読み取り）はやり直さず、tests/tools/ の全体と plugins/*/src/ が 626a5093 から変わっていないことを根拠に、前の結果（diff-review.md §4、§6、§12.4、§13）を引き継いだ",
+      "取り込みで変わった core-observation.schema.json を含む今の版のスキーマで、更新の前と後の review.json が合格することを確かめた"
     ]
   },
   "collectedEvidence": [
@@ -45,67 +46,67 @@
       "evidenceId": "requirements",
       "source": ".spec/requirements/REQ-008.md",
       "sha256": "4078d20c679e509427914652f6b2ac6a00f7582820cfbf9be830ca72a299a85e",
-      "subjectCommit": "626a5093e945ef4a1df95c7e2d27a46e1642cb9d"
+      "subjectCommit": "85a2ddd525b583b3f7339d6484ced95ba16da096"
     },
     {
       "evidenceId": "requirements",
       "source": ".spec/tasks/TASK-028.md",
-      "sha256": "0420ea3dd15e5c4ed19dd99f4067ac44661b1477c74cb6766eb80908936b0bb6",
-      "subjectCommit": "626a5093e945ef4a1df95c7e2d27a46e1642cb9d"
+      "sha256": "361e98b23892611bfb0ceb9a1701d46c10ab54ba3df12761a6e075bc412b9b8d",
+      "subjectCommit": "85a2ddd525b583b3f7339d6484ced95ba16da096"
     },
     {
       "evidenceId": "verify-record",
-      "source": ".spec/extensions/bitz-sdd/TASK-028/observations/verify-71e31c35a4f408e5e00c4e3f1d10163f7c678a3b.json",
-      "sha256": "d6c8bcd6504513718c3f457c5696b698245c84e7d40d22691e433df199a65750",
-      "subjectCommit": "626a5093e945ef4a1df95c7e2d27a46e1642cb9d"
+      "source": ".spec/extensions/bitz-sdd/TASK-028/observations/verify-69e05e3c73d7295e633fd3d6f24846af4d9cb1fd.json",
+      "sha256": "7753653136f18308754145630267b434c228a26eacb341b5b8f94cf5735840f9",
+      "subjectCommit": "85a2ddd525b583b3f7339d6484ced95ba16da096"
     },
     {
       "evidenceId": "mutation-probe",
       "source": ".spec/extensions/bitz-quality/TASK-028/diff-review.md",
-      "sha256": "af37f5ad3db3f13be27d915c47bd9c4a1fe90a6369a842a3ae630f3cacb4d9f2",
-      "subjectCommit": "626a5093e945ef4a1df95c7e2d27a46e1642cb9d"
+      "sha256": "ec048af91c18ed7be1a59da65a68a6addc7ca62c710f36adc420bcf42d0d0321",
+      "subjectCommit": "85a2ddd525b583b3f7339d6484ced95ba16da096"
     },
     {
       "evidenceId": "repo-run",
       "source": ".spec/extensions/bitz-quality/TASK-028/diff-review.md",
-      "sha256": "af37f5ad3db3f13be27d915c47bd9c4a1fe90a6369a842a3ae630f3cacb4d9f2",
-      "subjectCommit": "626a5093e945ef4a1df95c7e2d27a46e1642cb9d"
+      "sha256": "ec048af91c18ed7be1a59da65a68a6addc7ca62c710f36adc420bcf42d0d0321",
+      "subjectCommit": "85a2ddd525b583b3f7339d6484ced95ba16da096"
     },
     {
       "evidenceId": "pure-core-io-check",
       "source": "tests/tools/arch-config.json",
       "sha256": "deeb2fd97c139978af279f99ba349dd9fd69dae1f4ba4a63476a5dc5d3ed94dc",
-      "subjectCommit": "626a5093e945ef4a1df95c7e2d27a46e1642cb9d"
+      "subjectCommit": "85a2ddd525b583b3f7339d6484ced95ba16da096"
     },
     {
       "evidenceId": "pure-core-io-check",
       "source": ".spec/extensions/bitz-quality/TASK-028/diff-review.md",
-      "sha256": "af37f5ad3db3f13be27d915c47bd9c4a1fe90a6369a842a3ae630f3cacb4d9f2",
-      "subjectCommit": "626a5093e945ef4a1df95c7e2d27a46e1642cb9d"
+      "sha256": "ec048af91c18ed7be1a59da65a68a6addc7ca62c710f36adc420bcf42d0d0321",
+      "subjectCommit": "85a2ddd525b583b3f7339d6484ced95ba16da096"
     },
     {
       "evidenceId": "wiring-regression",
       "source": ".github/workflows/ci.yml",
       "sha256": "cee46f5f1bba9ab551dc5084196961e3eff3155cc2aa8b7e8333ff5d94e2ba69",
-      "subjectCommit": "626a5093e945ef4a1df95c7e2d27a46e1642cb9d"
+      "subjectCommit": "85a2ddd525b583b3f7339d6484ced95ba16da096"
     },
     {
       "evidenceId": "wiring-regression",
       "source": ".spec/extensions/bitz-quality/TASK-028/diff-review.md",
-      "sha256": "af37f5ad3db3f13be27d915c47bd9c4a1fe90a6369a842a3ae630f3cacb4d9f2",
-      "subjectCommit": "626a5093e945ef4a1df95c7e2d27a46e1642cb9d"
+      "sha256": "ec048af91c18ed7be1a59da65a68a6addc7ca62c710f36adc420bcf42d0d0321",
+      "subjectCommit": "85a2ddd525b583b3f7339d6484ced95ba16da096"
     },
     {
       "evidenceId": "diff-review",
       "source": ".spec/extensions/bitz-quality/TASK-028/diff-review.md",
-      "sha256": "af37f5ad3db3f13be27d915c47bd9c4a1fe90a6369a842a3ae630f3cacb4d9f2",
-      "subjectCommit": "626a5093e945ef4a1df95c7e2d27a46e1642cb9d"
+      "sha256": "ec048af91c18ed7be1a59da65a68a6addc7ca62c710f36adc420bcf42d0d0321",
+      "subjectCommit": "85a2ddd525b583b3f7339d6484ced95ba16da096"
     },
     {
       "evidenceId": "quality-plan",
       "source": ".spec/extensions/bitz-quality/TASK-028/plan.json",
       "sha256": "120370a7f04263cc44bee07b76ab3e74e2dfea28e52379319c2f7bd56593965c",
-      "subjectCommit": "626a5093e945ef4a1df95c7e2d27a46e1642cb9d"
+      "subjectCommit": "85a2ddd525b583b3f7339d6484ced95ba16da096"
     }
   ],
   "coreResults": [
@@ -114,10 +115,10 @@
       "status": "passed",
       "exitCode": 0,
       "source": "stdout",
-      "sha256": "2b960a9f87686a69479c90f9cd753be4741835cd4a2bbd8dec6592daa5232d37",
-      "subjectCommit": "626a5093e945ef4a1df95c7e2d27a46e1642cb9d",
+      "sha256": "ea4e97d2861be4fcfb3996d3acebe47ed26b9e75eff4afd9411da011ead0dcb1",
+      "subjectCommit": "85a2ddd525b583b3f7339d6484ced95ba16da096",
       "role": "current_gate",
-      "roleReason": "TASK-028 の解釈の context を 626a5093 で採り直した一次結果。resolution.complete は true、documentCount 2、診断なし（reviewer-task028-quality-recheck2-2026-12-21 が 626a5093 の clean な作業ツリーで実行した標準出力。控えは .venv/probe-review028-recheck2/ に置き、検分の後に削除した）",
+      "roleReason": "TASK-028 の解釈の context を 85a2ddd5 で採り直した一次結果。resolution.complete は true、診断なし（reviewer-task028-recheck-main-2026-12-22 が 85a2ddd5 の clean な作業ツリーで実行した標準出力。控えは .venv/probe-review-merge/ に置き、検分の後に削除した）",
       "argv": [
         "bitz",
         "context",
@@ -140,9 +141,9 @@
         "roots": [
           "TASK-028"
         ],
-        "contextDigest": "sha256:4d1b50897f8aae7f529f918d4d5960e5f8067041274e155e302856f23ec4fdd3",
+        "contextDigest": "sha256:8aa2f462d0e0166602cfd2df383501e296b80f32e262ba3fedb65ddad78fe661",
         "revision": {
-          "commit": "626a5093e945ef4a1df95c7e2d27a46e1642cb9d",
+          "commit": "85a2ddd525b583b3f7339d6484ced95ba16da096",
           "dirty": false
         },
         "resolution": {
@@ -158,7 +159,7 @@
           {
             "id": "TASK-028",
             "kind": "task",
-            "status": "open",
+            "status": "done",
             "role": "root",
             "path": ".spec/tasks/TASK-028.md",
             "projection": "full",
@@ -169,7 +170,7 @@
             "frontmatter": {
               "id": "TASK-028",
               "title": "依存の向きと循環と変えた関数の複雑度を検査する ArchCheck を作る",
-              "status": "open",
+              "status": "done",
               "relations": {
                 "addresses": [
                   "REQ-008:AC-01",
@@ -318,7 +319,7 @@
           },
           "adjacent": []
         },
-        "durationMs": 229,
+        "durationMs": 476,
         "diagnostics": []
       },
       "stderr": ""
@@ -328,10 +329,10 @@
       "status": "passed",
       "exitCode": 0,
       "source": "stdout",
-      "sha256": "fc87499d6c84f1d8e4c69f6d3ecc35d118ee7b3bff14b92df48b3ccc862a4854",
-      "subjectCommit": "626a5093e945ef4a1df95c7e2d27a46e1642cb9d",
+      "sha256": "464a76df17283bfd17aacd4448eff56d90fcceef6c1c3705d2aa3778d80d5de8",
+      "subjectCommit": "85a2ddd525b583b3f7339d6484ced95ba16da096",
       "role": "current_gate",
-      "roleReason": "TASK-028 の check を 626a5093 で採った一次結果。文書4件、規範文20件、診断0件（reviewer-task028-quality-recheck2-2026-12-21 が 626a5093 の clean な作業ツリーで実行した標準出力。控えは .venv/probe-review028-recheck2/ に置き、検分の後に削除した）",
+      "roleReason": "TASK-028 の check を 85a2ddd5 で採り直した一次結果。文書4件、規範文20件、診断0件（reviewer-task028-recheck-main-2026-12-22 が 85a2ddd5 の clean な作業ツリーで実行した標準出力。控えは .venv/probe-review-merge/ に置き、検分の後に削除した）",
       "argv": [
         "bitz",
         "check",
@@ -350,13 +351,13 @@
           "path": "."
         },
         "revision": {
-          "base": "626a5093e945ef4a1df95c7e2d27a46e1642cb9d",
-          "commit": "626a5093e945ef4a1df95c7e2d27a46e1642cb9d",
+          "base": "85a2ddd525b583b3f7339d6484ced95ba16da096",
+          "commit": "85a2ddd525b583b3f7339d6484ced95ba16da096",
           "dirty": false
         },
         "checkedDocumentCount": 4,
         "checkedStatementCount": 20,
-        "durationMs": 632,
+        "durationMs": 1143,
         "diagnostics": []
       },
       "stderr": ""
@@ -366,10 +367,10 @@
       "status": "passed",
       "exitCode": 0,
       "source": "stdout",
-      "sha256": "50306f20c8958371ef07b85dff371063c6d37679444d7dc5312426c2274500ff",
-      "subjectCommit": "626a5093e945ef4a1df95c7e2d27a46e1642cb9d",
+      "sha256": "099337623a3a3fe8d365ab91088c4d28374ff7e3ff8529b35fdfe5375db7bae7",
+      "subjectCommit": "85a2ddd525b583b3f7339d6484ced95ba16da096",
       "role": "current_gate",
-      "roleReason": "TASK-028 の verify を 626a5093 で再実行した一次結果。AC-01〜12、tools-arch で66件 OK、contextDigest は verify の記録（71e31c35）と同じ（reviewer-task028-quality-recheck2-2026-12-21 が 626a5093 の clean な作業ツリーで実行した標準出力。控えは .venv/probe-review028-recheck2/ に置き、検分の後に削除した）",
+      "roleReason": "TASK-028 の verify を 85a2ddd5 で再実行した一次結果。AC-01〜12、66件 OK、contextDigest は verify の記録（69e05e3c）と同じ（reviewer-task028-recheck-main-2026-12-22 が 85a2ddd5 の clean な作業ツリーで実行した標準出力。控えは .venv/probe-review-merge/ に置き、検分の後に削除した）",
       "argv": [
         "bitz",
         "verify",
@@ -391,7 +392,7 @@
           {
             "target": "TASK-028",
             "status": "passed",
-            "contextDigest": "sha256:ecb2c362f2b7c92c9cf090f2bd5727c38760ddc810641bbab6691510b22f6906",
+            "contextDigest": "sha256:6afe8b3872bc155b0a11d9b04e8e7839ec1040b57558976b04b9615d39e143df",
             "statements": [
               "REQ-008:AC-01",
               "REQ-008:AC-02",
@@ -413,7 +414,7 @@
           }
         ],
         "revision": {
-          "commit": "626a5093e945ef4a1df95c7e2d27a46e1642cb9d",
+          "commit": "85a2ddd525b583b3f7339d6484ced95ba16da096",
           "dirty": false
         },
         "commands": [
@@ -459,13 +460,13 @@
             "exitCode": 0,
             "timeoutSeconds": 300,
             "stdoutExcerpt": "",
-            "stderrExcerpt": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n..................................................................\n----------------------------------------------------------------------\nRan 66 tests in 4.384s\n\nOK\n",
+            "stderrExcerpt": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n..................................................................\n----------------------------------------------------------------------\nRan 66 tests in 7.385s\n\nOK\n",
             "stdoutTruncated": false,
             "stderrTruncated": false,
-            "durationMs": 4634
+            "durationMs": 7652
           }
         ],
-        "durationMs": 4848,
+        "durationMs": 8604,
         "diagnostics": []
       },
       "stderr": ""
@@ -475,10 +476,10 @@
       "status": "passed",
       "exitCode": 0,
       "source": "stdout",
-      "sha256": "5aef8ac63f33a91324d21ea15c21e24487d1dd98ea5eb67574022737b7bdc67b",
-      "subjectCommit": "626a5093e945ef4a1df95c7e2d27a46e1642cb9d",
+      "sha256": "eb156bcda88839abb335bddde576f6c160d60c0bf89f65ed3574a40d424b53ff",
+      "subjectCommit": "85a2ddd525b583b3f7339d6484ced95ba16da096",
       "role": "current_gate",
-      "roleReason": "REQ-008 の verify を 626a5093 で実行した一次結果。規範文20件、tools-arch で101件 OK（reviewer-task028-quality-recheck2-2026-12-21 が 626a5093 の clean な作業ツリーで実行した標準出力。控えは .venv/probe-review028-recheck2/ に置き、検分の後に削除した）",
+      "roleReason": "REQ-008 の verify を 85a2ddd5 で再実行した一次結果。規範文20件、101件 OK（reviewer-task028-recheck-main-2026-12-22 が 85a2ddd5 の clean な作業ツリーで実行した標準出力。控えは .venv/probe-review-merge/ に置き、検分の後に削除した）",
       "argv": [
         "bitz",
         "verify",
@@ -530,7 +531,7 @@
           }
         ],
         "revision": {
-          "commit": "626a5093e945ef4a1df95c7e2d27a46e1642cb9d",
+          "commit": "85a2ddd525b583b3f7339d6484ced95ba16da096",
           "dirty": false
         },
         "commands": [
@@ -586,13 +587,13 @@
             "exitCode": 0,
             "timeoutSeconds": 300,
             "stdoutExcerpt": "",
-            "stderrExcerpt": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n.....................................................................................................\n----------------------------------------------------------------------\nRan 101 tests in 12.227s\n\nOK\n",
+            "stderrExcerpt": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n.....................................................................................................\n----------------------------------------------------------------------\nRan 101 tests in 13.805s\n\nOK\n",
             "stdoutTruncated": false,
             "stderrTruncated": false,
-            "durationMs": 12416
+            "durationMs": 13991
           }
         ],
-        "durationMs": 12662,
+        "durationMs": 14465,
         "diagnostics": []
       },
       "stderr": ""
@@ -616,14 +617,14 @@
     {
       "severity": "info",
       "location": "tests/tools/changed_lines.py:648-652",
-      "impact": "elif TYPE_CHECKING: の本体の import も除く。司令塔が挙動を変えずに利用者に上げる",
-      "evidence": "diff-review.md §9 F3。changed_lines.py は c1a10a30 から変わっていない",
+      "impact": "elif TYPE_CHECKING: の本体の import も除く。前のレビューの後、利用者が除いたままにすることに決め、PLAN-004 の「決めたこと」（2026-12-21）に記録した。REQ-008 の文は変えない",
+      "evidence": "diff-review.md §9 F3 と §14.3。changed_lines.py は 626a5093 から変わっていない",
       "resolved": false
     },
     {
       "severity": "info",
       "location": "tests/tools/changed_lines.py:414 ほか",
-      "impact": "想定の外の例外は捕まえず、Python の既定の終了コード1（違反の終了コード）になる。0にはならない",
+      "impact": "想定の外の例外は捕まえず、Python の既定の終了コード1（違反の終了コード）になる。0にはならない。前のレビューの後、利用者が今は直さず P4 で提案44 に残件として書くことに決めた（PLAN-004 の「決めたこと」、2026-12-22）",
       "evidence": "main が捕まえるのは ConfigError、GitError、RuffError、SourceError と引数の誤りだけ（arch_check.py:392-396）",
       "resolved": false
     },
@@ -673,7 +674,7 @@
   "notRerun": [
     {
       "check": "bitz-sdd record verify TASK-028 の再実行",
-      "reason": "記録のファイルを書くので、この検分で書いてよいファイルの外になる。代わりに 626a5093 で bitz verify TASK-028 を再実行し、passed と記録（71e31c35）と同じ contextDigest を確かめた",
+      "reason": "記録のファイルを書くので、この検分で書いてよいファイルの外になる。代わりに 85a2ddd5 で bitz verify TASK-028 を再実行し、passed と司令塔が採った新しい記録（69e05e3c）と同じ contextDigest を確かめた",
       "evidenceIds": [
         "verify-record"
       ],
@@ -698,7 +699,7 @@
     },
     {
       "check": "GitHub Actions での CI の実行",
-      "reason": "このブランチの CI の結果は見ていない。ci.yml は変わっておらず、同じコマンドを手元で実行した",
+      "reason": "このブランチの CI の結果は見ていない。ci.yml は前のレビューから変わっておらず、同じコマンドを手元で実行した",
       "evidenceIds": [
         "wiring-regression"
       ],
@@ -709,6 +710,15 @@
       "reason": "この環境は root で動いており、読めないファイルを作れない。tests/tools の146件は root で通った",
       "evidenceIds": [
         "verify-record"
+      ],
+      "evidenceAvailable": true
+    },
+    {
+      "check": "mutation-probe の欠陥の写しと pure-core-io-check のコードの読み取りのやり直し",
+      "reason": "tests/tools/ の全体（検査の道具、設定、試験）と plugins/*/src/ が 626a5093 から変わっていないので、前の結果（diff-review.md §4、§6、§12.4、§13.2）を引き継いだ",
+      "evidenceIds": [
+        "mutation-probe",
+        "pure-core-io-check"
       ],
       "evidenceAvailable": true
     }

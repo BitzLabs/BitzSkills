@@ -272,3 +272,47 @@ P3 の TASK-028（ArchCheck、`54efaa24`）と TASK-030（BranchCoverageCheck、
 
 `ready` のまま変えない。AC-12〜14 の手順と、それを確かめる試験は保たれ、欠陥の写しでも確かめた。Completion Criteria のうち「AGENTS.md の検証コマンドをそのまま実行して、すべて成功する」は、AGENTS.md の今の行（`--with` 付き）で `tests/tools` が130件 `OK` で満たされる。「引数を付けない `bitz verify` が終了コード0」も満たされる。§9 と §12.2 の参考は、行の番号が変わったほかはそのまま当てはまる（UnitRunner の `tee` の行は `ci.yml:78`、`:139`、集約のジョブは `:110-120`、`:178-189`、`test_repo_wiring.py` の `pull_request` の確認は `:114-120`、最後の行の確認の文字は `:131-139`、合成の試験は `:172-214`）。上の注意（`--with` のない形）を `info` で足した。
 `review.json` では、`subjectCommit` と集めた証拠の `subjectCommit` を `c1a10a30…` に、`verify-record` を `verify-75541e57….json` に、`diff-review` の `sha256` をこの節を足した本ファイルの値に改め、`coreResults` を `c1a10a30` での context、check、verify TASK-024、verify REQ-007 の一次結果に置き換えた。`findings` の位置を今の行に改めた。`independence` と `notRerun` をこの実行に合わせた。`decision` と `conditions` は変えていない
+
+## 14. main の取り込みの後の確かめ直し（2026-12-22、`reviewer-task024-recheck-main-2026-12-22`）
+
+- 対象のコミット: `85a2ddd525b583b3f7339d6484ced95ba16da096`。検分の開始時と、この節と `review.json` を書く前に、`git rev-parse HEAD` で一致を、`git status --short` で作業ツリーが clean であることを確かめた
+- 範囲: 前のレビューの対象 `c1a10a30` から HEAD まで。取り込みは `90c265e5`（第2の親は `8de65ef9`、PR #533）で、`git show --remerge-diff 90c265e5` に差はなく、手で解いた衝突はない
+- 検分の実行: 実装者と司令塔のどの実行とも、前のレビューの実行とも別の、新しい文脈。TASK-024、TASK-028、TASK-030 の3件を1つの実行で確かめた
+- モデル: 役割の定義のモデルは fable だが、P3 を通過するまでの検分を opus で行うという利用者の決定（PLAN-004 の「決めたこと」、2026-12-22）により、opus に替えて実行した
+- 依頼文は、前の判定が `ready` であることと前の実行の結果（違反0件、警告17件、72/120 など）を示していた。どちらも前提にせず、`git` と再実行で確かめる対象として読んだ
+- 出力の控えは `.venv/probe-review-merge/` に、取り込みの前後の `contextDigest` を比べる worktree は `.worktrees/review-merge-*/` に置き、検分の後に消した
+
+### 14.1 `c1a10a30..85a2ddd5` の変更
+
+TASK-024 の関係するパス（`changes`、TASK の文書、REQ-007 とその `tests` の path）に当たる差は、次の1件だけである（`git diff --stat c1a10a30 HEAD -- <パス>`。記録の置き場 `.spec/extensions/` は除く）。
+
+- AGENTS.md（`90c265e5`。元のコミットは `bef16630`）: 「スキルの利用」の「実行体」の2行だけ。`bitz-sdd` の導入のコミットを `de3b4b35…` から `deeca309…` に、示す版を `0.12.0` から `0.15.0` に改めた。`deeca309` は HEAD の祖先で、その `plugins/bitz-sdd/pyproject.toml` の版は `0.15.0` である。検証コマンドの表、構成の図、worktree の節は変わっていない
+
+`.github/workflows/ci.yml`、`.spec/bitz.yaml`、`tests/tools/unit_runner.py`、`test_unit_runner.py`、`test_repo_wiring.py`、`tests/bitz-core/`、`tests/unit/`、REQ-007、TASK-024 の文書、`agents/`、`.claude/`、`.codex/`、`.agents/plugins/`、2つの README に差はない。
+関係するパスの外では、TASK-028 の直しが `tests/tools/arch_check.py` と `branch_coverage_check.py` とその試験を変え（`c0f59d7c`、`9fe041f4`）、「UnitRunner と配線の試験」の件数が130件から146件になった。PR #533 はスキル、品質のスキーマ、`tests/skills/`、`tests/bitz-sdd/` の試験を変えたが、UnitRunner の手順と Gate C の集め方には関わらない。
+検分の途中の `git fetch origin` で、`origin/main` が `9c53ca76`（`.claude/agents/fixture-author.md` と `reviewer.md` のモデルを opus に戻す1コミット）に進んでいた。HEAD には入っていない。この TASK の関係するパスには当たらない。
+
+### 14.2 再実行（`85a2ddd5`、clean）
+
+| コマンド | 終了コード | 結果の要点 |
+|---|---|---|
+| `uv run --project plugins/bitz-core --with ruff==0.17.8 --with coverage==7.18.0 python tests/bitz-core/run_test_files.py tests/tools/test_*.py` | 0 | `Ran 146 tests in 26.447s`、`OK` |
+| `uv run --project plugins/bitz-core python tests/tools/unit_runner.py tests/unit/bitz-core/test_*.py` | 0 | `Ran 340 tests in 0.533s`、標準出力の最後の行 `OK` |
+| `uv run --project plugins/bitz-sdd python tests/tools/unit_runner.py tests/unit/bitz-sdd/test_*.py` | 0 | `Ran 17 tests in 0.051s`、標準出力の最後の行 `OK` |
+| 「UnitRunner と配線の試験」を `--with` なしで実行 | 1 | `Ran 146 tests`、`FAILED (failures=55)`。`test_arch_check` 20件と `test_branch_coverage_check` 35件だけ（§13 の注意と同じ形。件数は試験が増えた分だけ増えた） |
+| Gate C の集め方（`tests/bitz-core/test_*.py` と `tests/unit/bitz-core/test_*.py`）を `run_test_files.py` の1回で実行 | 0 | `Ran 1812 tests in 207.628s`、`OK (skipped=5)`。前と同じ件数 |
+| `uv run --project plugins/bitz-sdd python -m unittest discover -s tests/bitz-sdd -p 'test_*.py'` | 0 | `Ran 383 tests in 86.371s`、`OK (skipped=14)`（前は379件） |
+| AGENTS.md の「スキルの単体試験」 | 0 | `Ran 287 tests in 71.785s`、`OK (skipped=1)` |
+| `bitz context TASK-024 --purpose interpret --format json` | 0 | `passed`、`resolution.complete` は true、診断0件、`contextDigest` は前と同じ `sha256:f679901f…` |
+| `bitz check TASK-024 --format json` | 0 | `passed`、文書4件、規範文15件、診断0件 |
+| `bitz verify TASK-024 --format json` | 0 | `passed`、AC-12〜14、35件 `OK`、`contextDigest` `sha256:3827ad8a…` |
+| `bitz verify REQ-007 --format json` | 0 | `passed`、規範文15件、69件 `OK` |
+| `bitz check --full --format json` | 0 | `passed`、文書48件、規範文88件、診断0件 |
+
+新しい verify の記録 `verify-90c265e5….json` は `passed`、終了コード0、`dirty: false`、35件 `OK` で、`contextDigest` は上の再実行と、取り込みの前の `2247d5d4` と同じである。`90c265e5..85a2ddd5` の差は3つの TASK の verify の記録の3ファイルだけである。
+
+### 14.3 判定
+
+`ready` のまま変えない（受入れの助言。人の判断ではない）。AC-12〜14 を満たす手順と、それを確かめる試験は `c1a10a30` から変わらず、再実行でも通った。AGENTS.md の2行は unit の層と CI と Gate C の記述に関わらない。
+欠陥の写しは入れ直していない。写しの対象（`ci.yml`、`.spec/bitz.yaml`）と、検出する試験（`test_repo_wiring.py`）が `c1a10a30` から変わっていないので、§13 の結果を引き継ぐ。CI の手順のシェルを取り出しての実行も、同じ理由で §13 を引き継ぐ。
+指摘と条件（なし）は引き継いだ。`--with` のない形の `info` の件数だけを今の値に改めた。新しい指摘はない。`.agents/schemas/core-observation.schema.json` は `90c265e5` で変わった（操作、状態、終了コード5、役割 `supplemental` の追加と、その組合せの制約）。前の版の `review.json` も、この節に合わせて更新した `review.json` も、今の版の `quality-review.schema.json` に合格した（`jsonschema` 4.23.0、`referencing.Registry`）。

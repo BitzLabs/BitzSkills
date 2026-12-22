@@ -317,3 +317,49 @@ AGENTS.md の「arch の検査」の行のコマンドをそのまま実行し�
 ### 13.5 再実行しなかったこと
 
 - `bitz-sdd record verify TASK-028`、差分の異常を実際の Git で起こすこと、macOS、GitHub Actions の CI、root 以外のユーザーでの実行: §11、§12.8 と同じ理由で行っていない
+
+## 14. main の取り込みの後の確かめ直し（2026-12-22、`reviewer-task028-recheck-main-2026-12-22`）
+
+- 対象のコミット: `85a2ddd525b583b3f7339d6484ced95ba16da096`。検分の開始時と、この節と `review.json` を書く前に、`git rev-parse HEAD` で一致を、`git status --short` で作業ツリーが clean であることを確かめた
+- 範囲: 前のレビューの対象 `626a5093` から HEAD まで。取り込みは `90c265e5`（第2の親は `8de65ef9`、PR #533）で、`git show --remerge-diff 90c265e5` に差はなく、手で解いた衝突はない
+- 検分の実行: 実装者と司令塔のどの実行とも、前のレビューの実行とも別の、新しい文脈。TASK-024、TASK-028、TASK-030 の3件を1つの実行で確かめた
+- モデル: 役割の定義のモデルは fable だが、P3 を通過するまでの検分を opus で行うという利用者の決定（PLAN-004 の「決めたこと」、2026-12-22）により、opus に替えて実行した
+- 依頼文は、前の判定が `ready` であることと前の実行の結果（違反0件、警告17件、72/120 など）を示していた。どちらも前提にせず、`git` と再実行で確かめる対象として読んだ
+- 出力の控えは `.venv/probe-review-merge/` に、取り込みの前後の `contextDigest` を比べる worktree は `.worktrees/review-merge-*/` に置き、検分の後に消した
+- この節の判定（§14.3）が、§13.4 の判定に代わる
+
+### 14.1 `626a5093..85a2ddd5` の変更
+
+TASK-028 の関係するパス（`changes`、TASK の文書、REQ-008 とその `tests` の path）に当たる差は、次の2件だけである（`git diff --stat 626a5093 HEAD -- <パス>`。記録の置き場 `.spec/extensions/` は除く）。
+
+- AGENTS.md（`90c265e5`。元のコミットは `bef16630`）: 「スキルの利用」の「実行体」の2行だけ。`bitz-sdd` の導入のコミットを `de3b4b35…` から `deeca309…` に、示す版を `0.12.0` から `0.15.0` に改めた。`deeca309` は HEAD の祖先で、その `plugins/bitz-sdd/pyproject.toml` の版は `0.15.0` である。検証コマンドの表、構成の図、worktree の節は変わっていない
+- `.spec/tasks/TASK-028.md`: `status` を `open` から `done` にした1行だけ（利用者の判断）。取り込みとは別の、このブランチのコミットである
+
+`tests/tools/` の全体（`arch_check.py`、`changed_lines.py`、`branch_coverage_check.py`、`arch-config.json` とその試験を含む）、REQ-008、`.spec/bitz.yaml`、`ci.yml`、`plugins/bitz-core/src/`、`plugins/bitz-sdd/src/` に差はない。
+検分の途中の `git fetch origin` で、`origin/main` が `9c53ca76`（`.claude/agents/fixture-author.md` と `reviewer.md` のモデルを opus に戻す1コミット）に進んでいた。HEAD には入っていない。この TASK の関係するパスには当たらない。
+
+### 14.2 証拠の採り直し（`85a2ddd5`、clean）
+
+| コマンド | 終了コード | 結果の要点 |
+|---|---|---|
+| `uv run --project plugins/bitz-core --with ruff==0.17.8 --with coverage==7.18.0 python tests/bitz-core/run_test_files.py tests/tools/test_*.py` | 0 | `Ran 146 tests in 26.447s`、`OK` |
+| `uv run --project plugins/bitz-core python tests/tools/unit_runner.py tests/unit/bitz-core/test_*.py` | 0 | `Ran 340 tests in 0.533s`、標準出力の最後の行 `OK` |
+| `uv run --project plugins/bitz-sdd python tests/tools/unit_runner.py tests/unit/bitz-sdd/test_*.py` | 0 | `Ran 17 tests in 0.051s`、標準出力の最後の行 `OK` |
+| `uv run --project plugins/bitz-core --with ruff==0.17.8 python tests/tools/arch_check.py --base f1ede5c8 --config tests/tools/arch-config.json` | 0 | `ArchCheck: 違反 0 件、警告 17 件（基準版 f1ede5c86cfd）`。標準エラー出力の警告の行も17行 |
+| `bitz context TASK-028 --purpose interpret --format json` | 0 | `passed`、`resolution.complete` は true、診断0件、`contextDigest` `sha256:8aa2f462…` |
+| `bitz check TASK-028 --format json` | 0 | `passed`、文書4件、規範文20件、診断0件 |
+| `bitz verify TASK-028 --format json` | 0 | `passed`、AC-01〜12、66件 `OK`、`contextDigest` `sha256:6afe8b38…` |
+| `bitz verify REQ-008 --format json` | 0 | `passed`、規範文20件、101件 `OK` |
+
+- `verify-record`: 新しい記録 `verify-69e05e3c….json` は `passed`、終了コード0、`dirty: false`、66件 `OK` で、`contextDigest` は上の再実行と同じである。前の記録（`sha256:ecb2c362…`）と違うのは TASK-028 を `done` にしたためで、取り込みの前の `2247d5d4` の worktree で求めた値は HEAD と同じだった
+- `requirements`、`repo-run`、`wiring-regression`、`diff-review`: 上の再実行と §14.1 で採り直した
+- `mutation-probe`: 欠陥の写しは入れ直していない。検査の道具、設定、試験が `626a5093` から変わっていないので、§4、§12.4、§13.2 の結果を引き継ぐ
+- `pure-core-io-check`: コードの読み直しはしていない。`arch-config.json` と、純粋核のモジュールを含む `plugins/*/src/` が `626a5093` から変わっていないので、§6 と §13.3 の結果を引き継ぐ。違反0件は上の再実行で確かめた
+
+### 14.3 判定
+
+`ready` のまま変えない（受入れの助言。人の判断ではない）。検査の道具と、それが読むソースは変わらず、違反、警告、終了コードも前と同じだった。必須の証拠7件と `quality-plan` はそろっている。新しい指摘はない。
+
+- 前の指摘は引き継いだ。F3（`elif TYPE_CHECKING:`）と F4（想定外の例外の終了コード1）には、その後の利用者の決定（前者は除いたままにする、後者は今は直さず P4 で提案44 に残件として書く。どちらも PLAN-004 の「決めたこと」）を書き足した
+- `.agents/schemas/core-observation.schema.json` は `90c265e5` で変わった（操作、状態、終了コード5、役割 `supplemental` の追加と、その組合せの制約）。前の版の `review.json` も、この節に合わせて更新した `review.json` も、今の版の `quality-review.schema.json` に合格した（`jsonschema` 4.23.0、`referencing.Registry`）
+- 参考: `plugins/bitz-quality/scripts/validate_quality.py`（スキーマの外の整合の規則）は、前の版の `review.json` を2件で不合格とする（同じ `evidenceId` の証拠が複数ある、未解消の `minor` に条件がない）。どちらの規則も `626a5093` の時点からあり、取り込みで生じたものではない。証拠の並べ方と、F2 を記録だけにする扱いは前のレビューのまま引き継いだ
