@@ -1,0 +1,116 @@
+{
+  "operation": "verify",
+  "status": "passed",
+  "exitCode": 0,
+  "source": "stdout",
+  "sha256": "a79cb51b146392c5b8d279aedea078a7fbf2ba34cdf9112ec321f9b998b7280f",
+  "subjectCommit": "c83259d46d6341e4338f023dabe6c08eee7cded2",
+  "role": "current_gate",
+  "roleReason": "bitz-sdd record verify が subjectCommit の作業ツリーで実行した結果",
+  "argv": [
+    "bitz",
+    "verify",
+    "TASK-042",
+    "--format",
+    "json"
+  ],
+  "cwd": ".",
+  "rawResult": {
+    "schemaVersion": "1.0",
+    "operation": "verify",
+    "status": "passed",
+    "scope": "selected",
+    "workspace": {
+      "id": "root",
+      "path": "."
+    },
+    "targetResults": [
+      {
+        "target": "TASK-042",
+        "status": "passed",
+        "contextDigest": "sha256:acb291aa5b5710f54d209618013f2f968c27abbc9d59736b6be609c2405d5501",
+        "statements": [
+          "REQ-014:AC-01",
+          "REQ-014:AC-02",
+          "REQ-014:AC-03",
+          "REQ-014:AC-04",
+          "REQ-014:AC-05",
+          "REQ-014:AC-06",
+          "REQ-014:AC-07",
+          "REQ-014:AC-08",
+          "REQ-014:AC-09",
+          "REQ-014:AC-10",
+          "REQ-014:AC-11",
+          "REQ-014:AC-12",
+          "REQ-014:AC-13",
+          "REQ-014:AC-14",
+          "REQ-014:AC-15",
+          "REQ-014:AC-16",
+          "REQ-014:AC-17"
+        ],
+        "bindingRefs": [
+          "root::skills"
+        ],
+        "diagnostics": []
+      }
+    ],
+    "revision": {
+      "commit": "c83259d46d6341e4338f023dabe6c08eee7cded2",
+      "dirty": false
+    },
+    "commands": [
+      {
+        "bindingId": "root::skills",
+        "workspaceId": "root",
+        "name": "skills",
+        "status": "passed",
+        "termination": "exit",
+        "cwd": "tests/skills",
+        "argv": [
+          "uv",
+          "run",
+          "--project",
+          "../../plugins/bitz-core",
+          "--with",
+          "jsonschema==4.23.0",
+          "python",
+          "-m",
+          "unittest",
+          "test_structure_rules.py"
+        ],
+        "tests": [
+          "tests/skills/test_structure_rules.py"
+        ],
+        "covers": [
+          "REQ-014:AC-01",
+          "REQ-014:AC-02",
+          "REQ-014:AC-03",
+          "REQ-014:AC-04",
+          "REQ-014:AC-05",
+          "REQ-014:AC-06",
+          "REQ-014:AC-07",
+          "REQ-014:AC-08",
+          "REQ-014:AC-09",
+          "REQ-014:AC-10",
+          "REQ-014:AC-11",
+          "REQ-014:AC-12",
+          "REQ-014:AC-13",
+          "REQ-014:AC-14",
+          "REQ-014:AC-15",
+          "REQ-014:AC-16",
+          "REQ-014:AC-17"
+        ],
+        "exitCode": 0,
+        "timeoutSeconds": 300,
+        "stdoutExcerpt": "",
+        "stderrExcerpt": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\n......................................\n----------------------------------------------------------------------\nRan 38 tests in 2.550s\n\nOK\n",
+        "stdoutTruncated": false,
+        "stderrTruncated": false,
+        "durationMs": 2775
+      }
+    ],
+    "durationMs": 3092,
+    "diagnostics": []
+  },
+  "stderr": ""
+}
