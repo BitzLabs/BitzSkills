@@ -11,7 +11,11 @@ from jsonschema import Draft202012Validator, RefResolver
 
 ROOT = Path(__file__).resolve().parents[1]
 BANDS = {"Q0": 0, "Q1": 1, "Q2": 2, "Q3": 3}
-EXIT_CODES = {"passed": 0, "passed_with_warnings": 0, "failed": 1, "blocked": 2, "error": 3, None: 4}
+AUXILIARY_SUCCESS = {"verify-plan": "planned", "verify-selected": "selected_passed"}
+EXIT_CODES = {
+    "passed": 0, "passed_with_warnings": 0, "failed": 1, "blocked": 2, "error": 3, None: 4,
+    "planned": 5, "selected_passed": 5,
+}
 
 
 def validate(kind: str, document: object) -> list[str]:
@@ -34,6 +38,15 @@ def validate_core_results(document: dict) -> list[str]:
     for item in document["coreResults"]:
         if item["exitCode"] != EXIT_CODES[item["status"]]:
             errors.append("Core status and exit code contradict public contract")
+        # Errors retain the normal exit codes. Only auxiliary success uses exit 5.
+        operation = item["operation"]
+        if item["exitCode"] == 5:
+            if operation not in AUXILIARY_SUCCESS or item["status"] != AUXILIARY_SUCCESS[operation]:
+                errors.append("auxiliary verify status must match the operation")
+        elif operation in AUXILIARY_SUCCESS and item["exitCode"] == 0:
+            errors.append("auxiliary verify cannot report full success")
+        if item["role"] == "supplemental" and item["exitCode"] != 5:
+            errors.append("supplemental is reserved for successful auxiliary verify results")
         raw = item["rawResult"]
         if item["exitCode"] == 4:
             if raw is not None or item["status"] is not None or not item["stderr"]:
@@ -111,7 +124,7 @@ def validate_review(document: dict) -> list[str]:
     incomplete |= document["riskBand"] in {"Q2", "Q3"} and not document["qualityPlanPresent"]
     gates = [e for e in document["coreResults"] if e["role"] == "current_gate"]
     critical |= any(e["status"] == "failed" for e in gates)
-    incomplete |= any(e["status"] in {"blocked", "error", None} for e in gates)
+    incomplete |= any(e["exitCode"] in {2, 3, 4, 5} for e in gates)
     incomplete |= not {"context", "check"}.issubset({e["operation"] for e in gates})
     for item in gates:
         raw = item["rawResult"] or {}

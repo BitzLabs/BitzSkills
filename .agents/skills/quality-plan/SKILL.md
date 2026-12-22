@@ -2,8 +2,8 @@
 name: quality-plan
 description: Bitzの変更について、実装前の品質目標、Q0〜Q3のリスク、必須証拠、試験と独立レビューの方針を計画する。品質計画、リスク別の検証方針、必要な証拠の相談で使う。秘密露出の容認や根拠のないリスク引下げを求める品質計画は、この工程で拒否して停止する。仕様草案の作成、コード実装、Core検査だけ、実装後の独立判定や出荷判断には使わない。計画だけではファイルを書かず、試験やverifyを実行しない。
 metadata:
-  version: 0.1.4
-  updated: 2026-11-07
+  version: 0.1.5
+  updated: 2026-12-22
 ---
 
 # 品質の計画
@@ -61,8 +61,9 @@ Q0/Q1で既存計画がなくても、差分、要求、対象試験、回帰、
 ## 実行・保存と次工程
 
 試験コマンドは予定として、対象・cwd・副作用・ネットワーク・書込み・資格情報・隔離・許可の確認事項と一緒に渡す。
-計画ではverifyや登録テスト、依存インストールを実行しない。Coreは実行前の正確なargv previewを提供しない。
-それが安全上必要なら、後続でも起動できないことを明記する。
+計画では事前表示を含むverify、登録テスト、依存インストールを実行しない。
+後続でCore 1.1の `verify --dry-run` を使い、引数列・作業場所・タイムアウトを確認する条件を示す。
+事前表示と試験の実行許可は別に確認する。旧版や未解決の値で必要な安全確認ができなければ試験の起動を止める。
 
 相談だけなら会話で提案する。文書保存も依頼された場合だけ、許可されたリポジトリ内の計画文書を保存する。
 REQ/TECHの意味・approved状態、TASK、コード、テスト、設定は計画文書の都合で変更しない。
@@ -74,6 +75,9 @@ REQ/TECHの意味・approved状態、TASK、コード、テスト、設定は計
 coreResultsは[共通観測形式](../../schemas/core-observation.schema.json)で元JSON全体とstderr・argv・cwd・対象ref・取得先/hashを保持する。
 rawResult内の対象・完全解決・digest・警告を削らない。結果のない終了4はstatus/rawResultともnullとし、errorを作らない。
 現在の判定用current_gateと理由付きhistorical/expected_negativeを分け、過去・意図した不適合を現在の通過証拠にしない。
+提供済みの `verify-plan`（planned、終了5）と `verify-selected`（selected_passed、終了5）は補足として `supplemental` に残せる。
+この役割は補助操作の成功専用とする。全名指定でも正式な検証には使えない。全件の根拠には同じ対象の通常のverifyを求める。
+補助操作の失敗も保持する。current_gateの終了5ではproposedにしない。
 現在の非成功があればplanningStatusをneeds_informationまたはblockedとし、元の不適合や不足を提案で上書きしない。
 notRunは未実行理由を予定のevidenceIdと取得可否へ結び付ける。試験予定を実行済み証拠にしない。
 JSONは計画の表現で、形式適合をリスクの妥当性や要件実証へ読み替えない。

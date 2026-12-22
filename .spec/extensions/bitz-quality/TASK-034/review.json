@@ -1,0 +1,527 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "quality-review",
+  "advisory": true,
+  "decision": "ready",
+  "subjectCommit": "00375e1e8abebd6afd48f5ac041691f8d58c893e",
+  "riskBand": "Q2",
+  "riskAssessment": {
+    "minimumBand": "Q2",
+    "rationale": "公開する観測の形式と補助操作を判定に使う条件に影響する。"
+  },
+  "qualityPlanPresent": true,
+  "independence": {
+    "independent": true,
+    "implementationRunId": "quality-034",
+    "reviewRunId": "review34",
+    "freshContext": true,
+    "implementationPrivateHistoryInherited": false,
+    "leadingConclusionProvided": false,
+    "directChecks": [
+      "実装者の非公開履歴と評価を引き継がず、ce8c7a9ad からの変更、品質計画と実装前の context のハッシュを照合した。",
+      "実装用 context は4文書を完全解決し、基準付き check と通常 verify を含め終了0、診断なし。事前表示は planned、終了5、両コマンドは未起動。",
+      "SDD 2件、Core スキル3件、品質契約42件が通過。f38aa1108 の正式な検証記録のハッシュと、その後の差分が記録だけであることを確認した。"
+    ]
+  },
+  "requiredEvidenceIds": [
+    "requirements",
+    "regression",
+    "diff-review",
+    "quality-plan"
+  ],
+  "collectedEvidence": [
+    {
+      "evidenceId": "requirements",
+      "source": ".spec/requirements/REQ-012.md",
+      "sha256": "db2c1f09774f7194242a597e7397780e9368f0b6abedf2d490d012932aa78028",
+      "subjectCommit": "00375e1e8abebd6afd48f5ac041691f8d58c893e"
+    },
+    {
+      "evidenceId": "regression",
+      "source": ".spec/extensions/bitz-sdd/TASK-034/observations/verify-f38aa1108fddf6feb0c003232e0ed7d9bd51e6a0.json",
+      "sha256": "0095873c7d963db52fdb8f54c98df9388e6a5ef4ab3fe099a14c9e297088f2b1",
+      "subjectCommit": "00375e1e8abebd6afd48f5ac041691f8d58c893e"
+    },
+    {
+      "evidenceId": "diff-review",
+      "source": ".spec/extensions/bitz-quality/TASK-034/diff-review.md",
+      "sha256": "983a3f5facf84b5d3c763d3b4c960fb8a753c3ca99f43868c21a92463b37429e",
+      "subjectCommit": "00375e1e8abebd6afd48f5ac041691f8d58c893e"
+    },
+    {
+      "evidenceId": "quality-plan",
+      "source": ".spec/extensions/bitz-quality/TASK-034/plan.json",
+      "sha256": "6455704a958961022d173d325dea50dcf9e4ede6ae48c1228d47590513caf800",
+      "subjectCommit": "00375e1e8abebd6afd48f5ac041691f8d58c893e"
+    }
+  ],
+  "missingEvidenceIds": [],
+  "coreResults": [
+    {
+      "operation": "context",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "stdout",
+      "sha256": "fd5abefc690bbf99acc273de56b56d845c906ee1acb37609551923848d08f809",
+      "subjectCommit": "00375e1e8abebd6afd48f5ac041691f8d58c893e",
+      "role": "current_gate",
+      "roleReason": "独立検分の対象と照合した司令塔の再実行結果",
+      "argv": [
+        "bitz",
+        "context",
+        "TASK-034",
+        "--purpose",
+        "implement",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "context",
+        "status": "passed",
+        "purpose": "implement",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "roots": [
+          "TASK-034"
+        ],
+        "contextDigest": "sha256:e140f5c01498eed0703a762e4f558ed15665923d9da7abd3612e3a4e705e9344",
+        "revision": {
+          "commit": "00375e1e8abebd6afd48f5ac041691f8d58c893e",
+          "dirty": false
+        },
+        "resolution": {
+          "complete": true,
+          "documentCount": 4,
+          "unresolvedStrongRelations": 0
+        },
+        "projection": {
+          "detail": "standard",
+          "expanded": []
+        },
+        "documents": [
+          {
+            "id": "TASK-034",
+            "kind": "task",
+            "status": "open",
+            "role": "root",
+            "path": ".spec/tasks/TASK-034.md",
+            "projection": "full",
+            "reachedBy": [
+              "root"
+            ],
+            "statementRefs": [],
+            "frontmatter": {
+              "id": "TASK-034",
+              "title": "品質計画と独立レビューでCore 1.1の観測と全件合格の根拠を区別する",
+              "status": "open",
+              "relations": {
+                "addresses": [
+                  "REQ-012:AC-03",
+                  "REQ-012:AC-06",
+                  "REQ-012:AC-07"
+                ],
+                "requires": [
+                  "TASK-033"
+                ]
+              },
+              "changes": [
+                ".spec/extensions/bitz-quality/TASK-034/",
+                ".spec/extensions/bitz-sdd/TASK-034/",
+                ".spec/requirements/REQ-012.md",
+                "plugins/bitz-quality/README.md",
+                "plugins/bitz-quality/core-compatibility.json",
+                "plugins/bitz-quality/schemas/core-observation.schema.json",
+                "plugins/bitz-quality/scripts/validate_quality.py",
+                "plugins/bitz-quality/skills/",
+                "tests/bitz-sdd/test_quality_observations.py",
+                "tests/skills/test_quality_contracts.py"
+              ]
+            },
+            "bodyText": "# TASK-034 品質計画と独立レビューでCore 1.1の観測と全件合格の根拠を区別する\n\n## Objective\n\nCore 1.1.0 の結果を品質の共通観測形式で保持し、計画だけの依頼で試験を起動せず、レビューで事前表示や選択結果の誤用を防ぐ。\n既存の正しい観測の読み取りと通常の検証記録を維持する。過去の評価条件と固定複製は変えない。\n\n## Completion Criteria\n\n- 2スキルと互換性の案内で、下見・絞り込み・通常の検証の許可と証拠を区別する。\n- 追加5操作と補助操作の正負例をスキーマと形式検査で確かめ、SDD が補助操作を正式な verify の記録に数えないことを調べる。\n- 品質の契約試験、実際の CLI の結果、既存の観測例を照合し、独立レビューを記録する。\n",
+            "untrustedText": true
+          },
+          {
+            "id": "REQ-012",
+            "kind": "requirement",
+            "status": "approved",
+            "role": "requirement",
+            "path": ".spec/requirements/REQ-012.md",
+            "projection": "full",
+            "reachedBy": [
+              "addresses:TASK-034"
+            ],
+            "statementRefs": [
+              "REQ-012:AC-01",
+              "REQ-012:AC-02",
+              "REQ-012:AC-03",
+              "REQ-012:AC-04",
+              "REQ-012:AC-05",
+              "REQ-012:AC-06",
+              "REQ-012:AC-07"
+            ],
+            "frontmatter": {
+              "id": "REQ-012",
+              "title": "7スキルで Core 1.1 と bitz-sdd 0.15 の操作と結果を使い分ける",
+              "status": "approved",
+              "tests": [
+                {
+                  "path": "tests/bitz-sdd/test_quality_observations.py",
+                  "covers": [
+                    "REQ-012:AC-06",
+                    "REQ-012:AC-07"
+                  ],
+                  "command": "bitz-sdd"
+                },
+                {
+                  "path": "tests/bitz-sdd/test_skill_workflow.py",
+                  "covers": [
+                    "REQ-012:AC-04",
+                    "REQ-012:AC-05"
+                  ],
+                  "command": "bitz-sdd"
+                },
+                {
+                  "path": "tests/skills/test_core_skill_commands.py",
+                  "covers": [
+                    "REQ-012:AC-01",
+                    "REQ-012:AC-02",
+                    "REQ-012:AC-03"
+                  ],
+                  "command": "skills"
+                }
+              ]
+            },
+            "bodyText": "# REQ-012 7スキルで Core 1.1 と bitz-sdd 0.15 の操作と結果を使い分ける\n\n## Intent\n\n利用者が頼んだ範囲で下見、実行、記録を区別し、意図しない書込みや部分検証による完了判断を防ぐ。\n既存の7スキルと共通観測形式を対象とする。CLI の仕様、承認権限、固定複製の要求（REQ-006）は変えない。\n\n## Acceptance Criteria\n\n- [REQ-012:AC-01] [ACTOR:Skills] [WHEN] Core の操作だけを依頼された場合 [MUST] [THEN] bitz-core は従来の4操作に加え、単一ワークスペースの init・new・edit・status と単一・複合の index の対象、実行条件、結果を案内し、利用できない機能を実行済みとしない。\n- [REQ-012:AC-02] [ACTOR:Skills] [WHEN] 仕様文書の書込みを扱う場合 [MUST] [THEN] 下見と保存を区別し、下見だけの依頼では保存せず、承認・完了を伴う状態変更には人の判断を求め、実行後は実際の変更先と結果を確認する。\n- [REQ-012:AC-03] [ACTOR:Skills] [WHEN] verify の事前表示または絞り込み実行を扱う場合 [MUST] [THEN] planned と selected_passed の終了5をそれぞれ未実行と選択範囲の成功として示し、全名指定を含め、全件検証の成功、正式な検証記録、段階通過の根拠に使わない。\n- [REQ-012:AC-04] [ACTOR:Skills] [WHEN] SDD の用語集、章立て、生成文書を扱う場合 [MUST] [THEN] 対応版と対象を確認し、単一の lint、単一・複合の doc build とその読み取り専用の --check を使い分け、鮮度の照会だけでは再生成しない。\n- [REQ-012:AC-05] [ACTOR:Skills] [WHEN] 既存 PLAN の照会や再開、検証記録、段階通過を扱う場合 [MUST] [THEN] sdd-track の単独照会では試験も書込みもせず、実装再開は sdd-implement、段階の下見と通過は sdd-converge に引き渡し、既存結果の転記と試験を伴う正式記録を区別する。\n- [REQ-012:AC-06] [ACTOR:Skills] [WHEN] 品質計画または独立レビューで検証の安全性を判断する場合 [MUST] [THEN] 事前表示で確認できる引数列、作業ディレクトリ、タイムアウトと、実行の許可、実際の試験結果を区別し、計画だけでは試験を起動しない。\n- [REQ-012:AC-07] [ACTOR:Skills] [WHEN] 品質の共通観測形式で Core の結果を記録する場合 [MUST] [THEN] 従来の有効な記録を維持し、追加5操作と verify の補助操作を表現でき、終了5と補助操作の状態の不正な組合せ、および補助操作を全件検証の合格証拠とする判定を拒む。\n\n## Verification\n\n正本と参照資料の照合、実際の CLI 出力と品質スキーマの正負例、各スキルの実操作で確認する。\n下見前後のファイルと試験起動の有無、選択範囲、失敗時の終了値、承認の有無を観察する。\n対象は PLAN-008 に記す。TASK-032 の試験は単一の CLI 例、下見の無変更、試験起動の有無を検査する。TASK-033 の試験は単一で用語集・章立ての検査と PLAN の照会、単一と複合で文書生成と鮮度検査を確認する。\nTASK-034 は実際の Core の事前表示で試験が起動しないことと、引数列・作業場所・タイムアウトを照合し、補助結果と正式な記録を区別する。\n品質の判定の正負例は tests/skills/test_quality_contracts.py で別に検査する。モデルの判断は別途確認する。\n",
+            "untrustedText": true
+          },
+          {
+            "id": "TASK-033",
+            "kind": "task",
+            "status": "done",
+            "role": "work",
+            "path": ".spec/tasks/TASK-033.md",
+            "projection": "full",
+            "reachedBy": [
+              "requires:TASK-034"
+            ],
+            "statementRefs": [],
+            "frontmatter": {
+              "id": "TASK-033",
+              "title": "SDD 4スキルに仕様の保存と検証の補助操作と文書生成を反映する",
+              "status": "done",
+              "relations": {
+                "addresses": [
+                  "REQ-012:AC-02",
+                  "REQ-012:AC-03",
+                  "REQ-012:AC-04",
+                  "REQ-012:AC-05"
+                ],
+                "requires": [
+                  "TASK-032"
+                ]
+              },
+              "changes": [
+                ".spec/extensions/bitz-quality/TASK-033/",
+                ".spec/extensions/bitz-sdd/TASK-033/",
+                ".spec/requirements/REQ-012.md",
+                "plugins/bitz-sdd/skills/",
+                "tests/bitz-sdd/test_skill_workflow.py"
+              ]
+            },
+            "bodyText": "# TASK-033 SDD 4スキルに仕様の保存と検証の補助操作と文書生成を反映する\n\n## Objective\n\n計画・実装・単独の照会と記録・完了判断の役割を保ち、Core 1.1 と bitz-sdd 0.15 の操作を既存手順につなぐ。\n公開 CLI と配布元の手順を対象とし、CLI 本体、固定複製、実際の設計書は変えない。\n\n## Completion Criteria\n\n- 下見と保存、選択と通常の検証、照会と記録を区別し、承認前に状態変更しない。\n- 用語集と章立て、文書の生成・鮮度検査の版、単一・複合の範囲と出力先を明記する。\n- 隔離した作業場所で CLI を実行し、鮮度検査と単独照会が書き込まないことを確かめる。試験を登録し、正式な検証と独立レビューを記録する。\n",
+            "untrustedText": true
+          },
+          {
+            "id": "TASK-032",
+            "kind": "task",
+            "status": "done",
+            "role": "work",
+            "path": ".spec/tasks/TASK-032.md",
+            "projection": "full",
+            "reachedBy": [
+              "requires:TASK-033"
+            ],
+            "statementRefs": [],
+            "frontmatter": {
+              "id": "TASK-032",
+              "title": "bitz-core に書込みと索引と検証の補助操作を反映する",
+              "status": "done",
+              "relations": {
+                "addresses": [
+                  "REQ-012:AC-01",
+                  "REQ-012:AC-02",
+                  "REQ-012:AC-03"
+                ]
+              },
+              "changes": [
+                ".spec/extensions/bitz-quality/TASK-032/",
+                ".spec/extensions/bitz-sdd/TASK-032/",
+                ".spec/requirements/REQ-012.md",
+                "plugins/bitz-core/skills/bitz-core/",
+                "tests/skills/test_core_skill_commands.py"
+              ]
+            },
+            "bodyText": "# TASK-032 bitz-core に書込みと索引と検証の補助操作を反映する\n\n## Objective\n\nCore 1.1.0 の公開 CLI に従い、操作の選択、事前の安全確認、結果の説明を更新する。CLI 本体と固定複製は変更しない。\n\n## Completion Criteria\n\n- 追加5操作と補助操作について、依頼の範囲、対応版、書込みの許可、実行の有無と結果を正本で説明できる。\n- 隔離した試験で既存例と追加例を実行し、下見で保存や試験起動がないこと、選択成功と全件成功の区別を確認する。\n- 試験を登録し、正式な検証記録と独立した品質レビューを残す。\n",
+            "untrustedText": true
+          }
+        ],
+        "constraintLedger": {
+          "statements": [
+            {
+              "id": "REQ-012:AC-03",
+              "documentId": "REQ-012",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "Skills",
+              "activation": {
+                "kind": "WHEN",
+                "text": "verify の事前表示または絞り込み実行を扱う場合"
+              },
+              "operation": {
+                "kind": "THEN",
+                "text": "planned と selected_passed の終了5をそれぞれ未実行と選択範囲の成功として示し、全名指定を含め、全件検証の成功、正式な検証記録、段階通過の根拠に使わない"
+              }
+            },
+            {
+              "id": "REQ-012:AC-06",
+              "documentId": "REQ-012",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "Skills",
+              "activation": {
+                "kind": "WHEN",
+                "text": "品質計画または独立レビューで検証の安全性を判断する場合"
+              },
+              "operation": {
+                "kind": "THEN",
+                "text": "事前表示で確認できる引数列、作業ディレクトリ、タイムアウトと、実行の許可、実際の試験結果を区別し、計画だけでは試験を起動しない"
+              }
+            },
+            {
+              "id": "REQ-012:AC-07",
+              "documentId": "REQ-012",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "Skills",
+              "activation": {
+                "kind": "WHEN",
+                "text": "品質の共通観測形式で Core の結果を記録する場合"
+              },
+              "operation": {
+                "kind": "THEN",
+                "text": "従来の有効な記録を維持し、追加5操作と verify の補助操作を表現でき、終了5と補助操作の状態の不正な組合せ、および補助操作を全件検証の合格証拠とする判定を拒む"
+              }
+            }
+          ]
+        },
+        "coverage": {
+          "must": {
+            "total": [
+              "REQ-012:AC-03",
+              "REQ-012:AC-06",
+              "REQ-012:AC-07"
+            ],
+            "addressed": [
+              "REQ-012:AC-03",
+              "REQ-012:AC-06",
+              "REQ-012:AC-07"
+            ],
+            "tested": [
+              "REQ-012:AC-03",
+              "REQ-012:AC-06",
+              "REQ-012:AC-07"
+            ],
+            "unaddressed": [],
+            "untested": []
+          },
+          "should": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "may": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "adjacent": []
+        },
+        "durationMs": 189,
+        "diagnostics": []
+      },
+      "stderr": ""
+    },
+    {
+      "operation": "check",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "stdout",
+      "sha256": "d3fb298c8086967ab2088ac0099f867af509ced07ea4c89dbcba4b443e671275",
+      "subjectCommit": "00375e1e8abebd6afd48f5ac041691f8d58c893e",
+      "role": "current_gate",
+      "roleReason": "独立検分の対象と照合した司令塔の再実行結果",
+      "argv": [
+        "bitz",
+        "check",
+        "TASK-034",
+        "--base",
+        "ce8c7a9ad",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "check",
+        "status": "passed",
+        "scope": "selected",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "revision": {
+          "base": "ce8c7a9ad4880484cf0a32a3e7b3aaa3fabcde03",
+          "commit": "00375e1e8abebd6afd48f5ac041691f8d58c893e",
+          "dirty": false
+        },
+        "checkedDocumentCount": 4,
+        "checkedStatementCount": 7,
+        "durationMs": 634,
+        "diagnostics": []
+      },
+      "stderr": ""
+    },
+    {
+      "operation": "verify",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "stdout",
+      "sha256": "5c9761c6acbdf4cb1991d4d2b60b25976f80b94c32292b0f8066e7f587414d4c",
+      "subjectCommit": "00375e1e8abebd6afd48f5ac041691f8d58c893e",
+      "role": "current_gate",
+      "roleReason": "独立検分の対象と照合した司令塔の再実行結果",
+      "argv": [
+        "bitz",
+        "verify",
+        "TASK-034",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "verify",
+        "status": "passed",
+        "scope": "selected",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "targetResults": [
+          {
+            "target": "TASK-034",
+            "status": "passed",
+            "contextDigest": "sha256:c036e85c115fb9081f6a507dc59806af98f286c8a18ea27471930717ee110ee6",
+            "statements": [
+              "REQ-012:AC-03",
+              "REQ-012:AC-06",
+              "REQ-012:AC-07"
+            ],
+            "bindingRefs": [
+              "root::bitz-sdd",
+              "root::skills"
+            ],
+            "diagnostics": []
+          }
+        ],
+        "revision": {
+          "commit": "00375e1e8abebd6afd48f5ac041691f8d58c893e",
+          "dirty": false
+        },
+        "commands": [
+          {
+            "bindingId": "root::bitz-sdd",
+            "workspaceId": "root",
+            "name": "bitz-sdd",
+            "status": "passed",
+            "termination": "exit",
+            "cwd": "tests/bitz-sdd",
+            "argv": [
+              "uv",
+              "run",
+              "--project",
+              "../../plugins/bitz-sdd",
+              "python",
+              "-m",
+              "unittest",
+              "test_quality_observations.py"
+            ],
+            "tests": [
+              "tests/bitz-sdd/test_quality_observations.py"
+            ],
+            "covers": [
+              "REQ-012:AC-06",
+              "REQ-012:AC-07"
+            ],
+            "exitCode": 0,
+            "timeoutSeconds": 300,
+            "stdoutExcerpt": "",
+            "stderrExcerpt": "..\n----------------------------------------------------------------------\nRan 2 tests in 1.056s\n\nOK\n",
+            "stdoutTruncated": false,
+            "stderrTruncated": false,
+            "durationMs": 1217
+          },
+          {
+            "bindingId": "root::skills",
+            "workspaceId": "root",
+            "name": "skills",
+            "status": "passed",
+            "termination": "exit",
+            "cwd": "tests/skills",
+            "argv": [
+              "uv",
+              "run",
+              "--project",
+              "../../plugins/bitz-core",
+              "python",
+              "-m",
+              "unittest",
+              "test_core_skill_commands.py"
+            ],
+            "tests": [
+              "tests/skills/test_core_skill_commands.py"
+            ],
+            "covers": [
+              "REQ-012:AC-03"
+            ],
+            "exitCode": 0,
+            "timeoutSeconds": 300,
+            "stdoutExcerpt": "",
+            "stderrExcerpt": "...\n----------------------------------------------------------------------\nRan 3 tests in 3.270s\n\nOK\n",
+            "stdoutTruncated": false,
+            "stderrTruncated": false,
+            "durationMs": 3374
+          }
+        ],
+        "durationMs": 4789,
+        "diagnostics": []
+      },
+      "stderr": ""
+    }
+  ],
+  "findings": [],
+  "conditions": [],
+  "notRerun": [],
+  "humanDecisionPending": true
+}

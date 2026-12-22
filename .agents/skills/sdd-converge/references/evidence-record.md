@@ -9,7 +9,7 @@
 例えばlen(errors)==1は件数の証拠であり、errorsの型、エラー文字列、通常入力、認可の検査を証明しない。
 該当する異常・境界・安全の証拠がなければ不足として残し、終了0だけで全要求を実証したと報告しない。
 
-context／check／verifyはJSON全体、終了コード、stderr、取得先と実SHA-256を保持する。
+完了の証拠には補助指定のない `operation: verify` を使う。context／check／通常のverifyはJSON全体、終了コード、stderr、取得先と実SHA-256を保持する。
 targetResultsのstatus・diagnostics・statements・bindingRefs、commandsの対象とargv・cwd・termination・exitCodeを確認する。
 トップレベルpassedでも空のテスト集合、未テストMUST、破損証拠があれば完了としない。
 contextDigestが一致しても、コード・テスト本文やコマンド設定の無変更・安全性は保証されない。

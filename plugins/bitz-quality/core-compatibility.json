@@ -1,14 +1,21 @@
 {
   "schemaVersion": "1.0",
   "plugin": "bitz-core",
-  "pluginVersion": "1.0.0",
+  "pluginVersion": "1.1.0",
   "python": ">=3.12",
   "platforms": ["linux", "macos"],
   "operations": {
     "context": {"required": true, "formats": ["json"]},
     "check": {"required": true, "formats": ["json"]},
-    "verify": {"required": false, "formats": ["json"], "preExecutionArgvPreview": false},
+    "verify": {"required": false, "formats": ["json"], "preExecutionArgvPreview": true},
+    "verify-plan": {"required": false, "formats": ["json"]},
+    "verify-selected": {"required": false, "formats": ["json"]},
+    "init": {"required": false, "formats": ["json"]},
+    "new": {"required": false, "formats": ["json"]},
+    "edit": {"required": false, "formats": ["json"]},
+    "status": {"required": false, "formats": ["json"]},
+    "index": {"required": false, "formats": ["json"]},
     "doctor": {"required": false, "formats": ["json"]}
   },
-  "compatibilityRule": "公開CLIの操作と一次結果だけに依存する。計画ではverifyを実行せず、レビューの再実行は安全と許可を別に確認する"
+  "compatibilityRule": "Core 1.0の従来の観測を保持する。追加操作は1.1の対応を確認する。計画では補助操作を含むverifyを起動しない。レビューでは事前表示と実行許可を分け、終了5を全件合格に使わない"
 }
