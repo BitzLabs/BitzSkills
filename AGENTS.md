@@ -52,7 +52,8 @@ evals/skills/        # スキルの評価の実行器、ケース、契約、結
 
 - `rm -rf` / `git push --force`（`--force-with-lease`・`+refspec`を含む） / `git reset --hard` / `git clean -f` / `sudo`
 - `main` への直接コミットと直接push（変更時は必ずブランチを切る）
-- リモートのブランチ・タグの削除、push済みの履歴の書換え
+- リモートのブランチ・タグの削除、push済みの履歴の書換え。PR の統合の後に GitHub の設定が作業ブランチを自動で削除することは、
+  この禁止に当たらない。エージェントは、統合済みでも自分では削除しない（`gh pr merge --delete-branch`も使わない）
 - 認証情報・トークン類（`~/.claude/.credentials.json`・`.env` 等）の読み取り・出力
 
 ### 事前確認が必要（ユーザーの明示承認なしに実行しない）
