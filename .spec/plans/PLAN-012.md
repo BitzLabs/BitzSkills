@@ -16,6 +16,17 @@ phases:
       - lint: clean
       - manual: 利用者が ADR-110 を承認して accepted とした
       - manual: 独立の検分で ADR-110・REQ-016・REQ-017・PLAN-012・TASK-046・TASK-047 に重大な指摘が残っていないことを確かめた
+    passed:
+      commit: "e5726e50bec9588353b5cada1d28305941b74163"
+      at: "2026-12-23"
+      by: "hide"
+      manual:
+        - condition: "利用者が ADR-110 を承認して accepted とした"
+          result: "2026-12-23 に利用者が ADR-110 を承認し、accepted とした"
+        - condition: "独立の検分で ADR-110・REQ-016・REQ-017・PLAN-012・TASK-046・TASK-047 に重大な指摘が残っていないことを確かめた"
+          result: "独立の検分を2回行い、高の指摘は0件。2回目の中2件・低4件は b6fab6009 で直した。その修正は再検分を受けていない"
+      notes:
+        - "検査の変更（.spec/extensions/bitz-doc.yaml）: .spec/extensions/bitz-doc.yaml の章に REQ-016 と REQ-017 を加えただけで、検査は弱めていない"
   - id: P2
     title: "方針ファイルの規範と読み取り"
     exit:
