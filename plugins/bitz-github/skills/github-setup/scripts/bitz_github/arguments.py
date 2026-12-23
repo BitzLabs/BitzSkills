@@ -15,12 +15,30 @@ USAGE = """\
 使い方: github_setup.py policy [--repo <owner>/<repo>] [--draft <パス>] [--format json|text]
         github_setup.py check [--repo <owner>/<repo>] [--draft <パス>] [--format json|text]
         github_setup.py start-check <ブランチの名前> [--repo <owner>/<repo>] [--format json|text]
+        github_setup.py merge-check <PR の番号> [--repo <owner>/<repo>] [--expect-head <コミットの ID>] [--format json|text]
         github_setup.py --help"""
-START_CHECK = "start-check"
-COMMANDS = ("policy", "check", START_CHECK)
+START_CHECK, MERGE_CHECK = "start-check", "merge-check"
 FORMATS = ("json", "text")
-OPTIONS = ("--repo", "--draft", "--format")
+OPTIONS = ("--repo", "--draft", "--format", "--expect-head")
 
+
+@dataclass(frozen=True)
+class _Command:
+    """コマンドの引数の形。`subject` は、ちょうど1つ取る引数の説明（なければ取らない）。"""
+
+    subject: str | None
+    refused: tuple[str, ...]  # このコマンドでは使えないオプション
+
+
+COMMANDS = {
+    "policy": _Command(None, ("--expect-head",)),
+    "check": _Command(None, ("--expect-head",)),
+    START_CHECK: _Command("作るブランチの名前", ("--draft", "--expect-head")),
+    MERGE_CHECK: _Command("PR の番号", ("--draft",)),
+}
+
+_NUMBER = re.compile(r"[1-9][0-9]{0,17}")
+_COMMIT_ID = re.compile(r"[0-9a-f]{40}|[0-9a-f]{64}")
 _OPTION_NAME = re.compile(r"--[A-Za-z][A-Za-z-]*")
 
 
@@ -31,6 +49,8 @@ class Options:
     draft: str | None
     format: str
     branch: str | None = None  # `start-check` の候補の名前
+    pull: int | None = None  # `merge-check` の PR の番号
+    expect_head: str | None = None  # `merge-check` の期待するコミット
 
 
 def _split(arguments: Sequence[str]) -> tuple[list[str], list[tuple[str, str | None]]]:
@@ -56,18 +76,30 @@ def _split(arguments: Sequence[str]) -> tuple[list[str], list[tuple[str, str | N
     return positionals, options
 
 
+_COMMAND_NAMES = "、".join(f"`{name}`" for name in COMMANDS)
+
+
 def _command_reasons(positionals: Sequence[str]) -> list[str]:
     if not positionals:
-        return ["コマンド `policy`、`check`、`start-check` のどれかがない"]
-    reasons = []
-    if positionals[0] not in COMMANDS:
-        reasons.append("知らないコマンドがある。使えるのは `policy`、`check`、`start-check` である")
-    names = 1 if positionals[0] == START_CHECK else 0
-    if len(positionals) <= names:
-        reasons.append("作るブランチの名前がない")
-    if len(positionals) > 1 + names:
+        return [f"コマンド {_COMMAND_NAMES} のどれかがない"]
+    command = COMMANDS.get(positionals[0])
+    reasons = [] if command is not None else [f"知らないコマンドがある。使えるのは {_COMMAND_NAMES} である"]
+    subjects = 0 if command is None or command.subject is None else 1
+    if command is not None and len(positionals) <= subjects:
+        reasons.append(f"{command.subject}がない")
+    if len(positionals) > 1 + subjects:
         reasons.append("余分な引数がある")
+    if positionals[0] == MERGE_CHECK and len(positionals) > 1 and not _NUMBER.fullmatch(positionals[1]):
+        reasons.append("PR の番号が、先頭に0や `#` のない1以上の整数でない")
     return reasons
+
+
+def _refused_reasons(positionals: Sequence[str], options: Sequence[tuple[str, str | None]]) -> list[str]:
+    command = COMMANDS.get(positionals[0]) if positionals else None
+    if command is None:
+        return []
+    names = dict.fromkeys(name for name, _ in options if name in command.refused)
+    return [f"`{positionals[0]}` では `{name}` を使えない" for name in names]
 
 
 def _option_reasons(options: Sequence[tuple[str, str | None]]) -> list[str]:
@@ -90,6 +122,8 @@ def _option_reasons(options: Sequence[tuple[str, str | None]]) -> list[str]:
             reasons.append("`--repo` の値が `<owner>/<repo>` の形でない")
         elif name == "--format" and value not in FORMATS:
             reasons.append("`--format` の値が `json` でも `text` でもない")
+        elif name == "--expect-head" and not _COMMIT_ID.fullmatch(value):
+            reasons.append("`--expect-head` の値が、省略しないコミットの ID（40桁か64桁の小文字の16進数）でない")
     return reasons
 
 
@@ -101,11 +135,12 @@ def is_help(arguments: Sequence[str]) -> bool:
 def parse(arguments: Sequence[str]) -> Options | list[str]:
     """引数を解釈する。誤りがあれば、分かる限りの理由を返す。"""
     positionals, options = _split(arguments)
-    reasons = _command_reasons(positionals) + _option_reasons(options)
-    if positionals[:1] == [START_CHECK] and any(name == "--draft" for name, _ in options):
-        reasons.append("`start-check` では `--draft` を使えない")
+    reasons = _command_reasons(positionals) + _option_reasons(options) + _refused_reasons(positionals, options)
     if reasons:
         return reasons
     values = {name: value for name, value in options if value is not None}
-    return Options(positionals[0], values.get("--repo"), values.get("--draft"), values.get("--format", "text"),
-                   positionals[1] if len(positionals) > 1 else None)
+    command, subject = positionals[0], positionals[1] if len(positionals) > 1 else None
+    return Options(command, values.get("--repo"), values.get("--draft"), values.get("--format", "text"),
+                   branch=subject if command == START_CHECK else None,
+                   pull=int(subject) if command == MERGE_CHECK and subject is not None else None,
+                   expect_head=values.get("--expect-head"))

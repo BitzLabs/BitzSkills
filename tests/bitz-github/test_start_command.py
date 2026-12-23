@@ -16,7 +16,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from github_harness import (  # noqa: E402
-    CHILD_TIMEOUT, HEAD, POLICY_FILE, REPOSITORY, SCRIPTS, SECRET, Result, ToolCase, failure, head, http, not_found,
+    CHILD_TIMEOUT, DEFAULT_PYCACHE, HEAD, POLICY_FILE, REPOSITORY, SCRIPTS, SECRET, Result, ToolCase, failure, head, http, not_found,
     policy_file, repository,
 )
 from settings_replies import listed, message, page  # noqa: E402
@@ -707,7 +707,7 @@ class ReadOnlyTests(StartCase):
                 self.install_gh(self.replies())
                 completed = subprocess.run(
                     [sys.executable, str(skill / "github_setup.py"), "start-check", name], cwd=directory,
-                    env=self.environment(), stdin=subprocess.DEVNULL, capture_output=True, timeout=CHILD_TIMEOUT, check=False)
+                    env=self.environment(**DEFAULT_PYCACHE), stdin=subprocess.DEVNULL, capture_output=True, timeout=CHILD_TIMEOUT, check=False)
                 self.assertEqual((completed.returncode, completed.stderr), (code, b""), completed.stdout.decode())
                 self.assert_planned_gets()
                 self.assertEqual(len(self.gh_calls()), 4)

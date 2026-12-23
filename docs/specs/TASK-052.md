@@ -13,7 +13,7 @@
 | 種別 | TASK |
 | 状態 | `open` |
 | 元パス | `.spec/tasks/TASK-052.md` |
-| 宣言関係 | addresses: [REQ-022:AC-01](REQ-022.md), addresses: [REQ-022:AC-02](REQ-022.md), addresses: [REQ-022:AC-03](REQ-022.md), addresses: [REQ-022:AC-04](REQ-022.md), addresses: [REQ-022:AC-05](REQ-022.md), addresses: [REQ-022:AC-06](REQ-022.md), addresses: [REQ-022:AC-07](REQ-022.md), addresses: [REQ-022:AC-08](REQ-022.md), addresses: [REQ-022:AC-09](REQ-022.md), addresses: [REQ-022:AC-10](REQ-022.md), requires: [TASK-051](TASK-051.md), x-plan: [PLAN-015](PLAN-015.md) |
+| 宣言関係 | addresses: [REQ-022:AC-01](REQ-022.md), addresses: [REQ-022:AC-02](REQ-022.md), addresses: [REQ-022:AC-03](REQ-022.md), addresses: [REQ-022:AC-04](REQ-022.md), addresses: [REQ-022:AC-05](REQ-022.md), addresses: [REQ-022:AC-06](REQ-022.md), addresses: [REQ-022:AC-07](REQ-022.md), addresses: [REQ-022:AC-08](REQ-022.md), addresses: [REQ-022:AC-09](REQ-022.md), addresses: [REQ-022:AC-10](REQ-022.md), requires: [TASK-051](../archive/TASK-051.md), x-plan: [PLAN-015](PLAN-015.md) |
 | 逆引き関係 | requires ← [TASK-053](TASK-053.md) (`TASK-052`) |
 
 

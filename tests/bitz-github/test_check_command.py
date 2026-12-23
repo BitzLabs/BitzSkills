@@ -12,7 +12,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from github_harness import (  # noqa: E402
-    COMMIT, HEAD, POLICY as POLICY_ENDPOINT, REPOSITORY, SCRIPTS, SECRET, Result, ToolCase, failure, http, not_found,
+    COMMIT, DEFAULT_PYCACHE, HEAD, POLICY as POLICY_ENDPOINT, REPOSITORY, SCRIPTS, SECRET, Result, ToolCase, failure, http, not_found,
     policy_file,
 )
 from settings_replies import (  # noqa: E402
@@ -481,7 +481,7 @@ class ProcessTests(CheckCase):
             with self.subTest(arguments=arguments, code=code):
                 self.clear_calls()
                 self.install_gh(settings_routes(**changes))
-                result = self.run_tool("check", *arguments, script=skill / "github_setup.py")
+                result = self.run_tool("check", *arguments, script=skill / "github_setup.py", **DEFAULT_PYCACHE)
                 self.assertEqual((result.code, result.stderr), (code, ""))
                 self.assert_planned_gets()
                 self.assertGreater(len(self.gh_calls()), 10)

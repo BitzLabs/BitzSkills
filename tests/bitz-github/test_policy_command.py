@@ -452,7 +452,7 @@ class ProcessTests(ToolCase):
         before = {root: self.snapshot(root) for root in (self.work, skill)}
         for arguments, code in (((), 0), (("--draft", "untracked.toml"), 0), (("--draft", "missing"), 4)):
             with self.subTest(arguments=arguments):
-                result = self.run_tool("policy", *arguments, script=skill / "github_setup.py")
+                result = self.run_tool("policy", *arguments, script=skill / "github_setup.py", **harness.DEFAULT_PYCACHE)
                 self.assertEqual(result.code, code, result.stderr)
                 for root, content in before.items():
                     self.assertEqual(self.snapshot(root), content)

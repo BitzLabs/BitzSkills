@@ -2,14 +2,17 @@
 
 - 子のプロセスの `PATH` は、偽の `gh` と `git` へのリンクだけを置いたディレクトリとする。実物の `gh` は見つからず、
   GitHub と通信しない。
-- 偽の `gh` は、受けた引数と環境変数を記録し、`routes.json` に用意した応答を返す。用意のない要求は、試験の誤りとして
+- 偽の `gh` は、受けた引数と環境変数を記録し、`routes` に用意した応答を返す。用意のない要求は、試験の誤りとして
   見分けられるように、HTTP の応答なしに終了コード99で終わる。
 """
 
 from __future__ import annotations
 
+import ast
 import base64
+import functools
 import json
+import marshal
 import os
 from pathlib import Path
 import shutil
@@ -28,15 +31,21 @@ OTHER_COMMIT = "2222222222222222222222222222222222222222"
 POLICY_FILE = ".github/bitz-github.toml"
 SECRET = "SECRET-FROM-GH"
 
+# 1つの試験で何十回も起動するので、読み込みの速い標準ライブラリだけを使う（応答は marshal、記録は repr の1行ずつ）
 FAKE_GH = """\
 #!{python} -IS
-import json, os, sys, time
+import marshal, os, sys, time
 home = os.path.dirname(os.path.abspath(__file__))
-with open(os.path.join(home, "routes.json"), encoding="utf-8") as stream:
-    route = json.load(stream).get(sys.argv[-1])
-with open(os.path.join(home, "gh.log"), "a", encoding="utf-8") as log:
-    entry = {{"argv": sys.argv[1:], "environment": dict(os.environ), "planned": route is not None}}
-    log.write(json.dumps(entry) + "\\n")
+endpoint = sys.argv[-1]
+with open(os.path.join(home, "routes"), "rb") as stream:
+    route = marshal.load(stream).get(endpoint)
+log_path = os.path.join(home, "gh.log")
+if route is not None and "later" in route and os.path.exists(log_path):  # 2回目からは、別の応答を返す
+    with open(log_path, encoding="utf-8") as log:
+        if any(repr(endpoint) + "]" in line for line in log):
+            route = route["later"]
+with open(log_path, "a", encoding="utf-8") as log:
+    log.write(repr({{"argv": sys.argv[1:], "environment": dict(os.environ), "planned": route is not None}}) + "\\n")
 if route is None:
     sys.exit(99)
 if route.get("last"):  # この応答を返した後は、`gh` を起動できなくする
@@ -46,6 +55,22 @@ sys.stderr.write(route["stderr"])
 sys.stdout.buffer.write(route["stdout"].encode("utf-8"))
 sys.exit(route["exit"])
 """
+
+
+# 複写した道具を実行して `__pycache__` ができないことを確かめる試験では、バイトコードの置き場を既定に戻す
+DEFAULT_PYCACHE = {"PYTHONPYCACHEPREFIX": ""}
+
+
+@functools.cache
+def _compiled() -> tempfile.TemporaryDirectory:
+    """道具をあらかじめコンパイルした置き場。道具はバイトコードを書かないので、置かなければ、起動のたびにコンパイルする。"""
+    directory = tempfile.TemporaryDirectory(prefix="bitz-github-pycache-")
+    # 置き場を変えると標準ライブラリのバイトコードも読まれなくなるので、道具を import して、使うものをまとめて書かせる
+    environment = {name: value for name, value in os.environ.items() if name != "PYTHONDONTWRITEBYTECODE"}
+    script = f"import sys; sys.path.insert(0, {str(SCRIPTS)!r}); import bitz_github.cli"
+    subprocess.run([sys.executable, "-c", script], env={**environment, "PYTHONPYCACHEPREFIX": directory.name}, check=True,
+                   timeout=CHILD_TIMEOUT)
+    return directory
 
 
 def policy_text(marker: str) -> str:
@@ -59,6 +84,11 @@ def http(status: int, body: object, *, exit_code: int | None = None, stderr: str
     return {"stdout": f"HTTP/2.0 {status} Status\nContent-Type: application/json; charset=utf-8\r\n\r\n{text}",
             "stderr": stderr or (f"gh: {SECRET} (HTTP {status})\n" if status >= 400 else ""),
             "exit": exit_code if exit_code is not None else int(status >= 400), "sleep": sleep}
+
+
+def then(first: dict, later: dict) -> dict:
+    """1回目は `first`、2回目からは `later` を返す応答。"""
+    return {**first, "later": later}
 
 
 def failure(exit_code: int, stderr: str = SECRET) -> dict:
@@ -137,14 +167,15 @@ class ToolCase(unittest.TestCase):
         gh = self.bin / "gh"
         gh.write_text(FAKE_GH.format(python=sys.executable), encoding="utf-8")
         gh.chmod(0o755)
-        (self.bin / "routes.json").write_text(json.dumps(replies), encoding="utf-8")
+        (self.bin / "routes").write_bytes(marshal.dumps(replies))
 
     def remove(self, name: str) -> None:
         (self.bin / name).unlink()
 
     def environment(self, **changes: str) -> dict[str, str]:
         return {"PATH": str(self.bin), "HOME": str(self.home), "GIT_CONFIG_GLOBAL": os.devnull,
-                "GIT_CONFIG_NOSYSTEM": "1", "GIT_CEILING_DIRECTORIES": str(self.home), **changes}
+                "GIT_CONFIG_NOSYSTEM": "1", "GIT_CEILING_DIRECTORIES": str(self.home),
+                "PYTHONPYCACHEPREFIX": _compiled().name, **changes}
 
     def git(self, *arguments: str) -> str:
         identity = {f"GIT_{role}_{field}": value for role in ("AUTHOR", "COMMITTER")
@@ -178,7 +209,7 @@ class ToolCase(unittest.TestCase):
 
     def gh_calls(self) -> list[dict]:
         log = self.bin / "gh.log"
-        return [json.loads(line) for line in log.read_text(encoding="utf-8").splitlines()] if log.exists() else []
+        return [ast.literal_eval(line) for line in log.read_text(encoding="utf-8").splitlines()] if log.exists() else []
 
     def assert_planned_gets(self) -> None:
         """受け取った要求が、すべて用意したパスへの GET である。用意のないパスは、余分な要求か、パスの誤りである。"""

@@ -26,21 +26,21 @@ class Requests:
     def __init__(self, repository: str):
         self._base = api.repository_endpoint(repository)
 
-    def _get(self, path: str) -> api.RawReply:
+    def get(self, path: str) -> api.RawReply:
         raw = ghclient.get(self._base + path)
         if raw.outcome == api.UNAVAILABLE:
             raise GhUnavailable
         return raw
 
-    def _list(self, path: str, parse: Callable[[object], object | None], member: str | None = None) -> Listing:
+    def list(self, path: str, parse: Callable[[object], object | None], member: str | None = None) -> Listing:
         pages = []
         while (page := next_page(pages)) is not None:
-            pages.append(read_page(self._get(settings.paged(path, page)), member))
+            pages.append(read_page(self.get(settings.paged(path, page)), member))
         return listing(pages, parse)
 
     def branches(self) -> Listing:
         """ブランチの名前の一覧（規範 03 §2）。"""
-        return self._list("/branches", text_member("name"))
+        return self.list("/branches", text_member("name"))
 
 
 class Collector(Requests):
@@ -56,22 +56,22 @@ class Collector(Requests):
         values = read_fields(repository, settings.REPOSITORY_FIELDS)
         for source in settings.SOURCES:
             if any(key in self._expected or key in settings.INFORMATION for key in source.keys):
-                values |= source.read(self._get(source.path))
-        labels = self._list("/labels", text_member("name"))
+                values |= source.read(self.get(source.path))
+        labels = self.list("/labels", text_member("name"))
         rules = self._rulesets()
-        protection = classic(self._get(settings.classic_path(self._branch)))
+        protection = classic(self.get(settings.classic_path(self._branch)))
         return Snapshot(values, self._files(commit), labels, rules, protection, self._evidence([rules, protection]))
 
     def _rulesets(self) -> Protection:
-        rules = self._list(settings.rules_path(self._branch), parse_rule)
+        rules = self.list(settings.rules_path(self._branch), parse_rule)
         wanted = ruleset_ids(rules) if "branch.bypassActors" in self._expected else []
-        return rulesets(rules, {number: ruleset_bypass(self._get(settings.ruleset_path(number))) for number in wanted})
+        return rulesets(rules, {number: ruleset_bypass(self.get(settings.ruleset_path(number))) for number in wanted})
 
     def _files(self, commit: Reading) -> dict[str, Reading]:
         paths = self._expected.get("files.required", [])
         if commit.reason is not None:
             return dict.fromkeys(paths, commit)  # type: ignore[call-overload]
-        return {path: settings.read_file(self._get(settings.file_path(path, str(commit.value))))
+        return {path: settings.read_file(self.get(settings.file_path(path, str(commit.value))))
                 for path in paths}  # type: ignore[attr-defined]
 
     def _evidence(self, mechanisms: list[Protection]) -> Evidence:
@@ -81,12 +81,12 @@ class Collector(Requests):
         if names is None or designation_reasons(composed):
             return Evidence()
         required = designations(names, composed)  # type: ignore[arg-type]
-        pulls = first_page_only(read_page(self._get(settings.pulls_path(self._branch))), parse_pull)
+        pulls = first_page_only(read_page(self.get(settings.pulls_path(self._branch))), parse_pull)
         commits: list[CommitReports] = []
         for commit in dict.fromkeys(pulls.items):
             commits.append(CommitReports(
-                self._list(settings.check_runs_path(commit), parse_check_run, "check_runs"),
-                self._list(settings.statuses_path(commit), text_member("context"), "statuses")))
+                self.list(settings.check_runs_path(commit), parse_check_run, "check_runs"),
+                self.list(settings.statuses_path(commit), text_member("context"), "statuses")))
             if not unreported(required, commits):
                 break
         return Evidence(pulls, tuple(commits))

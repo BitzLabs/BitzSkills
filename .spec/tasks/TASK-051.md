@@ -1,7 +1,7 @@
 ---
 id: "TASK-051"
 title: "PR を統合する前の確認を作る"
-status: "open"
+status: "done"
 relations:
   addresses:
     - REQ-021:AC-01

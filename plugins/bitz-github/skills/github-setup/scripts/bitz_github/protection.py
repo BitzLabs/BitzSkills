@@ -18,8 +18,10 @@ METHODS = ("merge", "squash", "rebase")
 # 読めない部分が影響する側面。`names` は、方針にない設定として示す、ルールと保護の名前
 PULL_REQUEST, APPROVALS, CHECKS, STRICT = "pull_request", "approvals", "checks", "strict"
 FORCE_PUSH, DELETION, MERGE_METHODS, BYPASS, NAMES = "force_push", "deletion", "methods", "bypass", "names"
+# `check` の項目にはなく、統合の前の確認（規範 04 §8）だけが使う側面。`ALL_ASPECTS` は、仕組みの全体を読めない場合に使う
+CONDITIONS = "conditions"
 ALL_ASPECTS = frozenset(
-    (PULL_REQUEST, APPROVALS, CHECKS, STRICT, FORCE_PUSH, DELETION, MERGE_METHODS, BYPASS, NAMES))
+    (PULL_REQUEST, APPROVALS, CHECKS, STRICT, FORCE_PUSH, DELETION, MERGE_METHODS, BYPASS, NAMES, CONDITIONS))
 
 RULESETS, CLASSIC = "ルールセット", "従来のブランチ保護"
 _NOT_PROTECTED = "Branch not protected"
@@ -50,6 +52,7 @@ class Protection:
     methods: frozenset[str] = frozenset(METHODS)
     bypass: frozenset[str] = frozenset()
     names: frozenset[str] = frozenset()
+    conditions: frozenset[str] = frozenset()  # レビューの細かい条件のうち、有効で、ほかの項目に現れないもの
     gaps: tuple[Gap, ...] = ()
     available: bool = True
 
@@ -74,6 +77,7 @@ def combine(parts: Sequence[Protection]) -> Protection:
         methods=frozenset(METHODS).intersection(*(part.methods for part in parts)),
         bypass=frozenset().union(*(part.bypass for part in parts)),
         names=frozenset().union(*(part.names for part in parts)),
+        conditions=frozenset().union(*(part.conditions for part in parts)),
         gaps=tuple(gap for part in parts for gap in part.gaps),
         available=any(part.available for part in parts),
     )
@@ -101,6 +105,9 @@ class _Fields:
         child = _Fields(self._source, self._fields.get(name))
         child.gaps = self.gaps
         return child
+
+    def items(self) -> list[tuple[str, object]]:
+        return list(self._fields.items())
 
     def has(self, name: str) -> bool:
         return self._fields.get(name) is not None
@@ -141,6 +148,24 @@ def _app_check(name_key: str, app_key: str) -> Callable[[object], Check | None]:
 # ---------------------------------------------------------------- ルールセット
 
 
+# ルール `pull_request` の指定のうち、条件として示さないもの。値を別に読むか、統合を止める条件でないものである
+_KNOWN_PARAMETERS = frozenset((
+    "required_approving_review_count", "dismiss_stale_reviews_on_push", "allowed_merge_methods", "dismissal_restriction"))
+
+
+def _is_effective(value: object) -> bool:
+    """指定が有効かを返す。有効でないと分かる値（偽、`null`、0、空、`enabled` が偽）のほかは、知らない形でも有効とする。"""
+    if isinstance(value, dict) and value.get("enabled") is False:
+        return False
+    return bool(value)
+
+
+def _rule_conditions(fields: _Fields) -> frozenset[str]:
+    """有効な指定の名前を返す。"""
+    return frozenset(f"pull_request.{name}" for name, value in fields.items()
+                     if name not in _KNOWN_PARAMETERS and _is_effective(value))
+
+
 def _pull_request_rule(fields: _Fields) -> Protection:
     approvals = fields.read(FieldSpec(("required_approving_review_count",), int), 0, APPROVALS)
     methods = frozenset(METHODS)
@@ -148,7 +173,8 @@ def _pull_request_rule(fields: _Fields) -> Protection:
         methods = methods.intersection(fields.elements("allowed_merge_methods", _text, MERGE_METHODS))
         if any(gap.reasons(MERGE_METHODS) for gap in fields.gaps):
             methods = frozenset(METHODS)  # 読めない要素が許す方法を、除いたことにしない
-    return Protection(pull_request=True, approvals=approvals, methods=methods)  # type: ignore[arg-type]
+    return Protection(pull_request=True, approvals=approvals, methods=methods,  # type: ignore[arg-type]
+                      conditions=_rule_conditions(fields))
 
 
 def _required_checks(checks: Sequence[Check], strict: object) -> Protection:
@@ -261,6 +287,14 @@ def _enabled(name: str) -> FieldSpec:
     return FieldSpec((name, "enabled"), bool)
 
 
+def _review_conditions(reviews: _Fields) -> frozenset[str]:
+    """CODEOWNERS と最後のプッシュの承認の条件。後者は、応答にないことがあり、ないなら求めていない。"""
+    names = ["require_code_owner_reviews"]
+    if reviews.has("require_last_push_approval"):
+        names.append("require_last_push_approval")
+    return frozenset(name for name in names if reviews.read(FieldSpec((name,), bool), False, CONDITIONS))
+
+
 def _reviews(fields: _Fields) -> Protection:
     if not fields.has("required_pull_request_reviews"):
         return Protection()
@@ -272,7 +306,7 @@ def _reviews(fields: _Fields) -> Protection:
         for member, kind in (("users", "User"), ("teams", "Team"), ("apps", "Integration")):
             actors += allowances.elements(member, _numbered(kind), BYPASS)
     return Protection(pull_request=True, approvals=approvals, bypass=frozenset(actors),  # type: ignore[arg-type]
-                      names=frozenset(("required_pull_request_reviews",)))
+                      names=frozenset(("required_pull_request_reviews",)), conditions=_review_conditions(reviews))
 
 
 def _classic_checks(fields: _Fields) -> Protection:

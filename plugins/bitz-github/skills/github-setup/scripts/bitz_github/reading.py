@@ -36,6 +36,7 @@ class Page:
     has_next: bool = False
     reason: str | None = None
     unavailable: bool = False
+    total: int | None = None  # 応答が示す全体の件数（示す応答だけ）
 
 
 @dataclass(frozen=True)
@@ -45,6 +46,7 @@ class Listing:
     items: tuple = ()
     reason: str | None = None
     unavailable: bool = False
+    total: int | None = None  # 最後に読んだページが示す全体の件数（示す応答だけ）
 
 
 NOT_READ = Reading(reason="調べていない")
@@ -124,11 +126,13 @@ def read_page(raw: RawReply, member: str | None = None) -> Page:
     value, reason = success_json(reply)
     if reason is not None:
         return Page(reason=reason)
+    total = value.get("total_count") if isinstance(value, dict) else None
     if member is not None:
         value = value.get(member) if isinstance(value, dict) else None
     if not isinstance(value, list):
         return Page(reason=UNINTERPRETABLE)
-    return Page(tuple(value), _NEXT_LINK.search(reply.head) is not None)
+    return Page(tuple(value), _NEXT_LINK.search(reply.head) is not None,
+                total=total if type(total) is int else None)
 
 
 def next_page(pages: Sequence[Page]) -> int | None:
@@ -152,7 +156,7 @@ def listing(pages: Sequence[Page], parse: Callable[[object], object | None]) -> 
         reason = f"{MAX_PAGES}ページを読んでも続きがある"
     elif None in parsed:
         reason = "一覧に形の違う要素がある"
-    return Listing(tuple(value for value in parsed if value is not None), reason)
+    return Listing(tuple(value for value in parsed if value is not None), reason, total=pages[-1].total)
 
 
 def first_page_only(page: Page, parse: Callable[[object], object | None]) -> Listing:

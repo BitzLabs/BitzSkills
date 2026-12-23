@@ -129,7 +129,9 @@ class KeyAgreementTests(unittest.TestCase):
     def test_error_codes_are_the_same(self):
         """§5.2 の表のコードと状態が、実装と一致する。"""
         rows = re.findall(r"(?m)^\| `([A-Z-]+)` \| `([a-z]+)` \|", section("5.2 誤りのコード"))
-        self.assertEqual(dict(rows), STATUS_BY_CODE)
+        merging = (PLUGIN / "spec/04_merge_check.md").read_text(encoding="utf-8")
+        self.assertIn("`PR-NOT-FOUND`（`invalid`、終了コード4）", merging)  # 規範 04 だけが定めるコード
+        self.assertEqual({**dict(rows), "PR-NOT-FOUND": "invalid"}, STATUS_BY_CODE)
         self.assertEqual(len(rows), 15)
 
 

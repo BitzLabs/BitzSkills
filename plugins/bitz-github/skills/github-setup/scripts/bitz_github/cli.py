@@ -12,8 +12,11 @@ import sys
 import traceback
 
 from bitz_github import (
-    api, arguments, checkrender, collect, ghclient, gitremote, gitstate, policy, render, startrender, target,
+    api, arguments, checkrender, collect, ghclient, gitremote, gitstate, mergerender, policy, render, startrender,
+    target,
 )
+from bitz_github.mergerules import MergeQuestion, judge_merge
+from bitz_github.mergestate import MergeReader
 from bitz_github.naming import NameRules, is_invalid
 from bitz_github.problem import EXIT_CODES, INVALID, UNRESOLVED, VALID, Problem
 from bitz_github.reading import Listing, Reading
@@ -193,6 +196,33 @@ class _StartRun:
                         NameRules(branch.get("prefixes"), branch["nameStyle"]), worktree["use"], worktree["directory"])
 
 
+class _MergeRun:
+    """コマンド `merge-check` の1回の実行（規範 04 §1）。方針か PR を読めなければ、確認をしない。"""
+
+    def __init__(self, options: arguments.Options):
+        self._run = _PolicyRun(options)
+        self._options = options
+
+    def outcome(self) -> mergerender.MergeOutcome:
+        read = self._run.outcome()
+        outcome = mergerender.MergeOutcome(self._options.pull or 0, read.repository, read.source, problems=read.problems)
+        if read.policy is None:
+            return outcome
+        source = read.source
+        question = MergeQuestion(outcome.number, str(read.repository), str(source.branch), str(source.commit),
+                                 self._options.expect_head, read.policy)
+        try:
+            reader = MergeReader(question)
+            state = reader.state(_checked(reader.pull()), self._run.repository_reply)
+            return replace(outcome, verdict=judge_merge(question, state))
+        except _Stopped as stopped:
+            return replace(outcome, problems=stopped.problems)
+        except collect.GhUnavailable:
+            return replace(outcome, problems=(api.gh_unavailable(),))
+        except Exception as error:
+            return replace(outcome, problems=(_internal(error),))
+
+
 def _internal(error: Exception) -> Problem:
     """想定外の例外を、型と起きた場所だけで示す。例外の文は、認証情報を含むおそれがあるので示さない。"""
     frames = traceback.extract_tb(error.__traceback__)
@@ -222,6 +252,8 @@ def _execute(options: arguments.Options) -> tuple[str, str]:
     if options.command == arguments.START_CHECK:
         started = _StartRun(options).outcome()
         return _rendered(startrender.render, started, options.format, verdict=None)
+    if options.command == arguments.MERGE_CHECK:
+        return _rendered(mergerender.render, _MergeRun(options).outcome(), options.format, verdict=None)
     return _rendered(checkrender.render, _CheckRun(options).outcome(), options.format, snapshot=None)
 
 

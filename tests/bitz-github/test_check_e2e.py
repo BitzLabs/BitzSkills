@@ -34,7 +34,7 @@ class IsolatedEnvironmentTests(ToolCase):
 
     def test_environment_is_isolated(self):
         """試験の前提: 外部のパッケージを import できず、`PATH` に `gh` と `git` のほかの道具がない。"""
-        self.assertEqual({path.name for path in self.bin.iterdir() if path.name != "routes.json"}, {"gh", "git"})
+        self.assertEqual({path.name for path in self.bin.iterdir() if path.name != "routes"}, {"gh", "git"})
         code = "import sys, importlib.util as u; print([n for n in ('ruamel', 'jsonschema', 'bitz', 'bitz_sdd') if u.find_spec(n)])"
         completed = subprocess.run([sys.executable, *ISOLATED, "-c", code], env={"PATH": str(self.bin)}, cwd=self.work,
                                    capture_output=True, text=True, timeout=CHILD_TIMEOUT, check=True)
