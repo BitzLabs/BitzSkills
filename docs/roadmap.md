@@ -64,6 +64,9 @@ graph LR
   PLAN_015_P1["PLAN-015/P1#58; 決定と要求"]
   PLAN_015_P2["PLAN-015/P2#58; 3つの確認"]
   PLAN_015_P3["PLAN-015/P3#58; スキルと実地の試行"]
+  PLAN_016["PLAN-016#58; リポジトリ自身の決定記録 ADR 111 件を .spec/decisions/ へ正本移管し用語集 ADR-108 の definedBy を昇格する（提案43 第4段・第4計画）"]
+  PLAN_016_P1["PLAN-016/P1#58; 要件と計画"]
+  PLAN_016_P2["PLAN-016/P2#58; 111 ベースライン ADR の正本移管・承認・ADR-108 definedBy 昇格と検証"]
   TASK_002["TASK-002#58; linksとgraphの規範とスキーマを書く"]
   TASK_003["TASK-003#58; linksとgraphのfixtureを作る"]
   TASK_004["TASK-004#58; linksとgraphを実装する"]
@@ -116,9 +119,11 @@ graph LR
   TASK_051["TASK-051#58; PR を統合する前の確認を作る"]
   TASK_052["TASK-052#58; 作業ブランチとワークツリーを消す前の確認を作る"]
   TASK_053["TASK-053#58; github-pr スキルを書き、このリポジトリの作業で試す"]
+  TASK_054["TASK-054#58; 決定記録 ADR 111 件の正本移管・decisions 章収録・用語集 ADR-108 昇格・検証試験の実装"]
   MS_001 -->|serves| PLAN_011
   MS_001 -->|serves| PLAN_013
   MS_001 -->|serves| PLAN_014
+  MS_001 -->|serves| PLAN_016
   PLAN_001 -->|phase| PLAN_001_P1
   PLAN_001 -->|phase| PLAN_001_P2
   PLAN_001_P1 -->|task| TASK_002
@@ -212,6 +217,9 @@ graph LR
   PLAN_015_P2 -->|task| TASK_051
   PLAN_015_P2 -->|task| TASK_052
   PLAN_015_P3 -->|task| TASK_053
+  PLAN_016 -->|phase| PLAN_016_P1
+  PLAN_016 -->|phase| PLAN_016_P2
+  PLAN_016_P2 -->|task| TASK_054
 ```
 
 ## マイルストーン一覧
@@ -338,3 +346,10 @@ graph LR
 | `P1` | 決定と要求 | ✅ 通過済 | - |
 | `P2` | 3つの確認 | 未通過 | [TASK-050](archive/TASK-050.md) (`done`), [TASK-051](archive/TASK-051.md) (`done`), [TASK-052](specs/TASK-052.md) (`open`) |
 | `P3` | スキルと実地の試行 | 未通過 | [TASK-053](specs/TASK-053.md) (`open`) |
+
+### [PLAN-016](specs/PLAN-016.md): リポジトリ自身の決定記録 ADR 111 件を .spec/decisions/ へ正本移管し用語集 ADR-108 の definedBy を昇格する（提案43 第4段・第4計画） (`active`)
+
+| 段階 | タイトル | 通過 | 担当 TASK |
+|---|---|---|---|
+| `P1` | 要件と計画 | 未通過 | - |
+| `P2` | 111 ベースライン ADR の正本移管・承認・ADR-108 definedBy 昇格と検証 | 未通過 | [TASK-054](specs/TASK-054.md) (`open`) |
