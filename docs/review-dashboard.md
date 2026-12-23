@@ -4,7 +4,11 @@
 
 ## 承認待ち文書
 
-承認待ちの文書はありません。
+| ID | 種別 | 状態 | タイトル |
+|---|---|---|---|
+| [PLAN-017](specs/PLAN-017.md) | PLAN | `draft` | Issue の受付、返信、クローズのスキル github-issue を作る（提案49 S4） |
+| [REQ-025](specs/REQ-025.md) | REQ | `draft` | github-issue スキルの本文が、確認と承認の範囲の中で Issue を処理する手順を定める |
+| [REQ-026](specs/REQ-026.md) | REQ | `draft` | Issue のひな形と返信の型が、判断に要る情報と、短く誠実な返信の形を定める |
 
 ## 未テスト MUST 規範文
 
