@@ -40,6 +40,7 @@ python3 <スキル>/scripts/github_setup.py merge-check <PR の番号> [--repo <
 
 - コミットと変えたファイルの一覧は、読めた件数が PR の `commits`、`changed_files` と違えば、最後まで読めなかったものとする。GitHub は、コミットを250件、ファイルを3000件までしか返さないためである。
 - `mergeable`、`mergeable_state`、`rebaseable` は、終わりに読んだ値を使う。GitHub は、初めの要求の後に計算を始めることがあるためである。
+- チェックとステータスの一覧は、読めた件数が、最後に読んだページの `total_count` と違えば、最後まで読めなかったものとする。
 - ステータスは `statuses` の一覧だけを使い、全体の `state` は使わない。1件もない場合も `pending` になるためである。
 
 ## 3. PR の状態
@@ -76,6 +77,7 @@ python3 <スキル>/scripts/github_setup.py merge-check <PR の番号> [--repo <
 | `blocked` | `CHECK-FAILED` | 必須のチェックの報告に、終わって合格でないものがある |
 | 承認 | `SKIPPED-CHECKS` | 必須のチェックの報告に、`skipped` か `neutral` がある |
 | 承認 | `OPTIONAL-CHECKS` | 必須でないものに、終わっていないか合格でないものがある |
+| 承認 | `GITHUB-UNSTABLE` | `mergeable_state` が `unstable` で、`OPTIONAL-CHECKS` に当たるものが見つからない。読んだ後に始まったチェックなどがありうる |
 | 承認 | `NO-CI` | 必須のチェックが1つもないと確かめられたか、先頭のコミットにチェックもステータスもない |
 | `unresolved` | `CHECKS-UNRESOLVED` | チェックかステータスを最後まで読めない、必須のチェックを読めない、提供元を確かめられない |
 
@@ -120,8 +122,14 @@ python3 <スキル>/scripts/github_setup.py merge-check <PR の番号> [--repo <
 
 ## 7. Issue、ファイル、PR の出所
 
-- **閉じるキーワード**: `close`、`closes`、`closed`、`fix`、`fixes`、`fixed`、`resolve`、`resolves`、`resolved` の後に、`:` を1つまで、続けて1つ以上の空白を置き、`#<番号>`、`GH-<番号>`、`<owner>/<repo>#<番号>`、`https://github.com/<owner>/<repo>/issues/<番号>` のどれかが続くものとする。全体で、大文字と小文字を区別しない。`:` の後の空白は省いてよい。キーワードの直前が英数字か下線なら当てない。
-- PR の題名と本文（始めと終わりに読んだ両方）と、すべてのコミットメッセージを調べる。結果は `<owner>/<repo>#<番号>` の形で、重複を除いて示す。コードの囲みや引用の中も区別しない。
+- **閉じるキーワード**: 次の3つがこの順に続くものとする。全体で、大文字と小文字を区別しない。
+  1. **キーワード**: `close`、`closes`、`closed`、`fix`、`fixes`、`fixed`、`resolve`、`resolves`、`resolved`。直前か直後が英数字なら当てない（`_Fixes_` のように下線で囲んだ強調は当てる）
+  2. **間**: 空白（改行を含む）と、`:`、`*`、`_`、`~`、`` ` ``、`(`、`[`、`<`、`"`、`'`、`|`、`-` の、合わせて0〜20文字。その中に、語 `issue`、`issues`、`pr`、`pull request`、`pull requests` を1つまで含んでよい（語の文字は数えない）
+  3. **参照**: `#<番号>`、`GH-<番号>`、`<owner>/<repo>#<番号>`、GitHub の URL（`http` か `https`、`github.com` か `www.github.com` の `/<owner>/<repo>/issues/<番号>` か `/<owner>/<repo>/pull/<番号>`）、または、その URL への Markdown のリンク（`[<200文字までの文>](<URL>)`。文の中の参照と URL が違うものを指せば、両方を示す）
+- 参照の後に、空白、`,`、`、`、`;`、`&`、`/`、`)`、`]`、`>`、上の「間」に挙げた記号、語 `and` だけを、合わせて100個まで挟んで別の参照が続けば、それも閉じるものとする。
+- GitHub が閉じる形は、文書に書かれたものより広い。`closes [#1](<URL>)`、`Fixes : #1`、PR の URL で閉じた例を、公開のリポジトリの記録で確かめた（2026-12-23）。見落としを避けるため、実際には閉じない形も含めて広く取る。
+  ただし、`fix: 説明 (#12)` のように、キーワードと参照の間にほかの語があるものは当てない。
+- PR の題名と本文（始めと終わりに読んだ両方）と、すべてのコミットメッセージを調べる。結果は、Issue も PR も `<owner>/<repo>#<番号>` の形で、重複を除いて示す。コードの囲みや引用の中も区別しない。
 - **影響の大きいファイル**: `.github/bitz-github.toml`、`.github/workflows/` と `.github/actions/` の中、`CODEOWNERS`、`.github/CODEOWNERS`、`docs/CODEOWNERS`、方針の `verify.commands` の引数（先頭の `./` を除く）と等しいパス。変える前の名前も調べる。
 
 | 種類 | コード | 条件 |
@@ -163,7 +171,7 @@ python3 <スキル>/scripts/github_setup.py merge-check <PR の番号> [--repo <
 | `methods` | `available`（使える方法の一部でも確かめられなければ、全体を `null`）と `recommended` |
 | `checks` | `required` と `other`。それぞれ `name`、`states`（重複を除いた状態の配列。報告がなければ空）の配列。`other` は、終わっていないか合格でないものだけ |
 | `reviews` | `requiredApprovals`、`validApprovals`、`comments`（§5 のレビューのコメントの件数）。読めなければ `null` |
-| `closes` | 閉じる Issue の配列 |
+| `closes` | 閉じる Issue と PR の配列 |
 | `sensitiveFiles` | 影響の大きいファイルの配列。50件までとし、超えた件数を `notices` に示す |
 | `blocked`、`unresolved` | 理由の配列。各要素は `code` と `message` |
 | `notices` | 確かめていないことの文の配列 |
@@ -176,4 +184,4 @@ python3 <スキル>/scripts/github_setup.py merge-check <PR の番号> [--repo <
 
 ## 10. テキストの結果
 
-`status`、承認の要否、PR の番号と先頭のコミットを先に示し、`blocked`、`unresolved`、承認が要る理由、使える方法とすすめる方法、閉じる Issue、確かめていないことの順に並べる。統合のコマンドは組み立てない。
+`status`、承認の要否、PR の番号と先頭のコミットを先に示し、`blocked`、`unresolved`、承認が要る理由、遅れているコミットの数（読めなければその理由）、使える方法とすすめる方法、閉じる Issue と PR、確かめていないことの順に並べる。統合のコマンドは組み立てない。
