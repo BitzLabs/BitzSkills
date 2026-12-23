@@ -1,0 +1,63 @@
+---
+id: PLAN-017
+title: "Issue の受付、返信、クローズのスキル github-issue を作る（提案49 S4）"
+status: draft
+relations:
+  related:
+    - REQ-016
+    - REQ-023
+    - REQ-025
+    - REQ-026
+    - PLAN-015
+phases:
+  - id: P1
+    title: "要求"
+    exit:
+      - spec: {id: REQ-025, status: approved}
+      - spec: {id: REQ-026, status: approved}
+      - check: clean
+      - lint: clean
+      - manual: 独立の検分で REQ-025・REQ-026・PLAN-017・TASK-055・TASK-056 に重大な指摘が残っていないことを確かめた
+  - id: P2
+    title: "スキルとひな形"
+    exit:
+      - tasks: done
+      - check: clean
+      - lint: clean
+      - verify: {scope: phase}
+      - quality: {scope: phase}
+  - id: P3
+    title: "このリポジトリでの試行"
+    exit:
+      - tasks: done
+      - check: clean
+      - lint: clean
+      - verify: {scope: phase}
+      - quality: {scope: phase}
+      - manual: このリポジトリの実際の Issue の1件を、受付から完了まで github-issue の手順で行い、承認していない書き込みがなく、起きた止まるべき場面で止まったことを確かめた
+---
+
+# PLAN-017 Issue の受付、返信、クローズのスキル github-issue を作る（提案49 S4）
+
+## 目的
+
+[提案49](../../docs/04.提案資料/49_GitとGitHubの開発の流れを支援するスキルの設計案.md) の S4 を実装する。
+Issue の書き方、受付と分類、返信、ラベル、クローズの手順を `github-issue` スキルに書き（REQ-025）、Issue のひな形と返信の型を同梱する（REQ-026）。
+
+## 非目標
+
+- 読み取りだけの新しい確認の道具。Issue は閉じても開き直せて、作業を失わない。試行で確かめ違いが起きれば、改めて検討する
+- Issue の常駐の監視と自動の返信、GitHub の Project と Milestone、Issue と TASK の状態の同期
+- 方針に合わせたラベルと設定の適用の道具（S5）
+- `.agents/skills/` への複製、スキルの発火と行動の評価
+
+## 進め方
+
+- **ADR**: 新しい ADR は起こさない。スキルの分け方と、Issue への書き込みを初めはすべて `ask` とすることは、ADR-110 で決めてある。
+  決定を変える必要が出たら、PLAN-016（ADR の移管）の完了を待って起こす。PLAN-016 の試験が、旧い置き場の ADR の件数を固定しているためである。
+- **P1**: 要求を独立に検分し、利用者が承認する。承認と同じ PR で、REQ-025 と REQ-026 を `.spec/extensions/bitz-doc.yaml` の `github` の章に加え、`tests/tools/test_self_*_spec.py` を手元で実行する。
+  軽い経路の CI はこの試験を動かさないので、忘れると統合の後に `main` が失敗する（PR #563、#570）。
+- **P2（TASK-055）**: 本文と型は司令塔、試験は `implementer`、検分は `reviewer` が受け持つ。
+- **P3（TASK-056）**: このリポジトリに置き、実際の1件で試す。公開の書き込みと、ラベルの作成は、1つずつ利用者の承認を得る。
+- 作業の開始、PR、統合、片付けは `github-pr` の手順で行う。統合の後は、`main` の CI の成功を確かめてから片付ける。
+- `record verify` と `plan pass` の記録を含む PR は、マージコミットで統合する。
