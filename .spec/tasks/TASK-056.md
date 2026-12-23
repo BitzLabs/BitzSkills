@@ -1,7 +1,7 @@
 ---
 id: "TASK-056"
 title: "このリポジトリに Issue のひな形とラベルを置き、github-issue を試す"
-status: "open"
+status: "done"
 relations:
   addresses:
     - REQ-025:AC-22

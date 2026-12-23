@@ -14,7 +14,7 @@
 | 状態 | `done` |
 | 元パス | `.spec/plans/PLAN-015.md` |
 | 宣言関係 | exit: [REQ-020](../specs/REQ-020.md), exit: [REQ-021](../specs/REQ-021.md), exit: [REQ-022](../specs/REQ-022.md), exit: [REQ-023](../specs/REQ-023.md), related: [PLAN-012](PLAN-012.md), related: [REQ-016](../specs/REQ-016.md), related: [REQ-020](../specs/REQ-020.md), related: [REQ-021](../specs/REQ-021.md), related: [REQ-022](../specs/REQ-022.md), related: [REQ-023](../specs/REQ-023.md) |
-| 逆引き関係 | related ← [PLAN-017](../specs/PLAN-017.md) (`PLAN-015`), x-plan ← [TASK-050](TASK-050.md) (`PLAN-015`), x-plan ← [TASK-051](TASK-051.md) (`PLAN-015`), x-plan ← [TASK-052](TASK-052.md) (`PLAN-015`), x-plan ← [TASK-053](TASK-053.md) (`PLAN-015`) |
+| 逆引き関係 | related ← [PLAN-017](PLAN-017.md) (`PLAN-015`), x-plan ← [TASK-050](TASK-050.md) (`PLAN-015`), x-plan ← [TASK-051](TASK-051.md) (`PLAN-015`), x-plan ← [TASK-052](TASK-052.md) (`PLAN-015`), x-plan ← [TASK-053](TASK-053.md) (`PLAN-015`) |
 
 
 # PLAN-015 Git と PR の作業のスキル github-pr と、開始・統合・片付けの前の確認を作る（提案49 S3）

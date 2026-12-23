@@ -46,16 +46,16 @@ class FormTests(unittest.TestCase):
     def test_the_three_forms(self):
         """AC-01: 不具合、要望、質問の3つだけがあり、構文と内容に誤りがなく、`name` が重ならない。"""
         self.assertEqual(sorted(path.name for path in FORMS.iterdir()), sorted(rules.FORMS))
-
-    def test_forms_of_this_repository(self):
-        """このリポジトリの Issue のひな形は、スキルのひな形の写しである。片方だけを直したら失敗する。"""
-        used = FORMS.parents[5] / ".github/ISSUE_TEMPLATE"
-        self.assertEqual({path.name: path.read_text(encoding="utf-8") for path in used.iterdir()}, TEXTS)
         for name, text in TEXTS.items():
             with self.subTest(name=name):
                 self.assertEqual(problems(name, text), [])
         names = [rules.load(text)["name"] for text in TEXTS.values()]
         self.assertEqual(names, ["不具合の報告", "要望の提案", "質問と相談"])
+
+    def test_forms_of_this_repository(self):
+        """このリポジトリの Issue のひな形は、スキルのひな形の写しである。片方だけを直したら失敗する。"""
+        used = FORMS.parents[5] / ".github/ISSUE_TEMPLATE"
+        self.assertEqual({path.name: path.read_text(encoding="utf-8") for path in used.iterdir()}, TEXTS)
 
     def test_broken_syntax(self):
         """AC-01: GitHub の構文に合わない写し。"""
@@ -215,6 +215,7 @@ REWRITES = (
     *within("AC-09", "考え直す条件", "見送り", "次のようになれば、改めて検討します: <考え直す条件>。", "今後も対応しません。"),
     *within("AC-09", "元の番号", "重複", "#<元の番号> と同じ件と", "ほかの Issue と同じ件と"),
     *within("AC-09", "修正した PR", "完了", "<修正した PR。なければ行った対応>で", "最新の版で"),
+    Rewrite("AC-09", "リリースに含まれないもの", "使える場所（既定のブランチの最新の版など）の文に替え、個別の返信（`replyCustom`）とする。", "そのまま使う。"),
     *within("AC-09", "バージョン", "完了", "使えるようになるバージョンは<バージョン。未定なら「未定」>です。", "もう使えます。"),
     Rewrite("AC-09", "加える文", f"\n## {rules.EXTRA}\n", "\n## ほかの文\n"),
     *within("AC-09", "加える文の日数と閉じること", rules.EXTRA, "<日数>日を過ぎてもお返事がない場合は、", "そのうち"),

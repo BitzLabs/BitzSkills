@@ -238,18 +238,21 @@ fixture に現れない挙動を、実際の Git リポジトリで確かめる�
   「サブエージェントへの委譲」の節の順序で委譲する。これは行動の原則で、機械では制限できない
 - REQ の承認、TASK を`done`にすること、段階の通過（`plan pass`）は利用者が決める。エージェントは`plan pass`の`--by`を利用者の判断なしに付けない
 
-### `github-pr`と`github-setup`
+### `github-pr`、`github-setup`、`github-issue`
 
-`plugins/bitz-github/skills/`の2つのスキルは、上の7つと別に、このリポジトリの Git と GitHub の作業で試す（PLAN-015、ADR-110、ADR-111）。
+`plugins/bitz-github/skills/`の3つのスキルは、上の7つと別に、このリポジトリの Git と GitHub の作業で試す（PLAN-015、PLAN-017、ADR-110、ADR-111）。
 `.agents/skills/`には複製を置かず、正本の`SKILL.md`を読んで使う。
 
 - `github-pr`は、作業ブランチの開始、コミット、プッシュ、PR、統合、片付けに使う。PLAN で管理しない作業でも使ってよい
 - `github-setup`は、GitHub の設定と方針ファイルのチェックに使う。設定は変えない
+- `github-issue`は、Issue の作成、受付と分類、返信、ラベルの付け外し、クローズに使う。PLAN で管理しない作業でも使ってよい。方針では書き込みがすべて`ask`なので、
+  文面の全文を示して、利用者の承認を得る。ひな形は`.github/ISSUE_TEMPLATE/`にあり、スキルのひな形と一緒に直す
+- Issue は必須にしない。内部の作業は TASK から直接始めてよい。Issue のクローズと TASK の完了は、互いの根拠にしない
 - 版のタグと公開、Gate の認定、手動で起動するワークフローには使わない
-- 本ファイルと`github-pr`の手順が食い違えば、厳しい方に従う。`merge-check`と`cleanup-check`が人の承認か確認を求めれば、「Git操作の承認」で
+- 本ファイルと、これらのスキルの手順が食い違えば、厳しい方に従う。`merge-check`と`cleanup-check`が人の承認か確認を求めれば、「Git操作の承認」で
   都度の確認を不要とした操作でも、確認を得る。`github-pr`で片付けるときは、`git cherry`の結果を`git branch -D`の根拠にしない
 - 統合の方法は「コミット・PR 規約」による。コミットの ID を記録する PR と、push した後に`main`を取り込んだ PR は、`merge-check`が rebase をすすめてもマージコミットで統合する
-- サブエージェントには、この2つのスキルを使わせない。プッシュ、PR、統合、片付けは司令塔が行う
+- サブエージェントには、この3つのスキルを使わせない。プッシュ、PR、Issue への書き込み、統合、片付けは司令塔が行う
 
 ### 実行体
 
