@@ -3,6 +3,7 @@
 
 `python3 <スキル>/scripts/github_setup.py policy [--repo <owner>/<repo>] [--draft <パス>] [--format json|text]`
 `python3 <スキル>/scripts/github_setup.py check [--repo <owner>/<repo>] [--draft <パス>] [--format json|text]`
+`python3 <スキル>/scripts/github_setup.py start-check <ブランチの名前> [--repo <owner>/<repo>] [--format json|text]`
 `python3 <スキル>/scripts/github_setup.py --help`
 
 Python 3.12 以上の標準ライブラリと、`gh`、`git` だけを使う（ADR-110）。GitHub と作業ツリーに書き込まない。

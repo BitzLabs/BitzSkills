@@ -25,6 +25,10 @@ _HOST_URL = re.compile(
     r"(?:https?|git|ftps?)://(?:[^/?#\\]*@)?(?P<host>[A-Za-z0-9._-]+|\[[0-9A-Fa-f:.]+\])(?::[0-9]*)?(?:/.*)?", re.DOTALL)
 
 
+# SSH の URL のパス。`<ホスト>:<パス>` の形と `ssh://` の形だけを読む
+_SSH_PATHS = (re.compile(r"(?:\[[^\]/]*\]|[^:/\[]+):(?P<path>.*)", re.DOTALL), re.compile(r"ssh://[^/]+/(?P<path>.*)", re.DOTALL))
+
+
 @dataclass(frozen=True)
 class Remote:
     """作業ツリーのリモート。取得用の URL を得られなければ、`url` を `None` とする。"""
@@ -45,6 +49,19 @@ def repository_of_url(url: str) -> str | None:
     if match is None or not is_repository_name(match.group("name")):
         return None
     return match.group("name")
+
+
+def points_to(url: str | None, repository: str) -> bool:
+    """URL が `repository` を指すと分かるかを返す。大文字と小文字の違いは区別しない。"""
+    return url is not None and (repository_of_url(url) or "").lower() == repository.lower()
+
+
+def is_alias_of(url: str | None, repository: str) -> bool:
+    """接続先を URL から決められない SSH の URL で、パスが `repository` と等しいかを返す（規範 03 §4 の別名のリモート）。"""
+    if url is None or repository_of_url(url) is not None:
+        return False
+    matches = (pattern.fullmatch(url) for pattern in _SSH_PATHS)
+    return any(match.group("path").removesuffix(".git").lower() == repository.lower() for match in matches if match)
 
 
 def _is_surely_not_github(url: str) -> bool:
@@ -68,9 +85,17 @@ def _is_unreadable(remote: Remote) -> bool:
     return repository_of_url(remote.url) is None and not _is_surely_not_github(remote.url)
 
 
+URL_NAMED = "名前が URL の形のリモート"
+
+
+def has_url_name(name: str) -> bool:
+    """リモートの名前が URL の形かを返す。設定には URL を名前に持つリモートも書け、名前が認証情報を含みうる。"""
+    return "://" in name or "@" in name
+
+
 def _shown_name(name: str) -> str:
-    """リモートの名前。設定には URL を名前に持つリモートも書けるので、認証情報を含みうる名前は示さない。"""
-    return "名前が URL の形のリモート" if "://" in name or "@" in name else f"`{name}`"
+    """リモートの名前。URL の形の名前は示さない。"""
+    return URL_NAMED if has_url_name(name) else f"`{name}`"
 
 
 def candidates(remotes: Iterable[Remote]) -> list[str]:
