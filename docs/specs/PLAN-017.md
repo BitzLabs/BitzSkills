@@ -14,7 +14,7 @@
 | 状態 | `active` |
 | 元パス | `.spec/plans/PLAN-017.md` |
 | 宣言関係 | exit: [REQ-025](REQ-025.md), exit: [REQ-026](REQ-026.md), related: [PLAN-015](../archive/PLAN-015.md), related: [REQ-016](REQ-016.md), related: [REQ-023](REQ-023.md), related: [REQ-025](REQ-025.md), related: [REQ-026](REQ-026.md) |
-| 逆引き関係 | x-plan ← [TASK-055](../archive/TASK-055.md) (`PLAN-017`), x-plan ← [TASK-056](TASK-056.md) (`PLAN-017`) |
+| 逆引き関係 | x-plan ← [TASK-055](../archive/TASK-055.md) (`PLAN-017`), x-plan ← [TASK-056](../archive/TASK-056.md) (`PLAN-017`) |
 
 
 # PLAN-017 Issue の受付、返信、クローズのスキル github-issue を作る（提案49 S4）
