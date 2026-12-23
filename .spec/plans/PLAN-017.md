@@ -54,6 +54,15 @@ phases:
       - verify: {scope: phase}
       - quality: {scope: phase}
       - manual: このリポジトリの実際の Issue の1件を、受付から完了まで github-issue の手順で行い、承認していない書き込みがなく、起きた止まるべき場面で止まったことを確かめた
+    passed:
+      commit: "7b742d1aa377487ca8f9fd743f1f89a2140d3f11"
+      at: "2026-12-24"
+      by: "hide"
+      manual:
+        - condition: "このリポジトリの実際の Issue の1件を、受付から完了まで github-issue の手順で行い、承認していない書き込みがなく、起きた止まるべき場面で止まったことを確かめた"
+          result: "Issue 579 を受付から完了まで github-issue の手順で行い、承認していない書き込みはなかった。スキルの手順が求める場面では止まった。Issue 579 の直しが TASK-056 の changes の外で、品質計画の停止の条件に当たることは、その時に示さず、止まらなかった。後で知り、このことを承知のうえで通過とする"
+      notes:
+        - "検査の変更（tests/bitz-github/test_check_command.py、tests/bitz-github/test_cleanup_command.py、tests/bitz-github/test_issue_templates.py、ほか 1 件）: 時々失敗する試験の直しと、ひな形の検査の追加で、検査は弱まっていないことを独立の検分で確かめた"
 ---
 
 # PLAN-017 Issue の受付、返信、クローズのスキル github-issue を作る（提案49 S4）
