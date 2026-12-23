@@ -52,6 +52,21 @@ privateVulnerabilityReporting = true
 [files]
 required = ["LICENSE"]
 
+[issue]                          # 2026-12-23 に利用者が決定（PLAN-017 の P3）
+language = "reporter"            # 報告者の言語に合わせる
+needsInfoDays = 14
+
+[issue.labels]
+bug = "bug"
+enhancement = "enhancement"
+documentation = "documentation"
+question = "question"
+needsTriage = "needs-triage"
+needsInfo = "needs-info"
+accepted = "accepted"
+duplicate = "duplicate"
+wontfix = "wontfix"
+
 [automation]                     # 書いていない操作は ask（人の承認）
 push = "auto"                    # 作業ブランチだけ（AGENTS.md の Git操作の承認）
 merge = "ask"                    # 提案49 D5
