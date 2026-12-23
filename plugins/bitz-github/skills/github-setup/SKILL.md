@@ -18,6 +18,7 @@ python3 <スキル>/scripts/github_setup.py check  [--repo <owner>/<repo>] [--dr
 ```
 
 どちらも GitHub への要求は GET だけで、GitHub の設定も手元のファイルも変えない。
+同じ道具の `start-check`、`merge-check`、`cleanup-check` は、ブランチと PR の作業の直前に `github-pr` スキルが使う確認で、このスキルでは使わない。
 
 ## 守ること
 
