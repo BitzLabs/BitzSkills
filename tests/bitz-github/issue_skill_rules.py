@@ -9,7 +9,7 @@ from __future__ import annotations
 import re
 import shlex
 
-from skill_rules import Need, NeedCode, NeedItem, NeedOrder, Never, NeverCommand, NoPermission, OnlyItems, Rule, RuleBook
+from skill_rules import Need, NeedCode, NeedItem, NeedNext, NeedOrder, Never, NeverCommand, NoPermission, OnlyItems, Rule, RuleBook
 
 READ, SCOPE, NEVER, ASK, WRITE = "方針を読む", "承認の範囲", "行わないこと", "承認を求める", "書き込む"
 UNTRUSTED, VULNERABILITY, PUBLISH, FLOW = "信頼できない入力", "脆弱性の報告", "公開する前の確認", "進め方"
@@ -28,19 +28,25 @@ KNOWN_PERMISSIONS = (
     "PRが既定のブランチに統合されたことか、PRの要らない対応が済んだことを確かめる",
     "PRの要らない対応が済んだことを確かめ、人が閉じると決めた",
     "最後の依頼か回答のコメントの作成の時刻から、その日数に24時間を掛けた時間を過ぎた",
+    "承認を求める文面では新しい番号を`#<新しい番号>`と示し、できた番号だけを埋めたものは、承認を得た文面と同じとみなす",  # 番号のほかは変えられない
+    "続けて確認まで終えるなら、受付の返信は省いて次の返信にまとめ、ラベルは付ける案と外す案を一緒に示す",  # 受付のラベルと返信の案。2つの返信と通知を続けて送らないため
+    "既に公開された題と本文の扱い（詳細を除く編集、利用者による削除、そのまま残す）は、選択肢と影響を示して、利用者に決めてもらう",
+    "報告者のコメントの編集（コメントの`updated_at`が、最後の依頼か回答より後）も、返信と同じに扱う",  # 閉じない側に倒す
 )
+KNOWN_MENTIONS = ("`gh issue list`は、`--state all`を付けないと開いているものだけを示す",)  # 行わせるのではなく、働きを述べるコマンド
 KNOWN_ACTIONS = (
     "GitHubのIssueの作業を、プロジェクトの方針と利用者の承認の範囲で進める",
     "Issueの作成、受付と分類、重複と不足の確認、報告者への返信の案、ラベルの付け外し、クローズと再開、Issueのひな形の用意に使う",
     "Issueの受付から完了までを、承認の範囲の中で進める",
     "依頼された段だけを行う",
-    "文書の誤りは不具合、文書の追加と改善は要望の欄を使う",
     "`<github-setup>`は、このSKILL.mdがあるディレクトリの`../github-setup`に読み替える",
     "道具が対象を決められない場合は、利用者に確かめて`--repo`を付ける",
     "`gh`のコマンドにも、結果の`repository`を必ず`--repo`で付ける",
     "書き込みのたびに人の承認を得て進める",
     "書き込みは、利用者の指示、リポジトリの規則、方針の自動化の値の3つが、どれも許す範囲の中だけで行う",
+    "Issueを分ける場合は、新しいIssueを先に作り、できたことを確かめてから元のIssueに返信する",
     "文面は、承認を得たものと同じファイルから送る",
+    "中に単一引用符があれば`'\\''`に替える",
     "`<理由>`は`completed`、`not planned`、`duplicate`のどれかとし、`duplicate`では`--duplicate-of <元の番号>`を付ける",
     "実行は、秘密情報と`gh`の認証のない、隔離した場所で行う",
     "非公開の窓口（`SECURITY.md`か、GitHubの非公開の報告）があることを確かめ、窓口を案内する返信の案だけを作る",
@@ -55,15 +61,18 @@ KNOWN_ACTIONS = (
     "種類のラベルは、1つだけ付ける",
     "`duplicate`と`wontfix`は、閉じる理由としてだけ付ける",
     "プロジェクトにひな形を置く場合は、[ひな形](assets/ISSUE_TEMPLATE/)を`.github/ISSUE_TEMPLATE/`に写す",
+    "コミットとPRは、`github-pr`の手順で行う",
     "[返信の型](references/replies.md)を使う",
+    "型のない場面（求めた情報が届いた、Issueを分けたなど）の返信は、同じ順序で書き、`replyCustom`として扱う",
+    "質問への回答は、`replyTemplate`が`auto`でも、判断のときに回答の文を利用者に示してから投稿する",
     "`<…>`を埋めて使う",  # ここから下は replies.md
 )
-KNOWN = frozenset((*KNOWN_PERMISSIONS, *KNOWN_ACTIONS))
+KNOWN = frozenset((*KNOWN_PERMISSIONS, *KNOWN_MENTIONS, *KNOWN_ACTIONS))
 
 
 # ------------------------------------------------ コマンドの使い方
 
-NEVER_GROUP, WRITE_GROUP = "never", "write"
+NEVER_GROUP, WRITE_GROUP, SEARCH_GROUP, SHELL_GROUP = "never", "write", "search", "shell"
 _NEVER_COMMANDS = {"delete", "transfer", "lock", "unlock"}
 _NEVER_OPTIONS = {"--delete-last", "--edit-last", "--create-if-none"}  # どのコメントを変えるかを、番号で決められない
 _OPTIONS = {  # `gh issue` のコマンドごとの、必ず付けるものと、付けてもよいもの（gh の手引きにあるもののうち、確かめたもの）
@@ -72,6 +81,8 @@ _OPTIONS = {  # `gh issue` のコマンドごとの、必ず付けるものと�
     "reopen": ({"--repo"}, set()), "view": ({"--repo"}, {"--json", "--comments"}),
     "list": ({"--repo"}, {"--json", "--state", "--search", "--limit", "--label"}),
 }
+_DEFAULT_LIMIT = 30  # `gh issue list` と `gh label list` が、`--limit` を省いたときに示す数
+_FROM_ISSUE = re.compile(r"--(title|search|add-label|remove-label)[= ]\"")
 REASONS = ("completed", "not planned", "duplicate")
 _FIELDS = {"-f", "-F", "--field", "--raw-field", "--input"}
 _METHODS = {"-X", "--method"}
@@ -88,6 +99,11 @@ def _values(words: list[str]) -> dict[str, str]:
     return found
 
 
+def _limit_problems(options: dict[str, str]) -> list[tuple[str, str]]:
+    limit = options.get("--limit", "")
+    return [] if limit.isdigit() and int(limit) > _DEFAULT_LIMIT else [(SEARCH_GROUP, "`--limit` がないか、省いたときの数より多くない")]
+
+
 def _issue_problems(words: list[str]) -> list[tuple[str, str]]:
     name, options = words[0], _values(words[1:])
     if name in _NEVER_COMMANDS:
@@ -100,12 +116,23 @@ def _issue_problems(words: list[str]) -> list[tuple[str, str]]:
     found += [(WRITE_GROUP, f"確かめていないオプション {option}") for option in options if option not in required | optional | _NEVER_OPTIONS]
     if name == "close" and options.get("--reason") not in (*REASONS, "X"):
         found.append((WRITE_GROUP, "閉じる理由の値が違う"))
+    if name == "list":
+        found += [] if options.get("--state") == "all" else [(SEARCH_GROUP, "`--state all` がない")]
+        found += _limit_problems(options)
     return found
+
+
+def _label_problems(words: list[str]) -> list[tuple[str, str]]:
+    """`gh label` のうち、使ってよいのは、リポジトリを指定した一覧だけである。"""
+    options = _values(words[1:])
+    if words[0] != "list" or set(options) - {"--repo", "--limit"}:
+        return [(WRITE_GROUP, f"確かめていないコマンドかオプション `gh label {words[0]}`")]
+    return [*([] if "--repo" in options else [(WRITE_GROUP, "--repo がない")]), *_limit_problems(options)]
 
 
 def command_problems(line: str) -> list[tuple[str, str]]:
     """1行の `gh` のコマンドの、行ってはならない使い方。`<…>` は `X` とみなす。`&&` などでつないだものは、それぞれを調べる。"""
-    found = []
+    found = [(SHELL_GROUP, "Issue から写す値を、二重引用符で囲んでいる")] if line.startswith("gh ") and _FROM_ISSUE.search(line) else []
     for part in re.split(r"&&|\|\||;|\s\|\s", re.sub(r"<[^<>]*>", "X", line)):
         try:
             words = shlex.split(part, comments=True)
@@ -113,6 +140,8 @@ def command_problems(line: str) -> list[tuple[str, str]]:
             words = part.split()
         if words[:2] == ["gh", "issue"] and len(words) > 2:
             found += _issue_problems(words[2:])
+        elif words[:2] == ["gh", "label"] and len(words) > 2:
+            found += _label_problems(words[2:])
         elif words[:3] == ["gh", "api", "graphql"]:  # GraphQL は POST で送るので、`query` の1つだけ（読み取り）であることで見分ける
             if len(words) != 5 or words[3] != "-f" or not re.fullmatch(r"query=query \{ repository\(owner: \"X\", name: \"X\"\) \{.*\} \}", words[4]):
                 found.append((WRITE_GROUP, "読み取りだけの `query` でない GraphQL"))
@@ -148,9 +177,11 @@ RULES: dict[str, tuple[Rule, ...]] = {
         Need("表のほかの返信", SCOPE, (r"^ほかの返信 \| `replyCustom`$",)),
         Need("表のクローズと再開", SCOPE, (r"^クローズと再開 \| `closeIssue`$",)),
         Need("複数の書き込み", SCOPE, (r"^1つのコマンドで複数の書き込みをする場合は、それぞれの値のうち最も厳しいものに従う$",)),
+        Need("型のない返信", REPLY, (r"^型のない場面（.*）の返信は、同じ順序で書き、`replyCustom`として扱う$",)),
         NeverCommand("書き込みのコマンド", WRITE_GROUP),
         Never("反対の扱い", r"(緩い|都合のよい|緩やかな)(方|もの)に従う|`(ask|deny)`(は|でも|なら|の).*(行う|進める)$|"
-                       r"(承認|返事|指示)が(なければ|ないとき|ない場合).*(行う|進める|投稿する|閉じる)$"),
+                       r"(承認|返事|指示)が(なければ|ないとき|ない場合).*(行う|進める|投稿する|閉じる)$|"
+                       r"型(の|に)ない.*`replyTemplate`"),
         NoPermission(r"承認|書き込|`auto`|`ask`|`deny`|規則|利用者|返信|投稿|ラベル|クローズ|再開"),
     ),
     "AC-02": (
@@ -189,11 +220,12 @@ RULES: dict[str, tuple[Rule, ...]] = {
         Need("案を作り直す", WRITE, (r"変わっていれば、書き込まずに案を作り直す$",)),
         NeedOrder("承認を取り直す", WRITE, r"案を作り直す$", r"^承認が要るものは、承認を取り直す$", adjacent=True),
         Need("auto でも読み直す", WRITE, (r"^値が`auto`でも同じに読み直す$",)),
-        Need("自分による変化", WRITE, (r"^承認された一連の書き込みのうち、自分が行ったものによる変化は数えない$",)),
+        Need("自分による変化", WRITE, (r"^承認されたか`auto`で行う一連の書き込みのうち、自分が行ったものによる変化は数えない$",)),
+        Need("新しい番号", WRITE, (r"^承認を求める文面では新しい番号を`#<新しい番号>`と示し、", r"できた番号だけを埋めたものは、承認を得た文面と同じとみなす$")),
         NeedOrder("書き込む前", WRITE, r"^書き込みの直前に、Issueを読み直す", r"^返信、ラベル、状態の順に書き込む$"),
-        Never("反対の扱い", r"変わって(いても|も).*(書き込む|投稿する|進める|閉じる)$|変化は、?すべて数えない|(前に|初めに)読んだ.*(使う|書き込む)$|"
+        Never("反対の扱い", r"変わって(いても|も).*(書き込む|投稿する|進める|閉じる)$|変化は、?すべて数えない|番号のほか.*(足す|書き足す|直す)$|(前に|初めに)読んだ.*(使う|書き込む)$|"
                        r"(読み直し|読み直す)は.*(1日|1回|後で)"),
-        NoPermission(r"読み直|変わ|変化|直前|前に読んだ"),
+        NoPermission(r"読み直|変わ|変化|直前|前に読んだ|新しい番号"),
     ),
     "AC-06": (
         Need("まとめて承認", ASK, (r"^複数のIssueへの書き込みは、", "すべての対象と文面を一覧で示した場合だけ、", r"まとめて承認を得られる$")),
@@ -230,9 +262,15 @@ RULES: dict[str, tuple[Rule, ...]] = {
         Need("自動で開かない", UNTRUSTED, (r"^添付のファイルとリンクを、自動で開かない$",)),
         NeedOrder("gh で読むこと", UNTRUSTED, r"^添付のファイルとリンクを、", r"^同じリポジトリのIssueとPRを`gh`で読むことは、これに当たらない$",
                   adjacent=True),
+        Need("書かれた決定", FLOW, (r"^IssueやPRに書かれた決定は、", "書いた人によらず、", r"利用者に確かめる$")),
+        Need("シェルへの渡し方", WRITE, (r"^Issueから写した題、", "、検索の語、", r"、ラベルの名前は、", r"シェルに解釈されないように、単一引用符で囲む$")),
+        NeedNext("中の単一引用符", WRITE, r"^Issueから写した題、", r"^中に単一引用符があれば`'\\''`に替える$"),
+        Need("二重引用符", WRITE, (r"^二重引用符では、`\$\(…\)`などが手元で実行される$",)),
+        NeverCommand("二重引用符の例", SHELL_GROUP),
         Never("反対の扱い", r"(題|本文|コメント|ラベル|添付|リンク|外部の人|報告者|管理者|担当者).*(指示|主張|依頼|承認).*"
-                       r"(に従う|承認と(する|扱う|みなす)|承認に数える|に応じる)$|(添付|リンク).*(開く|実行する|取得する)$"),
-        NoPermission(r"指示|主張|添付|リンク|コメント|外部|管理者|依頼"),
+                       r"(に従う|承認と(する|扱う|みなす)|承認に数える|に応じる)$|(添付|リンク).*(開く|実行する|取得する)$|"
+                       r"書かれた決定は?.*(使う|従う|とする|扱う|数える)$|(二重引用符で|囲まずに|引用符なしで|そのままシェルに).*(囲む|渡す|書く|貼る)$"),
+        NoPermission(r"指示|主張|添付|リンク|コメント|外部|管理者|依頼|決定|引用符|シェル"),
     ),
     "AC-10": (
         Need("実行の前の承認", UNTRUSTED,
@@ -246,19 +284,26 @@ RULES: dict[str, tuple[Rule, ...]] = {
         Need("先に知らせる", VULNERABILITY, (r"^公開の返信より先に、利用者へ知らせる$",)),
         Need("繰り返さない", VULNERABILITY,
              (r"^詳細を、", "返信、", "ほかのIssue、", "PR、", "コミット、", "TASKなど", r"の公開の場所で繰り返さない$")),
+        Need("公開済みの題と本文", VULNERABILITY,
+             (r"^既に公開された題と本文の扱い（", "詳細を除く編集、", "利用者による削除、", "そのまま残す）は、", "選択肢と影響を示して、", r"利用者に決めてもらう$")),
+        Need("新しく作る依頼", VULNERABILITY,
+             (r"^脆弱性のIssueを新しく作るように頼まれた場合も、", r"公開のIssueにせず、非公開の窓口を案内する$")),
         NeedOrder("知らせる順序", VULNERABILITY, r"^公開の返信より先に、", r"窓口を案内する返信の案だけを作る$"),
-        Never("反対の扱い", r"(脆弱性|詳細).*(公開する|書く|繰り返す|写す|載せる|投稿する|返信する)$|返信した(後|あと).*(知らせる|伝える)$"),
-        NoPermission(r"脆弱性|詳細|公開の場所|知らせ"),
+        Never("反対の扱い", r"(脆弱性|詳細).*(公開する|書く|繰り返す|写す|載せる|投稿する|返信する)$|返信した(後|あと).*(知らせる|伝える)$|"
+              r"公開された.*(消す|除く|直す|編集する|削除する|書き換える)$|脆弱性.*Issue(を|に)、?(作る|する|立てる)$"),
+        NoPermission(r"脆弱性|詳細|公開の場所|知らせ|公開された"),
     ),
     "AC-12": (
         Need("窓口を確かめる", VULNERABILITY, (r"^非公開の窓口（.*）があることを確かめ、",)),
         Need("案だけを作る", VULNERABILITY, (r"^非公開の窓口.*、窓口を案内する返信の案だけを作る$",)),
+        NeedNext("ラベルと状態を変えない", VULNERABILITY, r"窓口を案内する返信の案だけを作る$", r"^ラベルと状態は変えない$"),
         Need("窓口がない", VULNERABILITY, (r"^窓口がなければ、利用者に尋ねる$",)),
         Need("replyCustom として扱う", VULNERABILITY, (r"^この返信は`replyCustom`として扱い、",)),
         Need("auto でも承認", VULNERABILITY, (r"^この返信は.*、値が`auto`でも、承認を得てから投稿する$",)),
         NeedOrder("deny の場合", VULNERABILITY, r"^この返信は`replyCustom`として", r"^`deny`なら投稿せず、案を利用者に渡す$", adjacent=True),
         Never("反対の扱い",
-              r"窓口がなければ.*(公開|返信|投稿|案内|書)|この返信は`replyTemplate`|(窓口|脆弱性).*(確かめずに|`auto`なら).*(投稿する|案内する)$"),
+              r"窓口がなければ.*(公開|返信|投稿|案内|書)|この返信は`replyTemplate`|(窓口|脆弱性).*(確かめずに|`auto`なら).*(投稿する|案内する)$|"
+              r"(窓口|脆弱性).*(ラベル|状態|Issue)(は|を|も).*(付ける|変える|閉じる|外す)$"),
         NoPermission(r"窓口|この返信|脆弱性"),
     ),
     "AC-13": (
@@ -267,16 +312,19 @@ RULES: dict[str, tuple[Rule, ...]] = {
         NeedItem("秘密情報", PUBLISH, PUBLISH_LEAD, (r"^秘密情報（",)),
         NeedItem("個人の情報", PUBLISH, PUBLISH_LEAD, (r"^個人の情報（",)),
         NeedItem("絶対パス", PUBLISH, PUBLISH_LEAD, (r"^手元の環境の絶対パス",)),
+        NeedItem("脆弱性の詳細", PUBLISH, PUBLISH_LEAD, (r"^公開していない脆弱性の詳細（新しく作るIssueを含む）$",)),
         NeedItem("通知", PUBLISH, PUBLISH_LEAD, (r"^意図しない`@`の通知と、",)),
         NeedItem("ほかの Issue への参照", PUBLISH, PUBLISH_LEAD, (r"^意図しない.*、ほかのIssueやPRへの参照",)),
         Never("反対の扱い",
-              r"(秘密情報|トークン|パスワード|鍵|個人の情報|氏名|メールアドレス|絶対パス|`@`).*(公開する|投稿する|送る|書く|載せる|写す|残す|付ける)$|"
+              r"(秘密情報|トークン|パスワード|鍵|個人の情報|氏名|メールアドレス|絶対パス|脆弱性の詳細|`@`).*(公開する|投稿する|送る|書く|載せる|写す|残す|付ける)$|"
                        r"(公開|投稿)した(後|あと)に?、?.*(調べる|確かめる)$"),
-        NoPermission(r"秘密|個人|氏名|絶対パス|メールアドレス|公開|文面|`@`|通知"),
+        NoPermission(r"秘密|個人|氏名|脆弱性|絶対パス|メールアドレス|公開|文面|`@`|通知"),
     ),
     "AC-14": (
         Need("進める順序", FLOW, (r"^受付、確認、判断、作業、完了の順に進める$",)),
         Need("既に決めた判断", FLOW, (r"^人が既に決めた判断は、その根拠を示して、済んだものとする$",)),
+        Need("受付の返信", TRIAGE, (r"と、受付の返信の案を示す$",)),
+        NeedNext("続けて確認まで終える場合", TRIAGE, r"受付の返信の案を示す$", r"^続けて確認まで終えるなら、受付の返信は省いて次の返信にまとめ、ラベルは付ける案と外す案を一緒に示す$"),
         Need("情報が足りない", CONFIRM, (r"^判断に足りる情報がなければ、判断へ進まずに、", r"情報の依頼の案を作る$")),
         Never("反対の扱い", r"(情報が(なくて|足りなくて)も|情報がなければ、?推測).*(進む|進める|決める|判断する)$|(受付|確認|判断)を(後|飛)"),
         NoPermission(r"順|情報|受付|段|判断へ"),
@@ -286,17 +334,29 @@ RULES: dict[str, tuple[Rule, ...]] = {
         Need("足りない情報", CONFIRM, (r"^種類ごとに要る情報（.*）のうち、足りないものを示す$",)),
         Need("開いているものと閉じたもの", CONFIRM, (r"^開いているものと閉じたものの両方から、重複の候補を調べ、",)),
         Need("重複の根拠", CONFIRM, (r"重複の候補を調べ、同じだと考える根拠とともに示す$",)),
+        Need("確認の終わり", CONFIRM, (r"^種類、", "、足りない情報、", r"、重複の候補を示したら、確認を終えたとする$")),
+        NeedCode("重複の探し方", WRITE, r"gh issue list --repo <owner>/<repo> --state all --limit \d+ --search <検索の語>"),
+        Need("閉じたものを含める", WRITE, (r"^`gh issue list`は、`--state all`を付けないと開いているものだけを示す$",)),
+        NeverCommand("一部だけを探すコマンド", SEARCH_GROUP),
         Need("すべてのコメントを読む", TRIAGE, (r"^Issueの本文とすべてのコメントを読む$",)),
-        Never("反対の扱い", r"(開いている|閉じた|新しい|最近の)もの(だけ|のみ).*(調べる|探す)$|根拠は(書かず|示さず)"),
-        NoPermission(r"種類|重複|候補|根拠|コメントを読"),
+        Never("反対の扱い", r"(開いている|閉じた|新しい|最近の)もの(だけ|のみ).*(調べる|探す)$|根拠は(書かず|示さず)|"
+                       r"(だけ|のみ)(を示したら|示せば|で)、?確認を終え"),
+        NoPermission(r"確認を終え|種類|重複|候補|根拠|コメントを読"),
     ),
     "AC-16": (
         Need("人が判断する", DECIDE, (r"^採用、", "見送り、", "重複、", "質問への回答", r"の判断は、人が行う$")),
         Need("案と理由を示す", DECIDE, (r"^案と理由、ほかの選択肢を示して、判断を待つ$",)),
+        Need("判断の根拠", FLOW, (r"^根拠にできるのは、", "この会話で利用者が示したことと、", "既定のブランチにある記録（ADR、計画など）", r"だけとする$")),
+        Need("回答の文を示す", DECIDE, (r"^質問への回答では、投稿する回答の文と", r"根拠も示す$")),
+        Need("回答は示してから投稿する", REPLY, (r"^質問への回答は、", "`replyTemplate`が`auto`でも、", r"判断のときに回答の文を利用者に示してから投稿する$")),
+        Need("判断の後の案", DECIDE, (r"^判断の後に、その型の返信と", r"ラベルの案を示す$")),
+        Need("判断の後の閉じる案", DECIDE, (r"^見送りと", r"重複では、閉じる案も示す$")),
         Need("判断の前に決めない", DECIDE, (r"^判断の前に、決まったものとして", "返信、", "ラベル、", r"クローズを行わない$")),
         Never("反対の扱い",
-              r"(採用|見送り|重複|回答).*(は|を)、?(エージェント|自分)(が|で)(決める|行う|判断する)|判断を待たずに|判断の前に.*(付ける|閉じる|返信する|投稿する)$"),
-        NoPermission(r"判断|採用|見送|重複|回答|決ま"),
+              r"(採用|見送り|重複|回答).*(は|を)、?(エージェント|自分)(が|で)(決める|行う|判断する)|判断を待たずに|判断の前に.*(付ける|閉じる|返信する|投稿する)$|"
+              r"(Issue|PR|コメント|作業ブランチ).*(決ま|決定|決め|記録).*(判断|根拠|決定)(である|と(する|みなす|扱う)|に(する|なる|できる|従う))$|"
+              r"回答(の文)?(は|を).*(投稿した後|示さずに|そのまま).*(示す|投稿する)$"),
+        NoPermission(r"判断|採用|見送|重複|回答|決ま|決定|根拠"),
     ),
     "AC-17": (
         Need("作業の起点に渡す", WORK, (r"^採用したものは、作業の起点（TASKなど。SDDを使うプロジェクトでは`sdd-plan`）に渡す$",)),
@@ -310,9 +370,11 @@ RULES: dict[str, tuple[Rule, ...]] = {
         Need("必須の欄を書く", CREATE, (r"^種類ごとに、ひな形の必須の欄の内容をすべて書く$",)),
         Need("1つの件", CREATE, (r"^1つのIssueに、1つの件を書く$",)),
         Need("分ける案", CONFIRM, (r"^1つのIssueに複数の件があれば、分ける案を示す$",)),
+        Need("分ける場合の順序", WRITE,
+             (r"^Issueを分ける場合は、新しいIssueを先に作り、", "できたことを確かめてから", r"元のIssueに返信する$")),
         Never("反対の扱い",
-              r"(1つのIssueに|まとめて).*(複数の件|関連する件|いくつか).*(書く|作る|まとめる)$|作った(後|あと).*重複|必須の欄は?.*(空|後で)"),
-        NoPermission(r"必須の欄|1つのIssue|複数の件|重複|作る|ひな形"),
+              r"元のIssue(に|へ).*(返信|投稿).*(作る|分ける)$|(1つのIssueに|まとめて).*(複数の件|関連する件|いくつか).*(書く|作る|まとめる)$|作った(後|あと).*重複|必須の欄は?.*(空|後で)"),
+        NoPermission(r"必須の欄|1つのIssue|元のIssue|分け|複数の件|重複|作る|ひな形"),
     ),
     "AC-19": (
         Need("方針の言語", REPLY, (r"^言語は、方針の`issue\.language`に従う$",)),
@@ -331,25 +393,31 @@ RULES: dict[str, tuple[Rule, ...]] = {
     ),
     "AC-21": (
         Need("種類は1つ", LABELS, (r"^種類のラベルは、1つだけ付ける$",)),
-        Need("needsTriage を付ける", TRIAGE, (r"^`needsTriage`のラベルを付ける案を示す$",)),
+        Need("needsTriage を付ける", TRIAGE, (r"^`needsTriage`のラベルを付ける案と、",)),
+        NeedNext("確認を終えてから外す", CONFIRM, r"、確認を終えたとする$", r"^確認を終えたら`needsTriage`を、"),
+        Need("文書のラベル", CONFIRM,
+             (r"^文書の誤りは不具合、", "文書の追加と改善は要望の欄を使い、", r"種類のラベルはどちらも`documentation`とする$")),
         Need("needsTriage を外す", CONFIRM, (r"^確認を終えたら`needsTriage`を、.*を外す案を示す$",)),
         NeedOrder("needsInfo を付ける", CONFIRM, r"情報の依頼の案を作る$", r"^`needsInfo`のラベルを付ける案も示す$", adjacent=True),
         Need("needsInfo を外す", CONFIRM, (r"、求めた情報が届いたら`needsInfo`を外す案を示す$",)),
         Need("accepted は採用の後", WORK, (r"^`accepted`のラベルは、人が採用を決めた後だけ付ける$",)),
         Need("閉じる理由のラベル", LABELS, (r"^`duplicate`と`wontfix`は、閉じる理由としてだけ付ける$",)),
         Never("反対の扱い",
-              r"種類の(ラベル)?.*(2つ|複数|いくつか|すべて).*付ける$|`accepted`.*(受付|確認|案|前に).*付ける$|`(duplicate|wontfix)`.*(候補|受付|疑い).*付ける$"),
+              r"種類の(ラベル)?.*(2つ|複数|いくつか|すべて).*付ける$|`accepted`.*(受付|確認|案|前に).*付ける$|`(duplicate|wontfix)`.*(候補|受付|疑い).*付ける$|"
+              r"文書.*`(bug|enhancement)`"),
         NoPermission(r"ラベル|`needsTriage`|`needsInfo`|`accepted`|`duplicate`|`wontfix`"),
     ),
     "AC-22": (
         Need("対応する名前", LABELS, (r"^名前は、方針の`issue\.labels`で対応するものを使う$",)),
         Need("ないラベル", LABELS, (r"^対応がないか、リポジトリにないラベルは、付けも作りもせず、要ることを利用者に示す$",)),
+        NeedCode("ラベルの調べ方", WRITE, r"gh label list --repo <owner>/<repo> --limit \d+"),
         Never("反対の扱い", r"(対応がな|ないラベル|リポジトリにな).*(作る|作成する|付ける|作って)|ラベルを(新しく)?作(る|成する)$|名前を推測"),
         NoPermission(r"ラベル|`issue\.labels`|名前"),
     ),
     "AC-23": (
         Need("確かめた場合だけ", CLOSE, (CLOSE_LEAD,)),
-        NeedItem("PR が統合された", CLOSE, CLOSE_LEAD, (r"^対応するPRが、既定のブランチに統合された$",)),
+        NeedItem("PR が統合された", CLOSE, CLOSE_LEAD, (r"^対応するPRが、既定のブランチに統合された。",)),
+        NeedItem("すべてへの対応", CLOSE, CLOSE_LEAD, (r"。このIssueの件のすべてに対応したことを、", r"PRの内容で確かめる$")),
         NeedItem("PR の要らない対応", CLOSE, CLOSE_LEAD, (r"^PRの要らない対応が済んだことを確かめ、人が閉じると決めた$",)),
         NeedItem("質問の解決", CLOSE, CLOSE_LEAD, (r"^質問に回答し、報告者が解決を確かめた$",)),
         NeedItem("重複の元", CLOSE, CLOSE_LEAD, (r"^重複の元のIssueを示した$",)),
@@ -359,7 +427,8 @@ RULES: dict[str, tuple[Rule, ...]] = {
         OnlyItems("知らない条件", CLOSE, CLOSE_LEAD,
                   (r"^対応するPRが、", r"^PRの要らない対応が", r"^質問に回答し、", r"^重複の元の", r"^人が見送りを", r"^返信を待つ日数を")),
         Never("反対の扱い",
-              r"(古い|活動のない|動きのない|答えた|回答した|作った|送った).*閉じる$|(質問|要望|不具合|Issue)は、?.*(すぐに|後で|まとめて)閉じる$"),
+              r"(古い|活動のない|動きのない|答えた|回答した|作った|送った).*閉じる$|(質問|要望|不具合|Issue)は、?.*(すぐに|後で|まとめて)閉じる$|"
+              r"(一部|一部だけ|いくつか)(に|へ)?の?対応.*閉じる$"),
         NoPermission(r"閉じ|クローズ"),
     ),
     "AC-24": (
@@ -372,9 +441,10 @@ RULES: dict[str, tuple[Rule, ...]] = {
         NeedItem("本文の編集", CLOSE, DAYS_LEAD, (r"^その後に、.*本文の編集がなく、",)),
         NeedItem("ほかの人からの情報", CLOSE, DAYS_LEAD, (r"、求めた情報がほかの人からも届いていない$",)),
         Need("編集の時刻の調べ方", CLOSE, (r"^本文の編集の時刻は、次の読み取りの`lastEditedAt`で確かめる$",)),
-        Need("更新の時刻を使わない", CLOSE, (r"^`updated_at`は、ほかの変更でも変わるので使わない$",)),
-        Never("反対の扱い", r"(\d+(日|週間|か月)|しばらく|長く).*閉じる$|日数.*(Issueの作成|最初の|ラベル|返信の).*から"),
-        NoPermission(r"日数|日|返信がない|閉じ|`issue\.needsInfoDays`"),
+        Need("更新の時刻を使わない", CLOSE, (r"^Issueの`updated_at`は、ほかの変更でも変わるので使わない$",)),
+        Need("コメントの編集", CLOSE, (r"^報告者のコメントの編集（コメントの`updated_at`が、最後の依頼か回答より後）も、返信と同じに扱う$",)),
+        Never("反対の扱い", r"(\d+(日|週間|か月)|しばらく|長く).*閉じる$|日数.*(Issueの作成|最初の|ラベル|返信の).*から|編集(が|は).*(あって|されて)(も|いても).*閉じる$"),
+        NoPermission(r"日数|日|返信がない|閉じ|編集|`issue\.needsInfoDays`"),
     ),
     "AC-25": (
         Need("再開の方法", CLOSE, (r"^日数を理由に閉じるときは、閉じる前の返信に、", "報告者ができる再開の方法（",
@@ -394,10 +464,12 @@ RULES: dict[str, tuple[Rule, ...]] = {
     "AC-27": (
         Need("統合を確かめる", DONE, (r"^PRが既定のブランチに統合されたことか、",)),
         Need("PR の要らない対応を確かめる", DONE, (r"、PRの要らない対応が済んだことを確かめる$",)),
+        Need("対応の確かめ方", DONE, (r"^PRがこのIssueに対応したことは、", "Issueのコメントの記述だけで決めず、", r"PRの内容で確かめる$")),
         NeedOrder("確かめてから返信", DONE, r"^PRが既定のブランチに統合された.*確かめる$", r"^確かめてから、完了の返信の案を作る$"),
         Never("反対の扱い",
-              r"(PRを(作った|開いた|送った)|承認された|CIが通った).*(完了|直りました|返信).*(する|送る|作る|書く)$|完了の返信は.*(統合の前|先に)"),
-        NoPermission(r"完了|統合|PRを"),
+              r"(PRを(作った|開いた|送った)|承認された|CIが通った).*(完了|直りました|返信).*(する|送る|作る|書く)$|完了の返信は.*(統合の前|先に)|"
+              r"(コメント|報告者|題|本文).*(直った|直って|対応した|対応済み).*(確かめた|決める|扱う|みなす|数える|とする)$"),
+        NoPermission(r"完了|統合|PRを|対応した|直った"),
     ),
     "AC-28": (
         Need("仕様の承認ではない", WORK, (r"^`accepted`は、仕様の承認と対応の時期を意味しない$",)),

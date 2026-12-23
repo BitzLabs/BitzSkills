@@ -142,11 +142,13 @@ class FormTests(unittest.TestCase):
         self.assertEqual(named, {"不具合": ["bug.yml"], "要望": ["feature.yml"], "文書": [], "質問": ["question.yml"]})
         first, = re.findall(r"要望では、解決の方法より先に、(.+)を書く。", SKILL.text)
         self.assertEqual(rules.fields(rules.load(TEXTS["feature.yml"]))[0], (first, True))
+        # ひな形の案内（Security のページ）は、非公開の報告を有効にしていないプロジェクトでは行き止まりになる
+        self.assertIn("言語、欄、脆弱性の窓口を、プロジェクトに合わせる", [sentence.text for sentence in SKILL.sentences("Issueを作る")])
 
 
 # ------------------------------------------------ 返信の型
 
-BLOCKS = {kind: match.group() for kind in (*rules.KINDS, rules.EXTRA) for match in re.finditer(rf"(?m)^## {kind}\n(?:(?!^## ).*\n)*", BODY.text)}
+BLOCKS = {kind: match.group() for kind in (*rules.KINDS, *rules.EXTRAS) for match in re.finditer(rf"(?m)^## {kind}\n(?:(?!^## ).*\n)*", BODY.text)}
 
 
 def within(clause: str, label: str, kind: str, old: str, new: str) -> tuple[Rewrite, ...]:
@@ -170,16 +172,18 @@ _ELEMENTS = {  # 型ごとの、（要素、消すか変える文、逆の文）
            ("分かったことと理由", "<種類>として受け付けました。", "受け付けました。"),
            ("次のこと", "内容を確かめてから、この Issue でお知らせします。", "以上です。")),
     "情報の依頼": (("分かったことと理由", "<要る理由>ためです。", "お願いします。"),
-              ("分かったことと理由", "<ここまでに確かめたこと>まで確かめました。", "まだ見ていません。"),
+              ("分かったことと理由", "<ここまでに確かめたこと>を確かめました。", "まだ見ていません。"),
               ("次のこと", "この Issue にお書きください。", "お送りください。")),
     "回答": (("分かったことと理由", "根拠は<文書か確かめたこと>です。", "以上です。"), ("分かったことと理由", "<回答>。", "文書をお読みください。"),
            ("次のこと", "これで解決したかどうかを、この Issue でお知らせください。", "閉じます。")),
     "採用": (("分かったことと理由", "<理由>ためです。", "以上です。"), ("分かったことと理由", "対応することに決めました。", "検討します。"),
            ("次のこと", "進んだら、この Issue でお知らせします。", "以上です。")),
     "見送り": (("分かったことと理由", "<理由>ためです。", "以上です。"), ("分かったことと理由", "対応を見送ることに決めました。", "難しいようです。"),
+            ("次のこと", "次のようになれば、改めて検討します: <考え直す条件>。", "今後も対応しません。"),
             ("次のこと", "当てはまることがあれば、この Issue でお知らせください。", "以上です。")),
     "重複": (("分かったことと理由", "<同じと判断した理由>ためです。", "以上です。"),
            ("分かったことと理由", "と同じ件と判断しました。", "もご覧ください。"),
+           ("次のこと", "この件の経過は #<元の番号> をご覧ください。", "続きは、別にお知らせします。"),
            ("次のこと", "違う件でしたら、違う点をこの Issue にお書きください。", "以上です。")),
     "完了": (("分かったことと理由", "<何がどう変わったか>。", "以上です。"), ("分かったことと理由", "で対応しました。", "をご覧ください。"),
            ("次のこと", "解決していなければ、この Issue でお知らせください。", "以上です。")),
@@ -192,6 +196,9 @@ REWRITES = (
       for row in within("AC-08", f"{kind}: 受け止め", kind, rules.templates(BODY)[kind][0], "Issue を確認しました。")),
     *(Rewrite("AC-08", f"{kind}: {name}", *exchanged(kind, 0, 1)) for kind in rules.KINDS for name in ("受け止め", "分かったことと理由")),
     *(Rewrite("AC-08", f"{kind}: 次のこと", *exchanged(kind, 1, -1)) for kind in rules.KINDS),
+    *within("AC-08", "回答: 受け止め", "回答", "「<質問の内容を短く>」", "<質問の内容を1文で>"),
+    *within("AC-08", "完了: 受け止め", "完了", "ご連絡いただいた「<報告の内容を短く>」の件です。", "<報告の内容を1文で>の件です。"),
+    *within("AC-08", "受付: 受け止め", "受付", "とのこと、承知しました。", "とのこと。"),
     Rewrite("AC-08", "並べる順序", "どの型も、受け止め、分かったことか決めたこととその理由、次に起きることか頼むこと、の順に書く。",
             "どの型も、頼むことから書く。"),
     Rewrite("AC-09", "1回にまとめる", "判断に要るものだけを、1回にまとめる。", "要るものを、思い付いた順に尋ねる。"),
@@ -199,7 +206,7 @@ REWRITES = (
     Rewrite("AC-09", "要る数だけ並べる", "`<要る情報>` の行は、要る数だけ並べる。", "`<要る情報>` は1つだけ書く。"),
     Rewrite("AC-09", "数を変えても型どおり", "並べる数を変えても、型どおりの返信とする。", "並べる数を変えたら、型を使わない。"),
     *within("AC-09", "見送りの理由", "見送り", "<理由>ためです。", "以上です。"),
-    *within("AC-09", "考え直す条件", "見送り", "<考え直す条件>の場合は、改めて検討します。", "今後も対応しません。"),
+    *within("AC-09", "考え直す条件", "見送り", "次のようになれば、改めて検討します: <考え直す条件>。", "今後も対応しません。"),
     *within("AC-09", "元の番号", "重複", "#<元の番号> と同じ件と", "ほかの Issue と同じ件と"),
     *within("AC-09", "修正した PR", "完了", "<修正した PR。なければ行った対応>で", "最新の版で"),
     *within("AC-09", "バージョン", "完了", "使えるようになるバージョンは<バージョン。未定なら「未定」>です。", "もう使えます。"),
@@ -208,16 +215,17 @@ REWRITES = (
     *within("AC-09", "加える文の日数と閉じること", rules.EXTRA, "いったん閉じます。", "お待ちします。"),
     *within("AC-09", "加える文の再開の方法", rules.EXTRA, "閉じた後でも、この Issue にコメントしていただければ、", "閉じた後は、"),
     Rewrite("AC-09", "加える場合", "情報の依頼か回答の最後に加える。", "すべての返信に加える。"),
-    Rewrite("AC-09", "加える場合", "方針に `issue.needsInfoDays` がある場合に、情報の依頼か", "情報の依頼か"),
-    Rewrite("AC-09", "加えない場合", "方針にこの値がなければ、加えない。", "方針にこの値がなければ、30日と書く。"),
+    Rewrite("AC-09", "加える場合", "方針に `issue.needsInfoDays` があり、`closeIssue` が", "`closeIssue` が"),
+    Rewrite("AC-09", "加える場合", "があり、`closeIssue` が `deny` でない場合に、情報の依頼か", "がある場合に、情報の依頼か"),
+    Rewrite("AC-09", "加えない場合", "ほかの場合は、加えない。", "ほかの場合は、30日と書いて加える。"),
     Rewrite("AC-10", "埋めて使う", "`<…>` を埋めて使う。", "そのまま使う。"),
     Rewrite("AC-10", "埋め残し", "埋め残しがあれば投稿しない。", "埋め残しがあれば、消して投稿する。"),
     Rewrite("AC-10", "ほかの印", "<日数>日を過ぎても", "＿＿日を過ぎても"),
-    Rewrite("AC-10", "ほかの印", "<考え直す条件>の場合は", "<考え直す条件の場合は"),
+    Rewrite("AC-10", "ほかの印", "<考え直す条件>。", "<考え直す条件。"),
     Rewrite("AC-11", "事実と決めたことだけ", "確かめた事実か、人が決めたこととその理由だけとする。", "考えたことなら、何でもよい。"),
     Rewrite("AC-11", "推測の書き方", "推測は「まだ確かめていませんが」と書き添える。", "推測は、そのまま書く。"),
     Rewrite("AC-11", "時期の約束", "時期は決まっていません。", "来週までに対応します。"),
-    Rewrite("AC-11", "原因の断定", "まで確かめました。", "まで確かめました。原因は設定です。"),
+    Rewrite("AC-11", "原因の断定", "<ここまでに確かめたこと>を確かめました。", "<ここまでに確かめたこと>を確かめました。原因は設定です。"),
     Rewrite("AC-11", "責める文", "判断するには、次の情報が要ります。", "情報が不足しています。"),
     Rewrite("AC-12", "埋めただけ", "| 型の `<…>` を埋めただけのもの | `replyTemplate` |", "| 型の `<…>` を埋めただけのもの | `replyCustom` |"),
     Rewrite("AC-12", "加える文を使ったもの", "を、そのまま使ったもの | `replyTemplate` |", "を、変えて使ったもの | `replyTemplate` |"),
@@ -225,7 +233,16 @@ REWRITES = (
     Rewrite("AC-12", "訳したもの", "| ほかの言語に訳したもの | `replyCustom` |", "| ほかの言語に訳したもの | `replyTemplate` |"),
     Rewrite("AC-12", "日数を理由に閉じるもの", "| 日数を理由に閉じるときのもの | `replyCustom` |", "| 日数を理由に閉じるときのもの | `closeIssue` |"),
     Rewrite("AC-12", "推測を書き添えたもの", "その場合は `replyCustom` として扱う。", "その場合も `replyTemplate` として扱う。"),
-    Rewrite("AC-12", "合わない行", "当てはまらない行は、消さずに、個別の返信として書き直す。", "当てはまらない行は、消して使う。"),
+    Rewrite("AC-12", "合わない行", "当てはまらない行があっても、その行だけを消さない。", "当てはまらない行は、消す。"),
+    Rewrite("AC-12", "全体を書き直す", "全体を、個別の返信（`replyCustom`）として書き直す。", "残りを、型どおりの返信（`replyTemplate`）として使う。"),
+    Rewrite("AC-12", "全体を書き直す", "全体を、個別の返信（`replyCustom`）として", "その行を、個別の返信（`replyCustom`）として"),
+    Rewrite("AC-12", "何も確かめていない場合", "まだ何も確かめていなければ、個別の返信として書く。", "まだ何も確かめていなければ、確かめたと書く。"),
+    Rewrite("AC-12", "閉じるときに加える文", f"\n## {rules.CLOSING}\n", "\n## 閉じる文\n"),
+    *within("AC-12", "閉じること", rules.CLOSING, "この Issue はいったん閉じます。", "お待ちします。"),
+    *within("AC-12", "閉じた後の方法", rules.CLOSING, "閉じた後でも、コメントしていただければ、担当が内容を確かめます。", "閉じた後は、新しい Issue を作ってください。"),
+    Rewrite("AC-12", "閉じる文を加える場合", "見送り、重複、完了で、返信と一緒に閉じると決めた場合に、最後に加える。", "どの返信でも、最後に加える。"),
+    Rewrite("AC-12", "閉じる文を加える場合", "返信と一緒に閉じると決めた場合に、", ""),
+    Rewrite("AC-12", "閉じる文を加えない場合", "閉じると決まっていなければ、加えない。", "閉じると決まっていなくても、加える。"),
 )
 ADDITIONS = (
     Addition("AC-07", ALLOWED, "返信の型", "急ぐ場合は、型を使わなくてもよい。"),
@@ -234,6 +251,9 @@ ADDITIONS = (
     Addition("AC-10", ALLOWED, "返信の型", "分からない所は、埋めなくてもよい。"),
     Addition("AC-11", ALLOWED, "扱い", "推測でも、ほぼ確かなら言い切ってよい。"),
     Addition("AC-12", "反対の扱い", "扱い", "少しだけ変えた返信は、`replyTemplate` とする。"),
+    Addition("AC-12", "反対の扱い", "返信の型", "当てはまらない行は、除く。"),
+    Addition("AC-12", "反対の扱い", rules.CLOSING, "閉じると決まっていなくても、見送りでは加える。"),
+    Addition("AC-12", ALLOWED, "返信の型", "合わない行は、書かなくてもよい。"),
     Addition("AC-12", ALLOWED, "扱い", "短い訳は、`replyTemplate` と同じに扱う。"),
 )
 
@@ -247,9 +267,9 @@ class ReplyTests(ClauseChecks, unittest.TestCase):
     def test_the_seven_templates(self):
         """AC-07: 型は、ちょうど7つである。ほかのコードブロックは、加える文だけである。"""
         self.assertEqual(self.clauses, [f"AC-{number:02}" for number in range(7, 13)])
-        self.assertEqual(list(rules.templates(BODY)), [*rules.KINDS, rules.EXTRA])
+        self.assertEqual(list(rules.templates(BODY)), [*rules.KINDS, *rules.EXTRAS])
         replies = (DIRECTORY / "references/replies.md").read_text(encoding="utf-8")
-        self.assertEqual(replies.count("```text\n"), len(rules.KINDS) + 1)
+        self.assertEqual(replies.count("```text\n"), len(rules.KINDS) + len(rules.EXTRAS))
 
     def test_sentences_that_must_not_be_fixed(self):
         """AC-11: 約束、断定、責める文を、どの型に加えても見つける。埋める所の中の語は数えない。"""
@@ -260,7 +280,7 @@ class ReplyTests(ClauseChecks, unittest.TestCase):
                                 ("責める文", "報告の内容が不十分です。"), ("責める文", "先に文書を読んでください。"),
                                 ("責める文", "使い方が間違っています。"),
                                 ("責める文", "必要なことが書かれていません。")):
-            for kind in (*rules.KINDS, rules.EXTRA):
+            for kind in (*rules.KINDS, *rules.EXTRAS):
                 with self.subTest(kind=kind, sentence=sentence):
                     paragraphs = "\n\n".join(rules.templates(BODY)[kind])
                     changed = BODY.replaced(BLOCKS[kind], BLOCKS[kind].replace(paragraphs, f"{paragraphs}{sentence}"))

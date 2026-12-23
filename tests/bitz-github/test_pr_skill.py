@@ -62,6 +62,7 @@ REWRITES = (
     Rewrite("AC-01", "値が deny", "`deny` は行わない。", "`deny` は、人の承認を得て行う。"),
     Rewrite("AC-01", "表の PR", "| PR の作成と、題と本文の変更 | `createPullRequest` |", "| PR の作成 | `createPullRequest` |"),
     Rewrite("AC-01", "表の型の返信", "| PR と Issue への、決まった型の返信 | `replyTemplate` |", "| PR と Issue への、決まった型の返信 | `push` |"),
+    Rewrite("AC-01", "Issue への返信", "Issue への返信は、`github-issue` の手順で行う。", "Issue への返信も、このスキルの手順で行う。"),
     Rewrite("AC-01", "表のほかの返信", "| PR と Issue への、ほかの返信とコメント | `replyCustom` |", "| PR への、ほかの返信 | `replyCustom` |"),
     Rewrite("AC-01", "表にない GitHub への書き込み", "表にない GitHub への書き込みも、方針に自動化の値があれば従う（", "表にない GitHub への書き込みは、方針の値によらない（"),
     Rewrite("AC-01", "値のない書き込み", "値がなければ、`ask` と同じに扱う。", "値がなければ、`auto` と同じに扱う。"),
@@ -388,9 +389,9 @@ RESULT_KEYS = {  # 本文が使う結果のキーと、それを返すコマン�
 POLICY_KEYS = {"branch.prefixes", "verify.commands", "worktree.use"}
 OPERATIONS = ("push", "createPullRequest", "updateBranch", "rerunChecks", "merge", "replyTemplate", "replyCustom", "closeIssue", "label")
 VALUES = {"ready", "safe", "worktree", "current", "null", "auto", "ask", "deny", "never", "POLICY-NOT-FOUND"}
-OTHERS = {"github-setup", "<github-setup>", "../github-setup", "git", "gh", "<種類>/<短い内容>", "task-<番号>-", "issue-<番号>-", "archive/",
-          "Closes #<番号>", "Refs #<番号>", "+", "-D", "--force", "--force-with-lease", "--match-head-commit", "--merge", "--rebase", "--squash", "--admin",
-          "--auto", "--format json", "--repo", "--no-verify"}
+OTHERS = {"github-issue", "github-setup", "<github-setup>", "../github-setup", "git", "gh", "<種類>/<短い内容>", "task-<番号>-", "issue-<番号>-", "archive/",
+          "Closes #<番号>", "Refs #<番号>", "+", "-D", "--force", "--force-with-lease", "--match-head-commit", "--merge", "--rebase", "--squash",
+          "--admin", "--auto", "--format json", "--repo", "--no-verify"}
 
 
 class DocumentTests(unittest.TestCase):

@@ -21,7 +21,7 @@ PERMISSION_LABEL = "知らない許す文"
 PERMIT = re.compile("|".join((
     # 許す、省く、弱める
     r"ても?(よい|良い|いい|かまわない|構わない|差し支えない|問題ない)|でも(よい|良い|いい)|(構い|かまい|差し支えあり|問題あり)ません|(よい|いい)です",
-    r"(必要|要)[はが](ない|無い)|要らない|不要|省(いて|ける|略)|省く$|任意|[なの無]くても|(できる|許す|認める|可能である|みなす)$",
+    r"(必要|要)[はが](ない|無い)|要らない|不要|省(いて|ける|略|き、)|省く$|任意|[なの無]くても|(できる|許す|認める|可能である|みなす)$",
     r"(確認|承認|読ま|調べ|待た|得|取ら|示さ|確かめ|聞か)(ずに?、?|なしに|なしで).*(?<!ない)$",
     r"(無視する|飛ばす|十分である|足りる)$|(読ま|見|調べ|示さ|止まら|渡さ)ない$",
     r"原則|なるべく|できれば|できるだけ|可能な限り|望ましい|推奨",
@@ -139,6 +139,20 @@ class NeedOrder(NamedTuple):
         if first and second and (first[0] + 1 in second if self.adjacent else first[0] < second[0]):
             return []
         return [Finding(self.label, f"「{self.section}」の文が、ないか、順序が違う")]
+
+
+class NeedNext(NamedTuple):
+    """`section` の地の文で、`first` に合う文のすぐ後に、`second` に合う文がある。段落と箇条書きの、どちらの文も数える。"""
+
+    label: str
+    section: str
+    first: str
+    second: str
+
+    def findings(self, body: SkillText, book: RuleBook) -> list[Finding]:
+        texts = [sentence.text for sentence in body.sentences(self.section) if sentence.kind != HEADING]
+        found = any(re.search(self.first, text) and re.search(self.second, follower) for text, follower in zip(texts, texts[1:]))
+        return [] if found else [Finding(self.label, f"「{self.section}」の続く2つの文が、ないか、離れている")]
 
 
 class NeedCode(NamedTuple):

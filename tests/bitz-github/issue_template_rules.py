@@ -14,7 +14,7 @@ from ruamel.yaml import YAML
 from ruamel.yaml.error import YAMLError
 
 import issue_skill_rules
-from skill_rules import Finding, Need, Never, NoPermission, Rule, RuleBook
+from skill_rules import Finding, Need, NeedNext, Never, NoPermission, Rule, RuleBook
 from skill_text import SkillText, normalize
 
 # ------------------------------------------------ フォームの構文
@@ -171,14 +171,16 @@ def content_problems(file: str, form: dict) -> list[str]:
 
 KINDS = ("受付", "情報の依頼", "回答", "採用", "見送り", "重複", "完了")
 EXTRA = "加える文: 返信を待つ日数"
-EXTRA_SECTION = normalize(EXTRA)
+CLOSING = "加える文: 閉じること"
+EXTRAS = (EXTRA, CLOSING)
+EXTRA_SECTION, CLOSING_SECTION = normalize(EXTRA), normalize(CLOSING)
 NOTES, USE = "返信の型", "扱い"
 _TEMPLATE = re.compile(r"(?m)^## (.+)\n\n(?:(?!#|```).*\n)*?```text\n((?:(?!```).*\n)*)```$")
 
 
 def templates(body: SkillText) -> dict[str, list[str]]:
     """返信の型の名前と、空行で分けた段落。型は、`##` の見出しの節のコードブロックとする。"""
-    return {name: text.strip("\n").split("\n\n") for name, text in _TEMPLATE.findall(body.text) if name in (*KINDS, EXTRA)}
+    return {name: text.strip("\n").split("\n\n") for name, text in _TEMPLATE.findall(body.text) if name in (*KINDS, *EXTRAS)}
 
 
 def fixed(text: str) -> str:
@@ -228,21 +230,25 @@ class NeverUnmarked(Never):
                 for match in re.finditer(rf"[<>]|{self.pattern}", fixed("\n\n".join(paragraphs)))]
 
 
-_THANKS = r"^(ご報告|ご質問|ご連絡)ありがとうございます。<[^<>]+を1文で>|^お待たせしました。<[^<>]+を1文で>"
+_THANKS = r"^ご連絡ありがとうございます。<報告の内容を1文で>とのこと、承知しました。$"
+_OPENINGS = {  # 受け止めの文が、ほかの型と違う型。「」の中には、1文ではなく短い語句を埋める
+    "回答": r"^ご質問ありがとうございます。「<質問の内容を短く>」についてお答えします。$",
+    "完了": r"^お待たせしました。ご連絡いただいた「<報告の内容を短く>」の件です。$",
+}
 _PARTS = {  # 型ごとの、段落の数と、分かったことか決めたこととその理由、次に起きることか頼むこと
     "受付": (3, (r"<種類>として受け付けました。", r"<そう考えた理由>ためです。"), (r"この Issue でお知らせします。$",)),
-    "情報の依頼": (4, (r"<ここまでに確かめたこと>まで確かめました。", r"<要る理由>ためです。"), (r"この Issue にお書きください。",)),
+    "情報の依頼": (4, (r"<ここまでに確かめたこと>を確かめました。", r"<要る理由>ためです。"), (r"この Issue にお書きください。",)),
     "回答": (3, (r"<回答>。", r"根拠は<文書か確かめたこと>です。"), (r"解決したかどうかを、この Issue でお知らせください。$",)),
     "採用": (3, (r"対応することに決めました。", r"<理由>ためです。"), (r"進んだら、この Issue でお知らせします。$",)),
-    "見送り": (3, (r"対応を見送ることに決めました。", r"<理由>ためです。"), (r"改めて検討します。", r"この Issue でお知らせください。$")),
-    "重複": (3, (r"と同じ件と判断しました。", r"<同じと判断した理由>ためです。"), (r"違う件でしたら、違う点をこの Issue にお書きください。$",)),
+    "見送り": (3, (r"対応を見送ることに決めました。", r"<理由>ためです。"), (r"^次のようになれば、改めて検討します: <考え直す条件>。", r"この Issue でお知らせください。$")),
+    "重複": (3, (r"と同じ件と判断しました。", r"<同じと判断した理由>ためです。"), (r"^この件の経過は #<元の番号> をご覧ください。", r"違う件でしたら、違う点をこの Issue にお書きください。$",)),
     "完了": (3, (r"で対応しました。", r"<何がどう変わったか>。"), (r"解決していなければ、この Issue でお知らせください。$",)),
 }
 
 
 def _part_rules() -> Iterable[Rule]:
     for kind, (count, middle, last) in _PARTS.items():
-        yield Part(f"{kind}: 受け止め", kind, 0, count, (_THANKS,))
+        yield Part(f"{kind}: 受け止め", kind, 0, count, (_OPENINGS.get(kind, _THANKS),))
         yield Part(f"{kind}: 分かったことと理由", kind, 1, count, middle)
         yield Part(f"{kind}: 次のこと", kind, count - 1, count, last)
 
@@ -258,15 +264,15 @@ REPLY_RULES: dict[str, tuple[Rule, ...]] = {
         Need("要る数だけ並べる", "情報の依頼", (r"^`<要る情報>`の行は、要る数だけ並べる$",)),
         Need("数を変えても型どおり", "情報の依頼", (r"^並べる数を変えても、型どおりの返信とする$",)),
         Part("見送りの理由", "見送り", 1, 3, (r"<理由>ためです。",)),
-        Part("考え直す条件", "見送り", 2, 3, (r"^<考え直す条件>の場合は、改めて検討します。",)),
+        Part("考え直す条件", "見送り", 2, 3, (r"^次のようになれば、改めて検討します: <考え直す条件>。",)),
         Part("元の番号", "重複", 1, 3, (r"^#<元の番号> と同じ件と",)),
         Part("修正した PR", "完了", 1, 3, (r"^<修正した PR。なければ行った対応>で対応しました。",)),
         Part("バージョン", "完了", 2, 3, (r"^使えるようになるバージョンは<バージョン。未定なら「未定」>です。",)),
         Kind("加える文", EXTRA),
         Part("加える文の日数と閉じること", EXTRA, 0, 1, (r"^<日数>日を過ぎてもお返事がない場合は、いったん閉じます。",)),
         Part("加える文の再開の方法", EXTRA, 0, 1, (r"閉じた後でも、この Issue にコメントしていただければ、担当が内容を確かめます。",)),
-        Need("加える場合", EXTRA_SECTION, (r"^方針に`issue\.needsInfoDays`がある場合に、情報の依頼か回答の最後に加える$",)),
-        Need("加えない場合", EXTRA_SECTION, (r"^方針にこの値がなければ、加えない$",)),
+        Need("加える場合", EXTRA_SECTION, (r"^方針に`issue\.needsInfoDays`があり、", r"、`closeIssue`が`deny`でない場合に、", r"情報の依頼か回答の最後に加える$")),
+        Need("加えない場合", EXTRA_SECTION, (r"^ほかの場合は、加えない$",)),
         NoPermission(r"まとめ|加え|日数|条件|番号|バージョン"),
     ),
     "AC-10": (
@@ -294,12 +300,19 @@ REPLY_RULES: dict[str, tuple[Rule, ...]] = {
         Need("訳したもの", USE, (r"^ほかの言語に訳したもの \| `replyCustom`$",)),
         Need("日数を理由に閉じるもの", USE, (r"^日数を理由に閉じるときのもの \| `replyCustom`$",)),
         Need("推測を書き添えたもの", USE, (r"^その場合は`replyCustom`として扱う$",)),
-        Need("合わない行", NOTES, (r"^当てはまらない行は、消さずに、個別の返信として書き直す$",)),
-        Never("反対の扱い", r"(変えた|加えた|訳した|短く|日数).*`replyTemplate`"),
-        NoPermission(r"`reply(Template|Custom)`|訳|変え|個別"),
+        NeedNext("合わない行", NOTES, r"^埋め残しがあれば投稿しない$", r"^当てはまらない行があっても、その行だけを消さない$"),
+        NeedNext("全体を書き直す", NOTES, r"^当てはまらない行があっても、", r"^全体を、個別の返信（`replyCustom`）として書き直す$"),
+        Need("何も確かめていない場合", "情報の依頼", (r"^まだ何も確かめていなければ、個別の返信として書く$",)),
+        Kind("閉じるときに加える文", CLOSING),
+        Part("閉じること", CLOSING, 0, 1, (r"^この Issue はいったん閉じます。",)),
+        Part("閉じた後の方法", CLOSING, 0, 1, (r"閉じた後でも、コメントしていただければ、担当が内容を確かめます。$",)),
+        Need("閉じる文を加える場合", CLOSING_SECTION, (r"^見送り、重複、完了で、", r"返信と一緒に閉じると決めた場合に、", r"最後に加える$")),
+        Need("閉じる文を加えない場合", CLOSING_SECTION, (r"^閉じると決まっていなければ、加えない$",)),
+        Never("反対の扱い", r"(変えた|加えた|訳した|短く|日数|行を消した).*`replyTemplate`|(当てはまらない|合わない)行(だけ)?(は|を).*(消す|除く|削る)$|"
+                       r"(閉じるか|閉じると).*(決まって|分から).*(ても|うちに).*加える$"),
+        NoPermission(r"`reply(Template|Custom)`|訳|変え|個別|閉じ|行"),
     ),
 }
 
 REPLY_BOOK = RuleBook(REPLY_RULES, issue_skill_rules.KNOWN, issue_skill_rules.command_problems, issue_skill_rules.NEVER,
                       issue_skill_rules.NEVER_LEAD, issue_skill_rules.BOOK.prohibited)
-
