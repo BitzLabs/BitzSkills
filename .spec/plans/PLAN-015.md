@@ -22,6 +22,17 @@ phases:
       - lint: clean
       - manual: 利用者が ADR-111 を承認して accepted とした
       - manual: 独立の検分で ADR-111・REQ-020〜023・PLAN-015・TASK-050〜053 に重大な指摘が残っていないことを確かめた
+    passed:
+      commit: "0a77ef2625b67f20ebe5d4e1017ef80938796f16"
+      at: "2026-12-23"
+      by: "hide"
+      manual:
+        - condition: "利用者が ADR-111 を承認して accepted とした"
+          result: "2026-12-23 に利用者が ADR-111 を承認し、accepted とした"
+        - condition: "独立の検分で ADR-111・REQ-020〜023・PLAN-015・TASK-050〜053 に重大な指摘が残っていないことを確かめた"
+          result: "検分を3回行い、高の指摘は0件。最後の中1件・低1件は、検分の担当が再検分は不要とした案のとおりに直した"
+      notes:
+        - "検査の変更（.spec/extensions/bitz-doc.yaml）: 生成する仕様書の章に REQ-020〜023 を加え、章の説明文を合わせただけで、検査は弱めていない"
   - id: P2
     title: "3つの確認"
     exit:
