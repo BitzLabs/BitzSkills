@@ -140,7 +140,7 @@ evals/skills/        # スキルの評価の実行器、ケース、契約、結
   基準版は、PR ではマージコミットの1番目の親、`main`への push では push の前のコミット、定期と手動ではチェックアウトしたコミットとする。
   依存の向きの違反、循環、異常（終了コード2）、データを採る試験の失敗は、必須のチェック「Coreの単体試験」を落とす。
   複雑度と引数の数の警告と、分岐カバレッジの割合では落とさない。結果は CI のログで見る
-- CI のジョブ`bitz-github`は、`plugins/bitz-github`の unit と integration の試験、ArchCheck、BranchCoverageCheck を専用の設定で実行する。必須のチェックには加えていない（PLAN-012）
+- CI のジョブ`bitz-github`は、`plugins/bitz-github`の unit と integration の試験、ArchCheck、BranchCoverageCheck を専用の設定で実行する。GitHub の必須のチェックに含む（方針は`.github/bitz-github.toml`）
 - fixture を変更したら Gate A を再認定する（ADR-051）
 - fixture の期待値は、仕様だけを根拠に決める。Core の実装を読んで期待値を合わせない（ADR-049）
 - `fixtures/core/conformance/diagnostic-coverage.json`は、診断レジストリ（`05_診断レジストリ.md`）の構造化表との1対1の網羅と根拠文書の実在を検査する（ADR-094）。
@@ -237,6 +237,17 @@ fixture に現れない挙動を、実際の Git リポジトリで確かめる�
   `sdd-implement`は司令塔が委譲の前後の確認（`plan next`、`context`、TASK の境界の検査）にだけ使い、実装と試験は
   「サブエージェントへの委譲」の節の順序で委譲する。これは行動の原則で、機械では制限できない
 - REQ の承認、TASK を`done`にすること、段階の通過（`plan pass`）は利用者が決める。エージェントは`plan pass`の`--by`を利用者の判断なしに付けない
+
+### `github-pr`と`github-setup`
+
+`plugins/bitz-github/skills/`の2つのスキルは、上の7つと別に、このリポジトリの Git と GitHub の作業で試す（PLAN-015、ADR-110、ADR-111）。
+`.agents/skills/`には複製を置かず、正本の`SKILL.md`を読んで使う。
+
+- `github-pr`は、作業ブランチの開始、コミット、プッシュ、PR、統合、片付けに使う。PLAN で管理しない作業でも使ってよい
+- `github-setup`は、GitHub の設定と方針ファイルのチェックに使う。設定は変えない
+- 版のタグと公開、Gate の認定、手動で起動するワークフローには使わない
+- 本ファイルのガードレール、「Git操作の承認」、「コミット・PR 規約」が優先する。とくに、コミットの ID を記録する PR と、push した後に`main`を取り込んだ PR は、`merge-check`が rebase をすすめてもマージコミットで統合する
+- サブエージェントには、この2つのスキルを使わせない。プッシュ、PR、統合、片付けは司令塔が行う
 
 ### 実行体
 
