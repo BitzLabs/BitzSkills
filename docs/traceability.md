@@ -161,11 +161,11 @@
 | `REQ-018:AC-03` | [REQ-018](specs/REQ-018.md) | - | [TASK-048](archive/TASK-048.md) | - | ✅ `tests/tools/test_self_glossary_spec.py` |
 | `REQ-018:AC-04` | [REQ-018](specs/REQ-018.md) | - | [TASK-048](archive/TASK-048.md) | - | ✅ `tests/tools/test_self_glossary_spec.py` |
 | `REQ-018:AC-05` | [REQ-018](specs/REQ-018.md) | - | [TASK-048](archive/TASK-048.md) | - | ✅ `tests/tools/test_self_glossary_spec.py` |
-| `REQ-019:AC-01` | [REQ-019](specs/REQ-019.md) | - | [TASK-049](specs/TASK-049.md) | - | ✅ `tests/tools/test_self_tech_baseline_spec.py` |
-| `REQ-019:AC-02` | [REQ-019](specs/REQ-019.md) | - | [TASK-049](specs/TASK-049.md) | - | ✅ `tests/tools/test_self_tech_baseline_spec.py` |
-| `REQ-019:AC-03` | [REQ-019](specs/REQ-019.md) | - | [TASK-049](specs/TASK-049.md) | - | ✅ `tests/tools/test_self_tech_baseline_spec.py` |
-| `REQ-019:AC-04` | [REQ-019](specs/REQ-019.md) | - | [TASK-049](specs/TASK-049.md) | - | ✅ `tests/tools/test_self_tech_baseline_spec.py` |
-| `REQ-019:AC-05` | [REQ-019](specs/REQ-019.md) | - | [TASK-049](specs/TASK-049.md) | - | ✅ `tests/tools/test_self_tech_baseline_spec.py` |
+| `REQ-019:AC-01` | [REQ-019](specs/REQ-019.md) | - | [TASK-049](archive/TASK-049.md) | - | ✅ `tests/tools/test_self_tech_baseline_spec.py` |
+| `REQ-019:AC-02` | [REQ-019](specs/REQ-019.md) | - | [TASK-049](archive/TASK-049.md) | - | ✅ `tests/tools/test_self_tech_baseline_spec.py` |
+| `REQ-019:AC-03` | [REQ-019](specs/REQ-019.md) | - | [TASK-049](archive/TASK-049.md) | - | ✅ `tests/tools/test_self_tech_baseline_spec.py` |
+| `REQ-019:AC-04` | [REQ-019](specs/REQ-019.md) | - | [TASK-049](archive/TASK-049.md) | - | ✅ `tests/tools/test_self_tech_baseline_spec.py` |
+| `REQ-019:AC-05` | [REQ-019](specs/REQ-019.md) | - | [TASK-049](archive/TASK-049.md) | - | ✅ `tests/tools/test_self_tech_baseline_spec.py` |
 | `REQ-020:AC-01` | [REQ-020](specs/REQ-020.md) | - | [TASK-050](archive/TASK-050.md) | - | ✅ `tests/bitz-github/test_start_command.py` |
 | `REQ-020:AC-02` | [REQ-020](specs/REQ-020.md) | - | [TASK-050](archive/TASK-050.md) | - | ✅ `tests/bitz-github/test_start_command.py`, `tests/unit/bitz-github/test_naming.py` |
 | `REQ-020:AC-03` | [REQ-020](specs/REQ-020.md) | - | [TASK-050](archive/TASK-050.md) | - | ✅ `tests/bitz-github/test_start_command.py`, `tests/unit/bitz-github/test_naming.py`, `tests/unit/bitz-github/test_start_check.py` |

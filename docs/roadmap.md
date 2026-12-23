@@ -324,12 +324,12 @@ graph LR
 | `P1` | 要件と計画 | ✅ 通過済 | - |
 | `P2` | 用語集の正本移管と検証 | ✅ 通過済 | [TASK-048](archive/TASK-048.md) (`done`) |
 
-### [PLAN-014](specs/PLAN-014.md): リポジトリ自身の設計書・詳細設計 26 文書を 27 件のベースライン TECH へ正本移管し用語集の definedBy を昇格する（提案43 第4段・第3計画） (`active`)
+### [PLAN-014](archive/PLAN-014.md): リポジトリ自身の設計書・詳細設計 26 文書を 27 件のベースライン TECH へ正本移管し用語集の definedBy を昇格する（提案43 第4段・第3計画） (`done`)
 
 | 段階 | タイトル | 通過 | 担当 TASK |
 |---|---|---|---|
 | `P1` | 要件と計画 | ✅ 通過済 | - |
-| `P2` | 27 ベースライン TECH の正本移管・承認・definedBy 昇格と検証 | 未通過 | [TASK-049](specs/TASK-049.md) (`open`) |
+| `P2` | 27 ベースライン TECH の正本移管・承認・definedBy 昇格と検証 | ✅ 通過済 | [TASK-049](archive/TASK-049.md) (`done`) |
 
 ### [PLAN-015](specs/PLAN-015.md): Git と PR の作業のスキル github-pr と、開始・統合・片付けの前の確認を作る（提案49 S3） (`active`)
 
