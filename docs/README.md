@@ -8,13 +8,13 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 
 | 種別 | 状態 | 件数 |
 |---|---|---|
-| REQ | `approved` | 23 |
+| REQ | `approved` | 24 |
 | TECH | `approved` | 28 |
 | TASK | `done` | 51 |
-| TASK | `open` | 2 |
+| TASK | `open` | 3 |
 | MS | `active` | 1 |
 | MS | `planned` | 1 |
-| PLAN | `active` | 1 |
+| PLAN | `active` | 2 |
 | PLAN | `done` | 14 |
 
 ## 章立て目次
@@ -30,6 +30,7 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 - [Core 詳細設計: EARS-AI](book/core-ears-ai.md)（3 件）
 - [Core 詳細設計: 仕様文書モデル](book/core-spec-model.md)（5 件）
 - [Core 詳細設計: 操作仕様](book/core-operations.md)（7 件）
+- [未分類](book/unclassified.md)（1 件）
 
 ## ビュー一覧
 
@@ -67,6 +68,7 @@ graph LR
   PLAN_013["PLAN-013#58; リポジトリ自身の用語集を .spec/glossary/*.yaml と TECH-001 へ完全移行する（提案43 第4段・第2計画）"]
   PLAN_014["PLAN-014#58; リポジトリ自身の設計書・詳細設計 26 文書を 27 件のベースライン TECH へ正本移管し用語集の definedBy を昇格する（提案43 第4段・第3計画）"]
   PLAN_015["PLAN-015#58; Git と PR の作業のスキル github-pr と、開始・統合・片付けの前の確認を作る（提案49 S3）"]
+  PLAN_016["PLAN-016#58; リポジトリ自身の決定記録 ADR 111 件を .spec/decisions/ へ正本移管し用語集 ADR-108 の definedBy を昇格する（提案43 第4段・第4計画）"]
   REQ_003["REQ-003#58; 明示reportの保存先をsymlinkへ逸らさない"]
   REQ_004["REQ-004#58; 仕様文書と拡張の文書のつながりを調べる"]
   REQ_005["REQ-005#58; 実地の利用で見つけたbitz-sddの使いにくさを直す"]
@@ -88,6 +90,7 @@ graph LR
   REQ_021["REQ-021#58; PR を統合する直前に、統合の条件と人の承認の要否を確かめる"]
   REQ_022["REQ-022#58; 作業ブランチとワークツリーを消す前に、失う作業がないことを確かめる"]
   REQ_023["REQ-023#58; github-pr スキルの本文が、確認と承認の範囲の中で Git と PR の作業を進める手順を定める"]
+  REQ_024["REQ-024#58; リポジトリ自身の決定記録 ADR 111 件を .spec/decisions/ へ正本移管し用語集 ADR-108 の definedBy を昇格する"]
   TASK_001["TASK-001#58; 明示reportの保存をdirectory fd基準の操作へ改める"]
   TASK_002["TASK-002#58; linksとgraphの規範とスキーマを書く"]
   TASK_003["TASK-003#58; linksとgraphのfixtureを作る"]
@@ -141,6 +144,7 @@ graph LR
   TASK_051["TASK-051#58; PR を統合する前の確認を作る"]
   TASK_052["TASK-052#58; 作業ブランチとワークツリーを消す前の確認を作る"]
   TASK_053["TASK-053#58; github-pr スキルを書き、このリポジトリの作業で試す"]
+  TASK_054["TASK-054#58; 決定記録 ADR 111 件の正本移管・decisions 章収録・用語集 ADR-108 昇格・検証試験の実装"]
   TECH_001["TECH-001#58; 用語集の多義語書き分け・訳語決定・改訂履歴・識別子改名表"]
   TECH_002["TECH-002#58; システム構成"]
   TECH_003["TECH-003#58; 品質属性と安全境界"]
@@ -226,6 +230,15 @@ graph LR
   PLAN_015 -->|related| REQ_022
   PLAN_015 -->|exit| REQ_023
   PLAN_015 -->|related| REQ_023
+  PLAN_016 -->|serves| MS_001
+  PLAN_016 -->|related| REQ_009
+  PLAN_016 -->|related| REQ_010
+  PLAN_016 -->|related| REQ_015
+  PLAN_016 -->|related| REQ_018
+  PLAN_016 -->|related| REQ_019
+  PLAN_016 -->|exit| REQ_024
+  PLAN_016 -->|related| REQ_024
+  PLAN_016 -->|related| TECH_001
   REQ_011 -->|related| REQ_010
   REQ_015 -->|related| REQ_009
   REQ_015 -->|related| REQ_010
@@ -246,6 +259,12 @@ graph LR
   REQ_023 -->|requires| REQ_020
   REQ_023 -->|requires| REQ_021
   REQ_023 -->|requires| REQ_022
+  REQ_024 -->|related| REQ_009
+  REQ_024 -->|related| REQ_010
+  REQ_024 -->|related| REQ_015
+  REQ_024 -->|related| REQ_018
+  REQ_024 -->|related| REQ_019
+  REQ_024 -->|related| TECH_001
   TASK_001 -->|addresses| REQ_003
   TASK_002 -->|x-plan| PLAN_001
   TASK_002 -->|addresses| REQ_004
@@ -375,6 +394,9 @@ graph LR
   TASK_053 -->|x-plan| PLAN_015
   TASK_053 -->|addresses| REQ_023
   TASK_053 -->|requires| TASK_052
+  TASK_054 -->|x-plan| PLAN_016
+  TASK_054 -->|addresses| REQ_024
+  TASK_054 -->|requires| TECH_001
   TECH_001 -->|related| REQ_009
   TECH_001 -->|related| REQ_015
   TECH_001 -->|related| REQ_018
