@@ -17,7 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from github_harness import (  # noqa: E402
     CHILD_TIMEOUT, DEFAULT_PYCACHE, HEAD, POLICY_FILE, REPOSITORY, SCRIPTS, SECRET, Result, ToolCase, failure, head, http, not_found,
-    policy_file, repository,
+    IDENTITY as BASE_IDENTITY, policy_file, repository,
 )
 from settings_replies import listed, message, page  # noqa: E402
 
@@ -28,8 +28,7 @@ from bitz_github import cli, gitremote, gitstate  # noqa: E402
 BRANCHES = f"{REPOSITORY}/branches?per_page=100&page=1"
 PRIVATE = "SECRET-FILE-NAME"
 UPSTREAM = "https://github.com/owner/repo.git"
-IDENTITY = {f"GIT_{role}_{field}": value for role in ("AUTHOR", "COMMITTER")
-            for field, value in (("NAME", "Sandbox"), ("EMAIL", "sandbox@example.invalid"), ("DATE", "2026-01-01T00:00:00Z"))}
+IDENTITY = {**BASE_IDENTITY, "GIT_AUTHOR_DATE": "2026-01-01T00:00:00Z", "GIT_COMMITTER_DATE": "2026-01-01T00:00:00Z"}
 STATUSES = {0: "ready", 1: "blocked", 3: "unresolved", 4: "invalid"}
 
 
