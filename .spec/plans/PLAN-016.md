@@ -22,6 +22,15 @@ phases:
       - lint: clean
       - manual: 利用者が全 111 件への要約タグ追記（案 1B）・形式調整と superseded 切れリンク解消（案 2A）・読者向け統一リンクと既存 .spec/ 側 95 リンクの構成 5 送り（案 3A-1）・1 章 decisions とタグ集計の後続切り出し（案 4-1）・用語集 ADR-108 昇格と既知警告記録および ADR 分割の後続切り出し（案 5A）・2 段階と実差分後の accepted 承認（案 6A）を決定し、REQ-024 を承認して approved とした
       - manual: 独立の検分で REQ-024・PLAN-016・TASK-054 に重大な指摘が残っていないことを確かめた
+    passed:
+      commit: "f74693266b7e541bd905d437e1153d65f43989d0"
+      at: "2026-12-23"
+      by: "HIDE"
+      manual:
+        - condition: "利用者が全 111 件への要約タグ追記（案 1B）・形式調整と superseded 切れリンク解消（案 2A）・読者向け統一リンクと既存 .spec/ 側 95 リンクの構成 5 送り（案 3A-1）・1 章 decisions とタグ集計の後続切り出し（案 4-1）・用語集 ADR-108 昇格と既知警告記録および ADR 分割の後続切り出し（案 5A）・2 段階と実差分後の accepted 承認（案 6A）を決定し、REQ-024 を承認して approved とした"
+          result: "利用者（HIDE）が全 6 論点（案 1B・2A・3A-1・4-1・5A・6A）を決定し REQ-024 を承認して approved とし PR #569 で main へ統合した"
+        - condition: "独立の検分で REQ-024・PLAN-016・TASK-054 に重大な指摘が残っていないことを確かめた"
+          result: "独立 reviewer の再検分で REQ-024・PLAN-016・TASK-054 の PASS（Major 0・Minor 0）を確認した"
   - id: P2
     title: "111 ベースライン ADR の正本移管・承認・ADR-108 definedBy 昇格と検証"
     exit:
