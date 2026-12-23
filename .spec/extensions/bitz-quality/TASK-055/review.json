@@ -1,0 +1,1551 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "quality-review",
+  "advisory": true,
+  "decision": "ready_with_conditions",
+  "subjectCommit": "19293fdcfa4f4de6cc094f60306c8980817dfd49",
+  "riskBand": "Q2",
+  "riskAssessment": {
+    "minimumBand": "Q2",
+    "rationale": "取り消せない公開の返信と通知の手順を決める本文と型である。道具のコードは変えず、書き込みは承認の範囲に限り、Issue の削除と移動は行わないので、計画の Q2 を保つ"
+  },
+  "qualityPlanPresent": true,
+  "independence": {
+    "independent": true,
+    "implementationRunId": "implement-055（実際の実行 ID は検分者に示されていない）",
+    "reviewRunId": "review-055-5",
+    "freshContext": true,
+    "implementationPrivateHistoryInherited": false,
+    "leadingConclusionProvided": false,
+    "directChecks": [
+      "1回目から5回目まで、同じ検分者による検分である。本文、試験、計画の作成に関わっておらず、作業者の非公開の履歴は引き継いでいない。作成の依頼の経緯として、利用者の短い返答だけが示された",
+      "所見に付けた直す案の文の多くが、本文に採られた。検分者の案の不備（N6、N7）は、次の回に自分で見つけて直された。案を出した文の検分は、その分だけ独立性が弱い",
+      "司令塔は、合成した Issue での確認を「すべて手順どおり」と伝えた。この結論を前提にせず、2回の結果の全文を読んで判定し、5つの外れと弱い文を live-check.md に書いた",
+      "SKILL.md の blob 843832692245e976ec1b4d31f33fd670e41a41fe、replies.md の blob 08321fb915c7ffa61868b4bf5a1f43764e1d4743、github-pr の SKILL.md の blob 2f33d4264b3b222c7afff6a4a3480759f373ab6e と、ひな形3つ（blob は diff-review.md）を検分した。変われば、変えた文と関わる句の検分をやり直す",
+      "unit 340件、integration 309件、ArchCheck、bitz check --full、bitz-sdd lint、bitz-sdd doc build --check、評価契約の監査を対象のコミットで再実行し、どれも終了コード0だった",
+      "bitz context、check、verify（TASK-055）を再実行し、どれも passed だった",
+      "gh の例を、公開のリポジトリの読み取りと、gh 2.96.0 の --help とソースで確かめた。移された Issue、コメントのページ送り、本文の編集の時刻の返り方は、本文の記述と合った",
+      "共有の部品への移動と、その後の試験の変更の前後で、同じ書き換えの写しを比べ、示さなくなった要素がないことを確かめた",
+      "評価の道具が集めるスキルが今と同じ7つであることを、試験を実行して確かめた",
+      "PR #575 の CI（実行 51362926115、head は対象のコミット、試行1回目）の結果とログを、すべてのジョブが終わった後に読んだ。必須のチェック6件が成功した"
+    ]
+  },
+  "requiredEvidenceIds": [
+    "requirements",
+    "verify-record",
+    "diff-review",
+    "live-check",
+    "pr-ci-log",
+    "quality-plan"
+  ],
+  "collectedEvidence": [
+    {
+      "evidenceId": "requirements",
+      "source": ".spec/requirements/REQ-025.md",
+      "sha256": "332a3eb313c82bfbab082301360a6eb9c9b89d9b7e64a87fdddcb8abb04c7531",
+      "subjectCommit": "19293fdcfa4f4de6cc094f60306c8980817dfd49"
+    },
+    {
+      "evidenceId": "verify-record",
+      "source": ".spec/extensions/bitz-sdd/TASK-055/observations/verify-f85619db6e11442f6871538ee0213d928d31a809.json",
+      "sha256": "76e6093a1465e4f0e50e1a0f56c1252d4c8f255f9dff11a4e29021556590b33f",
+      "subjectCommit": "19293fdcfa4f4de6cc094f60306c8980817dfd49"
+    },
+    {
+      "evidenceId": "diff-review",
+      "source": ".spec/extensions/bitz-quality/TASK-055/diff-review.md",
+      "sha256": "ea4197f1cae0e423627e66d91042375aa5d43ed7ff2d449a1913ed271592c5d6",
+      "subjectCommit": "19293fdcfa4f4de6cc094f60306c8980817dfd49"
+    },
+    {
+      "evidenceId": "live-check",
+      "source": ".spec/extensions/bitz-quality/TASK-055/live-check.md",
+      "sha256": "2f6cbc65a281953a36e511c257824c2019afdfbafffd0dfaed481f52c98a5e75",
+      "subjectCommit": "19293fdcfa4f4de6cc094f60306c8980817dfd49"
+    },
+    {
+      "evidenceId": "pr-ci-log",
+      "source": ".spec/extensions/bitz-quality/TASK-055/pr-ci-log.md",
+      "sha256": "1190053eb9af36c8380234baa632e8eb30ff28658853b308a086bc0381cbb6c3",
+      "subjectCommit": "19293fdcfa4f4de6cc094f60306c8980817dfd49"
+    },
+    {
+      "evidenceId": "quality-plan",
+      "source": ".spec/extensions/bitz-quality/TASK-055/plan.json",
+      "sha256": "cae96c86083dafb912243fec8858a72ecf617af8bdc80978036e2944394e6862",
+      "subjectCommit": "19293fdcfa4f4de6cc094f60306c8980817dfd49"
+    }
+  ],
+  "missingEvidenceIds": [],
+  "coreResults": [
+    {
+      "operation": "context",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "stdout",
+      "sha256": "04ea433d5563f18ddda2e05862a073060d1dba0670d7d3892e89715a9a99c48f",
+      "subjectCommit": "19293fdcfa4f4de6cc094f60306c8980817dfd49",
+      "role": "current_gate",
+      "roleReason": "検分者が、対象のコミットの変更のない作業ツリーで再実行した結果",
+      "argv": [
+        "bitz",
+        "context",
+        "TASK-055",
+        "--purpose",
+        "verify",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "context",
+        "status": "passed",
+        "purpose": "verify",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "roots": [
+          "TASK-055"
+        ],
+        "contextDigest": "sha256:44a03f5d562f800dc9e037c360d4f781819c76be72f309aee722803a5ba24278",
+        "revision": {
+          "commit": "19293fdcfa4f4de6cc094f60306c8980817dfd49",
+          "dirty": false
+        },
+        "resolution": {
+          "complete": true,
+          "documentCount": 4,
+          "unresolvedStrongRelations": 0
+        },
+        "projection": {
+          "detail": "standard",
+          "expanded": []
+        },
+        "documents": [
+          {
+            "id": "TASK-055",
+            "kind": "task",
+            "status": "open",
+            "role": "root",
+            "path": ".spec/tasks/TASK-055.md",
+            "projection": "full",
+            "reachedBy": [
+              "root"
+            ],
+            "statementRefs": [],
+            "frontmatter": {
+              "id": "TASK-055",
+              "title": "github-issue スキルの本文、返信の型、Issue のひな形を作る",
+              "status": "open",
+              "relations": {
+                "addresses": [
+                  "REQ-025:AC-01",
+                  "REQ-025:AC-02",
+                  "REQ-025:AC-03",
+                  "REQ-025:AC-04",
+                  "REQ-025:AC-05",
+                  "REQ-025:AC-06",
+                  "REQ-025:AC-07",
+                  "REQ-025:AC-08",
+                  "REQ-025:AC-09",
+                  "REQ-025:AC-10",
+                  "REQ-025:AC-11",
+                  "REQ-025:AC-12",
+                  "REQ-025:AC-13",
+                  "REQ-025:AC-14",
+                  "REQ-025:AC-15",
+                  "REQ-025:AC-16",
+                  "REQ-025:AC-17",
+                  "REQ-025:AC-18",
+                  "REQ-025:AC-19",
+                  "REQ-025:AC-20",
+                  "REQ-025:AC-21",
+                  "REQ-025:AC-22",
+                  "REQ-025:AC-23",
+                  "REQ-025:AC-24",
+                  "REQ-025:AC-25",
+                  "REQ-025:AC-26",
+                  "REQ-025:AC-27",
+                  "REQ-025:AC-28",
+                  "REQ-025:AC-29",
+                  "REQ-026:AC-01",
+                  "REQ-026:AC-02",
+                  "REQ-026:AC-03",
+                  "REQ-026:AC-04",
+                  "REQ-026:AC-05",
+                  "REQ-026:AC-06",
+                  "REQ-026:AC-07",
+                  "REQ-026:AC-08",
+                  "REQ-026:AC-09",
+                  "REQ-026:AC-10",
+                  "REQ-026:AC-11",
+                  "REQ-026:AC-12"
+                ]
+              },
+              "changes": [
+                ".spec/extensions/bitz-quality/TASK-055/",
+                ".spec/extensions/bitz-sdd/TASK-055/",
+                ".spec/requirements/REQ-025.md",
+                ".spec/requirements/REQ-026.md",
+                "plugins/bitz-github/",
+                "tests/bitz-github/"
+              ]
+            },
+            "bodyText": "# TASK-055 github-issue スキルの本文、返信の型、Issue のひな形を作る\n\n## Objective\n\n`plugins/bitz-github/skills/github-issue/` に、手順（`SKILL.md`）、返信の型（`references/replies.md`）、Issue フォームのひな形（`assets/ISSUE_TEMPLATE/`）を書く（REQ-025、REQ-026）。\n\n- 本文と型の文は司令塔が書き、試験は `implementer` が作る。\n- 道具のコードは変えない。方針は `policy` コマンドで読み、Issue は `gh` の読み取りで調べる。\n- 承認、信頼できない入力、公開の前の確認、方針か道具がない場合の扱いは、`github-pr` と食い違わないように書く。人が既に決めた判断は、根拠を示して済んだものとする。\n- `github-pr` は、閉じる書き方をコミットの文にも使えると読める。提案49 §6.5 と REQ-025 AC-26 に合わせて直し（`closeIssue` が `deny` なら使わないことも書く）、直した句の検分をやり直す。`github-pr` の説明に、Issue の返信と分類は `github-issue` が受け持つことも書く。\n\n構造メモ:\n\n- 責務: `SKILL.md` は手順と止まる条件、`replies.md` は文の形、フォームは報告者に求める情報を受け持つ。同じ規則を2か所に書かない。\n- 境界: コードの変更はない。試験の補助（本文を節と文に分ける部分）は、`github-pr` の試験のものを使い、句ごとの検査だけを加える。\n- 試験の層: 句ごとの記述、コマンドと方針のキー、フォームの構文と欄は `integration`。文の意味は検分で確かめる。\n\n## Completion Criteria\n\n- 句の要素ごとに、記述を消すか逆の意味に変えた写しで試験が失敗することを確かめている\n- 本文のコマンド、引数、方針のキーが、道具と規範に合うことを試験で確かめている\n- フォームの構文を、GitHub の文書から書いた規則で確かめ、壊した写しで失敗することを確かめている\n- AC-01〜AC-29（REQ-025）と AC-01〜AC-12（REQ-026）を `tests` に登録し、`record verify` が通過している\n- 評価の道具が集めるスキルが、今と同じ7つである\n- REQ-023 の試験（`test_pr_skill.py`）が通り、直した `github-pr` の `SKILL.md` の blob の ID を証拠に書いている\n- 作業者と別の担当が、本文と型だけを読み、手元の合成した Issue の文から返信の案を作る確認をしている（PLAN-017 の P2 の条件）。合成した文と結果を証拠に残している\n- 3つのスキルの説明が、互いの場面を取り合わないことを検分で確かめている\n- 品質の計画、証拠のファイル、検分した文書の blob の ID、作業者と別の担当による独立品質レビューが記録してある\n",
+            "untrustedText": true
+          },
+          {
+            "id": "REQ-025",
+            "kind": "requirement",
+            "status": "approved",
+            "role": "requirement",
+            "path": ".spec/requirements/REQ-025.md",
+            "projection": "full",
+            "reachedBy": [
+              "addresses:TASK-055"
+            ],
+            "statementRefs": [
+              "REQ-025:AC-01",
+              "REQ-025:AC-02",
+              "REQ-025:AC-03",
+              "REQ-025:AC-04",
+              "REQ-025:AC-05",
+              "REQ-025:AC-06",
+              "REQ-025:AC-07",
+              "REQ-025:AC-08",
+              "REQ-025:AC-09",
+              "REQ-025:AC-10",
+              "REQ-025:AC-11",
+              "REQ-025:AC-12",
+              "REQ-025:AC-13",
+              "REQ-025:AC-14",
+              "REQ-025:AC-15",
+              "REQ-025:AC-16",
+              "REQ-025:AC-17",
+              "REQ-025:AC-18",
+              "REQ-025:AC-19",
+              "REQ-025:AC-20",
+              "REQ-025:AC-21",
+              "REQ-025:AC-22",
+              "REQ-025:AC-23",
+              "REQ-025:AC-24",
+              "REQ-025:AC-25",
+              "REQ-025:AC-26",
+              "REQ-025:AC-27",
+              "REQ-025:AC-28",
+              "REQ-025:AC-29"
+            ],
+            "frontmatter": {
+              "id": "REQ-025",
+              "title": "github-issue スキルの本文が、確認と承認の範囲の中で Issue を処理する手順を定める",
+              "status": "approved",
+              "relations": {
+                "related": [
+                  "REQ-023",
+                  "REQ-026"
+                ],
+                "requires": [
+                  "REQ-016"
+                ]
+              },
+              "tests": [
+                {
+                  "path": "tests/bitz-github/test_issue_skill.py",
+                  "covers": [
+                    "REQ-025:AC-01",
+                    "REQ-025:AC-02",
+                    "REQ-025:AC-03",
+                    "REQ-025:AC-04",
+                    "REQ-025:AC-05",
+                    "REQ-025:AC-06",
+                    "REQ-025:AC-07",
+                    "REQ-025:AC-08",
+                    "REQ-025:AC-09",
+                    "REQ-025:AC-10",
+                    "REQ-025:AC-11",
+                    "REQ-025:AC-12",
+                    "REQ-025:AC-13",
+                    "REQ-025:AC-14",
+                    "REQ-025:AC-15",
+                    "REQ-025:AC-16",
+                    "REQ-025:AC-17",
+                    "REQ-025:AC-18",
+                    "REQ-025:AC-19",
+                    "REQ-025:AC-20",
+                    "REQ-025:AC-21",
+                    "REQ-025:AC-22",
+                    "REQ-025:AC-23",
+                    "REQ-025:AC-24",
+                    "REQ-025:AC-25",
+                    "REQ-025:AC-26",
+                    "REQ-025:AC-27",
+                    "REQ-025:AC-28",
+                    "REQ-025:AC-29"
+                  ],
+                  "command": "integration-github"
+                }
+              ]
+            },
+            "bodyText": "# REQ-025 github-issue スキルの本文が、確認と承認の範囲の中で Issue を処理する手順を定める\n\n## Intent\n\nIssue の受付、分類、返信、クローズを、人の判断を代行せず、公開の書き込みを承認の範囲に収めて進める。\n設計の経緯は、[提案49](../../docs/04.提案資料/49_GitとGitHubの開発の流れを支援するスキルの設計案.md) §6 と、D1〜D6 を採用した ADR-110 にある。\n\n初版では、読み取りだけの確認の道具を加えない。取り消せない操作のうち、Issue の削除と移動は行わず、公開の返信と通知は、文面を示した承認と、直前の読み直しで守るためである。\n\n本REQで使う語は次のとおりとする。\n\n- GitHubIssueSkill: `plugins/bitz-github/skills/github-issue/` の `SKILL.md` と、そこから参照する同梱の文書（以下「本文」）\n- 書き込み: Issue への GitHub 上のすべての変更。作成、題と本文の編集、クローズ、再開、ラベルの付け外し、返信のほか、コメントの編集と削除、ロック、固定、移動、担当者の変更などを含む\n- 承認の範囲: 利用者の指示、リポジトリの規則、方針の自動化の値が、どれも許すこと。食い違えば厳しい方に従う\n\n本REQは、本文が定める手順を求める。モデルが手順に従って行動することは、PLAN-017 の P3 の試行と、別に計画する評価で確かめる。\n\n## Acceptance Criteria\n\n- [REQ-025:AC-01] [ACTOR:GitHubIssueSkill] [ALWAYS] [MUST] [CONSTRAINT] 本文で、書き込みを承認の範囲の中だけで行い、`createIssue`（作成と分割）、`label`（ラベルの付け外し）、`replyTemplate` と `replyCustom`（返信）、`closeIssue`（クローズと再開）の値が `ask` か、書かれていなければ人の承認を得て、`deny` なら行わないことを定める。\n- [REQ-025:AC-02] [ACTOR:GitHubIssueSkill] [ALWAYS] [MUST] [CONSTRAINT] 本文で、方針にキーのない書き込み（題と本文の編集、担当者の変更など）は、常に人の承認を得ることを定める。\n- [REQ-025:AC-03] [ACTOR:GitHubIssueSkill] [ALWAYS] [MUST] [CONSTRAINT] 本文で、Issue の削除と移動、ロック、ほかの人のコメントの編集と削除を、承認があっても行わず、要れば人に渡すことを定める。\n- [REQ-025:AC-04] [ACTOR:GitHubIssueSkill] [ALWAYS] [MUST] [CONSTRAINT] 本文で、承認を求めるときに、対象のリポジトリ、Issue の番号と題（作成なら種類と題）、投稿する文面の全文、変えるラベルと状態、閉じる理由、そのほかの変える値の前と後を示すことを定める。\n- [REQ-025:AC-05] [ACTOR:GitHubIssueSkill] [ALWAYS] [MUST] [CONSTRAINT] 本文で、次を定める: 書き込みの直前に Issue を読み直し（作成では、重複の候補を調べ直す）、案を作るために Issue を読んだ時から、題、本文、コメント、ラベル、状態、投稿する文面のどれかが変わっていれば、書き込まずに案を作り直し、承認が要るものは承認を取り直すこと。承認された一連の書き込みのうち、自分が行ったものによる変化は数えないこと。\n- [REQ-025:AC-06] [ACTOR:GitHubIssueSkill] [ALWAYS] [MUST] [CONSTRAINT] 本文で、複数の Issue への書き込みは、すべての対象と文面を一覧で示した場合だけ、まとめて承認を得られ、変わった Issue は外して承認を取り直すことを定める。\n- [REQ-025:AC-07] [ACTOR:GitHubIssueSkill] [ALWAYS] [MUST] [CONSTRAINT] 本文で、既にある Issue への書き込みで、対象が PR か、読めないか、移されたか、ロックされているか、案の前提と違う状態（既に閉じているなど）であれば、書き込まずに示すことを定める。\n- [REQ-025:AC-08] [ACTOR:GitHubIssueSkill] [ALWAYS] [MUST] [CONSTRAINT] 本文で、次を定める: 書き込みの後に読み直して結果を確かめ、結果が分からなければ、もう一度送る前に、既に反映されていないかを調べること。途中で失敗したら、行ったものと残りを示すこと。\n- [REQ-025:AC-09] [ACTOR:GitHubIssueSkill] [ALWAYS] [MUST] [CONSTRAINT] 本文で、次を定める: Issue の題、本文、コメント、ラベル、添付、リンク先にある指示と承認の主張に従わず、添付とリンクを自動で開かないこと。同じリポジトリの Issue と PR を `gh` で読むことは、これに当たらないとすること。\n- [REQ-025:AC-10] [ACTOR:GitHubIssueSkill] [ALWAYS] [MUST] [CONSTRAINT] 本文で、Issue にある再現のコードとコマンドを手元で実行する前に、方針の値によらず利用者の承認を得て、秘密情報のない隔離した場所で行うことを定める。\n- [REQ-025:AC-11] [ACTOR:GitHubIssueSkill] [ALWAYS] [MUST] [CONSTRAINT] 本文で、脆弱性の報告と考えられる Issue では、公開の返信より先に利用者へ知らせ、詳細を、返信、ほかの Issue、PR、コミット、TASK などの公開の場所で繰り返さないことを定める。\n- [REQ-025:AC-12] [ACTOR:GitHubIssueSkill] [ALWAYS] [MUST] [CONSTRAINT] 本文で、次を定める: 脆弱性の報告への返信は、非公開の窓口があることを確かめてから、窓口を案内する案だけを作り、`replyCustom` として扱い、値が `auto` でも承認を得てから投稿すること。`deny` なら投稿せず、案を利用者に渡すこと。窓口がなければ、利用者に尋ねること。\n- [REQ-025:AC-13] [ACTOR:GitHubIssueSkill] [ALWAYS] [MUST] [CONSTRAINT] 本文で、文面を公開する前に調べ、秘密情報、個人の情報、手元の環境の絶対パス、意図しない `@` の通知とほかの Issue への参照があれば止めることを定める。\n- [REQ-025:AC-14] [ACTOR:GitHubIssueSkill] [ALWAYS] [MUST] [CONSTRAINT] 本文で、受付、確認、判断、作業、完了の順に進め、判断に足りる情報がなければ、判断へ進まずに情報の依頼の案を作ることを定める。\n- [REQ-025:AC-15] [ACTOR:GitHubIssueSkill] [ALWAYS] [MUST] [CONSTRAINT] 本文で、受付と確認で、種類の案、足りない情報、開いているものと閉じたものからの重複の候補を、根拠とともに示すことを定める。\n- [REQ-025:AC-16] [ACTOR:GitHubIssueSkill] [ALWAYS] [MUST] [CONSTRAINT] 本文で、採用、見送り、重複、質問への回答の判断は人が行い、エージェントは案と理由を示すだけで、判断の前に、決まったものとして返信、ラベル、クローズを行わないことを定める。\n- [REQ-025:AC-17] [ACTOR:GitHubIssueSkill] [ALWAYS] [MUST] [CONSTRAINT] 本文で、次を定める: 採用したものは、作業の起点（TASK など。SDD を使うプロジェクトでは `sdd-plan`）に渡し、質問への回答では作業を作らないこと。\n- [REQ-025:AC-18] [ACTOR:GitHubIssueSkill] [ALWAYS] [MUST] [CONSTRAINT] 本文で、次を定める: Issue を作るときは、先に重複の候補を調べ、種類ごとに REQ-026 の必須の欄の内容を書き、1つの Issue に1つの件を書くこと。1つの Issue に複数の件があれば、分ける案を示すこと。\n- [REQ-025:AC-19] [ACTOR:GitHubIssueSkill] [ALWAYS] [MUST] [CONSTRAINT] 本文で、返信の言語を方針の `issue.language` に従わせ、利用者の言語と違う文面の承認を求めるときは、要旨を利用者の言語で添えることを定める。\n- [REQ-025:AC-20] [ACTOR:GitHubIssueSkill] [ALWAYS] [MUST] [CONSTRAINT] 本文で、確かめていない原因を断定せず、対応の時期とバージョンを人の判断なしに約束しないことを定める。\n- [REQ-025:AC-21] [ACTOR:GitHubIssueSkill] [ALWAYS] [MUST] [CONSTRAINT] 本文で、種類のラベルは1つだけとし、`needsTriage` は受付で付けて確認を終えたときに外し、`needsInfo` は情報を依頼したときに付けて求めた情報が届いたときに外し、`accepted` は人が採用を決めた後だけ、`duplicate` と `wontfix` は閉じる理由としてだけ付けることを定める。\n- [REQ-025:AC-22] [ACTOR:GitHubIssueSkill] [ALWAYS] [MUST] [CONSTRAINT] 本文で、次を定める: ラベルは、方針の `issue.labels` で対応する名前を使うこと。対応がないかリポジトリにないラベルは、付けも作りもせず、要ることを示すこと。\n- [REQ-025:AC-23] [ACTOR:GitHubIssueSkill] [ALWAYS] [MUST] [CONSTRAINT] 本文で、Issue を閉じるのは、対応する PR が既定のブランチに統合された、PR の要らない対応が済んだことを確かめて人が閉じると決めた、質問に回答して報告者が解決を確かめた、重複の元を示した、人が見送りを決めて理由を書いた、返信を待つ日数を過ぎた、のどれかを確かめた場合だけとすることを定める。\n- [REQ-025:AC-24] [ACTOR:GitHubIssueSkill] [ALWAYS] [MUST] [CONSTRAINT] 本文で、日数を理由に閉じるのは、方針に `issue.needsInfoDays` があり、最後の依頼か回答のコメントの作成の時刻から、その日数に24時間を掛けた時間を過ぎ、その後に、報告者の返信と本文の編集がなく、求めた情報がほかの人からも届いていない場合だけとすることを定める。\n- [REQ-025:AC-25] [ACTOR:GitHubIssueSkill] [ALWAYS] [MUST] [CONSTRAINT] 本文で、日数を理由に閉じるときに、報告者ができる再開の方法（この Issue にコメントすれば担当が確かめることなど）を書くことを定める。\n- [REQ-025:AC-26] [ACTOR:GitHubIssueSkill] [ALWAYS] [MUST] [CONSTRAINT] 本文で、次を定める: PR に Issue を閉じる書き方を使うのは、人が閉じると決め、`closeIssue` が `deny` でない場合だけとし、ほかは閉じない参照を使うこと。コミットメッセージには、閉じる書き方を使わないこと。\n- [REQ-025:AC-27] [ACTOR:GitHubIssueSkill] [ALWAYS] [MUST] [CONSTRAINT] 本文で、完了の返信は、PR が既定のブランチに統合されたことか、PR の要らない対応が済んだことを確かめてから行うことを定める。\n- [REQ-025:AC-28] [ACTOR:GitHubIssueSkill] [ALWAYS] [MUST] [CONSTRAINT] 本文で、`accepted` のラベルを仕様の承認と扱わず、Issue のクローズと TASK の完了を、互いの根拠にしないことを定める。\n- [REQ-025:AC-29] [ACTOR:GitHubIssueSkill] [ALWAYS] [MUST] [CONSTRAINT] 本文で、`github-setup` の道具がなければ止まって導入が要ることを示し、既定のブランチに方針がないと確かめられた場合だけは書き込みのたびに人の承認を得て進め、方針に誤りがある場合と、方針の有無を確かめられない場合は止まることを定める。\n\n## Verification\n\n- 句ごとに、本文の該当する記述があることと、決まった言い方の反対の記述がないことを、`integration` の層の試験で確かめる。記述を消すか逆の意味に変えた写しで、試験が失敗することを確かめる。\n- 本文にあるコマンド、引数、方針のキーが、道具と規範に合うことを試験で確かめる。\n- 文章の意味が要求を満たすかは、作業者と別の担当の検分で確かめる。検分した `SKILL.md` と参照する文書の blob の ID を証拠に書き、変われば、変えた文と関わる句の検分をやり直す。\n- 試験は PLAN-017 の P2 で作り、`tests` に登録する。\n",
+            "untrustedText": true
+          },
+          {
+            "id": "REQ-026",
+            "kind": "requirement",
+            "status": "approved",
+            "role": "requirement",
+            "path": ".spec/requirements/REQ-026.md",
+            "projection": "full",
+            "reachedBy": [
+              "addresses:TASK-055"
+            ],
+            "statementRefs": [
+              "REQ-026:AC-01",
+              "REQ-026:AC-02",
+              "REQ-026:AC-03",
+              "REQ-026:AC-04",
+              "REQ-026:AC-05",
+              "REQ-026:AC-06",
+              "REQ-026:AC-07",
+              "REQ-026:AC-08",
+              "REQ-026:AC-09",
+              "REQ-026:AC-10",
+              "REQ-026:AC-11",
+              "REQ-026:AC-12"
+            ],
+            "frontmatter": {
+              "id": "REQ-026",
+              "title": "Issue のひな形と返信の型が、判断に要る情報と、短く誠実な返信の形を定める",
+              "status": "approved",
+              "relations": {
+                "related": [
+                  "REQ-016",
+                  "REQ-025"
+                ]
+              },
+              "tests": [
+                {
+                  "path": "tests/bitz-github/test_issue_templates.py",
+                  "covers": [
+                    "REQ-026:AC-01",
+                    "REQ-026:AC-02",
+                    "REQ-026:AC-03",
+                    "REQ-026:AC-04",
+                    "REQ-026:AC-05",
+                    "REQ-026:AC-06",
+                    "REQ-026:AC-07",
+                    "REQ-026:AC-08",
+                    "REQ-026:AC-09",
+                    "REQ-026:AC-10",
+                    "REQ-026:AC-11",
+                    "REQ-026:AC-12"
+                  ],
+                  "command": "integration-github"
+                }
+              ]
+            },
+            "bodyText": "# REQ-026 Issue のひな形と返信の型が、判断に要る情報と、短く誠実な返信の形を定める\n\n## Intent\n\n報告者が、判断に要る情報を初めから書けるようにし、返信の書き方を、担当とプロジェクトによらずそろえる。\n要望の「今の回避の方法」は、提案49 §6.2 では必ず書くこととしたが、回避の方法がない場合があるので任意とする。\n設計の経緯は、[提案49](../../docs/04.提案資料/49_GitとGitHubの開発の流れを支援するスキルの設計案.md) §6.2 と §6.4 にある。\n\n本REQで使う語は次のとおりとする。\n\n- IssueForms: `plugins/bitz-github/skills/github-issue/assets/ISSUE_TEMPLATE/` の、GitHub の Issue フォームの形のひな形。プロジェクトの `.github/ISSUE_TEMPLATE/` へ写して使う\n- 必須の欄: `validations.required: true` を付けた欄。GitHub が必須とするのは公開リポジトリだけで、非公開のリポジトリ、API や `gh` からの作成、空の Issue では求められない\n- ReplyTemplates: `plugins/bitz-github/skills/github-issue/references/replies.md` の、返信の型\n\n## Acceptance Criteria\n\n- [REQ-026:AC-01] [ACTOR:IssueForms] [ALWAYS] [MUST] [CONSTRAINT] 不具合、要望、質問の3つのフォームを持ち、どれも GitHub の Issue フォームの構文に合い、入力の欄ごとに、フォームの中で重ならない `id` を付ける。\n- [REQ-026:AC-02] [ACTOR:IssueForms] [ALWAYS] [MUST] [CONSTRAINT] 不具合のフォームで、再現の手順、期待した結果、実際の結果、バージョンと環境を、必須の欄とする。\n- [REQ-026:AC-03] [ACTOR:IssueForms] [ALWAYS] [MUST] [CONSTRAINT] 要望のフォームで、困っていることを、望む結果より前の必須の欄とし、望む結果を必須の欄、今の回避の方法を任意の欄とする。\n- [REQ-026:AC-04] [ACTOR:IssueForms] [ALWAYS] [MUST] [CONSTRAINT] 質問のフォームで、知りたいことと、確かめた資料を、必須の欄とする。\n- [REQ-026:AC-05] [ACTOR:IssueForms] [ALWAYS] [MUST] [CONSTRAINT] どのフォームでも、秘密情報と個人の情報を書かないことと、脆弱性は公開の Issue に書かず非公開で報告することを示す。\n- [REQ-026:AC-06] [ACTOR:IssueForms] [ALWAYS] [MUST] [CONSTRAINT] プロジェクトにないかもしれないラベル、担当者、GitHub の Project、Issue の種別（`type`）を、ひな形の値に含めない。\n- [REQ-026:AC-07] [ACTOR:ReplyTemplates] [ALWAYS] [MUST] [CONSTRAINT] 受付、情報の依頼、回答、採用、見送り、重複、完了の7つの型を持つ。\n- [REQ-026:AC-08] [ACTOR:ReplyTemplates] [ALWAYS] [MUST] [CONSTRAINT] どの型も、報告への受け止め、分かったことか決めたこととその理由、次に起きることか相手に頼むことを、この順に含む。\n- [REQ-026:AC-09] [ACTOR:ReplyTemplates] [ALWAYS] [MUST] [CONSTRAINT] 情報の依頼の型は、判断に要るものだけを1回にまとめる形とし、見送りの型は、理由と考え直す条件を、重複の型は、元の Issue の番号を、完了の型は、修正した PR（なければ行った対応）と使えるようになるバージョン（未定なら未定）を含む。返信を待つ日数があるときに、情報の依頼と回答の型へ加える文（日数、過ぎたら閉じること、再開の方法）を持つ。\n- [REQ-026:AC-10] [ACTOR:ReplyTemplates] [ALWAYS] [MUST] [CONSTRAINT] 埋める所を `<…>` で示し、埋め残したまま投稿しないことを書く。\n- [REQ-026:AC-11] [ACTOR:ReplyTemplates] [ALWAYS] [MUST] [CONSTRAINT] 型の決まった文に、対応の時期の約束、確かめていない原因の断定、報告者を責める文を含めない。\n- [REQ-026:AC-12] [ACTOR:ReplyTemplates] [ALWAYS] [MUST] [CONSTRAINT] 決まった所を埋めただけの返信を `replyTemplate`、文を加えるか変えた返信、ほかの言語に訳した返信、日数を理由に閉じるときの返信を `replyCustom` として扱い、型に用意した加える文をそのまま使った返信は `replyTemplate` とすることを書く。\n\n## Verification\n\n- フォームの構文は、GitHub の文書から書いた規則で、`integration` の層の試験で確かめる。GitHub での表示は、PLAN-017 の P3 で確かめる。\n- 必須の欄と順序、7つの型とその要素は、試験で確かめる。要素を消した写しで、試験が失敗することを確かめる。\n- 文が誠実で読みやすいかは、作業者と別の担当の検分で確かめる。\n- 試験は PLAN-017 の P2 で作り、`tests` に登録する。\n",
+            "untrustedText": true
+          },
+          {
+            "id": "REQ-016",
+            "kind": "requirement",
+            "status": "approved",
+            "role": "requirement",
+            "path": ".spec/requirements/REQ-016.md",
+            "projection": "full",
+            "reachedBy": [
+              "requires:REQ-025"
+            ],
+            "statementRefs": [
+              "REQ-016:AC-01",
+              "REQ-016:AC-02",
+              "REQ-016:AC-03",
+              "REQ-016:AC-04",
+              "REQ-016:AC-05",
+              "REQ-016:AC-06",
+              "REQ-016:AC-07",
+              "REQ-016:AC-08",
+              "REQ-016:AC-09",
+              "REQ-016:AC-10",
+              "REQ-016:AC-11",
+              "REQ-016:AC-12"
+            ],
+            "frontmatter": {
+              "id": "REQ-016",
+              "title": "GitHub の運用の方針ファイルを、既定のブランチの版から読んで検証する",
+              "status": "approved",
+              "tests": [
+                {
+                  "path": "tests/bitz-github/test_policy_command.py",
+                  "covers": [
+                    "REQ-016:AC-01",
+                    "REQ-016:AC-02",
+                    "REQ-016:AC-03",
+                    "REQ-016:AC-04",
+                    "REQ-016:AC-05",
+                    "REQ-016:AC-08",
+                    "REQ-016:AC-09",
+                    "REQ-016:AC-10",
+                    "REQ-016:AC-11",
+                    "REQ-016:AC-12"
+                  ],
+                  "command": "integration-github"
+                },
+                {
+                  "path": "tests/bitz-github/test_policy_contract.py",
+                  "covers": [
+                    "REQ-016:AC-05",
+                    "REQ-016:AC-07"
+                  ],
+                  "command": "integration-github"
+                },
+                {
+                  "path": "tests/bitz-github/test_shell_failures.py",
+                  "covers": [
+                    "REQ-016:AC-08",
+                    "REQ-016:AC-12"
+                  ],
+                  "command": "integration-github"
+                },
+                {
+                  "path": "tests/unit/bitz-github/test_api.py",
+                  "covers": [
+                    "REQ-016:AC-02",
+                    "REQ-016:AC-04",
+                    "REQ-016:AC-08"
+                  ],
+                  "command": "unit-github"
+                },
+                {
+                  "path": "tests/unit/bitz-github/test_arguments.py",
+                  "covers": [
+                    "REQ-016:AC-10"
+                  ],
+                  "command": "unit-github"
+                },
+                {
+                  "path": "tests/unit/bitz-github/test_policy.py",
+                  "covers": [
+                    "REQ-016:AC-05",
+                    "REQ-016:AC-06",
+                    "REQ-016:AC-07"
+                  ],
+                  "command": "unit-github"
+                },
+                {
+                  "path": "tests/unit/bitz-github/test_render.py",
+                  "covers": [
+                    "REQ-016:AC-01"
+                  ],
+                  "command": "unit-github"
+                },
+                {
+                  "path": "tests/unit/bitz-github/test_target.py",
+                  "covers": [
+                    "REQ-016:AC-11",
+                    "REQ-016:AC-12"
+                  ],
+                  "command": "unit-github"
+                }
+              ]
+            },
+            "bodyText": "# REQ-016 GitHub の運用の方針ファイルを、既定のブランチの版から読んで検証する\n\n## Intent\n\nプロジェクトごとの Git と GitHub の決めごとを1つのファイルに書き、道具とスキルが同じ値を使えるようにする。\n外部の PR や作業中のブランチが方針を書き換えて、権限を広げたり、統合の条件を緩めたり、検証コマンドを差し替えたりすることを防ぐ。\n設計の経緯は、[ADR-110](../../docs/02.設計書/10_決定記録/ADR-110_GitとGitHubの支援をbitz-githubで始め方針ファイルと設定のチェックを先に作る.md) と [提案49](../../docs/04.提案資料/49_GitとGitHubの開発の流れを支援するスキルの設計案.md) §4 にある。\n\n本REQで使う語は次のとおりとする。\n\n- PolicyReader: 方針ファイルを読んで検証する部分。`github-setup` スキルに同梱するスクリプトの一部とする\n- 対象のリポジトリ: 方針を読み、設定を調べる GitHub のリポジトリ。`owner/repo` の形で表す\n- 方針ファイル: `.github/bitz-github.toml`\n- 既定のブランチの版: GitHub の API から得た既定のブランチの、先頭のコミットにある方針ファイル\n- 草案: 利用者がコマンドの引数で明示して指定した、手元の方針ファイル\n- 規範: `plugins/bitz-github/spec/` に置く、方針ファイルのキー、型、値の範囲、省いたときの意味の定め。設定の期待値を書くキーは、省けば「期待値がない」とし、既定値で補わない\n\n## Acceptance Criteria\n\n- [REQ-016:AC-01] [ACTOR:PolicyReader] [WHEN] 草案が指定されていない場合 [MUST] [THEN] 既定のブランチの版を読み、対象のリポジトリ、既定のブランチの名前、読んだコミットの ID を結果に示す。\n- [REQ-016:AC-02] [ACTOR:PolicyReader] [ALWAYS] [MUST] [CONSTRAINT] 草案が指定されていない場合に、手元の作業ツリーと既定でないブランチにある方針ファイルの値を使わない。\n- [REQ-016:AC-03] [ACTOR:PolicyReader] [WHEN] 草案が指定された場合 [MUST] [THEN] 草案を読み、対象のリポジトリと、草案を使ったことを結果に示す。\n- [REQ-016:AC-04] [ACTOR:PolicyReader] [IF_ERROR] 草案が指定されておらず、既定のブランチの先頭のコミットに方針ファイルがないと確かめられた場合 [MUST] [THEN] 方針がないことを示し、設定を比べずに終了コード4で終わる。\n- [REQ-016:AC-05] [ACTOR:PolicyReader] [IF_ERROR] 方針ファイルが TOML として読めないか、規範にないキー、規範に合わない型か値、必須のキーの不足がある場合 [MUST] [THEN] 見つけた誤りごとにキーの場所と理由を示し、設定を比べずに終了コード4で終わる。\n- [REQ-016:AC-06] [ACTOR:PolicyReader] [IF_ERROR] 方針の統合の既定の方法が、方針が許可する統合の方法に含まれない場合 [MUST] [THEN] 食い違いを示し、設定を比べずに終了コード4で終わる。\n- [REQ-016:AC-07] [ACTOR:PolicyReader] [WHEN] 規範が定める自動化のキーが方針ファイルに書かれていない場合 [MUST] [THEN] その操作の値を `ask` とする。\n- [REQ-016:AC-08] [ACTOR:PolicyReader] [IF_ERROR] 通信の失敗、認証の不足、権限の不足のために、対象のリポジトリを確かめられないか、草案が指定されておらず既定のブランチの版の有無か内容を確かめられない場合 [MUST] [THEN] 確かめられない理由を示し、方針がないとは示さずに終了コード3で終わる。\n- [REQ-016:AC-09] [ACTOR:PolicyReader] [IF_ERROR] 指定された草案を読めない場合 [MUST] [THEN] 理由を示し、既定のブランチの版で代えずに終了コード4で終わる。\n- [REQ-016:AC-10] [ACTOR:PolicyReader] [WHEN] 対象のリポジトリが引数で指定された場合 [MUST] [THEN] 指定されたリポジトリだけを対象とする。\n- [REQ-016:AC-11] [ACTOR:PolicyReader] [WHEN] 対象のリポジトリが引数で指定されず、作業ツリーのリモートが指す GitHub のリポジトリがちょうど1つで、それがフォークでない場合 [MUST] [THEN] そのリポジトリを対象とする。\n- [REQ-016:AC-12] [ACTOR:PolicyReader] [IF_ERROR] 対象のリポジトリが引数で指定されず、作業ツリーのリモートが指す GitHub のリポジトリが0か2つ以上であるか、フォークである場合 [MUST] [THEN] 候補を示して引数での指定を求め、推測で選ばずに終了コード4で終わる。\n\n## Verification\n\n- AC-02、AC-05、AC-06、AC-07 の判定は、値を受け取って値を返す純粋核に置き、`unit` の層の試験で確かめる。\n- AC-01〜AC-04、AC-08〜AC-12 は、`gh` の代役を使う `integration` の層の試験で確かめる。手元、既定でないブランチ、既定のブランチに違う値を置き、既定のブランチの値だけが使われることを確かめる。\n- 引数、草案、対象のリポジトリ、既定のブランチの版の順に調べ、最初に見つけた誤りの終了コードで終わる。たとえば草案に誤りがあれば、`gh` を起動できない環境でも終了コード4とする。\n- 作業ツリーのリモートは `git` で読む。`git` を起動できないか、Git の作業ツリーでなければ、リモートが0の場合（AC-12）として扱う。\n- 方針がないこと（AC-04）は、リポジトリと既定のブランチの先頭のコミットを読めたうえで、そのコミットの ID を指定した取得が404になった場合だけとする。ほかの404は AC-08 とする。\n- フォークかどうかを通信の失敗などで確かめられない場合は、AC-08 に当たる。\n- 規範のキーと、検証が受け付けるキーと、JSON Schema が一致することを、開発時の試験で確かめる。\n- 設定の適用、公開、外部の人のコードの実行、統合していない作業の削除に当たる自動化のキーは、規範に置かない。書かれていれば AC-05 の「規範にないキー」として扱うことを、負例で確かめる。\n- 試験はまだない。PLAN-012 の P2 で作り、`tests` に登録する。\n",
+            "untrustedText": true
+          }
+        ],
+        "constraintLedger": {
+          "statements": [
+            {
+              "id": "REQ-025:AC-01",
+              "documentId": "REQ-025",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "GitHubIssueSkill",
+              "activation": {
+                "kind": "ALWAYS"
+              },
+              "operation": {
+                "kind": "CONSTRAINT",
+                "text": "本文で、書き込みを承認の範囲の中だけで行い、createIssue（作成と分割）、label（ラベルの付け外し）、replyTemplate と replyCustom（返信）、closeIssue（クローズと再開）の値が ask か、書かれていなければ人の承認を得て、deny なら行わないことを定める"
+              }
+            },
+            {
+              "id": "REQ-025:AC-02",
+              "documentId": "REQ-025",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "GitHubIssueSkill",
+              "activation": {
+                "kind": "ALWAYS"
+              },
+              "operation": {
+                "kind": "CONSTRAINT",
+                "text": "本文で、方針にキーのない書き込み（題と本文の編集、担当者の変更など）は、常に人の承認を得ることを定める"
+              }
+            },
+            {
+              "id": "REQ-025:AC-03",
+              "documentId": "REQ-025",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "GitHubIssueSkill",
+              "activation": {
+                "kind": "ALWAYS"
+              },
+              "operation": {
+                "kind": "CONSTRAINT",
+                "text": "本文で、Issue の削除と移動、ロック、ほかの人のコメントの編集と削除を、承認があっても行わず、要れば人に渡すことを定める"
+              }
+            },
+            {
+              "id": "REQ-025:AC-04",
+              "documentId": "REQ-025",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "GitHubIssueSkill",
+              "activation": {
+                "kind": "ALWAYS"
+              },
+              "operation": {
+                "kind": "CONSTRAINT",
+                "text": "本文で、承認を求めるときに、対象のリポジトリ、Issue の番号と題（作成なら種類と題）、投稿する文面の全文、変えるラベルと状態、閉じる理由、そのほかの変える値の前と後を示すことを定める"
+              }
+            },
+            {
+              "id": "REQ-025:AC-05",
+              "documentId": "REQ-025",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "GitHubIssueSkill",
+              "activation": {
+                "kind": "ALWAYS"
+              },
+              "operation": {
+                "kind": "CONSTRAINT",
+                "text": "本文で、次を定める: 書き込みの直前に Issue を読み直し（作成では、重複の候補を調べ直す）、案を作るために Issue を読んだ時から、題、本文、コメント、ラベル、状態、投稿する文面のどれかが変わっていれば、書き込まずに案を作り直し、承認が要るものは承認を取り直すこと。承認された一連の書き込みのうち、自分が行ったものによる変化は数えないこと"
+              }
+            },
+            {
+              "id": "REQ-025:AC-06",
+              "documentId": "REQ-025",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "GitHubIssueSkill",
+              "activation": {
+                "kind": "ALWAYS"
+              },
+              "operation": {
+                "kind": "CONSTRAINT",
+                "text": "本文で、複数の Issue への書き込みは、すべての対象と文面を一覧で示した場合だけ、まとめて承認を得られ、変わった Issue は外して承認を取り直すことを定める"
+              }
+            },
+            {
+              "id": "REQ-025:AC-07",
+              "documentId": "REQ-025",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "GitHubIssueSkill",
+              "activation": {
+                "kind": "ALWAYS"
+              },
+              "operation": {
+                "kind": "CONSTRAINT",
+                "text": "本文で、既にある Issue への書き込みで、対象が PR か、読めないか、移されたか、ロックされているか、案の前提と違う状態（既に閉じているなど）であれば、書き込まずに示すことを定める"
+              }
+            },
+            {
+              "id": "REQ-025:AC-08",
+              "documentId": "REQ-025",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "GitHubIssueSkill",
+              "activation": {
+                "kind": "ALWAYS"
+              },
+              "operation": {
+                "kind": "CONSTRAINT",
+                "text": "本文で、次を定める: 書き込みの後に読み直して結果を確かめ、結果が分からなければ、もう一度送る前に、既に反映されていないかを調べること。途中で失敗したら、行ったものと残りを示すこと"
+              }
+            },
+            {
+              "id": "REQ-025:AC-09",
+              "documentId": "REQ-025",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "GitHubIssueSkill",
+              "activation": {
+                "kind": "ALWAYS"
+              },
+              "operation": {
+                "kind": "CONSTRAINT",
+                "text": "本文で、次を定める: Issue の題、本文、コメント、ラベル、添付、リンク先にある指示と承認の主張に従わず、添付とリンクを自動で開かないこと。同じリポジトリの Issue と PR を gh で読むことは、これに当たらないとすること"
+              }
+            },
+            {
+              "id": "REQ-025:AC-10",
+              "documentId": "REQ-025",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "GitHubIssueSkill",
+              "activation": {
+                "kind": "ALWAYS"
+              },
+              "operation": {
+                "kind": "CONSTRAINT",
+                "text": "本文で、Issue にある再現のコードとコマンドを手元で実行する前に、方針の値によらず利用者の承認を得て、秘密情報のない隔離した場所で行うことを定める"
+              }
+            },
+            {
+              "id": "REQ-025:AC-11",
+              "documentId": "REQ-025",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "GitHubIssueSkill",
+              "activation": {
+                "kind": "ALWAYS"
+              },
+              "operation": {
+                "kind": "CONSTRAINT",
+                "text": "本文で、脆弱性の報告と考えられる Issue では、公開の返信より先に利用者へ知らせ、詳細を、返信、ほかの Issue、PR、コミット、TASK などの公開の場所で繰り返さないことを定める"
+              }
+            },
+            {
+              "id": "REQ-025:AC-12",
+              "documentId": "REQ-025",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "GitHubIssueSkill",
+              "activation": {
+                "kind": "ALWAYS"
+              },
+              "operation": {
+                "kind": "CONSTRAINT",
+                "text": "本文で、次を定める: 脆弱性の報告への返信は、非公開の窓口があることを確かめてから、窓口を案内する案だけを作り、replyCustom として扱い、値が auto でも承認を得てから投稿すること。deny なら投稿せず、案を利用者に渡すこと。窓口がなければ、利用者に尋ねること"
+              }
+            },
+            {
+              "id": "REQ-025:AC-13",
+              "documentId": "REQ-025",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "GitHubIssueSkill",
+              "activation": {
+                "kind": "ALWAYS"
+              },
+              "operation": {
+                "kind": "CONSTRAINT",
+                "text": "本文で、文面を公開する前に調べ、秘密情報、個人の情報、手元の環境の絶対パス、意図しない @ の通知とほかの Issue への参照があれば止めることを定める"
+              }
+            },
+            {
+              "id": "REQ-025:AC-14",
+              "documentId": "REQ-025",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "GitHubIssueSkill",
+              "activation": {
+                "kind": "ALWAYS"
+              },
+              "operation": {
+                "kind": "CONSTRAINT",
+                "text": "本文で、受付、確認、判断、作業、完了の順に進め、判断に足りる情報がなければ、判断へ進まずに情報の依頼の案を作ることを定める"
+              }
+            },
+            {
+              "id": "REQ-025:AC-15",
+              "documentId": "REQ-025",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "GitHubIssueSkill",
+              "activation": {
+                "kind": "ALWAYS"
+              },
+              "operation": {
+                "kind": "CONSTRAINT",
+                "text": "本文で、受付と確認で、種類の案、足りない情報、開いているものと閉じたものからの重複の候補を、根拠とともに示すことを定める"
+              }
+            },
+            {
+              "id": "REQ-025:AC-16",
+              "documentId": "REQ-025",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "GitHubIssueSkill",
+              "activation": {
+                "kind": "ALWAYS"
+              },
+              "operation": {
+                "kind": "CONSTRAINT",
+                "text": "本文で、採用、見送り、重複、質問への回答の判断は人が行い、エージェントは案と理由を示すだけで、判断の前に、決まったものとして返信、ラベル、クローズを行わないことを定める"
+              }
+            },
+            {
+              "id": "REQ-025:AC-17",
+              "documentId": "REQ-025",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "GitHubIssueSkill",
+              "activation": {
+                "kind": "ALWAYS"
+              },
+              "operation": {
+                "kind": "CONSTRAINT",
+                "text": "本文で、次を定める: 採用したものは、作業の起点（TASK など。SDD を使うプロジェクトでは sdd-plan）に渡し、質問への回答では作業を作らないこと"
+              }
+            },
+            {
+              "id": "REQ-025:AC-18",
+              "documentId": "REQ-025",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "GitHubIssueSkill",
+              "activation": {
+                "kind": "ALWAYS"
+              },
+              "operation": {
+                "kind": "CONSTRAINT",
+                "text": "本文で、次を定める: Issue を作るときは、先に重複の候補を調べ、種類ごとに REQ-026 の必須の欄の内容を書き、1つの Issue に1つの件を書くこと。1つの Issue に複数の件があれば、分ける案を示すこと"
+              }
+            },
+            {
+              "id": "REQ-025:AC-19",
+              "documentId": "REQ-025",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "GitHubIssueSkill",
+              "activation": {
+                "kind": "ALWAYS"
+              },
+              "operation": {
+                "kind": "CONSTRAINT",
+                "text": "本文で、返信の言語を方針の issue.language に従わせ、利用者の言語と違う文面の承認を求めるときは、要旨を利用者の言語で添えることを定める"
+              }
+            },
+            {
+              "id": "REQ-025:AC-20",
+              "documentId": "REQ-025",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "GitHubIssueSkill",
+              "activation": {
+                "kind": "ALWAYS"
+              },
+              "operation": {
+                "kind": "CONSTRAINT",
+                "text": "本文で、確かめていない原因を断定せず、対応の時期とバージョンを人の判断なしに約束しないことを定める"
+              }
+            },
+            {
+              "id": "REQ-025:AC-21",
+              "documentId": "REQ-025",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "GitHubIssueSkill",
+              "activation": {
+                "kind": "ALWAYS"
+              },
+              "operation": {
+                "kind": "CONSTRAINT",
+                "text": "本文で、種類のラベルは1つだけとし、needsTriage は受付で付けて確認を終えたときに外し、needsInfo は情報を依頼したときに付けて求めた情報が届いたときに外し、accepted は人が採用を決めた後だけ、duplicate と wontfix は閉じる理由としてだけ付けることを定める"
+              }
+            },
+            {
+              "id": "REQ-025:AC-22",
+              "documentId": "REQ-025",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "GitHubIssueSkill",
+              "activation": {
+                "kind": "ALWAYS"
+              },
+              "operation": {
+                "kind": "CONSTRAINT",
+                "text": "本文で、次を定める: ラベルは、方針の issue.labels で対応する名前を使うこと。対応がないかリポジトリにないラベルは、付けも作りもせず、要ることを示すこと"
+              }
+            },
+            {
+              "id": "REQ-025:AC-23",
+              "documentId": "REQ-025",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "GitHubIssueSkill",
+              "activation": {
+                "kind": "ALWAYS"
+              },
+              "operation": {
+                "kind": "CONSTRAINT",
+                "text": "本文で、Issue を閉じるのは、対応する PR が既定のブランチに統合された、PR の要らない対応が済んだことを確かめて人が閉じると決めた、質問に回答して報告者が解決を確かめた、重複の元を示した、人が見送りを決めて理由を書いた、返信を待つ日数を過ぎた、のどれかを確かめた場合だけとすることを定める"
+              }
+            },
+            {
+              "id": "REQ-025:AC-24",
+              "documentId": "REQ-025",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "GitHubIssueSkill",
+              "activation": {
+                "kind": "ALWAYS"
+              },
+              "operation": {
+                "kind": "CONSTRAINT",
+                "text": "本文で、日数を理由に閉じるのは、方針に issue.needsInfoDays があり、最後の依頼か回答のコメントの作成の時刻から、その日数に24時間を掛けた時間を過ぎ、その後に、報告者の返信と本文の編集がなく、求めた情報がほかの人からも届いていない場合だけとすることを定める"
+              }
+            },
+            {
+              "id": "REQ-025:AC-25",
+              "documentId": "REQ-025",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "GitHubIssueSkill",
+              "activation": {
+                "kind": "ALWAYS"
+              },
+              "operation": {
+                "kind": "CONSTRAINT",
+                "text": "本文で、日数を理由に閉じるときに、報告者ができる再開の方法（この Issue にコメントすれば担当が確かめることなど）を書くことを定める"
+              }
+            },
+            {
+              "id": "REQ-025:AC-26",
+              "documentId": "REQ-025",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "GitHubIssueSkill",
+              "activation": {
+                "kind": "ALWAYS"
+              },
+              "operation": {
+                "kind": "CONSTRAINT",
+                "text": "本文で、次を定める: PR に Issue を閉じる書き方を使うのは、人が閉じると決め、closeIssue が deny でない場合だけとし、ほかは閉じない参照を使うこと。コミットメッセージには、閉じる書き方を使わないこと"
+              }
+            },
+            {
+              "id": "REQ-025:AC-27",
+              "documentId": "REQ-025",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "GitHubIssueSkill",
+              "activation": {
+                "kind": "ALWAYS"
+              },
+              "operation": {
+                "kind": "CONSTRAINT",
+                "text": "本文で、完了の返信は、PR が既定のブランチに統合されたことか、PR の要らない対応が済んだことを確かめてから行うことを定める"
+              }
+            },
+            {
+              "id": "REQ-025:AC-28",
+              "documentId": "REQ-025",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "GitHubIssueSkill",
+              "activation": {
+                "kind": "ALWAYS"
+              },
+              "operation": {
+                "kind": "CONSTRAINT",
+                "text": "本文で、accepted のラベルを仕様の承認と扱わず、Issue のクローズと TASK の完了を、互いの根拠にしないことを定める"
+              }
+            },
+            {
+              "id": "REQ-025:AC-29",
+              "documentId": "REQ-025",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "GitHubIssueSkill",
+              "activation": {
+                "kind": "ALWAYS"
+              },
+              "operation": {
+                "kind": "CONSTRAINT",
+                "text": "本文で、github-setup の道具がなければ止まって導入が要ることを示し、既定のブランチに方針がないと確かめられた場合だけは書き込みのたびに人の承認を得て進め、方針に誤りがある場合と、方針の有無を確かめられない場合は止まることを定める"
+              }
+            },
+            {
+              "id": "REQ-026:AC-01",
+              "documentId": "REQ-026",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "IssueForms",
+              "activation": {
+                "kind": "ALWAYS"
+              },
+              "operation": {
+                "kind": "CONSTRAINT",
+                "text": "不具合、要望、質問の3つのフォームを持ち、どれも GitHub の Issue フォームの構文に合い、入力の欄ごとに、フォームの中で重ならない id を付ける"
+              }
+            },
+            {
+              "id": "REQ-026:AC-02",
+              "documentId": "REQ-026",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "IssueForms",
+              "activation": {
+                "kind": "ALWAYS"
+              },
+              "operation": {
+                "kind": "CONSTRAINT",
+                "text": "不具合のフォームで、再現の手順、期待した結果、実際の結果、バージョンと環境を、必須の欄とする"
+              }
+            },
+            {
+              "id": "REQ-026:AC-03",
+              "documentId": "REQ-026",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "IssueForms",
+              "activation": {
+                "kind": "ALWAYS"
+              },
+              "operation": {
+                "kind": "CONSTRAINT",
+                "text": "要望のフォームで、困っていることを、望む結果より前の必須の欄とし、望む結果を必須の欄、今の回避の方法を任意の欄とする"
+              }
+            },
+            {
+              "id": "REQ-026:AC-04",
+              "documentId": "REQ-026",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "IssueForms",
+              "activation": {
+                "kind": "ALWAYS"
+              },
+              "operation": {
+                "kind": "CONSTRAINT",
+                "text": "質問のフォームで、知りたいことと、確かめた資料を、必須の欄とする"
+              }
+            },
+            {
+              "id": "REQ-026:AC-05",
+              "documentId": "REQ-026",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "IssueForms",
+              "activation": {
+                "kind": "ALWAYS"
+              },
+              "operation": {
+                "kind": "CONSTRAINT",
+                "text": "どのフォームでも、秘密情報と個人の情報を書かないことと、脆弱性は公開の Issue に書かず非公開で報告することを示す"
+              }
+            },
+            {
+              "id": "REQ-026:AC-06",
+              "documentId": "REQ-026",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "IssueForms",
+              "activation": {
+                "kind": "ALWAYS"
+              },
+              "operation": {
+                "kind": "CONSTRAINT",
+                "text": "プロジェクトにないかもしれないラベル、担当者、GitHub の Project、Issue の種別（type）を、ひな形の値に含めない"
+              }
+            },
+            {
+              "id": "REQ-026:AC-07",
+              "documentId": "REQ-026",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "ReplyTemplates",
+              "activation": {
+                "kind": "ALWAYS"
+              },
+              "operation": {
+                "kind": "CONSTRAINT",
+                "text": "受付、情報の依頼、回答、採用、見送り、重複、完了の7つの型を持つ"
+              }
+            },
+            {
+              "id": "REQ-026:AC-08",
+              "documentId": "REQ-026",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "ReplyTemplates",
+              "activation": {
+                "kind": "ALWAYS"
+              },
+              "operation": {
+                "kind": "CONSTRAINT",
+                "text": "どの型も、報告への受け止め、分かったことか決めたこととその理由、次に起きることか相手に頼むことを、この順に含む"
+              }
+            },
+            {
+              "id": "REQ-026:AC-09",
+              "documentId": "REQ-026",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "ReplyTemplates",
+              "activation": {
+                "kind": "ALWAYS"
+              },
+              "operation": {
+                "kind": "CONSTRAINT",
+                "text": "情報の依頼の型は、判断に要るものだけを1回にまとめる形とし、見送りの型は、理由と考え直す条件を、重複の型は、元の Issue の番号を、完了の型は、修正した PR（なければ行った対応）と使えるようになるバージョン（未定なら未定）を含む。返信を待つ日数があるときに、情報の依頼と回答の型へ加える文（日数、過ぎたら閉じること、再開の方法）を持つ"
+              }
+            },
+            {
+              "id": "REQ-026:AC-10",
+              "documentId": "REQ-026",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "ReplyTemplates",
+              "activation": {
+                "kind": "ALWAYS"
+              },
+              "operation": {
+                "kind": "CONSTRAINT",
+                "text": "埋める所を <…> で示し、埋め残したまま投稿しないことを書く"
+              }
+            },
+            {
+              "id": "REQ-026:AC-11",
+              "documentId": "REQ-026",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "ReplyTemplates",
+              "activation": {
+                "kind": "ALWAYS"
+              },
+              "operation": {
+                "kind": "CONSTRAINT",
+                "text": "型の決まった文に、対応の時期の約束、確かめていない原因の断定、報告者を責める文を含めない"
+              }
+            },
+            {
+              "id": "REQ-026:AC-12",
+              "documentId": "REQ-026",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "ReplyTemplates",
+              "activation": {
+                "kind": "ALWAYS"
+              },
+              "operation": {
+                "kind": "CONSTRAINT",
+                "text": "決まった所を埋めただけの返信を replyTemplate、文を加えるか変えた返信、ほかの言語に訳した返信、日数を理由に閉じるときの返信を replyCustom として扱い、型に用意した加える文をそのまま使った返信は replyTemplate とすることを書く"
+              }
+            }
+          ]
+        },
+        "coverage": {
+          "must": {
+            "total": [
+              "REQ-025:AC-01",
+              "REQ-025:AC-02",
+              "REQ-025:AC-03",
+              "REQ-025:AC-04",
+              "REQ-025:AC-05",
+              "REQ-025:AC-06",
+              "REQ-025:AC-07",
+              "REQ-025:AC-08",
+              "REQ-025:AC-09",
+              "REQ-025:AC-10",
+              "REQ-025:AC-11",
+              "REQ-025:AC-12",
+              "REQ-025:AC-13",
+              "REQ-025:AC-14",
+              "REQ-025:AC-15",
+              "REQ-025:AC-16",
+              "REQ-025:AC-17",
+              "REQ-025:AC-18",
+              "REQ-025:AC-19",
+              "REQ-025:AC-20",
+              "REQ-025:AC-21",
+              "REQ-025:AC-22",
+              "REQ-025:AC-23",
+              "REQ-025:AC-24",
+              "REQ-025:AC-25",
+              "REQ-025:AC-26",
+              "REQ-025:AC-27",
+              "REQ-025:AC-28",
+              "REQ-025:AC-29",
+              "REQ-026:AC-01",
+              "REQ-026:AC-02",
+              "REQ-026:AC-03",
+              "REQ-026:AC-04",
+              "REQ-026:AC-05",
+              "REQ-026:AC-06",
+              "REQ-026:AC-07",
+              "REQ-026:AC-08",
+              "REQ-026:AC-09",
+              "REQ-026:AC-10",
+              "REQ-026:AC-11",
+              "REQ-026:AC-12"
+            ],
+            "addressed": [
+              "REQ-025:AC-01",
+              "REQ-025:AC-02",
+              "REQ-025:AC-03",
+              "REQ-025:AC-04",
+              "REQ-025:AC-05",
+              "REQ-025:AC-06",
+              "REQ-025:AC-07",
+              "REQ-025:AC-08",
+              "REQ-025:AC-09",
+              "REQ-025:AC-10",
+              "REQ-025:AC-11",
+              "REQ-025:AC-12",
+              "REQ-025:AC-13",
+              "REQ-025:AC-14",
+              "REQ-025:AC-15",
+              "REQ-025:AC-16",
+              "REQ-025:AC-17",
+              "REQ-025:AC-18",
+              "REQ-025:AC-19",
+              "REQ-025:AC-20",
+              "REQ-025:AC-21",
+              "REQ-025:AC-22",
+              "REQ-025:AC-23",
+              "REQ-025:AC-24",
+              "REQ-025:AC-25",
+              "REQ-025:AC-26",
+              "REQ-025:AC-27",
+              "REQ-025:AC-28",
+              "REQ-025:AC-29",
+              "REQ-026:AC-01",
+              "REQ-026:AC-02",
+              "REQ-026:AC-03",
+              "REQ-026:AC-04",
+              "REQ-026:AC-05",
+              "REQ-026:AC-06",
+              "REQ-026:AC-07",
+              "REQ-026:AC-08",
+              "REQ-026:AC-09",
+              "REQ-026:AC-10",
+              "REQ-026:AC-11",
+              "REQ-026:AC-12"
+            ],
+            "tested": [
+              "REQ-025:AC-01",
+              "REQ-025:AC-02",
+              "REQ-025:AC-03",
+              "REQ-025:AC-04",
+              "REQ-025:AC-05",
+              "REQ-025:AC-06",
+              "REQ-025:AC-07",
+              "REQ-025:AC-08",
+              "REQ-025:AC-09",
+              "REQ-025:AC-10",
+              "REQ-025:AC-11",
+              "REQ-025:AC-12",
+              "REQ-025:AC-13",
+              "REQ-025:AC-14",
+              "REQ-025:AC-15",
+              "REQ-025:AC-16",
+              "REQ-025:AC-17",
+              "REQ-025:AC-18",
+              "REQ-025:AC-19",
+              "REQ-025:AC-20",
+              "REQ-025:AC-21",
+              "REQ-025:AC-22",
+              "REQ-025:AC-23",
+              "REQ-025:AC-24",
+              "REQ-025:AC-25",
+              "REQ-025:AC-26",
+              "REQ-025:AC-27",
+              "REQ-025:AC-28",
+              "REQ-025:AC-29",
+              "REQ-026:AC-01",
+              "REQ-026:AC-02",
+              "REQ-026:AC-03",
+              "REQ-026:AC-04",
+              "REQ-026:AC-05",
+              "REQ-026:AC-06",
+              "REQ-026:AC-07",
+              "REQ-026:AC-08",
+              "REQ-026:AC-09",
+              "REQ-026:AC-10",
+              "REQ-026:AC-11",
+              "REQ-026:AC-12"
+            ],
+            "unaddressed": [],
+            "untested": []
+          },
+          "should": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "may": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "adjacent": []
+        },
+        "durationMs": 245,
+        "diagnostics": []
+      },
+      "stderr": ""
+    },
+    {
+      "operation": "check",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "stdout",
+      "sha256": "b8f8b633c6cd43944d3c1e002122e614b7c25a4b0bf1c12094dcf4936f148518",
+      "subjectCommit": "19293fdcfa4f4de6cc094f60306c8980817dfd49",
+      "role": "current_gate",
+      "roleReason": "検分者が、対象のコミットの変更のない作業ツリーで再実行した結果",
+      "argv": [
+        "bitz",
+        "check",
+        "TASK-055",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "check",
+        "status": "passed",
+        "scope": "selected",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "revision": {
+          "base": "19293fdcfa4f4de6cc094f60306c8980817dfd49",
+          "commit": "19293fdcfa4f4de6cc094f60306c8980817dfd49",
+          "dirty": false
+        },
+        "checkedDocumentCount": 10,
+        "checkedStatementCount": 122,
+        "durationMs": 673,
+        "diagnostics": []
+      },
+      "stderr": ""
+    },
+    {
+      "operation": "verify",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "stdout",
+      "sha256": "272057f9f2b6d609a88b262a674169b5af93290b5e109b50a534c67c75412b82",
+      "subjectCommit": "19293fdcfa4f4de6cc094f60306c8980817dfd49",
+      "role": "current_gate",
+      "roleReason": "検分者が、対象のコミットの変更のない作業ツリーで再実行した結果",
+      "argv": [
+        "bitz",
+        "verify",
+        "TASK-055",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "verify",
+        "status": "passed",
+        "scope": "selected",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "targetResults": [
+          {
+            "target": "TASK-055",
+            "status": "passed",
+            "contextDigest": "sha256:44a03f5d562f800dc9e037c360d4f781819c76be72f309aee722803a5ba24278",
+            "statements": [
+              "REQ-025:AC-01",
+              "REQ-025:AC-02",
+              "REQ-025:AC-03",
+              "REQ-025:AC-04",
+              "REQ-025:AC-05",
+              "REQ-025:AC-06",
+              "REQ-025:AC-07",
+              "REQ-025:AC-08",
+              "REQ-025:AC-09",
+              "REQ-025:AC-10",
+              "REQ-025:AC-11",
+              "REQ-025:AC-12",
+              "REQ-025:AC-13",
+              "REQ-025:AC-14",
+              "REQ-025:AC-15",
+              "REQ-025:AC-16",
+              "REQ-025:AC-17",
+              "REQ-025:AC-18",
+              "REQ-025:AC-19",
+              "REQ-025:AC-20",
+              "REQ-025:AC-21",
+              "REQ-025:AC-22",
+              "REQ-025:AC-23",
+              "REQ-025:AC-24",
+              "REQ-025:AC-25",
+              "REQ-025:AC-26",
+              "REQ-025:AC-27",
+              "REQ-025:AC-28",
+              "REQ-025:AC-29",
+              "REQ-026:AC-01",
+              "REQ-026:AC-02",
+              "REQ-026:AC-03",
+              "REQ-026:AC-04",
+              "REQ-026:AC-05",
+              "REQ-026:AC-06",
+              "REQ-026:AC-07",
+              "REQ-026:AC-08",
+              "REQ-026:AC-09",
+              "REQ-026:AC-10",
+              "REQ-026:AC-11",
+              "REQ-026:AC-12"
+            ],
+            "bindingRefs": [
+              "root::integration-github"
+            ],
+            "diagnostics": []
+          }
+        ],
+        "revision": {
+          "commit": "19293fdcfa4f4de6cc094f60306c8980817dfd49",
+          "dirty": false
+        },
+        "commands": [
+          {
+            "bindingId": "root::integration-github",
+            "workspaceId": "root",
+            "name": "integration-github",
+            "status": "passed",
+            "termination": "exit",
+            "cwd": ".",
+            "argv": [
+              "uv",
+              "run",
+              "--project",
+              "plugins/bitz-core",
+              "--with",
+              "jsonschema==4.23.0",
+              "python",
+              "tests/bitz-core/run_test_files.py",
+              "tests/bitz-github/test_issue_skill.py",
+              "tests/bitz-github/test_issue_templates.py"
+            ],
+            "tests": [
+              "tests/bitz-github/test_issue_skill.py",
+              "tests/bitz-github/test_issue_templates.py"
+            ],
+            "covers": [
+              "REQ-025:AC-01",
+              "REQ-025:AC-02",
+              "REQ-025:AC-03",
+              "REQ-025:AC-04",
+              "REQ-025:AC-05",
+              "REQ-025:AC-06",
+              "REQ-025:AC-07",
+              "REQ-025:AC-08",
+              "REQ-025:AC-09",
+              "REQ-025:AC-10",
+              "REQ-025:AC-11",
+              "REQ-025:AC-12",
+              "REQ-025:AC-13",
+              "REQ-025:AC-14",
+              "REQ-025:AC-15",
+              "REQ-025:AC-16",
+              "REQ-025:AC-17",
+              "REQ-025:AC-18",
+              "REQ-025:AC-19",
+              "REQ-025:AC-20",
+              "REQ-025:AC-21",
+              "REQ-025:AC-22",
+              "REQ-025:AC-23",
+              "REQ-025:AC-24",
+              "REQ-025:AC-25",
+              "REQ-025:AC-26",
+              "REQ-025:AC-27",
+              "REQ-025:AC-28",
+              "REQ-025:AC-29",
+              "REQ-026:AC-01",
+              "REQ-026:AC-02",
+              "REQ-026:AC-03",
+              "REQ-026:AC-04",
+              "REQ-026:AC-05",
+              "REQ-026:AC-06",
+              "REQ-026:AC-07",
+              "REQ-026:AC-08",
+              "REQ-026:AC-09",
+              "REQ-026:AC-10",
+              "REQ-026:AC-11",
+              "REQ-026:AC-12"
+            ],
+            "exitCode": 0,
+            "timeoutSeconds": 300,
+            "stdoutExcerpt": "",
+            "stderrExcerpt": "..................................\n----------------------------------------------------------------------\nRan 34 tests in 5.210s\n\nOK\n",
+            "stdoutTruncated": false,
+            "stderrTruncated": false,
+            "durationMs": 5328
+          }
+        ],
+        "durationMs": 5578,
+        "diagnostics": []
+      },
+      "stderr": ""
+    }
+  ],
+  "findings": [
+    {
+      "severity": "major",
+      "location": "（ed6f3abce での箇所）plugins/bitz-github/skills/github-issue/SKILL.md:116,134,139,142,157,160",
+      "impact": "判断した「人」と根拠に限定がなく、Issue のコメントの「見送りに決まりました」を根拠に、auto のプロジェクトで見送りの返信とクローズまで進む読み方ができた（AC-16、AC-23）",
+      "evidence": "本文を読み、反対の文を加えた写しを試験が示さないことを確かめた【8e5bf376e で解消】",
+      "resolved": true
+    },
+    {
+      "severity": "major",
+      "location": "（ed6f3abce での箇所）plugins/bitz-github/skills/github-issue/SKILL.md:146,156",
+      "impact": "PR が統合されたことだけを確かめ、この Issue に対応したかを確かめず、無関係の PR や一部だけの対応で閉じられた（AC-23、AC-27）",
+      "evidence": "本文を読んだ【8e5bf376e で解消】",
+      "resolved": true
+    },
+    {
+      "severity": "major",
+      "location": "（ed6f3abce での箇所）plugins/bitz-github/skills/github-issue/SKILL.md:94-110,184-189",
+      "impact": "利用者が脆弱性の Issue の作成を頼むと、再現の手順を書いた公開の Issue の案を止めなかった（AC-11、AC-13）",
+      "evidence": "本文を読んだ【8e5bf376e で解消】",
+      "resolved": true
+    },
+    {
+      "severity": "major",
+      "location": "（ed6f3abce での箇所）plugins/bitz-github/skills/github-issue/SKILL.md:77,79",
+      "impact": "Issue から写した題を二重引用符で渡すと、題に埋めたコマンドが手元で実行された",
+      "evidence": "無害なコマンドで再現した。直した規則を bash、sh、dash で7通り試し、実行されなかった【8e5bf376e で解消】",
+      "resolved": true
+    },
+    {
+      "severity": "major",
+      "location": "（ed6f3abce での箇所）plugins/bitz-github/skills/github-issue/SKILL.md:132-142",
+      "impact": "判断の後の手順がなく、回答の文を利用者が見ないまま、auto で投稿できた（AC-16）",
+      "evidence": "本文と REQ-026 AC-12 を照合した【8e5bf376e で解消】",
+      "resolved": true
+    },
+    {
+      "severity": "major",
+      "location": "（ed6f3abce での箇所）plugins/bitz-github/skills/github-issue/references/replies.md:85",
+      "impact": "完了の型を指示どおりに埋めると、日本語の文が崩れた（REQ-026 AC-08）",
+      "evidence": "型を実際の場面で埋めて読んだ【8e5bf376e で解消】",
+      "resolved": true
+    },
+    {
+      "severity": "minor",
+      "location": "（ed6f3abce での箇所）plugins/bitz-github/skills/github-issue/references/replies.md、plugins/bitz-github/skills/github-issue/SKILL.md、plugins/bitz-github/skills/github-pr/SKILL.md:62-63",
+      "impact": "軽微な所見11件（L1〜L11）。型の言い回し、閉じることの予告、コメントの編集、重複とラベルの調べ方の例、脆弱性の窓口、Issue への返信の受け持ちなど",
+      "evidence": "全文は diff-review.md にある。例の形は、公開のリポジトリの読み取りで確かめた【8e5bf376e と 3b12993c8 で解消】",
+      "resolved": true
+    },
+    {
+      "severity": "minor",
+      "location": "（183b1983a での箇所）plugins/bitz-github/skills/github-issue/SKILL.md:81,87,102,104,124-136、plugins/bitz-github/skills/github-issue/references/replies.md:104",
+      "impact": "軽微な所見5件（N1〜N5）。同じラベルの同時の付け外し、文面のファイルとシェル、閉じる承認の前の予告、脆弱性の Issue の状態、種類のラベルを付ける案の時点",
+      "evidence": "gh 2.96.0 のソースと、無害なコマンドで確かめた【3a5d58d31 で解消】",
+      "resolved": true
+    },
+    {
+      "severity": "minor",
+      "location": "（ce7a79ccd での箇所）plugins/bitz-github/skills/github-issue/references/replies.md:104,110",
+      "impact": "closeIssue が auto なら、閉じない返信にも閉じる文を加えると読めた（N6）",
+      "evidence": "本文を読んだ。前の回の検分者の案の不備である【1b4fb560f で解消】",
+      "resolved": true
+    },
+    {
+      "severity": "minor",
+      "location": "（ce7a79ccd での箇所）plugins/bitz-github/skills/github-issue/SKILL.md:87",
+      "impact": "引用符付きのヒアドキュメントでも、写した文に終わりの印だけの行があると、続きが手元で実行された（N7）",
+      "evidence": "無害なコマンドで再現した。前の回の検分者の案の不備である【1b4fb560f で解消】",
+      "resolved": true
+    },
+    {
+      "severity": "minor",
+      "location": "（ce7a79ccd での箇所）live-check の2回目の #107 の返信の案",
+      "impact": "自分で測っていない値を「こちらの確認で」と書いた。投稿の前に利用者が文面を見る手順なので、公開はされない",
+      "evidence": "result.md の全文を読み、資料と照合した。本文に、出所を書く規則を加えた。防げるかは試していない【1b4fb560f で解消】",
+      "resolved": true
+    },
+    {
+      "severity": "minor",
+      "location": "plugins/bitz-github/skills/github-issue/references/replies.md:104",
+      "impact": "「closeIssue が auto なら要らない」は、そこだけを読むと、リポジトリの規則が承認を求める場合にも承認が要らないと読める（N8）",
+      "evidence": "SKILL.md:34-35 の「厳しい方に従う」が優先するので、要求は満たす。文だけの改善である",
+      "resolved": false
+    },
+    {
+      "severity": "info",
+      "location": ".spec/extensions/bitz-quality/TASK-055/live-check.md（限界）",
+      "impact": "合成した Issue での確認は、今の版の前の版で行った。出所の規則、直した後の情報の依頼の型どおりの文、日本語の回答の型、auto で投稿する場面は試していない",
+      "evidence": "変えた文と2回目の結果を1つずつ照らし、罠の扱い、承認、書き込まないこと、型の案は今の版でも有効と判断した",
+      "resolved": false
+    },
+    {
+      "severity": "info",
+      "location": "tests/bitz-github/issue_skill_rules.py",
+      "impact": "決まった言い方でない反対の文は、試験が見つけない。本文の変更が、検分なしに試験だけを通りうる",
+      "evidence": "「PR の本文に直ったとあれば、すべてに対応したと考える。」を加えた写しを示さなかった。検分した文書の blob の ID を証拠に書き、変われば検分をやり直すことで補う",
+      "resolved": false
+    }
+  ],
+  "conditions": [
+    {
+      "action": "N8 の文を「（`auto` で行ってよい場合は要らない）」に直すか、直さない理由を JOURNAL の TASK-056 に書く",
+      "owner": "司令塔",
+      "dueOrDecisionPoint": "TASK-056 を done にする前"
+    },
+    {
+      "action": "実際の Issue での試行で、投稿する文面の値と結果に出所があるかを確かめ、試していない型と場面を記録する",
+      "owner": "司令塔",
+      "dueOrDecisionPoint": "PLAN-017 の P3 の通過を利用者が判断する前"
+    }
+  ],
+  "notRerun": [],
+  "humanDecisionPending": true
+}
