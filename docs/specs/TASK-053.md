@@ -13,7 +13,7 @@
 | 種別 | TASK |
 | 状態 | `open` |
 | 元パス | `.spec/tasks/TASK-053.md` |
-| 宣言関係 | addresses: [REQ-023:AC-01](REQ-023.md), addresses: [REQ-023:AC-02](REQ-023.md), addresses: [REQ-023:AC-03](REQ-023.md), addresses: [REQ-023:AC-04](REQ-023.md), addresses: [REQ-023:AC-05](REQ-023.md), addresses: [REQ-023:AC-06](REQ-023.md), addresses: [REQ-023:AC-07](REQ-023.md), addresses: [REQ-023:AC-08](REQ-023.md), addresses: [REQ-023:AC-09](REQ-023.md), addresses: [REQ-023:AC-10](REQ-023.md), addresses: [REQ-023:AC-11](REQ-023.md), addresses: [REQ-023:AC-12](REQ-023.md), addresses: [REQ-023:AC-13](REQ-023.md), addresses: [REQ-023:AC-14](REQ-023.md), requires: [TASK-052](TASK-052.md), x-plan: [PLAN-015](PLAN-015.md) |
+| 宣言関係 | addresses: [REQ-023:AC-01](REQ-023.md), addresses: [REQ-023:AC-02](REQ-023.md), addresses: [REQ-023:AC-03](REQ-023.md), addresses: [REQ-023:AC-04](REQ-023.md), addresses: [REQ-023:AC-05](REQ-023.md), addresses: [REQ-023:AC-06](REQ-023.md), addresses: [REQ-023:AC-07](REQ-023.md), addresses: [REQ-023:AC-08](REQ-023.md), addresses: [REQ-023:AC-09](REQ-023.md), addresses: [REQ-023:AC-10](REQ-023.md), addresses: [REQ-023:AC-11](REQ-023.md), addresses: [REQ-023:AC-12](REQ-023.md), addresses: [REQ-023:AC-13](REQ-023.md), addresses: [REQ-023:AC-14](REQ-023.md), requires: [TASK-052](../archive/TASK-052.md), x-plan: [PLAN-015](PLAN-015.md) |
 | 逆引き関係 | - |
 
 

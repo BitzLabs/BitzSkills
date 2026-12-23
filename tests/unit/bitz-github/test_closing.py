@@ -75,6 +75,19 @@ class ClosingTests(unittest.TestCase):
         for separator in (" or ", ". ", " see ", " android ", " + "):
             self.assert_found(f"closes #1{separator}#2", "Owner/Repo#1")
 
+    def test_following_link_whose_text_is_not_a_number(self):
+        """規範 §7: 続く参照が、番号でない文のリンクでも、URL の指すものを示し、その後ろも続ける。"""
+        self.assert_found("closes #1, [説明の文](https://github.com/a/b/issues/2)", "Owner/Repo#1", "a/b#2")
+        self.assert_found("closes #1 and [the bug](<https://github.com/a/b/pull/2>), #3", "Owner/Repo#1", "a/b#2", "Owner/Repo#3")
+        self.assert_found("closes [x](https://github.com/a/b/issues/1), [y](https://github.com/a/b/issues/2)", "a/b#1", "a/b#2")
+        self.assert_found("closes #1, [説明の文](https://example.org/a/b/issues/2)", "Owner/Repo#1")
+
+    def test_limit_of_the_separators(self):
+        """規範 §7: 区切りは、合わせて100個まで。`and` は1つに数える。"""
+        for separators, found in ((" " * 100, True), (" " * 101, False), ("," * 100, True), ("," * 101, False),
+                                  (" " * 99 + "and", True), (" " * 99 + "and ", False)):
+            self.assert_found(f"closes #1{separators}#2", "Owner/Repo#1", *(["Owner/Repo#2"] if found else []))
+
     def test_text_before_the_keyword(self):
         """規範 §7: 直前か直後が英数字なら当てない。ほかの文字（日本語を含む）の後なら当てる。"""
         for text in ("disclose #1", "xfix #1", "9fixes #1", "prefixes #1", "prefix #1", "fixture #1", "closeGH-1", "fixtures/core#12"):
