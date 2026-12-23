@@ -18,6 +18,15 @@ phases:
       - check: clean
       - lint: clean
       - manual: 独立の検分で REQ-025・REQ-026・PLAN-017・TASK-055・TASK-056 に重大な指摘が残っていないことを確かめた
+    passed:
+      commit: "5b58251fd16f94e29e17aefb7c1da233f3a90482"
+      at: "2026-12-23"
+      by: "hide"
+      manual:
+        - condition: "独立の検分で REQ-025・REQ-026・PLAN-017・TASK-055・TASK-056 に重大な指摘が残っていないことを確かめた"
+          result: "独立の検分を2回行った。1回目の重大な指摘6件は再検分で解消を確かめ、2回目の重大1件と軽微な点は、検分の担当が再検分は不要とした案のとおりに直した"
+      notes:
+        - "検査の変更（.spec/extensions/bitz-doc.yaml）: 生成する仕様書の章に REQ-025 と REQ-026 を加え、章の説明を合わせただけで、検査は弱めていない"
   - id: P2
     title: "スキルとひな形"
     exit:
