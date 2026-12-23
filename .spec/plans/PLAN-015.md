@@ -60,6 +60,15 @@ phases:
       - verify: {scope: phase}
       - quality: {scope: phase}
       - manual: このリポジトリの実際の1つの作業を、開始から片付けまで github-pr の手順で行い、承認していない書き込みがなく、起きた止まるべき場面で止まったことを確かめた
+    passed:
+      commit: "2dacf28fc6a645e3e7de72dda3351e7f24d30ed1"
+      at: "2026-12-23"
+      by: "hide"
+      manual:
+        - condition: "このリポジトリの実際の1つの作業を、開始から片付けまで github-pr の手順で行い、承認していない書き込みがなく、起きた止まるべき場面で止まったことを確かめた"
+          result: "提案49 の進捗の更新（PR #573）を、開始から片付けまで github-pr の手順で行った。承認していない書き込みはなく、PR の作成の前、必須のチェックの報告がない統合の確認、統合の承認の前の3つの場面で止まった。1か所だけ、統合後の main の CI が終わる前に片付けへ進み、本文の順序と違った（CI は後で成功を確かめた）。このことを承知のうえで通過とする"
+      notes:
+        - "検査の変更（.spec/requirements/REQ-023.md、tests/bitz-github/test_pr_skill.py）: REQ-023 は試験の登録だけで、要件の意味は変わっていない。test_pr_skill.py は新しい試験で、なくなった試験はない"
 ---
 
 # PLAN-015 Git と PR の作業のスキル github-pr と、開始・統合・片付けの前の確認を作る（提案49 S3）
