@@ -6,16 +6,10 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 import re
 
+from bitz_github.findings import Reason
+
 _KEBAB = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 _SHOWN = 5  # 1つの理由に示すブランチの名前の数
-
-
-@dataclass(frozen=True)
-class Reason:
-    """`blocked` か `unresolved` の理由の1件。"""
-
-    code: str
-    message: str
 
 
 @dataclass(frozen=True)

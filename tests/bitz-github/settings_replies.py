@@ -133,7 +133,8 @@ def classic_body(*, enforce_admins: bool = True, force: bool = False, deletions:
 
 
 def classic_reviews(count: int = 0, **allowances: list) -> dict:
-    found: dict = {"url": SECRET, "required_approving_review_count": count, "dismiss_stale_reviews": False}
+    found: dict = {"url": SECRET, "required_approving_review_count": count, "dismiss_stale_reviews": False,
+                   "require_code_owner_reviews": False}
     if allowances:
         found["bypass_pull_request_allowances"] = {"users": [], "teams": [], "apps": [], **allowances}
     return {"required_pull_request_reviews": found}

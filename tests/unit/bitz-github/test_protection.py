@@ -11,7 +11,7 @@ import unittest
 SCRIPTS = Path(__file__).resolve().parents[3] / "plugins/bitz-github/skills/github-setup/scripts"
 sys.path.insert(0, str(SCRIPTS))
 
-from bitz_github import api, protection  # noqa: E402
+from bitz_github import api, checkrender, protection  # noqa: E402
 from bitz_github.compare import Snapshot, compare  # noqa: E402
 from bitz_github.reading import Listing, Reading, listing, read_page  # noqa: E402
 
@@ -61,7 +61,8 @@ def flags(**changes: bool) -> dict:
 
 
 def reviews(count: int = 0, **changes: object) -> dict:
-    return {"required_pull_request_reviews": {"required_approving_review_count": count, **changes}}
+    return {"required_pull_request_reviews": {"required_approving_review_count": count,
+                                               "require_code_owner_reviews": False, **changes}}
 
 
 def classic_checks(*names: str, strict: bool = False, apps: dict | None = None) -> dict:
@@ -400,6 +401,33 @@ class ReadingTests(unittest.TestCase):
         self.assert_unread("merge.requireUpToDate", False, NO_RULES, checks)
         self.assertEqual(judge("merge.requiredChecks", ["b"], NO_RULES, classic(
             {"required_status_checks": {"strict": False, "checks": []}})).result, X)
+
+    def test_unknown_parameters_are_effective(self):
+        """規範 04 §8: 有効でないと分かる値のほかは、知らない名前と形の指定も、すべて有効とする。"""
+        for value, effective in (
+            (True, True), (3, True), (-1, True), (0.5, True), ("x", True), ("false", True), ([1], True), ([None], True), ({"a": 1}, True),
+            ({"enabled": True}, True), ({"enabled": None}, True), ({"enabled": 0}, True), ({"a": False}, True),
+            (False, False), (None, False), (0, False), (0.0, False), ("", False), ([], False), ({}, False), ({"enabled": False}, False),
+            ({"enabled": False, "a": 1}, False),
+        ):
+            with self.subTest(value=value):
+                self.assertEqual(rulesets(pull_request(later=value)).conditions, frozenset(("pull_request.later",) if effective else ()))
+
+    def test_review_conditions_for_the_merge_check(self):
+        """規範 04 §8: 別に読む指定は示さない。CODEOWNERS と最後のプッシュの承認を示す。`check` の結果は変えない。"""
+        rules = rulesets(pull_request(
+            3, allowed_merge_methods=["merge"], dismiss_stale_reviews_on_push=True, dismissal_restriction={"enabled": True},
+            require_code_owner_review=True, require_last_push_approval=False), rule("merge_queue", merge_method="MERGE", other=True))
+        self.assertEqual(rules.conditions, {"pull_request.require_code_owner_review"})
+        old = classic(reviews(require_code_owner_reviews=True, require_last_push_approval=True))
+        self.assertEqual(old.conditions, {"require_code_owner_reviews", "require_last_push_approval"})
+        self.assertEqual(classic(reviews(require_last_push_approval=False)).conditions, frozenset())
+        self.assertEqual(protection.combine([rules, old]).conditions, rules.conditions | old.conditions)
+        for broken in (reviews(require_code_owner_reviews=None), reviews(require_last_push_approval="x")):
+            part = classic(broken)
+            self.assertTrue(part.reasons(protection.CONDITIONS))
+            self.assertEqual(part.reasons(protection.PULL_REQUEST, protection.APPROVALS, protection.NAMES), [])
+            self.assertEqual(checkrender.unlisted_notes(Snapshot(labels=Listing(), rulesets=NO_RULES, classic=part)), [])
 
     def test_only_exact_replies_mean_absent_or_unavailable(self):
         """規範 §2: 設定がないことと利用不可は、状態コードと文面が等しい場合だけ認める。"""

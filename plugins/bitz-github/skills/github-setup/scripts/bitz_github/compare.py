@@ -140,7 +140,7 @@ _COMPOSED: Mapping[str, _Composed] = {
 }
 
 
-def _repository_methods(snapshot: Snapshot) -> Protection:
+def repository_methods(snapshot: Snapshot) -> Protection:
     """リポジトリの設定が許す統合の方法を、ほかの仕組みと同じ制限の形にする。"""
     parts = []
     for method in METHODS:
@@ -155,7 +155,7 @@ def _repository_methods(snapshot: Snapshot) -> Protection:
 def _composed_item(key: str, expected: object, snapshot: Snapshot) -> Item:
     composed = snapshot.composed
     if key == "merge.methods":
-        composed = p.combine([composed, _repository_methods(snapshot)])
+        composed = p.combine([composed, repository_methods(snapshot)])
     elif not composed.available:
         return Item(key, UNAVAILABLE, expected, None, p.UNAVAILABLE_BOTH)
     rule = _COMPOSED[key]

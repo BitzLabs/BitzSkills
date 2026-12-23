@@ -51,13 +51,37 @@ class ArgumentTests(unittest.TestCase):
                 self.assert_reasons(["start-check", name], "名前がない", "知らないオプション")
         self.assert_reasons(["policy", "feat/x"], "余分な引数")
 
+    def test_merge_check(self):
+        """規範 04 §1: 番号をちょうど1つ取り、`--draft` を受け付けない。`--expect-head` は、省略しない ID とする。"""
+        head = "a" * 40
+        self.assertEqual(parse(["merge-check", "12"]),
+                         Options(command="merge-check", repo=None, draft=None, format="text", pull=12))
+        self.assertEqual(parse(["merge-check", "--expect-head", head, "7", "--repo=o/r", "--format=json"]),
+                         Options(command="merge-check", repo="o/r", draft=None, format="json", pull=7, expect_head=head))
+        self.assertEqual(parse(["merge-check", "7", f"--expect-head={'0' * 64}"]).expect_head, "0" * 64)
+        self.assert_reasons(["merge-check"], "番号がない")
+        self.assert_reasons(["merge-check", "1", "2"], "余分な引数")
+        self.assert_reasons(["merge-check", "1", "--draft", "x"], "`--draft` を使えない")
+        for number in ("0", "01", "#1", "1.0", "x", "", "１", "1" * 30, "1 "):
+            with self.subTest(number=number):
+                self.assert_reasons(["merge-check", number], "整数でない")
+        self.assert_reasons(["merge-check", "-1"], "番号がない", "知らないオプション")
+        for value in ("a" * 39, "A" * 40, "a" * 41, "main", "", "g" * 40, "a" * 40 + "\n"):
+            with self.subTest(value=value):
+                self.assert_reasons(["merge-check", "1", f"--expect-head={value}"], "`--expect-head` の値")
+        self.assert_reasons(["merge-check", "1", "--expect-head"], "`--expect-head` の値がない")
+
+    def test_expected_commit_is_only_for_the_merge_check(self):
+        for arguments in (["policy"], ["check"], ["start-check", "x"]):
+            self.assert_reasons([*arguments, "--expect-head", "a" * 40], "`--expect-head` を使えない")
+
     def test_draft_path_is_kept_as_written(self):
         self.assertEqual(parse(["policy", "--draft", "./x/../y=z"]).draft, "./x/../y=z")
         self.assertEqual(parse(["policy", "--draft", "-"]).draft, "-")
         self.assertEqual(parse(["policy", "--draft=--odd"]).draft, "--odd")
 
     def test_command_is_required_and_single(self):
-        self.assert_reasons([], "`policy`、`check`、`start-check` のどれかがない")
+        self.assert_reasons([], "`policy`、`check`、`start-check`、`merge-check` のどれかがない")
         self.assert_reasons(["apply"], "知らないコマンド")
         self.assert_reasons(["policy", "extra"], "余分な引数")
 
@@ -116,7 +140,7 @@ class ArgumentTests(unittest.TestCase):
                 self.assertNotIn("user", "".join(reasons))
 
     def test_usage_lists_every_option(self):
-        for word in ("policy", "check", "start-check", "--repo", "--draft", "--format", "json|text", "--help"):
+        for word in ("policy", "check", "start-check", "merge-check", "--expect-head", "--repo", "--draft", "--format", "json|text", "--help"):
             self.assertIn(word, USAGE)
 
 

@@ -51,8 +51,13 @@ def repository_endpoint(name: str) -> str:
     return f"repos/{name}"
 
 
+def branch_path(branch: str) -> str:
+    """`repos/<owner>/<repo>` の後の部分。"""
+    return f"/git/ref/heads/{quote(branch, safe='/')}"
+
+
 def branch_endpoint(name: str, branch: str) -> str:
-    return f"repos/{name}/git/ref/heads/{quote(branch, safe='/')}"
+    return repository_endpoint(name) + branch_path(branch)
 
 
 def policy_endpoint(name: str, commit: str) -> str:
