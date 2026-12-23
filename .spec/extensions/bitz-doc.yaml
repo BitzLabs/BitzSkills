@@ -21,6 +21,7 @@ chapters:
       - "REQ-011"
       - "REQ-015"
       - "REQ-018"
+      - "REQ-019"
   - id: "skills"
     title: "スキル統合と運用"
     summary: "リポジトリ内のスキル複製配置、7 スキルの Core 1.1 / bitz-sdd 0.15 対応、および試験の層と構造の基準統合に関する要件。"
