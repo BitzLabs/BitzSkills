@@ -62,6 +62,8 @@ python3 <github-setup>/scripts/github_setup.py cleanup-check <ブランチの名
 | PR と Issue への、決まった型の返信 | `replyTemplate` |
 | PR と Issue への、ほかの返信とコメント | `replyCustom` |
 
+Issue への返信は、`github-issue` の手順で行う。
+
 - 表にない GitHub への書き込みも、方針に自動化の値があれば従う（`closeIssue`、`label` など）。値がなければ、`ask` と同じに扱う。手元の書き込みは、利用者の指示とリポジトリの規則による。どちらも触れていなければ、承認を得る。
 - 承認を求めるときは、行う操作、対象の名前、コミットの ID、確認の理由を示す。統合では、使う方法、閉じる Issue と PR、必須でないチェックの失敗と未完了も示す。
 - 承認は、示した操作とコミットだけに効く。承認を得た後に、PR の先頭のコミットか、承認で示した内容が変われば、承認を取り直す。
