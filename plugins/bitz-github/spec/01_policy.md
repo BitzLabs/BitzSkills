@@ -73,10 +73,13 @@ GitHub への要求は `gh api` の GET だけとし、ホストを `github.com`
 |---|---|---|---|
 | `schemaVersion` | 文字列 `"1.0"` | しない | 省けない |
 | `branch.prefixes` | 1件以上の文字列。`^[a-z0-9][a-z0-9._-]*/$` に合う | しない | 作業ブランチの名前を制限しない |
+| `branch.nameStyle` | `kebab`、`any` のどちらか。`kebab` は、種類の後ろを、英小文字と数字をハイフンでつないだ形に限る（03_start_check §3） | しない | `any` |
 | `branch.allowForcePush` | 真偽値 | する | 期待値なし |
 | `branch.allowDeletion` | 真偽値 | する | 期待値なし |
 | `branch.bypassActors` | 文字列の配列。`OrganizationAdmin`、`DeployKey`、`RepositoryRole:<番号>`、`Team:<番号>`、`Integration:<番号>`、`User:<番号>`。番号は1以上の整数で、先頭に0を付けない。迂回できる場面（常時、PR だけなど）の違いは書けず、比べるときは、場面によらず迂回できる者をすべて数える | する | 期待値なし |
 | `branch.deleteAfterMerge` | 真偽値 | する | 期待値なし |
+| `worktree.use` | `when-needed`、`always`、`never` のどれか。作業ブランチをワークツリーで始めるか（03_start_check §5） | しない | `when-needed` |
+| `worktree.directory` | メインの作業ツリーのルートからの相対パス。`/` で区切り、空、`.`、`..`、`.git`（大文字と小文字を区別しない）の成分とバックスラッシュを含まない。末尾に `/` を付けない | しない | `.worktrees` |
 | `merge.methods` | 1件以上の `merge`、`squash`、`rebase` | する | 期待値なし |
 | `merge.defaultMethod` | `merge`、`squash`、`rebase` のどれか | しない | 既定の方法を決めていない |
 | `merge.requirePullRequest` | 真偽値 | する | 期待値なし |
@@ -139,7 +142,7 @@ python3 <スキル>/scripts/github_setup.py --help
 | `errors` | 誤りの配列。各要素は `code`、`key`、`message` |
 
 - `source.path` は、既定のブランチの版では `.github/bitz-github.toml`、草案では引数に書かれたとおりのパスとする。草案では `branch` と `commit` を `null` とする。
-- `policy` には、書かれた値をそのまま入れ、`automation` のすべての操作と `issue.language` を §4 の意味で補う。ほかの省いたキーは入れない。書かれた空の表は、空のまま残す。表とキーは §4 の表の順に並べる。
+- `policy` には、書かれた値をそのまま入れ、`automation` のすべての操作、`issue.language`、`branch.nameStyle`、`worktree.use`、`worktree.directory` を §4 の意味で補う。ほかの省いたキーは入れない。書かれた空の表は、空のまま残す。表とキーは §4 の表の順に並べる。
 - `errors` は、`key`（`null` は先頭）、`code` の順に、コードポイントの辞書順で並べる。
 - `key` は、`merge.methods` のように表の名前を `.` でつなぐ。配列の要素は `merge.methods[1]` のように0からの番号を付ける。キーによらない誤りは `null` とする。重複の誤りは、配列では後に現れた要素、ラベルでは §4 の一覧で後の名前に付ける。
 
