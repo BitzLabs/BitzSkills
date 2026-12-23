@@ -28,7 +28,7 @@ python3 <スキル>/scripts/github_setup.py merge-check <PR の番号> [--repo <
 
 | 名前 | 要求 | 使う値 |
 |---|---|---|
-| PR | `/pulls/<番号>`。始めと終わりの2回 | `state`、`draft`、`base.ref`、`head.sha`、`head.repo.full_name`、`user.login`、`title`、`body`、`commits`、`changed_files`、`review_comments`、`mergeable`、`mergeable_state`、`rebaseable` |
+| PR | `/pulls/<番号>`。始めと終わりの2回 | `state`、`draft`、`base.ref`、`head.sha`、`head.repo.full_name`、`user.login`、`title`、`body`、`commits`、`changed_files`、`review_comments`、`comments`、`mergeable`、`mergeable_state`、`rebaseable` |
 | 既定のブランチの先頭 | `/git/ref/heads/<既定のブランチ>`。始めは方針を読んだときの値を使い、終わりに読み直す | `object.sha` |
 | 遅れ | `/compare/<既定のブランチの先頭>...<PR の先頭のコミット>` | `behind_by` |
 | コミット | `/pulls/<番号>/commits`（一覧） | `sha`、`parents` の数、`commit.message` |
@@ -64,7 +64,7 @@ python3 <スキル>/scripts/github_setup.py merge-check <PR の番号> [--repo <
 ## 4. チェック
 
 - 必須のチェックは、方針の `merge.requiredChecks` と、GitHub の必須のチェック（02_check §3.3）の和集合とする。提供元の指定は 02_check §3.6 の1による。
-- 報告は、名前が等しいチェックとステータスとする。提供元の指定があれば、`app.id` が等しいチェックだけを報告とし、指定ごとに報告を求める。名前が等しいステータスだけがある場合と、`app` のないチェックだけがある場合は、提供元を確かめられないものとする。
+- 報告は、名前が等しいチェックとステータスとする。提供元の指定があれば、`app.id` が等しいチェックだけを報告とし、指定ごとに報告を求める。名前が等しいステータスだけがある場合と、`app` のないチェックだけがある場合は（違うアプリの同じ名前のチェックがあっても）、提供元を確かめられないものとする。
 - 状態は、チェックの `status` が `completed` でなければ `pending`、`completed` なら `conclusion` の値、ステータスなら `state` の値とする。`success`、`skipped`、`neutral`（ステータスは `success` だけ）を合格とする。
 - 1つの名前に複数の報告があれば、すべてを数える。
 - 必須のチェックの報告に使わなかったチェックとステータスは、必須でないものとする。
@@ -76,7 +76,7 @@ python3 <スキル>/scripts/github_setup.py merge-check <PR の番号> [--repo <
 | `blocked` | `CHECK-FAILED` | 必須のチェックの報告に、終わって合格でないものがある |
 | 承認 | `SKIPPED-CHECKS` | 必須のチェックの報告に、`skipped` か `neutral` がある |
 | 承認 | `OPTIONAL-CHECKS` | 必須でないものに、終わっていないか合格でないものがある |
-| 承認 | `NO-CI` | 必須のチェックが1つもないか、先頭のコミットにチェックもステータスもない |
+| 承認 | `NO-CI` | 必須のチェックが1つもないと確かめられたか、先頭のコミットにチェックもステータスもない |
 | `unresolved` | `CHECKS-UNRESOLVED` | チェックかステータスを最後まで読めない、必須のチェックを読めない、提供元を確かめられない |
 
 チェックかステータスの一覧を最後まで読めない場合は、報告が見つからなくても `CHECK-MISSING` としない。読めた範囲の失敗と、終わっていないものは示す。
@@ -86,13 +86,17 @@ python3 <スキル>/scripts/github_setup.py merge-check <PR の番号> [--repo <
 - 利用者ごとに、`COMMENTED` と `PENDING` を除いた最後のレビューを、その人の判断とする。`DISMISSED` は、承認でも変更の要求でもない。PR の作成者と、利用者の分からないレビューは数えない。
 - 判断が `APPROVED` か `CHANGES_REQUESTED` の人だけ、権限を読む。`admin` か `write` を、書き込める権限とする。
 - 有効な承認は、書き込める権限のある人の判断が `APPROVED` で、`commit_id` が先頭のコミットと等しいものとする。
+- **レビューのコメント**は、コードへのコメント（`review_comments`）、PR の会話のコメント（`comments`）、本文のあるレビュー（`PENDING` のほかのすべての `state`）とし、合計の件数を示す。始めと終わりに読んだ値の大きい方を使う。
+  会話のコメントには、道具が自動で書いたものも含まれるが、見分けない。
+- 空白だけの本文は、本文がないものとする。
+- レビューの一覧を途中までしか読めなければ、後のレビューが判断を変えうるので、読めた判断も使わない。コメントは、読めた範囲で1件以上あれば `REVIEW-COMMENTS` とし、件数は `null` とする。
 - 求める数は、方針の `merge.requiredApprovals`（省けば0）と、GitHub の値（02_check §3.3）の大きい方とする。
 
 | 種類 | コード | 条件 |
 |---|---|---|
 | `blocked` | `APPROVALS` | 有効な承認の数が、求める数より少ない |
 | `blocked` | `CHANGES-REQUESTED` | 書き込める権限のある人の判断が `CHANGES_REQUESTED` |
-| 承認 | `REVIEW-COMMENTS` | `review_comments` が1以上か、本文のある `COMMENTED` のレビューがある |
+| 承認 | `REVIEW-COMMENTS` | レビューのコメントが1件以上ある |
 | `unresolved` | `REVIEWS-UNRESOLVED` | レビューを最後まで読めない、求める数を読めない、権限を読めない人がいて、その人の権限によって結果が変わる |
 
 ## 6. 統合の方法
@@ -116,8 +120,8 @@ python3 <スキル>/scripts/github_setup.py merge-check <PR の番号> [--repo <
 
 ## 7. Issue、ファイル、PR の出所
 
-- **閉じるキーワード**: `close`、`closes`、`closed`、`fix`、`fixes`、`fixed`、`resolve`、`resolves`、`resolved`（大文字と小文字を区別しない）の後に、`:` を1つまで、続けて1つ以上の空白を置き、`#<番号>`、`GH-<番号>`、`<owner>/<repo>#<番号>`、`https://github.com/<owner>/<repo>/issues/<番号>` のどれかが続くものとする。`:` の後の空白は省いてよい。キーワードの直前が英数字か下線なら当てない。
-- PR の題名、本文、すべてのコミットメッセージを調べる。結果は `<owner>/<repo>#<番号>` の形で、重複を除いて示す。コードの囲みや引用の中も区別しない。
+- **閉じるキーワード**: `close`、`closes`、`closed`、`fix`、`fixes`、`fixed`、`resolve`、`resolves`、`resolved` の後に、`:` を1つまで、続けて1つ以上の空白を置き、`#<番号>`、`GH-<番号>`、`<owner>/<repo>#<番号>`、`https://github.com/<owner>/<repo>/issues/<番号>` のどれかが続くものとする。全体で、大文字と小文字を区別しない。`:` の後の空白は省いてよい。キーワードの直前が英数字か下線なら当てない。
+- PR の題名と本文（始めと終わりに読んだ両方）と、すべてのコミットメッセージを調べる。結果は `<owner>/<repo>#<番号>` の形で、重複を除いて示す。コードの囲みや引用の中も区別しない。
 - **影響の大きいファイル**: `.github/bitz-github.toml`、`.github/workflows/` と `.github/actions/` の中、`CODEOWNERS`、`.github/CODEOWNERS`、`docs/CODEOWNERS`、方針の `verify.commands` の引数（先頭の `./` を除く）と等しいパス。変える前の名前も調べる。
 
 | 種類 | コード | 条件 |
@@ -142,8 +146,8 @@ python3 <スキル>/scripts/github_setup.py merge-check <PR の番号> [--repo <
 **扱わない条件**は次のとおりとし、名前を示す。
 
 - ルールセットの、`deletion`、`non_fast_forward`、`pull_request`、`required_status_checks`、`required_linear_history` のほかの種類のルール（`merge_queue` を含む）
-- `pull_request` の `parameters` のうち、`required_approving_review_count`、`dismiss_stale_reviews_on_push`、`allowed_merge_methods`、`dismissal_restriction` のほかで、値が真か、空でない配列のもの（`pull_request.<名前>` と示す）
-- 従来の保護の、有効な `required_signatures`、`required_conversation_resolution`、`lock_branch`、`restrictions` と、`required_pull_request_reviews` の真の `require_code_owner_reviews`、`require_last_push_approval`
+- `pull_request` の `parameters` のうち、`required_approving_review_count`、`dismiss_stale_reviews_on_push`、`allowed_merge_methods`、`dismissal_restriction` のほかで、有効なもの（`pull_request.<名前>` と示す）。値が `false`、`null`、`0`、空の文字列、空の配列、空のオブジェクト、`enabled` が `false` のオブジェクトのどれかなら有効でなく、ほかは有効とする。知らない名前と形の指定を見落とさないためである
+- 従来の保護の、有効な `required_signatures`、`required_conversation_resolution`、`lock_branch`、`restrictions` と、`required_pull_request_reviews` の真の `require_code_owner_reviews`、`require_last_push_approval`。`require_code_owner_reviews` がない応答は、従来の保護の一部を読めないものとし、`require_last_push_approval` がなければ求めていないものとする。名前は API の項目名で示す
 
 ## 9. JSON の結果
 
@@ -156,9 +160,9 @@ python3 <スキル>/scripts/github_setup.py merge-check <PR の番号> [--repo <
 | `repository`、`source` | 01_policy §5.1 と同じ |
 | `pullRequest` | `number`、`head`（始めの先頭のコミット）、`base`、`baseCommit`（既定のブランチの先頭）、`behindBy`、`fork` |
 | `approval` | `required`（真偽値。PR を読めなければ `null`）と `reasons`（`code`、`message` の配列） |
-| `methods` | `available`（確かめられなければ `null`）と `recommended` |
-| `checks` | `required` と `other`。それぞれ `name`、`states`（状態の配列）の配列。`other` は、終わっていないか合格でないものだけ |
-| `reviews` | `requiredApprovals`、`validApprovals`、`comments`（`review_comments` と、本文のある `COMMENTED` のレビューの数の合計）。読めなければ `null` |
+| `methods` | `available`（使える方法の一部でも確かめられなければ、全体を `null`）と `recommended` |
+| `checks` | `required` と `other`。それぞれ `name`、`states`（重複を除いた状態の配列。報告がなければ空）の配列。`other` は、終わっていないか合格でないものだけ |
+| `reviews` | `requiredApprovals`、`validApprovals`、`comments`（§5 のレビューのコメントの件数）。読めなければ `null` |
 | `closes` | 閉じる Issue の配列 |
 | `sensitiveFiles` | 影響の大きいファイルの配列。50件までとし、超えた件数を `notices` に示す |
 | `blocked`、`unresolved` | 理由の配列。各要素は `code` と `message` |
