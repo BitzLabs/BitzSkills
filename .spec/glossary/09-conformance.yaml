@@ -8,18 +8,22 @@ terms:
     identifiers:
       - "fixtureId"
     definition: "Coreに依存せずに固定した、適合試験の入力と期待値の組。1件は、1回の起動、1つの原因、1つの状態、1つの終了コードに限る"
+    definedBy:
+      - "TECH-010"
     forbid:
       - "フィクスチャ"
-    notes: "fixtureは英語のまま書く（TECH-001 §3の9）。識別子補足: `fixtureId` の形式は `SINGLE-NNN`、`MULTI-NNN`。定義元（未移管）: 適合 §1、適合 §2"
+    notes: "fixtureは英語のまま書く（TECH-001 §3の9）。識別子補足: `fixtureId` の形式は `SINGLE-NNN`、`MULTI-NNN`。定義元: TECH-010 §1、TECH-010 §2"
   - id: "TERM-CONF-002"
     ja: "matrix"
     en: "matrix"
     definition: "適合fixtureのIDと、期待する結果の一覧。実装は行を削除・緩和できない（変更は適合fixture仕様 §1.1の手続きによる）"
+    definedBy:
+      - "TECH-010"
     forbid:
       - "期待マトリクス"
       - "マトリクス"
       - "合否matrix"
-    notes: "英語のまま書く（TECH-001 §3の17）。「最小matrix」「matrixの行」のように書く。定義元（未移管）: 適合 §1"
+    notes: "英語のまま書く（TECH-001 §3の17）。「最小matrix」「matrixの行」のように書く。定義元: TECH-010 §1"
   - id: "TERM-CONF-003"
     ja: "適合試験"
     en: "conformance test"
@@ -33,18 +37,22 @@ terms:
     identifiers:
       - "tests/bitz-core/"
     definition: "Core固有の試験"
-    notes: "定義元（未移管）: 構成 §7"
+    definedBy:
+      - "TECH-002"
+    notes: "定義元: TECH-002 §7"
   - id: "TERM-CONF-005"
     ja: "診断の網羅表"
     en: "Diagnostic coverage ledger"
     identifiers:
       - "fixtures/core/conformance/diagnostic-coverage.json"
     definition: "診断レジストリの各条件を、どの適合fixtureで確かめているかを、根拠と根拠文書のパスとともに記録したレビュー済みの対応表。監査は診断レジストリの構造化表との1対1の整合と根拠文書の実在を検査する"
+    definedBy:
+      - "TECH-010"
     forbid:
       - "Diagnostic台帳"
       - "診断台帳"
       - "診断書"
-    notes: "定義元（未移管）: 適合 §1.1、適合fixtureのREADME"
+    notes: "定義元: TECH-010 §1.1、適合fixtureのREADME（未移管）"
   - id: "TERM-CONF-006"
     ja: "監査"
     en: "audit"
@@ -61,30 +69,38 @@ terms:
       - "run_conformance.py"
       - "harness.py"
     definition: "fixtureの準備手順、実行、比較を行う側のプログラム"
+    definedBy:
+      - "TECH-010"
     forbid:
       - "ハーネス"
-    notes: "英語のまま書く（TECH-001 §3の17）。「参照harness」「適合harness」のように書く。定義元（未移管）: 適合 §2"
+    notes: "英語のまま書く（TECH-001 §3の17）。「参照harness」「適合harness」のように書く。定義元: TECH-010 §2"
   - id: "TERM-CONF-008"
     ja: "準備手順"
     en: "setup"
     identifiers:
       - "setup"
     definition: "fixtureの隔離環境を構成する手順。基準版コミットの作成と、準備の処理の適用から成る"
-    notes: "一般の「準備」とは別。定義元（未移管）: 適合 §3.1"
+    definedBy:
+      - "TECH-010"
+    notes: "一般の「準備」とは別。定義元: TECH-010 §3.1"
   - id: "TERM-CONF-009"
     ja: "準備の処理"
     en: "setup operation"
     identifiers:
       - "setup.operations[]"
     definition: "基準版コミットの後に順番に適用する、閉じた集合の処理"
-    notes: "識別子補足: `setup.operations[]` の値は `create`、`update`、`delete`、`rename`、`stage`、`submodule`、`worktree`。定義元（未移管）: 適合 §3.2"
+    definedBy:
+      - "TECH-010"
+    notes: "識別子補足: `setup.operations[]` の値は `create`、`update`、`delete`、`rename`、`stage`、`submodule`、`worktree`。定義元: TECH-010 §3.2"
   - id: "TERM-CONF-010"
     ja: "正規化器"
     en: "normalizer"
     definition: "比較の前に、実行ごとに変わる値（所要時間、コミットIDなど）だけを除く処理"
+    definedBy:
+      - "TECH-010"
     forbid:
       - "normalizer"
-    notes: "日本語で書く（TECH-001 §3の18）。禁止語補足: normalizer（本文で）。定義元（未移管）: 適合 §4"
+    notes: "日本語で書く（TECH-001 §3の18）。禁止語補足: normalizer（本文で）。定義元: TECH-010 §4"
   - id: "TERM-CONF-011"
     ja: "golden"
     en: "golden"
@@ -92,10 +108,12 @@ terms:
       - "SINGLE-042"
       - "MULTI-002-01"
     definition: "基準として固定した正しい値。固定した入力から、互いに独立した2系統の計算で求めた正規JSONとコンテキストのハッシュ値で、ほかのfixtureも再利用して比べる"
+    definedBy:
+      - "TECH-010"
     forbid:
       - "ゴールデン"
       - "正解値"
-    notes: "英語のまま書く（TECH-001 §3の10）。定義元（未移管）: 適合 §4、適合fixtureのREADME"
+    notes: "英語のまま書く（TECH-001 §3の10）。定義元: TECH-010 §4、適合fixtureのREADME（未移管）"
   - id: "TERM-CONF-012"
     ja: "認定"
     en: "certification"
@@ -134,10 +152,12 @@ terms:
     identifiers:
       - "fixtures/core/comparison/tasks/"
     definition: "仕様の記述とレビューの効果を、通常のMarkdownと比べて評価する課題"
+    definedBy:
+      - "TECH-003"
     forbid:
       - "比較task"
       - "対比較task"
-    notes: "定義元（未移管）: 比較タスクのREADME、品質 §4"
+    notes: "定義元: 比較タスクのREADME（未移管）、TECH-003 §4"
   - id: "TERM-CONF-017"
     ja: "corpus"
     en: "corpus"
