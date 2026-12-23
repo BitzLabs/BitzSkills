@@ -72,16 +72,16 @@ def files(*names: str, previous: str | None = None) -> list[dict]:
             for name in names]
 
 
-def runs(*entries: tuple) -> dict:
-    """チェック。`entries` は（名前、結論、提供元）で、結論が `None` なら、終わっていないものとする。"""
-    return {"total_count": len(entries), "check_runs": [
+def runs(*entries: tuple, total: int | None = None) -> dict:
+    """チェック。`entries` は（名前、結論、提供元）で、結論が `None` なら、終わっていないものとする。`total` は全体の件数。"""
+    return {"total_count": len(entries) if total is None else total, "check_runs": [
         {"name": name, "status": "completed" if conclusion else "in_progress", "conclusion": conclusion, "output": {"title": SECRET},
          "app": None if app is None else {"id": app}} for name, conclusion, app in entries]}
 
 
-def statuses(*entries: tuple) -> dict:
+def statuses(*entries: tuple, total: int | None = None) -> dict:
     """ステータス。全体の `state` は、1件もない場合も `pending` になる。"""
-    return {"state": "pending", "statuses": [{"context": name, "state": state, "description": SECRET} for name, state in entries]}
+    return {"state": "pending", "total_count": len(entries) if total is None else total, "statuses": [{"context": name, "state": state, "description": SECRET} for name, state in entries]}
 
 
 def review(login: str | None, state: str = "APPROVED", commit: str = PR_HEAD, body: str = "") -> dict:
@@ -165,7 +165,7 @@ class StateTests(MergeCase):
         for changes, blocked, unresolved in (
             ({"state": "closed"}, ("PR-NOT-OPEN",), ()), ({"draft": True, "mergeable_state": "draft"}, ("PR-DRAFT",), ()),
             ({"base": {"ref": "release"}}, ("PR-BASE",), ()), ({"mergeable": False, "mergeable_state": "dirty"}, ("CONFLICT",), ()),
-            ({"mergeable_state": "blocked"}, (), ("GITHUB-BLOCKED",)), ({"mergeable_state": "unstable"}, (), ()),
+            ({"mergeable_state": "blocked"}, (), ("GITHUB-BLOCKED",)), ({"mergeable_state": "has_hooks"}, (), ()),
         ):
             with self.subTest(changes=changes):
                 code = 1 if blocked else 3 if unresolved else 0
@@ -187,6 +187,7 @@ class StateTests(MergeCase):
         document = self.merge(3, **{COMPARE: not_found()})
         self.assert_codes(document, (), ("BASE-UNRESOLVED",))
         self.assertIsNone(document["pullRequest"]["behindBy"])
+        self.assertIn("既定のブランチからの遅れ: 確かめられない（HTTP 404", self.run_merge().stdout)
 
     def test_mergeable_is_computed_while_reading(self):
         """規範 §2: 始めは計算中でも、終わりに決まれば、その値を使う。終わりも計算中なら、確かめられない。"""
@@ -248,13 +249,30 @@ class ChecksTests(MergeCase):
 
     def test_pages(self):
         """AC-25: チェックとステータスを最後のページまで読む。途中で失敗したら、報告がないとはしない。"""
-        first = {RUNS: listed(runs(*((f"x{index}", "success", 1) for index in range(3))), more=True),
-                 STATUSES: listed(statuses(("a", "success")), more=True), statuses_endpoint(PR_HEAD, 2): listed(statuses(("b", "error")))}
-        document = self.merge(0, **first, **{checks_endpoint(PR_HEAD, 2): listed(runs(("test", "success", 1)))})
+        first = {RUNS: listed(runs(*((f"x{index}", "success", 1) for index in range(3)), total=4), more=True),
+                 STATUSES: listed(statuses(("a", "success"), total=2), more=True), statuses_endpoint(PR_HEAD, 2): listed(statuses(("b", "error"), total=2))}
+        document = self.merge(0, **first, **{checks_endpoint(PR_HEAD, 2): listed(runs(("test", "success", 1), total=4))})
         self.assert_codes(document, (), (), ("OPTIONAL-CHECKS",))
         document = self.merge(3, **first, **{checks_endpoint(PR_HEAD, 2): message(502)})
         self.assert_codes(document, (), ("CHECKS-UNRESOLVED",), ("OPTIONAL-CHECKS",))
         self.assertIn("2ページ目", document["unresolved"][0]["message"])
+
+
+    def test_total_counts(self):
+        """AC-25、規範 §2: 読めた件数が、応答の `total_count` と違えば、最後まで読めなかったものとする。"""
+        for changes, part in (({RUNS: listed(runs(("test", "success", 1), total=2))}, "チェックの一覧"),
+                              ({STATUSES: listed(statuses(total=1))}, "ステータスの一覧"),
+                              ({STATUSES: listed({"statuses": []})}, "ステータスの一覧")):
+            document = self.merge(3, **changes)
+            self.assert_codes(document, (), ("CHECKS-UNRESOLVED",))
+            self.assertIn(part, document["unresolved"][0]["message"])
+
+    def test_unstable(self):
+        """規範 §4: GitHub が `unstable` と示すのに、当たるチェックが見つからなければ、`ready` でも人の承認が要る。"""
+        unstable = {PULL: pull(mergeable_state="unstable")}
+        self.assert_codes(self.merge(0, **unstable), (), (), ("GITHUB-UNSTABLE",))
+        document = self.merge(0, **unstable, **{RUNS: listed(runs(("test", "success", 1), ("x", "failure", 1)))})
+        self.assert_codes(document, (), (), ("OPTIONAL-CHECKS",))
 
 
 class ReviewsTests(MergeCase):
@@ -336,9 +354,9 @@ class ContentTests(MergeCase):
 
     def test_closing_issues(self):
         """AC-17: 題名、本文、コミットメッセージ。方針の `closeIssue` による扱い。"""
-        changes = {PULL: pull(title=f"{SECRET} Fix #3", body="Closes: other/repo#4\nresolves https://github.com/a/b/issues/5"),
+        changes = {PULL: pull(title=f"{SECRET} Fix #3", body="Closes : other/repo#4\nresolves [#5](https://github.com/a/b/pull/5) and #7"),
                    COMMITS: listed(commits(text="closes GH-6"))}
-        closes = ["a/b#5", "other/repo#4", "owner/repo#3", "owner/repo#6"]
+        closes = ["a/b#5", "other/repo#4", "owner/repo#3", "owner/repo#5", "owner/repo#6", "owner/repo#7"]
         for value, code, blocked, approvals in (("ask", 0, (), ("CLOSES",)), ("deny", 1, ("CLOSES-DENIED",), ()), ("auto", 0, (), ())):
             document = self.merge(code, POLICY + f'automation.closeIssue = "{value}"\n', **changes)
             self.assert_codes(document, blocked, (), approvals)

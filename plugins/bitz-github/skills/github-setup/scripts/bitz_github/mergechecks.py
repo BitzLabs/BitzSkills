@@ -11,6 +11,7 @@ from bitz_github.reading import Listing
 from bitz_github.reports import designations
 
 PENDING, SUCCESS = "pending", "success"
+OPTIONAL_CHECKS = "OPTIONAL-CHECKS"
 _SOFT = ("skipped", "neutral")  # 合格だが、動いていないかもしれない結論
 _PASSED = (SUCCESS, *_SOFT)
 
@@ -127,7 +128,7 @@ def judge_checks(policy_names: Iterable[str], protection: Protection, runs: List
     others = [report for index, report in enumerate(reports) if index not in used and not report.is_passed]
     for name in sorted({report.name for report in others}):
         states = _shown_states(name, [report for report in others if report.name == name])
-        found.ask("OPTIONAL-CHECKS", f"必須でないチェックが、終わっていないか合格でない: {states}")
+        found.ask(OPTIONAL_CHECKS, f"必須でないチェックが、終わっていないか合格でない: {states}")
     if not names and not unknown:
         found.ask("NO-CI", "必須のチェックが1つもない")
     if not reports and not unread:

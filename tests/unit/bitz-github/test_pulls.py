@@ -109,6 +109,16 @@ class ElementTests(unittest.TestCase):
             self.assertIn(f"{expected}件", found.reason)
         self.assertEqual(pulls.counted(Listing(("a",), "途中"), 9).reason, "途中")
 
+    def test_total_counts_of_the_reply(self):
+        """AC-25、規範 §2: 応答の示す全体の件数と違うか、件数が示されなければ、最後まで読めなかったものとする。"""
+        items = Listing(("a", "b"), total=2)
+        self.assertEqual(pulls.counted_by_reply(items), items)
+        for total, part in ((3, "3件"), (1, "1件"), (None, "分からない")):
+            found = pulls.counted_by_reply(Listing(("a", "b"), total=total))
+            self.assertEqual(found.items, items.items)
+            self.assertIn(part, found.reason)
+        self.assertEqual(pulls.counted_by_reply(Listing((), "途中", total=5)).reason, "途中")
+
     def test_paths(self):
         self.assertEqual(pulls.pull_path(5), "/pulls/5")
         self.assertEqual(pulls.compare_path("a", "b"), "/compare/a...b")

@@ -162,5 +162,13 @@ def counted(items: Listing, expected: int) -> Listing:
     return replace(items, reason=f"読めた{len(items.items)}件が、PR の示す{expected}件と違う")
 
 
+def counted_by_reply(items: Listing) -> Listing:
+    """応答が示す全体の件数と比べる。件数を示さない応答は、最後まで読めたかが分からない。"""
+    if items.reason is not None or len(items.items) == items.total:
+        return items
+    shown = "分からない" if items.total is None else f"{items.total}件"
+    return replace(items, reason=f"読めた{len(items.items)}件が、応答の示す全体の件数（{shown}）と違う")
+
+
 def file_names(files: Sequence[tuple[str, ...]]) -> set[str]:
     return {name for names in files for name in names}

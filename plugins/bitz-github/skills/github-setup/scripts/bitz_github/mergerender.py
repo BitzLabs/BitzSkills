@@ -65,7 +65,7 @@ def _pull_document(outcome: MergeOutcome) -> dict[str, object]:
         return {"number": outcome.number, "head": None, "base": None, "baseCommit": outcome.source.commit, "behindBy": None,
                 "fork": None}
     return {"number": outcome.number, "head": verdict.pull.head, "base": verdict.pull.base,
-            "baseCommit": outcome.source.commit, "behindBy": verdict.behind, "fork": verdict.fork}
+            "baseCommit": outcome.source.commit, "behindBy": verdict.behind.value, "fork": verdict.fork}
 
 
 def _verdict_document(verdict: MergeVerdict | None) -> dict[str, object]:
@@ -115,11 +115,14 @@ def _approval_line(verdict: MergeVerdict | None) -> str:
 def _verdict_lines(verdict: MergeVerdict) -> list[str]:
     available, recommended = verdict.methods.available, verdict.methods.recommended
     shown = "確かめられない" if available is None else "、".join(available) or "なし"
+    behind = verdict.behind
+    late = f"{behind.value}コミット" if behind.reason is None else f"確かめられない（{behind.reason}）"
     return [
         *_section("満たさない条件:", verdict.blocked), *_section("確かめられない条件:", verdict.unresolved),
         *_section("人の承認が要る理由:", verdict.approvals),
+        f"既定のブランチからの遅れ: {late}",
         f"使える統合の方法: {shown}（すすめる方法: {recommended or 'なし'}）",
-        f"閉じる Issue: {'、'.join(verdict.closes) or 'なし'}",
+        f"閉じる Issue と PR: {'、'.join(verdict.closes) or 'なし'}",
     ]
 
 

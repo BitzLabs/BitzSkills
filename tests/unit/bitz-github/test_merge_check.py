@@ -61,7 +61,7 @@ class StateTests(JudgeCase):
         """AC-27: 条件をすべて満たし、すべて確かめられ、方針が `auto` の場合だけ、理由が1つもない。"""
         verdict = self.judge()
         self.assert_verdict(verdict)
-        self.assertEqual((verdict.behind, verdict.fork), (0, False))
+        self.assertEqual((verdict.behind.value, verdict.fork), (0, False))
 
     def test_state_of_the_pull_request(self):
         """AC-03: 開いていない、下書き、統合先が既定のブランチでない。"""
@@ -87,7 +87,7 @@ class StateTests(JudgeCase):
                                          (replace(QUESTION, policy=policy(merge={"requireUpToDate": False})), RULES, True)):
             verdict = self.judge(question, behind=Reading(3), rulesets=rules)
             self.assert_verdict(verdict, ("BEHIND",) if blocked else ())
-            self.assertEqual(verdict.behind, 3)
+            self.assertEqual(verdict.behind, Reading(3))
         self.assertIn("3コミット", self.judge(behind=Reading(3)).blocked[0].message)
 
     def test_unread_behind(self):
@@ -95,7 +95,7 @@ class StateTests(JudgeCase):
         loose = replace(RULES, strict=False)
         verdict = self.judge(behind=UNREAD)
         self.assert_verdict(verdict, (), ("BASE-UNRESOLVED",))
-        self.assertIsNone(verdict.behind)
+        self.assertEqual(verdict.behind, UNREAD)
         self.assert_verdict(self.judge(behind=UNREAD, rulesets=loose))
         unknown = replace(loose, gaps=(Gap("x", frozenset((STRICT,))),))
         self.assert_verdict(self.judge(behind=UNREAD, rulesets=unknown), (), ("BASE-UNRESOLVED", "PROTECTION-UNRESOLVED"))
@@ -103,7 +103,7 @@ class StateTests(JudgeCase):
     def test_every_mergeable_state(self):
         """AC-09、AC-25、AC-28、規範 §3.1: `mergeable_state` のすべての値と、`mergeable` の3つの値。"""
         for label, blocked, unresolved in (
-            ("clean", (), ()), ("unstable", (), ()), ("has_hooks", (), ()), ("blocked", (), ("GITHUB-BLOCKED",)),
+            ("clean", (), ()), ("has_hooks", (), ()), ("blocked", (), ("GITHUB-BLOCKED",)),
             ("behind", (), ("GITHUB-BLOCKED",)), ("dirty", ("CONFLICT",), ()), ("draft", ("PR-DRAFT",), ()),
             ("unknown", (), ("MERGEABLE-UNRESOLVED",)), ("later-value", (), ("MERGEABLE-UNRESOLVED",)), (None, (), ("MERGEABLE-UNRESOLVED",)),
         ):
@@ -113,6 +113,16 @@ class StateTests(JudgeCase):
         self.assert_verdict(self.judge(last={"mergeable": False, "mergeable_state": "dirty"}), ("CONFLICT",))
         for label in ("clean", "unknown"):
             self.assert_verdict(self.judge(last={"mergeable": None, "mergeable_state": label}), (), ("MERGEABLE-UNRESOLVED",))
+
+    def test_unstable(self):
+        """規範 §4: `unstable` なのに、`OPTIONAL-CHECKS` に当たるものが見つからなければ、人の承認が要る。"""
+        unstable = {"mergeable_state": "unstable"}
+        self.assert_verdict(self.judge(last=unstable), (), (), ("GITHUB-UNSTABLE",))
+        extra = Listing((Report("test", "success"), Report("x", "failure")))
+        self.assert_verdict(self.judge(last=unstable, runs=extra), (), (), ("OPTIONAL-CHECKS",))
+        skipped = Listing((Report("test", "skipped"), Report("x", "skipped")))
+        self.assert_verdict(self.judge(last=unstable, runs=skipped), (), (), ("GITHUB-UNSTABLE", "SKIPPED-CHECKS"))
+        self.assert_verdict(self.judge(pull=unstable, last={"mergeable_state": "clean"}))
 
     def test_the_last_value_is_used(self):
         """規範 §2: `mergeable`、`mergeable_state`、`rebaseable` は、終わりに読んだ値を使う。"""
@@ -347,7 +357,7 @@ def document(verdict: MergeVerdict | None, **changes: object) -> dict:
 
 
 VERDICT = MergeVerdict(
-    PULL, 2, True, MethodsResult(("merge", "rebase"), "rebase"),
+    PULL, Reading(2), True, MethodsResult(("merge", "rebase"), "rebase"),
     ChecksResult((NamedStates("test", ("failure", "success")),), (NamedStates("x", ("pending",)),)), ReviewsResult(1, 0, 3), ("Owner/Repo#1",),
     ("CODEOWNERS",), (Reason("BEHIND", "遅れ"),), (Reason("FILES-UNRESOLVED", "途中"),), (Reason("FORK", "フォーク"),))
 
@@ -414,10 +424,14 @@ class RenderTests(unittest.TestCase):
         self.assertTrue(lines[0].startswith("状態: blocked"))
         self.assertTrue(lines[1].startswith("人の承認: 要る"))
         self.assertIn(f"PR: 5（先頭のコミット: {HEAD}）", lines[2])
-        places = [text.index(part) for part in ("BEHIND: 遅れ", "FILES-UNRESOLVED: 途中", "FORK: フォーク", "merge、rebase（すすめる方法: rebase）",
-                                                "閉じる Issue: Owner/Repo#1", "確かめていないこと")]
+        places = [text.index(part) for part in ("BEHIND: 遅れ", "FILES-UNRESOLVED: 途中", "FORK: フォーク", "既定のブランチからの遅れ: 2コミット",
+                                                "merge、rebase（すすめる方法: rebase）",
+                                                "閉じる Issue と PR: Owner/Repo#1", "確かめていないこと")]
         self.assertEqual(places, sorted(places))
         self.assertNotIn("gh pr merge", text)
+        unread = replace(VERDICT, behind=Reading(reason="HTTP 500"))
+        self.assertIn("既定のブランチからの遅れ: 確かめられない（HTTP 500）", render(MergeOutcome(5, None, SOURCE, unread), "text"))
+        self.assertIsNone(document(unread)["pullRequest"]["behindBy"])
 
     def test_ready_text_says_whether_an_approval_is_needed(self):
         ready = replace(VERDICT, blocked=(), unresolved=(), closes=(), methods=MethodsResult((), None))

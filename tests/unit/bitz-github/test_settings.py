@@ -191,6 +191,10 @@ class ListingTests(unittest.TestCase):
 
     def test_member_of_an_object(self):
         self.assertEqual(read_page(reply(200, {"statuses": [1]}), "statuses").elements, (1,))
+        self.assertIsNone(read_page(reply(200, {"statuses": [1]}), "statuses").total)
+        pages = [read_page(reply(200, {"statuses": [1], "total_count": total}), "statuses") for total in (5, 2)]
+        self.assertEqual(listing(pages, lambda value: value), Listing((1, 1), total=2))  # 最後のページの件数を使う
+        self.assertIsNone(read_page(reply(200, {"statuses": [], "total_count": "2"}), "statuses").total)
         for body in ({}, {"statuses": {}}, [1]):
             self.assertIsNotNone(read_page(reply(200, body), "statuses").reason)
         self.assertIsNotNone(read_page(reply(200, {"a": 1})).reason)

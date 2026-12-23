@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 
 from bitz_github.closing import closed_issues
 from bitz_github.findings import Findings, Reason, listed, ordered_reasons
-from bitz_github.mergechecks import ChecksResult, judge_checks
+from bitz_github.mergechecks import OPTIONAL_CHECKS, ChecksResult, judge_checks
 from bitz_github.mergereviews import ReviewsResult, judge_reviews, with_latest_comments
 from bitz_github.policy import POLICY_PATH, lookup
 from bitz_github.problem import BLOCKED, READY, UNRESOLVED
@@ -77,7 +77,7 @@ class MethodsResult:
 @dataclass(frozen=True)
 class MergeVerdict:
     pull: PullRequest
-    behind: int | None
+    behind: Reading  # 既定のブランチの今の先頭からの遅れ
     fork: bool
     methods: MethodsResult
     checks: ChecksResult
@@ -228,9 +228,9 @@ def _judge_content(question: MergeQuestion, state: MergeState, closes: Sequence[
     found = Findings()
     closing = question.value("automation", "closeIssue")
     if closes and closing == "deny":
-        found.block("CLOSES-DENIED", f"統合すると Issue が閉じるが、方針が禁じている: {listed(closes)}")
+        found.block("CLOSES-DENIED", f"統合すると Issue か PR が閉じるが、方針が禁じている: {listed(closes)}")
     if closes and closing == "ask":
-        found.ask("CLOSES", f"統合すると Issue が閉じる: {listed(closes)}")
+        found.ask("CLOSES", f"統合すると Issue か PR が閉じる: {listed(closes)}")
     if files:
         found.ask("SENSITIVE-FILES", f"影響の大きいファイルを変える: {listed(files)}")
     if is_fork(question, state.pull):
@@ -274,6 +274,10 @@ def _judge_protection(state: MergeState) -> Findings:
 # ---------------------------------------------------------------- まとめ
 
 
+def _has(reasons: Sequence[Reason], code: str) -> bool:
+    return any(reason.code == code for reason in reasons)
+
+
 def judge_merge(question: MergeQuestion, state: MergeState) -> MergeVerdict:
     """すべての節の結果をまとめる。どれかで理由が見つかっても、残りを続ける。"""
     names: Sequence[str] = question.value("merge", "requiredChecks") or ()  # type: ignore[assignment]
@@ -288,8 +292,9 @@ def judge_merge(question: MergeQuestion, state: MergeState) -> MergeVerdict:
     for part in (_judge_state(question, state), checks_found, reviews_found, methods_found,
                  _judge_content(question, state, closes, files), _judge_policy(question), _judge_protection(state)):
         whole.include(part)
+    if last is not None and last.mergeable_state == "unstable" and not _has(checks_found.approvals, OPTIONAL_CHECKS):
+        whole.ask("GITHUB-UNSTABLE", "GitHub が、合格でないか終わっていないチェックがあると示すが、当たるものが見つからない")
     if last is not None and last.mergeable_state in _STOPPING and not whole.blocked:
         whole.doubt("GITHUB-BLOCKED", f"GitHub が統合を止めている（`{last.mergeable_state}`）が、止めている条件を確かめられない")
-    behind = state.behind.value if isinstance(state.behind.value, int) else None
-    return MergeVerdict(state.pull, behind, is_fork(question, state.pull), methods, checks, reviews, closes, files,
+    return MergeVerdict(state.pull, state.behind, is_fork(question, state.pull), methods, checks, reviews, closes, files,
                         ordered_reasons(whole.blocked), ordered_reasons(whole.unresolved), ordered_reasons(whole.approvals))
