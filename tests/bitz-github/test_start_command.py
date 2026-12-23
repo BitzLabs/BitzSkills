@@ -330,6 +330,25 @@ class ChangesTests(StartCase):
         document = self.start(0, start_in="worktree", GIT_CONFIG_GLOBAL=str(settings))
         self.assertEqual(self.counts(document), (0, 1, 0, 0, []))
 
+    def test_change_inside_of_a_nested_submodule(self):
+        """規範 §2: 利用者の設定で隠していても、サブモジュールの中のサブモジュールの変更を見落とさない。"""
+        middle = self.home / "middle"
+        shutil.copytree(self.template, middle)
+        for place, source, name in ((middle, self.template, "inner"), (self.work, middle, "sub")):
+            added = self.try_git("-c", "protocol.file.allow=always", "submodule", "--quiet", "add", str(source), name,
+                                 cwd=place, PATH=os.environ["PATH"])
+            self.assertEqual(added.returncode, 0, added.stderr)
+            self.try_git("commit", "-q", "-m", name, cwd=place)
+        filled = self.try_git("-c", "protocol.file.allow=always", "submodule", "--quiet", "update", "--init", "--recursive",
+                              PATH=os.environ["PATH"])
+        self.assertEqual(filled.returncode, 0, filled.stderr)
+        settings = self.home / "gitconfig"
+        settings.write_text("[diff]\nignoreSubmodules = all\n", encoding="utf-8")
+        self.start(0, GIT_CONFIG_GLOBAL=str(settings))
+        self.write("sub/inner/tracked.txt", "changed\n")
+        document = self.start(0, start_in="worktree", GIT_CONFIG_GLOBAL=str(settings))
+        self.assertEqual(self.counts(document), (0, 1, 0, 0, []))
+
     def test_partial_clone_fetches_nothing(self):
         """AC-01、規範 §2: 部分クローンで、名前の変更を調べるための内容の取得が起きない。"""
         source = self.home / "source"

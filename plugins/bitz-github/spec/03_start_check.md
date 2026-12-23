@@ -26,7 +26,7 @@ python3 <スキル>/scripts/github_setup.py start-check <ブランチの名前> 
 
 - GitHub への要求は GET だけとし、規則は 01_policy §3.2 と 02_check §2（一覧の読み方）による。
 - `git` は、次の引数で起動する。どれも参照、索引、作業ツリーを変えない。`git fetch` は行わない。索引の更新を避けるため、`--no-optional-locks` を付け、`core.fsmonitor` を無効にする。
-  利用者の設定に左右されず、サブモジュールの中でも同じ結果になるように、`status.showUntrackedFiles` を `all`、`status.renames` を `false` とする。名前の変更を調べると、部分クローンでは内容の取得が起きるためである。
+  利用者の設定に左右されず、サブモジュールの中でも同じ結果になるように、`status.showUntrackedFiles` を `all`、`status.renames` を `false`、`diff.ignoreSubmodules` を `none` とする。名前の変更を調べると、部分クローンでは内容の取得が起きるためである。
 
 | 名前 | 読み取り |
 |---|---|
@@ -38,7 +38,7 @@ python3 <スキル>/scripts/github_setup.py start-check <ブランチの名前> 
 | 手元の起点 | `refs/remotes/<リモート>/<既定のブランチ>` が指すコミット |
 | 作業ツリーの変更 | `git status --porcelain=v2 -z --untracked-files=all --ignore-submodules=none` |
 | 途中の操作 | `git rev-parse --git-path` で求めた場所の有無。マージは `MERGE_HEAD`、チェリーピックは `CHERRY_PICK_HEAD`、打ち消しは `REVERT_HEAD`、リベースは `rebase-merge` か `rebase-apply`。`sequencer` があれば、`sequencer/todo` の注釈でない最初の命令が `pick`（`p`）ならチェリーピック、`revert` なら打ち消しの途中とする |
-| 変更を見ない指定 | `git ls-files -v -z`。`assume-unchanged` のファイル（印が小文字）と、作業ツリーに実際にある `skip-worktree` のファイル（印が `S` か `s`）の件数 |
+| 変更を見ない指定 | `git ls-files -v -z`。`assume-unchanged` のファイル（印が小文字）と、作業ツリーに実際にある `skip-worktree` のファイル（印が `S` か `s`）の件数。サブモジュールの中は調べない |
 | メインの作業ツリー | `git worktree list --porcelain -z` の最初の項目 |
 | 除外 | メインの作業ツリーのルートで `git check-ignore -q -- <置き場所>/`。0は除外、1は除外でない、ほかは読めない |
 

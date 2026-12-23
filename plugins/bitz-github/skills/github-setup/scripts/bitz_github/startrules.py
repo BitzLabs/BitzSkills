@@ -150,7 +150,7 @@ def _compared(question: Question, remotes: Sequence[Remote], tracked: Mapping[st
         return [], [_base_unresolved(f"取得用の URL を得られないリモートがある。今の起点（{head}）の取得が要るかもしれない")]
     if targets:
         return [Reason("BASE-MISSING", f"既定のブランチ `{branch}` の手元の起点がない。起点は {head} で、{_fetch_text(targets)} が要る")], []
-    return [Reason("BASE-MISSING", f"{question.repository} を指すリモートがない。起点は {head} で、リモートを加えて取得する必要がある")], []
+    return [Reason("BASE-MISSING", f"{question.repository} を指すと確かめられるリモートがない。起点は {head} で、リモートを加えて取得する必要がある")], []
 
 
 # ---------------------------------------------------------------- 始める場所

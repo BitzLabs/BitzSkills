@@ -20,7 +20,7 @@ from bitz_github.reading import Listing, Reading
 from bitz_github.startrules import LocalState, Placement, Question, base_remotes, needs_placement, start_place
 
 _READ_ONLY = ("--no-optional-locks", "-c", "core.fsmonitor=false", "-c", "status.showUntrackedFiles=all",
-              "-c", "status.renames=false")
+              "-c", "status.renames=false", "-c", "diff.ignoreSubmodules=none")
 _TODO_LIMIT = 4096  # `sequencer/todo` は、最初の命令だけを読む
 _NO_WORKTREE = Reading(reason="Git の作業ツリーの中でない")
 _LOCAL_BRANCHES = "refs/heads/"
