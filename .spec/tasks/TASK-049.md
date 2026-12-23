@@ -1,7 +1,7 @@
 ---
 id: "TASK-049"
 title: "設計書・詳細設計 26 原文書の 27 ベースライン TECH 移管・5 章収録・用語集 193 語 definedBy 昇格・検証試験の実装"
-status: "open"
+status: "done"
 relations:
   addresses:
     - REQ-019:AC-01
