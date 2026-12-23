@@ -3,7 +3,7 @@
 索引の更新を避けるため `--no-optional-locks` を付け、`core.fsmonitor` を無効にする。`git` の標準エラー出力は写さない。
 `status.*` は、引数が届かないサブモジュールの中でも同じ結果になるように、設定としても渡す。名前の変更を調べないのは、
 部分クローンで内容の取得が起きるのを避けるためである。`core.ignoreCase` が真だと、追跡しているファイルと大文字と小文字だけが
-違う名前のファイルが、追跡していないファイルとして現れない。
+違う名前のファイルが、`git status` に現れない。除外の判定は Git 自身と同じにするので、`git status` だけに渡す。
 """
 
 from __future__ import annotations
@@ -21,7 +21,8 @@ from bitz_github.reading import Listing, Reading
 from bitz_github.startrules import LocalState, Placement, Question, base_remotes, needs_placement, start_place
 
 READ_ONLY = ("--no-optional-locks", "-c", "core.fsmonitor=false", "-c", "status.showUntrackedFiles=all",
-             "-c", "status.renames=false", "-c", "diff.ignoreSubmodules=none", "-c", "core.ignoreCase=false")
+             "-c", "status.renames=false", "-c", "diff.ignoreSubmodules=none")
+STATUS = ("-c", "core.ignoreCase=false", "status", "--porcelain=v2", "-z")
 _TODO_LIMIT = 4096  # `sequencer/todo` は、最初の命令だけを読む
 _NO_WORKTREE = Reading(reason="Git の作業ツリーの中でない")
 _LOCAL_BRANCHES = "refs/heads/"
@@ -89,7 +90,7 @@ def read_changes(git: Git) -> Reading:
     """作業ツリーの変更と途中の操作を読む。"""
     names = (*MARK_NAMES, "sequencer/todo")
     paths = git("rev-parse", *(part for name in names for part in ("--git-path", name)))
-    status = git("status", "--porcelain=v2", "-z", "--untracked-files=all", "--ignore-submodules=none")
+    status = git(*STATUS, "--untracked-files=all", "--ignore-submodules=none")
     if status is None:
         return failed("status")
     lines = lines_of(paths or "")

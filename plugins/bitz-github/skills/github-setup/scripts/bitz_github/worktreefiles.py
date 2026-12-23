@@ -14,7 +14,9 @@ _POPULATED, _FILLED, _EMPTY = "populated", "filled", "empty"
 
 
 def _submodule(place: str) -> str | None:
-    """サブモジュールの場所の中の種類。読めなければ `None` とする。`.git` が壊れていれば、`git status` が失敗するので、ここでは見分けない。"""
+    """サブモジュールの場所の中の種類。読めなければ `None` とする。先のないリンクの `.git` は、Git が
+    取り出していないものとして扱い、中身を示さないので、読めないものとする。ほかの壊れ方では `git status` が失敗するので、ここでは見分けない。
+    """
     try:
         if not exists(place):
             return _EMPTY
@@ -22,6 +24,7 @@ def _submodule(place: str) -> str | None:
             return _FILLED
         names = os.listdir(place)
         if exists(os.path.join(place, ".git")):  # 一覧だけを読める場所では、ここで権限の誤りになる
+            os.stat(os.path.join(place, ".git"))  # 先のないリンクなら、ここで誤りになる
             return _POPULATED
         return _FILLED if names else _EMPTY
     except OSError:

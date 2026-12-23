@@ -326,6 +326,16 @@ class ChangesTests(StartCase):
         self.assertEqual(self.git("status", "--porcelain"), "")
         self.assertEqual(self.counts(self.start(0, start_in="worktree")), (0, 0, 1, 0, []))
 
+    def test_excluded_place_that_differs_only_in_case(self):
+        """規範 §2: 置き場所が除外されているかは、`core.ignoreCase` に従い、Git 自身と同じに判定する。"""
+        self.write(".gitignore", ".WorkTrees/\n*.log\n")
+        self.git("commit", "-q", "-m", "case", "--", ".gitignore")
+        always = self.replies(policy('worktree.use = "always"'))
+        for value, codes in (("true", []), ("false", ["WORKTREE-NOT-IGNORED"])):
+            with self.subTest(value=value):
+                self.git("config", "core.ignoreCase", value)
+                self.assertEqual(self.codes(self.start(int(bool(codes)), replies=always, start_in="worktree")), codes)
+
     def test_untracked_file_inside_of_a_submodule(self):
         """規範 §2: 利用者の設定で隠していても、サブモジュールの中の追跡していないファイルを、サブモジュールの変更として数える。"""
         added = self.try_git("-c", "protocol.file.allow=always", "submodule", "--quiet", "add", str(self.template), "sub",

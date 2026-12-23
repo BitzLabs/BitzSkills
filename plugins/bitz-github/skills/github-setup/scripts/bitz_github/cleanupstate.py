@@ -179,7 +179,7 @@ class _Inspector:
         return Reading(replace(changes.value, in_progress=(*changes.value.in_progress, *added)))
 
     def ignored(self) -> Reading:
-        output = self.git("status", "--porcelain=v2", "-z", "--ignored=traditional", "--untracked-files=normal")
+        output = self.git(*gitstate.STATUS, "--ignored=traditional", "--untracked-files=normal")
         return failed("status") if output is None else Reading(parse_ignored(output))
 
     def inside(self, main: bool) -> Reading:

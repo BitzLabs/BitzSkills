@@ -580,6 +580,9 @@ class UnseenTests(CleanupCase):
             link.write_text(text, encoding="utf-8")
             self.check(3, (), ("WORKTREE-UNRESOLVED",), ("SUBMODULES",), clean=False)
         link.unlink()
+        link.symlink_to("missing")  # Git は、取り出していないものとして扱い、中のファイルを示さない
+        self.check(3, (), ("WORKTREE-UNRESOLVED",), ("SUBMODULES",), clean=False)
+        link.unlink()
         self.check(1, ("SUBMODULE-FILES",), (), ("SUBMODULES",))
 
     def test_place_of_a_submodule_without_the_permission(self):
