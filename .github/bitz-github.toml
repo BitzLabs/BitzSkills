@@ -15,7 +15,7 @@ deleteAfterMerge = true          # GitHub の自動削除。エージェント�
 methods = ["merge", "rebase"]
 defaultMethod = "rebase"         # コミットの ID を記録する PR は merge（AGENTS.md のコミット・PR 規約）
 requirePullRequest = true
-requireUpToDate = true           # 提案49 D7。GitHub への適用はまだ
+requireUpToDate = true           # 提案49 D7。取り込んだ PR は merge で統合する（AGENTS.md）
 requiredApprovals = 0
 requiredChecks = [
   "Coreの単体試験",
