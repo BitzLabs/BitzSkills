@@ -229,3 +229,8 @@
 | `REQ-023:AC-12` | [REQ-023](specs/REQ-023.md) | - | [TASK-053](specs/TASK-053.md) | - | ⚠️ 未テスト |
 | `REQ-023:AC-13` | [REQ-023](specs/REQ-023.md) | - | [TASK-053](specs/TASK-053.md) | - | ⚠️ 未テスト |
 | `REQ-023:AC-14` | [REQ-023](specs/REQ-023.md) | - | [TASK-053](specs/TASK-053.md) | - | ⚠️ 未テスト |
+| `REQ-024:AC-01` | [REQ-024](specs/REQ-024.md) | - | [TASK-054](specs/TASK-054.md) | - | ⚠️ 未テスト |
+| `REQ-024:AC-02` | [REQ-024](specs/REQ-024.md) | - | [TASK-054](specs/TASK-054.md) | - | ⚠️ 未テスト |
+| `REQ-024:AC-03` | [REQ-024](specs/REQ-024.md) | - | [TASK-054](specs/TASK-054.md) | - | ⚠️ 未テスト |
+| `REQ-024:AC-04` | [REQ-024](specs/REQ-024.md) | - | [TASK-054](specs/TASK-054.md) | - | ⚠️ 未テスト |
+| `REQ-024:AC-05` | [REQ-024](specs/REQ-024.md) | - | [TASK-054](specs/TASK-054.md) | - | ⚠️ 未テスト |
