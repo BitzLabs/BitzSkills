@@ -1,7 +1,7 @@
 ---
 id: PLAN-014
 title: "リポジトリ自身の設計書・詳細設計 26 文書を 27 件のベースライン TECH へ正本移管し用語集の definedBy を昇格する（提案43 第4段・第3計画）"
-status: active
+status: done
 relations:
   serves:
     - MS-001
@@ -40,6 +40,17 @@ phases:
       - quality: {scope: phase}
       - manual: 利用者が移管した 27 文書（TECH-002〜TECH-028）の原文突合・リンク 0 切れ・意味不変を確認して approved への遷移を承認し、TASK-049 完了後の独立コミットで bitz-sdd doc build を実行して 5 章ページ・27 個別ページ・双方向リンク付き docs/glossary.md の生成と --check 通過、および共存対象手書き資産 6 項目（旧 docs/02.設計書/・docs/03.詳細設計/ 含む）の非破壊を確かめた
       - manual: PR の CI ログで自己適用 3 検査（check / lint / doc build --check）と適合 fixture 監査が成功し、27 文書移管後の GLOSSARY-FORBID-TERM 警告（既知許容 14 件のみ、英語初出括弧 9 件の自動除外含む）の棚卸し結果を確認したことを確かめた
+    passed:
+      commit: "9b19c8d862346599f1b6392a7c9ddb805d0241f3"
+      at: "2026-12-23"
+      by: "HIDE"
+      manual:
+        - condition: "利用者が移管した 27 文書（TECH-002〜TECH-028）の原文突合・リンク 0 切れ・意味不変を確認して approved への遷移を承認し、TASK-049 完了後の独立コミットで bitz-sdd doc build を実行して 5 章ページ・27 個別ページ・双方向リンク付き docs/glossary.md の生成と --check 通過、および共存対象手書き資産 6 項目（旧 docs/02.設計書/・docs/03.詳細設計/ 含む）の非破壊を確かめた"
+          result: "利用者（HIDE）が 27 文書（TECH-002〜TECH-028）の原文突合・リンク 0 切れ・意味不変を確認して approved への遷移を承認し、独立コミットの bitz-sdd doc build で 5 章・27 個別ページ・双方向リンク付き docs/glossary.md の生成と --check 通過、および共存対象手書き資産 6 項目の非破壊を確認した"
+        - condition: "PR の CI ログで自己適用 3 検査（check / lint / doc build --check）と適合 fixture 監査が成功し、27 文書移管後の GLOSSARY-FORBID-TERM 警告（既知許容 14 件のみ、英語初出括弧 9 件の自動除外含む）の棚卸し結果を確認したことを確かめた"
+          result: "PR #564 のマージ後フル CI（Run 51258979518 attempt 1、全 18 ジョブ成功）で自己適用 3 検査と適合 fixture 監査の成功、および GLOSSARY-FORBID-TERM 警告（既知許容 33 件［新規 14 件・6 語＋既存 19 件］のみ、英語初出括弧 9 件自動除外）の棚卸し結果を確認した"
+      notes:
+        - "検査の変更（.spec/extensions/bitz-doc.yaml、.spec/requirements/REQ-019.md、.spec/requirements/REQ-020.md、ほか 10 件）: bitz-doc.yaml・REQ-019.md・test_self_tech_baseline_spec.py・test_self_glossary_spec.py は TASK-049 の意図した追加・更新であり、REQ-020.md および bitz-github 試験群は origin/main（bcf390c2c、PR #561・#565）取り込みに伴う変更であることを独立 Q2 レビュー PASS（ready）で確認した"
 ---
 
 # PLAN-014 リポジトリ自身の設計書・詳細設計 26 文書を 27 件のベースライン TECH へ正本移管し用語集の definedBy を昇格する（提案43 第4段・第3計画）
