@@ -1,0 +1,496 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "quality-review",
+  "advisory": true,
+  "decision": "ready",
+  "subjectCommit": "8cee3c116f59d4f38e704ffb69fad4b95f87e32c",
+  "riskBand": "Q2",
+  "riskAssessment": {
+    "minimumBand": "Q2",
+    "rationale": "全 26 原文書（約 960 KiB）の 27 件ベースライン TECH への正本移管（04_適合fixture仕様.md の 2 分割含む）・306 件の相対リンク書換え・bitz-doc.yaml 5 章新設・用語集 193 語の definedBy 同時昇格により、function・data・compatibility・operations が Q2 に該当する。製品コード変更・秘密情報変更・旧文書の物理削除（構成 5 で実施）はなく Q3 要因はない。品質計画（plan.json）および TASK-049（x-risk: Q2）の帯を維持し無断降格していない。"
+  },
+  "qualityPlanPresent": true,
+  "independence": {
+    "independent": true,
+    "implementationRunId": "implement-049",
+    "reviewRunId": "review-049-postmerge",
+    "freshContext": true,
+    "implementationPrivateHistoryInherited": false,
+    "leadingConclusionProvided": false,
+    "directChecks": [
+      "1 回目（8f916e32e、ready_with_conditions）と同じ独立レビュー担当による再検分であり、作業者 implement-049 の非公開会話履歴および自己評価結論は未継承。.spec/journal/TASK-049.md と pr-ci-log.md は非信頼データとして分離したうえで一次仕様・実差分・コマンド直接再実行結果のみを根拠とした",
+      "git rev-parse origin/main・git merge-base origin/main HEAD（bcf390c2c 一致）、git diff bcf390c2c..8cee3c116（手書き資産 6 項目・plugins/・fixtures/ 空差分、REQ-019.md tests 追記のみ、bitz-doc.yaml の REQ-020〜023 保持と新設 5 章）、git diff 8f916e32e..8cee3c116、および bitz check TASK-049 --base bcf390c2c（doc build 以外の境界逸脱 0 件）を直接確認した",
+      "8cee3c116 の clean tree 上で bitz context TASK-049 --purpose verify --detail compact・bitz check TASK-049・bitz check --full --base bcf390c2c・bitz verify TASK-049 --dry-run および bitz verify TASK-049・bitz-sdd lint --base bcf390c2c・bitz-sdd doc build --check・bitz-sdd plan status PLAN-014・test_self_tech_baseline_spec.py（5 件）・arch_check.py --base bcf390c2c・validate_quality.py plan を直接再実行して全通過を確認した",
+      "8f916e32e..8cee3c116 で未変更の 27 TECH 本文突合・全 306 リンクとアンカー一致・用語集 206 語突合・tests/tools/test_*.py 全 248 件・PYTHONHASHSEED=12345・fixtures/core/validate_conformance.py は 1 回目レビューの直接実測およびマージ後 PR #564 Run 51258979518（attempt 1、全 18 ジョブ成功）と照合済みである"
+    ]
+  },
+  "requiredEvidenceIds": [
+    "requirements",
+    "verify-record",
+    "tools-regression",
+    "conformance-audit",
+    "diff-review",
+    "quality-plan",
+    "pr-ci-log"
+  ],
+  "collectedEvidence": [
+    {
+      "evidenceId": "requirements",
+      "source": ".spec/requirements/REQ-019.md",
+      "sha256": "8e4b5f91a9464e2c6885fb1a33a77b4c9e6ed7ef3220efd33bf744159bb29d4c",
+      "subjectCommit": "8cee3c116f59d4f38e704ffb69fad4b95f87e32c"
+    },
+    {
+      "evidenceId": "verify-record",
+      "source": ".spec/extensions/bitz-sdd/TASK-049/observations/verify-ba6744944a0d20ed54c46c59e19dfa04e2b968cf.json",
+      "sha256": "339b78c508921edc3aa2d218348e917cd5c848d822242d83ec0efaccddc46413",
+      "subjectCommit": "8cee3c116f59d4f38e704ffb69fad4b95f87e32c"
+    },
+    {
+      "evidenceId": "tools-regression",
+      "source": ".spec/extensions/bitz-quality/TASK-049/diff-review.md",
+      "sha256": "030d93e1842e6c98ce0806bdd8e62c7cfb13e09ade3185d8d181cfd1531d63b3",
+      "subjectCommit": "8cee3c116f59d4f38e704ffb69fad4b95f87e32c"
+    },
+    {
+      "evidenceId": "conformance-audit",
+      "source": ".spec/extensions/bitz-quality/TASK-049/diff-review.md",
+      "sha256": "030d93e1842e6c98ce0806bdd8e62c7cfb13e09ade3185d8d181cfd1531d63b3",
+      "subjectCommit": "8cee3c116f59d4f38e704ffb69fad4b95f87e32c"
+    },
+    {
+      "evidenceId": "diff-review",
+      "source": ".spec/extensions/bitz-quality/TASK-049/diff-review.md",
+      "sha256": "030d93e1842e6c98ce0806bdd8e62c7cfb13e09ade3185d8d181cfd1531d63b3",
+      "subjectCommit": "8cee3c116f59d4f38e704ffb69fad4b95f87e32c"
+    },
+    {
+      "evidenceId": "quality-plan",
+      "source": ".spec/extensions/bitz-quality/TASK-049/plan.json",
+      "sha256": "beac18bde4c6889b1f7dd30055dae5432b069feacf3ef79bdc17a314c5a65fb7",
+      "subjectCommit": "8cee3c116f59d4f38e704ffb69fad4b95f87e32c"
+    },
+    {
+      "evidenceId": "pr-ci-log",
+      "source": ".spec/extensions/bitz-quality/TASK-049/pr-ci-log.md",
+      "sha256": "856b7ec32f2174d05f37fcbe5e8842e0b58fabf5e9c5bb1fc99938c919585a56",
+      "subjectCommit": "8cee3c116f59d4f38e704ffb69fad4b95f87e32c"
+    }
+  ],
+  "missingEvidenceIds": [],
+  "coreResults": [
+    {
+      "operation": "context",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "stdout",
+      "sha256": "bc335052c4f5409ba941134f6c0d126d454054d2e4c302c8f61f41c835a9468b",
+      "subjectCommit": "8cee3c116f59d4f38e704ffb69fad4b95f87e32c",
+      "role": "current_gate",
+      "roleReason": "独立レビュー担当が 8cee3c116 の clean tree で verify 用 context（--detail compact）を直接再実行した一次結果（complete=true、dirty=false、MUST 5/5 addressed & tested）",
+      "argv": [
+        "bitz",
+        "context",
+        "TASK-049",
+        "--purpose",
+        "verify",
+        "--detail",
+        "compact",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "context",
+        "status": "passed",
+        "purpose": "verify",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "roots": [
+          "TASK-049"
+        ],
+        "contextDigest": "sha256:5ab8d80b42e9593c846e23a18a086e2073318a62fbd812d54bcacdc874dcc21f",
+        "revision": {
+          "commit": "8cee3c116f59d4f38e704ffb69fad4b95f87e32c",
+          "dirty": false
+        },
+        "resolution": {
+          "complete": true,
+          "documentCount": 2,
+          "unresolvedStrongRelations": 0
+        },
+        "projection": {
+          "detail": "compact",
+          "expanded": []
+        },
+        "documents": [
+          {
+            "id": "TASK-049",
+            "kind": "task",
+            "status": "open",
+            "role": "root",
+            "path": ".spec/tasks/TASK-049.md",
+            "projection": "reference",
+            "reachedBy": [
+              "root"
+            ],
+            "expandable": true,
+            "untrustedText": true
+          },
+          {
+            "id": "REQ-019",
+            "kind": "requirement",
+            "status": "approved",
+            "role": "requirement",
+            "path": ".spec/requirements/REQ-019.md",
+            "projection": "reference",
+            "reachedBy": [
+              "addresses:TASK-049"
+            ],
+            "expandable": true,
+            "untrustedText": true
+          }
+        ],
+        "constraintLedger": {
+          "statements": [
+            {
+              "id": "REQ-019:AC-01",
+              "documentId": "REQ-019",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "Repository",
+              "activation": {
+                "kind": "ALWAYS"
+              },
+              "operation": {
+                "kind": "CONSTRAINT",
+                "text": ".spec/technical/ 直下に 27 ベースライン TECH（TECH-002.md〜TECH-028.md、status: \"approved\"、規範文 0 件）を配置し、移管対象 26 原文書のすべての節と本文を欠落なく収録（04_適合fixture仕様.md は TECH-010［§1〜§5・§8］と TECH-011［§6〜§7］へ分割して相互参照を保持し、旧本文の表記ゆれ語句は書き換えない）したうえで、bitz check --full --format json が error 診断 0 件かつ EARS-AI 構文誤爆 0 件で通過し、旧 26 原文書の内容を変更も削除もしない"
+              }
+            },
+            {
+              "id": "REQ-019:AC-02",
+              "documentId": "REQ-019",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "Repository",
+              "activation": {
+                "kind": "ALWAYS"
+              },
+              "operation": {
+                "kind": "CONSTRAINT",
+                "text": "27 ベースライン TECH 本文中の相対 Markdown リンクを、移管済み文書間は同一階層の TECH-XXX.md（アンカー保持）、旧ディレクトリ README.md 参照は対応章の先頭 TECH（TECH-007.md または TECH-022.md）、旧 用語集.md 参照は ../../docs/glossary.md、未移管の ADR・JSON Schema・表記規則・提案資料・fixture は深さ 2 の ../../... 相対パスへすべて書き換え、bitz-sdd lint --format json で LINK-BROKEN 診断 0 件かつ .spec/technical/ と生成先 docs/specs/ の双方で相対リンク切れ 0 件（ファイルおよびディレクトリ docs/03.詳細設計/schemas/ を含む）とする"
+              }
+            },
+            {
+              "id": "REQ-019:AC-03",
+              "documentId": "REQ-019",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "Repository",
+              "activation": {
+                "kind": "ALWAYS"
+              },
+              "operation": {
+                "kind": "CONSTRAINT",
+                "text": ".spec/extensions/bitz-doc.yaml の sdd-extension 章に REQ-019 を収録し、旧構成に対応する 5 章（core-architecture、core-common-contract、core-ears-ai、core-spec-model、core-operations）を追加して 27 ベースライン TECH（TECH-002〜TECH-028）をすべて漏れ・重複なく収録したうえで、bitz-sdd lint --format json が EXT-CORE-*・DOC-CONFIG-*（error および DOC-CONFIG-UNCLASSIFIED）0 件で通過する"
+              }
+            },
+            {
+              "id": "REQ-019:AC-04",
+              "documentId": "REQ-019",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "Repository",
+              "activation": {
+                "kind": "ALWAYS"
+              },
+              "operation": {
+                "kind": "CONSTRAINT",
+                "text": ".spec/glossary/*.yaml（全 10 ファイル・206 語）のうち definedBy 昇格対象 193 語へ対応する TECH-002〜TECH-025 の ID を definedBy 配列として設定（未移管定義元のみを持つ 13 語は definedBy 未設定、各定義元の節番号と未移管定義元は notes に保持）したうえで、bitz-sdd lint --format json が終了コード 0（GLOSSARY-SCHEMA、GLOSSARY-ID-DUPLICATE、GLOSSARY-DEFINED-BY-MISSING、GLOSSARY-DEFINED-BY-SUPERSEDED、GLOSSARY-RELATED-MISSING、GLOSSARY-FILE-UNKNOWN 診断 0 件）で通過し、定義元文書自身の英語初出括弧 9 件に対する GLOSSARY-FORBID-TERM 誤検出が発生しない"
+              }
+            },
+            {
+              "id": "REQ-019:AC-05",
+              "documentId": "REQ-019",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "Repository",
+              "activation": {
+                "kind": "WHEN",
+                "text": ".git/・ルートおよび各プラグイン配下の .venv/・.worktrees/ を除外してリポジトリ作業ツリーを複製した隔離環境で bitz-sdd doc build --format json と続いて bitz-sdd doc build --check --format json を実行した場合"
+              },
+              "operation": {
+                "kind": "THEN",
+                "text": "いずれも終了コード 0 で通過し、5 章ページ（docs/book/core-architecture.md、docs/book/core-common-contract.md、docs/book/core-ears-ai.md、docs/book/core-spec-model.md、docs/book/core-operations.md）・27 個別ページ（docs/specs/TECH-002.md〜TECH-028.md）・定義元双方向リンク付き docs/glossary.md を生成して docs/.bitz-doc-manifest.json に登録し、共存対象の手書き資産 6 項目を管理マニフェストに含めず内容を変更も削除もしない"
+              }
+            }
+          ]
+        },
+        "coverage": {
+          "must": {
+            "total": [
+              "REQ-019:AC-01",
+              "REQ-019:AC-02",
+              "REQ-019:AC-03",
+              "REQ-019:AC-04",
+              "REQ-019:AC-05"
+            ],
+            "addressed": [
+              "REQ-019:AC-01",
+              "REQ-019:AC-02",
+              "REQ-019:AC-03",
+              "REQ-019:AC-04",
+              "REQ-019:AC-05"
+            ],
+            "tested": [
+              "REQ-019:AC-01",
+              "REQ-019:AC-02",
+              "REQ-019:AC-03",
+              "REQ-019:AC-04",
+              "REQ-019:AC-05"
+            ],
+            "unaddressed": [],
+            "untested": []
+          },
+          "should": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "may": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "adjacent": []
+        },
+        "durationMs": 227,
+        "diagnostics": []
+      },
+      "stderr": ""
+    },
+    {
+      "operation": "check",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "stdout",
+      "sha256": "0ca9793a602ceb6ae5f16cb51c595e602887cf8df87503d0fd2942b1c972c04a",
+      "subjectCommit": "8cee3c116f59d4f38e704ffb69fad4b95f87e32c",
+      "role": "current_gate",
+      "roleReason": "独立レビュー担当が 8cee3c116 の clean tree で現在の origin/main（bcf390c2c）基準で bitz check --full を直接再実行した一次結果（104 文書・225 規範文・診断 0 件）",
+      "argv": [
+        "bitz",
+        "check",
+        "--full",
+        "--base",
+        "bcf390c2ccf6bf259457ec89d50bdcaa77f1b29f",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "check",
+        "status": "passed",
+        "scope": "full",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "revision": {
+          "base": "bcf390c2ccf6bf259457ec89d50bdcaa77f1b29f",
+          "commit": "8cee3c116f59d4f38e704ffb69fad4b95f87e32c",
+          "dirty": false
+        },
+        "checkedDocumentCount": 104,
+        "checkedStatementCount": 225,
+        "durationMs": 454,
+        "diagnostics": []
+      },
+      "stderr": ""
+    },
+    {
+      "operation": "verify",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "stdout",
+      "sha256": "1b31d4bc19096372836c33870accfd38909f8e89f79026ac19c89ede586ad1b2",
+      "subjectCommit": "8cee3c116f59d4f38e704ffb69fad4b95f87e32c",
+      "role": "current_gate",
+      "roleReason": "verify --dry-run と試験本文の安全確認後に、独立レビュー担当が 8cee3c116 の clean tree で bitz verify TASK-049 を直接再実行した一次結果（5 試験全通過、contextDigest は公式記録 verify-ba6744944...json と完全一致）",
+      "argv": [
+        "bitz",
+        "verify",
+        "TASK-049",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "verify",
+        "status": "passed",
+        "scope": "selected",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "targetResults": [
+          {
+            "target": "TASK-049",
+            "status": "passed",
+            "contextDigest": "sha256:5ab8d80b42e9593c846e23a18a086e2073318a62fbd812d54bcacdc874dcc21f",
+            "statements": [
+              "REQ-019:AC-01",
+              "REQ-019:AC-02",
+              "REQ-019:AC-03",
+              "REQ-019:AC-04",
+              "REQ-019:AC-05"
+            ],
+            "bindingRefs": [
+              "root::tools-arch"
+            ],
+            "diagnostics": []
+          }
+        ],
+        "revision": {
+          "commit": "8cee3c116f59d4f38e704ffb69fad4b95f87e32c",
+          "dirty": false
+        },
+        "commands": [
+          {
+            "bindingId": "root::tools-arch",
+            "workspaceId": "root",
+            "name": "tools-arch",
+            "status": "passed",
+            "termination": "exit",
+            "cwd": ".",
+            "argv": [
+              "uv",
+              "run",
+              "--project",
+              "plugins/bitz-core",
+              "--with",
+              "ruff==0.17.8",
+              "--with",
+              "coverage==7.18.0",
+              "python",
+              "tests/bitz-core/run_test_files.py",
+              "tests/tools/test_self_tech_baseline_spec.py"
+            ],
+            "tests": [
+              "tests/tools/test_self_tech_baseline_spec.py"
+            ],
+            "covers": [
+              "REQ-019:AC-01",
+              "REQ-019:AC-02",
+              "REQ-019:AC-03",
+              "REQ-019:AC-04",
+              "REQ-019:AC-05"
+            ],
+            "exitCode": 0,
+            "timeoutSeconds": 300,
+            "stdoutExcerpt": "",
+            "stderrExcerpt": ".....\n----------------------------------------------------------------------\nRan 5 tests in [REDACTED]7.[REDACTED]56s\n\nOK\n",
+            "stdoutTruncated": false,
+            "stderrTruncated": false,
+            "durationMs": 17255
+          }
+        ],
+        "durationMs": 17485,
+        "diagnostics": []
+      },
+      "stderr": ""
+    },
+    {
+      "operation": "verify-plan",
+      "status": "planned",
+      "exitCode": 5,
+      "source": "stdout",
+      "sha256": "0d3ba2cf366d70961fa27f91771f6a27dd8b8f6d5c53b271d26e2b6d5fb6627b",
+      "subjectCommit": "8cee3c116f59d4f38e704ffb69fad4b95f87e32c",
+      "role": "supplemental",
+      "roleReason": "bitz verify TASK-049 の安全再実行前に --dry-run で bindings（argv・cwd・timeoutSeconds）を事前確認した補助結果（未実行・終了コード 5）",
+      "argv": [
+        "bitz",
+        "verify",
+        "TASK-049",
+        "--dry-run",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.1",
+        "operation": "verify-plan",
+        "scope": "selected",
+        "status": "planned",
+        "requestedCommands": [],
+        "targetResults": [
+          {
+            "target": "TASK-049",
+            "bindingRefs": [
+              "root::tools-arch"
+            ]
+          }
+        ],
+        "bindings": [
+          {
+            "id": "root::tools-arch",
+            "selected": true,
+            "argv": [
+              "uv",
+              "run",
+              "--project",
+              "plugins/bitz-core",
+              "--with",
+              "ruff==0.17.8",
+              "--with",
+              "coverage==7.18.0",
+              "python",
+              "tests/bitz-core/run_test_files.py",
+              "tests/tools/test_self_tech_baseline_spec.py"
+            ],
+            "cwd": ".",
+            "timeoutSeconds": 300,
+            "execution": "not_started"
+          }
+        ],
+        "commands": [],
+        "diagnostics": []
+      },
+      "stderr": ""
+    }
+  ],
+  "findings": [
+    {
+      "severity": "minor",
+      "location": "（8f916e32e での箇所）.spec/extensions/bitz-quality/TASK-049/pr-ci-log.md:5-8、.spec/extensions/bitz-doc.yaml",
+      "impact": "1 回目レビュー時点で origin/main が bcf390c2c へ先行し .spec/extensions/bitz-doc.yaml と docs/ 生成物に競合が生じており、マージ後の検証記録と PR #564 CI 再実行が未実施だった",
+      "evidence": "【8cee3c116 で解消】ba6744944 で origin/main（bcf390c2c）をマージし .spec/extensions/bitz-doc.yaml（REQ-020〜023 と新設 5 章の両立）および docs/ 競合を doc build で解消、7c14a9437 でマージ後 record verify TASK-049（verify-ba6744944...json）を再採取して push、8cee3c116 で PR #564 Run 51258979518（attempt 1、基準版 bcf390c2c、全 18 ジョブ初回成功）を記録したことを直接確認した",
+      "resolved": true
+    },
+    {
+      "severity": "info",
+      "location": ".spec/technical/TECH-003.md",
+      "impact": "bitz-sdd lint の GLOSSARY-FORBID-TERM（warning）は利用者承認済みの既知許容 33 件（既存 4 文書 19 件＋新規 27 TECH のうち 6 文書［TECH-003/006/011/021/023/025］14 件・6 語）のみで、定義元英語初出括弧 9 件の誤爆および想定外誤爆は 0 件である",
+      "evidence": "BITZ_SDD_CORE=... bitz-sdd lint --base bcf390c2ccf6bf259457ec89d50bdcaa77f1b29f --format json（終了コード 0、passed_with_warnings）の diagnostics 全 34 件（GLOSSARY-FORBID-TERM 33 件＋PLAN-CHECK-CHANGED 1 件）を直接照合した",
+      "resolved": false
+    }
+  ],
+  "conditions": [],
+  "notRerun": [],
+  "humanDecisionPending": true
+}
