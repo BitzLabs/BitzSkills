@@ -101,15 +101,23 @@ class ClosingTests(unittest.TestCase):
 class LongTextTests(unittest.TestCase):
     """処理の時間が、入力の長さに比例する。記号、空白、`[`、キーワードの長い繰返しで、時間をかけすぎない。"""
 
-    LENGTH = 100_000
+    UNITS = (" ", "[", ":", "close ", "close-", "close[", "close" + "[" * 20, "a/", "](", "close issue ", " #1", " and", "a", "1")
+
+    def seconds(self, repeated: str, length: int) -> float:
+        """1つの繰返しを読む時間。ほかの処理の影響を除くため、CPU の時間を測り、いちばん短いものを使う。"""
+        texts = [(start + repeated * length)[:length] for start in ("close", "close #1")]
+        measured = []
+        for _ in range(3):
+            started = time.process_time()
+            closed_issues(texts, "Owner/Repo")
+            measured.append(time.process_time() - started)
+        return min(measured)
 
     def test_long_repetitions(self):
-        """10万文字の入力の合計で1秒を超えない（50万文字の1件が1秒を超えないことより厳しい）。"""
-        started = time.perf_counter()
-        for unit in (" ", "[", ":", "close ", "close-", "close[", "close" + "[" * 20, "a/", "](", "close issue ", " #1", " and", "a", "1"):
-            for text in (("close" + unit * self.LENGTH)[:self.LENGTH], ("close #1" + unit * self.LENGTH)[:self.LENGTH]):
-                closed_issues((text,), "Owner/Repo")
-        self.assertLess(time.perf_counter() - started, 1.0)
+        """入力が16倍になったとき、時間は、比例なら16倍、2乗なら256倍になる。機械の速さによらないように、比で確かめる。"""
+        for repeated in self.UNITS:
+            with self.subTest(repeated=repeated):
+                self.assertLess(self.seconds(repeated, 64_000), self.seconds(repeated, 4_000) * 40)
 
     def test_references_after_a_long_text_are_found(self):
         self.assertEqual(closed_issues(("close [" * 10_000 + "x closes #5",), "Owner/Repo"), ["Owner/Repo#5"])
