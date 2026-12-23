@@ -55,13 +55,14 @@ class FormTests(unittest.TestCase):
             with self.subTest(name=name):
                 self.assertEqual(problems(name, text), [])
         names = [rules.load(text)["name"] for text in TEXTS.values()]
-        self.assertEqual(names, ["不具合の報告", "要望", "質問"])
+        self.assertEqual(names, ["不具合の報告", "要望の提案", "質問と相談"])
 
     def test_broken_syntax(self):
         """AC-01: GitHub の構文に合わない写し。"""
         for old, new, expected in (
             ("name: 不具合の報告\n", "", "最上位の必須のキーがない: name"),
             ("description: 期待どおりに動かないことを知らせる\n", "", "最上位の必須のキーがない: description"),
+            ("name: 不具合の報告", "name: 報告", "name が3文字より短い"),
             ("name: 不具合の報告", "name: true", "文字列でないか空"), ("name: 不具合の報告", "name: '  '", "文字列でないか空"),
             ("name: 不具合の報告", "about: x\nname: 不具合の報告", "最上位に使えないキー: about"),
             ("body:\n", "body: []\nold:\n", "body が空か"), ("name: 不具合の報告", "name: x\nname: 不具合の報告", "YAML として読めない"),
@@ -93,7 +94,7 @@ class FormTests(unittest.TestCase):
     def test_other_kinds_of_fields(self):
         """今は使っていない種類の欄の規則も、誤りを見分ける。"""
         def form(kind: str, **attributes: object) -> dict:
-            return {"name": "x", "description": "x", "body": [{"type": kind, "attributes": {"label": "x", **attributes}}]}
+            return {"name": "xxx", "description": "x", "body": [{"type": kind, "attributes": {"label": "x", **attributes}}]}
 
         for right in (form("input", placeholder="x"), form("dropdown", options=["a", "b"], multiple=True, default=0), form("upload"),
                       form("checkboxes", options=[{"label": "a", "required": True}])):

@@ -19,6 +19,7 @@ from skill_text import SkillText, normalize
 
 # ------------------------------------------------ フォームの構文
 
+NAME_MINIMUM = 3  # 文書にはない。GitHub のファイルの画面が示した誤り（Name is too short (minimum is 3 characters)）による
 TOP_REQUIRED, TOP_OPTIONAL = {"name", "description", "body"}, {"assignees", "labels", "title", "type", "projects"}
 ELEMENT_KEYS = {"type", "id", "attributes", "validations"}
 FIELD = ({"label"}, {"description"})
@@ -106,6 +107,8 @@ def form_problems(form: object) -> list[str]:
     problems = [f"最上位の必須のキーがない: {key}" for key in sorted(TOP_REQUIRED - set(form))]
     problems += [f"最上位に使えないキー: {key}" for key in form if key not in TOP_REQUIRED | TOP_OPTIONAL]
     problems += [f"最上位の値が文字列でないか空である: {key}" for key in ("name", "description") if key in form and not _is_text(form[key])]
+    if _is_text(form.get("name")) and len(form["name"]) < NAME_MINIMUM:
+        problems.append(f"name が{NAME_MINIMUM}文字より短い")
     body = form.get("body")
     if not isinstance(body, list) or not body:
         return [*problems, "body が空か、配列でない"]
