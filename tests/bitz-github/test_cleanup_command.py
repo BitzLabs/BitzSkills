@@ -18,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from github_harness import (  # noqa: E402
     CHILD_TIMEOUT, DEFAULT_PYCACHE, HEAD, OTHER_COMMIT, POLICY_FILE, REPOSITORY, SCRIPTS, SECRET, Result, ToolCase, failure, head, http,
-    not_found, policy_file, repository, then,
+    IDENTITY, not_found, policy_file, repository, then,
 )
 from settings_replies import listed, message, page  # noqa: E402
 
@@ -27,8 +27,6 @@ sys.path.insert(0, str(SCRIPTS))
 from bitz_github import cli  # noqa: E402
 
 PRIVATE = "SECRET-FILE-NAME"
-IDENTITY = {f"GIT_{role}_{field}": value for role in ("AUTHOR", "COMMITTER")
-            for field, value in (("NAME", "Sandbox"), ("EMAIL", "sandbox@example.invalid"))}
 STATUSES = {0: "safe", 1: "unsafe", 3: "unresolved", 4: "invalid"}
 CLEAN = {"staged": 0, "unstaged": 0, "untracked": 0, "unmerged": 0, "inProgress": []}
 KEYS = ["schemaVersion", "operation", "status", "repository", "source", "branch", "base", "confirmation", "evidence", "unmerged",
