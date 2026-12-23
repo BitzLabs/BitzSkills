@@ -8,13 +8,13 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 
 | 種別 | 状態 | 件数 |
 |---|---|---|
-| REQ | `approved` | 22 |
+| REQ | `approved` | 23 |
 | TECH | `approved` | 1 |
 | TASK | `done` | 48 |
-| TASK | `open` | 4 |
+| TASK | `open` | 5 |
 | MS | `active` | 1 |
 | MS | `planned` | 1 |
-| PLAN | `active` | 1 |
+| PLAN | `active` | 2 |
 | PLAN | `done` | 13 |
 
 ## 章立て目次
@@ -25,6 +25,7 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 - [テスト隔離と品質検査 CI](book/quality-ci.md)（3 件）
 - [Git と GitHub の支援](book/github.md)（6 件）
 - [用語と表記の運用・経緯](book/glossary-conventions.md)（1 件）
+- [未分類](book/unclassified.md)（1 件）
 
 ## ビュー一覧
 
@@ -60,6 +61,7 @@ graph LR
   PLAN_011["PLAN-011#58; リポジトリ自身の doc build 生成土台と CI 鮮度検査（提案43 第4段・第1計画）"]
   PLAN_012["PLAN-012#58; GitHub の方針ファイルと、読み取りだけの設定のチェックを作る（提案49 S1・S2）"]
   PLAN_013["PLAN-013#58; リポジトリ自身の用語集を .spec/glossary/*.yaml と TECH-001 へ完全移行する（提案43 第4段・第2計画）"]
+  PLAN_014["PLAN-014#58; リポジトリ自身の設計書・詳細設計 26 文書を 27 件のベースライン TECH へ正本移管し用語集の definedBy を昇格する（提案43 第4段・第3計画）"]
   PLAN_015["PLAN-015#58; Git と PR の作業のスキル github-pr と、開始・統合・片付けの前の確認を作る（提案49 S3）"]
   REQ_003["REQ-003#58; 明示reportの保存先をsymlinkへ逸らさない"]
   REQ_004["REQ-004#58; 仕様文書と拡張の文書のつながりを調べる"]
@@ -77,6 +79,7 @@ graph LR
   REQ_016["REQ-016#58; GitHub の運用の方針ファイルを、既定のブランチの版から読んで検証する"]
   REQ_017["REQ-017#58; GitHub のリポジトリの設定を、書き換えずに方針と比べる"]
   REQ_018["REQ-018#58; リポジトリ自身の用語集を .spec/glossary/*.yaml と TECH-001 へ移管し生成と lint を常時検査する"]
+  REQ_019["REQ-019#58; リポジトリ自身の設計書・詳細設計 26 文書を 27 件のベースライン TECH へ正本移管し用語集の definedBy を昇格する"]
   REQ_020["REQ-020#58; 作業ブランチを作る前に、名前、起点、作業ツリーの状態を確かめる"]
   REQ_021["REQ-021#58; PR を統合する直前に、統合の条件と人の承認の要否を確かめる"]
   REQ_022["REQ-022#58; 作業ブランチとワークツリーを消す前に、失う作業がないことを確かめる"]
@@ -129,6 +132,7 @@ graph LR
   TASK_046["TASK-046#58; 方針ファイルの規範を書き、既定のブランチの版の読み取りと検証を作る"]
   TASK_047["TASK-047#58; GitHub の設定のチェックと、github-setup スキルの初版を作る"]
   TASK_048["TASK-048#58; リポジトリ自身の用語集 10 ファイル YAML 化・表記規則統合・参照切替・検証試験の実装"]
+  TASK_049["TASK-049#58; 設計書・詳細設計 26 原文書の 27 ベースライン TECH 移管・5 章収録・用語集 193 語 definedBy 昇格・検証試験の実装"]
   TASK_050["TASK-050#58; 方針にブランチの名前とワークツリーのキーを加え、開始の前の確認を作る"]
   TASK_051["TASK-051#58; PR を統合する前の確認を作る"]
   TASK_052["TASK-052#58; 作業ブランチとワークツリーを消す前の確認を作る"]
@@ -173,6 +177,14 @@ graph LR
   PLAN_013 -->|related| REQ_018
   PLAN_013 -->|exit| TECH_001
   PLAN_013 -->|related| TECH_001
+  PLAN_014 -->|serves| MS_001
+  PLAN_014 -->|related| REQ_009
+  PLAN_014 -->|related| REQ_010
+  PLAN_014 -->|related| REQ_015
+  PLAN_014 -->|related| REQ_018
+  PLAN_014 -->|exit| REQ_019
+  PLAN_014 -->|related| REQ_019
+  PLAN_014 -->|related| TECH_001
   PLAN_015 -->|related| PLAN_012
   PLAN_015 -->|related| REQ_016
   PLAN_015 -->|exit| REQ_020
@@ -192,6 +204,11 @@ graph LR
   REQ_018 -->|related| REQ_010
   REQ_018 -->|related| REQ_015
   REQ_018 -->|related| TECH_001
+  REQ_019 -->|related| REQ_009
+  REQ_019 -->|related| REQ_010
+  REQ_019 -->|related| REQ_015
+  REQ_019 -->|related| REQ_018
+  REQ_019 -->|related| TECH_001
   REQ_020 -->|requires| REQ_016
   REQ_021 -->|requires| REQ_016
   REQ_022 -->|requires| REQ_016
@@ -313,6 +330,9 @@ graph LR
   TASK_048 -->|x-plan| PLAN_013
   TASK_048 -->|addresses| REQ_018
   TASK_048 -->|requires| TECH_001
+  TASK_049 -->|x-plan| PLAN_014
+  TASK_049 -->|addresses| REQ_019
+  TASK_049 -->|requires| TECH_001
   TASK_050 -->|x-plan| PLAN_015
   TASK_050 -->|addresses| REQ_020
   TASK_051 -->|x-plan| PLAN_015
