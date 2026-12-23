@@ -161,3 +161,8 @@
 | `REQ-018:AC-03` | [REQ-018](specs/REQ-018.md) | - | [TASK-048](archive/TASK-048.md) | - | ✅ `tests/tools/test_self_glossary_spec.py` |
 | `REQ-018:AC-04` | [REQ-018](specs/REQ-018.md) | - | [TASK-048](archive/TASK-048.md) | - | ✅ `tests/tools/test_self_glossary_spec.py` |
 | `REQ-018:AC-05` | [REQ-018](specs/REQ-018.md) | - | [TASK-048](archive/TASK-048.md) | - | ✅ `tests/tools/test_self_glossary_spec.py` |
+| `REQ-019:AC-01` | [REQ-019](specs/REQ-019.md) | - | [TASK-049](specs/TASK-049.md) | - | ⚠️ 未テスト |
+| `REQ-019:AC-02` | [REQ-019](specs/REQ-019.md) | - | [TASK-049](specs/TASK-049.md) | - | ⚠️ 未テスト |
+| `REQ-019:AC-03` | [REQ-019](specs/REQ-019.md) | - | [TASK-049](specs/TASK-049.md) | - | ⚠️ 未テスト |
+| `REQ-019:AC-04` | [REQ-019](specs/REQ-019.md) | - | [TASK-049](specs/TASK-049.md) | - | ⚠️ 未テスト |
+| `REQ-019:AC-05` | [REQ-019](specs/REQ-019.md) | - | [TASK-049](specs/TASK-049.md) | - | ⚠️ 未テスト |

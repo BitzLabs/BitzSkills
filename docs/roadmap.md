@@ -57,6 +57,9 @@ graph LR
   PLAN_013["PLAN-013#58; リポジトリ自身の用語集を .spec/glossary/*.yaml と TECH-001 へ完全移行する（提案43 第4段・第2計画）"]
   PLAN_013_P1["PLAN-013/P1#58; 要件と計画"]
   PLAN_013_P2["PLAN-013/P2#58; 用語集の正本移管と検証"]
+  PLAN_014["PLAN-014#58; リポジトリ自身の設計書・詳細設計 26 文書を 27 件のベースライン TECH へ正本移管し用語集の definedBy を昇格する（提案43 第4段・第3計画）"]
+  PLAN_014_P1["PLAN-014/P1#58; 要件と計画"]
+  PLAN_014_P2["PLAN-014/P2#58; 27 ベースライン TECH の正本移管・承認・definedBy 昇格と検証"]
   TASK_002["TASK-002#58; linksとgraphの規範とスキーマを書く"]
   TASK_003["TASK-003#58; linksとgraphのfixtureを作る"]
   TASK_004["TASK-004#58; linksとgraphを実装する"]
@@ -104,8 +107,10 @@ graph LR
   TASK_046["TASK-046#58; 方針ファイルの規範を書き、既定のブランチの版の読み取りと検証を作る"]
   TASK_047["TASK-047#58; GitHub の設定のチェックと、github-setup スキルの初版を作る"]
   TASK_048["TASK-048#58; リポジトリ自身の用語集 10 ファイル YAML 化・表記規則統合・参照切替・検証試験の実装"]
+  TASK_049["TASK-049#58; 設計書・詳細設計 26 原文書の 27 ベースライン TECH 移管・5 章収録・用語集 193 語 definedBy 昇格・検証試験の実装"]
   MS_001 -->|serves| PLAN_011
   MS_001 -->|serves| PLAN_013
+  MS_001 -->|serves| PLAN_014
   PLAN_001 -->|phase| PLAN_001_P1
   PLAN_001 -->|phase| PLAN_001_P2
   PLAN_001_P1 -->|task| TASK_002
@@ -189,6 +194,9 @@ graph LR
   PLAN_013 -->|phase| PLAN_013_P1
   PLAN_013 -->|phase| PLAN_013_P2
   PLAN_013_P2 -->|task| TASK_048
+  PLAN_014 -->|phase| PLAN_014_P1
+  PLAN_014 -->|phase| PLAN_014_P2
+  PLAN_014_P2 -->|task| TASK_049
 ```
 
 ## マイルストーン一覧
@@ -300,3 +308,10 @@ graph LR
 |---|---|---|---|
 | `P1` | 要件と計画 | ✅ 通過済 | - |
 | `P2` | 用語集の正本移管と検証 | ✅ 通過済 | [TASK-048](archive/TASK-048.md) (`done`) |
+
+### [PLAN-014](specs/PLAN-014.md): リポジトリ自身の設計書・詳細設計 26 文書を 27 件のベースライン TECH へ正本移管し用語集の definedBy を昇格する（提案43 第4段・第3計画） (`active`)
+
+| 段階 | タイトル | 通過 | 担当 TASK |
+|---|---|---|---|
+| `P1` | 要件と計画 | 未通過 | - |
+| `P2` | 27 ベースライン TECH の正本移管・承認・definedBy 昇格と検証 | 未通過 | [TASK-049](specs/TASK-049.md) (`open`) |

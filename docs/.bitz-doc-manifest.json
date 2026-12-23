@@ -70,11 +70,13 @@
     "book/quality-ci.md",
     "book/sdd-extension.md",
     "book/skills.md",
+    "book/unclassified.md",
     "glossary.md",
     "review-dashboard.md",
     "roadmap.md",
     "specs/MS-001.md",
     "specs/MS-002.md",
+    "specs/PLAN-014.md",
     "specs/REQ-001.md",
     "specs/REQ-002.md",
     "specs/REQ-003.md",
@@ -93,6 +95,8 @@
     "specs/REQ-016.md",
     "specs/REQ-017.md",
     "specs/REQ-018.md",
+    "specs/REQ-019.md",
+    "specs/TASK-049.md",
     "specs/TECH-001.md",
     "traceability.md"
   ]
