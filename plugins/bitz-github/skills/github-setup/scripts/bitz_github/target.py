@@ -68,9 +68,17 @@ def _is_unreadable(remote: Remote) -> bool:
     return repository_of_url(remote.url) is None and not _is_surely_not_github(remote.url)
 
 
+URL_NAMED = "名前が URL の形のリモート"
+
+
+def has_url_name(name: str) -> bool:
+    """リモートの名前が URL の形かを返す。設定には URL を名前に持つリモートも書け、名前が認証情報を含みうる。"""
+    return "://" in name or "@" in name
+
+
 def _shown_name(name: str) -> str:
-    """リモートの名前。設定には URL を名前に持つリモートも書けるので、認証情報を含みうる名前は示さない。"""
-    return "名前が URL の形のリモート" if "://" in name or "@" in name else f"`{name}`"
+    """リモートの名前。URL の形の名前は示さない。"""
+    return URL_NAMED if has_url_name(name) else f"`{name}`"
 
 
 def candidates(remotes: Iterable[Remote]) -> list[str]:

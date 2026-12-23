@@ -35,13 +35,29 @@ class ArgumentTests(unittest.TestCase):
         self.assert_reasons(["policy", "check"], "余分な引数")
         self.assert_reasons(["check", "--fix"], "`--fix`")
 
+    def test_start_check(self):
+        """規範 03 §1: 名前をちょうど1つ取り、`--draft` を受け付けない。`-` で始まる名前は、引数の誤りとする。"""
+        self.assertEqual(parse(["start-check", "feat/x"]),
+                         Options(command="start-check", repo=None, draft=None, format="text", branch="feat/x"))
+        self.assertEqual(parse(["--format=json", "start-check", "--repo", "o/r", ""]),
+                         Options(command="start-check", repo="o/r", draft=None, format="json", branch=""))
+        self.assertIsNone(parse(["policy"]).branch)
+        self.assert_reasons(["start-check"], "名前がない")
+        self.assert_reasons(["start-check", "a", "b"], "余分な引数")
+        self.assert_reasons(["start-check", "a", "--draft", "x"], "`--draft` を使えない")
+        self.assert_reasons(["start-check", "a", "--draft"], "`--draft` の値がない", "`--draft` を使えない")
+        for name in ("-x", "--feat/x", "-"):
+            with self.subTest(name=name):
+                self.assert_reasons(["start-check", name], "名前がない", "知らないオプション")
+        self.assert_reasons(["policy", "feat/x"], "余分な引数")
+
     def test_draft_path_is_kept_as_written(self):
         self.assertEqual(parse(["policy", "--draft", "./x/../y=z"]).draft, "./x/../y=z")
         self.assertEqual(parse(["policy", "--draft", "-"]).draft, "-")
         self.assertEqual(parse(["policy", "--draft=--odd"]).draft, "--odd")
 
     def test_command_is_required_and_single(self):
-        self.assert_reasons([], "`policy` か `check` がない")
+        self.assert_reasons([], "`policy`、`check`、`start-check` のどれかがない")
         self.assert_reasons(["apply"], "知らないコマンド")
         self.assert_reasons(["policy", "extra"], "余分な引数")
 
@@ -100,7 +116,7 @@ class ArgumentTests(unittest.TestCase):
                 self.assertNotIn("user", "".join(reasons))
 
     def test_usage_lists_every_option(self):
-        for word in ("policy", "check", "--repo", "--draft", "--format", "json|text", "--help"):
+        for word in ("policy", "check", "start-check", "--repo", "--draft", "--format", "json|text", "--help"):
             self.assertIn(word, USAGE)
 
 

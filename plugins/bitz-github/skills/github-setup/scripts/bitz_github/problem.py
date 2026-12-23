@@ -7,7 +7,8 @@ from dataclasses import dataclass
 
 VALID, INVALID, UNRESOLVED = "valid", "invalid", "unresolved"
 MATCHED, MISMATCHED = "matched", "mismatched"  # コマンド `check` だけの状態（規範 02 §1）
-EXIT_CODES = {VALID: 0, MATCHED: 0, MISMATCHED: 1, UNRESOLVED: 3, INVALID: 4}
+READY, BLOCKED = "ready", "blocked"  # コマンド `start-check` だけの状態（規範 03 §1）
+EXIT_CODES = {VALID: 0, MATCHED: 0, READY: 0, MISMATCHED: 1, BLOCKED: 1, UNRESOLVED: 3, INVALID: 4}
 
 STATUS_BY_CODE = {
     "POLICY-TOO-LARGE": INVALID,
