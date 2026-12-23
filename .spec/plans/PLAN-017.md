@@ -1,7 +1,7 @@
 ---
 id: PLAN-017
 title: "Issue の受付、返信、クローズのスキル github-issue を作る（提案49 S4）"
-status: draft
+status: active
 relations:
   related:
     - REQ-016
