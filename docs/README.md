@@ -9,13 +9,13 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 | 種別 | 状態 | 件数 |
 |---|---|---|
 | REQ | `approved` | 23 |
-| TECH | `approved` | 1 |
-| TASK | `done` | 49 |
-| TASK | `open` | 4 |
+| TECH | `approved` | 28 |
+| TASK | `done` | 50 |
+| TASK | `open` | 3 |
 | MS | `active` | 1 |
 | MS | `planned` | 1 |
-| PLAN | `active` | 2 |
-| PLAN | `done` | 13 |
+| PLAN | `active` | 1 |
+| PLAN | `done` | 14 |
 
 ## 章立て目次
 
@@ -25,6 +25,11 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 - [テスト隔離と品質検査 CI](book/quality-ci.md)（3 件）
 - [Git と GitHub の支援](book/github.md)（6 件）
 - [用語と表記の運用・経緯](book/glossary-conventions.md)（1 件）
+- [Core 設計（構成・品質・フロー・運用）](book/core-architecture.md)（5 件）
+- [Core 詳細設計: 共通契約](book/core-common-contract.md)（7 件）
+- [Core 詳細設計: EARS-AI](book/core-ears-ai.md)（3 件）
+- [Core 詳細設計: 仕様文書モデル](book/core-spec-model.md)（5 件）
+- [Core 詳細設計: 操作仕様](book/core-operations.md)（7 件）
 
 ## ビュー一覧
 
@@ -137,6 +142,33 @@ graph LR
   TASK_052["TASK-052#58; 作業ブランチとワークツリーを消す前の確認を作る"]
   TASK_053["TASK-053#58; github-pr スキルを書き、このリポジトリの作業で試す"]
   TECH_001["TECH-001#58; 用語集の多義語書き分け・訳語決定・改訂履歴・識別子改名表"]
+  TECH_002["TECH-002#58; システム構成"]
+  TECH_003["TECH-003#58; 品質属性と安全境界"]
+  TECH_004["TECH-004#58; SDDフロー"]
+  TECH_005["TECH-005#58; 運用手順"]
+  TECH_006["TECH-006#58; ユースケース"]
+  TECH_007["TECH-007#58; 結果・診断・終了コード"]
+  TECH_008["TECH-008#58; 安全な入出力・互換性"]
+  TECH_009["TECH-009#58; コンテキストのハッシュ値の正規化仕様"]
+  TECH_010["TECH-010#58; 適合fixture仕様（契約本文）"]
+  TECH_011["TECH-011#58; 適合fixture仕様（最小matrix）"]
+  TECH_012["TECH-012#58; 診断レジストリ"]
+  TECH_013["TECH-013#58; Core実行環境・CLI基盤契約"]
+  TECH_014["TECH-014#58; EARS-AI言語・意味中間表現仕様 1.0"]
+  TECH_015["TECH-015#58; EARS-AI適合性・移行仕様"]
+  TECH_016["TECH-016#58; EARS-AI例・アンチパターン"]
+  TECH_017["TECH-017#58; ワークスペース・設定仕様"]
+  TECH_018["TECH-018#58; 文書・フロントマター・状態仕様"]
+  TECH_019["TECH-019#58; 文書種別・本文テンプレート"]
+  TECH_020["TECH-020#58; 関係・トレースモデル"]
+  TECH_021["TECH-021#58; 複合ワークスペース仕様 1.0"]
+  TECH_022["TECH-022#58; #96;bitz context#96;仕様 1.0"]
+  TECH_023["TECH-023#58; #96;bitz check#96;仕様 1.0"]
+  TECH_024["TECH-024#58; #96;bitz verify#96;仕様 1.0"]
+  TECH_025["TECH-025#58; #96;bitz doctor#96;仕様 1.0"]
+  TECH_026["TECH-026#58; Core 1.1 の書込み操作"]
+  TECH_027["TECH-027#58; Core 1.1 verify の補助操作"]
+  TECH_028["TECH-028#58; Core 1.1 文書索引"]
   MS_001 -->|related| REQ_009
   MS_001 -->|related| REQ_010
   MS_001 -->|related| REQ_011
@@ -346,4 +378,33 @@ graph LR
   TECH_001 -->|related| REQ_009
   TECH_001 -->|related| REQ_015
   TECH_001 -->|related| REQ_018
+  TECH_002 -->|related| REQ_019
+  TECH_003 -->|related| REQ_019
+  TECH_004 -->|related| REQ_019
+  TECH_005 -->|related| REQ_019
+  TECH_006 -->|related| REQ_019
+  TECH_007 -->|related| REQ_019
+  TECH_008 -->|related| REQ_019
+  TECH_009 -->|related| REQ_019
+  TECH_010 -->|related| REQ_019
+  TECH_010 -->|related| TECH_011
+  TECH_011 -->|related| REQ_019
+  TECH_011 -->|related| TECH_010
+  TECH_012 -->|related| REQ_019
+  TECH_013 -->|related| REQ_019
+  TECH_014 -->|related| REQ_019
+  TECH_015 -->|related| REQ_019
+  TECH_016 -->|related| REQ_019
+  TECH_017 -->|related| REQ_019
+  TECH_018 -->|related| REQ_019
+  TECH_019 -->|related| REQ_019
+  TECH_020 -->|related| REQ_019
+  TECH_021 -->|related| REQ_019
+  TECH_022 -->|related| REQ_019
+  TECH_023 -->|related| REQ_019
+  TECH_024 -->|related| REQ_019
+  TECH_025 -->|related| REQ_019
+  TECH_026 -->|related| REQ_019
+  TECH_027 -->|related| REQ_019
+  TECH_028 -->|related| REQ_019
 ```

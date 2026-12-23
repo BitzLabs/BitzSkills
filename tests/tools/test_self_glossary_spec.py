@@ -456,11 +456,21 @@ def validate_glossary_payloads(parsed_files: dict[str, Any]) -> list[str]:
                 terms_by_ja[ja] = term
 
             defined_by = term.get("definedBy")
-            if defined_by:
-                errors.append(f"{filename}/{tid}: 未移管フェーズで definedBy が設定されています: {defined_by!r}")
             notes = term.get("notes")
-            if not isinstance(notes, str) or "定義元（未移管）:" not in notes:
-                errors.append(f"{filename}/{tid}: notes に未移管定義元が保持されていません")
+            if defined_by is None or defined_by == []:
+                if not isinstance(notes, str) or "定義元（未移管）:" not in notes:
+                    errors.append(f"{filename}/{tid}: notes に未移管定義元が保持されていません")
+            else:
+                if (
+                    not isinstance(defined_by, list)
+                    or not defined_by
+                    or not all(isinstance(item, str) and item.strip() for item in defined_by)
+                ):
+                    errors.append(
+                        f"{filename}/{tid}: definedBy が空でない文字列の配列ではありません: {defined_by!r}"
+                    )
+                if not isinstance(notes, str) or "定義元" not in notes:
+                    errors.append(f"{filename}/{tid}: notes に定義元情報が保持されていません")
 
             forbid = term.get("forbid", [])
             if forbid is not None:

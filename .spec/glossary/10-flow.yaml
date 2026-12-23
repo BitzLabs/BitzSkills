@@ -6,28 +6,36 @@ terms:
     ja: "SDDフロー"
     en: "SDD flow"
     definition: "Coreの公開操作を使って開発を進める、アダプターとスキルの契約。Coreはフローの状態を保持しない"
+    definedBy:
+      - "TECH-004"
     forbid:
       - "開発flow"
-    notes: "簡易フローと完全フローの工程名一覧は TECH-001 §1.4 を参照。定義元（未移管）: フロー §1"
+    notes: "簡易フローと完全フローの工程名一覧は TECH-001 §1.4 を参照。定義元: TECH-004 §1"
   - id: "TERM-FLOW-002"
     ja: "簡易フロー"
     en: "Small Flow"
     definition: "通常のバグ修正、局所的な機能、リファクタリング向けの流れ"
+    definedBy:
+      - "TECH-004"
     forbid:
       - "Small Flow"
-    notes: "禁止語補足: Small Flow（本文で）。定義元（未移管）: フロー §2、フロー §3"
+    notes: "禁止語補足: Small Flow（本文で）。定義元: TECH-004 §2、TECH-004 §3"
   - id: "TERM-FLOW-003"
     ja: "完全フロー"
     en: "Full Flow"
     definition: "公開API、永続データ、セキュリティ、費用、法令、SLO、複数モジュールに影響する変更向けの流れ。要求と設計のレビューを加える"
+    definedBy:
+      - "TECH-004"
     forbid:
       - "Full Flow"
-    notes: "禁止語補足: Full Flow（本文で）。定義元（未移管）: フロー §2、フロー §4"
+    notes: "禁止語補足: Full Flow（本文で）。定義元: TECH-004 §2、TECH-004 §4"
   - id: "TERM-FLOW-004"
     ja: "スパイク"
     en: "Spike"
     definition: "本番の成果物と分けて行う実験。成果物をそのままマージしない"
-    notes: "定義元（未移管）: フロー §5"
+    definedBy:
+      - "TECH-004"
+    notes: "定義元: TECH-004 §5"
   - id: "TERM-FLOW-005"
     ja: "純粋核"
     en: "functional core"
@@ -70,4 +78,6 @@ terms:
       - "rejected"
       - "cancelled"
     definition: "完了の前に、人の判断で作業をやめること"
-    notes: "文脈依存の非推奨語（forbid 除外）: 取り止め。定義元（未移管）: フロー §8"
+    definedBy:
+      - "TECH-004"
+    notes: "文脈依存の非推奨語（forbid 除外）: 取り止め。定義元: TECH-004 §8"
