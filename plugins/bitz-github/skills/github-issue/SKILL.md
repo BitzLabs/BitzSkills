@@ -77,7 +77,8 @@ gh api --paginate repos/<owner>/<repo>/issues/<番号>/comments
 gh issue create --repo <owner>/<repo> --title <題> --body-file <文面のファイル>
 gh issue comment <番号> --repo <owner>/<repo> --body-file <文面のファイル>
 gh issue edit <番号> --repo <owner>/<repo> --add-label <名前> --remove-label <名前>
-gh issue close <番号> --repo <owner>/<repo> --reason <理由>
+gh issue close <番号> --repo <owner>/<repo> --reason "<理由>"
+gh issue reopen <番号> --repo <owner>/<repo>
 ```
 
 初めの2つは読み取りである。1つ目の結果に `pull_request` があれば、対象は PR である。`locked` が真なら、ロックされている。`number` と `repository_url` が指定と違えば、移されている。
@@ -122,7 +123,7 @@ gh issue close <番号> --repo <owner>/<repo> --reason <理由>
 
 ### 2. 確認
 
-1. 種類ごとに要る情報（[ひな形](assets/ISSUE_TEMPLATE/)の必須の欄）のうち、足りないものを示す。
+1. 種類ごとに要る情報（[ひな形](assets/ISSUE_TEMPLATE/)の必須の欄）のうち、足りないものを示す。文書の誤りは不具合、文書の追加と改善は要望の欄を使う。
 2. 開いているものと閉じたものの両方から、重複の候補を調べ、同じだと考える根拠とともに示す。
 3. 判断に足りる情報がなければ、判断へ進まずに、情報の依頼の案を作る。`needsInfo` のラベルを付ける案も示す。
 4. 1つの Issue に複数の件があれば、分ける案を示す。
@@ -164,6 +165,12 @@ Issue を閉じるのは、次のどれかを確かめた場合だけとする�
 - 方針に `issue.needsInfoDays` がある。なければ、日数を理由に閉じない
 - 最後の依頼か回答のコメントの作成の時刻から、その日数に24時間を掛けた時間を過ぎた
 - その後に、報告者の返信と本文の編集がなく、求めた情報がほかの人からも届いていない
+
+本文の編集の時刻は、次の読み取りの `lastEditedAt` で確かめる。`null` なら、編集されていない。`updated_at` は、ほかの変更でも変わるので使わない。
+
+```text
+gh api graphql -f query='query { repository(owner: "<owner>", name: "<repo>") { issue(number: <番号>) { lastEditedAt } } }'
+```
 
 日数を理由に閉じるときは、閉じる前の返信に、報告者ができる再開の方法（この Issue にコメントすれば担当が確かめることなど）を書く。担当が閉じた Issue は、報告者が自分で開き直せないことがある。
 
