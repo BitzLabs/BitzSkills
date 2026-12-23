@@ -1,7 +1,7 @@
 ---
 id: ADR-111
 title: github-prの確認を読み取りだけの道具にし書き込みはエージェントが承認の範囲で行う
-status: proposed
+status: accepted
 relations:
   related:
     - ADR-110
@@ -61,3 +61,4 @@ PLAN-012 を進める中で、次のことが実際に起きた（2026-12-22〜2
 | Date | Summary | Reference |
 |---|---|---|
 | 2026-12-23 | PLAN-012 の経験をもとに、道具にする範囲、名前、ワークツリーの扱いを提案 | 提案49 §4.2・§7・§8、PLAN-015 |
+| 2026-12-23 | 利用者の明示承認により `accepted` に変更 | ADR-111 の承認 |
