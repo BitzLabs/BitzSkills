@@ -42,6 +42,15 @@ phases:
       - verify: {scope: phase}
       - quality: {scope: phase}
       - manual: このリポジトリで3つの確認を実行し（merge-check は開いている PR を含む）、結果が GitHub と Git の実際の状態と合うことを確かめた
+    passed:
+      commit: "e2ab59e82e65ff5dc43cf812627697068e46e9d9"
+      at: "2026-12-23"
+      by: "hide"
+      manual:
+        - condition: "このリポジトリで3つの確認を実行し（merge-check は開いている PR を含む）、結果が GitHub と Git の実際の状態と合うことを確かめた"
+          result: "start-check は8つの名前（変更のある状態とない状態）、merge-check は PR 6件（開いている #571 の CI の途中と完了後を含む）、cleanup-check は手元の11のブランチで実行し、別に求めた GitHub と Git の状態とすべて一致した"
+      notes:
+        - "検査の変更（.spec/extensions/bitz-doc.yaml、.spec/requirements/REQ-019.md、.spec/requirements/REQ-020.md、ほか 26 件）: なくなった試験はなく、減った行は項目の追加に合わせた書き換えである。REQ-019〜022 の変更は試験の登録だけで、要件の意味は変わっていない"
   - id: P3
     title: "スキルと実地の試行"
     exit:
