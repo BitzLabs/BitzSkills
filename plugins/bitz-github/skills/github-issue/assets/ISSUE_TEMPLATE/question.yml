@@ -1,4 +1,4 @@
-name: 質問
+name: 質問と相談
 description: 使い方や仕様について尋ねる
 body:
   - type: markdown
