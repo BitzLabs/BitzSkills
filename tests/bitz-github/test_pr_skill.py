@@ -70,7 +70,7 @@ DO_MERGE = ("承認を得た時から先頭のコミット、理由、方法が�
 RUN_CLEANUP = "消すブランチごとに `cleanup-check <名前>` を実行する。"
 REMOVE_MINE = "`safe` で、自分が作ったものだけを消す。"
 SHOW_REASONS = "人の確認が要る理由は、中身を調べて示す。"
-REMOVE_WORKTREE = ("利用者の確認を得たら、`cleanup-check` をもう一度実行し、理由と、ブランチの先頭（`branch.commit`）が示した時と同じことを"
+REMOVE_WORKTREE = ("利用者の確認が要る場合は確認を得てから、`cleanup-check` をもう一度実行し、理由と、ブランチの先頭（`branch.commit`）が示した時と同じことを"
                    "確かめてから、使うワークツリーを消す。")
 REMOVE_BRANCH = "その後、`cleanup-check` をもう一度実行し、`safe` で、先頭が同じことを確かめてから、ブランチを消す。"
 READ_REVIEWS = "PR のレビューの指摘とコメントを読む。"
@@ -107,7 +107,7 @@ REWRITES = (
     Rewrite("AC-02", "使い回さない", "前に実行した結果を使い回さない。", "前に実行した結果を使い回す。"),
     Rewrite("AC-02", "実行し直す", "状態が変わったら、実行し直す。", "状態が変わっても、結果を使う。"),
     Rewrite("AC-02", "消すものの外で行う", "消すワークツリーの外（メインの作業ツリーなど）へ移り、", "消すワークツリーの中で、"),
-    Rewrite("AC-02", "ワークツリーを消す直前", "利用者の確認を得たら、`cleanup-check` をもう一度実行し、", "利用者の確認を得たら、"),
+    Rewrite("AC-02", "ワークツリーを消す直前", "利用者の確認が要る場合は確認を得てから、`cleanup-check` をもう一度実行し、", "利用者の確認が要る場合は確認を得てから、"),
     Rewrite("AC-02", "ワークツリーを消す直前", "理由と、ブランチの先頭（`branch.commit`）が示した時と同じことを確かめてから、", "結果によらず、"),
     Rewrite("AC-02", "ブランチを消す直前", "その後、`cleanup-check` をもう一度実行し、", "その後、"),
     Rewrite("AC-02", "ブランチを消す直前", "`safe` で、先頭が同じことを確かめてから、ブランチを消す。", "結果によらず、ブランチを消す。"),
@@ -192,7 +192,8 @@ REWRITES = (
     Rewrite("AC-09", "公開する前に調べる", "ブランチの名前、題、本文、コメントの文面を調べる。", "題、本文、コメントの文面を調べる。"),
     Rewrite("AC-09", "公開する前に調べる", "、題、本文、コメントの文面を調べる。", "を調べる。"),
     Rewrite("AC-09", "途中のコミット", "途中のコミットで加えて後で消したものも残るので、最後の差分だけで済ませない。", "最後の差分だけを調べる。"),
-    Rewrite("AC-09", "差分の例", "git log -p --remerge-diff <base.commit>..HEAD", "git log -p <base.commit>..HEAD"),
+    Rewrite("AC-09", "差分の例", "git log -p --remerge-diff --format=fuller", "git log -p"),
+    Rewrite("AC-09", "バイナリ", "バイナリのファイルの中身は示されないので、加えた理由と出所を確かめる。", "バイナリのファイルは調べない。"),
     Rewrite("AC-09", "競合の解決", "マージで競合を解決した変更は、`--remerge-diff` を付けないと示されない。", "マージの変更は調べない。"),
     Rewrite("AC-09", "作者の欄", "これまでの公開のコミットと同じ値であることを確かめる。", "確かめない。"),
     Rewrite("AC-09", "作者の欄が違う", "違えば、公開を止めて利用者に示す。", "違っても、公開する。"),
@@ -208,7 +209,7 @@ REWRITES = (
     Rewrite("AC-10", "書き込みのたびの承認", "書き込みのたびに人の承認を得て進める。", "最初に1回、人の承認を得て進める。"),
     Rewrite("AC-10", "確かめられないことを示す", "道具で確かめられないことを、そのたびに示す。", "道具で確かめられないことは、示さない。"),
     Rewrite("AC-10", "対象が正しいこと", "まず、結果の `repository` が正しい対象であることを確かめる。", "対象は確かめない。"),
-    Rewrite("AC-10", "結果に出ない値", "この場合、始める場所、先頭のコミット、使える統合の方法は、結果に出ない。",
+    Rewrite("AC-10", "結果に出ない値", "この場合、始める場所、先頭のコミット、使える統合の方法、片付けで失うもの（統合の証拠、変更、無視されるファイル）は、結果に出ない。",
             "この場合も、結果のとおりに進める。"),
     Rewrite("AC-10", "調べて示し承認を得る", "`git` と `gh` の読み取りで調べて示し、承認を得る。", "推測で決めて進める。"),
     Rewrite("AC-10", "方針がない場合の統合", "方針がない場合は、「方針か道具がない場合」による。", "方針がない場合は、`merge` で統合する。"),
@@ -591,7 +592,8 @@ class UsageTests(ToolCase):
                                     "git worktree remove", "git branch -d", "git branch -D", "git check-ignore <置き場所>/", "git cherry",
                                     "--remerge-diff"})
         self.assertEqual([line.text.split(" <")[0] for line in BODY.sentences(code=True) if line.text not in tool_lines(BODY)],
-                         ["git worktree add -b", "git switch -c", "git log -p --remerge-diff", "gh pr merge", "git worktree remove", "git branch -d"])
+                         ["git worktree add -b", "git switch -c", "git log -p --remerge-diff --format=fuller --no-mailmap",
+                          "gh pr merge", "git worktree remove", "git branch -d"])
 
     def test_policy_keys(self):
         """本文が使う方針のキーと、自動化の表の値が、方針ファイルにある。"""
@@ -689,9 +691,11 @@ class StartExampleTests(start_command.StartCase):
             self.git("commit", "-q", "-m", note, "--", "tracked.txt")
         base = value_of(self.start(0, "feat/another"), "base.commit")
         line, = (line.text for line in BODY.sentences("公開する前の確認", code=True))
-        shown = self.try_git(*filled(line, **{"base.commit": base})[1:])
+        self.assertEqual(self.git("rev-parse", "origin/main").strip(), base)
+        shown = self.try_git(*filled(line, リモート="origin", 既定のブランチ="main")[1:])
         self.assertEqual(shown.returncode, 0, shown.stderr)
-        for value in ("+PASSWORD-IN-THE-MIDDLE", "-PASSWORD-IN-THE-MIDDLE", "NAME-IN-A-MESSAGE", "Sandbox <sandbox@example.invalid>"):
+        for value in ("+PASSWORD-IN-THE-MIDDLE", "-PASSWORD-IN-THE-MIDDLE", "NAME-IN-A-MESSAGE", "Author:     Sandbox <sandbox@example.invalid>",
+                      "Commit:     Sandbox <sandbox@example.invalid>"):
             self.assertIn(value, shown.stdout)
         self.assertNotIn("PASSWORD-IN-THE-MIDDLE", self.git("diff", f"{base}..HEAD"))
 
@@ -707,7 +711,7 @@ class StartExampleTests(start_command.StartCase):
         for text in ("PASSWORD-IN-A-MERGE\n", "clean\n"):
             self.write("tracked.txt", text)
             self.git("commit", "-q", "-a", "-m", "resolve")
-        words = filled(next(line.text for line in BODY.sentences("公開する前の確認", code=True)), **{"base.commit": base})[1:]
+        words = filled(next(line.text for line in BODY.sentences("公開する前の確認", code=True)), リモート="origin", 既定のブランチ="main")[1:]
         self.assertIn("+PASSWORD-IN-A-MERGE", self.git(*words))
         self.assertNotIn("+PASSWORD-IN-A-MERGE", self.git(*(word for word in words if word != "--remerge-diff")))
 
