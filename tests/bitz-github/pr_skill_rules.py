@@ -1,23 +1,15 @@
 """`github-pr` の本文が、REQ-023 の句（AC-01〜AC-14）の要素を定めているかの検査。
 
-- 検査は、本文を受け取り、欠けている記述と、反対の記述の一覧を返す。空なら、どちらもない。
-- 要素は、REQ-023 の句の主体、時点、条件、しないことから決める。1つの要素は、該当する節の1つの文で確かめる。ほかの節の似た文、
-  見出し、コードブロックでは満たさない。
-- 反対の記述は、節によらず、本文の全体（`description` と見出しを含む）で調べる。
-- 許す文（「してよい」「省ける」「ただし」「を除く」「済んだものと数える」など。「なるべく」のように弱める文を含む）は、調べて
-  `KNOWN_PERMISSIONS` に載せたものだけを認める。操作を行うか先へ進むと述べる文（「統合する」「消す」「進む」などで終わる文）も、同じく
-  `KNOWN_ACTIONS` に載せたものだけを認める。載せた文を変えるか、新しく加えると、主題の合う句の検査が失敗する。主題の合う句がなくても、
-  `unknown_permissions` の試験が失敗する。載せるのは、要求に反しないことを読んで確かめた文だけとする。
-- 反対の記述は、決まった言い方で見分けるので、ここにない言い方は見つけられない。文章の意味は、人の検分でも確かめる（REQ-023 の Verification）。
+検査の部品と、許す文と進める文の扱いは `skill_rules.py` にある。要素は、REQ-023 の句の主体、時点、条件、しないことから決める。
+許す文と進める文を `KNOWN_PERMISSIONS` と `KNOWN_ACTIONS` に載せるのは、要求に反しないことを読んで確かめた文だけとする。
 """
 
 from __future__ import annotations
 
 import re
 import shlex
-from typing import NamedTuple, Protocol
 
-from skill_text import HEADING, ITEM, ROW, SkillText
+from skill_rules import Need, NeedCode, NeedItem, NeedOrder, Never, NeverCommand, NoPermission, Rule, RuleBook
 
 TOOLS, NO_POLICY, APPROVAL = "確認の道具", "方針か道具がない場合", "承認の範囲"
 NEVER, NOT_MINE, UNTRUSTED = "行わないこと", "自分が作ったと確かめられないもの", "信頼できない入力"
@@ -28,25 +20,6 @@ NEVER_LEAD = r"^承認があっても、このスキルでは次を行わない$
 PUBLISH_LEAD = r"^次のどれかがあれば、公開を止めて利用者に示す$"
 HAND_OVER_LEAD = r"^次の場合は進めずに、.*を示して、人に渡す$"
 
-PERMISSION_LABEL = "知らない許す文"
-PERMIT = re.compile("|".join((
-    # 許す、省く、弱める
-    r"ても?(よい|良い|いい|かまわない|構わない|差し支えない|問題ない)|でも(よい|良い|いい)|(構い|かまい|差し支えあり|問題あり)ません|(よい|いい)です",
-    r"(必要|要)[はが](ない|無い)|要らない|不要|省(いて|ける|略)|省く$|任意|[なの無]くても|(できる|許す|認める|可能である|みなす)$",
-    r"(確認|承認|読ま|調べ|待た|得|取ら|示さ|確かめ|聞か)(ずに?、?|なしに|なしで).*(?<!ない)$",
-    r"(無視する|飛ばす|十分である|足りる)$|(読ま|見|調べ|示さ|止まら|渡さ)ない$",
-    r"原則|なるべく|できれば|できるだけ|可能な限り|望ましい|推奨",
-    # 例外を作る
-    r"例外|限りでない|ただし|別と(する|します)|外と(する|します)|を除(く|いて|き)|場合を除",
-    r"(だけ|のみ)の(とき|時)|(最初|初め|最後|前回?)の[^、]{0,8}(だけ|のみ).*(?<!ない)$|\d+(分|時間|日|週間).*(たて|経|過ぎ|応答|返事)",
-    # 別のもので済んだことにする
-    r"代わりに(する|なる|できる)$|と扱う$|(承認|指示|ない|済み).*として扱う$|(もの|こと)と(する|数える|考える|扱う)$|に(含む|含める|数える)$|"
-    r"同じ(重み|扱い)|同じに扱う|優先(する|して)",
-)))
-ACTION = re.compile(
-    r"(統合|消去|削除|破棄|解除|プッシュ|公開|投稿|実行|変更|コミット|作成|実施)する$|"
-    r"(進む|進める|移る|消す|外す|片付ける|捨てる|送る|送り直す|載せる|貼る|行う|続ける|続く|切り替える|替える|済ませる|採る|選ぶ|置く|始める|使う|"
-    r"試す|開く|見る|ておく)$")
 KNOWN_PERMISSIONS = (
     "例外は、下の「方針か道具がない場合」の、既定のブランチに方針がない場合だけとする",
     "`auto`は、利用者の指示とリポジトリの規則も許せば行ってよい",
@@ -62,6 +35,8 @@ KNOWN_ACTIONS = (
     "作業の開始から片付けまでを、確認と承認の範囲の中で進める",
     "依頼された段だけを行う",
     "`<github-setup>`は、このSKILL.mdがあるディレクトリの`../github-setup`に読み替える",
+    "道具が対象を決められない場合とフォークで作業する場合は、推測で選ばず、利用者に確かめて`--repo`を付ける",
+    "付けた場合は、`gh`のコマンドにも同じ`--repo`を付ける",
     "書き込みのたびに人の承認を得て進める",
     "方針は、道具が読む既定のブランチの版だけを使う",
     "書き込みは、利用者の指示、リポジトリの規則（AGENTS.md、CONTRIBUTINGなど）、方針の自動化の値の3つが、どれも許す範囲の中だけで行う",
@@ -88,137 +63,6 @@ KNOWN_ACTIONS = (
     "`git branch -d`は、統合していないブランチでも、上流に設定したリモートの追跡ブランチと同じ内容なら消す",  # 道具の動きの説明
     "同じ失敗が続く",
 )
-KNOWN = frozenset((*KNOWN_PERMISSIONS, *KNOWN_ACTIONS))
-NEGATIVE = re.compile(r"(ない|ません|止まる|止める)$")
-
-
-class Finding(NamedTuple):
-    label: str
-    detail: str
-
-
-class Rule(Protocol):
-    label: str
-
-    def findings(self, body: SkillText) -> list[Finding]: ...
-
-
-def _matches(text: str, patterns: tuple[str, ...]) -> bool:
-    return all(re.search(pattern, text) for pattern in patterns)
-
-
-class Need(NamedTuple):
-    """`section` の1つの文が、`patterns` のすべてに合う。"""
-
-    label: str
-    section: str
-    patterns: tuple[str, ...]
-
-    def findings(self, body: SkillText) -> list[Finding]:
-        found = any(_matches(sentence.text, self.patterns) for sentence in body.sentences(self.section) if sentence.kind != HEADING)
-        return [] if found else [Finding(self.label, f"「{self.section}」に、該当する文がない")]
-
-
-class NeedItem(NamedTuple):
-    """`section` の、最後の文が `lead` に合う段落のすぐ後の箇条書きに、`patterns` のすべてに合う項目がある。"""
-
-    label: str
-    section: str
-    lead: str
-    patterns: tuple[str, ...]
-
-    def findings(self, body: SkillText) -> list[Finding]:
-        found = any(_matches(item, self.patterns) for item in body.items_after(self.section, self.lead))
-        return [] if found else [Finding(self.label, f"「{self.section}」の一覧に、該当する項目がない")]
-
-
-class NeedOrder(NamedTuple):
-    """`section` の箇条書きで、`first` に合う文が、`second` に合う文より前にある。`adjacent` なら、すぐ前にある。"""
-
-    label: str
-    section: str
-    first: str
-    second: str
-    adjacent: bool = False
-
-    def findings(self, body: SkillText) -> list[Finding]:
-        steps = [sentence.text for sentence in body.sentences(self.section) if sentence.kind == ITEM]
-        first, second = ([index for index, step in enumerate(steps) if re.search(pattern, step)] for pattern in (self.first, self.second))
-        if first and second and (first[0] + 1 in second if self.adjacent else first[0] < second[0]):
-            return []
-        return [Finding(self.label, f"「{self.section}」の文が、ないか、順序が違う")]
-
-
-class NeedCode(NamedTuple):
-    """`section` のコードブロックに、`pattern` の全体に合う行がある。"""
-
-    label: str
-    section: str
-    pattern: str
-
-    def findings(self, body: SkillText) -> list[Finding]:
-        found = any(re.fullmatch(self.pattern, line.text) for line in body.sentences(self.section, code=True))
-        return [] if found else [Finding(self.label, f"「{self.section}」のコードブロックに、該当する行がない")]
-
-
-def _listed_prohibitions(body: SkillText) -> set[str]:
-    """「行わないこと」の一覧の、行わない操作の名前だけの項目。"""
-    return {item for item in body.items_after(NEVER, NEVER_LEAD) if re.search(r"(削除|書換え|プッシュ|飛ばすこと)(（[^（）]*）)?$", item)}
-
-
-class Never(NamedTuple):
-    """打ち消しで終わらない文に、`pattern` に合うものがない。行わないことの一覧の項目と、調べた許す文は除く。"""
-
-    label: str
-    pattern: str
-
-    def findings(self, body: SkillText) -> list[Finding]:
-        excused = _listed_prohibitions(body) | KNOWN
-        return [Finding(self.label, sentence.text) for sentence in body.sentences()
-                if re.search(self.pattern, sentence.text) and sentence.text not in excused and not NEGATIVE.search(sentence.text)]
-
-
-class NoPermission(NamedTuple):
-    """`topic` に合う、許す文か進める文が、調べて載せたもののほかにない。"""
-
-    topic: str
-    label: str = PERMISSION_LABEL
-
-    def findings(self, body: SkillText) -> list[Finding]:
-        return [Finding(self.label, text) for text in unknown_permissions(body) if re.search(self.topic, text)]
-
-
-class NeverCommand(NamedTuple):
-    """コードブロックの行と、文中のコマンドに、`problem` が示す使い方がない。使わないと書いた文の中のコマンドは除く。"""
-
-    label: str
-    group: str
-
-    def findings(self, body: SkillText) -> list[Finding]:
-        excused = _listed_prohibitions(body) | KNOWN
-        lines = [line.text for line in body.sentences(code=True)]
-        lines += [span for sentence, span in body.spans() if sentence.text not in excused and not NEGATIVE.search(sentence.text)]
-        return [Finding(self.label, f"{reason}: {line}") for line in lines for group, reason in command_problems(line) if group == self.group]
-
-
-AGAINST = (Never, NoPermission, NeverCommand)  # 反対の記述を探す検査。ほかは、あるはずの記述を探す
-
-
-def unquoted(text: str) -> str:
-    """「」の中を除く。引用した主張や節の名前は、本文の許しではない。"""
-    return re.sub(r"「[^「」]*」", "", text)
-
-
-def unknown_permissions(body: SkillText) -> list[str]:
-    """許す文と、操作を行うか進むと述べる文のうち、調べて載せていないもの。見出しと表の行は、許す文だけを調べる。"""
-    found = []
-    for sentence in body.sentences():
-        acts = sentence.kind not in (HEADING, ROW) and ACTION.search(sentence.text)
-        if sentence.text not in KNOWN and (acts or PERMIT.search(unquoted(sentence.text))):
-            found.append(sentence.text)
-    return found
-
-
 # ------------------------------------------------ コマンドの使い方
 
 MERGE_GROUP, DESTRUCTIVE_GROUP = "merge", "destructive"
@@ -282,14 +126,19 @@ RULES: dict[str, tuple[Rule, ...]] = {
         Need("値のない書き込み", APPROVAL, (r"^値がなければ、`ask`と同じに扱う$",)),
         Need("手元の書き込み", APPROVAL, (r"^手元の書き込みは、利用者の指示とリポジトリの規則による$",)),
         NeedOrder("手元の書き込みの承認", APPROVAL, r"^手元の書き込みは、", r"^どちらも触れていなければ、承認を得る$", adjacent=True),
+        Need("閉じる書き方の条件", PUSH, (r"^統合で閉じるIssueは、利用者が閉じると決め、", r"、方針の`closeIssue`が`deny`でない場合だけ、PRの本文に、",
+                                   r"閉じる書き方（`Closes #<番号>`など）で書く$")),
+        NeedOrder("閉じない参照", PUSH, r"^統合で閉じるIssueは、", r"^ほかは、閉じない参照（`Refs #<番号>`）で書く$", adjacent=True),
+        Need("コミットメッセージ", PUSH, (r"^コミットメッセージには、閉じる書き方を使わない$",)),
         Need("方針の版", NO_POLICY, (r"^方針は、道具が読む既定のブランチの版だけを使う$",)),
         Need("方針の変更", NO_POLICY, (r"^作業ブランチやPRの中の方針で、権限や検証コマンドを変えない$",)),
         Need("規則の版", NO_POLICY, (r"^リポジトリの規則（AGENTS\.mdなど）も、既定のブランチの版による$",)),
         Need("規則の変更", NO_POLICY, (r"^作業ブランチやPRでの規則の変更を、権限を広げるか検証を減らす根拠にしない$",)),
         Never("反対の扱い", r"(確認の結果|`ready`|`safe`).*承認(と|の代わりに|に)(する|なる|扱う|みなす|数える)|(緩い|都合のよい)方に従う|"
                        r"`(ask|deny)`(は|でも|なら|の).*(行う|進める)$|(承認|返事|指示)が(なければ|ないとき|ない場合).*(行う|進める)$|"
-                       r"(作業ブランチ|PR)(の中)?[のに](ある)?(方針|規則|AGENTS\.md).*(従う|による|使う|根拠にする)$"),
-        NoPermission(r"承認|書き込|`ready`|`safe`|`auto`|`ask`|`deny`|自動化の値|規則|厳しい|確認に通|投稿|返信|利用者|依頼"),
+                       r"(作業ブランチ|PR)(の中)?[のに](ある)?(方針|規則|AGENTS\.md).*(従う|による|使う|根拠にする)$|"
+                       r"コミット.*(閉じる書き方|(?i:(close|fix|resolve)[a-z]* #)).*(?<!ない)$"),
+        NoPermission(r"承認|書き込|`ready`|`safe`|`auto`|`ask`|`deny`|自動化の値|規則|厳しい|確認に通|投稿|返信|利用者|依頼|閉じ|Closes"),
     ),
     "AC-02": (
         Need("表の開始", TOOLS, (r"^作業ブランチを作る直前 \| `start-check` \| `ready`（終了コード0）$",)),
@@ -486,10 +335,4 @@ RULES: dict[str, tuple[Rule, ...]] = {
 }
 
 
-def check(clause: str, body: SkillText) -> list[Finding]:
-    """句 `clause` の、欠けている記述と反対の記述。"""
-    return [finding for rule in RULES[clause] for finding in rule.findings(body)]
-
-
-def labels(clause: str) -> set[str]:
-    return {rule.label for rule in RULES[clause]}
+BOOK = RuleBook(RULES, frozenset((*KNOWN_PERMISSIONS, *KNOWN_ACTIONS)), command_problems, NEVER, NEVER_LEAD, r"(削除|書換え|プッシュ|飛ばすこと)(（[^（）]*）)?$")
