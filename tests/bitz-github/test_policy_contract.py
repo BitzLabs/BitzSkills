@@ -131,7 +131,10 @@ class KeyAgreementTests(unittest.TestCase):
         rows = re.findall(r"(?m)^\| `([A-Z-]+)` \| `([a-z]+)` \|", section("5.2 誤りのコード"))
         merging = (PLUGIN / "spec/04_merge_check.md").read_text(encoding="utf-8")
         self.assertIn("`PR-NOT-FOUND`（`invalid`、終了コード4）", merging)  # 規範 04 だけが定めるコード
-        self.assertEqual({**dict(rows), "PR-NOT-FOUND": "invalid"}, STATUS_BY_CODE)
+        cleaning = (PLUGIN / "spec/05_cleanup_check.md").read_text(encoding="utf-8")
+        own = dict(re.findall(r"`([A-Z-]+)`（`([a-z]+)`、終了コード[34]）", cleaning))  # 規範 05 だけが定めるコード
+        self.assertEqual(own, {"BRANCH-NOT-FOUND": "invalid", "GIT-UNRESOLVED": "unresolved"})
+        self.assertEqual({**dict(rows), "PR-NOT-FOUND": "invalid", **own}, STATUS_BY_CODE)
         self.assertEqual(len(rows), 15)
 
 

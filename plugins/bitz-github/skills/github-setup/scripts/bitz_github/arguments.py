@@ -16,8 +16,9 @@ USAGE = """\
         github_setup.py check [--repo <owner>/<repo>] [--draft <パス>] [--format json|text]
         github_setup.py start-check <ブランチの名前> [--repo <owner>/<repo>] [--format json|text]
         github_setup.py merge-check <PR の番号> [--repo <owner>/<repo>] [--expect-head <コミットの ID>] [--format json|text]
+        github_setup.py cleanup-check <ブランチの名前> [--repo <owner>/<repo>] [--format json|text]
         github_setup.py --help"""
-START_CHECK, MERGE_CHECK = "start-check", "merge-check"
+START_CHECK, MERGE_CHECK, CLEANUP_CHECK = "start-check", "merge-check", "cleanup-check"
 FORMATS = ("json", "text")
 OPTIONS = ("--repo", "--draft", "--format", "--expect-head")
 
@@ -35,6 +36,7 @@ COMMANDS = {
     "check": _Command(None, ("--expect-head",)),
     START_CHECK: _Command("作るブランチの名前", ("--draft", "--expect-head")),
     MERGE_CHECK: _Command("PR の番号", ("--draft",)),
+    CLEANUP_CHECK: _Command("消すブランチの名前", ("--draft", "--expect-head")),
 }
 
 _NUMBER = re.compile(r"[1-9][0-9]{0,17}")
@@ -48,7 +50,7 @@ class Options:
     repo: str | None
     draft: str | None
     format: str
-    branch: str | None = None  # `start-check` の候補の名前
+    branch: str | None = None  # `start-check` の候補の名前と、`cleanup-check` の対象の名前
     pull: int | None = None  # `merge-check` の PR の番号
     expect_head: str | None = None  # `merge-check` の期待するコミット
 
@@ -141,6 +143,6 @@ def parse(arguments: Sequence[str]) -> Options | list[str]:
     values = {name: value for name, value in options if value is not None}
     command, subject = positionals[0], positionals[1] if len(positionals) > 1 else None
     return Options(command, values.get("--repo"), values.get("--draft"), values.get("--format", "text"),
-                   branch=subject if command == START_CHECK else None,
+                   branch=subject if command in (START_CHECK, CLEANUP_CHECK) else None,
                    pull=int(subject) if command == MERGE_CHECK and subject is not None else None,
                    expect_head=values.get("--expect-head"))

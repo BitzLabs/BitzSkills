@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-from bitz_github.gitoutput import Changes
+from bitz_github.gitoutput import Changes, changes_document, changes_text
 from bitz_github.naming import Reason
 from bitz_github.problem import BLOCKED, INVALID, READY, UNRESOLVED, Problem, status_of
 from bitz_github.render import (
@@ -23,10 +23,6 @@ _STATUS_TEXT = {
     INVALID: "方針か対象に誤りがある",
 }
 _PLACE_TEXT = {CURRENT: "今の作業ツリー", WORKTREE: "別のワークツリー"}
-_COUNT_TEXT = (("staged", "索引の変更"), ("unstaged", "作業ツリーの変更"), ("untracked", "追跡していないファイル"),
-               ("unmerged", "競合"))
-
-
 _NO_VERDICT = Verdict(None, (), None, (), ())
 
 
@@ -47,12 +43,6 @@ class StartOutcome:
     @property
     def status(self) -> str:
         return status_of(self.problems) if self.verdict is None else self.verdict.status
-
-
-def _changes_document(changes: Changes | None) -> dict[str, object] | None:
-    if changes is None:
-        return None
-    return {**{name: getattr(changes, name) for name, _ in _COUNT_TEXT}, "inProgress": list(changes.in_progress)}
 
 
 def _reasons_document(reasons: Sequence[Reason]) -> list[dict[str, str]]:
@@ -81,7 +71,7 @@ def as_document(outcome: StartOutcome) -> dict[str, object]:
                  "local": [_base_document(base) for base in verdict.bases]},
         "startIn": verdict.start_in,
         "worktree": {"use": outcome.use, "directory": outcome.directory},
-        "changes": _changes_document(verdict.changes),
+        "changes": changes_document(verdict.changes),
         "blocked": _reasons_document(verdict.blocked),
         "unresolved": _reasons_document(verdict.unresolved),
         "notices": _notices(verdict),
@@ -94,14 +84,7 @@ def _reason_lines(title: str, reasons: Sequence[Reason]) -> list[str]:
 
 
 def _changes_line(changes: Changes | None) -> str:
-    if changes is None:
-        return "コミットしていない変更: 確かめられない"
-    if not changes.exist:
-        return "コミットしていない変更: なし"
-    parts = [f"{text} {getattr(changes, name)}" for name, text in _COUNT_TEXT]
-    if changes.in_progress:
-        parts.append(f"途中の操作 {'、'.join(changes.in_progress)}")
-    return f"コミットしていない変更: {'、'.join(parts)}"
+    return f"コミットしていない変更: {'確かめられない' if changes is None else changes_text(changes)}"
 
 
 def _place_lines(outcome: StartOutcome, verdict: Verdict) -> list[str]:

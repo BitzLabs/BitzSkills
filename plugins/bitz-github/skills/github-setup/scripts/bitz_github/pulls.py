@@ -1,4 +1,4 @@
-"""PR と、そのコミット、ファイル、レビューの応答の解釈（規範 04 §2）。要求のパスもここで組み立てる。"""
+"""PR と、そのコミット、ファイル、レビューの応答の解釈（規範 04 §2、05 §2）。要求のパスもここで組み立てる。"""
 
 from __future__ import annotations
 
@@ -9,9 +9,10 @@ from urllib.parse import quote
 
 from bitz_github.api import RawReply, split_reply, status_reason
 from bitz_github.problem import Problem
-from bitz_github.reading import FieldSpec, Listing, Reading, read_field, read_fields, read_object
+from bitz_github.reading import FieldSpec, Listing, Reading, message_of, read_field, read_fields, read_object
 
 _COMMIT_ID = re.compile(r"[0-9a-f]{40}|[0-9a-f]{64}")
+_UNKNOWN_COMMIT = "No commit found for SHA:"  # コミットが GitHub にないことを示す文面の初め
 
 
 @dataclass(frozen=True)
@@ -49,11 +50,26 @@ class Review:
     has_body: bool
 
 
+@dataclass(frozen=True)
+class AssociatedPull:
+    """コミットを含む PR の一覧の1件。"""
+
+    number: int
+    merged: bool
+    base: str
+    base_repository: str
+    head: str
+
+
 # ---------------------------------------------------------------- 要求のパス。`repos/<owner>/<repo>` の後の部分
 
 
 def pull_path(number: int) -> str:
     return f"/pulls/{number}"
+
+
+def associated_path(commit: str) -> str:
+    return f"/commits/{commit}/pulls"
 
 
 def compare_path(base: str, head: str) -> str:
@@ -143,6 +159,33 @@ def parse_review(element: object) -> Review | None:
     commit, body = element.get("commit_id"), element.get("body")
     return Review(_login(element), element["state"].upper(), commit if isinstance(commit, str) else None,
                   isinstance(body, str) and bool(body.strip()))
+
+
+_ASSOCIATED_FIELDS = {
+    "number": FieldSpec(("number",), int), "merged": FieldSpec(("merged_at",), str, nullable=True),
+    "base": FieldSpec(("base", "ref"), str), "base_repository": FieldSpec(("base", "repo", "full_name"), str),
+    "head": FieldSpec(("head", "sha"), str),
+}
+
+
+def parse_associated(element: object) -> AssociatedPull | None:
+    """コミットを含む PR の一覧の要素を読む。統合していない PR では、`merged_at` が `null` になる。"""
+    if not isinstance(element, dict):
+        return None
+    readings = {name: read_field(element, spec) for name, spec in _ASSOCIATED_FIELDS.items()}
+    if any(reading.reason is not None for reading in readings.values()):
+        return None
+    values = {name: reading.value for name, reading in readings.items()}
+    return AssociatedPull(**{**values, "merged": values["merged"] is not None})  # type: ignore[arg-type]
+
+
+def is_unknown_commit(raw: RawReply) -> bool:
+    """GitHub にコミットがないと示す応答かを返す。まだ送っていないコミットでは、一覧の代わりにこの応答になる。"""
+    reply = split_reply(raw)
+    if isinstance(reply, str) or reply.status != 422:
+        return False
+    message = message_of(reply)
+    return isinstance(message, str) and message.startswith(_UNKNOWN_COMMIT)
 
 
 def read_permission(raw: RawReply) -> Reading:

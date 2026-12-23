@@ -90,8 +90,8 @@ class TextTests(unittest.TestCase):
 
 class StatusTests(unittest.TestCase):
     def test_codes_and_statuses(self):
-        """規範 §5.2: 確かめられない3つのコードは終了コード3、ほかは4とする。"""
-        unresolved = {"GITHUB-UNRESOLVED", "GH-UNAVAILABLE", "INTERNAL"}
+        """規範 §5.2、05 §1: 確かめられない4つのコードは終了コード3、ほかは4とする。"""
+        unresolved = {"GIT-UNRESOLVED", "GITHUB-UNRESOLVED", "GH-UNAVAILABLE", "INTERNAL"}
         self.assertEqual({code for code, status in STATUS_BY_CODE.items() if status == "unresolved"}, unresolved)
         for code in STATUS_BY_CODE:
             with self.subTest(code=code):

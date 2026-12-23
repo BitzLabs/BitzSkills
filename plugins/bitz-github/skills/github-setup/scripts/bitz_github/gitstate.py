@@ -7,7 +7,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 import errno
 import os
 import stat
@@ -19,25 +19,27 @@ from bitz_github.gitoutput import (
 from bitz_github.reading import Listing, Reading
 from bitz_github.startrules import LocalState, Placement, Question, base_remotes, needs_placement, start_place
 
-_READ_ONLY = ("--no-optional-locks", "-c", "core.fsmonitor=false", "-c", "status.showUntrackedFiles=all",
-              "-c", "status.renames=false", "-c", "diff.ignoreSubmodules=none")
+READ_ONLY = ("--no-optional-locks", "-c", "core.fsmonitor=false", "-c", "status.showUntrackedFiles=all",
+             "-c", "status.renames=false", "-c", "diff.ignoreSubmodules=none")
 _TODO_LIMIT = 4096  # `sequencer/todo` は、最初の命令だけを読む
 _NO_WORKTREE = Reading(reason="Git の作業ツリーの中でない")
 _LOCAL_BRANCHES = "refs/heads/"
 
+Git = Callable[..., str | None]  # `git` の引数を取り、標準出力（失敗したら `None`）を返す関数
+
 
 def _output(*arguments: str) -> str | None:
-    return gitremote.output_of(*_READ_ONLY, *arguments)
+    return gitremote.output_of(*READ_ONLY, *arguments)
 
 
-def _failed(command: str) -> Reading:
+def failed(command: str) -> Reading:
     return Reading(reason=f"`git {command}` に失敗した")
 
 
 def _answer(command: str, *arguments: str) -> Reading:
     """終了コードの0と1で答える `git` のコマンドを、真偽値にする。ほかの終了コードは、読めないとする。"""
-    reply = gitremote.run_git(*_READ_ONLY, *arguments)
-    return Reading(reply[0] == 0) if reply is not None and reply[0] in (0, 1) else _failed(command)
+    reply = gitremote.run_git(*READ_ONLY, *arguments)
+    return Reading(reply[0] == 0) if reply is not None and reply[0] in (0, 1) else failed(command)
 
 
 def _refs(*patterns: str) -> dict[str, str] | None:
@@ -49,8 +51,8 @@ def _branches(worktrees: str | None) -> Listing:
     """手元のブランチ。まだコミットのないブランチは、参照がなく、ワークツリーの一覧だけに現れる。"""
     refs = _refs(_LOCAL_BRANCHES)
     names = [name.removeprefix(_LOCAL_BRANCHES) for name in refs or ()] + worktree_branches(worktrees or "")
-    failed = [command for command, output in (("for-each-ref", refs), ("worktree list", worktrees)) if output is None]
-    return Listing(tuple(dict.fromkeys(names)), _failed("` と `git ".join(failed)).reason if failed else None)
+    unread = [command for command, output in (("for-each-ref", refs), ("worktree list", worktrees)) if output is None]
+    return Listing(tuple(dict.fromkeys(names)), failed("` と `git ".join(unread)).reason if unread else None)
 
 
 def _tracked(names: Sequence[str], branch: str) -> Reading:
@@ -60,11 +62,11 @@ def _tracked(names: Sequence[str], branch: str) -> Reading:
         return Reading({})
     refs = _refs(*places)
     if refs is None:
-        return _failed("for-each-ref")
+        return failed("for-each-ref")
     return Reading({places[ref]: commit for ref, commit in refs.items() if ref in places})
 
 
-def _exists(path: str) -> bool:
+def exists(path: str) -> bool:
     try:
         os.lstat(path)
     except (FileNotFoundError, NotADirectoryError):
@@ -81,30 +83,31 @@ def _todo(path: str) -> str:
         return ""
 
 
-def _changes() -> Reading:
+def read_changes(git: Git) -> Reading:
+    """作業ツリーの変更と途中の操作を読む。"""
     names = (*MARK_NAMES, "sequencer/todo")
-    paths = _output("rev-parse", *(part for name in names for part in ("--git-path", name)))
-    status = _output("status", "--porcelain=v2", "-z", "--untracked-files=all", "--ignore-submodules=none")
+    paths = git("rev-parse", *(part for name in names for part in ("--git-path", name)))
+    status = git("status", "--porcelain=v2", "-z", "--untracked-files=all", "--ignore-submodules=none")
     if status is None:
-        return _failed("status")
+        return failed("status")
     lines = lines_of(paths or "")
     if len(lines) != len(names):
-        return _failed("rev-parse")
+        return failed("rev-parse")
     places = dict(zip(names, lines, strict=True))
     try:
-        marks = [name for name in MARK_NAMES if _exists(places[name])]
+        marks = [name for name in MARK_NAMES if exists(places[name])]
     except OSError:
         return Reading(reason="途中の操作の印を読めない")
     changes = parse_status(status, operations(marks, _todo(places["sequencer/todo"])))
     return Reading(changes) if changes is not None else Reading(reason="`git status` の出力を解釈できない")
 
 
-def _hidden() -> Reading:
+def read_hidden(git: Git) -> Reading:
     """変更を見ない指定のあるファイルを、作業ツリーの全体で数える。"""
-    root = (_output("rev-parse", "--show-toplevel") or "").removesuffix("\n")
-    output = _output("-C", root, "ls-files", "-v", "-z") if root else None
+    root = (git("rev-parse", "--show-toplevel") or "").removesuffix("\n")
+    output = git("-C", root, "ls-files", "-v", "-z") if root else None
     if output is None:
-        return _failed("ls-files")
+        return failed("ls-files")
     return Reading(count_hidden(output, lambda path: os.path.lexists(os.path.join(root, path))))
 
 
@@ -125,22 +128,22 @@ def _obstacle(root: str, directory: str) -> Reading:
     return Reading()
 
 
-def _main_root(worktrees: str | None) -> Reading:
+def main_root(worktrees: str | None, git: Git) -> Reading:
     """メインの作業ツリーのルートを読む。
 
     サブモジュールなどでは、一覧の最初の項目が作業ツリーでなく Git のディレクトリを指すので、そこから作業ツリーを求め直す。
     """
     if worktrees is None:
-        return _failed("worktree list")
+        return failed("worktree list")
     listed = main_worktree(worktrees)
     if listed is None:
         return Reading(reason="メインの作業ツリーがない（bare のリポジトリ）")
-    root = _output("-C", listed, "rev-parse", "--show-toplevel")
+    root = git("-C", listed, "rev-parse", "--show-toplevel")
     return Reading(root.removesuffix("\n")) if root else Reading(reason="メインの作業ツリーのルートを求められない")
 
 
 def _placement(directory: str, worktrees: str | None) -> Placement:
-    root = _main_root(worktrees)
+    root = main_root(worktrees, _output)
     if root.reason is not None:
         return Placement(root, root)
     path = str(root.value)
@@ -153,8 +156,8 @@ def read_state(question: Question) -> LocalState:
     remotes = gitremote.read_remotes()
     inside = remotes is not None or gitremote.in_worktree()
     worktrees = _output("worktree", "list", "--porcelain", "-z")
-    listed = _failed("remote") if inside else _NO_WORKTREE
-    changes = _changes() if inside else _NO_WORKTREE
+    listed = failed("remote") if inside else _NO_WORKTREE
+    changes = read_changes(_output) if inside else _NO_WORKTREE
     needed = needs_placement(question.use, start_place(question.use, changes))
     return LocalState(
         valid_name=_answer("check-ref-format", "check-ref-format", f"refs/heads/{question.name}"),
@@ -163,5 +166,5 @@ def read_state(question: Question) -> LocalState:
         tracked=_tracked(base_remotes(remotes or (), question.repository), question.default_branch),
         changes=changes,
         placement=_placement(question.directory, worktrees) if needed else None,
-        hidden=_hidden() if inside else _NO_WORKTREE,
+        hidden=read_hidden(_output) if inside else _NO_WORKTREE,
     )
