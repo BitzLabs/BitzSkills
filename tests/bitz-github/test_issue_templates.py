@@ -94,7 +94,7 @@ class FormTests(unittest.TestCase):
     def test_other_kinds_of_fields(self):
         """今は使っていない種類の欄の規則も、誤りを見分ける。"""
         def form(kind: str, **attributes: object) -> dict:
-            return {"name": "x", "description": "x", "body": [{"type": kind, "attributes": {"label": "x", **attributes}}]}
+            return {"name": "xxx", "description": "x", "body": [{"type": kind, "attributes": {"label": "x", **attributes}}]}
 
         for right in (form("input", placeholder="x"), form("dropdown", options=["a", "b"], multiple=True, default=0), form("upload"),
                       form("checkboxes", options=[{"label": "a", "required": True}])):
