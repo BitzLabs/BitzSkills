@@ -46,6 +46,11 @@ class FormTests(unittest.TestCase):
     def test_the_three_forms(self):
         """AC-01: 不具合、要望、質問の3つだけがあり、構文と内容に誤りがなく、`name` が重ならない。"""
         self.assertEqual(sorted(path.name for path in FORMS.iterdir()), sorted(rules.FORMS))
+
+    def test_forms_of_this_repository(self):
+        """このリポジトリの Issue のひな形は、スキルのひな形の写しである。片方だけを直したら失敗する。"""
+        used = FORMS.parents[5] / ".github/ISSUE_TEMPLATE"
+        self.assertEqual({path.name: path.read_text(encoding="utf-8") for path in used.iterdir()}, TEXTS)
         for name, text in TEXTS.items():
             with self.subTest(name=name):
                 self.assertEqual(problems(name, text), [])
@@ -243,7 +248,7 @@ REWRITES = (
     Rewrite("AC-12", "閉じる文を加える場合", "見送り、重複、完了で、返信と一緒に閉じる場合だけ、最後に加える。", "どの返信でも、最後に加える。"),
     Rewrite("AC-12", "閉じる文を加える場合", "返信と一緒に閉じる場合だけ、", ""),
     Rewrite("AC-12", "閉じる文を加えない場合", "閉じない場合は、加えない。", "閉じない場合も、加える。"),
-    Rewrite("AC-12", "閉じる文の前の確かめ", "先に、閉じる条件を満たすことと、閉じる承認があること（`closeIssue` が `auto` なら要らない）を確かめる。", "閉じる条件は、後で確かめる。"),
+    Rewrite("AC-12", "閉じる文の前の確かめ", "先に、閉じる条件を満たすことと、閉じる承認があること（`auto` で行ってよい場合は要らない）を確かめる。", "閉じる条件は、後で確かめる。"),
 )
 ADDITIONS = (
     Addition("AC-07", ALLOWED, "返信の型", "急ぐ場合は、型を使わなくてもよい。"),

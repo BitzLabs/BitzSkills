@@ -1,0 +1,46 @@
+name: 不具合の報告
+description: 期待どおりに動かないことを知らせる
+body:
+  - type: markdown
+    attributes:
+      value: |
+        1つの Issue に、1つの件をお書きください。
+        パスワードやトークンなどの秘密情報と、氏名やメールアドレスなどの個人の情報は書かないでください。
+        脆弱性は、この公開の Issue に書かず、リポジトリの Security のページから非公開で報告してください。
+  - type: textarea
+    id: steps
+    attributes:
+      label: 再現の手順
+      description: 初めから順に、入力した内容も含めてお書きください。
+      placeholder: |
+        1. …を開く
+        2. …を実行する
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期待した結果
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 実際の結果
+      description: エラーの文があれば、秘密情報を除いて写してください。
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: バージョンと環境
+      description: 使っているバージョン、OS など。
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: そのほか
+      description: 起きる頻度、試したことなど。
+    validations:
+      required: false
