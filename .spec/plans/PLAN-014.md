@@ -21,6 +21,15 @@ phases:
       - lint: clean
       - manual: 利用者が 04_適合fixture仕様.md の 2 分割方針（案 1B）・用語集 definedBy 193 語の同時昇格（案 2A）・原文不変と既知警告の MS-002 送り（案 3A）・bitz-doc.yaml への 5 章追加（案 4A）を決定し、REQ-019 を承認して approved とした
       - manual: 独立の検分で REQ-019・PLAN-014・TASK-049 に重大な指摘が残っていないことを確かめた
+    passed:
+      commit: "9cf18ecc8c6a88485b9f63d114e07924d39df911"
+      at: "2026-12-23"
+      by: "HIDE"
+      manual:
+        - condition: "利用者が 04_適合fixture仕様.md の 2 分割方針（案 1B）・用語集 definedBy 193 語の同時昇格（案 2A）・原文不変と既知警告の MS-002 送り（案 3A）・bitz-doc.yaml への 5 章追加（案 4A）を決定し、REQ-019 を承認して approved とした"
+          result: "利用者（HIDE）が案 1B・2A・3A・4A を決定し REQ-019 を承認して approved とし PR #562 で main へ統合した"
+        - condition: "独立の検分で REQ-019・PLAN-014・TASK-049 に重大な指摘が残っていないことを確かめた"
+          result: "独立 reviewer の再検分で REQ-019・PLAN-014・TASK-049 の PASS（Major 0・Minor 0）を確認した"
   - id: P2
     title: "27 ベースライン TECH の正本移管・承認・definedBy 昇格と検証"
     exit:
