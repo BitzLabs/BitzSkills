@@ -555,7 +555,10 @@ class UnseenTests(CleanupCase):
         self.check(1, ("CHANGES", "SUBMODULE-FILES"), clean=False)
         self.place.unlink()
         self.place.symlink_to("missing")
-        self.check(1, ("CHANGES", "SUBMODULE-FILES"), clean=False)
+        if self.try_git("status", "--porcelain", cwd=self.path).returncode == 0:
+            self.check(1, ("CHANGES", "SUBMODULE-FILES"), clean=False)
+        else:  # 新しい Git（2.56 で確かめた）は、リンクに替わったサブモジュールがあると `git status` が失敗する
+            self.check(1, ("SUBMODULE-FILES",), ("WORKTREE-UNRESOLVED",), clean=False)
 
     def test_main_worktree(self):
         """規範 §4: メインの作業ツリーでも、サブモジュールの場所の中身は調べる。取り出したサブモジュールの確認は求めない。"""
