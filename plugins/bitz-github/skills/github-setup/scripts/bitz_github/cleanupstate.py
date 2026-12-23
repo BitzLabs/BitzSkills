@@ -15,12 +15,13 @@ from bitz_github.cleanuprules import CleanupQuestion, CleanupState, UsedWorktree
 from bitz_github.collect import Requests
 from bitz_github.evidence import Evidence, ancestor_evidence, pull_evidence
 from bitz_github.gitoutput import (
-    Changes, ListedWorktree, lines_of, parse_gitlinks, parse_ignored, parse_worktrees,
+    Changes, ListedWorktree, lines_of, parse_ignored, parse_tracked, parse_worktrees,
 )
 from bitz_github.gitstate import failed
 from bitz_github.problem import Problem
 from bitz_github.pulls import associated_path, is_unknown_commit, parse_associated
 from bitz_github.reading import Listing, Reading, listing, next_page, read_page
+from bitz_github.worktreefiles import has_modules, look_inside
 from bitz_github.worktreeuse import MARK_FILES, AdminDirectory, WorktreeUse, find_uses
 
 _ISOLATED = {"GIT_GRAFT_FILE": os.devnull, "GIT_NO_LAZY_FETCH": "1", "GIT_ALLOW_PROTOCOL": "none", "LC_ALL": "C"}
@@ -181,11 +182,13 @@ class _Inspector:
         output = self.git("status", "--porcelain=v2", "-z", "--ignored=traditional", "--untracked-files=normal")
         return failed("status") if output is None else Reading(parse_ignored(output))
 
-    def submodules(self) -> Reading:
+    def inside(self, main: bool) -> Reading:
+        """`git status` が示さない場所の中。別のリポジトリは、消せないメインの作業ツリーでは調べない。"""
         output = self.git("ls-files", "-s", "-z")
         if output is None:
             return failed("ls-files")
-        return Reading(sum(os.path.lexists(os.path.join(self.path, path, ".git")) for path in parse_gitlinks(output)))
+        tracked = parse_tracked(output)
+        return Reading(look_inside(self.path, tracked.gitlinks, () if main else tracked.directories))
 
 
 class _Worktrees:
@@ -228,11 +231,12 @@ class _Worktrees:
         reason = self._root.reason if use.main else _location_reason(use)
         if reason is not None:
             unread = Reading(reason=reason)
-            return replace(known, changes=unread, hidden=unread, ignored=unread, submodules=unread)
+            return replace(known, changes=unread, hidden=unread, ignored=unread, inside=unread, modules=unread)
         path = str(self._root.value if use.main else use.path)
         inspector = _Inspector(path, str(use.directory))
         return replace(known, path=path, changes=inspector.changes(), hidden=gitstate.read_hidden(inspector.git),
-                       ignored=inspector.ignored(), submodules=Reading(0) if use.main else inspector.submodules())
+                       ignored=inspector.ignored(), inside=inspector.inside(use.main),
+                       modules=Reading(False) if use.main else has_modules(str(use.directory)))
 
 
 # ---------------------------------------------------------------- 証拠と、まとめ

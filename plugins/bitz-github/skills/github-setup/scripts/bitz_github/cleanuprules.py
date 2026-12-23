@@ -26,6 +26,17 @@ class CleanupQuestion:
 
 
 @dataclass(frozen=True)
+class Inside:
+    """作業ツリーの中の、`git status` が示さない場所の件数。"""
+
+    populated: int = 0  # 取り出したサブモジュール
+    filled: int = 0  # `.git` がなく中身がある、サブモジュールの場所
+    unread_submodules: int = 0
+    repositories: int = 0  # 追跡しているディレクトリの中の、別のリポジトリ
+    unread_directories: int = 0
+
+
+@dataclass(frozen=True)
 class UsedWorktree:
     """対象のブランチを使うワークツリーの状態。読めなかったものは、理由を持つ `Reading` とする。"""
 
@@ -36,7 +47,8 @@ class UsedWorktree:
     changes: Reading = NOT_READ  # `Changes`
     hidden: Reading = NOT_READ  # 変更を見ない指定のあるファイルの件数
     ignored: Reading = NOT_READ  # 無視されるファイルとディレクトリのパスの並び
-    submodules: Reading = NOT_READ  # 取り出したサブモジュールの件数。メインの作業ツリーでは調べず、0とする
+    inside: Reading = NOT_READ  # `Inside`
+    modules: Reading = NOT_READ  # 管理用のディレクトリに、サブモジュールの Git のディレクトリがあるか
 
     @property
     def shown(self) -> str:
@@ -106,7 +118,7 @@ def _inside(path: str, places: Iterable[str]) -> list[str]:
 
 def _judge_worktree(found: Findings, worktree: UsedWorktree, places: Sequence[str]) -> None:
     shown = worktree.shown
-    for reading in (worktree.changes, worktree.hidden, worktree.ignored, worktree.submodules):
+    for reading in (worktree.changes, worktree.hidden, worktree.ignored, worktree.inside, worktree.modules):
         if reading.reason is not None:
             found.doubt("WORKTREE-UNRESOLVED", f"{shown}: {reading.reason}")
     changes = worktree.changes.value
@@ -117,8 +129,20 @@ def _judge_worktree(found: Findings, worktree: UsedWorktree, places: Sequence[st
     if worktree.hidden.value:
         found.doubt("HIDDEN-FILES", f"{shown} に、変更を見ない指定（`assume-unchanged`、`skip-worktree`）のあるファイルが"
                                     f"{worktree.hidden.value}件あり、変更の有無を確かめられない")
+    inside = worktree.inside.value if isinstance(worktree.inside.value, Inside) else Inside()
+    _judge_unseen(found, shown, inside)
     if not worktree.main:
         _judge_removal(found, worktree, places)
+        _judge_repositories(found, worktree, inside)
+
+
+def _judge_unseen(found: Findings, shown: str, inside: Inside) -> None:
+    """`git status` が示さない場所の、ファイルと、読めないもの。"""
+    if inside.filled:
+        found.block("SUBMODULE-FILES", f"{shown} に、取り出していないのに中身があるサブモジュールの場所が{inside.filled}件ある")
+    for count, name in ((inside.unread_submodules, "サブモジュールの場所"), (inside.unread_directories, "追跡しているディレクトリ")):
+        if count:
+            found.doubt("WORKTREE-UNRESOLVED", f"{shown}: 中を読めない{name}が{count}件ある")
 
 
 def _judge_removal(found: Findings, worktree: UsedWorktree, places: Sequence[str]) -> None:
@@ -131,9 +155,21 @@ def _judge_removal(found: Findings, worktree: UsedWorktree, places: Sequence[str
     if ignored:
         found.ask("IGNORED-FILES", f"{shown} を消すと、Git が無視するファイルかディレクトリ{len(ignored)}件が失われる: "
                                    f"{listed([f'`{name}`' for name in ignored], SHOWN)}")
-    if worktree.submodules.value:
-        found.ask("SUBMODULES", f"{shown} に、取り出したサブモジュールが{worktree.submodules.value}件ある。"
-                                "中のコミットが送られているかは調べていない")
+    if worktree.current:
+        found.ask("CURRENT-WORKTREE", f"{shown} は、確認を実行した場所である")
+
+
+def _judge_repositories(found: Findings, worktree: UsedWorktree, inside: Inside) -> None:
+    """ワークツリーと一緒に失われる、別のリポジトリのコミット。"""
+    parts = [f"取り出したサブモジュールが{inside.populated}件ある"] if inside.populated else []
+    if worktree.modules.value:
+        parts.append("管理用のディレクトリに、サブモジュールの Git のディレクトリ（取り外したものを含む）がある")
+    if parts:
+        found.ask("SUBMODULES", f"{worktree.shown}: {'。'.join(parts)}。中のコミットが送られているかと、中の無視されるファイルなどは"
+                                "調べていない。ワークツリーと一緒に失われる")
+    if inside.repositories:
+        found.ask("NESTED-REPOSITORY", f"{worktree.shown} の追跡しているディレクトリの中に、別のリポジトリが{inside.repositories}件ある。"
+                                       "ワークツリーと一緒に失われる")
 
 
 # ---------------------------------------------------------------- そのほかの条件（§5）と、まとめ

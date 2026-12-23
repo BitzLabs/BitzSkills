@@ -8,8 +8,8 @@ SCRIPTS = Path(__file__).resolve().parents[3] / "plugins/bitz-github/skills/gith
 sys.path.insert(0, str(SCRIPTS))
 
 from bitz_github.gitoutput import (  # noqa: E402
-    MARK_NAMES, Changes, ListedWorktree, count_hidden, lines_of, main_worktree, operations, parse_gitlinks, parse_ignored, parse_refs,
-    parse_status, parse_worktrees, worktree_branches,
+    MARK_NAMES, Changes, ListedWorktree, Tracked, count_hidden, lines_of, main_worktree, operations, parse_ignored, parse_refs,
+    parse_status, parse_tracked, parse_worktrees, worktree_branches,
 )
 
 ORDINARY = "1 {} N... 100644 100644 100644 aaaa bbbb {}"
@@ -87,10 +87,16 @@ class StatusTests(unittest.TestCase):
         self.assertEqual(parse_ignored(output), (".env", "a b\nc", "z/"))
         self.assertEqual(parse_ignored(""), ())
 
-    def test_gitlinks(self):
+    def test_tracked(self):
+        """REQ-022 AC-04、AC-05、規範 05 §2: サブモジュールの場所と、索引にあるもののディレクトリ。途中のディレクトリを含み、重複を除く。"""
         output = status("100644 aaaa 0\t160000 x", "160000 bbbb 0\tsub", "160000 cccc 1\ta\tb", "160000 dddd 2\ta\tb", "120000 eeee 0\tlink")
-        self.assertEqual(parse_gitlinks(output), ("sub", "a\tb"))
-        self.assertEqual(parse_gitlinks(""), ())
+        self.assertEqual(parse_tracked(output), Tracked(("sub", "a\tb"), ()))
+        self.assertEqual(parse_tracked(""), Tracked((), ()))
+        output = status(*(f"100644 aaaa 0\t{path}" for path in ("top", "d/a", "d/b", "d/e/f/g", "d/e/f/h", "z/x")), "160000 bbbb 0\tlibs/sub",
+                        "160000 bbbb 1\tboth", "100644 aaaa 2\tboth/file")
+        found = parse_tracked(output)
+        self.assertEqual(found.gitlinks, ("libs/sub", "both"))
+        self.assertCountEqual(found.directories, ("d", "d/e", "d/e/f", "z", "libs"))
 
 
 class OutputTests(unittest.TestCase):

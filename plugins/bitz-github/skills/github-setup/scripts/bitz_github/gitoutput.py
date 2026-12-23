@@ -98,10 +98,27 @@ def parse_ignored(output: str) -> tuple[str, ...]:
     return tuple(sorted(rest for kind, rest in _status_records(output) if kind == "!"))
 
 
-def parse_gitlinks(output: str) -> tuple[str, ...]:
-    """`git ls-files -s -z` の出力から、サブモジュール（モード160000）のパスを返す。競合の途中の重なりは除く。"""
-    entries = (record.partition("\t") for record in output.split("\0") if record)
-    return tuple(dict.fromkeys(path for tag, _, path in entries if tag.startswith("160000 ")))
+@dataclass(frozen=True)
+class Tracked:
+    """索引にあるサブモジュール（モード160000）のパスと、索引にあるもののディレクトリ。どちらも重複を除く。"""
+
+    gitlinks: tuple[str, ...]
+    directories: tuple[str, ...]  # 途中のディレクトリを含み、ルートとサブモジュールの場所を除く
+
+
+def parse_tracked(output: str) -> Tracked:
+    """`git ls-files -s -z` の出力を読む。ディレクトリは、見たものの上をたどり直さず、出力の大きさに比例する時間で求める。"""
+    gitlinks: dict[str, None] = {}
+    directories: dict[str, None] = {}
+    for record in output.split("\0"):
+        tag, _, path = record.partition("\t")
+        if tag.startswith("160000 "):
+            gitlinks[path] = None
+        directory = path.rpartition("/")[0]
+        while directory and directory not in directories:
+            directories[directory] = None
+            directory = directory.rpartition("/")[0]
+    return Tracked(tuple(gitlinks), tuple(name for name in directories if name not in gitlinks))
 
 
 def count_hidden(output: str, exists: Callable[[str], bool]) -> int:

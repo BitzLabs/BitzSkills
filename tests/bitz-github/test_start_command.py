@@ -317,6 +317,15 @@ class ChangesTests(StartCase):
         document = self.start(0, start_in="worktree", GIT_CONFIG_GLOBAL=str(settings))
         self.assertEqual(self.counts(document), (0, 0, 1, 0, []))
 
+    def test_names_that_differ_only_in_case(self):
+        """AC-05、規範 §2: `core.ignoreCase` が真でも、大文字と小文字だけが違う、追跡していないファイルを数える。"""
+        self.git("config", "core.ignoreCase", "true")
+        self.write("TRACKED.txt", "x")
+        if (self.work / "tracked.txt").read_text(encoding="utf-8") == "x":
+            self.skipTest("大文字と小文字を区別しないファイルシステムで実行している")
+        self.assertEqual(self.git("status", "--porcelain"), "")
+        self.assertEqual(self.counts(self.start(0, start_in="worktree")), (0, 0, 1, 0, []))
+
     def test_untracked_file_inside_of_a_submodule(self):
         """規範 §2: 利用者の設定で隠していても、サブモジュールの中の追跡していないファイルを、サブモジュールの変更として数える。"""
         added = self.try_git("-c", "protocol.file.allow=always", "submodule", "--quiet", "add", str(self.template), "sub",

@@ -11,7 +11,7 @@ SCRIPTS = Path(__file__).resolve().parents[3] / "plugins/bitz-github/skills/gith
 sys.path.insert(0, str(SCRIPTS))
 
 from bitz_github.cleanuprender import CleanupOutcome, as_document, render  # noqa: E402
-from bitz_github.cleanuprules import CleanupQuestion, CleanupState, UsedWorktree, judge_cleanup  # noqa: E402
+from bitz_github.cleanuprules import CleanupQuestion, CleanupState, Inside, UsedWorktree, judge_cleanup  # noqa: E402
 from bitz_github.evidence import Evidence, ancestor_evidence, pull_evidence  # noqa: E402
 from bitz_github.gitoutput import Changes  # noqa: E402
 from bitz_github.problem import EXIT_CODES, Problem  # noqa: E402
@@ -24,7 +24,7 @@ QUESTION = CleanupQuestion("feat/x", TIP, "owner/repo", "main", BASE)
 YES, NO, UNREAD = Reading(True), Reading(False), Reading(reason="読めない理由")
 SOURCE = Source("default-branch", ".github/bitz-github.toml", "main", BASE)
 MERGED = Evidence(NO, Reading((12,)))
-WORKTREE = UsedWorktree("/work/wt", changes=Reading(Changes()), hidden=Reading(0), ignored=Reading(()), submodules=Reading(0))
+WORKTREE = UsedWorktree("/work/wt", changes=Reading(Changes()), hidden=Reading(0), ignored=Reading(()), inside=Reading(Inside()), modules=Reading(False))
 MAIN = replace(WORKTREE, path="/work", main=True)
 
 
@@ -160,7 +160,7 @@ class WorktreeTests(JudgeCase):
 
     def test_each_unread_part(self):
         """AC-09、AC-10: 状態のどれか1つを読めなければ、確かめられないとする。同じ理由は1件にまとめる。"""
-        for name, base in itertools.product(("changes", "hidden", "ignored", "submodules"), (WORKTREE, MAIN)):
+        for name, base in itertools.product(("changes", "hidden", "ignored", "inside", "modules"), (WORKTREE, MAIN)):
             with self.subTest(name=name, main=base.main):
                 verdict = self.judge(worktrees=(replace(base, **{name: UNREAD}),))
                 self.assert_codes(verdict, (), ("WORKTREE-UNRESOLVED",))
@@ -190,9 +190,39 @@ class WorktreeTests(JudgeCase):
         self.assert_codes(self.judge(worktrees=(replace(MAIN, ignored=Reading(names)),)))
 
     def test_submodules(self):
-        verdict = self.judge(worktrees=(replace(WORKTREE, submodules=Reading(2)),))
-        self.assert_codes(verdict, (), (), ("SUBMODULES",))
+        """規範 §4: 取り出したサブモジュールか、`modules/` の中身のどちらかがあれば、確認を求める。メインの作業ツリーでは求めない。"""
+        for populated, modules, parts in ((2, False, ("2件",)), (0, True, ("取り外したもの",)), (2, True, ("2件", "取り外したもの"))):
+            verdict = self.judge(worktrees=(replace(WORKTREE, inside=Reading(Inside(populated=populated)), modules=Reading(modules)),))
+            self.assert_codes(verdict, (), (), ("SUBMODULES",))
+            for part in parts:
+                self.assertIn(part, self.message(verdict.confirmations))
+        self.assert_codes(self.judge(worktrees=(replace(MAIN, inside=Reading(Inside(populated=2, repositories=1)), modules=Reading(True)),)))
+
+    def test_files_in_the_place_of_a_submodule(self):
+        """AC-04、規範 §4: 取り出していないサブモジュールの場所の中身。メインの作業ツリーでも同じとする。"""
+        for base in (WORKTREE, MAIN):
+            verdict = self.judge(worktrees=(replace(base, inside=Reading(Inside(filled=3))),))
+            self.assert_codes(verdict, ("SUBMODULE-FILES",))
+            self.assertIn("3件", self.message(verdict.unsafe))
+
+    def test_places_that_cannot_be_read(self):
+        """AC-09、規範 §4: 一部の場所だけを読めない場合。ほかの場所で見つけたものも示す。"""
+        for inside, text in ((Inside(unread_submodules=2), "サブモジュールの場所が2件"), (Inside(unread_directories=1), "ディレクトリが1件")):
+            verdict = self.judge(worktrees=(replace(WORKTREE, inside=Reading(inside)),))
+            self.assert_codes(verdict, (), ("WORKTREE-UNRESOLVED",))
+            self.assertIn(text, self.message(verdict.unresolved))
+        verdict = self.judge(worktrees=(replace(WORKTREE, inside=Reading(Inside(1, 1, 1, 1, 1))),))
+        self.assert_codes(verdict, ("SUBMODULE-FILES",), ("WORKTREE-UNRESOLVED",) * 2, ("NESTED-REPOSITORY", "SUBMODULES"))
+
+    def test_nested_repositories(self):
+        verdict = self.judge(worktrees=(replace(WORKTREE, inside=Reading(Inside(repositories=2))),))
+        self.assert_codes(verdict, (), (), ("NESTED-REPOSITORY",))
         self.assertIn("2件", self.message(verdict.confirmations))
+
+    def test_current_worktree(self):
+        """規範 §4: 確認を実行したワークツリーなら、確認を求める。メインの作業ツリーでは求めない。"""
+        self.assert_codes(self.judge(worktrees=(replace(WORKTREE, current=True),)), (), (), ("CURRENT-WORKTREE",))
+        self.assert_codes(self.judge(worktrees=(replace(MAIN, current=True),)))
 
 
 class OtherConditionTests(JudgeCase):
@@ -261,9 +291,9 @@ class RenderTests(JudgeCase):
         for reason in (*document["unsafe"], *document["confirmation"]["reasons"]):
             self.assertEqual(list(reason), ["code", "message"])
         notices = "".join(document["notices"])
-        for word in ("誰が作ったか", "リモートのブランチ", "stash"):
+        for word in ("誰が作ったか", "リモートのブランチ", "stash", "ブランチに入れなかったコミット"):
             self.assertIn(word, notices)
-        self.assertEqual(document["errors"], [])
+        self.assertEqual((len(document["notices"]), document["errors"]), (4, []))
 
     def test_unread_values_are_null(self):
         document = as_document(self.outcome(evidence=Evidence(UNREAD, UNREAD), worktrees=(UsedWorktree(None, locked=None),)))
@@ -282,7 +312,7 @@ class RenderTests(JudgeCase):
             self.assertEqual(document["confirmation"], {"required": None, "reasons": []})
             self.assertEqual(document["evidence"], {"ancestor": None, "pullRequests": None})
             self.assertEqual([document[name] for name in ("unmerged", "worktrees", "unsafe", "unresolved")], [None, [], [], []])
-            self.assertEqual(len(document["notices"]), 3)
+            self.assertEqual(len(document["notices"]), 4)
             self.assertEqual(document["errors"], [{"code": code, "key": None, "message": "理由"}])
             text = render(outcome, "text").splitlines()
             self.assertEqual(text[1], "人の確認: 要るかを確かめられない")

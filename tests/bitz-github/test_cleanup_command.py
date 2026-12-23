@@ -50,7 +50,10 @@ def snapshot(root: Path) -> dict[str, tuple]:
     """ディレクトリを含む、すべてのファイルの種類、更新日時、内容。`.git` の中も含む。"""
     found = {}
     for path in [root, *root.rglob("*")]:
-        state = path.lstat()
+        try:
+            state = path.lstat()
+        except PermissionError:  # 試験が権限を外したディレクトリの中
+            continue
         content = path.read_bytes() if path.is_file() and not path.is_symlink() and os.access(path, os.R_OK) else b""
         found[str(path)] = (state.st_mode, state.st_mtime_ns, content)
     return found
@@ -332,14 +335,14 @@ class WorktreeTests(CleanupCase):
         path = self.worktree()
         for directory, current in ((self.work, False), (path, True)):
             document = self.cleanup(0, cwd=directory)
-            self.assert_codes(document)
+            self.assert_codes(document, (), (), ("CURRENT-WORKTREE",) if current else ())  # 今いる場所を消さないように、確認を求める
             self.assertEqual(document["worktrees"], [
                 {"path": str(path), "main": False, "current": current, "locked": False, "changes": CLEAN, "ignored": 0}])
         self.in_git("checkout", "-q", "--ignore-other-worktrees", "feat/merged")
         (self.work / "sub").mkdir()
         for directory, current in ((self.work, [True, False]), (self.work / "sub", [True, False]), (path, [False, True])):
             document = self.cleanup(0, cwd=directory)
-            self.assert_codes(document)
+            self.assert_codes(document, (), (), ("CURRENT-WORKTREE",) if current[1] else ())
             self.assertEqual([entry["path"] for entry in document["worktrees"]], [str(self.work), str(path)])
             self.assertEqual([entry["main"] for entry in document["worktrees"]], [True, False])
             self.assertEqual([entry["current"] for entry in document["worktrees"]], current)
@@ -361,7 +364,7 @@ class WorktreeTests(CleanupCase):
             (path / PRIVATE / name).write_text("x", encoding="utf-8")
         for cwd in (self.work, path):
             document = self.cleanup(1, cwd=cwd)
-            self.assert_codes(document, ("CHANGES",))
+            self.assert_codes(document, ("CHANGES",), (), ("CURRENT-WORKTREE",) if cwd == path else ())
             self.assertEqual(self.only_worktree(document)["changes"], {**CLEAN, "untracked": 2})
         self.assertIn(str(path), document["unsafe"][0]["message"])
         self.assertIn("追跡していないファイル 2", document["unsafe"][0]["message"])
@@ -421,9 +424,8 @@ class WorktreeTests(CleanupCase):
         self.assert_codes(document, ("CHANGES",), (), ("SUBMODULES",))
         self.assertEqual(self.only_worktree(document)["changes"], {**CLEAN, "unstaged": 1, "untracked": 1})
         self.assertFalse(marker.exists())
-        self.in_git("submodule", "--quiet", "deinit", "-f", "sub", cwd=path)  # 取り出していないサブモジュールは数えない
         (path / "あ.txt").unlink()
-        self.assert_codes(self.cleanup(0, replies=replies))
+        self.assertEqual(self.only_worktree(self.cleanup(1, replies=replies))["changes"], {**CLEAN, "unstaged": 1})
 
     def test_files_whose_changes_are_hidden(self):
         """AC-09: `assume-unchanged` と、実際にある `skip-worktree` のファイル。どちらでも、変更があることを見落とさない。"""
@@ -499,6 +501,176 @@ class WorktreeTests(CleanupCase):
         if os.access(hidden, os.R_OK):
             self.skipTest("権限の制限を受けない利用者で実行している")
         self.assert_codes(self.cleanup(3, LC_ALL="ja_JP.UTF-8", LANGUAGE="ja"), (), ("WORKTREE-UNRESOLVED",))
+
+
+class UnseenTests(CleanupCase):
+    """規範 §4: `git status` が示さない場所。どの試験でも、`git status` が変更を示さないことを、対照として確かめる。"""
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.git("checkout", "-q", "-b", "feat/with-sub", "feat/merged")
+        self.in_git("submodule", "--quiet", "add", str(self.template), "libs/sub")
+        self.in_git("commit", "-q", "-m", "sub")
+        self.tip = self.in_git("rev-parse", "HEAD")
+        self.git("checkout", "-q", "main")
+        self.path = self.worktree("with-sub")
+        self.place = self.path / "libs/sub"
+        self.answers = self.replies(**{associated(self.tip): listed([pull(self.tip)])})
+
+    def check(self, code: int, *codes: tuple, name: str = "feat/with-sub", clean: bool = True, **environment: str) -> dict:
+        if clean:
+            self.assertEqual(self.try_git("status", "--porcelain", "--ignored", cwd=self.path).stdout, "")
+        document = self.cleanup(code, name, replies=self.answers, **environment)
+        self.assert_codes(document, *codes)
+        return document
+
+    def populate(self) -> None:
+        self.in_git("submodule", "--quiet", "update", "--init", cwd=self.path)
+
+    def forbid(self, place: Path, mode: int) -> None:
+        self.addCleanup(lambda: place.exists() and place.chmod(0o755))
+        place.chmod(mode)
+        if os.access(place, os.R_OK | os.X_OK):
+            self.skipTest("権限の制限を受けない利用者で実行している")
+
+    def test_empty_place_of_a_submodule(self):
+        """`git worktree add` の後のふつうの状態。空の場所だけなら、理由にも確認にもならない。場所がなくても、変更としてだけ扱う。"""
+        self.assertEqual(list(self.place.iterdir()), [])
+        self.check(0)
+        self.place.rmdir()
+        self.assertEqual(self.only_worktree(self.check(1, ("CHANGES",), clean=False))["changes"], {**CLEAN, "unstaged": 1})
+
+    def test_files_in_the_place_of_a_submodule(self):
+        """AC-04: 取り出していないサブモジュールの場所に置いたファイル。`git worktree remove` は、`--force` なしで消してしまう。"""
+        (self.place / PRIVATE).write_text("x", encoding="utf-8")
+        document = self.check(1, ("SUBMODULE-FILES",))
+        self.assertIn("1件", document["unsafe"][0]["message"])
+        self.in_git("worktree", "remove", str(self.path))  # 対照: 警告なしに消える
+        self.assertFalse(self.path.exists())
+
+    def test_place_of_a_submodule_that_is_not_a_directory(self):
+        """規範 §2: サブモジュールの場所がファイルかリンクに替わっていれば、中身があるものとする。"""
+        self.place.rmdir()
+        self.place.write_text("x", encoding="utf-8")
+        self.check(1, ("CHANGES", "SUBMODULE-FILES"), clean=False)
+        self.place.unlink()
+        self.place.symlink_to("missing")
+        self.check(1, ("CHANGES", "SUBMODULE-FILES"), clean=False)
+
+    def test_main_worktree(self):
+        """規範 §4: メインの作業ツリーでも、サブモジュールの場所の中身は調べる。取り出したサブモジュールの確認は求めない。"""
+        self.git("worktree", "remove", str(self.path))
+        self.git("checkout", "-q", "feat/with-sub")
+        self.path, self.place = self.work, self.work / "libs/sub"
+        self.check(0)
+        (self.place / ".git").unlink()
+        self.check(1, ("SUBMODULE-FILES",))
+
+    def test_submodule_whose_link_is_lost(self):
+        """取り出したサブモジュールの `.git` だけがなくなるか、壊れた場合。コミットは `modules/` に残るので、確認も求める。"""
+        self.populate()
+        self.check(0, (), (), ("SUBMODULES",))
+        (self.place / PRIVATE).write_text("x", encoding="utf-8")
+        self.check(1, ("CHANGES",), (), ("SUBMODULES",), clean=False)
+        link = self.place / ".git"
+        for text in ("gitdir: /missing\n", ""):
+            link.write_text(text, encoding="utf-8")
+            self.check(3, (), ("WORKTREE-UNRESOLVED",), ("SUBMODULES",), clean=False)
+        link.unlink()
+        self.check(1, ("SUBMODULE-FILES",), (), ("SUBMODULES",))
+
+    def test_place_of_a_submodule_without_the_permission(self):
+        """AC-09: 権限のない場所を、空ともサブモジュールともしない。空の場所でも、読めなければ同じとする。"""
+        self.populate()
+        (self.place / PRIVATE).write_text("x", encoding="utf-8")
+        for mode in (0o000, 0o444):  # 権限が 111 なら、`git status` も警告を出すので、`git` の失敗としても見つかる
+            with self.subTest(mode=oct(mode)):
+                self.forbid(self.place, mode)
+                document = self.check(3, (), ("WORKTREE-UNRESOLVED",), ("SUBMODULES",))
+                self.assertIn("サブモジュールの場所が1件", document["unresolved"][0]["message"])
+                self.place.chmod(0o755)
+        self.in_git("submodule", "--quiet", "deinit", "-f", "libs/sub", cwd=self.path)
+        self.assertEqual(list(self.place.iterdir()), [])
+        self.forbid(self.place, 0o000)
+        self.check(3, (), ("WORKTREE-UNRESOLVED",), ("SUBMODULES",))
+
+    def test_unreadable_directory_in_a_submodule(self):
+        """AC-10: サブモジュールの中の読めないディレクトリも、`git status` は終了コード0のまま飛ばす。"""
+        self.populate()
+        hidden = self.place / PRIVATE
+        hidden.mkdir()
+        (hidden / "x").write_text("x", encoding="utf-8")
+        self.forbid(hidden, 0o000)
+        self.check(3, (), ("WORKTREE-UNRESOLVED",), ("SUBMODULES",))
+
+    def test_submodule_that_was_removed(self):
+        """取り外した後も、送っていないコミットは管理用のディレクトリの `modules/` にだけ残り、ワークツリーと一緒に失われる。"""
+        self.populate()
+        lost = self.commit(PRIVATE, cwd=self.place)
+        self.in_git("submodule", "--quiet", "update", cwd=self.path)
+        self.in_git("submodule", "--quiet", "deinit", "-f", "libs/sub", cwd=self.path)
+        self.check(0, (), (), ("SUBMODULES",))
+        self.in_git("checkout", "-q", "feat/merged", cwd=self.path)
+        self.assertEqual(self.in_git("ls-files", "libs", cwd=self.path), "")
+        modules = self.work / ".git/worktrees/wt/modules"
+        self.in_git(f"--git-dir={modules / 'libs/sub'}", "--work-tree=.", "cat-file", "-e", lost)
+        self.check(0, (), (), ("SUBMODULES",), name="feat/merged")
+        self.forbid(modules, 0o000)
+        self.check(3, (), ("WORKTREE-UNRESOLVED",), name="feat/merged")
+
+    def test_repository_in_a_tracked_directory(self):
+        """追跡しているディレクトリの中の別のリポジトリ。サブモジュールの途中のディレクトリと、深いディレクトリも調べる。"""
+        for name in ("d", "e/f/g"):
+            (self.path / name).mkdir(parents=True)
+            self.commit(f"{name}/a.txt", cwd=self.path)
+        tip = self.in_git("rev-parse", "HEAD", cwd=self.path)
+        self.answers = self.replies(**{associated(tip): listed([pull(tip)])})
+        self.check(0)
+        for count, name in enumerate(("d", "e/f", "libs"), 1):
+            self.in_git("init", "-q", cwd=self.path / name)
+            self.try_git("commit", "-q", "--allow-empty", "-m", PRIVATE, cwd=self.path / name)
+            self.assertIn(f"{count}件", self.check(0, (), (), ("NESTED-REPOSITORY",))["confirmation"]["reasons"][0]["message"])
+        self.forbid(self.path / "d", 0o000)
+        document = self.cleanup(3, "feat/with-sub", replies=self.answers)
+        self.assertTrue(any("追跡しているディレクトリが1件" in reason["message"] for reason in document["unresolved"]))
+
+    def test_repository_in_the_main_worktree(self):
+        """メインの作業ツリーは消せないので、中の別のリポジトリの確認は求めない。"""
+        self.git("checkout", "-q", "--ignore-other-worktrees", "feat/with-sub")
+        self.in_git("init", "-q", cwd=self.work / "libs")
+        self.assertEqual(len(self.check(0)["worktrees"]), 2)
+
+    def test_names_that_differ_only_in_case(self):
+        """規範 03 §2: `core.ignoreCase` が真でも、大文字と小文字だけが違う、追跡していないファイルを数える。"""
+        self.git("config", "core.ignoreCase", "true")
+        (self.path / "TRACKED.txt").write_text("x", encoding="utf-8")
+        if (self.path / "tracked.txt").read_text(encoding="utf-8") == "x":
+            self.skipTest("大文字と小文字を区別しないファイルシステムで実行している")
+        document = self.check(1, ("CHANGES",))
+        self.assertEqual(self.only_worktree(document)["changes"], {**CLEAN, "untracked": 1})
+
+    def test_submodule_ignored_by_gitmodules(self):
+        """AC-04: `.gitmodules` の `ignore = all` は、`diff.ignoreSubmodules` より優先されるが、変更を隠さない。"""
+        self.in_git("config", "-f", ".gitmodules", "submodule.libs/sub.ignore", "all", cwd=self.path)
+        self.in_git("commit", "-q", "-m", "ignore", "--", ".gitmodules", cwd=self.path)
+        self.tip = self.in_git("rev-parse", "HEAD", cwd=self.path)
+        self.answers = self.replies(**{associated(self.tip): listed([pull(self.tip)])})
+        self.populate()
+        self.check(0, (), (), ("SUBMODULES",))
+        (self.place / "tracked.txt").write_text("changed\n", encoding="utf-8")
+        document = self.check(1, ("CHANGES",), (), ("SUBMODULES",))
+        self.assertEqual(self.only_worktree(document)["changes"], {**CLEAN, "unstaged": 1})
+
+    def test_unreadable_list_of_the_administrative_directories(self):
+        """AC-09: 管理用のディレクトリの一覧を読めなければ、使うワークツリーがないとしない。"""
+        for mode in (0o000, 0o111):
+            with self.subTest(mode=oct(mode)):
+                directory = self.work / ".git/worktrees"
+                self.forbid(directory, mode)
+                document = self.cleanup(3, "feat/squashed", replies=self.answers)
+                self.assertEqual({reason["code"] for reason in document["unresolved"]}, {"WORKTREE-UNRESOLVED"})
+                self.assertTrue(any("管理用のディレクトリの一覧" in reason["message"] for reason in document["unresolved"]))
+                directory.chmod(0o755)
 
 
 class OperationTests(CleanupCase):
@@ -659,7 +831,7 @@ class StageTests(CleanupCase):
         (path / "new.txt").write_text("x", encoding="utf-8")
         for cwd in (bare, path):
             document = self.cleanup(1, cwd=cwd)
-            self.assert_codes(document, ("CHANGES",))
+            self.assert_codes(document, ("CHANGES",), (), ("CURRENT-WORKTREE",) if cwd == path else ())
             self.assertEqual((self.only_worktree(document)["path"], self.only_worktree(document)["main"]), (str(path), False))
 
     def test_git_directory_in_another_place(self):

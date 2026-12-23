@@ -2,7 +2,8 @@
 
 索引の更新を避けるため `--no-optional-locks` を付け、`core.fsmonitor` を無効にする。`git` の標準エラー出力は写さない。
 `status.*` は、引数が届かないサブモジュールの中でも同じ結果になるように、設定としても渡す。名前の変更を調べないのは、
-部分クローンで内容の取得が起きるのを避けるためである。
+部分クローンで内容の取得が起きるのを避けるためである。`core.ignoreCase` が真だと、追跡しているファイルと大文字と小文字だけが
+違う名前のファイルが、追跡していないファイルとして現れない。
 """
 
 from __future__ import annotations
@@ -20,7 +21,7 @@ from bitz_github.reading import Listing, Reading
 from bitz_github.startrules import LocalState, Placement, Question, base_remotes, needs_placement, start_place
 
 READ_ONLY = ("--no-optional-locks", "-c", "core.fsmonitor=false", "-c", "status.showUntrackedFiles=all",
-             "-c", "status.renames=false", "-c", "diff.ignoreSubmodules=none")
+             "-c", "status.renames=false", "-c", "diff.ignoreSubmodules=none", "-c", "core.ignoreCase=false")
 _TODO_LIMIT = 4096  # `sequencer/todo` は、最初の命令だけを読む
 _NO_WORKTREE = Reading(reason="Git の作業ツリーの中でない")
 _LOCAL_BRANCHES = "refs/heads/"
@@ -67,6 +68,7 @@ def _tracked(names: Sequence[str], branch: str) -> Reading:
 
 
 def exists(path: str) -> bool:
+    """パスがあるかを返す。権限が足りないなど、有無を確かめられなければ、`OSError` を起こす。"""
     try:
         os.lstat(path)
     except (FileNotFoundError, NotADirectoryError):
