@@ -3,10 +3,15 @@ schemaVersion = "1.0"
 
 [branch]
 prefixes = ["feat/", "fix/", "docs/", "chore/"]
+nameStyle = "kebab"            # 種類の後ろを、英小文字と数字をハイフンでつないだ形に限る
 allowForcePush = false
 allowDeletion = false
 bypassActors = []
 deleteAfterMerge = true
+
+[worktree]
+use = "when-needed"            # 今の作業ツリーに変更があれば、ワークツリーで始める
+directory = ".worktrees"       # メインの作業ツリーのルートからの相対パス。Git の管理から除外しておく
 
 [merge]
 methods = ["merge", "rebase"]  # GitHub で許可する方法

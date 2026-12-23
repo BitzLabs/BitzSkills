@@ -162,6 +162,8 @@ class ValueTests(PolicyCase):
         choices = {
             "actions.defaultPermissions": ["read", "write"],
             "actions.allowedActions": ["all", "local_only", "selected"],
+            "branch.nameStyle": ["kebab", "any"],
+            "worktree.use": ["when-needed", "always", "never"],
             **{f"automation.{name}": ["auto", "ask", "deny"] for name in OPERATIONS},
         }
         for key, values in choices.items():
@@ -178,6 +180,13 @@ class ValueTests(PolicyCase):
             '["feat/\\n"]': ("POLICY-VALUE", "[0]"), "[1]": ("POLICY-TYPE", "[0]"),
             '["a/", "b/", "a/"]': ("POLICY-VALUE", "[2]"),
         })
+
+    def test_worktree_directory(self):
+        """規範 01 §4: 空、`.`、`..`、`.git`（大文字と小文字を区別しない）の成分と、バックスラッシュを含まない相対パス。"""
+        self.check("worktree.directory", ['".worktrees"', '"a b/c"', '".github/x"', '"x.git"'], {
+            **{f'"{value}"': "POLICY-VALUE" for value in (
+                "", "/a", "a/", "a//b", ".", "..", "a/../b", "./a", ".git", ".git/x", "a/.GIT", ".Git/x", "a\\\\b", "a\\n")},
+            "true": "POLICY-TYPE", '["a"]': "POLICY-TYPE"})
 
     def test_bypass_actors(self):
         self.check("branch.bypassActors", [
@@ -289,6 +298,8 @@ class CompletionTests(PolicyCase):
         """AC-07: 書かれていない自動化の操作は `ask`、言語は `reporter` とし、期待値のキーは補わない。"""
         self.assertEqual(self.assert_accepts(""), {
             "schemaVersion": "1.0",
+            "branch": {"nameStyle": "any"},
+            "worktree": {"use": "when-needed", "directory": ".worktrees"},
             "issue": {"language": "reporter"},
             "automation": dict.fromkeys(OPERATIONS, "ask"),
         })
@@ -303,14 +314,15 @@ class CompletionTests(PolicyCase):
         """空の配列、`false`、0は、省いた場合と違い、書かれた値として残す。"""
         policy = self.assert_accepts("[branch]\nallowDeletion = false\nbypassActors = []\n"
                                      "[merge]\nrequiredApprovals = 0\n[security]\n")
-        self.assertEqual(policy["branch"], {"allowDeletion": False, "bypassActors": []})
+        self.assertEqual(policy["branch"], {"nameStyle": "any", "allowDeletion": False, "bypassActors": []})
         self.assertEqual(policy["merge"], {"requiredApprovals": 0})
         self.assertEqual(policy["security"], {})
 
     def test_written_empty_tables_are_kept_empty(self):
-        """規範 §5.1: 書かれた空の表は空のまま残し、書かれていない表は入れない。"""
+        """規範 §5.1: 書かれた空の表は、補う値がなければ空のまま残し、書かれていない表は、補う値がなければ入れない。"""
         policy = self.assert_accepts("[files]\n[branch]\n[issue.labels]\n[automation]\n")
-        self.assertEqual(policy, {"schemaVersion": "1.0", "branch": {}, "files": {},
+        self.assertEqual(policy, {"schemaVersion": "1.0", "branch": {"nameStyle": "any"},
+                                  "worktree": {"use": "when-needed", "directory": ".worktrees"}, "files": {},
                                   "issue": {"language": "reporter", "labels": {}},
                                   "automation": dict.fromkeys(OPERATIONS, "ask")})
 
@@ -318,7 +330,7 @@ class CompletionTests(PolicyCase):
         one = self.assert_accepts('[merge]\nmethods = ["merge"]\n[branch]\nallowDeletion = true\n')
         other = self.assert_accepts('[branch]\nallowDeletion = true\n[merge]\nmethods = ["merge"]\n')
         self.assertEqual(repr(one), repr(other))
-        self.assertEqual(list(one)[:3], ["schemaVersion", "branch", "merge"])
+        self.assertEqual(list(one)[:4], ["schemaVersion", "branch", "worktree", "merge"])
 
 
 if __name__ == "__main__":

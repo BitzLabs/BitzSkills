@@ -117,6 +117,11 @@ def _is_relative_path(value: str) -> bool:
     return "\\" not in value and not any(part in ("", ".", "..") for part in value.split("/"))
 
 
+def _is_worktree_directory(value: str) -> bool:
+    """`.git` は、大文字と小文字を区別しないファイルシステムでも Git のディレクトリを指さないように、大文字でも除く。"""
+    return _is_relative_path(value) and ".git" not in value.lower().split("/")
+
+
 # ---------------------------------------------------------------- キーの表
 
 
@@ -135,6 +140,7 @@ FIELDS: Mapping[KeyPath, Field] = {
     ("schemaVersion",): Field(_choice("1.0"), required=True),
     ("branch", "prefixes"): Field(
         _array(_text(_PREFIX.fullmatch, "`^[a-z0-9][a-z0-9._-]*/$` に合わない"), minimum=1)),
+    ("branch", "nameStyle"): Field(_choice("kebab", "any"), default="any"),
     ("branch", "allowForcePush"): Field(_boolean),
     ("branch", "allowDeletion"): Field(_boolean),
     ("branch", "bypassActors"): Field(_array(_text(
@@ -142,6 +148,11 @@ FIELDS: Mapping[KeyPath, Field] = {
         "`OrganizationAdmin`、`DeployKey`、`RepositoryRole:<番号>`、`Team:<番号>`、`Integration:<番号>`、"
         "`User:<番号>` のどれでもない"))),
     ("branch", "deleteAfterMerge"): Field(_boolean),
+    ("worktree", "use"): Field(_choice("when-needed", "always", "never"), default="when-needed"),
+    ("worktree", "directory"): Field(_text(
+        _is_worktree_directory,
+        "メインの作業ツリーのルートからの相対パスでない（空、`.`、`..`、`.git` の成分とバックスラッシュを含められない）"),
+        default=".worktrees"),
     ("merge", "methods"): Field(_array(_choice(*MERGE_METHODS), minimum=1)),
     ("merge", "defaultMethod"): Field(_choice(*MERGE_METHODS)),
     ("merge", "requirePullRequest"): Field(_boolean),

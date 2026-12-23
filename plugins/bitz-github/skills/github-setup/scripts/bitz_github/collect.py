@@ -20,13 +20,11 @@ class GhUnavailable(Exception):
     """途中で `gh` を起動できなくなったことを表す。"""
 
 
-class Collector:
-    """1つのリポジトリの設定を読む。`expected` は、項目ごとの期待値。"""
+class Requests:
+    """1つのリポジトリへの GET の要求。"""
 
-    def __init__(self, repository: str, branch: str, expected: Mapping[str, object]):
+    def __init__(self, repository: str):
         self._base = api.repository_endpoint(repository)
-        self._branch = branch
-        self._expected = expected
 
     def _get(self, path: str) -> api.RawReply:
         raw = ghclient.get(self._base + path)
@@ -39,6 +37,19 @@ class Collector:
         while (page := next_page(pages)) is not None:
             pages.append(read_page(self._get(settings.paged(path, page)), member))
         return listing(pages, parse)
+
+    def branches(self) -> Listing:
+        """ブランチの名前の一覧（規範 03 §2）。"""
+        return self._list("/branches", text_member("name"))
+
+
+class Collector(Requests):
+    """1つのリポジトリの設定を読む。`expected` は、項目ごとの期待値。"""
+
+    def __init__(self, repository: str, branch: str, expected: Mapping[str, object]):
+        super().__init__(repository)
+        self._branch = branch
+        self._expected = expected
 
     def snapshot(self, repository: api.RawReply, commit: Reading) -> Snapshot:
         """`repository` は対象を確かめたときの応答、`commit` は既定のブランチの先頭のコミット。"""

@@ -14,8 +14,10 @@ from bitz_github.target import is_repository_name
 USAGE = """\
 使い方: github_setup.py policy [--repo <owner>/<repo>] [--draft <パス>] [--format json|text]
         github_setup.py check [--repo <owner>/<repo>] [--draft <パス>] [--format json|text]
+        github_setup.py start-check <ブランチの名前> [--repo <owner>/<repo>] [--format json|text]
         github_setup.py --help"""
-COMMANDS = ("policy", "check")
+START_CHECK = "start-check"
+COMMANDS = ("policy", "check", START_CHECK)
 FORMATS = ("json", "text")
 OPTIONS = ("--repo", "--draft", "--format")
 
@@ -28,6 +30,7 @@ class Options:
     repo: str | None
     draft: str | None
     format: str
+    branch: str | None = None  # `start-check` の候補の名前
 
 
 def _split(arguments: Sequence[str]) -> tuple[list[str], list[tuple[str, str | None]]]:
@@ -55,9 +58,14 @@ def _split(arguments: Sequence[str]) -> tuple[list[str], list[tuple[str, str | N
 
 def _command_reasons(positionals: Sequence[str]) -> list[str]:
     if not positionals:
-        return ["コマンド `policy` か `check` がない"]
-    reasons = [] if positionals[0] in COMMANDS else ["知らないコマンドがある。使えるのは `policy` と `check` である"]
-    if len(positionals) > 1:
+        return ["コマンド `policy`、`check`、`start-check` のどれかがない"]
+    reasons = []
+    if positionals[0] not in COMMANDS:
+        reasons.append("知らないコマンドがある。使えるのは `policy`、`check`、`start-check` である")
+    names = 1 if positionals[0] == START_CHECK else 0
+    if len(positionals) <= names:
+        reasons.append("作るブランチの名前がない")
+    if len(positionals) > 1 + names:
         reasons.append("余分な引数がある")
     return reasons
 
@@ -94,7 +102,10 @@ def parse(arguments: Sequence[str]) -> Options | list[str]:
     """引数を解釈する。誤りがあれば、分かる限りの理由を返す。"""
     positionals, options = _split(arguments)
     reasons = _command_reasons(positionals) + _option_reasons(options)
+    if positionals[:1] == [START_CHECK] and any(name == "--draft" for name, _ in options):
+        reasons.append("`start-check` では `--draft` を使えない")
     if reasons:
         return reasons
     values = {name: value for name, value in options if value is not None}
-    return Options(positionals[0], values.get("--repo"), values.get("--draft"), values.get("--format", "text"))
+    return Options(positionals[0], values.get("--repo"), values.get("--draft"), values.get("--format", "text"),
+                   positionals[1] if len(positionals) > 1 else None)

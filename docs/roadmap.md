@@ -336,5 +336,5 @@ graph LR
 | 段階 | タイトル | 通過 | 担当 TASK |
 |---|---|---|---|
 | `P1` | 決定と要求 | ✅ 通過済 | - |
-| `P2` | 3つの確認 | 未通過 | [TASK-050](specs/TASK-050.md) (`open`), [TASK-051](specs/TASK-051.md) (`open`), [TASK-052](specs/TASK-052.md) (`open`) |
+| `P2` | 3つの確認 | 未通過 | [TASK-050](archive/TASK-050.md) (`done`), [TASK-051](specs/TASK-051.md) (`open`), [TASK-052](specs/TASK-052.md) (`open`) |
 | `P3` | スキルと実地の試行 | 未通過 | [TASK-053](specs/TASK-053.md) (`open`) |

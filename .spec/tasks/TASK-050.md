@@ -1,7 +1,7 @@
 ---
 id: "TASK-050"
 title: "方針にブランチの名前とワークツリーのキーを加え、開始の前の確認を作る"
-status: "open"
+status: "done"
 relations:
   addresses:
     - REQ-020:AC-01

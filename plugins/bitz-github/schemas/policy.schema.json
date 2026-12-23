@@ -18,6 +18,7 @@
           "uniqueItems": true,
           "items": {"$ref": "#/$defs/text", "pattern": "^[a-z0-9][a-z0-9._-]*/$"}
         },
+        "nameStyle": {"enum": ["kebab", "any"], "default": "any"},
         "allowForcePush": {"type": "boolean"},
         "allowDeletion": {"type": "boolean"},
         "bypassActors": {
@@ -29,6 +30,19 @@
           }
         },
         "deleteAfterMerge": {"type": "boolean"}
+      }
+    },
+    "worktree": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "use": {"enum": ["when-needed", "always", "never"], "default": "when-needed"},
+        "directory": {
+          "$ref": "#/$defs/text",
+          "pattern": "^[^/\\\\]+(/[^/\\\\]+)*$",
+          "not": {"pattern": "(^|/)(\\.|\\.\\.|\\.[gG][iI][tT])(/|$)"},
+          "default": ".worktrees"
+        }
       }
     },
     "merge": {

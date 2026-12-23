@@ -202,7 +202,8 @@ def _reported(key: str, names: Sequence[str], snapshot: Snapshot) -> Item:
 # ---------------------------------------------------------------- 項目の一覧
 
 _NOT_COMPARED = frozenset((
-    "schemaVersion", "branch.prefixes", "merge.defaultMethod", "verify.commands", "issue.language", "issue.needsInfoDays"))
+    "schemaVersion", "branch.prefixes", "branch.nameStyle", "worktree.use", "worktree.directory", "merge.defaultMethod",
+    "verify.commands", "issue.language", "issue.needsInfoDays"))
 
 
 def _item_keys() -> Iterable[str]:

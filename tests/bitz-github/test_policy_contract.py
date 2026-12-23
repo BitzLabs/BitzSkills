@@ -74,8 +74,8 @@ class KeyAgreementTests(unittest.TestCase):
     def test_norm_table_was_read(self):
         """規範の表の読み取りが空振りしていない。"""
         table = norm_table()
-        self.assertEqual(len(table), 23 + 9 + 10)
-        for key in ("schemaVersion", "merge.requiredChecks", "issue.labels.wontfix", "automation.closeIssue"):
+        self.assertEqual(len(table), 26 + 9 + 10)
+        for key in ("schemaVersion", "branch.nameStyle", "worktree.use", "worktree.directory", "merge.requiredChecks", "issue.labels.wontfix", "automation.closeIssue"):
             self.assertIn(key, table)
 
     def test_keys_are_the_same(self):
@@ -97,7 +97,7 @@ class KeyAgreementTests(unittest.TestCase):
             match = re.match(r"`([^`]+)`", meaning)
             if match:
                 expected[key] = match.group(1)
-        self.assertEqual(set(expected.values()), {"reporter", "ask"})
+        self.assertEqual(set(expected.values()), {"reporter", "ask", "any", "when-needed", ".worktrees"})
         self.assertEqual({key: node["default"] for key, node in schema_keys(SCHEMA).items() if "default" in node}, expected)
         self.assertEqual({policy.dotted(path): field.default for path, field in policy.FIELDS.items()
                           if field.default is not None}, expected)
@@ -162,6 +162,16 @@ class SchemaAgreementTests(unittest.TestCase):
         result = policy.completed(reverse(self.example))
         self.assertEqual([key for key, _ in policy.policy_lines(result)], list(norm_table()))
 
+    def test_policy_without_the_worktree_keys_is_still_read(self):
+        """TASK-050: 名前とワークツリーのキーのない、このリポジトリの方針ファイルを、これまでどおり読める。"""
+        text = (PLUGIN.parents[1] / ".github/bitz-github.toml").read_bytes()
+        written = tomllib.loads(text.decode("utf-8"))
+        result = policy.read_policy(text)
+        self.assertEqual(result["branch"]["nameStyle"], written["branch"].get("nameStyle", "any"))
+        self.assertEqual(result["worktree"], {"use": "when-needed", "directory": ".worktrees", **written.get("worktree", {})})
+        for name, value in written["merge"].items():
+            self.assertEqual(result["merge"][name], value)
+
     def test_example_shows_every_key(self):
         for path in policy.FIELDS:
             value = self.example
@@ -172,6 +182,7 @@ class SchemaAgreementTests(unittest.TestCase):
     def test_schema_and_validation_agree_on_each_value(self):
         """どのキーに、どの値を書いても、JSON Schema と検証の合否が一致する。"""
         values = [
+            "kebab", "any", "when-needed", "always", "never", ".worktrees", "a/b", "a/../b", ".git", "a/.GIT/b", "x.git", "a//b", "/a",
             True, False, 0, 1, 10, 11, 365, 366, -1, 1.5, "", "merge", "squash", "auto", "ask", "read", "all", "selected",
             "1.0", "reporter", "ja", "en-US", "x" * 50, "x" * 51, "x" * 201, " x", "x ", "a\nb", "a\n", "a\x9f", "a/", "a/\n",
             [], ["merge"], ["merge", "rebase"], ["merge", "merge"], ["feat/"], ["feat/\n"], ["DeployKey", "Team:3"], ["User:1"],

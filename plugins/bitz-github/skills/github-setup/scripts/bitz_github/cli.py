@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import replace
 import errno
 import os
@@ -11,9 +11,13 @@ import stat
 import sys
 import traceback
 
-from bitz_github import api, arguments, checkrender, collect, ghclient, gitremote, policy, render, target
+from bitz_github import (
+    api, arguments, checkrender, collect, ghclient, gitremote, gitstate, policy, render, startrender, target,
+)
+from bitz_github.naming import NameRules, is_invalid
 from bitz_github.problem import EXIT_CODES, INVALID, UNRESOLVED, VALID, Problem
-from bitz_github.reading import Reading
+from bitz_github.reading import Listing, Reading
+from bitz_github.startrules import Question, judge
 
 _DRAFT_REASONS = {
     errno.ENOENT: "ファイルがない",
@@ -156,6 +160,39 @@ class _CheckRun:
         return Reading(reason=commit.message)
 
 
+class _StartRun:
+    """コマンド `start-check` の1回の実行（規範 03 §1）。方針を読めなければ、確認をしない。"""
+
+    def __init__(self, options: arguments.Options):
+        self._run = _PolicyRun(options)
+        self._name = options.branch or ""
+
+    def outcome(self) -> startrender.StartOutcome:
+        read = self._run.outcome()
+        source = read.source
+        outcome = startrender.StartOutcome(self._name, read.repository, source, source.branch, source.commit,
+                                           problems=read.problems)
+        if read.policy is None:
+            return outcome
+        question = self._question(read)
+        outcome = replace(outcome, use=question.use, directory=question.directory)
+        try:
+            state = gitstate.read_state(question)
+            # 名前として使えなければ、衝突を調べない（規範 §3）ので、一覧も読まない
+            unused = is_invalid(question.name, state.valid_name.value)
+            github = Listing() if unused else collect.Requests(question.repository).branches()
+            return replace(outcome, verdict=judge(question, github, state))
+        except collect.GhUnavailable:
+            return replace(outcome, problems=(api.gh_unavailable(),))
+        except Exception as error:
+            return replace(outcome, problems=(_internal(error),))
+
+    def _question(self, read: render.Outcome) -> Question:
+        branch, worktree = (read.policy[name] for name in ("branch", "worktree"))  # type: ignore[index]
+        return Question(self._name, str(read.repository), str(read.source.branch), str(read.source.commit),
+                        NameRules(branch.get("prefixes"), branch["nameStyle"]), worktree["use"], worktree["directory"])
+
+
 def _internal(error: Exception) -> Problem:
     """想定外の例外を、型と起きた場所だけで示す。例外の文は、認証情報を含むおそれがあるので示さない。"""
     frames = traceback.extract_tb(error.__traceback__)
@@ -182,12 +219,19 @@ def _execute(options: arguments.Options) -> tuple[str, str]:
     if options.command == "policy":
         outcome = _PolicyRun(options).outcome()
         return render.render(outcome, options.format), outcome.status
-    checked = _CheckRun(options).outcome()
+    if options.command == arguments.START_CHECK:
+        started = _StartRun(options).outcome()
+        return _rendered(startrender.render, started, options.format, verdict=None)
+    return _rendered(checkrender.render, _CheckRun(options).outcome(), options.format, snapshot=None)
+
+
+def _rendered[T](renderer: Callable[[T, str], str], outcome: T, output_format: str, **emptied: None) -> tuple[str, str]:
+    """結果を組み立てる。途中の例外を、不一致などの終了コード1と取り違えさせず、確かめられない結果として示す。"""
     try:
-        return checkrender.render(checked, options.format), checked.status
-    except Exception as error:  # 比較の途中の例外を、不一致の終了コード1と取り違えさせない
-        checked = replace(checked, snapshot=None, problems=(_internal(error),))
-        return checkrender.render(checked, options.format), checked.status
+        return renderer(outcome, output_format), outcome.status  # type: ignore[attr-defined]
+    except Exception as error:
+        failed = replace(outcome, **emptied, problems=(_internal(error),))  # type: ignore[type-var]
+        return renderer(failed, output_format), failed.status
 
 
 def _write(stream, text: str) -> bool:
