@@ -1,7 +1,7 @@
 ---
 id: "TASK-053"
 title: "github-pr スキルを書き、このリポジトリの作業で試す"
-status: "open"
+status: "done"
 relations:
   addresses:
     - REQ-023:AC-01
