@@ -10,7 +10,7 @@ python3 <スキル>/scripts/github_setup.py cleanup-check <ブランチの名前
 
 - 引数の規則は 01_policy §5 と同じとする。`--draft` は受け付けない。名前はちょうど1つ指定し、`-` で始まる名前は引数の誤りとする。`refs/heads/` を付けない。
 - 01_policy §2 の段で終わった場合は、確認をせず、`errors` を示してその終了コードで終わる。
-- 手元に `refs/heads/<名前>` がなければ `BRANCH-NOT-FOUND`（`invalid`、終了コード4）とする。Git の失敗や、Git のリポジトリの外での実行のために有無を確かめられなければ `GIT-UNRESOLVED`（`unresolved`、終了コード3）とする。
+- 手元に、大文字と小文字も等しい `refs/heads/<名前>` がなければ（名前として正しくない場合と、`main~1` のような式を含む） `BRANCH-NOT-FOUND`（`invalid`、終了コード4）とする。Git の失敗や、Git のリポジトリの外での実行のために有無を確かめられないか、参照が壊れていてコミットを読めなければ `GIT-UNRESOLVED`（`unresolved`、終了コード3）とする。
 
 | `status` | 条件 | 終了コード |
 |---|---|---|
@@ -25,7 +25,8 @@ python3 <スキル>/scripts/github_setup.py cleanup-check <ブランチの名前
 ## 2. 読み取り
 
 - GitHub への要求は GET だけとし、規則は 01_policy §3.2 と 02_check §2 による。
-- `git` は 03_start_check §2 と同じ引数で起動し、参照、索引、作業ツリーを変えない。置き換えの参照（`refs/replace/`）で履歴が違って見えないように、`--no-replace-objects` も付ける。
+- `git` は 03_start_check §2 と同じ引数で起動し、参照、索引、作業ツリーを変えない。置き換えの参照（`refs/replace/`）で履歴が違って見えないように、`--no-replace-objects` も付け、`info/grafts` も使わない。部分クローンで、手元にないコミットの取得が起きないように、通信を禁じる。
+- `git status` は、権限のないディレクトリを飛ばしても成功で終わる。標準エラー出力にその警告があれば、読めなかったものとする。警告の文は写さない。
 
 | 名前 | 読み取り |
 |---|---|
@@ -33,7 +34,7 @@ python3 <スキル>/scripts/github_setup.py cleanup-check <ブランチの名前
 | 対象のブランチの先頭 | `git rev-parse --verify` で `refs/heads/<名前>` のコミット。始めと終わりに読む |
 | 祖先の関係 | `git merge-base --is-ancestor <対象の先頭> <起点>`。0は祖先、1は祖先でない、ほかは読めない |
 | 浅い履歴 | `git rev-parse --is-shallow-repository` |
-| 統合済みの PR | `repos/<owner>/<repo>/commits/<対象の先頭>/pulls`（一覧）。422で `message` が `No commit found for SHA:` で始まれば、GitHub にそのコミットがなく、PR もないと確かめられたものとする |
+| 統合済みの PR | `repos/<owner>/<repo>/commits/<対象の先頭>/pulls`（一覧）。422で `message` が `No commit found for SHA:` で始まれば（1ページ目だけ）、GitHub にそのコミットがなく、PR もないと確かめられたものとする |
 | 起点にないコミット | `git rev-list <対象の先頭> --not <起点>` |
 | ワークツリーの一覧 | `git worktree list --porcelain -z` |
 | 途中のブランチ | §4 |
@@ -69,7 +70,8 @@ Git の共通のディレクトリ（`git rev-parse --git-common-dir`）と、�
 - `BISECT_START` の内容が、`<名前>` か `refs/heads/<名前>` である
 
 管理用のディレクトリとワークツリーの場所は、管理用のディレクトリの `gitdir` で結び付ける。共通のディレクトリ自身は、メインの作業ツリーとする。
-どれかのファイルが、あるのに読めないか、一覧を読めなければ `WORKTREE-UNRESOLVED` とする。
+どれかのファイルが、あるのに読めないか、一覧を読めないか、一覧と管理用のディレクトリを結び付けられないか、取り出しているものを読めないワークツリーがあれば、対象のブランチを使っているかを決められないので `WORKTREE-UNRESOLVED` とする。
+使うワークツリーの場所の `.git` が、その管理用のディレクトリを指さなければ、場所がないものとする。
 
 使うワークツリーごとに、次を調べる。
 
@@ -77,13 +79,13 @@ Git の共通のディレクトリ（`git rev-parse --git-common-dir`）と、�
 |---|---|---|
 | `unsafe` | `CHANGES` | 索引か作業ツリーの変更、追跡していないファイル、途中のマージ、リベース、チェリーピック、打ち消し、列（`sequencer`）、二分探索のどれかがある |
 | `unsafe` | `WORKTREE-LOCKED` | ロックされている |
-| `unsafe` | `WORKTREE-NESTED` | メインの作業ツリーでなく、その中に、ほかのワークツリーの場所がある |
+| `unsafe` | `WORKTREE-NESTED` | メインの作業ツリーでなく、その中に、ほかのワークツリーの登録された場所がある（実在するかは問わない） |
 | `unresolved` | `WORKTREE-UNRESOLVED` | 場所がないか、上のどれかを読めない |
 | `unresolved` | `HIDDEN-FILES` | 変更を見ない指定のファイルがある（03_start_check §2 と同じ数え方） |
 | 確認 | `IGNORED-FILES` | メインの作業ツリーでなく、無視されるファイルがある。件数と、名前の順に10件までのパスを示す |
 | 確認 | `SUBMODULES` | メインの作業ツリーでなく、取り出したサブモジュールがある。中のコミットが送られているかは調べない |
 
-メインの作業ツリーは消せないので、中のファイルについての確認は求めない。変更とロックは同じに調べる。
+メインの作業ツリーは消せないので、中のファイルについての確認は求めない（件数は示す）。変更とロックは同じに調べる。
 
 ## 5. そのほかの条件
 
@@ -106,7 +108,7 @@ Git の共通のディレクトリ（`git rev-parse --git-common-dir`）と、�
 | `confirmation` | `required`（真偽値。ブランチを読めなければ `null`）と `reasons`（`code`、`message` の配列） |
 | `evidence` | `ancestor`（真偽値。確かめられなければ `null`）と `pullRequests`（証拠になった PR の番号の配列。確かめられなければ `null`） |
 | `unmerged` | 起点にないコミットの `count` と `commits`（10件までの ID）。`NOT-MERGED` の場合だけで、読めない場合とほかの場合は `null` |
-| `worktrees` | 使うワークツリーの配列。`path`、`main`（メインの作業ツリーか）、`current`（確認を実行した場所か）、`locked`、`changes`（03_start_check §6 の形に、`inProgress` の `bisect` を加えたもの。読めなければ `null`）、`ignored`（件数。読めなければ `null`） |
+| `worktrees` | 使うワークツリーの配列。`path`（分からなければ `null`）、`main`（メインの作業ツリーか）、`current`（確認を実行した場所か）、`locked`（分からなければ `null`）、`changes`（03_start_check §6 の形に、`inProgress` の `bisect` を加えたもの。読めなければ `null`）、`ignored`（件数。読めなければ `null`） |
 | `unsafe`、`unresolved` | 理由の配列。各要素は `code` と `message` |
 | `notices` | 確かめていないことの文の配列 |
 | `errors` | 01_policy §5.1 と同じ |
