@@ -8,7 +8,7 @@ SCRIPTS = Path(__file__).resolve().parents[3] / "plugins/bitz-github/skills/gith
 sys.path.insert(0, str(SCRIPTS))
 
 from bitz_github.target import (  # noqa: E402
-    Remote, candidates, choose, fork_undecided, is_repository_name, repository_of_url,
+    Remote, candidates, choose, fork_undecided, is_alias_of, is_repository_name, points_to, repository_of_url,
 )
 
 
@@ -98,6 +98,30 @@ class RemoteUrlTests(unittest.TestCase):
                         self.assertIn(part, problem.message)
                     for part in ("alice", "hun", "://", "@", "r0"):
                         self.assertNotIn(part, problem.message)
+
+
+class AliasTests(unittest.TestCase):
+    """規範 03 §4 の別名のリモート。"""
+
+    def test_ssh_urls_with_the_same_path(self):
+        for url in ("git@github-work:owner/repo", "git@github-work:OWNER/Repo.git", "work:owner/repo.git", "alice@github.com:owner/repo",
+                    "[git@host:22]:owner/repo", "ssh://git@github-work/owner/repo.git", "ssh://git@ssh.github.com:443/owner/repo.git",
+                    "ssh://host/owner/repo", "git@gitlab.com:owner/repo"):
+            with self.subTest(url=url):
+                self.assertTrue(is_alias_of(url, "Owner/Repo"))
+                self.assertFalse(points_to(url, "Owner/Repo"))
+
+    def test_other_urls(self):
+        """形に合う URL、違うパス、SSH でない URL、ローカルのパスは、別名のリモートでない。"""
+        for url in ("git@github.com:owner/repo.git", "ssh://git@github.com/owner/repo", "https://github.com/owner/repo",
+                    "git@work:owner/repo2", "git@work:x/owner/repo", "git@work:/srv/owner/repo", "git@work:repo", "git@work:owner/repo.git.git",
+                    "ssh://git@work/x/owner/repo", "ssh://git@work", "http://github.com/owner/repo", "https://work:443/owner/repo",
+                    "ext::owner/repo", "foo://host/owner/repo", "./work:owner/repo", "/srv/owner/repo", "owner/repo", None):
+            with self.subTest(url=url):
+                self.assertFalse(is_alias_of(url, "owner/repo"))
+        self.assertTrue(points_to("git@github.com:OWNER/repo.git", "owner/Repo"))
+        self.assertFalse(points_to("https://github.com/owner/repo2", "owner/repo"))
+        self.assertFalse(points_to(None, "owner/repo"))
 
 
 class ChoiceTests(unittest.TestCase):

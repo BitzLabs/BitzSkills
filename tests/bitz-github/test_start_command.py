@@ -91,7 +91,7 @@ class StartCase(ToolCase):
                 BRANCHES: listed(names("main", "another")), **changes}
 
     def start(self, code: int, name: str = "feat/new", *arguments: str, replies: dict | None = None, cwd: Path | None = None,
-              start_in: object = "current", **environment: str) -> dict:
+              start_in: object = "current", noticed: str | None = None, **environment: str) -> dict:
         """実行して、終了コード、状態、始める場所を確かめる。応答とファイルの名前が写っていないことも確かめる。"""
         self.clear_calls()
         self.install_gh(self.replies() if replies is None else replies)
@@ -103,7 +103,8 @@ class StartCase(ToolCase):
         self.assert_planned_gets()
         document = result.document
         self.assertEqual((document["status"], document["startIn"]), (STATUSES[code], start_in), detail)
-        self.assertEqual(len(document["notices"]), 2)
+        self.assertEqual(len(document["notices"]), 2 if noticed is None else 3)
+        self.assertIn(noticed or "", document["notices"][-1])
         return document
 
     def run_in(self, directory: Path, *arguments: str, **environment: str) -> Result:
@@ -161,6 +162,14 @@ class NameTests(StartCase):
                     self.assertEqual(reason["code"], code)
                     self.assertIn("手元", reason["message"])
 
+    def test_branches_that_appear_only_in_a_worktree(self):
+        """AC-03、規範 §2: まだコミットのないブランチは、参照がなくても、ワークツリーの一覧にあれば手元のブランチとする。"""
+        self.git("worktree", "add", "-q", "--detach", ".worktrees/unborn")
+        self.try_git("checkout", "-q", "--orphan", "feat/Unborn", cwd=self.work / ".worktrees/unborn")
+        self.assertNotIn("Unborn", self.git("for-each-ref"))
+        self.assertEqual(self.codes(self.start(1, "feat/unborn")), ["NAME-EXISTS"])
+        self.assertEqual(self.codes(self.start(1, "feat", replies=self.replies('schemaVersion = "1.0"\n'))), ["NAME-CONFLICT"])
+
     def test_github_branches_on_the_second_page(self):
         """AC-03、AC-09: GitHub の一覧を最後まで読む。途中で失敗したら、読めた範囲に当たるものがなければ確認不能とする。"""
         first = {BRANCHES: listed(names("main", *(f"x{index}" for index in range(99))), more=True)}
@@ -214,6 +223,37 @@ class BaseTests(StartCase):
             **self.replies(), "repos/OWNER/repo": repository()})
         self.assertEqual(document["base"]["local"], [{"remote": "upstream", "commit": self.commit}])
 
+    def test_only_the_exact_reference_is_the_base(self):
+        """規範 §4: 名前が等しい参照だけを使う。`refs/remotes/origin/main` の下にある参照を、手元の起点と取り違えない。"""
+        self.git("update-ref", "-d", "refs/remotes/origin/main")
+        self.git("update-ref", "refs/remotes/origin/main/deep", self.commit)
+        self.git("update-ref", "refs/remotes/origin/other/main", self.commit)
+        document = self.start(1)
+        self.assertEqual((self.codes(document), document["base"]["local"]), (["BASE-MISSING"], [{"remote": "origin", "commit": None}]))
+
+    def test_alias_remotes(self):
+        """規範 §4: SSH の別名のリモート。先頭と等しい、古い、起点がない、通常のリモートとの併用、パスが違う場合。"""
+        repo = ("feat/new", "--repo", "owner/repo")
+        self.git("remote", "set-url", "origin", "git@github-work:Owner/Repo.git")
+        self.assertEqual(self.start(0, *repo)["base"]["local"], [{"remote": "origin", "commit": self.commit}])
+        self.git("update-ref", "refs/remotes/origin/main", self.older)
+        document = self.start(3, *repo)
+        self.assertEqual(self.codes(document, "unresolved"), ["BASE-UNRESOLVED"])
+        self.assertIn("git fetch origin", document["unresolved"][0]["message"])
+        self.git("remote", "add", "upstream", UPSTREAM)
+        self.assertEqual(self.codes(self.start(3, *repo), "unresolved"), ["BASE-UNRESOLVED"])
+        self.git("update-ref", "refs/remotes/upstream/main", self.older)
+        self.assertEqual(self.codes(self.start(1, *repo)), ["BASE-OUTDATED"])
+        self.git("update-ref", "refs/remotes/upstream/main", self.commit)
+        self.start(0, *repo)
+        self.git("remote", "remove", "upstream")
+        self.git("update-ref", "-d", "refs/remotes/origin/main")
+        self.assertEqual(self.codes(self.start(3, *repo), "unresolved"), ["BASE-UNRESOLVED"])
+        self.git("remote", "set-url", "origin", "ssh://git@github-work/owner/another")
+        self.git("update-ref", "refs/remotes/origin/main", self.commit)
+        document = self.start(1, *repo)
+        self.assertEqual((self.codes(document), document["base"]["local"]), (["BASE-MISSING"], []))
+
     def test_remote_whose_url_is_unknown(self):
         """AC-09: 取得用の URL を得られないリモートしかなければ、起点を確かめられないとする。"""
         self.git("remote", "remove", "origin")
@@ -244,12 +284,18 @@ class ChangesTests(StartCase):
         self.write(f"new/{PRIVATE}", "x")
         self.assertEqual(self.counts(self.start(0, start_in="worktree")), (0, 0, 2, 0, []))
         self.git("add", "--", PRIVATE)
-        self.git("mv", "other.txt", f"{PRIVATE}-2")
+        self.git("mv", "other.txt", f"{PRIVATE}-2")  # 名前の変更は、追加と削除の2件に数える
         self.write("tracked.txt", "3\n")
-        self.assertEqual(self.counts(self.start(0, start_in="worktree")), (2, 1, 1, 0, []))
+        self.assertEqual(self.counts(self.start(0, start_in="worktree")), (3, 1, 1, 0, []))
         text = self.run_in(self.work, "feat/new").stdout
-        self.assertIn("索引の変更 2、作業ツリーの変更 1、追跡していないファイル 1、競合 0", text)
+        self.assertIn("索引の変更 3、作業ツリーの変更 1、追跡していないファイル 1、競合 0", text)
         self.assertNotIn(PRIVATE, text)
+
+    def test_untracked_files_are_counted_one_by_one(self):
+        """AC-05: ディレクトリの中の追跡していないファイルも、ディレクトリではなくファイルごとに数える。"""
+        for name in ("new/a", "new/b", "new/deep/c", "d", "new/ignored.log"):
+            self.write(name, "x")
+        self.assertEqual(self.counts(self.start(0, start_in="worktree")), (0, 0, 4, 0, []))
 
     def test_index_only(self):
         """索引だけが変わり、作業ツリーのファイルは元のままの場合。"""
@@ -271,6 +317,68 @@ class ChangesTests(StartCase):
         document = self.start(0, start_in="worktree", GIT_CONFIG_GLOBAL=str(settings))
         self.assertEqual(self.counts(document), (0, 0, 1, 0, []))
 
+    def test_untracked_file_inside_of_a_submodule(self):
+        """規範 §2: 利用者の設定で隠していても、サブモジュールの中の追跡していないファイルを、サブモジュールの変更として数える。"""
+        added = self.try_git("-c", "protocol.file.allow=always", "submodule", "--quiet", "add", str(self.template), "sub",
+                             PATH=os.environ["PATH"])
+        self.assertEqual(added.returncode, 0, added.stderr)
+        self.git("commit", "-q", "-m", "sub")
+        settings = self.home / "gitconfig"
+        settings.write_text("[status]\nshowUntrackedFiles = no\n[diff]\nignoreSubmodules = all\n", encoding="utf-8")
+        self.start(0, GIT_CONFIG_GLOBAL=str(settings))
+        self.write("sub/untracked.txt", "x")
+        document = self.start(0, start_in="worktree", GIT_CONFIG_GLOBAL=str(settings))
+        self.assertEqual(self.counts(document), (0, 1, 0, 0, []))
+
+    def test_partial_clone_fetches_nothing(self):
+        """AC-01、規範 §2: 部分クローンで、名前の変更を調べるための内容の取得が起きない。"""
+        source = self.home / "source"
+        shutil.copytree(self.template, source)
+        body = "".join(f"line {index}\n" for index in range(50))
+        for name, text in (("old.txt", body), ("tracked.txt", "3\n")):
+            (source / name).write_text(text, encoding="utf-8")
+            self.try_git("add", "--", name, cwd=source)
+        self.try_git("commit", "-q", "-m", "three", cwd=source)
+        self.try_git("config", "uploadpack.allowFilter", "true", cwd=source)
+        clone = self.home / "clone"
+        made = self.try_git("clone", "-q", "--no-checkout", "--filter=blob:none", source.as_uri(), str(clone), PATH=os.environ["PATH"])
+        self.assertEqual(made.returncode, 0, made.stderr)
+        self.try_git("read-tree", "HEAD", cwd=clone)
+        self.try_git("update-index", "--force-remove", "old.txt", cwd=clone)
+        (clone / "new.txt").write_text(body + "more\n", encoding="utf-8")
+        self.try_git("add", "--", "new.txt", cwd=clone)
+
+        def objects() -> list[str]:
+            return sorted(str(path) for path in (clone / ".git/objects").rglob("*"))
+
+        before = objects()
+        document = self.start(1, "feat/new", "--repo", "owner/repo", cwd=clone, start_in="worktree")
+        self.assertEqual(document["changes"]["staged"], 2)
+        self.assertEqual(objects(), before)
+        self.try_git("status", cwd=clone, PATH=os.environ["PATH"])  # 対照: ふつうの `git status` は、内容を取得する
+        self.assertNotEqual(objects(), before)
+
+    def test_hidden_files_are_noticed(self):
+        """規範 §2、§6: 変更を見ない指定のあるファイルの件数を示し、結果を変えない。取り出していないだけのファイルは数えない。"""
+        self.git("update-index", "--assume-unchanged", "tracked.txt")
+        self.git("update-index", "--skip-worktree", "other.txt")
+        self.write("tracked.txt", "changed\n")
+        self.write("other.txt", "changed\n")
+        (self.work / "sub").mkdir()
+        for directory in (self.work, self.work / "sub"):
+            self.assertEqual(self.counts(self.start(0, cwd=directory, noticed="2件")), (0, 0, 0, 0, []))
+        (self.work / "other.txt").unlink()
+        self.start(0, noticed="1件")
+
+    def test_sparse_checkout_is_not_noticed(self):
+        self.write("far/a.txt", "x")
+        self.git("add", "--", "far/a.txt")
+        self.git("commit", "-q", "-m", "far")
+        self.git("sparse-checkout", "set", "--cone", "near")
+        self.assertFalse((self.work / "far").exists())
+        self.assertIn("S far/a.txt", self.git("ls-files", "-v"))
+        self.start(0)
+
     def stop_in(self, operation: str) -> None:
         """`feature` と `main` で同じ行を変え、`operation` を競合で止める。"""
         self.git("checkout", "-q", "-b", "side", self.older)
@@ -290,6 +398,28 @@ class ChangesTests(StartCase):
                 document = self.start(0, start_in="worktree")
                 self.assertIn(operation, document["changes"]["inProgress"])
                 self.assertEqual(document["changes"]["unmerged"], 1)
+
+    def test_sequence_after_a_resolved_commit(self):
+        """AC-05、規範 §2: 複数のコミットのチェリーピックと打ち消しで、競合を `git commit` で解決した後も、途中の操作とする。"""
+        self.write("tracked.txt", "3\n")
+        self.git("commit", "-q", "-m", "three", "--", "tracked.txt")
+        last, middle = self.git("rev-parse", "HEAD", "HEAD~1").split()
+        for operation, commits in (("cherry-pick", (middle, last)), ("revert", (middle, self.older))):
+            with self.subTest(operation=operation):
+                self.git("checkout", "-q", "-f", "--detach", self.older if operation == "cherry-pick" else last)
+                self.write("tracked.txt", "side\n")
+                self.git("commit", "-q", "-m", "side", "--", "tracked.txt")
+                self.assertNotEqual(self.try_git(operation, *commits).returncode, 0)
+                self.write("tracked.txt", "resolved\n")
+                self.git("add", "--", "tracked.txt")
+                self.assertEqual(self.try_git("commit", "-q", "-m", "resolved").returncode, 0)
+                for mark in ("CHERRY_PICK_HEAD", "REVERT_HEAD"):
+                    self.assertFalse((self.work / ".git" / mark).exists())
+                self.assertEqual(self.counts(self.start(0, start_in="worktree")), (0, 0, 0, 0, [operation]))
+                (self.work / ".git/sequencer/todo").write_text("# unknown\n", encoding="utf-8")
+                self.assertEqual(self.start(0, start_in="worktree")["changes"]["inProgress"], ["sequencer"])
+                shutil.rmtree(self.work / ".git/sequencer")
+                self.start(0)
 
     def test_operation_without_any_changed_file(self):
         """途中の操作だけがあり、変わったファイルがない場合も、変更とする。サブディレクトリからでも同じ。"""
@@ -363,6 +493,17 @@ class WorktreeTests(StartCase):
                 shutil.rmtree(self.work / ".worktrees")
         self.assertEqual(list(outside.iterdir()), [])
 
+    @unittest.skipIf(os.geteuid() == 0, "root は権限のないディレクトリも読める")
+    def test_place_that_cannot_be_read(self):
+        """AC-09: 置き場所の途中を読めなければ、置き場所を確かめられないとする。"""
+        replies = self.replies(policy('worktree.use = "always"', 'worktree.directory = ".worktrees/closed/deep"'))
+        closed = self.work / ".worktrees/closed"
+        closed.mkdir(parents=True)
+        closed.chmod(0)
+        self.addCleanup(closed.chmod, 0o755)
+        document = self.start(3, replies=replies, start_in="worktree")
+        self.assertEqual(set(self.codes(document, "unresolved")), {"WORKTREE-UNRESOLVED"})
+
     def test_tracked_place_is_not_ignored(self):
         """AC-08: 除外の規則に合っていても、Git が追跡しているファイルがある場所は、除外されていない。"""
         self.write(".worktrees/kept.txt", "x")
@@ -418,18 +559,20 @@ class OutsideTests(StartCase):
     def test_outside_of_a_worktree(self):
         outside = self.home / "outside"
         outside.mkdir()
-        document = self.start(3, "feat/new", "--repo", "owner/repo", cwd=outside, start_in=None)
+        document = self.start(3, "feat/new", "--repo", "owner/repo", cwd=outside, start_in=None, noticed="確かめられない")
         self.assertEqual(self.codes(document, "unresolved"), ["BASE-UNRESOLVED", "CHANGES-UNRESOLVED", "NAME-UNRESOLVED"])
+        self.assertIn("変更を見ない指定", document["notices"][-1])
         self.assertEqual((document["changes"], document["base"]["local"]), (None, []))
         always = self.replies(policy('worktree.use = "always"'))
-        document = self.start(3, "feat/new", "--repo", "owner/repo", replies=always, cwd=outside, start_in="worktree")
+        document = self.start(3, "feat/new", "--repo", "owner/repo", replies=always, cwd=outside, start_in="worktree", noticed="確かめられない")
         self.assertIn("WORKTREE-UNRESOLVED", self.codes(document, "unresolved"))
         self.assertIn("CHANGES-UNRESOLVED", self.codes(document, "unresolved"))
 
     def test_bare_repository(self):
         """bare のリポジトリでは、名前の衝突は調べられ、起点と変更は確かめられない。"""
         self.git("clone", "-q", "--bare", str(self.work), str(self.home / "bare.git"))
-        document = self.start(3, "feat/new", "--repo", "owner/repo", cwd=self.home / "bare.git", start_in=None)
+        document = self.start(3, "feat/new", "--repo", "owner/repo", cwd=self.home / "bare.git", start_in=None,
+                              noticed="確かめられない")
         self.assertEqual(self.codes(document, "unresolved"), ["BASE-UNRESOLVED", "CHANGES-UNRESOLVED"])
 
     def test_each_git_failure(self):
@@ -437,9 +580,10 @@ class OutsideTests(StartCase):
         git = (self.bin / "git").resolve()
         self.remove("git")
         cases = (("*for-each-ref*refs/heads/", None, "NAME-UNRESOLVED", "current"), ("*check-ref-format*", None, "NAME-UNRESOLVED", "current"),
+                 ("*worktree*list*", None, "NAME-UNRESOLVED", "current"),
                  ("*for-each-ref*refs/remotes/*", None, "BASE-UNRESOLVED", "current"), ("remote", None, "BASE-UNRESOLVED", "current"),
-                 ("*status*", None, "CHANGES-UNRESOLVED", None), ("*git-path*", None, "CHANGES-UNRESOLVED", None),
-                 ("*worktree*list*", "always", "WORKTREE-UNRESOLVED", "worktree"), ("*check-ignore*", "always", "WORKTREE-UNRESOLVED", "worktree"))
+                 ("*porcelain=v2*", None, "CHANGES-UNRESOLVED", None), ("*git-path*", None, "CHANGES-UNRESOLVED", None),
+                 ("*check-ignore*", "always", "WORKTREE-UNRESOLVED", "worktree"))
         for pattern, use, code, start_in in cases:
             with self.subTest(pattern=pattern):
                 (self.bin / "git").write_text(
@@ -448,10 +592,18 @@ class OutsideTests(StartCase):
                 replies = self.replies(policy(f'worktree.use = "{use}"') if use else None)
                 document = self.start(3, "feat/new", "--repo", "owner/repo", replies=replies, start_in=start_in)
                 self.assertEqual(self.codes(document, "unresolved"), [code])
+        # 一覧は、名前の衝突と置き場所の両方に使う。変更を見ない指定を読めないことは、結果を変えない
+        for pattern, code, expected, noticed in (("*worktree*list*", 3, ["NAME-UNRESOLVED", "WORKTREE-UNRESOLVED"], None),
+                                                 ("*ls-files*", 0, [], "確かめられない")):
+            (self.bin / "git").write_text(
+                f'#!/bin/sh\ncase "$*" in {pattern}) echo "{SECRET}" >&2; exit 128;; esac\nexec "{git}" "$@"\n', encoding="utf-8")
+            document = self.start(code, "feat/new", "--repo", "owner/repo", start_in="worktree", noticed=noticed,
+                                  replies=self.replies(policy('worktree.use = "always"')))
+            self.assertEqual(self.codes(document, "unresolved"), expected)
 
     def test_git_is_not_available(self):
         self.remove("git")
-        document = self.start(3, "feat/new", "--repo", "owner/repo", start_in=None)
+        document = self.start(3, "feat/new", "--repo", "owner/repo", start_in=None, noticed="確かめられない")
         self.assertEqual(set(self.codes(document, "unresolved")), {"BASE-UNRESOLVED", "CHANGES-UNRESOLVED", "NAME-UNRESOLVED"})
 
 

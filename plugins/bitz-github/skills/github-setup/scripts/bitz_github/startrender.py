@@ -27,6 +27,9 @@ _COUNT_TEXT = (("staged", "索引の変更"), ("unstaged", "作業ツリーの�
                ("unmerged", "競合"))
 
 
+_NO_VERDICT = Verdict(None, (), None, (), ())
+
+
 @dataclass(frozen=True)
 class StartOutcome:
     """コマンド `start-check` の結果。確認の前か途中で終わったら、`verdict` を `None` とし、`problems` に理由を置く。"""
@@ -60,8 +63,13 @@ def _base_document(base: LocalBase) -> dict[str, str | None]:
     return {"remote": URL_NAMED if has_url_name(base.remote) else base.remote, "commit": base.commit}
 
 
+def _notices(verdict: Verdict) -> list[str]:
+    """確かめていないこと。同時に進む作業と番号の重なりは、結果によらず示す。"""
+    return [*NOTICES, *verdict.notices]
+
+
 def as_document(outcome: StartOutcome) -> dict[str, object]:
-    verdict = outcome.verdict or Verdict(None, (), None, (), ())
+    verdict = outcome.verdict or _NO_VERDICT
     return {
         "schemaVersion": SCHEMA_VERSION,
         "operation": "start-check",
@@ -76,7 +84,7 @@ def as_document(outcome: StartOutcome) -> dict[str, object]:
         "changes": _changes_document(verdict.changes),
         "blocked": _reasons_document(verdict.blocked),
         "unresolved": _reasons_document(verdict.unresolved),
-        "notices": list(NOTICES),
+        "notices": _notices(verdict),
         "errors": errors_document(outcome.problems),
     }
 
@@ -113,7 +121,7 @@ def to_text(outcome: StartOutcome) -> str:
         lines += [f"手元の起点: {base['remote']} {base['commit'] or 'なし'}" for base in map(_base_document, verdict.bases)]
         lines += [_changes_line(verdict.changes), *_reason_lines("始める前に直すこと:", verdict.blocked),
                   *_reason_lines("確かめられないこと:", verdict.unresolved)]
-    lines += ["確かめていないこと:", *(f"  {notice}" for notice in NOTICES)]
+    lines += ["確かめていないこと:", *(f"  {notice}" for notice in _notices(verdict or _NO_VERDICT))]
     return visible_lines([*lines, *error_lines(outcome.problems)])
 
 

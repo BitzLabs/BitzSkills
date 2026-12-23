@@ -23,8 +23,8 @@ HEAD, OLD, OLDER = "a" * 40, "b" * 40, "c" * 40
 UNREAD = Reading(reason="理由")
 FINE = Placement(Reading(), Reading(True))
 QUESTION = Question("feat/x", "Owner/Repo", "main", HEAD, NameRules(("feat/",), "kebab"), "when-needed", ".worktrees")
-STATE = LocalState(Reading(True), Reading(("main",)), Reading((Remote("origin", "git@github.com:owner/repo.git"),)),
-                   Reading({"origin": HEAD}), Reading(Changes()), None)
+STATE = LocalState(Reading(True), Listing(("main",)), Reading((Remote("origin", "git@github.com:owner/repo.git"),)),
+                   Reading({"origin": HEAD}), Reading(Changes()), None, Reading(0))
 GITHUB = Listing(("main", "other"))
 DIRTY = Reading(Changes(untracked=1))
 
@@ -47,7 +47,7 @@ class NameTests(JudgeCase):
 
     def test_clashes_in_both_places(self):
         """AC-03: 手元と GitHub の両方を調べ、どこにあるかを分けて示す。"""
-        verdict = decide(github=Listing(("Feat/X", "feat/x/y")), branches=Reading(("feat/x",)))
+        verdict = decide(github=Listing(("Feat/X", "feat/x/y")), branches=Listing(("feat/x",)))
         self.assert_verdict(verdict, ("NAME-CONFLICT", "NAME-EXISTS", "NAME-EXISTS"))
         self.assertEqual(sorted("GitHub" in reason.message for reason in verdict.blocked), [False, True, True])
 
@@ -55,7 +55,7 @@ class NameTests(JudgeCase):
         """規範 §3: `NAME-INVALID` なら、衝突を調べない。読めない一覧も、確かめられない理由にしない。"""
         for question, valid in ((QUESTION, False), (replace(QUESTION, name="HEAD", rules=NameRules()), True)):
             verdict = judge(question, Listing((question.name,), "途中"),
-                            replace(STATE, valid_name=Reading(valid), branches=UNREAD))
+                            replace(STATE, valid_name=Reading(valid), branches=Listing(reason="理由")))
             self.assert_verdict(verdict, ("NAME-INVALID",))
 
     def test_unread_branches(self):
@@ -63,10 +63,10 @@ class NameTests(JudgeCase):
         self.assert_verdict(decide(github=Listing(("main",), "2ページ目")), (), ("NAME-UNRESOLVED",))
         self.assert_verdict(decide(github=Listing(("feat/x",), "2ページ目")), ("NAME-EXISTS",))
         self.assert_verdict(decide(github=Listing(("feat",), "2ページ目")), ("NAME-CONFLICT",))
-        self.assert_verdict(decide(branches=UNREAD), (), ("NAME-UNRESOLVED",))
-        self.assert_verdict(decide(github=Listing((), "x"), branches=UNREAD), (), ("NAME-UNRESOLVED", "NAME-UNRESOLVED"))
+        self.assert_verdict(decide(branches=Listing(reason="理由")), (), ("NAME-UNRESOLVED",))
+        self.assert_verdict(decide(github=Listing((), "x"), branches=Listing(reason="理由")), (), ("NAME-UNRESOLVED", "NAME-UNRESOLVED"))
         # 手元で当たっても、GitHub を読めないことは変わらない
-        self.assert_verdict(decide(github=Listing((), "x"), branches=Reading(("feat/x",))), ("NAME-EXISTS",), ("NAME-UNRESOLVED",))
+        self.assert_verdict(decide(github=Listing((), "x"), branches=Listing(("feat/x",))), ("NAME-EXISTS",), ("NAME-UNRESOLVED",))
 
     def test_unread_validity(self):
         """AC-09: 名前の正しさを確かめられなくても、残りの規則と衝突を調べる。"""
@@ -99,7 +99,7 @@ class BaseTests(JudgeCase):
         self.assertIn("`git fetch origin`", verdict.blocked[0].message)
         self.assertIn(HEAD, verdict.blocked[0].message)
         self.assertEqual([(base.remote, base.commit) for base in verdict.bases], [("origin", None)])
-        for remotes in ((), (Remote("fork", "https://github.com/me/repo"),), (Remote("x", "git@work:owner/repo"),)):
+        for remotes in ((), (Remote("fork", "https://github.com/me/repo"),), (Remote("x", "git@work:other/repo"),)):
             verdict = decide(remotes=Reading(remotes), tracked=Reading({}))
             self.assert_verdict(verdict, ("BASE-MISSING",))
             self.assertIn("Owner/Repo", verdict.blocked[0].message)
@@ -111,6 +111,34 @@ class BaseTests(JudgeCase):
                 self.assert_verdict(decide(**state), (), ("BASE-UNRESOLVED",))
         found = decide(remotes=Reading((Remote("x", None), Remote("origin", "https://github.com/owner/repo"))))
         self.assert_verdict(found)
+
+    def test_alias_remotes(self):
+        """規範 §4: 別名のリモートは、起点が先頭と等しければ確かめられたとし、等しくなければ確かめられないとする。"""
+        alias, target = Remote("work", "git@github-work:OWNER/repo.git"), Remote("origin", "https://github.com/owner/repo")
+        unknown = Remote("nourl", None)
+        cases = (
+            # リモート、手元の起点、始められない理由、確かめられない理由
+            ((alias,), {"work": HEAD}, (), ()), ((alias,), {"work": OLD}, (), ("BASE-UNRESOLVED",)),
+            ((alias,), {}, (), ("BASE-UNRESOLVED",)),
+            ((alias, target), {"work": HEAD, "origin": OLD}, (), ()), ((alias, target), {"work": OLD, "origin": HEAD}, (), ()),
+            ((alias, target), {"work": OLD, "origin": OLDER}, ("BASE-OUTDATED",), ()),
+            ((alias, target), {"origin": OLDER}, ("BASE-OUTDATED",), ()),
+            ((alias, target), {"work": OLD}, (), ("BASE-UNRESOLVED",)), ((alias, target), {}, (), ("BASE-UNRESOLVED",)),
+            ((unknown, target), {"origin": HEAD}, (), ()), ((unknown, target), {"origin": OLD}, ("BASE-OUTDATED",), ()),
+            ((unknown, target), {}, (), ("BASE-UNRESOLVED",)), ((unknown, alias), {"work": OLD}, (), ("BASE-UNRESOLVED",)),
+        )
+        for remotes, tracked, blocked, unresolved in cases:
+            with self.subTest(remotes=[remote.name for remote in remotes], tracked=tracked):
+                verdict = decide(remotes=Reading(remotes), tracked=Reading(tracked))
+                self.assert_verdict(verdict, blocked, unresolved)
+                shown = {base.remote: base.commit for base in verdict.bases}
+                self.assertEqual(shown, {remote.name: tracked.get(remote.name) for remote in remotes if remote.url is not None})
+                for reason in verdict.unresolved:
+                    self.assertIn("取得が要るかもしれない" if alias not in remotes else "が要るかもしれない", reason.message)
+                    self.assertIn(HEAD, reason.message)
+        outdated = decide(remotes=Reading((alias, target)), tracked=Reading({"work": OLD, "origin": OLDER})).blocked[0].message
+        self.assertNotIn(OLD, outdated)  # 対象を指すと分かるリモートだけを、古いと示す
+        self.assertNotIn("git fetch work", outdated)
 
     def test_remote_named_like_a_url_is_not_shown(self):
         name = "https://alice:pw@github.com/owner/repo"
@@ -179,7 +207,7 @@ class StatusTests(JudgeCase):
     def test_every_check_continues(self):
         """規範 §1: 理由が見つかっても残りを続け、`code`、`message` の順に並べる。"""
         verdict = decide(replace(QUESTION, name="docs/X", use="always"), Listing(("docs", "DOCS/x")),
-                         branches=UNREAD, tracked=Reading({"origin": OLD}), changes=UNREAD,
+                         branches=Listing(reason="理由"), tracked=Reading({"origin": OLD}), changes=UNREAD,
                          placement=Placement(Reading(), Reading(False)))
         self.assert_verdict(verdict, ("BASE-OUTDATED", "NAME-CONFLICT", "NAME-EXISTS", "NAME-PREFIX", "NAME-STYLE",
                                       "WORKTREE-NOT-IGNORED"), ("CHANGES-UNRESOLVED", "NAME-UNRESOLVED"), "worktree")
@@ -190,6 +218,21 @@ class StatusTests(JudgeCase):
         self.assertEqual(verdict.status, "unresolved")
         self.assertEqual({reason.code for reason in verdict.unresolved},
                          {"NAME-UNRESOLVED", "BASE-UNRESOLVED", "CHANGES-UNRESOLVED"})
+
+
+class HiddenTests(JudgeCase):
+    def test_hidden_files_are_only_noticed(self):
+        """規範 §6: 変更を見ない指定の件数は `notices` に示し、結果を変えない。"""
+        self.assertEqual(decide().notices, ())
+        for hidden, part in ((Reading(3), "3件"), (UNREAD, "確かめられない")):
+            verdict = decide(hidden=hidden)
+            self.assert_verdict(verdict)
+            notice, = verdict.notices
+            self.assertIn(part, notice)
+            for output_format in ("json", "text"):
+                outcome = StartOutcome("feat/x", "o/r", DEFAULT_BRANCH_SOURCE, verdict=verdict)
+                self.assertIn(notice, render(outcome, output_format))
+                self.assertIn(NOTICES[0], render(outcome, output_format))
 
 
 class RenderTests(unittest.TestCase):

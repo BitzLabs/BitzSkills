@@ -25,6 +25,10 @@ _HOST_URL = re.compile(
     r"(?:https?|git|ftps?)://(?:[^/?#\\]*@)?(?P<host>[A-Za-z0-9._-]+|\[[0-9A-Fa-f:.]+\])(?::[0-9]*)?(?:/.*)?", re.DOTALL)
 
 
+# SSH の URL のパス。`<ホスト>:<パス>` の形と `ssh://` の形だけを読む
+_SSH_PATHS = (re.compile(r"(?:\[[^\]/]*\]|[^:/\[]+):(?P<path>.*)", re.DOTALL), re.compile(r"ssh://[^/]+/(?P<path>.*)", re.DOTALL))
+
+
 @dataclass(frozen=True)
 class Remote:
     """作業ツリーのリモート。取得用の URL を得られなければ、`url` を `None` とする。"""
@@ -45,6 +49,19 @@ def repository_of_url(url: str) -> str | None:
     if match is None or not is_repository_name(match.group("name")):
         return None
     return match.group("name")
+
+
+def points_to(url: str | None, repository: str) -> bool:
+    """URL が `repository` を指すと分かるかを返す。大文字と小文字の違いは区別しない。"""
+    return url is not None and (repository_of_url(url) or "").lower() == repository.lower()
+
+
+def is_alias_of(url: str | None, repository: str) -> bool:
+    """接続先を URL から決められない SSH の URL で、パスが `repository` と等しいかを返す（規範 03 §4 の別名のリモート）。"""
+    if url is None or repository_of_url(url) is not None:
+        return False
+    matches = (pattern.fullmatch(url) for pattern in _SSH_PATHS)
+    return any(match.group("path").removesuffix(".git").lower() == repository.lower() for match in matches if match)
 
 
 def _is_surely_not_github(url: str) -> bool:
