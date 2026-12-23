@@ -10,16 +10,6 @@
 
 | 規範文 ID | 文書 | 実行主体 | 振る舞い・制約 |
 |---|---|---|---|
-| `REQ-022:AC-01` | [REQ-022](specs/REQ-022.md) | `CleanupCheck` | 制約: GitHub への要求を GET だけとし、GitHub の状態、Git の参照と索引、作業ツリーのファイルを変えない |
-| `REQ-022:AC-02` | [REQ-022](specs/REQ-022.md) | `CleanupCheck` | 応答: 統合済みとし、どの証拠によるかと、PR による場合はその番号を示す |
-| `REQ-022:AC-03` | [REQ-022](specs/REQ-022.md) | `CleanupCheck` | 応答: 統合の証拠がないことと、起点の履歴にないコミットの一覧を、unsafe の理由として示す |
-| `REQ-022:AC-04` | [REQ-022](specs/REQ-022.md) | `CleanupCheck` | 応答: 場所と種類ごとの件数を、unsafe の理由として示す |
-| `REQ-022:AC-05` | [REQ-022](specs/REQ-022.md) | `CleanupCheck` | 応答: ワークツリーを消すと失われることと、件数と上位の場所を示し、人の確認が要るとする |
-| `REQ-022:AC-06` | [REQ-022](specs/REQ-022.md) | `CleanupCheck` | 応答: 該当するものを、unsafe の理由として示す |
-| `REQ-022:AC-07` | [REQ-022](specs/REQ-022.md) | `CleanupCheck` | 応答: その場所と、メインの作業ツリーか、確認を実行した場所かを示す |
-| `REQ-022:AC-08` | [REQ-022](specs/REQ-022.md) | `CleanupCheck` | 応答: 対象のブランチとワークツリーを誰が作ったかは確かめていないことを示す |
-| `REQ-022:AC-09` | [REQ-022](specs/REQ-022.md) | `CleanupCheck` | 応答: 理由と、取得が要るかを、unresolved の理由として示す |
-| `REQ-022:AC-10` | [REQ-022](specs/REQ-022.md) | `CleanupCheck` | 制約: 結果を、unsafe の理由が1つ以上あれば unsafe（終了コード1）、それがなく unresolved の理由があれば unresolved（3）、どちらもなく統合済みで、使うワークツリーのすべての状態を確かめられた場合だけ safe（0）とし、引数、方針、対象のリポジトリの誤りと、対象のブランチがない場合は終了コード4で終わる |
 | `REQ-023:AC-01` | [REQ-023](specs/REQ-023.md) | `GitHubPrSkill` | 制約: 本文で、書き込みを、承認の範囲の中だけで行うことと、道具の確認の結果を承認の代わりにしないことを定める |
 | `REQ-023:AC-02` | [REQ-023](specs/REQ-023.md) | `GitHubPrSkill` | 制約: 本文で、作業ブランチを作る直前に start-check、PR を統合する直前に merge-check、作業ブランチかワークツリーを消す直前に cleanup-check を実行することを定める |
 | `REQ-023:AC-03` | [REQ-023](specs/REQ-023.md) | `GitHubPrSkill` | 制約: 本文で、既定のブランチに方針がないと確かめられた場合（AC-10）を除き、確認の結果が ready か safe でなければ、その書き込みを行わず、理由と、直す方法か人が決めることを示すことを定める |
