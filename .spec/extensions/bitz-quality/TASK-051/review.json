@@ -3,7 +3,7 @@
   "kind": "quality-review",
   "advisory": true,
   "decision": "ready",
-  "subjectCommit": "e1e6b6f4a5fc8329785cf7873cf522bd64ee5683",
+  "subjectCommit": "cd62cf916025ac71e919d10c5aeb624d2991f013",
   "riskBand": "Q2",
   "riskAssessment": {
     "minimumBand": "Q2",
@@ -13,22 +13,22 @@
   "independence": {
     "independent": true,
     "implementationRunId": "implement-051（実際の実行 ID は検分者に示されていない）",
-    "reviewRunId": "review-051-2",
+    "reviewRunId": "review-051-3",
     "freshContext": true,
     "implementationPrivateHistoryInherited": false,
     "leadingConclusionProvided": false,
     "directChecks": [
-      "1回目（review-051-1、対象 db68f728e、not_ready）と同じ検分者による再検分である。実装、試験、規範、計画の作成に関わっておらず、作業者の非公開の履歴は引き継いでいない。依頼文、JOURNAL、live-check.md の記述は主張として扱った",
-      "1回目の対象からの差分の全行を読み、前回の再現の手順で4件の所見の解消を確かめた",
-      "unit 297件、integration 183件、tests/tools の243件、スキルの370件を CPython 3.12.3 で再実行し、どれも成功した。unit と integration の480件は 3.13 と 3.14 でも成功した",
-      "bitz context、check、verify（TASK-051）、bitz check --full、bitz-sdd lint、bitz-sdd doc build --check を再実行し、どれも終了コード0だった",
-      "ArchCheck は違反0件、警告0件。分岐は200件のすべてを通り、通っていない分岐は0件なので、説明の対象がない",
-      "閉じる形を、公開のリポジトリの統合済みの PR と Issue の記録（GET だけ）で調べ直し、規範をそのまま書いた別の実装とも比べた",
-      "処理の時間の試験を、負荷と分岐の計測のある状態で繰り返し、不安定にならないことと、遅い書き方を検出することを確かめた",
-      "total_count を、8つの公開のリポジトリの実際の応答で確かめた。policy、check、start-check は、基準版と46通り比べて違いがなかった",
-      "直した箇所に45通りの変異を入れ、37通りを試験が検出した。残りの8通りのうち、試験の不足は2通りである",
-      "このリポジトリの PR 7件で実行し、別に書いたスクリプトで gh api の GET の値から求めた8項目と比べた。食い違いはなかった",
-      "PR #566 の CI（run 51256747978、head は対象のコミット、試行1回目）の結果とログを、ほかの検分の後に読んだ。必須のチェック6件が成功した"
+      "前の判定とは別の検分者による再検分である。実装、試験、規範、計画の作成に関わっておらず、作業者の非公開の履歴は引き継いでいない。前の判定が ready だったことと、P2 の通過のための採り直しであることは、依頼文で知らされていた。結論は指示されていない。依頼文、JOURNAL、前のレビュー、live-check.md の記述は主張として扱った",
+      "前の判定の対象からの差分のうち、merge-check に効く部分（pulls、gitoutput、gitremote、findings、problem、cli、arguments、設定、試験）の全行を読んだ。merge-check の判定、取得、表示の部品と規範 04、REQ-021 は変わっていない",
+      "前の判定の版の試験330件（start-check、merge-check と関係する unit）を今の道具に当て、すべて成功した",
+      "policy、check、start-check、merge-check を、前の判定の版の道具と、実際の GitHub で18通り比べ、出力と終了コードがすべて同じだった",
+      "unit 340件、integration 240件を CPython 3.14.6 で再実行し、どれも成功した。unit と、開始の確認と統合の確認の結合試験の420件は 3.13.14 でも成功した。CI は 3.12.3 で実行している",
+      "bitz context、check、verify（この TASK）、bitz check --full、bitz-sdd lint、bitz-sdd doc build --check を再実行し、どれも終了コード0だった。verify の contextDigest は、verify の記録と等しかった",
+      "ArchCheck は違反0件、警告0件。分岐は310件のすべてを通り、通っていない分岐は0件なので、説明の対象がない",
+      "gh の代役で27通りの応答を作って実行し、規範の理由、承認の要否、終了コードと合うことと、要求がすべて GET であることを確かめた",
+      "判定、取得、表示に27通りの変異を複製に入れ、すべてを試験が検出した",
+      "このリポジトリの PR 10件で実行し、別に書いたスクリプトで gh api の GET の値から求めた8項目と比べた。食い違いはなかった",
+      "main の 19566b196 の CI（run 51311771721、push、試行1回目）と PR #571 の CI（run 51312554391、head は対象のコミット）の結果とログを、すべてのジョブが終わった後に読んだ。専用のジョブと必須のチェック6件は、前者で成功した。後者では5件が省略された"
     ]
   },
   "requiredEvidenceIds": [
@@ -46,49 +46,49 @@
       "evidenceId": "requirements",
       "source": ".spec/requirements/REQ-021.md",
       "sha256": "637a2f6f3a7a25d7d90a78c5c73c9154d79cf46867cb656ae1d9e665b717ebd2",
-      "subjectCommit": "e1e6b6f4a5fc8329785cf7873cf522bd64ee5683"
+      "subjectCommit": "cd62cf916025ac71e919d10c5aeb624d2991f013"
     },
     {
       "evidenceId": "verify-record",
-      "source": ".spec/extensions/bitz-sdd/TASK-051/observations/verify-0b7d013ebf262d2cb520469f5cbd78acb9f1512c.json",
-      "sha256": "f61ee227ae122184d2520f4a47d1c0beefb90560e9b7a551dd1d8b663ab19171",
-      "subjectCommit": "e1e6b6f4a5fc8329785cf7873cf522bd64ee5683"
+      "source": ".spec/extensions/bitz-sdd/TASK-051/observations/verify-19566b196f395b2f296c5b5ced0d80535d9b5278.json",
+      "sha256": "b01f028a6f916336539997fd06b6307666bba88643169be07f03a37774047ef9",
+      "subjectCommit": "cd62cf916025ac71e919d10c5aeb624d2991f013"
     },
     {
       "evidenceId": "arch",
       "source": ".spec/extensions/bitz-quality/TASK-051/arch.md",
-      "sha256": "c2770f73b58db4871b5c090febdedf38e728c64af7cfd39864f217cb029c642f",
-      "subjectCommit": "e1e6b6f4a5fc8329785cf7873cf522bd64ee5683"
+      "sha256": "fda9f2ffefd2e1c72f1caa6cb061870471a7b7b88022aeb2d06d071d71d09c8f",
+      "subjectCommit": "cd62cf916025ac71e919d10c5aeb624d2991f013"
     },
     {
       "evidenceId": "branch-coverage",
       "source": ".spec/extensions/bitz-quality/TASK-051/branch-coverage.md",
-      "sha256": "289b092189830008fd27cabe084de6fff67d82fd1b7a093e0c4773a0770ccafd",
-      "subjectCommit": "e1e6b6f4a5fc8329785cf7873cf522bd64ee5683"
+      "sha256": "c0a1028aae70e2399ba4c37631ef0442205f98c348a1ecaa751b35ad6f7f2a9b",
+      "subjectCommit": "cd62cf916025ac71e919d10c5aeb624d2991f013"
     },
     {
       "evidenceId": "diff-review",
       "source": ".spec/extensions/bitz-quality/TASK-051/diff-review.md",
-      "sha256": "8899916c91acc3bb10efb41f08e1f731da2311f6f2984bae433f53b485033cad",
-      "subjectCommit": "e1e6b6f4a5fc8329785cf7873cf522bd64ee5683"
+      "sha256": "52ff6c8fa0c43ece034102411f3ce1c036303c126d4b3b26f0848b274b50ce8a",
+      "subjectCommit": "cd62cf916025ac71e919d10c5aeb624d2991f013"
     },
     {
       "evidenceId": "live-check",
       "source": ".spec/extensions/bitz-quality/TASK-051/live-check.md",
-      "sha256": "be204a84f16b804be333362b542dea8162be8abaebeca99d81d1525912d1dbf7",
-      "subjectCommit": "e1e6b6f4a5fc8329785cf7873cf522bd64ee5683"
+      "sha256": "98246ba9ba00fdc1f41f309b6cc6d626ebec26c835dee024da0956447c919f71",
+      "subjectCommit": "cd62cf916025ac71e919d10c5aeb624d2991f013"
     },
     {
       "evidenceId": "pr-ci-log",
       "source": ".spec/extensions/bitz-quality/TASK-051/pr-ci-log.md",
-      "sha256": "d5d9be57c4cb61a8eec4b27750f7235c76af3404eb7dd96140d6148987a38fb6",
-      "subjectCommit": "e1e6b6f4a5fc8329785cf7873cf522bd64ee5683"
+      "sha256": "d46100043d3ce004495f72ba5fb8a8eaa4d47465529d15099e926ccbcbf674d4",
+      "subjectCommit": "cd62cf916025ac71e919d10c5aeb624d2991f013"
     },
     {
       "evidenceId": "quality-plan",
       "source": ".spec/extensions/bitz-quality/TASK-051/plan.json",
       "sha256": "4d925c62af4908c6e8e33238a9c7ef4ad24fb0be4bab7f65a12a2b7a7958304a",
-      "subjectCommit": "e1e6b6f4a5fc8329785cf7873cf522bd64ee5683"
+      "subjectCommit": "cd62cf916025ac71e919d10c5aeb624d2991f013"
     }
   ],
   "missingEvidenceIds": [],
@@ -98,8 +98,8 @@
       "status": "passed",
       "exitCode": 0,
       "source": "stdout",
-      "sha256": "2da90225a69a30541b5d1f8443bcde8c404893119b5f96ea282154b12dcd3044",
-      "subjectCommit": "e1e6b6f4a5fc8329785cf7873cf522bd64ee5683",
+      "sha256": "26bc81f1b5c6c4324a5d2b7256cda8f7a1a7da36e6bd34cfd62e002a789a1d89",
+      "subjectCommit": "cd62cf916025ac71e919d10c5aeb624d2991f013",
       "role": "current_gate",
       "roleReason": "検分者が、対象のコミットの変更のない作業ツリーで再実行した結果",
       "argv": [
@@ -124,9 +124,9 @@
         "roots": [
           "TASK-051"
         ],
-        "contextDigest": "sha256:50cdc5200e2d3d13ecaeff02bcf104fca9885bcb9f4b93bfe17a649f8862e308",
+        "contextDigest": "sha256:c3001e332aacf01184ebf25bbe5b156a725e1ecc3f0193e0ebae4c93bb486be2",
         "revision": {
-          "commit": "e1e6b6f4a5fc8329785cf7873cf522bd64ee5683",
+          "commit": "cd62cf916025ac71e919d10c5aeb624d2991f013",
           "dirty": false
         },
         "resolution": {
@@ -142,7 +142,7 @@
           {
             "id": "TASK-051",
             "kind": "task",
-            "status": "open",
+            "status": "done",
             "role": "root",
             "path": ".spec/tasks/TASK-051.md",
             "projection": "full",
@@ -153,7 +153,7 @@
             "frontmatter": {
               "id": "TASK-051",
               "title": "PR を統合する前の確認を作る",
-              "status": "open",
+              "status": "done",
               "relations": {
                 "addresses": [
                   "REQ-021:AC-01",
@@ -1014,7 +1014,7 @@
           },
           "adjacent": []
         },
-        "durationMs": 361,
+        "durationMs": 242,
         "diagnostics": []
       },
       "stderr": ""
@@ -1024,8 +1024,8 @@
       "status": "passed",
       "exitCode": 0,
       "source": "stdout",
-      "sha256": "1d68ae02f297e4cdb8128f470e071847ff0260930d6c79c8406b58bf7b31dc86",
-      "subjectCommit": "e1e6b6f4a5fc8329785cf7873cf522bd64ee5683",
+      "sha256": "cd6ce7935509228d20a952aa6057d9268829209ca68da40dc5830adcf581a554",
+      "subjectCommit": "cd62cf916025ac71e919d10c5aeb624d2991f013",
       "role": "current_gate",
       "roleReason": "検分者が、対象のコミットの変更のない作業ツリーで再実行した結果",
       "argv": [
@@ -1046,13 +1046,13 @@
           "path": "."
         },
         "revision": {
-          "base": "e1e6b6f4a5fc8329785cf7873cf522bd64ee5683",
-          "commit": "e1e6b6f4a5fc8329785cf7873cf522bd64ee5683",
+          "base": "cd62cf916025ac71e919d10c5aeb624d2991f013",
+          "commit": "cd62cf916025ac71e919d10c5aeb624d2991f013",
           "dirty": false
         },
         "checkedDocumentCount": 10,
         "checkedStatementCount": 95,
-        "durationMs": 903,
+        "durationMs": 689,
         "diagnostics": []
       },
       "stderr": ""
@@ -1062,8 +1062,8 @@
       "status": "passed",
       "exitCode": 0,
       "source": "stdout",
-      "sha256": "d7bcb0b65ae020dcce58bc011f49ffb7afb5f9bc12d51bad22b4328fc84abefd",
-      "subjectCommit": "e1e6b6f4a5fc8329785cf7873cf522bd64ee5683",
+      "sha256": "69d71a316868996aeea8e3c65d9c33ef2783a65678533014e156b2e5c7921415",
+      "subjectCommit": "cd62cf916025ac71e919d10c5aeb624d2991f013",
       "role": "current_gate",
       "roleReason": "検分者が、対象のコミットの変更のない作業ツリーで再実行した結果",
       "argv": [
@@ -1087,7 +1087,7 @@
           {
             "target": "TASK-051",
             "status": "passed",
-            "contextDigest": "sha256:50cdc5200e2d3d13ecaeff02bcf104fca9885bcb9f4b93bfe17a649f8862e308",
+            "contextDigest": "sha256:c3001e332aacf01184ebf25bbe5b156a725e1ecc3f0193e0ebae4c93bb486be2",
             "statements": [
               "REQ-021:AC-01",
               "REQ-021:AC-02",
@@ -1126,7 +1126,7 @@
           }
         ],
         "revision": {
-          "commit": "e1e6b6f4a5fc8329785cf7873cf522bd64ee5683",
+          "commit": "cd62cf916025ac71e919d10c5aeb624d2991f013",
           "dirty": false
         },
         "commands": [
@@ -1184,10 +1184,10 @@
             "exitCode": 0,
             "timeoutSeconds": 300,
             "stdoutExcerpt": "",
-            "stderrExcerpt": "................................\n----------------------------------------------------------------------\nRan 32 tests in 18.641s\n\nOK\n",
+            "stderrExcerpt": "................................\n----------------------------------------------------------------------\nRan 32 tests in 17.084s\n\nOK\n",
             "stdoutTruncated": false,
             "stderrTruncated": false,
-            "durationMs": 18808
+            "durationMs": 17252
           },
           {
             "bindingId": "root::unit-github",
@@ -1245,14 +1245,14 @@
             ],
             "exitCode": 0,
             "timeoutSeconds": 300,
-            "stdoutExcerpt": "遮断に当たった試験: 0件、試験ファイル: 0件\n----------------------------------------------------------------------\nRan 82 tests in 0.522s\n\nOK\n",
+            "stdoutExcerpt": "遮断に当たった試験: 0件、試験ファイル: 0件\n----------------------------------------------------------------------\nRan 86 tests in 0.429s\n\nOK\n",
             "stderrExcerpt": "",
             "stdoutTruncated": false,
             "stderrTruncated": false,
-            "durationMs": 666
+            "durationMs": 565
           }
         ],
-        "durationMs": 19709,
+        "durationMs": 18066,
         "diagnostics": []
       },
       "stderr": ""
@@ -1289,10 +1289,10 @@
     },
     {
       "severity": "info",
-      "location": "tests/unit/bitz-github/test_closing.py（test_following_references）、plugins/bitz-github/spec/04_merge_check.md:129",
+      "location": "（e1e6b6f4a での箇所）tests/unit/bitz-github/test_closing.py（test_following_references）、plugins/bitz-github/spec/04_merge_check.md:129",
       "impact": "規範 §7 の、続く参照についての2つの文を試験が確かめていない。続く参照が、番号でない文のリンクである場合と、区切りの100個の上限である。今の実装は、1つ目を正しく見つける",
-      "evidence": "続く参照でリンクを読む処理を外す変異と、区切りの上限を外す変異を入れても、unit と merge-check の結合試験のすべてが通った。closes #1, [x](https://github.com/a/b/issues/9) のような入力を加えれば、1つ目を検出できる",
-      "resolved": false
+      "evidence": "続く参照でリンクを読む処理を外す変異と、区切りの上限を外す変異を入れても、unit と merge-check の結合試験のすべてが通った。closes #1, [x](https://github.com/a/b/issues/9) のような入力を加えれば、1つ目を検出できる。【cd62cf916 で解消】test_following_link_whose_text_is_not_a_number と test_limit_of_the_separators が加わった。リンクを読む処理を外す変異と、上限を外す変異を、それぞれが検出した",
+      "resolved": true
     }
   ],
   "conditions": [],
