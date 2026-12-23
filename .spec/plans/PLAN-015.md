@@ -1,7 +1,7 @@
 ---
 id: PLAN-015
 title: "Git と PR の作業のスキル github-pr と、開始・統合・片付けの前の確認を作る（提案49 S3）"
-status: active
+status: done
 relations:
   related:
     - REQ-016
