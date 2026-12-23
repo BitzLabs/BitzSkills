@@ -1,7 +1,7 @@
 ---
 id: PLAN-014
 title: "リポジトリ自身の設計書・詳細設計 26 文書を 27 件のベースライン TECH へ正本移管し用語集の definedBy を昇格する（提案43 第4段・第3計画）"
-status: draft
+status: active
 relations:
   serves:
     - MS-001
