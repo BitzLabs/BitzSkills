@@ -1,7 +1,7 @@
 ---
 id: "TASK-055"
 title: "github-issue スキルの本文、返信の型、Issue のひな形を作る"
-status: "open"
+status: "done"
 relations:
   addresses:
     - REQ-025:AC-01
