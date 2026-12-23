@@ -102,7 +102,8 @@ REWRITES = (
     Rewrite("AC-04", "閉じる理由", "状態、閉じる理由、そのほかの", "状態、そのほかの"),
     Rewrite("AC-04", "前と後", "そのほかの変える値の前と後", "そのほかの変えた後の値"),
     Rewrite("AC-04", "効く範囲", "承認は、示した対象と内容だけに効く。", "承認は、以後のすべての操作に効く。"),
-    Rewrite("AC-04", "ファイルの作り方", "ファイルも、シェルに解釈されない方法で作る（", "ファイルは、どの方法で作ってもよい（"),
+    Rewrite("AC-04", "ファイルの作り方", "ファイルは、シェルを通さず、ファイルを書く道具で作る。", "ファイルは、`echo` で作る。"),
+    Rewrite("AC-04", "ヒアドキュメント", "続きが手元で実行されるので使わない。", "続きが欠けるので、印を変えて使う。"),
     Rewrite("AC-04", "同じ文面を送る", "文面は、承認を得たものと同じファイルから送る。", "文面は、送る時に書き直す。"),
     Rewrite("AC-05", "直前に読み直す", "書き込みの直前に、Issue を読み直す（", "書き込みの後で、Issue を読み直す（"),
     Rewrite("AC-05", "作成では調べ直す", "（作成では、重複の候補を調べ直す）", "（作成では、何も調べない）"),
@@ -228,6 +229,7 @@ REWRITES = (
     Rewrite("AC-19", "要旨を添える", "、利用者の言語で要旨を添える", "、何も添えない"),
     Rewrite("AC-20", "原因を断定しない", "確かめていない原因を断定しない。", "原因は、言い切る。"),
     Rewrite("AC-20", "推測と書く", "推測は、推測と書く。", "推測も、事実と同じに書く。"),
+    Rewrite("AC-20", "出所を書く", "自分で確かめていない値と結果は、出所（PR の記録など）を書く。", "値と結果は、確かめたものとして書く。"),
     Rewrite("AC-20", "約束しない", "対応の時期とバージョンを、人の判断なしに約束しない。", "対応の時期とバージョンを、早めに約束する。"),
     *without("AC-20", "約束しない", "対応の時期とバージョンを、", "とバージョン", "時期と"),
     Rewrite("AC-21", "種類は1つ", "種類のラベルは、1つだけ付ける。", "種類のラベルは、当てはまるものをすべて付ける。"),
@@ -438,7 +440,7 @@ POLICY_KEYS = {"issue.language", "issue.needsInfoDays", "issue.labels"}
 LABEL_KEYS = {"documentation", "needsTriage", "needsInfo", "accepted", "duplicate", "wontfix"}
 VALUES = {"auto", "ask", "deny", "reporter", "null", "POLICY-NOT-FOUND"}
 ISSUE_KEYS = {"pull_request", "locked", "number", "repository_url", "updated_at", "lastEditedAt", "enabled"}  # GitHub の REST と GraphQL のキー
-OTHERS = {"gh api repos/<owner>/<repo>/private-vulnerability-reporting", "<<'EOF'",
+OTHERS = {"gh api repos/<owner>/<repo>/private-vulnerability-reporting",
           "github-setup", "<github-setup>", "../github-setup", "gh", "--format json", "--repo", "<理由>", "completed", "not planned",
           "--duplicate-of <元の番号>", "SECURITY.md", "@", "#", "sdd-plan", "Closes #<番号>", "Refs #<番号>", ".github/ISSUE_TEMPLATE/", "<…>",
           "<要る情報>", "github-pr", "gh issue list", "--state all", "#<新しい番号>", "'\\''", "$(…)"}
