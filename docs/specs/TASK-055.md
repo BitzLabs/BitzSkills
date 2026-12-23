@@ -13,7 +13,7 @@
 | 種別 | TASK |
 | 状態 | `open` |
 | 元パス | `.spec/tasks/TASK-055.md` |
-| 宣言関係 | addresses: [REQ-025:AC-01](REQ-025.md), addresses: [REQ-025:AC-02](REQ-025.md), addresses: [REQ-025:AC-03](REQ-025.md), addresses: [REQ-025:AC-04](REQ-025.md), addresses: [REQ-025:AC-05](REQ-025.md), addresses: [REQ-025:AC-06](REQ-025.md), addresses: [REQ-025:AC-07](REQ-025.md), addresses: [REQ-025:AC-08](REQ-025.md), addresses: [REQ-025:AC-09](REQ-025.md), addresses: [REQ-025:AC-10](REQ-025.md), addresses: [REQ-025:AC-11](REQ-025.md), addresses: [REQ-025:AC-12](REQ-025.md), addresses: [REQ-025:AC-13](REQ-025.md), addresses: [REQ-025:AC-14](REQ-025.md), addresses: [REQ-025:AC-15](REQ-025.md), addresses: [REQ-025:AC-16](REQ-025.md), addresses: [REQ-025:AC-17](REQ-025.md), addresses: [REQ-025:AC-18](REQ-025.md), addresses: [REQ-026:AC-01](REQ-026.md), addresses: [REQ-026:AC-02](REQ-026.md), addresses: [REQ-026:AC-03](REQ-026.md), addresses: [REQ-026:AC-04](REQ-026.md), addresses: [REQ-026:AC-05](REQ-026.md), addresses: [REQ-026:AC-06](REQ-026.md), addresses: [REQ-026:AC-07](REQ-026.md), addresses: [REQ-026:AC-08](REQ-026.md), addresses: [REQ-026:AC-09](REQ-026.md), addresses: [REQ-026:AC-10](REQ-026.md), addresses: [REQ-026:AC-11](REQ-026.md), addresses: [REQ-026:AC-12](REQ-026.md), x-plan: [PLAN-017](PLAN-017.md) |
+| 宣言関係 | addresses: [REQ-025:AC-01](REQ-025.md), addresses: [REQ-025:AC-02](REQ-025.md), addresses: [REQ-025:AC-03](REQ-025.md), addresses: [REQ-025:AC-04](REQ-025.md), addresses: [REQ-025:AC-05](REQ-025.md), addresses: [REQ-025:AC-06](REQ-025.md), addresses: [REQ-025:AC-07](REQ-025.md), addresses: [REQ-025:AC-08](REQ-025.md), addresses: [REQ-025:AC-09](REQ-025.md), addresses: [REQ-025:AC-10](REQ-025.md), addresses: [REQ-025:AC-11](REQ-025.md), addresses: [REQ-025:AC-12](REQ-025.md), addresses: [REQ-025:AC-13](REQ-025.md), addresses: [REQ-025:AC-14](REQ-025.md), addresses: [REQ-025:AC-15](REQ-025.md), addresses: [REQ-025:AC-16](REQ-025.md), addresses: [REQ-025:AC-17](REQ-025.md), addresses: [REQ-025:AC-18](REQ-025.md), addresses: [REQ-025:AC-19](REQ-025.md), addresses: [REQ-025:AC-20](REQ-025.md), addresses: [REQ-025:AC-21](REQ-025.md), addresses: [REQ-025:AC-22](REQ-025.md), addresses: [REQ-025:AC-23](REQ-025.md), addresses: [REQ-025:AC-24](REQ-025.md), addresses: [REQ-025:AC-25](REQ-025.md), addresses: [REQ-025:AC-26](REQ-025.md), addresses: [REQ-025:AC-27](REQ-025.md), addresses: [REQ-025:AC-28](REQ-025.md), addresses: [REQ-025:AC-29](REQ-025.md), addresses: [REQ-026:AC-01](REQ-026.md), addresses: [REQ-026:AC-02](REQ-026.md), addresses: [REQ-026:AC-03](REQ-026.md), addresses: [REQ-026:AC-04](REQ-026.md), addresses: [REQ-026:AC-05](REQ-026.md), addresses: [REQ-026:AC-06](REQ-026.md), addresses: [REQ-026:AC-07](REQ-026.md), addresses: [REQ-026:AC-08](REQ-026.md), addresses: [REQ-026:AC-09](REQ-026.md), addresses: [REQ-026:AC-10](REQ-026.md), addresses: [REQ-026:AC-11](REQ-026.md), addresses: [REQ-026:AC-12](REQ-026.md), x-plan: [PLAN-017](PLAN-017.md) |
 | 逆引き関係 | requires ← [TASK-056](TASK-056.md) (`TASK-055`) |
 
 
@@ -26,7 +26,7 @@
 - 本文と型の文は司令塔が書き、試験は `implementer` が作る。
 - 道具のコードは変えない。方針は `policy` コマンドで読み、Issue は `gh` の読み取りで調べる。
 - 承認、信頼できない入力、公開の前の確認、方針か道具がない場合の扱いは、`github-pr` と食い違わないように書く。
-- `github-pr` は、閉じる書き方をコミットの文にも使えると読める。提案49 §6.5 と REQ-025 AC-14 に合わせて直し、直した句の検分をやり直す。`github-pr` の説明に、Issue の返信と分類は `github-issue` が受け持つことも書く。
+- `github-pr` は、閉じる書き方をコミットの文にも使えると読める。提案49 §6.5 と REQ-025 AC-14 に合わせて直し（`closeIssue` が `deny` なら使わないことも書く）、直した句の検分をやり直す。`github-pr` の説明に、Issue の返信と分類は `github-issue` が受け持つことも書く。
 
 構造メモ:
 
@@ -39,8 +39,10 @@
 - 句ごとに、記述を消すか逆の意味に変えた写しで試験が失敗することを確かめている
 - 本文のコマンド、引数、方針のキーが、道具と規範に合うことを試験で確かめている
 - フォームの構文を、GitHub の文書から書いた規則で確かめ、壊した写しで失敗することを確かめている
-- AC-01〜AC-18（REQ-025）と AC-01〜AC-12（REQ-026）を `tests` に登録し、`record verify` が通過している
+- AC-01〜AC-29（REQ-025）と AC-01〜AC-12（REQ-026）を `tests` に登録し、`record verify` が通過している
 - 評価の道具が集めるスキルが、今と同じ7つである
+- REQ-023 の試験（`test_pr_skill.py`）が通り、直した `github-pr` の `SKILL.md` の blob の ID を証拠に書いている
+- 作業者と別の担当が、本文と型だけを読み、手元の合成した Issue の文から返信の案を作る確認をしている（PLAN-017 の P2 の条件）。合成した文と結果を証拠に残している
 - 3つのスキルの説明が、互いの場面を取り合わないことを検分で確かめている
 - 品質の計画、証拠のファイル、検分した文書の blob の ID、作業者と別の担当による独立品質レビューが記録してある
 
@@ -57,6 +59,7 @@
 | `TERM-PROD-003` | `bitz`コマンド | `bitz` | Coreを起動するコマンド。どの導入経路でも名前は`bitz`とする |
 | `TERM-PROD-004` | 公開操作 | `context`, `check`, `verify`, `doctor` | Coreが提供する4つの操作 |
 | `TERM-PROD-006` | スキル | `bitz-sdd` | Agent Pluginsの`skills/`に置く自然言語の手順で、アダプターの一形態。通常の利用では`bitz-core`とSDD用のスキル（`bitz-sdd`）を導入する |
+| `TERM-RES-001` | 結果 | `schemas/result.schema.json` | すべての操作が共有する結果の形 |
 | `TERM-SPEC-003` | 要求（REQ） | `REQ`, `kind: requirement` | 利用者が期待する振る舞い、または制約を記述する中心的な契約 |
 | `TERM-SPEC-006` | タスク（TASK） | `TASK`, `kind: task` | 進行中の作業を一時的に分割したもの。要求やIssueの代わりではない |
 | `TERM-SPEC-010` | 本文 | `bodyText` | フロントマターの終わりから文書の末尾まで |

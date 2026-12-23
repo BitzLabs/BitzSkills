@@ -13,7 +13,7 @@
 | 種別 | TASK |
 | 状態 | `open` |
 | 元パス | `.spec/tasks/TASK-056.md` |
-| 宣言関係 | addresses: [REQ-025:AC-16](REQ-025.md), addresses: [REQ-026:AC-01](REQ-026.md), addresses: [REQ-026:AC-06](REQ-026.md), requires: [TASK-055](TASK-055.md), x-plan: [PLAN-017](PLAN-017.md) |
+| 宣言関係 | addresses: [REQ-025:AC-22](REQ-025.md), addresses: [REQ-026:AC-01](REQ-026.md), addresses: [REQ-026:AC-06](REQ-026.md), requires: [TASK-055](TASK-055.md), x-plan: [PLAN-017](PLAN-017.md) |
 | 逆引き関係 | - |
 
 
@@ -21,19 +21,21 @@
 
 ## Objective
 
-1. ひな形を `.github/ISSUE_TEMPLATE/` に写し、GitHub の画面で表示を確かめる。
-2. 方針の `issue.*` のキーを `.github/bitz-github.toml` に書く。
-   値は利用者が決める: 返信の言語、返信を待つ日数、ラベルの名前。
-3. 足りないラベル（`needs-triage`、`needs-info`、`accepted` の見込み）を GitHub に作る。設定の変更なので、名前、色、説明を示して利用者の承認を得てから行う。
-   方針の統合より先に作る。逆にすると、`check` が不一致になる。
-4. 実際に対応が要る1件を Issue にし、受付から完了までを `github-issue` の手順で行う。Issue の作成、返信、ラベル、クローズは、どれも文面を示して利用者の承認を得る。
-5. `AGENTS.md` に、このリポジトリで `github-issue` を使う範囲を書く。
+次の順で行う。フォームも方針も、既定のブランチに入った後に効くので、PR は2つに分かれる。
+
+1. 方針の `issue.*` の値（返信の言語、返信を待つ日数、ラベルの名前）と、空の Issue の可否や非公開の窓口への案内（`config.yml`）を置くかを、利用者が決める。
+2. 足りないラベル（`needs-triage`、`needs-info`、`accepted` の見込み）を作る。`github-issue` の手順の外の、設定の変更である。名前、色、説明を示して利用者の承認を得てから、司令塔が行う。
+   方針より先に作る。逆にすると、`check` が不一致になる。
+3. ひな形を `.github/ISSUE_TEMPLATE/` に写し、方針のキーを `.github/bitz-github.toml` に書いて、PR を統合する。
+4. `github_setup.py check` の一致と、GitHub の画面でのフォームの表示を確かめる。
+5. 実際に対応が要る1件を Issue にし、受付から完了までを `github-issue` の手順で行う。書き込みは、どれも文面を示して利用者の承認を得る。
+6. 試行の記録と、`AGENTS.md` の使う範囲を、2つ目の PR で加える。
 
 ## Completion Criteria
 
 - `github_setup.py check` が、方針と GitHub の設定の一致を示している
 - 試行の記録に、行った書き込み、承認、止まった場面、起きなかった止まる場面、手順と違った点、直すべき点を書いている
-- 本文か型を直した場合は、試験が通り、直した句の検分をやり直している
+- 本文か型を直した場合は、REQ-025 と REQ-026 のすべての試験が通り、直した句の検分をやり直している
 - `record verify` が通過し、品質の計画、証拠のファイル、独立品質レビューが記録してある
 
 <details>
@@ -47,6 +49,7 @@
 | `TERM-PROD-002` | Core | `bitz-core`, `bitz` | EARS-AIの構文解析と意味中間表現、仕様文書モデル、閉包とコンテキストのハッシュ値、静的検査、テストコマンドの実行、共通の結果・診断・終了コード・レポートを所有する実装 |
 | `TERM-PROD-003` | `bitz`コマンド | `bitz` | Coreを起動するコマンド。どの導入経路でも名前は`bitz`とする |
 | `TERM-PROD-004` | 公開操作 | `context`, `check`, `verify`, `doctor` | Coreが提供する4つの操作 |
+| `TERM-SPEC-003` | 要求（REQ） | `REQ`, `kind: requirement` | 利用者が期待する振る舞い、または制約を記述する中心的な契約 |
 | `TERM-SPEC-006` | タスク（TASK） | `TASK`, `kind: task` | 進行中の作業を一時的に分割したもの。要求やIssueの代わりではない |
 | `TERM-SPEC-010` | 本文 | `bodyText` | フロントマターの終わりから文書の末尾まで |
 
