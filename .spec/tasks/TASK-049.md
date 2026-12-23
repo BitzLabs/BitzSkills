@@ -38,13 +38,13 @@ x-risk: Q2
 
 ## 構造メモ（ADR-108 / 基準正本: `quality-plan` スキル `references/structure-and-tests.md`）
 
-- **責務**: `tests/tools/test_self_tech_baseline_spec.py` は 27 文書の本文突合・相対リンク双方解決・`bitz-doc.yaml` 5 章・用語集 193 語 `definedBy` と英語初出括弧 8 件非発火・隔離コピー `doc build` / `--check` 安全共存を検証する。製品コード（`plugins/*/src/`）は変更しない。
+- **責務**: `tests/tools/test_self_tech_baseline_spec.py` は 27 文書の本文突合・相対リンク双方解決・`bitz-doc.yaml` 5 章・用語集 193 語 `definedBy` と英語初出括弧 9 件非発火・隔離コピー `doc build` / `--check` 安全共存を検証する。製品コード（`plugins/*/src/`）は変更しない。
 - **境界**: 新規 Python コードは試験ファイルのみで製品側の純粋核・外殻境界の変更はない。試験内で Markdown 突合・リンク解決・章立てと `definedBy` 照合を純粋ヘルパーへ分離し、子プロセス起動と隔離コピー作成を外殻の試験メソッド側へ置く。
 - **試験の層**: 実ファイル読込みと `bitz` / `bitz-sdd` プロセス起動を伴うため `integration` / `e2e`（`tests/tools/`、`tools-arch`）に置き、`tests/unit/` には置かない。製品純粋核の変更 0 件のため `arch`・分岐カバレッジは対象 0 件を確認する。
 
 ## Completion Criteria
 
 - 27 ベースライン `TECH`（`approved`、規範文 0 件）が旧 26 原文書と本文一致し、旧 26 原文書が無変更で、`bitz check --full`・`bitz-sdd lint` がエラー 0・`LINK-BROKEN` 0・`DOC-CONFIG-UNCLASSIFIED` 0・用語集構造エラー 0 で通過する
-- 193 語の `definedBy` 昇格と定義元英語初出括弧 8 件の `GLOSSARY-FORBID-TERM` 非発火、および残存警告の棚卸しを確認している
+- 193 語の `definedBy` 昇格と定義元英語初出括弧 9 件の `GLOSSARY-FORBID-TERM` 非発火、および残存警告 14 件の棚卸しを確認している
 - `tests/tools/test_self_tech_baseline_spec.py` が `REQ-019` へ登録され、`record verify TASK-049`・`tests/tools/test_*.py` 全件・`fixtures/core/validate_conformance.py` が通過している
 - `.spec/extensions/bitz-quality/TASK-049/` に品質計画と独立品質レビューが記録されている

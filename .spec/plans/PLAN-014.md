@@ -30,7 +30,7 @@ phases:
       - verify: {scope: phase}
       - quality: {scope: phase}
       - manual: 利用者が移管した 27 文書（TECH-002〜TECH-028）の原文突合・リンク 0 切れ・意味不変を確認して approved への遷移を承認し、TASK-049 完了後の独立コミットで bitz-sdd doc build を実行して 5 章ページ・27 個別ページ・双方向リンク付き docs/glossary.md の生成と --check 通過、および共存対象手書き資産 6 項目（旧 docs/02.設計書/・docs/03.詳細設計/ 含む）の非破壊を確かめた
-      - manual: PR の CI ログで自己適用 3 検査（check / lint / doc build --check）と適合 fixture 監査が成功し、27 文書移管後の GLOSSARY-FORBID-TERM 警告（既知許容分のみ、英語初出括弧 8 件の自動除外含む）の棚卸し結果を確認したことを確かめた
+      - manual: PR の CI ログで自己適用 3 検査（check / lint / doc build --check）と適合 fixture 監査が成功し、27 文書移管後の GLOSSARY-FORBID-TERM 警告（既知許容 14 件のみ、英語初出括弧 9 件の自動除外含む）の棚卸し結果を確認したことを確かめた
 ---
 
 # PLAN-014 リポジトリ自身の設計書・詳細設計 26 文書を 27 件のベースライン TECH へ正本移管し用語集の definedBy を昇格する（提案43 第4段・第3計画）
@@ -44,16 +44,16 @@ phases:
 
 - `docs/02.設計書/10_決定記録/`（ADR 群）の `.spec/decisions/` 移管および `ADR-108` の `definedBy` 昇格（`MS-001` 構成 4）
 - 契約 JSON Schema 4 ファイルの `schemas/core/` 移設・Core 適合監査（`fixtures/core/validate_conformance.py` 等）の `.spec/` 切替・旧 `docs/02.設計書/` と旧 `docs/03.詳細設計/` および旧 `docs/用語集.md` の物理削除・Gate A 再認定（`MS-001` 構成 5）
-- 移管した 27 文書への EARS-AI 規範文付与、ならびに旧本文に残る表記ゆれ約 15 件および `REQ-001`・`REQ-003` の文言修正（`MS-002`）
+- 移管した 27 文書への EARS-AI 規範文付与、ならびに旧本文に残る表記ゆれ 14 件（6 語）および `REQ-001`・`REQ-003` の文言修正（`MS-002`）
 - `bitz-core`・`bitz-sdd` 本体の機能追加・仕様変更
 
 ## 決めたこと（2026-12-23、利用者）
 
 | # | 論点 | 決定 | 理由 |
 |---|---|---|---|
-| 1 | `04_適合fixture仕様.md`（1,831 行・527 KiB）の移管単位 | 案 1B: 契約本文（§1〜§5・§8）を `TECH-010`、最小 matrix（§6・§7）を `TECH-011` の 2 文書へ分割し、元の節番号・アンカーを保ちつつ相互参照を設ける | 単一文書の肥大化（527 KiB）を抑え、契約本文と最小 matrix の保守性・可読性を高めるため（提案43 §2.2 の推奨に沿う） |
-| 2 | `.spec/glossary/*.yaml` の `definedBy` 昇格のタイミング | 案 2A: 本計画（構成 3）の中で 26 原文書（移管後 `TECH-002`〜`TECH-025`）に対応する 193 語の `definedBy` を同時昇格する（未移管の ADR・README 等 13 語および外部参照は `notes` に残す） | `docs/glossary.md` に定義元双方向リンクを即時反映でき、定義元文書自身の英語初出括弧 8 件も `bitz-sdd lint` で自動除外されるため |
-| 3 | 27 文書に残る `GLOSSARY-FORBID-TERM`（英語初出括弧 8 件を除く約 15 件）の扱い | 案 3A: 原文・意味不変のベースライン移管を優先し、移管時点では本文語句を変えず既知の許容警告（`warning`、終了コード 0）として棚卸しし、修正は `MS-002` へ送る | 旧 26 原文書との差分 0（機械突合による欠落・改変防止）を担保し、文言統一を `REQ-001`・`REQ-003` とまとめて計画的に行うため |
+| 1 | `04_適合fixture仕様.md`（1,831 行・515 KiB）の移管単位 | 案 1B: 契約本文（§1〜§5・§8）を `TECH-010`、最小 matrix（§6・§7）を `TECH-011` の 2 文書へ分割し、元の節番号・アンカーを保ちつつ相互参照を設ける | 単一文書の肥大化（515 KiB）を抑え、契約本文と最小 matrix の保守性・可読性を高めるため（提案43 §2.2 の推奨に沿う） |
+| 2 | `.spec/glossary/*.yaml` の `definedBy` 昇格のタイミング | 案 2A: 本計画（構成 3）の中で 26 原文書（移管後 `TECH-002`〜`TECH-025`）に対応する 193 語の `definedBy` を同時昇格する（未移管の ADR・README 等 13 語および外部参照は `notes` に残す） | `docs/glossary.md` に定義元双方向リンクを即時反映でき、定義元文書自身の英語初出括弧 9 件も `bitz-sdd lint` で自動除外されるため |
+| 3 | 27 文書に残る `GLOSSARY-FORBID-TERM`（英語初出括弧 9 件を除く 14 件・6 語）の扱い | 案 3A: 原文・意味不変のベースライン移管を優先し、移管時点では本文語句を変えず既知の許容警告（`warning`、終了コード 0）として棚卸しし、修正は `MS-002` へ送る | 旧 26 原文書との差分 0（機械突合による欠落・改変防止）を担保し、文言統一を `REQ-001`・`REQ-003` とまとめて計画的に行うため |
 | 4 | `.spec/extensions/bitz-doc.yaml` への章立て配置 | 案 4A: 旧ディレクトリ構成を反映した 5 章（`core-architecture`・`core-common-contract`・`core-ears-ai`・`core-spec-model`・`core-operations`）を新設して `TECH-002`〜`TECH-028` を収録する（`REQ-019` は `sdd-extension` 章） | 既存の自己適用要件章（`core` 等）と混在させず、旧設計書・詳細設計の読む順序をそのまま `docs/book/` に再現するため |
 
 ## 進め方
