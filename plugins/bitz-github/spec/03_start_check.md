@@ -26,22 +26,27 @@ python3 <スキル>/scripts/github_setup.py start-check <ブランチの名前> 
 
 - GitHub への要求は GET だけとし、規則は 01_policy §3.2 と 02_check §2（一覧の読み方）による。
 - `git` は、次の引数で起動する。どれも参照、索引、作業ツリーを変えない。`git fetch` は行わない。索引の更新を避けるため、`--no-optional-locks` を付け、`core.fsmonitor` を無効にする。
+  利用者の設定に左右されず、サブモジュールの中でも同じ結果になるように、`status.showUntrackedFiles` を `all`、`status.renames` を `false` とする。名前の変更を調べると、部分クローンでは内容の取得が起きるためである。
 
 | 名前 | 読み取り |
 |---|---|
 | 既定のブランチの先頭 | `repos/<owner>/<repo>/git/ref/heads/<既定のブランチ>` |
 | GitHub のブランチ | `repos/<owner>/<repo>/branches`（一覧）の `name` |
 | 名前の正しさ | `git check-ref-format refs/heads/<名前>` |
-| 手元のブランチ | `git for-each-ref` で `refs/heads/` の名前 |
+| 手元のブランチ | `git for-each-ref` で `refs/heads/` の名前と、`git worktree list` に現れるブランチの名前（まだコミットのないブランチを含む） |
 | リモート | 01_policy §3.1 と同じ |
 | 手元の起点 | `refs/remotes/<リモート>/<既定のブランチ>` が指すコミット |
 | 作業ツリーの変更 | `git status --porcelain=v2 -z --untracked-files=all --ignore-submodules=none` |
-| 途中の操作 | `git rev-parse --git-path` で求めた場所の有無。マージは `MERGE_HEAD`、チェリーピックは `CHERRY_PICK_HEAD`、打ち消しは `REVERT_HEAD`、リベースは `rebase-merge` か `rebase-apply` |
+| 途中の操作 | `git rev-parse --git-path` で求めた場所の有無。マージは `MERGE_HEAD`、チェリーピックは `CHERRY_PICK_HEAD`、打ち消しは `REVERT_HEAD`、リベースは `rebase-merge` か `rebase-apply`。`sequencer` があれば、`sequencer/todo` の注釈でない最初の命令が `pick`（`p`）ならチェリーピック、`revert` なら打ち消しの途中とする |
+| 変更を見ない指定 | `git ls-files -v -z`。`assume-unchanged` のファイル（印が小文字）と、作業ツリーに実際にある `skip-worktree` のファイル（印が `S` か `s`）の件数 |
 | メインの作業ツリー | `git worktree list --porcelain -z` の最初の項目 |
 | 除外 | メインの作業ツリーのルートで `git check-ignore -q -- <置き場所>/`。0は除外、1は除外でない、ほかは読めない |
 
 Git の失敗は「確かめられない」とし、標準エラー出力の文を写さない。
 
+- `sequencer` の種類が分からなければ、途中の操作があるものとし、`inProgress` に `sequencer` と示す。複数のコミットのチェリーピックでは、途中のコミットを終えると `CHERRY_PICK_HEAD` が消え、`sequencer` だけが残る。
+- `git worktree list -z` を使うので、Git 2.36 以上を前提とする。古い版では、名前の衝突と置き場所を「確かめられない」とする。
+- 更新日時だけが変わったファイルがあると、ふつうの `git status` と同じように、利用者が設定した clean フィルターが起動することがある。
 - サブモジュールなど、一覧の最初の項目が作業ツリーでなく Git のディレクトリを指す場合は、そこから `git rev-parse --show-toplevel` でルートを求め直す。
 - 参照の保存の形が `reftable` のリポジトリでは、チェリーピックと打ち消しの途中を、上の方法では見つけられないことがある。その場合も、作業ツリーの変更は数える。
 - `GIT_DIR` などの環境変数があれば、`git` の通常の動作に従う。
@@ -67,7 +72,9 @@ Git の失敗は「確かめられない」とし、標準エラー出力の文�
 ## 4. 起点の確認
 
 - 対象のリポジトリを指すリモートは、URL が 01_policy §3.1 の形で、`owner/repo` が対象のリポジトリの名前（大文字と小文字を区別しない）と等しいものとする。フォークで作業する場合は、`--repo` で統合先を指定すれば、統合先を指すリモートが使われる。
-- 対象のリポジトリを指すリモートがなく、取得用の URL を得られないリモートがある場合は「確かめられない」とする。
+- 接続先を URL から決められない SSH のリモート（01_policy §3.1）で、形が `<ホスト>:<パス>` か `ssh://` で、パスが対象のリポジトリの `owner/repo`（末尾の `.git` を除き、大文字と小文字を区別しない）と等しいものを、**別名のリモート**とする。
+  別名のリモートの手元の起点が既定のブランチの先頭と等しければ、起点を確かめられたものとする。コミットの ID が等しければ、接続先によらず中身が同じためである。
+- 確かめられたリモートがなく、別名のリモートか、取得用の URL を得られないリモートがある場合は、`BASE-MISSING` と `BASE-OUTDATED` の代わりに「確かめられない」とし、取得が要るかもしれないことを示す。ただし、対象のリポジトリを指すリモートに手元の起点があり、先頭と違う場合は `BASE-OUTDATED` とする。
 - リポジトリの名前が変わり、リモートの URL が古い名前のままなら、`BASE-MISSING` になる。
 - そのようなリモートが複数あれば、手元の起点が既定のブランチの先頭と等しいものが1つでもあればよい。
 - `BASE-MISSING`: そのようなリモートがないか、どれにも手元の起点がない。
@@ -102,13 +109,13 @@ Git の失敗は「確かめられない」とし、標準エラー出力の文�
 | `base` | `branch`（既定のブランチ）、`commit`（その先頭）、`local`（リモートごとの `remote` と `commit` の配列。名前の順） |
 | `startIn` | `current`、`worktree`、`null` |
 | `worktree` | `use`、`directory`（方針の値か、省いたときの値） |
-| `changes` | `staged`、`unstaged`、`untracked`、`unmerged` の件数と、`inProgress`（`merge`、`rebase`、`cherry-pick`、`revert` の配列）。読めなければ `null` |
+| `changes` | `staged`、`unstaged`、`untracked`、`unmerged` の件数と、`inProgress`（`merge`、`rebase`、`cherry-pick`、`revert`、`sequencer` の配列）。読めなければ `null` |
 | `blocked`、`unresolved` | 理由の配列。各要素は `code` と `message`。`code`、`message` の順に並べる |
-| `notices` | 確かめていないことの文の配列。ほかの作業が同時に進んでいるかと、文書の番号の重なりは、いつも示す |
+| `notices` | 確かめていないことの文の配列。ほかの作業が同時に進んでいるかと、文書の番号の重なりは、いつも示す。変更を見ない指定のあるファイルがあれば、その件数と、変更があっても数えていないことを示す。指定を読めなければ、そのことを示す |
 | `errors` | 01_policy §5.1 と同じ |
 
 - `unresolved` の `code` は、確かめられなかった確認により、`NAME-UNRESOLVED`、`BASE-UNRESOLVED`、`CHANGES-UNRESOLVED`、`WORKTREE-UNRESOLVED` のどれかとする。
-- `base.local` には、手元の起点がないリモートも `commit` を `null` として載せる。1つの理由に示すブランチの名前は5件までとし、残りは件数だけを示す。
+- `base.local` には、別名のリモートも載せる。手元の起点がないリモートも `commit` を `null` として載せる。1つの理由に示すブランチの名前は5件までとし、残りは件数だけを示す。
 - 変更されたファイルの名前は示さない。件数だけを示す。
 - 表示の安全は 01_policy §5.3 による。リモートの名前は、01_policy §3.1 の規則（URL の形の名前を示さない）による。
 
