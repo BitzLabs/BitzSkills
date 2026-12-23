@@ -8,13 +8,7 @@
 
 ## 未テスト MUST 規範文
 
-| 規範文 ID | 文書 | 実行主体 | 振る舞い・制約 |
-|---|---|---|---|
-| `REQ-019:AC-01` | [REQ-019](specs/REQ-019.md) | `Repository` | 制約: .spec/technical/ 直下に 27 ベースライン TECH（TECH-002.md〜TECH-028.md、status: "approved"、規範文 0 件）を配置し、移管対象 26 原文書のすべての節と本文を欠落なく収録（04_適合fixture仕様.md は TECH-010［§1〜§5・§8］と TECH-011［§6〜§7］へ分割して相互参照を保持し、旧本文の表記ゆれ語句は書き換えない）したうえで、bitz check --full --format json が error 診断 0 件かつ EARS-AI 構文誤爆 0 件で通過し、旧 26 原文書の内容を変更も削除もしない |
-| `REQ-019:AC-02` | [REQ-019](specs/REQ-019.md) | `Repository` | 制約: 27 ベースライン TECH 本文中の相対 Markdown リンクを、移管済み文書間は同一階層の TECH-XXX.md（アンカー保持）、旧ディレクトリ README.md 参照は対応章の先頭 TECH（TECH-007.md または TECH-022.md）、旧 用語集.md 参照は ../../docs/glossary.md、未移管の ADR・JSON Schema・表記規則・提案資料・fixture は深さ 2 の ../../... 相対パスへすべて書き換え、bitz-sdd lint --format json で LINK-BROKEN 診断 0 件かつ .spec/technical/ と生成先 docs/specs/ の双方で相対リンク切れ 0 件（ファイルおよびディレクトリ docs/03.詳細設計/schemas/ を含む）とする |
-| `REQ-019:AC-03` | [REQ-019](specs/REQ-019.md) | `Repository` | 制約: .spec/extensions/bitz-doc.yaml の sdd-extension 章に REQ-019 を収録し、旧構成に対応する 5 章（core-architecture、core-common-contract、core-ears-ai、core-spec-model、core-operations）を追加して 27 ベースライン TECH（TECH-002〜TECH-028）をすべて漏れ・重複なく収録したうえで、bitz-sdd lint --format json が EXT-CORE-*・DOC-CONFIG-*（error および DOC-CONFIG-UNCLASSIFIED）0 件で通過する |
-| `REQ-019:AC-04` | [REQ-019](specs/REQ-019.md) | `Repository` | 制約: .spec/glossary/*.yaml（全 10 ファイル・206 語）のうち definedBy 昇格対象 193 語へ対応する TECH-002〜TECH-025 の ID を definedBy 配列として設定（未移管定義元のみを持つ 13 語は definedBy 未設定、各定義元の節番号と未移管定義元は notes に保持）したうえで、bitz-sdd lint --format json が終了コード 0（GLOSSARY-SCHEMA、GLOSSARY-ID-DUPLICATE、GLOSSARY-DEFINED-BY-MISSING、GLOSSARY-DEFINED-BY-SUPERSEDED、GLOSSARY-RELATED-MISSING、GLOSSARY-FILE-UNKNOWN 診断 0 件）で通過し、定義元文書自身の英語初出括弧 9 件に対する GLOSSARY-FORBID-TERM 誤検出が発生しない |
-| `REQ-019:AC-05` | [REQ-019](specs/REQ-019.md) | `Repository` | 応答: いずれも終了コード 0 で通過し、5 章ページ（docs/book/core-architecture.md、docs/book/core-common-contract.md、docs/book/core-ears-ai.md、docs/book/core-spec-model.md、docs/book/core-operations.md）・27 個別ページ（docs/specs/TECH-002.md〜TECH-028.md）・定義元双方向リンク付き docs/glossary.md を生成して docs/.bitz-doc-manifest.json に登録し、共存対象の手書き資産 6 項目を管理マニフェストに含めず内容を変更も削除もしない |
+未テストの MUST 規範文はありません。
 
 ## 未解決の問い・検討
 
