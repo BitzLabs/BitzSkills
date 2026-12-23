@@ -46,16 +46,16 @@ class FormTests(unittest.TestCase):
     def test_the_three_forms(self):
         """AC-01: 不具合、要望、質問の3つだけがあり、構文と内容に誤りがなく、`name` が重ならない。"""
         self.assertEqual(sorted(path.name for path in FORMS.iterdir()), sorted(rules.FORMS))
-
-    def test_forms_of_this_repository(self):
-        """このリポジトリの Issue のひな形は、スキルのひな形の写しである。片方だけを直したら失敗する。"""
-        used = FORMS.parents[5] / ".github/ISSUE_TEMPLATE"
-        self.assertEqual({path.name: path.read_text(encoding="utf-8") for path in used.iterdir()}, TEXTS)
         for name, text in TEXTS.items():
             with self.subTest(name=name):
                 self.assertEqual(problems(name, text), [])
         names = [rules.load(text)["name"] for text in TEXTS.values()]
         self.assertEqual(names, ["不具合の報告", "要望の提案", "質問と相談"])
+
+    def test_forms_of_this_repository(self):
+        """このリポジトリの Issue のひな形は、スキルのひな形の写しである。片方だけを直したら失敗する。"""
+        used = FORMS.parents[5] / ".github/ISSUE_TEMPLATE"
+        self.assertEqual({path.name: path.read_text(encoding="utf-8") for path in used.iterdir()}, TEXTS)
 
     def test_broken_syntax(self):
         """AC-01: GitHub の構文に合わない写し。"""
