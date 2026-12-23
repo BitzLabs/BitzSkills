@@ -1,4 +1,4 @@
-name: 要望
+name: 要望の提案
 description: 困っていることと、望む結果を知らせる
 body:
   - type: markdown
