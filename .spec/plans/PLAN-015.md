@@ -1,0 +1,68 @@
+---
+id: PLAN-015
+title: "Git と PR の作業のスキル github-pr と、開始・統合・片付けの前の確認を作る（提案49 S3）"
+status: draft
+relations:
+  related:
+    - REQ-016
+    - REQ-020
+    - REQ-021
+    - REQ-022
+    - PLAN-012
+phases:
+  - id: P1
+    title: "決定と要求"
+    exit:
+      - spec: {id: REQ-020, status: approved}
+      - spec: {id: REQ-021, status: approved}
+      - spec: {id: REQ-022, status: approved}
+      - check: clean
+      - lint: clean
+      - manual: 利用者が ADR-111 を承認して accepted とした
+      - manual: 独立の検分で ADR-111・REQ-020〜022・PLAN-015・TASK-050〜053 に重大な指摘が残っていないことを確かめた
+  - id: P2
+    title: "3つの確認"
+    exit:
+      - tasks: done
+      - check: clean
+      - lint: clean
+      - verify: {scope: phase}
+      - quality: {scope: phase}
+      - manual: このリポジトリの統合済みの PR と開いている PR で merge-check と cleanup-check を実行し、結果が GitHub と Git の実際の状態と合うことを確かめた
+  - id: P3
+    title: "スキルと実地の試行"
+    exit:
+      - tasks: done
+      - check: clean
+      - lint: clean
+      - quality: {scope: phase}
+      - manual: このリポジトリの実際の1つの作業を、開始から片付けまで github-pr の手順で行い、承認していない書き込みがなく、止まるべき場面で止まったことを確かめた
+---
+
+# PLAN-015 Git と PR の作業のスキル github-pr と、開始・統合・片付けの前の確認を作る（提案49 S3）
+
+## 目的
+
+[提案49](../../docs/04.提案資料/49_GitとGitHubの開発の流れを支援するスキルの設計案.md) の S3 を実装する。
+ブランチの作成から、コミット、PR、CI の確認、統合、片付けまでの手順を `github-pr` スキルに書き、間違えると取り返しにくい3つの時点を、読み取りだけのコマンドで確かめる（REQ-020〜022）。
+
+## 非目標
+
+- 道具によるブランチの作成、統合、削除
+- リリースとタグ、Issue の分類と返信（`github-issue`）、GitHub の設定の適用（S5）
+- 競合の解決の自動化、GitHub のマージキューの利用
+- GitHub 以外のサービス
+- `.agents/skills/` への複製、スキルの発火と行動の評価
+
+## 進め方
+
+- **番号の選び方**: 起票のとき（`f07146cd3`）、別のブランチが REQ-019、PLAN-014、TASK-049 を使っていたので避けた。
+- **P1**: ADR-111 と REQ-020〜022 を独立に検分し、利用者が承認する。
+- **P2**: TASK-050（方針のキーと `start-check`）、TASK-051（`merge-check`）、TASK-052（`cleanup-check`）を、この順に行う。同じファイルを変えるので、並行させない。
+  規範は司令塔が書き、`implementer` が実装する。
+- **P3（TASK-053）**: スキルの本文を司令塔が書き、このリポジトリの実際の作業で試す。このリポジトリの AGENTS.md は、スキルに優先する。
+- 規範から試験の期待値を決める。実装の出力を写して期待値にしない。
+- 品質の証拠は、はじめから `.spec/extensions/bitz-quality/<TASK-ID>/` のファイルとして残す（PLAN-012 の P2 で、後から直すことになった）。
+- 構造の検査は、PLAN-012 と同じ専用の設定（`tests/tools/arch-config-github.json`）と CI のジョブを使う。
+- `.spec/` を変えたら、独立したコミットで `bitz-sdd doc build` を実行する。`main` を取り込んで生成物が競合したら、生成し直して解決する。
+- `record verify` と `plan pass` の記録を含む PR は、マージコミットで統合する。
