@@ -337,7 +337,7 @@
   "notRun": [
     {
       "check": "bitz-sdd record verify TASK-050",
-      "reason": "実装と試験がまだない。試験を REQ-017 に登録してコミットした後に行う",
+      "reason": "実装と試験がまだない。試験を REQ-020 に登録してコミットした後に行う",
       "evidenceIds": [
         "verify-record"
       ],
