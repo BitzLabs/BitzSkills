@@ -405,6 +405,16 @@ S1 と S2 を [PLAN-012](../../.spec/plans/PLAN-012.md) で完了した。`plugi
 - このリポジトリの方針は [`.github/bitz-github.toml`](../../.github/bitz-github.toml) に置いた。方針と GitHub の設定の差は `github_setup.py check` で確かめる。
 - ブランチの名前の付け方、ワークツリーの置き場所と使う条件、統合と片付けの前の確認は、[ADR-111](../02.設計書/10_決定記録/ADR-111_github-prの確認を読み取りだけの道具にし書き込みはエージェントが承認の範囲で行う.md) で決めた。§4.2（検証コマンドが呼ぶスクリプト）と §8（S3 の終わりの条件）は、ADR-111 で改めた。実装は [PLAN-015](../../.spec/plans/PLAN-015.md) で行う。
 
+S3 のうち、読み取りだけの3つの確認を [PLAN-015](../../.spec/plans/PLAN-015.md) の P2 までで完了した（2026-12-23 に利用者が通過を確認）。`github-setup` に同梱した道具のコマンドとして使う。
+
+| コマンド | 使う時点 | 規範 |
+|---|---|---|
+| `start-check` | 作業ブランチを作る直前 | [03_start_check.md](../../plugins/bitz-github/spec/03_start_check.md) |
+| `merge-check` | PR を統合する直前 | [04_merge_check.md](../../plugins/bitz-github/spec/04_merge_check.md) |
+| `cleanup-check` | 作業ブランチかワークツリーを消す直前 | [05_cleanup_check.md](../../plugins/bitz-github/spec/05_cleanup_check.md) |
+
+残りは、手順を書いたスキル `github-pr` の本文と、このリポジトリの作業での試行である（P3、[TASK-053](../../.spec/tasks/TASK-053.md)）。
+
 ### 8.2 初版に入れないもの
 
 - GitHub 以外のサービス
