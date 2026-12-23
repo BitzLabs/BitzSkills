@@ -20,12 +20,11 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 ## 章立て目次
 
 - [Bitz Core 基盤](book/core.md)（3 件）
-- [SDD 拡張とドキュメント生成](book/sdd-extension.md)（7 件）
+- [SDD 拡張とドキュメント生成](book/sdd-extension.md)（8 件）
 - [スキル統合と運用](book/skills.md)（3 件）
 - [テスト隔離と品質検査 CI](book/quality-ci.md)（3 件）
 - [Git と GitHub の支援](book/github.md)（2 件）
 - [用語と表記の運用・経緯](book/glossary-conventions.md)（1 件）
-- [未分類](book/unclassified.md)（1 件）
 
 ## ビュー一覧
 
