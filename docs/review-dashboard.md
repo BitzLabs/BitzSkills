@@ -15,17 +15,6 @@
 | `REQ-019:AC-03` | [REQ-019](specs/REQ-019.md) | `Repository` | 制約: .spec/extensions/bitz-doc.yaml の sdd-extension 章に REQ-019 を収録し、旧構成に対応する 5 章（core-architecture、core-common-contract、core-ears-ai、core-spec-model、core-operations）を追加して 27 ベースライン TECH（TECH-002〜TECH-028）をすべて漏れ・重複なく収録したうえで、bitz-sdd lint --format json が EXT-CORE-*・DOC-CONFIG-*（error および DOC-CONFIG-UNCLASSIFIED）0 件で通過する |
 | `REQ-019:AC-04` | [REQ-019](specs/REQ-019.md) | `Repository` | 制約: .spec/glossary/*.yaml（全 10 ファイル・206 語）のうち definedBy 昇格対象 193 語へ対応する TECH-002〜TECH-025 の ID を definedBy 配列として設定（未移管定義元のみを持つ 13 語は definedBy 未設定、各定義元の節番号と未移管定義元は notes に保持）したうえで、bitz-sdd lint --format json が終了コード 0（GLOSSARY-SCHEMA、GLOSSARY-ID-DUPLICATE、GLOSSARY-DEFINED-BY-MISSING、GLOSSARY-DEFINED-BY-SUPERSEDED、GLOSSARY-RELATED-MISSING、GLOSSARY-FILE-UNKNOWN 診断 0 件）で通過し、定義元文書自身の英語初出括弧 9 件に対する GLOSSARY-FORBID-TERM 誤検出が発生しない |
 | `REQ-019:AC-05` | [REQ-019](specs/REQ-019.md) | `Repository` | 応答: いずれも終了コード 0 で通過し、5 章ページ（docs/book/core-architecture.md、docs/book/core-common-contract.md、docs/book/core-ears-ai.md、docs/book/core-spec-model.md、docs/book/core-operations.md）・27 個別ページ（docs/specs/TECH-002.md〜TECH-028.md）・定義元双方向リンク付き docs/glossary.md を生成して docs/.bitz-doc-manifest.json に登録し、共存対象の手書き資産 6 項目を管理マニフェストに含めず内容を変更も削除もしない |
-| `REQ-020:AC-01` | [REQ-020](specs/REQ-020.md) | `StartCheck` | 制約: GitHub への要求を GET だけとし、GitHub の設定、Git の参照と索引、作業ツリーのファイルを変えない |
-| `REQ-020:AC-02` | [REQ-020](specs/REQ-020.md) | `StartCheck` | 応答: 合わない規則を、blocked の理由として示す |
-| `REQ-020:AC-03` | [REQ-020](specs/REQ-020.md) | `StartCheck` | 応答: どこにあるかを、blocked の理由として示す |
-| `REQ-020:AC-04` | [REQ-020](specs/REQ-020.md) | `StartCheck` | 応答: 両方のコミットの ID と、取得が要ることを、blocked の理由として示す |
-| `REQ-020:AC-05` | [REQ-020](specs/REQ-020.md) | `StartCheck` | 応答: 種類ごとの件数を示し、始める場所を worktree とする |
-| `REQ-020:AC-06` | [REQ-020](specs/REQ-020.md) | `StartCheck` | 応答: 始める場所を worktree とする |
-| `REQ-020:AC-07` | [REQ-020](specs/REQ-020.md) | `StartCheck` | 応答: 今の変更を片付ける必要があることを、blocked の理由として示す |
-| `REQ-020:AC-08` | [REQ-020](specs/REQ-020.md) | `StartCheck` | 応答: 方針の置き場所を示し、その場所が Git の管理から除外されていなければ blocked の理由とする |
-| `REQ-020:AC-09` | [REQ-020](specs/REQ-020.md) | `StartCheck` | 応答: 確かめられない確認と理由を、unresolved の理由として示す |
-| `REQ-020:AC-10` | [REQ-020](specs/REQ-020.md) | `StartCheck` | 制約: 結果を、blocked の理由が1つ以上あれば blocked（終了コード1）、それがなく unresolved の理由があれば unresolved（3）、どちらもなく AC-02〜AC-08 をすべて確かめられた場合だけ ready（0）とし、引数、方針、対象のリポジトリの誤りでは終了コード4で終わる |
-| `REQ-020:AC-11` | [REQ-020](specs/REQ-020.md) | `StartCheck` | 応答: ほかの作業が同時に進んでいるかと、文書の番号が重ならないかは確かめていないことを示す |
 | `REQ-021:AC-01` | [REQ-021](specs/REQ-021.md) | `MergeCheck` | 制約: GitHub への要求を GET だけとし、GitHub の状態、Git の状態、作業ツリーのファイルを変えない |
 | `REQ-021:AC-02` | [REQ-021](specs/REQ-021.md) | `MergeCheck` | 応答: 先頭のコミットの ID を示し、チェックとステータスを、そのコミットに付いたものだけから求める |
 | `REQ-021:AC-03` | [REQ-021](specs/REQ-021.md) | `MergeCheck` | 応答: 該当するものを、blocked の理由として示す |

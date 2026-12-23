@@ -166,17 +166,17 @@
 | `REQ-019:AC-03` | [REQ-019](specs/REQ-019.md) | - | [TASK-049](specs/TASK-049.md) | - | ⚠️ 未テスト |
 | `REQ-019:AC-04` | [REQ-019](specs/REQ-019.md) | - | [TASK-049](specs/TASK-049.md) | - | ⚠️ 未テスト |
 | `REQ-019:AC-05` | [REQ-019](specs/REQ-019.md) | - | [TASK-049](specs/TASK-049.md) | - | ⚠️ 未テスト |
-| `REQ-020:AC-01` | [REQ-020](specs/REQ-020.md) | - | [TASK-050](specs/TASK-050.md) | - | ⚠️ 未テスト |
-| `REQ-020:AC-02` | [REQ-020](specs/REQ-020.md) | - | [TASK-050](specs/TASK-050.md) | - | ⚠️ 未テスト |
-| `REQ-020:AC-03` | [REQ-020](specs/REQ-020.md) | - | [TASK-050](specs/TASK-050.md) | - | ⚠️ 未テスト |
-| `REQ-020:AC-04` | [REQ-020](specs/REQ-020.md) | - | [TASK-050](specs/TASK-050.md) | - | ⚠️ 未テスト |
-| `REQ-020:AC-05` | [REQ-020](specs/REQ-020.md) | - | [TASK-050](specs/TASK-050.md) | - | ⚠️ 未テスト |
-| `REQ-020:AC-06` | [REQ-020](specs/REQ-020.md) | - | [TASK-050](specs/TASK-050.md) | - | ⚠️ 未テスト |
-| `REQ-020:AC-07` | [REQ-020](specs/REQ-020.md) | - | [TASK-050](specs/TASK-050.md) | - | ⚠️ 未テスト |
-| `REQ-020:AC-08` | [REQ-020](specs/REQ-020.md) | - | [TASK-050](specs/TASK-050.md) | - | ⚠️ 未テスト |
-| `REQ-020:AC-09` | [REQ-020](specs/REQ-020.md) | - | [TASK-050](specs/TASK-050.md) | - | ⚠️ 未テスト |
-| `REQ-020:AC-10` | [REQ-020](specs/REQ-020.md) | - | [TASK-050](specs/TASK-050.md) | - | ⚠️ 未テスト |
-| `REQ-020:AC-11` | [REQ-020](specs/REQ-020.md) | - | [TASK-050](specs/TASK-050.md) | - | ⚠️ 未テスト |
+| `REQ-020:AC-01` | [REQ-020](specs/REQ-020.md) | - | [TASK-050](specs/TASK-050.md) | - | ✅ `tests/bitz-github/test_start_command.py` |
+| `REQ-020:AC-02` | [REQ-020](specs/REQ-020.md) | - | [TASK-050](specs/TASK-050.md) | - | ✅ `tests/bitz-github/test_start_command.py`, `tests/unit/bitz-github/test_naming.py` |
+| `REQ-020:AC-03` | [REQ-020](specs/REQ-020.md) | - | [TASK-050](specs/TASK-050.md) | - | ✅ `tests/bitz-github/test_start_command.py`, `tests/unit/bitz-github/test_naming.py`, `tests/unit/bitz-github/test_start_check.py` |
+| `REQ-020:AC-04` | [REQ-020](specs/REQ-020.md) | - | [TASK-050](specs/TASK-050.md) | - | ✅ `tests/bitz-github/test_start_command.py`, `tests/unit/bitz-github/test_start_check.py` |
+| `REQ-020:AC-05` | [REQ-020](specs/REQ-020.md) | - | [TASK-050](specs/TASK-050.md) | - | ✅ `tests/bitz-github/test_start_command.py`, `tests/unit/bitz-github/test_gitoutput.py`, `tests/unit/bitz-github/test_start_check.py` |
+| `REQ-020:AC-06` | [REQ-020](specs/REQ-020.md) | - | [TASK-050](specs/TASK-050.md) | - | ✅ `tests/bitz-github/test_start_command.py`, `tests/unit/bitz-github/test_start_check.py` |
+| `REQ-020:AC-07` | [REQ-020](specs/REQ-020.md) | - | [TASK-050](specs/TASK-050.md) | - | ✅ `tests/bitz-github/test_start_command.py`, `tests/unit/bitz-github/test_start_check.py` |
+| `REQ-020:AC-08` | [REQ-020](specs/REQ-020.md) | - | [TASK-050](specs/TASK-050.md) | - | ✅ `tests/bitz-github/test_start_command.py`, `tests/unit/bitz-github/test_start_check.py` |
+| `REQ-020:AC-09` | [REQ-020](specs/REQ-020.md) | - | [TASK-050](specs/TASK-050.md) | - | ✅ `tests/bitz-github/test_start_command.py`, `tests/unit/bitz-github/test_start_check.py` |
+| `REQ-020:AC-10` | [REQ-020](specs/REQ-020.md) | - | [TASK-050](specs/TASK-050.md) | - | ✅ `tests/bitz-github/test_start_command.py`, `tests/unit/bitz-github/test_start_check.py` |
+| `REQ-020:AC-11` | [REQ-020](specs/REQ-020.md) | - | [TASK-050](specs/TASK-050.md) | - | ✅ `tests/bitz-github/test_start_command.py`, `tests/unit/bitz-github/test_start_check.py` |
 | `REQ-021:AC-01` | [REQ-021](specs/REQ-021.md) | - | [TASK-051](specs/TASK-051.md) | - | ⚠️ 未テスト |
 | `REQ-021:AC-02` | [REQ-021](specs/REQ-021.md) | - | [TASK-051](specs/TASK-051.md) | - | ⚠️ 未テスト |
 | `REQ-021:AC-03` | [REQ-021](specs/REQ-021.md) | - | [TASK-051](specs/TASK-051.md) | - | ⚠️ 未テスト |
