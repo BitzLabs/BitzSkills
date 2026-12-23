@@ -1,0 +1,111 @@
+{
+  "operation": "verify",
+  "status": "passed",
+  "exitCode": 0,
+  "source": "stdout",
+  "sha256": "15c57151348b0c2f2a8343da273a023103c27edfebf58031409a33d2a7d0be54",
+  "subjectCommit": "fdd9728154fba0f54c92774dadf84fe53054db9b",
+  "role": "current_gate",
+  "roleReason": "bitz-sdd record verify が subjectCommit の作業ツリーで実行した結果",
+  "argv": [
+    "bitz",
+    "verify",
+    "TASK-053",
+    "--format",
+    "json",
+    "--timeout",
+    "600"
+  ],
+  "cwd": ".",
+  "rawResult": {
+    "schemaVersion": "1.0",
+    "operation": "verify",
+    "status": "passed",
+    "scope": "selected",
+    "workspace": {
+      "id": "root",
+      "path": "."
+    },
+    "targetResults": [
+      {
+        "target": "TASK-053",
+        "status": "passed",
+        "contextDigest": "sha256:cfa90cb424c1e15c96f6d91453d5d131ff060d2447b356a33427ac29a8042220",
+        "statements": [
+          "REQ-023:AC-01",
+          "REQ-023:AC-02",
+          "REQ-023:AC-03",
+          "REQ-023:AC-04",
+          "REQ-023:AC-05",
+          "REQ-023:AC-06",
+          "REQ-023:AC-07",
+          "REQ-023:AC-08",
+          "REQ-023:AC-09",
+          "REQ-023:AC-10",
+          "REQ-023:AC-11",
+          "REQ-023:AC-12",
+          "REQ-023:AC-13",
+          "REQ-023:AC-14"
+        ],
+        "bindingRefs": [
+          "root::integration-github"
+        ],
+        "diagnostics": []
+      }
+    ],
+    "revision": {
+      "commit": "fdd9728154fba0f54c92774dadf84fe53054db9b",
+      "dirty": false
+    },
+    "commands": [
+      {
+        "bindingId": "root::integration-github",
+        "workspaceId": "root",
+        "name": "integration-github",
+        "status": "passed",
+        "termination": "exit",
+        "cwd": ".",
+        "argv": [
+          "uv",
+          "run",
+          "--project",
+          "plugins/bitz-core",
+          "--with",
+          "jsonschema==4.23.0",
+          "python",
+          "tests/bitz-core/run_test_files.py",
+          "tests/bitz-github/test_pr_skill.py"
+        ],
+        "tests": [
+          "tests/bitz-github/test_pr_skill.py"
+        ],
+        "covers": [
+          "REQ-023:AC-01",
+          "REQ-023:AC-02",
+          "REQ-023:AC-03",
+          "REQ-023:AC-04",
+          "REQ-023:AC-05",
+          "REQ-023:AC-06",
+          "REQ-023:AC-07",
+          "REQ-023:AC-08",
+          "REQ-023:AC-09",
+          "REQ-023:AC-10",
+          "REQ-023:AC-11",
+          "REQ-023:AC-12",
+          "REQ-023:AC-13",
+          "REQ-023:AC-14"
+        ],
+        "exitCode": 0,
+        "timeoutSeconds": 300,
+        "stdoutExcerpt": "",
+        "stderrExcerpt": "...................................\n----------------------------------------------------------------------\nRan 35 tests in 4.467s\n\nOK\n",
+        "stdoutTruncated": false,
+        "stderrTruncated": false,
+        "durationMs": 4626
+      }
+    ],
+    "durationMs": 4883,
+    "diagnostics": []
+  },
+  "stderr": ""
+}

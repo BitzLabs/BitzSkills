@@ -13,7 +13,7 @@
 | 種別 | TASK |
 | 状態 | `done` |
 | 元パス | `.spec/tasks/TASK-050.md` |
-| 宣言関係 | addresses: [REQ-020:AC-01](../specs/REQ-020.md), addresses: [REQ-020:AC-02](../specs/REQ-020.md), addresses: [REQ-020:AC-03](../specs/REQ-020.md), addresses: [REQ-020:AC-04](../specs/REQ-020.md), addresses: [REQ-020:AC-05](../specs/REQ-020.md), addresses: [REQ-020:AC-06](../specs/REQ-020.md), addresses: [REQ-020:AC-07](../specs/REQ-020.md), addresses: [REQ-020:AC-08](../specs/REQ-020.md), addresses: [REQ-020:AC-09](../specs/REQ-020.md), addresses: [REQ-020:AC-10](../specs/REQ-020.md), addresses: [REQ-020:AC-11](../specs/REQ-020.md), x-plan: [PLAN-015](../specs/PLAN-015.md) |
+| 宣言関係 | addresses: [REQ-020:AC-01](../specs/REQ-020.md), addresses: [REQ-020:AC-02](../specs/REQ-020.md), addresses: [REQ-020:AC-03](../specs/REQ-020.md), addresses: [REQ-020:AC-04](../specs/REQ-020.md), addresses: [REQ-020:AC-05](../specs/REQ-020.md), addresses: [REQ-020:AC-06](../specs/REQ-020.md), addresses: [REQ-020:AC-07](../specs/REQ-020.md), addresses: [REQ-020:AC-08](../specs/REQ-020.md), addresses: [REQ-020:AC-09](../specs/REQ-020.md), addresses: [REQ-020:AC-10](../specs/REQ-020.md), addresses: [REQ-020:AC-11](../specs/REQ-020.md), x-plan: [PLAN-015](PLAN-015.md) |
 | 逆引き関係 | requires ← [TASK-051](TASK-051.md) (`TASK-050`) |
 
 

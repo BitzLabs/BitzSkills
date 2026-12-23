@@ -339,13 +339,13 @@ graph LR
 | `P1` | 要件と計画 | ✅ 通過済 | - |
 | `P2` | 27 ベースライン TECH の正本移管・承認・definedBy 昇格と検証 | ✅ 通過済 | [TASK-049](archive/TASK-049.md) (`done`) |
 
-### [PLAN-015](specs/PLAN-015.md): Git と PR の作業のスキル github-pr と、開始・統合・片付けの前の確認を作る（提案49 S3） (`active`)
+### [PLAN-015](archive/PLAN-015.md): Git と PR の作業のスキル github-pr と、開始・統合・片付けの前の確認を作る（提案49 S3） (`done`)
 
 | 段階 | タイトル | 通過 | 担当 TASK |
 |---|---|---|---|
 | `P1` | 決定と要求 | ✅ 通過済 | - |
 | `P2` | 3つの確認 | ✅ 通過済 | [TASK-050](archive/TASK-050.md) (`done`), [TASK-051](archive/TASK-051.md) (`done`), [TASK-052](archive/TASK-052.md) (`done`) |
-| `P3` | スキルと実地の試行 | 未通過 | [TASK-053](specs/TASK-053.md) (`open`) |
+| `P3` | スキルと実地の試行 | ✅ 通過済 | [TASK-053](archive/TASK-053.md) (`done`) |
 
 ### [PLAN-016](specs/PLAN-016.md): リポジトリ自身の決定記録 ADR 111 件を .spec/decisions/ へ正本移管し用語集 ADR-108 の definedBy を昇格する（提案43 第4段・第4計画） (`active`)
 
