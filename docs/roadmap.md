@@ -60,6 +60,10 @@ graph LR
   PLAN_014["PLAN-014#58; リポジトリ自身の設計書・詳細設計 26 文書を 27 件のベースライン TECH へ正本移管し用語集の definedBy を昇格する（提案43 第4段・第3計画）"]
   PLAN_014_P1["PLAN-014/P1#58; 要件と計画"]
   PLAN_014_P2["PLAN-014/P2#58; 27 ベースライン TECH の正本移管・承認・definedBy 昇格と検証"]
+  PLAN_015["PLAN-015#58; Git と PR の作業のスキル github-pr と、開始・統合・片付けの前の確認を作る（提案49 S3）"]
+  PLAN_015_P1["PLAN-015/P1#58; 決定と要求"]
+  PLAN_015_P2["PLAN-015/P2#58; 3つの確認"]
+  PLAN_015_P3["PLAN-015/P3#58; スキルと実地の試行"]
   TASK_002["TASK-002#58; linksとgraphの規範とスキーマを書く"]
   TASK_003["TASK-003#58; linksとgraphのfixtureを作る"]
   TASK_004["TASK-004#58; linksとgraphを実装する"]
@@ -108,6 +112,10 @@ graph LR
   TASK_047["TASK-047#58; GitHub の設定のチェックと、github-setup スキルの初版を作る"]
   TASK_048["TASK-048#58; リポジトリ自身の用語集 10 ファイル YAML 化・表記規則統合・参照切替・検証試験の実装"]
   TASK_049["TASK-049#58; 設計書・詳細設計 26 原文書の 27 ベースライン TECH 移管・5 章収録・用語集 193 語 definedBy 昇格・検証試験の実装"]
+  TASK_050["TASK-050#58; 方針にブランチの名前とワークツリーのキーを加え、開始の前の確認を作る"]
+  TASK_051["TASK-051#58; PR を統合する前の確認を作る"]
+  TASK_052["TASK-052#58; 作業ブランチとワークツリーを消す前の確認を作る"]
+  TASK_053["TASK-053#58; github-pr スキルを書き、このリポジトリの作業で試す"]
   MS_001 -->|serves| PLAN_011
   MS_001 -->|serves| PLAN_013
   MS_001 -->|serves| PLAN_014
@@ -197,6 +205,13 @@ graph LR
   PLAN_014 -->|phase| PLAN_014_P1
   PLAN_014 -->|phase| PLAN_014_P2
   PLAN_014_P2 -->|task| TASK_049
+  PLAN_015 -->|phase| PLAN_015_P1
+  PLAN_015 -->|phase| PLAN_015_P2
+  PLAN_015 -->|phase| PLAN_015_P3
+  PLAN_015_P2 -->|task| TASK_050
+  PLAN_015_P2 -->|task| TASK_051
+  PLAN_015_P2 -->|task| TASK_052
+  PLAN_015_P3 -->|task| TASK_053
 ```
 
 ## マイルストーン一覧
@@ -315,3 +330,11 @@ graph LR
 |---|---|---|---|
 | `P1` | 要件と計画 | 未通過 | - |
 | `P2` | 27 ベースライン TECH の正本移管・承認・definedBy 昇格と検証 | 未通過 | [TASK-049](specs/TASK-049.md) (`open`) |
+
+### [PLAN-015](specs/PLAN-015.md): Git と PR の作業のスキル github-pr と、開始・統合・片付けの前の確認を作る（提案49 S3） (`active`)
+
+| 段階 | タイトル | 通過 | 担当 TASK |
+|---|---|---|---|
+| `P1` | 決定と要求 | ✅ 通過済 | - |
+| `P2` | 3つの確認 | 未通過 | [TASK-050](specs/TASK-050.md) (`open`), [TASK-051](specs/TASK-051.md) (`open`), [TASK-052](specs/TASK-052.md) (`open`) |
+| `P3` | スキルと実地の試行 | 未通過 | [TASK-053](specs/TASK-053.md) (`open`) |
