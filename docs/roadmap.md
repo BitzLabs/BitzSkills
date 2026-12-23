@@ -316,7 +316,7 @@ graph LR
 | `P1` | 要件と計画 | ✅ 通過済 | - |
 | `P2` | 用語集の正本移管と検証 | ✅ 通過済 | [TASK-048](archive/TASK-048.md) (`done`) |
 
-### [PLAN-015](specs/PLAN-015.md): Git と PR の作業のスキル github-pr と、開始・統合・片付けの前の確認を作る（提案49 S3） (`draft`)
+### [PLAN-015](specs/PLAN-015.md): Git と PR の作業のスキル github-pr と、開始・統合・片付けの前の確認を作る（提案49 S3） (`active`)
 
 | 段階 | タイトル | 通過 | 担当 TASK |
 |---|---|---|---|
