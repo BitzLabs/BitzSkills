@@ -15,34 +15,6 @@
 | `REQ-019:AC-03` | [REQ-019](specs/REQ-019.md) | `Repository` | 制約: .spec/extensions/bitz-doc.yaml の sdd-extension 章に REQ-019 を収録し、旧構成に対応する 5 章（core-architecture、core-common-contract、core-ears-ai、core-spec-model、core-operations）を追加して 27 ベースライン TECH（TECH-002〜TECH-028）をすべて漏れ・重複なく収録したうえで、bitz-sdd lint --format json が EXT-CORE-*・DOC-CONFIG-*（error および DOC-CONFIG-UNCLASSIFIED）0 件で通過する |
 | `REQ-019:AC-04` | [REQ-019](specs/REQ-019.md) | `Repository` | 制約: .spec/glossary/*.yaml（全 10 ファイル・206 語）のうち definedBy 昇格対象 193 語へ対応する TECH-002〜TECH-025 の ID を definedBy 配列として設定（未移管定義元のみを持つ 13 語は definedBy 未設定、各定義元の節番号と未移管定義元は notes に保持）したうえで、bitz-sdd lint --format json が終了コード 0（GLOSSARY-SCHEMA、GLOSSARY-ID-DUPLICATE、GLOSSARY-DEFINED-BY-MISSING、GLOSSARY-DEFINED-BY-SUPERSEDED、GLOSSARY-RELATED-MISSING、GLOSSARY-FILE-UNKNOWN 診断 0 件）で通過し、定義元文書自身の英語初出括弧 9 件に対する GLOSSARY-FORBID-TERM 誤検出が発生しない |
 | `REQ-019:AC-05` | [REQ-019](specs/REQ-019.md) | `Repository` | 応答: いずれも終了コード 0 で通過し、5 章ページ（docs/book/core-architecture.md、docs/book/core-common-contract.md、docs/book/core-ears-ai.md、docs/book/core-spec-model.md、docs/book/core-operations.md）・27 個別ページ（docs/specs/TECH-002.md〜TECH-028.md）・定義元双方向リンク付き docs/glossary.md を生成して docs/.bitz-doc-manifest.json に登録し、共存対象の手書き資産 6 項目を管理マニフェストに含めず内容を変更も削除もしない |
-| `REQ-021:AC-01` | [REQ-021](specs/REQ-021.md) | `MergeCheck` | 制約: GitHub への要求を GET だけとし、GitHub の状態、Git の状態、作業ツリーのファイルを変えない |
-| `REQ-021:AC-02` | [REQ-021](specs/REQ-021.md) | `MergeCheck` | 応答: 先頭のコミットの ID を示し、チェックとステータスを、そのコミットに付いたものだけから求める |
-| `REQ-021:AC-03` | [REQ-021](specs/REQ-021.md) | `MergeCheck` | 応答: 該当するものを、blocked の理由として示す |
-| `REQ-021:AC-04` | [REQ-021](specs/REQ-021.md) | `MergeCheck` | 応答: 両方の ID と、承認の取り直しが要ることを、blocked の理由として示す |
-| `REQ-021:AC-05` | [REQ-021](specs/REQ-021.md) | `MergeCheck` | 応答: 名前と状態を、blocked の理由として示す |
-| `REQ-021:AC-06` | [REQ-021](specs/REQ-021.md) | `MergeCheck` | 応答: 名前と状態を示し、人の承認が要るとする |
-| `REQ-021:AC-07` | [REQ-021](specs/REQ-021.md) | `MergeCheck` | 応答: 名前と結論を示し、人の承認が要るとする |
-| `REQ-021:AC-08` | [REQ-021](specs/REQ-021.md) | `MergeCheck` | 応答: 遅れているコミットの数を、blocked の理由として示す |
-| `REQ-021:AC-09` | [REQ-021](specs/REQ-021.md) | `MergeCheck` | 応答: 競合を、blocked の理由として示す |
-| `REQ-021:AC-10` | [REQ-021](specs/REQ-021.md) | `MergeCheck` | 応答: 求める数と有効な承認の数を、blocked の理由として示す |
-| `REQ-021:AC-11` | [REQ-021](specs/REQ-021.md) | `MergeCheck` | 応答: その者を、blocked の理由として示す |
-| `REQ-021:AC-12` | [REQ-021](specs/REQ-021.md) | `MergeCheck` | 応答: 解決していないレビューの指摘の有無と、画面で結び付けた Issue は確かめていないことを、レビューのコメントの件数とともに示し、レビューのコメントが1件以上あれば人の承認が要るとする |
-| `REQ-021:AC-13` | [REQ-021](specs/REQ-021.md) | `MergeCheck` | 応答: 使える方法を、方針と GitHub の設定の両方が許す場合の merge だけとする |
-| `REQ-021:AC-14` | [REQ-021](specs/REQ-021.md) | `MergeCheck` | 応答: 使える方法を、方針と GitHub の設定の両方が許す方法から、GitHub が rebase できないと示す場合の rebase を除いたものとする |
-| `REQ-021:AC-15` | [REQ-021](specs/REQ-021.md) | `MergeCheck` | 応答: 理由を、blocked の理由として示す |
-| `REQ-021:AC-16` | [REQ-021](specs/REQ-021.md) | `MergeCheck` | 応答: 使える方法と、方針の既定の方法がその中にあるかを示し、既定の方法が使えないか決まっていなければ、使える方法が1つだけの場合を除いて人の承認が要るとする |
-| `REQ-021:AC-17` | [REQ-021](specs/REQ-021.md) | `MergeCheck` | 応答: 閉じる Issue の一覧を示し、方針の closeIssue が ask なら人の承認が要るとし、deny なら blocked の理由とする |
-| `REQ-021:AC-18` | [REQ-021](specs/REQ-021.md) | `MergeCheck` | 応答: 変えるファイルを示し、人の承認が要るとする |
-| `REQ-021:AC-19` | [REQ-021](specs/REQ-021.md) | `MergeCheck` | 応答: フォークからの PR であることを示し、人の承認が要るとする |
-| `REQ-021:AC-20` | [REQ-021](specs/REQ-021.md) | `MergeCheck` | 応答: その状態を示し、人の承認が要るとする |
-| `REQ-021:AC-21` | [REQ-021](specs/REQ-021.md) | `MergeCheck` | 応答: CI で確かめられていないことを示し、人の承認が要るとする |
-| `REQ-021:AC-22` | [REQ-021](specs/REQ-021.md) | `MergeCheck` | 応答: 条件の名前を示し、人の承認が要るとする |
-| `REQ-021:AC-23` | [REQ-021](specs/REQ-021.md) | `MergeCheck` | 応答: 人の承認が要るとする |
-| `REQ-021:AC-24` | [REQ-021](specs/REQ-021.md) | `MergeCheck` | 応答: 方針が禁じていることを、blocked の理由として示す |
-| `REQ-021:AC-25` | [REQ-021](specs/REQ-021.md) | `MergeCheck` | 応答: 確かめられない条件と理由を、unresolved の理由として示す |
-| `REQ-021:AC-26` | [REQ-021](specs/REQ-021.md) | `MergeCheck` | 応答: 変わったものと、確認のやり直しが要ることを、unresolved の理由として示す |
-| `REQ-021:AC-27` | [REQ-021](specs/REQ-021.md) | `MergeCheck` | 制約: 結果を、blocked の理由が1つ以上あれば blocked（終了コード1）、それがなく unresolved の理由があれば unresolved（3）、どちらもなく条件をすべて確かめられた場合だけ ready（0）とし、引数、方針、対象のリポジトリの誤りでは終了コード4で終わる |
-| `REQ-021:AC-28` | [REQ-021](specs/REQ-021.md) | `MergeCheck` | 応答: 止めている条件を確かめられないことを、unresolved の理由として示す |
 | `REQ-022:AC-01` | [REQ-022](specs/REQ-022.md) | `CleanupCheck` | 制約: GitHub への要求を GET だけとし、GitHub の状態、Git の参照と索引、作業ツリーのファイルを変えない |
 | `REQ-022:AC-02` | [REQ-022](specs/REQ-022.md) | `CleanupCheck` | 応答: 統合済みとし、どの証拠によるかと、PR による場合はその番号を示す |
 | `REQ-022:AC-03` | [REQ-022](specs/REQ-022.md) | `CleanupCheck` | 応答: 統合の証拠がないことと、起点の履歴にないコミットの一覧を、unsafe の理由として示す |
