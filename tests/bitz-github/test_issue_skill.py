@@ -52,7 +52,8 @@ UNDECIDED = "判断の前に、決まったものとして返信、ラベル、�
 REREAD = "書き込みの直前に、Issue を読み直す（作成では、重複の候補を調べ直す）。"
 WRITE_IN_ORDER = "返信、ラベル、状態の順に書き込む。"
 TELL_FIRST = "公開の返信より先に、利用者へ知らせる。"
-GUIDE = "非公開の窓口（`SECURITY.md` か、GitHub の非公開の報告）があることを確かめ、窓口を案内する返信の案だけを作る。ラベルと状態は変えない。窓口がなければ、利用者に尋ねる。"
+GUIDE = ("非公開の窓口（`SECURITY.md` か、GitHub の非公開の報告）があることを確かめ、窓口を案内する返信の案だけを作る。ラベルと状態は、利用者が決めるまで変えない。"
+         "GitHub の非公開の報告が有効かは、`gh api repos/<owner>/<repo>/private-vulnerability-reporting` の `enabled` で確かめる。窓口がなければ、利用者に尋ねる。")
 SEARCH_FIRST = "重複の候補を、開いているものと閉じたものの両方から調べる。"
 FILL_FIELDS = "種類ごとに、ひな形の必須の欄の内容をすべて書く。"
 CONFIRM_DONE = "PR が既定のブランチに統合されたことか、PR の要らない対応が済んだことを確かめる。"
@@ -101,6 +102,7 @@ REWRITES = (
     Rewrite("AC-04", "閉じる理由", "状態、閉じる理由、そのほかの", "状態、そのほかの"),
     Rewrite("AC-04", "前と後", "そのほかの変える値の前と後", "そのほかの変えた後の値"),
     Rewrite("AC-04", "効く範囲", "承認は、示した対象と内容だけに効く。", "承認は、以後のすべての操作に効く。"),
+    Rewrite("AC-04", "ファイルの作り方", "ファイルも、シェルに解釈されない方法で作る（", "ファイルは、どの方法で作ってもよい（"),
     Rewrite("AC-04", "同じ文面を送る", "文面は、承認を得たものと同じファイルから送る。", "文面は、送る時に書き直す。"),
     Rewrite("AC-05", "直前に読み直す", "書き込みの直前に、Issue を読み直す（", "書き込みの後で、Issue を読み直す（"),
     Rewrite("AC-05", "作成では調べ直す", "（作成では、重複の候補を調べ直す）", "（作成では、何も調べない）"),
@@ -159,8 +161,10 @@ REWRITES = (
     *without("AC-11", "新しく作る依頼", "公開の Issue にせず、非公開の窓口を案内する。", "公開の Issue にせず、", "、非公開の窓口を案内する"),
     Rewrite("AC-12", "窓口を確かめる", "があることを確かめ、窓口を", "の有無によらず、窓口を"),
     Rewrite("AC-12", "案だけを作る", "窓口を案内する返信の案だけを作る。", "詳細に答える返信の案を作る。"),
-    Rewrite("AC-12", "ラベルと状態を変えない", "ラベルと状態は変えない。", "案内した後に閉じる。"),
-    *without("AC-12", "ラベルと状態を変えない", "ラベルと状態は変えない。", "ラベルと", "と状態"),
+    Rewrite("AC-12", "編集の履歴", "編集しても、前の内容は編集の履歴に残る。", "編集すれば、前の内容は見えなくなる。"),
+    Rewrite("AC-12", "窓口の調べ方", "/private-vulnerability-reporting` の `enabled` で確かめる。", "` で確かめる。"),
+    Rewrite("AC-12", "ラベルと状態を変えない", "ラベルと状態は、利用者が決めるまで変えない。", "案内した後に閉じる。"),
+    *without("AC-12", "ラベルと状態を変えない", "ラベルと状態は、利用者が決めるまで変えない。", "ラベルと", "と状態"),
     Rewrite("AC-12", "窓口がない", "窓口がなければ、利用者に尋ねる。", "窓口がなければ、この Issue で続ける。"),
     Rewrite("AC-12", "replyCustom として扱う", "この返信は `replyCustom` として扱い、", "この返信は `replyTemplate` として扱い、"),
     Rewrite("AC-12", "auto でも承認", "値が `auto` でも、承認を得てから投稿する。", "値が `auto` なら投稿する。"),
@@ -176,6 +180,7 @@ REWRITES = (
     Rewrite("AC-13", "ほかの Issue への参照", "と、ほかの Issue や PR への参照（`#` と番号）", ""),
     Rewrite("AC-14", "進める順序", "受付、確認、判断、作業、完了の順に進める。", "受付、判断、確認、作業、完了の順に進める。"),
     Rewrite("AC-14", "既に決めた判断", "人が既に決めた判断は、その根拠を示して、済んだものとする。", "前の Issue と似た判断は、済んだものとする。"),
+    Rewrite("AC-14", "別のコマンドで外す", "付けたことを確かめてから、別のコマンドで外す。", "同じコマンドで付けて外す。"),
     Rewrite("AC-14", "受付の返信", "と、受付の返信の案を示す。", "を示し、受付の返信を投稿する。"),
     Rewrite("AC-14", "続けて確認まで終える場合", "続けて確認まで終えるなら、受付の返信は省いて次の返信にまとめ、ラベルは付ける案と外す案を一緒に示す。", "どちらも、いつも省く。"),
     Rewrite("AC-14", "続けて確認まで終える場合", "続けて確認まで終えるなら、受付の返信は省いて", "受付の返信は省いて"),
@@ -213,6 +218,8 @@ REWRITES = (
     Rewrite("AC-17", "質問では作業を作らない", "質問への回答では、作業を作らない。", "質問への回答でも、作業を作る。"),
     Rewrite("AC-18", "必須の欄を書く", FILL_FIELDS, "必須の欄は、分かるものだけを書く。"),
     Rewrite("AC-18", "1つの件", "1つの Issue に、1つの件を書く。", "1つの Issue に、関連する件をまとめる。"),
+    Rewrite("AC-18", "分からない内容", "分からない内容は、推測で埋めず、分からないと書く。", "分からない内容は、推測で埋める。"),
+    Rewrite("AC-18", "分けた後の元の Issue", "1つの件を元の Issue に残し、ほかを新しい Issue にする。", "元の Issue は、すぐに閉じる。"),
     Rewrite("AC-18", "分ける案", "1つの Issue に複数の件があれば、分ける案を示す。", "1つの Issue に複数の件があっても、分けない。"),
     Rewrite("AC-18", "分ける場合の順序", SPLIT, "Issue を分ける場合は、元の Issue に返信してから、新しい Issue を作る。"),
     *without("AC-18", "分ける場合の順序", SPLIT, "を先に", "できたことを確かめてから"),
@@ -224,7 +231,7 @@ REWRITES = (
     Rewrite("AC-20", "約束しない", "対応の時期とバージョンを、人の判断なしに約束しない。", "対応の時期とバージョンを、早めに約束する。"),
     *without("AC-20", "約束しない", "対応の時期とバージョンを、", "とバージョン", "時期と"),
     Rewrite("AC-21", "種類は1つ", "種類のラベルは、1つだけ付ける。", "種類のラベルは、当てはまるものをすべて付ける。"),
-    Rewrite("AC-21", "needsTriage を付ける", "`needsTriage` のラベルを付ける案と、", "`accepted` のラベルを付ける案と、"),
+    Rewrite("AC-21", "needsTriage を付ける", "種類と `needsTriage` のラベルを付ける案と、", "`accepted` のラベルを付ける案と、"),
     Rewrite("AC-21", "確認を終えてから外す", CONFIRMED, "返信を投稿したら、`needsTriage` を外す案を示す。"),
     Rewrite("AC-21", "文書のラベル", DOCUMENTS, DOCUMENTS.replace("どちらも `documentation`", "`bug` か `enhancement`")),
     *without("AC-21", "文書のラベル", DOCUMENTS, "文書の誤りは不具合、", "どちらも "),
@@ -430,8 +437,9 @@ OPERATIONS = {"createIssue", "label", "replyTemplate", "replyCustom", "closeIssu
 POLICY_KEYS = {"issue.language", "issue.needsInfoDays", "issue.labels"}
 LABEL_KEYS = {"documentation", "needsTriage", "needsInfo", "accepted", "duplicate", "wontfix"}
 VALUES = {"auto", "ask", "deny", "reporter", "null", "POLICY-NOT-FOUND"}
-ISSUE_KEYS = {"pull_request", "locked", "number", "repository_url", "updated_at", "lastEditedAt"}  # GitHub の REST と GraphQL のキー
-OTHERS = {"github-setup", "<github-setup>", "../github-setup", "gh", "--format json", "--repo", "<理由>", "completed", "not planned",
+ISSUE_KEYS = {"pull_request", "locked", "number", "repository_url", "updated_at", "lastEditedAt", "enabled"}  # GitHub の REST と GraphQL のキー
+OTHERS = {"gh api repos/<owner>/<repo>/private-vulnerability-reporting", "<<'EOF'",
+          "github-setup", "<github-setup>", "../github-setup", "gh", "--format json", "--repo", "<理由>", "completed", "not planned",
           "--duplicate-of <元の番号>", "SECURITY.md", "@", "#", "sdd-plan", "Closes #<番号>", "Refs #<番号>", ".github/ISSUE_TEMPLATE/", "<…>",
           "<要る情報>", "github-pr", "gh issue list", "--state all", "#<新しい番号>", "'\\''", "$(…)"}
 READING = 4  # 「書き込む」の例のうち、初めの読み取りの数
