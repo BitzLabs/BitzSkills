@@ -215,20 +215,20 @@
 | `REQ-022:AC-08` | [REQ-022](specs/REQ-022.md) | - | [TASK-052](archive/TASK-052.md) | - | ✅ `tests/bitz-github/test_cleanup_command.py`, `tests/unit/bitz-github/test_cleanup_check.py` |
 | `REQ-022:AC-09` | [REQ-022](specs/REQ-022.md) | - | [TASK-052](archive/TASK-052.md) | - | ✅ `tests/bitz-github/test_cleanup_command.py`, `tests/unit/bitz-github/test_cleanup_check.py`, `tests/unit/bitz-github/test_pulls.py`, `tests/unit/bitz-github/test_worktreeuse.py` |
 | `REQ-022:AC-10` | [REQ-022](specs/REQ-022.md) | - | [TASK-052](archive/TASK-052.md) | - | ✅ `tests/bitz-github/test_cleanup_command.py`, `tests/unit/bitz-github/test_cleanup_check.py` |
-| `REQ-023:AC-01` | [REQ-023](specs/REQ-023.md) | - | [TASK-053](specs/TASK-053.md) | - | ✅ `tests/bitz-github/test_pr_skill.py` |
-| `REQ-023:AC-02` | [REQ-023](specs/REQ-023.md) | - | [TASK-053](specs/TASK-053.md) | - | ✅ `tests/bitz-github/test_pr_skill.py` |
-| `REQ-023:AC-03` | [REQ-023](specs/REQ-023.md) | - | [TASK-053](specs/TASK-053.md) | - | ✅ `tests/bitz-github/test_pr_skill.py` |
-| `REQ-023:AC-04` | [REQ-023](specs/REQ-023.md) | - | [TASK-053](specs/TASK-053.md) | - | ✅ `tests/bitz-github/test_pr_skill.py` |
-| `REQ-023:AC-05` | [REQ-023](specs/REQ-023.md) | - | [TASK-053](specs/TASK-053.md) | - | ✅ `tests/bitz-github/test_pr_skill.py` |
-| `REQ-023:AC-06` | [REQ-023](specs/REQ-023.md) | - | [TASK-053](specs/TASK-053.md) | - | ✅ `tests/bitz-github/test_pr_skill.py` |
-| `REQ-023:AC-07` | [REQ-023](specs/REQ-023.md) | - | [TASK-053](specs/TASK-053.md) | - | ✅ `tests/bitz-github/test_pr_skill.py` |
-| `REQ-023:AC-08` | [REQ-023](specs/REQ-023.md) | - | [TASK-053](specs/TASK-053.md) | - | ✅ `tests/bitz-github/test_pr_skill.py` |
-| `REQ-023:AC-09` | [REQ-023](specs/REQ-023.md) | - | [TASK-053](specs/TASK-053.md) | - | ✅ `tests/bitz-github/test_pr_skill.py` |
-| `REQ-023:AC-10` | [REQ-023](specs/REQ-023.md) | - | [TASK-053](specs/TASK-053.md) | - | ✅ `tests/bitz-github/test_pr_skill.py` |
-| `REQ-023:AC-11` | [REQ-023](specs/REQ-023.md) | - | [TASK-053](specs/TASK-053.md) | - | ✅ `tests/bitz-github/test_pr_skill.py` |
-| `REQ-023:AC-12` | [REQ-023](specs/REQ-023.md) | - | [TASK-053](specs/TASK-053.md) | - | ✅ `tests/bitz-github/test_pr_skill.py` |
-| `REQ-023:AC-13` | [REQ-023](specs/REQ-023.md) | - | [TASK-053](specs/TASK-053.md) | - | ✅ `tests/bitz-github/test_pr_skill.py` |
-| `REQ-023:AC-14` | [REQ-023](specs/REQ-023.md) | - | [TASK-053](specs/TASK-053.md) | - | ✅ `tests/bitz-github/test_pr_skill.py` |
+| `REQ-023:AC-01` | [REQ-023](specs/REQ-023.md) | - | [TASK-053](archive/TASK-053.md) | - | ✅ `tests/bitz-github/test_pr_skill.py` |
+| `REQ-023:AC-02` | [REQ-023](specs/REQ-023.md) | - | [TASK-053](archive/TASK-053.md) | - | ✅ `tests/bitz-github/test_pr_skill.py` |
+| `REQ-023:AC-03` | [REQ-023](specs/REQ-023.md) | - | [TASK-053](archive/TASK-053.md) | - | ✅ `tests/bitz-github/test_pr_skill.py` |
+| `REQ-023:AC-04` | [REQ-023](specs/REQ-023.md) | - | [TASK-053](archive/TASK-053.md) | - | ✅ `tests/bitz-github/test_pr_skill.py` |
+| `REQ-023:AC-05` | [REQ-023](specs/REQ-023.md) | - | [TASK-053](archive/TASK-053.md) | - | ✅ `tests/bitz-github/test_pr_skill.py` |
+| `REQ-023:AC-06` | [REQ-023](specs/REQ-023.md) | - | [TASK-053](archive/TASK-053.md) | - | ✅ `tests/bitz-github/test_pr_skill.py` |
+| `REQ-023:AC-07` | [REQ-023](specs/REQ-023.md) | - | [TASK-053](archive/TASK-053.md) | - | ✅ `tests/bitz-github/test_pr_skill.py` |
+| `REQ-023:AC-08` | [REQ-023](specs/REQ-023.md) | - | [TASK-053](archive/TASK-053.md) | - | ✅ `tests/bitz-github/test_pr_skill.py` |
+| `REQ-023:AC-09` | [REQ-023](specs/REQ-023.md) | - | [TASK-053](archive/TASK-053.md) | - | ✅ `tests/bitz-github/test_pr_skill.py` |
+| `REQ-023:AC-10` | [REQ-023](specs/REQ-023.md) | - | [TASK-053](archive/TASK-053.md) | - | ✅ `tests/bitz-github/test_pr_skill.py` |
+| `REQ-023:AC-11` | [REQ-023](specs/REQ-023.md) | - | [TASK-053](archive/TASK-053.md) | - | ✅ `tests/bitz-github/test_pr_skill.py` |
+| `REQ-023:AC-12` | [REQ-023](specs/REQ-023.md) | - | [TASK-053](archive/TASK-053.md) | - | ✅ `tests/bitz-github/test_pr_skill.py` |
+| `REQ-023:AC-13` | [REQ-023](specs/REQ-023.md) | - | [TASK-053](archive/TASK-053.md) | - | ✅ `tests/bitz-github/test_pr_skill.py` |
+| `REQ-023:AC-14` | [REQ-023](specs/REQ-023.md) | - | [TASK-053](archive/TASK-053.md) | - | ✅ `tests/bitz-github/test_pr_skill.py` |
 | `REQ-024:AC-01` | [REQ-024](specs/REQ-024.md) | - | [TASK-054](specs/TASK-054.md) | - | ⚠️ 未テスト |
 | `REQ-024:AC-02` | [REQ-024](specs/REQ-024.md) | - | [TASK-054](specs/TASK-054.md) | - | ⚠️ 未テスト |
 | `REQ-024:AC-03` | [REQ-024](specs/REQ-024.md) | - | [TASK-054](specs/TASK-054.md) | - | ⚠️ 未テスト |
