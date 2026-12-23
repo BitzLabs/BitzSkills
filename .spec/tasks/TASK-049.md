@@ -19,6 +19,7 @@ changes:
   - ".spec/extensions/bitz-sdd/TASK-049/"
   - ".spec/extensions/bitz-quality/TASK-049/"
   - "tests/tools/test_self_tech_baseline_spec.py"
+  - "tests/tools/test_self_glossary_spec.py"
 x-plan: PLAN-014
 x-phase: P2
 x-risk: Q2
@@ -34,7 +35,7 @@ x-risk: Q2
 - 本文中の全相対リンク（文書間 `TECH-XXX.md`、旧 `README.md` は `TECH-007.md` / `TECH-022.md`、旧 `用語集.md` は `../../docs/glossary.md`、未移管資産は `../../...`）を書き換え、`.spec/technical/`・`docs/specs/` 双方でリンク切れ 0 件とする。
 - `.spec/extensions/bitz-doc.yaml` の `sdd-extension` 章に `REQ-019`、新設 5 章（`core-architecture`〜`core-operations`）に `TECH-002`〜`TECH-028` を収録する。
 - `.spec/glossary/*.yaml` の 193 語へ `definedBy` を昇格する（未移管 13 語は未設定、節番号と未移管定義元は `notes` に保持）。
-- `tests/tools/test_self_tech_baseline_spec.py` を実装して `REQ-019`（`tools-arch`）へ登録する。`doc build` 生成物は本 TASK の `changes` に含めない。
+- `tests/tools/test_self_tech_baseline_spec.py` を実装して `REQ-019`（`tools-arch`）へ登録し、`tests/tools/test_self_glossary_spec.py` の旧未移管フェーズ前提（全語 `definedBy` 空固定）を昇格後と整合する検査へ更新する。`doc build` 生成物は本 TASK の `changes` に含めない。
 
 ## 構造メモ（ADR-108 / 基準正本: `quality-plan` スキル `references/structure-and-tests.md`）
 
