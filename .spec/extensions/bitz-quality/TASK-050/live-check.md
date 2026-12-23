@@ -1,6 +1,6 @@
 # TASK-050 実際のリポジトリでの確認（live-check）
 
-- **実施**: 司令塔。2026-12-23。対象のコード: `853d3a38d75025a360e2eea735bfa93492b4211f`（レビューの指摘を直した後に実行し直した）
+- **実施**: 司令塔。2026-12-23。対象のコード: `7e213cd610c2f15e3abb40d8a4d8aa72ff44da50`（レビューの指摘を直した後に実行し直した）
 - **コマンド**: `python3 plugins/bitz-github/skills/github-setup/scripts/github_setup.py start-check <名前> --format json`。対象はこのリポジトリ
 - **比べ方**: 道具と別に書いたスクリプトで、`gh api` の GET（既定のブランチの先頭、ブランチの一覧）と `git` の読み取り（手元のブランチ、`origin/main`、状態）から期待する理由を求め、`blocked` の理由、起点、手元の起点、変更の有無、始める場所と比べた
 
