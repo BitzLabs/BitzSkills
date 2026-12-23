@@ -4,16 +4,24 @@ title: "github-pr スキルを書き、このリポジトリの作業で試す"
 status: "open"
 relations:
   addresses:
-    - REQ-020:AC-07
-    - REQ-021:AC-04
-    - REQ-021:AC-16
-    - REQ-022:AC-03
+    - REQ-023:AC-01
+    - REQ-023:AC-02
+    - REQ-023:AC-03
+    - REQ-023:AC-04
+    - REQ-023:AC-05
+    - REQ-023:AC-06
+    - REQ-023:AC-07
+    - REQ-023:AC-08
+    - REQ-023:AC-09
+    - REQ-023:AC-10
   requires:
     - TASK-052
 changes:
   - "plugins/bitz-github/"
   - "tests/bitz-github/"
   - "AGENTS.md"
+  - ".github/bitz-github.toml"
+  - ".spec/requirements/REQ-023.md"
   - ".spec/extensions/bitz-sdd/TASK-053/"
   - ".spec/extensions/bitz-quality/TASK-053/"
 x-plan: PLAN-015
@@ -25,7 +33,7 @@ x-risk: Q2
 
 ## Objective
 
-`plugins/bitz-github/skills/github-pr/SKILL.md` を書き、このリポジトリの実際の1つの作業で試す。スキルが道具の結果に従って止まることを、対象の規範文（確かめられない場合、承認の後にコミットが変わった場合、人の承認が要る場合、統合していない作業がある場合）について確かめる。
+`plugins/bitz-github/skills/github-pr/SKILL.md` を書き、このリポジトリの実際の1つの作業で試す（REQ-023）。あわせて、このリポジトリの方針ファイルに、TASK-050 で加えたキーを今の AGENTS.md に合わせて書く。
 
 スキルに書くこと:
 
@@ -36,12 +44,13 @@ x-risk: Q2
 - `github-setup` がない場合と、方針がない場合に止まること
 - リポジトリの規則（AGENTS.md など）が優先すること
 
-コードは変えない。道具の欠陥が見つかったら、別の TASK とする。
+道具のコードは変えない。道具の欠陥が見つかったら、別の TASK とする。
 
 ## Completion Criteria
 
 - スキルの本文にあるコマンドと引数が、道具と合うことを試験で確かめている
+- REQ-023 の句ごとに、試験、独立の検分、試行のどれで確かめたかを書き、試験で確かめた句を `tests` に登録し、`record verify` が通過している
 - 評価の道具が集めるスキルが、今と同じ7つである
-- 試行の記録が JOURNAL にあり、行った書き込み、承認、止まった場面、スキルの直すべき点を書いている
+- 試行の記録が JOURNAL にあり、行った書き込み、承認、止まった場面、起きなかった止まる場面、スキルの直すべき点を書いている
 - AGENTS.md に、このリポジトリで `github-pr` を使う範囲を書いてある
 - 品質の計画、証拠のファイル、作業者と別の担当による独立品質レビューが記録してある
