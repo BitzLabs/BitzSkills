@@ -1,7 +1,7 @@
 ---
 id: "TASK-054"
 title: "決定記録 ADR 111 件の正本移管・decisions 章収録・用語集 ADR-108 昇格・検証試験の実装"
-status: "open"
+status: "done"
 relations:
   addresses:
     - REQ-024:AC-01
