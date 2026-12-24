@@ -75,37 +75,37 @@ EXPECTED_EARS_FALSE_POSITIVE_COUNT = 6
 ADR_107_LEGACY_H1 = "# ADR-107 `.spec/`配下のみを変更するPRでCIを軽量整合検査へ切り替える"
 ADR_107_NORMALIZED_H1 = "# ADR-107 .spec配下のみを変更するPRでCIを軽量整合検査へ切り替える"
 
-# 移管済み旧 26 設計書・詳細設計パス（ADR 内からの残存リンク禁止対象）
-LEGACY_MIGRATED_TECH_PATHS = frozenset(
-    {
-        "docs/02.設計書/01_システム構成.md",
-        "docs/02.設計書/02_品質属性と安全境界.md",
-        "docs/02.設計書/03_SDDフロー.md",
-        "docs/02.設計書/04_運用手順.md",
-        "docs/02.設計書/05_ユースケース.md",
-        "docs/03.詳細設計/00_共通契約/01_結果・診断・終了コード.md",
-        "docs/03.詳細設計/00_共通契約/02_安全な入出力・互換性.md",
-        "docs/03.詳細設計/00_共通契約/03_コンテキストのハッシュ値の正規化仕様.md",
-        "docs/03.詳細設計/00_共通契約/04_適合fixture仕様.md",
-        "docs/03.詳細設計/00_共通契約/05_診断レジストリ.md",
-        "docs/03.詳細設計/00_共通契約/06_Core実行環境・CLI基盤契約.md",
-        "docs/03.詳細設計/01_EARS-AI/01_EARS-AI言語・意味中間表現仕様.md",
-        "docs/03.詳細設計/01_EARS-AI/02_EARS-AI適合性・移行仕様.md",
-        "docs/03.詳細設計/01_EARS-AI/03_EARS-AI例・アンチパターン.md",
-        "docs/03.詳細設計/02_仕様文書モデル/01_ワークスペース・設定仕様.md",
-        "docs/03.詳細設計/02_仕様文書モデル/02_文書・フロントマター・状態仕様.md",
-        "docs/03.詳細設計/02_仕様文書モデル/03_文書種別・本文テンプレート.md",
-        "docs/03.詳細設計/02_仕様文書モデル/04_関係・トレースモデル.md",
-        "docs/03.詳細設計/02_仕様文書モデル/05_複合ワークスペース仕様.md",
-        "docs/03.詳細設計/03_操作仕様/01_context.md",
-        "docs/03.詳細設計/03_操作仕様/02_check.md",
-        "docs/03.詳細設計/03_操作仕様/03_verify.md",
-        "docs/03.詳細設計/03_操作仕様/04_doctor.md",
-        "docs/03.詳細設計/03_操作仕様/05_書込み操作.md",
-        "docs/03.詳細設計/03_操作仕様/06_verifyの補助操作.md",
-        "docs/03.詳細設計/03_操作仕様/07_index.md",
-    }
-)
+# 移管済み旧 26 設計書・詳細設計パスと移管先の TECH（旧パスは ADR 内からの残存リンク禁止対象。
+# 04_適合fixture仕様.md は TECH-010 と TECH-011 に分かれたが、リンクはすべて TECH-010 へ向ける。REQ-024 AC-02）
+LEGACY_PATH_TO_TECH_ID: dict[str, str] = {
+    "docs/02.設計書/01_システム構成.md": "TECH-002",
+    "docs/02.設計書/02_品質属性と安全境界.md": "TECH-003",
+    "docs/02.設計書/03_SDDフロー.md": "TECH-004",
+    "docs/02.設計書/04_運用手順.md": "TECH-005",
+    "docs/02.設計書/05_ユースケース.md": "TECH-006",
+    "docs/03.詳細設計/00_共通契約/01_結果・診断・終了コード.md": "TECH-007",
+    "docs/03.詳細設計/00_共通契約/02_安全な入出力・互換性.md": "TECH-008",
+    "docs/03.詳細設計/00_共通契約/03_コンテキストのハッシュ値の正規化仕様.md": "TECH-009",
+    "docs/03.詳細設計/00_共通契約/04_適合fixture仕様.md": "TECH-010",
+    "docs/03.詳細設計/00_共通契約/05_診断レジストリ.md": "TECH-012",
+    "docs/03.詳細設計/00_共通契約/06_Core実行環境・CLI基盤契約.md": "TECH-013",
+    "docs/03.詳細設計/01_EARS-AI/01_EARS-AI言語・意味中間表現仕様.md": "TECH-014",
+    "docs/03.詳細設計/01_EARS-AI/02_EARS-AI適合性・移行仕様.md": "TECH-015",
+    "docs/03.詳細設計/01_EARS-AI/03_EARS-AI例・アンチパターン.md": "TECH-016",
+    "docs/03.詳細設計/02_仕様文書モデル/01_ワークスペース・設定仕様.md": "TECH-017",
+    "docs/03.詳細設計/02_仕様文書モデル/02_文書・フロントマター・状態仕様.md": "TECH-018",
+    "docs/03.詳細設計/02_仕様文書モデル/03_文書種別・本文テンプレート.md": "TECH-019",
+    "docs/03.詳細設計/02_仕様文書モデル/04_関係・トレースモデル.md": "TECH-020",
+    "docs/03.詳細設計/02_仕様文書モデル/05_複合ワークスペース仕様.md": "TECH-021",
+    "docs/03.詳細設計/03_操作仕様/01_context.md": "TECH-022",
+    "docs/03.詳細設計/03_操作仕様/02_check.md": "TECH-023",
+    "docs/03.詳細設計/03_操作仕様/03_verify.md": "TECH-024",
+    "docs/03.詳細設計/03_操作仕様/04_doctor.md": "TECH-025",
+    "docs/03.詳細設計/03_操作仕様/05_書込み操作.md": "TECH-026",
+    "docs/03.詳細設計/03_操作仕様/06_verifyの補助操作.md": "TECH-027",
+    "docs/03.詳細設計/03_操作仕様/07_index.md": "TECH-028",
+}
+LEGACY_MIGRATED_TECH_PATHS = frozenset(LEGACY_PATH_TO_TECH_ID)
 FORBIDDEN_LEGACY_LINK_TARGETS = LEGACY_MIGRATED_TECH_PATHS | frozenset(
     {
         "docs/03.詳細設計/README.md",
@@ -114,6 +114,18 @@ FORBIDDEN_LEGACY_LINK_TARGETS = LEGACY_MIGRATED_TECH_PATHS | frozenset(
         "docs/用語集.md",
     }
 )
+
+# 移管済みでない旧 README.md・用語集.md の読者向けの行き先（REQ-024 AC-02）
+LEGACY_INDEX_TARGETS: dict[str, str] = {
+    "docs/03.詳細設計/README.md": "../../docs/README.md",
+    "docs/03.詳細設計/03_操作仕様/README.md": "../../docs/book/core-operations.md",
+    "docs/02.設計書/10_決定記録/README.md": "../../docs/book/decisions.md",
+    "docs/用語集.md": "../../docs/glossary.md",
+}
+
+# 旧 10_決定記録/ 112 ファイルの名前と内容を束ねた SHA-256（REQ-024 AC-01 の無変更。構成 5 で削除するまで固定する）
+LEGACY_ADR_DIR_PARTS = ("docs", "02.設計書", "10_決定記録")
+EXPECTED_LEGACY_ADR_DIGEST = "b2b129852193184cb8c319f7b426955ef37d0aa72408c7e797f53c9d27053b35"
 
 # 新規 doc build 生成先を指す 9 リンク（異状態 ADR 間 8 件 + docs/book/decisions.md 1 件）
 PLANNED_NEW_GENERATED_TARGETS = frozenset(
@@ -391,8 +403,8 @@ def normalize_links_for_adr_parity(
     """コードフェンス・インラインコード外の相対リンクを本文突合用に正規化する。
 
     原文側で `broken_targets_in_source` に該当する切れリンクは、移管後の解除テキスト
-    （`` `basename` `` または ``label（旧 `basename`）``）へ写像し、生存相対リンクは
-    URL 部を `<REL_LINK>` へ揃える。
+    （`` `旧パス` `` または ``label（旧 `旧パス`）``。旧パスはルートからの相対パス）へ写像し、
+    生存相対リンクは URL 部を `<REL_LINK>` へ揃える（行き先は `validate_adr_link_targets` が照合する）。
     """
     normalized: list[str] = []
     closing_fence: re.Pattern[str] | None = None
@@ -422,8 +434,10 @@ def normalize_links_for_adr_parity(
             if _SCHEME_RE.match(target) or target.startswith(("/", "#")):
                 continue
             if broken_targets_in_source is not None and target in broken_targets_in_source:
-                basename = unquote(target.split("#", 1)[0].split("?", 1)[0]).rsplit("/", 1)[-1]
-                rep = f"`{basename}`" if label == basename else f"{label}（旧 `{basename}`）"
+                old_path = collapse_relative_target(LEGACY_ADR_DIR_PARTS, target)
+                if old_path is None:
+                    raise ValueError(f"原文の切れリンクを解決できません: {target!r}")
+                rep = f"`{old_path}`" if label == old_path.rsplit("/", 1)[-1] else f"{label}（旧 `{old_path}`）"
                 replacements.append((match.start(), match.end(), rep))
             else:
                 replacements.append((match.start(3), match.end(3), "<REL_LINK>"))
@@ -525,6 +539,63 @@ def validate_adr_baseline_parity(
     return errors
 
 
+def expected_adr_link_target(aid: str, source_target: str) -> str | None:
+    """旧 ADR の生存相対リンクから、REQ-024 AC-02 が定める移管後のリンク（アンカー保持）を求める。"""
+    resolved = collapse_relative_target(LEGACY_ADR_DIR_PARTS, source_target)
+    if resolved is None:
+        return None
+    _, marker, fragment = source_target.partition("#")
+    anchor = marker + fragment
+    adr = re.fullmatch(r"docs/02\.設計書/10_決定記録/(ADR-\d{3})_[^/]+\.md", resolved)
+    if adr:
+        ref = adr.group(1)
+        if (ref in SUPERSEDED_ADR_SET) == (aid in SUPERSEDED_ADR_SET):
+            return f"{ref}.md{anchor}"
+        return f"../../docs/{'archive' if ref in SUPERSEDED_ADR_SET else 'specs'}/{ref}.md{anchor}"
+    if resolved in LEGACY_PATH_TO_TECH_ID:
+        return f"../../docs/specs/{LEGACY_PATH_TO_TECH_ID[resolved]}.md{anchor}"
+    if resolved in LEGACY_INDEX_TARGETS:
+        return LEGACY_INDEX_TARGETS[resolved] + anchor
+    return f"../../{resolved}{anchor}"
+
+
+def validate_adr_link_targets(
+    adr_texts: dict[str, str],
+    source_texts: dict[str, str],
+    broken_targets_by_adr: dict[str, frozenset[str]],
+) -> list[str]:
+    """111 ADR の全相対リンクが、原文の同じ位置のリンクから導いた行き先とアンカーに一致することを検査する。"""
+    errors: list[str] = []
+    for aid in ALL_ADR_IDS:
+        expected = [
+            expected_adr_link_target(aid, target)
+            for _, target in extract_relative_links(source_texts[aid])
+            if target not in broken_targets_by_adr[aid]
+        ]
+        actual = extract_relative_links(adr_texts[aid])
+        if len(actual) != len(expected):
+            errors.append(f"{aid}: 相対リンク数が一致しません: actual={len(actual)}, expected={len(expected)}")
+            continue
+        for (lineno, target), want in zip(actual, expected):
+            if target != want:
+                errors.append(f"{aid}:L{lineno}: リンク先が一致しません: actual={target!r}, expected={want!r}")
+    return errors
+
+
+def digest_named_files(files: dict[str, bytes]) -> str:
+    """ファイル名と内容の組を名前順に束ねた SHA-256 を返す。"""
+    digest = hashlib.sha256()
+    for name in sorted(files):
+        digest.update(name.encode() + b"\0" + hashlib.sha256(files[name]).digest())
+    return digest.hexdigest()
+
+
+def is_later_adr_id(doc_id: str) -> bool:
+    """移管の後に正本へ直接加えた ADR（ADR-112 以降）の ID かを返す。"""
+    match = re.fullmatch(r"ADR-(\d{3,})", doc_id)
+    return match is not None and int(match.group(1)) > len(ALL_ADR_IDS)
+
+
 def validate_doc_config_decisions(config: dict[str, Any]) -> list[str]:
     """bitz-doc.yaml の `sdd-extension` 章（REQ-024）と `decisions` 章（accepted 100 件）を検査する。"""
     errors: list[str] = []
@@ -563,9 +634,14 @@ def validate_doc_config_decisions(config: dict[str, Any]) -> list[str]:
         if decisions.get("title") != "設計判断記録（ADR）":
             errors.append(f"decisions 章の title が一致しません: {decisions.get('title')!r}")
         actual_docs = tuple(decisions.get("docs", []))
-        if actual_docs != ACCEPTED_ADR_IDS:
+        later_docs = actual_docs[len(ACCEPTED_ADR_IDS) :]
+        if (
+            actual_docs[: len(ACCEPTED_ADR_IDS)] != ACCEPTED_ADR_IDS
+            or not all(is_later_adr_id(doc_id) for doc_id in later_docs)
+            or list(later_docs) != sorted(later_docs, key=lambda doc_id: int(doc_id[4:]) if is_later_adr_id(doc_id) else 0)
+        ):
             errors.append(
-                f"decisions 章の docs が accepted 100 件（ID 昇順）と一致しません: "
+                f"decisions 章の docs が accepted 100 件（ID 昇順）＋ADR-112 以降（ID 昇順）と一致しません: "
                 f"len={len(actual_docs)}, missing={sorted(ACCEPTED_ADR_SET - set(actual_docs))}, "
                 f"extra={sorted(set(actual_docs) - ACCEPTED_ADR_SET)}"
             )
@@ -852,7 +928,7 @@ def _load_legacy_adrs() -> tuple[dict[str, str], dict[str, frozenset[str]]]:
         source_texts[aid] = text
         broken: set[str] = set()
         for _, raw_target in extract_relative_links(text):
-            resolved = collapse_relative_target(("docs", "02.設計書", "10_決定記録"), raw_target)
+            resolved = collapse_relative_target(LEGACY_ADR_DIR_PARTS, raw_target)
             if resolved is None or not (ROOT / resolved).exists():
                 broken.add(raw_target)
         broken_by_adr[aid] = frozenset(broken)
@@ -924,7 +1000,8 @@ class SelfAdrBaselineSpecTests(unittest.TestCase):
     def test_ac01_baseline_111_adr_parity_tags_ears_clean_and_legacy_untouched(self) -> None:
         """AC-01: 111 ADR の存在・状態・2 行要約・原文突合・EARS-AI 誤爆 0・check/lint clean・旧 112 件保持。"""
         self.assertTrue(DECISIONS_DIR.is_dir() and not DECISIONS_DIR.is_symlink())
-        actual_entries = sorted(p.name for p in DECISIONS_DIR.iterdir())
+        # ADR-112 以降は正本の .spec/decisions/ へ直接加えるので、111 件のほかに許す
+        actual_entries = sorted(p.name for p in DECISIONS_DIR.iterdir() if not is_later_adr_id(p.name.removesuffix(".md")))
         expected_entries = [f"{aid}.md" for aid in ALL_ADR_IDS]
         self.assertEqual(actual_entries, expected_entries)
 
@@ -934,6 +1011,11 @@ class SelfAdrBaselineSpecTests(unittest.TestCase):
         )
         self.assertEqual(len(legacy_files), 112, f"旧 10_決定記録/ のファイル数が 112 ではありません: {len(legacy_files)}")
         self.assertIn("README.md", legacy_files)
+        self.assertEqual(
+            digest_named_files({name: (LEGACY_ADR_DIR / name).read_bytes() for name in legacy_files}),
+            EXPECTED_LEGACY_ADR_DIGEST,
+            "旧 10_決定記録/ の内容が変わっています（構成 5 までは変更も削除もしない。新しい ADR は .spec/decisions/ へ加える）",
+        )
 
         adr_texts: dict[str, str] = {}
         for aid in ALL_ADR_IDS:
@@ -951,6 +1033,7 @@ class SelfAdrBaselineSpecTests(unittest.TestCase):
         )
         self.assertEqual(broken_occurrences, 55)
         self.assertEqual(validate_adr_baseline_parity(adr_texts, source_texts, broken_by_adr), [])
+        self.assertEqual(validate_adr_link_targets(adr_texts, source_texts, broken_by_adr), [])
 
         index_res = _run_bitz(["index", "--format", "json"], cwd=ROOT)
         self.assertEqual(index_res.returncode, 0, index_res.stderr)
