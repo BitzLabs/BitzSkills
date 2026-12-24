@@ -1,0 +1,93 @@
+{
+  "operation": "verify",
+  "status": "passed",
+  "exitCode": 0,
+  "source": "stdout",
+  "sha256": "9f2cdc3ddee6da263d49251f15643e3d13bd2f4105abd1edb4a85fcd28327c8b",
+  "subjectCommit": "5c01fb80e681a3fcd370c86d43758cc617baf4f1",
+  "role": "current_gate",
+  "roleReason": "bitz-sdd record verify が subjectCommit の作業ツリーで実行した結果",
+  "argv": [
+    "bitz",
+    "verify",
+    "TASK-054",
+    "--format",
+    "json"
+  ],
+  "cwd": ".",
+  "rawResult": {
+    "schemaVersion": "1.0",
+    "operation": "verify",
+    "status": "passed",
+    "scope": "selected",
+    "workspace": {
+      "id": "root",
+      "path": "."
+    },
+    "targetResults": [
+      {
+        "target": "TASK-054",
+        "status": "passed",
+        "contextDigest": "sha256:e1850f60313974a08e7af584011458639e4dc2d016befc80a5f80d231617d40b",
+        "statements": [
+          "REQ-024:AC-01",
+          "REQ-024:AC-02",
+          "REQ-024:AC-03",
+          "REQ-024:AC-04",
+          "REQ-024:AC-05"
+        ],
+        "bindingRefs": [
+          "root::tools-arch"
+        ],
+        "diagnostics": []
+      }
+    ],
+    "revision": {
+      "commit": "5c01fb80e681a3fcd370c86d43758cc617baf4f1",
+      "dirty": false
+    },
+    "commands": [
+      {
+        "bindingId": "root::tools-arch",
+        "workspaceId": "root",
+        "name": "tools-arch",
+        "status": "passed",
+        "termination": "exit",
+        "cwd": ".",
+        "argv": [
+          "uv",
+          "run",
+          "--project",
+          "plugins/bitz-core",
+          "--with",
+          "ruff==0.17.8",
+          "--with",
+          "coverage==7.18.0",
+          "python",
+          "tests/bitz-core/run_test_files.py",
+          "tests/tools/test_self_adr_baseline_spec.py"
+        ],
+        "tests": [
+          "tests/tools/test_self_adr_baseline_spec.py"
+        ],
+        "covers": [
+          "REQ-024:AC-01",
+          "REQ-024:AC-02",
+          "REQ-024:AC-03",
+          "REQ-024:AC-04",
+          "REQ-024:AC-05"
+        ],
+        "exitCode": 0,
+        "timeoutSeconds": 300,
+        "stdoutExcerpt": "",
+        "stderrExcerpt": ".....\n----------------------------------------------------------------------\nRan 5 tests in 35.782s\n\nOK\n",
+        "stdoutTruncated": false,
+        "stderrTruncated": false,
+        "durationMs": 35904
+      }
+    ],
+    "durationMs": 36215,
+    "diagnostics": []
+  },
+  "stderr": ""
+}

@@ -23,3 +23,9 @@
 - 行ったこと: 実装（389025f98）と doc build（a63bde751）を別のコミットにし、検証の記録を採り、品質レビューの1回目の依頼文を書いた
 - 検証と結果: bitz-sdd record verify TASK-054 は passed、doc build --check は更新 0 件、PYTHONHASHSEED=4242 での test_self_adr_baseline_spec.py と test_self_tech_baseline_spec.py は OK、validate_conformance.py は pending 0 で終了コード 0
 - 次に行うこと: push と PR の作成、独立の品質レビュー、CI の結果の確認を行う
+
+## 2026-12-24T15:18:59+09:00
+- 状態: 進行中
+- 行ったこと: PR #583 を作り、quality-review による1回目の独立レビュー（not_ready、major 1・minor 6・info 1）を受けて所見を直した。2026-12-23 の着手と品質計画で使ったスキルは、記録がなく分からない。2026-12-24 の再開では sdd-implement を呼んだ
+- 検証と結果: 直した後の bitz check --full は診断 0 件、record verify は passed。リンク先の取り違え・アンカーの誤り・旧 README の改変・旧パスの欠落を入れると新しい検査が検出した。ADR-112 を正本に加えた写しで test_self_*.py 4 ファイルは OK。1回目の対象の CI は必須のチェックがすべて成功した
+- 次に行うこと: 2回目の独立レビュー、直した後の CI の確認、AGENTS.md の ADR の置き場についての利用者の判断を得る
