@@ -601,7 +601,7 @@ def later_revision_line_numbers(text: str) -> frozenset[int]:
 
     対象は、`Notes` の箇条書き 1 行と `Revision History` の表 1 行のうち、ADR-112 以降の ID を書いたものだけとする。
     ほかの節の行と、後継の ID のない行は対象にしない。元からある行を書き換えれば、元の行が欠けて突合で検出される。
-    次の行が折り返しの続きか表の区切りの行であれば、既存の項目や表の途中への挿入なので、対象にしない。
+    次の行が空行か同じ種類の行の場合だけを対象にする。ほかは、既存の項目、段落、表の途中への挿入だからである。
     """
     prefixes = {"## Notes": "- ", "## Revision History": "| "}
     prefix: str | None = None
@@ -610,7 +610,7 @@ def later_revision_line_numbers(text: str) -> frozenset[int]:
     for lineno, line in enumerate(lines[:-1], start=1):
         if line.startswith("## "):
             prefix = prefixes.get(line)
-        elif prefix is not None and line.startswith(prefix) and not lines[lineno].startswith((" ", "|--")):
+        elif prefix is not None and line.startswith(prefix) and (not lines[lineno] or lines[lineno].startswith(prefix)):
             if any(is_later_adr_id(ref) for ref in re.findall(r"ADR-\d+", line)):
                 found.add(lineno)
     return frozenset(found)
