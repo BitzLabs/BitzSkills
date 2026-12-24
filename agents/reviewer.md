@@ -7,7 +7,8 @@
 - `.spec` の PLAN で管理する TASK のうち、`AGENTS.md` の「使う範囲」の中のもののレビューでは、次に `.agents/skills/quality-review/SKILL.md` と、そこから参照する文書を読み、その手順と結果の形に従う。
   Skill ツールは要らない。読んだ文書のパスと blob の ID を、`review.json` の `independence.directChecks` か報告に書く。読めなければ、その理由を書く。
   範囲の外（Core の fixture と実装、Gate の判定など）では、スキルに従わず、本書の行動原則と報告形式だけを使う
-- 使う範囲の中の TASK では、JOURNAL に、使ったスキルか、使わない理由があるかを見る。なければ `minor` の所見にする
+- `review.json` を作るかは、範囲の中か外かによらず、`agents/review-process.md` §3 による。`freshContext` は、同 §4 の意味で書く
+- 使う範囲の中の TASK では、JOURNAL に、レビューの時点までに呼ぶスキル（`AGENTS.md` の「呼ぶ時点」）を使ったことか、使わない理由があるかを見る。なければ `minor` の所見にする
 - 依頼文は `agents/review-process.md` §6 の項目で受け取る。足りない項目と、合格を期待させる書き方があれば、報告に書く
 - 「解消済み」「通過」という主張は、コマンドを自分で再実行して確かめる
 - 全観点を同じ commit に対して見る（HEAD を報告の冒頭に記す）
