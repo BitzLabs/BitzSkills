@@ -8,7 +8,8 @@
 契約は plugins/bitz-sdd/spec/03_fixtureの形式.md §5 による。§5 の1〜6に加えて、期待値が規範の結果の形
 （01_共通契約 §3 の版、§6.1 の重大度、状態、並びとまとめ、行番号、§6.2 の終了コード、02_note §11 と 04_journal §8 の report の一覧、
 08_plan_status §1、§4 と §8 の状態・今の段階・passable・着手できる TASK がない理由・並び、09_write_commands の書いたファイルと記録の対応、10_plan_pass §4〜§7 の状態・確認の項目・変更を見るコマンド、
-11_links §1、§4〜§6 の状態・診断・並び・図の距離と辺・mermaid の文字列・正しいパスの候補の形）と食い違わないことも確かめる。
+11_links §1、§4〜§6 の状態・診断・並び・図の距離と辺・mermaid の文字列・正しいパスの候補の形、
+14_scope §1、§3.2、§5、§6 の状態・止まる手順ごとの診断・並び・分け方の重なり・TASK の対応）と食い違わないことも確かめる。
 
 実行の例:
     uv run fixtures/bitz-sdd/validate_fixtures.py
@@ -61,7 +62,7 @@ LINE_CODES = {  # 01_共通契約 §6.1 の line の表
     "JOURNAL-CLOSED",
     "GLOSSARY-FORBID-TERM",
 }
-TOOL_VERSION = "0.15.0"  # 01_共通契約 §3（複合ワークスペースのドキュメント生成の版）
+TOOL_VERSION = "0.16.0"  # 01_共通契約 §3（変更範囲の比較の版）
 DOC_BUILD_ERROR_CODES = {"EXT-WORKSPACE-MISSING", "EXT-CORE-UNAVAILABLE", "EXT-CORE-INDEX-UNAVAILABLE"}
 DOC_BUILD_STOP_EARLY = DOC_BUILD_ERROR_CODES | {
     "EXT-CORE-CHECK-FAILED",
@@ -75,6 +76,15 @@ CONNECTION_OPERATIONS = ("links", "graph")
 # links と graph で、1件だけで状態を error にする診断（11_links §1 の1と2、§2.1 の1と3。01_共通契約 §4.2 の最後の段落）
 CONNECTION_STOPPING = {"EXT-WORKSPACE-MISSING", "EXT-MULTI-UNSUPPORTED", "EXT-CORE-UNAVAILABLE", "EXT-CORE-INDEX-UNAVAILABLE"}
 CONNECTION_CODES = CONNECTION_STOPPING | {"EXT-DOCUMENT-UNAVAILABLE", "EXT-CORE-INDEX-FAILED", "EXT-INPUT-CHANGED"}
+# scope が止まる手順ごとの診断（14_scope §1）。手順3の2つの組は、先のものがあれば後のものを判定しない。
+SCOPE_STOPS = (
+    {"EXT-WORKSPACE-MISSING"}, {"EXT-MULTI-UNSUPPORTED"}, {"EXT-CORE-UNAVAILABLE"}, {"EXT-CORE-CHECK-FAILED"},
+    {"SCOPE-TASK-UNREADABLE", "EXT-BASE-UNAVAILABLE"}, {"EXT-TARGET-UNAVAILABLE"},
+    {"EXT-GIT-UNAVAILABLE"},
+    {"DOC-CONFIG-SCHEMA", "DOC-MANIFEST-INVALID", "EXT-BASE-UNAVAILABLE"},
+)
+SCOPE_RESERVED = {".spec/journal": "journal", ".spec/plans": "plans"}  # 14_scope §5 の1と2
+SCOPE_RECORD = re.compile(r"\.spec/extensions/[^/]+/(?:(TASK-[0-9]{3,})/)?.+", re.DOTALL)  # 同 §5 の3と、§6 の excluded.records[] の task。パスは改行を含みうる
 COMMIT_PLACEHOLDER_START = "{{commit:"
 EXIT_BY_STATUS = {"passed": 0, "passed_with_warnings": 0, "ready": 0, "failed": 1, "error": 3}
 WRITTEN_CHANGES = {"created": "created", "appended": "modified", "modified": "modified"}  # written の change と files の change（03 §5 の1）
@@ -410,6 +420,56 @@ def check_doc_build_result(name: str, args: list[str], result: dict, files: obje
                         problems.append(f"{name}: {manifest_path} がインデント 2・末尾改行ありの整形でない（13 §3）")
                     if manifest_obj.get("files") != sorted((*written, *unchanged)):
                         problems.append(f"{name}: {manifest_path} の files が written + unchanged の辞書順と一致しない（13 §3）")
+
+
+def scope_class(path: str) -> str | None:
+    """パスだけで決まる、比べないファイルの分類（14_scope §5 の1〜3）。"""
+    for root, kind in SCOPE_RESERVED.items():
+        if path == root or path.startswith(root + "/"):
+            return kind
+    return "records" if SCOPE_RECORD.fullmatch(path) else None
+
+
+def check_scope_result(name: str, args: list[str], result: dict, exit_code: object, problems: list[str]) -> None:
+    """scope の期待値が、14_scope §1、§3.2、§5、§6 の中で食い違わないかを確かめる。スキーマが求める形は、ここでは見ない。"""
+    if exit_code != EXIT_BY_STATUS[result["status"]]:
+        problems.append(f"{name}: 終了コードが status {result['status']} の {EXIT_BY_STATUS[result['status']]} でない（14 §1）")
+    excluded = result["excluded"]
+    lists = {key: result[key] for key in ("requested", "compared", "waiting", "added", "outside", "outsideWorkspace", "inside")}
+    lists |= {f"excluded.{key}": value for key, value in excluded.items()}
+    lists |= {f"inside の {item['path']} の tasks": item["tasks"] for item in result["inside"]}
+    lists |= {f"waiting の {item['id']} の requires": item["requires"] for item in result["waiting"]}
+    lists |= {f"added の {item['id']} の changes": item["changes"] for item in result["added"]}
+    for where, items in lists.items():
+        keys = [item.get("id", item.get("path")) if isinstance(item, dict) else item for item in items]
+        if keys != sorted(set(keys)):
+            problems.append(f"{name}: {where} がコードポイントの順でないか、重複がある（14 §6）")
+    if result["requested"] != sorted(arg for arg in args if re.fullmatch(r"TASK-[0-9]{3,}", arg)):
+        problems.append(f"{name}: requested が args の TASK の ID と一致しない（14 §6）")
+    if result["status"] == "error":
+        codes = {d.get("code") for d in result["diagnostics"]}
+        if not any(codes <= stop for stop in SCOPE_STOPS):
+            problems.append(f"{name}: scope の error の診断 {sorted(codes, key=str)} が、1つの手順で返るものでない（14 §1）")
+        return
+    compared, waiting = {item["id"] for item in result["compared"]}, {item["id"] for item in result["waiting"]}
+    if compared & waiting:
+        problems.append(f"{name}: compared と waiting の両方にある TASK がある（14 §3.2）")
+    if result["requested"] and compared != set(result["requested"]):
+        problems.append(f"{name}: 指定した TASK と compared が一致しない（14 §3.2）")
+    if not {item["id"] for item in result["added"]} <= compared | waiting:
+        problems.append(f"{name}: added に、compared にも waiting にもない TASK がある（14 §3.4）")
+    if not {task for item in result["inside"] for task in item["tasks"]} <= compared:
+        problems.append(f"{name}: inside の tasks に、比べる TASK でないものがある（14 §6）")
+    placed = [(item if isinstance(item, str) else item["path"], kind) for kind, items in {"outside": result["outside"], "inside": result["inside"], **excluded}.items() for item in items]
+    if len({path for path, _ in placed}) != len(placed):
+        problems.append(f"{name}: 2つ以上の分類に入るファイルがある（14 §5）")
+    for path, kind in placed:
+        if scope_class(path) != (kind if kind in ("journal", "plans", "records") else None):
+            problems.append(f"{name}: {path} の分類が {kind} でない（14 §5 の1〜3）")
+    for item in excluded["records"]:
+        match = SCOPE_RECORD.fullmatch(item["path"])
+        if match and (item["task"] != match.group(1) or item["compared"] != (item["task"] in compared)):
+            problems.append(f"{name}: 記録 {item['path']} の task か compared が、パスと比べる TASK から決まるものでない（14 §6）")
 
 
 def check_write_result(name: str, result: dict, files: object, exit_code: object, problems: list[str]) -> None:
@@ -869,6 +929,8 @@ def check_expected(name: str, manifest: dict, expected: object, problems: list[s
         check_connection_result(name, result, exit_code, problems)
     if operation == "doc-build" and not violations:
         check_doc_build_result(name, [arg for arg in args or [] if isinstance(arg, str)], result, files, exit_code, problems)
+    if operation == "scope" and not violations:
+        check_scope_result(name, [arg for arg in args or [] if isinstance(arg, str)], result, exit_code, problems)
     if operation == "report-overdue":
         if status == "passed" and exit_code != 0:
             problems.append(f"{name}: report の passed の終了コードが0でない（06 §7 の6）")

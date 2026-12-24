@@ -1,0 +1,10 @@
+{
+  "schemaVersion": "1.0",
+  "generator": "bitz-sdd",
+  "files": [
+    "README.md",
+    "archive/old.md",
+    "kept.md",
+    "same.md"
+  ]
+}

@@ -1,8 +1,8 @@
 # bitz-sdd の受入れの fixture
 
-`bitz-sdd` の受入れの fixture である。第1段（note の検査）、第2段（JOURNAL と spike、放置した TASK の報告）、第3段（MS と PLAN の静的な検査、TASK のリスクの帯、report --overdue）、第4段（PLAN の通過の条件の評価、記録の古さ、検査の保護）、第5段の前半（書くコマンドの `record verify`、`journal add`、`plan new`）と後半（段階の通過の記録の `plan pass` と `record verify --plan`）を含み、その後の使いにくさの改良（止まった理由、足りない確認、変更を見るコマンド、`record verify --plan --all-phases`）と、文書のつながり（`links`、`graph`、切れたリンクの正しいパスの提示）、実地の利用で見つけた使いにくさの改良（記録した後の `manual` の評価し直し、記録の中の手元の絶対パスの警告 `EXT-RECORD-LOCAL-PATH`）、用語集 spec と `lint` の用語集検査（`.spec/glossary/*.yaml`）、単一・複合ワークスペースのドキュメント生成 `doc build` / `--check` と章立てマニフェスト検査（`.spec/extensions/bitz-doc.yaml`）までの規範（0.15.0）に期待値を合わせている。形と道具の契約は
+`bitz-sdd` の受入れの fixture である。第1段（note の検査）、第2段（JOURNAL と spike、放置した TASK の報告）、第3段（MS と PLAN の静的な検査、TASK のリスクの帯、report --overdue）、第4段（PLAN の通過の条件の評価、記録の古さ、検査の保護）、第5段の前半（書くコマンドの `record verify`、`journal add`、`plan new`）と後半（段階の通過の記録の `plan pass` と `record verify --plan`）を含み、その後の使いにくさの改良（止まった理由、足りない確認、変更を見るコマンド、`record verify --plan --all-phases`）と、文書のつながり（`links`、`graph`、切れたリンクの正しいパスの提示）、実地の利用で見つけた使いにくさの改良（記録した後の `manual` の評価し直し、記録の中の手元の絶対パスの警告 `EXT-RECORD-LOCAL-PATH`）、用語集 spec と `lint` の用語集検査（`.spec/glossary/*.yaml`）、単一・複合ワークスペースのドキュメント生成 `doc build` / `--check` と章立てマニフェスト検査（`.spec/extensions/bitz-doc.yaml`）、変えたファイルと TASK の変更範囲の比較 `scope` までの規範（0.16.0）に期待値を合わせている。形と道具の契約は
 [`plugins/bitz-sdd/spec/03_fixtureの形式.md`](../../../plugins/bitz-sdd/spec/03_fixtureの形式.md) による。
-期待値は、規範（`plugins/bitz-sdd/spec/01_共通契約.md`、`02_note.md`、`04_journal.md`、`05_spike.md`、`06_ms.md`、`07_plan.md`、`08_plan_status.md`、`09_write_commands.md`、`10_plan_pass.md`、`11_links.md`、`12_glossary.md`、`13_doc_build.md`）と `plugins/bitz-sdd/schemas/` だけを根拠に決め、実装を読んで合わせていない。
+期待値は、規範（`plugins/bitz-sdd/spec/01_共通契約.md`、`02_note.md`、`04_journal.md`、`05_spike.md`、`06_ms.md`、`07_plan.md`、`08_plan_status.md`、`09_write_commands.md`、`10_plan_pass.md`、`11_links.md`、`12_glossary.md`、`13_doc_build.md`、`14_scope.md`）と `plugins/bitz-sdd/schemas/` だけを根拠に決め、実装を読んで合わせていない。
 
 ## 道具
 
@@ -23,10 +23,11 @@
   `EXT-CORE-CHECK-FAILED` を期待する fixture では Core が通過状態でないこと、期待しない fixture では通過状態（`passed` か `passed_with_warnings`）であることを確かめる。
   `record verify` の fixture では、TASK ごとに Core の `verify` を実行し、期待する記録の `status`、終了コード、コミットが、Core の結果と合い、`failed` なら `commands` に `failed` の項目があること（09 §3.4 の4）を確かめる。`EXT-VERIFY-UNUSABLE` と `EXT-TREE-DIRTY` の fixture では、Core の結果を表示するだけで、判定しない。`record verify --plan` の fixture では、期待する記録の TASK だけを実行する（どの TASK を選ぶかは `plan_reference.py` が確かめる）。
   `links` と `graph` の JSON の形の fixture では、Core の `index --format json` を実行し、`EXT-CORE-INDEX-FAILED` を期待する fixture では索引が 11 §2.1 の2で通らないこと、期待しない fixture では通ること（`status`、`scope`、`workspaces`、`documentCount`）を確かめる。`doc build` の JSON の形の fixture では、複合ワークスペースなら Core の `check --all-workspaces --format json` と `index --all-workspaces --format json`、単一ワークスペースなら `check --full --format json` と `index --format json` を実行し、`EXT-CORE-CHECK-FAILED`・`EXT-CORE-INDEX-FAILED` の期待と一致することを確かめる。
+  `scope` の JSON の形の fixture では、`scope` と同じく `--base` を渡さずに（14 §1 の1）Core の `check --full --format json` を実行し、`EXT-CORE-CHECK-FAILED` の期待と一致することを確かめる。
 - `HOME` を一時ディレクトリに変えても uv のキャッシュと Python を使い直せるよう、`UV_CACHE_DIR` と `UV_PYTHON_INSTALL_DIR` が未設定なら、`uv cache dir` と `uv python dir` の値を渡す（03 §3 の4）。
 - 段のコミットのメッセージは、段の配列の1始まりの番号で `step <番号>` とする（03 §3 の3）。`report --stale` の期待値の `lastCommit` は、この道具で段を行った作業ツリーで
   `git log -1 -- <パス>` が返すコミットの ID であり、作者と記録者と日時とメッセージを固定しているので、どの環境でも同じになる。
-- `validate_fixtures.py` は、03 §5 の1〜6に加えて、期待値が 01 §6.1 と §6.2（重大度、状態、並びとまとめ、行番号、終了コード）、02 §11 と 04 §8（items の並び、note と TASK のそれぞれの閾値、noteDays と taskDays）、06 §7（report --overdue の並び、passed の診断が空）、08 §1、§4、§4.1 と §8（状態、今の段階、passable、null の範囲、並び、`nextTasksReason` と `otherTasks` の対応、error の形）、09 §1.1、§1.4、§3.5、§3.5.1、§4.5、§5.4（書いたファイルの置き場と、`written`、`records`、`task`、`plan` の対応、`record verify` の状態と `EXT-RECORD-LOCAL-PATH` のパス）、10 §4〜§7（`ready` と状態、`manual` の条件の結果（記録したら `passed`、ほかは `unknown`）、確認の項目の番号と並び、受け付けない確認の result、足りない確認の診断、`changeCommands` のパス）、11 §1、§4〜§6（`links` と `graph` の状態と診断と終了コード、出入りの配列の並び、自分の ID の扱い、図の節点の並びと距離と辺、`root`、`nodes`、`edges` から決まる `mermaid`、`suggestions` の target の重複と `./`）、13 §1.2・§3・§6・§7（`doc build` の状態・`checkOnly`・`outputDir`・`written`/`unchanged`/`deleted`・`DOC-BUILD-STALE`・`files`・`.bitz-doc-manifest.json` の整合）、01 §3 の版（0.15.0）と食い違わないことも確かめる。
+- `validate_fixtures.py` は、03 §5 の1〜6に加えて、期待値が 01 §6.1 と §6.2（重大度、状態、並びとまとめ、行番号、終了コード）、02 §11 と 04 §8（items の並び、note と TASK のそれぞれの閾値、noteDays と taskDays）、06 §7（report --overdue の並び、passed の診断が空）、08 §1、§4、§4.1 と §8（状態、今の段階、passable、null の範囲、並び、`nextTasksReason` と `otherTasks` の対応、error の形）、09 §1.1、§1.4、§3.5、§3.5.1、§4.5、§5.4（書いたファイルの置き場と、`written`、`records`、`task`、`plan` の対応、`record verify` の状態と `EXT-RECORD-LOCAL-PATH` のパス）、10 §4〜§7（`ready` と状態、`manual` の条件の結果（記録したら `passed`、ほかは `unknown`）、確認の項目の番号と並び、受け付けない確認の result、足りない確認の診断、`changeCommands` のパス）、11 §1、§4〜§6（`links` と `graph` の状態と診断と終了コード、出入りの配列の並び、自分の ID の扱い、図の節点の並びと距離と辺、`root`、`nodes`、`edges` から決まる `mermaid`、`suggestions` の target の重複と `./`）、13 §1.2・§3・§6・§7（`doc build` の状態・`checkOnly`・`outputDir`・`written`/`unchanged`/`deleted`・`DOC-BUILD-STALE`・`files`・`.bitz-doc-manifest.json` の整合）、14 §1、§3.2、§5、§6（`scope` の状態と終了コード、止まる手順ごとの診断、配列の並び、分類の重なり、`requested`・`compared`・`waiting`・`added`・`inside` の TASK の対応、記録の `task` と `compared`）、01 §3 の版（0.16.0）と食い違わないことも確かめる。
   `expected.json` の `text`（03 §4）は、`graph` の text の形の fixture だけに書け、mermaid の文字列の形（`graph LR`、節点、辺、`style` の行と最後の LF）であることを確かめる。`graph` の text の形の error は標準出力へ何も書かない（11 §5）ので、`stdout: "empty"` で終了コード3を認め、そのときは `stderr: "nonempty"` を求める（03 §5 の5 の例外）。
   `EXT-CORE-INDEX-UNAVAILABLE` と `EXT-INPUT-CHANGED` は fixture で作れない（fixture の Core は索引を持ち、CLI の実行の途中に Core の文書を変えられない）ので、陽性の例を求めず、陰性の例だけを求める（03 §5 の3 の例外。実装の単体試験で確かめる）。
   `result` のスキーマの検証では、比べない `message` に空の文字列を、`plan status` と `plan pass` の `reasons` に空の配列を補う（スキーマはどちらも必須とするため。03 §5 の1）。
@@ -36,10 +37,22 @@
 - `test_fixture_tools.py` は、道具が誤りを見逃さないことを、わざと壊した入力で確かめる（03 §7）。`plan_reference.py` の式を変えたら、規則を1か所ずつ壊す一覧（`MUTATIONS`）の元の式も合わせる。
   08 と 10 の規則を見分ける fixture を加えたら、その規則を壊した式を一覧に足す。
 
+## scope の fixture の作り方
+
+- 中に別の Git のリポジトリがあるディレクトリは、Git のディレクトリの形をした、追跡する `store/`（コミットの ID を書いた `HEAD`、`objects/`、`refs/`）を指すシンボリックリンク `.git` を `symlinks` で作って表す（`.git` という名前のファイルは、このリポジトリに置けないため）。
+  そのディレクトリをコミットするとモード `160000` の項目になり、後の段で `.git` を消すと、取得していないサブモジュールになる。
+  後の段の `delete` に、`.git` のリンクと、空になったディレクトリをこの順に書いてコミットすると、モード `160000` の項目はインデックスからも消え、基準版だけに残せる。
+  同じ場所に普通のディレクトリを置くときは、その次の段の `overlay` で置く（1つの段の中では、`overlay` を `delete` より先に行うため）。
+  インデックスでモード `160000` の場所を、シンボリックリンクに替えない。CI の Git（手元の 2.43.0 より新しい版）は、`git status` で `expected submodule path '<場所>' not to be a symbolic link` を出して失敗する。
+- NFD の名前のファイルは `generate` で作り、`manifest.json` と `expected.json` では結合文字を `\uXXXX` で書く。
+- ディレクトリをシンボリックリンクに替えるには、前の段の `delete` で中のファイルを消してコミットし、次の段の `symlinks` で同じパスにリンクを作る（空になったディレクトリは、道具がリンクに替える）。モード `160000` の場所には使わない（上の項目）。
+- `SCOPE-PATH-002` は、Git がファイルの名前を NFD のまま出すことを前提にする。Linux でだけ確かめた。macOS の Git は、既定で名前を NFC に直して出す（`core.precomposeUnicode`）とされるので、macOS では一致しない見込みである（macOS では実行していない）。
+- `EXT-GIT-UNAVAILABLE-010` は、Git がシンボリックリンクの `.gitignore` をたどらず、標準エラー出力に警告を書くことを前提にする。Git 2.43.0 で確かめた。ほかの版では確かめていない。リンクをたどる版では、警告が出ず、一致しない見込みである。
+
 ## covers の扱い
 
 - 診断を確かめる fixture は、確かめるコードを `covers` に持つ。陽性の例は結果にそのコードが現れ、陰性の例は現れない（03 §5 の3と4）。
-- 診断コードを確かめない fixture（通過の例 `PASS-*`、`report --stale` と `report --overdue` の一覧の `REPORT-STALE-*` と `REPORT-OVERDUE-*`、引数の誤り `ARGS-*`、`VERSION-001`、`TEXT-*`、条件の評価を確かめる `PLAN-STATUS-*` と `PLAN-NEXT-*` の多く、書くコマンドの通過の例 `RECORD-VERIFY-*`、`JOURNAL-ADD-*`、`PLAN-NEW-*` の一部、`plan pass` の下見、履歴、記録を確かめる `PLAN-PASS-VIEW-*`、`PLAN-PASS-START-*`、`PLAN-PASS-EXIT-*`、`PLAN-PASS-CHECK-*`、`PLAN-PASS-COMMAND-*`、`PLAN-PASS-TASK-*`、`PLAN-PASS-REVIEW-*`、`PLAN-PASS-RECORD-*`、`PLAN-PASS-WRITE-*` の多く、文書のつながりを確かめる `LINKS-*` と `GRAPH-*` の多く）は `covers` を `[]` とする（03 §2）。
+- 診断コードを確かめない fixture（通過の例 `PASS-*`、`report --stale` と `report --overdue` の一覧の `REPORT-STALE-*` と `REPORT-OVERDUE-*`、引数の誤り `ARGS-*`、`VERSION-001`、`TEXT-*`、条件の評価を確かめる `PLAN-STATUS-*` と `PLAN-NEXT-*` の多く、書くコマンドの通過の例 `RECORD-VERIFY-*`、`JOURNAL-ADD-*`、`PLAN-NEW-*` の一部、`plan pass` の下見、履歴、記録を確かめる `PLAN-PASS-VIEW-*`、`PLAN-PASS-START-*`、`PLAN-PASS-EXIT-*`、`PLAN-PASS-CHECK-*`、`PLAN-PASS-COMMAND-*`、`PLAN-PASS-TASK-*`、`PLAN-PASS-REVIEW-*`、`PLAN-PASS-RECORD-*`、`PLAN-PASS-WRITE-*` の多く、文書のつながりを確かめる `LINKS-*` と `GRAPH-*` の多く、変更範囲の比較を確かめる `SCOPE-*`（`SCOPE-TASK-UNREADABLE-*` を除く））は `covers` を `[]` とする（03 §2）。
 
 ## 対応表
 
@@ -239,6 +252,13 @@
 | `ARGS-179` | graph に ID がなければ引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる | — | 11 §1、01 §3（引数の誤り）、§6.2 |
 | `ARGS-180` | graph に lint のオプションの --base があれば引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる | — | 01 §3（未知のオプション）、11 §1、§6.2 |
 | `ARGS-181` | ワークスペースのない場所でも、graph の --depth の誤りを先に判定し、EXT-WORKSPACE-MISSING にならないで、標準出力に何も書かず、終了コード4になる | — | 01 §3（引数の誤りはワークスペースの決定より先）、11 §1、§6.2 |
+| `ARGS-182` | ワークスペースのない場所でも EXT-WORKSPACE-MISSING にならず、--base のない scope は引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる | — | 14 §1（--base がない）、01 §3（引数の誤りはワークスペースの決定より先）、§6.2、REQ-027（基準版） |
+| `ARGS-183` | scope の数字が2桁の ID（TASK-01）は引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる | — | 14 §1（引数の誤り）、01 §3、§6.2 |
+| `ARGS-184` | scope の末尾に改行のある ID は引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる | — | 14 §1（引数の誤り）、01 §3、§10（全体に一致）、§6.2 |
+| `ARGS-185` | scope の同じ ID の2回の指定は引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる | — | 14 §1（引数の誤り）、01 §3、§6.2 |
+| `ARGS-186` | scope の ID の後の未知のオプション（--plan）は引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる | — | 14 §1、01 §3（未知のオプション）、§6.2 |
+| `ARGS-187` | 値の欠けた --base の scope は引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる | — | 14 §1、01 §3（値の欠けたオプション）、§6.2 |
+| `ARGS-188` | scope の --base の2回の指定は引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる | — | 14 §1、01 §3（同じオプションの2回以上の指定）、§6.2 |
 | `DOC-ARGS-001` | doc の後に build がない場合は引数の誤り（終了コード 4）になる | — | 13 §1.1、01 §3、§6.2 |
 | `DOC-ARGS-002` | doc の後に build 以外のサブコマンドがある場合は引数の誤り（終了コード 4）になる | — | 13 §1.1、01 §3、§6.2 |
 | `DOC-ARGS-003` | doc build に位置引数がある場合は引数の誤り（終了コード 4）になる | — | 13 §1.1、01 §3、§6.2 |
@@ -280,6 +300,10 @@
 | `DOC-CONFIG-SCHEMA-009` | 章立てマニフェストがシンボリックリンクの場合は doc build で DOC-CONFIG-SCHEMA となり書込みせず停止する | `DOC-CONFIG-SCHEMA` | 13 §1.2 の5、§2、§6 |
 | `DOC-CONFIG-SCHEMA-010` | ちょうど 64 KiB で先頭要素が .spec でない outputDir を持つ妥当な章立てマニフェストは DOC-CONFIG-SCHEMA にならない | `DOC-CONFIG-SCHEMA` | 13 §2、doc-config.schema.json |
 | `DOC-CONFIG-SCHEMA-011` | 章立てマニフェストが存在しない場合は DOC-CONFIG-SCHEMA にならない | `DOC-CONFIG-SCHEMA` | 13 §2 |
+| `DOC-CONFIG-SCHEMA-012` | scope は、基準版の章立てマニフェストの誤りと、今の版の管理マニフェストのシンボリックリンクの両方の診断を返す | `DOC-CONFIG-SCHEMA`、`DOC-MANIFEST-INVALID` | 14 §5.1、§1 の5（両方の版）、13 §2・§3、REQ-027 AC-07 |
+| `DOC-CONFIG-SCHEMA-013` | scope は、章立てマニフェストが両方の版で値を使えなければ、1件にまとめた DOC-CONFIG-SCHEMA で error になる | `DOC-CONFIG-SCHEMA` | 14 §5.1、13 §2、01 §6.1、REQ-027 AC-07 |
+| `DOC-CONFIG-SCHEMA-014` | scope は、基準版の .spec/extensions がシンボリックリンクなら、先に妥当な章立てマニフェストがあってもたどらずに DOC-CONFIG-SCHEMA とし、その版の既定の docs の壊れた管理マニフェストは調べない | `DOC-CONFIG-SCHEMA`、`DOC-MANIFEST-INVALID` | 14 §5.1（途中の要素のシンボリックリンク、値を使えない版の管理マニフェスト）、REQ-027 AC-07 |
+| `DOC-CONFIG-SCHEMA-015` | scope は、今の版の .spec/extensions がシンボリックリンクなら、先に妥当な章立てマニフェストがあってもたどらずに DOC-CONFIG-SCHEMA とし、その版の既定の docs の壊れた管理マニフェストは調べない | `DOC-CONFIG-SCHEMA`、`DOC-MANIFEST-INVALID` | 14 §5.1（途中の要素のシンボリックリンク、値を使えない版の管理マニフェスト）、REQ-027 AC-07 |
 | `DOC-CONFIG-UNCLASSIFIED-001` | chapters ありで未分類の現行有効文書がある場合は lint で DOC-CONFIG-UNCLASSIFIED（info）になる | `DOC-CONFIG-UNCLASSIFIED` | 13 §2.1 |
 | `DOC-CONFIG-UNCLASSIFIED-002` | chapters ありで未分類の現行有効文書がある場合は doc build で info 診断を出しつつ book/unclassified.md を生成して通過する | `DOC-CONFIG-UNCLASSIFIED` | 13 §1.2、§2.1、§4、§4.1、§6 |
 | `DOC-CONFIG-UNCLASSIFIED-003` | chapters 未指定または空配列のときは現行有効文書があっても DOC-CONFIG-UNCLASSIFIED にならない | `DOC-CONFIG-UNCLASSIFIED` | 13 §2.1 |
@@ -290,6 +314,7 @@
 | `DOC-MANIFEST-INVALID-002` | 既存の .bitz-doc-manifest.json がスキーマ違反の場合は書込み・削除せず DOC-MANIFEST-INVALID で停止する | `DOC-MANIFEST-INVALID` | 13 §1.2 の8、§3、§6 |
 | `DOC-MANIFEST-INVALID-003` | 既存の .bitz-doc-manifest.json がシンボリックリンクの場合は DOC-MANIFEST-INVALID で停止する | `DOC-MANIFEST-INVALID` | 13 §1.2 の8、§3、§6 |
 | `DOC-MANIFEST-INVALID-004` | 妥当な .bitz-doc-manifest.json がある場合の再生成は DOC-MANIFEST-INVALID にならない | `DOC-MANIFEST-INVALID` | 13 §3、§6 |
+| `DOC-MANIFEST-INVALID-005` | scope は、基準版の outputDir の壊れた JSON の管理マニフェストと、今の版の outputDir のスキーマに合わない管理マニフェストの両方に DOC-MANIFEST-INVALID を返す | `DOC-MANIFEST-INVALID` | 14 §5.1、§1 の5（両方の版）、13 §3、REQ-027 AC-07 |
 | `DOC-MULTI-BUILD-001` | 複合ワークスペースのルートから doc build を実行すると全体表紙と <ws-id>/ 配下に全ワークスペース分を一括生成し手書き資料と共存する | — | 13 §7.1〜§7.3、§7.6 |
 | `DOC-MULTI-BUILD-002` | 複合ワークスペースのメンバー配下サブディレクトリから doc build を実行してもルート実行と同一の docs/ 配下・マニフェスト・結果 JSON になる | — | 13 §7.1〜§7.3、§7.6 |
 | `DOC-MULTI-BUILD-003` | 複合ワークスペースで --workspace にメンバー配下を指定し --format を省いた doc build は text 出力でルート docs/ へ生成し終了コード 0 になる | — | 13 §7.1、§7.6、01 §3、§6.2 |
@@ -332,6 +357,10 @@
 | `EXT-BASE-UNAVAILABLE-004` | --base HEAD~1 を指定すると、HEAD ではなくそのコミットを基準版として遷移を検査する | `EXT-BASE-UNAVAILABLE`、`NOTE-TRANSITION` | 01 §9（--base の基準版）、02 §8.1 |
 | `EXT-BASE-UNAVAILABLE-005` | Git の外で --base を指定しなければ、基準版を空とし、診断を出さない（archived の note は作成、accepted の ADR は承認する ADR） | `EXT-BASE-UNAVAILABLE`、`NOTE-TRANSITION`、`ADR-ACCEPT-TAGS` | 01 §9（--base を指定しない場合）、02 §8.1、§10.2 |
 | `EXT-BASE-UNAVAILABLE-006` | コミットのないリポジトリで --base を指定しなければ、基準版を空とし、診断を出さない | `EXT-BASE-UNAVAILABLE`、`NOTE-TRANSITION`、`ADR-ACCEPT-TAGS` | 01 §9（--base を指定しない場合）、02 §8.1、§10.2 |
+| `EXT-BASE-UNAVAILABLE-007` | scope の --base を解決できなければ、EXT-BASE-UNAVAILABLE（warning）の1件だけで error になり、TASK の置き場のシンボリックリンクとない ID を判定せず、requested は ID の順に残す | `EXT-BASE-UNAVAILABLE`、`EXT-CORE-CHECK-FAILED`、`SCOPE-TASK-UNREADABLE`、`EXT-TARGET-UNAVAILABLE` | 14 §1、§2、§6（error の requested）、01 §9、REQ-027 AC-07 |
+| `EXT-BASE-UNAVAILABLE-008` | Git のリポジトリの外の scope は、EXT-BASE-UNAVAILABLE の1件だけで error になる | `EXT-BASE-UNAVAILABLE` | 14 §2、REQ-027 AC-07 |
+| `EXT-BASE-UNAVAILABLE-009` | scope の --base の値が空の文字列なら、引数の誤りではなく、EXT-BASE-UNAVAILABLE の1件だけで error になる | `EXT-BASE-UNAVAILABLE` | 14 §2、REQ-027 AC-07 |
+| `EXT-BASE-UNAVAILABLE-010` | scope の --base の値がコミットに直せないオブジェクト（木）を指せば、EXT-BASE-UNAVAILABLE の1件だけで error になる | `EXT-BASE-UNAVAILABLE` | 14 §2、REQ-027 AC-07 |
 | `EXT-CONFIRM-INVALID-001` | --commit が HEAD の前のコミットなら、確認がそろっていても EXT-CONFIRM-INVALID の failed になり、どの項目の result も null にして書かない | `EXT-CONFIRM-INVALID` | 10 §6 の1 |
 | `EXT-CONFIRM-INVALID-002` | 確認の項目が0件でも、--commit が HEAD と違えば（実在しない64桁の ID）EXT-CONFIRM-INVALID になる | `EXT-CONFIRM-INVALID` | 10 §1（64桁も字句に合う）、§6 の1 |
 | `EXT-CONFIRM-INVALID-003` | --confirm の番号の項目がなければ、ほかの番号の確認がそろっていても EXT-CONFIRM-INVALID になり、どの項目の result も null にする | `EXT-CONFIRM-INVALID` | 10 §6 の2 |
@@ -348,6 +377,8 @@
 | `EXT-CORE-CHECK-FAILED-001` | Core の check が failed なら EXT-CORE-CHECK-FAILED を返し、Core の文書を読む規則（と一部の規則の Core の部分）は行わず、ほかの規則は行う | `EXT-CORE-CHECK-FAILED`、`DOC-ORPHAN`、`NOTE-REF-MISSING`、`EXT-RELATED-MISSING`、`NOTE-CONCLUDED`、`NOTE-ARCHIVED`、`NOTE-ARCHIVE-READY`、`ADR-ACCEPT-TAGS`、`ADR-DERIVED-FROM-INVALID`、`TASK-SIZE`、`LINK-BROKEN` | 01 §4.2 の2、§7 の表の「Core の文書を読む」、02 §8 の表、§8.2、§8.3、§10 |
 | `EXT-CORE-CHECK-FAILED-002` | Core の check が passed_with_warnings（未知のフィールドの警告）なら通過状態とし、Core の文書を読む規則を行う | `EXT-CORE-CHECK-FAILED`、`NOTE-REF-MISSING`、`DOC-ORPHAN` | 01 §4.2 の2（passed か passed_with_warnings）、02 §8.3、§9.2 |
 | `EXT-CORE-CHECK-FAILED-003` | Core の check が failed でも、MS と PLAN の SPIKE-REF、PLAN の phase の参照、note の related の判定は行い、Core の文書を使う判定（ADR の SPIKE-REF、TASK の拡張のフィールド、TASK と Core の文書の参照）は行わない | `EXT-CORE-CHECK-FAILED`、`SPIKE-REF`、`PLAN-EXIT-REF`、`EXT-RELATED-MISSING`、`TASK-EXT-INVALID`、`TASK-RISK-REQUIRED`、`DOC-ORPHAN` | 01 §4.2 の2、05 §2（一部）、06 §5、07 §7 |
+| `EXT-CORE-CHECK-FAILED-004` | Core の check が failed なら、scope は EXT-CORE-CHECK-FAILED の1件だけで error になり、同じ id の TASK と、解決できない --base の診断を返さない | `EXT-CORE-CHECK-FAILED`、`SCOPE-TASK-UNREADABLE`、`EXT-BASE-UNAVAILABLE` | 14 §1 の1（この手順の診断で止まる）、01 §4.2、REQ-027 AC-07 |
+| `EXT-CORE-CHECK-FAILED-005` | コミットしていない変更に HEAD からの遷移の誤り（done から open）があれば、scope は EXT-CORE-CHECK-FAILED で error になる | `EXT-CORE-CHECK-FAILED` | 14 §1 の1（HEAD からの遷移の誤り）、§7、REQ-027 AC-07 |
 | `EXT-CORE-INDEX-FAILED-001` | Core の索引が通過状態でなければ EXT-CORE-INDEX-FAILED を返し、Core の文書がないものとして求めた欠けた結果で failed、終了コード1になる | `EXT-CORE-INDEX-FAILED` | 11 §1 の4、§2.1 の2 |
 | `EXT-CORE-INDEX-FAILED-002` | Core の索引が通過状態でないときの Core の文書の ID の links は、EXT-CORE-INDEX-FAILED とパスが null の EXT-DOCUMENT-UNAVAILABLE で error になる | `EXT-CORE-INDEX-FAILED`、`EXT-DOCUMENT-UNAVAILABLE` | 11 §1 の3と4、§2.1 の2 |
 | `EXT-CORE-INDEX-FAILED-003` | Core の索引が通過状態でなければ、graph も Core の文書のない図を返して failed になり、Core の文書の ID の節点は（文書がない）になる | `EXT-CORE-INDEX-FAILED` | 11 §1 の4、§2.1 の2、§5 |
@@ -359,6 +390,7 @@
 | `EXT-CORE-UNAVAILABLE-006` | plan pass で Core を起動できなければ、Git のリポジトリがなく PLAN がなくても EXT-CORE-UNAVAILABLE の1件だけの error になる | `EXT-CORE-UNAVAILABLE` | 10 §2 の1と2の順、01 §4.2 の1 |
 | `EXT-CORE-UNAVAILABLE-007` | links は Core の doctor を行い、Core を起動できなければ EXT-CORE-UNAVAILABLE だけで error になる | `EXT-CORE-UNAVAILABLE` | 11 §1 の1、01 §4.2 の1 |
 | `EXT-CORE-UNAVAILABLE-008` | graph も Core を起動できなければ EXT-CORE-UNAVAILABLE だけで error になる | `EXT-CORE-UNAVAILABLE` | 11 §1 の1、01 §4.2 の1 |
+| `EXT-CORE-UNAVAILABLE-009` | scope も Core を起動できなければ、解決できない --base があっても EXT-CORE-UNAVAILABLE だけで error になる | `EXT-CORE-UNAVAILABLE` | 14 §1 の1、01 §4.2 の1 |
 | `EXT-DOC-TOO-LARGE-001` | 1 MiB を超える note は EXT-DOC-TOO-LARGE で、ほかの規則を行わないが、ファイル名で存在を数え、添付の UNUSED を行わない | `EXT-DOC-TOO-LARGE`、`NOTE-REF-MISSING`、`NOTE-ATTACH-UNUSED`、`NOTE-ATTACH-ORPHAN` | 01 §5（1 MiB）、02 §3 の1と最初の段落、§7、§8.3 |
 | `EXT-DOC-TOO-LARGE-002` | ちょうど 1 MiB の note は大きさの上限に当たらず、次の段（フロントマターがない）で EXT-YAML-INVALID になる | `EXT-DOC-TOO-LARGE`、`EXT-YAML-INVALID` | 02 §3 の1と3（超えた場合だけ） |
 | `EXT-DOC-TOO-LARGE-003` | フロントマターが 32 KiB を超える note（各行の LF を含めて 32,770 バイト）は EXT-DOC-TOO-LARGE になる | `EXT-DOC-TOO-LARGE` | 02 §3 の4（境目から離れた値。境目は EXT-DOC-TOO-LARGE-007） |
@@ -380,6 +412,7 @@
 | `EXT-GIT-UNAVAILABLE-007` | Git のリポジトリの外の plan pass は EXT-GIT-UNAVAILABLE の1件だけの error になる（PLAN がないことは見ない） | `EXT-GIT-UNAVAILABLE` | 10 §2 の2 |
 | `EXT-GIT-UNAVAILABLE-008` | コミットのないリポジトリの plan pass は、HEAD を解決できないので、作業ツリーの変更より先に EXT-GIT-UNAVAILABLE になる | `EXT-GIT-UNAVAILABLE` | 10 §2 の2 |
 | `EXT-GIT-UNAVAILABLE-009` | Git のリポジトリの外の record verify --plan は、PLAN がなくても EXT-GIT-UNAVAILABLE の1件だけの error になる | `EXT-GIT-UNAVAILABLE` | 09 §3.1 の2、10 §9（手順3を代える） |
+| `EXT-GIT-UNAVAILABLE-010` | git ls-files が正常に終わっても標準エラー出力に何かを書けば（.gitignore がシンボリックリンクで読めない）、scope は変えたファイルを求められず、EXT-GIT-UNAVAILABLE で error になる | `EXT-GIT-UNAVAILABLE` | 14 §4（ls-files の標準エラー出力）、REQ-027 AC-07 |
 | `EXT-ID-DUPLICATE-001` | 同じ ID の note ファイルはすべて EXT-ID-DUPLICATE で、ほかの規則はそれぞれのファイルに行う（読めないファイルも数える） | `EXT-ID-DUPLICATE`、`NOTE-SECTIONS`、`EXT-YAML-INVALID` | 02 §2、01 §6.1（並び） |
 | `EXT-ID-DUPLICATE-002` | NOTE-001 と NOTE-0001 は数字の並び全体が異なる別の ID で、重複にならない | `EXT-ID-DUPLICATE` | 02 §2（ID は数字の並び全体）、§1 |
 | `EXT-ID-DUPLICATE-003` | 同じ種類の中で同じ ID の MS ファイルと PLAN ファイルは、それぞれのすべてに EXT-ID-DUPLICATE を返す | `EXT-ID-DUPLICATE` | 07 §1、01 §7 |
@@ -396,6 +429,7 @@
 | `EXT-MULTI-UNSUPPORTED-010` | plan pass でも複合ワークスペースは EXT-MULTI-UNSUPPORTED の error になる | `EXT-MULTI-UNSUPPORTED` | 01 §2 の4、10 §2 の1 |
 | `EXT-MULTI-UNSUPPORTED-011` | links でも複合ワークスペースは引き続き EXT-MULTI-UNSUPPORTED（error、終了コード 3）になる | `EXT-MULTI-UNSUPPORTED` | 01 §2、11 §1、13 §7.6 |
 | `EXT-MULTI-UNSUPPORTED-012` | graph でも複合ワークスペースは引き続き EXT-MULTI-UNSUPPORTED（error、終了コード 3）になる | `EXT-MULTI-UNSUPPORTED` | 01 §2、11 §1、13 §7.6 |
+| `EXT-MULTI-UNSUPPORTED-013` | scope は複合ワークスペースに対応せず、EXT-MULTI-UNSUPPORTED だけで error になる | `EXT-MULTI-UNSUPPORTED` | 14 §1 の1、§7、01 §2 の4 |
 | `EXT-PASS-REFUSED-001` | PLAN が draft なら EXT-PASS-REFUSED の error になる（一度も active になっていない） | `EXT-PASS-REFUSED` | 10 §2 の5 |
 | `EXT-PASS-REFUSED-002` | PLAN が done なら、通過の記録のない段階でも EXT-PASS-REFUSED になる（PLAN-DONE の診断も合わせて返す） | `EXT-PASS-REFUSED`、`PLAN-DONE` | 10 §2 の5、§2（lint の診断を合わせる） |
 | `EXT-PASS-REFUSED-003` | PLAN が cancelled なら、--by を渡しても EXT-PASS-REFUSED になり、書かない | `EXT-PASS-REFUSED` | 10 §2 の5 |
@@ -450,6 +484,7 @@
 | `EXT-TARGET-UNAVAILABLE-011` | --plan で選んだ段階の TASK の id を持つ文書が、段階の外にもう1つあれば、取りやめた TASK でも、それぞれの文書の EXT-TARGET-UNAVAILABLE になる | `EXT-TARGET-UNAVAILABLE` | 10 §9 の3（3は4より先）、09 §1.3 |
 | `EXT-TARGET-UNAVAILABLE-012` | --all-phases で、通過済みの2つの段階の verify の ids に、ない TASK がそれぞれあれば、今の段階に確かめる TASK があっても全体を EXT-TARGET-UNAVAILABLE（パスが null の1件）で止め、何も書かない | `EXT-TARGET-UNAVAILABLE` | 10 §9（--all-phases の ids）、09 §1.3、01 §6.1 |
 | `EXT-TARGET-UNAVAILABLE-013` | --all-phases で、通過済みの段階の verify の ids の TASK の文書が2つあれば、それぞれの文書に1件ずつ EXT-TARGET-UNAVAILABLE になり、何も書かない | `EXT-TARGET-UNAVAILABLE` | 10 §9（--all-phases の ids）、09 §1.3 |
+| `EXT-TARGET-UNAVAILABLE-014` | scope で指定した ID のうち、どちらの版にもないものが2つあっても EXT-TARGET-UNAVAILABLE は1件で、requested に残し、後の手順の管理マニフェストの誤りは返さない | `EXT-TARGET-UNAVAILABLE`、`DOC-MANIFEST-INVALID` | 14 §3.2、§1（止まる手順）、§6（error の requested）、REQ-027 AC-07 |
 | `EXT-TREE-DIRTY-001` | 未追跡のファイルがあれば EXT-TREE-DIRTY（パスは null）で、Core の verify を実行しない | `EXT-TREE-DIRTY` | 09 §3.2、§3.1 の4 |
 | `EXT-TREE-DIRTY-002` | 追跡しているファイルを変えて、ステージしていなければ EXT-TREE-DIRTY になる | `EXT-TREE-DIRTY` | 09 §3.2 |
 | `EXT-TREE-DIRTY-003` | 変更をステージし、作業ツリーを HEAD の中身へ戻しても EXT-TREE-DIRTY になる | `EXT-TREE-DIRTY` | 09 §3.2 |
@@ -484,6 +519,7 @@
 | `EXT-WORKSPACE-MISSING-009` | plan pass でもワークスペースがなければ EXT-WORKSPACE-MISSING の error になる | `EXT-WORKSPACE-MISSING` | 01 §2 の3、10 §2 の1 |
 | `EXT-WORKSPACE-MISSING-010` | links でワークスペースが見つからなければ、EXT-WORKSPACE-MISSING だけで error になる | `EXT-WORKSPACE-MISSING` | 11 §1 の1、01 §2 の3 |
 | `EXT-WORKSPACE-MISSING-011` | graph の text の形でワークスペースが見つからなければ、標準出力へ何も書かず、終了コード3になる | `EXT-WORKSPACE-MISSING` | 11 §1 の1、§5（text の形の error） |
+| `EXT-WORKSPACE-MISSING-012` | scope もワークスペースが見つからなければ、EXT-WORKSPACE-MISSING だけで error になる | `EXT-WORKSPACE-MISSING` | 14 §1 の1、01 §2 の3 |
 | `EXT-WRITE-REFUSED-001` | HEAD のコミットの記録が既にあれば（無視の設定に当たり、作業ツリーはきれい）、上書きせずに、そのファイルの EXT-WRITE-REFUSED になり、Core の verify を実行しない | `EXT-WRITE-REFUSED` | 09 §1.2 の2、§3.1 の5 |
 | `EXT-WRITE-REFUSED-002` | 記録を作る場所に、先のないシンボリックリンクがあっても、書かずに EXT-WRITE-REFUSED になる | `EXT-WRITE-REFUSED` | 09 §1.2 の2（シンボリックリンクを含む） |
 | `EXT-WRITE-REFUSED-003` | 記録の置き場の途中の要素がディレクトリを指すシンボリックリンクなら、たどらずに、その要素の EXT-WRITE-REFUSED になる | `EXT-WRITE-REFUSED` | 09 §1.2 の1 |
@@ -1023,6 +1059,41 @@
 | `REPORT-STALE-008` | --task-days 30 は設定の taskDays: 5 より優先し、JOURNAL の最後の記録から30日の TASK を含め、29日の TASK を除く | — | 04 §8 の5、02 §11 の2 |
 | `REPORT-STALE-009` | 設定の stale.taskDays: 61 を閾値とし、61日の TASK を含め、60日の TASK を除く | — | 04 §8 の5、01 §8 |
 | `REPORT-STALE-010` | --task-days の上限の9桁（999999999）は引数の誤りでない | — | 01 §3、04 §8 |
+| `SCOPE-ADDED-001` | 基準版にない TASK はすべての項目を、ある TASK は基準版になかった項目（前からある項目の配下も）を added に示し、待っている TASK も含め、消した項目だけの TASK と変えない TASK は示さず、範囲は今の版の changes で決める | — | 14 §3.3、§3.4、§6（added）、REQ-027 AC-05 |
+| `SCOPE-CHANGES-001` | コミット、ステージ、作業ツリーの変更、未追跡、削除、名前の変更の前と後が、どれも変えたファイルになり、戻した変更と無視するファイルは入らず、範囲の外があるので failed になる | — | 14 §1 の6、§4、§3.3、§6、08 §2.3、REQ-027 AC-01・AC-03 |
+| `SCOPE-EXCLUDED-001` | 比べないファイルは、changes に入っても5つの理由に分けて inside に入れず、比べる TASK のものでない記録と TASK の ID のない記録を分け、.spec/extensions/ の直下の設定、似た名前のディレクトリ、進行中でない TASK の文書は比べる | — | 14 §5、§6（excluded）、REQ-027 AC-04 |
+| `SCOPE-GENERATED-001` | 生成物は、今の版の outputDir の管理マニフェストとその files、基準版の outputDir のもののうち今はないものとし、基準版の一覧だけにあって今もあるファイルとシンボリックリンク、一覧にないファイルは比べる | — | 14 §5.1、§5 の5、13 §2・§3、REQ-027 AC-04 |
+| `SCOPE-GENERATED-002` | outputDir が同じなら、今の版の files にあるファイルは、基準版の files になくても、消しても生成物で、基準版の files だけにあるファイルは、消したか同じ名前のディレクトリに替えたときだけ生成物になり、そのディレクトリの中のファイルは比べる | — | 14 §5.1、REQ-027 AC-04 |
+| `SCOPE-GENERATED-003` | doc build を使わず、docs がほかのディレクトリへのシンボリックリンクであるだけのワークスペースでは、生成物の一覧を空として比較を終える | — | 14 §5.1（outputDir 自身のシンボリックリンク）、REQ-027 AC-02 |
+| `SCOPE-GENERATED-004` | 基準版の outputDir 自身と、今の版の outputDir の途中のディレクトリがシンボリックリンクなら、先の壊れた管理マニフェストをたどらず、どちらの版の一覧も空とする | — | 14 §5.1（outputDir 自身か途中の要素のシンボリックリンク）、REQ-027 AC-01 |
+| `SCOPE-GENERATED-005` | 基準版で本物のディレクトリだった docs が今はシンボリックリンクなら、基準版の一覧のファイルは、リンクの先に同じ名前のファイルがあっても今はないものとし、生成物になる | — | 14 §5.1 の2（途中の要素がシンボリックリンクのパス）、REQ-027 AC-04 |
+| `SCOPE-GITDIR-001` | 中に別の Git のリポジトリがある未追跡のディレクトリは、末尾の / を付けた形で比べて付けずに示し、サブモジュールの場所は末尾の / を付けない1つのパスとして比べる | — | 14 §4、§3.3（別の Git のリポジトリ）、§7（サブモジュールの場所）、REQ-027 AC-01・AC-03 |
+| `SCOPE-GITDIR-002` | 追跡していたファイルを消した所に別の Git のリポジトリを置き、同じ場所が末尾の / のある形とない形の両方で出れば、1つにまとめ、末尾の / のない形で比べる | — | 14 §4（同じ場所の2つの形）、§3.3、REQ-027 AC-01・AC-03 |
+| `SCOPE-MATCH-001` | ディレクトリの項目は配下だけに、ファイルの項目は同じパスだけに当たり、src/ と src2/、末尾の / のない項目の配下、末尾の / のある項目と同じ名前のファイル、大文字と小文字の違い、前方だけが同じ名前は範囲の外になる | — | 14 §3.3、REQ-027 AC-01・AC-03 |
+| `SCOPE-NESTED-001` | 入れ子のワークスペースの中のファイルも、.spec/journal と記録を含めてほかのファイルと同じく比べる | — | 14 §5（入れ子のワークスペース）、REQ-027 AC-01・AC-03 |
+| `SCOPE-NONE-001` | 進行中の TASK がすべて待っている TASK なら、比べる TASK がなく、比べないファイルを除くすべての変えたファイルが範囲の外になる | — | 14 §3.2、§5、§6、§7（requires の相手が cancelled）、REQ-027 AC-06 |
+| `SCOPE-NONE-002` | TASK の置き場がなく、変えたのが .spec/journal と .spec/plans 自身（シンボリックリンク）だけなら、比べる TASK がなくても passed になる | — | 14 §1 の6、§3.1、§5 の1と2（自身）、REQ-027 AC-02・AC-06 |
+| `SCOPE-PASS-001` | 変えたファイルがすべて範囲の中か比べないファイルなら passed で、終了コード0になる | — | 14 §1 の6、§5、REQ-027 AC-02 |
+| `SCOPE-PASS-002` | 基準版から変えたファイルが1つもなければ、比べる TASK だけを示して passed になり、base は --base の HEAD~1 が指すコミットの ID になる | — | 14 §1 の6、§2、§6、REQ-027 AC-02・AC-04 |
+| `SCOPE-PATH-001` | 日本語と空白のパスを引用符で囲まずに示し、changes の NFD の項目は NFC のパスに当たり、正規化だけが違う項目の書き直しは加えた項目にせず、加えた NFD の項目は書いてあるとおりに示す | — | 14 §3.3（NFC）、§3.4、§6、REQ-027 AC-01・AC-03・AC-05 |
+| `SCOPE-PATH-002` | ファイルの名前が NFD なら、NFC の項目に当たり、結果のパスは Git が出した NFD のままで示す | — | 14 §3.3（両方を NFC にする）、§6（NFC に直さない）、REQ-027 AC-01・AC-03 |
+| `SCOPE-PROGRESS-001` | 基準版か今の版で open の TASK（done、cancelled にした、文書を消した、open に戻した）と、新しく作って done にした TASK を比べ、消した TASK の範囲は空とし、ほかの TASK の文書は範囲の外になる | — | 14 §3.2（進行中の TASK）、§3.3（文書がなければ空）、§5 の4、§6（compared の path）、§7、REQ-027 AC-06 |
+| `SCOPE-REQUESTED-001` | TASK を2つ以上指定すると、done の TASK、待っている TASK、文書を消した TASK も比べ、指定しない進行中の TASK とは比べず、requested は ID の順になり、指定した待っている TASK は waiting に入れない | — | 14 §3.2、§3.4、§5 の4、§6（requested、compared、waiting、records）、REQ-027 AC-03〜AC-05 |
+| `SCOPE-TASK-UNREADABLE-001` | 基準版の TASK の置き場に、読めない文書、値の誤った文書、同じ id の文書、シンボリックリンクがあれば、今の版で直してあっても、当たるすべてに SCOPE-TASK-UNREADABLE を返し、ない ID の指定は判定しない | `SCOPE-TASK-UNREADABLE`、`EXT-TARGET-UNAVAILABLE` | 14 §3.1、§1 の3（EXT-TARGET-UNAVAILABLE を判定しない）、01 §5、REQ-027 AC-07 |
+| `SCOPE-TASK-UNREADABLE-002` | 今の版の TASK の置き場にシンボリックリンクがあれば、指す先と名前によらず SCOPE-TASK-UNREADABLE とし、中を読まず、基準版の誤りも合わせてすべて返し、両方の版の同じ場所は1件にまとめる | `SCOPE-TASK-UNREADABLE` | 14 §3.1、§1 の3（両方の版）、01 §6.1（同じ診断のまとめ）、REQ-027 AC-07 |
+| `SCOPE-TASK-UNREADABLE-003` | .spec/tasks 自身がシンボリックリンクなら、.spec/tasks に SCOPE-TASK-UNREADABLE を返す | `SCOPE-TASK-UNREADABLE` | 14 §3.1、REQ-027 AC-07 |
+| `SCOPE-TASK-UNREADABLE-004` | 今の版の TASK の置き場に、取得していないサブモジュール（インデックスのモード 160000）か、.git という名前の項目を持つディレクトリがあれば、その場所に SCOPE-TASK-UNREADABLE を返す | `SCOPE-TASK-UNREADABLE` | 14 §3.1（別の Git のリポジトリ）、REQ-027 AC-07 |
+| `SCOPE-TASK-UNREADABLE-005` | BOM や CRLF のある文書、changes と relations のない文書、名前が .md で終わるディレクトリの中の文書は読め、.md で終わらないファイルは対象にせず、両方の版で SCOPE-TASK-UNREADABLE にならない | `SCOPE-TASK-UNREADABLE` | 14 §3.1、01 §4.3・§5、REQ-027 AC-02 |
+| `SCOPE-TASK-UNREADABLE-006` | 基準版の .spec/tasks 自身が通常のファイルなら .spec/tasks に、今の版の .git がシンボリックリンクのディレクトリならそのディレクトリだけに SCOPE-TASK-UNREADABLE を返し、その中のリンクと別のリポジトリは返さない | `SCOPE-TASK-UNREADABLE` | 14 §3.1（.spec/tasks 自身、別の Git のリポジトリの中）、§1 の3（両方の版）、REQ-027 AC-07 |
+| `SCOPE-TASK-UNREADABLE-007` | 今の版の .spec/tasks 自身が通常のファイルなら、.spec/tasks に SCOPE-TASK-UNREADABLE を返す | `SCOPE-TASK-UNREADABLE` | 14 §3.1（.spec/tasks 自身）、REQ-027 AC-07 |
+| `SCOPE-TASK-UNREADABLE-008` | 基準版の .spec 自身が別の Git のリポジトリ（モード 160000）なら、今の版で普通のディレクトリに直し、変えたファイルがどれも done の TASK の範囲に入っても、.spec だけに SCOPE-TASK-UNREADABLE を返す | `SCOPE-TASK-UNREADABLE` | 14 §3.1（.spec 自身）、REQ-027 AC-07 |
+| `SCOPE-TASK-UNREADABLE-009` | 今の版の .spec 自身が .git という名前の項目を持てば、中のファイルをこのリポジトリで追跡していても、.spec だけに SCOPE-TASK-UNREADABLE を返す | `SCOPE-TASK-UNREADABLE` | 14 §3.1（.spec 自身の .git）、REQ-027 AC-07 |
+| `SCOPE-TASK-UNREADABLE-010` | 今の版の .spec 自身が、.git がなくてもインデックスでモード 160000（取得していないサブモジュール）なら、.spec だけに SCOPE-TASK-UNREADABLE を返す | `SCOPE-TASK-UNREADABLE` | 14 §3.1（.spec 自身のインデックスのモード）、REQ-027 AC-07 |
+| `SCOPE-TASK-UNREADABLE-011` | 基準版の .spec 自身がシンボリックリンクなら、今の版で普通のディレクトリに直してあっても、.spec だけに SCOPE-TASK-UNREADABLE を返し、DOC-CONFIG-SCHEMA にはしない | `SCOPE-TASK-UNREADABLE` | 14 §3.1（.spec 自身のシンボリックリンク）、§5.1（.spec 自身は §3.1 で止まる）、REQ-027 AC-07 |
+| `SCOPE-TASK-UNREADABLE-012` | 基準版だけの .spec/tasks の配下に別の Git のリポジトリ（モード 160000）があれば、今の版で消してあっても、その場所に SCOPE-TASK-UNREADABLE を返す | `SCOPE-TASK-UNREADABLE` | 14 §3.1（基準版のモード 160000）、REQ-027 AC-07 |
+| `SCOPE-TASKS-001` | 2つの TASK の範囲に入るファイルは両方の ID を示し、待っている TASK は理由の TASK とともに waiting に示して、その範囲にだけ入るファイルを範囲の外とする | — | 14 §3.2、§5 の6、§6（inside、waiting）、REQ-027 AC-03・AC-04 |
+| `SCOPE-WORKSPACE-001` | リポジトリの中の下のディレクトリのワークスペースでは、中のパスをワークスペースからの相対パスで比べ、外のファイル（未追跡と、別の Git のリポジトリがあるディレクトリを含む）は changes に同じ字句があってもリポジトリのルートからの相対パスで outsideWorkspace に示し、それだけで failed になる | — | 14 §1 の6、§4、§6（outsideWorkspace）、01 §2、REQ-027 AC-01 |
+| `SCOPE-WORKSPACE-002` | ワークスペースのルートと同じパスのファイルを消した変更はワークスペースの外とし、基準版にワークスペースがなければ、どの TASK も基準版にないものとする | — | 14 §4（ワークスペースのルート自身）、§3.4、§5 の7（.spec/bitz.yaml）、REQ-027 AC-01・AC-05 |
 | `SORT-001` | 診断は path（コードポイントの順）、line（null を先、数の昇順）、code の順に並び、同じ path・line・code は1件にまとめる | `EXT-SCHEMA`、`NOTE-REF-MISSING`、`DOC-ORPHAN`、`NOTE-SCHEMA`、`NOTE-SECTIONS`、`NOTE-FACT-EVIDENCE`、`LINK-BROKEN`、`NOTE-ATTACH-UNUSED`、`NOTE-FILE-UNKNOWN` | 01 §6.1、02 §1（行番号） |
 | `SORT-002` | path が null の診断（EXT-BASE-UNAVAILABLE、EXT-CORE-CHECK-FAILED）はほかの診断より先に、code の順で並ぶ | `EXT-BASE-UNAVAILABLE`、`EXT-CORE-CHECK-FAILED`、`EXT-SCHEMA`、`NOTE-SECTIONS` | 01 §6.1、§9 |
 | `SPIKE-LEFTOVER-001` | concluded・archived・abandoned の note の spike のパスに、ディレクトリ、ファイル、壊れたシンボリックリンクのどれかが残り、spike_retained がなければ SPIKE-LEFTOVER になる | `SPIKE-LEFTOVER`、`SPIKE-NOTE` | 05 §1（後始末）、§2 |
@@ -1073,8 +1144,9 @@
 | `TEXT-023` | すべての段階に通過の記録がある active の PLAN に、古い verify の記録による PLAN-REGRESSION があるときの plan status も、--format を省けば text の形で、終了コード0になる | — | 01 §3、08 §7（PLAN-REGRESSION の message）、§8.1.2 |
 | `TEXT-024` | すべての段階に通過の記録がある active の PLAN に、PLAN-REGRESSION があるときの plan next も、--format を省けば text の形で、終了コード0になる | — | 01 §3、08 §8.2、§8.1.2 |
 | `TEXT-025` | record verify の記録に手元のパスが入っても、--format を省けば text の形で、記録を書き、passed_with_warnings なので終了コード0になる | — | 01 §3、09 §3.5.1、§1.4 |
+| `TEXT-026` | 範囲の外のファイルがある scope も、--format を省けば text の形で、空でない標準出力を書き、終了コード1になる | — | 14 §1 の6、§6（text の形）、01 §3（--format の既定） |
 | `VERSION-001` | --version は版を標準出力へ書き、終了コード0になる | — | 01 §3（--version） |
 | `WORKSPACE-001` | --workspace の相対パスのワークスペースを検査し、パスはそのワークスペースのルートからの相対で返す | `NOTE-SECTIONS` | 01 §2 の1と2、結果のパス |
 | `WORKSPACE-002` | ワークスペースの下のディレクトリから起動しても、親の方向へ .spec/bitz.yaml を探し、パスはワークスペースのルートからの相対で返す | `NOTE-SECTIONS` | 01 §2 の1と2 |
 
-規範の節は、`01` が `01_共通契約.md`、`02` が `02_note.md`、`03` が `03_fixtureの形式.md`、`04` が `04_journal.md`、`05` が `05_spike.md`、`06` が `06_ms.md`、`07` が `07_plan.md`、`08` が `08_plan_status.md`、`09` が `09_write_commands.md`、`10` が `10_plan_pass.md`、`11` が `11_links.md`、`12` が `12_glossary.md`、`13` が `13_doc_build.md` を指す。
+規範の節は、`01` が `01_共通契約.md`、`02` が `02_note.md`、`03` が `03_fixtureの形式.md`、`04` が `04_journal.md`、`05` が `05_spike.md`、`06` が `06_ms.md`、`07` が `07_plan.md`、`08` が `08_plan_status.md`、`09` が `09_write_commands.md`、`10` が `10_plan_pass.md`、`11` が `11_links.md`、`12` が `12_glossary.md`、`13` が `13_doc_build.md`、`14` が `14_scope.md` を指す。

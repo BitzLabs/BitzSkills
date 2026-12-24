@@ -1,0 +1,106 @@
+{
+  "exitCode": 1,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.16.0",
+    "operation": "scope",
+    "status": "failed",
+    "base": "{{commit:1}}",
+    "requested": [],
+    "compared": [
+      {
+        "id": "TASK-001",
+        "path": ".spec/tasks/TASK-001.md"
+      },
+      {
+        "id": "TASK-002",
+        "path": ".spec/tasks/TASK-002.md"
+      },
+      {
+        "id": "TASK-003",
+        "path": ".spec/tasks/TASK-003.md"
+      },
+      {
+        "id": "TASK-004",
+        "path": ".spec/tasks/TASK-004.md"
+      },
+      {
+        "id": "TASK-006",
+        "path": ".spec/tasks/done/TASK-006-moved.md"
+      },
+      {
+        "id": "TASK-008",
+        "path": ".spec/tasks/TASK-008.md"
+      }
+    ],
+    "waiting": [],
+    "added": [
+      {
+        "id": "TASK-008",
+        "new": true,
+        "changes": [
+          "8/"
+        ]
+      }
+    ],
+    "outside": [
+      ".spec/tasks/TASK-005.md",
+      ".spec/tasks/TASK-009.md",
+      "3/a.txt",
+      "5/a.txt",
+      "7/a.txt",
+      "9/a.txt"
+    ],
+    "outsideWorkspace": [],
+    "inside": [
+      {
+        "path": "1/a.txt",
+        "tasks": [
+          "TASK-001"
+        ]
+      },
+      {
+        "path": "2/a.txt",
+        "tasks": [
+          "TASK-002"
+        ]
+      },
+      {
+        "path": "4/a.txt",
+        "tasks": [
+          "TASK-004"
+        ]
+      },
+      {
+        "path": "6/a.txt",
+        "tasks": [
+          "TASK-006"
+        ]
+      },
+      {
+        "path": "8/a.txt",
+        "tasks": [
+          "TASK-008"
+        ]
+      }
+    ],
+    "excluded": {
+      "journal": [],
+      "plans": [],
+      "records": [],
+      "taskDocuments": [
+        ".spec/tasks/TASK-001.md",
+        ".spec/tasks/TASK-002.md",
+        ".spec/tasks/TASK-003.md",
+        ".spec/tasks/TASK-004.md",
+        ".spec/tasks/TASK-006.md",
+        ".spec/tasks/TASK-008.md",
+        ".spec/tasks/done/TASK-006-moved.md"
+      ],
+      "generated": []
+    },
+    "diagnostics": []
+  }
+}

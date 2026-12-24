@@ -1,0 +1,58 @@
+{
+  "schemaVersion": "1.0",
+  "id": "SCOPE-TASK-UNREADABLE-001",
+  "description": "基準版の TASK の置き場に、読めない文書、値の誤った文書、同じ id の文書、シンボリックリンクがあれば、今の版で直してあっても、当たるすべてに SCOPE-TASK-UNREADABLE を返し、ない ID の指定は判定しない",
+  "covers": [
+    "SCOPE-TASK-UNREADABLE",
+    "EXT-TARGET-UNAVAILABLE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "scope",
+    "TASK-099",
+    "--base",
+    "{{commit:1}}",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "symlinks": [
+        {
+          "path": ".spec/tasks/link.md",
+          "target": "TASK-001.md"
+        },
+        {
+          "path": ".spec/tasks/shared",
+          "target": "../../nowhere"
+        }
+      ],
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "delete": [
+        ".spec/tasks/TASK-010.md",
+        ".spec/tasks/copy/TASK-010-copy.md",
+        ".spec/tasks/anchor.md",
+        ".spec/tasks/bytes.md",
+        ".spec/tasks/changes-empty.md",
+        ".spec/tasks/changes-nested.md",
+        ".spec/tasks/changes-scalar.md",
+        ".spec/tasks/dir.md/inner.md",
+        ".spec/tasks/id-short.md",
+        ".spec/tasks/large.md",
+        ".spec/tasks/no-frontmatter.md",
+        ".spec/tasks/relations-list.md",
+        ".spec/tasks/requires-scalar.md",
+        ".spec/tasks/status-case.md",
+        ".spec/tasks/yaml.md",
+        ".spec/tasks/link.md",
+        ".spec/tasks/shared"
+      ],
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    }
+  ]
+}

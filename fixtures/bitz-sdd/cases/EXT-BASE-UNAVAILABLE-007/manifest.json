@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-BASE-UNAVAILABLE-007",
+  "description": "scope の --base を解決できなければ、EXT-BASE-UNAVAILABLE（warning）の1件だけで error になり、TASK の置き場のシンボリックリンクとない ID を判定せず、requested は ID の順に残す",
+  "covers": [
+    "EXT-BASE-UNAVAILABLE",
+    "EXT-CORE-CHECK-FAILED",
+    "SCOPE-TASK-UNREADABLE",
+    "EXT-TARGET-UNAVAILABLE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "scope",
+    "TASK-009",
+    "TASK-001",
+    "--base",
+    "no-such-revision",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "symlinks": [
+        {
+          "path": ".spec/tasks/link.md",
+          "target": "TASK-001.md"
+        }
+      ],
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

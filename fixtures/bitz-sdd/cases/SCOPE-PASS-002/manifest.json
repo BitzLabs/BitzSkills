@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0",
+  "id": "SCOPE-PASS-002",
+  "description": "基準版から変えたファイルが1つもなければ、比べる TASK だけを示して passed になり、base は --base の HEAD~1 が指すコミットの ID になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "scope",
+    "--base",
+    "HEAD~1",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    }
+  ]
+}

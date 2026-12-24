@@ -2,7 +2,7 @@
 
 # SDD 拡張とドキュメント生成
 
-文書リンク検査、bitz-sdd 改善、用語集 spec、ドキュメント生成と CI 自己適用に関する要件。
+文書リンク検査、bitz-sdd 改善、用語集 spec、ドキュメント生成と CI 自己適用、変更範囲の比較に関する要件。
 
 ## 仕様一覧
 
@@ -17,6 +17,7 @@
 | [REQ-018](../specs/REQ-018.md) | REQ | リポジトリ自身の用語集を .spec/glossary/*.yaml と TECH-001 へ移管し生成と lint を常時検査する | [提案43](../../docs/04.提案資料/43_仕様文書からのドキュメント生成と用語集の設計.md) 第4段の 2 番目の計画（`MS-001` 構成 2 / `PLAN-013`）として、 BitzSkills リポジトリ自身の手書き用語集 [docs/用語集.md](../../docs/用語集.md) の正本を `.spec/` へ移管する。 §2〜§11 の全 206 語をドメイン別の `.spec/glossary/*.yaml`（10 ファイル）へ、§12（多義語の書き分け）・§13（訳語の決定）・§15（改訂履歴）・付録A（識別子の改名［ADR-047］）および §6.1・§6.2・§9・§11 の補助小表 4 件を規範文なしの `TECH-001` へ、§1（使い方）を [docs/表記規則.md](../../docs/表記規則.md) §11 へ移管する。 これにより、CI で常時実行されている自己適用 3 検査（`REQ-015`）の `bitz-sdd lint` と `bitz-sdd doc build --check` のもとで、用語集の構文・一意性・禁止語混入・`docs/glossary.md` 鮮度を継続的に機械検査できるようにする。 |
 | [REQ-019](../specs/REQ-019.md) | REQ | リポジトリ自身の設計書・詳細設計 26 文書を 27 件のベースライン TECH へ正本移管し用語集の definedBy を昇格する | [提案43](../../docs/04.提案資料/43_仕様文書からのドキュメント生成と用語集の設計.md) 第4段の 3 番目の計画（`MS-001` 構成 3 / `PLAN-014`）として、 BitzSkills リポジトリ自身の手書き設計書（`docs/02.設計書/*.md`、`README.md`・`10_決定記録/` 除く 5 件）および詳細設計（`docs/03.詳細設計/**/*.md`、`README.md`・`schemas/` 除く 21 件）の計 26 文書を、 意味不変の規範文なしベースライン `TECH`（`TECH-002`〜`TECH-028` の 27 文書）として `.spec/technical/` 直下へ正本移管する。 あわせて、`.spec/extensions/bitz-doc.yaml` に旧ディレクトリ構成を反映した 5 章を追加し、`.spec/glossary/*.yaml` の全 206 語のうち今回移管する文書を定義元とする 193 語の `definedBy` を昇格する。 |
 | [REQ-024](../specs/REQ-024.md) | REQ | リポジトリ自身の決定記録 ADR 111 件を .spec/decisions/ へ正本移管し用語集 ADR-108 の definedBy を昇格する | [提案43](../../docs/04.提案資料/43_仕様文書からのドキュメント生成と用語集の設計.md) 第4段の 4 番目の計画（`MS-001` 構成 4 / `PLAN-016`）として、 BitzSkills リポジトリ自身の手書き決定記録（`docs/02.設計書/10_決定記録/ADR-001_*.md`〜`ADR-111_*.md`、`README.md` 除く計 111 件：`accepted` 100 件・`superseded` 11 件）を、 ID と決定内容の意味を保ったまま `.spec/decisions/ADR-001.md`〜`ADR-111.md` へ正本移管する。 あわせて、`.spec/extensions/bitz-doc.yaml` に `decisions` 章を追加して `accepted` 100 件を収録し、`.spec/glossary/10-flow.yaml` の 5 語（`TERM-FLOW-005`〜`009`）の `definedBy` へ `ADR-108` を昇格する。 |
+| [REQ-027](../specs/REQ-027.md) | REQ | 変えたファイルを進行中の TASK の変更範囲と比べ、範囲の外のものを示す | 作業中に見つけた別の問題を直すなどして、変更が TASK の範囲の外へ出たことに、PR を作る前と統合する前に気付けるようにする。 Core の `bitz check <TASK-ID> --base` は、1つの TASK だけと比べ、生成した文書もいつも範囲の外とするので、この目的では見られなくなった。 設計の経緯は[提案50](../../docs/04.提案資料/50_GitHub支援の開発の振り返りとスキル・レビューの改善案.md) §3.2 の W1 にある。動作の詳細は `plugins/bitz-sdd/spec/` の規範を正本とする。 |
 
 ## 章内関係図
 
@@ -31,6 +32,7 @@ graph LR
   REQ_018["REQ-018#58; リポジトリ自身の用語集を .spec/glossary/*.yaml と TECH-001 へ移管し生成と lint を常時検査する"]
   REQ_019["REQ-019#58; リポジトリ自身の設計書・詳細設計 26 文書を 27 件のベースライン TECH へ正本移管し用語集の definedBy を昇格する"]
   REQ_024["REQ-024#58; リポジトリ自身の決定記録 ADR 111 件を .spec/decisions/ へ正本移管し用語集 ADR-108 の definedBy を昇格する"]
+  REQ_027["REQ-027#58; 変えたファイルを進行中の TASK の変更範囲と比べ、範囲の外のものを示す"]
   REQ_011 -->|related| REQ_010
   REQ_015 -->|related| REQ_009
   REQ_015 -->|related| REQ_010
@@ -46,4 +48,5 @@ graph LR
   REQ_024 -->|related| REQ_015
   REQ_024 -->|related| REQ_018
   REQ_024 -->|related| REQ_019
+  REQ_027 -->|related| REQ_010
 ```

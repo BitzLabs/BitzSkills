@@ -16,6 +16,7 @@
 --core-status は CLI を起動しない補助の確認である。lint、plan status、plan next、plan pass の fixture では、最後の作業ツリーで、Core の
 `check --full --format json`（args の --base があれば同じ --base を加える）だけを実行し、Core の status を一覧にする。
 EXT-CORE-CHECK-FAILED を期待する fixture では Core が通過状態でないこと、期待しない fixture では通過状態であることを確かめる。
+scope の fixture でも同じことを確かめるが、scope は Core の check に --base を渡さない（14_scope §1 の1）ので、--base を加えない。
 record verify の fixture では、TASK ごとに Core の `verify` を実行し、期待する記録の status、終了コード、revision が、Core の結果と合い、
 failed なら commands に failed の項目があること（09_write_commands §3.4 の4）を確かめる。--plan の fixture では、期待する結果の TASK を実行する。
 links と graph の fixture では、Core の `index --format json` を実行し、EXT-CORE-INDEX-FAILED を期待する fixture では索引が通過状態でないこと、
@@ -157,8 +158,9 @@ def apply_step(directory: Path, step: dict, work: Path, commits: dict[int, str])
         relative = substitute(item, commits)
         target = harness.safe_path(work, relative)
         if target.is_dir() and not target.is_symlink():
-            raise ValueError(f"delete はファイルだけを消す: {relative}")
-        target.unlink()
+            target.rmdir()  # 中のファイルを消して空になったディレクトリを消す（空でなければ失敗する）
+        else:
+            target.unlink()
         touched.add(relative)
     for item in step.get("generate", []):
         target = harness.safe_path(work, item["path"])
@@ -169,6 +171,8 @@ def apply_step(directory: Path, step: dict, work: Path, commits: dict[int, str])
         relative = substitute(item["path"], commits)
         target = harness.safe_path(work, relative)
         target.parent.mkdir(parents=True, exist_ok=True)
+        if target.is_dir() and not target.is_symlink():
+            target.rmdir()  # 前の段で中のファイルを消して空になったディレクトリを、リンクに替える（空でなければ失敗する）
         os.symlink(substitute(item["target"], commits), target)
         touched.add(relative)
     return touched
@@ -247,6 +251,7 @@ RESULT_SCHEMAS = {  # 03 §4: operation ごとの結果のスキーマ
     "links": "links-result.schema.json",
     "graph": "graph-result.schema.json",
     "doc-build": "doc-build-result.schema.json",
+    "scope": "scope-result.schema.json",
 }
 REFERENCED_SCHEMAS = ("plan-frontmatter.schema.json", "doc-config.schema.json", "doc-manifest.schema.json")  # 結果のスキーマが参照する、ほかのスキーマ
 # 09_write_commands §3.5: 記録のキーの順と、値が決まっているキー
@@ -556,12 +561,15 @@ def core_status_one(directory: Path, core_argv: str) -> tuple[str, str]:
     fixture_id = directory.name
     manifest, expected = load_fixture(directory)
     args = manifest["args"]
-    command = " ".join(args[: 1 if args[:1] in (["lint"], ["links"], ["graph"]) else 2])
-    if command not in ("lint", "plan status", "plan next", "plan pass", "record verify", "links", "graph", "doc build") or manifest.get("core", "real") != "real" or expected["stdout"] != "json":
+    command = " ".join(args[: 1 if args[:1] in (["lint"], ["links"], ["graph"], ["scope"]) else 2])
+    if command not in ("lint", "plan status", "plan next", "plan pass", "record verify", "links", "graph", "doc build", "scope") or manifest.get("core", "real") != "real" or expected["stdout"] != "json":
         return fixture_id, "対象外（Core を呼ぶコマンドの JSON で、Core が real の fixture だけを見る）"
     diagnostics = expected["result"]["diagnostics"]
     codes = {d["code"] for d in diagnostics}
-    if codes & {"EXT-WORKSPACE-MISSING", "EXT-MULTI-UNSUPPORTED", "EXT-CORE-UNAVAILABLE", "EXT-GIT-UNAVAILABLE", "EXT-TARGET-UNAVAILABLE"}:
+    stopped_before = {"EXT-WORKSPACE-MISSING", "EXT-MULTI-UNSUPPORTED", "EXT-CORE-UNAVAILABLE"}
+    if command != "scope":  # scope は、Core の check の後に Git と指定した TASK を見る（14_scope §1）
+        stopped_before |= {"EXT-GIT-UNAVAILABLE", "EXT-TARGET-UNAVAILABLE"}
+    if codes & stopped_before:
         return fixture_id, "対象外（Core の check か verify の前に error で止まる）"
     if (command == "plan pass" and "EXT-TREE-DIRTY" in codes) or (command == "record verify" and "EXT-PLAN-UNAVAILABLE" in codes):
         return fixture_id, "対象外（Core の check か verify の前に error で止まる）"
@@ -605,7 +613,7 @@ def core_status_one(directory: Path, core_argv: str) -> tuple[str, str]:
             expects_idx_failure = bool(codes & {"EXT-CORE-INDEX-FAILED", "EXT-CORE-INDEX-UNAVAILABLE"})
             verdict = "OK" if check_passing and (idx_passing != expects_idx_failure) else "MISMATCH"
             return fixture_id, f"{verdict} multi={is_multi} check_status={check_status} index_exit={idx_code} {idx_summary}"
-        base = ["--base", args[args.index("--base") + 1]] if "--base" in args else []
+        base = ["--base", args[args.index("--base") + 1]] if "--base" in args and command != "scope" else []
         code, data = run(["check", "--full", "--format", "json", *base])
         status = data.get("status")
         core_codes = sorted({d.get("code") for d in data.get("diagnostics", [])})

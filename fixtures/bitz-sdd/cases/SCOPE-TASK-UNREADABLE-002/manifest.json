@@ -1,0 +1,44 @@
+{
+  "schemaVersion": "1.0",
+  "id": "SCOPE-TASK-UNREADABLE-002",
+  "description": "今の版の TASK の置き場にシンボリックリンクがあれば、指す先と名前によらず SCOPE-TASK-UNREADABLE とし、中を読まず、基準版の誤りも合わせてすべて返し、両方の版の同じ場所は1件にまとめる",
+  "covers": [
+    "SCOPE-TASK-UNREADABLE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "scope",
+    "--base",
+    "{{commit:1}}",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "symlinks": [
+        {
+          "path": ".spec/tasks/shared",
+          "target": "../../shared"
+        }
+      ],
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "delete": [
+        ".spec/tasks/old.md"
+      ],
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    },
+    {
+      "symlinks": [
+        {
+          "path": ".spec/tasks/sub/TASK-002.md",
+          "target": "../TASK-001.md"
+        }
+      ]
+    }
+  ]
+}

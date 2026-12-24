@@ -1,0 +1,38 @@
+{
+  "schemaVersion": "1.0",
+  "id": "SCOPE-TASK-UNREADABLE-012",
+  "description": "基準版だけの .spec/tasks の配下に別の Git のリポジトリ（モード 160000）があれば、今の版で消してあっても、その場所に SCOPE-TASK-UNREADABLE を返す",
+  "covers": [
+    "SCOPE-TASK-UNREADABLE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "scope",
+    "--base",
+    "{{commit:1}}",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "symlinks": [
+        {
+          "path": ".spec/tasks/sub/.git",
+          "target": "../../../store"
+        }
+      ],
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work2",
+      "delete": [
+        ".spec/tasks/sub/.git",
+        ".spec/tasks/sub"
+      ],
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    }
+  ]
+}

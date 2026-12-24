@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.0",
+  "id": "SCOPE-MATCH-001",
+  "description": "ディレクトリの項目は配下だけに、ファイルの項目は同じパスだけに当たり、src/ と src2/、末尾の / のない項目の配下、末尾の / のある項目と同じ名前のファイル、大文字と小文字の違い、前方だけが同じ名前は範囲の外になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "scope",
+    "--base",
+    "{{commit:1}}",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    }
+  ]
+}

@@ -8,21 +8,21 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 
 | 種別 | 状態 | 件数 |
 |---|---|---|
-| REQ | `approved` | 26 |
+| REQ | `approved` | 27 |
 | TECH | `approved` | 28 |
 | ADR | `accepted` | 100 |
 | ADR | `superseded` | 11 |
-| TASK | `done` | 55 |
-| TASK | `open` | 1 |
+| TASK | `done` | 57 |
+| TASK | `open` | 2 |
 | MS | `active` | 1 |
 | MS | `planned` | 1 |
-| PLAN | `active` | 1 |
+| PLAN | `active` | 2 |
 | PLAN | `done` | 16 |
 
 ## 章立て目次
 
 - [Bitz Core 基盤](book/core.md)（3 件）
-- [SDD 拡張とドキュメント生成](book/sdd-extension.md)（9 件）
+- [SDD 拡張とドキュメント生成](book/sdd-extension.md)（10 件）
 - [スキル統合と運用](book/skills.md)（3 件）
 - [テスト隔離と品質検査 CI](book/quality-ci.md)（3 件）
 - [Git と GitHub の支援](book/github.md)（8 件）
@@ -181,6 +181,7 @@ graph LR
   PLAN_015["PLAN-015#58; Git と PR の作業のスキル github-pr と、開始・統合・片付けの前の確認を作る（提案49 S3）"]
   PLAN_016["PLAN-016#58; リポジトリ自身の決定記録 ADR 111 件を .spec/decisions/ へ正本移管し用語集 ADR-108 の definedBy を昇格する（提案43 第4段・第4計画）"]
   PLAN_017["PLAN-017#58; Issue の受付、返信、クローズのスキル github-issue を作る（提案49 S4）"]
+  PLAN_018["PLAN-018#58; 変えたファイルを TASK の変更範囲と比べるコマンド scope を作る（提案50 W1）"]
   REQ_003["REQ-003#58; 明示reportの保存先をsymlinkへ逸らさない"]
   REQ_004["REQ-004#58; 仕様文書と拡張の文書のつながりを調べる"]
   REQ_005["REQ-005#58; 実地の利用で見つけたbitz-sddの使いにくさを直す"]
@@ -205,6 +206,7 @@ graph LR
   REQ_024["REQ-024#58; リポジトリ自身の決定記録 ADR 111 件を .spec/decisions/ へ正本移管し用語集 ADR-108 の definedBy を昇格する"]
   REQ_025["REQ-025#58; github-issue スキルの本文が、確認と承認の範囲の中で Issue を処理する手順を定める"]
   REQ_026["REQ-026#58; Issue のひな形と返信の型が、判断に要る情報と、短く誠実な返信の形を定める"]
+  REQ_027["REQ-027#58; 変えたファイルを進行中の TASK の変更範囲と比べ、範囲の外のものを示す"]
   TASK_001["TASK-001#58; 明示reportの保存をdirectory fd基準の操作へ改める"]
   TASK_002["TASK-002#58; linksとgraphの規範とスキーマを書く"]
   TASK_003["TASK-003#58; linksとgraphのfixtureを作る"]
@@ -261,6 +263,9 @@ graph LR
   TASK_054["TASK-054#58; 決定記録 ADR 111 件の正本移管・decisions 章収録・用語集 ADR-108 昇格・検証試験の実装"]
   TASK_055["TASK-055#58; github-issue スキルの本文、返信の型、Issue のひな形を作る"]
   TASK_056["TASK-056#58; このリポジトリに Issue のひな形とラベルを置き、github-issue を試す"]
+  TASK_057["TASK-057#58; scope の規範、結果のスキーマ、受入れの fixture を作る"]
+  TASK_058["TASK-058#58; bitz-sdd に scope を実装する"]
+  TASK_059["TASK-059#58; scope を CI と PR の前の手順で使う"]
   TECH_001["TECH-001#58; 用語集の多義語書き分け・訳語決定・改訂履歴・識別子改名表"]
   TECH_002["TECH-002#58; システム構成"]
   TECH_003["TECH-003#58; 品質属性と安全境界"]
@@ -687,6 +692,8 @@ graph LR
   PLAN_017 -->|related| REQ_025
   PLAN_017 -->|exit| REQ_026
   PLAN_017 -->|related| REQ_026
+  PLAN_018 -->|exit| REQ_027
+  PLAN_018 -->|related| REQ_027
   REQ_011 -->|related| REQ_010
   REQ_015 -->|related| REQ_009
   REQ_015 -->|related| REQ_010
@@ -718,6 +725,7 @@ graph LR
   REQ_025 -->|related| REQ_026
   REQ_026 -->|related| REQ_016
   REQ_026 -->|related| REQ_025
+  REQ_027 -->|related| REQ_010
   TASK_001 -->|addresses| REQ_003
   TASK_002 -->|x-plan| PLAN_001
   TASK_002 -->|addresses| REQ_004
@@ -857,6 +865,14 @@ graph LR
   TASK_056 -->|addresses| REQ_025
   TASK_056 -->|addresses| REQ_026
   TASK_056 -->|requires| TASK_055
+  TASK_057 -->|x-plan| PLAN_018
+  TASK_057 -->|addresses| REQ_027
+  TASK_058 -->|x-plan| PLAN_018
+  TASK_058 -->|addresses| REQ_027
+  TASK_058 -->|requires| TASK_057
+  TASK_059 -->|x-plan| PLAN_018
+  TASK_059 -->|addresses| REQ_027
+  TASK_059 -->|requires| TASK_058
   TECH_001 -->|related| REQ_009
   TECH_001 -->|related| REQ_015
   TECH_001 -->|related| REQ_018

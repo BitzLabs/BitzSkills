@@ -37,6 +37,7 @@ GLOSSARY_SCHEMA = "glossary.schema.json"
 DOC_CONFIG_SCHEMA = "doc-config.schema.json"
 DOC_MANIFEST_SCHEMA = "doc-manifest.schema.json"
 DOC_BUILD_RESULT_SCHEMA = "doc-build-result.schema.json"
+SCOPE_SCHEMA = "scope-result.schema.json"
 SCHEMA_FILES = (
     NOTE_SCHEMA,
     CONFIG_SCHEMA,
@@ -56,6 +57,7 @@ SCHEMA_FILES = (
     DOC_CONFIG_SCHEMA,
     DOC_MANIFEST_SCHEMA,
     DOC_BUILD_RESULT_SCHEMA,
+    SCOPE_SCHEMA,
 )
 QUALITY_PACKAGE_DIR = "quality_schemas"
 
@@ -152,6 +154,7 @@ class Schemas:
         self.doc_config = documents[DOC_CONFIG_SCHEMA]
         self.doc_manifest = documents[DOC_MANIFEST_SCHEMA]
         self.doc_build_result = documents[DOC_BUILD_RESULT_SCHEMA]
+        self.scope_result = documents[SCOPE_SCHEMA]
         registry = Registry().with_resources(
             [(name, Resource.from_contents(document)) for name, document in documents.items()]
         )
@@ -177,6 +180,7 @@ class Schemas:
         self.doc_relative_path_validator = validator({"$ref": f"{DOC_CONFIG_SCHEMA}#/$defs/relativePath"}, registry=registry)
         self.doc_manifest_validator = validator(self.doc_manifest, registry=registry)
         self.doc_build_result_validator = validator(self.doc_build_result, registry=registry)
+        self.scope_result_validator = validator(self.scope_result, registry=registry)
         self.x_plan_validator = validator({"$ref": f"{TASK_EXTENSION_SCHEMA}#/properties/x-plan"}, registry=registry)
         self.plan_title_validator = validator({"$ref": f"{PLAN_SCHEMA}#/properties/title"}, registry=registry)
         self.phase_title_validator = validator(

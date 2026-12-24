@@ -1,0 +1,37 @@
+{
+  "schemaVersion": "1.0",
+  "id": "SCOPE-WORKSPACE-001",
+  "description": "リポジトリの中の下のディレクトリのワークスペースでは、中のパスをワークスペースからの相対パスで比べ、外のファイル（未追跡と、別の Git のリポジトリがあるディレクトリを含む）は changes に同じ字句があってもリポジトリのルートからの相対パスで outsideWorkspace に示し、それだけで failed になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "scope",
+    "--base",
+    "{{commit:1}}",
+    "--format",
+    "json",
+    "--workspace",
+    "app"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    },
+    {
+      "overlay": "work2",
+      "symlinks": [
+        {
+          "path": "lib/.git",
+          "target": "../store"
+        }
+      ]
+    }
+  ]
+}

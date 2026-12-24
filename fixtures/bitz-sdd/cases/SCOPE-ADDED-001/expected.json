@@ -1,0 +1,128 @@
+{
+  "exitCode": 1,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.16.0",
+    "operation": "scope",
+    "status": "failed",
+    "base": "{{commit:1}}",
+    "requested": [],
+    "compared": [
+      {
+        "id": "TASK-001",
+        "path": ".spec/tasks/TASK-001.md"
+      },
+      {
+        "id": "TASK-002",
+        "path": ".spec/tasks/TASK-002.md"
+      },
+      {
+        "id": "TASK-003",
+        "path": ".spec/tasks/TASK-003.md"
+      },
+      {
+        "id": "TASK-005",
+        "path": ".spec/tasks/TASK-005.md"
+      },
+      {
+        "id": "TASK-006",
+        "path": ".spec/tasks/TASK-006.md"
+      }
+    ],
+    "waiting": [
+      {
+        "id": "TASK-004",
+        "path": ".spec/tasks/TASK-004.md",
+        "requires": [
+          "TASK-001"
+        ]
+      },
+      {
+        "id": "TASK-007",
+        "path": ".spec/tasks/TASK-007.md",
+        "requires": [
+          "TASK-001"
+        ]
+      }
+    ],
+    "added": [
+      {
+        "id": "TASK-001",
+        "new": false,
+        "changes": [
+          "src/deep/",
+          "wide.txt"
+        ]
+      },
+      {
+        "id": "TASK-004",
+        "new": false,
+        "changes": [
+          "e/"
+        ]
+      },
+      {
+        "id": "TASK-005",
+        "new": true,
+        "changes": [
+          "a.txt",
+          "new/"
+        ]
+      },
+      {
+        "id": "TASK-006",
+        "new": true,
+        "changes": []
+      },
+      {
+        "id": "TASK-007",
+        "new": true,
+        "changes": [
+          "f/"
+        ]
+      }
+    ],
+    "outside": [
+      "e/a.txt",
+      "gone.txt"
+    ],
+    "outsideWorkspace": [],
+    "inside": [
+      {
+        "path": "new/a.txt",
+        "tasks": [
+          "TASK-005"
+        ]
+      },
+      {
+        "path": "src/deep/a.txt",
+        "tasks": [
+          "TASK-001"
+        ]
+      },
+      {
+        "path": "wide.txt",
+        "tasks": [
+          "TASK-001"
+        ]
+      }
+    ],
+    "excluded": {
+      "journal": [],
+      "plans": [],
+      "records": [],
+      "taskDocuments": [
+        ".spec/tasks/TASK-001.md",
+        ".spec/tasks/TASK-002.md",
+        ".spec/tasks/TASK-004.md",
+        ".spec/tasks/TASK-005.md",
+        ".spec/tasks/TASK-006.md",
+        ".spec/tasks/TASK-007.md"
+      ],
+      "generated": []
+    },
+    "diagnostics": []
+  }
+}

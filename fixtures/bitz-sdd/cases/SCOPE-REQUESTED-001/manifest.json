@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "1.0",
+  "id": "SCOPE-REQUESTED-001",
+  "description": "TASK を2つ以上指定すると、done の TASK、待っている TASK、文書を消した TASK も比べ、指定しない進行中の TASK とは比べず、requested は ID の順になり、指定した待っている TASK は waiting に入れない",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "scope",
+    "TASK-005",
+    "TASK-003",
+    "TASK-002",
+    "--base",
+    "{{commit:1}}",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work",
+      "delete": [
+        ".spec/tasks/TASK-005.md"
+      ],
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    }
+  ]
+}
