@@ -55,14 +55,14 @@ class TaskSources:
 
 
 class _WorktreeReader:
-    """作業ツリーから読む。ディレクトリの一覧を取れなければ、OSError のまま実行の誤りにする（01_共通契約 §10）。"""
+    """作業ツリーから読む。ディレクトリの一覧を取れなくても、残りの場所を調べる。"""
 
     def __init__(self, root: Path, schemas: Schemas, submodules: set[str]):
         self.root = root
         self.schemas = schemas
         self.submodules = submodules  # インデックスでモードが 160000 のパス
         self.sources = TaskSources()
-        self.closed: set[str] = set()  # 中を調べない場所
+        self.closed: set[str] = set()  # リンクか別のリポジトリか、ディレクトリでない場所。中のサブモジュールも返さない
 
     def read(self) -> TaskSources:
         if self._close(SPEC_ROOT):
@@ -82,21 +82,38 @@ class _WorktreeReader:
         return self.sources
 
     def _close(self, relative: str) -> bool:
-        """シンボリックリンクか別の Git のリポジトリなら、理由を加えて、中を調べない場所とする。"""
-        place = self.root / relative
-        info = lstat_or_none(place)
-        if info is not None and stat.S_ISLNK(info.st_mode):
-            reason = LINK_REASON
-        elif relative in self.submodules or lstat_or_none(place / GIT_NAME) is not None:
-            reason = REPOSITORY_REASON
-        else:
+        """中を調べない場所か。シンボリックリンクか、別の Git のリポジトリか、それを調べられない場所なら、理由を加える。"""
+        try:
+            reason = self._foreign_reason(relative)
+        except OSError as error:
+            self._reject_unlisted(relative, error)
+            return True
+        if reason is None:
             return False
         self.closed.add(relative)
         self.sources.reject(relative, reason)
         return True
 
+    def _foreign_reason(self, relative: str) -> str | None:
+        place = self.root / relative
+        info = lstat_or_none(place)
+        if info is not None and stat.S_ISLNK(info.st_mode):
+            return LINK_REASON
+        if relative in self.submodules or lstat_or_none(place / GIT_NAME) is not None:
+            return REPOSITORY_REASON
+        return None
+
+    def _reject_unlisted(self, relative: str, error: OSError) -> None:
+        # インデックスにある、この中のサブモジュールは別に返すので、closed には入れない
+        self.sources.reject(relative, f"ディレクトリの中を調べられない: {error}")
+
     def _walk(self, relative: str) -> None:
-        for entry in list_directory(self.root / relative):
+        try:
+            entries = list_directory(self.root / relative)
+        except OSError as error:
+            self._reject_unlisted(relative, error)
+            return
+        for entry in entries:
             child = f"{relative}/{entry.name}"
             if self._close(child):
                 continue

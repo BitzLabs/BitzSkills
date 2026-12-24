@@ -15,7 +15,8 @@ from pathlib import Path
 from typing import Any
 from unittest import mock
 
-from bitz_sdd import cli
+from bitz_sdd import cli, gitutil
+from bitz_sdd.changes import UNSTAGED
 from bitz_sdd.schemas import default_schemas
 
 from sddtestlib import BITZ_YAML, TempWorkspace, codes, make_fake_core, run_cli
@@ -142,16 +143,33 @@ class Tasks(ScopeCase):
         self.assert_error(base, ("SCOPE-TASK-UNREADABLE", task_path(1)))
 
     @unittest.skipIf(IS_ROOT, "root は読めないディレクトリを読める")
-    def test_unreadable_task_directory_is_an_execution_error(self) -> None:
-        """中の文書がないものとしない（01_共通契約 §10）。"""
+    def test_unreadable_task_directories(self) -> None:
+        """中の文書がないものとせず、そのディレクトリを返して、残りの場所の調べを続ける。"""
         base = self.start()
+        self.ws.git("update-index", "--add", "--cacheinfo", f"160000,{base},.spec/tasks/deep/module")
         self.ws.write(".spec/tasks/deep/TASK-002.md", task_text(2))
+        self.ws.write(".spec/tasks/z.md", "壊れた文書")
         place = self.root / ".spec/tasks/deep"
-        place.chmod(0)
         self.addCleanup(place.chmod, 0o755)
-        code, out, err = run_cli(["scope", "--base", base], self.root, self.fake)
-        self.assertEqual((code, out), (3, ""))
-        self.assertIn("実行の誤り", err)
+        places = (".spec/tasks/deep", ".spec/tasks/deep/module", ".spec/tasks/z.md")
+        for mode in (0o000, 0o300, 0o600):  # 何もできない、一覧を取れない、一覧は取れるが中を調べられない
+            with self.subTest(mode=oct(mode)):
+                place.chmod(mode)
+                self.assert_error(base, *(("SCOPE-TASK-UNREADABLE", path) for path in places))
+
+    @unittest.skipIf(IS_ROOT, "root は読めないディレクトリを読める")
+    def test_unreadable_task_root(self) -> None:
+        """今の版の置き場を調べられなくても、基準版は調べる。"""
+        self.start()
+        self.ws.write(".spec/tasks/bad.md", "壊れた文書")
+        base = self.commit()
+        place = self.root / ".spec/tasks"
+        self.addCleanup(place.chmod, 0o755)
+        for mode in (0o000, 0o300, 0o600):
+            with self.subTest(mode=oct(mode)):
+                place.chmod(mode)
+                expected = [("SCOPE-TASK-UNREADABLE", ".spec/tasks"), ("SCOPE-TASK-UNREADABLE", ".spec/tasks/bad.md")]
+                self.assert_error(base, *expected)
 
     def test_not_a_regular_file(self) -> None:
         base = self.start()
@@ -311,6 +329,61 @@ class Changed(ScopeCase):
                 finally:
                     place.chmod(0o755)
                     place.rmdir()
+
+    @unittest.skipIf(IS_ROOT, "root は中を調べられる")
+    def test_changed_file_that_git_cannot_inspect(self) -> None:
+        """`git diff` は警告だけを書いて正常に終わり、中の変えたファイルを一覧から抜く。範囲の外の変更を隠さない。"""
+        self.make_below_root()
+        for name in ("app/other", "other"):
+            self.ws.write(f"{name}/a.txt", "1\n")
+        self.commit()
+        for name in ("app/other", "other"):
+            with self.subTest(name=name):
+                self.ws.write(f"{name}/a.txt", "2 行目\n")
+                self.assertEqual(self.scope("HEAD", cwd=self.app)[0], 1)
+                place = self.root / name
+                place.chmod(0o600)
+                try:
+                    code, result = self.scope("HEAD", cwd=self.app)
+                finally:
+                    place.chmod(0o755)
+                self.assertEqual((code, codes(result)), (3, [("EXT-GIT-UNAVAILABLE", None, None)]))
+                self.ws.write(f"{name}/a.txt", "1\n")
+
+    def test_newline_conversion_does_not_stop(self) -> None:
+        """改行コードの変換の設定があっても、LF のファイルの変更で止まらない。"""
+        cases = {
+            "autocrlf": ("[core]\n\tautocrlf = true\n", ""),
+            "eol": ("", "*.txt text eol=crlf\n"),
+            "safecrlf": ("[core]\n\tautocrlf = true\n\tsafecrlf = true\n", ""),
+            "safecrlf と eol": ("[core]\n\tsafecrlf = true\n", "*.txt text eol=crlf\n"),
+            "autocrlf input": ("[core]\n\tautocrlf = input\n\tsafecrlf = true\n", ""),
+        }
+        self.start()
+        self.ws.write("src/b.txt", "1\n")
+        for name, (config, attributes) in cases.items():
+            with self.subTest(name=name):
+                self.user_config.write_text("", encoding="utf-8")
+                self.ws.write(".gitattributes", attributes)
+                self.ws.write("src/a.txt", "1\n")
+                self.ws.write("src/b.txt", "1\n")
+                base = self.commit()
+                self.user_config.write_text(config, encoding="utf-8")
+                self.ws.write("src/a.txt", "2\n")
+                self.ws.write("src/b.txt", "2\r\n" if "input" in name else "1\n")
+                os.utime(self.root / "src/b.txt", (1, 1))  # 日時が違えば、Git は内容を変換して比べる
+                messages = self.newline_warnings()
+                result = self.scope(base)[1]
+                expected = ["src/a.txt", "src/b.txt"] if "input" in name else ["src/a.txt"]
+                self.assertEqual((result["status"], [i["path"] for i in result["inside"]]), ("passed", expected))
+                self.assertTrue(messages, "警告が出ない入力では、確かめたことにならない")
+
+    def newline_warnings(self) -> str:
+        """`core.safecrlf=false` を付けない同じ `git diff` の標準エラー出力（対照）。失敗すれば、その理由。"""
+        try:
+            return gitutil.run_git_with_messages(self.root, *UNSTAGED)[1]
+        except gitutil.GitFailed as error:
+            return str(error)
 
     @unittest.skipIf(sys.platform == "darwin", "macOS は UTF-8 でない名前を作れない")
     def test_path_that_is_not_utf8(self) -> None:
@@ -484,10 +557,10 @@ class Generated(ScopeCase):
         self.ws.write(CONFIG, 'schemaVersion: "1.0"\noutputDir: old\n')
         base = self.start()
         self.ws.write(CONFIG, 'schemaVersion: "1.0"\n')
-        self.ws.write("old/sub/a.md", "2\n")
-        self.commit()
+        self.ws.git("rm", "-q", "--cached", "old/sub/a.md")
         place = self.root / "old/sub"
-        place.chmod(0o600)  # 一覧は取れるが、中のファイルの情報は取れない
+        (place / "a.md").unlink()
+        place.chmod(0o600)  # 中のファイルの有無が分からない。インデックスにもないので、Git は警告しない
         self.addCleanup(place.chmod, 0o755)
         _, result = self.scope(base)
         self.assertEqual(result["excluded"]["generated"], [])

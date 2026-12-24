@@ -21,7 +21,10 @@ CONFIG_SUFFIX = "/.spec/bitz.yaml"
 # （`.gitmodules` の ignore は、-c の設定より優先する）
 DIFF = ("-c", "diff.autoRefreshIndex=true", *gitutil.SHOW_UNTRACKED, "diff")
 DIFF_OPTIONS = ("--name-only", "-z", "--no-renames", "--no-relative", "--ignore-submodules=none")
+UNSTAGED = (*DIFF, *DIFF_OPTIONS, "--")  # インデックスから作業ツリーへの差
 TREE_PATHS_PER_CALL = 500
+# 改行コードの変換の警告を出させない（標準エラー出力に何かがあれば止まる scope だけが付ける。14_scope §4）
+NO_NEWLINE_WARNINGS = ("-c", "core.safecrlf=false")
 
 
 @dataclass(frozen=True)
@@ -30,33 +33,39 @@ class ChangeSet:
     nested: tuple[tuple[str, str], ...] = ()  # 入れ子のワークスペースを理由に除いたパスと、そのルート
 
 
-def _committed(root: Path, commit: str) -> bytes:
-    """コミットからインデックスへの差（リポジトリのルートからのパス。NUL 区切り。下の2つも同じ）。"""
+def _committed(commit: str) -> tuple[str, ...]:
+    """コミットからインデックスへの差を求める、Git の引数。"""
     # `^{commit}` を付けて、木やブロブの ID をコミットとして扱わない
-    return gitutil.run_git(root, *DIFF, "--cached", *DIFF_OPTIONS, f"{commit}^{{commit}}", "--")
+    return (*DIFF, "--cached", *DIFF_OPTIONS, f"{commit}^{{commit}}", "--")
 
 
-def _unstaged(root: Path) -> bytes:
-    """インデックスから作業ツリーへの差。"""
-    return gitutil.run_git(root, *DIFF, *DIFF_OPTIONS, "--")
+def _run_silent(directory: Path, *args: str) -> bytes:
+    """Git を起動する。正常に終わっても、標準エラー出力に何かを書けば失敗とする。
+
+    中を調べられないディレクトリがあると、Git は警告だけを出して正常に終わり、中のファイルが一覧から抜けるためである。
+    """
+    output, messages = gitutil.run_git_with_messages(directory, *args)
+    if messages:
+        raise gitutil.GitFailed(messages)
+    return output
 
 
 def _untracked(directory: Path) -> bytes:
-    """ディレクトリの配下の、未追跡のファイル。"""
-    output, messages = gitutil.run_git_with_messages(directory, "ls-files", "--others", "--exclude-standard", "--full-name", "-z")
-    if messages:
-        # 読めないディレクトリがあると、Git は警告だけを出して正常に終わり、中のファイルが一覧から抜ける
-        raise gitutil.GitFailed(messages)
-    return output
+    """ディレクトリの配下の、未追跡のファイル（リポジトリのルートからのパス。NUL 区切り）。"""
+    return _run_silent(directory, "ls-files", "--others", "--exclude-standard", "--full-name", "-z")
 
 
 def repository_changes(root: Path, repository_root: Path, commit: str) -> frozenset[str]:
     """リポジトリの全体の、コミットからの変えたパス（リポジトリのルートからの相対。何も除かない。14_scope §4）。
 
-    中に別の Git のリポジトリがある未追跡のディレクトリは、Git が出すとおり、末尾に / を付ける。求められないか、パスを UTF-8 として
-    読めなければ、gitutil.GitFailed を投げる。
+    中に別の Git のリポジトリがある未追跡のディレクトリは、Git が出すとおり、末尾に / を付ける。求められないか、Git が標準エラー出力に
+    何かを書くか、パスを UTF-8 として読めなければ、gitutil.GitFailed を投げる。
     """
-    outputs = (_unstaged(root), _untracked(repository_root), _committed(root, commit))
+    outputs = (
+        _run_silent(root, *NO_NEWLINE_WARNINGS, *UNSTAGED),
+        _untracked(repository_root),
+        _run_silent(root, *NO_NEWLINE_WARNINGS, *_committed(commit)),
+    )
     try:
         return frozenset(raw.decode("utf-8") for output in outputs for raw in output.split(b"\0") if raw)
     except UnicodeDecodeError as error:
@@ -100,7 +109,7 @@ class ChangeSets:
         if not COMMIT_RE.fullmatch(commit):
             raise gitutil.GitFailed("コミットの ID の形でない")
         worktree = self._worktree_changes()
-        committed = _committed(self.root, commit)
+        committed = gitutil.run_git(self.root, *_committed(commit))
         changed = {path for path in worktree | self.relative(committed) if not self._excluded(path)}
         roots = self.nested_roots(commit, changed)
         return ChangeSet(tuple(sorted(changed - roots.keys())), tuple(sorted(roots.items())))
@@ -140,7 +149,7 @@ class ChangeSets:
             raise self._worktree_problem
         if self._worktree is None:
             try:
-                modified = _unstaged(self.root)
+                modified = gitutil.run_git(self.root, *UNSTAGED)
                 untracked = _untracked(self.root)
                 self._worktree = frozenset(self.relative(modified) | self.relative(untracked))
             except gitutil.GitFailed as error:
