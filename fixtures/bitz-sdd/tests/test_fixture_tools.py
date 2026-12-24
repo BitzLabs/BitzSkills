@@ -1817,5 +1817,125 @@ for rel in {result["written"]!r}:
         self.assertTrue(any("outputDir が文字列でない" in p for p in problems), problems)
 
 
+SCOPE_EXCLUDED = {"journal": [], "plans": [], "records": [], "taskDocuments": [], "generated": []}
+SCOPE_ERROR = {
+    "schemaVersion": "1.0", "tool": "bitz-sdd", "toolVersion": validate_fixtures.TOOL_VERSION, "operation": "scope", "status": "error", "base": None,
+    "requested": [], "compared": [], "waiting": [], "added": [], "outside": [], "outsideWorkspace": [], "inside": [], "excluded": SCOPE_EXCLUDED,
+    "diagnostics": [{"code": "EXT-BASE-UNAVAILABLE", "severity": "warning", "path": None, "line": None}],
+}  # fmt: skip
+SCOPE_RESULT = {
+    **SCOPE_ERROR,
+    "status": "failed",
+    "base": "{{commit:1}}",
+    "requested": ["TASK-001", "TASK-003"],
+    "compared": [{"id": "TASK-001", "path": ".spec/tasks/TASK-001.md"}, {"id": "TASK-003", "path": ".spec/tasks/TASK-003.md"}],
+    "waiting": [{"id": "TASK-002", "path": ".spec/tasks/TASK-002.md", "requires": ["TASK-001", "TASK-003"]}],
+    "added": [{"id": "TASK-002", "new": True, "changes": ["a/", "b/"]}],
+    "outside": ["b.txt", "c.txt"],
+    "inside": [{"path": "src/a.txt", "tasks": ["TASK-001", "TASK-003"]}],
+    "excluded": {
+        **SCOPE_EXCLUDED,
+        "journal": [".spec/journal/TASK-001.md"],
+        "records": [
+            {"path": ".spec/extensions/bitz-sdd/TASK-001/a.json", "task": "TASK-001", "compared": True},
+            {"path": ".spec/extensions/bitz-sdd/a.json", "task": None, "compared": False},
+        ],
+        "taskDocuments": [".spec/tasks/TASK-001.md"],
+    },
+    "diagnostics": [],
+}
+SCOPE_EXPECTED = {"exitCode": 1, "stdout": "json", "result": SCOPE_RESULT}
+SCOPE_ERROR_EXPECTED = {"exitCode": 3, "stdout": "json", "result": SCOPE_ERROR}
+SCOPE_MANIFEST = {**MANIFEST, "covers": [], "args": ["scope", "TASK-003", "TASK-001", "--base", "{{commit:1}}", "--format", "json"]}
+
+
+class ScopeToolsTest(TemporaryDirectoryCase):
+    """scope の結果の比べ方（03 §4）、監査（14_scope §1、§3.2、§5、§6）、--core-status。"""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.schemas = validate_fixtures.load_schemas()
+
+    def audit(self, expected: dict, args: list[str] = SCOPE_MANIFEST["args"]) -> list[str]:
+        directory = write_fixture(Path(tempfile.mkdtemp(dir=self.tmp)), {**SCOPE_MANIFEST, "args": args}, expected)
+        return validate_fixtures.audit_fixture(directory, *self.schemas)[0]
+
+    def test_results_are_compared(self) -> None:
+        result = {**SCOPE_RESULT, "base": "0" * 40}
+        expected = {**SCOPE_EXPECTED, "result": result}
+
+        def problems(actual: dict) -> str:
+            return "\n".join(run_fixtures.compare(expected, 1, json.dumps(with_messages(actual)).encode(), b""))
+
+        self.assertEqual("", problems(result))
+        self.assertIn("結果が一致しない", problems(changed(result, "outside", to=["c.txt", "b.txt"])))
+        self.assertIn("結果が一致しない", problems(changed(result, "excluded", "records", 0, "compared", to=False)))
+        self.assertIn("スキーマに合わない", problems(changed(result, "excluded", "generated", to=...)))
+        self.assertIn("スキーマに合わない", problems(changed(result, "status", to="passed")))
+
+    def test_correct_expectations_have_no_problem(self) -> None:
+        without_ids = ["scope", "--base", "{{commit:1}}", "--format", "json"]
+        self.assertEqual([], self.audit(SCOPE_EXPECTED))
+        self.assertEqual([], self.audit(SCOPE_ERROR_EXPECTED, without_ids))
+        both = [{"code": "DOC-CONFIG-SCHEMA", "severity": "error", "path": "a", "line": None}, {"code": "DOC-MANIFEST-INVALID", "severity": "error", "path": "b", "line": None}]
+        self.assertEqual([], self.audit(changed(SCOPE_ERROR_EXPECTED, "result", "diagnostics", to=both), without_ids))
+
+    def test_wrong_expectations(self) -> None:
+        records = SCOPE_RESULT["excluded"]["records"]
+        cases: dict[str, tuple[tuple, Any, str]] = {
+            "終了コード": (("exitCode",), 0, "終了コードが status failed の 1 でない"),
+            "スキーマ": (("result", "base"), None, "result がスキーマに合わない"),
+            "配列の並び": (("result", "outside"), ["c.txt", "b.txt"], "outside がコードポイントの順でない"),
+            "tasks の並び": (("result", "inside", 0, "tasks"), ["TASK-003", "TASK-001"], "tasks がコードポイントの順でない"),
+            "requires の並び": (("result", "waiting", 0, "requires"), ["TASK-003", "TASK-001"], "requires がコードポイントの順でない"),
+            "changes の並び": (("result", "added", 0, "changes"), ["b/", "a/"], "changes がコードポイントの順でない"),
+            "記録の並び": (("result", "excluded", "records"), records[::-1], "excluded.records がコードポイントの順でない"),
+            "requested": (("result", "requested"), ["TASK-001"], "requested が args の TASK の ID と一致しない"),
+            "指定した TASK と compared": (("result", "compared"), SCOPE_RESULT["compared"][:1], "指定した TASK と compared が一致しない"),
+            "compared と waiting": (("result", "waiting", 0, "id"), "TASK-001", "compared と waiting の両方にある"),
+            "added の TASK": (("result", "added", 0, "id"), "TASK-009", "added に、compared にも waiting にもない"),
+            "inside の TASK": (("result", "inside", 0, "tasks"), ["TASK-002"], "inside の tasks に、比べる TASK でないものがある"),
+            "分類の重なり": (("result", "excluded", "generated"), ["b.txt"], "2つ以上の分類に入る"),
+            "分類の違い（記録を outside に）": (("result", "outside"), [".spec/extensions/x/a", "b.txt"], ".spec/extensions/x/a の分類が outside でない"),
+            "分類の違い（ほかのファイルを journal に）": (("result", "excluded", "journal"), [".spec/journal2/a"], ".spec/journal2/a の分類が journal でない"),
+            "記録の task": (("result", "excluded", "records", 0), {**records[0], "task": None, "compared": False}, "task か compared が"),
+            "記録の compared": (("result", "excluded", "records", 0, "compared"), False, "task か compared が"),
+            "版": (("result", "toolVersion"), "0.15.0", "toolVersion が 0.16.0 でない"),
+        }
+        for name, (path, value, wanted) in cases.items():
+            with self.subTest(name):
+                self.assertIn(wanted, "\n".join(self.audit(changed(SCOPE_EXPECTED, *path, to=value))))
+
+    def test_diagnostics_of_different_steps(self) -> None:
+        args = ["scope", "--base", "x", "--format", "json"]
+        for other in ("EXT-CORE-CHECK-FAILED", "EXT-TARGET-UNAVAILABLE", "EXT-GIT-UNAVAILABLE", "LINK-BROKEN"):
+            diagnostics = sorted([*SCOPE_ERROR["diagnostics"], {"code": other, "severity": "error", "path": None, "line": None}], key=validate_fixtures.sort_key)
+            with self.subTest(other):
+                self.assertIn("1つの手順で返るものでない", "\n".join(self.audit(changed(SCOPE_ERROR_EXPECTED, "result", "diagnostics", to=diagnostics), args)))
+
+    def test_core_status_does_not_pass_the_base(self) -> None:
+        """--core-status は、--base を渡さずに check --full を実行し、EXT-CORE-CHECK-FAILED の期待と照らす（14 §1 の1）。"""
+        core = self.tmp / "core.py"
+        status_file = self.tmp / "status"
+        core.write_text(
+            "import json, sys\nfrom pathlib import Path\n"
+            'assert sys.argv[2:] == ["check", "--full", "--format", "json"], sys.argv\n'
+            'print(json.dumps({"status": Path(sys.argv[1]).read_text(), "diagnostics": []}))\n',
+            encoding="utf-8",
+        )
+        args = ["scope", "--base", "{{commit:1}}", "--format", "json"]
+        failed = changed(SCOPE_ERROR_EXPECTED, "result", "diagnostics", to=[{"code": "EXT-CORE-CHECK-FAILED", "severity": "error", "path": None, "line": None}])
+        target = changed(failed, "result", "diagnostics", 0, "code", to="EXT-TARGET-UNAVAILABLE")
+        for status, expected, wanted in (
+            ("passed", SCOPE_ERROR_EXPECTED, "OK"), ("failed", SCOPE_ERROR_EXPECTED, "MISMATCH"),
+            ("failed", failed, "OK"), ("passed", failed, "MISMATCH"), ("passed", target, "OK"),
+        ):  # fmt: skip
+            status_file.write_text(status, encoding="utf-8")
+            directory = write_fixture(Path(tempfile.mkdtemp(dir=self.tmp)), {**SCOPE_MANIFEST, "args": args}, expected)
+            with self.subTest(status=status, wanted=wanted):
+                line = run_fixtures.core_status_one(directory, shlex.join([sys.executable, str(core), str(status_file)]))[1]
+                self.assertTrue(line.startswith(wanted), line)
+
+
 if __name__ == "__main__":
     unittest.main()

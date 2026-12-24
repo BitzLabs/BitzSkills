@@ -1,0 +1,44 @@
+{
+  "schemaVersion": "1.0",
+  "id": "SCOPE-CHANGES-001",
+  "description": "コミット、ステージ、作業ツリーの変更、未追跡、削除、名前の変更の前と後が、どれも変えたファイルになり、戻した変更と無視するファイルは入らず、範囲の外があるので failed になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "scope",
+    "--base",
+    "{{commit:1}}",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work",
+      "delete": [
+        "src/old.txt"
+      ],
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    },
+    {
+      "overlay": "work2",
+      "commitDate": "2026-01-03T00:00:00+00:00"
+    },
+    {
+      "overlay": "work3",
+      "stage": true
+    },
+    {
+      "overlay": "work4",
+      "delete": [
+        "src/removed.txt",
+        "lib/removed.txt"
+      ]
+    }
+  ]
+}

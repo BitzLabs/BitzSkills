@@ -1,0 +1,33 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-GIT-UNAVAILABLE-010",
+  "description": "git ls-files が正常に終わっても標準エラー出力に何かを書けば（.gitignore がシンボリックリンクで読めない）、scope は変えたファイルを求められず、EXT-GIT-UNAVAILABLE で error になる",
+  "covers": [
+    "EXT-GIT-UNAVAILABLE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "scope",
+    "--base",
+    "{{commit:1}}",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work",
+      "symlinks": [
+        {
+          "path": "src/.gitignore",
+          "target": "../ignore.txt"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,105 @@
+{
+  "exitCode": 1,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.16.0",
+    "operation": "scope",
+    "status": "failed",
+    "base": "{{commit:1}}",
+    "requested": [],
+    "compared": [
+      {
+        "id": "TASK-001",
+        "path": ".spec/tasks/TASK-001.md"
+      }
+    ],
+    "waiting": [
+      {
+        "id": "TASK-002",
+        "path": ".spec/tasks/TASK-002.md",
+        "requires": [
+          "TASK-001"
+        ]
+      }
+    ],
+    "added": [],
+    "outside": [
+      ".spec/extensions2/a/b.txt",
+      ".spec/journal2/a.txt",
+      ".spec/plans.txt",
+      ".spec/tasks/TASK-003.md"
+    ],
+    "outsideWorkspace": [],
+    "inside": [
+      {
+        "path": ".spec/extensions/bitz-doc.yaml",
+        "tasks": [
+          "TASK-001"
+        ]
+      },
+      {
+        "path": "docs/hand.md",
+        "tasks": [
+          "TASK-001"
+        ]
+      }
+    ],
+    "excluded": {
+      "journal": [
+        ".spec/journal/TASK-001.md",
+        ".spec/journal/sub/memo.txt"
+      ],
+      "plans": [
+        ".spec/plans/PLAN-001.md"
+      ],
+      "records": [
+        {
+          "path": ".spec/extensions/bitz-sdd/TASK-001/observations/a.json",
+          "task": "TASK-001",
+          "compared": true
+        },
+        {
+          "path": ".spec/extensions/bitz-sdd/TASK-002/a.json",
+          "task": "TASK-002",
+          "compared": false
+        },
+        {
+          "path": ".spec/extensions/bitz-sdd/TASK-009/a.json",
+          "task": "TASK-009",
+          "compared": false
+        },
+        {
+          "path": ".spec/extensions/bitz-sdd/TASK-1/a.json",
+          "task": null,
+          "compared": false
+        },
+        {
+          "path": ".spec/extensions/bitz-sdd/old/TASK-001/a.json",
+          "task": null,
+          "compared": false
+        },
+        {
+          "path": ".spec/extensions/bitz-sdd/summary.json",
+          "task": null,
+          "compared": false
+        },
+        {
+          "path": ".spec/extensions/other/TASK-001",
+          "task": null,
+          "compared": false
+        }
+      ],
+      "taskDocuments": [
+        ".spec/tasks/TASK-001.md",
+        ".spec/tasks/TASK-002.md"
+      ],
+      "generated": [
+        "docs/.bitz-doc-manifest.json",
+        "docs/README.md"
+      ]
+    },
+    "diagnostics": []
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0",
+  "id": "DOC-MANIFEST-INVALID-005",
+  "description": "scope は、基準版の outputDir の壊れた JSON の管理マニフェストと、今の版の outputDir のスキーマに合わない管理マニフェストの両方に DOC-MANIFEST-INVALID を返す",
+  "covers": [
+    "DOC-MANIFEST-INVALID"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "scope",
+    "--base",
+    "{{commit:1}}",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work",
+      "delete": [
+        "docs/.bitz-doc-manifest.json"
+      ],
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    }
+  ]
+}

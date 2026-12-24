@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0",
+  "id": "SCOPE-TASK-UNREADABLE-005",
+  "description": "BOM や CRLF のある文書、changes と relations のない文書、名前が .md で終わるディレクトリの中の文書は読め、.md で終わらないファイルは対象にせず、両方の版で SCOPE-TASK-UNREADABLE にならない",
+  "covers": [
+    "SCOPE-TASK-UNREADABLE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "scope",
+    "--base",
+    "{{commit:1}}",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    }
+  ]
+}

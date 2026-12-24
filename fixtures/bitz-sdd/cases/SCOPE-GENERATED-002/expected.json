@@ -1,0 +1,39 @@
+{
+  "exitCode": 1,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.16.0",
+    "operation": "scope",
+    "status": "failed",
+    "base": "{{commit:1}}",
+    "requested": [],
+    "compared": [
+      {
+        "id": "TASK-001",
+        "path": ".spec/tasks/TASK-001.md"
+      }
+    ],
+    "waiting": [],
+    "added": [],
+    "outside": [
+      "docs/kept.md"
+    ],
+    "outsideWorkspace": [],
+    "inside": [],
+    "excluded": {
+      "journal": [],
+      "plans": [],
+      "records": [],
+      "taskDocuments": [],
+      "generated": [
+        "docs/.bitz-doc-manifest.json",
+        "docs/README.md",
+        "docs/gone.md",
+        "docs/listed.md"
+      ]
+    },
+    "diagnostics": []
+  }
+}

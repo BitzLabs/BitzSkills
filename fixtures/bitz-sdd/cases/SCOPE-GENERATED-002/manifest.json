@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0",
+  "id": "SCOPE-GENERATED-002",
+  "description": "outputDir が同じなら、今の版の files にあるファイルは消しても生成物で、基準版の files だけにあるファイルは消したときだけ生成物になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "scope",
+    "--base",
+    "{{commit:1}}",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work",
+      "delete": [
+        "docs/gone.md",
+        "docs/listed.md"
+      ]
+    }
+  ]
+}

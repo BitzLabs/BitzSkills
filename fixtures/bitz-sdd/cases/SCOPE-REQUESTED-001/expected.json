@@ -1,0 +1,102 @@
+{
+  "exitCode": 1,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.16.0",
+    "operation": "scope",
+    "status": "failed",
+    "base": "{{commit:1}}",
+    "requested": [
+      "TASK-002",
+      "TASK-003",
+      "TASK-005"
+    ],
+    "compared": [
+      {
+        "id": "TASK-002",
+        "path": ".spec/tasks/TASK-002.md"
+      },
+      {
+        "id": "TASK-003",
+        "path": ".spec/tasks/TASK-003.md"
+      },
+      {
+        "id": "TASK-005",
+        "path": ".spec/tasks/TASK-005.md"
+      }
+    ],
+    "waiting": [
+      {
+        "id": "TASK-004",
+        "path": ".spec/tasks/TASK-004.md",
+        "requires": [
+          "TASK-001"
+        ]
+      }
+    ],
+    "added": [
+      {
+        "id": "TASK-002",
+        "new": false,
+        "changes": [
+          "2b/"
+        ]
+      },
+      {
+        "id": "TASK-003",
+        "new": false,
+        "changes": [
+          "3b/"
+        ]
+      }
+    ],
+    "outside": [
+      ".spec/tasks/TASK-006.md",
+      "1/a.txt",
+      "4/a.txt",
+      "5/a.txt",
+      "6/a.txt"
+    ],
+    "outsideWorkspace": [],
+    "inside": [
+      {
+        "path": "2/a.txt",
+        "tasks": [
+          "TASK-002"
+        ]
+      },
+      {
+        "path": "3/a.txt",
+        "tasks": [
+          "TASK-003"
+        ]
+      }
+    ],
+    "excluded": {
+      "journal": [],
+      "plans": [],
+      "records": [
+        {
+          "path": ".spec/extensions/bitz-sdd/TASK-001/a.json",
+          "task": "TASK-001",
+          "compared": false
+        },
+        {
+          "path": ".spec/extensions/bitz-sdd/TASK-003/a.json",
+          "task": "TASK-003",
+          "compared": true
+        }
+      ],
+      "taskDocuments": [
+        ".spec/tasks/TASK-001.md",
+        ".spec/tasks/TASK-002.md",
+        ".spec/tasks/TASK-003.md",
+        ".spec/tasks/TASK-005.md"
+      ],
+      "generated": []
+    },
+    "diagnostics": []
+  }
+}

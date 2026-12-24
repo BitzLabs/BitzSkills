@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-CORE-CHECK-FAILED-005",
+  "description": "コミットしていない変更に HEAD からの遷移の誤り（done から open）があれば、scope は EXT-CORE-CHECK-FAILED で error になる",
+  "covers": [
+    "EXT-CORE-CHECK-FAILED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "scope",
+    "--base",
+    "{{commit:1}}",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work"
+    }
+  ]
+}

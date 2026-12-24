@@ -1,0 +1,92 @@
+{
+  "exitCode": 1,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.16.0",
+    "operation": "scope",
+    "status": "failed",
+    "base": "{{commit:1}}",
+    "requested": [],
+    "compared": [
+      {
+        "id": "TASK-001",
+        "path": ".spec/tasks/TASK-001.md"
+      },
+      {
+        "id": "TASK-002",
+        "path": ".spec/tasks/TASK-002.md"
+      },
+      {
+        "id": "TASK-004",
+        "path": ".spec/tasks/TASK-004.md"
+      }
+    ],
+    "waiting": [
+      {
+        "id": "TASK-003",
+        "path": ".spec/tasks/TASK-003.md",
+        "requires": [
+          "TASK-001",
+          "TASK-002",
+          "TASK-006"
+        ]
+      }
+    ],
+    "added": [],
+    "outside": [
+      "five.txt",
+      "three.txt"
+    ],
+    "outsideWorkspace": [],
+    "inside": [
+      {
+        "path": "four.txt",
+        "tasks": [
+          "TASK-004"
+        ]
+      },
+      {
+        "path": "one.txt",
+        "tasks": [
+          "TASK-001"
+        ]
+      },
+      {
+        "path": "src/a.txt",
+        "tasks": [
+          "TASK-001"
+        ]
+      },
+      {
+        "path": "src/shared/a.txt",
+        "tasks": [
+          "TASK-001",
+          "TASK-002"
+        ]
+      },
+      {
+        "path": "src/shared/b.txt",
+        "tasks": [
+          "TASK-001",
+          "TASK-002"
+        ]
+      },
+      {
+        "path": "two.txt",
+        "tasks": [
+          "TASK-002"
+        ]
+      }
+    ],
+    "excluded": {
+      "journal": [],
+      "plans": [],
+      "records": [],
+      "taskDocuments": [],
+      "generated": []
+    },
+    "diagnostics": []
+  }
+}
