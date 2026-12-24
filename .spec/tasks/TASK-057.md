@@ -1,7 +1,7 @@
 ---
 id: "TASK-057"
 title: "scope の規範、結果のスキーマ、受入れの fixture を作る"
-status: "open"
+status: "done"
 relations:
   addresses:
     - REQ-027:AC-01

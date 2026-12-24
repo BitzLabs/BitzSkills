@@ -17,3 +17,8 @@
 - 行ったこと: fixture-author が、規範だけを根拠に、scope の受入れの fixture 51件と、道具の変更を作った。期待値が1つに決まらないと報告された5点のうち、4点は規範で決め、1点は既知の制限に書いた。既存の期待値814件の版を 0.16.0 に合わせた
 - 検証と結果: 司令塔が、監査（1082件、問題0件）、道具の試験（47件、OK）、加えた fixture の Core の状態（食い違い0件）を自分で実行して確かめた。詳しくは .spec/extensions/bitz-quality/TASK-057/fixture-audit.md。道具で作れない場合は、TASK-058 の単体試験で確かめる
 - 次に行うこと: 規範の残りの直しと fixture の、独立のレビューを受ける
+
+## 2026-12-24T18:03:31+09:00
+- 状態: 完了待ち
+- 行ったこと: 独立のレビューを7回受け、critical、major、minor が0件になった。sdd-converge のスキルに従って完了を判定した。AC と規範、fixture の対応: AC-01 と AC-02 は §1、§4、§5（SCOPE-CHANGES、SCOPE-MATCH、SCOPE-PASS、SCOPE-WORKSPACE）、AC-03 は §3.3、§6（SCOPE-TASKS）、AC-04 は §3.2、§5、§6（SCOPE-EXCLUDED、SCOPE-GENERATED）、AC-05 は §3.4（SCOPE-ADDED）、AC-06 は §3.2（SCOPE-NONE、SCOPE-PROGRESS）、AC-07 は §1〜§5.1（SCOPE-TASK-UNREADABLE、EXT-BASE-UNAVAILABLE、EXT-TARGET-UNAVAILABLE、DOC-CONFIG-SCHEMA、DOC-MANIFEST-INVALID、EXT-CORE-CHECK-FAILED、EXT-GIT-UNAVAILABLE）、AC-08 は §1（全 fixture の書き換えの検査）
+- 検証と結果: fixture の監査は1090件で問題0件、道具の試験は49件 OK、加えた59件の Core の状態は食い違い0件。残る証拠は、PLAN-018 のとおり TASK-058 の後にまとめて採る: 実装での fixture の実行、verify の記録、PR の CI、review.json
