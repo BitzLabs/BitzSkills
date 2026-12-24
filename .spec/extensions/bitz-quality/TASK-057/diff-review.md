@@ -357,3 +357,114 @@ F-21 と F-22 は、`468e3d8f1` で案のとおり直っている。
 - Git は 2.43.0 だけ、Core は導入済みの 1.1.0 だけで確かめた。macOS は確かめていない
 - 既存の fixture の全件は、変えたのが版の番号だけなので、実行していない
 - 作業ツリー、ローカルの枝、worktree の一覧は、始めと終わりで同じだった。使い捨てのものは、レビューの記録のほかは消した
+
+## 5回目
+
+# TASK-057 独立レビュー（5回目。4回目の直しの差分と、規範の全体の読み直し）
+
+- 対象: `e08b9231bc66c5980c5473b7c955608df27fb5a4`。前の回の対象: `3939317a0fe4189e620c5b324c8f9daea163e1c1`。基準: `6cffd7fbd02216292c7851c9aa1bd2049cd9e78c`
+- 担当: 新しい担当。作業者の会話は引き継いでいない。1〜4回目の所見は `diff-review.md` で読んだ（番号の続きと、重なりを避けるため）
+- 読んだ手順: `quality-review` の `SKILL.md`（blob `a8cde48262e4`）、`references/independence-and-evidence.md`（blob `532e0e49752c`）
+- 検分したもの: `14_scope.md` `e8d5d08f1764`、`03_fixtureの形式.md` `b2c7c7e3ffb2`、`01_共通契約.md` `60b61a1ed97d`、`run_fixtures.py` `dd8638de71d6`、`validate_fixtures.py` `8745bfd65c76`、`test_fixture_tools.py` `a3c75440df77`、`fixtures/bitz-sdd/cases` の木 `b4c80b5c7d80`
+
+#### 判定
+
+**unknown**（critical 0、major 0、minor 1、info 4）
+
+unknown の理由は、必須の証拠（conformance、verify-record、pr-ci-log）がまだないことだけである。4回目の `major`（F-23）は直っている。
+F-29 は、範囲の外の変更が `passed` で通る道で、期待値にも関わるので、実装の前に直すことを勧める。
+
+#### 所見
+
+### F-29 minor: `.spec` 自身が別の Git のリポジトリ（サブモジュールなど）だと、基準版の TASK が黙って「ない」とされ、範囲の外の変更が `passed` で通る
+- 場所: `14_scope.md` §3.1 の箇条書きの2つ目（「`.spec/tasks` 自身とその配下に限る」）。REQ-027 AC-07（TASK を読めなければ終了コード3）に合わない
+- 起きる例（参照実装と Core 1.1.0、Git 2.43.0 で実測）: `.spec` がサブモジュールで、中に、前に完了した TASK-001（`done`、`changes: src/`）と、進行中の TASK-002（`open`、`changes: docs/`）がある。`src/a` を変えてコミットし、`--base` に1つ前のコミットを渡す
+  - Core の `check --full` は `passed_with_warnings`（`SPEC-WORKSPACE-UNKNOWN-001`）で、止まらない
+  - 基準版の木では `.spec` が `160000` の1項目で、`.spec/tasks` はない。「`.spec/tasks` 自身とその配下」に当たらず、診断が出ない
+  - 完了済みの TASK-001 が「基準版になく、今の版で `done`」に当たり、比べる TASK になる。結果は `passed`、終了コード0、`src/a` は `inside`。`.spec` を普通のディレクトリにした同じ変更では、`failed`、`outside: ["src/a"]` になる
+  - この置き方では、完了済みの TASK がいつもすべて比べる TASK になるので、検査がほとんど働かない
+- 同じ形: `.spec` が未追跡の入れ子のクローンの場合と、基準版でサブモジュールだった `.spec` を取り込んだ場合も、`src/a` は `inside` になる（`.spec` の変更が `outside` に出るので、`failed` にはなる）
+- 基準版の `.spec` がシンボリックリンクなら、§5.1 の `DOC-CONFIG-SCHEMA` で止まる（実測）。サブモジュールだけが抜けている
+- 重大度: めったにない置き方で、`compared` と `added`（`new: true`）には出るので、2回目の F-14 の例2 と同じ minor とする。ただし、範囲の外が示されないまま通る道である
+- 直す案: §3.1 の箇条書きの2つ目を、次のように改める
+  - 1文目を「`.spec` 自身、`.spec/tasks` 自身か、その配下に、シンボリックリンクか、別の Git のリポジトリ（サブモジュールを含む）がある」とする
+  - 「（`.spec/tasks` 自身とその配下に限る）」を「（`.spec` 自身と、`.spec/tasks` 自身とその配下に限る）」とする
+  - 終わりに「`.spec` 自身が当たれば、返すのは `.spec` だけとし、その版のほかの TASK の診断は返さない」を加える
+  - `01_共通契約.md` §7 の `SCOPE-TASK-UNREADABLE` の行は「TASK の置き場」と書いてあり、パスも「その場所」なので、変えなくてよい
+- 案を確かめた結果: 参照実装に案を入れると、54件の期待値は変わらず、上のサブモジュール、入れ子のクローン、基準版のシンボリックリンクの例は、どれも `SCOPE-TASK-UNREADABLE`（`.spec`）、終了コード3になった。普通のディレクトリの例は変わらない
+- fixture の案（今の道具で作れる。準備と実行を確かめた）: `SCOPE-TASK-UNREADABLE-008`
+  - 段1: `.spec/bitz.yaml`、`done` で `changes: src/` の TASK-001、`src/a`、`store/`（`SCOPE-GITDIR-002` と同じ）を置き、`symlinks` で `.spec/.git` → `../store` を作ってコミットする（`.spec` がモード `160000` になる）
+  - 段2: `.spec/.git` を消し、`src/a` を変える。コミットしない（`.git` を残したまま次の段をコミットすると、`git status` が `bad object HEAD` で失敗する）
+  - 期待値: 終了コード3、`SCOPE-TASK-UNREADABLE`、パス `.spec`。今の規範どおりの参照実装は `passed`、終了コード0で、この期待値に合わず、案を入れたものは合う
+
+### F-30 info: `.spec/extensions` がシンボリックリンクだと、`doc build` を使っていなくても、いつも終了コード3になる
+- 場所: `14_scope.md` §5.1（「章立てマニフェストまでの途中の要素…がシンボリックリンクなら…`DOC-CONFIG-SCHEMA`」）、`DOC-CONFIG-SCHEMA-014`・`015`
+- 起きる例（実測）: `.spec/extensions -> ../ext` で、`ext` に `bitz-doc.yaml` がない。Core は `passed_with_warnings`、`bitz-sdd lint` 0.15.0 は `passed`、`scope --base HEAD` は `DOC-CONFIG-SCHEMA`（実在しない `.spec/extensions/bitz-doc.yaml`）で終了コード3になる。リンクをやめる変更でも、基準版で当たるので止まる
+- F-23 と似た影響だが、止まる側で、置き方がまれで、規範に理由も書いてあるので、info とする
+- 直す案: 変えないなら、§7 に「`.spec/extensions` がシンボリックリンクだと、`doc build` を使っていなくても状態は `error` になる。リンクをやめる変更でも、基準版で当たるので同じである」を加える。案の文は実装では確かめていない
+
+### F-31 info: `.spec/journal` と `.spec/plans` 自身を比べないことが、REQ-027 の「配下のファイル」より広い
+- 場所: `14_scope.md` §5 の表の1と2、`SCOPE-NONE-002`。REQ-027 の「比べないファイル」は「`.spec/journal/` と `.spec/plans/` の配下のファイル」である
+- 起きる例（実測）: `.spec/journal` という通常のファイルと、`.spec/plans -> ../src` のリンクを加える。Core は `passed`。規範と fixture では `passed`、終了コード0。REQ の字句どおりなら、2つは範囲の外で、終了コード1になる
+- `excluded` には出て、Core の境界（TECH-023 §7）と 08_plan_status §2.3 も自身を含めるので、害はほとんどない。REQ は「動作の詳細は規範を正本とする」としている
+- 直す案: §5 の箇条書きに「`.spec/journal` と `.spec/plans` は、Core の TASK の境界と同じく、その名前のファイルかシンボリックリンク自身も比べない。REQ-027 の「配下のファイル」に加える扱いで、`excluded` に出る」を加え、利用者に知らせる。REQ は変えない
+
+### F-32 info: 基準版に TASK の文書がない置き方では、完了した TASK もすべて比べる TASK になることが、§7 にない
+- 起きる例（実測）
+  - ワークスペースのディレクトリを `app` から `app2` へ移すと、完了済みの TASK-001 が `new: true` で比べる TASK になり、`src/a` の変更は `inside` に入る（移動の前のパスは `outsideWorkspace` に出るので、`failed` にはなる）
+  - `.spec/` を無視の設定に入れて Git で管理しないと、完了済みの TASK-001 の範囲の変更が、`passed` で通る
+- REQ-027 の「進行中の TASK」の定義どおりなので、規範の誤りではない
+- 直す案: §7 に「基準版にそのワークスペースの TASK の文書がないと（ワークスペースの場所を変えた、`.spec` を Git で管理していないなど）、完了した TASK もすべて比べる TASK になり、範囲が広くなる。`added` の `new` が `true` の TASK を見る」を加える
+
+### F-33 info: 01 §7 の `DOC-CONFIG-SCHEMA` の行に、`scope` の条件がない
+- 場所: `01_共通契約.md` の246行。`DOC-MANIFEST-INVALID`（250行）の行には `scope` と「14_scope §5.1」がある
+- 起きる例: `.spec` か `.spec/extensions` がシンボリックリンクの場合の `DOC-CONFIG-SCHEMA` は、表の条件にも、定義の列の 13_doc_build §2 にも出てこない。表だけを見て実装すると抜ける
+- 直す案: 条件の終わりに「。`scope` では、途中の要素がシンボリックリンクである場合も」を、定義の列に「、14_scope §5.1」を加える
+
+#### 前の回の所見
+
+| 所見 | 確かめた結果 |
+|---|---|
+| F-23 | 直っている。`SCOPE-GENERATED-003`〜`005` が、`docs` がリンクだけの例、途中のリンク、実のディレクトリからリンクへの変更を確かめている |
+| F-24 | 直っている。5つの規則を1つずつ壊した変種に、それぞれの fixture が気付いた。`TASK-01/a` を加えない理由（同じ fixture の `TASK-1/a.json`）も妥当 |
+| F-25、F-27 | 直っている。F-25 は、道具の試験にも加わっている |
+| F-26 | cases の README に書いてある。macOS で確かめていないことも書いてある |
+| F-28 | 直さない理由の記録がある。妥当 |
+
+#### 評価を求められた解釈
+
+**`outputDir` 自身かその途中がシンボリックリンクなら、その版の一覧を空とする**: 妥当。範囲の外が隠れる道は見つからなかった。
+
+- 一覧を空にすると `excluded.generated` が減るだけで、その分は `inside` か `outside` に出る
+- 基準版が実のディレクトリで、今がリンクの場合だけ、「途中の要素がシンボリックリンクのパスは、今の作業ツリーにないものとする」により、生成物に入るものが増える。
+  増えるのは、基準版の一覧にある、消えたパスだけである。追跡したまま、ステージせずにリンクへ替えた例（実測）では、`docs/a.md`（一覧にある）だけが生成物になり、`docs`（リンク自身）と `docs/hand.md`（一覧にない）は `outside`、リンクの先の `website/a.md` は実の位置で比べられた
+- 13_doc_build §3 は同じ置き方を `DOC-BUILD-CONFLICT` で止めるので、リンク越しに生成したファイルはなく、食い違わない
+
+#### `14_scope.md` の全体を読んだ結果
+
+期待値が1つに決まらない文は見つからなかった。規範から書いた参照実装が、作成者の計算も前の担当の参照実装も見ずに、54件すべてと最初の実行で一致した。REQ-027 との食い違いは、F-29 と F-31 である。
+
+#### 確かめたこと
+
+| 検査 | 結果 |
+|---|---|
+| `uv run fixtures/bitz-sdd/validate_fixtures.py` | 終了コード0、1085件、問題0件 |
+| `uv run fixtures/run_fixture_tests.py --target bitz-sdd` | 終了コード0、49件、OK |
+| `bitz check TASK-057 --base <基準>` | 終了コード0、`passed_with_warnings`（`SPEC-TASK-BOUNDARY-003`） |
+| `bitz-sdd lint --base <基準>`（0.15.0） | 終了コード0、`passed_with_warnings` |
+| `run_fixtures.py --core-status`（54件） | 終了コード0、食い違い0件 |
+| `run_fixtures.py`（54件、参照実装） | 終了コード0、54件一致。`--hash-seed 7` でも同じ |
+
+- 壊して確かめる（加えた見方。今回の fixture が、直した規則を守っているかを見るため）: 差分に関わる規則の変種を12個作り、すべてに1件以上の fixture が気付いた。うち1個は壊し方が狙いより狭く、別の1個と同じ動作だったので、違う壊し方は11個である
+- 記録の突き合わせ（加えた見方）: 加えた `expected.json` は54件。既にあった814件の変更は `toolVersion` の1行だけ。`fixture-audit.md` の対象のコミットの後の変更は、記録だけである
+- 道具の `rmdir`: 空のディレクトリだけをリンクに替え、空でなければ失敗する。試験が両方を確かめている
+
+#### 確かめられなかった範囲
+
+- 製品の実装がないので、本物の CLI では実行していない
+- 参照実装は、YAML の構文の読み取りとスキーマの検査に既存のライブラリを使った。text の形は、契約でないので細かく見ていない
+- Git 2.43.0、Core 1.1.0、Linux だけで確かめた。macOS、部分クローン、sparse checkout は確かめていない
+- `rounds.md` の「会話で利用者に知らせた」は、担当から見えない
+- 依頼文に、足りない項目と、合格を期待させる書き方はなかった。`review.json` は、依頼のとおり作っていない
+- 作業ツリーの状態は、始めと終わりで同じだった。レビューの間に、枝 `docs/subagent-definition-plan` と、その worktree（`.worktrees/subagent-definition-plan`）がなくなった。自分は触っておらず、ほかの作業によるものとみられる
+- 使い捨てのリポジトリとスクリプトは消した。`.venv/probe-review-057b/` に残したのは、この記録だけである
