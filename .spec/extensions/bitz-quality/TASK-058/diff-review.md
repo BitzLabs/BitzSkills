@@ -178,3 +178,84 @@ fixture の全件、`tests/tools`、`tests/skills`、ArchCheck は、製品の�
 #### 確かめていないこと
 
 - verify-record、pr-ci-log、生成物の更新（まだない）、利用者の承認。macOS と root での実行
+
+## 3回目
+
+# TASK-058 差分の再レビューと、最終の証拠のレビュー（3回目）
+
+- 対象: `7355bce9e038dcd68cf9642b7ca3a4f245cf8435`（PR #587 の CI の対象）。作業ツリーの先頭は `60c801ff6d64ac9a4de373df864738f8aad81e22` で、2つの違いは、TASK-057 と TASK-058 の `pr-ci-log.md` と依頼文だけである
+- 担当: 1回目からの続き。読んだ手順は1回目と同じ（同じ blob）。レビューの形式は `.agents/schemas/quality-review.schema.json`
+- 判定: **ready_with_conditions**
+- 件数: critical 0、major 0、minor 0、info 1
+- 条件: TASK-058 を `done` にする前に、司令塔が、完了条件にある提案50 §5.7 の項目（所見の数と処置、回数、時間、使用量）を記録する。3回目の前の時点では、所見と処置と回数は `rounds.md` にあるが、時間と使用量の記録はない
+
+#### 検分した文書
+
+- `plugins/bitz-sdd/spec/14_scope.md`: `c1a86b8e6da42e30e0714ec5c87661128db1448f`
+- `plugins/bitz-sdd/spec/01_共通契約.md`: `6f285da81642c5cc7dd7d7ebdc9d8f8b21760db0`
+- `plugins/bitz-sdd/spec/03_fixtureの形式.md`: `2f6c35eb9af700f7182b41722efcf6a4a32feb2a`
+- `.spec/requirements/REQ-027.md`: `66fc342a7d36c4d93f8585e75a1f3c8cd66c3334`
+- `plugins/bitz-sdd/src/bitz_sdd/scope_rules.py`: `ab2affa22ff2fe60b764d76646558145c2b11367`
+- `plugins/bitz-sdd/src/bitz_sdd/scope.py`: `e5c13f0d2e22829a8e08b08e2d1f50526d0f4ab3`
+- `plugins/bitz-sdd/src/bitz_sdd/scope_tasks.py`: `794726fcfa6c5c6e3bb8bbef8ecfba43263d30aa`
+- `plugins/bitz-sdd/src/bitz_sdd/scope_generated.py`: `76399842b2fa2e8d9352ef8d1fed3f0d5c2a71c0`
+- `plugins/bitz-sdd/src/bitz_sdd/changes.py`: `9a86bb3041ec1b47fafe52d9e1a9e19e335c6aa2`
+- `tests/bitz-sdd/test_scope.py`: `20962e50e4e4422d252fc27f1c506047fb1cf5ce`
+- `tests/unit/bitz-sdd/test_scope_rules.py`: `569119d931f0544a9dbdb4a8ee85443ed36cdaf2`
+- `fixtures/bitz-sdd/run_fixtures.py`: `ad159707f0d9d27abfa8cc491a58e68beff85897`
+
+#### 前の回の所見
+
+| 所見 | 結果 |
+|---|---|
+| R2-01 | 直った（`04bfdb038`）。文は、2回目に実測した動作と合う |
+| R1-06 | この TASK では直さない。Issue 588 があることと、その内容が1回目の実測と合うことを確かめた |
+| R1-07 | 直った。`doc build --check` は passed（更新0件） |
+
+1回目と2回目の、ほかの所見はすべて直っている（2回目の表のとおり）。
+
+#### 変えた所
+
+- 製品のコード（`plugins/bitz-sdd/src/`）は、2回目の対象から変わっていない
+- `delete` の規範と道具: 並びの順に消し、空になったディレクトリだけを消す。空でないディレクトリは失敗し、シンボリックリンクはリンクだけを消す。加えた3つの試験の assert は、規範の文に対応する
+- `SCOPE-TASK-UNREADABLE-008` と `012`: 期待値は変わっていない。`scope_tasks.py` の、基準版のサブモジュールを拒む条件を外した写しでは、この2件だけが不一致になった。作り直した後も、確かめる規則は同じである
+- 1回目の CI の失敗は、ログの `expected submodule path '.spec' not to be a symbolic link` で確かめた。`scope` を実行する前の、道具の `git status` の失敗で、製品の欠陥ではない
+- `main` の取り込みは、提案50、提案51 と、その一覧だけで、競合の解決はない
+
+#### 所見
+
+### R3-01（info）fixture の README の「ほかの版では確かめていない」が、CI の結果より古い
+
+- 場所: `fixtures/bitz-sdd/cases/README.md` の `EXT-GIT-UNAVAILABLE-010` の項目
+- 具体例: 「Git 2.43.0 で確かめた。ほかの版では確かめていない」とあるが、この fixture を含む1090件が、CI の Git 2.56.1 で一致した
+- 直す案: 「Git 2.43.0 と、CI の 2.56.1 で確かめた。ほかの版では確かめていない。」とする。結果を狭く見せる向きの古さなので、この PR では直さなくてよい。`fixtures/bitz-sdd/` は TASK-058 の `changes` に入るので、直すと、`review.json` の証拠が古くなる
+
+#### 証拠の突き合わせ
+
+- `pr-ci-log.md`: `gh` で読んだ実行 `51564911063`（試行1回目、`pull_request`、`head_sha` は `7355bce9e`、`success`）と、20件のジョブの名前、ID、結果がすべて合う。成功18件、省略2件。「（必須）」の6件は、`main` のルールの必須のチェックと合う
+- ログ: 受入れ試験の2つのジョブは、どちらも1090件中1090件の一致で、Git 2.56.1。単体試験は430件と unit の層50件が OK、監査は問題0件。記録と合う。429件から430件への1件の増加は、R1-03 の試験である
+- 前の実行 `51561870292`: `head_sha` は `f2b97e79e`、`failure`、不一致は 008 と 012 で、記録と合う
+- `verify-2d9f388a0b8672df842fd62410756888b5133e9a.json`: `passed`、作業ツリーの変更なし。`test_scope.py` の47件と `test_scope_rules.py` が、AC-01〜AC-08 を覆う。`2d9f388a0` の後の変更は、記録と依頼文だけである
+- `conformance.md`: 道具の試験52件と監査の問題0件は、自分の実行と合う。fixture の全件は、2つの種とも CI のログで確かめた
+- `arch.md`、`branch-coverage.md`、`live-check.md`: 製品のコードが変わっていないので、1回目の確認が今も当てはまる。live-check は、19件のうち5件（#580、#564、#552、#542、#544）だけを当て直した
+- `fixture-audit.md` の「確かめていないこと」の各項目に、`test_scope.py` か `test_scope_rules.py` の試験があることを、1回目に読んで確かめた
+
+#### 実行した検査
+
+| 検査 | 結果 |
+|---|---|
+| `bitz context`、`check`、`verify`（TASK-058。`7355bce9e` を取り出した、変更のない複製） | すべて passed |
+| `bitz check --full` | passed |
+| `bitz-sdd lint --base 05fa5d7e1` | 終了コード0 |
+| `bitz-sdd doc build --check` | passed |
+| `bitz-sdd scope`（`main` との merge base から） | passed、範囲の外0件、比べる TASK のものでない記録0件 |
+| `fixtures/bitz-sdd` の道具の試験、監査 | 52件 OK、問題0件 |
+| `SCOPE-*` の fixture | 35件すべて一致 |
+
+`bitz check TASK-058 --base 05fa5d7e1` は `failed` になる。範囲の外とされたのは、同じ PR の TASK-057 の記録、`doc build` の生成物、`main` から取り込んだ提案資料だけで、TASK-058 の作業が範囲を出たものではない（`scope` を作った理由の1つである）。
+
+#### 確かめていないこと
+
+- 利用者の承認、macOS と root での実行
+- TASK-057 の記録（別の担当が見る）
+- fixture の全件は、手元では再実行していない（CI のログで確かめた）
