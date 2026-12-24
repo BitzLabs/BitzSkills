@@ -30,7 +30,7 @@ phases:
       - lint: clean
       - verify: {scope: phase}
       - quality: {scope: phase}
-      - manual: PR #580 の変更で範囲の外の3つをすべて示し、TASK として進めた過去の PR で範囲の外の件数が「調べたこと」より増えていないことを確かめた
+      - manual: "PR #580 の変更で範囲の外の3つをすべて示し、TASK として進めた過去の PR で範囲の外の件数が「調べたこと」より増えていないことを確かめた"
   - id: P3
     title: "このリポジトリでの利用"
     exit:
