@@ -119,6 +119,7 @@ evals/skills/        # スキルの評価の実行器、ケース、契約、結
 | 分岐カバレッジの検査 | `uv run --project plugins/bitz-core --with coverage==7.18.0 python tests/tools/branch_coverage_check.py --base <基準版> --config tests/tools/arch-config.json --data <データのファイル> [--threshold <0〜100>]`（BranchCoverageCheck。REQ-008。`--base`は必須で既定の値を持たない。データは上の2行で採った`.venv/coverage/unit.coverage`。割合を丸める前の値が閾値を下回れば終了コード1、閾値がないか閾値以上か、変えた行に分岐がなければ0、異常なら2。作業ツリーと違うソースで採った古いデータは検出しないので、ソースか試験を変えたら、検査の前に上の2行でデータを採り直す） |
 | bitz-sdd の fixture の監査 | `uv run fixtures/bitz-sdd/validate_fixtures.py` |
 | bitz-sdd の fixture の実行 | `uv run fixtures/bitz-sdd/run_fixtures.py --jobs 6`（`--hash-seed <値>` で種を変えて確かめる） |
+| 変えたファイルと TASK の変更範囲の比較 | `git fetch origin && uv run --project plugins/bitz-sdd bitz-sdd scope --base "$(git merge-base origin/main HEAD)"`（範囲の外があれば終了コード1、比べられなければ3。使い方は「コミット・PR 規約」） |
 | quality の fixture の静的監査 | `uv run fixtures/quality/validate_fixtures.py` |
 | スキルの単体試験 | `PYTHONPATH="$PWD/plugins/bitz-core/src" uv run --project plugins/bitz-core --with jsonschema==4.23.0 python -m unittest discover -s tests/skills -p 'test_*.py'` |
 
@@ -141,6 +142,7 @@ evals/skills/        # スキルの評価の実行器、ケース、契約、結
   依存の向きの違反、循環、異常（終了コード2）、データを採る試験の失敗は、必須のチェック「Coreの単体試験」を落とす。
   複雑度と引数の数の警告と、分岐カバレッジの割合では落とさない。結果は CI のログで見る
 - CI のジョブ`bitz-github`は、`plugins/bitz-github`の unit と integration の試験、ArchCheck、BranchCoverageCheck を専用の設定で実行する。GitHub の必須のチェックに含む（方針は`.github/bitz-github.toml`）
+- CI のジョブ`task-scope`は、PR で`bitz-sdd scope`を実行し、結果をジョブの要約に示す（REQ-027）。範囲の外のファイルがあっても落とさず、比べられなかった時だけ失敗する。必須のチェックには加えていない
 - fixture を変更したら Gate A を再認定する（ADR-051）
 - fixture の期待値は、仕様だけを根拠に決める。Core の実装を読んで期待値を合わせない（ADR-049）
 - `fixtures/core/conformance/diagnostic-coverage.json`は、診断レジストリ（`05_診断レジストリ.md`）の構造化表との1対1の網羅と根拠文書の実在を検査する（ADR-094）。
@@ -359,3 +361,7 @@ PR の統合または一時確認が終わったら、作成した側が後片�
   `main`の祖先であることを検査が求める成果物は、rebase merge でコミットの ID が変わると検査が通らなくなる
   （2026-12-07、利用者の決定。PR #459）
 - **1 PR = 1 関心事**。PR 本文には目的・変更点・検証結果（上記コマンドの実出力）を含める
+- **範囲の外の変更を示す**。PR を作る前と、統合の承認を求める前に、「検証コマンド」の`bitz-sdd scope`を実行する。導入済みの`bitz-sdd`は固定した版で`scope`がないので、このリポジトリのものを使う。TASK のない PR でも実行する
+  - 範囲の外のファイルがあれば、PR の本文に、ファイルと理由を書く。TASK の作業なら、範囲の外は`changes`を見直すか、別の PR に分けるかを先に考える。TASK のない PR では、「TASK なし」と、変えた理由を1文書けばよい
+  - 終了コード0でも、範囲の中のファイルが、この PR の作業の TASK のものか、`changes`に加えた項目が妥当かを見る。並行する別の TASK の範囲に偶然入った変更は、範囲の外にならない
+  - 終了コード3は、比べられなかったことを表す。範囲の外がないとは扱わず、理由を直してから、もう一度実行する
