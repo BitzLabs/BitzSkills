@@ -13,7 +13,7 @@
 | 種別 | TASK |
 | 状態 | `done` |
 | 元パス | `.spec/tasks/TASK-054.md` |
-| 宣言関係 | addresses: [REQ-024:AC-01](../specs/REQ-024.md), addresses: [REQ-024:AC-02](../specs/REQ-024.md), addresses: [REQ-024:AC-03](../specs/REQ-024.md), addresses: [REQ-024:AC-04](../specs/REQ-024.md), addresses: [REQ-024:AC-05](../specs/REQ-024.md), requires: [TECH-001](../specs/TECH-001.md), x-plan: [PLAN-016](../specs/PLAN-016.md) |
+| 宣言関係 | addresses: [REQ-024:AC-01](../specs/REQ-024.md), addresses: [REQ-024:AC-02](../specs/REQ-024.md), addresses: [REQ-024:AC-03](../specs/REQ-024.md), addresses: [REQ-024:AC-04](../specs/REQ-024.md), addresses: [REQ-024:AC-05](../specs/REQ-024.md), requires: [TECH-001](../specs/TECH-001.md), x-plan: [PLAN-016](PLAN-016.md) |
 | 逆引き関係 | - |
 
 

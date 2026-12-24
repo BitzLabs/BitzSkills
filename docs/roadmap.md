@@ -371,12 +371,12 @@ graph LR
 | `P2` | 3つの確認 | ✅ 通過済 | [TASK-050](archive/TASK-050.md) (`done`), [TASK-051](archive/TASK-051.md) (`done`), [TASK-052](archive/TASK-052.md) (`done`) |
 | `P3` | スキルと実地の試行 | ✅ 通過済 | [TASK-053](archive/TASK-053.md) (`done`) |
 
-### [PLAN-016](specs/PLAN-016.md): リポジトリ自身の決定記録 ADR 111 件を .spec/decisions/ へ正本移管し用語集 ADR-108 の definedBy を昇格する（提案43 第4段・第4計画） (`active`)
+### [PLAN-016](archive/PLAN-016.md): リポジトリ自身の決定記録 ADR 111 件を .spec/decisions/ へ正本移管し用語集 ADR-108 の definedBy を昇格する（提案43 第4段・第4計画） (`done`)
 
 | 段階 | タイトル | 通過 | 担当 TASK |
 |---|---|---|---|
 | `P1` | 要件と計画 | ✅ 通過済 | - |
-| `P2` | 111 ベースライン ADR の正本移管・承認・ADR-108 definedBy 昇格と検証 | 未通過 | [TASK-054](archive/TASK-054.md) (`done`) |
+| `P2` | 111 ベースライン ADR の正本移管・承認・ADR-108 definedBy 昇格と検証 | ✅ 通過済 | [TASK-054](archive/TASK-054.md) (`done`) |
 
 ### [PLAN-017](archive/PLAN-017.md): Issue の受付、返信、クローズのスキル github-issue を作る（提案49 S4） (`done`)
 
