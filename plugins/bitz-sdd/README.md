@@ -1,4 +1,4 @@
-# bitz-sdd 0.15.0
+# bitz-sdd 0.16.0
 
 BitzSkills 2系の仕様計画・進捗管理・実装・収束を支援する日本語スキルの試作版。1系とは別の実装である。
 計画の入口は `skills/sdd-plan/SKILL.md`、実装の入口は `skills/sdd-implement/SKILL.md`、
@@ -60,6 +60,7 @@ Core実行体は別途導入する。スキルの正本はリポジトリのSDD�
 0.13.0で、用語集 spec（`.spec/glossary/*.yaml`）と `lint` の用語集検査（構文・一意性・定義元の照合・関連用語・禁止語の検出。規範は [`spec/12_glossary.md`](spec/12_glossary.md)）を加えた。
 0.14.0で、単一ワークスペースの仕様文書から GFM ドキュメントを安全・決定論的に生成し鮮度を検査する `doc build` / `--check` と、章立てマニフェスト（`.spec/extensions/bitz-doc.yaml`）の `lint` 検査（規範は [`spec/13_doc_build.md`](spec/13_doc_build.md)）を加えた。
 0.15.0で、`doc build` / `--check` の複合ワークスペース対応（ルートと全メンバーの `<workspace-id>/` 出力、全体表紙、横断リンク・逆引き・テスト対応、用語集のワークスペース単位完全独立、`exclude` 配下の入れ子複合ワークスペースと独立単一ワークスペース。規範は [`spec/13_doc_build.md`](spec/13_doc_build.md) §7）を加えた。
+0.16.0で、変えたファイルをTASKの変更範囲（`changes`）と比べ、範囲の外のものを示す `scope`（規範は [`spec/14_scope.md`](spec/14_scope.md)）を加えた。
 CLIはCoreの公開のCLIとJSONの結果だけを使い（`bitz doctor`、`bitz check --full`・`bitz check --all-workspaces` と、`record verify`での`bitz verify`、`links`・`graph`・用語集検査・`doc build`・章立てマニフェスト検査での `bitz index`・`bitz index --all-workspaces`）、Coreの内部APIに依存しない。
 Coreの仕様文書を書き換えず、Coreの結果を変えない。
 
@@ -79,6 +80,7 @@ bitz-sdd plan new --title <題> (--single-phase | --phase <題>...) [--serves <M
 bitz-sdd links <ID> [--workspace <パス>] [--format json|text]
 bitz-sdd graph <ID> [--depth <深さ>] [--workspace <パス>] [--format json|text]
 bitz-sdd doc build [--workspace <パス>] [--check] [--format json|text]
+bitz-sdd scope [<TASK-ID>...] --base <リビジョン> [--workspace <パス>] [--format json|text]
 ```
 
 - 規範は [`spec/`](spec/README.md)、機械が読む形は `schemas/` のJSON Schemaを正本とする。
@@ -94,7 +96,7 @@ bitz-sdd doc build [--workspace <パス>] [--check] [--format json|text]
 - 試験: 単体試験は `uv run --project plugins/bitz-sdd python -m unittest discover -s tests/bitz-sdd -p 'test_*.py'`、
   unit の層の単体試験は `uv run --project plugins/bitz-sdd python tests/tools/unit_runner.py tests/unit/bitz-sdd/test_*.py`（UnitRunner。REQ-007）、
   受入れの fixture は `uv run fixtures/bitz-sdd/run_fixtures.py --jobs 6`（形の監査は同じく `validate_fixtures.py`、道具の試験は `uv run fixtures/run_fixture_tests.py --target bitz-sdd`）。
-- 0.4.0〜0.15.0はCLIを足すか改めた版である。4つのスキルの本文の版は、各 `SKILL.md` の `metadata.version` で管理する。`evals/skills/sdd/batches/` の測定条件は0.3.0で測った記録で、
+- 0.4.0〜0.16.0はCLIを足すか改めた版である。4つのスキルの本文の版は、各 `SKILL.md` の `metadata.version` で管理する。`evals/skills/sdd/batches/` の測定条件は0.3.0で測った記録で、
   候補の版がplugin.jsonと一致しないので、0.4.0以降の下では起動しない（`evals/skills/sdd/batch.py`）。スキルを測り直すときは、新しい測定条件を今の版で作る。
 
 ### 導入とスキルからの使い方
@@ -123,6 +125,23 @@ bitz-sdd graph PLAN-001 --depth 2 > plan-001.mmd
 
 lintは、切れたリンクの参照先のファイル名にあるID（`NOTE-002.md` の `NOTE-002` など）の文書が別のパスにちょうど1つあれば、`LINK-BROKEN` の診断の `suggestions` に、リンクを書いた文書からの正しい相対パスを示す。
 lintはCoreの索引を使わないので、Coreの文書は `check --full` が通過したときだけ候補にする。
+
+### 変えたファイルとTASKの変更範囲の比べ方
+
+`scope` は、基準版から今の作業ツリーまでに変えたファイル（コミットしていないものと、未追跡のものを含む）を、TASKの `changes` と比べる。
+PRを作る前と統合する前に、変更がTASKの範囲の外へ出ていないかを見るのに使う。ファイルを書かない。規範は [`spec/14_scope.md`](spec/14_scope.md) にある。
+
+```text
+bitz-sdd scope --base "$(git merge-base origin/main HEAD)"            # 進行中のTASKのすべてと比べる
+bitz-sdd scope TASK-012 --base "$(git merge-base origin/main HEAD)"   # 指定したTASKだけと比べる
+```
+
+- `--base` は必須である。統合先の先端をそのまま渡すと、枝に取り込んでいない統合先の変更まで変えたファイルになるので、merge baseを渡す。
+- IDを指定しなければ、基準版か今の版で `open` のTASKと、この変更の中で作って `done` にしたTASKと比べる。先行のTASKが終わっていないTASKとは比べず、`waiting` に示す。
+- JOURNAL、PLAN、`.spec/extensions/<名前>/` の記録、TASK自身の文書、`doc build` の生成物は比べず、`excluded` に理由ごとに示す。比べるTASKのものでない記録も、分けて示す。
+- 範囲の外のファイル（`outside`）か、ワークスペースの外のファイル（`outsideWorkspace`）があれば終了コード1、なければ0である。
+  基準版、TASK、変えたファイル、生成物の一覧のどれかを読めないか、Coreの `check --full` が通過しなければ、比較の結果を示さずに3で終わる。
+- 範囲を後から広げれば外のファイルはなくなるので、`added`（基準版になかった項目）も見る。Coreの `check <TASK-ID>` の代わりにはならない。
 
 ### 書くコマンドの使い方
 

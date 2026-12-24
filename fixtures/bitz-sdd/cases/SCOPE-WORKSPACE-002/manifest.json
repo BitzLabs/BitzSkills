@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "1.0",
+  "id": "SCOPE-WORKSPACE-002",
+  "description": "ワークスペースのルートと同じパスのファイルを消した変更はワークスペースの外とし、基準版にワークスペースがなければ、どの TASK も基準版にないものとする",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": "app",
+  "args": [
+    "scope",
+    "--base",
+    "{{commit:1}}",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "delete": [
+        "app"
+      ],
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    },
+    {
+      "overlay": "work2",
+      "commitDate": "2026-01-03T00:00:00+00:00"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.0",
+  "id": "SCOPE-TASKS-001",
+  "description": "2つの TASK の範囲に入るファイルは両方の ID を示し、待っている TASK は理由の TASK とともに waiting に示して、その範囲にだけ入るファイルを範囲の外とする",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "scope",
+    "--base",
+    "{{commit:1}}",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    }
+  ]
+}

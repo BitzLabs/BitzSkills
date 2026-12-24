@@ -1,7 +1,7 @@
 # bitz-sdd の fixture の形式
 
 本書は、`bitz-sdd` の受入れに使う fixture の形と、それを実行する道具の契約を定める（ADR-091 の Decision 4）。
-fixture の期待値は、[01_共通契約.md](01_共通契約.md)、[02_note.md](02_note.md)、[04_journal.md](04_journal.md)、[05_spike.md](05_spike.md)、[06_ms.md](06_ms.md)、[07_plan.md](07_plan.md)、[08_plan_status.md](08_plan_status.md)、[09_write_commands.md](09_write_commands.md)、[10_plan_pass.md](10_plan_pass.md)、[11_links.md](11_links.md)、[12_glossary.md](12_glossary.md)、[13_doc_build.md](13_doc_build.md) と `schemas/` だけを根拠に決め、実装を読んで合わせない。
+fixture の期待値は、[01_共通契約.md](01_共通契約.md)、[02_note.md](02_note.md)、[04_journal.md](04_journal.md)、[05_spike.md](05_spike.md)、[06_ms.md](06_ms.md)、[07_plan.md](07_plan.md)、[08_plan_status.md](08_plan_status.md)、[09_write_commands.md](09_write_commands.md)、[10_plan_pass.md](10_plan_pass.md)、[11_links.md](11_links.md)、[12_glossary.md](12_glossary.md)、[13_doc_build.md](13_doc_build.md)、[14_scope.md](14_scope.md) と `schemas/` だけを根拠に決め、実装を読んで合わせない。
 
 ## 1. 置き場
 
@@ -63,9 +63,9 @@ fixtures/bitz-sdd/
 | キー | 必須 | 内容 |
 |---|---|---|
 | `overlay` | — | fixture のディレクトリの中の、作業ツリーへ重ねるディレクトリの名前 |
-| `delete` | — | 作業ツリーから消すファイルの相対パスの配列 |
+| `delete` | — | 作業ツリーから消すファイルの相対パスの配列。並びの順に消す。中のファイルを消して空になったディレクトリも書ける（サブモジュールの項目を消すため）。空でないディレクトリは失敗とする |
 | `generate` | — | 生成するファイルの配列。各要素は `{"path": <相対パス>, "bytes": <正の整数>}` で、`A`（0x41）を指定のバイト数だけ並べたファイルを作る |
-| `symlinks` | — | 作るシンボリックリンクの配列。各要素は `{"path": <相対パス>, "target": <リンクの中身>}` |
+| `symlinks` | — | 作るシンボリックリンクの配列。各要素は `{"path": <相対パス>, "target": <リンクの中身>}`。`path` に空のディレクトリ（前の操作で中のファイルを消したもの）があれば、リンクに替える |
 | `stage` | — | `true` なら、この段の変更をステージし、コミットしない（第4段） |
 | `commitDate` | — | あれば、この段の後に、その日時（ISO 8601、時差を含む）でコミットする。`git: false` では使えない |
 
@@ -146,7 +146,7 @@ fixtures/bitz-sdd/
 比べ方:
 
 - `stdout: "json"` では、標準出力を JSON として読み、`operation` が `lint` なら `schemas/lint-result.schema.json` に、`report-stale` なら
-  `schemas/report-stale.schema.json` に、`report-overdue` なら `schemas/report-overdue.schema.json` に、`plan-status` なら `schemas/plan-status.schema.json` に、`plan-next` なら同じスキーマの `$defs/planNext` に、`record-verify`、`journal-add`、`plan-new` なら `schemas/write-result.schema.json` に、`plan-pass` なら `schemas/plan-pass-result.schema.json` に、`links` なら `schemas/links-result.schema.json` に、`graph` なら `schemas/graph-result.schema.json` に、`doc-build` なら `schemas/doc-build-result.schema.json` に合うことを確かめる。
+  `schemas/report-stale.schema.json` に、`report-overdue` なら `schemas/report-overdue.schema.json` に、`plan-status` なら `schemas/plan-status.schema.json` に、`plan-next` なら同じスキーマの `$defs/planNext` に、`record-verify`、`journal-add`、`plan-new` なら `schemas/write-result.schema.json` に、`plan-pass` なら `schemas/plan-pass-result.schema.json` に、`links` なら `schemas/links-result.schema.json` に、`graph` なら `schemas/graph-result.schema.json` に、`doc-build` なら `schemas/doc-build-result.schema.json` に、`scope` なら `schemas/scope-result.schema.json` に合うことを確かめる。
   `plan-status` の `phases[].conditions[].reasons` と `plan-pass` の `phase.conditions[].reasons` は文言なので、`message` と同じく、比べる前に実際の結果から除く（期待値に書かない）。そのうえで、`diagnostics[]` の各要素から `message` を除いたものを、`result` と**完全に**比べる
   （キーの過不足、配列の順序と件数を含む）。
 - `stdout: "text"` では、標準出力が空でないことだけを確かめる。文言は比べない。ただし、`expected.json` に `text`（文字列）があれば、標準出力の全体がそれと等しいことを確かめる（`graph` の text の形。
@@ -208,6 +208,7 @@ CLI と Core を呼び出さずに、次を確かめる。1件でも当たれば
 - `git: true` でコミットがない場合と `git: false` の場合は、基準版を空として扱う（01_共通契約 §9）。そのため、基準版にない note はすべて作成として扱う。
 - `--base` を指定し、それを解決できない場合（`git: false` と、コミットのないリポジトリを含む）は、`EXT-BASE-UNAVAILABLE` と、Core の失敗による
   `EXT-CORE-CHECK-FAILED` の両方が返る（01_共通契約 §9）。`--base` を指定しなければ、基準版を理由としてはどちらも返らない。
+- `scope` は、`--base` が必須で、基準版を空として扱わず、解決できなければ `EXT-BASE-UNAVAILABLE` だけを返す（14_scope §1、§2）。上の、基準版の既定の値と空の基準版の説明は当てはまらない。
 - Core の `check` の結果は Core の仕様で決まる。Core の結果を通過状態にしたい fixture では、Core の文書を Core の仕様（`docs/03.詳細設計/`）に合わせ、
   Core が `failed` にしうる書き方（関係の参照先の状態、本文の EARS-AI の規範文の候補など）を避ける。迷う場合は報告する。
 - 期待値で迷う点（規範が一意に決めていない点）は、期待値を決めずに報告する。

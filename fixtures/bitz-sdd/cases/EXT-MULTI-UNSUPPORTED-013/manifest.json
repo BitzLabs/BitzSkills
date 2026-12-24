@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-MULTI-UNSUPPORTED-013",
+  "description": "scope は複合ワークスペースに対応せず、EXT-MULTI-UNSUPPORTED だけで error になる",
+  "covers": [
+    "EXT-MULTI-UNSUPPORTED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "scope",
+    "--base",
+    "{{commit:1}}",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

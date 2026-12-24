@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-TARGET-UNAVAILABLE-014",
+  "description": "scope で指定した ID のうち、どちらの版にもないものが2つあっても EXT-TARGET-UNAVAILABLE は1件で、requested に残し、後の手順の管理マニフェストの誤りは返さない",
+  "covers": [
+    "EXT-TARGET-UNAVAILABLE",
+    "DOC-MANIFEST-INVALID"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "scope",
+    "TASK-009",
+    "TASK-001",
+    "TASK-008",
+    "--base",
+    "{{commit:1}}",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

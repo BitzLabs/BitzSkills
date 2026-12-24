@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.0",
+  "id": "SCOPE-PASS-001",
+  "description": "変えたファイルがすべて範囲の中か比べないファイルなら passed で、終了コード0になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "scope",
+    "--base",
+    "{{commit:1}}",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    }
+  ]
+}

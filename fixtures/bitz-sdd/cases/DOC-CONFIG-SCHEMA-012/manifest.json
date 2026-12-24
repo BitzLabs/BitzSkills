@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "1.0",
+  "id": "DOC-CONFIG-SCHEMA-012",
+  "description": "scope は、基準版の章立てマニフェストの誤りと、今の版の管理マニフェストのシンボリックリンクの両方の診断を返す",
+  "covers": [
+    "DOC-CONFIG-SCHEMA",
+    "DOC-MANIFEST-INVALID"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "scope",
+    "--base",
+    "{{commit:1}}",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work",
+      "symlinks": [
+        {
+          "path": "docs/.bitz-doc-manifest.json",
+          "target": "../real.json"
+        }
+      ],
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "1.0",
+  "id": "DOC-CONFIG-SCHEMA-013",
+  "description": "scope は、章立てマニフェストが両方の版で値を使えなければ、1件にまとめた DOC-CONFIG-SCHEMA で error になる",
+  "covers": [
+    "DOC-CONFIG-SCHEMA"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "scope",
+    "--base",
+    "{{commit:1}}",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "delete": [
+        ".spec/extensions/bitz-doc.yaml"
+      ],
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    },
+    {
+      "overlay": "work2",
+      "symlinks": [
+        {
+          "path": ".spec/extensions/bitz-doc.yaml",
+          "target": "../../doc.yaml"
+        }
+      ]
+    }
+  ]
+}

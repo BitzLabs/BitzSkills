@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-CORE-CHECK-FAILED-004",
+  "description": "Core の check が failed なら、scope は EXT-CORE-CHECK-FAILED の1件だけで error になり、同じ id の TASK と、解決できない --base の診断を返さない",
+  "covers": [
+    "EXT-CORE-CHECK-FAILED",
+    "SCOPE-TASK-UNREADABLE",
+    "EXT-BASE-UNAVAILABLE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "scope",
+    "--base",
+    "no-such-revision",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

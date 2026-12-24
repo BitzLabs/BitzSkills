@@ -1,7 +1,7 @@
 ---
 id: "TASK-058"
 title: "bitz-sdd に scope を実装する"
-status: "open"
+status: "done"
 relations:
   addresses:
     - REQ-027:AC-01

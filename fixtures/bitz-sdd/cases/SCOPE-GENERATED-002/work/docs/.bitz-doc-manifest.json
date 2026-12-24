@@ -1,0 +1,9 @@
+{
+  "schemaVersion": "1.0",
+  "generator": "bitz-sdd",
+  "files": [
+    "README.md",
+    "hand.md",
+    "listed.md"
+  ]
+}

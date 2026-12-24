@@ -70,6 +70,13 @@ class TreePaths:
         return strip_slash(path) in self._paths or any(part in self._submodules for part in self_and_ancestors(path))
 
 
+def index_submodules(root: Path, path: str) -> set[str]:
+    """インデックスの、path とその配下のサブモジュール（作業ディレクトリからの相対パス）。"""
+    output = gitutil.run_git(root, "ls-files", "--stage", "-z", "--", path)
+    records = (record.partition(b"\t") for record in output.split(b"\0"))
+    return {name.decode("utf-8", "surrogateescape") for meta, _, name in records if meta.startswith(SUBMODULE_MODE + b" ")}
+
+
 def read_blobs(root: Path, objects: list[str]) -> dict[str, bytes]:
     """オブジェクトの内容をまとめて読む（`git cat-file --batch`）。1つでも取り出せなければ失敗とする。"""
     if not objects:
@@ -108,6 +115,14 @@ class TreeItem:
     def is_file(self) -> bool:
         """通常のファイルか（シンボリックリンクとサブモジュールは除く）。"""
         return stat.S_ISREG(self.mode)
+
+    @property
+    def is_link(self) -> bool:
+        return stat.S_ISLNK(self.mode)
+
+    @property
+    def is_submodule(self) -> bool:
+        return self.mode == int(SUBMODULE_MODE, 8)
 
 
 class ObjectReader:
@@ -203,3 +218,22 @@ class ObjectReader:
                 yield from self.files(item.object_id, f"{prefix}{item.name}/")
             elif item.is_file:
                 yield prefix + item.name, item.object_id
+
+
+class CommitTree:
+    """コミットの木を、ワークスペースのルートからの相対パスで読む。シンボリックリンクとサブモジュールの中はたどらない。"""
+
+    def __init__(self, reader: ObjectReader, commit: str, prefix: str):
+        self._reader = reader
+        self._commit = commit
+        self._prefix = tuple(part for part in prefix.split("/") if part)  # リポジトリのルートからワークスペースのルートまで
+
+    def entry(self, path: str) -> TreeItem | None:
+        """パスの項目。なければ（途中がディレクトリでない場合を含む）None。"""
+        return self._reader.entry(self._commit, (*self._prefix, *path.split("/")))
+
+    def items(self, directory: TreeItem) -> tuple[TreeItem, ...]:
+        return self._reader.items(directory.object_id)
+
+    def read(self, file: TreeItem) -> bytes:
+        return self._reader.read(file.object_id, b"blob")

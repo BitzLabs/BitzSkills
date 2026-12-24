@@ -1,0 +1,38 @@
+{
+  "schemaVersion": "1.0",
+  "id": "SCOPE-GENERATED-001",
+  "description": "生成物は、今の版の outputDir の管理マニフェストとその files、基準版の outputDir のもののうち今はないものとし、基準版の一覧だけにあって今もあるファイルとシンボリックリンク、一覧にないファイルは比べる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "scope",
+    "--base",
+    "{{commit:1}}",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work",
+      "delete": [
+        "docs/.bitz-doc-manifest.json",
+        "docs/README.md",
+        "docs/archive/old.md",
+        "docs/hand.md"
+      ],
+      "symlinks": [
+        {
+          "path": "docs/README.md",
+          "target": "nowhere"
+        }
+      ],
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    }
+  ]
+}

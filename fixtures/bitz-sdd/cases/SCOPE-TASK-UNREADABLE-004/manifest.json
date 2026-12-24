@@ -1,0 +1,44 @@
+{
+  "schemaVersion": "1.0",
+  "id": "SCOPE-TASK-UNREADABLE-004",
+  "description": "今の版の TASK の置き場に、取得していないサブモジュール（インデックスのモード 160000）か、.git という名前の項目を持つディレクトリがあれば、その場所に SCOPE-TASK-UNREADABLE を返す",
+  "covers": [
+    "SCOPE-TASK-UNREADABLE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "scope",
+    "--base",
+    "{{commit:1}}",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "symlinks": [
+        {
+          "path": ".spec/tasks/module/.git",
+          "target": "../../../store"
+        }
+      ],
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    },
+    {
+      "delete": [
+        ".spec/tasks/module/.git"
+      ],
+      "generate": [
+        {
+          "path": ".spec/tasks/repo/.git",
+          "bytes": 1
+        }
+      ]
+    }
+  ]
+}
