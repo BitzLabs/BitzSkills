@@ -386,10 +386,10 @@ graph LR
 | `P2` | スキルとひな形 | ✅ 通過済 | [TASK-055](archive/TASK-055.md) (`done`) |
 | `P3` | このリポジトリでの試行 | ✅ 通過済 | [TASK-056](archive/TASK-056.md) (`done`) |
 
-### [PLAN-018](specs/PLAN-018.md): 変えたファイルを TASK の変更範囲と比べるコマンド scope を作る（提案50 W1） (`active`)
+### [PLAN-018](archive/PLAN-018.md): 変えたファイルを TASK の変更範囲と比べるコマンド scope を作る（提案50 W1） (`done`)
 
 | 段階 | タイトル | 通過 | 担当 TASK |
 |---|---|---|---|
 | `P1` | 要求 | ✅ 通過済 | - |
 | `P2` | 規範と実装 | ✅ 通過済 | [TASK-057](archive/TASK-057.md) (`done`), [TASK-058](archive/TASK-058.md) (`done`) |
-| `P3` | このリポジトリでの利用 | 未通過 | [TASK-059](specs/TASK-059.md) (`open`) |
+| `P3` | このリポジトリでの利用 | ✅ 通過済 | [TASK-059](archive/TASK-059.md) (`done`) |

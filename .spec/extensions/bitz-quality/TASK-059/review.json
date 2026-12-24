@@ -1,0 +1,642 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "quality-review",
+  "advisory": true,
+  "decision": "ready_with_conditions",
+  "subjectCommit": "27eb720944b836bcba7d878c33730244934bcb75",
+  "riskBand": "Q2",
+  "riskAssessment": {
+    "minimumBand": "Q2",
+    "rationale": "すべての PR で動く CI のジョブと、PR の作り方の手順を加える。信頼できない文字列を要約とログに出し、比べられなかった時に成功に見えると、範囲の外の変更を見逃す。権限は読み取りだけで、必須のチェックを変えないので、Q3 にはしない"
+  },
+  "qualityPlanPresent": true,
+  "independence": {
+    "independent": true,
+    "implementationRunId": "a29c44f79683a539e",
+    "reviewRunId": "a48b6ed315b4ec16d",
+    "freshContext": true,
+    "implementationPrivateHistoryInherited": false,
+    "leadingConclusionProvided": false,
+    "directChecks": [
+      "3回とも同じ担当の続きである。実装の担当と司令塔の非公開の履歴は引き継いでいない。起動の時と各回の依頼の時に、利用者から司令塔への短い発言の写しが付いていた（3回目には、要約の表示に問題がないという発言を含む）。評価の根拠には使わず、要約の画面を担当は確かめていないと記録した",
+      "AGENTS.md と提案50 の文、R1-08、R2-01、R2-02 の直しは、担当の案をもとにしている。その分だけ独立性が弱い。major の直し、削除と書き込みの手順、公開する文面には当たらない。2回目には、自分の案の誤り2件を見つけた",
+      "読んだ手順は、.agents/skills/quality-review/SKILL.md（blob a8cde48262e48cabd8b2dff774acc3ac75dba05c）と references/independence-and-evidence.md（blob 532e0e49752cf633d885265493dfa656fd847b9f）である",
+      "壊した変種を1回目に22個、2回目に3個作り、試験が気付くかを確かめた。気付かなかった2個のうち1個は試験を加えて直り、もう1個は害がない",
+      "ジョブの手順を、写しのリポジトリのマージコミットで、実物の uv と scope を使って実行した。命令と書式に見えるパスが、命令にも書式にもならないことを、ランナーの公開のソースと cmark-gfm で確かめた",
+      "PR #589（実行 51576123132）と PR #590（実行 51578195167、head は対象のコミット）の、ジョブの結果、注意、task-scope のログを自分で読んだ。PR #589 の一覧は、手元で作り直した結果と86行すべてが一致した",
+      "対象のコミットの複製で、context、check、verify を実行した。tests/tools の10ファイルは、7つを複製で、3つを記録だけが違う作業ツリーで実行し、合計272件が成功した",
+      "検分したファイルの blob の ID は diff-review.md の各回にある"
+    ]
+  },
+  "requiredEvidenceIds": [
+    "wiring-tests",
+    "verify-record",
+    "live-check",
+    "diff-review",
+    "pr-ci-log",
+    "quality-plan"
+  ],
+  "collectedEvidence": [
+    {
+      "evidenceId": "wiring-tests",
+      "source": ".spec/extensions/bitz-quality/TASK-059/wiring-tests.md",
+      "sha256": "0831e1f2750de095b63fa115e270624e185f77fb43ee8e8d4e642ba1eeabd733",
+      "subjectCommit": "27eb720944b836bcba7d878c33730244934bcb75"
+    },
+    {
+      "evidenceId": "verify-record",
+      "source": ".spec/extensions/bitz-sdd/TASK-059/observations/verify-7e317b395d7203d3eaa073b9633e22ca0cb2ec21.json",
+      "sha256": "00482bb002b460caaadaa03772931466b29ec12dfe369c9f6adf489dcca22899",
+      "subjectCommit": "27eb720944b836bcba7d878c33730244934bcb75"
+    },
+    {
+      "evidenceId": "live-check",
+      "source": ".spec/extensions/bitz-quality/TASK-059/live-check.md",
+      "sha256": "9e21564c01b99b36ba6846e854a2bce6bf676c443100ff381e64d7b9abdcf92f",
+      "subjectCommit": "27eb720944b836bcba7d878c33730244934bcb75"
+    },
+    {
+      "evidenceId": "diff-review",
+      "source": ".spec/extensions/bitz-quality/TASK-059/diff-review.md",
+      "sha256": "aa21194d6383845b1e7a49be2c9bddf2411aa8a4eafe0d2b5e3fa67efab05db9",
+      "subjectCommit": "27eb720944b836bcba7d878c33730244934bcb75"
+    },
+    {
+      "evidenceId": "pr-ci-log",
+      "source": ".spec/extensions/bitz-quality/TASK-059/pr-ci-log.md",
+      "sha256": "b167ecb12077fbf8f82ac6064761f04b09d5631af7a8aaa82f66c09e6d608f9e",
+      "subjectCommit": "27eb720944b836bcba7d878c33730244934bcb75"
+    },
+    {
+      "evidenceId": "quality-plan",
+      "source": ".spec/extensions/bitz-quality/TASK-059/plan.json",
+      "sha256": "5723bfd0ebcea5149787398027c0485577c5f52798902d286ce1476f53fb6870",
+      "subjectCommit": "27eb720944b836bcba7d878c33730244934bcb75"
+    }
+  ],
+  "missingEvidenceIds": [],
+  "coreResults": [
+    {
+      "operation": "context",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "stdout",
+      "sha256": "f634ca864db190fa08da9f6329668f9b585ebfc0f38dfa7be5d4e69831476893",
+      "subjectCommit": "27eb720944b836bcba7d878c33730244934bcb75",
+      "role": "current_gate",
+      "roleReason": "検分者が、対象のコミットを取り出した、変更のない複製で再実行した結果",
+      "argv": [
+        "bitz",
+        "context",
+        "TASK-059",
+        "--purpose",
+        "verify",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "context",
+        "status": "passed",
+        "purpose": "verify",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "roots": [
+          "TASK-059"
+        ],
+        "contextDigest": "sha256:06e34b16dce0b30eb8b08bf87fd4635c714f6d52fc128b5b805e03c4740beaff",
+        "revision": {
+          "commit": "27eb720944b836bcba7d878c33730244934bcb75",
+          "dirty": false
+        },
+        "resolution": {
+          "complete": true,
+          "documentCount": 2,
+          "unresolvedStrongRelations": 0
+        },
+        "projection": {
+          "detail": "standard",
+          "expanded": []
+        },
+        "documents": [
+          {
+            "id": "TASK-059",
+            "kind": "task",
+            "status": "open",
+            "role": "root",
+            "path": ".spec/tasks/TASK-059.md",
+            "projection": "full",
+            "reachedBy": [
+              "root"
+            ],
+            "statementRefs": [],
+            "frontmatter": {
+              "id": "TASK-059",
+              "title": "scope を CI と PR の前の手順で使う",
+              "status": "open",
+              "relations": {
+                "addresses": [
+                  "REQ-027:AC-09",
+                  "REQ-027:AC-10",
+                  "REQ-027:AC-11",
+                  "REQ-027:AC-12",
+                  "REQ-027:AC-13"
+                ],
+                "requires": [
+                  "TASK-058"
+                ]
+              },
+              "changes": [
+                ".github/workflows/ci.yml",
+                ".spec/extensions/bitz-quality/TASK-059/",
+                ".spec/extensions/bitz-sdd/TASK-059/",
+                ".spec/requirements/REQ-027.md",
+                "AGENTS.md",
+                "docs/04.提案資料/",
+                "fixtures/bitz-sdd/cases/README.md",
+                "tests/tools/"
+              ]
+            },
+            "bodyText": "# TASK-059 scope を CI と PR の前の手順で使う\n\n## Objective\n\n1. PR の CI に、`scope` を実行するジョブを加える。軽い経路と通常の経路の両方で動かし、必須のチェックには加えない。権限は読み取りだけとする。\n   基準版は、ほかのジョブと同じくマージコミットの1番目の親（`HEAD^1`）とする。\n2. ジョブの配線の試験を `tests/tools/` に加える。\n3. `AGENTS.md` に、PR を作る前と統合の承認を求める前に `scope` を実行し、範囲の外のファイルとその理由を PR の本文に書くことを加える。\n   導入済みの `bitz-sdd` は固定した版なので、`uv run --project plugins/bitz-sdd` で実行する形と、`--base \"$(git merge-base origin/main HEAD)\"` を示す。\n4. 提案50 の進捗を改める。\n5. fixture の README の、EXT-GIT-UNAVAILABLE-010 を確かめた Git の版の文を、CI の結果に合わせる（TASK-058 のレビューの R3-01）。\n\n## 構造メモ\n\n- 責務: ジョブは `scope` を実行し、`tests/tools/scope_report.py` が、終了コードと結果を読み替えて、要約とログに書く。範囲の判定は持たない。\n- 境界: 範囲の判定は `bitz-sdd` にある。`scope_report.py` の中では、読み替えと文面の組み立てを、入出力のない関数に分ける。\n- 試験の層: AC-09〜AC-13 の配線は `integration`（`tests/tools/`、`tools-arch`）で確かめる。実際の PR の実行は、手で確かめて記録する。\n\n## Completion Criteria\n\n- 終了コード0、1、3と、終了コード1で出力がない場合、終了コードと結果が合わない場合、改行や書式の文字を含むパスの場合に、ジョブの結果と要約が AC-09〜AC-13 のとおりになることを試験で確かめている\n- 実際の PR で、要約の表示と、必須のチェックに影響しないことを確かめている\n- `record verify` が通過し、品質の計画、証拠、独立品質レビューが記録してある\n",
+            "untrustedText": true
+          },
+          {
+            "id": "REQ-027",
+            "kind": "requirement",
+            "status": "approved",
+            "role": "requirement",
+            "path": ".spec/requirements/REQ-027.md",
+            "projection": "full",
+            "reachedBy": [
+              "addresses:TASK-059"
+            ],
+            "statementRefs": [
+              "REQ-027:AC-01",
+              "REQ-027:AC-02",
+              "REQ-027:AC-03",
+              "REQ-027:AC-04",
+              "REQ-027:AC-05",
+              "REQ-027:AC-06",
+              "REQ-027:AC-07",
+              "REQ-027:AC-08",
+              "REQ-027:AC-09",
+              "REQ-027:AC-10",
+              "REQ-027:AC-11",
+              "REQ-027:AC-12",
+              "REQ-027:AC-13"
+            ],
+            "frontmatter": {
+              "id": "REQ-027",
+              "title": "変えたファイルを進行中の TASK の変更範囲と比べ、範囲の外のものを示す",
+              "status": "approved",
+              "relations": {
+                "related": [
+                  "REQ-010"
+                ]
+              },
+              "tests": [
+                {
+                  "path": "tests/bitz-sdd/test_scope.py",
+                  "covers": [
+                    "REQ-027:AC-01",
+                    "REQ-027:AC-02",
+                    "REQ-027:AC-07",
+                    "REQ-027:AC-08"
+                  ],
+                  "command": "bitz-sdd"
+                },
+                {
+                  "path": "tests/tools/test_scope_report.py",
+                  "covers": [
+                    "REQ-027:AC-09",
+                    "REQ-027:AC-10",
+                    "REQ-027:AC-11",
+                    "REQ-027:AC-12",
+                    "REQ-027:AC-13"
+                  ],
+                  "command": "tools-arch"
+                },
+                {
+                  "path": "tests/unit/bitz-sdd/test_scope_rules.py",
+                  "covers": [
+                    "REQ-027:AC-01",
+                    "REQ-027:AC-02",
+                    "REQ-027:AC-03",
+                    "REQ-027:AC-04",
+                    "REQ-027:AC-05",
+                    "REQ-027:AC-06"
+                  ],
+                  "command": "unit-sdd"
+                }
+              ]
+            },
+            "bodyText": "# REQ-027 変えたファイルを進行中の TASK の変更範囲と比べ、範囲の外のものを示す\n\n## Intent\n\n作業中に見つけた別の問題を直すなどして、変更が TASK の範囲の外へ出たことに、PR を作る前と統合する前に気付けるようにする。\nCore の `bitz check <TASK-ID> --base` は、1つの TASK だけと比べ、生成した文書もいつも範囲の外とするので、この目的では見られなくなった。\n設計の経緯は[提案50](../../docs/04.提案資料/50_GitHub支援の開発の振り返りとスキル・レビューの改善案.md) §3.2 の W1 にある。動作の詳細は `plugins/bitz-sdd/spec/` の規範を正本とする。\n\n本REQで使う語は次のとおりとする。\n\n- ScopeCheck: 比較を行うコマンド `bitz-sdd scope`\n- ScopeJob: ScopeCheck を PR で実行する CI のジョブ\n- 基準版: `--base` で指定したコミット。PR の枝では、統合先の先端との merge base を渡す。必ず指定し、なければ引数の誤り（終了コード4）とする\n- 変えたファイル: 基準版から今の作業ツリーまでに、加えたか、変えたか、消したファイル。コミットしていないものと、追跡していないもの（無視するものを除く）を含む。名前を変えたファイルは、前と後の両方を数える\n- 進行中の TASK: 次のどちらかに当たる TASK。(1) 基準版か今の版で、状態が `open`。(2) 基準版になく、今の版で `done`\n- 待っている TASK: 今の版で状態が `open` で、`requires` に `done` でない TASK がある、進行中の TASK\n- 比べる TASK: 引数で指定した TASK。指定がなければ、待っている TASK を除く進行中の TASK のすべて\n- 変更範囲: 比べる TASK の `changes`。基準版と今の版で違えば今の版により、今の版に文書がなければ空とする\n- 記録: `.spec/extensions/<名前>/` の配下のファイル。`.spec/extensions/` の直下の設定のファイルは含まない\n- 生成物: `doc build` の管理マニフェストと、今の版か基準版のその `files` にあるファイル。基準版だけにあるものは、今の版にファイルがない場合に限る。マニフェストがなければ空とする\n- 比べないファイル: `.spec/journal/` と `.spec/plans/` の配下のファイル、記録、生成物、進行中の TASK か比べる TASK 自身の文書\n- 範囲の外のファイル: 変えたファイルのうち、比べないファイルでなく、どの変更範囲にも入らないもの\n\n入れ子のワークスペースの中のファイルも、ほかのファイルと同じく変更範囲と比べる。\n\n## Acceptance Criteria\n\n- [REQ-027:AC-01] [ACTOR:ScopeCheck] [WHEN] 範囲の外のファイルが1つ以上ある場合 [MUST] [THEN] そのすべてのパスを示し、終了コード1で終わる。\n- [REQ-027:AC-02] [ACTOR:ScopeCheck] [WHEN] 比較を終え、範囲の外のファイルがない場合 [MUST] [THEN] 終了コード0で終わる。\n- [REQ-027:AC-03] [ACTOR:ScopeCheck] [WHEN] 比べないファイルでない変えたファイルが、変更範囲に入る場合 [MUST] [THEN] そのパスと、入る TASK のすべての ID を示す。\n- [REQ-027:AC-04] [ACTOR:ScopeCheck] [WHEN] 比較を終えた場合 [MUST] [THEN] 比べる TASK と待っている TASK の ID、比べないファイルのパスを理由ごとに示し、比べる TASK のものでない記録を、ほかと分けて示す。\n- [REQ-027:AC-05] [ACTOR:ScopeCheck] [WHEN] 比べる TASK か待っている TASK が基準版にないか、その `changes` に基準版になかった項目がある場合 [MUST] [THEN] その TASK の ID と、加えた項目（基準版にない TASK では、すべての項目）を示す。\n- [REQ-027:AC-06] [ACTOR:ScopeCheck] [WHEN] 比べる TASK がない場合 [MUST] [THEN] 比べる TASK がないことを示し、比べないファイルを除くすべての変えたファイルを、範囲の外のファイルとする。\n- [REQ-027:AC-07] [ACTOR:ScopeCheck] [IF_ERROR] 基準版、変えたファイル、TASK、生成物の一覧のどれかを読めないか、指定した TASK が、基準版にも今の版にもない場合 [MUST] [THEN] 理由を示し、比較の結果を示さずに、終了コード3で終わる。\n- [REQ-027:AC-08] [ACTOR:ScopeCheck] [ALWAYS] [MUST] [CONSTRAINT] ワークスペースのファイル、Git の参照、ステージした内容を変えない。\n- [REQ-027:AC-09] [ACTOR:ScopeJob] [WHEN] PR の CI で、ScopeCheck が比較を終えた場合 [MUST] [THEN] 範囲の外のファイル、比べた TASK、待っている TASK、TASK ごとの範囲に入ったファイル、AC-05 の加えた項目、比べる TASK のものでない記録を、ジョブの要約に示す。\n- [REQ-027:AC-10] [ACTOR:ScopeJob] [WHEN] ScopeCheck が終了コード1で終わり、範囲の外のファイルを1つ以上含む結果を返した場合 [MUST] [THEN] ジョブを失敗とせず、注意として示す。\n- [REQ-027:AC-11] [ACTOR:ScopeJob] [IF_ERROR] ScopeCheck が0と1以外の終了コードで終わったか、結果を読めないか、終了コードと結果が合わない場合 [MUST] [THEN] ジョブを失敗とする。\n- [REQ-027:AC-12] [ACTOR:ScopeJob] [WHEN] 要約に示す一覧を途中で切る場合 [MUST] [THEN] 示していない件数を要約に示し、切る前の一覧をジョブのログに示す。\n- [REQ-027:AC-13] [ACTOR:ScopeJob] [ALWAYS] [MUST] [CONSTRAINT] 変えたファイルのパス、`changes` の項目、ScopeCheck の理由の文を、要約の書式と、ワークフローの命令として解釈されない形で示す。\n\n## Verification\n\n- パスの照合、TASK の選び方、比べないファイルの分け方、結果と終了コードは純粋核に置き、`unit` の層の試験で確かめる。\n- Git の読み取り、AC-07、AC-08 は、実際の Git のリポジトリを使う `integration` の層の試験で確かめる。受入れの fixture を `fixtures/bitz-sdd/cases/` に置く。\n- AC-09〜AC-13 は、ワークフローの配線の試験と、実際の PR の実行で確かめる。\n- PR #580 の変更（TASK-056 が進行中で、変えた3つがどれもその範囲の外）で、3つとも示すことを確かめる。\n- 試験は、AC-01〜AC-13 のすべてを `tests` に登録した。GitHub での表示は、PLAN-018 の P3 の実際の PR で確かめる。\n",
+            "untrustedText": true
+          }
+        ],
+        "constraintLedger": {
+          "statements": [
+            {
+              "id": "REQ-027:AC-09",
+              "documentId": "REQ-027",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "ScopeJob",
+              "activation": {
+                "kind": "WHEN",
+                "text": "PR の CI で、ScopeCheck が比較を終えた場合"
+              },
+              "operation": {
+                "kind": "THEN",
+                "text": "範囲の外のファイル、比べた TASK、待っている TASK、TASK ごとの範囲に入ったファイル、AC-05 の加えた項目、比べる TASK のものでない記録を、ジョブの要約に示す"
+              }
+            },
+            {
+              "id": "REQ-027:AC-10",
+              "documentId": "REQ-027",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "ScopeJob",
+              "activation": {
+                "kind": "WHEN",
+                "text": "ScopeCheck が終了コード1で終わり、範囲の外のファイルを1つ以上含む結果を返した場合"
+              },
+              "operation": {
+                "kind": "THEN",
+                "text": "ジョブを失敗とせず、注意として示す"
+              }
+            },
+            {
+              "id": "REQ-027:AC-11",
+              "documentId": "REQ-027",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "ScopeJob",
+              "activation": {
+                "kind": "IF_ERROR",
+                "text": "ScopeCheck が0と1以外の終了コードで終わったか、結果を読めないか、終了コードと結果が合わない場合"
+              },
+              "operation": {
+                "kind": "THEN",
+                "text": "ジョブを失敗とする"
+              }
+            },
+            {
+              "id": "REQ-027:AC-12",
+              "documentId": "REQ-027",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "ScopeJob",
+              "activation": {
+                "kind": "WHEN",
+                "text": "要約に示す一覧を途中で切る場合"
+              },
+              "operation": {
+                "kind": "THEN",
+                "text": "示していない件数を要約に示し、切る前の一覧をジョブのログに示す"
+              }
+            },
+            {
+              "id": "REQ-027:AC-13",
+              "documentId": "REQ-027",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "ScopeJob",
+              "activation": {
+                "kind": "ALWAYS"
+              },
+              "operation": {
+                "kind": "CONSTRAINT",
+                "text": "変えたファイルのパス、changes の項目、ScopeCheck の理由の文を、要約の書式と、ワークフローの命令として解釈されない形で示す"
+              }
+            }
+          ]
+        },
+        "coverage": {
+          "must": {
+            "total": [
+              "REQ-027:AC-09",
+              "REQ-027:AC-10",
+              "REQ-027:AC-11",
+              "REQ-027:AC-12",
+              "REQ-027:AC-13"
+            ],
+            "addressed": [
+              "REQ-027:AC-09",
+              "REQ-027:AC-10",
+              "REQ-027:AC-11",
+              "REQ-027:AC-12",
+              "REQ-027:AC-13"
+            ],
+            "tested": [
+              "REQ-027:AC-09",
+              "REQ-027:AC-10",
+              "REQ-027:AC-11",
+              "REQ-027:AC-12",
+              "REQ-027:AC-13"
+            ],
+            "unaddressed": [],
+            "untested": []
+          },
+          "should": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "may": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "adjacent": []
+        },
+        "durationMs": 311,
+        "diagnostics": []
+      },
+      "stderr": ""
+    },
+    {
+      "operation": "check",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "stdout",
+      "sha256": "847e9ab6cf92cc122bd7286a8a65068e0316712d8505249c593b2013ed4cacb1",
+      "subjectCommit": "27eb720944b836bcba7d878c33730244934bcb75",
+      "role": "current_gate",
+      "roleReason": "検分者が、対象のコミットを取り出した、変更のない複製で再実行した結果",
+      "argv": [
+        "bitz",
+        "check",
+        "TASK-059",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "check",
+        "status": "passed",
+        "scope": "selected",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "revision": {
+          "base": "27eb720944b836bcba7d878c33730244934bcb75",
+          "commit": "27eb720944b836bcba7d878c33730244934bcb75",
+          "dirty": false
+        },
+        "checkedDocumentCount": 4,
+        "checkedStatementCount": 13,
+        "durationMs": 834,
+        "diagnostics": []
+      },
+      "stderr": ""
+    },
+    {
+      "operation": "verify",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "stdout",
+      "sha256": "577f9111eda17bc2d29b88aadf80627c38f5829de93cf0843ddf3b3f5d35e6b4",
+      "subjectCommit": "27eb720944b836bcba7d878c33730244934bcb75",
+      "role": "current_gate",
+      "roleReason": "検分者が、対象のコミットを取り出した、変更のない複製で再実行した結果",
+      "argv": [
+        "bitz",
+        "verify",
+        "TASK-059",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "verify",
+        "status": "passed",
+        "scope": "selected",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "targetResults": [
+          {
+            "target": "TASK-059",
+            "status": "passed",
+            "contextDigest": "sha256:06e34b16dce0b30eb8b08bf87fd4635c714f6d52fc128b5b805e03c4740beaff",
+            "statements": [
+              "REQ-027:AC-09",
+              "REQ-027:AC-10",
+              "REQ-027:AC-11",
+              "REQ-027:AC-12",
+              "REQ-027:AC-13"
+            ],
+            "bindingRefs": [
+              "root::tools-arch"
+            ],
+            "diagnostics": []
+          }
+        ],
+        "revision": {
+          "commit": "27eb720944b836bcba7d878c33730244934bcb75",
+          "dirty": false
+        },
+        "commands": [
+          {
+            "bindingId": "root::tools-arch",
+            "workspaceId": "root",
+            "name": "tools-arch",
+            "status": "passed",
+            "termination": "exit",
+            "cwd": ".",
+            "argv": [
+              "uv",
+              "run",
+              "--project",
+              "plugins/bitz-core",
+              "--with",
+              "ruff==0.17.8",
+              "--with",
+              "coverage==7.18.0",
+              "python",
+              "tests/bitz-core/run_test_files.py",
+              "tests/tools/test_scope_report.py"
+            ],
+            "tests": [
+              "tests/tools/test_scope_report.py"
+            ],
+            "covers": [
+              "REQ-027:AC-09",
+              "REQ-027:AC-10",
+              "REQ-027:AC-11",
+              "REQ-027:AC-12",
+              "REQ-027:AC-13"
+            ],
+            "exitCode": 0,
+            "timeoutSeconds": 300,
+            "stdoutExcerpt": "",
+            "stderrExcerpt": "........................\n----------------------------------------------------------------------\nRan 24 tests in 3.772s\n\nOK\n",
+            "stdoutTruncated": false,
+            "stderrTruncated": false,
+            "durationMs": 3975
+          }
+        ],
+        "durationMs": 4282,
+        "diagnostics": []
+      },
+      "stderr": ""
+    }
+  ],
+  "findings": [
+    {
+      "severity": "minor",
+      "location": "（dbbc32826 での箇所）AGENTS.md の「範囲の外の変更を示す」の2つ目の項",
+      "impact": "並行する別の TASK の範囲に入ったファイルを見た後に、することが書いていなかった（R1-01）",
+      "evidence": "写しのリポジトリで、無関係な2つの TASK の範囲に入り、終了コード0になることを確かめた【81b02fab7 で解消】",
+      "resolved": true
+    },
+    {
+      "severity": "minor",
+      "location": "（dbbc32826 での箇所）AGENTS.md の「範囲の外の変更を示す」の3つ目の項",
+      "impact": "終了コード3の理由を PR の中で直せない場合に、進めなくなる（R1-02）",
+      "evidence": "基準版の TASK が壊れた例で、直す PR も終了コード3になることを確かめた【81b02fab7 で解消】",
+      "resolved": true
+    },
+    {
+      "severity": "minor",
+      "location": "公開しない",
+      "impact": "公開しない所見（R1-03）",
+      "evidence": "記録の処置が、プッシュした履歴に残っていないことを確かめた。残る扱いは conditions にある",
+      "resolved": true
+    },
+    {
+      "severity": "minor",
+      "location": "（dbbc32826 での箇所）.spec/journal/TASK-059.md",
+      "impact": "委譲した作業を受け取った時の、スキルの扱いの記録がなかった（R1-04）",
+      "evidence": "AGENTS.md の「呼ぶ時点」と照合した。書かれた内容が事実かは、担当からは確かめられない【fc2e38233 で解消】",
+      "resolved": true
+    },
+    {
+      "severity": "minor",
+      "location": "（dbbc32826 での箇所）提案50 §6.3",
+      "impact": "方法から外れた2点と、担当の使用量が書いていなかった（R1-05）",
+      "evidence": "TASK-057 と TASK-058 の rounds.md と照合した【81b02fab7 で解消】",
+      "resolved": true
+    },
+    {
+      "severity": "info",
+      "location": "（dbbc32826 での箇所）AGENTS.md の「範囲の外の変更を示す」の1つ目の項",
+      "impact": "TASK のない PR で、ファイルも書くのかが決まらなかった（R1-06）",
+      "evidence": "場面に当てて読んだ【81b02fab7 で解消】",
+      "resolved": true
+    },
+    {
+      "severity": "info",
+      "location": "（dbbc32826 での箇所）AGENTS.md の「範囲の外の変更を示す」",
+      "impact": "フォークの PR で手元の scope を実行すると、外部の人のコードが動くことに触れていなかった（R1-07）",
+      "evidence": "github-pr の SKILL.md と照合した【81b02fab7 で解消】",
+      "resolved": true
+    },
+    {
+      "severity": "info",
+      "location": "（dbbc32826 での箇所）tests/tools/scope_report.py の visible",
+      "impact": "印字できるとされる見えない文字が、替わらなかった（R1-08）",
+      "evidence": "U+3164 などで実測し、直した後は、直しを外した写しで試験が落ちることを確かめた【76a6b99fc で解消】",
+      "resolved": true
+    },
+    {
+      "severity": "info",
+      "location": "（dbbc32826 での箇所）tests/tools/test_scope_report.py",
+      "impact": "出力のファイルを読めない時に失敗することの試験がなかった（R1-09）",
+      "evidence": "欠陥を入れた写しで、直す前は通り、直した後は落ちることを確かめた【76a6b99fc で解消】",
+      "resolved": true
+    },
+    {
+      "severity": "info",
+      "location": "（dbbc32826 での箇所）tests/tools/scope_report.py の report_parts",
+      "impact": "比べられなかった時の要約に、詳しい出力の場所がなかった（R1-10）",
+      "evidence": "文を外した写しで試験が落ちることを確かめた【76a6b99fc で解消】",
+      "resolved": true
+    },
+    {
+      "severity": "info",
+      "location": "（dbbc32826 での箇所）docs/ の生成物",
+      "impact": "doc build --check が失敗していた（R1-11）",
+      "evidence": "生成し直した後に、終了コード0を確かめた【7edcc0bbc で解消】",
+      "resolved": true
+    },
+    {
+      "severity": "minor",
+      "location": "（7edcc0bbc での箇所）AGENTS.md の「範囲の外の変更を示す」の4つ目の項",
+      "impact": "フォークの PR で要約を信じてよいと読める場所に、Core があった（R2-01）",
+      "evidence": "Core だけを変えた写しで、要約を偽れることを確かめた【2a631a745 で解消】",
+      "resolved": true
+    },
+    {
+      "severity": "info",
+      "location": "（7edcc0bbc での箇所）AGENTS.md の「範囲の外の変更を示す」の3つ目の項",
+      "impact": "git diff --name-only が、名前を変えたファイルの前のパスを出さない（R2-02）",
+      "evidence": "実際のリポジトリで確かめた【2a631a745 で解消】",
+      "resolved": true
+    },
+    {
+      "severity": "info",
+      "location": "（7edcc0bbc での箇所）.spec/extensions/bitz-quality/TASK-059/diff-review.md",
+      "impact": "写しの説明が、実際の直しと合わなかった（R2-03）",
+      "evidence": "写しと元のファイルを比べた【e6cf13ab3 で解消】",
+      "resolved": true
+    },
+    {
+      "severity": "info",
+      "location": ".spec/extensions/bitz-quality/TASK-059/live-check.md の「確かめていないこと」",
+      "impact": "軽い経路の PR で、ジョブが GitHub の上で動くことをまだ見ていない（R3-01）",
+      "evidence": "PR #589 と #590 は通常の経路だけを通った。動く条件は試験で確かめてある。この後の、記録と生成物だけの PR で見ればよい",
+      "resolved": false
+    },
+    {
+      "severity": "info",
+      "location": "plan status PLAN-018 の P2",
+      "impact": "この TASK が REQ-027 の tests と fixture の README を変えたので、P2 の verify と品質の証拠が古いと扱われ、PLAN-REGRESSION の警告が出る。P3 の通過は止めない（R3-02）",
+      "evidence": "plan status を実行し、P2 の通過のコミットからの差分に、plugins/bitz-sdd/ と P2 の試験がないことを確かめた",
+      "resolved": false
+    }
+  ],
+  "conditions": [
+    {
+      "action": "公開しない所見（R1-03）の内容を利用者に直接知らせ、扱いと時期を決めてもらう。公開の記録には、内容を書かない",
+      "owner": "司令塔",
+      "dueOrDecisionPoint": "TASK-059 を done にする前"
+    }
+  ],
+  "notRerun": [
+    {
+      "check": "要約の画面と、GitHub の Markdown の変換",
+      "reason": "画面は担当から見えない。変換の API は、許された外の読み取りに含まれない。同じ入力の要約を cmark-gfm で変換して代えた",
+      "evidenceIds": [
+        "live-check"
+      ],
+      "evidenceAvailable": true
+    },
+    {
+      "check": "フォークからの PR、軽い経路の PR、比べられなかった時の、GitHub の上での動作",
+      "reason": "実例がまだない。live-check に、確かめていないこととして書いてある。動作は試験と、手元でのジョブの手順の実行で確かめた",
+      "evidenceIds": [
+        "live-check"
+      ],
+      "evidenceAvailable": true
+    }
+  ],
+  "humanDecisionPending": true
+}

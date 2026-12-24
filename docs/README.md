@@ -10,12 +10,12 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 |---|---|---|
 | REQ | `approved` | 27 |
 | TECH | `approved` | 28 |
-| TASK | `done` | 57 |
-| TASK | `open` | 2 |
+| TASK | `done` | 58 |
+| TASK | `open` | 1 |
 | MS | `active` | 1 |
 | MS | `planned` | 1 |
-| PLAN | `active` | 2 |
-| PLAN | `done` | 16 |
+| PLAN | `active` | 1 |
+| PLAN | `done` | 17 |
 
 ## 章立て目次
 
