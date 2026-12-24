@@ -17,3 +17,9 @@
 - 行ったこと: 独立のレビューの1回目を受け、試験と規範の書き漏れを直した（回の記録は .spec/extensions/bitz-quality/TASK-058/rounds.md）。implementer の作業を受け取った時は、同じ会話で読んであった sdd-implement の手順に従って、検収の中で TASK の境界を確かめた。スキルを改めて起動してはいない
 - 検証と結果: critical と major は0件。test_scope の47件は OK。着手のコミットからの bitz check TASK-058 は passed。残件: ChangeSets の2つの git diff が、警告だけで変更を一覧から落とすことを、レビューの担当が再現した（plan status と plan pass が古い記録を今のものと扱うおそれがある）。直すには、08_plan_status §2.3 を先に改める
 - 次に行うこと: 直した所の再レビューを受け、verify の記録と PR の準備をする
+
+## 2026-12-24T19:23:10+09:00
+- 状態: 進行中
+- 行ったこと: PR #587 を作った。1回目の CI で fixture 2件（SCOPE-TASK-UNREADABLE-008 と 012）が、新しい Git のために準備の途中で失敗したので、fixture-author が作り直した。origin/main（提案51 の追加）を取り込んだ。ChangeSets の残件は、Issue 588 に登録した
+- 検証と結果: 手元では fixture 1090件が2つの種ですべて一致し、監査は問題0件、道具の試験は52件 OK
+- 次に行うこと: verify を採り直し、CI を確かめてから、最終の証拠のレビューを受ける

@@ -20,3 +20,13 @@
 
 TASK-057 の `fixture-audit.md` の「確かめていないこと」の各項目は、`tests/bitz-sdd/test_scope.py` と `tests/unit/bitz-sdd/test_scope_rules.py` にある。
 権限に関する試験は、root で実行すると飛ばされる。macOS では実行していない。
+
+## PR の CI の後の再実行
+
+fixture 2件の作り直しと `main` の取り込みの後の `e679454f2` で、司令塔がもう一度実行した。製品のコードは変わっていない。
+
+| 検査 | 結果 |
+|---|---|
+| fixture の全件 | 終了コード0。1090件すべて一致 |
+| 同 `--hash-seed 12345` | 終了コード0。1090件すべて一致 |
+| 監査、道具の単体試験 | 終了コード0。問題0件、52件 OK |
