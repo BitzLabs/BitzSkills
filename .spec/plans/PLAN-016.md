@@ -41,6 +41,17 @@ phases:
       - quality: {scope: phase}
       - manual: 利用者が移管した 111 件の原文突合・要約タグ・リンク 0 切れ・意味不変を確認して accepted 対象 100 件の proposed から accepted への遷移を承認し、TASK-054 完了後の独立コミットで bitz-sdd doc build を実行して decisions 章・specs 100 件・archive 11 件・ADR-108 双方向リンク付き docs/glossary.md の生成と --check 通過、および共存対象手書き資産 6 項目（旧 docs/02.設計書/10_決定記録/ 含む）の非破壊を確かめた
       - manual: PR の CI ログで自己適用 3 検査（check / lint / doc build --check）と適合 fixture 監査が成功し、111 件移管後の既知許容警告（GLOSSARY-FORBID-TERM 23 件および ADR-SIZE 12 件）の棚卸し結果を確認したことを確かめた
+    passed:
+      commit: "06b89fc352376ab9536f81c3a8a7ff029fa6cb5b"
+      at: "2026-12-24"
+      by: "HIDE"
+      manual:
+        - condition: "利用者が移管した 111 件の原文突合・要約タグ・リンク 0 切れ・意味不変を確認して accepted 対象 100 件の proposed から accepted への遷移を承認し、TASK-054 完了後の独立コミットで bitz-sdd doc build を実行して decisions 章・specs 100 件・archive 11 件・ADR-108 双方向リンク付き docs/glossary.md の生成と --check 通過、および共存対象手書き資産 6 項目（旧 docs/02.設計書/10_決定記録/ 含む）の非破壊を確かめた"
+          result: "示された結果を確認済みとし、P2 の通過の記録を承認した"
+        - condition: "PR の CI ログで自己適用 3 検査（check / lint / doc build --check）と適合 fixture 監査が成功し、111 件移管後の既知許容警告（GLOSSARY-FORBID-TERM 23 件および ADR-SIZE 12 件）の棚卸し結果を確認したことを確かめた"
+          result: "示された結果を確認済みとし、P2 の通過の記録を承認した"
+      notes:
+        - "検査の変更（.github/workflows/ci.yml、.spec/extensions/bitz-doc.yaml、.spec/requirements/REQ-022.md、ほか 25 件）: 示された結果を確認済みとし、P2 の通過の記録を承認した"
 ---
 
 # PLAN-016 リポジトリ自身の決定記録 ADR 111 件を .spec/decisions/ へ正本移管し用語集 ADR-108 の definedBy を昇格する（提案43 第4段・第4計画）
