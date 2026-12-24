@@ -347,6 +347,11 @@ def _format_code_span(text: str) -> str:
     return "`" + "".join(_escape_character(ch) if ch == "`" or not ch.isprintable() else ch for ch in text) + "`"
 
 
+def format_log(payload: dict[str, object]) -> str:
+    """CI のログに出す JSON。値を変えずに、表示を崩す文字と、ランナーが命令の印とみなす `##[` を、`\\uXXXX` の形にする。"""
+    return json.dumps(payload, ensure_ascii=True, indent=2).replace("##[", "##\\u005b")
+
+
 def format_github_output(result: EvaluationResult) -> str:
     """GitHub Actions の `GITHUB_OUTPUT` へ追記するテキストを整形する。"""
     decision = result.decision
@@ -441,7 +446,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         "changed_count": len(result.decision.changed_paths),
         "changed_paths": list(result.decision.changed_paths),
     }
-    print(json.dumps(payload, ensure_ascii=False, indent=2))
+    print(format_log(payload))
     return 0
 
 
