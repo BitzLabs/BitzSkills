@@ -454,3 +454,71 @@ AGENTS.md の「呼ぶ時点」と `agents/reviewer.md` により minor に当�
 
 作業ツリーは始めと終わりのどちらもクリーンで、HEAD も同じだった。ブランチとワークツリーの一覧は、中断の間に `fix/ci-changes-summary` とその作業場所が加わった。ほかの作業によるもので、担当は触っていない。
 使い捨ての置き場 `.venv/probe-task-054-review4/` は削除した。
+
+## 5回目（2026-12-24、差分の再レビュー、4回目の担当の続き）
+
+- 対象のコミット: `62d2ac501cbac57f1ecd216ae294f4b4d5742d05`（直しの本体は `9e14daba77cfdad5400416b51e3b067edf986dd4`）。基準: `3bd0df48c45b7b0050d27a1df4a8e5fb02a9edc2`
+- 検査の実行時の HEAD: `76c3cbce2c483194ee17598b15ddbfea25964bed`（対象の後は、レビューの記録、依頼文、JOURNAL、検証の記録の5ファイルだけ）
+- 判定: **unknown**（助言。人の受入れ判断ではない）。理由は、必須の証拠 `pr-ci-log` の不足だけである
+- 件数: critical 0、major 0、minor 0、info 0
+- 品質の帯: Q2（計画と同じ）
+
+### 手順と独立性
+
+- `quality-review` の `SKILL.md`（`a8cde48262e48cabd8b2dff774acc3ac75dba05c`）、`agents/reviewer.md`、`agents/review-process.md` は、4回目から変わっていない。`AGENTS.md` は `main` の取り込みで変わったので、差分（`bitz-sdd scope` の使い方）を読んだ。
+- 2〜4回目の担当の続きである。作業者の会話は引き継いでいない。別のエージェントに委譲していない。
+- R4-01 の直しの条件は、本担当の案の文をそのまま採っている。`minor` の直しなので、新しい担当の確認は要らない。
+
+### 前の回の所見の確認
+
+| 所見 | 結果 | 確かめた方法 |
+|---|---|---|
+| R4-01（minor） | 解消 | 111件の `Notes` と `Revision History` のすべての行の間（1,706か所）に、箇条書きと表の行の両方を入れた。項目、段落、表の途中で見逃す場所は0か所だった（4回目は34か所）。写しで試験を実行し、ADR-005 の段落の途中への挿入で AC-01 と AC-02 が失敗した |
+| R4-02（info） | 直さない理由が `rounds.md` に、書き方の決まりが依頼文の「分かっている限界」にある | 読んで確かめた。AGENTS.md の別の PR は見ていない |
+
+R3-01 の3つの例（折り返しの途中、表の見出しと区切りの間、実在しない後継の ADR）も、写しで実行し直し、すべて失敗した。
+
+### 所見
+
+新しい所見はない。
+
+### 3回目と4回目の記録の訂正
+
+3回目と4回目の報告で、`Notes` のない ADR の例として ADR-101 を挙げたのは、本担当の誤りである。ADR-101 には `Notes` がある。
+`Notes` を新設する場合は、111件のうち `Notes` のない17件に対する関数の検査では確かめていたが、写しでの試験の実行では確かめていなかった。今回、`Notes` のない ADR-108 で実行し、OK だった。結論は変わらない。
+
+### 特に疑ってほしいとされた所
+
+- **通るべき記録**: 新しい条件で落ちるものは見つからなかった。末尾への記録、2件続けた記録、`Notes` の新設は、111件すべてで通った。写しに ADR-112（`accepted`、章に収録）を加え、ADR-005、101、109（`Notes` あり）と ADR-108（`Notes` なし）に、
+  TECH-010 へのリンクを含む記録を書いて、`test_self_*_spec.py` 4ファイルがすべて OK だった。
+- **取り込みのコミット**: 手の変更は混ざっていない。取り込みをやり直して比べる（`git show --remerge-diff`）と、自動の結果と違うのは、競合した `docs/README.md` と `docs/review-dashboard.md` だけだった。
+  `docs/` の外の差分は `main` の差分と行の単位で一致し、`docs/` の中の変わったファイルの一覧も一致した。2ファイルの内容は `doc build --check` の更新0件で確かめた。
+
+### 実行した検査
+
+| 検査 | 結果 |
+|---|---|
+| `bitz check --full` | passed、診断0件 |
+| `bitz-sdd lint`（0.15.0 と、取り込んだ 0.16.0） | どちらも error 0件、warning 69件（`GLOSSARY-FORBID-TERM` 56、`ADR-SIZE` 12、`TASK-SIZE` 1） |
+| `bitz-sdd doc build --check`（0.15.0 と 0.16.0） | どちらも passed、更新0件、変更なし262件、削除0件 |
+| `bitz-sdd scope --base f453372f4`（0.16.0） | 終了0、passed。比べた TASK は TASK-054 だけで、範囲の中116件、範囲の外0件 |
+| `bitz check TASK-054 --base 702708579`（写し、`9e14daba7`） | passed、診断0件、dirty=false |
+| `tests/tools/test_*.py` 11ファイル（1ファイルずつ） | すべて終了0、OK（arch_check 40、branch_coverage_check 48、changed_lines 41、ci_changes 28、repo_wiring 44、scope_report 24、self_adr 5、self_doc 3、self_glossary 5、self_tech 5、unit_runner 34） |
+| `PYTHONHASHSEED=4242` で `test_self_*_spec.py` 4ファイル | すべて終了0、OK |
+| `uv run fixtures/core/validate_conformance.py --jobs 8` | 終了0、`status: Passed`、`pending: []` |
+| 旧 `docs/02.設計書/`、`docs/03.詳細設計/`、`docs/01.検討資料/`、`docs/表記規則.md`、`docs/用語集.md` の差分（`f4204e9d7` から HEAD） | 0件 |
+
+- `verify-record` は対象のコミット、`dirty: false`、passed で、AC-01〜AC-05 を覆う。
+- `9e14daba7` は試験1ファイルの条件1行と説明だけを変えている。TASK-054 による製品コードの変更は0件である。
+
+### 確認できなかった範囲
+
+- この版の PR の CI の結果（`pr-ci-log`）と、JOURNAL にある前の版の CI（実行 51581930758）の成功。外の読み取りが認められていない
+- 利用者の判断（取り込みの承認、都度の確認なしの取り込みの許可、別の PR）。記録だけを見た
+- 取り込んだ `main` の変更（TASK-059）の内容。別の案件なので見ていない
+- GitHub での描画
+
+### 作業ツリーの前後の比較
+
+作業ツリーは始めと終わりのどちらもクリーンで、HEAD、ブランチ、ワークツリーの一覧も同じだった。
+使い捨ての置き場 `.venv/probe-task-054-review5/` は削除した。
