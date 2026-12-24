@@ -337,6 +337,53 @@ plan["stdout"] = plan["stdout"].replace("{{{{commit:1}}}}", commit)
                 else:
                     self.assertEqual("website", (run_fixtures.prepare(directory, {**MANIFEST, "steps": steps}, tmp) / "docs").readlink().as_posix())
 
+    def test_delete_removes_an_emptied_directory(self) -> None:
+        """delete は並びの順に消し、空になったディレクトリも消す。空でないディレクトリは消さずに失敗する（03 §2）。"""
+        files = {**FILES, "base/docs/a.md": "a\n"}
+        for name, more, paths in (
+            ("empty", {}, ["docs/a.md", "docs"]),
+            ("not-empty", {"base/docs/b.md": "b\n"}, ["docs/a.md", "docs"]),
+            ("wrong-order", {}, ["docs", "docs/a.md"]),
+        ):
+            (tmp := self.tmp / name).mkdir()
+            steps = [{"overlay": "base", "commitDate": "2026-01-01T00:00:00+00:00"}, {"delete": paths, "commitDate": "2026-01-02T00:00:00+00:00"}]
+            directory = write_fixture(tmp / "fixture", files=files | more)
+            with self.subTest(name):
+                if name == "empty":
+                    work = run_fixtures.prepare(directory, {**MANIFEST, "steps": steps}, tmp)
+                    self.assertFalse((work / "docs").exists())
+                    self.assertEqual(b"", run_fixtures.git(work, "ls-files", "--", "docs"))
+                else:
+                    with self.assertRaises(OSError):
+                        run_fixtures.prepare(directory, {**MANIFEST, "steps": steps}, tmp)
+                    kept = "b.md" if more else "a.md"
+                    self.assertTrue((tmp / "work/docs" / kept).is_file())
+
+    def test_delete_does_not_follow_a_symlink_to_a_directory(self) -> None:
+        """ディレクトリを指すシンボリックリンクは、リンクだけを消す。"""
+        steps = [{"overlay": "base", "symlinks": [{"path": "link", "target": "docs"}]}, {"delete": ["link"]}]
+        directory = write_fixture(self.tmp / "fixture", files={**FILES, "base/docs/a.md": "a\n"})
+        work = run_fixtures.prepare(directory, {**MANIFEST, "steps": steps}, self.tmp)
+        self.assertFalse((work / "link").is_symlink())
+        self.assertTrue((work / "docs/a.md").is_file())
+
+    def test_delete_removes_a_submodule_entry(self) -> None:
+        """.git のリンクとディレクトリを消してコミットか stage すると、モード 160000 の項目がインデックスから消え、前のコミットには残る。"""
+        store = {"base/store/HEAD": "1" * 40 + "\n", "base/store/objects/keep": "k\n", "base/store/refs/keep": "k\n"}
+        directory = write_fixture(self.tmp / "fixture", files={**FILES, **store})
+        for name, end in (("commit", {"commitDate": "2026-01-02T00:00:00+00:00"}), ("stage", {"stage": True})):
+            (tmp := self.tmp / name).mkdir()
+            steps = [
+                {"overlay": "base", "symlinks": [{"path": "sub/.git", "target": "../store"}], "commitDate": "2026-01-01T00:00:00+00:00"},
+                {"delete": ["sub/.git", "sub"], **end},
+            ]
+            commits: dict[int, str] = {}
+            with self.subTest(name):
+                work = run_fixtures.prepare(directory, {**MANIFEST, "steps": steps}, tmp, commits)
+                self.assertTrue(run_fixtures.git(work, "ls-tree", commits[1], "sub").startswith(b"160000 commit "))
+                self.assertEqual(b"", run_fixtures.git(work, "ls-files", "--stage", "--", "sub"))
+                self.assertFalse((work / "sub").exists())
+
     def test_expected_writes(self) -> None:
         """files のとおりの変更だけを認める（03 §3 の6、§4.1）。"""
         directory = write_fixture(self.tmp, JOURNAL_MANIFEST, JOURNAL_EXPECTED, JOURNAL_FILES)

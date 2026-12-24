@@ -28,25 +28,14 @@
     },
     {
       "delete": [
-        ".spec/.git"
-      ],
-      "symlinks": [
-        {
-          "path": ".spec",
-          "target": "nowhere"
-        }
+        ".spec/.git",
+        ".spec"
       ],
       "commitDate": "2026-01-02T00:00:00+00:00"
     },
     {
-      "delete": [
-        ".spec"
-      ],
-      "commitDate": "2026-01-03T00:00:00+00:00"
-    },
-    {
       "overlay": "work",
-      "commitDate": "2026-01-04T00:00:00+00:00"
+      "commitDate": "2026-01-03T00:00:00+00:00"
     }
   ]
 }

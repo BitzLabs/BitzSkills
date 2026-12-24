@@ -158,8 +158,9 @@ def apply_step(directory: Path, step: dict, work: Path, commits: dict[int, str])
         relative = substitute(item, commits)
         target = harness.safe_path(work, relative)
         if target.is_dir() and not target.is_symlink():
-            raise ValueError(f"delete はファイルだけを消す: {relative}")
-        target.unlink()
+            target.rmdir()  # 中のファイルを消して空になったディレクトリを消す（空でなければ失敗する）
+        else:
+            target.unlink()
         touched.add(relative)
     for item in step.get("generate", []):
         target = harness.safe_path(work, item["path"])

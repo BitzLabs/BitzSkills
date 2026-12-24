@@ -27,23 +27,12 @@
       "commitDate": "2026-01-01T00:00:00+00:00"
     },
     {
-      "delete": [
-        ".spec/tasks/sub/.git"
-      ],
-      "symlinks": [
-        {
-          "path": ".spec/tasks/sub",
-          "target": "nowhere"
-        }
-      ],
-      "commitDate": "2026-01-02T00:00:00+00:00"
-    },
-    {
       "overlay": "work2",
       "delete": [
+        ".spec/tasks/sub/.git",
         ".spec/tasks/sub"
       ],
-      "commitDate": "2026-01-03T00:00:00+00:00"
+      "commitDate": "2026-01-02T00:00:00+00:00"
     }
   ]
 }
