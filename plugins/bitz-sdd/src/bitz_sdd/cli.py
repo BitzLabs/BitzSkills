@@ -55,6 +55,9 @@ CONNECTION_OPTIONS: dict[str, dict[str, bool]] = {
     "graph": {"--workspace": True, "--format": True, DEPTH: True},
 }
 GRAPH = "graph"
+SCOPE = "scope"
+BASE = "--base"
+SCOPE_OPTIONS: dict[str, bool] = {"--workspace": True, BASE: True, "--format": True}  # 14_scope §1
 PLAN_COMMANDS = ("status", "next")
 RECORD_VERIFY = ("record", "verify")
 JOURNAL_ADD = ("journal", "add")
@@ -85,6 +88,7 @@ USAGE = """\
   bitz-sdd links <ID> [--workspace <パス>] [--format json|text]
   bitz-sdd graph <ID> [--depth <深さ>] [--workspace <パス>] [--format json|text]
   bitz-sdd doc build [--workspace <パス>] [--check] [--format json|text]
+  bitz-sdd scope [<TASK-ID>...] --base <リビジョン> [--workspace <パス>] [--format json|text]
   bitz-sdd --version
   bitz-sdd --help
 
@@ -111,10 +115,13 @@ USAGE = """\
                   links と graph は Core 1.1 以上の文書索引（bitz index）を使い、Core の check と拡張の lint は行わない
   doc build       単一・複合ワークスペースの仕様文書から GFM ドキュメントを決定論的に生成する。--check を付けると
                   ファイルを一切変更せずに鮮度・衝突を検査する（差分・衝突があれば終了コード1）
+  scope           基準版から変えたファイルを TASK の変更範囲（changes）と比べ、範囲の外のファイルを示す（あれば終了コード1。
+                  ファイルを書かない）。TASK の ID を指定しなければ、進行中の TASK と比べる。--base は必須で、PR の枝では
+                  統合先の先端との merge base を渡す
 
 オプション:
   --workspace <パス>    ワークスペースを探し始めるパス（既定は現在のディレクトリ）
-  --base <リビジョン>   基準版（既定は HEAD）
+  --base <リビジョン>   基準版（既定は HEAD。scope では必須）
   --note-days <日数>    report --stale の note の閾値（1〜999999999）
   --task-days <日数>    report --stale の TASK の閾値（1〜999999999）
   --now                 report の基準の時点を、HEAD のコミットの日時ではなく実行した時点にする
@@ -151,7 +158,8 @@ plan new のオプション（--title と --phase の値は、-- で始まって
 
 終了コード: 0 通過（書くコマンドでは、書いた。plan pass の下見では、準備ができている）、1 error の診断がある（plan status と plan next では、
             Core の check が失敗した。record verify では、失敗の記録を書いた。plan pass では、条件か確認が足りず、書いていない。
-            links と graph では、Core の索引が通過していないので、Core の文書を含まない欠けた結果である）、
+            links と graph では、Core の索引が通過していないので、Core の文書を含まない欠けた結果である。
+            scope では、範囲の外のファイルか、ワークスペースの外のファイルがある）、
             3 実行の誤り（書くコマンドでは、書いていない）、4 引数の誤り
 環境変数 BITZ_SDD_CORE: Core の実行体（空白で区切った argv。既定は PATH の bitz）
 """
@@ -325,10 +333,9 @@ def _checked_line(option: str, value: str) -> str:
         raise ArgumentError(f"{option}: {error}") from error
 
 
-def _parse_connection(command: str, argv: Sequence[str], schemas: Schemas) -> Arguments:
-    """links と graph の引数（コマンドの後。11_links §1）。"""
-    allowed = CONNECTION_OPTIONS[command]
-    options: dict[str, Any] = {}
+def _split_arguments(command: str, argv: Sequence[str], allowed: Mapping[str, bool]) -> tuple[dict[str, str], list[str]]:
+    """値を取るオプションと、位置の引数に分ける（links、graph、scope）。"""
+    options: dict[str, str] = {}
     positions: list[str] = []
     index = 0
     while index < len(argv):
@@ -347,6 +354,12 @@ def _parse_connection(command: str, argv: Sequence[str], schemas: Schemas) -> Ar
         index += 1
     if options.get("--format", FORMATS[0]) not in FORMATS:
         raise ArgumentError(f"--format の値は json か text である: {options['--format']}")
+    return options, positions
+
+
+def _parse_connection(command: str, argv: Sequence[str], schemas: Schemas) -> Arguments:
+    """links と graph の引数（コマンドの後。11_links §1）。"""
+    options, positions = _split_arguments(command, argv, CONNECTION_OPTIONS[command])
     if len(positions) != 1:
         raise ArgumentError(f"{command} には文書の ID がちょうど1つ要る")
     if not schemas.document_id_re.fullmatch(positions[0]):
@@ -360,6 +373,19 @@ def _parse_connection(command: str, argv: Sequence[str], schemas: Schemas) -> Ar
         document_id=positions[0],
         depth=int(depth) if depth is not None else schemas.default_depth,
     )
+
+
+def _parse_scope(argv: Sequence[str], schemas: Schemas) -> Arguments:
+    """scope の引数（コマンドの後。14_scope §1）。"""
+    options, positions = _split_arguments(SCOPE, argv, SCOPE_OPTIONS)
+    if BASE not in options:
+        raise ArgumentError(f"{SCOPE} には {BASE} が要る（PR の枝では、統合先の先端との merge base を渡す）")
+    for task_id in positions:
+        if not schemas.task_id_re.fullmatch(task_id):
+            raise ArgumentError(f"TASK の ID の形でない: {task_id}")
+    if len(set(positions)) != len(positions):
+        raise ArgumentError("同じ TASK の ID を2つ以上指定した")
+    return Arguments(command=SCOPE, options=options, task_ids=positions)
 
 
 def _parse_doc_build(argv: Sequence[str]) -> Arguments:
@@ -402,6 +428,8 @@ def parse_arguments(argv: Sequence[str], schemas: Schemas | None = None) -> Argu
         return _parse_doc_build(argv[1:])
     if command in CONNECTION_OPTIONS:
         return _parse_connection(command, argv[1:], schemas if schemas is not None else default_schemas())
+    if command == SCOPE:
+        return _parse_scope(argv[1:], schemas if schemas is not None else default_schemas())
     for write_command in WRITE_COMMANDS:
         if tuple(argv[:2]) == write_command:
             return _parse_write(write_command, argv[2:], schemas if schemas is not None else default_schemas())
@@ -616,6 +644,16 @@ def plan_pass_text(outcome: Any) -> str:
     return "\n".join(lines) + "\n"
 
 
+def scope_text(result: dict[str, Any]) -> str:
+    from bitz_sdd.scope_text import scope_lines
+
+    lines = scope_lines(result)
+    if result["diagnostics"]:
+        lines.append("診断:")
+        lines += [visible(line) for line in _diagnostic_lines(result)]
+    return "\n".join(lines) + "\n"
+
+
 def _run_write(arguments: Arguments, start: Path, schemas: Schemas, environment: Mapping[str, str]) -> Any:
     if arguments.write_command == RECORD_VERIFY:
         from bitz_sdd.record_verify import run_record_verify
@@ -697,6 +735,11 @@ def run(
 
             outcome = run_doc_build(start, "--check" in arguments.options, loaded, env)
             text = _json(outcome.result) if arguments.format == "json" else doc_build_text(outcome.result)
+        elif arguments.command == SCOPE:
+            from bitz_sdd.scope import run_scope
+
+            outcome = run_scope(start, arguments.task_ids, arguments.options[BASE], loaded, env)
+            text = _json(outcome.result) if arguments.format == "json" else scope_text(outcome.result)
         elif arguments.command == "lint":
             from bitz_sdd.lint import run_lint
 

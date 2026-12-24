@@ -41,6 +41,40 @@ class BaseUnavailable(Exception):
     """基準版を解決できないか、内容を取り出せない。空の基準版とは区別する。"""
 
 
+class RepositoryAbsent(BaseUnavailable):
+    """Git のリポジトリがないか、Git を起動できない。"""
+
+
+class RevisionUnresolved(BaseUnavailable):
+    """リビジョンをコミットに解決できない。"""
+
+
+def resolve_base(root: Path, revision: str) -> str:
+    """指定した基準版のコミットの ID。リポジトリがないか、Git を起動できないか、リビジョンをコミットに解決できなければ BaseUnavailable。"""
+    try:
+        gitutil.require_repository(root)
+    except gitutil.GitAbsent as error:
+        raise RepositoryAbsent("ワークスペースが Git のリポジトリの中にないか、Git を起動できない") from error
+    except gitutil.GitFailed as error:
+        raise BaseUnavailable(f"Git のリポジトリを読めない: {error}") from error
+    commit = gitutil.resolve_commit(root, revision)
+    if commit is None:
+        raise RevisionUnresolved(f"基準版のリビジョンを解決できない: {revision}")
+    return commit
+
+
+def _head(root: Path) -> str | None:
+    """既定の基準版（HEAD）のコミットの ID。リポジトリがないか、コミットのないリポジトリなら None。"""
+    try:
+        return resolve_base(root, "HEAD")
+    except RepositoryAbsent:
+        return None
+    except RevisionUnresolved:
+        if gitutil.head_is_unborn(root):
+            return None
+        raise
+
+
 def load_base(root: Path, revision: str | None, schemas: Schemas) -> BaseSnapshot:
     """基準版を読む。
 
@@ -49,20 +83,8 @@ def load_base(root: Path, revision: str | None, schemas: Schemas) -> BaseSnapsho
     `revision` を指定してそれらに当たる場合と、リビジョンは解決できたが一覧か文書の内容を読めない場合（部分クローンで欠けた
     オブジェクトなど。`revision` の指定によらない）は BaseUnavailable を投げる。
     """
-    explicit = revision is not None
-    target = revision if explicit else "HEAD"
-    try:
-        gitutil.require_repository(root)
-    except gitutil.GitAbsent as error:
-        if explicit:
-            raise BaseUnavailable("ワークスペースが Git のリポジトリの中にないか、Git を起動できない") from error
-        return BaseSnapshot()
-    except gitutil.GitFailed as error:
-        raise BaseUnavailable(f"Git のリポジトリを読めない: {error}") from error
-    commit = gitutil.resolve_commit(root, target)
+    commit = resolve_base(root, revision) if revision is not None else _head(root)
     if commit is None:
-        if explicit or not gitutil.head_is_unborn(root):
-            raise BaseUnavailable(f"基準版のリビジョンを解決できない: {target}")
         return BaseSnapshot()
     snapshot = BaseSnapshot(commit=commit)
     journal_prefix = schemas.journal_dir + "/"
