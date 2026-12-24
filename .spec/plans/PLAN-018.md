@@ -50,6 +50,15 @@ phases:
       - verify: {scope: phase}
       - quality: {scope: phase}
       - manual: 実際の PR の CI で、ジョブの要約に結果が示され、範囲の外のファイルがあっても必須のチェックが落ちないことを確かめた
+    passed:
+      commit: "4f78075c769f6ffb1d593c4ca7645edad8ac0030"
+      at: "2026-12-24"
+      by: "Hide"
+      manual:
+        - condition: "実際の PR の CI で、ジョブの要約に結果が示され、範囲の外のファイルがあっても必須のチェックが落ちないことを確かめた"
+          result: "確認用の PR #589 の CI で、要約に結果が示され、範囲の外のファイルが62個あっても、必須のチェック6件が落ちなかった。要約の画面も見て、表示に問題がなかった"
+      notes:
+        - "検査の変更（.github/workflows/ci.yml、.spec/requirements/REQ-027.md、tests/tools/test_scope_report.py）: CI のジョブと試験を加え、REQ-027 の AC-09〜AC-13 に登録しただけで、今ある検査は弱めていない"
 ---
 
 # PLAN-018 変えたファイルを TASK の変更範囲と比べるコマンド scope を作る（提案50 W1）
