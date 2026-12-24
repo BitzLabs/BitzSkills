@@ -601,17 +601,26 @@ def later_revision_line_numbers(text: str) -> frozenset[int]:
 
     対象は、`Notes` の箇条書き 1 行と `Revision History` の表 1 行のうち、ADR-112 以降の ID を書いたものだけとする。
     ほかの節の行と、後継の ID のない行は対象にしない。元からある行を書き換えれば、元の行が欠けて突合で検出される。
+    次の行が折り返しの続きか表の区切りの行であれば、既存の項目や表の途中への挿入なので、対象にしない。
     """
     prefixes = {"## Notes": "- ", "## Revision History": "| "}
     prefix: str | None = None
     found: set[int] = set()
-    for lineno, line in enumerate(text.splitlines(), start=1):
+    lines = [*text.splitlines(), ""]
+    for lineno, line in enumerate(lines[:-1], start=1):
         if line.startswith("## "):
             prefix = prefixes.get(line)
-        elif prefix is not None and line.startswith(prefix):
+        elif prefix is not None and line.startswith(prefix) and not lines[lineno].startswith((" ", "|--")):
             if any(is_later_adr_id(ref) for ref in re.findall(r"ADR-\d+", line)):
                 found.add(lineno)
     return frozenset(found)
+
+
+def later_revision_ids(text: str) -> frozenset[str]:
+    """部分改訂の記録の行に書かれた、ADR-112 以降の ID を返す。"""
+    lines = text.splitlines()
+    refs = (ref for lineno in later_revision_line_numbers(text) for ref in re.findall(r"ADR-\d+", lines[lineno - 1]))
+    return frozenset(ref for ref in refs if is_later_adr_id(ref))
 
 
 def strip_later_revisions(text: str) -> str:
@@ -1012,7 +1021,7 @@ def _verify_three_tier_links(workspace: Path, *, check_root_only: bool = False) 
                         f"{raw_target!r} -> {resolved}"
                     )
                 is_planned_new = resolved in PLANNED_NEW_GENERATED_TARGETS
-                if tier_idx == 0 and is_planned_new:
+                if tier_idx == 0 and is_planned_new and lineno not in later_lines:
                     new_generated_links += 1
                 if check_root_only and not docs_built and is_planned_new:
                     continue
@@ -1054,6 +1063,9 @@ class SelfAdrBaselineSpecTests(unittest.TestCase):
             adr_texts[aid] = path.read_text(encoding="utf-8")
 
         # 移管の後に ADR-112 以降が加えた部分改訂の記録を除いて、移管した時の本文と突き合わせる
+        for aid, text in adr_texts.items():
+            missing = [ref for ref in sorted(later_revision_ids(text)) if not (DECISIONS_DIR / f"{ref}.md").is_file()]
+            self.assertEqual(missing, [], f"{aid}: 部分改訂の記録にある後継の ADR が .spec/decisions/ にありません")
         adr_texts = {aid: strip_later_revisions(text) for aid, text in adr_texts.items()}
         source_texts, broken_by_adr = _load_legacy_adrs()
         # 55 件は延べ数。broken_by_adr は URL の集合なので、本文での出現回数を数える
@@ -1115,7 +1127,7 @@ class SelfAdrBaselineSpecTests(unittest.TestCase):
         tech010_links = 0
         adr053_tech010_links = 0
         for aid in ALL_ADR_IDS:
-            text = (DECISIONS_DIR / f"{aid}.md").read_text(encoding="utf-8")
+            text = strip_later_revisions((DECISIONS_DIR / f"{aid}.md").read_text(encoding="utf-8"))
             for _, raw_target in extract_relative_links(text):
                 if raw_target.split("#", 1)[0] == "../../docs/specs/TECH-010.md":
                     tech010_links += 1
