@@ -13,6 +13,15 @@ phases:
       - check: clean
       - lint: clean
       - manual: 独立の検分で REQ-027・PLAN-018・TASK-057・TASK-058・TASK-059 に重大な指摘が残っていないことを確かめた
+    passed:
+      commit: "5becf052a322aa4ed5b548c8e3ae0fa6195a2867"
+      at: "2026-12-24"
+      by: "Hide"
+      manual:
+        - condition: "独立の検分で REQ-027・PLAN-018・TASK-057・TASK-058・TASK-059 に重大な指摘が残っていないことを確かめた"
+          result: "独立の検分を4回行った。1回目の重大な指摘4件はすべて直り、2〜4回目は重大な指摘が0件だった。残る info は、--base を省いた場合の fixture を TASK-057 に含めることと、その申し送りの記録である"
+      notes:
+        - "検査の変更（.spec/extensions/bitz-doc.yaml）: 生成する仕様書の章に REQ-027 を加え、章の説明を合わせただけで、検査は弱めていない"
   - id: P2
     title: "規範と実装"
     exit:
