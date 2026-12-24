@@ -1,10 +1,8 @@
 {
   "schemaVersion": "1.0",
-  "id": "DOC-MANIFEST-INVALID-006",
-  "description": "scope は、基準版の outputDir 自身と、今の版の outputDir の途中のディレクトリがシンボリックリンクなら、先に妥当な管理マニフェストがあってもたどらず、両方の DOC-MANIFEST-INVALID を返す",
-  "covers": [
-    "DOC-MANIFEST-INVALID"
-  ],
+  "id": "SCOPE-GENERATED-004",
+  "description": "基準版の outputDir 自身と、今の版の outputDir の途中のディレクトリがシンボリックリンクなら、先の壊れた管理マニフェストをたどらず、どちらの版の一覧も空とする",
+  "covers": [],
   "git": true,
   "core": "real",
   "workspace": ".",

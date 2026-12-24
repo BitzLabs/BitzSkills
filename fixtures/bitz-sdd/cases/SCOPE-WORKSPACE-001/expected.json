@@ -21,6 +21,7 @@
     "outsideWorkspace": [
       ".spec/journal/TASK-001.md",
       "app2/src/a.txt",
+      "lib",
       "src/b.txt",
       "tools/a.txt"
     ],

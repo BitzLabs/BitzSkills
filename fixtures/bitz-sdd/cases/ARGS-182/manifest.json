@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
   "id": "ARGS-182",
-  "description": "ワークスペースのない場所でも EXT-WORKSPACE-MISSING にならず、--base のない scopeは引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる",
+  "description": "ワークスペースのない場所でも EXT-WORKSPACE-MISSING にならず、--base のない scope は引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる",
   "covers": [],
   "git": false,
   "core": "real",

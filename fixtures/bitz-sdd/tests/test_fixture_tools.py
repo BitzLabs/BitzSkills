@@ -322,6 +322,21 @@ plan["stdout"] = plan["stdout"].replace("{{{{commit:1}}}}", commit)
 {more}
 """
 
+    def test_symlink_replaces_an_emptied_directory(self) -> None:
+        """前の段で空にしたディレクトリはリンクに替え、空でないディレクトリは消さずに失敗する。"""
+        steps = [{"overlay": "base"}, {"delete": ["docs/a.md"]}, {"symlinks": [{"path": "docs", "target": "website"}]}]
+        files = {**FILES, "base/docs/a.md": "a\n"}
+        for name, more in (("empty", {}), ("not-empty", {"base/docs/b.md": "b\n"})):
+            (tmp := self.tmp / name).mkdir()
+            directory = write_fixture(tmp / "fixture", files=files | more)
+            with self.subTest(name):
+                if more:
+                    with self.assertRaises(OSError):
+                        run_fixtures.prepare(directory, {**MANIFEST, "steps": steps}, tmp)
+                    self.assertEqual("b\n", (tmp / "work/docs/b.md").read_text(encoding="utf-8"))
+                else:
+                    self.assertEqual("website", (run_fixtures.prepare(directory, {**MANIFEST, "steps": steps}, tmp) / "docs").readlink().as_posix())
+
     def test_expected_writes(self) -> None:
         """files のとおりの変更だけを認める（03 §3 の6、§4.1）。"""
         directory = write_fixture(self.tmp, JOURNAL_MANIFEST, JOURNAL_EXPECTED, JOURNAL_FILES)
@@ -1879,6 +1894,18 @@ class ScopeToolsTest(TemporaryDirectoryCase):
         self.assertEqual([], self.audit(SCOPE_ERROR_EXPECTED, without_ids))
         both = [{"code": "DOC-CONFIG-SCHEMA", "severity": "error", "path": "a", "line": None}, {"code": "DOC-MANIFEST-INVALID", "severity": "error", "path": "b", "line": None}]
         self.assertEqual([], self.audit(changed(SCOPE_ERROR_EXPECTED, "result", "diagnostics", to=both), without_ids))
+
+    def test_record_paths_with_a_newline(self) -> None:
+        """改行を含む記録のパスも、分類と task を正しく決める（14 §5 の3、§6）。"""
+        def problems(path: str, task: str | None) -> list[str]:
+            records = [{"path": path, "task": task, "compared": task == "TASK-001"}]
+            return self.audit(changed(SCOPE_EXPECTED, "result", "excluded", "records", to=records))
+
+        self.assertEqual([], problems(".spec/extensions/x/a\nb", None))
+        self.assertEqual([], problems(".spec/extensions/x/TASK-001/a\nb", "TASK-001"))
+        self.assertEqual([], problems(".spec/extensions/x/TASK-001\n/a", None))
+        self.assertIn("task か compared が", "\n".join(problems(".spec/extensions/x/TASK-001/a\nb", None)))
+        self.assertIn("の分類が outside でない", "\n".join(self.audit(changed(SCOPE_EXPECTED, "result", "outside", to=[".spec/extensions/x/a\nb"]))))
 
     def test_wrong_expectations(self) -> None:
         records = SCOPE_RESULT["excluded"]["records"]

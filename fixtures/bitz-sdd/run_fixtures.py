@@ -170,6 +170,8 @@ def apply_step(directory: Path, step: dict, work: Path, commits: dict[int, str])
         relative = substitute(item["path"], commits)
         target = harness.safe_path(work, relative)
         target.parent.mkdir(parents=True, exist_ok=True)
+        if target.is_dir() and not target.is_symlink():
+            target.rmdir()  # 前の段で中のファイルを消して空になったディレクトリを、リンクに替える（空でなければ失敗する）
         os.symlink(substitute(item["target"], commits), target)
         touched.add(relative)
     return touched

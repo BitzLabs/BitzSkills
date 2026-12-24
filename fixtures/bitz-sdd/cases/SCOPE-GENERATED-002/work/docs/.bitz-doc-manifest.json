@@ -3,6 +3,7 @@
   "generator": "bitz-sdd",
   "files": [
     "README.md",
+    "hand.md",
     "listed.md"
   ]
 }

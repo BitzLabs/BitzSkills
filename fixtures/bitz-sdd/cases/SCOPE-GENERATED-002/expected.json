@@ -18,6 +18,7 @@
     "waiting": [],
     "added": [],
     "outside": [
+      "docs/dir.md/in.txt",
       "docs/kept.md"
     ],
     "outsideWorkspace": [],
@@ -30,7 +31,9 @@
       "generated": [
         "docs/.bitz-doc-manifest.json",
         "docs/README.md",
+        "docs/dir.md",
         "docs/gone.md",
+        "docs/hand.md",
         "docs/listed.md"
       ]
     },

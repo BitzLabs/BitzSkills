@@ -1,0 +1,41 @@
+{
+  "schemaVersion": "1.0",
+  "id": "SCOPE-GITDIR-002",
+  "description": "追跡していたファイルを消した所に別の Git のリポジトリを置き、同じ場所が末尾の / のある形とない形の両方で出れば、1つにまとめ、末尾の / のない形で比べる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "scope",
+    "--base",
+    "{{commit:1}}",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "delete": [
+        "vendor",
+        "other"
+      ],
+      "stage": true
+    },
+    {
+      "symlinks": [
+        {
+          "path": "vendor/.git",
+          "target": "../store"
+        },
+        {
+          "path": "other/.git",
+          "target": "../store"
+        }
+      ]
+    }
+  ]
+}

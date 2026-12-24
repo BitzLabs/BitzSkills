@@ -84,7 +84,7 @@ SCOPE_STOPS = (
     {"DOC-CONFIG-SCHEMA", "DOC-MANIFEST-INVALID", "EXT-BASE-UNAVAILABLE"},
 )
 SCOPE_RESERVED = {".spec/journal": "journal", ".spec/plans": "plans"}  # 14_scope §5 の1と2
-SCOPE_RECORD = re.compile(r"\.spec/extensions/[^/]+/(?:(TASK-[0-9]{3,})/)?.+")  # 同 §5 の3と、§6 の excluded.records[] の task
+SCOPE_RECORD = re.compile(r"\.spec/extensions/[^/]+/(?:(TASK-[0-9]{3,})/)?.+", re.DOTALL)  # 同 §5 の3と、§6 の excluded.records[] の task。パスは改行を含みうる
 COMMIT_PLACEHOLDER_START = "{{commit:"
 EXIT_BY_STATUS = {"passed": 0, "passed_with_warnings": 0, "ready": 0, "failed": 1, "error": 3}
 WRITTEN_CHANGES = {"created": "created", "appended": "modified", "modified": "modified"}  # written の change と files の change（03 §5 の1）

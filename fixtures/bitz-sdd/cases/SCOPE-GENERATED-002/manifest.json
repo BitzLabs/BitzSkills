@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
   "id": "SCOPE-GENERATED-002",
-  "description": "outputDir が同じなら、今の版の files にあるファイルは消しても生成物で、基準版の files だけにあるファイルは消したときだけ生成物になる",
+  "description": "outputDir が同じなら、今の版の files にあるファイルは、基準版の files になくても、消しても生成物で、基準版の files だけにあるファイルは、消したか同じ名前のディレクトリに替えたときだけ生成物になり、そのディレクトリの中のファイルは比べる",
   "covers": [],
   "git": true,
   "core": "real",
@@ -22,8 +22,13 @@
       "overlay": "work",
       "delete": [
         "docs/gone.md",
-        "docs/listed.md"
+        "docs/listed.md",
+        "docs/dir.md",
+        "docs/hand.md"
       ]
+    },
+    {
+      "overlay": "work2"
     }
   ]
 }
