@@ -29,7 +29,9 @@ x-risk: Q2
 
 1. 規範 `plugins/bitz-sdd/spec/14_scope.md` に、引数、TASK の選び方、パスの照合、比べないファイル、結果、終了コード、既知の制限を書き、`01_共通契約.md` と `README.md` を合わせる。
    変えたファイルの集合は `08_plan_status.md` §2.3 と、照合は Core の TASK の境界（TECH-008 §6.4）と同じ規則を基本とし、変える所は理由を書く。
-2. 結果のスキーマ `scope-result.schema.json` と、要る診断コードを加える。
+   Core の境界と違い、記録を比べず、入れ子のワークスペースの中を比べる理由を書く。2つの理由に当たるファイルの数え方も決める。
+   `01_共通契約.md` §4.3 の例外として、今の版か基準版の TASK を1つでも読めないか、Core の `check` が通過状態でなければ、終了コード3とする。
+2. 結果のスキーマ `scope-result.schema.json` と、要る診断コードを加える。`schemas.py` への登録は TASK-058 で行う。
 3. 規範だけを根拠に、`fixtures/bitz-sdd/cases/` に受入れの fixture を加える（`fixture-author`）。実装は読まない。
 
 ## 構造メモ

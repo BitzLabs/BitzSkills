@@ -32,13 +32,13 @@ x-risk: Q2
 
 ## Objective
 
-TASK-057 の規範と fixture に従い、`bitz-sdd scope` を実装し、版を 0.16.0 にする。README に使い方を加え、試験を REQ-027 の `tests` に登録する。
+TASK-057 の規範と fixture に従い、`bitz-sdd scope` を実装し、版を 0.16.0 にする。スキーマを `schemas.py` に登録する。README に使い方を加え、試験を REQ-027 の `tests` に登録する。
 fixture に誤りが見つかれば、実装に合わせて直さず、規範に戻って司令塔が判断し、`fixture-author` が別のコミットで直す。
 
 ## 構造メモ
 
 - 責務: 新しいモジュールは、変えたファイルを比べる TASK の変更範囲で分け、結果を組み立てる。
-- 境界: 純粋核は、変えたファイルの一覧、TASK の情報（ID、状態、基準版と今の `changes`、文書のパス）、生成物の一覧を受け取り、分けた結果と終了コードを返す。Git、ファイル、Core の呼び出しは外殻（`cli.py` と、既にある `changes.py`、`basever.py`）に置く。
+- 境界: 純粋核は、変えたファイルの一覧、TASK の情報（ID、状態、基準版と今の `changes`、文書のパス）、生成物の一覧を受け取り、分けた結果と終了コードを返す。比べる TASK の選び方と、待っている TASK の判定も純粋核に置く。Git、ファイル、Core の呼び出しは外殻（`cli.py` と、既にある `changes.py`、`basever.py`）に置く。
 - 試験の層: AC-01〜AC-06 の判定は `unit`、AC-07 と AC-08 と Git からの入力は `integration`、コマンド全体は `conformance`（fixture）、依存の向きは `arch` で確かめる。
 
 ## Completion Criteria
