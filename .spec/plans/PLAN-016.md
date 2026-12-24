@@ -1,7 +1,7 @@
 ---
 id: PLAN-016
 title: "リポジトリ自身の決定記録 ADR 111 件を .spec/decisions/ へ正本移管し用語集 ADR-108 の definedBy を昇格する（提案43 第4段・第4計画）"
-status: active
+status: done
 relations:
   serves:
     - MS-001
