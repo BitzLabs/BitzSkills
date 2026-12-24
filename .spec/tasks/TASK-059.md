@@ -1,7 +1,7 @@
 ---
 id: "TASK-059"
 title: "scope を CI と PR の前の手順で使う"
-status: "open"
+status: "done"
 relations:
   addresses:
     - REQ-027:AC-09
