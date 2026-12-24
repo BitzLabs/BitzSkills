@@ -392,4 +392,4 @@ graph LR
 |---|---|---|---|
 | `P1` | 要求 | ✅ 通過済 | - |
 | `P2` | 規範と実装 | ✅ 通過済 | [TASK-057](archive/TASK-057.md) (`done`), [TASK-058](archive/TASK-058.md) (`done`) |
-| `P3` | このリポジトリでの利用 | 未通過 | [TASK-059](specs/TASK-059.md) (`open`) |
+| `P3` | このリポジトリでの利用 | 未通過 | [TASK-059](archive/TASK-059.md) (`done`) |

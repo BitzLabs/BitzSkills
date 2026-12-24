@@ -14,7 +14,7 @@
 | 状態 | `done` |
 | 元パス | `.spec/tasks/TASK-058.md` |
 | 宣言関係 | addresses: [REQ-027:AC-01](../specs/REQ-027.md), addresses: [REQ-027:AC-02](../specs/REQ-027.md), addresses: [REQ-027:AC-03](../specs/REQ-027.md), addresses: [REQ-027:AC-04](../specs/REQ-027.md), addresses: [REQ-027:AC-05](../specs/REQ-027.md), addresses: [REQ-027:AC-06](../specs/REQ-027.md), addresses: [REQ-027:AC-07](../specs/REQ-027.md), addresses: [REQ-027:AC-08](../specs/REQ-027.md), requires: [TASK-057](TASK-057.md), x-plan: [PLAN-018](../specs/PLAN-018.md) |
-| 逆引き関係 | requires ← [TASK-059](../specs/TASK-059.md) (`TASK-058`) |
+| 逆引き関係 | requires ← [TASK-059](TASK-059.md) (`TASK-058`) |
 
 
 # TASK-058 bitz-sdd に scope を実装する
