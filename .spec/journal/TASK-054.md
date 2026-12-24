@@ -29,3 +29,9 @@
 - 行ったこと: PR #583 を作り、quality-review による1回目の独立レビュー（not_ready、major 1・minor 6・info 1）を受けて所見を直した。2026-12-23 の着手と品質計画で使ったスキルは、記録がなく分からない。2026-12-24 の再開では sdd-implement を呼んだ
 - 検証と結果: 直した後の bitz check --full は診断 0 件、record verify は passed。リンク先の取り違え・アンカーの誤り・旧 README の改変・旧パスの欠落を入れると新しい検査が検出した。ADR-112 を正本に加えた写しで test_self_*.py 4 ファイルは OK。1回目の対象の CI は必須のチェックがすべて成功した
 - 次に行うこと: 2回目の独立レビュー、直した後の CI の確認、AGENTS.md の ADR の置き場についての利用者の判断を得る
+
+## 2026-12-24T21:00:07+09:00
+- 状態: 進行中
+- 行ったこと: 2回目の独立レビュー（major 0、minor 1、info 2）を受け、利用者の選択に従って ADR-112 以降の部分改訂の記録を突合から除き、ADR-068 の要約を直した。利用者の承認を得て origin/main（9436e284e）を取り込み、競合した生成文書を作り直した
+- 検証と結果: bitz check --full は診断 0 件、bitz-sdd lint はエラー 0、doc build --check は passed、record verify は passed、tests/tools/test_*.py は 10 ファイルすべて OK、validate_conformance.py は pending 0。部分改訂の記録は通り、Decision の改変・既存の記録の改変・後継の ID のない追記の 6 種は検出した
+- 次に行うこと: 3回目の独立レビューと CI の確認の後、最終の証拠をそろえ、done と P2 の通過の判断を利用者に求める
