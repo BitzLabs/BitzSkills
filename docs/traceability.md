@@ -283,8 +283,8 @@
 | `REQ-027:AC-06` | [REQ-027](specs/REQ-027.md) | - | [TASK-057](archive/TASK-057.md), [TASK-058](archive/TASK-058.md), [TASK-059](specs/TASK-059.md) | - | ✅ `tests/unit/bitz-sdd/test_scope_rules.py` |
 | `REQ-027:AC-07` | [REQ-027](specs/REQ-027.md) | - | [TASK-057](archive/TASK-057.md), [TASK-058](archive/TASK-058.md), [TASK-059](specs/TASK-059.md) | - | ✅ `tests/bitz-sdd/test_scope.py` |
 | `REQ-027:AC-08` | [REQ-027](specs/REQ-027.md) | - | [TASK-057](archive/TASK-057.md), [TASK-058](archive/TASK-058.md), [TASK-059](specs/TASK-059.md) | - | ✅ `tests/bitz-sdd/test_scope.py` |
-| `REQ-027:AC-09` | [REQ-027](specs/REQ-027.md) | - | [TASK-057](archive/TASK-057.md), [TASK-058](archive/TASK-058.md), [TASK-059](specs/TASK-059.md) | - | ⚠️ 未テスト |
-| `REQ-027:AC-10` | [REQ-027](specs/REQ-027.md) | - | [TASK-057](archive/TASK-057.md), [TASK-058](archive/TASK-058.md), [TASK-059](specs/TASK-059.md) | - | ⚠️ 未テスト |
-| `REQ-027:AC-11` | [REQ-027](specs/REQ-027.md) | - | [TASK-057](archive/TASK-057.md), [TASK-058](archive/TASK-058.md), [TASK-059](specs/TASK-059.md) | - | ⚠️ 未テスト |
-| `REQ-027:AC-12` | [REQ-027](specs/REQ-027.md) | - | [TASK-057](archive/TASK-057.md), [TASK-058](archive/TASK-058.md), [TASK-059](specs/TASK-059.md) | - | ⚠️ 未テスト |
-| `REQ-027:AC-13` | [REQ-027](specs/REQ-027.md) | - | [TASK-057](archive/TASK-057.md), [TASK-058](archive/TASK-058.md), [TASK-059](specs/TASK-059.md) | - | ⚠️ 未テスト |
+| `REQ-027:AC-09` | [REQ-027](specs/REQ-027.md) | - | [TASK-057](archive/TASK-057.md), [TASK-058](archive/TASK-058.md), [TASK-059](specs/TASK-059.md) | - | ✅ `tests/tools/test_scope_report.py` |
+| `REQ-027:AC-10` | [REQ-027](specs/REQ-027.md) | - | [TASK-057](archive/TASK-057.md), [TASK-058](archive/TASK-058.md), [TASK-059](specs/TASK-059.md) | - | ✅ `tests/tools/test_scope_report.py` |
+| `REQ-027:AC-11` | [REQ-027](specs/REQ-027.md) | - | [TASK-057](archive/TASK-057.md), [TASK-058](archive/TASK-058.md), [TASK-059](specs/TASK-059.md) | - | ✅ `tests/tools/test_scope_report.py` |
+| `REQ-027:AC-12` | [REQ-027](specs/REQ-027.md) | - | [TASK-057](archive/TASK-057.md), [TASK-058](archive/TASK-058.md), [TASK-059](specs/TASK-059.md) | - | ✅ `tests/tools/test_scope_report.py` |
+| `REQ-027:AC-13` | [REQ-027](specs/REQ-027.md) | - | [TASK-057](archive/TASK-057.md), [TASK-058](archive/TASK-058.md), [TASK-059](specs/TASK-059.md) | - | ✅ `tests/tools/test_scope_report.py` |
