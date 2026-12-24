@@ -331,27 +331,20 @@ def _format_bool(value: bool) -> str:
     return "true" if value else "false"
 
 
-def _sanitize_summary_text(text: str) -> str:
-    """要約 Markdown への出力前に制御文字（改行を含む）を `\\xNN` 形式へ無害化する。"""
-    sanitized: list[str] = []
-    for ch in text:
-        code = ord(ch)
-        if code < 32 or code == 0x7F:
-            sanitized.append(f"\\x{code:02x}")
-        else:
-            sanitized.append(ch)
-    return "".join(sanitized)
+def _escape_character(ch: str) -> str:
+    code = ord(ch)
+    if code <= 0xFF:
+        return f"\\x{code:02x}"
+    return f"\\u{code:04x}" if code <= 0xFFFF else f"\\U{code:08x}"
 
 
 def _format_code_span(text: str) -> str:
-    safe = _sanitize_summary_text(text)
-    fence_len = 1
-    while "`" * fence_len in safe:
-        fence_len += 1
-    fence = "`" * fence_len
-    if safe.startswith("`") or safe.endswith("`"):
-        return f"{fence} {safe} {fence}"
-    return f"{fence}{safe}{fence}"
+    """PR の作成者が決める文字列を、要約 Markdown の1つのコードスパンにする。
+
+    バッククォートと、`str.isprintable` が偽の文字（改行を含む制御文字、双方向の制御文字、行の区切りの文字など）を
+    `\\xNN` などの形に替える。中にバッククォートが残らないので、囲みは常に1つでよい。
+    """
+    return "`" + "".join(_escape_character(ch) if ch == "`" or not ch.isprintable() else ch for ch in text) + "`"
 
 
 def format_github_output(result: EvaluationResult) -> str:
