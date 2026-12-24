@@ -14,7 +14,7 @@
 | 状態 | `active` |
 | 元パス | `.spec/plans/PLAN-018.md` |
 | 宣言関係 | exit: [REQ-027](REQ-027.md), related: [REQ-027](REQ-027.md) |
-| 逆引き関係 | x-plan ← [TASK-057](TASK-057.md) (`PLAN-018`), x-plan ← [TASK-058](TASK-058.md) (`PLAN-018`), x-plan ← [TASK-059](TASK-059.md) (`PLAN-018`) |
+| 逆引き関係 | x-plan ← [TASK-057](../archive/TASK-057.md) (`PLAN-018`), x-plan ← [TASK-058](TASK-058.md) (`PLAN-018`), x-plan ← [TASK-059](TASK-059.md) (`PLAN-018`) |
 
 
 # PLAN-018 変えたファイルを TASK の変更範囲と比べるコマンド scope を作る（提案50 W1）

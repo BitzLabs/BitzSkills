@@ -275,16 +275,16 @@
 | `REQ-026:AC-10` | [REQ-026](specs/REQ-026.md) | - | [TASK-055](archive/TASK-055.md), [TASK-056](archive/TASK-056.md) | - | ✅ `tests/bitz-github/test_issue_templates.py` |
 | `REQ-026:AC-11` | [REQ-026](specs/REQ-026.md) | - | [TASK-055](archive/TASK-055.md), [TASK-056](archive/TASK-056.md) | - | ✅ `tests/bitz-github/test_issue_templates.py` |
 | `REQ-026:AC-12` | [REQ-026](specs/REQ-026.md) | - | [TASK-055](archive/TASK-055.md), [TASK-056](archive/TASK-056.md) | - | ✅ `tests/bitz-github/test_issue_templates.py` |
-| `REQ-027:AC-01` | [REQ-027](specs/REQ-027.md) | - | [TASK-057](specs/TASK-057.md), [TASK-058](specs/TASK-058.md), [TASK-059](specs/TASK-059.md) | - | ⚠️ 未テスト |
-| `REQ-027:AC-02` | [REQ-027](specs/REQ-027.md) | - | [TASK-057](specs/TASK-057.md), [TASK-058](specs/TASK-058.md), [TASK-059](specs/TASK-059.md) | - | ⚠️ 未テスト |
-| `REQ-027:AC-03` | [REQ-027](specs/REQ-027.md) | - | [TASK-057](specs/TASK-057.md), [TASK-058](specs/TASK-058.md), [TASK-059](specs/TASK-059.md) | - | ⚠️ 未テスト |
-| `REQ-027:AC-04` | [REQ-027](specs/REQ-027.md) | - | [TASK-057](specs/TASK-057.md), [TASK-058](specs/TASK-058.md), [TASK-059](specs/TASK-059.md) | - | ⚠️ 未テスト |
-| `REQ-027:AC-05` | [REQ-027](specs/REQ-027.md) | - | [TASK-057](specs/TASK-057.md), [TASK-058](specs/TASK-058.md), [TASK-059](specs/TASK-059.md) | - | ⚠️ 未テスト |
-| `REQ-027:AC-06` | [REQ-027](specs/REQ-027.md) | - | [TASK-057](specs/TASK-057.md), [TASK-058](specs/TASK-058.md), [TASK-059](specs/TASK-059.md) | - | ⚠️ 未テスト |
-| `REQ-027:AC-07` | [REQ-027](specs/REQ-027.md) | - | [TASK-057](specs/TASK-057.md), [TASK-058](specs/TASK-058.md), [TASK-059](specs/TASK-059.md) | - | ⚠️ 未テスト |
-| `REQ-027:AC-08` | [REQ-027](specs/REQ-027.md) | - | [TASK-057](specs/TASK-057.md), [TASK-058](specs/TASK-058.md), [TASK-059](specs/TASK-059.md) | - | ⚠️ 未テスト |
-| `REQ-027:AC-09` | [REQ-027](specs/REQ-027.md) | - | [TASK-057](specs/TASK-057.md), [TASK-058](specs/TASK-058.md), [TASK-059](specs/TASK-059.md) | - | ⚠️ 未テスト |
-| `REQ-027:AC-10` | [REQ-027](specs/REQ-027.md) | - | [TASK-057](specs/TASK-057.md), [TASK-058](specs/TASK-058.md), [TASK-059](specs/TASK-059.md) | - | ⚠️ 未テスト |
-| `REQ-027:AC-11` | [REQ-027](specs/REQ-027.md) | - | [TASK-057](specs/TASK-057.md), [TASK-058](specs/TASK-058.md), [TASK-059](specs/TASK-059.md) | - | ⚠️ 未テスト |
-| `REQ-027:AC-12` | [REQ-027](specs/REQ-027.md) | - | [TASK-057](specs/TASK-057.md), [TASK-058](specs/TASK-058.md), [TASK-059](specs/TASK-059.md) | - | ⚠️ 未テスト |
-| `REQ-027:AC-13` | [REQ-027](specs/REQ-027.md) | - | [TASK-057](specs/TASK-057.md), [TASK-058](specs/TASK-058.md), [TASK-059](specs/TASK-059.md) | - | ⚠️ 未テスト |
+| `REQ-027:AC-01` | [REQ-027](specs/REQ-027.md) | - | [TASK-057](archive/TASK-057.md), [TASK-058](specs/TASK-058.md), [TASK-059](specs/TASK-059.md) | - | ✅ `tests/bitz-sdd/test_scope.py`, `tests/unit/bitz-sdd/test_scope_rules.py` |
+| `REQ-027:AC-02` | [REQ-027](specs/REQ-027.md) | - | [TASK-057](archive/TASK-057.md), [TASK-058](specs/TASK-058.md), [TASK-059](specs/TASK-059.md) | - | ✅ `tests/bitz-sdd/test_scope.py`, `tests/unit/bitz-sdd/test_scope_rules.py` |
+| `REQ-027:AC-03` | [REQ-027](specs/REQ-027.md) | - | [TASK-057](archive/TASK-057.md), [TASK-058](specs/TASK-058.md), [TASK-059](specs/TASK-059.md) | - | ✅ `tests/unit/bitz-sdd/test_scope_rules.py` |
+| `REQ-027:AC-04` | [REQ-027](specs/REQ-027.md) | - | [TASK-057](archive/TASK-057.md), [TASK-058](specs/TASK-058.md), [TASK-059](specs/TASK-059.md) | - | ✅ `tests/unit/bitz-sdd/test_scope_rules.py` |
+| `REQ-027:AC-05` | [REQ-027](specs/REQ-027.md) | - | [TASK-057](archive/TASK-057.md), [TASK-058](specs/TASK-058.md), [TASK-059](specs/TASK-059.md) | - | ✅ `tests/unit/bitz-sdd/test_scope_rules.py` |
+| `REQ-027:AC-06` | [REQ-027](specs/REQ-027.md) | - | [TASK-057](archive/TASK-057.md), [TASK-058](specs/TASK-058.md), [TASK-059](specs/TASK-059.md) | - | ✅ `tests/unit/bitz-sdd/test_scope_rules.py` |
+| `REQ-027:AC-07` | [REQ-027](specs/REQ-027.md) | - | [TASK-057](archive/TASK-057.md), [TASK-058](specs/TASK-058.md), [TASK-059](specs/TASK-059.md) | - | ✅ `tests/bitz-sdd/test_scope.py` |
+| `REQ-027:AC-08` | [REQ-027](specs/REQ-027.md) | - | [TASK-057](archive/TASK-057.md), [TASK-058](specs/TASK-058.md), [TASK-059](specs/TASK-059.md) | - | ✅ `tests/bitz-sdd/test_scope.py` |
+| `REQ-027:AC-09` | [REQ-027](specs/REQ-027.md) | - | [TASK-057](archive/TASK-057.md), [TASK-058](specs/TASK-058.md), [TASK-059](specs/TASK-059.md) | - | ⚠️ 未テスト |
+| `REQ-027:AC-10` | [REQ-027](specs/REQ-027.md) | - | [TASK-057](archive/TASK-057.md), [TASK-058](specs/TASK-058.md), [TASK-059](specs/TASK-059.md) | - | ⚠️ 未テスト |
+| `REQ-027:AC-11` | [REQ-027](specs/REQ-027.md) | - | [TASK-057](archive/TASK-057.md), [TASK-058](specs/TASK-058.md), [TASK-059](specs/TASK-059.md) | - | ⚠️ 未テスト |
+| `REQ-027:AC-12` | [REQ-027](specs/REQ-027.md) | - | [TASK-057](archive/TASK-057.md), [TASK-058](specs/TASK-058.md), [TASK-059](specs/TASK-059.md) | - | ⚠️ 未テスト |
+| `REQ-027:AC-13` | [REQ-027](specs/REQ-027.md) | - | [TASK-057](archive/TASK-057.md), [TASK-058](specs/TASK-058.md), [TASK-059](specs/TASK-059.md) | - | ⚠️ 未テスト |
