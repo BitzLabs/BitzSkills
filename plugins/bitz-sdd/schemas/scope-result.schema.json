@@ -1,0 +1,392 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "scope-result.schema.json",
+  "$comment": "bitz-sdd scope --format json の結果（spec/14_scope.md §6）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "tool",
+    "toolVersion",
+    "operation",
+    "status",
+    "base",
+    "requested",
+    "compared",
+    "waiting",
+    "added",
+    "outside",
+    "inside",
+    "excluded",
+    "diagnostics"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0"
+    },
+    "tool": {
+      "const": "bitz-sdd"
+    },
+    "toolVersion": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    },
+    "operation": {
+      "const": "scope"
+    },
+    "status": {
+      "enum": [
+        "passed",
+        "failed",
+        "error"
+      ]
+    },
+    "base": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$",
+          "not": {
+            "pattern": "[\\n\\r]"
+          }
+        }
+      ]
+    },
+    "requested": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/taskId"
+      },
+      "uniqueItems": true
+    },
+    "compared": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "path"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/taskId"
+          },
+          "path": {
+            "$ref": "#/$defs/path"
+          }
+        }
+      },
+      "uniqueItems": true
+    },
+    "waiting": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "path",
+          "requires"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/taskId"
+          },
+          "path": {
+            "$ref": "#/$defs/path"
+          },
+          "requires": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/taskId"
+            },
+            "uniqueItems": true,
+            "minItems": 1
+          }
+        }
+      },
+      "uniqueItems": true
+    },
+    "added": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "new",
+          "changes"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/taskId"
+          },
+          "new": {
+            "type": "boolean"
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          }
+        },
+        "if": {
+          "properties": {
+            "new": {
+              "const": false
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "changes": {
+              "minItems": 1
+            }
+          }
+        }
+      },
+      "uniqueItems": true
+    },
+    "outside": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/path"
+      },
+      "uniqueItems": true
+    },
+    "inside": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "tasks"
+        ],
+        "properties": {
+          "path": {
+            "$ref": "#/$defs/path"
+          },
+          "tasks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/taskId"
+            },
+            "uniqueItems": true,
+            "minItems": 1
+          }
+        }
+      },
+      "uniqueItems": true
+    },
+    "excluded": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "journal",
+        "plans",
+        "records",
+        "taskDocuments",
+        "generated"
+      ],
+      "properties": {
+        "journal": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/path"
+          },
+          "uniqueItems": true
+        },
+        "plans": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/path"
+          },
+          "uniqueItems": true
+        },
+        "records": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "task",
+              "compared"
+            ],
+            "properties": {
+              "path": {
+                "$ref": "#/$defs/path"
+              },
+              "task": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/$defs/taskId"
+                  }
+                ]
+              },
+              "compared": {
+                "type": "boolean"
+              }
+            },
+            "if": {
+              "properties": {
+                "task": {
+                  "type": "null"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "compared": {
+                  "const": false
+                }
+              }
+            }
+          },
+          "uniqueItems": true
+        },
+        "taskDocuments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/path"
+          },
+          "uniqueItems": true
+        },
+        "generated": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/path"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "diagnostics": {
+      "type": "array",
+      "items": {
+        "$ref": "lint-result.schema.json#/$defs/diagnostic"
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "error"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "base": {
+            "type": "null"
+          },
+          "compared": {
+            "maxItems": 0
+          },
+          "waiting": {
+            "maxItems": 0
+          },
+          "added": {
+            "maxItems": 0
+          },
+          "outside": {
+            "maxItems": 0
+          },
+          "inside": {
+            "maxItems": 0
+          },
+          "excluded": {
+            "properties": {
+              "journal": {
+                "maxItems": 0
+              },
+              "plans": {
+                "maxItems": 0
+              },
+              "records": {
+                "maxItems": 0
+              },
+              "taskDocuments": {
+                "maxItems": 0
+              },
+              "generated": {
+                "maxItems": 0
+              }
+            }
+          },
+          "diagnostics": {
+            "minItems": 1
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "base": {
+            "type": "string"
+          },
+          "diagnostics": {
+            "maxItems": 0
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "failed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "outside": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "passed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "outside": {
+            "maxItems": 0
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "taskId": {
+      "type": "string",
+      "pattern": "^TASK-[0-9]{3,}$",
+      "not": {
+        "pattern": "[\\n\\r]"
+      }
+    },
+    "path": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)"
+    }
+  }
+}
