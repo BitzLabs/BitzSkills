@@ -35,3 +35,9 @@
 - 行ったこと: 2回目の独立レビュー（major 0、minor 1、info 2）を受け、利用者の選択に従って ADR-112 以降の部分改訂の記録を突合から除き、ADR-068 の要約を直した。利用者の承認を得て origin/main（9436e284e）を取り込み、競合した生成文書を作り直した
 - 検証と結果: bitz check --full は診断 0 件、bitz-sdd lint はエラー 0、doc build --check は passed、record verify は passed、tests/tools/test_*.py は 10 ファイルすべて OK、validate_conformance.py は pending 0。部分改訂の記録は通り、Decision の改変・既存の記録の改変・後継の ID のない追記の 6 種は検出した
 - 次に行うこと: 3回目の独立レビューと CI の確認の後、最終の証拠をそろえ、done と P2 の通過の判断を利用者に求める
+
+## 2026-12-24T21:09:04+09:00
+- 状態: 進行中
+- 行ったこと: 3回目の独立レビュー（major 0、minor 1、info 1）を受け、部分改訂の記録を既存の項目や表の途中に入れた場合と、後継の ADR がない場合を検出するように試験を直した
+- 検証と結果: 折り返しの途中と、表の見出しと区切りの間への挿入を検出し、通常の記録は 111 件すべてで通った。test_self_adr_baseline_spec.py は OK、record verify は passed。直す前の版（b6230fc70）の CI（実行 51580481928）は成功した
+- 次に行うこと: 4回目の独立レビューと CI の確認の後、最終の証拠をそろえ、done と P2 の通過の判断を利用者に求める
