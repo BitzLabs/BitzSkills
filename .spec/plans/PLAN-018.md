@@ -1,7 +1,7 @@
 ---
 id: PLAN-018
 title: "変えたファイルを TASK の変更範囲と比べるコマンド scope を作る（提案50 W1）"
-status: active
+status: done
 relations:
   related:
     - REQ-027
