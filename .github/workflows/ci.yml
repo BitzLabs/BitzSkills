@@ -5,6 +5,7 @@
 # 重い試験・監査を省略し、リポジトリ自身に対する自己適用 3 検査（`bitz check --full`・`bitz-sdd lint`・
 # `bitz-sdd doc build --check`）の軽量整合検査を実行する（ADR-107 / ADR-109）。
 # 通常経路（`core-unit`）でも、`ArchCheck と BranchCoverageCheck` より前に同じ自己適用 3 検査を実行する（ADR-109）。
+# PR では、どちらの経路でも、変えたファイルを TASK の変更範囲と比べて要約に示す（`task-scope`。REQ-027）。必須のチェックには影響しない。
 name: CI
 
 on:
@@ -482,6 +483,36 @@ jobs:
           fi
 
           exit "$failed"
+
+  task-scope:
+    name: TASKの変更範囲との比較
+    # 軽い経路でも通常の経路でも動かすので、`changes` を待たない。どのジョブの`needs`にも、必須のチェックの集約にも加えない（REQ-027）。
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          # 基準版（マージコミットの1番目の親）との差分を求める。
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7  # v10.2.0
+        with:
+          version: "0.11.28"
+          python-version: "3.12"
+      # パスなどは PR の作成者が決める文字列なので、`scope` の出力をログに直接出さず、ファイルに受けて scope_report.py に渡す。
+      # 範囲の外があっても失敗にせず、比べられなければ失敗にする。
+      - name: bitz-sdd scope
+        run: |
+          set -euo pipefail
+          if ! base_sha=$(git rev-parse --verify --end-of-options "HEAD^1^{commit}"); then
+            echo "::error::基準版 HEAD^1 をコミットへ解決できません"
+            exit 1
+          fi
+          # `scope` が呼ぶ Core の環境を用意する
+          uv run --project plugins/bitz-core bitz --version
+          code=0
+          BITZ_SDD_CORE="$PWD/plugins/bitz-core/.venv/bin/bitz" uv run --project plugins/bitz-sdd bitz-sdd scope --base "$base_sha" --format json > "$RUNNER_TEMP/scope.json" 2> "$RUNNER_TEMP/scope-stderr.txt" || code=$?
+          python3 tests/tools/scope_report.py --exit-code "$code" --stdout "$RUNNER_TEMP/scope.json" --stderr "$RUNNER_TEMP/scope-stderr.txt" --github-summary "$GITHUB_STEP_SUMMARY"
 
   plan:
     name: 適合試験の分割計画
