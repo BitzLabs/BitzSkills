@@ -1,0 +1,572 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "quality-review",
+  "advisory": true,
+  "decision": "ready_with_conditions",
+  "subjectCommit": "76c3cbce2c483194ee17598b15ddbfea25964bed",
+  "riskBand": "Q2",
+  "riskAssessment": {
+    "minimumBand": "Q2",
+    "rationale": "決定記録111件の正本の置き場、読者向けの生成文書、用語集の定義元、必須のチェックで動く試験を変える。決定の意味を取り違えると、後の仕様と実装の判断を誤らせる。旧文書を残し、製品コードと権限を変えず、Git で戻せるので、Q3 にはしない"
+  },
+  "qualityPlanPresent": true,
+  "independence": {
+    "independent": true,
+    "implementationRunId": "TASK-054-implementation（実際の実行 ID は記録がなく不明。直しは司令塔が行った）",
+    "reviewRunId": "a82ba99c0ce8e0092",
+    "freshContext": true,
+    "implementationPrivateHistoryInherited": false,
+    "leadingConclusionProvided": false,
+    "directChecks": [
+      "1回目は別の担当（実行 ID a7fafc9ec0655e96a）、2〜6回目は同じ担当の続きである。どちらも作業者の会話と自己評価を引き継いでいない。各回の依頼に、利用者から司令塔への短い発言の写しが付いていたが、評価の根拠にしていない。担当の実行 ID は rounds.md の記録による",
+      "1回目の所見、rounds.md の「直した」、JOURNAL の自己申告は、確かめる対象として読み、前提にしなかった。所見ごとに、写しで試験を実行するか、本文と照合して確かめ直した",
+      "担当の案が採られた直しがある。R1-01（major）は1回目の担当の案の文で、2回目の新しい担当が ADR-071 の Decision の全体と照合した。R2-02、R3-01、R4-01 は本担当の案であり、その分だけ独立性が弱い。R4-01 は、本担当が R3-01 で出した案の抜けを、自分で見つけたものである",
+      "読んだ手順は、.agents/skills/quality-review/SKILL.md（blob a8cde48262e48cabd8b2dff774acc3ac75dba05c）、references/independence-and-evidence.md（blob 532e0e49752cf633d885265493dfa656fd847b9f）、quality-plan の references/structure-and-tests.md（blob 17b0ab9011ded84d832b1f05051a1325f8cbf84f）、agents/reviewer.md（blob eaf79804e143a9f71617dce69b55884aaa72a550）、agents/review-process.md（blob a1b361da6fedfdf6dbe7b44b2214ca234bae6b9d）である",
+      "試験と別に書いた突合で、旧文書111件との差、生きているリンク447件の行き先とアンカー、解除したリンク55件の旧パスを確かめ、誤りは0件だった（2回目の対象）。その後に変わった ADR は、ADR-068 の要約の1行だけである",
+      "試験に欠陥を入れて確かめた。リンク先とアンカーの誤り、旧パスの欠落、旧文書の改変、章の誤り、部分改訂の記録の途中への挿入を検出した",
+      "対象のコミットで、tests/tools の11ファイル277件、PYTHONHASHSEED=4242 の4ファイル、適合 fixture の監査、check --full、lint、doc build --check を実行し、すべて成功した（5回目）。6回目に、変更のない複製で context、check、verify を実行し直した",
+      "PR #583 と実行 51599523803 の、ジョブ21件の一覧とログを GitHub から自分で取得し、pr-ci-log.md の記述と照合した。食い違いは0件だった",
+      "計画の時の context-TASK-054.json（82c7ac0e6）と、対象のコミットで採り直した context の違いは、REQ-024 のフロントマターの tests の登録だけだった。requirements の取得先には、対象のコミットの内容と一致する REQ-024.md を書いた",
+      "純粋核の変更は0件である。Python の変更は tests/tools の試験2ファイルだけであることを差分で確かめ、CI の BranchCoverageCheck も、変えた行に分岐がないと示した。依存の向きの違反は0件（ArchCheck）"
+    ]
+  },
+  "requiredEvidenceIds": [
+    "requirements",
+    "verify-record",
+    "tools-regression",
+    "conformance-audit",
+    "diff-review",
+    "quality-plan",
+    "pr-ci-log"
+  ],
+  "collectedEvidence": [
+    {
+      "evidenceId": "requirements",
+      "source": ".spec/requirements/REQ-024.md",
+      "sha256": "5ef72b05b0940cc41be20164b28077407c0c7be9a1ee8520450f1f4bef7ef652",
+      "subjectCommit": "76c3cbce2c483194ee17598b15ddbfea25964bed"
+    },
+    {
+      "evidenceId": "verify-record",
+      "source": ".spec/extensions/bitz-sdd/TASK-054/observations/verify-62d2ac501cbac57f1ecd216ae294f4b4d5742d05.json",
+      "sha256": "7b387745214e1016b50d0aeb8044ff23f6b06c3f42f3b1c99bb4fa2acb742591",
+      "subjectCommit": "76c3cbce2c483194ee17598b15ddbfea25964bed"
+    },
+    {
+      "evidenceId": "tools-regression",
+      "source": ".spec/extensions/bitz-quality/TASK-054/diff-review.md",
+      "sha256": "89a19c1aaf7f16857bd2ba1318df85bd6ec04e9752502e9800bb18d736f6dd5c",
+      "subjectCommit": "76c3cbce2c483194ee17598b15ddbfea25964bed"
+    },
+    {
+      "evidenceId": "conformance-audit",
+      "source": ".spec/extensions/bitz-quality/TASK-054/diff-review.md",
+      "sha256": "89a19c1aaf7f16857bd2ba1318df85bd6ec04e9752502e9800bb18d736f6dd5c",
+      "subjectCommit": "76c3cbce2c483194ee17598b15ddbfea25964bed"
+    },
+    {
+      "evidenceId": "diff-review",
+      "source": ".spec/extensions/bitz-quality/TASK-054/diff-review.md",
+      "sha256": "89a19c1aaf7f16857bd2ba1318df85bd6ec04e9752502e9800bb18d736f6dd5c",
+      "subjectCommit": "76c3cbce2c483194ee17598b15ddbfea25964bed"
+    },
+    {
+      "evidenceId": "quality-plan",
+      "source": ".spec/extensions/bitz-quality/TASK-054/plan.json",
+      "sha256": "84b06423a0b68dc6a665059d07595933afe86862f51143a915d0645e5eafd671",
+      "subjectCommit": "76c3cbce2c483194ee17598b15ddbfea25964bed"
+    },
+    {
+      "evidenceId": "pr-ci-log",
+      "source": ".spec/extensions/bitz-quality/TASK-054/pr-ci-log.md",
+      "sha256": "8d62444ca89d1759d6bd78735d9e4296df036184745c84b7a585c24e5a565bd1",
+      "subjectCommit": "76c3cbce2c483194ee17598b15ddbfea25964bed"
+    }
+  ],
+  "missingEvidenceIds": [],
+  "coreResults": [
+    {
+      "operation": "context",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "stdout",
+      "sha256": "9a0e61026a27301100617b21d15ae9ff7aec1ccebc2347da2ea1bb7e0883dfc3",
+      "subjectCommit": "76c3cbce2c483194ee17598b15ddbfea25964bed",
+      "role": "current_gate",
+      "roleReason": "検分者が、対象のコミットを取り出した、変更のない複製で再実行した結果",
+      "argv": [
+        "bitz",
+        "context",
+        "TASK-054",
+        "--purpose",
+        "interpret",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "context",
+        "status": "passed",
+        "purpose": "interpret",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "roots": [
+          "TASK-054"
+        ],
+        "contextDigest": "sha256:5b61e445d70eda99ce5d0a834311d4f03b75664ec18181dbcbb24484e3128a09",
+        "revision": {
+          "commit": "76c3cbce2c483194ee17598b15ddbfea25964bed",
+          "dirty": false
+        },
+        "resolution": {
+          "complete": true,
+          "documentCount": 3,
+          "unresolvedStrongRelations": 0
+        },
+        "projection": {
+          "detail": "standard",
+          "expanded": []
+        },
+        "documents": [
+          {
+            "id": "TASK-054",
+            "kind": "task",
+            "status": "open",
+            "role": "root",
+            "path": ".spec/tasks/TASK-054.md",
+            "projection": "full",
+            "reachedBy": [
+              "root"
+            ],
+            "statementRefs": [],
+            "frontmatter": {
+              "id": "TASK-054",
+              "title": "決定記録 ADR 111 件の正本移管・decisions 章収録・用語集 ADR-108 昇格・検証試験の実装",
+              "status": "open",
+              "relations": {
+                "addresses": [
+                  "REQ-024:AC-01",
+                  "REQ-024:AC-02",
+                  "REQ-024:AC-03",
+                  "REQ-024:AC-04",
+                  "REQ-024:AC-05"
+                ],
+                "requires": [
+                  "TECH-001"
+                ]
+              },
+              "changes": [
+                ".spec/decisions/",
+                ".spec/extensions/bitz-doc.yaml",
+                ".spec/extensions/bitz-quality/TASK-054/",
+                ".spec/extensions/bitz-sdd/TASK-054/",
+                ".spec/glossary/10-flow.yaml",
+                ".spec/requirements/REQ-024.md",
+                "tests/tools/test_self_adr_baseline_spec.py",
+                "tests/tools/test_self_tech_baseline_spec.py"
+              ]
+            },
+            "bodyText": "# TASK-054 決定記録 ADR 111 件の正本移管・decisions 章収録・用語集 ADR-108 昇格・検証試験の実装\n\n## Objective\n\n承認済み `REQ-024`（AC-01〜AC-05）および `PLAN-016`（案 1B・2A・3A-1・4-1・5A・6A）に従い、旧決定記録 111 件の `.spec/decisions/` 移管・`decisions` 章収録・用語集 `ADR-108` 昇格・検証試験を実装する。\n\n- `.spec/decisions/ADR-001.md`〜`ADR-111.md` を作成し、全 111 件の `## Decision` 配下に禁止語なしの `- [DECISION]` / `- [RATIONALE]` 要約タグ 2 行を追記（既存本文不変、`ADR-093` は 227 字以内・`ADR-048` は 34 字以上）。誤爆 5 ADR・6 行は `- ` → `* `、`ADR-107` H1 は `title` に揃える。初期は `accepted` 対象 100 件を `proposed`・11 件を `superseded` としてステージング配置（`TECH-020` §4 の `requires` 52 本制約のため承認前機械検証は隔離コピーで `accepted` 化プローブ実施）し、利用者承認後に 100 件を `accepted` へ遷移する。旧 `10_決定記録/` は無変更。\n- `superseded` 9 件の既存切れリンク 55 件はリンク解除して旧文書名をテキスト保持し、残る相対リンクを読者向け統一形式（`04_適合fixture仕様.md` 全 15 件は `TECH-010.md`）へ変換し 3 階層リンク切れ 0 件とする。既存 `.spec/` 側 95 リンクは無変更。\n- `.spec/extensions/bitz-doc.yaml` に `REQ-024` と `decisions` 章（`accepted` 100 件）を収録し、`.spec/glossary/10-flow.yaml` 5 語へ `definedBy: [\"ADR-108\"]` を昇格（198 / 206 語）する。\n- `tests/tools/test_self_adr_baseline_spec.py` を実装して `REQ-024`（`tools-arch`）へ登録し、`tests/tools/test_self_tech_baseline_spec.py` の用語集昇格数検証を整合更新する。`doc build` 生成物は `changes` に含めない。\n\n## 構造メモ（ADR-108 / 基準正本: `quality-plan` スキル `references/structure-and-tests.md`）\n\n- **責務**: `tests/tools/test_self_adr_baseline_spec.py` は 111 件の本文突合・要約タグ・3 階層リンク・`decisions` 章・用語集 `ADR-108` 5 語昇格と既知警告・隔離 `doc build` / `--check` 安全共存を検証する。製品コード（`plugins/*/src/`）は無変更。\n- **境界**: 新規 Python コードは試験のみで製品側の純粋核・外殻境界の変更はない。本文突合・リンク解決・章立てと `definedBy` 照合を純粋ヘルパーへ分離し、子プロセス起動と隔離コピー作成を外殻メソッド側へ置く。\n- **試験の層**: 実ファイル読込みと `bitz` / `bitz-sdd` 起動を伴うため `integration` / `e2e`（`tests/tools/`、`tools-arch`）に置き、`tests/unit/` には置かない。製品純粋核の変更 0 件のため `arch`・分岐カバレッジは対象 0 件を確認する。\n\n## Completion Criteria\n\n- 111 ベースライン `ADR`（`accepted` 100・`superseded` 11）が原文一致（許容変換除く）、旧 `10_決定記録/` 無変更、`bitz check --full`・`bitz-sdd lint` がエラー 0・`ADR-ACCEPT-TAGS` 0・`DOC-CONFIG-UNCLASSIFIED` 0・用語集構造エラー 0 で通過する\n- 3 階層リンク切れ 0 件・`ADR-108` 5 語昇格（198 / 206 語）・既知許容警告（`GLOSSARY-FORBID-TERM` 23 件・`ADR-SIZE` 12 件）を確認している\n- `tests/tools/test_self_adr_baseline_spec.py` を `REQ-024` へ登録し、`record verify TASK-054`・`tests/tools/test_*.py`・`validate_conformance.py` が通過している\n- `.spec/extensions/bitz-quality/TASK-054/` に品質計画と独立品質レビューが記録されている\n",
+            "untrustedText": true
+          },
+          {
+            "id": "REQ-024",
+            "kind": "requirement",
+            "status": "approved",
+            "role": "requirement",
+            "path": ".spec/requirements/REQ-024.md",
+            "projection": "full",
+            "reachedBy": [
+              "addresses:TASK-054"
+            ],
+            "statementRefs": [
+              "REQ-024:AC-01",
+              "REQ-024:AC-02",
+              "REQ-024:AC-03",
+              "REQ-024:AC-04",
+              "REQ-024:AC-05"
+            ],
+            "frontmatter": {
+              "id": "REQ-024",
+              "title": "リポジトリ自身の決定記録 ADR 111 件を .spec/decisions/ へ正本移管し用語集 ADR-108 の definedBy を昇格する",
+              "status": "approved",
+              "relations": {
+                "related": [
+                  "REQ-009",
+                  "REQ-010",
+                  "REQ-015",
+                  "REQ-018",
+                  "REQ-019",
+                  "TECH-001"
+                ]
+              },
+              "tests": [
+                {
+                  "path": "tests/tools/test_self_adr_baseline_spec.py",
+                  "covers": [
+                    "REQ-024:AC-01",
+                    "REQ-024:AC-02",
+                    "REQ-024:AC-03",
+                    "REQ-024:AC-04",
+                    "REQ-024:AC-05"
+                  ],
+                  "command": "tools-arch"
+                }
+              ]
+            },
+            "bodyText": "# REQ-024 リポジトリ自身の決定記録 ADR 111 件を .spec/decisions/ へ正本移管し用語集 ADR-108 の definedBy を昇格する\n\n## Intent\n\n[提案43](../../docs/04.提案資料/43_仕様文書からのドキュメント生成と用語集の設計.md) 第4段の 4 番目の計画（`MS-001` 構成 4 / `PLAN-016`）として、\nBitzSkills リポジトリ自身の手書き決定記録（`docs/02.設計書/10_決定記録/ADR-001_*.md`〜`ADR-111_*.md`、`README.md` 除く計 111 件：`accepted` 100 件・`superseded` 11 件）を、\nID と決定内容の意味を保ったまま `.spec/decisions/ADR-001.md`〜`ADR-111.md` へ正本移管する。\nあわせて、`.spec/extensions/bitz-doc.yaml` に `decisions` 章を追加して `accepted` 100 件を収録し、`.spec/glossary/10-flow.yaml` の 5 語（`TERM-FLOW-005`〜`009`）の `definedBy` へ `ADR-108` を昇格する。\n\n本 REQ の設計判断（2026-12-23 利用者決定）および範囲は次のとおりとする。\n\n- **全 111 件への `[DECISION]` / `[RATIONALE]` 要約タグ追記（案 1B）**: `bitz-sdd lint`（`02_note.md` §10.2）の `ADR-ACCEPT-TAGS` を満たしつつ全 ADR の書式を揃えるため、`accepted` 100 件および `superseded` 11 件の計 111 件すべての `## Decision` 配下に、既存の決定本文を書き換えずに 1 行ずつの要約タグ `- [DECISION] ...` と `- [RATIONALE] ...` を追記する。\n- **最小限の形式調整と `superseded` 切れリンク解消（案 2A）**:\n  - EARS-AI 規範文候補の誤検出が生じる 5 ADR・6 行（`ADR-029`・`ADR-030`・`ADR-060`・`ADR-071` 各 1 行、`ADR-109` 2 行の `- [ADR-XXX](...)`）は、本文語句を変えず箇条書き記号のみ `- ` から `* ` へ変更する。\n  - `ADR-107` の H1 不一致 1 件は、H1 を `frontmatter.title` に揃える（`# ADR-107 .spec配下のみを変更するPRでCIを軽量整合検査へ切り替える`）。\n  - `superseded` 9 件（`ADR-002`・`003`・`004`・`006`・`007`・`008`・`017`・`030`・`032`）に残存する `ADR-039` 以前の削除済み設計書への既存切れリンク 55 件は、リンク構文を外して旧文書名・旧パスをテキスト（インラインコード等）で保持し、全 111 件でリンク切れ 0 件とする。\n- **読者向け統一リンクと既存 `.spec/` 側 95 リンクの構成 5 送り（案 3A-1）**: 移管する ADR 111 件内の相対リンクは、`.spec/decisions/`・`docs/specs/`・`docs/archive/`（いずれも深さ 2）の 3 階層すべてから実在パスへ解決する読者向け統一形式へ書き換える。`04_適合fixture仕様.md` への 15 リンクは §6〜§7 単独アンカーが存在しないため全 15 件を `../../docs/specs/TECH-010.md` へ変換し、`ADR-053`（`§3・§6.11`）も原文の 1 リンク構造を保ったまま `TECH-010.md` 冒頭の `TECH-011.md` 分割案内から到達させる。既存 `.spec/` 配下（`.spec/technical/` 88 リンク・`.spec/requirements/` 6 リンク・`.spec/plans/` 1 リンク、計 95 リンク［平文言及 7 行を含め 96 行］）の旧 `docs/02.設計書/10_決定記録/` 参照は本 REQ では触らず、旧 `docs/02.設計書/` を物理削除する `MS-001` 構成 5 で一括切替する。\n- **1 章 `decisions` 収録とタグ集計の後続切り出し（案 4-1）**: `.spec/extensions/bitz-doc.yaml` の `sdd-extension` 章に `REQ-024` を収録し、1 章 `decisions`（「設計判断記録（ADR）」）を追加して `accepted` 100 件を ID 昇順で収録する（`superseded` 11 件は自動アーカイブ `docs/archive/` 対象）。`x-tags` によるタグ管理と `bitz-sdd doc build` でのタグ別集計は独立した検討テーマとして後続へ切り出す。\n- **用語集 `ADR-108` 5 語昇格と既知警告・ADR 分割の扱い（案 5A）**: `.spec/glossary/10-flow.yaml` の 5 語（`TERM-FLOW-005`〜`009`）へ `definedBy: [\"ADR-108\"]` を昇格する（昇格済み 193 → 198 / 206 語、未昇格 8 語）。あわせて `tests/tools/test_self_tech_baseline_spec.py` の旧 193 語・未昇格 13 語アサーションを構成 4 後と整合するよう更新する。移管後の `GLOSSARY-FORBID-TERM` 23 件（`accepted` 15 ADR・14 語）および `ADR-SIZE` 12 件（`accepted` 11 件・`superseded` 1 件）は裁定済み歴史記録由来の既知許容警告（`warning`、終了コード 0）として棚卸し・記録し、大きな `accepted` ADR 11 件の後継 ADR 群（`supersedes`）による分割は案 4-1（`x-tags`＋タグ別集計）と込みで後続 PLAN（`MS-002` 側）へ切り出す。\n- **2 段階構成と `proposed` → `accepted` 承認（案 6A）**: P1 で計画を確定し、P2 ではまず `accepted` 対象 100 件を `status: \"proposed\"`（11 件は `status: \"superseded\"`）として作業ツリーへステージング配置する。なお `TECH-020` §4 により `relations.requires` の参照先 ADR（111 件中に 52 本）は `accepted` 必須のため、`proposed` 状態の作業ツリー単体では `bitz check --full`（`CTX-RELATION-TYPE-001` 52 件）・`bitz-sdd lint`・`doc build` および既存自己適用試験は通過しない。そのため承認前の機械検証（`check`・`lint`・`doc build`・3 階層リンク・既知警告棚卸し・試験通過確認）は隔離コピー（`.venv/probe-...`）上で 100 件を `accepted` に切り替えたプローブで実施し、利用者の明示承認を得てから作業ツリーの 100 件を `status: \"accepted\"` へ変更して確定コミット・独立 `doc build`・`record verify`・PR CI へ進む。\n- **範囲外**: `fixtures/core/validate_conformance.py` 等の適合監査参照切替・契約 JSON Schema の `schemas/core/` 移設・既存 `.spec/` 側 95 リンクの一括切替・旧 `docs/02.設計書/` と旧 `docs/03.詳細設計/` および旧 `docs/用語集.md` の物理削除・Gate A 再認定（`MS-001` 構成 5）、`bitz-sdd` への `x-tags` タグ別集計と `superseded` の `ADR-SIZE` 除外機能追加、大きな ADR 11 件の後継分割と文言整理（`MS-002`）、ならびに `bitz-core`・`bitz-sdd` の機能変更は本 REQ の範囲に含めない。構成 5 までは旧 `docs/02.設計書/10_決定記録/` を変更も削除もしない。\n\n本 REQ で使う語は次のとおりとする。\n\n- **移管対象 111 原文書**: 本 REQ 起票時点（`f4204e9d7`）の `docs/02.設計書/10_決定記録/ADR-001_*.md`〜`ADR-111_*.md`（`README.md` 除く 111 件、欠番なし）。うち `accepted` 100 件、`superseded` 11 件（`ADR-002`・`003`・`004`・`006`・`007`・`008`・`015`・`017`・`030`・`032`・`038`）。\n- **111 ベースライン `ADR`（`ADR-001`〜`ADR-111`）**: 移管対象 111 原文書を `.spec/decisions/ADR-001.md`〜`ADR-111.md`（フラット配置・深さ 2・ID とフロントマター関係維持）へ移管した 111 文書。\n- **用語集 `ADR-108` 昇格対象 5 語**: `.spec/glossary/10-flow.yaml` の `TERM-FLOW-005`（純粋核）、`TERM-FLOW-006`（外殻）、`TERM-FLOW-007`（試験の層）、`TERM-FLOW-008`（分岐カバレッジ）、`TERM-FLOW-009`（構造メモ）。昇格後の未昇格 8 語は `.spec/glossary/09-conformance.yaml` の `TERM-CONF-003`・`006`・`012`・`013`・`014`・`015`・`017`・`018` のみとなる。\n- **共存対象の手書き資産**: `REQ-015`・`REQ-018`・`REQ-019` と同じ 6 項目（`docs/01.検討資料/`、`docs/02.設計書/`、`docs/03.詳細設計/`、`docs/04.提案資料/`、`docs/表記規則.md`、`docs/用語集.md`）。\n\n## Acceptance Criteria\n\n- [REQ-024:AC-01] [ACTOR:Repository] [ALWAYS] [MUST] [CONSTRAINT] `.spec/decisions/` 直下に 111 ベースライン `ADR`（`ADR-001.md`〜`ADR-111.md`、`accepted` 100 件・`superseded` 11 件、ID・`relations`・既存本文の意味を維持）を配置し、全 111 件の `## Decision` 配下に `- [DECISION]` と `- [RATIONALE]` の 2 行要約タグを追記（既存決定本文を改変しない）し、EARS-AI 誤爆 5 ADR・6 行の箇条書き記号を `- ` から `* ` へ変更し、`ADR-107` の H1 を `frontmatter.title` に揃えたうえで、`bitz check --full --format json` が `error` 診断 0 件かつ EARS-AI 構文誤爆 0 件、`bitz-sdd lint --format json` が `ADR-ACCEPT-TAGS` 診断 0 件で通過し、旧 `docs/02.設計書/10_決定記録/`（112 ファイル）の内容を変更も削除もしない。\n- [REQ-024:AC-02] [ACTOR:Repository] [ALWAYS] [MUST] [CONSTRAINT] 111 ベースライン `ADR` 本文中の相対 Markdown リンクについて、`superseded` 9 件内の既存切れリンク 55 件はリンク構文を外して旧文書名・旧パスをテキスト保持し、残る全相対リンクを同状態 ADR 間は `ADR-XXX.md`（アンカー保持）、異状態 ADR 間は `../../docs/archive/ADR-XXX.md` または `../../docs/specs/ADR-XXX.md`、移管済み `TECH` は `../../docs/specs/TECH-XXX.md`（`04_適合fixture仕様.md` の全 15 件は `../../docs/specs/TECH-010.md`、アンカー保持）、旧 `用語集.md` は `../../docs/glossary.md`、旧 `README.md` 8 件は `../../docs/README.md`・`../../docs/book/core-operations.md`・`../../docs/book/decisions.md`、その他リポジトリ内資料は深さ 2 の `../../...` 相対パスへすべて書き換え、隔離 `doc build` 出力（および独立 `doc build` コミット後のリポジトリ本体）の `.spec/decisions/`・`docs/specs/`・`docs/archive/` の 3 階層すべてで相対リンク切れ 0 件（かつ旧移管済み文書・旧 `README.md`・旧 `用語集.md` への残存リンク 0 件）とし、既存 `.spec/` 側（`.spec/technical/` 88 件・`.spec/requirements/` 6 件・`.spec/plans/` 1 件）の旧 `10_決定記録/` 参照 95 リンクは変更しない。\n- [REQ-024:AC-03] [ACTOR:Repository] [ALWAYS] [MUST] [CONSTRAINT] `.spec/extensions/bitz-doc.yaml` の `sdd-extension` 章に `REQ-024` を収録し、`decisions` 章（「設計判断記録（ADR）」）を追加して `accepted` ADR 100 件を ID 昇順で漏れ・重複なく収録（`superseded` 11 件は章に含めない）したうえで、`bitz-sdd lint --format json` が `EXT-CORE-*`・`DOC-CONFIG-*`（`error` および `DOC-CONFIG-UNCLASSIFIED`）0 件で通過する。\n- [REQ-024:AC-04] [ACTOR:Repository] [ALWAYS] [MUST] [CONSTRAINT] `.spec/glossary/10-flow.yaml` の 5 語（`TERM-FLOW-005`〜`009`）へ `definedBy: [\"ADR-108\"]` を設定（全 10 ファイル・206 語のうち昇格済み 198 語・未昇格 8 語、`notes` に `定義元: ADR-108` と `構造と試験の層の基準（未移管）` を保持）したうえで、`bitz-sdd lint --format json` が終了コード 0（`GLOSSARY-SCHEMA`、`GLOSSARY-ID-DUPLICATE`、`GLOSSARY-DEFINED-BY-MISSING`、`GLOSSARY-DEFINED-BY-SUPERSEDED`、`GLOSSARY-RELATED-MISSING`、`GLOSSARY-FILE-UNKNOWN` 診断 0 件）で通過し、111 ベースライン `ADR` に対する既知許容警告が `GLOSSARY-FORBID-TERM` 23 件（`accepted` 15 ADR・14 語）および `ADR-SIZE` 12 件（`accepted` 11 件・`superseded` 1 件）と一致する。\n- [REQ-024:AC-05] [ACTOR:Repository] [WHEN] `.git/`・ルートおよび各プラグイン配下の `.venv/`・`.worktrees/` を除外してリポジトリ作業ツリーを複製した隔離環境で `bitz-sdd doc build --format json` と続いて `bitz-sdd doc build --check --format json` を実行した場合 [MUST] [THEN] いずれも終了コード 0 で通過し、`docs/book/decisions.md`・`accepted` 個別ページ 100 件（`docs/specs/ADR-*.md`）・`superseded` アーカイブページ 11 件（`docs/archive/ADR-*.md`）・`ADR-108` 定義元双方向リンク付き `docs/glossary.md` を生成して `docs/.bitz-doc-manifest.json` に登録し、共存対象の手書き資産 6 項目を管理マニフェストに含めず内容を変更も削除もしない。\n\n## Verification\n\n- `AC-01`〜`AC-05` は、新規試験 `tests/tools/test_self_adr_baseline_spec.py`（`.spec/bitz.yaml` の `tools-arch` コマンドで実行予定）で検証し、`tests/tools/test_self_tech_baseline_spec.py` の用語集昇格数チェック（193 語・未昇格 13 語 → 198 語・未昇格 8 語）を構成 4 後と整合するよう更新する。\n  - `AC-01`: `.spec/decisions/ADR-001.md`〜`ADR-111.md` の存在・状態内訳（`accepted` 100・`superseded` 11）・全 111 件の `[DECISION]` / `[RATIONALE]` タグ存在・旧 111 原文書との本文突合（追記タグ・誤爆 6 行の箇条書き記号・`ADR-107` H1・相対リンク変換・`superseded` 55 件リンク解除を除き原文一致）・`bitz check --full` エラー 0 件・`bitz-sdd lint` `ADR-ACCEPT-TAGS` 0 件・旧 `docs/02.設計書/10_決定記録/` 無変更を検証する。\n  - `AC-02`: 111 文書内の全相対 Markdown リンク（`04_適合fixture仕様.md` 全 15 件の `../../docs/specs/TECH-010.md` 変換を含む）が、隔離 `doc build` 出力（`AC-05`）の `.spec/decisions/`・`docs/specs/`・`docs/archive/` の 3 階層すべてで実在パスへ解決すること、新規生成先を指す 9 リンク（異状態 ADR 間 8 件＋`docs/book/decisions.md` 1 件）以外の全リンクが独立 `doc build` コミット前でもリポジトリ本体で実在解決し独立 `doc build` コミット後は全リンクがリポジトリ本体でも実在解決すること、旧移管済み文書・旧 `README.md`・旧 `用語集.md` への残存リンク 0 件、および既存 `.spec/` 側 95 リンク（`.spec/technical/` 88・`.spec/requirements/` 6・`.spec/plans/` 1）の無変更を検証する。\n  - `AC-03`: `.spec/extensions/bitz-doc.yaml` の `sdd-extension` 章（`REQ-024`）と `decisions` 章（`accepted` 100 件の ID 昇順一致・`superseded` 11 件除外・重複 0 件）、および `bitz-sdd lint` の `EXT-CORE-*`・`DOC-CONFIG-*`（`error`・`DOC-CONFIG-UNCLASSIFIED`）0 件を検証する。\n  - `AC-04`: `.spec/glossary/*.yaml` 206 語のうち 198 語の `definedBy` 昇格（`TERM-FLOW-005`〜`009` への `ADR-108` 付与含む）と未昇格 8 語維持・`notes` 保持・用語集系 6 診断 0 件・111 ADR の `GLOSSARY-FORBID-TERM` 23 件および `ADR-SIZE` 12 件の一致を検証する。追記する 2 行要約タグは用語集禁止語を含めず簡潔に保ち（特にリンク短縮後 4,773 字となる `ADR-093` は 2 行合計 227 字以内、4,967 字となる `ADR-048` は 34 字以上として既知 12 件の境界を維持する）、新規警告を増やさない。\n  - `AC-05`: 隔離コピー上で `bitz-sdd doc build` → `--check` を実行し、`docs/book/decisions.md`・`docs/specs/ADR-*.md` 100 件・`docs/archive/ADR-*.md` 11 件・`docs/glossary.md` の `ADR-108` 双方向リンク生成・管理マニフェスト登録・共存対象手書き資産 6 項目の SHA-256 不変および管理外保持を検証する。\n- なお、`accepted` 対象 100 件の `status: \"proposed\"` から `\"accepted\"` への遷移は、`PLAN-016` P2 内で作業ツリーへ `proposed` ステージングした 111 文書について、原文突合・要約タグ確認・および隔離コピー（`.venv/probe-...`）上で 100 件を `accepted` に切り替えたプローブによる機械検証（`bitz check --full`・`bitz-sdd lint`・`doc build`・3 階層リンク・既知警告棚卸し・試験通過）を完了し、利用者の明示承認を得てから行う（`proposed` 作業ツリー単体では `TECH-020` §4 の `requires` 52 本が `CTX-RELATION-TYPE-001` となるため、`accepted` 遷移後に確定コミット・独立コミットでの `bitz-sdd doc build`・`record verify`・独立品質レビュー・PR の CI 実行を行う）。\n- 試験ファイルは現時点では未実装のため、`tests` フィールドへの登録は `PLAN-016` の P2（`TASK-054`）で実装・確認後に行う。\n",
+            "untrustedText": true
+          },
+          {
+            "id": "TECH-001",
+            "kind": "technical",
+            "status": "approved",
+            "role": "constraint",
+            "path": ".spec/technical/TECH-001.md",
+            "projection": "full",
+            "reachedBy": [
+              "requires:TASK-054"
+            ],
+            "statementRefs": [],
+            "frontmatter": {
+              "id": "TECH-001",
+              "title": "用語集の多義語書き分け・訳語決定・改訂履歴・識別子改名表",
+              "status": "approved",
+              "relations": {
+                "related": [
+                  "REQ-009",
+                  "REQ-015",
+                  "REQ-018"
+                ]
+              }
+            },
+            "bodyText": "# TECH-001 用語集の多義語書き分け・訳語決定・改訂履歴・識別子改名表\n\n## Context\n\n本書は、旧 [docs/用語集.md](../../docs/用語集.md) のうち、構造化用語定義（`.spec/glossary/01-product.yaml`〜`10-flow.yaml`、閲覧用 `docs/glossary.md`）および [表記規則](../../docs/表記規則.md) §11（用語集の使い方）へ収まらない補助対照表・多義語の書き分け・訳語の決定経緯・改訂履歴・識別子の改名表（ADR-047）を `.spec/` 正本として保持する規範文なしの技術資料である（`MS-001` 構成 2 / `PLAN-013` / `REQ-018`）。\n\nなお、旧 `docs/用語集.md` §14（仕様側の課題）に記録していた「定義文がない語（19 語）」および「記述の食い違い・曖昧さ」は、2026-10-13 までにすべて解消済み（未解消 0 件）であるため、独立した `NOTE` には移管せず §4 の改訂履歴に解消経緯を保持している。\nまた、本書の §2（多義語の書き分け）および §3（訳語の決定）は、多義語の見出し語や不採用とした旧訳語候補を歴史記録としてそのまま記載しているため、`bitz-sdd lint` で本書自身に対する `GLOSSARY-FORBID-TERM`（`warning`、終了コード 0）が検出される。これは歴史記録を保持するうえで既知の許容警告とする（`PLAN-013` 決めたこと #3）。\n\n## 1. 補助対照表（関係型・役割・結果の状態・工程名）\n\n### 1.1 関係型の意味（旧 §6.1）\n\n| 関係型 | 説明に使う日本語 | 意味 | 強さ |\n|---|---|---|---|\n| `requires` | 前提 | 参照元を解釈・実行するための前提 | 強い |\n| `refines` | 具体化 | 参照元が参照先を具体化・制約する。参照先は文書または規範文 | 強い |\n| `addresses` | 実装対象 | TASKが対象の規範文、または規範文のないTECHを実装する | 強い |\n| `supersedes` | 置換 | 参照元が同じ種別の旧文書を置き換える | 強い |\n| `related` | 関連 | 閲覧のための関連。閉包を増やさない | 弱い |\n\n### 1.2 役割の値と説明語（旧 §6.2）\n\n| 役割 | 説明に使う日本語 | 該当する文書 |\n|---|---|---|\n| `root` | 起点 | 起点を所有する文書。置換済みの起点を除く |\n| `advisory` | 参考 | 置換済みの起点と、目的が`interpret`のときに下方向の出発点または具体化文書（その規範文を含む）を`refines`する`draft`の文書 |\n| `replacement` | 後継 | 置換済みの起点の後継 |\n| `work` | 作業 | 起点以外のTASK |\n| `refinement` | 具体化 | 具体化の関係で到達した文書（具体化文書と、上方向に`refines`のエッジで着いた文書） |\n| `requirement` | 要求 | `requires`または`addresses`のエッジで着いたREQ |\n| `constraint` | 制約 | `requires`または`addresses`のエッジで着いたTECHと、`accepted`のADR |\n\n### 1.3 結果の状態の値と説明語（旧 §9）\n\n| 状態 | 説明に使う日本語 | 意味 | 終了コード |\n|---|---|---|---:|\n| `passed` | 成功 | 問題がない | 0 |\n| `passed_with_warnings` | 警告付きの成功 | 警告だけがある | 0 |\n| `failed` | 失敗 | 入力の成果物またはテストの結果が不適合 | 1 |\n| `blocked` | 停止 | 前提が足りない、または安全に続けられない | 2 |\n| `error` | エラー | ツール、I/O、プロセスの障害 | 3 |\n\n### 1.4 簡易フローと完全フローの工程名（旧 §11、訳語決定は §3 の 14）\n\n| 工程 | 日本語名 | 内容 |\n|---|---|---|\n| Intent | 起点の特定 | `approved`のREQまたはTECH、その規範文、または`open`のTASKを起点として特定する |\n| Interpret Context | 解釈用のコンテキスト取得 | 目的`interpret`で解決する。`draft`を参考として読める（完全フロー） |\n| Requirement Review | 要求レビュー | 目的、意味、受入条件、互換性を確かめる（完全フロー） |\n| Approval | 承認 | REQまたはTECHを`approved`にし、`check`を通す（完全フロー） |\n| Implement Context | 実装用のコンテキスト取得 | 承認の後に目的`implement`で解決する（完全フロー） |\n| Design Review | 設計レビュー | 依存、変更の境界、異常系、検証方法を確かめる（完全フロー） |\n| Context | コンテキスト取得 | 目的`implement`の完全なコンテキスト一式を取得し、通過状態であることを確かめる（簡易フロー） |\n| Pre-check | 実装前検査 | 起点を指定した`check`が通過状態であることを確かめる |\n| Implement | 実装 | コンテキストのハッシュ値を再照合してから、境界内のコードとテストを変更する |\n| Post-check | 実装後検査 | `check`を再実行する。TASKが起点なら`changes`を検査する |\n| Verify | 検証 | 目的`verify`で解決し、`verify`が通過状態であることを確かめる |\n| Human Review | 人手レビュー | 人が対応する規範文、テストの結果、最終差分、証明していない事項を確かめる |\n| Done | 完了 | TASKが起点なら`done`にして最終の`check`を通し、Gitへ記録する |\n| Escalate | エスカレーション | 人の判断を待って止まる点。完了への遷移ではない |\n\n## 2. 多義語の書き分け（旧 §12）\n\n同じ英単語や表記が複数の意味で使われている語である。本文では右の列の語で書き分ける。\n役割、状態などの値は、「役割`requirement`」のように識別子で書くか、説明語に識別子を添えて「要求（`requirement`）」と書く。\n\n| 語 | 意味 | 書き方 |\n|---|---|---|\n| root | コンテキストの出発点 | 起点 |\n| | 役割の値 | 役割`root` |\n| | 複合ワークスペースのルートにあるワークスペース | ルートワークスペース |\n| | ディレクトリの最上位 | ワークスペースのルート、リポジトリのルート |\n| | ワークスペースIDの既定値 | ワークスペースID`root` |\n| target | 関係が指す文書・規範文 | 参照先 |\n| | `verify`の検証の単位 | 検証対象 |\n| | 義務の対象となる規範文 | 対象規範文 |\n| | シンボリックリンクの指す先 | リンク先 |\n| source | 関係を宣言した文書 | 参照元 |\n| | 診断が生じた場所 | 発生元 |\n| | 規範文の行 | 行番号 |\n| | 名前を変える前のパス | 移動元 |\n| 起点 | コンテキストの出発点 | 起点 |\n| | 設定ファイルを探し始める位置 | 探索の開始位置 |\n| | 変更範囲の検査と影響候補を求める元（変更集合、変更したREQとTECH） | 出発点 |\n| 事前検査 | 全体操作の開始前の検査 | 全体事前検査 |\n| | `verify`がプロセスを起動する前の検査 | 起動前検査 |\n| | 開発フローの工程 | 実装前検査 |\n| full | 1つのワークスペースのすべての仕様文書の検査 | 全体検査（`--full`） |\n| | 提示の量 | 詳細度`full` |\n| | 文書の提示の形 | 提示形式`full` |\n| 全体 | 複合ワークスペースのすべてのワークスペース | 全体操作、全体結果、全体事前検査 |\n| | 1つのワークスペースのすべての仕様文書 | 全体検査 |\n| check | 操作 | `check`操作 |\n| | `doctor`の個々の検査 | 検査項目 |\n| verify | 操作 | `verify`操作 |\n| | 目的の値 | 目的`verify` |\n| | 設定キー | `verify.commands`など |\n| | フロントマターのフィールド（文書の既定のコマンド名） | フィールド`verify` |\n| | 開発フローの工程 | 検証（工程） |\n| context | 操作 | `context`操作 |\n| | 概念 | コンテキスト |\n| | 設定キー | `context.maxDocuments`など |\n| multiWorkspace | 設定キー | 設定キー`multiWorkspace` |\n| | 全体結果のフィールド | フィールド`multiWorkspace` |\n| | 対応機能 | 対応機能`multiWorkspace.v1` |\n| localId | ワークスペースの中での文書IDまたは規範文ID（修飾IDの後半）。2026-10-12以降、仕様ではこの意味で使わない（関係・トレースモデル §5は複合ワークスペース仕様 §4の文法名で書く） | ローカルID |\n| | 意味中間表現とハッシュ値の材料のフィールド（規範文IDの後半`<local-id>`） | フィールド`localId` |\n| status | 操作の結果 | 結果の状態 |\n| | 文書の状態 | 文書の状態 |\n| | `doctor`の検査項目の結果 | 検査項目の状態 |\n| | 工程とGateの進み具合 | Stepの状態`Complete`、Gate Aの状態`Allowed`のように対象を書く |\n| 提示 | 文書ごとの提示の形 | 提示形式 |\n| | 出力の形式 | Markdownでの提示 |\n| binding | `verify`のテストの実行単位 | テスト割当て |\n| | Markdownの節`Verification Bindings` | 節名は識別子のまま。中身は`frontmatter.tests[]` |\n| catalog | 複合ワークスペースに参加するワークスペースの一覧（ルートを含む） | カタログ |\n| | 単一ワークスペースで起点や文書のIDを探す一覧（「catalogに存在しない」） | 2026-10-05に仕様を直し、この意味では使わない。「ワークスペースの仕様文書に存在しない」と書く |\n| 所有境界 | 各ワークスペースが所有できるパスの範囲 | 所有境界 |\n| | 仕様書どうしの分担の境界 | 文書の分担 |\n| 所有範囲 | 仕様書が扱う範囲（各仕様の§1の見出し） | 本書の範囲 |\n| | メンバーが所有するパスの範囲 | 所有領域 |\n| 索引 | 仕様文書から作る軽量な索引 | 軽量な索引 |\n| | 規範でない一覧（仕様の診断の表） | 検索用の索引 |\n| error | 結果の状態 | 状態`error` |\n| | 診断の重大度 | 重大度`error` |\n| | それ以外の失敗 | エラー |\n| review | 開発フローの工程 | 人手レビュー、要求レビュー、設計レビュー |\n| | fixtureのレビュー記録 | レビュー記録 |\n| advisory | 役割の値 | 役割`advisory` |\n| | 適用可能性の値 | 適用可能性`advisory` |\n| | 合否を決めない、参考としての扱い | 参考 |\n| | 診断コードの一部 | `SPEC-RELATION-ADVISORY-MISSING-001`（`related`の参照切れ。役割とは関係がない） |\n| 要求 | 文書種別REQ | REQ（§3の2） |\n| | 役割`requirement` | 役割`requirement` |\n| replacement | 役割の値 | 役割`replacement` |\n| | 適用可能性の値 | 適用可能性`replacement` |\n| constraint | 役割の値 | 役割`constraint` |\n| | 処理種別 | 処理種別`CONSTRAINT` |\n| | 制約台帳 | 制約台帳（対象規範文だけを収める。`requires`で到達しただけの文書の規範文は収めない。関係・トレースモデル §6.4の規則4） |\n\n## 3. 訳語の決定（旧 §13）\n\n訳語を選んだ経緯である。特記のないものは 2026-09-27 に決定した。\n\n| # | 語 | 候補 | 決定と理由 |\n|---:|---|---|---|\n| 1 | Core | Core／コア | Core。製品名であり、配布物名`bitz-core`と対応する |\n| 2 | REQ、TECH、ADR、TASK | 本文でも略語で書く／要求、技術仕様、決定記録、タスクと書く | 略語で書く。IDの接頭辞と一致し、読み手が毎回対応させずに済む。種別を定義する文書の初出にだけ「REQ（要求）」のように日本語名を併記する |\n| 3 | request workspace | 起点ワークスペース／要求元ワークスペース | 起点ワークスペース。「要求」はREQと紛れる |\n| 4 | active workspace | 作業ワークスペース／選択ワークスペース | 作業ワークスペース |\n| 5 | Scanner、Lexer、Parser | 走査器、字句解析器、構文解析器／英語のまま | 走査器、字句解析器、構文解析器。字句解析器と構文解析器は定着した訳語である |\n| 6 | 適用可能性の値`applicable`、`advisory`、`replacement` | 適用可能、参考、後継 | 左の案。役割の説明語とそろえる |\n| 7 | binding | テスト割当て／バインディング | テスト割当て。中身がテストの実行単位であることが伝わる |\n| 8 | stale | 鮮度切れ／陳腐化／古くなった | 状態は「古くなった（コンテキスト一式）」、確かめる行為は「取得後の仕様変更の検出」と書く。比喩の「鮮度切れ」は意味が伝わらないため採らない |\n| 9 | fixture | フィクスチャ／fixture（英語のまま） | 英語のまま書く。「適合fixture」「性能fixture」「fixture ID」のように書く。本プロジェクトで定着した表記で、`fixtureId`や`fixtures/`とも対応する |\n| 10 | golden | ゴールデン／正解値／golden（英語のまま） | 英語のまま書く。「golden値」「goldenのハッシュ値」のように書く。使う場所がほぼfixtureの領域で、適合fixtureと表記がそろう |\n| 11 | Gate、Step | 工程の固有名として英語で残す／ゲート、ステップ | 英語で残す。検証プログラムが見出し「## 4. Step 1」を照合し、CIのジョブ名とスクリプト名にも現れる |\n| 12 | Small Flow、Full Flow | 簡易フロー、完全フロー／英語の固有名 | 簡易フロー、完全フロー |\n| 13 | Capability | 対応機能／ケイパビリティ | 対応機能 |\n| 14 | 工程名（§1.4の表） | 表の日本語名／英語の工程名のまま | 表の日本語名 |\n| 15 | 結果の状態の説明語（§1.3の表） | 成功、警告付きの成功、失敗、停止、エラー | 左の案。`blocked`の「停止」は継続単位の「停止」と紛れるおそれがあるので、紛れる文脈では識別子で書く |\n| 16 | Context Bundle、Context Digest | コンテキストバンドル、コンテキストダイジェスト／コンテキスト一式、コンテキストのハッシュ値 | コンテキスト一式、コンテキストのハッシュ値。カタカナにしただけの名前では中身が伝わらないため、中身を表す語を選ぶ |\n| 17 | harness、matrix、corpus、target vector | ハーネス、マトリクス、コーパス／英語のまま | 英語のまま書く。fixtureの領域で定着した語で、カタカナにしても意味は伝わりやすくならない。`harness.py`、`targets/`などとも対応する |\n| 18 | normalizer | 正規化器／normalizer | 正規化器。カタカナへの置換えではなく、意味の伝わる訳語である |\n| 19 | modality | 要求レベル／規範強度 | 規範強度。言語仕様 §2.4が使っている語である。起案時の案「要求レベル」は採らない |\n| 20 | tree | ツリー／木構造 | 木構造（2026-09-28にユーザーが決定）。Gitの用語の「作業ツリー」（working tree）と「ワークツリー」（worktree）は残す |\n| 21 | operand | オペランド／英語のまま | オペランド（2026-09-28にユーザーが決定）。定義は言語仕様 §3（2026-10-05） |\n| 22 | Diagnostic台帳 | 診断書／診断台帳／診断の網羅表 | 診断の網羅表（2026-09-28にユーザーが決定）。中身が、診断の条件を適合fixtureで網羅しているかの対応表であることが伝わる。「診断書」は1件の診断結果の文書に、「診断台帳」は診断レジストリに紛れる |\n| 23 | 作業担当が報告した一般語（約55語） | 作業担当の仮の訳 | 推奨どおり（2026-09-28にユーザーが承認）。variantは「種類」、rawの「raw原因」は「元の原因」、clean、wall-clock、shim、author、committerは「クリーン」「実時間」「シム」「作成者」「コミッター」。一般語は表記規則 §4へ登録した |\n| 24 | 仕様文書モデルと操作仕様の書き直しで作業担当が報告した語（13語） | 作業担当の仮の訳 | 推奨どおり（2026-09-28にユーザーが承認）。仮の訳のうち「ベストエフォート」「解決エンベロープ」「ワークスペースセレクター」「Gitツリー」は採らず、「保証せず、可能な範囲で行う」「外側に付ける修飾」「`--workspace`によるワークスペースの指定」「Gitのツリーオブジェクト」とする。EOFは英語のまま。一般語は表記規則 §3.3、§4へ登録した |\n| 25 | ignore、ancestor、global（`doctor`の検査）、graceful termination | 除外対象、祖先ディレクトリ、全体の、正常終了の要求 | Gitが無視する、上位のディレクトリ、ワークスペースに依存しない、終了の要求（2026-09-28にユーザーが決定）。「全体の検査」は全体検査（`--full`）と、「正常終了」は終了コード0の終了と紛れる |\n| 26 | 設計書と提案資料2件の書き直しで作業担当が報告した語（約40語） | 作業担当の仮の訳（同じ語に2通りの訳があったもの: スケール検証／規模の検証、新規の／新しいチェックアウト、テストセレクター／テストを選ぶ指定、クロスチェック／相互照合） | 推奨どおり（2026-09-29にユーザーが承認）。規模の検証、新しいチェックアウト、テストを選ぶ指定、相互照合、ストレージの種類、キャッシュのない初回の実行、全体の索引など。文書catalogは「文書の一覧」。略語12語は英語のまま。一般語は表記規則 §3.3、§4へ登録した |\n| 27 | 受理済みの決定記録の書き直しで作業担当が報告した語（約50語） | 作業担当の仮の訳 | 推奨どおり（2026-09-30にユーザーが承認）。マーケットプレイスのcatalogは「プラグインの一覧」、Deferred Draft／Profileは「延期した草案」「延期したプロファイル」、GitHub hosted runnerは「GitHubが提供するランナー」、vendorは「リポジトリへ取り込んだ外部のコード」、libgit2のbindingは「言語バインディング」。一般語は表記規則 §4へ登録した |\n| 28 | fixtureと試験の記録の書き直しで作業担当が報告した語（約25語） | 作業担当の仮の訳 | 推奨どおり（2026-09-30にユーザーが承認）。性能fixtureの生成器のprofileは「生成計画」（用語集のプロファイルと紛れるため）、Gitとプロセスの基盤試験の単独のvectorは「試験の組」（適合fixtureの入力と期待値には使わない。適合fixtureは「入力と期待値」と書く）。一般語は表記規則 §4へ登録した |\n| 29 | RFC 8785の正規JSONへ直列化するfixtureの処理（serializer） | 直列化器 | 「直列化処理」（2026-10-02にユーザーが承認）。「直列化器」はEARS-AIの部品の定義語なので使わない。表記規則 §4.2の「パスの正規化処理」「テキストの整形処理」と同じ作り方で、新しい語ではない |\n| 30 | 例外メッセージと人が読むJSONの値の書き直しで作業担当が報告した語（約20語） | 作業担当の仮の訳 | 推奨どおり（2026-10-03にユーザーが承認）。exact pinは「厳密なバージョン固定」、CIのattemptは「試行」、readiness lineは「準備完了の行」、dirtyは「クリーンではない」。systemd、cgroup、FIFOは英語のまま。`gitlink`、`gitdir`はGitの内部名として識別子で書く。一般語は表記規則 §3.3、§4へ登録した |\n\n## 4. 改訂履歴（旧 §15・旧 §14 解消経緯を含む）\n\n旧 `docs/用語集.md` §14（仕様側の課題）に記録していた「定義文がない語（19 語）」は 2026-10-05 に、「記述の食い違い・曖昧さ」は 2026-10-13 にすべて解消し、未解消課題は 0 件である。\n\n| 日付 | 内容 |\n|---|---|\n| 2026-09-17 | 表記の正本として初版を確定した（カタカナへ転記するだけの語は英語で書く方針） |\n| 2026-09-27 | 意味と対訳の一覧（ユビキタス言語一覧）に作り直した。書き方の規則は[表記規則](../../docs/表記規則.md)へ移した。初版の本文はGitの履歴（コミット`9675ee74`時点の`docs/用語集.md`）で参照できる。初版の節は次へ移った: §1（対象範囲）→表記規則 §1、§2（表記規則）→表記規則 §2〜§8（規則20は表記規則 §8の7）、§3（抽出結果）→初版のまま（再計測は計画書28 §1）、§4.1.1と§4.1.3→表記規則 §3、§4.1.2→本書 §2〜§11、§4.1.4、§4.2、§4.3→表記規則 §3.3（英語のまま書く語）と§4（前回の表記からの移行は表記規則 §9。§4にない語は表記規則 §9の末尾の手続きで加える）、§4.4→表記規則 §4.3、§4.5→表記規則 §6、§4.6（カタカナ語の一覧）→表記規則 §2の4の一般規則に置き換えた（一覧は初版のまま）、§4.7→識別子の改名表は付録A、本文の書き換え表は表記規則 §9の表、§5〜§7→初版のまま（上のコミット） |\n| 2026-10-04 | §14.2のうち正しい形が明らかな4件を仕様側で直し、表から外した: 正規化仕様 §4の「直列化器」→「直列化処理」、設定仕様 §1のワークスペースのルート（実装と§3の定義に合わせ、`.spec/`の親ディレクトリと読みを確定した。2026-10-04にユーザーが承認）、適合fixture仕様 §2・§3の生成入力の参照先（§3.5→§3.4）、実装計画 §8の改名前の診断コード（`SPEC-MULTI-DEPENDENCY-001`へ）。あわせて複合ワークスペース仕様 §10の「グローバルな索引」を「全体の索引」に、適合fixture仕様 §7の`MULTI-026-01`の「グローバルとメンバーの検査項目」を「ワークスペースに依存しない検査項目とメンバーの検査項目」に直した |\n| 2026-10-05 | §14.1の19語の定義文を仕様へ足し（ユーザーが案と推奨どおりに承認。対応済みで数えるTASKは実装どおり）、§14.1の表を外した。定義した語の行を更新し、Coreタグ、オペランド、強い関係の閉包、距離、直接の逆参照、継続判定の単位の行を加えた。カタログの定義（ルートを含む）により、§14.2の2行を解消した |\n| 2026-10-06 | 距離の行に、置換済みの起点の後継を距離1とすることを足した（関係 §7の明記に合わせる。ユーザーが承認した読みの確定） |\n| 2026-10-12 | 要約（診断の）と推奨対処の備考を、表記規則 §3.5（Coreの出力文言）と同 §8の8を参照する形に直した（ADR-062。ユーザーの決定） |\n| 2026-10-12 | §14.2のうち6件を仕様側で直し、表から外した（ユーザーが案と推奨どおりに承認。規範の意味の変更なし）: `context` §4の制約台帳の項目を`ledgerStatement`の実際の項目（`id`、`documentId`、`documentRole`と、`extensions`を除く意味フィールド）に合わせた。`context` §10と関係・トレースモデル §11の`CTX-COVERAGE-TASK-001`、`CTX-COVERAGE-TEST-001`の行を診断レジストリの値（`SHOULD`の場合を含む）に合わせた。`context` §5の「`requires`／`addresses`で到達した」を、`addresses`された規範文が対象規範文になることに合わせて直した。関係・トレースモデル §6.4に、複数の起点でも隣接規範文が対象規範文を含まないことを足し、`context` §4の兄弟句を隣接規範文と読む承認済みの読み（2026-09-27にユーザーが承認。この場合を確かめる適合fixtureはない）の記録を§14.2からここへ移した。関係・トレースモデル §5の`localId`を複合ワークスペース仕様 §4の文法名（`workspace-id::document-id`など）に直し、索引がフロントマターと本文の規範文から規範文IDを含むことを書いた（構文エラーの規範文を索引に入れるかは仕様で定めず、実装の確認事項C34として後で決める） |\n| 2026-10-12 | §14.2のうち2件を仕様側で直し、表から外した（ユーザーが案と推奨どおりに承認。規範の意味の変更なし）: 文書仕様 §8の意味フィールドを、規範文を`id`で対応付け、規範文の追加・削除・`id`の変更も意味の変更とすることと、正規化仕様 §3.1.3が保持するキーから`id`を除いた集合であることを明記して、「同じ集合」の食い違いを解いた。複合ワークスペース仕様 §6の許可リストの`verify.timeoutSeconds`とコマンドの2項目に、`context` §6、正規化仕様 §3.3と同じ「目的が`verify`のコンテキスト一式では」と、目的が`implement`または`interpret`のときは空配列とする条件を足した |\n| 2026-10-12 | §14.2の複合ワークスペース仕様 §1と`verify`・`doctor`の行（メンバーがルートを含むか）を仕様側で直し、表から外した（ユーザーが案と推奨どおりに承認。規範の意味の変更なし）: ルートワークスペースも含めて指していた「メンバー」を、「ワークスペース」に直した（`doctor`、`verify`、`check`、結果・診断・終了コード、診断レジストリ、複合ワークスペース仕様 §8・§9、関係・トレースモデル §6.3、ユースケース UC-11。`doctor --all-workspaces`の診断の順序は、複合ワークスペース仕様 §8どおり、ルートワークスペースを先頭に、その後をワークスペースIDの辞書順と書いた）。メンバーの行の備考と全体事前検査の行も合わせた。あわせて、ルートも含む「無関係なメンバー」「後続メンバー」などを「ワークスペース」に直した（システム構成、品質属性と安全境界、SDDフロー、ユースケース、複合ワークスペース仕様 §7、適合fixture仕様のmatrixの説明文、実装計画、運用手順。matrixの行の形とfixtureの入力・期待値は変えない）。複合ワークスペース仕様 §4の「メンバーの単独操作を含め」はルートを除く意味ではないので変えず、`SPEC-MULTI-VERSION-001`の条件（「メンバーの」）がルートワークスペースの設定の版の非対応を含むかは実装の確認事項C37として後で決める（2026-10-13にユーザーが決定） |\n| 2026-10-13 | §14.2の残る2件を表から外した（ユーザーが案と推奨どおりに承認）: `context` §4の「advisory文書の規範文は制約台帳に含めない」のadvisoryは適用可能性の値と読む（2026-09-27にユーザーが承認。本文は「適用可能性が`advisory`の文書の規範文」と書き直し済みで、成功したコンテキスト一式で観測できる違いはない）。実装計画 §3.1のGate Aの条件のworktreeは未ステージの作業ツリーと読む（2026-09-29にユーザーが承認。条件が入った2026-09-07は準備の処理`worktree`の2026-09-18より前で、由来の提案25がGitの状態を並べているため。本文は「作業ツリー」と書き直し済み）。これで§14.2の記録はすべて解消した |\n| 2026-10-18 | §3に「複合ワークスペースのルート」「除外した範囲」「入れ子の複合ワークスペース」を足し、複合ワークスペース、ルートワークスペース、リポジトリのルートの定義と全体事前検査の定義を合わせた。§12のルートワークスペースの行も合わせた（ADR-064） |\n| 2026-11-09 | 閉包の定義をADR-071に合わせ、「上方向」「下方向」「下方向の出発点」を足し、具体化文書の備考、役割`advisory`・`refinement`・`requirement`・`constraint`の説明を直した（ユーザーの決定） |\n| 2026-11-15 | 所有境界の定義をADR-071に合わせ（字句のパスのセグメント単位の包含で判定する）、「字句のパス」「基準のルート」を足した（ユーザーの決定） |\n| 2026-11-15 | 所有境界に、`implements`と`tests[].path`は存在の検査より先に判定すること、TASKの`changes`の差分のパスには所有の診断を出さずTASK境界で照合することを加えた（ユーザーの決定） |\n| 2026-12-22 | §11に純粋核、外殻、試験の層、分岐カバレッジ、構造メモを足した（ADR-108。ユーザーが訳語を承認） |\n| 2026-12-23 | 旧 `docs/用語集.md` の §2〜§11（全 206 語）を `.spec/glossary/01-product.yaml`〜`10-flow.yaml` へ、§1 を[表記規則](../../docs/表記規則.md) §11 へ、§12・§13・§15・付録A および補助小表 4 件を本書（`TECH-001`）へ移管した（`MS-001` 構成 2 / `PLAN-013` / `REQ-018`） |\n\n## 5. 識別子の改名（ADR-047・旧 付録A）\n\n2026-09-17に、複合ワークスペースの識別子を次のとおり改めた（[ADR-047](../../docs/02.設計書/10_決定記録/ADR-047_複合ワークスペースの識別子をmultiWorkspaceへ改名する.md)）。\n初版の§4.7のうち、識別子の改名表を移したものである（本文の書き換え表は[表記規則](../../docs/表記規則.md) §9へ移した）。\n\n| 種類 | 改名前 | 改名後 |\n|---|---|---|\n| 設定キー | `monorepo`、`monorepo.members`、`monorepo.maxMembers` | `multiWorkspace`、`multiWorkspace.members`、`multiWorkspace.maxMembers` |\n| 対応機能 | `monorepo.v1` | `multiWorkspace.v1` |\n| 診断コード | `SPEC-MONOREPO-*` | `SPEC-MULTI-*` |\n| 結果のJSONのフィールド | `federation` | `multiWorkspace` |\n| fixture IDとディレクトリ | `MONO-NNN`、`fixtures/conformance/monorepo/` | `MULTI-NNN`、`fixtures/conformance/multi/` |\n| 条件ID | `MONO-*` | `MULTI-*`（Core 1.0の公開前に限った1回だけの改名） |\n| 継続単位の語彙 | `stop-federation` | `stop-multi-workspace` |\n| 結果スキーマの定義名 | `checkFederationResult`など | `checkMultiWorkspaceResult`など |\n| 性能データセットの種別とID | `federation`、`core-federation-v1` | `multiWorkspace`、`core-multi-workspace-v1` |\n| target vectorのケースID | `FEDERATED-SAME-LOCAL-ID` | `MULTI-WORKSPACE-SAME-LOCAL-ID` |\n\n次は変えていない: `--all-workspaces`、`scope: all-workspaces`、`crossWorkspaceEdges`、`workspaces`、`workspaceId`、\n`SINGLE-NNN`、提案資料のレビュー項目ID（`FED-CROSS-001`、`FED-MIG-001`など）。\n\n## Verification\n\n本書は規範文を持たない補助仕様であり、`bitz check --full` での文書整合（H1・フロントマター・関係・規範文 0 件）、`bitz-sdd lint` でのリンク整合、および `REQ-018:AC-03`〜`AC-05` の試験（`tests/tools/test_self_glossary_spec.py`）と `bitz-sdd doc build --check` により生成と整合を確認する。\n",
+            "untrustedText": true
+          }
+        ],
+        "constraintLedger": {
+          "statements": []
+        },
+        "coverage": {
+          "must": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "should": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "may": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "adjacent": []
+        },
+        "durationMs": 320,
+        "diagnostics": []
+      },
+      "stderr": ""
+    },
+    {
+      "operation": "check",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "stdout",
+      "sha256": "2107587ae99a235f9375ee94f0e7bdc16ee79104b6c1f6ab6c4ce05ea926c284",
+      "subjectCommit": "76c3cbce2c483194ee17598b15ddbfea25964bed",
+      "role": "current_gate",
+      "roleReason": "検分者が、対象のコミットを取り出した、変更のない複製で再実行した結果",
+      "argv": [
+        "bitz",
+        "check",
+        "--full",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "check",
+        "status": "passed",
+        "scope": "full",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "revision": {
+          "base": "76c3cbce2c483194ee17598b15ddbfea25964bed",
+          "commit": "76c3cbce2c483194ee17598b15ddbfea25964bed",
+          "dirty": false
+        },
+        "checkedDocumentCount": 225,
+        "checkedStatementCount": 284,
+        "durationMs": 623,
+        "diagnostics": []
+      },
+      "stderr": ""
+    },
+    {
+      "operation": "verify",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "stdout",
+      "sha256": "bc84c09f71b0dff172893edf238e89c8106fea9823fe40999ee1e93f78d324fc",
+      "subjectCommit": "76c3cbce2c483194ee17598b15ddbfea25964bed",
+      "role": "current_gate",
+      "roleReason": "検分者が、対象のコミットを取り出した、変更のない複製で再実行した結果",
+      "argv": [
+        "bitz",
+        "verify",
+        "TASK-054",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "verify",
+        "status": "passed",
+        "scope": "selected",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "targetResults": [
+          {
+            "target": "TASK-054",
+            "status": "passed",
+            "contextDigest": "sha256:e1850f60313974a08e7af584011458639e4dc2d016befc80a5f80d231617d40b",
+            "statements": [
+              "REQ-024:AC-01",
+              "REQ-024:AC-02",
+              "REQ-024:AC-03",
+              "REQ-024:AC-04",
+              "REQ-024:AC-05"
+            ],
+            "bindingRefs": [
+              "root::tools-arch"
+            ],
+            "diagnostics": []
+          }
+        ],
+        "revision": {
+          "commit": "76c3cbce2c483194ee17598b15ddbfea25964bed",
+          "dirty": false
+        },
+        "commands": [
+          {
+            "bindingId": "root::tools-arch",
+            "workspaceId": "root",
+            "name": "tools-arch",
+            "status": "passed",
+            "termination": "exit",
+            "cwd": ".",
+            "argv": [
+              "uv",
+              "run",
+              "--project",
+              "plugins/bitz-core",
+              "--with",
+              "ruff==0.17.8",
+              "--with",
+              "coverage==7.18.0",
+              "python",
+              "tests/bitz-core/run_test_files.py",
+              "tests/tools/test_self_adr_baseline_spec.py"
+            ],
+            "tests": [
+              "tests/tools/test_self_adr_baseline_spec.py"
+            ],
+            "covers": [
+              "REQ-024:AC-01",
+              "REQ-024:AC-02",
+              "REQ-024:AC-03",
+              "REQ-024:AC-04",
+              "REQ-024:AC-05"
+            ],
+            "exitCode": 0,
+            "timeoutSeconds": 300,
+            "stdoutExcerpt": "",
+            "stderrExcerpt": ".....\n----------------------------------------------------------------------\nRan 5 tests in 35.589s\n\nOK\n",
+            "stdoutTruncated": false,
+            "stderrTruncated": false,
+            "durationMs": 35810
+          }
+        ],
+        "durationMs": 36077,
+        "diagnostics": []
+      },
+      "stderr": ""
+    }
+  ],
+  "findings": [
+    {
+      "severity": "major",
+      "location": "（7f0102e0a での箇所）.spec/decisions/ADR-071.md:48",
+      "impact": "要約タグが、パスの比べ方を決定と違う意味で書いていた（R1-01）",
+      "evidence": "Decision の全体と照合した【e9b4bfeda で解消】",
+      "resolved": true
+    },
+    {
+      "severity": "minor",
+      "location": "（7f0102e0a での箇所）.spec/decisions/ADR-022.md、ADR-053.md、ADR-068.md の要約タグ",
+      "impact": "範囲か理由が本文とずれていた（R1-02）",
+      "evidence": "Decision と Context の本文と照合した【e9b4bfeda で解消】",
+      "resolved": true
+    },
+    {
+      "severity": "minor",
+      "location": "（7f0102e0a での箇所）.spec/decisions/ の superseded 9件",
+      "impact": "解除したリンク55件に旧パスが残っていなかった（R1-03）",
+      "evidence": "55件が旧リンクから求めたパスと一致し、18種とも履歴に存在した【e9b4bfeda で解消】",
+      "resolved": true
+    },
+    {
+      "severity": "minor",
+      "location": "（7f0102e0a での箇所）tests/tools/test_self_adr_baseline_spec.py",
+      "impact": "リンク先の取り違えとアンカーの誤りを検出しなかった（R1-04）",
+      "evidence": "誤りを5種入れ、すべて検出した【e9b4bfeda で解消】",
+      "resolved": true
+    },
+    {
+      "severity": "minor",
+      "location": "（7f0102e0a での箇所）tests/tools/test_self_adr_baseline_spec.py",
+      "impact": "旧ディレクトリの無変更を件数でしか確かめていなかった（R1-05）",
+      "evidence": "両側を同じに変えると、直す前は通り、直した後は失敗した【e9b4bfeda で解消】",
+      "resolved": true
+    },
+    {
+      "severity": "minor",
+      "location": "AGENTS.md の「構成」「文書の作法」の決定記録の置き場",
+      "impact": "AGENTS.md のとおりに新しい ADR を旧ディレクトリへ加えると、必須の試験が落ちる（R1-06）",
+      "evidence": "試験の側は、.spec/decisions/ に ADR-112 以降を加えられるように直った。AGENTS.md は TASK の changes の外なので、別の PR で直す（conditions）",
+      "resolved": false
+    },
+    {
+      "severity": "info",
+      "location": "PR #583 の本文",
+      "impact": "境界の検査の対象のコミットが書かれていなかった（R1-07）",
+      "evidence": "本文に 389025f98 が対象であることと、生成物が範囲の外になる理由がある【本文の訂正で解消】",
+      "resolved": true
+    },
+    {
+      "severity": "minor",
+      "location": "（ba127f82a での箇所）.spec/journal/TASK-054.md",
+      "impact": "使ったスキルの記録がなかった（R1-08）",
+      "evidence": "分からないことと、sdd-implement を呼んだことが書き足された【142f0600a で解消】",
+      "resolved": true
+    },
+    {
+      "severity": "minor",
+      "location": "（5c01fb80e での箇所）tests/tools/test_self_adr_baseline_spec.py",
+      "impact": "ADR-112 以降が既存の ADR を部分改訂し、ADR-033 の記録を書くと、必須の試験が落ちた（R2-01）",
+      "evidence": "写しで、記録を書いた ADR-109 などが通ることを確かめた。全面的な置き換えは、限界として残る【be01c9bae で解消】",
+      "resolved": true
+    },
+    {
+      "severity": "info",
+      "location": "（5c01fb80e での箇所）.spec/decisions/ADR-068.md:32",
+      "impact": "要約が evidence の再試行の条件を省いていた（R2-02）",
+      "evidence": "D2 と照合した【be01c9bae で解消】",
+      "resolved": true
+    },
+    {
+      "severity": "info",
+      "location": "tests/tools/test_self_adr_baseline_spec.py の _verify_three_tier_links",
+      "impact": "ADR-112 以降のリンクは、公開側の階層で検査されない（R2-03）",
+      "evidence": "写しで、docs/specs/ADR-112.md の切れたリンクを、どの検査も検出しなかった。REQ-024 の対象は111件なので、別の PR でリンクの書き方と一緒に扱う（conditions）",
+      "resolved": false
+    },
+    {
+      "severity": "minor",
+      "location": "（6aa769093 での箇所）tests/tools/test_self_adr_baseline_spec.py",
+      "impact": "部分改訂の記録を既存の項目や表の途中に入れても検出しなかった（R3-01）",
+      "evidence": "写しで、項目の途中、表の途中、実在しない後継の ADR の3例を検出した【3bd0df48c で解消】",
+      "resolved": true
+    },
+    {
+      "severity": "info",
+      "location": "（6aa769093 での箇所）tests/tools/test_self_adr_baseline_spec.py",
+      "impact": "記録に書いたリンクが、固定した件数に数えられて落ちた（R3-02）",
+      "evidence": "TECH-010 などへのリンクを含む記録が通った。ADR-093 に長い記録を加えると ADR-SIZE が13件になることは、限界として記録されている【3bd0df48c で解消】",
+      "resolved": true
+    },
+    {
+      "severity": "minor",
+      "location": "（3bd0df48c での箇所）tests/tools/test_self_adr_baseline_spec.py:613",
+      "impact": "字下げのない段落の途中に記録を入れると検出しなかった（R4-01）",
+      "evidence": "1,706か所に記録を入れ、途中で見逃す場所が34か所から0か所になった【9e14daba7 で解消】",
+      "resolved": true
+    },
+    {
+      "severity": "info",
+      "location": "tests/tools/test_self_adr_baseline_spec.py の strip_later_revisions",
+      "impact": "記録の前に空行を置くと落ちることが、限界に書かれていなかった（R4-02）",
+      "evidence": "rounds.md と request-5.md に、書き方の決まりが書かれた【76c3cbce2 で解消】",
+      "resolved": true
+    },
+    {
+      "severity": "minor",
+      "location": "PR #583 の本文",
+      "impact": "検証結果が最初の版のままで、レビューの結果、残る限界、scope の結果がない。統合を承認する人が、古い版の結果を今の版のものと受け取る（R6-01）",
+      "evidence": "本文の「変更なし 257 件」「10 ファイル」は、今は262件、11ファイルである。解除したリンクの説明も、今の版（旧パスを残す）と違う",
+      "resolved": false
+    }
+  ],
+  "conditions": [
+    {
+      "action": "PR #583 の本文を、最後のコミットの検証結果、レビューの判定と処置、残る限界、bitz-sdd scope の結果に改める（R6-01）",
+      "owner": "司令塔",
+      "dueOrDecisionPoint": "統合の承認を求める前"
+    },
+    {
+      "action": "main の後の変更（924bd1f0d まで）を取り込み、検証コマンドを実行し直し、最後のコミットの CI で必須のチェック6つの成功を確かめる。生成文書のほかに競合の手直しがあれば、差分の再レビューを受ける",
+      "owner": "司令塔",
+      "dueOrDecisionPoint": "統合の前"
+    },
+    {
+      "action": "AGENTS.md に、新しい ADR の置き場、リンクの書き方、部分改訂の記録の書き方、既存の ADR を全面的に置き換えられないことを書く別の PR を出す（R1-06 の残り、R2-03、R4-02）",
+      "owner": "司令塔",
+      "dueOrDecisionPoint": "次の ADR（ADR-112）を accepted にするか統合する前"
+    }
+  ],
+  "notRerun": [
+    {
+      "check": "GitHub での Markdown の描画",
+      "reason": "画面は担当から見えない。リンクの実在とアンカーは、見出しからの計算で確かめた",
+      "evidenceIds": [
+        "diff-review"
+      ],
+      "evidenceAvailable": true
+    },
+    {
+      "check": "2回目以降に変えていない107件の要約タグの意味の照合",
+      "reason": "1回目の担当が111件すべてを Decision の本文と照合した。その後の変更は ADR-022、053、068、071 だけである",
+      "evidenceIds": [
+        "diff-review"
+      ],
+      "evidenceAvailable": true
+    },
+    {
+      "check": "承認の前の proposed の配置と、利用者による accepted への変更の承認",
+      "reason": "コミットに残らず、利用者の発言は担当から見えない。JOURNAL の記録だけを見た。利用者が P2 の manual の条件で確かめる",
+      "evidenceIds": [
+        "requirements"
+      ],
+      "evidenceAvailable": true
+    }
+  ],
+  "humanDecisionPending": true
+}
