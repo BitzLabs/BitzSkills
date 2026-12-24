@@ -38,6 +38,8 @@ SUMMARY_BYTES = 512 * 1024
 _TASK_ID = re.compile(r"TASK-[0-9]{3,}")
 _COMMIT_ID = re.compile(r"[0-9a-f]{40}(?:[0-9a-f]{24})?")
 _DIAGNOSTIC_CODE = re.compile(r"[A-Z][A-Z0-9-]*")
+# `str.isprintable` が真になるが、見えない文字（結合文字の接合子、ハングルとクメールとモンゴルの埋め草、点字の空白、異体字の選択子）
+_INVISIBLE = re.compile("[\u034f\u115f\u1160\u17b4\u17b5\u180b-\u180f\u2800\u3164\ufe00-\ufe0f\uffa0\U000e0100-\U000e01ef]")
 
 
 class ResultError(Exception):
@@ -202,8 +204,11 @@ def visible(text: str) -> str:
     """見えない文字と改行を、見える文字の並びに替える。元の文字列と区別できるように、バックスラッシュは2つにする。
 
     `str.isprintable` は、制御、書式、サロゲートなど（分類 `C*`）と、U+0020 のほかの空白と行の区切り（分類 `Z*`）で偽になる。
+    真になる文字のうち、見えないもの（`_INVISIBLE`）も替える。
     """
-    return "".join(character if character.isprintable() else _escape(character) for character in text.replace("\\", "\\\\"))
+    return "".join(
+        character if character.isprintable() and not _INVISIBLE.match(character) else _escape(character)
+        for character in text.replace("\\", "\\\\"))
 
 
 def code_span(text: str) -> str:
@@ -295,7 +300,8 @@ def report_parts(judgement: Judgement) -> tuple[list[str], list[Section]]:
     """要約とログに共通の、結果の行と一覧。"""
     result = judgement.result
     if judgement.reason is not None:
-        lines = ["結果: 比べられなかった。範囲の外のファイルがないことを表さない", f"理由: {judgement.reason}"]
+        lines = ["結果: 比べられなかった。範囲の外のファイルがないことを表さない", f"理由: {judgement.reason}",
+                 "`bitz-sdd scope` の出力は、このジョブのログにある"]
         has_diagnostics = result is not None and result["diagnostics"]
         return lines, [diagnostic_section(result)] if has_diagnostics else []
     lines = [f"結果: 範囲の外のファイル {len(result['outside'])} 件、ワークスペースの外のファイル {len(result['outsideWorkspace'])} 件",

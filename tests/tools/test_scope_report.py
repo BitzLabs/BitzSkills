@@ -325,6 +325,7 @@ class TextTests(unittest.TestCase):
             self.assertIn("結果: 比べられなかった。範囲の外のファイルがないことを表さない\n", text)
             self.assertIn("終了コード 3 で終わった", text)
             self.assertNotIn("範囲の外のファイル（0 件）", text)
+            self.assertIn("`bitz-sdd scope` の出力は、このジョブのログにある\n", text)
         self.assertIn("- EXT-BASE-UNAVAILABLE（warning） `a.md`（3 行目）: `読めない`\n", summary)
         self.assertIn('|   - EXT-BASE-UNAVAILABLE（warning） "a.md"（3 行目）: "読めない"\n', log)
         self.assertIn("|   trace\n", log)
@@ -390,6 +391,9 @@ class TextTests(unittest.TestCase):
         self.assertEqual(scope_report.visible("日本語 é/a_b-c.txt"), "日本語 é/a_b-c.txt")
         self.assertEqual(scope_report.visible("\n\\u000a\U000e0001\u202e\udc80"), r"\u000a\\u000a\U000e0001\u202e\udc80")
         self.assertEqual(len({scope_report.visible(text) for text in HOSTILE}), len(HOSTILE))
+        for character in "\u034f\u115f\u2800\u3164\ufe0f\U000e0100":  # 印字できるとされるが、見えない文字
+            self.assertEqual(scope_report.visible(f"a{character}b"), f"a{scope_report._escape(character)}b")
+        self.assertEqual(scope_report.visible("か\u3099ガ範囲"), "か\u3099ガ範囲")  # 濁点の結合文字は替えない
 
     def test_hostile_strings_in_the_log(self) -> None:
         """AC-13: 命令を止める印があってもなくても、ログの文字列は命令にならない。どちらの守りも、もう片方に頼らない。"""
@@ -605,6 +609,20 @@ class FakeScopeStepTests(StepCase):
         run = self.run_step(0, encode(scope_result()))
         self.assertEqual((run.code, run.commands, run.summary), (1, [], ""))
         self.assertIn(("error", "基準版 HEAD^1 をコミットへ解決できません"), runner_commands(run.log))
+
+
+class MissingOutputTests(unittest.TestCase):
+    def test_unreadable_output_files_fail(self) -> None:
+        """AC-11: `scope` の出力のファイルを読めなければ、結果がどうでも失敗する。"""
+        with tempfile.TemporaryDirectory(prefix="scope-report-") as temporary:
+            home = Path(temporary)
+            (home / "there").write_bytes(encode(scope_result()))
+            for output, errors in (("none", "there"), ("there", "none")):
+                with self.subTest(output=output):
+                    run = subprocess.run(
+                        [sys.executable, str(TOOL), "--exit-code", "0", "--stdout", str(home / output),
+                         "--stderr", str(home / errors), "--github-summary", str(home / "summary.md")], check=False, capture_output=True, text=True, encoding="utf-8")
+                    self.assertEqual((run.returncode, [name for name, _ in runner_commands(run.stdout)]), (1, ["error"]))
 
 
 class RealScopeStepTests(StepCase):
