@@ -126,3 +126,55 @@
 - verify-record、pr-ci-log（まだない）、利用者の承認
 - `doc build --check` が、一覧に書き足した今もある手書きのファイルを見つけること（TASK-057 の範囲）
 - 作業ツリー、参照、worktree の一覧は、始めと終わりで同じだった。外のサービスは使っていない
+
+## 2回目
+
+# TASK-058 差分の再レビュー（2回目）
+
+- 対象: `96b9f817625836e2b3a71804f20e8748a141aa81`（作業ツリーの変更なし）。前の回の対象: `9ae29deaeb86edba7a76d7c5d7f984ea071719a1`
+- 担当: 1回目の続き。読んだ手順は1回目と同じ（同じ blob）
+- 判定: **unknown**。理由は、必須の証拠の verify-record と pr-ci-log がまだないことだけである
+- 件数: critical 0、major 0、minor 0、info 1
+- R1-01 と R1-03 の試験、R1-04、R1-05、R1-08 の文は、担当の案が採られたものである。`major` の直しにも、削除と書き込みの手順にも当たらないので、別の担当による確認は要らないと考える
+
+#### 前の回の所見
+
+| 所見 | 結果 |
+|---|---|
+| R1-01、R1-03 | 直った。欠陥を入れた写し6個（`failed`、2つの `error` の時に書く、診断のコード、`message` の ID、`--cached` の警告を無視する）は、どれも、直した試験で落ちた。欠陥のない写しは通った |
+| R1-02 | 直った。受け取った時の扱いが JOURNAL に書いてある。その内容が事実かは、担当からは確かめられない |
+| R1-04 | 既知の制限に書く扱いは妥当。文は動作と合う。未追跡のリポジトリ、コミットしたサブモジュール、取得していないサブモジュールの3つで、`passed` になり、`excluded.generated` に出た |
+| R1-05 | 文は動作と合う（残りは R2-01）。3つの警告の例は、どれも `error` になり、`message` に理由が出た |
+| R1-06、R1-07 | 処置（続きの作業として示す、PR の前に生成する）は妥当。まだ行われていないので、PR の前に確かめる |
+| R1-08 | 直った。14_scope §3.1 の条件と合う |
+
+#### 所見
+
+### R2-01（info）「権限だけの変更」は、ステージした後なら見える
+
+- 場所: `plugins/bitz-sdd/spec/14_scope.md` §7 の `core.fileMode=false` の文。1回目の担当の案の書き方による
+- 具体例: `core.fileMode=false` で `other.txt` に実行の権限を付けただけなら `passed` だが、`git update-index --chmod=+x other.txt` の後と、それをコミットした後は、`outside` に出て `failed` になる。文の終わりの「Git が変更と見ないもの」で意味は通るが、例だけを読むと、コミットした権限の変更も見えないと読める
+- 直す案: 「`core.fileMode=false` での、ステージしていない権限だけの変更、」とする。見逃しを増やさない向きの読み違いなので、直さなくてもよい
+
+#### 記録との突き合わせ
+
+- `diff-review.md` の1回目の写しは、見出しの段と前書きのほかは `review-1.md` と同じである。`rounds.md` の判定、件数、担当、処置も合う
+- 製品のコードと fixture は変わっていない（差分は7ファイルで、依頼文のとおり）
+- JOURNAL の「test_scope の47件は OK」と「着手のコミットからの bitz check TASK-058 は passed」は、自分の実行と合う
+
+#### 実行した検査
+
+| 検査 | 結果 |
+|---|---|
+| `test_scope.py` | 47件 OK |
+| `bitz check TASK-058`（基準 `05fa5d7e1` と `9ae29deae`） | どちらも passed、診断0件 |
+| `bitz check --full` | passed |
+| `bitz-sdd lint --base 05fa5d7e1` | 終了コード0 |
+| `bitz-sdd scope TASK-058 --base 9ae29deae` | passed、範囲の外0件 |
+| `validate_fixtures.py` | 問題0件 |
+
+fixture の全件、`tests/tools`、`tests/skills`、ArchCheck は、製品のコードが変わっていないので再実行していない。
+
+#### 確かめていないこと
+
+- verify-record、pr-ci-log、生成物の更新（まだない）、利用者の承認。macOS と root での実行
