@@ -11,3 +11,9 @@
 - 行ったこと: 作業ツリーに未コミットで残っていた実装（ADR 111 件・章立て・用語集・試験 2 件）を sdd-implement の確認の手順で受け取った。test_self_adr_baseline_spec.py の切れリンクの計数を、重複を除いた 37 件ではなく延べ 55 件を数えるように直し、origin/main（687d839b4）を取り込んだ
 - 検証と結果: 100 件を accepted にした隔離コピーで bitz check --full は診断 0 件、bitz check TASK-054 --base origin/main は passed、bitz-sdd lint はエラー 0（ADR の既知警告は GLOSSARY-FORBID-TERM 23 件と ADR-SIZE 12 件）、tests/tools/test_*.py は 10 ファイルすべて OK、validate_conformance.py は pending 0 で終了コード 0。旧文書との差分は、要約タグ、リンク、箇条書き記号 6 行、ADR-107 の H1、状態だけだった。要約タグ 111 件を読み、14 件は Decision の本文と照合して食い違いはなかった
 - 次に行うこと: 利用者に ADR 100 件の proposed から accepted への変更の承認を求める。承認の後、実装のコミット、doc build の独立コミット、record verify、独立の品質レビュー、PR を行う
+
+## 2026-12-24T14:58:36+09:00
+- 状態: 進行中
+- 行ったこと: 利用者が ADR 100 件の proposed から accepted への変更を承認したので、100 件を accepted にした（superseded 11 件は変えない）
+- 検証と結果: 作業ツリーで bitz check --full は診断 0 件、bitz check TASK-054 --base origin/main は passed、bitz-sdd lint はエラー 0、tests/tools/test_*.py は 10 ファイルすべて OK
+- 次に行うこと: 実装のコミットの後に doc build を独立のコミットで行い、record verify TASK-054 と独立の品質レビューを行う

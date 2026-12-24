@@ -92,8 +92,10 @@ EXPECTED_ADDED_CHAPTERS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ),
 )
 
-# 用語集 definedBy 昇格の期待値（REQ-019 AC-04）
+# 用語集 definedBy 昇格の期待値（REQ-019 AC-04 + REQ-024 AC-04 で ADR-108 の 5 語を追加昇格）
 ALLOWED_DEFINED_BY_TECH_IDS = frozenset(f"TECH-{n:03d}" for n in range(2, 26))
+ALLOWED_DEFINED_BY_ADR_IDS = frozenset({"ADR-108"})
+ALLOWED_DEFINED_BY_IDS = ALLOWED_DEFINED_BY_TECH_IDS | ALLOWED_DEFINED_BY_ADR_IDS
 EXPECTED_USED_DEFINED_BY_TECH_IDS = frozenset(
     {
         "TECH-002",
@@ -129,11 +131,6 @@ EXPECTED_UNPROMOTED_TERM_IDS = frozenset(
         "TERM-CONF-015",
         "TERM-CONF-017",
         "TERM-CONF-018",
-        "TERM-FLOW-005",
-        "TERM-FLOW-006",
-        "TERM-FLOW-007",
-        "TERM-FLOW-008",
-        "TERM-FLOW-009",
     }
 )
 
@@ -524,10 +521,11 @@ def validate_doc_config_chapters(config: dict[str, Any]) -> list[str]:
 
 
 def validate_glossary_defined_by(parsed_files: dict[str, Any]) -> list[str]:
-    """用語集 206 語の 193 語 definedBy 昇格・13 語未設定・notes 保持を検査する。"""
+    """用語集 206 語の definedBy 昇格（TECH 193 語 + ADR-108 5 語 = 198 語）・未昇格 8 語・notes 保持を検査する。"""
     errors: list[str] = []
     total_terms = 0
     promoted_ids: set[str] = set()
+    tech_promoted_ids: set[str] = set()
     unpromoted_ids: set[str] = set()
     used_tech_ids: set[str] = set()
 
@@ -544,15 +542,20 @@ def validate_glossary_defined_by(parsed_files: dict[str, Any]) -> list[str]:
                     continue
                 if len(defined_by) != len(set(defined_by)):
                     errors.append(f"{filename}/{tid}: definedBy に重複があります: {defined_by}")
+                has_tech = False
                 for ref in defined_by:
-                    if ref not in ALLOWED_DEFINED_BY_TECH_IDS:
+                    if ref not in ALLOWED_DEFINED_BY_IDS:
                         errors.append(f"{filename}/{tid}: 想定外の definedBy 値 {ref!r}")
-                    used_tech_ids.add(ref)
+                    if ref in ALLOWED_DEFINED_BY_TECH_IDS:
+                        used_tech_ids.add(ref)
+                        has_tech = True
                     if ref not in notes:
-                        errors.append(f"{filename}/{tid}: notes に定義元 {ref!r} の節番号参照がありません")
+                        errors.append(f"{filename}/{tid}: notes に定義元 {ref!r} の参照がありません")
                 if "定義元:" not in notes:
                     errors.append(f"{filename}/{tid}: 昇格済み語の notes に `定義元:` がありません")
                 promoted_ids.add(tid)
+                if has_tech:
+                    tech_promoted_ids.add(tid)
             else:
                 if "定義元（未移管）:" not in notes:
                     errors.append(f"{filename}/{tid}: 未昇格語の notes に `定義元（未移管）:` がありません")
@@ -560,11 +563,13 @@ def validate_glossary_defined_by(parsed_files: dict[str, Any]) -> list[str]:
 
     if total_terms != 206:
         errors.append(f"総用語数が 206 ではありません: {total_terms}")
-    if len(promoted_ids) != 193:
-        errors.append(f"definedBy 昇格語数が 193 ではありません: {len(promoted_ids)}")
+    if len(tech_promoted_ids) != 193:
+        errors.append(f"TECH definedBy 昇格語数が 193 ではありません: {len(tech_promoted_ids)}")
+    if len(promoted_ids) != 198:
+        errors.append(f"definedBy 昇格語数が 198 ではありません: {len(promoted_ids)}")
     if unpromoted_ids != EXPECTED_UNPROMOTED_TERM_IDS:
         errors.append(
-            f"未移管 13 語の集合不一致: missing={sorted(EXPECTED_UNPROMOTED_TERM_IDS - unpromoted_ids)}, "
+            f"未移管 8 語の集合不一致: missing={sorted(EXPECTED_UNPROMOTED_TERM_IDS - unpromoted_ids)}, "
             f"extra={sorted(unpromoted_ids - EXPECTED_UNPROMOTED_TERM_IDS)}"
         )
     if used_tech_ids != EXPECTED_USED_DEFINED_BY_TECH_IDS:
