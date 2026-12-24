@@ -189,7 +189,7 @@ text の形では、JSON と同じ内容を、範囲の外のファイル、ワ�
 - 基準版の TASK、章立てマニフェスト、管理マニフェストのどれかが読めないと、それを直す変更でも状態は `error` になる。
 - コミットしていない変更に `HEAD` からの遷移の誤りがあると、Core の `check` が失敗し、状態は `error` になる（§1 の手順1）。
 - 変えたファイルの一覧を採った後の変更は見えない。`skip-worktree` か `assume-unchanged` を付けたファイルの変更も見えない。
-  `core.fileMode=false` での権限だけの変更、`core.ignoreCase=true` での綴りだけが違う未追跡のファイルのように、Git の設定のために Git が変更と見ないものも見えない。
+  `core.fileMode=false` での、ステージしていない権限だけの変更、`core.ignoreCase=true` での綴りだけが違う未追跡のファイルのように、Git の設定のために Git が変更と見ないものも見えない。
 - Git が害のない警告を書く場合（`.gitattributes` の否定のパターン、標準エラー出力に書く clean フィルター、`GIT_TRACE` など）も、状態は `error` になる。理由は `message` に出る。
 - 基準版の生成物の場所に、別の Git のリポジトリかサブモジュールを置くと、その場所は生成物に数える。`excluded.generated` には出る。
 - 複合ワークスペースには対応しない（01_共通契約 §2 の `EXT-MULTI-UNSUPPORTED`）。
