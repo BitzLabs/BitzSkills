@@ -14,7 +14,7 @@
 | 状態 | `done` |
 | 元パス | `.spec/tasks/TASK-057.md` |
 | 宣言関係 | addresses: [REQ-027:AC-01](../specs/REQ-027.md), addresses: [REQ-027:AC-02](../specs/REQ-027.md), addresses: [REQ-027:AC-03](../specs/REQ-027.md), addresses: [REQ-027:AC-04](../specs/REQ-027.md), addresses: [REQ-027:AC-05](../specs/REQ-027.md), addresses: [REQ-027:AC-06](../specs/REQ-027.md), addresses: [REQ-027:AC-07](../specs/REQ-027.md), addresses: [REQ-027:AC-08](../specs/REQ-027.md), x-plan: [PLAN-018](../specs/PLAN-018.md) |
-| 逆引き関係 | requires ← [TASK-058](../specs/TASK-058.md) (`TASK-057`) |
+| 逆引き関係 | requires ← [TASK-058](TASK-058.md) (`TASK-057`) |
 
 
 # TASK-057 scope の規範、結果のスキーマ、受入れの fixture を作る
