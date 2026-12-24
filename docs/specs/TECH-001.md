@@ -14,7 +14,7 @@
 | 状態 | `approved` |
 | 元パス | `.spec/technical/TECH-001.md` |
 | 宣言関係 | related: [REQ-009](REQ-009.md), related: [REQ-015](REQ-015.md), related: [REQ-018](REQ-018.md) |
-| 逆引き関係 | exit ← [PLAN-013](../archive/PLAN-013.md) (`TECH-001`), related ← [PLAN-013](../archive/PLAN-013.md) (`TECH-001`), related ← [PLAN-014](../archive/PLAN-014.md) (`TECH-001`), related ← [PLAN-016](PLAN-016.md) (`TECH-001`), related ← [REQ-018](REQ-018.md) (`TECH-001`), related ← [REQ-019](REQ-019.md) (`TECH-001`), related ← [REQ-024](REQ-024.md) (`TECH-001`), requires ← [TASK-048](../archive/TASK-048.md) (`TECH-001`), requires ← [TASK-049](../archive/TASK-049.md) (`TECH-001`), requires ← [TASK-054](TASK-054.md) (`TECH-001`) |
+| 逆引き関係 | exit ← [PLAN-013](../archive/PLAN-013.md) (`TECH-001`), related ← [PLAN-013](../archive/PLAN-013.md) (`TECH-001`), related ← [PLAN-014](../archive/PLAN-014.md) (`TECH-001`), related ← [PLAN-016](PLAN-016.md) (`TECH-001`), related ← [REQ-018](REQ-018.md) (`TECH-001`), related ← [REQ-019](REQ-019.md) (`TECH-001`), related ← [REQ-024](REQ-024.md) (`TECH-001`), requires ← [TASK-048](../archive/TASK-048.md) (`TECH-001`), requires ← [TASK-049](../archive/TASK-049.md) (`TECH-001`), requires ← [TASK-054](../archive/TASK-054.md) (`TECH-001`) |
 
 
 # TECH-001 用語集の多義語書き分け・訳語決定・改訂履歴・識別子改名表

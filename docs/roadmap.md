@@ -376,7 +376,7 @@ graph LR
 | 段階 | タイトル | 通過 | 担当 TASK |
 |---|---|---|---|
 | `P1` | 要件と計画 | ✅ 通過済 | - |
-| `P2` | 111 ベースライン ADR の正本移管・承認・ADR-108 definedBy 昇格と検証 | 未通過 | [TASK-054](specs/TASK-054.md) (`open`) |
+| `P2` | 111 ベースライン ADR の正本移管・承認・ADR-108 definedBy 昇格と検証 | 未通過 | [TASK-054](archive/TASK-054.md) (`done`) |
 
 ### [PLAN-017](archive/PLAN-017.md): Issue の受付、返信、クローズのスキル github-issue を作る（提案49 S4） (`done`)
 

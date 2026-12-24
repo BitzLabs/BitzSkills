@@ -14,7 +14,7 @@
 | 状態 | `active` |
 | 元パス | `.spec/plans/PLAN-016.md` |
 | 宣言関係 | exit: [REQ-024](REQ-024.md), related: [REQ-009](REQ-009.md), related: [REQ-010](REQ-010.md), related: [REQ-015](REQ-015.md), related: [REQ-018](REQ-018.md), related: [REQ-019](REQ-019.md), related: [REQ-024](REQ-024.md), related: [TECH-001](TECH-001.md), serves: [MS-001](MS-001.md) |
-| 逆引き関係 | x-plan ← [TASK-054](TASK-054.md) (`PLAN-016`) |
+| 逆引き関係 | x-plan ← [TASK-054](../archive/TASK-054.md) (`PLAN-016`) |
 
 
 # PLAN-016 リポジトリ自身の決定記録 ADR 111 件を .spec/decisions/ へ正本移管し用語集 ADR-108 の definedBy を昇格する（提案43 第4段・第4計画）
