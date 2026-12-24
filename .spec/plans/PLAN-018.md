@@ -1,0 +1,77 @@
+---
+id: PLAN-018
+title: "変えたファイルを TASK の変更範囲と比べるコマンド scope を作る（提案50 W1）"
+status: draft
+relations:
+  related:
+    - REQ-027
+phases:
+  - id: P1
+    title: "要求"
+    exit:
+      - spec: {id: REQ-027, status: approved}
+      - check: clean
+      - lint: clean
+      - manual: 独立の検分で REQ-027・PLAN-018・TASK-057・TASK-058・TASK-059 に重大な指摘が残っていないことを確かめた
+  - id: P2
+    title: "規範と実装"
+    exit:
+      - tasks: done
+      - check: clean
+      - lint: clean
+      - verify: {scope: phase}
+      - quality: {scope: phase}
+      - manual: PR #580 の変更で範囲の外の3つをすべて示し、TASK として進めた過去の PR で誤った指摘が増えていないことを確かめた
+  - id: P3
+    title: "このリポジトリでの利用"
+    exit:
+      - tasks: done
+      - check: clean
+      - lint: clean
+      - verify: {scope: phase}
+      - quality: {scope: phase}
+      - manual: 実際の PR の CI で、ジョブの要約に結果が示され、範囲の外のファイルがあっても必須のチェックが落ちないことを確かめた
+---
+
+# PLAN-018 変えたファイルを TASK の変更範囲と比べるコマンド scope を作る（提案50 W1）
+
+## 目的
+
+[提案50](../../docs/04.提案資料/50_GitHub支援の開発の振り返りとスキル・レビューの改善案.md) の W1 を実装する（REQ-027）。
+`bitz-sdd` に読み取りだけのコマンド `scope` を加え（0.16.0）、PR の前と CI で使う。
+
+## 非目標
+
+- 範囲の外の変更で CI を落とすこと。理由は下の「決めたいこと」の1にある
+- Core の `bitz check <TASK-ID>` の変更
+- 複合ワークスペースへの対応
+- `.agents/skills/` の複製と、スキルの本文の変更。複製の更新は提案48 §7 により別の TASK とする
+- `plan.json` と `review.json` の道具（W4）
+
+## 決めたいこと（利用者の判断を待つ）
+
+| # | 論点 | 案 | 理由 |
+|---|---|---|---|
+| 1 | CI での扱い | 要約に注意として示し、落とさない | TASK のない変更（提案資料、方針ファイルなど）は必ず範囲の外になる。下の調べで確かめた |
+| 2 | TASK を指定しない時に比べる相手 | `open` のすべての TASK | 経過の記録がある TASK に絞ると、記録を書く前の正しい変更まで外になる |
+| 3 | 並行する別の TASK の範囲に、偶然入る変更 | 入った TASK の ID を示し、人が見る。確実に比べたい時は TASK を指定する | 自動では、どの TASK の作業か決められない |
+| 4 | 範囲を同じ PR の中で広げた場合 | 今の版で比べ、広げた項目を示す | 正当な見直しを妨げず、後から範囲を合わせたことが見える |
+
+## 調べたこと（2026-12-24）
+
+`main` の最新の60のコミット（1番目の親の側）に、案2の規則を使い捨てのスクリプトで当てた。コマンドの実装ではないので、P2 で確かめ直す。
+
+- PR #580: 変えた3つがすべて範囲の外になった。
+- TASK の実装を進めた PR #555、#556、#564、#565、#566、#568、#575: 範囲の外は0件だった。
+- PR #572、#581: 完了した TASK の verify の記録のほかは、`docs/04.提案資料/` だけが外になった。記録は、REQ-027 では比べないファイルとする。
+- 提案資料と方針ファイルだけの変更: すべて外になった。
+
+## 進め方
+
+- **ADR**: 起こさない。ADR-091 の範囲の中で、読み取りだけのコマンドを加える。決定を変える必要が出たら、PLAN-016 の完了を待って起こす。
+- **P1**: 要求を独立に検分し、利用者が承認する。承認と同じ PR で、REQ-027 を `.spec/extensions/bitz-doc.yaml` の `sdd-extension` の章に加え、PLAN-018 を `active` にし、
+  `doc build` で生成し直して、`tests/tools/test_self_*_spec.py` を手元で実行する。
+- **P2**: 規範とスキーマは司令塔、fixture は `fixture-author`（TASK-057）、実装と単体試験は `implementer`（TASK-058）が受け持つ。`verify` の記録は、2つの TASK が終わってからまとめて採る。
+- **P3（TASK-059）**: CI のジョブと `AGENTS.md` の手順を加え、実際の PR で確かめる。
+- **提案50 の段2**: TASK-058 で、`agents/review-process.md` の方法を最初から試し、提案50 §5.7 の項目を記録する。
+- `record verify` と `plan pass` の記録を含む PR は、マージコミットで統合する。
