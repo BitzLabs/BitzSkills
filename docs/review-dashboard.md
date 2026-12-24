@@ -15,6 +15,19 @@
 | `REQ-024:AC-03` | [REQ-024](specs/REQ-024.md) | `Repository` | 制約: .spec/extensions/bitz-doc.yaml の sdd-extension 章に REQ-024 を収録し、decisions 章（「設計判断記録（ADR）」）を追加して accepted ADR 100 件を ID 昇順で漏れ・重複なく収録（superseded 11 件は章に含めない）したうえで、bitz-sdd lint --format json が EXT-CORE-*・DOC-CONFIG-*（error および DOC-CONFIG-UNCLASSIFIED）0 件で通過する |
 | `REQ-024:AC-04` | [REQ-024](specs/REQ-024.md) | `Repository` | 制約: .spec/glossary/10-flow.yaml の 5 語（TERM-FLOW-005〜009）へ definedBy: ["ADR-108"] を設定（全 10 ファイル・206 語のうち昇格済み 198 語・未昇格 8 語、notes に 定義元: ADR-108 と 構造と試験の層の基準（未移管） を保持）したうえで、bitz-sdd lint --format json が終了コード 0（GLOSSARY-SCHEMA、GLOSSARY-ID-DUPLICATE、GLOSSARY-DEFINED-BY-MISSING、GLOSSARY-DEFINED-BY-SUPERSEDED、GLOSSARY-RELATED-MISSING、GLOSSARY-FILE-UNKNOWN 診断 0 件）で通過し、111 ベースライン ADR に対する既知許容警告が GLOSSARY-FORBID-TERM 23 件（accepted 15 ADR・14 語）および ADR-SIZE 12 件（accepted 11 件・superseded 1 件）と一致する |
 | `REQ-024:AC-05` | [REQ-024](specs/REQ-024.md) | `Repository` | 応答: いずれも終了コード 0 で通過し、docs/book/decisions.md・accepted 個別ページ 100 件（docs/specs/ADR-*.md）・superseded アーカイブページ 11 件（docs/archive/ADR-*.md）・ADR-108 定義元双方向リンク付き docs/glossary.md を生成して docs/.bitz-doc-manifest.json に登録し、共存対象の手書き資産 6 項目を管理マニフェストに含めず内容を変更も削除もしない |
+| `REQ-027:AC-01` | [REQ-027](specs/REQ-027.md) | `ScopeCheck` | 応答: そのすべてのパスを示し、終了コード1で終わる |
+| `REQ-027:AC-02` | [REQ-027](specs/REQ-027.md) | `ScopeCheck` | 応答: 終了コード0で終わる |
+| `REQ-027:AC-03` | [REQ-027](specs/REQ-027.md) | `ScopeCheck` | 応答: そのパスと、入る TASK のすべての ID を示す |
+| `REQ-027:AC-04` | [REQ-027](specs/REQ-027.md) | `ScopeCheck` | 応答: 比べる TASK と待っている TASK の ID、比べないファイルのパスを理由ごとに示し、比べる TASK のものでない記録を、ほかと分けて示す |
+| `REQ-027:AC-05` | [REQ-027](specs/REQ-027.md) | `ScopeCheck` | 応答: その TASK の ID と、加えた項目（基準版にない TASK では、すべての項目）を示す |
+| `REQ-027:AC-06` | [REQ-027](specs/REQ-027.md) | `ScopeCheck` | 応答: 比べる TASK がないことを示し、比べないファイルを除くすべての変えたファイルを、範囲の外のファイルとする |
+| `REQ-027:AC-07` | [REQ-027](specs/REQ-027.md) | `ScopeCheck` | 応答: 理由を示し、比較の結果を示さずに、終了コード3で終わる |
+| `REQ-027:AC-08` | [REQ-027](specs/REQ-027.md) | `ScopeCheck` | 制約: ワークスペースのファイル、Git の参照、ステージした内容を変えない |
+| `REQ-027:AC-09` | [REQ-027](specs/REQ-027.md) | `ScopeJob` | 応答: 範囲の外のファイル、比べた TASK、待っている TASK、TASK ごとの範囲に入ったファイル、AC-05 の加えた項目、比べる TASK のものでない記録を、ジョブの要約に示す |
+| `REQ-027:AC-10` | [REQ-027](specs/REQ-027.md) | `ScopeJob` | 応答: ジョブを失敗とせず、注意として示す |
+| `REQ-027:AC-11` | [REQ-027](specs/REQ-027.md) | `ScopeJob` | 応答: ジョブを失敗とする |
+| `REQ-027:AC-12` | [REQ-027](specs/REQ-027.md) | `ScopeJob` | 応答: 示していない件数を要約に示し、切る前の一覧をジョブのログに示す |
+| `REQ-027:AC-13` | [REQ-027](specs/REQ-027.md) | `ScopeJob` | 制約: 変えたファイルのパス、changes の項目、ScopeCheck の理由の文を、要約の書式と、ワークフローの命令として解釈されない形で示す |
 
 ## 未解決の問い・検討
 
