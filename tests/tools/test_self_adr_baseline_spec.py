@@ -596,6 +596,35 @@ def is_later_adr_id(doc_id: str) -> bool:
     return match is not None and int(match.group(1)) > len(ALL_ADR_IDS)
 
 
+def later_revision_line_numbers(text: str) -> frozenset[int]:
+    """ADR-112 以降による部分改訂の記録（ADR-033 の Decision 3）の行番号（1 始まり）を返す。
+
+    対象は、`Notes` の箇条書き 1 行と `Revision History` の表 1 行のうち、ADR-112 以降の ID を書いたものだけとする。
+    ほかの節の行と、後継の ID のない行は対象にしない。元からある行を書き換えれば、元の行が欠けて突合で検出される。
+    """
+    prefixes = {"## Notes": "- ", "## Revision History": "| "}
+    prefix: str | None = None
+    found: set[int] = set()
+    for lineno, line in enumerate(text.splitlines(), start=1):
+        if line.startswith("## "):
+            prefix = prefixes.get(line)
+        elif prefix is not None and line.startswith(prefix):
+            if any(is_later_adr_id(ref) for ref in re.findall(r"ADR-\d+", line)):
+                found.add(lineno)
+    return frozenset(found)
+
+
+def strip_later_revisions(text: str) -> str:
+    """後の部分改訂の記録の行を除く。記録のために新設した `Notes` は、空になれば見出しごと除く。"""
+    removed = later_revision_line_numbers(text)
+    if not removed:
+        return text
+    kept = "".join(
+        line for lineno, line in enumerate(text.splitlines(keepends=True), start=1) if lineno not in removed
+    )
+    return re.sub(r"^## Notes\n\n+(?=## )", "", kept, flags=re.M)
+
+
 def validate_doc_config_decisions(config: dict[str, Any]) -> list[str]:
     """bitz-doc.yaml の `sdd-extension` 章（REQ-024）と `decisions` 章（accepted 100 件）を検査する。"""
     errors: list[str] = []
@@ -967,9 +996,10 @@ def _verify_three_tier_links(workspace: Path, *, check_root_only: bool = False) 
                 (pub_parts, pub_text),
             )
 
+        later_lines = later_revision_line_numbers(text)
         for tier_idx, (base_parts, tier_text) in enumerate(tiers):
             for lineno, raw_target in extract_relative_links(tier_text):
-                if tier_idx == 0:
+                if tier_idx == 0 and lineno not in later_lines:
                     total_links += 1
                 resolved = collapse_relative_target(base_parts, raw_target)
                 if resolved is None:
@@ -1023,6 +1053,8 @@ class SelfAdrBaselineSpecTests(unittest.TestCase):
             self.assertTrue(path.is_file() and not path.is_symlink(), f"通常ファイルではありません: {path}")
             adr_texts[aid] = path.read_text(encoding="utf-8")
 
+        # 移管の後に ADR-112 以降が加えた部分改訂の記録を除いて、移管した時の本文と突き合わせる
+        adr_texts = {aid: strip_later_revisions(text) for aid, text in adr_texts.items()}
         source_texts, broken_by_adr = _load_legacy_adrs()
         # 55 件は延べ数。broken_by_adr は URL の集合なので、本文での出現回数を数える
         broken_occurrences = sum(
