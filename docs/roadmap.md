@@ -71,6 +71,10 @@ graph LR
   PLAN_017_P1["PLAN-017/P1#58; 要求"]
   PLAN_017_P2["PLAN-017/P2#58; スキルとひな形"]
   PLAN_017_P3["PLAN-017/P3#58; このリポジトリでの試行"]
+  PLAN_018["PLAN-018#58; 変えたファイルを TASK の変更範囲と比べるコマンド scope を作る（提案50 W1）"]
+  PLAN_018_P1["PLAN-018/P1#58; 要求"]
+  PLAN_018_P2["PLAN-018/P2#58; 規範と実装"]
+  PLAN_018_P3["PLAN-018/P3#58; このリポジトリでの利用"]
   TASK_002["TASK-002#58; linksとgraphの規範とスキーマを書く"]
   TASK_003["TASK-003#58; linksとgraphのfixtureを作る"]
   TASK_004["TASK-004#58; linksとgraphを実装する"]
@@ -126,6 +130,9 @@ graph LR
   TASK_054["TASK-054#58; 決定記録 ADR 111 件の正本移管・decisions 章収録・用語集 ADR-108 昇格・検証試験の実装"]
   TASK_055["TASK-055#58; github-issue スキルの本文、返信の型、Issue のひな形を作る"]
   TASK_056["TASK-056#58; このリポジトリに Issue のひな形とラベルを置き、github-issue を試す"]
+  TASK_057["TASK-057#58; scope の規範、結果のスキーマ、受入れの fixture を作る"]
+  TASK_058["TASK-058#58; bitz-sdd に scope を実装する"]
+  TASK_059["TASK-059#58; scope を CI と PR の前の手順で使う"]
   MS_001 -->|serves| PLAN_011
   MS_001 -->|serves| PLAN_013
   MS_001 -->|serves| PLAN_014
@@ -231,6 +238,12 @@ graph LR
   PLAN_017 -->|phase| PLAN_017_P3
   PLAN_017_P2 -->|task| TASK_055
   PLAN_017_P3 -->|task| TASK_056
+  PLAN_018 -->|phase| PLAN_018_P1
+  PLAN_018 -->|phase| PLAN_018_P2
+  PLAN_018 -->|phase| PLAN_018_P3
+  PLAN_018_P2 -->|task| TASK_057
+  PLAN_018_P2 -->|task| TASK_058
+  PLAN_018_P3 -->|task| TASK_059
 ```
 
 ## マイルストーン一覧
@@ -372,3 +385,11 @@ graph LR
 | `P1` | 要求 | ✅ 通過済 | - |
 | `P2` | スキルとひな形 | ✅ 通過済 | [TASK-055](archive/TASK-055.md) (`done`) |
 | `P3` | このリポジトリでの試行 | ✅ 通過済 | [TASK-056](archive/TASK-056.md) (`done`) |
+
+### [PLAN-018](specs/PLAN-018.md): 変えたファイルを TASK の変更範囲と比べるコマンド scope を作る（提案50 W1） (`active`)
+
+| 段階 | タイトル | 通過 | 担当 TASK |
+|---|---|---|---|
+| `P1` | 要求 | ✅ 通過済 | - |
+| `P2` | 規範と実装 | 未通過 | [TASK-057](specs/TASK-057.md) (`open`), [TASK-058](specs/TASK-058.md) (`open`) |
+| `P3` | このリポジトリでの利用 | 未通過 | [TASK-059](specs/TASK-059.md) (`open`) |
