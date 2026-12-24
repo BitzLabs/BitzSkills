@@ -296,6 +296,8 @@
 | `DOC-CONFIG-SCHEMA-011` | 章立てマニフェストが存在しない場合は DOC-CONFIG-SCHEMA にならない | `DOC-CONFIG-SCHEMA` | 13 §2 |
 | `DOC-CONFIG-SCHEMA-012` | scope は、基準版の章立てマニフェストの誤りと、今の版の管理マニフェストのシンボリックリンクの両方の診断を返す | `DOC-CONFIG-SCHEMA`、`DOC-MANIFEST-INVALID` | 14 §5.1、§1 の5（両方の版）、13 §2・§3、REQ-027 AC-07 |
 | `DOC-CONFIG-SCHEMA-013` | scope は、章立てマニフェストが両方の版で値を使えなければ、1件にまとめた DOC-CONFIG-SCHEMA で error になる | `DOC-CONFIG-SCHEMA` | 14 §5.1、13 §2、01 §6.1、REQ-027 AC-07 |
+| `DOC-CONFIG-SCHEMA-014` | scope は、基準版の .spec/extensions がシンボリックリンクなら、先に妥当な章立てマニフェストがあってもたどらずに DOC-CONFIG-SCHEMA とし、その版の既定の docs の壊れた管理マニフェストは調べない | `DOC-CONFIG-SCHEMA`、`DOC-MANIFEST-INVALID` | 14 §5.1（途中の要素のシンボリックリンク、値を使えない版の管理マニフェスト）、REQ-027 AC-07 |
+| `DOC-CONFIG-SCHEMA-015` | scope は、今の版の .spec/extensions がシンボリックリンクなら、先に妥当な章立てマニフェストがあってもたどらずに DOC-CONFIG-SCHEMA とし、その版の既定の docs の壊れた管理マニフェストは調べない | `DOC-CONFIG-SCHEMA`、`DOC-MANIFEST-INVALID` | 14 §5.1（途中の要素のシンボリックリンク、値を使えない版の管理マニフェスト）、REQ-027 AC-07 |
 | `DOC-CONFIG-UNCLASSIFIED-001` | chapters ありで未分類の現行有効文書がある場合は lint で DOC-CONFIG-UNCLASSIFIED（info）になる | `DOC-CONFIG-UNCLASSIFIED` | 13 §2.1 |
 | `DOC-CONFIG-UNCLASSIFIED-002` | chapters ありで未分類の現行有効文書がある場合は doc build で info 診断を出しつつ book/unclassified.md を生成して通過する | `DOC-CONFIG-UNCLASSIFIED` | 13 §1.2、§2.1、§4、§4.1、§6 |
 | `DOC-CONFIG-UNCLASSIFIED-003` | chapters 未指定または空配列のときは現行有効文書があっても DOC-CONFIG-UNCLASSIFIED にならない | `DOC-CONFIG-UNCLASSIFIED` | 13 §2.1 |
@@ -307,6 +309,7 @@
 | `DOC-MANIFEST-INVALID-003` | 既存の .bitz-doc-manifest.json がシンボリックリンクの場合は DOC-MANIFEST-INVALID で停止する | `DOC-MANIFEST-INVALID` | 13 §1.2 の8、§3、§6 |
 | `DOC-MANIFEST-INVALID-004` | 妥当な .bitz-doc-manifest.json がある場合の再生成は DOC-MANIFEST-INVALID にならない | `DOC-MANIFEST-INVALID` | 13 §3、§6 |
 | `DOC-MANIFEST-INVALID-005` | scope は、基準版の outputDir の壊れた JSON の管理マニフェストと、今の版の outputDir のスキーマに合わない管理マニフェストの両方に DOC-MANIFEST-INVALID を返す | `DOC-MANIFEST-INVALID` | 14 §5.1、§1 の5（両方の版）、13 §3、REQ-027 AC-07 |
+| `DOC-MANIFEST-INVALID-006` | scope は、基準版の outputDir 自身と、今の版の outputDir の途中のディレクトリがシンボリックリンクなら、先に妥当な管理マニフェストがあってもたどらず、両方の DOC-MANIFEST-INVALID を返す | `DOC-MANIFEST-INVALID` | 14 §5.1（途中の要素のシンボリックリンク）、§1 の5（両方の版）、REQ-027 AC-07 |
 | `DOC-MULTI-BUILD-001` | 複合ワークスペースのルートから doc build を実行すると全体表紙と <ws-id>/ 配下に全ワークスペース分を一括生成し手書き資料と共存する | — | 13 §7.1〜§7.3、§7.6 |
 | `DOC-MULTI-BUILD-002` | 複合ワークスペースのメンバー配下サブディレクトリから doc build を実行してもルート実行と同一の docs/ 配下・マニフェスト・結果 JSON になる | — | 13 §7.1〜§7.3、§7.6 |
 | `DOC-MULTI-BUILD-003` | 複合ワークスペースで --workspace にメンバー配下を指定し --format を省いた doc build は text 出力でルート docs/ へ生成し終了コード 0 になる | — | 13 §7.1、§7.6、01 §3、§6.2 |
@@ -1072,6 +1075,8 @@
 | `SCOPE-TASK-UNREADABLE-003` | .spec/tasks 自身がシンボリックリンクなら、.spec/tasks に SCOPE-TASK-UNREADABLE を返す | `SCOPE-TASK-UNREADABLE` | 14 §3.1、REQ-027 AC-07 |
 | `SCOPE-TASK-UNREADABLE-004` | 今の版の TASK の置き場に、取得していないサブモジュール（インデックスのモード 160000）か、.git という名前の項目を持つディレクトリがあれば、その場所に SCOPE-TASK-UNREADABLE を返す | `SCOPE-TASK-UNREADABLE` | 14 §3.1（別の Git のリポジトリ）、REQ-027 AC-07 |
 | `SCOPE-TASK-UNREADABLE-005` | BOM や CRLF のある文書、changes と relations のない文書、名前が .md で終わるディレクトリの中の文書は読め、.md で終わらないファイルは対象にせず、両方の版で SCOPE-TASK-UNREADABLE にならない | `SCOPE-TASK-UNREADABLE` | 14 §3.1、01 §4.3・§5、REQ-027 AC-02 |
+| `SCOPE-TASK-UNREADABLE-006` | 基準版の .spec/tasks 自身が通常のファイルなら .spec/tasks に、今の版の .git がシンボリックリンクのディレクトリならそのディレクトリだけに SCOPE-TASK-UNREADABLE を返し、その中のリンクと別のリポジトリは返さない | `SCOPE-TASK-UNREADABLE` | 14 §3.1（.spec/tasks 自身、別の Git のリポジトリの中）、§1 の3（両方の版）、REQ-027 AC-07 |
+| `SCOPE-TASK-UNREADABLE-007` | 今の版の .spec/tasks 自身が通常のファイルなら、.spec/tasks に SCOPE-TASK-UNREADABLE を返す | `SCOPE-TASK-UNREADABLE` | 14 §3.1（.spec/tasks 自身）、REQ-027 AC-07 |
 | `SCOPE-TASKS-001` | 2つの TASK の範囲に入るファイルは両方の ID を示し、待っている TASK は理由の TASK とともに waiting に示して、その範囲にだけ入るファイルを範囲の外とする | — | 14 §3.2、§5 の6、§6（inside、waiting）、REQ-027 AC-03・AC-04 |
 | `SCOPE-WORKSPACE-001` | リポジトリの中の下のディレクトリのワークスペースでは、中のパスをワークスペースからの相対パスで比べ、外のファイル（未追跡を含む）は changes に同じ字句があってもリポジトリのルートからの相対パスで outsideWorkspace に示し、それだけで failed になる | — | 14 §1 の6、§4、§6（outsideWorkspace）、01 §2、REQ-027 AC-01 |
 | `SCOPE-WORKSPACE-002` | ワークスペースのルートと同じパスのファイルを消した変更はワークスペースの外とし、基準版にワークスペースがなければ、どの TASK も基準版にないものとする | — | 14 §4（ワークスペースのルート自身）、§3.4、§5 の7（.spec/bitz.yaml）、REQ-027 AC-01・AC-05 |

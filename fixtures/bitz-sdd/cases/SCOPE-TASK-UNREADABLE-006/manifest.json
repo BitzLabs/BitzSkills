@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1.0",
+  "id": "SCOPE-TASK-UNREADABLE-006",
+  "description": "基準版の .spec/tasks 自身が通常のファイルなら .spec/tasks に、今の版の .git がシンボリックリンクのディレクトリならそのディレクトリだけに SCOPE-TASK-UNREADABLE を返し、その中のリンクと別のリポジトリは返さない",
+  "covers": [
+    "SCOPE-TASK-UNREADABLE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "scope",
+    "--base",
+    "{{commit:1}}",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "delete": [
+        ".spec/tasks"
+      ],
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    },
+    {
+      "overlay": "work2",
+      "generate": [
+        {
+          "path": ".spec/tasks/x/y/.git",
+          "bytes": 1
+        }
+      ],
+      "symlinks": [
+        {
+          "path": ".spec/tasks/x/.git",
+          "target": "../../../nowhere"
+        },
+        {
+          "path": ".spec/tasks/x/link.md",
+          "target": "../TASK-001.md"
+        }
+      ]
+    }
+  ]
+}

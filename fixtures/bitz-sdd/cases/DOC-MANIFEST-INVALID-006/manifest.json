@@ -1,0 +1,43 @@
+{
+  "schemaVersion": "1.0",
+  "id": "DOC-MANIFEST-INVALID-006",
+  "description": "scope は、基準版の outputDir 自身と、今の版の outputDir の途中のディレクトリがシンボリックリンクなら、先に妥当な管理マニフェストがあってもたどらず、両方の DOC-MANIFEST-INVALID を返す",
+  "covers": [
+    "DOC-MANIFEST-INVALID"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "scope",
+    "--base",
+    "{{commit:1}}",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "symlinks": [
+        {
+          "path": "docs",
+          "target": "real"
+        }
+      ],
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work",
+      "delete": [
+        "docs"
+      ],
+      "symlinks": [
+        {
+          "path": "out",
+          "target": "real"
+        }
+      ],
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    }
+  ]
+}

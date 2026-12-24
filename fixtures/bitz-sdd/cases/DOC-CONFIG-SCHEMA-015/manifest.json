@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "1.0",
+  "id": "DOC-CONFIG-SCHEMA-015",
+  "description": "scope は、今の版の .spec/extensions がシンボリックリンクなら、先に妥当な章立てマニフェストがあってもたどらずに DOC-CONFIG-SCHEMA とし、その版の既定の docs の壊れた管理マニフェストは調べない",
+  "covers": [
+    "DOC-CONFIG-SCHEMA",
+    "DOC-MANIFEST-INVALID"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "scope",
+    "--base",
+    "{{commit:1}}",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work",
+      "symlinks": [
+        {
+          "path": ".spec/extensions",
+          "target": "../ext"
+        }
+      ],
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    }
+  ]
+}
