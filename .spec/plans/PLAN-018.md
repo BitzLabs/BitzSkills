@@ -31,6 +31,16 @@ phases:
       - verify: {scope: phase}
       - quality: {scope: phase}
       - manual: "PR #580 の変更で範囲の外の3つをすべて示し、TASK として進めた過去の PR で範囲の外の件数が「調べたこと」より増えていないことを確かめた"
+    passed:
+      commit: "fce9fa998673973ce0dd3bfdb078cd5dc289997f"
+      at: "2026-12-24"
+      by: "Hide"
+      manual:
+        - condition: "PR #580 の変更で範囲の外の3つをすべて示し、TASK として進めた過去の PR で範囲の外の件数が「調べたこと」より増えていないことを確かめた"
+          result: "PR #580 の3つのファイルをすべて示し、TASK として進めた PR を含む19件で、範囲の外の件数が「調べたこと」と一致し、増えていない（TASK-058 の live-check.md）"
+      notes:
+        - "検査の変更（.spec/requirements/REQ-027.md、tests/bitz-sdd/test_scope.py、tests/unit/bitz-sdd/test_scope_rules.py）: REQ-027 の AC-01〜AC-08 に試験を登録し、新しい試験を2つ加えただけで、検査は弱めていない"
+        - "通過の条件の変更（条件の履歴 2 件）: 条件の文は承認の時から変えていない。引用符がなく、# から後が読まれていなかったのを直した"
   - id: P3
     title: "このリポジトリでの利用"
     exit:
