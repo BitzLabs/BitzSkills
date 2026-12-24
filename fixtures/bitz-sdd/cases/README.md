@@ -41,6 +41,7 @@
 
 - 中に別の Git のリポジトリがあるディレクトリは、Git のディレクトリの形をした、追跡する `store/`（コミットの ID を書いた `HEAD`、`objects/`、`refs/`）を指すシンボリックリンク `.git` を `symlinks` で作って表す（`.git` という名前のファイルは、このリポジトリに置けないため）。
   そのディレクトリをコミットするとモード `160000` の項目になり、後の段で `.git` を消すと、取得していないサブモジュールになる。
+  さらに、空になった場所を `symlinks` でリンクに替えてコミットし、次の段でリンクを消すと、モード `160000` の項目はインデックスからも消え、基準版だけに残せる。
 - NFD の名前のファイルは `generate` で作り、`manifest.json` と `expected.json` では結合文字を `\uXXXX` で書く。
 - ディレクトリをシンボリックリンクに替えるには、前の段の `delete` で中のファイルを消してコミットし、次の段の `symlinks` で同じパスにリンクを作る（空になったディレクトリは、道具がリンクに替える）。
 - `SCOPE-PATH-002` は、Git がファイルの名前を NFD のまま出すことを前提にする。Linux でだけ確かめた。macOS の Git は、既定で名前を NFC に直して出す（`core.precomposeUnicode`）とされるので、macOS では一致しない見込みである（macOS では実行していない）。
@@ -1083,6 +1084,7 @@
 | `SCOPE-TASK-UNREADABLE-005` | BOM や CRLF のある文書、changes と relations のない文書、名前が .md で終わるディレクトリの中の文書は読め、.md で終わらないファイルは対象にせず、両方の版で SCOPE-TASK-UNREADABLE にならない | `SCOPE-TASK-UNREADABLE` | 14 §3.1、01 §4.3・§5、REQ-027 AC-02 |
 | `SCOPE-TASK-UNREADABLE-006` | 基準版の .spec/tasks 自身が通常のファイルなら .spec/tasks に、今の版の .git がシンボリックリンクのディレクトリならそのディレクトリだけに SCOPE-TASK-UNREADABLE を返し、その中のリンクと別のリポジトリは返さない | `SCOPE-TASK-UNREADABLE` | 14 §3.1（.spec/tasks 自身、別の Git のリポジトリの中）、§1 の3（両方の版）、REQ-027 AC-07 |
 | `SCOPE-TASK-UNREADABLE-007` | 今の版の .spec/tasks 自身が通常のファイルなら、.spec/tasks に SCOPE-TASK-UNREADABLE を返す | `SCOPE-TASK-UNREADABLE` | 14 §3.1（.spec/tasks 自身）、REQ-027 AC-07 |
+| `SCOPE-TASK-UNREADABLE-008` | 基準版の .spec 自身が別の Git のリポジトリ（モード 160000）なら、今の版で普通のディレクトリに直し、変えたファイルがどれも done の TASK の範囲に入っても、.spec だけに SCOPE-TASK-UNREADABLE を返す | `SCOPE-TASK-UNREADABLE` | 14 §3.1（.spec 自身）、REQ-027 AC-07 |
 | `SCOPE-TASKS-001` | 2つの TASK の範囲に入るファイルは両方の ID を示し、待っている TASK は理由の TASK とともに waiting に示して、その範囲にだけ入るファイルを範囲の外とする | — | 14 §3.2、§5 の6、§6（inside、waiting）、REQ-027 AC-03・AC-04 |
 | `SCOPE-WORKSPACE-001` | リポジトリの中の下のディレクトリのワークスペースでは、中のパスをワークスペースからの相対パスで比べ、外のファイル（未追跡と、別の Git のリポジトリがあるディレクトリを含む）は changes に同じ字句があってもリポジトリのルートからの相対パスで outsideWorkspace に示し、それだけで failed になる | — | 14 §1 の6、§4、§6（outsideWorkspace）、01 §2、REQ-027 AC-01 |
 | `SCOPE-WORKSPACE-002` | ワークスペースのルートと同じパスのファイルを消した変更はワークスペースの外とし、基準版にワークスペースがなければ、どの TASK も基準版にないものとする | — | 14 §4（ワークスペースのルート自身）、§3.4、§5 の7（.spec/bitz.yaml）、REQ-027 AC-01・AC-05 |
