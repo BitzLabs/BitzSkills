@@ -391,5 +391,5 @@ graph LR
 | 段階 | タイトル | 通過 | 担当 TASK |
 |---|---|---|---|
 | `P1` | 要求 | ✅ 通過済 | - |
-| `P2` | 規範と実装 | 未通過 | [TASK-057](archive/TASK-057.md) (`done`), [TASK-058](archive/TASK-058.md) (`done`) |
+| `P2` | 規範と実装 | ✅ 通過済 | [TASK-057](archive/TASK-057.md) (`done`), [TASK-058](archive/TASK-058.md) (`done`) |
 | `P3` | このリポジトリでの利用 | 未通過 | [TASK-059](specs/TASK-059.md) (`open`) |
