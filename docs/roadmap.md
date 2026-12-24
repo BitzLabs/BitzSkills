@@ -67,6 +67,10 @@ graph LR
   PLAN_016["PLAN-016#58; リポジトリ自身の決定記録 ADR 111 件を .spec/decisions/ へ正本移管し用語集 ADR-108 の definedBy を昇格する（提案43 第4段・第4計画）"]
   PLAN_016_P1["PLAN-016/P1#58; 要件と計画"]
   PLAN_016_P2["PLAN-016/P2#58; 111 ベースライン ADR の正本移管・承認・ADR-108 definedBy 昇格と検証"]
+  PLAN_017["PLAN-017#58; Issue の受付、返信、クローズのスキル github-issue を作る（提案49 S4）"]
+  PLAN_017_P1["PLAN-017/P1#58; 要求"]
+  PLAN_017_P2["PLAN-017/P2#58; スキルとひな形"]
+  PLAN_017_P3["PLAN-017/P3#58; このリポジトリでの試行"]
   TASK_002["TASK-002#58; linksとgraphの規範とスキーマを書く"]
   TASK_003["TASK-003#58; linksとgraphのfixtureを作る"]
   TASK_004["TASK-004#58; linksとgraphを実装する"]
@@ -120,6 +124,8 @@ graph LR
   TASK_052["TASK-052#58; 作業ブランチとワークツリーを消す前の確認を作る"]
   TASK_053["TASK-053#58; github-pr スキルを書き、このリポジトリの作業で試す"]
   TASK_054["TASK-054#58; 決定記録 ADR 111 件の正本移管・decisions 章収録・用語集 ADR-108 昇格・検証試験の実装"]
+  TASK_055["TASK-055#58; github-issue スキルの本文、返信の型、Issue のひな形を作る"]
+  TASK_056["TASK-056#58; このリポジトリに Issue のひな形とラベルを置き、github-issue を試す"]
   MS_001 -->|serves| PLAN_011
   MS_001 -->|serves| PLAN_013
   MS_001 -->|serves| PLAN_014
@@ -220,6 +226,11 @@ graph LR
   PLAN_016 -->|phase| PLAN_016_P1
   PLAN_016 -->|phase| PLAN_016_P2
   PLAN_016_P2 -->|task| TASK_054
+  PLAN_017 -->|phase| PLAN_017_P1
+  PLAN_017 -->|phase| PLAN_017_P2
+  PLAN_017 -->|phase| PLAN_017_P3
+  PLAN_017_P2 -->|task| TASK_055
+  PLAN_017_P3 -->|task| TASK_056
 ```
 
 ## マイルストーン一覧
@@ -339,13 +350,13 @@ graph LR
 | `P1` | 要件と計画 | ✅ 通過済 | - |
 | `P2` | 27 ベースライン TECH の正本移管・承認・definedBy 昇格と検証 | ✅ 通過済 | [TASK-049](archive/TASK-049.md) (`done`) |
 
-### [PLAN-015](specs/PLAN-015.md): Git と PR の作業のスキル github-pr と、開始・統合・片付けの前の確認を作る（提案49 S3） (`active`)
+### [PLAN-015](archive/PLAN-015.md): Git と PR の作業のスキル github-pr と、開始・統合・片付けの前の確認を作る（提案49 S3） (`done`)
 
 | 段階 | タイトル | 通過 | 担当 TASK |
 |---|---|---|---|
 | `P1` | 決定と要求 | ✅ 通過済 | - |
-| `P2` | 3つの確認 | 未通過 | [TASK-050](archive/TASK-050.md) (`done`), [TASK-051](archive/TASK-051.md) (`done`), [TASK-052](specs/TASK-052.md) (`open`) |
-| `P3` | スキルと実地の試行 | 未通過 | [TASK-053](specs/TASK-053.md) (`open`) |
+| `P2` | 3つの確認 | ✅ 通過済 | [TASK-050](archive/TASK-050.md) (`done`), [TASK-051](archive/TASK-051.md) (`done`), [TASK-052](archive/TASK-052.md) (`done`) |
+| `P3` | スキルと実地の試行 | ✅ 通過済 | [TASK-053](archive/TASK-053.md) (`done`) |
 
 ### [PLAN-016](specs/PLAN-016.md): リポジトリ自身の決定記録 ADR 111 件を .spec/decisions/ へ正本移管し用語集 ADR-108 の definedBy を昇格する（提案43 第4段・第4計画） (`active`)
 
@@ -353,3 +364,11 @@ graph LR
 |---|---|---|---|
 | `P1` | 要件と計画 | 未通過 | - |
 | `P2` | 111 ベースライン ADR の正本移管・承認・ADR-108 definedBy 昇格と検証 | 未通過 | [TASK-054](specs/TASK-054.md) (`open`) |
+
+### [PLAN-017](archive/PLAN-017.md): Issue の受付、返信、クローズのスキル github-issue を作る（提案49 S4） (`done`)
+
+| 段階 | タイトル | 通過 | 担当 TASK |
+|---|---|---|---|
+| `P1` | 要求 | ✅ 通過済 | - |
+| `P2` | スキルとひな形 | ✅ 通過済 | [TASK-055](archive/TASK-055.md) (`done`) |
+| `P3` | このリポジトリでの試行 | ✅ 通過済 | [TASK-056](archive/TASK-056.md) (`done`) |

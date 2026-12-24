@@ -6,6 +6,7 @@
 import json
 from pathlib import Path
 import shutil
+import subprocess
 import sys
 import unittest
 
@@ -13,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from github_harness import (  # noqa: E402
     COMMIT, DEFAULT_PYCACHE, HEAD, POLICY as POLICY_ENDPOINT, REPOSITORY, SCRIPTS, SECRET, Result, ToolCase, failure, http, not_found,
-    policy_file,
+    IDENTITY, policy_file,
 )
 from settings_replies import (  # noqa: E402
     ACTIONS, ALERTS, CLASSIC, FORK, LABELS, POLICY, PULL_1, PULL_2, PULLS, REPORTING, RULES, RULESET,
@@ -466,6 +467,16 @@ class ProcessTests(CheckCase):
         return {str(path.relative_to(root)): (path.stat().st_mode, path.stat().st_mtime_ns,
                                               path.read_bytes() if path.is_file() else b"")
                 for path in sorted(root.rglob("*"))}
+
+    def test_no_maintenance_in_the_background(self):
+        """試験のコミットは、Git の保守を起動しない。裏で続くと、「何も書かない」ことの試験が、時々失敗する。"""
+        self.init_repository()
+        self.write("a.txt", "a")
+        self.git("add", "--", "a.txt")
+        for environment, started in ((IDENTITY, False), ({**IDENTITY, "GIT_CONFIG_COUNT": "0"}, True)):
+            completed = subprocess.run([str(self.bin / "git"), "commit", "-q", "--allow-empty", "-m", "a"], cwd=self.work, capture_output=True,
+                                       text=True, env=self.environment(**environment, GIT_TRACE="1"), timeout=60, check=True)
+            self.assertEqual("maintenance run --auto" in completed.stderr, started, completed.stderr)
 
     def test_only_gets_and_nothing_is_written(self):
         """AC-01: 要求はすべて GET で、作業ツリーに置いた道具を実行しても、ファイル、Git の状態、`__pycache__` が増えない。"""

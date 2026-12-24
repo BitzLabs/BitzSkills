@@ -1,4 +1,4 @@
-"""PR、コミット、ファイル、レビューの応答の解釈の単体試験（REQ-021 AC-02、AC-25、規範 04 §2）。"""
+"""PR、コミット、ファイル、レビューの応答の解釈の単体試験（REQ-021 AC-02、AC-25、規範 04 §2、REQ-022 AC-02、AC-09、規範 05 §2、§3）。"""
 
 import json
 from pathlib import Path
@@ -10,7 +10,7 @@ sys.path.insert(0, str(SCRIPTS))
 
 from bitz_github import api, pulls  # noqa: E402
 from bitz_github.problem import Problem  # noqa: E402
-from bitz_github.pulls import Commit, PullRequest, Review  # noqa: E402
+from bitz_github.pulls import AssociatedPull, Commit, PullRequest, Review  # noqa: E402
 from bitz_github.reading import Listing, Reading  # noqa: E402
 
 HEAD = "a" * 40
@@ -119,9 +119,34 @@ class ElementTests(unittest.TestCase):
             self.assertIn(part, found.reason)
         self.assertEqual(pulls.counted_by_reply(Listing((), "途中", total=5)).reason, "途中")
 
+    def test_associated_pulls(self):
+        """REQ-022 AC-02、AC-09: コミットを含む PR の要素。`merged_at` が `null` なら統合していない。形の違う要素は読まない。"""
+        def element(**changes: object) -> dict:
+            found = {"number": 7, "merged_at": "2026-01-01T00:00:00Z", "state": "closed", "head": {"ref": "x", "sha": HEAD, "repo": None},
+                     "base": {"ref": "main", "repo": {"full_name": "owner/repo"}}, **changes}
+            return {name: value for name, value in found.items() if value is not DROP}
+
+        self.assertEqual(pulls.parse_associated(element()), AssociatedPull(7, True, "main", "owner/repo", HEAD))
+        self.assertEqual(pulls.parse_associated(element(merged_at=None)), AssociatedPull(7, False, "main", "owner/repo", HEAD))
+        broken = [element(**{name: value}) for name in ("number", "merged_at", "base", "head") for value in (DROP, True, [])]
+        broken += [element(number=None), element(number="7"), element(head={"sha": None}), element(base={"ref": "main"}),
+                   element(base={"ref": "main", "repo": None}), element(base={"ref": None, "repo": {"full_name": "owner/repo"}}), None, [], "x"]
+        for value in broken:
+            with self.subTest(value=value):
+                self.assertIsNone(pulls.parse_associated(value))
+
+    def test_unknown_commit(self):
+        """REQ-022、規範 05 §2: 422で、`message` が決まった文面で始まる場合だけを、GitHub にコミットがないとする。"""
+        unknown = {"message": f"No commit found for SHA: {HEAD}"}
+        self.assertTrue(pulls.is_unknown_commit(reply(422, unknown)))
+        for raw in (reply(404, unknown), reply(200, unknown), reply(422, {"message": "Validation Failed"}), reply(422, {"message": None}),
+                    reply(422, {"message": f"x No commit found for SHA: {HEAD}"}), reply(422, []), api.RawReply(api.TIMEOUT), api.RawReply(api.DONE, 1)):
+            self.assertFalse(pulls.is_unknown_commit(raw))
+
     def test_paths(self):
         self.assertEqual(pulls.pull_path(5), "/pulls/5")
         self.assertEqual(pulls.compare_path("a", "b"), "/compare/a...b")
+        self.assertEqual(pulls.associated_path(HEAD), f"/commits/{HEAD}/pulls")
         self.assertEqual(pulls.permission_path("x[bot]/../y"), "/collaborators/x%5Bbot%5D%2F..%2Fy/permission")
 
 

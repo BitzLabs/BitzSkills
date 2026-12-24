@@ -71,8 +71,21 @@ class ArgumentTests(unittest.TestCase):
                 self.assert_reasons(["merge-check", "1", f"--expect-head={value}"], "`--expect-head` の値")
         self.assert_reasons(["merge-check", "1", "--expect-head"], "`--expect-head` の値がない")
 
+    def test_cleanup_check(self):
+        """規範 05 §1: 名前をちょうど1つ取り、`--draft` を受け付けない。`-` で始まる名前は、引数の誤りとする。"""
+        self.assertEqual(parse(["cleanup-check", "feat/x"]),
+                         Options(command="cleanup-check", repo=None, draft=None, format="text", branch="feat/x"))
+        self.assertEqual(parse(["--format=json", "cleanup-check", "--repo", "o/r", "x"]),
+                         Options(command="cleanup-check", repo="o/r", draft=None, format="json", branch="x"))
+        self.assert_reasons(["cleanup-check"], "消すブランチの名前がない")
+        self.assert_reasons(["cleanup-check", "a", "b"], "余分な引数")
+        self.assert_reasons(["cleanup-check", "a", "--draft", "x"], "`--draft` を使えない")
+        for name in ("-x", "--feat/x", "-"):
+            with self.subTest(name=name):
+                self.assert_reasons(["cleanup-check", name], "名前がない", "知らないオプション")
+
     def test_expected_commit_is_only_for_the_merge_check(self):
-        for arguments in (["policy"], ["check"], ["start-check", "x"]):
+        for arguments in (["policy"], ["check"], ["start-check", "x"], ["cleanup-check", "x"]):
             self.assert_reasons([*arguments, "--expect-head", "a" * 40], "`--expect-head` を使えない")
 
     def test_draft_path_is_kept_as_written(self):
@@ -81,7 +94,7 @@ class ArgumentTests(unittest.TestCase):
         self.assertEqual(parse(["policy", "--draft=--odd"]).draft, "--odd")
 
     def test_command_is_required_and_single(self):
-        self.assert_reasons([], "`policy`、`check`、`start-check`、`merge-check` のどれかがない")
+        self.assert_reasons([], "`policy`、`check`、`start-check`、`merge-check`、`cleanup-check` のどれかがない")
         self.assert_reasons(["apply"], "知らないコマンド")
         self.assert_reasons(["policy", "extra"], "余分な引数")
 
@@ -140,7 +153,7 @@ class ArgumentTests(unittest.TestCase):
                 self.assertNotIn("user", "".join(reasons))
 
     def test_usage_lists_every_option(self):
-        for word in ("policy", "check", "start-check", "merge-check", "--expect-head", "--repo", "--draft", "--format", "json|text", "--help"):
+        for word in ("policy", "check", "start-check", "merge-check", "cleanup-check", "--expect-head", "--repo", "--draft", "--format", "json|text", "--help"):
             self.assertIn(word, USAGE)
 
 

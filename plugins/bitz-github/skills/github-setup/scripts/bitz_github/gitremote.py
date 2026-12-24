@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 import os
 import subprocess
 
@@ -19,15 +19,26 @@ def child_environment(environment: Mapping[str, str]) -> dict[str, str]:
     return {**kept, "GIT_OPTIONAL_LOCKS": "0"}
 
 
-def run_git(*arguments: str) -> tuple[int, str] | None:
-    """`git` の終了コードと標準出力を返す。起動できないか、制限時間を超えたら `None` を返す。標準エラー出力は捨てる。"""
+def complete(arguments: Sequence[str], extra: Mapping[str, str]) -> subprocess.CompletedProcess | None:
+    """`git` を実行する。起動できないか、制限時間を超えたら `None` を返す。
+
+    `extra` は、子に加えて渡す環境変数。標準エラー出力は、結果にも誤りの文にも写してはならない。
+    """
     try:
-        completed = subprocess.run(["git", *arguments], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                                   stderr=subprocess.DEVNULL, env=child_environment(os.environ),
-                                   timeout=TIMEOUT_SECONDS, check=False)
+        return subprocess.run(["git", *arguments], stdin=subprocess.DEVNULL, capture_output=True,
+                              env={**child_environment(os.environ), **extra}, timeout=TIMEOUT_SECONDS, check=False)
     except (OSError, subprocess.TimeoutExpired):
         return None
-    return completed.returncode, completed.stdout.decode("utf-8", "surrogateescape")
+
+
+def text_of(completed: subprocess.CompletedProcess) -> str:
+    return completed.stdout.decode("utf-8", "surrogateescape")
+
+
+def run_git(*arguments: str) -> tuple[int, str] | None:
+    """`git` の終了コードと標準出力を返す。起動できないか、制限時間を超えたら `None` を返す。標準エラー出力は捨てる。"""
+    completed = complete(arguments, {})
+    return None if completed is None else (completed.returncode, text_of(completed))
 
 
 def output_of(*arguments: str) -> str | None:

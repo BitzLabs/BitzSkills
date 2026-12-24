@@ -9,6 +9,8 @@ ROOT=Path(__file__).resolve().parents[2]
 (ROOT/'.venv/test-temp').mkdir(parents=True,exist_ok=True)
 spec=importlib.util.spec_from_file_location('sdd_native_completion_eval',ROOT/'evals/skills/sdd/evaluate.py')
 evaluation=importlib.util.module_from_spec(spec);spec.loader.exec_module(evaluation)
+spec=importlib.util.spec_from_file_location('native_evidence_unit',ROOT/'evals/skills/native_evidence.py')
+native_evidence=importlib.util.module_from_spec(spec);spec.loader.exec_module(native_evidence)
 
 
 class SddNativeCompletionTests(unittest.TestCase):
@@ -100,6 +102,15 @@ class SddNativeCompletionTests(unittest.TestCase):
             with self.subTest(prefix=raw[:20]), self.assertRaisesRegex(ValueError, "nesting"):
                 evaluation.parse_json(raw)
         self.assertEqual(evaluation.parse_json('[[[[0]]]]'), [[[[0]]]])
+
+    def test_nesting_limit_does_not_depend_on_the_python_version(self):
+        """入れ子の上限は道具が決める。`json.loads` の `RecursionError` に任せると、断る深さが Python の版で変わる（Issue 579）。"""
+        for module in (evaluation, native_evidence):
+            for left, right in (("[", "]"), ('{"nested":', "}")):
+                with self.subTest(module=module.__name__, left=left):
+                    module.parse_json(left * 500 + "0" + right * 500)
+                    with self.assertRaisesRegex(ValueError, "nesting"):
+                        module.parse_json(left * 501 + "0" + right * 501)
 
     def test_finite_metadata_numbers_remain_observable(self):
         value=evaluation.parse_json('{"_meta":{"fraction":1.25,"small":1e-9},"count":1000000000000000000000}')

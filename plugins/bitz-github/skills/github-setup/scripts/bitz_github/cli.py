@@ -12,9 +12,11 @@ import sys
 import traceback
 
 from bitz_github import (
-    api, arguments, checkrender, collect, ghclient, gitremote, gitstate, mergerender, policy, render, startrender,
-    target,
+    api, arguments, checkrender, cleanuprender, collect, ghclient, gitremote, gitstate, mergerender, policy, render,
+    startrender, target,
 )
+from bitz_github.cleanuprules import CleanupQuestion, judge_cleanup
+from bitz_github.cleanupstate import CleanupReader, read_tip
 from bitz_github.mergerules import MergeQuestion, judge_merge
 from bitz_github.mergestate import MergeReader
 from bitz_github.naming import NameRules, is_invalid
@@ -223,6 +225,32 @@ class _MergeRun:
             return replace(outcome, problems=(_internal(error),))
 
 
+class _CleanupRun:
+    """コマンド `cleanup-check` の1回の実行（規範 05 §1）。方針かブランチを読めなければ、確認をしない。"""
+
+    def __init__(self, options: arguments.Options):
+        self._run = _PolicyRun(options)
+        self._name = options.branch or ""
+
+    def outcome(self) -> cleanuprender.CleanupOutcome:
+        read = self._run.outcome()
+        source = read.source
+        outcome = cleanuprender.CleanupOutcome(self._name, read.repository, source, problems=read.problems)
+        if read.policy is None:
+            return outcome
+        try:
+            tip = _checked(read_tip(self._name))
+            outcome = replace(outcome, tip=tip)
+            question = CleanupQuestion(self._name, tip, str(read.repository), str(source.branch), str(source.commit))
+            return replace(outcome, verdict=judge_cleanup(question, CleanupReader(question).state()))
+        except _Stopped as stopped:
+            return replace(outcome, problems=stopped.problems)
+        except collect.GhUnavailable:
+            return replace(outcome, problems=(api.gh_unavailable(),))
+        except Exception as error:
+            return replace(outcome, problems=(_internal(error),))
+
+
 def _internal(error: Exception) -> Problem:
     """想定外の例外を、型と起きた場所だけで示す。例外の文は、認証情報を含むおそれがあるので示さない。"""
     frames = traceback.extract_tb(error.__traceback__)
@@ -254,6 +282,8 @@ def _execute(options: arguments.Options) -> tuple[str, str]:
         return _rendered(startrender.render, started, options.format, verdict=None)
     if options.command == arguments.MERGE_CHECK:
         return _rendered(mergerender.render, _MergeRun(options).outcome(), options.format, verdict=None)
+    if options.command == arguments.CLEANUP_CHECK:
+        return _rendered(cleanuprender.render, _CleanupRun(options).outcome(), options.format, verdict=None)
     return _rendered(checkrender.render, _CheckRun(options).outcome(), options.format, snapshot=None)
 
 

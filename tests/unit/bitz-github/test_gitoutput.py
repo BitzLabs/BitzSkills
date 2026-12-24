@@ -1,4 +1,4 @@
-"""`git` の機械向けの出力の解釈の単体試験（REQ-020 AC-05、規範 03 §2、§6）。"""
+"""`git` の機械向けの出力の解釈の単体試験（REQ-020 AC-05、規範 03 §2、§6、REQ-022 AC-04〜AC-07、規範 05 §2）。"""
 
 from pathlib import Path
 import sys
@@ -8,7 +8,8 @@ SCRIPTS = Path(__file__).resolve().parents[3] / "plugins/bitz-github/skills/gith
 sys.path.insert(0, str(SCRIPTS))
 
 from bitz_github.gitoutput import (  # noqa: E402
-    MARK_NAMES, Changes, count_hidden, lines_of, main_worktree, operations, parse_refs, parse_status, worktree_branches,
+    MARK_NAMES, Changes, ListedWorktree, Tracked, count_hidden, lines_of, main_worktree, operations, parse_ignored, parse_refs,
+    parse_status, parse_tracked, parse_worktrees, worktree_branches,
 )
 
 ORDINARY = "1 {} N... 100644 100644 100644 aaaa bbbb {}"
@@ -80,7 +81,36 @@ class StatusTests(unittest.TestCase):
             self.assertTrue(Changes(**{name: 1}).exist)
 
 
+    def test_ignored(self):
+        """REQ-022 AC-05: 無視される項目だけを、名前の順に返す。名前の変更の元の名前を、項目と取り違えない。"""
+        output = status("? a", "! z/", "! .env", ORDINARY.format("M.", "! b"), RENAMED.format("R.", "new"), "! old", "! a b\nc")
+        self.assertEqual(parse_ignored(output), (".env", "a b\nc", "z/"))
+        self.assertEqual(parse_ignored(""), ())
+
+    def test_tracked(self):
+        """REQ-022 AC-04、AC-05、規範 05 §2: サブモジュールの場所と、索引にあるもののディレクトリ。途中のディレクトリを含み、重複を除く。"""
+        output = status("100644 aaaa 0\t160000 x", "160000 bbbb 0\tsub", "160000 cccc 1\ta\tb", "160000 dddd 2\ta\tb", "120000 eeee 0\tlink")
+        self.assertEqual(parse_tracked(output), Tracked(("sub", "a\tb"), ()))
+        self.assertEqual(parse_tracked(""), Tracked((), ()))
+        output = status(*(f"100644 aaaa 0\t{path}" for path in ("top", "d/a", "d/b", "d/e/f/g", "d/e/f/h", "z/x")), "160000 bbbb 0\tlibs/sub",
+                        "160000 bbbb 1\tboth", "100644 aaaa 2\tboth/file")
+        found = parse_tracked(output)
+        self.assertEqual(found.gitlinks, ("libs/sub", "both"))
+        self.assertCountEqual(found.directories, ("d", "d/e", "d/e/f", "z", "libs"))
+
+
 class OutputTests(unittest.TestCase):
+    def test_worktrees(self):
+        """REQ-022 AC-06、AC-07: ブランチ、ロック（理由の有無によらない）、bare。取り出しているものを `git` が読めなかった場合も見分ける。"""
+        output = ("worktree /a b\0HEAD aaaa\0branch refs/heads/main\0\0worktree /b\0HEAD bbbb\0detached\0locked\0\0"
+                  "worktree /c\0HEAD 0000\0branch refs/heads/feat/new\0locked branch refs/heads/x\ny\0prunable z\0\0worktree /d\0HEAD 0000\0\0")
+        self.assertEqual(parse_worktrees(output), (
+            ListedWorktree("/a b", "refs/heads/main"), ListedWorktree("/b", locked=True), ListedWorktree("/c", "refs/heads/feat/new", True),
+            ListedWorktree("/d", known=False)))
+        self.assertEqual(parse_worktrees("worktree /x.git\0bare\0\0"), (ListedWorktree("/x.git", bare=True),))
+        for broken in ("", "HEAD aaaa\0\0", "worktree \0\0", "worktree /a\0detached\0\0other /b\0\0"):
+            self.assertIsNone(parse_worktrees(broken))
+
     def test_main_worktree(self):
         first = "worktree /main tree\0HEAD aaaa\0branch refs/heads/main\0\0"
         self.assertEqual(main_worktree(first + "worktree /other\0bare\0\0"), "/main tree")

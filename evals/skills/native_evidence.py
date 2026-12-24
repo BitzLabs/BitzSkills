@@ -44,6 +44,20 @@ def read_original(path):
     return read_regular(Path(path).absolute())
 
 
+_MAX_JSON_DEPTH = 500  # json.loads が断る深さは Python の版で変わるので、上限をここで決める（Issue 579）
+
+
+def _check_depth(value):
+    level = [value]
+    for _ in range(_MAX_JSON_DEPTH):
+        level = [child for item in level if isinstance(item, (dict, list))
+                 for child in (item.values() if isinstance(item, dict) else item)]
+        if not level:
+            return
+    if any(isinstance(item, (dict, list)) for item in level):
+        raise ValueError("JSON nesting exceeds the limit")
+
+
 def parse_json(raw):
     def pairs(values):
         result = {}
@@ -60,9 +74,11 @@ def parse_json(raw):
             raise ValueError("non-finite JSON number: " + value)
         return result
     try:
-        return json.loads(raw, object_pairs_hook=pairs, parse_constant=constant, parse_float=finite_float)
+        parsed = json.loads(raw, object_pairs_hook=pairs, parse_constant=constant, parse_float=finite_float)
     except RecursionError as error:
         raise ValueError("JSON nesting exceeds decoder capacity") from error
+    _check_depth(parsed)
+    return parsed
 
 
 

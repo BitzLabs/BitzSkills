@@ -1,7 +1,7 @@
 ---
 id: "TASK-052"
 title: "作業ブランチとワークツリーを消す前の確認を作る"
-status: "open"
+status: "done"
 relations:
   addresses:
     - REQ-022:AC-01

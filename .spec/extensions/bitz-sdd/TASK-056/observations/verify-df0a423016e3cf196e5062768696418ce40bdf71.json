@@ -1,0 +1,91 @@
+{
+  "operation": "verify",
+  "status": "passed",
+  "exitCode": 0,
+  "source": "stdout",
+  "sha256": "dd2018daece57cb3a6289ca85031ee8f0bfee36a0f87809fbcee027801e0cd65",
+  "subjectCommit": "df0a423016e3cf196e5062768696418ce40bdf71",
+  "role": "current_gate",
+  "roleReason": "bitz-sdd record verify が subjectCommit の作業ツリーで実行した結果",
+  "argv": [
+    "bitz",
+    "verify",
+    "TASK-056",
+    "--format",
+    "json",
+    "--timeout",
+    "900"
+  ],
+  "cwd": ".",
+  "rawResult": {
+    "schemaVersion": "1.0",
+    "operation": "verify",
+    "status": "passed",
+    "scope": "selected",
+    "workspace": {
+      "id": "root",
+      "path": "."
+    },
+    "targetResults": [
+      {
+        "target": "TASK-056",
+        "status": "passed",
+        "contextDigest": "sha256:38005ac4bd15a15258d29dc129f193c6489688dea938add24abef33b87524d11",
+        "statements": [
+          "REQ-025:AC-22",
+          "REQ-026:AC-01",
+          "REQ-026:AC-06"
+        ],
+        "bindingRefs": [
+          "root::integration-github"
+        ],
+        "diagnostics": []
+      }
+    ],
+    "revision": {
+      "commit": "df0a423016e3cf196e5062768696418ce40bdf71",
+      "dirty": false
+    },
+    "commands": [
+      {
+        "bindingId": "root::integration-github",
+        "workspaceId": "root",
+        "name": "integration-github",
+        "status": "passed",
+        "termination": "exit",
+        "cwd": ".",
+        "argv": [
+          "uv",
+          "run",
+          "--project",
+          "plugins/bitz-core",
+          "--with",
+          "jsonschema==4.23.0",
+          "python",
+          "tests/bitz-core/run_test_files.py",
+          "tests/bitz-github/test_issue_skill.py",
+          "tests/bitz-github/test_issue_templates.py"
+        ],
+        "tests": [
+          "tests/bitz-github/test_issue_skill.py",
+          "tests/bitz-github/test_issue_templates.py"
+        ],
+        "covers": [
+          "REQ-025:AC-22",
+          "REQ-026:AC-01",
+          "REQ-026:AC-06"
+        ],
+        "exitCode": 0,
+        "timeoutSeconds": 300,
+        "stdoutExcerpt": "",
+        "stderrExcerpt": "...................................\n----------------------------------------------------------------------\nRan 35 tests in 5.328s\n\nOK\n",
+        "stdoutTruncated": false,
+        "stderrTruncated": false,
+        "durationMs": 5478
+      }
+    ],
+    "durationMs": 5737,
+    "diagnostics": []
+  },
+  "stderr": ""
+}

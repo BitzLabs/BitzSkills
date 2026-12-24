@@ -140,7 +140,7 @@ evals/skills/        # スキルの評価の実行器、ケース、契約、結
   基準版は、PR ではマージコミットの1番目の親、`main`への push では push の前のコミット、定期と手動ではチェックアウトしたコミットとする。
   依存の向きの違反、循環、異常（終了コード2）、データを採る試験の失敗は、必須のチェック「Coreの単体試験」を落とす。
   複雑度と引数の数の警告と、分岐カバレッジの割合では落とさない。結果は CI のログで見る
-- CI のジョブ`bitz-github`は、`plugins/bitz-github`の unit と integration の試験、ArchCheck、BranchCoverageCheck を専用の設定で実行する。必須のチェックには加えていない（PLAN-012）
+- CI のジョブ`bitz-github`は、`plugins/bitz-github`の unit と integration の試験、ArchCheck、BranchCoverageCheck を専用の設定で実行する。GitHub の必須のチェックに含む（方針は`.github/bitz-github.toml`）
 - fixture を変更したら Gate A を再認定する（ADR-051）
 - fixture の期待値は、仕様だけを根拠に決める。Core の実装を読んで期待値を合わせない（ADR-049）
 - `fixtures/core/conformance/diagnostic-coverage.json`は、診断レジストリ（`05_診断レジストリ.md`）の構造化表との1対1の網羅と根拠文書の実在を検査する（ADR-094）。
@@ -209,6 +209,16 @@ fixture に現れない挙動を、実際の Git リポジトリで確かめる�
 
 コードベースの広範な探索は、各 CLI の専用指示にある探索用エージェントへ委譲する。
 
+### レビューの実施
+
+レビューの要否、深さ、担当、渡し方、記録は[`agents/review-process.md`](agents/review-process.md)に従う。Core の作業と、PLAN で管理しない作業にも当てはまる。
+
+- 統合する変更は、すべてレビューを受ける。例外は同書 §1 にあるものだけで、迷えば受ける
+- レビューの後に対象を変えたら、指摘の直しでも、ほかの理由でも、変えた所のレビューを受ける。回数の上限はない。例外は同書 §3 にあるものだけである
+- 同じ案件は同じ担当が続けてよい。別の案件には、必ず別の担当を使う
+- 後に回すのは、利用者が選んだ場合だけとする。同書 §1 が後に回さないと決めたものは、選択肢にしない
+- 依頼に、結論の見込みを書かない
+
 ## スキルの利用（試行中）
 
 7つのスキル（`bitz-core`、`sdd-plan`、`sdd-implement`、`sdd-track`、`sdd-converge`、`quality-plan`、`quality-review`）を、
@@ -237,6 +247,39 @@ fixture に現れない挙動を、実際の Git リポジトリで確かめる�
   `sdd-implement`は司令塔が委譲の前後の確認（`plan next`、`context`、TASK の境界の検査）にだけ使い、実装と試験は
   「サブエージェントへの委譲」の節の順序で委譲する。これは行動の原則で、機械では制限できない
 - REQ の承認、TASK を`done`にすること、段階の通過（`plan pass`）は利用者が決める。エージェントは`plan pass`の`--by`を利用者の判断なしに付けない
+
+### 呼ぶ時点
+
+範囲の中の作業では、次の時点で呼ぶ。呼ぶとは、Skill ツールで起動するか、`SKILL.md`と、そこで求める参照文書を読み、その手順に従うことをいう。
+同じ会話で読んだ後は、会話が要約されるまで読み直さなくてよい。同じコマンドを自分で実行しただけでは、呼んだことにしない。
+
+| 時点 | スキル | 呼ぶ者 |
+|---|---|---|
+| REQ・PLAN・TASK の草案を書く前 | `sdd-plan` | 司令塔 |
+| TASK の着手の時と、委譲した作業を受け取った時 | `sdd-implement`（確認だけ） | 司令塔 |
+| Q2 以上の TASK の品質計画を作る時 | `quality-plan` | 司令塔 |
+| TASK の独立のレビュー | `quality-review` | `reviewer`（本文を読む） |
+| TASK を`done`にする前と、段階の通過の下見の時 | `sdd-converge` | 司令塔 |
+
+- TASK の経過（JOURNAL）の`行ったこと`に、使ったスキルを書く。使わなければ理由を書く。草案の時は、最初の TASK の最初の記録に、
+  段階の下見の時は、`plan pass`の結果の文かコミットの本文に書く
+- 会話が要約された後は、次の作業の前に、この表を読み直す
+
+### `github-pr`、`github-setup`、`github-issue`
+
+`plugins/bitz-github/skills/`の3つのスキルは、上の7つと別に、このリポジトリの Git と GitHub の作業で試す（PLAN-015、PLAN-017、ADR-110、ADR-111）。
+`.agents/skills/`には複製を置かず、正本の`SKILL.md`を読んで使う。
+
+- `github-pr`は、作業ブランチの開始、コミット、プッシュ、PR、統合、片付けに使う。PLAN で管理しない作業でも使ってよい
+- `github-setup`は、GitHub の設定と方針ファイルのチェックに使う。設定は変えない
+- `github-issue`は、Issue の作成、受付と分類、返信、ラベルの付け外し、クローズに使う。PLAN で管理しない作業でも使ってよい。方針では書き込みがすべて`ask`なので、
+  文面の全文を示して、利用者の承認を得る。ひな形は`.github/ISSUE_TEMPLATE/`にあり、スキルのひな形と一緒に直す
+- Issue は必須にしない。内部の作業は TASK から直接始めてよい。Issue のクローズと TASK の完了は、互いの根拠にしない
+- 版のタグと公開、Gate の認定、手動で起動するワークフローには使わない
+- 本ファイルと、これらのスキルの手順が食い違えば、厳しい方に従う。`merge-check`と`cleanup-check`が人の承認か確認を求めれば、「Git操作の承認」で
+  都度の確認を不要とした操作でも、確認を得る。`github-pr`で片付けるときは、`git cherry`の結果を`git branch -D`の根拠にしない
+- 統合の方法は「コミット・PR 規約」による。コミットの ID を記録する PR と、push した後に`main`を取り込んだ PR は、`merge-check`が rebase をすすめてもマージコミットで統合する
+- サブエージェントには、この3つのスキルを使わせない。プッシュ、PR、Issue への書き込み、統合、片付けは司令塔が行う
 
 ### 実行体
 

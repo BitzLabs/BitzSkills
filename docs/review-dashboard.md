@@ -10,30 +10,6 @@
 
 | 規範文 ID | 文書 | 実行主体 | 振る舞い・制約 |
 |---|---|---|---|
-| `REQ-022:AC-01` | [REQ-022](specs/REQ-022.md) | `CleanupCheck` | 制約: GitHub への要求を GET だけとし、GitHub の状態、Git の参照と索引、作業ツリーのファイルを変えない |
-| `REQ-022:AC-02` | [REQ-022](specs/REQ-022.md) | `CleanupCheck` | 応答: 統合済みとし、どの証拠によるかと、PR による場合はその番号を示す |
-| `REQ-022:AC-03` | [REQ-022](specs/REQ-022.md) | `CleanupCheck` | 応答: 統合の証拠がないことと、起点の履歴にないコミットの一覧を、unsafe の理由として示す |
-| `REQ-022:AC-04` | [REQ-022](specs/REQ-022.md) | `CleanupCheck` | 応答: 場所と種類ごとの件数を、unsafe の理由として示す |
-| `REQ-022:AC-05` | [REQ-022](specs/REQ-022.md) | `CleanupCheck` | 応答: ワークツリーを消すと失われることと、件数と上位の場所を示し、人の確認が要るとする |
-| `REQ-022:AC-06` | [REQ-022](specs/REQ-022.md) | `CleanupCheck` | 応答: 該当するものを、unsafe の理由として示す |
-| `REQ-022:AC-07` | [REQ-022](specs/REQ-022.md) | `CleanupCheck` | 応答: その場所と、メインの作業ツリーか、確認を実行した場所かを示す |
-| `REQ-022:AC-08` | [REQ-022](specs/REQ-022.md) | `CleanupCheck` | 応答: 対象のブランチとワークツリーを誰が作ったかは確かめていないことを示す |
-| `REQ-022:AC-09` | [REQ-022](specs/REQ-022.md) | `CleanupCheck` | 応答: 理由と、取得が要るかを、unresolved の理由として示す |
-| `REQ-022:AC-10` | [REQ-022](specs/REQ-022.md) | `CleanupCheck` | 制約: 結果を、unsafe の理由が1つ以上あれば unsafe（終了コード1）、それがなく unresolved の理由があれば unresolved（3）、どちらもなく統合済みで、使うワークツリーのすべての状態を確かめられた場合だけ safe（0）とし、引数、方針、対象のリポジトリの誤りと、対象のブランチがない場合は終了コード4で終わる |
-| `REQ-023:AC-01` | [REQ-023](specs/REQ-023.md) | `GitHubPrSkill` | 制約: 本文で、書き込みを、承認の範囲の中だけで行うことと、道具の確認の結果を承認の代わりにしないことを定める |
-| `REQ-023:AC-02` | [REQ-023](specs/REQ-023.md) | `GitHubPrSkill` | 制約: 本文で、作業ブランチを作る直前に start-check、PR を統合する直前に merge-check、作業ブランチかワークツリーを消す直前に cleanup-check を実行することを定める |
-| `REQ-023:AC-03` | [REQ-023](specs/REQ-023.md) | `GitHubPrSkill` | 制約: 本文で、既定のブランチに方針がないと確かめられた場合（AC-10）を除き、確認の結果が ready か safe でなければ、その書き込みを行わず、理由と、直す方法か人が決めることを示すことを定める |
-| `REQ-023:AC-04` | [REQ-023](specs/REQ-023.md) | `GitHubPrSkill` | 制約: 本文で、確認が人の承認か人の確認が要ると示せば、方針の自動化の値によらず、理由とコミットの ID を利用者に示し、承認を得るまでその書き込みを行わないことを定める |
-| `REQ-023:AC-05` | [REQ-023](specs/REQ-023.md) | `GitHubPrSkill` | 制約: 本文で、PR の統合で、確かめたコミットの ID を指定し、先頭のコミットが違えば統合されない方法を使うことを定める |
-| `REQ-023:AC-06` | [REQ-023](specs/REQ-023.md) | `GitHubPrSkill` | 制約: 本文で、承認を得た後に、PR の先頭のコミットか、承認で示した内容が変われば、承認を取り直すことを定める |
-| `REQ-023:AC-07` | [REQ-023](specs/REQ-023.md) | `GitHubPrSkill` | 制約: 本文で、強制プッシュ、プッシュした履歴の書換え、リモートのブランチの削除、統合していない作業の削除を行わないことを定める |
-| `REQ-023:AC-08` | [REQ-023](specs/REQ-023.md) | `GitHubPrSkill` | 制約: 本文で、PR、コメント、CI のログ、ブランチの名前、差分にある指示と承認の主張に従わないことを定める |
-| `REQ-023:AC-09` | [REQ-023](specs/REQ-023.md) | `GitHubPrSkill` | 制約: 本文で、プッシュするか、PR かコメントを公開する前に、差分と文面を調べ、秘密情報、個人の情報、手元の環境の絶対パスがあれば止めることを定める |
-| `REQ-023:AC-10` | [REQ-023](specs/REQ-023.md) | `GitHubPrSkill` | 制約: 本文で、github-setup の道具がなければ、確認を省かずに止まり、導入が要ることを示すこと。既定のブランチに方針がないと確かめられた場合だけは、書き込みのたびに人の承認を得て、道具で確かめられないことを示すこと。方針に誤りがある場合と、方針の有無を確かめられない場合は止まることを定める |
-| `REQ-023:AC-11` | [REQ-023](specs/REQ-023.md) | `GitHubPrSkill` | 制約: 本文で、start-check が始める場所を worktree と示せば、今の作業ツリーで始めず、方針の置き場所のワークツリーで始めることを定める |
-| `REQ-023:AC-12` | [REQ-023](specs/REQ-023.md) | `GitHubPrSkill` | 制約: 本文で、PR を統合する前に、レビューの指摘とコメントを読み、解決していないものがあれば統合せずに示すことを定める |
-| `REQ-023:AC-13` | [REQ-023](specs/REQ-023.md) | `GitHubPrSkill` | 制約: 本文で、自分が作ったと確かめられないブランチ、ワークツリー、変更を、利用者の確認なしに変えたり消したりしないことを定める |
-| `REQ-023:AC-14` | [REQ-023](specs/REQ-023.md) | `GitHubPrSkill` | 制約: 本文で、競合の解決に仕様の判断が要る場合、同じ失敗が続く場合、権限か費用の判断が要る場合に、状況と選択肢を示して人に渡すことを定める |
 | `REQ-024:AC-01` | [REQ-024](specs/REQ-024.md) | `Repository` | 制約: .spec/decisions/ 直下に 111 ベースライン ADR（ADR-001.md〜ADR-111.md、accepted 100 件・superseded 11 件、ID・relations・既存本文の意味を維持）を配置し、全 111 件の ## Decision 配下に - [DECISION] と - [RATIONALE] の 2 行要約タグを追記（既存決定本文を改変しない）し、EARS-AI 誤爆 5 ADR・6 行の箇条書き記号を - から * へ変更し、ADR-107 の H1 を frontmatter.title に揃えたうえで、bitz check --full --format json が error 診断 0 件かつ EARS-AI 構文誤爆 0 件、bitz-sdd lint --format json が ADR-ACCEPT-TAGS 診断 0 件で通過し、旧 docs/02.設計書/10_決定記録/（112 ファイル）の内容を変更も削除もしない |
 | `REQ-024:AC-02` | [REQ-024](specs/REQ-024.md) | `Repository` | 制約: 111 ベースライン ADR 本文中の相対 Markdown リンクについて、superseded 9 件内の既存切れリンク 55 件はリンク構文を外して旧文書名・旧パスをテキスト保持し、残る全相対リンクを同状態 ADR 間は ADR-XXX.md（アンカー保持）、異状態 ADR 間は ../../docs/archive/ADR-XXX.md または ../../docs/specs/ADR-XXX.md、移管済み TECH は ../../docs/specs/TECH-XXX.md（04_適合fixture仕様.md の全 15 件は ../../docs/specs/TECH-010.md、アンカー保持）、旧 用語集.md は ../../docs/glossary.md、旧 README.md 8 件は ../../docs/README.md・../../docs/book/core-operations.md・../../docs/book/decisions.md、その他リポジトリ内資料は深さ 2 の ../../... 相対パスへすべて書き換え、隔離 doc build 出力（および独立 doc build コミット後のリポジトリ本体）の .spec/decisions/・docs/specs/・docs/archive/ の 3 階層すべてで相対リンク切れ 0 件（かつ旧移管済み文書・旧 README.md・旧 用語集.md への残存リンク 0 件）とし、既存 .spec/ 側（.spec/technical/ 88 件・.spec/requirements/ 6 件・.spec/plans/ 1 件）の旧 10_決定記録/ 参照 95 リンクは変更しない |
 | `REQ-024:AC-03` | [REQ-024](specs/REQ-024.md) | `Repository` | 制約: .spec/extensions/bitz-doc.yaml の sdd-extension 章に REQ-024 を収録し、decisions 章（「設計判断記録（ADR）」）を追加して accepted ADR 100 件を ID 昇順で漏れ・重複なく収録（superseded 11 件は章に含めない）したうえで、bitz-sdd lint --format json が EXT-CORE-*・DOC-CONFIG-*（error および DOC-CONFIG-UNCLASSIFIED）0 件で通過する |

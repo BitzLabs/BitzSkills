@@ -7,8 +7,9 @@ from dataclasses import dataclass
 
 VALID, INVALID, UNRESOLVED = "valid", "invalid", "unresolved"
 MATCHED, MISMATCHED = "matched", "mismatched"  # コマンド `check` だけの状態（規範 02 §1）
-READY, BLOCKED = "ready", "blocked"  # コマンド `start-check` だけの状態（規範 03 §1）
-EXIT_CODES = {VALID: 0, MATCHED: 0, READY: 0, MISMATCHED: 1, BLOCKED: 1, UNRESOLVED: 3, INVALID: 4}
+READY, BLOCKED = "ready", "blocked"  # コマンド `start-check` と `merge-check` の状態（規範 03 §1、04 §1）
+SAFE, UNSAFE = "safe", "unsafe"  # コマンド `cleanup-check` だけの状態（規範 05 §1）
+EXIT_CODES = {VALID: 0, MATCHED: 0, READY: 0, SAFE: 0, MISMATCHED: 1, BLOCKED: 1, UNSAFE: 1, UNRESOLVED: 3, INVALID: 4}
 
 STATUS_BY_CODE = {
     "POLICY-TOO-LARGE": INVALID,
@@ -24,6 +25,8 @@ STATUS_BY_CODE = {
     "DRAFT-UNREADABLE": INVALID,
     "TARGET-UNDECIDED": INVALID,
     "PR-NOT-FOUND": INVALID,  # コマンド `merge-check` だけのコード（規範 04 §1）
+    "BRANCH-NOT-FOUND": INVALID,  # 次の1つと合わせて、コマンド `cleanup-check` だけのコード（規範 05 §1）
+    "GIT-UNRESOLVED": UNRESOLVED,
     "GITHUB-UNRESOLVED": UNRESOLVED,
     "GH-UNAVAILABLE": UNRESOLVED,
     "INTERNAL": UNRESOLVED,

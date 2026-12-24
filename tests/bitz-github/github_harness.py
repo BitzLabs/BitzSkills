@@ -141,6 +141,13 @@ class Result:
         return [(error["code"], error["key"]) for error in self.document["errors"]]
 
 
+# 試験の Git の操作（コミットなど）だけに渡す。新しい Git は、コミットの後に裏で保守（`git maintenance run --auto`）を続けるので、
+# その途中を写すと、道具が何も書かなくても前後が違って見える。
+IDENTITY = {**{f"GIT_{role}_{field}": value for role in ("AUTHOR", "COMMITTER")
+               for field, value in (("NAME", "Sandbox"), ("EMAIL", "sandbox@example.invalid"))},
+            "GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "maintenance.auto", "GIT_CONFIG_VALUE_0": "false"}
+
+
 class ToolCase(unittest.TestCase):
     """一時ディレクトリに、作業ディレクトリ `work` と、子のプロセスの `PATH` にする `bin` を用意する。"""
 
@@ -178,9 +185,7 @@ class ToolCase(unittest.TestCase):
                 "PYTHONPYCACHEPREFIX": _compiled().name, **changes}
 
     def git(self, *arguments: str) -> str:
-        identity = {f"GIT_{role}_{field}": value for role in ("AUTHOR", "COMMITTER")
-                    for field, value in (("NAME", "Sandbox"), ("EMAIL", "sandbox@example.invalid"))}
-        completed = subprocess.run([str(self.bin / "git"), *arguments], cwd=self.work, env=self.environment(**identity),
+        completed = subprocess.run([str(self.bin / "git"), *arguments], cwd=self.work, env=self.environment(**IDENTITY),
                                    capture_output=True, text=True, timeout=CHILD_TIMEOUT, check=True)
         return completed.stdout
 

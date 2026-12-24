@@ -16,6 +16,7 @@
 | [REQ-015](../specs/REQ-015.md) | REQ | リポジトリ自身の仕様文書からドキュメントを安全生成し鮮度と整合を CI で常時検査する | [提案43](../../docs/04.提案資料/43_仕様文書からのドキュメント生成と用語集の設計.md) の第4段の最初の計画（`MS-001` 構成 1 / `PLAN-011`）として、 BitzSkills リポジトリ自身の `.spec/` から `bitz-sdd doc build` で GFM ドキュメントを安全に生成できる土台を整える。 あわせて、[ADR-109](../../docs/02.設計書/10_決定記録/ADR-109_軽量整合検査の対象にdoc-build生成物を含め鮮度検査を追加する.md)（`ADR-107` の部分改訂案）に従い、 PR の軽量経路判定（`tests/tools/ci_changes.py`）に `doc build` が管理する `docs/` 生成物を含めたうえで、 `.github/workflows/ci.yml` の軽量経路（`spec-check`）および通常経路（`core-unit`）の双方で自己適用 3 検査を常時実行し、 生成し忘れ・手編集・整合違反を統合前に確実に検出できるようにする。 |
 | [REQ-018](../specs/REQ-018.md) | REQ | リポジトリ自身の用語集を .spec/glossary/*.yaml と TECH-001 へ移管し生成と lint を常時検査する | [提案43](../../docs/04.提案資料/43_仕様文書からのドキュメント生成と用語集の設計.md) 第4段の 2 番目の計画（`MS-001` 構成 2 / `PLAN-013`）として、 BitzSkills リポジトリ自身の手書き用語集 [docs/用語集.md](../../docs/用語集.md) の正本を `.spec/` へ移管する。 §2〜§11 の全 206 語をドメイン別の `.spec/glossary/*.yaml`（10 ファイル）へ、§12（多義語の書き分け）・§13（訳語の決定）・§15（改訂履歴）・付録A（識別子の改名［ADR-047］）および §6.1・§6.2・§9・§11 の補助小表 4 件を規範文なしの `TECH-001` へ、§1（使い方）を [docs/表記規則.md](../../docs/表記規則.md) §11 へ移管する。 これにより、CI で常時実行されている自己適用 3 検査（`REQ-015`）の `bitz-sdd lint` と `bitz-sdd doc build --check` のもとで、用語集の構文・一意性・禁止語混入・`docs/glossary.md` 鮮度を継続的に機械検査できるようにする。 |
 | [REQ-019](../specs/REQ-019.md) | REQ | リポジトリ自身の設計書・詳細設計 26 文書を 27 件のベースライン TECH へ正本移管し用語集の definedBy を昇格する | [提案43](../../docs/04.提案資料/43_仕様文書からのドキュメント生成と用語集の設計.md) 第4段の 3 番目の計画（`MS-001` 構成 3 / `PLAN-014`）として、 BitzSkills リポジトリ自身の手書き設計書（`docs/02.設計書/*.md`、`README.md`・`10_決定記録/` 除く 5 件）および詳細設計（`docs/03.詳細設計/**/*.md`、`README.md`・`schemas/` 除く 21 件）の計 26 文書を、 意味不変の規範文なしベースライン `TECH`（`TECH-002`〜`TECH-028` の 27 文書）として `.spec/technical/` 直下へ正本移管する。 あわせて、`.spec/extensions/bitz-doc.yaml` に旧ディレクトリ構成を反映した 5 章を追加し、`.spec/glossary/*.yaml` の全 206 語のうち今回移管する文書を定義元とする 193 語の `definedBy` を昇格する。 |
+| [REQ-024](../specs/REQ-024.md) | REQ | リポジトリ自身の決定記録 ADR 111 件を .spec/decisions/ へ正本移管し用語集 ADR-108 の definedBy を昇格する | [提案43](../../docs/04.提案資料/43_仕様文書からのドキュメント生成と用語集の設計.md) 第4段の 4 番目の計画（`MS-001` 構成 4 / `PLAN-016`）として、 BitzSkills リポジトリ自身の手書き決定記録（`docs/02.設計書/10_決定記録/ADR-001_*.md`〜`ADR-111_*.md`、`README.md` 除く計 111 件：`accepted` 100 件・`superseded` 11 件）を、 ID と決定内容の意味を保ったまま `.spec/decisions/ADR-001.md`〜`ADR-111.md` へ正本移管する。 あわせて、`.spec/extensions/bitz-doc.yaml` に `decisions` 章を追加して `accepted` 100 件を収録し、`.spec/glossary/10-flow.yaml` の 5 語（`TERM-FLOW-005`〜`009`）の `definedBy` へ `ADR-108` を昇格する。 |
 
 ## 章内関係図
 
@@ -29,6 +30,7 @@ graph LR
   REQ_015["REQ-015#58; リポジトリ自身の仕様文書からドキュメントを安全生成し鮮度と整合を CI で常時検査する"]
   REQ_018["REQ-018#58; リポジトリ自身の用語集を .spec/glossary/*.yaml と TECH-001 へ移管し生成と lint を常時検査する"]
   REQ_019["REQ-019#58; リポジトリ自身の設計書・詳細設計 26 文書を 27 件のベースライン TECH へ正本移管し用語集の definedBy を昇格する"]
+  REQ_024["REQ-024#58; リポジトリ自身の決定記録 ADR 111 件を .spec/decisions/ へ正本移管し用語集 ADR-108 の definedBy を昇格する"]
   REQ_011 -->|related| REQ_010
   REQ_015 -->|related| REQ_009
   REQ_015 -->|related| REQ_010
@@ -39,4 +41,9 @@ graph LR
   REQ_019 -->|related| REQ_010
   REQ_019 -->|related| REQ_015
   REQ_019 -->|related| REQ_018
+  REQ_024 -->|related| REQ_009
+  REQ_024 -->|related| REQ_010
+  REQ_024 -->|related| REQ_015
+  REQ_024 -->|related| REQ_018
+  REQ_024 -->|related| REQ_019
 ```

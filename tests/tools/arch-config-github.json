@@ -9,8 +9,11 @@
         "bitz_github.api",
         "bitz_github.arguments",
         "bitz_github.checkrender",
+        "bitz_github.cleanuprender",
+        "bitz_github.cleanuprules",
         "bitz_github.closing",
         "bitz_github.compare",
+        "bitz_github.evidence",
         "bitz_github.findings",
         "bitz_github.gitoutput",
         "bitz_github.mergechecks",
@@ -28,7 +31,8 @@
         "bitz_github.settings",
         "bitz_github.startrender",
         "bitz_github.startrules",
-        "bitz_github.target"
+        "bitz_github.target",
+        "bitz_github.worktreeuse"
       ],
       "cycleExceptions": []
     }

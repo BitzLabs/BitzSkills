@@ -6,10 +6,15 @@ schemaVersion = "1.0"
 
 [branch]
 prefixes = ["feat/", "fix/", "spec/", "test/", "docs/", "chore/", "claude/", "codex/"]
+nameStyle = "any"                # AGENTS.md は名前の形を定めていない。基本の形は ADR-111 による
 allowForcePush = false
 allowDeletion = false
 bypassActors = []
 deleteAfterMerge = true          # GitHub の自動削除。エージェントは削除しない（提案49 D9）
+
+[worktree]                       # AGENTS.md の「並行開発と worktree 運用」
+use = "when-needed"
+directory = ".worktrees"
 
 [merge]
 methods = ["merge", "rebase"]
@@ -46,6 +51,21 @@ privateVulnerabilityReporting = true
 
 [files]
 required = ["LICENSE"]
+
+[issue]                          # 2026-12-23 に利用者が決定（PLAN-017 の P3）
+language = "reporter"            # 報告者の言語に合わせる
+needsInfoDays = 14
+
+[issue.labels]
+bug = "bug"
+enhancement = "enhancement"
+documentation = "documentation"
+question = "question"
+needsTriage = "needs-triage"
+needsInfo = "needs-info"
+accepted = "accepted"
+duplicate = "duplicate"
+wontfix = "wontfix"
 
 [automation]                     # 書いていない操作は ask（人の承認）
 push = "auto"                    # 作業ブランチだけ（AGENTS.md の Git操作の承認）

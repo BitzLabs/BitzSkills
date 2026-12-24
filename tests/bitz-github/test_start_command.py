@@ -17,7 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from github_harness import (  # noqa: E402
     CHILD_TIMEOUT, DEFAULT_PYCACHE, HEAD, POLICY_FILE, REPOSITORY, SCRIPTS, SECRET, Result, ToolCase, failure, head, http, not_found,
-    policy_file, repository,
+    IDENTITY as BASE_IDENTITY, policy_file, repository,
 )
 from settings_replies import listed, message, page  # noqa: E402
 
@@ -28,8 +28,7 @@ from bitz_github import cli, gitremote, gitstate  # noqa: E402
 BRANCHES = f"{REPOSITORY}/branches?per_page=100&page=1"
 PRIVATE = "SECRET-FILE-NAME"
 UPSTREAM = "https://github.com/owner/repo.git"
-IDENTITY = {f"GIT_{role}_{field}": value for role in ("AUTHOR", "COMMITTER")
-            for field, value in (("NAME", "Sandbox"), ("EMAIL", "sandbox@example.invalid"), ("DATE", "2026-01-01T00:00:00Z"))}
+IDENTITY = {**BASE_IDENTITY, "GIT_AUTHOR_DATE": "2026-01-01T00:00:00Z", "GIT_COMMITTER_DATE": "2026-01-01T00:00:00Z"}
 STATUSES = {0: "ready", 1: "blocked", 3: "unresolved", 4: "invalid"}
 
 
@@ -316,6 +315,25 @@ class ChangesTests(StartCase):
         self.git("config", "status.showUntrackedFiles", "no")
         document = self.start(0, start_in="worktree", GIT_CONFIG_GLOBAL=str(settings))
         self.assertEqual(self.counts(document), (0, 0, 1, 0, []))
+
+    def test_names_that_differ_only_in_case(self):
+        """AC-05、規範 §2: `core.ignoreCase` が真でも、大文字と小文字だけが違う、追跡していないファイルを数える。"""
+        self.git("config", "core.ignoreCase", "true")
+        self.write("TRACKED.txt", "x")
+        if (self.work / "tracked.txt").read_text(encoding="utf-8") == "x":
+            self.skipTest("大文字と小文字を区別しないファイルシステムで実行している")
+        self.assertEqual(self.git("status", "--porcelain"), "")
+        self.assertEqual(self.counts(self.start(0, start_in="worktree")), (0, 0, 1, 0, []))
+
+    def test_excluded_place_that_differs_only_in_case(self):
+        """規範 §2: 置き場所が除外されているかは、`core.ignoreCase` に従い、Git 自身と同じに判定する。"""
+        self.write(".gitignore", ".WorkTrees/\n*.log\n")
+        self.git("commit", "-q", "-m", "case", "--", ".gitignore")
+        always = self.replies(policy('worktree.use = "always"'))
+        for value, codes in (("true", []), ("false", ["WORKTREE-NOT-IGNORED"])):
+            with self.subTest(value=value):
+                self.git("config", "core.ignoreCase", value)
+                self.assertEqual(self.codes(self.start(int(bool(codes)), replies=always, start_in="worktree")), codes)
 
     def test_untracked_file_inside_of_a_submodule(self):
         """規範 §2: 利用者の設定で隠していても、サブモジュールの中の追跡していないファイルを、サブモジュールの変更として数える。"""

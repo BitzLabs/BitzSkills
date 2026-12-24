@@ -1,4 +1,4 @@
-"""確認で見つけた理由の入れ物（規範 03 §6、04 §9）。"""
+"""確認で見つけた理由の入れ物（規範 03 §6、04 §9、05 §6）。"""
 
 from __future__ import annotations
 
@@ -44,7 +44,7 @@ def ordered_reasons(reasons: Iterable[Reason]) -> tuple[Reason, ...]:
     return tuple(sorted(set(reasons), key=lambda reason: (reason.code, reason.message)))
 
 
-def listed(names: Sequence[str]) -> str:
+def listed(names: Sequence[str], limit: int = _SHOWN) -> str:
     """名前を並べる。多ければ、残りは件数だけを示す。"""
-    shown = "、".join(names[:_SHOWN])
-    return shown if len(names) <= _SHOWN else f"{shown}、ほか{len(names) - _SHOWN}件"
+    shown = "、".join(names[:limit])
+    return shown if len(names) <= limit else f"{shown}、ほか{len(names) - limit}件"

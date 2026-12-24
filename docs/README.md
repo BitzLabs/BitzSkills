@@ -8,29 +8,28 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 
 | 種別 | 状態 | 件数 |
 |---|---|---|
-| REQ | `approved` | 24 |
+| REQ | `approved` | 26 |
 | TECH | `approved` | 28 |
-| TASK | `done` | 51 |
-| TASK | `open` | 3 |
+| TASK | `done` | 55 |
+| TASK | `open` | 1 |
 | MS | `active` | 1 |
 | MS | `planned` | 1 |
-| PLAN | `active` | 2 |
-| PLAN | `done` | 14 |
+| PLAN | `active` | 1 |
+| PLAN | `done` | 16 |
 
 ## 章立て目次
 
 - [Bitz Core 基盤](book/core.md)（3 件）
-- [SDD 拡張とドキュメント生成](book/sdd-extension.md)（8 件）
+- [SDD 拡張とドキュメント生成](book/sdd-extension.md)（9 件）
 - [スキル統合と運用](book/skills.md)（3 件）
 - [テスト隔離と品質検査 CI](book/quality-ci.md)（3 件）
-- [Git と GitHub の支援](book/github.md)（6 件）
+- [Git と GitHub の支援](book/github.md)（8 件）
 - [用語と表記の運用・経緯](book/glossary-conventions.md)（1 件）
 - [Core 設計（構成・品質・フロー・運用）](book/core-architecture.md)（5 件）
 - [Core 詳細設計: 共通契約](book/core-common-contract.md)（7 件）
 - [Core 詳細設計: EARS-AI](book/core-ears-ai.md)（3 件）
 - [Core 詳細設計: 仕様文書モデル](book/core-spec-model.md)（5 件）
 - [Core 詳細設計: 操作仕様](book/core-operations.md)（7 件）
-- [未分類](book/unclassified.md)（1 件）
 
 ## ビュー一覧
 
@@ -69,6 +68,7 @@ graph LR
   PLAN_014["PLAN-014#58; リポジトリ自身の設計書・詳細設計 26 文書を 27 件のベースライン TECH へ正本移管し用語集の definedBy を昇格する（提案43 第4段・第3計画）"]
   PLAN_015["PLAN-015#58; Git と PR の作業のスキル github-pr と、開始・統合・片付けの前の確認を作る（提案49 S3）"]
   PLAN_016["PLAN-016#58; リポジトリ自身の決定記録 ADR 111 件を .spec/decisions/ へ正本移管し用語集 ADR-108 の definedBy を昇格する（提案43 第4段・第4計画）"]
+  PLAN_017["PLAN-017#58; Issue の受付、返信、クローズのスキル github-issue を作る（提案49 S4）"]
   REQ_003["REQ-003#58; 明示reportの保存先をsymlinkへ逸らさない"]
   REQ_004["REQ-004#58; 仕様文書と拡張の文書のつながりを調べる"]
   REQ_005["REQ-005#58; 実地の利用で見つけたbitz-sddの使いにくさを直す"]
@@ -91,6 +91,8 @@ graph LR
   REQ_022["REQ-022#58; 作業ブランチとワークツリーを消す前に、失う作業がないことを確かめる"]
   REQ_023["REQ-023#58; github-pr スキルの本文が、確認と承認の範囲の中で Git と PR の作業を進める手順を定める"]
   REQ_024["REQ-024#58; リポジトリ自身の決定記録 ADR 111 件を .spec/decisions/ へ正本移管し用語集 ADR-108 の definedBy を昇格する"]
+  REQ_025["REQ-025#58; github-issue スキルの本文が、確認と承認の範囲の中で Issue を処理する手順を定める"]
+  REQ_026["REQ-026#58; Issue のひな形と返信の型が、判断に要る情報と、短く誠実な返信の形を定める"]
   TASK_001["TASK-001#58; 明示reportの保存をdirectory fd基準の操作へ改める"]
   TASK_002["TASK-002#58; linksとgraphの規範とスキーマを書く"]
   TASK_003["TASK-003#58; linksとgraphのfixtureを作る"]
@@ -145,6 +147,8 @@ graph LR
   TASK_052["TASK-052#58; 作業ブランチとワークツリーを消す前の確認を作る"]
   TASK_053["TASK-053#58; github-pr スキルを書き、このリポジトリの作業で試す"]
   TASK_054["TASK-054#58; 決定記録 ADR 111 件の正本移管・decisions 章収録・用語集 ADR-108 昇格・検証試験の実装"]
+  TASK_055["TASK-055#58; github-issue スキルの本文、返信の型、Issue のひな形を作る"]
+  TASK_056["TASK-056#58; このリポジトリに Issue のひな形とラベルを置き、github-issue を試す"]
   TECH_001["TECH-001#58; 用語集の多義語書き分け・訳語決定・改訂履歴・識別子改名表"]
   TECH_002["TECH-002#58; システム構成"]
   TECH_003["TECH-003#58; 品質属性と安全境界"]
@@ -239,6 +243,13 @@ graph LR
   PLAN_016 -->|exit| REQ_024
   PLAN_016 -->|related| REQ_024
   PLAN_016 -->|related| TECH_001
+  PLAN_017 -->|related| PLAN_015
+  PLAN_017 -->|related| REQ_016
+  PLAN_017 -->|related| REQ_023
+  PLAN_017 -->|exit| REQ_025
+  PLAN_017 -->|related| REQ_025
+  PLAN_017 -->|exit| REQ_026
+  PLAN_017 -->|related| REQ_026
   REQ_011 -->|related| REQ_010
   REQ_015 -->|related| REQ_009
   REQ_015 -->|related| REQ_010
@@ -265,6 +276,11 @@ graph LR
   REQ_024 -->|related| REQ_018
   REQ_024 -->|related| REQ_019
   REQ_024 -->|related| TECH_001
+  REQ_025 -->|requires| REQ_016
+  REQ_025 -->|related| REQ_023
+  REQ_025 -->|related| REQ_026
+  REQ_026 -->|related| REQ_016
+  REQ_026 -->|related| REQ_025
   TASK_001 -->|addresses| REQ_003
   TASK_002 -->|x-plan| PLAN_001
   TASK_002 -->|addresses| REQ_004
@@ -397,6 +413,13 @@ graph LR
   TASK_054 -->|x-plan| PLAN_016
   TASK_054 -->|addresses| REQ_024
   TASK_054 -->|requires| TECH_001
+  TASK_055 -->|x-plan| PLAN_017
+  TASK_055 -->|addresses| REQ_025
+  TASK_055 -->|addresses| REQ_026
+  TASK_056 -->|x-plan| PLAN_017
+  TASK_056 -->|addresses| REQ_025
+  TASK_056 -->|addresses| REQ_026
+  TASK_056 -->|requires| TASK_055
   TECH_001 -->|related| REQ_009
   TECH_001 -->|related| REQ_015
   TECH_001 -->|related| REQ_018

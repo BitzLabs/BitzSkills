@@ -14,7 +14,7 @@
 | 状態 | `done` |
 | 元パス | `.spec/plans/PLAN-012.md` |
 | 宣言関係 | exit: [REQ-016](../specs/REQ-016.md), exit: [REQ-017](../specs/REQ-017.md), related: [REQ-016](../specs/REQ-016.md), related: [REQ-017](../specs/REQ-017.md) |
-| 逆引き関係 | related ← [PLAN-015](../specs/PLAN-015.md) (`PLAN-012`), x-plan ← [TASK-046](TASK-046.md) (`PLAN-012`), x-plan ← [TASK-047](TASK-047.md) (`PLAN-012`) |
+| 逆引き関係 | related ← [PLAN-015](PLAN-015.md) (`PLAN-012`), x-plan ← [TASK-046](TASK-046.md) (`PLAN-012`), x-plan ← [TASK-047](TASK-047.md) (`PLAN-012`) |
 
 
 # PLAN-012 GitHub の方針ファイルと、読み取りだけの設定のチェックを作る（提案49 S1・S2）
