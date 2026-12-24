@@ -251,11 +251,11 @@
 | `TERM-FLOW-002` | 簡易フロー | Small Flow | - | 通常のバグ修正、局所的な機能、リファクタリング向けの流れ | [TECH-004](specs/TECH-004.md) |
 | `TERM-FLOW-003` | 完全フロー | Full Flow | - | 公開API、永続データ、セキュリティ、費用、法令、SLO、複数モジュールに影響する変更向けの流れ。要求と設計のレビューを加える | [TECH-004](specs/TECH-004.md) |
 | `TERM-FLOW-004` | スパイク | Spike | - | 本番の成果物と分けて行う実験。成果物をそのままマージしない | [TECH-004](specs/TECH-004.md) |
-| `TERM-FLOW-005` | 純粋核 | functional core | - | 値を受け取って値を返し、ファイル、環境、時刻、乱数、通信、プロセス、画面を直接扱わない部分 | - |
-| `TERM-FLOW-006` | 外殻 | imperative shell | - | ファイル、環境、通信、画面などの入出力を扱う部分。純粋核を呼び、薄く保つ | - |
-| `TERM-FLOW-007` | 試験の層 | test layer | `unit`, `integration`, `e2e`, `arch`, `conformance` | 使ってよい外部への依存で分けた試験の区分 | - |
-| `TERM-FLOW-008` | 分岐カバレッジ | branch coverage | - | コードの分岐のうち、試験が通したものの割合。純粋核の変更した行の分岐で測る | - |
-| `TERM-FLOW-009` | 構造メモ | structure note | - | 変えるモジュールの責務、純粋核と外殻の境界、規範文ごとの試験の層の3点を、TASKか作業計画に書いたもの | - |
+| `TERM-FLOW-005` | 純粋核 | functional core | - | 値を受け取って値を返し、ファイル、環境、時刻、乱数、通信、プロセス、画面を直接扱わない部分 | [ADR-108](specs/ADR-108.md) |
+| `TERM-FLOW-006` | 外殻 | imperative shell | - | ファイル、環境、通信、画面などの入出力を扱う部分。純粋核を呼び、薄く保つ | [ADR-108](specs/ADR-108.md) |
+| `TERM-FLOW-007` | 試験の層 | test layer | `unit`, `integration`, `e2e`, `arch`, `conformance` | 使ってよい外部への依存で分けた試験の区分 | [ADR-108](specs/ADR-108.md) |
+| `TERM-FLOW-008` | 分岐カバレッジ | branch coverage | - | コードの分岐のうち、試験が通したものの割合。純粋核の変更した行の分岐で測る | [ADR-108](specs/ADR-108.md) |
+| `TERM-FLOW-009` | 構造メモ | structure note | - | 変えるモジュールの責務、純粋核と外殻の境界、規範文ごとの試験の層の3点を、TASKか作業計画に書いたもの | [ADR-108](specs/ADR-108.md) |
 | `TERM-FLOW-010` | 取止め | withdrawal | `rejected`, `cancelled` | 完了の前に、人の判断で作業をやめること | [TECH-004](specs/TECH-004.md) |
 
 ## 識別子逆引き表

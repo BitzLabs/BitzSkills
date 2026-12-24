@@ -10,6 +10,8 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 |---|---|---|
 | REQ | `approved` | 26 |
 | TECH | `approved` | 28 |
+| ADR | `accepted` | 100 |
+| ADR | `superseded` | 11 |
 | TASK | `done` | 55 |
 | TASK | `open` | 1 |
 | MS | `active` | 1 |
@@ -30,6 +32,7 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 - [Core 詳細設計: EARS-AI](book/core-ears-ai.md)（3 件）
 - [Core 詳細設計: 仕様文書モデル](book/core-spec-model.md)（5 件）
 - [Core 詳細設計: 操作仕様](book/core-operations.md)（7 件）
+- [設計判断記録（ADR）](book/decisions.md)（100 件）
 
 ## ビュー一覧
 
@@ -50,6 +53,115 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 
 ```mermaid
 graph LR
+  ADR_002["ADR-002#58; Gate語彙の所有権とDiagnosticのcheckpoint一般化"]
+  ADR_003["ADR-003#58; Diagnostic正本SchemaとDiagnostic code命名規約"]
+  ADR_004["ADR-004#58; 設定の上書き禁止分類"]
+  ADR_005["ADR-005#58; 規範文IDの階層と記法"]
+  ADR_006["ADR-006#58; runIdの形式と並行実行制御"]
+  ADR_007["ADR-007#58; Core実行体の実装言語と配布形態"]
+  ADR_008["ADR-008#58; plugin配布とCore実行体の入手経路"]
+  ADR_009["ADR-009#58; 小規模チーム向け軽量CoreとEARS-AI中核化"]
+  ADR_010["ADR-010#58; 型付き依存とコンテキストの解決の中核化"]
+  ADR_011["ADR-011#58; 診断の所有者と診断コードの命名規約"]
+  ADR_012["ADR-012#58; 置換済みREQ・TECHの適用禁止"]
+  ADR_013["ADR-013#58; 文書IDとローカルIDの字句規則の訂正"]
+  ADR_014["ADR-014#58; 意味中間表現とコンテキストの段階的な提示"]
+  ADR_015["ADR-015#58; SPEC改訂履歴の必須化"]
+  ADR_016["ADR-016#58; Agent Plugins準拠の複数プラグインの配布"]
+  ADR_017["ADR-017#58; 複合workspaceをCore 1.0へ含める"]
+  ADR_018["ADR-018#58; 正本スキーマの欠落補完と診断の重大度の明示"]
+  ADR_019["ADR-019#58; 検証対象と縮退判定の明確化"]
+  ADR_020["ADR-020#58; 決定記録を仕様文書の本文構造の規定へ適合させる"]
+  ADR_021["ADR-021#58; 診断の重大度・操作の結果の状態・発生元のスキーマの分離"]
+  ADR_022["ADR-022#58; 規範文の候補抽出とIDの構文検証の分離"]
+  ADR_023["ADR-023#58; #96;verify#96;の明示対象とパスによる入力の確定"]
+  ADR_024["ADR-024#58; 仕様文書の状態遷移契約"]
+  ADR_025["ADR-025#58; Gitの基準版と#96;check#96;の明示対象の確定"]
+  ADR_026["ADR-026#58; #96;verify#96;のテスト割当て・タイムアウト・結果スキーマの確定"]
+  ADR_027["ADR-027#58; 診断の結果への効果・集約・発生元のワークスペースの確定"]
+  ADR_028["ADR-028#58; SDDフローの実装後検査とTASK境界の接続"]
+  ADR_029["ADR-029#58; TASKの先行依存の状態ガード"]
+  ADR_030["ADR-030#58; verify実行bindingの正規識別子と重複排除単位の統一"]
+  ADR_031["ADR-031#58; 変更したコードとテストからの検査対象の選択"]
+  ADR_032["ADR-032#58; ID再利用検出のCore保証範囲"]
+  ADR_033["ADR-033#58; 部分改訂ADRの記録規約"]
+  ADR_034["ADR-034#58; TASKの完了終端と#96;done#96;のTASKを起点とする操作の確定"]
+  ADR_035["ADR-035#58; #96;check#96;の対象が0件の場合とSDDフローの通過状態の確定"]
+  ADR_036["ADR-036#58; SDDフローの取止めと不採用履歴の保持"]
+  ADR_037["ADR-037#58; Gitの基準版と現在版の間の仕様文書の同一性と削除規則"]
+  ADR_038["ADR-038#58; 並行開発のID衝突解決と統合段階"]
+  ADR_039["ADR-039#58; Core 1.0の仕様構造の再編とスコープの縮小"]
+  ADR_040["ADR-040#58; 複合ワークスペースをCore 1.0へ再導入する"]
+  ADR_041["ADR-041#58; 検証対象ごとの証跡とレポートの明示保存の分離"]
+  ADR_042["ADR-042#58; 複合ワークスペースの同一性・所有境界・公開契約を確定する"]
+  ADR_043["ADR-043#58; 複合ワークスペースの継続・TASK境界・適合契約を確定する"]
+  ADR_044["ADR-044#58; MCPの面をCore 1.0のスコープ外とする"]
+  ADR_045["ADR-045#58; 実行環境と配布物の確定"]
+  ADR_046["ADR-046#58; 適合harnessの検査対象・実行環境・ランナーを確定する"]
+  ADR_047["ADR-047#58; 複合ワークスペースの識別子を#96;multiWorkspace#96;へ改名する"]
+  ADR_048["ADR-048#58; 適合fixtureの生成入力とGit構造の準備の処理を確定する"]
+  ADR_049["ADR-049#58; Coreのソースの配置と試験の構成を確定する"]
+  ADR_050["ADR-050#58; 契約スキーマの正本を詳細設計へ置く"]
+  ADR_051["ADR-051#58; 適合fixtureの変更手続きを確定する"]
+  ADR_052["ADR-052#58; Gate Bの実行と認定の構成を確定する"]
+  ADR_053["ADR-053#58; CPythonの下限を3.12へ引き上げる"]
+  ADR_054["ADR-054#58; 規範文の#96;local-id#96;をフロントマターの参照形式へそろえる"]
+  ADR_055["ADR-055#58; Core 1.0の対象OSをPOSIXに限定する"]
+  ADR_056["ADR-056#58; 適合試験の分割実行とCIのGate B集約を確定する"]
+  ADR_057["ADR-057#58; 性能基準環境を継続利用可能なWSL2ホストへ更新する"]
+  ADR_058["ADR-058#58; Gate Cから比較タスクの実測を外す"]
+  ADR_059["ADR-059#58; Gate CのP0/P1閉包を既存受入証拠で判定する"]
+  ADR_060["ADR-060#58; スキルの評価契約と独立検分の境界を固定する"]
+  ADR_061["ADR-061#58; #96;doctor#96;のプラグイン要求の字句と判定を確定する"]
+  ADR_062["ADR-062#58; Coreの出力文言の規範と適合fixtureの期待値の扱いを確定する"]
+  ADR_063["ADR-063#58; 複合ワークスペースの単独操作の全体事前検査を確定する"]
+  ADR_064["ADR-064#58; 複合ワークスペースの除外と入れ子の複合ワークスペースを確定する"]
+  ADR_065["ADR-065#58; doctorのGit不在と設定の停止を独立した原因として返す"]
+  ADR_066["ADR-066#58; 単独のverifyの上限を実行計画の確定後に判定する"]
+  ADR_067["ADR-067#58; 同一性を構成できない結果のレポートの保存の失敗の発生元を確定する"]
+  ADR_068["ADR-068#58; 評価の停止の分類と後継台帳による継続を定める"]
+  ADR_069["ADR-069#58; 適合試験のCIをdigestで固定したコンテナで実行する"]
+  ADR_070["ADR-070#58; Gitのないdoctorでルートの設定の本文だけで判定できるカタログの不適合を返す"]
+  ADR_071["ADR-071#58; パスと所有の境界をGitに倣い、強い関係の閉包を辺の向きごとの到達可能性で定める"]
+  ADR_072["ADR-072#58; 承認済みの契約の保護をTECHへ広げ、途中のコミットの状態で再承認を判定する"]
+  ADR_073["ADR-073#58; 複合ワークスペースの横断する参照をメンバーからルートへの向きに限る"]
+  ADR_074["ADR-074#58; 入れ子のワークスペースをTASK境界から除き、経過の記録と計画の置き場を予約する"]
+  ADR_076["ADR-076#58; 上限の値を設定で小さくできるようにし、実寸の上限の検証を手動にする"]
+  ADR_077["ADR-077#58; Gate Aの2つのチェックアウトの比較から監査の自己試験を外す"]
+  ADR_078["ADR-078#58; 承認済みの契約の保護で認める途中の版を変更したコミットに限り、履歴の読取りに上限を設ける"]
+  ADR_079["ADR-079#58; 承認済みの契約の保護の途中のコミットの読み方と診断の形を定める"]
+  ADR_080["ADR-080#58; 適合harnessの準備の処理にコミット、枝、マージ、シャロークローンを加える"]
+  ADR_081["ADR-081#58; 承認済みの契約の保護で認める途中の版を状態を戻した版に限る"]
+  ADR_082["ADR-082#58; 基準版と途中のコミットの読取りで遅延取得をせず、読めない基準版と保護の設定の版を定める"]
+  ADR_083["ADR-083#58; 変更集合をGitの名前の変更の検出なしに求め、Gitの読取りの失敗をblockedにする"]
+  ADR_084["ADR-084#58; Gitの読取りの既知の問題を解消し、SHA-256のリポジトリに対応する"]
+  ADR_085["ADR-085#58; 適合harnessでUTF-8でない名前とSHA-256のコミットIDを扱い、壊れたリビジョンの設定の診断の形を定める"]
+  ADR_086["ADR-086#58; 複合ワークスペースでUTF-8でないパスの名前の診断の置き場と、設定の候補の扱いを定める"]
+  ADR_087["ADR-087#58; 入れ子の判定の設定の一覧のUTF-8でないパスを除き、Gitの読取りの失敗のdoctorの形を定める"]
+  ADR_088["ADR-088#58; 適合試験のCIの分割の数を5に改める"]
+  ADR_089["ADR-089#58; 複合ワークスペースの性能データセットを参照の向きに合わせてv2へ改める"]
+  ADR_090["ADR-090#58; Core 1.0をGitHub Releaseで配布しMITライセンスとする"]
+  ADR_091["ADR-091#58; SDDの拡張をbitz-sddで始め最初にnoteの検査を実装する"]
+  ADR_092["ADR-092#58; 評価基盤を共通実行基盤と3エージェント対応へ再編する"]
+  ADR_093["ADR-093#58; 評価基盤の条件束縛と原記録照合をSHA-256から構造化条件へ簡素化する"]
+  ADR_094["ADR-094#58; 適合fixtureの監査基盤を汎用データ駆動へ再編し仕様文書の全文SHA-256固定を簡素化する"]
+  ADR_095["ADR-095#58; SDDの拡張の段階の通過の確認と記録の扱いを定める"]
+  ADR_096["ADR-096#58; 実装の失敗の自動の修正を、進んでいる間は続けられるようにする"]
+  ADR_097["ADR-097#58; 進捗照会と作業記録をsdd-trackに分ける"]
+  ADR_098["ADR-098#58; 仕様文書の探索が完了しないときは操作を止める"]
+  ADR_099["ADR-099#58; 全fixtureと確認コマンドをfixtures配下へ統合する"]
+  ADR_100["ADR-100#58; Core 1.1で仕様文書を書く操作の範囲を定める"]
+  ADR_101["ADR-101#58; verifyの事前表示と絞り込み実行を全件検証から区別する"]
+  ADR_102["ADR-102#58; verifyで一部の割当てを起動前に遮断したときの参照を定める"]
+  ADR_103["ADR-103#58; 拡張用ディレクトリを予約しTASK境界の検査を維持する"]
+  ADR_104["ADR-104#58; Coreの文書索引と拡張による文書生成の範囲を定める"]
+  ADR_105["ADR-105#58; Core 1.1の採用範囲と公開前の受入条件を定める"]
+  ADR_106["ADR-106#58; Coreの既存のインポートの循環を例外にせず取り除く"]
+  ADR_107["ADR-107#58; .spec配下のみを変更するPRでCIを軽量整合検査へ切り替える"]
+  ADR_108["ADR-108#58; 試験の層と構造の規範の正本を品質管理のスキルに置く"]
+  ADR_109["ADR-109#58; 軽量整合検査の対象にdoc-build生成物を含め鮮度検査を追加する"]
+  ADR_110["ADR-110#58; GitとGitHubの支援をbitz-githubで始め方針ファイルと設定のチェックを先に作る"]
+  ADR_111["ADR-111#58; github-prの確認を読み取りだけの道具にし書き込みはエージェントが承認の範囲で行う"]
   MS_001["MS-001#58; 提案43 第4段（前半）#58; .spec/ 正本化と CI 鮮度検査の確立"]
   MS_002["MS-002#58; 提案43 第4段（後半）#58; ドメイン別厳密 Spec 化と実装・テストのリファイン"]
   PLAN_001["PLAN-001#58; 文書のつながりを調べるコマンドを加える（E04）"]
@@ -177,6 +289,331 @@ graph LR
   TECH_026["TECH-026#58; Core 1.1 の書込み操作"]
   TECH_027["TECH-027#58; Core 1.1 verify の補助操作"]
   TECH_028["TECH-028#58; Core 1.1 文書索引"]
+  ADR_005 -->|related| ADR_013
+  ADR_007 -->|related| ADR_008
+  ADR_009 -->|supersedes| ADR_002
+  ADR_009 -->|supersedes| ADR_003
+  ADR_009 -->|supersedes| ADR_004
+  ADR_009 -->|supersedes| ADR_006
+  ADR_009 -->|supersedes| ADR_007
+  ADR_009 -->|supersedes| ADR_008
+  ADR_009 -->|related| ADR_010
+  ADR_009 -->|related| ADR_011
+  ADR_009 -->|related| ADR_016
+  ADR_010 -->|related| ADR_009
+  ADR_010 -->|related| ADR_012
+  ADR_010 -->|related| ADR_014
+  ADR_010 -->|related| ADR_015
+  ADR_011 -->|related| ADR_003
+  ADR_011 -->|related| ADR_009
+  ADR_012 -->|related| ADR_010
+  ADR_013 -->|related| ADR_005
+  ADR_014 -->|related| ADR_010
+  ADR_014 -->|related| ADR_015
+  ADR_015 -->|related| ADR_014
+  ADR_016 -->|related| ADR_009
+  ADR_018 -->|related| ADR_009
+  ADR_018 -->|related| ADR_011
+  ADR_018 -->|related| ADR_014
+  ADR_018 -->|related| ADR_016
+  ADR_019 -->|related| ADR_010
+  ADR_019 -->|related| ADR_016
+  ADR_019 -->|related| ADR_017
+  ADR_020 -->|related| ADR_015
+  ADR_021 -->|related| ADR_011
+  ADR_021 -->|related| ADR_018
+  ADR_021 -->|related| ADR_019
+  ADR_022 -->|related| ADR_005
+  ADR_022 -->|related| ADR_013
+  ADR_023 -->|related| ADR_010
+  ADR_023 -->|related| ADR_019
+  ADR_024 -->|related| ADR_012
+  ADR_024 -->|related| ADR_015
+  ADR_025 -->|related| ADR_010
+  ADR_025 -->|related| ADR_023
+  ADR_025 -->|related| ADR_024
+  ADR_026 -->|related| ADR_019
+  ADR_026 -->|related| ADR_023
+  ADR_027 -->|related| ADR_011
+  ADR_027 -->|related| ADR_021
+  ADR_028 -->|related| ADR_009
+  ADR_028 -->|requires| ADR_025
+  ADR_029 -->|related| ADR_010
+  ADR_029 -->|requires| ADR_024
+  ADR_030 -->|related| ADR_018
+  ADR_030 -->|related| ADR_019
+  ADR_030 -->|requires| ADR_026
+  ADR_031 -->|related| ADR_010
+  ADR_031 -->|requires| ADR_025
+  ADR_032 -->|related| ADR_013
+  ADR_032 -->|related| ADR_022
+  ADR_032 -->|requires| ADR_025
+  ADR_033 -->|related| ADR_020
+  ADR_034 -->|related| ADR_024
+  ADR_034 -->|related| ADR_028
+  ADR_034 -->|related| ADR_029
+  ADR_035 -->|related| ADR_019
+  ADR_035 -->|related| ADR_027
+  ADR_035 -->|related| ADR_028
+  ADR_035 -->|related| ADR_031
+  ADR_035 -->|related| ADR_034
+  ADR_036 -->|related| ADR_024
+  ADR_036 -->|related| ADR_029
+  ADR_036 -->|related| ADR_034
+  ADR_037 -->|related| ADR_013
+  ADR_037 -->|requires| ADR_025
+  ADR_037 -->|supersedes| ADR_032
+  ADR_037 -->|related| ADR_036
+  ADR_038 -->|related| ADR_009
+  ADR_038 -->|related| ADR_015
+  ADR_038 -->|related| ADR_021
+  ADR_038 -->|related| ADR_024
+  ADR_038 -->|requires| ADR_025
+  ADR_038 -->|related| ADR_028
+  ADR_038 -->|related| ADR_033
+  ADR_038 -->|requires| ADR_037
+  ADR_039 -->|requires| ADR_009
+  ADR_039 -->|requires| ADR_010
+  ADR_039 -->|related| ADR_014
+  ADR_039 -->|supersedes| ADR_015
+  ADR_039 -->|related| ADR_016
+  ADR_039 -->|supersedes| ADR_017
+  ADR_039 -->|related| ADR_018
+  ADR_039 -->|requires| ADR_021
+  ADR_039 -->|requires| ADR_025
+  ADR_039 -->|related| ADR_026
+  ADR_039 -->|related| ADR_027
+  ADR_039 -->|supersedes| ADR_030
+  ADR_039 -->|supersedes| ADR_038
+  ADR_040 -->|requires| ADR_009
+  ADR_040 -->|requires| ADR_010
+  ADR_040 -->|related| ADR_017
+  ADR_040 -->|requires| ADR_021
+  ADR_040 -->|requires| ADR_025
+  ADR_040 -->|related| ADR_039
+  ADR_041 -->|related| ADR_019
+  ADR_041 -->|related| ADR_026
+  ADR_041 -->|related| ADR_039
+  ADR_041 -->|related| ADR_040
+  ADR_042 -->|requires| ADR_037
+  ADR_042 -->|related| ADR_039
+  ADR_042 -->|related| ADR_040
+  ADR_042 -->|requires| ADR_041
+  ADR_043 -->|related| ADR_028
+  ADR_043 -->|requires| ADR_041
+  ADR_043 -->|requires| ADR_042
+  ADR_044 -->|requires| ADR_009
+  ADR_044 -->|requires| ADR_016
+  ADR_044 -->|related| ADR_039
+  ADR_045 -->|requires| ADR_009
+  ADR_045 -->|requires| ADR_016
+  ADR_045 -->|related| ADR_039
+  ADR_046 -->|requires| ADR_043
+  ADR_046 -->|requires| ADR_045
+  ADR_047 -->|requires| ADR_040
+  ADR_047 -->|requires| ADR_042
+  ADR_047 -->|requires| ADR_043
+  ADR_047 -->|related| ADR_046
+  ADR_048 -->|related| ADR_042
+  ADR_048 -->|requires| ADR_046
+  ADR_048 -->|related| ADR_047
+  ADR_049 -->|requires| ADR_016
+  ADR_049 -->|requires| ADR_045
+  ADR_049 -->|requires| ADR_046
+  ADR_050 -->|requires| ADR_045
+  ADR_050 -->|related| ADR_046
+  ADR_050 -->|requires| ADR_049
+  ADR_051 -->|requires| ADR_046
+  ADR_051 -->|related| ADR_049
+  ADR_051 -->|related| ADR_050
+  ADR_052 -->|requires| ADR_046
+  ADR_052 -->|requires| ADR_049
+  ADR_052 -->|related| ADR_051
+  ADR_053 -->|related| ADR_045
+  ADR_053 -->|related| ADR_046
+  ADR_053 -->|related| ADR_049
+  ADR_053 -->|requires| ADR_051
+  ADR_054 -->|related| ADR_005
+  ADR_054 -->|requires| ADR_013
+  ADR_054 -->|related| ADR_051
+  ADR_055 -->|related| ADR_007
+  ADR_055 -->|related| ADR_045
+  ADR_055 -->|related| ADR_053
+  ADR_056 -->|requires| ADR_048
+  ADR_056 -->|requires| ADR_049
+  ADR_056 -->|requires| ADR_051
+  ADR_056 -->|requires| ADR_052
+  ADR_057 -->|related| ADR_042
+  ADR_057 -->|related| ADR_043
+  ADR_057 -->|requires| ADR_051
+  ADR_057 -->|requires| ADR_053
+  ADR_057 -->|requires| ADR_055
+  ADR_058 -->|related| ADR_009
+  ADR_059 -->|related| ADR_049
+  ADR_059 -->|related| ADR_052
+  ADR_059 -->|related| ADR_057
+  ADR_059 -->|related| ADR_058
+  ADR_060 -->|related| ADR_016
+  ADR_060 -->|related| ADR_028
+  ADR_060 -->|related| ADR_045
+  ADR_060 -->|related| ADR_049
+  ADR_061 -->|related| ADR_016
+  ADR_061 -->|related| ADR_051
+  ADR_062 -->|related| ADR_051
+  ADR_063 -->|related| ADR_051
+  ADR_063 -->|related| ADR_062
+  ADR_064 -->|related| ADR_040
+  ADR_064 -->|related| ADR_063
+  ADR_065 -->|related| ADR_063
+  ADR_066 -->|related| ADR_063
+  ADR_067 -->|related| ADR_042
+  ADR_068 -->|related| ADR_060
+  ADR_069 -->|requires| ADR_056
+  ADR_070 -->|related| ADR_063
+  ADR_070 -->|related| ADR_065
+  ADR_071 -->|related| ADR_010
+  ADR_071 -->|related| ADR_023
+  ADR_071 -->|related| ADR_029
+  ADR_071 -->|related| ADR_034
+  ADR_071 -->|related| ADR_036
+  ADR_071 -->|related| ADR_042
+  ADR_071 -->|related| ADR_043
+  ADR_071 -->|related| ADR_051
+  ADR_071 -->|related| ADR_055
+  ADR_071 -->|related| ADR_062
+  ADR_072 -->|related| ADR_024
+  ADR_072 -->|related| ADR_025
+  ADR_072 -->|related| ADR_037
+  ADR_073 -->|related| ADR_040
+  ADR_073 -->|related| ADR_042
+  ADR_073 -->|related| ADR_043
+  ADR_074 -->|related| ADR_025
+  ADR_074 -->|related| ADR_043
+  ADR_074 -->|related| ADR_064
+  ADR_076 -->|related| ADR_048
+  ADR_076 -->|related| ADR_051
+  ADR_076 -->|related| ADR_056
+  ADR_077 -->|related| ADR_048
+  ADR_077 -->|related| ADR_051
+  ADR_077 -->|related| ADR_076
+  ADR_078 -->|related| ADR_062
+  ADR_078 -->|related| ADR_072
+  ADR_078 -->|related| ADR_076
+  ADR_079 -->|related| ADR_072
+  ADR_079 -->|related| ADR_078
+  ADR_080 -->|related| ADR_048
+  ADR_080 -->|related| ADR_072
+  ADR_080 -->|related| ADR_078
+  ADR_081 -->|related| ADR_072
+  ADR_081 -->|related| ADR_078
+  ADR_081 -->|related| ADR_079
+  ADR_082 -->|related| ADR_072
+  ADR_082 -->|related| ADR_078
+  ADR_082 -->|related| ADR_079
+  ADR_082 -->|related| ADR_081
+  ADR_083 -->|related| ADR_037
+  ADR_083 -->|related| ADR_074
+  ADR_083 -->|related| ADR_082
+  ADR_084 -->|related| ADR_048
+  ADR_084 -->|related| ADR_062
+  ADR_084 -->|related| ADR_080
+  ADR_084 -->|related| ADR_083
+  ADR_085 -->|related| ADR_048
+  ADR_085 -->|related| ADR_080
+  ADR_085 -->|related| ADR_084
+  ADR_086 -->|related| ADR_074
+  ADR_086 -->|related| ADR_084
+  ADR_086 -->|related| ADR_085
+  ADR_087 -->|related| ADR_074
+  ADR_087 -->|related| ADR_083
+  ADR_087 -->|related| ADR_084
+  ADR_087 -->|related| ADR_086
+  ADR_088 -->|related| ADR_056
+  ADR_088 -->|related| ADR_069
+  ADR_089 -->|related| ADR_057
+  ADR_089 -->|related| ADR_073
+  ADR_090 -->|related| ADR_009
+  ADR_090 -->|related| ADR_016
+  ADR_090 -->|related| ADR_045
+  ADR_091 -->|related| ADR_045
+  ADR_091 -->|related| ADR_060
+  ADR_091 -->|related| ADR_061
+  ADR_091 -->|related| ADR_074
+  ADR_091 -->|related| ADR_090
+  ADR_092 -->|related| ADR_060
+  ADR_092 -->|related| ADR_068
+  ADR_093 -->|related| ADR_060
+  ADR_093 -->|related| ADR_068
+  ADR_093 -->|related| ADR_092
+  ADR_094 -->|related| ADR_048
+  ADR_094 -->|related| ADR_049
+  ADR_094 -->|related| ADR_050
+  ADR_094 -->|related| ADR_051
+  ADR_094 -->|related| ADR_052
+  ADR_094 -->|related| ADR_057
+  ADR_094 -->|related| ADR_058
+  ADR_094 -->|related| ADR_059
+  ADR_094 -->|related| ADR_062
+  ADR_094 -->|related| ADR_076
+  ADR_094 -->|related| ADR_077
+  ADR_094 -->|related| ADR_092
+  ADR_094 -->|related| ADR_093
+  ADR_095 -->|related| ADR_033
+  ADR_095 -->|related| ADR_091
+  ADR_096 -->|related| ADR_033
+  ADR_096 -->|related| ADR_091
+  ADR_097 -->|related| ADR_033
+  ADR_097 -->|related| ADR_060
+  ADR_097 -->|related| ADR_095
+  ADR_098 -->|related| ADR_073
+  ADR_098 -->|related| ADR_074
+  ADR_098 -->|related| ADR_090
+  ADR_098 -->|related| ADR_094
+  ADR_099 -->|requires| ADR_033
+  ADR_099 -->|requires| ADR_049
+  ADR_099 -->|requires| ADR_091
+  ADR_099 -->|requires| ADR_094
+  ADR_100 -->|related| ADR_033
+  ADR_100 -->|related| ADR_038
+  ADR_100 -->|related| ADR_039
+  ADR_100 -->|related| ADR_072
+  ADR_100 -->|related| ADR_098
+  ADR_101 -->|related| ADR_026
+  ADR_101 -->|related| ADR_035
+  ADR_101 -->|related| ADR_041
+  ADR_101 -->|related| ADR_066
+  ADR_102 -->|related| ADR_026
+  ADR_102 -->|related| ADR_041
+  ADR_102 -->|related| ADR_101
+  ADR_103 -->|related| ADR_074
+  ADR_103 -->|related| ADR_098
+  ADR_104 -->|related| ADR_039
+  ADR_104 -->|related| ADR_064
+  ADR_104 -->|related| ADR_098
+  ADR_105 -->|related| ADR_090
+  ADR_105 -->|related| ADR_100
+  ADR_105 -->|related| ADR_101
+  ADR_105 -->|related| ADR_102
+  ADR_105 -->|related| ADR_103
+  ADR_105 -->|related| ADR_104
+  ADR_106 -->|related| ADR_033
+  ADR_106 -->|related| ADR_049
+  ADR_106 -->|related| ADR_105
+  ADR_107 -->|related| ADR_033
+  ADR_107 -->|related| ADR_056
+  ADR_107 -->|related| ADR_088
+  ADR_108 -->|related| ADR_060
+  ADR_108 -->|related| ADR_097
+  ADR_108 -->|related| ADR_101
+  ADR_108 -->|related| ADR_106
+  ADR_109 -->|related| ADR_033
+  ADR_109 -->|related| ADR_056
+  ADR_109 -->|related| ADR_107
+  ADR_110 -->|related| ADR_055
+  ADR_110 -->|related| ADR_060
+  ADR_110 -->|related| ADR_091
+  ADR_110 -->|related| ADR_097
+  ADR_111 -->|related| ADR_110
   MS_001 -->|related| REQ_009
   MS_001 -->|related| REQ_010
   MS_001 -->|related| REQ_011
