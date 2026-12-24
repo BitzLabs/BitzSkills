@@ -1085,6 +1085,10 @@
 | `SCOPE-TASK-UNREADABLE-006` | 基準版の .spec/tasks 自身が通常のファイルなら .spec/tasks に、今の版の .git がシンボリックリンクのディレクトリならそのディレクトリだけに SCOPE-TASK-UNREADABLE を返し、その中のリンクと別のリポジトリは返さない | `SCOPE-TASK-UNREADABLE` | 14 §3.1（.spec/tasks 自身、別の Git のリポジトリの中）、§1 の3（両方の版）、REQ-027 AC-07 |
 | `SCOPE-TASK-UNREADABLE-007` | 今の版の .spec/tasks 自身が通常のファイルなら、.spec/tasks に SCOPE-TASK-UNREADABLE を返す | `SCOPE-TASK-UNREADABLE` | 14 §3.1（.spec/tasks 自身）、REQ-027 AC-07 |
 | `SCOPE-TASK-UNREADABLE-008` | 基準版の .spec 自身が別の Git のリポジトリ（モード 160000）なら、今の版で普通のディレクトリに直し、変えたファイルがどれも done の TASK の範囲に入っても、.spec だけに SCOPE-TASK-UNREADABLE を返す | `SCOPE-TASK-UNREADABLE` | 14 §3.1（.spec 自身）、REQ-027 AC-07 |
+| `SCOPE-TASK-UNREADABLE-009` | 今の版の .spec 自身が .git という名前の項目を持てば、中のファイルをこのリポジトリで追跡していても、.spec だけに SCOPE-TASK-UNREADABLE を返す | `SCOPE-TASK-UNREADABLE` | 14 §3.1（.spec 自身の .git）、REQ-027 AC-07 |
+| `SCOPE-TASK-UNREADABLE-010` | 今の版の .spec 自身が、.git がなくてもインデックスでモード 160000（取得していないサブモジュール）なら、.spec だけに SCOPE-TASK-UNREADABLE を返す | `SCOPE-TASK-UNREADABLE` | 14 §3.1（.spec 自身のインデックスのモード）、REQ-027 AC-07 |
+| `SCOPE-TASK-UNREADABLE-011` | 基準版の .spec 自身がシンボリックリンクなら、今の版で普通のディレクトリに直してあっても、.spec だけに SCOPE-TASK-UNREADABLE を返し、DOC-CONFIG-SCHEMA にはしない | `SCOPE-TASK-UNREADABLE` | 14 §3.1（.spec 自身のシンボリックリンク）、§5.1（.spec 自身は §3.1 で止まる）、REQ-027 AC-07 |
+| `SCOPE-TASK-UNREADABLE-012` | 基準版だけの .spec/tasks の配下に別の Git のリポジトリ（モード 160000）があれば、今の版で消してあっても、その場所に SCOPE-TASK-UNREADABLE を返す | `SCOPE-TASK-UNREADABLE` | 14 §3.1（基準版のモード 160000）、REQ-027 AC-07 |
 | `SCOPE-TASKS-001` | 2つの TASK の範囲に入るファイルは両方の ID を示し、待っている TASK は理由の TASK とともに waiting に示して、その範囲にだけ入るファイルを範囲の外とする | — | 14 §3.2、§5 の6、§6（inside、waiting）、REQ-027 AC-03・AC-04 |
 | `SCOPE-WORKSPACE-001` | リポジトリの中の下のディレクトリのワークスペースでは、中のパスをワークスペースからの相対パスで比べ、外のファイル（未追跡と、別の Git のリポジトリがあるディレクトリを含む）は changes に同じ字句があってもリポジトリのルートからの相対パスで outsideWorkspace に示し、それだけで failed になる | — | 14 §1 の6、§4、§6（outsideWorkspace）、01 §2、REQ-027 AC-01 |
 | `SCOPE-WORKSPACE-002` | ワークスペースのルートと同じパスのファイルを消した変更はワークスペースの外とし、基準版にワークスペースがなければ、どの TASK も基準版にないものとする | — | 14 §4（ワークスペースのルート自身）、§3.4、§5 の7（.spec/bitz.yaml）、REQ-027 AC-01・AC-05 |

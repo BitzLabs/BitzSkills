@@ -1,0 +1,33 @@
+{
+  "schemaVersion": "1.0",
+  "id": "SCOPE-TASK-UNREADABLE-009",
+  "description": "今の版の .spec 自身が .git という名前の項目を持てば、中のファイルをこのリポジトリで追跡していても、.spec だけに SCOPE-TASK-UNREADABLE を返す",
+  "covers": [
+    "SCOPE-TASK-UNREADABLE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "scope",
+    "--base",
+    "{{commit:1}}",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work",
+      "symlinks": [
+        {
+          "path": ".spec/.git",
+          "target": "../store"
+        }
+      ]
+    }
+  ]
+}

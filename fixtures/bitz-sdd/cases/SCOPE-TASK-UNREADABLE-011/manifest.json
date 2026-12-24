@@ -1,0 +1,40 @@
+{
+  "schemaVersion": "1.0",
+  "id": "SCOPE-TASK-UNREADABLE-011",
+  "description": "基準版の .spec 自身がシンボリックリンクなら、今の版で普通のディレクトリに直してあっても、.spec だけに SCOPE-TASK-UNREADABLE を返し、DOC-CONFIG-SCHEMA にはしない",
+  "covers": [
+    "SCOPE-TASK-UNREADABLE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "scope",
+    "--base",
+    "{{commit:1}}",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "symlinks": [
+        {
+          "path": ".spec",
+          "target": "real"
+        }
+      ],
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "delete": [
+        ".spec"
+      ],
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    },
+    {
+      "overlay": "work2",
+      "commitDate": "2026-01-03T00:00:00+00:00"
+    }
+  ]
+}
