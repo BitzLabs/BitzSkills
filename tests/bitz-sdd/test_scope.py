@@ -350,6 +350,12 @@ class Changed(ScopeCase):
                 self.assertEqual((code, codes(result)), (3, [("EXT-GIT-UNAVAILABLE", None, None)]))
                 self.ws.write(f"{name}/a.txt", "1\n")
 
+    def test_warning_of_the_committed_difference(self) -> None:
+        """基準版の ID と同じ名前の参照があると、`git diff --cached` だけが警告を書く。"""
+        base = self.start()
+        self.ws.git("update-ref", f"refs/heads/{base}", base)
+        self.assert_error(base, ("EXT-GIT-UNAVAILABLE", None))
+
     def test_newline_conversion_does_not_stop(self) -> None:
         """改行コードの変換の設定があっても、LF のファイルの変更で止まらない。"""
         cases = {
@@ -601,8 +607,13 @@ class LeavesNoTrace(ScopeCase):
         self.ws.write("other.txt", "x")
         before = self.state()
         self.assertEqual(self.scope(base)[1]["status"], "failed")
-        self.assertEqual(self.scope("no-such-revision")[1]["status"], "error")
-        self.assertEqual(self.scope(base, "TASK-009")[1]["status"], "error")
+        self.assertEqual(self.state(), before)
+        self.assert_error("no-such-revision", ("EXT-BASE-UNAVAILABLE", None))
+        self.assertEqual(self.state(), before)
+        result = self.assert_error(base, ("EXT-TARGET-UNAVAILABLE", None), ids=("TASK-009", "TASK-001", "TASK-008"))
+        message = result["diagnostics"][0]["message"]
+        self.assertTrue("TASK-008" in message and "TASK-009" in message and "TASK-001" not in message, message)
+        self.assertEqual(self.state(), before)
         self.ws.write(MANIFEST, "壊れた内容")
         before = self.state()
         self.assertEqual(self.scope(base)[1]["status"], "error")
