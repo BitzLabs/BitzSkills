@@ -173,7 +173,7 @@ fixture に現れない挙動を、実際の Git リポジトリで確かめる�
 ## 文書の作法
 
 - 表記は`docs/表記規則.md`、用語は`.spec/glossary/*.yaml`（閲覧用は`docs/glossary.md`）および`.spec/technical/TECH-001.md`に従う
-- 提案資料を加えたら`docs/04.提案資料/README.md`の一覧へ行を足す。ADR（ADR-112 以降）は`.spec/decisions/ADR-<番号>.md`へ置き、`## Decision`配下に`- [DECISION]`と`- [RATIONALE]`の要約を添え、承認したものは`.spec/extensions/bitz-doc.yaml`の`decisions`章へ加えて`bitz-sdd doc build`で生成文書を更新する
+- 提案資料を加えたら`docs/04.提案資料/README.md`の一覧へ行を足す。ADR（ADR-112 以降）は`.spec/decisions/ADR-<番号>.md`へ置き、`## Decision`配下に`- [DECISION]`と`- [RATIONALE]`の要約を添える（`x-derived-from`で`comparison`か`architecture`の NOTE を参照する場合は`- [REJECTED]`も添える）。承認した（`accepted`）ADR は`.spec/extensions/bitz-doc.yaml`の`decisions`章へ加える。起票（`proposed`）や状態変更などで ADR を追加・更新したら、`bitz-sdd doc build`で生成文書を更新する
 - 既存の決定を変えるときは、新しい ADR で部分改訂する（ADR-033）。裁定済みの提案資料と ADR の本文は書き換えない
 - 実行して確かめた事実と、文書やコードを読んで推測した内容を区別して書く
 
