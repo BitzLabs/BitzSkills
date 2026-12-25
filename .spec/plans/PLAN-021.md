@@ -1,7 +1,7 @@
 ---
 id: PLAN-021
 title: "bitz-sdd に TASK 完了処理をまとめる task done コマンドを加える（提案50 W5）"
-status: active
+status: done
 relations:
   related:
     - REQ-030
@@ -31,6 +31,15 @@ phases:
       - verify: {scope: phase}
       - quality: {scope: phase}
       - manual: "隔離クローン上で bitz-sdd task done の --dry-run および本実行を行い、TASK の done 変更・docs 再生成・lint 確認が一括で完了することを確かめた"
+    passed:
+      commit: "476bd9f789ab954629f97dd276d4fb249f5541de"
+      at: "2026-12-26"
+      by: "Hide"
+      manual:
+        - condition: "隔離クローン上で bitz-sdd task done の --dry-run および本実行を行い、TASK の done 変更・docs 再生成・lint 確認が一括で完了することを確かめた"
+          result: "隔離クローン上で bitz-sdd task done TASK-064 の --dry-run および本実行を行い、done 変更・docs 再生成・lint 確認が一括完了することを確かめ、実ブランチの TASK-064 完了でも同じ動作を確認した（live-check.md に記録。sdd-converge で下見）"
+      notes:
+        - "検査の変更（.spec/requirements/REQ-030.md、tests/bitz-sdd/test_task_done.py、tests/unit/bitz-sdd/test_task_done_core.py）: REQ-030 の AC-01〜AC-07 に新規試験 test_task_done_core.py（unit）と test_task_done.py（integration）を追加・登録しただけで、既存の検査は弱めていない"
 ---
 
 # PLAN-021 bitz-sdd に TASK 完了処理をまとめる task done コマンドを加える（提案50 W5）

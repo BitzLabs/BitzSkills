@@ -433,9 +433,9 @@ graph LR
 | `P1` | 要求 | ✅ 通過済 | - |
 | `P2` | 規範・fixture・実装 | ✅ 通過済 | [TASK-061](archive/TASK-061.md) (`done`), [TASK-062](archive/TASK-062.md) (`done`) |
 
-### [PLAN-021](specs/PLAN-021.md): bitz-sdd に TASK 完了処理をまとめる task done コマンドを加える（提案50 W5） (`active`)
+### [PLAN-021](archive/PLAN-021.md): bitz-sdd に TASK 完了処理をまとめる task done コマンドを加える（提案50 W5） (`done`)
 
 | 段階 | タイトル | 通過 | 担当 TASK |
 |---|---|---|---|
 | `P1` | 要求 | ✅ 通過済 | - |
-| `P2` | 規範・fixture・実装 | 未通過 | [TASK-063](archive/TASK-063.md) (`done`), [TASK-064](archive/TASK-064.md) (`done`) |
+| `P2` | 規範・fixture・実装 | ✅ 通過済 | [TASK-063](archive/TASK-063.md) (`done`), [TASK-064](archive/TASK-064.md) (`done`) |
