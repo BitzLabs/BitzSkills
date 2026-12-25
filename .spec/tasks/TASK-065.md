@@ -1,7 +1,7 @@
 ---
 id: "TASK-065"
 title: "品質証拠の再確認記録（revalidated）の規範・スキーマ・受入れ fixture を作る"
-status: "open"
+status: "done"
 relations:
   addresses:
     - REQ-031:AC-01
