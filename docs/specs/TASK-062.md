@@ -25,7 +25,7 @@
 
 ## 構造メモ
 
-- 責務: 新しい純粋核モジュール `plugins/bitz-sdd/src/bitz_sdd/lint_diff.py` は、現行診断リストと基準版警告リストを受け取り、`error`/`info`/基準版固有警告を保持したうえで、2 段階相殺（`(path, line, code, message)` 完全一致 → `(path, code, message)` 行番号昇順一致）により増えた警告だけを残す絞り込みを担う。基準版スナップショットの用語集ファイル読込みと基準版警告の収集・CLI 引数解析は外殻（`basever.py`・`lint.py`・`cli.py`）に置く。
+- 責務: 新しい純粋核モジュール `plugins/bitz-sdd/src/bitz_sdd/lint_diff.py` は、現行診断リストと基準版既存在警告リストを受け取り、`error`・`info`・常に残す警告（基準版固有警告およびファイルシステム構造依存警告 8 種）を保持したうえで、構造キー `key`（`GLOSSARY-FORBID-TERM` は `(matchedWord, termId)`、その他は空）による 2 段階相殺（`(path, line, code, key)` 完全一致 → `(path, code, key)` 行番号昇順一致）で増えた警告だけを残す絞り込みを担う。基準版スナップショットへの `.spec/glossary/` 読込み、基準版設定（`snapshot.config`）と基準版 Core 文書フロントマターの `relations.supersedes` を使った既存在警告（`REQ-029` 所定の文書内容系 11 種）の収集、および CLI 引数解析は外殻（`basever.py`・`lint.py`・`cli.py`）に置く。
 - 境界: 純粋核 `lint_diff.py` は標準ライブラリと `diagnostics.Diagnostic` 等のデータ型のみを受け取り、Git・ファイル・Core の I/O を一切行わない。`tests/tools/arch-config.json` の `bitz_sdd.pureCore` に `bitz_sdd.lint_diff` を追加する。
 - 試験の層: `AC-02`・`AC-03`・`AC-04` の相殺・保持ロジックは `unit`（`tests/unit/bitz-sdd/test_lint_diff.py`、`UnitRunner`）、`AC-01`・`AC-05`・`AC-06` および実 Git リポジトリでの `HEAD` 既定・`--base` 指定・用語集追加・行ずれ非検出は `integration`（`tests/bitz-sdd/test_lint_diff.py`）、コマンド全体は `conformance`（`fixtures/bitz-sdd/`）、依存の向きと分岐カバレッジは `arch`（`ArchCheck`・`BranchCoverageCheck`）で確かめる。
 
@@ -53,12 +53,16 @@
 | `TERM-PROD-004` | 公開操作 | `context`, `check`, `verify`, `doctor` | Coreが提供する4つの操作 |
 | `TERM-PROD-006` | スキル | `bitz-sdd` | Agent Pluginsの`skills/`に置く自然言語の手順で、アダプターの一形態。通常の利用では`bitz-core`とSDD用のスキル（`bitz-sdd`）を導入する |
 | `TERM-PROD-007` | プラグイン | `bitz-core`, `bitz-sdd` | Agent Plugins準拠の配布単位。`bitz-core`、`bitz-sdd`、任意の独立した拡張がある |
+| `TERM-REL-001` | 関係 | `relations`, `relation` | 文書から文書または規範文への型付きの参照 |
+| `TERM-REL-002` | 関係型 | `requires`, `refines`, `addresses`, `supersedes`, `related` | 関係の種類。本文では識別子で書く |
 | `TERM-REL-026` | カバレッジ | `coverage` | 対象規範文を規範強度ごとに、全体、対応済み、テスト済み、未対応、未テストに分けた集計 |
 | `TERM-RES-001` | 結果 | `schemas/result.schema.json` | すべての操作が共有する結果の形 |
 | `TERM-RES-009` | 診断 | `diagnostics[]` | 結果に含める、1件の問題の記述。`code`、`severity`、`resultStatus`、`summary`、`source`を持つ |
 | `TERM-RES-010` | 診断コード | `code` | 診断の永続的な識別子。基本の形は`<OWNER>-<AREA>-<NNN>`。再利用と意味の変更を禁止する |
 | `TERM-SPEC-003` | 要求（REQ） | `REQ`, `kind: requirement` | 利用者が期待する振る舞い、または制約を記述する中心的な契約 |
 | `TERM-SPEC-006` | タスク（TASK） | `TASK`, `kind: task` | 進行中の作業を一時的に分割したもの。要求やIssueの代わりではない |
+| `TERM-SPEC-009` | フロントマター | - | ファイル先頭の1つのYAML。前にBOM、空行、コメントを置かない |
+| `TERM-SPEC-014` | 置換 | `supersedes` | 後継の文書が、同じ種別の旧文書を置き換えること |
 | `TERM-SPEC-023` | 意味フィールド | `actor`, `activation`, `modality`, `reason`, `operation`, `extensions` | 規範文の意味を表すフィールド。位置の情報や字面を含まない |
 | `TERM-SPEC-024` | 基準版 | `--base`, `revision.base` | Gitで比較する元の版。`--base`があればそのコミット、なければ`HEAD` |
 
