@@ -160,6 +160,7 @@ class PureClassificationTests(unittest.TestCase):
             "plugins/bitz-core/src/bitz/cli.py",
             ".github/workflows/ci.yml",
             "AGENTS.md",
+            "schemas/core/result.schema.json",
             "docs/02.設計書/01.md",
             ".spec/tasks/TASK\x00.md",
             ".spec/tasks/TASK\n.md",
@@ -201,7 +202,7 @@ class PureClassificationTests(unittest.TestCase):
             "docs/",
             "docs/01.検討資料/01_概要.md",
             "docs/02.設計書/10_決定記録/ADR-109.md",
-            "docs/03.詳細設計/schemas/result.schema.json",
+            "docs/03.詳細設計/unmanaged.md",
             "docs/04.提案資料/43_仕様文書からのドキュメント生成と用語集の設計.md",
             "docs/表記規則.md",
             "docs/用語集.md",
@@ -275,6 +276,7 @@ class PureClassificationTests(unittest.TestCase):
             "docs/book/.md",
             "docs/book/a.txt",
             "docs/unknown.md",
+            "schemas/core/result.schema.json",
         ):
             with self.subTest(excluded=excluded):
                 decision = ci_changes.classify_changes(
@@ -825,7 +827,8 @@ class GitIntegrationTests(unittest.TestCase):
         excluded_paths = [
             "docs/01.検討資料/note.md",
             "docs/02.設計書/design.md",
-            "docs/03.詳細設計/schemas/result.schema.json",
+            "docs/03.詳細設計/unmanaged.md",
+            "schemas/core/result.schema.json",
             "docs/04.提案資料/43.md",
             "docs/表記規則.md",
             "docs/用語集.md",

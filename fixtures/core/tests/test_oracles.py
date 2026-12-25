@@ -58,7 +58,7 @@ class DiagnosticCoverageTests(unittest.TestCase):
         res = diagnostic_coverage.validate(original)
         self.assertEqual(res["errors"], [])
         self.assertEqual(res["semantic_coverage"], "Passed")
-        self.assertEqual(res["sourceDocuments"], 19)
+        self.assertEqual(res["sourceDocuments"], 18)
 
         missing = copy.deepcopy(original)
         missing["groups"][0]["conditionIds"].pop()
@@ -69,7 +69,7 @@ class DiagnosticCoverageTests(unittest.TestCase):
         self.assertTrue(diagnostic_coverage.validate(unknown)["errors"])
 
         missing_src = copy.deepcopy(original)
-        missing_src["sources"][0] = "docs/03.詳細設計/00_共通契約/99_存在しない仕様.md"
+        missing_src["sources"][0] = ".spec/technical/TECH-999.md"
         self.assertTrue(diagnostic_coverage.validate(missing_src)["errors"])
 
         false_pass = copy.deepcopy(original)

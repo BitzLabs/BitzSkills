@@ -35,7 +35,7 @@ from bitz.cliargs import parse_argv
 from bitz.errors import CliArgError
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-RESULT_SCHEMA = REPO_ROOT / "docs" / "03.詳細設計" / "schemas" / "result.schema.json"
+RESULT_SCHEMA = REPO_ROOT / "schemas" / "core" / "result.schema.json"
 
 CONFIG = 'schemaVersion: "1.0"\nlanguage: ja\nearsAi: "1.0"\n'
 _GIT_ENV = {"GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull}

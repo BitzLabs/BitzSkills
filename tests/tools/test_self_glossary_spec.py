@@ -384,15 +384,15 @@ FORBIDDEN_GLOSSARY_DIAG_CODES = frozenset(
     }
 )
 
-# REQ-015 / REQ-018 共存対象の手書き資産 6 項目
+# REQ-015 / REQ-018 共存対象の手書き資産（残存 3 項目。構成 5 で旧 3 項目は物理削除済み）
 HANDWRITTEN_DIRS = (
     "docs/01.検討資料",
-    "docs/02.設計書",
-    "docs/03.詳細設計",
     "docs/04.提案資料",
 )
-HANDWRITTEN_FILES = (
-    "docs/表記規則.md",
+HANDWRITTEN_FILES = ("docs/表記規則.md",)
+REMOVED_LEGACY_PATHS = (
+    "docs/02.設計書",
+    "docs/03.詳細設計",
     "docs/用語集.md",
 )
 
@@ -559,8 +559,12 @@ def validate_style_guide_text(text: str) -> list[str]:
     return errors
 
 
-def validate_agents_and_old_glossary_text(agents_text: str, old_glossary_text: str) -> list[str]:
-    """AGENTS.md の参照切替と旧 docs/用語集.md の移行案内化を検査する。"""
+def validate_agents_and_old_glossary_text(
+    agents_text: str,
+    *,
+    old_glossary_exists: bool = False,
+) -> list[str]:
+    """AGENTS.md の参照切替と旧 docs/用語集.md の物理削除（不在）を検査する。"""
     errors: list[str] = []
     if "`docs/用語集.md`（用語の意味と日本語名の正本）" in agents_text:
         errors.append("AGENTS.md に旧正本表現が残っています")
@@ -570,18 +574,8 @@ def validate_agents_and_old_glossary_text(agents_text: str, old_glossary_text: s
         if token not in agents_text:
             errors.append(f"AGENTS.md に移管先参照 {token!r} がありません")
 
-    for token in (
-        ".spec/glossary/",
-        "docs/glossary.md",
-        "TECH-001",
-        "表記規則.md",
-        "§11",
-        "MS-001",
-    ):
-        if token not in old_glossary_text:
-            errors.append(f"移行案内化した docs/用語集.md に必須案内 {token!r} がありません")
-    if "## 2. 製品と構成" in old_glossary_text:
-        errors.append("docs/用語集.md に旧用語表が残っています")
+    if old_glossary_exists:
+        errors.append("構成 5 で物理削除済みの旧 docs/用語集.md が残存しています")
     return errors
 
 
@@ -702,7 +696,7 @@ def _copy_isolated_workspace(destination: Path) -> Path:
 
 
 def _snapshot_handwritten_assets(workspace: Path) -> dict[str, str]:
-    """共存対象の手書き資産 6 項目の全通常ファイルの POSIX 相対パスと SHA-256 を採取する。"""
+    """共存対象の手書き資産（残存 3 項目）の全通常ファイルの POSIX 相対パスと SHA-256 を採取する。"""
     snapshot: dict[str, str] = {}
     for rel_dir in HANDWRITTEN_DIRS:
         dir_path = workspace / rel_dir
@@ -846,7 +840,14 @@ class SelfGlossarySpecTests(unittest.TestCase):
         self.assertEqual(unclassified, [], f"DOC-CONFIG-UNCLASSIFIED が残っています: {unclassified}")
 
     def test_ac04_isolated_doc_build_generates_glossary_and_preserves_handwritten_assets(self) -> None:
-        """AC-04: 隔離コピーで `doc build` → `--check` が通り、`docs/glossary.md` 等生成・手書き 6 項目無変更。"""
+        """AC-04: 隔離コピーで `doc build` → `--check` が通り、`docs/glossary.md` 等生成・手書き 3 項目無変更・旧 3 項目不在。"""
+        for rel in REMOVED_LEGACY_PATHS:
+            target = ROOT / rel
+            self.assertFalse(
+                target.exists() or target.is_symlink(),
+                f"構成 5 で物理削除済みの旧手書き資産が残存しています: {rel}",
+            )
+
         root_glossary_existed = (ROOT / "docs/glossary.md").exists()
         root_manifest_before = (
             hashlib.sha256((ROOT / "docs/.bitz-doc-manifest.json").read_bytes()).hexdigest()
@@ -928,13 +929,17 @@ class SelfGlossarySpecTests(unittest.TestCase):
         self.assertEqual(root_manifest_after, root_manifest_before)
 
     def test_ac05_references_migrated_and_link_broken_zero(self) -> None:
-        """AC-05: `AGENTS.md`・`表記規則.md`・移行案内化した旧 `docs/用語集.md` と `LINK-BROKEN` 0 件。"""
-        self.assertTrue(OLD_GLOSSARY_PATH.is_file() and not OLD_GLOSSARY_PATH.is_symlink())
+        """AC-05: `AGENTS.md`・`表記規則.md`・旧 `docs/用語集.md` 不在と `LINK-BROKEN` 0 件。"""
+        old_glossary_exists = OLD_GLOSSARY_PATH.exists() or OLD_GLOSSARY_PATH.is_symlink()
+        self.assertFalse(
+            old_glossary_exists,
+            f"構成 5 で物理削除済みの旧 {OLD_GLOSSARY_PATH.relative_to(ROOT)} が残存しています",
+        )
         self.assertEqual(validate_style_guide_text(STYLE_GUIDE_PATH.read_text(encoding="utf-8")), [])
         self.assertEqual(
             validate_agents_and_old_glossary_text(
                 AGENTS_PATH.read_text(encoding="utf-8"),
-                OLD_GLOSSARY_PATH.read_text(encoding="utf-8"),
+                old_glossary_exists=old_glossary_exists,
             ),
             [],
         )

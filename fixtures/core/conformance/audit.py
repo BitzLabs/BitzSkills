@@ -311,8 +311,9 @@ def _validate_standard_fixture(fixture_dir, kind, validators):
 def check_environment_contract(repo_root):
     """表記規則 §8.4 の仕様本文照合（実行環境契約の下限バージョン・package test 行）。"""
     errors = []
-    contract = repo_root / "docs/03.詳細設計/00_共通契約/06_Core実行環境・CLI基盤契約.md"
-    fixture_spec = repo_root / "docs/03.詳細設計/00_共通契約/04_適合fixture仕様.md"
+    contract = repo_root / ".spec/technical/TECH-013.md"
+    runner_spec = repo_root / ".spec/technical/TECH-010.md"
+    matrix_spec = repo_root / ".spec/technical/TECH-011.md"
     text = contract.read_text(encoding="utf-8")
     python_ver = re.findall(r"Core 1\.0はCPython (\d+)\.(\d+)以上を対象とする", text)
     git_ver = re.findall(r"Gitは(\d+)\.(\d+)以上を対象とし", text)
@@ -320,11 +321,12 @@ def check_environment_contract(repo_root):
         errors.append("実行環境契約から下限のバージョンを一意に読み取れません")
     if "`git --version`" not in text:
         errors.append("実行環境契約にGit版の取得方法がありません")
-    spec_text = fixture_spec.read_text(encoding="utf-8")
+    runner_text = runner_spec.read_text(encoding="utf-8")
+    matrix_text = matrix_spec.read_text(encoding="utf-8")
     for identifier, case_name in PACKAGE_CASES.items():
-        if f"| `package` | `{case_name}` |" not in spec_text:
+        if f"| `package` | `{case_name}` |" not in runner_text:
             errors.append(f"{identifier}: `package`のケースが適合fixture仕様のランナーの表にありません")
-        if not re.search(rf"^\| `{identifier}` \| [^|]+ \| package test \| accepted／0 \|", spec_text, re.M):
+        if not re.search(rf"^\| `{identifier}` \| [^|]+ \| package test \| accepted／0 \|", matrix_text, re.M):
             errors.append(f"{identifier}: matrixの行が`package test`ではありません")
     return {"status": "Passed" if not errors else "Failed", "errors": errors}
 
