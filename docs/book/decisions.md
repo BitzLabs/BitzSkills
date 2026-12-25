@@ -108,6 +108,7 @@ Bitz Core・SDD 拡張・品質管理・スキル評価・CI 運用に関する�
 | [ADR-109](../specs/ADR-109.md) | ADR | 軽量整合検査の対象にdoc-build生成物を含め鮮度検査を追加する | [ADR-107](ADR-107.md) は、`.spec/bitz.yaml` を除く `.spec/` 配下のみを変更する PR について、重い単体試験・適合試験を省略し、リポジトリ自身に対する `bitz check --full` と `bitz-sdd lint` の軽量整合検査（ジョブ `spec-check`）へ切り替える構成を定めた。 |
 | [ADR-110](../specs/ADR-110.md) | ADR | GitとGitHubの支援をbitz-githubで始め方針ファイルと設定のチェックを先に作る | 2系の7つのスキルは、Git と PR の手順、Issue の処理、GitHub の設定を扱わない。このリポジトリの規則は AGENTS.md にあるが、固有の規則と混ざっていて、ほかのプロジェクトに移せない。 [提案49](../../docs/04.提案資料/49_GitとGitHubの開発の流れを支援するスキルの設計案.md) で設計案を作り、2026-12-22 に利用者が D1〜D9 を決めた。提案は非規範なので、実装の根拠にする部分をここに記録する。 |
 | [ADR-111](../specs/ADR-111.md) | ADR | github-prの確認を読み取りだけの道具にし書き込みはエージェントが承認の範囲で行う | [ADR-110](ADR-110.md) は、Git と PR の作業を受け持つスキル `github-pr` を、後の計画で作ると決めた。 [提案49](../../docs/04.提案資料/49_GitとGitHubの開発の流れを支援するスキルの設計案.md) §7 に流れと統合の条件があるが、ブランチの名前の付け方と、ワークツリーの置き場所と使う条件は決めていない。 |
+| [ADR-113](../specs/ADR-113.md) | ADR | Core の契約 JSON Schema の正本を schemas/core/ へ移設する | [ADR-050](ADR-050.md) は、Core の機械可読な契約スキーマ（`result.schema.json`・`frontmatter.schema.json`）の正本を `docs/03.詳細設計/schemas/` へ置くと定めた。その後、Core 1.1 の追加により `index.schema.json` と `verify-aux.schema.json` も同ディレクトリへ配置され、計 4 ファイルが置かれている。 |
 
 ## 章内関係図
 
@@ -213,6 +214,7 @@ graph LR
   ADR_109["ADR-109#58; 軽量整合検査の対象にdoc-build生成物を含め鮮度検査を追加する"]
   ADR_110["ADR-110#58; GitとGitHubの支援をbitz-githubで始め方針ファイルと設定のチェックを先に作る"]
   ADR_111["ADR-111#58; github-prの確認を読み取りだけの道具にし書き込みはエージェントが承認の範囲で行う"]
+  ADR_113["ADR-113#58; Core の契約 JSON Schema の正本を schemas/core/ へ移設する"]
   ADR_005 -->|related| ADR_013
   ADR_009 -->|related| ADR_010
   ADR_009 -->|related| ADR_011
@@ -502,4 +504,10 @@ graph LR
   ADR_110 -->|related| ADR_091
   ADR_110 -->|related| ADR_097
   ADR_111 -->|related| ADR_110
+  ADR_113 -->|related| ADR_033
+  ADR_113 -->|requires| ADR_045
+  ADR_113 -->|requires| ADR_049
+  ADR_113 -->|related| ADR_050
+  ADR_113 -->|related| ADR_099
+  ADR_113 -->|related| ADR_104
 ```
