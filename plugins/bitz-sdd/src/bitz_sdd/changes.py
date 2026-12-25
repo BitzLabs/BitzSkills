@@ -21,6 +21,7 @@ CONFIG_SUFFIX = "/.spec/bitz.yaml"
 # （`.gitmodules` の ignore は、-c の設定より優先する）
 DIFF = ("-c", "diff.autoRefreshIndex=true", *gitutil.SHOW_UNTRACKED, "diff")
 DIFF_OPTIONS = ("--name-only", "-z", "--no-renames", "--no-relative", "--ignore-submodules=none")
+DIFF_TREE = ("diff-tree", "-r", "--name-only", "--no-renames", "--no-relative", "--ignore-submodules=none", "-z")
 UNSTAGED = (*DIFF, *DIFF_OPTIONS, "--")  # インデックスから作業ツリーへの差
 TREE_PATHS_PER_CALL = 500
 # 改行コードの変換の警告を出させない（標準エラー出力に何かがあれば止まる scope だけが付ける。14_scope §4）
@@ -86,32 +87,72 @@ class ChangeSets:
         self._prefix_known = False
         self._worktree: frozenset[str] | None = None
         self._worktree_problem: gitutil.GitFailed | None = None
-        self._sets: dict[str, ChangeSet | None] = {}
+        self._sets: dict[tuple[str, tuple[str, ...]], ChangeSet | None] = {}
         self._problems: dict[str, str] = {}
+        self._raw_since: dict[str, frozenset[str]] = {}
+        self._between_sets: dict[tuple[str, str, tuple[str, ...]], ChangeSet | None] = {}
+        self._between_problems: dict[tuple[str, str], str] = {}
         self._nested_in_worktree: dict[str, bool] = {}
         self._nested_in_commit: dict[str, dict[str, bool]] = {}
 
     def since(self, commit: str) -> ChangeSet | None:
         """コミットからの変えたパス。求められなければ None（「変更なし」と区別する）。"""
-        if commit not in self._sets:
+        return self.since_with_nested(commit, (commit,))
+
+    def since_with_nested(self, commit: str, nested_commits: Iterable[str]) -> ChangeSet | None:
+        """コミットからの変えたパス（指定された全コミットの木と作業ツリーにある入れ子を除く）。"""
+        nested_key = tuple(sorted(set(nested_commits)))
+        key = (commit, nested_key)
+        if key not in self._sets:
             try:
-                self._sets[commit] = self._compute(commit)
+                self._sets[key] = self._compute(commit, nested_key)
             except gitutil.GitFailed as error:
-                self._sets[commit] = None
+                self._sets[key] = None
                 self._problems[commit] = gitutil.summary(str(error))
-        return self._sets[commit]
+        return self._sets[key]
 
     def problem(self, commit: str) -> str:
         """`since` が None を返した理由（1行）。"""
         return self._problems.get(commit, "")
 
-    def _compute(self, commit: str) -> ChangeSet:
-        if not COMMIT_RE.fullmatch(commit):
+    def between(self, first: str, second: str, nested_commits: Iterable[str]) -> ChangeSet | None:
+        """2つのコミットの木間の差（§2.3 の除外と、指定された全コミットの木・作業ツリーにある入れ子を除く）。"""
+        nested_key = tuple(sorted(set(nested_commits)))
+        key = (first, second, nested_key)
+        if key not in self._between_sets:
+            try:
+                self._between_sets[key] = self._compute_between(first, second, nested_key)
+            except gitutil.GitFailed as error:
+                self._between_sets[key] = None
+                self._between_problems[(first, second)] = gitutil.summary(str(error))
+        return self._between_sets[key]
+
+    def between_problem(self, first: str, second: str) -> str:
+        """`between` が None を返した理由（1行）。"""
+        return self._between_problems.get((first, second), "")
+
+    def _raw_changes_since(self, commit: str) -> frozenset[str]:
+        if commit not in self._raw_since:
+            if not COMMIT_RE.fullmatch(commit):
+                raise gitutil.GitFailed("コミットの ID の形でない")
+            worktree = self._worktree_changes()
+            committed = gitutil.run_git(self.root, *_committed(commit))
+            self._raw_since[commit] = frozenset(
+                path for path in worktree | self.relative(committed) if not self._excluded(path)
+            )
+        return self._raw_since[commit]
+
+    def _compute(self, commit: str, nested_commits: tuple[str, ...]) -> ChangeSet:
+        changed = self._raw_changes_since(commit)
+        roots = self.nested_roots_all(nested_commits, changed)
+        return ChangeSet(tuple(sorted(changed - roots.keys())), tuple(sorted(roots.items())))
+
+    def _compute_between(self, first: str, second: str, nested_commits: tuple[str, ...]) -> ChangeSet:
+        if not COMMIT_RE.fullmatch(first) or not COMMIT_RE.fullmatch(second):
             raise gitutil.GitFailed("コミットの ID の形でない")
-        worktree = self._worktree_changes()
-        committed = gitutil.run_git(self.root, *_committed(commit))
-        changed = {path for path in worktree | self.relative(committed) if not self._excluded(path)}
-        roots = self.nested_roots(commit, changed)
+        output = gitutil.run_git(self.root, *DIFF_TREE, f"{first}^{{commit}}", f"{second}^{{commit}}")
+        changed = {path for path in self.relative(output) if not self._excluded(path)}
+        roots = self.nested_roots_all(nested_commits, changed)
         return ChangeSet(tuple(sorted(changed - roots.keys())), tuple(sorted(roots.items())))
 
     def nested_roots(self, commit: str, paths: Iterable[str]) -> dict[str, str]:
@@ -119,15 +160,25 @@ class ChangeSets:
 
         Git から取り出せなければ、gitutil.GitFailed を投げる。
         """
+        return self.nested_roots_all((commit,), paths)
+
+    def nested_roots_all(self, commits: Iterable[str], paths: Iterable[str]) -> dict[str, str]:
+        """入れ子のワークスペース（指定された全コミットの木と作業ツリーのすべてにあるもの）のルート自身かその配下のパスと、最も内側のルート。
+
+        Git から取り出せなければ、gitutil.GitFailed を投げる。
+        """
+        commit_list = tuple(dict.fromkeys(commits))
         inside = {path: [d for d in self_and_ancestors(path) if self._is_nested_in_worktree(d)] for path in paths}
-        known = self._nested_in_commit.setdefault(commit, {})
-        unknown = {directory for directories in inside.values() for directory in directories} - known.keys()
-        if unknown:
-            found = self._nested_in_tree(commit, unknown)
-            known.update({directory: directory in found for directory in unknown})
+        candidates = {directory for directories in inside.values() for directory in directories}
+        for commit in commit_list:
+            known = self._nested_in_commit.setdefault(commit, {})
+            unknown = candidates - known.keys()
+            if unknown:
+                found = self._nested_in_tree(commit, unknown)
+                known.update({directory: directory in found for directory in unknown})
         result: dict[str, str] = {}
         for path, directories in inside.items():
-            roots = [directory for directory in directories if known[directory]]
+            roots = [directory for directory in directories if all(self._nested_in_commit[c][directory] for c in commit_list)]
             if roots:
                 result[path] = roots[-1]
         return result

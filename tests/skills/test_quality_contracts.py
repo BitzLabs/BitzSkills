@@ -473,6 +473,85 @@ class QualityContractTests(unittest.TestCase):
             self.assert_invalid("review", value, "expected unknown")
             self.assertEqual(before, {p.relative_to(workspace).as_posix(): p.read_bytes() for p in (workspace / ".spec").rglob("*") if p.is_file()})
 
+    def test_revalidated_valid_forms_and_backward_compatibility(self):
+        base = complete_review()
+        self.assertEqual([], quality.validate("review", base))
+        for valid_at in ("2026-12-26", "2024-02-29", "2026-12-26T00:00Z", "2026-12-26T23:59:59Z", "2026-12-26T12:34:56+09:00", "2026-12-26T12:34-05:30"):
+            with self.subTest(at=valid_at):
+                doc = copy.deepcopy(base)
+                doc["collectedEvidence"][0]["revalidated"] = {
+                    "commit": "b" * 40,
+                    "by": "reviewer",
+                    "at": valid_at,
+                    "reason": "無関係ファイルの追加のみ",
+                    "checkedPaths": ["src/other.py", "tests/unit/test_other.py"],
+                }
+                self.assertEqual([], quality.validate("review", doc))
+
+    def test_revalidated_rejects_invalid_checked_paths_at_and_same_commit(self):
+        base = complete_review()
+        valid_reval = {
+            "commit": "b" * 40,
+            "by": "reviewer",
+            "at": "2026-12-26T00:00:00Z",
+            "reason": "無関係変更",
+            "checkedPaths": ["src/other.py"],
+        }
+
+        # commit == subjectCommit
+        same_commit = copy.deepcopy(base)
+        same_commit["collectedEvidence"][0]["revalidated"] = {**valid_reval, "commit": "a" * 40}
+        self.assert_invalid("review", same_commit, "differ from subjectCommit")
+
+        # invalid at (non-existent dates, out-of-range time/tz, missing tz, trailing newline)
+        for bad_at in (
+            "2026-02-30",
+            "2025-02-29",
+            "2026-12-26T25:00:00Z",
+            "2026-12-26T12:60:00Z",
+            "2026-12-26T12:00:60Z",
+            "2026-12-26T12:00:00+25:00",
+            "2026-12-26T12:00:00+09:60",
+            "2026-12-26T12:00:00",
+            "2026-12-26\n",
+        ):
+            with self.subTest(bad_at=repr(bad_at)):
+                doc = copy.deepcopy(base)
+                doc["collectedEvidence"][0]["revalidated"] = {**valid_reval, "at": bad_at}
+                self.assert_invalid("review", doc)
+
+        # invalid checkedPaths
+        for bad_paths in (
+            [],
+            ["src/a.py", "src/a.py"],
+            [""],
+            ["/abs/path.py"],
+            ["src/"],
+            ["src//a.py"],
+            ["src\\a.py"],
+            ["."],
+            [".."],
+            ["src/./a.py"],
+            ["src/../a.py"],
+            ["src/a\x00b.py"],
+            ["src/a.py\n"],
+            ["src/a.py\r"],
+        ):
+            with self.subTest(bad_paths=bad_paths):
+                doc = copy.deepcopy(base)
+                doc["collectedEvidence"][0]["revalidated"] = {**valid_reval, "checkedPaths": bad_paths}
+                self.assert_invalid("review", doc)
+
+        # whitespace-only by/reason and additionalProperties
+        for field in ("by", "reason"):
+            doc = copy.deepcopy(base)
+            doc["collectedEvidence"][0]["revalidated"] = {**valid_reval, field: "   "}
+            self.assert_invalid("review", doc)
+
+        extra = copy.deepcopy(base)
+        extra["collectedEvidence"][0]["revalidated"] = {**valid_reval, "extra": True}
+        self.assert_invalid("review", extra)
+
 
 if __name__ == "__main__":
     unittest.main()

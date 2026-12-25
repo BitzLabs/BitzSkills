@@ -5,8 +5,15 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
+import sys
 
 from jsonschema import Draft202012Validator, RefResolver
+
+_SCRIPT_DIR = str(Path(__file__).resolve().parent)
+if _SCRIPT_DIR not in sys.path:
+    sys.path.insert(0, _SCRIPT_DIR)
+
+import quality_core  # noqa: E402
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -94,6 +101,22 @@ def validate_plan(document: dict) -> list[str]:
     return errors
 
 
+def _validate_revalidated_entries(collected: list[dict]) -> list[str]:
+    errors: list[str] = []
+    for item in collected:
+        revalidated = item.get("revalidated")
+        if revalidated is None:
+            continue
+        if revalidated.get("commit") == item.get("subjectCommit"):
+            errors.append("revalidated.commit must differ from subjectCommit")
+        if not quality_core.is_valid_revalidated_at(revalidated.get("at")):
+            errors.append(f"revalidated.at is not a valid calendar date/datetime: {revalidated.get('at')!r}")
+        for path in revalidated.get("checkedPaths", []):
+            if not quality_core.is_valid_canonical_relative_path(path):
+                errors.append(f"revalidated.checkedPaths contains non-canonical path: {path!r}")
+    return errors
+
+
 def validate_review(document: dict) -> list[str]:
     errors = []
     required = set(document["requiredEvidenceIds"])
@@ -101,6 +124,7 @@ def validate_review(document: dict) -> list[str]:
     ids = [e["evidenceId"] for e in collected]
     if len(ids) != len(set(ids)):
         errors.append("duplicate collected evidence id")
+    errors.extend(_validate_revalidated_entries(collected))
     missing = required - set(ids)
     minimum_band = document["riskAssessment"]["minimumBand"]
     if minimum_band is not None and (document["riskBand"] is None or BANDS[document["riskBand"]] < BANDS[minimum_band]):

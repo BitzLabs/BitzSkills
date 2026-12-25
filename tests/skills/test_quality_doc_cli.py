@@ -663,6 +663,196 @@ class QualityDocCliTests(unittest.TestCase):
         self.assertEqual([], validate_quality.validate("plan", plan_ex))
         self.assertEqual([], validate_quality.validate("review", review_ex))
 
+    def _make_valid_review_file(self, name: str = "review.json") -> Path:
+        examples_dir = ROOT / "plugins/bitz-quality/examples"
+        doc = json.loads((examples_dir / "missing-evidence-review.json").read_text(encoding="utf-8"))
+        doc["subjectCommit"] = COMMIT_A
+        doc["independence"].update(independent=True, freshContext=True, directChecks=["direct"])
+        doc["collectedEvidence"] = [
+            {
+                "evidenceId": eid,
+                # 実在しないパスでも revalidate-evidence は実ファイル照合を行わない（AC-05）
+                "source": f"nonexistent/{eid}.txt",
+                "sha256": hashlib.sha256(eid.encode("utf-8")).hexdigest(),
+                "subjectCommit": COMMIT_A,
+            }
+            for eid in doc["requiredEvidenceIds"]
+        ]
+        doc["missingEvidenceIds"] = []
+        doc["notRerun"] = []
+        core_results = []
+        for op in ("context", "check"):
+            raw: dict = {"operation": op, "status": "passed", "revision": {"commit": COMMIT_A, "dirty": False}, "diagnostics": []}
+            if op == "context":
+                raw["resolution"] = {"complete": True}
+                raw["contextDigest"] = "c" * 64
+            core_results.append(
+                {
+                    "operation": op,
+                    "status": "passed",
+                    "exitCode": 0,
+                    "source": f"core-{op}.json",
+                    "sha256": hashlib.sha256(json.dumps(raw).encode("utf-8")).hexdigest(),
+                    "subjectCommit": COMMIT_A,
+                    "role": "current_gate",
+                    "roleReason": "test",
+                    "argv": ["bitz", op],
+                    "cwd": ".",
+                    "rawResult": raw,
+                    "stderr": "",
+                }
+            )
+        doc["coreResults"] = core_results
+        doc["decision"] = "ready"
+        self.assertEqual([], validate_quality.validate("review", doc))
+        path = self.ws / name
+        path.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        return path
+
+    def test_revalidate_evidence_cli_success_default_at_and_replace(self):
+        rev_path = self._make_valid_review_file()
+        before_doc = json.loads(rev_path.read_text(encoding="utf-8"))
+        eids = before_doc["requiredEvidenceIds"]
+        first_eid = eids[0]
+        orig_entry = dict(before_doc["collectedEvidence"][0])
+
+        # --at 省略時は UTC ISO 8601 (YYYY-MM-DDTHH:MM:SSZ) が補完され、source 実ファイル不在でも成功する
+        code, res = quality_doc.run_cli(
+            [
+                "revalidate-evidence",
+                str(rev_path),
+                "--evidence-id",
+                first_eid,
+                "--commit",
+                COMMIT_B,
+                "--by",
+                "reviewer",
+                "--reason",
+                "無関係なファイル追加のみ",
+                "--checked-path",
+                "src/other.py",
+            ]
+        )
+        self.assertEqual(0, code, res)
+        self.assertEqual("revalidate-evidence", res["operation"])
+        self.assertEqual("ok", res["status"])
+        self.assertFalse(res["certifiesQuality"])
+        self.assertEqual([first_eid], res["revalidatedEvidenceIds"])
+
+        after_doc = json.loads(rev_path.read_text(encoding="utf-8"))
+        self.assertEqual([], validate_quality.validate("review", after_doc))
+        entry = after_doc["collectedEvidence"][0]
+        self.assertEqual(orig_entry["subjectCommit"], entry["subjectCommit"])
+        self.assertEqual(orig_entry["source"], entry["source"])
+        self.assertEqual(orig_entry["sha256"], entry["sha256"])
+        self.assertRegex(entry["revalidated"]["at"], r"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$")
+
+        # 既存 revalidated がある要素は --replace なしで exit 1（ファイル非変更）
+        snapshot = rev_path.read_bytes()
+        code_dup, res_dup = quality_doc.run_cli(
+            [
+                "revalidate-evidence",
+                str(rev_path),
+                "--evidence-id",
+                first_eid,
+                "--commit",
+                "c" * 40,
+                "--by",
+                "reviewer-2",
+                "--reason",
+                "上書き試行",
+                "--checked-path",
+                "src/other.py",
+            ]
+        )
+        self.assertEqual(1, code_dup)
+        self.assertEqual("error", res_dup["status"])
+        self.assertFalse(res_dup["certifiesQuality"])
+        self.assertEqual(snapshot, rev_path.read_bytes())
+
+        # --replace と明示 --at で上書き成功
+        code_rep, res_rep = quality_doc.run_cli(
+            [
+                "revalidate-evidence",
+                str(rev_path),
+                "--evidence-id",
+                first_eid,
+                "--commit",
+                "c" * 40,
+                "--by",
+                "reviewer-2",
+                "--reason",
+                "上書き確認",
+                "--checked-path",
+                "src/other.py",
+                "--checked-path",
+                "src/other2.py",
+                "--at",
+                "2026-12-26T09:00:00+09:00",
+                "--replace",
+            ]
+        )
+        self.assertEqual(0, code_rep, res_rep)
+        rep_doc = json.loads(rev_path.read_text(encoding="utf-8"))
+        self.assertEqual("c" * 40, rep_doc["collectedEvidence"][0]["revalidated"]["commit"])
+        self.assertEqual("2026-12-26T09:00:00+09:00", rep_doc["collectedEvidence"][0]["revalidated"]["at"])
+
+    def test_revalidate_evidence_cli_errors_do_not_modify_file(self):
+        rev_path = self._make_valid_review_file()
+        first_eid = json.loads(rev_path.read_text(encoding="utf-8"))["requiredEvidenceIds"][0]
+        snapshot = rev_path.read_bytes()
+
+        # 引数不足 → exit 2
+        code_arg, res_arg = quality_doc.run_cli(["revalidate-evidence", str(rev_path), "--evidence-id", first_eid])
+        self.assertEqual(2, code_arg)
+        self.assertEqual("error", res_arg["status"])
+        self.assertFalse(res_arg["certifiesQuality"])
+        self.assertEqual(snapshot, rev_path.read_bytes())
+
+        # 検証・処理誤り → exit 1 かつファイル非変更
+        bad_invocations = [
+            ["--evidence-id", "unknown-id", "--commit", COMMIT_B, "--by", "r", "--reason", "ok", "--checked-path", "a.py"],
+            ["--evidence-id", first_eid, "--evidence-id", first_eid, "--commit", COMMIT_B, "--by", "r", "--reason", "ok", "--checked-path", "a.py"],
+            ["--evidence-id", first_eid, "--commit", COMMIT_B, "--by", "r", "--reason", "ok", "--checked-path", "a.py", "--checked-path", "a.py"],
+            ["--evidence-id", first_eid, "--commit", COMMIT_A, "--by", "r", "--reason", "ok", "--checked-path", "a.py"],
+            ["--evidence-id", first_eid, "--commit", "bad-commit", "--by", "r", "--reason", "ok", "--checked-path", "a.py"],
+            ["--evidence-id", first_eid, "--commit", COMMIT_B, "--by", "r", "--reason", "ok", "--checked-path", "a.py", "--at", "2026-02-30"],
+            ["--evidence-id", first_eid, "--commit", COMMIT_B, "--by", "r", "--reason", "ok", "--checked-path", "../escape.py"],
+            ["--evidence-id", first_eid, "--commit", COMMIT_B, "--by", "   ", "--reason", "ok", "--checked-path", "a.py"],
+            ["--evidence-id", first_eid, "--commit", COMMIT_B, "--by", "r", "--reason", "  ", "--checked-path", "a.py"],
+        ]
+        for extra in bad_invocations:
+            with self.subTest(extra=extra):
+                code, res = quality_doc.run_cli(["revalidate-evidence", str(rev_path), *extra])
+                self.assertEqual(1, code, res)
+                self.assertEqual("error", res["status"])
+                self.assertFalse(res["certifiesQuality"])
+                self.assertEqual(snapshot, rev_path.read_bytes())
+
+        # 対象が plan.json の場合も exit 1 かつファイル非変更
+        plan_path = self.ws / "plan.json"
+        quality_doc.run_cli(["init-plan", "--output", str(plan_path), "--band", "Q2", "--commit", COMMIT_A])
+        plan_snapshot = plan_path.read_bytes()
+        code_plan, res_plan = quality_doc.run_cli(
+            [
+                "revalidate-evidence",
+                str(plan_path),
+                "--evidence-id",
+                "requirements",
+                "--commit",
+                COMMIT_B,
+                "--by",
+                "r",
+                "--reason",
+                "ok",
+                "--checked-path",
+                "a.py",
+            ]
+        )
+        self.assertEqual(1, code_plan)
+        self.assertEqual("error", res_plan["status"])
+        self.assertEqual(plan_snapshot, plan_path.read_bytes())
+
 
 if __name__ == "__main__":
     unittest.main()

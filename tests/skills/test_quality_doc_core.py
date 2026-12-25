@@ -599,5 +599,133 @@ class UpdateReviewEvidenceTests(unittest.TestCase):
             )
 
 
+class RevalidateEvidenceCoreTests(unittest.TestCase):
+    def _review_with_evidence(self) -> dict:
+        review = quality_core.build_review_template(subject_commit=COMMIT_A, band="Q2")
+        sha = quality_core.sha256_bytes(b"evidence")
+        return quality_core.update_review_evidence(
+            review,
+            evidence_entries=[
+                {"evidenceId": "requirements", "source": "docs/req.md", "sha256": sha},
+                {"evidenceId": "diff-review", "source": "docs/diff.txt", "sha256": sha},
+            ],
+        )
+
+    def test_canonical_relative_path_and_revalidated_at_helpers(self):
+        self.assertEqual("src/a.py", quality_core.validate_canonical_relative_path("src/a.py"))
+        for bad_path in ("", "/a.py", "a/", "a//b", "a\\b", ".", "..", "a/./b", "a/../b", "a\x00b", "a\nb", "a\rb", 123):
+            with self.subTest(bad_path=repr(bad_path)):
+                self.assertFalse(quality_core.is_valid_canonical_relative_path(bad_path))
+                with self.assertRaises(quality_core.QualityCoreError):
+                    quality_core.validate_canonical_relative_path(bad_path)
+
+        for ok_at in ("2026-12-26", "2024-02-29", "2026-12-26T00:00Z", "2026-12-26T23:59:59+09:00", "2026-12-26T12:30-05:30"):
+            with self.subTest(ok_at=ok_at):
+                self.assertEqual(ok_at, quality_core.validate_revalidated_at(ok_at))
+        for bad_at in (
+            "2026-02-30",
+            "2025-02-29",
+            "2026-13-01",
+            "2026-12-26T24:00:00Z",
+            "2026-12-26T12:60:00Z",
+            "2026-12-26T12:00:60Z",
+            "2026-12-26T12:00:00+24:00",
+            "2026-12-26T12:00:00+09:60",
+            "2026-12-26T12:00:00",
+            "2026-12-26\n",
+            123,
+        ):
+            with self.subTest(bad_at=repr(bad_at)):
+                self.assertFalse(quality_core.is_valid_revalidated_at(bad_at))
+                with self.assertRaises(quality_core.QualityCoreError):
+                    quality_core.validate_revalidated_at(bad_at)
+
+    def test_revalidate_evidence_preserves_original_fields_and_supports_replace(self):
+        review = self._review_with_evidence()
+        original_entry = dict(review["collectedEvidence"][0])
+        req = quality_core.RevalidateEvidenceInput(
+            evidence_ids=["requirements", "diff-review"],
+            commit=COMMIT_B,
+            by="independent-reviewer",
+            reason="別ファイル追加のみ",
+            checked_paths=["src/other.py"],
+            at="2026-12-26T01:02:03Z",
+        )
+        updated = quality_core.revalidate_evidence(review, req)
+        # 入力 dict は変更されない
+        self.assertNotIn("revalidated", review["collectedEvidence"][0])
+        for item in updated["collectedEvidence"]:
+            self.assertEqual(COMMIT_A, item["subjectCommit"])
+            self.assertEqual(
+                {
+                    "commit": COMMIT_B,
+                    "by": "independent-reviewer",
+                    "at": "2026-12-26T01:02:03Z",
+                    "reason": "別ファイル追加のみ",
+                    "checkedPaths": ["src/other.py"],
+                },
+                item["revalidated"],
+            )
+        self.assertEqual(original_entry["source"], updated["collectedEvidence"][0]["source"])
+        self.assertEqual(original_entry["sha256"], updated["collectedEvidence"][0]["sha256"])
+
+        # replace=False で既存 revalidated の上書きを拒否
+        with self.assertRaises(quality_core.QualityCoreError):
+            quality_core.revalidate_evidence(updated, req)
+
+        # replace=True なら上書き可能
+        req_replace = quality_core.RevalidateEvidenceInput(
+            evidence_ids=["requirements"],
+            commit="c" * 40,
+            by="reviewer-2",
+            reason="再確認更新",
+            checked_paths=["src/other.py", "src/other2.py"],
+            at="2026-12-27",
+            replace=True,
+        )
+        replaced = quality_core.revalidate_evidence(updated, req_replace)
+        self.assertEqual("c" * 40, replaced["collectedEvidence"][0]["revalidated"]["commit"])
+        self.assertEqual(COMMIT_B, replaced["collectedEvidence"][1]["revalidated"]["commit"])
+
+    def test_revalidate_evidence_error_cases(self):
+        review = self._review_with_evidence()
+        base_kwargs = {
+            "evidence_ids": ["requirements"],
+            "commit": COMMIT_B,
+            "by": "reviewer",
+            "reason": "valid reason",
+            "checked_paths": ["src/other.py"],
+            "at": "2026-12-26",
+        }
+        # 非 review 文書
+        with self.assertRaises(quality_core.QualityCoreError):
+            quality_core.revalidate_evidence(
+                {"kind": "quality-plan"},
+                quality_core.RevalidateEvidenceInput(**base_kwargs),
+            )
+        error_overrides = [
+            {"evidence_ids": []},
+            {"evidence_ids": ["  "]},
+            {"evidence_ids": ["requirements", "requirements"]},
+            {"evidence_ids": ["nonexistent"]},
+            {"commit": "INVALID"},
+            {"commit": COMMIT_A},
+            {"by": "   "},
+            {"reason": ""},
+            {"at": "2026-02-30"},
+            {"checked_paths": []},
+            {"checked_paths": ["../escape.py"]},
+            {"checked_paths": ["src/other.py", "src/other.py"]},
+        ]
+        for overrides in error_overrides:
+            with self.subTest(overrides=overrides):
+                params = {**base_kwargs, **overrides}
+                with self.assertRaises(quality_core.QualityCoreError):
+                    quality_core.revalidate_evidence(
+                        review,
+                        quality_core.RevalidateEvidenceInput(**params),
+                    )
+
+
 if __name__ == "__main__":
     unittest.main()
