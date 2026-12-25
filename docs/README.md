@@ -10,8 +10,7 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 |---|---|---|
 | REQ | `approved` | 27 |
 | TECH | `approved` | 28 |
-| ADR | `accepted` | 100 |
-| ADR | `proposed` | 1 |
+| ADR | `accepted` | 101 |
 | ADR | `superseded` | 11 |
 | TASK | `done` | 59 |
 | MS | `active` | 1 |
@@ -31,7 +30,7 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 - [Core 詳細設計: EARS-AI](book/core-ears-ai.md)（3 件）
 - [Core 詳細設計: 仕様文書モデル](book/core-spec-model.md)（5 件）
 - [Core 詳細設計: 操作仕様](book/core-operations.md)（7 件）
-- [設計判断記録（ADR）](book/decisions.md)（100 件）
+- [設計判断記録（ADR）](book/decisions.md)（101 件）
 
 ## ビュー一覧
 
