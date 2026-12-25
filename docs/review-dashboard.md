@@ -8,16 +8,7 @@
 
 ## 未テスト MUST 規範文
 
-| 規範文 ID | 文書 | 実行主体 | 振る舞い・制約 |
-|---|---|---|---|
-| `REQ-028:AC-01` | [REQ-028](specs/REQ-028.md) | `QualityDoc` | 応答: quality-plan.schema.json に適合する品質計画文書のひな形を生成し、advisory: true、humanDecisionPending: true、planningStatus: "needs_information"、8 観点（minimumBand: null）、priority: "required" のひな形要素を 1 件以上含む evidencePlan、および 1 件以上の stopConditions を設定する。--band が Q2 または Q3 のときは flow: "full"・independentReviewPlanned: true、Q0 または Q1 のときは flow: "simple"・independentReviewPlanned: false、未指定時は band: null・flow: null・independentReviewPlanned: false とする。架空の subjectCommit や sha256 は埋めない |
-| `REQ-028:AC-02` | [REQ-028](specs/REQ-028.md) | `QualityDoc` | 応答: quality-review.schema.json に適合する品質レビュー文書のひな形を生成し、advisory: true、humanDecisionPending: true、decision: "unknown"、independence.independent: false、collectedEvidence: []、および独立検分前の未確定値として riskAssessment.minimumBand: null を設定する。--plan が指定された場合は、その品質計画文書の evidencePlan から priority == "required" の evidenceId を requiredEvidenceIds と missingEvidenceIds へ取り込み、riskBand に plan.risk.band を引き継ぐ。--plan 未指定時は requiredEvidenceIds と missingEvidenceIds に既定の必須証拠 ID を 1 件以上設定する。riskBand が Q2 または Q3 のときは、requiredEvidenceIds と missingEvidenceIds に "quality-plan" を含め、notRerun に evidenceIds: ["quality-plan"]・evidenceAvailable: false の未収集理由要素を 1 件設定する |
-| `REQ-028:AC-03` | [REQ-028](specs/REQ-028.md) | `QualityDoc` | 応答: 入力ファイルの実バイト列から計算した小文字 64 桁の SHA-256 と、元 JSON を削らない rawResult を含む Core 観測結果を coreResults へ追加（--replace 指定時は同一 operation・role の既存要素が 1 件のときその要素を置換し、0 件なら追加する）して保存する。--exit-code 4 指定時は入力ファイルを JSON として解釈せず実バイト列から SHA-256 を算出し、status: null・rawResult: null とする |
-| `REQ-028:AC-04` | [REQ-028](specs/REQ-028.md) | `QualityDoc` | 応答: 指定された安全な相対パス（--refresh 指定時は既存の collectedEvidence の全項目）の実バイト列から計算した小文字 64 桁の SHA-256 と subjectCommit を collectedEvidence へ記入・更新し、missingEvidenceIds を requiredEvidenceIds の順序で未収集の ID に同期し、qualityPlanPresent を "quality-plan" の収集有無に同期し、notRerun 内に evidenceAvailable: false で今回収集した evidenceId を含む要素があればその evidenceId を取り除き（evidenceIds が空になった要素は除去する）保存する。decision は変更しない |
-| `REQ-028:AC-05` | [REQ-028](specs/REQ-028.md) | `QualityDoc` | 応答: 既存ファイルを変更せず、理由を示して非 0 の終了コードで終わる |
-| `REQ-028:AC-06` | [REQ-028](specs/REQ-028.md) | `QualityDoc` | 応答: 出力先および対象文書を変更せず、理由を示して非 0 の終了コードで終わる |
-| `REQ-028:AC-07` | [REQ-028](specs/REQ-028.md) | `QualityDoc` | 制約: すべてのサブコマンドは標準出力に certifiesQuality: false を含む JSON を返す。init-plan・init-review の生成物は既存の validate_quality.py を通過し、add-core・update-evidence の保存後の文書はスキーマ・Core 観測契約・証拠整合に違反しない。更新の結果 decision または planningStatus の明示更新が必要となり validate_quality.py の整合検査に差分が残る場合は、decision・planningStatus を自動で昇格させずに保存し、標準出力の JSON に validate_quality.py の検査結果（未解消の差分一覧）を返す |
-| `REQ-028:AC-08` | [REQ-028](specs/REQ-028.md) | `QualityDoc` | 制約: 既存の plugins/bitz-quality/scripts/validate_quality.py、plugins/bitz-quality/schemas/*.json、plugins/bitz-quality/examples/*.json の契約と挙動を変更しない |
+未テストの MUST 規範文はありません。
 
 ## 未解決の問い・検討
 

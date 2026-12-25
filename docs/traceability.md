@@ -288,11 +288,11 @@
 | `REQ-027:AC-11` | [REQ-027](specs/REQ-027.md) | - | [TASK-057](archive/TASK-057.md), [TASK-058](archive/TASK-058.md), [TASK-059](archive/TASK-059.md) | - | ✅ `tests/tools/test_scope_report.py` |
 | `REQ-027:AC-12` | [REQ-027](specs/REQ-027.md) | - | [TASK-057](archive/TASK-057.md), [TASK-058](archive/TASK-058.md), [TASK-059](archive/TASK-059.md) | - | ✅ `tests/tools/test_scope_report.py` |
 | `REQ-027:AC-13` | [REQ-027](specs/REQ-027.md) | - | [TASK-057](archive/TASK-057.md), [TASK-058](archive/TASK-058.md), [TASK-059](archive/TASK-059.md) | - | ✅ `tests/tools/test_scope_report.py` |
-| `REQ-028:AC-01` | [REQ-028](specs/REQ-028.md) | - | [TASK-060](specs/TASK-060.md) | - | ⚠️ 未テスト |
-| `REQ-028:AC-02` | [REQ-028](specs/REQ-028.md) | - | [TASK-060](specs/TASK-060.md) | - | ⚠️ 未テスト |
-| `REQ-028:AC-03` | [REQ-028](specs/REQ-028.md) | - | [TASK-060](specs/TASK-060.md) | - | ⚠️ 未テスト |
-| `REQ-028:AC-04` | [REQ-028](specs/REQ-028.md) | - | [TASK-060](specs/TASK-060.md) | - | ⚠️ 未テスト |
-| `REQ-028:AC-05` | [REQ-028](specs/REQ-028.md) | - | [TASK-060](specs/TASK-060.md) | - | ⚠️ 未テスト |
-| `REQ-028:AC-06` | [REQ-028](specs/REQ-028.md) | - | [TASK-060](specs/TASK-060.md) | - | ⚠️ 未テスト |
-| `REQ-028:AC-07` | [REQ-028](specs/REQ-028.md) | - | [TASK-060](specs/TASK-060.md) | - | ⚠️ 未テスト |
-| `REQ-028:AC-08` | [REQ-028](specs/REQ-028.md) | - | [TASK-060](specs/TASK-060.md) | - | ⚠️ 未テスト |
+| `REQ-028:AC-01` | [REQ-028](specs/REQ-028.md) | - | [TASK-060](specs/TASK-060.md) | - | ✅ `tests/skills/test_quality_doc_cli.py`, `tests/skills/test_quality_doc_core.py` |
+| `REQ-028:AC-02` | [REQ-028](specs/REQ-028.md) | - | [TASK-060](specs/TASK-060.md) | - | ✅ `tests/skills/test_quality_doc_cli.py`, `tests/skills/test_quality_doc_core.py` |
+| `REQ-028:AC-03` | [REQ-028](specs/REQ-028.md) | - | [TASK-060](specs/TASK-060.md) | - | ✅ `tests/skills/test_quality_doc_cli.py`, `tests/skills/test_quality_doc_core.py` |
+| `REQ-028:AC-04` | [REQ-028](specs/REQ-028.md) | - | [TASK-060](specs/TASK-060.md) | - | ✅ `tests/skills/test_quality_doc_cli.py`, `tests/skills/test_quality_doc_core.py` |
+| `REQ-028:AC-05` | [REQ-028](specs/REQ-028.md) | - | [TASK-060](specs/TASK-060.md) | - | ✅ `tests/skills/test_quality_doc_cli.py` |
+| `REQ-028:AC-06` | [REQ-028](specs/REQ-028.md) | - | [TASK-060](specs/TASK-060.md) | - | ✅ `tests/skills/test_quality_doc_cli.py`, `tests/skills/test_quality_doc_core.py` |
+| `REQ-028:AC-07` | [REQ-028](specs/REQ-028.md) | - | [TASK-060](specs/TASK-060.md) | - | ✅ `tests/skills/test_quality_doc_cli.py` |
+| `REQ-028:AC-08` | [REQ-028](specs/REQ-028.md) | - | [TASK-060](specs/TASK-060.md) | - | ✅ `tests/skills/test_quality_doc_cli.py` |
