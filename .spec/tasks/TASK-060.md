@@ -1,7 +1,7 @@
 ---
 id: "TASK-060"
 title: "bitz-quality に plan.json・review.json 補助スクリプト quality_doc.py を実装する"
-status: "open"
+status: "done"
 relations:
   addresses:
     - REQ-028:AC-01
