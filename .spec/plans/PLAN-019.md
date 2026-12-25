@@ -13,6 +13,15 @@ phases:
       - check: clean
       - lint: clean
       - manual: "独立の検分で REQ-028・PLAN-019・TASK-060 に重大な指摘が残っていないことを確かめた"
+    passed:
+      commit: "f42dd6ee55a0d936d59dbceed9a53be7bf59490b"
+      at: "2026-12-25"
+      by: "Hide"
+      manual:
+        - condition: "独立の検分で REQ-028・PLAN-019・TASK-060 に重大な指摘が残っていないことを確かめた"
+          result: "独立レビュー回1（major 3 件）をすべて修正し、新しい担当による回2で PASS（critical 0・major 0・minor 1・info 1）を確認した（sdd-converge で下見）"
+      notes:
+        - "検査の変更（.spec/extensions/bitz-doc.yaml）: 生成する仕様書の skills 章に REQ-028 を加え、章の説明を合わせただけで、検査は弱めていない"
   - id: P2
     title: "実装と検証"
     exit:
