@@ -13,7 +13,7 @@
 | 種別 | TASK |
 | 状態 | `open` |
 | 元パス | `.spec/tasks/TASK-062.md` |
-| 宣言関係 | addresses: [REQ-029:AC-01](REQ-029.md), addresses: [REQ-029:AC-02](REQ-029.md), addresses: [REQ-029:AC-03](REQ-029.md), addresses: [REQ-029:AC-04](REQ-029.md), addresses: [REQ-029:AC-05](REQ-029.md), addresses: [REQ-029:AC-06](REQ-029.md), requires: [TASK-061](TASK-061.md), x-plan: [PLAN-020](PLAN-020.md) |
+| 宣言関係 | addresses: [REQ-029:AC-01](REQ-029.md), addresses: [REQ-029:AC-02](REQ-029.md), addresses: [REQ-029:AC-03](REQ-029.md), addresses: [REQ-029:AC-04](REQ-029.md), addresses: [REQ-029:AC-05](REQ-029.md), addresses: [REQ-029:AC-06](REQ-029.md), requires: [TASK-061](../archive/TASK-061.md), x-plan: [PLAN-020](PLAN-020.md) |
 | 逆引き関係 | - |
 
 

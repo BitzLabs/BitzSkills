@@ -14,7 +14,7 @@
 | 状態 | `active` |
 | 元パス | `.spec/plans/PLAN-020.md` |
 | 宣言関係 | exit: [REQ-029](REQ-029.md), related: [REQ-029](REQ-029.md) |
-| 逆引き関係 | x-plan ← [TASK-061](TASK-061.md) (`PLAN-020`), x-plan ← [TASK-062](TASK-062.md) (`PLAN-020`) |
+| 逆引き関係 | x-plan ← [TASK-061](../archive/TASK-061.md) (`PLAN-020`), x-plan ← [TASK-062](TASK-062.md) (`PLAN-020`) |
 
 
 # PLAN-020 bitz-sdd lint に基準版から増えた警告だけを示す --only-new-warnings を加える（提案50 W6）
