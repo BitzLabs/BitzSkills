@@ -17,7 +17,7 @@ GitHub Release で公開した（ADR-090）。PyPI には登録していない�
 - Core の変更の記録と公開の手順: `plugins/bitz-core/CHANGELOG.md`、`plugins/bitz-core/README.md`
 - スキルの計画と進捗: `docs/04.提案資料/31_スキル統合残件の開発計画と進捗.md`
 - 現在の論点と、1.0 と 1.1 の振り分け: `docs/04.提案資料/34_Coreと評価処理の現状整理と今後の方向性.md`
-- 決定記録: `docs/02.設計書/10_決定記録/ADR-*.md`
+- 決定記録: `.spec/decisions/ADR-*.md`（正本。閲覧用は `docs/book/decisions.md`・`docs/specs/ADR-*.md`・`docs/archive/ADR-*.md`。旧 `docs/02.設計書/10_決定記録/` は `MS-001` 構成 5 の切替完了まで残置）
 - 用語: `.spec/glossary/*.yaml`（用語の意味と日本語名の正本。閲覧用は `docs/glossary.md`）、`.spec/technical/TECH-001.md`（多義語の書き分け・訳語の決定・改訂履歴・識別子の改名表）、`docs/表記規則.md`（書き方の規則・§11 用語集の使い方）
 - 前バージョン（1 系: bitz-sdd / bitz-flow ほか）はブランチ `archive/v1`・tag `v1-final` に凍結している。
   参照は読み取りのみとし、1 系のルール・スクリプトをこのリポジトリへ持ち込まない。
@@ -173,8 +173,7 @@ fixture に現れない挙動を、実際の Git リポジトリで確かめる�
 ## 文書の作法
 
 - 表記は`docs/表記規則.md`、用語は`.spec/glossary/*.yaml`（閲覧用は`docs/glossary.md`）および`.spec/technical/TECH-001.md`に従う
-- 提案資料を加えたら`docs/04.提案資料/README.md`の一覧へ、ADR を加えたら
-  `docs/02.設計書/10_決定記録/README.md`の一覧へ行を足す
+- 提案資料を加えたら`docs/04.提案資料/README.md`の一覧へ行を足す。ADR（ADR-112 以降）は`.spec/decisions/ADR-<番号>.md`へ置き、`## Decision`配下に`- [DECISION]`と`- [RATIONALE]`の要約を添え、承認したものは`.spec/extensions/bitz-doc.yaml`の`decisions`章へ加えて`bitz-sdd doc build`で生成文書を更新する
 - 既存の決定を変えるときは、新しい ADR で部分改訂する（ADR-033）。裁定済みの提案資料と ADR の本文は書き換えない
 - 実行して確かめた事実と、文書やコードを読んで推測した内容を区別して書く
 
