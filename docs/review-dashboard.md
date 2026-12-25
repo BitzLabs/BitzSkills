@@ -4,7 +4,10 @@
 
 ## 承認待ち文書
 
-承認待ちの文書はありません。
+| ID | 種別 | 状態 | タイトル |
+|---|---|---|---|
+| [PLAN-020](specs/PLAN-020.md) | PLAN | `draft` | bitz-sdd lint に基準版から増えた警告だけを示す --only-new-warnings を加える（提案50 W6） |
+| [REQ-029](specs/REQ-029.md) | REQ | `draft` | bitz-sdd lint で基準版から増えた警告だけを表示できるオプションを提供する |
 
 ## 未テスト MUST 規範文
 
