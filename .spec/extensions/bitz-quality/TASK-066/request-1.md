@@ -1,0 +1,43 @@
+# TASK-066 独立品質レビュー依頼文（回 1）
+
+- **回**: 回 1
+- **担当**: 新規（草案・TASK-065 のレビュー担当とは別担当）
+- **種別**: Q2 TASK の独立品質レビュー（`.agents/skills/quality-review/SKILL.md` および参照文書を読んで実施し、`review-1.json` と `diff-review-1.md` を作成する）
+- **対象コミット / 基準コミット**: `98b60b99e1b1a58e36afe3e525db7ea66e6d3745`（実装コミット `5e12f9194`・`7e093b4f3`、ブランチ `feat/prop50-w3-evidence-revalidation`、作業場所 `.worktrees/prop50-w3`、clean tree） / 基準 `92c639dccdf4a3dbf8c5334e08192bf9a292dd33`
+- **PR**: なし（未作成）
+- **起点**: `.spec/requirements/REQ-031.md`（`approved`）、`.spec/plans/PLAN-022.md`（`active`）、`.spec/tasks/TASK-066.md`（Q2）、`plugins/bitz-sdd/spec/08_plan_status.md`、`10_plan_pass.md`、`plugins/bitz-quality/schemas/quality-review.schema.json`
+- **品質の帯**: Q2
+- **品質計画**: `.spec/extensions/bitz-quality/TASK-066/plan.json`
+- **実装の担当の実行 ID**: `699eaf1e-a460-4344-94ec-c489287e6e47`（`implementer`）、`test_quality_contracts.py` の `AC-06` 試験と `PYTHONPATH` 既定値対応は司令塔
+- **変えたもの（主要ファイル一覧）**:
+  - `plugins/bitz-sdd/src/bitz_sdd/evidence_revalidation.py`: `revalidated` 安全条件評価の純粋核
+  - `plugins/bitz-sdd/src/bitz_sdd/changes.py`: 3 版入れ子除外・木間差分取得
+  - `plugins/bitz-sdd/src/bitz_sdd/plan_eval.py`: `_evidence_state` への `revalidated` 評価接続
+  - `plugins/bitz-sdd/{__init__.py,pyproject.toml,plugin.json,core-compatibility.json,uv.lock,README.md}`: 版 `0.19.0` 更新・説明追記
+  - `plugins/bitz-quality/scripts/{quality_core.py,quality_doc.py,validate_quality.py}`: `revalidate-evidence` 補助コマンドと厳格検証
+  - `plugins/bitz-quality/{README.md,skills/quality-review/SKILL.md}`: 使い方・再確認と全面再レビューの使い分け追記
+  - `tests/tools/arch-config.json`: `bitz_sdd.pureCore` へ `bitz_sdd.evidence_revalidation` 追加
+  - `tests/unit/bitz-sdd/test_evidence_revalidation.py`・`tests/bitz-sdd/test_evidence_revalidation.py`・`tests/skills/test_quality_{contracts,doc_core,doc_cli}.py`: 単体・結合・契約・CLI 試験
+  - `.spec/requirements/REQ-031.md`: `tests` フィールド登録（本文・AC 未変更）
+- **証拠**:
+  - `.spec/extensions/bitz-quality/TASK-066/test-results.md`
+  - `.spec/extensions/bitz-quality/TASK-066/conformance.md`
+  - `.spec/extensions/bitz-quality/TASK-066/arch.md`
+  - `.spec/extensions/bitz-quality/TASK-066/branch-coverage.md`
+  - `.spec/extensions/bitz-quality/TASK-066/live-check.md`
+  - `.spec/extensions/bitz-sdd/TASK-066/observations/verify-7e093b4f39f2047aff8c600c42b90ee31b369765.json`
+  - `.spec/journal/TASK-066.md`
+- **分かっている限界**: CI（GitHub Actions）は PR 未作成のため未実行。また、`REQ-031.md` の `tests:` 追記後の `docs/` 再生成は `TASK-066` 完了時の `bitz-sdd task done TASK-066` で行う予定。
+- **評価してほしい解釈**:
+  - `REQ-031`（`AC-01`〜`AC-07`）、`08_plan_status.md` §3.2、`10_plan_pass.md` §3.3、`quality-review.schema.json` への適合に欠陥・抜け・バイパス経路がないか。
+  - 純粋核 `evidence_revalidation.py`・外殻 `changes.py`/`plan_eval.py` および `quality_core.py`/`quality_doc.py`/`validate_quality.py` の分離・`ArchCheck`・`BranchCoverageCheck`（20/20）および試験の assert の実効性が十分か。
+- **特に疑ってほしい所**:
+  - 3 版和集合・3 版入れ子除外・TASK 自身 3 版除外・未解決シンボリックリンクの分岐順。
+  - `validate_quality.py` と `quality_core.py` の `checkedPaths`・`at`（閏年・境界時刻・オフセット）・`C0 == C1` 拒否。
+  - `quality_doc.py revalidate-evidence` の原子的書き込み・`--replace`・元 3 フィールド（`subjectCommit`/`source`/`sha256`）不変。
+- **前の回の所見と処置**: なし（回 1）。
+- **選んだ見方**: 自分で再現する、悪い読み方を探す、記録を事実と突き合わせる、直す案の文まで書く。
+- **実行する検査**: `UnitRunner`（`tests/unit/bitz-sdd/test_*.py`）、`tests/bitz-sdd`、`tests/skills`、`ArchCheck`、`BranchCoverageCheck`、`validate_quality.py review`。
+- **使ってよい外の読み取り**: なし。
+- **使い捨ての置き場**: `.venv/probe-review-w3-t066/`（成果物 `review-1.json`・`diff-review-1.md` の出力先として使用。作業用一時ファイルを作った場合は削除する、`rm -rf` 禁止）。
+- **成果物**: `.venv/probe-review-w3-t066/review-1.json`（`validate_quality.py review` で `valid`、`subjectCommit: "98b60b99e1b1a58e36afe3e525db7ea66e6d3745"`）および `.venv/probe-review-w3-t066/diff-review-1.md` を作成し、会話で判定・件数・所見・再実行したコマンドを報告する。リポジトリのファイルは変更しない。
