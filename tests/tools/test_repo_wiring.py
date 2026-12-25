@@ -1,4 +1,4 @@
-"""CI と `.spec/bitz.yaml` の配線の試験（REQ-007 の AC-12、AC-14、REQ-013 の AC-01〜07、REQ-015 の AC-04〜06、ADR-107、ADR-109、
+"""CI と `.spec/bitz.yaml` の配線の試験（REQ-007 の AC-12、AC-14、REQ-013 の AC-01〜07、REQ-015 の AC-04〜06、ADR-107、ADR-109、ADR-112、
 専用のジョブ `bitz-github`）。
 
 `.github/workflows/ci.yml` と `.spec/bitz.yaml` を読み、UnitRunner の手順とコマンド、
@@ -297,9 +297,10 @@ class CiWorkflowTests(unittest.TestCase):
                         self.assertTrue(completed.stdout.rstrip("\n").splitlines()[-1].startswith("OK"), message)
 
 
-# ---------------------------------------------------------------- ADR-107 / ADR-109（軽量整合検査と自己適用 3 検査）
+# ---------------------------------------------------------------- ADR-107 / ADR-109 / ADR-112（軽量整合検査と自己適用検査）
 
 SELF_CHECK_STEP_NAME = "自己適用 3 検査（bitz check / bitz-sdd lint / bitz-sdd doc build --check）"
+SPEC_CHECK_STEP_NAME = "自己適用 3 検査と自己適用の試験"
 SELF_CHECK_CMD = 'uv run --project plugins/bitz-core bitz check --full --base "$base_sha" --format json'
 SELF_LINT_CMD = (
     'BITZ_SDD_CORE="$PWD/plugins/bitz-core/.venv/bin/bitz" '
@@ -308,6 +309,9 @@ SELF_LINT_CMD = (
 SELF_DOC_CHECK_CMD = (
     'BITZ_SDD_CORE="$PWD/plugins/bitz-core/.venv/bin/bitz" '
     "uv run --project plugins/bitz-sdd bitz-sdd doc build --check --format json"
+)
+SELF_SPEC_TEST_CMD = (
+    'uv run --project plugins/bitz-core python tests/bitz-core/run_test_files.py "${self_spec_tests[@]}"'
 )
 
 
@@ -339,6 +343,35 @@ def _replace_self_check_commands(testcase: unittest.TestCase, script: str) -> st
     testcase.assertNotEqual(replaced, script)
     testcase.assertNotIn("uv run", replaced)
     return replaced
+
+
+def _replace_spec_check_commands(testcase: unittest.TestCase, script: str) -> str:
+    """`spec-check` のシェルから 3 検査と自己適用試験の `uv run ...` を偽スクリプト呼び出しへ置換する。"""
+    replaced = script.replace(SELF_CHECK_CMD, '"$FAKE_CHECK" --base "$base_sha"')
+    replaced = replaced.replace(
+        SELF_LINT_CMD,
+        'BITZ_SDD_CORE="$PWD/plugins/bitz-core/.venv/bin/bitz" "$FAKE_LINT" --base "$base_sha"',
+    )
+    replaced = replaced.replace(
+        SELF_DOC_CHECK_CMD,
+        'BITZ_SDD_CORE="$PWD/plugins/bitz-core/.venv/bin/bitz" "$FAKE_DOC" --check',
+    )
+    replaced = replaced.replace(SELF_SPEC_TEST_CMD, '"$FAKE_SELF_TESTS" "${self_spec_tests[@]}"')
+    testcase.assertNotEqual(replaced, script)
+    testcase.assertNotIn("uv run", replaced)
+    return replaced
+
+
+def _write_fake_self_spec_test_script(temp_path: Path) -> Path:
+    fake_self_tests = temp_path / "fake_self_tests.sh"
+    fake_self_tests.write_text(
+        "#!/usr/bin/env bash\n"
+        'printf "self-tests %s\\n" "$*" >> "$CALL_LOG"\n'
+        'exit "$FAKE_SELF_TESTS_EXIT"\n',
+        encoding="utf-8",
+    )
+    fake_self_tests.chmod(0o755)
+    return fake_self_tests
 
 
 def _write_fake_self_check_scripts(temp_path: Path) -> tuple[Path, Path, Path]:
@@ -435,7 +468,7 @@ class SpecOnlyFastPathWiringTests(unittest.TestCase):
         )
 
     def test_spec_check_job_wiring(self):
-        """`spec-check` ジョブが `spec_only == 'true'` で実行され、全履歴チェックアウトと自己適用 3 検査を行う。"""
+        """`spec-check` ジョブが `spec_only == 'true'` で実行され、全履歴チェックアウトと自己適用 3 検査＋自己適用の試験を行う。"""
         job = self.jobs["spec-check"]
         self.assertEqual(job.get("name"), "仕様文書の軽量整合検査")
         self.assertEqual(job.get("needs"), ["changes"])
@@ -445,7 +478,7 @@ class SpecOnlyFastPathWiringTests(unittest.TestCase):
         self.assertEqual(checkout_with.get("fetch-depth"), 0)
         self.assertNotIn("ref", checkout_with)
 
-        step = _step_by_name(job, SELF_CHECK_STEP_NAME)
+        step = _step_by_name(job, SPEC_CHECK_STEP_NAME)
         self.assertEqual(set(step), {"name", "run"})
         script = step["run"]
         self.assertNotIn("${{", script)
@@ -454,7 +487,21 @@ class SpecOnlyFastPathWiringTests(unittest.TestCase):
         self.assertEqual(script.count(SELF_CHECK_CMD), 1)
         self.assertEqual(script.count(SELF_LINT_CMD), 1)
         self.assertEqual(script.count(SELF_DOC_CHECK_CMD), 1)
-        self.assertEqual(script.count("uv run "), 3)
+        self.assertEqual(script.count(SELF_SPEC_TEST_CMD), 1)
+        self.assertEqual(script.count("uv run "), 4)
+        self.assertIn('[ -f "$f" ] && [ ! -L "$f" ]', script)
+
+    def test_self_spec_tests_are_direct_regular_files(self):
+        """ADR-112: `tests/tools/test_self_*_spec.py` が直下に 1 件以上あり、サブディレクトリやシンボリックリンクに漏れていない。"""
+        tools_dir = ROOT / "tests/tools"
+        direct = sorted(tools_dir.glob("test_self_*_spec.py"))
+        recursive = sorted(tools_dir.rglob("test_self_*_spec.py"))
+        self.assertTrue(direct, "tests/tools/ に test_self_*_spec.py が 1 件もありません")
+        self.assertEqual(recursive, direct, "tests/tools/ のサブディレクトリに test_self_*_spec.py が置かれています")
+        for path in direct:
+            with self.subTest(path=str(path.relative_to(ROOT))):
+                self.assertFalse(path.is_symlink(), f"{path} がシンボリックリンクです")
+                self.assertTrue(path.is_file(), f"{path} が通常ファイルではありません")
 
     def test_skippable_jobs_and_certify_wiring(self):
         """スキップ対象ジョブは `changes` と `run_full == 'true'` に配線され、`certify` は独立を維持する。"""
@@ -684,9 +731,9 @@ class SpecOnlyFastPathWiringTests(unittest.TestCase):
                         self.assertNotEqual(completed.returncode, 0, f"case={case_name} は失敗すべきです")
 
     def test_spec_check_shell_runs_all_three_checks_and_passes_head_parent(self):
-        """AC-04: `spec-check` のシェルが `HEAD^1` を基準版として渡し、途中失敗でも 3 検査すべて実行して判定する。"""
-        step = _step_by_name(self.jobs["spec-check"], SELF_CHECK_STEP_NAME)
-        replaced = _replace_self_check_commands(self, step["run"])
+        """AC-04 / ADR-112: `spec-check` のシェルが `HEAD^1` を基準版として渡し、途中失敗でも 3 検査と自己適用試験をすべて実行して判定する。"""
+        step = _step_by_name(self.jobs["spec-check"], SPEC_CHECK_STEP_NAME)
+        replaced = _replace_spec_check_commands(self, step["run"])
 
         with tempfile.TemporaryDirectory(prefix="bitz-spec-check-") as temporary:
             temp_path = Path(temporary)
@@ -708,7 +755,13 @@ class SpecOnlyFastPathWiringTests(unittest.TestCase):
             git("init", "-b", "main")
             (repo / ".spec").mkdir()
             (repo / ".spec/tasks.md").write_text("base\n", encoding="utf-8")
-            git("add", ".spec/tasks.md")
+            (repo / "tests/tools").mkdir(parents=True)
+            (repo / "tests/tools/test_self_a_spec.py").write_text("", encoding="utf-8")
+            (repo / "tests/tools/test_self_b_spec.py").write_text("", encoding="utf-8")
+            (repo / "tests/tools/test_other.py").write_text("", encoding="utf-8")
+            (repo / "tests/tools/test_self_dir_spec.py").mkdir()
+            (repo / "tests/tools/test_self_link_spec.py").symlink_to("test_self_a_spec.py")
+            git("add", ".spec/tasks.md", "tests/tools/test_self_a_spec.py", "tests/tools/test_self_b_spec.py")
             git("commit", "-m", "base")
             expected_base_sha = git("rev-parse", "HEAD")
 
@@ -721,18 +774,20 @@ class SpecOnlyFastPathWiringTests(unittest.TestCase):
             git("merge", "--no-ff", "pr", "-m", "merge pr")
 
             fake_check, fake_lint, fake_doc = _write_fake_self_check_scripts(temp_path)
+            fake_self_tests = _write_fake_self_spec_test_script(temp_path)
             script_file = temp_path / "spec_check.sh"
             script_file.write_text(replaced, encoding="utf-8")
 
             matrix = [
-                ("all_pass", 0, 0, 0, 0),
-                ("check_fail", 1, 0, 0, 1),
-                ("lint_fail", 0, 1, 0, 1),
-                ("doc_fail", 0, 0, 1, 1),
-                ("check_and_doc_fail", 1, 0, 1, 1),
-                ("all_fail_abnormal", 2, 3, 4, 1),
+                ("all_pass", 0, 0, 0, 0, 0),
+                ("check_fail", 1, 0, 0, 0, 1),
+                ("lint_fail", 0, 1, 0, 0, 1),
+                ("doc_fail", 0, 0, 1, 0, 1),
+                ("self_tests_fail", 0, 0, 0, 1, 1),
+                ("check_and_self_tests_fail", 1, 0, 0, 1, 1),
+                ("all_fail_abnormal", 2, 3, 4, 5, 1),
             ]
-            for name, check_exit, lint_exit, doc_exit, expected_exit in matrix:
+            for name, check_exit, lint_exit, doc_exit, self_exit, expected_exit in matrix:
                 with self.subTest(case=name):
                     call_log = temp_path / f"calls-{name}.log"
                     env = dict(git_env)
@@ -741,9 +796,11 @@ class SpecOnlyFastPathWiringTests(unittest.TestCase):
                             "FAKE_CHECK": str(fake_check),
                             "FAKE_LINT": str(fake_lint),
                             "FAKE_DOC": str(fake_doc),
+                            "FAKE_SELF_TESTS": str(fake_self_tests),
                             "FAKE_CHECK_EXIT": str(check_exit),
                             "FAKE_LINT_EXIT": str(lint_exit),
                             "FAKE_DOC_EXIT": str(doc_exit),
+                            "FAKE_SELF_TESTS_EXIT": str(self_exit),
                             "CALL_LOG": str(call_log),
                         }
                     )
@@ -768,20 +825,111 @@ class SpecOnlyFastPathWiringTests(unittest.TestCase):
                             f"check --base {expected_base_sha}",
                             f"lint --base {expected_base_sha} CORE={core_bin}",
                             f"doc --check CORE={core_bin}",
+                            "self-tests tests/tools/test_self_a_spec.py tests/tools/test_self_b_spec.py",
                         ],
                     )
                     if expected_exit != 0:
                         self.assertIn(
-                            "自己適用 3 検査に失敗しました（"
+                            "自己適用検査に失敗しました（"
                             f"bitz check={check_exit}, bitz-sdd lint={lint_exit}, "
-                            f"bitz-sdd doc build --check={doc_exit}）",
+                            f"bitz-sdd doc build --check={doc_exit}, test_self_*_spec.py={self_exit}）",
                             completed.stdout,
                         )
 
+    def test_spec_check_shell_fails_when_no_regular_self_spec_tests_exist(self):
+        """AC-04 / ADR-112: 一致する通常ファイルが 0 件（未存在・シンボリックリンクのみ・ディレクトリのみ）でも 3 検査を実行した上で失敗する。"""
+        step = _step_by_name(self.jobs["spec-check"], SPEC_CHECK_STEP_NAME)
+        replaced = _replace_spec_check_commands(self, step["run"])
+
+        cases = ("empty", "symlink_only", "directory_only")
+        for case in cases:
+            with self.subTest(case=case):
+                with tempfile.TemporaryDirectory(prefix=f"bitz-spec-check-zero-{case}-") as temporary:
+                    temp_path = Path(temporary)
+                    repo = temp_path / "repo"
+                    repo.mkdir()
+                    git_env = _isolated_git_env(temp_path)
+
+                    def git(*args: str) -> str:
+                        res = subprocess.run(
+                            ["git", *args],
+                            cwd=repo,
+                            env=git_env,
+                            capture_output=True,
+                            text=True,
+                            check=True,
+                        )
+                        return res.stdout.strip()
+
+                    git("init", "-b", "main")
+                    (repo / ".spec").mkdir()
+                    (repo / ".spec/tasks.md").write_text("base\n", encoding="utf-8")
+                    (repo / "tests/tools").mkdir(parents=True)
+                    if case == "symlink_only":
+                        target = repo / "tests/tools/target.py"
+                        target.write_text("", encoding="utf-8")
+                        (repo / "tests/tools/test_self_fake_spec.py").symlink_to("target.py")
+                    elif case == "directory_only":
+                        (repo / "tests/tools/test_self_dir_spec.py").mkdir()
+                    git("add", ".spec/tasks.md")
+                    git("commit", "-m", "base")
+                    expected_base_sha = git("rev-parse", "HEAD")
+
+                    git("checkout", "-b", "pr")
+                    (repo / ".spec/tasks.md").write_text("pr\n", encoding="utf-8")
+                    git("add", ".spec/tasks.md")
+                    git("commit", "-m", "pr change")
+
+                    git("checkout", "main")
+                    git("merge", "--no-ff", "pr", "-m", "merge pr")
+
+                    fake_check, fake_lint, fake_doc = _write_fake_self_check_scripts(temp_path)
+                    fake_self_tests = _write_fake_self_spec_test_script(temp_path)
+                    script_file = temp_path / "spec_check.sh"
+                    script_file.write_text(replaced, encoding="utf-8")
+                    call_log = temp_path / "calls.log"
+                    env = dict(git_env)
+                    env.update(
+                        {
+                            "FAKE_CHECK": str(fake_check),
+                            "FAKE_LINT": str(fake_lint),
+                            "FAKE_DOC": str(fake_doc),
+                            "FAKE_SELF_TESTS": str(fake_self_tests),
+                            "FAKE_CHECK_EXIT": "0",
+                            "FAKE_LINT_EXIT": "0",
+                            "FAKE_DOC_EXIT": "0",
+                            "FAKE_SELF_TESTS_EXIT": "0",
+                            "CALL_LOG": str(call_log),
+                        }
+                    )
+                    completed = subprocess.run(
+                        ["bash", "-e", str(script_file)],
+                        cwd=repo,
+                        env=env,
+                        capture_output=True,
+                        text=True,
+                        timeout=CHILD_TIMEOUT,
+                    )
+                    self.assertEqual(
+                        completed.returncode,
+                        1,
+                        f"stdout:\n{completed.stdout}\nstderr:\n{completed.stderr}",
+                    )
+                    self.assertIn("一致する通常ファイルがありません", completed.stdout)
+                    core_bin = f"{repo}/plugins/bitz-core/.venv/bin/bitz"
+                    self.assertEqual(
+                        call_log.read_text(encoding="utf-8").splitlines(),
+                        [
+                            f"check --base {expected_base_sha}",
+                            f"lint --base {expected_base_sha} CORE={core_bin}",
+                            f"doc --check CORE={core_bin}",
+                        ],
+                    )
+
     def test_spec_check_shell_fails_immediately_when_head_parent_unresolvable(self):
-        """AC-06: `spec-check` で `HEAD^1` がコミットへ解決できない場合、3 検査を 1 回も実行せず即失敗する。"""
-        step = _step_by_name(self.jobs["spec-check"], SELF_CHECK_STEP_NAME)
-        replaced = _replace_self_check_commands(self, step["run"])
+        """AC-06 / ADR-112: `spec-check` で `HEAD^1` がコミットへ解決できない場合、3 検査も自己適用試験も 1 回も実行せず即失敗する。"""
+        step = _step_by_name(self.jobs["spec-check"], SPEC_CHECK_STEP_NAME)
+        replaced = _replace_spec_check_commands(self, step["run"])
 
         with tempfile.TemporaryDirectory(prefix="bitz-spec-check-noparent-") as temporary:
             temp_path = Path(temporary)
@@ -803,10 +951,13 @@ class SpecOnlyFastPathWiringTests(unittest.TestCase):
             git("init", "-b", "main")
             (repo / ".spec").mkdir()
             (repo / ".spec/tasks.md").write_text("root\n", encoding="utf-8")
-            git("add", ".spec/tasks.md")
+            (repo / "tests/tools").mkdir(parents=True)
+            (repo / "tests/tools/test_self_a_spec.py").write_text("", encoding="utf-8")
+            git("add", ".spec/tasks.md", "tests/tools/test_self_a_spec.py")
             git("commit", "-m", "initial")
 
             fake_check, fake_lint, fake_doc = _write_fake_self_check_scripts(temp_path)
+            fake_self_tests = _write_fake_self_spec_test_script(temp_path)
             script_file = temp_path / "spec_check.sh"
             script_file.write_text(replaced, encoding="utf-8")
             call_log = temp_path / "calls.log"
@@ -816,9 +967,11 @@ class SpecOnlyFastPathWiringTests(unittest.TestCase):
                     "FAKE_CHECK": str(fake_check),
                     "FAKE_LINT": str(fake_lint),
                     "FAKE_DOC": str(fake_doc),
+                    "FAKE_SELF_TESTS": str(fake_self_tests),
                     "FAKE_CHECK_EXIT": "0",
                     "FAKE_LINT_EXIT": "0",
                     "FAKE_DOC_EXIT": "0",
+                    "FAKE_SELF_TESTS_EXIT": "0",
                     "CALL_LOG": str(call_log),
                 }
             )
@@ -832,7 +985,7 @@ class SpecOnlyFastPathWiringTests(unittest.TestCase):
             )
             self.assertNotEqual(completed.returncode, 0)
             self.assertIn("::error::", completed.stdout)
-            self.assertFalse(call_log.exists(), "基準版解決不能時に 3 検査が実行されてはいけません")
+            self.assertFalse(call_log.exists(), "基準版解決不能時に 3 検査や自己適用試験が実行されてはいけません")
 
 
 class CoreUnitSelfDocCheckTests(unittest.TestCase):
