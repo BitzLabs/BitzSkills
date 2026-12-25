@@ -31,6 +31,15 @@ phases:
       - verify: {scope: phase}
       - quality: {scope: phase}
       - manual: "このリポジトリで bitz-sdd lint --only-new-warnings を実行し、既存の警告（2026-12-25 時点で 69 件）がすべて隠れて新規に追加した警告だけが示されることを隔離確認で確かめた"
+    passed:
+      commit: "9bde8b83090931d998babc9e7a73798c261ca395"
+      at: "2026-12-25"
+      by: "Hide"
+      manual:
+        - condition: "このリポジトリで bitz-sdd lint --only-new-warnings を実行し、既存の警告（2026-12-25 時点で 69 件）がすべて隠れて新規に追加した警告だけが示されることを隔離確認で確かめた"
+          result: "このリポジトリおよび隔離クローンで bitz-sdd lint --only-new-warnings を実行し、既存の警告 69 件がすべて隠れて新規追加した禁止語警告 1 件（および基準版固有警告）だけが示されることを確かめた（live-check.md および独立レビューで再現済み。sdd-converge で下見）"
+      notes:
+        - "検査の変更（.spec/requirements/REQ-029.md、tests/bitz-sdd/test_lint_diff.py、tests/unit/bitz-sdd/test_lint_diff.py）: REQ-029 の AC-01〜AC-06 に新規試験 test_lint_diff.py（unit と integration）を追加・登録しただけで、既存の検査は弱めていない"
 ---
 
 # PLAN-020 bitz-sdd lint に基準版から増えた警告だけを示す --only-new-warnings を加える（提案50 W6）
