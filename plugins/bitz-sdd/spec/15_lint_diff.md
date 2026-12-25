@@ -59,7 +59,7 @@ bitz-sdd lint [--workspace <パス>] [--base <リビジョン>] [--only-new-warn
 
 | 診断コード | 構造キー `key` |
 |---|---|
-| `GLOSSARY-FORBID-TERM` | `(matchedWord, termId)`（1 行に複数禁止語が一致する場合は、`12_glossary.md` §6.3 の先勝ち 1 件化で選ばれた最初の `(matchedWord, termId)` とする） |
+| `GLOSSARY-FORBID-TERM` | `(matchedWord, termId)`（1 行に複数の禁止語・用語が一致する場合は、一致した `(termId, matchedWord)` のうちコードポイントの辞書順で最小の組から得られる `(matchedWord, termId)` を構造キーとする） |
 | その他の対象警告 10 種 | `()`（空タプル） |
 
 現行の対象警告リスト `C` と基準版の既存在警告リスト `B` について、次の 2 段階で 1 対 1 に相殺する。
