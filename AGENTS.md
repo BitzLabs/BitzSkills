@@ -131,8 +131,9 @@ evals/skills/        # スキルの評価の実行器、ケース、契約、結
   `doc build` 管理対象パス 9 種（`docs/.bitz-doc-manifest.json`・`docs/README.md`・`docs/glossary.md`・
   `docs/traceability.md`・`docs/roadmap.md`・`docs/review-dashboard.md`・`docs/book/*.md`・`docs/specs/*.md`・
   `docs/archive/*.md`）のみを変更する PR では、重い試験・監査を省略し、リポジトリ自身に対する自己適用 3 検査
-  （`bitz check --full`・`bitz-sdd lint`・`bitz-sdd doc build --check`）の軽量整合検査（`spec-check`）を
-  実行する（ADR-107・ADR-109）。通常経路（`core-unit`）でも、`ArchCheck と BranchCoverageCheck` の前に
+  （`bitz check --full`・`bitz-sdd lint`・`bitz-sdd doc build --check`）と自己適用の試験
+  （`tests/tools/test_self_*_spec.py`）の軽量整合検査（`spec-check`）を
+  実行する（ADR-107・ADR-109・ADR-112）。通常経路（`core-unit`）でも、`ArchCheck と BranchCoverageCheck` の前に
   同じ自己適用 3 検査を実行する（ADR-109・REQ-015）。
   CI の通過はローカル検証の代わりにならない
 - CI は unit の層を UnitRunner で実行し、終了コードに加えて、標準出力の最後の行が`OK`で始まることを確かめる
