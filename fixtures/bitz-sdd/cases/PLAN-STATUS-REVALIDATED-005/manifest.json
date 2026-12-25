@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-STATUS-REVALIDATED-005",
+  "description": "C0..C1 で TASK の relations.addresses が変わっているため、revalidated があっても quality が stale になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "status",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "second",
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    },
+    {
+      "overlay": "work"
+    }
+  ]
+}

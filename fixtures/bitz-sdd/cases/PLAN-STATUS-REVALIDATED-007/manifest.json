@@ -1,0 +1,33 @@
+{
+  "schemaVersion": "1.0",
+  "id": "PLAN-STATUS-REVALIDATED-007",
+  "description": "C0 で changes にあった b/ を C1 で削り a/x.py を再確認した後、C1 以降に b/y.py を変更すると 3 版和集合により quality が stale になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "plan",
+    "status",
+    "PLAN-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "second",
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    },
+    {
+      "overlay": "third",
+      "commitDate": "2026-01-03T00:00:00+00:00"
+    },
+    {
+      "overlay": "work"
+    }
+  ]
+}

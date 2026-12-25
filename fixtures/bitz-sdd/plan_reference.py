@@ -168,6 +168,7 @@ class Evaluation:
         self.docs = self.current_documents() if core else []
         self.plans = self.current_plans()
         self.changed_cache: dict[str, set[str] | None] = {}
+        self.raw_changed_cache: dict[str, set[str]] = {}
         self.nested: dict[str, set[str]] = {}
         self.docs_cache: dict[str, list[tuple[str, dict, str]]] = {}
         # 基準版のコミット。空として扱う場合（コミットがない、Git の外）と使えない場合は None。
@@ -328,6 +329,7 @@ class Evaluation:
             )
             names = {os.fsdecode(name) for name in output.split(b"\0") if name}
             inside = {name[len(self.prefix) :] for name in names if name.startswith(self.prefix)}
+            self.raw_changed_cache[commit] = inside
             self.nested[commit] = self.nested_workspaces(commit)
             self.changed_cache[commit] = {name for name in inside if not self.excluded(name, commit)}
         return self.changed_cache[commit]
@@ -453,6 +455,56 @@ class Evaluation:
     def quality_record(self, task_id: str, kind: str) -> dict | None:
         return self.record(f".spec/extensions/bitz-quality/{task_id}/{kind}.json", f"quality-{kind}.schema.json")
 
+    def outdated_revalidated(self, task: dict, path: str, item: dict) -> bool | None:
+        """revalidated 付きの証拠の古さ判定（08 §3.2 手順 5、REQ-031）。判定できなければ None。"""
+        revalidated = item["revalidated"]
+        c0 = self.resolve(item["subjectCommit"])
+        c1 = self.resolve(revalidated["commit"])
+        if c0 is None or c1 is None:
+            return None
+        try:
+            docs0 = self.documents_at(c0)
+            docs1 = self.documents_at(c1)
+            diff_out = self.git("diff-tree", "-r", "--name-only", "-z", "--no-renames", "--no-relative", "--ignore-submodules=none", c0, c1)
+            if self.changed_paths(c1) is None:
+                return None
+            after_inside = self.raw_changed_cache[c1]
+            nested_key = f"{c0}..{c1}"
+            self.nested[nested_key] = self.nested_workspaces(c0) & self.nested_workspaces(c1)
+        except subprocess.CalledProcessError:
+            return None
+        before0 = [(data, name) for kind, data, name in docs0 if kind == "tasks" and data.get("id") == task["id"]]
+        before1 = [(data, name) for kind, data, name in docs1 if kind == "tasks" and data.get("id") == task["id"]]
+        if len(before0) != 1 or len(before1) != 1:
+            return None
+        own = (path, before0[0][1], before1[0][1])
+        related, unresolved = self.widen(
+            self.related_paths(task, self.docs)
+            + self.related_paths(before0[0][0], docs0)
+            + self.related_paths(before1[0][0], docs1)
+        )
+        if all(self.cannot_hit(p, own, nested_key) for p in related):
+            return None
+        diff_names = {os.fsdecode(name) for name in diff_out.split(b"\0") if name}
+        diff_inside = {name[len(self.prefix) :] for name in diff_names if name.startswith(self.prefix)}
+        diff_filtered = {name for name in diff_inside if not self.excluded(name, nested_key) and name not in own}
+        after_filtered = {name for name in after_inside if not self.excluded(name, nested_key) and name not in own}
+
+        # 安全条件 (a)〜(c)
+        ancestor_ok = c0 != c1 and self.try_git("merge-base", "--is-ancestor", c0, c1) is not None
+        addr0 = set((before0[0][0].get("relations") or {}).get("addresses") or [])
+        addr1 = set((before1[0][0].get("relations") or {}).get("addresses") or [])
+        addr_c0_c1_ok = addr0 == addr1
+        hit_c0_c1 = {f for f in diff_filtered if any(overlaps(f, p) for p in related)}
+        checked_ok = bool(hit_c0_c1) and hit_c0_c1 <= set(revalidated["checkedPaths"])
+        hit_after = any(overlaps(f, p) for f in after_filtered for p in related)
+        if not (ancestor_ok and addr_c0_c1_ok and checked_ok):
+            return None if unresolved and not hit_c0_c1 and not hit_after else True
+        addr_now = set((task.get("relations") or {}).get("addresses") or [])
+        if hit_after or addr1 != addr_now:
+            return True
+        return None if unresolved else False
+
     def evidence(self, task: dict, path: str, item: dict) -> str:
         """証拠の項目の判定（§3.2）。"""
         source = item["source"]
@@ -462,7 +514,7 @@ class Evaluation:
         file = None if under(position, "..") else self.plain_file(position)
         if file is None or hashlib.sha256(file.read_bytes()).hexdigest() != item["sha256"]:
             return "不足"
-        outdated = self.outdated(task, path, item["subjectCommit"])
+        outdated = self.outdated_revalidated(task, path, item) if "revalidated" in item else self.outdated(task, path, item["subjectCommit"])
         return "判定できない" if outdated is None else "古い" if outdated else "集まっている"
 
     # ---- 5 条件の評価 ----
