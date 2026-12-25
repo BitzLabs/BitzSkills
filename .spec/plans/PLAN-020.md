@@ -21,7 +21,7 @@ phases:
       - lint: clean
       - verify: {scope: phase}
       - quality: {scope: phase}
-      - manual: "このリポジトリで bitz-sdd lint --only-new-warnings を実行し、既存の警告 69 件が隠れて新規に追加した警告だけが示されることを隔離確認で確かめた"
+      - manual: "このリポジトリで bitz-sdd lint --only-new-warnings を実行し、既存の警告（2026-12-25 時点で 69 件）がすべて隠れて新規に追加した警告だけが示されることを隔離確認で確かめた"
 ---
 
 # PLAN-020 bitz-sdd lint に基準版から増えた警告だけを示す --only-new-warnings を加える（提案50 W6）

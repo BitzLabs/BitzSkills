@@ -14,6 +14,7 @@ relations:
     - TASK-061
 changes:
   - "plugins/bitz-sdd/"
+  - "fixtures/bitz-sdd/"
   - "tests/unit/bitz-sdd/"
   - "tests/bitz-sdd/"
   - "tests/tools/arch-config.json"
@@ -33,7 +34,7 @@ x-risk: Q2
 
 ## 構造メモ
 
-- 責務: 新しい純粋核モジュール `plugins/bitz-sdd/src/bitz_sdd/lint_diff.py` は、現行診断リストと基準版警告リストを受け取り、`error`/`info`/基準版固有警告を保持したうえで、2 段階相殺（`(path, line, code, message)` 完全一致 → `(path, code, message)` 行番号昇順一致）により増えた警告だけを残す絞り込みを担う。基準版スナップショットの用語集ファイル読込みと基準版警告の収集・CLI 引数解析は外殻（`basever.py`・`lint.py`・`cli.py`）に置く。
+- 責務: 新しい純粋核モジュール `plugins/bitz-sdd/src/bitz_sdd/lint_diff.py` は、現行診断リストと基準版既存在警告リストを受け取り、`error`・`info`・常に残す警告（基準版固有警告およびファイルシステム構造依存警告 8 種）を保持したうえで、構造キー `key`（`GLOSSARY-FORBID-TERM` は `(matchedWord, termId)`、その他は空）による 2 段階相殺（`(path, line, code, key)` 完全一致 → `(path, code, key)` 行番号昇順一致）で増えた警告だけを残す絞り込みを担う。基準版スナップショットへの `.spec/glossary/` 読込み、基準版設定（`snapshot.config`）と基準版 Core 文書フロントマターの `relations.supersedes` を使った既存在警告（`REQ-029` 所定の文書内容系 11 種）の収集、および CLI 引数解析は外殻（`basever.py`・`lint.py`・`cli.py`）に置く。
 - 境界: 純粋核 `lint_diff.py` は標準ライブラリと `diagnostics.Diagnostic` 等のデータ型のみを受け取り、Git・ファイル・Core の I/O を一切行わない。`tests/tools/arch-config.json` の `bitz_sdd.pureCore` に `bitz_sdd.lint_diff` を追加する。
 - 試験の層: `AC-02`・`AC-03`・`AC-04` の相殺・保持ロジックは `unit`（`tests/unit/bitz-sdd/test_lint_diff.py`、`UnitRunner`）、`AC-01`・`AC-05`・`AC-06` および実 Git リポジトリでの `HEAD` 既定・`--base` 指定・用語集追加・行ずれ非検出は `integration`（`tests/bitz-sdd/test_lint_diff.py`）、コマンド全体は `conformance`（`fixtures/bitz-sdd/`）、依存の向きと分岐カバレッジは `arch`（`ArchCheck`・`BranchCoverageCheck`）で確かめる。
 
