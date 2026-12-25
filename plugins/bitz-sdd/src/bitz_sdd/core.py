@@ -107,3 +107,8 @@ def check_all_workspaces_result(argv: list[str], cwd: Path) -> bool | None:
     command = argv + ["check", "--all-workspaces", "--format", "json"]
     data = _run_json(command, cwd)
     return None if data is None else data.get("status") in PASSING_CHECK_STATUSES
+
+
+def run_json(argv: list[str], cwd: Path) -> dict[str, Any] | None:
+    """Core コマンドを起動して、標準出力を JSON のオブジェクトとして読む。起動できないか読めなければ None。"""
+    return _run_json(argv, cwd)
