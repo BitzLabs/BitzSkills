@@ -8,19 +8,21 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 
 | 種別 | 状態 | 件数 |
 |---|---|---|
-| REQ | `approved` | 29 |
+| REQ | `approved` | 30 |
 | TECH | `approved` | 28 |
 | ADR | `accepted` | 102 |
 | ADR | `superseded` | 11 |
 | TASK | `done` | 62 |
+| TASK | `open` | 2 |
 | MS | `done` | 1 |
 | MS | `planned` | 1 |
+| PLAN | `active` | 1 |
 | PLAN | `done` | 20 |
 
 ## 章立て目次
 
 - [Bitz Core 基盤](book/core.md)（3 件）
-- [SDD 拡張とドキュメント生成](book/sdd-extension.md)（11 件）
+- [SDD 拡張とドキュメント生成](book/sdd-extension.md)（12 件）
 - [スキル統合と運用](book/skills.md)（4 件）
 - [テスト隔離と品質検査 CI](book/quality-ci.md)（3 件）
 - [Git と GitHub の支援](book/github.md)（8 件）
@@ -184,6 +186,7 @@ graph LR
   PLAN_018["PLAN-018#58; 変えたファイルを TASK の変更範囲と比べるコマンド scope を作る（提案50 W1）"]
   PLAN_019["PLAN-019#58; plan.json と review.json のひな形生成・Core 結果取込み・証拠ハッシュ記入スクリプトを作る（提案50 W4）"]
   PLAN_020["PLAN-020#58; bitz-sdd lint に基準版から増えた警告だけを示す --only-new-warnings を加える（提案50 W6）"]
+  PLAN_021["PLAN-021#58; bitz-sdd に TASK 完了処理をまとめる task done コマンドを加える（提案50 W5）"]
   REQ_003["REQ-003#58; 明示reportの保存先をsymlinkへ逸らさない"]
   REQ_004["REQ-004#58; 仕様文書と拡張の文書のつながりを調べる"]
   REQ_005["REQ-005#58; 実地の利用で見つけたbitz-sddの使いにくさを直す"]
@@ -211,6 +214,7 @@ graph LR
   REQ_027["REQ-027#58; 変えたファイルを進行中の TASK の変更範囲と比べ、範囲の外のものを示す"]
   REQ_028["REQ-028#58; 品質計画と独立レビューの記録（plan.json・review.json）のひな形生成、Core 結果取込み、証拠ハッシュ記入を補助する"]
   REQ_029["REQ-029#58; bitz-sdd lint で基準版から増えた警告だけを表示できるオプションを提供する"]
+  REQ_030["REQ-030#58; bitz-sdd に TASK の完了処理（done 変更・doc build・最終検査）をまとめる task done コマンドを提供する"]
   TASK_001["TASK-001#58; 明示reportの保存をdirectory fd基準の操作へ改める"]
   TASK_002["TASK-002#58; linksとgraphの規範とスキーマを書く"]
   TASK_003["TASK-003#58; linksとgraphのfixtureを作る"]
@@ -273,6 +277,8 @@ graph LR
   TASK_060["TASK-060#58; bitz-quality に plan.json・review.json 補助スクリプト quality_doc.py を実装する"]
   TASK_061["TASK-061#58; bitz-sdd lint --only-new-warnings の規範と受入れ fixture を作る"]
   TASK_062["TASK-062#58; bitz-sdd lint に --only-new-warnings を実装する"]
+  TASK_063["TASK-063#58; bitz-sdd task done の規範・スキーマ・受入れ fixture を作る"]
+  TASK_064["TASK-064#58; bitz-sdd に task done コマンドを実装する"]
   TECH_001["TECH-001#58; 用語集の多義語書き分け・訳語決定・改訂履歴・識別子改名表"]
   TECH_002["TECH-002#58; システム構成"]
   TECH_003["TECH-003#58; 品質属性と安全境界"]
@@ -714,6 +720,8 @@ graph LR
   PLAN_019 -->|related| REQ_028
   PLAN_020 -->|exit| REQ_029
   PLAN_020 -->|related| REQ_029
+  PLAN_021 -->|exit| REQ_030
+  PLAN_021 -->|related| REQ_030
   REQ_011 -->|related| REQ_010
   REQ_015 -->|related| REQ_009
   REQ_015 -->|related| REQ_010
@@ -750,6 +758,9 @@ graph LR
   REQ_028 -->|related| REQ_014
   REQ_029 -->|related| REQ_009
   REQ_029 -->|related| REQ_027
+  REQ_030 -->|related| REQ_009
+  REQ_030 -->|related| REQ_010
+  REQ_030 -->|related| REQ_029
   TASK_001 -->|addresses| REQ_003
   TASK_002 -->|x-plan| PLAN_001
   TASK_002 -->|addresses| REQ_004
@@ -904,6 +915,11 @@ graph LR
   TASK_062 -->|x-plan| PLAN_020
   TASK_062 -->|addresses| REQ_029
   TASK_062 -->|requires| TASK_061
+  TASK_063 -->|x-plan| PLAN_021
+  TASK_063 -->|addresses| REQ_030
+  TASK_064 -->|x-plan| PLAN_021
+  TASK_064 -->|addresses| REQ_030
+  TASK_064 -->|requires| TASK_063
   TECH_001 -->|related| REQ_009
   TECH_001 -->|related| REQ_015
   TECH_001 -->|related| REQ_018

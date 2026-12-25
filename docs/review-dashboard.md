@@ -8,7 +8,15 @@
 
 ## 未テスト MUST 規範文
 
-未テストの MUST 規範文はありません。
+| 規範文 ID | 文書 | 実行主体 | 振る舞い・制約 |
+|---|---|---|---|
+| `REQ-030:AC-01` | [REQ-030](specs/REQ-030.md) | `TaskDone` | 応答: task の後に done がない、または done 以外のサブコマンドがある、<TASK-ID> が 1 件以上ない、TASK ID が ^TASK-[0-9]{3,}$ に合わない、同じ <TASK-ID> が重複している、未知のオプション・値欠け・--base の値が空／空白のみ／制御文字・Unicode 行区切り文字（U+2028・U+2029）・孤立サロゲートを含む・オプションの 2 回以上の指定、または --format が json/text 以外のときは標準エラー出力へ理由を書き標準出力を空にして終了コード 4 で終了する。ワークスペース不在は EXT-WORKSPACE-MISSING、複合ワークスペースは EXT-MULTI-UNSUPPORTED、Core 不在・非互換は EXT-CORE-UNAVAILABLE をトップレベル diagnostics に返し、status: "error"、終了コード 3 とする |
+| `REQ-030:AC-02` | [REQ-030](specs/REQ-030.md) | `TaskDone` | 応答: いずれの TASK も書き換えず、ドキュメント再生成および最終確認を行わずに停止する。bitz status が起動不能・不正 JSON・operation != "status"・status が想定 5 値（passed / passed_with_warnings / failed / blocked / error）以外（Core 1.0 で status 未対応の終了コード 4・空出力を含む）の場合は EXT-CORE-UNAVAILABLE を返して status: "error"・終了コード 3 で即停止し、bitz status 自体が status: "error" を返した場合は status: "error"・終了コード 3 で即停止する。bitz status が status: "failed" または status: "blocked" を返した場合は全指定 TASK の事前検証結果を記録したうえで status: "failed"・終了コード 1 とする |
+| `REQ-030:AC-03` | [REQ-030](specs/REQ-030.md) | `TaskDone` | 応答: 指定順に各 <TASK-ID> に対して Core の公開 CLI bitz status <TASK-ID> done --format json（--base 指定時は付与）を実行して状態を done へ変更し、bitz-sdd 自身は Core の仕様文書を直接書き換えない。途中でいずれかの TASK の状態変更が通過状態にならなかった場合は、完了済みの変更を自動ロールバックせず、ドキュメント再生成および最終確認へ進まずに停止する。このとき、bitz status の起動不能・不正 JSON・operation != "status"・status が想定 5 値（passed / passed_with_warnings / failed / blocked / error）以外は EXT-CORE-UNAVAILABLE で status: "error"・終了コード 3、bitz status 自体の status: "error" は status: "error"・終了コード 3、bitz status の status: "failed" または status: "blocked" は status: "failed"・終了コード 1 とする |
+| `REQ-030:AC-04` | [REQ-030](specs/REQ-030.md) | `TaskDone` | 応答: ドキュメント再生成対象であれば doc build を実行し、対象外（--no-doc-build 指定、またはドキュメント再生成対象の条件に当たらない場合）であればドキュメント再生成を skipped としファイルを生成しない。doc build が failed になった場合は最終確認へ進まずトップレベル status: "failed"・終了コード 1、error になった場合は最終確認へ進まずトップレベル status: "error"・終了コード 3 で停止する |
+| `REQ-030:AC-05` | [REQ-030](specs/REQ-030.md) | `TaskDone` | 応答: --base および --only-new-warnings を引き継いで最終確認（bitz-sdd lint）を実行し、その状態と診断を結果に含める（--only-new-warnings は最終確認の lint にのみ適用され、doc build や bitz status の警告は絞り込まない）。全工程の結果に error 状態があればトップレベル status: "error"（終了コード 3）、そうでなく failed または error 重大度の診断があれば status: "failed"（終了コード 1）、そうでなく passed_with_warnings または warning 重大度の診断があれば status: "passed_with_warnings"（終了コード 0）、いずれもなければ status: "passed"（終了コード 0）とする |
+| `REQ-030:AC-06` | [REQ-030](specs/REQ-030.md) | `TaskDone` | 応答: ワークスペース内のファイルおよび Git の参照・インデックスを一切変更しない。事前検証が全件通過した場合は、各 TASK の事前検証結果、ドキュメント再生成の実行予定（対象なら planned、対象外なら skipped）、および現行ワークスペースに対する最終確認（bitz-sdd lint）の結果を返す。事前検証で通過しない TASK がある場合は AC-02 に従い停止する |
+| `REQ-030:AC-07` | [REQ-030](specs/REQ-030.md) | `TaskDone` | 制約: --format json の出力は plugins/bitz-sdd/schemas/task-done-result.schema.json に適合し、同一入力に対して PYTHONHASHSEED の違いによらず同一の出力（message を除く）を返す |
 
 ## 未解決の問い・検討
 
