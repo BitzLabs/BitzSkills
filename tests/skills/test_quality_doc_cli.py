@@ -451,6 +451,186 @@ class QualityDocCliTests(unittest.TestCase):
         self.assertNotEqual(0, code)
         self.assertEqual(before_plan, plan_path.read_bytes())
 
+    def test_update_evidence_rejects_dangling_symlink_and_refresh_symlink_swap(self):
+        rev_path = self.ws / "review.json"
+        quality_doc.run_cli(["init-review", "--output", str(rev_path), "--band", "Q1", "--commit", COMMIT_A])
+
+        # Dangling symlink must be rejected without modifying review.json
+        dangling_ev = self.ws / "dangling_ev.txt"
+        os.symlink(self.ws / "nonexistent_target.txt", dangling_ev)
+        before_dangling = rev_path.read_bytes()
+        code, res = quality_doc.run_cli(
+            [
+                "update-evidence",
+                str(rev_path),
+                "--workspace",
+                str(self.ws),
+                "--evidence",
+                "requirements=dangling_ev.txt",
+            ]
+        )
+        self.assertNotEqual(0, code, res)
+        self.assertFalse(res["certifiesQuality"])
+        self.assertEqual(before_dangling, rev_path.read_bytes())
+
+        # Collect a legitimate file under a real subdirectory, then swap the directory to a symlink
+        sub_dir = self.ws / "ev_sub"
+        sub_dir.mkdir()
+        req_file = sub_dir / "req.md"
+        req_file.write_text("# req v1\n", encoding="utf-8")
+        code, res = quality_doc.run_cli(
+            [
+                "update-evidence",
+                str(rev_path),
+                "--workspace",
+                str(self.ws),
+                "--evidence",
+                "requirements=ev_sub/req.md",
+            ]
+        )
+        self.assertEqual(0, code, res)
+
+        moved_dir = self.ws / "ev_sub_moved"
+        sub_dir.rename(moved_dir)
+        (moved_dir / "req.md").write_text("# req v2\n", encoding="utf-8")
+        os.symlink(moved_dir, sub_dir)
+
+        before_refresh = rev_path.read_bytes()
+        code, res = quality_doc.run_cli(
+            [
+                "update-evidence",
+                str(rev_path),
+                "--workspace",
+                str(self.ws),
+                "--refresh",
+            ]
+        )
+        self.assertNotEqual(0, code, res)
+        self.assertFalse(res["certifiesQuality"])
+        self.assertEqual(before_refresh, rev_path.read_bytes())
+
+    def test_add_core_argv_json_and_preprocessing_regressions(self):
+        rev_path = self.ws / "review.json"
+        quality_doc.run_cli(["init-review", "--output", str(rev_path), "--band", "Q1", "--commit", COMMIT_A])
+        check_file = self.ws / "check.json"
+        _write_core_json(check_file, operation="check", status="passed", commit=COMMIT_A)
+
+        # --argv-json valid case with known flag name inside array
+        code, res = quality_doc.run_cli(
+            [
+                "add-core",
+                str(rev_path),
+                "--input",
+                str(check_file),
+                "--argv-json",
+                '["bitz","check","--cwd","/tmp"]',
+            ]
+        )
+        self.assertEqual(0, code, res)
+        doc = json.loads(rev_path.read_text(encoding="utf-8"))
+        self.assertEqual(["bitz", "check", "--cwd", "/tmp"], doc["coreResults"][-1]["argv"])
+        self.assertEqual(".", doc["coreResults"][-1]["cwd"])
+
+        # --argv-json invalid cases and simultaneous --argv + --argv-json must fail without modifying file
+        before = rev_path.read_bytes()
+        bad_cases = [
+            ["add-core", str(rev_path), "--input", str(check_file), "--argv-json", "{invalid"],
+            ["add-core", str(rev_path), "--input", str(check_file), "--argv-json", '{"a": 1}'],
+            ["add-core", str(rev_path), "--input", str(check_file), "--argv-json", "[]"],
+            ["add-core", str(rev_path), "--input", str(check_file), "--argv-json", '["bitz", ""]'],
+            ["add-core", str(rev_path), "--input", str(check_file), "--argv-json", '["bitz", 123]'],
+            [
+                "add-core",
+                str(rev_path),
+                "--input",
+                str(check_file),
+                "--argv",
+                "bitz",
+                "check",
+                "--argv-json",
+                '["bitz","check"]',
+            ],
+            [
+                "add-core",
+                str(rev_path),
+                "--input",
+                str(check_file),
+                "--argv-json",
+                '["bitz","check"]',
+                "--argv",
+                "bitz",
+                "check",
+            ],
+            ["add-core", "--input", str(check_file), "--argv", "--", str(rev_path)],
+        ]
+        for argv in bad_cases:
+            with self.subTest(argv=argv):
+                code, res = quality_doc.run_cli(argv)
+                self.assertNotEqual(0, code, res)
+                self.assertFalse(res["certifiesQuality"])
+                self.assertEqual(before, rev_path.read_bytes())
+
+        # --role-reason --argv must not treat '--argv' as starting --argv extraction
+        code, res = quality_doc.run_cli(
+            [
+                "add-core",
+                str(rev_path),
+                "--input",
+                str(check_file),
+                "--role-reason",
+                "--argv",
+                "--replace",
+            ]
+        )
+        self.assertEqual(0, code, res)
+        doc = json.loads(rev_path.read_text(encoding="utf-8"))
+        self.assertEqual("--argv", doc["coreResults"][-1]["roleReason"])
+        self.assertEqual(["bitz", "check"], doc["coreResults"][-1]["argv"])
+
+        # --argv ... -- preserves known flag names (--cwd) and passes trailing positional document to argparse
+        code, res = quality_doc.run_cli(
+            [
+                "add-core",
+                "--input",
+                str(check_file),
+                "--replace",
+                "--argv",
+                "bitz",
+                "check",
+                "--cwd",
+                "/tmp",
+                "--",
+                str(rev_path),
+            ]
+        )
+        self.assertEqual(0, code, res)
+        doc = json.loads(rev_path.read_text(encoding="utf-8"))
+        self.assertEqual(["bitz", "check", "--cwd", "/tmp"], doc["coreResults"][-1]["argv"])
+        self.assertEqual(".", doc["coreResults"][-1]["cwd"])
+
+        # --argv ... -- followed by regular options (--cwd) and positional document
+        code, res = quality_doc.run_cli(
+            [
+                "add-core",
+                "--input",
+                str(check_file),
+                "--replace",
+                "--argv",
+                "bitz",
+                "check",
+                "--cwd",
+                "/tmp",
+                "--",
+                "--cwd",
+                "/work",
+                str(rev_path),
+            ]
+        )
+        self.assertEqual(0, code, res)
+        doc = json.loads(rev_path.read_text(encoding="utf-8"))
+        self.assertEqual(["bitz", "check", "--cwd", "/tmp"], doc["coreResults"][-1]["argv"])
+        self.assertEqual("/work", doc["coreResults"][-1]["cwd"])
+
     def test_subprocess_cli_json_output_on_success_and_error(self):
         out = self.ws / "sub-plan.json"
         proc = subprocess.run(

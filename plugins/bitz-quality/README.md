@@ -95,3 +95,4 @@ uv run --project plugins/bitz-core --with jsonschema==4.23.0 \
 
 `--refresh` を `update-evidence` に渡すと、既存の `collectedEvidence` 全項目の SHA-256 を再計算する。
 `add-core` で `--exit-code 4` を指定した場合は入力ファイルを JSON 解析せず実バイト列から SHA-256 を算出し、`status: null`・`rawResult: null` で記録する（`--operation` と非空の `--stderr` が必須）。
+`add-core` のコマンド引数記録に既知オプションと同名のフラグ（例: `--cwd`）や後ろの位置引数を含める場合は、`--argv-json '["bitz","check","--cwd","/tmp"]'` で JSON 配列として渡すか、`--argv bitz check --cwd /tmp -- review.json` のように `--` で終端を明示する（`--argv` と `--argv-json` の同時指定は不可）。
