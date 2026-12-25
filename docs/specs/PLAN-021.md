@@ -14,7 +14,7 @@
 | 状態 | `active` |
 | 元パス | `.spec/plans/PLAN-021.md` |
 | 宣言関係 | exit: [REQ-030](REQ-030.md), related: [REQ-030](REQ-030.md) |
-| 逆引き関係 | x-plan ← [TASK-063](TASK-063.md) (`PLAN-021`), x-plan ← [TASK-064](TASK-064.md) (`PLAN-021`) |
+| 逆引き関係 | x-plan ← [TASK-063](../archive/TASK-063.md) (`PLAN-021`), x-plan ← [TASK-064](TASK-064.md) (`PLAN-021`) |
 
 
 # PLAN-021 bitz-sdd に TASK 完了処理をまとめる task done コマンドを加える（提案50 W5）

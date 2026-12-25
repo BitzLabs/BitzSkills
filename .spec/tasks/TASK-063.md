@@ -1,7 +1,7 @@
 ---
 id: "TASK-063"
 title: "bitz-sdd task done の規範・スキーマ・受入れ fixture を作る"
-status: "open"
+status: "done"
 relations:
   addresses:
     - REQ-030:AC-01

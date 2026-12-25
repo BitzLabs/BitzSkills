@@ -438,4 +438,4 @@ graph LR
 | 段階 | タイトル | 通過 | 担当 TASK |
 |---|---|---|---|
 | `P1` | 要求 | ✅ 通過済 | - |
-| `P2` | 規範・fixture・実装 | 未通過 | [TASK-063](specs/TASK-063.md) (`open`), [TASK-064](specs/TASK-064.md) (`open`) |
+| `P2` | 規範・fixture・実装 | 未通過 | [TASK-063](archive/TASK-063.md) (`done`), [TASK-064](specs/TASK-064.md) (`open`) |
