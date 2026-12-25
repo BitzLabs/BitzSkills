@@ -1,7 +1,7 @@
 ---
 id: PLAN-020
 title: "bitz-sdd lint に基準版から増えた警告だけを示す --only-new-warnings を加える（提案50 W6）"
-status: draft
+status: active
 relations:
   related:
     - REQ-029
