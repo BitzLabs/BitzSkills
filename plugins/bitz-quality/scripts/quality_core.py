@@ -6,10 +6,11 @@ This module uses only the Python standard library and performs no I/O
 from __future__ import annotations
 
 import copy
+from dataclasses import dataclass
 import hashlib
 import json
 import re
-from typing import Any
+from typing import Any, Sequence
 
 
 SCHEMA_VERSION = "1.0"
@@ -374,190 +375,233 @@ def build_review_template(
     }
 
 
-def add_core_observation(
-    document: object,
-    *,
-    raw_bytes: bytes,
-    source: str,
-    operation: str | None = None,
-    exit_code: int | None = None,
-    role: str = "current_gate",
-    role_reason: str | None = None,
-    argv: list[str] | None = None,
-    cwd: str = ".",
-    subject_commit: str | None = None,
-    stderr: str = "",
-    replace: bool = False,
-) -> tuple[dict[str, Any], str]:
-    """Validate and append/replace a Core observation entry on a plan or review document."""
+@dataclass(frozen=True)
+class CoreObservationInput:
+    """Validated-on-use input parameters for adding a Core observation."""
+
+    raw_bytes: bytes
+    source: str
+    operation: str | None = None
+    exit_code: int | None = None
+    role: str = "current_gate"
+    role_reason: str | None = None
+    argv: Sequence[str] | None = None
+    cwd: str = "."
+    subject_commit: str | None = None
+    stderr: str = ""
+
+
+def _validate_observation_target(document: object) -> dict[str, Any]:
     if (
         not isinstance(document, dict)
         or document.get("kind") not in ("quality-plan", "quality-review")
         or not isinstance(document.get("coreResults"), list)
     ):
         raise QualityCoreError("target document must be a quality-plan or quality-review JSON object")
+    return document
 
-    if not isinstance(source, str) or not source:
+
+def _validate_observation_inputs(obs: CoreObservationInput) -> tuple[str, str | None]:
+    if not isinstance(obs.source, str) or not obs.source:
         raise QualityCoreError("source must be a non-empty string")
-    if role not in VALID_ROLES:
-        raise QualityCoreError(f"invalid role: {role!r}")
-    if not isinstance(cwd, str) or not cwd:
+    if obs.role not in VALID_ROLES:
+        raise QualityCoreError(f"invalid role: {obs.role!r}")
+    if not isinstance(obs.cwd, str) or not obs.cwd:
         raise QualityCoreError("cwd must be a non-empty string")
-    if role_reason is None:
-        resolved_role_reason = f"Core {role} observation"
-    elif isinstance(role_reason, str) and role_reason.strip():
-        resolved_role_reason = role_reason
-    else:
-        raise QualityCoreError("role_reason must be a non-empty string")
-    if not isinstance(stderr, str):
+    if not isinstance(obs.stderr, str):
         raise QualityCoreError("stderr must be a string")
 
-    resolved_cli_commit = _validate_optional_commit(subject_commit)
+    if obs.role_reason is None:
+        resolved_role_reason = f"Core {obs.role} observation"
+    elif isinstance(obs.role_reason, str) and obs.role_reason.strip():
+        resolved_role_reason = obs.role_reason
+    else:
+        raise QualityCoreError("role_reason must be a non-empty string")
 
-    if exit_code is not None:
-        if isinstance(exit_code, bool) or not isinstance(exit_code, int) or not (0 <= exit_code <= 5):
-            raise QualityCoreError(f"invalid exit code (expected integer 0..5): {exit_code!r}")
+    resolved_cli_commit = _validate_optional_commit(obs.subject_commit)
+    _validate_optional_exit_and_operation(obs.exit_code, obs.operation)
+    return resolved_role_reason, resolved_cli_commit
+
+
+def _validate_optional_exit_and_operation(exit_code: int | None, operation: str | None) -> None:
+    if exit_code is not None and (
+        isinstance(exit_code, bool) or not isinstance(exit_code, int) or not (0 <= exit_code <= 5)
+    ):
+        raise QualityCoreError(f"invalid exit code (expected integer 0..5): {exit_code!r}")
     if operation is not None and operation not in VALID_OPERATIONS:
         raise QualityCoreError(f"invalid operation: {operation!r}")
 
-    digest = sha256_bytes(raw_bytes)
-    doc_commit = document.get("subjectCommit")
 
-    if exit_code == 4:
-        if operation is None:
-            raise QualityCoreError("--operation is required when --exit-code is 4")
-        if not stderr:
-            raise QualityCoreError("--stderr must be non-empty when --exit-code is 4")
-        if role == "supplemental":
-            raise QualityCoreError("supplemental role is reserved for exit code 5 auxiliary verify results")
-        resolved_op = operation
-        resolved_status: str | None = None
-        resolved_exit = 4
-        raw_result: dict[str, Any] | None = None
-        resolved_commit = resolved_cli_commit if resolved_cli_commit is not None else doc_commit
+def _resolve_exit4_observation(
+    obs: CoreObservationInput,
+    cli_commit: str | None,
+    doc_commit: object,
+) -> tuple[str, None, int, None, object]:
+    if obs.operation is None:
+        raise QualityCoreError("--operation is required when --exit-code is 4")
+    if not obs.stderr:
+        raise QualityCoreError("--stderr must be non-empty when --exit-code is 4")
+    if obs.role == "supplemental":
+        raise QualityCoreError("supplemental role is reserved for exit code 5 auxiliary verify results")
+    resolved_commit = cli_commit if cli_commit is not None else doc_commit
+    return obs.operation, None, 4, None, resolved_commit
+
+
+def _parse_core_json_bytes(raw_bytes: bytes) -> dict[str, Any]:
+    try:
+        decoded = raw_bytes.decode("utf-8")
+        parsed = json.loads(decoded)
+    except (UnicodeDecodeError, ValueError) as exc:
+        raise QualityCoreError(f"Core output is not valid UTF-8 JSON: {exc}") from exc
+    if not isinstance(parsed, dict):
+        raise QualityCoreError("Core output JSON must be an object")
+    return parsed
+
+
+def _resolve_core_operation(parsed: dict[str, Any], operation: str | None) -> str:
+    raw_op = parsed.get("operation")
+    if operation is not None:
+        if raw_op != operation:
+            raise QualityCoreError(
+                f"--operation ({operation}) contradicts rawResult.operation ({raw_op!r})"
+            )
+        return operation
+    if raw_op not in VALID_OPERATIONS:
+        raise QualityCoreError(f"invalid or missing rawResult.operation: {raw_op!r}")
+    return raw_op
+
+
+def _resolve_core_status_and_exit(
+    parsed: dict[str, Any],
+    resolved_op: str,
+    exit_code: int | None,
+    role: str,
+) -> tuple[str, int]:
+    raw_status = parsed.get("status")
+    if not isinstance(raw_status, str) or raw_status not in EXIT_CODES:
+        raise QualityCoreError(f"invalid or missing rawResult.status: {raw_status!r}")
+
+    expected_exit = EXIT_CODES[raw_status]
+    if exit_code is not None and exit_code != expected_exit:
+        raise QualityCoreError(
+            f"--exit-code ({exit_code}) contradicts rawResult.status ({raw_status}, expected {expected_exit})"
+        )
+    resolved_exit = expected_exit
+
+    if resolved_exit == 5:
+        if resolved_op not in AUXILIARY_SUCCESS or raw_status != AUXILIARY_SUCCESS[resolved_op]:
+            raise QualityCoreError("auxiliary verify status must match the operation for exit code 5")
+    elif resolved_op in AUXILIARY_SUCCESS and resolved_exit == 0:
+        raise QualityCoreError("auxiliary verify cannot report full success (exit code 0)")
+
+    if role == "supplemental" and resolved_exit != 5:
+        raise QualityCoreError("supplemental role is reserved for exit code 5 auxiliary verify results")
+    return raw_status, resolved_exit
+
+
+def _resolve_core_commit(parsed: dict[str, Any], cli_commit: str | None, doc_commit: object) -> object:
+    revision = parsed.get("revision")
+    if revision is not None and not isinstance(revision, dict):
+        raise QualityCoreError("rawResult.revision must be an object or null")
+    rev_commit = revision.get("commit") if isinstance(revision, dict) else None
+    if rev_commit is None:
+        return cli_commit if cli_commit is not None else doc_commit
+    if not is_valid_commit(rev_commit):
+        raise QualityCoreError(f"rawResult.revision.commit is not a valid 40-char commit hash: {rev_commit!r}")
+    if cli_commit is not None and cli_commit != rev_commit:
+        raise QualityCoreError(
+            f"--commit ({cli_commit}) contradicts rawResult.revision.commit ({rev_commit})"
+        )
+    return rev_commit
+
+
+def _resolve_observation_argv(argv: Sequence[str] | None, resolved_op: str) -> list[str]:
+    if argv is None or len(argv) == 0:
+        return ["bitz", resolved_op]
+    if any(not isinstance(arg, str) for arg in argv):
+        raise QualityCoreError("argv entries must be strings")
+    return list(argv)
+
+
+def _apply_core_observation_entry(
+    document: dict[str, Any],
+    entry: dict[str, Any],
+    *,
+    replace: bool,
+) -> tuple[dict[str, Any], str]:
+    updated = copy.deepcopy(document)
+    results = updated["coreResults"]
+    if not replace:
+        results.append(entry)
+        return updated, "appended"
+
+    resolved_op = entry["operation"]
+    role = entry["role"]
+    matches = [
+        idx
+        for idx, item in enumerate(results)
+        if isinstance(item, dict)
+        and item.get("operation") == resolved_op
+        and item.get("role") == role
+    ]
+    if len(matches) > 1:
+        raise QualityCoreError(
+            f"cannot --replace: multiple coreResults match operation={resolved_op!r}, role={role!r}"
+        )
+    if len(matches) == 1:
+        results[matches[0]] = entry
+        return updated, "replaced"
+    results.append(entry)
+    return updated, "appended"
+
+
+def add_core_observation(
+    document: object,
+    observation: CoreObservationInput,
+    *,
+    replace: bool = False,
+) -> tuple[dict[str, Any], str]:
+    """Validate and append/replace a Core observation entry on a plan or review document."""
+    target_doc = _validate_observation_target(document)
+    resolved_role_reason, resolved_cli_commit = _validate_observation_inputs(observation)
+    digest = sha256_bytes(observation.raw_bytes)
+    doc_commit = target_doc.get("subjectCommit")
+
+    if observation.exit_code == 4:
+        resolved_op, resolved_status, resolved_exit, raw_result, resolved_commit = (
+            _resolve_exit4_observation(observation, resolved_cli_commit, doc_commit)
+        )
     else:
-        try:
-            decoded = raw_bytes.decode("utf-8")
-            parsed = json.loads(decoded)
-        except (UnicodeDecodeError, ValueError) as exc:
-            raise QualityCoreError(f"Core output is not valid UTF-8 JSON: {exc}") from exc
-        if not isinstance(parsed, dict):
-            raise QualityCoreError("Core output JSON must be an object")
+        raw_result = _parse_core_json_bytes(observation.raw_bytes)
+        resolved_op = _resolve_core_operation(raw_result, observation.operation)
+        resolved_status, resolved_exit = _resolve_core_status_and_exit(
+            raw_result, resolved_op, observation.exit_code, observation.role
+        )
+        resolved_commit = _resolve_core_commit(raw_result, resolved_cli_commit, doc_commit)
 
-        raw_result = parsed
-        raw_op = parsed.get("operation")
-        raw_status = parsed.get("status")
-
-        if operation is not None:
-            if raw_op != operation:
-                raise QualityCoreError(
-                    f"--operation ({operation}) contradicts rawResult.operation ({raw_op!r})"
-                )
-            resolved_op = operation
-        else:
-            if raw_op not in VALID_OPERATIONS:
-                raise QualityCoreError(f"invalid or missing rawResult.operation: {raw_op!r}")
-            resolved_op = raw_op
-
-        if not isinstance(raw_status, str) or raw_status not in EXIT_CODES:
-            raise QualityCoreError(f"invalid or missing rawResult.status: {raw_status!r}")
-        resolved_status = raw_status
-
-        expected_exit = EXIT_CODES[resolved_status]
-        if exit_code is not None:
-            if exit_code != expected_exit:
-                raise QualityCoreError(
-                    f"--exit-code ({exit_code}) contradicts rawResult.status ({resolved_status}, expected {expected_exit})"
-                )
-            resolved_exit = exit_code
-        else:
-            resolved_exit = expected_exit
-
-        if resolved_exit == 5:
-            if resolved_op not in AUXILIARY_SUCCESS or resolved_status != AUXILIARY_SUCCESS[resolved_op]:
-                raise QualityCoreError("auxiliary verify status must match the operation for exit code 5")
-        elif resolved_op in AUXILIARY_SUCCESS and resolved_exit == 0:
-            raise QualityCoreError("auxiliary verify cannot report full success (exit code 0)")
-
-        if role == "supplemental" and resolved_exit != 5:
-            raise QualityCoreError("supplemental role is reserved for exit code 5 auxiliary verify results")
-
-        revision = parsed.get("revision")
-        if revision is not None and not isinstance(revision, dict):
-            raise QualityCoreError("rawResult.revision must be an object or null")
-        rev_commit = revision.get("commit") if isinstance(revision, dict) else None
-        if rev_commit is not None:
-            if not is_valid_commit(rev_commit):
-                raise QualityCoreError(f"rawResult.revision.commit is not a valid 40-char commit hash: {rev_commit!r}")
-            if resolved_cli_commit is not None and resolved_cli_commit != rev_commit:
-                raise QualityCoreError(
-                    f"--commit ({resolved_cli_commit}) contradicts rawResult.revision.commit ({rev_commit})"
-                )
-            resolved_commit = rev_commit
-        else:
-            resolved_commit = resolved_cli_commit if resolved_cli_commit is not None else doc_commit
-
-    if role == "current_gate" and resolved_commit != doc_commit:
+    if observation.role == "current_gate" and resolved_commit != doc_commit:
         raise QualityCoreError(
             f"current_gate subjectCommit ({resolved_commit!r}) does not match document subjectCommit ({doc_commit!r})"
         )
-
-    if argv is None or len(argv) == 0:
-        resolved_argv = ["bitz", resolved_op]
-    else:
-        if any(not isinstance(arg, str) for arg in argv):
-            raise QualityCoreError("argv entries must be strings")
-        resolved_argv = list(argv)
 
     entry = {
         "operation": resolved_op,
         "status": resolved_status,
         "exitCode": resolved_exit,
-        "source": source,
+        "source": observation.source,
         "sha256": digest,
         "subjectCommit": resolved_commit,
-        "role": role,
+        "role": observation.role,
         "roleReason": resolved_role_reason,
-        "argv": resolved_argv,
-        "cwd": cwd,
+        "argv": _resolve_observation_argv(observation.argv, resolved_op),
+        "cwd": observation.cwd,
         "rawResult": raw_result,
-        "stderr": stderr,
+        "stderr": observation.stderr,
     }
-
-    updated = copy.deepcopy(document)
-    results = updated["coreResults"]
-    if replace:
-        matches = [
-            idx
-            for idx, item in enumerate(results)
-            if isinstance(item, dict)
-            and item.get("operation") == resolved_op
-            and item.get("role") == role
-        ]
-        if len(matches) > 1:
-            raise QualityCoreError(
-                f"cannot --replace: multiple coreResults match operation={resolved_op!r}, role={role!r}"
-            )
-        if len(matches) == 1:
-            results[matches[0]] = entry
-            action = "replaced"
-        else:
-            results.append(entry)
-            action = "appended"
-    else:
-        results.append(entry)
-        action = "appended"
-
-    return updated, action
+    return _apply_core_observation_entry(target_doc, entry, replace=replace)
 
 
-def update_review_evidence(
-    document: object,
-    *,
-    evidence_entries: list[dict[str, str]],
-    subject_commit: str | None = None,
-) -> dict[str, Any]:
-    """Update collectedEvidence and synchronize missingEvidenceIds, qualityPlanPresent, and notRerun."""
+def _validate_review_document(document: object) -> dict[str, Any]:
     if (
         not isinstance(document, dict)
         or document.get("kind") != "quality-review"
@@ -566,22 +610,27 @@ def update_review_evidence(
         or not isinstance(document.get("notRerun"), list)
     ):
         raise QualityCoreError("target document must be a quality-review JSON object")
+    return document
 
-    doc_commit = document.get("subjectCommit")
+
+def _resolve_evidence_commit(doc_commit: object, subject_commit: str | None) -> str:
     cli_commit = _validate_optional_commit(subject_commit)
-
     if cli_commit is not None:
         if doc_commit is not None and cli_commit != doc_commit:
             raise QualityCoreError(
                 f"--commit ({cli_commit}) contradicts document subjectCommit ({doc_commit})"
             )
-        resolved_commit = cli_commit
-    elif is_valid_commit(doc_commit):
-        resolved_commit = doc_commit
-    else:
-        raise QualityCoreError("subjectCommit is unresolved (pass --commit or set subjectCommit on review.json)")
+        return cli_commit
+    if is_valid_commit(doc_commit):
+        return doc_commit
+    raise QualityCoreError("subjectCommit is unresolved (pass --commit or set subjectCommit on review.json)")
 
-    normalized_entries: list[dict[str, str]] = []
+
+def _normalize_evidence_entries(
+    evidence_entries: list[dict[str, str]],
+    resolved_commit: str,
+) -> tuple[list[dict[str, str]], set[str]]:
+    normalized: list[dict[str, str]] = []
     seen_in_call: set[str] = set()
     for entry in evidence_entries:
         if not isinstance(entry, dict):
@@ -597,7 +646,7 @@ def update_review_evidence(
         norm_source, _ = parse_safe_relative_path(raw_source if isinstance(raw_source, str) else "")
         if not is_valid_sha256(digest):
             raise QualityCoreError(f"invalid sha256 for evidenceId {eid!r}: {digest!r}")
-        normalized_entries.append(
+        normalized.append(
             {
                 "evidenceId": eid,
                 "source": norm_source,
@@ -605,12 +654,13 @@ def update_review_evidence(
                 "subjectCommit": resolved_commit,
             }
         )
+    return normalized, seen_in_call
 
-    updated = copy.deepcopy(document)
-    if doc_commit is None:
-        updated["subjectCommit"] = resolved_commit
 
-    collected: list[dict[str, Any]] = updated["collectedEvidence"]
+def _merge_collected_evidence(
+    collected: list[dict[str, Any]],
+    normalized_entries: list[dict[str, str]],
+) -> set[str]:
     index_by_id: dict[str, int] = {}
     for idx, item in enumerate(collected):
         if isinstance(item, dict) and isinstance(item.get("evidenceId"), str):
@@ -624,28 +674,50 @@ def update_review_evidence(
             index_by_id[eid] = len(collected)
             collected.append(entry)
 
-    collected_ids = {
+    return {
         item["evidenceId"]
         for item in collected
         if isinstance(item, dict) and isinstance(item.get("evidenceId"), str)
     }
-    required_ids = updated["requiredEvidenceIds"]
-    updated["missingEvidenceIds"] = [eid for eid in required_ids if eid not in collected_ids]
-    updated["qualityPlanPresent"] = "quality-plan" in collected_ids
 
-    new_not_rerun: list[dict[str, Any]] = []
-    for item in updated["notRerun"]:
+
+def _prune_collected_not_rerun(not_rerun: list[Any], collected_in_call: set[str]) -> list[Any]:
+    pruned: list[Any] = []
+    for item in not_rerun:
         if (
             isinstance(item, dict)
             and item.get("evidenceAvailable") is False
             and isinstance(item.get("evidenceIds"), list)
         ):
-            remaining = [eid for eid in item["evidenceIds"] if eid not in seen_in_call]
+            remaining = [eid for eid in item["evidenceIds"] if eid not in collected_in_call]
             if remaining:
                 item["evidenceIds"] = remaining
-                new_not_rerun.append(item)
+                pruned.append(item)
         else:
-            new_not_rerun.append(item)
-    updated["notRerun"] = new_not_rerun
+            pruned.append(item)
+    return pruned
 
+
+def update_review_evidence(
+    document: object,
+    *,
+    evidence_entries: list[dict[str, str]],
+    subject_commit: str | None = None,
+) -> dict[str, Any]:
+    """Update collectedEvidence and synchronize missingEvidenceIds, qualityPlanPresent, and notRerun."""
+    target_doc = _validate_review_document(document)
+    doc_commit = target_doc.get("subjectCommit")
+    resolved_commit = _resolve_evidence_commit(doc_commit, subject_commit)
+    normalized_entries, seen_in_call = _normalize_evidence_entries(evidence_entries, resolved_commit)
+
+    updated = copy.deepcopy(target_doc)
+    if doc_commit is None:
+        updated["subjectCommit"] = resolved_commit
+
+    collected_ids = _merge_collected_evidence(updated["collectedEvidence"], normalized_entries)
+    updated["missingEvidenceIds"] = [
+        eid for eid in updated["requiredEvidenceIds"] if eid not in collected_ids
+    ]
+    updated["qualityPlanPresent"] = "quality-plan" in collected_ids
+    updated["notRerun"] = _prune_collected_not_rerun(updated["notRerun"], seen_in_call)
     return updated
