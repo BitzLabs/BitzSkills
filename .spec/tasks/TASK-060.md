@@ -13,7 +13,8 @@ relations:
     - REQ-028:AC-07
     - REQ-028:AC-08
 changes:
-  - "plugins/bitz-quality/scripts/"
+  - "plugins/bitz-quality/scripts/quality_core.py"
+  - "plugins/bitz-quality/scripts/quality_doc.py"
   - "plugins/bitz-quality/README.md"
   - "tests/skills/"
   - ".spec/requirements/REQ-028.md"
@@ -39,6 +40,6 @@ x-risk: Q2
 ## Completion Criteria
 
 - `tests/skills/test_quality_doc_core.py`、`tests/skills/test_quality_doc_cli.py`、および既存の `tests/skills/test_*.py` がすべて通過する
-- `UnitRunner` で `tests/skills/test_quality_doc_core.py` が I/O 遮断下で通過する
+- `UnitRunner` で `tests/skills/test_quality_doc_core.py` がプロセス起動・ソケット接続・名前解決の遮断下で通過する（ファイル I/O 非使用は直接読取りと単体試験で確認する）
 - 既存の `TASK-058` の一次資料を使った隔離環境での実地確認（`init-plan`・`init-review`・`add-core`・`update-evidence` → `validate_quality.py` 通過）の結果を記録している
 - `record verify` が通過し、品質計画（`plan.json`）、証拠、独立品質レビュー（`review.json`）が `.spec/extensions/bitz-quality/TASK-060/` に記録されている
