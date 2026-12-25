@@ -13,8 +13,8 @@
 | 種別 | TASK |
 | 状態 | `done` |
 | 元パス | `.spec/tasks/TASK-061.md` |
-| 宣言関係 | addresses: [REQ-029:AC-01](../specs/REQ-029.md), addresses: [REQ-029:AC-02](../specs/REQ-029.md), addresses: [REQ-029:AC-03](../specs/REQ-029.md), addresses: [REQ-029:AC-04](../specs/REQ-029.md), addresses: [REQ-029:AC-05](../specs/REQ-029.md), addresses: [REQ-029:AC-06](../specs/REQ-029.md), x-plan: [PLAN-020](../specs/PLAN-020.md) |
-| 逆引き関係 | requires ← [TASK-062](../specs/TASK-062.md) (`TASK-061`) |
+| 宣言関係 | addresses: [REQ-029:AC-01](../specs/REQ-029.md), addresses: [REQ-029:AC-02](../specs/REQ-029.md), addresses: [REQ-029:AC-03](../specs/REQ-029.md), addresses: [REQ-029:AC-04](../specs/REQ-029.md), addresses: [REQ-029:AC-05](../specs/REQ-029.md), addresses: [REQ-029:AC-06](../specs/REQ-029.md), x-plan: [PLAN-020](PLAN-020.md) |
+| 逆引き関係 | requires ← [TASK-062](TASK-062.md) (`TASK-061`) |
 
 
 # TASK-061 bitz-sdd lint --only-new-warnings の規範と受入れ fixture を作る

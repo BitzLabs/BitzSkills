@@ -417,9 +417,9 @@ graph LR
 | `P1` | 要求 | ✅ 通過済 | - |
 | `P2` | 実装と検証 | ✅ 通過済 | [TASK-060](archive/TASK-060.md) (`done`) |
 
-### [PLAN-020](specs/PLAN-020.md): bitz-sdd lint に基準版から増えた警告だけを示す --only-new-warnings を加える（提案50 W6） (`active`)
+### [PLAN-020](archive/PLAN-020.md): bitz-sdd lint に基準版から増えた警告だけを示す --only-new-warnings を加える（提案50 W6） (`done`)
 
 | 段階 | タイトル | 通過 | 担当 TASK |
 |---|---|---|---|
 | `P1` | 要求 | ✅ 通過済 | - |
-| `P2` | 規範・fixture・実装 | 未通過 | [TASK-061](archive/TASK-061.md) (`done`), [TASK-062](specs/TASK-062.md) (`open`) |
+| `P2` | 規範・fixture・実装 | ✅ 通過済 | [TASK-061](archive/TASK-061.md) (`done`), [TASK-062](archive/TASK-062.md) (`done`) |
