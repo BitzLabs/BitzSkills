@@ -3,7 +3,7 @@
 # Gate Aと、独立した2組の分割結果によるGate B認定も実行する（ADR-056）。
 # ただし、`.spec/bitz.yaml` を除く `.spec/` 配下および `doc build` 管理対象パス 9 種のみを変更する PR では、
 # 重い試験・監査を省略し、リポジトリ自身に対する自己適用 3 検査（`bitz check --full`・`bitz-sdd lint`・
-# `bitz-sdd doc build --check`）の軽量整合検査を実行する（ADR-107 / ADR-109）。
+# `bitz-sdd doc build --check`）と自己適用の試験（`tests/tools/test_self_*_spec.py`）の軽量整合検査を実行する（ADR-107 / ADR-109 / ADR-112）。
 # 通常経路（`core-unit`）でも、`ArchCheck と BranchCoverageCheck` より前に同じ自己適用 3 検査を実行する（ADR-109）。
 # PR では、どちらの経路でも、変えたファイルを TASK の変更範囲と比べて要約に示す（`task-scope`。REQ-027）。必須のチェックには影響しない。
 name: CI
