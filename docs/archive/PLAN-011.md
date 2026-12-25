@@ -13,7 +13,7 @@
 | 種別 | PLAN |
 | 状態 | `done` |
 | 元パス | `.spec/plans/PLAN-011.md` |
-| 宣言関係 | exit: [REQ-015](../specs/REQ-015.md), related: [REQ-009](../specs/REQ-009.md), related: [REQ-010](../specs/REQ-010.md), related: [REQ-013](../specs/REQ-013.md), related: [REQ-015](../specs/REQ-015.md), serves: [MS-001](../specs/MS-001.md) |
+| 宣言関係 | exit: [REQ-015](../specs/REQ-015.md), related: [REQ-009](../specs/REQ-009.md), related: [REQ-010](../specs/REQ-010.md), related: [REQ-013](../specs/REQ-013.md), related: [REQ-015](../specs/REQ-015.md), serves: [MS-001](MS-001.md) |
 | 逆引き関係 | x-plan ← [TASK-045](TASK-045.md) (`PLAN-011`) |
 
 
