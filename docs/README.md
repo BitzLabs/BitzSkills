@@ -8,9 +8,11 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 
 | 種別 | 状態 | 件数 |
 |---|---|---|
-| REQ | `approved` | 27 |
+| REQ | `approved` | 26 |
+| REQ | `draft` | 1 |
 | TECH | `approved` | 28 |
 | ADR | `accepted` | 101 |
+| ADR | `proposed` | 1 |
 | ADR | `superseded` | 11 |
 | TASK | `done` | 59 |
 | MS | `done` | 1 |
@@ -20,7 +22,7 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 ## 章立て目次
 
 - [Bitz Core 基盤](book/core.md)（3 件）
-- [SDD 拡張とドキュメント生成](book/sdd-extension.md)（10 件）
+- [SDD 拡張とドキュメント生成](book/sdd-extension.md)（9 件）
 - [スキル統合と運用](book/skills.md)（3 件）
 - [テスト隔離と品質検査 CI](book/quality-ci.md)（3 件）
 - [Git と GitHub の支援](book/github.md)（8 件）
@@ -160,6 +162,7 @@ graph LR
   ADR_109["ADR-109#58; 軽量整合検査の対象にdoc-build生成物を含め鮮度検査を追加する"]
   ADR_110["ADR-110#58; GitとGitHubの支援をbitz-githubで始め方針ファイルと設定のチェックを先に作る"]
   ADR_111["ADR-111#58; github-prの確認を読み取りだけの道具にし書き込みはエージェントが承認の範囲で行う"]
+  ADR_112["ADR-112#58; 仕様だけを変えるPRでも自己適用の試験を実行する"]
   ADR_113["ADR-113#58; Core の契約 JSON Schema の正本を schemas/core/ へ移設する"]
   MS_001["MS-001#58; 提案43 第4段（前半）#58; .spec/ 正本化と CI 鮮度検査の確立"]
   MS_002["MS-002#58; 提案43 第4段（後半）#58; ドメイン別厳密 Spec 化と実装・テストのリファイン"]
@@ -618,6 +621,9 @@ graph LR
   ADR_110 -->|related| ADR_091
   ADR_110 -->|related| ADR_097
   ADR_111 -->|related| ADR_110
+  ADR_112 -->|related| ADR_033
+  ADR_112 -->|related| ADR_107
+  ADR_112 -->|related| ADR_109
   ADR_113 -->|related| ADR_033
   ADR_113 -->|requires| ADR_045
   ADR_113 -->|requires| ADR_049
