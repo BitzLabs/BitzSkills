@@ -2,7 +2,7 @@
 
 # SDD 拡張とドキュメント生成
 
-文書リンク検査、bitz-sdd 改善、用語集 spec、ドキュメント生成と CI 自己適用、変更範囲の比較に関する要件。
+文書リンク検査、bitz-sdd 改善、用語集 spec、ドキュメント生成と CI 自己適用、変更範囲の比較、および lint 差分警告表示に関する要件。
 
 ## 仕様一覧
 
@@ -18,6 +18,7 @@
 | [REQ-019](../specs/REQ-019.md) | REQ | リポジトリ自身の設計書・詳細設計 26 文書を 27 件のベースライン TECH へ正本移管し用語集の definedBy を昇格する | [提案43](../../docs/04.提案資料/43_仕様文書からのドキュメント生成と用語集の設計.md) 第4段の 3 番目の計画（`MS-001` 構成 3 / `PLAN-014`）として、 BitzSkills リポジトリ自身の手書き設計書（`docs/02.設計書/*.md`、`README.md`・`10_決定記録/` 除く 5 件）および詳細設計（`docs/03.詳細設計/**/*.md`、`README.md`・`schemas/` 除く 21 件）の計 26 文書を、 意味不変の規範文なしベースライン `TECH`（`TECH-002`〜`TECH-028` の 27 文書）として `.spec/technical/` 直下へ正本移管する。 あわせて、`.spec/extensions/bitz-doc.yaml` に旧ディレクトリ構成を反映した 5 章を追加し、`.spec/glossary/*.yaml` の全 206 語のうち今回移管する文書を定義元とする 193 語の `definedBy` を昇格する。 |
 | [REQ-024](../specs/REQ-024.md) | REQ | リポジトリ自身の決定記録 ADR 111 件を .spec/decisions/ へ正本移管し用語集 ADR-108 の definedBy を昇格する | [提案43](../../docs/04.提案資料/43_仕様文書からのドキュメント生成と用語集の設計.md) 第4段の 4 番目の計画（`MS-001` 構成 4 / `PLAN-016`）として、 BitzSkills リポジトリ自身の手書き決定記録（`docs/02.設計書/10_決定記録/ADR-001_*.md`〜`ADR-111_*.md`、`README.md` 除く計 111 件：`accepted` 100 件・`superseded` 11 件）を、 ID と決定内容の意味を保ったまま `.spec/decisions/ADR-001.md`〜`ADR-111.md` へ正本移管する。 あわせて、`.spec/extensions/bitz-doc.yaml` に `decisions` 章を追加して `accepted` 100 件を収録し、`.spec/glossary/10-flow.yaml` の 5 語（`TERM-FLOW-005`〜`009`）の `definedBy` へ `ADR-108` を昇格する。 |
 | [REQ-027](../specs/REQ-027.md) | REQ | 変えたファイルを進行中の TASK の変更範囲と比べ、範囲の外のものを示す | 作業中に見つけた別の問題を直すなどして、変更が TASK の範囲の外へ出たことに、PR を作る前と統合する前に気付けるようにする。 Core の `bitz check <TASK-ID> --base` は、1つの TASK だけと比べ、生成した文書もいつも範囲の外とするので、この目的では見られなくなった。 設計の経緯は[提案50](../../docs/04.提案資料/50_GitHub支援の開発の振り返りとスキル・レビューの改善案.md) §3.2 の W1 にある。動作の詳細は `plugins/bitz-sdd/spec/` の規範を正本とする。 |
+| [REQ-029](../specs/REQ-029.md) | REQ | bitz-sdd lint で基準版から増えた警告だけを表示できるオプションを提供する | このリポジトリのように既存の用語警告（`GLOSSARY-FORBID-TERM`）やサイズ警告（`ADR-SIZE`・`TASK-SIZE`）が多数残っているワークスペースでは、`bitz-sdd lint` を実行するたびに既存の警告が大量に出力され、今回の変更で新しく増えた警告が埋もれてしまう。 [提案50](../../docs/04.提案資料/50_GitHub支援の開発の振り返りとスキル・レビューの改善案.md) §3.2 の W6 として、`bitz-sdd lint` に新しいオプション `--only-new-warnings` を追加し、既存の既定出力（全件表示）との後方互換を保ったまま、基準版から増えた `warning` だけを確認できるようにする。動作の詳細は `plugins/bitz-sdd/spec/` の規範を正本とする。 |
 
 ## 章内関係図
 
@@ -33,6 +34,7 @@ graph LR
   REQ_019["REQ-019#58; リポジトリ自身の設計書・詳細設計 26 文書を 27 件のベースライン TECH へ正本移管し用語集の definedBy を昇格する"]
   REQ_024["REQ-024#58; リポジトリ自身の決定記録 ADR 111 件を .spec/decisions/ へ正本移管し用語集 ADR-108 の definedBy を昇格する"]
   REQ_027["REQ-027#58; 変えたファイルを進行中の TASK の変更範囲と比べ、範囲の外のものを示す"]
+  REQ_029["REQ-029#58; bitz-sdd lint で基準版から増えた警告だけを表示できるオプションを提供する"]
   REQ_011 -->|related| REQ_010
   REQ_015 -->|related| REQ_009
   REQ_015 -->|related| REQ_010
@@ -49,4 +51,6 @@ graph LR
   REQ_024 -->|related| REQ_018
   REQ_024 -->|related| REQ_019
   REQ_027 -->|related| REQ_010
+  REQ_029 -->|related| REQ_009
+  REQ_029 -->|related| REQ_027
 ```

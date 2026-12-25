@@ -8,8 +8,7 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 
 | 種別 | 状態 | 件数 |
 |---|---|---|
-| REQ | `approved` | 28 |
-| REQ | `draft` | 1 |
+| REQ | `approved` | 29 |
 | TECH | `approved` | 28 |
 | ADR | `accepted` | 102 |
 | ADR | `superseded` | 11 |
@@ -17,13 +16,13 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 | TASK | `open` | 2 |
 | MS | `done` | 1 |
 | MS | `planned` | 1 |
+| PLAN | `active` | 1 |
 | PLAN | `done` | 19 |
-| PLAN | `draft` | 1 |
 
 ## 章立て目次
 
 - [Bitz Core 基盤](book/core.md)（3 件）
-- [SDD 拡張とドキュメント生成](book/sdd-extension.md)（10 件）
+- [SDD 拡張とドキュメント生成](book/sdd-extension.md)（11 件）
 - [スキル統合と運用](book/skills.md)（4 件）
 - [テスト隔離と品質検査 CI](book/quality-ci.md)（3 件）
 - [Git と GitHub の支援](book/github.md)（8 件）

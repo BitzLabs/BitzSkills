@@ -4,14 +4,18 @@
 
 ## 承認待ち文書
 
-| ID | 種別 | 状態 | タイトル |
-|---|---|---|---|
-| [PLAN-020](specs/PLAN-020.md) | PLAN | `draft` | bitz-sdd lint に基準版から増えた警告だけを示す --only-new-warnings を加える（提案50 W6） |
-| [REQ-029](specs/REQ-029.md) | REQ | `draft` | bitz-sdd lint で基準版から増えた警告だけを表示できるオプションを提供する |
+承認待ちの文書はありません。
 
 ## 未テスト MUST 規範文
 
-未テストの MUST 規範文はありません。
+| 規範文 ID | 文書 | 実行主体 | 振る舞い・制約 |
+|---|---|---|---|
+| `REQ-029:AC-01` | [REQ-029](specs/REQ-029.md) | `LintDiff` | 応答: 既存の bitz-sdd lint と同一の診断・状態・終了コードを返す |
+| `REQ-029:AC-02` | [REQ-029](specs/REQ-029.md) | `LintDiff` | 応答: error および info の診断と常に残す警告はすべて残し、その他の warning 診断については基準版の既存在警告を差し引いた増加分だけを返す |
+| `REQ-029:AC-03` | [REQ-029](specs/REQ-029.md) | `LintDiff` | 応答: message の自然文には依存せず、診断の構造キー key（GLOSSARY-FORBID-TERM は (matchedWord, termId)、その他の警告は空）を用いて、まず (path, line, code, key) の完全一致を 1 対 1 で相殺し、残った診断について (path, code, key) の一致を 1 対 1 で相殺する（同一キー内は現行の行番号が小さい順に相殺する。line が null の診断は (path, code, key) で 1 対 1 相殺する）。これにより、既存文書の行番号ずれや既存のサイズ超過文書の文字数・行数変動、用語の正式名（ja）変更だけでは新規警告とせず、同じファイル内で警告が増えた場合および用語集への禁止語追加で新しく発生した警告は新規警告として返す |
+| `REQ-029:AC-04` | [REQ-029](specs/REQ-029.md) | `LintDiff` | 応答: 結果の status を "passed"、終了コードを 0 とする。error 診断がなく warning 診断が 1 件以上残る場合は status を "passed_with_warnings"、終了コードを 0 とする |
+| `REQ-029:AC-05` | [REQ-029](specs/REQ-029.md) | `LintDiff` | 応答: 安全側として warning の絞り込みを行わず、EXT-BASE-UNAVAILABLE を含む全件の診断を返す |
+| `REQ-029:AC-06` | [REQ-029](specs/REQ-029.md) | `LintDiff` | 制約: --only-new-warnings 指定時の JSON 出力は既存の lint-result.schema.json に適合し、ワークスペースのファイル・Git の参照・インデックスを変更せず、PYTHONHASHSEED の違いによらず同一の出力を返す |
 
 ## 未解決の問い・検討
 
