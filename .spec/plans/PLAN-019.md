@@ -31,6 +31,15 @@ phases:
       - verify: {scope: phase}
       - quality: {scope: phase}
       - manual: "既存の TASK-058 の一次資料を隔離環境へ写し、init-plan・init-review・add-core・update-evidence で生成・更新した文書が validate_quality.py を通過し、SHA-256 と rawResult が一次資料と一致することを確かめた"
+    passed:
+      commit: "bbad52bb88f9122b033f99f0d1b7a25d13c241fc"
+      at: "2026-12-25"
+      by: "Hide"
+      manual:
+        - condition: "既存の TASK-058 の一次資料を隔離環境へ写し、init-plan・init-review・add-core・update-evidence で生成・更新した文書が validate_quality.py を通過し、SHA-256 と rawResult が一次資料と一致することを確かめた"
+          result: "隔離環境で TASK-058 の一次資料に対して init-plan・init-review・add-core・update-evidence を実行し、validate_quality.py valid と SHA-256・rawResult の完全一致を確認済み（live-check.md および独立レビューで再現済み。sdd-converge で下見）"
+      notes:
+        - "検査の変更（.spec/requirements/REQ-028.md、tests/skills/test_quality_doc_cli.py、tests/skills/test_quality_doc_core.py）: REQ-028 の AC-01〜AC-08 に新規試験 test_quality_doc_core.py と test_quality_doc_cli.py を追加・登録しただけで、既存の検査は弱めていない"
 ---
 
 # PLAN-019 plan.json と review.json のひな形生成・Core 結果取込み・証拠ハッシュ記入スクリプトを作る（提案50 W4）
