@@ -4,7 +4,7 @@
   "result": {
     "schemaVersion": "1.0",
     "tool": "bitz-sdd",
-    "toolVersion": "0.16.0",
+    "toolVersion": "0.17.0",
     "operation": "graph",
     "status": "passed",
     "root": "REQ-001",

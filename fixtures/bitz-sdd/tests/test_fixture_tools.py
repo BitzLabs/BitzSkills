@@ -1974,7 +1974,7 @@ class ScopeToolsTest(TemporaryDirectoryCase):
             "分類の違い（ほかのファイルを journal に）": (("result", "excluded", "journal"), [".spec/journal2/a"], ".spec/journal2/a の分類が journal でない"),
             "記録の task": (("result", "excluded", "records", 0), {**records[0], "task": None, "compared": False}, "task か compared が"),
             "記録の compared": (("result", "excluded", "records", 0, "compared"), False, "task か compared が"),
-            "版": (("result", "toolVersion"), "0.15.0", "toolVersion が 0.16.0 でない"),
+            "版": (("result", "toolVersion"), "0.16.0", "toolVersion が 0.17.0 でない"),
         }
         for name, (path, value, wanted) in cases.items():
             with self.subTest(name):
