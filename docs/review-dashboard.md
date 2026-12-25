@@ -4,7 +4,9 @@
 
 ## 承認待ち文書
 
-承認待ちの文書はありません。
+| ID | 種別 | 状態 | タイトル |
+|---|---|---|---|
+| [ADR-113](specs/ADR-113.md) | ADR | `proposed` | Core の契約 JSON Schema の正本を schemas/core/ へ移設する |
 
 ## 未テスト MUST 規範文
 
