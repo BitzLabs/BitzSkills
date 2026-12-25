@@ -51,7 +51,7 @@ bitz status TASK-001 done --dry-run
 
 これらの補助操作は正常に完了しても **終了5** となり、`--report` と併用できない。
 最終判定や検証記録には、同じ対象に対して追加指定を外した `bitz verify` を使う。
-詳細は [補助操作の仕様](../../docs/03.詳細設計/03_操作仕様/06_verifyの補助操作.md) を参照する。
+詳細は [補助操作の仕様](../../docs/specs/TECH-027.md) を参照する。
 
 ## 文書索引を取得する
 
@@ -62,7 +62,7 @@ bitz status TASK-001 done --dry-run
 
 正常な0件は `documents: []`、一覧を確定できないときは `documents: null` になる。
 終了コード・操作名・版・状態と対象範囲を確認する。テストや文書生成は実行しない。
-詳細は [文書索引仕様](../../docs/03.詳細設計/03_操作仕様/07_index.md) を参照する。
+詳細は [文書索引仕様](../../docs/specs/TECH-028.md) を参照する。
 
 `.spec/notes/`・`.spec/extensions/`・`.spec/glossary/` は実ディレクトリの場合のみ予約される。
 Core は内部を仕様文書として探索しない。これらの変更も TASK の `changes` に含める。
@@ -78,7 +78,7 @@ Core は内部を仕様文書として探索しない。これらの変更も TA
    （[提案12 §9.1](../../docs/04.提案資料/12_Core-1.0実装計画.md#91-gate-c-core-10のリリース受入)）。結果は
    [Gate C認定記録](../../tests/bitz-core/Gate-C認定記録.md)に書く。
    Core 1.1.0 では各環境の `cliSuites` の `write`、`verify_aux`、`index` について終了0、全件合格と
-   対象コミットの試験定義との件数の一致を確認する（[ADR-105](../../docs/02.設計書/10_決定記録/ADR-105_Core-1.1の採用範囲と公開前の受入条件を定める.md)）。
+   対象コミットの試験定義との件数の一致を確認する（[ADR-105](../../docs/specs/ADR-105.md)）。
    最終集約前に `uv run fixtures/core/validate_scale.py` と
    `uv run fixtures/core/run_conformance.py --core plugins/bitz-core --step 5 --suite scale` で実寸上限を確認する。
 3. そのコミットに注釈付きのタグ`v<major>.<minor>.<patch>`を付けて、`git push origin v<major>.<minor>.<patch>`で送る。
@@ -89,7 +89,7 @@ Core は内部を仕様文書として探索しない。これらの変更も TA
 6. Releaseのwheelを隔離した環境へ導入し、`bitz --version`を確かめる。最小の設定（`schemaVersion`、`language`、`earsAi`）を置いたGitのリポジトリで、
    `bitz doctor`が`passed`になることを確かめる。
 
-詳細な規範は `docs/03.詳細設計/` を正とする。
+詳細な規範は `.spec/technical/`（閲覧用: `docs/README.md`）を正とする。
 
 ## 日本語Coreスキル
 
