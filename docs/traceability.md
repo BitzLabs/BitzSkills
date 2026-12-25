@@ -229,11 +229,11 @@
 | `REQ-023:AC-12` | [REQ-023](specs/REQ-023.md) | - | [TASK-053](archive/TASK-053.md) | - | ✅ `tests/bitz-github/test_pr_skill.py` |
 | `REQ-023:AC-13` | [REQ-023](specs/REQ-023.md) | - | [TASK-053](archive/TASK-053.md) | - | ✅ `tests/bitz-github/test_pr_skill.py` |
 | `REQ-023:AC-14` | [REQ-023](specs/REQ-023.md) | - | [TASK-053](archive/TASK-053.md) | - | ✅ `tests/bitz-github/test_pr_skill.py` |
-| `REQ-024:AC-01` | [REQ-024](specs/REQ-024.md) | - | [TASK-054](specs/TASK-054.md) | - | ⚠️ 未テスト |
-| `REQ-024:AC-02` | [REQ-024](specs/REQ-024.md) | - | [TASK-054](specs/TASK-054.md) | - | ⚠️ 未テスト |
-| `REQ-024:AC-03` | [REQ-024](specs/REQ-024.md) | - | [TASK-054](specs/TASK-054.md) | - | ⚠️ 未テスト |
-| `REQ-024:AC-04` | [REQ-024](specs/REQ-024.md) | - | [TASK-054](specs/TASK-054.md) | - | ⚠️ 未テスト |
-| `REQ-024:AC-05` | [REQ-024](specs/REQ-024.md) | - | [TASK-054](specs/TASK-054.md) | - | ⚠️ 未テスト |
+| `REQ-024:AC-01` | [REQ-024](specs/REQ-024.md) | - | [TASK-054](archive/TASK-054.md) | - | ✅ `tests/tools/test_self_adr_baseline_spec.py` |
+| `REQ-024:AC-02` | [REQ-024](specs/REQ-024.md) | - | [TASK-054](archive/TASK-054.md) | - | ✅ `tests/tools/test_self_adr_baseline_spec.py` |
+| `REQ-024:AC-03` | [REQ-024](specs/REQ-024.md) | - | [TASK-054](archive/TASK-054.md) | - | ✅ `tests/tools/test_self_adr_baseline_spec.py` |
+| `REQ-024:AC-04` | [REQ-024](specs/REQ-024.md) | - | [TASK-054](archive/TASK-054.md) | - | ✅ `tests/tools/test_self_adr_baseline_spec.py` |
+| `REQ-024:AC-05` | [REQ-024](specs/REQ-024.md) | - | [TASK-054](archive/TASK-054.md) | - | ✅ `tests/tools/test_self_adr_baseline_spec.py` |
 | `REQ-025:AC-01` | [REQ-025](specs/REQ-025.md) | - | [TASK-055](archive/TASK-055.md), [TASK-056](archive/TASK-056.md) | - | ✅ `tests/bitz-github/test_issue_skill.py` |
 | `REQ-025:AC-02` | [REQ-025](specs/REQ-025.md) | - | [TASK-055](archive/TASK-055.md), [TASK-056](archive/TASK-056.md) | - | ✅ `tests/bitz-github/test_issue_skill.py` |
 | `REQ-025:AC-03` | [REQ-025](specs/REQ-025.md) | - | [TASK-055](archive/TASK-055.md), [TASK-056](archive/TASK-056.md) | - | ✅ `tests/bitz-github/test_issue_skill.py` |
