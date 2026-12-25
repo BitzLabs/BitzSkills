@@ -1,7 +1,7 @@
 ---
 id: PLAN-019
 title: "plan.json と review.json のひな形生成・Core 結果取込み・証拠ハッシュ記入スクリプトを作る（提案50 W4）"
-status: active
+status: done
 relations:
   related:
     - REQ-028
