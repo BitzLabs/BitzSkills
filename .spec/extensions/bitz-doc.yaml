@@ -26,11 +26,12 @@ chapters:
       - "REQ-027"
   - id: "skills"
     title: "スキル統合と運用"
-    summary: "リポジトリ内のスキル複製配置、7 スキルの Core 1.1 / bitz-sdd 0.15 対応、および試験の層と構造の基準統合に関する要件。"
+    summary: "リポジトリ内のスキル複製配置、7 スキルの Core 1.1 / bitz-sdd 0.15 対応、試験の層と構造の基準統合、および品質記録の補助スクリプトに関する要件。"
     docs:
       - "REQ-006"
       - "REQ-012"
       - "REQ-014"
+      - "REQ-028"
   - id: "quality-ci"
     title: "テスト隔離と品質検査 CI"
     summary: "UnitRunner による単体試験の隔離、アーキテクチャ・分岐カバレッジ検査、および CI 配線に関する要件。"
