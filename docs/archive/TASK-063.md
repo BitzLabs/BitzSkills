@@ -14,7 +14,7 @@
 | 状態 | `done` |
 | 元パス | `.spec/tasks/TASK-063.md` |
 | 宣言関係 | addresses: [REQ-030:AC-01](../specs/REQ-030.md), addresses: [REQ-030:AC-02](../specs/REQ-030.md), addresses: [REQ-030:AC-03](../specs/REQ-030.md), addresses: [REQ-030:AC-04](../specs/REQ-030.md), addresses: [REQ-030:AC-05](../specs/REQ-030.md), addresses: [REQ-030:AC-06](../specs/REQ-030.md), addresses: [REQ-030:AC-07](../specs/REQ-030.md), x-plan: [PLAN-021](../specs/PLAN-021.md) |
-| 逆引き関係 | requires ← [TASK-064](../specs/TASK-064.md) (`TASK-063`) |
+| 逆引き関係 | requires ← [TASK-064](TASK-064.md) (`TASK-063`) |
 
 
 # TASK-063 bitz-sdd task done の規範・スキーマ・受入れ fixture を作る

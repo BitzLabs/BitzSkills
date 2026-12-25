@@ -1,7 +1,7 @@
 ---
 id: "TASK-064"
 title: "bitz-sdd に task done コマンドを実装する"
-status: "open"
+status: "done"
 relations:
   addresses:
     - REQ-030:AC-01
