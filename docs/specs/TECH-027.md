@@ -19,7 +19,7 @@
 
 # TECH-027 Core 1.1 verify の補助操作
 
-[ADR-101](../../docs/02.設計書/10_決定記録/ADR-101_verifyの事前表示と絞り込み実行を全件検証から区別する.md) に基づく。
+[ADR-101](../../docs/specs/ADR-101.md) に基づく。
 以下の追加指定がない場合は [通常の verify](TECH-024.md) の契約を変更しない。
 
 ## 1. 呼出し
@@ -44,7 +44,7 @@
 
 ## 3. 結果
 
-[専用スキーマ](../../docs/03.詳細設計/schemas/verify-aux.schema.json) を使う。通常の結果形式とは独立させる。
+[専用スキーマ](../../schemas/core/verify-aux.schema.json) を使う。通常の結果形式とは独立させる。
 
 - `scope` は `selected`（対象指定）、`all`（省略）、`all-workspaces`（全体）。
   `requestedCommands` は整列済みの指定名、指定なしは空配列とする。

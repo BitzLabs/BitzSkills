@@ -25,7 +25,7 @@
 Core 1.1 の [文書索引](TECH-028.md) は専用の JSON 形式を使い、状態と終了コードは §3 に従う。
 Core 1.1 の `verify-plan`・`verify-selected` は [専用契約](TECH-027.md) の結果形式と保存規則を使う。
 診断の条件と公開する値は[診断レジストリ](TECH-012.md)、操作固有のフィールドと検出処理は各操作の仕様が定める。
-機械可読な正本は[`schemas/result.schema.json`](../../docs/03.詳細設計/schemas/result.schema.json)とし、
+機械可読な正本は[`schemas/result.schema.json`](../../schemas/core/result.schema.json)とし、
 本文の表・例とスキーマが食い違う場合は不適合とし、同じ変更で修正する。
 
 ## 2. 結果の形
@@ -83,10 +83,10 @@ Core 1.0の生成側は、スキーマにないフィールドを出力しない
 `contextDigest`は、完全解決したコンテキストを構成できない場合だけ`null`とする。`revision`の規則は次のとおりである。
 
 - `context`または`verify`の`null`でないオブジェクトは、コミットIDの`commit`と真偽値の`dirty`だけを持つ。コミットIDは、リポジトリのオブジェクトの形式に応じて
-  40桁（SHA-1）または64桁（SHA-256）の小文字16進数とする（[ADR-084](../../docs/02.設計書/10_決定記録/ADR-084_Gitの読取りの既知の問題を解消し、SHA-256のリポジトリに対応する.md)）。
+  40桁（SHA-1）または64桁（SHA-256）の小文字16進数とする（[ADR-084](../../docs/specs/ADR-084.md)）。
 - `check`の`null`でないオブジェクトは、同じ形式の`base`、`commit`と真偽値の`dirty`を持つ。
 - 単一ワークスペースでGit不在、またはコミットのないリポジトリであれば、`revision: null`とする。`context`と`verify`は、リポジトリのルート、`HEAD`、
-  作業ツリーの状態をGitから読めない場合も、推測せず`revision: null`とし、診断を返さない（[ADR-084](../../docs/02.設計書/10_決定記録/ADR-084_Gitの読取りの既知の問題を解消し、SHA-256のリポジトリに対応する.md)）。解決できない明示の`--base`は
+  作業ツリーの状態をGitから読めない場合も、推測せず`revision: null`とし、診断を返さない（[ADR-084](../../docs/specs/ADR-084.md)）。解決できない明示の`--base`は
   結果を作らない終了コード4であり、`null`へ縮退しない。
 - `check`の`scope: changed`は、解決済みのGitの基準版を必要とするため、`revision`を`null`にしない。Git不在、またはコミットのないリポジトリでの縮退結果は、
   `scope: full`とする。
@@ -370,7 +370,7 @@ error > failed > blocked > passed_with_warnings > passed
 | `code` | 文字列 | ○ | 永続的な機械可読の識別子 |
 | `severity` | 列挙値 | ○ | `info`、`warning`、`error`の表示上の優先度 |
 | `resultStatus` | 列挙値 | ○ | この診断が操作の結果へ与える効果 |
-| `summary` | 文字列 | ○ | 人に向けた短い説明。書き方は[表記規則](../../docs/表記規則.md) §3.5に従う（[ADR-062](../../docs/02.設計書/10_決定記録/ADR-062_Coreの出力文言の規範と適合fixtureの期待値の扱いを確定する.md)） |
+| `summary` | 文字列 | ○ | 人に向けた短い説明。書き方は[表記規則](../../docs/表記規則.md) §3.5に従う（[ADR-062](../../docs/specs/ADR-062.md)） |
 | `source` | オブジェクト | ○ | `file`、`environment`、`invocation`を判別できる発生元 |
 | `specRefs` | 文字列の配列 | — | 関連する仕様文書または規範文のID |
 | `evidence` | 文字列またはオブジェクト | — | 秘密情報を含まない最小限の根拠 |
@@ -402,7 +402,7 @@ error > failed > blocked > passed_with_warnings > passed
 ただし、複合ワークスペースの全体事前検査が返すメンバーの設定の診断は、どのメンバーの設定かが分かるよう、`path`を複合ワークスペースのルートからの相対パス
 （例: `apps/web/.spec/bitz.yaml`）とする（未登録の設定の`SPEC-MULTI-UNREGISTERED-001`と同じ形）。作業ディレクトリがそのメンバーの中にある単独の操作でも同じとする。
 ワークスペースの同一性を構成できずに停止した結果（`workspace.id`または`multiWorkspace.id`が`null`の結果）のレポートの保存の失敗（`SPEC-REPORT-WRITE-001`、§8）も、
-設定以外の`file`の発生元だが、`workspaceId`を`null`とし、`path`は保存先のワークスペースの候補からの相対パス（`.spec/reports`）とする（[ADR-067](../../docs/02.設計書/10_決定記録/ADR-067_同一性を構成できない結果のレポートの保存の失敗の発生元を確定する.md)）。
+設定以外の`file`の発生元だが、`workspaceId`を`null`とし、`path`は保存先のワークスペースの候補からの相対パス（`.spec/reports`）とする（[ADR-067](../../docs/specs/ADR-067.md)）。
 同一性が確定した後の`file`の発生元と、これら以外の設定以外の`file`の発生元には`null`を使わない。
 
 ## 6. 診断コード

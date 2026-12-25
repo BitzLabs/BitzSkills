@@ -19,7 +19,7 @@
 
 # TECH-026 Core 1.1 の書込み操作
 
-[ADR-100](../../docs/02.設計書/10_決定記録/ADR-100_Core-1.1で仕様文書を書く操作の範囲を定める.md) の対象とする単一ワークスペースの契約。
+[ADR-100](../../docs/specs/ADR-100.md) の対象とする単一ワークスペースの契約。
 Core 1.0 系には適用しない。既存4操作の挙動を変更しない。
 
 ## 1. 引数と対象
@@ -134,7 +134,6 @@ REQ を `approved` にする場合、本文を行単位で調べ、前後の空�
 | `TERM-RES-002` | 状態（結果の） | `status` | 操作全体またはワークスペースごとの結果。値は TECH-001 §1.3 の表のとおり |
 | `TERM-RES-006` | 引数不正 | - | CLI引数の構文の誤り、排他の違反、未知のオプション、解決できない明示のGitリビジョン、カタログにない`--workspace`。操作を開始せず、結果もレポートも作らない |
 | `TERM-RES-009` | 診断 | `diagnostics[]` | 結果に含める、1件の問題の記述。`code`、`severity`、`resultStatus`、`summary`、`source`を持つ |
-| `TERM-SPEC-001` | 仕様文書 | - | ワークスペースの`.spec/requirements/`、`technical/`、`decisions/`、`tasks/`の配下にあるMarkdownファイルの総称。種別（REQ、TECH、ADR、TASK）は置いたディレクトリで決まる |
 | `TERM-SPEC-003` | 要求（REQ） | `REQ`, `kind: requirement` | 利用者が期待する振る舞い、または制約を記述する中心的な契約 |
 | `TERM-SPEC-004` | 技術仕様（TECH） | `TECH`, `kind: technical` | 要求だけでは保持できない、外部から観測できる技術契約 |
 | `TERM-SPEC-005` | 決定記録（ADR） | `ADR`, `kind: decision` | 重要な判断と理由の記録。実装パスやテストコマンドを所有しない |

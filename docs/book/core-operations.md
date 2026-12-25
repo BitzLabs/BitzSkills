@@ -12,6 +12,6 @@ bitz context・check・verify・doctor および Core 1.1 の書込み操作・v
 | [TECH-023](../specs/TECH-023.md) | TECH | `bitz check`仕様 1.0 | EARS-AI、仕様文書のスキーマ、ID、関係、状態、パス、トレース、Gitの差分を検査する。`--report`なしではファイルシステム上も 読取り専用とし、明示したときだけ結果のレポートを書き出す。 |
 | [TECH-024](../specs/TECH-024.md) | TECH | `bitz verify`仕様 1.0 | Core 1.1 の追加指定は [verify の補助操作](TECH-027.md) に従う。 |
 | [TECH-025](../specs/TECH-025.md) | TECH | `bitz doctor`仕様 1.0 | Coreと`.spec/`を利用できる前提を読取り専用で診断し、停止した理由と貼付け可能な最小の修復手順を返す。 環境を自動で変更せず、ネットワーク、LLM、テストの実行を行わない。 |
-| [TECH-026](../specs/TECH-026.md) | TECH | Core 1.1 の書込み操作 | [ADR-100](../../docs/02.設計書/10_決定記録/ADR-100_Core-1.1で仕様文書を書く操作の範囲を定める.md) の対象とする単一ワークスペースの契約。 Core 1.0 系には適用しない。既存4操作の挙動を変更しない。 |
-| [TECH-027](../specs/TECH-027.md) | TECH | Core 1.1 verify の補助操作 | [ADR-101](../../docs/02.設計書/10_決定記録/ADR-101_verifyの事前表示と絞り込み実行を全件検証から区別する.md) に基づく。 以下の追加指定がない場合は [通常の verify](TECH-024.md) の契約を変更しない。 |
-| [TECH-028](../specs/TECH-028.md) | TECH | Core 1.1 文書索引 | [ADR-104](../../docs/02.設計書/10_決定記録/ADR-104_Coreの文書索引と拡張による文書生成の範囲を定める.md) に基づき、現在の仕様文書から宣言と解析済みの規範文を返す。承認、変更の許可、テストの合格を表さない。 |
+| [TECH-026](../specs/TECH-026.md) | TECH | Core 1.1 の書込み操作 | [ADR-100](../../docs/specs/ADR-100.md) の対象とする単一ワークスペースの契約。 Core 1.0 系には適用しない。既存4操作の挙動を変更しない。 |
+| [TECH-027](../specs/TECH-027.md) | TECH | Core 1.1 verify の補助操作 | [ADR-101](../../docs/specs/ADR-101.md) に基づく。 以下の追加指定がない場合は [通常の verify](TECH-024.md) の契約を変更しない。 |
+| [TECH-028](../specs/TECH-028.md) | TECH | Core 1.1 文書索引 | [ADR-104](../../docs/specs/ADR-104.md) に基づき、現在の仕様文書から宣言と解析済みの規範文を返す。承認、変更の許可、テストの合格を表さない。 |

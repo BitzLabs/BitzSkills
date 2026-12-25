@@ -520,7 +520,7 @@ NULを含む制御文字（U+0000〜U+001F、U+007F）、globの文字`*?[]`を�
 ### 6.17 字句のパスでの所有と包含（シンボリックリンクを辿らない、上位のディレクトリのシンボリックリンク、テストと実効`cwd`）
 
 パスは、字句のパス（基準のルートから数えたセグメントの列。各セグメントをUnicode NFCへ正規化したもの）だけで扱い、シンボリックリンクを辿らない（[安全な入出力・互換性 §6](TECH-008.md#6-正規パス)、
-[ADR-071](../../docs/02.設計書/10_決定記録/ADR-071_パスと所有の境界をGitに倣い強い関係の閉包を辺の向きごとの到達可能性で定める.md) Decision 1。実装の確認事項C88・C90・C109、N1・N3）。
+[ADR-071](../../docs/specs/ADR-071.md) Decision 1。実装の確認事項C88・C90・C109、N1・N3）。
 2026-11-15にADR-071で書き直す前は、上位のディレクトリのシンボリックリンクを解決した実パス（ADR-042）で判定し、リンク先が所有領域の中なら許していた。次の期待値は、ADR-051の期待値の訂正として、規範の書き直しに合わせて訂正した
 （管理者の承認済み。根拠はADR-071と書き直した規範文）。
 
@@ -630,7 +630,7 @@ NULを含む制御文字（U+0000〜U+001F、U+007F）、globの文字`*?[]`を�
 
 閉包は、下方向の出発点（起点がREQ・TECH・ADRなら起点文書、規範文なら所有文書、TASKならその`addresses`の参照先の所有文書）から`refines`の逆向きに具体化文書を辿り、出発点と具体化文書をSとして、
 Sから`requires`・`refines`・`addresses`の参照先を、辺の種類を区別せず終端まで辿って得る（[関係・トレースモデル §6.1](TECH-020.md#61-interpret)、
-[ADR-071](../../docs/02.設計書/10_決定記録/ADR-071_パスと所有の境界をGitに倣い強い関係の閉包を辺の向きごとの到達可能性で定める.md) Decision 2）。
+[ADR-071](../../docs/specs/ADR-071.md) Decision 2）。
 上方向の辺がSの文書へ戻る場合は、その文書へ着いたとみなさず、役割・`reachedBy`・距離に使わない。状態`draft`のadvisoryは、Sの文書またはその規範文を`refines`する文書だけで、
 上方向でも着く文書はadvisoryにせず、上方向で着いた文書として扱う（強い関係を優先する。関係・トレースモデル §6.1の6.）。
 TASKを起点にすると、目的`interpret`・`implement`・`verify`のすべてで`addresses`の参照先の所有文書を下方向の出発点にし、起点のTASKの`requires`を、`interpret`と`implement`では上方向の辺として
@@ -717,7 +717,7 @@ NFCとNFDの名前、NFCで同じ名前になる2つの兄弟の項目は、`rep
 ### 6.23 上限の設定（`limits`）
 
 上限の境界の判定は、`bitz.yaml`の`limits`で小さい上限を設定したfixtureで固定し（§3.4）、絶対上限の値は`limits`を宣言した設定に対する`doctor`の結果で固定する
-（[安全な入出力・互換性 §4.1](TECH-008.md#41-上限の設定)、[ADR-076](../../docs/02.設計書/10_決定記録/ADR-076_上限の値を設定で小さくできるようにし、実寸の上限の検証を手動にする.md)）。
+（[安全な入出力・互換性 §4.1](TECH-008.md#41-上限の設定)、[ADR-076](../../docs/specs/ADR-076.md)）。
 小さい値を設定したときの`summary`は、§4.1の規則と[Coreの出力文言のレビュー記録](../../fixtures/core/conformance/Coreの出力文言のレビュー記録.md)の2026-11-17の承認済みの対応表による（単位を付けた表記は3桁区切りの整数に`バイト`を付けた表記へ置き換え、値を数として持つ文言は形を変えずに値を入れる）。
 引数列のバイト数は、終端のNULや区切りを含めない各文字列のUTF-8のバイト数とその総和で測る（ワークスペース・設定仕様 §6）ので、ちょうどの境界を固定する。フロントマターの大きさは、改行を正規化した後の本文で、区切りの行の間の各行を改行（1バイト）を含めて数え、区切りの行自身は含めない（[文書・フロントマター・状態仕様 §11](TECH-018.md#11-yaml制約)）ので、LFの文書とCRLFの文書で、ちょうどの境界を固定する。
 `SINGLE-180-11`・`16`・`181`・`182-*`・`183-01`・`02`・`11`は、既存のfixture（`079-01`・`042`・`055`・`SINGLE-001`・`092`）の設定へ`limits`の行を足した入力で、期待結果は基のfixtureから導く。
@@ -764,7 +764,7 @@ NFCとNFDの名前、NFCで同じ名前になる2つの兄弟の項目は、`rep
 
 ### 6.24 入れ子のワークスペースのTASK境界と、予約したディレクトリ
 
-単一ワークスペースのTASK境界は、入れ子のワークスペースのルートとその配下の変更を比較の対象から除く（[`check`仕様 §7](TECH-023.md#7-task境界)、[ADR-074](../../docs/02.設計書/10_決定記録/ADR-074_入れ子のワークスペースをTASK境界から除き、経過の記録と計画の置き場を予約する.md)）。
+単一ワークスペースのTASK境界は、入れ子のワークスペースのルートとその配下の変更を比較の対象から除く（[`check`仕様 §7](TECH-023.md#7-task境界)、[ADR-074](../../docs/specs/ADR-074.md)）。
 入れ子のワークスペースのルートは、作業ワークスペースのルートの下位で、作業ツリーまたは基準版に`.spec/bitz.yaml`を持つディレクトリとし、設定の内容を読まず、シンボリックリンクをたどらない。
 名前が`.spec`のセグメントを含むディレクトリは、入れ子のワークスペースのルートにしない。入れ子のワークスペースとして比較から除いた変更が1件以上あれば、そのルートごとに1件、
 `SPEC-TASK-BOUNDARY-003`（`warning`。summary「入れ子のワークスペース{path}の配下の変更を、TASK TASK-001の境界の比較から除きました」、`source.path`はルートのディレクトリのワークスペース相対のパス）を返し、
@@ -826,14 +826,14 @@ NFCとNFDの名前、NFCで同じ名前になる2つの兄弟の項目は、`rep
 
 承認済みの契約の保護は、基準版の`approved`のREQとTECHを現在版と比べ、`title`、規範文、強い関係を変えながら状態を`draft`または`outdated`へ戻していない文書を、
 途中のコミットにその文書の状態を`draft`または`outdated`へ変えた版がない限り`SPEC-SAFETY-APPROVED-001`（`failed`）とする
-（[文書・フロントマター・状態仕様 §8、§8.1、§8.2](TECH-018.md#8-承認済み要求の保護)、[ADR-072](../../docs/02.設計書/10_決定記録/ADR-072_承認済みの契約の保護をTECHへ広げ、途中のコミットの状態で再承認を判定する.md)、
-[ADR-078](../../docs/02.設計書/10_決定記録/ADR-078_承認済みの契約の保護で認める途中の版を変更したコミットに限り、履歴の読取りに上限を設ける.md)、[ADR-079](../../docs/02.設計書/10_決定記録/ADR-079_承認済みの契約の保護の途中のコミットの読み方と診断の形を定める.md)、
-[ADR-081](../../docs/02.設計書/10_決定記録/ADR-081_承認済みの契約の保護で認める途中の版を状態を戻した版に限る.md)）。状態を変えた版とは、`status`が`draft`または`outdated`で、親の少なくとも1つで同じIDの文書がないか、その`status`が`draft`でも`outdated`でもない版である（§8.1）。
+（[文書・フロントマター・状態仕様 §8、§8.1、§8.2](TECH-018.md#8-承認済み要求の保護)、[ADR-072](../../docs/specs/ADR-072.md)、
+[ADR-078](../../docs/specs/ADR-078.md)、[ADR-079](../../docs/specs/ADR-079.md)、
+[ADR-081](../../docs/specs/ADR-081.md)）。状態を変えた版とは、`status`が`draft`または`outdated`で、親の少なくとも1つで同じIDの文書がないか、その`status`が`draft`でも`outdated`でもない版である（§8.1）。
 診断は意味が変わった1文書に1件で、`source`は現在版のその文書のファイル、`source.key`は変わった項目のうち`title`、`relations.requires`、`relations.refines`、`relations.addresses`、
 `relations.supersedes`、`statements`の順で最初のもの、`evidence`は持たない。`summary`は、通常は「状態approvedのREQの意味変更時に文書の状態が戻されていません」（TECHは「状態approvedのTECHの意味変更時に文書の状態が戻されていません」）、途中のコミットを完全には読めない場合
 （診断レジストリ`CHECK-APPROVED-MEANING-HISTORY`）は「状態approvedのREQの意味変更時に文書の状態が戻されていません（途中のコミットを完全には読めません）」（TECHは「状態approvedのTECHの意味変更時に文書の状態が戻されていません（途中のコミットを完全には読めません）」）とする。
 
-途中のコミットの履歴は、準備の処理`commit`、`branch`、`checkout`、`merge`、`shallow`で作る（§3.2、[ADR-080](../../docs/02.設計書/10_決定記録/ADR-080_適合harnessの準備の処理にコミット、枝、マージ、シャロークローンを加える.md)）。
+途中のコミットの履歴は、準備の処理`commit`、`branch`、`checkout`、`merge`、`shallow`で作る（§3.2、[ADR-080](../../docs/specs/ADR-080.md)）。
 `SINGLE-187-*`と`SINGLE-188-*`の多くは、基準版のコミットの直後に枝`base`を作り（承認の前から始めるものは、承認したコミットに作る）、`--base base`で起動する。
 REQは`SINGLE-031`と同じ`REQ-001`（規範文1件、`title`は「文書の検査」）、TECHは規範文1件（`TECH-001:AC-01`）を節Contractに持つ`TECH-001`（`title`は「出力の制約」）とし、
 `title`の変更はH1も同じく変える。`--full`の結果の`checkedDocumentCount`と`checkedStatementCount`は現在版のすべての仕様文書の数と規範文の数である。
@@ -900,7 +900,7 @@ REQは`SINGLE-031`と同じ`REQ-001`（規範文1件、`title`は「文書の検
 
 変更集合は、Gitの名前の変更とコピーの検出をせずに求め、名前の変更は移動元のパスの削除と移動先のパスの追加として入れる。`selection.changedPathCount`は変更集合のパスの数、
 `selection.excludedCodeTestPathCount`はどの逆索引にも該当しないコードまたはテストのパスの数で、名前の変更は2つのパスとして数える
-（[`check`仕様 §5、§9](TECH-023.md#5-git基準版と変更集合)、[ADR-083](../../docs/02.設計書/10_決定記録/ADR-083_変更集合をGitの名前の変更の検出なしに求め、Gitの読取りの失敗をblockedにする.md)）。
+（[`check`仕様 §5、§9](TECH-023.md#5-git基準版と変更集合)、[ADR-083](../../docs/specs/ADR-083.md)）。
 どれも引数なしの`check --base HEAD`（`scope: changed`）で、`revision.dirty`は`true`である。変更集合または入れ子の判定に使う設定のパスの一覧をGitから求められない場合
 （`SPEC-GIT-CHANGES-001`）は、Gitの読取りの失敗を準備の処理で作れないので、適合fixtureを置かない（Coreの単体試験で確かめる）。
 
@@ -915,8 +915,8 @@ REQは`SINGLE-031`と同じ`REQ-001`（規範文1件、`title`は「文書の検
 ### 6.27 SHA-256のリポジトリ
 
 Core 1.0は、オブジェクトの形式がSHA-1とSHA-256のリポジトリを対象とし、ほかの規則はオブジェクトの形式によらず同じとする
-（[Core実行環境・CLI基盤契約 §4](TECH-013.md#4-git)、[ADR-084](../../docs/02.設計書/10_決定記録/ADR-084_Gitの読取りの既知の問題を解消し、SHA-256のリポジトリに対応する.md)の決定5）。
-リポジトリは`setup.objectFormat: sha256`で作る（§3.1）。`doctor`の結果は`revision`を持たないので、期待結果は基のfixtureと同じである。`revision`を持つ操作の期待結果は、基のfixtureの結果の`revision.base`と`revision.commit`を64桁の`0`にしたものである（§4、[ADR-085](../../docs/02.設計書/10_決定記録/ADR-085_適合harnessでUTF-8でない名前とSHA-256のコミットIDを扱い、壊れたリビジョンの設定の診断の形を定める.md)の決定2）。
+（[Core実行環境・CLI基盤契約 §4](TECH-013.md#4-git)、[ADR-084](../../docs/specs/ADR-084.md)の決定5）。
+リポジトリは`setup.objectFormat: sha256`で作る（§3.1）。`doctor`の結果は`revision`を持たないので、期待結果は基のfixtureと同じである。`revision`を持つ操作の期待結果は、基のfixtureの結果の`revision.base`と`revision.commit`を64桁の`0`にしたものである（§4、[ADR-085](../../docs/specs/ADR-085.md)の決定2）。
 
 | fixture | 主な入力 | 操作 | 状態／終了コード | 必須確認 |
 |---|---|---|---|---|
@@ -931,7 +931,7 @@ Core 1.0は、オブジェクトの形式がSHA-1とSHA-256のリポジトリを
 
 `check`と全体事前検査で読むGitのパスの一覧に、UTF-8として復号できないパスがあれば、パスごとに`SPEC-PATH-INVALID-001`（`error`、`failed`。`CHECK-PATH-NOT-UTF8`）を返し、
 そのパスを除いて続ける。変更集合では、どの逆索引にも該当しないパスとして数える（[安全な入出力・互換性 §6](TECH-008.md#6-正規パス)、
-[`check`仕様 §5、§9](TECH-023.md#5-git基準版と変更集合)、[ADR-084](../../docs/02.設計書/10_決定記録/ADR-084_Gitの読取りの既知の問題を解消し、SHA-256のリポジトリに対応する.md)の決定1）。
+[`check`仕様 §5、§9](TECH-023.md#5-git基準版と変更集合)、[ADR-084](../../docs/specs/ADR-084.md)の決定1）。
 UTF-8でない名前は`setup.materialize`の`toBytes`で作る（§3.1の1.5。Linux専用）。
 
 | fixture | 主な入力 | 操作 | 状態／終了コード | 必須確認 |
@@ -1317,7 +1317,7 @@ UTF-8でない名前は`setup.materialize`の`toBytes`で作る（§3.1の1.5。
 | `MULTI-069-23` | `MULTI-069-22`の入力で`limits.documentStatementCount: 1` | check all | failed／1 | `m001`の`diagnostics`に`SPEC-INPUT-LIMIT-001`の1件（summary「1文書の規範文数が1上限を超過しました」、`source`は`{file, m001, .spec/technical/TECH-000002.md}`）。`m001`は`failed`で検査0／0、ほかのワークスペースは`passed` |
 | `MULTI-069-24` | `MULTI-069-22`の形で、`m001`の2件のテスト対応が同じコマンド`c00001`を使う（展開した後の引数列は3要素、ほかは2要素）。ルートの設定に`limits.expandedArgvCount: 2` | verify all | blocked／2 | 展開した後の引数列の上限もルートの設定の値をメンバーのテスト割当てへ適用する（§4.1）。`m001`の`diagnostics`に`SPEC-VERIFY-BLOCKED-001`の1件（summary「{tests}展開後のargvの要素数が上限2を超えます」、`source.key`は`verify.commands.c00001.argv`）、`m001`の検証対象は`blocked`で`bindingRefs: []`、`commands`は空。ルートと`m002`は実行して`passed`（`MULTI-051-03`と同じ形） |
 | `MULTI-069-25` | `MULTI-069-20`と同じ基準版と変更で、変更した2つのファイルをインデックスへステージする（インデックスと作業ツリーは規範文5件、基準版のコミットは6件） | check --all-workspaces --base HEAD | blocked／2 | 基準版のスナップショットの上限は、作業ツリーとインデックスではなく基準版のコミットの内容で数える（安全な入出力・互換性 §4.1）。結果は`MULTI-069-20`と同じ（`statementCount`、`limit=5`、`observedAtLeast=6`、`revision.dirty`は`true`） |
-| `MULTI-070-01` | `MULTI-053-04`の入力から、メンバー`web`の設定のBOMと`profiles`、未知のファイル`.spec/aaa.txt`と`.spec/notes.txt`を除き、`web`に`SINGLE-185-01`と同じ形の`.spec/journal/`と`.spec/plans/`を置く | check --all-workspaces --base HEAD | passed／0 | メンバーの予約したディレクトリも`SPEC-WORKSPACE-UNKNOWN-001`にせず、読まない（[ADR-074](../../docs/02.設計書/10_決定記録/ADR-074_入れ子のワークスペースをTASK境界から除き、経過の記録と計画の置き場を予約する.md)）。`platform`と`web`の`diagnostics`は空で、どちらも`passed`。件数は`MULTI-053-04`と同じ |
+| `MULTI-070-01` | `MULTI-053-04`の入力から、メンバー`web`の設定のBOMと`profiles`、未知のファイル`.spec/aaa.txt`と`.spec/notes.txt`を除き、`web`に`SINGLE-185-01`と同じ形の`.spec/journal/`と`.spec/plans/`を置く | check --all-workspaces --base HEAD | passed／0 | メンバーの予約したディレクトリも`SPEC-WORKSPACE-UNKNOWN-001`にせず、読まない（[ADR-074](../../docs/specs/ADR-074.md)）。`platform`と`web`の`diagnostics`は空で、どちらも`passed`。件数は`MULTI-053-04`と同じ |
 | `MULTI-071-01` | ルート`platform`（仕様文書なし）、メンバー`web`（`approved`のREQ-010）と`api`（`approved`のTECH-020）。基準版の後に、REQ-010の`title`を変えて`draft`にしたコミット、`approved`に戻したコミットを作る（`apps/web`で実行） | check --full --base base | passed／0 | 作業ワークスペース`web`の文書でも途中の状態を認める。`workspace`は`web`（`apps/web`）、検査文書1、規範文1、`dirty: false` |
 | `MULTI-071-02` | `MULTI-071-01`の履歴に、TECH-020の`title`を変えたコミット（`approved`のまま）を足す（ルートで実行） | check --all-workspaces --base base | failed／1 | `api`の`diagnostics`に`SPEC-SAFETY-APPROVED-001`の1件（summary「状態approvedのTECHの意味変更時に文書の状態が戻されていません」、`source`は`{file, api, .spec/technical/TECH-020.md, title}`）。`platform`と`web`は`passed`、最上位の`diagnostics`は空 |
 | `MULTI-071-03` | `MULTI-071-01`の入力。基準版の後に、REQ-010を`draft`にしたコミットを作り、次のコミットでメンバー`web`のディレクトリを`apps/site`へ移してルートのカタログを改め、同時に`title`を変えて`approved`にする（ルートで実行） | check --all-workspaces --base base | failed／1 | 途中のコミットは現在版のカタログのルート（`apps/site`）の配下だけを読むので、移す前のコミットの`draft`の版を対応付けない（§8.1、ADR-078の決定4）。`web`（`apps/site`）の`diagnostics`に1件（summary「状態approvedのREQの意味変更時に文書の状態が戻されていません」、`source`は`{file, web, .spec/requirements/REQ-010.md, title}`）。`platform`と`api`は`passed` |

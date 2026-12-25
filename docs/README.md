@@ -42,10 +42,10 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 ## 付録
 
 - [表記規則](表記規則.md)
-- [フロントマター JSON Schema](03.詳細設計/schemas/frontmatter.schema.json)
-- [文書索引 JSON Schema](03.詳細設計/schemas/index.schema.json)
-- [操作結果 JSON Schema](03.詳細設計/schemas/result.schema.json)
-- [verify 補助出力 JSON Schema](03.詳細設計/schemas/verify-aux.schema.json)
+- [フロントマター JSON Schema](../schemas/core/frontmatter.schema.json)
+- [文書索引 JSON Schema](../schemas/core/index.schema.json)
+- [操作結果 JSON Schema](../schemas/core/result.schema.json)
+- [verify 補助出力 JSON Schema](../schemas/core/verify-aux.schema.json)
 
 ## 全体関係図
 
