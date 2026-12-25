@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -178,6 +179,25 @@ def _load_note(schemas: Schemas, file: Path, size: int, note: NoteFile, scan: No
     violations = schema_violations(schemas, document.frontmatter)
     note.schema_codes = sorted(violations)
     note.schema_messages = violations
+
+
+def scan_notes_from_bytes(contents: Mapping[str, bytes], schemas: Schemas) -> NotesScan:
+    """ファイル名 → バイト列の写像から note を読む（基準版スナップショット用）。"""
+    scan = NotesScan(notes=[], attachments=[], unknown=[], diagnostics=[])
+    for name, data in sorted(contents.items()):
+        path = f"{NOTES_RELATIVE}/{name}"
+        note = NoteFile(name=name, path=path, id=note_id_of(schemas, name))
+        scan.notes.append(note)
+        try:
+            document = read_note_bytes(schemas, data)
+        except NoteReadError as error:
+            scan.diagnostics.append(Diagnostic(error.code, note.path, None, error.message))
+            continue
+        note.document = document
+        violations = schema_violations(schemas, document.frontmatter)
+        note.schema_codes = sorted(violations)
+        note.schema_messages = violations
+    return scan
 
 
 def usable_status(schemas: Schemas, document: Document) -> str | None:

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -178,6 +178,20 @@ def scan_journals(root: Path, schemas: Schemas) -> JournalScan:
             journal.content = read_journal_bytes(schemas, data)
         except OSError as error:
             scan.diagnostics.append(Diagnostic("EXT-YAML-INVALID", path, None, f"JOURNAL を読めない: {error}"))
+        except JournalReadError as error:
+            scan.diagnostics.append(Diagnostic(error.code, path, None, error.message))
+    return scan
+
+
+def scan_journals_from_bytes(contents: Mapping[str, bytes], schemas: Schemas) -> JournalScan:
+    """ファイル名 → バイト列の写像から JOURNAL を読む（基準版スナップショット用）。"""
+    scan = JournalScan()
+    for name, data in sorted(contents.items()):
+        path = f"{schemas.journal_dir}/{name}"
+        journal = JournalFile(name=name, path=path, task_id=task_id_of(name))
+        scan.journals.append(journal)
+        try:
+            journal.content = read_journal_bytes(schemas, data)
         except JournalReadError as error:
             scan.diagnostics.append(Diagnostic(error.code, path, None, error.message))
     return scan

@@ -3,19 +3,27 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 from typing import Any, Callable
 
 from bitz_sdd import __version__, core, coreindex, links
 from bitz_sdd.basever import BaseSnapshot, BaseUnavailable, load_base
-from bitz_sdd.config import ExtensionConfig, load_config
-from bitz_sdd.coredocs import DECISIONS, TASKS, CoreDocument, read_core_text, scan_core_documents
-from bitz_sdd.diagnostics import STATUS_EXIT, Collector, lint_status
+from bitz_sdd.config import ExtensionConfig, default_config, load_config, parse_config
+from bitz_sdd.coredocs import (
+    DECISIONS,
+    TASKS,
+    CoreDocument,
+    read_core_text,
+    scan_core_documents,
+    scan_core_documents_from_mapping,
+)
+from bitz_sdd.diagnostics import STATUS_EXIT, Collector, Diagnostic, lint_status
 from bitz_sdd.doc_config import DocConfigRules
-from bitz_sdd.glossary_rules import GlossaryRules
+from bitz_sdd.glossary_rules import GlossaryRules, scan_glossary_from_bytes
 from bitz_sdd.graph import cyclic_nodes
-from bitz_sdd.journal import scan_journals
+from bitz_sdd.journal import scan_journals, scan_journals_from_bytes
+from bitz_sdd.lint_diff import DiffItem, StructKey, filter_new_warning_indices
 from bitz_sdd.notes import (
     NoteFile,
     NoteReadError,
@@ -24,6 +32,7 @@ from bitz_sdd.notes import (
     note_id_of,
     read_note_bytes,
     scan_notes,
+    scan_notes_from_bytes,
     usable_status,
 )
 from bitz_sdd.schemas import Schemas
@@ -32,7 +41,7 @@ from bitz_sdd.listing import list_directory
 from bitz_sdd.msplan_rules import MsPlanRules
 from bitz_sdd.plan_eval import EvaluationContext, Evaluator
 from bitz_sdd.plan_status_rules import PlanStatusRules
-from bitz_sdd.plans import PlansScan, scan_plans
+from bitz_sdd.plans import MS, PLAN, PlansScan, scan_plans, scan_plans_from_bytes
 from bitz_sdd.spike_rules import SpikeRules
 from bitz_sdd.suggestions import Suggester, add_broken_links, lint_suggester
 from bitz_sdd.task_rules import TaskRules
@@ -76,11 +85,22 @@ class LintSession:
 
     collector: Collector
     evaluator: Evaluator | None
+    forbid_keys: dict[tuple[str, int], tuple[str, str]] = field(default_factory=dict)
 
 
-def run_lint(start: Path, base: str | None, schemas: Schemas, environment: Mapping[str, str]) -> LintResult:
+def run_lint(
+    start: Path,
+    base: str | None,
+    schemas: Schemas,
+    environment: Mapping[str, str],
+    *,
+    only_new_warnings: bool = False,
+) -> LintResult:
     session = run_lint_session(start, base, schemas, environment)
-    return _result(session.collector, "error" if session.evaluator is None else lint_status(session.collector))
+    if session.evaluator is None:
+        return _result(session.collector, "error")
+    collector = _filter_new_warnings(session) if only_new_warnings else session.collector
+    return _result(collector, lint_status(collector))
 
 
 def run_lint_session(start: Path, base: str | None, schemas: Schemas, environment: Mapping[str, str]) -> LintSession:
@@ -92,11 +112,24 @@ def run_lint_session(start: Path, base: str | None, schemas: Schemas, environmen
     argv = core.compatible_core(environment, workspace.root, collector)
     if argv is None:
         return LintSession(collector, None)
-    return LintSession(collector, lint_workspace(workspace, argv, base, schemas, collector))
+    evaluator, forbid_keys = _run_lint_rules(workspace, argv, base, schemas, collector)
+    return LintSession(collector, evaluator, forbid_keys)
 
 
 def lint_workspace(workspace: Workspace, argv: list[str], base: str | None, schemas: Schemas, collector: Collector) -> Evaluator:
     """Core の check と lint の規則を行い、診断を加えて、評価器を返す。argv は、互換を確かめた Core の実行体である。"""
+    evaluator, _ = _run_lint_rules(workspace, argv, base, schemas, collector)
+    return evaluator
+
+
+def _run_lint_rules(
+    workspace: Workspace,
+    argv: list[str],
+    base: str | None,
+    schemas: Schemas,
+    collector: Collector,
+) -> tuple[Evaluator, dict[tuple[str, int], tuple[str, str]]]:
+    """Core の check と lint の規則を行い、評価器と GLOSSARY-FORBID-TERM の構造キー対応を返す。"""
     check = core.check_result(argv, workspace.root, base)
     if not check:
         collector.add("EXT-CORE-CHECK-FAILED", None, "Core の check --full が通過状態でないので、Core の文書を読む規則を行わない")
@@ -125,7 +158,8 @@ def lint_workspace(workspace: Workspace, argv: list[str], base: str | None, sche
             cached_index.append(coreindex.read_index(schemas, argv, workspace.root))
         return cached_index[0]
 
-    GlossaryRules(schemas, workspace.root, argv, collector, scan, plans, core_documents, get_index).run()
+    glossary_rules = GlossaryRules(schemas, workspace.root, argv, collector, scan, plans, core_documents, get_index)
+    glossary_rules.run()
     DocConfigRules(schemas, workspace.root, collector, core_documents is not None, get_index).run()
     valid_tasks: set[str] = set()
     if core_documents is not None:
@@ -146,7 +180,98 @@ def lint_workspace(workspace: Workspace, argv: list[str], base: str | None, sche
         )
     )
     PlanStatusRules(evaluator, collector).run()
-    return evaluator
+    return evaluator, glossary_rules.forbid_keys
+
+
+def _to_diff_items(
+    diagnostics: list[Diagnostic],
+    schemas: Schemas,
+    forbid_keys: Mapping[tuple[str, int], tuple[str, str]],
+) -> list[DiffItem]:
+    items: list[DiffItem] = []
+    for item in diagnostics:
+        key: StructKey = ()
+        if item.code == "GLOSSARY-FORBID-TERM" and item.path is not None and item.line is not None:
+            key = forbid_keys.get((item.path, item.line), ())
+        items.append(
+            DiffItem(
+                code=item.code,
+                severity=schemas.severity(item.code),
+                path=item.path,
+                line=item.line,
+                key=key,
+            )
+        )
+    return items
+
+
+def _baseline_diff_items(snapshot: BaseSnapshot, root: Path, schemas: Schemas, check: bool) -> list[DiffItem]:
+    """基準版スナップショットに対する文書内容系 11 種の既存在警告を算出する（15_lint_diff.md §4）。"""
+    if snapshot.commit is None:
+        return []
+    base_config = parse_config(snapshot.config, schemas)[0] if snapshot.config is not None else default_config(schemas)
+    base_notes = scan_notes_from_bytes(snapshot.notes, schemas)
+    base_plans = scan_plans_from_bytes(snapshot.plans, schemas)
+    base_journals = scan_journals_from_bytes(snapshot.journals, schemas)
+    base_core = (
+        scan_core_documents_from_mapping(
+            {
+                "requirements": snapshot.requirements,
+                "technical": snapshot.technical,
+                "decisions": snapshot.decisions,
+                "tasks": snapshot.tasks,
+            }
+        )
+        if check
+        else None
+    )
+    base_collector = Collector(schemas)
+
+    base_rules = Rules(schemas, root, base_collector, base_config, base_notes, base_core, None, base_plans)
+    for note in base_rules.readable:
+        base_rules.fact_evidence(note)
+        base_rules.note_size(note)
+    for note in base_rules.usable:
+        base_rules.references(note)
+    if base_core is not None:
+        base_rules.core_sizes()
+
+    base_journal_rules = JournalRules(schemas, root, base_collector, base_config, base_journals, base_core, None)
+    for journal in base_journals.journals:
+        if journal.content is not None:
+            base_journal_rules.order(journal)
+            base_journal_rules.size(journal)
+
+    base_msplan_rules = MsPlanRules(schemas, root, base_collector, base_plans, base_notes, base_core, None)
+    for ms in base_plans.usable(MS):
+        base_msplan_rules.ms_order_target(ms)
+        base_msplan_rules.related(ms)
+    for plan in base_plans.usable(PLAN):
+        base_msplan_rules.related(plan)
+
+    base_glossary = scan_glossary_from_bytes(snapshot.glossary, schemas)
+    base_forbid_keys: dict[tuple[str, int], tuple[str, str]] = {}
+    if base_glossary.files:
+        base_glossary_rules = GlossaryRules(schemas, root, [], base_collector, base_notes, base_plans, base_core)
+        base_glossary_rules.run_content_warnings(base_glossary.files)
+        base_forbid_keys = base_glossary_rules.forbid_keys
+
+    return _to_diff_items(base_collector.sorted(), schemas, base_forbid_keys)
+
+
+def _filter_new_warnings(session: LintSession) -> Collector:
+    """基準版の既存在警告を差し引いた診断コレクションを返す（15_lint_diff.md §2・§5）。"""
+    assert session.evaluator is not None
+    context = session.evaluator.context
+    if context.snapshot is None:
+        return session.collector
+    baseline_items = _baseline_diff_items(context.snapshot, context.root, context.schemas, context.check)
+    current_diagnostics = session.collector.sorted()
+    current_items = _to_diff_items(current_diagnostics, context.schemas, session.forbid_keys)
+    kept_indices = filter_new_warning_indices(current_items, baseline_items)
+    filtered = Collector(context.schemas)
+    filtered.extend([current_diagnostics[index] for index in kept_indices])
+    return filtered
 
 
 class Rules:

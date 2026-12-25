@@ -29,6 +29,7 @@ class BaseSnapshot:
     tasks: dict[str, bytes] = field(default_factory=dict)
     journals: dict[str, bytes] = field(default_factory=dict)  # `.spec/journal/` の直下の JOURNAL のファイル名 → 内容
     plans: dict[str, bytes] = field(default_factory=dict)  # `.spec/plans/` の直下の MS と PLAN のファイル名 → 内容
+    glossary: dict[str, bytes] = field(default_factory=dict)  # `.spec/glossary/` の直下の用語集ファイル名 → 内容
     config: bytes | None = None  # 拡張の設定の内容。ファイルがなければ None
     commit: str | None = None  # 基準版のコミット。空として扱う場合は None
 
@@ -89,9 +90,16 @@ def load_base(root: Path, revision: str | None, schemas: Schemas) -> BaseSnapsho
     snapshot = BaseSnapshot(commit=commit)
     journal_prefix = schemas.journal_dir + "/"
     plans_prefix = schemas.plans_dir + "/"
+    glossary_prefix = schemas.glossary_dir + "/"
     places: list[tuple[dict[str, bytes], str, str]] = []  # 入れる先、キー、オブジェクトの ID
     config_object: str | None = None
-    paths = (".spec/notes", *(prefix.rstrip("/") for prefix in CORE_PREFIXES.values()), schemas.journal_dir, schemas.plans_dir)
+    paths = (
+        ".spec/notes",
+        *(prefix.rstrip("/") for prefix in CORE_PREFIXES.values()),
+        schemas.journal_dir,
+        schemas.plans_dir,
+        schemas.glossary_dir,
+    )
     try:
         for path, oid in gittree.list_regular_files(root, commit, (*paths, CONFIG_RELATIVE)).items():
             if path == CONFIG_RELATIVE:
@@ -109,6 +117,8 @@ def load_base(root: Path, revision: str | None, schemas: Schemas) -> BaseSnapsho
                 places.append((snapshot.journals, name, oid))
             elif directory + "/" == plans_prefix and (schemas.ms_file_re.fullmatch(name) or schemas.plan_file_re.fullmatch(name)):
                 places.append((snapshot.plans, name, oid))
+            elif directory + "/" == glossary_prefix and schemas.glossary_file_re.fullmatch(name):
+                places.append((snapshot.glossary, name, oid))
         wanted = [oid for _, _, oid in places]
         blobs = gittree.read_blobs(root, wanted if config_object is None else [*wanted, config_object])
     except gitutil.GitFailed as error:

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -10,6 +10,7 @@ from typing import Any
 from bitz_sdd import coreindex, yamlstrict
 from bitz_sdd.coredocs import CoreDocument
 from bitz_sdd.diagnostics import Collector, Diagnostic
+from bitz_sdd.lint_diff import forbid_struct_key
 from bitz_sdd.listing import is_real_directory, list_directory
 from bitz_sdd.notes import NotesScan
 from bitz_sdd.plans import PlansScan
@@ -56,18 +57,12 @@ def _prefix(document_id: str) -> str:
     return document_id.split("-", 1)[0]
 
 
-def _load_glossary_file(schemas: Schemas, file: Path, path: str, size: int) -> tuple[GlossaryFile | None, Diagnostic | None]:
-    if size > schemas.glossary_max_bytes:
-        return None, Diagnostic(
-            "GLOSSARY-SCHEMA",
-            path,
-            None,
-            f"用語集ファイルが上限の {schemas.glossary_max_bytes} バイトを超えている（{size} バイト）",
-        )
-    try:
-        data = file.read_bytes()
-    except OSError as error:
-        return None, Diagnostic("GLOSSARY-SCHEMA", path, None, f"用語集ファイルを読めない: {error}")
+def _load_glossary_bytes(
+    schemas: Schemas,
+    name: str,
+    path: str,
+    data: bytes,
+) -> tuple[GlossaryFile | None, Diagnostic | None]:
     if len(data) > schemas.glossary_max_bytes:
         return None, Diagnostic(
             "GLOSSARY-SCHEMA",
@@ -111,7 +106,35 @@ def _load_glossary_file(schemas: Schemas, file: Path, path: str, size: int) -> t
         )
     raw_order = value.get("order")
     order = int(raw_order) if isinstance(raw_order, str) else None
-    return GlossaryFile(name=file.name, path=path, terms=tuple(terms), domain=value["domain"], order=order), None
+    return GlossaryFile(name=name, path=path, terms=tuple(terms), domain=value["domain"], order=order), None
+
+
+def _load_glossary_file(schemas: Schemas, file: Path, path: str, size: int) -> tuple[GlossaryFile | None, Diagnostic | None]:
+    if size > schemas.glossary_max_bytes:
+        return None, Diagnostic(
+            "GLOSSARY-SCHEMA",
+            path,
+            None,
+            f"用語集ファイルが上限の {schemas.glossary_max_bytes} バイトを超えている（{size} バイト）",
+        )
+    try:
+        data = file.read_bytes()
+    except OSError as error:
+        return None, Diagnostic("GLOSSARY-SCHEMA", path, None, f"用語集ファイルを読めない: {error}")
+    return _load_glossary_bytes(schemas, file.name, path, data)
+
+
+def scan_glossary_from_bytes(contents: Mapping[str, bytes], schemas: Schemas) -> GlossaryScan:
+    """ファイル名 → バイト列の写像から用語集ファイルを読む（基準版スナップショット用）。"""
+    scan = GlossaryScan()
+    for name, data in sorted(contents.items()):
+        path = f"{schemas.glossary_dir}/{name}"
+        loaded, diagnostic = _load_glossary_bytes(schemas, name, path, data)
+        if diagnostic is not None:
+            scan.diagnostics.append(diagnostic)
+        elif loaded is not None:
+            scan.files.append(loaded)
+    return scan
 
 
 def scan_glossary(root: Path, schemas: Schemas) -> GlossaryScan:
@@ -145,6 +168,30 @@ def superseded_ids(
             continue
         for rel_type, target in document.relations:
             if rel_type == SUPERSEDES_RELATION and target != document.id and _prefix(target) == prefix:
+                superseded.add(target)
+    return superseded
+
+
+def superseded_ids_from_core_documents(
+    active_by_prefix: dict[str, str],
+    documents: list[CoreDocument],
+) -> set[str]:
+    """Core 文書フロントマターの status と relations.supersedes から置換済み ID 集合を算出する（15_lint_diff.md §4）。"""
+    superseded: set[str] = set()
+    for document in documents:
+        if document.id is None or document.status is None:
+            continue
+        prefix = _prefix(document.id)
+        if active_by_prefix.get(prefix) != document.status:
+            continue
+        relations = document.frontmatter.get("relations")
+        if not isinstance(relations, dict):
+            continue
+        targets = relations.get(SUPERSEDES_RELATION)
+        if not isinstance(targets, list):
+            continue
+        for target in targets:
+            if isinstance(target, str) and target != document.id and _prefix(target) == prefix:
                 superseded.add(target)
     return superseded
 
@@ -227,6 +274,7 @@ class GlossaryRules:
         self.plans_scan = plans_scan
         self.core_documents = core_documents
         self._get_index = get_index
+        self.forbid_keys: dict[tuple[str, int], tuple[str, str]] = {}
 
     def run(self) -> None:
         scan = scan_glossary(self.root, self.schemas)
@@ -248,6 +296,42 @@ class GlossaryRules:
                 superseded = superseded_ids(self.schemas.glossary_defined_by_active_successor_status, index.documents)
                 self._defined_by(scan.files, index.documents, superseded)
         self._forbid(scan.files, superseded)
+
+    def run_content_warnings(self, files: list[GlossaryFile]) -> None:
+        """基準版スナップショット向けに文書内容系の用語集警告 3 種だけを実行する（bitz index を使わない。15_lint_diff.md §4）。"""
+        if not files:
+            return
+        self._related(files)
+        superseded: set[str] = set()
+        if self.core_documents is not None:
+            superseded = superseded_ids_from_core_documents(
+                self.schemas.glossary_defined_by_active_successor_status,
+                self.core_documents,
+            )
+            self._defined_by_superseded_from_core_documents(files, self.core_documents, superseded)
+        self._forbid(files, superseded)
+
+    def _defined_by_superseded_from_core_documents(
+        self,
+        files: list[GlossaryFile],
+        documents: list[CoreDocument],
+        superseded: set[str],
+    ) -> None:
+        by_id: dict[str, list[CoreDocument]] = {}
+        for document in documents:
+            if document.id is not None:
+                by_id.setdefault(document.id, []).append(document)
+        excluded = set(self.schemas.glossary_defined_by_excluded_statuses)
+        for glossary_file in files:
+            for term in glossary_file.terms:
+                for doc_id in term.defined_by:
+                    targets = by_id.get(doc_id, [])
+                    if targets and (any(target.status in excluded for target in targets) or doc_id in superseded):
+                        self.collector.add(
+                            "GLOSSARY-DEFINED-BY-SUPERSEDED",
+                            glossary_file.path,
+                            f"用語 {term.id} の definedBy が指す文書 {doc_id} は置換済みまたは却下されている",
+                        )
 
     def _duplicates(self, files: list[GlossaryFile]) -> None:
         by_id: dict[str, list[str]] = {}
@@ -327,39 +411,59 @@ class GlossaryRules:
             targets.append((plan_doc.path, plan_doc.id, plan_doc.body(self.schemas)))
         return targets
 
+    def _line_forbid_matches(
+        self,
+        line: str,
+        doc_id: str | None,
+        forbid_terms: list[GlossaryTerm],
+    ) -> list[tuple[str, str]]:
+        """1 行内で一致した (termId, matchedWord) の一覧を返す（12_glossary §6.2・15_lint_diff §5）。"""
+        code_spans = inline_code_spans(line)
+        link_spans = _link_url_spans(self.schemas, line, code_spans)
+        base_excluded = code_spans + link_spans
+        base_fragments: list[str] | None = None
+        matches: list[tuple[str, str]] = []
+        for term in forbid_terms:
+            if doc_id is not None and doc_id in term.defined_by:
+                paren_spans = _defined_by_paren_spans(self.schemas, line, term.ja)
+                if paren_spans:
+                    fragments = _unmasked_fragments(line, base_excluded + paren_spans)
+                else:
+                    if base_fragments is None:
+                        base_fragments = _unmasked_fragments(line, base_excluded)
+                    fragments = base_fragments
+            else:
+                if base_fragments is None:
+                    base_fragments = _unmasked_fragments(line, base_excluded)
+                fragments = base_fragments
+            for word in term.forbid:
+                if any(word in frag for frag in fragments):
+                    matches.append((term.id, word))
+        return matches
+
     def _forbid(self, files: list[GlossaryFile], superseded: set[str]) -> None:
         forbid_terms = [term for glossary_file in files for term in glossary_file.terms if term.forbid]
         if not forbid_terms:
             return
+        ja_by_id: dict[str, str] = {}
+        for term in forbid_terms:
+            ja_by_id.setdefault(term.id, term.ja)
         for path, doc_id, body in self._forbid_targets(superseded):
             for index, line in enumerate(body.lines):
                 if body.in_code[index]:
                     continue
                 if self.schemas.glossary_quote_line_re.search(line):
                     continue
-                code_spans = inline_code_spans(line)
-                link_spans = _link_url_spans(self.schemas, line, code_spans)
-                base_excluded = code_spans + link_spans
-                base_fragments: list[str] | None = None
-                for term in forbid_terms:
-                    if doc_id is not None and doc_id in term.defined_by:
-                        paren_spans = _defined_by_paren_spans(self.schemas, line, term.ja)
-                        if paren_spans:
-                            fragments = _unmasked_fragments(line, base_excluded + paren_spans)
-                        else:
-                            if base_fragments is None:
-                                base_fragments = _unmasked_fragments(line, base_excluded)
-                            fragments = base_fragments
-                    else:
-                        if base_fragments is None:
-                            base_fragments = _unmasked_fragments(line, base_excluded)
-                        fragments = base_fragments
-                    matched = next((word for word in term.forbid if any(word in frag for frag in fragments)), None)
-                    if matched is not None:
-                        self.collector.add(
-                            "GLOSSARY-FORBID-TERM",
-                            path,
-                            f"禁止語「{matched}」が含まれている（正式名: {term.ja}、{term.id}）",
-                            body.line_number(index),
-                        )
-                        break
+                matches = self._line_forbid_matches(line, doc_id, forbid_terms)
+                if not matches:
+                    continue
+                key = forbid_struct_key(matches)
+                matched, term_id = key[0], key[1]
+                line_no = body.line_number(index)
+                self.forbid_keys[(path, line_no)] = (matched, term_id)
+                self.collector.add(
+                    "GLOSSARY-FORBID-TERM",
+                    path,
+                    f"禁止語「{matched}」が含まれている（正式名: {ja_by_id[term_id]}、{term_id}）",
+                    line_no,
+                )
