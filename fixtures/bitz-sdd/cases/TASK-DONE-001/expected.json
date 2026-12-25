@@ -1,0 +1,43 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.18.0",
+    "operation": "task-done",
+    "status": "passed",
+    "dryRun": false,
+    "tasks": [
+      {
+        "id": "TASK-001",
+        "status": "passed",
+        "changed": true,
+        "writtenPaths": [
+          ".spec/tasks/TASK-001.md"
+        ],
+        "coreDiagnostics": []
+      }
+    ],
+    "docBuild": {
+      "status": "skipped",
+      "reason": "not-configured",
+      "outputDir": null,
+      "written": [],
+      "unchanged": [],
+      "deleted": []
+    },
+    "lint": {
+      "status": "passed",
+      "onlyNewWarnings": false
+    },
+    "diagnostics": []
+  },
+  "files": [
+    {
+      "path": ".spec/tasks/TASK-001.md",
+      "change": "modified",
+      "text": "---\nid: TASK-001\ntitle: タスク1\nstatus: done\nrelations:\n  addresses: [REQ-001:AC-01]\n---\n\n# TASK-001 タスク1\n\n## Objective\n\nタスク1の目的を書く。\n\n## Completion Criteria\n\n- 完了条件を満たす。\n"
+    }
+  ]
+}

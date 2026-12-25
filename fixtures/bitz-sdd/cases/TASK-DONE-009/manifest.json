@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "id": "TASK-DONE-009",
+  "description": "複合ワークスペースで task done を実行すると EXT-MULTI-UNSUPPORTED の 1 件だけで status error・終了コード 3 になる",
+  "covers": [
+    "EXT-MULTI-UNSUPPORTED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "task",
+    "done",
+    "TASK-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

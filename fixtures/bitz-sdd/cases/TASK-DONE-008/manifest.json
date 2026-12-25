@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "1.0",
+  "id": "TASK-DONE-008",
+  "description": "最終確認の lint で警告 ADR-SIZE が出た場合、トップレベル status は passed_with_warnings・終了コード 0 になり診断が合流される",
+  "covers": [
+    "ADR-SIZE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "task",
+    "done",
+    "TASK-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

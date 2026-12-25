@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "id": "ARGS-196",
+  "description": "task done の --base に空白のみの値を指定すると引数の誤りで、標準出力を空にして終了コード 4 になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "task",
+    "done",
+    "TASK-001",
+    "--base",
+    "   ",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

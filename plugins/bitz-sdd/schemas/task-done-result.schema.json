@@ -1,0 +1,227 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "task-done-result.schema.json",
+  "$comment": "bitz-sdd task done --format json の結果（spec/16_task_done.md §4）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "tool",
+    "toolVersion",
+    "operation",
+    "status",
+    "dryRun",
+    "tasks",
+    "docBuild",
+    "lint",
+    "diagnostics"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0"
+    },
+    "tool": {
+      "const": "bitz-sdd"
+    },
+    "toolVersion": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    },
+    "operation": {
+      "const": "task-done"
+    },
+    "status": {
+      "enum": [
+        "passed",
+        "passed_with_warnings",
+        "failed",
+        "error"
+      ]
+    },
+    "dryRun": {
+      "type": "boolean"
+    },
+    "tasks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "status",
+          "changed",
+          "writtenPaths",
+          "message",
+          "coreDiagnostics"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/taskId"
+          },
+          "status": {
+            "enum": [
+              "passed",
+              "passed_with_warnings",
+              "failed",
+              "blocked",
+              "error",
+              "not_run"
+            ]
+          },
+          "changed": {
+            "type": "boolean"
+          },
+          "writtenPaths": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/$defs/relativePath"
+            }
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "coreDiagnostics": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "docBuild": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "reason",
+            "outputDir",
+            "written",
+            "unchanged",
+            "deleted"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "passed",
+                "passed_with_warnings",
+                "failed",
+                "error",
+                "planned",
+                "skipped"
+              ]
+            },
+            "reason": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "enum": [
+                    "no-doc-build",
+                    "not-configured"
+                  ]
+                }
+              ]
+            },
+            "outputDir": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "#/$defs/relativePath"
+                }
+              ]
+            },
+            "written": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/relativePath"
+              }
+            },
+            "unchanged": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/relativePath"
+              }
+            },
+            "deleted": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/relativePath"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "lint": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "onlyNewWarnings"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "passed",
+                "passed_with_warnings",
+                "failed",
+                "error"
+              ]
+            },
+            "onlyNewWarnings": {
+              "type": "boolean"
+            }
+          }
+        }
+      ]
+    },
+    "diagnostics": {
+      "type": "array",
+      "items": {
+        "$ref": "lint-result.schema.json#/$defs/diagnostic"
+      }
+    }
+  },
+  "$defs": {
+    "taskId": {
+      "type": "string",
+      "pattern": "^TASK-[0-9]{3,}$",
+      "not": {
+        "pattern": "[\\n\\r]"
+      }
+    },
+    "relativePath": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?!.*\\\\)(?!.*//)(?!.*/$)(?!\\.\\.?$)(?!.*/\\.\\.?$)(?!\\.\\.?/.*)(?!.*/\\.\\.?/.*)(?!\\s)(?!.*\\s$).*\\S.*$",
+      "not": {
+        "pattern": "[\\n\\r]"
+      }
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "id": "TASK-DONE-005",
+  "description": "複数 TASK を指定した本実行で 2 件が一括で done になり、tasks 配列に指定順（TASK-002、TASK-001）が保持される",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "task",
+    "done",
+    "TASK-002",
+    "TASK-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

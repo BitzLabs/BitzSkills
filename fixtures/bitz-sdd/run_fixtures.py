@@ -252,6 +252,7 @@ RESULT_SCHEMAS = {  # 03 §4: operation ごとの結果のスキーマ
     "graph": "graph-result.schema.json",
     "doc-build": "doc-build-result.schema.json",
     "scope": "scope-result.schema.json",
+    "task-done": "task-done-result.schema.json",
 }
 REFERENCED_SCHEMAS = ("plan-frontmatter.schema.json", "doc-config.schema.json", "doc-manifest.schema.json")  # 結果のスキーマが参照する、ほかのスキーマ
 # 09_write_commands §3.5: 記録のキーの順と、値が決まっているキー
@@ -287,14 +288,55 @@ def result_conditions(result: dict) -> list[dict]:
 
 
 def strip_wording(result: dict) -> dict:
-    """比べない文言（diagnostics[].message と、conditions[].reasons）を除く（03 §4）。"""
+    """比べない文言（diagnostics[].message、conditions[].reasons、task-done の tasks[].message・coreDiagnostics の自然文）を除く（03 §4、16 §5）。"""
     stripped = json.loads(json.dumps(result))
     for diagnostic in stripped.get("diagnostics") or []:
         if isinstance(diagnostic, dict):
             diagnostic.pop("message", None)
     for condition in result_conditions(stripped):
         condition.pop("reasons", None)
+    if stripped.get("operation") == "task-done":
+        for task in stripped.get("tasks") or []:
+            if isinstance(task, dict):
+                task.pop("message", None)
+                for core_diag in task.get("coreDiagnostics") or []:
+                    if isinstance(core_diag, dict):
+                        core_diag.pop("summary", None)
+                        core_diag.pop("suggestedAction", None)
     return stripped
+
+
+def task_done_matches(expected_result: dict, actual_stripped: dict) -> list[str]:
+    """task-done の結果を比べる。tasks[].coreDiagnostics は配列長と期待値に書いたキーだけを部分一致で比べ、ほかは完全に比べる。"""
+    exp_copy = json.loads(json.dumps(expected_result))
+    act_copy = json.loads(json.dumps(actual_stripped))
+    exp_tasks = exp_copy.get("tasks")
+    act_tasks = act_copy.get("tasks")
+    diag_problems: list[str] = []
+    if isinstance(exp_tasks, list) and isinstance(act_tasks, list) and len(exp_tasks) == len(act_tasks):
+        for index, (exp_task, act_task) in enumerate(zip(exp_tasks, act_tasks, strict=True)):
+            if isinstance(exp_task, dict) and isinstance(act_task, dict) and "coreDiagnostics" in exp_task and "coreDiagnostics" in act_task:
+                exp_diags = exp_task.pop("coreDiagnostics")
+                act_diags = act_task.pop("coreDiagnostics")
+                if not isinstance(exp_diags, list) or not isinstance(act_diags, list) or len(exp_diags) != len(act_diags):
+                    diag_problems.append(
+                        f"tasks[{index}].coreDiagnostics の件数が一致しない:\n  期待: "
+                        + json.dumps(exp_diags, ensure_ascii=False)
+                        + "\n  実際: "
+                        + json.dumps(act_diags, ensure_ascii=False)
+                    )
+                else:
+                    for d_index, (exp_d, act_d) in enumerate(zip(exp_diags, act_diags, strict=True)):
+                        diag_problems += partial_differences(exp_d, act_d, f"tasks[{index}].coreDiagnostics[{d_index}]")
+    problems: list[str] = []
+    if act_copy != exp_copy:
+        problems.append(
+            "結果が一致しない:\n  期待: "
+            + json.dumps(expected_result, ensure_ascii=False)
+            + "\n  実際: "
+            + json.dumps(actual_stripped, ensure_ascii=False)
+        )
+    return problems + diag_problems
 
 
 def compare(expected: dict, exit_code: int, stdout: bytes, stderr: bytes) -> list[str]:
@@ -326,7 +368,9 @@ def compare(expected: dict, exit_code: int, stdout: bytes, stderr: bytes) -> lis
                     problems.append(f"スキーマに合わない: {list(error.path)}: {error.message}")
             if isinstance(actual, dict):
                 stripped = strip_wording(actual)
-                if stripped != expected["result"]:
+                if operation == "task-done" and isinstance(expected.get("result"), dict):
+                    problems += task_done_matches(expected["result"], stripped)
+                elif stripped != expected["result"]:
                     problems.append(
                         "結果が一致しない:\n  期待: "
                         + json.dumps(expected["result"], ensure_ascii=False)

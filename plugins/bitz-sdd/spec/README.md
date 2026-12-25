@@ -19,6 +19,7 @@ SDD の拡張の CLI `bitz-sdd` の規範である（ADR-091）。設計の経�
 | [13_doc_build.md](13_doc_build.md) | 単一・複合ワークスペースのドキュメント生成 `doc build` / `--check` と章立てマニフェスト（0.14.0・0.15.0） |
 | [14_scope.md](14_scope.md) | 変えたファイルと TASK の変更範囲の比較 `scope`（0.16.0） |
 | [15_lint_diff.md](15_lint_diff.md) | `lint --only-new-warnings` による基準版からの差分警告表示（0.17.0） |
+| [16_task_done.md](16_task_done.md) | TASK の完了処理をまとめる `task done`（0.18.0） |
 
 機械が読む形は `../schemas/` の JSON Schema（Draft 2020-12）を正本とする。
 
@@ -39,11 +40,12 @@ SDD の拡張の CLI `bitz-sdd` の規範である（ADR-091）。設計の経�
 | `glossary.schema.json` | 用語集 spec（`.spec/glossary/*.yaml`、0.13.0）。`$defs/rules` は用語集検査の定数 |
 | `doc-config.schema.json`、`doc-manifest.schema.json`、`doc-build-result.schema.json` | 章立てマニフェスト、生成管理マニフェスト、`bitz-sdd doc build` の結果（0.14.0・0.15.0）。`doc-config` の `$defs/rules` はドキュメント生成の定数 |
 | `scope-result.schema.json` | `bitz-sdd scope` の結果（0.16.0） |
+| `task-done-result.schema.json` | `bitz-sdd task done` の結果（0.18.0） |
 
 - 実装は、規則の定数（状態と種類の語彙、遷移、必須の節、字句の正規表現、添付の種類と上限、診断コードと重大度、設定の既定の値）を
   スキーマ（各フロントマターのスキーマと `journal-entry.schema.json`、`task-extension.schema.json` の `$defs/rules`、`lint-result.schema.json` の `$defs/severityByCode`、`config.schema.json` の `default` と `$defs/limits`）
   から読み、別に持たない（ADR-091 の Decision 1）。本文の表とスキーマが食い違う場合は、誤りとして両方を直す。
-- 検証は Draft 2020-12 で行う。`report-stale.schema.json`、`report-overdue.schema.json`、`plan-status.schema.json`、`write-result.schema.json`、`plan-pass-result.schema.json`、`links-result.schema.json`、`graph-result.schema.json`、`doc-build-result.schema.json`、`scope-result.schema.json` は `lint-result.schema.json` の `$defs/diagnostic` を参照するので、同じ登録簿に入れて検証する。
+- 検証は Draft 2020-12 で行う。`report-stale.schema.json`、`report-overdue.schema.json`、`plan-status.schema.json`、`write-result.schema.json`、`plan-pass-result.schema.json`、`links-result.schema.json`、`graph-result.schema.json`、`doc-build-result.schema.json`、`scope-result.schema.json`、`task-done-result.schema.json` は `lint-result.schema.json` の `$defs/diagnostic` を参照するので、同じ登録簿に入れて検証する。
 - スキーマの検証の違反から診断コードを決める方法は、02_note §4.1 による（キーワード `x-diagnostic`）。
 
 ## 既知の制限（第1段から）
@@ -93,4 +95,4 @@ SDD の拡張の CLI `bitz-sdd` の規範である（ADR-091）。設計の経�
   変える前の検査の変更も見えない（第5段）。
 - 部分クローンや浅いクローンでは、記録と基準版を判定できず `unknown` や警告になりやすい。CI で `plan status` を使うときは、全部の履歴と内容を取る（第4段）。
 
-第1段の範囲は note と、その検査に要る共通の部分である。第2段で JOURNAL と spike を、第3段で MS と PLAN の静的な検査とリスクの帯を、第4段で PLAN の通過の条件の評価を、第5段の前半で書くコマンド（`record verify`、`journal add`、`plan new`）を、後半で段階の通過の記録（`plan pass`）を加えた。0.11.0 で文書のつながりを加えた。0.12.0 で実地の利用で見つけた使いにくさを直した（01_共通契約の冒頭）。0.13.0 で用語集 spec と lint の用語集検査を加えた（12_glossary）。0.14.0 で単一ワークスペースのドキュメント生成と章立てマニフェストを加えた（13_doc_build）。0.15.0 で `doc build` / `--check` の複合ワークスペース対応を加えた（13_doc_build §7）。0.16.0 で変えたファイルと TASK の変更範囲の比較を加えた（14_scope）。ほかは、後の段で規範から加える。
+第1段の範囲は note と、その検査に要る共通の部分である。第2段で JOURNAL と spike を、第3段で MS と PLAN の静的な検査とリスクの帯を、第4段で PLAN の通過の条件の評価を、第5段の前半で書くコマンド（`record verify`、`journal add`、`plan new`）を、後半で段階の通過の記録（`plan pass`）を加えた。0.11.0 で文書のつながりを加えた。0.12.0 で実地の利用で見つけた使いにくさを直した（01_共通契約の冒頭）。0.13.0 で用語集 spec と lint の用語集検査を加えた（12_glossary）。0.14.0 で単一ワークスペースのドキュメント生成と章立てマニフェストを加えた（13_doc_build）。0.15.0 で `doc build` / `--check` の複合ワークスペース対応を加えた（13_doc_build §7）。0.16.0 で変えたファイルと TASK の変更範囲の比較を加えた（14_scope）。0.17.0 で `lint --only-new-warnings` による差分警告表示を加えた（15_lint_diff）。0.18.0 で TASK の完了処理をまとめる `task done` を加えた（16_task_done）。ほかは、後の段で規範から加える。

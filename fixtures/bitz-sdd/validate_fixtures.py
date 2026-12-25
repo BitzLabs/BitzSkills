@@ -62,7 +62,8 @@ LINE_CODES = {  # 01_共通契約 §6.1 の line の表
     "JOURNAL-CLOSED",
     "GLOSSARY-FORBID-TERM",
 }
-TOOL_VERSION = "0.17.0"  # 01_共通契約 §3（lint の差分警告表示の版）
+TOOL_VERSION = "0.18.0"  # 01_共通契約 §3（TASK 完了まとめの版）
+TASK_DONE_INITIAL_ERRORS = {"EXT-WORKSPACE-MISSING", "EXT-MULTI-UNSUPPORTED", "EXT-CORE-UNAVAILABLE"}
 DOC_BUILD_ERROR_CODES = {"EXT-WORKSPACE-MISSING", "EXT-CORE-UNAVAILABLE", "EXT-CORE-INDEX-UNAVAILABLE"}
 DOC_BUILD_STOP_EARLY = DOC_BUILD_ERROR_CODES | {
     "EXT-CORE-CHECK-FAILED",
@@ -472,6 +473,174 @@ def check_scope_result(name: str, args: list[str], result: dict, exit_code: obje
             problems.append(f"{name}: 記録 {item['path']} の task か compared が、パスと比べる TASK から決まるものでない（14 §6）")
 
 
+def task_done_arg_ids(args: list[str]) -> list[str]:
+    """task done の args から、オプションの値を除いた位置引数（TASK ID）を指定順に返す。"""
+    ids: list[str] = []
+    skip_next = False
+    for arg in args[2:]:
+        if skip_next:
+            skip_next = False
+            continue
+        if arg in ("--base", "--workspace", "--format"):
+            skip_next = True
+            continue
+        if arg.startswith("-"):
+            continue
+        ids.append(arg)
+    return ids
+
+
+def check_task_done_result(name: str, args: list[str], result: dict, files: object, exit_code: object, problems: list[str]) -> None:
+    """task done の期待値が、16_task_done §1〜§4 の中で食い違わないかを確かめる。"""
+    status = result.get("status")
+    dry_run = result.get("dryRun")
+    tasks = [t for t in result.get("tasks") or [] if isinstance(t, dict)]
+    doc_build = result.get("docBuild")
+    lint = result.get("lint")
+    diagnostics = [d for d in result.get("diagnostics") or [] if isinstance(d, dict)]
+    file_items = files if isinstance(files, list) else []
+
+    if status in EXIT_BY_STATUS and exit_code != EXIT_BY_STATUS[status]:
+        problems.append(f"{name}: 終了コードが status {status} の {EXIT_BY_STATUS[status]} でない（16 §3、01 §6.2）")
+    if dry_run != ("--dry-run" in args):
+        problems.append(f"{name}: dryRun が --dry-run の有無と一致しない（16 §4）")
+
+    # 初期エラー（ワークスペース決定・Core 互換確認）
+    if not tasks:
+        codes = {d.get("code") for d in diagnostics}
+        if status != "error" or doc_build is not None or lint is not None or len(diagnostics) != 1 or not (codes <= TASK_DONE_INITIAL_ERRORS):
+            problems.append(f"{name}: tasks が空のときは初期エラー 1 件で status error・docBuild/lint null でなければならない（16 §2 の 1・2）")
+        if file_items:
+            problems.append(f"{name}: 初期エラーなのに files が空でない（16 §2）")
+        return
+
+    expected_ids = task_done_arg_ids(args)
+    if [t.get("id") for t in tasks] != expected_ids:
+        problems.append(f"{name}: tasks の ID の並びが args の指定順 {expected_ids} と一致しない（16 §1）")
+
+    for task in tasks:
+        t_status = task.get("status")
+        written_paths = task.get("writtenPaths") or []
+        if task.get("changed") != (len(written_paths) > 0):
+            problems.append(f"{name}: tasks の {task.get('id')} の changed が writtenPaths の有無と一致しない（16 §2 の 4）")
+        if dry_run and (task.get("changed") or written_paths):
+            problems.append(f"{name}: --dry-run なのに {task.get('id')} に changed または writtenPaths がある（16 §2 の 4）")
+        if t_status in ("failed", "blocked", "error", "not_run") and (task.get("changed") or written_paths):
+            problems.append(f"{name}: {task.get('id')} が {t_status} なのに changed または writtenPaths がある（16 §2）")
+
+    all_tasks_passed = all(t.get("status") in ("passed", "passed_with_warnings") for t in tasks)
+    if not all_tasks_passed and (doc_build is not None or lint is not None):
+        problems.append(f"{name}: 全 TASK が通過していないのに docBuild または lint が null でない（16 §2 の 3・4）")
+    if all_tasks_passed and doc_build is None:
+        problems.append(f"{name}: 全 TASK が通過したのに docBuild が null である（16 §2 の 5）")
+    if doc_build is None and lint is not None:
+        problems.append(f"{name}: docBuild が null なのに lint が null でない（16 §2）")
+
+    if isinstance(doc_build, dict):
+        db_status = doc_build.get("status")
+        db_reason = doc_build.get("reason")
+        db_out = doc_build.get("outputDir")
+        db_written = doc_build.get("written") or []
+        db_unchanged = doc_build.get("unchanged") or []
+        db_deleted = doc_build.get("deleted") or []
+        if "--no-doc-build" in args and (db_status != "skipped" or db_reason != "no-doc-build"):
+            problems.append(f"{name}: --no-doc-build 指定時は docBuild が skipped / no-doc-build でなければならない（16 §2 の 5）")
+        if "--no-doc-build" not in args and db_reason == "no-doc-build":
+            problems.append(f"{name}: --no-doc-build 未指定なのに docBuild.reason が no-doc-build である（16 §2 の 5）")
+        if db_status == "skipped":
+            if db_reason not in ("no-doc-build", "not-configured") or db_out is not None or db_written or db_unchanged or db_deleted:
+                problems.append(f"{name}: docBuild が skipped なのに reason・outputDir・配列が 16 §2 の 5 と合わない")
+        elif db_status == "planned":
+            if not dry_run or db_reason is not None or db_out is not None or db_written or db_unchanged or db_deleted:
+                problems.append(f"{name}: docBuild が planned なのに dryRun・reason・outputDir・配列が 16 §2 の 5 と合わない")
+        elif db_status in ("passed", "passed_with_warnings"):
+            if dry_run or db_reason is not None or not isinstance(db_out, str):
+                problems.append(f"{name}: docBuild が {db_status} なのに dryRun・reason・outputDir が 16 §2 の 5 と合わない")
+            for field_name, items in (("written", db_written), ("unchanged", db_unchanged), ("deleted", db_deleted)):
+                if items != sorted(set(items)):
+                    problems.append(f"{name}: docBuild.{field_name} がコードポイント辞書順でないか、重複がある（13 §6）")
+            if (set(db_written) & set(db_unchanged)) or (set(db_written) & set(db_deleted)) or (set(db_unchanged) & set(db_deleted)):
+                problems.append(f"{name}: docBuild の written・unchanged・deleted に重複するパスがある（13 §6）")
+        elif db_status in ("failed", "error"):
+            if dry_run or db_reason is not None or lint is not None:
+                problems.append(f"{name}: docBuild が {db_status} なのに dryRun・reason・lint が 16 §2 の 5 と合わない")
+        if db_status in ("passed", "passed_with_warnings", "skipped", "planned") and lint is None:
+            problems.append(f"{name}: docBuild が {db_status} なのに lint が null である（16 §2 の 6）")
+
+    if isinstance(lint, dict) and lint.get("onlyNewWarnings") != ("--only-new-warnings" in args):
+        problems.append(f"{name}: lint.onlyNewWarnings が --only-new-warnings の有無と一致しない（16 §2 の 6）")
+
+    # 16 §3: トップレベル status 集約規則
+    statuses = [t.get("status") for t in tasks]
+    if isinstance(doc_build, dict):
+        statuses.append(doc_build.get("status"))
+    if isinstance(lint, dict):
+        statuses.append(lint.get("status"))
+    severities = {d.get("severity") for d in diagnostics}
+    if "error" in statuses:
+        computed = "error"
+    elif any(s in ("failed", "blocked") for s in statuses) or "error" in severities:
+        computed = "failed"
+    elif "passed_with_warnings" in statuses or "warning" in severities:
+        computed = "passed_with_warnings"
+    else:
+        computed = "passed"
+    if status != computed:
+        problems.append(f"{name}: status が工程結果と診断から決まる {computed} でない（16 §3）")
+
+    # files との整合
+    if dry_run and file_items:
+        problems.append(f"{name}: --dry-run なのに files が空でない（16 §5）")
+        return
+
+    task_written = [p for t in tasks for p in (t.get("writtenPaths") or [])]
+    doc_ran = isinstance(doc_build, dict) and doc_build.get("status") in ("passed", "passed_with_warnings") and isinstance(doc_build.get("outputDir"), str)
+    if not task_written and not doc_ran:
+        if file_items:
+            problems.append(f"{name}: TASK 書換えも docBuild 実行もないのに files が空でない（16 §5）")
+        return
+
+    changes = {item["path"]: item.get("change") for item in file_items if isinstance(item, dict) and isinstance(item.get("path"), str)}
+    doc_out = doc_build["outputDir"] if doc_ran else None
+    doc_written = doc_build["written"] if doc_ran else []
+    doc_unchanged = doc_build["unchanged"] if doc_ran else []
+    doc_deleted = doc_build["deleted"] if doc_ran else []
+    manifest_rel = f"{doc_out}/.bitz-doc-manifest.json" if doc_out is not None else None
+    samples = task_written[:1] or ([f"{doc_out}/{rel}" for rel in (*doc_written, *doc_deleted)][:1] if doc_out else []) or ([manifest_rel] if manifest_rel else [])
+    prefixes = {""} | {path[: -len(sample)] for sample in samples for path in changes if path.endswith("/" + sample)}
+
+    def matches_prefix(prefix: str) -> bool:
+        t_ok = all(changes.get(prefix + p) == "modified" for p in task_written)
+        allowed = {prefix + p for p in task_written}
+        if doc_out is not None and manifest_rel is not None:
+            w_ok = all(changes.get(prefix + f"{doc_out}/{rel}") in ("created", "modified") for rel in doc_written)
+            d_ok = all(changes.get(prefix + f"{doc_out}/{rel}") == "deleted" for rel in doc_deleted)
+            allowed |= {prefix + f"{doc_out}/{rel}" for rel in (*doc_written, *doc_deleted)} | {prefix + manifest_rel}
+            return t_ok and w_ok and d_ok and set(changes) <= allowed
+        return t_ok and set(changes) == allowed
+
+    matched = [prefix for prefix in sorted(prefixes) if matches_prefix(prefix)]
+    if not matched:
+        problems.append(f"{name}: files が tasks[].writtenPaths および docBuild の変更と対応しない（16 §2・§5）")
+    elif doc_out is not None and manifest_rel is not None:
+        manifest_path = matched[0] + manifest_rel
+        manifest_entry = next((item for item in file_items if isinstance(item, dict) and item.get("path") == manifest_path), None)
+        if manifest_entry and "text" in manifest_entry and isinstance(manifest_entry["text"], str):
+            try:
+                manifest_obj = json.loads(manifest_entry["text"])
+            except ValueError as error:
+                problems.append(f"{name}: {manifest_path} の text が JSON でない: {error}")
+            else:
+                manifest_schema = load_result_schemas()["doc-manifest.schema.json"]
+                m_errors = list(jsonschema.Draft202012Validator(manifest_schema).iter_errors(manifest_obj))
+                if m_errors:
+                    problems.append(f"{name}: {manifest_path} が doc-manifest.schema.json に合わない: {m_errors[0].message}")
+                if manifest_entry["text"] != json.dumps(manifest_obj, ensure_ascii=False, indent=2) + "\n":
+                    problems.append(f"{name}: {manifest_path} がインデント 2・末尾改行ありの整形でない（13 §3）")
+                if manifest_obj.get("files") != sorted((*doc_written, *doc_unchanged)):
+                    problems.append(f"{name}: {manifest_path} の files が docBuild の written + unchanged の辞書順と一致しない（13 §3）")
+
+
 def check_write_result(name: str, result: dict, files: object, exit_code: object, problems: list[str]) -> None:
     """書くコマンドの期待値が、files（03 §5 の1）と 09_write_commands §1.4、§3.5、§4.5、§5.4 の中で食い違わないかを確かめる。"""
     status, operation = result.get("status"), result.get("operation")
@@ -834,7 +1003,10 @@ def check_expected(name: str, manifest: dict, expected: object, problems: list[s
     is_doc_build = (isinstance(args, list) and args[:2] == ["doc", "build"]) or (
         isinstance(expected.get("result"), dict) and expected["result"].get("operation") == "doc-build"
     )
-    check_files(name, files, problems, allow_doc_build=is_doc_build)
+    is_task_done = (isinstance(args, list) and args[:2] == ["task", "done"]) or (
+        isinstance(expected.get("result"), dict) and expected["result"].get("operation") == "task-done"
+    )
+    check_files(name, files, problems, allow_doc_build=is_doc_build or is_task_done)
     if isinstance(args, list) and args[:2] == ["journal", "add"] and exit_code != 4 and "--at" not in args:
         problems.append(f"{name}: journal add の args に --at がない（§5 の1）")
     if isinstance(args, list) and args[:2] == ["plan", "pass"] and "--by" in args and exit_code != 4 and "--at" not in args:
@@ -884,6 +1056,17 @@ def check_expected(name: str, manifest: dict, expected: object, problems: list[s
         if "reasons" in condition:
             problems.append(f"{name}: conditions[] に reasons を書いている（§4）")
         condition["reasons"] = []
+    if operation == "task-done" and isinstance(probe.get("tasks"), list):
+        for task in probe["tasks"]:
+            if isinstance(task, dict):
+                if "message" in task:
+                    problems.append(f"{name}: tasks[] に message を書いている（16 §5、03 §4）")
+                task["message"] = None
+                for core_diag in task.get("coreDiagnostics") or []:
+                    if isinstance(core_diag, dict):
+                        for forbidden in ("summary", "suggestedAction"):
+                            if forbidden in core_diag:
+                                problems.append(f"{name}: tasks[].coreDiagnostics[] に自然文 {forbidden} を書いている（16 §5、03 §4）")
     probe["diagnostics"] = [dict(d, message="") if isinstance(d, dict) else d for d in probe["diagnostics"]]
     violations = sorted(validators[operation].iter_errors(probe), key=lambda e: list(e.path))[:5]
     problems += [f"{name}: result がスキーマに合わない（§5 の1）: {list(error.path)}: {error.message}" for error in violations]
@@ -931,6 +1114,8 @@ def check_expected(name: str, manifest: dict, expected: object, problems: list[s
         check_doc_build_result(name, [arg for arg in args or [] if isinstance(arg, str)], result, files, exit_code, problems)
     if operation == "scope" and not violations:
         check_scope_result(name, [arg for arg in args or [] if isinstance(arg, str)], result, exit_code, problems)
+    if operation == "task-done" and not violations:
+        check_task_done_result(name, [arg for arg in args or [] if isinstance(arg, str)], result, files, exit_code, problems)
     if operation == "report-overdue":
         if status == "passed" and exit_code != 0:
             problems.append(f"{name}: report の passed の終了コードが0でない（06 §7 の6）")

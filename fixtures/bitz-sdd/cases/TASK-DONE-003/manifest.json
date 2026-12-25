@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "id": "TASK-DONE-003",
+  "description": "bitz-doc.yaml があっても --no-doc-build 指定時は docBuild が skipped (no-doc-build) となり docs/ を生成しない",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "task",
+    "done",
+    "TASK-001",
+    "--no-doc-build",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

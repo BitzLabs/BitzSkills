@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0",
+  "id": "TASK-DONE-007",
+  "description": "--base と --only-new-warnings が最終確認の lint へ引き継がれ、基準版に既存の ADR-SIZE 警告が隠れて lint.onlyNewWarnings true・passed になる",
+  "covers": [
+    "ADR-SIZE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "task",
+    "done",
+    "TASK-001",
+    "--base",
+    "{{commit:1}}",
+    "--only-new-warnings",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}
