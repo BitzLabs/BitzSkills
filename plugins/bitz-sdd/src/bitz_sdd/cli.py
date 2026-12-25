@@ -36,7 +36,7 @@ REPEATABLE = (PHASE, SERVES, CONFIRM)
 
 # コマンドごとのオプション（値を取るか）。書くコマンドは _write_options で決める
 OPTIONS: dict[str, dict[str, bool]] = {
-    "lint": {"--workspace": True, "--base": True, "--format": True},
+    "lint": {"--workspace": True, "--base": True, "--only-new-warnings": False, "--format": True},
     "report": {
         "--stale": False,
         "--overdue": False,
@@ -73,7 +73,7 @@ DOC_BUILD_OPTIONS: dict[str, bool] = {
 
 USAGE = """\
 使い方:
-  bitz-sdd lint [--workspace <パス>] [--base <リビジョン>] [--format json|text]
+  bitz-sdd lint [--workspace <パス>] [--base <リビジョン>] [--only-new-warnings] [--format json|text]
   bitz-sdd report --stale [--workspace <パス>] [--note-days <日数>] [--task-days <日数>] [--now] [--format json|text]
   bitz-sdd report --overdue [--workspace <パス>] [--now] [--format json|text]
   bitz-sdd plan status <PLAN-ID> [--workspace <パス>] [--base <リビジョン>] [--format json|text]
@@ -122,6 +122,7 @@ USAGE = """\
 オプション:
   --workspace <パス>    ワークスペースを探し始めるパス（既定は現在のディレクトリ）
   --base <リビジョン>   基準版（既定は HEAD。scope では必須）
+  --only-new-warnings   lint で基準版から増えた警告だけを表示する（error・info・常に残す警告は保持）
   --note-days <日数>    report --stale の note の閾値（1〜999999999）
   --task-days <日数>    report --stale の TASK の閾値（1〜999999999）
   --now                 report の基準の時点を、HEAD のコミットの日時ではなく実行した時点にする
@@ -743,7 +744,13 @@ def run(
         elif arguments.command == "lint":
             from bitz_sdd.lint import run_lint
 
-            outcome = run_lint(start, arguments.options.get("--base"), loaded, env)
+            outcome = run_lint(
+                start,
+                arguments.options.get("--base"),
+                loaded,
+                env,
+                only_new_warnings="--only-new-warnings" in arguments.options,
+            )
             text = _json(outcome.result) if arguments.format == "json" else lint_text(outcome.result)
         elif arguments.write_command is not None:
             outcome = _run_write(arguments, start, loaded, env)

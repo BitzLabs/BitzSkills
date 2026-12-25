@@ -72,9 +72,14 @@ def _merge(defaults: dict[str, Any], given: dict[str, Any]) -> dict[str, Any]:
     return result
 
 
+def default_config(schemas: Schemas) -> ExtensionConfig:
+    """スキーマに基づく既定の拡張設定。"""
+    return ExtensionConfig(copy.deepcopy(schemas.config_defaults))
+
+
 def load_config(root: Path, schemas: Schemas) -> tuple[ExtensionConfig, list[Diagnostic]]:
     """設定を読む。ない場合と、誤りの場合（診断を1件返す）は、すべての値に既定の値を使う。"""
-    defaults = ExtensionConfig(copy.deepcopy(schemas.config_defaults))
+    defaults = default_config(schemas)
     path = root / ".spec" / "extensions" / "bitz-sdd.yaml"
     try:
         info = os.lstat(path)

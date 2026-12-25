@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.0",
+  "id": "LINT-DIFF-005",
+  "description": "error（LINK-BROKEN）・info（DOC-ORPHAN）・常に残す警告（NOTE-FILE-UNKNOWN）は基準版からあっても --only-new-warnings で残り、既存在の GLOSSARY-FORBID-TERM だけが相殺される",
+  "covers": [
+    "DOC-ORPHAN",
+    "GLOSSARY-FORBID-TERM",
+    "LINK-BROKEN",
+    "NOTE-FILE-UNKNOWN"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--only-new-warnings",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0",
+  "id": "LINT-DIFF-006",
+  "description": "--base で指定した基準版を解決できない場合、--only-new-warnings でも安全側として警告を絞り込まず EXT-BASE-UNAVAILABLE を含む全件を返す",
+  "covers": [
+    "EXT-BASE-UNAVAILABLE",
+    "EXT-CORE-CHECK-FAILED",
+    "GLOSSARY-FORBID-TERM"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--base",
+    "nonexistent-ref",
+    "--only-new-warnings",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

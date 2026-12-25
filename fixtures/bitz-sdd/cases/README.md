@@ -1,8 +1,8 @@
 # bitz-sdd の受入れの fixture
 
-`bitz-sdd` の受入れの fixture である。第1段（note の検査）、第2段（JOURNAL と spike、放置した TASK の報告）、第3段（MS と PLAN の静的な検査、TASK のリスクの帯、report --overdue）、第4段（PLAN の通過の条件の評価、記録の古さ、検査の保護）、第5段の前半（書くコマンドの `record verify`、`journal add`、`plan new`）と後半（段階の通過の記録の `plan pass` と `record verify --plan`）を含み、その後の使いにくさの改良（止まった理由、足りない確認、変更を見るコマンド、`record verify --plan --all-phases`）と、文書のつながり（`links`、`graph`、切れたリンクの正しいパスの提示）、実地の利用で見つけた使いにくさの改良（記録した後の `manual` の評価し直し、記録の中の手元の絶対パスの警告 `EXT-RECORD-LOCAL-PATH`）、用語集 spec と `lint` の用語集検査（`.spec/glossary/*.yaml`）、単一・複合ワークスペースのドキュメント生成 `doc build` / `--check` と章立てマニフェスト検査（`.spec/extensions/bitz-doc.yaml`）、変えたファイルと TASK の変更範囲の比較 `scope` までの規範（0.16.0）に期待値を合わせている。形と道具の契約は
+`bitz-sdd` の受入れの fixture である。第1段（note の検査）、第2段（JOURNAL と spike、放置した TASK の報告）、第3段（MS と PLAN の静的な検査、TASK のリスクの帯、report --overdue）、第4段（PLAN の通過の条件の評価、記録の古さ、検査の保護）、第5段の前半（書くコマンドの `record verify`、`journal add`、`plan new`）と後半（段階の通過の記録の `plan pass` と `record verify --plan`）を含み、その後の使いにくさの改良（止まった理由、足りない確認、変更を見るコマンド、`record verify --plan --all-phases`）と、文書のつながり（`links`、`graph`、切れたリンクの正しいパスの提示）、実地の利用で見つけた使いにくさの改良（記録した後の `manual` の評価し直し、記録の中の手元の絶対パスの警告 `EXT-RECORD-LOCAL-PATH`）、用語集 spec と `lint` の用語集検査（`.spec/glossary/*.yaml`）、単一・複合ワークスペースのドキュメント生成 `doc build` / `--check` と章立てマニフェスト検査（`.spec/extensions/bitz-doc.yaml`）、変えたファイルと TASK の変更範囲の比較 `scope`、`lint` の基準版からの差分警告表示 `--only-new-warnings` までの規範（0.17.0）に期待値を合わせている。形と道具の契約は
 [`plugins/bitz-sdd/spec/03_fixtureの形式.md`](../../../plugins/bitz-sdd/spec/03_fixtureの形式.md) による。
-期待値は、規範（`plugins/bitz-sdd/spec/01_共通契約.md`、`02_note.md`、`04_journal.md`、`05_spike.md`、`06_ms.md`、`07_plan.md`、`08_plan_status.md`、`09_write_commands.md`、`10_plan_pass.md`、`11_links.md`、`12_glossary.md`、`13_doc_build.md`、`14_scope.md`）と `plugins/bitz-sdd/schemas/` だけを根拠に決め、実装を読んで合わせていない。
+期待値は、規範（`plugins/bitz-sdd/spec/01_共通契約.md`、`02_note.md`、`04_journal.md`、`05_spike.md`、`06_ms.md`、`07_plan.md`、`08_plan_status.md`、`09_write_commands.md`、`10_plan_pass.md`、`11_links.md`、`12_glossary.md`、`13_doc_build.md`、`14_scope.md`、`15_lint_diff.md`）と `plugins/bitz-sdd/schemas/` だけを根拠に決め、実装を読んで合わせていない。
 
 ## 道具
 
@@ -27,7 +27,7 @@
 - `HOME` を一時ディレクトリに変えても uv のキャッシュと Python を使い直せるよう、`UV_CACHE_DIR` と `UV_PYTHON_INSTALL_DIR` が未設定なら、`uv cache dir` と `uv python dir` の値を渡す（03 §3 の4）。
 - 段のコミットのメッセージは、段の配列の1始まりの番号で `step <番号>` とする（03 §3 の3）。`report --stale` の期待値の `lastCommit` は、この道具で段を行った作業ツリーで
   `git log -1 -- <パス>` が返すコミットの ID であり、作者と記録者と日時とメッセージを固定しているので、どの環境でも同じになる。
-- `validate_fixtures.py` は、03 §5 の1〜6に加えて、期待値が 01 §6.1 と §6.2（重大度、状態、並びとまとめ、行番号、終了コード）、02 §11 と 04 §8（items の並び、note と TASK のそれぞれの閾値、noteDays と taskDays）、06 §7（report --overdue の並び、passed の診断が空）、08 §1、§4、§4.1 と §8（状態、今の段階、passable、null の範囲、並び、`nextTasksReason` と `otherTasks` の対応、error の形）、09 §1.1、§1.4、§3.5、§3.5.1、§4.5、§5.4（書いたファイルの置き場と、`written`、`records`、`task`、`plan` の対応、`record verify` の状態と `EXT-RECORD-LOCAL-PATH` のパス）、10 §4〜§7（`ready` と状態、`manual` の条件の結果（記録したら `passed`、ほかは `unknown`）、確認の項目の番号と並び、受け付けない確認の result、足りない確認の診断、`changeCommands` のパス）、11 §1、§4〜§6（`links` と `graph` の状態と診断と終了コード、出入りの配列の並び、自分の ID の扱い、図の節点の並びと距離と辺、`root`、`nodes`、`edges` から決まる `mermaid`、`suggestions` の target の重複と `./`）、13 §1.2・§3・§6・§7（`doc build` の状態・`checkOnly`・`outputDir`・`written`/`unchanged`/`deleted`・`DOC-BUILD-STALE`・`files`・`.bitz-doc-manifest.json` の整合）、14 §1、§3.2、§5、§6（`scope` の状態と終了コード、止まる手順ごとの診断、配列の並び、分類の重なり、`requested`・`compared`・`waiting`・`added`・`inside` の TASK の対応、記録の `task` と `compared`）、01 §3 の版（0.16.0）と食い違わないことも確かめる。
+- `validate_fixtures.py` は、03 §5 の1〜6に加えて、期待値が 01 §6.1 と §6.2（重大度、状態、並びとまとめ、行番号、終了コード）、02 §11 と 04 §8（items の並び、note と TASK のそれぞれの閾値、noteDays と taskDays）、06 §7（report --overdue の並び、passed の診断が空）、08 §1、§4、§4.1 と §8（状態、今の段階、passable、null の範囲、並び、`nextTasksReason` と `otherTasks` の対応、error の形）、09 §1.1、§1.4、§3.5、§3.5.1、§4.5、§5.4（書いたファイルの置き場と、`written`、`records`、`task`、`plan` の対応、`record verify` の状態と `EXT-RECORD-LOCAL-PATH` のパス）、10 §4〜§7（`ready` と状態、`manual` の条件の結果（記録したら `passed`、ほかは `unknown`）、確認の項目の番号と並び、受け付けない確認の result、足りない確認の診断、`changeCommands` のパス）、11 §1、§4〜§6（`links` と `graph` の状態と診断と終了コード、出入りの配列の並び、自分の ID の扱い、図の節点の並びと距離と辺、`root`、`nodes`、`edges` から決まる `mermaid`、`suggestions` の target の重複と `./`）、13 §1.2・§3・§6・§7（`doc build` の状態・`checkOnly`・`outputDir`・`written`/`unchanged`/`deleted`・`DOC-BUILD-STALE`・`files`・`.bitz-doc-manifest.json` の整合）、14 §1、§3.2、§5、§6（`scope` の状態と終了コード、止まる手順ごとの診断、配列の並び、分類の重なり、`requested`・`compared`・`waiting`・`added`・`inside` の TASK の対応、記録の `task` と `compared`）、01 §3 の版（0.17.0）と食い違わないことも確かめる。
   `expected.json` の `text`（03 §4）は、`graph` の text の形の fixture だけに書け、mermaid の文字列の形（`graph LR`、節点、辺、`style` の行と最後の LF）であることを確かめる。`graph` の text の形の error は標準出力へ何も書かない（11 §5）ので、`stdout: "empty"` で終了コード3を認め、そのときは `stderr: "nonempty"` を求める（03 §5 の5 の例外）。
   `EXT-CORE-INDEX-UNAVAILABLE` と `EXT-INPUT-CHANGED` は fixture で作れない（fixture の Core は索引を持ち、CLI の実行の途中に Core の文書を変えられない）ので、陽性の例を求めず、陰性の例だけを求める（03 §5 の3 の例外。実装の単体試験で確かめる）。
   `result` のスキーマの検証では、比べない `message` に空の文字列を、`plan status` と `plan pass` の `reasons` に空の配列を補う（スキーマはどちらも必須とするため。03 §5 の1）。
@@ -259,6 +259,8 @@
 | `ARGS-186` | scope の ID の後の未知のオプション（--plan）は引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる | — | 14 §1、01 §3（未知のオプション）、§6.2 |
 | `ARGS-187` | 値の欠けた --base の scope は引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる | — | 14 §1、01 §3（値の欠けたオプション）、§6.2 |
 | `ARGS-188` | scope の --base の2回の指定は引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる | — | 14 §1、01 §3（同じオプションの2回以上の指定）、§6.2 |
+| `ARGS-189` | lint の --only-new-warnings の2回の指定は引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる | — | 15 §1、01 §3（同じオプションの2回以上の指定）、§6.2 |
+| `ARGS-190` | lint 以外のコマンドへの --only-new-warnings の指定は引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる | — | 15 §1、01 §3（引数の誤り）、§6.2 |
 | `DOC-ARGS-001` | doc の後に build がない場合は引数の誤り（終了コード 4）になる | — | 13 §1.1、01 §3、§6.2 |
 | `DOC-ARGS-002` | doc の後に build 以外のサブコマンドがある場合は引数の誤り（終了コード 4）になる | — | 13 §1.1、01 §3、§6.2 |
 | `DOC-ARGS-003` | doc build に位置引数がある場合は引数の誤り（終了コード 4）になる | — | 13 §1.1、01 §3、§6.2 |
@@ -670,6 +672,12 @@
 | `LINKS-011` | TASK の ID は JOURNAL でなく TASK の文書を指し、JOURNAL からは journal の関係が入り、JOURNAL のファイルへのリンクは TASK へ入るリンクでない | `EXT-DOCUMENT-UNAVAILABLE` | 11 §2.2（TASK と JOURNAL）、§3.1 の journal、§3.2、§3.3 |
 | `LINKS-012` | links は Core の check を行わないので、関係の参照先がなく Core の check が通らなくても、索引が通れば EXT-CORE-CHECK-FAILED を返さずに passed になる | `EXT-CORE-CHECK-FAILED` | 11 §1 の1（check を行わない）、§2.1 |
 | `LINKS-013` | TASK の x-plan は、値が PLAN の ID の形の文字列なら、x-phase がなくても、ほかの拡張のフィールド（x-risk）が誤っていても、PLAN へ入る x-plan の関係になる | — | 11 §3.1（x-plan の値の形だけで決まる） |
+| `LINT-DIFF-001` | 基準版に既存在警告（GLOSSARY-FORBID-TERM・ADR-SIZE）があり現行で増えていない場合、lint --only-new-warnings は警告 0 件で passed・終了コード 0 になる | `ADR-SIZE`、`GLOSSARY-FORBID-TERM` | 15 §3〜§6、REQ-029 AC-02・AC-04 |
+| `LINT-DIFF-002` | 基準版に既存在警告がある状態で --only-new-warnings を指定しない通常の lint は既存在警告をそのまま全件返し passed_with_warnings・終了コード 0 になる | `ADR-SIZE`、`GLOSSARY-FORBID-TERM` | 15 §1、01 §6.1・§6.2、REQ-029 AC-01 |
+| `LINT-DIFF-003` | 行番号ずれ・用語の正式名変更・既存サイズ超過文書の行数変動は新規警告にならず、新規追加の禁止語行と新規サイズ超過文書だけが警告として残る | `ADR-SIZE`、`GLOSSARY-FORBID-TERM` | 15 §4〜§6、REQ-029 AC-03・AC-04 |
+| `LINT-DIFF-004` | 既存文書が未変更でも、用語集へ新しい禁止語を追加したことで新しく発生した GLOSSARY-FORBID-TERM は新規警告として出力される | `GLOSSARY-FORBID-TERM` | 15 §4・§5、REQ-029 AC-03 |
+| `LINT-DIFF-005` | error（LINK-BROKEN）・info（DOC-ORPHAN）・常に残す警告（NOTE-FILE-UNKNOWN）は基準版からあっても --only-new-warnings で残り、既存在の GLOSSARY-FORBID-TERM だけが相殺される | `DOC-ORPHAN`、`GLOSSARY-FORBID-TERM`、`LINK-BROKEN`、`NOTE-FILE-UNKNOWN` | 15 §3・§5・§6、REQ-029 AC-02 |
+| `LINT-DIFF-006` | --base で指定した基準版を解決できない場合、--only-new-warnings でも安全側として警告を絞り込まず EXT-BASE-UNAVAILABLE を含む全件を返す | `EXT-BASE-UNAVAILABLE`、`EXT-CORE-CHECK-FAILED`、`GLOSSARY-FORBID-TERM` | 15 §2、01 §9、REQ-029 AC-05 |
 | `MS-AFTER-MISSING-001` | relations.after の ID の MS ファイルがなければ MS-AFTER-MISSING になる | `MS-AFTER-MISSING` | 06 §5 |
 | `MS-AFTER-MISSING-002` | after の参照先が、slug のある MS、読めない MS ファイルとして存在すれば MS-AFTER-MISSING にならない | `MS-AFTER-MISSING`、`EXT-YAML-INVALID` | 06 §5、07 §1、§2（止まったファイルも参照先として数える） |
 | `MS-DONE-001` | done の MS に仕える PLAN の最後の段階に通過の記録がなければ、仕える PLAN のどれか1つでも MS-DONE になる | `MS-DONE` | 06 §6、07 §2（通過の記録がある段階） |
@@ -1149,4 +1157,4 @@
 | `WORKSPACE-001` | --workspace の相対パスのワークスペースを検査し、パスはそのワークスペースのルートからの相対で返す | `NOTE-SECTIONS` | 01 §2 の1と2、結果のパス |
 | `WORKSPACE-002` | ワークスペースの下のディレクトリから起動しても、親の方向へ .spec/bitz.yaml を探し、パスはワークスペースのルートからの相対で返す | `NOTE-SECTIONS` | 01 §2 の1と2 |
 
-規範の節は、`01` が `01_共通契約.md`、`02` が `02_note.md`、`03` が `03_fixtureの形式.md`、`04` が `04_journal.md`、`05` が `05_spike.md`、`06` が `06_ms.md`、`07` が `07_plan.md`、`08` が `08_plan_status.md`、`09` が `09_write_commands.md`、`10` が `10_plan_pass.md`、`11` が `11_links.md`、`12` が `12_glossary.md`、`13` が `13_doc_build.md`、`14` が `14_scope.md` を指す。
+規範の節は、`01` が `01_共通契約.md`、`02` が `02_note.md`、`03` が `03_fixtureの形式.md`、`04` が `04_journal.md`、`05` が `05_spike.md`、`06` が `06_ms.md`、`07` が `07_plan.md`、`08` が `08_plan_status.md`、`09` が `09_write_commands.md`、`10` が `10_plan_pass.md`、`11` が `11_links.md`、`12` が `12_glossary.md`、`13` が `13_doc_build.md`、`14` が `14_scope.md`、`15` が `15_lint_diff.md` を指す。

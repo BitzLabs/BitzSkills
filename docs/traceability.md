@@ -296,3 +296,9 @@
 | `REQ-028:AC-06` | [REQ-028](specs/REQ-028.md) | - | [TASK-060](archive/TASK-060.md) | - | ✅ `tests/skills/test_quality_doc_cli.py`, `tests/skills/test_quality_doc_core.py` |
 | `REQ-028:AC-07` | [REQ-028](specs/REQ-028.md) | - | [TASK-060](archive/TASK-060.md) | - | ✅ `tests/skills/test_quality_doc_cli.py` |
 | `REQ-028:AC-08` | [REQ-028](specs/REQ-028.md) | - | [TASK-060](archive/TASK-060.md) | - | ✅ `tests/skills/test_quality_doc_cli.py` |
+| `REQ-029:AC-01` | [REQ-029](specs/REQ-029.md) | - | [TASK-061](archive/TASK-061.md), [TASK-062](archive/TASK-062.md) | - | ✅ `tests/bitz-sdd/test_lint_diff.py` |
+| `REQ-029:AC-02` | [REQ-029](specs/REQ-029.md) | - | [TASK-061](archive/TASK-061.md), [TASK-062](archive/TASK-062.md) | - | ✅ `tests/bitz-sdd/test_lint_diff.py`, `tests/unit/bitz-sdd/test_lint_diff.py` |
+| `REQ-029:AC-03` | [REQ-029](specs/REQ-029.md) | - | [TASK-061](archive/TASK-061.md), [TASK-062](archive/TASK-062.md) | - | ✅ `tests/bitz-sdd/test_lint_diff.py`, `tests/unit/bitz-sdd/test_lint_diff.py` |
+| `REQ-029:AC-04` | [REQ-029](specs/REQ-029.md) | - | [TASK-061](archive/TASK-061.md), [TASK-062](archive/TASK-062.md) | - | ✅ `tests/bitz-sdd/test_lint_diff.py`, `tests/unit/bitz-sdd/test_lint_diff.py` |
+| `REQ-029:AC-05` | [REQ-029](specs/REQ-029.md) | - | [TASK-061](archive/TASK-061.md), [TASK-062](archive/TASK-062.md) | - | ✅ `tests/bitz-sdd/test_lint_diff.py` |
+| `REQ-029:AC-06` | [REQ-029](specs/REQ-029.md) | - | [TASK-061](archive/TASK-061.md), [TASK-062](archive/TASK-062.md) | - | ✅ `tests/bitz-sdd/test_lint_diff.py` |

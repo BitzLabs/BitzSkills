@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -61,6 +62,21 @@ def _walk_markdown(directory: Path, relative: str) -> list[tuple[Path, str]]:
         elif entry.is_file and entry.name.endswith(".md"):
             found.append((entry.path, child_relative))
     return found
+
+
+def scan_core_documents_from_mapping(
+    contents_by_directory: Mapping[str, Mapping[str, bytes]],
+    directories: tuple[str, ...] = CORE_DIRECTORIES,
+) -> list[CoreDocument]:
+    """ディレクトリ名 → (相対パス → バイト列) の写像から Core 文書を読む（基準版スナップショット用）。"""
+    documents: list[CoreDocument] = []
+    for name in directories:
+        entries = contents_by_directory.get(name, {})
+        for relative, data in sorted(entries.items()):
+            document = read_core_text(data)
+            if document is not None:
+                documents.append(CoreDocument(directory=name, path=relative, document=document))
+    return documents
 
 
 def scan_core_documents(root: Path, directories: tuple[str, ...] = CORE_DIRECTORIES) -> list[CoreDocument]:

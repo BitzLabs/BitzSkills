@@ -1,4 +1,4 @@
-# bitz-sdd 0.16.0
+# bitz-sdd 0.17.0
 
 BitzSkills 2系の仕様計画・進捗管理・実装・収束を支援する日本語スキルの試作版。1系とは別の実装である。
 計画の入口は `skills/sdd-plan/SKILL.md`、実装の入口は `skills/sdd-implement/SKILL.md`、
@@ -61,11 +61,12 @@ Core実行体は別途導入する。スキルの正本はリポジトリのSDD�
 0.14.0で、単一ワークスペースの仕様文書から GFM ドキュメントを安全・決定論的に生成し鮮度を検査する `doc build` / `--check` と、章立てマニフェスト（`.spec/extensions/bitz-doc.yaml`）の `lint` 検査（規範は [`spec/13_doc_build.md`](spec/13_doc_build.md)）を加えた。
 0.15.0で、`doc build` / `--check` の複合ワークスペース対応（ルートと全メンバーの `<workspace-id>/` 出力、全体表紙、横断リンク・逆引き・テスト対応、用語集のワークスペース単位完全独立、`exclude` 配下の入れ子複合ワークスペースと独立単一ワークスペース。規範は [`spec/13_doc_build.md`](spec/13_doc_build.md) §7）を加えた。
 0.16.0で、変えたファイルをTASKの変更範囲（`changes`）と比べ、範囲の外のものを示す `scope`（規範は [`spec/14_scope.md`](spec/14_scope.md)）を加えた。
+0.17.0で、`lint` に基準版から増えた警告だけを表示する `--only-new-warnings` オプション（規範は [`spec/15_lint_diff.md`](spec/15_lint_diff.md)）を加えた。
 CLIはCoreの公開のCLIとJSONの結果だけを使い（`bitz doctor`、`bitz check --full`・`bitz check --all-workspaces` と、`record verify`での`bitz verify`、`links`・`graph`・用語集検査・`doc build`・章立てマニフェスト検査での `bitz index`・`bitz index --all-workspaces`）、Coreの内部APIに依存しない。
 Coreの仕様文書を書き換えず、Coreの結果を変えない。
 
 ```text
-bitz-sdd lint [--workspace <パス>] [--base <リビジョン>] [--format json|text]
+bitz-sdd lint [--workspace <パス>] [--base <リビジョン>] [--only-new-warnings] [--format json|text]
 bitz-sdd report --stale [--workspace <パス>] [--note-days <日数>] [--task-days <日数>] [--now] [--format json|text]
 bitz-sdd report --overdue [--workspace <パス>] [--now] [--format json|text]
 bitz-sdd plan status <PLAN-ID> [--workspace <パス>] [--base <リビジョン>] [--format json|text]
@@ -96,7 +97,7 @@ bitz-sdd scope [<TASK-ID>...] --base <リビジョン> [--workspace <パス>] [-
 - 試験: 単体試験は `uv run --project plugins/bitz-sdd python -m unittest discover -s tests/bitz-sdd -p 'test_*.py'`、
   unit の層の単体試験は `uv run --project plugins/bitz-sdd python tests/tools/unit_runner.py tests/unit/bitz-sdd/test_*.py`（UnitRunner。REQ-007）、
   受入れの fixture は `uv run fixtures/bitz-sdd/run_fixtures.py --jobs 6`（形の監査は同じく `validate_fixtures.py`、道具の試験は `uv run fixtures/run_fixture_tests.py --target bitz-sdd`）。
-- 0.4.0〜0.16.0はCLIを足すか改めた版である。4つのスキルの本文の版は、各 `SKILL.md` の `metadata.version` で管理する。`evals/skills/sdd/batches/` の測定条件は0.3.0で測った記録で、
+- 0.4.0〜0.17.0はCLIを足すか改めた版である。4つのスキルの本文の版は、各 `SKILL.md` の `metadata.version` で管理する。`evals/skills/sdd/batches/` の測定条件は0.3.0で測った記録で、
   候補の版がplugin.jsonと一致しないので、0.4.0以降の下では起動しない（`evals/skills/sdd/batch.py`）。スキルを測り直すときは、新しい測定条件を今の版で作る。
 
 ### 導入とスキルからの使い方
@@ -125,6 +126,19 @@ bitz-sdd graph PLAN-001 --depth 2 > plan-001.mmd
 
 lintは、切れたリンクの参照先のファイル名にあるID（`NOTE-002.md` の `NOTE-002` など）の文書が別のパスにちょうど1つあれば、`LINK-BROKEN` の診断の `suggestions` に、リンクを書いた文書からの正しい相対パスを示す。
 lintはCoreの索引を使わないので、Coreの文書は `check --full` が通過したときだけ候補にする。
+
+### `lint` で基準版から増えた警告だけを見る
+
+既存の警告が多数残っているワークスペースで、今回の変更で新しく増えた警告だけを確認するには、`lint` に `--only-new-warnings` を付ける。ファイルや Git の状態は変更しない。規範は [`spec/15_lint_diff.md`](spec/15_lint_diff.md) にある。
+
+```text
+bitz-sdd lint --only-new-warnings                                          # HEAD からの増加分だけを表示する
+bitz-sdd lint --base "$(git merge-base origin/main HEAD)" --only-new-warnings  # PR の基準版からの増加分だけを表示する
+```
+
+- `--only-new-warnings` を付けない既定の `lint` は従来どおり全件を表示する。
+- `error`・`info` と常に残す警告（基準版固有の警告・`path` が `null` の警告・作業ツリー構造依存の警告 8 種）はすべて残し、文書内容系の警告 11 種だけ基準版の既存在警告と構造キーで 2 段階相殺する（行番号ずれ・既存サイズ超過文書の文字数・行数変動・用語の正式名変更だけでは新規警告にしない）。
+- 基準版を解決できないか読めない場合（`EXT-BASE-UNAVAILABLE`）は安全側として絞り込みを行わず全件を返す。
 
 ### 変えたファイルとTASKの変更範囲の比べ方
 

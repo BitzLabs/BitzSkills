@@ -33,6 +33,7 @@
       "pureCore": [
         "bitz_sdd",
         "bitz_sdd.graph",
+        "bitz_sdd.lint_diff",
         "bitz_sdd.scope_rules",
         "bitz_sdd.yamlstrict"
       ],
