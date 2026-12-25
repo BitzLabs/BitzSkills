@@ -1,0 +1,664 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "quality-review",
+  "advisory": true,
+  "decision": "ready",
+  "subjectCommit": "42eed206ed805631aeb90240a07f1204872bdf38",
+  "riskBand": "Q2",
+  "riskAssessment": {
+    "minimumBand": "Q2",
+    "rationale": "公開 CLI オプション --only-new-warnings の追加と bitz-sdd 0.17.0 版更新、文書内容系 11 種警告の基準版算出および 2 段階相殺を複数モジュールへ追加するため、機能・互換性・信頼性の観点から最低帯は Q2。秘密操作や不可逆データ変更はなく Q3 には該当しない。"
+  },
+  "qualityPlanPresent": true,
+  "independence": {
+    "independent": true,
+    "implementationRunId": "08bf897d-e90e-470a-ab53-ca1577a35815",
+    "reviewRunId": "9d639704-ac17-4001-8d16-f744dd637e23",
+    "freshContext": true,
+    "implementationPrivateHistoryInherited": false,
+    "leadingConclusionProvided": false,
+    "directChecks": [
+      "読んだ手順の blob ID: AGENTS.md=0b47ba8cb360253dea53ce9dc6d4a6bab141c7ca, agents/reviewer.md=eaf79804e143a9f71617dce69b55884aaa72a550, agents/review-process.md=a1b361da6fedfdf6dbe7b44b2214ca234bae6b9d, .agents/skills/quality-review/SKILL.md=a8cde48262e48cabd8b2dff774acc3ac75dba05c, .agents/skills/quality-review/references/independence-and-evidence.md=532e0e49752cf633d885265493dfa656fd847b9f, .agents/skills/quality-plan/references/structure-and-tests.md=17b0ab9011ded84d832b1f05051a1325f8cbf84f",
+      "一次資料（REQ-029.md, TASK-062.md, PLAN-020.md, 15_lint_diff.md, 12_glossary.md, TASK-062 JOURNAL, plan.json, 各証拠ファイル）と全コード差分を直接確認し、作業者の自己評価を根拠にせず全検査を再実行した（leadingConclusionProvided=false）。",
+      "UnitRunner（tests/unit/bitz-sdd/test_*.py: 63 tests OK, 遮断 0 件）および tests/bitz-sdd（438 tests OK）を直接再実行した。",
+      "受入れ fixture（fixtures/bitz-sdd/run_fixtures.py --jobs 6）を既定と --hash-seed 12345 の双方で直接再実行し、1098/1098 一致を確認した。",
+      "ArchCheck（違反 0 件・警告 4 件、新規純粋核 bitz_sdd.lint_diff は違反 0・警告 0）と BranchCoverageCheck（18/18 = 100.00%、未通過分岐 0 件）を直接再実行した。",
+      "対象コミット 42eed206 の clean 隔離クローンで bitz context TASK-062 / bitz check TASK-062 / bitz check --full / bitz verify TASK-062（すべて passed, dirty: false）および bitz-sdd doc build --check（passed）を直接確認した。",
+      "隔離クローンで live-check（既存 69 件非表示・新規 1 件検出・非変更）、mutation check 3 件（すべて unit 試験で検出）、旧版 0.16.0 vs 新版 0.17.0 の通常 lint 比較（69 件の code/severity/path/line 完全一致）を直接実施した。"
+    ]
+  },
+  "requiredEvidenceIds": [
+    "requirements",
+    "unit-tests",
+    "integration-tests",
+    "conformance",
+    "arch",
+    "branch-coverage",
+    "live-check",
+    "verify-record",
+    "diff-review",
+    "quality-plan"
+  ],
+  "collectedEvidence": [
+    {
+      "evidenceId": "requirements",
+      "source": ".spec/requirements/REQ-029.md",
+      "sha256": "946dc0d5de5e330f598be399757c6749f0caf024aaf21f42de53787a0f8ea053",
+      "subjectCommit": "42eed206ed805631aeb90240a07f1204872bdf38"
+    },
+    {
+      "evidenceId": "unit-tests",
+      "source": ".spec/extensions/bitz-quality/TASK-062/test-results.md",
+      "sha256": "3caae25fc372f0bc5915fab91ddbbffb96f7ae420c68aa2a694d5c99d00a797d",
+      "subjectCommit": "42eed206ed805631aeb90240a07f1204872bdf38"
+    },
+    {
+      "evidenceId": "integration-tests",
+      "source": ".spec/extensions/bitz-quality/TASK-062/test-results.md",
+      "sha256": "3caae25fc372f0bc5915fab91ddbbffb96f7ae420c68aa2a694d5c99d00a797d",
+      "subjectCommit": "42eed206ed805631aeb90240a07f1204872bdf38"
+    },
+    {
+      "evidenceId": "conformance",
+      "source": ".spec/extensions/bitz-quality/TASK-062/conformance.md",
+      "sha256": "7020c87a25e295aef6ced20a7ba1b61f177efb2112b5d7b43f04e7ee83468cf1",
+      "subjectCommit": "42eed206ed805631aeb90240a07f1204872bdf38"
+    },
+    {
+      "evidenceId": "arch",
+      "source": ".spec/extensions/bitz-quality/TASK-062/arch.md",
+      "sha256": "49065f5e33d6b0e71cc849d5ad3ced06823d3c45b1dffac3ed7fd406453cf76d",
+      "subjectCommit": "42eed206ed805631aeb90240a07f1204872bdf38"
+    },
+    {
+      "evidenceId": "branch-coverage",
+      "source": ".spec/extensions/bitz-quality/TASK-062/branch-coverage.md",
+      "sha256": "f9db64818ca892bef67341542b1df7191f06ba1f2adc3a3c90bce2ed093a4620",
+      "subjectCommit": "42eed206ed805631aeb90240a07f1204872bdf38"
+    },
+    {
+      "evidenceId": "live-check",
+      "source": ".spec/extensions/bitz-quality/TASK-062/live-check.md",
+      "sha256": "db4287512eee26f9b835786c200030d53aad023d1b4c2123ae250b26af53f945",
+      "subjectCommit": "42eed206ed805631aeb90240a07f1204872bdf38"
+    },
+    {
+      "evidenceId": "verify-record",
+      "source": ".spec/extensions/bitz-sdd/TASK-062/observations/verify-50de25adf74e9a146c1613eb8c3986f1b2074bd5.json",
+      "sha256": "cf6c4876ca0558ac3046f117621ad8bf3ff5f6706759bb33b69cc59504313d63",
+      "subjectCommit": "42eed206ed805631aeb90240a07f1204872bdf38"
+    },
+    {
+      "evidenceId": "diff-review",
+      "source": ".spec/extensions/bitz-quality/TASK-062/diff-review.md",
+      "sha256": "73caf8f22a8e6b2d7c4b39ab335c876ae20a21f841f187a35cd0add36948ad81",
+      "subjectCommit": "42eed206ed805631aeb90240a07f1204872bdf38"
+    },
+    {
+      "evidenceId": "quality-plan",
+      "source": ".spec/extensions/bitz-quality/TASK-062/plan.json",
+      "sha256": "7346febe948828fe2928af46d14c9bfdf19703fc17dc28b9e909018699395878",
+      "subjectCommit": "42eed206ed805631aeb90240a07f1204872bdf38"
+    }
+  ],
+  "missingEvidenceIds": [],
+  "coreResults": [
+    {
+      "operation": "context",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "stdout (isolated clean clone of 42eed206)",
+      "sha256": "f0dc0dcd09ea4767afca2e196703600cfe5f1a26f72526be6ee9f84be664d63b",
+      "subjectCommit": "42eed206ed805631aeb90240a07f1204872bdf38",
+      "role": "current_gate",
+      "roleReason": "対象コミット 42eed206 の clean 隔離クローンで独立レビュー担当が直接取得した TASK-062 の context 一次結果",
+      "argv": [
+        "bitz",
+        "context",
+        "TASK-062",
+        "--purpose",
+        "interpret",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "context",
+        "status": "passed",
+        "purpose": "interpret",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "roots": [
+          "TASK-062"
+        ],
+        "contextDigest": "sha256:1e0fbfe03028dc6b53ea0b90411fb304fb94238c9d6d0f1df9fc9b473c25952a",
+        "revision": {
+          "commit": "42eed206ed805631aeb90240a07f1204872bdf38",
+          "dirty": false
+        },
+        "resolution": {
+          "complete": true,
+          "documentCount": 3,
+          "unresolvedStrongRelations": 0
+        },
+        "projection": {
+          "detail": "standard",
+          "expanded": []
+        },
+        "documents": [
+          {
+            "id": "TASK-062",
+            "kind": "task",
+            "status": "open",
+            "role": "root",
+            "path": ".spec/tasks/TASK-062.md",
+            "projection": "full",
+            "reachedBy": [
+              "root"
+            ],
+            "statementRefs": [],
+            "frontmatter": {
+              "id": "TASK-062",
+              "title": "bitz-sdd lint に --only-new-warnings を実装する",
+              "status": "open",
+              "relations": {
+                "addresses": [
+                  "REQ-029:AC-01",
+                  "REQ-029:AC-02",
+                  "REQ-029:AC-03",
+                  "REQ-029:AC-04",
+                  "REQ-029:AC-05",
+                  "REQ-029:AC-06"
+                ],
+                "requires": [
+                  "TASK-061"
+                ]
+              },
+              "changes": [
+                ".spec/extensions/bitz-quality/TASK-062/",
+                ".spec/extensions/bitz-sdd/TASK-062/",
+                ".spec/requirements/REQ-029.md",
+                "fixtures/bitz-sdd/",
+                "plugins/bitz-sdd/",
+                "tests/bitz-sdd/",
+                "tests/tools/arch-config.json",
+                "tests/unit/bitz-sdd/"
+              ]
+            },
+            "bodyText": "# TASK-062 bitz-sdd lint に --only-new-warnings を実装する\n\n## Objective\n\n`TASK-061` の規範と受入れ fixture に従い、`bitz-sdd lint --only-new-warnings` を実装し、版を `0.17.0` にする。純粋核・結合試験を追加して `REQ-029` の `tests` に登録し、`plugins/bitz-sdd/README.md` に使い方を追記する。\n\n## 構造メモ\n\n- 責務: 新しい純粋核モジュール `plugins/bitz-sdd/src/bitz_sdd/lint_diff.py` は、現行診断リストと基準版既存在警告リストを受け取り、`error`・`info`・常に残す警告（基準版固有警告およびファイルシステム構造依存警告 8 種）を保持したうえで、構造キー `key`（`GLOSSARY-FORBID-TERM` は `(matchedWord, termId)`、その他は空）による 2 段階相殺（`(path, line, code, key)` 完全一致 → `(path, code, key)` 行番号昇順一致）で増えた警告だけを残す絞り込みを担う。基準版スナップショットへの `.spec/glossary/` 読込み、基準版設定（`snapshot.config`）と基準版 Core 文書フロントマターの `relations.supersedes` を使った既存在警告（`REQ-029` 所定の文書内容系 11 種）の収集、および CLI 引数解析は外殻（`basever.py`・`lint.py`・`cli.py`）に置く。\n- 境界: 純粋核 `lint_diff.py` は標準ライブラリと `diagnostics.Diagnostic` 等のデータ型のみを受け取り、Git・ファイル・Core の I/O を一切行わない。`tests/tools/arch-config.json` の `bitz_sdd.pureCore` に `bitz_sdd.lint_diff` を追加する。\n- 試験の層: `AC-02`・`AC-03`・`AC-04` の相殺・保持ロジックは `unit`（`tests/unit/bitz-sdd/test_lint_diff.py`、`UnitRunner`）、`AC-01`・`AC-05`・`AC-06` および実 Git リポジトリでの `HEAD` 既定・`--base` 指定・用語集追加・行ずれ非検出は `integration`（`tests/bitz-sdd/test_lint_diff.py`）、コマンド全体は `conformance`（`fixtures/bitz-sdd/`）、依存の向きと分岐カバレッジは `arch`（`ArchCheck`・`BranchCoverageCheck`）で確かめる。\n\n## Completion Criteria\n\n- `bitz-sdd` の `unit`（`UnitRunner`）と `integration` 試験、および `fixtures/bitz-sdd/run_fixtures.py` 全件（`--hash-seed` 変更含む）が通過する\n- `ArchCheck` に違反がなく、`BranchCoverageCheck` の結果を記録している\n- このリポジトリ自身で `bitz-sdd lint --only-new-warnings` を隔離確認した結果を記録している\n- `record verify` が通過し、品質計画（`plan.json`）・証拠・独立品質レビュー（`review.json`）が `.spec/extensions/bitz-quality/TASK-062/` に記録されている\n",
+            "untrustedText": true
+          },
+          {
+            "id": "REQ-029",
+            "kind": "requirement",
+            "status": "approved",
+            "role": "requirement",
+            "path": ".spec/requirements/REQ-029.md",
+            "projection": "full",
+            "reachedBy": [
+              "addresses:TASK-062"
+            ],
+            "statementRefs": [
+              "REQ-029:AC-01",
+              "REQ-029:AC-02",
+              "REQ-029:AC-03",
+              "REQ-029:AC-04",
+              "REQ-029:AC-05",
+              "REQ-029:AC-06"
+            ],
+            "frontmatter": {
+              "id": "REQ-029",
+              "title": "bitz-sdd lint で基準版から増えた警告だけを表示できるオプションを提供する",
+              "status": "approved",
+              "relations": {
+                "related": [
+                  "REQ-009",
+                  "REQ-027"
+                ]
+              },
+              "tests": [
+                {
+                  "path": "tests/bitz-sdd/test_lint_diff.py",
+                  "covers": [
+                    "REQ-029:AC-01",
+                    "REQ-029:AC-02",
+                    "REQ-029:AC-03",
+                    "REQ-029:AC-04",
+                    "REQ-029:AC-05",
+                    "REQ-029:AC-06"
+                  ],
+                  "command": "bitz-sdd"
+                },
+                {
+                  "path": "tests/unit/bitz-sdd/test_lint_diff.py",
+                  "covers": [
+                    "REQ-029:AC-02",
+                    "REQ-029:AC-03",
+                    "REQ-029:AC-04"
+                  ],
+                  "command": "unit-sdd"
+                }
+              ]
+            },
+            "bodyText": "# REQ-029 bitz-sdd lint で基準版から増えた警告だけを表示できるオプションを提供する\n\n## Intent\n\nこのリポジトリのように既存の用語警告（`GLOSSARY-FORBID-TERM`）やサイズ警告（`ADR-SIZE`・`TASK-SIZE`）が多数残っているワークスペースでは、`bitz-sdd lint` を実行するたびに既存の警告が大量に出力され、今回の変更で新しく増えた警告が埋もれてしまう。\n[提案50](../../docs/04.提案資料/50_GitHub支援の開発の振り返りとスキル・レビューの改善案.md) §3.2 の W6 として、`bitz-sdd lint` に新しいオプション `--only-new-warnings` を追加し、既存の既定出力（全件表示）との後方互換を保ったまま、基準版から増えた `warning` だけを確認できるようにする。動作の詳細は `plugins/bitz-sdd/spec/` の規範を正本とする。\n\n本 REQ で使う語は次のとおりとする。\n\n- LintDiff: `bitz-sdd lint` に `--only-new-warnings` オプションを指定したときの差分警告表示機能\n- 基準版: `--base` で指定したコミット（省略時は既定どおり `HEAD`。`--base` 省略時に Git リポジトリがないかコミットがない場合は既存契約 `01_共通契約.md` §9 と同じく空の基準版［既存在警告 0 件］として扱い、`EXT-BASE-UNAVAILABLE` は出さず現行の警告を全件返す）\n- 既存在警告: 基準版のスナップショット（`.spec/notes/`、Core 4 ディレクトリ、`.spec/journal/`、`.spec/plans/`、`.spec/glossary/`、`.spec/extensions/bitz-sdd.yaml` の通常ファイル）と基準版の設定に対して、文書内容から決定論的に判定できる警告規則（`GLOSSARY-FORBID-TERM`、`GLOSSARY-RELATED-MISSING`、`ADR-SIZE`、`TASK-SIZE`、`NOTE-SIZE`、`JOURNAL-SIZE`、`NOTE-FACT-EVIDENCE`、`JOURNAL-ORDER`、`EXT-RELATED-MISSING`、`MS-ORDER-TARGET`、および基準版 Core 文書フロントマターの `relations.supersedes` から算出する `GLOSSARY-DEFINED-BY-SUPERSEDED`）を適用した `warning` の集合。`GLOSSARY-FORBID-TERM` の基準版側での置換済み（`superseded`）除外も、`bitz index` ではなく基準版 Core 文書のフロントマターから算出する\n- 常に残す警告: 基準版固有の警告（`PLAN-CHECK-CHANGED`・`PLAN-REGRESSION`・`EXT-BASE-UNAVAILABLE`・`path` が `null` の警告）および作業ツリーのディレクトリ構造・非通常ファイル・`.gitignore` 対象に依存するため基準版スナップショットで完全再現できない警告（`NOTE-FILE-UNKNOWN`、`JOURNAL-FILE-UNKNOWN`、`PLANS-FILE-UNKNOWN`、`GLOSSARY-FILE-UNKNOWN`、`NOTE-ATTACH-ORPHAN`、`NOTE-ATTACH-UNUSED`、`SPIKE-NOTE`、`SPIKE-LEFTOVER`）\n\n## Acceptance Criteria\n\n- [REQ-029:AC-01] [ACTOR:LintDiff] [WHEN] `bitz-sdd lint` に `--only-new-warnings` を指定せず実行した場合 [MUST] [THEN] 既存の `bitz-sdd lint` と同一の診断・状態・終了コードを返す。\n- [REQ-029:AC-02] [ACTOR:LintDiff] [WHEN] `bitz-sdd lint --only-new-warnings` を実行し、基準版が読める場合（空の基準版を含む） [MUST] [THEN] `error` および `info` の診断と常に残す警告はすべて残し、その他の `warning` 診断については基準版の既存在警告を差し引いた増加分だけを返す。\n- [REQ-029:AC-03] [ACTOR:LintDiff] [WHEN] 基準版の既存在警告と現行の `warning` 診断を照合する場合 [MUST] [THEN] `message` の自然文には依存せず、診断の構造キー `key`（`GLOSSARY-FORBID-TERM` は `(matchedWord, termId)`、その他の警告は空）を用いて、まず `(path, line, code, key)` の完全一致を 1 対 1 で相殺し、残った診断について `(path, code, key)` の一致を 1 対 1 で相殺する（同一キー内は現行の行番号が小さい順に相殺する。`line` が `null` の診断は `(path, code, key)` で 1 対 1 相殺する）。これにより、既存文書の行番号ずれや既存のサイズ超過文書の文字数・行数変動、用語の正式名（`ja`）変更だけでは新規警告とせず、同じファイル内で警告が増えた場合および用語集への禁止語追加で新しく発生した警告は新規警告として返す。\n- [REQ-029:AC-04] [ACTOR:LintDiff] [WHEN] `--only-new-warnings` 指定時の絞り込み後に `error` 診断がなく `warning` 診断も 0 件になった場合 [MUST] [THEN] 結果の `status` を `\"passed\"`、終了コードを `0` とする。`error` 診断がなく `warning` 診断が 1 件以上残る場合は `status` を `\"passed_with_warnings\"`、終了コードを `0` とする。\n- [REQ-029:AC-05] [ACTOR:LintDiff] [IF_ERROR] `--only-new-warnings` 指定時に基準版を解決できないか読めない場合（`EXT-BASE-UNAVAILABLE`） [MUST] [THEN] 安全側として `warning` の絞り込みを行わず、`EXT-BASE-UNAVAILABLE` を含む全件の診断を返す。\n- [REQ-029:AC-06] [ACTOR:LintDiff] [ALWAYS] [MUST] [CONSTRAINT] `--only-new-warnings` 指定時の JSON 出力は既存の `lint-result.schema.json` に適合し、ワークスペースのファイル・Git の参照・インデックスを変更せず、`PYTHONHASHSEED` の違いによらず同一の出力を返す。\n\n## Verification\n\n- 既存在警告との 2 段階相殺アルゴリズム（構造キー `key` による `(path, line, code, key)` 完全一致 → `(path, code, key)` 一致）と常に残す警告・`error`/`info` の保持は純粋核に置き、`tests/unit/bitz-sdd/test_lint_diff.py`（`unit` 層、`UnitRunner`）で検証する予定。\n- 実際の Git リポジトリ上での `--base` 指定・`HEAD` 既定・行番号ずれ非検出・新規警告検出・用語集禁止語追加検出・基準版解決不能時の安全側フォールバック・非変更は、`tests/bitz-sdd/test_lint_diff.py`（`integration` 層）および受入れ fixture（`fixtures/bitz-sdd/cases/`）で検証する予定。\n- このリポジトリ自身に対する `bitz-sdd lint --base origin/main --only-new-warnings` の実地確認を `PLAN-020` の P2 の `manual` 条件で確かめる。\n- いずれの新規試験も現時点では未実装のため、`tests` フィールドへの登録は `PLAN-020` の P2（`TASK-062`）で実装・確認後に行う。\n",
+            "untrustedText": true
+          },
+          {
+            "id": "TASK-061",
+            "kind": "task",
+            "status": "done",
+            "role": "work",
+            "path": ".spec/tasks/TASK-061.md",
+            "projection": "full",
+            "reachedBy": [
+              "requires:TASK-062"
+            ],
+            "statementRefs": [],
+            "frontmatter": {
+              "id": "TASK-061",
+              "title": "bitz-sdd lint --only-new-warnings の規範と受入れ fixture を作る",
+              "status": "done",
+              "relations": {
+                "addresses": [
+                  "REQ-029:AC-01",
+                  "REQ-029:AC-02",
+                  "REQ-029:AC-03",
+                  "REQ-029:AC-04",
+                  "REQ-029:AC-05",
+                  "REQ-029:AC-06"
+                ]
+              },
+              "changes": [
+                ".spec/extensions/bitz-sdd/TASK-061/",
+                "fixtures/bitz-sdd/",
+                "plugins/bitz-sdd/spec/"
+              ]
+            },
+            "bodyText": "# TASK-061 bitz-sdd lint --only-new-warnings の規範と受入れ fixture を作る\n\n## Objective\n\n`REQ-029`（`AC-01`〜`AC-06`）に基づき、`plugins/bitz-sdd/spec/` に `--only-new-warnings` の詳細な規範（既存在警告の算出対象、構造キーによる 2 段階相殺規則、常に残す警告の境界、空の基準版と基準版読取り不能時の安全側挙動、CLI ヘルプ）を追記し、対応する受入れ fixture を `fixtures/bitz-sdd/cases/` へ作成する。あわせて、`01_共通契約.md` §3 の版、`fixtures/bitz-sdd/validate_fixtures.py` の `TOOL_VERSION`、既存 fixture の `toolVersion`、および `fixtures/bitz-sdd/tests/test_fixture_tools.py` を `0.17.0` に更新する。\n\n## Completion Criteria\n\n- `plugins/bitz-sdd/spec/01_共通契約.md`（および関連規範）に `--only-new-warnings` の規範と版 `0.17.0` が明記されている\n- `fixtures/bitz-sdd/cases/` に `AC-01`〜`AC-06` を網羅する受入れ fixture が追加され、`uv run fixtures/bitz-sdd/validate_fixtures.py` と `uv run fixtures/run_fixture_tests.py --target bitz-sdd` が通過する\n- 独立レビューで重大な指摘が残っていない\n",
+            "untrustedText": true
+          }
+        ],
+        "constraintLedger": {
+          "statements": []
+        },
+        "coverage": {
+          "must": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "should": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "may": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "adjacent": []
+        },
+        "durationMs": 382,
+        "diagnostics": []
+      },
+      "stderr": ""
+    },
+    {
+      "operation": "check",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "stdout (isolated clean clone of 42eed206)",
+      "sha256": "041a79ad12876f012ed68cdd2c84fc576047cf9c43945681aa10c1616544687e",
+      "subjectCommit": "42eed206ed805631aeb90240a07f1204872bdf38",
+      "role": "current_gate",
+      "roleReason": "対象コミット 42eed206 の clean 隔離クローンで独立レビュー担当が直接取得した TASK-062 の check 一次結果",
+      "argv": [
+        "bitz",
+        "check",
+        "TASK-062",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "check",
+        "status": "passed",
+        "scope": "selected",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "revision": {
+          "base": "42eed206ed805631aeb90240a07f1204872bdf38",
+          "commit": "42eed206ed805631aeb90240a07f1204872bdf38",
+          "dirty": false
+        },
+        "checkedDocumentCount": 3,
+        "checkedStatementCount": 6,
+        "durationMs": 1011,
+        "diagnostics": []
+      },
+      "stderr": ""
+    },
+    {
+      "operation": "check",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "stdout (isolated clean clone of 42eed206)",
+      "sha256": "a59d9dcc2891ed343e9f69df9b6510ebf2b17adc5666ae81e740d58685ec0adf",
+      "subjectCommit": "42eed206ed805631aeb90240a07f1204872bdf38",
+      "role": "current_gate",
+      "roleReason": "対象コミット 42eed206 の clean 隔離クローンで独立レビュー担当が直接取得した --full check 一次結果",
+      "argv": [
+        "bitz",
+        "check",
+        "--full",
+        "--base",
+        "4932882d3188451a5ac712b6c310f501128b4b22",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "check",
+        "status": "passed",
+        "scope": "full",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "revision": {
+          "base": "4932882d3188451a5ac712b6c310f501128b4b22",
+          "commit": "42eed206ed805631aeb90240a07f1204872bdf38",
+          "dirty": false
+        },
+        "checkedDocumentCount": 232,
+        "checkedStatementCount": 298,
+        "durationMs": 742,
+        "diagnostics": []
+      },
+      "stderr": ""
+    },
+    {
+      "operation": "verify",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "stdout (isolated clean clone of 42eed206)",
+      "sha256": "9acf785d42204a119c2c589807e40668a7537d4a3dab2e45709c9dbee2bb8312",
+      "subjectCommit": "42eed206ed805631aeb90240a07f1204872bdf38",
+      "role": "current_gate",
+      "roleReason": "対象コミット 42eed206 の clean 隔離クローンで独立レビュー担当が直接再実行した TASK-062 の verify 一次結果",
+      "argv": [
+        "bitz",
+        "verify",
+        "TASK-062",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "verify",
+        "status": "passed",
+        "scope": "selected",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "targetResults": [
+          {
+            "target": "TASK-062",
+            "status": "passed",
+            "contextDigest": "sha256:a3e69a594ed327fd147d5be264ee059272902d291959eb734ab2d77ef17177c0",
+            "statements": [
+              "REQ-029:AC-01",
+              "REQ-029:AC-02",
+              "REQ-029:AC-03",
+              "REQ-029:AC-04",
+              "REQ-029:AC-05",
+              "REQ-029:AC-06"
+            ],
+            "bindingRefs": [
+              "root::bitz-sdd",
+              "root::unit-sdd"
+            ],
+            "diagnostics": []
+          }
+        ],
+        "revision": {
+          "commit": "42eed206ed805631aeb90240a07f1204872bdf38",
+          "dirty": false
+        },
+        "commands": [
+          {
+            "bindingId": "root::bitz-sdd",
+            "workspaceId": "root",
+            "name": "bitz-sdd",
+            "status": "passed",
+            "termination": "exit",
+            "cwd": "tests/bitz-sdd",
+            "argv": [
+              "uv",
+              "run",
+              "--project",
+              "../../plugins/bitz-sdd",
+              "python",
+              "-m",
+              "unittest",
+              "test_lint_diff.py"
+            ],
+            "tests": [
+              "tests/bitz-sdd/test_lint_diff.py"
+            ],
+            "covers": [
+              "REQ-029:AC-01",
+              "REQ-029:AC-02",
+              "REQ-029:AC-03",
+              "REQ-029:AC-04",
+              "REQ-029:AC-05",
+              "REQ-029:AC-06"
+            ],
+            "exitCode": 0,
+            "timeoutSeconds": 300,
+            "stdoutExcerpt": "",
+            "stderrExcerpt": "Using CPython 3.[REDACTED]4.6\nCreating virtual environment at: /home/hide/BitzLabs/BitzSkills/.venv/probe-w6-t062-rev[REDACTED]/clean-repo/plugins/bitz-sdd/.venv\n   Building bitz-sdd @ file:///home/hide/BitzLabs/BitzSkills/.venv/probe-w6-t062-rev[REDACTED]/clean-repo/plugins/bitz-sdd\n      Built bitz-sdd @ file:///home/hide/BitzLabs/BitzSkills/.venv/probe-w6-t062-rev[REDACTED]/clean-repo/plugins/bitz-sdd\nwarning: Failed to hardlink files; falling back to full copy. This may lead to degraded performance.\n         If the cache and target directories are on different filesystems, hardlinking may not be supported.\n         If this is intentional, set `export UV_LINK_MODE=copy` or use `--link-mode=copy` to suppress this warning.\nInstalled 7 packages in 25ms\n........\n----------------------------------------------------------------------\nRan 8 tests in [REDACTED].[REDACTED]40s\n\nOK\n",
+            "stdoutTruncated": false,
+            "stderrTruncated": false,
+            "durationMs": 1818
+          },
+          {
+            "bindingId": "root::unit-sdd",
+            "workspaceId": "root",
+            "name": "unit-sdd",
+            "status": "passed",
+            "termination": "exit",
+            "cwd": ".",
+            "argv": [
+              "uv",
+              "run",
+              "--project",
+              "plugins/bitz-sdd",
+              "python",
+              "tests/tools/unit_runner.py",
+              "tests/unit/bitz-sdd/test_lint_diff.py"
+            ],
+            "tests": [
+              "tests/unit/bitz-sdd/test_lint_diff.py"
+            ],
+            "covers": [
+              "REQ-029:AC-02",
+              "REQ-029:AC-03",
+              "REQ-029:AC-04"
+            ],
+            "exitCode": 0,
+            "timeoutSeconds": 300,
+            "stdoutExcerpt": "遮断に当たった試験: 0件、試験ファイル: 0件\n----------------------------------------------------------------------\nRan [REDACTED]3 tests in 0.000s\n\nOK\n",
+            "stderrExcerpt": "",
+            "stdoutTruncated": false,
+            "stderrTruncated": false,
+            "durationMs": 164
+          }
+        ],
+        "durationMs": 2305,
+        "diagnostics": []
+      },
+      "stderr": ""
+    },
+    {
+      "operation": "verify",
+      "status": "passed",
+      "exitCode": 0,
+      "source": ".spec/extensions/bitz-sdd/TASK-062/observations/verify-50de25adf74e9a146c1613eb8c3986f1b2074bd5.json",
+      "sha256": "e3d9aa177e3865df12f8b67c4440d8461c7dcce61f137113719a5beceb5772ca",
+      "subjectCommit": "50de25adf74e9a146c1613eb8c3986f1b2074bd5",
+      "role": "historical",
+      "roleReason": "対象コミット 42eed206 の直前コミット 50de25ad で取得・保存された record verify 記録（42eed206 は verify 記録 2 件の保存のみ）",
+      "argv": [
+        "bitz",
+        "verify",
+        "TASK-062",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "verify",
+        "status": "passed",
+        "scope": "selected",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "targetResults": [
+          {
+            "target": "TASK-062",
+            "status": "passed",
+            "contextDigest": "sha256:a3e69a594ed327fd147d5be264ee059272902d291959eb734ab2d77ef17177c0",
+            "statements": [
+              "REQ-029:AC-01",
+              "REQ-029:AC-02",
+              "REQ-029:AC-03",
+              "REQ-029:AC-04",
+              "REQ-029:AC-05",
+              "REQ-029:AC-06"
+            ],
+            "bindingRefs": [
+              "root::bitz-sdd",
+              "root::unit-sdd"
+            ],
+            "diagnostics": []
+          }
+        ],
+        "revision": {
+          "commit": "50de25adf74e9a146c1613eb8c3986f1b2074bd5",
+          "dirty": false
+        },
+        "commands": [
+          {
+            "bindingId": "root::bitz-sdd",
+            "workspaceId": "root",
+            "name": "bitz-sdd",
+            "status": "passed",
+            "termination": "exit",
+            "cwd": "tests/bitz-sdd",
+            "argv": [
+              "uv",
+              "run",
+              "--project",
+              "../../plugins/bitz-sdd",
+              "python",
+              "-m",
+              "unittest",
+              "test_lint_diff.py"
+            ],
+            "tests": [
+              "tests/bitz-sdd/test_lint_diff.py"
+            ],
+            "covers": [
+              "REQ-029:AC-01",
+              "REQ-029:AC-02",
+              "REQ-029:AC-03",
+              "REQ-029:AC-04",
+              "REQ-029:AC-05",
+              "REQ-029:AC-06"
+            ],
+            "exitCode": 0,
+            "timeoutSeconds": 300,
+            "stdoutExcerpt": "",
+            "stderrExcerpt": "........\n----------------------------------------------------------------------\nRan 8 tests in [REDACTED].079s\n\nOK\n",
+            "stdoutTruncated": false,
+            "stderrTruncated": false,
+            "durationMs": 1268
+          },
+          {
+            "bindingId": "root::unit-sdd",
+            "workspaceId": "root",
+            "name": "unit-sdd",
+            "status": "passed",
+            "termination": "exit",
+            "cwd": ".",
+            "argv": [
+              "uv",
+              "run",
+              "--project",
+              "plugins/bitz-sdd",
+              "python",
+              "tests/tools/unit_runner.py",
+              "tests/unit/bitz-sdd/test_lint_diff.py"
+            ],
+            "tests": [
+              "tests/unit/bitz-sdd/test_lint_diff.py"
+            ],
+            "covers": [
+              "REQ-029:AC-02",
+              "REQ-029:AC-03",
+              "REQ-029:AC-04"
+            ],
+            "exitCode": 0,
+            "timeoutSeconds": 300,
+            "stdoutExcerpt": "遮断に当たった試験: 0件、試験ファイル: 0件\n----------------------------------------------------------------------\nRan [REDACTED]3 tests in 0.000s\n\nOK\n",
+            "stderrExcerpt": "",
+            "stdoutTruncated": false,
+            "stderrTruncated": false,
+            "durationMs": 114
+          }
+        ],
+        "durationMs": 1686,
+        "diagnostics": []
+      },
+      "stderr": ""
+    }
+  ],
+  "findings": [
+    {
+      "severity": "info",
+      "location": ".spec/extensions/bitz-quality/TASK-062/plan.json:409-411",
+      "impact": "ひな形生成時の openQuestions TODO 文言が残存しているが、subjectCommit・risk・evidencePlan は確定済みであり実質的な影響はない。",
+      "evidence": "plan.json の 409〜411 行に \"TODO: 対象コミット・リスク観点・必須証拠を確定する\" が残っている。",
+      "resolved": false
+    },
+    {
+      "severity": "info",
+      "location": "plugins/bitz-sdd/src/bitz_sdd/glossary_rules.py:444-469",
+      "impact": "1 行複数禁止語一致時の選択をコードポイント辞書順最小へ統一したため、基準コミット 4932882d の通常 lint で .spec/technical/TECH-001.md:171 の 1 件のみ message 自然文が旧版「ケイパビリティ」から新版「Capability」へ変化する。01_共通契約.md §6.1 により message は契約外であり、全 69 件の code/severity/path/line・status・終了コードは完全一致する。",
+      "evidence": "旧版 0.16.0 と新版 0.17.0 の通常 lint を基準コミット 4932882d で実行比較し、全 69 件の診断タプル一致と 48 件目の message 差異を確認した。",
+      "resolved": false
+    }
+  ],
+  "conditions": [],
+  "notRerun": [],
+  "humanDecisionPending": true
+}
