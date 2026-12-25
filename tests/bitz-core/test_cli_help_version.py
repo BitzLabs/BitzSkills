@@ -1,6 +1,6 @@
 """`bitz --help`、`bitz <操作> --help`、`bitz --version`の単体試験（ADR-075、Core実行環境・CLI基盤契約 §5.1）。
 
-- 各操作の`--help`は、操作仕様（`docs/03.詳細設計/03_操作仕様/0*.md`）の§2の公開構文を一字も変えずに含み、公開構文のすべての
+- 各操作の`--help`は、操作仕様（`.spec/technical/TECH-022.md`〜`TECH-028.md`）の§2の公開構文を一字も変えずに含み、公開構文のすべての
   オプションを説明する。全体の`--help`は公開操作をすべて挙げる。
 - `--help`と`--version`は、ワークスペースの外でも、Gitの実行ファイルがなくても、終了コード0で標準出力だけへ書く。Gitを呼ばず、
   ファイルを作らない。標準出力はロケールの文字コードによらずUTF-8で、改行で終わる。
@@ -27,13 +27,13 @@ from bitz import cli, messages
 from bitz.cliargs import OPERATIONS, InfoRequest, detect_info_request
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-OPERATION_SPECS = REPO_ROOT / "docs" / "03.詳細設計" / "03_操作仕様"
+OPERATION_SPECS = REPO_ROOT / ".spec" / "technical"
 SPEC_FILES = {
-    "context": "01_context.md",
-    "check": "02_check.md",
-    "verify": "03_verify.md",
-    "doctor": "04_doctor.md",
-    "index": "07_index.md",
+    "context": "TECH-022.md",
+    "check": "TECH-023.md",
+    "verify": "TECH-024.md",
+    "doctor": "TECH-025.md",
+    "index": "TECH-028.md",
 }
 SOURCE_DIR = str(Path(bitz.__file__).resolve().parents[1])  # 試験対象のCoreのsrc（PYTHONPATHで差し替えた場合も追従する）
 CONFIG = 'schemaVersion: "1.0"\nlanguage: ja\nearsAi: "1.0"\n'
