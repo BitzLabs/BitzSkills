@@ -1,7 +1,7 @@
 ---
 id: PLAN-022
 title: "品質証拠の「今も有効」再確認記録を bitz-sdd と bitz-quality に加える（提案50 W3）"
-status: active
+status: done
 relations:
   related:
     - REQ-031
@@ -31,6 +31,15 @@ phases:
       - verify: {scope: phase}
       - quality: {scope: phase}
       - manual: "隔離クローン上で quality_doc.py revalidate-evidence を実行し、stale となった品質証拠が bitz-sdd plan status で passed へ回復し、その後の再変更で再び stale になることを確かめた"
+    passed:
+      commit: "57a7cea68f934b778b7cabcfbe6919075d99b009"
+      at: "2026-12-26"
+      by: "Hide"
+      manual:
+        - condition: "隔離クローン上で quality_doc.py revalidate-evidence を実行し、stale となった品質証拠が bitz-sdd plan status で passed へ回復し、その後の再変更で再び stale になることを確かめた"
+          result: "隔離クローン上で quality_doc.py revalidate-evidence を実行し、stale となった品質証拠が bitz-sdd plan status で passed へ回復し、その後の C2 変更で再び stale になることを確かめた（live-check.md に記録。sdd-converge で下見）"
+      notes:
+        - "検査の変更（.spec/requirements/REQ-031.md、tests/bitz-sdd/test_evidence_revalidation.py、tests/skills/test_quality_contracts.py、ほか 3 件）: REQ-031 の AC-01〜AC-07 に新規試験 test_evidence_revalidation.py（unit/integration）と test_quality_{contracts,doc_core,doc_cli}.py の試験を追加・登録し、test_quality_contracts.py の PYTHONPATH 既定値を補っただけで、既存の検査は弱めていない"
 ---
 
 # PLAN-022 品質証拠の「今も有効」再確認記録を bitz-sdd と bitz-quality に加える（提案50 W3）

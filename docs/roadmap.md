@@ -449,9 +449,9 @@ graph LR
 | `P1` | 要求 | ✅ 通過済 | - |
 | `P2` | 規範・fixture・実装 | ✅ 通過済 | [TASK-063](archive/TASK-063.md) (`done`), [TASK-064](archive/TASK-064.md) (`done`) |
 
-### [PLAN-022](specs/PLAN-022.md): 品質証拠の「今も有効」再確認記録を bitz-sdd と bitz-quality に加える（提案50 W3） (`active`)
+### [PLAN-022](archive/PLAN-022.md): 品質証拠の「今も有効」再確認記録を bitz-sdd と bitz-quality に加える（提案50 W3） (`done`)
 
 | 段階 | タイトル | 通過 | 担当 TASK |
 |---|---|---|---|
 | `P1` | 要求 | ✅ 通過済 | - |
-| `P2` | 規範・スキーマ・fixture・実装 | 未通過 | [TASK-065](archive/TASK-065.md) (`done`), [TASK-066](archive/TASK-066.md) (`done`) |
+| `P2` | 規範・スキーマ・fixture・実装 | ✅ 通過済 | [TASK-065](archive/TASK-065.md) (`done`), [TASK-066](archive/TASK-066.md) (`done`) |
