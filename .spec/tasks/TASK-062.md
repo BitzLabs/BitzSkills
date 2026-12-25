@@ -1,7 +1,7 @@
 ---
 id: "TASK-062"
 title: "bitz-sdd lint に --only-new-warnings を実装する"
-status: "open"
+status: "done"
 relations:
   addresses:
     - REQ-029:AC-01
