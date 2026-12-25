@@ -13,6 +13,15 @@ phases:
       - check: clean
       - lint: clean
       - manual: "独立の検分で REQ-029・PLAN-020・TASK-061・TASK-062 に重大な指摘が残っていないことを確かめた"
+    passed:
+      commit: "5a10a4aab01b98150db734fd160c6b6403892f24"
+      at: "2026-12-25"
+      by: "Hide"
+      manual:
+        - condition: "独立の検分で REQ-029・PLAN-020・TASK-061・TASK-062 に重大な指摘が残っていないことを確かめた"
+          result: "独立レビュー回1（major 2 件）をすべて修正し、新しい担当による回2で PASS（critical 0・major 0・minor 1・info 1）を確認した。minor 1 件（Verification 旧記述）も反映済み（sdd-converge で下見）"
+      notes:
+        - "検査の変更（.spec/extensions/bitz-doc.yaml）: 生成する仕様書の sdd-extension 章に REQ-029 を加え、章の説明を合わせただけで、検査は弱めていない"
   - id: P2
     title: "規範・fixture・実装"
     exit:
