@@ -1,7 +1,7 @@
 ---
 id: "TASK-061"
 title: "bitz-sdd lint --only-new-warnings の規範と受入れ fixture を作る"
-status: "open"
+status: "done"
 relations:
   addresses:
     - REQ-029:AC-01
