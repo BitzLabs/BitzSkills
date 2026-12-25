@@ -401,7 +401,7 @@ graph LR
 | `P2` | 規範と実装 | ✅ 通過済 | [TASK-057](archive/TASK-057.md) (`done`), [TASK-058](archive/TASK-058.md) (`done`) |
 | `P3` | このリポジトリでの利用 | ✅ 通過済 | [TASK-059](archive/TASK-059.md) (`done`) |
 
-### [PLAN-019](specs/PLAN-019.md): plan.json と review.json のひな形生成・Core 結果取込み・証拠ハッシュ記入スクリプトを作る（提案50 W4） (`draft`)
+### [PLAN-019](specs/PLAN-019.md): plan.json と review.json のひな形生成・Core 結果取込み・証拠ハッシュ記入スクリプトを作る（提案50 W4） (`active`)
 
 | 段階 | タイトル | 通過 | 担当 TASK |
 |---|---|---|---|
