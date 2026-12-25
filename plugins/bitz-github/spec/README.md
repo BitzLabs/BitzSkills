@@ -1,6 +1,6 @@
 # bitz-github の規範
 
-Git と GitHub の支援のプラグイン `bitz-github` の規範である（[ADR-110](../../../docs/02.設計書/10_決定記録/ADR-110_GitとGitHubの支援をbitz-githubで始め方針ファイルと設定のチェックを先に作る.md)）。
+Git と GitHub の支援のプラグイン `bitz-github` の規範である（[ADR-110](../../../docs/specs/ADR-110.md)）。
 設計の経緯は[提案49](../../../docs/04.提案資料/49_GitとGitHubの開発の流れを支援するスキルの設計案.md)にある。食い違う場合は、要求（REQ-016、REQ-017）、本規範、提案の順に優先する。
 
 | 文書 | 内容 |
