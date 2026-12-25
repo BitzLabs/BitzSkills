@@ -81,6 +81,9 @@ graph LR
   PLAN_020["PLAN-020#58; bitz-sdd lint に基準版から増えた警告だけを示す --only-new-warnings を加える（提案50 W6）"]
   PLAN_020_P1["PLAN-020/P1#58; 要求"]
   PLAN_020_P2["PLAN-020/P2#58; 規範・fixture・実装"]
+  PLAN_021["PLAN-021#58; bitz-sdd に TASK 完了処理をまとめる task done コマンドを加える（提案50 W5）"]
+  PLAN_021_P1["PLAN-021/P1#58; 要求"]
+  PLAN_021_P2["PLAN-021/P2#58; 規範・fixture・実装"]
   TASK_002["TASK-002#58; linksとgraphの規範とスキーマを書く"]
   TASK_003["TASK-003#58; linksとgraphのfixtureを作る"]
   TASK_004["TASK-004#58; linksとgraphを実装する"]
@@ -142,6 +145,8 @@ graph LR
   TASK_060["TASK-060#58; bitz-quality に plan.json・review.json 補助スクリプト quality_doc.py を実装する"]
   TASK_061["TASK-061#58; bitz-sdd lint --only-new-warnings の規範と受入れ fixture を作る"]
   TASK_062["TASK-062#58; bitz-sdd lint に --only-new-warnings を実装する"]
+  TASK_063["TASK-063#58; bitz-sdd task done の規範・スキーマ・受入れ fixture を作る"]
+  TASK_064["TASK-064#58; bitz-sdd に task done コマンドを実装する"]
   MS_001 -->|serves| PLAN_011
   MS_001 -->|serves| PLAN_013
   MS_001 -->|serves| PLAN_014
@@ -260,6 +265,10 @@ graph LR
   PLAN_020 -->|phase| PLAN_020_P2
   PLAN_020_P2 -->|task| TASK_061
   PLAN_020_P2 -->|task| TASK_062
+  PLAN_021 -->|phase| PLAN_021_P1
+  PLAN_021 -->|phase| PLAN_021_P2
+  PLAN_021_P2 -->|task| TASK_063
+  PLAN_021_P2 -->|task| TASK_064
 ```
 
 ## マイルストーン一覧
@@ -423,3 +432,10 @@ graph LR
 |---|---|---|---|
 | `P1` | 要求 | ✅ 通過済 | - |
 | `P2` | 規範・fixture・実装 | ✅ 通過済 | [TASK-061](archive/TASK-061.md) (`done`), [TASK-062](archive/TASK-062.md) (`done`) |
+
+### [PLAN-021](archive/PLAN-021.md): bitz-sdd に TASK 完了処理をまとめる task done コマンドを加える（提案50 W5） (`done`)
+
+| 段階 | タイトル | 通過 | 担当 TASK |
+|---|---|---|---|
+| `P1` | 要求 | ✅ 通過済 | - |
+| `P2` | 規範・fixture・実装 | ✅ 通過済 | [TASK-063](archive/TASK-063.md) (`done`), [TASK-064](archive/TASK-064.md) (`done`) |

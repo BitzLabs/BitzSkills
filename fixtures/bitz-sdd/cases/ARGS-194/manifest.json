@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "ARGS-194",
+  "description": "task done に TASK-ID 形式に合わない ID を指定すると引数の誤りで、標準出力を空にして終了コード 4 になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "task",
+    "done",
+    "REQ-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

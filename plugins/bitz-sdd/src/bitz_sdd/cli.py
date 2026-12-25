@@ -16,6 +16,7 @@ from bitz_sdd import __version__, timepoint, write_values
 from bitz_sdd.pass_record import visible
 from bitz_sdd.plans import is_pass_date
 from bitz_sdd.schemas import Schemas, default_schemas
+from bitz_sdd.task_done_core import is_valid_base_revision
 from bitz_sdd.writer import CREATED
 
 EXIT_ARGUMENT_ERROR = 4
@@ -70,6 +71,15 @@ DOC_BUILD_OPTIONS: dict[str, bool] = {
     "--check": False,
     "--format": True,
 }
+TASK = "task"
+TASK_DONE_OPTIONS: dict[str, bool] = {
+    "--workspace": True,
+    BASE: True,
+    "--only-new-warnings": False,
+    "--dry-run": False,
+    "--no-doc-build": False,
+    "--format": True,
+}
 
 USAGE = """\
 使い方:
@@ -89,6 +99,8 @@ USAGE = """\
   bitz-sdd graph <ID> [--depth <深さ>] [--workspace <パス>] [--format json|text]
   bitz-sdd doc build [--workspace <パス>] [--check] [--format json|text]
   bitz-sdd scope [<TASK-ID>...] --base <リビジョン> [--workspace <パス>] [--format json|text]
+  bitz-sdd task done <TASK-ID>... [--base <リビジョン>] [--only-new-warnings] [--dry-run] [--no-doc-build]
+                     [--workspace <パス>] [--format json|text]
   bitz-sdd --version
   bitz-sdd --help
 
@@ -118,6 +130,8 @@ USAGE = """\
   scope           基準版から変えたファイルを TASK の変更範囲（changes）と比べ、範囲の外のファイルを示す（あれば終了コード1。
                   ファイルを書かない）。TASK の ID を指定しなければ、進行中の TASK と比べる。--base は必須で、PR の枝では
                   統合先の先端との merge base を渡す
+  task done       1件以上の TASK の状態を Core の bitz status で done へ変更し、必要に応じて doc build でドキュメントを
+                  再生成したうえ、最終確認（lint）までをまとめて実行する（Core 1.1 以上の bitz status が要る）
 
 オプション:
   --workspace <パス>    ワークスペースを探し始めるパス（既定は現在のディレクトリ）
@@ -129,6 +143,8 @@ USAGE = """\
   --timeout <秒>        record verify で Core の verify に渡す制限時間（1〜3600）
   --depth <深さ>        graph でたどる関係の数（1〜9。既定は1）
   --check               doc build でファイルを変更せずに鮮度・衝突だけを検査する
+  --dry-run             task done でファイルを変更せず、事前検証・doc build 予定判定・最終確認（lint）だけを行う
+  --no-doc-build        task done で doc build をスキップする
   --format json|text    結果の形（既定は text）
 
 record verify のオプション:
@@ -416,6 +432,51 @@ def _parse_doc_build(argv: Sequence[str]) -> Arguments:
     return Arguments(command=DOC_BUILD[0], options=options)
 
 
+def _split_task_done_tokens(argv: Sequence[str], sub: str) -> tuple[dict[str, Any], list[str]]:
+    options: dict[str, Any] = {}
+    positions: list[str] = []
+    index = 1
+    while index < len(argv):
+        token = argv[index]
+        if not token.startswith("-"):
+            positions.append(token)
+            index += 1
+            continue
+        if token not in TASK_DONE_OPTIONS:
+            raise ArgumentError(f"task {sub} の未知のオプション: {token}")
+        if token in options:
+            raise ArgumentError(f"同じオプションを2回以上指定した: {token}")
+        if TASK_DONE_OPTIONS[token]:
+            if index + 1 >= len(argv) or argv[index + 1].startswith("--"):
+                raise ArgumentError(f"オプションの値がない: {token}")
+            options[token] = argv[index + 1]
+            index += 2
+        else:
+            options[token] = True
+            index += 1
+    return options, positions
+
+
+def _parse_task_done(argv: Sequence[str], schemas: Schemas) -> Arguments:
+    """task done の引数（`task` の後。16_task_done §1）。"""
+    sub = schemas.task_done_status
+    if not argv or argv[0] != sub:
+        raise ArgumentError(f"task には {sub} が要る")
+    options, positions = _split_task_done_tokens(argv, sub)
+    if options.get("--format", FORMATS[0]) not in FORMATS:
+        raise ArgumentError(f"--format の値は json か text である: {options['--format']}")
+    if BASE in options and not is_valid_base_revision(options[BASE]):
+        raise ArgumentError(f"{BASE} の値が不正である（空・空白のみ・制御文字・行区切り文字・孤立サロゲートは指定できない）")
+    if not positions:
+        raise ArgumentError(f"task {sub} には TASK の ID が1件以上要る")
+    for task_id in positions:
+        if not schemas.task_id_re.fullmatch(task_id):
+            raise ArgumentError(f"TASK の ID の形でない: {task_id}")
+    if len(set(positions)) != len(positions):
+        raise ArgumentError("同じ TASK の ID を2つ以上指定した")
+    return Arguments(command=TASK, options=options, task_ids=positions)
+
+
 def parse_arguments(argv: Sequence[str], schemas: Schemas | None = None) -> Arguments:
     """引数を解釈する。誤りは ArgumentError（ワークスペースの決定より先に判定する。01 §3）。"""
     if not argv:
@@ -427,6 +488,8 @@ def parse_arguments(argv: Sequence[str], schemas: Schemas | None = None) -> Argu
     command = argv[0]
     if command == DOC_BUILD[0]:
         return _parse_doc_build(argv[1:])
+    if command == TASK:
+        return _parse_task_done(argv[1:], schemas if schemas is not None else default_schemas())
     if command in CONNECTION_OPTIONS:
         return _parse_connection(command, argv[1:], schemas if schemas is not None else default_schemas())
     if command == SCOPE:
@@ -741,6 +804,22 @@ def run(
 
             outcome = run_scope(start, arguments.task_ids, arguments.options[BASE], loaded, env)
             text = _json(outcome.result) if arguments.format == "json" else scope_text(outcome.result)
+        elif arguments.command == TASK:
+            from bitz_sdd.task_done import TaskDoneOptions, run_task_done, task_done_text
+
+            outcome = run_task_done(
+                start,
+                arguments.task_ids,
+                TaskDoneOptions(
+                    base=arguments.options.get(BASE),
+                    only_new_warnings="--only-new-warnings" in arguments.options,
+                    dry_run="--dry-run" in arguments.options,
+                    no_doc_build="--no-doc-build" in arguments.options,
+                ),
+                loaded,
+                env,
+            )
+            text = _json(outcome.result) if arguments.format == "json" else task_done_text(outcome.result)
         elif arguments.command == "lint":
             from bitz_sdd.lint import run_lint
 

@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "TASK-DONE-001",
+  "description": "bitz-doc.yaml なしの単一 TASK 本実行で TASK が done へ更新され、docBuild は skipped (not-configured)、lint 通過で passed になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "task",
+    "done",
+    "TASK-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

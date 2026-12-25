@@ -35,6 +35,7 @@
         "bitz_sdd.graph",
         "bitz_sdd.lint_diff",
         "bitz_sdd.scope_rules",
+        "bitz_sdd.task_done_core",
         "bitz_sdd.yamlstrict"
       ],
       "cycleExceptions": []

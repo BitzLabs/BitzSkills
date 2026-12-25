@@ -1,0 +1,23 @@
+{
+  "exitCode": 3,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.18.0",
+    "operation": "task-done",
+    "status": "error",
+    "dryRun": false,
+    "tasks": [],
+    "docBuild": null,
+    "lint": null,
+    "diagnostics": [
+      {
+        "code": "EXT-MULTI-UNSUPPORTED",
+        "severity": "error",
+        "path": ".spec/bitz.yaml",
+        "line": null
+      }
+    ]
+  }
+}

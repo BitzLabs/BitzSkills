@@ -302,3 +302,10 @@
 | `REQ-029:AC-04` | [REQ-029](specs/REQ-029.md) | - | [TASK-061](archive/TASK-061.md), [TASK-062](archive/TASK-062.md) | - | ✅ `tests/bitz-sdd/test_lint_diff.py`, `tests/unit/bitz-sdd/test_lint_diff.py` |
 | `REQ-029:AC-05` | [REQ-029](specs/REQ-029.md) | - | [TASK-061](archive/TASK-061.md), [TASK-062](archive/TASK-062.md) | - | ✅ `tests/bitz-sdd/test_lint_diff.py` |
 | `REQ-029:AC-06` | [REQ-029](specs/REQ-029.md) | - | [TASK-061](archive/TASK-061.md), [TASK-062](archive/TASK-062.md) | - | ✅ `tests/bitz-sdd/test_lint_diff.py` |
+| `REQ-030:AC-01` | [REQ-030](specs/REQ-030.md) | - | [TASK-063](archive/TASK-063.md), [TASK-064](archive/TASK-064.md) | - | ✅ `tests/bitz-sdd/test_task_done.py` |
+| `REQ-030:AC-02` | [REQ-030](specs/REQ-030.md) | - | [TASK-063](archive/TASK-063.md), [TASK-064](archive/TASK-064.md) | - | ✅ `tests/bitz-sdd/test_task_done.py`, `tests/unit/bitz-sdd/test_task_done_core.py` |
+| `REQ-030:AC-03` | [REQ-030](specs/REQ-030.md) | - | [TASK-063](archive/TASK-063.md), [TASK-064](archive/TASK-064.md) | - | ✅ `tests/bitz-sdd/test_task_done.py`, `tests/unit/bitz-sdd/test_task_done_core.py` |
+| `REQ-030:AC-04` | [REQ-030](specs/REQ-030.md) | - | [TASK-063](archive/TASK-063.md), [TASK-064](archive/TASK-064.md) | - | ✅ `tests/bitz-sdd/test_task_done.py`, `tests/unit/bitz-sdd/test_task_done_core.py` |
+| `REQ-030:AC-05` | [REQ-030](specs/REQ-030.md) | - | [TASK-063](archive/TASK-063.md), [TASK-064](archive/TASK-064.md) | - | ✅ `tests/bitz-sdd/test_task_done.py`, `tests/unit/bitz-sdd/test_task_done_core.py` |
+| `REQ-030:AC-06` | [REQ-030](specs/REQ-030.md) | - | [TASK-063](archive/TASK-063.md), [TASK-064](archive/TASK-064.md) | - | ✅ `tests/bitz-sdd/test_task_done.py`, `tests/unit/bitz-sdd/test_task_done_core.py` |
+| `REQ-030:AC-07` | [REQ-030](specs/REQ-030.md) | - | [TASK-063](archive/TASK-063.md), [TASK-064](archive/TASK-064.md) | - | ✅ `tests/bitz-sdd/test_task_done.py`, `tests/unit/bitz-sdd/test_task_done_core.py` |

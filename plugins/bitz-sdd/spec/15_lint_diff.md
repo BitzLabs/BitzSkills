@@ -12,7 +12,7 @@ bitz-sdd lint [--workspace <パス>] [--base <リビジョン>] [--only-new-warn
 - `--only-new-warnings` は値を取らないフラグオプションである。
 - `--only-new-warnings` を指定しない場合の `bitz-sdd lint` の診断・状態・終了コードは既存仕様と完全に同一とする。
 - 次は引数の誤り（標準エラー出力へ理由を書き、標準出力は空、終了コード 4）とする。
-  - `--only-new-warnings` を `lint` 以外のコマンドに指定した
+  - `--only-new-warnings` を `lint` と `task done` 以外のコマンドに指定した
   - `--only-new-warnings` を 2 回以上指定した
 
 ## 2. 基準版とフォールバック

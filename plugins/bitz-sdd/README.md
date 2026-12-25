@@ -1,4 +1,4 @@
-# bitz-sdd 0.17.0
+# bitz-sdd 0.18.0
 
 BitzSkills 2系の仕様計画・進捗管理・実装・収束を支援する日本語スキルの試作版。1系とは別の実装である。
 計画の入口は `skills/sdd-plan/SKILL.md`、実装の入口は `skills/sdd-implement/SKILL.md`、
@@ -39,7 +39,7 @@ Core通過をTASK完了や出荷許可に置き換えない。
 Q2／Q3の独立品質検分と、SDDの人手レビュー・TASK状態変更・Git記録は個別に確認する。
 収束担当は独立品質レビューを自己認定しない。
 
-bitz-core 1.0.0の公開CLI、Linux / macOS、CPython 3.12以上が必要である（CLIの `links` と `graph`、`.spec/glossary/` の用語集検査、および `doc build`・章立てマニフェスト検査だけは、Core 1.1以上の文書索引 `bitz index` も要る）。
+bitz-core 1.0.0の公開CLI、Linux / macOS、CPython 3.12以上が必要である（CLIの `links` と `graph`、`.spec/glossary/` の用語集検査、および `doc build`・章立てマニフェスト検査は Core 1.1 以上の文書索引 `bitz index` が、`task done` は Core 1.1 以上の状態変更 `bitz status` が要る）。
 Core実行体は別途導入する。スキルの正本はリポジトリのSDDフロー、SPECモデル、EARS-AI、ADR-060。本文と参照はそれらの利用手順である。
 
 ## SDDの拡張のCLI `bitz-sdd`
@@ -62,8 +62,9 @@ Core実行体は別途導入する。スキルの正本はリポジトリのSDD�
 0.15.0で、`doc build` / `--check` の複合ワークスペース対応（ルートと全メンバーの `<workspace-id>/` 出力、全体表紙、横断リンク・逆引き・テスト対応、用語集のワークスペース単位完全独立、`exclude` 配下の入れ子複合ワークスペースと独立単一ワークスペース。規範は [`spec/13_doc_build.md`](spec/13_doc_build.md) §7）を加えた。
 0.16.0で、変えたファイルをTASKの変更範囲（`changes`）と比べ、範囲の外のものを示す `scope`（規範は [`spec/14_scope.md`](spec/14_scope.md)）を加えた。
 0.17.0で、`lint` に基準版から増えた警告だけを表示する `--only-new-warnings` オプション（規範は [`spec/15_lint_diff.md`](spec/15_lint_diff.md)）を加えた。
-CLIはCoreの公開のCLIとJSONの結果だけを使い（`bitz doctor`、`bitz check --full`・`bitz check --all-workspaces` と、`record verify`での`bitz verify`、`links`・`graph`・用語集検査・`doc build`・章立てマニフェスト検査での `bitz index`・`bitz index --all-workspaces`）、Coreの内部APIに依存しない。
-Coreの仕様文書を書き換えず、Coreの結果を変えない。
+0.18.0で、承認済みの 1 件以上の TASK の `done` 変更・条件付き `doc build`・最終確認（`lint`）を 1 コマンドにまとめる `task done`（規範は [`spec/16_task_done.md`](spec/16_task_done.md)）を加えた。
+CLIはCoreの公開のCLIとJSONの結果だけを使い（`bitz doctor`、`bitz check --full`・`bitz check --all-workspaces` と、`record verify`での`bitz verify`、`links`・`graph`・用語集検査・`doc build`・章立てマニフェスト検査での `bitz index`・`bitz index --all-workspaces`、`task done` での `bitz status`）、Coreの内部APIに依存しない。
+Coreの仕様文書を直接書き換えず（`task done` の状態変更も Core の公開CLI `bitz status` へ委ねる）、Coreの結果を変えない。
 
 ```text
 bitz-sdd lint [--workspace <パス>] [--base <リビジョン>] [--only-new-warnings] [--format json|text]
@@ -82,6 +83,7 @@ bitz-sdd links <ID> [--workspace <パス>] [--format json|text]
 bitz-sdd graph <ID> [--depth <深さ>] [--workspace <パス>] [--format json|text]
 bitz-sdd doc build [--workspace <パス>] [--check] [--format json|text]
 bitz-sdd scope [<TASK-ID>...] --base <リビジョン> [--workspace <パス>] [--format json|text]
+bitz-sdd task done <TASK-ID>... [--base <リビジョン>] [--only-new-warnings] [--dry-run] [--no-doc-build] [--workspace <パス>] [--format json|text]
 ```
 
 - 規範は [`spec/`](spec/README.md)、機械が読む形は `schemas/` のJSON Schemaを正本とする。
@@ -97,7 +99,7 @@ bitz-sdd scope [<TASK-ID>...] --base <リビジョン> [--workspace <パス>] [-
 - 試験: 単体試験は `uv run --project plugins/bitz-sdd python -m unittest discover -s tests/bitz-sdd -p 'test_*.py'`、
   unit の層の単体試験は `uv run --project plugins/bitz-sdd python tests/tools/unit_runner.py tests/unit/bitz-sdd/test_*.py`（UnitRunner。REQ-007）、
   受入れの fixture は `uv run fixtures/bitz-sdd/run_fixtures.py --jobs 6`（形の監査は同じく `validate_fixtures.py`、道具の試験は `uv run fixtures/run_fixture_tests.py --target bitz-sdd`）。
-- 0.4.0〜0.17.0はCLIを足すか改めた版である。4つのスキルの本文の版は、各 `SKILL.md` の `metadata.version` で管理する。`evals/skills/sdd/batches/` の測定条件は0.3.0で測った記録で、
+- 0.4.0〜0.18.0はCLIを足すか改めた版である。4つのスキルの本文の版は、各 `SKILL.md` の `metadata.version` で管理する。`evals/skills/sdd/batches/` の測定条件は0.3.0で測った記録で、
   候補の版がplugin.jsonと一致しないので、0.4.0以降の下では起動しない（`evals/skills/sdd/batch.py`）。スキルを測り直すときは、新しい測定条件を今の版で作る。
 
 ### 導入とスキルからの使い方
@@ -156,6 +158,23 @@ bitz-sdd scope TASK-012 --base "$(git merge-base origin/main HEAD)"   # 指定�
 - 範囲の外のファイル（`outside`）か、ワークスペースの外のファイル（`outsideWorkspace`）があれば終了コード1、なければ0である。
   基準版、TASK、変えたファイル、生成物の一覧のどれかを読めないか、Coreの `check --full` が通過しなければ、比較の結果を示さずに3で終わる。
 - 範囲を後から広げれば外のファイルはなくなるので、`added`（基準版になかった項目）も見る。Coreの `check <TASK-ID>` の代わりにはならない。
+
+### TASKの完了処理をまとめる（`task done`）
+
+`task done` は、承認済みの 1 件以上の TASK に対する `done` への状態変更（Core の `bitz status`）、条件付きのドキュメント再生成（`doc build`）、および最終確認（`lint`）を 1 コマンドで実行する。規範は [`spec/16_task_done.md`](spec/16_task_done.md) にある。
+
+```text
+bitz-sdd task done TASK-001 --dry-run                                        # ファイルを変えずに事前検証・doc build 予定・lint を確かめる
+bitz-sdd task done TASK-001 TASK-002 --base "$(git merge-base origin/main HEAD)" --only-new-warnings
+bitz-sdd task done TASK-001 --no-doc-build                                   # doc build を省いて状態変更と lint だけを実行する
+```
+
+- **Core 1.1 以上の `bitz status` が要る。** Core 1.0 など `status` がない Core では `EXT-CORE-UNAVAILABLE` で止まる（終了コード 3）。
+- 先に指定された全 TASK に対して `bitz status <TASK-ID> done --dry-run` を実行する。1 件でも通過しない TASK がある場合は、いずれの TASK も書き換えずに停止する。
+- `--dry-run` を指定するとファイルおよび Git の状態を一切変更せず、事前検証結果、`doc build` の予定（対象なら `planned`、対象外なら `skipped`）、および現行ワークスペースに対する `lint` の結果を返す。
+- `--no-doc-build` が未指定で、`.spec/extensions/bitz-doc.yaml` または `docs/.bitz-doc-manifest.json` が存在するか、`docs` がシンボリックリンク／通常ファイルであれば `doc build` を実行し、対象外なら `skipped`（`not-configured`）とする。
+- `--base` と `--only-new-warnings` は最終確認の `lint` へ引き継ぐ（`--only-new-warnings` は `lint` にのみ適用され、`doc build` や `bitz status` の警告は絞り込まない）。
+- 複数の TASK を順次書き換える途中で失敗した場合は、完了済みの変更を自動ロールバックせずに停止する。ステージとコミットは行わない。
 
 ### 書くコマンドの使い方
 

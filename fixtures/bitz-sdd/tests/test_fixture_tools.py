@@ -1974,7 +1974,7 @@ class ScopeToolsTest(TemporaryDirectoryCase):
             "分類の違い（ほかのファイルを journal に）": (("result", "excluded", "journal"), [".spec/journal2/a"], ".spec/journal2/a の分類が journal でない"),
             "記録の task": (("result", "excluded", "records", 0), {**records[0], "task": None, "compared": False}, "task か compared が"),
             "記録の compared": (("result", "excluded", "records", 0, "compared"), False, "task か compared が"),
-            "版": (("result", "toolVersion"), "0.16.0", "toolVersion が 0.17.0 でない"),
+            "版": (("result", "toolVersion"), "0.16.0", f"toolVersion が {validate_fixtures.TOOL_VERSION} でない"),
         }
         for name, (path, value, wanted) in cases.items():
             with self.subTest(name):
@@ -2009,6 +2009,151 @@ class ScopeToolsTest(TemporaryDirectoryCase):
             with self.subTest(status=status, wanted=wanted):
                 line = run_fixtures.core_status_one(directory, shlex.join([sys.executable, str(core), str(status_file)]))[1]
                 self.assertTrue(line.startswith(wanted), line)
+
+
+class TaskDoneToolsTest(TemporaryDirectoryCase):
+    """task-done の結果の比べ方（run_fixtures.py）と監査（validate_fixtures.py、16_task_done §1〜§5）。"""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.schemas = validate_fixtures.load_schemas()
+
+    def base_fixture(self) -> tuple[dict, dict, dict]:
+        manifest = {
+            **MANIFEST,
+            "covers": [],
+            "args": ["task", "done", "TASK-001", "--format", "json"],
+            "steps": [{"overlay": "base", "commitDate": "2026-01-01T00:00:00+00:00"}],
+        }
+        result = {
+            "schemaVersion": "1.0",
+            "tool": "bitz-sdd",
+            "toolVersion": validate_fixtures.TOOL_VERSION,
+            "operation": "task-done",
+            "status": "passed",
+            "dryRun": False,
+            "tasks": [
+                {
+                    "id": "TASK-001",
+                    "status": "passed",
+                    "changed": True,
+                    "writtenPaths": [".spec/tasks/TASK-001.md"],
+                    "coreDiagnostics": [],
+                }
+            ],
+            "docBuild": {
+                "status": "skipped",
+                "reason": "not-configured",
+                "outputDir": None,
+                "written": [],
+                "unchanged": [],
+                "deleted": [],
+            },
+            "lint": {"status": "passed", "onlyNewWarnings": False},
+            "diagnostics": [],
+        }
+        expected = {
+            "exitCode": 0,
+            "stdout": "json",
+            "result": result,
+            "files": [{"path": ".spec/tasks/TASK-001.md", "change": "modified", "text": "status: done\n"}],
+        }
+        files = {"base/.spec/bitz.yaml": FILES["base/.spec/bitz.yaml"], "base/.spec/tasks/TASK-001.md": "status: open\n"}
+        return manifest, expected, files
+
+    def audit(self, manifest: dict, expected: dict, files: dict[str, str]) -> list[str]:
+        directory = write_fixture(Path(tempfile.mkdtemp(dir=self.tmp)), manifest, expected, files)
+        return validate_fixtures.audit_fixture(directory, *self.schemas)[0]
+
+    def test_compare_strips_wording_and_partially_matches_core_diagnostics(self) -> None:
+        _, expected, _ = self.base_fixture()
+        actual = copy.deepcopy(expected["result"])
+        actual["tasks"][0]["message"] = "TASK-001 の状態を done に更新しました"
+        self.assertEqual([], run_fixtures.compare(expected, 0, json.dumps(actual).encode(), b""))
+
+        failed_expected = {
+            "exitCode": 1,
+            "stdout": "json",
+            "result": {
+                **expected["result"],
+                "status": "failed",
+                "tasks": [
+                    {
+                        "id": "TASK-001",
+                        "status": "failed",
+                        "changed": False,
+                        "writtenPaths": [],
+                        "coreDiagnostics": [{"code": "SPEC-STATE-TRANSITION-001", "severity": "error", "resultStatus": "failed"}],
+                    }
+                ],
+                "docBuild": None,
+                "lint": None,
+            },
+        }
+        failed_actual = copy.deepcopy(failed_expected["result"])
+        failed_actual["tasks"][0]["message"] = "遷移できません"
+        failed_actual["tasks"][0]["coreDiagnostics"][0] |= {
+            "summary": "禁止された状態遷移です",
+            "suggestedAction": "状態を確認してください",
+            "source": {"kind": "file", "workspaceId": "root", "path": ".spec/tasks/TASK-001.md"},
+            "specRefs": ["TECH-018"],
+        }
+        self.assertEqual([], run_fixtures.compare(failed_expected, 1, json.dumps(failed_actual).encode(), b""))
+        wrong_code = changed(failed_actual, "tasks", 0, "coreDiagnostics", 0, "code", to="SPEC-OTHER-001")
+        self.assertIn("tasks[0].coreDiagnostics[0].code", "\n".join(run_fixtures.compare(failed_expected, 1, json.dumps(wrong_code).encode(), b"")))
+        wrong_len = changed(failed_actual, "tasks", 0, "coreDiagnostics", to=[])
+        self.assertIn("件数が一致しない", "\n".join(run_fixtures.compare(failed_expected, 1, json.dumps(wrong_len).encode(), b"")))
+
+    def test_validate_task_done_invariants(self) -> None:
+        manifest, expected, files = self.base_fixture()
+        self.assertEqual([], self.audit(manifest, expected, files))
+        cases: dict[str, tuple[dict, dict, str]] = {
+            "終了コード": (manifest, changed(expected, "exitCode", to=1), "終了コードが status passed の 0 でない"),
+            "dryRun 不一致": (manifest, changed(expected, "result", "dryRun", to=True), "dryRun が --dry-run の有無と一致しない"),
+            "tasks[].message を書いた": (manifest, changed(expected, "result", "tasks", 0, "message", to="文言"), "tasks[] に message を書いている"),
+            "coreDiagnostics[].summary を書いた": (
+                manifest,
+                changed(expected, "result", "tasks", 0, "coreDiagnostics", to=[{"code": "X", "summary": "文言"}]),
+                "自然文 summary を書いている",
+            ),
+            "tasks の順が args と不一致": (
+                {**manifest, "args": ["task", "done", "TASK-002", "--format", "json"]},
+                expected,
+                "tasks の ID の並びが args の指定順",
+            ),
+            "changed と writtenPaths の不一致": (manifest, changed(expected, "result", "tasks", 0, "changed", to=False), "changed が writtenPaths の有無と一致しない"),
+            "lint.onlyNewWarnings 不一致": (
+                {**manifest, "args": ["task", "done", "TASK-001", "--only-new-warnings", "--format", "json"]},
+                expected,
+                "lint.onlyNewWarnings が --only-new-warnings の有無と一致しない",
+            ),
+            "status 集約の不一致": (manifest, changed(expected, "result", "status", to="passed_with_warnings"), "status が工程結果と診断から決まる passed でない"),
+            "files が writtenPaths と不一致": (manifest, changed(expected, "files", to=[]), "files が tasks[].writtenPaths および docBuild の変更と対応しない"),
+            "--no-doc-build で reason 不一致": (
+                {**manifest, "args": ["task", "done", "TASK-001", "--no-doc-build", "--format", "json"]},
+                expected,
+                "--no-doc-build 指定時は docBuild が skipped / no-doc-build でなければならない",
+            ),
+            "--no-doc-build 未指定なのに reason が no-doc-build": (
+                manifest,
+                changed(expected, "result", "docBuild", "reason", to="no-doc-build"),
+                "--no-doc-build 未指定なのに docBuild.reason が no-doc-build である",
+            ),
+            "全 TASK 通過なのに docBuild が null": (
+                manifest,
+                changed(changed(expected, "result", "docBuild", to=None), "result", "lint", to=None),
+                "全 TASK が通過したのに docBuild が null である",
+            ),
+            "docBuild skipped なのに lint が null": (
+                manifest,
+                changed(expected, "result", "lint", to=None),
+                "docBuild が skipped なのに lint が null である",
+            ),
+        }
+        for name, (m, e, wanted) in cases.items():
+            with self.subTest(name):
+                found = self.audit(m, e, files)
+                self.assertTrue(any(wanted in p for p in found), found)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "1.0",
+  "id": "ARGS-193",
+  "description": "task done に TASK-ID が 1 件もない場合は引数の誤りで、標準出力を空にして終了コード 4 になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "task",
+    "done",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

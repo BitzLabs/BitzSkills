@@ -1,0 +1,34 @@
+# TASK-064 独立品質レビュー依頼文（回 1）
+
+- **回**: 回 1
+- **担当**: 新規（草案・TASK-063 のレビュー担当とは別担当）
+- **種別**: Q2 TASK の独立品質レビュー（`.agents/skills/quality-review/SKILL.md` および参照文書を読んで実施し、`review-1.json` と `diff-review-1.md` を作成する）
+- **対象コミット / 基準コミット**: `0c6f2878f0185f9717380e96dd64be7a9da50c37`（実装本体 `17dbdbf03946e1f3ba9b9674ad6d0a1096640b8f`、ブランチ `feat/prop50-w5-task-done`、作業場所 `.worktrees/prop50-w5`、clean tree） / 基準 `9fe2d178a989f67a3ec5e9be689ba273474d06b7`
+- **PR**: なし（未作成）
+- **起点**: `.spec/requirements/REQ-030.md`（`approved`）、`.spec/plans/PLAN-021.md`（`active`）、`.spec/tasks/TASK-064.md`（Q2）、`plugins/bitz-sdd/spec/16_task_done.md`、`plugins/bitz-sdd/schemas/task-done-result.schema.json`
+- **品質の帯**: Q2
+- **品質計画**: `.spec/extensions/bitz-quality/TASK-064/plan.json`
+- **実装の担当の実行 ID**: `d2937ffd-87ce-4a82-a97a-b384a2b0d501`（`implementer`）
+- **対象ファイル（編集不可・読み取り専用）**: コミット `17dbdbf03946e1f3ba9b9674ad6d0a1096640b8f`〜`0c6f2878f0185f9717380e96dd64be7a9da50c37` の全変更ファイル
+- **証拠**:
+  - `.spec/extensions/bitz-quality/TASK-064/test-results.md`
+  - `.spec/extensions/bitz-quality/TASK-064/conformance.md`
+  - `.spec/extensions/bitz-quality/TASK-064/arch.md`
+  - `.spec/extensions/bitz-quality/TASK-064/branch-coverage.md`
+  - `.spec/extensions/bitz-quality/TASK-064/live-check.md`
+  - `.spec/extensions/bitz-sdd/TASK-064/observations/verify-17dbdbf03946e1f3ba9b9674ad6d0a1096640b8f.json`
+  - `.spec/journal/TASK-064.md`
+- **分かっている限界**: CI（GitHub Actions）はまだ PR 未作成のため未実行。
+- **評価してほしい解釈**:
+  - `REQ-030`（`AC-01`〜`AC-07`）および `16_task_done.md`・`task-done-result.schema.json` への適合に欠陥・抜け・境界条件の誤りがないか。
+  - 純粋核 `task_done_core.py` と外殻 `task_done.py` の分離・`ArchCheck`・`BranchCoverageCheck`（52/52）および単体・結合試験の assert の実効性が十分か。
+  - `quality-plan` の必須証拠が揃っているか、記録と実測の食い違いがないか。
+- **特に疑ってほしい所**:
+  - `task_done.py` の `lstat` による 4 パス種別取得と `doc_config.py` / `doc_build.py` の実挙動の整合（特に壊れた symlink や `.spec/extensions` symlink）。
+  - `cli.py` の `--base` 引数検証と `task_done_core.py` の Core `bitz status` 応答パース（非対応 Core・不正 JSON・`blocked`・`error`・途中失敗非ロールバック）。
+  - `--only-new-warnings` が `lint` にのみ効き `doc build`・`bitz status` 警告を消さないこと。
+- **前の回の所見と処置**: なし（回 1）。
+- **選んだ見方**: 自分で再現する、悪い読み方を探す、記録を事実と突き合わせる、直す案の文まで書く。
+- **実行する検査**: `UnitRunner`（`tests/unit/bitz-sdd/test_*.py`）、`tests/bitz-sdd`（`test_task_done.py` 等）、`ArchCheck`、`BranchCoverageCheck`、`validate_quality.py review`。
+- **使ってよい外の読み取り**: なし。
+- **成果物**: `.venv/probe-review-w5-t064/review-1.json`（`validate_quality.py review` で `valid`、`subjectCommit` は `0c6f2878f0185f9717380e96dd64be7a9da50c37`）および `.venv/probe-review-w5-t064/diff-review-1.md` を作成し、会話で判定・件数・所見・再実行したコマンドを報告する。リポジトリのファイルは変更しない。
