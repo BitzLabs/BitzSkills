@@ -444,7 +444,7 @@ class QualityContractTests(unittest.TestCase):
     def test_real_core_pass_does_not_supply_missing_test_evidence(self):
         scratch = ROOT / ".venv"
         scratch.mkdir(exist_ok=True)
-        env = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "PYTHONPATH": os.environ["PYTHONPATH"], "PYTHONDONTWRITEBYTECODE": "1", "LC_ALL": "C.UTF-8"}
+        env = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "PYTHONPATH": os.environ.get("PYTHONPATH", str(ROOT / "plugins" / "bitz-core" / "src")), "PYTHONDONTWRITEBYTECODE": "1", "LC_ALL": "C.UTF-8"}
         with tempfile.TemporaryDirectory(prefix="quality-contract-", dir=scratch) as name:
             workspace = Path(name)
             (workspace / ".spec/requirements").mkdir(parents=True)
@@ -551,6 +551,13 @@ class QualityContractTests(unittest.TestCase):
         extra = copy.deepcopy(base)
         extra["collectedEvidence"][0]["revalidated"] = {**valid_reval, "extra": True}
         self.assert_invalid("review", extra)
+
+    def test_quality_review_skill_documents_revalidated_usage(self):
+        skill_text = (ROOT / "plugins" / "bitz-quality" / "skills" / "quality-review" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("revalidated", skill_text)
+        self.assertIn("全面再レビュー", skill_text)
+        self.assertIn("subjectCommit", skill_text)
+        self.assertIn("checkedPaths", skill_text)
 
 
 if __name__ == "__main__":

@@ -17,5 +17,5 @@
 ## 3. スキル・契約・補助コマンド試験（`tests/skills`）
 - コマンド: `PYTHONPATH="$PWD/plugins/bitz-core/src" uv run --project plugins/bitz-core --with jsonschema==4.23.0 python -m unittest discover -s tests/skills -p 'test_*.py'`
 - 終了コード: `0`
-- 結果: `Ran 403 tests in 48.040s` / `OK`
-- 対象: `test_quality_contracts.py`・`test_quality_doc_core.py`・`test_quality_doc_cli.py` の `revalidated` / `revalidate-evidence` 試験を含む 403 件
+- 結果: `Ran 404 tests` / `OK`
+- 対象: `test_quality_contracts.py`・`test_quality_doc_core.py`・`test_quality_doc_cli.py` の `revalidated` / `revalidate-evidence` / `AC-06` 試験を含む 404 件
