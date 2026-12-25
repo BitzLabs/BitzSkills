@@ -1,7 +1,7 @@
-"""リポジトリ自身の設計書・詳細設計 26 原文書の 27 ベースライン TECH 移管・
+"""リポジトリ自身の 27 ベースライン TECH（MS-001 構成 5 切替後）
 5 章収録・用語集 193 語 definedBy 昇格・隔離 doc build 検証試験（REQ-019 AC-01〜AC-05）。
 
-構造メモ（ADR-108）に従い、フロントマター・本文突合・相対 Markdown リンク解決・
+構造メモ（ADR-108）に従い、フロントマター・メタデータ・相対 Markdown リンク解決・
 bitz-doc.yaml 章構成・用語集 definedBy 昇格・GLOSSARY-FORBID-TERM 診断照合を
 純粋なデータ検査関数として分離し、子プロセス起動（`bitz` / `bitz-sdd`）と
 隔離コピー作成を外殻の試験メソッド側へ置く。
@@ -40,42 +40,7 @@ GLOSSARY_DIR = ROOT / ".spec/glossary"
 DOC_CONFIG_PATH = ROOT / ".spec/extensions/bitz-doc.yaml"
 CHILD_TIMEOUT = 120
 
-# 移管対象 26 原文書（1対1 の 25 文書 + 2 分割の 04_適合fixture仕様.md）
-ONE_TO_ONE_SPECS: tuple[tuple[str, str], ...] = (
-    ("TECH-002", "docs/02.設計書/01_システム構成.md"),
-    ("TECH-003", "docs/02.設計書/02_品質属性と安全境界.md"),
-    ("TECH-004", "docs/02.設計書/03_SDDフロー.md"),
-    ("TECH-005", "docs/02.設計書/04_運用手順.md"),
-    ("TECH-006", "docs/02.設計書/05_ユースケース.md"),
-    ("TECH-007", "docs/03.詳細設計/00_共通契約/01_結果・診断・終了コード.md"),
-    ("TECH-008", "docs/03.詳細設計/00_共通契約/02_安全な入出力・互換性.md"),
-    ("TECH-009", "docs/03.詳細設計/00_共通契約/03_コンテキストのハッシュ値の正規化仕様.md"),
-    ("TECH-012", "docs/03.詳細設計/00_共通契約/05_診断レジストリ.md"),
-    ("TECH-013", "docs/03.詳細設計/00_共通契約/06_Core実行環境・CLI基盤契約.md"),
-    ("TECH-014", "docs/03.詳細設計/01_EARS-AI/01_EARS-AI言語・意味中間表現仕様.md"),
-    ("TECH-015", "docs/03.詳細設計/01_EARS-AI/02_EARS-AI適合性・移行仕様.md"),
-    ("TECH-016", "docs/03.詳細設計/01_EARS-AI/03_EARS-AI例・アンチパターン.md"),
-    ("TECH-017", "docs/03.詳細設計/02_仕様文書モデル/01_ワークスペース・設定仕様.md"),
-    ("TECH-018", "docs/03.詳細設計/02_仕様文書モデル/02_文書・フロントマター・状態仕様.md"),
-    ("TECH-019", "docs/03.詳細設計/02_仕様文書モデル/03_文書種別・本文テンプレート.md"),
-    ("TECH-020", "docs/03.詳細設計/02_仕様文書モデル/04_関係・トレースモデル.md"),
-    ("TECH-021", "docs/03.詳細設計/02_仕様文書モデル/05_複合ワークスペース仕様.md"),
-    ("TECH-022", "docs/03.詳細設計/03_操作仕様/01_context.md"),
-    ("TECH-023", "docs/03.詳細設計/03_操作仕様/02_check.md"),
-    ("TECH-024", "docs/03.詳細設計/03_操作仕様/03_verify.md"),
-    ("TECH-025", "docs/03.詳細設計/03_操作仕様/04_doctor.md"),
-    ("TECH-026", "docs/03.詳細設計/03_操作仕様/05_書込み操作.md"),
-    ("TECH-027", "docs/03.詳細設計/03_操作仕様/06_verifyの補助操作.md"),
-    ("TECH-028", "docs/03.詳細設計/03_操作仕様/07_index.md"),
-)
-
-SPLIT_SOURCE_PATH = "docs/03.詳細設計/00_共通契約/04_適合fixture仕様.md"
-SPLIT_TECH_IDS: tuple[str, str] = ("TECH-010", "TECH-011")
-
 ALL_BASELINE_TECH_IDS: tuple[str, ...] = tuple(f"TECH-{n:03d}" for n in range(2, 29))
-ALL_SOURCE_PATHS: tuple[str, ...] = tuple(
-    sorted({rel for _, rel in ONE_TO_ONE_SPECS} | {SPLIT_SOURCE_PATH})
-)
 
 # bitz-doc.yaml へ追加する 5 章の期待構成（REQ-019 AC-03）
 EXPECTED_ADDED_CHAPTERS: tuple[tuple[str, tuple[str, ...]], ...] = (
@@ -183,24 +148,33 @@ EXPECTED_KNOWN_TECH_FORBID_COUNTS: dict[str, int] = {
     "Git基準版": 1,
 }
 
-# 旧 README / 旧用語集への残存禁止パス
-FORBIDDEN_LEGACY_LINK_TARGETS = frozenset(
+# 旧設計書・旧詳細設計・旧用語集への残存禁止パス／接頭辞（構成 5 で物理削除済み）
+FORBIDDEN_LEGACY_LINK_PREFIXES = (
+    "docs/02.設計書",
+    "docs/03.詳細設計",
+    "docs/用語集.md",
+)
+
+# 移設済み契約 JSON Schema リンク期待集合（schemas/core/）
+EXPECTED_SCHEMA_LINKS = frozenset(
     {
-        "docs/03.詳細設計/README.md",
-        "docs/03.詳細設計/03_操作仕様/README.md",
-        "docs/用語集.md",
+        "schemas/core",
+        "schemas/core/frontmatter.schema.json",
+        "schemas/core/index.schema.json",
+        "schemas/core/result.schema.json",
+        "schemas/core/verify-aux.schema.json",
     }
 )
 
-# REQ-015 / REQ-018 / REQ-019 共存対象の手書き資産 6 項目
+# REQ-015 / REQ-018 / REQ-019 共存対象の手書き資産（残存 3 項目。構成 5 で旧 3 項目は物理削除済み）
 HANDWRITTEN_DIRS = (
     "docs/01.検討資料",
-    "docs/02.設計書",
-    "docs/03.詳細設計",
     "docs/04.提案資料",
 )
-HANDWRITTEN_FILES = (
-    "docs/表記規則.md",
+HANDWRITTEN_FILES = ("docs/表記規則.md",)
+REMOVED_LEGACY_PATHS = (
+    "docs/02.設計書",
+    "docs/03.詳細設計",
     "docs/用語集.md",
 )
 
@@ -259,70 +233,16 @@ def parse_frontmatter_and_body(text: str) -> tuple[dict[str, Any], list[str]]:
     return fm, body
 
 
-def normalize_links_in_lines(lines: list[str]) -> list[str]:
-    """コードフェンス・インラインコード外の相対リンク URL のみを `<REL_LINK>` へ正規化する。"""
-    normalized: list[str] = []
-    closing_fence: re.Pattern[str] | None = None
-
-    for line in lines:
-        if closing_fence is None:
-            m_open = _FENCE_OPEN_RE.match(line)
-            if m_open:
-                run = m_open.group(1)
-                closing_fence = re.compile(rf"^[ ]{{0,3}}{re.escape(run[0])}{{{len(run)},}}[ \t]*$")
-                normalized.append(line)
-                continue
-        else:
-            normalized.append(line)
-            if closing_fence.match(line):
-                closing_fence = None
-            continue
-
-        spans = inline_code_spans(line)
-        replacements: list[tuple[int, int, str]] = []
-        for match in _LINK_RE.finditer(line):
-            start = match.start()
-            if any(s <= start < e for s, e in spans):
-                continue
-            target = match.group(1)
-            if _SCHEME_RE.match(target) or target.startswith(("/", "#")):
-                continue
-            replacements.append((match.start(1), match.end(1), "<REL_LINK>"))
-
-        if not replacements:
-            normalized.append(line)
-        else:
-            pieces: list[str] = []
-            cursor = 0
-            for s, e, rep in replacements:
-                pieces.append(line[cursor:s])
-                pieces.append(rep)
-                cursor = e
-            pieces.append(line[cursor:])
-            normalized.append("".join(pieces))
-    return normalized
+def is_forbidden_legacy_link(resolved: str) -> bool:
+    """旧 docs/02.設計書・docs/03.詳細設計・docs/用語集.md への残存リンクかを判定する。"""
+    return any(
+        resolved == prefix or resolved.startswith(f"{prefix}/")
+        for prefix in FORBIDDEN_LEGACY_LINK_PREFIXES
+    )
 
 
-def strip_split_notice_blocks(lines: list[str]) -> list[str]:
-    """`TECH-010` / `TECH-011` の分割案内引用ブロック（`> 分割案内: ...` と直後の空行）を除去する。"""
-    result: list[str] = []
-    idx = 0
-    while idx < len(lines):
-        if lines[idx].startswith("> 分割案内: "):
-            idx += 1
-            if idx < len(lines) and lines[idx] == "":
-                idx += 1
-            continue
-        result.append(lines[idx])
-        idx += 1
-    return result
-
-
-def validate_baseline_body_parity(
-    tech_texts: dict[str, str],
-    source_texts: dict[str, str],
-) -> list[str]:
-    """27 ベースライン TECH のメタデータ・`approved`・H1・原文本文一致を検査する。"""
+def validate_baseline_tech_documents(tech_texts: dict[str, str]) -> list[str]:
+    """27 ベースライン TECH の存在・メタデータ・`approved`・H1・分割案内を検査する。"""
     errors: list[str] = []
     expected_techs = set(ALL_BASELINE_TECH_IDS)
     actual_techs = set(tech_texts)
@@ -363,51 +283,13 @@ def validate_baseline_body_parity(
         if tid == "TECH-011" and "TECH-010" not in related:
             errors.append("TECH-011: relations.related に TECH-010 がありません")
 
-    # 1 対 1 の 25 文書を原文と完全突合
-    for tid, src_rel in ONE_TO_ONE_SPECS:
-        if tid not in parsed:
-            continue
-        _, tech_body = parsed[tid]
-        src_lines = source_texts[src_rel].splitlines()
-        tech_content = tech_body[2:] if len(tech_body) >= 2 and tech_body[1] == "" else tech_body[1:]
-        src_content = src_lines[2:] if len(src_lines) >= 2 and src_lines[1] == "" else src_lines[1:]
-        norm_tech = normalize_links_in_lines(tech_content)
-        norm_src = normalize_links_in_lines(src_content)
-        if norm_tech != norm_src:
-            errors.append(
-                f"{tid} ({src_rel}): 原文と本文が一致しません "
-                f"(tech_lines={len(norm_tech)}, src_lines={len(norm_src)})"
-            )
-
-    # 2 分割（TECH-010 §1〜§5・§8 + TECH-011 §6〜§7）を 04_適合fixture仕様.md 原文と完全突合
     if "TECH-010" in parsed and "TECH-011" in parsed:
         _, body10 = parsed["TECH-010"]
         _, body11 = parsed["TECH-011"]
-        c10 = body10[2:] if len(body10) >= 2 and body10[1] == "" else body10[1:]
-        c11 = body11[2:] if len(body11) >= 2 and body11[1] == "" else body11[1:]
-
-        if not any(line.startswith("> 分割案内:") and "TECH-011.md" in line for line in c10):
+        if not any(line.startswith("> 分割案内:") and "TECH-011.md" in line for line in body10):
             errors.append("TECH-010: TECH-011 への分割案内がありません")
-        if not any(line.startswith("> 分割案内:") and "TECH-010.md" in line for line in c11):
+        if not any(line.startswith("> 分割案内:") and "TECH-010.md" in line for line in body11):
             errors.append("TECH-011: TECH-010 への分割案内がありません")
-
-        stripped10 = strip_split_notice_blocks(c10)
-        stripped11 = strip_split_notice_blocks(c11)
-        try:
-            sec8_idx = stripped10.index("## 8. 性能fixture")
-        except ValueError:
-            errors.append("TECH-010: `## 8. 性能fixture` が見つかりません")
-        else:
-            recombined = [*stripped10[:sec8_idx], *stripped11, "", *stripped10[sec8_idx:]]
-            src_lines = source_texts[SPLIT_SOURCE_PATH].splitlines()
-            src_content = src_lines[2:]
-            norm_recombined = normalize_links_in_lines(recombined)
-            norm_src = normalize_links_in_lines(src_content)
-            if norm_recombined != norm_src:
-                errors.append(
-                    f"TECH-010 + TECH-011 ({SPLIT_SOURCE_PATH}): 分割再結合結果が原文と一致しません "
-                    f"(recombined={len(norm_recombined)}, src={len(norm_src)})"
-                )
 
     return errors
 
@@ -736,7 +618,7 @@ def _copy_isolated_workspace(destination: Path) -> Path:
 
 
 def _snapshot_handwritten_assets(workspace: Path) -> dict[str, str]:
-    """共存対象の手書き資産 6 項目の全通常ファイルの POSIX 相対パスと SHA-256 を採取する。"""
+    """共存対象の手書き資産（残存 3 項目）の全通常ファイルの POSIX 相対パスと SHA-256 を採取する。"""
     snapshot: dict[str, str] = {}
     for rel_dir in HANDWRITTEN_DIRS:
         dir_path = workspace / rel_dir
@@ -761,8 +643,15 @@ def _snapshot_handwritten_assets(workspace: Path) -> dict[str, str]:
 class SelfTechBaselineSpecTests(unittest.TestCase):
     """REQ-019 AC-01〜AC-05: 27 ベースライン TECH 移管・リンク双方解決・5 章収録・193 語昇格・安全生成。"""
 
-    def test_ac01_baseline_27_tech_parity_approved_no_statements_and_check_clean(self) -> None:
-        """AC-01: 27 TECH の存在・approved・規範文 0 件・旧 26 原文書本文完全突合・bitz check clean。"""
+    def test_ac01_baseline_27_tech_approved_no_statements_and_check_clean(self) -> None:
+        """AC-01: 旧設計書・旧詳細設計ディレクトリ不在と 27 TECH の実在・approved・規範文 0 件・bitz check clean。"""
+        for rel in REMOVED_LEGACY_PATHS:
+            target = ROOT / rel
+            self.assertFalse(
+                target.exists() or target.is_symlink(),
+                f"構成 5 で物理削除済みの旧資産が残存しています: {rel}",
+            )
+
         tech_texts: dict[str, str] = {}
         for tid in ALL_BASELINE_TECH_IDS:
             path = TECH_DIR / f"{tid}.md"
@@ -772,16 +661,7 @@ class SelfTechBaselineSpecTests(unittest.TestCase):
             )
             tech_texts[tid] = path.read_text(encoding="utf-8")
 
-        source_texts: dict[str, str] = {}
-        for rel in ALL_SOURCE_PATHS:
-            path = ROOT / rel
-            self.assertTrue(
-                path.is_file() and not path.is_symlink(),
-                f"旧原文書が存在しません: {rel}",
-            )
-            source_texts[rel] = path.read_text(encoding="utf-8")
-
-        self.assertEqual(validate_baseline_body_parity(tech_texts, source_texts), [])
+        self.assertEqual(validate_baseline_tech_documents(tech_texts), [])
 
         index_res = _run_bitz(["index", "--format", "json"], cwd=ROOT)
         self.assertEqual(index_res.returncode, 0, index_res.stderr)
@@ -807,10 +687,10 @@ class SelfTechBaselineSpecTests(unittest.TestCase):
         self.assertEqual(check_errors, [], f"bitz check --full に error があります: {check_errors}")
 
     def test_ac02_relative_links_resolve_in_spec_and_docs_and_lint_clean(self) -> None:
-        """AC-02: 全相対リンクの `.spec/technical/` と `docs/specs/` 双方解決・旧 README/用語集 0 件・LINK-BROKEN 0 件。"""
+        """AC-02: 全相対リンクの `.spec/technical/` と `docs/specs/` 双方解決・schemas/core 許可・旧パス 0 件・LINK-BROKEN 0 件。"""
         planned_docs_specs = {f"docs/specs/{tid}.md" for tid in (*ALL_BASELINE_TECH_IDS, "TECH-001")}
         total_links = 0
-        saw_schemas_dir_link = False
+        saw_schemas_links: set[str] = set()
 
         for tid in ALL_BASELINE_TECH_IDS:
             text = (TECH_DIR / f"{tid}.md").read_text(encoding="utf-8")
@@ -824,17 +704,16 @@ class SelfTechBaselineSpecTests(unittest.TestCase):
                     f"{tid}:L{lineno} のリンク {raw_target!r} が .spec/technical/ からリポジトリ外へ出ています",
                 )
                 assert spec_resolved is not None
-                self.assertNotIn(
-                    spec_resolved,
-                    FORBIDDEN_LEGACY_LINK_TARGETS,
-                    f"{tid}:L{lineno} に旧 README/用語集リンクが残っています: {raw_target!r}",
+                self.assertFalse(
+                    is_forbidden_legacy_link(spec_resolved),
+                    f"{tid}:L{lineno} に旧設計書/詳細設計/用語集リンクが残っています: {raw_target!r} -> {spec_resolved}",
                 )
                 self.assertTrue(
                     (ROOT / spec_resolved).exists(),
                     f"{tid}:L{lineno} のリンク {raw_target!r} -> {spec_resolved} が実在しません",
                 )
-                if spec_resolved == "docs/03.詳細設計/schemas":
-                    saw_schemas_dir_link = True
+                if spec_resolved == "schemas/core" or spec_resolved.startswith("schemas/core/"):
+                    saw_schemas_links.add(spec_resolved)
 
                 # 2. `docs/specs/` 基準での解決（生成後の docs/specs/TECH-XXX.md は存在予定位置として判定）
                 docs_resolved = collapse_relative_target(("docs", "specs"), raw_target)
@@ -843,10 +722,9 @@ class SelfTechBaselineSpecTests(unittest.TestCase):
                     f"{tid}:L{lineno} のリンク {raw_target!r} が docs/specs/ からリポジトリ外へ出ています",
                 )
                 assert docs_resolved is not None
-                self.assertNotIn(
-                    docs_resolved,
-                    FORBIDDEN_LEGACY_LINK_TARGETS,
-                    f"{tid}:L{lineno} に旧 README/用語集リンクが残っています: {raw_target!r}",
+                self.assertFalse(
+                    is_forbidden_legacy_link(docs_resolved),
+                    f"{tid}:L{lineno} に旧設計書/詳細設計/用語集リンクが残っています: {raw_target!r} -> {docs_resolved}",
                 )
                 self.assertTrue(
                     docs_resolved in planned_docs_specs or (ROOT / docs_resolved).exists(),
@@ -854,7 +732,10 @@ class SelfTechBaselineSpecTests(unittest.TestCase):
                 )
 
         self.assertGreaterEqual(total_links, 300, f"抽出リンク数が想定より少なすぎます: {total_links}")
-        self.assertTrue(saw_schemas_dir_link, "ディレクトリリンク docs/03.詳細設計/schemas/ の検証が通っていません")
+        self.assertTrue(
+            EXPECTED_SCHEMA_LINKS.issubset(saw_schemas_links),
+            f"schemas/core/ への移設後リンクが不足しています: missing={sorted(EXPECTED_SCHEMA_LINKS - saw_schemas_links)}",
+        )
 
         lint_res = _run_bitz_sdd(["lint", "--format", "json"], cwd=ROOT)
         self.assertEqual(
@@ -921,7 +802,7 @@ class SelfTechBaselineSpecTests(unittest.TestCase):
         self.assertEqual(validate_tech_forbid_diagnostics(diags), [])
 
     def test_ac05_isolated_doc_build_check_and_handwritten_assets_preserved(self) -> None:
-        """AC-05: 隔離コピーで doc build → --check 通過、5 章・27 個別・glossary 定義元リンク生成、手書き 6 項目無変更。"""
+        """AC-05: 隔離コピーで doc build → --check 通過、5 章・27 個別・glossary 定義元リンク生成、手書き 3 項目無変更。"""
         root_manifest_before = (
             hashlib.sha256((ROOT / "docs/.bitz-doc-manifest.json").read_bytes()).hexdigest()
             if (ROOT / "docs/.bitz-doc-manifest.json").is_file()

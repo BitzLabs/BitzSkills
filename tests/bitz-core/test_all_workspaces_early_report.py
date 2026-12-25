@@ -36,7 +36,7 @@ from bitz.cliargs import parse_argv
 from bitz.resultmodel import sort_diagnostics
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-RESULT_SCHEMA = REPO_ROOT / "docs" / "03.詳細設計" / "schemas" / "result.schema.json"
+RESULT_SCHEMA = REPO_ROOT / "schemas" / "core" / "result.schema.json"
 
 CONFIG = 'schemaVersion: "1.0"\nlanguage: ja\nearsAi: "1.0"\n'
 VERIFY = 'verify:\n  commands:\n    t:\n      argv: ["/bin/true", "{tests}"]\n      cwd: .\n'

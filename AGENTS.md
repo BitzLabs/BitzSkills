@@ -17,7 +17,7 @@ GitHub Release で公開した（ADR-090）。PyPI には登録していない�
 - Core の変更の記録と公開の手順: `plugins/bitz-core/CHANGELOG.md`、`plugins/bitz-core/README.md`
 - スキルの計画と進捗: `docs/04.提案資料/31_スキル統合残件の開発計画と進捗.md`
 - 現在の論点と、1.0 と 1.1 の振り分け: `docs/04.提案資料/34_Coreと評価処理の現状整理と今後の方向性.md`
-- 決定記録: `.spec/decisions/ADR-*.md`（正本。閲覧用は `docs/book/decisions.md`・`docs/specs/ADR-*.md`・`docs/archive/ADR-*.md`。旧 `docs/02.設計書/10_決定記録/` は `MS-001` 構成 5 の切替完了まで残置）
+- 決定記録: `.spec/decisions/ADR-*.md`（正本。閲覧用は `docs/book/decisions.md`・`docs/specs/ADR-*.md`・`docs/archive/ADR-*.md`）
 - 用語: `.spec/glossary/*.yaml`（用語の意味と日本語名の正本。閲覧用は `docs/glossary.md`）、`.spec/technical/TECH-001.md`（多義語の書き分け・訳語の決定・改訂履歴・識別子の改名表）、`docs/表記規則.md`（書き方の規則・§11 用語集の使い方）
 - 前バージョン（1 系: bitz-sdd / bitz-flow ほか）はブランチ `archive/v1`・tag `v1-final` に凍結している。
   参照は読み取りのみとし、1 系のルール・スクリプトをこのリポジトリへ持ち込まない。
@@ -26,7 +26,8 @@ GitHub Release で公開した（ADR-090）。PyPI には登録していない�
 ## 構成
 
 ```
-docs/                # 検討資料・設計書・詳細設計・提案資料（規範の正）
+docs/                # 生成した仕様書（bitz-sdd doc build）と検討資料・提案資料・表記規則
+schemas/core/        # Core の契約 JSON Schema 4 件の正本（ADR-113）
 fixtures/            # 全系統の fixture と監査・実行基盤（core / bitz-sdd / quality。ADR-049・ADR-099）
 fixtures/core/       # Core 1.0 の適合・性能・比較 fixture と参照適合 harness
 fixtures/bitz-sdd/   # bitz-sdd の受入れ fixture と監査・実行道具
@@ -62,7 +63,7 @@ evals/skills/        # スキルの評価の実行器、ケース、契約、結
 
 - リポジトリ外への書き込み・上書き・削除
 - 承認済み（`approved`）のREQまたはTECHの意味の変更。ユーザーの明示承認を得てから、
-  `docs/02.設計書/03_SDDフロー.md`に従い、変更と同じ作業で先に`draft`または`outdated`へ戻す。
+  `.spec/technical/TECH-004.md`（閲覧用: `docs/specs/TECH-004.md`）に従い、変更と同じ作業で先に`draft`または`outdated`へ戻す。
   戻した状態は、再承認の前にコミットする（ADR-072）
 - ADR の`proposed`から`accepted`への変更。起票は`proposed`で行い、利用者の承認を得てから変える
 - 版のタグの作成と push、GitHub Release の作成と変更。タグは Gate C を採り直したコミットに付け、

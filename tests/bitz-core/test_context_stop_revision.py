@@ -20,7 +20,7 @@
 9. `--expect-digest`の不一致（`CTX-STALE-001`）
 
 対照として、コミットなし・Git不在・Gitのリポジトリでないときの`null`、成功した`context`の`revision`、複合ワークスペースの失敗を確かめる。
-出力が`docs/03.詳細設計/schemas/result.schema.json`に適合し、`PYTHONHASHSEED`を変えても同じ出力になることも確かめる。
+出力が`schemas/core/result.schema.json`に適合し、`PYTHONHASHSEED`を変えても同じ出力になることも確かめる。
 """
 
 from __future__ import annotations
@@ -39,7 +39,7 @@ from bitz import context as context_mod
 from bitz.cliargs import parse_argv
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-RESULT_SCHEMA = REPO_ROOT / "docs" / "03.詳細設計" / "schemas" / "result.schema.json"
+RESULT_SCHEMA = REPO_ROOT / "schemas" / "core" / "result.schema.json"
 WRONG_DIGEST = "sha256:" + "0" * 64
 PAD_LINE = "この段落は提示の絶対上限を超えるための固定本文であり、意味を持たない。\n"
 

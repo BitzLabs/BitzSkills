@@ -8,7 +8,7 @@
 - 別のワークスペースの同じ相対パスの文書の、同じ位置（`tests[0].command`）の欠落は、2件の診断を返す（片方を落とさない）。
 - 同じワークスペースの同じエントリを複数の規範文が指しても、同じ元の原因なので1件に畳む（今までどおり）。
 - 単一ワークスペースの対照。
-- 出力が`docs/03.詳細設計/schemas/result.schema.json`に適合すること、`PYTHONHASHSEED`を変えても出力が同じこと。
+- 出力が`schemas/core/result.schema.json`に適合すること、`PYTHONHASHSEED`を変えても出力が同じこと。
 """
 
 from __future__ import annotations
@@ -26,7 +26,7 @@ from bitz import verify as verify_mod
 from bitz.cliargs import parse_argv
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-RESULT_SCHEMA = REPO_ROOT / "docs" / "03.詳細設計" / "schemas" / "result.schema.json"
+RESULT_SCHEMA = REPO_ROOT / "schemas" / "core" / "result.schema.json"
 
 CONFIG = 'schemaVersion: "1.0"\nlanguage: ja\nearsAi: "1.0"\n'
 # 設定に定義するコマンド名は`t`だけである。文書のテスト対応は定義のない名前（`missing`・`absent`）を指す。

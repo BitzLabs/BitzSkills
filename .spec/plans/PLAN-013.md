@@ -58,7 +58,7 @@ phases:
 ## 目的
 
 [提案43](../../docs/04.提案資料/43_仕様文書からのドキュメント生成と用語集の設計.md) 第4段の 2 番目の実行計画（`MS-001` 構成 2）として、
-手書きの [docs/用語集.md](../../docs/用語集.md) の正本を `.spec/glossary/01-product.yaml`〜`10-flow.yaml`（全 206 語）、`TECH-001`（補助小表・多義語・訳語決定・改訂履歴・識別子改名表）、および [表記規則](../../docs/表記規則.md) §11（用語集の使い方）へ完全移管し、`bitz-sdd doc build` による `docs/glossary.md` 自動生成と `bitz-sdd lint` による用語集検査を CI で常時稼働させる。
+手書きの [docs/用語集.md](../../docs/glossary.md) の正本を `.spec/glossary/01-product.yaml`〜`10-flow.yaml`（全 206 語）、`TECH-001`（補助小表・多義語・訳語決定・改訂履歴・識別子改名表）、および [表記規則](../../docs/表記規則.md) §11（用語集の使い方）へ完全移管し、`bitz-sdd doc build` による `docs/glossary.md` 自動生成と `bitz-sdd lint` による用語集検査を CI で常時稼働させる。
 
 ## 非目標
 

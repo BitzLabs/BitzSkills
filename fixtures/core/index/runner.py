@@ -26,7 +26,7 @@ def read_json(path):
 
 
 VECTORS = read_json(HERE / "vectors.json")
-SCHEMAS = HERE.parents[2] / "docs/03.詳細設計/schemas"
+SCHEMAS = HERE.parents[2] / "schemas/core"
 RESULT = read_json(SCHEMAS / "result.schema.json")
 INDEX = read_json(SCHEMAS / "index.schema.json")
 VALIDATOR = Draft202012Validator(

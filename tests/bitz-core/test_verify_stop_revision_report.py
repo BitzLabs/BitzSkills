@@ -9,7 +9,7 @@
 - `--report`: `check`と`verify`は、状態にかかわらず、指定された場合だけ`.spec/reports/`へ結果のJSONを保存する。保存の内容は標準出力の結果と一致する。
   `--report`がなければレポートを作らず、既存のレポートを変えない。保存に失敗すれば`SPEC-REPORT-WRITE-001`を加え、元の結果と診断は保持する。
 - 設定がない場合（`.spec/bitz.yaml`がない）の`verify --report`は、`check --report`と同じく、保存先の`.spec`がなければ保存に失敗する。
-- 出力が`docs/03.詳細設計/schemas/result.schema.json`に適合し、`PYTHONHASHSEED`を変えても同じ出力になる。
+- 出力が`schemas/core/result.schema.json`に適合し、`PYTHONHASHSEED`を変えても同じ出力になる。
 """
 
 from __future__ import annotations
@@ -30,7 +30,7 @@ from bitz import verify as verify_mod
 from bitz.cliargs import parse_argv
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-RESULT_SCHEMA = REPO_ROOT / "docs" / "03.詳細設計" / "schemas" / "result.schema.json"
+RESULT_SCHEMA = REPO_ROOT / "schemas" / "core" / "result.schema.json"
 REPORT_NAME = re.compile(r"^[0-9]{8}T[0-9]{6}Z-verify(?:-[1-9][0-9]*)?\.json$")
 MISSING_CONFIG = "SPEC-WORKSPACE-MISSING-001"
 EMPTY_TARGETS = "SPEC-VERIFY-BLOCKED-002"

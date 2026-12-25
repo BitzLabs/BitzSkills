@@ -9,7 +9,7 @@ relations:
 
 # TECH-028 Core 1.1 文書索引
 
-[ADR-104](../../docs/02.設計書/10_決定記録/ADR-104_Coreの文書索引と拡張による文書生成の範囲を定める.md)
+[ADR-104](../../docs/specs/ADR-104.md)
 に基づき、現在の仕様文書から宣言と解析済みの規範文を返す。承認、変更の許可、テストの合格を表さない。
 
 ## 1. 範囲
@@ -46,7 +46,7 @@ JSON が既定。共通のヘルプ優先、引数解析、作業ワークスペ
 
 ## 4. 結果
 
-[専用 JSON Schema](../../docs/03.詳細設計/schemas/index.schema.json) を使う。`schemaVersion` は `1.1`、`operation` は `index`、
+[専用 JSON Schema](../../schemas/core/index.schema.json) を使う。`schemaVersion` は `1.1`、`operation` は `index`、
 `scope` は `workspace` または `all-workspaces`、`workspaces` は `id` と構成ルート相対の `path`（ルートは `.`）の一覧、
 `documentCount` は文書数。`status`、`diagnostics` は共通契約に従う。所有者はルート、メンバー ID 順とし、
 各所有者内は文書 ID 順に並べる。文書の各項目は次のとおり。

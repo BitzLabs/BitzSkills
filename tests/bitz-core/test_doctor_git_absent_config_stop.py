@@ -9,7 +9,7 @@
 - 構文、型、必須フィールドの不正は、有効なルートワークスペースのIDを構成できないので、全体結果の`multiWorkspace.id`は`null`で、`catalog`は置かない。
   単独の`doctor`は、読めない設定を複合ワークスペースと判定しない（ADR-063の決定4）ので、単一ワークスペースの`doctor`として扱う。
 - 対照: `context`、`check`、`verify`は、設定の停止の診断だけを返す。Gitがあれば`doctor`も設定の診断だけを返す。
-- 出力が`docs/03.詳細設計/schemas/result.schema.json`に適合し、`PYTHONHASHSEED`を変えても同じ出力になる。
+- 出力が`schemas/core/result.schema.json`に適合し、`PYTHONHASHSEED`を変えても同じ出力になる。
 
 診断の並び: 環境の発生元（`SPEC-MULTI-GIT-001`）とファイルの発生元（`workspaceId: null`）の相対順は、結果・診断・終了コード §7が定めていないので、
 構文などの不正の試験は順序を固定せず、診断の集合だけを確かめる。ワークスペースIDが`platform`の設定の診断との相対順は、IDを持たない環境の発生元が先である。
@@ -34,7 +34,7 @@ from bitz import verify as verify_mod
 from bitz.cliargs import parse_argv
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-RESULT_SCHEMA = REPO_ROOT / "docs" / "03.詳細設計" / "schemas" / "result.schema.json"
+RESULT_SCHEMA = REPO_ROOT / "schemas" / "core" / "result.schema.json"
 
 GIT_ABSENT = "SPEC-MULTI-GIT-001"
 GIT_ABSENT_SUMMARY = "Gitのリポジトリの境界を確定できません"

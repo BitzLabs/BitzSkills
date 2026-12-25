@@ -9,7 +9,7 @@
   引数不正（終了コード4）になる（ADR-066のConsequences）。
 - 上限の絶対値は大きいため、操作が使う上限の値（`limits`、ADR-076）を一時的に小さくして試す。設定では書けない0も試すので、
   設定から上限を決める関数（`bitz.limits.from_config`）を差し替える。
-- 出力が`docs/03.詳細設計/schemas/result.schema.json`に適合し、`PYTHONHASHSEED`を変えても同じ出力になる。
+- 出力が`schemas/core/result.schema.json`に適合し、`PYTHONHASHSEED`を変えても同じ出力になる。
 """
 
 from __future__ import annotations
@@ -32,7 +32,7 @@ from bitz.cliargs import parse_argv
 from bitz.errors import CliArgError
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-RESULT_SCHEMA = REPO_ROOT / "docs" / "03.詳細設計" / "schemas" / "result.schema.json"
+RESULT_SCHEMA = REPO_ROOT / "schemas" / "core" / "result.schema.json"
 LIMIT = "SPEC-MULTI-LIMIT-001"
 EMPTY_TARGETS = "SPEC-VERIFY-BLOCKED-002"
 _GIT_ENV = {"GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull}

@@ -28,7 +28,7 @@ from bitz.cliargs import parse_argv
 from bitz.resultmodel import sort_diagnostics
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-RESULT_SCHEMA = REPO_ROOT / "docs" / "03.詳細設計" / "schemas" / "result.schema.json"
+RESULT_SCHEMA = REPO_ROOT / "schemas" / "core" / "result.schema.json"
 BASE_REPO = REPO_ROOT / "fixtures" / "core" / "conformance" / "single" / "SINGLE-072" / "repo"
 MULTI_REPO = REPO_ROOT / "fixtures" / "core" / "conformance" / "multi" / "MULTI-011" / "repo"
 
