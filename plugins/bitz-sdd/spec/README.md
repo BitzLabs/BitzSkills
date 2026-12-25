@@ -18,6 +18,7 @@ SDD の拡張の CLI `bitz-sdd` の規範である（ADR-091）。設計の経�
 | [12_glossary.md](12_glossary.md) | 用語集 spec（`.spec/glossary/*.yaml`）の置き場・形と `lint` の用語集検査（0.13.0） |
 | [13_doc_build.md](13_doc_build.md) | 単一・複合ワークスペースのドキュメント生成 `doc build` / `--check` と章立てマニフェスト（0.14.0・0.15.0） |
 | [14_scope.md](14_scope.md) | 変えたファイルと TASK の変更範囲の比較 `scope`（0.16.0） |
+| [15_lint_diff.md](15_lint_diff.md) | `lint --only-new-warnings` による基準版からの差分警告表示（0.17.0） |
 
 機械が読む形は `../schemas/` の JSON Schema（Draft 2020-12）を正本とする。
 
