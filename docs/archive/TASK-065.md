@@ -14,7 +14,7 @@
 | 状態 | `done` |
 | 元パス | `.spec/tasks/TASK-065.md` |
 | 宣言関係 | addresses: [REQ-031:AC-01](../specs/REQ-031.md), addresses: [REQ-031:AC-02](../specs/REQ-031.md), addresses: [REQ-031:AC-03](../specs/REQ-031.md), addresses: [REQ-031:AC-04](../specs/REQ-031.md), addresses: [REQ-031:AC-07](../specs/REQ-031.md), x-plan: [PLAN-022](../specs/PLAN-022.md) |
-| 逆引き関係 | requires ← [TASK-066](../specs/TASK-066.md) (`TASK-065`) |
+| 逆引き関係 | requires ← [TASK-066](TASK-066.md) (`TASK-065`) |
 
 
 # TASK-065 品質証拠の再確認記録（revalidated）の規範・スキーマ・受入れ fixture を作る

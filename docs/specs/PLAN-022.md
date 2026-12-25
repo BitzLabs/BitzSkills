@@ -14,7 +14,7 @@
 | 状態 | `active` |
 | 元パス | `.spec/plans/PLAN-022.md` |
 | 宣言関係 | exit: [REQ-031](REQ-031.md), related: [REQ-031](REQ-031.md) |
-| 逆引き関係 | x-plan ← [TASK-065](../archive/TASK-065.md) (`PLAN-022`), x-plan ← [TASK-066](TASK-066.md) (`PLAN-022`) |
+| 逆引き関係 | x-plan ← [TASK-065](../archive/TASK-065.md) (`PLAN-022`), x-plan ← [TASK-066](../archive/TASK-066.md) (`PLAN-022`) |
 
 
 # PLAN-022 品質証拠の「今も有効」再確認記録を bitz-sdd と bitz-quality に加える（提案50 W3）

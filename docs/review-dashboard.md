@@ -8,15 +8,7 @@
 
 ## 未テスト MUST 規範文
 
-| 規範文 ID | 文書 | 実行主体 | 振る舞い・制約 |
-|---|---|---|---|
-| `REQ-031:AC-01` | [REQ-031](specs/REQ-031.md) | `EvidenceRevalidation` | 応答: 任意の revalidated オブジェクト（必須キー: commit［40桁小文字16進］、by［空白のみでない非空文字列］、at［YYYY-MM-DD またはタイムゾーン付き ISO 8601 日時 YYYY-MM-DDTHH:MM(:SS)?(Z\|[+-]HH:MM)］、reason［空白のみでない非空文字列］、checkedPaths［非空かつ重複なしの正規相対パス配列］、additionalProperties: false）を受け入れ、revalidated を省略した既存の review.json との後方互換を維持する。checkedPaths の各要素は空文字列・先頭 /・末尾 /・連続 /・バックスラッシュ・. または .. 要素・NUL 文字・改行を含まない正規相対パスとし、quality-review.schema.json の pattern と validate_quality.py の両方で不正な値を拒否する。at の非実在日・範囲外の時刻またはタイムゾーンオフセット（例: 2026-02-30、2026-12-26T25:00:00Z、2026-12-26T12:00:00+25:00）は validate_quality.py および quality_doc.py が拒否し、Schema でも末尾改行禁止を含めて形式を制約する。また、validate_quality.py および quality_doc.py は revalidated.commit が同じ要素の subjectCommit と一致する場合を拒否する |
-| `REQ-031:AC-02` | [REQ-031](specs/REQ-031.md) | `EvidenceRevalidation` | 応答: 既存の 08_plan_status.md §3.2 と完全に同一の判定結果を返す |
-| `REQ-031:AC-03` | [REQ-031](specs/REQ-031.md) | `EvidenceRevalidation` | 応答: 次の安全条件 (1)〜(3) をすべて満たし、かつ C1 から作業ツリーまでの変えたパスに対象 TASK の関係するパス（C0 の版・C1 の版・今の版の 3 版の和集合に 08_plan_status.md §2.4 の実の位置を加えたもの。TASK 自身の 3 版の位置を除く）に当たるものがなく、C1 の版と今の版の relations.addresses 集合も一致するときに限り、その証拠項目を「集まっている（passed）」と判定する。(1) C0 と C1 がともに解決でき、C0 != C1 かつ C0 が C1 の祖先である。(2) C0 の版と C1 の版の TASK の relations.addresses 集合が一致する。(3) C0 の木と C1 の木の差（--no-renames --no-relative --ignore-submodules=none -z）から 08_plan_status.md §2.3 の除外規則および TASK 自身の 3 版の位置を除いた集合のうち、上記 3 版の関係するパスに当たるパスが 1 件以上あり、そのすべてが正規相対パスの完全一致（ディレクトリ指定による一括包含は不可）で revalidated.checkedPaths に含まれている。なお、revalidated 付き要素の判定では、C0..C1 差分・C1 から作業ツリーまでの変更集合・3 版の和集合に対する当たりうるパス判定のすべてで、入れ子のワークスペース除外は C0 の木・C1 の木・作業ツリーの 3 つすべてに通常ファイル d/.spec/bitz.yaml があるものに適用する |
-| `REQ-031:AC-04` | [REQ-031](specs/REQ-031.md) | `EvidenceRevalidation` | 応答: その証拠項目を「古い（stale）」と判定する（C0・C1・変更集合・各版の Core 文書を Git から取得できない場合、C0 または C1 の木に該当 TASK の文書がちょうど 1 つない場合、3 版の和集合に当たりうるパス［08_plan_status.md §2.2］が 1 つもない場合、または §2.4 の未解決シンボリックリンクがあり当たる変更がない場合は「判定できない（unknown）」とする）。また、plan pass の履歴起点コミット収集（10_plan_pass.md §3.3）では元の subjectCommit（C0）を保持し、監視履歴を狭めない |
-| `REQ-031:AC-05` | [REQ-031](specs/REQ-031.md) | `EvidenceRevalidation` | 応答: 指定した各 evidenceId の collectedEvidence[] 要素へ revalidated を記録しつつ元の subjectCommit・source・sha256 を一切変更せず、validate_quality.py の規則に適合する review.json のみを原子的に書き込み、certifiesQuality: false を含む JSON を返して終了コード 0 で終了する（--at 省略時は実行時の UTC ISO 8601 日時 YYYY-MM-DDTHH:MM:SSZ を補完し、既に revalidated がある要素は --replace 未指定時に終了コード 1 でエラー終了する。元の source ファイルの実ファイル照合は行わない）。存在しない evidenceId、重複した --evidence-id または --checked-path、--commit が対象要素の subjectCommit と一致する場合、不正な commit・at・checkedPaths、空または空白のみの by・reason、または対象が review.json でない場合はファイルを変更せず非 0（引数誤り 2、検証・処理誤り 1）で終了する |
-| `REQ-031:AC-06` | [REQ-031](specs/REQ-031.md) | `EvidenceRevalidation` | 応答: 既存証拠が stale になった際の「再確認（revalidated）」と「全面再レビュー」の使い分け（対象コードや要求が変わっていない場合のみ revalidated を使用し、要求・対象コード・試験が変わった場合は全面再レビューを行うこと、元の subjectCommit を書き換えないこと）が明記されている |
-| `REQ-031:AC-07` | [REQ-031](specs/REQ-031.md) | `EvidenceRevalidation` | 制約: bitz-sdd の判定はワークスペースのファイル・Git の参照・インデックスを変更せず、PYTHONHASHSEED の違いによらず同一の出力（message・reasons を除く）を返す |
+未テストの MUST 規範文はありません。
 
 ## 未解決の問い・検討
 

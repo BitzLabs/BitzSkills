@@ -1,7 +1,7 @@
 ---
 id: "TASK-066"
 title: "品質証拠の再確認記録（revalidated）を bitz-sdd と bitz-quality に実装する"
-status: "open"
+status: "done"
 relations:
   addresses:
     - REQ-031:AC-01
