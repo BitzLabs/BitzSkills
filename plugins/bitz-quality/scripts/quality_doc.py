@@ -211,8 +211,7 @@ def _handle_add_core(args: argparse.Namespace) -> dict[str, Any]:
     raw_bytes = _read_bytes_file(input_path, "Core output file")
     source = args.source if args.source is not None else args.input
 
-    updated, action = quality_core.add_core_observation(
-        doc,
+    observation = quality_core.CoreObservationInput(
         raw_bytes=raw_bytes,
         source=source,
         operation=args.operation,
@@ -223,6 +222,10 @@ def _handle_add_core(args: argparse.Namespace) -> dict[str, Any]:
         cwd=args.cwd,
         subject_commit=args.commit,
         stderr=args.stderr,
+    )
+    updated, action = quality_core.add_core_observation(
+        doc,
+        observation,
         replace=args.replace,
     )
     kind = "plan" if updated["kind"] == "quality-plan" else "review"
@@ -240,39 +243,40 @@ def _handle_add_core(args: argparse.Namespace) -> dict[str, Any]:
     }
 
 
-def _handle_update_evidence(args: argparse.Namespace) -> dict[str, Any]:
-    doc_path = Path(args.document)
-    doc = _read_json_file(doc_path, "review document")
-    if not isinstance(doc, dict) or doc.get("kind") != "quality-review":
-        raise quality_core.QualityCoreError("target document must be a quality-review JSON object")
-
-    if not args.refresh and not args.evidence:
-        raise quality_core.QualityCoreError("at least one of --evidence or --refresh is required")
-
-    workspace = Path(args.workspace)
+def _collect_refresh_targets(doc: dict[str, Any]) -> dict[str, str]:
+    existing_collected = doc.get("collectedEvidence")
+    if not isinstance(existing_collected, list):
+        raise quality_core.QualityCoreError("review document is missing collectedEvidence array")
     targets: dict[str, str] = {}
+    for item in existing_collected:
+        if not isinstance(item, dict):
+            raise quality_core.QualityCoreError("collectedEvidence entries must be objects")
+        eid = item.get("evidenceId")
+        src = item.get("source")
+        if not isinstance(eid, str) or not eid or not isinstance(src, str) or not src:
+            raise quality_core.QualityCoreError("collectedEvidence entry has invalid evidenceId or source")
+        targets[eid] = src
+    return targets
 
-    if args.refresh:
-        existing_collected = doc.get("collectedEvidence")
-        if not isinstance(existing_collected, list):
-            raise quality_core.QualityCoreError("review document is missing collectedEvidence array")
-        for item in existing_collected:
-            if not isinstance(item, dict):
-                raise quality_core.QualityCoreError("collectedEvidence entries must be objects")
-            eid = item.get("evidenceId")
-            src = item.get("source")
-            if not isinstance(eid, str) or not eid or not isinstance(src, str) or not src:
-                raise quality_core.QualityCoreError("collectedEvidence entry has invalid evidenceId or source")
-            targets[eid] = src
 
+def _collect_evidence_targets(
+    doc: dict[str, Any],
+    *,
+    refresh: bool,
+    evidence_specs: list[str],
+) -> dict[str, str]:
+    targets = _collect_refresh_targets(doc) if refresh else {}
     seen_cli_ids: set[str] = set()
-    for spec in args.evidence or []:
+    for spec in evidence_specs:
         eid, raw_path = quality_core.parse_evidence_spec(spec)
         if eid in seen_cli_ids:
             raise quality_core.QualityCoreError(f"duplicate --evidence id: {eid!r}")
         seen_cli_ids.add(eid)
         targets[eid] = raw_path
+    return targets
 
+
+def _hash_workspace_evidence(workspace: Path, targets: dict[str, str]) -> list[dict[str, str]]:
     entries: list[dict[str, str]] = []
     for eid, raw_path in targets.items():
         norm_path, file_path = _resolve_safe_workspace_file(workspace, raw_path)
@@ -284,7 +288,24 @@ def _handle_update_evidence(args: argparse.Namespace) -> dict[str, Any]:
                 "sha256": quality_core.sha256_bytes(data),
             }
         )
+    return entries
 
+
+def _handle_update_evidence(args: argparse.Namespace) -> dict[str, Any]:
+    doc_path = Path(args.document)
+    doc = _read_json_file(doc_path, "review document")
+    if not isinstance(doc, dict) or doc.get("kind") != "quality-review":
+        raise quality_core.QualityCoreError("target document must be a quality-review JSON object")
+
+    if not args.refresh and not args.evidence:
+        raise quality_core.QualityCoreError("at least one of --evidence or --refresh is required")
+
+    targets = _collect_evidence_targets(
+        doc,
+        refresh=args.refresh,
+        evidence_specs=list(args.evidence or []),
+    )
+    entries = _hash_workspace_evidence(Path(args.workspace), targets)
     updated = quality_core.update_review_evidence(
         doc,
         evidence_entries=entries,
@@ -336,7 +357,8 @@ def _build_parser() -> _JsonArgumentParser:
     p_core.add_argument("--exit-code", type=int, default=None, help="Core exit code (0..5)")
     p_core.add_argument("--role", choices=list(quality_core.VALID_ROLES), default="current_gate", help="Observation role")
     p_core.add_argument("--role-reason", default=None, help="Reason for the observation role")
-    p_core.add_argument("--argv", nargs="+", default=None, help="Command argv list")
+    p_core.add_argument("--argv", nargs="+", default=None, help="Command argv list (terminate with '--' if needed)")
+    p_core.add_argument("--argv-json", default=None, help="Command argv as a JSON array of non-empty strings")
     p_core.add_argument("--cwd", default=".", help="Working directory recorded in observation")
     p_core.add_argument("--commit", default=None, help="Subject commit (40 lowercase hex chars)")
     p_core.add_argument("--stderr", default="", help="Captured stderr text")
@@ -352,23 +374,61 @@ def _build_parser() -> _JsonArgumentParser:
     return parser
 
 
-_ADD_CORE_KNOWN_FLAGS = frozenset(
+_ADD_CORE_VALUE_FLAGS = frozenset(
     {
-        "-h",
-        "--help",
         "--input",
         "--source",
         "--operation",
         "--exit-code",
         "--role",
         "--role-reason",
-        "--argv",
         "--cwd",
         "--commit",
         "--stderr",
+        "--argv-json",
+    }
+)
+
+_ADD_CORE_KNOWN_FLAGS = _ADD_CORE_VALUE_FLAGS | frozenset(
+    {
+        "-h",
+        "--help",
+        "--argv",
         "--replace",
     }
 )
+
+
+def _parse_argv_json(raw_json: str) -> list[str]:
+    try:
+        parsed = json.loads(raw_json)
+    except ValueError as exc:
+        raise _CliArgumentError(f"--argv-json must be valid JSON: {exc}") from exc
+    if not isinstance(parsed, list) or not parsed:
+        raise _CliArgumentError("--argv-json must be a non-empty JSON array of strings")
+    if any(not isinstance(item, str) or not item for item in parsed):
+        raise _CliArgumentError("--argv-json entries must be non-empty strings")
+    return parsed
+
+
+def _consume_argv_values(argv: list[str], start: int) -> tuple[list[str], int]:
+    """Collect tokens following --argv until explicit '--' terminator or known flag."""
+    if "--" in argv[start:]:
+        end = argv.index("--", start)
+        values = argv[start:end]
+        next_idx = end + 1
+    else:
+        values = []
+        next_idx = start
+        while next_idx < len(argv):
+            candidate = argv[next_idx]
+            if candidate.split("=", 1)[0] in _ADD_CORE_KNOWN_FLAGS:
+                break
+            values.append(candidate)
+            next_idx += 1
+    if not values:
+        raise _CliArgumentError("--argv requires at least one value")
+    return values, next_idx
 
 
 def _extract_add_core_argv(argv: list[str]) -> tuple[list[str], list[str] | None]:
@@ -381,22 +441,29 @@ def _extract_add_core_argv(argv: list[str]) -> tuple[list[str], list[str] | None
     while idx < len(argv):
         token = argv[idx]
         if token == "--argv":
-            idx += 1
-            values: list[str] = []
-            while idx < len(argv):
-                candidate = argv[idx]
-                flag_name = candidate.split("=", 1)[0]
-                if flag_name in _ADD_CORE_KNOWN_FLAGS:
-                    break
-                values.append(candidate)
+            extracted, idx = _consume_argv_values(argv, idx + 1)
+        elif token in _ADD_CORE_VALUE_FLAGS:
+            if idx + 1 < len(argv):
+                cleaned.append(f"{token}={argv[idx + 1]}")
+                idx += 2
+            else:
+                cleaned.append(token)
                 idx += 1
-            if not values:
-                raise _CliArgumentError("--argv requires at least one value")
-            extracted = values
         else:
             cleaned.append(token)
             idx += 1
     return cleaned, extracted
+
+
+def _resolve_add_core_cli_argv(args: argparse.Namespace, extracted_core_argv: list[str] | None) -> None:
+    if args.command != "add-core":
+        return
+    if extracted_core_argv is not None and args.argv_json is not None:
+        raise _CliArgumentError("--argv and --argv-json cannot be used together")
+    if extracted_core_argv is not None:
+        args.argv = extracted_core_argv
+    elif args.argv_json is not None:
+        args.argv = _parse_argv_json(args.argv_json)
 
 
 def run_cli(argv: list[str] | None = None) -> tuple[int, dict[str, Any]]:
@@ -409,8 +476,7 @@ def run_cli(argv: list[str] | None = None) -> tuple[int, dict[str, Any]]:
     try:
         parsed_argv, extracted_core_argv = _extract_add_core_argv(raw_argv)
         args = parser.parse_args(parsed_argv)
-        if extracted_core_argv is not None:
-            args.argv = extracted_core_argv
+        _resolve_add_core_cli_argv(args, extracted_core_argv)
         operation = args.command
         target_path = getattr(args, "output", None) or getattr(args, "document", None)
 

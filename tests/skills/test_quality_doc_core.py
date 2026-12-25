@@ -294,9 +294,11 @@ class AddCoreObservationTests(unittest.TestCase):
         raw1 = _core_json_bytes(operation="check", status="passed", commit=COMMIT_A, extra={"extraField": 123})
         updated1, action1 = quality_core.add_core_observation(
             review,
-            raw_bytes=raw1,
-            source="evidence/check.json",
-            argv=["bitz", "check", "--format", "json"],
+            quality_core.CoreObservationInput(
+                raw_bytes=raw1,
+                source="evidence/check.json",
+                argv=["bitz", "check", "--format", "json"],
+            ),
         )
         self.assertEqual("appended", action1)
         self.assertEqual(1, len(updated1["coreResults"]))
@@ -309,11 +311,13 @@ class AddCoreObservationTests(unittest.TestCase):
         raw2 = _core_json_bytes(operation="check", status="passed_with_warnings", commit=COMMIT_A)
         updated2, action2 = quality_core.add_core_observation(
             updated1,
-            raw_bytes=raw2,
-            source="evidence/check2.json",
-            operation="check",
-            exit_code=0,
-            subject_commit=COMMIT_A,
+            quality_core.CoreObservationInput(
+                raw_bytes=raw2,
+                source="evidence/check2.json",
+                operation="check",
+                exit_code=0,
+                subject_commit=COMMIT_A,
+            ),
             replace=True,
         )
         self.assertEqual("replaced", action2)
@@ -324,8 +328,10 @@ class AddCoreObservationTests(unittest.TestCase):
         raw3 = _core_json_bytes(operation="context", status="passed", commit=COMMIT_A)
         updated3, action3 = quality_core.add_core_observation(
             updated2,
-            raw_bytes=raw3,
-            source="evidence/context.json",
+            quality_core.CoreObservationInput(
+                raw_bytes=raw3,
+                source="evidence/context.json",
+            ),
             replace=True,
         )
         self.assertEqual("appended", action3)
@@ -334,15 +340,19 @@ class AddCoreObservationTests(unittest.TestCase):
         # Append duplicate (operation, role), then --replace fails
         updated4, _ = quality_core.add_core_observation(
             updated3,
-            raw_bytes=raw1,
-            source="evidence/check-dup.json",
+            quality_core.CoreObservationInput(
+                raw_bytes=raw1,
+                source="evidence/check-dup.json",
+            ),
             replace=False,
         )
         with self.assertRaises(quality_core.QualityCoreError):
             quality_core.add_core_observation(
                 updated4,
-                raw_bytes=raw2,
-                source="evidence/check3.json",
+                quality_core.CoreObservationInput(
+                    raw_bytes=raw2,
+                    source="evidence/check3.json",
+                ),
                 replace=True,
             )
 
@@ -351,13 +361,15 @@ class AddCoreObservationTests(unittest.TestCase):
         non_json = b"not json at all \xff\xfe"
         updated, action = quality_core.add_core_observation(
             plan,
-            raw_bytes=non_json,
-            source="evidence/invalid-invocation.txt",
-            operation="verify",
-            exit_code=4,
-            role="expected_negative",
-            role_reason="引数不正の確認",
-            stderr="usage error: unknown option",
+            quality_core.CoreObservationInput(
+                raw_bytes=non_json,
+                source="evidence/invalid-invocation.txt",
+                operation="verify",
+                exit_code=4,
+                role="expected_negative",
+                role_reason="引数不正の確認",
+                stderr="usage error: unknown option",
+            ),
         )
         self.assertEqual("appended", action)
         entry = updated["coreResults"][0]
@@ -372,10 +384,12 @@ class AddCoreObservationTests(unittest.TestCase):
         raw = _core_json_bytes(operation="verify-plan", status="planned", commit=COMMIT_A)
         updated, _ = quality_core.add_core_observation(
             review,
-            raw_bytes=raw,
-            source="evidence/verify-plan.json",
-            role="supplemental",
-            role_reason="事前確認",
+            quality_core.CoreObservationInput(
+                raw_bytes=raw,
+                source="evidence/verify-plan.json",
+                role="supplemental",
+                role_reason="事前確認",
+            ),
         )
         self.assertEqual(5, updated["coreResults"][0]["exitCode"])
         self.assertEqual("supplemental", updated["coreResults"][0]["role"])
@@ -384,10 +398,12 @@ class AddCoreObservationTests(unittest.TestCase):
         raw_no_rev = _core_json_bytes(operation="doctor", status="passed", commit=None)
         updated2, _ = quality_core.add_core_observation(
             updated,
-            raw_bytes=raw_no_rev,
-            source="evidence/doctor.json",
-            role="historical",
-            subject_commit=COMMIT_B,
+            quality_core.CoreObservationInput(
+                raw_bytes=raw_no_rev,
+                source="evidence/doctor.json",
+                role="historical",
+                subject_commit=COMMIT_B,
+            ),
         )
         self.assertEqual(COMMIT_B, updated2["coreResults"][1]["subjectCommit"])
 
@@ -395,89 +411,94 @@ class AddCoreObservationTests(unittest.TestCase):
         review = quality_core.build_review_template(subject_commit=COMMIT_A, band="Q2")
         valid_raw = _core_json_bytes(operation="check", status="passed", commit=COMMIT_A)
 
+        def obs(**kwargs):
+            return quality_core.CoreObservationInput(**kwargs)
+
         # Invalid document or basic arguments
         with self.assertRaises(quality_core.QualityCoreError):
-            quality_core.add_core_observation({"kind": "other"}, raw_bytes=valid_raw, source="s")
+            quality_core.add_core_observation({"kind": "other"}, obs(raw_bytes=valid_raw, source="s"))
         with self.assertRaises(quality_core.QualityCoreError):
-            quality_core.add_core_observation(review, raw_bytes=valid_raw, source="")
+            quality_core.add_core_observation(review, obs(raw_bytes=valid_raw, source=""))
         with self.assertRaises(quality_core.QualityCoreError):
-            quality_core.add_core_observation(review, raw_bytes=valid_raw, source="s", role="bad")
+            quality_core.add_core_observation(review, obs(raw_bytes=valid_raw, source="s", role="bad"))
         with self.assertRaises(quality_core.QualityCoreError):
-            quality_core.add_core_observation(review, raw_bytes=valid_raw, source="s", cwd="")
+            quality_core.add_core_observation(review, obs(raw_bytes=valid_raw, source="s", cwd=""))
         with self.assertRaises(quality_core.QualityCoreError):
-            quality_core.add_core_observation(review, raw_bytes=valid_raw, source="s", role_reason=" ")
+            quality_core.add_core_observation(review, obs(raw_bytes=valid_raw, source="s", role_reason=" "))
         with self.assertRaises(quality_core.QualityCoreError):
-            quality_core.add_core_observation(review, raw_bytes=valid_raw, source="s", stderr=123)  # type: ignore[arg-type]
+            quality_core.add_core_observation(review, obs(raw_bytes=valid_raw, source="s", stderr=123))  # type: ignore[arg-type]
         with self.assertRaises(quality_core.QualityCoreError):
-            quality_core.add_core_observation(review, raw_bytes=valid_raw, source="s", exit_code=True)
+            quality_core.add_core_observation(review, obs(raw_bytes=valid_raw, source="s", exit_code=True))
         with self.assertRaises(quality_core.QualityCoreError):
-            quality_core.add_core_observation(review, raw_bytes=valid_raw, source="s", exit_code=6)
+            quality_core.add_core_observation(review, obs(raw_bytes=valid_raw, source="s", exit_code=6))
         with self.assertRaises(quality_core.QualityCoreError):
-            quality_core.add_core_observation(review, raw_bytes=valid_raw, source="s", operation="bad")
+            quality_core.add_core_observation(review, obs(raw_bytes=valid_raw, source="s", operation="bad"))
         with self.assertRaises(quality_core.QualityCoreError):
-            quality_core.add_core_observation(review, raw_bytes=valid_raw, source="s", argv=["bitz", 1])  # type: ignore[list-item]
+            quality_core.add_core_observation(review, obs(raw_bytes=valid_raw, source="s", argv=["bitz", 1]))  # type: ignore[list-item]
 
         # exit_code == 4 errors
         with self.assertRaises(quality_core.QualityCoreError):
-            quality_core.add_core_observation(review, raw_bytes=b"x", source="s", exit_code=4, stderr="err")
-        with self.assertRaises(quality_core.QualityCoreError):
-            quality_core.add_core_observation(review, raw_bytes=b"x", source="s", operation="check", exit_code=4, stderr="")
+            quality_core.add_core_observation(review, obs(raw_bytes=b"x", source="s", exit_code=4, stderr="err"))
         with self.assertRaises(quality_core.QualityCoreError):
             quality_core.add_core_observation(
-                review, raw_bytes=b"x", source="s", operation="check", exit_code=4, role="supplemental", stderr="err"
+                review, obs(raw_bytes=b"x", source="s", operation="check", exit_code=4, stderr="")
+            )
+        with self.assertRaises(quality_core.QualityCoreError):
+            quality_core.add_core_observation(
+                review,
+                obs(raw_bytes=b"x", source="s", operation="check", exit_code=4, role="supplemental", stderr="err"),
             )
 
         # JSON and public contract contradictions
         with self.assertRaises(quality_core.QualityCoreError):
-            quality_core.add_core_observation(review, raw_bytes=b"{bad", source="s")
+            quality_core.add_core_observation(review, obs(raw_bytes=b"{bad", source="s"))
         with self.assertRaises(quality_core.QualityCoreError):
-            quality_core.add_core_observation(review, raw_bytes=b"[1, 2]", source="s")
+            quality_core.add_core_observation(review, obs(raw_bytes=b"[1, 2]", source="s"))
         with self.assertRaises(quality_core.QualityCoreError):
-            quality_core.add_core_observation(review, raw_bytes=valid_raw, source="s", operation="context")
-        with self.assertRaises(quality_core.QualityCoreError):
-            quality_core.add_core_observation(
-                review, raw_bytes=json.dumps({"operation": "unknown", "status": "passed"}).encode(), source="s"
-            )
-        with self.assertRaises(quality_core.QualityCoreError):
-            quality_core.add_core_observation(
-                review, raw_bytes=json.dumps({"operation": "check", "status": "weird"}).encode(), source="s"
-            )
-        with self.assertRaises(quality_core.QualityCoreError):
-            quality_core.add_core_observation(review, raw_bytes=valid_raw, source="s", exit_code=1)
+            quality_core.add_core_observation(review, obs(raw_bytes=valid_raw, source="s", operation="context"))
         with self.assertRaises(quality_core.QualityCoreError):
             quality_core.add_core_observation(
                 review,
-                raw_bytes=_core_json_bytes(operation="check", status="planned", commit=COMMIT_A),
-                source="s",
+                obs(raw_bytes=json.dumps({"operation": "unknown", "status": "passed"}).encode(), source="s"),
             )
         with self.assertRaises(quality_core.QualityCoreError):
             quality_core.add_core_observation(
                 review,
-                raw_bytes=_core_json_bytes(operation="verify-plan", status="passed", commit=COMMIT_A),
-                source="s",
+                obs(raw_bytes=json.dumps({"operation": "check", "status": "weird"}).encode(), source="s"),
             )
         with self.assertRaises(quality_core.QualityCoreError):
-            quality_core.add_core_observation(review, raw_bytes=valid_raw, source="s", role="supplemental")
+            quality_core.add_core_observation(review, obs(raw_bytes=valid_raw, source="s", exit_code=1))
         with self.assertRaises(quality_core.QualityCoreError):
             quality_core.add_core_observation(
                 review,
-                raw_bytes=json.dumps({"operation": "check", "status": "passed", "revision": "bad"}).encode(),
-                source="s",
+                obs(raw_bytes=_core_json_bytes(operation="check", status="planned", commit=COMMIT_A), source="s"),
             )
         with self.assertRaises(quality_core.QualityCoreError):
             quality_core.add_core_observation(
                 review,
-                raw_bytes=_core_json_bytes(operation="check", status="passed", commit="short"),
-                source="s",
+                obs(raw_bytes=_core_json_bytes(operation="verify-plan", status="passed", commit=COMMIT_A), source="s"),
             )
         with self.assertRaises(quality_core.QualityCoreError):
-            quality_core.add_core_observation(review, raw_bytes=valid_raw, source="s", subject_commit=COMMIT_B)
+            quality_core.add_core_observation(review, obs(raw_bytes=valid_raw, source="s", role="supplemental"))
         with self.assertRaises(quality_core.QualityCoreError):
             quality_core.add_core_observation(
                 review,
-                raw_bytes=_core_json_bytes(operation="check", status="passed", commit=COMMIT_B),
-                source="s",
-                role="current_gate",
+                obs(
+                    raw_bytes=json.dumps({"operation": "check", "status": "passed", "revision": "bad"}).encode(),
+                    source="s",
+                ),
+            )
+        with self.assertRaises(quality_core.QualityCoreError):
+            quality_core.add_core_observation(
+                review,
+                obs(raw_bytes=_core_json_bytes(operation="check", status="passed", commit="short"), source="s"),
+            )
+        with self.assertRaises(quality_core.QualityCoreError):
+            quality_core.add_core_observation(review, obs(raw_bytes=valid_raw, source="s", subject_commit=COMMIT_B))
+        with self.assertRaises(quality_core.QualityCoreError):
+            quality_core.add_core_observation(
+                review,
+                obs(raw_bytes=_core_json_bytes(operation="check", status="passed", commit=COMMIT_B), source="s", role="current_gate"),
             )
 
 
