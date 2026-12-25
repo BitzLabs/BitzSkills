@@ -75,6 +75,9 @@ graph LR
   PLAN_018_P1["PLAN-018/P1#58; 要求"]
   PLAN_018_P2["PLAN-018/P2#58; 規範と実装"]
   PLAN_018_P3["PLAN-018/P3#58; このリポジトリでの利用"]
+  PLAN_019["PLAN-019#58; plan.json と review.json のひな形生成・Core 結果取込み・証拠ハッシュ記入スクリプトを作る（提案50 W4）"]
+  PLAN_019_P1["PLAN-019/P1#58; 要求"]
+  PLAN_019_P2["PLAN-019/P2#58; 実装と検証"]
   TASK_002["TASK-002#58; linksとgraphの規範とスキーマを書く"]
   TASK_003["TASK-003#58; linksとgraphのfixtureを作る"]
   TASK_004["TASK-004#58; linksとgraphを実装する"]
@@ -133,6 +136,7 @@ graph LR
   TASK_057["TASK-057#58; scope の規範、結果のスキーマ、受入れの fixture を作る"]
   TASK_058["TASK-058#58; bitz-sdd に scope を実装する"]
   TASK_059["TASK-059#58; scope を CI と PR の前の手順で使う"]
+  TASK_060["TASK-060#58; bitz-quality に plan.json・review.json 補助スクリプト quality_doc.py を実装する"]
   MS_001 -->|serves| PLAN_011
   MS_001 -->|serves| PLAN_013
   MS_001 -->|serves| PLAN_014
@@ -244,6 +248,9 @@ graph LR
   PLAN_018_P2 -->|task| TASK_057
   PLAN_018_P2 -->|task| TASK_058
   PLAN_018_P3 -->|task| TASK_059
+  PLAN_019 -->|phase| PLAN_019_P1
+  PLAN_019 -->|phase| PLAN_019_P2
+  PLAN_019_P2 -->|task| TASK_060
 ```
 
 ## マイルストーン一覧
@@ -393,3 +400,10 @@ graph LR
 | `P1` | 要求 | ✅ 通過済 | - |
 | `P2` | 規範と実装 | ✅ 通過済 | [TASK-057](archive/TASK-057.md) (`done`), [TASK-058](archive/TASK-058.md) (`done`) |
 | `P3` | このリポジトリでの利用 | ✅ 通過済 | [TASK-059](archive/TASK-059.md) (`done`) |
+
+### [PLAN-019](specs/PLAN-019.md): plan.json と review.json のひな形生成・Core 結果取込み・証拠ハッシュ記入スクリプトを作る（提案50 W4） (`draft`)
+
+| 段階 | タイトル | 通過 | 担当 TASK |
+|---|---|---|---|
+| `P1` | 要求 | 未通過 | - |
+| `P2` | 実装と検証 | 未通過 | [TASK-060](specs/TASK-060.md) (`open`) |

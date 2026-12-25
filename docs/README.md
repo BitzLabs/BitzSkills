@@ -9,13 +9,16 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 | 種別 | 状態 | 件数 |
 |---|---|---|
 | REQ | `approved` | 27 |
+| REQ | `draft` | 1 |
 | TECH | `approved` | 28 |
 | ADR | `accepted` | 101 |
 | ADR | `superseded` | 11 |
 | TASK | `done` | 59 |
+| TASK | `open` | 1 |
 | MS | `done` | 1 |
 | MS | `planned` | 1 |
 | PLAN | `done` | 18 |
+| PLAN | `draft` | 1 |
 
 ## 章立て目次
 
@@ -181,6 +184,7 @@ graph LR
   PLAN_016["PLAN-016#58; リポジトリ自身の決定記録 ADR 111 件を .spec/decisions/ へ正本移管し用語集 ADR-108 の definedBy を昇格する（提案43 第4段・第4計画）"]
   PLAN_017["PLAN-017#58; Issue の受付、返信、クローズのスキル github-issue を作る（提案49 S4）"]
   PLAN_018["PLAN-018#58; 変えたファイルを TASK の変更範囲と比べるコマンド scope を作る（提案50 W1）"]
+  PLAN_019["PLAN-019#58; plan.json と review.json のひな形生成・Core 結果取込み・証拠ハッシュ記入スクリプトを作る（提案50 W4）"]
   REQ_003["REQ-003#58; 明示reportの保存先をsymlinkへ逸らさない"]
   REQ_004["REQ-004#58; 仕様文書と拡張の文書のつながりを調べる"]
   REQ_005["REQ-005#58; 実地の利用で見つけたbitz-sddの使いにくさを直す"]
@@ -206,6 +210,7 @@ graph LR
   REQ_025["REQ-025#58; github-issue スキルの本文が、確認と承認の範囲の中で Issue を処理する手順を定める"]
   REQ_026["REQ-026#58; Issue のひな形と返信の型が、判断に要る情報と、短く誠実な返信の形を定める"]
   REQ_027["REQ-027#58; 変えたファイルを進行中の TASK の変更範囲と比べ、範囲の外のものを示す"]
+  REQ_028["REQ-028#58; 品質計画と独立レビューの記録（plan.json・review.json）のひな形生成、Core 結果取込み、証拠ハッシュ記入を補助する"]
   TASK_001["TASK-001#58; 明示reportの保存をdirectory fd基準の操作へ改める"]
   TASK_002["TASK-002#58; linksとgraphの規範とスキーマを書く"]
   TASK_003["TASK-003#58; linksとgraphのfixtureを作る"]
@@ -265,6 +270,7 @@ graph LR
   TASK_057["TASK-057#58; scope の規範、結果のスキーマ、受入れの fixture を作る"]
   TASK_058["TASK-058#58; bitz-sdd に scope を実装する"]
   TASK_059["TASK-059#58; scope を CI と PR の前の手順で使う"]
+  TASK_060["TASK-060#58; bitz-quality に plan.json・review.json 補助スクリプト quality_doc.py を実装する"]
   TECH_001["TECH-001#58; 用語集の多義語書き分け・訳語決定・改訂履歴・識別子改名表"]
   TECH_002["TECH-002#58; システム構成"]
   TECH_003["TECH-003#58; 品質属性と安全境界"]
@@ -699,6 +705,8 @@ graph LR
   PLAN_017 -->|related| REQ_026
   PLAN_018 -->|exit| REQ_027
   PLAN_018 -->|related| REQ_027
+  PLAN_019 -->|exit| REQ_028
+  PLAN_019 -->|related| REQ_028
   REQ_011 -->|related| REQ_010
   REQ_015 -->|related| REQ_009
   REQ_015 -->|related| REQ_010
@@ -731,6 +739,7 @@ graph LR
   REQ_026 -->|related| REQ_016
   REQ_026 -->|related| REQ_025
   REQ_027 -->|related| REQ_010
+  REQ_028 -->|related| REQ_010
   TASK_001 -->|addresses| REQ_003
   TASK_002 -->|x-plan| PLAN_001
   TASK_002 -->|addresses| REQ_004
@@ -878,6 +887,8 @@ graph LR
   TASK_059 -->|x-plan| PLAN_018
   TASK_059 -->|addresses| REQ_027
   TASK_059 -->|requires| TASK_058
+  TASK_060 -->|x-plan| PLAN_019
+  TASK_060 -->|addresses| REQ_028
   TECH_001 -->|related| REQ_009
   TECH_001 -->|related| REQ_015
   TECH_001 -->|related| REQ_018

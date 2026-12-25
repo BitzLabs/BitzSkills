@@ -4,7 +4,10 @@
 
 ## 承認待ち文書
 
-承認待ちの文書はありません。
+| ID | 種別 | 状態 | タイトル |
+|---|---|---|---|
+| [PLAN-019](specs/PLAN-019.md) | PLAN | `draft` | plan.json と review.json のひな形生成・Core 結果取込み・証拠ハッシュ記入スクリプトを作る（提案50 W4） |
+| [REQ-028](specs/REQ-028.md) | REQ | `draft` | 品質計画と独立レビューの記録（plan.json・review.json）のひな形生成、Core 結果取込み、証拠ハッシュ記入を補助する |
 
 ## 未テスト MUST 規範文
 
