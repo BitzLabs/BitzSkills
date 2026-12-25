@@ -3,7 +3,7 @@
 # Gate Aと、独立した2組の分割結果によるGate B認定も実行する（ADR-056）。
 # ただし、`.spec/bitz.yaml` を除く `.spec/` 配下および `doc build` 管理対象パス 9 種のみを変更する PR では、
 # 重い試験・監査を省略し、リポジトリ自身に対する自己適用 3 検査（`bitz check --full`・`bitz-sdd lint`・
-# `bitz-sdd doc build --check`）の軽量整合検査を実行する（ADR-107 / ADR-109）。
+# `bitz-sdd doc build --check`）と自己適用の試験（`tests/tools/test_self_*_spec.py`）の軽量整合検査を実行する（ADR-107 / ADR-109 / ADR-112）。
 # 通常経路（`core-unit`）でも、`ArchCheck と BranchCoverageCheck` より前に同じ自己適用 3 検査を実行する（ADR-109）。
 # PR では、どちらの経路でも、変えたファイルを TASK の変更範囲と比べて要約に示す（`task-scope`。REQ-027）。必須のチェックには影響しない。
 name: CI
@@ -62,7 +62,7 @@ jobs:
         with:
           version: "0.11.28"
           python-version: "3.12"
-      - name: 自己適用 3 検査（bitz check / bitz-sdd lint / bitz-sdd doc build --check）
+      - name: 自己適用 3 検査と自己適用の試験
         run: |
           set -euo pipefail
           if ! base_sha=$(git rev-parse --verify --end-of-options "HEAD^1^{commit}"); then
@@ -81,8 +81,23 @@ jobs:
           BITZ_SDD_CORE="$PWD/plugins/bitz-core/.venv/bin/bitz" uv run --project plugins/bitz-sdd bitz-sdd lint --base "$base_sha" --format json || lint_status=$?
           doc_status=0
           BITZ_SDD_CORE="$PWD/plugins/bitz-core/.venv/bin/bitz" uv run --project plugins/bitz-sdd bitz-sdd doc build --check --format json || doc_status=$?
-          if [ "$check_status" -ne 0 ] || [ "$lint_status" -ne 0 ] || [ "$doc_status" -ne 0 ]; then
-            echo "::error::自己適用 3 検査に失敗しました（bitz check=${check_status}, bitz-sdd lint=${lint_status}, bitz-sdd doc build --check=${doc_status}）"
+          shopt -s nullglob
+          self_spec_tests=()
+          for f in tests/tools/test_self_*_spec.py; do
+            if [ -f "$f" ] && [ ! -L "$f" ]; then
+              self_spec_tests+=("$f")
+            fi
+          done
+          shopt -u nullglob
+          self_test_status=0
+          if [ "${#self_spec_tests[@]}" -eq 0 ]; then
+            echo "::error::自己適用の試験（tests/tools/test_self_*_spec.py）に一致する通常ファイルがありません"
+            self_test_status=1
+          else
+            uv run --project plugins/bitz-core python tests/bitz-core/run_test_files.py "${self_spec_tests[@]}" || self_test_status=$?
+          fi
+          if [ "$check_status" -ne 0 ] || [ "$lint_status" -ne 0 ] || [ "$doc_status" -ne 0 ] || [ "$self_test_status" -ne 0 ]; then
+            echo "::error::自己適用検査に失敗しました（bitz check=${check_status}, bitz-sdd lint=${lint_status}, bitz-sdd doc build --check=${doc_status}, test_self_*_spec.py=${self_test_status}）"
             exit 1
           fi
 
