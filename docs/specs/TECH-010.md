@@ -38,7 +38,7 @@ matrixは最小集合であり、実装は追加のfixtureを持ってもよい�
 
 Gate Aの認定後にmatrixの行、またはfixtureの入力、期待値、副作用の期待値を変更する場合は、変更を次の4種類に分け、
 種類ごとの条件を満たす。判断の理由は
-[ADR-051](../../docs/02.設計書/10_決定記録/ADR-051_適合fixtureの変更手続きを確定する.md)に記録する。
+[ADR-051](../../docs/specs/ADR-051.md)に記録する。
 
 | 種類 | 対象 | 条件 |
 |---|---|---|
@@ -49,7 +49,7 @@ Gate Aの認定後にmatrixの行、またはfixtureの入力、期待値、副�
 
 診断の`summary`、`suggestedAction`など、規範文が文字列を1つに定めないCoreの出力文言は、[表記規則](../../docs/表記規則.md) §3.5を根拠とする。
 §3.5に反する文言を固定した期待値を、§3.5に合う文言へ変えることは期待値の訂正にあたり、変更後の文字列は人間の管理者が承認したものを固定する
-（[ADR-062](../../docs/02.設計書/10_決定記録/ADR-062_Coreの出力文言の規範と適合fixtureの期待値の扱いを確定する.md)）。
+（[ADR-062](../../docs/specs/ADR-062.md)）。
 
 Core実装の観測出力は、期待値の訂正、削除、緩和の根拠にしない。Coreがfixtureを通過しないことは、
 それだけではfixtureの欠陥を示さない。次のいずれかにあたる変更は緩和とする。
@@ -64,7 +64,7 @@ Core実装の観測出力は、期待値の訂正、削除、緩和の根拠に�
 2. fixtureの変更とCore実装の変更を同じコミットに含めない。
 3. `uv run fixtures/core/validate_conformance.py`を通し、`uv run fixtures/core/certify_gate_a.py`でGate Aを再認定して、
    結果を適合fixture検証記録へ残す。
-4. 診断レジストリ（`05_診断レジストリ.md`）の条件や意味が変わる場合は、診断の網羅表（`fixtures/core/conformance/diagnostic-coverage.json`）を再度レビューして更新する（[ADR-094](../../docs/02.設計書/10_決定記録/ADR-094_適合fixtureの監査基盤を汎用データ駆動へ再編し仕様文書の全文SHA-256固定を簡素化する.md)）。
+4. 診断レジストリ（`05_診断レジストリ.md`）の条件や意味が変わる場合は、診断の網羅表（`fixtures/core/conformance/diagnostic-coverage.json`）を再度レビューして更新する（[ADR-094](../../docs/specs/ADR-094.md)）。
 5. Gate Bが`Passed`になったStepの完了条件に含まれるfixtureを変更した場合は、そのStepのGate Bを判定し直す。
 
 ### 1.2 Core 1.1 の書込み操作の追加試験
@@ -128,7 +128,7 @@ Gate A では基盤の単体試験で入力・期待値を監査する。Gate B 
 
 ### 1.6 Core 1.1.0 の Gate C
 
-[ADR-105](../../docs/02.設計書/10_決定記録/ADR-105_Core-1.1の採用範囲と公開前の受入条件を定める.md) に従い、
+[ADR-105](../../docs/specs/ADR-105.md) に従い、
 下限・基準の各環境で公開対象コミットから導入した CLI に対して、従来の試験に加えて次の3群を実行する。
 各環境の証拠の `cliSuites` に群ごとの `exitCode` と `report` を保存する。
 
@@ -165,8 +165,8 @@ fixtures/core/conformance/manifest.schema.json
 `expected/<operation>.txt`は、テキスト出力を比較するfixtureだけが持つ。
 `dataset.json`は`setup.generate`を持つ生成fixtureだけが持ち、そのfixtureは`repo/`を持たない（§3.4）。
 `manifest.schema.json`は全マニフェストが従う機械可読なスキーマであり、harnessは実行前にマニフェストを検証する。
-契約の正本である公開結果とフロントマターのスキーマは[`docs/03.詳細設計/schemas/`](../../docs/03.詳細設計/schemas/)に置き、
-fixtureは参照するだけで写しを持たない（[ADR-050](../../docs/02.設計書/10_決定記録/ADR-050_契約スキーマの正本を詳細設計へ置く.md)）。
+契約の正本である公開結果とフロントマターのスキーマは[`docs/03.詳細設計/schemas/`](../../schemas/core/)に置き、
+fixtureは参照するだけで写しを持たない（[ADR-050](../../docs/specs/ADR-050.md)）。
 `result.schema.json`は、Core 1.0の全公開JSON結果が従うJSON Schema（Draft 2020-12）である。harnessは期待結果を実行前に、
 実際の結果とレポートを正規化器の適用前に検証し、いずれかが不適合ならfixtureの比較自体をエラーにする。
 `frontmatter.schema.json`は、YAML解析後のフロントマター構造が従うJSON Schema（Draft 2020-12）である。harnessは配置ディレクトリから
@@ -291,7 +291,7 @@ matrixの行に省略を明記し、監査が例外としてIDで列挙する（
 harnessは各fixtureを新しい一時ディレクトリへコピーし、次の順で準備手順を適用する。
 
 1. `repo/`の通常ファイルとディレクトリを一時ディレクトリへコピーする。シンボリックリンクはシンボリックリンクとして再作成する。
-1.5. `setup.materialize`があれば、配列順に`from`を`to`へ付け替える（`git init`の前。付け替えの後の名前が基準版のコミットに入る）。`repo/`へ直接置けない名前（Unicodeの正規化形だけが異なる名前、NFCで同じ名前になる2つの兄弟の項目。macOSのファイルシステムとGitの既定の設定で、名前が正規化または衝突する）を、ASCIIの名前の入力から作る。`to`はJSONの`\u`エスケープで書く（`\u00e9`はNFC、`e\u0301`はNFD）。`to`の代わりに`toBytes`（付け替えた後のパスのバイト列を16進の小文字の文字列で表したもの。`/`の`2f`はセグメントの区切りとして扱う）を書けば、UTF-8でない名前を作れる。`toBytes`の名前は、ファイルシステムの名前の符号化（Pythonの`sys.getfilesystemencoding()`）がUTF-8の環境で準備し、副作用のスナップショットでもその符号化で比べる。`to`と`toBytes`は排他とする（[ADR-085](../../docs/02.設計書/10_決定記録/ADR-085_適合harnessでUTF-8でない名前とSHA-256のコミットIDを扱い、壊れたリビジョンの設定の診断の形を定める.md)）。`from`が存在しない、または`to`（`toBytes`）が存在すれば準備の誤りとする。この付け替えは、NFCとNFDの名前が共存できる環境（Linux）で行う。`setup.materialize`を使うfixtureはLinux専用で、macOSでは名前が正規化または衝突して準備に失敗するため対象外とする（[ADR-055](../../docs/02.設計書/10_決定記録/ADR-055_Core-1.0の対象OSをPOSIXに限定する.md)。harnessは変えない）。
+1.5. `setup.materialize`があれば、配列順に`from`を`to`へ付け替える（`git init`の前。付け替えの後の名前が基準版のコミットに入る）。`repo/`へ直接置けない名前（Unicodeの正規化形だけが異なる名前、NFCで同じ名前になる2つの兄弟の項目。macOSのファイルシステムとGitの既定の設定で、名前が正規化または衝突する）を、ASCIIの名前の入力から作る。`to`はJSONの`\u`エスケープで書く（`\u00e9`はNFC、`e\u0301`はNFD）。`to`の代わりに`toBytes`（付け替えた後のパスのバイト列を16進の小文字の文字列で表したもの。`/`の`2f`はセグメントの区切りとして扱う）を書けば、UTF-8でない名前を作れる。`toBytes`の名前は、ファイルシステムの名前の符号化（Pythonの`sys.getfilesystemencoding()`）がUTF-8の環境で準備し、副作用のスナップショットでもその符号化で比べる。`to`と`toBytes`は排他とする（[ADR-085](../../docs/specs/ADR-085.md)）。`from`が存在しない、または`to`（`toBytes`）が存在すれば準備の誤りとする。この付け替えは、NFCとNFDの名前が共存できる環境（Linux）で行う。`setup.materialize`を使うfixtureはLinux専用で、macOSでは名前が正規化または衝突して準備に失敗するため対象外とする（[ADR-055](../../docs/specs/ADR-055.md)。harnessは変えない）。
 2. `setup.git: true`なら`git init`し、同一性、時刻、既定ブランチ名をharnessの固定値にする。
 3. `setup.baseCommit`があれば、その`paths[]`だけをステージして1コミットを作る。
 4. `setup.operations[]`を配列順に適用する。
@@ -300,10 +300,10 @@ harnessは各fixtureを新しい一時ディレクトリへコピーし、次の
 `setup`用のGitの値は、既定ブランチ`fixture`、`user.name=Bitz Fixture`、`user.email=fixture@bitz.invalid`、
 作成者とコミッターの日時`2000-01-01T00:00:00Z`、`commit.gpgSign=false`、`core.autocrlf=false`、
 `core.fileMode=true`に固定する。ホスト側のグローバルまたはシステムのGit設定を読まず、フックを実行しない。
-リポジトリのオブジェクトの形式は、`setup.objectFormat`（`sha1`または`sha256`、既定は`sha1`）で指定し、`git init --object-format`に渡す（[ADR-084](../../docs/02.設計書/10_決定記録/ADR-084_Gitの読取りの既知の問題を解消し、SHA-256のリポジトリに対応する.md)）。
+リポジトリのオブジェクトの形式は、`setup.objectFormat`（`sha1`または`sha256`、既定は`sha1`）で指定し、`git init --object-format`に渡す（[ADR-084](../../docs/specs/ADR-084.md)）。
 
-`setup.git: false`では、`setup.objectFormat`（[ADR-086](../../docs/02.設計書/10_決定記録/ADR-086_複合ワークスペースでUTF-8でないパスの名前の診断の置き場と、設定の候補の扱いを定める.md)）、`baseCommit`、Gitを使う準備の処理（`stage`、`submodule`、`worktree`、`commit`、`branch`、`checkout`、`merge`、`shallow`）、起動の`--base`を禁止する。
-起動の`--base`には、`HEAD`のほか、枝の名前と`HEAD~1`のようなリビジョンの式を書ける。式はGitが解決する（[ADR-080](../../docs/02.設計書/10_決定記録/ADR-080_適合harnessの準備の処理にコミット、枝、マージ、シャロークローンを加える.md)）。
+`setup.git: false`では、`setup.objectFormat`（[ADR-086](../../docs/specs/ADR-086.md)）、`baseCommit`、Gitを使う準備の処理（`stage`、`submodule`、`worktree`、`commit`、`branch`、`checkout`、`merge`、`shallow`）、起動の`--base`を禁止する。
+起動の`--base`には、`HEAD`のほか、枝の名前と`HEAD~1`のようなリビジョンの式を書ける。式はGitが解決する（[ADR-080](../../docs/specs/ADR-080.md)）。
 `setup.git: true`かつ`baseCommit`なし、`operations: []`が、コミットのないリポジトリを表す。
 `baseCommit`あり、`operations: []`が、クリーンなコミット済みの状態を表す。状態名を別のフィールドで重複指定しない。
 
@@ -332,8 +332,8 @@ harnessは各fixtureを新しい一時ディレクトリへコピーし、次の
 未知のフィールドは禁止する。`paths`は1件以上で重複を禁止し、`.`はリポジトリ全体を明示するときだけ許可する。
 `submodule`と`worktree`の`source`だけは`changes/`配下のディレクトリを指し、その中の通常ファイルとシンボリックリンクを再現する。
 両方の準備の処理は、harnessが固定した同一性、時刻、ブランチ名を使い、2回の`setup`で同じGit構造とコミットIDを与える
-（[ADR-048](../../docs/02.設計書/10_決定記録/ADR-048_適合fixtureの生成入力とGit構造の準備の処理を確定する.md)）。
-`commit`、`branch`、`checkout`、`merge`、`shallow`も同じとする（[ADR-080](../../docs/02.設計書/10_決定記録/ADR-080_適合harnessの準備の処理にコミット、枝、マージ、シャロークローンを加える.md)）。
+（[ADR-048](../../docs/specs/ADR-048.md)）。
+`commit`、`branch`、`checkout`、`merge`、`shallow`も同じとする（[ADR-080](../../docs/specs/ADR-080.md)）。
 `merge`の後、`commit`の前をマージの途中とする。準備の処理の最後でマージの途中なら、準備の誤りとする。`revisions`は1件以上で重複を禁止する。
 マージで衝突したパスは、マージの途中に`update`または`delete`で内容を与えなければ準備の誤りとする（衝突の印のバイト列はGitの版と設定で変わり得るので、
 fixtureの入力と期待値に使わない）。クリーンな作業ツリーとは、追跡しているパスのインデックスと作業ツリーが`HEAD`のコミットと同じで、
@@ -374,7 +374,7 @@ matrixの各行は同名のfixtureディレクトリを1つ持ち、そのディ
 上限の境界の判定は、`limits`で小さい上限を設定したfixtureで固定する。絶対上限の値は、`limits`を宣言した設定に対する`doctor`の結果で固定する。
 実寸の上限のfixture（`MULTI-020-*`、`MULTI-021-*`、`MULTI-041-*`）と`scale`の検証は、手動で実行する検証とし、`steps.json`のStepに含めない。
 Gate A、Gate B、CIの認定は、これらを対象にせず、記録を必要としない。Gate Cの最終の集約の前に、確定したコミットで1回実行し、結果を認定記録に残す
-（[ADR-076](../../docs/02.設計書/10_決定記録/ADR-076_上限の値を設定で小さくできるようにし、実寸の上限の検証を手動にする.md)）。
+（[ADR-076](../../docs/specs/ADR-076.md)）。
 
 ### 3.5 検査対象と実行環境
 
@@ -398,7 +398,7 @@ LFを標準出力へ書いて終了0とし、それ以外の`argv`はシムの�
 - `durationMs`（最上位、`workspaces[]`、`commands[]`のすべて）
 - レポートのファイル名に含まれる生成時刻と連番
 - GitのコミットID。`revision.base`と`revision.commit`は、fixtureのリポジトリのオブジェクトの形式（`setup.objectFormat`）に応じた40桁（`sha1`）または64桁（`sha256`）の
-  小文字16進であることだけを検査し、期待値には同じ桁数の`0`を置く（[ADR-085](../../docs/02.設計書/10_決定記録/ADR-085_適合harnessでUTF-8でない名前とSHA-256のコミットIDを扱い、壊れたリビジョンの設定の診断の形を定める.md)）
+  小文字16進であることだけを検査し、期待値には同じ桁数の`0`を置く（[ADR-085](../../docs/specs/ADR-085.md)）
 - `core.version`のパッチ部（`--version`の出力のパッチ部も同じく比べない。§3の`stdoutVersionLine`）
 - 実行環境に依存するプロセス出力の抜粋
 
@@ -448,7 +448,7 @@ Step 2のGate Bでは、実装側のテストアダプターが実際の走査�
 - 引数不正、`context`、`doctor`は、`--report`の指定の有無にかかわらずレポートを作らない。
 - Coreは`.spec/`、コード、テストを変更しない。
 
-全fixtureの副作用の期待値は、実行前の観測値を正規JSONのSHA-256（`stateDigest`）で固定する（[ADR-094](../../docs/02.設計書/10_決定記録/ADR-094_適合fixtureの監査基盤を汎用データ駆動へ再編し仕様文書の全文SHA-256固定を簡素化する.md)）。
+全fixtureの副作用の期待値は、実行前の観測値を正規JSONのSHA-256（`stateDigest`）で固定する（[ADR-094](../../docs/specs/ADR-094.md)）。
 `read-only`では実行前後の観測値が同じハッシュ値になることを要求し、`explicit-report`では実行前の観測値を基準に新規レポート以外の既存パスがすべて不変であることを要求する。
 
 ファイルシステムのマニフェストは、入れ子を含むすべての`.git`ディレクトリと、別ワークツリーの`.git`ファイルを除外する。
@@ -481,7 +481,7 @@ WSL2では、仮想ディスクを、ゲストから観測できない物理SSD�
 [`fixtures/core/comparison`](../../fixtures/core/comparison/README.md)のプロトコル、5件の比較タスク、非公開の正解表で
 任意に測定できる。この測定はCoreのプロセスの実時間またはメモリの結果へ混ぜず、Core 1.0のGate Cまたは
 リリースの条件にしない。有効な結果を取得するまでは、人の生産性に対する優位性を主張しない
-（[ADR-058](../../docs/02.設計書/10_決定記録/ADR-058_Gate-Cから比較タスクの実測を外す.md)）。
+（[ADR-058](../../docs/specs/ADR-058.md)）。
 
 `limit + 1`の絶対上限のfixtureは性能SLOの対象ではなく、安全な停止だけを検査する。
 
@@ -549,7 +549,6 @@ WSL2では、仮想ディスクを、ゲストから観測できない物理SSD�
 | `TERM-RES-016` | 推奨対処 | `suggestedAction` | 局所的な修正の提案 |
 | `TERM-RES-018` | 診断レジストリ | - | Core 1.0が返す診断の条件の唯一の一覧 |
 | `TERM-RES-023` | レポート | `--report`, `.spec/reports/` | `check`と`verify`で明示したときだけ保存する、結果のJSON |
-| `TERM-SPEC-001` | 仕様文書 | - | ワークスペースの`.spec/requirements/`、`technical/`、`decisions/`、`tasks/`の配下にあるMarkdownファイルの総称。種別（REQ、TECH、ADR、TASK）は置いたディレクトリで決まる |
 | `TERM-SPEC-002` | 文書種別 | `kind` | 文書の種類。配置するディレクトリで決まる |
 | `TERM-SPEC-004` | 技術仕様（TECH） | `TECH`, `kind: technical` | 要求だけでは保持できない、外部から観測できる技術契約 |
 | `TERM-SPEC-005` | 決定記録（ADR） | `ADR`, `kind: decision` | 重要な判断と理由の記録。実装パスやテストコマンドを所有しない |

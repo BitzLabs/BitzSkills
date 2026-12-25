@@ -8,6 +8,6 @@ EARS-AI 規範文の解析、操作結果契約、安全なレポート出力に
 
 | ID | 種別 | タイトル | 要約 |
 |---|---|---|---|
-| [REQ-001](../specs/REQ-001.md) | REQ | EARS-AI規範文の解析 | SPEC文書の規範文を、全操作が同じ構造として扱えるSemantic IRへ決定論的に変換する。 正本は[EARS-AI言語・意味中間表現仕様](../../docs/03.詳細設計/01_EARS-AI/01_EARS-AI言語・意味中間表現仕様.md)であり、 本REQはbitz-core自身の実装が守る観測可能な結果だけを句にする。 |
-| [REQ-002](../specs/REQ-002.md) | REQ | 操作結果のstatus集約と終了コード | 利用者とSkillが、操作の成否を結果JSONのstatusと終了コードの両方から同じ意味で判定できるようにする。 正本は[結果・診断・終了コード](../../docs/03.詳細設計/00_共通契約/01_結果・診断・終了コード.md)である。 |
-| [REQ-003](../specs/REQ-003.md) | REQ | 明示reportの保存先をsymlinkへ逸らさない | `--report`の保存で、report directoryの検査から書込みまでの間に`.spec`または`.spec/reports`がsymlinkへ 差し替えられても、symlink先へ一時fileもreportも作らないようにする。正本は [結果・診断・終了コード §8](../../docs/03.詳細設計/00_共通契約/01_結果・診断・終了コード.md)であり、 本REQは「symlink先のdirectoryへ一時fileもreportも作らない」を、検査と書込みの競合がある場合にも守ることを句にする。 |
+| [REQ-001](../specs/REQ-001.md) | REQ | EARS-AI規範文の解析 | SPEC文書の規範文を、全操作が同じ構造として扱えるSemantic IRへ決定論的に変換する。 正本は[EARS-AI言語・意味中間表現仕様](../../docs/specs/TECH-014.md)であり、 本REQはbitz-core自身の実装が守る観測可能な結果だけを句にする。 |
+| [REQ-002](../specs/REQ-002.md) | REQ | 操作結果のstatus集約と終了コード | 利用者とSkillが、操作の成否を結果JSONのstatusと終了コードの両方から同じ意味で判定できるようにする。 正本は[結果・診断・終了コード](../../docs/specs/TECH-007.md)である。 |
+| [REQ-003](../specs/REQ-003.md) | REQ | 明示reportの保存先をsymlinkへ逸らさない | `--report`の保存で、report directoryの検査から書込みまでの間に`.spec`または`.spec/reports`がsymlinkへ 差し替えられても、symlink先へ一時fileもreportも作らないようにする。正本は [結果・診断・終了コード §8](../../docs/specs/TECH-007.md)であり、 本REQは「symlink先のdirectoryへ一時fileもreportも作らない」を、検査と書込みの競合がある場合にも守ることを句にする。 |

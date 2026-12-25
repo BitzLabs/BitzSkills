@@ -32,7 +32,7 @@ bitz check --full
 
 CLIだけを利用する場合は、GitHubのReleaseのwheelか、タグを指定したGitのURLから導入する。Core 1.0はPyPIへ登録しない。
 PyPIの`bitz`は別のプロジェクトなので、`pip install bitz`や`uv tool install bitz`を実行しない
-（[ADR-090](../../docs/02.設計書/10_決定記録/ADR-090_Core-1.0をGitHub-Releaseで配布しMITライセンスとする.md)）。
+（[ADR-090](../../docs/specs/ADR-090.md)）。
 
 ```text
 uv tool install https://github.com/BitzLabs/BitzSkills/releases/download/v1.0.1/bitz-1.0.1-py3-none-any.whl
@@ -53,7 +53,7 @@ GNU coreutilsの`sha256sum`がないmacOSでは、`shasum -a 256 bitz-1.0.1-py3-
 
 実際のプラグインのコマンドはクライアントごとに異なる。Core 1.0はネットワークなしで基本操作を実行できる。
 どの経路でも、起動するコマンドは`bitz`とする。対応する実行環境、配布物名、Gitの下限のバージョンは
-[ADR-045](../../docs/02.設計書/10_決定記録/ADR-045_実行環境と配布物の確定.md)に従う。
+[ADR-045](../../docs/specs/ADR-045.md)に従う。
 
 ## 2. 最小設定
 
