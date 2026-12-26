@@ -12,9 +12,10 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 | TECH | `approved` | 28 |
 | ADR | `accepted` | 102 |
 | ADR | `superseded` | 11 |
-| TASK | `done` | 68 |
+| TASK | `done` | 69 |
 | MS | `done` | 1 |
 | MS | `planned` | 1 |
+| PLAN | `active` | 1 |
 | PLAN | `done` | 23 |
 
 ## 章立て目次
@@ -187,6 +188,7 @@ graph LR
   PLAN_021["PLAN-021#58; bitz-sdd に TASK 完了処理をまとめる task done コマンドを加える（提案50 W5）"]
   PLAN_022["PLAN-022#58; 品質証拠の「今も有効」再確認記録を bitz-sdd と bitz-quality に加える（提案50 W3）"]
   PLAN_023["PLAN-023#58; bitz-sdd lint の TASK-SIZE でフロントマターを除いた本文だけを数える（提案50 W9）"]
+  PLAN_025["PLAN-025#58; PR #35;606 のスキルと SDD 0.20.0 を作業環境の固定版に反映する"]
   REQ_003["REQ-003#58; 明示reportの保存先をsymlinkへ逸らさない"]
   REQ_004["REQ-004#58; 仕様文書と拡張の文書のつながりを調べる"]
   REQ_005["REQ-005#58; 実地の利用で見つけたbitz-sddの使いにくさを直す"]
@@ -285,6 +287,7 @@ graph LR
   TASK_066["TASK-066#58; 品質証拠の再確認記録（revalidated）を bitz-sdd と bitz-quality に実装する"]
   TASK_067["TASK-067#58; TASK-SIZE 本文カウントの規範改訂と受入れ fixture を作成する"]
   TASK_068["TASK-068#58; TASK-SIZE の本文カウントを bitz-sdd（0.20.0）に実装し試験・検証を完了する"]
+  TASK_071["TASK-071#58; 7スキルの複製と導入案内を PR #35;606 の統合コミットにそろえる"]
   TECH_001["TECH-001#58; 用語集の多義語書き分け・訳語決定・改訂履歴・識別子改名表"]
   TECH_002["TECH-002#58; システム構成"]
   TECH_003["TECH-003#58; 品質属性と安全境界"]
@@ -732,6 +735,8 @@ graph LR
   PLAN_022 -->|related| REQ_031
   PLAN_023 -->|exit| REQ_032
   PLAN_023 -->|related| REQ_032
+  PLAN_025 -->|exit| REQ_006
+  PLAN_025 -->|related| REQ_006
   REQ_011 -->|related| REQ_010
   REQ_015 -->|related| REQ_009
   REQ_015 -->|related| REQ_010
@@ -944,6 +949,8 @@ graph LR
   TASK_068 -->|x-plan| PLAN_023
   TASK_068 -->|addresses| REQ_032
   TASK_068 -->|requires| TASK_067
+  TASK_071 -->|x-plan| PLAN_025
+  TASK_071 -->|addresses| REQ_006
   TECH_001 -->|related| REQ_009
   TECH_001 -->|related| REQ_015
   TECH_001 -->|related| REQ_018

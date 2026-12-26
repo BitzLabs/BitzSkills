@@ -1,7 +1,7 @@
 ---
 id: TASK-071
 title: "7スキルの複製と導入案内を PR #606 の統合コミットにそろえる"
-status: open
+status: done
 relations:
   addresses: [REQ-006:AC-01, REQ-006:AC-02, REQ-006:AC-03, REQ-006:AC-04]
 changes:
