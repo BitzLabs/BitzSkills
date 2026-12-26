@@ -93,6 +93,8 @@ graph LR
   PLAN_024["PLAN-024#58; bitz-sdd journal の訂正記録で理由の項目名を訂正の理由として分離する（提案50 W8）"]
   PLAN_024_P1["PLAN-024/P1#58; 要求"]
   PLAN_024_P2["PLAN-024/P2#58; 規範・スキーマ・fixture・実装"]
+  PLAN_025["PLAN-025#58; PR #35;606 のスキルと SDD 0.20.0 を作業環境の固定版に反映する"]
+  PLAN_025_P1["PLAN-025/P1#58; 固定版の更新と照合"]
   TASK_002["TASK-002#58; linksとgraphの規範とスキーマを書く"]
   TASK_003["TASK-003#58; linksとgraphのfixtureを作る"]
   TASK_004["TASK-004#58; linksとgraphを実装する"]
@@ -162,6 +164,7 @@ graph LR
   TASK_068["TASK-068#58; TASK-SIZE の本文カウントを bitz-sdd（0.20.0）に実装し試験・検証を完了する"]
   TASK_069["TASK-069#58; JOURNAL 訂正の理由分離の規範・スキーマ改訂と受入れ fixture を作成する"]
   TASK_070["TASK-070#58; JOURNAL 訂正の理由分離を bitz-sdd（0.21.0）に実装し試験・検証を完了する"]
+  TASK_071["TASK-071#58; 7スキルの複製と導入案内を PR #35;606 の統合コミットにそろえる"]
   MS_001 -->|serves| PLAN_011
   MS_001 -->|serves| PLAN_013
   MS_001 -->|serves| PLAN_014
@@ -296,6 +299,8 @@ graph LR
   PLAN_024 -->|phase| PLAN_024_P2
   PLAN_024_P2 -->|task| TASK_069
   PLAN_024_P2 -->|task| TASK_070
+  PLAN_025 -->|phase| PLAN_025_P1
+  PLAN_025_P1 -->|task| TASK_071
 ```
 
 ## マイルストーン一覧
@@ -487,3 +492,9 @@ graph LR
 |---|---|---|---|
 | `P1` | 要求 | ✅ 通過済 | - |
 | `P2` | 規範・スキーマ・fixture・実装 | 未通過 | [TASK-069](archive/TASK-069.md) (`done`), [TASK-070](specs/TASK-070.md) (`open`) |
+
+### [PLAN-025](archive/PLAN-025.md): PR #606 のスキルと SDD 0.20.0 を作業環境の固定版に反映する (`done`)
+
+| 段階 | タイトル | 通過 | 担当 TASK |
+|---|---|---|---|
+| `P1` | 固定版の更新と照合 | ✅ 通過済 | [TASK-071](archive/TASK-071.md) (`done`) |

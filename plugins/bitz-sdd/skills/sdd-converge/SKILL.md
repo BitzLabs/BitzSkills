@@ -2,8 +2,8 @@
 name: sdd-converge
 description: Bitzの実装・検証後に仕様、差分、検証結果と人手レビューを照合し、TASKの完了を判定する。許可されたdoneへの変更と最終検査、PLANの段階の下見・通過記録を扱う。進捗照会だけ、Core操作だけ、独立した品質・出荷判定には使わない。
 metadata:
-  version: 0.1.4
-  updated: 2026-12-21
+  version: 0.1.5
+  updated: 2026-12-26
 ---
 
 # 仕様・実装・完了証拠の収束
@@ -17,7 +17,7 @@ Core内部API、独自の合否・状態管理エンジン、1系の規則を追
 段階の下見・通過だけなら、対象のPLANと段階を確かめ、[拡張のCLI](../sdd-implement/references/extension-cli.md)の「段階を通過させる」に従って返す。
 下見では記録しない。TASKの完了や段階の通過を、もう一方の許可と扱わない。
 進捗照会や作業の記録だけなら `sdd-track` に渡す。未導入なら[単独の照会と記録](../sdd-implement/references/extension-cli.md#単独の照会と記録)に従い、指定された操作だけで終了する。
-完了確認だけなら判断と根拠を返し、TASKをdoneに変更しない。
+完了確認だけなら判断と根拠を返す。TASKの完了処理の下見は[完了処理の手順](references/completion.md#完了処理の手順)に従い、保存しない。
 文書生成や鮮度検査だけなら `sdd-implement` に渡す。生成文書が完了条件に含まれるなら、[用語集と生成文書](../sdd-implement/references/extension-cli.md#用語集と生成文書)に従い、
 対象範囲の `bitz-sdd doc build --check` の結果を照合する。鮮度の不足を無断の再生成で補わない。
 
@@ -29,6 +29,7 @@ Core内部API、独自の合否・状態管理エンジン、1系の規則を追
 2. [証拠の対応付け](references/evidence-record.md)を読み、検分対象のrefと差分を確定する。
    dirtyなHEADを現在の変更を含むcommitと扱わず、対象未確定ならその不足を残す。
    許可済みのコミット等で対象を固定できる場合は進める。形式を満たすための無許可コミットは行わない。
+   PRの差分は[変更範囲の確認](../sdd-implement/references/extension-cli.md#変更範囲の確認)に従って照合する。
 3. 起点のMUST規範文、TASKのaddresses／requires／changesをコード・テスト・実assert・結果へ対応付ける。
    件数のassertを型や内容の検査へ広げず、実証、コードからの推論、未検査を区別する。
 4. 同じ対象・範囲でcontext、前後check、verifyの原結果と終了コード、完全解決、digest、警告を確認する。
@@ -64,7 +65,8 @@ ready／ready_with_conditionsも人間の受入れ、要求承認、TASK done、
 
 [完了提案と状態変更](references/completion.md)を読み、人間が規範文、実試験、最終差分、未証明事項を
 確認した記録を照合する。未実施ならTASKはopenのまま、完了提案はレビュー待ちとする。
-人間の確認と状態変更の許可がある場合だけTASKをdoneへ変更し、最終 `bitz check <TASK-ID> --format json` を通す。Gitへの記録が許可されていなければ記録待ちとし、完了済みとしない。
+人が明示的に完了を認め、状態変更を許可したTASKだけ、同手順で bitz-sdd 0.18.0以降の `task done` と最終checkを行う。文書生成の許可は別に確かめる。
+Gitへの記録が許可されていなければ記録待ちとし、完了済みとしない。
 TASKに `x-plan` がある場合は、[拡張のCLI](../sdd-implement/references/extension-cli.md)の「段階を通過させる」に従い、条件の結果と確認が要る項目を人へ示す。
 段階の通過は記録の許可と、人による通過の判断及び必要な項目ごとの確認が揃った場合だけ記録し、TASKの完了やCoreの成功から推定しない。
 変更の意味や対象が変わったら古い確認を流用しない。非成功のまま完了へ進まず、元結果を保存して戻り先を示す。
