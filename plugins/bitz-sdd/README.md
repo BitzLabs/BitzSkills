@@ -1,4 +1,4 @@
-# bitz-sdd 0.19.0
+# bitz-sdd 0.20.0
 
 BitzSkills 2系の仕様計画・進捗管理・実装・収束を支援する日本語スキルの試作版。1系とは別の実装である。
 計画の入口は `skills/sdd-plan/SKILL.md`、実装の入口は `skills/sdd-implement/SKILL.md`、
@@ -64,6 +64,8 @@ Core実行体は別途導入する。スキルの正本はリポジトリのSDD�
 0.17.0で、`lint` に基準版から増えた警告だけを表示する `--only-new-warnings` オプション（規範は [`spec/15_lint_diff.md`](spec/15_lint_diff.md)）を加えた。
 0.18.0で、承認済みの 1 件以上の TASK の `done` 変更・条件付き `doc build`・最終確認（`lint`）を 1 コマンドにまとめる `task done`（規範は [`spec/16_task_done.md`](spec/16_task_done.md)）を加えた。
 0.19.0で、`review.json` の `collectedEvidence[]` に付与された品質証拠の再確認記録 `revalidated` を `plan status`・`plan next`・`plan pass`・`lint` で安全条件付きで評価できるようにした（規範は [`spec/08_plan_status.md`](spec/08_plan_status.md) §3.2、[`spec/10_plan_pass.md`](spec/10_plan_pass.md) §3.3）。
+0.19.1で、中を調べられないディレクトリなどでGitが標準エラー出力に警告を出した場合に変えたパスの集合を求められないものとして扱うように改めた（規範は [`spec/08_plan_status.md`](spec/08_plan_status.md) §2.3）。
+0.20.0で、`lint` の `TASK-SIZE` の字数・行数をフロントマターを除いた本文だけで数えるように改めた（規範は [`spec/02_note.md`](spec/02_note.md) §10.3）。
 CLIはCoreの公開のCLIとJSONの結果だけを使い（`bitz doctor`、`bitz check --full`・`bitz check --all-workspaces` と、`record verify`での`bitz verify`、`links`・`graph`・用語集検査・`doc build`・章立てマニフェスト検査での `bitz index`・`bitz index --all-workspaces`、`task done` での `bitz status`）、Coreの内部APIに依存しない。
 Coreの仕様文書を直接書き換えず（`task done` の状態変更も Core の公開CLI `bitz status` へ委ねる）、Coreの結果を変えない。
 
@@ -100,7 +102,7 @@ bitz-sdd task done <TASK-ID>... [--base <リビジョン>] [--only-new-warnings]
 - 試験: 単体試験は `uv run --project plugins/bitz-sdd python -m unittest discover -s tests/bitz-sdd -p 'test_*.py'`、
   unit の層の単体試験は `uv run --project plugins/bitz-sdd python tests/tools/unit_runner.py tests/unit/bitz-sdd/test_*.py`（UnitRunner。REQ-007）、
   受入れの fixture は `uv run fixtures/bitz-sdd/run_fixtures.py --jobs 6`（形の監査は同じく `validate_fixtures.py`、道具の試験は `uv run fixtures/run_fixture_tests.py --target bitz-sdd`）。
-- 0.4.0〜0.19.0はCLIを足すか改めた版である。4つのスキルの本文の版は、各 `SKILL.md` の `metadata.version` で管理する。`evals/skills/sdd/batches/` の測定条件は0.3.0で測った記録で、
+- 0.4.0〜0.20.0はCLIを足すか改めた版である。4つのスキルの本文の版は、各 `SKILL.md` の `metadata.version` で管理する。`evals/skills/sdd/batches/` の測定条件は0.3.0で測った記録で、
   候補の版がplugin.jsonと一致しないので、0.4.0以降の下では起動しない（`evals/skills/sdd/batch.py`）。スキルを測り直すときは、新しい測定条件を今の版で作る。
 
 ### 導入とスキルからの使い方

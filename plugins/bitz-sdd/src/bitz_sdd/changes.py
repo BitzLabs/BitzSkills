@@ -24,7 +24,7 @@ DIFF_OPTIONS = ("--name-only", "-z", "--no-renames", "--no-relative", "--ignore-
 DIFF_TREE = ("diff-tree", "-r", "--name-only", "--no-renames", "--no-relative", "--ignore-submodules=none", "-z")
 UNSTAGED = (*DIFF, *DIFF_OPTIONS, "--")  # インデックスから作業ツリーへの差
 TREE_PATHS_PER_CALL = 500
-# 改行コードの変換の警告を出させない（標準エラー出力に何かがあれば止まる scope だけが付ける。14_scope §4）
+# 改行コードの変換の警告を出させない（標準エラー出力に何かがあれば集合を求められないものとする。08_plan_status §2.3、14_scope §4）
 NO_NEWLINE_WARNINGS = ("-c", "core.safecrlf=false")
 
 
@@ -136,7 +136,7 @@ class ChangeSets:
             if not COMMIT_RE.fullmatch(commit):
                 raise gitutil.GitFailed("コミットの ID の形でない")
             worktree = self._worktree_changes()
-            committed = gitutil.run_git(self.root, *_committed(commit))
+            committed = _run_silent(self.root, *NO_NEWLINE_WARNINGS, *_committed(commit))
             self._raw_since[commit] = frozenset(
                 path for path in worktree | self.relative(committed) if not self._excluded(path)
             )
@@ -200,7 +200,7 @@ class ChangeSets:
             raise self._worktree_problem
         if self._worktree is None:
             try:
-                modified = gitutil.run_git(self.root, *UNSTAGED)
+                modified = _run_silent(self.root, *NO_NEWLINE_WARNINGS, *UNSTAGED)
                 untracked = _untracked(self.root)
                 self._worktree = frozenset(self.relative(modified) | self.relative(untracked))
             except gitutil.GitFailed as error:

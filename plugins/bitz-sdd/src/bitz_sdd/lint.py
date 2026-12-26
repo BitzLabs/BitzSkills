@@ -45,6 +45,7 @@ from bitz_sdd.plans import MS, PLAN, PlansScan, scan_plans, scan_plans_from_byte
 from bitz_sdd.spike_rules import SpikeRules
 from bitz_sdd.suggestions import Suggester, add_broken_links, lint_suggester
 from bitz_sdd.task_rules import TaskRules
+from bitz_sdd.task_size import count_task_body_size, exceeds_size_guideline
 from bitz_sdd.textdoc import Body, count_size
 from bitz_sdd.workspace import Workspace, open_workspace
 
@@ -527,11 +528,14 @@ class Rules:
 
     # 02 §10.3
 
-    def _size(self, code: str, path: str, text: str, guideline_kind: str) -> None:
+    def _report_size(self, code: str, path: str, chars: int, lines: int, guideline_kind: str) -> None:
         guideline = self.config.size(guideline_kind)
-        chars, lines = count_size(text)
-        if chars > guideline.chars or lines > guideline.lines:
+        if exceeds_size_guideline(chars, lines, guideline.chars, guideline.lines):
             self.add(code, path, f"書き方の目安（{guideline.chars}字か{guideline.lines}行）を超えている（{chars}字、{lines}行）")
+
+    def _size(self, code: str, path: str, text: str, guideline_kind: str) -> None:
+        chars, lines = count_size(text)
+        self._report_size(code, path, chars, lines, guideline_kind)
 
     def note_size(self, note: NoteFile) -> None:
         assert note.document is not None
@@ -543,7 +547,8 @@ class Rules:
             if document.directory == DECISIONS:
                 self._size("ADR-SIZE", document.path, document.document.text, "adr")
             elif document.directory == TASKS:
-                self._size("TASK-SIZE", document.path, document.document.text, "task")
+                chars, lines = count_task_body_size(document.document.text)
+                self._report_size("TASK-SIZE", document.path, chars, lines, "task")
 
     # 02 §9.1
 

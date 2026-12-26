@@ -87,6 +87,9 @@ graph LR
   PLAN_022["PLAN-022#58; 品質証拠の「今も有効」再確認記録を bitz-sdd と bitz-quality に加える（提案50 W3）"]
   PLAN_022_P1["PLAN-022/P1#58; 要求"]
   PLAN_022_P2["PLAN-022/P2#58; 規範・スキーマ・fixture・実装"]
+  PLAN_023["PLAN-023#58; bitz-sdd lint の TASK-SIZE でフロントマターを除いた本文だけを数える（提案50 W9）"]
+  PLAN_023_P1["PLAN-023/P1#58; 要求"]
+  PLAN_023_P2["PLAN-023/P2#58; 規範・fixture・実装"]
   TASK_002["TASK-002#58; linksとgraphの規範とスキーマを書く"]
   TASK_003["TASK-003#58; linksとgraphのfixtureを作る"]
   TASK_004["TASK-004#58; linksとgraphを実装する"]
@@ -152,6 +155,8 @@ graph LR
   TASK_064["TASK-064#58; bitz-sdd に task done コマンドを実装する"]
   TASK_065["TASK-065#58; 品質証拠の再確認記録（revalidated）の規範・スキーマ・受入れ fixture を作る"]
   TASK_066["TASK-066#58; 品質証拠の再確認記録（revalidated）を bitz-sdd と bitz-quality に実装する"]
+  TASK_067["TASK-067#58; TASK-SIZE 本文カウントの規範改訂と受入れ fixture を作成する"]
+  TASK_068["TASK-068#58; TASK-SIZE の本文カウントを bitz-sdd（0.20.0）に実装し試験・検証を完了する"]
   MS_001 -->|serves| PLAN_011
   MS_001 -->|serves| PLAN_013
   MS_001 -->|serves| PLAN_014
@@ -278,6 +283,10 @@ graph LR
   PLAN_022 -->|phase| PLAN_022_P2
   PLAN_022_P2 -->|task| TASK_065
   PLAN_022_P2 -->|task| TASK_066
+  PLAN_023 -->|phase| PLAN_023_P1
+  PLAN_023 -->|phase| PLAN_023_P2
+  PLAN_023_P2 -->|task| TASK_067
+  PLAN_023_P2 -->|task| TASK_068
 ```
 
 ## マイルストーン一覧
@@ -455,3 +464,10 @@ graph LR
 |---|---|---|---|
 | `P1` | 要求 | ✅ 通過済 | - |
 | `P2` | 規範・スキーマ・fixture・実装 | ✅ 通過済 | [TASK-065](archive/TASK-065.md) (`done`), [TASK-066](archive/TASK-066.md) (`done`) |
+
+### [PLAN-023](archive/PLAN-023.md): bitz-sdd lint の TASK-SIZE でフロントマターを除いた本文だけを数える（提案50 W9） (`done`)
+
+| 段階 | タイトル | 通過 | 担当 TASK |
+|---|---|---|---|
+| `P1` | 要求 | ✅ 通過済 | - |
+| `P2` | 規範・fixture・実装 | ✅ 通過済 | [TASK-067](archive/TASK-067.md) (`done`), [TASK-068](archive/TASK-068.md) (`done`) |
