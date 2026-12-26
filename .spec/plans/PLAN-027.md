@@ -1,7 +1,7 @@
 ---
 id: PLAN-027
 title: "bitz-sdd 0.21.0（PR #609）を作業環境の固定版に反映する"
-status: draft
+status: active
 relations:
   related: [REQ-006]
 phases:
