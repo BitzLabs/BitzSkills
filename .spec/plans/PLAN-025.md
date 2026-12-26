@@ -1,7 +1,7 @@
 ---
 id: PLAN-025
 title: "PR #606 のスキルと SDD 0.20.0 を作業環境の固定版に反映する"
-status: draft
+status: active
 relations:
   related: [REQ-006]
 phases:
