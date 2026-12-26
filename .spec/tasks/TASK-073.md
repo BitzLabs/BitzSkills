@@ -1,7 +1,7 @@
 ---
 id: TASK-073
 title: Claude Code の初期化で製品7件の有無と対象外の候補を比較する
-status: open
+status: done
 relations:
   requires: [TASK-072]
   related: [ADR-092, ADR-093]
