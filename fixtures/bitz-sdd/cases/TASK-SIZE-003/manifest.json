@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
   "id": "TASK-SIZE-003",
-  "description": "設定の task.lines: 12 を使い、13行の TASK は TASK-SIZE、12行の TASK はならない",
+  "description": "設定の task.lines: 12 を使い、本文が13行の TASK は TASK-SIZE、本文が12行（フロントマター込みで17行）の TASK はならない",
   "covers": [
     "TASK-SIZE"
   ],
