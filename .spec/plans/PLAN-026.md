@@ -12,6 +12,13 @@ phases:
       - check: clean
       - lint: clean
       - manual: "対象版、評価集合4版、単体試験と採点器の検査結果を提案31の記録と照合した"
+    passed:
+      commit: "3f738e839ebe21719205ac61149fb6e02d4e4fd8"
+      at: "2026-12-26"
+      by: "Hide"
+      manual:
+        - condition: "対象版、評価集合4版、単体試験と採点器の検査結果を提案31の記録と照合した"
+          result: "1を承認します。"
   - id: P2
     title: "発火と非発火の実機疎通"
     exit:
