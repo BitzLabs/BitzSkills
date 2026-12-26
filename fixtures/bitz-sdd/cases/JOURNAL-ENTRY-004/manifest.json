@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "JOURNAL-ENTRY-004",
+  "description": "状態が 停止 の記録で 止まった理由 を書かず 訂正の理由 と 再開の条件 だけを書いた場合は、止まった理由 欠如として JOURNAL-ENTRY になる",
+  "covers": [
+    "JOURNAL-ENTRY"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

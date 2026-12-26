@@ -248,6 +248,8 @@ class Schemas:
         self.journal_item_re = re.compile(journal["itemLinePattern"])
         self.journal_status_item: str = journal["statusItem"]
         self.journal_summary_item: str = journal["summaryItem"]
+        self.journal_stop_reason_item: str = journal["stopReasonItem"]
+        self.journal_correction_reason_item: str = journal["correctionReasonItem"]
         self.journal_correction_status: str = journal["correctionStatus"]
         self.closed_task_statuses: list[str] = list(journal["closedTaskStatuses"])
         self.open_task_status: str = journal["openTaskStatus"]

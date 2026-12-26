@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "JOURNAL-ENTRY-003",
+  "description": "訂正の理由（全角コロン・複数行継続・コードブロック・値が空の行・訂正以外の状態への記載を含む）と、後方互換の 状態: 訂正 かつ 止まった理由 の記録および理由のない訂正記録は JOURNAL-ENTRY にならない",
+  "covers": [
+    "JOURNAL-ENTRY"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

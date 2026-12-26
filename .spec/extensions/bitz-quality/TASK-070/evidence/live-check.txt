@@ -1,0 +1,31 @@
+対象: 18f91d33aee11ac7a55d65ef2d220f2e0566038c
+空の Git リポジトリで bitz init の後に実行した。
+bitz-sdd 0.21.0
+bitz-sdd journal add: passed
+作った: .spec/journal/TASK-001.md
+exit=0
+bitz-sdd journal add: passed
+追記した: .spec/journal/TASK-001.md
+exit=0
+bitz-sdd journal add: passed
+追記した: .spec/journal/TASK-001.md
+exit=0
+# TASK-001 経過の記録
+
+## 2026-12-26T20:00+09:00
+- 状態: 進行中
+- 行ったこと: 着手した
+- 止まった理由: 念のため
+
+## 2026-12-26T21:00+09:00
+- 状態: 訂正
+- 訂正の理由: 数値の誤記を直した
+
+## 2026-12-26T22:00+09:00
+- 状態: 停止
+- 行ったこと: 調べた
+- 止まった理由: 仕様待ち
+- 再開の条件: 仕様の確定
+bitz-sdd lint: passed
+診断: error 0 件、warning 0 件、info 0 件
+lint exit=0

@@ -1,0 +1,4 @@
+対象: 18f91d33aee11ac7a55d65ef2d220f2e0566038c
+bitz_sdd.journal_reason（plugins/bitz-sdd/src/bitz_sdd/journal_reason.py）: 通った 2 / 全体 2
+BranchCoverageCheck: 変えた行の分岐 通った 2 / 全体 2、割合 100.00%（基準版 95fd7a55302a）
+exit 0
