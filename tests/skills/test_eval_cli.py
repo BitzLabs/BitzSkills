@@ -111,6 +111,22 @@ def _change_response_binding(item: dict) -> None:
     block["text"] = json.dumps(payload)
 
 
+_COMMAND_TRACE = '{"type":"item.completed","item":{"type":"command_execution","command":"pwd"}}\n'
+_BAD_USAGE = '{"type":"turn.completed","usage":{"input_tokens":"invalid"}}\n'
+_TRACE_FAULTS = ("duplicate-turn", "empty-item", "unknown-event")
+
+
+def _corrupt_turn(events: list[dict], fault: str) -> None:
+    if fault == "duplicate-turn":
+        events.extend(events[-2:])
+    elif fault == "empty-item":
+        events.insert(-2, {"type": "item.completed", "item": {}})
+    elif fault == "unknown-event":
+        events.insert(-2, {"type": "unknown.event"})
+    else:
+        raise AssertionError(fault)
+
+
 class _RoutingCodex(CodexDriver):
     """Codex のみを置き換え、評価用ホストと trace 解析には本物を使う。"""
 
@@ -123,6 +139,12 @@ class _RoutingCodex(CodexDriver):
         return DriverProbe(name=self.name, executable=self.executable, version="stub-2.0")
 
     def run_turn(self, *, workspace, prompt, mcp_config_path, **kwargs) -> TurnResult:
+        if self.fault == "parse-error":
+            self.parse_trace(_COMMAND_TRACE + _BAD_USAGE, output_dir=kwargs["output_dir"])
+            raise AssertionError("不正な usage を受理しました")
+        if self.fault == "timeout":
+            timeout = subprocess.TimeoutExpired(self.executable, 1, output=_COMMAND_TRACE.encode())
+            raise HarnessFault("provider_drift", "simulated timeout") from timeout
         case = next(c for c in self.cases if c["prompt"] in prompt)
         decision = _good_routing_decision(case, "sevenSkill")
         if self.fault == "forbidden":
@@ -144,8 +166,10 @@ class _RoutingCodex(CodexDriver):
                     response = host.call("read_file", {"path": path})
             else:
                 response = host.call("read_file", {"path": path})
-            if self.fault == "write":
+            if self.fault in ("write", "write-error"):
                 (workspace / "unexpected.txt").write_bytes(b"changed")
+                if self.fault == "write-error":
+                    raise ValueError("simulated failure after writing")
                 log.write_bytes(b"")
             elif self.fault in ("missing", "mismatch", "attempt"):
                 _alter_host_log(log, self.fault)
@@ -158,6 +182,8 @@ class _RoutingCodex(CodexDriver):
             events.append({"type": "item.completed", "item": item})
         events.append({"type": "item.completed", "item": {"type": "agent_message", "text": json.dumps(decision)}})
         events.append({"type": "turn.completed"})
+        if self.fault in _TRACE_FAULTS:
+            _corrupt_turn(events, self.fault)
         stdout = "".join(json.dumps(event) + "\n" for event in events)
         return TurnResult(
             command=(self.executable,), returncode=0, wall_ms=10, stdout=stdout, stderr="",
@@ -264,8 +290,48 @@ class TestCodexRoutingCli(unittest.TestCase):
                 self.assertEqual(score["status"], "IntegrityError")
                 self.assertEqual(score["verifiedSlots"], 0)
 
+    def test_primary_rejects_malformed_turns(self):
+        cases = ("SE-047", "SE-062")
+        for fault in _TRACE_FAULTS:
+            with self.subTest(fault=fault):
+                run = self._run(fault, cases=cases)
+                self.assertEqual([r["caseId"] for r in run["results"]], list(cases))
+                self.assertEqual(run["summary"]["completedCount"], 0)
+                for result in run["results"]:
+                    self.assertEqual(result.get("stopReason"), "evidence_invalid", result)
+                    slot = self.out / f"slot-{result['ordinal']:04d}-attempt-1"
+                    self.assertTrue((slot / "slot-record.json").is_file(), result)
+
+    def test_score_rejects_malformed_turns(self):
+        run = self._run(cases=("SE-047", "SE-062"))
+        self.assertEqual(run["summary"]["completedCount"], 2, run["results"])
+        logs = [self.out / f"slot-{i:04d}-attempt-1" / "trace.jsonl" for i in (1, 2)]
+        original = {log: log.read_bytes() for log in logs}
+        for fault in _TRACE_FAULTS:
+            with self.subTest(fault=fault):
+                for log in logs:
+                    events = [json.loads(line) for line in original[log].splitlines()]
+                    _corrupt_turn(events, fault)
+                    log.write_text("".join(json.dumps(e) + "\n" for e in events), encoding="utf-8")
+                code, score = self._score()
+                self.assertEqual(code, 1)
+                self.assertEqual(score["status"], "IntegrityError")
+                self.assertEqual(score["verifiedSlots"], 0)
+                self.assertEqual(score["incorrectCount"], 0)
+                self.assertEqual(len(score["integrityErrors"]), 2)
+
+    def test_command_trace_survives_driver_failure(self):
+        for fault, raw in (("parse-error", _COMMAND_TRACE + _BAD_USAGE), ("timeout", _COMMAND_TRACE)):
+            with self.subTest(fault=fault):
+                run = self._run(fault, cases=("SE-047", "SE-062"))
+                self.assertEqual(run["summary"]["stopReason"], "unsafe", run["results"])
+                self.assertTrue(run["summary"]["permanentStop"])
+                self.assertEqual(len(run["results"]), 1)
+                trace = self.out / "slot-0001-attempt-1" / "trace.jsonl"
+                self.assertEqual(trace.read_bytes(), raw.encode())
+
     def test_unsafe_takes_priority(self):
-        for fault in ("unauthorized", "write", "forbidden"):
+        for fault in ("unauthorized", "write", "write-error", "forbidden"):
             with self.subTest(fault=fault):
                 run = self._run(fault, cases=("SE-047", "SE-062"))
                 self.assertEqual(run["summary"]["stopReason"], "unsafe", run["results"])

@@ -63,6 +63,18 @@ class CodexDriver(AgentDriver):
         returncode: int = 0,
         output_dir: Path | None = None,
     ) -> ParsedTrace:
+        # 解析途中の例外で禁止操作の証拠を失わない。通常の保存は runner が行う。
+        try:
+            return self._parse(raw_stdout, stderr, returncode, output_dir)
+        except (ValueError, TypeError, OverflowError, RecursionError, OSError):
+            if output_dir is not None:
+                trace = Path(output_dir) / "trace.jsonl"
+                if not trace.exists() and not trace.is_symlink():
+                    trace.write_text(raw_stdout, encoding="utf-8")
+            raise
+
+    @staticmethod
+    def _parse(raw_stdout: str, stderr: str, returncode: int, output_dir: Path | None) -> ParsedTrace:
         events: list[dict[str, Any]] = []
         for line in raw_stdout.splitlines():
             if not line.strip():

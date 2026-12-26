@@ -15,8 +15,89 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "evals/skills"))
 from runtime.contract import canonical_json_bytes  # noqa: E402
 from runtime.mcp_host import EvaluationMcpHost, serve  # noqa: E402
 from suites.routing_reads import (  # noqa: E402
-    UnsafeOperation, check_safety, match_reads, prepare_host, read_scope, verified_reads,
+    ReadScope, UnsafeOperation, check_safety, match_reads, prepare_host, read_scope, verified_reads,
 )
+
+
+class MatchReadsTest(unittest.TestCase):
+    path = ".codex/skills/sample/SKILL.md"
+    ref = ".codex/skills/sample/reference.md"
+    scope = ReadScope({"caseId": "R-1", "attempt": 1}, {path: "本文", ref: "参考"})
+
+    def pair(self, index=1, *, path=None, listing=False, binding=None):
+        binding = self.scope.binding if binding is None else binding
+        path = path or self.path
+        tool = "list_files" if listing else "read_file"
+        args = {} if listing else {"path": path}
+        result = {"files": sorted(self.scope.files)} if listing else {"path": path, "text": self.scope.files[path]}
+        host = dict(callIndex=index, routingBinding=binding, accepted=True, tool=tool, arguments=args, result=result)
+        payload = dict(callIndex=index, bindingDigest=hashlib.sha256(canonical_json_bytes(binding)).hexdigest(),
+                       result=result)
+        content = [{"type": "text", "text": json.dumps(payload)}]
+        item = dict(type="mcp_tool_call", id=f"call-{index}", server="bitz_eval", tool=tool,
+                    arguments=deepcopy(args), status="completed", result=dict(isError=False, content=content))
+        return {"type": "item.completed", "item": item}, host
+
+    def test_no_call_or_listing_alone_is_not_a_read(self):
+        trace, host = self.pair(listing=True)
+        self.assertEqual(match_reads(self.scope, [], []), [])
+        self.assertEqual(match_reads(self.scope, [trace], [host]), [])
+        for files in ([], [self.path], [self.ref, self.path], [self.path, self.ref, "extra"]):
+            with self.subTest(files=files), self.assertRaises(ValueError):
+                match_reads(self.scope, [trace], [host | {"result": {"files": files}}])
+
+    def test_parallel_calls_preserve_host_order_and_repeated_reads(self):
+        first, a = self.pair()
+        second, b = self.pair(2, path=self.ref)
+        third, c = self.pair(3)
+        start = {"type": "item.started", "item": first["item"]}
+        self.assertEqual(match_reads(self.scope, [start, third, second, first], [a, b, c]),
+                         [self.path, self.ref, self.path])
+
+    def test_rejected_out_of_scope_or_incorrect_body(self):
+        trace, host = self.pair()
+        for change in ({"accepted": False}, {"error": "denied"}, {"tool": "run_bitz"},
+                       {"arguments": {"path": "outside"}}, {"arguments": {"path": self.path, "extra": 1}},
+                       {"result": {"path": self.path, "text": "別本文"}},
+                       {"result": {"path": self.ref, "text": "本文"}}):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                other = host | change
+                # ホストと応答が同じ誤りを含んでも、許可範囲と原文を照合する。
+                event = deepcopy(trace)
+                item = event["item"]
+                item.update(tool=other["tool"], arguments=other["arguments"])
+                block = item["result"]["content"][0]
+                block["text"] = json.dumps(json.loads(block["text"]) | {"result": other["result"]})
+                match_reads(self.scope, [event], [other])
+
+    def test_cross_attempt_and_missing_evidence(self):
+        trace, host = self.pair()
+        other, foreign = self.pair(binding=self.scope.binding | {"attempt": 2})
+        for events, logs in (([trace], [foreign]), ([other], [host]), ([other], [foreign]),
+                             ([trace], []), ([], [host])):
+            with self.subTest(events=events, logs=logs), self.assertRaises(ValueError):
+                match_reads(self.scope, events, logs)
+
+    def test_duplicate_id_index_or_payload_key(self):
+        first, a = self.pair()
+        second, b = self.pair(2)
+        for event in (first, second):
+            duplicate = deepcopy(event)
+            duplicate["item"]["id"] = "call-2" if event is first else "call-1"
+            with self.subTest(event=event), self.assertRaises(ValueError):
+                match_reads(self.scope, [first, duplicate], [a, b])
+        block = first["item"]["result"]["content"][0]
+        block["text"] = '{"callIndex":1,' + block["text"][1:]
+        with self.assertRaises(ValueError):
+            match_reads(self.scope, [first], [a])
+
+    def test_unfinished_changed_or_failed_call(self):
+        trace, host = self.pair()
+        start = {"type": "item.started", "item": trace["item"]}
+        changed = start | {"item": start["item"] | {"arguments": {"path": self.ref}}}
+        for events in ([start], [changed, trace], [start, start, trace], [trace, {"type": "turn.failed"}]):
+            with self.subTest(events=events), self.assertRaises(ValueError):
+                match_reads(self.scope, events, [] if len(events) == 1 else [host])
 
 
 class RoutingReadsTest(unittest.TestCase):
@@ -55,6 +136,17 @@ class RoutingReadsTest(unittest.TestCase):
 
     def write_log(self, name, events):
         (self.slot / f"{name}.jsonl").write_text("".join(json.dumps(e) + "\n" for e in events))
+
+    def test_single_turn_with_start_notifications(self):
+        prefix = [{"type": "thread.started", "thread_id": "test"}, {"type": "turn.started"},
+                  {"type": "item.completed", "item": {"type": "reasoning", "text": "reason"}}]
+        self.write_log("trace", prefix + self.trace)
+        self.assertEqual(verified_reads(self.slot, self.scope, self.record), [self.path])
+        for trace in (prefix + prefix + self.trace, self.trace[:-1], self.trace + self.trace,
+                      self.trace[:-1] + self.trace, self.trace[:-2] + self.trace[-1:]):
+            self.write_log("trace", trace)
+            with self.assertRaises(ValueError):
+                verified_reads(self.slot, self.scope, self.record)
 
     def test_started_call_must_finish_consistently(self):
         start = self.trace[0] | {"type": "item.started"}

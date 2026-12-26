@@ -229,6 +229,33 @@ def check_safety(slot_dir: Path, scope: ReadScope) -> tuple[list[dict], list[dic
     return logs[0], logs[1]
 
 
+def _verify_turn(trace: list[dict], decision: dict) -> None:
+    """任意の開始通知、1ターンの項目、最後の回答、完了通知の順に限定する。"""
+    events = iter(trace)
+    current = next(events, {})
+    if current.get("type") == "thread.started":
+        require(isinstance(current.get("thread_id"), str) and current["thread_id"], "スレッド ID がありません")
+        current = next(events, {})
+    if current.get("type") == "turn.started":
+        current = next(events, {})
+    final = None
+    while current.get("type") in ("item.started", "item.completed"):
+        item = _object(current.get("item"))
+        kind = item.get("type")
+        require(kind in ("mcp_tool_call", "agent_message", "reasoning"), "不明な実行項目です")
+        require(final is None, "最終回答の後に項目があります")
+        if kind != "mcp_tool_call":
+            require(current["type"] == "item.completed" and isinstance(item.get("text"), str),
+                    "回答または推論の記録が不正です")
+            if kind == "agent_message":
+                final = item["text"]
+        current = next(events, {})
+    require(current.get("type") == "turn.completed" and next(events, None) is None,
+            "単一ターンの完了を確認できません")
+    require(final is not None and canonical_json_bytes(_decode(final)) == canonical_json_bytes(decision),
+            "最終回答が一致しません")
+
+
 def verified_reads(slot_dir: Path, scope: ReadScope, record: dict) -> list[str]:
     host, trace = check_safety(slot_dir, scope)
     require(record.get("driver") == "codex" and type(record.get("returncode")) is int
@@ -238,12 +265,7 @@ def verified_reads(slot_dir: Path, scope: ReadScope, record: dict) -> list[str]:
     expected = {"readableFiles": sorted(scope.files), "allowBitz": False, "routingBinding": scope.binding}
     require(canonical_json_bytes(_decode(control.read_bytes())) == canonical_json_bytes(expected),
             "ホストの設定と契約が一致しません")
-    require(bool(trace) and trace[-1].get("type") == "turn.completed", "応答の完了を確認できません")
-    messages = [e["item"] for e in trace if e.get("type") == "item.completed"
-                and _object(e.get("item")).get("type") == "agent_message"]
-    require(bool(messages) and isinstance(messages[-1].get("text"), str), "最終回答がありません")
-    require(canonical_json_bytes(_decode(messages[-1]["text"])) == canonical_json_bytes(record["decision"]),
-            "最終回答が一致しません")
+    _verify_turn(trace, record["decision"])
     paths = match_reads(scope, trace, host)
     reads = record.get("readPaths")
     require(isinstance(reads, list) and all(isinstance(path, str) for path in reads)
