@@ -24,7 +24,8 @@
       ".agents/schemas/core-observation.schema.json 12dda8a17737a1e87b095d10d3fcf0df6329dbb8",
       ".agents/examples/missing-evidence-review.json dda4c3cf5bbb9cbd8bdcd8c8c98d14e7aec9525a",
       "新しい文脈で依頼と確定差分を受けた。提案48や JOURNAL の自己申告を判定根拠にせず、固定元の tree ID と試験の実測を使った。",
-      "対象の clean なコピーで context、check、9試験を実行し、同一対象の verify と比較した。観察の回答全文と変更手順を照合した。"
+      "対象の clean なコピーで context、check、9試験を実行し、同一対象の verify と比較した。観察の回答全文と変更手順を照合した。",
+      "第2回は同一担当の続き。8b6db684614af29231aa484466769c1730c7d0ec の PR #607、CI 51915546168、620cae986 以後の差分と証拠4件を検分した。第1回の提案文の採用なし。最終所見の追記後に diff-review のハッシュを更新し、一次結果の対象は維持した。"
     ]
   },
   "requiredEvidenceIds": [
@@ -55,7 +56,7 @@
     {
       "evidenceId": "diff-review",
       "source": ".spec/extensions/bitz-quality/TASK-071/diff-review.md",
-      "sha256": "472d141f48acb6db84c476f4bf8cc59753f510b34fe152fd4e91cf1cb84f4f04",
+      "sha256": "d98520a0d15e0712cb7814046aa6d36ab6188df05febe7d9b0db4942f13cb3d7",
       "subjectCommit": "620cae986f0cf57677ea193dcc992437b1b56c91"
     }
   ],
