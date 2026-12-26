@@ -1,7 +1,7 @@
 ---
 id: "TASK-067"
 title: "TASK-SIZE 本文カウントの規範改訂と受入れ fixture を作成する"
-status: "open"
+status: "done"
 relations:
   addresses:
     - REQ-032:AC-01

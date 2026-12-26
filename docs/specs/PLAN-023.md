@@ -14,7 +14,7 @@
 | 状態 | `active` |
 | 元パス | `.spec/plans/PLAN-023.md` |
 | 宣言関係 | exit: [REQ-032](REQ-032.md), related: [REQ-032](REQ-032.md) |
-| 逆引き関係 | x-plan ← [TASK-067](TASK-067.md) (`PLAN-023`), x-plan ← [TASK-068](TASK-068.md) (`PLAN-023`) |
+| 逆引き関係 | x-plan ← [TASK-067](../archive/TASK-067.md) (`PLAN-023`), x-plan ← [TASK-068](TASK-068.md) (`PLAN-023`) |
 
 
 # PLAN-023 bitz-sdd lint の TASK-SIZE でフロントマターを除いた本文だけを数える（提案50 W9）
