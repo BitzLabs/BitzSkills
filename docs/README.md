@@ -8,19 +8,21 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 
 | 種別 | 状態 | 件数 |
 |---|---|---|
-| REQ | `approved` | 32 |
+| REQ | `approved` | 33 |
 | TECH | `approved` | 28 |
 | ADR | `accepted` | 102 |
 | ADR | `superseded` | 11 |
 | TASK | `done` | 68 |
+| TASK | `open` | 2 |
 | MS | `done` | 1 |
 | MS | `planned` | 1 |
+| PLAN | `active` | 1 |
 | PLAN | `done` | 23 |
 
 ## 章立て目次
 
 - [Bitz Core 基盤](book/core.md)（3 件）
-- [SDD 拡張とドキュメント生成](book/sdd-extension.md)（14 件）
+- [SDD 拡張とドキュメント生成](book/sdd-extension.md)（15 件）
 - [スキル統合と運用](book/skills.md)（4 件）
 - [テスト隔離と品質検査 CI](book/quality-ci.md)（3 件）
 - [Git と GitHub の支援](book/github.md)（8 件）
@@ -187,6 +189,7 @@ graph LR
   PLAN_021["PLAN-021#58; bitz-sdd に TASK 完了処理をまとめる task done コマンドを加える（提案50 W5）"]
   PLAN_022["PLAN-022#58; 品質証拠の「今も有効」再確認記録を bitz-sdd と bitz-quality に加える（提案50 W3）"]
   PLAN_023["PLAN-023#58; bitz-sdd lint の TASK-SIZE でフロントマターを除いた本文だけを数える（提案50 W9）"]
+  PLAN_024["PLAN-024#58; bitz-sdd journal の訂正記録で理由の項目名を訂正の理由として分離する（提案50 W8）"]
   REQ_003["REQ-003#58; 明示reportの保存先をsymlinkへ逸らさない"]
   REQ_004["REQ-004#58; 仕様文書と拡張の文書のつながりを調べる"]
   REQ_005["REQ-005#58; 実地の利用で見つけたbitz-sddの使いにくさを直す"]
@@ -217,6 +220,7 @@ graph LR
   REQ_030["REQ-030#58; bitz-sdd に TASK の完了処理（done 変更・doc build・最終検査）をまとめる task done コマンドを提供する"]
   REQ_031["REQ-031#58; 品質証拠が後続の無関係な変更で古くなった際に再確認して今も有効と記録できる仕組みを提供する"]
   REQ_032["REQ-032#58; bitz-sdd lint の TASK-SIZE でフロントマターを除いた本文だけを数える"]
+  REQ_033["REQ-033#58; bitz-sdd journal の訂正記録で理由の項目名を訂正の理由として分離する"]
   TASK_001["TASK-001#58; 明示reportの保存をdirectory fd基準の操作へ改める"]
   TASK_002["TASK-002#58; linksとgraphの規範とスキーマを書く"]
   TASK_003["TASK-003#58; linksとgraphのfixtureを作る"]
@@ -285,6 +289,8 @@ graph LR
   TASK_066["TASK-066#58; 品質証拠の再確認記録（revalidated）を bitz-sdd と bitz-quality に実装する"]
   TASK_067["TASK-067#58; TASK-SIZE 本文カウントの規範改訂と受入れ fixture を作成する"]
   TASK_068["TASK-068#58; TASK-SIZE の本文カウントを bitz-sdd（0.20.0）に実装し試験・検証を完了する"]
+  TASK_069["TASK-069#58; JOURNAL 訂正の理由分離の規範・スキーマ改訂と受入れ fixture を作成する"]
+  TASK_070["TASK-070#58; JOURNAL 訂正の理由分離を bitz-sdd（0.21.0）に実装し試験・検証を完了する"]
   TECH_001["TECH-001#58; 用語集の多義語書き分け・訳語決定・改訂履歴・識別子改名表"]
   TECH_002["TECH-002#58; システム構成"]
   TECH_003["TECH-003#58; 品質属性と安全境界"]
@@ -732,6 +738,8 @@ graph LR
   PLAN_022 -->|related| REQ_031
   PLAN_023 -->|exit| REQ_032
   PLAN_023 -->|related| REQ_032
+  PLAN_024 -->|exit| REQ_033
+  PLAN_024 -->|related| REQ_033
   REQ_011 -->|related| REQ_010
   REQ_015 -->|related| REQ_009
   REQ_015 -->|related| REQ_010
@@ -775,6 +783,7 @@ graph LR
   REQ_031 -->|related| REQ_028
   REQ_032 -->|related| REQ_009
   REQ_032 -->|related| REQ_029
+  REQ_033 -->|related| REQ_009
   TASK_001 -->|addresses| REQ_003
   TASK_002 -->|x-plan| PLAN_001
   TASK_002 -->|addresses| REQ_004
@@ -944,6 +953,11 @@ graph LR
   TASK_068 -->|x-plan| PLAN_023
   TASK_068 -->|addresses| REQ_032
   TASK_068 -->|requires| TASK_067
+  TASK_069 -->|x-plan| PLAN_024
+  TASK_069 -->|addresses| REQ_033
+  TASK_070 -->|x-plan| PLAN_024
+  TASK_070 -->|addresses| REQ_033
+  TASK_070 -->|requires| TASK_069
   TECH_001 -->|related| REQ_009
   TECH_001 -->|related| REQ_015
   TECH_001 -->|related| REQ_018

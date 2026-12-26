@@ -8,7 +8,13 @@
 
 ## 未テスト MUST 規範文
 
-未テストの MUST 規範文はありません。
+| 規範文 ID | 文書 | 実行主体 | 振る舞い・制約 |
+|---|---|---|---|
+| `REQ-033:AC-01` | [REQ-033](specs/REQ-033.md) | `JournalCorrectionReason` | 応答: 09_write_commands.md §2・§4.2 の値検査と書き出し書式（空白のみ・制御文字は引数の誤り、複数行・コードブロック継続を含む）に従い、追記される記録の該当項目を項目名 訂正の理由（表の順で 検証と結果 の次、再開の条件 の前）として書き出し、足した後の読み直し検証を通過する |
+| `REQ-033:AC-02` | [REQ-033](specs/REQ-033.md) | `JournalCorrectionReason` | 応答: 従来どおり該当項目を - 止まった理由: ... として書き出す |
+| `REQ-033:AC-03` | [REQ-033](specs/REQ-033.md) | `JournalCorrectionReason` | 応答: - 訂正の理由:（半角・全角コロン、複数行継続・コードブロック、最初の項目の行だけを見て値が空なら書かなかったものとする 04_journal.md §4.4 の規則）を認識する任意項目として扱い、訂正の理由 の記載（状態 が 訂正 以外の記録への手書き記載や、値が空の行を含む）だけでは JOURNAL-ENTRY 違反にしない |
+| `REQ-033:AC-04` | [REQ-033](specs/REQ-033.md) | `JournalCorrectionReason` | 応答: 後方互換を維持し、それだけでは JOURNAL-ENTRY 違反にしない。また、状態: 停止 で 止まった理由 の代わりに 訂正の理由 だけを書いた記録は、止まった理由 欠如として JOURNAL-ENTRY 違反にする |
+| `REQ-033:AC-05` | [REQ-033](specs/REQ-033.md) | `JournalCorrectionReason` | 制約: bitz-sdd journal add および bitz-sdd lint の JSON 出力は既存の write-result.schema.json・lint-result.schema.json に適合し、journal-entry.schema.json の $defs/rules に定義された定数を正本として参照し、PYTHONHASHSEED の違いによらず同一の出力を返す |
 
 ## 未解決の問い・検討
 

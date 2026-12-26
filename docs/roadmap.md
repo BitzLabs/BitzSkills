@@ -90,6 +90,9 @@ graph LR
   PLAN_023["PLAN-023#58; bitz-sdd lint の TASK-SIZE でフロントマターを除いた本文だけを数える（提案50 W9）"]
   PLAN_023_P1["PLAN-023/P1#58; 要求"]
   PLAN_023_P2["PLAN-023/P2#58; 規範・fixture・実装"]
+  PLAN_024["PLAN-024#58; bitz-sdd journal の訂正記録で理由の項目名を訂正の理由として分離する（提案50 W8）"]
+  PLAN_024_P1["PLAN-024/P1#58; 要求"]
+  PLAN_024_P2["PLAN-024/P2#58; 規範・スキーマ・fixture・実装"]
   TASK_002["TASK-002#58; linksとgraphの規範とスキーマを書く"]
   TASK_003["TASK-003#58; linksとgraphのfixtureを作る"]
   TASK_004["TASK-004#58; linksとgraphを実装する"]
@@ -157,6 +160,8 @@ graph LR
   TASK_066["TASK-066#58; 品質証拠の再確認記録（revalidated）を bitz-sdd と bitz-quality に実装する"]
   TASK_067["TASK-067#58; TASK-SIZE 本文カウントの規範改訂と受入れ fixture を作成する"]
   TASK_068["TASK-068#58; TASK-SIZE の本文カウントを bitz-sdd（0.20.0）に実装し試験・検証を完了する"]
+  TASK_069["TASK-069#58; JOURNAL 訂正の理由分離の規範・スキーマ改訂と受入れ fixture を作成する"]
+  TASK_070["TASK-070#58; JOURNAL 訂正の理由分離を bitz-sdd（0.21.0）に実装し試験・検証を完了する"]
   MS_001 -->|serves| PLAN_011
   MS_001 -->|serves| PLAN_013
   MS_001 -->|serves| PLAN_014
@@ -287,6 +292,10 @@ graph LR
   PLAN_023 -->|phase| PLAN_023_P2
   PLAN_023_P2 -->|task| TASK_067
   PLAN_023_P2 -->|task| TASK_068
+  PLAN_024 -->|phase| PLAN_024_P1
+  PLAN_024 -->|phase| PLAN_024_P2
+  PLAN_024_P2 -->|task| TASK_069
+  PLAN_024_P2 -->|task| TASK_070
 ```
 
 ## マイルストーン一覧
@@ -471,3 +480,10 @@ graph LR
 |---|---|---|---|
 | `P1` | 要求 | ✅ 通過済 | - |
 | `P2` | 規範・fixture・実装 | ✅ 通過済 | [TASK-067](archive/TASK-067.md) (`done`), [TASK-068](archive/TASK-068.md) (`done`) |
+
+### [PLAN-024](specs/PLAN-024.md): bitz-sdd journal の訂正記録で理由の項目名を訂正の理由として分離する（提案50 W8） (`active`)
+
+| 段階 | タイトル | 通過 | 担当 TASK |
+|---|---|---|---|
+| `P1` | 要求 | 未通過 | - |
+| `P2` | 規範・スキーマ・fixture・実装 | 未通過 | [TASK-069](specs/TASK-069.md) (`open`), [TASK-070](specs/TASK-070.md) (`open`) |

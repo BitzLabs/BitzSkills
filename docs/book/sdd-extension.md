@@ -2,7 +2,7 @@
 
 # SDD 拡張とドキュメント生成
 
-文書リンク検査、bitz-sdd 改善、用語集 spec、ドキュメント生成と CI 自己適用、変更範囲の比較、lint 差分警告表示、TASK 完了まとめコマンド、品質証拠の再確認記録、および TASK-SIZE 本文カウントに関する要件。
+文書リンク検査、bitz-sdd 改善、用語集 spec、ドキュメント生成と CI 自己適用、変更範囲の比較、lint 差分警告表示、TASK 完了まとめコマンド、品質証拠の再確認記録、TASK-SIZE 本文カウント、および JOURNAL 訂正の理由分離に関する要件。
 
 ## 仕様一覧
 
@@ -22,6 +22,7 @@
 | [REQ-030](../specs/REQ-030.md) | REQ | bitz-sdd に TASK の完了処理（done 変更・doc build・最終検査）をまとめる task done コマンドを提供する | TASK を完了させるたびに、Core の `bitz status <TASK-ID> done`、`bitz-sdd doc build`、および `bitz-sdd lint`（内部の `bitz check --full` を含む）を個別に実行する運用では、手順の抜けや生成し直しだけの細かいコミットが増えやすい。 [提案50](../../docs/04.提案資料/50_GitHub支援の開発の振り返りとスキル・レビューの改善案.md) §3.2 の W5 として、`bitz-sdd` に `task done` コマンドを追加し、承認済みの 1 件以上の TASK に対する `done` への状態変更、必要に応じたドキュメント再生成、および最終検査を 1 コマンドで安全・決定論的に実行できるようにする。Core の仕様文書（TASK ファイル）の書換えは Core の公開 CLI（`bitz status`）へ委ね、`bitz-sdd` 自身は直接書き換えない。動作の詳細は `plugins/bitz-sdd/spec/` の規範を正本とする。 |
 | [REQ-031](../specs/REQ-031.md) | REQ | 品質証拠が後続の無関係な変更で古くなった際に再確認して今も有効と記録できる仕組みを提供する | 同じディレクトリを複数の TASK が共有する PLAN では、先行 TASK の完了後に後続 TASK が同じディレクトリ配下へ別ファイルを追加しただけで、先行 TASK の `review.json` に記録された品質証拠（`collectedEvidence[]`）が `stale`（古い）と判定される。現状ではこれを解消するにはレビュー全体をやり直すしかなく、変更箇所を独立に確認して「元の証拠が今も有効である」と記録する手段がない。 [提案50](../../docs/04.提案資料/50_GitHub支援の開発の振り返りとスキル・レビューの改善案.md) §3.2 の W3 として、`quality-review.schema.json` に後方互換な再確認記録フィールド `revalidated` を追加し、`bitz-sdd` の古さ判定（`08_plan_status.md` §3.2）で安全条件を満たす再確認記録を評価できるようにするとともに、`quality_doc.py` への補助サブコマンド追加および `quality-review` スキル正本への運用手順追記を行う。動作の詳細は `plugins/bitz-sdd/spec/08_plan_status.md`、`10_plan_pass.md` および `plugins/bitz-quality/schemas/quality-review.schema.json` を正本とする。 |
 | [REQ-032](../specs/REQ-032.md) | REQ | bitz-sdd lint の TASK-SIZE でフロントマターを除いた本文だけを数える | 現行の `bitz-sdd lint`（`02_note.md` §10.3）は、`TASK-SIZE` の字数・行数の目安（既定 3,000 字か 80 行）をフロントマターを含むファイル全体で数えている。そのため、句の一覧（`relations.addresses`）が多い TASK（例: `TASK-055` はフロントマター 58 行・本文 29 行）では、本文が簡潔であっても `TASK-SIZE` 警告が出る。 [提案50](../../docs/04.提案資料/50_GitHub支援の開発の振り返りとスキル・レビューの改善案.md) §3.2 の W9 として、`TASK-SIZE` はフロントマターを除いた本文の字数・行数だけを数えるように改める。動作の詳細は `plugins/bitz-sdd/spec/02_note.md` §10.3 を正本とする。 |
+| [REQ-033](../specs/REQ-033.md) | REQ | bitz-sdd journal の訂正記録で理由の項目名を訂正の理由として分離する | 現行の `bitz-sdd journal add`（`09_write_commands.md` §4.2）は、`--reason` オプションの値を常に項目名 `止まった理由` として書き出しており、`--status 訂正` の記録でも訂正の理由が「止まった理由」になってしまう。 [提案50](../../docs/04.提案資料/50_GitHub支援の開発の振り返りとスキル・レビューの改善案.md) §3.2 の W8 として、`04_journal.md` §4.4 および `journal-entry.schema.json` に項目 `訂正の理由` を追加し、`bitz-sdd journal add` で `--status` が `訂正` のときに `--reason` の出力項目名を `訂正の理由` へ分離する。既存の `止まった理由` を含む過去の記録との後方互換は維持する。動作の詳細は `plugins/bitz-sdd/spec/04_journal.md` §4 および `09_write_commands.md` §4.2 を正本とする。 |
 
 ## 章内関係図
 
@@ -41,6 +42,7 @@ graph LR
   REQ_030["REQ-030#58; bitz-sdd に TASK の完了処理（done 変更・doc build・最終検査）をまとめる task done コマンドを提供する"]
   REQ_031["REQ-031#58; 品質証拠が後続の無関係な変更で古くなった際に再確認して今も有効と記録できる仕組みを提供する"]
   REQ_032["REQ-032#58; bitz-sdd lint の TASK-SIZE でフロントマターを除いた本文だけを数える"]
+  REQ_033["REQ-033#58; bitz-sdd journal の訂正記録で理由の項目名を訂正の理由として分離する"]
   REQ_011 -->|related| REQ_010
   REQ_015 -->|related| REQ_009
   REQ_015 -->|related| REQ_010
@@ -65,4 +67,5 @@ graph LR
   REQ_031 -->|related| REQ_009
   REQ_032 -->|related| REQ_009
   REQ_032 -->|related| REQ_029
+  REQ_033 -->|related| REQ_009
 ```
