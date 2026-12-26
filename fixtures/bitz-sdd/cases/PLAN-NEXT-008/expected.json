@@ -4,7 +4,7 @@
   "result": {
     "schemaVersion": "1.0",
     "tool": "bitz-sdd",
-    "toolVersion": "0.19.0",
+    "toolVersion": "0.19.1",
     "operation": "plan-next",
     "status": "failed",
     "plan": {
