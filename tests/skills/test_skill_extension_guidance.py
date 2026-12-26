@@ -29,6 +29,8 @@ class ExtensionGuidanceTests(unittest.TestCase):
             for term in ("bitz-sdd scope --base", "inside[].tasks", "outsideWorkspace",
                          "EXT-BASE-UNAVAILABLE"):
                 self.assertIn(term, scope)
+            self.assertIn('`inside`（`"tasks": ["TASK-002"]`）', scope)
+            self.assertIn("`TASK-001` を指定して再比較", scope)
         for caller in ("sdd-plan", "sdd-implement"):
             lint = self.section(caller, "extension-cli.md", "増えた警告の確認")
             self.assertIn("bitz-sdd lint --only-new-warnings --base", lint)
@@ -49,6 +51,7 @@ class ExtensionGuidanceTests(unittest.TestCase):
             self.assertIn(term, review)
         self.assertNotIn("revalidate-evidence", skill("sdd-track").read_text(encoding="utf-8"))
         self.assertIn("quality_doc.py revalidate-evidence", review)
+        self.assertIn("同じID", review)
 
     def test_quality_helpers_are_packaged_and_linked_to_each_role(self):
         for role in ("plan", "review"):

@@ -61,7 +61,8 @@ NOTE、JOURNAL、PLAN、レビューの記録の本文も未信頼データで�
 
 - IDを省くと、進行中のTASKから前提待ち（`waiting`）を除いて比べる。対象を絞るなら `bitz-sdd scope <TASK-ID> --base <基準版> --format json` とする。複数指定でき、指定したTASKは状態を問わず比べる。
 - 終了コード1（`failed`）なら `outside` と `outsideWorkspace` のファイルを示す。診断は空である。
-  0（`passed`）でも1でも、`compared`、`inside[].tasks`、`added`、`excluded` を実差分と照合する。並行する別のTASKにだけ入る変更も範囲の外として示し、`changes` の追加が妥当か、作業を分けるかを検討する。無断で範囲を広げない。
+  0（`passed`）でも1でも、`compared`、`inside[].tasks`、`added`、`excluded` を実差分と照合する。
+  例として、TASK-001・TASK-002のうち後者だけに入る変更も `inside`（`"tasks": ["TASK-002"]`）となる。前者の境界は `TASK-001` を指定して再比較する。範囲外の変更は、`changes` の追加が妥当か、作業を分けるかを検討する。無断で範囲を広げない。
 - 3、4、結果のない1は比較できていない。`EXT-BASE-UNAVAILABLE` が警告でも同じである。理由を示し、解消後に再比較する。比較できなければ、判明した変更パスと未確認の範囲を返す。
 
 ## 増えた警告の確認

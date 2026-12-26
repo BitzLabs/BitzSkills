@@ -117,6 +117,7 @@ notRerunはevidenceIdsとevidenceAvailableで必須証拠へ結び付け、未�
 - 新規のひな形は `quality_doc.py init-review --output <review.json> --commit <対象の40桁の小文字16進数>` で作る。計画があれば `--plan <plan.json>` で取り込む。
 - 取得済みの観測は `quality_doc.py add-core <review.json> --input <Core出力> --argv-json <引数列JSON>` で取り込む。実際の値を `--cwd`・`--exit-code`・`--role` などに指定する。
   新たな証拠は `quality_doc.py update-evidence <review.json> --workspace <ルート> --evidence <ID>=<相対パス>` で記録する。
+  新規IDを使う。同じIDでは `revalidated` を含む既存証拠を置換するため、置換の許可を別に確認する。
 - 上記の再確認だけなら `quality_doc.py revalidate-evidence <review.json> --evidence-id <ID> --commit <C1> --by <確認者> --reason <根拠> --checked-path <パス>` を使う。
   パスごとに `--checked-path` を繰り返す。既存の再確認を置き換える許可がある場合だけ `--replace` を付ける。
 - 各操作の `validationErrors` を確認し、記入後に `validate_quality.py review <review.json>` で形式と申告の整合性を検査する。
