@@ -1,7 +1,7 @@
 ---
 id: PLAN-027
 title: "bitz-sdd 0.21.0（PR #609）を作業環境の固定版に反映する"
-status: active
+status: done
 relations:
   related: [REQ-006]
 phases:
@@ -14,6 +14,13 @@ phases:
       - lint: clean
       - verify: {scope: phase}
       - manual: "固定先のコミット、導入の案内の版、固定先の bitz-sdd の版が一致し、独立の検分で `critical` と `major` の指摘が残っていないことを確かめた"
+    passed:
+      commit: "f96227d1d658a772a8e1934961985197bc0b7112"
+      at: "2026-12-27"
+      by: "Hide"
+      manual:
+        - condition: "固定先のコミット、導入の案内の版、固定先の bitz-sdd の版が一致し、独立の検分で `critical` と `major` の指摘が残っていないことを確かめた"
+          result: "確認した。問題ない"
 ---
 
 # PLAN-027 bitz-sdd 0.21.0（PR #609）を作業環境の固定版に反映する

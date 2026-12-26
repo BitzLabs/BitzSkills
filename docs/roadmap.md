@@ -504,8 +504,8 @@ graph LR
 |---|---|---|---|
 | `P1` | 固定版の更新と照合 | ✅ 通過済 | [TASK-071](archive/TASK-071.md) (`done`) |
 
-### [PLAN-027](specs/PLAN-027.md): bitz-sdd 0.21.0（PR #609）を作業環境の固定版に反映する (`active`)
+### [PLAN-027](archive/PLAN-027.md): bitz-sdd 0.21.0（PR #609）を作業環境の固定版に反映する (`done`)
 
 | 段階 | タイトル | 通過 | 担当 TASK |
 |---|---|---|---|
-| `P1` | 固定先と導入案内の更新 | 未通過 | [TASK-080](archive/TASK-080.md) (`done`) |
+| `P1` | 固定先と導入案内の更新 | ✅ 通過済 | [TASK-080](archive/TASK-080.md) (`done`) |
