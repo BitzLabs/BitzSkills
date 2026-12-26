@@ -1,7 +1,7 @@
 ---
 id: TASK-072
 title: 公開2件の起動記録から対象外スキルの表示と隔離の課題を調べる
-status: open
+status: done
 relations:
   related: [ADR-092, ADR-093, TASK-013]
 changes:

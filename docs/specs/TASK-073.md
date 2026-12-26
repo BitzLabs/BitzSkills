@@ -13,7 +13,7 @@
 | 種別 | TASK |
 | 状態 | `open` |
 | 元パス | `.spec/tasks/TASK-073.md` |
-| 宣言関係 | related: [ADR-092](ADR-092.md), related: [ADR-093](ADR-093.md), requires: [TASK-072](TASK-072.md), x-plan: [PLAN-026](PLAN-026.md) |
+| 宣言関係 | related: [ADR-092](ADR-092.md), related: [ADR-093](ADR-093.md), requires: [TASK-072](../archive/TASK-072.md), x-plan: [PLAN-026](PLAN-026.md) |
 | 逆引き関係 | - |
 
 
