@@ -51,7 +51,7 @@ class Versions(unittest.TestCase):
         pyproject = tomllib.loads((PLUGIN / "pyproject.toml").read_text(encoding="utf-8"))
         plugin = json.loads((PLUGIN / "plugin.json").read_text(encoding="utf-8"))
         compatibility = json.loads((PLUGIN / "core-compatibility.json").read_text(encoding="utf-8"))
-        self.assertEqual(bitz_sdd.__version__, "0.19.0")
+        self.assertEqual(bitz_sdd.__version__, "0.19.1")
         self.assertEqual(pyproject["project"]["version"], bitz_sdd.__version__)
         self.assertEqual(plugin["version"], bitz_sdd.__version__)
         self.assertEqual(compatibility["pluginVersion"], bitz_sdd.__version__)
