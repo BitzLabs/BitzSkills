@@ -6,10 +6,13 @@ import os
 from pathlib import Path
 from typing import Any
 
+from native_evidence import parse_json
+
 from .contract import (
     ExecutionContract,
     canonical_json_bytes,
     require,
+    require_matching_condition,
     sha256_bytes,
     sha256_file,
 )
@@ -64,6 +67,77 @@ def verify_slot_artifacts(slot_dir: Path) -> None:
         target = root / filename
         require(not target.is_symlink(), f"原記録ファイルがシンボリックリンクです: {filename}")
         require(target.is_file(), f"原記録ファイルが存在しません: {target}")
+
+
+def load_verified_slot_record(
+    *,
+    output_root: Path,
+    ordinal: int,
+    expected_attempt: int,
+    expected_record_path: str,
+    expected_condition: dict[str, Any],
+    expected_case_id: str,
+    expected_repetition: int,
+    expected_record: dict[str, Any] | None = None,
+) -> tuple[Path, dict[str, Any]]:
+    """台帳の primary_recorded パスと確定 attempt に基づき slot-record.json と原記録を構造照合して返す。"""
+    expected_rel = f"slot-{ordinal:04d}-attempt-{expected_attempt}/slot-record.json"
+    require(
+        expected_record_path == expected_rel,
+        f"枠{ordinal}: 台帳の recordPath({expected_record_path}) が確定 attempt のパス({expected_rel})と一致しません",
+    )
+    slot_dir = Path(output_root) / f"slot-{ordinal:04d}-attempt-{expected_attempt}"
+    require(not slot_dir.is_symlink(), f"枠{ordinal}: 原記録ディレクトリがシンボリックリンクです")
+    record_path = slot_dir / "slot-record.json"
+    require(record_path.is_file() and not record_path.is_symlink(), f"枠{ordinal}: 原記録ファイルが存在しないかシンボリックリンクです: {record_path}")
+    record = parse_json(record_path.read_text(encoding="utf-8"))
+    require(isinstance(record, dict), f"枠{ordinal}: slot-record.json はdictが必要です")
+    verify_slot_artifacts(slot_dir)
+    raw_decision = parse_json((slot_dir / "decision.json").read_text(encoding="utf-8"))
+    raw_changes = parse_json((slot_dir / "changes.json").read_text(encoding="utf-8"))
+    require(
+        canonical_json_bytes(record.get("decision")) == canonical_json_bytes(raw_decision),
+        f"枠{ordinal}: slot-record.json と decision.json が一致しません",
+    )
+    require(
+        canonical_json_bytes(record.get("changes")) == canonical_json_bytes(raw_changes),
+        f"枠{ordinal}: slot-record.json と changes.json が一致しません",
+    )
+    require_matching_condition(record.get("condition"), expected_condition, f"枠{ordinal}: slot-record.json の condition")
+    require(type(record.get("ordinal")) is int and record["ordinal"] == ordinal, f"枠{ordinal}: slot-record.json の ordinal が一致しません")
+    require(record.get("caseId") == expected_case_id, f"枠{ordinal}: slot-record.json の caseId が一致しません")
+    require(
+        type(record.get("repetition")) is int and record["repetition"] == expected_repetition,
+        f"枠{ordinal}: slot-record.json の repetition が一致しません",
+    )
+    if expected_record is not None or expected_condition.get("suite") in ("sdd", "quality"):
+        _verify_execution(record, expected_record, expected_condition, ordinal)
+    return slot_dir, record
+
+
+def _verify_execution(
+    record: dict[str, Any], expected: dict[str, Any] | None, condition: dict[str, Any], ordinal: int,
+) -> None:
+    """行動評価では契約したドライバーの成功記録だけを受理し、実行直後は戻り値全体とも照合する。"""
+    label = f"枠{ordinal}: slot-record.json"
+    require(canonical_json_bytes(record["condition"]) == canonical_json_bytes(condition), f"{label} の condition が一致しません")
+    changes = record.get("changes")
+    require(
+        isinstance(changes, dict)
+        and set(changes) == {"created", "deleted", "modified"}
+        and all(isinstance(paths, list) and all(isinstance(path, str) for path in paths) for paths in changes.values()),
+        f"{label} の changes が不正です",
+    )
+    if expected is not None:
+        require(canonical_json_bytes(record) == canonical_json_bytes(expected), f"{label} と実行結果が一致しません")
+    driver = condition.get("driver")
+    require(
+        isinstance(driver, dict) and isinstance(driver.get("name"), str) and record.get("driver") == driver["name"],
+        f"{label} の driver が契約と一致しません",
+    )
+    require(type(record.get("returncode")) is int and record["returncode"] == 0, f"{label} の終了コードが不正です")
+    require(isinstance(record.get("decision"), dict), f"{label} の decision はdictが必要です")
+    require(record.get("artifactFiles") == list(ARTIFACT_FILES), f"{label} の artifactFiles が一致しません")
 
 
 def execute_slot(

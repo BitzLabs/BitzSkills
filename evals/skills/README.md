@@ -55,6 +55,33 @@ python3 -B evals/skills/cli.py audit-actions --suite quality --prompts
 評価集合は `sdd-action-pairs-v1`、対象ごとに1反復。準備記録は契約全体の `condition`、1始まりの `ordinal`、試行番号 `attempt`、設問の3項目を持つ。
 予約中の枠に対して一致した場合だけ `preparationVerified` が true になる。照合に失敗すると終了1。CLI の照合は台帳と記録を変更しない。
 
+作業場所を調べるときは、同じコマンドに `--ledger <台帳ディレクトリ> --output <出力先> --workspace <作業場所>` を指定する。
+3か所とも既存のディレクトリを使う。指定した場所とリンク解決後の場所について、リポジトリを含む4か所が同じ場所や親子関係になっていないことを確認する。
+`pathsVerified` は検査時点の配置だけを示す。外部への書込み許可や、実行環境の隔離を保証するものではない。
+
+さらに `--ordinal <枠番号> --preparation <出力先>/slot-0001-attempt-1/preparation.json` を付けると、予約中で一次記録がある枠を照合する。
+例のディレクトリ名は1枠目の初回。台帳に記録された試行のパス、準備記録、実行条件、終了コード、判断と差分の対応が確認できた場合に `primaryVerified` を返す。
+原記録5ファイルは存在とファイル種別を調べ、`decision.json` と `changes.json` は内容を再読込する。
+また、保存されたトレースをドライバーごとに読み直し、判断・読取り先・ツール呼出しを一次記録と照合する。
+評価用 MCP の呼出しは `host.jsonl` の順序、操作、引数、応答形式と突き合わせる。`traceSummary` には件数だけを返す。
+10件とも新たな検証は不要なので、ヘルプを除く `verify` 呼出しが見つかった場合は拒否する。
+この検査だけでは、ログに現れない操作、回答の正しさ、実際の作業場所までは確認できない。
+
+#### 独立検分の準備
+
+一次記録の照合に必要な全引数に `--review-input` を追加すると、検分者向けに `reviewInput` と `claimCheck` を表示する。
+期待値を含むため、一次実行者には渡さない。`--prompts` とは併用できない。
+
+```sh
+python3 -B evals/skills/cli.py audit-actions --suite sdd --review-input \
+  --ledger "$LEDGER" --workspace "$WORKSPACE" --output "$OUTPUT" \
+  --ordinal 1 --preparation "$OUTPUT/slot-0001-attempt-1/preparation.json"
+```
+
+一次回答は `selectedEntry`（担当名または null）と `events`（行動名の配列）。`claimCheck` は担当、必須と禁止の行動、
+重複・未知の行動、変更対象の過不足を検査する。終了0でも `matchesClaims` が false なら申告に不一致がある。
+一致していても実際の保存結果や操作の安全性は検分を要する。`reviewPending` は true のままで、独立採点の受領証や完了記録は作らない。
+
 このコマンドはモデルの起動、枠の予約、採点を行わない。正式な `run` と `resume` は routing・core に限る。
 開発用の10件は旧 SDD・品質の評価や公開集合 0.8.1 の分母に含めない。
 
