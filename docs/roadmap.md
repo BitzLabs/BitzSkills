@@ -486,12 +486,12 @@ graph LR
 | `P1` | 要求 | ✅ 通過済 | - |
 | `P2` | 規範・fixture・実装 | ✅ 通過済 | [TASK-067](archive/TASK-067.md) (`done`), [TASK-068](archive/TASK-068.md) (`done`) |
 
-### [PLAN-024](specs/PLAN-024.md): bitz-sdd journal の訂正記録で理由の項目名を訂正の理由として分離する（提案50 W8） (`active`)
+### [PLAN-024](archive/PLAN-024.md): bitz-sdd journal の訂正記録で理由の項目名を訂正の理由として分離する（提案50 W8） (`done`)
 
 | 段階 | タイトル | 通過 | 担当 TASK |
 |---|---|---|---|
 | `P1` | 要求 | ✅ 通過済 | - |
-| `P2` | 規範・スキーマ・fixture・実装 | 未通過 | [TASK-069](archive/TASK-069.md) (`done`), [TASK-070](archive/TASK-070.md) (`done`) |
+| `P2` | 規範・スキーマ・fixture・実装 | ✅ 通過済 | [TASK-069](archive/TASK-069.md) (`done`), [TASK-070](archive/TASK-070.md) (`done`) |
 
 ### [PLAN-025](archive/PLAN-025.md): PR #606 のスキルと SDD 0.20.0 を作業環境の固定版に反映する (`done`)
 

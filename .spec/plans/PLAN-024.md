@@ -1,7 +1,7 @@
 ---
 id: PLAN-024
 title: "bitz-sdd journal の訂正記録で理由の項目名を訂正の理由として分離する（提案50 W8）"
-status: active
+status: done
 relations:
   related:
     - REQ-033
@@ -31,6 +31,15 @@ phases:
       - verify: {scope: phase}
       - quality: {scope: phase}
       - manual: "隔離ワークスペースで bitz-sdd journal add --status 訂正 --reason ... を実行し、訂正の理由が書き出されて bitz-sdd lint が通過することを確かめた"
+    passed:
+      commit: "584e0edf7fb46904f0790f878a2eb7088bca9b4d"
+      at: "2026-12-26"
+      by: "Hide"
+      manual:
+        - condition: "隔離ワークスペースで bitz-sdd journal add --status 訂正 --reason ... を実行し、訂正の理由が書き出されて bitz-sdd lint が通過することを確かめた"
+          result: "確認した。問題ない"
+      notes:
+        - "検査の変更（.spec/requirements/REQ-033.md、tests/bitz-sdd/test_journal_reason.py、tests/unit/bitz-sdd/test_journal_reason.py）: 確認した。問題ない"
 ---
 
 # PLAN-024 bitz-sdd journal の訂正記録で理由の項目名を訂正の理由として分離する（提案50 W8）
