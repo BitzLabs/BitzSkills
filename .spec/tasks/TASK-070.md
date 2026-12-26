@@ -1,7 +1,7 @@
 ---
 id: "TASK-070"
 title: "JOURNAL 訂正の理由分離を bitz-sdd（0.21.0）に実装し試験・検証を完了する"
-status: "open"
+status: "done"
 relations:
   addresses:
     - REQ-033:AC-01

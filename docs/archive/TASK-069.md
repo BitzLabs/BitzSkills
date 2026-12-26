@@ -14,7 +14,7 @@
 | 状態 | `done` |
 | 元パス | `.spec/tasks/TASK-069.md` |
 | 宣言関係 | addresses: [REQ-033:AC-01](../specs/REQ-033.md), addresses: [REQ-033:AC-02](../specs/REQ-033.md), addresses: [REQ-033:AC-03](../specs/REQ-033.md), addresses: [REQ-033:AC-04](../specs/REQ-033.md), addresses: [REQ-033:AC-05](../specs/REQ-033.md), x-plan: [PLAN-024](../specs/PLAN-024.md) |
-| 逆引き関係 | requires ← [TASK-070](../specs/TASK-070.md) (`TASK-069`) |
+| 逆引き関係 | requires ← [TASK-070](TASK-070.md) (`TASK-069`) |
 
 
 # TASK-069 JOURNAL 訂正の理由分離の規範・スキーマ改訂と受入れ fixture を作成する
