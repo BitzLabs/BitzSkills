@@ -186,6 +186,30 @@ class Evaluation:
         except subprocess.CalledProcessError:
             return None
 
+    def git_silent(self, *args: str) -> bytes | None:
+        """Git を起動し、非0終了または標準エラー出力に何かがあれば None を返す（08 §2.3）。"""
+        env = {
+            "PATH": os.environ["PATH"],
+            "LANG": "C",
+            "LC_ALL": "C",
+            "GIT_CONFIG_NOSYSTEM": "1",
+            "GIT_CONFIG_GLOBAL": os.devnull,
+            "GIT_CEILING_DIRECTORIES": tempfile.gettempdir(),
+        }
+        try:
+            completed = subprocess.run(
+                ["git", "-c", "core.autocrlf=false", "-c", "core.fileMode=true", *args],
+                cwd=self.root,
+                env=env,
+                capture_output=True,
+                timeout=harness.GIT_TIMEOUT_SECONDS,
+            )
+        except (OSError, subprocess.SubprocessError):
+            return None
+        if completed.returncode != 0 or completed.stderr:
+            return None
+        return completed.stdout
+
     def resolve(self, revision: str) -> str | None:
         if not self.in_git:
             return None
@@ -321,12 +345,17 @@ class Evaluation:
         if commit is None:
             return None
         if commit not in self.changed_cache:
+            diff_cfg = ("-c", "core.safecrlf=false", "-c", "diff.autoRefreshIndex=true", "-c", "status.showUntrackedFiles=all")
             diff = ("--name-only", "-z", "--no-renames", "--no-relative", "--ignore-submodules=none")
-            output = (
-                self.git("diff", "--cached", *diff, commit, "--")
-                + self.git("diff", *diff, "--")
-                + self.git("ls-files", "--others", "--exclude-standard", "--full-name", "-z")
+            parts = (
+                self.git_silent(*diff_cfg, "diff", "--cached", *diff, commit, "--"),
+                self.git_silent(*diff_cfg, "diff", *diff, "--"),
+                self.git_silent("ls-files", "--others", "--exclude-standard", "--full-name", "-z"),
             )
+            if any(part is None for part in parts):
+                self.changed_cache[commit] = None
+                return None
+            output = b"".join(part for part in parts if part is not None)
             names = {os.fsdecode(name) for name in output.split(b"\0") if name}
             inside = {name[len(self.prefix) :] for name in names if name.startswith(self.prefix)}
             self.raw_changed_cache[commit] = inside
