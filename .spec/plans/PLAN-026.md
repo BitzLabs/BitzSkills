@@ -1,7 +1,7 @@
 ---
 id: PLAN-026
 title: "評価基盤の整備と実行環境の隔離"
-status: draft
+status: active
 relations:
   serves: [MS-003]
   related: [ADR-068, ADR-092, ADR-093]
