@@ -4,7 +4,7 @@
 >
 > **位置づけ**　PLAN-012・015・017 の開発で、Core、SDD、品質のスキルと道具を使った結果の振り返りと、次に直すことの案
 >
-> **判断理由**　**`Active`**（§7 の R1〜R9 は 2026-12-24 に利用者が裁定。R10 と R11 は計画に加えることだけを承認。§6 の段2b は[提案51](51_サブエージェントの定義の方法の調査.md)で進行中。段2は PLAN-018 の TASK-058 で試した。段4のうち「重さ: 高」の W1 は PLAN-018 で、W2 は ADR-112（PR #596）で、W4 は REQ-028・PLAN-019（PR #597・#598）で実装済み。「重さ: 中」の W6 は REQ-029・PLAN-020（PR #599）で、W5 は REQ-030・PLAN-021（PR #600）で、W3 は REQ-031・PLAN-022（PR #601）で実装済み。段3と「重さ: 低」の W7〜W9 は未着手）
+> **判断理由**　**`Active`**（§7 の R1〜R9 は 2026-12-24 に利用者が裁定。R10 と R11 は計画に加えることだけを承認。§6 の段2b は[提案51](51_サブエージェントの定義の方法の調査.md)で進行中。段2は PLAN-018 の TASK-058 で試した。段4のうち「重さ: 高」の W1 は PLAN-018 で、W2 は ADR-112（PR #596）で、W4 は REQ-028・PLAN-019（PR #597・#598）で実装済み。「重さ: 中」の W6 は REQ-029・PLAN-020（PR #599）で、W5 は REQ-030・PLAN-021（PR #600）で、W3 は REQ-031・PLAN-022（PR #601）で実装済み。「重さ: 低」の W9 は REQ-032・PLAN-023（PR #605）で、W8 は REQ-033・PLAN-024（PR #609）で実装済み。段3と W7 は未着手）
 >
 > **参照先**　[提案48](48_スキルのこのリポジトリへの反映.md)、[提案49](49_GitとGitHubの開発の流れを支援するスキルの設計案.md)、[AGENTS.md](../../AGENTS.md)、[`agents/reviewer.md`](../../agents/reviewer.md)
 >
@@ -193,7 +193,7 @@ a は、この項目の意味を決めるもので、`quality-review` の本文�
 | 2 | 次の PLAN の1つの TASK で、§5 を最初から試す。かかった時間、担当の使用量、見つかった欠陥を記録する | その TASK の記録。PLAN-018 の TASK-058 で試した（§6.3） |
 | 2b | 3つの CLI で、サブエージェントを定義する方法を調べる（§6.2）。段2を待たずに始めてよい | 調査の記録。[提案51](51_サブエージェントの定義の方法の調査.md)（公式文書の調査まで済み） |
 | 3 | 段2と段2b の結果を見て、レビューと実装の委譲の指示を、配布するスキルへ移す（§6.1）。`quality-review` の本文と形式への取り込み（回の記録、同じ担当の続きの扱い、W3）を含む | 別の PLAN。草案を始めるのも、段2と段2b の両方が終わり、段2b の結果に利用者の裁定を受けた後とする。REQ が要るかは、草案の時に決める。複製の更新は提案48 §7 |
-| 4 | 検査（W1）、`plan.json` と `review.json` の道具（W4）、および重さ「中」の改善（W6・W5・W3） | 別の PLAN。REQ から始める。W1 は REQ-027 と PLAN-018 で `bitz-sdd scope` として実装した。W2 は ADR-112 と REQ-015 改訂（PR #596）で実装した。W4 は REQ-028 と PLAN-019（PR #597・#598）で `plugins/bitz-quality/scripts/quality_doc.py` として実装した。W6 は REQ-029 と PLAN-020（PR #599）で `bitz-sdd lint --only-new-warnings`（0.17.0）として実装した。W5 は REQ-030 と PLAN-021（PR #600）で `bitz-sdd task done`（0.18.0）として実装した。W3 は REQ-031 と PLAN-022（PR #601）で品質証拠の再確認記録 `revalidated`（0.19.0）と `quality_doc.py revalidate-evidence` として実装した |
+| 4 | 検査（W1）、`plan.json` と `review.json` の道具（W4）、重さ「中」の改善（W6・W5・W3）、および重さ「低」の改善（W9・W8。W7 は未着手） | 別の PLAN。REQ から始める。W1 は REQ-027 と PLAN-018 で `bitz-sdd scope` として実装した。W2 は ADR-112 と REQ-015 改訂（PR #596）で実装した。W4 は REQ-028 と PLAN-019（PR #597・#598）で `plugins/bitz-quality/scripts/quality_doc.py` として実装した。W6 は REQ-029 と PLAN-020（PR #599）で `bitz-sdd lint --only-new-warnings`（0.17.0）として実装した。W5 は REQ-030 と PLAN-021（PR #600）で `bitz-sdd task done`（0.18.0）として実装した。W3 は REQ-031 と PLAN-022（PR #601）で品質証拠の再確認記録 `revalidated`（0.19.0）と `quality_doc.py revalidate-evidence` として実装した。W9 は REQ-032 と PLAN-023（PR #605）で `bitz-sdd lint` の `TASK-SIZE` を本文だけで数える形（0.20.0）として実装した。W8 は REQ-033 と PLAN-024（PR #609）で JOURNAL の項目 `訂正の理由`（0.21.0）として実装した |
 
 費用は、増える所（TASK ごとに新しい担当、直すたびの再レビュー）と、減る所（Q1 の記録、再レビューで見る範囲を直した所に絞ること）がある。合計は、2で確かめる。
 
