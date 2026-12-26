@@ -25,6 +25,13 @@ phases:
       - check: clean
       - lint: clean
       - manual: "公開2件の発火・非発火、読取り、変更なしと対象外18件の表示を確認し、認定から除外した"
+    passed:
+      commit: "e81aab3bac25409046a5914be9ac624bfe04bc8a"
+      at: "2026-12-26"
+      by: "Hide"
+      manual:
+        - condition: "公開2件の発火・非発火、読取り、変更なしと対象外18件の表示を確認し、認定から除外した"
+          result: "1を承認します。"
   - id: P3
     title: "対象外スキルの影響調査と隔離"
     exit:
