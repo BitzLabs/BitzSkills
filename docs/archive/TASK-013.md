@@ -14,7 +14,7 @@
 | 状態 | `done` |
 | 元パス | `.spec/tasks/TASK-013.md` |
 | 宣言関係 | requires: [TASK-012](TASK-012.md), x-plan: [PLAN-003](PLAN-003.md) |
-| 逆引き関係 | related ← [TASK-072](TASK-072.md) (`TASK-013`) |
+| 逆引き関係 | related ← [TASK-072](TASK-072.md) (`TASK-013`), related ← [TASK-074](../specs/TASK-074.md) (`TASK-013`) |
 
 
 # TASK-013 実地の利用で見たことを記録する
