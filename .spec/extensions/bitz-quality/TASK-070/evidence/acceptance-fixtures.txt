@@ -1,0 +1,16 @@
+対象: 18f91d33aee11ac7a55d65ef2d220f2e0566038c
+== validate_fixtures
+  TASK-RISK-REQUIRED: 陽性 1、陰性 6
+  TASK-SIZE: 陽性 2、陰性 3
+問題: 0 件
+exit 0
+== run_fixtures
+1129 件中 1129 件が一致した
+exit 0
+== run_fixture_tests
+Ran 54 tests in 68.273s
+
+OK
+exit 0
+== 取り込み前の実装での --hash-seed 12345
+1129 件中 1129 件が一致した
