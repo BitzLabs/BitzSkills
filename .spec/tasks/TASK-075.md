@@ -1,7 +1,7 @@
 ---
 id: TASK-075
 title: Codex の候補を限定する条件と読取りの成功を確かめる検査を設計する
-status: open
+status: done
 relations:
   requires: [TASK-074]
   related: [ADR-068, ADR-092, ADR-093]

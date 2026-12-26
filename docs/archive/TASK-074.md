@@ -14,7 +14,7 @@
 | 状態 | `done` |
 | 元パス | `.spec/tasks/TASK-074.md` |
 | 宣言関係 | related: [ADR-092](../specs/ADR-092.md), related: [ADR-093](../specs/ADR-093.md), related: [TASK-013](TASK-013.md), requires: [TASK-073](TASK-073.md), x-plan: [PLAN-026](../specs/PLAN-026.md) |
-| 逆引き関係 | requires ← [TASK-075](../specs/TASK-075.md) (`TASK-074`) |
+| 逆引き関係 | requires ← [TASK-075](TASK-075.md) (`TASK-074`) |
 
 
 # TASK-074 発火評価で製品候補と読取先を制限できる実行環境を比較する
