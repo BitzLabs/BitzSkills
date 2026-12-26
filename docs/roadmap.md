@@ -486,4 +486,4 @@ graph LR
 | 段階 | タイトル | 通過 | 担当 TASK |
 |---|---|---|---|
 | `P1` | 要求 | ✅ 通過済 | - |
-| `P2` | 規範・スキーマ・fixture・実装 | 未通過 | [TASK-069](specs/TASK-069.md) (`open`), [TASK-070](specs/TASK-070.md) (`open`) |
+| `P2` | 規範・スキーマ・fixture・実装 | 未通過 | [TASK-069](archive/TASK-069.md) (`done`), [TASK-070](specs/TASK-070.md) (`open`) |

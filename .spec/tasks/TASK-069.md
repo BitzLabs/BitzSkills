@@ -1,7 +1,7 @@
 ---
 id: "TASK-069"
 title: "JOURNAL 訂正の理由分離の規範・スキーマ改訂と受入れ fixture を作成する"
-status: "open"
+status: "done"
 relations:
   addresses:
     - REQ-033:AC-01

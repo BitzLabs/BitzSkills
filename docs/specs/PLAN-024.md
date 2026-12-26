@@ -14,7 +14,7 @@
 | 状態 | `active` |
 | 元パス | `.spec/plans/PLAN-024.md` |
 | 宣言関係 | exit: [REQ-033](REQ-033.md), related: [REQ-033](REQ-033.md) |
-| 逆引き関係 | x-plan ← [TASK-069](TASK-069.md) (`PLAN-024`), x-plan ← [TASK-070](TASK-070.md) (`PLAN-024`) |
+| 逆引き関係 | x-plan ← [TASK-069](../archive/TASK-069.md) (`PLAN-024`), x-plan ← [TASK-070](TASK-070.md) (`PLAN-024`) |
 
 
 # PLAN-024 bitz-sdd journal の訂正記録で理由の項目名を訂正の理由として分離する（提案50 W8）
