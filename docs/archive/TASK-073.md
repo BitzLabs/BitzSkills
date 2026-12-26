@@ -14,7 +14,7 @@
 | 状態 | `done` |
 | 元パス | `.spec/tasks/TASK-073.md` |
 | 宣言関係 | related: [ADR-092](../specs/ADR-092.md), related: [ADR-093](../specs/ADR-093.md), requires: [TASK-072](TASK-072.md), x-plan: [PLAN-026](../specs/PLAN-026.md) |
-| 逆引き関係 | requires ← [TASK-074](../specs/TASK-074.md) (`TASK-073`) |
+| 逆引き関係 | requires ← [TASK-074](TASK-074.md) (`TASK-073`) |
 
 
 # TASK-073 Claude Code の初期化で製品7件の有無と対象外の候補を比較する

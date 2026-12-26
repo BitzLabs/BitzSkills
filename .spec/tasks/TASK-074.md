@@ -1,7 +1,7 @@
 ---
 id: TASK-074
 title: 発火評価で製品候補と読取先を制限できる実行環境を比較する
-status: open
+status: done
 relations:
   requires: [TASK-073]
   related: [ADR-092, ADR-093, TASK-013]
