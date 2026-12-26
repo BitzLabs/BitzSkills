@@ -14,7 +14,7 @@
 | 状態 | `active` |
 | 元パス | `.spec/plans/PLAN-027.md` |
 | 宣言関係 | exit: [REQ-006](REQ-006.md), related: [REQ-006](REQ-006.md) |
-| 逆引き関係 | x-plan ← [TASK-080](TASK-080.md) (`PLAN-027`) |
+| 逆引き関係 | x-plan ← [TASK-080](../archive/TASK-080.md) (`PLAN-027`) |
 
 
 # PLAN-027 bitz-sdd 0.21.0（PR #609）を作業環境の固定版に反映する

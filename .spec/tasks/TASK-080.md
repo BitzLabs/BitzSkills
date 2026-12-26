@@ -1,7 +1,7 @@
 ---
 id: TASK-080
 title: "固定の記録と導入の案内を PR #609 の統合コミットにそろえる"
-status: open
+status: done
 relations:
   addresses: [REQ-006:AC-01, REQ-006:AC-02, REQ-006:AC-03, REQ-006:AC-04]
 changes:
