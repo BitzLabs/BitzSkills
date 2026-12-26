@@ -291,10 +291,10 @@ fixture に現れない挙動を、実際の Git リポジトリで確かめる�
 
 ```
 uv tool install "git+https://github.com/BitzLabs/BitzSkills@v1.1.0#subdirectory=plugins/bitz-core"
-uv tool install "git+https://github.com/BitzLabs/BitzSkills@bfb43a71541929a9260b03eb71831a993d3eb568#subdirectory=plugins/bitz-sdd"
+uv tool install "git+https://github.com/BitzLabs/BitzSkills@7577cebfb08d7af0cb4871fb1fd2a932c8b3d9d3#subdirectory=plugins/bitz-sdd"
 ```
 
-- 導入の後、`bitz --version`が`bitz 1.1.0`を、`bitz-sdd --version`が`bitz-sdd 0.15.0`を示すことを確かめる
+- 導入の後、`bitz --version`が`bitz 1.1.0`を、`bitz-sdd --version`が`bitz-sdd 0.20.0`を示すことを確かめる
 - `bitz`が`PATH`にないと、Core を呼ぶ`bitz-sdd`のコマンド（`lint`など）は`EXT-CORE-UNAVAILABLE`（終了コード3）で止まる
 - 浅いクローンでは、`bitz-sdd plan pass`が`EXT-GIT-UNAVAILABLE`で止まる。固定したコミットが履歴の外にあれば、`tests/skills/test_repo_skills.py`も失敗する。
   `git fetch --unshallow`で履歴を取ってから実行する
@@ -362,7 +362,7 @@ PR の統合または一時確認が終わったら、作成した側が後片�
   `main`の祖先であることを検査が求める成果物は、rebase merge でコミットの ID が変わると検査が通らなくなる
   （2026-12-07、利用者の決定。PR #459）
 - **1 PR = 1 関心事**。PR 本文には目的・変更点・検証結果（上記コマンドの実出力）を含める
-- **範囲の外の変更を示す**。PR を作る前と、統合の承認を求める前に、「検証コマンド」の`bitz-sdd scope`を実行する。導入済みの`bitz-sdd`は固定した版で`scope`がないので、このリポジトリのものを使う。TASK のない PR でも実行する
+- **範囲の外の変更を示す**。PR を作る前と、統合の承認を求める前に、「検証コマンド」の`bitz-sdd scope`を実行する。導入済みの版にかかわらず、このリポジトリの実行体を使う。TASK のない PR でも実行する
   - 範囲の外のファイルがあれば、PR の本文に、ファイルと理由を書く。TASK の作業なら、`changes`を見直すか、別の PR に分けるかを先に考える。
     TASK の作業を1つも含まない PR では、「TASK なし」と、変えた理由を1文書けばよく、ファイルを並べなくてよい（CI の要約に出る）
   - 終了コードが0でも1でも、範囲の中のファイルが、この PR の作業の TASK のものか、`changes`に加えた項目が妥当かを見る。並行する別の TASK の範囲に偶然入った変更は、範囲の外にならないので、

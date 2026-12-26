@@ -2,8 +2,8 @@
 name: sdd-plan
 description: BitzのREQ／TECH草案、受入条件、TASK案とSDD計画を作る。用語集と章立てを設計し、実装前の仕様レビューで矛盾・抜け・検証可能性も確認する。承認の代行や無許可の意味変更は止める。Core検査だけ、実装、実装後の独立品質レビューには使わない。
 metadata:
-  version: 0.1.10
-  updated: 2026-12-22
+  version: 0.1.11
+  updated: 2026-12-26
 ---
 
 # 仕様と作業の計画
@@ -59,6 +59,7 @@ EARS-AIには主体、条件、強度、観測可能な応答・制約を書く�
 書き方は[計画の参照](references/planning.md#構造メモ)に従う。
 TASKは規範文をrelations.addresses、前提をrelations.requires、境界をchangesへ記す。
 後のTASKの作業中に前のTASKの範囲（規範、スキーマなど）を直す見込みがあれば、後のTASKのchangesにもその範囲を含める。
+実差分との比較を求められたら、[変更範囲の確認](../sdd-implement/references/extension-cli.md#変更範囲の確認)に従う。
 TASKやPLANの文書の手入れはどのTASKの境界にも入らないので、作業と別のコミットにする（境界は弱めない）。
 draft要求、未完了の先行TASK、不明な境界を実装着手可能として渡さない。
 
@@ -88,6 +89,7 @@ IDの未使用を所有ワークスペースで確認し、衝突時は人間へ
 
 Coreの仕様文書を保存した後は同じ対象の `bitz check <ID> --format json` で公開結果・診断・終了コードを照合する。
 拡張の文書やTASKの `x-plan` などを保存したら、単一ワークスペースで `bitz-sdd lint --format json` を照合する。複合全体の検査に流用しない。
+基準版から増えた警告を調べるときは[増えた警告の確認](../sdd-implement/references/extension-cli.md#増えた警告の確認)に従う。
 非成功なら草案の修正または要求の再確認へ戻る。対象や閾値を無断で変えない。
 この工程ではverifyを起動しない。テスト対応・登録コマンド・安全な実行条件を後続へ渡す。
 
