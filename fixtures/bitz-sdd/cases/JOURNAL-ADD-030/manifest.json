@@ -1,0 +1,38 @@
+{
+  "schemaVersion": "1.0",
+  "id": "JOURNAL-ADD-030",
+  "description": "status が 訂正（前後空白を含む）のとき --reason は 訂正の理由 として表の順（検証と結果 の次、再開の条件 の前）で書き出され、複数行継続も維持される",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "journal",
+    "add",
+    "TASK-001",
+    "--summary",
+    "訂正の要約",
+    "--next",
+    "次の確認",
+    "--resume",
+    "再開のメモ",
+    "--reason",
+    "前の記録の版が誤っていた\n正しい版へ直す",
+    "--result",
+    "記録を再確認した",
+    "--did",
+    "記録を訂正した",
+    "--status",
+    " 訂正 ",
+    "--at",
+    "2026-12-13T10:00+09:00",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

@@ -51,7 +51,7 @@ class Versions(unittest.TestCase):
         pyproject = tomllib.loads((PLUGIN / "pyproject.toml").read_text(encoding="utf-8"))
         plugin = json.loads((PLUGIN / "plugin.json").read_text(encoding="utf-8"))
         compatibility = json.loads((PLUGIN / "core-compatibility.json").read_text(encoding="utf-8"))
-        self.assertEqual(bitz_sdd.__version__, "0.20.0")
+        self.assertEqual(bitz_sdd.__version__, "0.21.0")
         self.assertEqual(pyproject["project"]["version"], bitz_sdd.__version__)
         self.assertEqual(plugin["version"], bitz_sdd.__version__)
         self.assertEqual(compatibility["pluginVersion"], bitz_sdd.__version__)
@@ -105,6 +105,8 @@ class NoDuplicatedConstants(unittest.TestCase):
             "停止",
             "完了待ち",
             "訂正",
+            "止まった理由",
+            "訂正の理由",
             "要約",
             "done",
             "cancelled",

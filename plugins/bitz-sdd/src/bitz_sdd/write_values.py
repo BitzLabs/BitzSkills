@@ -5,6 +5,7 @@ from __future__ import annotations
 import unicodedata
 from typing import Any
 
+from bitz_sdd.journal_reason import resolve_journal_option_items
 from bitz_sdd.schemas import Schemas
 
 ITEM_CONTROLS = "\n\t"  # 項目の値に書ける制御文字
@@ -46,8 +47,18 @@ def title(validator: Any, value: str) -> str:
 
 def journal_items(schemas: Schemas, values: dict[str, str]) -> dict[str, str]:
     """JOURNAL の項目の名前と値（§4.2）。表の順に並べ、記録の項目のスキーマに合うかを確かめる。values はオプションと値である。"""
+    status_option = next(option for option, name in schemas.journal_options if name == schemas.journal_status_item)
+    raw_status = values.get(status_option)
+    normalized_status = raw_status.replace("\r\n", "\n").strip() if raw_status is not None else None
+    option_items = resolve_journal_option_items(
+        schemas.journal_options,
+        normalized_status,
+        correction_status=schemas.journal_correction_status,
+        stop_reason_item=schemas.journal_stop_reason_item,
+        correction_reason_item=schemas.journal_correction_reason_item,
+    )
     items: dict[str, str] = {}
-    for option, name in schemas.journal_options:
+    for option, name in option_items:
         if option not in values:
             continue
         text = values[option].replace("\r\n", "\n").strip()

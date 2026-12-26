@@ -322,3 +322,8 @@
 | `REQ-032:AC-04` | [REQ-032](specs/REQ-032.md) | - | [TASK-067](archive/TASK-067.md), [TASK-068](archive/TASK-068.md) | - | ✅ `tests/bitz-sdd/test_task_size.py` |
 | `REQ-032:AC-05` | [REQ-032](specs/REQ-032.md) | - | [TASK-067](archive/TASK-067.md), [TASK-068](archive/TASK-068.md) | - | ✅ `tests/bitz-sdd/test_task_size.py` |
 | `REQ-032:AC-06` | [REQ-032](specs/REQ-032.md) | - | [TASK-067](archive/TASK-067.md), [TASK-068](archive/TASK-068.md) | - | ✅ `tests/bitz-sdd/test_task_size.py` |
+| `REQ-033:AC-01` | [REQ-033](specs/REQ-033.md) | - | [TASK-069](archive/TASK-069.md), [TASK-070](archive/TASK-070.md) | - | ✅ `tests/bitz-sdd/test_journal_reason.py`, `tests/unit/bitz-sdd/test_journal_reason.py` |
+| `REQ-033:AC-02` | [REQ-033](specs/REQ-033.md) | - | [TASK-069](archive/TASK-069.md), [TASK-070](archive/TASK-070.md) | - | ✅ `tests/bitz-sdd/test_journal_reason.py`, `tests/unit/bitz-sdd/test_journal_reason.py` |
+| `REQ-033:AC-03` | [REQ-033](specs/REQ-033.md) | - | [TASK-069](archive/TASK-069.md), [TASK-070](archive/TASK-070.md) | - | ✅ `tests/bitz-sdd/test_journal_reason.py` |
+| `REQ-033:AC-04` | [REQ-033](specs/REQ-033.md) | - | [TASK-069](archive/TASK-069.md), [TASK-070](archive/TASK-070.md) | - | ✅ `tests/bitz-sdd/test_journal_reason.py` |
+| `REQ-033:AC-05` | [REQ-033](specs/REQ-033.md) | - | [TASK-069](archive/TASK-069.md), [TASK-070](archive/TASK-070.md) | - | ✅ `tests/bitz-sdd/test_journal_reason.py` |

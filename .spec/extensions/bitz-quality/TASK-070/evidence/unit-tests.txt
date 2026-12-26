@@ -1,0 +1,8 @@
+対象: 18f91d33aee11ac7a55d65ef2d220f2e0566038c
+$ uv run --project plugins/bitz-sdd python tests/tools/unit_runner.py tests/unit/bitz-sdd/test_*.py（coverage の下で実行）
+遮断に当たった試験: 0件、試験ファイル: 0件
+----------------------------------------------------------------------
+Ran 109 tests in 0.045s
+
+OK
+exit 0

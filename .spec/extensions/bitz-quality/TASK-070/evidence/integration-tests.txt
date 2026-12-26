@@ -1,0 +1,7 @@
+対象: 18f91d33aee11ac7a55d65ef2d220f2e0566038c
+$ uv run --project plugins/bitz-sdd python -m unittest discover -s tests/bitz-sdd -p 'test_*.py'
+----------------------------------------------------------------------
+Ran 482 tests in 87.092s
+
+OK
+exit 0

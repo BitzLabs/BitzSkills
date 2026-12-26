@@ -25,6 +25,9 @@
     "止まった理由": {
       "$ref": "#/$defs/value"
     },
+    "訂正の理由": {
+      "$ref": "#/$defs/value"
+    },
     "再開の条件": {
       "$ref": "#/$defs/value"
     },
@@ -113,9 +116,11 @@
             59
           ]
         },
-        "itemLinePattern": "^- (状態|行ったこと|検証と結果|止まった理由|再開の条件|次に行うこと|要約)[:：][ \\t]?(.*)$",
+        "itemLinePattern": "^- (状態|行ったこと|検証と結果|止まった理由|訂正の理由|再開の条件|次に行うこと|要約)[:：][ \\t]?(.*)$",
         "statusItem": "状態",
         "summaryItem": "要約",
+        "stopReasonItem": "止まった理由",
+        "correctionReasonItem": "訂正の理由",
         "correctionStatus": "訂正",
         "closedTaskStatuses": [
           "done",
