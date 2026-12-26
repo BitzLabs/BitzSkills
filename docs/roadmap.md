@@ -477,8 +477,8 @@ graph LR
 | `P1` | 要求 | ✅ 通過済 | - |
 | `P2` | 規範・fixture・実装 | ✅ 通過済 | [TASK-067](archive/TASK-067.md) (`done`), [TASK-068](archive/TASK-068.md) (`done`) |
 
-### [PLAN-025](specs/PLAN-025.md): PR #606 のスキルと SDD 0.20.0 を作業環境の固定版に反映する (`active`)
+### [PLAN-025](archive/PLAN-025.md): PR #606 のスキルと SDD 0.20.0 を作業環境の固定版に反映する (`done`)
 
 | 段階 | タイトル | 通過 | 担当 TASK |
 |---|---|---|---|
-| `P1` | 固定版の更新と照合 | 未通過 | [TASK-071](archive/TASK-071.md) (`done`) |
+| `P1` | 固定版の更新と照合 | ✅ 通過済 | [TASK-071](archive/TASK-071.md) (`done`) |

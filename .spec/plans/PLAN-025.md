@@ -1,7 +1,7 @@
 ---
 id: PLAN-025
 title: "PR #606 のスキルと SDD 0.20.0 を作業環境の固定版に反映する"
-status: active
+status: done
 relations:
   related: [REQ-006]
 phases:
@@ -15,6 +15,13 @@ phases:
       - verify: {scope: phase}
       - quality: {scope: phase}
       - manual: "固定先と導入案内が一致し、独立検分で重大な指摘が残っていないことを確認した"
+    passed:
+      commit: "bafa093b7161b5f0dcc7f73e5480e17b9a223a1a"
+      at: "2026-12-26"
+      by: "Hide"
+      manual:
+        - condition: "固定先と導入案内が一致し、独立検分で重大な指摘が残っていないことを確認した"
+          result: "固定先と導入案内が一致し、独立検分で重大な指摘が残っていないことを確認した"
 ---
 
 # PLAN-025 PR #606 のスキルと SDD 0.20.0 を作業環境の固定版に反映する
