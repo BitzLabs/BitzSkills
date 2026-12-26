@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
   "id": "TASK-SIZE-001",
-  "description": "81行か3,001字の TASK（入れ子のディレクトリを含む）は TASK-SIZE になる",
+  "description": "本文が81行か3,001字の TASK（入れ子のディレクトリを含む）は TASK-SIZE になる",
   "covers": [
     "TASK-SIZE"
   ],

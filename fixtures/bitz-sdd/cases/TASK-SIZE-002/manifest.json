@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
   "id": "TASK-SIZE-002",
-  "description": "ちょうど80行、ちょうど3,000字の TASK は TASK-SIZE にならない",
+  "description": "本文がちょうど80行、ちょうど3,000字の TASK（ファイル全体は目安を超える）は TASK-SIZE にならない",
   "covers": [
     "TASK-SIZE"
   ],
