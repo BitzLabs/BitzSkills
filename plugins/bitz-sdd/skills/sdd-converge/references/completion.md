@@ -24,11 +24,11 @@ not_readyの重大事項、unknownの必須不足、ready_with_conditionsの非�
 収束の報告で助言を書き換えたり独立性を自己申告したりしない。
 出荷・マージ・配布はSDDの完了結果とは別の利用者判断である。
 
-## TASKの完了処理
+## 完了処理の手順
 
 単一ワークスペースでCore 1.1の `status` とbitz-sdd 0.18.0以降を使う。要求の承認や段階の通過は含めない。
 
-1. 下見は `bitz-sdd task done <TASK-ID>... --dry-run --format json`。比較基準があれば同じ `--base <ref>` を保つ。
+1. 下見は `bitz-sdd task done <TASK-ID> --dry-run --format json`。複数件ならIDを空白で区切って並べる。比較基準があれば同じ `--base <ref>` を保つ。
    全件の遷移を事前検証し、通過すれば変更前のlintまで行う。終了0でも保存されず、`docBuild.status: planned` は生成予定に限る。下見依頼ならここで返す。
 2. 人が最終差分を確認し、完了と保存を明示的に認めたIDだけを指定する。
    文書生成の許可がなければ本実行には必ず `--no-doc-build` を付ける。生成する場合は[出力先と削除対象](../../sdd-implement/references/extension-cli.md#用語集と生成文書)も確かめる。

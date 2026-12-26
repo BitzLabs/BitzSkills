@@ -35,7 +35,7 @@ contextDigestが一致しても、コード・テスト本文やコマンド設�
 
 ## 品質証拠の再確認
 
-bitz-sdd 0.19.0以降では、`review.json` の `collectedEvidence[]` に任意の `revalidated` があれば、次をCLIの判定と照合する。
+`review.json` の `collectedEvidence[]` に任意の `revalidated` があれば、bitz-sdd 0.19.0以降では次をCLIの判定と照合する。
 元の `subjectCommit`（C0）・`source`・`sha256` は保持する。記録がなければ従来どおりC0から判定する。旧版の結果から再確認の成立を推定しない。
 
 - 元の証拠ファイルとハッシュを照合し、再確認者・日時・理由（`by`・`at`・`reason`）と `revalidated.commit`（C1）を読む。C0はC1の祖先で、別のコミットである。

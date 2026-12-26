@@ -17,7 +17,7 @@ Core内部API、独自の合否・状態管理エンジン、1系の規則を追
 段階の下見・通過だけなら、対象のPLANと段階を確かめ、[拡張のCLI](../sdd-implement/references/extension-cli.md)の「段階を通過させる」に従って返す。
 下見では記録しない。TASKの完了や段階の通過を、もう一方の許可と扱わない。
 進捗照会や作業の記録だけなら `sdd-track` に渡す。未導入なら[単独の照会と記録](../sdd-implement/references/extension-cli.md#単独の照会と記録)に従い、指定された操作だけで終了する。
-完了確認だけなら判断と根拠を返す。TASKの完了処理の下見は[完了手順](references/completion.md#taskの完了処理)に従い、保存しない。
+完了確認だけなら判断と根拠を返す。TASKの完了処理の下見は[完了処理の手順](references/completion.md#完了処理の手順)に従い、保存しない。
 文書生成や鮮度検査だけなら `sdd-implement` に渡す。生成文書が完了条件に含まれるなら、[用語集と生成文書](../sdd-implement/references/extension-cli.md#用語集と生成文書)に従い、
 対象範囲の `bitz-sdd doc build --check` の結果を照合する。鮮度の不足を無断の再生成で補わない。
 
@@ -65,7 +65,7 @@ ready／ready_with_conditionsも人間の受入れ、要求承認、TASK done、
 
 [完了提案と状態変更](references/completion.md)を読み、人間が規範文、実試験、最終差分、未証明事項を
 確認した記録を照合する。未実施ならTASKはopenのまま、完了提案はレビュー待ちとする。
-人が明示的に完了を認め、状態変更を許可したTASKだけ、同手順で `bitz-sdd task done`（0.18.0以降）と最終checkを行う。文書生成の許可は別に確かめる。
+人が明示的に完了を認め、状態変更を許可したTASKだけ、同手順で bitz-sdd 0.18.0以降の `task done` と最終checkを行う。文書生成の許可は別に確かめる。
 Gitへの記録が許可されていなければ記録待ちとし、完了済みとしない。
 TASKに `x-plan` がある場合は、[拡張のCLI](../sdd-implement/references/extension-cli.md)の「段階を通過させる」に従い、条件の結果と確認が要る項目を人へ示す。
 段階の通過は記録の許可と、人による通過の判断及び必要な項目ごとの確認が揃った場合だけ記録し、TASKの完了やCoreの成功から推定しない。

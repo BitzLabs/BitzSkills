@@ -37,7 +37,7 @@ class ExtensionGuidanceTests(unittest.TestCase):
             self.assertIn("EXT-BASE-UNAVAILABLE", lint)
 
     def test_completion_preview_and_partial_results(self):
-        section = self.section("sdd-converge", "completion.md", "TASKの完了処理")
+        section = self.section("sdd-converge", "completion.md", "完了処理の手順")
         self.assertRegex(section, r"bitz-sdd task done [^\n]*--dry-run")
         for term in ("--no-doc-build", "writtenPaths", "not_run", "bitz check <TASK-ID>"):
             self.assertIn(term, section)
