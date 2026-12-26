@@ -2,7 +2,7 @@
   "schemaVersion": "1.0",
   "kind": "quality-review",
   "advisory": true,
-  "decision": "ready_with_conditions",
+  "decision": "ready",
   "subjectCommit": "18f91d33aee11ac7a55d65ef2d220f2e0566038c",
   "riskBand": "Q2",
   "riskAssessment": {
@@ -13,7 +13,7 @@
   "independence": {
     "independent": true,
     "implementationRunId": "前のセッションの implementer（実行 ID の記録なし）。引き継ぎと取り込みは司令塔",
-    "reviewRunId": "TASK-070 第1回の独立レビュー担当 reviewer（2026-12-26 開始の別の実行。実行 ID は実行環境から示されていない）",
+    "reviewRunId": "TASK-070 の独立レビュー担当 reviewer（2026-12-26 開始の別の実行。第1回と第2回は同じ担当の続き。実行 ID は実行環境から示されていない）",
     "freshContext": true,
     "implementationPrivateHistoryInherited": false,
     "leadingConclusionProvided": false,
@@ -27,7 +27,12 @@
       "新旧の版の比較: 乱数の JOURNAL 172,389件の記録で、訂正の理由を除く項目と違反に違いなし。journal add 540通りで、違いは状態が訂正の時の項目名だけ（100通り）",
       "変異15件を写しに入れ、15件とも試験が見つけた（14件は変更に含まれる試験、1件は既存の test_journal.py）",
       "取り込みの競合の解消を git show --remerge-diff で読み、main の変更の欠落がないことと、doc build --check が更新0件であることを確かめた",
-      "隔離したワークスペースで bitz init の後に journal add と lint を実行し、訂正の理由の書き出しと、停止で訂正の理由だけの記録の JOURNAL-ENTRY を確かめた"
+      "隔離したワークスペースで bitz init の後に journal add と lint を実行し、訂正の理由の書き出しと、停止で訂正の理由だけの記録の JOURNAL-ENTRY を確かめた",
+      "第2回（最終の証拠）: 第1回の担当の続きで、対象は PR #609 の先頭 44d0a1b7d649a9c7877a12b20f1c2383c9375d5a、基準は a3052312df15b6e4232f2b5ce06087d560ff3ef2。作業者の会話は引き継いでいない",
+      "第2回: subjectCommit は証拠を採った 18f91d33a のままとした。44d0a1b7d との間で plugins/、fixtures/、.spec/requirements/、tests/bitz-sdd/、tests/unit/、arch-config.json の差は0件で、証拠10件のハッシュが一致し、plan status は証拠も verify の記録も古いとしていない",
+      "第2回: CI の実行 51944868746 は success。取り出したコミットは 44d0a1b7d を a3052312d に統合したもので、木は 44d0a1b7d と同じである。ログの件数は unit 109、結合 482、fixture 1129（種 12345 でも一致）、tests/tools 281、tests/skills 458、ArchCheck 違反0、分岐 2/2",
+      "第2回: 44d0a1b7d で unit・結合・fixture の監査と実行・tests/tools・tests/skills・ArchCheck・check --full・lint（増分なし）・doc build --check を再実行し、すべて通過。clean な写しで context・check TASK-070 と verify TASK-069・TASK-070 も passed",
+      "第2回: rounds.md、TASK-069 と TASK-070 の経過、PLAN-024 の P2 の通過の記録、PR の本文を、事実と突き合わせた"
     ]
   },
   "requiredEvidenceIds": [
@@ -100,7 +105,7 @@
     {
       "evidenceId": "diff-review",
       "source": ".spec/extensions/bitz-quality/TASK-070/diff-review.md",
-      "sha256": "fa8f8357ddc023564967eb501b67c2713db46c83be5f1df6da047f7865c085a1",
+      "sha256": "4ddbe42582bfbfb126e0a67c38440d713b1725116dd571b7adc7dccc1e09f43f",
       "subjectCommit": "18f91d33aee11ac7a55d65ef2d220f2e0566038c"
     }
   ],
@@ -355,50 +360,46 @@
       "severity": "minor",
       "location": ".spec/tasks/TASK-069.md（status と Completion Criteria の3つ目）、.spec/journal/TASK-069.md",
       "impact": "R1-1: 独立レビューの前に done になり、完了の根拠が記録にない。内容は今回同じ深さで見て critical・major がなく、残るのは記録である",
-      "evidence": "経過の記録は 15:29:03 の「独立レビュー待ち」が最後で、15:36:04 のコミット 8cb47172b が done にした。agents/review-process.md §1 は done の前のレビューを求める。詳細は diff-review.md",
-      "resolved": false
+      "evidence": "経過の記録は 15:29:03 の「独立レビュー待ち」が最後で、15:36:04 のコミット 8cb47172b が done にした。agents/review-process.md §1 は done の前のレビューを求める。詳細は diff-review.md。第2回: コミット 64c1542ca の TASK-069 の訂正の記録で解消した",
+      "resolved": true
     },
     {
       "severity": "info",
       "location": "tests/bitz-sdd/test_journal_reason.py（AC-03 の試験）、fixtures/bitz-sdd/cases/JOURNAL-ENTRY-003/",
       "impact": "R1-2: 訂正の理由を項目として認識しない実装でも、この試験と fixture は通る。認識の欠落は AC-01 の試験が見つけ、読み方は全項目で共通なので、実害は小さい",
-      "evidence": "項目の行の形から訂正の理由を除いた写しで AC-03 の試験が通った。値を比べる試験の案は、同じ写しで失敗することを確かめた",
+      "evidence": "項目の行の形から訂正の理由を除いた写しで AC-03 の試験が通った。値を比べる試験の案は、同じ写しで失敗することを確かめた。第2回: 直さない理由が rounds.md にあり、妥当と確かめた",
       "resolved": false
     },
     {
       "severity": "info",
       "location": ".spec/tasks/TASK-069.md（x-risk: Q1）",
       "impact": "R1-3: 公開の規範とスキーマを変える TASK の帯が、目安の Q2 より低い。今回は Q2 の深さで見たので、抜けた確認はない",
-      "evidence": "quality-review の帯の目安は、公開契約の変更を Q2 とする",
+      "evidence": "quality-review の帯の目安は、公開契約の変更を Q2 とする。第2回: 直さない理由が rounds.md にあり、妥当と確かめた",
       "resolved": false
     },
     {
       "severity": "info",
       "location": ".spec/extensions/bitz-doc.yaml",
       "impact": "R1-4: TASK の範囲の外の変更なので、PR の本文にファイルと理由が要る",
-      "evidence": "bitz-sdd scope の範囲の外は1件。差分は REQ-033 を章へ加えたことと章の説明だけで、PLAN-024 の P1 の記録に理由がある",
-      "resolved": false
+      "evidence": "bitz-sdd scope の範囲の外は1件。差分は REQ-033 を章へ加えたことと章の説明だけで、PLAN-024 の P1 の記録に理由がある。第2回: PR #609 の本文にファイルと理由があることを確かめ、解消した",
+      "resolved": true
     },
     {
       "severity": "info",
       "location": "plugins/bitz-sdd/skills/sdd-implement/references/extension-cli.md:146-152",
       "impact": "R1-5: スキルの手順に訂正の記録の例がなく、--reason を使えることが分かりにくい。項目は任意で、REQ-033 も求めていない",
-      "evidence": "例は進行中・停止・完了待ちの3つだけ。--help、README、規範には書いてある",
+      "evidence": "例は進行中・停止・完了待ちの3つだけ。--help、README、規範には書いてある。第2回: 直さない理由が rounds.md にあり、妥当と確かめた",
+      "resolved": false
+    },
+    {
+      "severity": "info",
+      "location": ".spec/plans/PLAN-024.md（P2 の passed の manual と notes）",
+      "impact": "R2-1: 通過の記録の文が「確認した。問題ない」だけで、後から読む人が証拠にたどれない。条件そのものは満たされている",
+      "evidence": "PLAN-020〜023 の P2 の記録には方法と証拠の名前がある。manual の内容は evidence/live-check.txt と第1回の実地の確認で裏付けられる。詳細は diff-review.md の第2回",
       "resolved": false
     }
   ],
-  "conditions": [
-    {
-      "action": "R1-1: TASK-069 の経過へ、done の後に独立レビューを受けたことと、その記録のパスと結果を、journal add --status 訂正 で足す",
-      "owner": "司令塔",
-      "dueOrDecisionPoint": "TASK-070 を done にする前"
-    },
-    {
-      "action": "PR の CI の結果を確かめ、最終の証拠のレビューを受ける。PR の本文に、範囲の外の .spec/extensions/bitz-doc.yaml と理由を書く（R1-4）",
-      "owner": "司令塔",
-      "dueOrDecisionPoint": "PR の統合の承認を利用者に求める前"
-    }
-  ],
+  "conditions": [],
   "notRerun": [],
   "humanDecisionPending": true
 }

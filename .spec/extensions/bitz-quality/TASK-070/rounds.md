@@ -16,3 +16,13 @@
 - R1-5（info）: 直さない。REQ-033 の範囲の外で、スキルの手順を次に変える時に扱う。
 
 残る条件: PR の CI の後に、最終の証拠のレビューを受ける。
+
+## 第2回 2026-12-26 最終の証拠
+
+- 担当: aba5eea65c01cc658（第1回の続き）。PR #609、対象 44d0a1b7d649a9c7877a12b20f1c2383c9375d5a。基準 a3052312df15b6e4232f2b5ce06087d560ff3ef2。CI 51944868746 は success。
+- 手順 .agents/skills/quality-review/SKILL.md f920a65e36c4986cf0e39b4dac15530c0f291cdf。
+- 判定 ready。新しい所見は critical 0、major 0、minor 0、info 1。第1回の条件は2つとも満たした。所見の全文は diff-review.md。
+
+処置（司令塔）:
+
+- R2-1（info）: 通過の記録は利用者の判断の文なので、書き換えない。P2 の manual の根拠は evidence/live-check.txt と第1回の実地の確認。検査の変更は、REQ-033 の試験の追加と登録だけで、検査を弱めていない。
