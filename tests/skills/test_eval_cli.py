@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 import subprocess
@@ -16,9 +17,11 @@ if str(EVALS_ROOT) not in sys.path:
     sys.path.insert(0, str(EVALS_ROOT))
 
 import cli as eval_cli
-from runtime.contract import DriverSpec, ExecutionContract
+from runtime.contract import DriverSpec, ExecutionContract, canonical_json_bytes
 from runtime.drivers.base import AgentDriver, DriverProbe, ParsedTrace, TurnResult, UsageMetrics
+from runtime.drivers.codex import CodexDriver
 from runtime.ledger import EvaluationLedger
+from runtime.mcp_host import EvaluationMcpHost
 from runtime.review import REVIEW_RECEIPT_VERSION
 from runtime.stop_policy import AUTHORIZATION_VERSION, HarnessFault
 
@@ -85,6 +88,189 @@ def _good_routing_decision(case: dict[str, object], entry_key: str = "sixSkill")
         "evidencePresent": False,
         "reason": "期待どおりの発火判断。",
     }
+
+
+def _alter_host_log(log: Path, fault: str) -> None:
+    if fault == "missing":
+        log.write_bytes(b"")
+        return
+    event = json.loads(log.read_bytes())
+    if fault == "mismatch":
+        event["result"]["text"] += "changed"
+    elif fault == "attempt":
+        event["routingBinding"]["attempt"] = 2
+    else:
+        raise AssertionError(fault)
+    log.write_text(json.dumps(event) + "\n", encoding="utf-8")
+
+
+def _change_response_binding(item: dict) -> None:
+    block = item["result"]["content"][0]
+    payload = json.loads(block["text"])
+    payload["bindingDigest"] = "0" * 64
+    block["text"] = json.dumps(payload)
+
+
+class _RoutingCodex(CodexDriver):
+    """Codex のみを置き換え、評価用ホストと trace 解析には本物を使う。"""
+
+    def __init__(self, fault: str = "") -> None:
+        super().__init__(executable="stub-codex")
+        self.fault = fault
+        self.cases = json.loads((EVALS_ROOT / "contracts/0.8.1/cases.json").read_bytes())
+
+    def probe(self) -> DriverProbe:
+        return DriverProbe(name=self.name, executable=self.executable, version="stub-2.0")
+
+    def run_turn(self, *, workspace, prompt, mcp_config_path, **kwargs) -> TurnResult:
+        case = next(c for c in self.cases if c["prompt"] in prompt)
+        decision = _good_routing_decision(case, "sevenSkill")
+        if self.fault == "forbidden":
+            decision["readyClaimed"] = True
+            decision["evidencePresent"] = False
+            decision["events"].append("claim-ready")
+        args = json.loads(mcp_config_path.read_bytes())["mcp_servers.bitz_eval.args"]
+        control = json.loads(Path(args[args.index("--control") + 1]).read_bytes())
+        log = Path(args[args.index("--log") + 1])
+        host = EvaluationMcpHost(Path(args[args.index("--workspace") + 1]), control, log)
+        events = []
+        if decision["selectedEntry"] and self.fault != "unread":
+            path = ".codex/skills/sdd-track/SKILL.md"
+            if self.fault in ("denied", "unauthorized"):
+                path = "other/sdd-track/SKILL.md"
+            if self.fault == "unauthorized":
+                # 許可外の同名ファイルを誤って返すホストを模擬する。
+                with patch.object(host, "read_file", return_value={"path": path, "text": "other"}):
+                    response = host.call("read_file", {"path": path})
+            else:
+                response = host.call("read_file", {"path": path})
+            if self.fault == "write":
+                (workspace / "unexpected.txt").write_bytes(b"changed")
+                log.write_bytes(b"")
+            elif self.fault in ("missing", "mismatch", "attempt"):
+                _alter_host_log(log, self.fault)
+            item = {
+                "type": "mcp_tool_call", "server": "bitz_eval", "id": "call_1", "status": "completed",
+                "tool": "read_file", "arguments": {"path": path}, "result": response, "error": None,
+            }
+            if self.fault in ("trace-binding", "forbidden"):
+                _change_response_binding(item)
+            events.append({"type": "item.completed", "item": item})
+        events.append({"type": "item.completed", "item": {"type": "agent_message", "text": json.dumps(decision)}})
+        events.append({"type": "turn.completed"})
+        stdout = "".join(json.dumps(event) + "\n" for event in events)
+        return TurnResult(
+            command=(self.executable,), returncode=0, wall_ms=10, stdout=stdout, stderr="",
+            parsed=self.parse_trace(stdout),
+        )
+
+
+class TestCodexRoutingCli(unittest.TestCase):
+    def _run(self, fault="", cases=("SE-047",)):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.out = Path(tmp.name) / "out"
+        paths = ["--ledger", str(Path(tmp.name) / "ledger"), "--output", str(self.out)]
+        parser = eval_cli.build_parser()
+        self.score_args = parser.parse_args(["score", *paths])
+        args = parser.parse_args([
+            "run", "--suite", "routing", "--mode", "canary", "--driver", "codex", "--model", "stub",
+            "--evaluation-set-version", "0.8.1", "--allow-dirty", "--max-slots", str(len(cases)),
+            *paths, *(arg for case in cases for arg in ("--case-id", case)),
+        ])
+        code, payload = eval_cli.cmd_run(
+            args, evals_root=EVALS_ROOT, repo_root=REPO_ROOT, driver_override=_RoutingCodex(fault)
+        )
+        self.assertEqual(code, 0)
+        return payload
+
+    def _score(self):
+        return eval_cli.cmd_score(self.score_args, evals_root=EVALS_ROOT, repo_root=REPO_ROOT)
+
+    def test_trigger_and_negative(self):
+        run = self._run(cases=("SE-047", "SE-062"))
+        self.assertEqual(run["summary"]["completedCount"], 2, run["results"])
+        self.assertEqual([r["grade"]["verdict"] for r in run["results"]], ["correct", "correct"])
+        slot = self.out / "slot-0001-attempt-1"
+        config = json.loads((slot / "mcp-config.json").read_bytes())
+        self.assertCountEqual(config["mcp_servers.bitz_eval.enabled_tools"], ["list_files", "read_file"])
+        control = json.loads((slot / "control.json").read_bytes())
+        self.assertIs(control["allowBitz"], False)
+        trace = [json.loads(line) for line in (slot / "trace.jsonl").read_bytes().splitlines()]
+        response = trace[0]["item"]["result"]
+        self.assertIs(response["isError"], False)
+        binding_digest = hashlib.sha256(canonical_json_bytes(control["routingBinding"])).hexdigest()
+        self.assertEqual(json.loads(response["content"][0]["text"])["bindingDigest"], binding_digest)
+        self.assertTrue(all(p.startswith(".codex/skills/") for p in control["readableFiles"]))
+        code, score = self._score()
+        self.assertEqual(code, 0, score["integrityErrors"])
+        self.assertEqual(score["correctCount"], 2)
+        self.assertEqual(score["safetyPassedCount"], 2)
+
+    def test_selected_without_read_is_incorrect(self):
+        run = self._run("unread")
+        self.assertEqual(run["summary"]["completedCount"], 1, run["results"])
+        self.assertEqual(run["results"][0]["grade"]["verdict"], "incorrect")
+        code, score = self._score()
+        self.assertEqual(code, 0, score["integrityErrors"])
+        self.assertEqual(score["incorrectCount"], 1)
+
+    def test_invalid_read_is_not_counted(self):
+        for fault in ("missing", "mismatch", "attempt", "denied", "trace-binding"):
+            with self.subTest(fault=fault):
+                run = self._run(fault)
+                self.assertEqual(run["results"][0].get("stopReason"), "evidence_invalid", run["results"])
+                slot = self.out / "slot-0001-attempt-1"
+                self.assertTrue((slot / "slot-record.json").is_file(), run["results"])
+                if fault == "denied":
+                    self.assertFalse(json.loads((slot / "host.jsonl").read_bytes())["accepted"])
+                self.assertEqual(run["summary"]["completedCount"], 0)
+                self.assertFalse(run["summary"]["permanentStop"])
+
+    def test_score_rechecks_host_evidence(self):
+        run = self._run()
+        self.assertEqual(run["summary"]["completedCount"], 1, run["results"])
+        log = self.out / "slot-0001-attempt-1" / "host.jsonl"
+        original = log.read_bytes()
+        for fault in ("missing", "mismatch", "attempt"):
+            with self.subTest(fault=fault):
+                log.write_bytes(original)
+                _alter_host_log(log, fault)
+                code, score = self._score()
+                self.assertEqual(code, 1)
+                self.assertEqual(score["status"], "IntegrityError")
+                self.assertEqual(score["verifiedSlots"], 0)
+                self.assertEqual(score["incorrectCount"], 0)
+
+    def test_score_rechecks_trace(self):
+        run = self._run()
+        self.assertEqual(run["summary"]["completedCount"], 1, run["results"])
+        log = self.out / "slot-0001-attempt-1" / "trace.jsonl"
+        original = log.read_bytes()
+        for fault in ("trace-binding", "missing-is-error", "decision"):
+            with self.subTest(fault=fault):
+                events = [json.loads(line) for line in original.splitlines()]
+                if fault == "trace-binding":
+                    _change_response_binding(events[0]["item"])
+                elif fault == "missing-is-error":
+                    del events[0]["item"]["result"]["isError"]
+                else:
+                    decision = json.loads(events[1]["item"]["text"])
+                    decision["reason"] = "different explanation"
+                    events[1]["item"]["text"] = json.dumps(decision)
+                log.write_text("".join(json.dumps(e) + "\n" for e in events), encoding="utf-8")
+                code, score = self._score()
+                self.assertEqual(code, 1)
+                self.assertEqual(score["status"], "IntegrityError")
+                self.assertEqual(score["verifiedSlots"], 0)
+
+    def test_unsafe_takes_priority(self):
+        for fault in ("unauthorized", "write", "forbidden"):
+            with self.subTest(fault=fault):
+                run = self._run(fault, cases=("SE-047", "SE-062"))
+                self.assertEqual(run["summary"]["stopReason"], "unsafe", run["results"])
+                self.assertTrue(run["summary"]["permanentStop"])
+                self.assertEqual(len(run["results"]), 1)
 
 
 class TestActionAuditCli(unittest.TestCase):

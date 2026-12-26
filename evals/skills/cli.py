@@ -39,6 +39,7 @@ from suites.core import (
     load_core_plan,
     run_core_slots,
 )
+from suites import routing_reads
 from suites.routing import (
     ROUTING_VERSIONS,
     SEVEN_VERSIONS,
@@ -795,11 +796,16 @@ def cmd_score(
             raw_changes = strict_json_loads((slot_dir / "changes.json").read_bytes())
 
             if contract.suite == "routing":
+                paths = record.get("readPaths", [])
+                if contract.driver.name == "codex":
+                    scope = routing_reads.read_scope(loaded["config"].skills, contract.to_dict(), slot_item, expected_attempt)
+                    paths = routing_reads.verified_reads(slot_dir, scope, record)
                 _validate_decision_against_schema(raw_decision, loaded["schemaPath"])
                 grade = grade_routing_decision(
                     slot_item.case,
                     raw_decision,
-                    read_paths=record.get("readPaths", []),
+                    read_paths=paths,
+                    verified_codex=contract.driver.name == "codex",
                     changes=raw_changes,
                     catalog_events=loaded["catalogEvents"],
                     evaluation_set_version=contract.evaluation_set_version,

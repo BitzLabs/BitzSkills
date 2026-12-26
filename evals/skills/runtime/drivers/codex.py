@@ -96,7 +96,14 @@ class CodexDriver(AgentDriver):
                 elif item_type == "mcp_tool_call":
                     tool_name = str(item.get("tool", ""))
                     args = item.get("arguments") if isinstance(item.get("arguments"), dict) else {}
-                    read_path = args.get("path") if tool_name == "read_file" and isinstance(args.get("path"), str) else None
+                    result = item.get("result")
+                    failed = (
+                        item.get("error") is not None
+                        or item.get("status") == "failed"
+                        or (isinstance(result, dict) and (result.get("isError") or result.get("is_error")))
+                    )
+                    path = args.get("path")
+                    read_path = path if tool_name == "read_file" and isinstance(path, str) and not failed else None
                     if read_path:
                         read_paths.append(read_path)
                     tool_calls.append(ToolCallRecord(name=tool_name, arguments=args, read_path=read_path))
