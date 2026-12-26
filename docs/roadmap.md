@@ -465,9 +465,9 @@ graph LR
 | `P1` | 要求 | ✅ 通過済 | - |
 | `P2` | 規範・スキーマ・fixture・実装 | ✅ 通過済 | [TASK-065](archive/TASK-065.md) (`done`), [TASK-066](archive/TASK-066.md) (`done`) |
 
-### [PLAN-023](specs/PLAN-023.md): bitz-sdd lint の TASK-SIZE でフロントマターを除いた本文だけを数える（提案50 W9） (`active`)
+### [PLAN-023](archive/PLAN-023.md): bitz-sdd lint の TASK-SIZE でフロントマターを除いた本文だけを数える（提案50 W9） (`done`)
 
 | 段階 | タイトル | 通過 | 担当 TASK |
 |---|---|---|---|
 | `P1` | 要求 | ✅ 通過済 | - |
-| `P2` | 規範・fixture・実装 | 未通過 | [TASK-067](archive/TASK-067.md) (`done`), [TASK-068](archive/TASK-068.md) (`done`) |
+| `P2` | 規範・fixture・実装 | ✅ 通過済 | [TASK-067](archive/TASK-067.md) (`done`), [TASK-068](archive/TASK-068.md) (`done`) |

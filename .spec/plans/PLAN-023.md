@@ -1,7 +1,7 @@
 ---
 id: PLAN-023
 title: "bitz-sdd lint の TASK-SIZE でフロントマターを除いた本文だけを数える（提案50 W9）"
-status: active
+status: done
 relations:
   related:
     - REQ-032
@@ -31,6 +31,15 @@ phases:
       - verify: {scope: phase}
       - quality: {scope: phase}
       - manual: "このリポジトリで bitz-sdd lint を実行し、TASK-055.md の TASK-SIZE 警告が 0 件になり、既存の他警告に意図しない変化がないことを確かめた"
+    passed:
+      commit: "277fb3a48080080ac085b2b41173f5576f7e54d4"
+      at: "2026-12-26"
+      by: "Hide"
+      manual:
+        - condition: "このリポジトリで bitz-sdd lint を実行し、TASK-055.md の TASK-SIZE 警告が 0 件になり、既存の他警告に意図しない変化がないことを確かめた"
+          result: "このリポジトリで bitz-sdd 0.20.0 lint を実行し、TASK-055.md の TASK-SIZE 警告が 1 件から 0 件へ解消し、総数が 69 件から 68 件（ADR-SIZE 12 件・GLOSSARY-FORBID-TERM 56 件）へ変化して他警告に意図しない変化がないことを live-check.md および独立品質レビューで確かめた（sdd-converge で下見）"
+      notes:
+        - "検査の変更（.spec/requirements/REQ-032.md、tests/bitz-sdd/test_task_size.py、tests/unit/bitz-sdd/test_task_size.py）: REQ-032 の AC-01〜AC-06 に新規試験 test_task_size.py（unit と integration）を追加・登録しただけで、既存の検査は弱めていない"
 ---
 
 # PLAN-023 bitz-sdd lint の TASK-SIZE でフロントマターを除いた本文だけを数える（提案50 W9）
