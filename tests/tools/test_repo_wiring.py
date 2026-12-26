@@ -1875,15 +1875,20 @@ class BitzConfigTests(unittest.TestCase):
                                            "tests/bitz-core/run_test_files.py", "{tests}"])
         self.assertEqual(command["cwd"], ".")
 
-    def test_agents_md_lists_the_tools_commands(self):
-        """AGENTS.md の検証コマンドの表が、CI と同じ形で `tests/tools/` の試験を実行し、ArchCheck の形を示す。"""
-        text = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+    def _verification_commands(self) -> str:
+        agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        self.assertRegex(agents, r"(?<!!)\[[^\]\n]+\]\(agents/verification\.md\)")
+        return (ROOT / "agents/verification.md").read_text(encoding="utf-8")
+
+    def test_verification_md_lists_the_tools_commands(self):
+        """AGENTS.md から参照する検証コマンドの表が、CI と同じ形で `tests/tools/` の試験を実行し、ArchCheck の形を示す。"""
+        text = self._verification_commands()
         self.assertIn(f"`{TOOLS_TESTS_COMMAND}`", text)
         self.assertIn(f"`{ARCH_COMMAND.format(base='<基準版>')}`", text)
 
-    def test_agents_md_lists_the_same_branch_coverage_commands_as_ci(self):
-        """AGENTS.md の表の分岐カバレッジのデータの採取と検査が、CI の検査の手順（REQ-013）と同じ形である。"""
-        text = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+    def test_verification_md_lists_the_same_branch_coverage_commands_as_ci(self):
+        """AGENTS.md から参照する表の分岐カバレッジのデータの採取と検査が、CI の検査の手順（REQ-013）と同じ形である。"""
+        text = self._verification_commands()
         for command in COLLECT_COMMANDS.values():
             self.assertIn(f"{command.format(data='.venv/coverage/unit.coverage')}`", text)
         self.assertIn(f"`{BRANCH_COMMAND.format(base='<基準版>', data='<データのファイル>')}", text)
