@@ -8,7 +8,14 @@
 
 ## 未テスト MUST 規範文
 
-未テストの MUST 規範文はありません。
+| 規範文 ID | 文書 | 実行主体 | 振る舞い・制約 |
+|---|---|---|---|
+| `REQ-032:AC-01` | [REQ-032](specs/REQ-032.md) | `TaskSizeLint` | 応答: TASK の本文の Unicode コードポイント数を字数、LF の数（本文が空でなく最後の文字が LF でない場合は 1 を足した数）を行数として数え、字数または行数が目安（既定 3,000 字か 80 行、sizeGuidelines.task で上書き可）を超えた場合のみ TASK-SIZE（warning）を返す |
+| `REQ-032:AC-02` | [REQ-032](specs/REQ-032.md) | `TaskSizeLint` | 応答: TASK-SIZE 警告を返さない |
+| `REQ-032:AC-03` | [REQ-032](specs/REQ-032.md) | `TaskSizeLint` | 応答: 字数を 0、行数を 0 として扱い、TASK-SIZE 警告を返さない |
+| `REQ-032:AC-04` | [REQ-032](specs/REQ-032.md) | `TaskSizeLint` | 応答: 従来どおりフロントマターを含むファイル全体（Core 文書は先頭 BOM を 1 つ除く）の字数・行数で判定する |
+| `REQ-032:AC-05` | [REQ-032](specs/REQ-032.md) | `TaskSizeLint` | 応答: 基準版の TASK 文書についても現行版と同じく TASK の本文だけで TASK-SIZE を判定する |
+| `REQ-032:AC-06` | [REQ-032](specs/REQ-032.md) | `TaskSizeLint` | 制約: TASK-SIZE 判定の JSON 出力は既存の lint-result.schema.json に適合し、ワークスペースのファイル・Git の参照・インデックスを変更せず、PYTHONHASHSEED の違いによらず同一の出力を返す |
 
 ## 未解決の問い・検討
 
