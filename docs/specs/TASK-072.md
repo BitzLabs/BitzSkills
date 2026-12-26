@@ -14,7 +14,7 @@
 | 状態 | `open` |
 | 元パス | `.spec/tasks/TASK-072.md` |
 | 宣言関係 | related: [ADR-092](ADR-092.md), related: [ADR-093](ADR-093.md), related: [TASK-013](../archive/TASK-013.md), x-plan: [PLAN-026](PLAN-026.md) |
-| 逆引き関係 | - |
+| 逆引き関係 | requires ← [TASK-073](TASK-073.md) (`TASK-072`) |
 
 
 # TASK-072 公開2件の起動記録から対象外スキルの表示と隔離の課題を調べる

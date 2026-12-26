@@ -13,7 +13,7 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 | ADR | `accepted` | 102 |
 | ADR | `superseded` | 11 |
 | TASK | `done` | 71 |
-| TASK | `open` | 1 |
+| TASK | `open` | 2 |
 | MS | `active` | 1 |
 | MS | `done` | 1 |
 | MS | `planned` | 1 |
@@ -297,6 +297,7 @@ graph LR
   TASK_070["TASK-070#58; JOURNAL 訂正の理由分離を bitz-sdd（0.21.0）に実装し試験・検証を完了する"]
   TASK_071["TASK-071#58; 7スキルの複製と導入案内を PR #35;606 の統合コミットにそろえる"]
   TASK_072["TASK-072#58; 公開2件の起動記録から対象外スキルの表示と隔離の課題を調べる"]
+  TASK_073["TASK-073#58; Claude Code の初期化で製品7件の有無と対象外の候補を比較する"]
   TECH_001["TECH-001#58; 用語集の多義語書き分け・訳語決定・改訂履歴・識別子改名表"]
   TECH_002["TECH-002#58; システム構成"]
   TECH_003["TECH-003#58; 品質属性と安全境界"]
@@ -979,6 +980,10 @@ graph LR
   TASK_072 -->|related| ADR_093
   TASK_072 -->|x-plan| PLAN_026
   TASK_072 -->|related| TASK_013
+  TASK_073 -->|related| ADR_092
+  TASK_073 -->|related| ADR_093
+  TASK_073 -->|x-plan| PLAN_026
+  TASK_073 -->|requires| TASK_072
   TECH_001 -->|related| REQ_009
   TECH_001 -->|related| REQ_015
   TECH_001 -->|related| REQ_018
