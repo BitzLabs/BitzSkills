@@ -13,9 +13,11 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 | ADR | `accepted` | 102 |
 | ADR | `superseded` | 11 |
 | TASK | `done` | 71 |
+| TASK | `open` | 1 |
 | MS | `done` | 1 |
 | MS | `planned` | 1 |
 | PLAN | `done` | 25 |
+| PLAN | `draft` | 1 |
 
 ## 章立て目次
 
@@ -189,6 +191,7 @@ graph LR
   PLAN_023["PLAN-023#58; bitz-sdd lint の TASK-SIZE でフロントマターを除いた本文だけを数える（提案50 W9）"]
   PLAN_024["PLAN-024#58; bitz-sdd journal の訂正記録で理由の項目名を訂正の理由として分離する（提案50 W8）"]
   PLAN_025["PLAN-025#58; PR #35;606 のスキルと SDD 0.20.0 を作業環境の固定版に反映する"]
+  PLAN_027["PLAN-027#58; bitz-sdd 0.21.0（PR #35;609）を作業環境の固定版に反映する"]
   REQ_003["REQ-003#58; 明示reportの保存先をsymlinkへ逸らさない"]
   REQ_004["REQ-004#58; 仕様文書と拡張の文書のつながりを調べる"]
   REQ_005["REQ-005#58; 実地の利用で見つけたbitz-sddの使いにくさを直す"]
@@ -291,6 +294,7 @@ graph LR
   TASK_069["TASK-069#58; JOURNAL 訂正の理由分離の規範・スキーマ改訂と受入れ fixture を作成する"]
   TASK_070["TASK-070#58; JOURNAL 訂正の理由分離を bitz-sdd（0.21.0）に実装し試験・検証を完了する"]
   TASK_071["TASK-071#58; 7スキルの複製と導入案内を PR #35;606 の統合コミットにそろえる"]
+  TASK_080["TASK-080#58; 固定の記録と導入の案内を PR #35;609 の統合コミットにそろえる"]
   TECH_001["TECH-001#58; 用語集の多義語書き分け・訳語決定・改訂履歴・識別子改名表"]
   TECH_002["TECH-002#58; システム構成"]
   TECH_003["TECH-003#58; 品質属性と安全境界"]
@@ -742,6 +746,8 @@ graph LR
   PLAN_024 -->|related| REQ_033
   PLAN_025 -->|exit| REQ_006
   PLAN_025 -->|related| REQ_006
+  PLAN_027 -->|exit| REQ_006
+  PLAN_027 -->|related| REQ_006
   REQ_011 -->|related| REQ_010
   REQ_015 -->|related| REQ_009
   REQ_015 -->|related| REQ_010
@@ -962,6 +968,8 @@ graph LR
   TASK_070 -->|requires| TASK_069
   TASK_071 -->|x-plan| PLAN_025
   TASK_071 -->|addresses| REQ_006
+  TASK_080 -->|x-plan| PLAN_027
+  TASK_080 -->|addresses| REQ_006
   TECH_001 -->|related| REQ_009
   TECH_001 -->|related| REQ_015
   TECH_001 -->|related| REQ_018
