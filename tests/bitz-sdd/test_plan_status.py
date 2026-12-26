@@ -20,7 +20,7 @@ from unittest import mock
 
 from bitz_sdd import gitutil, plan_status
 from bitz_sdd.basever import BaseUnavailable, load_base
-from bitz_sdd.changes import ChangeSets
+from bitz_sdd.changes import UNSTAGED, ChangeSets
 from bitz_sdd.coreversion import CommitVersions, DocumentParser
 from bitz_sdd.paths import RealPaths, RealPosition, RelatedPaths, overlaps
 from bitz_sdd.plan_next_text import GUIDES
@@ -32,6 +32,7 @@ from sddtestlib import BITZ_YAML, GIT_IDENTITY, REPO, SCHEMA_DIR, TempWorkspace,
 SCHEMAS = Schemas.load()
 QUALITY_SCHEMA_DIR = REPO / "plugins" / "bitz-quality" / "schemas"
 ZERO_SHA = "0" * 64
+IS_ROOT = os.geteuid() == 0
 
 
 def git(cwd: Path, *args: str) -> str:
@@ -290,6 +291,56 @@ class ChangeSetGit(GitCase):
         if os.access(directory, os.R_OK):
             self.skipTest("権限の検査が効かない利用者で実行している")
         self.assertIsNone(self.since())
+
+    @unittest.skipIf(IS_ROOT, "root は中を調べられる")
+    def test_unreadable_tracked_directory_is_not_no_change(self) -> None:
+        """追跡中のファイルを含むディレクトリの中を調べられないとき、`git diff` の警告により None を返す。"""
+        put(self.root, "src/d/f.py", "1\n")
+        second = commit(self.top, "作業/ws/src/d/f.py")
+        put(self.root, "src/d/f.py", "2\n")
+        directory = self.root / "src" / "d"
+        directory.chmod(0o600)
+        try:
+            self.assertIsNone(self.since(second))
+        finally:
+            directory.chmod(0o755)
+        self.assertEqual(self.since(second), ("src/d/f.py",))
+
+    def test_warning_of_the_committed_difference_returns_none(self) -> None:
+        """基準版の ID と同じ名前のブランチがあると、`git diff --cached` だけが警告を書く。"""
+        git(self.top, "update-ref", f"refs/heads/{self.first}", self.first)
+        self.assertIsNone(self.since())
+
+    def test_newline_conversion_does_not_fail(self) -> None:
+        """改行コードの変換の設定があっても、`-c core.safecrlf=false` により差分を求められる。"""
+        cases = {
+            "autocrlf": ("[core]\n\tautocrlf = true\n", ""),
+            "eol": ("", "*.txt text eol=crlf\n"),
+            "safecrlf": ("[core]\n\tautocrlf = true\n\tsafecrlf = true\n", ""),
+            "safecrlf と eol": ("[core]\n\tsafecrlf = true\n", "*.txt text eol=crlf\n"),
+            "autocrlf input": ("[core]\n\tautocrlf = input\n\tsafecrlf = true\n", ""),
+        }
+        user_config = self.tmp / "gitconfig"
+        user_config.write_text("", encoding="utf-8")
+        with mock.patch.dict(os.environ, {"GIT_CONFIG_GLOBAL": str(user_config), "GIT_CONFIG_NOSYSTEM": "1"}):
+            for name, (config, attributes) in cases.items():
+                with self.subTest(name=name):
+                    user_config.write_text("", encoding="utf-8")
+                    put(self.top, ".gitattributes", attributes)
+                    put(self.root, "src/a.txt", "1\n")
+                    put(self.root, "src/b.txt", "1\n")
+                    base = commit(self.top, ".gitattributes", "作業/ws/src/a.txt", "作業/ws/src/b.txt")
+                    user_config.write_text(config, encoding="utf-8")
+                    put(self.root, "src/a.txt", "2\n")
+                    put(self.root, "src/b.txt", "2\r\n" if "input" in name else "1\n")
+                    os.utime(self.root / "src/b.txt", (1, 1))
+                    try:
+                        messages = gitutil.run_git_with_messages(self.root, *UNSTAGED)[1]
+                    except gitutil.GitFailed as error:
+                        messages = str(error)
+                    self.assertTrue(messages, "警告が出ない入力では、確かめたことにならない")
+                    expected = ("src/a.txt", "src/b.txt") if "input" in name else ("src/a.txt",)
+                    self.assertEqual(self.since(base), expected)
 
     def test_untracked_directory_with_another_repository(self) -> None:
         inner = self.root / "src" / "vendor"
@@ -598,6 +649,36 @@ class PlanCommand(PlanCase):
         git(inner, "init", "-q")
         put(inner, "y.py", "1")
         self.assertEqual(self.results(), ["stale"])
+
+    @unittest.skipIf(IS_ROOT, "root は中を調べられる")
+    def test_unreadable_tracked_directory_makes_verify_unknown_and_check_changes_null(self) -> None:
+        """追跡中の変更を含むディレクトリの中を調べられないとき、verify は unknown、checkChanges は null になる。"""
+        self.ws.write(".spec/plans/PLAN-001.md", plan_text(VERIFY))
+        self.ws.write(".spec/tasks/TASK-001.md", task_text(changes="[src/]"))
+        self.ws.write("src/d/f.py", "1\n")
+        first = self.commit()
+        self.ws.write(record_path(first), json.dumps(observation(first)))
+        before = self.status()["phases"][0]
+        self.assertEqual(before["conditions"][0]["result"], "passed")
+        self.assertEqual(before["checkChanges"], [])
+
+        self.ws.write("src/d/f.py", "2\n")
+        directory = self.ws.root / "src" / "d"
+        directory.chmod(0o600)
+        try:
+            self.assertIsNone(ChangeSets(self.ws.root, SCHEMAS).since(first))
+            unreadable = self.status()["phases"][0]
+            self.assertEqual(unreadable["conditions"][0]["result"], "unknown")
+            self.assertIsNone(unreadable["checkChanges"])
+        finally:
+            directory.chmod(0o755)
+
+        restored_changes = ChangeSets(self.ws.root, SCHEMAS).since(first)
+        assert restored_changes is not None
+        self.assertEqual(restored_changes.paths, ("src/d/f.py",))
+        restored = self.status()["phases"][0]
+        self.assertEqual(restored["conditions"][0]["result"], "stale")
+        self.assertEqual(restored["checkChanges"], [])
 
     def test_oversized_record_is_ignored_with_a_reason(self) -> None:
         self.ws.write(".spec/plans/PLAN-001.md", plan_text(VERIFY))
@@ -1542,7 +1623,7 @@ class ReasonTexts(PlanCase):
         self.ws.write(record_path(first), json.dumps(observation(first)))
         self.assertEqual(self.reasons(), "")
         with mock.patch.dict(os.environ, {"GIT_TRACE": "1"}):
-            self.assertIn("trace: built-in: git ls-files", self.reasons())
+            self.assertIn("trace: built-in: git diff", self.reasons())
         directory = self.ws.root / "読めない"
         directory.mkdir()
         directory.chmod(0)
