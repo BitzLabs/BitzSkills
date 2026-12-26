@@ -14,8 +14,9 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 | ADR | `superseded` | 11 |
 | TASK | `done` | 71 |
 | MS | `done` | 1 |
-| MS | `planned` | 1 |
+| MS | `planned` | 2 |
 | PLAN | `done` | 25 |
+| PLAN | `draft` | 1 |
 
 ## 章立て目次
 
@@ -164,6 +165,7 @@ graph LR
   ADR_113["ADR-113#58; Core の契約 JSON Schema の正本を schemas/core/ へ移設する"]
   MS_001["MS-001#58; 提案43 第4段（前半）#58; .spec/ 正本化と CI 鮮度検査の確立"]
   MS_002["MS-002#58; 提案43 第4段（後半）#58; ドメイン別厳密 Spec 化と実装・テストのリファイン"]
+  MS_003["MS-003#58; 製品7スキルの評価基盤の確立と品質確認"]
   PLAN_001["PLAN-001#58; 文書のつながりを調べるコマンドを加える（E04）"]
   PLAN_002["PLAN-002#58; 実地の利用で見つけた使いにくさを直す（E03の発見、0.12.0）"]
   PLAN_003["PLAN-003#58; スキルをこのリポジトリの作業に反映し、実地で試す"]
@@ -189,6 +191,7 @@ graph LR
   PLAN_023["PLAN-023#58; bitz-sdd lint の TASK-SIZE でフロントマターを除いた本文だけを数える（提案50 W9）"]
   PLAN_024["PLAN-024#58; bitz-sdd journal の訂正記録で理由の項目名を訂正の理由として分離する（提案50 W8）"]
   PLAN_025["PLAN-025#58; PR #35;606 のスキルと SDD 0.20.0 を作業環境の固定版に反映する"]
+  PLAN_026["PLAN-026#58; 評価基盤の整備と実行環境の隔離"]
   REQ_003["REQ-003#58; 明示reportの保存先をsymlinkへ逸らさない"]
   REQ_004["REQ-004#58; 仕様文書と拡張の文書のつながりを調べる"]
   REQ_005["REQ-005#58; 実地の利用で見つけたbitz-sddの使いにくさを直す"]
@@ -661,6 +664,9 @@ graph LR
   MS_002 -->|related| REQ_007
   MS_002 -->|related| REQ_008
   MS_002 -->|related| REQ_013
+  MS_003 -->|related| ADR_068
+  MS_003 -->|related| ADR_092
+  MS_003 -->|related| ADR_093
   PLAN_001 -->|exit| REQ_004
   PLAN_002 -->|exit| REQ_005
   PLAN_003 -->|exit| REQ_006
@@ -742,6 +748,10 @@ graph LR
   PLAN_024 -->|related| REQ_033
   PLAN_025 -->|exit| REQ_006
   PLAN_025 -->|related| REQ_006
+  PLAN_026 -->|related| ADR_068
+  PLAN_026 -->|related| ADR_092
+  PLAN_026 -->|related| ADR_093
+  PLAN_026 -->|serves| MS_003
   REQ_011 -->|related| REQ_010
   REQ_015 -->|related| REQ_009
   REQ_015 -->|related| REQ_010
