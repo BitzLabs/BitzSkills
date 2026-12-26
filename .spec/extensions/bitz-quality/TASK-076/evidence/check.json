@@ -1,0 +1,1 @@
+{"schemaVersion": "1.0", "operation": "check", "status": "passed", "scope": "selected", "workspace": {"id": "root", "path": "."}, "revision": {"base": "38651477ce4727c4a6b904222f6f8c4a861db49d", "commit": "38651477ce4727c4a6b904222f6f8c4a861db49d", "dirty": false}, "checkedDocumentCount": 5, "checkedStatementCount": 0, "durationMs": 829, "diagnostics": []}
