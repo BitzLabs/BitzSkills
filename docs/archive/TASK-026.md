@@ -30,3 +30,32 @@ P1 で確定した規範文書と JSON Schema だけを根拠に（実装コー�
 - `REQ-011:AC-01`〜`AC-07` と規範の全ルールを網羅する受入れ fixture が `fixtures/bitz-sdd/` に追加され、`DOC-MULTI-UNSUPPORTED-001` が新仕様と整合している
 - `uv run fixtures/bitz-sdd/validate_fixtures.py` および `uv run fixtures/run_fixture_tests.py --target bitz-sdd` が通過する
 - `quality-plan` の計画と、作業者と別の担当（`reviewer`）による `quality-review` の結果が `.spec/extensions/bitz-quality/TASK-026/` に記録されている
+
+<details>
+<summary>この仕様で登場する用語</summary>
+
+| ID | 用語 | 識別子 | 定義 |
+|---|---|---|---|
+| `TERM-EARS-002` | 規範文 | `statement` | IDを持つ1行の要求の文。行の継続を認めない |
+| `TERM-EARS-008` | 拡張タグ | `[<namespace>:<TERM>]`, `[<namespace>:<TERM>=<value>]`, `extensions` | 規範文に付ける名前空間付きのタグ。値は省略できる。Core 1.0は意味を解釈せずに保持する |
+| `TERM-OPS-001` | 検査 | `check` | 仕様文書、関係、トレース、Gitの差分を静的に検査する操作 |
+| `TERM-PROD-002` | Core | `bitz-core`, `bitz` | EARS-AIの構文解析と意味中間表現、仕様文書モデル、閉包とコンテキストのハッシュ値、静的検査、テストコマンドの実行、共通の結果・診断・終了コード・レポートを所有する実装 |
+| `TERM-PROD-003` | `bitz`コマンド | `bitz` | Coreを起動するコマンド。どの導入経路でも名前は`bitz`とする |
+| `TERM-PROD-004` | 公開操作 | `context`, `check`, `verify`, `doctor` | Coreが提供する4つの操作 |
+| `TERM-PROD-006` | スキル | `bitz-sdd` | Agent Pluginsの`skills/`に置く自然言語の手順で、アダプターの一形態。通常の利用では`bitz-core`とSDD用のスキル（`bitz-sdd`）を導入する |
+| `TERM-PROD-007` | プラグイン | `bitz-core`, `bitz-sdd` | Agent Plugins準拠の配布単位。`bitz-core`、`bitz-sdd`、任意の独立した拡張がある |
+| `TERM-RES-001` | 結果 | `schemas/result.schema.json` | すべての操作が共有する結果の形 |
+| `TERM-RES-008` | 単独結果 | `workspace` | 単独操作の結果の外形 |
+| `TERM-SPEC-003` | 要求（REQ） | `REQ`, `kind: requirement` | 利用者が期待する振る舞い、または制約を記述する中心的な契約 |
+| `TERM-SPEC-006` | タスク（TASK） | `TASK`, `kind: task` | 進行中の作業を一時的に分割したもの。要求やIssueの代わりではない |
+| `TERM-SPEC-007` | 文書ID | `id`, `documentId` | ワークスペースの中で一意な、意味を持たない安定した識別子。形式は接頭辞、`-`、3桁以上の数字 |
+| `TERM-SPEC-014` | 置換 | `supersedes` | 後継の文書が、同じ種別の旧文書を置き換えること |
+| `TERM-SPEC-019` | テスト対応 | `tests[].path`, `tests[].covers`, `tests[].command` | テストファイル、それが対応する規範文ID（規範文を持たない文書では文書ID）、実行するコマンドの宣言。テストの十分性は証明しない |
+| `TERM-SPEC-023` | 意味フィールド | `actor`, `activation`, `modality`, `reason`, `operation`, `extensions` | 規範文の意味を表すフィールド。位置の情報や字面を含まない |
+| `TERM-WS-001` | ワークスペース | `workspace`, `workspaceId`, `--workspace` | 1つの`.spec/bitz.yaml`、仕様文書、所有するコード・テストから成る単位 |
+| `TERM-WS-002` | 単一ワークスペース | - | 複合ワークスペースを宣言しない構成（Gitのリポジトリのルートの設定が`multiWorkspace`を宣言しないときは、その下で`multiWorkspace`を宣言した設定で決まる構成も含む）、または複合ワークスペースの除外した範囲の中で`multiWorkspace`を宣言しない設定で決まる構成。指定したパスまたは現在のディレクトリから親の方向へ探し、最初に見つかった`.spec/bitz.yaml`で1つのワークスペースを決める |
+| `TERM-WS-003` | 複合ワークスペース | `multiWorkspace` | 1つのGitリポジトリに複数の`.spec/`を置き、複合ワークスペースのルートの設定の`multiWorkspace.members`で束ねた構成 |
+| `TERM-WS-008` | メンバー | `multiWorkspace.members[]` | カタログへ明示登録した子のワークスペース。入れ子にできない。ルートワークスペースを含まない |
+| `TERM-WS-011` | 起点ワークスペース | `workspace` | `context`のすべての起点を所有し、上限と非修飾IDの解決の基準になるワークスペース |
+
+</details>

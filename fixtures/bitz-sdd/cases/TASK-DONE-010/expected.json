@@ -1,0 +1,23 @@
+{
+  "exitCode": 3,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.19.0",
+    "operation": "task-done",
+    "status": "error",
+    "dryRun": false,
+    "tasks": [],
+    "docBuild": null,
+    "lint": null,
+    "diagnostics": [
+      {
+        "code": "EXT-CORE-UNAVAILABLE",
+        "severity": "error",
+        "path": null,
+        "line": null
+      }
+    ]
+  }
+}

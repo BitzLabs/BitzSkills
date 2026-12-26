@@ -1,0 +1,230 @@
+schemaVersion: "1.0"
+order: "7"
+domain: "検査・検証・環境診断"
+terms:
+  - id: "TERM-OPS-001"
+    ja: "検査"
+    en: "check"
+    identifiers:
+      - "check"
+    definition: "仕様文書、関係、トレース、Gitの差分を静的に検査する操作"
+    definedBy:
+      - "TECH-002"
+    notes: "定義元: TECH-002 §3"
+  - id: "TERM-OPS-002"
+    ja: "明示対象"
+    en: "selected targets"
+    identifiers:
+      - "scope: selected"
+    definition: "`check`または`verify`に指定した文書ID、規範文ID、仕様文書のパス"
+    definedBy:
+      - "TECH-023"
+    notes: "定義元: TECH-023 §2"
+  - id: "TERM-OPS-003"
+    ja: "変更範囲の検査"
+    en: "changed-only check"
+    identifiers:
+      - "scope: changed"
+    definition: "引数なしの`check`。Gitの変更パスを所有する文書へ写し（コードとテストは逆索引でREQとTECHへ写す）、その文書、強い関係の閉包、直接の逆参照を完全検査する"
+    definedBy:
+      - "TECH-023"
+    forbid:
+      - "引数なしcheck"
+    notes: "定義元: TECH-023 §3、TECH-023 §6"
+  - id: "TERM-OPS-004"
+    ja: "直接の逆参照"
+    en: "direct reverse reference"
+    definition: "文書の集合の外にある仕様文書のうち、自身の`relations`（5種のどれでもよい）で、集合内の文書またはその規範文を1段で参照しているもの"
+    definedBy:
+      - "TECH-023"
+    notes: "影響候補の「強い関係の直接の逆参照」（強い関係だけ、状態`approved`だけ）とは別の範囲。定義元: TECH-023 §3"
+  - id: "TERM-OPS-005"
+    ja: "全体検査"
+    en: "full check"
+    identifiers:
+      - "--full"
+      - "scope: full"
+    definition: "1つのワークスペースのすべての仕様文書を検査する`check`。Git不在などで変更範囲の検査が縮退した場合も含む"
+    definedBy:
+      - "TECH-023"
+    notes: "全体操作とは別（TECH-001 §2）。定義元: TECH-023 §2"
+  - id: "TERM-OPS-006"
+    ja: "変更集合"
+    en: "change set"
+    definition: "基準版からの変更パスの集合"
+    definedBy:
+      - "TECH-023"
+    notes: "定義元: TECH-023 §5"
+  - id: "TERM-OPS-007"
+    ja: "完全検査"
+    en: "full inspection"
+    identifiers:
+      - "checkedDocumentCount"
+      - "checkedStatementCount"
+    definition: "対象の文書を完全に解析して検査すること"
+    definedBy:
+      - "TECH-023"
+    notes: "定義元: TECH-023 §3"
+  - id: "TERM-OPS-008"
+    ja: "影響候補"
+    en: "impact candidates"
+    identifiers:
+      - "SPEC-IMPACT-OUTDATED-001"
+    definition: "パスが変わったREQまたはTECHへ、直接の逆参照で強く依存する`approved`の文書。警告で示す"
+    definedBy:
+      - "TECH-023"
+    notes: "定義元: TECH-023 §8"
+  - id: "TERM-OPS-009"
+    ja: "TASK境界"
+    en: "TASK boundary"
+    identifiers:
+      - "SPEC-TASK-BOUNDARY-001"
+      - "SPEC-TASK-BOUNDARY-002"
+    definition: "変更許可パスで決まる、変更してよい範囲。TASKを明示した`check`だけが強制する"
+    definedBy:
+      - "TECH-023"
+      - "TECH-021"
+    notes: "定義元: TECH-023 §7、TECH-021 §5.2"
+  - id: "TERM-OPS-010"
+    ja: "検証"
+    en: "verify"
+    identifiers:
+      - "verify"
+    definition: "対象規範文に対応するテストコマンドを実行する操作"
+    definedBy:
+      - "TECH-002"
+    notes: "定義元: TECH-002 §3"
+  - id: "TERM-OPS-011"
+    ja: "引数なしの検証"
+    en: "verify all"
+    identifiers:
+      - "scope: all"
+    definition: "引数なしの`verify`。`approved`のREQ、規範文を持つ`approved`のTECH、規範文を持たず`tests`を宣言する`approved`のTECHを対象にする"
+    definedBy:
+      - "TECH-024"
+    notes: "定義元: TECH-024 §7"
+  - id: "TERM-OPS-012"
+    ja: "検証対象"
+    en: "target"
+    identifiers:
+      - "targetResults[].target"
+    definition: "明示対象、または引数なしの検証で選んだ文書を、正規化・重複排除したもの。対象ごとにコンテキストを解決する"
+    definedBy:
+      - "TECH-024"
+    notes: "参照先とは別（TECH-001 §2）。定義元: TECH-024 §3、TECH-024 §7"
+  - id: "TERM-OPS-013"
+    ja: "検証証跡"
+    en: "verification evidence"
+    identifiers:
+      - "targetResults[]"
+    definition: "検証対象、コンテキスト、規範文、テスト割当て、結果を結び付けた記録の正本"
+    definedBy:
+      - "TECH-024"
+    notes: "定義元: TECH-024 §8"
+  - id: "TERM-OPS-014"
+    ja: "検証済み"
+    en: "verified"
+    definition: "検証対象の状態が通過状態、`contextDigest`がnullでない、対象のすべての`MUST`にテスト対応がある、すべての`bindingRefs`がちょうど1件の成功したコマンドを参照する、の4つを満たすこと。特定のコンテキストのハッシュ値、コード、テスト、環境に対する実行時の述語で、文書の状態ではない"
+    definedBy:
+      - "TECH-024"
+    notes: "定義元: TECH-024 §8"
+  - id: "TERM-OPS-015"
+    ja: "テスト割当て"
+    en: "binding"
+    identifiers:
+      - "bindingRefs[]"
+      - "bindingId"
+    definition: "ワークスペースとコマンド名の組ごとにまとめた、テストの実行単位"
+    definedBy:
+      - "TECH-024"
+    forbid:
+      - "binding"
+    notes: "別の用法がある（TECH-001 §2）。禁止語補足: binding（本文で）。文脈依存の非推奨語（forbid 除外）: バインディング。識別子補足: `bindingId` の形式は `<workspace-id>::<command-name>`。定義元: TECH-024 §3"
+  - id: "TERM-OPS-016"
+    ja: "テストコマンド"
+    en: "test command"
+    identifiers:
+      - "verify.commands"
+    definition: "`bitz.yaml`に宣言した、テストを実行するコマンド"
+    definedBy:
+      - "TECH-017"
+    notes: "定義元: TECH-017 §6"
+  - id: "TERM-OPS-017"
+    ja: "引数列テンプレート"
+    en: "argv template"
+    identifiers:
+      - "argv"
+      - "{tests}"
+    definition: "コマンドの引数列。`{tests}`は対象のテストのパスへ展開する"
+    definedBy:
+      - "TECH-017"
+    notes: "定義元: TECH-017 §6"
+  - id: "TERM-OPS-018"
+    ja: "作業ディレクトリ"
+    en: "working directory"
+    identifiers:
+      - "cwd"
+    definition: "コマンドを実行するディレクトリ。指定がなければワークスペースのルート"
+    definedBy:
+      - "TECH-017"
+      - "TECH-024"
+    notes: "定義元: TECH-017 §6、TECH-024 §5"
+  - id: "TERM-OPS-019"
+    ja: "実効タイムアウト"
+    en: "effective timeout"
+    identifiers:
+      - "--timeout"
+      - "verify.timeoutSeconds"
+    definition: "1〜3600秒の範囲で、CLIの指定と設定の小さい方"
+    definedBy:
+      - "TECH-024"
+    notes: "定義元: TECH-024 §5.2"
+  - id: "TERM-OPS-020"
+    ja: "終了種別"
+    en: "termination"
+    identifiers:
+      - "termination"
+    definition: "テストコマンドの終わり方"
+    definedBy:
+      - "TECH-024"
+    notes: "識別子補足: `termination` の値は `exit`、`spawn_error`、`signal`、`timeout`。定義元: TECH-024 §6"
+  - id: "TERM-OPS-021"
+    ja: "環境診断"
+    en: "doctor"
+    identifiers:
+      - "doctor"
+    definition: "導入、設定、互換性、実行環境を診断する操作"
+    definedBy:
+      - "TECH-002"
+    notes: "「診断」単独は結果と診断（08-results.yaml）の「診断」を指す。定義元: TECH-002 §3"
+  - id: "TERM-OPS-022"
+    ja: "検査項目"
+    en: "check"
+    identifiers:
+      - "checks[]"
+      - "checks[].name"
+    definition: "`doctor`の個々の検査。継続単位でもある"
+    definedBy:
+      - "TECH-025"
+    forbid:
+      - "check item"
+      - "doctor check"
+    notes: "定義元: TECH-025 §3"
+  - id: "TERM-OPS-023"
+    ja: "縮退"
+    en: "degradation"
+    identifiers:
+      - "SPEC-GIT-DEGRADED-001"
+      - "lostGuarantees"
+    definition: "Gitを使えないときに、失われる保証を明示して処理を続けること。単一ワークスペースだけに適用する"
+    definedBy:
+      - "TECH-008"
+      - "TECH-025"
+    notes: "定義元: TECH-008 §8、TECH-025 §6"
+  - id: "TERM-OPS-024"
+    ja: "Git不在"
+    en: "Git absent"
+    definition: "下限未満、見つからない、または実行できないGit"
+    definedBy:
+      - "TECH-013"
+    notes: "定義元: TECH-013 §4"

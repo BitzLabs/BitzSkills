@@ -106,3 +106,43 @@ P3 の初めに、利用者が決める（再検分の指摘による）。2026-
 
 - 移した後に、CI と Gate C の認定の道具が、移す前と同じ件数の単体試験を集めること（P2 で確かめる）
 - `.spec/bitz.yaml` の `arch` などのコマンドの形（P3 の設計で決める。基準版は既定を持たないと 2026-12-21 に決めた）
+
+<details>
+<summary>この仕様で登場する用語</summary>
+
+| ID | 用語 | 識別子 | 定義 |
+|---|---|---|---|
+| `TERM-CONF-003` | 適合試験 | `run_conformance.py` | Coreに対して適合fixtureを実行する試験 |
+| `TERM-CONF-004` | 単体試験 | `tests/bitz-core/` | Core固有の試験 |
+| `TERM-CONF-012` | 認定 | `certify_gate_a.py`, `certify_gate_b.py`, `certify_gate_c.py` | 固定した認定コマンドで、コミット済みの`HEAD`のクリーンな作業ツリーと独立した新しいチェックアウトで全件を実行して合否を決め、結果と実行環境を記録すること |
+| `TERM-CONF-014` | Step | `--step N` | 実装計画の工程の単位。0、0-P、0B、1〜6がある |
+| `TERM-CTX-001` | コンテキスト | `context` | 起点と目的から完全解決した解釈材料。提示を含まず、そのハッシュ値がコンテキストのハッシュ値 |
+| `TERM-CTX-004` | 目的 | `--purpose` | 閉包の規則を選ぶ指定。解釈、実装、検証の3つ |
+| `TERM-CTX-020` | 通過状態 | `passed`, `passed_with_warnings` | `context`、`check`、`verify`の結果の状態のうち、次の段階へ進める2つ。`context`では、さらに`resolution.complete: true`とコンテキストのハッシュ値が要る |
+| `TERM-EARS-006` | 理由 | `[REASON]`, `reason` | `SHOULD`の理由。`MUST`と`MAY`には付けない |
+| `TERM-FLOW-005` | 純粋核 | - | 値を受け取って値を返し、ファイル、環境、時刻、乱数、通信、プロセス、画面を直接扱わない部分 |
+| `TERM-FLOW-007` | 試験の層 | `unit`, `integration`, `e2e`, `arch`, `conformance` | 使ってよい外部への依存で分けた試験の区分 |
+| `TERM-FLOW-008` | 分岐カバレッジ | - | コードの分岐のうち、試験が通したものの割合。純粋核の変更した行の分岐で測る |
+| `TERM-OPS-001` | 検査 | `check` | 仕様文書、関係、トレース、Gitの差分を静的に検査する操作 |
+| `TERM-OPS-010` | 検証 | `verify` | 対象規範文に対応するテストコマンドを実行する操作 |
+| `TERM-PROD-002` | Core | `bitz-core`, `bitz` | EARS-AIの構文解析と意味中間表現、仕様文書モデル、閉包とコンテキストのハッシュ値、静的検査、テストコマンドの実行、共通の結果・診断・終了コード・レポートを所有する実装 |
+| `TERM-PROD-003` | `bitz`コマンド | `bitz` | Coreを起動するコマンド。どの導入経路でも名前は`bitz`とする |
+| `TERM-PROD-004` | 公開操作 | `context`, `check`, `verify`, `doctor` | Coreが提供する4つの操作 |
+| `TERM-PROD-006` | スキル | `bitz-sdd` | Agent Pluginsの`skills/`に置く自然言語の手順で、アダプターの一形態。通常の利用では`bitz-core`とSDD用のスキル（`bitz-sdd`）を導入する |
+| `TERM-PROD-007` | プラグイン | `bitz-core`, `bitz-sdd` | Agent Plugins準拠の配布単位。`bitz-core`、`bitz-sdd`、任意の独立した拡張がある |
+| `TERM-REL-010` | 起点 | `roots`, `root` | コンテキストの出発点として指定する文書IDまたは規範文ID |
+| `TERM-REL-024` | 役割 | `role`, `documentRole` | 閉包に含まれる文書の分類。TECH-001 §1.2 の表の上から最初に当てはまるものを使う |
+| `TERM-REL-026` | カバレッジ | `coverage` | 対象規範文を規範強度ごとに、全体、対応済み、テスト済み、未対応、未テストに分けた集計 |
+| `TERM-RES-001` | 結果 | `schemas/result.schema.json` | すべての操作が共有する結果の形 |
+| `TERM-RES-005` | 終了コード | - | 0〜3は結果の状態に対応する。4は引数不正 |
+| `TERM-RES-010` | 診断コード | `code` | 診断の永続的な識別子。基本の形は`<OWNER>-<AREA>-<NNN>`。再利用と意味の変更を禁止する |
+| `TERM-SPEC-003` | 要求（REQ） | `REQ`, `kind: requirement` | 利用者が期待する振る舞い、または制約を記述する中心的な契約 |
+| `TERM-SPEC-005` | 決定記録（ADR） | `ADR`, `kind: decision` | 重要な判断と理由の記録。実装パスやテストコマンドを所有しない |
+| `TERM-SPEC-006` | タスク（TASK） | `TASK`, `kind: task` | 進行中の作業を一時的に分割したもの。要求やIssueの代わりではない |
+| `TERM-SPEC-007` | 文書ID | `id`, `documentId` | ワークスペースの中で一意な、意味を持たない安定した識別子。形式は接頭辞、`-`、3桁以上の数字 |
+| `TERM-SPEC-010` | 本文 | `bodyText` | フロントマターの終わりから文書の末尾まで |
+| `TERM-SPEC-020` | 変更許可パス | `changes` | TASKのフロントマターのフィールド。変更してよいファイルのパスと、末尾が`/`のディレクトリの接頭辞を並べる |
+| `TERM-SPEC-024` | 基準版 | `--base`, `revision.base` | Gitで比較する元の版。`--base`があればそのコミット、なければ`HEAD` |
+| `TERM-WS-026` | 設定ファイル | `.spec/bitz.yaml` | ワークスペースの設定の正本 |
+
+</details>

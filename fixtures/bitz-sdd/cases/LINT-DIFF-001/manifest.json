@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0",
+  "id": "LINT-DIFF-001",
+  "description": "基準版に既存在警告（GLOSSARY-FORBID-TERM・ADR-SIZE）があり現行で増えていない場合、lint --only-new-warnings は警告 0 件で passed・終了コード 0 になる",
+  "covers": [
+    "ADR-SIZE",
+    "GLOSSARY-FORBID-TERM"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--only-new-warnings",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work"
+    }
+  ]
+}

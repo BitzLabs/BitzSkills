@@ -14,14 +14,14 @@
 | 状態 | `approved` |
 | 元パス | `.spec/technical/TECH-001.md` |
 | 宣言関係 | related: [REQ-009](REQ-009.md), related: [REQ-015](REQ-015.md), related: [REQ-018](REQ-018.md) |
-| 逆引き関係 | exit ← [PLAN-013](PLAN-013.md) (`TECH-001`), related ← [PLAN-013](PLAN-013.md) (`TECH-001`), related ← [REQ-018](REQ-018.md) (`TECH-001`), requires ← [TASK-048](TASK-048.md) (`TECH-001`) |
+| 逆引き関係 | exit ← [PLAN-013](../archive/PLAN-013.md) (`TECH-001`), related ← [PLAN-013](../archive/PLAN-013.md) (`TECH-001`), related ← [PLAN-014](../archive/PLAN-014.md) (`TECH-001`), related ← [PLAN-016](../archive/PLAN-016.md) (`TECH-001`), related ← [REQ-018](REQ-018.md) (`TECH-001`), related ← [REQ-019](REQ-019.md) (`TECH-001`), related ← [REQ-024](REQ-024.md) (`TECH-001`), requires ← [TASK-048](../archive/TASK-048.md) (`TECH-001`), requires ← [TASK-049](../archive/TASK-049.md) (`TECH-001`), requires ← [TASK-054](../archive/TASK-054.md) (`TECH-001`) |
 
 
 # TECH-001 用語集の多義語書き分け・訳語決定・改訂履歴・識別子改名表
 
 ## Context
 
-本書は、旧 [docs/用語集.md](../../docs/用語集.md) のうち、構造化用語定義（`.spec/glossary/01-product.yaml`〜`10-flow.yaml`、閲覧用 `docs/glossary.md`）および [表記規則](../../docs/表記規則.md) §11（用語集の使い方）へ収まらない補助対照表・多義語の書き分け・訳語の決定経緯・改訂履歴・識別子の改名表（ADR-047）を `.spec/` 正本として保持する規範文なしの技術資料である（`MS-001` 構成 2 / `PLAN-013` / `REQ-018`）。
+本書は、旧 [docs/用語集.md](../../docs/glossary.md) のうち、構造化用語定義（`.spec/glossary/01-product.yaml`〜`10-flow.yaml`、閲覧用 `docs/glossary.md`）および [表記規則](../../docs/表記規則.md) §11（用語集の使い方）へ収まらない補助対照表・多義語の書き分け・訳語の決定経緯・改訂履歴・識別子の改名表（ADR-047）を `.spec/` 正本として保持する規範文なしの技術資料である（`MS-001` 構成 2 / `PLAN-013` / `REQ-018`）。
 
 なお、旧 `docs/用語集.md` §14（仕様側の課題）に記録していた「定義文がない語（19 語）」および「記述の食い違い・曖昧さ」は、2026-10-13 までにすべて解消済み（未解消 0 件）であるため、独立した `NOTE` には移管せず §4 の改訂履歴に解消経緯を保持している。
 また、本書の §2（多義語の書き分け）および §3（訳語の決定）は、多義語の見出し語や不採用とした旧訳語候補を歴史記録としてそのまま記載しているため、`bitz-sdd lint` で本書自身に対する `GLOSSARY-FORBID-TERM`（`warning`、終了コード 0）が検出される。これは歴史記録を保持するうえで既知の許容警告とする（`PLAN-013` 決めたこと #3）。
@@ -220,7 +220,7 @@
 
 ## 5. 識別子の改名（ADR-047・旧 付録A）
 
-2026-09-17に、複合ワークスペースの識別子を次のとおり改めた（[ADR-047](../../docs/02.設計書/10_決定記録/ADR-047_複合ワークスペースの識別子をmultiWorkspaceへ改名する.md)）。
+2026-09-17に、複合ワークスペースの識別子を次のとおり改めた（[ADR-047](../../docs/specs/ADR-047.md)）。
 初版の§4.7のうち、識別子の改名表を移したものである（本文の書き換え表は[表記規則](../../docs/表記規則.md) §9へ移した）。
 
 | 種類 | 改名前 | 改名後 |
@@ -242,3 +242,153 @@
 ## Verification
 
 本書は規範文を持たない補助仕様であり、`bitz check --full` での文書整合（H1・フロントマター・関係・規範文 0 件）、`bitz-sdd lint` でのリンク整合、および `REQ-018:AC-03`〜`AC-05` の試験（`tests/tools/test_self_glossary_spec.py`）と `bitz-sdd doc build --check` により生成と整合を確認する。
+
+<details>
+<summary>この仕様で登場する用語</summary>
+
+| ID | 用語 | 識別子 | 定義 |
+|---|---|---|---|
+| `TERM-CONF-001` | 適合fixture | `fixtureId` | Coreに依存せずに固定した、適合試験の入力と期待値の組。1件は、1回の起動、1つの原因、1つの状態、1つの終了コードに限る |
+| `TERM-CONF-002` | matrix | - | 適合fixtureのIDと、期待する結果の一覧。実装は行を削除・緩和できない（変更は適合fixture仕様 §1.1の手続きによる） |
+| `TERM-CONF-005` | 診断の網羅表 | `fixtures/core/conformance/diagnostic-coverage.json` | 診断レジストリの各条件を、どの適合fixtureで確かめているかを、根拠と根拠文書のパスとともに記録したレビュー済みの対応表。監査は診断レジストリの構造化表との1対1の整合と根拠文書の実在を検査する |
+| `TERM-CONF-007` | harness | `run_conformance.py`, `harness.py` | fixtureの準備手順、実行、比較を行う側のプログラム |
+| `TERM-CONF-009` | 準備の処理 | `setup.operations[]` | 基準版コミットの後に順番に適用する、閉じた集合の処理 |
+| `TERM-CONF-010` | 正規化器 | - | 比較の前に、実行ごとに変わる値（所要時間、コミットIDなど）だけを除く処理 |
+| `TERM-CONF-011` | golden | `SINGLE-042`, `MULTI-002-01` | 基準として固定した正しい値。固定した入力から、互いに独立した2系統の計算で求めた正規JSONとコンテキストのハッシュ値で、ほかのfixtureも再利用して比べる |
+| `TERM-CONF-014` | Step | `--step N` | 実装計画の工程の単位。0、0-P、0B、1〜6がある |
+| `TERM-CONF-015` | 性能fixture | `fixtures/core/performance/` | 性能の回帰を検出するための入力と測定基準。適合fixtureではない |
+| `TERM-CONF-017` | corpus | - | 検証に使う固定の入力の集まり。golden値を求めた入力を「golden corpus」と呼ぶ |
+| `TERM-CONF-018` | target vector | `fixtures/core/conformance/targets/cases.json` | 対象展開（`TargetExpansion`）の期待値を、起点の種類（REQ、規範文のあるTECH、規範文のないTECH、規範文、TASK、ADR）と目的の18の組合せと、グラフの7つのケースについて固定したもの。監査が参照計算と比べる。Coreの実行を保証するものではない |
+| `TERM-CTX-001` | コンテキスト | `context` | 起点と目的から完全解決した解釈材料。提示を含まず、そのハッシュ値がコンテキストのハッシュ値 |
+| `TERM-CTX-002` | コンテキスト一式 | - | 目的に応じて解決した文書、制約台帳、カバレッジ、コンテキストのハッシュ値を返す`context`の結果。AIが読むべき仕様の一式 |
+| `TERM-CTX-004` | 目的 | `--purpose` | 閉包の規則を選ぶ指定。解釈、実装、検証の3つ |
+| `TERM-CTX-005` | 詳細度 | `--detail` | 提示する量の指定。完全解決と制約台帳は変えない |
+| `TERM-CTX-006` | 提示形式 | `documents[].projection` | 文書ごとの提示の形。値ごとに必須のフィールドと禁止するフィールドが決まる |
+| `TERM-CTX-008` | 制約台帳 | `constraintLedger` | 適用可能な文書の対象規範文を1回ずつ保持する一覧。各項目は`id`、`documentId`、`documentRole`と、`extensions`を除く意味フィールドを持つ。どの詳細度でも省略しない |
+| `TERM-CTX-010` | ハッシュ値の材料 | - | コンテキストのハッシュ値の計算に使う値の集合 |
+| `TERM-CTX-011` | 正規JSON | - | RFC 8785（JSON Canonicalization Scheme）に従って直列化したJSON |
+| `TERM-CTX-014` | 取得後の仕様変更の検出 | `--expect-digest` | コンテキスト一式が古くなっていないかを、書込みの直前などに同じリクエストを再実行して確かめること。一致しなければ停止する |
+| `TERM-CTX-020` | 通過状態 | `passed`, `passed_with_warnings` | `context`、`check`、`verify`の結果の状態のうち、次の段階へ進める2つ。`context`では、さらに`resolution.complete: true`とコンテキストのハッシュ値が要る |
+| `TERM-EARS-001` | EARS-AI | `earsAi` | 自然言語の要求へ、安定したID、実行主体、発動条件、規範強度、期待結果を付ける要求記述言語 |
+| `TERM-EARS-002` | 規範文 | `statement` | IDを持つ1行の要求の文。行の継続を認めない |
+| `TERM-EARS-005` | 規範強度 | `[MUST]`, `[SHOULD]`, `[MAY]`, `modality` | 義務の強さ。`MUST`は必須、`SHOULD`は推奨、`MAY`は任意 |
+| `TERM-EARS-006` | 理由 | `[REASON]`, `reason` | `SHOULD`の理由。`MUST`と`MAY`には付けない |
+| `TERM-EARS-007` | 処理種別 | `[THEN]`, `[GENERATE]`, `[CONSTRAINT]`, `operation` | `THEN`は観測できる応答、`GENERATE`は推論を伴う成果物の生成、`CONSTRAINT`は実装・品質・非機能・禁止の制約 |
+| `TERM-EARS-008` | 拡張タグ | `[<namespace>:<TERM>]`, `[<namespace>:<TERM>=<value>]`, `extensions` | 規範文に付ける名前空間付きのタグ。値は省略できる。Core 1.0は意味を解釈せずに保持する |
+| `TERM-EARS-009` | Coreタグ | - | EARS-AI Coreが定める13のタグ（`[ACTOR:<identifier>]`、`[ALWAYS]`、`[WHEN]`、`[WHILE]`、`[WHERE]`、`[IF_ERROR]`、`[MUST]`、`[SHOULD]`、`[MAY]`、`[REASON]`、`[THEN]`、`[GENERATE]`、`[CONSTRAINT]`）。規範文IDと拡張タグは含まない |
+| `TERM-EARS-010` | オペランド | - | タグに続けて書く必須の値（発動条件・`[REASON]`・処理種別の後の`text`と、`[ACTOR:`の後の識別子）。値がない、または`text`を正規化した後に空であることをオペランドの不足という |
+| `TERM-EARS-011` | 意味中間表現 | - | 規範文から決定論的に作る派生の表現。ID、位置、実行主体、発動条件、規範強度、理由、処理種別、拡張タグを保持する。正本のファイルとして保存しない |
+| `TERM-EARS-013` | 走査器 | - | 改行を正規化し、行単位の状態機械で規範文の候補を出す部品 |
+| `TERM-EARS-014` | 字句解析器 | - | 行を左から右へ1回走査してトークンを返す部品 |
+| `TERM-EARS-015` | 構文解析器 | - | ID、重複、タグの順序、句点などを検証し、同じ入力から同じ意味中間表現を返す部品 |
+| `TERM-EARS-016` | 直列化器 | - | 規範文を正規のタグの順へ整形できるが、意味を変えない部品。Core 1.0は公開の`bitz fmt`を提供しない |
+| `TERM-EARS-017` | 適合レベル | `C0`, `C1`, `C2`, `C3` | EARS-AIへの適合の段階。C0 Syntax、C1 Core、C2 Trace、C3 Verified |
+| `TERM-FLOW-001` | SDDフロー | - | Coreの公開操作を使って開発を進める、アダプターとスキルの契約。Coreはフローの状態を保持しない |
+| `TERM-FLOW-002` | 簡易フロー | - | 通常のバグ修正、局所的な機能、リファクタリング向けの流れ |
+| `TERM-FLOW-003` | 完全フロー | - | 公開API、永続データ、セキュリティ、費用、法令、SLO、複数モジュールに影響する変更向けの流れ。要求と設計のレビューを加える |
+| `TERM-FLOW-005` | 純粋核 | - | 値を受け取って値を返し、ファイル、環境、時刻、乱数、通信、プロセス、画面を直接扱わない部分 |
+| `TERM-FLOW-006` | 外殻 | - | ファイル、環境、通信、画面などの入出力を扱う部分。純粋核を呼び、薄く保つ |
+| `TERM-FLOW-007` | 試験の層 | `unit`, `integration`, `e2e`, `arch`, `conformance` | 使ってよい外部への依存で分けた試験の区分 |
+| `TERM-FLOW-008` | 分岐カバレッジ | - | コードの分岐のうち、試験が通したものの割合。純粋核の変更した行の分岐で測る |
+| `TERM-FLOW-009` | 構造メモ | - | 変えるモジュールの責務、純粋核と外殻の境界、規範文ごとの試験の層の3点を、TASKか作業計画に書いたもの |
+| `TERM-OPS-001` | 検査 | `check` | 仕様文書、関係、トレース、Gitの差分を静的に検査する操作 |
+| `TERM-OPS-003` | 変更範囲の検査 | `scope: changed` | 引数なしの`check`。Gitの変更パスを所有する文書へ写し（コードとテストは逆索引でREQとTECHへ写す）、その文書、強い関係の閉包、直接の逆参照を完全検査する |
+| `TERM-OPS-004` | 直接の逆参照 | - | 文書の集合の外にある仕様文書のうち、自身の`relations`（5種のどれでもよい）で、集合内の文書またはその規範文を1段で参照しているもの |
+| `TERM-OPS-005` | 全体検査 | `--full`, `scope: full` | 1つのワークスペースのすべての仕様文書を検査する`check`。Git不在などで変更範囲の検査が縮退した場合も含む |
+| `TERM-OPS-006` | 変更集合 | - | 基準版からの変更パスの集合 |
+| `TERM-OPS-008` | 影響候補 | `SPEC-IMPACT-OUTDATED-001` | パスが変わったREQまたはTECHへ、直接の逆参照で強く依存する`approved`の文書。警告で示す |
+| `TERM-OPS-009` | TASK境界 | `SPEC-TASK-BOUNDARY-001`, `SPEC-TASK-BOUNDARY-002` | 変更許可パスで決まる、変更してよい範囲。TASKを明示した`check`だけが強制する |
+| `TERM-OPS-010` | 検証 | `verify` | 対象規範文に対応するテストコマンドを実行する操作 |
+| `TERM-OPS-011` | 引数なしの検証 | `scope: all` | 引数なしの`verify`。`approved`のREQ、規範文を持つ`approved`のTECH、規範文を持たず`tests`を宣言する`approved`のTECHを対象にする |
+| `TERM-OPS-012` | 検証対象 | `targetResults[].target` | 明示対象、または引数なしの検証で選んだ文書を、正規化・重複排除したもの。対象ごとにコンテキストを解決する |
+| `TERM-OPS-015` | テスト割当て | `bindingRefs[]`, `bindingId` | ワークスペースとコマンド名の組ごとにまとめた、テストの実行単位 |
+| `TERM-OPS-016` | テストコマンド | `verify.commands` | `bitz.yaml`に宣言した、テストを実行するコマンド |
+| `TERM-OPS-019` | 実効タイムアウト | `--timeout`, `verify.timeoutSeconds` | 1〜3600秒の範囲で、CLIの指定と設定の小さい方 |
+| `TERM-OPS-020` | 終了種別 | `termination` | テストコマンドの終わり方 |
+| `TERM-OPS-021` | 環境診断 | `doctor` | 導入、設定、互換性、実行環境を診断する操作 |
+| `TERM-OPS-022` | 検査項目 | `checks[]`, `checks[].name` | `doctor`の個々の検査。継続単位でもある |
+| `TERM-PROD-002` | Core | `bitz-core`, `bitz` | EARS-AIの構文解析と意味中間表現、仕様文書モデル、閉包とコンテキストのハッシュ値、静的検査、テストコマンドの実行、共通の結果・診断・終了コード・レポートを所有する実装 |
+| `TERM-PROD-003` | `bitz`コマンド | `bitz` | Coreを起動するコマンド。どの導入経路でも名前は`bitz`とする |
+| `TERM-PROD-004` | 公開操作 | `context`, `check`, `verify`, `doctor` | Coreが提供する4つの操作 |
+| `TERM-PROD-006` | スキル | `bitz-sdd` | Agent Pluginsの`skills/`に置く自然言語の手順で、アダプターの一形態。通常の利用では`bitz-core`とSDD用のスキル（`bitz-sdd`）を導入する |
+| `TERM-PROD-007` | プラグイン | `bitz-core`, `bitz-sdd` | Agent Plugins準拠の配布単位。`bitz-core`、`bitz-sdd`、任意の独立した拡張がある |
+| `TERM-PROD-008` | 対応機能 | `context.v1`, `multiWorkspace.v1` | `doctor --require-capability`で有無を確かめる機能の識別子。未知のものは不足として扱う |
+| `TERM-PROD-009` | プロファイル | `profiles` | Coreを変えずに、名前空間付きの拡張タグの語彙を解釈する個々の拡張。それを所有するプラグインが提供する。Core 1.0はプロファイルを実行しない |
+| `TERM-REL-001` | 関係 | `relations`, `relation` | 文書から文書または規範文への型付きの参照 |
+| `TERM-REL-002` | 関係型 | `requires`, `refines`, `addresses`, `supersedes`, `related` | 関係の種類。本文では識別子で書く |
+| `TERM-REL-003` | 強い関係 | `unresolvedStrongRelations` | `related`以外の4種の関係。参照切れ、型違反、禁止された循環は失敗 |
+| `TERM-REL-005` | 参照元 | `crossWorkspaceEdges[].source` | 関係を宣言した文書 |
+| `TERM-REL-006` | 参照先 | `crossWorkspaceEdges[].target` | 関係が指す文書または規範文 |
+| `TERM-REL-007` | エッジ | `reachedBy[]`, `<relation>:<source-id>` | 関係の参照1件 |
+| `TERM-REL-010` | 起点 | `roots`, `root` | コンテキストの出発点として指定する文書IDまたは規範文ID |
+| `TERM-REL-011` | 閉包 | - | 起点から、目的ごとの規則で関係をたどって得る文書の集合で、対象展開の`contextDocuments`と同じ。下方向の出発点から下方向へ具体化をたどり、そこから上方向へ依存をたどって得る。深さで打ち切らない（完全な閉包）。`related`はたどらない |
+| `TERM-REL-012` | 上方向 | - | 閉包を作るときに、文書から`requires`、`refines`、`addresses`の参照先を、辺の種類を区別せず終端までたどる向き |
+| `TERM-REL-013` | 下方向 | - | 閉包を作るときに、文書またはその規範文を`refines`する適用可能な文書を、逆向きに終端までたどる向き |
+| `TERM-REL-014` | 下方向の出発点 | - | 下方向をたどり始める文書。起点がREQ、TECH、ADRなら起点文書、規範文なら所有文書、TASKならその`addresses`の参照先の所有文書 |
+| `TERM-REL-015` | 強い関係の閉包 | - | 文書の集合から、4つの強い関係を前方へ推移的にたどった文書の集合。目的、適用可能性、`refines`の逆参照を扱わない。`check`の引数なしの完全検査に使う |
+| `TERM-REL-016` | 距離 | - | 起点を所有する文書を0とし、閉包を作るときにたどったエッジ1本を1段とした、起点からの最短の段数。置換済みの起点の後継と、TASKを起点にしたときの`addresses`の参照先の所有文書は1。下方向の文書へ戻る上方向のエッジは使わない。起点が複数のときは最小値。並び順と提示形式の判定に使い、ハッシュ値には含めない |
+| `TERM-REL-020` | 対象規範文 | `targetStatements` | 目的が`implement`または`verify`のときに義務の対象となる規範文。目的が`interpret`のときは空 |
+| `TERM-REL-021` | 隣接規範文 | `adjacentStatements`, `coverage.adjacent` | 規範文を起点にしたとき、同じ文書にあるほかの規範文のうち、対象規範文でないもの |
+| `TERM-REL-022` | 具体化文書 | `refinement` | 選択した文書または規範文を`refines`する適用可能な文書を、推移的に終端までたどって得た文書 |
+| `TERM-REL-024` | 役割 | `role`, `documentRole` | 閉包に含まれる文書の分類。TECH-001 §1.2 の表の上から最初に当てはまるものを使う |
+| `TERM-REL-026` | カバレッジ | `coverage` | 対象規範文を規範強度ごとに、全体、対応済み、テスト済み、未対応、未テストに分けた集計 |
+| `TERM-REL-030` | 軽量な索引 | - | すべての仕様文書を1回走査して作る索引。IDと関係の正引き・逆引き、パスの逆引き、規範文ごとのテスト対応を持つ |
+| `TERM-RES-001` | 結果 | `schemas/result.schema.json` | すべての操作が共有する結果の形 |
+| `TERM-RES-002` | 状態（結果の） | `status` | 操作全体またはワークスペースごとの結果。値は TECH-001 §1.3 の表のとおり |
+| `TERM-RES-005` | 終了コード | - | 0〜3は結果の状態に対応する。4は引数不正 |
+| `TERM-RES-007` | 全体結果 | `multiWorkspace`, `workspaces[]` | 全体操作の結果の外形。`workspace`を持たない |
+| `TERM-RES-008` | 単独結果 | `workspace` | 単独操作の結果の外形 |
+| `TERM-RES-009` | 診断 | `diagnostics[]` | 結果に含める、1件の問題の記述。`code`、`severity`、`resultStatus`、`summary`、`source`を持つ |
+| `TERM-RES-010` | 診断コード | `code` | 診断の永続的な識別子。基本の形は`<OWNER>-<AREA>-<NNN>`。再利用と意味の変更を禁止する |
+| `TERM-RES-012` | 重大度 | `severity` | 診断の表示上の重さ。結果の状態とは別の軸 |
+| `TERM-RES-014` | 発生元 | `source.kind` | 診断が生じた場所の種類と位置 |
+| `TERM-RES-015` | 要約（診断の） | `summary` | 人に向けた短い説明 |
+| `TERM-RES-016` | 推奨対処 | `suggestedAction` | 局所的な修正の提案 |
+| `TERM-RES-017` | 条件ID | `conditionId` | 診断を返す条件の永続的な識別子 |
+| `TERM-RES-018` | 診断レジストリ | - | Core 1.0が返す診断の条件の唯一の一覧 |
+| `TERM-RES-019` | 継続単位 | `continuation` | 診断を確定した後に、処理を続けられる最小の単位 |
+| `TERM-RES-020` | 継続判定の単位 | - | 非成功を局所化して処理を続ける最小のまとまり。`check`は文書とそこから出るエッジ、`context`と`verify`は対象の閉包、`verify`のコマンドはテスト割当て、`doctor`は検査項目。「別の単位」は根本の原因（具体的な診断）を持つ単位 |
+| `TERM-RES-022` | 依存遮断 | `SPEC-MULTI-DEPENDENCY-001` | 具体的な診断のない対象または検査項目が、別の単位の非成功のために、コンテキストまたはテスト割当てを構成できない場合、または依存する出力を得られない場合にだけ返す診断。同じ意味の遮断を重ねない |
+| `TERM-SPEC-001` | 仕様文書 | - | ワークスペースの`.spec/requirements/`、`technical/`、`decisions/`、`tasks/`の配下にあるMarkdownファイルの総称。種別（REQ、TECH、ADR、TASK）は置いたディレクトリで決まる |
+| `TERM-SPEC-002` | 文書種別 | `kind` | 文書の種類。配置するディレクトリで決まる |
+| `TERM-SPEC-003` | 要求（REQ） | `REQ`, `kind: requirement` | 利用者が期待する振る舞い、または制約を記述する中心的な契約 |
+| `TERM-SPEC-004` | 技術仕様（TECH） | `TECH`, `kind: technical` | 要求だけでは保持できない、外部から観測できる技術契約 |
+| `TERM-SPEC-005` | 決定記録（ADR） | `ADR`, `kind: decision` | 重要な判断と理由の記録。実装パスやテストコマンドを所有しない |
+| `TERM-SPEC-006` | タスク（TASK） | `TASK`, `kind: task` | 進行中の作業を一時的に分割したもの。要求やIssueの代わりではない |
+| `TERM-SPEC-007` | 文書ID | `id`, `documentId` | ワークスペースの中で一意な、意味を持たない安定した識別子。形式は接頭辞、`-`、3桁以上の数字 |
+| `TERM-SPEC-008` | 規範文ID | `<document-id>:<local-id>` | 規範文を識別する2階層のID |
+| `TERM-SPEC-009` | フロントマター | - | ファイル先頭の1つのYAML。前にBOM、空行、コメントを置かない |
+| `TERM-SPEC-010` | 本文 | `bodyText` | フロントマターの終わりから文書の末尾まで |
+| `TERM-SPEC-011` | 文書の状態 | `status` | 種別ごとの状態。REQとTECHは`draft`、`approved`、`outdated`、`rejected`。ADRは`proposed`、`accepted`、`rejected`、`superseded`。TASKは`open`、`done`、`cancelled` |
+| `TERM-SPEC-013` | 適用可能性 | `applicability` | 文書を規範として適用できるかどうか。文書の状態と目的に応じて決まる。強い関係の参照先にできるのは、`approved`のREQとTECH、`accepted`のADRだけ |
+| `TERM-SPEC-014` | 置換 | `supersedes` | 後継の文書が、同じ種別の旧文書を置き換えること |
+| `TERM-SPEC-015` | 置換済み | `superseded` | 置換された文書。ADRは状態`superseded`で表す。REQとTECHには状態の値がなく、`approved`の有効な後継から`supersedes`されたことで決まり、適用できなくなる |
+| `TERM-SPEC-016` | 後継 | `replacement` | 置換済みの文書を置き換えた文書 |
+| `TERM-SPEC-018` | 実装対応 | `implements` | 文書を実装するファイルのパス |
+| `TERM-SPEC-019` | テスト対応 | `tests[].path`, `tests[].covers`, `tests[].command` | テストファイル、それが対応する規範文ID（規範文を持たない文書では文書ID）、実行するコマンドの宣言。テストの十分性は証明しない |
+| `TERM-SPEC-020` | 変更許可パス | `changes` | TASKのフロントマターのフィールド。変更してよいファイルのパスと、末尾が`/`のディレクトリの接頭辞を並べる |
+| `TERM-SPEC-023` | 意味フィールド | `actor`, `activation`, `modality`, `reason`, `operation`, `extensions` | 規範文の意味を表すフィールド。位置の情報や字面を含まない |
+| `TERM-WS-001` | ワークスペース | `workspace`, `workspaceId`, `--workspace` | 1つの`.spec/bitz.yaml`、仕様文書、所有するコード・テストから成る単位 |
+| `TERM-WS-002` | 単一ワークスペース | - | 複合ワークスペースを宣言しない構成（Gitのリポジトリのルートの設定が`multiWorkspace`を宣言しないときは、その下で`multiWorkspace`を宣言した設定で決まる構成も含む）、または複合ワークスペースの除外した範囲の中で`multiWorkspace`を宣言しない設定で決まる構成。指定したパスまたは現在のディレクトリから親の方向へ探し、最初に見つかった`.spec/bitz.yaml`で1つのワークスペースを決める |
+| `TERM-WS-003` | 複合ワークスペース | `multiWorkspace` | 1つのGitリポジトリに複数の`.spec/`を置き、複合ワークスペースのルートの設定の`multiWorkspace.members`で束ねた構成 |
+| `TERM-WS-004` | ルートワークスペース | - | 複合ワークスペースのルートにあるワークスペース。カタログと共通の仕様文書を所有する |
+| `TERM-WS-005` | 複合ワークスペースのルート | - | ルートワークスペースのディレクトリ。Gitのリポジトリのルートとし、除外した範囲の中で入れ子の複合ワークスペースのルートを決めた場合はそのディレクトリとする。メンバーのパスと結果のパスの基準 |
+| `TERM-WS-006` | 除外した範囲 | `multiWorkspace.exclude` | ルートの設定の`multiWorkspace.exclude`に書いたディレクトリとその配下。その複合ワークスペースの外とみなし、中の設定をカタログと照合しない。所有境界は変えない |
+| `TERM-WS-007` | 入れ子の複合ワークスペース | - | 除外した範囲の中で`multiWorkspace`を宣言した設定をルートとする、外側から独立した複合ワークスペース。外側と同じGitリポジトリを使う |
+| `TERM-WS-008` | メンバー | `multiWorkspace.members[]` | カタログへ明示登録した子のワークスペース。入れ子にできない。ルートワークスペースを含まない |
+| `TERM-WS-009` | カタログ | `multiWorkspace.members` | ルートワークスペースと、ルートの設定の`multiWorkspace.members`で宣言したメンバーから成る、複合ワークスペースに参加するワークスペースの一覧。参加するワークスペースの正本 |
+| `TERM-WS-010` | 作業ワークスペース | - | 単独操作で、ローカルID、設定、レポートの出力先を決めるワークスペース |
+| `TERM-WS-011` | 起点ワークスペース | `workspace` | `context`のすべての起点を所有し、上限と非修飾IDの解決の基準になるワークスペース |
+| `TERM-WS-014` | ワークスペースのルート | - | `.spec/`を含むディレクトリ。仕様文書に書く相対パスの基準 |
+| `TERM-WS-015` | リポジトリのルート | - | 対象のGitリポジトリの最上位ディレクトリ |
+| `TERM-WS-016` | ローカルID | - | ワークスペースの中で一意な文書IDまたは規範文ID。別のワークスペースとの重複は許す |
+| `TERM-WS-017` | 修飾ID | `<workspace-id>::<document-id>`, `<workspace-id>::<statement-id>` | ワークスペースIDを付けたID。ワークスペースをまたぐ参照と、複合ワークスペースの結果で使う |
+| `TERM-WS-020` | 所有境界 | `SPEC-MULTI-OWNERSHIP-001` | 各ワークスペースが仕様文書、`implements`、`tests[].path`、`changes`、`cwd`として所有できる範囲。メンバーはそのルートの配下に限る。ルートワークスペースはメンバーの配下を所有できず、メンバーの`.spec/`自体も別のワークスペースから所有できない。判定は字句のパスのセグメント単位の包含で行い、実パスは使わない。`implements`と`tests[].path`は存在の検査より先に判定する。TASKの`changes`の差分のパスには所有の診断を出さず、TASK境界で照合する |
+| `TERM-WS-021` | 字句のパス | - | 宣言したパス、またはGitから得たパスを、UTF-8のセグメントの列にして各セグメントをUnicode NFCへ正規化したもの。比較と包含の判定は文字列だけで行い、ファイルシステムを読まない。シンボリックリンクは辿らない |
+| `TERM-WS-022` | 基準のルート | - | パスのセグメントを数え始めるディレクトリ。ワークスペースの相対パスはワークスペースのルート、メンバーのパスと除外のパスは複合ワークスペースのルート |
+| `TERM-WS-023` | 単独操作 | - | 作業ワークスペースを1つ選んで実行する操作。無関係なワークスペースを完全検査しない |
+| `TERM-WS-024` | 全体操作 | `--all-workspaces`, `scope: all-workspaces` | 複合ワークスペースのすべてのワークスペースを対象にする`check`、`verify`、`doctor` |
+| `TERM-WS-025` | 全体事前検査 | `stop-multi-workspace` | 全体操作の開始前に、カタログ、ID、パス、メンバーの設定、Gitの境界、非対応のメジャーバージョン、リソース上限、Gitが認識しているのにカタログに登録していない設定（除外した範囲を除く）を検査すること。非成功ならワークスペースの処理を始めず、`workspaces: []`で結果を返す |
+| `TERM-WS-026` | 設定ファイル | `.spec/bitz.yaml` | ワークスペースの設定の正本 |
+
+</details>

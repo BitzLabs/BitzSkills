@@ -57,6 +57,36 @@ graph LR
   PLAN_013["PLAN-013#58; リポジトリ自身の用語集を .spec/glossary/*.yaml と TECH-001 へ完全移行する（提案43 第4段・第2計画）"]
   PLAN_013_P1["PLAN-013/P1#58; 要件と計画"]
   PLAN_013_P2["PLAN-013/P2#58; 用語集の正本移管と検証"]
+  PLAN_014["PLAN-014#58; リポジトリ自身の設計書・詳細設計 26 文書を 27 件のベースライン TECH へ正本移管し用語集の definedBy を昇格する（提案43 第4段・第3計画）"]
+  PLAN_014_P1["PLAN-014/P1#58; 要件と計画"]
+  PLAN_014_P2["PLAN-014/P2#58; 27 ベースライン TECH の正本移管・承認・definedBy 昇格と検証"]
+  PLAN_015["PLAN-015#58; Git と PR の作業のスキル github-pr と、開始・統合・片付けの前の確認を作る（提案49 S3）"]
+  PLAN_015_P1["PLAN-015/P1#58; 決定と要求"]
+  PLAN_015_P2["PLAN-015/P2#58; 3つの確認"]
+  PLAN_015_P3["PLAN-015/P3#58; スキルと実地の試行"]
+  PLAN_016["PLAN-016#58; リポジトリ自身の決定記録 ADR 111 件を .spec/decisions/ へ正本移管し用語集 ADR-108 の definedBy を昇格する（提案43 第4段・第4計画）"]
+  PLAN_016_P1["PLAN-016/P1#58; 要件と計画"]
+  PLAN_016_P2["PLAN-016/P2#58; 111 ベースライン ADR の正本移管・承認・ADR-108 definedBy 昇格と検証"]
+  PLAN_017["PLAN-017#58; Issue の受付、返信、クローズのスキル github-issue を作る（提案49 S4）"]
+  PLAN_017_P1["PLAN-017/P1#58; 要求"]
+  PLAN_017_P2["PLAN-017/P2#58; スキルとひな形"]
+  PLAN_017_P3["PLAN-017/P3#58; このリポジトリでの試行"]
+  PLAN_018["PLAN-018#58; 変えたファイルを TASK の変更範囲と比べるコマンド scope を作る（提案50 W1）"]
+  PLAN_018_P1["PLAN-018/P1#58; 要求"]
+  PLAN_018_P2["PLAN-018/P2#58; 規範と実装"]
+  PLAN_018_P3["PLAN-018/P3#58; このリポジトリでの利用"]
+  PLAN_019["PLAN-019#58; plan.json と review.json のひな形生成・Core 結果取込み・証拠ハッシュ記入スクリプトを作る（提案50 W4）"]
+  PLAN_019_P1["PLAN-019/P1#58; 要求"]
+  PLAN_019_P2["PLAN-019/P2#58; 実装と検証"]
+  PLAN_020["PLAN-020#58; bitz-sdd lint に基準版から増えた警告だけを示す --only-new-warnings を加える（提案50 W6）"]
+  PLAN_020_P1["PLAN-020/P1#58; 要求"]
+  PLAN_020_P2["PLAN-020/P2#58; 規範・fixture・実装"]
+  PLAN_021["PLAN-021#58; bitz-sdd に TASK 完了処理をまとめる task done コマンドを加える（提案50 W5）"]
+  PLAN_021_P1["PLAN-021/P1#58; 要求"]
+  PLAN_021_P2["PLAN-021/P2#58; 規範・fixture・実装"]
+  PLAN_022["PLAN-022#58; 品質証拠の「今も有効」再確認記録を bitz-sdd と bitz-quality に加える（提案50 W3）"]
+  PLAN_022_P1["PLAN-022/P1#58; 要求"]
+  PLAN_022_P2["PLAN-022/P2#58; 規範・スキーマ・fixture・実装"]
   TASK_002["TASK-002#58; linksとgraphの規範とスキーマを書く"]
   TASK_003["TASK-003#58; linksとgraphのfixtureを作る"]
   TASK_004["TASK-004#58; linksとgraphを実装する"]
@@ -104,8 +134,28 @@ graph LR
   TASK_046["TASK-046#58; 方針ファイルの規範を書き、既定のブランチの版の読み取りと検証を作る"]
   TASK_047["TASK-047#58; GitHub の設定のチェックと、github-setup スキルの初版を作る"]
   TASK_048["TASK-048#58; リポジトリ自身の用語集 10 ファイル YAML 化・表記規則統合・参照切替・検証試験の実装"]
+  TASK_049["TASK-049#58; 設計書・詳細設計 26 原文書の 27 ベースライン TECH 移管・5 章収録・用語集 193 語 definedBy 昇格・検証試験の実装"]
+  TASK_050["TASK-050#58; 方針にブランチの名前とワークツリーのキーを加え、開始の前の確認を作る"]
+  TASK_051["TASK-051#58; PR を統合する前の確認を作る"]
+  TASK_052["TASK-052#58; 作業ブランチとワークツリーを消す前の確認を作る"]
+  TASK_053["TASK-053#58; github-pr スキルを書き、このリポジトリの作業で試す"]
+  TASK_054["TASK-054#58; 決定記録 ADR 111 件の正本移管・decisions 章収録・用語集 ADR-108 昇格・検証試験の実装"]
+  TASK_055["TASK-055#58; github-issue スキルの本文、返信の型、Issue のひな形を作る"]
+  TASK_056["TASK-056#58; このリポジトリに Issue のひな形とラベルを置き、github-issue を試す"]
+  TASK_057["TASK-057#58; scope の規範、結果のスキーマ、受入れの fixture を作る"]
+  TASK_058["TASK-058#58; bitz-sdd に scope を実装する"]
+  TASK_059["TASK-059#58; scope を CI と PR の前の手順で使う"]
+  TASK_060["TASK-060#58; bitz-quality に plan.json・review.json 補助スクリプト quality_doc.py を実装する"]
+  TASK_061["TASK-061#58; bitz-sdd lint --only-new-warnings の規範と受入れ fixture を作る"]
+  TASK_062["TASK-062#58; bitz-sdd lint に --only-new-warnings を実装する"]
+  TASK_063["TASK-063#58; bitz-sdd task done の規範・スキーマ・受入れ fixture を作る"]
+  TASK_064["TASK-064#58; bitz-sdd に task done コマンドを実装する"]
+  TASK_065["TASK-065#58; 品質証拠の再確認記録（revalidated）の規範・スキーマ・受入れ fixture を作る"]
+  TASK_066["TASK-066#58; 品質証拠の再確認記録（revalidated）を bitz-sdd と bitz-quality に実装する"]
   MS_001 -->|serves| PLAN_011
   MS_001 -->|serves| PLAN_013
+  MS_001 -->|serves| PLAN_014
+  MS_001 -->|serves| PLAN_016
   PLAN_001 -->|phase| PLAN_001_P1
   PLAN_001 -->|phase| PLAN_001_P2
   PLAN_001_P1 -->|task| TASK_002
@@ -189,13 +239,52 @@ graph LR
   PLAN_013 -->|phase| PLAN_013_P1
   PLAN_013 -->|phase| PLAN_013_P2
   PLAN_013_P2 -->|task| TASK_048
+  PLAN_014 -->|phase| PLAN_014_P1
+  PLAN_014 -->|phase| PLAN_014_P2
+  PLAN_014_P2 -->|task| TASK_049
+  PLAN_015 -->|phase| PLAN_015_P1
+  PLAN_015 -->|phase| PLAN_015_P2
+  PLAN_015 -->|phase| PLAN_015_P3
+  PLAN_015_P2 -->|task| TASK_050
+  PLAN_015_P2 -->|task| TASK_051
+  PLAN_015_P2 -->|task| TASK_052
+  PLAN_015_P3 -->|task| TASK_053
+  PLAN_016 -->|phase| PLAN_016_P1
+  PLAN_016 -->|phase| PLAN_016_P2
+  PLAN_016_P2 -->|task| TASK_054
+  PLAN_017 -->|phase| PLAN_017_P1
+  PLAN_017 -->|phase| PLAN_017_P2
+  PLAN_017 -->|phase| PLAN_017_P3
+  PLAN_017_P2 -->|task| TASK_055
+  PLAN_017_P3 -->|task| TASK_056
+  PLAN_018 -->|phase| PLAN_018_P1
+  PLAN_018 -->|phase| PLAN_018_P2
+  PLAN_018 -->|phase| PLAN_018_P3
+  PLAN_018_P2 -->|task| TASK_057
+  PLAN_018_P2 -->|task| TASK_058
+  PLAN_018_P3 -->|task| TASK_059
+  PLAN_019 -->|phase| PLAN_019_P1
+  PLAN_019 -->|phase| PLAN_019_P2
+  PLAN_019_P2 -->|task| TASK_060
+  PLAN_020 -->|phase| PLAN_020_P1
+  PLAN_020 -->|phase| PLAN_020_P2
+  PLAN_020_P2 -->|task| TASK_061
+  PLAN_020_P2 -->|task| TASK_062
+  PLAN_021 -->|phase| PLAN_021_P1
+  PLAN_021 -->|phase| PLAN_021_P2
+  PLAN_021_P2 -->|task| TASK_063
+  PLAN_021_P2 -->|task| TASK_064
+  PLAN_022 -->|phase| PLAN_022_P1
+  PLAN_022 -->|phase| PLAN_022_P2
+  PLAN_022_P2 -->|task| TASK_065
+  PLAN_022_P2 -->|task| TASK_066
 ```
 
 ## マイルストーン一覧
 
 | ID | タイトル | 状態 | 目標 |
 |---|---|---|---|
-| [MS-001](specs/MS-001.md) | 提案43 第4段（前半）: .spec/ 正本化と CI 鮮度検査の確立 | `active` | - |
+| [MS-001](archive/MS-001.md) | 提案43 第4段（前半）: .spec/ 正本化と CI 鮮度検査の確立 | `done` | - |
 | [MS-002](specs/MS-002.md) | 提案43 第4段（後半）: ドメイン別厳密 Spec 化と実装・テストのリファイン | `planned` | - |
 
 ## 計画と進捗
@@ -286,17 +375,83 @@ graph LR
 | `P1` | 要件と計画 | ✅ 通過済 | - |
 | `P2` | 生成土台と CI 鮮度検査 | ✅ 通過済 | [TASK-045](archive/TASK-045.md) (`done`) |
 
-### [PLAN-012](specs/PLAN-012.md): GitHub の方針ファイルと、読み取りだけの設定のチェックを作る（提案49 S1・S2） (`active`)
+### [PLAN-012](archive/PLAN-012.md): GitHub の方針ファイルと、読み取りだけの設定のチェックを作る（提案49 S1・S2） (`done`)
 
 | 段階 | タイトル | 通過 | 担当 TASK |
 |---|---|---|---|
 | `P1` | 決定と要求 | ✅ 通過済 | - |
-| `P2` | 方針ファイルの規範と読み取り | 未通過 | [TASK-046](specs/TASK-046.md) (`open`) |
-| `P3` | 設定のチェックとスキル | 未通過 | [TASK-047](specs/TASK-047.md) (`open`) |
+| `P2` | 方針ファイルの規範と読み取り | ✅ 通過済 | [TASK-046](archive/TASK-046.md) (`done`) |
+| `P3` | 設定のチェックとスキル | ✅ 通過済 | [TASK-047](archive/TASK-047.md) (`done`) |
 
-### [PLAN-013](specs/PLAN-013.md): リポジトリ自身の用語集を .spec/glossary/*.yaml と TECH-001 へ完全移行する（提案43 第4段・第2計画） (`active`)
+### [PLAN-013](archive/PLAN-013.md): リポジトリ自身の用語集を .spec/glossary/*.yaml と TECH-001 へ完全移行する（提案43 第4段・第2計画） (`done`)
 
 | 段階 | タイトル | 通過 | 担当 TASK |
 |---|---|---|---|
-| `P1` | 要件と計画 | 未通過 | - |
-| `P2` | 用語集の正本移管と検証 | 未通過 | [TASK-048](specs/TASK-048.md) (`open`) |
+| `P1` | 要件と計画 | ✅ 通過済 | - |
+| `P2` | 用語集の正本移管と検証 | ✅ 通過済 | [TASK-048](archive/TASK-048.md) (`done`) |
+
+### [PLAN-014](archive/PLAN-014.md): リポジトリ自身の設計書・詳細設計 26 文書を 27 件のベースライン TECH へ正本移管し用語集の definedBy を昇格する（提案43 第4段・第3計画） (`done`)
+
+| 段階 | タイトル | 通過 | 担当 TASK |
+|---|---|---|---|
+| `P1` | 要件と計画 | ✅ 通過済 | - |
+| `P2` | 27 ベースライン TECH の正本移管・承認・definedBy 昇格と検証 | ✅ 通過済 | [TASK-049](archive/TASK-049.md) (`done`) |
+
+### [PLAN-015](archive/PLAN-015.md): Git と PR の作業のスキル github-pr と、開始・統合・片付けの前の確認を作る（提案49 S3） (`done`)
+
+| 段階 | タイトル | 通過 | 担当 TASK |
+|---|---|---|---|
+| `P1` | 決定と要求 | ✅ 通過済 | - |
+| `P2` | 3つの確認 | ✅ 通過済 | [TASK-050](archive/TASK-050.md) (`done`), [TASK-051](archive/TASK-051.md) (`done`), [TASK-052](archive/TASK-052.md) (`done`) |
+| `P3` | スキルと実地の試行 | ✅ 通過済 | [TASK-053](archive/TASK-053.md) (`done`) |
+
+### [PLAN-016](archive/PLAN-016.md): リポジトリ自身の決定記録 ADR 111 件を .spec/decisions/ へ正本移管し用語集 ADR-108 の definedBy を昇格する（提案43 第4段・第4計画） (`done`)
+
+| 段階 | タイトル | 通過 | 担当 TASK |
+|---|---|---|---|
+| `P1` | 要件と計画 | ✅ 通過済 | - |
+| `P2` | 111 ベースライン ADR の正本移管・承認・ADR-108 definedBy 昇格と検証 | ✅ 通過済 | [TASK-054](archive/TASK-054.md) (`done`) |
+
+### [PLAN-017](archive/PLAN-017.md): Issue の受付、返信、クローズのスキル github-issue を作る（提案49 S4） (`done`)
+
+| 段階 | タイトル | 通過 | 担当 TASK |
+|---|---|---|---|
+| `P1` | 要求 | ✅ 通過済 | - |
+| `P2` | スキルとひな形 | ✅ 通過済 | [TASK-055](archive/TASK-055.md) (`done`) |
+| `P3` | このリポジトリでの試行 | ✅ 通過済 | [TASK-056](archive/TASK-056.md) (`done`) |
+
+### [PLAN-018](archive/PLAN-018.md): 変えたファイルを TASK の変更範囲と比べるコマンド scope を作る（提案50 W1） (`done`)
+
+| 段階 | タイトル | 通過 | 担当 TASK |
+|---|---|---|---|
+| `P1` | 要求 | ✅ 通過済 | - |
+| `P2` | 規範と実装 | ✅ 通過済 | [TASK-057](archive/TASK-057.md) (`done`), [TASK-058](archive/TASK-058.md) (`done`) |
+| `P3` | このリポジトリでの利用 | ✅ 通過済 | [TASK-059](archive/TASK-059.md) (`done`) |
+
+### [PLAN-019](archive/PLAN-019.md): plan.json と review.json のひな形生成・Core 結果取込み・証拠ハッシュ記入スクリプトを作る（提案50 W4） (`done`)
+
+| 段階 | タイトル | 通過 | 担当 TASK |
+|---|---|---|---|
+| `P1` | 要求 | ✅ 通過済 | - |
+| `P2` | 実装と検証 | ✅ 通過済 | [TASK-060](archive/TASK-060.md) (`done`) |
+
+### [PLAN-020](archive/PLAN-020.md): bitz-sdd lint に基準版から増えた警告だけを示す --only-new-warnings を加える（提案50 W6） (`done`)
+
+| 段階 | タイトル | 通過 | 担当 TASK |
+|---|---|---|---|
+| `P1` | 要求 | ✅ 通過済 | - |
+| `P2` | 規範・fixture・実装 | ✅ 通過済 | [TASK-061](archive/TASK-061.md) (`done`), [TASK-062](archive/TASK-062.md) (`done`) |
+
+### [PLAN-021](archive/PLAN-021.md): bitz-sdd に TASK 完了処理をまとめる task done コマンドを加える（提案50 W5） (`done`)
+
+| 段階 | タイトル | 通過 | 担当 TASK |
+|---|---|---|---|
+| `P1` | 要求 | ✅ 通過済 | - |
+| `P2` | 規範・fixture・実装 | ✅ 通過済 | [TASK-063](archive/TASK-063.md) (`done`), [TASK-064](archive/TASK-064.md) (`done`) |
+
+### [PLAN-022](archive/PLAN-022.md): 品質証拠の「今も有効」再確認記録を bitz-sdd と bitz-quality に加える（提案50 W3） (`done`)
+
+| 段階 | タイトル | 通過 | 担当 TASK |
+|---|---|---|---|
+| `P1` | 要求 | ✅ 通過済 | - |
+| `P2` | 規範・スキーマ・fixture・実装 | ✅ 通過済 | [TASK-065](archive/TASK-065.md) (`done`), [TASK-066](archive/TASK-066.md) (`done`) |

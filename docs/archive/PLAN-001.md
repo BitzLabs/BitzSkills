@@ -29,3 +29,20 @@
 - P1で、要件（REQ-004）の承認を得て、規範を書き、独立の検分を受ける。
 - P2で、fixture、実装、独立の検分、案内の順に進める。`verify`の記録は、P2のTASKがすべて終わってからまとめて採る。
 - 段階の通過は利用者が判断する。記録を含むので、PRはマージコミットで統合する。
+
+<details>
+<summary>この仕様で登場する用語</summary>
+
+| ID | 用語 | 識別子 | 定義 |
+|---|---|---|---|
+| `TERM-CTX-004` | 目的 | `--purpose` | 閉包の規則を選ぶ指定。解釈、実装、検証の3つ |
+| `TERM-OPS-010` | 検証 | `verify` | 対象規範文に対応するテストコマンドを実行する操作 |
+| `TERM-PROD-002` | Core | `bitz-core`, `bitz` | EARS-AIの構文解析と意味中間表現、仕様文書モデル、閉包とコンテキストのハッシュ値、静的検査、テストコマンドの実行、共通の結果・診断・終了コード・レポートを所有する実装 |
+| `TERM-PROD-003` | `bitz`コマンド | `bitz` | Coreを起動するコマンド。どの導入経路でも名前は`bitz`とする |
+| `TERM-PROD-004` | 公開操作 | `context`, `check`, `verify`, `doctor` | Coreが提供する4つの操作 |
+| `TERM-PROD-006` | スキル | `bitz-sdd` | Agent Pluginsの`skills/`に置く自然言語の手順で、アダプターの一形態。通常の利用では`bitz-core`とSDD用のスキル（`bitz-sdd`）を導入する |
+| `TERM-PROD-007` | プラグイン | `bitz-core`, `bitz-sdd` | Agent Plugins準拠の配布単位。`bitz-core`、`bitz-sdd`、任意の独立した拡張がある |
+| `TERM-SPEC-003` | 要求（REQ） | `REQ`, `kind: requirement` | 利用者が期待する振る舞い、または制約を記述する中心的な契約 |
+| `TERM-SPEC-006` | タスク（TASK） | `TASK`, `kind: task` | 進行中の作業を一時的に分割したもの。要求やIssueの代わりではない |
+
+</details>

@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.0",
+  "id": "SCOPE-NONE-001",
+  "description": "進行中の TASK がすべて待っている TASK なら、比べる TASK がなく、比べないファイルを除くすべての変えたファイルが範囲の外になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "scope",
+    "--base",
+    "{{commit:1}}",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    }
+  ]
+}

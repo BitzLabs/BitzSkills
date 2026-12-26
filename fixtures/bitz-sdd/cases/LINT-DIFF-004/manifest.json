@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.0",
+  "id": "LINT-DIFF-004",
+  "description": "既存文書が未変更でも、用語集へ新しい禁止語を追加したことで新しく発生した GLOSSARY-FORBID-TERM は新規警告として出力される",
+  "covers": [
+    "GLOSSARY-FORBID-TERM"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--only-new-warnings",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work"
+    }
+  ]
+}

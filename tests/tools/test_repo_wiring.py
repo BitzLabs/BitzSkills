@@ -1,4 +1,5 @@
-"""CI と `.spec/bitz.yaml` の配線の試験（REQ-007 の AC-12、AC-14、REQ-013 の AC-01〜07、REQ-015 の AC-04〜06、ADR-107、ADR-109）。
+"""CI と `.spec/bitz.yaml` の配線の試験（REQ-007 の AC-12、AC-14、REQ-013 の AC-01〜07、REQ-015 の AC-04〜06、ADR-107、ADR-109、ADR-112、
+専用のジョブ `bitz-github`）。
 
 `.github/workflows/ci.yml` と `.spec/bitz.yaml` を読み、UnitRunner の手順とコマンド、
 軽量整合検査へ切り替える配線、および `spec-check`・`core-unit` の自己適用 3 検査の配線を確かめる。
@@ -62,7 +63,24 @@ BRANCH_COMMAND = ("uv run --project plugins/bitz-core --with coverage==7.18.0 py
 UNIT_LAYERS = {
     "tests/unit/bitz-core": ("core-unit", "plugins/bitz-core", "unit-core"),
     "tests/unit/bitz-sdd": ("sdd-unit", "plugins/bitz-sdd", "unit-sdd"),
+    "tests/unit/bitz-github": ("bitz-github", "plugins/bitz-core", "unit-github"),
 }
+
+# ジョブ `bitz-github` の試験と検査のコマンド（REQ-016）。`{base}` と `{data}` は上と同じ
+GITHUB_ARCH_CONFIG = "tests/tools/arch-config-github.json"
+GITHUB_SOURCE = "plugins/bitz-github/skills/github-setup/scripts/bitz_github"
+GITHUB_WITH = ["--with", "jsonschema==4.23.0"]
+GITHUB_INTEGRATION_COMMAND = ("uv run --project plugins/bitz-core " + " ".join(GITHUB_WITH)
+                              + " python tests/bitz-core/run_test_files.py tests/bitz-github/test_*.py")
+GITHUB_ARCH_COMMAND = ARCH_COMMAND.replace("tests/tools/arch-config.json", GITHUB_ARCH_CONFIG)
+GITHUB_COLLECT_COMMAND = (
+    "uv run --project plugins/bitz-core --with coverage==7.18.0 python -m coverage run --branch "
+    f"--source={GITHUB_SOURCE} --data-file={{data}} {UNIT_RUNNER} tests/unit/bitz-github/test_*.py")
+GITHUB_BRANCH_COMMAND = BRANCH_COMMAND.replace("tests/tools/arch-config.json", GITHUB_ARCH_CONFIG)
+
+# unit の層の置き場 -> 分岐カバレッジのデータを採る手順があるジョブ
+COLLECTOR_JOBS = {"tests/unit/bitz-core": "core-unit", "tests/unit/bitz-sdd": "core-unit",
+                  "tests/unit/bitz-github": "bitz-github"}
 
 SYNTHETIC_TESTS = {
     "passing": """
@@ -113,6 +131,12 @@ def collect_steps(job: dict) -> list[dict]:
             if all(str(step.get("run", "")).count(command) == 1 for command in commands)]
 
 
+def github_collect_steps(job: dict) -> list[dict]:
+    """bitz-github の分岐カバレッジのデータを採る手順。決まった形のコマンドを1回だけ実行するもの。"""
+    command = GITHUB_COLLECT_COMMAND.format(data='"$data"')
+    return [step for step in job.get("steps", []) if str(step.get("run", "")).count(command) == 1]
+
+
 def unit_runner_command(project: str, directory: str) -> str:
     return f"uv run --project {project} python {UNIT_RUNNER} {directory}/test_*.py"
 
@@ -134,11 +158,15 @@ class CiWorkflowTests(unittest.TestCase):
     def test_unit_runner_steps_run_every_unit_layer_with_the_right_project(self):
         """AC-12: 各 unit の層の `test_*.py` を、正しい `--project` の UnitRunner で、ちょうど1回実行する。
 
-        分岐カバレッジのデータを採る手順（REQ-013）は、ジョブ `core-unit` の1つだけを分けて数える。
+        分岐カバレッジのデータを採る手順は、ジョブ `core-unit`（REQ-013。bitz-core と bitz-sdd）と、
+        ジョブ `bitz-github`（REQ-016。bitz-github だけ）の1つずつを分けて数える。
         """
-        collectors = [step for job in self.jobs.values() for step in collect_steps(job)]
-        self.assertEqual(len(collectors), 1, "分岐カバレッジのデータを採る手順が1つではありません")
-        self.assertTrue(any(step is collectors[0] for step in self.jobs["core-unit"]["steps"]))
+        collectors = {}
+        for job_name, find in (("core-unit", collect_steps), ("bitz-github", github_collect_steps)):
+            found = [step for job in self.jobs.values() for step in find(job)]
+            self.assertEqual(len(found), 1, f"`{job_name}` の分岐カバレッジのデータを採る手順が1つではありません")
+            self.assertTrue(any(step is found[0] for step in self.jobs[job_name]["steps"]))
+            collectors[job_name] = found[0]
         for directory, (job_name, project, _) in UNIT_LAYERS.items():
             with self.subTest(directory=directory):
                 step = self.step_for(directory)
@@ -146,12 +174,12 @@ class CiWorkflowTests(unittest.TestCase):
                 self.assertNotIn("if", step)
                 self.assertEqual(step["run"].count(f"{directory}/"), 1)
                 # 分岐カバレッジのデータを採る手順（REQ-013）のほかに、同じ置き場を実行する手順がない
-                self.assertNotIn(step, collectors)
+                self.assertNotIn(step, list(collectors.values()))
                 for other_job, job in self.jobs.items():
                     for other in job.get("steps", []):
                         if f"{directory}/" not in str(other.get("run", "")):
                             continue
-                        if other is collectors[0]:
+                        if other is collectors[COLLECTOR_JOBS[directory]]:
                             self.assertEqual(other["run"].count(f"{directory}/"), 1)
                             continue
                         self.assertIs(other, step, f"`{other_job}`に {directory} を実行する別の手順があります")
@@ -164,6 +192,7 @@ class CiWorkflowTests(unittest.TestCase):
                 "needs.changes.outputs.run_full == 'true' && "
                 "(github.event_name == 'pull_request' || github.event_name == 'push')"
             ),
+            "bitz-github": "needs.changes.outputs.run_full == 'true'",
         }
         for directory, (job_name, _, _) in UNIT_LAYERS.items():
             with self.subTest(job=job_name):
@@ -268,9 +297,10 @@ class CiWorkflowTests(unittest.TestCase):
                         self.assertTrue(completed.stdout.rstrip("\n").splitlines()[-1].startswith("OK"), message)
 
 
-# ---------------------------------------------------------------- ADR-107 / ADR-109（軽量整合検査と自己適用 3 検査）
+# ---------------------------------------------------------------- ADR-107 / ADR-109 / ADR-112（軽量整合検査と自己適用検査）
 
 SELF_CHECK_STEP_NAME = "自己適用 3 検査（bitz check / bitz-sdd lint / bitz-sdd doc build --check）"
+SPEC_CHECK_STEP_NAME = "自己適用 3 検査と自己適用の試験"
 SELF_CHECK_CMD = 'uv run --project plugins/bitz-core bitz check --full --base "$base_sha" --format json'
 SELF_LINT_CMD = (
     'BITZ_SDD_CORE="$PWD/plugins/bitz-core/.venv/bin/bitz" '
@@ -279,6 +309,9 @@ SELF_LINT_CMD = (
 SELF_DOC_CHECK_CMD = (
     'BITZ_SDD_CORE="$PWD/plugins/bitz-core/.venv/bin/bitz" '
     "uv run --project plugins/bitz-sdd bitz-sdd doc build --check --format json"
+)
+SELF_SPEC_TEST_CMD = (
+    'uv run --project plugins/bitz-core python tests/bitz-core/run_test_files.py "${self_spec_tests[@]}"'
 )
 
 
@@ -310,6 +343,35 @@ def _replace_self_check_commands(testcase: unittest.TestCase, script: str) -> st
     testcase.assertNotEqual(replaced, script)
     testcase.assertNotIn("uv run", replaced)
     return replaced
+
+
+def _replace_spec_check_commands(testcase: unittest.TestCase, script: str) -> str:
+    """`spec-check` のシェルから 3 検査と自己適用試験の `uv run ...` を偽スクリプト呼び出しへ置換する。"""
+    replaced = script.replace(SELF_CHECK_CMD, '"$FAKE_CHECK" --base "$base_sha"')
+    replaced = replaced.replace(
+        SELF_LINT_CMD,
+        'BITZ_SDD_CORE="$PWD/plugins/bitz-core/.venv/bin/bitz" "$FAKE_LINT" --base "$base_sha"',
+    )
+    replaced = replaced.replace(
+        SELF_DOC_CHECK_CMD,
+        'BITZ_SDD_CORE="$PWD/plugins/bitz-core/.venv/bin/bitz" "$FAKE_DOC" --check',
+    )
+    replaced = replaced.replace(SELF_SPEC_TEST_CMD, '"$FAKE_SELF_TESTS" "${self_spec_tests[@]}"')
+    testcase.assertNotEqual(replaced, script)
+    testcase.assertNotIn("uv run", replaced)
+    return replaced
+
+
+def _write_fake_self_spec_test_script(temp_path: Path) -> Path:
+    fake_self_tests = temp_path / "fake_self_tests.sh"
+    fake_self_tests.write_text(
+        "#!/usr/bin/env bash\n"
+        'printf "self-tests %s\\n" "$*" >> "$CALL_LOG"\n'
+        'exit "$FAKE_SELF_TESTS_EXIT"\n',
+        encoding="utf-8",
+    )
+    fake_self_tests.chmod(0o755)
+    return fake_self_tests
 
 
 def _write_fake_self_check_scripts(temp_path: Path) -> tuple[Path, Path, Path]:
@@ -406,7 +468,7 @@ class SpecOnlyFastPathWiringTests(unittest.TestCase):
         )
 
     def test_spec_check_job_wiring(self):
-        """`spec-check` ジョブが `spec_only == 'true'` で実行され、全履歴チェックアウトと自己適用 3 検査を行う。"""
+        """`spec-check` ジョブが `spec_only == 'true'` で実行され、全履歴チェックアウトと自己適用 3 検査＋自己適用の試験を行う。"""
         job = self.jobs["spec-check"]
         self.assertEqual(job.get("name"), "仕様文書の軽量整合検査")
         self.assertEqual(job.get("needs"), ["changes"])
@@ -416,7 +478,7 @@ class SpecOnlyFastPathWiringTests(unittest.TestCase):
         self.assertEqual(checkout_with.get("fetch-depth"), 0)
         self.assertNotIn("ref", checkout_with)
 
-        step = _step_by_name(job, SELF_CHECK_STEP_NAME)
+        step = _step_by_name(job, SPEC_CHECK_STEP_NAME)
         self.assertEqual(set(step), {"name", "run"})
         script = step["run"]
         self.assertNotIn("${{", script)
@@ -425,7 +487,21 @@ class SpecOnlyFastPathWiringTests(unittest.TestCase):
         self.assertEqual(script.count(SELF_CHECK_CMD), 1)
         self.assertEqual(script.count(SELF_LINT_CMD), 1)
         self.assertEqual(script.count(SELF_DOC_CHECK_CMD), 1)
-        self.assertEqual(script.count("uv run "), 3)
+        self.assertEqual(script.count(SELF_SPEC_TEST_CMD), 1)
+        self.assertEqual(script.count("uv run "), 4)
+        self.assertIn('[ -f "$f" ] && [ ! -L "$f" ]', script)
+
+    def test_self_spec_tests_are_direct_regular_files(self):
+        """ADR-112: `tests/tools/test_self_*_spec.py` が直下に 1 件以上あり、サブディレクトリやシンボリックリンクに漏れていない。"""
+        tools_dir = ROOT / "tests/tools"
+        direct = sorted(tools_dir.glob("test_self_*_spec.py"))
+        recursive = sorted(tools_dir.rglob("test_self_*_spec.py"))
+        self.assertTrue(direct, "tests/tools/ に test_self_*_spec.py が 1 件もありません")
+        self.assertEqual(recursive, direct, "tests/tools/ のサブディレクトリに test_self_*_spec.py が置かれています")
+        for path in direct:
+            with self.subTest(path=str(path.relative_to(ROOT))):
+                self.assertFalse(path.is_symlink(), f"{path} がシンボリックリンクです")
+                self.assertTrue(path.is_file(), f"{path} が通常ファイルではありません")
 
     def test_skippable_jobs_and_certify_wiring(self):
         """スキップ対象ジョブは `changes` と `run_full == 'true'` に配線され、`certify` は独立を維持する。"""
@@ -434,7 +510,7 @@ class SpecOnlyFastPathWiringTests(unittest.TestCase):
             "needs.changes.outputs.run_full == 'true' && "
             "(github.event_name == 'pull_request' || github.event_name == 'push')"
         )
-        for name in ("skill-eval-audit", "audit", "core-unit", "fixture-unit", "plan"):
+        for name in ("skill-eval-audit", "audit", "core-unit", "fixture-unit", "bitz-github", "plan"):
             with self.subTest(job=name):
                 self.assertEqual(self.jobs[name].get("needs"), ["changes"])
                 self.assertEqual(self.jobs[name].get("if"), run_full_only)
@@ -655,9 +731,9 @@ class SpecOnlyFastPathWiringTests(unittest.TestCase):
                         self.assertNotEqual(completed.returncode, 0, f"case={case_name} は失敗すべきです")
 
     def test_spec_check_shell_runs_all_three_checks_and_passes_head_parent(self):
-        """AC-04: `spec-check` のシェルが `HEAD^1` を基準版として渡し、途中失敗でも 3 検査すべて実行して判定する。"""
-        step = _step_by_name(self.jobs["spec-check"], SELF_CHECK_STEP_NAME)
-        replaced = _replace_self_check_commands(self, step["run"])
+        """AC-04 / ADR-112: `spec-check` のシェルが `HEAD^1` を基準版として渡し、途中失敗でも 3 検査と自己適用試験をすべて実行して判定する。"""
+        step = _step_by_name(self.jobs["spec-check"], SPEC_CHECK_STEP_NAME)
+        replaced = _replace_spec_check_commands(self, step["run"])
 
         with tempfile.TemporaryDirectory(prefix="bitz-spec-check-") as temporary:
             temp_path = Path(temporary)
@@ -679,7 +755,13 @@ class SpecOnlyFastPathWiringTests(unittest.TestCase):
             git("init", "-b", "main")
             (repo / ".spec").mkdir()
             (repo / ".spec/tasks.md").write_text("base\n", encoding="utf-8")
-            git("add", ".spec/tasks.md")
+            (repo / "tests/tools").mkdir(parents=True)
+            (repo / "tests/tools/test_self_a_spec.py").write_text("", encoding="utf-8")
+            (repo / "tests/tools/test_self_b_spec.py").write_text("", encoding="utf-8")
+            (repo / "tests/tools/test_other.py").write_text("", encoding="utf-8")
+            (repo / "tests/tools/test_self_dir_spec.py").mkdir()
+            (repo / "tests/tools/test_self_link_spec.py").symlink_to("test_self_a_spec.py")
+            git("add", ".spec/tasks.md", "tests/tools/test_self_a_spec.py", "tests/tools/test_self_b_spec.py")
             git("commit", "-m", "base")
             expected_base_sha = git("rev-parse", "HEAD")
 
@@ -692,18 +774,20 @@ class SpecOnlyFastPathWiringTests(unittest.TestCase):
             git("merge", "--no-ff", "pr", "-m", "merge pr")
 
             fake_check, fake_lint, fake_doc = _write_fake_self_check_scripts(temp_path)
+            fake_self_tests = _write_fake_self_spec_test_script(temp_path)
             script_file = temp_path / "spec_check.sh"
             script_file.write_text(replaced, encoding="utf-8")
 
             matrix = [
-                ("all_pass", 0, 0, 0, 0),
-                ("check_fail", 1, 0, 0, 1),
-                ("lint_fail", 0, 1, 0, 1),
-                ("doc_fail", 0, 0, 1, 1),
-                ("check_and_doc_fail", 1, 0, 1, 1),
-                ("all_fail_abnormal", 2, 3, 4, 1),
+                ("all_pass", 0, 0, 0, 0, 0),
+                ("check_fail", 1, 0, 0, 0, 1),
+                ("lint_fail", 0, 1, 0, 0, 1),
+                ("doc_fail", 0, 0, 1, 0, 1),
+                ("self_tests_fail", 0, 0, 0, 1, 1),
+                ("check_and_self_tests_fail", 1, 0, 0, 1, 1),
+                ("all_fail_abnormal", 2, 3, 4, 5, 1),
             ]
-            for name, check_exit, lint_exit, doc_exit, expected_exit in matrix:
+            for name, check_exit, lint_exit, doc_exit, self_exit, expected_exit in matrix:
                 with self.subTest(case=name):
                     call_log = temp_path / f"calls-{name}.log"
                     env = dict(git_env)
@@ -712,9 +796,11 @@ class SpecOnlyFastPathWiringTests(unittest.TestCase):
                             "FAKE_CHECK": str(fake_check),
                             "FAKE_LINT": str(fake_lint),
                             "FAKE_DOC": str(fake_doc),
+                            "FAKE_SELF_TESTS": str(fake_self_tests),
                             "FAKE_CHECK_EXIT": str(check_exit),
                             "FAKE_LINT_EXIT": str(lint_exit),
                             "FAKE_DOC_EXIT": str(doc_exit),
+                            "FAKE_SELF_TESTS_EXIT": str(self_exit),
                             "CALL_LOG": str(call_log),
                         }
                     )
@@ -739,20 +825,111 @@ class SpecOnlyFastPathWiringTests(unittest.TestCase):
                             f"check --base {expected_base_sha}",
                             f"lint --base {expected_base_sha} CORE={core_bin}",
                             f"doc --check CORE={core_bin}",
+                            "self-tests tests/tools/test_self_a_spec.py tests/tools/test_self_b_spec.py",
                         ],
                     )
                     if expected_exit != 0:
                         self.assertIn(
-                            "自己適用 3 検査に失敗しました（"
+                            "自己適用検査に失敗しました（"
                             f"bitz check={check_exit}, bitz-sdd lint={lint_exit}, "
-                            f"bitz-sdd doc build --check={doc_exit}）",
+                            f"bitz-sdd doc build --check={doc_exit}, test_self_*_spec.py={self_exit}）",
                             completed.stdout,
                         )
 
+    def test_spec_check_shell_fails_when_no_regular_self_spec_tests_exist(self):
+        """AC-04 / ADR-112: 一致する通常ファイルが 0 件（未存在・シンボリックリンクのみ・ディレクトリのみ）でも 3 検査を実行した上で失敗する。"""
+        step = _step_by_name(self.jobs["spec-check"], SPEC_CHECK_STEP_NAME)
+        replaced = _replace_spec_check_commands(self, step["run"])
+
+        cases = ("empty", "symlink_only", "directory_only")
+        for case in cases:
+            with self.subTest(case=case):
+                with tempfile.TemporaryDirectory(prefix=f"bitz-spec-check-zero-{case}-") as temporary:
+                    temp_path = Path(temporary)
+                    repo = temp_path / "repo"
+                    repo.mkdir()
+                    git_env = _isolated_git_env(temp_path)
+
+                    def git(*args: str) -> str:
+                        res = subprocess.run(
+                            ["git", *args],
+                            cwd=repo,
+                            env=git_env,
+                            capture_output=True,
+                            text=True,
+                            check=True,
+                        )
+                        return res.stdout.strip()
+
+                    git("init", "-b", "main")
+                    (repo / ".spec").mkdir()
+                    (repo / ".spec/tasks.md").write_text("base\n", encoding="utf-8")
+                    (repo / "tests/tools").mkdir(parents=True)
+                    if case == "symlink_only":
+                        target = repo / "tests/tools/target.py"
+                        target.write_text("", encoding="utf-8")
+                        (repo / "tests/tools/test_self_fake_spec.py").symlink_to("target.py")
+                    elif case == "directory_only":
+                        (repo / "tests/tools/test_self_dir_spec.py").mkdir()
+                    git("add", ".spec/tasks.md")
+                    git("commit", "-m", "base")
+                    expected_base_sha = git("rev-parse", "HEAD")
+
+                    git("checkout", "-b", "pr")
+                    (repo / ".spec/tasks.md").write_text("pr\n", encoding="utf-8")
+                    git("add", ".spec/tasks.md")
+                    git("commit", "-m", "pr change")
+
+                    git("checkout", "main")
+                    git("merge", "--no-ff", "pr", "-m", "merge pr")
+
+                    fake_check, fake_lint, fake_doc = _write_fake_self_check_scripts(temp_path)
+                    fake_self_tests = _write_fake_self_spec_test_script(temp_path)
+                    script_file = temp_path / "spec_check.sh"
+                    script_file.write_text(replaced, encoding="utf-8")
+                    call_log = temp_path / "calls.log"
+                    env = dict(git_env)
+                    env.update(
+                        {
+                            "FAKE_CHECK": str(fake_check),
+                            "FAKE_LINT": str(fake_lint),
+                            "FAKE_DOC": str(fake_doc),
+                            "FAKE_SELF_TESTS": str(fake_self_tests),
+                            "FAKE_CHECK_EXIT": "0",
+                            "FAKE_LINT_EXIT": "0",
+                            "FAKE_DOC_EXIT": "0",
+                            "FAKE_SELF_TESTS_EXIT": "0",
+                            "CALL_LOG": str(call_log),
+                        }
+                    )
+                    completed = subprocess.run(
+                        ["bash", "-e", str(script_file)],
+                        cwd=repo,
+                        env=env,
+                        capture_output=True,
+                        text=True,
+                        timeout=CHILD_TIMEOUT,
+                    )
+                    self.assertEqual(
+                        completed.returncode,
+                        1,
+                        f"stdout:\n{completed.stdout}\nstderr:\n{completed.stderr}",
+                    )
+                    self.assertIn("一致する通常ファイルがありません", completed.stdout)
+                    core_bin = f"{repo}/plugins/bitz-core/.venv/bin/bitz"
+                    self.assertEqual(
+                        call_log.read_text(encoding="utf-8").splitlines(),
+                        [
+                            f"check --base {expected_base_sha}",
+                            f"lint --base {expected_base_sha} CORE={core_bin}",
+                            f"doc --check CORE={core_bin}",
+                        ],
+                    )
+
     def test_spec_check_shell_fails_immediately_when_head_parent_unresolvable(self):
-        """AC-06: `spec-check` で `HEAD^1` がコミットへ解決できない場合、3 検査を 1 回も実行せず即失敗する。"""
-        step = _step_by_name(self.jobs["spec-check"], SELF_CHECK_STEP_NAME)
-        replaced = _replace_self_check_commands(self, step["run"])
+        """AC-06 / ADR-112: `spec-check` で `HEAD^1` がコミットへ解決できない場合、3 検査も自己適用試験も 1 回も実行せず即失敗する。"""
+        step = _step_by_name(self.jobs["spec-check"], SPEC_CHECK_STEP_NAME)
+        replaced = _replace_spec_check_commands(self, step["run"])
 
         with tempfile.TemporaryDirectory(prefix="bitz-spec-check-noparent-") as temporary:
             temp_path = Path(temporary)
@@ -774,10 +951,13 @@ class SpecOnlyFastPathWiringTests(unittest.TestCase):
             git("init", "-b", "main")
             (repo / ".spec").mkdir()
             (repo / ".spec/tasks.md").write_text("root\n", encoding="utf-8")
-            git("add", ".spec/tasks.md")
+            (repo / "tests/tools").mkdir(parents=True)
+            (repo / "tests/tools/test_self_a_spec.py").write_text("", encoding="utf-8")
+            git("add", ".spec/tasks.md", "tests/tools/test_self_a_spec.py")
             git("commit", "-m", "initial")
 
             fake_check, fake_lint, fake_doc = _write_fake_self_check_scripts(temp_path)
+            fake_self_tests = _write_fake_self_spec_test_script(temp_path)
             script_file = temp_path / "spec_check.sh"
             script_file.write_text(replaced, encoding="utf-8")
             call_log = temp_path / "calls.log"
@@ -787,9 +967,11 @@ class SpecOnlyFastPathWiringTests(unittest.TestCase):
                     "FAKE_CHECK": str(fake_check),
                     "FAKE_LINT": str(fake_lint),
                     "FAKE_DOC": str(fake_doc),
+                    "FAKE_SELF_TESTS": str(fake_self_tests),
                     "FAKE_CHECK_EXIT": "0",
                     "FAKE_LINT_EXIT": "0",
                     "FAKE_DOC_EXIT": "0",
+                    "FAKE_SELF_TESTS_EXIT": "0",
                     "CALL_LOG": str(call_log),
                 }
             )
@@ -803,7 +985,7 @@ class SpecOnlyFastPathWiringTests(unittest.TestCase):
             )
             self.assertNotEqual(completed.returncode, 0)
             self.assertIn("::error::", completed.stdout)
-            self.assertFalse(call_log.exists(), "基準版解決不能時に 3 検査が実行されてはいけません")
+            self.assertFalse(call_log.exists(), "基準版解決不能時に 3 検査や自己適用試験が実行されてはいけません")
 
 
 class CoreUnitSelfDocCheckTests(unittest.TestCase):
@@ -1338,10 +1520,14 @@ class CoreUnitCheckStepTests(unittest.TestCase):
 
     def test_last_step_runs_both_checks_without_conditions(self):
         """AC-01、AC-02、AC-04: ジョブの最後の1つの手順が2つの検査を実行し、条件と失敗の無視を持たない。"""
-        checkers = [step for job in self.workflow["jobs"].values() for step in job.get("steps", [])
-                    if any(tool in str(step.get("run", "")) for tool in ("arch_check.py", "branch_coverage_check.py"))]
-        self.assertEqual(len(checkers), 1, "検査を実行する手順が1つではありません")
-        self.assertIs(checkers[0], self.step, "検査の手順がジョブ`core-unit`の最後にありません")
+        checkers = {name: [step for step in job.get("steps", [])
+                           if any(tool in str(step.get("run", ""))
+                                  for tool in ("arch_check.py", "branch_coverage_check.py"))]
+                    for name, job in self.workflow["jobs"].items()}
+        # ほかに検査を実行するのは、別の設定を使うジョブ `bitz-github`（`GithubJobTests`）だけである
+        self.assertEqual({name: len(steps) for name, steps in checkers.items() if steps},
+                         {"core-unit": 1, "bitz-github": 1}, "検査を実行する手順が、ジョブごとに1つではありません")
+        self.assertIs(checkers["core-unit"][0], self.step, "検査の手順がジョブ`core-unit`の最後にありません")
         self.assertEqual(collect_steps(self.job), [self.step])
         # `if`、`continue-on-error`、`shell`、`working-directory` などを持たない
         self.assertEqual(set(self.step), {"name", "env", "run"})
@@ -1543,6 +1729,114 @@ class CoreUnitCheckStepRunTests(unittest.TestCase):
             "分岐カバレッジのデータを採れなかったので", branch=False)
 
 
+# ジョブ `bitz-github` の検査の手順に当てる、偽の uv。受けたコマンドを記録し、道具ごとに決めた終了コードで終わる
+FAKE_GITHUB_UV = """\
+#!/bin/sh
+printf '%s\\n' "uv $*" >> "$FAKE_LOG"
+case "$*" in
+  *arch_check.py*) exit "$FAKE_ARCH" ;;
+  *branch_coverage_check.py*) exit "$FAKE_BRANCH" ;;
+  *"coverage run"*) printf '%s\\n' "$FAKE_LAST"; exit "$FAKE_COLLECT" ;;
+esac
+exit 97
+"""
+
+
+class GithubJobTests(unittest.TestCase):
+    """REQ-016 / TASK-046: 専用のジョブ `bitz-github` の配線と、検査の手順のシェルの動作。"""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.workflow = load_yaml(CI_WORKFLOW)
+        cls.jobs = cls.workflow["jobs"]
+        cls.job = cls.jobs["bitz-github"]
+        cls.step = cls.job["steps"][-1]
+
+    def test_job_shape(self):
+        """既存のジョブと同じ条件、環境、版の固定で動き、失敗を無視しない。手順は unit、integration、検査の3つである。"""
+        core = self.jobs["core-unit"]
+        self.assertEqual(self.job["name"], "bitz-githubの試験と構造の検査")
+        self.assertEqual(set(self.job), {"name", "needs", "if", "runs-on", "timeout-minutes", "steps"})
+        for key in ("needs", "if", "runs-on", "timeout-minutes"):
+            self.assertEqual(self.job[key], core[key], key)
+        self.assertEqual(self.job["steps"][:2], core["steps"][:2])  # checkout（全履歴）と setup-uv
+        self.assertEqual([set(step) for step in self.job["steps"][2:]],
+                         [{"name", "run"}, {"name", "run"}, {"name", "env", "run"}])
+
+    def test_integration_tests_run_once(self):
+        """integration の層の試験ファイルのすべてを、このジョブの1つの手順だけで実行する。"""
+        matches = [(name, step["run"]) for name, job in self.jobs.items() for step in job.get("steps", [])
+                   if "tests/bitz-github" in str(step.get("run", ""))]
+        self.assertEqual(matches, [("bitz-github", GITHUB_INTEGRATION_COMMAND)])
+        base = ROOT / "tests/bitz-github"
+        self.assertTrue(list(base.glob("test_*.py")))
+        self.assertEqual(sorted(base.rglob("test_*.py")), sorted(base.glob("test_*.py")))
+
+    def test_required_checks_do_not_depend_on_this_job(self):
+        """必須のチェックの集約を変えない。"""
+        for name, job in self.jobs.items():
+            self.assertNotIn("bitz-github", job.get("needs", []), name)
+
+    def test_check_step_runs_the_pinned_commands_once(self):
+        """専用の設定と版の固定で、検査とデータの採取を1回ずつ実行し、閾値を渡さない。"""
+        script = self.step["run"]
+        for template in (GITHUB_ARCH_COMMAND, GITHUB_COLLECT_COMMAND, GITHUB_BRANCH_COMMAND):
+            with self.subTest(command=template):
+                self.assertEqual(script.count(template.format(base='"$base"', data='"$data"')), 1)
+        self.assertEqual(script.count("uv run "), 3)
+        self.assertNotIn("--threshold", script)
+        self.assertNotIn("${{", script)
+        self.assertEqual(self.step["env"], core_unit_check_step()["env"])
+        self.assertTrue((ROOT / GITHUB_ARCH_CONFIG).is_file())
+        self.assertTrue((ROOT / GITHUB_SOURCE).is_dir())
+
+    def run_check(self, event: str = "schedule", before: str = "", *, arch: int = 0, branch: int = 0, collect: int = 0,
+                  last: str = "OK") -> tuple[int, list[str], list[str]]:
+        """手順のシェルを偽の uv に当て、終了コード、`::error::` の行、実行したコマンドを返す。"""
+        with tempfile.TemporaryDirectory(prefix="bitz-github-job-") as temporary:
+            home = Path(temporary)
+            (home / "uv").write_text(FAKE_GITHUB_UV, encoding="utf-8")
+            (home / "uv").chmod(0o755)
+            (home / "step.sh").write_text(self.step["run"], encoding="utf-8")
+            environment = {**os.environ, "PATH": f"{home}{os.pathsep}{os.environ['PATH']}", "RUNNER_TEMP": str(home),
+                           "EVENT_NAME": event, "PUSH_BEFORE": before, "FAKE_LOG": str(home / "uv.log"),
+                           "FAKE_ARCH": str(arch), "FAKE_BRANCH": str(branch), "FAKE_COLLECT": str(collect),
+                           "FAKE_LAST": last}
+            completed = subprocess.run(["bash", "-e", str(home / "step.sh")], cwd=ROOT, env=environment,
+                                       capture_output=True, text=True, timeout=CHILD_TIMEOUT, check=False)
+            commands = (home / "uv.log").read_text(encoding="utf-8").replace(str(home), "TEMP").splitlines()
+        errors = [line for line in completed.stdout.splitlines() if line.startswith("::error::")]
+        return completed.returncode, errors, commands
+
+    def commands(self, base: str, *, branch: bool = True) -> list[str]:
+        """期待するコマンドの並び。試験ファイルの `test_*.py` は、シェルが展開した後の形にする。"""
+        files = " ".join(str(path.relative_to(ROOT)) for path in sorted((ROOT / "tests/unit/bitz-github").glob("test_*.py")))
+        templates = [GITHUB_ARCH_COMMAND, GITHUB_COLLECT_COMMAND.replace("tests/unit/bitz-github/test_*.py", files)]
+        if branch:
+            templates.append(GITHUB_BRANCH_COMMAND)
+        return [template.format(base=base, data="TEMP/github.coverage") for template in templates]
+
+    def test_base_is_the_same_as_core_unit(self):
+        """基準版は、PR ではマージコミットの1番目の親、push では push の前のコミット、定期と手動ではチェックアウトしたコミットとする。"""
+        for event, before, base in (("pull_request", "1" * 40, "HEAD^1"), ("push", "1" * 40, "1" * 40),
+                                    ("schedule", "", "HEAD"), ("workflow_dispatch", "", "HEAD")):
+            with self.subTest(event=event):
+                self.assertEqual(self.run_check(event, before), (0, [], self.commands(base)))
+
+    def test_each_failure_fails_the_step(self):
+        """違反、異常、採取の失敗、報告なしの終了のどれでも失敗する。採れなかったときは、分岐の検査を実行しない。"""
+        cases = {
+            "違反": ({"arch": 1}, 1, True), "異常": ({"arch": 2}, 1, True), "分岐の検査の異常": ({"branch": 2}, 1, True),
+            "両方": ({"arch": 1, "branch": 2}, 2, True), "採取の終了コード": ({"collect": 3}, 2, False),
+            "報告なしの終了": ({"last": "Ran"}, 2, False), "試験の失敗": ({"collect": 1, "last": "FAILED"}, 3, False),
+        }
+        for name, (changes, count, branch) in cases.items():
+            with self.subTest(case=name):
+                code, errors, commands = self.run_check(**changes)
+                self.assertEqual((code, len(errors)), (1, count), errors)
+                self.assertEqual(commands, self.commands("HEAD", branch=branch))
+
+
 class BitzConfigTests(unittest.TestCase):
     """AC-14: `.spec/bitz.yaml` に、UnitRunner で unit の層を実行するコマンドを定義する。"""
 
@@ -1550,7 +1844,7 @@ class BitzConfigTests(unittest.TestCase):
         """AC-14: `unit-core` と `unit-sdd` の argv と cwd が、各 project の UnitRunner を `{tests}` に当てる形である。"""
         commands = load_yaml(BITZ_CONFIG)["verify"]["commands"]
         for directory, (_, project, name) in UNIT_LAYERS.items():
-            with self.subTest(command=name):
+            with self.subTest(command=name, directory=directory):
                 command = commands[name]
                 self.assertEqual(command["argv"],
                                  ["uv", "run", "--project", project, "python", UNIT_RUNNER, "{tests}"])
@@ -1573,6 +1867,13 @@ class BitzConfigTests(unittest.TestCase):
         self.assertTrue((cwd / "tests/bitz-core/run_test_files.py").is_file())
         for name in ("test_arch_check.py", "test_changed_lines.py"):
             self.assertTrue((cwd / "tests/tools" / name).is_file())
+
+    def test_integration_github_command(self):
+        """REQ-016 の試験: `integration-github` は、CI と同じ版の jsonschema を加えて run_test_files.py を `{tests}` に当てる。"""
+        command = load_yaml(BITZ_CONFIG)["verify"]["commands"]["integration-github"]
+        self.assertEqual(command["argv"], ["uv", "run", "--project", "plugins/bitz-core", *GITHUB_WITH, "python",
+                                           "tests/bitz-core/run_test_files.py", "{tests}"])
+        self.assertEqual(command["cwd"], ".")
 
     def test_agents_md_lists_the_tools_commands(self):
         """AGENTS.md の検証コマンドの表が、CI と同じ形で `tests/tools/` の試験を実行し、ArchCheck の形を示す。"""

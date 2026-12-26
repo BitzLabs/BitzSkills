@@ -1,0 +1,148 @@
+{
+  "operation": "verify",
+  "status": "passed",
+  "exitCode": 0,
+  "source": "stdout",
+  "sha256": "fd712f9bdc462c79f74ae6d90679c35d163aaf9d675bd4ae3456669c8162791f",
+  "subjectCommit": "79542e36414edbc596aaba0da015804df91ab7cd",
+  "role": "current_gate",
+  "roleReason": "bitz-sdd record verify が subjectCommit の作業ツリーで実行した結果",
+  "argv": [
+    "bitz",
+    "verify",
+    "TASK-052",
+    "--format",
+    "json",
+    "--timeout",
+    "900"
+  ],
+  "cwd": ".",
+  "rawResult": {
+    "schemaVersion": "1.0",
+    "operation": "verify",
+    "status": "passed",
+    "scope": "selected",
+    "workspace": {
+      "id": "root",
+      "path": "."
+    },
+    "targetResults": [
+      {
+        "target": "TASK-052",
+        "status": "passed",
+        "contextDigest": "sha256:abbd8652390be7a55257b879f8adeeedb63e059a211a9e8320a469e16151c400",
+        "statements": [
+          "REQ-022:AC-01",
+          "REQ-022:AC-02",
+          "REQ-022:AC-03",
+          "REQ-022:AC-04",
+          "REQ-022:AC-05",
+          "REQ-022:AC-06",
+          "REQ-022:AC-07",
+          "REQ-022:AC-08",
+          "REQ-022:AC-09",
+          "REQ-022:AC-10"
+        ],
+        "bindingRefs": [
+          "root::integration-github",
+          "root::unit-github"
+        ],
+        "diagnostics": []
+      }
+    ],
+    "revision": {
+      "commit": "79542e36414edbc596aaba0da015804df91ab7cd",
+      "dirty": false
+    },
+    "commands": [
+      {
+        "bindingId": "root::integration-github",
+        "workspaceId": "root",
+        "name": "integration-github",
+        "status": "passed",
+        "termination": "exit",
+        "cwd": ".",
+        "argv": [
+          "uv",
+          "run",
+          "--project",
+          "plugins/bitz-core",
+          "--with",
+          "jsonschema==4.23.0",
+          "python",
+          "tests/bitz-core/run_test_files.py",
+          "tests/bitz-github/test_cleanup_command.py"
+        ],
+        "tests": [
+          "tests/bitz-github/test_cleanup_command.py"
+        ],
+        "covers": [
+          "REQ-022:AC-01",
+          "REQ-022:AC-02",
+          "REQ-022:AC-03",
+          "REQ-022:AC-04",
+          "REQ-022:AC-05",
+          "REQ-022:AC-06",
+          "REQ-022:AC-07",
+          "REQ-022:AC-08",
+          "REQ-022:AC-09",
+          "REQ-022:AC-10"
+        ],
+        "exitCode": 0,
+        "timeoutSeconds": 300,
+        "stdoutExcerpt": "",
+        "stderrExcerpt": ".......................................................\n----------------------------------------------------------------------\nRan 55 tests in 24.713s\n\nOK\n",
+        "stdoutTruncated": false,
+        "stderrTruncated": false,
+        "durationMs": 24874
+      },
+      {
+        "bindingId": "root::unit-github",
+        "workspaceId": "root",
+        "name": "unit-github",
+        "status": "passed",
+        "termination": "exit",
+        "cwd": ".",
+        "argv": [
+          "uv",
+          "run",
+          "--project",
+          "plugins/bitz-core",
+          "python",
+          "tests/tools/unit_runner.py",
+          "tests/unit/bitz-github/test_cleanup_check.py",
+          "tests/unit/bitz-github/test_gitoutput.py",
+          "tests/unit/bitz-github/test_pulls.py",
+          "tests/unit/bitz-github/test_worktreeuse.py"
+        ],
+        "tests": [
+          "tests/unit/bitz-github/test_cleanup_check.py",
+          "tests/unit/bitz-github/test_gitoutput.py",
+          "tests/unit/bitz-github/test_pulls.py",
+          "tests/unit/bitz-github/test_worktreeuse.py"
+        ],
+        "covers": [
+          "REQ-022:AC-02",
+          "REQ-022:AC-03",
+          "REQ-022:AC-04",
+          "REQ-022:AC-05",
+          "REQ-022:AC-06",
+          "REQ-022:AC-07",
+          "REQ-022:AC-08",
+          "REQ-022:AC-09",
+          "REQ-022:AC-10"
+        ],
+        "exitCode": 0,
+        "timeoutSeconds": 300,
+        "stdoutExcerpt": "遮断に当たった試験: 0件、試験ファイル: 0件\n----------------------------------------------------------------------\nRan 65 tests in 0.004s\n\nOK\n",
+        "stderrExcerpt": "",
+        "stdoutTruncated": false,
+        "stderrTruncated": false,
+        "durationMs": 115
+      }
+    ],
+    "durationMs": 25231,
+    "diagnostics": []
+  },
+  "stderr": ""
+}

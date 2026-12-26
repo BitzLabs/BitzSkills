@@ -177,7 +177,7 @@ def validate(data=None):
     pairs = {(case["rootKind"], case["purpose"]) for case in data["cases"] if case["id"].startswith("BASIC-")}
     if pairs != {(k, p) for k in KINDS for p in PURPOSES}:
         errors.append("基本の種別と目的の組合せが欠けています")
-    matrix = (HERE.parents[2] / "docs/03.詳細設計/00_共通契約/04_適合fixture仕様.md").read_text()
+    matrix = (HERE.parents[2] / ".spec/technical/TECH-011.md").read_text()
     families = set(re.findall(r"\| `((?:SINGLE|MULTI)-\d{3})(?:-\d{2})?`", matrix))
     for case in data["cases"]:
         try:

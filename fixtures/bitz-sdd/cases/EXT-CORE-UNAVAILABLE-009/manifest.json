@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-CORE-UNAVAILABLE-009",
+  "description": "scope も Core を起動できなければ、解決できない --base があっても EXT-CORE-UNAVAILABLE だけで error になる",
+  "covers": [
+    "EXT-CORE-UNAVAILABLE"
+  ],
+  "git": true,
+  "core": "unavailable",
+  "workspace": ".",
+  "args": [
+    "scope",
+    "TASK-001",
+    "--base",
+    "no-such-revision",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

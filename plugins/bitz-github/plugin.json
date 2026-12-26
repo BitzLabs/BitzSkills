@@ -1,0 +1,6 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "bitz-github",
+  "version": "0.1.0",
+  "description": "GitとGitHubの開発の流れを、プロジェクトの方針ファイルに沿って支援する日本語スキルの試作版"
+}

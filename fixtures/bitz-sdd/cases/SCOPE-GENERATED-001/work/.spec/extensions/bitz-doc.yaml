@@ -1,0 +1,6 @@
+schemaVersion: "1.0"
+outputDir: site
+chapters:
+  - id: first
+    title: 章
+    docs: [REQ-999]

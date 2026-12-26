@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "ARGS-189",
+  "description": "lint の --only-new-warnings の2回の指定は引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--only-new-warnings",
+    "--only-new-warnings",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

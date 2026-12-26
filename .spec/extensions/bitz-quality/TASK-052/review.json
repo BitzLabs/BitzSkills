@@ -1,0 +1,869 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "quality-review",
+  "advisory": true,
+  "decision": "ready",
+  "subjectCommit": "ca7590b373499054202a8e9296cb1daa9e626241",
+  "riskBand": "Q2",
+  "riskAssessment": {
+    "minimumBand": "Q2",
+    "rationale": "戻せない削除の直前に使う公開契約である。誤った safe は、コミットしていない作業を失わせる。道具は読み取りだけで、削除は承認の範囲で別に行うので、計画の Q2 を保つ"
+  },
+  "qualityPlanPresent": true,
+  "independence": {
+    "independent": true,
+    "implementationRunId": "implement-052（実際の実行 ID は検分者に示されていない）",
+    "reviewRunId": "review-052-3",
+    "freshContext": true,
+    "implementationPrivateHistoryInherited": false,
+    "leadingConclusionProvided": false,
+    "directChecks": [
+      "1回目（review-052-1、対象 7217e4259）と2回目（review-052-2、対象 146d9ee62）の、どちらも not_ready とした検分者による再検分である。実装、試験、規範、計画の作成に関わっておらず、作業者の非公開の履歴は引き継いでいない。依頼文、JOURNAL、live-check.md の記述は主張として扱った",
+      "2回目の対象からの差分の全行を読み、所見7〜9を実際の Git と CI のログで、所見1〜6を同じ手順で確かめ直した",
+      "unit 340件、integration 240件、tests/tools の248件を再実行し、どれも成功した。片付けと開始の確認と unit の443件は CPython 3.12.3 と 3.13 でも成功した",
+      "bitz context、check、verify（TASK-052）、bitz check --full、bitz-sdd lint、bitz-sdd doc build --check を再実行し、どれも終了コード0だった",
+      "ArchCheck は違反0件、警告0件。分岐は110件のすべてを通り、通っていない分岐は0件なので、説明の対象がない",
+      "policy、check、start-check、merge-check を、基準版と同じ応答で534回比べた。違いは、規範のとおりの1回だけだった",
+      "直した箇所を中心に9通りの変異を複製に入れ、8通りを試験が検出した。残りの1通りは結果の状態を変えない",
+      "手元のブランチ10件で実行し、別に書いたスクリプトの値とすべて一致した。Git の共通のディレクトリは変わらなかった",
+      "PR #568 の CI（run 51308890253、head は対象のコミット、試行1回目）の結果とログを、すべてのジョブが終わった後に読んだ。必須のチェック6件が成功した"
+    ]
+  },
+  "requiredEvidenceIds": [
+    "requirements",
+    "verify-record",
+    "arch",
+    "branch-coverage",
+    "diff-review",
+    "live-check",
+    "pr-ci-log",
+    "quality-plan"
+  ],
+  "collectedEvidence": [
+    {
+      "evidenceId": "requirements",
+      "source": ".spec/requirements/REQ-022.md",
+      "sha256": "92aed0ec81eb5a2a049e35d920edb972e3124309663bb5debbe923cd7b8f2b1c",
+      "subjectCommit": "ca7590b373499054202a8e9296cb1daa9e626241"
+    },
+    {
+      "evidenceId": "verify-record",
+      "source": ".spec/extensions/bitz-sdd/TASK-052/observations/verify-8a0c832c53f3e65d95916e3221db2d006fd473f4.json",
+      "sha256": "b5bc94462a9011f0196e0035cb45064db924fdae589cd9b20e8b2934a5809070",
+      "subjectCommit": "ca7590b373499054202a8e9296cb1daa9e626241"
+    },
+    {
+      "evidenceId": "arch",
+      "source": ".spec/extensions/bitz-quality/TASK-052/arch.md",
+      "sha256": "c7634c1fee8286e3a5bf7311306c3fcd0b0e3c50c7226cc200451f324b654b7c",
+      "subjectCommit": "ca7590b373499054202a8e9296cb1daa9e626241"
+    },
+    {
+      "evidenceId": "branch-coverage",
+      "source": ".spec/extensions/bitz-quality/TASK-052/branch-coverage.md",
+      "sha256": "247f825e476c40736e81bb40a245e83def95bbd629431c8d78d556b1ad064f87",
+      "subjectCommit": "ca7590b373499054202a8e9296cb1daa9e626241"
+    },
+    {
+      "evidenceId": "diff-review",
+      "source": ".spec/extensions/bitz-quality/TASK-052/diff-review.md",
+      "sha256": "de9cf243acf5e9aac0abfba72b706e6f4c856cf1236fe7de5e04d2027f803ef9",
+      "subjectCommit": "ca7590b373499054202a8e9296cb1daa9e626241"
+    },
+    {
+      "evidenceId": "live-check",
+      "source": ".spec/extensions/bitz-quality/TASK-052/live-check.md",
+      "sha256": "d220219e92f451fafdfa0008a9aa29b4f37a446eadebbbe39e97339d413debd5",
+      "subjectCommit": "ca7590b373499054202a8e9296cb1daa9e626241"
+    },
+    {
+      "evidenceId": "pr-ci-log",
+      "source": ".spec/extensions/bitz-quality/TASK-052/pr-ci-log.md",
+      "sha256": "f88b979450221bb4bba87c921e3ae0dfa725f2ff3b295df114d451755c98cbaa",
+      "subjectCommit": "ca7590b373499054202a8e9296cb1daa9e626241"
+    },
+    {
+      "evidenceId": "quality-plan",
+      "source": ".spec/extensions/bitz-quality/TASK-052/plan.json",
+      "sha256": "6c69ab3bb54f04f47dbd29428bdf26d6aa77571f816273e3ad9d74c9eb8599bc",
+      "subjectCommit": "ca7590b373499054202a8e9296cb1daa9e626241"
+    }
+  ],
+  "missingEvidenceIds": [],
+  "coreResults": [
+    {
+      "operation": "context",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "stdout",
+      "sha256": "9ca5d395eeebfef2ccfc07c66e9bbe39e069a9b00b274d636937426b9ae23349",
+      "subjectCommit": "ca7590b373499054202a8e9296cb1daa9e626241",
+      "role": "current_gate",
+      "roleReason": "検分者が、対象のコミットの変更のない作業ツリーで再実行した結果",
+      "argv": [
+        "bitz",
+        "context",
+        "TASK-052",
+        "--purpose",
+        "verify",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "context",
+        "status": "passed",
+        "purpose": "verify",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "roots": [
+          "TASK-052"
+        ],
+        "contextDigest": "sha256:dff9488177401e2e8be299ee79c3d176722e29e94ea5a1ec867a6cc35589d973",
+        "revision": {
+          "commit": "ca7590b373499054202a8e9296cb1daa9e626241",
+          "dirty": false
+        },
+        "resolution": {
+          "complete": true,
+          "documentCount": 3,
+          "unresolvedStrongRelations": 0
+        },
+        "projection": {
+          "detail": "standard",
+          "expanded": []
+        },
+        "documents": [
+          {
+            "id": "TASK-052",
+            "kind": "task",
+            "status": "open",
+            "role": "root",
+            "path": ".spec/tasks/TASK-052.md",
+            "projection": "full",
+            "reachedBy": [
+              "root"
+            ],
+            "statementRefs": [],
+            "frontmatter": {
+              "id": "TASK-052",
+              "title": "作業ブランチとワークツリーを消す前の確認を作る",
+              "status": "open",
+              "relations": {
+                "addresses": [
+                  "REQ-022:AC-01",
+                  "REQ-022:AC-02",
+                  "REQ-022:AC-03",
+                  "REQ-022:AC-04",
+                  "REQ-022:AC-05",
+                  "REQ-022:AC-06",
+                  "REQ-022:AC-07",
+                  "REQ-022:AC-08",
+                  "REQ-022:AC-09",
+                  "REQ-022:AC-10"
+                ],
+                "requires": [
+                  "TASK-051"
+                ]
+              },
+              "changes": [
+                ".spec/extensions/bitz-quality/TASK-052/",
+                ".spec/extensions/bitz-sdd/TASK-052/",
+                ".spec/requirements/REQ-022.md",
+                "plugins/bitz-github/",
+                "tests/bitz-github/",
+                "tests/tools/arch-config-github.json",
+                "tests/unit/bitz-github/"
+              ]
+            },
+            "bodyText": "# TASK-052 作業ブランチとワークツリーを消す前の確認を作る\n\n## Objective\n\nCleanupCheck を作る（REQ-022）。\n\n構造メモ:\n\n- 責務: 証拠の判定は、祖先の関係と PR の状態から、統合済みか、統合していないか、確かめられないかを返す。状態の判定は、ワークツリーの一覧と状態から、失う作業を返す。\n- 境界: 証拠の合成、結果と終了コード、表示の組立てを純粋核とする。`git` と `gh` の起動を外殻とする。\n- 試験の層: 証拠の合成と結果は `unit`、AC-01〜AC-10 の結合は、実際の Git と `gh` の代役を使う `integration` で確かめる。\n\n## Completion Criteria\n\n- REQ-022 の Verification に挙げた履歴とワークツリーの状態の試験がある\n- 規範に、リベースと二分探索の途中のワークツリーを見つける方法がある\n- 統合していない作業を `safe` とする経路がないことを、変異を入れた複製で確かめている\n- 対象のブランチを使うワークツリーがない場合、メインの作業ツリーの場合、追加のワークツリーの場合の試験がある\n- AC-01〜AC-10 を REQ-022 の `tests` に登録し、`record verify` が通過している\n- 規範の各文に試験があり、期待値は規範から決めている\n- 依存の向きと分岐カバレッジの検査を専用の設定で実行し、通っていない分岐を1つずつ説明している\n- 代役が受け取った GitHub への要求がすべて GET で、Git の参照、索引、作業ツリーが変わらないことを試験で確かめている\n- 品質の計画、証拠のファイル、作業者と別の担当による独立品質レビューが記録してある\n",
+            "untrustedText": true
+          },
+          {
+            "id": "REQ-022",
+            "kind": "requirement",
+            "status": "approved",
+            "role": "requirement",
+            "path": ".spec/requirements/REQ-022.md",
+            "projection": "full",
+            "reachedBy": [
+              "addresses:TASK-052"
+            ],
+            "statementRefs": [
+              "REQ-022:AC-01",
+              "REQ-022:AC-02",
+              "REQ-022:AC-03",
+              "REQ-022:AC-04",
+              "REQ-022:AC-05",
+              "REQ-022:AC-06",
+              "REQ-022:AC-07",
+              "REQ-022:AC-08",
+              "REQ-022:AC-09",
+              "REQ-022:AC-10"
+            ],
+            "frontmatter": {
+              "id": "REQ-022",
+              "title": "作業ブランチとワークツリーを消す前に、失う作業がないことを確かめる",
+              "status": "approved",
+              "relations": {
+                "requires": [
+                  "REQ-016"
+                ]
+              },
+              "tests": [
+                {
+                  "path": "tests/bitz-github/test_cleanup_command.py",
+                  "covers": [
+                    "REQ-022:AC-01",
+                    "REQ-022:AC-02",
+                    "REQ-022:AC-03",
+                    "REQ-022:AC-04",
+                    "REQ-022:AC-05",
+                    "REQ-022:AC-06",
+                    "REQ-022:AC-07",
+                    "REQ-022:AC-08",
+                    "REQ-022:AC-09",
+                    "REQ-022:AC-10"
+                  ],
+                  "command": "integration-github"
+                },
+                {
+                  "path": "tests/unit/bitz-github/test_cleanup_check.py",
+                  "covers": [
+                    "REQ-022:AC-02",
+                    "REQ-022:AC-03",
+                    "REQ-022:AC-04",
+                    "REQ-022:AC-05",
+                    "REQ-022:AC-06",
+                    "REQ-022:AC-07",
+                    "REQ-022:AC-08",
+                    "REQ-022:AC-09",
+                    "REQ-022:AC-10"
+                  ],
+                  "command": "unit-github"
+                },
+                {
+                  "path": "tests/unit/bitz-github/test_gitoutput.py",
+                  "covers": [
+                    "REQ-022:AC-05",
+                    "REQ-022:AC-06",
+                    "REQ-022:AC-07"
+                  ],
+                  "command": "unit-github"
+                },
+                {
+                  "path": "tests/unit/bitz-github/test_pulls.py",
+                  "covers": [
+                    "REQ-022:AC-02",
+                    "REQ-022:AC-09"
+                  ],
+                  "command": "unit-github"
+                },
+                {
+                  "path": "tests/unit/bitz-github/test_worktreeuse.py",
+                  "covers": [
+                    "REQ-022:AC-04",
+                    "REQ-022:AC-07",
+                    "REQ-022:AC-09"
+                  ],
+                  "command": "unit-github"
+                }
+              ]
+            },
+            "bodyText": "# REQ-022 作業ブランチとワークツリーを消す前に、失う作業がないことを確かめる\n\n## Intent\n\n統合していないコミットや、コミットしていない変更を、片付けで失うことを防ぐ。rebase や squash で統合するとコミットの ID が変わるので、履歴だけでは統合済みかを決められない。\n同じ変更かどうかを差分から推測すると、空白だけの違い、マージコミットの中の変更、打ち消した変更で誤る。そのため、確実な証拠だけを使い、証拠がなければ人に渡す。\n設計の経緯は、[ADR-111](../../docs/02.設計書/10_決定記録/ADR-111_github-prの確認を読み取りだけの道具にし書き込みはエージェントが承認の範囲で行う.md) にある。\n\n本REQで使う語は次のとおりとする。方針、対象のリポジトリ、規範は、REQ-016 の語と同じとする。\n\n- CleanupCheck: 確認を行うコマンド `cleanup-check`。`github-setup` スキルに同梱するスクリプトとする\n- 対象のブランチ: 引数で指定された、手元のブランチ\n- 起点: GitHub の既定のブランチの、今の先頭のコミット\n- 統合の証拠: 次のどちらか。(a) 対象のブランチの先頭のコミットが、起点であるか、起点の祖先である。(b) 対象のリポジトリの PR で、既定のブランチへ統合済みであり、先頭のコミットが対象のブランチの先頭のコミットと等しいものがある\n- 使うワークツリー: 対象のブランチを取り出しているか、対象のブランチのリベースか二分探索の途中であるワークツリー\n- 結果: `safe`（統合済みで、消しても失う変更がない）、`unsafe`（失う作業があるか、消してはならない）、`unresolved`（確かめられない）の3つ\n- 人の確認: 消す前に、利用者に示して確かめること。要否を、結果と別に、理由とともに示す\n\n## Acceptance Criteria\n\n- [REQ-022:AC-01] [ACTOR:CleanupCheck] [ALWAYS] [MUST] [CONSTRAINT] GitHub への要求を GET だけとし、GitHub の状態、Git の参照と索引、作業ツリーのファイルを変えない。\n- [REQ-022:AC-02] [ACTOR:CleanupCheck] [WHEN] 統合の証拠が1つ以上ある場合 [MUST] [THEN] 統合済みとし、どの証拠によるかと、PR による場合はその番号を示す。\n- [REQ-022:AC-03] [ACTOR:CleanupCheck] [WHEN] 2つの証拠をどちらも調べられ、どちらもない場合 [MUST] [THEN] 統合の証拠がないことと、起点の履歴にないコミットの一覧を、`unsafe` の理由として示す。\n- [REQ-022:AC-04] [ACTOR:CleanupCheck] [WHEN] 使うワークツリーに、索引か作業ツリーの変更、Git が追跡していないファイル、途中のマージ、リベース、チェリーピック、打ち消し、二分探索のどれかがある場合 [MUST] [THEN] 場所と種類ごとの件数を、`unsafe` の理由として示す。\n- [REQ-022:AC-05] [ACTOR:CleanupCheck] [WHEN] 使うワークツリーに、Git が無視するファイルがある場合 [MUST] [THEN] ワークツリーを消すと失われることと、件数と上位の場所を示し、人の確認が要るとする。\n- [REQ-022:AC-06] [ACTOR:CleanupCheck] [WHEN] 対象のブランチが既定のブランチであるか、使うワークツリーがロックされている場合 [MUST] [THEN] 該当するものを、`unsafe` の理由として示す。\n- [REQ-022:AC-07] [ACTOR:CleanupCheck] [WHEN] 使うワークツリーがある場合 [MUST] [THEN] その場所と、メインの作業ツリーか、確認を実行した場所かを示す。\n- [REQ-022:AC-08] [ACTOR:CleanupCheck] [ALWAYS] [MUST] [THEN] 対象のブランチとワークツリーを誰が作ったかは確かめていないことを示す。\n- [REQ-022:AC-09] [ACTOR:CleanupCheck] [IF_ERROR] 通信の失敗、権限の不足、Git の失敗、起点のコミットが手元にないこと、使うワークツリーの場所がないこと、変更を見ないように Git に指定されたファイルが使うワークツリーにあることのために、統合の証拠の有無か、使うワークツリーの状態を確かめられない場合 [MUST] [THEN] 理由と、取得が要るかを、`unresolved` の理由として示す。\n- [REQ-022:AC-10] [ACTOR:CleanupCheck] [ALWAYS] [MUST] [CONSTRAINT] 結果を、`unsafe` の理由が1つ以上あれば `unsafe`（終了コード1）、それがなく `unresolved` の理由があれば `unresolved`（3）、どちらもなく統合済みで、使うワークツリーのすべての状態を確かめられた場合だけ `safe`（0）とし、引数、方針、対象のリポジトリの誤りと、対象のブランチがない場合は終了コード4で終わる。\n\n## Verification\n\n- 証拠の合成、人の確認の要否、結果と終了コードの判定は、純粋核に置き、`unit` の層の試験で確かめる。\n- マージ、rebase、squash のそれぞれで統合した履歴、統合の後にコミットを足した履歴、既定でないブランチへ統合された PR、別のフォークの同じ名前のブランチの PR、閉じただけの PR、リベースの途中のワークツリーを、実際の Git と `gh` の代役で作り、`integration` の層の試験で確かめる。\n- AC-09 の「変更を見ないように Git に指定されたファイル」は、`assume-unchanged` のファイルと、作業ツリーに実際にある `skip-worktree` のファイルとする。sparse checkout で取り出していないだけのファイルは含めない。\n- 証拠の1つがあれば、もう1つを確かめられなくても統合済みとする。\n- ブランチのない（`--detach` の）ワークツリーは、本REQの対象にしない。\n- 試験はまだない。PLAN-015 の P2 で作り、`tests` に登録する。\n",
+            "untrustedText": true
+          },
+          {
+            "id": "REQ-016",
+            "kind": "requirement",
+            "status": "approved",
+            "role": "requirement",
+            "path": ".spec/requirements/REQ-016.md",
+            "projection": "full",
+            "reachedBy": [
+              "requires:REQ-022"
+            ],
+            "statementRefs": [
+              "REQ-016:AC-01",
+              "REQ-016:AC-02",
+              "REQ-016:AC-03",
+              "REQ-016:AC-04",
+              "REQ-016:AC-05",
+              "REQ-016:AC-06",
+              "REQ-016:AC-07",
+              "REQ-016:AC-08",
+              "REQ-016:AC-09",
+              "REQ-016:AC-10",
+              "REQ-016:AC-11",
+              "REQ-016:AC-12"
+            ],
+            "frontmatter": {
+              "id": "REQ-016",
+              "title": "GitHub の運用の方針ファイルを、既定のブランチの版から読んで検証する",
+              "status": "approved",
+              "tests": [
+                {
+                  "path": "tests/bitz-github/test_policy_command.py",
+                  "covers": [
+                    "REQ-016:AC-01",
+                    "REQ-016:AC-02",
+                    "REQ-016:AC-03",
+                    "REQ-016:AC-04",
+                    "REQ-016:AC-05",
+                    "REQ-016:AC-08",
+                    "REQ-016:AC-09",
+                    "REQ-016:AC-10",
+                    "REQ-016:AC-11",
+                    "REQ-016:AC-12"
+                  ],
+                  "command": "integration-github"
+                },
+                {
+                  "path": "tests/bitz-github/test_policy_contract.py",
+                  "covers": [
+                    "REQ-016:AC-05",
+                    "REQ-016:AC-07"
+                  ],
+                  "command": "integration-github"
+                },
+                {
+                  "path": "tests/bitz-github/test_shell_failures.py",
+                  "covers": [
+                    "REQ-016:AC-08",
+                    "REQ-016:AC-12"
+                  ],
+                  "command": "integration-github"
+                },
+                {
+                  "path": "tests/unit/bitz-github/test_api.py",
+                  "covers": [
+                    "REQ-016:AC-02",
+                    "REQ-016:AC-04",
+                    "REQ-016:AC-08"
+                  ],
+                  "command": "unit-github"
+                },
+                {
+                  "path": "tests/unit/bitz-github/test_arguments.py",
+                  "covers": [
+                    "REQ-016:AC-10"
+                  ],
+                  "command": "unit-github"
+                },
+                {
+                  "path": "tests/unit/bitz-github/test_policy.py",
+                  "covers": [
+                    "REQ-016:AC-05",
+                    "REQ-016:AC-06",
+                    "REQ-016:AC-07"
+                  ],
+                  "command": "unit-github"
+                },
+                {
+                  "path": "tests/unit/bitz-github/test_render.py",
+                  "covers": [
+                    "REQ-016:AC-01"
+                  ],
+                  "command": "unit-github"
+                },
+                {
+                  "path": "tests/unit/bitz-github/test_target.py",
+                  "covers": [
+                    "REQ-016:AC-11",
+                    "REQ-016:AC-12"
+                  ],
+                  "command": "unit-github"
+                }
+              ]
+            },
+            "bodyText": "# REQ-016 GitHub の運用の方針ファイルを、既定のブランチの版から読んで検証する\n\n## Intent\n\nプロジェクトごとの Git と GitHub の決めごとを1つのファイルに書き、道具とスキルが同じ値を使えるようにする。\n外部の PR や作業中のブランチが方針を書き換えて、権限を広げたり、統合の条件を緩めたり、検証コマンドを差し替えたりすることを防ぐ。\n設計の経緯は、[ADR-110](../../docs/02.設計書/10_決定記録/ADR-110_GitとGitHubの支援をbitz-githubで始め方針ファイルと設定のチェックを先に作る.md) と [提案49](../../docs/04.提案資料/49_GitとGitHubの開発の流れを支援するスキルの設計案.md) §4 にある。\n\n本REQで使う語は次のとおりとする。\n\n- PolicyReader: 方針ファイルを読んで検証する部分。`github-setup` スキルに同梱するスクリプトの一部とする\n- 対象のリポジトリ: 方針を読み、設定を調べる GitHub のリポジトリ。`owner/repo` の形で表す\n- 方針ファイル: `.github/bitz-github.toml`\n- 既定のブランチの版: GitHub の API から得た既定のブランチの、先頭のコミットにある方針ファイル\n- 草案: 利用者がコマンドの引数で明示して指定した、手元の方針ファイル\n- 規範: `plugins/bitz-github/spec/` に置く、方針ファイルのキー、型、値の範囲、省いたときの意味の定め。設定の期待値を書くキーは、省けば「期待値がない」とし、既定値で補わない\n\n## Acceptance Criteria\n\n- [REQ-016:AC-01] [ACTOR:PolicyReader] [WHEN] 草案が指定されていない場合 [MUST] [THEN] 既定のブランチの版を読み、対象のリポジトリ、既定のブランチの名前、読んだコミットの ID を結果に示す。\n- [REQ-016:AC-02] [ACTOR:PolicyReader] [ALWAYS] [MUST] [CONSTRAINT] 草案が指定されていない場合に、手元の作業ツリーと既定でないブランチにある方針ファイルの値を使わない。\n- [REQ-016:AC-03] [ACTOR:PolicyReader] [WHEN] 草案が指定された場合 [MUST] [THEN] 草案を読み、対象のリポジトリと、草案を使ったことを結果に示す。\n- [REQ-016:AC-04] [ACTOR:PolicyReader] [IF_ERROR] 草案が指定されておらず、既定のブランチの先頭のコミットに方針ファイルがないと確かめられた場合 [MUST] [THEN] 方針がないことを示し、設定を比べずに終了コード4で終わる。\n- [REQ-016:AC-05] [ACTOR:PolicyReader] [IF_ERROR] 方針ファイルが TOML として読めないか、規範にないキー、規範に合わない型か値、必須のキーの不足がある場合 [MUST] [THEN] 見つけた誤りごとにキーの場所と理由を示し、設定を比べずに終了コード4で終わる。\n- [REQ-016:AC-06] [ACTOR:PolicyReader] [IF_ERROR] 方針の統合の既定の方法が、方針が許可する統合の方法に含まれない場合 [MUST] [THEN] 食い違いを示し、設定を比べずに終了コード4で終わる。\n- [REQ-016:AC-07] [ACTOR:PolicyReader] [WHEN] 規範が定める自動化のキーが方針ファイルに書かれていない場合 [MUST] [THEN] その操作の値を `ask` とする。\n- [REQ-016:AC-08] [ACTOR:PolicyReader] [IF_ERROR] 通信の失敗、認証の不足、権限の不足のために、対象のリポジトリを確かめられないか、草案が指定されておらず既定のブランチの版の有無か内容を確かめられない場合 [MUST] [THEN] 確かめられない理由を示し、方針がないとは示さずに終了コード3で終わる。\n- [REQ-016:AC-09] [ACTOR:PolicyReader] [IF_ERROR] 指定された草案を読めない場合 [MUST] [THEN] 理由を示し、既定のブランチの版で代えずに終了コード4で終わる。\n- [REQ-016:AC-10] [ACTOR:PolicyReader] [WHEN] 対象のリポジトリが引数で指定された場合 [MUST] [THEN] 指定されたリポジトリだけを対象とする。\n- [REQ-016:AC-11] [ACTOR:PolicyReader] [WHEN] 対象のリポジトリが引数で指定されず、作業ツリーのリモートが指す GitHub のリポジトリがちょうど1つで、それがフォークでない場合 [MUST] [THEN] そのリポジトリを対象とする。\n- [REQ-016:AC-12] [ACTOR:PolicyReader] [IF_ERROR] 対象のリポジトリが引数で指定されず、作業ツリーのリモートが指す GitHub のリポジトリが0か2つ以上であるか、フォークである場合 [MUST] [THEN] 候補を示して引数での指定を求め、推測で選ばずに終了コード4で終わる。\n\n## Verification\n\n- AC-02、AC-05、AC-06、AC-07 の判定は、値を受け取って値を返す純粋核に置き、`unit` の層の試験で確かめる。\n- AC-01〜AC-04、AC-08〜AC-12 は、`gh` の代役を使う `integration` の層の試験で確かめる。手元、既定でないブランチ、既定のブランチに違う値を置き、既定のブランチの値だけが使われることを確かめる。\n- 引数、草案、対象のリポジトリ、既定のブランチの版の順に調べ、最初に見つけた誤りの終了コードで終わる。たとえば草案に誤りがあれば、`gh` を起動できない環境でも終了コード4とする。\n- 作業ツリーのリモートは `git` で読む。`git` を起動できないか、Git の作業ツリーでなければ、リモートが0の場合（AC-12）として扱う。\n- 方針がないこと（AC-04）は、リポジトリと既定のブランチの先頭のコミットを読めたうえで、そのコミットの ID を指定した取得が404になった場合だけとする。ほかの404は AC-08 とする。\n- フォークかどうかを通信の失敗などで確かめられない場合は、AC-08 に当たる。\n- 規範のキーと、検証が受け付けるキーと、JSON Schema が一致することを、開発時の試験で確かめる。\n- 設定の適用、公開、外部の人のコードの実行、統合していない作業の削除に当たる自動化のキーは、規範に置かない。書かれていれば AC-05 の「規範にないキー」として扱うことを、負例で確かめる。\n- 試験はまだない。PLAN-012 の P2 で作り、`tests` に登録する。\n",
+            "untrustedText": true
+          }
+        ],
+        "constraintLedger": {
+          "statements": [
+            {
+              "id": "REQ-022:AC-01",
+              "documentId": "REQ-022",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "CleanupCheck",
+              "activation": {
+                "kind": "ALWAYS"
+              },
+              "operation": {
+                "kind": "CONSTRAINT",
+                "text": "GitHub への要求を GET だけとし、GitHub の状態、Git の参照と索引、作業ツリーのファイルを変えない"
+              }
+            },
+            {
+              "id": "REQ-022:AC-02",
+              "documentId": "REQ-022",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "CleanupCheck",
+              "activation": {
+                "kind": "WHEN",
+                "text": "統合の証拠が1つ以上ある場合"
+              },
+              "operation": {
+                "kind": "THEN",
+                "text": "統合済みとし、どの証拠によるかと、PR による場合はその番号を示す"
+              }
+            },
+            {
+              "id": "REQ-022:AC-03",
+              "documentId": "REQ-022",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "CleanupCheck",
+              "activation": {
+                "kind": "WHEN",
+                "text": "2つの証拠をどちらも調べられ、どちらもない場合"
+              },
+              "operation": {
+                "kind": "THEN",
+                "text": "統合の証拠がないことと、起点の履歴にないコミットの一覧を、unsafe の理由として示す"
+              }
+            },
+            {
+              "id": "REQ-022:AC-04",
+              "documentId": "REQ-022",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "CleanupCheck",
+              "activation": {
+                "kind": "WHEN",
+                "text": "使うワークツリーに、索引か作業ツリーの変更、Git が追跡していないファイル、途中のマージ、リベース、チェリーピック、打ち消し、二分探索のどれかがある場合"
+              },
+              "operation": {
+                "kind": "THEN",
+                "text": "場所と種類ごとの件数を、unsafe の理由として示す"
+              }
+            },
+            {
+              "id": "REQ-022:AC-05",
+              "documentId": "REQ-022",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "CleanupCheck",
+              "activation": {
+                "kind": "WHEN",
+                "text": "使うワークツリーに、Git が無視するファイルがある場合"
+              },
+              "operation": {
+                "kind": "THEN",
+                "text": "ワークツリーを消すと失われることと、件数と上位の場所を示し、人の確認が要るとする"
+              }
+            },
+            {
+              "id": "REQ-022:AC-06",
+              "documentId": "REQ-022",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "CleanupCheck",
+              "activation": {
+                "kind": "WHEN",
+                "text": "対象のブランチが既定のブランチであるか、使うワークツリーがロックされている場合"
+              },
+              "operation": {
+                "kind": "THEN",
+                "text": "該当するものを、unsafe の理由として示す"
+              }
+            },
+            {
+              "id": "REQ-022:AC-07",
+              "documentId": "REQ-022",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "CleanupCheck",
+              "activation": {
+                "kind": "WHEN",
+                "text": "使うワークツリーがある場合"
+              },
+              "operation": {
+                "kind": "THEN",
+                "text": "その場所と、メインの作業ツリーか、確認を実行した場所かを示す"
+              }
+            },
+            {
+              "id": "REQ-022:AC-08",
+              "documentId": "REQ-022",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "CleanupCheck",
+              "activation": {
+                "kind": "ALWAYS"
+              },
+              "operation": {
+                "kind": "THEN",
+                "text": "対象のブランチとワークツリーを誰が作ったかは確かめていないことを示す"
+              }
+            },
+            {
+              "id": "REQ-022:AC-09",
+              "documentId": "REQ-022",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "CleanupCheck",
+              "activation": {
+                "kind": "IF_ERROR",
+                "text": "通信の失敗、権限の不足、Git の失敗、起点のコミットが手元にないこと、使うワークツリーの場所がないこと、変更を見ないように Git に指定されたファイルが使うワークツリーにあることのために、統合の証拠の有無か、使うワークツリーの状態を確かめられない場合"
+              },
+              "operation": {
+                "kind": "THEN",
+                "text": "理由と、取得が要るかを、unresolved の理由として示す"
+              }
+            },
+            {
+              "id": "REQ-022:AC-10",
+              "documentId": "REQ-022",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "CleanupCheck",
+              "activation": {
+                "kind": "ALWAYS"
+              },
+              "operation": {
+                "kind": "CONSTRAINT",
+                "text": "結果を、unsafe の理由が1つ以上あれば unsafe（終了コード1）、それがなく unresolved の理由があれば unresolved（3）、どちらもなく統合済みで、使うワークツリーのすべての状態を確かめられた場合だけ safe（0）とし、引数、方針、対象のリポジトリの誤りと、対象のブランチがない場合は終了コード4で終わる"
+              }
+            }
+          ]
+        },
+        "coverage": {
+          "must": {
+            "total": [
+              "REQ-022:AC-01",
+              "REQ-022:AC-02",
+              "REQ-022:AC-03",
+              "REQ-022:AC-04",
+              "REQ-022:AC-05",
+              "REQ-022:AC-06",
+              "REQ-022:AC-07",
+              "REQ-022:AC-08",
+              "REQ-022:AC-09",
+              "REQ-022:AC-10"
+            ],
+            "addressed": [
+              "REQ-022:AC-01",
+              "REQ-022:AC-02",
+              "REQ-022:AC-03",
+              "REQ-022:AC-04",
+              "REQ-022:AC-05",
+              "REQ-022:AC-06",
+              "REQ-022:AC-07",
+              "REQ-022:AC-08",
+              "REQ-022:AC-09",
+              "REQ-022:AC-10"
+            ],
+            "tested": [
+              "REQ-022:AC-01",
+              "REQ-022:AC-02",
+              "REQ-022:AC-03",
+              "REQ-022:AC-04",
+              "REQ-022:AC-05",
+              "REQ-022:AC-06",
+              "REQ-022:AC-07",
+              "REQ-022:AC-08",
+              "REQ-022:AC-09",
+              "REQ-022:AC-10"
+            ],
+            "unaddressed": [],
+            "untested": []
+          },
+          "should": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "may": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "adjacent": []
+        },
+        "durationMs": 238,
+        "diagnostics": []
+      },
+      "stderr": ""
+    },
+    {
+      "operation": "check",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "stdout",
+      "sha256": "715b7da6382c630a90b3a9c7efa7fb989f0956c864d2b7fcab4c173f6629fea7",
+      "subjectCommit": "ca7590b373499054202a8e9296cb1daa9e626241",
+      "role": "current_gate",
+      "roleReason": "検分者が、対象のコミットの変更のない作業ツリーで再実行した結果",
+      "argv": [
+        "bitz",
+        "check",
+        "TASK-052",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "check",
+        "status": "passed",
+        "scope": "selected",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "revision": {
+          "base": "ca7590b373499054202a8e9296cb1daa9e626241",
+          "commit": "ca7590b373499054202a8e9296cb1daa9e626241",
+          "dirty": false
+        },
+        "checkedDocumentCount": 11,
+        "checkedStatementCount": 95,
+        "durationMs": 673,
+        "diagnostics": []
+      },
+      "stderr": ""
+    },
+    {
+      "operation": "verify",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "stdout",
+      "sha256": "657e2a2c6d5fb95c0c9fe0bd1c53a7ba210d6bbd8863bb7508113a164f29b62f",
+      "subjectCommit": "ca7590b373499054202a8e9296cb1daa9e626241",
+      "role": "current_gate",
+      "roleReason": "検分者が、対象のコミットの変更のない作業ツリーで再実行した結果",
+      "argv": [
+        "bitz",
+        "verify",
+        "TASK-052",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "verify",
+        "status": "passed",
+        "scope": "selected",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "targetResults": [
+          {
+            "target": "TASK-052",
+            "status": "passed",
+            "contextDigest": "sha256:dff9488177401e2e8be299ee79c3d176722e29e94ea5a1ec867a6cc35589d973",
+            "statements": [
+              "REQ-022:AC-01",
+              "REQ-022:AC-02",
+              "REQ-022:AC-03",
+              "REQ-022:AC-04",
+              "REQ-022:AC-05",
+              "REQ-022:AC-06",
+              "REQ-022:AC-07",
+              "REQ-022:AC-08",
+              "REQ-022:AC-09",
+              "REQ-022:AC-10"
+            ],
+            "bindingRefs": [
+              "root::integration-github",
+              "root::unit-github"
+            ],
+            "diagnostics": []
+          }
+        ],
+        "revision": {
+          "commit": "ca7590b373499054202a8e9296cb1daa9e626241",
+          "dirty": false
+        },
+        "commands": [
+          {
+            "bindingId": "root::integration-github",
+            "workspaceId": "root",
+            "name": "integration-github",
+            "status": "passed",
+            "termination": "exit",
+            "cwd": ".",
+            "argv": [
+              "uv",
+              "run",
+              "--project",
+              "plugins/bitz-core",
+              "--with",
+              "jsonschema==4.23.0",
+              "python",
+              "tests/bitz-core/run_test_files.py",
+              "tests/bitz-github/test_cleanup_command.py"
+            ],
+            "tests": [
+              "tests/bitz-github/test_cleanup_command.py"
+            ],
+            "covers": [
+              "REQ-022:AC-01",
+              "REQ-022:AC-02",
+              "REQ-022:AC-03",
+              "REQ-022:AC-04",
+              "REQ-022:AC-05",
+              "REQ-022:AC-06",
+              "REQ-022:AC-07",
+              "REQ-022:AC-08",
+              "REQ-022:AC-09",
+              "REQ-022:AC-10"
+            ],
+            "exitCode": 0,
+            "timeoutSeconds": 300,
+            "stdoutExcerpt": "",
+            "stderrExcerpt": ".......................................................\n----------------------------------------------------------------------\nRan 55 tests in 24.659s\n\nOK\n",
+            "stdoutTruncated": false,
+            "stderrTruncated": false,
+            "durationMs": 24776
+          },
+          {
+            "bindingId": "root::unit-github",
+            "workspaceId": "root",
+            "name": "unit-github",
+            "status": "passed",
+            "termination": "exit",
+            "cwd": ".",
+            "argv": [
+              "uv",
+              "run",
+              "--project",
+              "plugins/bitz-core",
+              "python",
+              "tests/tools/unit_runner.py",
+              "tests/unit/bitz-github/test_cleanup_check.py",
+              "tests/unit/bitz-github/test_gitoutput.py",
+              "tests/unit/bitz-github/test_pulls.py",
+              "tests/unit/bitz-github/test_worktreeuse.py"
+            ],
+            "tests": [
+              "tests/unit/bitz-github/test_cleanup_check.py",
+              "tests/unit/bitz-github/test_gitoutput.py",
+              "tests/unit/bitz-github/test_pulls.py",
+              "tests/unit/bitz-github/test_worktreeuse.py"
+            ],
+            "covers": [
+              "REQ-022:AC-02",
+              "REQ-022:AC-03",
+              "REQ-022:AC-04",
+              "REQ-022:AC-05",
+              "REQ-022:AC-06",
+              "REQ-022:AC-07",
+              "REQ-022:AC-08",
+              "REQ-022:AC-09",
+              "REQ-022:AC-10"
+            ],
+            "exitCode": 0,
+            "timeoutSeconds": 300,
+            "stdoutExcerpt": "遮断に当たった試験: 0件、試験ファイル: 0件\n----------------------------------------------------------------------\nRan 65 tests in 0.004s\n\nOK\n",
+            "stderrExcerpt": "",
+            "stdoutTruncated": false,
+            "stderrTruncated": false,
+            "durationMs": 114
+          }
+        ],
+        "durationMs": 25135,
+        "diagnostics": []
+      },
+      "stderr": ""
+    }
+  ],
+  "findings": [
+    {
+      "severity": "major",
+      "location": "（7217e4259 での箇所）plugins/bitz-github/skills/github-setup/scripts/bitz_github/cleanupstate.py:184-188（submodules）、plugins/bitz-github/spec/05_cleanup_check.md:43,86",
+      "impact": "取り出していないか、読めないサブモジュールの場所にあるファイルを見落とし、safe、確認も不要とする。結果のとおりにワークツリーを消すと、ファイルが戻せない形で失われる。AC-04、AC-09、AC-10 に反する。git worktree add はサブモジュールを取り出さないので、空の場所があるのがふつうである",
+      "evidence": "サブモジュールのあるブランチのワークツリーで、空のサブモジュールの場所に work.txt を置くと、safe、終了コード0、confirmation.required は偽になった。続けて git worktree remove が --force なしで成功し、ファイルは消えた。取り出したサブモジュールに新しいファイルを置いて場所の権限を000か444にした場合と、.git だけをなくした場合も safe になった【146d9ee62 で解消】空のサブモジュールの場所に置いたファイルは SUBMODULE-FILES で unsafe、権限が000、444、111、333の場所は WORKTREE-UNRESOLVED、.git をなくした場合は SUBMODULE-FILES になった。空の場所は safe のままだった。ca7590b37 でも同じ結果だった",
+      "resolved": true
+    },
+    {
+      "severity": "minor",
+      "location": "（7217e4259 での箇所）plugins/bitz-github/spec/05_cleanup_check.md:86、plugins/bitz-github/skills/github-setup/scripts/bitz_github/cleanupstate.py:184-188、tests/bitz-github/test_cleanup_command.py:424",
+      "impact": "取り外したサブモジュールの Git のディレクトリは、管理用のディレクトリの modules に残り、ワークツリーと一緒に消える。送っていないコミットがあっても、確認を求めない",
+      "evidence": "サブモジュールだけにあるコミットを作って git submodule deinit すると、safe、確認も不要になり、modules/sub にコミットが残っていた。サブモジュールのないブランチへ切り替えた場合も同じだった。git worktree remove は --force なしでは断る【146d9ee62 で解消】deinit の後と、サブモジュールのないブランチへ切り替えた後に、SUBMODULES の確認を求めるようになった。modules を読めなければ WORKTREE-UNRESOLVED になった。ca7590b37 でも同じ結果だった",
+      "resolved": true
+    },
+    {
+      "severity": "minor",
+      "location": "（7217e4259 での箇所）plugins/bitz-github/spec/05_cleanup_check.md §4、plugins/bitz-github/skills/github-setup/scripts/bitz_github/cleanupstate.py（_Inspector）",
+      "impact": "追跡しているディレクトリの中に作られた別のリポジトリを見落とし、safe、確認も不要とする。そのコミットは、ワークツリーと一緒に失われる",
+      "evidence": "追跡している d/ で git init してコミットすると、git status は何も示さず、safe になった。git worktree remove が --force なしで成功し、中のリポジトリは消えた【146d9ee62 で解消】末端、途中、サブモジュールだけがあるディレクトリのどれでも、NESTED-REPOSITORY の確認を求めるようになった。ca7590b37 でも同じ結果だった",
+      "resolved": true
+    },
+    {
+      "severity": "minor",
+      "location": "（7217e4259 での箇所）plugins/bitz-github/skills/github-setup/scripts/bitz_github/gitstate.py:22-23（READ_ONLY）、plugins/bitz-github/spec/03_start_check.md:29",
+      "impact": "core.ignoreCase が真だと、大文字と小文字だけが違う追跡していないファイルを、core.fileMode が偽だと、実行の権限の変更を見落とし、safe とする。規範の「利用者の設定に左右されず」と合わない",
+      "evidence": "core.ignoreCase=true で TRACKED.txt を置くと safe になり、git worktree remove で消えた。-c core.ignoreCase=false を付けた git status は ?? TRACKED.txt を示した。core.fileMode=false で tracked.txt に実行の権限を付けても safe だった【146d9ee62 で解消】core.ignoreCase=true でも TRACKED.txt を数え、CHANGES で unsafe になった。core.fileMode は規範 03 §2 に制限として書かれた。ca7590b37 でも同じ結果だった",
+      "resolved": true
+    },
+    {
+      "severity": "minor",
+      "location": "（7217e4259 での箇所）plugins/bitz-github/skills/github-setup/scripts/bitz_github/cleanupstate.py（_admins）、plugins/bitz-github/skills/github-setup/scripts/bitz_github/gitstate.py（read_changes）、tests/bitz-github/test_cleanup_command.py",
+      "impact": "誤った safe を防ぐ2つの処理を外しても、試験が検出しない。今の動作は正しいが、後の変更で壊れても気付けない。TASK-052 の完了条件（変異での確認、規範の各文の試験）に届いていない",
+      "evidence": "管理用のディレクトリの一覧を読めない理由を外した複製は、.git/worktrees の権限が000か111の場合に safe になった。--ignore-submodules=none を外した複製は、.gitmodules に ignore = all と書いたサブモジュールの変更を見落として safe になった。どちらも unit のすべてと、片付けと開始の確認の integration が通った【146d9ee62 で解消】同じ2つの変異を入れた複製で、どちらも integration の試験が失敗した。ca7590b37 でも同じ結果だった",
+      "resolved": true
+    },
+    {
+      "severity": "info",
+      "location": "（7217e4259 での箇所）plugins/bitz-github/skills/github-setup/scripts/bitz_github/cleanuprender.py:20-24（NOTICES）、plugins/bitz-github/spec/05_cleanup_check.md §6",
+      "impact": "ワークツリーの HEAD の reflog だけに残るコミットと、refs/worktree/ の参照は、ワークツリーと一緒に失われるが、確かめていないこととして示さない",
+      "evidence": "切り離した HEAD でコミットし、対象のブランチへ戻ると、safe で、notices にも出なかった。ワークツリーを消した後、そのコミットはどの参照と reflog からもたどれなかった【146d9ee62 で解消】notices に、ブランチに入れなかったコミットは確かめていないという文が加わった。ca7590b37 でも同じ結果だった",
+      "resolved": true
+    },
+    {
+      "severity": "major",
+      "location": "（146d9ee62 での箇所）tests/bitz-github/test_cleanup_command.py:558（test_place_of_a_submodule_that_is_not_a_directory）",
+      "impact": "対象のコミットで、必須のチェック「bitz-githubの試験と構造の検査」が失敗している。計画の必須の証拠 pr-ci-log の条件を満たさず、PR を統合できない。後の手順の ArchCheck と BranchCoverageCheck も CI では実行されていない。道具の結果は unsafe で、誤った safe ではない",
+      "evidence": "PR #568 の CI（run 51300967642、job 158475742655、Git 2.56.1）で239件のうち1件が失敗した。サブモジュールの場所がリンクに替わると、新しい Git では git status が失敗し、CHANGES でなく WORKTREE-UNRESOLVED になる。手元の Git 2.43.0 では成功した。検分の途中に手元へ加わった 32a7c6bb9 は、期待値を版の動作で分けており、内容は規範に合うが、CI の結果がまだない【ca7590b37 で解消】CI の run 51308890253（Git 2.56.1）で integration の240件と必須のチェック6件がすべて成功した。期待値は git status が成功するかで分かれるが、どちらも終了コード1と SUBMODULE-FILES を求める",
+      "resolved": true
+    },
+    {
+      "severity": "minor",
+      "location": "（146d9ee62 での箇所）plugins/bitz-github/skills/github-setup/scripts/bitz_github/worktreefiles.py:17,24（_submodule）、plugins/bitz-github/spec/05_cleanup_check.md §2",
+      "impact": "取り出したサブモジュールの .git が先のないシンボリックリンクだと、git status が成功して何も示さず、中の新しいファイルを見落として safe とする。.git が壊れていれば git status が失敗するという前提が、この形では成り立たない。SUBMODULES の人の確認は必ず求める",
+      "evidence": "サブモジュールに新しいファイルを置き、.git を先のないリンクに替えると、safe、終了コード0、理由は SUBMODULES の確認だけになった（Git 2.43.0）。先のない gitdir、空のファイル、空のディレクトリ、読めないファイルでは WORKTREE-UNRESOLVED になった【ca7590b37 で解消】リンクの先がない場合、自分自身を指す場合、読めないディレクトリの中の場合のどれでも WORKTREE-UNRESOLVED になった。リンクの先が実際の Git のディレクトリなら止めない",
+      "resolved": true
+    },
+    {
+      "severity": "minor",
+      "location": "（146d9ee62 での箇所）plugins/bitz-github/skills/github-setup/scripts/bitz_github/gitstate.py:24,152、plugins/bitz-github/spec/03_start_check.md:29",
+      "impact": "core.ignoreCase=false を git check-ignore にも渡すので、Git が除外とする置き場所を、start-check が除外されていないとして止める。片付けでも、大文字と小文字の違いを無視して除外されるファイルが、確認でなく unsafe の理由になる。止める側の誤りで、作業は失われない",
+      "evidence": "core.ignoreCase=true で .gitignore に .WorkTrees/ と書くと、start-check は基準版では WORKTREE-NOT-IGNORED を示さず、対象のコミットでは示した。片付けでは、build/ の除外に対する BUILD/ が CHANGES になった【ca7590b37 で解消】core.ignoreCase=false は git status だけに渡るようになり、同じ入力で start-check は基準版と同じく WORKTREE-NOT-IGNORED を示さなかった。git status に残る違いは規範 03 §2 の制限に書かれた",
+      "resolved": true
+    },
+    {
+      "severity": "info",
+      "location": "plugins/bitz-github/skills/github-setup/scripts/bitz_github/worktreefiles.py:18,27（_submodule）",
+      "impact": "サブモジュールの .git が、名前付きパイプか /dev/null へのリンクの場合、中の新しいファイルを見落として safe とする。注釈の「ほかの壊れ方では git status が失敗する」は、この2つでは成り立たない。ふつうの作業では起きず、SUBMODULES の人の確認も必ず求める",
+      "evidence": "取り出したサブモジュールに新しいファイルを置き、.git を名前付きパイプか /dev/null へのリンクに替えると、safe、終了コード0、理由は SUBMODULES の確認だけになった（Git 2.43.0）",
+      "resolved": false
+    }
+  ],
+  "conditions": [],
+  "notRerun": [],
+  "humanDecisionPending": true
+}

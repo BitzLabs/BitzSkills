@@ -1,7 +1,7 @@
 ---
 id: "TASK-048"
 title: "リポジトリ自身の用語集 10 ファイル YAML 化・表記規則統合・参照切替・検証試験の実装"
-status: "open"
+status: "done"
 relations:
   addresses:
     - REQ-018:AC-01

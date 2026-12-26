@@ -8,7 +8,7 @@
   構文などで読めない設定は単一ワークスペースとして扱う。Gitを確定できないときは最も近い設定で判定する。
 - 未登録の設定の照合: 単独の`context`・`check`・`verify`は選択した最も近い設定だけ、単独の`doctor`はGitが認識する設定の比較も行う。
 - 停止した単独結果の`workspace`・`revision`・操作ごとのフィールド・`--report`の保存先。
-- 出力が`docs/03.詳細設計/schemas/result.schema.json`に適合すること。
+- 出力が`schemas/core/result.schema.json`に適合すること。
 """
 
 from __future__ import annotations
@@ -31,7 +31,7 @@ from bitz.cliargs import parse_argv
 from bitz.errors import CliArgError
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-RESULT_SCHEMA = REPO_ROOT / "docs" / "03.詳細設計" / "schemas" / "result.schema.json"
+RESULT_SCHEMA = REPO_ROOT / "schemas" / "core" / "result.schema.json"
 
 CONFIG = 'schemaVersion: "1.0"\nlanguage: ja\nearsAi: "1.0"\n'
 ROOT_YAML = (

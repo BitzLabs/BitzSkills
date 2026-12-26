@@ -1,0 +1,156 @@
+{
+  "operation": "verify",
+  "status": "passed",
+  "exitCode": 0,
+  "source": "stdout",
+  "sha256": "d4a10fd92431169a8a926b47c60ce724dee0b87be60c52f25f97a29952957e21",
+  "subjectCommit": "ecb8ced2821f9d9abab6c7047506f01dd168427d",
+  "role": "current_gate",
+  "roleReason": "bitz-sdd record verify が subjectCommit の作業ツリーで実行した結果",
+  "argv": [
+    "bitz",
+    "verify",
+    "TASK-046",
+    "--format",
+    "json"
+  ],
+  "cwd": ".",
+  "rawResult": {
+    "schemaVersion": "1.0",
+    "operation": "verify",
+    "status": "passed",
+    "scope": "selected",
+    "workspace": {
+      "id": "root",
+      "path": "."
+    },
+    "targetResults": [
+      {
+        "target": "TASK-046",
+        "status": "passed",
+        "contextDigest": "sha256:541c3a1bfa98ba0ed990b0e3c8040a4f312c68cc3e226a543a3d8b74e8e152cb",
+        "statements": [
+          "REQ-016:AC-01",
+          "REQ-016:AC-02",
+          "REQ-016:AC-03",
+          "REQ-016:AC-04",
+          "REQ-016:AC-05",
+          "REQ-016:AC-06",
+          "REQ-016:AC-07",
+          "REQ-016:AC-08",
+          "REQ-016:AC-09",
+          "REQ-016:AC-10",
+          "REQ-016:AC-11",
+          "REQ-016:AC-12"
+        ],
+        "bindingRefs": [
+          "root::integration-github",
+          "root::unit-github"
+        ],
+        "diagnostics": []
+      }
+    ],
+    "revision": {
+      "commit": "ecb8ced2821f9d9abab6c7047506f01dd168427d",
+      "dirty": false
+    },
+    "commands": [
+      {
+        "bindingId": "root::integration-github",
+        "workspaceId": "root",
+        "name": "integration-github",
+        "status": "passed",
+        "termination": "exit",
+        "cwd": ".",
+        "argv": [
+          "uv",
+          "run",
+          "--project",
+          "plugins/bitz-core",
+          "--with",
+          "jsonschema==4.23.0",
+          "python",
+          "tests/bitz-core/run_test_files.py",
+          "tests/bitz-github/test_policy_command.py",
+          "tests/bitz-github/test_policy_contract.py",
+          "tests/bitz-github/test_shell_failures.py"
+        ],
+        "tests": [
+          "tests/bitz-github/test_policy_command.py",
+          "tests/bitz-github/test_policy_contract.py",
+          "tests/bitz-github/test_shell_failures.py"
+        ],
+        "covers": [
+          "REQ-016:AC-01",
+          "REQ-016:AC-02",
+          "REQ-016:AC-03",
+          "REQ-016:AC-04",
+          "REQ-016:AC-05",
+          "REQ-016:AC-07",
+          "REQ-016:AC-08",
+          "REQ-016:AC-09",
+          "REQ-016:AC-10",
+          "REQ-016:AC-11",
+          "REQ-016:AC-12"
+        ],
+        "exitCode": 0,
+        "timeoutSeconds": 300,
+        "stdoutExcerpt": "",
+        "stderrExcerpt": "....................................................\n----------------------------------------------------------------------\nRan 52 tests in 13.309s\n\nOK\n",
+        "stdoutTruncated": false,
+        "stderrTruncated": false,
+        "durationMs": 13495
+      },
+      {
+        "bindingId": "root::unit-github",
+        "workspaceId": "root",
+        "name": "unit-github",
+        "status": "passed",
+        "termination": "exit",
+        "cwd": ".",
+        "argv": [
+          "uv",
+          "run",
+          "--project",
+          "plugins/bitz-core",
+          "python",
+          "tests/tools/unit_runner.py",
+          "tests/unit/bitz-github/test_api.py",
+          "tests/unit/bitz-github/test_arguments.py",
+          "tests/unit/bitz-github/test_policy.py",
+          "tests/unit/bitz-github/test_render.py",
+          "tests/unit/bitz-github/test_target.py"
+        ],
+        "tests": [
+          "tests/unit/bitz-github/test_api.py",
+          "tests/unit/bitz-github/test_arguments.py",
+          "tests/unit/bitz-github/test_policy.py",
+          "tests/unit/bitz-github/test_render.py",
+          "tests/unit/bitz-github/test_target.py"
+        ],
+        "covers": [
+          "REQ-016:AC-01",
+          "REQ-016:AC-02",
+          "REQ-016:AC-04",
+          "REQ-016:AC-05",
+          "REQ-016:AC-06",
+          "REQ-016:AC-07",
+          "REQ-016:AC-08",
+          "REQ-016:AC-10",
+          "REQ-016:AC-11",
+          "REQ-016:AC-12"
+        ],
+        "exitCode": 0,
+        "timeoutSeconds": 300,
+        "stdoutExcerpt": "遮断に当たった試験: 0件、試験ファイル: 0件\n----------------------------------------------------------------------\nRan 81 tests in 0.024s\n\nOK\n",
+        "stderrExcerpt": "",
+        "stdoutTruncated": false,
+        "stderrTruncated": false,
+        "durationMs": 114
+      }
+    ],
+    "durationMs": 13894,
+    "diagnostics": []
+  },
+  "stderr": ""
+}

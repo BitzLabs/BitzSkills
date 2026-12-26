@@ -1,0 +1,40 @@
+{
+  "schemaVersion": "1.0",
+  "id": "SCOPE-TASK-UNREADABLE-010",
+  "description": "今の版の .spec 自身が、.git がなくてもインデックスでモード 160000（取得していないサブモジュール）なら、.spec だけに SCOPE-TASK-UNREADABLE を返す",
+  "covers": [
+    "SCOPE-TASK-UNREADABLE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "scope",
+    "--base",
+    "{{commit:1}}",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work",
+      "symlinks": [
+        {
+          "path": ".spec/.git",
+          "target": "../store"
+        }
+      ],
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    },
+    {
+      "overlay": "work2",
+      "delete": [
+        ".spec/.git"
+      ]
+    }
+  ]
+}

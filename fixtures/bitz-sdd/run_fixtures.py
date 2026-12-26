@@ -16,6 +16,7 @@
 --core-status は CLI を起動しない補助の確認である。lint、plan status、plan next、plan pass の fixture では、最後の作業ツリーで、Core の
 `check --full --format json`（args の --base があれば同じ --base を加える）だけを実行し、Core の status を一覧にする。
 EXT-CORE-CHECK-FAILED を期待する fixture では Core が通過状態でないこと、期待しない fixture では通過状態であることを確かめる。
+scope の fixture でも同じことを確かめるが、scope は Core の check に --base を渡さない（14_scope §1 の1）ので、--base を加えない。
 record verify の fixture では、TASK ごとに Core の `verify` を実行し、期待する記録の status、終了コード、revision が、Core の結果と合い、
 failed なら commands に failed の項目があること（09_write_commands §3.4 の4）を確かめる。--plan の fixture では、期待する結果の TASK を実行する。
 links と graph の fixture では、Core の `index --format json` を実行し、EXT-CORE-INDEX-FAILED を期待する fixture では索引が通過状態でないこと、
@@ -157,8 +158,9 @@ def apply_step(directory: Path, step: dict, work: Path, commits: dict[int, str])
         relative = substitute(item, commits)
         target = harness.safe_path(work, relative)
         if target.is_dir() and not target.is_symlink():
-            raise ValueError(f"delete はファイルだけを消す: {relative}")
-        target.unlink()
+            target.rmdir()  # 中のファイルを消して空になったディレクトリを消す（空でなければ失敗する）
+        else:
+            target.unlink()
         touched.add(relative)
     for item in step.get("generate", []):
         target = harness.safe_path(work, item["path"])
@@ -169,6 +171,8 @@ def apply_step(directory: Path, step: dict, work: Path, commits: dict[int, str])
         relative = substitute(item["path"], commits)
         target = harness.safe_path(work, relative)
         target.parent.mkdir(parents=True, exist_ok=True)
+        if target.is_dir() and not target.is_symlink():
+            target.rmdir()  # 前の段で中のファイルを消して空になったディレクトリを、リンクに替える（空でなければ失敗する）
         os.symlink(substitute(item["target"], commits), target)
         touched.add(relative)
     return touched
@@ -247,6 +251,8 @@ RESULT_SCHEMAS = {  # 03 §4: operation ごとの結果のスキーマ
     "links": "links-result.schema.json",
     "graph": "graph-result.schema.json",
     "doc-build": "doc-build-result.schema.json",
+    "scope": "scope-result.schema.json",
+    "task-done": "task-done-result.schema.json",
 }
 REFERENCED_SCHEMAS = ("plan-frontmatter.schema.json", "doc-config.schema.json", "doc-manifest.schema.json")  # 結果のスキーマが参照する、ほかのスキーマ
 # 09_write_commands §3.5: 記録のキーの順と、値が決まっているキー
@@ -282,14 +288,55 @@ def result_conditions(result: dict) -> list[dict]:
 
 
 def strip_wording(result: dict) -> dict:
-    """比べない文言（diagnostics[].message と、conditions[].reasons）を除く（03 §4）。"""
+    """比べない文言（diagnostics[].message、conditions[].reasons、task-done の tasks[].message・coreDiagnostics の自然文）を除く（03 §4、16 §5）。"""
     stripped = json.loads(json.dumps(result))
     for diagnostic in stripped.get("diagnostics") or []:
         if isinstance(diagnostic, dict):
             diagnostic.pop("message", None)
     for condition in result_conditions(stripped):
         condition.pop("reasons", None)
+    if stripped.get("operation") == "task-done":
+        for task in stripped.get("tasks") or []:
+            if isinstance(task, dict):
+                task.pop("message", None)
+                for core_diag in task.get("coreDiagnostics") or []:
+                    if isinstance(core_diag, dict):
+                        core_diag.pop("summary", None)
+                        core_diag.pop("suggestedAction", None)
     return stripped
+
+
+def task_done_matches(expected_result: dict, actual_stripped: dict) -> list[str]:
+    """task-done の結果を比べる。tasks[].coreDiagnostics は配列長と期待値に書いたキーだけを部分一致で比べ、ほかは完全に比べる。"""
+    exp_copy = json.loads(json.dumps(expected_result))
+    act_copy = json.loads(json.dumps(actual_stripped))
+    exp_tasks = exp_copy.get("tasks")
+    act_tasks = act_copy.get("tasks")
+    diag_problems: list[str] = []
+    if isinstance(exp_tasks, list) and isinstance(act_tasks, list) and len(exp_tasks) == len(act_tasks):
+        for index, (exp_task, act_task) in enumerate(zip(exp_tasks, act_tasks, strict=True)):
+            if isinstance(exp_task, dict) and isinstance(act_task, dict) and "coreDiagnostics" in exp_task and "coreDiagnostics" in act_task:
+                exp_diags = exp_task.pop("coreDiagnostics")
+                act_diags = act_task.pop("coreDiagnostics")
+                if not isinstance(exp_diags, list) or not isinstance(act_diags, list) or len(exp_diags) != len(act_diags):
+                    diag_problems.append(
+                        f"tasks[{index}].coreDiagnostics の件数が一致しない:\n  期待: "
+                        + json.dumps(exp_diags, ensure_ascii=False)
+                        + "\n  実際: "
+                        + json.dumps(act_diags, ensure_ascii=False)
+                    )
+                else:
+                    for d_index, (exp_d, act_d) in enumerate(zip(exp_diags, act_diags, strict=True)):
+                        diag_problems += partial_differences(exp_d, act_d, f"tasks[{index}].coreDiagnostics[{d_index}]")
+    problems: list[str] = []
+    if act_copy != exp_copy:
+        problems.append(
+            "結果が一致しない:\n  期待: "
+            + json.dumps(expected_result, ensure_ascii=False)
+            + "\n  実際: "
+            + json.dumps(actual_stripped, ensure_ascii=False)
+        )
+    return problems + diag_problems
 
 
 def compare(expected: dict, exit_code: int, stdout: bytes, stderr: bytes) -> list[str]:
@@ -321,7 +368,9 @@ def compare(expected: dict, exit_code: int, stdout: bytes, stderr: bytes) -> lis
                     problems.append(f"スキーマに合わない: {list(error.path)}: {error.message}")
             if isinstance(actual, dict):
                 stripped = strip_wording(actual)
-                if stripped != expected["result"]:
+                if operation == "task-done" and isinstance(expected.get("result"), dict):
+                    problems += task_done_matches(expected["result"], stripped)
+                elif stripped != expected["result"]:
                     problems.append(
                         "結果が一致しない:\n  期待: "
                         + json.dumps(expected["result"], ensure_ascii=False)
@@ -556,12 +605,15 @@ def core_status_one(directory: Path, core_argv: str) -> tuple[str, str]:
     fixture_id = directory.name
     manifest, expected = load_fixture(directory)
     args = manifest["args"]
-    command = " ".join(args[: 1 if args[:1] in (["lint"], ["links"], ["graph"]) else 2])
-    if command not in ("lint", "plan status", "plan next", "plan pass", "record verify", "links", "graph", "doc build") or manifest.get("core", "real") != "real" or expected["stdout"] != "json":
+    command = " ".join(args[: 1 if args[:1] in (["lint"], ["links"], ["graph"], ["scope"]) else 2])
+    if command not in ("lint", "plan status", "plan next", "plan pass", "record verify", "links", "graph", "doc build", "scope") or manifest.get("core", "real") != "real" or expected["stdout"] != "json":
         return fixture_id, "対象外（Core を呼ぶコマンドの JSON で、Core が real の fixture だけを見る）"
     diagnostics = expected["result"]["diagnostics"]
     codes = {d["code"] for d in diagnostics}
-    if codes & {"EXT-WORKSPACE-MISSING", "EXT-MULTI-UNSUPPORTED", "EXT-CORE-UNAVAILABLE", "EXT-GIT-UNAVAILABLE", "EXT-TARGET-UNAVAILABLE"}:
+    stopped_before = {"EXT-WORKSPACE-MISSING", "EXT-MULTI-UNSUPPORTED", "EXT-CORE-UNAVAILABLE"}
+    if command != "scope":  # scope は、Core の check の後に Git と指定した TASK を見る（14_scope §1）
+        stopped_before |= {"EXT-GIT-UNAVAILABLE", "EXT-TARGET-UNAVAILABLE"}
+    if codes & stopped_before:
         return fixture_id, "対象外（Core の check か verify の前に error で止まる）"
     if (command == "plan pass" and "EXT-TREE-DIRTY" in codes) or (command == "record verify" and "EXT-PLAN-UNAVAILABLE" in codes):
         return fixture_id, "対象外（Core の check か verify の前に error で止まる）"
@@ -605,7 +657,7 @@ def core_status_one(directory: Path, core_argv: str) -> tuple[str, str]:
             expects_idx_failure = bool(codes & {"EXT-CORE-INDEX-FAILED", "EXT-CORE-INDEX-UNAVAILABLE"})
             verdict = "OK" if check_passing and (idx_passing != expects_idx_failure) else "MISMATCH"
             return fixture_id, f"{verdict} multi={is_multi} check_status={check_status} index_exit={idx_code} {idx_summary}"
-        base = ["--base", args[args.index("--base") + 1]] if "--base" in args else []
+        base = ["--base", args[args.index("--base") + 1]] if "--base" in args and command != "scope" else []
         code, data = run(["check", "--full", "--format", "json", *base])
         status = data.get("status")
         core_codes = sorted({d.get("code") for d in data.get("diagnostics", [])})

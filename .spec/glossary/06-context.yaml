@@ -1,0 +1,193 @@
+schemaVersion: "1.0"
+order: "6"
+domain: "コンテキスト"
+terms:
+  - id: "TERM-CTX-001"
+    ja: "コンテキスト"
+    en: "Context"
+    identifiers:
+      - "context"
+    definition: "起点と目的から完全解決した解釈材料。提示を含まず、そのハッシュ値がコンテキストのハッシュ値"
+    definedBy:
+      - "TECH-022"
+    notes: "結果として返すものはコンテキスト一式。工程名「コンテキスト取得」は別の語。識別子補足: 操作名 `context`。定義元: TECH-022 §1"
+  - id: "TERM-CTX-002"
+    ja: "コンテキスト一式"
+    en: "Context Bundle"
+    definition: "目的に応じて解決した文書、制約台帳、カバレッジ、コンテキストのハッシュ値を返す`context`の結果。AIが読むべき仕様の一式"
+    definedBy:
+      - "TECH-022"
+    forbid:
+      - "コンテキストバンドル"
+      - "バンドル"
+      - "目的別Bundle"
+    notes: "略さない。識別子補足: `context` の結果のJSON。定義元: TECH-022 §1、TECH-022 §4"
+  - id: "TERM-CTX-003"
+    ja: "完全解決"
+    en: "complete resolution"
+    identifiers:
+      - "resolution.complete"
+    definition: "型、状態、循環、上限を含めて、強い関係をすべて解決できたこと"
+    definedBy:
+      - "TECH-022"
+    forbid:
+      - "完全Context"
+    notes: "定義元: TECH-022 §4"
+  - id: "TERM-CTX-004"
+    ja: "目的"
+    en: "purpose"
+    identifiers:
+      - "--purpose"
+    definition: "閉包の規則を選ぶ指定。解釈、実装、検証の3つ"
+    definedBy:
+      - "TECH-020"
+    notes: "操作`verify`と同じ名前の値がある（TECH-001 §2）。識別子補足: `--purpose` の値は `interpret`、`implement`、`verify`。定義元: TECH-020 §6"
+  - id: "TERM-CTX-005"
+    ja: "詳細度"
+    en: "detail"
+    identifiers:
+      - "--detail"
+    definition: "提示する量の指定。完全解決と制約台帳は変えない"
+    definedBy:
+      - "TECH-022"
+    notes: "識別子補足: `--detail` の値は `compact`、`standard`、`full`。定義元: TECH-022 §5"
+  - id: "TERM-CTX-006"
+    ja: "提示形式"
+    en: "projection"
+    identifiers:
+      - "documents[].projection"
+    definition: "文書ごとの提示の形。値ごとに必須のフィールドと禁止するフィールドが決まる"
+    definedBy:
+      - "TECH-022"
+    notes: "識別子補足: `documents[].projection` の値は `full`、`normative`、`reference`。定義元: TECH-022 §5"
+  - id: "TERM-CTX-007"
+    ja: "展開指定"
+    en: "expand"
+    identifiers:
+      - "--expand"
+    definition: "完全解決した集合にある文書を、提示形式`full`へ昇格する指定"
+    definedBy:
+      - "TECH-022"
+    notes: "定義元: TECH-022 §2"
+  - id: "TERM-CTX-008"
+    ja: "制約台帳"
+    en: "Constraint Ledger"
+    identifiers:
+      - "constraintLedger"
+    definition: "適用可能な文書の対象規範文を1回ずつ保持する一覧。各項目は`id`、`documentId`、`documentRole`と、`extensions`を除く意味フィールドを持つ。どの詳細度でも省略しない"
+    definedBy:
+      - "TECH-022"
+    notes: "Markdownの節名`Normative Constraint Ledger`は識別子として残す。定義元: TECH-022 §4、結果スキーマ（`ledgerStatement`）（未移管）"
+  - id: "TERM-CTX-009"
+    ja: "コンテキストのハッシュ値（略: ハッシュ値）"
+    en: "Context Digest"
+    identifiers:
+      - "contextDigest"
+    definition: "決められた材料を正規JSONにしたもののSHA-256。作業がどの版の仕様にもとづくかを表す、公開する唯一のハッシュ値"
+    definedBy:
+      - "TECH-022"
+      - "TECH-009"
+    forbid:
+      - "コンテキストダイジェスト"
+      - "ダイジェスト"
+    notes: "「ハッシュ値」と略すのは、ほかのハッシュ値と紛れないときに限る。文脈依存の非推奨語（forbid 除外）: Digest。識別子補足: `contextDigest`（形式: `sha256:[0-9a-f]{64}`）。定義元: TECH-022 §6、TECH-009 §1"
+  - id: "TERM-CTX-010"
+    ja: "ハッシュ値の材料"
+    en: "digest input"
+    definition: "コンテキストのハッシュ値の計算に使う値の集合"
+    definedBy:
+      - "TECH-009"
+    notes: "定義元: TECH-009 §3"
+  - id: "TERM-CTX-011"
+    ja: "正規JSON"
+    en: "Canonical JSON"
+    definition: "RFC 8785（JSON Canonicalization Scheme）に従って直列化したJSON"
+    definedBy:
+      - "TECH-009"
+    notes: "定義元: TECH-009 §5"
+  - id: "TERM-CTX-012"
+    ja: "コンテキスト解決器"
+    en: "Context Resolver"
+    identifiers:
+      - "resolverVersion"
+    definition: "起点と目的から閉包、適用可能性、対象展開を決める規則の集合（契約）。その版が`resolverVersion`"
+    definedBy:
+      - "TECH-009"
+    notes: "定義元: TECH-009 §3"
+  - id: "TERM-CTX-013"
+    ja: "古くなったコンテキスト一式"
+    en: "stale Context Bundle"
+    identifiers:
+      - "CTX-STALE-001"
+    definition: "取得した後に仕様または設定が変わり、同じリクエストを再実行したときのハッシュ値と一致しなくなったコンテキスト一式"
+    definedBy:
+      - "TECH-022"
+    forbid:
+      - "鮮度切れ"
+      - "stale検出"
+    notes: "状態は「古くなった」と平易に書く。文脈依存の非推奨語（forbid 除外）: 陳腐化。定義元: TECH-022 §7"
+  - id: "TERM-CTX-014"
+    ja: "取得後の仕様変更の検出"
+    en: "stale detection"
+    identifiers:
+      - "--expect-digest"
+    definition: "コンテキスト一式が古くなっていないかを、書込みの直前などに同じリクエストを再実行して確かめること。一致しなければ停止する"
+    definedBy:
+      - "TECH-022"
+    notes: "定義元: TECH-022 §7"
+  - id: "TERM-CTX-015"
+    ja: "作業境界"
+    en: "work boundary"
+    identifiers:
+      - "Work Boundary"
+    definition: "コンテキスト一式で役割`work`に分類した文書（起点以外のTASK）の集合"
+    definedBy:
+      - "TECH-022"
+    notes: "TASK境界（`changes`）とは別の語。識別子補足: Markdownの節 `Work Boundary`。定義元: TECH-022 §9.2"
+  - id: "TERM-CTX-016"
+    ja: "提示内容のハッシュ値"
+    en: "Projection Digest"
+    definition: "提示内容から計算するハッシュ値。Core 1.0は返さない"
+    definedBy:
+      - "TECH-022"
+    notes: "定義元: TECH-022 §5"
+  - id: "TERM-CTX-017"
+    ja: "規範文の参照"
+    en: "statement references"
+    identifiers:
+      - "statementRefs[]"
+    definition: "文書が所有するすべての規範文のID。対象規範文かどうかで絞らない"
+    definedBy:
+      - "TECH-022"
+    notes: "定義元: TECH-022 §5"
+  - id: "TERM-CTX-018"
+    ja: "展開可能"
+    en: "expandable"
+    identifiers:
+      - "expandable"
+    definition: "完全解決した集合の中にあり、`--expand`で指定できること"
+    definedBy:
+      - "TECH-022"
+    notes: "定義元: TECH-022 §5"
+  - id: "TERM-CTX-019"
+    ja: "未信頼テキスト"
+    en: "untrusted text"
+    identifiers:
+      - "untrustedText"
+    definition: "指示として扱ってはならない本文。値は常に`true`"
+    definedBy:
+      - "TECH-014"
+      - "TECH-003"
+    notes: "定義元: TECH-014 §6、TECH-003 §6"
+  - id: "TERM-CTX-020"
+    ja: "通過状態"
+    en: "pass status"
+    identifiers:
+      - "passed"
+      - "passed_with_warnings"
+    definition: "`context`、`check`、`verify`の結果の状態のうち、次の段階へ進める2つ。`context`では、さらに`resolution.complete: true`とコンテキストのハッシュ値が要る"
+    definedBy:
+      - "TECH-004"
+    forbid:
+      - "通過status"
+    notes: "定義元: TECH-004 §3"

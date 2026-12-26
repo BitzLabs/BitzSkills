@@ -2,8 +2,9 @@
 
 `.spec/extensions/bitz-doc.yaml` の構成・`bitz-sdd lint` の通過（AC-01）、および
 `.git/`・ルートおよび各プラグイン配下の `.venv/`・`.worktrees/` を除外した隔離複製上で
-`bitz-sdd doc build` → `bitz-sdd doc build --check` を実行し、共存対象の手書き資産 6 項目が
-管理マニフェストに含まれず内容も無変更であることを検証する（AC-02）。
+`bitz-sdd doc build` → `bitz-sdd doc build --check` を実行し、共存対象の手書き資産 3 項目が
+管理マニフェストに含まれず内容も無変更であること、ならびに構成 5 で物理削除済みの旧 3 項目が
+不在であることを検証する（AC-02）。
 
 子のプロセス（`bitz-sdd`・`bitz`）を起動するため、unit の層（`tests/unit/`）には置かない。
 """
@@ -41,26 +42,26 @@ EXPECTED_APPROVED_REQS = frozenset(
     {*(f"REQ-{num:03d}" for num in range(1, 14)), "REQ-015"}
 )
 
-# REQ-015 AC-01 で `appendices` への登録を求める 5 ファイル
+# REQ-015 AC-01 で `appendices` への登録を求める 5 ファイル（MS-001 構成 5 でスキーマ 4 件を schemas/core/ へ移設）
 EXPECTED_APPENDIX_SOURCES = frozenset(
     {
         "docs/表記規則.md",
-        "docs/03.詳細設計/schemas/frontmatter.schema.json",
-        "docs/03.詳細設計/schemas/index.schema.json",
-        "docs/03.詳細設計/schemas/result.schema.json",
-        "docs/03.詳細設計/schemas/verify-aux.schema.json",
+        "schemas/core/frontmatter.schema.json",
+        "schemas/core/index.schema.json",
+        "schemas/core/result.schema.json",
+        "schemas/core/verify-aux.schema.json",
     }
 )
 
-# REQ-015 の「共存対象の手書き資産」6 項目
+# REQ-015 の「共存対象の手書き資産」残存 3 項目（MS-001 構成 5 で旧 3 項目は物理削除済み）
 HANDWRITTEN_DIRS = (
     "docs/01.検討資料",
-    "docs/02.設計書",
-    "docs/03.詳細設計",
     "docs/04.提案資料",
 )
-HANDWRITTEN_FILES = (
-    "docs/表記規則.md",
+HANDWRITTEN_FILES = ("docs/表記規則.md",)
+REMOVED_LEGACY_PATHS = (
+    "docs/02.設計書",
+    "docs/03.詳細設計",
     "docs/用語集.md",
 )
 
@@ -139,7 +140,7 @@ def _copy_isolated_workspace(destination: Path) -> Path:
 
 
 def _snapshot_handwritten_assets(workspace: Path) -> dict[str, str]:
-    """共存対象の手書き資産 6 項目の全通常ファイルの POSIX 相対パスと SHA-256 を採取する。"""
+    """共存対象の手書き資産（残存 3 項目）の全通常ファイルの POSIX 相対パスと SHA-256 を採取する。"""
     snapshot: dict[str, str] = {}
     for rel_dir in HANDWRITTEN_DIRS:
         dir_path = workspace / rel_dir
@@ -244,7 +245,14 @@ class SelfDocSpecTests(unittest.TestCase):
         self.assertEqual(doc_config_errors, [], f"DOC-CONFIG-* error 診断が出ています: {doc_config_errors}")
 
     def test_isolated_doc_build_and_check_preserves_handwritten_assets(self) -> None:
-        """AC-02: 隔離コピーで `doc build` と `doc build --check` が通過し、共存対象手書き資産 6 項目が無変更・管理外である。"""
+        """AC-02: 隔離コピーで `doc build` と `doc build --check` が通過し、共存対象手書き資産 3 項目が無変更・管理外かつ旧 3 項目が不在である。"""
+        for rel in REMOVED_LEGACY_PATHS:
+            target = ROOT / rel
+            self.assertFalse(
+                target.exists() or target.is_symlink(),
+                f"構成 5 で物理削除済みの旧手書き資産が残存しています: {rel}",
+            )
+
         manifest_in_root_existed = (ROOT / "docs/.bitz-doc-manifest.json").exists()
 
         with tempfile.TemporaryDirectory(prefix="bitz-self-doc-") as temporary:

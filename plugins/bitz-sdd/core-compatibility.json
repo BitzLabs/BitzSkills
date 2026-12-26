@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
   "plugin": "bitz-sdd",
-  "pluginVersion": "0.15.0",
+  "pluginVersion": "0.19.0",
   "coreApi": "^1.0",
   "python": ">=3.12",
   "platforms": ["linux", "macos"],
@@ -10,7 +10,8 @@
     "check": {"required": true, "formats": ["json"]},
     "context": {"required": false, "formats": ["json"]},
     "verify": {"required": true, "formats": ["json"]},
-    "index": {"required": false, "formats": ["json"]}
+    "index": {"required": false, "formats": ["json"]},
+    "status": {"required": false, "formats": ["json"]}
   },
-  "compatibilityRule": "公開CLIの操作と一次結果だけに依存する。bitz-sdd lint は起動時に doctor のプラグインの要求で coreApi を確かめ、check --full が通過状態の場合だけ Core の仕様文書を読む。verify を実行するのは bitz-sdd record verify だけで、その JSON の結果と終了コードを記録する。links と graph、および .spec/glossary/ の用語集検査だけは Core 1.1 の文書索引 index を使い、index がなければ実行しない（EXT-CORE-INDEX-UNAVAILABLE）"
+  "compatibilityRule": "公開CLIの操作と一次結果だけに依存する。bitz-sdd lint は起動時に doctor のプラグインの要求で coreApi を確かめ、check --full が通過状態の場合だけ Core の仕様文書を読む。verify を実行するのは bitz-sdd record verify だけで、その JSON の結果と終了コードを記録する。links と graph、および .spec/glossary/ の用語集検査だけは Core 1.1 の文書索引 index を使い、index がなければ実行しない（EXT-CORE-INDEX-UNAVAILABLE）。task done は Core 1.1 の状態変更 status を使い、status がなければ実行しない（EXT-CORE-UNAVAILABLE）"
 }

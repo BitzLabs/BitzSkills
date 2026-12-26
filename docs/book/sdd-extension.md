@@ -2,7 +2,7 @@
 
 # SDD 拡張とドキュメント生成
 
-文書リンク検査、bitz-sdd 改善、用語集 spec、ドキュメント生成と CI 自己適用に関する要件。
+文書リンク検査、bitz-sdd 改善、用語集 spec、ドキュメント生成と CI 自己適用、変更範囲の比較、lint 差分警告表示、TASK 完了まとめコマンド、および品質証拠の再確認記録に関する要件。
 
 ## 仕様一覧
 
@@ -13,7 +13,14 @@
 | [REQ-009](../specs/REQ-009.md) | REQ | 用語集 spec を定義し、bitz-sdd lint で検査する | ユビキタス言語の用語定義を `.spec/glossary/*.yaml` として機械可読に管理し、`bitz-sdd lint` で構文・一意性・定義元の整合性・禁止語の混入を自動検査できるようにする。 用語集から仕様文書への依存は弱い参照にとどめ、Core の `contextDigest` や承認済み要求の保護に影響させない。 動作の詳細は `plugins/bitz-sdd/spec/` の規範と `plugins/bitz-sdd/schemas/` の JSON Schema を正本とし、本 REQ は利用者から見える結果だけを句にする。 設計の経緯と裁定結果は[提案43](../../docs/04.提案資料/43_仕様文書からのドキュメント生成と用語集の設計.md) §6・§7・§8.2 にある。 |
 | [REQ-010](../specs/REQ-010.md) | REQ | 単一ワークスペースの仕様文書から GFM ドキュメントを安全に生成し鮮度を検査する | 単一ワークスペースの `.spec/`（Core 文書・拡張文書・用語集 spec・章立てマニフェスト）を唯一の正本としたまま、 人間が読みやすくレビューしやすい GitHub Flavored Markdown（GFM）一式を `bitz-sdd doc build` で決定論的に生成し、 `bitz-sdd doc build --check` で生成物の鮮度と手編集の有無を検査できるようにする。 また、既存の `docs/` 配下の手書き資料と安全共存し、未管理ファイルの上書きや削除を防ぐ。 動作の詳細は `plugins/bitz-sdd/spec/` の規範と `plugins/bitz-sdd/schemas/` の JSON Schema を正本とし、本 REQ は利用者から見える結果だけを句にする。 設計の経緯と裁定結果は[提案43](../../docs/04.提案資料/43_仕様文書からのドキュメント生成と用語集の設計.md) §3・§4.1・§4.3・§5・§6.4・§7・§8.2 にある。 複合ワークスペースでの `doc build` / `--check` は REQ-011 で定める。 |
 | [REQ-011](../specs/REQ-011.md) | REQ | 複合ワークスペースの仕様文書から GFM ドキュメントを安全に生成し横断リンクを解決する | 複合ワークスペース（`multiWorkspace` を宣言したルートワークスペースと `multiWorkspace.members` の各メンバー）において、 メンバーのコードディレクトリへ出力を散らかさず、複合ワークスペースのルートの出力先ディレクトリ配下にルートと全メンバーの GFM ドキュメントを `<workspace-id>/` 単位で決定論的に一括生成し、`--check` で鮮度を検査できるようにする。 あわせて、ワークスペースをまたぐ参照の相対リンク解決・逆引き・テスト対応の反映、用語集のワークスペース単位完全独立、および `multiWorkspace.exclude` 配下の入れ子複合ワークスペースと独立単一ワークスペースの独立生成を保証する。 動作の詳細は `plugins/bitz-sdd/spec/` の規範と `plugins/bitz-sdd/schemas/` の JSON Schema を正本とし、本 REQ は利用者から見える結果だけを句にする。 設計の経緯と裁定結果は[提案43](../../docs/04.提案資料/43_仕様文書からのドキュメント生成と用語集の設計.md) §1.1・§2.4・§4.2・§5・§7・§8.1・§8.2・§10 にある。 |
-| [REQ-015](../specs/REQ-015.md) | REQ | リポジトリ自身の仕様文書からドキュメントを安全生成し鮮度と整合を CI で常時検査する | [提案43](../../docs/04.提案資料/43_仕様文書からのドキュメント生成と用語集の設計.md) の第4段の最初の計画（`MS-001` 構成 1 / `PLAN-011`）として、 BitzSkills リポジトリ自身の `.spec/` から `bitz-sdd doc build` で GFM ドキュメントを安全に生成できる土台を整える。 あわせて、[ADR-109](../../docs/02.設計書/10_決定記録/ADR-109_軽量整合検査の対象にdoc-build生成物を含め鮮度検査を追加する.md)（`ADR-107` の部分改訂案）に従い、 PR の軽量経路判定（`tests/tools/ci_changes.py`）に `doc build` が管理する `docs/` 生成物を含めたうえで、 `.github/workflows/ci.yml` の軽量経路（`spec-check`）および通常経路（`core-unit`）の双方で自己適用 3 検査を常時実行し、 生成し忘れ・手編集・整合違反を統合前に確実に検出できるようにする。 |
+| [REQ-015](../specs/REQ-015.md) | REQ | リポジトリ自身の仕様文書からドキュメントを安全生成し鮮度と整合を CI で常時検査する | [提案43](../../docs/04.提案資料/43_仕様文書からのドキュメント生成と用語集の設計.md) の第4段の最初の計画（`MS-001` 構成 1 / `PLAN-011`）として、 BitzSkills リポジトリ自身の `.spec/` から `bitz-sdd doc build` で GFM ドキュメントを安全に生成できる土台を整える。 あわせて、[ADR-109](../../docs/specs/ADR-109.md)（`ADR-107` の部分改訂）および [ADR-112](../../docs/specs/ADR-112.md)（`ADR-109` の部分改訂案）に従い、 PR の軽量経路判定（`tests/tools/ci_changes.py`）に `doc build` が管理する `docs/` 生成物を含めたうえで、 `.github/workflows/ci.yml` の軽量経路（`spec-check`）では自己適用 3 検査に加えて自己適用の試験（`tests/tools/test_self_*_spec.py`）を常時実行し、 通常経路（`core-unit`）でも自己適用 3 検査を常時実行して、 生成し忘れ・手編集・章の抜けを含む整合違反を統合前に確実に検出できるようにする。 |
+| [REQ-018](../specs/REQ-018.md) | REQ | リポジトリ自身の用語集を .spec/glossary/*.yaml と TECH-001 へ移管し生成と lint を常時検査する | [提案43](../../docs/04.提案資料/43_仕様文書からのドキュメント生成と用語集の設計.md) 第4段の 2 番目の計画（`MS-001` 構成 2 / `PLAN-013`）として、 BitzSkills リポジトリ自身の手書き用語集 [docs/用語集.md](../../docs/glossary.md) の正本を `.spec/` へ移管する。 §2〜§11 の全 206 語をドメイン別の `.spec/glossary/*.yaml`（10 ファイル）へ、§12（多義語の書き分け）・§13（訳語の決定）・§15（改訂履歴）・付録A（識別子の改名［ADR-047］）および §6.1・§6.2・§9・§11 の補助小表 4 件を規範文なしの `TECH-001` へ、§1（使い方）を [docs/表記規則.md](../../docs/表記規則.md) §11 へ移管する。 これにより、CI で常時実行されている自己適用 3 検査（`REQ-015`）の `bitz-sdd lint` と `bitz-sdd doc build --check` のもとで、用語集の構文・一意性・禁止語混入・`docs/glossary.md` 鮮度を継続的に機械検査できるようにする。 |
+| [REQ-019](../specs/REQ-019.md) | REQ | リポジトリ自身の設計書・詳細設計 26 文書を 27 件のベースライン TECH へ正本移管し用語集の definedBy を昇格する | [提案43](../../docs/04.提案資料/43_仕様文書からのドキュメント生成と用語集の設計.md) 第4段の 3 番目の計画（`MS-001` 構成 3 / `PLAN-014`）として、 BitzSkills リポジトリ自身の手書き設計書（`docs/02.設計書/*.md`、`README.md`・`10_決定記録/` 除く 5 件）および詳細設計（`docs/03.詳細設計/**/*.md`、`README.md`・`schemas/` 除く 21 件）の計 26 文書を、 意味不変の規範文なしベースライン `TECH`（`TECH-002`〜`TECH-028` の 27 文書）として `.spec/technical/` 直下へ正本移管する。 あわせて、`.spec/extensions/bitz-doc.yaml` に旧ディレクトリ構成を反映した 5 章を追加し、`.spec/glossary/*.yaml` の全 206 語のうち今回移管する文書を定義元とする 193 語の `definedBy` を昇格する。 |
+| [REQ-024](../specs/REQ-024.md) | REQ | リポジトリ自身の決定記録 ADR 111 件を .spec/decisions/ へ正本移管し用語集 ADR-108 の definedBy を昇格する | [提案43](../../docs/04.提案資料/43_仕様文書からのドキュメント生成と用語集の設計.md) 第4段の 4 番目の計画（`MS-001` 構成 4 / `PLAN-016`）として、 BitzSkills リポジトリ自身の手書き決定記録（`docs/02.設計書/10_決定記録/ADR-001_*.md`〜`ADR-111_*.md`、`README.md` 除く計 111 件：`accepted` 100 件・`superseded` 11 件）を、 ID と決定内容の意味を保ったまま `.spec/decisions/ADR-001.md`〜`ADR-111.md` へ正本移管する。 あわせて、`.spec/extensions/bitz-doc.yaml` に `decisions` 章を追加して `accepted` 100 件を収録し、`.spec/glossary/10-flow.yaml` の 5 語（`TERM-FLOW-005`〜`009`）の `definedBy` へ `ADR-108` を昇格する。 |
+| [REQ-027](../specs/REQ-027.md) | REQ | 変えたファイルを進行中の TASK の変更範囲と比べ、範囲の外のものを示す | 作業中に見つけた別の問題を直すなどして、変更が TASK の範囲の外へ出たことに、PR を作る前と統合する前に気付けるようにする。 Core の `bitz check <TASK-ID> --base` は、1つの TASK だけと比べ、生成した文書もいつも範囲の外とするので、この目的では見られなくなった。 設計の経緯は[提案50](../../docs/04.提案資料/50_GitHub支援の開発の振り返りとスキル・レビューの改善案.md) §3.2 の W1 にある。動作の詳細は `plugins/bitz-sdd/spec/` の規範を正本とする。 |
+| [REQ-029](../specs/REQ-029.md) | REQ | bitz-sdd lint で基準版から増えた警告だけを表示できるオプションを提供する | このリポジトリのように既存の用語警告（`GLOSSARY-FORBID-TERM`）やサイズ警告（`ADR-SIZE`・`TASK-SIZE`）が多数残っているワークスペースでは、`bitz-sdd lint` を実行するたびに既存の警告が大量に出力され、今回の変更で新しく増えた警告が埋もれてしまう。 [提案50](../../docs/04.提案資料/50_GitHub支援の開発の振り返りとスキル・レビューの改善案.md) §3.2 の W6 として、`bitz-sdd lint` に新しいオプション `--only-new-warnings` を追加し、既存の既定出力（全件表示）との後方互換を保ったまま、基準版から増えた `warning` だけを確認できるようにする。動作の詳細は `plugins/bitz-sdd/spec/` の規範を正本とする。 |
+| [REQ-030](../specs/REQ-030.md) | REQ | bitz-sdd に TASK の完了処理（done 変更・doc build・最終検査）をまとめる task done コマンドを提供する | TASK を完了させるたびに、Core の `bitz status <TASK-ID> done`、`bitz-sdd doc build`、および `bitz-sdd lint`（内部の `bitz check --full` を含む）を個別に実行する運用では、手順の抜けや生成し直しだけの細かいコミットが増えやすい。 [提案50](../../docs/04.提案資料/50_GitHub支援の開発の振り返りとスキル・レビューの改善案.md) §3.2 の W5 として、`bitz-sdd` に `task done` コマンドを追加し、承認済みの 1 件以上の TASK に対する `done` への状態変更、必要に応じたドキュメント再生成、および最終検査を 1 コマンドで安全・決定論的に実行できるようにする。Core の仕様文書（TASK ファイル）の書換えは Core の公開 CLI（`bitz status`）へ委ね、`bitz-sdd` 自身は直接書き換えない。動作の詳細は `plugins/bitz-sdd/spec/` の規範を正本とする。 |
+| [REQ-031](../specs/REQ-031.md) | REQ | 品質証拠が後続の無関係な変更で古くなった際に再確認して今も有効と記録できる仕組みを提供する | 同じディレクトリを複数の TASK が共有する PLAN では、先行 TASK の完了後に後続 TASK が同じディレクトリ配下へ別ファイルを追加しただけで、先行 TASK の `review.json` に記録された品質証拠（`collectedEvidence[]`）が `stale`（古い）と判定される。現状ではこれを解消するにはレビュー全体をやり直すしかなく、変更箇所を独立に確認して「元の証拠が今も有効である」と記録する手段がない。 [提案50](../../docs/04.提案資料/50_GitHub支援の開発の振り返りとスキル・レビューの改善案.md) §3.2 の W3 として、`quality-review.schema.json` に後方互換な再確認記録フィールド `revalidated` を追加し、`bitz-sdd` の古さ判定（`08_plan_status.md` §3.2）で安全条件を満たす再確認記録を評価できるようにするとともに、`quality_doc.py` への補助サブコマンド追加および `quality-review` スキル正本への運用手順追記を行う。動作の詳細は `plugins/bitz-sdd/spec/08_plan_status.md`、`10_plan_pass.md` および `plugins/bitz-quality/schemas/quality-review.schema.json` を正本とする。 |
 
 ## 章内関係図
 
@@ -25,7 +32,33 @@ graph LR
   REQ_010["REQ-010#58; 単一ワークスペースの仕様文書から GFM ドキュメントを安全に生成し鮮度を検査する"]
   REQ_011["REQ-011#58; 複合ワークスペースの仕様文書から GFM ドキュメントを安全に生成し横断リンクを解決する"]
   REQ_015["REQ-015#58; リポジトリ自身の仕様文書からドキュメントを安全生成し鮮度と整合を CI で常時検査する"]
+  REQ_018["REQ-018#58; リポジトリ自身の用語集を .spec/glossary/*.yaml と TECH-001 へ移管し生成と lint を常時検査する"]
+  REQ_019["REQ-019#58; リポジトリ自身の設計書・詳細設計 26 文書を 27 件のベースライン TECH へ正本移管し用語集の definedBy を昇格する"]
+  REQ_024["REQ-024#58; リポジトリ自身の決定記録 ADR 111 件を .spec/decisions/ へ正本移管し用語集 ADR-108 の definedBy を昇格する"]
+  REQ_027["REQ-027#58; 変えたファイルを進行中の TASK の変更範囲と比べ、範囲の外のものを示す"]
+  REQ_029["REQ-029#58; bitz-sdd lint で基準版から増えた警告だけを表示できるオプションを提供する"]
+  REQ_030["REQ-030#58; bitz-sdd に TASK の完了処理（done 変更・doc build・最終検査）をまとめる task done コマンドを提供する"]
+  REQ_031["REQ-031#58; 品質証拠が後続の無関係な変更で古くなった際に再確認して今も有効と記録できる仕組みを提供する"]
   REQ_011 -->|related| REQ_010
   REQ_015 -->|related| REQ_009
   REQ_015 -->|related| REQ_010
+  REQ_018 -->|related| REQ_009
+  REQ_018 -->|related| REQ_010
+  REQ_018 -->|related| REQ_015
+  REQ_019 -->|related| REQ_009
+  REQ_019 -->|related| REQ_010
+  REQ_019 -->|related| REQ_015
+  REQ_019 -->|related| REQ_018
+  REQ_024 -->|related| REQ_009
+  REQ_024 -->|related| REQ_010
+  REQ_024 -->|related| REQ_015
+  REQ_024 -->|related| REQ_018
+  REQ_024 -->|related| REQ_019
+  REQ_027 -->|related| REQ_010
+  REQ_029 -->|related| REQ_009
+  REQ_029 -->|related| REQ_027
+  REQ_030 -->|related| REQ_009
+  REQ_030 -->|related| REQ_010
+  REQ_030 -->|related| REQ_029
+  REQ_031 -->|related| REQ_009
 ```

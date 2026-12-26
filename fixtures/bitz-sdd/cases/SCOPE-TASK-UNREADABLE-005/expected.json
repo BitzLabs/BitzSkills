@@ -1,0 +1,55 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.19.0",
+    "operation": "scope",
+    "status": "passed",
+    "base": "{{commit:1}}",
+    "requested": [],
+    "compared": [
+      {
+        "id": "TASK-001",
+        "path": ".spec/tasks/TASK-001.md"
+      },
+      {
+        "id": "TASK-002",
+        "path": ".spec/tasks/TASK-002.md"
+      },
+      {
+        "id": "TASK-003",
+        "path": ".spec/tasks/group.md/TASK-003.md"
+      }
+    ],
+    "waiting": [],
+    "added": [],
+    "outside": [],
+    "outsideWorkspace": [],
+    "inside": [
+      {
+        "path": "1/a.txt",
+        "tasks": [
+          "TASK-001"
+        ]
+      },
+      {
+        "path": "2/a.txt",
+        "tasks": [
+          "TASK-002"
+        ]
+      }
+    ],
+    "excluded": {
+      "journal": [],
+      "plans": [],
+      "records": [],
+      "taskDocuments": [
+        ".spec/tasks/group.md/TASK-003.md"
+      ],
+      "generated": []
+    },
+    "diagnostics": []
+  }
+}

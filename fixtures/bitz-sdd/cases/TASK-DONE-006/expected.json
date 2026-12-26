@@ -1,0 +1,31 @@
+{
+  "exitCode": 1,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.19.0",
+    "operation": "task-done",
+    "status": "failed",
+    "dryRun": false,
+    "tasks": [
+      {
+        "id": "TASK-001",
+        "status": "passed",
+        "changed": false,
+        "writtenPaths": [],
+        "coreDiagnostics": []
+      },
+      {
+        "id": "TASK-002",
+        "status": "failed",
+        "changed": false,
+        "writtenPaths": [],
+        "coreDiagnostics": []
+      }
+    ],
+    "docBuild": null,
+    "lint": null,
+    "diagnostics": []
+  }
+}

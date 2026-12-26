@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.0",
+  "id": "SCOPE-EXCLUDED-001",
+  "description": "比べないファイルは、changes に入っても5つの理由に分けて inside に入れず、比べる TASK のものでない記録と TASK の ID のない記録を分け、.spec/extensions/ の直下の設定、似た名前のディレクトリ、進行中でない TASK の文書は比べる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "scope",
+    "--base",
+    "{{commit:1}}",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    }
+  ]
+}

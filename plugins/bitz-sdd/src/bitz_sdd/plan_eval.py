@@ -16,6 +16,7 @@ from bitz_sdd.changes import ChangeSets
 from bitz_sdd.config import ExtensionConfig, parse_config
 from bitz_sdd.coredocs import CoreDocument
 from bitz_sdd.coreversion import CommitVersions, CoreVersion, DocumentParser, addresses_of, test_paths_of
+from bitz_sdd.evidence_revalidation import RevalidationInput, evaluate_revalidation
 from bitz_sdd.journal import JournalScan
 from bitz_sdd.paths import RealPaths, RelatedPaths, self_and_ancestors, strip_slash
 from bitz_sdd.plans import PASSED_KEY, PLAN, PlanDocument, PlansScan, single_plans
@@ -129,6 +130,7 @@ class Evaluator:
             self.usable_plans.setdefault(plan.id, []).append(plan)
         self._members: dict[tuple[bool, str], dict[str | None, Members]] = {}
         self._stale: dict[tuple[str, str], Staleness] = {}
+        self._revalidated_stale: dict[tuple[str, str, str, tuple[str, ...]], Staleness] = {}
         self._declared: dict[str, RelatedPaths] = {}
         self._verify: dict[str, Outcome] = {}
         self._evidence: dict[str, Outcome] = {}
@@ -217,6 +219,10 @@ class Evaluator:
 
     def _can_hit(self, related: RelatedPaths, own: set[str], commit: str) -> bool:
         """何かが変わったときに当たりうるパスが、1つでもあるか（08 §2.2）。"""
+        return self._can_hit_all(related, own, (commit,))
+
+    def _can_hit_all(self, related: RelatedPaths, own: set[str], commits: tuple[str, ...]) -> bool:
+        """何かが変わったときに当たりうるパスが、1つでもあるか（複数コミットの共通入れ子除外に対応）。"""
         if related.everything:
             return True
         paths = {
@@ -224,7 +230,70 @@ class Evaluator:
             for path in related.given
             if not self.changes.never_reported(path) and own.isdisjoint(self_and_ancestors(path))
         }
-        return bool(paths - self.changes.nested_roots(commit, paths).keys())
+        return bool(paths - self.changes.nested_roots_all(commits, paths).keys())
+
+    def _revalidated_staleness(self, task: CoreDocument, original_commit: str, revalidated: dict[str, Any]) -> Staleness:
+        revalidated_commit = revalidated["commit"]
+        checked_key = tuple(sorted(revalidated["checkedPaths"]))
+        key = (task.path, original_commit, revalidated_commit, checked_key)
+        if key not in self._revalidated_stale:
+            self._revalidated_stale[key] = self._evaluate_revalidated_staleness(task, original_commit, revalidated)
+        return self._revalidated_stale[key]
+
+    def _revalidated_versions(
+        self, task: CoreDocument, original_commit: str, revalidated_commit: str
+    ) -> tuple[CoreVersion, CoreDocument, CoreVersion, CoreDocument] | Staleness:
+        v0 = self.commits.at(original_commit)
+        v1 = self.commits.at(revalidated_commit)
+        if v0 is None or v1 is None:
+            return Staleness(None, "記録または再確認のコミットの Core の文書を Git から取り出せない")
+        t0 = v0.single_task(str(task.id))
+        t1 = v1.single_task(str(task.id))
+        if t0 is None or t1 is None:
+            return Staleness(None, f"記録または再確認のコミットに {task.id} の文書がちょうど1つない")
+        return v0, t0, v1, t1
+
+    def _evaluate_revalidated_staleness(
+        self, task: CoreDocument, original_commit: str, revalidated: dict[str, Any]
+    ) -> Staleness:
+        revalidated_commit = revalidated["commit"]
+        nested_commits = (original_commit, revalidated_commit)
+        between = self.changes.between(original_commit, revalidated_commit, nested_commits)
+        if between is None:
+            return Staleness(None, f"記録と再確認のコミット間の変更を求められない（{self.changes.between_problem(original_commit, revalidated_commit)}）")
+        after = self.changes.since_with_nested(revalidated_commit, nested_commits)
+        if after is None:
+            return Staleness(None, f"再確認のコミットからの変更を求められない（{self.changes.problem(revalidated_commit)}）")
+        versions = self._revalidated_versions(task, original_commit, revalidated_commit)
+        if isinstance(versions, Staleness):
+            return versions
+        v0, t0, v1, t1 = versions
+        try:
+            is_ancestor = gitutil.is_ancestor(self.context.root, original_commit, revalidated_commit)
+            scope = self.real_paths.scope([*self.now.related_paths(task), *v0.related_paths(t0), *v1.related_paths(t1)])
+            own = {task.path, t0.path, t1.path}
+            can_hit = self._can_hit_all(scope.related, own, nested_commits)
+        except gitutil.GitFailed as error:
+            return Staleness(None, f"再確認のコミットの履歴または木を Git から取得できない（{gitutil.summary(str(error))}）")
+        if not can_hit:
+            return Staleness(None, "判定に使える範囲がない（何が変わっても当たらない範囲しかない）")
+        related = scope.related
+        nested = tuple(sorted({root for cs in (between, after) for path, root in cs.nested if path not in own and related.hit(path)}))
+        decision = evaluate_revalidation(
+            RevalidationInput(
+                original_commit=original_commit,
+                revalidated_commit=revalidated_commit,
+                is_ancestor=is_ancestor,
+                addresses_c0=frozenset(addresses_of(t0.frontmatter)),
+                addresses_c1=frozenset(addresses_of(t1.frontmatter)),
+                addresses_now=frozenset(addresses_of(task.frontmatter)),
+                between_related_changes=frozenset(path for path in between.paths if path not in own and related.hit(path)),
+                checked_paths=frozenset(revalidated["checkedPaths"]),
+                after_has_related_change=any(path not in own and related.hit(path) for path in after.paths),
+                unresolved_links=scope.unresolved,
+            )
+        )
+        return Staleness(decision.stale, decision.reason, nested)
 
     # 08 §5
 
@@ -491,6 +560,9 @@ class Evaluator:
         """証拠の項目の判定（08 §3.2）。「不足」なら None、そうでなければ古さ。"""
         if not self.records.evidence_file_matches(item["source"], item["sha256"]):
             return None
+        revalidated = item.get("revalidated")
+        if revalidated is not None:
+            return self._revalidated_staleness(task, item["subjectCommit"], revalidated)
         return self.staleness(task, item["subjectCommit"])
 
     def _evidence_outcome(self, task: CoreDocument, evidence_id: str, items: list[dict[str, Any]]) -> Outcome:

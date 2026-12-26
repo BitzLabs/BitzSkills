@@ -37,3 +37,24 @@ Core の振る舞いを変えずにモジュールの間の依存を整理して
   （2026-12-22 に、利用者の決定で「実行して通り」から改めた。PLAN-004 の「決めたこと」の「Gate B のローカルの認定」）
 - 適合 fixture と `fixtures/` の下のファイルを変えていない
 - 品質の計画と、作業者と別の担当による独立品質レビューが記録してある
+
+<details>
+<summary>この仕様で登場する用語</summary>
+
+| ID | 用語 | 識別子 | 定義 |
+|---|---|---|---|
+| `TERM-CONF-003` | 適合試験 | `run_conformance.py` | Coreに対して適合fixtureを実行する試験 |
+| `TERM-CONF-004` | 単体試験 | `tests/bitz-core/` | Core固有の試験 |
+| `TERM-CONF-012` | 認定 | `certify_gate_a.py`, `certify_gate_b.py`, `certify_gate_c.py` | 固定した認定コマンドで、コミット済みの`HEAD`のクリーンな作業ツリーと独立した新しいチェックアウトで全件を実行して合否を決め、結果と実行環境を記録すること |
+| `TERM-CONF-014` | Step | `--step N` | 実装計画の工程の単位。0、0-P、0B、1〜6がある |
+| `TERM-FLOW-007` | 試験の層 | `unit`, `integration`, `e2e`, `arch`, `conformance` | 使ってよい外部への依存で分けた試験の区分 |
+| `TERM-OPS-010` | 検証 | `verify` | 対象規範文に対応するテストコマンドを実行する操作 |
+| `TERM-PROD-002` | Core | `bitz-core`, `bitz` | EARS-AIの構文解析と意味中間表現、仕様文書モデル、閉包とコンテキストのハッシュ値、静的検査、テストコマンドの実行、共通の結果・診断・終了コード・レポートを所有する実装 |
+| `TERM-PROD-003` | `bitz`コマンド | `bitz` | Coreを起動するコマンド。どの導入経路でも名前は`bitz`とする |
+| `TERM-PROD-006` | スキル | `bitz-sdd` | Agent Pluginsの`skills/`に置く自然言語の手順で、アダプターの一形態。通常の利用では`bitz-core`とSDD用のスキル（`bitz-sdd`）を導入する |
+| `TERM-REL-010` | 起点 | `roots`, `root` | コンテキストの出発点として指定する文書IDまたは規範文ID |
+| `TERM-RES-001` | 結果 | `schemas/result.schema.json` | すべての操作が共有する結果の形 |
+| `TERM-SPEC-005` | 決定記録（ADR） | `ADR`, `kind: decision` | 重要な判断と理由の記録。実装パスやテストコマンドを所有しない |
+| `TERM-SPEC-006` | タスク（TASK） | `TASK`, `kind: task` | 進行中の作業を一時的に分割したもの。要求やIssueの代わりではない |
+
+</details>

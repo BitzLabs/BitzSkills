@@ -1,0 +1,93 @@
+{
+  "operation": "verify",
+  "status": "passed",
+  "exitCode": 0,
+  "source": "stdout",
+  "sha256": "6bd80467da98d214d6478d26d043d842b2e6b341c11a56ba6e133d2c17a2992e",
+  "subjectCommit": "ffe15b42144fa26793c4e0641582d505ecb284f4",
+  "role": "current_gate",
+  "roleReason": "bitz-sdd record verify が subjectCommit の作業ツリーで実行した結果",
+  "argv": [
+    "bitz",
+    "verify",
+    "TASK-048",
+    "--format",
+    "json"
+  ],
+  "cwd": ".",
+  "rawResult": {
+    "schemaVersion": "1.0",
+    "operation": "verify",
+    "status": "passed",
+    "scope": "selected",
+    "workspace": {
+      "id": "root",
+      "path": "."
+    },
+    "targetResults": [
+      {
+        "target": "TASK-048",
+        "status": "passed",
+        "contextDigest": "sha256:09d09bbb978cf06e0a37d2908b30400ff8f225ead74779600c38eec3ccb75c98",
+        "statements": [
+          "REQ-018:AC-01",
+          "REQ-018:AC-02",
+          "REQ-018:AC-03",
+          "REQ-018:AC-04",
+          "REQ-018:AC-05"
+        ],
+        "bindingRefs": [
+          "root::tools-arch"
+        ],
+        "diagnostics": []
+      }
+    ],
+    "revision": {
+      "commit": "ffe15b42144fa26793c4e0641582d505ecb284f4",
+      "dirty": false
+    },
+    "commands": [
+      {
+        "bindingId": "root::tools-arch",
+        "workspaceId": "root",
+        "name": "tools-arch",
+        "status": "passed",
+        "termination": "exit",
+        "cwd": ".",
+        "argv": [
+          "uv",
+          "run",
+          "--project",
+          "plugins/bitz-core",
+          "--with",
+          "ruff==0.17.8",
+          "--with",
+          "coverage==7.18.0",
+          "python",
+          "tests/bitz-core/run_test_files.py",
+          "tests/tools/test_self_glossary_spec.py"
+        ],
+        "tests": [
+          "tests/tools/test_self_glossary_spec.py"
+        ],
+        "covers": [
+          "REQ-018:AC-01",
+          "REQ-018:AC-02",
+          "REQ-018:AC-03",
+          "REQ-018:AC-04",
+          "REQ-018:AC-05"
+        ],
+        "exitCode": 0,
+        "timeoutSeconds": 300,
+        "stdoutExcerpt": "",
+        "stderrExcerpt": "warning: `VIRTUAL_ENV=plugins/bitz-sdd/.venv` does not match the project environment path `plugins/bitz-core/.venv` and will be ignored; use `--active` to target the active environment instead\n.....\n----------------------------------------------------------------------\nRan 5 tests in 26.208s\n\nOK\n",
+        "stdoutTruncated": false,
+        "stderrTruncated": false,
+        "durationMs": 26330
+      }
+    ],
+    "durationMs": 26562,
+    "diagnostics": []
+  },
+  "stderr": ""
+}

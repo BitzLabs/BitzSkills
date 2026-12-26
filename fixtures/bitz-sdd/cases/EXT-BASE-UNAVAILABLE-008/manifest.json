@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-BASE-UNAVAILABLE-008",
+  "description": "Git のリポジトリの外の scope は、EXT-BASE-UNAVAILABLE の1件だけで error になる",
+  "covers": [
+    "EXT-BASE-UNAVAILABLE"
+  ],
+  "git": false,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "scope",
+    "--base",
+    "HEAD",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

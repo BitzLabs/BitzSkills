@@ -13,7 +13,7 @@
 | 種別 | PLAN |
 | 状態 | `done` |
 | 元パス | `.spec/plans/PLAN-011.md` |
-| 宣言関係 | exit: [REQ-015](../specs/REQ-015.md), related: [REQ-009](../specs/REQ-009.md), related: [REQ-010](../specs/REQ-010.md), related: [REQ-013](../specs/REQ-013.md), related: [REQ-015](../specs/REQ-015.md), serves: [MS-001](../specs/MS-001.md) |
+| 宣言関係 | exit: [REQ-015](../specs/REQ-015.md), related: [REQ-009](../specs/REQ-009.md), related: [REQ-010](../specs/REQ-010.md), related: [REQ-013](../specs/REQ-013.md), related: [REQ-015](../specs/REQ-015.md), serves: [MS-001](MS-001.md) |
 | 逆引き関係 | x-plan ← [TASK-045](TASK-045.md) (`PLAN-011`) |
 
 
@@ -22,7 +22,7 @@
 ## 目的
 
 [提案43](../../docs/04.提案資料/43_仕様文書からのドキュメント生成と用語集の設計.md) 第4段の最初の実行計画（`MS-001` 構成 1）として、
-[ADR-109](../../docs/02.設計書/10_決定記録/ADR-109_軽量整合検査の対象にdoc-build生成物を含め鮮度検査を追加する.md) の裁定と、
+[ADR-109](../../docs/specs/ADR-109.md) の裁定と、
 リポジトリ自身の `.spec/extensions/bitz-doc.yaml`・初版 `doc build` 生成・CI 自己適用 3 検査の常時実行を完了させ、本 PLAN を短期に `done` へ閉じる。
 
 ## 非目標
@@ -41,3 +41,30 @@
 - **`plan pass` および `PLAN-011` 状態変更後の鮮度維持**: `plan pass PLAN-011 P2` の記録や `PLAN-011` の `done` 変更は `.spec/plans/PLAN-011.md` を更新して `docs/` を陳腐化させるため、これらのコミット後（PR 統合前）にも独立コミットで `bitz-sdd doc build` を再実行し、`--check` 通過と CI 成功を確認してから統合する（`docs/` は `TASK-045` の関係パスに含まれないため、再生成しても `verify`・`quality` 記録は陳腐化しない）。
 - **提案資料の進捗更新**: 提案43 の進捗欄の更新は `TASK-045` の `changes` に含めず、本 PLAN を `done` にした後の別コミットで行う（提案40 発見13）。
 - **統合規約**: `record verify` と `plan pass` を含む PR はマージコミットで統合する。ADR・REQ の承認、PLAN の `active` / `done`、TASK の `done`、段階の通過（`plan pass`）はすべて利用者が判断する。
+
+<details>
+<summary>この仕様で登場する用語</summary>
+
+| ID | 用語 | 識別子 | 定義 |
+|---|---|---|---|
+| `TERM-CONF-006` | 監査 | `validate_conformance.py` | JSONの例、スキーマ、EBNF、診断レジストリ、matrix、リンクを検査すること。自然言語の意味は検査しない |
+| `TERM-CONF-012` | 認定 | `certify_gate_a.py`, `certify_gate_b.py`, `certify_gate_c.py` | 固定した認定コマンドで、コミット済みの`HEAD`のクリーンな作業ツリーと独立した新しいチェックアウトで全件を実行して合否を決め、結果と実行環境を記録すること |
+| `TERM-CONF-014` | Step | `--step N` | 実装計画の工程の単位。0、0-P、0B、1〜6がある |
+| `TERM-CTX-004` | 目的 | `--purpose` | 閉包の規則を選ぶ指定。解釈、実装、検証の3つ |
+| `TERM-EARS-008` | 拡張タグ | `[<namespace>:<TERM>]`, `[<namespace>:<TERM>=<value>]`, `extensions` | 規範文に付ける名前空間付きのタグ。値は省略できる。Core 1.0は意味を解釈せずに保持する |
+| `TERM-OPS-001` | 検査 | `check` | 仕様文書、関係、トレース、Gitの差分を静的に検査する操作 |
+| `TERM-OPS-010` | 検証 | `verify` | 対象規範文に対応するテストコマンドを実行する操作 |
+| `TERM-PROD-002` | Core | `bitz-core`, `bitz` | EARS-AIの構文解析と意味中間表現、仕様文書モデル、閉包とコンテキストのハッシュ値、静的検査、テストコマンドの実行、共通の結果・診断・終了コード・レポートを所有する実装 |
+| `TERM-PROD-003` | `bitz`コマンド | `bitz` | Coreを起動するコマンド。どの導入経路でも名前は`bitz`とする |
+| `TERM-PROD-004` | 公開操作 | `context`, `check`, `verify`, `doctor` | Coreが提供する4つの操作 |
+| `TERM-PROD-006` | スキル | `bitz-sdd` | Agent Pluginsの`skills/`に置く自然言語の手順で、アダプターの一形態。通常の利用では`bitz-core`とSDD用のスキル（`bitz-sdd`）を導入する |
+| `TERM-PROD-007` | プラグイン | `bitz-core`, `bitz-sdd` | Agent Plugins準拠の配布単位。`bitz-core`、`bitz-sdd`、任意の独立した拡張がある |
+| `TERM-REL-001` | 関係 | `relations`, `relation` | 文書から文書または規範文への型付きの参照 |
+| `TERM-SPEC-001` | 仕様文書 | - | ワークスペースの`.spec/requirements/`、`technical/`、`decisions/`、`tasks/`の配下にあるMarkdownファイルの総称。種別（REQ、TECH、ADR、TASK）は置いたディレクトリで決まる |
+| `TERM-SPEC-003` | 要求（REQ） | `REQ`, `kind: requirement` | 利用者が期待する振る舞い、または制約を記述する中心的な契約 |
+| `TERM-SPEC-005` | 決定記録（ADR） | `ADR`, `kind: decision` | 重要な判断と理由の記録。実装パスやテストコマンドを所有しない |
+| `TERM-SPEC-006` | タスク（TASK） | `TASK`, `kind: task` | 進行中の作業を一時的に分割したもの。要求やIssueの代わりではない |
+| `TERM-SPEC-020` | 変更許可パス | `changes` | TASKのフロントマターのフィールド。変更してよいファイルのパスと、末尾が`/`のディレクトリの接頭辞を並べる |
+| `TERM-SPEC-023` | 意味フィールド | `actor`, `activation`, `modality`, `reason`, `operation`, `extensions` | 規範文の意味を表すフィールド。位置の情報や字面を含まない |
+
+</details>

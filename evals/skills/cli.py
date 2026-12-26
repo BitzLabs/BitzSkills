@@ -60,15 +60,18 @@ DEFAULT_MODEL_FAMILY = {
 }
 
 
+# 評価の対象のプラグイン。ほかのプラグインのスキルは、評価の契約にないので集めない（ADR-110 の Consequences）
+EVALUATED_PLUGINS = ("bitz-core", "bitz-quality", "bitz-sdd")
+
+
 def _discover_product_skills(repo_root: Path) -> dict[str, Path]:
-    """plugins/*/skills/*/SKILL.md から製品スキル群を名前順で収集する。"""
+    """評価の対象のプラグインの skills/*/SKILL.md から、製品スキル群をプラグインとスキルの名前順で収集する。"""
     skills: dict[str, Path] = {}
     plugins_dir = Path(repo_root) / "plugins"
-    if not plugins_dir.is_dir():
-        return skills
-    for skill_md in sorted(plugins_dir.glob("*/skills/*/SKILL.md")):
-        skill_dir = skill_md.parent
-        skills[skill_dir.name] = skill_dir
+    for plugin in EVALUATED_PLUGINS:
+        for skill_md in sorted((plugins_dir / plugin).glob("skills/*/SKILL.md")):
+            skill_dir = skill_md.parent
+            skills[skill_dir.name] = skill_dir
     return skills
 
 

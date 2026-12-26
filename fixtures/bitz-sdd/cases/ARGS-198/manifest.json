@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "1.0",
+  "id": "ARGS-198",
+  "description": "task done 以外のコマンド（lint）に --no-doc-build を指定すると引数の誤りで、標準出力を空にして終了コード 4 になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--no-doc-build",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

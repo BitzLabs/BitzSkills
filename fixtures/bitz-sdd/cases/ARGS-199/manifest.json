@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "id": "ARGS-199",
+  "description": "task done に --dry-run を 2 回指定すると引数の誤りで、標準出力を空にして終了コード 4 になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "task",
+    "done",
+    "TASK-001",
+    "--dry-run",
+    "--dry-run",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

@@ -16,6 +16,7 @@ from bitz_sdd import __version__, timepoint, write_values
 from bitz_sdd.pass_record import visible
 from bitz_sdd.plans import is_pass_date
 from bitz_sdd.schemas import Schemas, default_schemas
+from bitz_sdd.task_done_core import is_valid_base_revision
 from bitz_sdd.writer import CREATED
 
 EXIT_ARGUMENT_ERROR = 4
@@ -36,7 +37,7 @@ REPEATABLE = (PHASE, SERVES, CONFIRM)
 
 # コマンドごとのオプション（値を取るか）。書くコマンドは _write_options で決める
 OPTIONS: dict[str, dict[str, bool]] = {
-    "lint": {"--workspace": True, "--base": True, "--format": True},
+    "lint": {"--workspace": True, "--base": True, "--only-new-warnings": False, "--format": True},
     "report": {
         "--stale": False,
         "--overdue": False,
@@ -55,6 +56,9 @@ CONNECTION_OPTIONS: dict[str, dict[str, bool]] = {
     "graph": {"--workspace": True, "--format": True, DEPTH: True},
 }
 GRAPH = "graph"
+SCOPE = "scope"
+BASE = "--base"
+SCOPE_OPTIONS: dict[str, bool] = {"--workspace": True, BASE: True, "--format": True}  # 14_scope §1
 PLAN_COMMANDS = ("status", "next")
 RECORD_VERIFY = ("record", "verify")
 JOURNAL_ADD = ("journal", "add")
@@ -67,10 +71,19 @@ DOC_BUILD_OPTIONS: dict[str, bool] = {
     "--check": False,
     "--format": True,
 }
+TASK = "task"
+TASK_DONE_OPTIONS: dict[str, bool] = {
+    "--workspace": True,
+    BASE: True,
+    "--only-new-warnings": False,
+    "--dry-run": False,
+    "--no-doc-build": False,
+    "--format": True,
+}
 
 USAGE = """\
 使い方:
-  bitz-sdd lint [--workspace <パス>] [--base <リビジョン>] [--format json|text]
+  bitz-sdd lint [--workspace <パス>] [--base <リビジョン>] [--only-new-warnings] [--format json|text]
   bitz-sdd report --stale [--workspace <パス>] [--note-days <日数>] [--task-days <日数>] [--now] [--format json|text]
   bitz-sdd report --overdue [--workspace <パス>] [--now] [--format json|text]
   bitz-sdd plan status <PLAN-ID> [--workspace <パス>] [--base <リビジョン>] [--format json|text]
@@ -85,6 +98,9 @@ USAGE = """\
   bitz-sdd links <ID> [--workspace <パス>] [--format json|text]
   bitz-sdd graph <ID> [--depth <深さ>] [--workspace <パス>] [--format json|text]
   bitz-sdd doc build [--workspace <パス>] [--check] [--format json|text]
+  bitz-sdd scope [<TASK-ID>...] --base <リビジョン> [--workspace <パス>] [--format json|text]
+  bitz-sdd task done <TASK-ID>... [--base <リビジョン>] [--only-new-warnings] [--dry-run] [--no-doc-build]
+                     [--workspace <パス>] [--format json|text]
   bitz-sdd --version
   bitz-sdd --help
 
@@ -111,16 +127,24 @@ USAGE = """\
                   links と graph は Core 1.1 以上の文書索引（bitz index）を使い、Core の check と拡張の lint は行わない
   doc build       単一・複合ワークスペースの仕様文書から GFM ドキュメントを決定論的に生成する。--check を付けると
                   ファイルを一切変更せずに鮮度・衝突を検査する（差分・衝突があれば終了コード1）
+  scope           基準版から変えたファイルを TASK の変更範囲（changes）と比べ、範囲の外のファイルを示す（あれば終了コード1。
+                  ファイルを書かない）。TASK の ID を指定しなければ、進行中の TASK と比べる。--base は必須で、PR の枝では
+                  統合先の先端との merge base を渡す
+  task done       1件以上の TASK の状態を Core の bitz status で done へ変更し、必要に応じて doc build でドキュメントを
+                  再生成したうえ、最終確認（lint）までをまとめて実行する（Core 1.1 以上の bitz status が要る）
 
 オプション:
   --workspace <パス>    ワークスペースを探し始めるパス（既定は現在のディレクトリ）
-  --base <リビジョン>   基準版（既定は HEAD）
+  --base <リビジョン>   基準版（既定は HEAD。scope では必須）
+  --only-new-warnings   lint で基準版から増えた警告だけを表示する（error・info・常に残す警告は保持）
   --note-days <日数>    report --stale の note の閾値（1〜999999999）
   --task-days <日数>    report --stale の TASK の閾値（1〜999999999）
   --now                 report の基準の時点を、HEAD のコミットの日時ではなく実行した時点にする
   --timeout <秒>        record verify で Core の verify に渡す制限時間（1〜3600）
   --depth <深さ>        graph でたどる関係の数（1〜9。既定は1）
   --check               doc build でファイルを変更せずに鮮度・衝突だけを検査する
+  --dry-run             task done でファイルを変更せず、事前検証・doc build 予定判定・最終確認（lint）だけを行う
+  --no-doc-build        task done で doc build をスキップする
   --format json|text    結果の形（既定は text）
 
 record verify のオプション:
@@ -151,7 +175,8 @@ plan new のオプション（--title と --phase の値は、-- で始まって
 
 終了コード: 0 通過（書くコマンドでは、書いた。plan pass の下見では、準備ができている）、1 error の診断がある（plan status と plan next では、
             Core の check が失敗した。record verify では、失敗の記録を書いた。plan pass では、条件か確認が足りず、書いていない。
-            links と graph では、Core の索引が通過していないので、Core の文書を含まない欠けた結果である）、
+            links と graph では、Core の索引が通過していないので、Core の文書を含まない欠けた結果である。
+            scope では、範囲の外のファイルか、ワークスペースの外のファイルがある）、
             3 実行の誤り（書くコマンドでは、書いていない）、4 引数の誤り
 環境変数 BITZ_SDD_CORE: Core の実行体（空白で区切った argv。既定は PATH の bitz）
 """
@@ -325,10 +350,9 @@ def _checked_line(option: str, value: str) -> str:
         raise ArgumentError(f"{option}: {error}") from error
 
 
-def _parse_connection(command: str, argv: Sequence[str], schemas: Schemas) -> Arguments:
-    """links と graph の引数（コマンドの後。11_links §1）。"""
-    allowed = CONNECTION_OPTIONS[command]
-    options: dict[str, Any] = {}
+def _split_arguments(command: str, argv: Sequence[str], allowed: Mapping[str, bool]) -> tuple[dict[str, str], list[str]]:
+    """値を取るオプションと、位置の引数に分ける（links、graph、scope）。"""
+    options: dict[str, str] = {}
     positions: list[str] = []
     index = 0
     while index < len(argv):
@@ -347,6 +371,12 @@ def _parse_connection(command: str, argv: Sequence[str], schemas: Schemas) -> Ar
         index += 1
     if options.get("--format", FORMATS[0]) not in FORMATS:
         raise ArgumentError(f"--format の値は json か text である: {options['--format']}")
+    return options, positions
+
+
+def _parse_connection(command: str, argv: Sequence[str], schemas: Schemas) -> Arguments:
+    """links と graph の引数（コマンドの後。11_links §1）。"""
+    options, positions = _split_arguments(command, argv, CONNECTION_OPTIONS[command])
     if len(positions) != 1:
         raise ArgumentError(f"{command} には文書の ID がちょうど1つ要る")
     if not schemas.document_id_re.fullmatch(positions[0]):
@@ -360,6 +390,19 @@ def _parse_connection(command: str, argv: Sequence[str], schemas: Schemas) -> Ar
         document_id=positions[0],
         depth=int(depth) if depth is not None else schemas.default_depth,
     )
+
+
+def _parse_scope(argv: Sequence[str], schemas: Schemas) -> Arguments:
+    """scope の引数（コマンドの後。14_scope §1）。"""
+    options, positions = _split_arguments(SCOPE, argv, SCOPE_OPTIONS)
+    if BASE not in options:
+        raise ArgumentError(f"{SCOPE} には {BASE} が要る（PR の枝では、統合先の先端との merge base を渡す）")
+    for task_id in positions:
+        if not schemas.task_id_re.fullmatch(task_id):
+            raise ArgumentError(f"TASK の ID の形でない: {task_id}")
+    if len(set(positions)) != len(positions):
+        raise ArgumentError("同じ TASK の ID を2つ以上指定した")
+    return Arguments(command=SCOPE, options=options, task_ids=positions)
 
 
 def _parse_doc_build(argv: Sequence[str]) -> Arguments:
@@ -389,6 +432,51 @@ def _parse_doc_build(argv: Sequence[str]) -> Arguments:
     return Arguments(command=DOC_BUILD[0], options=options)
 
 
+def _split_task_done_tokens(argv: Sequence[str], sub: str) -> tuple[dict[str, Any], list[str]]:
+    options: dict[str, Any] = {}
+    positions: list[str] = []
+    index = 1
+    while index < len(argv):
+        token = argv[index]
+        if not token.startswith("-"):
+            positions.append(token)
+            index += 1
+            continue
+        if token not in TASK_DONE_OPTIONS:
+            raise ArgumentError(f"task {sub} の未知のオプション: {token}")
+        if token in options:
+            raise ArgumentError(f"同じオプションを2回以上指定した: {token}")
+        if TASK_DONE_OPTIONS[token]:
+            if index + 1 >= len(argv) or argv[index + 1].startswith("--"):
+                raise ArgumentError(f"オプションの値がない: {token}")
+            options[token] = argv[index + 1]
+            index += 2
+        else:
+            options[token] = True
+            index += 1
+    return options, positions
+
+
+def _parse_task_done(argv: Sequence[str], schemas: Schemas) -> Arguments:
+    """task done の引数（`task` の後。16_task_done §1）。"""
+    sub = schemas.task_done_status
+    if not argv or argv[0] != sub:
+        raise ArgumentError(f"task には {sub} が要る")
+    options, positions = _split_task_done_tokens(argv, sub)
+    if options.get("--format", FORMATS[0]) not in FORMATS:
+        raise ArgumentError(f"--format の値は json か text である: {options['--format']}")
+    if BASE in options and not is_valid_base_revision(options[BASE]):
+        raise ArgumentError(f"{BASE} の値が不正である（空・空白のみ・制御文字・行区切り文字・孤立サロゲートは指定できない）")
+    if not positions:
+        raise ArgumentError(f"task {sub} には TASK の ID が1件以上要る")
+    for task_id in positions:
+        if not schemas.task_id_re.fullmatch(task_id):
+            raise ArgumentError(f"TASK の ID の形でない: {task_id}")
+    if len(set(positions)) != len(positions):
+        raise ArgumentError("同じ TASK の ID を2つ以上指定した")
+    return Arguments(command=TASK, options=options, task_ids=positions)
+
+
 def parse_arguments(argv: Sequence[str], schemas: Schemas | None = None) -> Arguments:
     """引数を解釈する。誤りは ArgumentError（ワークスペースの決定より先に判定する。01 §3）。"""
     if not argv:
@@ -400,8 +488,12 @@ def parse_arguments(argv: Sequence[str], schemas: Schemas | None = None) -> Argu
     command = argv[0]
     if command == DOC_BUILD[0]:
         return _parse_doc_build(argv[1:])
+    if command == TASK:
+        return _parse_task_done(argv[1:], schemas if schemas is not None else default_schemas())
     if command in CONNECTION_OPTIONS:
         return _parse_connection(command, argv[1:], schemas if schemas is not None else default_schemas())
+    if command == SCOPE:
+        return _parse_scope(argv[1:], schemas if schemas is not None else default_schemas())
     for write_command in WRITE_COMMANDS:
         if tuple(argv[:2]) == write_command:
             return _parse_write(write_command, argv[2:], schemas if schemas is not None else default_schemas())
@@ -616,6 +708,16 @@ def plan_pass_text(outcome: Any) -> str:
     return "\n".join(lines) + "\n"
 
 
+def scope_text(result: dict[str, Any]) -> str:
+    from bitz_sdd.scope_text import scope_lines
+
+    lines = scope_lines(result)
+    if result["diagnostics"]:
+        lines.append("診断:")
+        lines += [visible(line) for line in _diagnostic_lines(result)]
+    return "\n".join(lines) + "\n"
+
+
 def _run_write(arguments: Arguments, start: Path, schemas: Schemas, environment: Mapping[str, str]) -> Any:
     if arguments.write_command == RECORD_VERIFY:
         from bitz_sdd.record_verify import run_record_verify
@@ -697,10 +799,37 @@ def run(
 
             outcome = run_doc_build(start, "--check" in arguments.options, loaded, env)
             text = _json(outcome.result) if arguments.format == "json" else doc_build_text(outcome.result)
+        elif arguments.command == SCOPE:
+            from bitz_sdd.scope import run_scope
+
+            outcome = run_scope(start, arguments.task_ids, arguments.options[BASE], loaded, env)
+            text = _json(outcome.result) if arguments.format == "json" else scope_text(outcome.result)
+        elif arguments.command == TASK:
+            from bitz_sdd.task_done import TaskDoneOptions, run_task_done, task_done_text
+
+            outcome = run_task_done(
+                start,
+                arguments.task_ids,
+                TaskDoneOptions(
+                    base=arguments.options.get(BASE),
+                    only_new_warnings="--only-new-warnings" in arguments.options,
+                    dry_run="--dry-run" in arguments.options,
+                    no_doc_build="--no-doc-build" in arguments.options,
+                ),
+                loaded,
+                env,
+            )
+            text = _json(outcome.result) if arguments.format == "json" else task_done_text(outcome.result)
         elif arguments.command == "lint":
             from bitz_sdd.lint import run_lint
 
-            outcome = run_lint(start, arguments.options.get("--base"), loaded, env)
+            outcome = run_lint(
+                start,
+                arguments.options.get("--base"),
+                loaded,
+                env,
+                only_new_warnings="--only-new-warnings" in arguments.options,
+            )
             text = _json(outcome.result) if arguments.format == "json" else lint_text(outcome.result)
         elif arguments.write_command is not None:
             outcome = _run_write(arguments, start, loaded, env)

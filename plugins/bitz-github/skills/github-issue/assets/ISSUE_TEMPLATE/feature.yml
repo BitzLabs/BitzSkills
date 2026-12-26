@@ -1,0 +1,30 @@
+name: 要望の提案
+description: 困っていることと、望む結果を知らせる
+body:
+  - type: markdown
+    attributes:
+      value: |
+        1つの Issue に、1つの件をお書きください。
+        パスワードやトークンなどの秘密情報と、氏名やメールアドレスなどの個人の情報は書かないでください。
+        脆弱性は、この公開の Issue に書かず、リポジトリの Security のページから非公開で報告してください。
+  - type: textarea
+    id: problem
+    attributes:
+      label: 困っていること
+      description: 解決の方法より先に、どんな場面で何に困っているかをお書きください。
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: 望む結果
+      description: どうなれば困らなくなるかをお書きください。
+    validations:
+      required: true
+  - type: textarea
+    id: workaround
+    attributes:
+      label: 今の回避の方法
+      description: あればお書きください。
+    validations:
+      required: false

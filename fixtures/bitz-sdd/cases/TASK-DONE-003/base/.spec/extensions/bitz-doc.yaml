@@ -1,0 +1,7 @@
+schemaVersion: "1.0"
+outputDir: "docs"
+title: "仕様書"
+chapters:
+  - id: "ch-req"
+    title: "要件"
+    docs: [REQ-001]

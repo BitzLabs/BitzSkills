@@ -29,3 +29,32 @@
 - `plugins/bitz-sdd/schemas/`（`doc-config.schema.json`、`doc-manifest.schema.json`、`doc-build-result.schema.json`、`lint-result.schema.json` 等）が複合ワークスペースの契約と整合している
 - 出力バイト列の完全決定性（実行位置・時刻・`PYTHONHASHSEED` 非依存）、横断リンクと逆引き・テスト対応、用語集完全独立、入れ子複合ワークスペースと除外範囲、衝突時・異常時の原子的停止が曖昧なく定まっている
 - 作業者と別の担当（`reviewer`）による独立の検分で、重大な指摘が残っていない
+
+<details>
+<summary>この仕様で登場する用語</summary>
+
+| ID | 用語 | 識別子 | 定義 |
+|---|---|---|---|
+| `TERM-EARS-002` | 規範文 | `statement` | IDを持つ1行の要求の文。行の継続を認めない |
+| `TERM-OPS-001` | 検査 | `check` | 仕様文書、関係、トレース、Gitの差分を静的に検査する操作 |
+| `TERM-OPS-021` | 環境診断 | `doctor` | 導入、設定、互換性、実行環境を診断する操作 |
+| `TERM-PROD-002` | Core | `bitz-core`, `bitz` | EARS-AIの構文解析と意味中間表現、仕様文書モデル、閉包とコンテキストのハッシュ値、静的検査、テストコマンドの実行、共通の結果・診断・終了コード・レポートを所有する実装 |
+| `TERM-PROD-003` | `bitz`コマンド | `bitz` | Coreを起動するコマンド。どの導入経路でも名前は`bitz`とする |
+| `TERM-PROD-004` | 公開操作 | `context`, `check`, `verify`, `doctor` | Coreが提供する4つの操作 |
+| `TERM-PROD-006` | スキル | `bitz-sdd` | Agent Pluginsの`skills/`に置く自然言語の手順で、アダプターの一形態。通常の利用では`bitz-core`とSDD用のスキル（`bitz-sdd`）を導入する |
+| `TERM-PROD-007` | プラグイン | `bitz-core`, `bitz-sdd` | Agent Plugins準拠の配布単位。`bitz-core`、`bitz-sdd`、任意の独立した拡張がある |
+| `TERM-RES-001` | 結果 | `schemas/result.schema.json` | すべての操作が共有する結果の形 |
+| `TERM-RES-007` | 全体結果 | `multiWorkspace`, `workspaces[]` | 全体操作の結果の外形。`workspace`を持たない |
+| `TERM-RES-008` | 単独結果 | `workspace` | 単独操作の結果の外形 |
+| `TERM-RES-009` | 診断 | `diagnostics[]` | 結果に含める、1件の問題の記述。`code`、`severity`、`resultStatus`、`summary`、`source`を持つ |
+| `TERM-SPEC-003` | 要求（REQ） | `REQ`, `kind: requirement` | 利用者が期待する振る舞い、または制約を記述する中心的な契約 |
+| `TERM-SPEC-006` | タスク（TASK） | `TASK`, `kind: task` | 進行中の作業を一時的に分割したもの。要求やIssueの代わりではない |
+| `TERM-SPEC-007` | 文書ID | `id`, `documentId` | ワークスペースの中で一意な、意味を持たない安定した識別子。形式は接頭辞、`-`、3桁以上の数字 |
+| `TERM-SPEC-019` | テスト対応 | `tests[].path`, `tests[].covers`, `tests[].command` | テストファイル、それが対応する規範文ID（規範文を持たない文書では文書ID）、実行するコマンドの宣言。テストの十分性は証明しない |
+| `TERM-WS-001` | ワークスペース | `workspace`, `workspaceId`, `--workspace` | 1つの`.spec/bitz.yaml`、仕様文書、所有するコード・テストから成る単位 |
+| `TERM-WS-003` | 複合ワークスペース | `multiWorkspace` | 1つのGitリポジトリに複数の`.spec/`を置き、複合ワークスペースのルートの設定の`multiWorkspace.members`で束ねた構成 |
+| `TERM-WS-008` | メンバー | `multiWorkspace.members[]` | カタログへ明示登録した子のワークスペース。入れ子にできない。ルートワークスペースを含まない |
+| `TERM-WS-011` | 起点ワークスペース | `workspace` | `context`のすべての起点を所有し、上限と非修飾IDの解決の基準になるワークスペース |
+| `TERM-WS-024` | 全体操作 | `--all-workspaces`, `scope: all-workspaces` | 複合ワークスペースのすべてのワークスペースを対象にする`check`、`verify`、`doctor` |
+
+</details>

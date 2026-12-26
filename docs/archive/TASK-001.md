@@ -30,3 +30,24 @@ hard linkで確定している。検査と書込みの間に`.spec/reports`がsy
 - REQ-003の3句を`tests/bitz-core/test_reportio.py`で確認し、競合の再現試験を含める
 - 既存の適合fixture（`uv run fixtures/run_conformance.py --core plugins/bitz-core --step 5`）が全件通過する
 - `bitz check TASK-001`が`changes`の範囲外の変更を検出しない
+
+<details>
+<summary>この仕様で登場する用語</summary>
+
+| ID | 用語 | 識別子 | 定義 |
+|---|---|---|---|
+| `TERM-CONF-001` | 適合fixture | `fixtureId` | Coreに依存せずに固定した、適合試験の入力と期待値の組。1件は、1回の起動、1つの原因、1つの状態、1つの終了コードに限る |
+| `TERM-CONF-003` | 適合試験 | `run_conformance.py` | Coreに対して適合fixtureを実行する試験 |
+| `TERM-CONF-004` | 単体試験 | `tests/bitz-core/` | Core固有の試験 |
+| `TERM-CONF-007` | harness | `run_conformance.py`, `harness.py` | fixtureの準備手順、実行、比較を行う側のプログラム |
+| `TERM-FLOW-007` | 試験の層 | `unit`, `integration`, `e2e`, `arch`, `conformance` | 使ってよい外部への依存で分けた試験の区分 |
+| `TERM-OPS-001` | 検査 | `check` | 仕様文書、関係、トレース、Gitの差分を静的に検査する操作 |
+| `TERM-PROD-002` | Core | `bitz-core`, `bitz` | EARS-AIの構文解析と意味中間表現、仕様文書モデル、閉包とコンテキストのハッシュ値、静的検査、テストコマンドの実行、共通の結果・診断・終了コード・レポートを所有する実装 |
+| `TERM-PROD-003` | `bitz`コマンド | `bitz` | Coreを起動するコマンド。どの導入経路でも名前は`bitz`とする |
+| `TERM-PROD-004` | 公開操作 | `context`, `check`, `verify`, `doctor` | Coreが提供する4つの操作 |
+| `TERM-PROD-007` | プラグイン | `bitz-core`, `bitz-sdd` | Agent Plugins準拠の配布単位。`bitz-core`、`bitz-sdd`、任意の独立した拡張がある |
+| `TERM-SPEC-003` | 要求（REQ） | `REQ`, `kind: requirement` | 利用者が期待する振る舞い、または制約を記述する中心的な契約 |
+| `TERM-SPEC-006` | タスク（TASK） | `TASK`, `kind: task` | 進行中の作業を一時的に分割したもの。要求やIssueの代わりではない |
+| `TERM-SPEC-020` | 変更許可パス | `changes` | TASKのフロントマターのフィールド。変更してよいファイルのパスと、末尾が`/`のディレクトリの接頭辞を並べる |
+
+</details>

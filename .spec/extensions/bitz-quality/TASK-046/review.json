@@ -1,0 +1,841 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "quality-review",
+  "advisory": true,
+  "decision": "ready",
+  "subjectCommit": "2e4f3bec73447930296de69ac3537730ccc4b8dd",
+  "riskBand": "Q2",
+  "riskAssessment": {
+    "minimumBand": "Q2",
+    "rationale": "方針ファイルの形、終了コード、JSON の結果は公開契約で、後の書き込みのスキルが権限の判断に使う。信頼できない応答とリモートの URL を扱う。この変更の道具は GET だけで、書き込みと不可逆の操作がないので、計画の Q2 を保つ。直した範囲（対象の決定、大きさの上限、表示、版の確認）でも帯は変わらない"
+  },
+  "qualityPlanPresent": true,
+  "independence": {
+    "independent": true,
+    "implementationRunId": "implement-046（実際の実行 ID は検分者に示されていない）",
+    "reviewRunId": "review-046-2",
+    "freshContext": true,
+    "implementationPrivateHistoryInherited": false,
+    "leadingConclusionProvided": false,
+    "directChecks": [
+      "1回目（review-046-1、対象 edb22b871、not_ready）と同じ検分者による再検分である。作業者の非公開の履歴は引き継いでいない。依頼文と JOURNAL の「直した」は主張として扱い、差分の全行を読み、前回の再現の手順で確かめ直した。前回の所見は、解消したものを resolved として残した",
+      "clean な作業ツリーで、unit 84件、integration 58件、test_repo_wiring.py 44件を再実行し、どれも終了コード0だった。CPython 3.13 と 3.14 でも unit と integration の142件が通った",
+      "bitz context、check、verify（TASK-046）、bitz check --full、bitz-sdd lint、bitz-sdd doc build --check を再実行し、どれも終了コード0だった。test_entry_point.py の4件は REQ-016 の tests に登録がなく、verify では動かないが、CI の専用のジョブと検証コマンドでは動く",
+      "bitz check TASK-046 --base origin/main は終了コード1になる。範囲の外とされたのは docs/ の生成物3件だけで、前回から変わっていない。verify の記録の 5617275fc から対象のコミットまでの差は、記録と JOURNAL だけである",
+      "ArchCheck は違反0件、警告0件（終了コード0）。分岐は172件のすべてを通り、通っていない分岐は0件なので、説明の対象がない",
+      "36通りのリモートの URL を純粋核に渡した。GitHub のホスト、SSH の形、知らないスキーム、記号や符号化の混ざったものは、どれも対象を決めなかった。除かれたのは、ほかのホストの http(s) の URL、file の URL、ローカルのパスだけだった",
+      "道具、JSON Schema、規範の複製に44通りの変異を1つずつ入れ、40通りで試験が失敗した。残りの4通りは、JSON Schema の User（所見に記録）、理由の文の User の表記、ホストの判定での逆斜線と改行の扱い（対象のコミットの動作は規範に合う）である",
+      "PR #555 の CI（run 51173718002、head は対象のコミット、試行1回目）の結果とログを、ほかの検分の後に読んだ。専用のジョブは unit 84件、integration 58件、ArchCheck の違反0件、分岐172/172で成功し、必須のチェック3件も成功した"
+    ]
+  },
+  "requiredEvidenceIds": [
+    "requirements",
+    "verify-record",
+    "arch",
+    "branch-coverage",
+    "diff-review",
+    "pr-ci-log",
+    "quality-plan"
+  ],
+  "collectedEvidence": [
+    {
+      "evidenceId": "requirements",
+      "source": ".spec/requirements/REQ-016.md",
+      "sha256": "64b8f0ff9493fa8cc6493980fb933556f39e7178dc074509ed4b48ed3ccb0c02",
+      "subjectCommit": "2e4f3bec73447930296de69ac3537730ccc4b8dd"
+    },
+    {
+      "evidenceId": "verify-record",
+      "source": ".spec/extensions/bitz-sdd/TASK-046/observations/verify-5617275fc50e3b212391068b7f0a2a4910998d65.json",
+      "sha256": "b9bca0e117b988fccb36fd8450b4794e701e8dd4f2db08ab54372925c29ffd38",
+      "subjectCommit": "2e4f3bec73447930296de69ac3537730ccc4b8dd"
+    },
+    {
+      "evidenceId": "arch",
+      "source": ".spec/extensions/bitz-quality/TASK-046/arch.md",
+      "sha256": "dbf378db9b59ab29db7b208390e94c080a737447835bfc34380da45624b335d4",
+      "subjectCommit": "2e4f3bec73447930296de69ac3537730ccc4b8dd"
+    },
+    {
+      "evidenceId": "branch-coverage",
+      "source": ".spec/extensions/bitz-quality/TASK-046/branch-coverage.md",
+      "sha256": "f4cbd5dd30094ceba80f1800db4c7aaae96a41372c32cfeb69d92b817af4e64c",
+      "subjectCommit": "2e4f3bec73447930296de69ac3537730ccc4b8dd"
+    },
+    {
+      "evidenceId": "diff-review",
+      "source": ".spec/extensions/bitz-quality/TASK-046/diff-review.md",
+      "sha256": "96ffabca58c7501220ebd2814263625b0f3ed8d64c81da56f1d57ede178e2ef6",
+      "subjectCommit": "2e4f3bec73447930296de69ac3537730ccc4b8dd"
+    },
+    {
+      "evidenceId": "pr-ci-log",
+      "source": ".spec/extensions/bitz-quality/TASK-046/pr-ci-log.md",
+      "sha256": "2dfe30a2e3939ed8b5cd5c2c9d6db1c157d444b8d92c6740fdec853b9f5d6693",
+      "subjectCommit": "2e4f3bec73447930296de69ac3537730ccc4b8dd"
+    },
+    {
+      "evidenceId": "quality-plan",
+      "source": ".spec/extensions/bitz-quality/TASK-046/plan.json",
+      "sha256": "2f9b8399cd6e73024a3906e694af15d959843e9f492546ed1e5e85ac69f5434a",
+      "subjectCommit": "2e4f3bec73447930296de69ac3537730ccc4b8dd"
+    }
+  ],
+  "missingEvidenceIds": [],
+  "coreResults": [
+    {
+      "operation": "context",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "stdout",
+      "sha256": "45ef7ace6f47fe03f31bd253f08b58efb8a8652deabaa73357c35ac23ff56dc1",
+      "subjectCommit": "2e4f3bec73447930296de69ac3537730ccc4b8dd",
+      "role": "current_gate",
+      "roleReason": "検分者が、対象のコミットの clean な作業ツリーで再実行した結果",
+      "argv": [
+        "bitz",
+        "context",
+        "TASK-046",
+        "--purpose",
+        "verify",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "context",
+        "status": "passed",
+        "purpose": "verify",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "roots": [
+          "TASK-046"
+        ],
+        "contextDigest": "sha256:541c3a1bfa98ba0ed990b0e3c8040a4f312c68cc3e226a543a3d8b74e8e152cb",
+        "revision": {
+          "commit": "2e4f3bec73447930296de69ac3537730ccc4b8dd",
+          "dirty": false
+        },
+        "resolution": {
+          "complete": true,
+          "documentCount": 2,
+          "unresolvedStrongRelations": 0
+        },
+        "projection": {
+          "detail": "standard",
+          "expanded": []
+        },
+        "documents": [
+          {
+            "id": "TASK-046",
+            "kind": "task",
+            "status": "open",
+            "role": "root",
+            "path": ".spec/tasks/TASK-046.md",
+            "projection": "full",
+            "reachedBy": [
+              "root"
+            ],
+            "statementRefs": [],
+            "frontmatter": {
+              "id": "TASK-046",
+              "title": "方針ファイルの規範を書き、既定のブランチの版の読み取りと検証を作る",
+              "status": "open",
+              "relations": {
+                "addresses": [
+                  "REQ-016:AC-01",
+                  "REQ-016:AC-02",
+                  "REQ-016:AC-03",
+                  "REQ-016:AC-04",
+                  "REQ-016:AC-05",
+                  "REQ-016:AC-06",
+                  "REQ-016:AC-07",
+                  "REQ-016:AC-08",
+                  "REQ-016:AC-09",
+                  "REQ-016:AC-10",
+                  "REQ-016:AC-11",
+                  "REQ-016:AC-12"
+                ]
+              },
+              "changes": [
+                ".github/workflows/ci.yml",
+                ".spec/bitz.yaml",
+                ".spec/extensions/bitz-quality/TASK-046/",
+                ".spec/extensions/bitz-sdd/TASK-046/",
+                ".spec/requirements/REQ-016.md",
+                "AGENTS.md",
+                "plugins/bitz-github/",
+                "tests/bitz-github/",
+                "tests/tools/arch-config-github.json",
+                "tests/tools/test_repo_wiring.py",
+                "tests/unit/bitz-github/"
+              ]
+            },
+            "bodyText": "# TASK-046 方針ファイルの規範を書き、既定のブランチの版の読み取りと検証を作る\n\n## Objective\n\n`plugins/bitz-github/` の骨組みと、方針ファイルの規範、JSON Schema、例を置き、PolicyReader を作る（REQ-016）。\nあわせて、試験のコマンド、CI のジョブ、AGENTS.md の構成と検証コマンドの説明を加える。\n\n構造メモ:\n\n- 責務: 方針の検証は、TOML を読んだ値を受け取り、方針か誤りの一覧を返す。対象の決定は、引数とリモートの一覧から、対象のリポジトリか誤りを返す。方針の取得は、草案か GitHub から、方針の内容と出所を得る。\n- 境界: 検証、省いた値の補い、誤りの組立てを純粋核とする。`gh` の起動、ファイルの読み取り、終了コードでの終了を外殻とする。純粋核は、内容と出所を値で受け取る。\n- 試験の層: AC-05〜AC-07 は `unit`、AC-01〜AC-04、AC-08〜AC-12 は `gh` の代役を使う `integration` で確かめる。AC-02 と AC-10〜AC-12 は、選択の判定を `unit` でも確かめる。依存の向きは `arch` で確かめる。\n\n## Completion Criteria\n\n- 規範に、すべてのキーの型、値の範囲、必須かどうか、省いたときの意味がある\n- 規範に、方針がないと確かめる条件がある。既定のブランチの先頭のコミットの ID を固定し、その ID で方針を読む\n- 規範、JSON Schema、検証が受け付けるキーの一致を試験で確かめている\n- 手元、既定でないブランチ、既定のブランチに違う方針を置いた試験で、既定のブランチの値だけが使われる\n- 方針がない場合（終了コード4）と、有無を確かめられない場合（終了コード3）を見分ける試験がある\n- AC-01〜AC-12 を REQ-016 の `tests` に登録し、`record verify` が通過している\n- CI の専用のジョブで、`unit` と `integration` の試験、依存の向きの検査、分岐カバレッジの検査が動く。通っていない分岐を1つずつ説明している\n- 品質の計画と、作業者と別の担当による独立品質レビューが記録してある\n",
+            "untrustedText": true
+          },
+          {
+            "id": "REQ-016",
+            "kind": "requirement",
+            "status": "approved",
+            "role": "requirement",
+            "path": ".spec/requirements/REQ-016.md",
+            "projection": "full",
+            "reachedBy": [
+              "addresses:TASK-046"
+            ],
+            "statementRefs": [
+              "REQ-016:AC-01",
+              "REQ-016:AC-02",
+              "REQ-016:AC-03",
+              "REQ-016:AC-04",
+              "REQ-016:AC-05",
+              "REQ-016:AC-06",
+              "REQ-016:AC-07",
+              "REQ-016:AC-08",
+              "REQ-016:AC-09",
+              "REQ-016:AC-10",
+              "REQ-016:AC-11",
+              "REQ-016:AC-12"
+            ],
+            "frontmatter": {
+              "id": "REQ-016",
+              "title": "GitHub の運用の方針ファイルを、既定のブランチの版から読んで検証する",
+              "status": "approved",
+              "tests": [
+                {
+                  "path": "tests/bitz-github/test_policy_command.py",
+                  "covers": [
+                    "REQ-016:AC-01",
+                    "REQ-016:AC-02",
+                    "REQ-016:AC-03",
+                    "REQ-016:AC-04",
+                    "REQ-016:AC-05",
+                    "REQ-016:AC-08",
+                    "REQ-016:AC-09",
+                    "REQ-016:AC-10",
+                    "REQ-016:AC-11",
+                    "REQ-016:AC-12"
+                  ],
+                  "command": "integration-github"
+                },
+                {
+                  "path": "tests/bitz-github/test_policy_contract.py",
+                  "covers": [
+                    "REQ-016:AC-05",
+                    "REQ-016:AC-07"
+                  ],
+                  "command": "integration-github"
+                },
+                {
+                  "path": "tests/bitz-github/test_shell_failures.py",
+                  "covers": [
+                    "REQ-016:AC-08",
+                    "REQ-016:AC-12"
+                  ],
+                  "command": "integration-github"
+                },
+                {
+                  "path": "tests/unit/bitz-github/test_api.py",
+                  "covers": [
+                    "REQ-016:AC-02",
+                    "REQ-016:AC-04",
+                    "REQ-016:AC-08"
+                  ],
+                  "command": "unit-github"
+                },
+                {
+                  "path": "tests/unit/bitz-github/test_arguments.py",
+                  "covers": [
+                    "REQ-016:AC-10"
+                  ],
+                  "command": "unit-github"
+                },
+                {
+                  "path": "tests/unit/bitz-github/test_policy.py",
+                  "covers": [
+                    "REQ-016:AC-05",
+                    "REQ-016:AC-06",
+                    "REQ-016:AC-07"
+                  ],
+                  "command": "unit-github"
+                },
+                {
+                  "path": "tests/unit/bitz-github/test_render.py",
+                  "covers": [
+                    "REQ-016:AC-01"
+                  ],
+                  "command": "unit-github"
+                },
+                {
+                  "path": "tests/unit/bitz-github/test_target.py",
+                  "covers": [
+                    "REQ-016:AC-11",
+                    "REQ-016:AC-12"
+                  ],
+                  "command": "unit-github"
+                }
+              ]
+            },
+            "bodyText": "# REQ-016 GitHub の運用の方針ファイルを、既定のブランチの版から読んで検証する\n\n## Intent\n\nプロジェクトごとの Git と GitHub の決めごとを1つのファイルに書き、道具とスキルが同じ値を使えるようにする。\n外部の PR や作業中のブランチが方針を書き換えて、権限を広げたり、統合の条件を緩めたり、検証コマンドを差し替えたりすることを防ぐ。\n設計の経緯は、[ADR-110](../../docs/02.設計書/10_決定記録/ADR-110_GitとGitHubの支援をbitz-githubで始め方針ファイルと設定のチェックを先に作る.md) と [提案49](../../docs/04.提案資料/49_GitとGitHubの開発の流れを支援するスキルの設計案.md) §4 にある。\n\n本REQで使う語は次のとおりとする。\n\n- PolicyReader: 方針ファイルを読んで検証する部分。`github-setup` スキルに同梱するスクリプトの一部とする\n- 対象のリポジトリ: 方針を読み、設定を調べる GitHub のリポジトリ。`owner/repo` の形で表す\n- 方針ファイル: `.github/bitz-github.toml`\n- 既定のブランチの版: GitHub の API から得た既定のブランチの、先頭のコミットにある方針ファイル\n- 草案: 利用者がコマンドの引数で明示して指定した、手元の方針ファイル\n- 規範: `plugins/bitz-github/spec/` に置く、方針ファイルのキー、型、値の範囲、省いたときの意味の定め。設定の期待値を書くキーは、省けば「期待値がない」とし、既定値で補わない\n\n## Acceptance Criteria\n\n- [REQ-016:AC-01] [ACTOR:PolicyReader] [WHEN] 草案が指定されていない場合 [MUST] [THEN] 既定のブランチの版を読み、対象のリポジトリ、既定のブランチの名前、読んだコミットの ID を結果に示す。\n- [REQ-016:AC-02] [ACTOR:PolicyReader] [ALWAYS] [MUST] [CONSTRAINT] 草案が指定されていない場合に、手元の作業ツリーと既定でないブランチにある方針ファイルの値を使わない。\n- [REQ-016:AC-03] [ACTOR:PolicyReader] [WHEN] 草案が指定された場合 [MUST] [THEN] 草案を読み、対象のリポジトリと、草案を使ったことを結果に示す。\n- [REQ-016:AC-04] [ACTOR:PolicyReader] [IF_ERROR] 草案が指定されておらず、既定のブランチの先頭のコミットに方針ファイルがないと確かめられた場合 [MUST] [THEN] 方針がないことを示し、設定を比べずに終了コード4で終わる。\n- [REQ-016:AC-05] [ACTOR:PolicyReader] [IF_ERROR] 方針ファイルが TOML として読めないか、規範にないキー、規範に合わない型か値、必須のキーの不足がある場合 [MUST] [THEN] 見つけた誤りごとにキーの場所と理由を示し、設定を比べずに終了コード4で終わる。\n- [REQ-016:AC-06] [ACTOR:PolicyReader] [IF_ERROR] 方針の統合の既定の方法が、方針が許可する統合の方法に含まれない場合 [MUST] [THEN] 食い違いを示し、設定を比べずに終了コード4で終わる。\n- [REQ-016:AC-07] [ACTOR:PolicyReader] [WHEN] 規範が定める自動化のキーが方針ファイルに書かれていない場合 [MUST] [THEN] その操作の値を `ask` とする。\n- [REQ-016:AC-08] [ACTOR:PolicyReader] [IF_ERROR] 通信の失敗、認証の不足、権限の不足のために、対象のリポジトリを確かめられないか、草案が指定されておらず既定のブランチの版の有無か内容を確かめられない場合 [MUST] [THEN] 確かめられない理由を示し、方針がないとは示さずに終了コード3で終わる。\n- [REQ-016:AC-09] [ACTOR:PolicyReader] [IF_ERROR] 指定された草案を読めない場合 [MUST] [THEN] 理由を示し、既定のブランチの版で代えずに終了コード4で終わる。\n- [REQ-016:AC-10] [ACTOR:PolicyReader] [WHEN] 対象のリポジトリが引数で指定された場合 [MUST] [THEN] 指定されたリポジトリだけを対象とする。\n- [REQ-016:AC-11] [ACTOR:PolicyReader] [WHEN] 対象のリポジトリが引数で指定されず、作業ツリーのリモートが指す GitHub のリポジトリがちょうど1つで、それがフォークでない場合 [MUST] [THEN] そのリポジトリを対象とする。\n- [REQ-016:AC-12] [ACTOR:PolicyReader] [IF_ERROR] 対象のリポジトリが引数で指定されず、作業ツリーのリモートが指す GitHub のリポジトリが0か2つ以上であるか、フォークである場合 [MUST] [THEN] 候補を示して引数での指定を求め、推測で選ばずに終了コード4で終わる。\n\n## Verification\n\n- AC-02、AC-05、AC-06、AC-07 の判定は、値を受け取って値を返す純粋核に置き、`unit` の層の試験で確かめる。\n- AC-01〜AC-04、AC-08〜AC-12 は、`gh` の代役を使う `integration` の層の試験で確かめる。手元、既定でないブランチ、既定のブランチに違う値を置き、既定のブランチの値だけが使われることを確かめる。\n- 引数、草案、対象のリポジトリ、既定のブランチの版の順に調べ、最初に見つけた誤りの終了コードで終わる。たとえば草案に誤りがあれば、`gh` を起動できない環境でも終了コード4とする。\n- 作業ツリーのリモートは `git` で読む。`git` を起動できないか、Git の作業ツリーでなければ、リモートが0の場合（AC-12）として扱う。\n- 方針がないこと（AC-04）は、リポジトリと既定のブランチの先頭のコミットを読めたうえで、そのコミットの ID を指定した取得が404になった場合だけとする。ほかの404は AC-08 とする。\n- フォークかどうかを通信の失敗などで確かめられない場合は、AC-08 に当たる。\n- 規範のキーと、検証が受け付けるキーと、JSON Schema が一致することを、開発時の試験で確かめる。\n- 設定の適用、公開、外部の人のコードの実行、統合していない作業の削除に当たる自動化のキーは、規範に置かない。書かれていれば AC-05 の「規範にないキー」として扱うことを、負例で確かめる。\n- 試験はまだない。PLAN-012 の P2 で作り、`tests` に登録する。\n",
+            "untrustedText": true
+          }
+        ],
+        "constraintLedger": {
+          "statements": [
+            {
+              "id": "REQ-016:AC-01",
+              "documentId": "REQ-016",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "PolicyReader",
+              "activation": {
+                "kind": "WHEN",
+                "text": "草案が指定されていない場合"
+              },
+              "operation": {
+                "kind": "THEN",
+                "text": "既定のブランチの版を読み、対象のリポジトリ、既定のブランチの名前、読んだコミットの ID を結果に示す"
+              }
+            },
+            {
+              "id": "REQ-016:AC-02",
+              "documentId": "REQ-016",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "PolicyReader",
+              "activation": {
+                "kind": "ALWAYS"
+              },
+              "operation": {
+                "kind": "CONSTRAINT",
+                "text": "草案が指定されていない場合に、手元の作業ツリーと既定でないブランチにある方針ファイルの値を使わない"
+              }
+            },
+            {
+              "id": "REQ-016:AC-03",
+              "documentId": "REQ-016",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "PolicyReader",
+              "activation": {
+                "kind": "WHEN",
+                "text": "草案が指定された場合"
+              },
+              "operation": {
+                "kind": "THEN",
+                "text": "草案を読み、対象のリポジトリと、草案を使ったことを結果に示す"
+              }
+            },
+            {
+              "id": "REQ-016:AC-04",
+              "documentId": "REQ-016",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "PolicyReader",
+              "activation": {
+                "kind": "IF_ERROR",
+                "text": "草案が指定されておらず、既定のブランチの先頭のコミットに方針ファイルがないと確かめられた場合"
+              },
+              "operation": {
+                "kind": "THEN",
+                "text": "方針がないことを示し、設定を比べずに終了コード4で終わる"
+              }
+            },
+            {
+              "id": "REQ-016:AC-05",
+              "documentId": "REQ-016",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "PolicyReader",
+              "activation": {
+                "kind": "IF_ERROR",
+                "text": "方針ファイルが TOML として読めないか、規範にないキー、規範に合わない型か値、必須のキーの不足がある場合"
+              },
+              "operation": {
+                "kind": "THEN",
+                "text": "見つけた誤りごとにキーの場所と理由を示し、設定を比べずに終了コード4で終わる"
+              }
+            },
+            {
+              "id": "REQ-016:AC-06",
+              "documentId": "REQ-016",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "PolicyReader",
+              "activation": {
+                "kind": "IF_ERROR",
+                "text": "方針の統合の既定の方法が、方針が許可する統合の方法に含まれない場合"
+              },
+              "operation": {
+                "kind": "THEN",
+                "text": "食い違いを示し、設定を比べずに終了コード4で終わる"
+              }
+            },
+            {
+              "id": "REQ-016:AC-07",
+              "documentId": "REQ-016",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "PolicyReader",
+              "activation": {
+                "kind": "WHEN",
+                "text": "規範が定める自動化のキーが方針ファイルに書かれていない場合"
+              },
+              "operation": {
+                "kind": "THEN",
+                "text": "その操作の値を ask とする"
+              }
+            },
+            {
+              "id": "REQ-016:AC-08",
+              "documentId": "REQ-016",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "PolicyReader",
+              "activation": {
+                "kind": "IF_ERROR",
+                "text": "通信の失敗、認証の不足、権限の不足のために、対象のリポジトリを確かめられないか、草案が指定されておらず既定のブランチの版の有無か内容を確かめられない場合"
+              },
+              "operation": {
+                "kind": "THEN",
+                "text": "確かめられない理由を示し、方針がないとは示さずに終了コード3で終わる"
+              }
+            },
+            {
+              "id": "REQ-016:AC-09",
+              "documentId": "REQ-016",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "PolicyReader",
+              "activation": {
+                "kind": "IF_ERROR",
+                "text": "指定された草案を読めない場合"
+              },
+              "operation": {
+                "kind": "THEN",
+                "text": "理由を示し、既定のブランチの版で代えずに終了コード4で終わる"
+              }
+            },
+            {
+              "id": "REQ-016:AC-10",
+              "documentId": "REQ-016",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "PolicyReader",
+              "activation": {
+                "kind": "WHEN",
+                "text": "対象のリポジトリが引数で指定された場合"
+              },
+              "operation": {
+                "kind": "THEN",
+                "text": "指定されたリポジトリだけを対象とする"
+              }
+            },
+            {
+              "id": "REQ-016:AC-11",
+              "documentId": "REQ-016",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "PolicyReader",
+              "activation": {
+                "kind": "WHEN",
+                "text": "対象のリポジトリが引数で指定されず、作業ツリーのリモートが指す GitHub のリポジトリがちょうど1つで、それがフォークでない場合"
+              },
+              "operation": {
+                "kind": "THEN",
+                "text": "そのリポジトリを対象とする"
+              }
+            },
+            {
+              "id": "REQ-016:AC-12",
+              "documentId": "REQ-016",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "PolicyReader",
+              "activation": {
+                "kind": "IF_ERROR",
+                "text": "対象のリポジトリが引数で指定されず、作業ツリーのリモートが指す GitHub のリポジトリが0か2つ以上であるか、フォークである場合"
+              },
+              "operation": {
+                "kind": "THEN",
+                "text": "候補を示して引数での指定を求め、推測で選ばずに終了コード4で終わる"
+              }
+            }
+          ]
+        },
+        "coverage": {
+          "must": {
+            "total": [
+              "REQ-016:AC-01",
+              "REQ-016:AC-02",
+              "REQ-016:AC-03",
+              "REQ-016:AC-04",
+              "REQ-016:AC-05",
+              "REQ-016:AC-06",
+              "REQ-016:AC-07",
+              "REQ-016:AC-08",
+              "REQ-016:AC-09",
+              "REQ-016:AC-10",
+              "REQ-016:AC-11",
+              "REQ-016:AC-12"
+            ],
+            "addressed": [
+              "REQ-016:AC-01",
+              "REQ-016:AC-02",
+              "REQ-016:AC-03",
+              "REQ-016:AC-04",
+              "REQ-016:AC-05",
+              "REQ-016:AC-06",
+              "REQ-016:AC-07",
+              "REQ-016:AC-08",
+              "REQ-016:AC-09",
+              "REQ-016:AC-10",
+              "REQ-016:AC-11",
+              "REQ-016:AC-12"
+            ],
+            "tested": [
+              "REQ-016:AC-01",
+              "REQ-016:AC-02",
+              "REQ-016:AC-03",
+              "REQ-016:AC-04",
+              "REQ-016:AC-05",
+              "REQ-016:AC-06",
+              "REQ-016:AC-07",
+              "REQ-016:AC-08",
+              "REQ-016:AC-09",
+              "REQ-016:AC-10",
+              "REQ-016:AC-11",
+              "REQ-016:AC-12"
+            ],
+            "unaddressed": [],
+            "untested": []
+          },
+          "should": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "may": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "adjacent": []
+        },
+        "durationMs": 288,
+        "diagnostics": []
+      },
+      "stderr": ""
+    },
+    {
+      "operation": "check",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "stdout",
+      "sha256": "eebec4dc0c3aa92e387a74cb4c49b73482c1440f5e2be8e3b2b5b9ca18a64c5e",
+      "subjectCommit": "2e4f3bec73447930296de69ac3537730ccc4b8dd",
+      "role": "current_gate",
+      "roleReason": "検分者が、対象のコミットの clean な作業ツリーで再実行した結果",
+      "argv": [
+        "bitz",
+        "check",
+        "TASK-046",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "check",
+        "status": "passed",
+        "scope": "selected",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "revision": {
+          "base": "2e4f3bec73447930296de69ac3537730ccc4b8dd",
+          "commit": "2e4f3bec73447930296de69ac3537730ccc4b8dd",
+          "dirty": false
+        },
+        "checkedDocumentCount": 4,
+        "checkedStatementCount": 32,
+        "durationMs": 751,
+        "diagnostics": []
+      },
+      "stderr": ""
+    },
+    {
+      "operation": "verify",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "stdout",
+      "sha256": "c12961365d35dcbc60ede23a46a70b29cd18753c51e23ceb53b292c46fe56c38",
+      "subjectCommit": "2e4f3bec73447930296de69ac3537730ccc4b8dd",
+      "role": "current_gate",
+      "roleReason": "検分者が、対象のコミットの clean な作業ツリーで再実行した結果",
+      "argv": [
+        "bitz",
+        "verify",
+        "TASK-046",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "verify",
+        "status": "passed",
+        "scope": "selected",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "targetResults": [
+          {
+            "target": "TASK-046",
+            "status": "passed",
+            "contextDigest": "sha256:541c3a1bfa98ba0ed990b0e3c8040a4f312c68cc3e226a543a3d8b74e8e152cb",
+            "statements": [
+              "REQ-016:AC-01",
+              "REQ-016:AC-02",
+              "REQ-016:AC-03",
+              "REQ-016:AC-04",
+              "REQ-016:AC-05",
+              "REQ-016:AC-06",
+              "REQ-016:AC-07",
+              "REQ-016:AC-08",
+              "REQ-016:AC-09",
+              "REQ-016:AC-10",
+              "REQ-016:AC-11",
+              "REQ-016:AC-12"
+            ],
+            "bindingRefs": [
+              "root::integration-github",
+              "root::unit-github"
+            ],
+            "diagnostics": []
+          }
+        ],
+        "revision": {
+          "commit": "2e4f3bec73447930296de69ac3537730ccc4b8dd",
+          "dirty": false
+        },
+        "commands": [
+          {
+            "bindingId": "root::integration-github",
+            "workspaceId": "root",
+            "name": "integration-github",
+            "status": "passed",
+            "termination": "exit",
+            "cwd": ".",
+            "argv": [
+              "uv",
+              "run",
+              "--project",
+              "plugins/bitz-core",
+              "--with",
+              "jsonschema==4.23.0",
+              "python",
+              "tests/bitz-core/run_test_files.py",
+              "tests/bitz-github/test_policy_command.py",
+              "tests/bitz-github/test_policy_contract.py",
+              "tests/bitz-github/test_shell_failures.py"
+            ],
+            "tests": [
+              "tests/bitz-github/test_policy_command.py",
+              "tests/bitz-github/test_policy_contract.py",
+              "tests/bitz-github/test_shell_failures.py"
+            ],
+            "covers": [
+              "REQ-016:AC-01",
+              "REQ-016:AC-02",
+              "REQ-016:AC-03",
+              "REQ-016:AC-04",
+              "REQ-016:AC-05",
+              "REQ-016:AC-07",
+              "REQ-016:AC-08",
+              "REQ-016:AC-09",
+              "REQ-016:AC-10",
+              "REQ-016:AC-11",
+              "REQ-016:AC-12"
+            ],
+            "exitCode": 0,
+            "timeoutSeconds": 300,
+            "stdoutExcerpt": "",
+            "stderrExcerpt": "......................................................\n----------------------------------------------------------------------\nRan 54 tests in 13.314s\n\nOK\n",
+            "stdoutTruncated": false,
+            "stderrTruncated": false,
+            "durationMs": 13446
+          },
+          {
+            "bindingId": "root::unit-github",
+            "workspaceId": "root",
+            "name": "unit-github",
+            "status": "passed",
+            "termination": "exit",
+            "cwd": ".",
+            "argv": [
+              "uv",
+              "run",
+              "--project",
+              "plugins/bitz-core",
+              "python",
+              "tests/tools/unit_runner.py",
+              "tests/unit/bitz-github/test_api.py",
+              "tests/unit/bitz-github/test_arguments.py",
+              "tests/unit/bitz-github/test_policy.py",
+              "tests/unit/bitz-github/test_render.py",
+              "tests/unit/bitz-github/test_target.py"
+            ],
+            "tests": [
+              "tests/unit/bitz-github/test_api.py",
+              "tests/unit/bitz-github/test_arguments.py",
+              "tests/unit/bitz-github/test_policy.py",
+              "tests/unit/bitz-github/test_render.py",
+              "tests/unit/bitz-github/test_target.py"
+            ],
+            "covers": [
+              "REQ-016:AC-01",
+              "REQ-016:AC-02",
+              "REQ-016:AC-04",
+              "REQ-016:AC-05",
+              "REQ-016:AC-06",
+              "REQ-016:AC-07",
+              "REQ-016:AC-08",
+              "REQ-016:AC-10",
+              "REQ-016:AC-11",
+              "REQ-016:AC-12"
+            ],
+            "exitCode": 0,
+            "timeoutSeconds": 300,
+            "stdoutExcerpt": "遮断に当たった試験: 0件、試験ファイル: 0件\n----------------------------------------------------------------------\nRan 84 tests in 0.021s\n\nOK\n",
+            "stderrExcerpt": "",
+            "stdoutTruncated": false,
+            "stderrTruncated": false,
+            "durationMs": 114
+          }
+        ],
+        "durationMs": 13777,
+        "diagnostics": []
+      },
+      "stderr": ""
+    }
+  ],
+  "findings": [
+    {
+      "severity": "major",
+      "location": "（edb22b871 での箇所）plugins/bitz-github/skills/github-setup/scripts/bitz_github/target.py:23,50-57、plugins/bitz-github/spec/01_policy.md:37、tests/unit/bitz-github/test_target.py:53（test_other_hosts_and_local_paths_are_ignored）",
+      "impact": "GitHub を指すリモートの一部を、知らせずに除く。残りが1つで、フォークでなければ、それを対象に選び、終了コード0で返す。REQ-016 AC-12（2つ以上なら推測で選ばない）に反し、共有ライブラリやひな形などの外部のリポジトリの方針（automation と verify.commands）が使われうる。結果には対象の名前だけが出て、除いたリモートがあることは出ない",
+      "evidence": "リモートを git@github.com-work:org/app.git（SSH の別名）と https://github.com/vendor/lib.git の2つにして policy を実行すると、終了コード0、repository は vendor/lib、errors は空、vendor/lib の automation.merge=auto と verify.commands が返った。git@github-work:org/app.git と https://www.github.com/org/app.git でも、insteadOf で別名に替わる場合でも、同じく別のリポジトリが選ばれた。git ls-remote https://www.github.com/octocat/Hello-World は成功し、github.com へ転送された。別名の HostName が github.com になることは ssh -G で確かめた。フォークだけは AC-12 の検査で止まる。規範は、ほかのホストを数えないと定めるが、別名と www の扱いを書いていない。【2e4f3bec7 で解消】規範 §3.1 と target.py が、GitHub でないと URL だけで確実に分かるもののほかは対象を決めない形になった。同じ再現の手順（github.com-work の別名、www.github.com）で、gh を起動せずに TARGET-UNDECIDED と終了コード4になった。insteadOf で別名に替わる場合は、追加された結合試験で確かめた",
+      "resolved": true
+    },
+    {
+      "severity": "minor",
+      "location": "（edb22b871 での箇所）plugins/bitz-github/skills/github-setup/scripts/bitz_github/target.py:14、plugins/bitz-github/spec/01_policy.md:44（owner の文字の定め）",
+      "impact": "所有者の名前に下線を認めないので、Enterprise Managed Users の利用者（名前は 利用者名_短縮コード の形）が所有するリポジトリを扱えない。リモートからは読めないリモートになり、求められたとおり --repo で指定しても引数の誤りになるので、使う方法がない",
+      "evidence": "policy --repo alice_acme/repo は「--repo の値が <owner>/<repo> の形でない」で終了コード4になった。GitHub の文書（github/docs の username-considerations-for-external-authentication.md）は、github.com で利用者名の末尾に下線と短縮コードを付けると書き、abilities-and-restrictions-of-managed-user-accounts.md は、その利用者が自分の非公開のリポジトリを持つと書く。実在する対象での実行はしていない。【2e4f3bec7 で解消】owner に下線を認めた。policy --repo alice_acme/repo は引数の誤りにならず、GitHub への要求まで進んだ",
+      "resolved": true
+    },
+    {
+      "severity": "minor",
+      "location": "（edb22b871 での箇所）plugins/bitz-github/skills/github-setup/scripts/bitz_github/policy.py:297（tomllib.loads の呼び出し）",
+      "impact": "64 KiB 以下の方針でも、点でつないだ長いキーがあると、tomllib が約4 GB のメモリを使う。メモリの少ない環境では、終了コード3と理由を返さずに止められるおそれがある（止められることは推測）。--repo で他人のリポジトリを指定すれば、内容は信頼できない",
+      "evidence": "schemaVersion の行と、a を32,700個つないだキー1つの65,422 バイトの内容を read_policy に渡すと、6.49秒、最大の常駐メモリ4,104 MB だった。16,000個では995 MB だった（CPython 3.12.3）。【2e4f3bec7 で解消】上限を16 KiB に下げた。上限に近い2通りの内容で、最大の常駐メモリは272 MB、時間は0.9秒以下だった",
+      "resolved": true
+    },
+    {
+      "severity": "minor",
+      "location": "（edb22b871 での箇所）tests/unit/bitz-github/test_policy.py:61-64（test_broken_toml_reports_the_position_without_the_content）",
+      "impact": "TOML の誤りに方針の内容を写さないことの試験が恒真で、例外の文をそのまま出す退行を検出しない",
+      "evidence": "policy.py の _toml_problem で、例外の文を理由に加える変異を入れても、unit 81件と integration 52件がすべて通った。この試験の入力では、tomllib の文にもともと SECRET が入らない。同じ表を2度書く入力（[SECRET] を2行）なら、文にキーの名前が入る。【2e4f3bec7 で解消】例外の文に SECRET が入る入力に替わり、入ることも確かめている。例外の文を写す変異を入れると試験が失敗した",
+      "resolved": true
+    },
+    {
+      "severity": "minor",
+      "location": "（edb22b871 での箇所）plugins/bitz-github/spec/01_policy.md:72（branch.bypassActors）",
+      "impact": "迂回できる者の表記が、GitHub のルールセットの形を表しきれない。利用者（User）を書けず、迂回の種類（always、pull_request、exempt）も書けない。TASK-047 が者の一致だけで比べると、PR だけの迂回と常時の迂回を同じとみなし、緩い設定を一致と示すおそれがある",
+      "evidence": "GitHub の公開の API 定義（github/rest-api-description）の repository-ruleset-bypass-actor は、actor_type に User を含み、bypass_mode に always、pull_request、exempt を持つ。道具は User:1 を POLICY-VALUE で退ける。【2e4f3bec7 で解消】User:<番号> を加え、場面の違いは書けず、場面によらず迂回できる者をすべて数えると規範に書いた。PR だけの迂回も数えるので、[] と書いた方針と一致にはならない",
+      "resolved": true
+    },
+    {
+      "severity": "info",
+      "location": "plugins/bitz-github/spec/01_policy.md §4 の「組合せ」",
+      "impact": "GitHub の設定では成り立たない期待値の組を、正しい方針として受け付ける。TASK-047 では、比較の規則か組合せの規則を決める必要がある",
+      "evidence": "merge.requirePullRequest=false と requiredApprovals=2 の組、merge.requireUpToDate=true と requiredChecks=[] の組が、どちらも誤り0件になった。GitHub の API 定義では、承認の数は pull_request のルールの中にあり、最新の取り込みの要求は、必須のチェックが1つ以上ないと効かない。【再検分】TASK-047 で決めると JOURNAL に書いてある。この TASK の要求には反しない",
+      "resolved": false
+    },
+    {
+      "severity": "info",
+      "location": "（edb22b871 での箇所）plugins/bitz-github/spec/README.md の最後の段落、plugins/bitz-github/schemas/policy.schema.json",
+      "impact": "README は、JSON Schema で表せない規則は組合せだけとするが、整数のキーの 1.0 の扱いも違う",
+      "evidence": "merge.requiredApprovals = 1.0 と issue.needsInfoDays = 14.0 は、JSON Schema では正しく、道具では POLICY-TYPE になった。一致の試験の値の一覧に、小数部が0の小数がない。【2e4f3bec7 で解消】README に、1.0 のような小数を整数と認めないことを加えた",
+      "resolved": true
+    },
+    {
+      "severity": "info",
+      "location": "（edb22b871 での箇所）plugins/bitz-github/skills/github-setup/scripts/github_setup.py",
+      "impact": "Python 3.11 以下で起動すると、版の不足を示さず、構文の誤りで終わる見込みである。終了コードは1になり、REQ-017 AC-11 の「不一致」と重なる。3.12 未満は対象の環境の外である",
+      "evidence": "ast.parse の feature_version を 3.11 と 3.10 にすると、cli.py の型引数の構文が誤りになった。古い Python での実行はしていない。【2e4f3bec7 で解消】入口が版を確かめ、3.12 より古ければ必要な版を標準エラー出力に示して終了コード3で終わる。版の値を差し替えた試験で確かめ、古い Python での実行はしていない",
+      "resolved": true
+    },
+    {
+      "severity": "info",
+      "location": "plugins/bitz-github/skills/github-setup/scripts/bitz_github/api.py:136-141、REQ-016 の Verification",
+      "impact": "コミットが見つからない404も、方針がないとする。REQ-016 と規範の定めのとおりなので、不適合ではない。複製の遅れなどでコミットを読めないときに、確かめられない場合を方針がないと示す余地がある（実際に起きるかは確かめていない）",
+      "evidence": "実在しないコミットの ID を ref に渡すと、GitHub は「No commit found for the ref」の404を返した。ファイルがない場合の404は「Not Found」で、本文で見分けられる。【再検分】REQ-016 のとおりなので変えていない",
+      "resolved": false
+    },
+    {
+      "severity": "info",
+      "location": "（edb22b871 での箇所）plugins/bitz-github/spec/01_policy.md §5.3",
+      "impact": "双方向の制御文字（U+202E など。一般カテゴリー Cf）は、テキストの出力でも方針の値でもそのまま通る。規範は Cc だけを求めるので、不適合ではない。verify.commands を人に見せて承認を得る後のスキルでは、見た目と実際の順が違いうる",
+      "evidence": "U+202E を含むラベルは誤り0件になり、U+202E を含むリモートの名前はテキストの出力にそのまま出た。【2e4f3bec7 で解消】規範 §5.3 に Cf、U+2028、U+2029 を加え、テキストと JSON の両方で替える。替えない変異で試験が失敗した",
+      "resolved": true
+    },
+    {
+      "severity": "info",
+      "location": "tests/bitz-github/test_policy_contract.py（test_schema_and_validation_agree_on_each_value）",
+      "impact": "JSON Schema から User を落とす退行を、一致の試験が検出しない。今の JSON Schema は検証と一致している",
+      "evidence": "policy.schema.json の bypassActors の形から User を除く変異を入れても、unit と integration のすべてが通った。試験の値の一覧にあるのは DeployKey と Team だけである。値に [\"User:1\"] などを加えれば検出できる",
+      "resolved": false
+    },
+    {
+      "severity": "info",
+      "location": "plugins/bitz-github/skills/github-setup/scripts/bitz_github/gitremote.py（fetch_remotes）",
+      "impact": "git remote が一覧に出さない古い形のリモート（.git/remotes/ のファイル）は、読めないリモートにもならず、ほかのリモートが対象に選ばれる。今の git では作られない形で、手で置いた場合に限るので、影響はごく小さい",
+      "evidence": "git 2.43.0 で .git/remotes/old に https://github.com/org/app を書くと、git ls-remote --get-url old はその URL を返し、git remote は何も返さなかった。この状態で policy は vendor/lib を選び、終了コード0になった",
+      "resolved": false
+    },
+    {
+      "severity": "info",
+      "location": "plugins/bitz-github/spec/01_policy.md:38-39",
+      "impact": "読めないリモートの条件の一覧の直後の2つの文（読めないリモートが1つでもあれば対象を決めない、git が名前を返した場合の扱い）が、空行なしで続くので、Markdown の表示では3番目の条件の続きになる",
+      "evidence": "CommonMark の遅延継続の規則から読み取った。表示はしていない。前に空行を置けば、一覧の外の文になる",
+      "resolved": false
+    }
+  ],
+  "conditions": [],
+  "notRerun": [],
+  "humanDecisionPending": true
+}

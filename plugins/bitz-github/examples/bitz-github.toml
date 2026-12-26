@@ -1,0 +1,66 @@
+# `.github/bitz-github.toml` の例。キーの意味は `spec/01_policy.md` にある。
+schemaVersion = "1.0"
+
+[branch]
+prefixes = ["feat/", "fix/", "docs/", "chore/"]
+nameStyle = "kebab"            # 種類の後ろを、英小文字と数字をハイフンでつないだ形に限る
+allowForcePush = false
+allowDeletion = false
+bypassActors = []
+deleteAfterMerge = true
+
+[worktree]
+use = "when-needed"            # 今の作業ツリーに変更があれば、ワークツリーで始める
+directory = ".worktrees"       # メインの作業ツリーのルートからの相対パス。Git の管理から除外しておく
+
+[merge]
+methods = ["merge", "rebase"]  # GitHub で許可する方法
+defaultMethod = "merge"        # 指示がないときに使う方法
+requirePullRequest = true
+requireUpToDate = true
+requiredApprovals = 0
+requiredChecks = ["test"]
+
+[verify]
+commands = [["bitz", "check", "--full"]]
+
+[actions]
+defaultPermissions = "read"
+canApprovePullRequests = false
+allowedActions = "all"
+
+[security]
+secretScanning = true
+pushProtection = true
+dependencyAlerts = true
+privateVulnerabilityReporting = true
+
+[files]
+required = ["LICENSE", "SECURITY.md", ".github/pull_request_template.md"]
+
+[issue]
+language = "reporter"          # 報告者の言語に合わせる
+needsInfoDays = 14
+
+[issue.labels]
+bug = "bug"
+enhancement = "enhancement"
+documentation = "documentation"
+question = "question"
+needsTriage = "needs-triage"
+needsInfo = "needs-info"
+accepted = "accepted"
+duplicate = "duplicate"
+wontfix = "wontfix"
+
+[automation]                   # auto、ask、deny。書かない操作は ask
+push = "auto"
+createPullRequest = "auto"
+updateBranch = "ask"
+rerunChecks = "ask"
+merge = "ask"
+createIssue = "ask"
+label = "ask"
+replyTemplate = "ask"
+replyCustom = "ask"
+closeIssue = "ask"

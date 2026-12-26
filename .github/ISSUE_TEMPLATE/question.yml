@@ -1,0 +1,22 @@
+name: 質問と相談
+description: 使い方や仕様について尋ねる
+body:
+  - type: markdown
+    attributes:
+      value: |
+        1つの Issue に、1つの件をお書きください。
+        パスワードやトークンなどの秘密情報と、氏名やメールアドレスなどの個人の情報は書かないでください。
+        脆弱性は、この公開の Issue に書かず、リポジトリの Security のページから非公開で報告してください。
+  - type: textarea
+    id: question
+    attributes:
+      label: 知りたいこと
+    validations:
+      required: true
+  - type: textarea
+    id: checked
+    attributes:
+      label: 確かめた資料
+      description: 読んだ文書や Issue と、それでも分からなかった点をお書きください。なければ「なし」とお書きください。
+    validations:
+      required: true

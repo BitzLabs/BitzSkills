@@ -1,0 +1,180 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "policy.schema.json",
+  "title": "bitz-github の方針ファイル",
+  "description": "`.github/bitz-github.toml` の形。正本は `spec/01_policy.md` で、キーの間の「組合せ」の規則はここに書かない。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion"],
+  "properties": {
+    "schemaVersion": {"const": "1.0"},
+    "branch": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "prefixes": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/text", "pattern": "^[a-z0-9][a-z0-9._-]*/$"}
+        },
+        "nameStyle": {"enum": ["kebab", "any"], "default": "any"},
+        "allowForcePush": {"type": "boolean"},
+        "allowDeletion": {"type": "boolean"},
+        "bypassActors": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/text",
+            "pattern": "^(OrganizationAdmin|DeployKey|(RepositoryRole|Team|Integration|User):[1-9][0-9]*)$"
+          }
+        },
+        "deleteAfterMerge": {"type": "boolean"}
+      }
+    },
+    "worktree": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "use": {"enum": ["when-needed", "always", "never"], "default": "when-needed"},
+        "directory": {
+          "$ref": "#/$defs/text",
+          "pattern": "^[^/\\\\]+(/[^/\\\\]+)*$",
+          "not": {"pattern": "(^|/)(\\.|\\.\\.|\\.[gG][iI][tT])(/|$)"},
+          "default": ".worktrees"
+        }
+      }
+    },
+    "merge": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "methods": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/mergeMethod"}
+        },
+        "defaultMethod": {"$ref": "#/$defs/mergeMethod"},
+        "requirePullRequest": {"type": "boolean"},
+        "requireUpToDate": {"type": "boolean"},
+        "requiredApprovals": {"type": "integer", "minimum": 0, "maximum": 10},
+        "requiredChecks": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/trimmed", "maxLength": 200}
+        }
+      }
+    },
+    "verify": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "commands": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "prefixItems": [{"$ref": "#/$defs/text", "minLength": 1}],
+            "items": {"$ref": "#/$defs/text"}
+          }
+        }
+      }
+    },
+    "actions": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "defaultPermissions": {"enum": ["read", "write"]},
+        "canApprovePullRequests": {"type": "boolean"},
+        "allowedActions": {"enum": ["all", "local_only", "selected"]}
+      }
+    },
+    "security": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "secretScanning": {"type": "boolean"},
+        "pushProtection": {"type": "boolean"},
+        "dependencyAlerts": {"type": "boolean"},
+        "privateVulnerabilityReporting": {"type": "boolean"}
+      }
+    },
+    "files": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "required": {
+          "type": "array",
+          "maxItems": 50,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/text",
+            "pattern": "^[^/\\\\]+(/[^/\\\\]+)*$",
+            "not": {"pattern": "(^|/)\\.\\.?(/|$)"}
+          }
+        }
+      }
+    },
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "language": {
+          "$ref": "#/$defs/text",
+          "pattern": "^(reporter|[a-z]{2,3}(-[A-Za-z0-9]{2,8})*)$",
+          "default": "reporter"
+        },
+        "needsInfoDays": {"type": "integer", "minimum": 1, "maximum": 365},
+        "labels": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "bug": {"$ref": "#/$defs/label"},
+            "enhancement": {"$ref": "#/$defs/label"},
+            "documentation": {"$ref": "#/$defs/label"},
+            "question": {"$ref": "#/$defs/label"},
+            "needsTriage": {"$ref": "#/$defs/label"},
+            "needsInfo": {"$ref": "#/$defs/label"},
+            "accepted": {"$ref": "#/$defs/label"},
+            "duplicate": {"$ref": "#/$defs/label"},
+            "wontfix": {"$ref": "#/$defs/label"}
+          }
+        }
+      }
+    },
+    "automation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "push": {"$ref": "#/$defs/automation"},
+        "createPullRequest": {"$ref": "#/$defs/automation"},
+        "updateBranch": {"$ref": "#/$defs/automation"},
+        "rerunChecks": {"$ref": "#/$defs/automation"},
+        "merge": {"$ref": "#/$defs/automation"},
+        "createIssue": {"$ref": "#/$defs/automation"},
+        "label": {"$ref": "#/$defs/automation"},
+        "replyTemplate": {"$ref": "#/$defs/automation"},
+        "replyCustom": {"$ref": "#/$defs/automation"},
+        "closeIssue": {"$ref": "#/$defs/automation"}
+      }
+    }
+  },
+  "$defs": {
+    "text": {
+      "description": "制御文字を含まない文字列",
+      "type": "string",
+      "not": {"pattern": "[\u0000-\u001f\u007f-\u009f]"}
+    },
+    "trimmed": {
+      "description": "前後に空白のない、1文字以上の文字列",
+      "$ref": "#/$defs/text",
+      "minLength": 1,
+      "pattern": "^\\S([\\s\\S]*\\S)?$"
+    },
+    "label": {"$ref": "#/$defs/trimmed", "maxLength": 50},
+    "mergeMethod": {"enum": ["merge", "squash", "rebase"]},
+    "automation": {"enum": ["auto", "ask", "deny"], "default": "ask"}
+  }
+}

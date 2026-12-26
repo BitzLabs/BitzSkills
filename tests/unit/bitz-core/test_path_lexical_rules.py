@@ -28,7 +28,7 @@ from bitz import frontmatter as fm
 from bitz import multiws
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-FRONTMATTER_SCHEMA = REPO_ROOT / "docs" / "03.詳細設計" / "schemas" / "frontmatter.schema.json"
+FRONTMATTER_SCHEMA = REPO_ROOT / "schemas" / "core" / "frontmatter.schema.json"
 PATH_FORM = "フロントマターのフィールド{key}のパスの形式が不正です"
 
 CONTROL = ["\x00", "\x01", "\t", "\n", "\r", "\x1b", "\x1f", "\x7f"]

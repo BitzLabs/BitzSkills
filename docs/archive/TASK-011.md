@@ -36,3 +36,20 @@
 - `.spec/bitz.yaml` に、`tests/skills/` の試験を起動するコマンド `skills` がある
 - `quality-plan` の計画と、作業者と別の担当による `quality-review` のレビューが記録してある
 - スキルの単体試験が通る
+
+<details>
+<summary>この仕様で登場する用語</summary>
+
+| ID | 用語 | 識別子 | 定義 |
+|---|---|---|---|
+| `TERM-CONF-004` | 単体試験 | `tests/bitz-core/` | Core固有の試験 |
+| `TERM-PROD-002` | Core | `bitz-core`, `bitz` | EARS-AIの構文解析と意味中間表現、仕様文書モデル、閉包とコンテキストのハッシュ値、静的検査、テストコマンドの実行、共通の結果・診断・終了コード・レポートを所有する実装 |
+| `TERM-PROD-003` | `bitz`コマンド | `bitz` | Coreを起動するコマンド。どの導入経路でも名前は`bitz`とする |
+| `TERM-PROD-006` | スキル | `bitz-sdd` | Agent Pluginsの`skills/`に置く自然言語の手順で、アダプターの一形態。通常の利用では`bitz-core`とSDD用のスキル（`bitz-sdd`）を導入する |
+| `TERM-REL-010` | 起点 | `roots`, `root` | コンテキストの出発点として指定する文書IDまたは規範文ID |
+| `TERM-RES-010` | 診断コード | `code` | 診断の永続的な識別子。基本の形は`<OWNER>-<AREA>-<NNN>`。再利用と意味の変更を禁止する |
+| `TERM-SPEC-003` | 要求（REQ） | `REQ`, `kind: requirement` | 利用者が期待する振る舞い、または制約を記述する中心的な契約 |
+| `TERM-SPEC-006` | タスク（TASK） | `TASK`, `kind: task` | 進行中の作業を一時的に分割したもの。要求やIssueの代わりではない |
+| `TERM-WS-026` | 設定ファイル | `.spec/bitz.yaml` | ワークスペースの設定の正本 |
+
+</details>

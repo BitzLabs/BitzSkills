@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "id": "TASK-DONE-004",
+  "description": "bitz-doc.yaml ありの --dry-run 指定時はファイルを一切変更せず、docBuild は planned、lint を実行して passed になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "task",
+    "done",
+    "TASK-001",
+    "--dry-run",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

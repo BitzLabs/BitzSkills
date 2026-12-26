@@ -35,3 +35,23 @@ REQ-008 の BranchCoverageCheck の句（AC-13〜20）を満たす検査を `tes
 - 閾値ちょうど、分岐がない場合、`elif` と `case` の節のヘッダーの行を変えた場合、複数の行にわたる条件を確かめてある
 - AGENTS.md の検証コマンドをそのまま実行して、すべて成功する
 - 品質の計画と、作業者と別の担当による独立品質レビューが記録してある
+
+<details>
+<summary>この仕様で登場する用語</summary>
+
+| ID | 用語 | 識別子 | 定義 |
+|---|---|---|---|
+| `TERM-FLOW-007` | 試験の層 | `unit`, `integration`, `e2e`, `arch`, `conformance` | 使ってよい外部への依存で分けた試験の区分 |
+| `TERM-FLOW-008` | 分岐カバレッジ | - | コードの分岐のうち、試験が通したものの割合。純粋核の変更した行の分岐で測る |
+| `TERM-OPS-001` | 検査 | `check` | 仕様文書、関係、トレース、Gitの差分を静的に検査する操作 |
+| `TERM-OPS-010` | 検証 | `verify` | 対象規範文に対応するテストコマンドを実行する操作 |
+| `TERM-PROD-002` | Core | `bitz-core`, `bitz` | EARS-AIの構文解析と意味中間表現、仕様文書モデル、閉包とコンテキストのハッシュ値、静的検査、テストコマンドの実行、共通の結果・診断・終了コード・レポートを所有する実装 |
+| `TERM-PROD-003` | `bitz`コマンド | `bitz` | Coreを起動するコマンド。どの導入経路でも名前は`bitz`とする |
+| `TERM-PROD-004` | 公開操作 | `context`, `check`, `verify`, `doctor` | Coreが提供する4つの操作 |
+| `TERM-PROD-007` | プラグイン | `bitz-core`, `bitz-sdd` | Agent Plugins準拠の配布単位。`bitz-core`、`bitz-sdd`、任意の独立した拡張がある |
+| `TERM-REL-026` | カバレッジ | `coverage` | 対象規範文を規範強度ごとに、全体、対応済み、テスト済み、未対応、未テストに分けた集計 |
+| `TERM-SPEC-003` | 要求（REQ） | `REQ`, `kind: requirement` | 利用者が期待する振る舞い、または制約を記述する中心的な契約 |
+| `TERM-SPEC-006` | タスク（TASK） | `TASK`, `kind: task` | 進行中の作業を一時的に分割したもの。要求やIssueの代わりではない |
+| `TERM-SPEC-024` | 基準版 | `--base`, `revision.base` | Gitで比較する元の版。`--base`があればそのコミット、なければ`HEAD` |
+
+</details>

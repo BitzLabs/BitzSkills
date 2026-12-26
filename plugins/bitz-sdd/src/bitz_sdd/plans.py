@@ -202,6 +202,22 @@ def scan_plans(root: Path, schemas: Schemas) -> PlansScan:
     return scan
 
 
+def scan_plans_from_bytes(contents: Mapping[str, bytes], schemas: Schemas) -> PlansScan:
+    """ファイル名 → バイト列の写像から MS と PLAN を読む（基準版スナップショット用）。"""
+    scan = PlansScan()
+    for name, data in sorted(contents.items()):
+        kind = classify_name(schemas, name)
+        if kind is None:
+            continue
+        path = f"{schemas.plans_dir}/{name}"
+        item = PlanDocument(kind=kind, name=name, path=path, id=id_of(schemas, kind, name))
+        scan.documents.append(item)
+        problem = read_plan_document(schemas, item, data)
+        if problem is not None:
+            scan.diagnostics.append(problem)
+    return scan
+
+
 def target_plan(scan: PlansScan, plan_id: str, collector: Collector) -> PlanDocument | None:
     """コマンドの対象の PLAN（08_plan_status §1 の3）。ちょうど1つの値を使える PLAN でなければ、診断を加えて None を返す。"""
     candidates = scan.by_id(PLAN).get(plan_id, [])

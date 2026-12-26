@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "id": "TASK-DONE-006",
+  "description": "2 件指定のうち 2 件目が cancelled で事前検証が failed になる場合、1 件目も一切書き換えず docBuild/lint は null、status failed・終了コード 1 で停止する",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "task",
+    "done",
+    "TASK-001",
+    "TASK-002",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

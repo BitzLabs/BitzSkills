@@ -35,8 +35,8 @@ from conformance.target_vectors import validate as validate_target_vectors
 from write import additional as write_additional, audit as write_audit
 
 ROOT = Path(__file__).resolve().parents[2]
-DETAIL = ROOT / "docs/03.詳細設計"
-COMMON = DETAIL / "00_共通契約"
+DETAIL = ROOT / ".spec/technical"
+DECISIONS = ROOT / ".spec/decisions"
 FIXTURES = ROOT / "fixtures/core/conformance"
 
 
@@ -50,11 +50,10 @@ def slug(heading):
 
 
 def links():
-    paths = list(DETAIL.rglob("*.md"))
-    paths += list((ROOT / "docs/02.設計書").glob("*.md"))
+    paths = list(DETAIL.glob("*.md"))
     paths += [
         p
-        for p in (ROOT / "docs/02.設計書/10_決定記録").glob("*.md")
+        for p in DECISIONS.glob("*.md")
         if re.search(r"^status: accepted\s*$", p.read_text(encoding="utf-8"), re.M | re.I)
     ]
     errors = []
@@ -85,7 +84,7 @@ def public_json():
         "manifest": Draft202012Validator(json.loads((FIXTURES / "manifest.schema.json").read_text(encoding="utf-8"))),
     }
     checked, other, errors = [], [], []
-    for path in sorted(DETAIL.rglob("*.md")):
+    for path in sorted(DETAIL.glob("*.md")):
         for index, source in enumerate(blocks(path, "json"), 1):
             label = f"{path.relative_to(ROOT)}:json-{index}"
             try:
@@ -110,7 +109,7 @@ def public_json():
 
 
 def grammar():
-    path = DETAIL / "01_EARS-AI/01_EARS-AI言語・意味中間表現仕様.md"
+    path = DETAIL / "TECH-014.md"
     source = "\n".join(blocks(path, "ebnf"))
     definitions = re.findall(r"^([A-Za-z][A-Za-z0-9-]*)\s*=", source, re.M)
     unquoted = re.sub(r'"[^"]*"|\x27[^\x27]*\x27', "", source)
@@ -123,7 +122,7 @@ def grammar():
 
 
 def matrix_rows():
-    text = (COMMON / "04_適合fixture仕様.md").read_text(encoding="utf-8")
+    text = (DETAIL / "TECH-011.md").read_text(encoding="utf-8")
     return re.findall(r"^\| `(SINGLE-\d{3}(?:-\d{2})?|MULTI-\d{3}(?:-\d{2})?)` \|(.*)$", text, re.M)
 
 
@@ -200,7 +199,7 @@ def executable_bits():
 
 
 def registry():
-    path = COMMON / "05_診断レジストリ.md"
+    path = DETAIL / "TECH-012.md"
     rows = re.findall(
         r"^\| `([^`]+)` \| ([^|]+) \| `([^`]+)` \| ([^|]+) \| ([^|]+) \| ([^|]+) \| `([^`]+)` \| (\d+) \| (.*)\|$",
         path.read_text(encoding="utf-8"),

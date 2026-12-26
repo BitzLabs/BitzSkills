@@ -15,6 +15,7 @@ from bitz_sdd import __version__, core, coreindex
 from bitz_sdd.coredocs import read_core_text
 from bitz_sdd.diagnostics import STATUS_EXIT, Collector, lint_status
 from bitz_sdd.doc_config import DocConfig, load_doc_config, superseded_qualified_ids, validate_doc_config_refs
+from bitz_sdd.doc_manifest import ManifestInvalid, parse_manifest
 from bitz_sdd.doc_render import WorkspaceDocInput, build_doc_ir, build_multi_doc_ir, render_all, render_multi_all
 from bitz_sdd.glossary_rules import scan_glossary
 from bitz_sdd.notes import scan_notes
@@ -172,21 +173,12 @@ def _load_existing_manifest(
         collector.add("DOC-MANIFEST-INVALID", manifest_rel, "管理マニフェストが通常ファイルでない")
         return None
     try:
-        text = manifest_path.read_bytes().decode("utf-8")
-        data = json.loads(text)
-    except (OSError, UnicodeDecodeError, ValueError) as error:
+        return parse_manifest(manifest_path.read_bytes(), schemas)
+    except OSError as error:
         collector.add("DOC-MANIFEST-INVALID", manifest_rel, f"管理マニフェストを UTF-8 JSON として読めない: {error}")
-        return None
-    errors = sorted(
-        schemas.doc_manifest_validator.iter_errors(data),
-        key=lambda e: ([str(part) for part in e.absolute_path], e.message),
-    )
-    if errors:
-        first = errors[0]
-        where = "/".join(str(part) for part in first.absolute_path) or "(トップレベル)"
-        collector.add("DOC-MANIFEST-INVALID", manifest_rel, f"管理マニフェストがスキーマに合わない: {where}: {first.message}")
-        return None
-    return set(data["files"])
+    except ManifestInvalid as error:
+        collector.add("DOC-MANIFEST-INVALID", manifest_rel, str(error))
+    return None
 
 
 def _manifest_exists(root: Path, output_dir: str, manifest_name: str) -> bool:

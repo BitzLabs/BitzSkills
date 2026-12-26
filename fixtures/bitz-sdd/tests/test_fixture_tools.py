@@ -322,6 +322,68 @@ plan["stdout"] = plan["stdout"].replace("{{{{commit:1}}}}", commit)
 {more}
 """
 
+    def test_symlink_replaces_an_emptied_directory(self) -> None:
+        """前の段で空にしたディレクトリはリンクに替え、空でないディレクトリは消さずに失敗する。"""
+        steps = [{"overlay": "base"}, {"delete": ["docs/a.md"]}, {"symlinks": [{"path": "docs", "target": "website"}]}]
+        files = {**FILES, "base/docs/a.md": "a\n"}
+        for name, more in (("empty", {}), ("not-empty", {"base/docs/b.md": "b\n"})):
+            (tmp := self.tmp / name).mkdir()
+            directory = write_fixture(tmp / "fixture", files=files | more)
+            with self.subTest(name):
+                if more:
+                    with self.assertRaises(OSError):
+                        run_fixtures.prepare(directory, {**MANIFEST, "steps": steps}, tmp)
+                    self.assertEqual("b\n", (tmp / "work/docs/b.md").read_text(encoding="utf-8"))
+                else:
+                    self.assertEqual("website", (run_fixtures.prepare(directory, {**MANIFEST, "steps": steps}, tmp) / "docs").readlink().as_posix())
+
+    def test_delete_removes_an_emptied_directory(self) -> None:
+        """delete は並びの順に消し、空になったディレクトリも消す。空でないディレクトリは消さずに失敗する（03 §2）。"""
+        files = {**FILES, "base/docs/a.md": "a\n"}
+        for name, more, paths in (
+            ("empty", {}, ["docs/a.md", "docs"]),
+            ("not-empty", {"base/docs/b.md": "b\n"}, ["docs/a.md", "docs"]),
+            ("wrong-order", {}, ["docs", "docs/a.md"]),
+        ):
+            (tmp := self.tmp / name).mkdir()
+            steps = [{"overlay": "base", "commitDate": "2026-01-01T00:00:00+00:00"}, {"delete": paths, "commitDate": "2026-01-02T00:00:00+00:00"}]
+            directory = write_fixture(tmp / "fixture", files=files | more)
+            with self.subTest(name):
+                if name == "empty":
+                    work = run_fixtures.prepare(directory, {**MANIFEST, "steps": steps}, tmp)
+                    self.assertFalse((work / "docs").exists())
+                    self.assertEqual(b"", run_fixtures.git(work, "ls-files", "--", "docs"))
+                else:
+                    with self.assertRaises(OSError):
+                        run_fixtures.prepare(directory, {**MANIFEST, "steps": steps}, tmp)
+                    kept = "b.md" if more else "a.md"
+                    self.assertTrue((tmp / "work/docs" / kept).is_file())
+
+    def test_delete_does_not_follow_a_symlink_to_a_directory(self) -> None:
+        """ディレクトリを指すシンボリックリンクは、リンクだけを消す。"""
+        steps = [{"overlay": "base", "symlinks": [{"path": "link", "target": "docs"}]}, {"delete": ["link"]}]
+        directory = write_fixture(self.tmp / "fixture", files={**FILES, "base/docs/a.md": "a\n"})
+        work = run_fixtures.prepare(directory, {**MANIFEST, "steps": steps}, self.tmp)
+        self.assertFalse((work / "link").is_symlink())
+        self.assertTrue((work / "docs/a.md").is_file())
+
+    def test_delete_removes_a_submodule_entry(self) -> None:
+        """.git のリンクとディレクトリを消してコミットか stage すると、モード 160000 の項目がインデックスから消え、前のコミットには残る。"""
+        store = {"base/store/HEAD": "1" * 40 + "\n", "base/store/objects/keep": "k\n", "base/store/refs/keep": "k\n"}
+        directory = write_fixture(self.tmp / "fixture", files={**FILES, **store})
+        for name, end in (("commit", {"commitDate": "2026-01-02T00:00:00+00:00"}), ("stage", {"stage": True})):
+            (tmp := self.tmp / name).mkdir()
+            steps = [
+                {"overlay": "base", "symlinks": [{"path": "sub/.git", "target": "../store"}], "commitDate": "2026-01-01T00:00:00+00:00"},
+                {"delete": ["sub/.git", "sub"], **end},
+            ]
+            commits: dict[int, str] = {}
+            with self.subTest(name):
+                work = run_fixtures.prepare(directory, {**MANIFEST, "steps": steps}, tmp, commits)
+                self.assertTrue(run_fixtures.git(work, "ls-tree", commits[1], "sub").startswith(b"160000 commit "))
+                self.assertEqual(b"", run_fixtures.git(work, "ls-files", "--stage", "--", "sub"))
+                self.assertFalse((work / "sub").exists())
+
     def test_expected_writes(self) -> None:
         """files のとおりの変更だけを認める（03 §3 の6、§4.1）。"""
         directory = write_fixture(self.tmp, JOURNAL_MANIFEST, JOURNAL_EXPECTED, JOURNAL_FILES)
@@ -1289,6 +1351,13 @@ MUTATIONS = [
     ("3.2", "証拠の絶対パスを認める", ' or source.startswith("/") or ', ' or ', "PLAN-STATUS-EVIDENCE-003"),
     ("3.2", "証拠のスキームを認める", 're.match(r"[A-Za-z][A-Za-z0-9+.-]*:", source) or ', '', "PLAN-STATUS-EVIDENCE-003"),
     ("3.2", "証拠のコロンを、いつもスキームとみなす", 're.match(r"[A-Za-z][A-Za-z0-9+.-]*:", source)', '":" in source', "PLAN-STATUS-EVIDENCE-003"),
+    ("3.2", "revalidated を評価しない", 'self.outdated_revalidated(task, path, item) if "revalidated" in item else self.outdated(task, path, item["subjectCommit"])', 'self.outdated(task, path, item["subjectCommit"])', "PLAN-STATUS-REVALIDATED-001"),
+    ("3.2", "revalidated.checkedPaths の網羅を見ない", 'checked_ok = bool(hit_c0_c1) and hit_c0_c1 <= set(revalidated["checkedPaths"])', 'checked_ok = bool(hit_c0_c1)', "PLAN-STATUS-REVALIDATED-002"),
+    ("3.2", "revalidated.checkedPaths をディレクトリ包含で許す", 'checked_ok = bool(hit_c0_c1) and hit_c0_c1 <= set(revalidated["checkedPaths"])', 'checked_ok = bool(hit_c0_c1) and all(any(overlaps(f, c) for c in revalidated["checkedPaths"]) for f in hit_c0_c1)', "PLAN-STATUS-REVALIDATED-003"),
+    ("3.2", "revalidated で C0 が C1 の祖先か見ない", 'ancestor_ok = c0 != c1 and self.try_git("merge-base", "--is-ancestor", c0, c1) is not None', 'ancestor_ok = c0 != c1', "PLAN-STATUS-REVALIDATED-004"),
+    ("3.2", "revalidated で C0..C1 の addresses 一致を見ない", 'addr_c0_c1_ok = addr0 == addr1', 'addr_c0_c1_ok = True', "PLAN-STATUS-REVALIDATED-005"),
+    ("3.2", "revalidated で C1 以降の変更を見ない", 'if hit_after or addr1 != addr_now:', 'if addr1 != addr_now:', "PLAN-STATUS-REVALIDATED-006"),
+    ("3.2", "revalidated で C0 の版の関係するパスを見ない", '+ self.related_paths(before0[0][0], docs0)\n            + self.related_paths(before1[0][0], docs1)', '+ self.related_paths(before1[0][0], docs1)', "PLAN-STATUS-REVALIDATED-007"),
     ("4", "最後の段階を今の段階とする", 'return next((phase["id"] for phase in plan["phases"] if "passed" not in phase), None)', 'return next((phase["id"] for phase in reversed(plan["phases"]) if "passed" not in phase), None)', "PLAN-STATUS-GATE-002"),
     ("4", "今の段階がないとき、最後の段階とする", 'if "passed" not in phase), None)\n\n\n# ----', 'if "passed" not in phase), plan["phases"][-1]["id"])\n\n\n# ----', "EXT-PLAN-UNAVAILABLE-006"),
     ("4", "review も止める条件とする", 'met = all(entry["result"] == PASSED for entry in conditions if entry["blocking"])', 'met = any(entry["blocking"] for entry in conditions) and all(entry["result"] == PASSED for entry in conditions)', "PLAN-STATUS-REVIEW-001"),
@@ -1815,6 +1884,283 @@ for rel in {result["written"]!r}:
         conflict_manifest = {**member_manifest, "workspace": ".", "covers": ["DOC-BUILD-CONFLICT"]}
         problems = validate_fixtures.audit_fixture(write_fixture(self.tmp / "bad-conflict", conflict_manifest, bad_conflict, member_files), *self.schemas)[0]
         self.assertTrue(any("outputDir が文字列でない" in p for p in problems), problems)
+
+
+SCOPE_EXCLUDED = {"journal": [], "plans": [], "records": [], "taskDocuments": [], "generated": []}
+SCOPE_ERROR = {
+    "schemaVersion": "1.0", "tool": "bitz-sdd", "toolVersion": validate_fixtures.TOOL_VERSION, "operation": "scope", "status": "error", "base": None,
+    "requested": [], "compared": [], "waiting": [], "added": [], "outside": [], "outsideWorkspace": [], "inside": [], "excluded": SCOPE_EXCLUDED,
+    "diagnostics": [{"code": "EXT-BASE-UNAVAILABLE", "severity": "warning", "path": None, "line": None}],
+}  # fmt: skip
+SCOPE_RESULT = {
+    **SCOPE_ERROR,
+    "status": "failed",
+    "base": "{{commit:1}}",
+    "requested": ["TASK-001", "TASK-003"],
+    "compared": [{"id": "TASK-001", "path": ".spec/tasks/TASK-001.md"}, {"id": "TASK-003", "path": ".spec/tasks/TASK-003.md"}],
+    "waiting": [{"id": "TASK-002", "path": ".spec/tasks/TASK-002.md", "requires": ["TASK-001", "TASK-003"]}],
+    "added": [{"id": "TASK-002", "new": True, "changes": ["a/", "b/"]}],
+    "outside": ["b.txt", "c.txt"],
+    "inside": [{"path": "src/a.txt", "tasks": ["TASK-001", "TASK-003"]}],
+    "excluded": {
+        **SCOPE_EXCLUDED,
+        "journal": [".spec/journal/TASK-001.md"],
+        "records": [
+            {"path": ".spec/extensions/bitz-sdd/TASK-001/a.json", "task": "TASK-001", "compared": True},
+            {"path": ".spec/extensions/bitz-sdd/a.json", "task": None, "compared": False},
+        ],
+        "taskDocuments": [".spec/tasks/TASK-001.md"],
+    },
+    "diagnostics": [],
+}
+SCOPE_EXPECTED = {"exitCode": 1, "stdout": "json", "result": SCOPE_RESULT}
+SCOPE_ERROR_EXPECTED = {"exitCode": 3, "stdout": "json", "result": SCOPE_ERROR}
+SCOPE_MANIFEST = {**MANIFEST, "covers": [], "args": ["scope", "TASK-003", "TASK-001", "--base", "{{commit:1}}", "--format", "json"]}
+
+
+class ScopeToolsTest(TemporaryDirectoryCase):
+    """scope の結果の比べ方（03 §4）、監査（14_scope §1、§3.2、§5、§6）、--core-status。"""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.schemas = validate_fixtures.load_schemas()
+
+    def audit(self, expected: dict, args: list[str] = SCOPE_MANIFEST["args"]) -> list[str]:
+        directory = write_fixture(Path(tempfile.mkdtemp(dir=self.tmp)), {**SCOPE_MANIFEST, "args": args}, expected)
+        return validate_fixtures.audit_fixture(directory, *self.schemas)[0]
+
+    def test_results_are_compared(self) -> None:
+        result = {**SCOPE_RESULT, "base": "0" * 40}
+        expected = {**SCOPE_EXPECTED, "result": result}
+
+        def problems(actual: dict) -> str:
+            return "\n".join(run_fixtures.compare(expected, 1, json.dumps(with_messages(actual)).encode(), b""))
+
+        self.assertEqual("", problems(result))
+        self.assertIn("結果が一致しない", problems(changed(result, "outside", to=["c.txt", "b.txt"])))
+        self.assertIn("結果が一致しない", problems(changed(result, "excluded", "records", 0, "compared", to=False)))
+        self.assertIn("スキーマに合わない", problems(changed(result, "excluded", "generated", to=...)))
+        self.assertIn("スキーマに合わない", problems(changed(result, "status", to="passed")))
+
+    def test_correct_expectations_have_no_problem(self) -> None:
+        without_ids = ["scope", "--base", "{{commit:1}}", "--format", "json"]
+        self.assertEqual([], self.audit(SCOPE_EXPECTED))
+        self.assertEqual([], self.audit(SCOPE_ERROR_EXPECTED, without_ids))
+        both = [{"code": "DOC-CONFIG-SCHEMA", "severity": "error", "path": "a", "line": None}, {"code": "DOC-MANIFEST-INVALID", "severity": "error", "path": "b", "line": None}]
+        self.assertEqual([], self.audit(changed(SCOPE_ERROR_EXPECTED, "result", "diagnostics", to=both), without_ids))
+
+    def test_record_paths_with_a_newline(self) -> None:
+        """改行を含む記録のパスも、分類と task を正しく決める（14 §5 の3、§6）。"""
+        def problems(path: str, task: str | None) -> list[str]:
+            records = [{"path": path, "task": task, "compared": task == "TASK-001"}]
+            return self.audit(changed(SCOPE_EXPECTED, "result", "excluded", "records", to=records))
+
+        self.assertEqual([], problems(".spec/extensions/x/a\nb", None))
+        self.assertEqual([], problems(".spec/extensions/x/TASK-001/a\nb", "TASK-001"))
+        self.assertEqual([], problems(".spec/extensions/x/TASK-001\n/a", None))
+        self.assertIn("task か compared が", "\n".join(problems(".spec/extensions/x/TASK-001/a\nb", None)))
+        self.assertIn("の分類が outside でない", "\n".join(self.audit(changed(SCOPE_EXPECTED, "result", "outside", to=[".spec/extensions/x/a\nb"]))))
+
+    def test_wrong_expectations(self) -> None:
+        records = SCOPE_RESULT["excluded"]["records"]
+        cases: dict[str, tuple[tuple, Any, str]] = {
+            "終了コード": (("exitCode",), 0, "終了コードが status failed の 1 でない"),
+            "スキーマ": (("result", "base"), None, "result がスキーマに合わない"),
+            "配列の並び": (("result", "outside"), ["c.txt", "b.txt"], "outside がコードポイントの順でない"),
+            "tasks の並び": (("result", "inside", 0, "tasks"), ["TASK-003", "TASK-001"], "tasks がコードポイントの順でない"),
+            "requires の並び": (("result", "waiting", 0, "requires"), ["TASK-003", "TASK-001"], "requires がコードポイントの順でない"),
+            "changes の並び": (("result", "added", 0, "changes"), ["b/", "a/"], "changes がコードポイントの順でない"),
+            "記録の並び": (("result", "excluded", "records"), records[::-1], "excluded.records がコードポイントの順でない"),
+            "requested": (("result", "requested"), ["TASK-001"], "requested が args の TASK の ID と一致しない"),
+            "指定した TASK と compared": (("result", "compared"), SCOPE_RESULT["compared"][:1], "指定した TASK と compared が一致しない"),
+            "compared と waiting": (("result", "waiting", 0, "id"), "TASK-001", "compared と waiting の両方にある"),
+            "added の TASK": (("result", "added", 0, "id"), "TASK-009", "added に、compared にも waiting にもない"),
+            "inside の TASK": (("result", "inside", 0, "tasks"), ["TASK-002"], "inside の tasks に、比べる TASK でないものがある"),
+            "分類の重なり": (("result", "excluded", "generated"), ["b.txt"], "2つ以上の分類に入る"),
+            "分類の違い（記録を outside に）": (("result", "outside"), [".spec/extensions/x/a", "b.txt"], ".spec/extensions/x/a の分類が outside でない"),
+            "分類の違い（ほかのファイルを journal に）": (("result", "excluded", "journal"), [".spec/journal2/a"], ".spec/journal2/a の分類が journal でない"),
+            "記録の task": (("result", "excluded", "records", 0), {**records[0], "task": None, "compared": False}, "task か compared が"),
+            "記録の compared": (("result", "excluded", "records", 0, "compared"), False, "task か compared が"),
+            "版": (("result", "toolVersion"), "0.16.0", f"toolVersion が {validate_fixtures.TOOL_VERSION} でない"),
+        }
+        for name, (path, value, wanted) in cases.items():
+            with self.subTest(name):
+                self.assertIn(wanted, "\n".join(self.audit(changed(SCOPE_EXPECTED, *path, to=value))))
+
+    def test_diagnostics_of_different_steps(self) -> None:
+        args = ["scope", "--base", "x", "--format", "json"]
+        for other in ("EXT-CORE-CHECK-FAILED", "EXT-TARGET-UNAVAILABLE", "EXT-GIT-UNAVAILABLE", "LINK-BROKEN"):
+            diagnostics = sorted([*SCOPE_ERROR["diagnostics"], {"code": other, "severity": "error", "path": None, "line": None}], key=validate_fixtures.sort_key)
+            with self.subTest(other):
+                self.assertIn("1つの手順で返るものでない", "\n".join(self.audit(changed(SCOPE_ERROR_EXPECTED, "result", "diagnostics", to=diagnostics), args)))
+
+    def test_core_status_does_not_pass_the_base(self) -> None:
+        """--core-status は、--base を渡さずに check --full を実行し、EXT-CORE-CHECK-FAILED の期待と照らす（14 §1 の1）。"""
+        core = self.tmp / "core.py"
+        status_file = self.tmp / "status"
+        core.write_text(
+            "import json, sys\nfrom pathlib import Path\n"
+            'assert sys.argv[2:] == ["check", "--full", "--format", "json"], sys.argv\n'
+            'print(json.dumps({"status": Path(sys.argv[1]).read_text(), "diagnostics": []}))\n',
+            encoding="utf-8",
+        )
+        args = ["scope", "--base", "{{commit:1}}", "--format", "json"]
+        failed = changed(SCOPE_ERROR_EXPECTED, "result", "diagnostics", to=[{"code": "EXT-CORE-CHECK-FAILED", "severity": "error", "path": None, "line": None}])
+        target = changed(failed, "result", "diagnostics", 0, "code", to="EXT-TARGET-UNAVAILABLE")
+        for status, expected, wanted in (
+            ("passed", SCOPE_ERROR_EXPECTED, "OK"), ("failed", SCOPE_ERROR_EXPECTED, "MISMATCH"),
+            ("failed", failed, "OK"), ("passed", failed, "MISMATCH"), ("passed", target, "OK"),
+        ):  # fmt: skip
+            status_file.write_text(status, encoding="utf-8")
+            directory = write_fixture(Path(tempfile.mkdtemp(dir=self.tmp)), {**SCOPE_MANIFEST, "args": args}, expected)
+            with self.subTest(status=status, wanted=wanted):
+                line = run_fixtures.core_status_one(directory, shlex.join([sys.executable, str(core), str(status_file)]))[1]
+                self.assertTrue(line.startswith(wanted), line)
+
+
+class TaskDoneToolsTest(TemporaryDirectoryCase):
+    """task-done の結果の比べ方（run_fixtures.py）と監査（validate_fixtures.py、16_task_done §1〜§5）。"""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.schemas = validate_fixtures.load_schemas()
+
+    def base_fixture(self) -> tuple[dict, dict, dict]:
+        manifest = {
+            **MANIFEST,
+            "covers": [],
+            "args": ["task", "done", "TASK-001", "--format", "json"],
+            "steps": [{"overlay": "base", "commitDate": "2026-01-01T00:00:00+00:00"}],
+        }
+        result = {
+            "schemaVersion": "1.0",
+            "tool": "bitz-sdd",
+            "toolVersion": validate_fixtures.TOOL_VERSION,
+            "operation": "task-done",
+            "status": "passed",
+            "dryRun": False,
+            "tasks": [
+                {
+                    "id": "TASK-001",
+                    "status": "passed",
+                    "changed": True,
+                    "writtenPaths": [".spec/tasks/TASK-001.md"],
+                    "coreDiagnostics": [],
+                }
+            ],
+            "docBuild": {
+                "status": "skipped",
+                "reason": "not-configured",
+                "outputDir": None,
+                "written": [],
+                "unchanged": [],
+                "deleted": [],
+            },
+            "lint": {"status": "passed", "onlyNewWarnings": False},
+            "diagnostics": [],
+        }
+        expected = {
+            "exitCode": 0,
+            "stdout": "json",
+            "result": result,
+            "files": [{"path": ".spec/tasks/TASK-001.md", "change": "modified", "text": "status: done\n"}],
+        }
+        files = {"base/.spec/bitz.yaml": FILES["base/.spec/bitz.yaml"], "base/.spec/tasks/TASK-001.md": "status: open\n"}
+        return manifest, expected, files
+
+    def audit(self, manifest: dict, expected: dict, files: dict[str, str]) -> list[str]:
+        directory = write_fixture(Path(tempfile.mkdtemp(dir=self.tmp)), manifest, expected, files)
+        return validate_fixtures.audit_fixture(directory, *self.schemas)[0]
+
+    def test_compare_strips_wording_and_partially_matches_core_diagnostics(self) -> None:
+        _, expected, _ = self.base_fixture()
+        actual = copy.deepcopy(expected["result"])
+        actual["tasks"][0]["message"] = "TASK-001 の状態を done に更新しました"
+        self.assertEqual([], run_fixtures.compare(expected, 0, json.dumps(actual).encode(), b""))
+
+        failed_expected = {
+            "exitCode": 1,
+            "stdout": "json",
+            "result": {
+                **expected["result"],
+                "status": "failed",
+                "tasks": [
+                    {
+                        "id": "TASK-001",
+                        "status": "failed",
+                        "changed": False,
+                        "writtenPaths": [],
+                        "coreDiagnostics": [{"code": "SPEC-STATE-TRANSITION-001", "severity": "error", "resultStatus": "failed"}],
+                    }
+                ],
+                "docBuild": None,
+                "lint": None,
+            },
+        }
+        failed_actual = copy.deepcopy(failed_expected["result"])
+        failed_actual["tasks"][0]["message"] = "遷移できません"
+        failed_actual["tasks"][0]["coreDiagnostics"][0] |= {
+            "summary": "禁止された状態遷移です",
+            "suggestedAction": "状態を確認してください",
+            "source": {"kind": "file", "workspaceId": "root", "path": ".spec/tasks/TASK-001.md"},
+            "specRefs": ["TECH-018"],
+        }
+        self.assertEqual([], run_fixtures.compare(failed_expected, 1, json.dumps(failed_actual).encode(), b""))
+        wrong_code = changed(failed_actual, "tasks", 0, "coreDiagnostics", 0, "code", to="SPEC-OTHER-001")
+        self.assertIn("tasks[0].coreDiagnostics[0].code", "\n".join(run_fixtures.compare(failed_expected, 1, json.dumps(wrong_code).encode(), b"")))
+        wrong_len = changed(failed_actual, "tasks", 0, "coreDiagnostics", to=[])
+        self.assertIn("件数が一致しない", "\n".join(run_fixtures.compare(failed_expected, 1, json.dumps(wrong_len).encode(), b"")))
+
+    def test_validate_task_done_invariants(self) -> None:
+        manifest, expected, files = self.base_fixture()
+        self.assertEqual([], self.audit(manifest, expected, files))
+        cases: dict[str, tuple[dict, dict, str]] = {
+            "終了コード": (manifest, changed(expected, "exitCode", to=1), "終了コードが status passed の 0 でない"),
+            "dryRun 不一致": (manifest, changed(expected, "result", "dryRun", to=True), "dryRun が --dry-run の有無と一致しない"),
+            "tasks[].message を書いた": (manifest, changed(expected, "result", "tasks", 0, "message", to="文言"), "tasks[] に message を書いている"),
+            "coreDiagnostics[].summary を書いた": (
+                manifest,
+                changed(expected, "result", "tasks", 0, "coreDiagnostics", to=[{"code": "X", "summary": "文言"}]),
+                "自然文 summary を書いている",
+            ),
+            "tasks の順が args と不一致": (
+                {**manifest, "args": ["task", "done", "TASK-002", "--format", "json"]},
+                expected,
+                "tasks の ID の並びが args の指定順",
+            ),
+            "changed と writtenPaths の不一致": (manifest, changed(expected, "result", "tasks", 0, "changed", to=False), "changed が writtenPaths の有無と一致しない"),
+            "lint.onlyNewWarnings 不一致": (
+                {**manifest, "args": ["task", "done", "TASK-001", "--only-new-warnings", "--format", "json"]},
+                expected,
+                "lint.onlyNewWarnings が --only-new-warnings の有無と一致しない",
+            ),
+            "status 集約の不一致": (manifest, changed(expected, "result", "status", to="passed_with_warnings"), "status が工程結果と診断から決まる passed でない"),
+            "files が writtenPaths と不一致": (manifest, changed(expected, "files", to=[]), "files が tasks[].writtenPaths および docBuild の変更と対応しない"),
+            "--no-doc-build で reason 不一致": (
+                {**manifest, "args": ["task", "done", "TASK-001", "--no-doc-build", "--format", "json"]},
+                expected,
+                "--no-doc-build 指定時は docBuild が skipped / no-doc-build でなければならない",
+            ),
+            "--no-doc-build 未指定なのに reason が no-doc-build": (
+                manifest,
+                changed(expected, "result", "docBuild", "reason", to="no-doc-build"),
+                "--no-doc-build 未指定なのに docBuild.reason が no-doc-build である",
+            ),
+            "全 TASK 通過なのに docBuild が null": (
+                manifest,
+                changed(changed(expected, "result", "docBuild", to=None), "result", "lint", to=None),
+                "全 TASK が通過したのに docBuild が null である",
+            ),
+            "docBuild skipped なのに lint が null": (
+                manifest,
+                changed(expected, "result", "lint", to=None),
+                "docBuild が skipped なのに lint が null である",
+            ),
+        }
+        for name, (m, e, wanted) in cases.items():
+            with self.subTest(name):
+                found = self.audit(m, e, files)
+                self.assertTrue(any(wanted in p for p in found), found)
 
 
 if __name__ == "__main__":

@@ -115,15 +115,19 @@ class MsPlanRules:
 
     # 06 §5、§6
 
+    def ms_order_target(self, ms: PlanDocument) -> None:
+        if ms.target is None:
+            return
+        for value in ms.relation("after"):
+            for before in self.usable_ms_by_id.get(value, []):
+                if before.target is not None and before.target.start > ms.target.end:
+                    self.add("MS-ORDER-TARGET", ms.path, f"先行の {value} の目標の時期が、自分の目標の時期より後である")
+
     def ms_rules(self, ms: PlanDocument) -> None:
         for value in ms.relation("after"):
             if value not in self.ms_ids:
                 self.add("MS-AFTER-MISSING", ms.path, f"relations.after の参照先 {value} がない")
-        if ms.target is not None:
-            for value in ms.relation("after"):
-                for before in self.usable_ms_by_id.get(value, []):
-                    if before.target is not None and before.target.start > ms.target.end:
-                        self.add("MS-ORDER-TARGET", ms.path, f"先行の {value} の目標の時期が、自分の目標の時期より後である")
+        self.ms_order_target(ms)
         self.transition(ms)
         if ms.frontmatter["status"] == self.schemas.ms_done_status:
             serving = [

@@ -1,0 +1,38 @@
+{
+  "schemaVersion": "1.0",
+  "id": "SCOPE-GENERATED-005",
+  "description": "基準版で本物のディレクトリだった docs が今はシンボリックリンクなら、基準版の一覧のファイルは、リンクの先に同じ名前のファイルがあっても今はないものとし、生成物になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "scope",
+    "--base",
+    "{{commit:1}}",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "delete": [
+        "docs/.bitz-doc-manifest.json",
+        "docs/README.md",
+        "docs/gone.md"
+      ],
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    },
+    {
+      "symlinks": [
+        {
+          "path": "docs",
+          "target": "website"
+        }
+      ]
+    }
+  ]
+}

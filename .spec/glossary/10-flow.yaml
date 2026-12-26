@@ -1,0 +1,93 @@
+schemaVersion: "1.0"
+order: "10"
+domain: "開発フロー"
+terms:
+  - id: "TERM-FLOW-001"
+    ja: "SDDフロー"
+    en: "SDD flow"
+    definition: "Coreの公開操作を使って開発を進める、アダプターとスキルの契約。Coreはフローの状態を保持しない"
+    definedBy:
+      - "TECH-004"
+    forbid:
+      - "開発flow"
+    notes: "簡易フローと完全フローの工程名一覧は TECH-001 §1.4 を参照。定義元: TECH-004 §1"
+  - id: "TERM-FLOW-002"
+    ja: "簡易フロー"
+    en: "Small Flow"
+    definition: "通常のバグ修正、局所的な機能、リファクタリング向けの流れ"
+    definedBy:
+      - "TECH-004"
+    forbid:
+      - "Small Flow"
+    notes: "禁止語補足: Small Flow（本文で）。定義元: TECH-004 §2、TECH-004 §3"
+  - id: "TERM-FLOW-003"
+    ja: "完全フロー"
+    en: "Full Flow"
+    definition: "公開API、永続データ、セキュリティ、費用、法令、SLO、複数モジュールに影響する変更向けの流れ。要求と設計のレビューを加える"
+    definedBy:
+      - "TECH-004"
+    forbid:
+      - "Full Flow"
+    notes: "禁止語補足: Full Flow（本文で）。定義元: TECH-004 §2、TECH-004 §4"
+  - id: "TERM-FLOW-004"
+    ja: "スパイク"
+    en: "Spike"
+    definition: "本番の成果物と分けて行う実験。成果物をそのままマージしない"
+    definedBy:
+      - "TECH-004"
+    notes: "定義元: TECH-004 §5"
+  - id: "TERM-FLOW-005"
+    ja: "純粋核"
+    en: "functional core"
+    definition: "値を受け取って値を返し、ファイル、環境、時刻、乱数、通信、プロセス、画面を直接扱わない部分"
+    definedBy:
+      - "ADR-108"
+    forbid:
+      - "Core層"
+    notes: "禁止語補足: Core層（Coreと紛れる）。定義元: ADR-108、構造と試験の層の基準（未移管）"
+  - id: "TERM-FLOW-006"
+    ja: "外殻"
+    en: "imperative shell"
+    definition: "ファイル、環境、通信、画面などの入出力を扱う部分。純粋核を呼び、薄く保つ"
+    definedBy:
+      - "ADR-108"
+    forbid:
+      - "Shell層"
+    notes: "禁止語補足: Shell層（シェルと紛れる）。定義元: ADR-108、構造と試験の層の基準（未移管）"
+  - id: "TERM-FLOW-007"
+    ja: "試験の層"
+    en: "test layer"
+    identifiers:
+      - "unit"
+      - "integration"
+      - "e2e"
+      - "arch"
+      - "conformance"
+    definition: "使ってよい外部への依存で分けた試験の区分"
+    definedBy:
+      - "ADR-108"
+    notes: "「単体試験」（09-conformance.yaml）はCore固有の試験を指し、`unit`の層とは範囲が違う。定義元: ADR-108、構造と試験の層の基準（未移管）"
+  - id: "TERM-FLOW-008"
+    ja: "分岐カバレッジ"
+    en: "branch coverage"
+    definition: "コードの分岐のうち、試験が通したものの割合。純粋核の変更した行の分岐で測る"
+    definedBy:
+      - "ADR-108"
+    notes: "単に「カバレッジ」（`coverage`。05-relations.yaml）と書けば、規範文の対応の集計を指す。略さない。定義元: ADR-108、構造と試験の層の基準（未移管）"
+  - id: "TERM-FLOW-009"
+    ja: "構造メモ"
+    en: "structure note"
+    definition: "変えるモジュールの責務、純粋核と外殻の境界、規範文ごとの試験の層の3点を、TASKか作業計画に書いたもの"
+    definedBy:
+      - "ADR-108"
+    notes: "定義元: ADR-108、構造と試験の層の基準（未移管）"
+  - id: "TERM-FLOW-010"
+    ja: "取止め"
+    en: "withdrawal"
+    identifiers:
+      - "rejected"
+      - "cancelled"
+    definition: "完了の前に、人の判断で作業をやめること"
+    definedBy:
+      - "TECH-004"
+    notes: "文脈依存の非推奨語（forbid 除外）: 取り止め。定義元: TECH-004 §8"

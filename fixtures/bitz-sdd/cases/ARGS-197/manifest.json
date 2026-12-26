@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "1.0",
+  "id": "ARGS-197",
+  "description": "task done 以外のコマンド（lint）に --dry-run を指定すると引数の誤りで、標準出力を空にして終了コード 4 になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--dry-run",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

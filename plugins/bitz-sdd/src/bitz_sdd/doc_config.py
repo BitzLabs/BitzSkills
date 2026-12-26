@@ -157,6 +157,11 @@ def load_doc_config(
             Diagnostic("DOC-CONFIG-SCHEMA", config_rel, None, f"章立てマニフェストを読めない: {error}")
         ]
 
+    return parse_doc_config(data, schemas, config_rel)
+
+
+def parse_doc_config(data: bytes, schemas: Schemas, config_rel: str) -> tuple[DocConfig, list[Diagnostic]]:
+    """章立てマニフェストの内容を読み、構文・スキーマ・追加制約を検査する（13_doc_build §2 の1〜3）。"""
     if len(data) > schemas.doc_config_max_bytes:
         return default_doc_config(schemas, present=True, usable=False), [
             Diagnostic(

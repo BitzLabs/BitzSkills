@@ -1,0 +1,128 @@
+{
+  "operation": "verify",
+  "status": "passed",
+  "exitCode": 0,
+  "source": "stdout",
+  "sha256": "15e71b44e48454d5355cfc182f01bae8d07a44c0c829cc12806d9520a9eee140",
+  "subjectCommit": "2d9f388a0b8672df842fd62410756888b5133e9a",
+  "role": "current_gate",
+  "roleReason": "bitz-sdd record verify が subjectCommit の作業ツリーで実行した結果",
+  "argv": [
+    "bitz",
+    "verify",
+    "TASK-057",
+    "--format",
+    "json"
+  ],
+  "cwd": ".",
+  "rawResult": {
+    "schemaVersion": "1.0",
+    "operation": "verify",
+    "status": "passed",
+    "scope": "selected",
+    "workspace": {
+      "id": "root",
+      "path": "."
+    },
+    "targetResults": [
+      {
+        "target": "TASK-057",
+        "status": "passed",
+        "contextDigest": "sha256:18e6f9e601e4dc2fe001cd3bb6f0938de329524e5b530afc5251b194d5749df3",
+        "statements": [
+          "REQ-027:AC-01",
+          "REQ-027:AC-02",
+          "REQ-027:AC-03",
+          "REQ-027:AC-04",
+          "REQ-027:AC-05",
+          "REQ-027:AC-06",
+          "REQ-027:AC-07",
+          "REQ-027:AC-08"
+        ],
+        "bindingRefs": [
+          "root::bitz-sdd",
+          "root::unit-sdd"
+        ],
+        "diagnostics": []
+      }
+    ],
+    "revision": {
+      "commit": "2d9f388a0b8672df842fd62410756888b5133e9a",
+      "dirty": false
+    },
+    "commands": [
+      {
+        "bindingId": "root::bitz-sdd",
+        "workspaceId": "root",
+        "name": "bitz-sdd",
+        "status": "passed",
+        "termination": "exit",
+        "cwd": "tests/bitz-sdd",
+        "argv": [
+          "uv",
+          "run",
+          "--project",
+          "../../plugins/bitz-sdd",
+          "python",
+          "-m",
+          "unittest",
+          "test_scope.py"
+        ],
+        "tests": [
+          "tests/bitz-sdd/test_scope.py"
+        ],
+        "covers": [
+          "REQ-027:AC-01",
+          "REQ-027:AC-02",
+          "REQ-027:AC-07",
+          "REQ-027:AC-08"
+        ],
+        "exitCode": 0,
+        "timeoutSeconds": 300,
+        "stdoutExcerpt": "",
+        "stderrExcerpt": "...............................................\n----------------------------------------------------------------------\nRan 47 tests in 4.858s\n\nOK\n",
+        "stdoutTruncated": false,
+        "stderrTruncated": false,
+        "durationMs": 5026
+      },
+      {
+        "bindingId": "root::unit-sdd",
+        "workspaceId": "root",
+        "name": "unit-sdd",
+        "status": "passed",
+        "termination": "exit",
+        "cwd": ".",
+        "argv": [
+          "uv",
+          "run",
+          "--project",
+          "plugins/bitz-sdd",
+          "python",
+          "tests/tools/unit_runner.py",
+          "tests/unit/bitz-sdd/test_scope_rules.py"
+        ],
+        "tests": [
+          "tests/unit/bitz-sdd/test_scope_rules.py"
+        ],
+        "covers": [
+          "REQ-027:AC-01",
+          "REQ-027:AC-02",
+          "REQ-027:AC-03",
+          "REQ-027:AC-04",
+          "REQ-027:AC-05",
+          "REQ-027:AC-06"
+        ],
+        "exitCode": 0,
+        "timeoutSeconds": 300,
+        "stdoutExcerpt": "遮断に当たった試験: 0件、試験ファイル: 0件\n----------------------------------------------------------------------\nRan 33 tests in 0.001s\n\nOK\n",
+        "stderrExcerpt": "",
+        "stdoutTruncated": false,
+        "stderrTruncated": false,
+        "durationMs": 114
+      }
+    ],
+    "durationMs": 5410,
+    "diagnostics": []
+  },
+  "stderr": ""
+}

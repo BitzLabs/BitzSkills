@@ -1,0 +1,52 @@
+{
+  "schemaVersion": "1.0",
+  "id": "SCOPE-GITDIR-001",
+  "description": "中に別の Git のリポジトリがある未追跡のディレクトリは、末尾の / を付けた形で比べて付けずに示し、サブモジュールの場所は末尾の / を付けない1つのパスとして比べる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "scope",
+    "--base",
+    "{{commit:1}}",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "symlinks": [
+        {
+          "path": "mods/a/.git",
+          "target": "../../store"
+        },
+        {
+          "path": "mods/b/.git",
+          "target": "../../store"
+        }
+      ],
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    },
+    {
+      "overlay": "work2",
+      "delete": [
+        "mods/a/.git",
+        "mods/b/.git"
+      ],
+      "symlinks": [
+        {
+          "path": "vendor/.git",
+          "target": "../store"
+        },
+        {
+          "path": "other/.git",
+          "target": "../store"
+        }
+      ]
+    }
+  ]
+}

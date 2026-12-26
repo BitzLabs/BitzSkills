@@ -1,0 +1,40 @@
+{
+  "exitCode": 3,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.19.0",
+    "operation": "scope",
+    "status": "error",
+    "base": null,
+    "requested": [],
+    "compared": [],
+    "waiting": [],
+    "added": [],
+    "outside": [],
+    "outsideWorkspace": [],
+    "inside": [],
+    "excluded": {
+      "journal": [],
+      "plans": [],
+      "records": [],
+      "taskDocuments": [],
+      "generated": []
+    },
+    "diagnostics": [
+      {
+        "code": "SCOPE-TASK-UNREADABLE",
+        "severity": "error",
+        "path": ".spec/tasks/module",
+        "line": null
+      },
+      {
+        "code": "SCOPE-TASK-UNREADABLE",
+        "severity": "error",
+        "path": ".spec/tasks/repo",
+        "line": null
+      }
+    ]
+  }
+}

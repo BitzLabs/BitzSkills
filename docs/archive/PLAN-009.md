@@ -117,3 +117,44 @@ PLAN-004 で作った ArchCheck と BranchCoverageCheck（REQ-008）は、手で
 - `changes` の重なる TASK（REQ-008、`tests/tools/`）は、変更がすべて終わってから証拠を集める（提案40 の発見18）
 - レビューの依頼には、品質の記録を `validate_quality.py` で確かめることを書く（提案40 の発見16）
 - `main` へ統合した後でなければ確かめられないことは、P2 でなく P3 の条件にした（提案40 の発見19）
+
+<details>
+<summary>この仕様で登場する用語</summary>
+
+| ID | 用語 | 識別子 | 定義 |
+|---|---|---|---|
+| `TERM-CONF-001` | 適合fixture | `fixtureId` | Coreに依存せずに固定した、適合試験の入力と期待値の組。1件は、1回の起動、1つの原因、1つの状態、1つの終了コードに限る |
+| `TERM-CONF-003` | 適合試験 | `run_conformance.py` | Coreに対して適合fixtureを実行する試験 |
+| `TERM-CONF-004` | 単体試験 | `tests/bitz-core/` | Core固有の試験 |
+| `TERM-CONF-006` | 監査 | `validate_conformance.py` | JSONの例、スキーマ、EBNF、診断レジストリ、matrix、リンクを検査すること。自然言語の意味は検査しない |
+| `TERM-CONF-014` | Step | `--step N` | 実装計画の工程の単位。0、0-P、0B、1〜6がある |
+| `TERM-CTX-004` | 目的 | `--purpose` | 閉包の規則を選ぶ指定。解釈、実装、検証の3つ |
+| `TERM-EARS-004` | 発動条件 | `[ALWAYS]`, `[WHEN]`, `[WHILE]`, `[WHERE]`, `[IF_ERROR]`, `activation` | 規範文が適用される条件。1文に1つ |
+| `TERM-EARS-005` | 規範強度 | `[MUST]`, `[SHOULD]`, `[MAY]`, `modality` | 義務の強さ。`MUST`は必須、`SHOULD`は推奨、`MAY`は任意 |
+| `TERM-EARS-006` | 理由 | `[REASON]`, `reason` | `SHOULD`の理由。`MUST`と`MAY`には付けない |
+| `TERM-EARS-007` | 処理種別 | `[THEN]`, `[GENERATE]`, `[CONSTRAINT]`, `operation` | `THEN`は観測できる応答、`GENERATE`は推論を伴う成果物の生成、`CONSTRAINT`は実装・品質・非機能・禁止の制約 |
+| `TERM-FLOW-005` | 純粋核 | - | 値を受け取って値を返し、ファイル、環境、時刻、乱数、通信、プロセス、画面を直接扱わない部分 |
+| `TERM-FLOW-007` | 試験の層 | `unit`, `integration`, `e2e`, `arch`, `conformance` | 使ってよい外部への依存で分けた試験の区分 |
+| `TERM-FLOW-008` | 分岐カバレッジ | - | コードの分岐のうち、試験が通したものの割合。純粋核の変更した行の分岐で測る |
+| `TERM-OPS-001` | 検査 | `check` | 仕様文書、関係、トレース、Gitの差分を静的に検査する操作 |
+| `TERM-OPS-010` | 検証 | `verify` | 対象規範文に対応するテストコマンドを実行する操作 |
+| `TERM-PROD-002` | Core | `bitz-core`, `bitz` | EARS-AIの構文解析と意味中間表現、仕様文書モデル、閉包とコンテキストのハッシュ値、静的検査、テストコマンドの実行、共通の結果・診断・終了コード・レポートを所有する実装 |
+| `TERM-PROD-003` | `bitz`コマンド | `bitz` | Coreを起動するコマンド。どの導入経路でも名前は`bitz`とする |
+| `TERM-PROD-004` | 公開操作 | `context`, `check`, `verify`, `doctor` | Coreが提供する4つの操作 |
+| `TERM-PROD-006` | スキル | `bitz-sdd` | Agent Pluginsの`skills/`に置く自然言語の手順で、アダプターの一形態。通常の利用では`bitz-core`とSDD用のスキル（`bitz-sdd`）を導入する |
+| `TERM-PROD-007` | プラグイン | `bitz-core`, `bitz-sdd` | Agent Plugins準拠の配布単位。`bitz-core`、`bitz-sdd`、任意の独立した拡張がある |
+| `TERM-REL-001` | 関係 | `relations`, `relation` | 文書から文書または規範文への型付きの参照 |
+| `TERM-REL-002` | 関係型 | `requires`, `refines`, `addresses`, `supersedes`, `related` | 関係の種類。本文では識別子で書く |
+| `TERM-REL-026` | カバレッジ | `coverage` | 対象規範文を規範強度ごとに、全体、対応済み、テスト済み、未対応、未テストに分けた集計 |
+| `TERM-RES-001` | 結果 | `schemas/result.schema.json` | すべての操作が共有する結果の形 |
+| `TERM-RES-002` | 状態（結果の） | `status` | 操作全体またはワークスペースごとの結果。値は TECH-001 §1.3 の表のとおり |
+| `TERM-RES-005` | 終了コード | - | 0〜3は結果の状態に対応する。4は引数不正 |
+| `TERM-SPEC-003` | 要求（REQ） | `REQ`, `kind: requirement` | 利用者が期待する振る舞い、または制約を記述する中心的な契約 |
+| `TERM-SPEC-005` | 決定記録（ADR） | `ADR`, `kind: decision` | 重要な判断と理由の記録。実装パスやテストコマンドを所有しない |
+| `TERM-SPEC-006` | タスク（TASK） | `TASK`, `kind: task` | 進行中の作業を一時的に分割したもの。要求やIssueの代わりではない |
+| `TERM-SPEC-007` | 文書ID | `id`, `documentId` | ワークスペースの中で一意な、意味を持たない安定した識別子。形式は接頭辞、`-`、3桁以上の数字 |
+| `TERM-SPEC-011` | 文書の状態 | `status` | 種別ごとの状態。REQとTECHは`draft`、`approved`、`outdated`、`rejected`。ADRは`proposed`、`accepted`、`rejected`、`superseded`。TASKは`open`、`done`、`cancelled` |
+| `TERM-SPEC-020` | 変更許可パス | `changes` | TASKのフロントマターのフィールド。変更してよいファイルのパスと、末尾が`/`のディレクトリの接頭辞を並べる |
+| `TERM-SPEC-024` | 基準版 | `--base`, `revision.base` | Gitで比較する元の版。`--base`があればそのコミット、なければ`HEAD` |
+
+</details>

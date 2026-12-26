@@ -1,0 +1,73 @@
+# BitzSkills の Git と GitHub の運用の方針（ADR-110、REQ-016）。
+# キーの意味は plugins/bitz-github/spec/01_policy.md §4 にある。規則の正本は AGENTS.md で、食い違えば厳しい方に従う。
+# 確かめ方: python3 plugins/bitz-github/skills/github-setup/scripts/github_setup.py check
+
+schemaVersion = "1.0"
+
+[branch]
+prefixes = ["feat/", "fix/", "spec/", "test/", "docs/", "chore/", "claude/", "codex/"]
+nameStyle = "any"                # AGENTS.md は名前の形を定めていない。基本の形は ADR-111 による
+allowForcePush = false
+allowDeletion = false
+bypassActors = []
+deleteAfterMerge = true          # GitHub の自動削除。エージェントは削除しない（提案49 D9）
+
+[worktree]                       # AGENTS.md の「並行開発と worktree 運用」
+use = "when-needed"
+directory = ".worktrees"
+
+[merge]
+methods = ["merge", "rebase"]
+defaultMethod = "rebase"         # コミットの ID を記録する PR は merge（AGENTS.md のコミット・PR 規約）
+requirePullRequest = true
+requireUpToDate = true           # 提案49 D7。取り込んだ PR は merge で統合する（AGENTS.md）
+requiredApprovals = 0
+requiredChecks = [
+  "Coreの単体試験",
+  "Coreの適合試験",
+  "適合fixtureの監査",
+  "bitz-sddの単体試験と受入れのfixture",
+  "bitz-githubの試験と構造の検査",
+  "スキル評価契約の監査",
+]
+
+[verify]
+commands = [
+  ["bitz", "check", "--full"],
+  ["bitz-sdd", "lint"],
+  ["bitz-sdd", "doc", "build", "--check"],
+]
+
+[actions]
+defaultPermissions = "read"
+canApprovePullRequests = false
+allowedActions = "all"
+
+[security]                       # 提案49 D8（2026-12-22 に適用）
+secretScanning = true
+pushProtection = true
+dependencyAlerts = true
+privateVulnerabilityReporting = true
+
+[files]
+required = ["LICENSE"]
+
+[issue]                          # 2026-12-23 に利用者が決定（PLAN-017 の P3）
+language = "reporter"            # 報告者の言語に合わせる
+needsInfoDays = 14
+
+[issue.labels]
+bug = "bug"
+enhancement = "enhancement"
+documentation = "documentation"
+question = "question"
+needsTriage = "needs-triage"
+needsInfo = "needs-info"
+accepted = "accepted"
+duplicate = "duplicate"
+wontfix = "wontfix"
+
+[automation]                     # 書いていない操作は ask（人の承認）
+push = "auto"                    # 作業ブランチだけ（AGENTS.md の Git操作の承認）
+merge = "ask"                    # 提案49 D5
+closeIssue = "ask"               # 提案49 D6

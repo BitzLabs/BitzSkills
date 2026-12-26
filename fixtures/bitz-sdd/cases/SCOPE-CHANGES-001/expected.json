@@ -1,0 +1,83 @@
+{
+  "exitCode": 1,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.19.0",
+    "operation": "scope",
+    "status": "failed",
+    "base": "{{commit:1}}",
+    "requested": [],
+    "compared": [
+      {
+        "id": "TASK-001",
+        "path": ".spec/tasks/TASK-001.md"
+      }
+    ],
+    "waiting": [],
+    "added": [],
+    "outside": [
+      "lib/committed.txt",
+      "lib/new-name.txt",
+      "lib/removed.txt",
+      "lib/restored.txt",
+      "lib/staged.txt",
+      "lib/worktree.txt",
+      "untracked.txt"
+    ],
+    "outsideWorkspace": [],
+    "inside": [
+      {
+        "path": "README.md",
+        "tasks": [
+          "TASK-001"
+        ]
+      },
+      {
+        "path": "src/committed.txt",
+        "tasks": [
+          "TASK-001"
+        ]
+      },
+      {
+        "path": "src/new/untracked.txt",
+        "tasks": [
+          "TASK-001"
+        ]
+      },
+      {
+        "path": "src/old.txt",
+        "tasks": [
+          "TASK-001"
+        ]
+      },
+      {
+        "path": "src/removed.txt",
+        "tasks": [
+          "TASK-001"
+        ]
+      },
+      {
+        "path": "src/restored.txt",
+        "tasks": [
+          "TASK-001"
+        ]
+      },
+      {
+        "path": "src/staged.txt",
+        "tasks": [
+          "TASK-001"
+        ]
+      }
+    ],
+    "excluded": {
+      "journal": [],
+      "plans": [],
+      "records": [],
+      "taskDocuments": [],
+      "generated": []
+    },
+    "diagnostics": []
+  }
+}

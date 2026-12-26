@@ -160,6 +160,7 @@ class PureClassificationTests(unittest.TestCase):
             "plugins/bitz-core/src/bitz/cli.py",
             ".github/workflows/ci.yml",
             "AGENTS.md",
+            "schemas/core/result.schema.json",
             "docs/02.設計書/01.md",
             ".spec/tasks/TASK\x00.md",
             ".spec/tasks/TASK\n.md",
@@ -201,7 +202,7 @@ class PureClassificationTests(unittest.TestCase):
             "docs/",
             "docs/01.検討資料/01_概要.md",
             "docs/02.設計書/10_決定記録/ADR-109.md",
-            "docs/03.詳細設計/schemas/result.schema.json",
+            "docs/03.詳細設計/unmanaged.md",
             "docs/04.提案資料/43_仕様文書からのドキュメント生成と用語集の設計.md",
             "docs/表記規則.md",
             "docs/用語集.md",
@@ -275,6 +276,7 @@ class PureClassificationTests(unittest.TestCase):
             "docs/book/.md",
             "docs/book/a.txt",
             "docs/unknown.md",
+            "schemas/core/result.schema.json",
         ):
             with self.subTest(excluded=excluded):
                 decision = ci_changes.classify_changes(
@@ -452,8 +454,34 @@ class PureClassificationTests(unittest.TestCase):
         self.assertIn("\\x0a## injected_heading\\x0d\\x0a", summary)
         self.assertIn("\\x0a## injected_block.md", summary)
         self.assertIn("\\x00\\x7f.md", summary)
-        self.assertIn("`` .spec/journal/b\\x0d\\x0ac\\x09`code`\\x00\\x7f.md ``".replace("`` ", "``").replace(" ``", "``"), summary)
-        self.assertIn("```` ```markdown\\x0a# heading\\x0a``` ````", summary)
+        self.assertIn("- `.spec/journal/b\\x0d\\x0ac\\x09\\x60code\\x60\\x00\\x7f.md`\n", summary)
+        self.assertIn("- `\\x60\\x60\\x60markdown\\x0a# heading\\x0a\\x60\\x60\\x60`\n", summary)
+
+    def test_paths_stay_inside_one_code_span(self) -> None:
+        """どんな文字の並びでも、パスは1つのコードスパンに収まり、囲みのほかのバッククォートが出ない。"""
+        paths = tuple(f"a{'`' * count} <b>x</b> [l](https://example.invalid) {'`' * count}z" for count in (1, 2, 79, 80, 85, 200))
+        paths += ("`", " ` ", "rtl\u202etxt", "line\u2028x", "nbsp\u00a0x", "bad\udcff", "tag\U000e0041x", "日本語/資料.md")
+        decision = ci_changes.ChangeDecision(spec_only=False, run_full=True, event_name="pull_request", changed_paths=paths)
+        summary = ci_changes.format_github_summary(ci_changes.EvaluationResult(decision=decision, base_sha="a" * 40))
+        listed = summary.split("#### 変更パス一覧\n\n")[1].split("\n")[:-1]
+        self.assertEqual(len(listed), len(paths))
+        for line in listed:
+            with self.subTest(line=line[:60]):
+                self.assertTrue(line.startswith("- `") and line.endswith("`"))
+                self.assertEqual(line.count("`"), 2)
+                self.assertTrue(line.isprintable())
+        self.assertIn("- `rtl\\u202etxt`", listed)
+        self.assertIn("- `tag\\U000e0041x`", listed)
+        self.assertIn("- `日本語/資料.md`", listed)
+
+    def test_log_does_not_contain_runner_commands(self) -> None:
+        """ログの JSON は値を保ち、`##[` と、印字できない文字をそのまま含まない。行の先頭が `::` にもならない。"""
+        payload = {"changed_paths": ["##[error]x.md", "a\n::error::y.md", "rtl\u202etxt", "line\u2028x", "日本語.md", "\\##[x"]}
+        log = ci_changes.format_log(payload)
+        self.assertEqual(json.loads(log), payload)
+        self.assertNotIn("##[", log)
+        for line in log.split("\n"):
+            self.assertTrue(line.isprintable() and not line.lstrip().startswith("::"), line)
 
 
 class GitIntegrationTests(unittest.TestCase):
@@ -799,7 +827,8 @@ class GitIntegrationTests(unittest.TestCase):
         excluded_paths = [
             "docs/01.検討資料/note.md",
             "docs/02.設計書/design.md",
-            "docs/03.詳細設計/schemas/result.schema.json",
+            "docs/03.詳細設計/unmanaged.md",
+            "schemas/core/result.schema.json",
             "docs/04.提案資料/43.md",
             "docs/表記規則.md",
             "docs/用語集.md",

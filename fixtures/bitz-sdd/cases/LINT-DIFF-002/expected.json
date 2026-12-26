@@ -1,0 +1,25 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.19.0",
+    "operation": "lint",
+    "status": "passed_with_warnings",
+    "diagnostics": [
+      {
+        "code": "ADR-SIZE",
+        "severity": "warning",
+        "path": ".spec/decisions/ADR-001.md",
+        "line": null
+      },
+      {
+        "code": "GLOSSARY-FORBID-TERM",
+        "severity": "warning",
+        "path": ".spec/requirements/REQ-001.md",
+        "line": 11
+      }
+    ]
+  }
+}

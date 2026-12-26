@@ -58,3 +58,54 @@ PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=<worktree絶対パス>/plugins/bitz-core/sr
 
 検査は合成workspaceの公開CLIを読取り実行し、偽のready、証拠不足、未成立の独立性、重大事項の相殺を拒否する。
 製品の実証、モデル評価、総合品質の認定とは別の検査である。
+
+## 記録補助スクリプト（quality_doc.py）
+
+[scripts/quality_doc.py](scripts/quality_doc.py)（純粋核: [scripts/quality_core.py](scripts/quality_core.py)）は、`plan.json`・`review.json` のひな形生成、Core 観測結果の取込み、証拠ファイルの SHA-256 記入を機械的に補助するスタンドアロン CLI である。
+すべてのサブコマンドは標準出力に `certifiesQuality: false` を含む JSON を返し、品質の合否・リスク判断・独立性・承認を認定しない。`decision` や `planningStatus` は自動で昇格させず、更新後に明示更新が必要な差分が残る場合は `validationErrors` に返す。
+
+```text
+# 1. plan.json のひな形生成（既存ファイルがある場合は --overwrite なしで拒否）
+uv run --project plugins/bitz-core --with jsonschema==4.23.0 \
+  python plugins/bitz-quality/scripts/quality_doc.py init-plan \
+  --output .spec/extensions/bitz-quality/TASK-060/plan.json \
+  --band Q2 --commit <40桁hex> --origin REQ-028 --origin TASK-060
+
+# 2. review.json のひな形生成（--plan から required 証拠と riskBand を引継ぎ）
+uv run --project plugins/bitz-core --with jsonschema==4.23.0 \
+  python plugins/bitz-quality/scripts/quality_doc.py init-review \
+  --output .spec/extensions/bitz-quality/TASK-060/review.json \
+  --plan .spec/extensions/bitz-quality/TASK-060/plan.json \
+  --commit <40桁hex> --impl-run-id <実装ID> --review-run-id <レビューID>
+
+# 3. Core 出力の取込み（実バイト列の SHA-256 と元 JSON を保持。--replace で同一 operation/role を置換）
+uv run --project plugins/bitz-core --with jsonschema==4.23.0 \
+  python plugins/bitz-quality/scripts/quality_doc.py add-core \
+  .spec/extensions/bitz-quality/TASK-060/review.json \
+  --input <Core出力JSON> --source <記録用パス> --argv bitz check --format json
+
+# 4. 証拠ファイルの SHA-256 記入・再計算（安全な相対パスのみ許可、シンボリックリンク拒否）
+uv run --project plugins/bitz-core --with jsonschema==4.23.0 \
+  python plugins/bitz-quality/scripts/quality_doc.py update-evidence \
+  .spec/extensions/bitz-quality/TASK-060/review.json \
+  --workspace . \
+  --evidence quality-plan=.spec/extensions/bitz-quality/TASK-060/plan.json \
+  --evidence diff-review=.spec/extensions/bitz-quality/TASK-060/diff.patch
+
+# 5. 後続の無関係な変更で古くなった品質証拠への再確認記録（revalidated）の付与
+#    元の subjectCommit・source・sha256 は変更しない。--at 省略時は UTC ISO 8601 日時を補完する。
+#    既に revalidated がある要素を上書きする場合は --replace を付ける。
+uv run --project plugins/bitz-core --with jsonschema==4.23.0 \
+  python plugins/bitz-quality/scripts/quality_doc.py revalidate-evidence \
+  .spec/extensions/bitz-quality/TASK-060/review.json \
+  --evidence-id quality-plan --evidence-id diff-review \
+  --commit <再確認コミット40桁hex> \
+  --by <再確認者> \
+  --reason "<対象コード・要求に影響しない変更であることを確認した根拠>" \
+  --checked-path <確認した正規相対パス>
+```
+
+`--refresh` を `update-evidence` に渡すと、既存の `collectedEvidence` 全項目の SHA-256 を再計算する。
+`revalidate-evidence` は、`validate_quality.py` の規則に適合する `review.json` のみを原子的に書き込み、元の `source` ファイルの実ファイル照合は行わない（`bitz-sdd` 側が `source` の一致と安全条件を評価する）。
+`add-core` で `--exit-code 4` を指定した場合は入力ファイルを JSON 解析せず実バイト列から SHA-256 を算出し、`status: null`・`rawResult: null` で記録する（`--operation` と非空の `--stderr` が必須）。
+`add-core` のコマンド引数記録に既知オプションと同名のフラグ（例: `--cwd`）や後ろの位置引数を含める場合は、`--argv-json '["bitz","check","--cwd","/tmp"]'` で JSON 配列として渡すか、`--argv bitz check --cwd /tmp -- review.json` のように `--` で終端を明示する（`--argv` と `--argv-json` の同時指定は不可）。

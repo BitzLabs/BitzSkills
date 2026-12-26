@@ -1,0 +1,34 @@
+{
+  "exitCode": 3,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.19.0",
+    "operation": "scope",
+    "status": "error",
+    "base": null,
+    "requested": [],
+    "compared": [],
+    "waiting": [],
+    "added": [],
+    "outside": [],
+    "outsideWorkspace": [],
+    "inside": [],
+    "excluded": {
+      "journal": [],
+      "plans": [],
+      "records": [],
+      "taskDocuments": [],
+      "generated": []
+    },
+    "diagnostics": [
+      {
+        "code": "DOC-CONFIG-SCHEMA",
+        "severity": "error",
+        "path": ".spec/extensions/bitz-doc.yaml",
+        "line": null
+      }
+    ]
+  }
+}

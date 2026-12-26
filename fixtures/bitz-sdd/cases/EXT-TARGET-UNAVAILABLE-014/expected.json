@@ -1,0 +1,38 @@
+{
+  "exitCode": 3,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.19.0",
+    "operation": "scope",
+    "status": "error",
+    "base": null,
+    "requested": [
+      "TASK-001",
+      "TASK-008",
+      "TASK-009"
+    ],
+    "compared": [],
+    "waiting": [],
+    "added": [],
+    "outside": [],
+    "outsideWorkspace": [],
+    "inside": [],
+    "excluded": {
+      "journal": [],
+      "plans": [],
+      "records": [],
+      "taskDocuments": [],
+      "generated": []
+    },
+    "diagnostics": [
+      {
+        "code": "EXT-TARGET-UNAVAILABLE",
+        "severity": "error",
+        "path": null,
+        "line": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,182 @@
+schemaVersion: "1.0"
+order: "4"
+domain: "EARS-AI"
+terms:
+  - id: "TERM-EARS-001"
+    ja: "EARS-AI"
+    en: "EARS-AI"
+    identifiers:
+      - "earsAi"
+    definition: "自然言語の要求へ、安定したID、実行主体、発動条件、規範強度、期待結果を付ける要求記述言語"
+    definedBy:
+      - "TECH-014"
+    notes: "製品名。定義元: 設計書README §2（未移管）、TECH-014 §1"
+  - id: "TERM-EARS-002"
+    ja: "規範文"
+    en: "statement"
+    identifiers:
+      - "statement"
+    definition: "IDを持つ1行の要求の文。行の継続を認めない"
+    definedBy:
+      - "TECH-014"
+    forbid:
+      - "規範行"
+    notes: "文脈依存の非推奨語（forbid 除外）: 句。識別子補足: EBNFの `statement`。定義元: TECH-014 §2.1、TECH-014 §4"
+  - id: "TERM-EARS-003"
+    ja: "実行主体"
+    en: "actor"
+    identifiers:
+      - "[ACTOR:<identifier>]"
+      - "actor"
+    definition: "応答、生成、制約の遵守に責任を負う主体。作成者、承認者、所有チームではない"
+    definedBy:
+      - "TECH-014"
+    notes: "ユースケースの「アクター」とは別。定義元: TECH-014 §2.2"
+  - id: "TERM-EARS-004"
+    ja: "発動条件"
+    en: "activation"
+    identifiers:
+      - "[ALWAYS]"
+      - "[WHEN]"
+      - "[WHILE]"
+      - "[WHERE]"
+      - "[IF_ERROR]"
+      - "activation"
+    definition: "規範文が適用される条件。1文に1つ"
+    definedBy:
+      - "TECH-014"
+    notes: "定義元: TECH-014 §2.3"
+  - id: "TERM-EARS-005"
+    ja: "規範強度"
+    en: "modality"
+    identifiers:
+      - "[MUST]"
+      - "[SHOULD]"
+      - "[MAY]"
+      - "modality"
+    definition: "義務の強さ。`MUST`は必須、`SHOULD`は推奨、`MAY`は任意"
+    definedBy:
+      - "TECH-014"
+    forbid:
+      - "要求レベル"
+    notes: "定義元: TECH-014 §2.4"
+  - id: "TERM-EARS-006"
+    ja: "理由"
+    en: "reason"
+    identifiers:
+      - "[REASON]"
+      - "reason"
+    definition: "`SHOULD`の理由。`MUST`と`MAY`には付けない"
+    definedBy:
+      - "TECH-014"
+    notes: "定義元: TECH-014 §2.4"
+  - id: "TERM-EARS-007"
+    ja: "処理種別"
+    en: "operation"
+    identifiers:
+      - "[THEN]"
+      - "[GENERATE]"
+      - "[CONSTRAINT]"
+      - "operation"
+    definition: "`THEN`は観測できる応答、`GENERATE`は推論を伴う成果物の生成、`CONSTRAINT`は実装・品質・非機能・禁止の制約"
+    definedBy:
+      - "TECH-014"
+    notes: "結果の`operation`（操作名）とは別。定義元: TECH-014 §2.5"
+  - id: "TERM-EARS-008"
+    ja: "拡張タグ"
+    en: "extension"
+    identifiers:
+      - "[<namespace>:<TERM>]"
+      - "[<namespace>:<TERM>=<value>]"
+      - "extensions"
+    definition: "規範文に付ける名前空間付きのタグ。値は省略できる。Core 1.0は意味を解釈せずに保持する"
+    definedBy:
+      - "TECH-014"
+    notes: "拡張フィールドとは別。定義元: TECH-014 §3"
+  - id: "TERM-EARS-009"
+    ja: "Coreタグ"
+    en: "Core tag"
+    definition: "EARS-AI Coreが定める13のタグ（`[ACTOR:<identifier>]`、`[ALWAYS]`、`[WHEN]`、`[WHILE]`、`[WHERE]`、`[IF_ERROR]`、`[MUST]`、`[SHOULD]`、`[MAY]`、`[REASON]`、`[THEN]`、`[GENERATE]`、`[CONSTRAINT]`）。規範文IDと拡張タグは含まない"
+    definedBy:
+      - "TECH-014"
+    notes: "定義元: TECH-014 §3"
+  - id: "TERM-EARS-010"
+    ja: "オペランド"
+    en: "operand"
+    definition: "タグに続けて書く必須の値（発動条件・`[REASON]`・処理種別の後の`text`と、`[ACTOR:`の後の識別子）。値がない、または`text`を正規化した後に空であることをオペランドの不足という"
+    definedBy:
+      - "TECH-014"
+    notes: "定義元: TECH-014 §3"
+  - id: "TERM-EARS-011"
+    ja: "意味中間表現"
+    en: "Semantic IR"
+    definition: "規範文から決定論的に作る派生の表現。ID、位置、実行主体、発動条件、規範強度、理由、処理種別、拡張タグを保持する。正本のファイルとして保存しない"
+    definedBy:
+      - "TECH-014"
+    notes: "文脈依存の非推奨語（forbid 除外）: IR（単独で）。定義元: TECH-014 §1、TECH-014 §6"
+  - id: "TERM-EARS-012"
+    ja: "候補抽出"
+    en: "candidate extraction"
+    definition: "規範文になりうる行を、完全な構文検証とは分けて取り出す処理"
+    definedBy:
+      - "TECH-014"
+    notes: "定義元: TECH-014 §5"
+  - id: "TERM-EARS-013"
+    ja: "走査器"
+    en: "Scanner"
+    definition: "改行を正規化し、行単位の状態機械で規範文の候補を出す部品"
+    definedBy:
+      - "TECH-014"
+    forbid:
+      - "候補Scanner"
+      - "Scanner"
+    notes: "禁止語補足: Scanner（本文で）。定義元: TECH-014 §5"
+  - id: "TERM-EARS-014"
+    ja: "字句解析器"
+    en: "Lexer"
+    definition: "行を左から右へ1回走査してトークンを返す部品"
+    definedBy:
+      - "TECH-014"
+    forbid:
+      - "Lexer"
+    notes: "禁止語補足: Lexer（本文で）。定義元: TECH-014 §4"
+  - id: "TERM-EARS-015"
+    ja: "構文解析器"
+    en: "Parser"
+    definition: "ID、重複、タグの順序、句点などを検証し、同じ入力から同じ意味中間表現を返す部品"
+    definedBy:
+      - "TECH-014"
+    forbid:
+      - "Parser"
+      - "パーサー"
+    notes: "禁止語補足: Parser（本文で）。定義元: TECH-014 §7"
+  - id: "TERM-EARS-016"
+    ja: "直列化器"
+    en: "Serializer"
+    definition: "規範文を正規のタグの順へ整形できるが、意味を変えない部品。Core 1.0は公開の`bitz fmt`を提供しない"
+    definedBy:
+      - "TECH-014"
+    forbid:
+      - "Serializer"
+    notes: "禁止語補足: Serializer（本文で）。定義元: TECH-014 §7"
+  - id: "TERM-EARS-017"
+    ja: "適合レベル"
+    en: "conformance level"
+    identifiers:
+      - "C0"
+      - "C1"
+      - "C2"
+      - "C3"
+    definition: "EARS-AIへの適合の段階。C0 Syntax、C1 Core、C2 Trace、C3 Verified"
+    definedBy:
+      - "TECH-015"
+    notes: "識別子補足: `C0`〜`C3`。定義元: TECH-015 §1"
+  - id: "TERM-EARS-018"
+    ja: "正本言語"
+    en: "language"
+    identifiers:
+      - "language"
+    definition: "ワークスペースの規範文に使う言語"
+    definedBy:
+      - "TECH-014"
+    notes: "定義元: TECH-014 §10"

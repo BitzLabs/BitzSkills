@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.0",
+  "id": "LINT-DIFF-002",
+  "description": "基準版に既存在警告がある状態で --only-new-warnings を指定しない通常の lint は既存在警告をそのまま全件返し passed_with_warnings・終了コード 0 になる",
+  "covers": [
+    "ADR-SIZE",
+    "GLOSSARY-FORBID-TERM"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work"
+    }
+  ]
+}

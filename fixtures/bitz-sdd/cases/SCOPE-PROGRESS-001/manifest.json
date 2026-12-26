@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "1.0",
+  "id": "SCOPE-PROGRESS-001",
+  "description": "基準版か今の版で open の TASK（done、cancelled にした、文書を消した、open に戻した）と、新しく作って done にした TASK を比べ、消した TASK の範囲は空とし、ほかの TASK の文書は範囲の外になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "scope",
+    "--base",
+    "{{commit:1}}",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work",
+      "delete": [
+        ".spec/tasks/TASK-003.md",
+        ".spec/tasks/TASK-006.md"
+      ],
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    }
+  ]
+}

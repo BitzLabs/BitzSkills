@@ -37,7 +37,7 @@ from bitz import verify as verify_mod
 from bitz.cliargs import parse_argv
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-RESULT_SCHEMA = REPO_ROOT / "docs" / "03.詳細設計" / "schemas" / "result.schema.json"
+RESULT_SCHEMA = REPO_ROOT / "schemas" / "core" / "result.schema.json"
 
 CONFIG = 'schemaVersion: "1.0"\nlanguage: ja\nearsAi: "1.0"\n'
 # `verify`が実行できるよう、どのワークスペースにも成功するコマンドを置く。

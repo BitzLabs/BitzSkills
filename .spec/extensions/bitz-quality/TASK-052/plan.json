@@ -1,0 +1,854 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "quality-plan",
+  "advisory": true,
+  "planningStatus": "proposed",
+  "subjectCommit": "08c92c79de124c9d2832922c74dc4f75ab3587c7",
+  "originIds": [
+    "REQ-022:AC-01",
+    "REQ-022:AC-02",
+    "REQ-022:AC-03",
+    "REQ-022:AC-04",
+    "REQ-022:AC-05",
+    "REQ-022:AC-06",
+    "REQ-022:AC-07",
+    "REQ-022:AC-08",
+    "REQ-022:AC-09",
+    "REQ-022:AC-10",
+    "TASK-052"
+  ],
+  "goal": "作業ブランチとワークツリーを消す前に、統合の確実な証拠と、失う変更の有無を、読み取りだけで確かめる。失う作業があるか、確かめられない場合を、消してよいと示さない",
+  "risk": {
+    "band": "Q2",
+    "rationale": "削除の判断の直前に使う公開契約である。誤った safe は、統合していない作業を失わせる。道具は読み取りだけを行い、削除は承認の範囲で別に行うので Q3 にはしない",
+    "areas": {
+      "function": {
+        "minimumBand": "Q2",
+        "rationale": "統合の証拠、途中の操作のあるワークツリー、理由の優先の組合せは、境界の取り違えが起きやすい",
+        "openQuestions": []
+      },
+      "data": {
+        "minimumBand": "Q2",
+        "rationale": "道具は書き込まないが、結果をもとに、戻せない削除が行われる。失う作業の見落としを防ぐ必要がある",
+        "openQuestions": []
+      },
+      "security": {
+        "minimumBand": "Q2",
+        "rationale": "信頼できない PR の応答と、Git の内部のファイルを扱う。GET 以外の要求、Git への書き込み、変更されたファイルの名前と認証情報の出力を防ぐ必要がある",
+        "openQuestions": []
+      },
+      "compatibility": {
+        "minimumBand": "Q2",
+        "rationale": "JSON の結果は github-pr スキルが使う公開契約である。今の policy、check、start-check、merge-check の結果を変えない",
+        "openQuestions": []
+      },
+      "reliability": {
+        "minimumBand": "Q2",
+        "rationale": "浅い履歴、手元にない起点、場所のないワークツリー、通信の失敗、確認の間の変化を、失う作業がないことと取り違えない必要がある",
+        "openQuestions": []
+      },
+      "performance": {
+        "minimumBand": "Q1",
+        "rationale": "管理用のディレクトリとワークツリーを順に読む。時間の目標は設けない",
+        "openQuestions": []
+      },
+      "supply-chain": {
+        "minimumBand": "Q1",
+        "rationale": "実行時の依存を標準ライブラリと gh と git に限る。開発時の jsonschema、ruff、coverage は既存の固定した版を使う",
+        "openQuestions": []
+      },
+      "operations": {
+        "minimumBand": "Q1",
+        "rationale": "CI に専用のジョブを加えるが、必須のチェックにはしない。既存の必須のジョブを弱めない",
+        "openQuestions": []
+      }
+    },
+    "downgradeApproval": null
+  },
+  "flow": "full",
+  "independentReviewPlanned": true,
+  "coreResults": [
+    {
+      "operation": "context",
+      "status": "passed",
+      "exitCode": 0,
+      "source": ".spec/extensions/bitz-quality/TASK-052/context-TASK-052.json",
+      "sha256": "1df18b7daef7a0fc99dc7cc8b6d83d314503d682b5de95aa4c5584b630bcc98c",
+      "subjectCommit": "08c92c79de124c9d2832922c74dc4f75ab3587c7",
+      "role": "current_gate",
+      "roleReason": "片付けの前の確認の規範をコミットした後の作業ツリーで取得した interpret 用 context の一次結果。revision.dirty は false、resolution.complete は true",
+      "argv": [
+        "bitz",
+        "context",
+        "TASK-052",
+        "--purpose",
+        "interpret",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "stderr": "",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "context",
+        "status": "passed",
+        "purpose": "interpret",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "roots": [
+          "TASK-052"
+        ],
+        "contextDigest": "sha256:94b34e0c331619e7f514050f6578731255422580af853091b621ff4c5751885a",
+        "revision": {
+          "commit": "08c92c79de124c9d2832922c74dc4f75ab3587c7",
+          "dirty": false
+        },
+        "resolution": {
+          "complete": true,
+          "documentCount": 7,
+          "unresolvedStrongRelations": 0
+        },
+        "projection": {
+          "detail": "standard",
+          "expanded": []
+        },
+        "documents": [
+          {
+            "id": "TASK-052",
+            "kind": "task",
+            "status": "open",
+            "role": "root",
+            "path": ".spec/tasks/TASK-052.md",
+            "projection": "full",
+            "reachedBy": [
+              "root"
+            ],
+            "statementRefs": [],
+            "frontmatter": {
+              "id": "TASK-052",
+              "title": "作業ブランチとワークツリーを消す前の確認を作る",
+              "status": "open",
+              "relations": {
+                "addresses": [
+                  "REQ-022:AC-01",
+                  "REQ-022:AC-02",
+                  "REQ-022:AC-03",
+                  "REQ-022:AC-04",
+                  "REQ-022:AC-05",
+                  "REQ-022:AC-06",
+                  "REQ-022:AC-07",
+                  "REQ-022:AC-08",
+                  "REQ-022:AC-09",
+                  "REQ-022:AC-10"
+                ],
+                "requires": [
+                  "TASK-051"
+                ]
+              },
+              "changes": [
+                ".spec/extensions/bitz-quality/TASK-052/",
+                ".spec/extensions/bitz-sdd/TASK-052/",
+                ".spec/requirements/REQ-022.md",
+                "plugins/bitz-github/",
+                "tests/bitz-github/",
+                "tests/tools/arch-config-github.json",
+                "tests/unit/bitz-github/"
+              ]
+            },
+            "bodyText": "# TASK-052 作業ブランチとワークツリーを消す前の確認を作る\n\n## Objective\n\nCleanupCheck を作る（REQ-022）。\n\n構造メモ:\n\n- 責務: 証拠の判定は、祖先の関係と PR の状態から、統合済みか、統合していないか、確かめられないかを返す。状態の判定は、ワークツリーの一覧と状態から、失う作業を返す。\n- 境界: 証拠の合成、結果と終了コード、表示の組立てを純粋核とする。`git` と `gh` の起動を外殻とする。\n- 試験の層: 証拠の合成と結果は `unit`、AC-01〜AC-10 の結合は、実際の Git と `gh` の代役を使う `integration` で確かめる。\n\n## Completion Criteria\n\n- REQ-022 の Verification に挙げた履歴とワークツリーの状態の試験がある\n- 規範に、リベースと二分探索の途中のワークツリーを見つける方法がある\n- 統合していない作業を `safe` とする経路がないことを、変異を入れた複製で確かめている\n- 対象のブランチを使うワークツリーがない場合、メインの作業ツリーの場合、追加のワークツリーの場合の試験がある\n- AC-01〜AC-10 を REQ-022 の `tests` に登録し、`record verify` が通過している\n- 規範の各文に試験があり、期待値は規範から決めている\n- 依存の向きと分岐カバレッジの検査を専用の設定で実行し、通っていない分岐を1つずつ説明している\n- 代役が受け取った GitHub への要求がすべて GET で、Git の参照、索引、作業ツリーが変わらないことを試験で確かめている\n- 品質の計画、証拠のファイル、作業者と別の担当による独立品質レビューが記録してある\n",
+            "untrustedText": true
+          },
+          {
+            "id": "REQ-022",
+            "kind": "requirement",
+            "status": "approved",
+            "role": "requirement",
+            "path": ".spec/requirements/REQ-022.md",
+            "projection": "full",
+            "reachedBy": [
+              "addresses:TASK-052"
+            ],
+            "statementRefs": [
+              "REQ-022:AC-01",
+              "REQ-022:AC-02",
+              "REQ-022:AC-03",
+              "REQ-022:AC-04",
+              "REQ-022:AC-05",
+              "REQ-022:AC-06",
+              "REQ-022:AC-07",
+              "REQ-022:AC-08",
+              "REQ-022:AC-09",
+              "REQ-022:AC-10"
+            ],
+            "frontmatter": {
+              "id": "REQ-022",
+              "title": "作業ブランチとワークツリーを消す前に、失う作業がないことを確かめる",
+              "status": "approved",
+              "relations": {
+                "requires": [
+                  "REQ-016"
+                ]
+              }
+            },
+            "bodyText": "# REQ-022 作業ブランチとワークツリーを消す前に、失う作業がないことを確かめる\n\n## Intent\n\n統合していないコミットや、コミットしていない変更を、片付けで失うことを防ぐ。rebase や squash で統合するとコミットの ID が変わるので、履歴だけでは統合済みかを決められない。\n同じ変更かどうかを差分から推測すると、空白だけの違い、マージコミットの中の変更、打ち消した変更で誤る。そのため、確実な証拠だけを使い、証拠がなければ人に渡す。\n設計の経緯は、[ADR-111](../../docs/02.設計書/10_決定記録/ADR-111_github-prの確認を読み取りだけの道具にし書き込みはエージェントが承認の範囲で行う.md) にある。\n\n本REQで使う語は次のとおりとする。方針、対象のリポジトリ、規範は、REQ-016 の語と同じとする。\n\n- CleanupCheck: 確認を行うコマンド `cleanup-check`。`github-setup` スキルに同梱するスクリプトとする\n- 対象のブランチ: 引数で指定された、手元のブランチ\n- 起点: GitHub の既定のブランチの、今の先頭のコミット\n- 統合の証拠: 次のどちらか。(a) 対象のブランチの先頭のコミットが、起点であるか、起点の祖先である。(b) 対象のリポジトリの PR で、既定のブランチへ統合済みであり、先頭のコミットが対象のブランチの先頭のコミットと等しいものがある\n- 使うワークツリー: 対象のブランチを取り出しているか、対象のブランチのリベースか二分探索の途中であるワークツリー\n- 結果: `safe`（統合済みで、消しても失う変更がない）、`unsafe`（失う作業があるか、消してはならない）、`unresolved`（確かめられない）の3つ\n- 人の確認: 消す前に、利用者に示して確かめること。要否を、結果と別に、理由とともに示す\n\n## Acceptance Criteria\n\n- [REQ-022:AC-01] [ACTOR:CleanupCheck] [ALWAYS] [MUST] [CONSTRAINT] GitHub への要求を GET だけとし、GitHub の状態、Git の参照と索引、作業ツリーのファイルを変えない。\n- [REQ-022:AC-02] [ACTOR:CleanupCheck] [WHEN] 統合の証拠が1つ以上ある場合 [MUST] [THEN] 統合済みとし、どの証拠によるかと、PR による場合はその番号を示す。\n- [REQ-022:AC-03] [ACTOR:CleanupCheck] [WHEN] 2つの証拠をどちらも調べられ、どちらもない場合 [MUST] [THEN] 統合の証拠がないことと、起点の履歴にないコミットの一覧を、`unsafe` の理由として示す。\n- [REQ-022:AC-04] [ACTOR:CleanupCheck] [WHEN] 使うワークツリーに、索引か作業ツリーの変更、Git が追跡していないファイル、途中のマージ、リベース、チェリーピック、打ち消し、二分探索のどれかがある場合 [MUST] [THEN] 場所と種類ごとの件数を、`unsafe` の理由として示す。\n- [REQ-022:AC-05] [ACTOR:CleanupCheck] [WHEN] 使うワークツリーに、Git が無視するファイルがある場合 [MUST] [THEN] ワークツリーを消すと失われることと、件数と上位の場所を示し、人の確認が要るとする。\n- [REQ-022:AC-06] [ACTOR:CleanupCheck] [WHEN] 対象のブランチが既定のブランチであるか、使うワークツリーがロックされている場合 [MUST] [THEN] 該当するものを、`unsafe` の理由として示す。\n- [REQ-022:AC-07] [ACTOR:CleanupCheck] [WHEN] 使うワークツリーがある場合 [MUST] [THEN] その場所と、メインの作業ツリーか、確認を実行した場所かを示す。\n- [REQ-022:AC-08] [ACTOR:CleanupCheck] [ALWAYS] [MUST] [THEN] 対象のブランチとワークツリーを誰が作ったかは確かめていないことを示す。\n- [REQ-022:AC-09] [ACTOR:CleanupCheck] [IF_ERROR] 通信の失敗、権限の不足、Git の失敗、起点のコミットが手元にないこと、使うワークツリーの場所がないこと、変更を見ないように Git に指定されたファイルが使うワークツリーにあることのために、統合の証拠の有無か、使うワークツリーの状態を確かめられない場合 [MUST] [THEN] 理由と、取得が要るかを、`unresolved` の理由として示す。\n- [REQ-022:AC-10] [ACTOR:CleanupCheck] [ALWAYS] [MUST] [CONSTRAINT] 結果を、`unsafe` の理由が1つ以上あれば `unsafe`（終了コード1）、それがなく `unresolved` の理由があれば `unresolved`（3）、どちらもなく統合済みで、使うワークツリーのすべての状態を確かめられた場合だけ `safe`（0）とし、引数、方針、対象のリポジトリの誤りと、対象のブランチがない場合は終了コード4で終わる。\n\n## Verification\n\n- 証拠の合成、人の確認の要否、結果と終了コードの判定は、純粋核に置き、`unit` の層の試験で確かめる。\n- マージ、rebase、squash のそれぞれで統合した履歴、統合の後にコミットを足した履歴、既定でないブランチへ統合された PR、別のフォークの同じ名前のブランチの PR、閉じただけの PR、リベースの途中のワークツリーを、実際の Git と `gh` の代役で作り、`integration` の層の試験で確かめる。\n- AC-09 の「変更を見ないように Git に指定されたファイル」は、`assume-unchanged` のファイルと、作業ツリーに実際にある `skip-worktree` のファイルとする。sparse checkout で取り出していないだけのファイルは含めない。\n- 証拠の1つがあれば、もう1つを確かめられなくても統合済みとする。\n- ブランチのない（`--detach` の）ワークツリーは、本REQの対象にしない。\n- 試験はまだない。PLAN-015 の P2 で作り、`tests` に登録する。\n",
+            "untrustedText": true
+          },
+          {
+            "id": "TASK-051",
+            "kind": "task",
+            "status": "done",
+            "role": "work",
+            "path": ".spec/tasks/TASK-051.md",
+            "projection": "full",
+            "reachedBy": [
+              "requires:TASK-052"
+            ],
+            "statementRefs": [],
+            "frontmatter": {
+              "id": "TASK-051",
+              "title": "PR を統合する前の確認を作る",
+              "status": "done",
+              "relations": {
+                "addresses": [
+                  "REQ-021:AC-01",
+                  "REQ-021:AC-02",
+                  "REQ-021:AC-03",
+                  "REQ-021:AC-04",
+                  "REQ-021:AC-05",
+                  "REQ-021:AC-06",
+                  "REQ-021:AC-07",
+                  "REQ-021:AC-08",
+                  "REQ-021:AC-09",
+                  "REQ-021:AC-10",
+                  "REQ-021:AC-11",
+                  "REQ-021:AC-12",
+                  "REQ-021:AC-13",
+                  "REQ-021:AC-14",
+                  "REQ-021:AC-15",
+                  "REQ-021:AC-16",
+                  "REQ-021:AC-17",
+                  "REQ-021:AC-18",
+                  "REQ-021:AC-19",
+                  "REQ-021:AC-20",
+                  "REQ-021:AC-21",
+                  "REQ-021:AC-22",
+                  "REQ-021:AC-23",
+                  "REQ-021:AC-24",
+                  "REQ-021:AC-25",
+                  "REQ-021:AC-26",
+                  "REQ-021:AC-27",
+                  "REQ-021:AC-28"
+                ],
+                "requires": [
+                  "TASK-050"
+                ]
+              },
+              "changes": [
+                ".spec/extensions/bitz-quality/TASK-051/",
+                ".spec/extensions/bitz-sdd/TASK-051/",
+                ".spec/requirements/REQ-021.md",
+                "plugins/bitz-github/",
+                "tests/bitz-github/",
+                "tests/tools/arch-config-github.json",
+                "tests/unit/bitz-github/"
+              ]
+            },
+            "bodyText": "# TASK-051 PR を統合する前の確認を作る\n\n## Objective\n\nMergeCheck を作る（REQ-021）。ルールセットと従来のブランチ保護の読み取りは、`check` の部品を使う。\n\n構造メモ:\n\n- 責務: 取得は、PR、コミット、チェック、レビュー、変えたファイル、既定のブランチの先頭を読む。判定は、それらと方針から、止める理由、確かめられない理由、人の承認の要否と理由、使える方法を返す。\n- 境界: 応答の解釈、閉じるキーワードの抽出、判定、表示の組立てを純粋核とする。`gh` の起動を外殻とし、GET の要求だけを作れる今の部品を使う。\n- 試験の層: AC-03〜AC-24、AC-27、AC-28 の判定は `unit`、AC-01、AC-02、AC-25、AC-26 と応答の読み取りは、`gh` の代役を使う `integration` で確かめる。\n\n## Completion Criteria\n\n- 規範に、使う API、条件ごとの判定、`mergeable` を計算し終えていない場合の扱い、閉じるキーワードの形がある\n- 前のコミットのチェックだけが合格し、先頭のコミットのチェックが終わっていない PR を `ready` としない試験がある\n- 読み取りの途中で先頭のコミットが変わる試験がある\n- 権限のない者の承認、前のコミットへの承認、取り消された承認を数えない試験がある\n- 同じ名前の複数の報告と、提供元の違う報告の試験がある\n- 開いている PR で、このリポジトリの設定のもとで GitHub が統合を止めていると示すかを、実装の早い段階で確かめている\n- 規範に、扱わない条件の一覧と、統合を止めていることを示す GitHub の値がある\n- コミットと変えたファイルの一覧が打ち切られた場合に、`ready` としない試験がある\n- PR のブランチで書き換えた方針が使われないことを確かめている\n- 保護の設定を読めない場合に、必須のチェックを方針だけで決めて `ready` としない試験がある\n- AC-01〜AC-28 を REQ-021 の `tests` に登録し、`record verify` が通過している\n- 規範の各文に試験があり、期待値は規範から決めている\n- 依存の向きと分岐カバレッジの検査を専用の設定で実行し、通っていない分岐を1つずつ説明している\n- 代役が受け取った GitHub への要求がすべて GET で、Git の参照、索引、作業ツリーが変わらないことを試験で確かめている\n- 品質の計画、証拠のファイル、作業者と別の担当による独立品質レビューが記録してある\n",
+            "untrustedText": true
+          },
+          {
+            "id": "REQ-016",
+            "kind": "requirement",
+            "status": "approved",
+            "role": "requirement",
+            "path": ".spec/requirements/REQ-016.md",
+            "projection": "full",
+            "reachedBy": [
+              "requires:REQ-020",
+              "requires:REQ-021",
+              "requires:REQ-022"
+            ],
+            "statementRefs": [
+              "REQ-016:AC-01",
+              "REQ-016:AC-02",
+              "REQ-016:AC-03",
+              "REQ-016:AC-04",
+              "REQ-016:AC-05",
+              "REQ-016:AC-06",
+              "REQ-016:AC-07",
+              "REQ-016:AC-08",
+              "REQ-016:AC-09",
+              "REQ-016:AC-10",
+              "REQ-016:AC-11",
+              "REQ-016:AC-12"
+            ],
+            "frontmatter": {
+              "id": "REQ-016",
+              "title": "GitHub の運用の方針ファイルを、既定のブランチの版から読んで検証する",
+              "status": "approved",
+              "tests": [
+                {
+                  "path": "tests/bitz-github/test_policy_command.py",
+                  "covers": [
+                    "REQ-016:AC-01",
+                    "REQ-016:AC-02",
+                    "REQ-016:AC-03",
+                    "REQ-016:AC-04",
+                    "REQ-016:AC-05",
+                    "REQ-016:AC-08",
+                    "REQ-016:AC-09",
+                    "REQ-016:AC-10",
+                    "REQ-016:AC-11",
+                    "REQ-016:AC-12"
+                  ],
+                  "command": "integration-github"
+                },
+                {
+                  "path": "tests/bitz-github/test_policy_contract.py",
+                  "covers": [
+                    "REQ-016:AC-05",
+                    "REQ-016:AC-07"
+                  ],
+                  "command": "integration-github"
+                },
+                {
+                  "path": "tests/bitz-github/test_shell_failures.py",
+                  "covers": [
+                    "REQ-016:AC-08",
+                    "REQ-016:AC-12"
+                  ],
+                  "command": "integration-github"
+                },
+                {
+                  "path": "tests/unit/bitz-github/test_api.py",
+                  "covers": [
+                    "REQ-016:AC-02",
+                    "REQ-016:AC-04",
+                    "REQ-016:AC-08"
+                  ],
+                  "command": "unit-github"
+                },
+                {
+                  "path": "tests/unit/bitz-github/test_arguments.py",
+                  "covers": [
+                    "REQ-016:AC-10"
+                  ],
+                  "command": "unit-github"
+                },
+                {
+                  "path": "tests/unit/bitz-github/test_policy.py",
+                  "covers": [
+                    "REQ-016:AC-05",
+                    "REQ-016:AC-06",
+                    "REQ-016:AC-07"
+                  ],
+                  "command": "unit-github"
+                },
+                {
+                  "path": "tests/unit/bitz-github/test_render.py",
+                  "covers": [
+                    "REQ-016:AC-01"
+                  ],
+                  "command": "unit-github"
+                },
+                {
+                  "path": "tests/unit/bitz-github/test_target.py",
+                  "covers": [
+                    "REQ-016:AC-11",
+                    "REQ-016:AC-12"
+                  ],
+                  "command": "unit-github"
+                }
+              ]
+            },
+            "bodyText": "# REQ-016 GitHub の運用の方針ファイルを、既定のブランチの版から読んで検証する\n\n## Intent\n\nプロジェクトごとの Git と GitHub の決めごとを1つのファイルに書き、道具とスキルが同じ値を使えるようにする。\n外部の PR や作業中のブランチが方針を書き換えて、権限を広げたり、統合の条件を緩めたり、検証コマンドを差し替えたりすることを防ぐ。\n設計の経緯は、[ADR-110](../../docs/02.設計書/10_決定記録/ADR-110_GitとGitHubの支援をbitz-githubで始め方針ファイルと設定のチェックを先に作る.md) と [提案49](../../docs/04.提案資料/49_GitとGitHubの開発の流れを支援するスキルの設計案.md) §4 にある。\n\n本REQで使う語は次のとおりとする。\n\n- PolicyReader: 方針ファイルを読んで検証する部分。`github-setup` スキルに同梱するスクリプトの一部とする\n- 対象のリポジトリ: 方針を読み、設定を調べる GitHub のリポジトリ。`owner/repo` の形で表す\n- 方針ファイル: `.github/bitz-github.toml`\n- 既定のブランチの版: GitHub の API から得た既定のブランチの、先頭のコミットにある方針ファイル\n- 草案: 利用者がコマンドの引数で明示して指定した、手元の方針ファイル\n- 規範: `plugins/bitz-github/spec/` に置く、方針ファイルのキー、型、値の範囲、省いたときの意味の定め。設定の期待値を書くキーは、省けば「期待値がない」とし、既定値で補わない\n\n## Acceptance Criteria\n\n- [REQ-016:AC-01] [ACTOR:PolicyReader] [WHEN] 草案が指定されていない場合 [MUST] [THEN] 既定のブランチの版を読み、対象のリポジトリ、既定のブランチの名前、読んだコミットの ID を結果に示す。\n- [REQ-016:AC-02] [ACTOR:PolicyReader] [ALWAYS] [MUST] [CONSTRAINT] 草案が指定されていない場合に、手元の作業ツリーと既定でないブランチにある方針ファイルの値を使わない。\n- [REQ-016:AC-03] [ACTOR:PolicyReader] [WHEN] 草案が指定された場合 [MUST] [THEN] 草案を読み、対象のリポジトリと、草案を使ったことを結果に示す。\n- [REQ-016:AC-04] [ACTOR:PolicyReader] [IF_ERROR] 草案が指定されておらず、既定のブランチの先頭のコミットに方針ファイルがないと確かめられた場合 [MUST] [THEN] 方針がないことを示し、設定を比べずに終了コード4で終わる。\n- [REQ-016:AC-05] [ACTOR:PolicyReader] [IF_ERROR] 方針ファイルが TOML として読めないか、規範にないキー、規範に合わない型か値、必須のキーの不足がある場合 [MUST] [THEN] 見つけた誤りごとにキーの場所と理由を示し、設定を比べずに終了コード4で終わる。\n- [REQ-016:AC-06] [ACTOR:PolicyReader] [IF_ERROR] 方針の統合の既定の方法が、方針が許可する統合の方法に含まれない場合 [MUST] [THEN] 食い違いを示し、設定を比べずに終了コード4で終わる。\n- [REQ-016:AC-07] [ACTOR:PolicyReader] [WHEN] 規範が定める自動化のキーが方針ファイルに書かれていない場合 [MUST] [THEN] その操作の値を `ask` とする。\n- [REQ-016:AC-08] [ACTOR:PolicyReader] [IF_ERROR] 通信の失敗、認証の不足、権限の不足のために、対象のリポジトリを確かめられないか、草案が指定されておらず既定のブランチの版の有無か内容を確かめられない場合 [MUST] [THEN] 確かめられない理由を示し、方針がないとは示さずに終了コード3で終わる。\n- [REQ-016:AC-09] [ACTOR:PolicyReader] [IF_ERROR] 指定された草案を読めない場合 [MUST] [THEN] 理由を示し、既定のブランチの版で代えずに終了コード4で終わる。\n- [REQ-016:AC-10] [ACTOR:PolicyReader] [WHEN] 対象のリポジトリが引数で指定された場合 [MUST] [THEN] 指定されたリポジトリだけを対象とする。\n- [REQ-016:AC-11] [ACTOR:PolicyReader] [WHEN] 対象のリポジトリが引数で指定されず、作業ツリーのリモートが指す GitHub のリポジトリがちょうど1つで、それがフォークでない場合 [MUST] [THEN] そのリポジトリを対象とする。\n- [REQ-016:AC-12] [ACTOR:PolicyReader] [IF_ERROR] 対象のリポジトリが引数で指定されず、作業ツリーのリモートが指す GitHub のリポジトリが0か2つ以上であるか、フォークである場合 [MUST] [THEN] 候補を示して引数での指定を求め、推測で選ばずに終了コード4で終わる。\n\n## Verification\n\n- AC-02、AC-05、AC-06、AC-07 の判定は、値を受け取って値を返す純粋核に置き、`unit` の層の試験で確かめる。\n- AC-01〜AC-04、AC-08〜AC-12 は、`gh` の代役を使う `integration` の層の試験で確かめる。手元、既定でないブランチ、既定のブランチに違う値を置き、既定のブランチの値だけが使われることを確かめる。\n- 引数、草案、対象のリポジトリ、既定のブランチの版の順に調べ、最初に見つけた誤りの終了コードで終わる。たとえば草案に誤りがあれば、`gh` を起動できない環境でも終了コード4とする。\n- 作業ツリーのリモートは `git` で読む。`git` を起動できないか、Git の作業ツリーでなければ、リモートが0の場合（AC-12）として扱う。\n- 方針がないこと（AC-04）は、リポジトリと既定のブランチの先頭のコミットを読めたうえで、そのコミットの ID を指定した取得が404になった場合だけとする。ほかの404は AC-08 とする。\n- フォークかどうかを通信の失敗などで確かめられない場合は、AC-08 に当たる。\n- 規範のキーと、検証が受け付けるキーと、JSON Schema が一致することを、開発時の試験で確かめる。\n- 設定の適用、公開、外部の人のコードの実行、統合していない作業の削除に当たる自動化のキーは、規範に置かない。書かれていれば AC-05 の「規範にないキー」として扱うことを、負例で確かめる。\n- 試験はまだない。PLAN-012 の P2 で作り、`tests` に登録する。\n",
+            "untrustedText": true
+          },
+          {
+            "id": "REQ-021",
+            "kind": "requirement",
+            "status": "approved",
+            "role": "requirement",
+            "path": ".spec/requirements/REQ-021.md",
+            "projection": "full",
+            "reachedBy": [
+              "addresses:TASK-051"
+            ],
+            "statementRefs": [
+              "REQ-021:AC-01",
+              "REQ-021:AC-02",
+              "REQ-021:AC-03",
+              "REQ-021:AC-04",
+              "REQ-021:AC-05",
+              "REQ-021:AC-06",
+              "REQ-021:AC-07",
+              "REQ-021:AC-08",
+              "REQ-021:AC-09",
+              "REQ-021:AC-10",
+              "REQ-021:AC-11",
+              "REQ-021:AC-12",
+              "REQ-021:AC-13",
+              "REQ-021:AC-14",
+              "REQ-021:AC-15",
+              "REQ-021:AC-16",
+              "REQ-021:AC-17",
+              "REQ-021:AC-18",
+              "REQ-021:AC-19",
+              "REQ-021:AC-20",
+              "REQ-021:AC-21",
+              "REQ-021:AC-22",
+              "REQ-021:AC-23",
+              "REQ-021:AC-24",
+              "REQ-021:AC-25",
+              "REQ-021:AC-26",
+              "REQ-021:AC-27",
+              "REQ-021:AC-28"
+            ],
+            "frontmatter": {
+              "id": "REQ-021",
+              "title": "PR を統合する直前に、統合の条件と人の承認の要否を確かめる",
+              "status": "approved",
+              "relations": {
+                "requires": [
+                  "REQ-016"
+                ]
+              },
+              "tests": [
+                {
+                  "path": "tests/bitz-github/test_merge_command.py",
+                  "covers": [
+                    "REQ-021:AC-01",
+                    "REQ-021:AC-02",
+                    "REQ-021:AC-03",
+                    "REQ-021:AC-04",
+                    "REQ-021:AC-05",
+                    "REQ-021:AC-06",
+                    "REQ-021:AC-07",
+                    "REQ-021:AC-08",
+                    "REQ-021:AC-09",
+                    "REQ-021:AC-10",
+                    "REQ-021:AC-11",
+                    "REQ-021:AC-12",
+                    "REQ-021:AC-13",
+                    "REQ-021:AC-14",
+                    "REQ-021:AC-15",
+                    "REQ-021:AC-16",
+                    "REQ-021:AC-17",
+                    "REQ-021:AC-18",
+                    "REQ-021:AC-19",
+                    "REQ-021:AC-20",
+                    "REQ-021:AC-21",
+                    "REQ-021:AC-22",
+                    "REQ-021:AC-23",
+                    "REQ-021:AC-24",
+                    "REQ-021:AC-25",
+                    "REQ-021:AC-26",
+                    "REQ-021:AC-27",
+                    "REQ-021:AC-28"
+                  ],
+                  "command": "integration-github"
+                },
+                {
+                  "path": "tests/unit/bitz-github/test_closing.py",
+                  "covers": [
+                    "REQ-021:AC-17"
+                  ],
+                  "command": "unit-github"
+                },
+                {
+                  "path": "tests/unit/bitz-github/test_merge_check.py",
+                  "covers": [
+                    "REQ-021:AC-03",
+                    "REQ-021:AC-04",
+                    "REQ-021:AC-08",
+                    "REQ-021:AC-09",
+                    "REQ-021:AC-12",
+                    "REQ-021:AC-13",
+                    "REQ-021:AC-14",
+                    "REQ-021:AC-15",
+                    "REQ-021:AC-16",
+                    "REQ-021:AC-17",
+                    "REQ-021:AC-18",
+                    "REQ-021:AC-19",
+                    "REQ-021:AC-20",
+                    "REQ-021:AC-22",
+                    "REQ-021:AC-23",
+                    "REQ-021:AC-24",
+                    "REQ-021:AC-25",
+                    "REQ-021:AC-26",
+                    "REQ-021:AC-27",
+                    "REQ-021:AC-28"
+                  ],
+                  "command": "unit-github"
+                },
+                {
+                  "path": "tests/unit/bitz-github/test_merge_reports.py",
+                  "covers": [
+                    "REQ-021:AC-05",
+                    "REQ-021:AC-06",
+                    "REQ-021:AC-07",
+                    "REQ-021:AC-10",
+                    "REQ-021:AC-11",
+                    "REQ-021:AC-12",
+                    "REQ-021:AC-21",
+                    "REQ-021:AC-25"
+                  ],
+                  "command": "unit-github"
+                },
+                {
+                  "path": "tests/unit/bitz-github/test_pulls.py",
+                  "covers": [
+                    "REQ-021:AC-02",
+                    "REQ-021:AC-25"
+                  ],
+                  "command": "unit-github"
+                }
+              ]
+            },
+            "bodyText": "# REQ-021 PR を統合する直前に、統合の条件と人の承認の要否を確かめる\n\n## Intent\n\n古い CI の結果、承認の後に変わったコミット、遅れたブランチ、失敗した必須でないチェックを見落として統合することを防ぐ。\n統合を承認する人に、判断に要る事実を、確かめたコミットの ID とともに毎回同じ形で示す。\n設計の経緯は、[ADR-111](../../docs/02.設計書/10_決定記録/ADR-111_github-prの確認を読み取りだけの道具にし書き込みはエージェントが承認の範囲で行う.md) と [提案49](../../docs/04.提案資料/49_GitとGitHubの開発の流れを支援するスキルの設計案.md) §7 にある。\n\n本REQで使う語は次のとおりとする。方針、対象のリポジトリ、規範は、REQ-016 の語と同じとする。\n\n- MergeCheck: 確認を行うコマンド `merge-check`。`github-setup` スキルに同梱するスクリプトとする\n- 先頭のコミット: PR の今の先頭のコミット\n- 期待するコミット: 引数で指定された、承認か前の確認の対象のコミットの ID\n- 必須のチェック: 方針の必須のチェックと、GitHub で必須になっているチェックの和集合\n- 報告: 先頭のコミットに付いたチェックかステータスで、名前が等しく、GitHub の設定が提供元のアプリを指定していれば提供元も等しいもの。同じ名前の報告が複数あれば、そのすべて\n- 合格: チェックの結論が `success`、`skipped`、`neutral` のどれかであるか、ステータスが `success` であること\n- 有効な承認: 対象のリポジトリに書き込める権限を確かめた者（PR の作成者を除く）の、コメントだけのものを除く最後のレビューが、先頭のコミットに付いた承認であること\n- 扱わない条件: GitHub の設定で有効な統合の条件のうち、本REQの句が確かめないもの（CODEOWNERS の承認、最後のプッシュの承認、会話の解決、署名、マージキューなど）\n- 結果: `ready`（条件を満たす）、`blocked`（満たさない条件がある）、`unresolved`（確かめられない条件がある）の3つ\n- 人の承認: 方針の `merge` の値によらず、統合の前に人の承認を得ること。要否を、結果と別に、理由とともに示す\n\n## Acceptance Criteria\n\n- [REQ-021:AC-01] [ACTOR:MergeCheck] [ALWAYS] [MUST] [CONSTRAINT] GitHub への要求を GET だけとし、GitHub の状態、Git の状態、作業ツリーのファイルを変えない。\n- [REQ-021:AC-02] [ACTOR:MergeCheck] [WHEN] PR を読めた場合 [MUST] [THEN] 先頭のコミットの ID を示し、チェックとステータスを、そのコミットに付いたものだけから求める。\n- [REQ-021:AC-03] [ACTOR:MergeCheck] [WHEN] PR が開いていないか、下書きであるか、統合先が既定のブランチでない場合 [MUST] [THEN] 該当するものを、`blocked` の理由として示す。\n- [REQ-021:AC-04] [ACTOR:MergeCheck] [WHEN] 期待するコミットが指定され、先頭のコミットと違う場合 [MUST] [THEN] 両方の ID と、承認の取り直しが要ることを、`blocked` の理由として示す。\n- [REQ-021:AC-05] [ACTOR:MergeCheck] [WHEN] 必須のチェックのどれかに報告がないか、報告のどれかが終わっていないか合格でない場合 [MUST] [THEN] 名前と状態を、`blocked` の理由として示す。\n- [REQ-021:AC-06] [ACTOR:MergeCheck] [WHEN] 必須でないチェックに、終わっていないか合格でないものがある場合 [MUST] [THEN] 名前と状態を示し、人の承認が要るとする。\n- [REQ-021:AC-07] [ACTOR:MergeCheck] [WHEN] 必須のチェックの報告に、結論が `skipped` か `neutral` のものがある場合 [MUST] [THEN] 名前と結論を示し、人の承認が要るとする。\n- [REQ-021:AC-08] [ACTOR:MergeCheck] [WHEN] 方針か GitHub の設定が最新の取り込みを求め、先頭のコミットが既定のブランチの今の先頭のコミットを含まない場合 [MUST] [THEN] 遅れているコミットの数を、`blocked` の理由として示す。\n- [REQ-021:AC-09] [ACTOR:MergeCheck] [WHEN] GitHub が PR に競合があると示す場合 [MUST] [THEN] 競合を、`blocked` の理由として示す。\n- [REQ-021:AC-10] [ACTOR:MergeCheck] [WHEN] 有効な承認の数が、方針と GitHub の設定が求める数の大きい方に足りない場合 [MUST] [THEN] 求める数と有効な承認の数を、`blocked` の理由として示す。\n- [REQ-021:AC-11] [ACTOR:MergeCheck] [WHEN] 書き込める権限を確かめた者の、コメントだけのものを除く最後のレビューが、変更の要求である場合 [MUST] [THEN] その者を、`blocked` の理由として示す。\n- [REQ-021:AC-12] [ACTOR:MergeCheck] [WHEN] PR を読めた場合 [MUST] [THEN] 解決していないレビューの指摘の有無と、画面で結び付けた Issue は確かめていないことを、レビューのコメントの件数とともに示し、レビューのコメントが1件以上あれば人の承認が要るとする。\n- [REQ-021:AC-13] [ACTOR:MergeCheck] [WHEN] PR のコミットにマージコミットがある場合 [MUST] [THEN] 使える方法を、方針と GitHub の設定の両方が許す場合の `merge` だけとする。\n- [REQ-021:AC-14] [ACTOR:MergeCheck] [WHEN] PR のコミットにマージコミットがない場合 [MUST] [THEN] 使える方法を、方針と GitHub の設定の両方が許す方法から、GitHub が rebase できないと示す場合の `rebase` を除いたものとする。\n- [REQ-021:AC-15] [ACTOR:MergeCheck] [WHEN] 使える方法が1つもない場合 [MUST] [THEN] 理由を、`blocked` の理由として示す。\n- [REQ-021:AC-16] [ACTOR:MergeCheck] [WHEN] 使える方法がある場合 [MUST] [THEN] 使える方法と、方針の既定の方法がその中にあるかを示し、既定の方法が使えないか決まっていなければ、使える方法が1つだけの場合を除いて人の承認が要るとする。\n- [REQ-021:AC-17] [ACTOR:MergeCheck] [WHEN] PR の題名、本文、コミットメッセージのどれかに、Issue を閉じるキーワードがある場合 [MUST] [THEN] 閉じる Issue の一覧を示し、方針の `closeIssue` が `ask` なら人の承認が要るとし、`deny` なら `blocked` の理由とする。\n- [REQ-021:AC-18] [ACTOR:MergeCheck] [WHEN] PR が、方針ファイル、`.github/workflows/`、`.github/actions/`、CODEOWNERS、方針の検証コマンドの引数に書かれたファイルのどれかを変える場合 [MUST] [THEN] 変えるファイルを示し、人の承認が要るとする。\n- [REQ-021:AC-19] [ACTOR:MergeCheck] [WHEN] PR の先頭のブランチが対象のリポジトリにない場合 [MUST] [THEN] フォークからの PR であることを示し、人の承認が要るとする。\n- [REQ-021:AC-20] [ACTOR:MergeCheck] [WHEN] ルールセットと従来のブランチ保護が、どちらも利用不可であるか、PR と必須のチェックのどちらかを求めていないか、それを確かめられない場合 [MUST] [THEN] その状態を示し、人の承認が要るとする。\n- [REQ-021:AC-21] [ACTOR:MergeCheck] [WHEN] 必須のチェックが1つもないか、先頭のコミットにチェックもステータスもない場合 [MUST] [THEN] CI で確かめられていないことを示し、人の承認が要るとする。\n- [REQ-021:AC-22] [ACTOR:MergeCheck] [WHEN] 扱わない条件が有効である場合 [MUST] [THEN] 条件の名前を示し、人の承認が要るとする。\n- [REQ-021:AC-23] [ACTOR:MergeCheck] [WHEN] 方針の `merge` が `ask` である場合 [MUST] [THEN] 人の承認が要るとする。\n- [REQ-021:AC-24] [ACTOR:MergeCheck] [WHEN] 方針の `merge` が `deny` である場合 [MUST] [THEN] 方針が禁じていることを、`blocked` の理由として示す。\n- [REQ-021:AC-25] [ACTOR:MergeCheck] [IF_ERROR] 通信の失敗、権限の不足、一覧を最後まで読めないこと、一覧の件数が PR の示す件数と違うこと、GitHub が競合の有無を計算し終えていないことのために、条件のどれかを確かめられない場合 [MUST] [THEN] 確かめられない条件と理由を、`unresolved` の理由として示す。\n- [REQ-021:AC-26] [ACTOR:MergeCheck] [WHEN] 読み取りを終えた時点で、PR の先頭のコミット、統合先、状態、下書きかどうか、既定のブランチの先頭のコミットのどれかが、読み取りの始めと違う場合 [MUST] [THEN] 変わったものと、確認のやり直しが要ることを、`unresolved` の理由として示す。\n- [REQ-021:AC-27] [ACTOR:MergeCheck] [ALWAYS] [MUST] [CONSTRAINT] 結果を、`blocked` の理由が1つ以上あれば `blocked`（終了コード1）、それがなく `unresolved` の理由があれば `unresolved`（3）、どちらもなく条件をすべて確かめられた場合だけ `ready`（0）とし、引数、方針、対象のリポジトリの誤りでは終了コード4で終わる。\n- [REQ-021:AC-28] [ACTOR:MergeCheck] [WHEN] GitHub が PR の統合を止めていると示し、`blocked` の理由がほかにない場合 [MUST] [THEN] 止めている条件を確かめられないことを、`unresolved` の理由として示す。\n\n## Verification\n\n- 条件の判定、人の承認の要否、使える方法、結果と終了コードは、純粋核に置き、`unit` の層の試験で確かめる。\n- 応答の読み取りと AC-01、AC-02、AC-25、AC-26 は、`gh` の代役を使う `integration` の層の試験で確かめる。前のコミットのチェックだけが合格している PR、同じ名前の成功と失敗の報告、別のアプリの同じ名前の報告、権限のない者の承認、前のコミットへの承認、統合先を書き換えた PR を含める。\n- PR のブランチで方針ファイルを書き換えても、判定に使う方針が変わらないことを確かめる（REQ-016 AC-02）。\n- 閉じるキーワードは、GitHub の文書が挙げる形（`owner/repo#番号` と URL の形を含む）で確かめる。文章として書かれた否定（「閉じない」など）は見分けず、候補として示す。\n- 方針の `requiredApprovals` を省けば0とし、`merge.methods` を省けば GitHub の設定だけで決める。\n- 従来のブランチ保護は、管理者の権限がないと読めない。その場合は AC-25 により `unresolved` になる。`ready` を得られるのは、保護の設定を読める利用者に限る。\n- まだ作られていない必須でないチェックは、AC-06 では見つけられない。先のジョブの後に始まるチェックがありうることを、結果に示す。\n- 検証コマンドが呼ぶスクリプトの、さらに先のファイルは追わない。引数に書かれたファイルだけを調べることを、結果に示す。\n- 試験はまだない。PLAN-015 の P2 で作り、`tests` に登録する。\n",
+            "untrustedText": true
+          },
+          {
+            "id": "TASK-050",
+            "kind": "task",
+            "status": "done",
+            "role": "work",
+            "path": ".spec/tasks/TASK-050.md",
+            "projection": "full",
+            "reachedBy": [
+              "requires:TASK-051"
+            ],
+            "statementRefs": [],
+            "frontmatter": {
+              "id": "TASK-050",
+              "title": "方針にブランチの名前とワークツリーのキーを加え、開始の前の確認を作る",
+              "status": "done",
+              "relations": {
+                "addresses": [
+                  "REQ-020:AC-01",
+                  "REQ-020:AC-02",
+                  "REQ-020:AC-03",
+                  "REQ-020:AC-04",
+                  "REQ-020:AC-05",
+                  "REQ-020:AC-06",
+                  "REQ-020:AC-07",
+                  "REQ-020:AC-08",
+                  "REQ-020:AC-09",
+                  "REQ-020:AC-10",
+                  "REQ-020:AC-11"
+                ]
+              },
+              "changes": [
+                ".spec/extensions/bitz-quality/TASK-050/",
+                ".spec/extensions/bitz-sdd/TASK-050/",
+                ".spec/requirements/REQ-020.md",
+                "plugins/bitz-github/",
+                "tests/bitz-github/",
+                "tests/tools/arch-config-github.json",
+                "tests/unit/bitz-github/"
+              ]
+            },
+            "bodyText": "# TASK-050 方針にブランチの名前とワークツリーのキーを加え、開始の前の確認を作る\n\n## Objective\n\n方針の規範に `branch.nameStyle`、`worktree.use`、`worktree.directory` を加え、StartCheck を作る（REQ-020、ADR-111）。このリポジトリの方針ファイルには、まだ書かない（TASK-053）。\n\n構造メモ:\n\n- 責務: 名前の判定は、候補の名前、方針、今あるブランチの一覧から、合わない規則を返す。状態の判定は、手元の起点、起点、作業ツリーの状態から、結果を返す。\n- 境界: 名前の規則、衝突、結果と終了コード、表示の組立てを純粋核とする。`git` と `gh` の起動を外殻とする。`git` は、参照と索引を書き換えない引数で起動する。\n- 試験の層: AC-02、AC-03、AC-05〜AC-08、AC-10、AC-11 の判定は `unit`、AC-01〜AC-09 の結合は実際の Git と `gh` の代役を使う `integration` で確かめる。\n\n## Completion Criteria\n\n- 規範、JSON Schema、検証、スキルに同梱したキーの一覧が、加えた3つのキーで一致している\n- 加えたキーのない今の方針ファイルを、これまでどおり読める\n- 対象のリポジトリを指すリモートが複数ある場合と、フォークで作業する場合の、手元の起点の決め方が規範にある\n- 置き場所のパスの基準（追加のワークツリーから実行した場合）と、まだないディレクトリの扱いが規範にある\n- AC-01〜AC-11 を REQ-020 の `tests` に登録し、`record verify` が通過している\n- 規範の各文に試験があり、期待値は規範から決めている\n- 依存の向きと分岐カバレッジの検査を専用の設定で実行し、通っていない分岐を1つずつ説明している\n- 代役が受け取った GitHub への要求がすべて GET で、Git の参照、索引、作業ツリーが変わらないことを試験で確かめている\n- 品質の計画、証拠のファイル、作業者と別の担当による独立品質レビューが記録してある\n",
+            "untrustedText": true
+          },
+          {
+            "id": "REQ-020",
+            "kind": "requirement",
+            "status": "approved",
+            "role": "requirement",
+            "path": ".spec/requirements/REQ-020.md",
+            "projection": "full",
+            "reachedBy": [
+              "addresses:TASK-050"
+            ],
+            "statementRefs": [
+              "REQ-020:AC-01",
+              "REQ-020:AC-02",
+              "REQ-020:AC-03",
+              "REQ-020:AC-04",
+              "REQ-020:AC-05",
+              "REQ-020:AC-06",
+              "REQ-020:AC-07",
+              "REQ-020:AC-08",
+              "REQ-020:AC-09",
+              "REQ-020:AC-10",
+              "REQ-020:AC-11"
+            ],
+            "frontmatter": {
+              "id": "REQ-020",
+              "title": "作業ブランチを作る前に、名前、起点、作業ツリーの状態を確かめる",
+              "status": "approved",
+              "relations": {
+                "requires": [
+                  "REQ-016"
+                ]
+              },
+              "tests": [
+                {
+                  "path": "tests/bitz-github/test_start_command.py",
+                  "covers": [
+                    "REQ-020:AC-01",
+                    "REQ-020:AC-02",
+                    "REQ-020:AC-03",
+                    "REQ-020:AC-04",
+                    "REQ-020:AC-05",
+                    "REQ-020:AC-06",
+                    "REQ-020:AC-07",
+                    "REQ-020:AC-08",
+                    "REQ-020:AC-09",
+                    "REQ-020:AC-10",
+                    "REQ-020:AC-11"
+                  ],
+                  "command": "integration-github"
+                },
+                {
+                  "path": "tests/unit/bitz-github/test_gitoutput.py",
+                  "covers": [
+                    "REQ-020:AC-05"
+                  ],
+                  "command": "unit-github"
+                },
+                {
+                  "path": "tests/unit/bitz-github/test_naming.py",
+                  "covers": [
+                    "REQ-020:AC-02",
+                    "REQ-020:AC-03"
+                  ],
+                  "command": "unit-github"
+                },
+                {
+                  "path": "tests/unit/bitz-github/test_start_check.py",
+                  "covers": [
+                    "REQ-020:AC-03",
+                    "REQ-020:AC-04",
+                    "REQ-020:AC-05",
+                    "REQ-020:AC-06",
+                    "REQ-020:AC-07",
+                    "REQ-020:AC-08",
+                    "REQ-020:AC-09",
+                    "REQ-020:AC-10",
+                    "REQ-020:AC-11"
+                  ],
+                  "command": "unit-github"
+                }
+              ]
+            },
+            "bodyText": "# REQ-020 作業ブランチを作る前に、名前、起点、作業ツリーの状態を確かめる\n\n## Intent\n\n古い起点から作業を始めること、ほかの作業と名前がぶつかること、コミットしていない変更を巻き込むことを、ブランチを作る前に防ぐ。\n設計の経緯は、[ADR-111](../../docs/02.設計書/10_決定記録/ADR-111_github-prの確認を読み取りだけの道具にし書き込みはエージェントが承認の範囲で行う.md) にある。\n\n本REQで使う語は次のとおりとする。方針、対象のリポジトリ、規範は、REQ-016 の語と同じとする。\n\n- StartCheck: 確認を行うコマンド `start-check`。`github-setup` スキルに同梱するスクリプトとする\n- 候補の名前: 引数で指定された、これから作る作業ブランチの名前\n- 起点: GitHub の既定のブランチの、今の先頭のコミット\n- 手元の起点: 対象のリポジトリを指すリモートの、既定のブランチの追跡ブランチが指すコミット\n- コミットしていない変更: 索引か作業ツリーの変更、Git が追跡していないファイル（無視するものを除く）、途中のマージ、リベース、チェリーピック、打ち消し\n- 始める場所: `current`（今の作業ツリーで始めてよい）か `worktree`（別のワークツリーで始める）\n- 結果: `ready`（始めてよい）、`blocked`（始める前に直すことがある）、`unresolved`（確かめられないことがある）の3つ\n\n## Acceptance Criteria\n\n- [REQ-020:AC-01] [ACTOR:StartCheck] [ALWAYS] [MUST] [CONSTRAINT] GitHub への要求を GET だけとし、GitHub の設定、Git の参照と索引、作業ツリーのファイルを変えない。\n- [REQ-020:AC-02] [ACTOR:StartCheck] [WHEN] 候補の名前が Git のブランチの名前として正しくないか、既定のブランチと同じか、方針の名前の規則に合わない場合 [MUST] [THEN] 合わない規則を、`blocked` の理由として示す。\n- [REQ-020:AC-03] [ACTOR:StartCheck] [WHEN] 候補の名前と、大文字と小文字の違いを除いて同じ名前か、参照として同時に置けない名前のブランチが、手元か対象のリポジトリにある場合 [MUST] [THEN] どこにあるかを、`blocked` の理由として示す。\n- [REQ-020:AC-04] [ACTOR:StartCheck] [WHEN] 手元の起点がないか、起点と違う場合 [MUST] [THEN] 両方のコミットの ID と、取得が要ることを、`blocked` の理由として示す。\n- [REQ-020:AC-05] [ACTOR:StartCheck] [WHEN] 今の作業ツリーにコミットしていない変更がある場合 [MUST] [THEN] 種類ごとの件数を示し、始める場所を `worktree` とする。\n- [REQ-020:AC-06] [ACTOR:StartCheck] [WHEN] 方針がワークツリーを常に使うと定める場合 [MUST] [THEN] 始める場所を `worktree` とする。\n- [REQ-020:AC-07] [ACTOR:StartCheck] [WHEN] 始める場所が `worktree` であり、方針がワークツリーを使わないと定める場合 [MUST] [THEN] 今の変更を片付ける必要があることを、`blocked` の理由として示す。\n- [REQ-020:AC-08] [ACTOR:StartCheck] [WHEN] 始める場所が `worktree` であり、方針がワークツリーを使わないとは定めていない場合 [MUST] [THEN] 方針の置き場所を示し、その場所が Git の管理から除外されていなければ `blocked` の理由とする。\n- [REQ-020:AC-09] [ACTOR:StartCheck] [IF_ERROR] 通信の失敗、権限の不足、Git の失敗のために、AC-02〜AC-08 のどれかを確かめられない場合 [MUST] [THEN] 確かめられない確認と理由を、`unresolved` の理由として示す。\n- [REQ-020:AC-10] [ACTOR:StartCheck] [ALWAYS] [MUST] [CONSTRAINT] 結果を、`blocked` の理由が1つ以上あれば `blocked`（終了コード1）、それがなく `unresolved` の理由があれば `unresolved`（3）、どちらもなく AC-02〜AC-08 をすべて確かめられた場合だけ `ready`（0）とし、引数、方針、対象のリポジトリの誤りでは終了コード4で終わる。\n- [REQ-020:AC-11] [ACTOR:StartCheck] [ALWAYS] [MUST] [THEN] ほかの作業が同時に進んでいるかと、文書の番号が重ならないかは確かめていないことを示す。\n\n## Verification\n\n- 名前の規則、衝突、始める場所、結果と終了コードの判定は、純粋核に置き、`unit` の層の試験で確かめる。\n- Git の状態の読み取りと、AC-01 は、実際の Git と `gh` の代役を使う `integration` の層の試験で確かめる。`git status` が索引を書き換えないことと、利用者の設定で追跡していないファイルが隠れないことを含める。\n- 置き場所がまだない場合にも、除外されているかを正しく求めることを確かめる。\n- 試験はまだない。PLAN-015 の P2 で作り、`tests` に登録する。\n",
+            "untrustedText": true
+          }
+        ],
+        "constraintLedger": {
+          "statements": []
+        },
+        "coverage": {
+          "must": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "should": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "may": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "adjacent": []
+        },
+        "durationMs": 263,
+        "diagnostics": []
+      }
+    }
+  ],
+  "notRun": [
+    {
+      "check": "bitz-sdd record verify TASK-052",
+      "reason": "実装と試験がまだない。試験を REQ-022 に登録してコミットした後に行う",
+      "evidenceIds": [
+        "verify-record"
+      ],
+      "evidenceAvailable": false
+    },
+    {
+      "check": "PR の CI の確認",
+      "reason": "PR の作成前である",
+      "evidenceIds": [
+        "pr-ci-log"
+      ],
+      "evidenceAvailable": false
+    },
+    {
+      "check": "このリポジトリでの実行の照合",
+      "reason": "実装がまだない",
+      "evidenceIds": [
+        "live-check"
+      ],
+      "evidenceAvailable": false
+    }
+  ],
+  "evidencePlan": [
+    {
+      "evidenceId": "requirements",
+      "priority": "required",
+      "reason": "承認済みの REQ-022 と ADR-111 の意味を変えずに満たす",
+      "checksCondition": "REQ-022、ADR-111、規範 05_cleanup_check.md、TASK-052 の changes が互いに合い、context が完全に解決している",
+      "method": "文書と context の一次結果を直接照合する",
+      "command": [
+        "bitz",
+        "context",
+        "TASK-052",
+        "--purpose",
+        "interpret",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "safetyPrerequisites": [
+        "対象のコミットを固定し、作業ツリーに変更がないこと"
+      ],
+      "owner": "司令塔"
+    },
+    {
+      "evidenceId": "verify-record",
+      "priority": "required",
+      "reason": "AC-01〜AC-10 を、登録した試験の実際の assert で確かめる",
+      "checksCondition": "登録した unit と integration の試験がすべて成功し、各 AC の正例と負例を assert している",
+      "method": "record verify の実行と、試験の本文の確認",
+      "command": [
+        "bitz-sdd",
+        "record",
+        "verify",
+        "TASK-052"
+      ],
+      "cwd": ".",
+      "safetyPrerequisites": [
+        "対象のコミットを固定し、作業ツリーに変更がないこと",
+        "試験が実際の GitHub と通信しないこと"
+      ],
+      "owner": "司令塔"
+    },
+    {
+      "evidenceId": "arch",
+      "priority": "required",
+      "reason": "純粋核が入出力に依存せず、循環がない",
+      "checksCondition": "専用の設定で依存の向きの違反と循環が0件",
+      "method": "ArchCheck を専用の設定で実行する。結果を .spec/extensions/bitz-quality/TASK-052/arch.md に残し、review.json の source でそのファイルを指す",
+      "command": [
+        "uv",
+        "run",
+        "--project",
+        "plugins/bitz-core",
+        "--with",
+        "ruff==0.17.8",
+        "python",
+        "tests/tools/arch_check.py",
+        "--base",
+        "origin/main",
+        "--config",
+        "tests/tools/arch-config-github.json"
+      ],
+      "cwd": ".",
+      "safetyPrerequisites": [
+        "対象のコミットを固定し、作業ツリーに変更がないこと"
+      ],
+      "owner": "司令塔"
+    },
+    {
+      "evidenceId": "branch-coverage",
+      "priority": "required",
+      "reason": "純粋核の変えた行の分岐を測り、通っていない分岐を説明する",
+      "checksCondition": "割合の値と、通っていない分岐ごとの説明がある。目安は85%だが、値だけで合否を決めない",
+      "method": "unit の層の試験で採ったデータに BranchCoverageCheck を当てる。結果を .spec/extensions/bitz-quality/TASK-052/branch-coverage.md に残し、review.json の source でそのファイルを指す",
+      "command": [
+        "uv",
+        "run",
+        "--project",
+        "plugins/bitz-core",
+        "--with",
+        "coverage==7.18.0",
+        "python",
+        "tests/tools/branch_coverage_check.py",
+        "--base",
+        "origin/main",
+        "--config",
+        "tests/tools/arch-config-github.json",
+        "--data",
+        ".venv/coverage/github.coverage"
+      ],
+      "cwd": ".",
+      "safetyPrerequisites": [
+        "同じソースからデータを採り直すこと"
+      ],
+      "owner": "司令塔"
+    },
+    {
+      "evidenceId": "diff-review",
+      "priority": "required",
+      "reason": "失う作業があるのに safe と示す経路、人の確認の漏れ、Git と GitHub への書き込みがないことを独立に確かめる",
+      "checksCondition": "統合の証拠、使うワークツリー、確かめられない場合の扱いに、未解決の重大な所見がない",
+      "method": "作業者と別の担当が、差分と実行の結果を検分する。結果を .spec/extensions/bitz-quality/TASK-052/diff-review.md に残し、review.json の source でそのファイルを指す",
+      "command": [
+        "git",
+        "diff",
+        "origin/main...HEAD"
+      ],
+      "cwd": ".",
+      "safetyPrerequisites": [
+        "対象のコミットを固定し、作業ツリーに変更がないこと"
+      ],
+      "owner": "reviewer"
+    },
+    {
+      "evidenceId": "live-check",
+      "priority": "required",
+      "reason": "代役の応答ではなく、実際の GitHub とこのリポジトリのブランチとワークツリーで正しく動くことを確かめる",
+      "checksCondition": "結果が、同じ時点の gh api の GET と git の読み取りの結果と一致し、実行の前後で Git の状態が変わらない",
+      "method": "このリポジトリの統合済みと統合していないブランチで cleanup-check を実行し、結果を .spec/extensions/bitz-quality/TASK-052/live-check.md に残す。ホームの絶対パスは書かない",
+      "command": [
+        "python3",
+        "plugins/bitz-github/skills/github-setup/scripts/github_setup.py",
+        "cleanup-check"
+      ],
+      "cwd": ".",
+      "safetyPrerequisites": [
+        "GET と Git の読み取りだけを行い、ほかの作業のワークツリーを変えないこと"
+      ],
+      "owner": "司令塔"
+    },
+    {
+      "evidenceId": "pr-ci-log",
+      "priority": "required",
+      "reason": "CI の専用のジョブが実際に試験と検査を実行する",
+      "checksCondition": "専用のジョブと、既存の必須のチェックが成功し、ログに試験の件数がある",
+      "method": "PR の CI のログを読む。結果を .spec/extensions/bitz-quality/TASK-052/pr-ci-log.md に残し、review.json の source でそのファイルを指す",
+      "command": [
+        "gh",
+        "pr",
+        "checks"
+      ],
+      "cwd": ".",
+      "safetyPrerequisites": [
+        "PR を作成し、最新のコミットに対する結果であること"
+      ],
+      "owner": "司令塔"
+    }
+  ],
+  "openQuestions": [],
+  "stopConditions": [
+    "REQ-022 か ADR-111 の意味を変える必要が出た場合",
+    "TASK-052 の changes の外を変える必要が出た場合",
+    "標準ライブラリ、gh、git のほかの依存が要る場合"
+  ],
+  "humanDecisionPending": true
+}

@@ -17,8 +17,8 @@ GitHub Release で公開した（ADR-090）。PyPI には登録していない�
 - Core の変更の記録と公開の手順: `plugins/bitz-core/CHANGELOG.md`、`plugins/bitz-core/README.md`
 - スキルの計画と進捗: `docs/04.提案資料/31_スキル統合残件の開発計画と進捗.md`
 - 現在の論点と、1.0 と 1.1 の振り分け: `docs/04.提案資料/34_Coreと評価処理の現状整理と今後の方向性.md`
-- 決定記録: `docs/02.設計書/10_決定記録/ADR-*.md`
-- 用語: `docs/用語集.md`（用語の意味と日本語名の正本）、`docs/表記規則.md`（書き方の規則）
+- 決定記録: `.spec/decisions/ADR-*.md`（正本。閲覧用は `docs/book/decisions.md`・`docs/specs/ADR-*.md`・`docs/archive/ADR-*.md`）
+- 用語: `.spec/glossary/*.yaml`（用語の意味と日本語名の正本。閲覧用は `docs/glossary.md`）、`.spec/technical/TECH-001.md`（多義語の書き分け・訳語の決定・改訂履歴・識別子の改名表）、`docs/表記規則.md`（書き方の規則・§11 用語集の使い方）
 - 前バージョン（1 系: bitz-sdd / bitz-flow ほか）はブランチ `archive/v1`・tag `v1-final` に凍結している。
   参照は読み取りのみとし、1 系のルール・スクリプトをこのリポジトリへ持ち込まない。
   tag `v1-final` は 1 系の最終形で、Core 1.0 の版のタグ（`v1.0.0` など。ADR-090）とは別のものである
@@ -26,7 +26,8 @@ GitHub Release で公開した（ADR-090）。PyPI には登録していない�
 ## 構成
 
 ```
-docs/                # 検討資料・設計書・詳細設計・提案資料（規範の正）
+docs/                # 生成した仕様書（bitz-sdd doc build）と検討資料・提案資料・表記規則
+schemas/core/        # Core の契約 JSON Schema 4 件の正本（ADR-113）
 fixtures/            # 全系統の fixture と監査・実行基盤（core / bitz-sdd / quality。ADR-049・ADR-099）
 fixtures/core/       # Core 1.0 の適合・性能・比較 fixture と参照適合 harness
 fixtures/bitz-sdd/   # bitz-sdd の受入れ fixture と監査・実行道具
@@ -34,9 +35,11 @@ fixtures/quality/    # 品質管理スキル評価の合成ワークスペース
 plugins/bitz-core/   # Core 1.0 の実装（uv project、CPython 3.12 以上）
 plugins/bitz-sdd/    # SDD のスキル（試作版）と SDD の拡張の CLI `bitz-sdd`（ADR-091）
 plugins/bitz-quality/ # 品質管理のスキル（試作版）
+plugins/bitz-github/ # Git と GitHub の支援のスキルと道具（試作版。ADR-110）
 tests/bitz-core/     # Core の単体試験（unit の層の外）と Gate B・Gate C 認定
 tests/bitz-sdd/      # bitz-sdd の単体試験（unit の層の外）
-tests/unit/          # unit の層の単体試験（bitz-core / bitz-sdd。UnitRunner で実行する。REQ-007）
+tests/bitz-github/   # bitz-github の integration の層の試験（偽の gh を使い、GitHub と通信しない）
+tests/unit/          # unit の層の単体試験（bitz-core / bitz-sdd / bitz-github。UnitRunner で実行する。REQ-007）
 tests/tools/         # UnitRunner とその試験、CI・Gate C・.spec/bitz.yaml の配線の試験
 tests/skills/        # スキルの評価器とスキルの接続の単体試験
 evals/skills/        # スキルの評価の実行器、ケース、契約、結果
@@ -60,7 +63,7 @@ evals/skills/        # スキルの評価の実行器、ケース、契約、結
 
 - リポジトリ外への書き込み・上書き・削除
 - 承認済み（`approved`）のREQまたはTECHの意味の変更。ユーザーの明示承認を得てから、
-  `docs/02.設計書/03_SDDフロー.md`に従い、変更と同じ作業で先に`draft`または`outdated`へ戻す。
+  `.spec/technical/TECH-004.md`（閲覧用: `docs/specs/TECH-004.md`）に従い、変更と同じ作業で先に`draft`または`outdated`へ戻す。
   戻した状態は、再承認の前にコミットする（ADR-072）
 - ADR の`proposed`から`accepted`への変更。起票は`proposed`で行い、利用者の承認を得てから変える
 - 版のタグの作成と push、GitHub Release の作成と変更。タグは Gate C を採り直したコミットに付け、
@@ -107,6 +110,9 @@ evals/skills/        # スキルの評価の実行器、ケース、契約、結
 | スキルの評価契約の監査 | `uv run evals/skills/validate.py audit` |
 | bitz-sdd の単体試験 | `uv run --project plugins/bitz-sdd python -m unittest discover -s tests/bitz-sdd -p 'test_*.py'` |
 | bitz-sdd の unit の層の単体試験 | `uv run --project plugins/bitz-sdd python tests/tools/unit_runner.py tests/unit/bitz-sdd/test_*.py`（UnitRunner） |
+| bitz-github の unit の層の単体試験 | `uv run --project plugins/bitz-core python tests/tools/unit_runner.py tests/unit/bitz-github/test_*.py`（UnitRunner） |
+| bitz-github の integration の層の試験 | `uv run --project plugins/bitz-core --with jsonschema==4.23.0 python tests/bitz-core/run_test_files.py tests/bitz-github/test_*.py` |
+| bitz-github の arch と分岐カバレッジの検査 | 下の ArchCheck と BranchCoverageCheck の行の`--config`を`tests/tools/arch-config-github.json`に替える。データは`mkdir -p .venv/coverage && uv run --project plugins/bitz-core --with coverage==7.18.0 python -m coverage run --branch --source=plugins/bitz-github/skills/github-setup/scripts/bitz_github --data-file=.venv/coverage/github.coverage tests/tools/unit_runner.py tests/unit/bitz-github/test_*.py`で採る |
 | UnitRunner と配線の試験 | `uv run --project plugins/bitz-core --with ruff==0.17.8 --with coverage==7.18.0 python tests/bitz-core/run_test_files.py tests/tools/test_*.py`（子のプロセスを起動するので UnitRunner では実行しない。ArchCheck の試験が ruff と coverage を使う） |
 | arch の検査 | `uv run --project plugins/bitz-core --with ruff==0.17.8 python tests/tools/arch_check.py --base <基準版> --config tests/tools/arch-config.json`（ArchCheck。REQ-008。`--base`は必須で既定の値を持たない。違反が0件なら終了コード0、1件以上なら1、異常なら2） |
 | 分岐カバレッジのデータの採取（Core） | `mkdir -p .venv/coverage && uv run --project plugins/bitz-core --with coverage==7.18.0 python -m coverage run --branch --source=plugins/bitz-core/src/bitz --data-file=.venv/coverage/unit.coverage tests/tools/unit_runner.py tests/unit/bitz-core/test_*.py`（unit の層の試験を、分岐を記録する coverage の下で UnitRunner で実行する。データは前の内容を消して作り直す） |
@@ -114,6 +120,7 @@ evals/skills/        # スキルの評価の実行器、ケース、契約、結
 | 分岐カバレッジの検査 | `uv run --project plugins/bitz-core --with coverage==7.18.0 python tests/tools/branch_coverage_check.py --base <基準版> --config tests/tools/arch-config.json --data <データのファイル> [--threshold <0〜100>]`（BranchCoverageCheck。REQ-008。`--base`は必須で既定の値を持たない。データは上の2行で採った`.venv/coverage/unit.coverage`。割合を丸める前の値が閾値を下回れば終了コード1、閾値がないか閾値以上か、変えた行に分岐がなければ0、異常なら2。作業ツリーと違うソースで採った古いデータは検出しないので、ソースか試験を変えたら、検査の前に上の2行でデータを採り直す） |
 | bitz-sdd の fixture の監査 | `uv run fixtures/bitz-sdd/validate_fixtures.py` |
 | bitz-sdd の fixture の実行 | `uv run fixtures/bitz-sdd/run_fixtures.py --jobs 6`（`--hash-seed <値>` で種を変えて確かめる） |
+| 変えたファイルと TASK の変更範囲の比較 | `git fetch origin && uv run --project plugins/bitz-sdd bitz-sdd scope --base "$(git merge-base origin/main HEAD)"`（範囲の外があれば終了コード1、比べられなければ3。使い方は「コミット・PR 規約」） |
 | quality の fixture の静的監査 | `uv run fixtures/quality/validate_fixtures.py` |
 | スキルの単体試験 | `PYTHONPATH="$PWD/plugins/bitz-core/src" uv run --project plugins/bitz-core --with jsonschema==4.23.0 python -m unittest discover -s tests/skills -p 'test_*.py'` |
 
@@ -124,8 +131,9 @@ evals/skills/        # スキルの評価の実行器、ケース、契約、結
   `doc build` 管理対象パス 9 種（`docs/.bitz-doc-manifest.json`・`docs/README.md`・`docs/glossary.md`・
   `docs/traceability.md`・`docs/roadmap.md`・`docs/review-dashboard.md`・`docs/book/*.md`・`docs/specs/*.md`・
   `docs/archive/*.md`）のみを変更する PR では、重い試験・監査を省略し、リポジトリ自身に対する自己適用 3 検査
-  （`bitz check --full`・`bitz-sdd lint`・`bitz-sdd doc build --check`）の軽量整合検査（`spec-check`）を
-  実行する（ADR-107・ADR-109）。通常経路（`core-unit`）でも、`ArchCheck と BranchCoverageCheck` の前に
+  （`bitz check --full`・`bitz-sdd lint`・`bitz-sdd doc build --check`）と自己適用の試験
+  （`tests/tools/test_self_*_spec.py`）の軽量整合検査（`spec-check`）を
+  実行する（ADR-107・ADR-109・ADR-112）。通常経路（`core-unit`）でも、`ArchCheck と BranchCoverageCheck` の前に
   同じ自己適用 3 検査を実行する（ADR-109・REQ-015）。
   CI の通過はローカル検証の代わりにならない
 - CI は unit の層を UnitRunner で実行し、終了コードに加えて、標準出力の最後の行が`OK`で始まることを確かめる
@@ -135,6 +143,8 @@ evals/skills/        # スキルの評価の実行器、ケース、契約、結
   基準版は、PR ではマージコミットの1番目の親、`main`への push では push の前のコミット、定期と手動ではチェックアウトしたコミットとする。
   依存の向きの違反、循環、異常（終了コード2）、データを採る試験の失敗は、必須のチェック「Coreの単体試験」を落とす。
   複雑度と引数の数の警告と、分岐カバレッジの割合では落とさない。結果は CI のログで見る
+- CI のジョブ`bitz-github`は、`plugins/bitz-github`の unit と integration の試験、ArchCheck、BranchCoverageCheck を専用の設定で実行する。GitHub の必須のチェックに含む（方針は`.github/bitz-github.toml`）
+- CI のジョブ`task-scope`は、PR で`bitz-sdd scope`を実行し、結果をジョブの要約に示す（REQ-027）。範囲の外のファイルがあっても落とさず、比べられなかった時だけ失敗する。必須のチェックには加えていない
 - fixture を変更したら Gate A を再認定する（ADR-051）
 - fixture の期待値は、仕様だけを根拠に決める。Core の実装を読んで期待値を合わせない（ADR-049）
 - `fixtures/core/conformance/diagnostic-coverage.json`は、診断レジストリ（`05_診断レジストリ.md`）の構造化表との1対1の網羅と根拠文書の実在を検査する（ADR-094）。
@@ -164,9 +174,8 @@ fixture に現れない挙動を、実際の Git リポジトリで確かめる�
 
 ## 文書の作法
 
-- 表記は`docs/表記規則.md`、用語は`docs/用語集.md`に従う
-- 提案資料を加えたら`docs/04.提案資料/README.md`の一覧へ、ADR を加えたら
-  `docs/02.設計書/10_決定記録/README.md`の一覧へ行を足す
+- 表記は`docs/表記規則.md`、用語は`.spec/glossary/*.yaml`（閲覧用は`docs/glossary.md`）および`.spec/technical/TECH-001.md`に従う
+- 提案資料を加えたら`docs/04.提案資料/README.md`の一覧へ行を足す。ADR（ADR-112 以降）は`.spec/decisions/ADR-<番号>.md`へ置き、`## Decision`配下に`- [DECISION]`と`- [RATIONALE]`の要約を添える（`x-derived-from`で`comparison`か`architecture`の NOTE を参照する場合は`- [REJECTED]`も添える）。承認した（`accepted`）ADR は`.spec/extensions/bitz-doc.yaml`の`decisions`章へ加える。起票（`proposed`）や状態変更などで ADR を追加・更新したら、`bitz-sdd doc build`で生成文書を更新する
 - 既存の決定を変えるときは、新しい ADR で部分改訂する（ADR-033）。裁定済みの提案資料と ADR の本文は書き換えない
 - 実行して確かめた事実と、文書やコードを読んで推測した内容を区別して書く
 
@@ -203,6 +212,16 @@ fixture に現れない挙動を、実際の Git リポジトリで確かめる�
 
 コードベースの広範な探索は、各 CLI の専用指示にある探索用エージェントへ委譲する。
 
+### レビューの実施
+
+レビューの要否、深さ、担当、渡し方、記録は[`agents/review-process.md`](agents/review-process.md)に従う。Core の作業と、PLAN で管理しない作業にも当てはまる。
+
+- 統合する変更は、すべてレビューを受ける。例外は同書 §1 にあるものだけで、迷えば受ける
+- レビューの後に対象を変えたら、指摘の直しでも、ほかの理由でも、変えた所のレビューを受ける。回数の上限はない。例外は同書 §3 にあるものだけである
+- 同じ案件は同じ担当が続けてよい。別の案件には、必ず別の担当を使う
+- 後に回すのは、利用者が選んだ場合だけとする。同書 §1 が後に回さないと決めたものは、選択肢にしない
+- 依頼に、結論の見込みを書かない
+
 ## スキルの利用（試行中）
 
 7つのスキル（`bitz-core`、`sdd-plan`、`sdd-implement`、`sdd-track`、`sdd-converge`、`quality-plan`、`quality-review`）を、
@@ -231,6 +250,39 @@ fixture に現れない挙動を、実際の Git リポジトリで確かめる�
   `sdd-implement`は司令塔が委譲の前後の確認（`plan next`、`context`、TASK の境界の検査）にだけ使い、実装と試験は
   「サブエージェントへの委譲」の節の順序で委譲する。これは行動の原則で、機械では制限できない
 - REQ の承認、TASK を`done`にすること、段階の通過（`plan pass`）は利用者が決める。エージェントは`plan pass`の`--by`を利用者の判断なしに付けない
+
+### 呼ぶ時点
+
+範囲の中の作業では、次の時点で呼ぶ。呼ぶとは、Skill ツールで起動するか、`SKILL.md`と、そこで求める参照文書を読み、その手順に従うことをいう。
+同じ会話で読んだ後は、会話が要約されるまで読み直さなくてよい。同じコマンドを自分で実行しただけでは、呼んだことにしない。
+
+| 時点 | スキル | 呼ぶ者 |
+|---|---|---|
+| REQ・PLAN・TASK の草案を書く前 | `sdd-plan` | 司令塔 |
+| TASK の着手の時と、委譲した作業を受け取った時 | `sdd-implement`（確認だけ） | 司令塔 |
+| Q2 以上の TASK の品質計画を作る時 | `quality-plan` | 司令塔 |
+| TASK の独立のレビュー | `quality-review` | `reviewer`（本文を読む） |
+| TASK を`done`にする前と、段階の通過の下見の時 | `sdd-converge` | 司令塔 |
+
+- TASK の経過（JOURNAL）の`行ったこと`に、使ったスキルを書く。使わなければ理由を書く。草案の時は、最初の TASK の最初の記録に、
+  段階の下見の時は、`plan pass`の結果の文かコミットの本文に書く
+- 会話が要約された後は、次の作業の前に、この表を読み直す
+
+### `github-pr`、`github-setup`、`github-issue`
+
+`plugins/bitz-github/skills/`の3つのスキルは、上の7つと別に、このリポジトリの Git と GitHub の作業で試す（PLAN-015、PLAN-017、ADR-110、ADR-111）。
+`.agents/skills/`には複製を置かず、正本の`SKILL.md`を読んで使う。
+
+- `github-pr`は、作業ブランチの開始、コミット、プッシュ、PR、統合、片付けに使う。PLAN で管理しない作業でも使ってよい
+- `github-setup`は、GitHub の設定と方針ファイルのチェックに使う。設定は変えない
+- `github-issue`は、Issue の作成、受付と分類、返信、ラベルの付け外し、クローズに使う。PLAN で管理しない作業でも使ってよい。方針では書き込みがすべて`ask`なので、
+  文面の全文を示して、利用者の承認を得る。ひな形は`.github/ISSUE_TEMPLATE/`にあり、スキルのひな形と一緒に直す
+- Issue は必須にしない。内部の作業は TASK から直接始めてよい。Issue のクローズと TASK の完了は、互いの根拠にしない
+- 版のタグと公開、Gate の認定、手動で起動するワークフローには使わない
+- 本ファイルと、これらのスキルの手順が食い違えば、厳しい方に従う。`merge-check`と`cleanup-check`が人の承認か確認を求めれば、「Git操作の承認」で
+  都度の確認を不要とした操作でも、確認を得る。`github-pr`で片付けるときは、`git cherry`の結果を`git branch -D`の根拠にしない
+- 統合の方法は「コミット・PR 規約」による。コミットの ID を記録する PR と、push した後に`main`を取り込んだ PR は、`merge-check`が rebase をすすめてもマージコミットで統合する
+- サブエージェントには、この3つのスキルを使わせない。プッシュ、PR、Issue への書き込み、統合、片付けは司令塔が行う
 
 ### 実行体
 
@@ -303,7 +355,18 @@ PR の統合または一時確認が終わったら、作成した側が後片�
 - **PR の統合は rebase merge**。squash merge は上の規則を崩すため使わない。
   ただし、他のブランチの作業を取り込んだ長いブランチなど、push済みの履歴を書き換えずに rebase できない PR は、
   マージコミットで統合してよい
+- **push した後に`main`を取り込んだ PR は、マージコミットで統合する**。取り込みは`git merge origin/main`で行い、rebase しない
+  （push済みの履歴の書換えになる）。取り込みのマージコミットを含む PR を rebase merge すると、取り込みで解決した競合が
+  もう一度起きるおそれがあるためである。取り込んだ後は、検証コマンドを実行し直す（提案49 §7.4）
 - **コミットの ID を成果物へ記録する PR はマージコミットで統合する**。性能のベースラインのように、記録したコミットが
   `main`の祖先であることを検査が求める成果物は、rebase merge でコミットの ID が変わると検査が通らなくなる
   （2026-12-07、利用者の決定。PR #459）
 - **1 PR = 1 関心事**。PR 本文には目的・変更点・検証結果（上記コマンドの実出力）を含める
+- **範囲の外の変更を示す**。PR を作る前と、統合の承認を求める前に、「検証コマンド」の`bitz-sdd scope`を実行する。導入済みの`bitz-sdd`は固定した版で`scope`がないので、このリポジトリのものを使う。TASK のない PR でも実行する
+  - 範囲の外のファイルがあれば、PR の本文に、ファイルと理由を書く。TASK の作業なら、`changes`を見直すか、別の PR に分けるかを先に考える。
+    TASK の作業を1つも含まない PR では、「TASK なし」と、変えた理由を1文書けばよく、ファイルを並べなくてよい（CI の要約に出る）
+  - 終了コードが0でも1でも、範囲の中のファイルが、この PR の作業の TASK のものか、`changes`に加えた項目が妥当かを見る。並行する別の TASK の範囲に偶然入った変更は、範囲の外にならないので、
+    範囲の外のファイルと同じに扱い、PR の本文に書く。TASK の作業では、TASK の ID を付けて実行すると、その TASK だけと比べられる
+  - 比較の結果が出なかった場合（終了コード3と4、結果のない終了コード1、CI のジョブ`task-scope`の失敗）は、範囲の外がないとは扱わず、理由を直してから、もう一度実行する。
+    この PR では直せない場合（基準版の文書が読めず、それを直す PR など。`plugins/bitz-sdd/spec/14_scope.md` §7）は、比べられなかったことと理由、`git diff --name-only --no-renames <基準版>`のファイルを PR の本文に書き、統合の承認を求める時に利用者に示す
+  - フォークの PR では、手元で実行せず、CI の要約と PR の差分を見る。要約は、その PR のコードが書いたものなので、いつも差分のファイルの一覧と照らす。範囲の外のファイルは、統合の承認を求める時に利用者に示す

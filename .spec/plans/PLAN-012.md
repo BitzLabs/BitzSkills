@@ -1,7 +1,7 @@
 ---
 id: PLAN-012
 title: "GitHub の方針ファイルと、読み取りだけの設定のチェックを作る（提案49 S1・S2）"
-status: active
+status: done
 relations:
   related:
     - REQ-016
@@ -35,6 +35,12 @@ phases:
       - lint: clean
       - verify: {scope: phase}
       - quality: {scope: phase}
+    passed:
+      commit: "b09e4b773751c74540c9d63a36f2bad26b23b24b"
+      at: "2026-12-23"
+      by: "hide"
+      notes:
+        - "検査の変更（.github/workflows/ci.yml、.spec/bitz.yaml、.spec/requirements/REQ-016.md、ほか 9 件）: 新しい試験、コマンド、CI の専用のジョブを加えた。既存の試験の変更は、検査の手順の数をジョブごとに厳密に比べる形に改めた2件だけで、独立レビューで弱まっていないことを確かめた"
   - id: P3
     title: "設定のチェックとスキル"
     exit:
@@ -45,6 +51,17 @@ phases:
       - quality: {scope: phase}
       - manual: このリポジトリで草案の方針を使ってチェックを実行し、すべての項目の実際の値が、同じ時点の gh api の結果と一致することを確かめた
       - manual: 利用者が選んだ非公開のリポジトリと、管理者の権限がない公開リポジトリでもチェックを実行し、確かめられない項目が一致になっていないことを確かめた
+    passed:
+      commit: "6c89098c546373d2354afaf893d873d4aa24951a"
+      at: "2026-12-23"
+      by: "hide"
+      manual:
+        - condition: "このリポジトリで草案の方針を使ってチェックを実行し、すべての項目の実際の値が、同じ時点の gh api の結果と一致することを確かめた"
+          result: "27項目のうち26項目は gh api の値と一致した。残る必須のチェックの報告は、test という報告がないことを独立レビューで確かめた"
+        - condition: "利用者が選んだ非公開のリポジトリと、管理者の権限がない公開リポジトリでもチェックを実行し、確かめられない項目が一致になっていないことを確かめた"
+          result: "利用者が選んだ非公開のリポジトリ（利用不可7・確認不能4）と cli/cli（確認不能16）で、確かめられない項目が一致になっていないことを確かめた"
+      notes:
+        - "検査の変更（.spec/requirements/REQ-017.md、tests/bitz-github/test_check_command.py、tests/bitz-github/test_check_e2e.py、ほか 9 件）: 試験の追加と、機能の追加に合わせた既存の試験の更新、REQ-017 の試験の登録。独立レビューで試験が有効なことを確かめた"
 ---
 
 # PLAN-012 GitHub の方針ファイルと、読み取りだけの設定のチェックを作る（提案49 S1・S2）

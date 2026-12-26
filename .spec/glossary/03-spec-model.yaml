@@ -1,0 +1,257 @@
+schemaVersion: "1.0"
+order: "3"
+domain: "仕様文書モデル"
+terms:
+  - id: "TERM-SPEC-001"
+    ja: "仕様文書"
+    en: "SPEC"
+    definition: "ワークスペースの`.spec/requirements/`、`technical/`、`decisions/`、`tasks/`の配下にあるMarkdownファイルの総称。種別（REQ、TECH、ADR、TASK）は置いたディレクトリで決まる"
+    definedBy:
+      - "TECH-018"
+      - "TECH-002"
+    notes: "診断コードの接頭辞`SPEC-`とは別。定義元: TECH-018 §1、TECH-002 §4"
+  - id: "TERM-SPEC-002"
+    ja: "文書種別"
+    en: "document kind"
+    identifiers:
+      - "kind"
+    definition: "文書の種類。配置するディレクトリで決まる"
+    definedBy:
+      - "TECH-018"
+    notes: "識別子補足: `kind` の値は `requirement`、`technical`、`decision`、`task`。定義元: TECH-018 §2"
+  - id: "TERM-SPEC-003"
+    ja: "要求（REQ）"
+    en: "requirement"
+    identifiers:
+      - "REQ"
+      - "kind: requirement"
+    definition: "利用者が期待する振る舞い、または制約を記述する中心的な契約"
+    definedBy:
+      - "TECH-019"
+    notes: "本文では略語のREQで書く。種別を定義する文書の初出にだけ「REQ（要求）」と併記する（TECH-001 §3の2）。識別子補足: ID接頭辞 `REQ`、`kind: requirement`。定義元: TECH-019 §2"
+  - id: "TERM-SPEC-004"
+    ja: "技術仕様（TECH）"
+    en: "technical specification"
+    identifiers:
+      - "TECH"
+      - "kind: technical"
+    definition: "要求だけでは保持できない、外部から観測できる技術契約"
+    definedBy:
+      - "TECH-019"
+    notes: "本文では略語のTECHで書く（TECH-001 §3の2）。識別子補足: ID接頭辞 `TECH`、`kind: technical`。定義元: TECH-019 §3"
+  - id: "TERM-SPEC-005"
+    ja: "決定記録（ADR）"
+    en: "architecture decision record"
+    identifiers:
+      - "ADR"
+      - "kind: decision"
+    definition: "重要な判断と理由の記録。実装パスやテストコマンドを所有しない"
+    definedBy:
+      - "TECH-019"
+    notes: "本文では略語のADRで書く（TECH-001 §3の2）。識別子補足: ID接頭辞 `ADR`、`kind: decision`。定義元: TECH-019 §4"
+  - id: "TERM-SPEC-006"
+    ja: "タスク（TASK）"
+    en: "task"
+    identifiers:
+      - "TASK"
+      - "kind: task"
+    definition: "進行中の作業を一時的に分割したもの。要求やIssueの代わりではない"
+    definedBy:
+      - "TECH-019"
+    notes: "本文では略語のTASKで書く（TECH-001 §3の2）。一般の作業は「作業」と書く。識別子補足: ID接頭辞 `TASK`、`kind: task`。定義元: TECH-019 §5"
+  - id: "TERM-SPEC-007"
+    ja: "文書ID"
+    en: "document ID"
+    identifiers:
+      - "id"
+      - "documentId"
+    definition: "ワークスペースの中で一意な、意味を持たない安定した識別子。形式は接頭辞、`-`、3桁以上の数字"
+    definedBy:
+      - "TECH-018"
+      - "TECH-014"
+    notes: "欠番は正常。定義元: TECH-018 §1、TECH-014 §2.1"
+  - id: "TERM-SPEC-008"
+    ja: "規範文ID"
+    en: "statement ID"
+    identifiers:
+      - "<document-id>:<local-id>"
+    definition: "規範文を識別する2階層のID"
+    definedBy:
+      - "TECH-014"
+    notes: "定義元: TECH-014 §2.1"
+  - id: "TERM-SPEC-009"
+    ja: "フロントマター"
+    en: "Frontmatter"
+    definition: "ファイル先頭の1つのYAML。前にBOM、空行、コメントを置かない"
+    definedBy:
+      - "TECH-018"
+    notes: "定義元: TECH-018 §2"
+  - id: "TERM-SPEC-010"
+    ja: "本文"
+    en: "body"
+    identifiers:
+      - "bodyText"
+    definition: "フロントマターの終わりから文書の末尾まで"
+    definedBy:
+      - "TECH-009"
+    notes: "定義元: TECH-009 §3.1.2"
+  - id: "TERM-SPEC-011"
+    ja: "文書の状態"
+    en: "document status"
+    identifiers:
+      - "status"
+    definition: "種別ごとの状態。REQとTECHは`draft`、`approved`、`outdated`、`rejected`。ADRは`proposed`、`accepted`、`rejected`、`superseded`。TASKは`open`、`done`、`cancelled`"
+    definedBy:
+      - "TECH-018"
+    notes: "結果の状態とは別（TECH-001 §2）。定義元: TECH-018 §6"
+  - id: "TERM-SPEC-012"
+    ja: "状態遷移"
+    en: "status transition"
+    identifiers:
+      - "SPEC-STATE-TRANSITION-001"
+    definition: "基準版から現在版への文書の状態の変化。許可された遷移以外は失敗"
+    definedBy:
+      - "TECH-018"
+    notes: "定義元: TECH-018 §6"
+  - id: "TERM-SPEC-013"
+    ja: "適用可能性"
+    en: "applicability"
+    identifiers:
+      - "applicability"
+    definition: "文書を規範として適用できるかどうか。文書の状態と目的に応じて決まる。強い関係の参照先にできるのは、`approved`のREQとTECH、`accepted`のADRだけ"
+    definedBy:
+      - "TECH-018"
+      - "TECH-009"
+    forbid:
+      - "適用区分"
+    notes: "値の説明語は適用可能、参考、後継（TECH-001 §3の6）。識別子補足: `applicability` の値は `applicable`、`advisory`、`replacement`。定義元: TECH-018 §7、TECH-009 §3.1"
+  - id: "TERM-SPEC-014"
+    ja: "置換"
+    en: "supersede"
+    identifiers:
+      - "supersedes"
+    definition: "後継の文書が、同じ種別の旧文書を置き換えること"
+    definedBy:
+      - "TECH-020"
+      - "TECH-019"
+    notes: "定義元: TECH-020 §3、TECH-019 §4"
+  - id: "TERM-SPEC-015"
+    ja: "置換済み"
+    en: "superseded"
+    identifiers:
+      - "superseded"
+    definition: "置換された文書。ADRは状態`superseded`で表す。REQとTECHには状態の値がなく、`approved`の有効な後継から`supersedes`されたことで決まり、適用できなくなる"
+    definedBy:
+      - "TECH-018"
+    notes: "識別子補足: ADRの状態 `superseded`。定義元: TECH-018 §6、TECH-018 §7"
+  - id: "TERM-SPEC-016"
+    ja: "後継"
+    en: "replacement"
+    identifiers:
+      - "replacement"
+    definition: "置換済みの文書を置き換えた文書"
+    definedBy:
+      - "TECH-020"
+    notes: "「有効な後継」は、旧文書を`supersedes`する同じ種別の適用可能な文書（文書 §7）。識別子補足: 役割と適用可能性の値 `replacement`。定義元: TECH-020 §6.1"
+  - id: "TERM-SPEC-017"
+    ja: "拡張フィールド"
+    en: "extension field"
+    identifiers:
+      - "x-<name>"
+    definition: "プロジェクト固有のフロントマターのフィールド。保持するが、合否、コンテキスト、コマンド、権限には使わない"
+    definedBy:
+      - "TECH-018"
+    notes: "拡張タグとは別。定義元: TECH-018 §3.2"
+  - id: "TERM-SPEC-018"
+    ja: "実装対応"
+    en: "implements"
+    identifiers:
+      - "implements"
+    definition: "文書を実装するファイルのパス"
+    definedBy:
+      - "TECH-018"
+      - "TECH-020"
+    notes: "定義元: TECH-018 §3、TECH-020 §2"
+  - id: "TERM-SPEC-019"
+    ja: "テスト対応"
+    en: "test mapping"
+    identifiers:
+      - "tests[].path"
+      - "tests[].covers"
+      - "tests[].command"
+    definition: "テストファイル、それが対応する規範文ID（規範文を持たない文書では文書ID）、実行するコマンドの宣言。テストの十分性は証明しない"
+    definedBy:
+      - "TECH-018"
+    forbid:
+      - "test対応"
+    notes: "定義元: TECH-018 §5"
+  - id: "TERM-SPEC-020"
+    ja: "変更許可パス"
+    en: "changes"
+    identifiers:
+      - "changes"
+    definition: "TASKのフロントマターのフィールド。変更してよいファイルのパスと、末尾が`/`のディレクトリの接頭辞を並べる"
+    definedBy:
+      - "TECH-018"
+      - "TECH-020"
+    notes: "検査で強制する範囲はTASK境界（07-operations.yaml）。定義元: TECH-018 §3、TECH-020 §2"
+  - id: "TERM-SPEC-021"
+    ja: "承認済み要求の保護"
+    en: "approved requirement protection"
+    identifiers:
+      - "safety.protectApprovedRequirements"
+      - "SPEC-SAFETY-APPROVED-001"
+    definition: "保護が有効なとき、`check`が基準版で`approved`のREQとTECHを比べ、状態を`draft`か`outdated`へ戻さずにタイトル、規範文、強い関係を変えていれば失敗にする仕組み。途中のコミットにその文書の状態を`draft`か`outdated`へ変えた版があれば失敗にしない（ADR-072、ADR-078、ADR-081）。名前は「要求」のままとする"
+    definedBy:
+      - "TECH-018"
+    forbid:
+      - "Git差分保護"
+    notes: "定義元: TECH-018 §8、TECH-018 §8.1"
+  - id: "TERM-SPEC-022"
+    ja: "途中のコミット"
+    en: "intermediate commit"
+    definition: "`HEAD`から到達でき、基準版から到達できないコミット。承認済み要求の保護が、状態を戻した版を探す範囲"
+    definedBy:
+      - "TECH-018"
+    notes: "定義元: TECH-018 §8.1"
+  - id: "TERM-SPEC-023"
+    ja: "意味フィールド"
+    en: "semantic fields"
+    identifiers:
+      - "actor"
+      - "activation"
+      - "modality"
+      - "reason"
+      - "operation"
+      - "extensions"
+    definition: "規範文の意味を表すフィールド。位置の情報や字面を含まない"
+    definedBy:
+      - "TECH-018"
+    notes: "承認済み要求の保護は規範文を`id`で対応付けて比べる。ハッシュ値の材料の規範文は、意味フィールドに`id`を加えたキーを持つ（正規化仕様 §3.1.3）。定義元: TECH-018 §8"
+  - id: "TERM-SPEC-024"
+    ja: "基準版"
+    en: "base"
+    identifiers:
+      - "--base"
+      - "revision.base"
+    definition: "Gitで比較する元の版。`--base`があればそのコミット、なければ`HEAD`"
+    definedBy:
+      - "TECH-023"
+    forbid:
+      - "Git基準版"
+      - "base commit"
+    notes: "定義元: TECH-023 §5"
+  - id: "TERM-SPEC-025"
+    ja: "現在版"
+    en: "current"
+    definition: "基準版と比べる、現在の版"
+    definedBy:
+      - "TECH-023"
+    notes: "定義元: TECH-023 §5"
+  - id: "TERM-SPEC-026"
+    ja: "ID解決"
+    en: "ID resolution"
+    definition: "文書IDと規範文IDを、軽量な索引から文書へ対応付けること"
+    definedBy:
+      - "TECH-020"
+    notes: "定義元: TECH-020 §5"

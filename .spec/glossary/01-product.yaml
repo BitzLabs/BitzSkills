@@ -1,0 +1,93 @@
+schemaVersion: "1.0"
+order: "1"
+domain: "製品と構成"
+terms:
+  - id: "TERM-PROD-001"
+    ja: "Bitz AI-SDD"
+    en: "Bitz AI-SDD"
+    definition: "個人から数人のチームが、AI支援開発で仕様の取り違え、参照切れ、検証漏れを減らすためのローカルツール"
+    definedBy:
+      - "TECH-002"
+    notes: "製品名。定義元: TECH-002 §1"
+  - id: "TERM-PROD-002"
+    ja: "Core"
+    en: "Core"
+    identifiers:
+      - "bitz-core"
+      - "bitz"
+    definition: "EARS-AIの構文解析と意味中間表現、仕様文書モデル、閉包とコンテキストのハッシュ値、静的検査、テストコマンドの実行、共通の結果・診断・終了コード・レポートを所有する実装"
+    definedBy:
+      - "TECH-002"
+    notes: "製品名として英語で残す（TECH-001 §3の1）。版は「Core 1.0」。文脈依存の非推奨語（forbid 除外）: コア。識別子補足: `bitz-core`（プラグインID）、`bitz`（パッケージ名）。定義元: TECH-002 §2、詳細設計 §2（未移管）"
+  - id: "TERM-PROD-003"
+    ja: "`bitz`コマンド"
+    identifiers:
+      - "bitz"
+    definition: "Coreを起動するコマンド。どの導入経路でも名前は`bitz`とする"
+    definedBy:
+      - "TECH-005"
+    notes: "定義元: TECH-005 §1"
+  - id: "TERM-PROD-004"
+    ja: "公開操作"
+    en: "public operation"
+    identifiers:
+      - "context"
+      - "check"
+      - "verify"
+      - "doctor"
+    definition: "Coreが提供する4つの操作"
+    definedBy:
+      - "TECH-002"
+    forbid:
+      - "Core操作"
+    notes: "定義元: TECH-002 §3"
+  - id: "TERM-PROD-005"
+    ja: "アダプター"
+    en: "adapter"
+    definition: "Coreの公開操作をCLI（またはそれを包むMCPサーバー）から呼び、JSONの結果を説明して開発フローを進める利用側の層。Coreの内部に依存せず、構文解析、状態遷移、合否判定を複製しない"
+    definedBy:
+      - "TECH-002"
+    notes: "試験で構文解析器を適合fixtureへ適用する部品は「構文解析器のアダプター」と書き分ける。定義元: TECH-002 §2"
+  - id: "TERM-PROD-006"
+    ja: "スキル"
+    en: "Skill"
+    identifiers:
+      - "bitz-sdd"
+    definition: "Agent Pluginsの`skills/`に置く自然言語の手順で、アダプターの一形態。通常の利用では`bitz-core`とSDD用のスキル（`bitz-sdd`）を導入する"
+    definedBy:
+      - "TECH-002"
+      - "TECH-005"
+    notes: "1系の`bitz-sdd`とは別物。定義元: TECH-002 §2、TECH-005 §1"
+  - id: "TERM-PROD-007"
+    ja: "プラグイン"
+    en: "plugin"
+    identifiers:
+      - "bitz-core"
+      - "bitz-sdd"
+    definition: "Agent Plugins準拠の配布単位。`bitz-core`、`bitz-sdd`、任意の独立した拡張がある"
+    definedBy:
+      - "TECH-002"
+      - "TECH-013"
+    notes: "定義元: TECH-002 §7、TECH-013 §2"
+  - id: "TERM-PROD-008"
+    ja: "対応機能"
+    en: "Capability"
+    identifiers:
+      - "context.v1"
+      - "multiWorkspace.v1"
+    definition: "`doctor --require-capability`で有無を確かめる機能の識別子。未知のものは不足として扱う"
+    definedBy:
+      - "TECH-025"
+    forbid:
+      - "ケイパビリティ"
+      - "Capability"
+    notes: "禁止語補足: Capability（本文で）。識別子補足: `context.v1`、`multiWorkspace.v1` など。定義元: TECH-025 §4"
+  - id: "TERM-PROD-009"
+    ja: "プロファイル"
+    en: "Profile"
+    identifiers:
+      - "profiles"
+    definition: "Coreを変えずに、名前空間付きの拡張タグの語彙を解釈する個々の拡張。それを所有するプラグインが提供する。Core 1.0はプロファイルを実行しない"
+    definedBy:
+      - "TECH-002"
+    notes: "実行する仕組みは「プロファイルの実行基盤」と書き分ける。プロファイルのマニフェスト（Core 1.0は読まない）、プロファイルレベル（Core 1.0の`C0`〜`C3`に含めない）も構成 §7と適合性 §1で扱う。識別子補足: `profiles`（Core 1.0の標準キーではない予約キー）。定義元: TECH-002 §7"

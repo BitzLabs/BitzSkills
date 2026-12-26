@@ -18,7 +18,8 @@ import re
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 PLAN = ROOT / "docs/04.提案資料/12_Core-1.0実装計画.md"
-MATRIX = ROOT / "docs/03.詳細設計/00_共通契約/04_適合fixture仕様.md"
+CONTRACT = ROOT / ".spec/technical/TECH-010.md"
+MATRIX = ROOT / ".spec/technical/TECH-011.md"
 SECTIONS = {1: "## 4. Step 1", 2: "## 5. Step 2", 3: "## 6. Step 3", 4: "## 7. Step 4", 5: "## 8. Step 5"}
 TOKEN = re.compile(r"`((?:SINGLE|MULTI)-)?(\d{3})(?:-(\d{2}))?`(?:〜`((?:SINGLE|MULTI)-)?(\d{2,3})(?:-(\d{2}))?`)?")
 
@@ -29,7 +30,7 @@ MANUAL_FAMILY = re.compile(r"`((?:SINGLE|MULTI)-\d{3})-\*`")
 
 def manual_families(text=None):
     """適合fixture仕様 §3.4が手動の検証として名前を挙げるファミリー（例: `MULTI-020`）。"""
-    text = MATRIX.read_text() if text is None else text
+    text = CONTRACT.read_text() if text is None else text
     match = MANUAL_SENTENCE.search(text)
     if match is None:
         raise ValueError("適合fixture仕様に実寸の上限のfixtureの一覧がありません")

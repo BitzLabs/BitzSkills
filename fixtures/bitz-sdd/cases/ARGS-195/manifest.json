@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "ARGS-195",
+  "description": "task done に同じ TASK-ID を重複指定すると引数の誤りで、標準出力を空にして終了コード 4 になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "task",
+    "done",
+    "TASK-001",
+    "TASK-001",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

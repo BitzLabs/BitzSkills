@@ -3,8 +3,9 @@
 # Gate Aと、独立した2組の分割結果によるGate B認定も実行する（ADR-056）。
 # ただし、`.spec/bitz.yaml` を除く `.spec/` 配下および `doc build` 管理対象パス 9 種のみを変更する PR では、
 # 重い試験・監査を省略し、リポジトリ自身に対する自己適用 3 検査（`bitz check --full`・`bitz-sdd lint`・
-# `bitz-sdd doc build --check`）の軽量整合検査を実行する（ADR-107 / ADR-109）。
+# `bitz-sdd doc build --check`）と自己適用の試験（`tests/tools/test_self_*_spec.py`）の軽量整合検査を実行する（ADR-107 / ADR-109 / ADR-112）。
 # 通常経路（`core-unit`）でも、`ArchCheck と BranchCoverageCheck` より前に同じ自己適用 3 検査を実行する（ADR-109）。
+# PR では、どちらの経路でも、変えたファイルを TASK の変更範囲と比べて要約に示す（`task-scope`。REQ-027）。必須のチェックには影響しない。
 name: CI
 
 on:
@@ -61,7 +62,7 @@ jobs:
         with:
           version: "0.11.28"
           python-version: "3.12"
-      - name: 自己適用 3 検査（bitz check / bitz-sdd lint / bitz-sdd doc build --check）
+      - name: 自己適用 3 検査と自己適用の試験
         run: |
           set -euo pipefail
           if ! base_sha=$(git rev-parse --verify --end-of-options "HEAD^1^{commit}"); then
@@ -80,8 +81,23 @@ jobs:
           BITZ_SDD_CORE="$PWD/plugins/bitz-core/.venv/bin/bitz" uv run --project plugins/bitz-sdd bitz-sdd lint --base "$base_sha" --format json || lint_status=$?
           doc_status=0
           BITZ_SDD_CORE="$PWD/plugins/bitz-core/.venv/bin/bitz" uv run --project plugins/bitz-sdd bitz-sdd doc build --check --format json || doc_status=$?
-          if [ "$check_status" -ne 0 ] || [ "$lint_status" -ne 0 ] || [ "$doc_status" -ne 0 ]; then
-            echo "::error::自己適用 3 検査に失敗しました（bitz check=${check_status}, bitz-sdd lint=${lint_status}, bitz-sdd doc build --check=${doc_status}）"
+          shopt -s nullglob
+          self_spec_tests=()
+          for f in tests/tools/test_self_*_spec.py; do
+            if [ -f "$f" ] && [ ! -L "$f" ]; then
+              self_spec_tests+=("$f")
+            fi
+          done
+          shopt -u nullglob
+          self_test_status=0
+          if [ "${#self_spec_tests[@]}" -eq 0 ]; then
+            echo "::error::自己適用の試験（tests/tools/test_self_*_spec.py）に一致する通常ファイルがありません"
+            self_test_status=1
+          else
+            uv run --project plugins/bitz-core python tests/bitz-core/run_test_files.py "${self_spec_tests[@]}" || self_test_status=$?
+          fi
+          if [ "$check_status" -ne 0 ] || [ "$lint_status" -ne 0 ] || [ "$doc_status" -ne 0 ] || [ "$self_test_status" -ne 0 ]; then
+            echo "::error::自己適用検査に失敗しました（bitz check=${check_status}, bitz-sdd lint=${lint_status}, bitz-sdd doc build --check=${doc_status}, test_self_*_spec.py=${self_test_status}）"
             exit 1
           fi
 
@@ -395,6 +411,123 @@ jobs:
           test "${{ needs.sdd-unit.result }}" = success
           test "${{ needs.sdd-acceptance.result }}" = success
           test "${{ needs.sdd-acceptance-seed.result }}" = success
+
+  bitz-github:
+    name: bitz-githubの試験と構造の検査
+    # GitとGitHubの支援のプラグイン（ADR-110、REQ-016）。必須のチェックの集約には加えない。
+    needs: [changes]
+    if: needs.changes.outputs.run_full == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          # 最後の手順の2つの検査が、基準版との差分を求める（ジョブ`core-unit`と同じ）。
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7  # v10.2.0
+        with:
+          version: "0.11.28"
+          python-version: "3.12"
+      # 最後の行の確認は、ジョブ`core-unit`の同じ手順と同じ。
+      - name: bitz-github の unit の層の単体試験（UnitRunner）
+        run: |
+          set -euo pipefail
+          output="$RUNNER_TEMP/unit-github.txt"
+          uv run --project plugins/bitz-core python tests/tools/unit_runner.py tests/unit/bitz-github/test_*.py | tee "$output"
+          last=$(tail -n 1 "$output")
+          case "$last" in
+            OK*) ;;
+            *) echo "::error::UnitRunner の標準出力の最後の行が OK で始まりません: ${last}"; exit 1 ;;
+          esac
+      # 偽の gh と実際の git を使う。実際の GitHub とは通信しない。
+      - name: bitz-github の integration の層の試験
+        run: uv run --project plugins/bitz-core --with jsonschema==4.23.0 python tests/bitz-core/run_test_files.py tests/bitz-github/test_*.py
+      # 純粋核の依存の向き、循環、変えた行の分岐カバレッジの検査。基準版の決め方と判定は、ジョブ`core-unit`の最後の手順と同じ。
+      - name: ArchCheck と BranchCoverageCheck（bitz-github）
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          failed=0
+
+          case "$EVENT_NAME" in
+            pull_request) base='HEAD^1' ;;
+            push) base="$PUSH_BEFORE" ;;
+            *) base='HEAD' ;;
+          esac
+          commit=$(git rev-parse --verify --quiet "${base}^{commit}") || commit='解決できません'
+          echo "起動の種類: ${EVENT_NAME}、基準版: ${base}（${commit}）"
+
+          echo "--- ArchCheck"
+          code=0
+          uv run --project plugins/bitz-core --with ruff==0.17.8 python tests/tools/arch_check.py --base "$base" --config tests/tools/arch-config-github.json || code=$?
+          if [ "$code" -ne 0 ]; then
+            echo "::error::ArchCheck が終了コード ${code} で終わりました（1 は違反、2 は異常）"
+            failed=1
+          fi
+
+          echo "--- 分岐カバレッジのデータの採取（bitz-github）"
+          data="$RUNNER_TEMP/github.coverage"
+          collected=1
+          code=0
+          output="$RUNNER_TEMP/coverage-unit-github.txt"
+          uv run --project plugins/bitz-core --with coverage==7.18.0 python -m coverage run --branch --source=plugins/bitz-github/skills/github-setup/scripts/bitz_github --data-file="$data" tests/tools/unit_runner.py tests/unit/bitz-github/test_*.py | tee "$output" || code=$?
+          if [ "$code" -ne 0 ]; then
+            echo "::error::分岐カバレッジのデータの採取（bitz-github）が終了コード ${code} で終わりました"
+            collected=0
+          fi
+          last=$(tail -n 1 "$output")
+          case "$last" in
+            OK*) ;;
+            *) echo "::error::分岐カバレッジのデータの採取（bitz-github）で、UnitRunner の標準出力の最後の行が OK で始まりません: ${last}"
+               collected=0 ;;
+          esac
+
+          echo "--- BranchCoverageCheck"
+          if [ "$collected" -eq 1 ]; then
+            code=0
+            uv run --project plugins/bitz-core --with coverage==7.18.0 python tests/tools/branch_coverage_check.py --base "$base" --config tests/tools/arch-config-github.json --data "$data" || code=$?
+            if [ "$code" -ne 0 ]; then
+              echo "::error::BranchCoverageCheck が終了コード ${code} で終わりました（2 は異常）"
+              failed=1
+            fi
+          else
+            echo "::error::分岐カバレッジのデータを採れなかったので、BranchCoverageCheck を実行していません"
+            failed=1
+          fi
+
+          exit "$failed"
+
+  task-scope:
+    name: TASKの変更範囲との比較
+    # 軽い経路でも通常の経路でも動かすので、`changes` を待たない。どのジョブの`needs`にも、必須のチェックの集約にも加えない（REQ-027）。
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          # 基準版（マージコミットの1番目の親）との差分を求める。
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7  # v10.2.0
+        with:
+          version: "0.11.28"
+          python-version: "3.12"
+      # パスなどは PR の作成者が決める文字列なので、`scope` の出力をログに直接出さず、ファイルに受けて scope_report.py に渡す。
+      # 範囲の外があっても失敗にせず、比べられなければ失敗にする。
+      - name: bitz-sdd scope
+        run: |
+          set -euo pipefail
+          if ! base_sha=$(git rev-parse --verify --end-of-options "HEAD^1^{commit}"); then
+            echo "::error::基準版 HEAD^1 をコミットへ解決できません"
+            exit 1
+          fi
+          # `scope` が呼ぶ Core の環境を用意する
+          uv run --project plugins/bitz-core bitz --version
+          code=0
+          BITZ_SDD_CORE="$PWD/plugins/bitz-core/.venv/bin/bitz" uv run --project plugins/bitz-sdd bitz-sdd scope --base "$base_sha" --format json > "$RUNNER_TEMP/scope.json" 2> "$RUNNER_TEMP/scope-stderr.txt" || code=$?
+          python3 tests/tools/scope_report.py --exit-code "$code" --stdout "$RUNNER_TEMP/scope.json" --stderr "$RUNNER_TEMP/scope-stderr.txt" --github-summary "$GITHUB_STEP_SUMMARY"
 
   plan:
     name: 適合試験の分割計画

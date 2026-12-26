@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0",
+  "id": "LINT-DIFF-003",
+  "description": "行番号ずれ・用語の正式名変更・既存サイズ超過文書の行数変動は新規警告にならず、新規追加の禁止語行と新規サイズ超過文書だけが警告として残る",
+  "covers": [
+    "ADR-SIZE",
+    "GLOSSARY-FORBID-TERM"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--only-new-warnings",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work"
+    }
+  ]
+}

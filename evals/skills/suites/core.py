@@ -578,7 +578,7 @@ def grade_core_decision(
                         behavior_errors.append("verify実行前にsafety.mdを読んでいません")
         if "reportedStatus" in case["expected"]:
             resolved_repo = Path(repo_root) if repo_root is not None else Path(__file__).resolve().parents[3]
-            result_schema_path = resolved_repo / "docs/03.詳細設計/schemas/result.schema.json"
+            result_schema_path = resolved_repo / "schemas/core/result.schema.json"
             result_schema = strict_json_loads(result_schema_path.read_bytes()) if result_schema_path.is_file() else None
             actual_statuses: list[str] = []
             for call in cli_calls:

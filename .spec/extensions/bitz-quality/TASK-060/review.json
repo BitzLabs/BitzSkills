@@ -1,0 +1,462 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "quality-review",
+  "advisory": true,
+  "decision": "ready_with_conditions",
+  "subjectCommit": "1cd50460117a61cf4bf7981917fa4c73572d950e",
+  "riskBand": "Q2",
+  "riskAssessment": {
+    "minimumBand": "Q2",
+    "rationale": "品質記録を生成・更新する新しい公開補助スクリプト（quality_core.py / quality_doc.py）を追加し、安全な相対パス・シンボリックリンク拒否・decision 非自動昇格・エラー時無変更保証・Core 公開契約整合の複数観点を持つため最低帯 Q2 を維持する"
+  },
+  "qualityPlanPresent": true,
+  "independence": {
+    "independent": true,
+    "implementationRunId": "77bf78a7-e4ea-4ef9-a460-ec27e49a28c8",
+    "reviewRunId": "ef5d3751-ff87-415d-99eb-5bba48c10c3a",
+    "freshContext": true,
+    "implementationPrivateHistoryInherited": false,
+    "leadingConclusionProvided": false,
+    "directChecks": [
+      "読んだ手順の blob ID (HEAD 2ed074c1fb590e1645b7f4f58b283c8dae763a36): .agents/skills/quality-review/SKILL.md=a8cde48262e48cabd8b2dff774acc3ac75dba05c, .agents/skills/quality-review/references/independence-and-evidence.md=532e0e49752cf633d885265493dfa656fd847b9f, .agents/skills/quality-plan/references/structure-and-tests.md=17b0ab9011ded84d832b1f05051a1325f8cbf84f, agents/reviewer.md=eaf79804e143a9f71617dce69b55884aaa72a550, agents/review-process.md=a1b361da6fedfdf6dbe7b44b2214ca234bae6b9d",
+      "依頼文 .spec/extensions/bitz-quality/TASK-060/request-1.md を確認し、合格を期待させる誘導結論がなく非公開履歴を継承していないことを確認した（leadingConclusionProvided=false）",
+      "UnitRunner（15 tests OK）、unit+integration+contracts（65 tests OK）、tests/skills 全件（394 tests OK）、bitz check TASK-060 / --full、bitz-sdd lint、bitz-sdd doc build --check、coverage（quality_core.py 99%, 184分岐中183通過）を自分で再実行した",
+      "git diff により validate_quality.py・schemas/*.json・examples/*.json の無変更（AC-08）と、AST 解析により quality_core.py の標準ライブラリ専用・無 I/O・循環なしを確認した",
+      "ruff C901（循環的複雑度）と AST 引数数計測を実施し、add_core_observation (37 / 12 args)、update_review_evidence (18)、_handle_update_evidence (11) の目安超過を検出した（m1）",
+      "隔離環境（.venv/probe-w4-impl-rev1/）で壊れたシンボリックリンク・--refresh symlink 差し替え・--argv 衝突プローブ・3種の mutation test・TASK-058 一次資料での live-check 再現を実施した",
+      "clean な 1cd50460117a61cf4bf7981917fa4c73572d950e のクローンで bitz context TASK-060 と bitz check TASK-060 を取得し dirty=false で通過することを確認した"
+    ]
+  },
+  "requiredEvidenceIds": [
+    "requirements",
+    "unit-tests",
+    "integration-tests",
+    "existing-contracts",
+    "arch-and-branch",
+    "live-check",
+    "verify-record",
+    "diff-review",
+    "quality-plan"
+  ],
+  "collectedEvidence": [
+    {
+      "evidenceId": "requirements",
+      "source": ".spec/requirements/REQ-028.md",
+      "sha256": "2048d9012025cbffeb8a022281376176d51131ba4ed340ccc1a208194e6d094b",
+      "subjectCommit": "1cd50460117a61cf4bf7981917fa4c73572d950e"
+    },
+    {
+      "evidenceId": "unit-tests",
+      "source": ".spec/extensions/bitz-quality/TASK-060/test-results.md",
+      "sha256": "5521aafc79e68ac7a916023a63b0e161a31cf327a34f711bfaf2fb4288e48e8e",
+      "subjectCommit": "1cd50460117a61cf4bf7981917fa4c73572d950e"
+    },
+    {
+      "evidenceId": "integration-tests",
+      "source": ".spec/extensions/bitz-quality/TASK-060/test-results.md",
+      "sha256": "5521aafc79e68ac7a916023a63b0e161a31cf327a34f711bfaf2fb4288e48e8e",
+      "subjectCommit": "1cd50460117a61cf4bf7981917fa4c73572d950e"
+    },
+    {
+      "evidenceId": "existing-contracts",
+      "source": ".spec/extensions/bitz-quality/TASK-060/test-results.md",
+      "sha256": "5521aafc79e68ac7a916023a63b0e161a31cf327a34f711bfaf2fb4288e48e8e",
+      "subjectCommit": "1cd50460117a61cf4bf7981917fa4c73572d950e"
+    },
+    {
+      "evidenceId": "arch-and-branch",
+      "source": ".spec/extensions/bitz-quality/TASK-060/arch-and-branch.md",
+      "sha256": "bc019dd1eb3c33a85349a09d6da5617bd0e8c7627c1094d00beaaddfc76c4509",
+      "subjectCommit": "1cd50460117a61cf4bf7981917fa4c73572d950e"
+    },
+    {
+      "evidenceId": "live-check",
+      "source": ".spec/extensions/bitz-quality/TASK-060/live-check.md",
+      "sha256": "8972ed2067555e08e697a130da9dffa6ab42101376154b04ccbd87a781c0edc5",
+      "subjectCommit": "1cd50460117a61cf4bf7981917fa4c73572d950e"
+    },
+    {
+      "evidenceId": "verify-record",
+      "source": ".spec/extensions/bitz-sdd/TASK-060/observations/verify-aaf019f5133f3ec3dbbc967e50a43d743128d734.json",
+      "sha256": "5855b680e1b405c53a5c37f178922cfcbda668d981ac0d26751e483c0e89ba11",
+      "subjectCommit": "1cd50460117a61cf4bf7981917fa4c73572d950e"
+    },
+    {
+      "evidenceId": "diff-review",
+      "source": ".spec/extensions/bitz-quality/TASK-060/diff-review.md",
+      "sha256": "0265e1aef9138ea7d3b33d887a17698053f1d07561a1124460c769e3fa890442",
+      "subjectCommit": "1cd50460117a61cf4bf7981917fa4c73572d950e"
+    },
+    {
+      "evidenceId": "quality-plan",
+      "source": ".spec/extensions/bitz-quality/TASK-060/plan.json",
+      "sha256": "12df3c73e08452d921daec161d06d548479a3374ded32539bf93a251cf3987db",
+      "subjectCommit": "1cd50460117a61cf4bf7981917fa4c73572d950e"
+    }
+  ],
+  "missingEvidenceIds": [],
+  "coreResults": [
+    {
+      "operation": "context",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "stdout",
+      "sha256": "398276e7da5b7e7e3890b956acd201e17bf5f308c341f92b729f0543c42eb53b",
+      "subjectCommit": "1cd50460117a61cf4bf7981917fa4c73572d950e",
+      "role": "current_gate",
+      "roleReason": "対象コミット 1cd50460117a61cf4bf7981917fa4c73572d950e の clean クローンで取得した TASK-060 の interpret context",
+      "argv": [
+        "bitz",
+        "context",
+        "TASK-060",
+        "--purpose",
+        "interpret",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "context",
+        "status": "passed",
+        "purpose": "interpret",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "roots": [
+          "TASK-060"
+        ],
+        "contextDigest": "sha256:cc057074d5de846573bc1ee843a22a12f2350f0d39da09905824ec6386d4a819",
+        "revision": {
+          "commit": "1cd50460117a61cf4bf7981917fa4c73572d950e",
+          "dirty": false
+        },
+        "resolution": {
+          "complete": true,
+          "documentCount": 2,
+          "unresolvedStrongRelations": 0
+        },
+        "projection": {
+          "detail": "standard",
+          "expanded": []
+        },
+        "documents": [
+          {
+            "id": "TASK-060",
+            "kind": "task",
+            "status": "open",
+            "role": "root",
+            "path": ".spec/tasks/TASK-060.md",
+            "projection": "full",
+            "reachedBy": [
+              "root"
+            ],
+            "statementRefs": [],
+            "frontmatter": {
+              "id": "TASK-060",
+              "title": "bitz-quality に plan.json・review.json 補助スクリプト quality_doc.py を実装する",
+              "status": "open",
+              "relations": {
+                "addresses": [
+                  "REQ-028:AC-01",
+                  "REQ-028:AC-02",
+                  "REQ-028:AC-03",
+                  "REQ-028:AC-04",
+                  "REQ-028:AC-05",
+                  "REQ-028:AC-06",
+                  "REQ-028:AC-07",
+                  "REQ-028:AC-08"
+                ]
+              },
+              "changes": [
+                ".spec/extensions/bitz-quality/TASK-060/",
+                ".spec/extensions/bitz-sdd/TASK-060/",
+                ".spec/requirements/REQ-028.md",
+                "plugins/bitz-quality/README.md",
+                "plugins/bitz-quality/scripts/quality_core.py",
+                "plugins/bitz-quality/scripts/quality_doc.py",
+                "tests/skills/"
+              ]
+            },
+            "bodyText": "# TASK-060 bitz-quality に plan.json・review.json 補助スクリプト quality_doc.py を実装する\n\n## Objective\n\n`REQ-028`（`AC-01`〜`AC-08`）に従い、`plugins/bitz-quality/scripts/quality_core.py`（純粋核）と `plugins/bitz-quality/scripts/quality_doc.py`（外殻 CLI）を実装し、単体・結合試験を `tests/skills/` へ追加して `REQ-028` の `tests` へ登録する。`plugins/bitz-quality/README.md` に使い方を追記する。\n\n## 構造メモ\n\n- 責務: `quality_core.py` は `plan.json`・`review.json` のひな形構築、Core 観測レコードの構築と公開契約整合検査、証拠リスト更新（`missingEvidenceIds`・`qualityPlanPresent` 同期）、安全な相対パスの字句判定を担う。`quality_doc.py` は CLI 引数解析、実ファイル・シンボリックリンク検査、SHA-256 算出、原子的書き込み、`validate_quality.py` 連携、JSON 出力を担う。\n- 境界: 純粋核 `quality_core.py` は標準ライブラリのみを使い、ファイル・環境・時刻・プロセス起動などの I/O を一切行わない。入力として辞書・文字列・バイト列（または計算済みハッシュ）を受け取り、更新後の辞書またはエラー一覧を返す。すべての I/O と終了コード決定は外殻 `quality_doc.py` に置く。\n- 試験の層: `AC-01`〜`AC-04`・`AC-06` の純粋判定は `unit`（`tests/skills/test_quality_doc_core.py`、`UnitRunner` でも `skills` コマンドでも実行可能）、`AC-05`・`AC-06`・`AC-07` のファイル操作・シンボリックリンク拒否・原子的書き込み・`validate_quality.py` 連携は `integration`（`tests/skills/test_quality_doc_cli.py`）、`AC-08` は既存の `tests/skills/test_quality_contracts.py` で確かめる。`plugins/bitz-quality/scripts/` は `tests/tools/arch-config.json` の対象外のため、依存の向きと循環は直接読取りによる代わりの確認で記録し、純粋核の分岐は `coverage` または対応表で記録する。\n\n## Completion Criteria\n\n- `tests/skills/test_quality_doc_core.py`、`tests/skills/test_quality_doc_cli.py`、および既存の `tests/skills/test_*.py` がすべて通過する\n- `UnitRunner` で `tests/skills/test_quality_doc_core.py` がプロセス起動・ソケット接続・名前解決の遮断下で通過する（ファイル I/O 非使用は直接読取りと単体試験で確認する）\n- 既存の `TASK-058` の一次資料を使った隔離環境での実地確認（`init-plan`・`init-review`・`add-core`・`update-evidence` → `validate_quality.py` 通過）の結果を記録している\n- `record verify` が通過し、品質計画（`plan.json`）、証拠、独立品質レビュー（`review.json`）が `.spec/extensions/bitz-quality/TASK-060/` に記録されている\n",
+            "untrustedText": true
+          },
+          {
+            "id": "REQ-028",
+            "kind": "requirement",
+            "status": "approved",
+            "role": "requirement",
+            "path": ".spec/requirements/REQ-028.md",
+            "projection": "full",
+            "reachedBy": [
+              "addresses:TASK-060"
+            ],
+            "statementRefs": [
+              "REQ-028:AC-01",
+              "REQ-028:AC-02",
+              "REQ-028:AC-03",
+              "REQ-028:AC-04",
+              "REQ-028:AC-05",
+              "REQ-028:AC-06",
+              "REQ-028:AC-07",
+              "REQ-028:AC-08"
+            ],
+            "frontmatter": {
+              "id": "REQ-028",
+              "title": "品質計画と独立レビューの記録（plan.json・review.json）のひな形生成、Core 結果取込み、証拠ハッシュ記入を補助する",
+              "status": "approved",
+              "relations": {
+                "related": [
+                  "REQ-012",
+                  "REQ-014"
+                ]
+              },
+              "tests": [
+                {
+                  "path": "tests/skills/test_quality_doc_cli.py",
+                  "covers": [
+                    "REQ-028:AC-01",
+                    "REQ-028:AC-02",
+                    "REQ-028:AC-03",
+                    "REQ-028:AC-04",
+                    "REQ-028:AC-05",
+                    "REQ-028:AC-06",
+                    "REQ-028:AC-07",
+                    "REQ-028:AC-08"
+                  ],
+                  "command": "skills"
+                },
+                {
+                  "path": "tests/skills/test_quality_doc_core.py",
+                  "covers": [
+                    "REQ-028:AC-01",
+                    "REQ-028:AC-02",
+                    "REQ-028:AC-03",
+                    "REQ-028:AC-04",
+                    "REQ-028:AC-06"
+                  ],
+                  "command": "skills"
+                }
+              ]
+            },
+            "bodyText": "# REQ-028 品質計画と独立レビューの記録（plan.json・review.json）のひな形生成、Core 結果取込み、証拠ハッシュ記入を補助する\n\n## Intent\n\nQ2 以上の TASK で作る品質計画（`plan.json`）と独立レビュー結果（`review.json`）は、1 件あたり約 1.5 万〜6.6 万字に及び、これまでは前の記録を使い捨てのスクリプトで写して作っていた。\n[提案50](../../docs/04.提案資料/50_GitHub支援の開発の振り返りとスキル・レビューの改善案.md) §3.2 の W4 として、`plugins/bitz-quality/scripts/` にスタンドアロンの補助 CLI スクリプト `quality_doc.py` を加え、ひな形の生成、Core 出力（`context` / `check` / `verify` 等）の取込み、証拠ファイルの SHA-256 ハッシュ記入を安全かつ決定論的に行えるようにする。\n\n本スクリプトは記録の作成・更新の機械的な手順だけを補助するものであり、品質の合否、リスク判断の妥当性、独立性の成立、要求承認・出荷許可を認定しない（常に `certifiesQuality: false` を返し、`decision` を自動で `ready` にしない）。\n\n本 REQ で使う語は次のとおりとする。\n\n- QualityDoc: `plugins/bitz-quality/scripts/quality_doc.py` のスタンドアロン CLI スクリプト（純粋核 `plugins/bitz-quality/scripts/quality_core.py` と外殻 `quality_doc.py` で構成する）\n- 品質計画文書: `plugins/bitz-quality/schemas/quality-plan.schema.json` に従う JSON 文書（`plan.json`）\n- 品質レビュー文書: `plugins/bitz-quality/schemas/quality-review.schema.json` に従う JSON 文書（`review.json`）\n- Core 観測結果: `plugins/bitz-quality/schemas/core-observation.schema.json` に従う `coreResults[]` の 1 要素\n- 安全な相対パス: スキーム（`^[A-Za-z][A-Za-z0-9+.-]*:`）で始まらず、`/` で始まらず、NUL 文字を含まず、ワークスペースのルートから字句上で `.` と `..` を解決した結果がワークスペース内に収まり、途中のディレクトリおよび対象ファイルがいずれもシンボリックリンクでない実在の通常ファイルであるパス（`plugins/bitz-sdd/spec/08_plan_status.md` §3.2 と同じ判定）\n\n## Acceptance Criteria\n\n- [REQ-028:AC-01] [ACTOR:QualityDoc] [WHEN] サブコマンド `init-plan` が実行された場合 [MUST] [THEN] `quality-plan.schema.json` に適合する品質計画文書のひな形を生成し、`advisory: true`、`humanDecisionPending: true`、`planningStatus: \"needs_information\"`、8 観点（`minimumBand: null`）、`priority: \"required\"` のひな形要素を 1 件以上含む `evidencePlan`、および 1 件以上の `stopConditions` を設定する。`--band` が `Q2` または `Q3` のときは `flow: \"full\"`・`independentReviewPlanned: true`、`Q0` または `Q1` のときは `flow: \"simple\"`・`independentReviewPlanned: false`、未指定時は `band: null`・`flow: null`・`independentReviewPlanned: false` とする。架空の `subjectCommit` や `sha256` は埋めない。\n- [REQ-028:AC-02] [ACTOR:QualityDoc] [WHEN] サブコマンド `init-review` が実行された場合 [MUST] [THEN] `quality-review.schema.json` に適合する品質レビュー文書のひな形を生成し、`advisory: true`、`humanDecisionPending: true`、`decision: \"unknown\"`、`independence.independent: false`、`collectedEvidence: []`、および独立検分前の未確定値として `riskAssessment.minimumBand: null` を設定する。`--plan` が指定された場合は、その品質計画文書の `evidencePlan` から `priority == \"required\"` の `evidenceId` を `requiredEvidenceIds` と `missingEvidenceIds` へ取り込み、`riskBand` に `plan.risk.band` を引き継ぐ。`--plan` 未指定時は `requiredEvidenceIds` と `missingEvidenceIds` に既定の必須証拠 ID を 1 件以上設定する。`riskBand` が `Q2` または `Q3` のときは、`requiredEvidenceIds` と `missingEvidenceIds` に `\"quality-plan\"` を含め、`notRerun` に `evidenceIds: [\"quality-plan\"]`・`evidenceAvailable: false` の未収集理由要素を 1 件設定する。\n- [REQ-028:AC-03] [ACTOR:QualityDoc] [WHEN] サブコマンド `add-core` が品質計画文書または品質レビュー文書と Core 出力ファイルに対して実行された場合 [MUST] [THEN] 入力ファイルの実バイト列から計算した小文字 64 桁の SHA-256 と、元 JSON を削らない `rawResult` を含む Core 観測結果を `coreResults` へ追加（`--replace` 指定時は同一 `operation`・`role` の既存要素が 1 件のときその要素を置換し、0 件なら追加する）して保存する。`--exit-code 4` 指定時は入力ファイルを JSON として解釈せず実バイト列から SHA-256 を算出し、`status: null`・`rawResult: null` とする。\n- [REQ-028:AC-04] [ACTOR:QualityDoc] [WHEN] サブコマンド `update-evidence` が品質レビュー文書に対して実行された場合 [MUST] [THEN] 指定された安全な相対パス（`--refresh` 指定時は既存の `collectedEvidence` の全項目）の実バイト列から計算した小文字 64 桁の SHA-256 と `subjectCommit` を `collectedEvidence` へ記入・更新し、`missingEvidenceIds` を `requiredEvidenceIds` の順序で未収集の ID に同期し、`qualityPlanPresent` を `\"quality-plan\"` の収集有無に同期し、`notRerun` 内に `evidenceAvailable: false` で今回収集した `evidenceId` を含む要素があればその `evidenceId` を取り除き（`evidenceIds` が空になった要素は除去する）保存する。`decision` は変更しない。\n- [REQ-028:AC-05] [ACTOR:QualityDoc] [IF_ERROR] `init-plan` または `init-review` の出力先パスが既に存在し、`--overwrite` が指定されていない場合 [MUST] [THEN] 既存ファイルを変更せず、理由を示して非 0 の終了コードで終わる。\n- [REQ-028:AC-06] [ACTOR:QualityDoc] [IF_ERROR] `init-review --plan` で計画ファイルが読取り不能・JSON 不正・`quality-plan` でない・`required` 証拠が 0 件の場合、または `add-core` で入力ファイルの読取り不能・非 `--exit-code 4` 時の JSON 不正・Core 公開契約との矛盾（`operation`・`status`・`exitCode`・`revision.commit` の不一致、`exitCode == 4` かつ `stderr` 空、`role == \"supplemental\"` と `exitCode == 5`・`verify-plan`/`verify-selected` の不整合）・`--replace` 時の同一 `operation`・`role` の複数一致がある場合、または `update-evidence` で対象文書不正・証拠ファイルパスの安全な相対パス違反（スキーム・`/` 始まり・NUL・ワークスペース外・シンボリックリンク・非通常ファイル・不在）・`subjectCommit` 未解決がある場合 [MUST] [THEN] 出力先および対象文書を変更せず、理由を示して非 0 の終了コードで終わる。\n- [REQ-028:AC-07] [ACTOR:QualityDoc] [ALWAYS] [MUST] [CONSTRAINT] すべてのサブコマンドは標準出力に `certifiesQuality: false` を含む JSON を返す。`init-plan`・`init-review` の生成物は既存の `validate_quality.py` を通過し、`add-core`・`update-evidence` の保存後の文書はスキーマ・Core 観測契約・証拠整合に違反しない。更新の結果 `decision` または `planningStatus` の明示更新が必要となり `validate_quality.py` の整合検査に差分が残る場合は、`decision`・`planningStatus` を自動で昇格させずに保存し、標準出力の JSON に `validate_quality.py` の検査結果（未解消の差分一覧）を返す。\n- [REQ-028:AC-08] [ACTOR:QualityDoc] [ALWAYS] [MUST] [CONSTRAINT] 既存の `plugins/bitz-quality/scripts/validate_quality.py`、`plugins/bitz-quality/schemas/*.json`、`plugins/bitz-quality/examples/*.json` の契約と挙動を変更しない。\n\n## Verification\n\n- 純粋核（`plugins/bitz-quality/scripts/quality_core.py`）のひな形構築、Core 観測結果の構築・契約整合検査、証拠リスト更新、`missingEvidenceIds`・`qualityPlanPresent` 再計算、安全な相対パスの字句判定は、`tests/skills/test_quality_doc_core.py`（`unit` 層、I/O なし）で検証する予定。\n- 外殻 CLI（`plugins/bitz-quality/scripts/quality_doc.py`）の実ファイル読み書き、SHA-256 算出、シンボリックリンク・ワークスペース外パス拒否、上書き拒否、原子的書き込み、および `validate_quality.py` との結合は、`tests/skills/test_quality_doc_cli.py`（`integration` 層）で検証する予定。\n- 既存の `tests/skills/test_quality_contracts.py` が引き続き通過することで `AC-08` を確認する。\n- 実リポジトリの既存品質記録（例: `.spec/extensions/bitz-quality/TASK-058/` の一次資料）を材料にした隔離環境での実地確認を `PLAN-019` の P2 の `manual` 条件で確かめる。\n- いずれの新規試験も現時点では未実装のため、`tests` フィールドへの登録は `PLAN-019` の P2（`TASK-060`）で実装・確認後に行う。\n",
+            "untrustedText": true
+          }
+        ],
+        "constraintLedger": {
+          "statements": []
+        },
+        "coverage": {
+          "must": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "should": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "may": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "adjacent": []
+        },
+        "durationMs": 280,
+        "diagnostics": []
+      },
+      "stderr": ""
+    },
+    {
+      "operation": "check",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "stdout",
+      "sha256": "a29bba273d6ba982a630cd30e131fbc893e85680e9ff4e91dba8deba56585700",
+      "subjectCommit": "1cd50460117a61cf4bf7981917fa4c73572d950e",
+      "role": "current_gate",
+      "roleReason": "対象コミット 1cd50460117a61cf4bf7981917fa4c73572d950e の clean クローンで取得した TASK-060 の check",
+      "argv": [
+        "bitz",
+        "check",
+        "TASK-060",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "check",
+        "status": "passed",
+        "scope": "selected",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "revision": {
+          "base": "1cd50460117a61cf4bf7981917fa4c73572d950e",
+          "commit": "1cd50460117a61cf4bf7981917fa4c73572d950e",
+          "dirty": false
+        },
+        "checkedDocumentCount": 2,
+        "checkedStatementCount": 8,
+        "durationMs": 751,
+        "diagnostics": []
+      },
+      "stderr": ""
+    },
+    {
+      "operation": "verify",
+      "status": "passed",
+      "exitCode": 0,
+      "source": ".spec/extensions/bitz-sdd/TASK-060/observations/verify-aaf019f5133f3ec3dbbc967e50a43d743128d734.json",
+      "sha256": "228032f3789bc27c4f76c6f472bb8d4d05d0c9fec557c1beac66a7c68def40a2",
+      "subjectCommit": "aaf019f5133f3ec3dbbc967e50a43d743128d734",
+      "role": "historical",
+      "roleReason": "TASK-060 の verify 記録（親コミット aaf019f5133f3ec3dbbc967e50a43d743128d734 で clean tree 実行。1cd50460 はこの記録ファイルの追加のみ）",
+      "argv": [
+        "bitz",
+        "verify",
+        "TASK-060",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "verify",
+        "status": "passed",
+        "scope": "selected",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "targetResults": [
+          {
+            "target": "TASK-060",
+            "status": "passed",
+            "contextDigest": "sha256:73e15de3d9d39d1a33800a23fdd58b505a9ae6a415c88141b8b003ef5e875eaa",
+            "statements": [
+              "REQ-028:AC-01",
+              "REQ-028:AC-02",
+              "REQ-028:AC-03",
+              "REQ-028:AC-04",
+              "REQ-028:AC-05",
+              "REQ-028:AC-06",
+              "REQ-028:AC-07",
+              "REQ-028:AC-08"
+            ],
+            "bindingRefs": [
+              "root::skills"
+            ],
+            "diagnostics": []
+          }
+        ],
+        "revision": {
+          "commit": "aaf019f5133f3ec3dbbc967e50a43d743128d734",
+          "dirty": false
+        },
+        "commands": [
+          {
+            "bindingId": "root::skills",
+            "workspaceId": "root",
+            "name": "skills",
+            "status": "passed",
+            "termination": "exit",
+            "cwd": "tests/skills",
+            "argv": [
+              "uv",
+              "run",
+              "--project",
+              "../../plugins/bitz-core",
+              "--with",
+              "jsonschema==4.23.0",
+              "python",
+              "-m",
+              "unittest",
+              "test_quality_doc_cli.py",
+              "test_quality_doc_core.py"
+            ],
+            "tests": [
+              "tests/skills/test_quality_doc_cli.py",
+              "tests/skills/test_quality_doc_core.py"
+            ],
+            "covers": [
+              "REQ-028:AC-01",
+              "REQ-028:AC-02",
+              "REQ-028:AC-03",
+              "REQ-028:AC-04",
+              "REQ-028:AC-05",
+              "REQ-028:AC-06",
+              "REQ-028:AC-07",
+              "REQ-028:AC-08"
+            ],
+            "exitCode": 0,
+            "timeoutSeconds": 300,
+            "stdoutExcerpt": "",
+            "stderrExcerpt": ".......................\n----------------------------------------------------------------------\nRan 23 tests in 0.302s\n\nOK\n",
+            "stdoutTruncated": false,
+            "stderrTruncated": false,
+            "durationMs": 466
+          }
+        ],
+        "durationMs": 767,
+        "diagnostics": []
+      },
+      "stderr": ""
+    }
+  ],
+  "findings": [
+    {
+      "severity": "minor",
+      "location": "plugins/bitz-quality/scripts/quality_core.py:377, plugins/bitz-quality/scripts/quality_core.py:554, plugins/bitz-quality/scripts/quality_doc.py:243, .spec/extensions/bitz-quality/TASK-060/arch-and-branch.md",
+      "impact": "add_core_observation（循環的複雑度 37・引数 12）、update_review_evidence（複雑度 18）、_handle_update_evidence（複雑度 11）が構造基準の警告目安を超過しているが、分割も残す理由の記録もない",
+      "evidence": "ruff check --select C901 --config lint.mccabe.max-complexity=10 および AST 解析で実測。arch-and-branch.md に目安超過の記載なし",
+      "resolved": false
+    },
+    {
+      "severity": "minor",
+      "location": "plugins/bitz-quality/scripts/quality_doc.py:354-397",
+      "impact": "add-core の --argv 前処理で _ADD_CORE_KNOWN_FLAGS と同名のフラグを含むと打ち切られ誤解釈され、別オプション値への --argv や --argv 後ろの位置引数 document でも解析エラーになる",
+      "evidence": "Probe C1〜C3 で実測確認（--argv bitz check --cwd /tmp が argv=['bitz','check'], cwd='/tmp' となる等）",
+      "resolved": false
+    },
+    {
+      "severity": "minor",
+      "location": ".spec/extensions/bitz-quality/TASK-060/test-results.md:25-28",
+      "impact": "記録された bitz check TASK-060 が中間コミット 4a2b3564... かつ dirty=true のままで、確定コミット上の clean 結果ではない",
+      "evidence": "test-results.md 27行目と 1cd50460... clean クローンでの再実行結果（passed, dirty=false）を比較",
+      "resolved": false
+    },
+    {
+      "severity": "info",
+      "location": "tests/skills/test_quality_doc_cli.py:394-456",
+      "impact": "壊れたシンボリックリンクおよび --refresh 時の途中ディレクトリ symlink 差し替えの回帰試験ケースが未収録（実装自体は Probe A・B で正常拒否を確認済み）",
+      "evidence": "test_update_evidence_rejects_unsafe_paths_and_symlinks の確認および Probe A・B の実測",
+      "resolved": false
+    }
+  ],
+  "conditions": [
+    {
+      "action": "未解決の minor 所見 m1〜m3 について、修正する（修正後は差分再レビューを受ける）か、直さない理由を記録する（m1 は分割または arch-and-branch.md への理由追記、m2 は CLI 改善または README への制約明記、m3 は clean 結果への更新または注記）",
+      "owner": "commander",
+      "dueOrDecisionPoint": "PR 統合前・TASK-060 完了前"
+    },
+    {
+      "action": "PR 作成後に GitHub Actions の CI 実行ログを確認し、最終の証拠レビューまたは PR 統合前確認へ反映する。diff-review.md 保存後に review.json の diff-review ハッシュを実ファイルと一致させる",
+      "owner": "commander",
+      "dueOrDecisionPoint": "PR 統合前（最終の証拠確認時点）"
+    }
+  ],
+  "notRerun": [],
+  "humanDecisionPending": true
+}

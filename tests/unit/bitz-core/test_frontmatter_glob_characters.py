@@ -28,7 +28,7 @@ from bitz import frontmatter as fm
 from bitz import multiws
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-FRONTMATTER_SCHEMA = REPO_ROOT / "docs" / "03.詳細設計" / "schemas" / "frontmatter.schema.json"
+FRONTMATTER_SCHEMA = REPO_ROOT / "schemas" / "core" / "frontmatter.schema.json"
 
 GLOB_CHARACTERS = "*?[]"
 SAMPLES = ("src/a{}b.py", "src/{}/app.py", "{}")

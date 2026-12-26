@@ -10,7 +10,7 @@
 - C19: 他のメンバーの文書の`CTX-RELATION-TYPE-001`の`evidence`は、宣言どおりの綴りで返す（`01_結果・診断・終了コード.md` §4）。
 - D7: 目的`interpret`でも、他のメンバーの文書の`requires`が`accepted`でないADRを指すことを検出する
   （単一ワークスペースの`interpret`、`implement`、`verify`と同じ）。
-- 出力が`docs/03.詳細設計/schemas/result.schema.json`に適合すること、`PYTHONHASHSEED`を変えても出力が同じこと。
+- 出力が`schemas/core/result.schema.json`に適合すること、`PYTHONHASHSEED`を変えても出力が同じこと。
 """
 
 from __future__ import annotations
@@ -30,7 +30,7 @@ from bitz import verify as verify_mod
 from bitz.cliargs import parse_argv
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-RESULT_SCHEMA = REPO_ROOT / "docs" / "03.詳細設計" / "schemas" / "result.schema.json"
+RESULT_SCHEMA = REPO_ROOT / "schemas" / "core" / "result.schema.json"
 
 CONFIG = 'schemaVersion: "1.0"\nlanguage: ja\nearsAi: "1.0"\n'
 # `verify`が実行できるよう、どのワークスペースにも成功するコマンドを置く。

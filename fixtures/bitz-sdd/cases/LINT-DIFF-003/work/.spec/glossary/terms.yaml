@@ -1,0 +1,7 @@
+schemaVersion: "1.0"
+domain: 共通
+terms:
+  - id: TERM-CORE-001
+    ja: 仕様書
+    definition: 定義1。
+    forbid: [旧仕様]

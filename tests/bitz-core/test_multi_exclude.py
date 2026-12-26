@@ -10,7 +10,7 @@
 - §2.1の決定: 除外した範囲の中の単一ワークスペースと入れ子の複合ワークスペース（再帰を含む）、外側の除外が不正、外側のほかの不備、
   外側の設定が読めない、Gitがない、外側が複合ワークスペースを宣言しない場合。
 - 入れ子の複合ワークスペースの結果のパスと、Gitが返すパスの写像（入れ子のルートの外の変更を比較に含めない）。
-- 出力が`docs/03.詳細設計/schemas/result.schema.json`に適合すること、`PYTHONHASHSEED`を変えても出力が同じこと。
+- 出力が`schemas/core/result.schema.json`に適合すること、`PYTHONHASHSEED`を変えても出力が同じこと。
 """
 
 from __future__ import annotations
@@ -35,7 +35,7 @@ from bitz.cliargs import parse_argv
 from bitz.errors import CliArgError
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-RESULT_SCHEMA = REPO_ROOT / "docs" / "03.詳細設計" / "schemas" / "result.schema.json"
+RESULT_SCHEMA = REPO_ROOT / "schemas" / "core" / "result.schema.json"
 
 CONFIG = 'schemaVersion: "1.0"\nlanguage: ja\nearsAi: "1.0"\n'
 

@@ -1,0 +1,257 @@
+schemaVersion: "1.0"
+order: "2"
+domain: "ワークスペースと設定"
+terms:
+  - id: "TERM-WS-001"
+    ja: "ワークスペース"
+    en: "workspace"
+    identifiers:
+      - "workspace"
+      - "workspaceId"
+      - "--workspace"
+    definition: "1つの`.spec/bitz.yaml`、仕様文書、所有するコード・テストから成る単位"
+    definedBy:
+      - "TECH-021"
+    notes: "定義元: TECH-021 §1"
+  - id: "TERM-WS-002"
+    ja: "単一ワークスペース"
+    en: "single workspace"
+    definition: "複合ワークスペースを宣言しない構成（Gitのリポジトリのルートの設定が`multiWorkspace`を宣言しないときは、その下で`multiWorkspace`を宣言した設定で決まる構成も含む）、または複合ワークスペースの除外した範囲の中で`multiWorkspace`を宣言しない設定で決まる構成。指定したパスまたは現在のディレクトリから親の方向へ探し、最初に見つかった`.spec/bitz.yaml`で1つのワークスペースを決める"
+    definedBy:
+      - "TECH-017"
+      - "TECH-021"
+    forbid:
+      - "単独構成"
+    notes: "実効IDは`workspace.id`、省略時は`root`。定義元: TECH-017 §1、TECH-021 §8"
+  - id: "TERM-WS-003"
+    ja: "複合ワークスペース"
+    en: "multi-workspace"
+    identifiers:
+      - "multiWorkspace"
+    definition: "1つのGitリポジトリに複数の`.spec/`を置き、複合ワークスペースのルートの設定の`multiWorkspace.members`で束ねた構成"
+    definedBy:
+      - "TECH-021"
+      - "TECH-017"
+    forbid:
+      - "モノレポ連合"
+      - "federation"
+    notes: "文脈依存の非推奨語（forbid 除外）: 連合。定義元: TECH-021 §1、TECH-017 §1"
+  - id: "TERM-WS-004"
+    ja: "ルートワークスペース"
+    en: "root workspace"
+    definition: "複合ワークスペースのルートにあるワークスペース。カタログと共通の仕様文書を所有する"
+    definedBy:
+      - "TECH-021"
+    notes: "定義元: TECH-021 §1"
+  - id: "TERM-WS-005"
+    ja: "複合ワークスペースのルート"
+    en: "multi-workspace root"
+    definition: "ルートワークスペースのディレクトリ。Gitのリポジトリのルートとし、除外した範囲の中で入れ子の複合ワークスペースのルートを決めた場合はそのディレクトリとする。メンバーのパスと結果のパスの基準"
+    definedBy:
+      - "TECH-021"
+    notes: "定義元: TECH-021 §1・§2.1"
+  - id: "TERM-WS-006"
+    ja: "除外した範囲"
+    en: "excluded area"
+    identifiers:
+      - "multiWorkspace.exclude"
+    definition: "ルートの設定の`multiWorkspace.exclude`に書いたディレクトリとその配下。その複合ワークスペースの外とみなし、中の設定をカタログと照合しない。所有境界は変えない"
+    definedBy:
+      - "TECH-021"
+      - "TECH-017"
+    notes: "文脈依存の非推奨語（forbid 除外）: 無視、ignore（Gitの無視と区別する）。定義元: TECH-021 §2・§2.1、TECH-017 §5"
+  - id: "TERM-WS-007"
+    ja: "入れ子の複合ワークスペース"
+    en: "nested multi-workspace"
+    definition: "除外した範囲の中で`multiWorkspace`を宣言した設定をルートとする、外側から独立した複合ワークスペース。外側と同じGitリポジトリを使う"
+    definedBy:
+      - "TECH-021"
+    notes: "メンバーの入れ子（禁止）とは別。定義元: TECH-021 §2.1"
+  - id: "TERM-WS-008"
+    ja: "メンバー"
+    en: "member"
+    identifiers:
+      - "multiWorkspace.members[]"
+    definition: "カタログへ明示登録した子のワークスペース。入れ子にできない。ルートワークスペースを含まない"
+    definedBy:
+      - "TECH-021"
+    notes: "ルートも含めて指すときは「ワークスペース」と書く。定義元: TECH-021 §1"
+  - id: "TERM-WS-009"
+    ja: "カタログ"
+    en: "catalog"
+    identifiers:
+      - "multiWorkspace.members"
+    definition: "ルートワークスペースと、ルートの設定の`multiWorkspace.members`で宣言したメンバーから成る、複合ワークスペースに参加するワークスペースの一覧。参加するワークスペースの正本"
+    definedBy:
+      - "TECH-021"
+      - "TECH-003"
+    notes: "単一ワークスペースで文書を探す意味には使わない（TECH-001 §2）。識別子補足: `multiWorkspace.members`（ルートは暗黙に含む）。定義元: TECH-021 §2、TECH-003 §6"
+  - id: "TERM-WS-010"
+    ja: "作業ワークスペース"
+    en: "active workspace"
+    definition: "単独操作で、ローカルID、設定、レポートの出力先を決めるワークスペース"
+    definedBy:
+      - "TECH-021"
+    forbid:
+      - "選択workspace"
+      - "対象workspace"
+      - "選択ワークスペース"
+    notes: "定義元: TECH-021 §1"
+  - id: "TERM-WS-011"
+    ja: "起点ワークスペース"
+    en: "request workspace"
+    identifiers:
+      - "workspace"
+    definition: "`context`のすべての起点を所有し、上限と非修飾IDの解決の基準になるワークスペース"
+    definedBy:
+      - "TECH-021"
+    notes: "ハッシュ値の材料では`requestWorkspaceId`。識別子補足: `context` の結果の最上位の `workspace`。定義元: TECH-021 §1"
+  - id: "TERM-WS-012"
+    ja: "所有ワークスペース"
+    en: "owner workspace"
+    identifiers:
+      - "documents[].workspaceId"
+    definition: "文書、起点、テスト割当てを所有するワークスペース"
+    definedBy:
+      - "TECH-022"
+      - "TECH-024"
+    forbid:
+      - "owner member"
+    notes: "定義元: TECH-022 §4、TECH-024 §4"
+  - id: "TERM-WS-013"
+    ja: "到達ワークスペース"
+    en: "reached workspace"
+    identifiers:
+      - "resolution.workspaces[]"
+    definition: "閉包に含まれる文書が属するワークスペース。到達しないワークスペースの本文は読まない"
+    definedBy:
+      - "TECH-021"
+    notes: "定義元: TECH-021 §6"
+  - id: "TERM-WS-014"
+    ja: "ワークスペースのルート"
+    en: "workspace root"
+    definition: "`.spec/`を含むディレクトリ。仕様文書に書く相対パスの基準"
+    definedBy:
+      - "TECH-017"
+    notes: "2026-10-04に設定仕様 §1の文言を直した（TECH-001 §4）。定義元: TECH-017 §1"
+  - id: "TERM-WS-015"
+    ja: "リポジトリのルート"
+    en: "repository root"
+    definition: "対象のGitリポジトリの最上位ディレクトリ"
+    definedBy:
+      - "TECH-021"
+    forbid:
+      - "Git root"
+    notes: "メンバーのパスの基準は複合ワークスペースのルート。定義元: TECH-021 §1"
+  - id: "TERM-WS-016"
+    ja: "ローカルID"
+    en: "local ID"
+    definition: "ワークスペースの中で一意な文書IDまたは規範文ID。別のワークスペースとの重複は許す"
+    definedBy:
+      - "TECH-021"
+      - "TECH-020"
+    notes: "識別子`localId`は意味中間表現のフィールドで、規範文IDの後半を指す（TECH-001 §2）。定義元: TECH-021 §4、TECH-020 §5"
+  - id: "TERM-WS-017"
+    ja: "修飾ID"
+    en: "qualified ID"
+    identifiers:
+      - "<workspace-id>::<document-id>"
+      - "<workspace-id>::<statement-id>"
+    definition: "ワークスペースIDを付けたID。ワークスペースをまたぐ参照と、複合ワークスペースの結果で使う"
+    definedBy:
+      - "TECH-021"
+      - "TECH-020"
+    forbid:
+      - "修飾形式"
+    notes: "定義元: TECH-021 §4、TECH-020 §5"
+  - id: "TERM-WS-018"
+    ja: "非修飾ID"
+    en: "unqualified ID"
+    definition: "ワークスペースIDを付けないID。同じワークスペースの参照にだけ使える"
+    definedBy:
+      - "TECH-021"
+    forbid:
+      - "修飾なしのID"
+    notes: "定義元: TECH-021 §4"
+  - id: "TERM-WS-019"
+    ja: "正規ID"
+    en: "canonical ID"
+    definition: "解決した後の一意な表現。複合ワークスペースでは修飾ID"
+    definedBy:
+      - "TECH-020"
+      - "TECH-021"
+    notes: "定義元: TECH-020 §6.4、TECH-021 §4"
+  - id: "TERM-WS-020"
+    ja: "所有境界"
+    en: "ownership boundary"
+    identifiers:
+      - "SPEC-MULTI-OWNERSHIP-001"
+    definition: "各ワークスペースが仕様文書、`implements`、`tests[].path`、`changes`、`cwd`として所有できる範囲。メンバーはそのルートの配下に限る。ルートワークスペースはメンバーの配下を所有できず、メンバーの`.spec/`自体も別のワークスペースから所有できない。判定は字句のパスのセグメント単位の包含で行い、実パスは使わない。`implements`と`tests[].path`は存在の検査より先に判定する。TASKの`changes`の差分のパスには所有の診断を出さず、TASK境界で照合する"
+    definedBy:
+      - "TECH-021"
+      - "TECH-008"
+    notes: "別の用法がある（TECH-001 §2）。定義元: TECH-021 §5、TECH-008 §6"
+  - id: "TERM-WS-021"
+    ja: "字句のパス"
+    en: "lexical path"
+    definition: "宣言したパス、またはGitから得たパスを、UTF-8のセグメントの列にして各セグメントをUnicode NFCへ正規化したもの。比較と包含の判定は文字列だけで行い、ファイルシステムを読まない。シンボリックリンクは辿らない"
+    definedBy:
+      - "TECH-008"
+    notes: "定義元: TECH-008 §6"
+  - id: "TERM-WS-022"
+    ja: "基準のルート"
+    en: "base root"
+    definition: "パスのセグメントを数え始めるディレクトリ。ワークスペースの相対パスはワークスペースのルート、メンバーのパスと除外のパスは複合ワークスペースのルート"
+    definedBy:
+      - "TECH-008"
+    notes: "定義元: TECH-008 §6"
+  - id: "TERM-WS-023"
+    ja: "単独操作"
+    en: "single-workspace operation"
+    definition: "作業ワークスペースを1つ選んで実行する操作。無関係なワークスペースを完全検査しない"
+    definedBy:
+      - "TECH-021"
+    forbid:
+      - "workspace単独操作"
+    notes: "定義元: TECH-021 §7"
+  - id: "TERM-WS-024"
+    ja: "全体操作"
+    en: "multi-workspace operation"
+    identifiers:
+      - "--all-workspaces"
+      - "scope: all-workspaces"
+    definition: "複合ワークスペースのすべてのワークスペースを対象にする`check`、`verify`、`doctor`"
+    definedBy:
+      - "TECH-021"
+    forbid:
+      - "全体実行"
+      - "全体診断"
+    notes: "定義元: TECH-021 §8"
+  - id: "TERM-WS-025"
+    ja: "全体事前検査"
+    en: "multi-workspace preflight"
+    identifiers:
+      - "stop-multi-workspace"
+    definition: "全体操作の開始前に、カタログ、ID、パス、メンバーの設定、Gitの境界、非対応のメジャーバージョン、リソース上限、Gitが認識しているのにカタログに登録していない設定（除外した範囲を除く）を検査すること。非成功ならワークスペースの処理を始めず、`workspaces: []`で結果を返す"
+    definedBy:
+      - "TECH-021"
+    forbid:
+      - "共通事前検査"
+    notes: "識別子補足: 継続単位 `stop-multi-workspace`。定義元: TECH-021 §8"
+  - id: "TERM-WS-026"
+    ja: "設定ファイル"
+    en: "configuration file"
+    identifiers:
+      - ".spec/bitz.yaml"
+    definition: "ワークスペースの設定の正本"
+    definedBy:
+      - "TECH-017"
+      - "TECH-003"
+    notes: "定義元: TECH-017 §4、TECH-003 §6"
+  - id: "TERM-WS-027"
+    ja: "実効設定"
+    en: "effective configuration"
+    definition: "既定値を適用し、CLIの指定を反映した後の設定。CLIが変えられるのは対象範囲、Gitの比較の基準、出力形式、レポート、タイムアウトの短縮だけ"
+    definedBy:
+      - "TECH-017"
+    notes: "定義元: TECH-017 §7"
