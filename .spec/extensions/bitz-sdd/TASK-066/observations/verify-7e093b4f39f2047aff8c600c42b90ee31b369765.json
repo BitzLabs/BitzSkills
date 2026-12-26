@@ -1,0 +1,164 @@
+{
+  "operation": "verify",
+  "status": "passed",
+  "exitCode": 0,
+  "source": "stdout",
+  "sha256": "4588de715b8a906505352f9ad18be93f4e18ad03b4c35eaf7331f83ad5b113c9",
+  "subjectCommit": "7e093b4f39f2047aff8c600c42b90ee31b369765",
+  "role": "current_gate",
+  "roleReason": "bitz-sdd record verify が subjectCommit の作業ツリーで実行した結果",
+  "argv": [
+    "bitz",
+    "verify",
+    "TASK-066",
+    "--format",
+    "json"
+  ],
+  "cwd": ".",
+  "rawResult": {
+    "schemaVersion": "1.0",
+    "operation": "verify",
+    "status": "passed",
+    "scope": "selected",
+    "workspace": {
+      "id": "root",
+      "path": "."
+    },
+    "targetResults": [
+      {
+        "target": "TASK-066",
+        "status": "passed",
+        "contextDigest": "sha256:35b12e85e4061affbab71a27a0f3f6ec6d84eee8b7e7585a3c12f87bb5efdab2",
+        "statements": [
+          "REQ-031:AC-01",
+          "REQ-031:AC-02",
+          "REQ-031:AC-03",
+          "REQ-031:AC-04",
+          "REQ-031:AC-05",
+          "REQ-031:AC-06",
+          "REQ-031:AC-07"
+        ],
+        "bindingRefs": [
+          "root::bitz-sdd",
+          "root::skills",
+          "root::unit-sdd"
+        ],
+        "diagnostics": []
+      }
+    ],
+    "revision": {
+      "commit": "7e093b4f39f2047aff8c600c42b90ee31b369765",
+      "dirty": false
+    },
+    "commands": [
+      {
+        "bindingId": "root::bitz-sdd",
+        "workspaceId": "root",
+        "name": "bitz-sdd",
+        "status": "passed",
+        "termination": "exit",
+        "cwd": "tests/bitz-sdd",
+        "argv": [
+          "uv",
+          "run",
+          "--project",
+          "../../plugins/bitz-sdd",
+          "python",
+          "-m",
+          "unittest",
+          "test_evidence_revalidation.py"
+        ],
+        "tests": [
+          "tests/bitz-sdd/test_evidence_revalidation.py"
+        ],
+        "covers": [
+          "REQ-031:AC-02",
+          "REQ-031:AC-03",
+          "REQ-031:AC-04",
+          "REQ-031:AC-07"
+        ],
+        "exitCode": 0,
+        "timeoutSeconds": 300,
+        "stdoutExcerpt": "",
+        "stderrExcerpt": "............\n----------------------------------------------------------------------\nRan [REDACTED]2 tests in [REDACTED].875s\n\nOK\n",
+        "stdoutTruncated": false,
+        "stderrTruncated": false,
+        "durationMs": 2070
+      },
+      {
+        "bindingId": "root::skills",
+        "workspaceId": "root",
+        "name": "skills",
+        "status": "passed",
+        "termination": "exit",
+        "cwd": "tests/skills",
+        "argv": [
+          "uv",
+          "run",
+          "--project",
+          "../../plugins/bitz-core",
+          "--with",
+          "jsonschema==4.23.0",
+          "python",
+          "-m",
+          "unittest",
+          "test_quality_contracts.py",
+          "test_quality_doc_cli.py",
+          "test_quality_doc_core.py"
+        ],
+        "tests": [
+          "tests/skills/test_quality_contracts.py",
+          "tests/skills/test_quality_doc_cli.py",
+          "tests/skills/test_quality_doc_core.py"
+        ],
+        "covers": [
+          "REQ-031:AC-01",
+          "REQ-031:AC-05",
+          "REQ-031:AC-06"
+        ],
+        "exitCode": 0,
+        "timeoutSeconds": 300,
+        "stdoutExcerpt": "",
+        "stderrExcerpt": "...........................................................................\n----------------------------------------------------------------------\nRan 75 tests in 0.734s\n\nOK\n",
+        "stdoutTruncated": false,
+        "stderrTruncated": false,
+        "durationMs": 916
+      },
+      {
+        "bindingId": "root::unit-sdd",
+        "workspaceId": "root",
+        "name": "unit-sdd",
+        "status": "passed",
+        "termination": "exit",
+        "cwd": ".",
+        "argv": [
+          "uv",
+          "run",
+          "--project",
+          "plugins/bitz-sdd",
+          "python",
+          "tests/tools/unit_runner.py",
+          "tests/unit/bitz-sdd/test_evidence_revalidation.py"
+        ],
+        "tests": [
+          "tests/unit/bitz-sdd/test_evidence_revalidation.py"
+        ],
+        "covers": [
+          "REQ-031:AC-03",
+          "REQ-031:AC-04",
+          "REQ-031:AC-07"
+        ],
+        "exitCode": 0,
+        "timeoutSeconds": 300,
+        "stdoutExcerpt": "遮断に当たった試験: 0件、試験ファイル: 0件\n----------------------------------------------------------------------\nRan [REDACTED]5 tests in 0.000s\n\nOK\n",
+        "stderrExcerpt": "",
+        "stdoutTruncated": false,
+        "stderrTruncated": false,
+        "durationMs": 115
+      }
+    ],
+    "durationMs": 3405,
+    "diagnostics": []
+  },
+  "stderr": ""
+}

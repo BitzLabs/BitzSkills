@@ -2,7 +2,7 @@
 
 # SDD 拡張とドキュメント生成
 
-文書リンク検査、bitz-sdd 改善、用語集 spec、ドキュメント生成と CI 自己適用、変更範囲の比較、lint 差分警告表示、および TASK 完了まとめコマンドに関する要件。
+文書リンク検査、bitz-sdd 改善、用語集 spec、ドキュメント生成と CI 自己適用、変更範囲の比較、lint 差分警告表示、TASK 完了まとめコマンド、および品質証拠の再確認記録に関する要件。
 
 ## 仕様一覧
 
@@ -20,6 +20,7 @@
 | [REQ-027](../specs/REQ-027.md) | REQ | 変えたファイルを進行中の TASK の変更範囲と比べ、範囲の外のものを示す | 作業中に見つけた別の問題を直すなどして、変更が TASK の範囲の外へ出たことに、PR を作る前と統合する前に気付けるようにする。 Core の `bitz check <TASK-ID> --base` は、1つの TASK だけと比べ、生成した文書もいつも範囲の外とするので、この目的では見られなくなった。 設計の経緯は[提案50](../../docs/04.提案資料/50_GitHub支援の開発の振り返りとスキル・レビューの改善案.md) §3.2 の W1 にある。動作の詳細は `plugins/bitz-sdd/spec/` の規範を正本とする。 |
 | [REQ-029](../specs/REQ-029.md) | REQ | bitz-sdd lint で基準版から増えた警告だけを表示できるオプションを提供する | このリポジトリのように既存の用語警告（`GLOSSARY-FORBID-TERM`）やサイズ警告（`ADR-SIZE`・`TASK-SIZE`）が多数残っているワークスペースでは、`bitz-sdd lint` を実行するたびに既存の警告が大量に出力され、今回の変更で新しく増えた警告が埋もれてしまう。 [提案50](../../docs/04.提案資料/50_GitHub支援の開発の振り返りとスキル・レビューの改善案.md) §3.2 の W6 として、`bitz-sdd lint` に新しいオプション `--only-new-warnings` を追加し、既存の既定出力（全件表示）との後方互換を保ったまま、基準版から増えた `warning` だけを確認できるようにする。動作の詳細は `plugins/bitz-sdd/spec/` の規範を正本とする。 |
 | [REQ-030](../specs/REQ-030.md) | REQ | bitz-sdd に TASK の完了処理（done 変更・doc build・最終検査）をまとめる task done コマンドを提供する | TASK を完了させるたびに、Core の `bitz status <TASK-ID> done`、`bitz-sdd doc build`、および `bitz-sdd lint`（内部の `bitz check --full` を含む）を個別に実行する運用では、手順の抜けや生成し直しだけの細かいコミットが増えやすい。 [提案50](../../docs/04.提案資料/50_GitHub支援の開発の振り返りとスキル・レビューの改善案.md) §3.2 の W5 として、`bitz-sdd` に `task done` コマンドを追加し、承認済みの 1 件以上の TASK に対する `done` への状態変更、必要に応じたドキュメント再生成、および最終検査を 1 コマンドで安全・決定論的に実行できるようにする。Core の仕様文書（TASK ファイル）の書換えは Core の公開 CLI（`bitz status`）へ委ね、`bitz-sdd` 自身は直接書き換えない。動作の詳細は `plugins/bitz-sdd/spec/` の規範を正本とする。 |
+| [REQ-031](../specs/REQ-031.md) | REQ | 品質証拠が後続の無関係な変更で古くなった際に再確認して今も有効と記録できる仕組みを提供する | 同じディレクトリを複数の TASK が共有する PLAN では、先行 TASK の完了後に後続 TASK が同じディレクトリ配下へ別ファイルを追加しただけで、先行 TASK の `review.json` に記録された品質証拠（`collectedEvidence[]`）が `stale`（古い）と判定される。現状ではこれを解消するにはレビュー全体をやり直すしかなく、変更箇所を独立に確認して「元の証拠が今も有効である」と記録する手段がない。 [提案50](../../docs/04.提案資料/50_GitHub支援の開発の振り返りとスキル・レビューの改善案.md) §3.2 の W3 として、`quality-review.schema.json` に後方互換な再確認記録フィールド `revalidated` を追加し、`bitz-sdd` の古さ判定（`08_plan_status.md` §3.2）で安全条件を満たす再確認記録を評価できるようにするとともに、`quality_doc.py` への補助サブコマンド追加および `quality-review` スキル正本への運用手順追記を行う。動作の詳細は `plugins/bitz-sdd/spec/08_plan_status.md`、`10_plan_pass.md` および `plugins/bitz-quality/schemas/quality-review.schema.json` を正本とする。 |
 
 ## 章内関係図
 
@@ -37,6 +38,7 @@ graph LR
   REQ_027["REQ-027#58; 変えたファイルを進行中の TASK の変更範囲と比べ、範囲の外のものを示す"]
   REQ_029["REQ-029#58; bitz-sdd lint で基準版から増えた警告だけを表示できるオプションを提供する"]
   REQ_030["REQ-030#58; bitz-sdd に TASK の完了処理（done 変更・doc build・最終検査）をまとめる task done コマンドを提供する"]
+  REQ_031["REQ-031#58; 品質証拠が後続の無関係な変更で古くなった際に再確認して今も有効と記録できる仕組みを提供する"]
   REQ_011 -->|related| REQ_010
   REQ_015 -->|related| REQ_009
   REQ_015 -->|related| REQ_010
@@ -58,4 +60,5 @@ graph LR
   REQ_030 -->|related| REQ_009
   REQ_030 -->|related| REQ_010
   REQ_030 -->|related| REQ_029
+  REQ_031 -->|related| REQ_009
 ```

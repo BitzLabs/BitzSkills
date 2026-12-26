@@ -8,6 +8,7 @@ Never certifies quality, risk adequacy, independence, or release approval.
 from __future__ import annotations
 
 import argparse
+from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
@@ -325,6 +326,38 @@ def _handle_update_evidence(args: argparse.Namespace) -> dict[str, Any]:
     }
 
 
+def _handle_revalidate_evidence(args: argparse.Namespace) -> dict[str, Any]:
+    doc_path = Path(args.document)
+    doc = _read_json_file(doc_path, "review document")
+    at_value = (
+        args.at
+        if args.at is not None
+        else datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    )
+    request = quality_core.RevalidateEvidenceInput(
+        evidence_ids=list(args.evidence_id),
+        commit=args.commit,
+        by=args.by,
+        reason=args.reason,
+        checked_paths=list(args.checked_path),
+        at=at_value,
+        replace=args.replace,
+    )
+    updated = quality_core.revalidate_evidence(doc, request)
+    validation_errors = _validate_before_save("review", updated, allow_status_lag=False)
+    _atomic_write_json(doc_path, updated)
+    return {
+        "schemaVersion": quality_core.SCHEMA_VERSION,
+        "operation": "revalidate-evidence",
+        "status": "ok",
+        "revalidatedEvidenceIds": list(args.evidence_id),
+        "path": str(doc_path),
+        "certifiesQuality": False,
+        "errors": [],
+        "validationErrors": validation_errors,
+    }
+
+
 def _build_parser() -> _JsonArgumentParser:
     parser = _JsonArgumentParser(
         prog="quality_doc.py",
@@ -370,6 +403,19 @@ def _build_parser() -> _JsonArgumentParser:
     p_ev.add_argument("--evidence", action="append", default=[], help="Evidence mapping '<evidenceId>=<relativePath>' (repeatable)")
     p_ev.add_argument("--refresh", action="store_true", help="Recompute hashes for all existing collectedEvidence entries")
     p_ev.add_argument("--commit", default=None, help="Subject commit (40 lowercase hex chars)")
+
+    p_reval = sub.add_parser(
+        "revalidate-evidence",
+        help="Record revalidated metadata on collectedEvidence entries in review.json.",
+    )
+    p_reval.add_argument("document", help="Path to review.json")
+    p_reval.add_argument("--evidence-id", action="append", required=True, help="Evidence ID to revalidate (repeatable)")
+    p_reval.add_argument("--commit", required=True, help="Revalidated commit (40 lowercase hex chars)")
+    p_reval.add_argument("--by", required=True, help="Reviewer / person who revalidated")
+    p_reval.add_argument("--reason", required=True, help="Reason why original evidence remains valid")
+    p_reval.add_argument("--checked-path", action="append", required=True, help="Canonical relative path checked (repeatable)")
+    p_reval.add_argument("--at", default=None, help="Real YYYY-MM-DD or timezone-aware ISO 8601 datetime (defaults to current UTC)")
+    p_reval.add_argument("--replace", action="store_true", help="Allow replacing existing revalidated metadata")
 
     return parser
 
@@ -466,11 +512,20 @@ def _resolve_add_core_cli_argv(args: argparse.Namespace, extracted_core_argv: li
         args.argv = _parse_argv_json(args.argv_json)
 
 
+_COMMAND_HANDLERS = {
+    "init-plan": _handle_init_plan,
+    "init-review": _handle_init_review,
+    "add-core": _handle_add_core,
+    "update-evidence": _handle_update_evidence,
+    "revalidate-evidence": _handle_revalidate_evidence,
+}
+
+
 def run_cli(argv: list[str] | None = None) -> tuple[int, dict[str, Any]]:
     """Execute CLI logic and return (exit_code, result_dict)."""
     parser = _build_parser()
     raw_argv = list(argv) if argv is not None else []
-    operation = raw_argv[0] if raw_argv and raw_argv[0] in ("init-plan", "init-review", "add-core", "update-evidence") else None
+    operation = raw_argv[0] if raw_argv and raw_argv[0] in _COMMAND_HANDLERS else None
     target_path: str | None = None
 
     try:
@@ -480,15 +535,10 @@ def run_cli(argv: list[str] | None = None) -> tuple[int, dict[str, Any]]:
         operation = args.command
         target_path = getattr(args, "output", None) or getattr(args, "document", None)
 
-        if args.command == "init-plan":
-            return 0, _handle_init_plan(args)
-        if args.command == "init-review":
-            return 0, _handle_init_review(args)
-        if args.command == "add-core":
-            return 0, _handle_add_core(args)
-        if args.command == "update-evidence":
-            return 0, _handle_update_evidence(args)
-        raise _CliArgumentError(f"unknown command: {args.command}")
+        handler = _COMMAND_HANDLERS.get(args.command)
+        if handler is None:
+            raise _CliArgumentError(f"unknown command: {args.command}")
+        return 0, handler(args)
     except _CliArgumentError as exc:
         return 2, {
             "schemaVersion": quality_core.SCHEMA_VERSION,

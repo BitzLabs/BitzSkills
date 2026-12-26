@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import copy
 from dataclasses import dataclass
+import datetime
 import hashlib
 import json
 import re
@@ -14,9 +15,13 @@ from typing import Any, Sequence
 
 
 SCHEMA_VERSION = "1.0"
-COMMIT_RE = re.compile(r"^[0-9a-f]{40}$")
-SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
+COMMIT_RE = re.compile(r"^[0-9a-f]{40}\Z")
+SHA256_RE = re.compile(r"^[0-9a-f]{64}\Z")
 SCHEME_RE = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]*:")
+REVALIDATED_DATE_RE = re.compile(r"^([0-9]{4})-([0-9]{2})-([0-9]{2})\Z")
+REVALIDATED_DATETIME_RE = re.compile(
+    r"^([0-9]{4})-([0-9]{2})-([0-9]{2})T([0-9]{2}):([0-9]{2})(?::([0-9]{2}))?(Z|([+-])([0-9]{2}):([0-9]{2}))\Z"
+)
 
 VALID_BANDS = ("Q0", "Q1", "Q2", "Q3")
 RISK_AREAS = (
@@ -93,6 +98,61 @@ def is_valid_commit(value: object) -> bool:
 def is_valid_sha256(value: object) -> bool:
     """Return True iff value is a lowercase 64-character hex SHA-256 digest."""
     return isinstance(value, str) and bool(SHA256_RE.match(value))
+
+
+def is_valid_canonical_relative_path(value: object) -> bool:
+    """Return True iff value is a canonical workspace-relative path for revalidated.checkedPaths."""
+    if not isinstance(value, str) or not value:
+        return False
+    if any(ch in value for ch in ("\x00", "\n", "\r", "\\")):
+        return False
+    if value.startswith("/") or value.endswith("/") or "//" in value:
+        return False
+    return all(part not in ("", ".", "..") for part in value.split("/"))
+
+
+def validate_canonical_relative_path(value: object) -> str:
+    """Validate canonical relative path or raise QualityCoreError."""
+    if not is_valid_canonical_relative_path(value):
+        raise QualityCoreError(f"invalid canonical relative path in checkedPaths: {value!r}")
+    assert isinstance(value, str)
+    return value
+
+
+def _is_valid_calendar_date(year_str: str, month_str: str, day_str: str) -> bool:
+    try:
+        datetime.date(int(year_str), int(month_str), int(day_str))
+    except ValueError:
+        return False
+    return True
+
+
+def is_valid_revalidated_at(value: object) -> bool:
+    """Return True iff value is a real YYYY-MM-DD date or ISO 8601 datetime with timezone."""
+    if not isinstance(value, str) or "\n" in value or "\r" in value:
+        return False
+    date_match = REVALIDATED_DATE_RE.match(value)
+    if date_match is not None:
+        return _is_valid_calendar_date(date_match.group(1), date_match.group(2), date_match.group(3))
+    dt_match = REVALIDATED_DATETIME_RE.match(value)
+    if dt_match is None or not _is_valid_calendar_date(dt_match.group(1), dt_match.group(2), dt_match.group(3)):
+        return False
+    hour, minute = int(dt_match.group(4)), int(dt_match.group(5))
+    second = int(dt_match.group(6)) if dt_match.group(6) is not None else 0
+    if not (0 <= hour <= 23 and 0 <= minute <= 59 and 0 <= second <= 59):
+        return False
+    if dt_match.group(7) == "Z":
+        return True
+    tz_hour, tz_minute = int(dt_match.group(9)), int(dt_match.group(10))
+    return 0 <= tz_hour <= 23 and 0 <= tz_minute <= 59
+
+
+def validate_revalidated_at(value: object) -> str:
+    """Validate revalidated.at date/datetime or raise QualityCoreError."""
+    if not is_valid_revalidated_at(value):
+        raise QualityCoreError(f"invalid revalidated.at (expected real YYYY-MM-DD or timezone-aware ISO 8601): {value!r}")
+    assert isinstance(value, str)
+    return value
 
 
 def is_status_or_decision_mismatch(error: str) -> bool:
@@ -720,4 +780,100 @@ def update_review_evidence(
     ]
     updated["qualityPlanPresent"] = "quality-plan" in collected_ids
     updated["notRerun"] = _prune_collected_not_rerun(updated["notRerun"], seen_in_call)
+    return updated
+
+
+@dataclass(frozen=True)
+class RevalidateEvidenceInput:
+    """Validated-on-use input parameters for recording revalidated metadata."""
+
+    evidence_ids: Sequence[str]
+    commit: str
+    by: str
+    reason: str
+    checked_paths: Sequence[str]
+    at: str
+    replace: bool = False
+
+
+def _validate_unique_nonempty_ids(values: Sequence[str], label: str) -> list[str]:
+    if not values:
+        raise QualityCoreError(f"at least one {label} is required")
+    seen: set[str] = set()
+    result: list[str] = []
+    for item in values:
+        if not isinstance(item, str) or not item.strip():
+            raise QualityCoreError(f"{label} must be a non-empty string: {item!r}")
+        if item in seen:
+            raise QualityCoreError(f"duplicate {label}: {item!r}")
+        seen.add(item)
+        result.append(item)
+    return result
+
+
+def _validate_unique_checked_paths(paths: Sequence[str]) -> list[str]:
+    if not paths:
+        raise QualityCoreError("at least one checkedPath is required")
+    seen: set[str] = set()
+    result: list[str] = []
+    for raw in paths:
+        validated = validate_canonical_relative_path(raw)
+        if validated in seen:
+            raise QualityCoreError(f"duplicate checkedPath: {validated!r}")
+        seen.add(validated)
+        result.append(validated)
+    return result
+
+
+def _validate_revalidation_request(
+    request: RevalidateEvidenceInput,
+) -> tuple[list[str], dict[str, Any]]:
+    evidence_ids = _validate_unique_nonempty_ids(request.evidence_ids, "evidenceId")
+    if not is_valid_commit(request.commit):
+        raise QualityCoreError(f"invalid commit hash (expected 40 lowercase hex chars): {request.commit!r}")
+    if not isinstance(request.by, str) or not request.by.strip():
+        raise QualityCoreError("by must be a non-empty non-whitespace string")
+    if not isinstance(request.reason, str) or not request.reason.strip():
+        raise QualityCoreError("reason must be a non-empty non-whitespace string")
+    validated_at = validate_revalidated_at(request.at)
+    checked_paths = _validate_unique_checked_paths(request.checked_paths)
+    revalidated_obj: dict[str, Any] = {
+        "commit": request.commit,
+        "by": request.by,
+        "at": validated_at,
+        "reason": request.reason,
+        "checkedPaths": checked_paths,
+    }
+    return evidence_ids, revalidated_obj
+
+
+def revalidate_evidence(
+    document: object,
+    request: RevalidateEvidenceInput,
+) -> dict[str, Any]:
+    """Record revalidated metadata on specified collectedEvidence entries without altering original fields."""
+    target_doc = _validate_review_document(document)
+    evidence_ids, revalidated_obj = _validate_revalidation_request(request)
+
+    updated = copy.deepcopy(target_doc)
+    collected = updated["collectedEvidence"]
+    index_by_id: dict[str, int] = {}
+    for idx, item in enumerate(collected):
+        if isinstance(item, dict) and isinstance(item.get("evidenceId"), str):
+            index_by_id[item["evidenceId"]] = idx
+
+    for eid in evidence_ids:
+        if eid not in index_by_id:
+            raise QualityCoreError(f"evidenceId not found in collectedEvidence: {eid!r}")
+        entry = collected[index_by_id[eid]]
+        if entry.get("subjectCommit") == request.commit:
+            raise QualityCoreError(
+                f"revalidated.commit ({request.commit}) must differ from subjectCommit for evidenceId {eid!r}"
+            )
+        if "revalidated" in entry and not request.replace:
+            raise QualityCoreError(
+                f"evidenceId {eid!r} already has revalidated metadata (pass --replace to overwrite)"
+            )
+        entry["revalidated"] = copy.deepcopy(revalidated_obj)
+
     return updated
