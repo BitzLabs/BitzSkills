@@ -34,6 +34,7 @@
         "bitz_sdd",
         "bitz_sdd.evidence_revalidation",
         "bitz_sdd.graph",
+        "bitz_sdd.journal_reason",
         "bitz_sdd.lint_diff",
         "bitz_sdd.scope_rules",
         "bitz_sdd.task_done_core",
