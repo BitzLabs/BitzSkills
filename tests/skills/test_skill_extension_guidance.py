@@ -51,7 +51,7 @@ class ExtensionGuidanceTests(unittest.TestCase):
             self.assertIn(term, review)
         self.assertNotIn("revalidate-evidence", skill("sdd-track").read_text(encoding="utf-8"))
         self.assertIn("quality_doc.py revalidate-evidence", review)
-        self.assertIn("同じID", review)
+        self.assertRegex(review, r"同じIDでは[^\n]*revalidated[^\n]*置換の許可を別に確認する")
 
     def test_quality_helpers_are_packaged_and_linked_to_each_role(self):
         for role in ("plan", "review"):
