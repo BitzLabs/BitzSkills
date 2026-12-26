@@ -316,9 +316,9 @@
 | `REQ-031:AC-05` | [REQ-031](specs/REQ-031.md) | - | [TASK-065](archive/TASK-065.md), [TASK-066](archive/TASK-066.md) | - | ✅ `tests/skills/test_quality_doc_cli.py`, `tests/skills/test_quality_doc_core.py` |
 | `REQ-031:AC-06` | [REQ-031](specs/REQ-031.md) | - | [TASK-065](archive/TASK-065.md), [TASK-066](archive/TASK-066.md) | - | ✅ `tests/skills/test_quality_contracts.py` |
 | `REQ-031:AC-07` | [REQ-031](specs/REQ-031.md) | - | [TASK-065](archive/TASK-065.md), [TASK-066](archive/TASK-066.md) | - | ✅ `tests/bitz-sdd/test_evidence_revalidation.py`, `tests/unit/bitz-sdd/test_evidence_revalidation.py` |
-| `REQ-032:AC-01` | [REQ-032](specs/REQ-032.md) | - | [TASK-067](archive/TASK-067.md), [TASK-068](specs/TASK-068.md) | - | ⚠️ 未テスト |
-| `REQ-032:AC-02` | [REQ-032](specs/REQ-032.md) | - | [TASK-067](archive/TASK-067.md), [TASK-068](specs/TASK-068.md) | - | ⚠️ 未テスト |
-| `REQ-032:AC-03` | [REQ-032](specs/REQ-032.md) | - | [TASK-067](archive/TASK-067.md), [TASK-068](specs/TASK-068.md) | - | ⚠️ 未テスト |
-| `REQ-032:AC-04` | [REQ-032](specs/REQ-032.md) | - | [TASK-067](archive/TASK-067.md), [TASK-068](specs/TASK-068.md) | - | ⚠️ 未テスト |
-| `REQ-032:AC-05` | [REQ-032](specs/REQ-032.md) | - | [TASK-067](archive/TASK-067.md), [TASK-068](specs/TASK-068.md) | - | ⚠️ 未テスト |
-| `REQ-032:AC-06` | [REQ-032](specs/REQ-032.md) | - | [TASK-067](archive/TASK-067.md), [TASK-068](specs/TASK-068.md) | - | ⚠️ 未テスト |
+| `REQ-032:AC-01` | [REQ-032](specs/REQ-032.md) | - | [TASK-067](archive/TASK-067.md), [TASK-068](archive/TASK-068.md) | - | ✅ `tests/bitz-sdd/test_task_size.py`, `tests/unit/bitz-sdd/test_task_size.py` |
+| `REQ-032:AC-02` | [REQ-032](specs/REQ-032.md) | - | [TASK-067](archive/TASK-067.md), [TASK-068](archive/TASK-068.md) | - | ✅ `tests/bitz-sdd/test_task_size.py`, `tests/unit/bitz-sdd/test_task_size.py` |
+| `REQ-032:AC-03` | [REQ-032](specs/REQ-032.md) | - | [TASK-067](archive/TASK-067.md), [TASK-068](archive/TASK-068.md) | - | ✅ `tests/bitz-sdd/test_task_size.py`, `tests/unit/bitz-sdd/test_task_size.py` |
+| `REQ-032:AC-04` | [REQ-032](specs/REQ-032.md) | - | [TASK-067](archive/TASK-067.md), [TASK-068](archive/TASK-068.md) | - | ✅ `tests/bitz-sdd/test_task_size.py` |
+| `REQ-032:AC-05` | [REQ-032](specs/REQ-032.md) | - | [TASK-067](archive/TASK-067.md), [TASK-068](archive/TASK-068.md) | - | ✅ `tests/bitz-sdd/test_task_size.py` |
+| `REQ-032:AC-06` | [REQ-032](specs/REQ-032.md) | - | [TASK-067](archive/TASK-067.md), [TASK-068](archive/TASK-068.md) | - | ✅ `tests/bitz-sdd/test_task_size.py` |

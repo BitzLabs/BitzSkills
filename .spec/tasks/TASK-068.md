@@ -1,7 +1,7 @@
 ---
 id: "TASK-068"
 title: "TASK-SIZE の本文カウントを bitz-sdd（0.20.0）に実装し試験・検証を完了する"
-status: "open"
+status: "done"
 relations:
   addresses:
     - REQ-032:AC-01
