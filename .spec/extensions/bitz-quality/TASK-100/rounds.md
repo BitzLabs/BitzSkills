@@ -25,3 +25,10 @@ TASK-101（Q1）も、この記録で扱う。
 - 担当: 新しい担当 aec924aea4edbf195。対象 77c638acd0419c768131c3dde3bc50bc6a27afbf。手順は第1回と同じ。
 - 判定 ready_with_conditions。critical 0、major 0、minor 6、info 2。所見の全文は diff-review.md。
 - 処置: R3-1〜R3-5 と R3-7 は 863f3da6d で案のとおり直した（R3-5 の2つ目は、R3-1 の直しで替わった文に試験を付けた）。R3-6 は 863f3da6d と TASK-101 の summary.md、R3-8 は summary.md で直した。
+
+## 第4回 2026-12-27 差分の再レビュー
+
+- 担当: aec924aea4edbf195（続き）。対象 677e35bf1fa5839c263cde2e89ac22e6b78599ac。手順は第1回と同じ。
+- 判定 ready。critical 0、major 0、minor 0、info 3。所見の全文は diff-review.md。
+- 処置: R4-1 と、R4-2 の前者は 9966ea2d5 で直した。R4-2 の後者（委譲の資料の始めの案内の文）は、担当も任意としたので試験を加えない。R4-3 は TASK-101 の経過に追記した。
+- 担当の文脈が約32万トークンになったので、第5回は新しい担当に頼む。
