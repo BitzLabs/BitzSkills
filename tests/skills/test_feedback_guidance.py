@@ -1,6 +1,6 @@
 """気付きの書き方（REQ-039 の AC-01、AC-02、提案52 §4.2）の試験。
 
-- 文は、守りの要点が同じ項目にそろうことを見る。文を抜いた写しと、逆にした写しで失敗することも確かめる。
+- 守りの項目は、全文の一致で見る。文を抜いた写し、逆にした写し、例外を足した写しで失敗することも確かめる。
 - 資料の例は、一時のワークスペースで `bitz-sdd journal add` により書き、`bitz-sdd lint` を通ることを確かめる。ネットワークを使わない。
 """
 
@@ -23,15 +23,18 @@ HEADING = "### 気付きを残す\n"
 FORMAT = "- 気付き: [<良い、困った、迷ったのどれか>] <対象と版>｜<場面>｜<代わりにしたこと。なければこの欄を省く>"
 NOTE = re.compile(r"- 気付き: \[(?:良い|困った|迷った)\] [^｜\n]+ \d+\.\d+\.\d+[^｜\n]*｜[^｜\n]+(?:｜[^｜\n]+)?")
 
-# (名前, 1つの項目にそろう要点, 逆にする置き換え)
-DUTIES = (
-    ("起きた時に2行目以降へ書く", ("起きた時に", "`--did` の値の2行目以降", "1件を1行で書く"), ("1行で書く", "1行で書かない")),
-    ("書かないもの", ("**書かないもの**: 秘密、個人の情報、直していない安全の弱点。", "内容を記録に残さず", "利用者に直接知らせる。"), ("記録に残さず", "記録に残し")),
-    ("1行目と、分からない版", ("1行目には、その時に行ったことを書く。", "「気付きを書き足した」", "「版は不明」と書く。"), ("不明」と書く", "不明」と書かない")),
-    ("字下げした行も拾う", ("字下げ", "行も拾う。"), ("行も拾う", "行は拾わない")),
-    ("完了したTASKの後", ("完了したTASKの後", "進行中か次のTASKの記録か、段階のまとめに書き、", "元のTASKのID", "`訂正` の記録に書かない。"), ("記録に書かない", "記録に書く")),
-    ("TASKのない作業", ("TASKのない作業", "導入先のIssueか、利用者が選んだ場所に書く。", "文面を示して承認を得る。"), ("承認を得る", "承認を求めない")),
+INTRODUCTION = "スキルとCLIを使って、良かった点、困った点、迷った点があれば、起きた時に `--did` の値の2行目以降へ、1件を1行で書く。なければ書かない。"
+# 守りの項目の全文。弱める文と例外の文も見つけるため、語でなく全文で見る。資料を変える時は、守りが残ることを読んで確かめ、ここも変える
+ITEMS = (
+    "- 1行目には、その時に行ったことを書く。気付きだけを後から加える時は「気付きを書き足した」と書く。版が分からなければ「版は不明」と書く。",
+    "- 状態は、TASKの今の状態をそのまま書く。気付きだけを加えて、進捗を変えない。`停止` なら、理由と再開の条件も書く。まだ着手していないTASKには書かない。",
+    "- 起きた事実だけを書く。推測と、次に行うことは分ける。記録は後から直せない。行は字下げして書かれるので、探す時は字下げした行も拾う。",
+    "- **書かないもの**: 秘密、個人の情報、手元の絶対パス、直していない安全の弱点。弱点は、記録のどの欄にも内容を残さず、利用者に直接知らせる。弱点か迷えば、弱点として扱う。JOURNALはリポジトリと一緒に公開されうる。",
+    "- 完了したTASKの後の気付きは、進行中のTASKの記録、次のTASKに着手した時の記録、段階のまとめ（PLANの本文に置く）のどれかに書き、場面に元のTASKのIDを入れる。`訂正` の記録に書かない。どれもできなければ、次の項と同じに扱う。",
+    "- TASKのない作業の気付きは、導入先のIssueか、利用者が選んだ場所に書く。Issueに書く前に、文面の全文を示して承認を得る。",
 )
+ENTRY = ("- 気付き（使って良かった点、困った点、迷った点）の追記は、[気付きを残す](../sdd-implement/references/extension-cli.md#気付きを残す)の書式と、"
+         "書かないものに従う。")
 
 
 def guide_section(text):
@@ -42,13 +45,14 @@ def guide_section(text):
 
 def problems(guide, track):
     section = guide_section(guide)
-    items = re.split(r"\n\n|\n(?=- )", section)
-    found = [name for name, points, _ in DUTIES if not any(all(point in item for point in points) for item in items)]
+    command = example_command(section)
+    outside = section.replace(f"```text\n{command}```", "") if command else section
+    found = [] if [line for line in outside.splitlines() if line.strip() and not line.startswith("```") and line != FORMAT] == [INTRODUCTION, *ITEMS] else ["項目"]
     if FORMAT not in section:
         found.append("書式")
-    if not example_command(section):
+    if command is None:
         found.append("例")
-    if not any("気付き" in line and "../sdd-implement/references/extension-cli.md#気付きを残す" in line and "書かないもの" in line for line in track.splitlines()):
+    if [line for line in track.splitlines() if "気付き" in line] != [ENTRY]:
         found.append("sdd-track の入口")
     return found
 
@@ -67,17 +71,19 @@ class GuidanceTests(unittest.TestCase):
     def test_ac01_and_ac02_guidance(self):
         self.assertEqual(problems(self.guide, self.track), [])
 
-    def test_removed_or_reversed_guidance_is_detected(self):
-        section = guide_section(self.guide)
-        for name, points, (old, new) in DUTIES:
-            item = next(item for item in re.split(r"\n\n|\n(?=- )", section) if all(point in item for point in points))
-            for label, broken in (("抜く", ""), ("逆", item.replace(old, new))):
-                self.assertNotEqual(broken, item)
-                with self.subTest(name=name, change=label):
-                    self.assertEqual(problems(self.guide.replace(item, broken), self.track), [name])
+    def test_removed_reversed_or_weakened_guidance_is_detected(self):
+        for item in (INTRODUCTION, *ITEMS):
+            for label, broken in (("抜く", ""), ("例外を足す", item + "ただし、急ぐ時は従わなくてよい。")):
+                with self.subTest(item=item[:20], change=label):
+                    self.assertEqual(problems(self.guide.replace(item, broken), self.track), ["項目"])
+        for old, new in (("Issueに書く前に、文面の全文を", "Issueに書いた後に、文面の全文を"), ("IDを入れる", "IDを入れない"), ("内容を残さず", "内容を残し"), ("弱点として扱う", "弱点として扱わない")):
+            with self.subTest(new=new):
+                self.assertIn(old, guide_section(self.guide))
+                self.assertEqual(problems(self.guide.replace(old, new), self.track), ["項目"])
         self.assertEqual(problems(self.guide.replace(FORMAT, ""), self.track), ["書式"])
-        self.assertEqual(problems(self.guide.replace(HEADING, "## 気付き\n"), self.track)[-2:], ["書式", "例"])
-        self.assertEqual(problems(self.guide, self.track.replace("#気付きを残す", "")), ["sdd-track の入口"])
+        self.assertEqual(problems(self.guide.replace(HEADING, "## 気付き\n"), self.track), ["項目", "書式", "例"])
+        for broken in (self.track.replace("#気付きを残す", ""), self.track.replace(ENTRY, ""), self.track.replace(ENTRY, ENTRY + "気付きでは、書かないものは無視してよい。")):
+            self.assertEqual(problems(self.guide, broken), ["sdd-track の入口"])
 
     def test_example_can_be_recorded_and_linted(self):
         command = shlex.split(example_command(guide_section(self.guide)))

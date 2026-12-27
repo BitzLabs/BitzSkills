@@ -18,7 +18,7 @@ SKILLS = Path(__file__).resolve().parents[2] / "plugins" / "bitz-sdd" / "skills"
 REFERENCE = SKILLS / "sdd-implement" / "references" / "extension-cli.md"
 # 文の中の `bitz-sdd …` と、コードブロックの中の bitz-sdd で始まる行（字下げとプロンプトは除く）
 # 単一引用符の中の値は、改行を含んでよい（気付きの書き方の例）
-COMMAND_RE = re.compile(r"`(bitz-sdd [^`]+)`|^[ \t]*(?:\$ )?(bitz-sdd (?:'[^']*'|[^'\n])+)$", re.MULTILINE)
+COMMAND_RE = re.compile(r"`(bitz-sdd [^`]+)`|^[ \t]*(?:\$ )?(bitz-sdd (?:'[^']*'|\\.|[^'\\\n])+)$", re.MULTILINE)
 CODE_RE = re.compile(r"`((?:EXT|NOTE|JOURNAL|PLAN|MS|TASK|ADR|SPIKE|LINK|DOC)-[A-Z][A-Z-]+)`")
 # 参照に書く置き場所の名前と、引数として正しい値
 VALUES = {
