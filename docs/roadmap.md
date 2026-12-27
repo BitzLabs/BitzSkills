@@ -205,6 +205,7 @@ graph LR
   TASK_101["TASK-101#58; 事情を知らない担当に、加えた資料だけでレビューと委譲を行わせる"]
   TASK_102["TASK-102#58; スキルの固定した複製と導入の案内を、レビューと委譲の資料を加えた版に進める"]
   TASK_103["TASK-103#58; AGENTS.md と agents/ を、固定した複製の資料への参照と差分に替える"]
+  TASK_104["TASK-104#58; 3つの CLI で、スキルのプラグインを導入できる形を調べる"]
   MS_001 -->|serves| PLAN_011
   MS_001 -->|serves| PLAN_013
   MS_001 -->|serves| PLAN_014
@@ -376,6 +377,7 @@ graph LR
   PLAN_030 -->|phase| PLAN_030_P3
   PLAN_030 -->|phase| PLAN_030_P4
   PLAN_030 -->|phase| PLAN_030_P5
+  PLAN_030_P1 -->|task| TASK_104
 ```
 
 ## マイルストーン一覧
@@ -606,11 +608,11 @@ graph LR
 | `P2` | 正本をスキルの参照資料に加える | ✅ 通過済 | [TASK-100](archive/TASK-100.md) (`done`), [TASK-101](archive/TASK-101.md) (`done`) |
 | `P3` | 固定した複製を進め、AGENTS.md と agents/ を参照に替える | ✅ 通過済 | [TASK-102](archive/TASK-102.md) (`done`), [TASK-103](archive/TASK-103.md) (`done`) |
 
-### [PLAN-030](specs/PLAN-030.md): スキルと CLI を、ほかのプロジェクトに導入して使えるようにする（提案52） (`draft`)
+### [PLAN-030](specs/PLAN-030.md): スキルと CLI を、ほかのプロジェクトに導入して使えるようにする（提案52） (`active`)
 
 | 段階 | タイトル | 通過 | 担当 TASK |
 |---|---|---|---|
-| `P1` | 導入の方法を調べる | 未通過 | - |
+| `P1` | 導入の方法を調べる | ✅ 通過済 | [TASK-104](archive/TASK-104.md) (`done`) |
 | `P2` | 決定と要求 | 未通過 | - |
 | `P3` | 導入の道筋を直す | 未通過 | - |
 | `P4` | 常に守る決まりを配布し、このリポジトリでも使う | 未通過 | - |

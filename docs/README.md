@@ -12,14 +12,13 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 | TECH | `approved` | 28 |
 | ADR | `accepted` | 104 |
 | ADR | `superseded` | 11 |
-| TASK | `done` | 88 |
+| TASK | `done` | 89 |
 | TASK | `open` | 1 |
 | MS | `active` | 1 |
 | MS | `done` | 1 |
 | MS | `planned` | 1 |
-| PLAN | `active` | 1 |
+| PLAN | `active` | 2 |
 | PLAN | `done` | 28 |
-| PLAN | `draft` | 1 |
 
 ## 章立て目次
 
@@ -324,6 +323,7 @@ graph LR
   TASK_101["TASK-101#58; 事情を知らない担当に、加えた資料だけでレビューと委譲を行わせる"]
   TASK_102["TASK-102#58; スキルの固定した複製と導入の案内を、レビューと委譲の資料を加えた版に進める"]
   TASK_103["TASK-103#58; AGENTS.md と agents/ を、固定した複製の資料への参照と差分に替える"]
+  TASK_104["TASK-104#58; 3つの CLI で、スキルのプラグインを導入できる形を調べる"]
   TECH_001["TECH-001#58; 用語集の多義語書き分け・訳語決定・改訂履歴・識別子改名表"]
   TECH_002["TECH-002#58; システム構成"]
   TECH_003["TECH-003#58; 品質属性と安全境界"]
@@ -1096,6 +1096,7 @@ graph LR
   TASK_102 -->|addresses| REQ_006
   TASK_103 -->|x-plan| PLAN_029
   TASK_103 -->|addresses| REQ_036
+  TASK_104 -->|x-plan| PLAN_030
   TECH_001 -->|related| REQ_009
   TECH_001 -->|related| REQ_015
   TECH_001 -->|related| REQ_018
