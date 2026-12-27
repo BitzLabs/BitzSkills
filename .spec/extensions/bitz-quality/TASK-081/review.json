@@ -31,7 +31,8 @@
       "第4回は同じ担当の続き。82d7814b9 からの差分（17_ids の4か所と 01_共通契約 の1行）、採り直した証拠4件、rounds.md を確かめ、検査を再実行した。fixture の照合は、fixture と読み方が変わっていないので、やり直していない",
       "R3-1〜R3-5 の直しには、この担当が第3回に出した案の文が採られた",
       "reviewRunId は、rounds.md の第3回に司令塔が書いた担当の ID による。実行環境からは示されていない",
-      "第5回も同じ担当の続き。78f4d020b からの 17_ids と REQ-034 の差分、採り直した証拠4件、verify の記録を確かめ、対象の clean な写しで bitz context、check、verify を実行した。差分の規範の文のうち4つを、使い捨ての Git リポジトリで確かめた"
+      "第5回も同じ担当の続き。78f4d020b からの 17_ids と REQ-034 の差分、採り直した証拠4件、verify の記録を確かめ、対象の clean な写しで bitz context、check、verify を実行した。差分の規範の文のうち4つを、使い捨ての Git リポジトリで確かめた",
+      "第6回（最終の証拠）も同じ担当の続き。証拠のハッシュ、rounds.md、PLAN-028 の条件、PR #612 の本文、CI の実行 52049613105 が見たコミットと結果を、GET と手元の実行で照合した。対象は f4835646a155e0750034c83b0af274dc217282e4 で、その clean な写しで bitz context、check、verify がどれも passed になった。この TASK の成果物は bf01c2017 から変わっていないので、subjectCommit と証拠と coreResults は、証拠を採った bf01c2017 のままとした"
     ]
   },
   "requiredEvidenceIds": [
@@ -48,7 +49,7 @@
     {
       "evidenceId": "requirements",
       "source": ".spec/extensions/bitz-quality/TASK-081/diff-review.md",
-      "sha256": "73c100e71ced067a771f2314647df7ea78297689796a02390b51359881c15e46",
+      "sha256": "be48484b0c0cd6bf8a3badfc42a7632215025de68f26f4e2828760b31910f6da",
       "subjectCommit": "bf01c2017f9764c662c8b66c6265c64236e37e21"
     },
     {
@@ -84,7 +85,7 @@
     {
       "evidenceId": "diff-review",
       "source": ".spec/extensions/bitz-quality/TASK-081/diff-review.md",
-      "sha256": "73c100e71ced067a771f2314647df7ea78297689796a02390b51359881c15e46",
+      "sha256": "be48484b0c0cd6bf8a3badfc42a7632215025de68f26f4e2828760b31910f6da",
       "subjectCommit": "bf01c2017f9764c662c8b66c6265c64236e37e21"
     },
     {
@@ -521,6 +522,20 @@
       "impact": "R5-1 既存の期待値の変更の一覧に、新しい fixture の加えた行も入り、見出しと合わない。結論は正しい。",
       "evidence": "既存のファイルだけの差分は893件とも toolVersion の1行の置き換えであることを確かめた",
       "resolved": false
+    },
+    {
+      "severity": "info",
+      "location": "PR #612 の本文",
+      "impact": "R6-1 「確かめていないこと」に Git 2.43.0 以外の版とあるが、CI は Git 2.56.1 で通っている。控えめに書きすぎである。",
+      "evidence": "CI の実行 52049613105 の記録の Git の版と、bitz-sdd の試験と fixture の結果",
+      "resolved": false
+    },
+    {
+      "severity": "info",
+      "location": "PR #612 の本文",
+      "impact": "R6-2 浅いクローンでは ids check が常に止まることが書かれていない。",
+      "evidence": "17_ids §4.1 と本文を照合した。直す案は diff-review.md 第6回",
+      "resolved": false
     }
   ],
   "conditions": [],
@@ -534,8 +549,8 @@
       "evidenceAvailable": true
     },
     {
-      "check": "bitz-sdd の受入れ fixture 1209件の全件の実行",
-      "reason": "TASK-082 の証拠の範囲。ids の80件だけを、このリポジトリの実装で実行した",
+      "check": "bitz-sdd の試験と受入れ fixture の全件",
+      "reason": "手元ではやり直さず、PR の先端 f4835646a の CI の実行 52049613105 の結果（131件、545件、1209件が2回）を見た",
       "evidenceIds": [],
       "evidenceAvailable": true
     }

@@ -2,7 +2,7 @@
   "schemaVersion": "1.0",
   "kind": "quality-review",
   "advisory": true,
-  "decision": "ready_with_conditions",
+  "decision": "ready",
   "subjectCommit": "bf01c2017f9764c662c8b66c6265c64236e37e21",
   "riskBand": "Q2",
   "riskAssessment": {
@@ -35,7 +35,8 @@
       "第2回は同じ担当の続き。第1回の対象からの差分（試験2件、17_ids §7 の4項目）と、採り直した証拠、記録を確かめた。実装のコードは変わっていない",
       "R1-3 の直しには、この担当の案 (B) が、言い回しを改めて採られた。R1-2、R1-4、R1-5 の直しも、担当の案に沿う",
       "第2回に、壊した写し4通りで test_ids.py を実行し、狙った試験だけが落ちることを確かめた",
-      "第3回は同じ担当の続き。第2回の対象からの差分（試験の1行。担当の案のとおり）と、採り直した証拠、記録を確かめた"
+      "第3回は同じ担当の続き。第2回の対象からの差分（試験の1行。担当の案のとおり）と、採り直した証拠、記録を確かめた",
+      "第4回は同じ担当の続き（最終の証拠）。PR #612 の先端 f4835646a155e0750034c83b0af274dc217282e4 と CI の実行 52049613105（success。先端を基準に合わせたコミットで動いた）、P2 の通過の記録、rounds.md、PR の本文を照合した。bf01c2017 から成果物に差がなく、証拠は古くないので、証拠と一次結果の対象は bf01c2017 のままとし、diff-review.md のハッシュだけを改めた"
     ]
   },
   "requiredEvidenceIds": [
@@ -54,7 +55,7 @@
     {
       "evidenceId": "requirements",
       "source": ".spec/extensions/bitz-quality/TASK-082/diff-review.md",
-      "sha256": "0c9d47a8ef7f4ca21964b60a6add0cbef87caeedebda3aa8e25a90a6f87f81c0",
+      "sha256": "a0e1a767058e6a23ac1d29da0d22670fbf64533f121320087c91dbddd0c789dd",
       "subjectCommit": "bf01c2017f9764c662c8b66c6265c64236e37e21"
     },
     {
@@ -108,7 +109,7 @@
     {
       "evidenceId": "diff-review",
       "source": ".spec/extensions/bitz-quality/TASK-082/diff-review.md",
-      "sha256": "0c9d47a8ef7f4ca21964b60a6add0cbef87caeedebda3aa8e25a90a6f87f81c0",
+      "sha256": "a0e1a767058e6a23ac1d29da0d22670fbf64533f121320087c91dbddd0c789dd",
       "subjectCommit": "bf01c2017f9764c662c8b66c6265c64236e37e21"
     }
   ],
@@ -801,8 +802,8 @@
       "severity": "info",
       "location": ".spec/extensions/bitz-quality/TASK-081/review.json",
       "impact": "R1-6 17_ids と REQ-034 の変更で、TASK-081 の品質の証拠5件が古い。TASK-081 のレビューの条件に書かれた、予定どおりの状態である",
-      "evidence": "bitz-sdd plan status PLAN-028 の結果",
-      "resolved": false
+      "evidence": "bitz-sdd plan status PLAN-028 の結果。第4回に、TASK-081 の第5回のレビューが ready で条件がなく、P2 の通過の前に保存され、plan status の quality が passed であることを確かめた",
+      "resolved": true
     },
     {
       "severity": "minor",
@@ -810,15 +811,16 @@
       "impact": "R2-1 UTF-8 でない名前のファイルを作るが、macOS の除外がない。対象環境の macOS で、REQ-034 の verify が通らない見込みがある。コマンドの動作には影響しない",
       "evidence": "同じことをする既存の試験2件には、macOS は UTF-8 でない名前を作れないという除外がある。macOS では実行しておらず、失敗することは推測である。直す案は diff-review.md 第2回。第3回に、bf01c2017 で同じ除外が付き、Linux では実行され、darwin と示すと飛ばされることを確かめた",
       "resolved": true
-    }
-  ],
-  "conditions": [
+    },
     {
-      "action": "TASK-081 の品質の証拠を、TASK-081 のレビューの条件のとおりに確かめ直す",
-      "owner": "司令塔",
-      "dueOrDecisionPoint": "PLAN-028 の P2 の通過の前"
+      "severity": "info",
+      "location": "PR #612 の本文の変更点",
+      "impact": "R4-1 「既存の893件」が、既存の fixture の全数に読める。成果物には影響しない",
+      "evidence": "既存は1129件で、そのうち toolVersion を持つ893件の期待値を改めた。新しい80件と合わせて1209件",
+      "resolved": false
     }
   ],
+  "conditions": [],
   "notRerun": [
     {
       "check": "macOS と、Git 2.43.0 以外の版での実行",
@@ -835,8 +837,8 @@
       "evidenceAvailable": true
     },
     {
-      "check": "第2回と第3回の対象での、結合の全件、unit の全件、fixture の監査と実行と道具の試験、ArchCheck、分岐の計測",
-      "reason": "第1回の対象から、実装、unit の試験、fixture、設定が変わっていない。第1回に再実行して一致した。変わった test_ids.py と、verify の対象の unit の試験は、第2回と第3回に実行した",
+      "check": "第2回から第4回の対象での、結合の全件、unit の全件、fixture の監査と実行と道具の試験、ArchCheck、分岐の計測",
+      "reason": "第1回の対象から、実装、unit の試験、fixture、設定が変わっていない。第1回に再実行して一致した。変わった test_ids.py と、verify の対象の unit の試験は、第2回と第3回に実行した。第4回は、PR の先端の CI のログで、同じ件数の通過を確かめた",
       "evidenceIds": [
         "unit-tests",
         "integration-tests",
