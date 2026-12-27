@@ -8,9 +8,9 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 
 | 種別 | 状態 | 件数 |
 |---|---|---|
-| REQ | `approved` | 36 |
+| REQ | `approved` | 39 |
 | TECH | `approved` | 28 |
-| ADR | `accepted` | 104 |
+| ADR | `accepted` | 106 |
 | ADR | `superseded` | 11 |
 | TASK | `done` | 90 |
 | MS | `active` | 1 |
@@ -23,7 +23,7 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 
 - [Bitz Core 基盤](book/core.md)（3 件）
 - [SDD 拡張とドキュメント生成](book/sdd-extension.md)（16 件）
-- [スキル統合と運用](book/skills.md)（6 件）
+- [スキル統合と運用](book/skills.md)（9 件）
 - [テスト隔離と品質検査 CI](book/quality-ci.md)（3 件）
 - [Git と GitHub の支援](book/github.md)（8 件）
 - [用語と表記の運用・経緯](book/glossary-conventions.md)（1 件）
@@ -32,7 +32,7 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 - [Core 詳細設計: EARS-AI](book/core-ears-ai.md)（3 件）
 - [Core 詳細設計: 仕様文書モデル](book/core-spec-model.md)（5 件）
 - [Core 詳細設計: 操作仕様](book/core-operations.md)（7 件）
-- [設計判断記録（ADR）](book/decisions.md)（104 件）
+- [設計判断記録（ADR）](book/decisions.md)（106 件）
 
 ## ビュー一覧
 
@@ -166,6 +166,8 @@ graph LR
   ADR_113["ADR-113#58; Core の契約 JSON Schema の正本を schemas/core/ へ移設する"]
   ADR_114["ADR-114#58; 文書の番号の重なりをbitz-sddの読み取りだけのコマンドで見つける"]
   ADR_115["ADR-115#58; レビューと委譲の手順の正本を配布するスキルの参照資料に置く"]
+  ADR_116["ADR-116#58; 導入の定義をこのリポジトリに置き、組合せのタグで版を固定する"]
+  ADR_117["ADR-117#58; 常に守る決まりのひな形をプラグインごとに配布し、このリポジトリでも同じものを使う"]
   MS_001["MS-001#58; 提案43 第4段（前半）#58; .spec/ 正本化と CI 鮮度検査の確立"]
   MS_002["MS-002#58; 提案43 第4段（後半）#58; ドメイン別厳密 Spec 化と実装・テストのリファイン"]
   MS_003["MS-003#58; 製品7スキルの評価基盤の確立と品質確認"]
@@ -233,6 +235,9 @@ graph LR
   REQ_034["REQ-034#58; ほかのブランチとワークツリーも見て、文書の空き番号を示し、番号の重なりを見つける"]
   REQ_035["REQ-035#58; 独立のレビューと委譲の手順を、配布するスキルの参照資料で同じに使えるようにする"]
   REQ_036["REQ-036#58; AGENTS.md を常に守る決まりと参照先に絞り、レビューと委譲は固定した複製の資料に従う"]
+  REQ_037["REQ-037#58; ほかのプロジェクトが、書かれた手順だけでスキルと CLI を導入し更新できる"]
+  REQ_038["REQ-038#58; 常に守る決まりのひな形を、承認を得て導入先の規則の文書に入れられる"]
+  REQ_039["REQ-039#58; スキルと CLI を使って気付いたことを、作業の経過に同じ書式で残せる"]
   TASK_001["TASK-001#58; 明示reportの保存をdirectory fd基準の操作へ改める"]
   TASK_002["TASK-002#58; linksとgraphの規範とスキーマを書く"]
   TASK_003["TASK-003#58; linksとgraphのfixtureを作る"]
@@ -689,6 +694,14 @@ graph LR
   ADR_114 -->|related| ADR_111
   ADR_115 -->|related| ADR_108
   ADR_115 -->|related| ADR_111
+  ADR_116 -->|related| ADR_016
+  ADR_116 -->|related| ADR_033
+  ADR_116 -->|related| ADR_044
+  ADR_116 -->|related| ADR_090
+  ADR_116 -->|related| ADR_091
+  ADR_117 -->|related| ADR_033
+  ADR_117 -->|related| ADR_115
+  ADR_117 -->|related| ADR_116
   MS_001 -->|related| REQ_009
   MS_001 -->|related| REQ_010
   MS_001 -->|related| REQ_011
@@ -799,8 +812,13 @@ graph LR
   PLAN_029 -->|related| REQ_036
   PLAN_030 -->|related| ADR_016
   PLAN_030 -->|related| ADR_115
+  PLAN_030 -->|exit| ADR_116
+  PLAN_030 -->|exit| ADR_117
   PLAN_030 -->|related| PLAN_026
   PLAN_030 -->|related| REQ_036
+  PLAN_030 -->|exit| REQ_037
+  PLAN_030 -->|exit| REQ_038
+  PLAN_030 -->|exit| REQ_039
   PLAN_030 -->|related| TECH_005
   REQ_011 -->|related| REQ_010
   REQ_015 -->|related| REQ_009
@@ -853,6 +871,10 @@ graph LR
   REQ_035 -->|related| REQ_036
   REQ_036 -->|related| REQ_006
   REQ_036 -->|related| REQ_035
+  REQ_037 -->|related| REQ_019
+  REQ_038 -->|related| REQ_035
+  REQ_038 -->|related| REQ_036
+  REQ_039 -->|related| REQ_033
   TASK_001 -->|addresses| REQ_003
   TASK_002 -->|x-plan| PLAN_001
   TASK_002 -->|addresses| REQ_004

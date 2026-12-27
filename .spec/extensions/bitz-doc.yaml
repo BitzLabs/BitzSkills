@@ -40,6 +40,9 @@ chapters:
       - "REQ-028"
       - "REQ-035"
       - "REQ-036"
+      - "REQ-037"
+      - "REQ-038"
+      - "REQ-039"
   - id: "quality-ci"
     title: "テスト隔離と品質検査 CI"
     summary: "UnitRunner による単体試験の隔離、アーキテクチャ・分岐カバレッジ検査、および CI 配線に関する要件。"
@@ -219,6 +222,8 @@ chapters:
       - "ADR-113"
       - "ADR-114"
       - "ADR-115"
+      - "ADR-116"
+      - "ADR-117"
 appendices:
   - title: "表記規則"
     source: "docs/表記規則.md"
