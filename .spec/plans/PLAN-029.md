@@ -17,6 +17,15 @@ phases:
       - check: clean
       - lint: clean
       - manual: "独立の検分で、ADR-115・REQ-035・REQ-036・PLAN-029 の草案に `critical` と `major` の指摘が残っていないことを確かめた"
+    passed:
+      commit: "1e3bead4c5af7201b752f7794ee4372f38b89b87"
+      at: "2026-12-27"
+      by: "Hide"
+      manual:
+        - condition: "独立の検分で、ADR-115・REQ-035・REQ-036・PLAN-029 の草案に `critical` と `major` の指摘が残っていないことを確かめた"
+          result: "確認した。問題ない"
+      notes:
+        - "検査の変更（.spec/extensions/bitz-doc.yaml）: 確認した。問題ない"
   - id: P2
     title: "正本をスキルの参照資料に加える"
     exit:
