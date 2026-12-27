@@ -817,6 +817,8 @@ graph LR
   REQ_034 -->|related| REQ_010
   REQ_035 -->|related| REQ_006
   REQ_035 -->|related| REQ_014
+  REQ_035 -->|related| REQ_023
+  REQ_035 -->|related| REQ_034
   TASK_001 -->|addresses| REQ_003
   TASK_002 -->|x-plan| PLAN_001
   TASK_002 -->|addresses| REQ_004
