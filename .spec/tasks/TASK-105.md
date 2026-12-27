@@ -37,7 +37,7 @@ ADR-116 を効かせる最初の変更である。導入の定義とタグはま
 - 4つのプラグインに `LICENSE` と `.claude-plugin/plugin.json` をそろえ、`bitz-github` に README を加える。`plugins/` を変えるので、4つの版を上げる。`bitz-sdd` は CLI の版も上がるので、受入れの fixture の版の値（`toolVersion` と `TOOL_VERSION`）だけを、`fixture-author` が別のコミットで替える。
 - 読まれるファイルから、外を指す参照をなくす。保守者向けの手順（試験、公開、タグの付け方）は `agents/` に移す。移す時に、Core の公開の手順から `plugin.json` と CLI の版の一致を外し、`bitz-sdd` の README から `bitz-sdd-v<版>` のタグと、手元のディレクトリからの導入を外す。
 - 引渡しの形式（`evals/skills/schemas/handoff.schema.json`）は、`sdd-implement` の参照資料に写しを置き、同じ内容であることを試験で確かめる。`evals/` は変えない。`bitz-quality` からは、スキルの名前で示す。
-- 版の検査の道具を作る。比べる元は、基準版（`main`）の定義が指すタグとし、作業ツリーの定義は使わない。タグを引数で指すこともできる。CI では、定義を変える PR でだけ動かす。タグを付ける前は、公開の手順の中で動かす。
+- 版の検査の道具を作る。比べる元は、基準版（`main`）の定義が指すタグとし、作業ツリーの定義は使わない。タグを引数で指すこともできる。比べる先は、定義を変える PR では新しい定義が指すタグの内容、タグを付ける前は対象のコミットの内容とする。CI では、定義を変える PR でだけ動かす。タグを付ける前は、公開の手順の中で動かす。
 - TECH-005 §1、`AGENTS.md` の版のタグの規則と公開の手順の場所を、提案52 §7.1 と §7.3 の案で改める。TECH-005 は、改めることの承認を得てから `draft` に戻してコミットし、直した文を示して再承認を得る。`approved` に戻るまで、`main` に統合しない。
 - `bitz-quality` の `core-compatibility.json` の `pluginVersion` が、CLI の版と分かるようにする。
 - ADR-016、ADR-090、ADR-091 の `Notes` と `Revision History` に、ADR-116 による改訂を書き足す。
