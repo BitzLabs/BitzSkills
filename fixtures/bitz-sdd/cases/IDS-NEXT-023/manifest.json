@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "1.0",
+  "id": "IDS-NEXT-023",
+  "description": "ids next は Core を呼び出さないので、Core を起動できなくても空き番号を示す",
+  "covers": [
+    "EXT-CORE-UNAVAILABLE"
+  ],
+  "git": true,
+  "core": "unavailable",
+  "workspace": ".",
+  "args": [
+    "ids",
+    "next",
+    "TASK",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

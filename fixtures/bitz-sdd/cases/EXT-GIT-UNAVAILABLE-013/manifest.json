@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-GIT-UNAVAILABLE-013",
+  "description": "壊れた参照があれば、Git が標準エラー出力に警告を書くだけで正常に終わっても、ids next は参照の一覧を読めないものとし、EXT-GIT-UNAVAILABLE で error になる",
+  "covers": [
+    "EXT-GIT-UNAVAILABLE"
+  ],
+  "git": false,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "ids",
+    "next",
+    "TASK",
+    "--workspace",
+    "app",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "symlinks": [
+        {
+          "path": "app/.git",
+          "target": "../store"
+        }
+      ]
+    }
+  ]
+}

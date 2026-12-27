@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-BASE-UNAVAILABLE-015",
+  "description": "まだコミットのないリポジトリの ids check は、基準版を空とせず、EXT-BASE-UNAVAILABLE の1件だけで error になる",
+  "covers": [
+    "EXT-BASE-UNAVAILABLE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "ids",
+    "check",
+    "--base",
+    "HEAD",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base"
+    }
+  ]
+}

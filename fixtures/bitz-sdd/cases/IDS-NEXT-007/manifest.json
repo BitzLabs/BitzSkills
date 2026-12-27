@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0",
+  "id": "IDS-NEXT-007",
+  "description": "途中で消してコミットした文書の番号は、先端にもファイルにも残っていないので数えず、また空き番号になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "ids",
+    "next",
+    "TASK",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "delete": [
+        ".spec/tasks/TASK-005.md"
+      ],
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    }
+  ]
+}

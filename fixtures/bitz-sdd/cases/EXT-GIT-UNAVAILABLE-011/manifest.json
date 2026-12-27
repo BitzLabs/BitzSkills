@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-GIT-UNAVAILABLE-011",
+  "description": "Git のリポジトリの外の ids next は、文書があっても、EXT-GIT-UNAVAILABLE の1件だけで error になり、kind は残し、空き番号を示さない",
+  "covers": [
+    "EXT-GIT-UNAVAILABLE"
+  ],
+  "git": false,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "ids",
+    "next",
+    "TASK",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base"
+    }
+  ]
+}

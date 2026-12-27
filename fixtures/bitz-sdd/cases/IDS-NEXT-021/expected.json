@@ -1,0 +1,54 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.22.0",
+    "operation": "ids-next",
+    "status": "passed",
+    "kind": "TASK",
+    "ids": [
+      "TASK-005"
+    ],
+    "max": {
+      "number": 4,
+      "found": [
+        {
+          "id": "TASK-004",
+          "place": {
+            "kind": "branch",
+            "name": "master",
+            "worktree": null
+          },
+          "path": ".spec/tasks/TASK-004.md"
+        },
+        {
+          "id": "TASK-004",
+          "place": {
+            "kind": "worktree-files",
+            "name": "master",
+            "worktree": "."
+          },
+          "path": ".spec/tasks/TASK-004.md"
+        },
+        {
+          "id": "TASK-004",
+          "place": {
+            "kind": "worktree-head",
+            "name": "master",
+            "worktree": "."
+          },
+          "path": ".spec/tasks/TASK-004.md"
+        }
+      ]
+    },
+    "places": {
+      "refs": 1,
+      "worktreeHeads": 1,
+      "worktreeFiles": 1
+    },
+    "unseen": [],
+    "diagnostics": []
+  }
+}

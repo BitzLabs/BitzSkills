@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "IDS-NEXT-019",
+  "description": "NOTE は .spec/notes/ の直下だけを探し、添付のディレクトリの中の名前の合うファイルを数えない",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "ids",
+    "next",
+    "NOTE",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.22.0",
+    "operation": "ids-next",
+    "status": "passed",
+    "kind": "REQ",
+    "ids": [
+      "REQ-013"
+    ],
+    "max": {
+      "number": 12,
+      "found": [
+        {
+          "id": "REQ-012",
+          "place": {
+            "kind": "branch",
+            "name": "master",
+            "worktree": null
+          },
+          "path": ".spec/requirements/auth/login/REQ-012-x.md"
+        },
+        {
+          "id": "REQ-012",
+          "place": {
+            "kind": "worktree-files",
+            "name": "master",
+            "worktree": "."
+          },
+          "path": ".spec/requirements/auth/login/REQ-012-x.md"
+        },
+        {
+          "id": "REQ-012",
+          "place": {
+            "kind": "worktree-head",
+            "name": "master",
+            "worktree": "."
+          },
+          "path": ".spec/requirements/auth/login/REQ-012-x.md"
+        }
+      ]
+    },
+    "places": {
+      "refs": 1,
+      "worktreeHeads": 1,
+      "worktreeFiles": 1
+    },
+    "unseen": [],
+    "diagnostics": []
+  }
+}

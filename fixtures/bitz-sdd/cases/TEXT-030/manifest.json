@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "id": "TEXT-030",
+  "description": "加えた ID のない ids check も、ないことを text の形で示し、終了コード0になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "ids",
+    "check",
+    "--base",
+    "{{commit:1}}",
+    "--format",
+    "text"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

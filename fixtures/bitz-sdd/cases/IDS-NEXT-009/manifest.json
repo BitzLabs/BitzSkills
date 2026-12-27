@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0",
+  "id": "IDS-NEXT-009",
+  "description": "ステージして作業ツリーから消した文書は、インデックスにしかなく、見る場所のどれにもないので数えない",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "ids",
+    "next",
+    "TASK",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "staged",
+      "stage": true
+    },
+    {
+      "delete": [
+        ".spec/tasks/TASK-009.md"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "1.0",
+  "id": "TEXT-028",
+  "description": "ids next の --count は 999 まで指定でき、文書がなくても text の形で終了コード0になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "ids",
+    "next",
+    "ADR",
+    "--count",
+    "999",
+    "--format",
+    "text"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-MULTI-UNSUPPORTED-015",
+  "description": "複合ワークスペースのメンバーでの ids check も、解決できない --base があっても、EXT-MULTI-UNSUPPORTED だけで error になり、設定がワークスペースの上にあるのでパスは null になる",
+  "covers": [
+    "EXT-MULTI-UNSUPPORTED",
+    "EXT-BASE-UNAVAILABLE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "ids",
+    "check",
+    "--base",
+    "no-such-revision",
+    "--workspace",
+    "apps/web",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "schemaVersion": "1.0",
+  "id": "IDS-CHECK-006",
+  "description": "今のワークツリーに、加えた ID の文書が2つ（コミット済みと未コミット）あっても、診断も重なりも出さず、2つのパスを順に示す（Core の check は失敗する状態）",
+  "covers": [
+    "EXT-ID-DUPLICATE",
+    "EXT-CORE-CHECK-FAILED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "ids",
+    "check",
+    "--base",
+    "{{commit:1}}",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    },
+    {
+      "overlay": "work2"
+    }
+  ]
+}

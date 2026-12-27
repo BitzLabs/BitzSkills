@@ -1,0 +1,30 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.22.0",
+    "operation": "ids-check",
+    "status": "passed",
+    "base": [
+      "{{commit:1}}"
+    ],
+    "added": [
+      {
+        "id": "TASK-002",
+        "paths": [
+          ".spec/tasks/TASK-002.md"
+        ]
+      }
+    ],
+    "overlaps": [],
+    "places": {
+      "refs": 1,
+      "worktreeHeads": 1,
+      "worktreeFiles": 1
+    },
+    "unseen": [],
+    "diagnostics": []
+  }
+}

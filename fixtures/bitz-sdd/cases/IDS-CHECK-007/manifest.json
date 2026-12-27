@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.0",
+  "id": "IDS-CHECK-007",
+  "description": "基準版に TASK-081 があっても、TASK-0081 は別の ID なので加えた ID になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "ids",
+    "check",
+    "--base",
+    "{{commit:1}}",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work"
+    }
+  ]
+}

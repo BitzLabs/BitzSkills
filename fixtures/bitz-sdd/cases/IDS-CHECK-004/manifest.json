@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "1.0",
+  "id": "IDS-CHECK-004",
+  "description": "--base HEAD なら、基準版は HEAD のコミットで、コミットした文書は加えた ID にならず、コミットしていない文書だけが加えた ID になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "ids",
+    "check",
+    "--base",
+    "HEAD",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    },
+    {
+      "overlay": "work2"
+    }
+  ]
+}

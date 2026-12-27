@@ -50,6 +50,7 @@ DEFAULT_CLI = f"uv run --project {REPO / 'plugins' / 'bitz-sdd'} bitz-sdd"
 DEFAULT_CORE = f"uv run --project {REPO / 'plugins' / 'bitz-core'} bitz"
 AUTHOR_NAME = "bitz-sdd-fixture"
 AUTHOR_EMAIL = "fixture@example.invalid"
+INITIAL_BRANCH = "master"  # Git の版で既定の名前が変わっても、ids の place.name（17_ids §3）を期待値に書けるように固定する
 TIMEOUT_SECONDS = 600
 COMMIT_PLACEHOLDER = re.compile(r"\{\{commit:([1-9][0-9]*)\}\}")  # 03 §2 のコミットの ID の差し込み
 
@@ -188,7 +189,7 @@ def prepare(directory: Path, manifest: dict, tmp: Path, commits: dict[int, str] 
     work.mkdir()
     (tmp / "home").mkdir()
     if manifest["git"]:
-        git(work, "init", "-q")
+        git(work, "-c", f"init.defaultBranch={INITIAL_BRANCH}", "init", "-q")
     for number, step in enumerate(manifest["steps"], start=1):
         touched = apply_step(directory, step, work, commits)
         date = step.get("commitDate")
@@ -253,6 +254,8 @@ RESULT_SCHEMAS = {  # 03 §4: operation ごとの結果のスキーマ
     "doc-build": "doc-build-result.schema.json",
     "scope": "scope-result.schema.json",
     "task-done": "task-done-result.schema.json",
+    "ids-next": "ids-result.schema.json#/$defs/idsNext",
+    "ids-check": "ids-result.schema.json#/$defs/idsCheck",
 }
 REFERENCED_SCHEMAS = ("plan-frontmatter.schema.json", "doc-config.schema.json", "doc-manifest.schema.json")  # 結果のスキーマが参照する、ほかのスキーマ
 # 09_write_commands §3.5: 記録のキーの順と、値が決まっているキー

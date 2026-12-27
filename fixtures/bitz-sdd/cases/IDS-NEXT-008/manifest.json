@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0",
+  "id": "IDS-NEXT-008",
+  "description": "作業ツリーで消しただけの文書は、ブランチの先端とワークツリーの HEAD に残っているので数える",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "ids",
+    "next",
+    "TASK",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "delete": [
+        ".spec/tasks/TASK-005.md"
+      ]
+    }
+  ]
+}

@@ -2018,6 +2018,129 @@ class ScopeToolsTest(TemporaryDirectoryCase):
                 self.assertTrue(line.startswith(wanted), line)
 
 
+IDS_BRANCH = {"kind": "branch", "name": run_fixtures.INITIAL_BRANCH, "worktree": None}
+IDS_FILES = {"kind": "worktree-files", "name": run_fixtures.INITIAL_BRANCH, "worktree": "."}
+IDS_HEAD = {"kind": "worktree-head", "name": run_fixtures.INITIAL_BRANCH, "worktree": "."}
+IDS_PATH = ".spec/tasks/sub/TASK-099-a.md"
+IDS_COMMON = {"schemaVersion": "1.0", "tool": "bitz-sdd", "toolVersion": validate_fixtures.TOOL_VERSION, "status": "passed"}
+IDS_SEEN = {"places": {"refs": 1, "worktreeHeads": 1, "worktreeFiles": 1}, "unseen": [], "diagnostics": []}
+IDS_ERROR = {"status": "error", "places": None, "diagnostics": [{"code": "EXT-GIT-UNAVAILABLE", "severity": "error", "path": None, "line": None}]}
+IDS_NEXT = {
+    **IDS_COMMON,
+    "operation": "ids-next",
+    "kind": "TASK",
+    "ids": ["TASK-100", "TASK-101"],
+    "max": {"number": 99, "found": [{"id": "TASK-099", "place": place, "path": IDS_PATH} for place in (IDS_BRANCH, IDS_FILES, IDS_HEAD)]},
+    **IDS_SEEN,
+}
+IDS_CHECK = {
+    **IDS_COMMON,
+    "operation": "ids-check",
+    "base": ["{{commit:1}}"],
+    "added": [{"id": "PLAN-001", "paths": [".spec/plans/PLAN-001.md"]}, {"id": "TASK-002", "paths": [".spec/tasks/TASK-002.md", ".spec/tasks/a/TASK-002.md"]}],
+    "overlaps": [],
+    **IDS_SEEN,
+}
+IDS_NEXT_EXPECTED = {"exitCode": 0, "stdout": "json", "result": IDS_NEXT}
+IDS_CHECK_EXPECTED = {"exitCode": 0, "stdout": "json", "result": IDS_CHECK}
+IDS_NEXT_ERROR = {"exitCode": 3, "stdout": "json", "result": {**IDS_NEXT, **IDS_ERROR, "ids": [], "max": None}}
+IDS_CHECK_ERROR = {"exitCode": 3, "stdout": "json", "result": {**IDS_CHECK, **IDS_ERROR, "base": [], "added": []}}
+IDS_NEXT_ARGS = ["ids", "next", "TASK", "--count", "2", "--format", "json"]
+IDS_CHECK_ARGS = ["ids", "check", "--base", "{{commit:1}}", "--format", "json"]
+
+
+class IdsToolsTest(TemporaryDirectoryCase):
+    """ids の結果の比べ方と最初のブランチの名前（run_fixtures.py）、監査（validate_fixtures.py、17_ids §1〜§3、§5、§6）。"""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.schemas = validate_fixtures.load_schemas()
+
+    def audit(self, expected: dict, args: list[str], **manifest: Any) -> str:
+        directory = write_fixture(Path(tempfile.mkdtemp(dir=self.tmp)), {**MANIFEST, "covers": [], "args": args, **manifest}, expected)
+        return "\n".join(validate_fixtures.audit_fixture(directory, *self.schemas)[0])
+
+    def test_results_are_compared(self) -> None:
+        for result, path in ((IDS_NEXT, ("max", "found")), ({**IDS_CHECK, "base": ["0" * 40]}, ("added",))):
+            expected = {"exitCode": 0, "stdout": "json", "result": result}
+
+            def problems(actual: dict, expected: dict = expected) -> str:
+                return "\n".join(run_fixtures.compare(expected, 0, json.dumps(with_messages(actual)).encode(), b""))
+
+            with self.subTest(result["operation"]):
+                self.assertEqual("", problems(result))
+                items = result[path[0]] if len(path) == 1 else result[path[0]][path[1]]
+                self.assertIn("結果が一致しない", problems(changed(result, *path, to=items[::-1])))
+                self.assertIn("スキーマに合わない", problems(changed(result, "places", to=None)))
+                self.assertIn("スキーマに合わない", problems(changed(result, "unseen", to=...)))
+
+    def test_correct_expectations_have_no_problem(self) -> None:
+        self.assertEqual("", self.audit(IDS_NEXT_EXPECTED, IDS_NEXT_ARGS))
+        self.assertEqual("", self.audit(IDS_CHECK_EXPECTED, IDS_CHECK_ARGS))
+        self.assertEqual("", self.audit(IDS_NEXT_ERROR, IDS_NEXT_ARGS))
+        self.assertEqual("", self.audit(IDS_CHECK_ERROR, IDS_CHECK_ARGS))
+        empty = changed(changed(IDS_NEXT_EXPECTED, "result", "max", to=None), "result", "ids", to=["TASK-001"])
+        self.assertEqual("", self.audit(empty, ["ids", "next", "TASK", "--format", "json"]))
+        without_commits = changed(changed(empty, "result", "places", "refs", to=0), "result", "places", "worktreeHeads", to=0)
+        self.assertEqual("", self.audit(without_commits, ["ids", "next", "TASK", "--format", "json"], steps=[{"overlay": "base"}, {"overlay": "work"}]))
+
+    def test_wrong_next_expectations(self) -> None:
+        found = IDS_NEXT["max"]["found"]
+        cases: dict[str, tuple[tuple, Any, str]] = {
+            "終了コード": (("exitCode",), 1, "終了コードが status passed の 0 でない"),
+            "種別": (("result", "kind"), "REQ", "kind が args の種別と一致しない"),
+            "個数": (("result", "ids"), ["TASK-100"], "2 個の連続した番号でない"),
+            "0の埋め方": (("result", "ids"), ["TASK-0100", "TASK-0101"], "2 個の連続した番号でない"),
+            "最大の番号の次でない": (("result", "ids"), ["TASK-101", "TASK-102"], "2 個の連続した番号でない"),
+            "場所の数": (("result", "places", "refs"), 2, "places が、1本の履歴の場所の数"),
+            "見られないワークツリー": (("result", "unseen"), [{"name": "x", "worktree": "x"}], "unseen がある"),
+            "並び": (("result", "max", "found"), found[::-1], "max.found が id・place・path の順でない"),
+            "ブランチの名前": (("result", "max", "found", 0, "place", "name"), "other", "1本の履歴の場所でない"),
+            "ワークツリーの場所": (("result", "max", "found", 1, "place", "worktree"), "../x", "1本の履歴の場所でない"),
+            "置き場": (("result", "max", "found", 0, "path"), "docs/TASK-099.md", "の文書のパスでない"),
+            "番号": (("result", "max", "found", 0), {**found[0], "id": "TASK-098", "path": ".spec/tasks/TASK-098.md"}, "番号 99 の文書でない"),
+            "ブランチと HEAD の違い": (("result", "max", "found"), found[:2], "branch と worktree-head の文書が一致しない"),
+            "版": (("result", "toolVersion"), "0.21.0", f"toolVersion が {validate_fixtures.TOOL_VERSION} でない"),
+        }
+        for name, (path, value, wanted) in cases.items():
+            with self.subTest(name):
+                self.assertIn(wanted, self.audit(changed(IDS_NEXT_EXPECTED, *path, to=value), IDS_NEXT_ARGS))
+
+    def test_wrong_check_expectations(self) -> None:
+        added = IDS_CHECK["added"]
+        overlap = {"id": "TASK-002", "paths": added[1]["paths"], "found": [{"place": IDS_BRANCH, "path": ".spec/tasks/TASK-002.md", "same": True}]}
+        cases: dict[str, tuple[tuple, Any, str]] = {
+            "終了コード": (("exitCode",), 1, "終了コードが status passed の 0 でない"),
+            "基準版が2つ": (("result", "base"), ["1" * 40, "{{commit:1}}"], "base が、1本の履歴の1つのコミット"),
+            "加えた ID の並び": (("result", "added"), added[::-1], "added がコードポイントの順でない"),
+            "パスの並び": (("result", "added", 1, "paths"), added[1]["paths"][::-1], "TASK-002 の paths がコードポイントの順でない"),
+            "直下だけの種別": (("result", "added", 0, "paths"), [".spec/plans/a/PLAN-001.md"], "PLAN-001 の文書のパスでない"),
+            "名前の形": (("result", "added", 1, "paths"), [".spec/tasks/TASK-002x.md"], "TASK-002 の文書のパスでない"),
+        }
+        for name, (path, value, wanted) in cases.items():
+            with self.subTest(name):
+                self.assertIn(wanted, self.audit(changed(IDS_CHECK_EXPECTED, *path, to=value), IDS_CHECK_ARGS))
+        failed = {**IDS_CHECK_EXPECTED, "exitCode": 1, "result": {**IDS_CHECK, "status": "failed", "overlaps": [overlap]}}
+        self.assertIn("1本の履歴なのに overlaps がある", self.audit(failed, IDS_CHECK_ARGS))
+
+    def test_wrong_errors(self) -> None:
+        base = {"code": "EXT-BASE-UNAVAILABLE", "severity": "warning", "path": None, "line": None}
+        self.assertEqual("", self.audit(changed(IDS_CHECK_ERROR, "result", "diagnostics", to=[base]), IDS_CHECK_ARGS))
+        self.assertIn("ids-next が返す診断でない", self.audit(changed(IDS_NEXT_ERROR, "result", "diagnostics", to=[base]), IDS_NEXT_ARGS))
+        core = {**base, "code": "EXT-CORE-UNAVAILABLE", "severity": "error"}
+        self.assertIn("ids-check が返す診断でない", self.audit(changed(IDS_CHECK_ERROR, "result", "diagnostics", to=[core]), IDS_CHECK_ARGS))
+        self.assertIn("path が null でない", self.audit(changed(IDS_NEXT_ERROR, "result", "diagnostics", 0, "path", to=".spec"), IDS_NEXT_ARGS))
+
+    def test_the_initial_branch_is_fixed(self) -> None:
+        """最初のブランチの名前は、Git の既定でなく INITIAL_BRANCH で決まる。"""
+        for branch in (run_fixtures.INITIAL_BRANCH, "other"):
+            tmp = Path(tempfile.mkdtemp(dir=self.tmp))
+            directory = write_fixture(tmp, MANIFEST, EXPECTED)
+            with self.subTest(branch), mock.patch.object(run_fixtures, "INITIAL_BRANCH", branch):
+                work = run_fixtures.prepare(directory, MANIFEST, Path(tempfile.mkdtemp(dir=self.tmp)))
+                self.assertEqual(f"refs/heads/{branch}\n", harness.git(work, "symbolic-ref", "HEAD").decode())
+
+
 class TaskDoneToolsTest(TemporaryDirectoryCase):
     """task-done の結果の比べ方（run_fixtures.py）と監査（validate_fixtures.py、16_task_done §1〜§5）。"""
 
