@@ -1,7 +1,7 @@
 ---
 id: TASK-079
 title: 候補と本文の版を照合し隔離環境から評価用ホストへの接続を検証する
-status: open
+status: done
 relations:
   requires: [TASK-078]
   related: [ADR-068, ADR-092, ADR-093]

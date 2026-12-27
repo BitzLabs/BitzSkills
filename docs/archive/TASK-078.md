@@ -14,7 +14,7 @@
 | 状態 | `done` |
 | 元パス | `.spec/tasks/TASK-078.md` |
 | 宣言関係 | related: [ADR-068](../specs/ADR-068.md), related: [ADR-092](../specs/ADR-092.md), related: [ADR-093](../specs/ADR-093.md), requires: [TASK-077](TASK-077.md), x-plan: [PLAN-026](../specs/PLAN-026.md) |
-| 逆引き関係 | requires ← [TASK-079](../specs/TASK-079.md) (`TASK-078`) |
+| 逆引き関係 | requires ← [TASK-079](TASK-079.md) (`TASK-078`) |
 
 
 # TASK-078 Codex の候補一覧と製品本文を分ける起動構成を検証する
