@@ -74,3 +74,56 @@
 - GitHub の `main` の最新の状態、CI の結果、利用者の承認。
 - CLI の実際のセッションで、更新した複製が読まれること。
 - 経過の記録にあるスキルの使用が、実際に行われたか。記録に、使ったスキルと読み方が書かれていることは見た。
+
+## 第2回（差分の再レビュー、2026-12-27、第1回の担当の続き）
+
+- 対象のコミット: `4a2bf0e0ac169f0a0c79ad8f13e271132febc8b6`。基準: `ade97278e0c6fbdf56359a4c3caac6a9b45942a4`
+- 判定: `ready_with_conditions`
+- 件数: critical 0、major 0、minor 1、info 0（この回の新しい所見）。第1回の4件は、すべて解消
+
+### 所見
+
+#### R2-1（minor）`main` の取り込みで、通過済みの P2 の記録が古くなり、`PLAN-REGRESSION` が出ている
+
+- 場所: `.spec/plans/PLAN-029.md`（P2）、`.spec/extensions/bitz-sdd/TASK-100/observations/`、`.spec/extensions/bitz-quality/TASK-100/review.json`
+- 具体例: `bitz-sdd lint` の警告が68件から69件に増えた。加わった1件は、P2 の `verify` と `quality` が `stale` だという警告である。このまま PLAN-029 を `done` にすると、回帰を直さないまま警告が消える。依頼文、経過の記録、`rounds.md` には、この警告が書かれていない
+- 根拠: 取り込みの直前の 13b255d73 では0件、取り込みの 3e5a350ed では1件だった。`main` の PR #614 が `tests/skills/` の4ファイル（`test_eval_cli.py`、`test_eval_routing_reads.py`、`test_eval_runtime_drivers.py`、`test_eval_suite_routing.py`）を変え、TASK-100 の `changes` の `tests/skills/` に当たるためである。TASK-100 がレビューを受けた d248d1c4e からの差のうち、TASK-100 の範囲に当たるのは、記録の置き場を除くと、この4ファイルだけだった。終了コードは0で、P3 の `lint` と `verify` の条件は `passed` なので、P3 の通過は妨げない
+- 直す案（手順は試していない）:
+  1. 統合の承認を求める前の最後の取り込みの後に、変更をコミットしてから `bitz-sdd record verify TASK-100` で採り直す。もう一度 `main` を取り込めば、また古くなりうるため、最後に1回行う
+  2. TASK-100 の `review.json` の証拠は、4ファイルの差を担当が直接検分し、影響がないと確かめた場合に限り、`quality_doc.py revalidate-evidence` で `revalidated` を加える。`--checked-path` には4ファイルを並べる。影響があるか、条件に合わなければ、再レビューを受ける
+  3. 後に回すなら、その理由と、PLAN-029 を `done` にする前に行うことを、経過の記録と PR の本文に書く
+
+### 第1回の所見の確認
+
+| 所見 | 結果 | 確かめたこと |
+|---|---|---|
+| R1-1 | 解消 | 提案資料の一覧、提案50 の冒頭、§6 の表の3か所が「PLAN-029 で行う」にそろった。「段3は未着手」は `docs/` に残っていない |
+| R1-2 | 解消 | 提案48 の確認日が 2026-12-27 になった |
+| R1-3 | 解消 | `agents/skills.md` に、複製に道具を含めないことと正本の場所が書かれた。`quality-plan` と `quality-review` の本文は、どちらも `../../scripts/` を示しており、正本の場所に道具がある |
+| R1-4 | 解消 | 取り込みは済み、生成文書は `doc build --check` で更新0件 |
+
+「PLAN-029 で行う」は、統合の前にも後にも事実と違わず、私の案より直す回数が少ない。この解釈に異論はない。PLAN-029 の完了の後も未完了のように読めるので、`done` にする時に見直すとよい。
+
+### 取り込みの検分
+
+- **複製、固定の記録、導入の案内**: 変わっていない。`ade97278e` と対象の間で、`.agents/`、`.claude/`、`.codex/`、`plugins/`、`CLAUDE.md` の差は空。`AGENTS.md` の差は「レビューの実施」の1行だけ（TASK-103 の範囲）で、導入のコマンドと版の表示は同じ。固定先と HEAD の正本の5つのパスの差も空で、固定先は対象の祖先である。
+- **取り込みの解決**: 自動の統合を計算し直して比べた。違うのは、競合した生成文書3つだけだった。ほかのファイルは、`main` だけが変えたものは `main` と、このブランチだけが変えたものはブランチと、同じ内容である。
+- **失われたもの**: なし。`docs/.bitz-doc-manifest.json` と `docs/roadmap.md` には、両方の親の行がすべて残る。`docs/README.md` で消えた行は、集計の件数の行だけで、両方の文書を数えた値に置き換わっている。
+- **消して作り直した生成物12件**: 12件とも `main` と同じ内容だった。
+- 対象のコミットの後の HEAD の変更は、依頼文2件だけである。
+
+### 実行した検査（対象のコミットの写し）
+
+| 検査 | 結果 |
+|---|---|
+| スキルの単体試験（39ファイル） | 532件、終了コード0以外0。示された証拠と一致。増えた34件は、`main` の試験の追加による |
+| `bitz check TASK-102`、`bitz context TASK-102`、`bitz verify TASK-102` | `passed`、終了コード0 |
+| `bitz-sdd lint` | 終了コード0、error 0件、warning 69件（第1回から R2-1 の1件が増えた） |
+| `bitz-sdd doc build --check` | 終了コード0、更新0件、変更なし317件 |
+| `tests/tools/test_agent_rules.py` と `test_self_*_spec.py` | 27件通過 |
+
+示された証拠3件は 3e5a350ed が対象で、その後の変更は証拠と verify の記録だけである。
+
+### 確認できなかった範囲
+
+第1回と同じ。手元の `origin/main`（4eea93c51）は取り込み済みだが、GitHub の最新の状態は確かめていない。

@@ -7,9 +7,9 @@
 - **分けた**: 一般の部分を資料か別の文書に移し、このリポジトリだけの部分を残した（読んで照らした）
 - **移した**: 全部を資料か別の文書に移した（読んで照らした）
 
-件数: 残した 219件、言い方を直して残した 9件、分けた 46件、移した 87件、合計 361件。
+件数: 残した 219件、言い方を直して残した 9件、分けた 49件、移した 84件、合計 361件。
 
-第1回の独立のレビューで、意味が落ちていた3件（`AGENTS.md` の59番、`agents/review-process.md` の17番と57番）が見つかり、戻した。今の版で、行き先のない規則は見つかっていない。
+第1回の独立のレビューで、意味が落ちていた3件（`AGENTS.md` の59番、`agents/review-process.md` の17番と57番）が見つかり、戻した。第2回では、8番、10番、11番の「後に回さない」が弱まっていたことが見つかり、戻した。今の版で、行き先のない規則は見つかっていない。
 
 資料は固定した複製のファイルの名前で示す。`requesting-reviews.md`、`reviewer-conduct.md`、`agent-definitions.md` は `.agents/skills/quality-review/references/`、`delegation.md` と `extension-cli.md` は `.agents/skills/sdd-implement/references/` にある。
 
@@ -200,10 +200,10 @@
 | 5 | 13 | 分けた | `requesting-reviews.md`「レビューが要る変更」。差分は同じ文書: 同上 |
 | 6 | 14 | 移した | `requesting-reviews.md`「レビューが要る変更」 |
 | 7 | 16 | 移した | `requesting-reviews.md`「レビューが要る変更」 |
-| 8 | 18 | 移した | `requesting-reviews.md`「後に回せる条件」 |
+| 8 | 18 | 分けた | `requesting-reviews.md`「後に回せる条件」と、同じ文書の「後に回さない守りの設定」。利用者から求められても後に回さないことは、第2回のレビューの後に戻した |
 | 9 | 22 | 分けた | `requesting-reviews.md`「後に回せる条件」。差分は同じ文書: 守りの設定のファイルの一覧 |
-| 10 | 23 | 移した | `requesting-reviews.md`「後に回せる条件」 |
-| 11 | 24 | 移した | `requesting-reviews.md`「後に回せる条件」 |
+| 10 | 23 | 分けた | `requesting-reviews.md`「後に回せる条件」と、同じ文書の「後に回さない守りの設定」。利用者から求められても後に回さないことは、第2回のレビューの後に戻した |
+| 11 | 24 | 分けた | `requesting-reviews.md`「後に回せる条件」と、同じ文書の「後に回さない守りの設定」。利用者から求められても後に回さないことは、第2回のレビューの後に戻した |
 | 12 | 26 | 分けた | `requesting-reviews.md`「レビューが要る変更」。差分は同じ文書: Issue のひな形とラベルの例 |
 | 13 | 30 | 移した | `requesting-reviews.md`「種類」 |
 | 14 | 32 | 移した | `requesting-reviews.md`「種類」。`reviewer-conduct.md`「草案で見る観点」 |

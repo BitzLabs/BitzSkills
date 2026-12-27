@@ -12,3 +12,9 @@
 - 検証と結果: 第1回は not_ready（critical 0・major 1・minor 8・info 1）
 - 訂正の理由: 前の記録の「消した規則はない」は誤りだった。独立レビュー（quality-review）の第1回で、意味の落ちた規則が3件見つかった
 - 次に行うこと: main の取り込みと、新しい担当による差分の再レビュー
+
+## 2026-12-27T19:26:14+09:00
+- 状態: 進行中
+- 行ったこと: 独立レビュー（quality-review）の第2回を受け、弱点の書き方、後に回さない変更、範囲の外の review.json、fixture の根拠を直した
+- 検証と結果: 第2回は ready_with_conditions（critical 0・major 0・minor 4・info 2）
+- 次に行うこと: 差分の再レビュー

@@ -166,3 +166,137 @@
 
 `AGENTS.md` 4a09f107d、`CLAUDE.md` 19858766e、`.codex/instructions.md` a886227a8、`agents/reviewer.md` f86574876、`agents/review-process.md` 9edaa793b、`agents/implementer.md` 00c2b7297、`agents/document-ids.md` 00ca29503、`agents/skills.md` 9e6a4d488、`agents/verification.md` e4bf5b5d1、`agents/worker.md` c8372126c、`agents/fixture-author.md` 6d0c8686a、
 `quality-review`の`SKILL.md` 25e9bb747、`requesting-reviews.md` 147ea8768、`reviewer-conduct.md` 2d85de6c4、`agent-definitions.md` 85127ff90、`independence-and-evidence.md` 0d8d3feb8、`sdd-implement`の`SKILL.md` bceaded5b、`delegation.md` d47057927、`extension-cli.md` 9fbe16e52
+
+## 第2回（2026-12-27、差分の再レビュー）
+
+- 対象: 4a2bf0e0ac169f0a0c79ad8f13e271132febc8b6。基準: ade97278e0c6fbdf56359a4c3caac6a9b45942a4。替える前の版: c0d2b39071ba22ce6b235b9f98751820470a275e。作業場所の HEAD は 57177b041536ea766d1ec52de43bced5addcb654 で、対象との差は2つの依頼文だけ
+- 判定: `ready_with_conditions`。critical 0、major 0、minor 4、info 2
+- 独立: 会話を継がずに始めた新しい担当。第1回の判定と所見は、記録から読んだデータとして扱い、自分の実行と読み取りを根拠にした。リスク帯は Q2 でよいと考える
+- 第1回の所見: R1-1〜R1-9 の直しの文は、案のとおり入っていて、挙げられた具体例は起きなくなった。R1-1、R1-4、R1-9 の直しには、届く範囲の足りない所が残る（R2-1〜R2-3）。R1-10 を直さない理由は、事実と合う
+
+### R2-1 minor: 弱点を記録に書かない決まりが、書く担当の側の文書にない
+
+- 場所: `agents/review-process.md:61`、`agents/reviewer.md:7`、`:10`、`:12-18`、`.agents/skills/quality-review/references/reviewer-conduct.md:87`
+- 根拠: R1-1 の直しは`agents/review-process.md`の「記録の置き場」に入った。この文書は「`reviewer`にレビューを頼む時に読む」もので（3行）、`agents/reviewer.md`が担当に示すのは、その「種類と深さの違い」だけである（10行）。
+  担当が必ず読む`reviewer-conduct.md:87`は「公開される記録には」とし、担当が書く`.venv/`の下のファイルが後で公開されるかは、担当の文書から分からない。
+  `agents/reviewer.md:7`は`SKILL.md`の結果の形に従うことを求め、`SKILL.md`は場所、影響、再現を求める。その扱いより優先することも、担当の側にはない
+- 具体例: 場面 g で、担当が`.venv/`は公開でないと読み、`diff-review.md`と`review.json`の`location`、`impact`、`evidence`に再現の手順を書く。司令塔は規則どおり気付いて止めるが、`review.json`を代わりに書けないので、担当に作り直させる往復になる。気付かなければ公開される
+- major としない理由: 記録をコミットする司令塔の側には、決まりが明文である。担当の資料にも、不十分だが守りがある
+- 案（`agents/reviewer.md`の「行動の追加」に足す）:
+  「- `diff-review.md` と `review.json` は、後で公開の記録になる。直していない安全の弱点は、使い捨ての置き場に書く時から、番号、重大度、公開しない所見であることだけを書き、内容は報告で司令塔に渡す。`review.json` の `location`、`impact`、`evidence` にも「公開しない」とだけ書く。この扱いは、`quality-review` の本文の所見の書き方より優先する」
+- 案の確認: 写しで足し、`tests/tools/test_agent_rules.py`の9件が通ることを確かめた。スキーマの3つの項目は、空でない文字列なら合う
+
+### R2-2 minor: Core でない範囲の外の Q2 の TASK で、`review.json`の作り方が決まらない
+
+- 場所: `agents/review-process.md:38`、`:53`、`agents/reviewer.md:8`、`reviewer-conduct.md:4`
+- 根拠: R1-4 の直しは「Core の TASK で」に限る。範囲の外には、ほかに、Gate の認定、版のタグと公開、スキルの評価と実操作の試行の実行、PLAN で管理しない TASK がある（`AGENTS.md`「使う範囲」）。
+  37行は、Q2 以上の TASK なら`review.json`を作ると読める。一方、`agents/reviewer.md:8`は`SKILL.md`に従わせず、`reviewer-conduct.md:4`は、その本文を読めなければ「作らずに」とする。替える前の版も Core だけを挙げていた
+- 具体例: 版の公開か評価の実行を扱う Q2 の TASK で、頼む側が`SKILL.md`の場所を書いて範囲の外でスキルを使わせるか、担当が作らずに返す。今ある TASK で起きたことは確かめていない
+- 案: 38行の始めを「- 使う範囲の外の Q2 以上の TASK（Core など）でも、この2つを作る。段階の通過に要るためである。」、53行の始めを「- 使う範囲の外の TASK で`review.json`を求める時は、」とする
+- 案の確認: 写しで置き換え、同じ試験が通ることを確かめた
+
+### R2-3 minor: `fixture-author`の根拠から、契約のスキーマの正本が抜けた
+
+- 場所: `agents/fixture-author.md:6`。突き合わせの表の`agents/fixture-author.md`の3番は「今の`.spec/technical/`、`.spec/decisions/`に直した」とする
+- 根拠: 替える前の`docs/03.詳細設計/`には、契約の JSON Schema 4件（`docs/03.詳細設計/schemas/`）が含まれていた（508aca983 の親の版で確かめた）。ADR-113 の`Decision` 1 で、その正本は`schemas/core/`に移った。
+  直した行は2つの場所「だけ」とするので、文字どおりには、期待値の形の正本を根拠にできない。
+  また、`fixture-author`は`bitz-sdd`の fixture も作る（`AGENTS.md`「使う範囲」、`.spec/journal/TASK-017.md`の最初の記録）が、その規範の`plugins/bitz-sdd/spec/`は、前の版でも今の版でも挙がっていない
+- 具体例: 場面 e で、`bitz-sdd`の fixture を頼まれた担当が、「根拠は2つの場所だけ」を守って規範を読まずに止まるか、指示と役割の定義のどちらに従うかを自分で決める
+- 案: 6行を「- 期待値の根拠は仕様だけとする。Core では `.spec/technical/`、`.spec/decisions/`、`schemas/core/`、`bitz-sdd` では `plugins/bitz-sdd/spec/` と `plugins/bitz-sdd/schemas/` である。」とする。`bitz-sdd`の部分は前からの欠陥なので、別の PR にするなら理由を記録する
+- 案の確認: 写しで置き換え、同じ試験が通ることを確かめた
+
+### R2-4 minor: 「後に回さない」が「選択肢を示さない」に変わり、「移した」と記録されている
+
+- 場所: `agents/review-process.md:24-26`、`requesting-reviews.md:21`、`:23`。突き合わせの表の`agents/review-process.md`の8番、10番、11番
+- 根拠: 替える前の20行は「次は後に回さない。」で、守りの設定、削除と書き込みの手順、REQ と規範の意味の変更の3つを、利用者の選択によらず止めていた。
+  資料は「後に回すのは、利用者が選んだ場合だけとする」の後に「次は、後に回す選択肢を示さない。」とする。利用者が自分から求めた場合は書いていない。このリポジトリの差分の見出しは「後に回さない守りの設定」で、3つのうち守りの設定にだけ効く
+- 具体例: 利用者が、選択肢を示される前に「レビューは後で」と言う。変更は、削除の手順である。ある司令塔は、利用者が選んだので後に回し、別の司令塔は断る
+- 案: 26行を「資料が、後に回す選択肢を示さないとする3つは、利用者から求められても後に回さない。そのうち守りの設定は、このリポジトリでは次を指す。」とし、表の8番、10番、11番を「分けた」に直す
+- 案の確認: 写しで置き換え、同じ試験が通ることを確かめた。資料の文は承認済みの REQ-035 に沿うので、変えなくてよい
+
+### R2-5 info: 直した文のうち、守りの中心の一部を、試験が見ていない
+
+- 場所: `tests/tools/test_agent_rules.py`の`RULE_LIST`
+- 根拠: 文書を1か所ずつ変えた写し38件のうち、25件を検出し、13件が通った。第1回で通った18件は、すべて検出する。通ったものには、R1-1 の直しの「この扱いは…優先する」、R1-4 の直しの作り方の場所、`agents/fixture-author.md`の Core のソースを読まないこと、`agents/reviewer.md`の始めと終わりの比較、フォークの PR を手元で実行しないこと、範囲の比較が出なかった時の扱いがある。
+  選んだ文だけを見ることは、試験の説明と依頼文に書いてあるので、欠陥とはしない
+- 案: 上の6つを`RULE_LIST`に足す。R2-1〜R2-4 を直すなら、その文も足す
+
+### R2-6 info: 取り込みで、P2 の TASK-100 の記録が古くなった
+
+- 場所: PLAN-029 の P2。`bitz-sdd lint`の`PLAN-REGRESSION`、`plan status`の verify と quality の`stale`
+- 根拠: `main`の取り込みで`tests/skills/`の4ファイルが変わり、TASK-100 の`changes`に当たる。TASK-103 の変更によるものではない。P3 の`lint: clean`は、警告では落ちない
+- 案: 統合の承認を求める前に、TASK-100 の verify を採り直し、品質の証拠を`revalidated`で確かめ直すか、古いままにする理由を記録する
+
+## 突き合わせの表の確かめ
+
+- 一覧と表の361件の番号と行は一致した。件数は、残した219、言い方を直して残した9、分けた46、移した87で、表の書き方と合う。「残した」219件の文は、空白を除いて、すべて今の文書にある（別に書いた道具で照らした）
+- 分けた46件と移した87件は、替える前の全文と今の文書を並べて読んだ。意味が変わったものは、R2-3（言い方を直して残した9件の1つ）と R2-4 である
+- ほかに、`agents/reviewer.md`の16番は、必ず行う見方を「品質計画と依頼文が選んだもの」から「依頼文が選んだもの」に狭めている。品質計画の必須の証拠が欠ければ`unknown`になる（`reviewer-conduct.md`の判定の表）ので、守りは残ると見て、所見にしない
+
+## 場面の答え（第2回）
+
+- **a. Core の Q2 の TASK**: 決まる。頼む側は`AGENTS.md` → `agents/review-process.md` → `requesting-reviews.md` → `agent-definitions.md`と CLI の補足を読み、`SKILL.md`は読まない。スキルを使わずに`.agents/schemas/`の形で`plan.json`を作り、`request-1.md`、後で`rounds.md`を書く。依頼文の作り方の場所には、`.agents/schemas/`と`08_plan_status.md` §5.2 を書く。
+  担当は`AGENTS.md` → `agents/reviewer.md` → `reviewer-conduct.md` → `agents/review-process.md`「種類と深さの違い」 → 依頼文を読み、使い捨ての置き場に所見の全文と`review.json`を作る。報告の判定は PASS などの名前、`review.json`は対応する4つの値とする。PR の CI の後に、最終の証拠のレビューを受ける
+- **b. 規則の穴**: 決まる。直しで変わったのは、守りを緩めるものを統合まで使わないことだけで、穴を塞ぐ直しは書いた時から効く。書く場所は`agents/review-process.md`の「急ぐ直し」か、関わる`agents/`の文書で、次に固定先を進める時までに`plugins/`の正本に移して消す
+- **c. ほかのプロジェクト**: 変わっていない。固定した複製の`delegation.md`は、基準の版から変わっていない
+- **d. 1行の直しの PR**: 決まる。新しい担当1つのレビューを受け、帯が決められなければ Q2 とする。Q2 でも、`plan.json`、`review.json`、最終の証拠のレビューは要らず、担当は品質計画がないことを不足に数えない。回の記録は PR の本文、全文は PR のコメントに書く。`bitz-sdd scope`を実行し、「TASK なし」と理由を書く
+- **e. `fixture-author`**: 流れは決まり、Core の fixture で読む仕様の場所は実在する。司令塔は「サブエージェントへの委譲」、`delegation.md`、CLI の補足、`agents/verification.md`を読み、受け取りで差分、監査、単体試験を確かめて Gate A を認定する。担当は`AGENTS.md`、`agents/fixture-author.md`、指示の仕様を読む。決まらないのは、`schemas/core/`と、`bitz-sdd`の規範を根拠にしてよいか（R2-3）
+- **f. 番号の重なり**: 変わっていない。`agents/document-ids.md`と`extension-cli.md`は、基準の版から変わっていない
+- **g. 直していない弱点**: 司令塔の側は決まる。`diff-review.md`、`review.json`、`rounds.md`、次の依頼文、経過、PR には、番号、重大度、公開しない所見であることだけを書き、内容は利用者に直接渡す。`major`以上なら統合しない。`minor`を直さないなら、理由も内容が分からない形で書く。
+  担当は、内容を報告で司令塔に渡すことまでは決まる。使い捨ての置き場の`diff-review.md`と`review.json`に、始めから書かないことが、担当の読む文書からは決まらない（R2-1）
+
+## 頼む側の解釈への意見
+
+例外を足すか守りを緩める急ぐ直しを、統合まで使わないこと: ADR-115 の`Decision` 6 は、直しの向きを分けていないので、文言だけなら「すぐに効かせる」を狭めている。同じ ADR の`Decision` 7 と REQ-036 の Intent（守りが弱くならないようにする）に合い、厳しい側なので、食い違いとは見ない。
+`rounds.md`のとおり、P3 の確認の時に利用者に示すことを条件とする。
+
+## AC ごとの確認
+
+| AC | 結果 |
+|---|---|
+| AC-01 | `Decision` 2 の6項目は、すべて`AGENTS.md`にある。後に回せる条件の行き先も書かれた |
+| AC-02 | 4つの文書は参照と差分になっている。加わった文は、このリポジトリの置き場か Core に固有のもので、資料の写しではない |
+| AC-03 | `AGENTS.md`「使う範囲」にあり、4つの文書の「本書に従う」と合う |
+| AC-04 | `AGENTS.md`「使う範囲」の表にある。Core でない範囲の外の TASK の`review.json`だけが決まらない（R2-2） |
+| AC-05 | `agents/review-process.md`「後に回さない守りの設定」にある |
+
+## 記録と取り込みの確かめ
+
+- 経過の訂正、`rounds.md`の判定と件数、処置のコミットは、第1回の所見と 24a0fa90e の差分に合う
+- 取り込みのマージコミットで、両方の親と違う内容になったのは、依頼文のとおり生成文書3つだけである。`main`が加えた生成文書12件は、対象の版で`main`と同じ内容だった
+- c0d2b3907 から`origin/main`（手元にある版）までに、`AGENTS.md`、`CLAUDE.md`、`.codex/`、`.claude/`、`agents/`の変更はない
+- 固定先 863f3da6d と HEAD の間で、複製する正本に差はない
+- 証拠のファイルの件数（290件、532件）は、自分の実行と同じである。3e5a350ed から対象までの差は、記録だけである
+
+## 実行した検査（第2回）
+
+作業場所の HEAD で実行した。対象のコミットの写しで実行したものは、表に書いた。
+
+| 検査 | 結果 |
+|---|---|
+| UnitRunner と配線の試験（12ファイル、290件） | すべて終了コード0 |
+| スキルの単体試験（39ファイル、532件） | すべて終了コード0 |
+| `bitz context`、`check`、`verify TASK-103`（対象のコミットの写し。verify は先に`--dry-run`でコマンドを見た） | `passed`、終了コード0 |
+| `bitz check TASK-103`（作業場所） | `passed`、終了コード0 |
+| `bitz-sdd lint`（0.22.0、このリポジトリの実行体） | `passed_with_warnings`、終了コード0。c0d2b3907 から増えた警告は`PLAN-CHECK-CHANGED`と`PLAN-REGRESSION`（R2-6） |
+| `bitz-sdd doc build --check` | `passed`、書き直しと削除0件 |
+| `bitz-sdd scope TASK-100 TASK-101 TASK-102 TASK-103`（`origin/main`とのマージベース） | 終了コード1。範囲の外は`.spec/decisions/ADR-115.md`と`.spec/extensions/bitz-doc.yaml`の2件で、P1 の承認の変更である。PR の本文に理由が要る |
+| `bitz-sdd ids check --base origin/main` | `passed`、重なり0件（取得はしていない） |
+| なくなった節と番号を指す文の検索、`AGENTS.md`の節の名前の照合 | 該当0件 |
+| 壊した写し38件 | 25件を検出、13件は通過（R2-5） |
+
+再現: 壊した写しと案の確認は、`tests/tools/test_agent_rules.py`を読み込み、`read`を、文書の一部を置き換えて返す関数に替えて全件を実行した。
+
+## 確認できなかった範囲（第2回）
+
+- `git fetch`と GitHub の読み取りは許されていないので、`main`の最新、PR、CI は見ていない
+- 利用者の承認は、記録のほかには見えない
+- 担当のモデルと思考レベルは、自分では確かめられない
+- 事情を知らない担当の結果はない。`agents/`の規則の変更なので、求めない
+- 依存の向きと分岐の計測は、Core と`bitz-sdd`のコードを変えないので対象がない
+
+## 読んだ資料（第2回。blob の ID は対象の版）
+
+`AGENTS.md` 379e2ab47、`CLAUDE.md` 19858766e、`.codex/instructions.md` a886227a8、`agents/reviewer.md` 642c400ba、`agents/review-process.md` 86d406816、`agents/implementer.md` 00c2b7297、`agents/document-ids.md` 00ca29503、`agents/skills.md` be9dabbdf、`agents/verification.md` d2e64634e、`agents/fixture-author.md` 87bc96ad9、
+`quality-review`の`SKILL.md` 25e9bb747、`requesting-reviews.md` 147ea8768、`reviewer-conduct.md` 2d85de6c4、`agent-definitions.md` 85127ff90、`independence-and-evidence.md` 0d8d3feb8、`sdd-implement`の`delegation.md` d47057927、`extension-cli.md` 9fbe16e52。
+`quality-plan`の`structure-and-tests.md`は、コードを変えないので読んでいない
