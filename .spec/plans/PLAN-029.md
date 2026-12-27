@@ -57,6 +57,17 @@ phases:
       - quality: {scope: phase}
       - manual: "移す前の規則の一覧と突き合わせ、残す、移した、消した理由のどれかが、すべての規則に付いていることを確かめた"
       - manual: "替えた後の文書で、本書の場面 a〜d の答えが1つに決まることを、独立の担当が確かめた"
+    passed:
+      commit: "3d569f2f07eeee4171ded7cd5b33ce610acd6f6f"
+      at: "2026-12-27"
+      by: "Hide"
+      manual:
+        - condition: "移す前の規則の一覧と突き合わせ、残す、移した、消した理由のどれかが、すべての規則に付いていることを確かめた"
+          result: "確認した。問題ない"
+        - condition: "替えた後の文書で、本書の場面 a〜d の答えが1つに決まることを、独立の担当が確かめた"
+          result: "確認した。問題ない"
+      notes:
+        - "検査の変更（.spec/requirements/REQ-036.md、tests/tools/test_agent_rules.py）: 確認した。問題ない"
 ---
 
 # PLAN-029 レビューと委譲の手順を配布するスキルへ移し、AGENTS.md を絞る（提案50 の段3）

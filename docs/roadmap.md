@@ -593,4 +593,4 @@ graph LR
 |---|---|---|---|
 | `P1` | 決定と要求 | ✅ 通過済 | - |
 | `P2` | 正本をスキルの参照資料に加える | ✅ 通過済 | [TASK-100](archive/TASK-100.md) (`done`), [TASK-101](archive/TASK-101.md) (`done`) |
-| `P3` | 固定した複製を進め、AGENTS.md と agents/ を参照に替える | 未通過 | [TASK-102](archive/TASK-102.md) (`done`), [TASK-103](archive/TASK-103.md) (`done`) |
+| `P3` | 固定した複製を進め、AGENTS.md と agents/ を参照に替える | ✅ 通過済 | [TASK-102](archive/TASK-102.md) (`done`), [TASK-103](archive/TASK-103.md) (`done`) |
