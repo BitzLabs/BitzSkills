@@ -1,0 +1,60 @@
+# 1系の取り外しの予行（一時の CODEX_HOME）
+$ codex plugin marketplace add BitzLabs/BitzSkills --ref v1-final
+Added marketplace `bitzskills` from https://github.com/BitzLabs/BitzSkills.git#v1-final.
+Installed marketplace root: <一時>/codex/.tmp/marketplaces/bitzskills
+[終了 0]
+$ codex plugin add bitz-ddd@bitzskills
+Installed plugin root: <一時>/codex/plugins/cache/bitzskills/bitz-ddd/0.3.0
+[終了 0]
+$ codex plugin add bitz-env@bitzskills
+Installed plugin root: <一時>/codex/plugins/cache/bitzskills/bitz-env/0.8.1
+[終了 0]
+$ codex plugin add bitz-flow@bitzskills
+Installed plugin root: <一時>/codex/plugins/cache/bitzskills/bitz-flow/0.12.16
+[終了 0]
+$ codex plugin add bitz-sdd@bitzskills
+Installed plugin root: <一時>/codex/plugins/cache/bitzskills/bitz-sdd/3.15.2
+[終了 0]
+$ codex plugin add plugin-creator@bitzskills
+Installed plugin root: <一時>/codex/plugins/cache/bitzskills/plugin-creator/1.4.0
+[終了 0]
+$ codex plugin add skill-creator@bitzskills
+Installed plugin root: <一時>/codex/plugins/cache/bitzskills/skill-creator/0.5.3
+[終了 0]
+$ codex plugin list
+
+PLUGIN                     STATUS              VERSION  SOURCE
+skill-creator@bitzskills   installed, enabled  0.5.3    <一時>/codex/.tmp/marketplaces/bitzskills/plugins/skill-creator
+plugin-creator@bitzskills  installed, enabled  1.4.0    <一時>/codex/.tmp/marketplaces/bitzskills/plugins/plugin-creator
+bitz-sdd@bitzskills        installed, enabled  3.15.2   <一時>/codex/.tmp/marketplaces/bitzskills/plugins/bitz-sdd
+bitz-ddd@bitzskills        installed, enabled  0.3.0    <一時>/codex/.tmp/marketplaces/bitzskills/plugins/bitz-ddd
+bitz-env@bitzskills        installed, enabled  0.8.1    <一時>/codex/.tmp/marketplaces/bitzskills/plugins/bitz-env
+bitz-flow@bitzskills       installed, enabled  0.12.16  <一時>/codex/.tmp/marketplaces/bitzskills/plugins/bitz-flow
+bitz-quality@bitzskills    not installed                <一時>/codex/.tmp/marketplaces/bitzskills/plugins/bitz-quality
+[終了 0]
+$ codex plugin remove bitz-ddd@bitzskills
+Removed plugin `bitz-ddd` from marketplace `bitzskills`.
+[終了 0]
+$ codex plugin remove bitz-env@bitzskills
+Removed plugin `bitz-env` from marketplace `bitzskills`.
+[終了 0]
+$ codex plugin remove bitz-flow@bitzskills
+Removed plugin `bitz-flow` from marketplace `bitzskills`.
+[終了 0]
+$ codex plugin remove bitz-sdd@bitzskills
+Removed plugin `bitz-sdd` from marketplace `bitzskills`.
+[終了 0]
+$ codex plugin remove plugin-creator@bitzskills
+Removed plugin `plugin-creator` from marketplace `bitzskills`.
+[終了 0]
+$ codex plugin remove skill-creator@bitzskills
+Removed plugin `skill-creator` from marketplace `bitzskills`.
+[終了 0]
+$ codex plugin marketplace remove bitzskills
+Removed marketplace `bitzskills`.
+Removed installed marketplace root: <一時>/codex/.tmp/marketplaces/bitzskills
+[終了 0]
+$ codex plugin list
+No marketplace plugins found.
+[終了 0]
+残ったもの: config.toml の [hooks.state."bitz-env@bitzskills:…"] の行（予行のために手で加えた、信頼した hook の記録）

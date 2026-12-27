@@ -1,0 +1,61 @@
+$ uv tool install git+https://github.com/BitzLabs/BitzSkills@skills-v0.0.1#subdirectory=plugins/bitz-sdd
+      Built bitz-sdd @ git+https://github.com/BitzLabs/BitzSkills@397fe66db691cf8e03a7c683d91205e420d626bd#subdirectory=plugins/bitz-sdd
+Prepared 1 package in 318ms
+Installed 7 packages in 10ms
+ + attrs==26.1.0
+ + bitz-sdd==0.22.1 (from git+https://github.com/BitzLabs/BitzSkills@397fe66db691cf8e03a7c683d91205e420d626bd#subdirectory=plugins/bitz-sdd)
+ + jsonschema==4.23.0
+ + jsonschema-specifications==2025.9.1
+ + referencing==0.37.0
+ + rpds-py==2026.12.2
+ + ruamel-yaml==0.19.1
+Installed 1 executable: bitz-sdd
+warning: `<一時>/uvb` is not on your PATH. To use installed tools, run `export PATH="<一時>/uvb:$PATH"` or `uv tool update-shell`.
+[終了 0]
+$ <一時>/uvb/bitz-sdd --version
+bitz-sdd 0.22.1
+[終了 0]
+-- Core がない時
+bitz-sdd lint: error
+  error EXT-WORKSPACE-MISSING (パスなし): ワークスペース（.spec/bitz.yaml）が見つからない
+診断: error 1 件、warning 0 件、info 0 件
+[終了 3]
+$ uv tool install git+https://github.com/BitzLabs/BitzSkills@v1.1.0#subdirectory=plugins/bitz-core
+Resolved 2 packages in 2ms
+Installed 2 packages in 8ms
+ + bitz==1.1.0 (from git+https://github.com/BitzLabs/BitzSkills@2fc12ceb6ad9993f8dc77cfc1111435254d3d37d#subdirectory=plugins/bitz-core)
+ + ruamel-yaml==0.19.1
+Installed 1 executable: bitz
+warning: `<一時>/uvb` is not on your PATH. To use installed tools, run `export PATH="<一時>/uvb:$PATH"` or `uv tool update-shell`.
+[終了 0]
+$ <一時>/uvb/bitz --version
+bitz 1.1.0
+[終了 0]
+$ <一時>/uvb/bitz init --language ja
+init passed
+--- /dev/null
++++ .spec/bitz.yaml
+@@ -0,0 +1,3 @@
++schemaVersion: "1.0"
++earsAi: "1.0"
++language: "ja"
+保存先 .spec/bitz.yaml
+[終了 0]
+$ <一時>/uvb/bitz doctor
+doctor passed targets=8 diagnostics=0 (10ms)
+[終了 0]
+$ <一時>/uvb/bitz-sdd plan new --title 試し --single-phase
+bitz-sdd plan new: passed
+作った: .spec/plans/PLAN-001.md
+[終了 0]
+$ <一時>/uvb/bitz-sdd lint
+bitz-sdd lint: passed
+診断: error 0 件、warning 0 件、info 0 件
+[終了 0]
+$ uv tool install git+https://github.com/BitzLabs/BitzSkills@skills-v0.0.2#subdirectory=plugins/bitz-sdd
+Installed 1 executable: bitz-sdd
+warning: `<一時>/uvb` is not on your PATH. To use installed tools, run `export PATH="<一時>/uvb:$PATH"` or `uv tool update-shell`.
+[終了 0]
+$ <一時>/uvb/bitz-sdd --version
+bitz-sdd 0.22.2
+[終了 0]
