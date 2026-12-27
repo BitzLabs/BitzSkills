@@ -27,7 +27,10 @@
       ".agents/skills/quality-plan/references/structure-and-tests.md 17b0ab9011ded84d832b1f05051a1325f8cbf84f",
       ".agents/schemas/quality-review.schema.json 7f393f72c219e4345d25ad5313da56c80b3fd3c3",
       ".agents/schemas/core-observation.schema.json 12dda8a17737a1e87b095d10d3fcf0df6329dbb8",
-      ".agents/examples/missing-evidence-review.json dda4c3cf5bbb9cbd8bdcd8c8c98d14e7aec9525a"
+      ".agents/examples/missing-evidence-review.json dda4c3cf5bbb9cbd8bdcd8c8c98d14e7aec9525a",
+      "第4回は同じ担当の続き。対象 2fe17ee0382ea9f5a83c9c4727b1491af588a1c8。第3回の実装版から実装と試験の変更なし。TASK 自身と拡張記録以外の関係パスの変更は0件。P3 の quality と verify は passed。全10件の証拠と3件の Core 観測を照合し、追記後の diff-review.md のハッシュのみ更新。",
+      "PR #614 の GitHub Actions 実行 52086092690 は headSha が対象と一致し、completed / success。全21件のうち成功19件、スキップ2件（Gate A 認定、仕様文書の軽量整合検査）。スキル評価契約の監査とその中の全スキルの契約・評価器・公開 CLI 接続試験は成功。",
+      "bitz-sdd doc build --check は309件変更なし。利用者の承認の代行と P3 の通過判定は行わない。"
     ]
   },
   "requiredEvidenceIds": [
@@ -100,7 +103,7 @@
     {
       "evidenceId": "review",
       "source": ".spec/extensions/bitz-quality/TASK-076/diff-review.md",
-      "sha256": "5504d72e42a92f4da5c8483ee370c92d7ef78b2a7345d80bc4fde38b6ebffbb4",
+      "sha256": "2edd642f213cf97d0eb249e7593ca2089f1ccf3fad650fb1024ec1b5b8fe3eae",
       "subjectCommit": "368d8e8fa2e6f7ad8eca7129008f860702fee77d"
     }
   ],
