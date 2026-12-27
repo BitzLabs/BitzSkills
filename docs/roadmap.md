@@ -178,6 +178,8 @@ graph LR
   TASK_081["TASK-081#58; 番号の空きと重なりを確かめる ids の規範・スキーマ・受入れ fixture を作る"]
   TASK_082["TASK-082#58; 番号の空きと重なりを確かめる ids を bitz-sdd（0.22.0）に実装し試験・検証を完了する"]
   TASK_083["TASK-083#58; 番号の空きと重なりを確かめる時点を AGENTS.md に書く"]
+  TASK_100["TASK-100#58; レビューと委譲の資料をスキルに加え、入口と番号の節をそろえる"]
+  TASK_101["TASK-101#58; 事情を知らない担当に、加えた資料だけでレビューと委譲を行わせる"]
   MS_001 -->|serves| PLAN_011
   MS_001 -->|serves| PLAN_013
   MS_001 -->|serves| PLAN_014
@@ -324,6 +326,8 @@ graph LR
   PLAN_029 -->|phase| PLAN_029_P1
   PLAN_029 -->|phase| PLAN_029_P2
   PLAN_029 -->|phase| PLAN_029_P3
+  PLAN_029_P2 -->|task| TASK_100
+  PLAN_029_P2 -->|task| TASK_101
 ```
 
 ## マイルストーン一覧
@@ -540,5 +544,5 @@ graph LR
 | 段階 | タイトル | 通過 | 担当 TASK |
 |---|---|---|---|
 | `P1` | 決定と要求 | ✅ 通過済 | - |
-| `P2` | 正本をスキルの参照資料に加える | 未通過 | - |
+| `P2` | 正本をスキルの参照資料に加える | 未通過 | [TASK-100](specs/TASK-100.md) (`open`), [TASK-101](specs/TASK-101.md) (`open`) |
 | `P3` | 固定した複製を進め、AGENTS.md と agents/ を参照に替える | 未通過 | - |

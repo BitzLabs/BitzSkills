@@ -13,6 +13,7 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 | ADR | `accepted` | 104 |
 | ADR | `superseded` | 11 |
 | TASK | `done` | 75 |
+| TASK | `open` | 2 |
 | MS | `done` | 1 |
 | MS | `planned` | 1 |
 | PLAN | `active` | 1 |
@@ -304,6 +305,8 @@ graph LR
   TASK_081["TASK-081#58; 番号の空きと重なりを確かめる ids の規範・スキーマ・受入れ fixture を作る"]
   TASK_082["TASK-082#58; 番号の空きと重なりを確かめる ids を bitz-sdd（0.22.0）に実装し試験・検証を完了する"]
   TASK_083["TASK-083#58; 番号の空きと重なりを確かめる時点を AGENTS.md に書く"]
+  TASK_100["TASK-100#58; レビューと委譲の資料をスキルに加え、入口と番号の節をそろえる"]
+  TASK_101["TASK-101#58; 事情を知らない担当に、加えた資料だけでレビューと委譲を行わせる"]
   TECH_001["TECH-001#58; 用語集の多義語書き分け・訳語決定・改訂履歴・識別子改名表"]
   TECH_002["TECH-002#58; システム構成"]
   TECH_003["TECH-003#58; 品質属性と安全境界"]
@@ -1008,6 +1011,10 @@ graph LR
   TASK_083 -->|x-plan| PLAN_028
   TASK_083 -->|addresses| REQ_034
   TASK_083 -->|requires| TASK_082
+  TASK_100 -->|x-plan| PLAN_029
+  TASK_100 -->|addresses| REQ_035
+  TASK_101 -->|x-plan| PLAN_029
+  TASK_101 -->|addresses| REQ_035
   TECH_001 -->|related| REQ_009
   TECH_001 -->|related| REQ_015
   TECH_001 -->|related| REQ_018
