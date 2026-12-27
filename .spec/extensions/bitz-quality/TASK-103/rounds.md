@@ -17,3 +17,12 @@
 - 判定 ready_with_conditions。critical 0、major 0、minor 4、info 2。所見の全文は diff-review.md。
 - 処置: R2-1〜R2-5 は d948ecc67 で案のとおり直し、R2-4 の表の3行も直した。R2-6 は TASK-102 の R2-1 と同じに扱う。
 - 条件の2（急ぐ直しの解釈と、fixture-author の水準を利用者に示す）は、P3 の確認の時に行う。
+
+## 第3回 2026-12-27 差分の再レビュー
+
+- 担当: a9df2610abe7a038e（続き）。対象 3c800fecbd70dfef4194400a34585caf148b9118。
+- 読んだ資料: 第2回と同じ。
+- 判定 ready_with_conditions。critical 0、major 0、minor 0、info 2（ほかに第2回の R2-6 が残る）。所見の全文は diff-review.md。
+- 処置: R3-1 と R3-2 は今は直さない。どちらも守りは別の文にある。R3-1 の決まりは、常に守る決まりを配布する次の PLAN（2026-12-27、利用者の指示）で、ほかのプロジェクトでも使える形に書き直すので、その材料にする。
+  R3-2 は、突き合わせの表の fixture-author の3番に、schemas/core/ と bitz-sdd の規範の場所を加えたことが書かれていない。事実は、この行のとおりである。
+  R2-6 は、PR の最後の取り込みの後に行う。

@@ -1,0 +1,513 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "quality-review",
+  "advisory": true,
+  "decision": "ready_with_conditions",
+  "subjectCommit": "3c800fecbd70dfef4194400a34585caf148b9118",
+  "riskBand": "Q2",
+  "riskAssessment": {
+    "minimumBand": "Q2",
+    "rationale": "すべてのエージェントが従う規則の置き場を変え、レビュー、委譲、番号の守りの読まれ方に関わる。安全、不可逆、法令に直接かかわる動作は変えないので、Q3 とはしない"
+  },
+  "qualityPlanPresent": true,
+  "independence": {
+    "independent": true,
+    "implementationRunId": "commander-TASK-103",
+    "reviewRunId": "TASK-103-review-3",
+    "freshContext": true,
+    "implementationPrivateHistoryInherited": false,
+    "leadingConclusionProvided": false,
+    "directChecks": [
+      "第2回の続き。会話を継がずに始めた同じ担当が、自分の会話を続けた。",
+      "第2回の自分の案の文（R2-1〜R2-4）が、そのまま採られている。minor の直しで、新しい担当に見せる条件には当たらない。採られた文も、資料とほかの文書に照らし直した。",
+      "文脈に、利用者の短い発言、規則、メモの一覧、Git の状態などが自動で写されているが、司令塔と作業者の応答、経過、自己評価、対象が合格だという評価はない。判断には作業場所の版を使った。これにより leadingConclusionProvided を false とした。",
+      "基準 4a2bf0e0a からの差分の全部を読み、直した文を requesting-reviews.md、reviewer-conduct.md、AGENTS.md、fixtures/bitz-sdd/cases/README.md と照らした。突き合わせの表の件数を数え直した。",
+      "配線の試験290件とスキルの試験532件を実行し、すべて終了コード0だった。対象のコミットの写しで context、check、verify を実行し、passed だった。",
+      "変えた文を壊した写し18件で試験を実行し、13件を検出、5件は通過した。",
+      "場面 a、e、g を、文書だけを読んで答え直した。b、c、d、f の答えは、関わる文が変わっていないことを差分で確かめた。b と d に関わる「後に回さない」の文は、第2回の答えを変えない。",
+      "読んだ手順の版: agents/reviewer.md c5fa837f5、agents/review-process.md 0957c0406。quality-review の SKILL.md 25e9bb747 と参照資料は、第2回から変わっていない。",
+      "コードの動作と構造を変えないので、依存の向きの検査と分岐の計測は対象がない。"
+    ]
+  },
+  "requiredEvidenceIds": [
+    "requirements",
+    "rules-reconciliation",
+    "scenarios",
+    "wiring-tests",
+    "skill-tests",
+    "reference-search",
+    "quality-plan"
+  ],
+  "collectedEvidence": [
+    {
+      "evidenceId": "requirements",
+      "source": ".spec/extensions/bitz-quality/TASK-103/diff-review.md",
+      "sha256": "cedf486223b3555b765d995e751fa28c2fe020382a6dbfd467607c8d64ec6f10",
+      "subjectCommit": "3c800fecbd70dfef4194400a34585caf148b9118"
+    },
+    {
+      "evidenceId": "rules-reconciliation",
+      "source": ".spec/extensions/bitz-quality/TASK-103/diff-review.md",
+      "sha256": "cedf486223b3555b765d995e751fa28c2fe020382a6dbfd467607c8d64ec6f10",
+      "subjectCommit": "3c800fecbd70dfef4194400a34585caf148b9118"
+    },
+    {
+      "evidenceId": "scenarios",
+      "source": ".spec/extensions/bitz-quality/TASK-103/diff-review.md",
+      "sha256": "cedf486223b3555b765d995e751fa28c2fe020382a6dbfd467607c8d64ec6f10",
+      "subjectCommit": "3c800fecbd70dfef4194400a34585caf148b9118"
+    },
+    {
+      "evidenceId": "wiring-tests",
+      "source": ".spec/extensions/bitz-quality/TASK-103/diff-review.md",
+      "sha256": "cedf486223b3555b765d995e751fa28c2fe020382a6dbfd467607c8d64ec6f10",
+      "subjectCommit": "3c800fecbd70dfef4194400a34585caf148b9118"
+    },
+    {
+      "evidenceId": "skill-tests",
+      "source": ".spec/extensions/bitz-quality/TASK-103/diff-review.md",
+      "sha256": "cedf486223b3555b765d995e751fa28c2fe020382a6dbfd467607c8d64ec6f10",
+      "subjectCommit": "3c800fecbd70dfef4194400a34585caf148b9118"
+    },
+    {
+      "evidenceId": "reference-search",
+      "source": ".spec/extensions/bitz-quality/TASK-103/diff-review.md",
+      "sha256": "cedf486223b3555b765d995e751fa28c2fe020382a6dbfd467607c8d64ec6f10",
+      "subjectCommit": "3c800fecbd70dfef4194400a34585caf148b9118"
+    },
+    {
+      "evidenceId": "quality-plan",
+      "source": ".spec/extensions/bitz-quality/TASK-103/plan.json",
+      "sha256": "a8b793ef4ebdef805c8470e5dccb43bd2ab55dd1c2e4233661c067eb1461d418",
+      "subjectCommit": "3c800fecbd70dfef4194400a34585caf148b9118"
+    }
+  ],
+  "missingEvidenceIds": [],
+  "coreResults": [
+    {
+      "operation": "context",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "stdout",
+      "sha256": "94eba83acda627d578184d64bba2515207acf425997e0d33445ddee28994f283",
+      "subjectCommit": "3c800fecbd70dfef4194400a34585caf148b9118",
+      "role": "current_gate",
+      "roleReason": "対象のコミットの写しで担当が実行した結果",
+      "argv": [
+        "bitz",
+        "context",
+        "TASK-103",
+        "--purpose",
+        "implement",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "context",
+        "status": "passed",
+        "purpose": "implement",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "roots": [
+          "TASK-103"
+        ],
+        "contextDigest": "sha256:edd1a5810f0638781755e7ae67d5723ec5a3d5804643d958c373d0555bef9ef0",
+        "revision": {
+          "commit": "3c800fecbd70dfef4194400a34585caf148b9118",
+          "dirty": false
+        },
+        "resolution": {
+          "complete": true,
+          "documentCount": 2,
+          "unresolvedStrongRelations": 0
+        },
+        "projection": {
+          "detail": "standard",
+          "expanded": []
+        },
+        "documents": [
+          {
+            "id": "TASK-103",
+            "kind": "task",
+            "status": "open",
+            "role": "root",
+            "path": ".spec/tasks/TASK-103.md",
+            "projection": "full",
+            "reachedBy": [
+              "root"
+            ],
+            "statementRefs": [],
+            "frontmatter": {
+              "id": "TASK-103",
+              "title": "AGENTS.md と agents/ を、固定した複製の資料への参照と差分に替える",
+              "status": "open",
+              "relations": {
+                "addresses": [
+                  "REQ-036:AC-01",
+                  "REQ-036:AC-02",
+                  "REQ-036:AC-03",
+                  "REQ-036:AC-04",
+                  "REQ-036:AC-05"
+                ]
+              },
+              "changes": [
+                ".codex/instructions.md",
+                ".spec/extensions/bitz-quality/TASK-103/",
+                ".spec/extensions/bitz-sdd/TASK-103/",
+                ".spec/requirements/REQ-036.md",
+                "AGENTS.md",
+                "CLAUDE.md",
+                "agents/",
+                "docs/04.提案資料/50_GitHub支援の開発の振り返りとスキル・レビューの改善案.md",
+                "tests/tools/"
+              ]
+            },
+            "bodyText": "# TASK-103 AGENTS.md と agents/ を、固定した複製の資料への参照と差分に替える\n\n## Objective\n\nADR-115 の `Decision` 2〜4、6、7 と PLAN-029 の一覧に従い、毎回読む `AGENTS.md` を常に守る決まりに絞る。\n行き先は、TASK-100 の [規則の一覧](../extensions/bitz-quality/TASK-100/rules-inventory.md) による。このリポジトリだけの説明は `agents/skills.md` に分ける。\n\n構造メモ:\n\n- 責務: `AGENTS.md` は常に守る決まりと入口、`agents/` は資料への参照とこのリポジトリだけの差分、資料は一般の手順を持つ。\n- 境界: 同じ規則の本文を2か所に書かない。食い違えば `AGENTS.md`、`agents/`、資料の順に従う。\n- 試験の層: 節、文、参照先は `tests/tools/` の試験で確かめる。重なりがないことと、守りが弱くなっていないことは、独立の検分で確かめる。\n\nTASK-102 と同じ `AGENTS.md` を変えるので、両方のコミットがそろった後に、レビュー、verify、品質の記録を行う。\n\n## Completion Criteria\n\n- 規則の一覧の361件のすべてに、残す、移した、消した理由のどれかが付いた突き合わせの結果が、この TASK の記録にある。\n- REQ-036 の AC-01〜AC-05 に対応する文があり、`tests` に登録した試験で `bitz-sdd record verify` が `passed` になる。試験は、主な文を抜くか逆にした写しで失敗する。\n- 移した節と節の番号を指す文が、`AGENTS.md`、`CLAUDE.md`、`.codex/instructions.md`、`agents/`、`.claude/agents/`、`.codex/agents/` に残っていない。\n- PLAN-029 の場面 a〜d の答えが1つに決まることを、独立の担当が確かめる。\n- 品質計画、証拠、独立の品質レビューが記録され、`critical` と `major` の指摘が残っていない。\n",
+            "untrustedText": true
+          },
+          {
+            "id": "REQ-036",
+            "kind": "requirement",
+            "status": "approved",
+            "role": "requirement",
+            "path": ".spec/requirements/REQ-036.md",
+            "projection": "full",
+            "reachedBy": [
+              "addresses:TASK-103"
+            ],
+            "statementRefs": [
+              "REQ-036:AC-01",
+              "REQ-036:AC-02",
+              "REQ-036:AC-03",
+              "REQ-036:AC-04",
+              "REQ-036:AC-05"
+            ],
+            "frontmatter": {
+              "id": "REQ-036",
+              "title": "AGENTS.md を常に守る決まりと参照先に絞り、レビューと委譲は固定した複製の資料に従う",
+              "status": "approved",
+              "relations": {
+                "related": [
+                  "REQ-006",
+                  "REQ-035"
+                ]
+              },
+              "tests": [
+                {
+                  "path": "tests/tools/test_agent_rules.py",
+                  "covers": [
+                    "REQ-036:AC-01",
+                    "REQ-036:AC-02",
+                    "REQ-036:AC-03",
+                    "REQ-036:AC-04",
+                    "REQ-036:AC-05"
+                  ],
+                  "command": "tools-arch"
+                }
+              ]
+            },
+            "bodyText": "# REQ-036 AGENTS.md を常に守る決まりと参照先に絞り、レビューと委譲は固定した複製の資料に従う\n\n## Intent\n\n毎回読む `AGENTS.md` を、スキルが選ばれなくても効かなければならない決まりに絞り、手順の正本を1か所にする。\n移したことで、守りが弱くなったり、スキルを使わない作業で規則が抜けたりしないようにする。決定は ADR-115、移すものの一覧は PLAN-029 にある。\n\n語の意味は次のとおりとする。\n\n- 資料: REQ-035 の新しい資料と、PLAN-029 で文を加えた参照資料の、固定した複製（`.agents/skills/` の下）\n- 差分: このリポジトリだけの追加の規則と、日付を付けた急ぐ直し\n- 対象外の作業: `AGENTS.md` の「使う範囲」で、スキルの手順に従わないと決めた作業、PLAN で管理しない作業、対象を問わず `fixture-author` と `implementer` が行う作業\n\n## Acceptance Criteria\n\n- [REQ-036:AC-01] [ACTOR:Repository] [ALWAYS] [MUST] [CONSTRAINT] `AGENTS.md` に、統合する変更はすべてレビューを受けることと、ADR-115 の `Decision` 2 に挙げたほかのものを持つ。\n- [REQ-036:AC-02] [ACTOR:Repository] [ALWAYS] [MUST] [CONSTRAINT] `agents/review-process.md`、`agents/reviewer.md`、`agents/implementer.md`、`agents/document-ids.md` には、資料への参照と差分を書き、急ぐ直しを除いて、資料にある規則の本文を重ねて書かない。\n- [REQ-036:AC-03] [ACTOR:Repository] [ALWAYS] [MUST] [CONSTRAINT] 食い違う場合は、`AGENTS.md`、`agents/`、資料の順に従うことを、`AGENTS.md` に示す。\n- [REQ-036:AC-04] [ACTOR:Repository] [WHEN] 対象外の作業で、レビュー、委譲、文書の番号の確認のどれかを行う場合 [MUST] [THEN] 資料と、そこから示す参照資料だけを読んで同じ基準に従い、`SKILL.md` へたどらず、これがスキルを使うことに当たらないことを、`AGENTS.md` か `agents/` に示す。\n- [REQ-036:AC-05] [ACTOR:Repository] [ALWAYS] [MUST] [CONSTRAINT] レビューを後に回さない守りの設定に、新しい資料の正本と、固定した複製とその記録（`.agents/skills/`、`.agents/skills-pin.json`）を挙げる。\n\n## Verification\n\n- `tests/tools/test_agent_rules.py` で、節、文、参照先があることを調べる。規則の本文の重なり（AC-02）は、機械では決めきれないので、独立の検分で確かめる。\n- 移す前の規則の一覧と突き合わせ、行き先のない規則がないことを、PLAN-029 の P3 で確かめる。\n",
+            "untrustedText": true
+          }
+        ],
+        "constraintLedger": {
+          "statements": [
+            {
+              "id": "REQ-036:AC-01",
+              "documentId": "REQ-036",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "Repository",
+              "activation": {
+                "kind": "ALWAYS"
+              },
+              "operation": {
+                "kind": "CONSTRAINT",
+                "text": "AGENTS.md に、統合する変更はすべてレビューを受けることと、ADR-115 の Decision 2 に挙げたほかのものを持つ"
+              }
+            },
+            {
+              "id": "REQ-036:AC-02",
+              "documentId": "REQ-036",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "Repository",
+              "activation": {
+                "kind": "ALWAYS"
+              },
+              "operation": {
+                "kind": "CONSTRAINT",
+                "text": "agents/review-process.md、agents/reviewer.md、agents/implementer.md、agents/document-ids.md には、資料への参照と差分を書き、急ぐ直しを除いて、資料にある規則の本文を重ねて書かない"
+              }
+            },
+            {
+              "id": "REQ-036:AC-03",
+              "documentId": "REQ-036",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "Repository",
+              "activation": {
+                "kind": "ALWAYS"
+              },
+              "operation": {
+                "kind": "CONSTRAINT",
+                "text": "食い違う場合は、AGENTS.md、agents/、資料の順に従うことを、AGENTS.md に示す"
+              }
+            },
+            {
+              "id": "REQ-036:AC-04",
+              "documentId": "REQ-036",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "Repository",
+              "activation": {
+                "kind": "WHEN",
+                "text": "対象外の作業で、レビュー、委譲、文書の番号の確認のどれかを行う場合"
+              },
+              "operation": {
+                "kind": "THEN",
+                "text": "資料と、そこから示す参照資料だけを読んで同じ基準に従い、SKILL.md へたどらず、これがスキルを使うことに当たらないことを、AGENTS.md か agents/ に示す"
+              }
+            },
+            {
+              "id": "REQ-036:AC-05",
+              "documentId": "REQ-036",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "Repository",
+              "activation": {
+                "kind": "ALWAYS"
+              },
+              "operation": {
+                "kind": "CONSTRAINT",
+                "text": "レビューを後に回さない守りの設定に、新しい資料の正本と、固定した複製とその記録（.agents/skills/、.agents/skills-pin.json）を挙げる"
+              }
+            }
+          ]
+        },
+        "coverage": {
+          "must": {
+            "total": [
+              "REQ-036:AC-01",
+              "REQ-036:AC-02",
+              "REQ-036:AC-03",
+              "REQ-036:AC-04",
+              "REQ-036:AC-05"
+            ],
+            "addressed": [
+              "REQ-036:AC-01",
+              "REQ-036:AC-02",
+              "REQ-036:AC-03",
+              "REQ-036:AC-04",
+              "REQ-036:AC-05"
+            ],
+            "tested": [
+              "REQ-036:AC-01",
+              "REQ-036:AC-02",
+              "REQ-036:AC-03",
+              "REQ-036:AC-04",
+              "REQ-036:AC-05"
+            ],
+            "unaddressed": [],
+            "untested": []
+          },
+          "should": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "may": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "adjacent": []
+        },
+        "durationMs": 393,
+        "diagnostics": []
+      },
+      "stderr": ""
+    },
+    {
+      "operation": "check",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "stdout",
+      "sha256": "71ea4b4d16d80764878e02d6b1028285521b86cff08531b96171a9e9ea741893",
+      "subjectCommit": "3c800fecbd70dfef4194400a34585caf148b9118",
+      "role": "current_gate",
+      "roleReason": "対象のコミットの写しで担当が実行した結果",
+      "argv": [
+        "bitz",
+        "check",
+        "TASK-103",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "check",
+        "status": "passed",
+        "scope": "selected",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "revision": {
+          "base": "3c800fecbd70dfef4194400a34585caf148b9118",
+          "commit": "3c800fecbd70dfef4194400a34585caf148b9118",
+          "dirty": false
+        },
+        "checkedDocumentCount": 3,
+        "checkedStatementCount": 24,
+        "durationMs": 938,
+        "diagnostics": []
+      },
+      "stderr": ""
+    },
+    {
+      "operation": "verify",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "stdout",
+      "sha256": "4eb9322321abb9880542730b2aae8f7f2f8300e60dd9663ba1478ed1f3b15062",
+      "subjectCommit": "3c800fecbd70dfef4194400a34585caf148b9118",
+      "role": "current_gate",
+      "roleReason": "対象のコミットの写しで担当が実行した結果",
+      "argv": [
+        "bitz",
+        "verify",
+        "TASK-103",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "verify",
+        "status": "passed",
+        "scope": "selected",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "targetResults": [
+          {
+            "target": "TASK-103",
+            "status": "passed",
+            "contextDigest": "sha256:26ee1e311bba82ba8db117f2e73f9daf4fbe856ce09579e23fb315b1997eccb1",
+            "statements": [
+              "REQ-036:AC-01",
+              "REQ-036:AC-02",
+              "REQ-036:AC-03",
+              "REQ-036:AC-04",
+              "REQ-036:AC-05"
+            ],
+            "bindingRefs": [
+              "root::tools-arch"
+            ],
+            "diagnostics": []
+          }
+        ],
+        "revision": {
+          "commit": "3c800fecbd70dfef4194400a34585caf148b9118",
+          "dirty": false
+        },
+        "commands": [
+          {
+            "bindingId": "root::tools-arch",
+            "workspaceId": "root",
+            "name": "tools-arch",
+            "status": "passed",
+            "termination": "exit",
+            "cwd": ".",
+            "argv": [
+              "uv",
+              "run",
+              "--project",
+              "plugins/bitz-core",
+              "--with",
+              "ruff==0.17.8",
+              "--with",
+              "coverage==7.18.0",
+              "python",
+              "tests/bitz-core/run_test_files.py",
+              "tests/tools/test_agent_rules.py"
+            ],
+            "tests": [
+              "tests/tools/test_agent_rules.py"
+            ],
+            "covers": [
+              "REQ-036:AC-01",
+              "REQ-036:AC-02",
+              "REQ-036:AC-03",
+              "REQ-036:AC-04",
+              "REQ-036:AC-05"
+            ],
+            "exitCode": 0,
+            "timeoutSeconds": 300,
+            "stdoutExcerpt": "",
+            "stderrExcerpt": ".........\n----------------------------------------------------------------------\nRan 9 tests in 0.016s\n\nOK\n",
+            "stdoutTruncated": false,
+            "stderrTruncated": false,
+            "durationMs": 165
+          }
+        ],
+        "durationMs": 528,
+        "diagnostics": []
+      },
+      "stderr": ""
+    }
+  ],
+  "findings": [
+    {
+      "severity": "info",
+      "location": "agents/reviewer.md:16",
+      "impact": "R3-1: 弱点の書き方の決まりがファイルの名前を2つに限り、PR のコメントに書く所見の全文の、別の名前のファイルに及ばない。司令塔の側に別の守りがある",
+      "evidence": "agents/review-process.md:59 と照らした。案は diff-review.md の第3回にある",
+      "resolved": false
+    },
+    {
+      "severity": "info",
+      "location": ".spec/extensions/bitz-quality/TASK-103/rules-reconciliation.md:361",
+      "impact": "R3-2: agents/fixture-author.md の3番の説明が、第2回の後に加えた schemas/core/ と bitz-sdd の規範に触れない。区分は正しい",
+      "evidence": "agents/fixture-author.md:6 と照らした。案は diff-review.md の第3回にある",
+      "resolved": false
+    },
+    {
+      "severity": "info",
+      "location": "PLAN-029 の P2",
+      "impact": "R2-6: main の取り込みで、TASK-100 の verify と品質の証拠が古い。TASK-103 の変更によるものではない",
+      "evidence": "bitz-sdd lint の PLAN-REGRESSION と plan status の stale",
+      "resolved": false
+    }
+  ],
+  "conditions": [
+    {
+      "action": "TASK-100 の verify を採り直し、品質の証拠を確かめ直す",
+      "owner": "司令塔",
+      "dueOrDecisionPoint": "PR の最後の取り込みの後、統合の承認を求める前"
+    },
+    {
+      "action": "守りを緩める急ぐ直しを統合まで使わないという解釈と、fixture-author の水準を決めていないことを、利用者に示す",
+      "owner": "司令塔",
+      "dueOrDecisionPoint": "P3 の確認の時"
+    }
+  ],
+  "notRerun": [],
+  "humanDecisionPending": true
+}

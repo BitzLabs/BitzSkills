@@ -300,3 +300,71 @@
 `AGENTS.md` 379e2ab47、`CLAUDE.md` 19858766e、`.codex/instructions.md` a886227a8、`agents/reviewer.md` 642c400ba、`agents/review-process.md` 86d406816、`agents/implementer.md` 00c2b7297、`agents/document-ids.md` 00ca29503、`agents/skills.md` be9dabbdf、`agents/verification.md` d2e64634e、`agents/fixture-author.md` 87bc96ad9、
 `quality-review`の`SKILL.md` 25e9bb747、`requesting-reviews.md` 147ea8768、`reviewer-conduct.md` 2d85de6c4、`agent-definitions.md` 85127ff90、`independence-and-evidence.md` 0d8d3feb8、`sdd-implement`の`delegation.md` d47057927、`extension-cli.md` 9fbe16e52。
 `quality-plan`の`structure-and-tests.md`は、コードを変えないので読んでいない
+
+## 第3回（2026-12-27、差分の再レビュー）
+
+- 対象: 3c800fecbd70dfef4194400a34585caf148b9118。基準: 4a2bf0e0ac169f0a0c79ad8f13e271132febc8b6（第2回の対象）。作業場所の HEAD は cf6e51c3cc17a2051f18a0a8efbdb43668c52b3b で、対象との差は依頼文1つだけ
+- 判定: `ready_with_conditions`。critical 0、major 0、minor 0、info 2（ほかに、第2回の R2-6 が残る）
+- 担当: 第2回の続き。会話を継がずに始めた同じ担当が、自分の会話を続けた。第2回の自分の案の文が採られている。採られた案は minor と info の直しで、新しい担当に見せる条件（`major`以上の直し、削除と書き込みの手順、公開する文面）には当たらない
+- 見た範囲: d948ecc67 の`agents/`の3つと試験、突き合わせの表の8、10、11番、回の記録、経過と、それらが関わる資料
+
+### 第2回の所見の確かめ
+
+| 所見 | 結果 |
+|---|---|
+| R2-1 | 解消。`agents/reviewer.md:16-17`に入り、`agents/review-process.md:61`、`reviewer-conduct.md:87`、`requesting-reviews.md`の「公開する記録に書かないもの」と食い違わない |
+| R2-2 | 解消。`agents/review-process.md:38`と`:53`が、範囲の外の全部に及ぶ。範囲の中の`quality-review`による作り方は変わらない |
+| R2-3 | 解消。`agents/fixture-author.md:6`の場所はすべて実在する。`fixtures/bitz-sdd/cases/README.md`が期待値の根拠とする規範とも合う（根拠が REQ か ADR だけの行は、1,190行のうち0件） |
+| R2-4 | 解消。`agents/review-process.md:26`が3つの全部に及ぶ。表の件数（残した219、言い方を直して残した9、分けた49、移した84）は、数え直した値と合う |
+| R2-5 | 解消。挙げた6つと、直した文の中心が`RULE_LIST`に加わった |
+| R2-6 | 残る。TASK-102 の R2-1 と同じに、PR の最後の取り込みの後、統合の承認を求める前に採り直すと記録されている |
+
+### R3-1 info: 弱点の書き方の決まりが、ファイルの名前を2つに限っている
+
+- 場所: `agents/reviewer.md:16`
+- 根拠: 決まりは`diff-review.md`と`review.json`だけを挙げる。TASK のない変更、草案、Q0 と Q1 の TASK では、所見の全文は PR のコメントに書かれる（`agents/review-process.md:59`）。そのファイルの名前は、頼む側が決める。元の案の文（自分のもの）の抜けである
+- 具体例: PLAN で管理しない PR のレビューで、担当が`findings.md`に弱点の再現の手順を書く。司令塔は、PR のコメントに写す前に消す必要がある。司令塔の側には`requesting-reviews.md`の決まりがあるので、公開までには別の守りがある
+- 案: 16行の始めを「- 所見の全文のファイル（`diff-review.md` など）と `review.json` は、後で公開の記録になる。」とする。写しで置き換え、`tests/tools/test_agent_rules.py`が通ることを確かめた
+
+### R3-2 info: 突き合わせの表の`agents/fixture-author.md`の3番が、直した後の文と合わない
+
+- 場所: `rules-reconciliation.md:361`
+- 根拠: 表は「今の`.spec/technical/`、`.spec/decisions/`に直した」のままで、第2回の後に加えた`schemas/core/`と`bitz-sdd`の規範に触れない。結果の区分（言い方を直して残した）は正しい
+- 具体例: 表だけを読む人が、スキーマの正本の行き先をなくなったと読む
+- 案: 「同じ文書。なくなった仕様の置き場を、今の `.spec/technical/`、`.spec/decisions/`、`schemas/core/` に直し、`bitz-sdd` の規範の場所を加えた」
+
+## 場面の答え（第3回）
+
+- **a. Core の Q2 の TASK**: 決まる。第2回の答えから変わらない。根拠の文が「使う範囲の外の Q2 以上の TASK（Core など）」に広がり、版の公開などの TASK でも同じ答えになる
+- **e. `fixture-author`**: 決まる。担当は`AGENTS.md`、`agents/fixture-author.md`、指示にある仕様を読む。Core なら`.spec/technical/`、`.spec/decisions/`、`schemas/core/`、`bitz-sdd`なら`plugins/bitz-sdd/spec/`と`plugins/bitz-sdd/schemas/`だけを根拠にし、Core のソースと`SKILL.md`は読まない。司令塔の側は第2回の答えと同じ
+- **g. 直していない弱点**: 決まる。担当は、使い捨ての置き場に書く時から、番号、重大度、公開しない所見であることだけを書き、`review.json`の`location`、`impact`、`evidence`には「公開しない」とだけ書いて、内容を報告で司令塔に渡す。
+  司令塔は、`rounds.md`、次の依頼文、経過、PR にも内容を書かず、利用者に直接渡す。`major`以上なら統合しない。`minor`を直さないなら、理由も内容が分からない形で書く
+
+## 条件（第3回）
+
+1. TASK-100 の verify を採り直し、品質の証拠を確かめ直す（司令塔。PR の最後の取り込みの後、統合の承認を求める前）
+2. 守りを緩める急ぐ直しを統合まで使わないという解釈と、`fixture-author`の水準を決めていないことを、利用者に示す（司令塔。P3 の確認の時）
+
+## 実行した検査（第3回）
+
+| 検査 | 結果 |
+|---|---|
+| UnitRunner と配線の試験（12ファイル、290件） | すべて終了コード0 |
+| スキルの単体試験（39ファイル、532件） | すべて終了コード0 |
+| `bitz context`、`check`、`verify TASK-103`（対象のコミットの写し） | `passed`、終了コード0 |
+| `bitz-sdd lint`（0.22.0。c0d2b3907 から増えた警告） | `passed_with_warnings`、終了コード0。`PLAN-CHECK-CHANGED`と`PLAN-REGRESSION`（R2-6） |
+| `bitz-sdd doc build --check` | `passed`、書き直しと削除0件 |
+| `bitz-sdd scope TASK-103 --base 4a2bf0e0a` | `passed`、範囲の外0件 |
+| 固定先 863f3da6d と HEAD の、複製する正本の差 | なし |
+| 変えた文を壊した写し18件 | 13件を検出、5件は通過 |
+
+通過した5件は、`agents/reviewer.md:16-17`の3つの文（公開の記録になること、3つの項目の書き方、優先）と、`agents/fixture-author.md:6`の場所の2つである。中心の文（書くのは番号と重大度だけ、根拠は仕様だけ）は検出する。選んだ文だけを見るという、分かっている限界の中なので、所見にしない。
+
+## 確認できなかった範囲（第3回）
+
+- 最新の`main`、PR、CI、担当のモデルと思考レベルは、第2回と同じく見ていない
+- `AGENTS.md`に残すものの見直しを別の PLAN で行うという利用者の指示は、依頼文の記述で読んだだけで、記録では確かめていない
+
+## 読んだ資料（第3回。blob の ID は対象の版）
+
+`agents/reviewer.md` c5fa837f5、`agents/review-process.md` 0957c0406、`agents/fixture-author.md` a3de74548。ほかの文書と資料は、第2回から変わっていないことを差分で確かめ、読み直していない
