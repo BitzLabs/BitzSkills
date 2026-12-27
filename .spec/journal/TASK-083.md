@@ -11,3 +11,9 @@
 - 行ったこと: 独立レビュー（quality-review）の第1回を受け、手順を agents/document-ids.md に分け、付け替えの記録の扱い、すべてのブランチの取得、直し方の順、確かめる時点を直した。書いた手順どおりに、使い捨ての複製で番号を付け替えた
 - 検証と結果: 第1回は not_ready（critical 0・major 2・minor 4・info 1）。付け替えの試しは、check・doc build・verify・ids check のすべてを通過。verify の記録を採り直した
 - 次に行うこと: 差分の再レビュー
+
+## 2026-12-27T11:36:21+09:00
+- 状態: 進行中
+- 行ったこと: 独立レビュー（quality-review）の第2回を受け、手順に5件の補足を加え、verify の記録を採り直した
+- 検証と結果: 第2回は ready_with_conditions（critical 0・major 0・minor 2・info 3）
+- 次に行うこと: 差分の再レビュー

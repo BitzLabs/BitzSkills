@@ -1,0 +1,116 @@
+{
+  "operation": "verify",
+  "status": "passed",
+  "exitCode": 0,
+  "source": "stdout",
+  "sha256": "cd5584f4e9b4821b7951bb87cd9d62550063a2cddcbccc1a0b0026f4084509e7",
+  "subjectCommit": "2f1a3143c6434c5ac38acd41a00954e311e698a6",
+  "role": "current_gate",
+  "roleReason": "bitz-sdd record verify が subjectCommit の作業ツリーで実行した結果",
+  "argv": [
+    "bitz",
+    "verify",
+    "TASK-083",
+    "--format",
+    "json"
+  ],
+  "cwd": ".",
+  "rawResult": {
+    "schemaVersion": "1.0",
+    "operation": "verify",
+    "status": "passed",
+    "scope": "selected",
+    "workspace": {
+      "id": "root",
+      "path": "."
+    },
+    "targetResults": [
+      {
+        "target": "TASK-083",
+        "status": "passed",
+        "contextDigest": "sha256:54452ee5f682ceb1fbad09b7dacab43f8c7a6a431caaf3dbd321c6541027d783",
+        "statements": [
+          "REQ-034:AC-01",
+          "REQ-034:AC-04"
+        ],
+        "bindingRefs": [
+          "root::bitz-sdd",
+          "root::unit-sdd"
+        ],
+        "diagnostics": []
+      }
+    ],
+    "revision": {
+      "commit": "2f1a3143c6434c5ac38acd41a00954e311e698a6",
+      "dirty": false
+    },
+    "commands": [
+      {
+        "bindingId": "root::bitz-sdd",
+        "workspaceId": "root",
+        "name": "bitz-sdd",
+        "status": "passed",
+        "termination": "exit",
+        "cwd": "tests/bitz-sdd",
+        "argv": [
+          "uv",
+          "run",
+          "--project",
+          "../../plugins/bitz-sdd",
+          "python",
+          "-m",
+          "unittest",
+          "test_ids.py"
+        ],
+        "tests": [
+          "tests/bitz-sdd/test_ids.py"
+        ],
+        "covers": [
+          "REQ-034:AC-01",
+          "REQ-034:AC-04"
+        ],
+        "exitCode": 0,
+        "timeoutSeconds": 300,
+        "stdoutExcerpt": "",
+        "stderrExcerpt": "..............................................................\n----------------------------------------------------------------------\nRan 62 tests in 9.123s\n\nOK\n",
+        "stdoutTruncated": false,
+        "stderrTruncated": false,
+        "durationMs": 9339
+      },
+      {
+        "bindingId": "root::unit-sdd",
+        "workspaceId": "root",
+        "name": "unit-sdd",
+        "status": "passed",
+        "termination": "exit",
+        "cwd": ".",
+        "argv": [
+          "uv",
+          "run",
+          "--project",
+          "plugins/bitz-sdd",
+          "python",
+          "tests/tools/unit_runner.py",
+          "tests/unit/bitz-sdd/test_ids_rules.py"
+        ],
+        "tests": [
+          "tests/unit/bitz-sdd/test_ids_rules.py"
+        ],
+        "covers": [
+          "REQ-034:AC-01",
+          "REQ-034:AC-04"
+        ],
+        "exitCode": 0,
+        "timeoutSeconds": 300,
+        "stdoutExcerpt": "遮断に当たった試験: 0件、試験ファイル: 0件\n----------------------------------------------------------------------\nRan 22 tests in 0.001s\n\nOK\n",
+        "stderrExcerpt": "",
+        "stdoutTruncated": false,
+        "stderrTruncated": false,
+        "durationMs": 114
+      }
+    ],
+    "durationMs": 9779,
+    "diagnostics": []
+  },
+  "stderr": ""
+}
