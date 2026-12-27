@@ -1,7 +1,7 @@
 ---
 id: TASK-085
 title: 実行 ID の発行と台帳への記録、評価用ホストの接続制限を設計する
-status: open
+status: done
 relations:
   requires: [TASK-084]
   related: [ADR-068, ADR-092, ADR-093]
