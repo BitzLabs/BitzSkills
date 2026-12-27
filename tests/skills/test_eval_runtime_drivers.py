@@ -121,6 +121,38 @@ class TestCodexDriver(unittest.TestCase):
             self.assertEqual(parsed.usage.output_tokens, 45)
             self.assertIsNone(parsed.fault)
 
+    def test_parse_failure_preserves_prior_trace(self):
+        driver = CodexDriver(executable="stub")
+        raw = '{"usage":{"input_tokens":"bad"}}'
+        with self.assertRaises(ValueError):
+            driver.parse_trace(raw)
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            trace = out / "trace.jsonl"
+            trace.write_text("prior")
+            with self.assertRaises(ValueError):
+                driver.parse_trace(raw, output_dir=out)
+            self.assertEqual(trace.read_text(), "prior")
+
+    def test_parse_decision_file_and_non_object_output(self):
+        driver = CodexDriver(executable="stub")
+        raw = '\n[]\n{"type":"item.completed","item":{"type":"agent_message","text":"[]"}}'
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            self.assertIsNone(driver.parse_trace(raw, output_dir=out).decision)
+            for content in ([], {"selectedEntry": None}):
+                (out / "decision.raw.json").write_text(json.dumps(content))
+                parsed = driver.parse_trace(raw, output_dir=out)
+                self.assertEqual(parsed.decision, content if isinstance(content, dict) else None)
+
+    def test_failed_mcp_requests_are_not_read_paths(self):
+        driver = CodexDriver(executable="stub")
+        request = {"type": "mcp_tool_call", "tool": "read_file", "arguments": {"path": "SKILL.md"}}
+        for failure in ({"error": "denied"}, {"status": "failed"},
+                        {"result": {"isError": True}}, {"result": {"is_error": True}}):
+            raw = json.dumps({"type": "item.completed", "item": request | failure})
+            self.assertEqual(driver.parse_trace(raw).read_paths, ())
+
     def test_quota_and_auth_fault_classification(self) -> None:
         driver = CodexDriver()
         p_quota = driver.parse_trace("", stderr="HTTP 429 Too Many Requests", returncode=1)

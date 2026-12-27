@@ -8,6 +8,7 @@
 graph LR
   MS_001["MS-001#58; 提案43 第4段（前半）#58; .spec/ 正本化と CI 鮮度検査の確立"]
   MS_002["MS-002#58; 提案43 第4段（後半）#58; ドメイン別厳密 Spec 化と実装・テストのリファイン"]
+  MS_003["MS-003#58; 製品7スキルの評価基盤の確立と品質確認"]
   PLAN_001["PLAN-001#58; 文書のつながりを調べるコマンドを加える（E04）"]
   PLAN_001_P1["PLAN-001/P1#58; 要件と規範"]
   PLAN_001_P2["PLAN-001/P2#58; 実装と案内"]
@@ -95,6 +96,12 @@ graph LR
   PLAN_024_P2["PLAN-024/P2#58; 規範・スキーマ・fixture・実装"]
   PLAN_025["PLAN-025#58; PR #35;606 のスキルと SDD 0.20.0 を作業環境の固定版に反映する"]
   PLAN_025_P1["PLAN-025/P1#58; 固定版の更新と照合"]
+  PLAN_026["PLAN-026#58; 評価基盤の整備と実行環境の隔離"]
+  PLAN_026_P1["PLAN-026/P1#58; 評価基盤と開始条件の再点検"]
+  PLAN_026_P2["PLAN-026/P2#58; 発火と非発火の実機疎通"]
+  PLAN_026_P3["PLAN-026/P3#58; 対象外スキルの影響調査と隔離"]
+  PLAN_026_P4["PLAN-026/P4#58; 独立採点と停止・再開手順の検証"]
+  PLAN_026_P5["PLAN-026/P5#58; 正式評価の開始条件と人の判断"]
   PLAN_027["PLAN-027#58; bitz-sdd 0.21.0（PR #35;609）を作業環境の固定版に反映する"]
   PLAN_027_P1["PLAN-027/P1#58; 固定先と導入案内の更新"]
   PLAN_028["PLAN-028#58; bitz-sdd に、ほかのブランチも見て番号の空きと重なりを確かめる ids を加える（提案50 W7）"]
@@ -170,14 +177,25 @@ graph LR
   TASK_069["TASK-069#58; JOURNAL 訂正の理由分離の規範・スキーマ改訂と受入れ fixture を作成する"]
   TASK_070["TASK-070#58; JOURNAL 訂正の理由分離を bitz-sdd（0.21.0）に実装し試験・検証を完了する"]
   TASK_071["TASK-071#58; 7スキルの複製と導入案内を PR #35;606 の統合コミットにそろえる"]
+  TASK_072["TASK-072#58; 公開2件の起動記録から対象外スキルの表示と隔離の課題を調べる"]
+  TASK_073["TASK-073#58; Claude Code の初期化で製品7件の有無と対象外の候補を比較する"]
+  TASK_074["TASK-074#58; 発火評価で製品候補と読取先を制限できる実行環境を比較する"]
+  TASK_075["TASK-075#58; Codex の候補を限定する条件と読取りの成功を確かめる検査を設計する"]
+  TASK_076["TASK-076#58; Codex の発火評価で読取りの成功を一次採点と再採点で照合する"]
+  TASK_077["TASK-077#58; Codex の起動条件と読取経路の隔離を合成環境で検査する"]
+  TASK_078["TASK-078#58; Codex の候補一覧と製品本文を分ける起動構成を検証する"]
+  TASK_079["TASK-079#58; 候補と本文の版を照合し隔離環境から評価用ホストへの接続を検証する"]
   TASK_080["TASK-080#58; 固定の記録と導入の案内を PR #35;609 の統合コミットにそろえる"]
   TASK_081["TASK-081#58; 番号の空きと重なりを確かめる ids の規範・スキーマ・受入れ fixture を作る"]
   TASK_082["TASK-082#58; 番号の空きと重なりを確かめる ids を bitz-sdd（0.22.0）に実装し試験・検証を完了する"]
   TASK_083["TASK-083#58; 番号の空きと重なりを確かめる時点を AGENTS.md に書く"]
+  TASK_084["TASK-084#58; 評価用ホストの接続元と試行ごとの記録を区別できるか検査する"]
+  TASK_085["TASK-085#58; 実行 ID の発行と台帳への記録、評価用ホストの接続制限を設計する"]
   MS_001 -->|serves| PLAN_011
   MS_001 -->|serves| PLAN_013
   MS_001 -->|serves| PLAN_014
   MS_001 -->|serves| PLAN_016
+  MS_003 -->|serves| PLAN_026
   PLAN_001 -->|phase| PLAN_001_P1
   PLAN_001 -->|phase| PLAN_001_P2
   PLAN_001_P1 -->|task| TASK_002
@@ -310,6 +328,21 @@ graph LR
   PLAN_024_P2 -->|task| TASK_070
   PLAN_025 -->|phase| PLAN_025_P1
   PLAN_025_P1 -->|task| TASK_071
+  PLAN_026 -->|phase| PLAN_026_P1
+  PLAN_026 -->|phase| PLAN_026_P2
+  PLAN_026 -->|phase| PLAN_026_P3
+  PLAN_026 -->|phase| PLAN_026_P4
+  PLAN_026 -->|phase| PLAN_026_P5
+  PLAN_026_P3 -->|task| TASK_072
+  PLAN_026_P3 -->|task| TASK_073
+  PLAN_026_P3 -->|task| TASK_074
+  PLAN_026_P3 -->|task| TASK_075
+  PLAN_026_P3 -->|task| TASK_076
+  PLAN_026_P3 -->|task| TASK_077
+  PLAN_026_P3 -->|task| TASK_078
+  PLAN_026_P3 -->|task| TASK_079
+  PLAN_026_P3 -->|task| TASK_084
+  PLAN_026_P3 -->|task| TASK_085
   PLAN_027 -->|phase| PLAN_027_P1
   PLAN_027_P1 -->|task| TASK_080
   PLAN_028 -->|phase| PLAN_028_P1
@@ -325,6 +358,7 @@ graph LR
 |---|---|---|---|
 | [MS-001](archive/MS-001.md) | 提案43 第4段（前半）: .spec/ 正本化と CI 鮮度検査の確立 | `done` | - |
 | [MS-002](specs/MS-002.md) | 提案43 第4段（後半）: ドメイン別厳密 Spec 化と実装・テストのリファイン | `planned` | - |
+| [MS-003](specs/MS-003.md) | 製品7スキルの評価基盤の確立と品質確認 | `active` | - |
 
 ## 計画と進捗
 
@@ -514,6 +548,16 @@ graph LR
 | 段階 | タイトル | 通過 | 担当 TASK |
 |---|---|---|---|
 | `P1` | 固定版の更新と照合 | ✅ 通過済 | [TASK-071](archive/TASK-071.md) (`done`) |
+
+### [PLAN-026](specs/PLAN-026.md): 評価基盤の整備と実行環境の隔離 (`active`)
+
+| 段階 | タイトル | 通過 | 担当 TASK |
+|---|---|---|---|
+| `P1` | 評価基盤と開始条件の再点検 | ✅ 通過済 | - |
+| `P2` | 発火と非発火の実機疎通 | ✅ 通過済 | - |
+| `P3` | 対象外スキルの影響調査と隔離 | 未通過 | [TASK-072](archive/TASK-072.md) (`done`), [TASK-073](archive/TASK-073.md) (`done`), [TASK-074](archive/TASK-074.md) (`done`), [TASK-075](archive/TASK-075.md) (`done`), [TASK-076](archive/TASK-076.md) (`done`), [TASK-077](archive/TASK-077.md) (`done`), [TASK-078](archive/TASK-078.md) (`done`), [TASK-079](archive/TASK-079.md) (`done`), [TASK-084](archive/TASK-084.md) (`done`), [TASK-085](specs/TASK-085.md) (`open`) |
+| `P4` | 独立採点と停止・再開手順の検証 | 未通過 | - |
+| `P5` | 正式評価の開始条件と人の判断 | 未通過 | - |
 
 ### [PLAN-027](archive/PLAN-027.md): bitz-sdd 0.21.0（PR #609）を作業環境の固定版に反映する (`done`)
 

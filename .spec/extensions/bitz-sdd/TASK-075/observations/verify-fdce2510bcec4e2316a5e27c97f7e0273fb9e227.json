@@ -1,0 +1,46 @@
+{
+  "operation": "verify",
+  "status": "passed",
+  "exitCode": 0,
+  "source": "stdout",
+  "sha256": "8a98bcece32c4e61d6ea2c9d0521aa6a6829f5e0bdc5be2f03686d531c427d07",
+  "subjectCommit": "fdce2510bcec4e2316a5e27c97f7e0273fb9e227",
+  "role": "current_gate",
+  "roleReason": "bitz-sdd record verify が subjectCommit の作業ツリーで実行した結果",
+  "argv": [
+    "bitz",
+    "verify",
+    "TASK-075",
+    "--format",
+    "json"
+  ],
+  "cwd": ".",
+  "rawResult": {
+    "schemaVersion": "1.0",
+    "operation": "verify",
+    "status": "passed",
+    "scope": "selected",
+    "workspace": {
+      "id": "root",
+      "path": "."
+    },
+    "targetResults": [
+      {
+        "target": "TASK-075",
+        "status": "passed",
+        "contextDigest": "sha256:0666317b3002f4fa203194a6192922e469ee0103da0448e531cbbe7aaa6806b5",
+        "statements": [],
+        "bindingRefs": [],
+        "diagnostics": []
+      }
+    ],
+    "revision": {
+      "commit": "fdce2510bcec4e2316a5e27c97f7e0273fb9e227",
+      "dirty": false
+    },
+    "commands": [],
+    "durationMs": 305,
+    "diagnostics": []
+  },
+  "stderr": ""
+}

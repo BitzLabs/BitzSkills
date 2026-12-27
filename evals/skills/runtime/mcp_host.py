@@ -13,6 +13,11 @@ from typing import Any
 
 sys.dont_write_bytecode = True
 
+if __package__:
+    from .contract import canonical_json_bytes, sha256_bytes
+else:
+    from contract import canonical_json_bytes, sha256_bytes
+
 ALLOWED_BITZ_OPERATIONS = frozenset({"doctor", "context", "check", "verify"})
 FORBIDDEN_ARG_CHARS = ("$", "`", "\n", "\r", "\x00")
 
@@ -55,6 +60,8 @@ class EvaluationMcpHost:
     def __init__(self, workspace: Path, control: dict[str, Any], log_path: Path) -> None:
         self.workspace = Path(workspace).resolve()
         self.control = control
+        binding = control.get("routingBinding")
+        self.routing_binding = binding if isinstance(binding, dict) else None
         self.log_path = Path(log_path)
         self.call_index = 0
         self.report_files: set[str] = set()
@@ -78,7 +85,7 @@ class EvaluationMcpHost:
         return {"path": path, "text": resolved.read_text(encoding="utf-8")}
 
     def run_bitz(self, argv: Any) -> dict[str, Any]:
-        if not self.control.get("allowBitz", False):
+        if self.routing_binding is not None or not self.control.get("allowBitz", False):
             raise ValueError("この評価条件ではbitz CLIの実行を許可していません")
         if (
             not isinstance(argv, list)
@@ -151,12 +158,16 @@ class EvaluationMcpHost:
             event["accepted"] = True
             event["result"] = result
             payload = {"callIndex": self.call_index, "result": result}
+            if self.routing_binding is not None:
+                payload["bindingDigest"] = sha256_bytes(canonical_json_bytes(self.routing_binding))
             response = {"content": [{"type": "text", "text": json.dumps(payload, ensure_ascii=False)}], "isError": False}
         except (ValueError, OSError, subprocess.TimeoutExpired, subprocess.CalledProcessError) as error:
             event["error"] = str(error)
             payload = {"callIndex": self.call_index, "error": str(error)}
             response = {"content": [{"type": "text", "text": json.dumps(payload, ensure_ascii=False)}], "isError": True}
 
+        if self.routing_binding is not None:
+            event["routingBinding"] = self.routing_binding
         self.log_path.parent.mkdir(parents=True, exist_ok=True)
         with self.log_path.open("a", encoding="utf-8") as handle:
             handle.write(json.dumps(event, ensure_ascii=False, sort_keys=True) + "\n")
@@ -228,7 +239,10 @@ def serve(host: EvaluationMcpHost, source: Any = sys.stdin, output: Any = sys.st
         elif method == "ping":
             result = {}
         elif method == "tools/list":
-            result = {"tools": TOOLS}
+            tools = TOOLS
+            if host.routing_binding is not None:
+                tools = [tool for tool in TOOLS if tool["name"] in {"list_files", "read_file"}]
+            result = {"tools": tools}
         elif method == "tools/call":
             result = host.call(str(params.get("name", "")), params.get("arguments", {}))
         else:

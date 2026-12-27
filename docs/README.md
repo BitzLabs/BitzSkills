@@ -12,9 +12,12 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 | TECH | `approved` | 28 |
 | ADR | `accepted` | 103 |
 | ADR | `superseded` | 11 |
-| TASK | `done` | 75 |
+| TASK | `done` | 84 |
+| TASK | `open` | 1 |
+| MS | `active` | 1 |
 | MS | `done` | 1 |
 | MS | `planned` | 1 |
+| PLAN | `active` | 1 |
 | PLAN | `done` | 27 |
 
 ## 章立て目次
@@ -165,6 +168,7 @@ graph LR
   ADR_114["ADR-114#58; 文書の番号の重なりをbitz-sddの読み取りだけのコマンドで見つける"]
   MS_001["MS-001#58; 提案43 第4段（前半）#58; .spec/ 正本化と CI 鮮度検査の確立"]
   MS_002["MS-002#58; 提案43 第4段（後半）#58; ドメイン別厳密 Spec 化と実装・テストのリファイン"]
+  MS_003["MS-003#58; 製品7スキルの評価基盤の確立と品質確認"]
   PLAN_001["PLAN-001#58; 文書のつながりを調べるコマンドを加える（E04）"]
   PLAN_002["PLAN-002#58; 実地の利用で見つけた使いにくさを直す（E03の発見、0.12.0）"]
   PLAN_003["PLAN-003#58; スキルをこのリポジトリの作業に反映し、実地で試す"]
@@ -190,6 +194,7 @@ graph LR
   PLAN_023["PLAN-023#58; bitz-sdd lint の TASK-SIZE でフロントマターを除いた本文だけを数える（提案50 W9）"]
   PLAN_024["PLAN-024#58; bitz-sdd journal の訂正記録で理由の項目名を訂正の理由として分離する（提案50 W8）"]
   PLAN_025["PLAN-025#58; PR #35;606 のスキルと SDD 0.20.0 を作業環境の固定版に反映する"]
+  PLAN_026["PLAN-026#58; 評価基盤の整備と実行環境の隔離"]
   PLAN_027["PLAN-027#58; bitz-sdd 0.21.0（PR #35;609）を作業環境の固定版に反映する"]
   PLAN_028["PLAN-028#58; bitz-sdd に、ほかのブランチも見て番号の空きと重なりを確かめる ids を加える（提案50 W7）"]
   REQ_003["REQ-003#58; 明示reportの保存先をsymlinkへ逸らさない"]
@@ -295,10 +300,20 @@ graph LR
   TASK_069["TASK-069#58; JOURNAL 訂正の理由分離の規範・スキーマ改訂と受入れ fixture を作成する"]
   TASK_070["TASK-070#58; JOURNAL 訂正の理由分離を bitz-sdd（0.21.0）に実装し試験・検証を完了する"]
   TASK_071["TASK-071#58; 7スキルの複製と導入案内を PR #35;606 の統合コミットにそろえる"]
+  TASK_072["TASK-072#58; 公開2件の起動記録から対象外スキルの表示と隔離の課題を調べる"]
+  TASK_073["TASK-073#58; Claude Code の初期化で製品7件の有無と対象外の候補を比較する"]
+  TASK_074["TASK-074#58; 発火評価で製品候補と読取先を制限できる実行環境を比較する"]
+  TASK_075["TASK-075#58; Codex の候補を限定する条件と読取りの成功を確かめる検査を設計する"]
+  TASK_076["TASK-076#58; Codex の発火評価で読取りの成功を一次採点と再採点で照合する"]
+  TASK_077["TASK-077#58; Codex の起動条件と読取経路の隔離を合成環境で検査する"]
+  TASK_078["TASK-078#58; Codex の候補一覧と製品本文を分ける起動構成を検証する"]
+  TASK_079["TASK-079#58; 候補と本文の版を照合し隔離環境から評価用ホストへの接続を検証する"]
   TASK_080["TASK-080#58; 固定の記録と導入の案内を PR #35;609 の統合コミットにそろえる"]
   TASK_081["TASK-081#58; 番号の空きと重なりを確かめる ids の規範・スキーマ・受入れ fixture を作る"]
   TASK_082["TASK-082#58; 番号の空きと重なりを確かめる ids を bitz-sdd（0.22.0）に実装し試験・検証を完了する"]
   TASK_083["TASK-083#58; 番号の空きと重なりを確かめる時点を AGENTS.md に書く"]
+  TASK_084["TASK-084#58; 評価用ホストの接続元と試行ごとの記録を区別できるか検査する"]
+  TASK_085["TASK-085#58; 実行 ID の発行と台帳への記録、評価用ホストの接続制限を設計する"]
   TECH_001["TECH-001#58; 用語集の多義語書き分け・訳語決定・改訂履歴・識別子改名表"]
   TECH_002["TECH-002#58; システム構成"]
   TECH_003["TECH-003#58; 品質属性と安全境界"]
@@ -671,6 +686,9 @@ graph LR
   MS_002 -->|related| REQ_007
   MS_002 -->|related| REQ_008
   MS_002 -->|related| REQ_013
+  MS_003 -->|related| ADR_068
+  MS_003 -->|related| ADR_092
+  MS_003 -->|related| ADR_093
   PLAN_001 -->|exit| REQ_004
   PLAN_002 -->|exit| REQ_005
   PLAN_003 -->|exit| REQ_006
@@ -752,6 +770,10 @@ graph LR
   PLAN_024 -->|related| REQ_033
   PLAN_025 -->|exit| REQ_006
   PLAN_025 -->|related| REQ_006
+  PLAN_026 -->|related| ADR_068
+  PLAN_026 -->|related| ADR_092
+  PLAN_026 -->|related| ADR_093
+  PLAN_026 -->|serves| MS_003
   PLAN_027 -->|exit| REQ_006
   PLAN_027 -->|related| REQ_006
   PLAN_028 -->|exit| ADR_114
@@ -979,6 +1001,44 @@ graph LR
   TASK_070 -->|requires| TASK_069
   TASK_071 -->|x-plan| PLAN_025
   TASK_071 -->|addresses| REQ_006
+  TASK_072 -->|related| ADR_092
+  TASK_072 -->|related| ADR_093
+  TASK_072 -->|x-plan| PLAN_026
+  TASK_072 -->|related| TASK_013
+  TASK_073 -->|related| ADR_092
+  TASK_073 -->|related| ADR_093
+  TASK_073 -->|x-plan| PLAN_026
+  TASK_073 -->|requires| TASK_072
+  TASK_074 -->|related| ADR_092
+  TASK_074 -->|related| ADR_093
+  TASK_074 -->|x-plan| PLAN_026
+  TASK_074 -->|related| TASK_013
+  TASK_074 -->|requires| TASK_073
+  TASK_075 -->|related| ADR_068
+  TASK_075 -->|related| ADR_092
+  TASK_075 -->|related| ADR_093
+  TASK_075 -->|x-plan| PLAN_026
+  TASK_075 -->|requires| TASK_074
+  TASK_076 -->|related| ADR_068
+  TASK_076 -->|related| ADR_092
+  TASK_076 -->|related| ADR_093
+  TASK_076 -->|x-plan| PLAN_026
+  TASK_076 -->|requires| TASK_075
+  TASK_077 -->|related| ADR_068
+  TASK_077 -->|related| ADR_092
+  TASK_077 -->|related| ADR_093
+  TASK_077 -->|x-plan| PLAN_026
+  TASK_077 -->|requires| TASK_076
+  TASK_078 -->|related| ADR_068
+  TASK_078 -->|related| ADR_092
+  TASK_078 -->|related| ADR_093
+  TASK_078 -->|x-plan| PLAN_026
+  TASK_078 -->|requires| TASK_077
+  TASK_079 -->|related| ADR_068
+  TASK_079 -->|related| ADR_092
+  TASK_079 -->|related| ADR_093
+  TASK_079 -->|x-plan| PLAN_026
+  TASK_079 -->|requires| TASK_078
   TASK_080 -->|x-plan| PLAN_027
   TASK_080 -->|addresses| REQ_006
   TASK_081 -->|x-plan| PLAN_028
@@ -989,6 +1049,16 @@ graph LR
   TASK_083 -->|x-plan| PLAN_028
   TASK_083 -->|addresses| REQ_034
   TASK_083 -->|requires| TASK_082
+  TASK_084 -->|related| ADR_068
+  TASK_084 -->|related| ADR_092
+  TASK_084 -->|related| ADR_093
+  TASK_084 -->|x-plan| PLAN_026
+  TASK_084 -->|requires| TASK_079
+  TASK_085 -->|related| ADR_068
+  TASK_085 -->|related| ADR_092
+  TASK_085 -->|related| ADR_093
+  TASK_085 -->|x-plan| PLAN_026
+  TASK_085 -->|requires| TASK_084
   TECH_001 -->|related| REQ_009
   TECH_001 -->|related| REQ_015
   TECH_001 -->|related| REQ_018
