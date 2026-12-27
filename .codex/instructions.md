@@ -22,7 +22,7 @@
 
 - `.codex/skills`は`.agents/skills`へのシンボリックリンクである。使う範囲と優先順位は AGENTS.md の「スキルの利用」に従う
 - PLAN-003 の P2 では、WSL 上の Codex CLI 0.177.4 の `skills/list` に、7つのスキルがそれぞれ1件、`.agents/skills/` のパスで現れた。
-- `fixture-author`と`implementer`への委譲の指示には、スキルを使わないことを書く
+- `fixture-author`と`implementer`への委譲の指示には、スキルを使わないことを書く。`agents/`が示す固定した複製の資料を読むことは、これに当たらない
 
 ## 委譲と検収
 
@@ -30,7 +30,7 @@
 - 実装が難航して別モデルでの調査が必要な場合は、司令塔がモデルを指定した別の調査を行う。
   カスタムエージェントの固定モデルを、起動時の指定で上書きする運用にはしない
 - 独立レビューには作業者と別のエージェントを使い、対象の commit と検証方法を渡す
-- `reviewer` と、`agents/review-process.md` §5 の事情を知らない担当を新しく起動する時は、`spawn_agent` に `fork_turns="none"` を必ず指定する。
+- `reviewer` と、事情を知らない担当（`agents/review-process.md`の「担当と見方の違い」）を新しく起動する時は、`spawn_agent` に `fork_turns="none"` を必ず指定する。
   既定は `all`（道具の説明による）で、親の会話を継ぐ。2026-12-27 に Codex 0.177.4 で、親の依頼文だけに書いた言葉が担当の記録に入ることを1回確かめた（提案51 §7.1）
 - `fixture-author` も `fork_turns="none"` で起動する。司令塔が読んだ Core のソースが、会話から伝わるのを防ぐ
 - サブエージェントは親セッションの権限を継承する。TOML に独自の権限設定を置かない

@@ -72,3 +72,15 @@
   （ADR-073 の後に性能のデータセットが`failed`になり、ADR-089 で作り直した）
 - Gate C を最終集約する前に、実寸上限（生成 fixture 28 件）の監査（`uv run fixtures/core/validate_scale.py`）と
   実行（`uv run fixtures/core/run_conformance.py --core plugins/bitz-core --suite scale`）を実施し結果を記録する（ADR-076 `Decision` 8）
+
+## 使い捨ての検証
+
+fixture に現れない挙動を、実際の Git リポジトリで確かめるときと、一時ファイルを置くときの手順。置き場の決まりは[共通ルール](../AGENTS.md#使い捨ての検証)にある。
+
+- 検証用のリポジトリの中でも、`git add -A`を使わず、パスを指定する
+- 試験の出力の控えや作業用のスクリプトなどの一時ファイルも、同じ置き場に置く。
+  試験と fixture の道具が自分で作り、終わると消す一時ディレクトリ（`tempfile` など）は除く
+- 終わったら、自分が作った`.venv/probe-<名前>/`だけを削除する。削除は
+  `python3 -c "import shutil; shutil.rmtree('.venv/probe-<名前>')"`で行う。この方法をほかのパスに使わない
+- 結果を残す必要がある検証は、提案資料または ADR の`Notes`に、手順と実際の出力を書く。
+  ADR-074 の実装の後は、`sandbox/<名前>/`に独立のワークスペースを作り、仕様文書と結果をコミットする
