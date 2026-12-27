@@ -535,7 +535,7 @@ graph LR
 | `P1` | 要求と決定 | ✅ 通過済 | - |
 | `P2` | 規範・fixture・実装・使い方 | ✅ 通過済 | [TASK-081](archive/TASK-081.md) (`done`), [TASK-082](archive/TASK-082.md) (`done`), [TASK-083](archive/TASK-083.md) (`done`) |
 
-### [PLAN-029](specs/PLAN-029.md): レビューと委譲の手順を配布するスキルへ移し、AGENTS.md を絞る（提案50 の段3） (`draft`)
+### [PLAN-029](specs/PLAN-029.md): レビューと委譲の手順を配布するスキルへ移し、AGENTS.md を絞る（提案50 の段3） (`active`)
 
 | 段階 | タイトル | 通過 | 担当 TASK |
 |---|---|---|---|
