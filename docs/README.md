@@ -200,6 +200,7 @@ graph LR
   PLAN_027["PLAN-027#58; bitz-sdd 0.21.0（PR #35;609）を作業環境の固定版に反映する"]
   PLAN_028["PLAN-028#58; bitz-sdd に、ほかのブランチも見て番号の空きと重なりを確かめる ids を加える（提案50 W7）"]
   PLAN_029["PLAN-029#58; レビューと委譲の手順を配布するスキルへ移し、AGENTS.md を絞る（提案50 の段3）"]
+  PLAN_030["PLAN-030#58; スキルと CLI を、ほかのプロジェクトに導入して使えるようにする（提案52）"]
   REQ_003["REQ-003#58; 明示reportの保存先をsymlinkへ逸らさない"]
   REQ_004["REQ-004#58; 仕様文書と拡張の文書のつながりを調べる"]
   REQ_005["REQ-005#58; 実地の利用で見つけたbitz-sddの使いにくさを直す"]
@@ -797,6 +798,11 @@ graph LR
   PLAN_029 -->|related| REQ_035
   PLAN_029 -->|exit| REQ_036
   PLAN_029 -->|related| REQ_036
+  PLAN_030 -->|related| ADR_016
+  PLAN_030 -->|related| ADR_115
+  PLAN_030 -->|related| PLAN_026
+  PLAN_030 -->|related| REQ_036
+  PLAN_030 -->|related| TECH_005
   REQ_011 -->|related| REQ_010
   REQ_015 -->|related| REQ_009
   REQ_015 -->|related| REQ_010
