@@ -1,7 +1,7 @@
 # bitz-sdd の fixture の形式
 
 本書は、`bitz-sdd` の受入れに使う fixture の形と、それを実行する道具の契約を定める（ADR-091 の Decision 4）。
-fixture の期待値は、[01_共通契約.md](01_共通契約.md)、[02_note.md](02_note.md)、[04_journal.md](04_journal.md)、[05_spike.md](05_spike.md)、[06_ms.md](06_ms.md)、[07_plan.md](07_plan.md)、[08_plan_status.md](08_plan_status.md)、[09_write_commands.md](09_write_commands.md)、[10_plan_pass.md](10_plan_pass.md)、[11_links.md](11_links.md)、[12_glossary.md](12_glossary.md)、[13_doc_build.md](13_doc_build.md)、[14_scope.md](14_scope.md)、[15_lint_diff.md](15_lint_diff.md)、[16_task_done.md](16_task_done.md) と `schemas/` だけを根拠に決め、実装を読んで合わせない。
+fixture の期待値は、[01_共通契約.md](01_共通契約.md)、[02_note.md](02_note.md)、[04_journal.md](04_journal.md)、[05_spike.md](05_spike.md)、[06_ms.md](06_ms.md)、[07_plan.md](07_plan.md)、[08_plan_status.md](08_plan_status.md)、[09_write_commands.md](09_write_commands.md)、[10_plan_pass.md](10_plan_pass.md)、[11_links.md](11_links.md)、[12_glossary.md](12_glossary.md)、[13_doc_build.md](13_doc_build.md)、[14_scope.md](14_scope.md)、[15_lint_diff.md](15_lint_diff.md)、[16_task_done.md](16_task_done.md)、[17_ids.md](17_ids.md) と `schemas/` だけを根拠に決め、実装を読んで合わせない。
 
 ## 1. 置き場
 

@@ -1,0 +1,591 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ids-result.schema.json",
+  "$comment": "bitz-sdd ids next と ids check の --format json の結果（spec/17_ids.md §6）。operation で形を選ぶ。$defs/rules は ids の定数の正本である",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/idsNext"
+    },
+    {
+      "$ref": "#/$defs/idsCheck"
+    }
+  ],
+  "$defs": {
+    "documentId": {
+      "type": "string",
+      "pattern": "^(?:REQ|TECH|ADR|TASK|PLAN|MS|NOTE)-[0-9]{3,}$",
+      "not": {
+        "pattern": "[\\n\\r]"
+      }
+    },
+    "path": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)"
+    },
+    "worktreePath": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)"
+    },
+    "place": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "name",
+        "worktree"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "branch",
+            "remote",
+            "worktree-head",
+            "worktree-files"
+          ]
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "worktree": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/worktreePath"
+            }
+          ]
+        }
+      },
+      "if": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "branch",
+              "remote"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "worktree": {
+            "type": "null"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "worktree": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "idsNext": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "tool",
+        "toolVersion",
+        "operation",
+        "status",
+        "kind",
+        "ids",
+        "max",
+        "places",
+        "unseen",
+        "diagnostics"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": "1.0"
+        },
+        "tool": {
+          "const": "bitz-sdd"
+        },
+        "toolVersion": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+        },
+        "operation": {
+          "const": "ids-next"
+        },
+        "status": {
+          "enum": [
+            "passed",
+            "error"
+          ]
+        },
+        "kind": {
+          "enum": [
+            "REQ",
+            "TECH",
+            "ADR",
+            "TASK",
+            "PLAN",
+            "MS",
+            "NOTE"
+          ]
+        },
+        "ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/documentId"
+          },
+          "uniqueItems": true
+        },
+        "max": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "number",
+                "found"
+              ],
+              "properties": {
+                "number": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "found": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "id",
+                      "place",
+                      "path"
+                    ],
+                    "properties": {
+                      "id": {
+                        "$ref": "#/$defs/documentId"
+                      },
+                      "place": {
+                        "$ref": "#/$defs/place"
+                      },
+                      "path": {
+                        "$ref": "#/$defs/path"
+                      }
+                    }
+                  },
+                  "uniqueItems": true,
+                  "minItems": 1
+                }
+              }
+            }
+          ]
+        },
+        "places": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "refs",
+                "worktreeHeads",
+                "worktreeFiles"
+              ],
+              "properties": {
+                "refs": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "worktreeHeads": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "worktreeFiles": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          ]
+        },
+        "unseen": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "worktree"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "worktree": {
+                "$ref": "#/$defs/worktreePath"
+              }
+            }
+          },
+          "uniqueItems": true
+        },
+        "diagnostics": {
+          "type": "array",
+          "items": {
+            "$ref": "lint-result.schema.json#/$defs/diagnostic"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "error"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "places": {
+                "type": "null"
+              },
+              "unseen": {
+                "maxItems": 0
+              },
+              "diagnostics": {
+                "minItems": 1,
+                "maxItems": 1
+              },
+              "ids": {
+                "maxItems": 0
+              },
+              "max": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "places": {
+                "type": "object"
+              },
+              "diagnostics": {
+                "maxItems": 0
+              },
+              "ids": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "idsCheck": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "tool",
+        "toolVersion",
+        "operation",
+        "status",
+        "base",
+        "added",
+        "overlaps",
+        "places",
+        "unseen",
+        "diagnostics"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": "1.0"
+        },
+        "tool": {
+          "const": "bitz-sdd"
+        },
+        "toolVersion": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+        },
+        "operation": {
+          "const": "ids-check"
+        },
+        "status": {
+          "enum": [
+            "passed",
+            "failed",
+            "error"
+          ]
+        },
+        "base": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$",
+            "not": {
+              "pattern": "[\\n\\r]"
+            }
+          },
+          "uniqueItems": true
+        },
+        "added": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "paths"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/documentId"
+              },
+              "paths": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/path"
+                },
+                "uniqueItems": true,
+                "minItems": 1
+              }
+            }
+          },
+          "uniqueItems": true
+        },
+        "overlaps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "paths",
+              "found"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/documentId"
+              },
+              "paths": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/path"
+                },
+                "uniqueItems": true,
+                "minItems": 1
+              },
+              "found": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "place",
+                    "path",
+                    "same"
+                  ],
+                  "properties": {
+                    "place": {
+                      "$ref": "#/$defs/place"
+                    },
+                    "path": {
+                      "$ref": "#/$defs/path"
+                    },
+                    "same": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    }
+                  }
+                },
+                "uniqueItems": true,
+                "minItems": 1
+              }
+            }
+          },
+          "uniqueItems": true
+        },
+        "places": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "refs",
+                "worktreeHeads",
+                "worktreeFiles"
+              ],
+              "properties": {
+                "refs": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "worktreeHeads": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "worktreeFiles": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          ]
+        },
+        "unseen": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "worktree"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "worktree": {
+                "$ref": "#/$defs/worktreePath"
+              }
+            }
+          },
+          "uniqueItems": true
+        },
+        "diagnostics": {
+          "type": "array",
+          "items": {
+            "$ref": "lint-result.schema.json#/$defs/diagnostic"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "error"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "places": {
+                "type": "null"
+              },
+              "unseen": {
+                "maxItems": 0
+              },
+              "diagnostics": {
+                "minItems": 1,
+                "maxItems": 1
+              },
+              "base": {
+                "maxItems": 0
+              },
+              "added": {
+                "maxItems": 0
+              },
+              "overlaps": {
+                "maxItems": 0
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "places": {
+                "type": "object"
+              },
+              "diagnostics": {
+                "maxItems": 0
+              },
+              "base": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "failed"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "added": {
+                "minItems": 1
+              },
+              "overlaps": {
+                "minItems": 1
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "overlaps": {
+                "maxItems": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    "rules": {
+      "$comment": "ids の定数（spec/17_ids.md）。検証には使わない。実装はここから読み、別に持たない",
+      "const": {
+        "kinds": {
+          "REQ": {
+            "directory": ".spec/requirements",
+            "recursive": true
+          },
+          "TECH": {
+            "directory": ".spec/technical",
+            "recursive": true
+          },
+          "ADR": {
+            "directory": ".spec/decisions",
+            "recursive": true
+          },
+          "TASK": {
+            "directory": ".spec/tasks",
+            "recursive": true
+          },
+          "PLAN": {
+            "directory": ".spec/plans",
+            "recursive": false
+          },
+          "MS": {
+            "directory": ".spec/plans",
+            "recursive": false
+          },
+          "NOTE": {
+            "directory": ".spec/notes",
+            "recursive": false
+          }
+        },
+        "fileNamePattern": "^(REQ|TECH|ADR|TASK|PLAN|MS|NOTE)-([0-9]{3,})(-.+)?\\.md$",
+        "minimumDigits": 3,
+        "countPattern": "^[1-9][0-9]{0,2}$",
+        "defaultCount": 1,
+        "textPlaceLimit": 5
+      }
+    }
+  }
+}
