@@ -1,7 +1,7 @@
 ---
 id: PLAN-030
 title: "スキルと CLI を、ほかのプロジェクトに導入して使えるようにする（提案52）"
-status: draft
+status: active
 relations:
   related:
     - ADR-016
