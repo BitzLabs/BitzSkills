@@ -1,7 +1,7 @@
-対象: 78e25a8f68670faa52c58006338cd258e40140e2
+対象: 3e5a350ed50d6c4519d18805fca369b3f6c22f46
 コマンド（ファイルごとに8つまで並べて実行）: PYTHONPATH=plugins/bitz-core/src uv run --project plugins/bitz-core --with jsonschema==4.23.0 python -m unittest discover -s tests/skills -p '<ファイル>'
 
-skills: ファイル 38、試験 498件、終了コード0以外 0
+skills: ファイル 39、試験 532件、終了コード0以外 0
 
 test_core_skill_commands: Ran 3 tests、OK、exit 0
 test_eval_action_driver: Ran 7 tests、OK、exit 0
@@ -10,8 +10,9 @@ test_eval_action_preparation: Ran 5 tests、OK、exit 0
 test_eval_action_primary: Ran 9 tests、OK、exit 0
 test_eval_action_records: Ran 9 tests、OK、exit 0
 test_eval_action_trace: Ran 13 tests、OK、exit 0
-test_eval_cli: Ran 13 tests、OK、exit 0
-test_eval_runtime_drivers: Ran 13 tests、OK、exit 0
+test_eval_cli: Ran 24 tests、OK、exit 0
+test_eval_routing_reads: Ran 20 tests、OK、exit 0
+test_eval_runtime_drivers: Ran 16 tests、OK、exit 0
 test_eval_runtime_ledger: Ran 12 tests、OK、exit 0
 test_eval_runtime_runner_and_mcp: Ran 7 tests、OK、exit 0
 test_eval_suite_actions: Ran 10 tests、OK、exit 0
