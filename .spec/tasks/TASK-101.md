@@ -1,7 +1,7 @@
 ---
 id: "TASK-101"
 title: "事情を知らない担当に、加えた資料だけでレビューと委譲を行わせる"
-status: "open"
+status: "done"
 relations:
   addresses: [REQ-035:AC-17]
 changes:

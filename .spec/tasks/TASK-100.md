@@ -1,7 +1,7 @@
 ---
 id: "TASK-100"
 title: "レビューと委譲の資料をスキルに加え、入口と番号の節をそろえる"
-status: "open"
+status: "done"
 relations:
   addresses: [REQ-035:AC-01, REQ-035:AC-02, REQ-035:AC-03, REQ-035:AC-04, REQ-035:AC-05, REQ-035:AC-06, REQ-035:AC-07, REQ-035:AC-08, REQ-035:AC-09, REQ-035:AC-10, REQ-035:AC-11, REQ-035:AC-12, REQ-035:AC-13, REQ-035:AC-14, REQ-035:AC-15, REQ-035:AC-16, REQ-035:AC-17, REQ-035:AC-18, REQ-035:AC-19]
 changes:
