@@ -1,4 +1,4 @@
-# bitz-quality 0.1.8
+# bitz-quality
 
 BitzSkills 2系の品質計画と独立レビューの試作版。
 `skills/quality-plan/SKILL.md`は変更リスクと必要な証拠を計画し、
@@ -45,7 +45,7 @@ current_gateは今回の判定用、historicalは過去参照、expected_negativ
 過去・期待した不適合は現在の通過証拠に代用しない。分類の真実性と元JSONの適合性は一次資料で別に検分する。
 計画のnotRunとレビューのnotRerunは証拠IDと取得可否を保持し、未取得をcollectedEvidenceへ載せない。
 再実行しなくても取得済み一次結果を直接検分できる場合は、根拠を記録して必須証拠の十分性を判断する。
-SDDの確定変更の入力は既存のevals/skills/schemas/handoff.schema.jsonを使い、そのフィールドを拡張しない。
+SDDの確定変更の入力は、`sdd-implement` スキルが持つ引渡しの形式（`handoff.schema.json`）を使い、そのフィールドを拡張しない。
 品質計画は別文書で、独立レビュー結果や取得済み証拠として渡さない。
 レビューは計画のrisk指定がなくても一次資料から観点と最低リスクを導出する。
 riskAssessmentは確認した最低帯と根拠、riskBandは全体の暫定分類を保持する。既知の最低帯をnullや低い帯へ戻さない。
@@ -54,44 +54,37 @@ Q2/Q3の品質計画は必須証拠ID quality-planで取得/不足を明示す�
 0.1.2の最初のレビュー比較も2件で停止し、共通形式規則を揃えた別条件のQR-001は両variant各2反復・4件が限定適合した。
 固定条件はQ2以上の安全観点と品質計画不足の保持であり、全帯の分類・比較優位・Phase3・Skill Gateは未認定。
 
-正本はADR-060、品質属性と安全境界、SDDフロー、提案30の品質管理と公開引渡し契約。
-
-```text
-PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=<worktree絶対パス>/plugins/bitz-core/src:<ruamel.yaml-0.19.1のパス> \
-  python3 -B tests/skills/test_quality_contracts.py
-```
-
-検査は合成workspaceの公開CLIを読取り実行し、偽のready、証拠不足、未成立の独立性、重大事項の相殺を拒否する。
-製品の実証、モデル評価、総合品質の認定とは別の検査である。
+規範は[仕様書](https://github.com/BitzLabs/BitzSkills/blob/main/docs/README.md)にある。導入の手順は[ルートの README](https://github.com/BitzLabs/BitzSkills#readme)にある。
 
 ## 記録補助スクリプト（quality_doc.py）
 
 [scripts/quality_doc.py](scripts/quality_doc.py)（純粋核: [scripts/quality_core.py](scripts/quality_core.py)）は、`plan.json`・`review.json` のひな形生成、Core 観測結果の取込み、証拠ファイルの SHA-256 記入を機械的に補助するスタンドアロン CLI である。
+`<bitz-quality>` は、このプラグインのディレクトリに読み替える。
 すべてのサブコマンドは標準出力に `certifiesQuality: false` を含む JSON を返し、品質の合否・リスク判断・独立性・承認を認定しない。`decision` や `planningStatus` は自動で昇格させず、更新後に明示更新が必要な差分が残る場合は `validationErrors` に返す。
 
 ```text
 # 1. plan.json のひな形生成（既存ファイルがある場合は --overwrite なしで拒否）
-uv run --project plugins/bitz-core --with jsonschema==4.23.0 \
-  python plugins/bitz-quality/scripts/quality_doc.py init-plan \
+uv run --no-project --python 3.12 --with jsonschema==4.23.0 \
+  python <bitz-quality>/scripts/quality_doc.py init-plan \
   --output .spec/extensions/bitz-quality/TASK-060/plan.json \
   --band Q2 --commit <40桁hex> --origin REQ-028 --origin TASK-060
 
 # 2. review.json のひな形生成（--plan から required 証拠と riskBand を引継ぎ）
-uv run --project plugins/bitz-core --with jsonschema==4.23.0 \
-  python plugins/bitz-quality/scripts/quality_doc.py init-review \
+uv run --no-project --python 3.12 --with jsonschema==4.23.0 \
+  python <bitz-quality>/scripts/quality_doc.py init-review \
   --output .spec/extensions/bitz-quality/TASK-060/review.json \
   --plan .spec/extensions/bitz-quality/TASK-060/plan.json \
   --commit <40桁hex> --impl-run-id <実装ID> --review-run-id <レビューID>
 
 # 3. Core 出力の取込み（実バイト列の SHA-256 と元 JSON を保持。--replace で同一 operation/role を置換）
-uv run --project plugins/bitz-core --with jsonschema==4.23.0 \
-  python plugins/bitz-quality/scripts/quality_doc.py add-core \
+uv run --no-project --python 3.12 --with jsonschema==4.23.0 \
+  python <bitz-quality>/scripts/quality_doc.py add-core \
   .spec/extensions/bitz-quality/TASK-060/review.json \
   --input <Core出力JSON> --source <記録用パス> --argv bitz check --format json
 
 # 4. 証拠ファイルの SHA-256 記入・再計算（安全な相対パスのみ許可、シンボリックリンク拒否）
-uv run --project plugins/bitz-core --with jsonschema==4.23.0 \
-  python plugins/bitz-quality/scripts/quality_doc.py update-evidence \
+uv run --no-project --python 3.12 --with jsonschema==4.23.0 \
+  python <bitz-quality>/scripts/quality_doc.py update-evidence \
   .spec/extensions/bitz-quality/TASK-060/review.json \
   --workspace . \
   --evidence quality-plan=.spec/extensions/bitz-quality/TASK-060/plan.json \
@@ -100,8 +93,8 @@ uv run --project plugins/bitz-core --with jsonschema==4.23.0 \
 # 5. 後続の無関係な変更で古くなった品質証拠への再確認記録（revalidated）の付与
 #    元の subjectCommit・source・sha256 は変更しない。--at 省略時は UTC ISO 8601 日時を補完する。
 #    既に revalidated がある要素を上書きする場合は --replace を付ける。
-uv run --project plugins/bitz-core --with jsonschema==4.23.0 \
-  python plugins/bitz-quality/scripts/quality_doc.py revalidate-evidence \
+uv run --no-project --python 3.12 --with jsonschema==4.23.0 \
+  python <bitz-quality>/scripts/quality_doc.py revalidate-evidence \
   .spec/extensions/bitz-quality/TASK-060/review.json \
   --evidence-id quality-plan --evidence-id diff-review \
   --commit <再確認コミット40桁hex> \

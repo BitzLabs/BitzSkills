@@ -1,0 +1,392 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "quality-plan",
+  "advisory": true,
+  "planningStatus": "proposed",
+  "subjectCommit": "c0969cf561aabb12c8c3bede180390ce4b70d456",
+  "originIds": [
+    "REQ-037:AC-03",
+    "REQ-037:AC-04",
+    "REQ-037:AC-05",
+    "REQ-037:AC-06",
+    "REQ-037:AC-07",
+    "REQ-037:AC-08"
+  ],
+  "goal": "4つのプラグインを、このリポジトリの外で導入しても参照が切れず、版の上げ忘れを公開の前に見つけられる形にする",
+  "risk": {
+    "band": "Q2",
+    "rationale": "配布の公開の契約と、公開の手順を変える。消せないタグの前提になる",
+    "areas": {
+      "function": {
+        "minimumBand": "Q2",
+        "rationale": "配布の形と版の規則は、導入先が頼る公開の契約になる",
+        "openQuestions": []
+      },
+      "data": {
+        "minimumBand": "Q0",
+        "rationale": "データを扱わない",
+        "openQuestions": []
+      },
+      "security": {
+        "minimumBand": "Q1",
+        "rationale": "公開と承認の規則の文書を移す。写し漏れると、承認の要る操作の条件が抜ける。公開する README に手元のパスと秘密を書かない",
+        "openQuestions": []
+      },
+      "compatibility": {
+        "minimumBand": "Q2",
+        "rationale": "CLI の動作、スキルの入口と説明文を変えない。版を上げるので、受入れの fixture の版の値を替える",
+        "openQuestions": []
+      },
+      "reliability": {
+        "minimumBand": "Q2",
+        "rationale": "版の検査は、Git を読めない時やタグがない時に、黙って通ってはならない",
+        "openQuestions": []
+      },
+      "performance": {
+        "minimumBand": "Q0",
+        "rationale": "実行の時間に関わる変更をしない",
+        "openQuestions": []
+      },
+      "supply-chain": {
+        "minimumBand": "Q1",
+        "rationale": "導入の手順が示すタグと、PyPI の別のプロジェクトを入れさせない注意を保つ。依存は加えない",
+        "openQuestions": []
+      },
+      "operations": {
+        "minimumBand": "Q2",
+        "rationale": "版のタグの規則と公開の手順を改める。TECH-005 は承認済みの文書である",
+        "openQuestions": []
+      }
+    },
+    "downgradeApproval": null
+  },
+  "flow": "full",
+  "independentReviewPlanned": true,
+  "evidencePlan": [
+    {
+      "evidenceId": "requirements",
+      "priority": "required",
+      "reason": "REQ-037 と ADR-116 への適合",
+      "checksCondition": "AC-03〜AC-08 と、ADR-116 の Decision 3〜6 と 9 に反するものがない",
+      "method": "一次文書と差分の読み取り",
+      "command": null,
+      "cwd": ".",
+      "safetyPrerequisites": [],
+      "owner": "reviewer"
+    },
+    {
+      "evidenceId": "procedures-inventory",
+      "priority": "required",
+      "reason": "移す前の保守者向けの手順の行き先",
+      "checksCondition": "行き先のない手順と、緩んだ条件がない",
+      "method": "一覧と移した文書の照合",
+      "command": null,
+      "cwd": ".",
+      "safetyPrerequisites": [],
+      "owner": "reviewer"
+    },
+    {
+      "evidenceId": "distribution-tests",
+      "priority": "required",
+      "reason": "arch の層。配布の形と参照の検査",
+      "checksCondition": "tests/skills が全件通過し、違反を1つ入れた写しで失敗する",
+      "method": "unittest",
+      "command": [
+        "uv",
+        "run",
+        "--project",
+        "plugins/bitz-core",
+        "--with",
+        "jsonschema==4.23.0",
+        "python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/skills",
+        "-p",
+        "test_*.py"
+      ],
+      "cwd": ".",
+      "safetyPrerequisites": [
+        "PYTHONPATH に plugins/bitz-core/src を足す"
+      ],
+      "owner": "implementer"
+    },
+    {
+      "evidenceId": "release-check-tests",
+      "priority": "required",
+      "reason": "unit と integration の層。版の検査",
+      "checksCondition": "純粋核と、一時の Git リポジトリを使う外殻の試験が通る。定義がない時、スキーマだけの変更、定義を進める変更、タグがない時を含む",
+      "method": "unittest",
+      "command": [
+        "bash",
+        "-c",
+        "uv run --project plugins/bitz-core --with ruff==0.17.8 --with coverage==7.18.0 python tests/bitz-core/run_test_files.py tests/tools/test_*.py"
+      ],
+      "cwd": ".",
+      "safetyPrerequisites": [
+        "一時の Git リポジトリだけに書く"
+      ],
+      "owner": "implementer"
+    },
+    {
+      "evidenceId": "sdd-regression",
+      "priority": "required",
+      "reason": "版を上げた bitz-sdd の回帰",
+      "checksCondition": "単体試験が通り、受入れの fixture の監査が問題0件で、全件一致する",
+      "method": "unittest と fixture の実行",
+      "command": [
+        "uv",
+        "run",
+        "fixtures/bitz-sdd/run_fixtures.py",
+        "--jobs",
+        "6"
+      ],
+      "cwd": ".",
+      "safetyPrerequisites": [],
+      "owner": "implementer"
+    },
+    {
+      "evidenceId": "arch-direction",
+      "priority": "required",
+      "reason": "依存の向きと循環",
+      "checksCondition": "版の検査の純粋核が、入出力と Git を扱うモジュールを読み込まない",
+      "method": "読み取りと試験",
+      "command": null,
+      "cwd": ".",
+      "safetyPrerequisites": [],
+      "owner": "reviewer"
+    },
+    {
+      "evidenceId": "branch-explanation",
+      "priority": "required",
+      "reason": "純粋核の分岐の計測と説明",
+      "checksCondition": "変えた純粋核の分岐の計測の結果があり、通っていない分岐を説明する",
+      "method": "coverage",
+      "command": null,
+      "cwd": ".",
+      "safetyPrerequisites": [],
+      "owner": "implementer"
+    },
+    {
+      "evidenceId": "performance",
+      "priority": "not_applicable",
+      "reason": "性能",
+      "checksCondition": "実行の時間に関わる変更がない",
+      "method": "適用外",
+      "command": null,
+      "cwd": ".",
+      "safetyPrerequisites": [],
+      "owner": "implementer"
+    }
+  ],
+  "coreResults": [
+    {
+      "operation": "context",
+      "status": "passed",
+      "exitCode": 0,
+      "source": ".venv/probe-task105/ctx-i.json",
+      "sha256": "2cbb58899478318786000ac80f6e0ef75aeae696d9da2e11892a02e687bc3ca7",
+      "subjectCommit": "c0969cf561aabb12c8c3bede180390ce4b70d456",
+      "role": "current_gate",
+      "roleReason": "Core current_gate observation",
+      "argv": [
+        "bitz",
+        "context",
+        "TASK-105",
+        "--purpose",
+        "interpret",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "context",
+        "status": "passed",
+        "purpose": "interpret",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "roots": [
+          "TASK-105"
+        ],
+        "contextDigest": "sha256:935bcc0d7701cad0c063dc533df2a7743aa1f8fbcb7358e4996c67e6d1f473eb",
+        "revision": {
+          "commit": "c0969cf561aabb12c8c3bede180390ce4b70d456",
+          "dirty": false
+        },
+        "resolution": {
+          "complete": true,
+          "documentCount": 2,
+          "unresolvedStrongRelations": 0
+        },
+        "projection": {
+          "detail": "standard",
+          "expanded": []
+        },
+        "documents": [
+          {
+            "id": "TASK-105",
+            "kind": "task",
+            "status": "open",
+            "role": "root",
+            "path": ".spec/tasks/TASK-105.md",
+            "projection": "full",
+            "reachedBy": [
+              "root"
+            ],
+            "statementRefs": [],
+            "frontmatter": {
+              "id": "TASK-105",
+              "title": "4つのプラグインを、このリポジトリの外で導入して使える形に整える",
+              "status": "open",
+              "relations": {
+                "addresses": [
+                  "REQ-037:AC-03",
+                  "REQ-037:AC-04",
+                  "REQ-037:AC-05",
+                  "REQ-037:AC-06",
+                  "REQ-037:AC-07",
+                  "REQ-037:AC-08"
+                ]
+              },
+              "changes": [
+                ".github/workflows/ci.yml",
+                ".spec/bitz.yaml",
+                ".spec/decisions/ADR-016.md",
+                ".spec/decisions/ADR-090.md",
+                ".spec/decisions/ADR-091.md",
+                ".spec/extensions/bitz-quality/TASK-105/",
+                ".spec/extensions/bitz-sdd/TASK-105/",
+                ".spec/requirements/REQ-037.md",
+                ".spec/technical/TECH-005.md",
+                "AGENTS.md",
+                "README.md",
+                "agents/",
+                "fixtures/bitz-sdd/",
+                "plugins/",
+                "tests/bitz-sdd/",
+                "tests/skills/",
+                "tests/tools/"
+              ]
+            },
+            "bodyText": "# TASK-105 4つのプラグインを、このリポジトリの外で導入して使える形に整える\n\n## Objective\n\nADR-116 を効かせる最初の変更である。導入の定義とタグはまだ置かない（TASK-108）。\n\n- ルートに README を作る。Core の CLI の導入、更新、取り除く手順と、スキルをまだ公開していないことを書く。\n- 4つのプラグインに `LICENSE` と `.claude-plugin/plugin.json` をそろえ、`bitz-github` に README を加える。`plugins/` を変えるので、4つの版を上げる。`bitz-sdd` は CLI の版も上がるので、受入れの fixture の版の値（`toolVersion` と `TOOL_VERSION`）だけを、`fixture-author` が別のコミットで替える。\n- 読まれるファイルから、外を指す参照をなくす。保守者向けの手順（試験、公開、タグの付け方）は `agents/` に移す。移す時に、Core の公開の手順から `plugin.json` と CLI の版の一致を外し、`bitz-sdd` の README から `bitz-sdd-v<版>` のタグと、手元のディレクトリからの導入を外す。\n- 引渡しの形式（`evals/skills/schemas/handoff.schema.json`）は、`sdd-implement` の参照資料に写しを置き、同じ内容であることを試験で確かめる。`evals/` は変えない。`bitz-quality` からは、スキルの名前で示す。\n- 版の検査の道具を作る。比べる元は、基準版（`main`）の定義が指すタグとし、作業ツリーの定義は使わない。タグを引数で指すこともできる。比べる先は、定義を変える PR では新しい定義が指すタグの内容、タグを付ける前は対象のコミットの内容とする。CI では、定義を変える PR でだけ動かす。タグを付ける前は、公開の手順の中で動かす。\n- TECH-005 §1、`AGENTS.md` の版のタグの規則と公開の手順の場所を、提案52 §7.1 と §7.3 の案で改める。TECH-005 は、改めることの承認を得てから `draft` に戻してコミットし、直した文を示して再承認を得る。`approved` に戻るまで、`main` に統合しない。\n- `bitz-quality` の `core-compatibility.json` の `pluginVersion` が、CLI の版と分かるようにする。\n- ADR-016、ADR-090、ADR-091 の `Notes` と `Revision History` に、ADR-116 による改訂を書き足す。\n\nCore の CLI のソースと、CLI の動作は変えない。固定した複製（`.agents/`）も変えない。\n\n構造メモ:\n\n- 責務: 配布物の試験は「1つのチェックアウトの中で、プラグインが REQ-037 の形を満たすか」を、版の検査の道具は「組合せのタグの時から変わったプラグインの版が、大きくなっているか」を判定する。\n- 境界: 版の検査の純粋核は、プラグインごとの、変わったファイルの一覧、前の版、今の版を受け取り、上げ忘れの一覧を返す。Git の読み取りと、定義の読み込みは外殻が行う。道具は書き込まない。\n- 試験の層: AC-03、AC-04、AC-05、AC-08 は `arch`（`tests/skills/`）。AC-06 は、純粋核を `unit`、一時の Git リポジトリを使う外殻を `integration`（どちらも `tests/tools/`）。AC-07 は、文を `arch` で、導入先での動きを TASK-107 で確かめる。\n\n## Completion Criteria\n\n- REQ-037 の AC-03〜AC-08 の試験が `tests` に登録され、`bitz-sdd record verify` が `passed` になる。AC-06 は、定義がない時に比べないことと、`bitz-quality` のスキーマだけを変えた時に `bitz-sdd` の上げ忘れを見つけること、定義を新しいタグに進める変更でも前のタグからの上げ忘れを見つけることも試験する。\n- どの試験も、違反を1つ入れた写しで失敗する。\n- 移す前の保守者向けの手順に、行き先のないものがない。\n- TECH-005 が、直した文について利用者の承認を得て `approved` に戻っている。\n- 基準版との差で、`plugins/bitz-core/src/` に変更がなく、`plugins/bitz-sdd/src/` の変更が版の値だけである。\n- 前からある試験が通る。`fixtures/bitz-sdd/` の監査が問題0件で、受入れが全件一致する。\n- 品質計画、証拠、独立の品質レビューが記録され、`critical` と `major` の指摘が残っていない。\n",
+            "untrustedText": true
+          },
+          {
+            "id": "REQ-037",
+            "kind": "requirement",
+            "status": "approved",
+            "role": "requirement",
+            "path": ".spec/requirements/REQ-037.md",
+            "projection": "full",
+            "reachedBy": [
+              "addresses:TASK-105"
+            ],
+            "statementRefs": [
+              "REQ-037:AC-01",
+              "REQ-037:AC-02",
+              "REQ-037:AC-03",
+              "REQ-037:AC-04",
+              "REQ-037:AC-05",
+              "REQ-037:AC-06",
+              "REQ-037:AC-07",
+              "REQ-037:AC-08"
+            ],
+            "frontmatter": {
+              "id": "REQ-037",
+              "title": "ほかのプロジェクトが、書かれた手順だけでスキルと CLI を導入し更新できる",
+              "status": "approved",
+              "relations": {
+                "related": [
+                  "REQ-019"
+                ]
+              }
+            },
+            "bodyText": "# REQ-037 ほかのプロジェクトが、書かれた手順だけでスキルと CLI を導入し更新できる\n\n## Intent\n\nこのリポジトリを写さなくても、README の手順だけで、スキルと2つの CLI を導入し、更新し、取り除けるようにする。決定は ADR-116 にある。\n\n- 定義: `.claude-plugin/marketplace.json`\n- 組合せのタグ: `skills-v<版>`（ADR-116 の `Decision` 2）\n- 導入されるファイル: `plugins/<名前>/` の下の、Git で管理するすべてのファイル\n- 読まれるファイル: 導入されるファイルのうち、スキルの文書、README、スキルの道具と CLI が実行の時に読むファイル。ソースの注釈と、作り手向けの規範（`spec/`）、ビルドか開発の実行だけで読むパスは含まない\n- 外を指す参照: プラグインのディレクトリの外のファイルを指すリンクか、リポジトリの中のパス。開ける URL は含まない。説明のための例のパスは、試験の一覧に理由を付けて挙げたものだけを除く\n\n## Acceptance Criteria\n\n- [REQ-037:AC-01] [ACTOR:Repository] [WHERE] 定義がある場合 [MUST] [THEN] ルートの README に、対象の CLI ごとのスキルの導入、更新、取り除く手順、`bitz` と `bitz-sdd` の導入、更新、取り除く手順、動作を確かめた CLI の版、確かめていない CLI を示し、4つのプラグインの README は、その URL を示す。\n- [REQ-037:AC-02] [ACTOR:Repository] [WHERE] 定義がある場合 [MUST] [THEN] 定義は、`plugins/` にある4つのプラグインだけを載せ、それぞれを、存在する同じ組合せのタグで固定する。\n- [REQ-037:AC-03] [ACTOR:Repository] [ALWAYS] [MUST] [CONSTRAINT] プラグインごとの `plugin.json` と `.claude-plugin/plugin.json` の、名前、版、説明が一致する。\n- [REQ-037:AC-04] [ACTOR:Repository] [ALWAYS] [MUST] [CONSTRAINT] 読まれるファイルに、外を指す参照を持たない。\n- [REQ-037:AC-05] [ACTOR:Repository] [ALWAYS] [MUST] [CONSTRAINT] 4つのプラグインに使用許諾の全文を持つ。\n- [REQ-037:AC-06] [ACTOR:Repository] [IF_ERROR] `main` の定義が指すタグの時から、導入されるファイルが変わったのに、版が大きくなっていないプラグインがある場合（`bitz-sdd` では、同梱する `plugins/bitz-quality/schemas/` の変更も含む） [MUST] [THEN] 組合せのタグを付ける前の検査と、定義を進める変更の検査が、失敗する。定義がまだなければ、比べない。\n- [REQ-037:AC-07] [ACTOR:Skills] [IF_ERROR] スキルが使う `bitz` か `bitz-sdd` がない場合 [MUST] [THEN] 導入先で開ける手順を示す。\n- [REQ-037:AC-08] [ACTOR:Repository] [ALWAYS] [MUST] [CONSTRAINT] 導入先に示す手順は、スキルでは定義か、定義と同じ組合せのタグ、`bitz-sdd` の CLI では同じ組合せのタグ、Core の CLI では、スキルの本文に書いた使える範囲に入る `v<版>` を指し、どのタグも存在する。`main` の先端からの導入を示さず、プラグインの中のファイルに、版のタグを書いた導入の手順を置かない。\n\n## Verification\n\n- AC-01〜AC-06、AC-08 は、このリポジトリの試験で確かめる予定。AC-07 は、文の試験と、見本のプロジェクトで確かめる予定。\n- 書かれた手順で導入と更新ができることは、見本のプロジェクトで人が確かめる（PLAN-030 の P3）。試験は、CLI を起動しない。\n- 定義を置くまで、ルートの README には、Core の CLI の手順と、スキルをまだ公開していないことを書く。AC-01 の試験は、定義を置く変更で登録する。\n- 試験は未実装なので、`tests` への登録は PLAN-030 の P3 で行う。\n",
+            "untrustedText": true
+          }
+        ],
+        "constraintLedger": {
+          "statements": []
+        },
+        "coverage": {
+          "must": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "should": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "may": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "adjacent": []
+        },
+        "durationMs": 346,
+        "diagnostics": []
+      },
+      "stderr": ""
+    },
+    {
+      "operation": "check",
+      "status": "passed",
+      "exitCode": 0,
+      "source": ".venv/probe-task105/chk.json",
+      "sha256": "68039763a069a9c5b20af172c9e4fc40495cfddd7bbc0faeb589efa509c36490",
+      "subjectCommit": "c0969cf561aabb12c8c3bede180390ce4b70d456",
+      "role": "current_gate",
+      "roleReason": "Core current_gate observation",
+      "argv": [
+        "bitz",
+        "check",
+        "TASK-105",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "check",
+        "status": "passed",
+        "scope": "selected",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "revision": {
+          "base": "c0969cf561aabb12c8c3bede180390ce4b70d456",
+          "commit": "c0969cf561aabb12c8c3bede180390ce4b70d456",
+          "dirty": false
+        },
+        "checkedDocumentCount": 5,
+        "checkedStatementCount": 8,
+        "durationMs": 884,
+        "diagnostics": []
+      },
+      "stderr": ""
+    }
+  ],
+  "notRun": [],
+  "openQuestions": [],
+  "stopConditions": [
+    "承認済みの REQ-037 か ADR-116 の意味の変更が要れば、利用者の承認を得るまで止める",
+    "Core の CLI のソースか、CLI の動作を変える必要が出れば止める",
+    "TECH-005 が再承認されるまで統合しない"
+  ],
+  "humanDecisionPending": true
+}

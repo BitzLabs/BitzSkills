@@ -1,0 +1,206 @@
+# 3つの CLI での導入、更新、取り除き（2026-12-28。一時の設定の置き場。<一時> はその場所）
+Claude Code 2.1.355、Codex 0.177.4、Antigravity 1.6.4。GitHub の URL は、Git の設定（insteadOf）で手元の写しに向けた。
+写しのタグ skills-v0.0.1 は 397fe66db691cf8e03a7c683d91205e420d626bd、skills-v0.0.2 は4つの版と README を変えたもの。
+
+## log-claude1
+$ claude plugin marketplace add BitzLabs/BitzSkills
+Adding marketplace…SSH not configured, cloning via HTTPS: https://github.com/BitzLabs/BitzSkills.git
+Refreshing marketplace cache (timeout: 120s)…
+Cloning repository (timeout: 120s): https://github.com/BitzLabs/BitzSkills.git
+Clone complete, validating marketplace…
+Cleaning up old marketplace cache…
+✔ Successfully added marketplace: bitzskills (declared in user settings)
+[終了 0]
+$ claude plugin install bitz-core@bitzskills --scope project
+Installing plugin "bitz-core@bitzskills"...✔ Successfully installed plugin: bitz-core@bitzskills (scope: project)
+[終了 0]
+$ claude plugin install bitz-sdd@bitzskills --scope project
+Installing plugin "bitz-sdd@bitzskills"...✔ Successfully installed plugin: bitz-sdd@bitzskills (scope: project)
+[終了 0]
+$ claude plugin install bitz-quality@bitzskills --scope project
+Installing plugin "bitz-quality@bitzskills"...✔ Successfully installed plugin: bitz-quality@bitzskills (scope: project)
+[終了 0]
+$ claude plugin install bitz-github@bitzskills --scope project
+Installing plugin "bitz-github@bitzskills"...✔ Successfully installed plugin: bitz-github@bitzskills (scope: project)
+[終了 0]
+$ claude plugin list
+
+[終了 0]
+
+## log-codex1
+$ codex plugin marketplace add BitzLabs/BitzSkills
+Added marketplace `bitzskills` from https://github.com/BitzLabs/BitzSkills.git.
+Installed marketplace root: <一時>/codex/.tmp/marketplaces/bitzskills
+[終了 0]
+$ codex plugin add bitz-core@bitzskills
+Added plugin `bitz-core` from marketplace `bitzskills`.
+Installed plugin root: <一時>/codex/plugins/cache/bitzskills/bitz-core/1.1.1
+[終了 0]
+$ codex plugin add bitz-sdd@bitzskills
+Added plugin `bitz-sdd` from marketplace `bitzskills`.
+Installed plugin root: <一時>/codex/plugins/cache/bitzskills/bitz-sdd/0.22.1
+[終了 0]
+$ codex plugin add bitz-quality@bitzskills
+Added plugin `bitz-quality` from marketplace `bitzskills`.
+Installed plugin root: <一時>/codex/plugins/cache/bitzskills/bitz-quality/0.1.9
+[終了 0]
+$ codex plugin add bitz-github@bitzskills
+Added plugin `bitz-github` from marketplace `bitzskills`.
+Installed plugin root: <一時>/codex/plugins/cache/bitzskills/bitz-github/0.1.1
+[終了 0]
+$ codex plugin list
+Marketplace `bitzskills`
+<一時>/codex/.tmp/marketplaces/bitzskills/.claude-plugin/marketplace.json
+
+PLUGIN                   STATUS              VERSION  SOURCE
+bitz-core@bitzskills     installed, enabled  1.1.1    https://github.com/BitzLabs/BitzSkills.git, path `plugins/bitz-core`, ref `skills-v0.0.1`
+bitz-sdd@bitzskills      installed, enabled  0.22.1   https://github.com/BitzLabs/BitzSkills.git, path `plugins/bitz-sdd`, ref `skills-v0.0.1`
+bitz-quality@bitzskills  installed, enabled  0.1.9    https://github.com/BitzLabs/BitzSkills.git, path `plugins/bitz-quality`, ref `skills-v0.0.1`
+bitz-github@bitzskills   installed, enabled  0.1.1    https://github.com/BitzLabs/BitzSkills.git, path `plugins/bitz-github`, ref `skills-v0.0.1`
+[終了 0]
+
+## log-agy1
+$ agy plugin install <一時>/agysrc/plugins/bitz-core
+  [ok]    bitz-core
+          ✔ skills      : 1 installed (bitz-core)
+          Installed to <一時>/agyhome/.gemini/config/plugins/bitz-core
+[終了 0]
+$ agy plugin install <一時>/agysrc/plugins/bitz-sdd
+  [ok]    bitz-sdd
+          ✔ skills      : 4 installed (sdd-converge, sdd-implement, sdd-plan, sdd-track)
+          Installed to <一時>/agyhome/.gemini/config/plugins/bitz-sdd
+[終了 0]
+$ agy plugin install <一時>/agysrc/plugins/bitz-quality
+  [ok]    bitz-quality
+          ✔ skills      : 2 installed (quality-plan, quality-review)
+          Installed to <一時>/agyhome/.gemini/config/plugins/bitz-quality
+[終了 0]
+$ agy plugin install <一時>/agysrc/plugins/bitz-github
+  [ok]    bitz-github
+          ✔ skills      : 3 installed (github-issue, github-pr, github-setup)
+          Installed to <一時>/agyhome/.gemini/config/plugins/bitz-github
+[終了 0]
+$ agy plugin list
+- bitz-core (enabled, 1.1.1)
+    Source:     antigravity
+    Components: 1 skill
+- bitz-github (enabled, 0.1.1)
+    Source:     antigravity
+    Components: 3 skills
+- bitz-quality (enabled, 0.1.9)
+    Source:     antigravity
+    Components: 2 skills
+- bitz-sdd (enabled, 0.22.1)
+    Source:     antigravity
+    Components: 4 skills
+[終了 0]
+
+## log-update
+$ claude plugin marketplace update bitzskills
+Updating marketplace: bitzskills...Refreshing marketplace cache (timeout: 120s)…
+Cloning repository (timeout: 120s): https://github.com/BitzLabs/BitzSkills.git
+Replacing the existing marketplace clone…
+Clone complete, validating marketplace…
+✔ Successfully updated marketplace: bitzskills
+[終了 0]
+$ claude plugin update bitz-core@bitzskills --scope project
+Checking for updates for plugin "bitz-core@bitzskills" at project scope…
+✔ Plugin "bitz-core" updated from 1.1.1 to 1.1.2 for scope project (<一時>/project). Restart to apply changes.
+[終了 0]
+$ claude plugin update bitz-sdd@bitzskills --scope project
+Checking for updates for plugin "bitz-sdd@bitzskills" at project scope…
+✔ Plugin "bitz-sdd" updated from 0.22.1 to 0.22.2 for scope project (<一時>/project). Restart to apply changes.
+[終了 0]
+$ claude plugin update bitz-quality@bitzskills --scope project
+Checking for updates for plugin "bitz-quality@bitzskills" at project scope…
+✔ Plugin "bitz-quality" updated from 0.1.9 to 0.1.10 for scope project (<一時>/project). Restart to apply changes.
+[終了 0]
+$ claude plugin update bitz-github@bitzskills --scope project
+Checking for updates for plugin "bitz-github@bitzskills" at project scope…
+✔ Plugin "bitz-github" updated from 0.1.1 to 0.1.2 for scope project (<一時>/project). Restart to apply changes.
+[終了 0]
+$ codex plugin marketplace upgrade bitzskills
+Upgraded marketplace `bitzskills` to the latest configured revision.
+Installed marketplace root: <一時>/codex/.tmp/marketplaces/bitzskills
+[終了 0]
+$ codex plugin list
+
+PLUGIN                   STATUS              VERSION  SOURCE
+bitz-core@bitzskills     installed, enabled  1.1.2    https://github.com/BitzLabs/BitzSkills.git, path `plugins/bitz-core`, ref `skills-v0.0.2`
+bitz-sdd@bitzskills      installed, enabled  0.22.2   https://github.com/BitzLabs/BitzSkills.git, path `plugins/bitz-sdd`, ref `skills-v0.0.2`
+bitz-quality@bitzskills  installed, enabled  0.1.10   https://github.com/BitzLabs/BitzSkills.git, path `plugins/bitz-quality`, ref `skills-v0.0.2`
+bitz-github@bitzskills   installed, enabled  0.1.2    https://github.com/BitzLabs/BitzSkills.git, path `plugins/bitz-github`, ref `skills-v0.0.2`
+[終了 0]
+
+## log-agy2
+$ agy plugin install <一時>/agysrc/plugins/bitz-core
+          Installed to <一時>/agyhome/.gemini/config/plugins/bitz-core (replaced existing installation)
+[終了 0]
+$ agy plugin install <一時>/agysrc/plugins/bitz-sdd
+          Installed to <一時>/agyhome/.gemini/config/plugins/bitz-sdd (replaced existing installation)
+[終了 0]
+$ agy plugin install <一時>/agysrc/plugins/bitz-quality
+          Installed to <一時>/agyhome/.gemini/config/plugins/bitz-quality (replaced existing installation)
+[終了 0]
+$ agy plugin install <一時>/agysrc/plugins/bitz-github
+          Installed to <一時>/agyhome/.gemini/config/plugins/bitz-github (replaced existing installation)
+[終了 0]
+- bitz-core (enabled, 1.1.2)
+- bitz-github (enabled, 0.1.2)
+- bitz-quality (enabled, 0.1.10)
+- bitz-sdd (enabled, 0.22.2)
+
+## log-remove
+$ claude plugin uninstall bitz-core@bitzskills --scope project
+✔ Successfully uninstalled plugin: bitz-core (scope: project)
+[終了 0]
+$ claude plugin uninstall bitz-sdd@bitzskills --scope project
+✔ Successfully uninstalled plugin: bitz-sdd (scope: project)
+[終了 0]
+$ claude plugin uninstall bitz-quality@bitzskills --scope project
+✔ Successfully uninstalled plugin: bitz-quality (scope: project)
+[終了 0]
+$ claude plugin uninstall bitz-github@bitzskills --scope project
+✔ Successfully uninstalled plugin: bitz-github (scope: project)
+[終了 0]
+$ claude plugin marketplace remove bitzskills
+✔ Successfully removed marketplace: bitzskills
+[終了 0]
+0
+$ codex plugin remove bitz-core@bitzskills
+Removed plugin `bitz-core` from marketplace `bitzskills`.
+[終了 0]
+$ codex plugin remove bitz-sdd@bitzskills
+Removed plugin `bitz-sdd` from marketplace `bitzskills`.
+[終了 0]
+$ codex plugin remove bitz-quality@bitzskills
+Removed plugin `bitz-quality` from marketplace `bitzskills`.
+[終了 0]
+$ codex plugin remove bitz-github@bitzskills
+Removed plugin `bitz-github` from marketplace `bitzskills`.
+[終了 0]
+$ codex plugin marketplace remove bitzskills
+Removed marketplace `bitzskills`.
+Removed installed marketplace root: <一時>/codex/.tmp/marketplaces/bitzskills
+[終了 0]
+$ codex plugin list
+No marketplace plugins found.
+[終了 0]
+$ uv tool uninstall bitz bitz-sdd
+Uninstalled 2 executables: bitz, bitz-sdd
+[終了 0]
+$ agy plugin uninstall bitz-core
+Uninstalled plugin "bitz-core"
+[終了 0]
+$ agy plugin uninstall bitz-sdd
+Uninstalled plugin "bitz-sdd"
+[終了 0]
+$ agy plugin uninstall bitz-quality
+Uninstalled plugin "bitz-quality"
+[終了 0]
+$ agy plugin uninstall bitz-github
+Uninstalled plugin "bitz-github"
+[終了 0]
+$ agy plugin list
+No plugins installed.
+[終了 0]

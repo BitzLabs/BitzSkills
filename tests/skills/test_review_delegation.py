@@ -842,12 +842,18 @@ SPECIFIC_EXAMPLES = (
     "写しは `.venv/probe-review/` に置く。", "期待値は `fixture-author` に任せる。", "実装は `implementer` に任せる。", "司令塔が受け取る。", "Gate B の認定を行う。",
     "`AGENTS.md` を読む。", "`agents/reviewer.md` に従う。", "「使い捨ての検証」に従う。", "理由はADR-115にある。", "REQ-035 を満たす。", "PR #533 の例による。", "提案50 の方針による。",
     "`uv run plugins/bitz-quality/scripts/validate_quality.py` を実行する。", "BitzSkills の規則による。",
+    "[手順](https://github.com/BitzLabs/BitzSkills/blob/main/README.md) による。",
 )
+
+
+# 導入先でも開ける、製品の導入の手順（REQ-037 AC-07）。この URL の全体だけを、固有の内容と数えない
+PRODUCT_GUIDE = "(https://github.com/BitzLabs/BitzSkills#readme)"
 
 
 def specific_contents(text, section=None):
     start, end = bounds_of(text, section)
-    return [f"{name}: {match.group()}" for name, pattern in SPECIFIC.items() for match in re.finditer(pattern, text[start:end])]
+    body = text[start:end].replace(PRODUCT_GUIDE, "")
+    return [f"{name}: {match.group()}" for name, pattern in SPECIFIC.items() for match in re.finditer(pattern, body)]
 
 
 # ---- 写し ----

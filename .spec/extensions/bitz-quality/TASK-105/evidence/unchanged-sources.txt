@@ -1,0 +1,6 @@
+Core のソースと pyproject の差:
+bitz-sdd のソースの差:
+ plugins/bitz-sdd/src/bitz_sdd/__init__.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+-__version__ = "0.22.0"
++__version__ = "0.22.1"

@@ -118,6 +118,9 @@ jobs:
           python-version: "3.12"
       - name: 評価契約、ケース、Schemaの監査
         run: uv run evals/skills/validate.py audit
+      - name: 導入の定義を変えるPRで、プラグインの版の上げ忘れを見つける
+        if: github.event_name == 'pull_request'
+        run: python3 tests/tools/skills_release_check.py --base 'HEAD^1' --definition-change
       - name: 全スキルの契約・評価器・公開CLI接続試験
         run: |
           export PYTHONPATH="$PWD/plugins/bitz-core/src"

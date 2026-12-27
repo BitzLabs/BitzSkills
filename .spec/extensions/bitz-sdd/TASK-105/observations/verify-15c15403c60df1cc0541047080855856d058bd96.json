@@ -1,0 +1,128 @@
+{
+  "operation": "verify",
+  "status": "passed",
+  "exitCode": 0,
+  "source": "stdout",
+  "sha256": "47c6efcfab713fa4403536877208dfb62562be07f52a546d26afd2104df004e8",
+  "subjectCommit": "15c15403c60df1cc0541047080855856d058bd96",
+  "role": "current_gate",
+  "roleReason": "bitz-sdd record verify が subjectCommit の作業ツリーで実行した結果",
+  "argv": [
+    "bitz",
+    "verify",
+    "TASK-105",
+    "--format",
+    "json"
+  ],
+  "cwd": ".",
+  "rawResult": {
+    "schemaVersion": "1.0",
+    "operation": "verify",
+    "status": "passed",
+    "scope": "selected",
+    "workspace": {
+      "id": "root",
+      "path": "."
+    },
+    "targetResults": [
+      {
+        "target": "TASK-105",
+        "status": "passed",
+        "contextDigest": "sha256:38b64996abc281df8646869e911afa58d8984bfe83517c714484bd9ebe3bc863",
+        "statements": [
+          "REQ-037:AC-03",
+          "REQ-037:AC-04",
+          "REQ-037:AC-05",
+          "REQ-037:AC-06",
+          "REQ-037:AC-07",
+          "REQ-037:AC-08"
+        ],
+        "bindingRefs": [
+          "root::skills",
+          "root::tools-arch"
+        ],
+        "diagnostics": []
+      }
+    ],
+    "revision": {
+      "commit": "15c15403c60df1cc0541047080855856d058bd96",
+      "dirty": false
+    },
+    "commands": [
+      {
+        "bindingId": "root::skills",
+        "workspaceId": "root",
+        "name": "skills",
+        "status": "passed",
+        "termination": "exit",
+        "cwd": "tests/skills",
+        "argv": [
+          "uv",
+          "run",
+          "--project",
+          "../../plugins/bitz-core",
+          "--with",
+          "jsonschema==4.23.0",
+          "python",
+          "-m",
+          "unittest",
+          "test_plugin_distribution.py"
+        ],
+        "tests": [
+          "tests/skills/test_plugin_distribution.py"
+        ],
+        "covers": [
+          "REQ-037:AC-03",
+          "REQ-037:AC-04",
+          "REQ-037:AC-05",
+          "REQ-037:AC-07",
+          "REQ-037:AC-08"
+        ],
+        "exitCode": 0,
+        "timeoutSeconds": 300,
+        "stdoutExcerpt": "",
+        "stderrExcerpt": "................\n----------------------------------------------------------------------\nRan 16 tests in 3.929s\n\nOK\n",
+        "stdoutTruncated": false,
+        "stderrTruncated": false,
+        "durationMs": 4126
+      },
+      {
+        "bindingId": "root::tools-arch",
+        "workspaceId": "root",
+        "name": "tools-arch",
+        "status": "passed",
+        "termination": "exit",
+        "cwd": ".",
+        "argv": [
+          "uv",
+          "run",
+          "--project",
+          "plugins/bitz-core",
+          "--with",
+          "ruff==0.17.8",
+          "--with",
+          "coverage==7.18.0",
+          "python",
+          "tests/bitz-core/run_test_files.py",
+          "tests/tools/test_skills_release_check.py"
+        ],
+        "tests": [
+          "tests/tools/test_skills_release_check.py"
+        ],
+        "covers": [
+          "REQ-037:AC-06"
+        ],
+        "exitCode": 0,
+        "timeoutSeconds": 300,
+        "stdoutExcerpt": "",
+        "stderrExcerpt": "...................\n----------------------------------------------------------------------\nRan 19 tests in 1.429s\n\nOK\n",
+        "stdoutTruncated": false,
+        "stderrTruncated": false,
+        "durationMs": 1619
+      }
+    ],
+    "durationMs": 6077,
+    "diagnostics": []
+  },
+  "stderr": ""
+}

@@ -1,0 +1,136 @@
+# 3巡目（2026-12-28。第1回のレビューで、証拠が足りないとされた点）
+タグ skills-v0.0.3 と skills-v0.0.4 は、bitz-github の版だけを上げたもの。CLI の起動は、1巡目と2巡目で Claude Code 20回、Codex 31回、Antigravity 15回、3巡目で 22回、14回、3回（どれも1巡30回まで、3巡まで）。回数は起動のたびに数えた値で、一覧の取り直しや、記録の途中を省いたコマンドも含むので、証拠に出るコマンドの数より多い。
+
+## 更新の時点（Claude Code と Codex）
+== タグだけを付けた後の更新
+$ claude plugin marketplace update bitzskills
+✔ Successfully updated marketplace: bitzskills
+[終了 0]
+$ claude plugin update bitz-github@bitzskills --scope project
+✔ bitz-github is already at the latest version (0.1.2).
+[終了 0]
+$ codex plugin marketplace upgrade bitzskills
+Installed marketplace root: <一時>/codex/.tmp/marketplaces/bitzskills
+[終了 0]
+bitz-github@bitzskills   installed, enabled  0.1.2    https://github.com/BitzLabs/BitzSkills.git, path `plugins/bitz-github`, ref `skills-v0.0.2`
+== 定義を進めた後
+$ claude plugin marketplace update bitzskills
+✔ Successfully updated marketplace: bitzskills
+[終了 0]
+[終了 0]
+$ claude plugin update bitz-github@bitzskills --scope project
+✔ Plugin "bitz-github" updated from 0.1.2 to 0.1.3 for scope project (<一時>/project). Restart to apply changes.
+[終了 0]
+[終了 0]
+$ codex plugin marketplace upgrade bitzskills
+Installed marketplace root: <一時>/codex/.tmp/marketplaces/bitzskills
+[終了 0]
+bitz-github@bitzskills   installed, enabled  0.1.3    https://github.com/BitzLabs/BitzSkills.git, path `plugins/bitz-github`, ref `skills-v0.0.3`
+
+## プロジェクトごとの版（Claude Code）
+$ claude plugin marketplace add BitzLabs/BitzSkills
+✔ Successfully added marketplace: bitzskills (declared in user settings)
+[終了 0]
+$ claude plugin install bitz-github@bitzskills --scope project
+Installing plugin "bitz-github@bitzskills"...✔ Successfully installed plugin: bitz-github@bitzskills (scope: project)
+[終了 0]
+$ claude plugin install bitz-github@bitzskills --scope project
+Installing plugin "bitz-github@bitzskills"...✔ Successfully installed plugin: bitz-github@bitzskills (scope: project)
+[終了 0]
+== 定義を進めた後、登録の更新だけをした時
+$ claude plugin marketplace update bitzskills
+✔ Successfully updated marketplace: bitzskills
+[終了 0]
+$ claude plugin list（project で。bitzskills だけ）
+  ❯ bitz-github@bitzskills
+    Version: 0.1.3
+    Scope: project
+    Status: ✔ enabled
+--
+  ❯ bitz-github@bitzskills
+    Version: 0.1.3
+    Scope: project
+    Status: ✔ enabled
+== project でだけ更新した後
+$ claude plugin update bitz-github@bitzskills --scope project
+✔ Plugin "bitz-github" updated from 0.1.3 to 0.1.4 for scope project (<一時>/project). Restart to apply changes.
+[終了 0]
+$ claude plugin list（project で。bitzskills だけ）
+  ❯ bitz-github@bitzskills
+    Version: 0.1.4
+    Scope: project
+    Status: ✔ enabled
+--
+  ❯ bitz-github@bitzskills
+    Version: 0.1.3
+    Scope: project
+    Status: ✔ enabled
+$ claude plugin list（projB で。bitzskills だけ）
+  ❯ bitz-github@bitzskills
+    Version: 0.1.4
+    Scope: project
+    Status: ✔ enabled
+--
+  ❯ bitz-github@bitzskills
+    Version: 0.1.3
+    Scope: project
+    Status: ✔ enabled
+== project で登録を外した後
+$ claude plugin marketplace remove bitzskills
+To use a plugin again, add the marketplace back and reinstall the plugin.
+[終了 0]
+$ claude plugin list（projB で。bitzskills だけ）
+  なし
+
+## 取り除いた後に残る写し
+Claude Code: 使わない印（.orphaned_at）の付いた写しが 10 件残った。Codex と Antigravity: ファイルは 0 件（Codex は空のディレクトリが残った）。
+
+## 1系の戻し方と、Antigravity の入れ直し
+== 2系を登録したまま、1系を固定して登録する
+$ codex plugin marketplace add BitzLabs/BitzSkills --ref v1-final
+Error: marketplace 'bitzskills' is already added from a different source; remove it before adding this source
+[終了 1]
+$ codex plugin remove bitz-github@bitzskills
+Removed plugin `bitz-github` from marketplace `bitzskills`.
+[終了 0]
+$ codex plugin marketplace remove bitzskills
+Removed installed marketplace root: <一時>/codex/.tmp/marketplaces/bitzskills
+[終了 0]
+== 外した後に、1系の bitz-env だけを戻す
+$ codex plugin marketplace add BitzLabs/BitzSkills --ref v1-final
+Installed marketplace root: <一時>/codex/.tmp/marketplaces/bitzskills
+[終了 0]
+$ codex plugin add bitz-env@bitzskills
+Installed plugin root: <一時>/codex/plugins/cache/bitzskills/bitz-env/0.8.1
+[終了 0]
+bitz-env@bitzskills        installed, enabled  0.8.1    <一時>/codex/.tmp/marketplaces/bitzskills/plugins/bitz-env
+<一時>/codex/plugins/cache/bitzskills/bitz-env/0.8.1/scripts/env_guard.py
+{"hookSpecificOutput": {"permissionDecision": "deny"}, "systemMessage": "bitz-env のガードレールで禁止されている操作です: git reset --hard（作業内容の破棄）"}
+[終了 0]
+$ codex plugin remove bitz-env@bitzskills
+Removed plugin `bitz-env` from marketplace `bitzskills`.
+[終了 0]
+$ codex plugin marketplace remove bitzskills
+Removed installed marketplace root: <一時>/codex/.tmp/marketplaces/bitzskills
+[終了 0]
+== Antigravity: 同じ場所への取り出し直し
+$ git clone -q --branch skills-v0.0.3 https://github.com/BitzLabs/BitzSkills <一時>/agysrc
+fatal: destination path '<一時>/agysrc' already exists and is not an empty directory.
+[終了 128]
+$ git -C <一時>/agysrc fetch -q origin tag skills-v0.0.3
+[終了 0]
+$ git -C <一時>/agysrc checkout -q skills-v0.0.3
+[終了 0]
+$ agy plugin install <一時>/agysrc/plugins/bitz-github
+          Installed to <一時>/agyhome/.gemini/config/plugins/bitz-github
+[終了 0]
+$ agy plugin list
+Installed plugins:
+- bitz-github (enabled, 0.1.3)
+    Source:     antigravity
+    Components: 3 skills
+[終了 0]
+$ agy plugin uninstall bitz-github
+Uninstalled plugin "bitz-github"
+[終了 0]
+0

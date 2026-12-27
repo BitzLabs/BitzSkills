@@ -17,7 +17,8 @@ from bitz_sdd.schemas import Schemas
 SKILLS = Path(__file__).resolve().parents[2] / "plugins" / "bitz-sdd" / "skills"
 REFERENCE = SKILLS / "sdd-implement" / "references" / "extension-cli.md"
 # 文の中の `bitz-sdd …` と、コードブロックの中の bitz-sdd で始まる行（字下げとプロンプトは除く）
-COMMAND_RE = re.compile(r"`(bitz-sdd [^`]+)`|^[ \t]*(?:\$ )?(bitz-sdd .+)$", re.MULTILINE)
+# 単一引用符の中の値は、改行を含んでよい（気付きの書き方の例）
+COMMAND_RE = re.compile(r"`(bitz-sdd [^`]+)`|^[ \t]*(?:\$ )?(bitz-sdd (?:'[^']*'|\\.|[^'\\\n])+)$", re.MULTILINE)
 CODE_RE = re.compile(r"`((?:EXT|NOTE|JOURNAL|PLAN|MS|TASK|ADR|SPIKE|LINK|DOC)-[A-Z][A-Z-]+)`")
 # 参照に書く置き場所の名前と、引数として正しい値
 VALUES = {
@@ -126,12 +127,14 @@ class SkillCommands(unittest.TestCase):
             for target, anchor, section in re.findall(
                 r"\]\(([^)#\s]*\.md)(?:#([^)]+))?\)(?:の「([^」]+)」)?", path.read_text(encoding="utf-8")
             ):
+                if target.startswith("https://"):  # 外の文書は、開ける URL で示す（REQ-037 AC-04）
+                    continue
                 with self.subTest(path=path.name, target=target, anchor=anchor, section=section):
                     self.assertFalse(Path(target).is_absolute())
                     file = (path.parent / target).resolve()
                     self.assertTrue(file.is_file())
                     if anchor:
-                        self.assertIn(f"## {anchor}", file.read_text(encoding="utf-8").splitlines())
+                        self.assertRegex(file.read_text(encoding="utf-8"), rf"(?m)^###? {re.escape(anchor)}$")
                     if section and file == REFERENCE:
                         self.assertIn(section, headings)
 

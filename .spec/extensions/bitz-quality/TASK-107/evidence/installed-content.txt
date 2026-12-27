@@ -1,0 +1,37 @@
+# 導入された写しの照合（compare.py。タグの中身と違うファイル、写しの中で開けない相対リンク。リンクは spec/ を除いて調べた）
+## 導入の後
+claude bitz-core 1.1.1 足りない [] 0 余分 [] 違う [] 切れたリンク []
+claude bitz-sdd 0.22.1 足りない [] 0 余分 [] 違う [] 切れたリンク []
+claude bitz-quality 0.1.9 足りない [] 0 余分 [] 違う [] 切れたリンク []
+claude bitz-github 0.1.1 足りない [] 0 余分 [] 違う [] 切れたリンク []
+codex bitz-core 1.1.1 足りない [] 0 余分 [] 違う [] 切れたリンク []
+codex bitz-sdd 0.22.1 足りない [] 0 余分 [] 違う [] 切れたリンク []
+codex bitz-quality 0.1.9 足りない [] 0 余分 [] 違う [] 切れたリンク []
+codex bitz-github 0.1.1 足りない [] 0 余分 [] 違う [] 切れたリンク []
+agy bitz-core 1.1.1 足りない [] 0 余分 [] 違う [] 切れたリンク []
+agy bitz-sdd 0.22.1 足りない [] 0 余分 [] 違う [] 切れたリンク []
+agy bitz-quality 0.1.9 足りない [] 0 余分 [] 違う [] 切れたリンク []
+agy bitz-github 0.1.1 足りない [] 0 余分 [] 違う [] 切れたリンク []
+## 更新の後
+claude bitz-core 1.1.2 足りない [] 0 余分 [] 違う [] 切れたリンク []
+claude bitz-sdd 0.22.2 足りない [] 0 余分 [] 違う [] 切れたリンク []
+claude bitz-quality 0.1.10 足りない [] 0 余分 [] 違う [] 切れたリンク []
+claude bitz-github 0.1.2 足りない [] 0 余分 [] 違う [] 切れたリンク []
+codex bitz-core 1.1.2 足りない [] 0 余分 [] 違う [] 切れたリンク []
+codex bitz-sdd 0.22.2 足りない [] 0 余分 [] 違う [] 切れたリンク []
+codex bitz-quality 0.1.10 足りない [] 0 余分 [] 違う [] 切れたリンク []
+codex bitz-github 0.1.2 足りない [] 0 余分 [] 違う [] 切れたリンク []
+agy bitz-core 1.1.2 足りない [] 0 余分 [] 違う [] 切れたリンク []
+agy bitz-sdd 0.22.2 足りない [] 0 余分 [] 違う [] 切れたリンク []
+agy bitz-quality 0.1.10 足りない [] 0 余分 [] 違う [] 切れたリンク []
+agy bitz-github 0.1.2 足りない [] 0 余分 [] 違う [] 切れたリンク []
+
+## 写しの中の道具
+bitz-github の github_setup.py --help と、bitz-quality の quality_doc.py init-plan（uv run --no-project）が、写しから動いた。
+
+## Core がない時
+Core がない時（ワークスペースあり）
+bitz-sdd plan status: error
+診断:
+  error EXT-CORE-UNAVAILABLE (パスなし): Core を起動できないか、Core が bitz-sdd と互換でない
+スキルが案内する README は、作業ブランチのルートにある（README.md）。URL を開くことは TASK-108 で確かめる。
