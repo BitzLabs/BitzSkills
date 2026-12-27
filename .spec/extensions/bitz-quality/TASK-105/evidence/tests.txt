@@ -1,0 +1,17 @@
+== t-skills2
+Ran 63 tests in 1.546s
+
+OK
+== t-tools2
+Ran 33 tests in 38.369s
+
+OK
+== t-sdd
+Ran 545 tests in 81.118s
+
+OK
+== 前の実行（直す前）で、tests/skills 546件と tests/tools 309件の全件を実行した
+tests/skills は1件（quality-review の URL）、tests/tools は2件（ADR のリンクの件数、TECH-005 が draft であること）が失敗した。
+前の2件は試験を直して上の実行で通った。TECH-005 の1件は、再承認まで残る。
+== fixtures/bitz-sdd（fixture-author が実行）
+validate_fixtures.py 1209件・問題0件、run_fixtures.py 1209件が一致、道具の試験 60件 OK

@@ -30,7 +30,7 @@ uv tool install https://github.com/BitzLabs/BitzSkills/releases/download/v1.1.0/
 uv tool install "git+https://github.com/BitzLabs/BitzSkills@v1.1.0#subdirectory=plugins/bitz-core"
 ```
 
-- **更新**: 新しい版のコマンドに `--force` を付けて実行します。版を指して入れるので、`uv tool upgrade` では新しい版になりません。
+- **更新**: 新しい版のコマンドを実行します。版を指して入れるので、`uv tool upgrade` では新しい版になりません。
 - **取り除く**: `uv tool uninstall bitz` を実行します。プロジェクトの `.spec/` は残ります。
 
 wheel の照合の仕方は[運用手順](docs/specs/TECH-005.md#1-導入)、使い方は [bitz-core の README](plugins/bitz-core/README.md) にあります。
