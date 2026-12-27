@@ -1,0 +1,9 @@
+対象: 78e25a8f68670faa52c58006338cd258e40140e2
+$ git show 863f3da6d3ddfe03e0a795797ab29782a4ef8199:plugins/bitz-sdd/pyproject.toml | grep '^version'
+version = "0.22.0"
+固定先のコミットの plugins/bitz-sdd を写し、その写しで実行した:
+$ bitz-sdd --version
+bitz-sdd 0.22.0
+$ bitz-sdd --help（ids の行）
+  bitz-sdd ids next <種別> [--count <個数>] [--workspace <パス>] [--format json|text]
+  bitz-sdd ids check --base <リビジョン> [--workspace <パス>] [--format json|text]

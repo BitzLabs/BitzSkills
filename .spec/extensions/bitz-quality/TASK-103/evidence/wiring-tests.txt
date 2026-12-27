@@ -1,0 +1,17 @@
+対象: 78e25a8f68670faa52c58006338cd258e40140e2
+コマンド（ファイルごとに8つまで並べて実行）: uv run --project plugins/bitz-core --with ruff==0.17.8 --with coverage==7.18.0 python tests/bitz-core/run_test_files.py <ファイル>
+
+tools: ファイル 12、試験 290件、終了コード0以外 0
+
+test_agent_rules: Ran 9 tests、OK、exit 0
+test_arch_check: Ran 40 tests、OK、exit 0
+test_branch_coverage_check: Ran 48 tests、OK、exit 0
+test_changed_lines: Ran 41 tests、OK、exit 0
+test_ci_changes: Ran 30 tests、OK、exit 0
+test_repo_wiring: Ran 46 tests、OK、exit 0
+test_scope_report: Ran 24 tests、OK、exit 0
+test_self_adr_baseline_spec: Ran 5 tests、OK、exit 0
+test_self_doc_spec: Ran 3 tests、OK、exit 0
+test_self_glossary_spec: Ran 5 tests、OK、exit 0
+test_self_tech_baseline_spec: Ran 5 tests、OK、exit 0
+test_unit_runner: Ran 34 tests、OK、exit 0
