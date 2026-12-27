@@ -100,6 +100,10 @@ graph LR
   PLAN_028["PLAN-028#58; bitz-sdd に、ほかのブランチも見て番号の空きと重なりを確かめる ids を加える（提案50 W7）"]
   PLAN_028_P1["PLAN-028/P1#58; 要求と決定"]
   PLAN_028_P2["PLAN-028/P2#58; 規範・fixture・実装・使い方"]
+  PLAN_029["PLAN-029#58; レビューと委譲の手順を配布するスキルへ移し、AGENTS.md を絞る（提案50 の段3）"]
+  PLAN_029_P1["PLAN-029/P1#58; 決定と要求"]
+  PLAN_029_P2["PLAN-029/P2#58; 正本をスキルの参照資料に加える"]
+  PLAN_029_P3["PLAN-029/P3#58; 固定した複製を進め、AGENTS.md と agents/ を参照に替える"]
   TASK_002["TASK-002#58; linksとgraphの規範とスキーマを書く"]
   TASK_003["TASK-003#58; linksとgraphのfixtureを作る"]
   TASK_004["TASK-004#58; linksとgraphを実装する"]
@@ -317,6 +321,9 @@ graph LR
   PLAN_028_P2 -->|task| TASK_081
   PLAN_028_P2 -->|task| TASK_082
   PLAN_028_P2 -->|task| TASK_083
+  PLAN_029 -->|phase| PLAN_029_P1
+  PLAN_029 -->|phase| PLAN_029_P2
+  PLAN_029 -->|phase| PLAN_029_P3
 ```
 
 ## マイルストーン一覧
@@ -527,3 +534,11 @@ graph LR
 |---|---|---|---|
 | `P1` | 要求と決定 | ✅ 通過済 | - |
 | `P2` | 規範・fixture・実装・使い方 | ✅ 通過済 | [TASK-081](archive/TASK-081.md) (`done`), [TASK-082](archive/TASK-082.md) (`done`), [TASK-083](archive/TASK-083.md) (`done`) |
+
+### [PLAN-029](specs/PLAN-029.md): レビューと委譲の手順を配布するスキルへ移し、AGENTS.md を絞る（提案50 の段3） (`draft`)
+
+| 段階 | タイトル | 通過 | 担当 TASK |
+|---|---|---|---|
+| `P1` | 決定と要求 | 未通過 | - |
+| `P2` | 正本をスキルの参照資料に加える | 未通過 | - |
+| `P3` | 固定した複製を進め、AGENTS.md と agents/ を参照に替える | 未通過 | - |

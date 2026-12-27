@@ -9,13 +9,16 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 | 種別 | 状態 | 件数 |
 |---|---|---|
 | REQ | `approved` | 34 |
+| REQ | `draft` | 1 |
 | TECH | `approved` | 28 |
 | ADR | `accepted` | 103 |
+| ADR | `proposed` | 1 |
 | ADR | `superseded` | 11 |
 | TASK | `done` | 75 |
 | MS | `done` | 1 |
 | MS | `planned` | 1 |
 | PLAN | `done` | 27 |
+| PLAN | `draft` | 1 |
 
 ## 章立て目次
 
@@ -163,6 +166,7 @@ graph LR
   ADR_112["ADR-112#58; 仕様だけを変えるPRでも自己適用の試験を実行する"]
   ADR_113["ADR-113#58; Core の契約 JSON Schema の正本を schemas/core/ へ移設する"]
   ADR_114["ADR-114#58; 文書の番号の重なりをbitz-sddの読み取りだけのコマンドで見つける"]
+  ADR_115["ADR-115#58; レビューと委譲の手順の正本を配布するスキルの参照資料に置く"]
   MS_001["MS-001#58; 提案43 第4段（前半）#58; .spec/ 正本化と CI 鮮度検査の確立"]
   MS_002["MS-002#58; 提案43 第4段（後半）#58; ドメイン別厳密 Spec 化と実装・テストのリファイン"]
   PLAN_001["PLAN-001#58; 文書のつながりを調べるコマンドを加える（E04）"]
@@ -192,6 +196,7 @@ graph LR
   PLAN_025["PLAN-025#58; PR #35;606 のスキルと SDD 0.20.0 を作業環境の固定版に反映する"]
   PLAN_027["PLAN-027#58; bitz-sdd 0.21.0（PR #35;609）を作業環境の固定版に反映する"]
   PLAN_028["PLAN-028#58; bitz-sdd に、ほかのブランチも見て番号の空きと重なりを確かめる ids を加える（提案50 W7）"]
+  PLAN_029["PLAN-029#58; レビューと委譲の手順を配布するスキルへ移し、AGENTS.md を絞る（提案50 の段3）"]
   REQ_003["REQ-003#58; 明示reportの保存先をsymlinkへ逸らさない"]
   REQ_004["REQ-004#58; 仕様文書と拡張の文書のつながりを調べる"]
   REQ_005["REQ-005#58; 実地の利用で見つけたbitz-sddの使いにくさを直す"]
@@ -224,6 +229,7 @@ graph LR
   REQ_032["REQ-032#58; bitz-sdd lint の TASK-SIZE でフロントマターを除いた本文だけを数える"]
   REQ_033["REQ-033#58; bitz-sdd journal の訂正記録で理由の項目名を訂正の理由として分離する"]
   REQ_034["REQ-034#58; ほかのブランチとワークツリーも見て、文書の空き番号を示し、番号の重なりを見つける"]
+  REQ_035["REQ-035#58; 独立のレビューと委譲の手順を、配布するスキルの参照資料で同じに使えるようにする"]
   TASK_001["TASK-001#58; 明示reportの保存をdirectory fd基準の操作へ改める"]
   TASK_002["TASK-002#58; linksとgraphの規範とスキーマを書く"]
   TASK_003["TASK-003#58; linksとgraphのfixtureを作る"]
@@ -663,6 +669,8 @@ graph LR
   ADR_113 -->|related| ADR_104
   ADR_114 -->|related| ADR_100
   ADR_114 -->|related| ADR_111
+  ADR_115 -->|related| ADR_108
+  ADR_115 -->|related| ADR_111
   MS_001 -->|related| REQ_009
   MS_001 -->|related| REQ_010
   MS_001 -->|related| REQ_011
@@ -758,6 +766,10 @@ graph LR
   PLAN_028 -->|related| ADR_114
   PLAN_028 -->|exit| REQ_034
   PLAN_028 -->|related| REQ_034
+  PLAN_029 -->|exit| ADR_115
+  PLAN_029 -->|related| ADR_115
+  PLAN_029 -->|exit| REQ_035
+  PLAN_029 -->|related| REQ_035
   REQ_011 -->|related| REQ_010
   REQ_015 -->|related| REQ_009
   REQ_015 -->|related| REQ_010
@@ -803,6 +815,8 @@ graph LR
   REQ_032 -->|related| REQ_029
   REQ_033 -->|related| REQ_009
   REQ_034 -->|related| REQ_010
+  REQ_035 -->|related| REQ_006
+  REQ_035 -->|related| REQ_014
   TASK_001 -->|addresses| REQ_003
   TASK_002 -->|x-plan| PLAN_001
   TASK_002 -->|addresses| REQ_004
