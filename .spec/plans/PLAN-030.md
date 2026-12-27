@@ -17,6 +17,13 @@ phases:
       - check: clean
       - lint: clean
       - manual: "Claude Code、Codex、Antigravity のそれぞれに、導入できた形か、確かめられない理由があり、1系と名前を分けるかを決める材料がある"
+    passed:
+      commit: "1a37ed918f755d40f1a0e8b6915dd105f36b8a16"
+      at: "2026-12-27"
+      by: "Hide"
+      manual:
+        - condition: "Claude Code、Codex、Antigravity のそれぞれに、導入できた形か、確かめられない理由があり、1系と名前を分けるかを決める材料がある"
+          result: "確認した。問題ない"
   - id: P2
     title: "決定と要求"
     exit:
