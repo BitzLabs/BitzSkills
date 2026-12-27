@@ -1,7 +1,7 @@
 ---
 id: "TASK-103"
 title: "AGENTS.md と agents/ を、固定した複製の資料への参照と差分に替える"
-status: "open"
+status: "done"
 relations:
   addresses: [REQ-036:AC-01, REQ-036:AC-02, REQ-036:AC-03, REQ-036:AC-04, REQ-036:AC-05]
 changes:

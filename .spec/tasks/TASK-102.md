@@ -1,7 +1,7 @@
 ---
 id: "TASK-102"
 title: "スキルの固定した複製と導入の案内を、レビューと委譲の資料を加えた版に進める"
-status: "open"
+status: "done"
 relations:
   addresses: [REQ-006:AC-01, REQ-006:AC-02, REQ-006:AC-03, REQ-006:AC-04]
 changes:
