@@ -358,8 +358,8 @@
 | `REQ-035:AC-17` | [REQ-035](specs/REQ-035.md) | - | [TASK-100](archive/TASK-100.md), [TASK-101](archive/TASK-101.md) | - | ✅ `tests/skills/test_review_delegation.py` |
 | `REQ-035:AC-18` | [REQ-035](specs/REQ-035.md) | - | [TASK-100](archive/TASK-100.md), [TASK-101](archive/TASK-101.md) | - | ✅ `tests/skills/test_review_delegation.py` |
 | `REQ-035:AC-19` | [REQ-035](specs/REQ-035.md) | - | [TASK-100](archive/TASK-100.md), [TASK-101](archive/TASK-101.md) | - | ✅ `tests/skills/test_review_delegation.py` |
-| `REQ-036:AC-01` | [REQ-036](specs/REQ-036.md) | - | [TASK-103](specs/TASK-103.md) | - | ⚠️ 未テスト |
-| `REQ-036:AC-02` | [REQ-036](specs/REQ-036.md) | - | [TASK-103](specs/TASK-103.md) | - | ⚠️ 未テスト |
-| `REQ-036:AC-03` | [REQ-036](specs/REQ-036.md) | - | [TASK-103](specs/TASK-103.md) | - | ⚠️ 未テスト |
-| `REQ-036:AC-04` | [REQ-036](specs/REQ-036.md) | - | [TASK-103](specs/TASK-103.md) | - | ⚠️ 未テスト |
-| `REQ-036:AC-05` | [REQ-036](specs/REQ-036.md) | - | [TASK-103](specs/TASK-103.md) | - | ⚠️ 未テスト |
+| `REQ-036:AC-01` | [REQ-036](specs/REQ-036.md) | - | [TASK-103](specs/TASK-103.md) | - | ✅ `tests/tools/test_agent_rules.py` |
+| `REQ-036:AC-02` | [REQ-036](specs/REQ-036.md) | - | [TASK-103](specs/TASK-103.md) | - | ✅ `tests/tools/test_agent_rules.py` |
+| `REQ-036:AC-03` | [REQ-036](specs/REQ-036.md) | - | [TASK-103](specs/TASK-103.md) | - | ✅ `tests/tools/test_agent_rules.py` |
+| `REQ-036:AC-04` | [REQ-036](specs/REQ-036.md) | - | [TASK-103](specs/TASK-103.md) | - | ✅ `tests/tools/test_agent_rules.py` |
+| `REQ-036:AC-05` | [REQ-036](specs/REQ-036.md) | - | [TASK-103](specs/TASK-103.md) | - | ✅ `tests/tools/test_agent_rules.py` |

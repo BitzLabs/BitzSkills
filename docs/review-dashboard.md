@@ -8,13 +8,7 @@
 
 ## 未テスト MUST 規範文
 
-| 規範文 ID | 文書 | 実行主体 | 振る舞い・制約 |
-|---|---|---|---|
-| `REQ-036:AC-01` | [REQ-036](specs/REQ-036.md) | `Repository` | 制約: AGENTS.md に、統合する変更はすべてレビューを受けることと、ADR-115 の Decision 2 に挙げたほかのものを持つ |
-| `REQ-036:AC-02` | [REQ-036](specs/REQ-036.md) | `Repository` | 制約: agents/review-process.md、agents/reviewer.md、agents/implementer.md、agents/document-ids.md には、資料への参照と差分を書き、急ぐ直しを除いて、資料にある規則の本文を重ねて書かない |
-| `REQ-036:AC-03` | [REQ-036](specs/REQ-036.md) | `Repository` | 制約: 食い違う場合は、AGENTS.md、agents/、資料の順に従うことを、AGENTS.md に示す |
-| `REQ-036:AC-04` | [REQ-036](specs/REQ-036.md) | `Repository` | 応答: 資料と、そこから示す参照資料だけを読んで同じ基準に従い、SKILL.md へたどらず、これがスキルを使うことに当たらないことを、AGENTS.md か agents/ に示す |
-| `REQ-036:AC-05` | [REQ-036](specs/REQ-036.md) | `Repository` | 制約: レビューを後に回さない守りの設定に、新しい資料の正本と、固定した複製とその記録（.agents/skills/、.agents/skills-pin.json）を挙げる |
+未テストの MUST 規範文はありません。
 
 ## 未解決の問い・検討
 
