@@ -24,9 +24,11 @@
 ADR-116 を効かせる最初の変更である。導入の定義とタグはまだ置かない（TASK-108）。
 
 - ルートに README を作る。Core の CLI の導入、更新、取り除く手順と、スキルをまだ公開していないことを書く。
-- 4つのプラグインに `LICENSE` と `.claude-plugin/plugin.json` をそろえ、`bitz-github` に README を加える。`plugins/` を変えるので、4つの版を上げる。
-- 読まれるファイルから、外を指す参照をなくす。保守者向けの手順（試験、公開、タグの付け方）は `agents/` に移す。
-- TECH-005 §1、`AGENTS.md` の版のタグの規則と公開の手順の場所を、提案52 §7.1 と §7.3 の案で改める。TECH-005 は `draft` に戻してコミットし、直した文を利用者に示して再承認を得る。
+- 4つのプラグインに `LICENSE` と `.claude-plugin/plugin.json` をそろえ、`bitz-github` に README を加える。`plugins/` を変えるので、4つの版を上げる。`bitz-sdd` は CLI の版も上がるので、受入れの fixture の版の値（`toolVersion` と `TOOL_VERSION`）だけを、`fixture-author` が別のコミットで替える。
+- 読まれるファイルから、外を指す参照をなくす。保守者向けの手順（試験、公開、タグの付け方）は `agents/` に移す。移す時に、Core の公開の手順から `plugin.json` と CLI の版の一致を外し、`bitz-sdd` の README から `bitz-sdd-v<版>` のタグと、手元のディレクトリからの導入を外す。
+- 引渡しの形式（`evals/skills/schemas/handoff.schema.json`）は、`sdd-implement` の参照資料に写しを置き、同じ内容であることを試験で確かめる。`evals/` は変えない。`bitz-quality` からは、スキルの名前で示す。
+- 版の検査の道具を作る。比べる元は、基準版（`main`）の定義が指すタグとし、作業ツリーの定義は使わない。タグを引数で指すこともできる。CI では、定義を変える PR でだけ動かす。タグを付ける前は、公開の手順の中で動かす。
+- TECH-005 §1、`AGENTS.md` の版のタグの規則と公開の手順の場所を、提案52 §7.1 と §7.3 の案で改める。TECH-005 は、改めることの承認を得てから `draft` に戻してコミットし、直した文を示して再承認を得る。`approved` に戻るまで、`main` に統合しない。
 - `bitz-quality` の `core-compatibility.json` の `pluginVersion` が、CLI の版と分かるようにする。
 - ADR-016、ADR-090、ADR-091 の `Notes` と `Revision History` に、ADR-116 による改訂を書き足す。
 
@@ -40,11 +42,12 @@ Core の CLI のソースと、CLI の動作は変えない。固定した複製
 
 ## Completion Criteria
 
-- REQ-037 の AC-03〜AC-08 の試験が `tests` に登録され、`bitz-sdd record verify` が `passed` になる。AC-06 は、定義がない時に比べないことと、`bitz-quality` のスキーマだけを変えた時に `bitz-sdd` の上げ忘れを見つけることも試験する。
+- REQ-037 の AC-03〜AC-08 の試験が `tests` に登録され、`bitz-sdd record verify` が `passed` になる。AC-06 は、定義がない時に比べないことと、`bitz-quality` のスキーマだけを変えた時に `bitz-sdd` の上げ忘れを見つけること、定義を新しいタグに進める変更でも前のタグからの上げ忘れを見つけることも試験する。
 - どの試験も、違反を1つ入れた写しで失敗する。
 - 移す前の保守者向けの手順に、行き先のないものがない。
 - TECH-005 が、直した文について利用者の承認を得て `approved` に戻っている。
-- 前からある試験が通る。
+- 基準版との差で、`plugins/bitz-core/src/` に変更がなく、`plugins/bitz-sdd/src/` の変更が版の値だけである。
+- 前からある試験が通る。`fixtures/bitz-sdd/` の監査が問題0件で、受入れが全件一致する。
 - 品質計画、証拠、独立の品質レビューが記録され、`critical` と `major` の指摘が残っていない。
 
 <details>
@@ -52,6 +55,7 @@ Core の CLI のソースと、CLI の動作は変えない。固定した複製
 
 | ID | 用語 | 識別子 | 定義 |
 |---|---|---|---|
+| `TERM-CONF-006` | 監査 | `validate_conformance.py` | JSONの例、スキーマ、EBNF、診断レジストリ、matrix、リンクを検査すること。自然言語の意味は検査しない |
 | `TERM-CTX-020` | 通過状態 | `passed`, `passed_with_warnings` | `context`、`check`、`verify`の結果の状態のうち、次の段階へ進める2つ。`context`では、さらに`resolution.complete: true`とコンテキストのハッシュ値が要る |
 | `TERM-FLOW-005` | 純粋核 | - | 値を受け取って値を返し、ファイル、環境、時刻、乱数、通信、プロセス、画面を直接扱わない部分 |
 | `TERM-FLOW-006` | 外殻 | - | ファイル、環境、通信、画面などの入出力を扱う部分。純粋核を呼び、薄く保つ |
@@ -68,5 +72,6 @@ Core の CLI のソースと、CLI の動作は変えない。固定した複製
 | `TERM-SPEC-004` | 技術仕様（TECH） | `TECH`, `kind: technical` | 要求だけでは保持できない、外部から観測できる技術契約 |
 | `TERM-SPEC-005` | 決定記録（ADR） | `ADR`, `kind: decision` | 重要な判断と理由の記録。実装パスやテストコマンドを所有しない |
 | `TERM-SPEC-006` | タスク（TASK） | `TASK`, `kind: task` | 進行中の作業を一時的に分割したもの。要求やIssueの代わりではない |
+| `TERM-SPEC-024` | 基準版 | `--base`, `revision.base` | Gitで比較する元の版。`--base`があればそのコミット、なければ`HEAD` |
 
 </details>

@@ -6,7 +6,7 @@ relations:
   addresses: [REQ-039:AC-01, REQ-039:AC-02]
   requires: [TASK-105]
 changes:
-  - "plugins/bitz-sdd/skills/sdd-implement/references/extension-cli.md"
+  - "plugins/bitz-sdd/skills/sdd-implement/"
   - "plugins/bitz-sdd/skills/sdd-track/"
   - "tests/skills/"
   - ".spec/requirements/REQ-039.md"
@@ -24,7 +24,8 @@ x-risk: Q1
 `extension-cli.md` の経過の記録の所に、気付きの書式、`bitz-sdd journal add` での書き方、例、書き先、書かないものを加える。`sdd-track` の JOURNAL の追記からも、同じ所にたどれるようにする。
 CLI と `description` は変えない。集め方と、作り手への送り方（AC-03、AC-04）は P5 で書く。
 
-`bitz-sdd` の版は TASK-105 で上げてあり、間にタグを付けないので、ここでは上げない。
+`bitz-sdd` の版は TASK-105 で上げてあり、間にタグを付けないので、ここでは上げない。変えたスキルの `metadata.version` は上げる。
+このリポジトリの固定した複製には P4 まで入らないので、P3 の気付きは、提案52 §4.2 の書式で各 TASK の経過に書く。
 
 ## Completion Criteria
 
