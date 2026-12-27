@@ -1,0 +1,323 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "quality-plan",
+  "advisory": true,
+  "planningStatus": "proposed",
+  "subjectCommit": "5b5d4f7d5ec61446ee3f7ee5fdd3a686c3affe29",
+  "originIds": [
+    "REQ-006:AC-01",
+    "REQ-006:AC-02",
+    "REQ-006:AC-03",
+    "REQ-006:AC-04"
+  ],
+  "goal": "このリポジトリで効くスキルの複製を、検分を終えた正本と同じ内容に進める",
+  "risk": {
+    "band": "Q2",
+    "rationale": "複製は、このリポジトリのレビューと委譲の手順として効く。違う内容を固定すると、検分していない手順が使われる",
+    "areas": {
+      "function": {
+        "minimumBand": "Q2",
+        "rationale": "複製の内容が、検分を終えたコミットの正本と一致する必要がある",
+        "openQuestions": []
+      },
+      "data": {
+        "minimumBand": "Q0",
+        "rationale": "データを扱わない",
+        "openQuestions": []
+      },
+      "security": {
+        "minimumBand": "Q1",
+        "rationale": "守りの手順の複製なので、内容の一致を試験で確かめる",
+        "openQuestions": []
+      },
+      "compatibility": {
+        "minimumBand": "Q1",
+        "rationale": "リンクの配置と7つのスキルの description は変わらない。資料が4つ増える",
+        "openQuestions": []
+      },
+      "reliability": {
+        "minimumBand": "Q1",
+        "rationale": "固定先はこの PR のコミットで、統合の方法を誤ると履歴から消える",
+        "openQuestions": []
+      },
+      "performance": {
+        "minimumBand": "Q0",
+        "rationale": "読む量は増えるが、選ばれた時だけ読む",
+        "openQuestions": []
+      },
+      "supply-chain": {
+        "minimumBand": "Q1",
+        "rationale": "導入のコマンドが指すコミットを変える。取得元は同じリポジトリ",
+        "openQuestions": []
+      },
+      "operations": {
+        "minimumBand": "Q1",
+        "rationale": "導入は統合の後に、利用者の指示で行う",
+        "openQuestions": []
+      }
+    },
+    "downgradeApproval": null
+  },
+  "flow": "full",
+  "independentReviewPlanned": true,
+  "evidencePlan": [
+    {
+      "evidenceId": "requirements",
+      "priority": "required",
+      "reason": "REQ-006 の AC-01〜04 と PLAN-029 への適合",
+      "checksCondition": "複製、記録、導入の案内が同じコミットを指す",
+      "method": "一次文書と差分の読み取り",
+      "command": null,
+      "cwd": ".",
+      "safetyPrerequisites": [],
+      "owner": "reviewer"
+    },
+    {
+      "evidenceId": "skill-tests",
+      "priority": "required",
+      "reason": "複製、リンク、固定の記録、導入の案内の一致",
+      "checksCondition": "tests/skills が全件通過し、test_repo_skills.py が固定先との一致を確かめる",
+      "method": "unittest",
+      "command": [
+        "uv",
+        "run",
+        "--project",
+        "plugins/bitz-core",
+        "--with",
+        "jsonschema==4.23.0",
+        "python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/skills",
+        "-p",
+        "test_*.py"
+      ],
+      "cwd": ".",
+      "safetyPrerequisites": [
+        "PYTHONPATH に plugins/bitz-core/src を足す"
+      ],
+      "owner": "commander"
+    },
+    {
+      "evidenceId": "source-identity",
+      "priority": "required",
+      "reason": "固定先と HEAD の正本に差がないこと",
+      "checksCondition": "7つのスキル、スキーマ、例の差が空",
+      "method": "git diff --stat <固定先> HEAD -- <正本の5つのパス>",
+      "command": null,
+      "cwd": ".",
+      "safetyPrerequisites": [],
+      "owner": "commander"
+    },
+    {
+      "evidenceId": "cli-version",
+      "priority": "required",
+      "reason": "導入するコミットの bitz-sdd の版",
+      "checksCondition": "固定先の pyproject.toml の版が 0.22.0 で、ids がある",
+      "method": "git show と、固定先の写しでの --version の実行",
+      "command": null,
+      "cwd": ".",
+      "safetyPrerequisites": [],
+      "owner": "commander"
+    }
+  ],
+  "coreResults": [
+    {
+      "operation": "context",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "bitz context TASK-102",
+      "sha256": "63c21a7840a27f5b590ab2bd0ebf04c6bec921f308d3d31217a8c25b52984d7d",
+      "subjectCommit": "5b5d4f7d5ec61446ee3f7ee5fdd3a686c3affe29",
+      "role": "current_gate",
+      "roleReason": "Core current_gate observation",
+      "argv": [
+        "bitz",
+        "context",
+        "TASK-102",
+        "--purpose",
+        "interpret",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "context",
+        "status": "passed",
+        "purpose": "interpret",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "roots": [
+          "TASK-102"
+        ],
+        "contextDigest": "sha256:c9a30b9cfc7daa09f808293fc04596b3fea31bb7fc317982b3961a56999367f0",
+        "revision": {
+          "commit": "5b5d4f7d5ec61446ee3f7ee5fdd3a686c3affe29",
+          "dirty": true
+        },
+        "resolution": {
+          "complete": true,
+          "documentCount": 2,
+          "unresolvedStrongRelations": 0
+        },
+        "projection": {
+          "detail": "standard",
+          "expanded": []
+        },
+        "documents": [
+          {
+            "id": "TASK-102",
+            "kind": "task",
+            "status": "open",
+            "role": "root",
+            "path": ".spec/tasks/TASK-102.md",
+            "projection": "full",
+            "reachedBy": [
+              "root"
+            ],
+            "statementRefs": [],
+            "frontmatter": {
+              "id": "TASK-102",
+              "title": "スキルの固定した複製と導入の案内を、レビューと委譲の資料を加えた版に進める",
+              "status": "open",
+              "relations": {
+                "addresses": [
+                  "REQ-006:AC-01",
+                  "REQ-006:AC-02",
+                  "REQ-006:AC-03",
+                  "REQ-006:AC-04"
+                ]
+              },
+              "changes": [
+                ".agents/skills-pin.json",
+                ".agents/skills/",
+                ".spec/extensions/bitz-quality/TASK-102/",
+                ".spec/extensions/bitz-sdd/TASK-102/",
+                "AGENTS.md",
+                "docs/04.提案資料/48_スキルのこのリポジトリへの反映.md",
+                "docs/04.提案資料/README.md"
+              ]
+            },
+            "bodyText": "# TASK-102 スキルの固定した複製と導入の案内を、レビューと委譲の資料を加えた版に進める\n\n## Objective\n\n固定先を `727ff65c9027244335da33ac86c472536a252f47` から、正本を最後に変えた `863f3da6d3ddfe03e0a795797ab29782a4ef8199` へ進める（提案48 §7、ADR-115 の `Decision` 5）。\n`AGENTS.md` は、導入のコマンドのコミットと版の表示だけを変える。ほかの節は TASK-103 で変える。Core 1.1.0、スキーマ、例、リンクの配置は変えない。\n\n固定先はこの PR のブランチのコミットなので、マージコミットで統合する。`bitz-sdd` の導入は、統合の後に利用者の指示で行う。\n\n## Completion Criteria\n\n- `.agents/skills/` の複製、`.agents/skills-pin.json` の `commit`、`AGENTS.md` の `bitz-sdd` の導入元が `863f3da6d3ddfe03e0a795797ab29782a4ef8199` に一致し、版の表示が `bitz-sdd 0.22.0` を示す。\n- `tests/skills/test_repo_skills.py` を含むスキルの試験が通る。\n- 固定先のコミットの `bitz-sdd` の版が 0.22.0 であることを、そのコミットの内容で確かめる。\n- 固定先と HEAD の間で、7つのスキル、スキーマ、例の正本に差がない。\n- 提案48 §7 に、固定先の前後のコミットと、変わった点を記録する。\n- 品質計画、証拠、独立の品質レビューが記録され、`critical` と `major` の指摘が残っていない。\n",
+            "untrustedText": true
+          },
+          {
+            "id": "REQ-006",
+            "kind": "requirement",
+            "status": "approved",
+            "role": "requirement",
+            "path": ".spec/requirements/REQ-006.md",
+            "projection": "full",
+            "reachedBy": [
+              "addresses:TASK-102"
+            ],
+            "statementRefs": [
+              "REQ-006:AC-01",
+              "REQ-006:AC-02",
+              "REQ-006:AC-03",
+              "REQ-006:AC-04"
+            ],
+            "frontmatter": {
+              "id": "REQ-006",
+              "title": "スキルの固定した複製をこのリポジトリに置き、3つのCLIから指す",
+              "status": "approved",
+              "tests": [
+                {
+                  "path": "tests/skills/test_repo_skills.py",
+                  "covers": [
+                    "REQ-006:AC-01",
+                    "REQ-006:AC-02",
+                    "REQ-006:AC-03",
+                    "REQ-006:AC-04"
+                  ],
+                  "command": "skills"
+                }
+              ]
+            },
+            "bodyText": "# REQ-006 スキルの固定した複製をこのリポジトリに置き、3つのCLIから指す\n\n## Intent\n\nClaude Code、Codex、Antigravity が、このリポジトリの作業で同じ版のスキルを読むようにする。\n読むスキルを、改修中の正本（`plugins/*/skills/`）でなく、記録したコミットの内容に固定し、複製が正本からずれたことに検査で気付けるようにする。\n実行体の導入の案内が、固定したスキルと違う版を指さないようにする。\n配置と版の決定は PLAN-003 の「決めたこと」による（2026-12-20の利用者の決定）。スキルを使う作業の範囲と AGENTS.md との優先順位は、文書の検分で確かめ、本REQの句にしない。\n\n## Acceptance Criteria\n\n- [REQ-006:AC-01] [ACTOR:Repository] [ALWAYS] [MUST] [CONSTRAINT] `.agents/skills/`に、固定の記録に挙げた7つのスキルを、記録したコミットの`plugins/*/skills/`と同じファイルの集まりと同じバイト列で置く。\n- [REQ-006:AC-02] [ACTOR:Repository] [ALWAYS] [MUST] [CONSTRAINT] `.claude/skills`と`.codex/skills`を、`.agents/skills`を指す相対パスのシンボリックリンクとする。\n- [REQ-006:AC-03] [ACTOR:Repository] [ALWAYS] [MUST] [CONSTRAINT] 固定の記録`.agents/skills-pin.json`に、40桁のコミットID、7つのスキルの名前と正本のパス、Coreの版を持たせる。\n- [REQ-006:AC-04] [ACTOR:Repository] [WHEN] `AGENTS.md`に実行体の導入のコマンドを書く場合 [MUST] [THEN] `bitz-sdd`のコマンドは固定の記録のコミットを、Coreのコマンドは固定の記録のCoreの版を指す。\n\n## Verification\n\n`tests/skills/test_repo_skills.py`の単体試験で確かめる。試験はTASK-011で作り、AC-01〜04のすべてを、`.spec/bitz.yaml`のコマンド`skills`で`tests`へ登録する。正本との比較には、記録したコミットの内容を`git`で読む。\n",
+            "untrustedText": true
+          }
+        ],
+        "constraintLedger": {
+          "statements": []
+        },
+        "coverage": {
+          "must": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "should": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "may": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "adjacent": []
+        },
+        "durationMs": 325,
+        "diagnostics": []
+      },
+      "stderr": ""
+    },
+    {
+      "operation": "check",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "bitz check TASK-102",
+      "sha256": "5326d8073488054d40b45b730159a5cf44130675aa77fd5eab28b098348a9823",
+      "subjectCommit": "5b5d4f7d5ec61446ee3f7ee5fdd3a686c3affe29",
+      "role": "current_gate",
+      "roleReason": "Core current_gate observation",
+      "argv": [
+        "bitz",
+        "check",
+        "TASK-102",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "check",
+        "status": "passed",
+        "scope": "selected",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "revision": {
+          "base": "5b5d4f7d5ec61446ee3f7ee5fdd3a686c3affe29",
+          "commit": "5b5d4f7d5ec61446ee3f7ee5fdd3a686c3affe29",
+          "dirty": false
+        },
+        "checkedDocumentCount": 9,
+        "checkedStatementCount": 9,
+        "durationMs": 847,
+        "diagnostics": []
+      },
+      "stderr": ""
+    }
+  ],
+  "notRun": [],
+  "openQuestions": [],
+  "stopConditions": [
+    "固定先の後に正本を変える必要が出れば、固定先を進め直すまで止める"
+  ],
+  "humanDecisionPending": true
+}
