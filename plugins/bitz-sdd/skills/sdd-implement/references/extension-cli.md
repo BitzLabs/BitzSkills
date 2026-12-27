@@ -25,7 +25,8 @@
 
 1. 拡張の操作が必要なときは `bitz-sdd --version` で起動を確かめる。なければ、[ルートの README](https://github.com/BitzLabs/BitzSkills#readme)の導入の手順を示す。Coreの実行体は環境変数 `BITZ_SDD_CORE` で指定できる。
    必要な機能に版が足りなければ、その機能は未実施とし、必要な版を示す。無断で更新しない。
-2. 起動できなければ、拡張の検査と記録を未実施として残す。結果を推測せず、記録を手で作らない。
+2. `EXT-CORE-UNAVAILABLE` なら、Coreの`bitz`がないか、版が合わない。[ルートの README](https://github.com/BitzLabs/BitzSkills#readme)の導入の手順を示す。
+   起動できなければ、拡張の検査と記録を未実施として残す。結果を推測せず、記録を手で作らない。
    `x-plan` を持つTASKは着手の順序を確かめられないので、書込みの前に止めて利用者へ判断を戻す。
 3. 結果は `--format json` で読む。終了コードは0が正常終了、1が検査の違反・試験の失敗・通過の条件の不足、3が実行の誤り、4が引数の誤り。1と3を成功と解釈せず、診断の `code`・`path`・`message` を残す。
    `plan status` と `plan next` は、Coreのcheckが失敗していれば1を返すが、条件を満たさないだけなら0を返す。条件ごとの `result` と `nextTasks` で判断する。

@@ -71,7 +71,8 @@ def definition_tag(definition: object) -> str:
     refs = set()
     for plugin in plugins:
         source = plugin.get("source") if isinstance(plugin, dict) else None
-        ref = source.get("ref") if isinstance(source, dict) else None
+        # `sha` もあると、`ref` と違う内容を指しうるので認めない
+        ref = source.get("ref") if isinstance(source, dict) and "sha" not in source else None
         if not isinstance(ref, str) or SET_TAG.fullmatch(ref) is None:
             raise ReleaseCheckError(f"導入の定義が、組合せのタグを指していない: {ref!r}")
         refs.add(ref)

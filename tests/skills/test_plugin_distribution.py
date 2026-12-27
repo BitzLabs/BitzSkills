@@ -23,9 +23,11 @@ DEFINITION = ".claude-plugin/marketplace.json"
 TECH = ".spec/technical/TECH-005.md"
 
 # このリポジトリの最上位の置き場。導入先にはないので、読まれるファイルから指さない
+# 日本語の直後に続くパスも見つける。拡張子があれば、そこで切る
 REPOSITORY_PATH = re.compile(
-    r"(?<![\w./<>~-])(?:\./|(?:\.\./)+)?(?:(?:docs|tests|fixtures|evals|agents|plugins|schemas/core)/[^\s`'\"()<>\[\]、。）」]*|"
-    r"\.(?:agents|github/workflows)/[^\s`'\"()<>\[\]、。）」]*|\.spec/(?:technical|decisions)/[A-Z]+-\d+[^\s`'\"()<>\[\]、。）」]*)")
+    r"(?<![A-Za-z0-9_./<>~-])(?:\./|(?:\.\./)+)?(?:(?:docs|tests|fixtures|evals|agents|plugins|schemas/core)/|"
+    r"\.(?:agents|github/workflows)/|\.spec/(?:technical|decisions)/(?=[A-Z]+-\d))"
+    r"(?:[^\s`'\"()<>\[\]、。）」]*?\.(?:md|py|json|toml|ya?ml|txt|sh)(?![A-Za-z0-9])|[^\s`'\"()<>\[\]、。）」]*)")
 LINK = re.compile(r"\]\(([^)\s]+)\)")
 URL = re.compile(r"https?://[^\s`'\")>]+")
 
@@ -49,16 +51,20 @@ KNOWN_PATHS = {
     ("plugins/bitz-sdd/src/bitz_sdd/schemas.py", "plugins/bitz-sdd/schemas/"): DEVELOPMENT,
 }
 
-# スキルごとに、CLI がない時の案内を持つ文書。`bitz-github` のスキルは、どちらの CLI も使わない
+# スキルと、そのスキルが使う CLI の組ごとに、CLI がない時の案内を持つ文書と、その場合を示す語
 EXTENSION = "plugins/bitz-sdd/skills/sdd-implement/references/extension-cli.md"
+NO_CORE = r"Core不在なら|CoreのCLIがなければ|Coreの`bitz`がない|`bitz` か `bitz-sdd` がなければ"
+NO_SDD = r"`bitz-sdd --version` で起動を確かめる。なければ|`bitz` か `bitz-sdd` がなければ"
 MISSING_CLI_GUIDES = {
-    "bitz-core": "plugins/bitz-core/skills/bitz-core/SKILL.md",
-    "quality-plan": "plugins/bitz-quality/skills/quality-plan/SKILL.md",
-    "quality-review": "plugins/bitz-quality/skills/quality-review/SKILL.md",
-    "sdd-plan": "plugins/bitz-sdd/skills/sdd-plan/SKILL.md",
-    "sdd-implement": "plugins/bitz-sdd/skills/sdd-implement/SKILL.md",
-    "sdd-converge": "plugins/bitz-sdd/skills/sdd-converge/SKILL.md",
-    "sdd-track": EXTENSION,
+    ("bitz-core", "bitz"): "plugins/bitz-core/skills/bitz-core/SKILL.md",
+    ("quality-plan", "bitz"): "plugins/bitz-quality/skills/quality-plan/SKILL.md",
+    ("quality-review", "bitz"): "plugins/bitz-quality/skills/quality-review/SKILL.md",
+    ("quality-review", "bitz-sdd"): "plugins/bitz-quality/skills/quality-review/SKILL.md",
+    ("sdd-plan", "bitz"): "plugins/bitz-sdd/skills/sdd-plan/SKILL.md",
+    ("sdd-implement", "bitz"): "plugins/bitz-sdd/skills/sdd-implement/SKILL.md",
+    ("sdd-converge", "bitz"): "plugins/bitz-sdd/skills/sdd-converge/SKILL.md",
+    ("sdd-track", "bitz"): EXTENSION,
+    **{(skill, "bitz-sdd"): EXTENSION for skill in ("sdd-plan", "sdd-implement", "sdd-converge", "sdd-track")},
 }
 WITHOUT_CLI = {"github-pr", "github-setup", "github-issue"}
 
@@ -156,24 +162,39 @@ def license_problems(files):
 
 
 def missing_cli_problems(files):
-    """AC-07: CLI がない場合と、開ける手順の場所と、手順を示すことが、1つの文にそろう。"""
-    skills = {path.split("/")[3] for path in files if re.fullmatch(r"plugins/[^/]+/skills/[^/]+/SKILL\.md", path)}
-    problems = [f"{name}: 案内の文書を決めていない" for name in sorted(skills ^ (set(MISSING_CLI_GUIDES) | WITHOUT_CLI))]
-    for name, path in MISSING_CLI_GUIDES.items():
+    """AC-07: CLI がない場合と、開ける手順の場所と、手順を示すことが、続く2つの文にそろう。"""
+    skills = {path.split("/")[3]: path for path in files if re.fullmatch(r"plugins/[^/]+/skills/[^/]+/SKILL\.md", path)}
+    known = {skill for skill, _ in MISSING_CLI_GUIDES}
+    problems = [f"{name}: 案内の文書を決めていない" for name in sorted(set(skills) ^ (known | WITHOUT_CLI))]
+    for name in sorted(set(skills) & known):
+        if "`bitz-sdd " in files[skills[name]] and (name, "bitz-sdd") not in MISSING_CLI_GUIDES:
+            problems.append(f"{name}: bitz-sdd を使うのに、案内の文書を決めていない")
+        if (name, "bitz-sdd") in MISSING_CLI_GUIDES and MISSING_CLI_GUIDES[name, "bitz-sdd"] == EXTENSION and "references/extension-cli.md" not in files[skills[name]]:
+            problems.append(f"{name}: 案内の文書を指していない")
+    for (name, cli), path in MISSING_CLI_GUIDES.items():
         sentences = re.split(r"(?<=。)", files.get(path, ""))
-        if not any(re.search(r"Core不在なら|CLIがなければ|なければ、", sentence) and f"({README_URL})" in sentence
-                   and re.search(r"導入の手順.*(?:示|返|案内)", sentence) for sentence in sentences):
-            problems.append(f"{name}: CLI がない時に、開ける導入の手順を示していない")
-    if "bitz-sdd --version" not in files.get(EXTENSION, ""):
-        problems.append("bitz-sdd: 起動の確かめ方がない")
-    if f"({EXTENSION.replace('plugins/bitz-sdd/skills/', '../')}" not in files.get("plugins/bitz-sdd/skills/sdd-track/SKILL.md", ""):
-        problems.append("sdd-track: 案内の文書を指していない")
+        absent = NO_CORE if cli == "bitz" else NO_SDD
+        if not any(re.search(rf"(?:{absent})", pair) and f"({README_URL})" in pair and re.search(r"導入の手順.*(?:示|返|案内)", pair, re.DOTALL)
+                   for pair in map("".join, zip(sentences, [*sentences[1:], ""]))):
+            problems.append(f"{name}: {cli} がない時に、開ける導入の手順を示していない")
     return problems
 
 
-INSTALL = re.compile(r"(?:uv tool install|uvx|pip install|pipx install|plugin marketplace add|plugin install|plugin add)[^\n`]*")
-VERSIONED = re.compile(r"@v?\d|@skills-v|skills-v\d|bitz-sdd-v|releases/download/|@[0-9a-f]{7,40}\b|@main\b")
-WARNING = re.compile(r"(?:pip install|uv tool install) bitz(?:`|$)")
+# 導入のコマンドの始まり。見つけたものは、下の許す形か、実行させない注意でなければ問題とする
+INSTALL = re.compile(r"\b(?:uv (?:tool (?:install|run)|pip install|add)|uvx|pipx? (?:install|run)|"
+                     r"(?:(?:claude|codex|agy) )?plugin (?:marketplace add|install|add))\b[^\n`]*")
+RELEASE = re.compile(rf"uv tool install {re.escape(HOME)}/releases/download/v(?P<tag>\d+\.\d+\.\d+)/bitz-(?P=tag)-py3-none-any\.whl")
+SOURCE = re.compile(rf"uv tool install \"git\+{re.escape(HOME)}@(?P<tag>[^#\"\s]+)#subdirectory=plugins/(?P<name>bitz-core|bitz-sdd)\"")
+PUBLISHED = re.compile(rf"(?:claude|codex) plugin marketplace add BitzLabs/BitzSkills|claude plugin install (?:{'|'.join(PLUGINS)})@bitzskills(?: --scope (?:project|user))?|"
+                       rf"codex plugin add (?:{'|'.join(PLUGINS)})@bitzskills")
+LOCAL_WHEEL = "uv tool install ./bitz-<版>-py3-none-any.whl"  # TECH-005 の、照合してから手元のファイルを入れる例
+
+
+def install_commands(text):
+    """導入のコマンドと、実行させない注意の行にあるか。折り返した行はつなぐ。"""
+    for line in re.sub(r"\\\n\s*", "", text).splitlines():
+        for match in INSTALL.finditer(line):
+            yield " ".join(match[0].split()), re.search(r"実行しない(?:でください)?。", line[match.end():]) is not None
 
 
 def definition_ref(files):
@@ -185,51 +206,33 @@ def definition_ref(files):
 def supported_core(files):
     """スキルの本文に書いた、使える Core の CLI の範囲（1.1 など）。"""
     match = re.search(r"対応範囲はCore (\d+\.\d+)、", files["plugins/bitz-core/skills/bitz-core/SKILL.md"])
-    return match and match[1]
+    return match[1] if match else None
+
+
+def allowed_install(path, command, files, tags):
+    if path == TECH:
+        return command == LOCAL_WHEEL
+    if path != "README.md":
+        return False
+    published, core = definition_ref(files), supported_core(files)
+    if match := RELEASE.fullmatch(command) or SOURCE.fullmatch(command):
+        name = match.groupdict().get("name", "bitz-core")
+        tag = match["tag"] if "name" in match.groupdict() else f"v{match['tag']}"
+        if name == "bitz-sdd":
+            return tag in tags and tag == published
+        return tag in tags and core is not None and re.fullmatch(rf"v{re.escape(core)}\.\d+", tag) is not None
+    return published is not None and PUBLISHED.fullmatch(command) is not None
 
 
 def install_problems(files, tags):
-    """AC-08: 導入の手順は、存在するタグだけを指し、版を書いた手順は、ルートの README だけにある。"""
+    """AC-08: 導入のコマンドは、ルートの README にある、許す形だけとする。許す形は、存在するタグか公開した定義を指す。"""
     problems = []
-    published = definition_ref(files)
-    core = supported_core(files)
-    if core is None:
-        problems.append("使える Core の CLI の範囲を読めない")
     for path, text in sorted(files.items()):
-        in_plugin = path.startswith("plugins/")
-        if in_plugin and not read_at_run_time(path) or not path.endswith((".md", ".py", ".json", ".toml")) or path == DEFINITION:
+        if path.startswith("plugins/") and not read_at_run_time(path) or not path.endswith((".md", ".py", ".json", ".toml")) or path == DEFINITION:
             continue
-        body = python_strings(text) if path.endswith(".py") else text
-        for command in INSTALL.findall(body):
-            if WARNING.search(command):  # PyPI の別のプロジェクトを入れさせない注意
-                continue
-            if path != "README.md":
-                if VERSIONED.search(command) or re.search(r"install\s+[\"']?(?:\./plugins|git\+)", command):
-                    problems.append(f"{path}: ルートの README のほかに、導入の手順がある: {command}")
-                continue
-            released = re.search(r"/releases/download/(v(\d+\.\d+)\.\d+)/bitz-(\S+?)-py3", command)
-            source = re.search(r"git\+\S+?/BitzSkills(?:\.git)?(?:@([^#\"\s]+))?#subdirectory=plugins/(bitz-core|bitz-sdd)\b", command)
-            if released:
-                tag, name = released[1], "bitz-core"
-                if released[1] != f"v{released[3]}":
-                    problems.append(f"{path}: タグと wheel の版が違う: {command}")
-            elif source:
-                tag, name = source[1], source[2]
-            elif "marketplace add" in command:
-                if published is None or re.search(r"(?:#|--ref[ =])(?!%s\b)" % re.escape(published), command):
-                    problems.append(f"{path}: 公開した定義を指していない: {command}")
-                continue
-            elif re.search(r"plugin (?:install|add) \S+@bitzskills\b", command) and published is not None:
-                continue
-            else:
-                problems.append(f"{path}: 何を指すかを確かめられない: {command}")
-                continue
-            if tag not in tags:
-                problems.append(f"{path}: 存在するタグを指していない: {command}")
-            elif name == "bitz-core" and not re.fullmatch(r"v%s\.\d+" % re.escape(core or "-"), tag):
-                problems.append(f"{path}: 使える範囲の Core の版を指していない: {command}")
-            elif name == "bitz-sdd" and tag != published:
-                problems.append(f"{path}: 定義と同じ組合せのタグを指していない: {command}")
+        for command, warned in install_commands(python_strings(text) if path.endswith(".py") else text):
+            if not warned and not allowed_install(path, command, files, tags):
+                problems.append(f"{path}: 許していない導入の手順がある: {command}")
     return problems
 
 
@@ -278,7 +281,7 @@ class DistributionTests(unittest.TestCase):
         for path in ("plugins/bitz-core/README.md", "plugins/bitz-sdd/skills/sdd-plan/SKILL.md"):
             for text in ("[仕様](../../../../docs/README.md)", "[試験](../../tests/a.md#x)", "`docs/02.設計書/03_SDDフロー.md`", "evals/skills/a.json",
                          "`uv run --project plugins/bitz-core x`", "[壊れた](references/no-such.md)", "`.spec/decisions/ADR-016.md`", "`./plugins/bitz-sdd`",
-                         "「agents/release.md」", "[別](../../../bitz-quality/README.md)"):
+                         "「agents/release.md」", "既存のevals/skills/schemas/handoff.schema.jsonを使い、", "形はdocs/02.設計書/を見る", "[別](../../../bitz-quality/README.md)"):
                 with self.subTest(path=path, text=text):
                     self.assertTrue(reference_problems(self.appended(path, "\n" + text + "\n")))
         for path, text in (("plugins/bitz-sdd/schemas/a.json", '{"a": "docs/x.md"}'), ("plugins/bitz-sdd/src/bitz_sdd/a.py", 'X = "docs/x.md"\n')):
@@ -304,27 +307,47 @@ class DistributionTests(unittest.TestCase):
         self.assertEqual(missing_cli_problems(self.files), [])
 
     def test_ac07_detects_missing_guide(self):
-        for name, path in MISSING_CLI_GUIDES.items():
-            for old, new in ((README_URL, "../../README.md"), (README_URL, HOME + "/issues")):
-                with self.subTest(name=name, new=new):
-                    broken = {**self.files, path: self.files[path].replace(old, new)}
-                    self.assertTrue(any(problem.startswith(name) for problem in missing_cli_problems(broken)))
+        for (name, cli), path in MISSING_CLI_GUIDES.items():
+            for new in ("../../README.md", HOME + "/issues"):
+                with self.subTest(name=name, cli=cli, new=new):
+                    broken = {**self.files, path: self.files[path].replace(README_URL, new)}
+                    self.assertIn(f"{name}: {cli} がない時に、開ける導入の手順を示していない", missing_cli_problems(broken))
         self.assertTrue(missing_cli_problems({**self.files, "plugins/bitz-sdd/skills/new-skill/SKILL.md": "x"}))
 
-    def test_ac08_install_commands_point_released_tags(self):
+    def test_ac07_each_cli_needs_its_own_guide(self):
+        lines = self.files[EXTENSION].splitlines(keepends=True)
+        for marker, cli in (("Coreの`bitz`がない", "bitz"), ("bitz-sdd --version` で起動を確かめる", "bitz-sdd")):
+            kept = "".join(line for line in lines if marker not in line)
+            self.assertNotEqual(kept, self.files[EXTENSION])
+            with self.subTest(cli=cli):
+                self.assertIn(f"sdd-track: {cli} がない時に、開ける導入の手順を示していない", missing_cli_problems({**self.files, EXTENSION: kept}))
+
+    def test_ac08_install_commands_are_allowed_forms(self):
         self.assertEqual(install_problems(self.files, self.tags), [])
-        self.assertGreaterEqual(len(INSTALL.findall(self.files["README.md"])), 2)
+        commands = [command for command, warned in install_commands(self.files["README.md"]) if not warned]
+        self.assertGreaterEqual(len(commands), 2)
 
     def test_ac08_detects_bad_commands(self):
         git = "uv tool install \"git+https://github.com/BitzLabs/BitzSkills{}#subdirectory=plugins/{}\""
         tags = self.tags | {"skills-v0.1.0", "skills-v0.1.1", "v1.0.0"}
         bad = [git.format("", "bitz-core"), git.format("@main", "bitz-core"), git.format("@v1.1.99", "bitz-core"), git.format("@v1.0.0", "bitz-core"),
                git.format("@skills-v0.1.0", "bitz-core"), git.format("@skills-v0.1.0", "bitz-sdd"), git.format("@bitz-sdd-v0.22.0", "bitz-sdd"),
+               git.format("@v1.1.0", "bitz-core").replace("BitzLabs", "someone"), git.format("@v1.1.0", "bitz-core").replace("github.com", "example.com"),
+               git.format("@v1.1.0", "bitz-core").replace("uv tool install ", "uv tool install \\\n  ").replace("BitzLabs", "someone"),
+               "uv tool install bitz", "uv tool install bitz-sdd", "pip install bitz", "pipx install bitz", "uvx bitz", "uv tool run bitz", "uv add bitz",
                "uv tool install ./plugins/bitz-sdd", "claude plugin marketplace add BitzLabs/BitzSkills", "claude plugin install bitz-sdd@bitzskills",
-               f"uv tool install {HOME}/releases/download/v1.1.0/bitz-1.0.1-py3-none-any.whl"]
+               f"uv tool install {HOME}/releases/download/v1.1.0/bitz-1.0.1-py3-none-any.whl",
+               "uv tool install https://example.com/releases/download/v1.1.0/bitz-1.1.0-py3-none-any.whl"]
         for command in bad:
-            with self.subTest(command=command):
-                self.assertTrue(install_problems(self.appended("README.md", f"\n{command}\n"), tags))
+            for form in (command, f"導入するには`{command}`を実行します。"):
+                with self.subTest(form=form):
+                    self.assertTrue(install_problems(self.appended("README.md", f"\n{form}\n"), tags))
+
+    def test_ac08_warnings_are_not_instructions(self):
+        for text, good in (("`uv tool install bitz`を実行しない。", True), ("`pip install bitz`や`uv tool install bitz`を実行しないでください。", True),
+                           ("`uv tool install bitz`を実行します。", False), ("実行しない。`uv tool install bitz`", False)):
+            with self.subTest(text=text):
+                self.assertEqual(install_problems(self.appended("README.md", f"\n{text}\n"), self.tags) == [], good)
 
     def test_ac08_with_a_definition(self):
         definition = json.dumps({"plugins": [{"source": {"ref": "skills-v0.1.0"}}]})
@@ -332,17 +355,19 @@ class DistributionTests(unittest.TestCase):
         git = "uv tool install \"git+https://github.com/BitzLabs/BitzSkills@{}#subdirectory=plugins/bitz-sdd\""
         cases = [(git.format("skills-v0.1.0"), True), (git.format("skills-v0.1.1"), False), ("claude plugin marketplace add BitzLabs/BitzSkills", True),
                  ("claude plugin marketplace add BitzLabs/BitzSkills#main", False), ("codex plugin marketplace add BitzLabs/BitzSkills --ref main", False),
-                 ("claude plugin install bitz-sdd@bitzskills", True), ("claude plugin install bitz-sdd@other", False)]
+                 ("claude plugin marketplace add someone/Other", False), ("claude plugin install bitz-sdd@bitzskills --scope project", True),
+                 ("codex plugin add bitz-quality@bitzskills", True), ("claude plugin install bitz-sdd@other", False), ("claude plugin install other@bitzskills", False)]
         for command, good in cases:
             with self.subTest(command=command):
                 files = {**self.appended("README.md", f"\n{command}\n"), DEFINITION: definition}
                 self.assertEqual(install_problems(files, tags) == [], good)
 
-    def test_ac08_versioned_commands_only_in_the_root_readme(self):
-        command = self.files["README.md"].split("```text\n")[1].split("\n")[1]
+    def test_ac08_commands_only_in_the_root_readme(self):
+        good = next(command for command, warned in install_commands(self.files["README.md"]) if not warned)
         for path in ("plugins/bitz-core/README.md", "plugins/bitz-sdd/skills/sdd-plan/SKILL.md", TECH):
-            with self.subTest(path=path):
-                self.assertTrue(install_problems(self.appended(path, f"\n{command}\n"), self.tags))
+            for command in (good, "uvx bitz", "pipx install bitz", "uv tool install git+https://github.com/BitzLabs/BitzSkills", "claude plugin install bitz-sdd"):
+                with self.subTest(path=path, command=command):
+                    self.assertTrue(install_problems(self.appended(path, f"\n{command}\n"), self.tags))
 
     def test_handoff_schema_copy_is_identical(self):
         copy = ROOT / "plugins/bitz-sdd/skills/sdd-implement/references/handoff.schema.json"

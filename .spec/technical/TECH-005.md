@@ -15,8 +15,8 @@ relations:
 
 - スキルは、使うAIのCLIごとの手順で導入する。
 - CLIの`bitz`と`bitz-sdd`は、スキルとは別に導入する。CIまたはLLMを使わない環境では、CLIだけを導入する。
-- `bitz`は、GitHubのReleaseのwheelか、タグを指定したGitのURLから導入する。PyPIへ登録しない。
-  PyPIの`bitz`は別のプロジェクトなので、`pip install bitz`や`uv tool install bitz`を実行しない（[ADR-090](../../docs/specs/ADR-090.md)）。
+- `bitz`は、GitHubのReleaseのwheelか、タグを指定したGitのURLから導入する。`bitz`も`bitz-sdd`もPyPIへ登録しない。
+  PyPIの`bitz`は別のプロジェクトなので、`pip install bitz`や`uv tool install bitz`を実行しない。理由は[ADR-090](../../docs/specs/ADR-090.md)にある。
 
 導入の後、`bitz --version`と`bitz doctor`で確かめる。
 
@@ -34,8 +34,8 @@ uv tool install ./bitz-<版>-py3-none-any.whl
 GNU coreutilsの`sha256sum`がないmacOSでは、`shasum -a 256 bitz-<版>-py3-none-any.whl`の値を、`SHA256SUMS`の同じファイル名の行と見比べる。
 
 Coreはネットワークなしで基本操作を実行できる。
-どの経路でも、起動するコマンドは`bitz`とする。対応する実行環境、配布物名、Gitの下限のバージョンは
-[ADR-045](../../docs/specs/ADR-045.md)に従う。
+どの経路でも、起動するコマンドは`bitz`と`bitz-sdd`とする。対応する実行環境、配布物名、Gitの下限のバージョンは、
+`bitz`では[ADR-045](../../docs/specs/ADR-045.md)、`bitz-sdd`では[ADR-091](../../docs/specs/ADR-091.md)に従う。
 
 ## 2. 最小設定
 

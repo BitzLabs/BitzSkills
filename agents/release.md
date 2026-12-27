@@ -10,6 +10,8 @@
 
 ## Core の CLI
 
+始める前に、CI の成功と、同じ名前のタグが手元とリモート（`git ls-remote --tags origin`）にないことを確かめる。手順2のワークフローの起動にも、利用者の承認が要る。
+
 プラグイン`bitz-core`の版（`plugin.json`）は、CLI の版と別に進める（ADR-116 の`Decision` 5）。一致を求めない。
 
 1. 版の値が、`plugins/bitz-core/`の`pyproject.toml`の`version`、`src/bitz/__init__.py`の`__version__`、`src/bitz/doctor.py`の`CORE_VERSION`、
@@ -32,14 +34,17 @@
 6. Releaseのwheelを隔離した環境へ導入し、`bitz --version`を確かめる。最小の設定（`schemaVersion`、`language`、`earsAi`）を置いたGitのリポジトリで、
    `bitz doctor`が`passed`になることを確かめる。
 
-公開の後に、ルートの README の`bitz`の版とコマンド、スキル`bitz-core`の本文の使える範囲を、別の変更で改める。
+公開の後に、別の変更で、ルートの README の`bitz`の版とコマンドを改める。1番目か2番目の数字が変わったか、スキルが新しい操作を使う時は、次も確かめて改め、変えたプラグインの版を上げる。3番目の数字だけの修正版では変えない。
+
+- 使える範囲と版: スキル`bitz-core`、`sdd-plan`、`sdd-implement`、`sdd-converge`の本文、`bitz-core`と`bitz-quality`の README、`plugins/bitz-quality/core-compatibility.json`の`cliVersion`、`plugins/bitz-sdd/core-compatibility.json`の`coreApi`
+- このリポジトリの作業に使う版: `.agents/skills-pin.json`と、`AGENTS.md`の実行体の節（[版と更新](skills.md#版と更新)による）
 
 ## プラグインと`bitz-sdd`（組合せのタグ）
 
 1. 変えたプラグインの版を上げる。`plugin.json`と`.claude-plugin/plugin.json`をそろえる。`bitz-sdd`は、`pyproject.toml`、`src/bitz_sdd/__init__.py`、`core-compatibility.json`、`uv.lock`、
-   受入れの fixture の`toolVersion`もそろえる。`plugins/bitz-quality/schemas/`を変えた時は、`bitz-sdd`の版も上げる。
+   `spec/01_共通契約.md` §3 の版の一覧、`tests/bitz-sdd/`の期待する版、`fixtures/bitz-sdd/`（`toolVersion`、`validate_fixtures.py`の`TOOL_VERSION`、`cases/README.md`）もそろえる。`plugins/bitz-quality/schemas/`を変えた時は、`bitz-sdd`の版も上げる。
 2. `main`に統合し、CI の成功を確かめる。
-3. 上げ忘れがないことを確かめる。`checked`なら検査した。`skipped`は、定義がまだなく、比べていないことを示す。
+3. 上げ忘れがないことを確かめる。`checked`なら検査した。`skipped`は、基準版に定義がなく、比べていないことを示す。最初の公開のほかで`skipped`なら、`--tag`で前のタグを指して、もう一度実行する。
 
    ```text
    git fetch origin --tags

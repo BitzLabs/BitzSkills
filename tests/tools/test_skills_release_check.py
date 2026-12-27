@@ -62,6 +62,7 @@ class RulesTests(unittest.TestCase):
             return {"plugins": [{"source": {"ref": ref}} for ref in refs]}
         self.assertEqual(rules.definition_tag(made("skills-v0.1.0", "skills-v0.1.0")), "skills-v0.1.0")
         for bad in (None, {}, {"plugins": []}, {"plugins": ["x"]}, {"plugins": [{"source": "./plugins/a"}]}, made(None),
+                    {"plugins": [{"source": {"ref": "skills-v0.1.0", "sha": "0" * 40}}]},
                     made("main"), made("v1.1.0"), made("skills-v0.1"), made("skills-v0.1.0", "skills-v0.1.1")):
             with self.subTest(bad=bad), self.assertRaises(rules.ReleaseCheckError):
                 rules.definition_tag(bad)
@@ -225,6 +226,10 @@ class CheckTests(unittest.TestCase):
     def test_missing_version_is_not_success(self):
         base = self.published()
         self.write("plugins/bitz-sdd/plugin.json", "{}")
+        self.commit()
+        self.assertEqual(self.run_tool("--base", base)[0], 2)
+        (self.root / "plugins/bitz-sdd/plugin.json").unlink()
+        self.write("plugins/bitz-sdd/README.md", "x")
         self.commit()
         self.assertEqual(self.run_tool("--base", base)[0], 2)
 

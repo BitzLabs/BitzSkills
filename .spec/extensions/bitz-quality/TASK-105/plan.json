@@ -120,17 +120,9 @@
       "checksCondition": "純粋核と、一時の Git リポジトリを使う外殻の試験が通る。定義がない時、スキーマだけの変更、定義を進める変更、タグがない時を含む",
       "method": "unittest",
       "command": [
-        "uv",
-        "run",
-        "--project",
-        "plugins/bitz-core",
-        "--with",
-        "ruff==0.17.8",
-        "--with",
-        "coverage==7.18.0",
-        "python",
-        "tests/bitz-core/run_test_files.py",
-        "tests/tools/test_*.py"
+        "bash",
+        "-c",
+        "uv run --project plugins/bitz-core --with ruff==0.17.8 --with coverage==7.18.0 python tests/bitz-core/run_test_files.py tests/tools/test_*.py"
       ],
       "cwd": ".",
       "safetyPrerequisites": [

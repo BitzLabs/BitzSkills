@@ -91,8 +91,9 @@ def versions_at(root: Path, commit: str) -> dict[str, str]:
             if not isinstance(version, str):
                 raise ReleaseCheckError(f"{path} に版がない")
             versions[parts[1]] = version
-    if not versions:
-        raise ReleaseCheckError("plugins/ に plugin.json がない")
+    missing = {path.split("/")[1] for path in paths_at(root, commit, "plugins/") if path.count("/") > 1} - set(versions)
+    if missing or not versions:
+        raise ReleaseCheckError(f"plugin.json がないプラグインがある: {', '.join(sorted(missing)) or 'plugins/'}")
     return versions
 
 

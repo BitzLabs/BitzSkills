@@ -21,7 +21,7 @@ AI と一緒に、仕様を先に決めて開発を進めるためのスキル�
 
 ## CLI `bitz`
 
-PyPI の `bitz` は別のプロジェクトです。`pip install bitz` や `uv tool install bitz` を実行しないでください。
+`bitz` も `bitz-sdd` も、PyPI には登録していません。PyPI の `bitz` は別のプロジェクトです。`pip install bitz` や `uv tool install bitz` を実行しないでください。
 
 次のどちらか一方で導入し、`bitz --version` が `bitz 1.1.0` と表示することを確かめます。
 

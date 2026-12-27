@@ -15,3 +15,18 @@ tests/skills は1件（quality-review の URL）、tests/tools は2件（ADR の
 前の2件は試験を直して上の実行で通った。TECH-005 の1件は、再承認まで残る。
 == fixtures/bitz-sdd（fixture-author が実行）
 validate_fixtures.py 1209件・問題0件、run_fixtures.py 1209件が一致、道具の試験 60件 OK
+
+# 第1回のレビューの直しの後（2026-12-28）
+== skills3
+Ran 548 tests in 57.114s
+
+OK
+== tools3
+Ran 309 tests in 148.142s
+
+FAILED (failures=1)
+== sdd3
+Ran 545 tests in 81.686s
+
+OK
+tests/tools の失敗1件は、TECH-005 が draft であること。
