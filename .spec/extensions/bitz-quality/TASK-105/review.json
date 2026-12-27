@@ -3,7 +3,7 @@
   "kind": "quality-review",
   "advisory": true,
   "decision": "not_ready",
-  "subjectCommit": "f07e27106145d1c2db1b8552ef103173ed84e769",
+  "subjectCommit": "05fc2f04b3be488f06136ebff381994450f694f6",
   "riskBand": "Q2",
   "riskAssessment": {
     "minimumBand": "Q2",
@@ -13,21 +13,20 @@
   "independence": {
     "independent": true,
     "implementationRunId": "commander-TASK-105",
-    "reviewRunId": "TASK-105-review-1",
+    "reviewRunId": "TASK-105-review-2",
     "freshContext": true,
     "implementationPrivateHistoryInherited": false,
     "leadingConclusionProvided": false,
     "directChecks": [
-      "新しい担当。頼む側と作業者の会話を継がずに始めた",
-      "文脈に、利用者の短い発言4件、出所の決まらない文1件、規則、メモの一覧、Git の状態が自動で写されているが、対象が合格だという評価はない。記録と依頼文の自己評価はデータとして読み、前提にしていないので、leadingConclusionProvided を false とした",
-      "基準との差分をすべて読み（fixture の期待値は集計）、REQ-037 の AC-03〜AC-08 と ADR-116 に照らした",
-      "tests/skills 546件、tests/bitz-sdd 545件、受入れの fixture 1209件を実行し、すべて通った。tests/tools は309件のうち TECH-005 が draft であることの1件だけが失敗した",
-      "参照と導入の手順の試験に、基準版の実物と違反の例を入れ、見逃しを見つけた",
-      "版の検査を使い捨ての複製で動かし、スキーマだけの変更、モードだけの変更、版の後退、マージコミット、plugin.json の削除、sha の食い違いを試した",
-      "移す前と後の Core の公開の手順を機械で比べた",
-      "配布物だけを取り出した場所で、README のコマンドと道具を動かした。CLI の導入、置き換え、取り除きを一時の置き場で動かした",
+      "第2回の新しい担当。頼む側と作業者の会話を継がずに始めた",
+      "文脈に、利用者の短い発言4件、出所の決まらない文1件、規則、メモの一覧、Git の状態が自動で写されているが、対象が合格だという評価はない。記録、依頼文、前の回の所見はデータとして読み、前提にしていないので、leadingConclusionProvided を false とした",
+      "前の回の対象からの差分をすべて読み、README.md、agents/release.md、TECH-005 §1 の全体と、REQ-037 の AC-03〜AC-08、ADR-116 に照らした",
+      "前の版と今の版の試験を同じ入力で比べた（導入のコマンド33種、参照28種、基準版の全ファイル）。前の版が見つけた悪い手順を、今の版が通す形を2つ見つけた",
+      "対象のコミットのきれいな複製で、tests/skills 548件、tests/bitz-sdd 545件、受入れの fixture 1209件を実行し、すべて通った。tests/tools は309件のうち TECH-005 が draft であることの1件だけが失敗した",
+      "Core をない場所に向けて bitz-sdd の各操作を動かし、診断と案内の文を照らした",
+      "版の検査を、タグと定義を置いた使い捨ての複製で動かし、Core の版だけの変更と plugin.json の削除を試した",
       "純粋核の分岐を RulesTests だけで測り直した（16分岐、通っていないもの0件）。純粋核の依存は標準の3つのモジュールだけで、循環はない",
-      "読んだ手順の版: agents/reviewer.md c5fa837f5、agents/review-process.md 0957c0406、quality-review の SKILL.md 25e9bb747。ほかは diff-review.md にある"
+      "読んだ手順の版: agents/reviewer.md c5fa837f5、agents/review-process.md 0957c0406、quality-review の SKILL.md 25e9bb747。ほかは diff-review.md の第2回にある"
     ]
   },
   "requiredEvidenceIds": [
@@ -44,50 +43,50 @@
     {
       "evidenceId": "quality-plan",
       "source": ".spec/extensions/bitz-quality/TASK-105/plan.json",
-      "sha256": "34817fff1312f55325fc589b0e1d240b06f3dc66a062b31ebfa00dd9a8a20615",
-      "subjectCommit": "f07e27106145d1c2db1b8552ef103173ed84e769"
+      "sha256": "1d17a13344876671a6d48a73ffbaa0e1153175e3de2202877503f95341f7a3e4",
+      "subjectCommit": "05fc2f04b3be488f06136ebff381994450f694f6"
     },
     {
       "evidenceId": "requirements",
       "source": ".spec/extensions/bitz-quality/TASK-105/diff-review.md",
-      "sha256": "58123308eb6d9b8a395fca4e78a46a957b45c61f9bff676ec1bfc4632258027b",
-      "subjectCommit": "f07e27106145d1c2db1b8552ef103173ed84e769"
+      "sha256": "b0409d0d54b0ae0664c49ee5067a4dd3baa11253cac77ca945c913d677a8e185",
+      "subjectCommit": "05fc2f04b3be488f06136ebff381994450f694f6"
     },
     {
       "evidenceId": "arch-direction",
       "source": ".spec/extensions/bitz-quality/TASK-105/diff-review.md",
-      "sha256": "58123308eb6d9b8a395fca4e78a46a957b45c61f9bff676ec1bfc4632258027b",
-      "subjectCommit": "f07e27106145d1c2db1b8552ef103173ed84e769"
+      "sha256": "b0409d0d54b0ae0664c49ee5067a4dd3baa11253cac77ca945c913d677a8e185",
+      "subjectCommit": "05fc2f04b3be488f06136ebff381994450f694f6"
     },
     {
       "evidenceId": "distribution-tests",
       "source": ".spec/extensions/bitz-quality/TASK-105/diff-review.md",
-      "sha256": "58123308eb6d9b8a395fca4e78a46a957b45c61f9bff676ec1bfc4632258027b",
-      "subjectCommit": "f07e27106145d1c2db1b8552ef103173ed84e769"
+      "sha256": "b0409d0d54b0ae0664c49ee5067a4dd3baa11253cac77ca945c913d677a8e185",
+      "subjectCommit": "05fc2f04b3be488f06136ebff381994450f694f6"
     },
     {
       "evidenceId": "release-check-tests",
       "source": ".spec/extensions/bitz-quality/TASK-105/diff-review.md",
-      "sha256": "58123308eb6d9b8a395fca4e78a46a957b45c61f9bff676ec1bfc4632258027b",
-      "subjectCommit": "f07e27106145d1c2db1b8552ef103173ed84e769"
+      "sha256": "b0409d0d54b0ae0664c49ee5067a4dd3baa11253cac77ca945c913d677a8e185",
+      "subjectCommit": "05fc2f04b3be488f06136ebff381994450f694f6"
     },
     {
       "evidenceId": "sdd-regression",
       "source": ".spec/extensions/bitz-quality/TASK-105/diff-review.md",
-      "sha256": "58123308eb6d9b8a395fca4e78a46a957b45c61f9bff676ec1bfc4632258027b",
-      "subjectCommit": "f07e27106145d1c2db1b8552ef103173ed84e769"
+      "sha256": "b0409d0d54b0ae0664c49ee5067a4dd3baa11253cac77ca945c913d677a8e185",
+      "subjectCommit": "05fc2f04b3be488f06136ebff381994450f694f6"
     },
     {
       "evidenceId": "branch-explanation",
       "source": ".spec/extensions/bitz-quality/TASK-105/evidence/branch-coverage.txt",
-      "sha256": "e6c5ee17da0760c7245538c56bc65ba5f8e209c2e3afbc4370684d8e61e1342d",
-      "subjectCommit": "f07e27106145d1c2db1b8552ef103173ed84e769"
+      "sha256": "eac2e32b518b889d8e44e0a7ee9de94a0022133916579e9172d5dd760e8bab97",
+      "subjectCommit": "05fc2f04b3be488f06136ebff381994450f694f6"
     },
     {
       "evidenceId": "procedures-inventory",
       "source": ".spec/extensions/bitz-quality/TASK-105/procedures-inventory.md",
-      "sha256": "b2fafc6d0714941b4fbb074c17a174be9709ed6620707a91618e13b70f91d696",
-      "subjectCommit": "f07e27106145d1c2db1b8552ef103173ed84e769"
+      "sha256": "d72dcfa6ea07b20aac0c3613e6ca0e6a2a066bda9db815bac68201b13a7b9623",
+      "subjectCommit": "05fc2f04b3be488f06136ebff381994450f694f6"
     }
   ],
   "missingEvidenceIds": [],
@@ -97,8 +96,8 @@
       "status": "passed",
       "exitCode": 0,
       "source": "stdout",
-      "sha256": "767018903a156297b97ef07a441cb18fb492c88cd340c13f7ec89455d947726d",
-      "subjectCommit": "f07e27106145d1c2db1b8552ef103173ed84e769",
+      "sha256": "245d929a035ca97ada2c92c6d1dff375ec24bf3e2b965d476c4d5aa4b94f7294",
+      "subjectCommit": "05fc2f04b3be488f06136ebff381994450f694f6",
       "role": "current_gate",
       "roleReason": "対象のコミットのきれいな複製で担当が実行した結果",
       "argv": [
@@ -125,7 +124,7 @@
         ],
         "contextDigest": "sha256:65f2858e0ae0f65e7d703912528c109081901dada8e6c8026116b4a3e82c189c",
         "revision": {
-          "commit": "f07e27106145d1c2db1b8552ef103173ed84e769",
+          "commit": "05fc2f04b3be488f06136ebff381994450f694f6",
           "dirty": false
         },
         "resolution": {
@@ -391,8 +390,8 @@
       "status": "passed",
       "exitCode": 0,
       "source": "stdout",
-      "sha256": "327059d4f86456ae062f70e5104a76786cf08d7e1a28fc3dc3e8c540eca2aede",
-      "subjectCommit": "f07e27106145d1c2db1b8552ef103173ed84e769",
+      "sha256": "b09ab49d025c499f1273c3f1f74ad498c4cedde90c6287e9463f08321cf55876",
+      "subjectCommit": "05fc2f04b3be488f06136ebff381994450f694f6",
       "role": "current_gate",
       "roleReason": "対象のコミットのきれいな複製で担当が実行した結果",
       "argv": [
@@ -413,13 +412,13 @@
           "path": "."
         },
         "revision": {
-          "base": "f07e27106145d1c2db1b8552ef103173ed84e769",
-          "commit": "f07e27106145d1c2db1b8552ef103173ed84e769",
+          "base": "05fc2f04b3be488f06136ebff381994450f694f6",
+          "commit": "05fc2f04b3be488f06136ebff381994450f694f6",
           "dirty": false
         },
         "checkedDocumentCount": 5,
         "checkedStatementCount": 8,
-        "durationMs": 937,
+        "durationMs": 833,
         "diagnostics": []
       },
       "stderr": ""
@@ -429,8 +428,8 @@
       "status": "passed",
       "exitCode": 0,
       "source": "stdout",
-      "sha256": "92fd9a24512e23499cbbfbb5f0031a790c2a37899ea6f0983d54b3f975a2b849",
-      "subjectCommit": "f07e27106145d1c2db1b8552ef103173ed84e769",
+      "sha256": "9a299d130b39a40344a0fccab356f3819c665fd87e1fbf0b1d81094c0ee26123",
+      "subjectCommit": "05fc2f04b3be488f06136ebff381994450f694f6",
       "role": "current_gate",
       "roleReason": "対象のコミットのきれいな複製で担当が実行した結果",
       "argv": [
@@ -471,7 +470,7 @@
           }
         ],
         "revision": {
-          "commit": "f07e27106145d1c2db1b8552ef103173ed84e769",
+          "commit": "05fc2f04b3be488f06136ebff381994450f694f6",
           "dirty": false
         },
         "commands": [
@@ -507,10 +506,10 @@
             "exitCode": 0,
             "timeoutSeconds": 300,
             "stdoutExcerpt": "",
-            "stderrExcerpt": "..............\n----------------------------------------------------------------------\nRan 14 tests in 0.534s\n\nOK\n",
+            "stderrExcerpt": "................\n----------------------------------------------------------------------\nRan 16 tests in 1.105s\n\nOK\n",
             "stdoutTruncated": false,
             "stderrTruncated": false,
-            "durationMs": 666
+            "durationMs": 1218
           },
           {
             "bindingId": "root::tools-arch",
@@ -541,13 +540,13 @@
             "exitCode": 0,
             "timeoutSeconds": 300,
             "stdoutExcerpt": "",
-            "stderrExcerpt": "...................\n----------------------------------------------------------------------\nRan 19 tests in 1.390s\n\nOK\n",
+            "stderrExcerpt": "...................\n----------------------------------------------------------------------\nRan 19 tests in 1.433s\n\nOK\n",
             "stdoutTruncated": false,
             "stderrTruncated": false,
-            "durationMs": 1568
+            "durationMs": 1618
           }
         ],
-        "durationMs": 2591,
+        "durationMs": 3193,
         "diagnostics": []
       },
       "stderr": ""
@@ -556,100 +555,65 @@
   "findings": [
     {
       "severity": "major",
-      "location": "tests/skills/test_plugin_distribution.py の REPOSITORY_PATH",
-      "impact": "R1-1: 日本語の直後に続くパスを試験が見逃し、外を指す参照が配られても CI が通る（AC-04）",
-      "evidence": "基準版の bitz-quality の README にあった evals/skills/schemas/handoff.schema.json を見つけない。式を直した写しでは見つけた",
+      "location": "tests/skills/test_plugin_distribution.py の INSTALL の先頭の \\b",
+      "impact": "R2-1: 日本語の直後に続く導入のコマンドを見つけず、main の先端や PyPI の別のプロジェクトを入れさせる手順が CI を通る（AC-08）。前の版からの後退",
+      "evidence": "「導入はuv tool install bitzで行う」などを足した写しで、前の版は見つけ、今の版は0件だった。式を直した写しでは見つけた",
       "resolved": false
     },
     {
       "severity": "major",
-      "location": "tests/skills/test_plugin_distribution.py の WARNING と install_problems",
-      "impact": "R1-2: PyPI の別のプロジェクトや、ほかの所有者のリポジトリを入れさせる手順を書いても、CI が通る（AC-08）",
-      "evidence": "README の写しに uv tool install bitz と、ほかの所有者の URL を足して、問題0件だった",
+      "location": "tests/skills/test_plugin_distribution.py の install_commands",
+      "impact": "R2-2: 同じ行の後ろに「実行しない。」があると、何を指す導入のコマンドも注意とみなして通す（AC-08）。前の版からの後退",
+      "evidence": "@main の手順の後に PyPI の注意を続けた1行を足した写しで、前の版は見つけ、今の版は0件だった。直した写しでは見つけた",
       "resolved": false
     },
     {
-      "severity": "major",
-      "location": "plugins/bitz-sdd/skills/sdd-implement/references/extension-cli.md:26-28、plugins/bitz-quality/skills/quality-review/SKILL.md:69",
-      "impact": "R1-3: bitz-sdd はあるが bitz がない時、sdd-track は導入の手順を示さない。quality-review は bitz-sdd がない時の案内がない（AC-07）",
-      "evidence": "Core をない場所に向けた plan status は EXT-CORE-UNAVAILABLE と終了3だけで、案内の文もない",
+      "severity": "minor",
+      "location": "tests/skills/test_plugin_distribution.py の INSTALL と install_problems",
+      "impact": "R2-3: pip3、uv run --with、git clone と、プラグインの spec/ や yml の中の手順を見つけない（AC-08）",
+      "evidence": "写しで0件だった。今の配布物に当たるものはない",
       "resolved": false
     },
     {
       "severity": "minor",
       "location": "agents/release.md の「Core の CLI」の最後の段落",
-      "impact": "R1-4: Core の公開の後に改める所が足りず、修正版で何を改めるかが決まらない",
-      "evidence": "1.1.0 と書く所を探し、挙げていない文書が残った",
-      "resolved": false
-    },
-    {
-      "severity": "minor",
-      "location": "agents/release.md の「Core の CLI」の手順2と3",
-      "impact": "R1-5: Gate C のワークフローの起動に承認が要ること、CI の成功と同名のタグの確認が、公開の手順から分からない",
-      "evidence": "AGENTS.md のガードレールと比べた。移す前からの抜けで、緩んではいない",
-      "resolved": false
-    },
-    {
-      "severity": "minor",
-      "location": "agents/release.md の「プラグインと bitz-sdd」の手順1",
-      "impact": "R1-6: 版を上げる所の一覧が足りず、README の見出しの版は試験も見ない",
-      "evidence": "この変更で実際に替えた所と比べた",
-      "resolved": false
-    },
-    {
-      "severity": "minor",
-      "location": "tests/tools/skills_release_check.py の versions_at と check",
-      "impact": "R1-7: plugin.json だけを消すと、比べていないのに checked になる",
-      "evidence": "使い捨ての複製で終了0だった。AC-03 の試験が別に止める",
-      "resolved": false
-    },
-    {
-      "severity": "minor",
-      "location": "README.md の「公開の状況」、.spec/technical/TECH-005.md §1",
-      "impact": "R1-8: bitz-sdd も PyPI に登録していないことを書いていない",
-      "evidence": "PyPI の注意は bitz だけにある。PyPI の状態は確かめていない",
+      "impact": "R2-4: Core の公開の後に改める所の一覧に3か所の漏れがあり、修正版でプラグイン bitz-core の版を上げるか、改めた後に組合せのタグで公開することが読み取れない",
+      "evidence": "版の数字を plugins/ の全体で探して比べた。Core の版だけを変えた複製で、版の検査が失敗した",
       "resolved": false
     },
     {
       "severity": "minor",
       "location": ".spec/technical/TECH-005.md §1 の最後の段落",
-      "impact": "R1-9: 起動するコマンドは bitz とする文が、bitz-sdd を含む節に残り、確かめた範囲も Antigravity の分が広い",
-      "evidence": "提案52 §6.2 の表と比べた",
+      "impact": "R2-5: bitz-sdd の Git の下限を ADR-091 に従うとするが、ADR-091 に記述がない",
+      "evidence": "ADR-091 の全文に Git の下限がないことを確かめた",
+      "resolved": false
+    },
+    {
+      "severity": "minor",
+      "location": "tests/skills/test_plugin_distribution.py の REPOSITORY_PATH と LINK",
+      "impact": "R2-6: 最上位のファイルと、リンクでない形の隣のプラグインへの参照を見つけない（AC-04）",
+      "evidence": "../../../AGENTS.md などを足した写しで0件だった。今の配布物に、プラグインの外へ出る相対パスはない",
       "resolved": false
     },
     {
       "severity": "info",
-      "location": "tests/tools/skills_release_rules.py の definition_tag",
-      "impact": "R1-10: 定義の sha が ref と違っても見つけない",
-      "evidence": "複製で checked になった",
+      "location": "tests/skills/test_plugin_distribution.py の install_commands",
+      "impact": "R2-7: 「使わないでください。」や、途中で折り返した注意など、正しい文も落とす",
+      "evidence": "写しで失敗した。文が示されるので、書き方を替えれば済む",
       "resolved": false
     },
     {
       "severity": "info",
-      "location": "tests/tools/skills_release_check.py",
-      "impact": "R1-11: 定義がない間に --tag を忘れると、比べずに終了0になる",
-      "evidence": "手順と TASK-108 に使い分けはある",
+      "location": "plugins/bitz-core/README.md:71",
+      "impact": "R2-8: 対応範囲を Core 1.0 とする文が、同じ README の13行とスキルの本文に合わない。基準版からある",
+      "evidence": "3つの文を読んで比べた",
       "resolved": false
     },
     {
       "severity": "info",
-      "location": ".spec/extensions/bitz-quality/TASK-105/procedures-inventory.md",
-      "impact": "R1-12: 替えた2つの文の行がない",
-      "evidence": "行き先は仕様書の URL としてある",
-      "resolved": false
-    },
-    {
-      "severity": "info",
-      "location": ".spec/extensions/bitz-quality/TASK-105/plan.json の release-check-tests",
-      "impact": "R1-13: 引数列の * は、シェルを通さないと動かない",
-      "evidence": "そのまま実行して、ファイルがないとして失敗した",
-      "resolved": false
-    },
-    {
-      "severity": "info",
-      "location": "plugins/bitz-core/plugin.json",
-      "impact": "R1-14: プラグインは 1.1.1、CLI は 1.1.0 で、次の修正版で数字だけがそろう",
-      "evidence": "README に説明はある",
+      "location": ".spec/extensions/bitz-quality/TASK-105/procedures-inventory.md、tests/skills/test_plugin_distribution.py の WITHOUT_CLI",
+      "impact": "R2-9: R1-12 の1行がまだない。CLI を使わないとするスキルが実際に使わないことを、試験は確かめない",
+      "evidence": "一覧を読んだ。github-pr に bitz-sdd の使用を足した写しは0件だった",
       "resolved": false
     }
   ],

@@ -155,3 +155,143 @@
   ほかに、TASK-105〜TASK-108、REQ-037、ADR-016、ADR-090、ADR-091、ADR-116、提案52 §6〜§8、差分の全体（fixture の期待値は集計）
 - 写されていたもの: 利用者の短い発言4件、出所の決まらない文1件、個人とプロジェクトの規則、メモの一覧、Git の状態とコミットの題名。対象が合格だという評価はない
 - 依頼文の「再承認で通る見込み」は合格を期待させる書き方だが、範囲は TECH-005 の1件だけで、自分で実行して確かめた
+
+## 第2回（2026-12-28、差分の再レビュー）
+
+- 対象: 05fc2f04b3be488f06136ebff381994450f694f6。基準: 448e3ed8ff722c66bc66cc4e74716e2b470f6d56。前の回の対象: f07e27106145d1c2db1b8552ef103173ed84e769。作業ツリーの未追跡は、この回の依頼文だけ
+- 判定: `not_ready`。critical 0、major 2、minor 4、info 3
+- 独立: 会話を継がずに始めた新しい担当。リスク帯は Q2 でよいと考える
+- 今の文書に、別のものを入れさせる手順と、外を指す参照は見つからなかった。major の2件は、どちらも AC-08 の試験の見逃しで、前の版の試験が見つけた悪い手順を、直した試験が通す
+
+### R2-1 major: 日本語の直後に続く導入のコマンドを、見つけなくなった（AC-08、前の版からの後退）
+
+- 場所: `tests/skills/test_plugin_distribution.py`の`INSTALL`の先頭の`\b`
+- 根拠: Python の`\b`は、日本語の文字も語の文字として扱う。日本語の直後の`uv`や`pip`の前には境目がないので、コマンドの始まりに当たらない。第1回の R1-1 と同じ原因が、直した別の式に入った。
+  README の写しへ1行ずつ足し、前の版と今の版の`install_problems`を比べた。次はどれも、前の版は見つけ、今の版は0件だった
+  - `導入はuv tool install bitzで行う`、`次にpip install bitzを実行します`
+  - `導入するにはuv tool install "git+https://github.com/BitzLabs/BitzSkills@main#subdirectory=plugins/bitz-core"を実行します`（`plugins/bitz-core/README.md`に足しても同じ）
+- 具体例: TASK-108 で README に手順を書く時、引用符を付けずに上の形で書くと、`main`の先端か PyPI の別のプロジェクトを入れさせる手順が、CI を通って配られる
+- 案: 先頭の`\b`を`(?<![A-Za-z0-9_-])`に替え、上の例を`test_ac08_detects_bad_commands`の形（引用符のない文）に足す
+- 案の確認: R2-2 の案と合わせた写しで試した。上の例を見つけ、今の文書は0件、この試験のファイルの16件は通った
+
+### R2-2 major: 同じ行の後ろに「実行しない。」があると、どの導入のコマンドも通る（AC-08、前の版からの後退）
+
+- 場所: 同じファイルの`install_commands`（`re.search(r"実行しない(?:でください)?。", line[match.end():])`）
+- 根拠: 注意かどうかを、行の残りの全体から探し、コマンドの形も見ない。文書は1つの段落を1行で書くので、導入の文の後に別の注意の文が続くと、導入のコマンドまで注意とみなす。次はどれも、前の版は見つけ、今の版は0件だった
+  - `` `uv tool install "git+https://github.com/BitzLabs/BitzSkills@main#subdirectory=plugins/bitz-core"`で入れます。PyPI の `pip install bitz` を実行しないでください。 ``
+  - 同じ形で、ほかの所有者の URL、`uv tool install bitz-sdd`、定義がない時の`claude plugin install bitz-sdd@bitzskills`
+- 具体例: ルートの README の「CLI `bitz`」の段落は、1行の終わりが「実行しないでください。」である。その行の前の方に導入の手順を足すと、何を指していても試験は通る
+- 案: 注意とするのは、コマンドが`(?:pip install|uv tool install) bitz(?:-sdd)?`に完全に一致し、同じ文の中（`[^。]*実行しない(?:でください)?。`）で打ち消している時だけにする。上の例を`test_ac08_warnings_are_not_instructions`に足す
+- 案の確認: R2-1 の案と合わせた写しで試した。上の例と、「…で入れ、`pip install bitz`は実行しない。」のように1つの文に並ぶ形も見つけた。今の文書は0件、16件は通った
+
+### R2-3 minor: コマンドの始まりの一覧と、調べるファイルに、必要なものが足りない（AC-08）
+
+- 場所: 同じファイルの`INSTALL`、`install_problems`の先頭の条件
+- 根拠: 依頼文は、一覧にない道具を見つけられないことを限界とする。考え方はよいが、次は身近で、一覧に要る
+  - `pip3 install bitz`、`uv run --with bitz bitz check`、空白が2つの`uv  tool install bitz`は0件だった（前の版も同じ）
+  - `git clone --branch main https://github.com/BitzLabs/BitzSkills`も0件だった。ADR-116 の`Decision` 2 は、定義を読めない CLI（Antigravity）に、タグを取り出したディレクトリを指す手順を示すとする。
+    この経路のタグが定義と同じかを、今の試験は見ない。`agy plugin install <ディレクトリ>`は許す形にもないので、TASK-108 で必ず足すことになる
+  - AC-08 の終わりの文は「プラグインの中のファイル」に版を書いた手順を置かないとするが、試験は`spec/`と、`.yml`、`.txt`、`.sh`を見ない。`plugins/bitz-sdd/spec/README.md`に`@main`の手順を足した写しは0件だった
+- 影響: 今の配布物の全ファイルを探し、当たるものは0件だった。この変更では抜けにとどまる
+- 案: `pipx?`を`pip(?:3|x)?`にし、`uv run --with`、`git clone`を足し、空白を` +`で受ける。`plugins/`の中では、`read_at_run_time`によらず、すべての文章のファイルを見る。Antigravity の許す形は TASK-108 で足すと、TASK-108 に書く。`pip3`だけ、写しで確かめた
+
+### R2-4 minor: Core の公開の後に改める所の一覧に漏れがあり、修正版とプラグインの版の関係が1つに読めない（場面 b、R1-4 の残り）
+
+- 場所: `agents/release.md`の「Core の CLI」の最後の段落と箇条書き
+- 根拠: 版の数字を`plugins/`の全体から探して、一覧と比べた
+  - 一覧にないもの: `plugins/bitz-sdd/README.md:42`（「bitz-core 1.0.0の公開CLI」）、`plugins/bitz-core/`の2つの`plugin.json`の説明（「Bitz Core 1.1 CLI」）、`plugins/bitz-core/skills/bitz-core/references/operations.md:5`（「Core 1.1の公開CLIを利用する手順」）
+  - 「3番目の数字だけの修正版では変えない」は、文の並びから、プラグインの版も上げないと読める。しかし、Core の 1.1.2 は`plugins/bitz-core/`の`pyproject.toml`などを変えるので、次の組合せのタグでは、`bitz-core`のプラグインの版を上げないと検査が失敗する（複製で、`pyproject.toml`の版だけを変えて確かめた。終了1）
+  - `plugins/bitz-core/README.md`は wheel の説明に入る。1.1.2 の wheel も「Core 1.1.0 の CLI」と名乗る
+  - 1.2.0 では、README は`main`に入った時に 1.2.0 を示すが、導入済みのスキルは、次の組合せのタグまで「対応範囲はCore 1.1」のままである。組合せのタグで公開することが書かれていない
+- 具体例: 1.2.0 を公開し、一覧のとおりに直す。配る`bitz-core`の説明は「Core 1.1 CLI」のまま残り、利用者は README の 1.2.0 と、手元のスキルの 1.1 の食い違いを見る
+- 案: 一覧に上の3つを足す。段落の終わりを「3番目の数字だけの修正版では、使える範囲の文を変えない。どの版でも、`plugins/bitz-core/`のファイルが変わるので、次の組合せのタグまでにプラグイン`bitz-core`の版を上げる。使える範囲を改めたら、組合せのタグで公開する。」とする。
+  `plugins/bitz-core/README.md`の3行と19行は、「Core 1.1」と書けば修正版ごとの直しが要らない。案の文は試していない
+
+### R2-5 minor: TECH-005 が、`bitz-sdd`の Git の下限を ADR-091 に従うとするが、ADR-091 に書かれていない（R1-9 の直しで生じた）
+
+- 場所: `.spec/technical/TECH-005.md` §1 の最後の段落
+- 根拠: 「対応する実行環境、配布物名、Gitの下限のバージョンは、…`bitz-sdd`では ADR-091 に従う」とある。ADR-091 の`Decision` 2 には、CPython、OS、配布物名、依存があるが、Git の記述は全文に1つもない。`plugins/bitz-sdd`の README と`01_共通契約.md`にも下限は見つからなかった
+- 具体例: 導入する人が`bitz-sdd`に要る Git の版を調べると、示された先に答えがない
+- 案: 「対応する実行環境と配布物名は、`bitz`では ADR-045、`bitz-sdd`では ADR-091 に従う。Gitの下限のバージョンは ADR-045 に従う。」とする。`bitz-sdd`の下限を Core と同じとしてよいかは、司令塔が確かめる。再承認を求める前に直すと、承認が1回で済む
+
+### R2-6 minor: 最上位のファイルと、リンクでない形の隣のプラグインへの参照を見つけない（AC-04）
+
+- 場所: 同じ試験の`REPOSITORY_PATH`と`LINK`
+- 根拠: 次を`plugins/bitz-core/README.md`に足した写しは、どれも0件だった（前の版も同じ）。`` `../../../AGENTS.md` ``、`[x](../../../AGENTS.md "t")`、`[x]: ../../../README.md`、`` `../bitz-quality/README.md` ``、`` `.github/ISSUE_TEMPLATE/bug.md` ``
+- 影響: 今の配布物では、`../`でプラグインの外へ出るパスを試験と別に全ファイルで探し、0件だった
+- 案: `(?:\.\./)+`で始まるパスを、置き場の名前によらず取り出し、`LINK`と同じ計算で、プラグインの外に出れば問題にする。試していない
+
+### info（直さなくてよい）
+
+- R2-7: 正しい文も落とす。`` `pip install bitz` を使わないでください。 ``、「。」のない`実行しないでください`、2つの注意を途中で折り返した文、`` `uv tool install`は版を指して使います。 ``、`--force`を付けた正しいコマンド、終わりに注釈の付いたコマンドは、どれも失敗になる。
+  落ちる時は文が示され、書き方を替えれば済むので、見逃すより安全である。失敗の文に、通る注意の書き方を添えると迷わない
+- R2-8: `plugins/bitz-core/README.md:71`の「対応範囲はCore 1.0」は、同じ README の13行（CLI 1.1.0）と、スキルの本文（Core 1.1）に合わない。基準版からある
+- R2-9: `procedures-inventory.md`に、`plugins/bitz-core/README.md`の「詳細な規範」の行がまだない（R1-12 の2つのうちの1つ）。`rounds.md`は直したとする。行き先はある。また、`WITHOUT_CLI`のスキルに`bitz-sdd`の使用を足した写しは0件で、CLI を使わないことを試験は確かめない。今の3つのスキルは、どちらも使っていない
+
+## 第1回の所見の確認（第2回）
+
+| 所見 | 結果 |
+|---|---|
+| R1-1 | 解消。基準版の実物を見つける。前の版が見つけたもので、見つけなくなったものは、基準版の全ファイルで0件 |
+| R1-2 | 挙げた例はすべて見つける。直しで、R2-1 と R2-2 の見逃しが生じた |
+| R1-3 | 解消。案内の文を1つずつ取り除いた写しで、CLI ごとに失敗する |
+| R1-4 | 一部が残る（R2-4） |
+| R1-5、R1-6、R1-7、R1-10、R1-11、R1-13 | 解消。`plugin.json`を消した複製は終了2。3つの README の見出しに版はない。挙げた版の置き場は、この変更で実際に替えた所と一致する |
+| R1-8 | 登録していないことを書いた。解消とする |
+| R1-9 | 起動するコマンドは直った。Git の下限で R2-5 が生じた。Antigravity の範囲は、提案52 §6.2 の「独立の担当が4つとも導入できることを確かめた」と合うので、変えない扱いでよい |
+| R1-12 | 1行が残る（R2-9） |
+| R1-14 | ADR-116 の`Decision` 5 のとおりで、変えない扱いでよい |
+
+## 依頼文の解釈への答え（第2回）
+
+許す形だけを通す作りはよい。前の版より、見つける悪い形は大きく増えた。始まりの一覧にない道具を見つけられないことも、限界として受け入れられる。
+ただし、一覧に当たるはずのコマンドを見つけない（R2-1）、見つけたコマンドを注意とみなして通す（R2-2）は、この限界に入らない。一覧に足すものは R2-3 に書いた。
+
+## 場面の答え（第2回）
+
+- a. 1つに決まる。`sdd-track`は`bitz-sdd plan status`を実行し、`EXT-CORE-UNAVAILABLE`と終了3を受ける。`extension-cli.md`の手順2により、Core の`bitz`がないか版が合わないことと、ルートの README の導入の手順を示し、進捗は未実施と伝える。README には今、`bitz`の手順がある。
+  Core をない場所に向けて、`plan status`、`plan next`、`lint`、`links`、`doc build --check`、`scope`、`task done`を動かし、どれも同じ診断になった。`ids next`と`report --stale`は Core なしで動いた
+- b. ルートの README を改めることは、どちらも決まる
+  - 1.1.2: README の版とコマンドだけを改める。使える範囲の文と、このリポジトリの作業に使う版は変えない。プラグイン`bitz-core`の版を上げるかは、文だけでは1つに決まらない（上げる必要がある。R2-4）
+  - 1.2.0: README、使える範囲と版の一覧、固定した複製と`AGENTS.md`の実行体の節を改め、変えたプラグインの版を上げる。一覧に3か所の漏れがあり、組合せのタグで公開することが書かれていない（R2-4）。
+    README だけを 1.2.0 にした写しは、AC-08 の試験が失敗し、スキル`bitz-core`の範囲の直しと一緒なら通った
+
+## 要求との照合（証拠 `requirements`、第2回）
+
+| 句 | 結果 | 根拠 |
+|---|---|---|
+| AC-03、AC-05 | 満たす | 試験が通り、前の回から版と説明の変更はない |
+| AC-04 | 今の文書は満たす。試験に見逃しがある（R2-6） | 試験と別の走査で、外を指すものは0件 |
+| AC-06 | 満たす | 下の複製の結果 |
+| AC-07 | 満たす | 12の組の案内を読み、`sdd-track`の動きを実行して確かめた |
+| AC-08 | 今の文書は満たす。試験に見逃しがある（R2-1、R2-2、R2-3） | 導入のコマンドは、ルートの README の2つと、TECH-005 の手元の wheel の例だけ。タグ`v1.1.0`は手元にある |
+
+- ADR-116 の`Decision` 3〜6 と 9 に反するものは見つからなかった
+- 移した手順（証拠 `procedures-inventory`）: 前の回からの差は、確認と承認を足したものだけで、緩んだ条件はない
+- 依存の向き（証拠 `arch-direction`）: `skills_release_rules.py`が読み込むのは`collections.abc`、`dataclasses`、`re`だけ。外殻から純粋核への一方向で、循環なし。複雑度10超と引数の数の警告は0件
+- 分岐（証拠 `branch-explanation`）: `RulesTests`だけで測り直し、51文、16分岐、通っていないもの0件
+
+## 実行したもの（第2回）
+
+対象のコミットで実行した。断りのないものは終了0。きれいな複製と書いたものは、対象のコミットを取り出した使い捨ての複製で実行した。
+
+- 作業ツリーで、`bitz check TASK-105`と`check --full`（278文書）は`passed`。`bitz-sdd lint`は`passed_with_warnings`（警告68件。用語56、ADR の大きさ12）。`doc build --check`は`passed`。`scope --base <基準>`は範囲の外0件
+- 作業ツリーで、`test_plugin_distribution.py`は16件 OK、`test_skills_release_check.py`は OK
+- きれいな複製で、`bitz context`、`check`、`verify TASK-105`はどれも`passed`、診断0件
+- きれいな複製で、`tests/skills/`は548件 OK。`tests/bitz-sdd/`は545件 OK。`tests/tools/`は309件、終了1で、失敗は TECH-005 が`draft`であることの1件だけ
+- きれいな複製で、`fixtures/bitz-sdd`の監査は問題0件、受入れは1209件が一致
+- 版の検査を、タグと定義を置いた使い捨ての複製で: 変更なしは`checked`、Core の版だけの変更は失敗（終了1）、`plugin.json`の削除は比べられない（終了2）
+- 前の版と今の版の試験を、同じ入力で比べた（導入のコマンド33種、参照28種、基準版の全ファイル）
+
+## 確認できなかった範囲（第2回）
+
+- 外の読み取りを使っていないので、`#readme`などの URL、GitHub の Release、リモートのタグ、PyPI は見ていない
+- AI の CLI への導入（TASK-107）と、CI の実行（PR がまだない）
+- TECH-005 の再承認と、`draft`に戻す承認は、利用者のもので、記録でしか見ていない
+- 選ばなかった見方のうち、「記録を事実と突き合わせる」は、処置と試験の件数だけを見た。「悪い読み方を探す」は、`agents/release.md`と TECH-005 §1 だけで行った
+
+## 読んだ資料と独立性（第2回）
+
+- 版（blob）: `agents/reviewer.md` c5fa837f5、`agents/review-process.md` 0957c0406、`reviewer-conduct.md` 2d85de6c4、`quality-review`の`SKILL.md` 25e9bb747、`independence-and-evidence.md` 0d8d3feb8、`structure-and-tests.md` 17b0ab901、`plan.json` 56efc0b92。
+  ほかに、TASK-105、TASK-108、REQ-037、ADR-045 と ADR-091 の`Decision`、ADR-116、提案52 §6.2 と §6.3、前の回の所見、前の回の対象からの差分の全体
+- 写されていたもの: 利用者の短い発言4件、出所の決まらない文1件、個人とプロジェクトの規則、メモの一覧、Git の状態とコミットの題名。対象が合格だという評価はない
