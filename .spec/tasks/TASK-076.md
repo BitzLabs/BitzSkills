@@ -1,7 +1,7 @@
 ---
 id: TASK-076
 title: Codex の発火評価で読取りの成功を一次採点と再採点で照合する
-status: open
+status: done
 relations:
   requires: [TASK-075]
   related: [ADR-068, ADR-092, ADR-093]

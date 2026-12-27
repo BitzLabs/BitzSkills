@@ -14,7 +14,7 @@
 | 状態 | `done` |
 | 元パス | `.spec/tasks/TASK-075.md` |
 | 宣言関係 | related: [ADR-068](../specs/ADR-068.md), related: [ADR-092](../specs/ADR-092.md), related: [ADR-093](../specs/ADR-093.md), requires: [TASK-074](TASK-074.md), x-plan: [PLAN-026](../specs/PLAN-026.md) |
-| 逆引き関係 | requires ← [TASK-076](../specs/TASK-076.md) (`TASK-075`) |
+| 逆引き関係 | requires ← [TASK-076](TASK-076.md) (`TASK-075`) |
 
 
 # TASK-075 Codex の候補を限定する条件と読取りの成功を確かめる検査を設計する

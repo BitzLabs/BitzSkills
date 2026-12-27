@@ -529,6 +529,6 @@ graph LR
 |---|---|---|---|
 | `P1` | 評価基盤と開始条件の再点検 | ✅ 通過済 | - |
 | `P2` | 発火と非発火の実機疎通 | ✅ 通過済 | - |
-| `P3` | 対象外スキルの影響調査と隔離 | 未通過 | [TASK-072](archive/TASK-072.md) (`done`), [TASK-073](archive/TASK-073.md) (`done`), [TASK-074](archive/TASK-074.md) (`done`), [TASK-075](archive/TASK-075.md) (`done`), [TASK-076](specs/TASK-076.md) (`open`) |
+| `P3` | 対象外スキルの影響調査と隔離 | 未通過 | [TASK-072](archive/TASK-072.md) (`done`), [TASK-073](archive/TASK-073.md) (`done`), [TASK-074](archive/TASK-074.md) (`done`), [TASK-075](archive/TASK-075.md) (`done`), [TASK-076](archive/TASK-076.md) (`done`) |
 | `P4` | 独立採点と停止・再開手順の検証 | 未通過 | - |
 | `P5` | 正式評価の開始条件と人の判断 | 未通過 | - |
