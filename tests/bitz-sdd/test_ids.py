@@ -459,6 +459,21 @@ class Unreadable(IdsCase):
         self.assert_both(GIT_UNAVAILABLE)
         self.assertEqual(self.next("REQ")["status"], "passed")
 
+    def test_git_output_that_is_not_utf8(self) -> None:
+        """ほかのブランチの木か、参照の一覧を UTF-8 として読めなければ止まる。"""
+        other = self.worktree("other")
+        name = os.fsdecode(b".spec/tasks/TASK-002-\xff.md")
+        with open(os.fsencode(other / name), "wb"):
+            pass
+        self.git(other, "add", "--", name)
+        self.commit(other)
+        self.git(self.root, "worktree", "remove", "--force", str(other))
+        self.assert_both(GIT_UNAVAILABLE)
+        self.git(self.root, "branch", "-q", "-D", "other")
+        self.assertEqual((self.next()["status"], self.check()["status"]), ("passed", "passed"))
+        self.git(self.root, "update-ref", os.fsdecode(b"refs/heads/\xff"), self.first)
+        self.assert_both(GIT_UNAVAILABLE)
+
     def test_outside_of_a_repository(self) -> None:
         shutil.rmtree(self.root / ".git")
         self.assert_both(GIT_UNAVAILABLE, base="no-such")
@@ -640,6 +655,16 @@ class Worktrees(IdsCase):
         self.commit(other, ".spec/tasks", "real/TASK-005.md")
         self.assertEqual(self.check()["overlaps"], [])
         self.assertEqual(self.next()["ids"], ["TASK-006"])
+
+    def test_link_above_the_place(self) -> None:
+        """置き場の途中（.spec）がシンボリックリンクのワークツリーでも、ファイルの文書は0件とする。"""
+        other = self.worktree("other")
+        self.write(self.root, "TASK-005")
+        self.write(other, "TASK-005")
+        self.assertEqual([place[1] for place in self.places(self.check())], ["worktree-files"])
+        (other / ".spec").rename(other / "real")
+        (other / ".spec").symlink_to("real")
+        self.assertEqual(self.check()["overlaps"], [])
 
     def test_entries_of_other_kinds(self) -> None:
         """木のサブモジュールとシンボリックリンク、無視の設定に当たるファイルも文書とする。ディレクトリは文書としない。"""
