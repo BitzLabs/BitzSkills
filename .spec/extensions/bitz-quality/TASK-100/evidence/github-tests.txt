@@ -1,4 +1,4 @@
-対象: 31c08972a9b4cd2a2682be380424ede820324625
+対象: fb1b8661dffa202453d006c094a01c96536ad485
 コマンド（ファイルごとに8つまで並べて実行）: uv run --project plugins/bitz-core --with jsonschema==4.23.0 python tests/bitz-core/run_test_files.py <ファイル>
 
 github: ファイル 12、試験 317件、終了コード0以外 0
