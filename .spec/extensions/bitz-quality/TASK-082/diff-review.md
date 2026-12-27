@@ -86,3 +86,31 @@
 ### 検査していないこと
 
 - macOS での実行、Git 2.43.0 以外の版、GitHub の CI
+
+## 第2回（2026-12-27、差分の再レビュー）
+
+- 担当: 第1回と同じ担当の続き。手順は第1回と同じ版
+- 対象: `082a74d1ca937a4cde7033460420adfcd7806158`。前の回の対象 `c3d35f02c8bd2d98c5ccaa27eda5e5b7ad4a2662` からの差分のうち、試験2件と 17_ids §7 の4項目、採り直した証拠7件、verify の記録2件、`rounds.md`、経過の記録を見た。実装のコードに変更はない
+- 判定: `ready_with_conditions`。新しい所見は critical 0件、major 0件、minor 1件、info 0件
+
+### 前の回の所見
+
+- R1-1: 解消。`ids next MS` は、今のワークツリーと `origin/main` の最大が `MS-002` で、`docs/r04-preflight` だけにある `MS-003` を避けて `MS-004` を示した。再実行で同じ結果になった
+- R1-2: 解消。途中のリンクを見ない写しでは `test_link_above_the_place` だけが、置き換えて読む写しでは `test_git_output_that_is_not_utf8` だけが落ちた。木の一覧だけ、参照の一覧だけを置き換えて読む写しでも、後者だけが落ちた。壊さない写しは62件とも通った
+- R1-3、R1-4、R1-5: 解消。§7 の4項目は、第1回の実測と合う。R1-3 と R1-4 は制限として残し、動作は変えない。R1-3 の文には、この担当の案 (B) が、言い回しを改めて採られた
+- R1-6: 残る。P2 の通過の前に、TASK-081 の証拠を確かめ直す
+
+### 所見
+
+#### R2-1（minor）加えた試験が、macOS で失敗する見込みがある
+
+- 場所: `tests/bitz-sdd/test_ids.py` の `test_git_output_that_is_not_utf8`
+- 根拠: UTF-8 でない名前のファイルを作るが、同じことをする `test_name_that_is_not_utf8` と、`test_scope.py` の試験にある macOS の除外（`skipIf(sys.platform == "darwin", "macOS は UTF-8 でない名前を作れない")`）がない。macOS は対象環境である（ADR-053、ADR-055）。macOS では実行しておらず、失敗することは推測である
+- 影響: macOS で REQ-034 の verify が通らない。CI は Linux だけなので、CI では気付かない。コマンドの動作には影響しない
+- 直す案: 同じ `skipIf` を付ける。直した後は、証拠を採り直し、その1行の再レビューを受ける
+
+### 行った検査
+
+- 対象のコミットの clean な写しで `bitz context`、`bitz check`、`bitz verify TASK-082`（`passed`）、`bitz check --full`、`lint`、`doc build --check` が終了コード0
+- 採り直した証拠は、対象のコミットと件数（結合は2件増えて545件）が合う。verify の記録2件は、対象のコミットの clean な状態の `passed` である
+- 結合の全件、fixture、tests/tools、tests/skills は、依頼のとおり再実行していない

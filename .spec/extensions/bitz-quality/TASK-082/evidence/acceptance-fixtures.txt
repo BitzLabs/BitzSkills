@@ -1,4 +1,4 @@
-対象: 082a74d1ca937a4cde7033460420adfcd7806158
+対象: bf01c2017f9764c662c8b66c6265c64236e37e21
 == 監査
   TASK-RISK-REQUIRED: 陽性 1、陰性 6
   TASK-SIZE: 陽性 2、陰性 3
@@ -11,7 +11,7 @@ exit 0
 1209 件中 1209 件が一致した
 exit 0
 == 道具の試験
-Ran 60 tests in 69.346s
+Ran 60 tests in 69.568s
 
 OK
 exit 0

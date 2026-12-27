@@ -1,4 +1,4 @@
-対象: 082a74d1ca937a4cde7033460420adfcd7806158
+対象: bf01c2017f9764c662c8b66c6265c64236e37e21
 警告: plugins/bitz-sdd/src/bitz_sdd/cli.py:522 parse_arguments の循環的複雑度が 32 で、10 を超えています。15 を超えているので、関数の分割を検討してください
 警告: plugins/bitz-sdd/src/bitz_sdd/cli.py:813 run の循環的複雑度が 21 で、10 を超えています。15 を超えているので、関数の分割を検討してください
 警告: plugins/bitz-sdd/src/bitz_sdd/cli.py:813 run の引数の数が 6 です（6 以上）

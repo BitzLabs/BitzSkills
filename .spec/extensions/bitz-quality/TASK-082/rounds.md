@@ -7,3 +7,9 @@
 - 判定 ready_with_conditions。critical 0、major 0、minor 3、info 3。所見の全文は diff-review.md。
 - 処置: R1-1 は live-check を採り直し、別のワークツリーだけが使う MS-003 を避けることを示した。R1-2 は 213539b72b87b22eabbe10e3e060acad4e13e53f で試験2件を加え、担当の壊し方と同じ2通りの写しで、加えた試験だけが失敗することを確かめた。
   R1-3 は案 B、R1-4 と R1-5 は案のとおり、082a74d1ca937a4cde7033460420adfcd7806158 で 17_ids §7 に書いた。R1-6 は P2 の通過の前に、TASK-081 の証拠を確かめ直す。
+
+## 第2回 2026-12-27 差分の再レビュー
+
+- 担当: a77eac0ccc51f31fe（続き）。対象 082a74d1ca937a4cde7033460420adfcd7806158。手順は第1回と同じ。
+- 判定 ready_with_conditions。新しい所見は critical 0、major 0、minor 1、info 0。
+- 処置: R2-1 は案のとおり、bf01c2017f9764c662c8b66c6265c64236e37e21 で skipIf を付けた。証拠と verify の記録を採り直した。
