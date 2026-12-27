@@ -1,4 +1,4 @@
-"""`github-pr` の本文が、REQ-023 の句（AC-01〜AC-14）の要素を定めているかの検査。
+"""`github-pr` の本文が、REQ-023 の句（AC-01〜AC-14）と REQ-035 の AC-15 の要素を定めているかの検査。
 
 検査の部品と、許す文と進める文の扱いは `skill_rules.py` にある。要素は、REQ-023 の句の主体、時点、条件、しないことから決める。
 許す文と進める文を `KNOWN_PERMISSIONS` と `KNOWN_ACTIONS` に載せるのは、要求に反しないことを読んで確かめた文だけとする。
@@ -339,3 +339,16 @@ RULES: dict[str, tuple[Rule, ...]] = {
 
 
 BOOK = RuleBook(RULES, frozenset((*KNOWN_PERMISSIONS, *KNOWN_ACTIONS)), command_problems, NEVER, NEVER_LEAD, r"(削除|書換え|プッシュ|飛ばすこと)(（[^（）]*）)?$")
+
+# REQ-035 AC-15: このブランチのコミットの ID を持つ記録がある PR の統合の方法。REQ-023 の句とは分けて数える
+RECORD_CLAUSE = "REQ-035:AC-15"
+RECORD_BOOK = BOOK._replace(clauses={RECORD_CLAUSE: (
+    Need("記録を調べる", MERGE, (r"^統合の前に、差分に、このブランチのコミットのIDを持つ記録（", "検証の記録", "段階の通過の記録", "固定先の指定", r"があるかを調べる$")),
+    NeedOrder("統合より前に調べる", MERGE, r"があるかを調べる$", r"指定して統合する$"),
+    NeedOrder("ID が変わらない方法", MERGE, r"^統合の前に、.*があるかを調べる$", r"^あれば、IDが変わらないマージコミットを選ぶ$", adjacent=True),
+    Need("無効になる方法", MERGE, (r"^rebaseとsquashでは、記録が指すコミットが履歴からなくなる$",)),
+    Need("使えないか食い違えば止める", MERGE, (r"^マージコミットを使えない場合と、利用者の指示か規則がほかの方法を求める場合は、統合を止めて利用者に示す$",)),
+    Never("反対の方法", r"(記録|コミットのID).*(rebase|squash|リベース|`--(rebase|squash)`).*(選ぶ|使う|統合する|替える)$|"
+                   r"マージコミットを使え(ない|なければ|なくて).*(統合する|選ぶ|使う|進める|替える)$|統合した(後|あと).*記録.*(調べる|直す|書き直す|書き換える)$"),
+    NoPermission(r"記録|マージコミット|rebase|squash|リベース|コミットのID"),
+)})
