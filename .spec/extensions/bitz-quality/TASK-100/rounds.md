@@ -38,3 +38,9 @@ TASK-101（Q1）も、この記録で扱う。
 - 担当: 新しい担当 a8ee17805d381cc7d（review.json の reviewRunId は TASK-100-review-5）。対象 d248d1c4e21d575447a245effef2a655098635f2。手順は第1回と同じ。
 - 判定 ready。critical 0、major 0、minor 0、info 1。所見の全文は diff-review.md。
 - 処置: R5-1 は直さない。前からある資料と SKILL.md に、許す文を足す変更は今はなく、足せば、試験のあるほかの資料の文との食い違いとして見える。次にこの試験を変える時に、担当の案1を検討する。
+
+## 第6回 2026-12-27 最終の証拠
+
+- 担当: 新しい担当 ae633098b9c7670ac。対象 5bdce53e36470a7d7c456fb87d40c1984ab0c25f。PR #615、CI 52097102308 は success。読んだ資料の版は diff-review.md の第6回にある。
+- 判定 ready_with_conditions。critical 0、major 0、minor 1、info 1（ほかに直さないと決めた R5-1）。main から入った tests/skills/ の4ファイルは、この TASK の証拠に影響しない。
+- 処置: R6-1 は PR の本文を直した。R6-2 は TASK-100 と TASK-101 の経過に追記した。

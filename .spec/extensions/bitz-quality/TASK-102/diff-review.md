@@ -127,3 +127,52 @@
 ### 確認できなかった範囲
 
 第1回と同じ。手元の `origin/main`（4eea93c51）は取り込み済みだが、GitHub の最新の状態は確かめていない。
+
+## 第3回（最終の証拠、2026-12-27、第1回の担当の続き）
+
+- 対象のコミット: `5bdce53e36470a7d7c456fb87d40c1984ab0c25f`（PR #615）。基準: `4eea93c511b4f81e710f3ca7495c37cfbc593951`。前の回の対象: `4a2bf0e0ac169f0a0c79ad8f13e271132febc8b6`
+- 判定: `ready_with_conditions`
+- 件数: この回の新しい所見は、critical 0、major 0、minor 0、info 0。前の回の R2-1（minor）は、半分が解消し、半分が残る
+
+### 前の回の所見の確認
+
+- **R2-1（minor、残る）**: TASK-100 と TASK-101 の verify は、最後の取り込みの後に採り直され、P2 の `verify` は `passed` に戻った。品質の証拠は、対象のコミットでもまだ `stale` で、`PLAN-REGRESSION` の警告が1件ある。
+  - 場所: `.spec/extensions/bitz-quality/TASK-100/review.json`
+  - 具体例: このまま統合して PLAN-029 を `done` にすると、古い証拠のまま警告だけが消える
+  - 根拠: `plan status PLAN-029` の P2 の `quality` が、TASK-100 の必須の証拠5件を古いとする
+  - 直す案: TASK-100 の最終の証拠のレビュー（同 `request-6.md`）の `review.json` を置いてコミットし、`plan status PLAN-029` の P2 の `quality` が `passed` になり、`lint` の警告が68件に戻ることを確かめる。まだ試していない
+- R1-1〜R1-4 は、解消したままである。
+
+### 記録と事実の突き合わせ
+
+| 見たもの | 結果 |
+|---|---|
+| 証拠のハッシュ | TASK-102 の `review.json` の5件は、置かれたファイルと一致。第2回の `diff-review.md` と `review.json` は、渡した内容のまま置かれている |
+| 証拠の古さ | `evidence/` の3件の対象は 768a55479、verify の対象は 96b165351。その後に変わったのは、記録、TASK と段階の状態、生成物だけで、`plan status` も P3 の `verify` と `quality` を `passed` とする |
+| `rounds.md` | 第1回と第2回の対象、判定、件数、処置は、成果物とコミットに合う。R2-1 は済んだとは書かれておらず、言い過ぎはない |
+| 段階の通過 | P3 の通過の記録のコミット 3d569f2f0 で評価し直すと、`tasks`、`check`、`lint`、`verify`、`quality` は `passed` だった。P2 の回帰は、仕様では今の段階の通過に影響しない。人の確認の2件は、記録があることだけを見た |
+| CI | 実行 52097102308 は、PR の先端である対象のコミットと、今の `main`（4eea93c51）を統合した版を見て、`success`。飛ばされたのは、Gate A の認定と、文書だけの PR 用の軽量の検査の2つ |
+| PR の本文の件数 | `tests/skills` 532件、`tests/bitz-github` 317件、`tests/tools` 290件は、CI のログの件数と一致。警告69件、`main` からの増分1件、`ids check`、正本の差なしは、自分で実行して一致。規則361件の内訳と、事情を知らない担当の本番8回と1回も、記録と合う |
+| 範囲の外の変更 | 2件で、本文と一致。4つの TASK の `changes` から別に計算しても、進捗の文書と生成物を除くと同じ2件で、`main` にある TASK-085 の範囲に偶然入ったものはない |
+| 複製、固定の記録、導入の案内 | 第1回から変わっていない。固定先と HEAD の正本の差は空。固定先は対象の祖先で、`main` にはまだない |
+
+PR の本文は、レビューの表の回数と判定、「確かめ直す」という文、草案のレビューのコメントが、この回の後に古くなるか、まだない。本文自身が統合の承認の前に書くとしているので、所見にせず、条件に入れた。
+
+### 実行した検査（対象のコミットの写し）
+
+| 検査 | 結果 |
+|---|---|
+| `bitz check --full` | `passed`、終了コード0、268文書、診断0件 |
+| `bitz check TASK-102`、`bitz verify TASK-102`、`bitz context TASK-102 --purpose interpret` | `passed`、終了コード0 |
+| `bitz-sdd lint` | 終了コード0、error 0件、warning 69件 |
+| `bitz-sdd doc build --check` | 終了コード0、更新0件、変更なし317件 |
+| `bitz-sdd plan status PLAN-029` | 終了コード0。P1 と P3 の条件はすべて `passed`。P2 は `quality` だけが `stale` |
+| スキルの単体試験（39ファイル） | 532件、終了コード0以外0 |
+
+`bitz context TASK-102 --purpose implement` は、TASK が `done` なので `blocked`（終了コード2）になる。仕様どおりの応答なので、読むための目的で取り直した。
+
+### 確認できなかった範囲
+
+- 利用者の承認。TASK の完了と段階の通過は、記録があることだけを見た。
+- 導入のコマンドの実行と、CLI の実際のセッションで更新した複製が読まれること。
+- 対象の後の記録のコミットに対する CI。まだ送られていない。

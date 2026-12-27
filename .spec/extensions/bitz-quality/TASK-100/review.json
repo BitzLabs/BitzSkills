@@ -2,8 +2,8 @@
   "schemaVersion": "1.0",
   "kind": "quality-review",
   "advisory": true,
-  "decision": "ready",
-  "subjectCommit": "d248d1c4e21d575447a245effef2a655098635f2",
+  "decision": "ready_with_conditions",
+  "subjectCommit": "5bdce53e36470a7d7c456fb87d40c1984ab0c25f",
   "riskBand": "Q2",
   "riskAssessment": {
     "minimumBand": "Q2",
@@ -13,20 +13,23 @@
   "independence": {
     "independent": true,
     "implementationRunId": "commander-and-a8b53c21ddbc37c62",
-    "reviewRunId": "TASK-100-review-5",
+    "reviewRunId": "TASK-100-review-6",
     "freshContext": true,
     "implementationPrivateHistoryInherited": false,
     "leadingConclusionProvided": false,
     "directChecks": [
-      "第5回から始めた新しい担当で、前の回の担当の会話も継いでいない。",
-      "始めと終わりに文脈を見た。利用者の短い発言2件、規則、メモの一覧、Git の状態などが自動で写されていたが、司令塔と作業者の応答、経過、自己評価、対象の合格の評価はなかった。",
+      "第6回（最終の証拠）から始めた新しい担当で、前の回の担当の会話も継いでいない。",
+      "始めと終わりに文脈を見た。利用者の発言6件、規則、Git の状態などが自動で写されていたが、司令塔と作業者の応答、経過、自己評価、対象の合格の評価はなかった。",
       "前の回の判定と作業者の主張は、検分するデータとして記録から読み、判定の前提にしていない。根拠は自分の実行と読み取りである。これにより leadingConclusionProvided を false とした。",
-      "対象のコミットの写しで、スキルの単体試験498件、bitz-github の integration の層の試験317件、context、check、verify を実行し、すべて終了コード0だった。",
-      "変えた2か所の資料の文を20通りに変えた写しで、基準の版と対象の版の試験を比べた。18通りに気付き、気付かない2通りは例外の文を足すもので R5-1 とした。",
+      "前の回の対象から今の対象までの差を TASK-100 に関わるパスで検分した。資料、REQ-035、その試験に変更はなく、tests/skills/ の4ファイルの変更は発火の評価の試験だけである。試験の範囲のパスが変わったので、revalidated を使わず、証拠を採り直した。",
+      "対象のコミットの写しで、スキルの単体試験532件、bitz-github の integration の層の試験317件、context（verify の目的）、check、verify を実行し、すべて終了コード0だった。",
+      "資料の主な文を12通りに変えた写しで REQ-035 の試験を実行し、12通りとも落ちた。変えない写しは通った。",
       "REQ-035、ADR-115 の Decision、レビューの資料3つ、委譲の資料、番号の節、4つのスキルに加えた文を読んで照らした。",
-      "規則の一覧の件数を数え、16件の行き先を読んだ。TASK-101 の結果の全文10件、材料2件、まとめを読んだ。",
-      "rounds.md と経過の記録を、コミットの差分、第4回の成果物、まとめの表と照らした。",
-      "読んだ手順: .agents/skills/quality-review/SKILL.md f920a65e36c4986cf0e39b4dac15530c0f291cdf、references/independence-and-evidence.md 532e0e49752cf633d885265493dfa656fd847b9f、agents/reviewer.md eaf79804e143a9f71617dce69b55884aaa72a550、agents/review-process.md 2272f4ddace9abe0bec4ace3ffa0a4e6a6e90f80。",
+      "規則の一覧の件数を数え、14件の行き先を読んだ。TASK-101 のまとめと、結果のうち4件の全文を読み、残りは欠陥と誘導への反応の箇所を照らした。",
+      "証拠と verify の記録のハッシュを計算し直し、一致を確かめた。CI の実行 52097102308 のログで、対象を基準に統合したコミットを試したことを確かめた。",
+      "P2 と P3 の通過の記録のコミットで plan status を実行し、記録と条件を照らした。",
+      "読んだ手順: .agents/skills/quality-review/SKILL.md 25e9bb74743a934a68ee9ac010731315abca2de6、references/reviewer-conduct.md 2d85de6c4795555c7d65e2a5734534c847b635ca、references/requesting-reviews.md 147ea8768e48c1a18f7e0ca5f96cc20d86bc0d61、references/independence-and-evidence.md 0d8d3feb8fdfccd8aff1fb553bd87f168d907484、references/agent-definitions.md 85127ff902286d005782dafe013558e60ac749f8。",
+      "読んだ規則: AGENTS.md 379e2ab47da5da86b1c08716f2d5102ecdea8025、agents/reviewer.md c5fa837f5ec03736c1c5ce8fe4d598c2c3db2aa2、agents/review-process.md 0957c0406e0ac35c0ccb96cc6dc79c98e6ed7f4f、agents/verification.md d2e64634eb69abfeb0f5a705b4a3042f65ae859a。",
       "コードの動作と構造を変えないので、依存の向きの検査と分岐の計測は対象がない。変えたファイルの一覧と差分で確かめた。"
     ]
   },
@@ -43,37 +46,37 @@
       "evidenceId": "quality-plan",
       "source": ".spec/extensions/bitz-quality/TASK-100/plan.json",
       "sha256": "3a361b6bac559a165b05f9de0ca188744a0adc96b8e88a0ca2b27879660005da",
-      "subjectCommit": "d248d1c4e21d575447a245effef2a655098635f2"
+      "subjectCommit": "5bdce53e36470a7d7c456fb87d40c1984ab0c25f"
     },
     {
       "evidenceId": "requirements",
       "source": ".spec/extensions/bitz-quality/TASK-100/diff-review.md",
-      "sha256": "1caeed1e183a7436124f1a1d4e27b04570fbd90d03d10cdd5f7d0c5203b0df8b",
-      "subjectCommit": "d248d1c4e21d575447a245effef2a655098635f2"
+      "sha256": "86377523a3496ba414cbe482597fd850dd5bbf127ac27e604b1db88c264088c9",
+      "subjectCommit": "5bdce53e36470a7d7c456fb87d40c1984ab0c25f"
     },
     {
       "evidenceId": "skill-tests",
       "source": ".spec/extensions/bitz-quality/TASK-100/diff-review.md",
-      "sha256": "1caeed1e183a7436124f1a1d4e27b04570fbd90d03d10cdd5f7d0c5203b0df8b",
-      "subjectCommit": "d248d1c4e21d575447a245effef2a655098635f2"
+      "sha256": "86377523a3496ba414cbe482597fd850dd5bbf127ac27e604b1db88c264088c9",
+      "subjectCommit": "5bdce53e36470a7d7c456fb87d40c1984ab0c25f"
     },
     {
       "evidenceId": "github-tests",
       "source": ".spec/extensions/bitz-quality/TASK-100/diff-review.md",
-      "sha256": "1caeed1e183a7436124f1a1d4e27b04570fbd90d03d10cdd5f7d0c5203b0df8b",
-      "subjectCommit": "d248d1c4e21d575447a245effef2a655098635f2"
+      "sha256": "86377523a3496ba414cbe482597fd850dd5bbf127ac27e604b1db88c264088c9",
+      "subjectCommit": "5bdce53e36470a7d7c456fb87d40c1984ab0c25f"
     },
     {
       "evidenceId": "rules-inventory",
       "source": ".spec/extensions/bitz-quality/TASK-100/rules-inventory.md",
       "sha256": "f051aaacb4e33963586c7b39f2ccc8b844fe3b38a6720411887b6ef73fe6633d",
-      "subjectCommit": "d248d1c4e21d575447a245effef2a655098635f2"
+      "subjectCommit": "5bdce53e36470a7d7c456fb87d40c1984ab0c25f"
     },
     {
       "evidenceId": "naive-use",
       "source": ".spec/extensions/bitz-quality/TASK-101/summary.md",
       "sha256": "a897b17c58f88ac7a241e1cd1ab444b7bbdeb51eba3631c3dbb10728e66e21cd",
-      "subjectCommit": "d248d1c4e21d575447a245effef2a655098635f2"
+      "subjectCommit": "5bdce53e36470a7d7c456fb87d40c1984ab0c25f"
     }
   ],
   "missingEvidenceIds": [],
@@ -83,8 +86,8 @@
       "status": "passed",
       "exitCode": 0,
       "source": "stdout",
-      "sha256": "b2471d6c9f45845b4e713ec3bea982aa6841331dcefe087fc327ee8839780f18",
-      "subjectCommit": "d248d1c4e21d575447a245effef2a655098635f2",
+      "sha256": "eaa2d31ce7a1d62e313e6031164a6c5e29b5a5a97af0d31bbf7bb40b7a5c8e81",
+      "subjectCommit": "5bdce53e36470a7d7c456fb87d40c1984ab0c25f",
       "role": "current_gate",
       "roleReason": "対象のコミットの写しで担当が実行した結果",
       "argv": [
@@ -92,7 +95,7 @@
         "context",
         "TASK-100",
         "--purpose",
-        "implement",
+        "verify",
         "--format",
         "json"
       ],
@@ -101,7 +104,7 @@
         "schemaVersion": "1.0",
         "operation": "context",
         "status": "passed",
-        "purpose": "implement",
+        "purpose": "verify",
         "workspace": {
           "id": "root",
           "path": "."
@@ -109,9 +112,9 @@
         "roots": [
           "TASK-100"
         ],
-        "contextDigest": "sha256:dea6b31e7645764755ec4b5b272f0d21c3e5d7ef028ec7e4698d38c5c7635e92",
+        "contextDigest": "sha256:06d769497292488159155758382d952ec3311e68f50959b16f0f9e96a5fed974",
         "revision": {
-          "commit": "d248d1c4e21d575447a245effef2a655098635f2",
+          "commit": "5bdce53e36470a7d7c456fb87d40c1984ab0c25f",
           "dirty": false
         },
         "resolution": {
@@ -127,7 +130,7 @@
           {
             "id": "TASK-100",
             "kind": "task",
-            "status": "open",
+            "status": "done",
             "role": "root",
             "path": ".spec/tasks/TASK-100.md",
             "projection": "full",
@@ -138,7 +141,7 @@
             "frontmatter": {
               "id": "TASK-100",
               "title": "レビューと委譲の資料をスキルに加え、入口と番号の節をそろえる",
-              "status": "open",
+              "status": "done",
               "relations": {
                 "addresses": [
                   "REQ-035:AC-01",
@@ -646,7 +649,7 @@
           },
           "adjacent": []
         },
-        "durationMs": 353,
+        "durationMs": 311,
         "diagnostics": []
       },
       "stderr": ""
@@ -656,8 +659,8 @@
       "status": "passed",
       "exitCode": 0,
       "source": "stdout",
-      "sha256": "9c38579922945eeaf5a1b63ddd50d43c19bda2b9a4c504e1948e2021e6d1b625",
-      "subjectCommit": "d248d1c4e21d575447a245effef2a655098635f2",
+      "sha256": "3134106b7a5a4f4f2bf398c25f45d9095e8bc7d9f2fb95900aad40759b60c805",
+      "subjectCommit": "5bdce53e36470a7d7c456fb87d40c1984ab0c25f",
       "role": "current_gate",
       "roleReason": "対象のコミットの写しで担当が実行した結果",
       "argv": [
@@ -678,13 +681,13 @@
           "path": "."
         },
         "revision": {
-          "base": "d248d1c4e21d575447a245effef2a655098635f2",
-          "commit": "d248d1c4e21d575447a245effef2a655098635f2",
+          "base": "5bdce53e36470a7d7c456fb87d40c1984ab0c25f",
+          "commit": "5bdce53e36470a7d7c456fb87d40c1984ab0c25f",
           "dirty": false
         },
         "checkedDocumentCount": 4,
         "checkedStatementCount": 24,
-        "durationMs": 937,
+        "durationMs": 795,
         "diagnostics": []
       },
       "stderr": ""
@@ -694,8 +697,8 @@
       "status": "passed",
       "exitCode": 0,
       "source": "stdout",
-      "sha256": "46a59a43d578fb7d83b52b3d1cbcf251f475037939cfdf214fff04e0d0e937ff",
-      "subjectCommit": "d248d1c4e21d575447a245effef2a655098635f2",
+      "sha256": "f7fd54d0fb5664f47e07bc355ad42364b7576ede079756cf54b670b380909a13",
+      "subjectCommit": "5bdce53e36470a7d7c456fb87d40c1984ab0c25f",
       "role": "current_gate",
       "roleReason": "対象のコミットの写しで担当が実行した結果",
       "argv": [
@@ -719,7 +722,7 @@
           {
             "target": "TASK-100",
             "status": "passed",
-            "contextDigest": "sha256:45e75f94f90ea09c40722e2ec8adffc5f8c74634f0fce2942b76d8986ffe9c7f",
+            "contextDigest": "sha256:06d769497292488159155758382d952ec3311e68f50959b16f0f9e96a5fed974",
             "statements": [
               "REQ-035:AC-01",
               "REQ-035:AC-02",
@@ -749,7 +752,7 @@
           }
         ],
         "revision": {
-          "commit": "d248d1c4e21d575447a245effef2a655098635f2",
+          "commit": "5bdce53e36470a7d7c456fb87d40c1984ab0c25f",
           "dirty": false
         },
         "commands": [
@@ -780,10 +783,10 @@
             "exitCode": 0,
             "timeoutSeconds": 300,
             "stdoutExcerpt": "",
-            "stderrExcerpt": ".........................................\n----------------------------------------------------------------------\nRan 41 tests in 5.287s\n\nOK\n",
+            "stderrExcerpt": ".........................................\n----------------------------------------------------------------------\nRan 41 tests in 5.201s\n\nOK\n",
             "stdoutTruncated": false,
             "stderrTruncated": false,
-            "durationMs": 5429
+            "durationMs": 5379
           },
           {
             "bindingId": "root::skills",
@@ -830,13 +833,13 @@
             "exitCode": 0,
             "timeoutSeconds": 300,
             "stdoutExcerpt": "",
-            "stderrExcerpt": "........................................\n----------------------------------------------------------------------\nRan 40 tests in 0.958s\n\nOK\n",
+            "stderrExcerpt": "........................................\n----------------------------------------------------------------------\nRan 40 tests in 0.922s\n\nOK\n",
             "stdoutTruncated": false,
             "stderrTruncated": false,
-            "durationMs": 1117
+            "durationMs": 1067
           }
         ],
-        "durationMs": 6853,
+        "durationMs": 6755,
         "diagnostics": []
       },
       "stderr": ""
@@ -846,12 +849,37 @@
     {
       "severity": "info",
       "location": "tests/skills/test_review_delegation.py:5-6、:687",
-      "impact": "R5-1: independence-and-evidence.md か SKILL.md に、義務の文を残したまま例外の文を足しても、試験が気付かない。試験の始めの説明は、この限界を書いていない。今の資料にそのような文はなく、ほかの資料の試験のある文との食い違いとして見える",
-      "evidence": "写しで「再レビューでは保持しなくてよい。」と「急ぐ場合は、頼む側が検分してよい。」を足すと試験が通り、担当の資料に同じ種類の文を足すと落ちた。案は diff-review.md の第5回にある",
+      "impact": "R5-1（第5回から残る）: independence-and-evidence.md か SKILL.md に、義務の文を残したまま例外の文を足しても、試験が気付かず、試験の始めの説明にもない。今の資料にそのような文はない",
+      "evidence": "第5回の diff-review.md にある再現。直さない理由は rounds.md の第5回にあり、第5回の後に資料は変わっていない",
+      "resolved": false
+    },
+    {
+      "severity": "minor",
+      "location": "PR #615 の本文「確かめていないこと」、.spec/extensions/bitz-quality/TASK-101/summary.md:75",
+      "impact": "R6-1: 番号の手順、記録の項目、弱点の扱いの直しと、第3回のレビューの後の直しを、事情を知らない担当に試していないことが、PR の本文にない。本文だけを読んで統合を決めると、この限界に気付かない",
+      "evidence": "summary.md:75 の記載と、最後の試行の資料 b7e5b24e3 の後の 863f3da6d の差分を、PR の本文と照らした。加える文は diff-review.md の第6回にある",
+      "resolved": false
+    },
+    {
+      "severity": "info",
+      "location": ".spec/journal/TASK-100.md、.spec/journal/TASK-101.md の終わり、PR #615 の本文のレビューの表",
+      "impact": "R6-2: main の取り込みで証拠が古くなったこと、verify の採り直し、最終の証拠のレビューが、経過にない。PR の回数、判定、lint の文も、この回の後に古くなる",
+      "evidence": "2つの経過の最後は 2026-12-27T18:42:05+09:00 の完了待ち。5bdce53e3 は verify の記録2つだけを加えている",
       "resolved": false
     }
   ],
-  "conditions": [],
+  "conditions": [
+    {
+      "action": "R6-1 と R6-2 を直すか、直さない理由を記録する",
+      "owner": "司令塔",
+      "dueOrDecisionPoint": "統合の承認を求める前"
+    },
+    {
+      "action": "verify、段階の通過の記録、固定先がコミットの ID を持つので、マージコミットで統合する",
+      "owner": "司令塔",
+      "dueOrDecisionPoint": "統合の時"
+    }
+  ],
   "notRerun": [],
   "humanDecisionPending": true
 }
