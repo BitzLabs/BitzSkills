@@ -111,6 +111,12 @@ graph LR
   PLAN_029_P1["PLAN-029/P1#58; 決定と要求"]
   PLAN_029_P2["PLAN-029/P2#58; 正本をスキルの参照資料に加える"]
   PLAN_029_P3["PLAN-029/P3#58; 固定した複製を進め、AGENTS.md と agents/ を参照に替える"]
+  PLAN_030["PLAN-030#58; スキルと CLI を、ほかのプロジェクトに導入して使えるようにする（提案52）"]
+  PLAN_030_P1["PLAN-030/P1#58; 導入の方法を調べる"]
+  PLAN_030_P2["PLAN-030/P2#58; 決定と要求"]
+  PLAN_030_P3["PLAN-030/P3#58; 導入の道筋を直す"]
+  PLAN_030_P4["PLAN-030/P4#58; 常に守る決まりを配布し、このリポジトリでも使う"]
+  PLAN_030_P5["PLAN-030/P5#58; 気付きを仕分ける"]
   TASK_002["TASK-002#58; linksとgraphの規範とスキーマを書く"]
   TASK_003["TASK-003#58; linksとgraphのfixtureを作る"]
   TASK_004["TASK-004#58; linksとgraphを実装する"]
@@ -365,6 +371,11 @@ graph LR
   PLAN_029_P2 -->|task| TASK_101
   PLAN_029_P3 -->|task| TASK_102
   PLAN_029_P3 -->|task| TASK_103
+  PLAN_030 -->|phase| PLAN_030_P1
+  PLAN_030 -->|phase| PLAN_030_P2
+  PLAN_030 -->|phase| PLAN_030_P3
+  PLAN_030 -->|phase| PLAN_030_P4
+  PLAN_030 -->|phase| PLAN_030_P5
 ```
 
 ## マイルストーン一覧
@@ -594,3 +605,13 @@ graph LR
 | `P1` | 決定と要求 | ✅ 通過済 | - |
 | `P2` | 正本をスキルの参照資料に加える | ✅ 通過済 | [TASK-100](archive/TASK-100.md) (`done`), [TASK-101](archive/TASK-101.md) (`done`) |
 | `P3` | 固定した複製を進め、AGENTS.md と agents/ を参照に替える | ✅ 通過済 | [TASK-102](archive/TASK-102.md) (`done`), [TASK-103](archive/TASK-103.md) (`done`) |
+
+### [PLAN-030](specs/PLAN-030.md): スキルと CLI を、ほかのプロジェクトに導入して使えるようにする（提案52） (`draft`)
+
+| 段階 | タイトル | 通過 | 担当 TASK |
+|---|---|---|---|
+| `P1` | 導入の方法を調べる | 未通過 | - |
+| `P2` | 決定と要求 | 未通過 | - |
+| `P3` | 導入の道筋を直す | 未通過 | - |
+| `P4` | 常に守る決まりを配布し、このリポジトリでも使う | 未通過 | - |
+| `P5` | 気付きを仕分ける | 未通過 | - |
