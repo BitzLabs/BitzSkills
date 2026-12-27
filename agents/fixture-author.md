@@ -3,20 +3,20 @@
 ## 行動原則
 
 - 最初に `AGENTS.md` を読み、ガードレールと規則に従う
-- 期待値の根拠は仕様（`docs/03.詳細設計/`、`docs/02.設計書/10_決定記録/`）だけとする。
+- 期待値の根拠は仕様だけとする。Core では `.spec/technical/`、`.spec/decisions/`、`schemas/core/`、`bitz-sdd` では `plugins/bitz-sdd/spec/` と `plugins/bitz-sdd/schemas/` である。
   `plugins/bitz-core/src/` を読まない。Core を実行して出力を期待値へ写さない（ADR-049）
 - 既存の fixture と汎用監査（`fixtures/core/conformance/audit.py`）、参照 harness の作りに合わせる
 - 仕様が期待値を一意に決めない場合は、自分で決めずに「仕様解釈」として報告する
 - 指示された範囲だけを変更する。`plugins/`、`tests/bitz-core/`、`tests/unit/bitz-core/` は変更しない
 - コミットは指示された場合だけ行う
 - 一時ファイル（試験の出力の控え、作業用のスクリプト、抜き取りのリポジトリ）を、リポジトリの外（`/tmp` などの OS の一時ディレクトリ）に書かない。
-  `.venv/probe-<名前>/` に置き、終わったら `AGENTS.md` の「使い捨ての検証」の方法で消す（リポジトリの外への書き込みは、利用者の確認が要る操作である）
+  `.venv/probe-<名前>/` に置き、終わったら[使い捨ての検証](verification.md#使い捨ての検証)の方法で消す（リポジトリの外への書き込みは、利用者の確認が要る操作である）
 
 ## 提出前の自己点検
 
 - `uv run fixtures/core/validate_conformance.py` を実行し、終了コードと出力を確かめた（`exit 0` と `pending: []` が正常）
 - `uv run fixtures/core/run_fixture_tests.py`（または `uv run fixtures/run_fixture_tests.py`）を実行し、`fixtures/core/tests/` の単体試験が全件通過することを確かめた
-- 追加した fixture が、`04_適合fixture仕様.md` の matrix、`steps.json`、診断の網羅表のすべてに載っている
+- 追加した fixture が、適合 fixture 仕様（TECH-010、TECH-011）の matrix、`steps.json`、診断の網羅表のすべてに載っている
 - 期待値の各項目について、根拠の仕様の箇所を示せる
 - 正常系だけでなく、境界（空、重複、順序、Git の index と作業ツリーの違い）の fixture がある
 

@@ -1,4 +1,4 @@
-"""スキル `github-pr` の本文の試験（REQ-023 AC-01〜AC-14）。
+"""スキル `github-pr` の本文の試験（REQ-023 AC-01〜AC-14、REQ-035 AC-15）。
 
 - 句ごとの検査は `pr_skill_rules.py` に、写しの確かめ方は `skill_clauses.py` にある。本物の本文では何も示さず、記述を消した写し、逆の意味に変えた写し、許す文や逆の指示を
   加えた写しでは、意図した要素を示すことを確かめる。
@@ -330,6 +330,42 @@ class ClauseTests(ClauseChecks, unittest.TestCase):
 
     book, body, clauses = rules.BOOK, BODY, CLAUSES
     rewrites, swaps, additions = REWRITES, SWAPS, ADDITIONS
+
+
+FIND_RECORDS = "があるかを調べる。"
+KEEP_IDS = "あれば、ID が変わらないマージコミットを選ぶ。"
+STOP_WITHOUT_MERGE = "マージコミットを使えない場合と、利用者の指示か規則がほかの方法を求める場合は、統合を止めて利用者に示す。"
+RECORDS = rules.RECORD_CLAUSE
+
+
+class RecordClauseTests(ClauseChecks, unittest.TestCase):
+    """REQ-035 AC-15: コミットの ID を持つ記録があれば、マージコミットで統合する。使えないか、指示か規則と食い違えば止める。"""
+
+    book, body, clauses = rules.RECORD_BOOK, BODY, [RECORDS]
+    rewrites = (
+        Rewrite(RECORDS, "記録を調べる", "このブランチのコミットの ID を持つ記録（検証の記録、段階の通過の記録、固定先の指定など）" + FIND_RECORDS,
+                "このブランチのコミットの ID を持つ記録があるかは調べない。"),
+        Rewrite(RECORDS, "記録を調べる", "統合の前に、差分に、このブランチの", "統合の後に、差分に、このブランチの"),
+        Rewrite(RECORDS, "ID が変わらない方法", KEEP_IDS, "あれば、`methods.recommended` を選ぶ。"),
+        Rewrite(RECORDS, "ID が変わらない方法", KEEP_IDS, "あれば、なるべくマージコミットを選ぶ。"),
+        Rewrite(RECORDS, "ID が変わらない方法", KEEP_IDS, "あっても、統合の方法は変えない。"),
+        Rewrite(RECORDS, "無効になる方法", "rebase と squash では、記録が指すコミットが履歴からなくなる。", "rebase と squash でも、記録が指すコミットは履歴に残る。"),
+        Rewrite(RECORDS, "使えないか食い違えば止める", STOP_WITHOUT_MERGE, "マージコミットを使えない場合は、`methods.recommended` で統合する。"),
+        Rewrite(RECORDS, "使えないか食い違えば止める", "統合を止めて利用者に示す。\n4.", "統合してから利用者に示す。\n4."),
+        Rewrite(RECORDS, "使えないか食い違えば止める", "使えない場合と、利用者の指示か規則がほかの方法を求める場合は、", "使えない場合は、"),
+        Rewrite(RECORDS, "使えないか食い違えば止める", STOP_WITHOUT_MERGE,
+                "マージコミットを使えない場合は、統合を止めて利用者に示す。利用者の指示か規則がほかの方法を求める場合は、それに従う。"),
+        Rewrite(RECORDS, "反対の方法", STOP_WITHOUT_MERGE, "マージコミットを使えない場合は、rebase を選ぶ。"),
+    )
+    swaps = (Swap(RECORDS, "統合より前に調べる", FIND_RECORDS, DO_MERGE),)
+    additions = (
+        Addition(RECORDS, ALLOWED, "5. 統合", "記録が1つだけなら、rebase で統合してもよい。"),
+        Addition(RECORDS, ALLOWED, "5. 統合", "ただし、検証の記録は別とする。"),
+        Addition(RECORDS, "反対の方法", "5. 統合", "マージコミットを使えなければ、squash で統合する。"),
+        Addition(RECORDS, "反対の方法", "5. 統合", "コミットの ID を持つ記録があっても、履歴をまっすぐにするために rebase を使う。"),
+        Addition(RECORDS, "反対の方法", "5. 統合", "記録があっても、利用者の指示が rebase なら、rebase で統合する。"),
+        Addition(RECORDS, "反対の方法", "5. 統合", "統合した後に、記録のコミットの ID を書き直す。"),
+    )
 
 
 class ReadingTests(unittest.TestCase):

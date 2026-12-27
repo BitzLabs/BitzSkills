@@ -111,6 +111,7 @@ Bitz Core・SDD 拡張・品質管理・スキル評価・CI 運用に関する�
 | [ADR-112](../specs/ADR-112.md) | ADR | 仕様だけを変えるPRでも自己適用の試験を実行する | [ADR-107](ADR-107.md) と [ADR-109](ADR-109.md) は、`.spec/bitz.yaml` を除く `.spec/` 配下と `bitz-sdd doc build` の管理対象パス 9 種だけを変える PR で重い試験を省き、 自己適用 3 検査（`bitz check --full`、`bitz-sdd lint`、`bitz-sdd doc build --check`）だけを実行すると決めた。 |
 | [ADR-113](../specs/ADR-113.md) | ADR | Core の契約 JSON Schema の正本を schemas/core/ へ移設する | [ADR-050](ADR-050.md) は、Core の機械可読な契約スキーマ（`result.schema.json`・`frontmatter.schema.json`）の正本を `docs/03.詳細設計/schemas/` へ置くと定めた。その後、Core 1.1 の追加により `index.schema.json` と `verify-aux.schema.json` も同ディレクトリへ配置され、計 4 ファイルが置かれている。 |
 | [ADR-114](../specs/ADR-114.md) | ADR | 文書の番号の重なりをbitz-sddの読み取りだけのコマンドで見つける | `bitz new` と `bitz-sdd plan new` は、今の版（`bitz new` は基準版も）の最大の番号に1を足して、新しい番号を決める。ほかのブランチは見ない（[ADR-100](ADR-100.md)）。 [ADR-111](ADR-111.md) の `Context` は、`github-pr` の道具の範囲を決める中で、番号の重なりは道具では防がず、手順で扱うとした。 |
+| [ADR-115](../specs/ADR-115.md) | ADR | レビューと委譲の手順の正本を配布するスキルの参照資料に置く | 独立のレビューの頼み方、担当の行動、作業の委譲の仕方は、`AGENTS.md` と `agents/` にある。このリポジトリの中だけで効き、`plugins/` のスキルを導入したほかのプロジェクトには届かない。 また、`AGENTS.md` は毎回すべて読まれるので、特定の作業でだけ使う手順が増えるほど、常に守る決まりが埋もれる。 |
 
 ## 章内関係図
 
@@ -219,6 +220,7 @@ graph LR
   ADR_112["ADR-112#58; 仕様だけを変えるPRでも自己適用の試験を実行する"]
   ADR_113["ADR-113#58; Core の契約 JSON Schema の正本を schemas/core/ へ移設する"]
   ADR_114["ADR-114#58; 文書の番号の重なりをbitz-sddの読み取りだけのコマンドで見つける"]
+  ADR_115["ADR-115#58; レビューと委譲の手順の正本を配布するスキルの参照資料に置く"]
   ADR_005 -->|related| ADR_013
   ADR_009 -->|related| ADR_010
   ADR_009 -->|related| ADR_011
@@ -519,4 +521,6 @@ graph LR
   ADR_113 -->|related| ADR_104
   ADR_114 -->|related| ADR_100
   ADR_114 -->|related| ADR_111
+  ADR_115 -->|related| ADR_108
+  ADR_115 -->|related| ADR_111
 ```

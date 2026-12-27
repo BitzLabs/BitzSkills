@@ -115,7 +115,7 @@ CLIは、リポジトリのルートで `uv tool install ./plugins/bitz-sdd` を
 Coreの `bitz` が `PATH` にないときは、環境変数 `BITZ_SDD_CORE` にCoreの起動のコマンドを書く。
 
 4つのスキルは、対象のワークスペースがPLAN・JOURNAL・NOTEなどを使っている場合だけ、このCLIを使う。使う場面は
-[`skills/sdd-implement/references/extension-cli.md`](skills/sdd-implement/references/extension-cli.md) にまとめた。この接続の後のスキルのモデル行動は、まだ測っていない。
+[`skills/sdd-implement/references/extension-cli.md`](skills/sdd-implement/references/extension-cli.md) にまとめた。作業をサブエージェントに任せる時の指示と受け取りは [`delegation.md`](skills/sdd-implement/references/delegation.md) にある。この接続の後のスキルのモデル行動は、まだ測っていない。
 
 ### 文書のつながりの調べ方
 

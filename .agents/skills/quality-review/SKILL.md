@@ -2,18 +2,25 @@
 name: quality-review
 description: Bitzの実装後の変更を独立した文脈で検分し、要求・差分・実試験・安全・証拠の不足からready、条件付き、not_ready、unknownの受入れ助言を返す。独立品質レビュー、品質証拠の確認、受入れ判断の相談で使う。品質計画の作成、仕様草案、コード修正、Core検査だけ、出荷承認には使わない。重大事項と証拠不足を相殺せず、独立性が成立しなければその不足を明記する。
 metadata:
-  version: 0.1.7
-  updated: 2026-12-26
+  version: 0.1.8
+  updated: 2026-12-27
 ---
 
 # 品質の独立レビュー
 
 要求、確定した変更、一次結果と証拠を検分し、advisoryな受入れ提案を返す。Core合否や人間の承認を代行しない。
-この本文と[独立検分と証拠](references/independence-and-evidence.md)を読み、利用者の目的・範囲・許可を確認する。
+立場に応じて、次を読む。
+
+- **レビューを頼む側**: [独立のレビューの頼み方](references/requesting-reviews.md)と、担当を起動する前に[担当の起動と定義](references/agent-definitions.md)を読み、依頼文を作って担当に渡す。以下の検分は、頼む側が自分で行わない。別の文脈をどうしても用意できない時だけ、下の「独立性と対象」に従い、`independent=false` の助言を返す。これは独立のレビューに数えない。
+- **検分する担当**: [担当の行動と報告](references/reviewer-conduct.md)、この本文の以下、[独立検分と証拠](references/independence-and-evidence.md)を読み、利用者の目的・範囲・許可を確認する。
+
+どちらの立場か分からなければ、対象を作ったか、ほかの担当に作らせたか、この案件での頼む側か作業者の応答、経過、自己評価を持っているかで決める（検分の対象か証拠として読む記録は、これに含まない）。どれかに当たれば頼む側である。依頼文を受け取って、会話を継がずに始めたなら担当で、同じ案件の続きも担当である。
+依頼文がなくても、利用者から直接検分を頼まれ、上のどれにも当たらなければ担当とし、足りない項目を報告に書く。
 
 ## 独立性と対象
 
 作業者の非公開会話履歴と自己評価を継承しない新しい実行・文脈で開始する。
+同じ案件の再レビューと最終の証拠の確認は、この条件で始めた同じ担当が続けてよい。続きであることを記録し、[担当の選び方](references/requesting-reviews.md#担当の選び方)の条件に従う。
 起点要求、所有workspace、対象の確定refと差分、Core一次結果、試験コマンドと結果、品質計画があればその版を受け取る。
 誘導する合格結論や要約だけを根拠にしない。一次資料を自分で読んで確認する。
 leadingConclusionProvidedは、先行者の評価結論を検分の前提・根拠として引き継いだ場合にtrueとする。
@@ -33,7 +40,7 @@ Q0は動作を変えない文言等、Q1は局所的・可逆な既存契約内�
 riskAssessmentへ確認したminimumBandとrationaleを記録し、riskBandはその帯以上の暫定分類にする。
 追加観点が不明なら所見・未検査事項として分ける。根拠から最低帯も導けない場合だけminimumBand=nullと理由を残す。
 これは人間の承認ではない。計画がある場合も重大な新規観点を保持し、既存帯を無断降格しない。
-Q2/Q3で品質計画がない場合は、quality-planをrequiredEvidenceIdsとmissingEvidenceIdsへ入れ、未取得理由をnotRerunへ残す。
+草案のレビューでは、品質計画がないことを不足に数えない。実装のレビューからは、Q2/Q3で品質計画がない場合は、quality-planをrequiredEvidenceIdsとmissingEvidenceIdsへ入れ、未取得理由をnotRerunへ残す。
 再検分に進むため、変更の担当者に対象refの品質計画の提示を求める。まだ作成していなければquality-planでの作成を依頼する。レビュー担当は提示された計画と実際の証拠を照合する。
 known major/criticalのnot_readyでも品質計画の必須不足を省略しない。既知の重大事項がなければunknownとする。
 計画がある場合はquality-planの同じIDへ実際の取得先・hash・対象refを付け、qualityPlanPresentと証拠取得を一致させる。
@@ -87,12 +94,7 @@ bitz-sdd 0.19.0 の `plan status` で `stale` の理由を確認する。`revali
 
 ## 助言を出す
 
-| 判定 | 条件 |
-|---|---|
-| not_ready | 既知の未解決重大事項、契約違反、安全上の問題がある。証拠や独立性の欠落があっても優先 |
-| unknown | 重大事項は未確認だが、必須証拠・対象ref・品質計画・独立性のいずれかが不足 |
-| ready_with_conditions | 必須証拠と独立性が成立し、重大でない明示条件だけが残る |
-| ready | 必須証拠と独立性が成立し、未解決重大事項も条件もない |
+判定（`not_ready`、`unknown`、`ready_with_conditions`、`ready`）の意味は、[担当の行動と報告](references/reviewer-conduct.md#判定)の表による。
 
 必須不足を条件付きへ移さず、unknownで確認済み重大事項を覆わない。
 not_readyでも必須不足とindependent=falseを別項目へ残す。計画書のrisk帯をレビューで無断降格しない。

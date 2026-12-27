@@ -1,4 +1,4 @@
-# bitz-quality 0.1.7
+# bitz-quality 0.1.8
 
 BitzSkills 2系の品質計画と独立レビューの試作版。
 `skills/quality-plan/SKILL.md`は変更リスクと必要な証拠を計画し、
@@ -15,6 +15,8 @@ quality-plan 0.1.5は、変更範囲が未提示の場合にも、入力収集�
 独立レビューは別の文脈・一次差分・実証拠と安全な再実行を必要とする。
 既知の重大事項はnot_ready、重大事項が未確認でも必須証拠または独立性が欠ければunknownとする。
 
+0.1.8で、`quality-review` に、独立のレビューの[頼み方](skills/quality-review/references/requesting-reviews.md)、[担当の行動と報告](skills/quality-review/references/reviewer-conduct.md)、[担当の起動と定義](skills/quality-review/references/agent-definitions.md)の資料を加えた。
+サブエージェントの定義は配らない。ひな形から作る場合は、利用者の承認を得る。Antigravity での動作は確かめていない。
 0.1.7で、計画とレビューの記録を作成・検査する補助ツールの使い方を両スキルに追加した。
 品質レビューでは、bitz-sdd 0.19.0以降で既存証拠を再確認できる条件と、全面再レビューが必要な場合を示した。
 

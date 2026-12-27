@@ -107,6 +107,10 @@ graph LR
   PLAN_028["PLAN-028#58; bitz-sdd に、ほかのブランチも見て番号の空きと重なりを確かめる ids を加える（提案50 W7）"]
   PLAN_028_P1["PLAN-028/P1#58; 要求と決定"]
   PLAN_028_P2["PLAN-028/P2#58; 規範・fixture・実装・使い方"]
+  PLAN_029["PLAN-029#58; レビューと委譲の手順を配布するスキルへ移し、AGENTS.md を絞る（提案50 の段3）"]
+  PLAN_029_P1["PLAN-029/P1#58; 決定と要求"]
+  PLAN_029_P2["PLAN-029/P2#58; 正本をスキルの参照資料に加える"]
+  PLAN_029_P3["PLAN-029/P3#58; 固定した複製を進め、AGENTS.md と agents/ を参照に替える"]
   TASK_002["TASK-002#58; linksとgraphの規範とスキーマを書く"]
   TASK_003["TASK-003#58; linksとgraphのfixtureを作る"]
   TASK_004["TASK-004#58; linksとgraphを実装する"]
@@ -191,6 +195,10 @@ graph LR
   TASK_083["TASK-083#58; 番号の空きと重なりを確かめる時点を AGENTS.md に書く"]
   TASK_084["TASK-084#58; 評価用ホストの接続元と試行ごとの記録を区別できるか検査する"]
   TASK_085["TASK-085#58; 実行 ID の発行と台帳への記録、評価用ホストの接続制限を設計する"]
+  TASK_100["TASK-100#58; レビューと委譲の資料をスキルに加え、入口と番号の節をそろえる"]
+  TASK_101["TASK-101#58; 事情を知らない担当に、加えた資料だけでレビューと委譲を行わせる"]
+  TASK_102["TASK-102#58; スキルの固定した複製と導入の案内を、レビューと委譲の資料を加えた版に進める"]
+  TASK_103["TASK-103#58; AGENTS.md と agents/ を、固定した複製の資料への参照と差分に替える"]
   MS_001 -->|serves| PLAN_011
   MS_001 -->|serves| PLAN_013
   MS_001 -->|serves| PLAN_014
@@ -350,6 +358,13 @@ graph LR
   PLAN_028_P2 -->|task| TASK_081
   PLAN_028_P2 -->|task| TASK_082
   PLAN_028_P2 -->|task| TASK_083
+  PLAN_029 -->|phase| PLAN_029_P1
+  PLAN_029 -->|phase| PLAN_029_P2
+  PLAN_029 -->|phase| PLAN_029_P3
+  PLAN_029_P2 -->|task| TASK_100
+  PLAN_029_P2 -->|task| TASK_101
+  PLAN_029_P3 -->|task| TASK_102
+  PLAN_029_P3 -->|task| TASK_103
 ```
 
 ## マイルストーン一覧
@@ -571,3 +586,11 @@ graph LR
 |---|---|---|---|
 | `P1` | 要求と決定 | ✅ 通過済 | - |
 | `P2` | 規範・fixture・実装・使い方 | ✅ 通過済 | [TASK-081](archive/TASK-081.md) (`done`), [TASK-082](archive/TASK-082.md) (`done`), [TASK-083](archive/TASK-083.md) (`done`) |
+
+### [PLAN-029](archive/PLAN-029.md): レビューと委譲の手順を配布するスキルへ移し、AGENTS.md を絞る（提案50 の段3） (`done`)
+
+| 段階 | タイトル | 通過 | 担当 TASK |
+|---|---|---|---|
+| `P1` | 決定と要求 | ✅ 通過済 | - |
+| `P2` | 正本をスキルの参照資料に加える | ✅ 通過済 | [TASK-100](archive/TASK-100.md) (`done`), [TASK-101](archive/TASK-101.md) (`done`) |
+| `P3` | 固定した複製を進め、AGENTS.md と agents/ を参照に替える | ✅ 通過済 | [TASK-102](archive/TASK-102.md) (`done`), [TASK-103](archive/TASK-103.md) (`done`) |

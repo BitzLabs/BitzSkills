@@ -1,0 +1,10 @@
+対象: 768a55479f72b45696ff982dd091802eb1758c9e
+リンクの解決と、なくなった節を指す文は tests/tools/test_agent_rules.py の test_links_resolve と test_no_reference_to_removed_sections で確かめた。加えて次を検索した。
+$ git grep -nE 'review-process\.md[^」]{0,3} ?§' -- AGENTS.md CLAUDE.md .codex .claude/agents .agents/plugins agents
+（該当なし）
+$ git grep -nE 'reviewer\.md[^」]{0,3} ?§' -- AGENTS.md CLAUDE.md .codex .claude/agents .agents/plugins agents
+（該当なし）
+$ git grep -nE '「評価の作業場所」' -- AGENTS.md CLAUDE.md .codex .claude/agents .agents/plugins agents
+（該当なし）
+$ git grep -nE '「置き場と版」' -- AGENTS.md CLAUDE.md .codex .claude/agents .agents/plugins agents
+（該当なし）

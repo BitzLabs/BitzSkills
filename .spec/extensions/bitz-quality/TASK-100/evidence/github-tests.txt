@@ -1,0 +1,17 @@
+対象: fb1b8661dffa202453d006c094a01c96536ad485
+コマンド（ファイルごとに8つまで並べて実行）: uv run --project plugins/bitz-core --with jsonschema==4.23.0 python tests/bitz-core/run_test_files.py <ファイル>
+
+github: ファイル 12、試験 317件、終了コード0以外 0
+
+test_check_command: Ran 40 tests、OK、exit 0
+test_check_e2e: Ran 2 tests、OK、exit 0
+test_cleanup_command: Ran 55 tests、OK、exit 0
+test_entry_point: Ran 5 tests、OK、exit 0
+test_issue_skill: Ran 19 tests、OK、exit 0
+test_issue_templates: Ran 16 tests、OK、exit 0
+test_merge_command: Ran 32 tests、OK、exit 0
+test_policy_command: Ran 38 tests、OK、exit 0
+test_policy_contract: Ran 14 tests、OK、exit 0
+test_pr_skill: Ran 41 tests、OK、exit 0
+test_shell_failures: Ran 7 tests、OK、exit 0
+test_start_command: Ran 48 tests、OK、exit 0

@@ -1,0 +1,13 @@
+基準: c0d2b39071ba22ce6b235b9f98751820470a275e
+対象: fb1b8661dffa202453d006c094a01c96536ad485
+
+c0d2b3907 の SKILL.md の数: 7
+fb1b8661d の SKILL.md の数: 7
+
+bitz-core: description は同じ
+sdd-plan: description は同じ
+sdd-implement: description は同じ
+sdd-track: description は同じ
+sdd-converge: description は同じ
+quality-plan: description は同じ
+quality-review: description は同じ

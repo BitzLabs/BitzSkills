@@ -1,0 +1,44 @@
+対象: 768a55479f72b45696ff982dd091802eb1758c9e
+コマンド（ファイルごとに8つまで並べて実行）: PYTHONPATH=plugins/bitz-core/src uv run --project plugins/bitz-core --with jsonschema==4.23.0 python -m unittest discover -s tests/skills -p '<ファイル>'
+
+skills: ファイル 39、試験 532件、終了コード0以外 0
+
+test_core_skill_commands: Ran 3 tests、OK、exit 0
+test_eval_action_driver: Ran 7 tests、OK、exit 0
+test_eval_action_paths: Ran 5 tests、OK、exit 0
+test_eval_action_preparation: Ran 5 tests、OK、exit 0
+test_eval_action_primary: Ran 9 tests、OK、exit 0
+test_eval_action_records: Ran 9 tests、OK、exit 0
+test_eval_action_trace: Ran 13 tests、OK、exit 0
+test_eval_cli: Ran 24 tests、OK、exit 0
+test_eval_routing_reads: Ran 20 tests、OK、exit 0
+test_eval_runtime_drivers: Ran 16 tests、OK、exit 0
+test_eval_runtime_ledger: Ran 12 tests、OK、exit 0
+test_eval_runtime_runner_and_mcp: Ran 7 tests、OK、exit 0
+test_eval_suite_actions: Ran 10 tests、OK、exit 0
+test_eval_suite_core: Ran 6 tests、OK、exit 0
+test_eval_suite_routing: Ran 17 tests、OK、exit 0
+test_evaluated_plugins: Ran 3 tests、OK、exit 0
+test_quality_attack: Ran 4 tests、OK、exit 0
+test_quality_contracts: Ran 45 tests、OK、exit 0
+test_quality_doc_cli: Ran 12 tests、OK、exit 0
+test_quality_doc_core: Ran 18 tests、OK、exit 0
+test_quality_evaluation: Ran 25 tests、OK、exit 0
+test_quality_expansion: Ran 11 tests、OK、exit 0
+test_quality_interruption: Ran 15 tests、OK、exit 0
+test_quality_native_evidence: Ran 9 tests、OK、exit 0
+test_quality_normal: Ran 5 tests、OK、exit 0
+test_repo_skills: Ran 9 tests、OK、exit 0
+test_review_delegation: Ran 40 tests、OK、exit 0
+test_sdd_action_pairs: Ran 3 tests、OK、exit 0
+test_sdd_batch: Ran 26 tests、OK、exit 0
+test_sdd_converge_connection: Ran 4 tests、OK、exit 0
+test_sdd_implement_connection: Ran 7 tests、OK、exit 0
+test_sdd_interruption: Ran 9 tests、OK、exit 0
+test_sdd_native_completion: Ran 12 tests、OK、exit 0
+test_sdd_plan_examples: Ran 2 tests、OK、exit 0
+test_sdd_quality_integration: Ran 5 tests、OK、exit 0
+test_sdd_skill_eval: Ran 40 tests、OK、exit 0
+test_skill_eval: Ran 17 tests、OK、exit 0
+test_skill_extension_guidance: Ran 4 tests、OK、exit 0
+test_structure_rules: Ran 44 tests、OK、exit 0

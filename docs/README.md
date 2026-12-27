@@ -8,23 +8,23 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 
 | 種別 | 状態 | 件数 |
 |---|---|---|
-| REQ | `approved` | 34 |
+| REQ | `approved` | 36 |
 | TECH | `approved` | 28 |
-| ADR | `accepted` | 103 |
+| ADR | `accepted` | 104 |
 | ADR | `superseded` | 11 |
-| TASK | `done` | 84 |
+| TASK | `done` | 88 |
 | TASK | `open` | 1 |
 | MS | `active` | 1 |
 | MS | `done` | 1 |
 | MS | `planned` | 1 |
 | PLAN | `active` | 1 |
-| PLAN | `done` | 27 |
+| PLAN | `done` | 28 |
 
 ## 章立て目次
 
 - [Bitz Core 基盤](book/core.md)（3 件）
 - [SDD 拡張とドキュメント生成](book/sdd-extension.md)（16 件）
-- [スキル統合と運用](book/skills.md)（4 件）
+- [スキル統合と運用](book/skills.md)（6 件）
 - [テスト隔離と品質検査 CI](book/quality-ci.md)（3 件）
 - [Git と GitHub の支援](book/github.md)（8 件）
 - [用語と表記の運用・経緯](book/glossary-conventions.md)（1 件）
@@ -33,7 +33,7 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 - [Core 詳細設計: EARS-AI](book/core-ears-ai.md)（3 件）
 - [Core 詳細設計: 仕様文書モデル](book/core-spec-model.md)（5 件）
 - [Core 詳細設計: 操作仕様](book/core-operations.md)（7 件）
-- [設計判断記録（ADR）](book/decisions.md)（103 件）
+- [設計判断記録（ADR）](book/decisions.md)（104 件）
 
 ## ビュー一覧
 
@@ -166,6 +166,7 @@ graph LR
   ADR_112["ADR-112#58; 仕様だけを変えるPRでも自己適用の試験を実行する"]
   ADR_113["ADR-113#58; Core の契約 JSON Schema の正本を schemas/core/ へ移設する"]
   ADR_114["ADR-114#58; 文書の番号の重なりをbitz-sddの読み取りだけのコマンドで見つける"]
+  ADR_115["ADR-115#58; レビューと委譲の手順の正本を配布するスキルの参照資料に置く"]
   MS_001["MS-001#58; 提案43 第4段（前半）#58; .spec/ 正本化と CI 鮮度検査の確立"]
   MS_002["MS-002#58; 提案43 第4段（後半）#58; ドメイン別厳密 Spec 化と実装・テストのリファイン"]
   MS_003["MS-003#58; 製品7スキルの評価基盤の確立と品質確認"]
@@ -197,6 +198,7 @@ graph LR
   PLAN_026["PLAN-026#58; 評価基盤の整備と実行環境の隔離"]
   PLAN_027["PLAN-027#58; bitz-sdd 0.21.0（PR #35;609）を作業環境の固定版に反映する"]
   PLAN_028["PLAN-028#58; bitz-sdd に、ほかのブランチも見て番号の空きと重なりを確かめる ids を加える（提案50 W7）"]
+  PLAN_029["PLAN-029#58; レビューと委譲の手順を配布するスキルへ移し、AGENTS.md を絞る（提案50 の段3）"]
   REQ_003["REQ-003#58; 明示reportの保存先をsymlinkへ逸らさない"]
   REQ_004["REQ-004#58; 仕様文書と拡張の文書のつながりを調べる"]
   REQ_005["REQ-005#58; 実地の利用で見つけたbitz-sddの使いにくさを直す"]
@@ -229,6 +231,8 @@ graph LR
   REQ_032["REQ-032#58; bitz-sdd lint の TASK-SIZE でフロントマターを除いた本文だけを数える"]
   REQ_033["REQ-033#58; bitz-sdd journal の訂正記録で理由の項目名を訂正の理由として分離する"]
   REQ_034["REQ-034#58; ほかのブランチとワークツリーも見て、文書の空き番号を示し、番号の重なりを見つける"]
+  REQ_035["REQ-035#58; 独立のレビューと委譲の手順を、配布するスキルの参照資料で同じに使えるようにする"]
+  REQ_036["REQ-036#58; AGENTS.md を常に守る決まりと参照先に絞り、レビューと委譲は固定した複製の資料に従う"]
   TASK_001["TASK-001#58; 明示reportの保存をdirectory fd基準の操作へ改める"]
   TASK_002["TASK-002#58; linksとgraphの規範とスキーマを書く"]
   TASK_003["TASK-003#58; linksとgraphのfixtureを作る"]
@@ -314,6 +318,10 @@ graph LR
   TASK_083["TASK-083#58; 番号の空きと重なりを確かめる時点を AGENTS.md に書く"]
   TASK_084["TASK-084#58; 評価用ホストの接続元と試行ごとの記録を区別できるか検査する"]
   TASK_085["TASK-085#58; 実行 ID の発行と台帳への記録、評価用ホストの接続制限を設計する"]
+  TASK_100["TASK-100#58; レビューと委譲の資料をスキルに加え、入口と番号の節をそろえる"]
+  TASK_101["TASK-101#58; 事情を知らない担当に、加えた資料だけでレビューと委譲を行わせる"]
+  TASK_102["TASK-102#58; スキルの固定した複製と導入の案内を、レビューと委譲の資料を加えた版に進める"]
+  TASK_103["TASK-103#58; AGENTS.md と agents/ を、固定した複製の資料への参照と差分に替える"]
   TECH_001["TECH-001#58; 用語集の多義語書き分け・訳語決定・改訂履歴・識別子改名表"]
   TECH_002["TECH-002#58; システム構成"]
   TECH_003["TECH-003#58; 品質属性と安全境界"]
@@ -678,6 +686,8 @@ graph LR
   ADR_113 -->|related| ADR_104
   ADR_114 -->|related| ADR_100
   ADR_114 -->|related| ADR_111
+  ADR_115 -->|related| ADR_108
+  ADR_115 -->|related| ADR_111
   MS_001 -->|related| REQ_009
   MS_001 -->|related| REQ_010
   MS_001 -->|related| REQ_011
@@ -780,6 +790,12 @@ graph LR
   PLAN_028 -->|related| ADR_114
   PLAN_028 -->|exit| REQ_034
   PLAN_028 -->|related| REQ_034
+  PLAN_029 -->|exit| ADR_115
+  PLAN_029 -->|related| ADR_115
+  PLAN_029 -->|exit| REQ_035
+  PLAN_029 -->|related| REQ_035
+  PLAN_029 -->|exit| REQ_036
+  PLAN_029 -->|related| REQ_036
   REQ_011 -->|related| REQ_010
   REQ_015 -->|related| REQ_009
   REQ_015 -->|related| REQ_010
@@ -825,6 +841,12 @@ graph LR
   REQ_032 -->|related| REQ_029
   REQ_033 -->|related| REQ_009
   REQ_034 -->|related| REQ_010
+  REQ_035 -->|related| REQ_014
+  REQ_035 -->|related| REQ_023
+  REQ_035 -->|related| REQ_034
+  REQ_035 -->|related| REQ_036
+  REQ_036 -->|related| REQ_006
+  REQ_036 -->|related| REQ_035
   TASK_001 -->|addresses| REQ_003
   TASK_002 -->|x-plan| PLAN_001
   TASK_002 -->|addresses| REQ_004
@@ -1059,6 +1081,14 @@ graph LR
   TASK_085 -->|related| ADR_093
   TASK_085 -->|x-plan| PLAN_026
   TASK_085 -->|requires| TASK_084
+  TASK_100 -->|x-plan| PLAN_029
+  TASK_100 -->|addresses| REQ_035
+  TASK_101 -->|x-plan| PLAN_029
+  TASK_101 -->|addresses| REQ_035
+  TASK_102 -->|x-plan| PLAN_029
+  TASK_102 -->|addresses| REQ_006
+  TASK_103 -->|x-plan| PLAN_029
+  TASK_103 -->|addresses| REQ_036
   TECH_001 -->|related| REQ_009
   TECH_001 -->|related| REQ_015
   TECH_001 -->|related| REQ_018

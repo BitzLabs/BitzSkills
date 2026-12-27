@@ -1,0 +1,19 @@
+# TASK-102 レビュー依頼 第3回
+
+種類: 最終の証拠
+回: 3。担当: 前の回の続き
+読む資料: agents/reviewer.md（作業場所の版）
+作業場所: .worktrees/skill-references、ブランチ feat/skill-references、PR #615
+対象のコミット: 5bdce53e36470a7d7c456fb87d40c1984ab0c25f。基準: 4eea93c511b4f81e710f3ca7495c37cfbc593951（origin/main）。前の回の対象: 4a2bf0e0ac169f0a0c79ad8f13e271132febc8b6
+起点、リスク帯、品質計画: 第1回の依頼文と同じ（request-1.md、plan.json）
+証拠: 必須は plan.json の evidencePlan。取得済み: 前の回の review.json と diff-review.md、evidence/、verify の記録、PR の CI の実行 52097102308（対象のコミット、success）。不足: なし
+変えたもの（前の回の後）: agents/ の3つと tests/tools/test_agent_rules.py（TASK-103）、記録、TASK と段階の完了、生成物。複製、固定の記録、導入の案内は変えていない
+評価してほしい解釈: なし
+分かっている限界: 前の回までと同じ
+特に疑ってほしい所: rounds.md と PR の本文の言い過ぎと漏れ、証拠のハッシュと対象の古さ、CI が見たコミット、段階の通過の記録と実際の条件
+選んだ見方: 記録を事実と突き合わせる、前の版と比べる
+前の回の所見と処置: rounds.md
+実行する検査: ハッシュの照合、plan status PLAN-029、bitz check --full、bitz-sdd lint、doc build --check。試験の全件は任意
+使ってよい外の読み取り: PR #615 と CI の実行 52097102308 の GET（gh pr view、gh pr checks、gh run view）
+書いてよい場所と成果物: .venv/probe-review-task102-final/ の diff-review.md（今の版の終わりに書き足す）と review.json（改める。パスは .spec/extensions/bitz-quality/TASK-102/ に置く前提で書く）
+型のある品質レビューの記録: 求める。作り方は .agents/skills/quality-review/SKILL.md

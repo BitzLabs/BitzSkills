@@ -1,0 +1,418 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "quality-review",
+  "advisory": true,
+  "decision": "ready_with_conditions",
+  "subjectCommit": "5bdce53e36470a7d7c456fb87d40c1984ab0c25f",
+  "riskBand": "Q2",
+  "riskAssessment": {
+    "minimumBand": "Q2",
+    "rationale": "複製はこのリポジトリのレビューと委譲の手順として効き、内容の違いは検分の質に影響する。安全、不可逆、法令に直接かかわる動作とコードは変えないので、Q3 とはしない"
+  },
+  "qualityPlanPresent": true,
+  "independence": {
+    "independent": true,
+    "implementationRunId": "commander",
+    "reviewRunId": "TASK-102-review-3",
+    "freshContext": true,
+    "implementationPrivateHistoryInherited": false,
+    "leadingConclusionProvided": false,
+    "directChecks": [
+      "第1回の担当の続きである。第1回は、司令塔と作業者の会話を継がずに始めた。対象を作っていない。",
+      "第1回の自分の案のうち、確認日の値と道具の場所の案内が採られた。第2回の案のうち、verify を採り直し、品質の証拠を確かめ直す順序が採られた。",
+      "始めと終わりに文脈を見た。利用者の短い発言6件が写されていたが、司令塔と作業者の応答、経過、自己評価、対象が合格だという評価はなかった。発言を、この対象の承認の根拠に使っていない。",
+      "証拠5件のハッシュを、置かれたファイルと照らした。証拠と verify の対象の後に変わったのが、記録、状態、生成物だけであることを確かめた。",
+      "PR #615 の先端が対象のコミットであること、CI の実行 52097102308 がその先端と main の統合の版を見て success であること、試験の件数がログと PR の本文で一致することを確かめた。",
+      "P3 の通過の記録のコミットで plan status を実行し直し、人の確認を除く条件がすべて passed であることを確かめた。",
+      "範囲の外のファイルを、4つの TASK の changes から別に計算し、PR の本文の2件と一致することを確かめた。",
+      "対象のコミットの写しで、check --full、check、verify、context、lint、doc build --check、スキルの単体試験532件を実行し、すべて終了コード0だった。",
+      "複製、固定の記録、導入の案内が第1回の対象と同じで、固定先と対象の正本の差が空であることを確かめた。",
+      "固定先の bitz-sdd の版は第1回に取り出して実行し、0.22.0 と ids を確かめた。固定先は同じコミットなので、実行し直していない。",
+      "取得済みの証拠には、自分の実行の結果を書いた diff-review.md を示した。",
+      "コードの動作と構造を変えないので、依存の向きの検査と分岐の計測は対象がない。",
+      "読んだ資料: AGENTS.md 379e2ab47da5da86b1c08716f2d5102ecdea8025、agents/reviewer.md c5fa837f5ec03736c1c5ce8fe4d598c2c3db2aa2、agents/review-process.md 0957c0406e0ac35c0ccb96cc6dc79c98e6ed7f4f、agents/verification.md d2e64634eb69abfeb0f5a705b4a3042f65ae859a、agents/skills.md be9dabbdfeae292aaaf860e2bab98df8647a6456、.agents/skills/quality-review/SKILL.md 25e9bb74743a934a68ee9ac010731315abca2de6、.agents/skills/quality-review/references/reviewer-conduct.md 2d85de6c4795555c7d65e2a5734534c847b635ca、.agents/skills/quality-review/references/independence-and-evidence.md 0d8d3feb8fdfccd8aff1fb553bd87f168d907484、.agents/skills/quality-review/references/requesting-reviews.md 147ea8768e48c1a18f7e0ca5f96cc20d86bc0d61、.agents/skills/quality-review/references/agent-definitions.md 85127ff902286d005782dafe013558e60ac749f8"
+    ]
+  },
+  "requiredEvidenceIds": [
+    "requirements",
+    "skill-tests",
+    "source-identity",
+    "cli-version",
+    "quality-plan"
+  ],
+  "collectedEvidence": [
+    {
+      "evidenceId": "requirements",
+      "source": ".spec/extensions/bitz-quality/TASK-102/diff-review.md",
+      "sha256": "88b0ad396f0db92da0727eee5844cb66ea4635975267b564de1a2f97e823f29e",
+      "subjectCommit": "5bdce53e36470a7d7c456fb87d40c1984ab0c25f"
+    },
+    {
+      "evidenceId": "skill-tests",
+      "source": ".spec/extensions/bitz-quality/TASK-102/diff-review.md",
+      "sha256": "88b0ad396f0db92da0727eee5844cb66ea4635975267b564de1a2f97e823f29e",
+      "subjectCommit": "5bdce53e36470a7d7c456fb87d40c1984ab0c25f"
+    },
+    {
+      "evidenceId": "source-identity",
+      "source": ".spec/extensions/bitz-quality/TASK-102/diff-review.md",
+      "sha256": "88b0ad396f0db92da0727eee5844cb66ea4635975267b564de1a2f97e823f29e",
+      "subjectCommit": "5bdce53e36470a7d7c456fb87d40c1984ab0c25f"
+    },
+    {
+      "evidenceId": "cli-version",
+      "source": ".spec/extensions/bitz-quality/TASK-102/diff-review.md",
+      "sha256": "88b0ad396f0db92da0727eee5844cb66ea4635975267b564de1a2f97e823f29e",
+      "subjectCommit": "5bdce53e36470a7d7c456fb87d40c1984ab0c25f"
+    },
+    {
+      "evidenceId": "quality-plan",
+      "source": ".spec/extensions/bitz-quality/TASK-102/plan.json",
+      "sha256": "088ac2e4d3959245b74443e485ff24d3bd214897b16a4cd7c64e9ec68c58b67b",
+      "subjectCommit": "5bdce53e36470a7d7c456fb87d40c1984ab0c25f"
+    }
+  ],
+  "missingEvidenceIds": [],
+  "coreResults": [
+    {
+      "operation": "context",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "stdout",
+      "sha256": "c42c1367e6b843a32d527905e60aebdeecb6937a95ffaddd674f46030e40c25e",
+      "subjectCommit": "5bdce53e36470a7d7c456fb87d40c1984ab0c25f",
+      "role": "current_gate",
+      "roleReason": "対象のコミットの写しで担当が実行した結果",
+      "argv": [
+        "bitz",
+        "context",
+        "TASK-102",
+        "--purpose",
+        "interpret",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "context",
+        "status": "passed",
+        "purpose": "interpret",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "roots": [
+          "TASK-102"
+        ],
+        "contextDigest": "sha256:bfc11e6c4cc743940d4abef26c2b76ba906e3d920152109e596c66138f5dfea9",
+        "revision": {
+          "commit": "5bdce53e36470a7d7c456fb87d40c1984ab0c25f",
+          "dirty": false
+        },
+        "resolution": {
+          "complete": true,
+          "documentCount": 2,
+          "unresolvedStrongRelations": 0
+        },
+        "projection": {
+          "detail": "standard",
+          "expanded": []
+        },
+        "documents": [
+          {
+            "id": "TASK-102",
+            "kind": "task",
+            "status": "done",
+            "role": "root",
+            "path": ".spec/tasks/TASK-102.md",
+            "projection": "full",
+            "reachedBy": [
+              "root"
+            ],
+            "statementRefs": [],
+            "frontmatter": {
+              "id": "TASK-102",
+              "title": "スキルの固定した複製と導入の案内を、レビューと委譲の資料を加えた版に進める",
+              "status": "done",
+              "relations": {
+                "addresses": [
+                  "REQ-006:AC-01",
+                  "REQ-006:AC-02",
+                  "REQ-006:AC-03",
+                  "REQ-006:AC-04"
+                ]
+              },
+              "changes": [
+                ".agents/skills-pin.json",
+                ".agents/skills/",
+                ".spec/extensions/bitz-quality/TASK-102/",
+                ".spec/extensions/bitz-sdd/TASK-102/",
+                "AGENTS.md",
+                "docs/04.提案資料/48_スキルのこのリポジトリへの反映.md",
+                "docs/04.提案資料/README.md"
+              ]
+            },
+            "bodyText": "# TASK-102 スキルの固定した複製と導入の案内を、レビューと委譲の資料を加えた版に進める\n\n## Objective\n\n固定先を `727ff65c9027244335da33ac86c472536a252f47` から、正本を最後に変えた `863f3da6d3ddfe03e0a795797ab29782a4ef8199` へ進める（提案48 §7、ADR-115 の `Decision` 5）。\n`AGENTS.md` は、導入のコマンドのコミットと版の表示だけを変える。ほかの節は TASK-103 で変える。Core 1.1.0、スキーマ、例、リンクの配置は変えない。\n\n固定先はこの PR のブランチのコミットなので、マージコミットで統合する。`bitz-sdd` の導入は、統合の後に利用者の指示で行う。\n\n## Completion Criteria\n\n- `.agents/skills/` の複製、`.agents/skills-pin.json` の `commit`、`AGENTS.md` の `bitz-sdd` の導入元が `863f3da6d3ddfe03e0a795797ab29782a4ef8199` に一致し、版の表示が `bitz-sdd 0.22.0` を示す。\n- `tests/skills/test_repo_skills.py` を含むスキルの試験が通る。\n- 固定先のコミットの `bitz-sdd` の版が 0.22.0 であることを、そのコミットの内容で確かめる。\n- 固定先と HEAD の間で、7つのスキル、スキーマ、例の正本に差がない。\n- 提案48 §7 に、固定先の前後のコミットと、変わった点を記録する。\n- 品質計画、証拠、独立の品質レビューが記録され、`critical` と `major` の指摘が残っていない。\n",
+            "untrustedText": true
+          },
+          {
+            "id": "REQ-006",
+            "kind": "requirement",
+            "status": "approved",
+            "role": "requirement",
+            "path": ".spec/requirements/REQ-006.md",
+            "projection": "full",
+            "reachedBy": [
+              "addresses:TASK-102"
+            ],
+            "statementRefs": [
+              "REQ-006:AC-01",
+              "REQ-006:AC-02",
+              "REQ-006:AC-03",
+              "REQ-006:AC-04"
+            ],
+            "frontmatter": {
+              "id": "REQ-006",
+              "title": "スキルの固定した複製をこのリポジトリに置き、3つのCLIから指す",
+              "status": "approved",
+              "tests": [
+                {
+                  "path": "tests/skills/test_repo_skills.py",
+                  "covers": [
+                    "REQ-006:AC-01",
+                    "REQ-006:AC-02",
+                    "REQ-006:AC-03",
+                    "REQ-006:AC-04"
+                  ],
+                  "command": "skills"
+                }
+              ]
+            },
+            "bodyText": "# REQ-006 スキルの固定した複製をこのリポジトリに置き、3つのCLIから指す\n\n## Intent\n\nClaude Code、Codex、Antigravity が、このリポジトリの作業で同じ版のスキルを読むようにする。\n読むスキルを、改修中の正本（`plugins/*/skills/`）でなく、記録したコミットの内容に固定し、複製が正本からずれたことに検査で気付けるようにする。\n実行体の導入の案内が、固定したスキルと違う版を指さないようにする。\n配置と版の決定は PLAN-003 の「決めたこと」による（2026-12-20の利用者の決定）。スキルを使う作業の範囲と AGENTS.md との優先順位は、文書の検分で確かめ、本REQの句にしない。\n\n## Acceptance Criteria\n\n- [REQ-006:AC-01] [ACTOR:Repository] [ALWAYS] [MUST] [CONSTRAINT] `.agents/skills/`に、固定の記録に挙げた7つのスキルを、記録したコミットの`plugins/*/skills/`と同じファイルの集まりと同じバイト列で置く。\n- [REQ-006:AC-02] [ACTOR:Repository] [ALWAYS] [MUST] [CONSTRAINT] `.claude/skills`と`.codex/skills`を、`.agents/skills`を指す相対パスのシンボリックリンクとする。\n- [REQ-006:AC-03] [ACTOR:Repository] [ALWAYS] [MUST] [CONSTRAINT] 固定の記録`.agents/skills-pin.json`に、40桁のコミットID、7つのスキルの名前と正本のパス、Coreの版を持たせる。\n- [REQ-006:AC-04] [ACTOR:Repository] [WHEN] `AGENTS.md`に実行体の導入のコマンドを書く場合 [MUST] [THEN] `bitz-sdd`のコマンドは固定の記録のコミットを、Coreのコマンドは固定の記録のCoreの版を指す。\n\n## Verification\n\n`tests/skills/test_repo_skills.py`の単体試験で確かめる。試験はTASK-011で作り、AC-01〜04のすべてを、`.spec/bitz.yaml`のコマンド`skills`で`tests`へ登録する。正本との比較には、記録したコミットの内容を`git`で読む。\n",
+            "untrustedText": true
+          }
+        ],
+        "constraintLedger": {
+          "statements": []
+        },
+        "coverage": {
+          "must": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "should": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "may": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "adjacent": []
+        },
+        "durationMs": 343,
+        "diagnostics": []
+      },
+      "stderr": ""
+    },
+    {
+      "operation": "check",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "stdout",
+      "sha256": "aa9f5d1536719bda47eb2b860bf60eb65144b3eafa56889d08d2909684a09698",
+      "subjectCommit": "5bdce53e36470a7d7c456fb87d40c1984ab0c25f",
+      "role": "current_gate",
+      "roleReason": "対象のコミットの写しで担当が実行した結果",
+      "argv": [
+        "bitz",
+        "check",
+        "TASK-102",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "check",
+        "status": "passed",
+        "scope": "selected",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "revision": {
+          "base": "5bdce53e36470a7d7c456fb87d40c1984ab0c25f",
+          "commit": "5bdce53e36470a7d7c456fb87d40c1984ab0c25f",
+          "dirty": false
+        },
+        "checkedDocumentCount": 9,
+        "checkedStatementCount": 9,
+        "durationMs": 1000,
+        "diagnostics": []
+      },
+      "stderr": ""
+    },
+    {
+      "operation": "verify",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "stdout",
+      "sha256": "a287ea62d4b0ff8e83227a5cce3cf70951c89f75e975494932d30ee18dce0f05",
+      "subjectCommit": "5bdce53e36470a7d7c456fb87d40c1984ab0c25f",
+      "role": "current_gate",
+      "roleReason": "対象のコミットの写しで担当が実行した結果",
+      "argv": [
+        "bitz",
+        "verify",
+        "TASK-102",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "verify",
+        "status": "passed",
+        "scope": "selected",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "targetResults": [
+          {
+            "target": "TASK-102",
+            "status": "passed",
+            "contextDigest": "sha256:40a4b8d1cfc2c552ad818cf5d1c8876508dbd177eac4312dcab6ad372000da99",
+            "statements": [
+              "REQ-006:AC-01",
+              "REQ-006:AC-02",
+              "REQ-006:AC-03",
+              "REQ-006:AC-04"
+            ],
+            "bindingRefs": [
+              "root::skills"
+            ],
+            "diagnostics": []
+          }
+        ],
+        "revision": {
+          "commit": "5bdce53e36470a7d7c456fb87d40c1984ab0c25f",
+          "dirty": false
+        },
+        "commands": [
+          {
+            "bindingId": "root::skills",
+            "workspaceId": "root",
+            "name": "skills",
+            "status": "passed",
+            "termination": "exit",
+            "cwd": "tests/skills",
+            "argv": [
+              "uv",
+              "run",
+              "--project",
+              "../../plugins/bitz-core",
+              "--with",
+              "jsonschema==4.23.0",
+              "python",
+              "-m",
+              "unittest",
+              "test_repo_skills.py"
+            ],
+            "tests": [
+              "tests/skills/test_repo_skills.py"
+            ],
+            "covers": [
+              "REQ-006:AC-01",
+              "REQ-006:AC-02",
+              "REQ-006:AC-03",
+              "REQ-006:AC-04"
+            ],
+            "exitCode": 0,
+            "timeoutSeconds": 300,
+            "stdoutExcerpt": "",
+            "stderrExcerpt": ".........\n----------------------------------------------------------------------\nRan 9 tests in 0.108s\n\nOK\n",
+            "stdoutTruncated": false,
+            "stderrTruncated": false,
+            "durationMs": 215
+          }
+        ],
+        "durationMs": 612,
+        "diagnostics": []
+      },
+      "stderr": ""
+    }
+  ],
+  "findings": [
+    {
+      "severity": "minor",
+      "location": ".spec/extensions/bitz-quality/TASK-100/review.json",
+      "impact": "R2-1: main の取り込みで古くなった P2 の記録のうち、verify は採り直されて passed に戻った。TASK-100 の品質の証拠はまだ古く、PLAN-REGRESSION の警告が1件残る。P3 の通過は妨げない",
+      "evidence": "plan status PLAN-029 の P2 の quality が stale。TASK-100 の最終の証拠のレビューが依頼されている",
+      "resolved": false
+    },
+    {
+      "severity": "minor",
+      "location": "docs/04.提案資料/README.md:84",
+      "impact": "R1-1: 段3の進み具合の書き方が食い違っていた",
+      "evidence": "98370e841 と 24a0fa90e で3か所がそろった",
+      "resolved": true
+    },
+    {
+      "severity": "minor",
+      "location": "docs/04.提案資料/48_スキルのこのリポジトリへの反映.md:13",
+      "impact": "R1-2: 確認日が更新の前の日付だった",
+      "evidence": "98370e841 で直った",
+      "resolved": true
+    },
+    {
+      "severity": "info",
+      "location": "agents/skills.md:9",
+      "impact": "R1-3: 複製の本文が示す道具の場所の案内がなかった",
+      "evidence": "24a0fa90e で加わった",
+      "resolved": true
+    },
+    {
+      "severity": "info",
+      "location": "docs/.bitz-doc-manifest.json",
+      "impact": "R1-4: main を取り込むと生成文書3件が競合した",
+      "evidence": "3e5a350ed で取り込み、doc build --check は更新0件",
+      "resolved": true
+    }
+  ],
+  "conditions": [
+    {
+      "action": "TASK-100 の最終の証拠のレビューの review.json を置き、plan status PLAN-029 の P2 の quality が passed になり、PLAN-REGRESSION が消えることを確かめる",
+      "owner": "commander",
+      "dueOrDecisionPoint": "統合の承認を求める前"
+    },
+    {
+      "action": "PR #615 の本文のレビューの回数、判定、残る条件、検証の対象のコミットを改め、草案のレビューのコメントを書く。記録のコミットを送った後の CI の成功を確かめる",
+      "owner": "commander",
+      "dueOrDecisionPoint": "統合の承認を求める前"
+    },
+    {
+      "action": "固定先 863f3da6d が main の祖先に残るように、マージコミットで統合する。直前に、固定先と HEAD の間で正本に差がないことと、main が進んでいないことを確かめる",
+      "owner": "commander",
+      "dueOrDecisionPoint": "統合の時"
+    },
+    {
+      "action": "統合の後、利用者の指示で導入のコマンドを実行し、bitz-sdd 0.22.0 が示されることを確かめる",
+      "owner": "利用者と commander",
+      "dueOrDecisionPoint": "統合の直後"
+    }
+  ],
+  "notRerun": [],
+  "humanDecisionPending": true
+}

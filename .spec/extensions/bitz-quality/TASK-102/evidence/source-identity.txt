@@ -1,0 +1,3 @@
+対象: 768a55479f72b45696ff982dd091802eb1758c9e
+$ git diff --stat 863f3da6d3ddfe03e0a795797ab29782a4ef8199 768a55479f72b45696ff982dd091802eb1758c9e -- plugins/bitz-core/skills plugins/bitz-sdd/skills plugins/bitz-quality/skills plugins/bitz-quality/schemas plugins/bitz-quality/examples
+（出力なし。終了コード 0）
