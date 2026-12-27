@@ -1,7 +1,7 @@
 ---
 id: PLAN-028
 title: "bitz-sdd に、ほかのブランチも見て番号の空きと重なりを確かめる ids を加える（提案50 W7）"
-status: draft
+status: active
 relations:
   related:
     - REQ-034
