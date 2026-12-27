@@ -1,0 +1,152 @@
+{
+  "operation": "verify",
+  "status": "passed",
+  "exitCode": 0,
+  "source": "stdout",
+  "sha256": "e4361d14c7159984433b3c8836bcf96e12bd9149e059b515de4ab8579470d7e4",
+  "subjectCommit": "810bf4cc11a61b43dd372c27c29c31ca54c71ff7",
+  "role": "current_gate",
+  "roleReason": "bitz-sdd record verify が subjectCommit の作業ツリーで実行した結果",
+  "argv": [
+    "bitz",
+    "verify",
+    "TASK-100",
+    "--format",
+    "json"
+  ],
+  "cwd": ".",
+  "rawResult": {
+    "schemaVersion": "1.0",
+    "operation": "verify",
+    "status": "passed",
+    "scope": "selected",
+    "workspace": {
+      "id": "root",
+      "path": "."
+    },
+    "targetResults": [
+      {
+        "target": "TASK-100",
+        "status": "passed",
+        "contextDigest": "sha256:45e75f94f90ea09c40722e2ec8adffc5f8c74634f0fce2942b76d8986ffe9c7f",
+        "statements": [
+          "REQ-035:AC-01",
+          "REQ-035:AC-02",
+          "REQ-035:AC-03",
+          "REQ-035:AC-04",
+          "REQ-035:AC-05",
+          "REQ-035:AC-06",
+          "REQ-035:AC-07",
+          "REQ-035:AC-08",
+          "REQ-035:AC-09",
+          "REQ-035:AC-10",
+          "REQ-035:AC-11",
+          "REQ-035:AC-12",
+          "REQ-035:AC-13",
+          "REQ-035:AC-14",
+          "REQ-035:AC-15",
+          "REQ-035:AC-16",
+          "REQ-035:AC-17",
+          "REQ-035:AC-18",
+          "REQ-035:AC-19"
+        ],
+        "bindingRefs": [
+          "root::integration-github",
+          "root::skills"
+        ],
+        "diagnostics": []
+      }
+    ],
+    "revision": {
+      "commit": "810bf4cc11a61b43dd372c27c29c31ca54c71ff7",
+      "dirty": false
+    },
+    "commands": [
+      {
+        "bindingId": "root::integration-github",
+        "workspaceId": "root",
+        "name": "integration-github",
+        "status": "passed",
+        "termination": "exit",
+        "cwd": ".",
+        "argv": [
+          "uv",
+          "run",
+          "--project",
+          "plugins/bitz-core",
+          "--with",
+          "jsonschema==4.23.0",
+          "python",
+          "tests/bitz-core/run_test_files.py",
+          "tests/bitz-github/test_pr_skill.py"
+        ],
+        "tests": [
+          "tests/bitz-github/test_pr_skill.py"
+        ],
+        "covers": [
+          "REQ-035:AC-15"
+        ],
+        "exitCode": 0,
+        "timeoutSeconds": 300,
+        "stdoutExcerpt": "",
+        "stderrExcerpt": ".........................................\n----------------------------------------------------------------------\nRan 41 tests in 5.229s\n\nOK\n",
+        "stdoutTruncated": false,
+        "stderrTruncated": false,
+        "durationMs": 5429
+      },
+      {
+        "bindingId": "root::skills",
+        "workspaceId": "root",
+        "name": "skills",
+        "status": "passed",
+        "termination": "exit",
+        "cwd": "tests/skills",
+        "argv": [
+          "uv",
+          "run",
+          "--project",
+          "../../plugins/bitz-core",
+          "--with",
+          "jsonschema==4.23.0",
+          "python",
+          "-m",
+          "unittest",
+          "test_review_delegation.py"
+        ],
+        "tests": [
+          "tests/skills/test_review_delegation.py"
+        ],
+        "covers": [
+          "REQ-035:AC-01",
+          "REQ-035:AC-02",
+          "REQ-035:AC-03",
+          "REQ-035:AC-04",
+          "REQ-035:AC-05",
+          "REQ-035:AC-06",
+          "REQ-035:AC-07",
+          "REQ-035:AC-08",
+          "REQ-035:AC-09",
+          "REQ-035:AC-10",
+          "REQ-035:AC-11",
+          "REQ-035:AC-12",
+          "REQ-035:AC-13",
+          "REQ-035:AC-14",
+          "REQ-035:AC-16",
+          "REQ-035:AC-17",
+          "REQ-035:AC-18",
+          "REQ-035:AC-19"
+        ],
+        "exitCode": 0,
+        "timeoutSeconds": 300,
+        "stdoutExcerpt": "",
+        "stderrExcerpt": "........................................\n----------------------------------------------------------------------\nRan 40 tests in 0.951s\n\nOK\n",
+        "stdoutTruncated": false,
+        "stderrTruncated": false,
+        "durationMs": 1117
+      }
+    ],
+    "durationMs": 6882,
+    "diagnostics": []
+  },
+  "stderr": ""
+}
