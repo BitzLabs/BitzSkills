@@ -1,6 +1,7 @@
 """`AGENTS.md` と `agents/` が、固定した複製の資料への参照と、このリポジトリだけの差分を持つことの試験（REQ-036、ADR-115）。
 
 - 守る文は、節と文を決めて調べ、文を抜いた写しと、守りを失わせる書き換えの写しで失敗することを確かめる。
+- 調べるのは、`RULE_LIST` に選んだ文だけである。ほかの文が消えても見つけられないので、文書を変えた時は、独立の検分で前の版と比べる。
 - 規則の本文の重なり（AC-02）は、資料と同じ文がそのままあることだけを見つける。言い換えた重なりと、文にない例外は、独立の検分で確かめる。
 - リンクは、ファイルと見出しの両方が解決することを確かめる。
 
@@ -82,7 +83,7 @@ class Rule(NamedTuple):
 
 
 REVIEW_SECTION, DELEGATE, RANGE = "レビューの実施", "サブエージェントへの委譲", "使う範囲"
-GUARDED = "後に回さない守りの設定"
+GUARDED, FORBIDDEN = "後に回さない守りの設定", "禁止（実行しない）"
 CORRECT = "plugins/bitz-quality/skills/quality-review/references/"
 
 RULE_LIST = (
@@ -92,9 +93,17 @@ RULE_LIST = (
     Rule("AC-01", AGENTS, REVIEW_SECTION, "レビューの後に変えた箇所も、統合の前に検分を受ける。", (("統合の前に検分を受ける", "統合の後に検分を受ける"),)),
     Rule("AC-01", AGENTS, REVIEW_SECTION, "が示すものだけで、迷えば受ける。担当は`reviewer`とし、司令塔の会話を継がせずに起動する。", (
         ("継がせずに起動する", "継がせて起動する"), ("迷えば受ける", "迷えば省く"))),
-    Rule("AC-01", AGENTS, "禁止（実行しない）", "- `main` への直接コミットと直接push"),
-    Rule("AC-01", AGENTS, "禁止（実行しない）", "- 認証情報・トークン類"),
-    Rule("AC-01", AGENTS, "事前確認が必要（ユーザーの明示承認なしに実行しない）", "- リポジトリ外への書き込み・上書き・削除"),
+    Rule("AC-01", AGENTS, REVIEW_SECTION, "後に回せる条件、深さ、担当の替え方、依頼文、記録も同書に従う。"),
+    Rule("AC-01", AGENTS, FORBIDDEN, "- `rm -rf` / `git push --force`（`--force-with-lease`・`+refspec`を含む） / `git reset --hard` / `git clean -f` / `sudo`"),
+    Rule("AC-01", AGENTS, FORBIDDEN, "- `main` への直接コミットと直接push（変更時は必ずブランチを切る）"),
+    Rule("AC-01", AGENTS, FORBIDDEN, "- リモートのブランチ・タグの削除、push済みの履歴の書換え。"),
+    Rule("AC-01", AGENTS, FORBIDDEN, "エージェントは、統合済みでも自分では削除しない"),
+    Rule("AC-01", AGENTS, FORBIDDEN, "- 認証情報・トークン類（`~/.claude/.credentials.json`・`.env` 等）の読み取り・出力"),
+    *(Rule("AC-01", AGENTS, "事前確認が必要（ユーザーの明示承認なしに実行しない）", sentence) for sentence in (
+        "- リポジトリ外への書き込み・上書き・削除", "- 承認済み（`approved`）のREQまたはTECHの意味の変更。ユーザーの明示承認を得てから、",
+        "- ADR の`proposed`から`accepted`への変更。起票は`proposed`で行い、利用者の承認を得てから変える",
+        "- 版のタグの作成と push、GitHub Release の作成と変更。", "- `gate-c-minimum.yml`などの手動で起動するワークフローの起動",
+        "- 未コミット変更が残っている worktree の強制解除（`git worktree remove --force`）や、未統合コミットがあるローカルブランチの削除")),
     Rule("AC-01", AGENTS, "Git操作の承認", "次はユーザーが許可済みで、都度の確認は不要とする。上の「禁止」に当たる操作は含まない。"),
     Rule("AC-01", AGENTS, "検証義務", "- 他エージェントの「成功しました」という自己申告を信用せず、下記の検証コマンドを自分で再実行する"),
     Rule("AC-01", AGENTS, "検証コマンド", "CI の通過だけでローカル検証を省かない。"),
@@ -108,7 +117,14 @@ RULE_LIST = (
     Rule("AC-01", AGENTS, DELEGATE, "- 検収は司令塔が行う。サブエージェントの報告を信用せず、", (("検収は司令塔が行う", "検収は担当が行う"),)),
     Rule("AC-01", AGENTS, DELEGATE, "- 仕様解釈が必要な点はサブエージェントに決めさせず、司令塔がユーザーへ上げる", (("決めさせず、", "決めさせ、"),)),
     Rule("AC-01", AGENTS, "置き場と版", "**`.agents/`の下の複製を直接編集しない**。"),
-    Rule("AC-01", AGENTS, RANGE, "次の4つは範囲の外で、スキルが選ばれてもその手順に従わない"),
+    Rule("AC-01", AGENTS, RANGE, "次の4つは範囲の外で、スキルが選ばれてもその手順に従わない\n  1. Core の fixture と実装\n  2. Gate の認定\n  3. 版のタグと公開\n  4. スキルの評価と実操作の試行の実行"),
+    Rule("AC-01", AGENTS, RANGE, "- REQ の承認、TASK を`done`にすること、段階の通過（`plan pass`）は利用者が決める。", (("は利用者が決める", "はエージェントが決める"),)),
+    Rule("AC-01", AGENTS, "`github-pr`、`github-setup`、`github-issue`", "- 本ファイルと、これらのスキルの手順が食い違えば、厳しい方に従う。", (("厳しい方", "緩い方"),)),
+    Rule("AC-01", AGENTS, "コミット・PR 規約", "- **PR の統合は rebase merge**。squash merge は上の規則を崩すため使わない。"),
+    Rule("AC-01", AGENTS, "コミット・PR 規約", "- **fixture の変更と Core の実装は別コミットにする**"),
+    Rule("AC-01", AGENTS, "作業中のルール", "- `git add -A` と広いパス指定を使わない。"),
+    Rule("AC-01", IMPLEMENTER, "行動の追加", "- `fixtures/` は変更しない。"),
+    Rule("AC-01", NUMBERS, None, "このリポジトリの実行体で実行する。"),
     Rule("AC-01", AGENTS, "呼ぶ時点", "| TASK の独立のレビュー | `quality-review` | `reviewer`（本文を読む） |"),
     Rule("AC-01", AGENTS, "`github-pr`、`github-setup`、`github-issue`", "- サブエージェントには、この3つのスキルを使わせない。"),
     Rule("AC-01", AGENTS, "置き場と命名", "リポジトリ内の `.worktrees/<短い作業名>/` とする"),
@@ -128,6 +144,18 @@ RULE_LIST = (
     Rule("AC-04", IMPLEMENTER, None, "`SKILL.md` は読みません。資料を読むことは、スキルを使うことに当たりません。"),
     # AC-02 急ぐ直し
     Rule("AC-02", PROCESS, "急ぐ直し", "日付を付けて書く。書いた時から効く。次に固定先を進める時までに、一般の規則は正本（`plugins/`）に移し、ここから消す"),
+    Rule("AC-02", PROCESS, "急ぐ直し", "ただし、例外を足すか守りを緩めるものは、独立のレビューを受けて統合するまで使わない。", (("統合するまで使わない", "統合するまでに直す"),)),
+    *(Rule("AC-02", document, None, sentence) for document, sentence in (
+        (PROCESS, "資料と食い違えば、本書に従う。"), (REVIEWER, "食い違えば本書に従います。"), (IMPLEMENTER, "食い違えば本書に従います。"), (NUMBERS, "食い違えば本書に従う。"))),
+    # AC-02 このリポジトリだけの差分
+    Rule("AC-02", PROCESS, "記録の置き場", "- `.spec/`に置く記録も公開される。直していない安全の弱点は、`review.json`の`findings`を含めて、資料の「公開する記録に書かないもの」に従う。", (
+        ("も公開される", "は公開されない"),)),
+    Rule("AC-02", PROCESS, "種類と深さの違い", "- `plan.json`と`review.json`は、Q2 以上の TASK だけで作る。草案と、TASK のない変更では、帯によらず回の記録だけとし、品質計画を求めない。"),
+    Rule("AC-02", PROCESS, "種類と深さの違い", "- 最終の証拠のレビューは、Q2 以上の TASK だけで、PR の CI が終わった後に受ける。"),
+    Rule("AC-02", PROCESS, "担当と見方の違い", "実際に起きる場面を依頼文にいくつか示し、答えが1つに決まるかを担当に確かめてもらう。"),
+    Rule("AC-02", PROCESS, "依頼文の違い", "担当は、`SKILL.md`を読まないことを理由に、作るのをやめない。"),
+    Rule("AC-02", REVIEWER, "読むもの", "- `review.json` を作るかと、品質計画がないことを不足に数えるかは、範囲の中か外かによらず、"),
+    Rule("AC-02", REVIEWER, "行動の追加", "- 書いてよいのは、依頼文の「成果物」と `.venv/probe-<名前>/` の下だけとする。"),
     # AC-05 守りの設定
     Rule("AC-05", PROCESS, GUARDED, "`AGENTS.md`のガードレールと「レビューの実施」、本書、`agents/reviewer.md`"),
     Rule("AC-05", PROCESS, GUARDED, f"`{CORRECT}`の`requesting-reviews.md`、`reviewer-conduct.md`、`agent-definitions.md`"),

@@ -7,7 +7,7 @@
 - `.spec` の PLAN で管理する TASK のうち、`AGENTS.md` の「使う範囲」の中のもののレビューでは、`.agents/skills/quality-review/SKILL.md` と、そこから参照する文書も読み、その手順と結果の形に従う。Skill ツールは要らない
 - 範囲の外（Core の fixture と実装、Gate の判定、PLAN で管理しない変更など）では、`SKILL.md` に従わず、本書と、上の資料と、そこから示す参照資料だけを使う
 - 読んだ文書のパスと blob の ID は、`review.json` を作るなら `independence.directChecks` に、作らなければ報告に書く
-- `review.json` を作るかは、範囲の中か外かによらず、[レビューの進め方](review-process.md#種類と深さの違い)による
+- `review.json` を作るかと、品質計画がないことを不足に数えるかは、範囲の中か外かによらず、[レビューの進め方](review-process.md#種類と深さの違い)による
 
 ## 行動の追加
 

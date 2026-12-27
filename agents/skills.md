@@ -6,6 +6,7 @@
 
 - スキルは`.agents/skills/`に、`quality-plan`と`quality-review`が参照するスキーマと例は`.agents/schemas/`と`.agents/examples/`に置く。
   `.claude/`と`.codex/`の下の`skills`、`schemas`、`examples`は、これらを指すシンボリックリンクである
+- `quality-plan`と`quality-review`の本文が示す`../../scripts/`の道具は複製に含めない。このリポジトリでは`plugins/bitz-quality/scripts/`を使う
 - `plugins/bitz-github/skills/`の3つは複製を置かず、正本を読む
 
 ## 版と更新
