@@ -1,0 +1,17 @@
+対象: c3d35f02c8bd2d98c5ccaa27eda5e5b7ad4a2662
+== 監査
+  TASK-RISK-REQUIRED: 陽性 1、陰性 6
+  TASK-SIZE: 陽性 2、陰性 3
+問題: 0 件
+exit 0
+== 実行
+1209 件中 1209 件が一致した
+exit 0
+== 実行（--hash-seed_12345）
+1209 件中 1209 件が一致した
+exit 0
+== 道具の試験
+Ran 60 tests in 72.705s
+
+OK
+exit 0

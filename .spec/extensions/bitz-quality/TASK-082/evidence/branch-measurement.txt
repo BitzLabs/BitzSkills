@@ -1,0 +1,4 @@
+対象: c3d35f02c8bd2d98c5ccaa27eda5e5b7ad4a2662
+bitz_sdd.ids_rules（plugins/bitz-sdd/src/bitz_sdd/ids_rules.py）: 通った 16 / 全体 16
+BranchCoverageCheck: 変えた行の分岐 通った 16 / 全体 16、割合 100.00%（基準版 b27f316f3f6a）
+exit 0

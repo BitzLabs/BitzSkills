@@ -1,0 +1,6 @@
+対象: c3d35f02c8bd2d98c5ccaa27eda5e5b7ad4a2662
+警告: plugins/bitz-sdd/src/bitz_sdd/cli.py:522 parse_arguments の循環的複雑度が 32 で、10 を超えています。15 を超えているので、関数の分割を検討してください
+警告: plugins/bitz-sdd/src/bitz_sdd/cli.py:813 run の循環的複雑度が 21 で、10 を超えています。15 を超えているので、関数の分割を検討してください
+警告: plugins/bitz-sdd/src/bitz_sdd/cli.py:813 run の引数の数が 6 です（6 以上）
+ArchCheck: 違反 0 件、警告 3 件（基準版 b27f316f3f6a）
+exit 0

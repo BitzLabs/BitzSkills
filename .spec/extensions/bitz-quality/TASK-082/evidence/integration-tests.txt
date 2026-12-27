@@ -1,0 +1,7 @@
+対象: c3d35f02c8bd2d98c5ccaa27eda5e5b7ad4a2662
+$ python -m unittest discover -s tests/bitz-sdd
+----------------------------------------------------------------------
+Ran 543 tests in 106.149s
+
+OK
+exit 0
