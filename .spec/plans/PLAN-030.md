@@ -36,6 +36,18 @@ phases:
       - lint: clean
       - manual: "独立の検分で、ADR と要求の草案に `critical` と `major` の指摘が残っていないことを確かめ、利用者が承認した"
       - manual: "この後の段階と、PLAN-026 の P5（正式な評価を始めるかの判断）の、どちらを先にするかを利用者が決めた"
+    passed:
+      commit: "43646f8680a04bce1872e16062b43b20e596085c"
+      at: "2026-12-28"
+      by: "Hide"
+      manual:
+        - condition: "独立の検分で、ADR と要求の草案に `critical` と `major` の指摘が残っていないことを確かめ、利用者が承認した"
+          result: "確認した。問題ない"
+        - condition: "この後の段階と、PLAN-026 の P5（正式な評価を始めるかの判断）の、どちらを先にするかを利用者が決めた"
+          result: "確認した。P3 以降を PLAN-026 の P5 より先に進める"
+      notes:
+        - "検査の変更（.spec/extensions/bitz-doc.yaml）: 確認した。問題ない"
+        - "通過の条件の変更（条件の履歴 4 件）: 確認した。問題ない"
   - id: P3
     title: "導入の道筋を直す"
     exit:
