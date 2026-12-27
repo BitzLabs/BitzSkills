@@ -1,7 +1,7 @@
 ---
 id: TASK-084
 title: 評価用ホストの接続元と試行ごとの記録を区別できるか検査する
-status: open
+status: done
 relations:
   requires: [TASK-079]
   related: [ADR-068, ADR-092, ADR-093]
