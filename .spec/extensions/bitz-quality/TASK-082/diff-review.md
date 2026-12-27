@@ -114,3 +114,20 @@
 - 対象のコミットの clean な写しで `bitz context`、`bitz check`、`bitz verify TASK-082`（`passed`）、`bitz check --full`、`lint`、`doc build --check` が終了コード0
 - 採り直した証拠は、対象のコミットと件数（結合は2件増えて545件）が合う。verify の記録2件は、対象のコミットの clean な状態の `passed` である
 - 結合の全件、fixture、tests/tools、tests/skills は、依頼のとおり再実行していない
+
+## 第3回（2026-12-27、差分の再レビュー）
+
+- 担当: 第1回と同じ担当の続き。手順は第1回と同じ版
+- 対象: `bf01c2017f9764c662c8b66c6265c64236e37e21`。前の回の対象 `082a74d1ca937a4cde7033460420adfcd7806158` からの差分は、記録を除くと `tests/bitz-sdd/test_ids.py` の1行だけである。その1行と、採り直した証拠7件、verify の記録2件、`rounds.md` を見た
+- 判定: `ready_with_conditions`。新しい所見は0件。残る条件は R1-6 だけである
+
+### 前の回の所見
+
+- R2-1: 解消。`test_git_output_that_is_not_utf8` に、既存の試験と同じ `skipIf` が付いた。Linux では実行されて通り、`sys.platform` を `darwin` に替えて読み込むと飛ばされた。macOS では実行していない
+- R1-6: 残る。P2 の通過の前に、TASK-081 の証拠を確かめ直す
+
+### 行った検査
+
+- 対象のコミットの clean な写しで `bitz context`、`bitz check`、`bitz verify TASK-082` が `passed`、終了コード0
+- 採り直した証拠の対象のコミットと件数、verify の記録2件（対象のコミットの clean な状態の `passed`）に誤りはない。`live-check.txt` のわざと重ねた番号の実行は `082a74d1c` のもので、そのことが書かれている。実装は変わっていないので、足りる
+- 結合の全件、fixture、ArchCheck、分岐の計測は再実行していない

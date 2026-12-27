@@ -13,3 +13,9 @@
 - 担当: a77eac0ccc51f31fe（続き）。対象 082a74d1ca937a4cde7033460420adfcd7806158。手順は第1回と同じ。
 - 判定 ready_with_conditions。新しい所見は critical 0、major 0、minor 1、info 0。
 - 処置: R2-1 は案のとおり、bf01c2017f9764c662c8b66c6265c64236e37e21 で skipIf を付けた。証拠と verify の記録を採り直した。
+
+## 第3回 2026-12-27 差分の再レビュー
+
+- 担当: a77eac0ccc51f31fe（続き）。対象 bf01c2017f9764c662c8b66c6265c64236e37e21。手順は第1回と同じ。
+- 判定 ready_with_conditions。新しい所見は0件。
+- 残る条件: P2 の通過の前に、TASK-081 の品質の証拠を確かめ直す（R1-6）。
