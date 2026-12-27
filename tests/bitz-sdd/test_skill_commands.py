@@ -126,6 +126,8 @@ class SkillCommands(unittest.TestCase):
             for target, anchor, section in re.findall(
                 r"\]\(([^)#\s]*\.md)(?:#([^)]+))?\)(?:の「([^」]+)」)?", path.read_text(encoding="utf-8")
             ):
+                if target.startswith("https://"):  # 外の文書は、開ける URL で示す（REQ-037 AC-04）
+                    continue
                 with self.subTest(path=path.name, target=target, anchor=anchor, section=section):
                     self.assertFalse(Path(target).is_absolute())
                     file = (path.parent / target).resolve()

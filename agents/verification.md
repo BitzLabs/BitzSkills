@@ -72,6 +72,8 @@
   （ADR-073 の後に性能のデータセットが`failed`になり、ADR-089 で作り直した）
 - Gate C を最終集約する前に、実寸上限（生成 fixture 28 件）の監査（`uv run fixtures/core/validate_scale.py`）と
   実行（`uv run fixtures/core/run_conformance.py --core plugins/bitz-core --suite scale`）を実施し結果を記録する（ADR-076 `Decision` 8）
+- `tests/skills/`のうち、計画の見本の試験は、公開 CLI で構文、状態、境界を確かめる。接続の試験は、合成したワークスペースの中の Python の試験も実行し、静的な検査と実際の試験、context と差分、人手のレビューの不足を区別する。
+  品質の記録の試験は、偽の`ready`、証拠の不足、成り立たない独立性、重大事項の相殺を拒むことを確かめる。どれも、モデルの行動や製品の要求を認定するものではない
 
 ## 使い捨ての検証
 

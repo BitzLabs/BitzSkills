@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
-  "plugin": "bitz-core",
-  "pluginVersion": "1.1.0",
+  "cli": "bitz",
+  "cliVersion": "1.1.0",
   "python": ">=3.12",
   "platforms": ["linux", "macos"],
   "operations": {

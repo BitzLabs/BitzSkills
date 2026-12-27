@@ -1,4 +1,4 @@
-# bitz-sdd 0.22.0
+# bitz-sdd 0.22.1
 
 BitzSkills 2系の仕様計画・進捗管理・実装・収束を支援する日本語スキルの試作版。1系とは別の実装である。
 計画の入口は `skills/sdd-plan/SKILL.md`、実装の入口は `skills/sdd-implement/SKILL.md`、
@@ -102,16 +102,12 @@ bitz-sdd ids check --base <リビジョン> [--workspace <パス>] [--format jso
 - `plan status` と `plan next` は、Coreの `check --full` が失敗していると、状態を `failed`、終了コードを1にする（0.9.0までは `passed` と0だった。TASKとCoreの文書を読めず、評価が欠けているため）。
   通過できない段階、lintのほかのerror、`EXT-BASE-UNAVAILABLE` では、終了コードを非0にしない。
 - `plan next` は、着手できるTASKがなければ、理由を `nextTasksReason` に返す。着手できないTASKと、待っている先行のTASKは `otherTasks` に返す。textの形では、次に行うことも示す。
-- 拡張の版はCoreと別に管理し、タグは `bitz-sdd-v<版>` とする。ライセンスはMIT（`LICENSE`）。
-- 試験: 単体試験は `uv run --project plugins/bitz-sdd python -m unittest discover -s tests/bitz-sdd -p 'test_*.py'`、
-  unit の層の単体試験は `uv run --project plugins/bitz-sdd python tests/tools/unit_runner.py tests/unit/bitz-sdd/test_*.py`（UnitRunner。REQ-007）、
-  受入れの fixture は `uv run fixtures/bitz-sdd/run_fixtures.py --jobs 6`（形の監査は同じく `validate_fixtures.py`、道具の試験は `uv run fixtures/run_fixture_tests.py --target bitz-sdd`）。
-- 0.4.0〜0.22.0はCLIを足すか改めた版である。4つのスキルの本文の版は、各 `SKILL.md` の `metadata.version` で管理する。`evals/skills/sdd/batches/` の測定条件は0.3.0で測った記録で、
-  候補の版がplugin.jsonと一致しないので、0.4.0以降の下では起動しない（`evals/skills/sdd/batch.py`）。スキルを測り直すときは、新しい測定条件を今の版で作る。
+- 拡張の版はCoreと別に管理する。プラグインとCLIの版は同じである。ライセンスはMIT（`LICENSE`）。
+- 4つのスキルの本文の版は、各 `SKILL.md` の `metadata.version` で管理する。
 
 ### 導入とスキルからの使い方
 
-CLIは、リポジトリのルートで `uv tool install ./plugins/bitz-sdd` を実行して入れる（`bitz-quality` の記録の形を同梱するので、プラグインのディレクトリだけを取り出した場所からは作れない）。
+CLIの導入、更新、取り除く手順は[ルートの README](https://github.com/BitzLabs/BitzSkills#readme)にある。`bitz-quality` の記録の形を同梱するので、導入されたプラグインのディレクトリからは作れない。
 Coreの `bitz` が `PATH` にないときは、環境変数 `BITZ_SDD_CORE` にCoreの起動のコマンドを書く。
 
 4つのスキルは、対象のワークスペースがPLAN・JOURNAL・NOTEなどを使っている場合だけ、このCLIを使う。使う場面は
@@ -261,18 +257,3 @@ bitz-sdd journal add TASK-001 --status 停止 --did '再送の間隔を調べた
 bitz-sdd plan new --title 'ログイン機能の公開' --phase '実装' --phase '切替' --serves MS-001
 bitz-sdd plan new --title '設定の整理' --single-phase
 ```
-
-配布例のローカル検査:
-
-```text
-PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=plugins/bitz-core/src:<ruamel.yaml-0.19.1のパス> \
-  python3 tests/skills/test_sdd_plan_examples.py
-PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=plugins/bitz-core/src:<ruamel.yaml-0.19.1のパス> \
-  python3 tests/skills/test_sdd_implement_connection.py
-PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=plugins/bitz-core/src:<ruamel.yaml-0.19.1のパス> \
-  python3 tests/skills/test_sdd_converge_connection.py
-```
-
-計画の検査は公開CLIで構文・状態・境界を確認する。接続の検査は合成workspace内のPythonテストも実行し、
-静的検査と実テスト、contextと差分、不足する人手レビューを区別する。
-モデル行動や製品要求の実証・認定とは別の検査である。

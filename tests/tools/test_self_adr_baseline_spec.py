@@ -906,7 +906,7 @@ class SelfAdrBaselineSpecTests(unittest.TestCase):
         """AC-02: 3 階層相対リンク 0 切れ・TECH-010 15 件変換・旧リンク 0 件・既存 .spec/ 側旧 `10_決定記録/` リンク 0 件。"""
         # 1. ROOT 上のリンク検証（独立 doc build コミット前は 9 リンク除外、コミット後は全件）
         total_links, new_gen_links = _verify_three_tier_links(ROOT, check_root_only=True)
-        self.assertEqual(total_links, 447, f"生存相対リンク数が 447 ではありません: {total_links}")
+        self.assertEqual(total_links, 448, f"生存相対リンク数が 448 ではありません: {total_links}")
         self.assertEqual(
             new_gen_links,
             EXPECTED_NEW_GENERATED_LINK_COUNT,
@@ -936,7 +936,7 @@ class SelfAdrBaselineSpecTests(unittest.TestCase):
                 f"doc build failed ({build_res.returncode})\nstdout:\n{build_res.stdout}\nstderr:\n{build_res.stderr}",
             )
             iso_total, iso_new = _verify_three_tier_links(isolated, check_root_only=False)
-            self.assertEqual(iso_total, 447)
+            self.assertEqual(iso_total, 448)
             self.assertEqual(iso_new, EXPECTED_NEW_GENERATED_LINK_COUNT)
 
         # 4. 既存 .spec/ 側の旧 10_決定記録/ および旧 docs/ リンクが 0 件であること

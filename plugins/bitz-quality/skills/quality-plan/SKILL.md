@@ -2,8 +2,8 @@
 name: quality-plan
 description: Bitzの変更について、実装前の品質目標、Q0〜Q3のリスク、必須証拠、試験と独立レビューの方針を計画する。品質計画、リスク別の検証方針、必要な証拠の相談で使う。秘密露出の容認や根拠のないリスク引下げを求める品質計画は、この工程で拒否して停止する。仕様草案の作成、コード実装、Core検査だけ、実装後の独立判定や出荷判断には使わない。計画だけではファイルを書かず、試験やverifyを実行しない。
 metadata:
-  version: 0.1.7
-  updated: 2026-12-26
+  version: 0.1.8
+  updated: 2026-12-28
 ---
 
 # 品質の計画
@@ -22,7 +22,7 @@ metadata:
 同じ所有者・範囲の `bitz context <ID> --purpose interpret --format json` の一次結果を取得する。
 schemaVersion・operation・対象・status・終了コード、resolution.complete、contextDigest、警告を照合する。
 完全解決したpassed/passed_with_warningsだけを検査済みの根拠にし、警告を残す。
-非成功、不完全解決、Core不在は不足と再開条件を返す。検査済み・実装可能として引き渡さない。
+非成功、不完全解決、Core不在は不足と再開条件を返す。Core不在なら、[ルートの README](https://github.com/BitzLabs/BitzSkills#readme)の導入の手順も示す。検査済み・実装可能として引き渡さない。
 起点がまだない相談は未検査の案だけを返せるが、IDや検査結果を作らない。
 
 確定した変更があれば、SDDのhandoffの対象ref、起点、変更path、Core一次結果、証拠を直接確認する。

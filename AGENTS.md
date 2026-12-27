@@ -14,7 +14,7 @@ GitHub Release で公開した（ADR-090）。PyPI には登録していない�
 あわせて、Core を使うスキル（SDD、品質管理）の試作と、その評価を進めている。
 
 - Core の計画: `docs/04.提案資料/12_Core-1.0実装計画.md`
-- Core の変更の記録と公開の手順: `plugins/bitz-core/CHANGELOG.md`、`plugins/bitz-core/README.md`
+- Core の変更の記録: `plugins/bitz-core/CHANGELOG.md`。導入の手順: `README.md`。公開の手順: `agents/release.md`
 - スキルの計画と進捗: `docs/04.提案資料/31_スキル統合残件の開発計画と進捗.md`
 - 現在の論点と、1.0 と 1.1 の振り分け: `docs/04.提案資料/34_Coreと評価処理の現状整理と今後の方向性.md`
 - 決定記録: `.spec/decisions/ADR-*.md`（正本。閲覧用は `docs/book/decisions.md`・`docs/specs/ADR-*.md`・`docs/archive/ADR-*.md`）
@@ -66,8 +66,8 @@ evals/skills/        # スキルの評価の実行器、ケース、契約、結
   `.spec/technical/TECH-004.md`（閲覧用: `docs/specs/TECH-004.md`）に従い、変更と同じ作業で先に`draft`または`outdated`へ戻す。
   戻した状態は、再承認の前にコミットする（ADR-072）
 - ADR の`proposed`から`accepted`への変更。起票は`proposed`で行い、利用者の承認を得てから変える
-- 版のタグの作成と push、GitHub Release の作成と変更。タグは Gate C を採り直したコミットに付け、
-  公開物はそのコミットから作る（ADR-090、`plugins/bitz-core/README.md`のリリースの手順）
+- 版のタグの作成と push、GitHub Release の作成と変更。Core の版のタグ（`v<版>`）は Gate C を採り直したコミットに付け、
+  公開物はそのコミットから作る（ADR-090）。組合せのタグ（`skills-v<版>`）には Gate C を求めない（ADR-116）。手順は[公開の手順](agents/release.md)による
 - `gate-c-minimum.yml`などの手動で起動するワークフローの起動
 - 未コミット変更が残っている worktree の強制解除（`git worktree remove --force`）や、未統合コミットがあるローカルブランチの削除
 

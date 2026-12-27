@@ -11,37 +11,29 @@ relations:
 
 ## 1. 導入
 
-通常のAI-SDDの利用では、`bitz-core`とSDD用のスキル（Skill）を導入する。CIまたはLLMを使わない環境では、自己完結したCLIを利用する。
+導入、更新、取り除く手順は、[ルートのREADME](../../README.md)による。版を書いた手順は、READMEだけに置く（[ADR-116](../../docs/specs/ADR-116.md)）。
 
-```text
-plugin install bitz-core
-plugin install bitz-sdd       # 必要な場合
-bitz doctor
-bitz check --full
-```
+- スキルは、使うAIのCLIごとの手順で導入する。
+- CLIの`bitz`と`bitz-sdd`は、スキルとは別に導入する。CIまたはLLMを使わない環境では、CLIだけを導入する。
+- `bitz`は、GitHubのReleaseのwheelか、タグを指定したGitのURLから導入する。PyPIへ登録しない。
+  PyPIの`bitz`は別のプロジェクトなので、`pip install bitz`や`uv tool install bitz`を実行しない（[ADR-090](../../docs/specs/ADR-090.md)）。
 
-CLIだけを利用する場合は、GitHubのReleaseのwheelか、タグを指定したGitのURLから導入する。Core 1.0はPyPIへ登録しない。
-PyPIの`bitz`は別のプロジェクトなので、`pip install bitz`や`uv tool install bitz`を実行しない
-（[ADR-090](../../docs/specs/ADR-090.md)）。
+導入の後、`bitz --version`と`bitz doctor`で確かめる。
 
-```text
-uv tool install https://github.com/BitzLabs/BitzSkills/releases/download/v1.0.1/bitz-1.0.1-py3-none-any.whl
-uv tool install "git+https://github.com/BitzLabs/BitzSkills@v1.0.1#subdirectory=plugins/bitz-core"
-bitz --version
-bitz doctor
-```
+2026-12-27に、Claude Code 2.1.355、Codex 0.177.4、Antigravity 1.6.4で、手元に置いた定義かディレクトリからスキルを導入できることを確かめた。
+ほかのCLIと、公開した定義からの導入は、確かめていない。
 
 Releaseには、wheel、sdist、その2つのSHA-256を並べた`SHA256SUMS`を添える。wheelを手元へ取得して導入する場合は、
 同じReleaseの`SHA256SUMS`と照合してから、手元のファイルを指定して導入する。
 
 ```text
 sha256sum -c SHA256SUMS --ignore-missing
-uv tool install ./bitz-1.0.1-py3-none-any.whl
+uv tool install ./bitz-<版>-py3-none-any.whl
 ```
 
-GNU coreutilsの`sha256sum`がないmacOSでは、`shasum -a 256 bitz-1.0.1-py3-none-any.whl`の値を、`SHA256SUMS`の同じファイル名の行と見比べる。
+GNU coreutilsの`sha256sum`がないmacOSでは、`shasum -a 256 bitz-<版>-py3-none-any.whl`の値を、`SHA256SUMS`の同じファイル名の行と見比べる。
 
-実際のプラグインのコマンドはクライアントごとに異なる。Core 1.0はネットワークなしで基本操作を実行できる。
+Coreはネットワークなしで基本操作を実行できる。
 どの経路でも、起動するコマンドは`bitz`とする。対応する実行環境、配布物名、Gitの下限のバージョンは
 [ADR-045](../../docs/specs/ADR-045.md)に従う。
 

@@ -6,21 +6,13 @@ Core 1.1.0 の CLI（`bitz`）は `context`、`check`、`verify`、`doctor` に�
 - runtime依存: `ruamel.yaml==0.19.1`（YAML 1.2部分集合を安全に解析するためのexact pin）
 - 実行: `uv run --project . bitz <operation> [...]`
 - ライセンス: MIT（[`LICENSE`](LICENSE)）
-- 試験: `tests/bitz-core/` と、unit の層の `tests/unit/bitz-core/`（どちらもこのディレクトリの外。ADR-049）。unit の層は、リポジトリのルートで
-  `uv run --project plugins/bitz-core python tests/tools/unit_runner.py tests/unit/bitz-core/test_*.py` で実行する（UnitRunner。REQ-007）
 - 変更の記録: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## 導入
 
-Core はPyPIへ登録せず、GitHubのタグとReleaseで配布する（ADR-090）。PyPIの`bitz`は別のプロジェクトなので、
-`pip install bitz`や`uv tool install bitz`を実行しない。
-
-次のどちらか一方で導入し、`bitz --version` で `bitz 1.1.0` と表示されることを確認する。
-
-```text
-uv tool install https://github.com/BitzLabs/BitzSkills/releases/download/v1.1.0/bitz-1.1.0-py3-none-any.whl
-uv tool install "git+https://github.com/BitzLabs/BitzSkills@v1.1.0#subdirectory=plugins/bitz-core"
-```
+CLI の導入、更新、取り除く手順は[ルートの README](https://github.com/BitzLabs/BitzSkills#readme)にある。このスキルは、CLI 1.1.0 で使える。
+PyPIの`bitz`は別のプロジェクトなので、`pip install bitz`や`uv tool install bitz`を実行しない。
+CLI の版と、このプラグインの版は、別に進む。使える CLI の範囲は、[スキルの本文](skills/bitz-core/SKILL.md)に書く。
 
 ## 仕様文書を書く
 
@@ -51,7 +43,7 @@ bitz status TASK-001 done --dry-run
 
 これらの補助操作は正常に完了しても **終了5** となり、`--report` と併用できない。
 最終判定や検証記録には、同じ対象に対して追加指定を外した `bitz verify` を使う。
-詳細は [補助操作の仕様](../../docs/specs/TECH-027.md) を参照する。
+詳細は [補助操作の仕様](https://github.com/BitzLabs/BitzSkills/blob/main/docs/specs/TECH-027.md) を参照する。
 
 ## 文書索引を取得する
 
@@ -62,34 +54,12 @@ bitz status TASK-001 done --dry-run
 
 正常な0件は `documents: []`、一覧を確定できないときは `documents: null` になる。
 終了コード・操作名・版・状態と対象範囲を確認する。テストや文書生成は実行しない。
-詳細は [文書索引仕様](../../docs/specs/TECH-028.md) を参照する。
+詳細は [文書索引仕様](https://github.com/BitzLabs/BitzSkills/blob/main/docs/specs/TECH-028.md) を参照する。
 
 `.spec/notes/`・`.spec/extensions/`・`.spec/glossary/` は実ディレクトリの場合のみ予約される。
 Core は内部を仕様文書として探索しない。これらの変更も TASK の `changes` に含める。
 
-## リリースの手順（保守者向け）
-
-1. 版の値が、`pyproject.toml`の`version`、`src/bitz/__init__.py`の`__version__`、`src/bitz/doctor.py`の`CORE_VERSION`、
-   `plugin.json`の`version`、`uv.lock`の`bitz`、`CHANGELOG.md`の見出しで一致していることを確かめる。`CHANGELOG.md`の日付はタグを付ける日にする。
-   `doctor` の期待値と `--version` のメジャー・マイナーの一致を確認し、期待値の変更後は Gate A と Gate B を採り直す。
-2. `main`の確定したコミットで、Gate Cの2環境の証拠を採り直して集約し、`gateC: "Passed"`を得る（ADR-090の5番目の項目）。
-   下限の環境は`.github/workflows/gate-c-minimum.yml`を対象のコミットで手動で起動し、基準の環境は基準の機械で
-   `uv run tests/bitz-core/certify_gate_c.py run --role reference ...`を実行し、`certify_gate_c.py collect`で集約する
-   （[提案12 §9.1](../../docs/04.提案資料/12_Core-1.0実装計画.md#91-gate-c-core-10のリリース受入)）。結果は
-   [Gate C認定記録](../../tests/bitz-core/Gate-C認定記録.md)に書く。
-   Core 1.1.0 では各環境の `cliSuites` の `write`、`verify_aux`、`index` について終了0、全件合格と
-   対象コミットの試験定義との件数の一致を確認する（[ADR-105](../../docs/specs/ADR-105.md)）。
-   最終集約前に `uv run fixtures/core/validate_scale.py` と
-   `uv run fixtures/core/run_conformance.py --core plugins/bitz-core --step 5 --suite scale` で実寸上限を確認する。
-3. そのコミットに注釈付きのタグ`v<major>.<minor>.<patch>`を付けて、`git push origin v<major>.<minor>.<patch>`で送る。
-   タグのpushは、`AGENTS.md`で許可したpushの形に入らないので、利用者の確認を得てから行う。
-4. タグのクリーンなチェックアウトで`uv build --project plugins/bitz-core --out-dir <出力先>`を実行し、wheelとsdistを作る。
-5. 出力先で`sha256sum bitz-*.whl bitz-*.tar.gz > SHA256SUMS`を作る。`gh release create v<major>.<minor>.<patch> <3つのファイル>`で、
-   `CHANGELOG.md`の該当する版の記述を本文にしてReleaseを作る。
-6. Releaseのwheelを隔離した環境へ導入し、`bitz --version`を確かめる。最小の設定（`schemaVersion`、`language`、`earsAi`）を置いたGitのリポジトリで、
-   `bitz doctor`が`passed`になることを確かめる。
-
-詳細な規範は `.spec/technical/`（閲覧用: `docs/README.md`）を正とする。
+詳細な規範は[仕様書](https://github.com/BitzLabs/BitzSkills/blob/main/docs/README.md)を正とする。
 
 ## 日本語Coreスキル
 

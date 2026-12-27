@@ -1,6 +1,6 @@
 # 実行と状態の条件
 
-正本はBitzSkills 2系の `docs/02.設計書/03_SDDフロー.md`、公開操作仕様、SPECモデルである。
+正本はBitzSkills 2系の[仕様書](https://github.com/BitzLabs/BitzSkills/blob/main/docs/README.md)（SDDフロー、公開操作仕様、SPECモデル）である。
 この参照は利用手順であり、規範の状態遷移や結果Schemaを上書きしない。
 
 ## 結果とcontextの照合
