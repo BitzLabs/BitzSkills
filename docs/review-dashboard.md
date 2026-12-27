@@ -21,8 +21,6 @@
 | `REQ-038:AC-07` | [REQ-038](specs/REQ-038.md) | `Repository` | 制約: このリポジトリの AGENTS.md の囲みは、読むスキルと同じ版のひな形と一致する（ADR-117 の Decision 5） |
 | `REQ-038:AC-08` | [REQ-038](specs/REQ-038.md) | `Skills` | 制約: レビューの例外の一覧を持つ資料（quality-review の頼む側の資料と、sdd-implement の委譲の資料）に、囲みの外に決まった形で書かれた例外が優先することを示す |
 | `REQ-038:AC-09` | [REQ-038](specs/REQ-038.md) | `Repository` | 応答: ルートの README の導入、更新、取り除く手順に、囲みを入れる、更新する、消すことと、その手順を持つ資料を示す |
-| `REQ-039:AC-01` | [REQ-039](specs/REQ-039.md) | `SddSkills` | 制約: extension-cli.md の経過の記録の所に、気付きの書式、bitz-sdd journal add での書き方、例と、完了した TASK の後の気付き（次の TASK の記録か段階のまとめ）、TASK のない作業の気付き（導入先の Issue か利用者が選んだ場所）の書き先を持つ |
-| `REQ-039:AC-02` | [REQ-039](specs/REQ-039.md) | `SddSkills` | 応答: 秘密、個人の情報、直していない安全の弱点を書かず、弱点は利用者に直接知らせることを求める |
 | `REQ-039:AC-03` | [REQ-039](specs/REQ-039.md) | `SddConverge` | 応答: その段階の気付きを集め、直す、続ける、見送るの案と、直すものの行き先を、利用者に示すことを求める |
 | `REQ-039:AC-04` | [REQ-039](specs/REQ-039.md) | `SddSkills` | 応答: 公開の Issue になることと、文面の全文を示して利用者の承認を得ること、秘密、個人の情報、導入先の名前、コード、パス、内部の用語を除くこと、直していない安全の弱点は Issue でなく Security のページから非公開で報告することを求める |
 

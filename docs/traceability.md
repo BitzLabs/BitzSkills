@@ -380,7 +380,7 @@
 | `REQ-038:AC-07` | [REQ-038](specs/REQ-038.md) | - | - | - | ⚠️ 未テスト |
 | `REQ-038:AC-08` | [REQ-038](specs/REQ-038.md) | - | - | - | ⚠️ 未テスト |
 | `REQ-038:AC-09` | [REQ-038](specs/REQ-038.md) | - | - | - | ⚠️ 未テスト |
-| `REQ-039:AC-01` | [REQ-039](specs/REQ-039.md) | - | [TASK-106](specs/TASK-106.md) | - | ⚠️ 未テスト |
-| `REQ-039:AC-02` | [REQ-039](specs/REQ-039.md) | - | [TASK-106](specs/TASK-106.md) | - | ⚠️ 未テスト |
+| `REQ-039:AC-01` | [REQ-039](specs/REQ-039.md) | - | [TASK-106](specs/TASK-106.md) | - | ✅ `tests/skills/test_feedback_guidance.py` |
+| `REQ-039:AC-02` | [REQ-039](specs/REQ-039.md) | - | [TASK-106](specs/TASK-106.md) | - | ✅ `tests/skills/test_feedback_guidance.py` |
 | `REQ-039:AC-03` | [REQ-039](specs/REQ-039.md) | - | [TASK-106](specs/TASK-106.md) | - | ⚠️ 未テスト |
 | `REQ-039:AC-04` | [REQ-039](specs/REQ-039.md) | - | [TASK-106](specs/TASK-106.md) | - | ⚠️ 未テスト |

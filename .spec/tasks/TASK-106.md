@@ -9,6 +9,7 @@ changes:
   - "plugins/bitz-sdd/skills/sdd-implement/"
   - "plugins/bitz-sdd/skills/sdd-track/"
   - "tests/skills/"
+  - "tests/bitz-sdd/test_skill_commands.py"
   - ".spec/requirements/REQ-039.md"
   - ".spec/extensions/bitz-sdd/TASK-106/"
   - ".spec/extensions/bitz-quality/TASK-106/"
