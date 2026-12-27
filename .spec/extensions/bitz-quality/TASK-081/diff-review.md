@@ -399,3 +399,56 @@
 
 - verify の記録は、第3回と同じ理由でまだない。`REQ-034` に `tests` を登録した後に、品質の証拠と合わせて確かめ直す必要がある
 - ほかは第3回と同じである
+
+## 第5回（2026-12-27、古くなった品質の証拠の確かめ直し）
+
+- 担当: 第3回と第4回の担当の続き。作業者の会話と自己評価は引き継いでいない
+- 対象: `bf01c2017f9764c662c8b66c6265c64236e37e21`。前の回の対象: `78f4d020b965a8fe4c974dbaac2e9f579282d9fa`。HEAD は `8de162f2f` で始まるコミットで、`plugins/`、`fixtures/`、`tests/`、`REQ-034` は対象から変わっていない
+- 範囲: TASK-081 に関わる 17_ids の差分（§2、§3.3、§7 の5項目）、`REQ-034` の `tests` の登録と Verification、採り直した証拠4件、verify の記録。実装と試験の中身は `TASK-082` のレビューの範囲で、ここでは見ていない
+- 手順の文書は第3回と同じ blob である
+- 判定: `ready`。critical 0件、major 0件、minor 0件、info 1件（R5-1）。第4回に残した verify の条件は満たされた
+
+### 規範の差分の結果
+
+前の回の結論は変わらない。足された文は、どれも見落としを減らすか、止まる場面と見えない場面を書き足すもので、ほかの節との矛盾は見つからなかった。Git 2.43.0 と、対象の実装で確かめた。
+
+| 変更 | 確かめた結果 |
+|---|---|
+| §2 `--literal-pathspecs` | `:(top)x` という名前のディレクトリでは、指定がないと終了コード0のまま一覧が空になり、付けると文書が出る。黙って見落とす形で、前の4回のレビューは見つけていなかった |
+| §3.3 `core.warnAmbiguousRefs=true` | 設定が `false` でも、同じ名前のブランチとタグがある `--base main` は終了コード3になる |
+| §7 `HEAD` という名前のタグ | `ids check` は `EXT-BASE-UNAVAILABLE`、`ids next` は動く |
+| §7 4300桁を超える番号 | `ids next` は実行の誤りで終了コード3、`ids check` は動く |
+| §7 `message` の絶対パス、綴りの違うパス、`refs/replace/` | 文だけを読んだ。動かしていない |
+
+`REQ-034` は、`tests` の登録と、Verification の「予定」を実際の書き方に直しただけで、受入条件と語の意味は変わっていない。`TASK-081` の `relations.addresses` も変わっていない。
+
+### 証拠と記録
+
+- 証拠4件は、どれもこの回の対象を示し、結果は下の再実行と合う。スキーマと fixture は、第1回の対象から変わっていない
+- verify の記録（`verify-bf01c2017f9764c662c8b66c6265c64236e37e21.json`）は、対象のコミットの clean な作業ツリーで、AC-01〜AC-12 の全部を対象に `passed`、終了コード0である。登録した2つの試験ファイルを実行している
+
+#### R5-1（info）`fixture-provenance.txt` の一覧が、見出しと合わない
+
+- 場所: `.spec/extensions/bitz-quality/TASK-081/evidence/fixture-provenance.txt`
+- 根拠: 見出しは「既存の expected.json の変更は toolVersion だけ」だが、下の一覧には、新しい fixture の加えた行も入っている。そのため `toolVersion` の加えた行が944件になる（既存の893件と、新しい51件）
+- 影響: 結論は正しい。既存のファイルだけの差分（`--diff-filter=M`）は、893件とも1行の置き換えで、消えた行は `toolVersion` の893件だけであることを確かめた。読む人が迷うだけである
+- 直す案: 直さなくてよい。直すなら、`git diff --diff-filter=M` の出力に替える。証拠のハッシュが変わるので、`review.json` も改める必要がある
+
+### 段階の条件
+
+第5回の `diff-review.md` と `review.json` を、使い捨ての写し（HEAD）に置いて `bitz-sdd plan status PLAN-028` を実行した。P2 の quality は `passed`、verify も `passed` になった。この文を書いた後の版でも、もう一度実行して同じ結果を確かめた。残るのは、`TASK-083` が `open` であることと、人の確認である。置く前は、第4回の `review.json` のままなので、`TASK-081` の quality は `failed` だった。
+
+### 再実行した検査
+
+| 検査 | 結果 |
+|---|---|
+| `validate_fixtures.py` | 問題0件、終了コード0 |
+| `run_fixture_tests.py --target bitz-sdd` | 60件 OK、終了コード0 |
+| `ids` の受入れ fixture 80件（このリポジトリの実装） | 80件一致、終了コード0 |
+| `bitz check --full`・`bitz-sdd lint`（HEAD） | `passed`。error 0件、warning 68件 |
+| 対象のコミットの clean な写しでの `bitz context`・`bitz check`・`bitz verify`（`TASK-081`） | どれも `passed`、終了コード0。`TASK-081` は `done` なので、`context` の目的は `interpret` とした |
+
+### 確かめていないこと
+
+- 全部の fixture 1209件の実行は、`TASK-082` の証拠に任せ、やり直していない
+- 人の確認と利用者の承認は、担当から見えない。Git 2.43.0 と Linux だけで試した
