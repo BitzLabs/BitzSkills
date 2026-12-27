@@ -49,19 +49,19 @@ phases:
 
 | 今の場所 | 内容 | 行き先 |
 |---|---|---|
-| `agents/review-process.md` | 要否と例外、種類、深さ、担当の替え方、見方の選び方、渡し方、記録 | `quality-review` の `requesting-reviews.md`。守りの設定の一覧、Core と Gate の扱い、記録の置き場は、差分として残す |
+| `agents/review-process.md` | 要否と例外、後に回せる条件、種類、深さと次へ進めない条件、担当の替え方、見方の選び方、渡し方、記録と公開しないもの | `quality-review` の `requesting-reviews.md`。守りの設定の一覧、Core と Gate の扱い、記録の置き場は、差分として残す |
 | `agents/reviewer.md` | 担当の行動、見方、報告の形 | 同 `reviewer-conduct.md`。使い捨ての置き場と、Core の fixture の検分は、差分として残す |
 | `CLAUDE.md`、`.codex/instructions.md`、提案51 §6 | 会話を継がせない起動、水準、定義のひな形 | 同 `agent-definitions.md`。このリポジトリの設定の値と、`fixture-author` と事情を知らない担当の `fork_turns="none"` は残す |
 | `AGENTS.md`「サブエージェントへの委譲」、`agents/implementer.md` | 指示に書くこと、範囲の守り方、自己点検の一般の部分、報告、検収の仕方 | `sdd-implement` の `delegation.md`。役割の表、委譲の守り、fixture と Core の順序、`fixtures/` を変えない禁止、Core に固有の自己点検、軽微な作業の扱い、同時起動の数は残す |
 | `AGENTS.md`「レビューの実施」 | 統合する変更はすべてレビューを受ける決まり | 残す |
 | `agents/document-ids.md` | 番号の確かめ方と付け替え方 | `sdd-implement` の `extension-cli.md` の節。このリポジトリの実行体の呼び方は差分として、確かめる時点は `AGENTS.md` に残す |
 | `AGENTS.md`「コミット・PR 規約」 | 範囲の比較の読み方、記録を含む PR の統合の方法の一般の部分 | `extension-cli.md`（一部は記載済み）と `github-pr`。`scope` を実行する時点、フォークの PR の扱い、コミットの題の形、fixture と実装を分けること、rebase を既定とすること、マージコミットにする条件は残す |
-| `AGENTS.md`「スキルの利用」の置き場と版、評価の作業場所 | このリポジトリの設定の説明 | `agents/skills.md`（新設。配布しない） |
+| `AGENTS.md`「スキルの利用」の置き場と版、評価の作業場所 | このリポジトリの設定の説明 | `agents/skills.md`（新設。配布しない）。固定した複製を直接編集しない決まりは残す |
 | `AGENTS.md`「実行体」 | 導入のコマンド2行と版の表示、補足 | コマンドと版の表示は残す（REQ-006 AC-04）。補足は `agents/skills.md` |
 | `AGENTS.md`「使い捨ての検証」 | 置き場と消し方 | 置き場と、外に書かない決まりを残し、細かい手順は `agents/verification.md` へ |
 | `AGENTS.md`のほかの節（役割、構成、ガードレール、検証コマンド、文書の作法、使う範囲、呼ぶ時点、`github-*`、並行開発） | 常に守る決まりと、このリポジトリの説明 | 残す |
 
-ここにない規則は残す。P2 の最初の TASK で、`AGENTS.md`、`CLAUDE.md`、`.codex/instructions.md`、`agents/` の規則を1つ1行で並べた一覧を、元のコミットの ID を付けて作り、行き先を1つずつ付ける。
+ここにない規則は残す。P2 の最初の TASK で、`AGENTS.md`、`CLAUDE.md`、`.codex/instructions.md`、`agents/` の規則を1つ1行で並べた一覧を、元のコミットの ID を付けて作り、行き先を1つずつ付ける。一覧は、その TASK の品質の記録の置き場に置く。P3 では書き換えず、突き合わせの結果を P3 の TASK の記録に書く。
 
 ## 進め方
 
@@ -70,10 +70,13 @@ phases:
 - **P2** の予定の TASK は次の2つとする。
   1. 規則の一覧、レビューの資料3つ、委譲の資料、番号の節、4つのスキル（`quality-review`、`sdd-implement`、`sdd-plan`、`github-pr`）の本文、試験（Q2、REQ-035）。分けると、後の TASK の試験の登録が先の TASK の証拠を古くするので、1つにまとめる（PLAN-010 と同じ）
   2. 事情を知らない担当による確認（Q1）。1 の本文と試験をコミットした後、1 の独立のレビューの前に行い、結果を依頼文の証拠に書く。`requires` に 1 を入れない（互いに待って止まるため）。レビューで手順の意味を直したら、直した手順だけをもう一度行う。
-     Claude Code で行い、Codex でも1回行う。Codex の起動は、その前に回数と書き込む場所を示して承認を得る
+     このリポジトリの `AGENTS.md`、`CLAUDE.md`、`agents/` が写されない場所（`.venv/probe-<名前>/` の中で `git init` した場所から始める、別のセッションなど）で行い、写されたものを結果に書く。写されると、資料の書き漏れがあっても正しく動いてしまうためである。避けられなければ、その限界を依頼文に書く。
+     Claude Code で行い、Codex でも1回行う。CLI の起動は、その前に回数と書き込む場所を示して承認を得る
 - **P3** の予定の TASK は次の2つとし、どちらも Q2 とする。
   1. 固定した複製と導入の案内を、P2 を通過した後の、正本を最後に変えたコミットへ進める（提案48 §7。`bitz-sdd` は `ids` のある版になる）
   2. `AGENTS.md` と `agents/` を、参照と差分に替え、守りの設定に新しい場所を加える（REQ-036）。`AGENTS.md`、`CLAUDE.md`、`.codex/instructions.md`、`agents/*.md`（`worker.md` と `fixture-author.md` を含む）から、移した節と節の番号を指す文を検索し、新しい場所に直す
+
+  どちらも `AGENTS.md` を変えるので、2 の `requires` に 1 を入れず、両方のコミットがそろった後に、レビューを受け、verify と品質の記録を採る。
 - P3 で正本を直したら、P2 の記録を採り直し、固定先と複製を進め直す。統合の承認を求める直前に、次の出力が空であることを確かめる（`'plugins/*/skills'` の形では、差があっても0件になる）。
 
   ```text
