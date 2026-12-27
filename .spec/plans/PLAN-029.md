@@ -36,6 +36,17 @@ phases:
       - quality: {scope: phase}
       - manual: "事情を知らない担当が、加えた資料だけを読んで、合成した材料でレビューの依頼、レビュー、委譲を行い、その結果を独立の担当が判定した"
       - manual: "7つのスキルの入口の数と `description` が、c0d2b3907 と同じであることを確かめた"
+    passed:
+      commit: "442eaec8a5d5ccad5c7967ef427f4346235510d0"
+      at: "2026-12-27"
+      by: "Hide"
+      manual:
+        - condition: "事情を知らない担当が、加えた資料だけを読んで、合成した材料でレビューの依頼、レビュー、委譲を行い、その結果を独立の担当が判定した"
+          result: "確認した。問題ない"
+        - condition: "7つのスキルの入口の数と `description` が、c0d2b3907 と同じであることを確かめた"
+          result: "確認した。問題ない"
+      notes:
+        - "検査の変更（.spec/requirements/REQ-035.md、tests/bitz-github/test_pr_skill.py、tests/skills/test_review_delegation.py）: 確認した。問題ない"
   - id: P3
     title: "固定した複製を進め、AGENTS.md と agents/ を参照に替える"
     exit:
