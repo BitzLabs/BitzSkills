@@ -1,7 +1,7 @@
 ---
 id: "TECH-005"
 title: "運用手順"
-status: "draft"
+status: "approved"
 relations:
   related:
     - REQ-019

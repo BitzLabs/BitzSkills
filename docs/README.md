@@ -9,8 +9,7 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 | 種別 | 状態 | 件数 |
 |---|---|---|
 | REQ | `approved` | 39 |
-| TECH | `approved` | 27 |
-| TECH | `draft` | 1 |
+| TECH | `approved` | 28 |
 | ADR | `accepted` | 106 |
 | ADR | `superseded` | 11 |
 | TASK | `done` | 90 |
@@ -29,7 +28,7 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 - [テスト隔離と品質検査 CI](book/quality-ci.md)（3 件）
 - [Git と GitHub の支援](book/github.md)（8 件）
 - [用語と表記の運用・経緯](book/glossary-conventions.md)（1 件）
-- [Core 設計（構成・品質・フロー・運用）](book/core-architecture.md)（4 件）
+- [Core 設計（構成・品質・フロー・運用）](book/core-architecture.md)（5 件）
 - [Core 詳細設計: 共通契約](book/core-common-contract.md)（7 件）
 - [Core 詳細設計: EARS-AI](book/core-ears-ai.md)（3 件）
 - [Core 詳細設計: 仕様文書モデル](book/core-spec-model.md)（5 件）
