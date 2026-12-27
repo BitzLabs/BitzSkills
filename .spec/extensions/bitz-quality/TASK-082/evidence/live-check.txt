@@ -1,12 +1,15 @@
-対象: c3d35f02c8bd2d98c5ccaa27eda5e5b7ad4a2662
+対象: 082a74d1ca937a4cde7033460420adfcd7806158
 
-$ bitz-sdd ids next TASK
+別のワークツリーの番号を避けること。今のブランチと origin/main の MS の最大は:
+MS-002.md
+.spec/plans/MS-002.md
+$ bitz-sdd ids next MS
 bitz-sdd ids next: passed
-空き番号: TASK-084
-最大の番号の文書 TASK-083: 3 件
-    ブランチ feat/prop50-w7-id-check: .spec/tasks/TASK-083.md
-    ワークツリーのファイル feat/prop50-w7-id-check（.worktrees/prop50-w7-id-check）: .spec/tasks/TASK-083.md
-    ワークツリーの HEAD feat/prop50-w7-id-check（.worktrees/prop50-w7-id-check）: .spec/tasks/TASK-083.md
+空き番号: MS-004
+最大の番号の文書 MS-003: 3 件
+    ブランチ docs/r04-preflight: .spec/plans/MS-003.md
+    ワークツリーのファイル docs/r04-preflight（.worktrees/r04-preflight）: .spec/plans/MS-003.md
+    ワークツリーの HEAD docs/r04-preflight（.worktrees/r04-preflight）: .spec/plans/MS-003.md
 見た場所: 参照 93 件、ワークツリーの HEAD 10 件、ワークツリーのファイル 10 件
 exit 0
 

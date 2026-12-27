@@ -1,8 +1,8 @@
-対象: c3d35f02c8bd2d98c5ccaa27eda5e5b7ad4a2662
+対象: 082a74d1ca937a4cde7033460420adfcd7806158
 $ UnitRunner tests/unit/bitz-sdd/test_*.py（coverage の下で実行）
 遮断に当たった試験: 0件、試験ファイル: 0件
 ----------------------------------------------------------------------
-Ran 131 tests in 0.059s
+Ran 131 tests in 0.050s
 
 OK
 exit 0
