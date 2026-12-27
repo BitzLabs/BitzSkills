@@ -27,6 +27,11 @@ phases:
   - id: P2
     title: "決定と要求"
     exit:
+      - spec: {id: ADR-116, status: accepted}
+      - spec: {id: ADR-117, status: accepted}
+      - spec: {id: REQ-037, status: approved}
+      - spec: {id: REQ-038, status: approved}
+      - spec: {id: REQ-039, status: approved}
       - check: clean
       - lint: clean
       - manual: "独立の検分で、ADR と要求の草案に `critical` と `major` の指摘が残っていないことを確かめ、利用者が承認した"
