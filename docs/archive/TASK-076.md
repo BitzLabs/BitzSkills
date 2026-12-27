@@ -14,7 +14,7 @@
 | 状態 | `done` |
 | 元パス | `.spec/tasks/TASK-076.md` |
 | 宣言関係 | related: [ADR-068](../specs/ADR-068.md), related: [ADR-092](../specs/ADR-092.md), related: [ADR-093](../specs/ADR-093.md), requires: [TASK-075](TASK-075.md), x-plan: [PLAN-026](../specs/PLAN-026.md) |
-| 逆引き関係 | requires ← [TASK-077](../specs/TASK-077.md) (`TASK-076`) |
+| 逆引き関係 | requires ← [TASK-077](TASK-077.md) (`TASK-076`) |
 
 
 # TASK-076 Codex の発火評価で読取りの成功を一次採点と再採点で照合する

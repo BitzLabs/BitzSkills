@@ -1,7 +1,7 @@
 ---
 id: TASK-077
 title: Codex の起動条件と読取経路の隔離を合成環境で検査する
-status: open
+status: done
 relations:
   requires: [TASK-076]
   related: [ADR-068, ADR-092, ADR-093]
