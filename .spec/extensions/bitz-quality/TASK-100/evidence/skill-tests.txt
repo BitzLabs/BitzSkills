@@ -1,4 +1,4 @@
-対象: 8d1afaaa07ba0926a5986ca6977ca6c6f6642d8e
+対象: 31c08972a9b4cd2a2682be380424ede820324625
 コマンド（ファイルごとに8つまで並べて実行）: PYTHONPATH=plugins/bitz-core/src uv run --project plugins/bitz-core --with jsonschema==4.23.0 python -m unittest discover -s tests/skills -p '<ファイル>'
 
 skills: ファイル 38、試験 498件、終了コード0以外 0
