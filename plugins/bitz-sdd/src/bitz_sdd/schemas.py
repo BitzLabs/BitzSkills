@@ -39,6 +39,7 @@ DOC_MANIFEST_SCHEMA = "doc-manifest.schema.json"
 DOC_BUILD_RESULT_SCHEMA = "doc-build-result.schema.json"
 SCOPE_SCHEMA = "scope-result.schema.json"
 TASK_DONE_SCHEMA = "task-done-result.schema.json"
+IDS_SCHEMA = "ids-result.schema.json"
 SCHEMA_FILES = (
     NOTE_SCHEMA,
     CONFIG_SCHEMA,
@@ -60,6 +61,7 @@ SCHEMA_FILES = (
     DOC_BUILD_RESULT_SCHEMA,
     SCOPE_SCHEMA,
     TASK_DONE_SCHEMA,
+    IDS_SCHEMA,
 )
 QUALITY_PACKAGE_DIR = "quality_schemas"
 
@@ -158,6 +160,7 @@ class Schemas:
         self.doc_build_result = documents[DOC_BUILD_RESULT_SCHEMA]
         self.scope_result = documents[SCOPE_SCHEMA]
         self.task_done_result = documents[TASK_DONE_SCHEMA]
+        self.ids_result = documents[IDS_SCHEMA]
         registry = Registry().with_resources(
             [(name, Resource.from_contents(document)) for name, document in documents.items()]
         )
@@ -185,6 +188,7 @@ class Schemas:
         self.doc_build_result_validator = validator(self.doc_build_result, registry=registry)
         self.scope_result_validator = validator(self.scope_result, registry=registry)
         self.task_done_result_validator = validator(self.task_done_result, registry=registry)
+        self.ids_result_validator = validator(self.ids_result, registry=registry)
         self.x_plan_validator = validator({"$ref": f"{TASK_EXTENSION_SCHEMA}#/properties/x-plan"}, registry=registry)
         self.plan_title_validator = validator({"$ref": f"{PLAN_SCHEMA}#/properties/title"}, registry=registry)
         self.phase_title_validator = validator(
@@ -415,6 +419,16 @@ class Schemas:
         self.doc_multi_max_exclude_count: int = doc["multiMaxExcludeCount"]
         doc_build_statuses = self.task_done_result["properties"]["docBuild"]["anyOf"][1]["properties"]["status"]["enum"]
         self.doc_build_planned_status: str = next(s for s in doc_build_statuses if s == "planned")
+
+        ids = self.ids_result["$defs"]["rules"]["const"]
+        self.ids_rules = ids
+        self.ids_kinds: dict[str, dict[str, Any]] = dict(ids["kinds"])
+        self.ids_file_name_re = re.compile(ids["fileNamePattern"])
+        self.ids_minimum_digits: int = ids["minimumDigits"]
+        self.ids_count_re = re.compile(ids["countPattern"])
+        self.ids_default_count: int = ids["defaultCount"]
+        self.ids_text_place_limit: int = ids["textPlaceLimit"]
+        self.ids_base_commit_re = re.compile(self.ids_result["$defs"]["idsCheck"]["properties"]["base"]["items"]["pattern"])
 
         # 記録の形の検証は、bitz-quality のスキーマだけの登録簿で行う（参照は `$id` の名前による）
         quality_registry = Registry().with_resources(

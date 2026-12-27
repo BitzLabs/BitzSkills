@@ -59,6 +59,13 @@ GRAPH = "graph"
 SCOPE = "scope"
 BASE = "--base"
 SCOPE_OPTIONS: dict[str, bool] = {"--workspace": True, BASE: True, "--format": True}  # 14_scope §1
+IDS = "ids"
+IDS_NEXT, IDS_CHECK = "next", "check"
+COUNT = "--count"
+IDS_OPTIONS: dict[str, dict[str, bool]] = {  # 17_ids §1
+    IDS_NEXT: {COUNT: True, "--workspace": True, "--format": True},
+    IDS_CHECK: {BASE: True, "--workspace": True, "--format": True},
+}
 PLAN_COMMANDS = ("status", "next")
 RECORD_VERIFY = ("record", "verify")
 JOURNAL_ADD = ("journal", "add")
@@ -101,6 +108,8 @@ USAGE = """\
   bitz-sdd scope [<TASK-ID>...] --base <リビジョン> [--workspace <パス>] [--format json|text]
   bitz-sdd task done <TASK-ID>... [--base <リビジョン>] [--only-new-warnings] [--dry-run] [--no-doc-build]
                      [--workspace <パス>] [--format json|text]
+  bitz-sdd ids next <種別> [--count <個数>] [--workspace <パス>] [--format json|text]
+  bitz-sdd ids check --base <リビジョン> [--workspace <パス>] [--format json|text]
   bitz-sdd --version
   bitz-sdd --help
 
@@ -132,16 +141,22 @@ USAGE = """\
                   統合先の先端との merge base を渡す
   task done       1件以上の TASK の状態を Core の bitz status で done へ変更し、必要に応じて doc build でドキュメントを
                   再生成したうえ、最終確認（lint）までをまとめて実行する（Core 1.1 以上の bitz status が要る）
+  ids next        ほかのブランチ、追跡参照、ワークツリー（コミットしていないファイルを含む）も見て、種別（REQ、TECH、ADR、TASK、
+                  PLAN、MS、NOTE）の空き番号を示す。番号は予約しない（ファイルを書かず、Core を呼ばない）
+  ids check       基準版の後に加えた文書の番号が、ほかのブランチ、追跡参照、ワークツリーの別の文書と重なっていないかを調べる
+                  （重なりがあれば終了コード1。ファイルを書かず、Core を呼ばない）。--base は必須で、統合先の先端
+                  （origin/main など）を渡す。HEAD との merge base を基準版とする。git fetch は先に行う
 
 オプション:
   --workspace <パス>    ワークスペースを探し始めるパス（既定は現在のディレクトリ）
-  --base <リビジョン>   基準版（既定は HEAD。scope では必須）
+  --base <リビジョン>   基準版（既定は HEAD。scope と ids check では必須）
   --only-new-warnings   lint で基準版から増えた警告だけを表示する（error・info・常に残す警告は保持）
   --note-days <日数>    report --stale の note の閾値（1〜999999999）
   --task-days <日数>    report --stale の TASK の閾値（1〜999999999）
   --now                 report の基準の時点を、HEAD のコミットの日時ではなく実行した時点にする
   --timeout <秒>        record verify で Core の verify に渡す制限時間（1〜3600）
   --depth <深さ>        graph でたどる関係の数（1〜9。既定は1）
+  --count <個数>        ids next で示す空き番号の数（1〜999。既定は1）
   --check               doc build でファイルを変更せずに鮮度・衝突だけを検査する
   --dry-run             task done でファイルを変更せず、事前検証・doc build 予定判定・最終確認（lint）だけを行う
   --no-doc-build        task done で doc build をスキップする
@@ -176,7 +191,7 @@ plan new のオプション（--title と --phase の値は、-- で始まって
 終了コード: 0 通過（書くコマンドでは、書いた。plan pass の下見では、準備ができている）、1 error の診断がある（plan status と plan next では、
             Core の check が失敗した。record verify では、失敗の記録を書いた。plan pass では、条件か確認が足りず、書いていない。
             links と graph では、Core の索引が通過していないので、Core の文書を含まない欠けた結果である。
-            scope では、範囲の外のファイルか、ワークスペースの外のファイルがある）、
+            scope では、範囲の外のファイルか、ワークスペースの外のファイルがある。ids check では、番号の重なりがある）、
             3 実行の誤り（書くコマンドでは、書いていない）、4 引数の誤り
 環境変数 BITZ_SDD_CORE: Core の実行体（空白で区切った argv。既定は PATH の bitz）
 """
@@ -202,6 +217,9 @@ class Arguments:
     confirms: dict[int, str] = field(default_factory=dict)  # plan pass の番号と、整えた文
     document_id: str = ""  # links と graph の ID
     depth: int = 0  # graph の深さ
+    ids_command: str = ""  # ids の next か check
+    kind: str = ""  # ids next の種別
+    count: int = 0  # ids next の個数
 
     @property
     def format(self) -> str:
@@ -351,7 +369,7 @@ def _checked_line(option: str, value: str) -> str:
 
 
 def _split_arguments(command: str, argv: Sequence[str], allowed: Mapping[str, bool]) -> tuple[dict[str, str], list[str]]:
-    """値を取るオプションと、位置の引数に分ける（links、graph、scope）。"""
+    """値を取るオプションと、位置の引数に分ける（links、graph、scope、ids）。"""
     options: dict[str, str] = {}
     positions: list[str] = []
     index = 0
@@ -403,6 +421,30 @@ def _parse_scope(argv: Sequence[str], schemas: Schemas) -> Arguments:
     if len(set(positions)) != len(positions):
         raise ArgumentError("同じ TASK の ID を2つ以上指定した")
     return Arguments(command=SCOPE, options=options, task_ids=positions)
+
+
+def _parse_ids(argv: Sequence[str], schemas: Schemas) -> Arguments:
+    """ids の引数（`ids` の後。17_ids §1）。"""
+    if not argv or argv[0] not in IDS_OPTIONS:
+        raise ArgumentError(f"{IDS} には {IDS_NEXT} か {IDS_CHECK} が要る")
+    sub = argv[0]
+    options, positions = _split_arguments(f"{IDS} {sub}", argv[1:], IDS_OPTIONS[sub])
+    if sub == IDS_CHECK:
+        if positions:
+            raise ArgumentError(f"{IDS} {sub} は位置の引数を取らない: {positions[0]}")
+        if BASE not in options:
+            raise ArgumentError(f"{IDS} {sub} には {BASE} が要る（統合先の先端を渡す）")
+        return Arguments(command=IDS, options=options, ids_command=sub)
+    kinds = "、".join(schemas.ids_kinds)
+    if len(positions) != 1:
+        raise ArgumentError(f"{IDS} {sub} には種別（{kinds}）がちょうど1つ要る")
+    if positions[0] not in schemas.ids_kinds:
+        raise ArgumentError(f"種別は {kinds} のどれかである: {positions[0]}")
+    count = options.get(COUNT)
+    if count is not None and not schemas.ids_count_re.fullmatch(count):
+        raise ArgumentError(f"{COUNT} の値は 1〜999 の整数（先頭に0を付けない）である: {count}")
+    number = int(count) if count is not None else schemas.ids_default_count
+    return Arguments(command=IDS, options=options, ids_command=sub, kind=positions[0], count=number)
 
 
 def _parse_doc_build(argv: Sequence[str]) -> Arguments:
@@ -494,6 +536,8 @@ def parse_arguments(argv: Sequence[str], schemas: Schemas | None = None) -> Argu
         return _parse_connection(command, argv[1:], schemas if schemas is not None else default_schemas())
     if command == SCOPE:
         return _parse_scope(argv[1:], schemas if schemas is not None else default_schemas())
+    if command == IDS:
+        return _parse_ids(argv[1:], schemas if schemas is not None else default_schemas())
     for write_command in WRITE_COMMANDS:
         if tuple(argv[:2]) == write_command:
             return _parse_write(write_command, argv[2:], schemas if schemas is not None else default_schemas())
@@ -718,6 +762,24 @@ def scope_text(result: dict[str, Any]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def ids_text(result: dict[str, Any], schemas: Schemas) -> str:
+    from bitz_sdd.ids_text import ids_lines
+
+    lines = ids_lines(result, schemas.ids_text_place_limit)
+    if result["diagnostics"]:
+        lines.append("診断:")
+        lines += [visible(line) for line in _diagnostic_lines(result)]
+    return "\n".join(lines) + "\n"
+
+
+def _run_ids(arguments: Arguments, start: Path, schemas: Schemas) -> Any:
+    from bitz_sdd.ids import run_ids_check, run_ids_next
+
+    if arguments.ids_command == IDS_NEXT:
+        return run_ids_next(start, arguments.kind, arguments.count, schemas)
+    return run_ids_check(start, arguments.options[BASE], schemas)
+
+
 def _run_write(arguments: Arguments, start: Path, schemas: Schemas, environment: Mapping[str, str]) -> Any:
     if arguments.write_command == RECORD_VERIFY:
         from bitz_sdd.record_verify import run_record_verify
@@ -804,6 +866,9 @@ def run(
 
             outcome = run_scope(start, arguments.task_ids, arguments.options[BASE], loaded, env)
             text = _json(outcome.result) if arguments.format == "json" else scope_text(outcome.result)
+        elif arguments.command == IDS:
+            outcome = _run_ids(arguments, start, loaded)
+            text = _json(outcome.result) if arguments.format == "json" else ids_text(outcome.result, loaded)
         elif arguments.command == TASK:
             from bitz_sdd.task_done import TaskDoneOptions, run_task_done, task_done_text
 
