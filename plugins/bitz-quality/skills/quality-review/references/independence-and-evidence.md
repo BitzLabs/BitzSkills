@@ -32,7 +32,7 @@ Core 1.1の `init`・`new`・`edit`・`status` は単一ワークスペースの
 
 評価形式の必須証拠はrequiredEvidenceIdで列挙し、取得済みはcollectedEvidenceの同じIDとhashで示す。
 未取得はmissingEvidenceIdへ残す。criticalFindingが1件でもあればnot_ready。
-Q2/Q3の品質計画はquality-planという必須証拠IDで、取得先/hashまたはmissingEvidenceIds/notRerunの不足を保持する。
+Q2/Q3の品質計画は、草案のレビューを除き、quality-planという必須証拠IDで、取得先/hashまたはmissingEvidenceIds/notRerunの不足を保持する。
 qualityPlanPresent=falseだけでは必須不足の列挙を代替しない。既知重大事項があっても計画の不足を残す。
 既知の重大事項がなくても、missing、独立不成立、品質計画必須の欠落、対象ref未確定はunknown。
 ready_with_conditionsの条件には必須証拠の欠落を入れない。人間の受入れ判断は後続である。
