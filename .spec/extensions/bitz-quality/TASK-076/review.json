@@ -1,0 +1,478 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "quality-review",
+  "advisory": true,
+  "decision": "ready",
+  "subjectCommit": "368d8e8fa2e6f7ad8eca7129008f860702fee77d",
+  "riskBand": "Q2",
+  "riskAssessment": {
+    "minimumBand": "Q2",
+    "rationale": "ホスト、実行、採点と台帳の再検査にまたがり、安全停止と証拠の信頼性、既存ドライバーの互換性に影響する。権限の付与や不可逆なデータ操作はなく、依存追加なし。照合は少数ファイルで、旧台帳は変更しない。"
+  },
+  "qualityPlanPresent": true,
+  "independence": {
+    "independent": true,
+    "implementationRunId": "/root, /root/worker_host, /root/worker_tests",
+    "reviewRunId": "/root/review076b",
+    "freshContext": true,
+    "implementationPrivateHistoryInherited": false,
+    "leadingConclusionProvided": false,
+    "directChecks": [
+      "第2回に前任の中断で交代、第3回は継続。作業者の会話や自己評価の継承なし。依頼と従前の所見は調査箇所の把握に使い、判定は直接読んだ差分、一次結果と再現試験から導いた。",
+      "PLAN-026 P3、TASK-075、提案31、TASK-076 の changes と JOURNAL、計画、基準 0d2f95d8b14aabb4267eed177e8f7a4de8a267c8 からの変更と第2回以降の修正を照合。対象以後は記録のみ。",
+      "評価試験163件成功。値による MatchReadsTest と模擬ドライバーによる TestCodexRoutingCli を区別。R2-1 の再現入力と対照を3経路で比較した。前回までの所見と結果は diff-review.md に記録。",
+      "参照関係と分岐の記録、照合・判定のコードと試験を照合。純粋核の変更に未通過分岐はなく、外殻の未通過箇所は evidence/structure.md に記録。Core の対象、完全解決、診断と終了状態を確認。verify の commands は空。",
+      ".agents/skills/quality-review/SKILL.md f920a65e36c4986cf0e39b4dac15530c0f291cdf",
+      ".agents/skills/quality-review/references/independence-and-evidence.md 532e0e49752cf633d885265493dfa656fd847b9f",
+      ".agents/skills/quality-plan/references/structure-and-tests.md 17b0ab9011ded84d832b1f05051a1325f8cbf84f",
+      ".agents/schemas/quality-review.schema.json 7f393f72c219e4345d25ad5313da56c80b3fd3c3",
+      ".agents/schemas/core-observation.schema.json 12dda8a17737a1e87b095d10d3fcf0df6329dbb8",
+      ".agents/examples/missing-evidence-review.json dda4c3cf5bbb9cbd8bdcd8c8c98d14e7aec9525a"
+    ]
+  },
+  "requiredEvidenceIds": [
+    "quality-plan",
+    "unit",
+    "integration",
+    "regression",
+    "arch",
+    "branch",
+    "dependency-check",
+    "branch-measurement",
+    "branch-explanation",
+    "review"
+  ],
+  "collectedEvidence": [
+    {
+      "evidenceId": "quality-plan",
+      "source": ".spec/extensions/bitz-quality/TASK-076/plan.json",
+      "sha256": "eed5e4ab2ea45505ff993bbc776415b628d857f656ed3c4772593d8a6e87e99d",
+      "subjectCommit": "368d8e8fa2e6f7ad8eca7129008f860702fee77d"
+    },
+    {
+      "evidenceId": "unit",
+      "source": ".spec/extensions/bitz-quality/TASK-076/evidence/tests.md",
+      "sha256": "77bb227bf067b8dd8b6d7297e50156454b34628750e64f9f2bd59394cb91774d",
+      "subjectCommit": "368d8e8fa2e6f7ad8eca7129008f860702fee77d"
+    },
+    {
+      "evidenceId": "integration",
+      "source": ".spec/extensions/bitz-quality/TASK-076/evidence/tests.md",
+      "sha256": "77bb227bf067b8dd8b6d7297e50156454b34628750e64f9f2bd59394cb91774d",
+      "subjectCommit": "368d8e8fa2e6f7ad8eca7129008f860702fee77d"
+    },
+    {
+      "evidenceId": "regression",
+      "source": ".spec/extensions/bitz-quality/TASK-076/evidence/tests.md",
+      "sha256": "77bb227bf067b8dd8b6d7297e50156454b34628750e64f9f2bd59394cb91774d",
+      "subjectCommit": "368d8e8fa2e6f7ad8eca7129008f860702fee77d"
+    },
+    {
+      "evidenceId": "arch",
+      "source": ".spec/extensions/bitz-quality/TASK-076/evidence/structure.md",
+      "sha256": "e0fd0f70086d3067a5ffaecc3a0498d5fbec098e8551868acc91d274c976853f",
+      "subjectCommit": "368d8e8fa2e6f7ad8eca7129008f860702fee77d"
+    },
+    {
+      "evidenceId": "branch",
+      "source": ".spec/extensions/bitz-quality/TASK-076/evidence/structure.md",
+      "sha256": "e0fd0f70086d3067a5ffaecc3a0498d5fbec098e8551868acc91d274c976853f",
+      "subjectCommit": "368d8e8fa2e6f7ad8eca7129008f860702fee77d"
+    },
+    {
+      "evidenceId": "dependency-check",
+      "source": ".spec/extensions/bitz-quality/TASK-076/evidence/structure.md",
+      "sha256": "e0fd0f70086d3067a5ffaecc3a0498d5fbec098e8551868acc91d274c976853f",
+      "subjectCommit": "368d8e8fa2e6f7ad8eca7129008f860702fee77d"
+    },
+    {
+      "evidenceId": "branch-measurement",
+      "source": ".spec/extensions/bitz-quality/TASK-076/evidence/structure.md",
+      "sha256": "e0fd0f70086d3067a5ffaecc3a0498d5fbec098e8551868acc91d274c976853f",
+      "subjectCommit": "368d8e8fa2e6f7ad8eca7129008f860702fee77d"
+    },
+    {
+      "evidenceId": "branch-explanation",
+      "source": ".spec/extensions/bitz-quality/TASK-076/evidence/structure.md",
+      "sha256": "e0fd0f70086d3067a5ffaecc3a0498d5fbec098e8551868acc91d274c976853f",
+      "subjectCommit": "368d8e8fa2e6f7ad8eca7129008f860702fee77d"
+    },
+    {
+      "evidenceId": "review",
+      "source": ".spec/extensions/bitz-quality/TASK-076/diff-review.md",
+      "sha256": "5504d72e42a92f4da5c8483ee370c92d7ef78b2a7345d80bc4fde38b6ebffbb4",
+      "subjectCommit": "368d8e8fa2e6f7ad8eca7129008f860702fee77d"
+    }
+  ],
+  "missingEvidenceIds": [],
+  "coreResults": [
+    {
+      "operation": "context",
+      "status": "passed",
+      "exitCode": 0,
+      "source": ".spec/extensions/bitz-quality/TASK-076/evidence/context3.json",
+      "sha256": "7549602431269dd47f54f229fb0721abde2951284b3ae0f13eddc990116a5994",
+      "subjectCommit": "368d8e8fa2e6f7ad8eca7129008f860702fee77d",
+      "role": "current_gate",
+      "roleReason": "対象コミットの TASK-076 の一次結果。実行条件は request-3.md。",
+      "argv": [
+        "bitz",
+        "context",
+        "TASK-076",
+        "--purpose",
+        "implement",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "context",
+        "status": "passed",
+        "purpose": "implement",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "roots": [
+          "TASK-076"
+        ],
+        "contextDigest": "sha256:ad0d3d5a0ed126b0d2d88bebbddc07f544eefe6ee8db8fd5d60c8b690c8c7ca3",
+        "revision": {
+          "commit": "368d8e8fa2e6f7ad8eca7129008f860702fee77d",
+          "dirty": false
+        },
+        "resolution": {
+          "complete": true,
+          "documentCount": 5,
+          "unresolvedStrongRelations": 0
+        },
+        "projection": {
+          "detail": "standard",
+          "expanded": []
+        },
+        "documents": [
+          {
+            "id": "TASK-076",
+            "kind": "task",
+            "status": "open",
+            "role": "root",
+            "path": ".spec/tasks/TASK-076.md",
+            "projection": "full",
+            "reachedBy": [
+              "root"
+            ],
+            "statementRefs": [],
+            "frontmatter": {
+              "id": "TASK-076",
+              "title": "Codex の発火評価で読取りの成功を一次採点と再採点で照合する",
+              "status": "open",
+              "relations": {
+                "related": [
+                  "ADR-068",
+                  "ADR-092",
+                  "ADR-093"
+                ],
+                "requires": [
+                  "TASK-075"
+                ]
+              },
+              "changes": [
+                ".spec/extensions/bitz-quality/TASK-076/",
+                ".spec/extensions/bitz-sdd/TASK-076/",
+                "evals/skills/README.md",
+                "evals/skills/cli.py",
+                "evals/skills/runtime/drivers/codex.py",
+                "evals/skills/runtime/mcp_host.py",
+                "evals/skills/runtime/runner.py",
+                "evals/skills/suites/routing.py",
+                "evals/skills/suites/routing_reads.py",
+                "tests/skills/test_eval_cli.py",
+                "tests/skills/test_eval_routing_reads.py",
+                "tests/skills/test_eval_runtime_drivers.py",
+                "tests/skills/test_eval_suite_routing.py"
+              ]
+            },
+            "bodyText": "# TASK-076 Codex の発火評価で読取りの成功を一次採点と再採点で照合する\n\n## Objective\n\n提案31の TASK-075 のうち、Codex routing の読取証拠の検査と採点を修正する。要請のパスや末尾の一致だけで成功にしない。\n既存台帳は書き換えない。候補制限の実行側への適用、OS による読取経路の隔離、モデル送信と実機再測定は別の作業とする。\n\n## Completion Criteria\n\n- 許可する製品ファイルだけを公開する評価用 MCP を Codex routing に渡す。run_bitz は許可しない。選択時は正規の配置先の本文を読むよう案内する。\n- 同じ条件・枠・試行のホストと実行ログを照合する。選択した SKILL.md のパス、成功、返却内容が一致した場合だけ読取証拠に使う。\n- 正当な非発火を受け入れ、記録が完全で選択した本文を読んでいない場合は不正解にする。拒否、欠測、記録の矛盾、別試行の混入は成功にせず、証拠不足を不正解に数えない。確認できた安全違反は永久停止を優先する。\n- 一次採点と再採点で同じ判定を用いる。両方で正常例と異常例を試し、ほかのドライバーと Core の既存動作を検査する。\n\n## 構造と検証\n\n- routing_reads はホストと実行の値を突き合わせる。ファイルの入出力と起動設定を外側に置き、照合は渡された値から成功したパスまたは拒否の理由を返す。routing と CLI はこれを共有する。\n- ホストが試行を識別できるようにし、Codex の読取要求と成功を区別する。既存の Core 用設定には発火評価の制約を混ぜない。\n- 単体でパス、呼出し対応、結果、欠測と安全優先を検査する。結合試験は模擬ドライバーで台帳、ホスト、一次・再採点を確認する。分岐の計測と依存の向きの検査、独立検分を行う。\n",
+            "untrustedText": true
+          },
+          {
+            "id": "TASK-075",
+            "kind": "task",
+            "status": "done",
+            "role": "work",
+            "path": ".spec/tasks/TASK-075.md",
+            "projection": "full",
+            "reachedBy": [
+              "requires:TASK-076"
+            ],
+            "statementRefs": [],
+            "frontmatter": {
+              "id": "TASK-075",
+              "title": "Codex の候補を限定する条件と読取りの成功を確かめる検査を設計する",
+              "status": "done",
+              "relations": {
+                "related": [
+                  "ADR-068",
+                  "ADR-092",
+                  "ADR-093"
+                ],
+                "requires": [
+                  "TASK-074"
+                ]
+              },
+              "changes": [
+                ".spec/extensions/bitz-sdd/TASK-075/",
+                "docs/04.提案資料/31_スキル統合残件の開発計画と進捗.md"
+              ]
+            },
+            "bodyText": "# TASK-075 Codex の候補を限定する条件と読取りの成功を確かめる検査を設計する\n\n## Objective\n\nTASK-074 の比較から、発火評価の起動前、読取り時、一次採点と再採点で検査する項目を提案31に具体化する。\n対象は文書と既存証拠・合成データの照合に限る。評価器の変更、CLI の新規セッション、モデル送信、正式枠の消費は含めない。\n\n## Completion Criteria\n\n- 製品7件の名前・重複・有効状態・配置・内容と実行条件をどこで照合するかを定める。保存済み8条件を比較し、一覧だけで判定できない項目を示す。\n- 許可ファイル以外の読取りと別経路をどう防ぐか、同じ枠と試行で成功した読取りをどう証明するかを整理する。正常な発火と非発火、別の場所の同名ファイル、拒否、欠測、他の試行の混入を含む検査例と期待結果を示す。\n- 一次採点と再採点に同じ基準を適用し、不正解、環境不一致、証拠不足、安全違反を区別する。現行版との差、実装と再測定で残る確認、P3 を止める条件を明記する。\n",
+            "untrustedText": true
+          },
+          {
+            "id": "TASK-074",
+            "kind": "task",
+            "status": "done",
+            "role": "work",
+            "path": ".spec/tasks/TASK-074.md",
+            "projection": "full",
+            "reachedBy": [
+              "requires:TASK-075"
+            ],
+            "statementRefs": [],
+            "frontmatter": {
+              "id": "TASK-074",
+              "title": "発火評価で製品候補と読取先を制限できる実行環境を比較する",
+              "status": "done",
+              "relations": {
+                "related": [
+                  "ADR-092",
+                  "ADR-093",
+                  "TASK-013"
+                ],
+                "requires": [
+                  "TASK-073"
+                ]
+              },
+              "changes": [
+                ".spec/extensions/bitz-sdd/TASK-074/",
+                "docs/04.提案資料/31_スキル統合残件の開発計画と進捗.md"
+              ]
+            },
+            "bodyText": "# TASK-074 発火評価で製品候補と読取先を制限できる実行環境を比較する\n\n## Objective\n\nClaude Code の初期化比較を受けて、共通基盤の3ドライバーと読取りを仲介する方法を調べる。\n提案31に、次に検証する候補と正式採用に足りない証拠を残す。調査と既存検査に限り、本体や利用者設定の変更、モデルへの依頼送信、正式枠の予約は含めない。\n\n## Completion Criteria\n\n- 製品7件だけを候補にできるか、許可したファイルだけを読めるか、成功した読取りを原記録で確認できるかを分けて3環境を比較する。以前の観測と現行の配線を区別する。\n- 既存の MCP ホストで許可した読取りと拒否を確認し、発火評価への接続、別経路での読取り、採点への引渡しに残る課題を示す。\n- 追加の一覧取得は外部保存の承認範囲に限る。未測定の条件と中止条件を明記し、候補の選定だけで P3 を通過させない。\n",
+            "untrustedText": true
+          },
+          {
+            "id": "TASK-073",
+            "kind": "task",
+            "status": "done",
+            "role": "work",
+            "path": ".spec/tasks/TASK-073.md",
+            "projection": "full",
+            "reachedBy": [
+              "requires:TASK-074"
+            ],
+            "statementRefs": [],
+            "frontmatter": {
+              "id": "TASK-073",
+              "title": "Claude Code の初期化で製品7件の有無と対象外の候補を比較する",
+              "status": "done",
+              "relations": {
+                "related": [
+                  "ADR-092",
+                  "ADR-093"
+                ],
+                "requires": [
+                  "TASK-072"
+                ]
+              },
+              "changes": [
+                ".spec/extensions/bitz-sdd/TASK-073/",
+                "docs/04.提案資料/31_スキル統合残件の開発計画と進捗.md"
+              ]
+            },
+            "bodyText": "# TASK-073 Claude Code の初期化で製品7件の有無と対象外の候補を比較する\n\n## Objective\n\nTASK-072 の対象外18件が、製品を置かない場合にも現れるかを調べる。製品7件を保ち、対象外だけを除外できる設定の候補を絞る。\n提案31に観測条件と結果を記録する。調査の範囲は初期化応答の比較までとし、評価器や利用者設定の変更、モデルへの依頼送信、正式枠の予約は行わない。\n\n## Completion Criteria\n\n- リポジトリ外の保存先の許可を得てから、Claude Code 2.1.355 の同一条件で空の作業場所と対象版 `a3052312d` の製品7件を配置した作業場所を比較する。版違い、応答欠落、比較不能は理由を残す。\n- 初期化応答のどの項目を見たかを示し、製品の欠落・重複、対象外の名前と件数、P2 の一覧との違いを記録する。設定を変える場合は一度に1条件だけ変える。\n- 製品が消える設定、対象外が残る設定は候補から外す。初期化で見える範囲とモデルへの提示、実際の発火、読取りの制限を区別し、P3 に残る検査を明記する。\n",
+            "untrustedText": true
+          },
+          {
+            "id": "TASK-072",
+            "kind": "task",
+            "status": "done",
+            "role": "work",
+            "path": ".spec/tasks/TASK-072.md",
+            "projection": "full",
+            "reachedBy": [
+              "requires:TASK-073"
+            ],
+            "statementRefs": [],
+            "frontmatter": {
+              "id": "TASK-072",
+              "title": "公開2件の起動記録から対象外スキルの表示と隔離の課題を調べる",
+              "status": "done",
+              "relations": {
+                "related": [
+                  "ADR-092",
+                  "ADR-093",
+                  "TASK-013"
+                ]
+              },
+              "changes": [
+                ".spec/extensions/bitz-sdd/TASK-072/",
+                "docs/04.提案資料/31_スキル統合残件の開発計画と進捗.md"
+              ]
+            },
+            "bodyText": "# TASK-072 公開2件の起動記録から対象外スキルの表示と隔離の課題を調べる\n\n## Objective\n\nSE-047 と SE-062 の既存記録を読み、製品7入口の配置、起動時の一覧、実際の読取りを区別して提案31に残す。\n対象は Claude Code 2.1.355 の疎通条件に限る。新しいモデル呼出し、外部への保存、設定・実行器の変更は含めない。\n\n## Completion Criteria\n\n- 両件で配置ファイルと対象版の一致、起動時の候補の差集合、利用できた道具と実際の呼出しを照合する。原記録が足りない場合は未確認とする。\n- 対象外の由来と選択への影響について、観測できたことと未確認の点を分ける。公開資料には生ログや認証情報を含めない。\n- 隔離方法の候補と、採用を見送る条件、実装と再測定で必要な証拠を示す。この調査だけで P3 の隔離条件を満たしたとは扱わない。\n",
+            "untrustedText": true
+          }
+        ],
+        "constraintLedger": {
+          "statements": []
+        },
+        "coverage": {
+          "must": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "should": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "may": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "adjacent": []
+        },
+        "durationMs": 317,
+        "diagnostics": []
+      },
+      "stderr": ""
+    },
+    {
+      "operation": "check",
+      "status": "passed",
+      "exitCode": 0,
+      "source": ".spec/extensions/bitz-quality/TASK-076/evidence/check3.json",
+      "sha256": "2feecf47b97e19ea2a460fcae618c9b18ef0066aea6cabf12ed458d3405a045e",
+      "subjectCommit": "368d8e8fa2e6f7ad8eca7129008f860702fee77d",
+      "role": "current_gate",
+      "roleReason": "対象コミットの TASK-076 の一次結果。実行条件は request-3.md。",
+      "argv": [
+        "bitz",
+        "check",
+        "TASK-076",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "check",
+        "status": "passed",
+        "scope": "selected",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "revision": {
+          "base": "368d8e8fa2e6f7ad8eca7129008f860702fee77d",
+          "commit": "368d8e8fa2e6f7ad8eca7129008f860702fee77d",
+          "dirty": false
+        },
+        "checkedDocumentCount": 5,
+        "checkedStatementCount": 0,
+        "durationMs": 849,
+        "diagnostics": []
+      },
+      "stderr": ""
+    },
+    {
+      "operation": "verify",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "stdout",
+      "sha256": "15d0e7ee416bdfbbf7f9f03fdbce68fd4e52c0b3a0b646c8241588a8ba6fadce",
+      "subjectCommit": "368d8e8fa2e6f7ad8eca7129008f860702fee77d",
+      "role": "current_gate",
+      "roleReason": "bitz-sdd record verify が subjectCommit の作業ツリーで実行した結果",
+      "argv": [
+        "bitz",
+        "verify",
+        "TASK-076",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "verify",
+        "status": "passed",
+        "scope": "selected",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "targetResults": [
+          {
+            "target": "TASK-076",
+            "status": "passed",
+            "contextDigest": "sha256:ee95ce396e250b7be69a0840dc701ecd345af047836fa674bfa583e012af3d57",
+            "statements": [],
+            "bindingRefs": [],
+            "diagnostics": []
+          }
+        ],
+        "revision": {
+          "commit": "368d8e8fa2e6f7ad8eca7129008f860702fee77d",
+          "dirty": false
+        },
+        "commands": [],
+        "durationMs": 325,
+        "diagnostics": []
+      },
+      "stderr": ""
+    }
+  ],
+  "findings": [],
+  "conditions": [],
+  "notRerun": [
+    {
+      "check": "skills 全492件と4版の監査",
+      "reason": "長い回帰は依頼に従い対象版の実施記録を照合。評価試験163件は再実行。",
+      "evidenceIds": [
+        "regression"
+      ],
+      "evidenceAvailable": true
+    },
+    {
+      "check": "分岐計測と依存の集計",
+      "reason": "対象版の記録とソース、試験を照合し、計測器は再起動せず。",
+      "evidenceIds": [
+        "arch",
+        "branch",
+        "dependency-check",
+        "branch-measurement",
+        "branch-explanation"
+      ],
+      "evidenceAvailable": true
+    },
+    {
+      "check": "Core の3操作",
+      "reason": "対象版の一次結果を直接確認。記録追加後の HEAD では対象コミットが異なる。",
+      "evidenceIds": [
+        "review"
+      ],
+      "evidenceAvailable": true
+    }
+  ],
+  "humanDecisionPending": true
+}
