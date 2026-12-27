@@ -1,7 +1,7 @@
 ---
 id: TASK-078
 title: Codex の候補一覧と製品本文を分ける起動構成を検証する
-status: open
+status: done
 relations:
   requires: [TASK-077]
   related: [ADR-068, ADR-092, ADR-093]
