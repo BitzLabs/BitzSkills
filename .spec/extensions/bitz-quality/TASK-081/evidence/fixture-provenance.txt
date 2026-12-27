@@ -1,6 +1,6 @@
-対象: 82d7814b98891a09090d467afcc7afae0b187bc8
+対象: 78f4d020b965a8fe4c974dbaac2e9f579282d9fa
 fixture を作った時点の plugins/bitz-sdd/src に ids の実装はない:
-$ git grep -n 'ids-next\|ids_rules' 82d7814b98891a09090d467afcc7afae0b187bc8 -- plugins/bitz-sdd/src
+$ git grep -n 'ids-next\|ids_rules' 78f4d020b965a8fe4c974dbaac2e9f579282d9fa -- plugins/bitz-sdd/src
 （0件）
 既存の expected.json の変更は toolVersion だけ:
     893 -    "toolVersion": "0.21.0",

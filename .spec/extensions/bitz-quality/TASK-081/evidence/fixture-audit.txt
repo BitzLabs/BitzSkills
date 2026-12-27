@@ -1,4 +1,4 @@
-対象: 82d7814b98891a09090d467afcc7afae0b187bc8
+対象: 78f4d020b965a8fe4c974dbaac2e9f579282d9fa
 $ uv run fixtures/bitz-sdd/validate_fixtures.py
   TASK-RISK-REQUIRED: 陽性 1、陰性 6
   TASK-SIZE: 陽性 2、陰性 3

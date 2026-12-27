@@ -1,4 +1,4 @@
-対象: 82d7814b98891a09090d467afcc7afae0b187bc8
+対象: 78f4d020b965a8fe4c974dbaac2e9f579282d9fa
 Draft 2020-12 として妥当
 next passed → 受け入れる
 check failed → 受け入れる
