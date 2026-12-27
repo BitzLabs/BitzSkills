@@ -37,3 +37,9 @@ Ran 548 tests in 58.604s
 
 OK
 tests/tools、tests/bitz-sdd、fixtures に関わるファイルは、前の実行から変えていない。
+
+# TECH-005 の再承認の後（2026-12-28、2f3be7886）
+== tests/tools の全件
+Ran 309 tests in 146.566s
+
+OK
