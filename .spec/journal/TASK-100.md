@@ -35,3 +35,10 @@
 - 行ったこと: 独立レビュー（quality-review）を第5回まで受けた。sdd-converge で、完了条件、試験、verify、最終の差分、レビューの結果を照合した
 - 検証と結果: 第5回は ready（critical 0・major 0・minor 0・info 1）。verify は passed
 - 次に行うこと: task done と、PLAN-029 の P2 の通過の下見
+
+## 2026-12-27T20:14:24+09:00
+- 状態: 訂正
+- 行ったこと: main の取り込み（3e5a350ed）で品質の証拠と verify が古くなったので、verify を採り直し、最終の証拠の独立レビュー（quality-review）を受けた
+- 検証と結果: verify は passed。最終の証拠は ready_with_conditions（critical 0・major 0・minor 1・info 1）で、指摘は PR の本文と経過の書き足しだった
+- 訂正の理由: 完了の後に証拠を確かめ直したことが、前の記録の「次に行うこと」に含まれていなかった
+- 次に行うこと: なし
