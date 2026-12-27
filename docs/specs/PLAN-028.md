@@ -14,7 +14,7 @@
 | 状態 | `active` |
 | 元パス | `.spec/plans/PLAN-028.md` |
 | 宣言関係 | exit: [ADR-114](ADR-114.md), exit: [REQ-034](REQ-034.md), related: [ADR-114](ADR-114.md), related: [REQ-034](REQ-034.md) |
-| 逆引き関係 | x-plan ← [TASK-081](../archive/TASK-081.md) (`PLAN-028`), x-plan ← [TASK-082](TASK-082.md) (`PLAN-028`), x-plan ← [TASK-083](TASK-083.md) (`PLAN-028`) |
+| 逆引き関係 | x-plan ← [TASK-081](../archive/TASK-081.md) (`PLAN-028`), x-plan ← [TASK-082](../archive/TASK-082.md) (`PLAN-028`), x-plan ← [TASK-083](TASK-083.md) (`PLAN-028`) |
 
 
 # PLAN-028 bitz-sdd に、ほかのブランチも見て番号の空きと重なりを確かめる ids を加える（提案50 W7）

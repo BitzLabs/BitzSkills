@@ -14,7 +14,7 @@
 | 状態 | `done` |
 | 元パス | `.spec/tasks/TASK-081.md` |
 | 宣言関係 | addresses: [REQ-034:AC-01](../specs/REQ-034.md), addresses: [REQ-034:AC-02](../specs/REQ-034.md), addresses: [REQ-034:AC-03](../specs/REQ-034.md), addresses: [REQ-034:AC-04](../specs/REQ-034.md), addresses: [REQ-034:AC-05](../specs/REQ-034.md), addresses: [REQ-034:AC-06](../specs/REQ-034.md), addresses: [REQ-034:AC-07](../specs/REQ-034.md), addresses: [REQ-034:AC-08](../specs/REQ-034.md), addresses: [REQ-034:AC-09](../specs/REQ-034.md), addresses: [REQ-034:AC-10](../specs/REQ-034.md), addresses: [REQ-034:AC-11](../specs/REQ-034.md), addresses: [REQ-034:AC-12](../specs/REQ-034.md), x-plan: [PLAN-028](../specs/PLAN-028.md) |
-| 逆引き関係 | requires ← [TASK-082](../specs/TASK-082.md) (`TASK-081`) |
+| 逆引き関係 | requires ← [TASK-082](TASK-082.md) (`TASK-081`) |
 
 
 # TASK-081 番号の空きと重なりを確かめる ids の規範・スキーマ・受入れ fixture を作る
