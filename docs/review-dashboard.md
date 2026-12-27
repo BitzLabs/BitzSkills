@@ -9,6 +9,7 @@
 | [ADR-115](specs/ADR-115.md) | ADR | `proposed` | レビューと委譲の手順の正本を配布するスキルの参照資料に置く |
 | [PLAN-029](specs/PLAN-029.md) | PLAN | `draft` | レビューと委譲の手順を配布するスキルへ移し、AGENTS.md を絞る（提案50 の段3） |
 | [REQ-035](specs/REQ-035.md) | REQ | `draft` | 独立のレビューと委譲の手順を、配布するスキルの参照資料で同じに使えるようにする |
+| [REQ-036](specs/REQ-036.md) | REQ | `draft` | AGENTS.md を常に守る決まりと参照先に絞り、レビューと委譲は固定した複製の資料に従う |
 
 ## 未テスト MUST 規範文
 

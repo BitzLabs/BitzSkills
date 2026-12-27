@@ -9,7 +9,7 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 | 種別 | 状態 | 件数 |
 |---|---|---|
 | REQ | `approved` | 34 |
-| REQ | `draft` | 1 |
+| REQ | `draft` | 2 |
 | TECH | `approved` | 28 |
 | ADR | `accepted` | 103 |
 | ADR | `proposed` | 1 |
@@ -230,6 +230,7 @@ graph LR
   REQ_033["REQ-033#58; bitz-sdd journal の訂正記録で理由の項目名を訂正の理由として分離する"]
   REQ_034["REQ-034#58; ほかのブランチとワークツリーも見て、文書の空き番号を示し、番号の重なりを見つける"]
   REQ_035["REQ-035#58; 独立のレビューと委譲の手順を、配布するスキルの参照資料で同じに使えるようにする"]
+  REQ_036["REQ-036#58; AGENTS.md を常に守る決まりと参照先に絞り、レビューと委譲は固定した複製の資料に従う"]
   TASK_001["TASK-001#58; 明示reportの保存をdirectory fd基準の操作へ改める"]
   TASK_002["TASK-002#58; linksとgraphの規範とスキーマを書く"]
   TASK_003["TASK-003#58; linksとgraphのfixtureを作る"]
@@ -770,6 +771,8 @@ graph LR
   PLAN_029 -->|related| ADR_115
   PLAN_029 -->|exit| REQ_035
   PLAN_029 -->|related| REQ_035
+  PLAN_029 -->|exit| REQ_036
+  PLAN_029 -->|related| REQ_036
   REQ_011 -->|related| REQ_010
   REQ_015 -->|related| REQ_009
   REQ_015 -->|related| REQ_010
@@ -815,10 +818,12 @@ graph LR
   REQ_032 -->|related| REQ_029
   REQ_033 -->|related| REQ_009
   REQ_034 -->|related| REQ_010
-  REQ_035 -->|related| REQ_006
   REQ_035 -->|related| REQ_014
   REQ_035 -->|related| REQ_023
   REQ_035 -->|related| REQ_034
+  REQ_035 -->|related| REQ_036
+  REQ_036 -->|related| REQ_006
+  REQ_036 -->|related| REQ_035
   TASK_001 -->|addresses| REQ_003
   TASK_002 -->|x-plan| PLAN_001
   TASK_002 -->|addresses| REQ_004

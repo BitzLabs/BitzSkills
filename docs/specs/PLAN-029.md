@@ -13,7 +13,7 @@
 | 種別 | PLAN |
 | 状態 | `draft` |
 | 元パス | `.spec/plans/PLAN-029.md` |
-| 宣言関係 | exit: [ADR-115](ADR-115.md), exit: [REQ-035](REQ-035.md), related: [ADR-115](ADR-115.md), related: [REQ-035](REQ-035.md) |
+| 宣言関係 | exit: [ADR-115](ADR-115.md), exit: [REQ-035](REQ-035.md), exit: [REQ-036](REQ-036.md), related: [ADR-115](ADR-115.md), related: [REQ-035](REQ-035.md), related: [REQ-036](REQ-036.md) |
 | 逆引き関係 | - |
 
 
@@ -21,7 +21,7 @@
 
 ## 目的
 
-[提案50](../../docs/04.提案資料/50_GitHub支援の開発の振り返りとスキル・レビューの改善案.md) §6 の段3を、ADR-115 の方法で行う（REQ-035）。
+[提案50](../../docs/04.提案資料/50_GitHub支援の開発の振り返りとスキル・レビューの改善案.md) §6 の段3を、ADR-115 の方法で行う（REQ-035、REQ-036）。
 
 ## 移すものの一覧
 
@@ -43,15 +43,22 @@
 
 ## 進め方
 
-- **P1**: ADR-115、REQ-035、本書を独立に検分し、利用者が承認する。承認と同じ作業で、章立ての設定に加え、本書を `active` にする。
+- **P1**: ADR-115、REQ-035、REQ-036、本書を独立に検分し、利用者が承認する。承認と同じ作業で、章立ての設定に加え、本書を `active` にする。
 - **P2 と P3 は、1つのブランチと1つの PR で行う**。正本を加えたコミットを固定先にし、同じ PR で参照に替える（ADR-115 の `Decision` 5）。TASK は承認の後に作る。本文は司令塔が書く。
-- **P2** の予定の TASK は次の3つとする。
-  1. 規則の一覧、レビューの資料3つ、`quality-review` の本文、試験（Q2）
-  2. 委譲の資料、番号の節、`sdd-implement`・`sdd-plan`・`github-pr` の文、試験（Q2）
-  3. 事情を知らない担当による確認（Q1）。1 と 2 の独立のレビューの前に行い、結果を依頼文の証拠に書く。Claude Code で行い、Codex でも1回行う。Codex の起動は、その前に回数と書き込む場所を示して承認を得る
+- **P2** の予定の TASK は次の2つとする。
+  1. 規則の一覧、レビューの資料3つ、委譲の資料、番号の節、4つのスキル（`quality-review`、`sdd-implement`、`sdd-plan`、`github-pr`）の本文、試験（Q2、REQ-035）。分けると、後の TASK の試験の登録が先の TASK の証拠を古くするので、1つにまとめる（PLAN-010 と同じ）
+  2. 事情を知らない担当による確認（Q1）。1 の本文と試験をコミットした後、1 の独立のレビューの前に行い、結果を依頼文の証拠に書く。`requires` に 1 を入れない（互いに待って止まるため）。レビューで手順の意味を直したら、直した手順だけをもう一度行う。
+     Claude Code で行い、Codex でも1回行う。Codex の起動は、その前に回数と書き込む場所を示して承認を得る
 - **P3** の予定の TASK は次の2つとし、どちらも Q2 とする。
-  1. 固定した複製と導入の案内を、正本を加えたコミットへ進める（提案48 §7。`bitz-sdd` は `ids` のある版になる）
-  2. `AGENTS.md` と `agents/` を、参照と差分に替え、守りの設定に新しい場所を加える
+  1. 固定した複製と導入の案内を、P2 を通過した後の、正本を最後に変えたコミットへ進める（提案48 §7。`bitz-sdd` は `ids` のある版になる）
+  2. `AGENTS.md` と `agents/` を、参照と差分に替え、守りの設定に新しい場所を加える（REQ-036）。`AGENTS.md`、`CLAUDE.md`、`.codex/instructions.md`、`agents/*.md`（`worker.md` と `fixture-author.md` を含む）から、移した節と節の番号を指す文を検索し、新しい場所に直す
+- P3 で正本を直したら、P2 の記録を採り直し、固定先と複製を進め直す。統合の承認を求める直前に、次の出力が空であることを確かめる（`'plugins/*/skills'` の形では、差があっても0件になる）。
+
+  ```text
+  git diff --stat <固定先> HEAD -- plugins/bitz-core/skills plugins/bitz-sdd/skills plugins/bitz-quality/skills plugins/bitz-quality/schemas plugins/bitz-quality/examples
+  ```
+
+- 新しい版の `bitz-sdd` の導入は、統合の後に行う。PR の本文にも書く。
 - `main` を取り込む時と、統合の承認を求める直前に、移す元の文書が `main` で変わっていないかを `git diff` で確かめ、変わっていれば、正本に加えるか差分として残すかを決める。
 - 7つのスキルの `description` は変えない。並行する PLAN-026 は、評価の基盤の整備の段階にある。正式な評価の開始の判断（同 P5）の前に統合を終え、評価の対象を移した後の版にする。間に合わなければ、どちらの版を測るかを利用者に尋ねる。
 - `TASK` の番号は、並行する作業が続けて使っているので、`TASK-100` から取る。
@@ -91,6 +98,7 @@
 | `TERM-PROD-004` | 公開操作 | `context`, `check`, `verify`, `doctor` | Coreが提供する4つの操作 |
 | `TERM-PROD-006` | スキル | `bitz-sdd` | Agent Pluginsの`skills/`に置く自然言語の手順で、アダプターの一形態。通常の利用では`bitz-core`とSDD用のスキル（`bitz-sdd`）を導入する |
 | `TERM-PROD-007` | プラグイン | `bitz-core`, `bitz-sdd` | Agent Plugins準拠の配布単位。`bitz-core`、`bitz-sdd`、任意の独立した拡張がある |
+| `TERM-REL-002` | 関係型 | `requires`, `refines`, `addresses`, `supersedes`, `related` | 関係の種類。本文では識別子で書く |
 | `TERM-REL-024` | 役割 | `role`, `documentRole` | 閉包に含まれる文書の分類。TECH-001 §1.2 の表の上から最初に当てはまるものを使う |
 | `TERM-RES-001` | 結果 | `schemas/result.schema.json` | すべての操作が共有する結果の形 |
 | `TERM-RES-010` | 診断コード | `code` | 診断の永続的な識別子。基本の形は`<OWNER>-<AREA>-<NNN>`。再利用と意味の変更を禁止する |
