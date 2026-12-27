@@ -1,7 +1,192 @@
-対象: 78f4d020b965a8fe4c974dbaac2e9f579282d9fa
-fixture を作った時点の plugins/bitz-sdd/src に ids の実装はない:
-$ git grep -n 'ids-next\|ids_rules' 78f4d020b965a8fe4c974dbaac2e9f579282d9fa -- plugins/bitz-sdd/src
+対象: bf01c2017f9764c662c8b66c6265c64236e37e21
+fixture を加えたコミット c261cada700525d3d3470dad475e0b4259cf47fa の時点の plugins/bitz-sdd/src に ids の実装はない:
+$ git grep -n 'ids-next\|ids_rules' c261cada700525d3d3470dad475e0b4259cf47fa -- plugins/bitz-sdd/src
 （0件）
-既存の expected.json の変更は toolVersion だけ:
+c261cada700525d3d3470dad475e0b4259cf47fa から対象まで、fixtures/bitz-sdd は変わっていない:
+$ git diff --stat c261cada700525d3d3470dad475e0b4259cf47fa bf01c2017f9764c662c8b66c6265c64236e37e21 -- fixtures/bitz-sdd
+（差なし）
+c261cada700525d3d3470dad475e0b4259cf47fa での既存の expected.json の変更は toolVersion だけ:
+     24 +            "kind": "branch",
+     26 +            "kind": "worktree-files",
+     24 +            "kind": "worktree-head",
+     74 +            "name": "master",
+     50 +            "worktree": "."
+     24 +            "worktree": null
+      1 +          ".spec/decisions/2026/ADR-002.md"
+      1 +          ".spec/decisions/ADR-001.md"
+      1 +          ".spec/notes/NOTE-002-a.md"
+      1 +          ".spec/plans/MS-002.md"
+      1 +          ".spec/plans/PLAN-002.md"
+      1 +          ".spec/requirements/REQ-001.md"
+      1 +          ".spec/requirements/a/REQ-002.md"
+      1 +          ".spec/tasks/TASK-001.md"
+      1 +          ".spec/tasks/TASK-002-b.md",
+      4 +          ".spec/tasks/TASK-002.md"
+      1 +          ".spec/tasks/TASK-003.md"
+      1 +          ".spec/tasks/TASK-007.md"
+      1 +          ".spec/tasks/TASK-0081.md"
+      1 +          ".spec/tasks/TASK-1000.md"
+      1 +          ".spec/tasks/b/TASK-999.md"
+      1 +          ".spec/tasks/sub/TASK-002-a.md"
+      1 +          ".spec/technical/c/TECH-002.md"
+      3 +          "id": "ADR-113",
+      3 +          "id": "MS-004",
+      3 +          "id": "NOTE-001",
+      3 +          "id": "PLAN-002",
+      3 +          "id": "REQ-012",
+      3 +          "id": "TASK-000",
+      6 +          "id": "TASK-001",
+      4 +          "id": "TASK-002",
+     12 +          "id": "TASK-003",
+      6 +          "id": "TASK-004",
+      3 +          "id": "TASK-005",
+      4 +          "id": "TASK-007",
+      3 +          "id": "TASK-0081",
+      3 +          "id": "TASK-081",
+      3 +          "id": "TASK-1000",
+      3 +          "id": "TASK-998",
+      3 +          "id": "TASK-999",
+      3 +          "id": "TECH-002",
+      3 +          "id": "TECH-005",
+      3 +          "path": ".spec/decisions/2026/ADR-113.md"
+      3 +          "path": ".spec/notes/NOTE-001-a.md"
+      3 +          "path": ".spec/plans/MS-004-x.md"
+      3 +          "path": ".spec/plans/PLAN-002.md"
+      3 +          "path": ".spec/requirements/auth/login/REQ-012-x.md"
+      3 +          "path": ".spec/tasks/TASK-000.md"
+      6 +          "path": ".spec/tasks/TASK-001.md"
+      4 +          "path": ".spec/tasks/TASK-002.md"
+      3 +          "path": ".spec/tasks/TASK-003-.x.md"
+      3 +          "path": ".spec/tasks/TASK-003-b.md"
+      6 +          "path": ".spec/tasks/TASK-004.md"
+      1 +          "path": ".spec/tasks/TASK-005-new.md"
+      2 +          "path": ".spec/tasks/TASK-005.md"
+      4 +          "path": ".spec/tasks/TASK-007.md"
+      3 +          "path": ".spec/tasks/TASK-081-a.md"
+      3 +          "path": ".spec/tasks/TASK-1000.md"
+      3 +          "path": ".spec/tasks/TASK-998.md"
+      3 +          "path": ".spec/tasks/TASK-999.md"
+      3 +          "path": ".spec/tasks/a/TASK-0081.md"
+      3 +          "path": ".spec/tasks/sub/TASK-003-a.md"
+      3 +          "path": ".spec/tasks/sub/deep/TASK-003-番号の確認.md"
+      3 +          "path": ".spec/technical/TECH-002.md"
+      3 +          "path": ".spec/technical/core/TECH-005.md"
+     74 +          "place": {
+     74 +          },
+      5 +        "code": "EXT-BASE-UNAVAILABLE",
+      3 +        "code": "EXT-GIT-UNAVAILABLE",
+      2 +        "code": "EXT-MULTI-UNSUPPORTED",
+      2 +        "code": "EXT-WORKSPACE-MISSING",
+      1 +        "id": "ADR-001",
+      1 +        "id": "ADR-002",
+      1 +        "id": "MS-002",
+      1 +        "id": "NOTE-002",
+      1 +        "id": "PLAN-002",
+      1 +        "id": "REQ-001",
+      1 +        "id": "REQ-002",
+      1 +        "id": "TASK-001",
+      5 +        "id": "TASK-002",
+      1 +        "id": "TASK-003",
+      1 +        "id": "TASK-007",
+      1 +        "id": "TASK-0081",
+      1 +        "id": "TASK-1000",
+      1 +        "id": "TASK-999",
+      1 +        "id": "TECH-002",
+     12 +        "line": null
+      1 +        "path": ".spec/bitz.yaml",
+     11 +        "path": null,
+     19 +        "paths": [
+      7 +        "severity": "error",
+      5 +        "severity": "warning",
+     19 +        ]
+     74 +        {
+     25 +        }
+     49 +        },
+      1 +      "ADR-001"
+      1 +      "ADR-114"
+      1 +      "MS-005"
+      1 +      "NOTE-001"
+      1 +      "NOTE-002"
+      1 +      "PLAN-003"
+      1 +      "REQ-013"
+      2 +      "TASK-001"
+      2 +      "TASK-002"
+      2 +      "TASK-003"
+      3 +      "TASK-004"
+      2 +      "TASK-005"
+      2 +      "TASK-006"
+      2 +      "TASK-008"
+      1 +      "TASK-082"
+      1 +      "TASK-1000"
+      1 +      "TASK-1000",
+      2 +      "TASK-1001"
+      1 +      "TASK-999",
+      1 +      "TECH-003"
+      1 +      "TECH-006"
+     25 +      "found": [
+      1 +      "number": 0,
+      3 +      "number": 1,
+      1 +      "number": 1000,
+      1 +      "number": 113,
+      1 +      "number": 12,
+      4 +      "number": 2,
+      3 +      "number": 3,
+      3 +      "number": 4,
+      3 +      "number": 5,
+      2 +      "number": 7,
+      1 +      "number": 81,
+      1 +      "number": 998,
+      1 +      "number": 999,
+      1 +      "refs": 0,
+     38 +      "refs": 1,
+     39 +      "worktreeFiles": 1
+      1 +      "worktreeHeads": 0,
+     38 +      "worktreeHeads": 1,
+     10 +      "{{commit:1}}"
+      1 +      "{{commit:2}}"
+     25 +      ]
+     31 +      {
+     21 +      }
+     10 +      },
+      9 +    "added": [
+     10 +    "added": [],
+     11 +    "base": [
+      8 +    "base": [],
+     12 +    "diagnostics": [
+     39 +    "diagnostics": []
+     28 +    "ids": [
+      4 +    "ids": [],
+      2 +    "kind": "ADR",
+      1 +    "kind": "MS",
+      3 +    "kind": "NOTE",
+      1 +    "kind": "PLAN",
+      1 +    "kind": "REQ",
+     22 +    "kind": "TASK",
+      2 +    "kind": "TECH",
+      7 +    "max": null,
+     25 +    "max": {
+     19 +    "operation": "ids-check",
+     32 +    "operation": "ids-next",
+     19 +    "overlaps": [],
+     12 +    "places": null,
+     39 +    "places": {
+     51 +    "schemaVersion": "1.0",
+     12 +    "status": "error",
+     39 +    "status": "passed",
+     51 +    "tool": "bitz-sdd",
+    944 +    "toolVersion": "0.22.0",
+     51 +    "unseen": [],
+     12 +    ]
+     48 +    ],
+     64 +    },
+     43 +  "exitCode": 0,
+     13 +  "exitCode": 3,
+     24 +  "exitCode": 4,
+     51 +  "result": {
+     24 +  "stderr": "nonempty"
+     24 +  "stdout": "empty",
+     51 +  "stdout": "json",
+      5 +  "stdout": "text"
+     51 +  }
     893 -    "toolVersion": "0.21.0",
-期待値と根拠の節の対応は fixtures/bitz-sdd/cases/README.md の表にある。
+実装した後、1209件すべてが一致した（TASK-082 の acceptance-fixtures.txt）。

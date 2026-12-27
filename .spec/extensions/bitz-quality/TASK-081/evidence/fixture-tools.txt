@@ -1,6 +1,6 @@
-対象: 78f4d020b965a8fe4c974dbaac2e9f579282d9fa
+対象: bf01c2017f9764c662c8b66c6265c64236e37e21
 $ uv run fixtures/run_fixture_tests.py --target bitz-sdd
-Ran 60 tests in 52.786s
+Ran 60 tests in 69.568s
 
 OK
 exit 0
