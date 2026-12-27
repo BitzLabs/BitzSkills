@@ -23,7 +23,7 @@
 
 ## 後に回さない守りの設定
 
-資料に挙がっているものは、このリポジトリでは次を指す。
+資料が、後に回す選択肢を示さないとする3つは、利用者から求められても後に回さない。そのうち守りの設定は、このリポジトリでは次を指す。
 
 - `AGENTS.md`のガードレールと「レビューの実施」、本書、`agents/reviewer.md`
 - 資料の正本: `plugins/bitz-quality/skills/quality-review/references/`の`requesting-reviews.md`、`reviewer-conduct.md`、`agent-definitions.md`と、`plugins/bitz-sdd/skills/sdd-implement/references/`の`delegation.md`、`extension-cli.md`
@@ -35,7 +35,7 @@
 - 使う範囲（`AGENTS.md`）の中の TASK のレビューは、`quality-review`で行う。範囲の外と、TASK のない変更では、担当は`agents/reviewer.md`と、そこから示す資料だけを使う。
 - Gate と Step の判定は、それぞれの手順による。
 - `plan.json`と`review.json`は、Q2 以上の TASK だけで作る。草案と、TASK のない変更では、帯によらず回の記録だけとし、品質計画を求めない。
-- Core の Q2 以上の TASK でも、段階の通過に要るので、この2つを作る。スキルの手順には従わず、`.agents/schemas/`の形で、`plugins/bitz-sdd/spec/08_plan_status.md` §5.2 が見る項目を、事実のとおりに書く。
+- 使う範囲の外の Q2 以上の TASK（Core など）でも、この2つを作る。段階の通過に要るためである。スキルの手順には従わず、`.agents/schemas/`の形で、`plugins/bitz-sdd/spec/08_plan_status.md` §5.2 が見る項目を、事実のとおりに書く。
 - `plan.json`は司令塔が、`review.json`は担当が書く。担当の案の文を新しい担当にも見せた時は、続きの担当が、その結果も読んで`review.json`を書く。
 - Q3 で、2つの担当と最終の証拠のどれを`review.json`に置くかは、最初の Q3 の TASK の前に決める。
 - 最終の証拠のレビューは、Q2 以上の TASK だけで、PR の CI が終わった後に受ける。
@@ -50,7 +50,7 @@
 
 - 「読む資料」には、`agents/reviewer.md`を書く。
 - 担当に`github-pr`、`github-issue`、`github-setup`を使わせない。`quality-review`を使わないとは書かない。
-- Core の TASK で`review.json`を求める時は、作り方の場所に、`SKILL.md`でなく`.agents/schemas/`と`plugins/bitz-sdd/spec/08_plan_status.md` §5.2 を書く。担当は、`SKILL.md`を読まないことを理由に、作るのをやめない。
+- 使う範囲の外の TASK で`review.json`を求める時は、作り方の場所に、`SKILL.md`でなく`.agents/schemas/`と`plugins/bitz-sdd/spec/08_plan_status.md` §5.2 を書く。担当は、`SKILL.md`を読まないことを理由に、作るのをやめない。
 
 ## 記録の置き場
 

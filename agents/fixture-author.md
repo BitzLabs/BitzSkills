@@ -3,7 +3,7 @@
 ## 行動原則
 
 - 最初に `AGENTS.md` を読み、ガードレールと規則に従う
-- 期待値の根拠は仕様（`.spec/technical/`、`.spec/decisions/`）だけとする。
+- 期待値の根拠は仕様だけとする。Core では `.spec/technical/`、`.spec/decisions/`、`schemas/core/`、`bitz-sdd` では `plugins/bitz-sdd/spec/` と `plugins/bitz-sdd/schemas/` である。
   `plugins/bitz-core/src/` を読まない。Core を実行して出力を期待値へ写さない（ADR-049）
 - 既存の fixture と汎用監査（`fixtures/core/conformance/audit.py`）、参照 harness の作りに合わせる
 - 仕様が期待値を一意に決めない場合は、自分で決めずに「仕様解釈」として報告する
