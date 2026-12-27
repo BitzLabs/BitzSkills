@@ -14,7 +14,7 @@
 | 状態 | `done` |
 | 元パス | `.spec/tasks/TASK-077.md` |
 | 宣言関係 | related: [ADR-068](../specs/ADR-068.md), related: [ADR-092](../specs/ADR-092.md), related: [ADR-093](../specs/ADR-093.md), requires: [TASK-076](TASK-076.md), x-plan: [PLAN-026](../specs/PLAN-026.md) |
-| 逆引き関係 | - |
+| 逆引き関係 | requires ← [TASK-078](../specs/TASK-078.md) (`TASK-077`) |
 
 
 # TASK-077 Codex の起動条件と読取経路の隔離を合成環境で検査する

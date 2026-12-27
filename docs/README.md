@@ -13,6 +13,7 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 | ADR | `accepted` | 102 |
 | ADR | `superseded` | 11 |
 | TASK | `done` | 77 |
+| TASK | `open` | 1 |
 | MS | `active` | 1 |
 | MS | `done` | 1 |
 | MS | `planned` | 1 |
@@ -301,6 +302,7 @@ graph LR
   TASK_075["TASK-075#58; Codex の候補を限定する条件と読取りの成功を確かめる検査を設計する"]
   TASK_076["TASK-076#58; Codex の発火評価で読取りの成功を一次採点と再採点で照合する"]
   TASK_077["TASK-077#58; Codex の起動条件と読取経路の隔離を合成環境で検査する"]
+  TASK_078["TASK-078#58; Codex の候補一覧と製品本文を分ける起動構成を検証する"]
   TECH_001["TECH-001#58; 用語集の多義語書き分け・訳語決定・改訂履歴・識別子改名表"]
   TECH_002["TECH-002#58; システム構成"]
   TECH_003["TECH-003#58; 品質属性と安全境界"]
@@ -1007,6 +1009,11 @@ graph LR
   TASK_077 -->|related| ADR_093
   TASK_077 -->|x-plan| PLAN_026
   TASK_077 -->|requires| TASK_076
+  TASK_078 -->|related| ADR_068
+  TASK_078 -->|related| ADR_092
+  TASK_078 -->|related| ADR_093
+  TASK_078 -->|x-plan| PLAN_026
+  TASK_078 -->|requires| TASK_077
   TECH_001 -->|related| REQ_009
   TECH_001 -->|related| REQ_015
   TECH_001 -->|related| REQ_018
