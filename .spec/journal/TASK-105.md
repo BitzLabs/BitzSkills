@@ -5,3 +5,11 @@
 - 行ったこと: sdd-plan で P3 の TASK を作り（草案の検分は3回）、sdd-implement で着手の条件を確かめ、quality-plan で品質計画（Q2）を作った。TECH-005 を、利用者の承認（2026-12-28）により draft に戻した
 - 検証と結果: context は passed_with_warnings（試験の登録がまだない AC の警告6件）、check は passed
 - 次に行うこと: 文書と配布の形を直し、版の検査の道具を作る
+
+## 2026-12-28T03:44:21+09:00
+- 状態: 進行中
+- 行ったこと: README、LICENSE、.claude-plugin/plugin.json、公開の手順（agents/release.md）、版の検査の道具、配布の形の試験を加え、外を指す参照をなくした。受入れの fixture の版の値は fixture-author に任せ、ほかは司令塔が書いた
+  - 気付き: [良い] fixture-author 2026-12-28｜版の値だけを替える作業で、規範の版の一覧に 0.22.1 がないことを知らせた｜規範に書き足した
+  - 気付き: [困った] bitz-sdd 0.22.0 の受入れの fixture｜動作を変えない版上げでも、944件の期待値を書き換える｜決まりどおり全件を替えた
+- 検証と結果: record verify は passed。受入れの fixture は1209件が一致。TECH-005 は draft なので、tests/tools の1件（27件の TECH が approved であること）だけが失敗する
+- 次に行うこと: 独立のレビュー（quality-review）。その後、TECH-005 の再承認を利用者に求める
