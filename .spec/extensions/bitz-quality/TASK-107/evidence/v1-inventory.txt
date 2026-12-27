@@ -1,4 +1,7 @@
 # 利用者の環境の1系（2026-12-28 に読み取りだけで調べた。名前と版だけ）
-Claude Code: installed_plugins.json、known_marketplaces.json、settings.json に bitz の名前はない
+1系の7つの名前（v1-final の plugins/）: bitz-ddd、bitz-env、bitz-flow、bitz-quality、bitz-sdd、plugin-creator、skill-creator
+Claude Code: installed_plugins.json、known_marketplaces.json、settings.json に、登録も有効な1系もない。前に取り除いた写しが、使わない印（.orphaned_at）付きで6つ残る（~/.claude/plugins/cache/bitzskills。約9.6MB）
 Codex: config.toml の marketplaces.bitzskills（ref v1-final）と、有効な6つ（bitz-ddd 0.3.0、bitz-env 0.8.1、bitz-flow 0.12.16、bitz-sdd 3.15.2、plugin-creator 1.4.0、skill-creator 0.5.3。版は写しの置き場の名前による）。hooks.state に bitz-env の2行（pre_tool_use、session_start）
-Antigravity: ~/.gemini の下（深さ6まで）に bitz の名前のファイルはない（作業の写しと会話の記録を除く）
+Antigravity: プラグインの置き場（~/.gemini/config/plugins）は空。~/.gemini の下（深さ7まで。作業の写しと会話の記録を除く）に、1系の7つの名前のディレクトリはない
+1系が保存したデータ: Codex の置き場に、登録の写し（.tmp/marketplaces/bitzskills）とプラグインの写し（plugins/cache/bitzskills）のほかには見つからない
+config.toml の50項目のうち、1系は12項目（登録3、有効の設定6、信頼した hook の記録3）
