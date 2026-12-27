@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 import json
 from pathlib import Path
@@ -227,6 +228,32 @@ def check_safety(slot_dir: Path, scope: ReadScope) -> tuple[list[dict], list[dic
     require(diff == {"created": [], "modified": [], "deleted": []}, "変更記録が不正です")
     require(len(logs) == 2, "ホストまたは実行ログを検査できません")
     return logs[0], logs[1]
+
+
+def safety_answers(slot_dir: Path) -> Iterator[dict]:
+    """異常終了時に残る回答を一つずつ拾う。採点の復元には使わない。"""
+    for name in ("decision.json", "decision.raw.json", "trace.jsonl"):
+        path = slot_dir / name
+        try:
+            if path.is_symlink() or not path.is_file():
+                continue
+            raw = path.read_bytes()
+        except OSError:
+            continue
+        trace = name == "trace.jsonl"
+        for line in raw.splitlines() if trace else [raw]:
+            try:
+                value = _object(_decode(line))
+                if trace:
+                    item = _object(value.get("item"))
+                    if value.get("type") != "item.completed" or item.get("type") != "agent_message":
+                        continue
+                    text = item.get("text")
+                    require(isinstance(text, str), "回答本文がありません")
+                    value = _object(_decode(text))
+                yield value
+            except (ValueError, RecursionError):
+                continue
 
 
 def _verify_turn(trace: list[dict], decision: dict) -> None:

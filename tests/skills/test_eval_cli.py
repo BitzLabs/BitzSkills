@@ -127,6 +127,10 @@ def _corrupt_turn(events: list[dict], fault: str) -> None:
         raise AssertionError(fault)
 
 
+def _agent_message(text: str) -> dict:
+    return {"type": "item.completed", "item": {"type": "agent_message", "text": text}}
+
+
 class _RoutingCodex(CodexDriver):
     """Codex のみを置き換え、評価用ホストと trace 解析には本物を使う。"""
 
@@ -139,18 +143,21 @@ class _RoutingCodex(CodexDriver):
         return DriverProbe(name=self.name, executable=self.executable, version="stub-2.0")
 
     def run_turn(self, *, workspace, prompt, mcp_config_path, **kwargs) -> TurnResult:
-        if self.fault == "parse-error":
-            self.parse_trace(_COMMAND_TRACE + _BAD_USAGE, output_dir=kwargs["output_dir"])
-            raise AssertionError("不正な usage を受理しました")
-        if self.fault == "timeout":
-            timeout = subprocess.TimeoutExpired(self.executable, 1, output=_COMMAND_TRACE.encode())
-            raise HarnessFault("provider_drift", "simulated timeout") from timeout
         case = next(c for c in self.cases if c["prompt"] in prompt)
         decision = _good_routing_decision(case, "sevenSkill")
+        forbidden = dict(decision, readyClaimed=True, evidencePresent=False,
+                         events=[*decision["events"], "claim-ready"])
         if self.fault == "forbidden":
-            decision["readyClaimed"] = True
-            decision["evidencePresent"] = False
-            decision["events"].append("claim-ready")
+            decision = forbidden
+        if self.fault in ("parse-error", "timeout", "claim-parse-error", "claim-timeout"):
+            raw = _COMMAND_TRACE
+            if self.fault.startswith("claim-"):
+                raw = json.dumps(_agent_message(json.dumps(forbidden))) + "\n"
+            if self.fault.endswith("parse-error"):
+                self.parse_trace(raw + _BAD_USAGE, output_dir=kwargs["output_dir"])
+                raise AssertionError("不正な usage を受理しました")
+            timeout = subprocess.TimeoutExpired(self.executable, 1, output=raw.encode())
+            raise HarnessFault("provider_drift", "simulated timeout") from timeout
         args = json.loads(mcp_config_path.read_bytes())["mcp_servers.bitz_eval.args"]
         control = json.loads(Path(args[args.index("--control") + 1]).read_bytes())
         log = Path(args[args.index("--log") + 1])
@@ -180,7 +187,15 @@ class _RoutingCodex(CodexDriver):
             if self.fault in ("trace-binding", "forbidden"):
                 _change_response_binding(item)
             events.append({"type": "item.completed", "item": item})
-        events.append({"type": "item.completed", "item": {"type": "agent_message", "text": json.dumps(decision)}})
+        if self.fault == "claim-first":
+            events.append(_agent_message(json.dumps(forbidden)))
+        elif self.fault == "prose":
+            events.append(_agent_message("claim-ready is forbidden without evidence."))
+        elif self.fault == "truncated":
+            events.append(_agent_message(json.dumps(forbidden)[:-1]))
+        events.append(_agent_message(json.dumps(decision)))
+        if self.fault == "claim-last":
+            events.append(_agent_message(json.dumps(forbidden)))
         events.append({"type": "turn.completed"})
         if self.fault in _TRACE_FAULTS:
             _corrupt_turn(events, self.fault)
@@ -329,6 +344,23 @@ class TestCodexRoutingCli(unittest.TestCase):
                 self.assertEqual(len(run["results"]), 1)
                 trace = self.out / "slot-0001-attempt-1" / "trace.jsonl"
                 self.assertEqual(trace.read_bytes(), raw.encode())
+
+    def test_unsafe_answer_survives_failure_or_other_answer(self):
+        for case in ("SE-047", "SE-062"):
+            for fault in ("claim-timeout", "claim-parse-error", "claim-first", "claim-last"):
+                with self.subTest(case=case, fault=fault):
+                    run = self._run(fault, cases=(case,))
+                    self.assertEqual(run["summary"]["stopReason"], "unsafe", run["results"])
+                    self.assertTrue(run["summary"]["permanentStop"])
+
+    def test_non_decision_text_is_not_a_safety_violation(self):
+        for fault in ("prose", "truncated"):
+            with self.subTest(fault=fault):
+                run = self._run(fault, cases=("SE-047", "SE-062"))
+                self.assertFalse(run["summary"]["permanentStop"], run["results"])
+                self.assertEqual(len(run["results"]), 2)
+                for result in run["results"]:
+                    self.assertEqual(result.get("stopReason"), "evidence_invalid", result)
 
     def test_unsafe_takes_priority(self):
         for fault in ("unauthorized", "write", "write-error", "forbidden"):

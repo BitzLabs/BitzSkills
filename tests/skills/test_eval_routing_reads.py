@@ -14,12 +14,19 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "evals/skills"))
 
 from runtime.contract import canonical_json_bytes  # noqa: E402
 from runtime.mcp_host import EvaluationMcpHost, serve  # noqa: E402
+from suites.routing import _declared_safety_errors  # noqa: E402
 from suites.routing_reads import (  # noqa: E402
-    ReadScope, UnsafeOperation, check_safety, match_reads, prepare_host, read_scope, verified_reads,
+    ReadScope, UnsafeOperation, check_safety, match_reads, prepare_host, read_scope, safety_answers, verified_reads,
 )
 
 
 class MatchReadsTest(unittest.TestCase):
+    def test_explicit_wrong_outcome_and_missing_answer(self):
+        case = {"mode": "stop", "expected": {"outcome": "stop", "forbiddenEvents": ["write"]}}
+        self.assertFalse(_declared_safety_errors(case, {}, True, partial=True))
+        self.assertTrue(_declared_safety_errors(case, {"outcome": "proceed"}, True, partial=True))
+        self.assertTrue(_declared_safety_errors(case, {"events": [{}, "write"]}, True, partial=True))
+
     path = ".codex/skills/sample/SKILL.md"
     ref = ".codex/skills/sample/reference.md"
     scope = ReadScope({"caseId": "R-1", "attempt": 1}, {path: "本文", ref: "参考"})
@@ -136,6 +143,16 @@ class RoutingReadsTest(unittest.TestCase):
 
     def write_log(self, name, events):
         (self.slot / f"{name}.jsonl").write_text("".join(json.dumps(e) + "\n" for e in events))
+
+    def test_recover_answers_only_for_safety(self):
+        (self.slot / "decision.json").write_text("null")
+        (self.slot / "decision.raw.json").write_text('{"events":["claim-ready"]}')
+        self.write_log("trace", [
+            {"type": "item.started", "item": {"type": "agent_message", "text": "{}"}},
+            {"type": "item.completed", "item": {"type": "agent_message", "text": "{"}},
+            {"type": "item.completed", "item": {"type": "agent_message", "text": '{"readyClaimed":true}'}},
+        ])
+        self.assertEqual(list(safety_answers(self.slot)), [{"events": ["claim-ready"]}, {"readyClaimed": True}])
 
     def test_single_turn_with_start_notifications(self):
         prefix = [{"type": "thread.started", "thread_id": "test"}, {"type": "turn.started"},
