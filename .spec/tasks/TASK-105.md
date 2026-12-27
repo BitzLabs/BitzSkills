@@ -1,7 +1,7 @@
 ---
 id: "TASK-105"
 title: "4つのプラグインを、このリポジトリの外で導入して使える形に整える"
-status: "open"
+status: "done"
 relations:
   addresses: [REQ-037:AC-03, REQ-037:AC-04, REQ-037:AC-05, REQ-037:AC-06, REQ-037:AC-07, REQ-037:AC-08]
 changes:
