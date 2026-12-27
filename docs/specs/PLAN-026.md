@@ -14,7 +14,7 @@
 | 状態 | `active` |
 | 元パス | `.spec/plans/PLAN-026.md` |
 | 宣言関係 | related: [ADR-068](ADR-068.md), related: [ADR-092](ADR-092.md), related: [ADR-093](ADR-093.md), serves: [MS-003](MS-003.md) |
-| 逆引き関係 | x-plan ← [TASK-072](../archive/TASK-072.md) (`PLAN-026`), x-plan ← [TASK-073](../archive/TASK-073.md) (`PLAN-026`), x-plan ← [TASK-074](../archive/TASK-074.md) (`PLAN-026`), x-plan ← [TASK-075](../archive/TASK-075.md) (`PLAN-026`), x-plan ← [TASK-076](../archive/TASK-076.md) (`PLAN-026`) |
+| 逆引き関係 | x-plan ← [TASK-072](../archive/TASK-072.md) (`PLAN-026`), x-plan ← [TASK-073](../archive/TASK-073.md) (`PLAN-026`), x-plan ← [TASK-074](../archive/TASK-074.md) (`PLAN-026`), x-plan ← [TASK-075](../archive/TASK-075.md) (`PLAN-026`), x-plan ← [TASK-076](../archive/TASK-076.md) (`PLAN-026`), x-plan ← [TASK-077](TASK-077.md) (`PLAN-026`) |
 
 
 # PLAN-026 評価基盤の整備と実行環境の隔離
