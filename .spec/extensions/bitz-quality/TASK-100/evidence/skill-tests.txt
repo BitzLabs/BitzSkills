@@ -1,7 +1,7 @@
-対象: 0c23495cf4fea7407de0b967388f0735849b1399
+対象: 21b2a2b292601c9ebc94570dd720a5b58b51ce90
 コマンド: PYTHONPATH=plugins/bitz-core/src uv run --project plugins/bitz-core --with jsonschema==4.23.0 python -m unittest discover -s tests/skills -p 'test_*.py'
 終了コード: 0
 
-Ran 498 tests in 50.316s
+Ran 498 tests in 51.040s
 
 OK
