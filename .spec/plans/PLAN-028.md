@@ -15,6 +15,15 @@ phases:
       - check: clean
       - lint: clean
       - manual: "独立の検分で、ADR-114・REQ-034・PLAN-028 と TASK の草案に `critical` と `major` の指摘が残っていないことを確かめた"
+    passed:
+      commit: "e777a59afaa6fe5e5554329c602dc2662ac047c7"
+      at: "2026-12-27"
+      by: "Hide"
+      manual:
+        - condition: "独立の検分で、ADR-114・REQ-034・PLAN-028 と TASK の草案に `critical` と `major` の指摘が残っていないことを確かめた"
+          result: "確認した。問題ない"
+      notes:
+        - "検査の変更（.spec/extensions/bitz-doc.yaml）: 確認した。問題ない"
   - id: P2
     title: "規範・fixture・実装・使い方"
     exit:

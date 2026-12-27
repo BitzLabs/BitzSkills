@@ -525,5 +525,5 @@ graph LR
 
 | 段階 | タイトル | 通過 | 担当 TASK |
 |---|---|---|---|
-| `P1` | 要求と決定 | 未通過 | - |
+| `P1` | 要求と決定 | ✅ 通過済 | - |
 | `P2` | 規範・fixture・実装・使い方 | 未通過 | [TASK-081](specs/TASK-081.md) (`open`), [TASK-082](specs/TASK-082.md) (`open`), [TASK-083](specs/TASK-083.md) (`open`) |
