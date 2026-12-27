@@ -521,9 +521,9 @@ graph LR
 |---|---|---|---|
 | `P1` | 固定先と導入案内の更新 | ✅ 通過済 | [TASK-080](archive/TASK-080.md) (`done`) |
 
-### [PLAN-028](specs/PLAN-028.md): bitz-sdd に、ほかのブランチも見て番号の空きと重なりを確かめる ids を加える（提案50 W7） (`active`)
+### [PLAN-028](archive/PLAN-028.md): bitz-sdd に、ほかのブランチも見て番号の空きと重なりを確かめる ids を加える（提案50 W7） (`done`)
 
 | 段階 | タイトル | 通過 | 担当 TASK |
 |---|---|---|---|
 | `P1` | 要求と決定 | ✅ 通過済 | - |
-| `P2` | 規範・fixture・実装・使い方 | 未通過 | [TASK-081](archive/TASK-081.md) (`done`), [TASK-082](archive/TASK-082.md) (`done`), [TASK-083](archive/TASK-083.md) (`done`) |
+| `P2` | 規範・fixture・実装・使い方 | ✅ 通過済 | [TASK-081](archive/TASK-081.md) (`done`), [TASK-082](archive/TASK-082.md) (`done`), [TASK-083](archive/TASK-083.md) (`done`) |

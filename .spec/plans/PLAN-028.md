@@ -1,7 +1,7 @@
 ---
 id: PLAN-028
 title: "bitz-sdd に、ほかのブランチも見て番号の空きと重なりを確かめる ids を加える（提案50 W7）"
-status: active
+status: done
 relations:
   related:
     - REQ-034
@@ -33,6 +33,15 @@ phases:
       - verify: {scope: phase}
       - quality: {scope: phase}
       - manual: "このリポジトリで ids next と ids check を実行し、別のワークツリーのブランチが使う番号を避けることと、わざと重ねた番号を見つけることを確かめた"
+    passed:
+      commit: "a59f423ebae9bccfd430eb3735bf582d527ab8e1"
+      at: "2026-12-27"
+      by: "Hide"
+      manual:
+        - condition: "このリポジトリで ids next と ids check を実行し、別のワークツリーのブランチが使う番号を避けることと、わざと重ねた番号を見つけることを確かめた"
+          result: "確認した。問題ない"
+      notes:
+        - "検査の変更（.spec/requirements/REQ-034.md、tests/bitz-sdd/test_ids.py、tests/unit/bitz-sdd/test_ids_rules.py）: 確認した。問題ない"
 ---
 
 # PLAN-028 bitz-sdd に、ほかのブランチも見て番号の空きと重なりを確かめる ids を加える（提案50 W7）
