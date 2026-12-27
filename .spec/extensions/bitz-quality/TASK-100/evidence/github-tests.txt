@@ -1,0 +1,7 @@
+対象: 0c23495cf4fea7407de0b967388f0735849b1399
+コマンド: uv run --project plugins/bitz-core --with jsonschema==4.23.0 python tests/bitz-core/run_test_files.py tests/bitz-github/test_*.py
+終了コード: 0
+
+Ran 317 tests in 118.835s
+
+OK
