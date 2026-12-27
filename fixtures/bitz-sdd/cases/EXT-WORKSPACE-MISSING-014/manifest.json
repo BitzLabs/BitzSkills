@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-WORKSPACE-MISSING-014",
+  "description": "--workspace のパスがない ids check は、引数の誤りではなく EXT-WORKSPACE-MISSING で、Git のリポジトリの外で --base を解決できなくてもその1件だけになる",
+  "covers": [
+    "EXT-WORKSPACE-MISSING",
+    "EXT-GIT-UNAVAILABLE",
+    "EXT-BASE-UNAVAILABLE"
+  ],
+  "git": false,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "ids",
+    "check",
+    "--base",
+    "no-such-revision",
+    "--workspace",
+    "no-such-directory",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

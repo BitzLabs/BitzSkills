@@ -1,0 +1,81 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.22.0",
+    "operation": "ids-next",
+    "status": "passed",
+    "kind": "TASK",
+    "ids": [
+      "TASK-082"
+    ],
+    "max": {
+      "number": 81,
+      "found": [
+        {
+          "id": "TASK-0081",
+          "place": {
+            "kind": "branch",
+            "name": "master",
+            "worktree": null
+          },
+          "path": ".spec/tasks/a/TASK-0081.md"
+        },
+        {
+          "id": "TASK-0081",
+          "place": {
+            "kind": "worktree-files",
+            "name": "master",
+            "worktree": "."
+          },
+          "path": ".spec/tasks/a/TASK-0081.md"
+        },
+        {
+          "id": "TASK-0081",
+          "place": {
+            "kind": "worktree-head",
+            "name": "master",
+            "worktree": "."
+          },
+          "path": ".spec/tasks/a/TASK-0081.md"
+        },
+        {
+          "id": "TASK-081",
+          "place": {
+            "kind": "branch",
+            "name": "master",
+            "worktree": null
+          },
+          "path": ".spec/tasks/TASK-081-a.md"
+        },
+        {
+          "id": "TASK-081",
+          "place": {
+            "kind": "worktree-files",
+            "name": "master",
+            "worktree": "."
+          },
+          "path": ".spec/tasks/TASK-081-a.md"
+        },
+        {
+          "id": "TASK-081",
+          "place": {
+            "kind": "worktree-head",
+            "name": "master",
+            "worktree": "."
+          },
+          "path": ".spec/tasks/TASK-081-a.md"
+        }
+      ]
+    },
+    "places": {
+      "refs": 1,
+      "worktreeHeads": 1,
+      "worktreeFiles": 1
+    },
+    "unseen": [],
+    "diagnostics": []
+  }
+}

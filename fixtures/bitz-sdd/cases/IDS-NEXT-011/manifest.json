@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "IDS-NEXT-011",
+  "description": "種別と違う置き場にある文書は数えない（TASK の置き場の TECH-040 は、TECH の番号にならない）",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "ids",
+    "next",
+    "TECH",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

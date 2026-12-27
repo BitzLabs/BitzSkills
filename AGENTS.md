@@ -260,6 +260,16 @@ PLAN-003 の P2 では、WSL 上の Claude Code、Codex、Antigravity のすべ�
 - 作業ブランチは[github-pr の開始手順](plugins/bitz-github/skills/github-pr/SKILL.md)に従い、最新の `origin/main` と一致する確認済みのコミットから作る。メインの作業ツリーでも同じとする
 - 読み取り・一時確認だけでブランチが不要なら `git worktree add --detach .worktrees/<確認名> <ref>` を使う
 
+### 文書の番号
+
+`bitz new`と`bitz-sdd plan new`は、ほかのブランチを見ずに次の番号を選ぶ。仕様文書（REQ、TECH、ADR、TASK、PLAN、MS、NOTE）を加える作業では、
+次の時点で[文書の番号の手順](agents/document-ids.md)に従い、`bitz-sdd ids`で確かめる（ADR-114）。
+
+| 時点 | 確かめること |
+|---|---|
+| 番号を決める時 | 空き番号（`ids next`） |
+| 文書を作った直後、その文書のコミットを push する前、草案をレビューに出す直前、PR を作る前、統合の承認を求める前 | 番号の重なり（`ids check`） |
+
 ### 作業中のルール
 
 - 他のセッション・エージェントが使っている worktree には触らない（編集・ブランチ切替・削除をしない）

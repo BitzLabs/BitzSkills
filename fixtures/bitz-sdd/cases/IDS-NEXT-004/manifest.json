@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "1.0",
+  "id": "IDS-NEXT-004",
+  "description": "--count 3 は、3桁から4桁にまたがっても、連続した3つの番号を番号の順に示す（文字列の辞書順にしない）",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "ids",
+    "next",
+    "TASK",
+    "--count",
+    "3",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

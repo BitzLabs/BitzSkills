@@ -97,6 +97,9 @@ graph LR
   PLAN_025_P1["PLAN-025/P1#58; 固定版の更新と照合"]
   PLAN_027["PLAN-027#58; bitz-sdd 0.21.0（PR #35;609）を作業環境の固定版に反映する"]
   PLAN_027_P1["PLAN-027/P1#58; 固定先と導入案内の更新"]
+  PLAN_028["PLAN-028#58; bitz-sdd に、ほかのブランチも見て番号の空きと重なりを確かめる ids を加える（提案50 W7）"]
+  PLAN_028_P1["PLAN-028/P1#58; 要求と決定"]
+  PLAN_028_P2["PLAN-028/P2#58; 規範・fixture・実装・使い方"]
   TASK_002["TASK-002#58; linksとgraphの規範とスキーマを書く"]
   TASK_003["TASK-003#58; linksとgraphのfixtureを作る"]
   TASK_004["TASK-004#58; linksとgraphを実装する"]
@@ -168,6 +171,9 @@ graph LR
   TASK_070["TASK-070#58; JOURNAL 訂正の理由分離を bitz-sdd（0.21.0）に実装し試験・検証を完了する"]
   TASK_071["TASK-071#58; 7スキルの複製と導入案内を PR #35;606 の統合コミットにそろえる"]
   TASK_080["TASK-080#58; 固定の記録と導入の案内を PR #35;609 の統合コミットにそろえる"]
+  TASK_081["TASK-081#58; 番号の空きと重なりを確かめる ids の規範・スキーマ・受入れ fixture を作る"]
+  TASK_082["TASK-082#58; 番号の空きと重なりを確かめる ids を bitz-sdd（0.22.0）に実装し試験・検証を完了する"]
+  TASK_083["TASK-083#58; 番号の空きと重なりを確かめる時点を AGENTS.md に書く"]
   MS_001 -->|serves| PLAN_011
   MS_001 -->|serves| PLAN_013
   MS_001 -->|serves| PLAN_014
@@ -306,6 +312,11 @@ graph LR
   PLAN_025_P1 -->|task| TASK_071
   PLAN_027 -->|phase| PLAN_027_P1
   PLAN_027_P1 -->|task| TASK_080
+  PLAN_028 -->|phase| PLAN_028_P1
+  PLAN_028 -->|phase| PLAN_028_P2
+  PLAN_028_P2 -->|task| TASK_081
+  PLAN_028_P2 -->|task| TASK_082
+  PLAN_028_P2 -->|task| TASK_083
 ```
 
 ## マイルストーン一覧
@@ -509,3 +520,10 @@ graph LR
 | 段階 | タイトル | 通過 | 担当 TASK |
 |---|---|---|---|
 | `P1` | 固定先と導入案内の更新 | ✅ 通過済 | [TASK-080](archive/TASK-080.md) (`done`) |
+
+### [PLAN-028](archive/PLAN-028.md): bitz-sdd に、ほかのブランチも見て番号の空きと重なりを確かめる ids を加える（提案50 W7） (`done`)
+
+| 段階 | タイトル | 通過 | 担当 TASK |
+|---|---|---|---|
+| `P1` | 要求と決定 | ✅ 通過済 | - |
+| `P2` | 規範・fixture・実装・使い方 | ✅ 通過済 | [TASK-081](archive/TASK-081.md) (`done`), [TASK-082](archive/TASK-082.md) (`done`), [TASK-083](archive/TASK-083.md) (`done`) |

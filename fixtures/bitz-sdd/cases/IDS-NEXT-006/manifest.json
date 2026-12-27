@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0",
+  "id": "IDS-NEXT-006",
+  "description": "無視の設定に当たる文書も、ワークツリーのファイルとして数える",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "ids",
+    "next",
+    "TASK",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work"
+    }
+  ]
+}

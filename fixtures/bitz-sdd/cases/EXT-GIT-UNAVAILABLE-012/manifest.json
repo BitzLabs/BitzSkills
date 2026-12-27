@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-GIT-UNAVAILABLE-012",
+  "description": "Git のリポジトリの外の ids check は、--base を解決できなくても、EXT-BASE-UNAVAILABLE でなく EXT-GIT-UNAVAILABLE だけを返す",
+  "covers": [
+    "EXT-GIT-UNAVAILABLE",
+    "EXT-BASE-UNAVAILABLE"
+  ],
+  "git": false,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "ids",
+    "check",
+    "--base",
+    "HEAD",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "1.0",
+  "id": "TEXT-029",
+  "description": "加えた ID のある ids check も、--format を省けば text の形で、空でない標準出力を書き、終了コード0になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "ids",
+    "check",
+    "--base",
+    "{{commit:1}}"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work"
+    }
+  ]
+}

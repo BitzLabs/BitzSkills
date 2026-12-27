@@ -1,0 +1,23 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.22.0",
+    "operation": "ids-next",
+    "status": "passed",
+    "kind": "TASK",
+    "ids": [
+      "TASK-001"
+    ],
+    "max": null,
+    "places": {
+      "refs": 1,
+      "worktreeHeads": 1,
+      "worktreeFiles": 1
+    },
+    "unseen": [],
+    "diagnostics": []
+  }
+}

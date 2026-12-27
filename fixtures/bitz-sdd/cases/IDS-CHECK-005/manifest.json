@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0",
+  "id": "IDS-CHECK-005",
+  "description": "--base の相対の指定（HEAD~1）をコミットに直し、基準版をコミットの ID で示す",
+  "covers": [
+    "EXT-BASE-UNAVAILABLE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "ids",
+    "check",
+    "--base",
+    "HEAD~1",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    }
+  ]
+}

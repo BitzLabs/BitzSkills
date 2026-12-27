@@ -1,0 +1,42 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.22.0",
+    "operation": "ids-check",
+    "status": "passed",
+    "base": [
+      "{{commit:1}}"
+    ],
+    "added": [
+      {
+        "id": "REQ-001",
+        "paths": [
+          ".spec/requirements/REQ-001.md"
+        ]
+      },
+      {
+        "id": "TASK-002",
+        "paths": [
+          ".spec/tasks/TASK-002.md"
+        ]
+      },
+      {
+        "id": "TASK-007",
+        "paths": [
+          ".spec/tasks/TASK-007.md"
+        ]
+      }
+    ],
+    "overlaps": [],
+    "places": {
+      "refs": 1,
+      "worktreeHeads": 1,
+      "worktreeFiles": 1
+    },
+    "unseen": [],
+    "diagnostics": []
+  }
+}

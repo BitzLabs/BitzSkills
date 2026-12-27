@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0",
+  "id": "IDS-CHECK-011",
+  "description": "基準版にワークスペースがなければ、基準版の文書は0件で、今のすべての文書が加えた ID になる",
+  "covers": [
+    "EXT-BASE-UNAVAILABLE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "ids",
+    "check",
+    "--base",
+    "{{commit:1}}",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    }
+  ]
+}

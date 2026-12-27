@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "1.0",
+  "id": "IDS-NEXT-020",
+  "description": "リポジトリの下のディレクトリのワークスペースを --workspace で指定すれば、どの場所でもその下の置き場だけを見て（リポジトリのルートの置き場を見ない）、パスをワークスペースからの相対パスで示す",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "ids",
+    "next",
+    "TASK",
+    "--workspace",
+    "app",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

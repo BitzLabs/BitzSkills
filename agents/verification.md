@@ -33,6 +33,8 @@
 | bitz-sdd の fixture の監査 | `uv run fixtures/bitz-sdd/validate_fixtures.py` |
 | bitz-sdd の fixture の実行 | `uv run fixtures/bitz-sdd/run_fixtures.py --jobs 6`（`--hash-seed <値>` で種を変えて確かめる） |
 | 変えたファイルと TASK の変更範囲の比較 | `git fetch origin && uv run --project plugins/bitz-sdd bitz-sdd scope --base "$(git merge-base origin/main HEAD)"`（範囲の外があれば終了コード1、比べられなければ3。使い方は「コミット・PR 規約」） |
+| 文書の空き番号 | `git fetch origin '+refs/heads/*:refs/remotes/origin/*' && uv run --project plugins/bitz-sdd bitz-sdd ids next <種別>`（ほかのブランチとワークツリーも見る。`--count N` で続きの番号も示す。番号は予約しない） |
+| 文書の番号の重なり | `git fetch origin '+refs/heads/*:refs/remotes/origin/*' && uv run --project plugins/bitz-sdd bitz-sdd ids check --base origin/main`（重なりがあれば終了コード1、確かめられなければ3。時点と直し方は[文書の番号の手順](document-ids.md)） |
 | quality の fixture の静的監査 | `uv run fixtures/quality/validate_fixtures.py` |
 | スキルの単体試験 | `PYTHONPATH="$PWD/plugins/bitz-core/src" uv run --project plugins/bitz-core --with jsonschema==4.23.0 python -m unittest discover -s tests/skills -p 'test_*.py'` |
 

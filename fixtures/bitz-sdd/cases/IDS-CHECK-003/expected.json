@@ -1,0 +1,72 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.22.0",
+    "operation": "ids-check",
+    "status": "passed",
+    "base": [
+      "{{commit:1}}"
+    ],
+    "added": [
+      {
+        "id": "ADR-002",
+        "paths": [
+          ".spec/decisions/2026/ADR-002.md"
+        ]
+      },
+      {
+        "id": "MS-002",
+        "paths": [
+          ".spec/plans/MS-002.md"
+        ]
+      },
+      {
+        "id": "NOTE-002",
+        "paths": [
+          ".spec/notes/NOTE-002-a.md"
+        ]
+      },
+      {
+        "id": "PLAN-002",
+        "paths": [
+          ".spec/plans/PLAN-002.md"
+        ]
+      },
+      {
+        "id": "REQ-002",
+        "paths": [
+          ".spec/requirements/a/REQ-002.md"
+        ]
+      },
+      {
+        "id": "TASK-1000",
+        "paths": [
+          ".spec/tasks/TASK-1000.md"
+        ]
+      },
+      {
+        "id": "TASK-999",
+        "paths": [
+          ".spec/tasks/b/TASK-999.md"
+        ]
+      },
+      {
+        "id": "TECH-002",
+        "paths": [
+          ".spec/technical/c/TECH-002.md"
+        ]
+      }
+    ],
+    "overlaps": [],
+    "places": {
+      "refs": 1,
+      "worktreeHeads": 1,
+      "worktreeFiles": 1
+    },
+    "unseen": [],
+    "diagnostics": []
+  }
+}

@@ -8,19 +8,19 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 
 | 種別 | 状態 | 件数 |
 |---|---|---|
-| REQ | `approved` | 33 |
+| REQ | `approved` | 34 |
 | TECH | `approved` | 28 |
-| ADR | `accepted` | 102 |
+| ADR | `accepted` | 103 |
 | ADR | `superseded` | 11 |
-| TASK | `done` | 72 |
+| TASK | `done` | 75 |
 | MS | `done` | 1 |
 | MS | `planned` | 1 |
-| PLAN | `done` | 26 |
+| PLAN | `done` | 27 |
 
 ## 章立て目次
 
 - [Bitz Core 基盤](book/core.md)（3 件）
-- [SDD 拡張とドキュメント生成](book/sdd-extension.md)（15 件）
+- [SDD 拡張とドキュメント生成](book/sdd-extension.md)（16 件）
 - [スキル統合と運用](book/skills.md)（4 件）
 - [テスト隔離と品質検査 CI](book/quality-ci.md)（3 件）
 - [Git と GitHub の支援](book/github.md)（8 件）
@@ -30,7 +30,7 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 - [Core 詳細設計: EARS-AI](book/core-ears-ai.md)（3 件）
 - [Core 詳細設計: 仕様文書モデル](book/core-spec-model.md)（5 件）
 - [Core 詳細設計: 操作仕様](book/core-operations.md)（7 件）
-- [設計判断記録（ADR）](book/decisions.md)（102 件）
+- [設計判断記録（ADR）](book/decisions.md)（103 件）
 
 ## ビュー一覧
 
@@ -162,6 +162,7 @@ graph LR
   ADR_111["ADR-111#58; github-prの確認を読み取りだけの道具にし書き込みはエージェントが承認の範囲で行う"]
   ADR_112["ADR-112#58; 仕様だけを変えるPRでも自己適用の試験を実行する"]
   ADR_113["ADR-113#58; Core の契約 JSON Schema の正本を schemas/core/ へ移設する"]
+  ADR_114["ADR-114#58; 文書の番号の重なりをbitz-sddの読み取りだけのコマンドで見つける"]
   MS_001["MS-001#58; 提案43 第4段（前半）#58; .spec/ 正本化と CI 鮮度検査の確立"]
   MS_002["MS-002#58; 提案43 第4段（後半）#58; ドメイン別厳密 Spec 化と実装・テストのリファイン"]
   PLAN_001["PLAN-001#58; 文書のつながりを調べるコマンドを加える（E04）"]
@@ -190,6 +191,7 @@ graph LR
   PLAN_024["PLAN-024#58; bitz-sdd journal の訂正記録で理由の項目名を訂正の理由として分離する（提案50 W8）"]
   PLAN_025["PLAN-025#58; PR #35;606 のスキルと SDD 0.20.0 を作業環境の固定版に反映する"]
   PLAN_027["PLAN-027#58; bitz-sdd 0.21.0（PR #35;609）を作業環境の固定版に反映する"]
+  PLAN_028["PLAN-028#58; bitz-sdd に、ほかのブランチも見て番号の空きと重なりを確かめる ids を加える（提案50 W7）"]
   REQ_003["REQ-003#58; 明示reportの保存先をsymlinkへ逸らさない"]
   REQ_004["REQ-004#58; 仕様文書と拡張の文書のつながりを調べる"]
   REQ_005["REQ-005#58; 実地の利用で見つけたbitz-sddの使いにくさを直す"]
@@ -221,6 +223,7 @@ graph LR
   REQ_031["REQ-031#58; 品質証拠が後続の無関係な変更で古くなった際に再確認して今も有効と記録できる仕組みを提供する"]
   REQ_032["REQ-032#58; bitz-sdd lint の TASK-SIZE でフロントマターを除いた本文だけを数える"]
   REQ_033["REQ-033#58; bitz-sdd journal の訂正記録で理由の項目名を訂正の理由として分離する"]
+  REQ_034["REQ-034#58; ほかのブランチとワークツリーも見て、文書の空き番号を示し、番号の重なりを見つける"]
   TASK_001["TASK-001#58; 明示reportの保存をdirectory fd基準の操作へ改める"]
   TASK_002["TASK-002#58; linksとgraphの規範とスキーマを書く"]
   TASK_003["TASK-003#58; linksとgraphのfixtureを作る"]
@@ -293,6 +296,9 @@ graph LR
   TASK_070["TASK-070#58; JOURNAL 訂正の理由分離を bitz-sdd（0.21.0）に実装し試験・検証を完了する"]
   TASK_071["TASK-071#58; 7スキルの複製と導入案内を PR #35;606 の統合コミットにそろえる"]
   TASK_080["TASK-080#58; 固定の記録と導入の案内を PR #35;609 の統合コミットにそろえる"]
+  TASK_081["TASK-081#58; 番号の空きと重なりを確かめる ids の規範・スキーマ・受入れ fixture を作る"]
+  TASK_082["TASK-082#58; 番号の空きと重なりを確かめる ids を bitz-sdd（0.22.0）に実装し試験・検証を完了する"]
+  TASK_083["TASK-083#58; 番号の空きと重なりを確かめる時点を AGENTS.md に書く"]
   TECH_001["TECH-001#58; 用語集の多義語書き分け・訳語決定・改訂履歴・識別子改名表"]
   TECH_002["TECH-002#58; システム構成"]
   TECH_003["TECH-003#58; 品質属性と安全境界"]
@@ -655,6 +661,8 @@ graph LR
   ADR_113 -->|related| ADR_050
   ADR_113 -->|related| ADR_099
   ADR_113 -->|related| ADR_104
+  ADR_114 -->|related| ADR_100
+  ADR_114 -->|related| ADR_111
   MS_001 -->|related| REQ_009
   MS_001 -->|related| REQ_010
   MS_001 -->|related| REQ_011
@@ -746,6 +754,10 @@ graph LR
   PLAN_025 -->|related| REQ_006
   PLAN_027 -->|exit| REQ_006
   PLAN_027 -->|related| REQ_006
+  PLAN_028 -->|exit| ADR_114
+  PLAN_028 -->|related| ADR_114
+  PLAN_028 -->|exit| REQ_034
+  PLAN_028 -->|related| REQ_034
   REQ_011 -->|related| REQ_010
   REQ_015 -->|related| REQ_009
   REQ_015 -->|related| REQ_010
@@ -790,6 +802,7 @@ graph LR
   REQ_032 -->|related| REQ_009
   REQ_032 -->|related| REQ_029
   REQ_033 -->|related| REQ_009
+  REQ_034 -->|related| REQ_010
   TASK_001 -->|addresses| REQ_003
   TASK_002 -->|x-plan| PLAN_001
   TASK_002 -->|addresses| REQ_004
@@ -968,6 +981,14 @@ graph LR
   TASK_071 -->|addresses| REQ_006
   TASK_080 -->|x-plan| PLAN_027
   TASK_080 -->|addresses| REQ_006
+  TASK_081 -->|x-plan| PLAN_028
+  TASK_081 -->|addresses| REQ_034
+  TASK_082 -->|x-plan| PLAN_028
+  TASK_082 -->|addresses| REQ_034
+  TASK_082 -->|requires| TASK_081
+  TASK_083 -->|x-plan| PLAN_028
+  TASK_083 -->|addresses| REQ_034
+  TASK_083 -->|requires| TASK_082
   TECH_001 -->|related| REQ_009
   TECH_001 -->|related| REQ_015
   TECH_001 -->|related| REQ_018

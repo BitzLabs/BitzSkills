@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0",
+  "id": "IDS-NEXT-025",
+  "description": "置き場がシンボリックリンクなら、先に名前の合うファイルがあっても、どの場所でも文書を0件とする",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "ids",
+    "next",
+    "ADR",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00",
+      "symlinks": [
+        {
+          "path": ".spec/decisions",
+          "target": "../docs/decisions"
+        }
+      ]
+    }
+  ]
+}
