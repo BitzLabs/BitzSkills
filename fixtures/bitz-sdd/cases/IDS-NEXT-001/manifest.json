@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "IDS-NEXT-001",
+  "description": "その種別の置き場も文書もなければ、ids next は 001 から始め、max を null とし、ブランチ、ワークツリーの HEAD、ワークツリーのファイルを1つずつ見た場所として数える",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "ids",
+    "next",
+    "TASK",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

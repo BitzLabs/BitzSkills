@@ -1,0 +1,37 @@
+{
+  "schemaVersion": "1.0",
+  "id": "IDS-CHECK-010",
+  "description": "基準版の後にコミットしても作業ツリーで消した文書と、ステージして作業ツリーから消した文書は、今のワークツリーのファイルにないので、加えた ID にならない",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "ids",
+    "check",
+    "--base",
+    "{{commit:1}}",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    },
+    {
+      "overlay": "staged",
+      "stage": true
+    },
+    {
+      "delete": [
+        ".spec/tasks/TASK-002.md",
+        ".spec/tasks/TASK-003.md"
+      ]
+    }
+  ]
+}

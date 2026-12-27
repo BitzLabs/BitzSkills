@@ -51,7 +51,7 @@ class Versions(unittest.TestCase):
         pyproject = tomllib.loads((PLUGIN / "pyproject.toml").read_text(encoding="utf-8"))
         plugin = json.loads((PLUGIN / "plugin.json").read_text(encoding="utf-8"))
         compatibility = json.loads((PLUGIN / "core-compatibility.json").read_text(encoding="utf-8"))
-        self.assertEqual(bitz_sdd.__version__, "0.21.0")
+        self.assertEqual(bitz_sdd.__version__, "0.22.0")
         self.assertEqual(pyproject["project"]["version"], bitz_sdd.__version__)
         self.assertEqual(plugin["version"], bitz_sdd.__version__)
         self.assertEqual(compatibility["pluginVersion"], bitz_sdd.__version__)
@@ -456,6 +456,43 @@ class ConnectionsFollowSchema(unittest.TestCase):
         self.assertEqual(self.links_status(scope)[:2], (1, "failed"))
         passing = self.schemas_with(lambda rules: rules["coreIndex"].__setitem__("passingStatuses", ["passed_with_warnings"]))
         self.assertEqual(self.links_status(passing)[:2], (1, "failed"))
+
+
+class IdsFollowsSchema(unittest.TestCase):
+    """ids の定数が、スキーマに追従すること（spec/17_ids.md）。"""
+
+    def setUp(self) -> None:
+        self.ws = TempWorkspace()
+        self.addCleanup(self.ws.cleanup)
+        self.ws.git("init", "-q", "-b", "main")
+        self.ws.write(".spec/tasks/TASK-007.md", "x")
+        self.ws.write(".spec/tasks/a/TASK-009.md", "x")
+        self.ws.write("jobs/TASK-020.md", "x")
+        self.ws.commit_all("c")
+
+    def next(self, *arguments: str, form: str = "json", **changes: Any) -> tuple[int, str]:
+        def change(documents: dict[str, dict[str, Any]]) -> None:
+            documents["ids-result.schema.json"]["$defs"]["rules"]["const"].update(changes)
+
+        schemas, directory = modified_schemas(change)
+        self.addCleanup(shutil.rmtree, directory, ignore_errors=True)
+        code, out, _ = run_cli(["ids", "next", *(arguments or ("TASK",)), "--format", form], self.ws.root, "/no-core", schemas)
+        return code, out
+
+    def ids(self, *arguments: str, **changes: Any) -> list[str]:
+        return json.loads(self.next(*arguments, **changes)[1])["ids"]
+
+    def test_constants(self) -> None:
+        self.assertEqual(self.ids(), ["TASK-010"])
+        kinds = Schemas.load().ids_kinds
+        self.assertEqual(self.ids(kinds={**kinds, "TASK": {"directory": "jobs", "recursive": True}}), ["TASK-021"])
+        self.assertEqual(self.ids(kinds={**kinds, "TASK": {"directory": ".spec/tasks", "recursive": False}}), ["TASK-008"])
+        self.assertEqual(self.ids(fileNamePattern="^(TASK)-(00[0-8])()\\.md$"), ["TASK-008"])
+        self.assertEqual(self.ids(minimumDigits=5), ["TASK-00010"])
+        self.assertEqual(self.ids(defaultCount=2), ["TASK-010", "TASK-011"])
+        self.assertEqual(self.next("TASK", "--count", "2", countPattern="^1$")[0], 4)
+        self.assertEqual(self.next("TASK", kinds={"REQ": kinds["REQ"]})[0], 4)
+        self.assertIn("ほか 2 件", self.next(form="text", textPlaceLimit=1)[1])
 
 
 class DocBuildFollowsSchema(unittest.TestCase):

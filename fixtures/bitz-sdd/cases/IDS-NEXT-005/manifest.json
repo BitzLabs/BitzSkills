@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0",
+  "id": "IDS-NEXT-005",
+  "description": "コミットしていない（未追跡の）文書も数え、その場所はワークツリーのファイルだけになる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "ids",
+    "next",
+    "TASK",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work"
+    }
+  ]
+}

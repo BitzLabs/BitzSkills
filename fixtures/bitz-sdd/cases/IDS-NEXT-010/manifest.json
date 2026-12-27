@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "IDS-NEXT-010",
+  "description": "名前の全体が形に合わないもの（2桁、数字でない、全角の数字、拡張子の違い、小文字、- のない後ろ、- だけの後ろ、前の余分な字）、別の種別の名前、文書の名前のディレクトリは数えない",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "ids",
+    "next",
+    "TASK",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

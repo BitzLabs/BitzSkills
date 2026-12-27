@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "IDS-NEXT-018",
+  "description": "MS は .spec/plans/ の直下だけを探し、同じ置き場の PLAN と下のディレクトリの MS を数えない",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "ids",
+    "next",
+    "MS",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

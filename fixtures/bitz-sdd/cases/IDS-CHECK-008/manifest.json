@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0",
+  "id": "IDS-CHECK-008",
+  "description": "リポジトリの下のディレクトリのワークスペースでは、基準版もその下の置き場だけを見て（ルートの置き場の同じ ID を基準版にあるものとしない）、パスをワークスペースからの相対パスで示す",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "ids",
+    "check",
+    "--base",
+    "{{commit:1}}",
+    "--workspace",
+    "app",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work"
+    }
+  ]
+}

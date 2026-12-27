@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "id": "TEXT-031",
+  "description": "基準版を解決できない ids check は、text の形でも理由を標準出力へ書き、終了コード3になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "ids",
+    "check",
+    "--base",
+    "no-such-revision",
+    "--format",
+    "text"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

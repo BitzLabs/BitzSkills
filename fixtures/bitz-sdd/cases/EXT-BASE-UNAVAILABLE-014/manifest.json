@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-BASE-UNAVAILABLE-014",
+  "description": "ids check の --base の値がコミットの ID の形をした、存在しない IDなら、コミットに直せず、EXT-BASE-UNAVAILABLE（warning）の1件だけで error になる",
+  "covers": [
+    "EXT-BASE-UNAVAILABLE"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "ids",
+    "check",
+    "--base",
+    "0123456789abcdef0123456789abcdef01234567",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "0.22.0",
+    "operation": "ids-next",
+    "status": "passed",
+    "kind": "NOTE",
+    "ids": [
+      "NOTE-002"
+    ],
+    "max": {
+      "number": 1,
+      "found": [
+        {
+          "id": "NOTE-001",
+          "place": {
+            "kind": "branch",
+            "name": "master",
+            "worktree": null
+          },
+          "path": ".spec/notes/NOTE-001-a.md"
+        },
+        {
+          "id": "NOTE-001",
+          "place": {
+            "kind": "worktree-files",
+            "name": "master",
+            "worktree": "."
+          },
+          "path": ".spec/notes/NOTE-001-a.md"
+        },
+        {
+          "id": "NOTE-001",
+          "place": {
+            "kind": "worktree-head",
+            "name": "master",
+            "worktree": "."
+          },
+          "path": ".spec/notes/NOTE-001-a.md"
+        }
+      ]
+    },
+    "places": {
+      "refs": 1,
+      "worktreeHeads": 1,
+      "worktreeFiles": 1
+    },
+    "unseen": [],
+    "diagnostics": []
+  }
+}

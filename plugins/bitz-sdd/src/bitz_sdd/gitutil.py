@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import subprocess
+from dataclasses import dataclass
 from pathlib import Path
 
 
@@ -43,8 +44,16 @@ def run_git(cwd: Path, *args: str, stdin: bytes | None = None) -> bytes:
     return run_git_with_messages(cwd, *args, stdin=stdin)[0]
 
 
-def run_git_with_messages(cwd: Path, *args: str, stdin: bytes | None = None) -> tuple[bytes, str]:
-    """標準出力と、標準エラー出力の文言（前後の空白を除く）を返す。"""
+@dataclass(frozen=True)
+class _Finished:
+    """終わった Git の、終了コード、標準出力、標準エラー出力の文言（前後の空白を除く）。"""
+
+    code: int
+    output: bytes
+    messages: str
+
+
+def _finish(cwd: Path, *args: str, stdin: bytes | None = None) -> _Finished:
     try:
         result = subprocess.run(
             ["git", *args],
@@ -56,10 +65,36 @@ def run_git_with_messages(cwd: Path, *args: str, stdin: bytes | None = None) -> 
         )
     except OSError as error:
         raise GitFailed(f"Git を起動できない: {error}") from error
-    messages = result.stderr.decode("utf-8", "replace").strip()
-    if result.returncode != 0:
+    return _Finished(result.returncode, result.stdout, result.stderr.decode("utf-8", "replace").strip())
+
+
+def run_git_with_messages(cwd: Path, *args: str, stdin: bytes | None = None) -> tuple[bytes, str]:
+    """標準出力と、標準エラー出力の文言（前後の空白を除く）を返す。"""
+    finished = _finish(cwd, *args, stdin=stdin)
+    if finished.code != 0:
+        raise GitFailed(finished.messages)
+    return finished.output, finished.messages
+
+
+def run_git_silent(cwd: Path, *args: str) -> bytes:
+    """標準出力を返す。Git が正常に終わっても、標準エラー出力に何かを書けば失敗とする（17_ids §3.3）。
+
+    壊れた参照や読めない場所があると、Git は警告だけを出して正常に終わり、結果から抜くためである。
+    """
+    output, messages = run_git_with_messages(cwd, *args)
+    if messages:
         raise GitFailed(messages)
-    return result.stdout, messages
+    return output
+
+
+def run_git_optional(cwd: Path, *args: str) -> bytes | None:
+    """run_git_silent と同じ。ただし、標準エラー出力が空の終了コード1は、答えがないことを表すので、None を返す（17_ids §3.3）。"""
+    finished = _finish(cwd, *args)
+    if finished.code == 1 and not finished.messages:
+        return None
+    if finished.code != 0 or finished.messages:
+        raise GitFailed(finished.messages)
+    return finished.output
 
 
 def start_git(cwd: Path, *args: str) -> subprocess.Popen[bytes]:

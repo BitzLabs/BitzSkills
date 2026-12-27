@@ -1,0 +1,559 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "quality-review",
+  "advisory": true,
+  "decision": "ready",
+  "subjectCommit": "bf01c2017f9764c662c8b66c6265c64236e37e21",
+  "riskBand": "Q2",
+  "riskAssessment": {
+    "minimumBand": "Q2",
+    "rationale": "公開の CLI の新しいコマンド、結果のスキーマ、診断の条件を定める。読み方が分かれると、重なりを見落として問題なしと答える実装になる。書き込み、権限、依存の追加はない"
+  },
+  "qualityPlanPresent": true,
+  "independence": {
+    "independent": true,
+    "implementationRunId": "fixture: af1e6592c906c700e、規範とスキーマ: 司令塔",
+    "reviewRunId": "a454de71383166939",
+    "freshContext": true,
+    "implementationPrivateHistoryInherited": false,
+    "leadingConclusionProvided": false,
+    "directChecks": [
+      ".agents/skills/quality-review/SKILL.md f920a65e36c4986cf0e39b4dac15530c0f291cdf",
+      ".agents/skills/quality-review/references/independence-and-evidence.md 532e0e49752cf633d885265493dfa656fd847b9f",
+      "agents/reviewer.md eaf79804e143a9f71617dce69b55884aaa72a550",
+      "agents/review-process.md a1b361da6fedfdf6dbe7b44b2214ca234bae6b9d",
+      "第1回と第2回の担当とは別の新しい文脈で始めた。前の回の所見、処置、評価を求められた解釈は検分の対象として読み、結論を前提にせず、全文の読み取りと実測で確かめた",
+      "17_ids の全文と前の回からの差分、01・03・09・README の関わる行、スキーマ、REQ-034、ADR-114、PLAN-028、TASK-081、TASK-082 を直接読んだ",
+      "規範だけから新しく書いた使い捨ての計算で、第3回に受入れ fixture 80件の一致を PYTHONHASHSEED 0 と 7 で確かめた",
+      "第3回に、使い捨ての Git リポジトリで、浅いクローン、複数のワークツリー、ベア、コミットなし、壊れた HEAD、欠けた履歴、あいまいな基準版、権限のない置き場、取り込みの途中、シンボリックリンクのワークスペースを動かした",
+      "bitz check --full、bitz-sdd lint、validate_fixtures.py、run_fixture_tests.py --target bitz-sdd を再実行した",
+      "第3回と第4回に、対象のコミットの clean な写しで bitz context、check、verify --dry-run を実行した",
+      "第4回は同じ担当の続き。82d7814b9 からの差分（17_ids の4か所と 01_共通契約 の1行）、採り直した証拠4件、rounds.md を確かめ、検査を再実行した。fixture の照合は、fixture と読み方が変わっていないので、やり直していない",
+      "R3-1〜R3-5 の直しには、この担当が第3回に出した案の文が採られた",
+      "reviewRunId は、rounds.md の第3回に司令塔が書いた担当の ID による。実行環境からは示されていない",
+      "第5回も同じ担当の続き。78f4d020b からの 17_ids と REQ-034 の差分、採り直した証拠4件、verify の記録を確かめ、対象の clean な写しで bitz context、check、verify を実行した。差分の規範の文のうち4つを、使い捨ての Git リポジトリで確かめた",
+      "第6回（最終の証拠）も同じ担当の続き。証拠のハッシュ、rounds.md、PLAN-028 の条件、PR #612 の本文、CI の実行 52049613105 が見たコミットと結果を、GET と手元の実行で照合した。対象は f4835646a155e0750034c83b0af274dc217282e4 で、その clean な写しで bitz context、check、verify がどれも passed になった。この TASK の成果物は bf01c2017 から変わっていないので、subjectCommit と証拠と coreResults は、証拠を採った bf01c2017 のままとした"
+    ]
+  },
+  "requiredEvidenceIds": [
+    "requirements",
+    "schema-check",
+    "fixture-audit",
+    "fixture-tools",
+    "fixture-provenance",
+    "quality-plan",
+    "diff-review",
+    "verify"
+  ],
+  "collectedEvidence": [
+    {
+      "evidenceId": "requirements",
+      "source": ".spec/extensions/bitz-quality/TASK-081/diff-review.md",
+      "sha256": "be48484b0c0cd6bf8a3badfc42a7632215025de68f26f4e2828760b31910f6da",
+      "subjectCommit": "bf01c2017f9764c662c8b66c6265c64236e37e21"
+    },
+    {
+      "evidenceId": "schema-check",
+      "source": ".spec/extensions/bitz-quality/TASK-081/evidence/schema-check.txt",
+      "sha256": "d9ea0c25f1b64e0e56678a203308cff8b9286a3544b4d2d0f7ed1e0fbc5aa04c",
+      "subjectCommit": "bf01c2017f9764c662c8b66c6265c64236e37e21"
+    },
+    {
+      "evidenceId": "fixture-audit",
+      "source": ".spec/extensions/bitz-quality/TASK-081/evidence/fixture-audit.txt",
+      "sha256": "6916b05f7231acb370068b940471d00b9119854b797f2e50d6f857eecce3d706",
+      "subjectCommit": "bf01c2017f9764c662c8b66c6265c64236e37e21"
+    },
+    {
+      "evidenceId": "fixture-tools",
+      "source": ".spec/extensions/bitz-quality/TASK-081/evidence/fixture-tools.txt",
+      "sha256": "0c64c0748974a241b4c171ef0d81342af592027577ed94f8497dd810ab0e6267",
+      "subjectCommit": "bf01c2017f9764c662c8b66c6265c64236e37e21"
+    },
+    {
+      "evidenceId": "fixture-provenance",
+      "source": ".spec/extensions/bitz-quality/TASK-081/evidence/fixture-provenance.txt",
+      "sha256": "c00fc86c0bda8d4cc192da378ab4948e691ccdaf031e032da34d709e0357cc36",
+      "subjectCommit": "bf01c2017f9764c662c8b66c6265c64236e37e21"
+    },
+    {
+      "evidenceId": "quality-plan",
+      "source": ".spec/extensions/bitz-quality/TASK-081/plan.json",
+      "sha256": "5c104b7106f737b710968627b7f4e38b9a2c1e164af6e49b01277e308fb640aa",
+      "subjectCommit": "bf01c2017f9764c662c8b66c6265c64236e37e21"
+    },
+    {
+      "evidenceId": "diff-review",
+      "source": ".spec/extensions/bitz-quality/TASK-081/diff-review.md",
+      "sha256": "be48484b0c0cd6bf8a3badfc42a7632215025de68f26f4e2828760b31910f6da",
+      "subjectCommit": "bf01c2017f9764c662c8b66c6265c64236e37e21"
+    },
+    {
+      "evidenceId": "verify",
+      "source": ".spec/extensions/bitz-sdd/TASK-081/observations/verify-bf01c2017f9764c662c8b66c6265c64236e37e21.json",
+      "sha256": "fed63afdec73bdd8dadeaf1d7fa3ac4ab898dd529b86893290aa6db1b84ac4d0",
+      "subjectCommit": "bf01c2017f9764c662c8b66c6265c64236e37e21"
+    }
+  ],
+  "missingEvidenceIds": [],
+  "coreResults": [
+    {
+      "operation": "context",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "stdout",
+      "sha256": "02b57078ff315c006918e186df895ced9711d04d39e1671c0b68fee60faa1e98",
+      "subjectCommit": "bf01c2017f9764c662c8b66c6265c64236e37e21",
+      "role": "current_gate",
+      "roleReason": "対象コミットの独立した clean な写しで直接確認",
+      "argv": [
+        "bitz",
+        "context",
+        "TASK-081",
+        "--purpose",
+        "interpret",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "context",
+        "status": "passed",
+        "purpose": "interpret",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "roots": [
+          "TASK-081"
+        ],
+        "contextDigest": "sha256:530929a4ce1d76a89b5bd78ec4b452ca69ceb9f0138f4f4a56f4d8f7f042347d",
+        "revision": {
+          "commit": "bf01c2017f9764c662c8b66c6265c64236e37e21",
+          "dirty": false
+        },
+        "resolution": {
+          "complete": true,
+          "documentCount": 2,
+          "unresolvedStrongRelations": 0
+        },
+        "projection": {
+          "detail": "standard",
+          "expanded": []
+        },
+        "documents": [
+          {
+            "id": "TASK-081",
+            "kind": "task",
+            "status": "done",
+            "role": "root",
+            "path": ".spec/tasks/TASK-081.md",
+            "projection": "full",
+            "reachedBy": [
+              "root"
+            ],
+            "statementRefs": [],
+            "frontmatter": {
+              "id": "TASK-081",
+              "title": "番号の空きと重なりを確かめる ids の規範・スキーマ・受入れ fixture を作る",
+              "status": "done",
+              "relations": {
+                "addresses": [
+                  "REQ-034:AC-01",
+                  "REQ-034:AC-02",
+                  "REQ-034:AC-03",
+                  "REQ-034:AC-04",
+                  "REQ-034:AC-05",
+                  "REQ-034:AC-06",
+                  "REQ-034:AC-07",
+                  "REQ-034:AC-08",
+                  "REQ-034:AC-09",
+                  "REQ-034:AC-10",
+                  "REQ-034:AC-11",
+                  "REQ-034:AC-12"
+                ]
+              },
+              "changes": [
+                ".spec/extensions/bitz-quality/TASK-081/",
+                ".spec/extensions/bitz-sdd/TASK-081/",
+                "fixtures/bitz-sdd/",
+                "plugins/bitz-sdd/schemas/",
+                "plugins/bitz-sdd/spec/"
+              ]
+            },
+            "bodyText": "# TASK-081 番号の空きと重なりを確かめる ids の規範・スキーマ・受入れ fixture を作る\n\n## Objective\n\n`REQ-034` の動作を、`plugins/bitz-sdd/spec/17_ids.md`（新設）と `schemas/ids-result.schema.json`（新設）に定め、01_共通契約、03_fixtureの形式、09_write_commands §5.2（`ids` への案内）、README を合わせる（`0.22.0`）。\n受入れ fixture は、1本の履歴で表せる場面（引数の誤り、1つのブランチでの結果、基準版を読めない場合、text と JSON の形）を作る。\n\n## Completion Criteria\n\n- 規範が、見る場所、置き場と名前の読み方、merge base が複数の場合とない場合（浅いクローンで止まる条件を含む）、コミットのない `HEAD`（今のワークツリーを含む）、ベアの項目、ディレクトリはあるが `.git` のない場所の扱い、引数の誤り（種別、個数の範囲、`--base`）、Core を呼ばないこと、複合ワークスペースの扱い、中身が同じかの比べ方（改行の変換を含む）、診断と終了コード、結果の形と並びの順（重なりは ID ごとにまとめ、text では場所を途中で切ってよいが、残りの件数を示し、JSON にはすべてを入れる）を定めている。\n- ほかのワークツリーの示し方が決まっている。ブランチがあればその名前、なければ `HEAD` のコミットの ID で示し、場所はリポジトリのルートからの相対パスとする。01_共通契約 §2 の例外に加える。\n- fixture が規範だけを根拠に作られ、`validate_fixtures.py` と道具の試験が通る。実装を要する fixture が通らないことは、`TASK-082` まで許す。\n- 品質計画、証拠、独立の品質レビューが記録され、`critical` と `major` の指摘が残っていない。\n",
+            "untrustedText": true
+          },
+          {
+            "id": "REQ-034",
+            "kind": "requirement",
+            "status": "approved",
+            "role": "requirement",
+            "path": ".spec/requirements/REQ-034.md",
+            "projection": "full",
+            "reachedBy": [
+              "addresses:TASK-081"
+            ],
+            "statementRefs": [
+              "REQ-034:AC-01",
+              "REQ-034:AC-02",
+              "REQ-034:AC-03",
+              "REQ-034:AC-04",
+              "REQ-034:AC-05",
+              "REQ-034:AC-06",
+              "REQ-034:AC-07",
+              "REQ-034:AC-08",
+              "REQ-034:AC-09",
+              "REQ-034:AC-10",
+              "REQ-034:AC-11",
+              "REQ-034:AC-12"
+            ],
+            "frontmatter": {
+              "id": "REQ-034",
+              "title": "ほかのブランチとワークツリーも見て、文書の空き番号を示し、番号の重なりを見つける",
+              "status": "approved",
+              "relations": {
+                "related": [
+                  "REQ-010"
+                ]
+              },
+              "tests": [
+                {
+                  "path": "tests/bitz-sdd/test_ids.py",
+                  "covers": [
+                    "REQ-034:AC-01",
+                    "REQ-034:AC-02",
+                    "REQ-034:AC-03",
+                    "REQ-034:AC-04",
+                    "REQ-034:AC-05",
+                    "REQ-034:AC-06",
+                    "REQ-034:AC-07",
+                    "REQ-034:AC-08",
+                    "REQ-034:AC-09",
+                    "REQ-034:AC-10",
+                    "REQ-034:AC-11",
+                    "REQ-034:AC-12"
+                  ],
+                  "command": "bitz-sdd"
+                },
+                {
+                  "path": "tests/unit/bitz-sdd/test_ids_rules.py",
+                  "covers": [
+                    "REQ-034:AC-01",
+                    "REQ-034:AC-02",
+                    "REQ-034:AC-03",
+                    "REQ-034:AC-04",
+                    "REQ-034:AC-05",
+                    "REQ-034:AC-06"
+                  ],
+                  "command": "unit-sdd"
+                }
+              ]
+            },
+            "bodyText": "# REQ-034 ほかのブランチとワークツリーも見て、文書の空き番号を示し、番号の重なりを見つける\n\n## Intent\n\n並行する作業が同じ番号を別の文書に使うことを減らし、重なったときは、レビューや統合の前に気付けるようにする。\n設計の経緯は[提案50](../../docs/04.提案資料/50_GitHub支援の開発の振り返りとスキル・レビューの改善案.md) §3.2 の W7 と `ADR-114` にある。動作の詳細は `plugins/bitz-sdd/spec/17_ids.md`（PLAN-028 で作る）を正本とする。\n\n本 REQ で使う語は次のとおりとする。\n\n- NextId: 空き番号を示すコマンド `bitz-sdd ids next`\n- IdCheck: 番号の重なりを調べるコマンド `bitz-sdd ids check`\n- 種別: `REQ`、`TECH`、`ADR`、`TASK`、`PLAN`、`MS`、`NOTE` の7つ\n- 文書の ID: 種別ごとの置き場にあるファイルの名前（`<種別>-<3桁以上の番号>` の後に、`.md` か `-<文字列>.md` が続くもの）から読む ID。ID を決めるために文書の中身は読まない\n- 見る場所: (1) 今のワークツリーのファイル。(2) 手元のブランチとリモートの追跡参照の先端のコミット。(3) 同じリポジトリのほかのワークツリーの、`HEAD` のコミットとファイル。ファイルには、コミットしていないものを含む。どの場所でも、ワークスペースの位置（リポジトリのルートからの相対パス）は同じとする。ワークスペースか種別の置き場がない場所は、文書が0件とする。まだコミットのないワークツリーは、ファイルだけを見て、merge base を持たないものとする。ディレクトリがないワークツリーは、`HEAD` のコミットだけを見て、ファイルを見られなかったものとして示す。別の参照を指すだけの参照（`origin/HEAD` など）は数えない。場所の数は、参照、ワークツリーの `HEAD`、ワークツリーのファイルを、それぞれ1つと数える\n- 基準版: `--base` で指定したコミットと、今の `HEAD` の merge base。IdCheck では `--base` を必ず指定し、なければ引数の誤り（終了コード4）とする。統合先の先端（`origin/main` など）をそのまま渡せる。merge base がなければ、基準版を読めない場合（AC-10）とする\n- 加えた ID: 今のワークツリーにあり、基準版（2つ以上あれば、そのどれにも）にない文書の ID\n- 重なり: 加えた ID と同じ ID が、今のワークツリーでない見る場所にあり、今の `HEAD` とその場所のコミット（ワークツリーのファイルでは、その `HEAD`）のどの merge base にも、その ID がないこと。merge base にあれば、同じ文書を引き継いだものとし、重なりとしない。今のワークツリーの中で同じ ID の文書が2つ以上ある場合は、IdCheck では見ない。Core の `check` と `bitz-sdd lint` が見つける\n\n## Acceptance Criteria\n\n- [REQ-034:AC-01] [ACTOR:NextId] [WHEN] 種別を指定して実行した場合 [MUST] [THEN] すべての見る場所にあるその種別の最大の番号に1を足した番号（どこにもなければ1）を、3桁に満たなければ0で埋めた ID として示し、終了コード0で終わる。\n- [REQ-034:AC-02] [ACTOR:NextId] [WHEN] 個数を指定した場合 [MUST] [THEN] AC-01 の ID から始まる連続した ID を、その個数だけ示す。\n- [REQ-034:AC-03] [ACTOR:NextId] [WHEN] 最大の番号を持つ文書がある場合 [MUST] [THEN] その ID と、それがある見る場所を示す。text の形では、場所を途中で切り、残りの件数を示してよい。\n- [REQ-034:AC-04] [ACTOR:IdCheck] [WHEN] 重なりが1つ以上ある場合 [MUST] [THEN] そのすべてについて、ID、今のワークツリーのパス、重なる見る場所とそこでのパス、そこでの文書の中身が今のワークツリーのものと同じか（読めなければ、分からないこと）を示し、終了コード1で終わる。text の形では、場所を途中で切り、残りの件数を示してよい。\n- [REQ-034:AC-05] [ACTOR:IdCheck] [WHEN] 確認を終え、重なりがない場合 [MUST] [THEN] 加えた ID の一覧（なければ、ないこと）と、重なりがないことを示し、終了コード0で終わる。\n- [REQ-034:AC-06] [ACTOR:IdCheck] [WHEN] 加えた ID と同じ ID が、今のブランチを送ったリモートの追跡参照か、今のブランチから分かれたブランチにあり、merge base にその ID がある場合 [MUST] [THEN] 重なりとしない。\n- [REQ-034:AC-07] [ACTOR:NextId] [WHEN] 結果を示す場合 [MUST] [THEN] 見た場所の数と、ディレクトリがないためにファイルを見られなかったワークツリーのすべてを示す。\n- [REQ-034:AC-08] [ACTOR:IdCheck] [WHEN] 結果を示す場合 [MUST] [THEN] 見た場所の数と、ディレクトリがないためにファイルを見られなかったワークツリーのすべてを示す。\n- [REQ-034:AC-09] [ACTOR:NextId] [IF_ERROR] AC-07 の場合を除き、見る場所の一覧か、その文書の一覧を読めない場合 [MUST] [THEN] 理由を示し、ID を示さずに、終了コード3で終わる。\n- [REQ-034:AC-10] [ACTOR:IdCheck] [IF_ERROR] AC-08 の場合を除き、基準版、見る場所の一覧、その文書の一覧、merge base のどれかを読めない場合（履歴が途中で切れた浅いクローンで、merge base を正しく求められない場合を含む） [MUST] [THEN] 理由を示し、確認の結果を示さずに、終了コード3で終わる。\n- [REQ-034:AC-11] [ACTOR:NextId] [ALWAYS] [MUST] [CONSTRAINT] どのワークツリーのファイルも、Git の参照とインデックスも変えず、ネットワークを使わず、同じ状態のリポジトリでは `PYTHONHASHSEED` によらず同じ出力を返す。\n- [REQ-034:AC-12] [ACTOR:IdCheck] [ALWAYS] [MUST] [CONSTRAINT] どのワークツリーのファイルも、Git の参照とインデックスも変えず、ネットワークを使わず、同じ状態のリポジトリでは `PYTHONHASHSEED` によらず同じ出力を返す。\n\n## Verification\n\n- ファイルの名前からの ID の読み取り、最大の番号、連続した ID、重なりの判定は純粋核に置き、`unit` の層の試験で確かめる。\n- ブランチ、追跡参照、ほかのワークツリー（コミットしていないファイル、切り離した `HEAD`、コミットのないもの、ディレクトリがないもの）、AC-06、AC-09〜AC-12 は、実際の Git のリポジトリを使う `integration` の層の試験で確かめる。\n- 受入れの fixture は1本の履歴しか作れないので、引数の誤り、1つのブランチでの結果、基準版を読めない場合だけを置く。\n- 統合先に同じ番号が先に入った場面で、`--base` に統合先の先端を渡しても、IdCheck が見つけることを確かめる。\n- TASK-074 の重なり（別のワークツリーのブランチが、同じ番号を別の文書に使った場面）を再現し、IdCheck が見つけることを確かめる。\n",
+            "untrustedText": true
+          }
+        ],
+        "constraintLedger": {
+          "statements": []
+        },
+        "coverage": {
+          "must": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "should": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "may": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "adjacent": []
+        },
+        "durationMs": 290,
+        "diagnostics": []
+      },
+      "stderr": ""
+    },
+    {
+      "operation": "check",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "stdout",
+      "sha256": "ef406493543d7c6a28f5bc52ca826bb31d7e4eb3df151f4f07ca39d6df14db34",
+      "subjectCommit": "bf01c2017f9764c662c8b66c6265c64236e37e21",
+      "role": "current_gate",
+      "roleReason": "対象コミットの独立した clean な写しで直接確認",
+      "argv": [
+        "bitz",
+        "check",
+        "TASK-081",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "check",
+        "status": "passed",
+        "scope": "selected",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "revision": {
+          "base": "bf01c2017f9764c662c8b66c6265c64236e37e21",
+          "commit": "bf01c2017f9764c662c8b66c6265c64236e37e21",
+          "dirty": false
+        },
+        "checkedDocumentCount": 4,
+        "checkedStatementCount": 12,
+        "durationMs": 958,
+        "diagnostics": []
+      },
+      "stderr": ""
+    },
+    {
+      "operation": "verify",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "stdout",
+      "sha256": "16e626b3e1a22659ab77b0bf0dd5fafc53caf55d1fc4148140c6527226e8cb0b",
+      "subjectCommit": "bf01c2017f9764c662c8b66c6265c64236e37e21",
+      "role": "current_gate",
+      "roleReason": "対象コミットの独立した clean な写しで直接確認",
+      "argv": [
+        "bitz",
+        "verify",
+        "TASK-081",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "verify",
+        "status": "passed",
+        "scope": "selected",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "targetResults": [
+          {
+            "target": "TASK-081",
+            "status": "passed",
+            "contextDigest": "sha256:58976d30d0ab9e972998ee9f8fa02f002f8b825c13c9ea516e831d2e6ad17f60",
+            "statements": [
+              "REQ-034:AC-01",
+              "REQ-034:AC-02",
+              "REQ-034:AC-03",
+              "REQ-034:AC-04",
+              "REQ-034:AC-05",
+              "REQ-034:AC-06",
+              "REQ-034:AC-07",
+              "REQ-034:AC-08",
+              "REQ-034:AC-09",
+              "REQ-034:AC-10",
+              "REQ-034:AC-11",
+              "REQ-034:AC-12"
+            ],
+            "bindingRefs": [
+              "root::bitz-sdd",
+              "root::unit-sdd"
+            ],
+            "diagnostics": []
+          }
+        ],
+        "revision": {
+          "commit": "bf01c2017f9764c662c8b66c6265c64236e37e21",
+          "dirty": false
+        },
+        "commands": [
+          {
+            "bindingId": "root::bitz-sdd",
+            "workspaceId": "root",
+            "name": "bitz-sdd",
+            "status": "passed",
+            "termination": "exit",
+            "cwd": "tests/bitz-sdd",
+            "argv": [
+              "uv",
+              "run",
+              "--project",
+              "../../plugins/bitz-sdd",
+              "python",
+              "-m",
+              "unittest",
+              "test_ids.py"
+            ],
+            "tests": [
+              "tests/bitz-sdd/test_ids.py"
+            ],
+            "covers": [
+              "REQ-034:AC-01",
+              "REQ-034:AC-02",
+              "REQ-034:AC-03",
+              "REQ-034:AC-04",
+              "REQ-034:AC-05",
+              "REQ-034:AC-06",
+              "REQ-034:AC-07",
+              "REQ-034:AC-08",
+              "REQ-034:AC-09",
+              "REQ-034:AC-10",
+              "REQ-034:AC-11",
+              "REQ-034:AC-12"
+            ],
+            "exitCode": 0,
+            "timeoutSeconds": 300,
+            "stdoutExcerpt": "",
+            "stderrExcerpt": "..............................................................\n----------------------------------------------------------------------\nRan 62 tests in 9.136s\n\nOK\n",
+            "stdoutTruncated": false,
+            "stderrTruncated": false,
+            "durationMs": 9338
+          },
+          {
+            "bindingId": "root::unit-sdd",
+            "workspaceId": "root",
+            "name": "unit-sdd",
+            "status": "passed",
+            "termination": "exit",
+            "cwd": ".",
+            "argv": [
+              "uv",
+              "run",
+              "--project",
+              "plugins/bitz-sdd",
+              "python",
+              "tests/tools/unit_runner.py",
+              "tests/unit/bitz-sdd/test_ids_rules.py"
+            ],
+            "tests": [
+              "tests/unit/bitz-sdd/test_ids_rules.py"
+            ],
+            "covers": [
+              "REQ-034:AC-01",
+              "REQ-034:AC-02",
+              "REQ-034:AC-03",
+              "REQ-034:AC-04",
+              "REQ-034:AC-05",
+              "REQ-034:AC-06"
+            ],
+            "exitCode": 0,
+            "timeoutSeconds": 300,
+            "stdoutExcerpt": "遮断に当たった試験: 0件、試験ファイル: 0件\n----------------------------------------------------------------------\nRan 22 tests in 0.001s\n\nOK\n",
+            "stderrExcerpt": "",
+            "stdoutTruncated": false,
+            "stderrTruncated": false,
+            "durationMs": 114
+          }
+        ],
+        "durationMs": 9757,
+        "diagnostics": []
+      },
+      "stderr": ""
+    }
+  ],
+  "findings": [
+    {
+      "severity": "major",
+      "location": "plugins/bitz-sdd/spec/17_ids.md §4.3",
+      "impact": "R1-1 浅いクローンで、正しくない merge base を使った結果を出していた。",
+      "evidence": "82d7814b9 で、浅いクローンでは ids check を常に止める形になった。使い捨ての計算で終了コード3を確かめた",
+      "resolved": true
+    },
+    {
+      "severity": "major",
+      "location": "plugins/bitz-sdd/spec/17_ids.md §4.5（取り除いた節）",
+      "impact": "R2-1 浅いクローンで、重なりを見落として passed になる場合が残っていた。",
+      "evidence": "82d7814b9 で §4.5 を取り除き、常に止める形になった。残る参照はなく、切れた履歴の merge base を使う道はない",
+      "resolved": true
+    },
+    {
+      "severity": "minor",
+      "location": "plugins/bitz-sdd/spec/17_ids.md:51（第3回の対象での位置）",
+      "impact": "R3-1 ワークスペースの相対パスを、シンボリックリンクを解かずに求める読み方が残る。リンクのパスを --workspace に渡すと、すべての文書が0件になり、重なりを見落として passed になる。",
+      "evidence": "同じリポジトリで、実際の場所で求めれば failed（重なり1件）、書かれた値のまま求めれば passed になった。直す案は diff-review.md 第3回。78f4d020b で案の文のとおりに直ったことを、第4回に差分で確かめた",
+      "resolved": true
+    },
+    {
+      "severity": "minor",
+      "location": "plugins/bitz-sdd/spec/17_ids.md:82、§7（第3回の対象での位置）",
+      "impact": "R3-2 core.bare が true のリポジトリでは、メインのワークツリーの未コミットの文書と切り離した HEAD を黙って見落とす。制限に書かれていない。",
+      "evidence": "加えたワークツリーと双方未コミットの TASK-050 を重ねても passed になった（Git 2.43.0）。直す案は diff-review.md 第3回。78f4d020b で案の文のとおりに直ったことを、第4回に差分で確かめた",
+      "resolved": true
+    },
+    {
+      "severity": "info",
+      "location": "plugins/bitz-sdd/spec/17_ids.md:84-85（第3回の対象での位置）",
+      "impact": "R3-3 コミットがなく、ディレクトリもないワークツリーの定めが重なり、いつも止まる実装になりうる。見落としにはならない。",
+      "evidence": "git worktree add --orphan の後にディレクトリを消すと、この形の項目になることを実測した。78f4d020b で案の文のとおりに直ったことを、第4回に差分で確かめた",
+      "resolved": true
+    },
+    {
+      "severity": "info",
+      "location": "plugins/bitz-sdd/spec/17_ids.md §7（第3回の対象での位置）",
+      "impact": "R3-4 統合先を取り込む途中では、取り込んだ文書を重なりと示す。制限に書かれていない。見落としにはならない。",
+      "evidence": "取り込みのコミットの前は failed、後は passed になることを実測した。78f4d020b で案の文のとおりに直ったことを、第4回に差分で確かめた",
+      "resolved": true
+    },
+    {
+      "severity": "info",
+      "location": "plugins/bitz-sdd/spec/01_共通契約.md:186（第3回の対象での位置）",
+      "impact": "R3-5 EXT-GIT-UNAVAILABLE の条件の一覧に、ids check の浅いクローンがない。",
+      "evidence": "定義の列の 17_ids からはたどれる。17_ids §4.1 と照合した。78f4d020b で案の文のとおりに直ったことを、第4回に差分で確かめた",
+      "resolved": true
+    },
+    {
+      "severity": "info",
+      "location": ".spec/extensions/bitz-quality/TASK-081/evidence/fixture-provenance.txt",
+      "impact": "R5-1 既存の期待値の変更の一覧に、新しい fixture の加えた行も入り、見出しと合わない。結論は正しい。",
+      "evidence": "既存のファイルだけの差分は893件とも toolVersion の1行の置き換えであることを確かめた",
+      "resolved": false
+    },
+    {
+      "severity": "info",
+      "location": "PR #612 の本文",
+      "impact": "R6-1 「確かめていないこと」に Git 2.43.0 以外の版とあるが、CI は Git 2.56.1 で通っている。控えめに書きすぎである。",
+      "evidence": "CI の実行 52049613105 の記録の Git の版と、bitz-sdd の試験と fixture の結果",
+      "resolved": false
+    },
+    {
+      "severity": "info",
+      "location": "PR #612 の本文",
+      "impact": "R6-2 浅いクローンでは ids check が常に止まることが書かれていない。",
+      "evidence": "17_ids §4.1 と本文を照合した。直す案は diff-review.md 第6回",
+      "resolved": false
+    }
+  ],
+  "conditions": [],
+  "notRerun": [
+    {
+      "check": "evidence/schema-check.txt の例の再現",
+      "reason": "例の原本が保存されていない。代わりに、使い捨ての計算の passed、failed、error の出力がスキーマに合うことを確かめた。スキーマは第1回の対象から変わっていない",
+      "evidenceIds": [
+        "schema-check"
+      ],
+      "evidenceAvailable": true
+    },
+    {
+      "check": "bitz-sdd の試験と受入れ fixture の全件",
+      "reason": "手元ではやり直さず、PR の先端 f4835646a の CI の実行 52049613105 の結果（131件、545件、1209件が2回）を見た",
+      "evidenceIds": [],
+      "evidenceAvailable": true
+    }
+  ],
+  "humanDecisionPending": true
+}

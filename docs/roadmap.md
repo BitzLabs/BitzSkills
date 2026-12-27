@@ -102,6 +102,11 @@ graph LR
   PLAN_026_P3["PLAN-026/P3#58; 対象外スキルの影響調査と隔離"]
   PLAN_026_P4["PLAN-026/P4#58; 独立採点と停止・再開手順の検証"]
   PLAN_026_P5["PLAN-026/P5#58; 正式評価の開始条件と人の判断"]
+  PLAN_027["PLAN-027#58; bitz-sdd 0.21.0（PR #35;609）を作業環境の固定版に反映する"]
+  PLAN_027_P1["PLAN-027/P1#58; 固定先と導入案内の更新"]
+  PLAN_028["PLAN-028#58; bitz-sdd に、ほかのブランチも見て番号の空きと重なりを確かめる ids を加える（提案50 W7）"]
+  PLAN_028_P1["PLAN-028/P1#58; 要求と決定"]
+  PLAN_028_P2["PLAN-028/P2#58; 規範・fixture・実装・使い方"]
   TASK_002["TASK-002#58; linksとgraphの規範とスキーマを書く"]
   TASK_003["TASK-003#58; linksとgraphのfixtureを作る"]
   TASK_004["TASK-004#58; linksとgraphを実装する"]
@@ -180,6 +185,10 @@ graph LR
   TASK_077["TASK-077#58; Codex の起動条件と読取経路の隔離を合成環境で検査する"]
   TASK_078["TASK-078#58; Codex の候補一覧と製品本文を分ける起動構成を検証する"]
   TASK_079["TASK-079#58; 候補と本文の版を照合し隔離環境から評価用ホストへの接続を検証する"]
+  TASK_080["TASK-080#58; 固定の記録と導入の案内を PR #35;609 の統合コミットにそろえる"]
+  TASK_081["TASK-081#58; 番号の空きと重なりを確かめる ids の規範・スキーマ・受入れ fixture を作る"]
+  TASK_082["TASK-082#58; 番号の空きと重なりを確かめる ids を bitz-sdd（0.22.0）に実装し試験・検証を完了する"]
+  TASK_083["TASK-083#58; 番号の空きと重なりを確かめる時点を AGENTS.md に書く"]
   TASK_084["TASK-084#58; 評価用ホストの接続元と試行ごとの記録を区別できるか検査する"]
   TASK_085["TASK-085#58; 実行 ID の発行と台帳への記録、評価用ホストの接続制限を設計する"]
   MS_001 -->|serves| PLAN_011
@@ -334,6 +343,13 @@ graph LR
   PLAN_026_P3 -->|task| TASK_079
   PLAN_026_P3 -->|task| TASK_084
   PLAN_026_P3 -->|task| TASK_085
+  PLAN_027 -->|phase| PLAN_027_P1
+  PLAN_027_P1 -->|task| TASK_080
+  PLAN_028 -->|phase| PLAN_028_P1
+  PLAN_028 -->|phase| PLAN_028_P2
+  PLAN_028_P2 -->|task| TASK_081
+  PLAN_028_P2 -->|task| TASK_082
+  PLAN_028_P2 -->|task| TASK_083
 ```
 
 ## マイルストーン一覧
@@ -542,3 +558,16 @@ graph LR
 | `P3` | 対象外スキルの影響調査と隔離 | 未通過 | [TASK-072](archive/TASK-072.md) (`done`), [TASK-073](archive/TASK-073.md) (`done`), [TASK-074](archive/TASK-074.md) (`done`), [TASK-075](archive/TASK-075.md) (`done`), [TASK-076](archive/TASK-076.md) (`done`), [TASK-077](archive/TASK-077.md) (`done`), [TASK-078](archive/TASK-078.md) (`done`), [TASK-079](archive/TASK-079.md) (`done`), [TASK-084](archive/TASK-084.md) (`done`), [TASK-085](specs/TASK-085.md) (`open`) |
 | `P4` | 独立採点と停止・再開手順の検証 | 未通過 | - |
 | `P5` | 正式評価の開始条件と人の判断 | 未通過 | - |
+
+### [PLAN-027](archive/PLAN-027.md): bitz-sdd 0.21.0（PR #609）を作業環境の固定版に反映する (`done`)
+
+| 段階 | タイトル | 通過 | 担当 TASK |
+|---|---|---|---|
+| `P1` | 固定先と導入案内の更新 | ✅ 通過済 | [TASK-080](archive/TASK-080.md) (`done`) |
+
+### [PLAN-028](archive/PLAN-028.md): bitz-sdd に、ほかのブランチも見て番号の空きと重なりを確かめる ids を加える（提案50 W7） (`done`)
+
+| 段階 | タイトル | 通過 | 担当 TASK |
+|---|---|---|---|
+| `P1` | 要求と決定 | ✅ 通過済 | - |
+| `P2` | 規範・fixture・実装・使い方 | ✅ 通過済 | [TASK-081](archive/TASK-081.md) (`done`), [TASK-082](archive/TASK-082.md) (`done`), [TASK-083](archive/TASK-083.md) (`done`) |

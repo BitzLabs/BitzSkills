@@ -1,0 +1,853 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "quality-review",
+  "advisory": true,
+  "decision": "ready",
+  "subjectCommit": "bf01c2017f9764c662c8b66c6265c64236e37e21",
+  "riskBand": "Q2",
+  "riskAssessment": {
+    "minimumBand": "Q2",
+    "rationale": "公開の CLI の新しいコマンド2つと、Git の起動の共通部分の切り出し。見落としがあると、番号の重なりに気付かないまま作業が進む。書き込み、権限、依存の追加はない"
+  },
+  "qualityPlanPresent": true,
+  "independence": {
+    "independent": true,
+    "implementationRunId": "ac5e1d732187c2ee7",
+    "reviewRunId": "TASK-082-review-1",
+    "freshContext": true,
+    "implementationPrivateHistoryInherited": false,
+    "leadingConclusionProvided": false,
+    "directChecks": [
+      ".agents/skills/quality-review/SKILL.md f920a65e36c4986cf0e39b4dac15530c0f291cdf",
+      ".agents/skills/quality-review/references/independence-and-evidence.md 532e0e49752cf633d885265493dfa656fd847b9f",
+      ".agents/skills/quality-plan/references/structure-and-tests.md 17b0ab9011ded84d832b1f05051a1325f8cbf84f",
+      "agents/reviewer.md eaf79804e143a9f71617dce69b55884aaa72a550",
+      "agents/review-process.md a1b361da6fedfdf6dbe7b44b2214ca234bae6b9d",
+      "TASK-081 の担当とも作業者とも別の新しい文脈で始めた。依頼文の解釈と、保存された証拠と経過の記録は検分の対象として読み、結論を前提にせず、実測で確かめた",
+      "17_ids、REQ-034、TASK-082、plan.json、新設と変更のコード、試験の全文と差分を直接読んだ",
+      "第1回に、結合、unit、fixture の監査と実行（種を変えた1回を含む）、道具の試験、tests/tools、tests/skills、ArchCheck、分岐の計測を再実行し、保存された証拠と一致した",
+      "第1回に、規範から別に書いた計算と実装を、無作為に作った360のリポジトリで比べ、ids check 836回と、同じ場所での7つの種別の ids next に食い違いがなかった",
+      "第1回に、壊した写し49通りで試験を実行し、40通りで気付いた。残る9通りは diff-review.md に分けて書いた",
+      "第1回に、基準版と対象で、既存のコマンドの出力を比べ、版の表示を除いて一致した",
+      "対象のコミットの clean な写しで bitz context、check、verify を実行した",
+      "第1回に、通っていない分岐が0件であることを、再計測（16/16）で確かめた",
+      "reviewRunId は、担当が第1回に付けた名前である。実行の ID は rounds.md に司令塔が書いた",
+      "第2回は同じ担当の続き。第1回の対象からの差分（試験2件、17_ids §7 の4項目）と、採り直した証拠、記録を確かめた。実装のコードは変わっていない",
+      "R1-3 の直しには、この担当の案 (B) が、言い回しを改めて採られた。R1-2、R1-4、R1-5 の直しも、担当の案に沿う",
+      "第2回に、壊した写し4通りで test_ids.py を実行し、狙った試験だけが落ちることを確かめた",
+      "第3回は同じ担当の続き。第2回の対象からの差分（試験の1行。担当の案のとおり）と、採り直した証拠、記録を確かめた",
+      "第4回は同じ担当の続き（最終の証拠）。PR #612 の先端 f4835646a155e0750034c83b0af274dc217282e4 と CI の実行 52049613105（success。先端を基準に合わせたコミットで動いた）、P2 の通過の記録、rounds.md、PR の本文を照合した。bf01c2017 から成果物に差がなく、証拠は古くないので、証拠と一次結果の対象は bf01c2017 のままとし、diff-review.md のハッシュだけを改めた"
+    ]
+  },
+  "requiredEvidenceIds": [
+    "requirements",
+    "unit-tests",
+    "integration-tests",
+    "acceptance-fixtures",
+    "dependency-check",
+    "branch-measurement",
+    "branch-explanation",
+    "live-check",
+    "quality-plan",
+    "diff-review"
+  ],
+  "collectedEvidence": [
+    {
+      "evidenceId": "requirements",
+      "source": ".spec/extensions/bitz-quality/TASK-082/diff-review.md",
+      "sha256": "a0e1a767058e6a23ac1d29da0d22670fbf64533f121320087c91dbddd0c789dd",
+      "subjectCommit": "bf01c2017f9764c662c8b66c6265c64236e37e21"
+    },
+    {
+      "evidenceId": "unit-tests",
+      "source": ".spec/extensions/bitz-quality/TASK-082/evidence/unit-tests.txt",
+      "sha256": "805a16b9f36b8e80c4f69a0b25e09e69cc0530c093d7756f9cfe5b3edea62587",
+      "subjectCommit": "bf01c2017f9764c662c8b66c6265c64236e37e21"
+    },
+    {
+      "evidenceId": "integration-tests",
+      "source": ".spec/extensions/bitz-quality/TASK-082/evidence/integration-tests.txt",
+      "sha256": "39e5860a4fecab3290e1856e8fbbe893ed3becc91a63a2a4ad05a2dbe7c8dc6a",
+      "subjectCommit": "bf01c2017f9764c662c8b66c6265c64236e37e21"
+    },
+    {
+      "evidenceId": "acceptance-fixtures",
+      "source": ".spec/extensions/bitz-quality/TASK-082/evidence/acceptance-fixtures.txt",
+      "sha256": "a36f347d35e11815bacb22f759e493e3355f260373349513d3edabfe31f0ee1e",
+      "subjectCommit": "bf01c2017f9764c662c8b66c6265c64236e37e21"
+    },
+    {
+      "evidenceId": "dependency-check",
+      "source": ".spec/extensions/bitz-quality/TASK-082/evidence/dependency-check.txt",
+      "sha256": "a0883260cbb2ad6e330524d3fe1a531a308e6957342e3f34378831242d355923",
+      "subjectCommit": "bf01c2017f9764c662c8b66c6265c64236e37e21"
+    },
+    {
+      "evidenceId": "branch-measurement",
+      "source": ".spec/extensions/bitz-quality/TASK-082/evidence/branch-measurement.txt",
+      "sha256": "fa484abf0cabbd14ef00f33705520a8d90273c9d038525a15998fd7c2b83e282",
+      "subjectCommit": "bf01c2017f9764c662c8b66c6265c64236e37e21"
+    },
+    {
+      "evidenceId": "branch-explanation",
+      "source": ".spec/extensions/bitz-quality/TASK-082/evidence/branch-explanation.md",
+      "sha256": "f3ecefebed39933e146417693776db4f3810725ff127ea94c6df1cbcd0ff1b58",
+      "subjectCommit": "bf01c2017f9764c662c8b66c6265c64236e37e21"
+    },
+    {
+      "evidenceId": "live-check",
+      "source": ".spec/extensions/bitz-quality/TASK-082/evidence/live-check.txt",
+      "sha256": "8c15c2648073d67536c610c0692f7182d128688f75711793ed1893028329693e",
+      "subjectCommit": "bf01c2017f9764c662c8b66c6265c64236e37e21"
+    },
+    {
+      "evidenceId": "quality-plan",
+      "source": ".spec/extensions/bitz-quality/TASK-082/plan.json",
+      "sha256": "e629f94cfc95d64da97584345f4b83175a69ad31130d54e5bc2c8d8ee691ba4c",
+      "subjectCommit": "bf01c2017f9764c662c8b66c6265c64236e37e21"
+    },
+    {
+      "evidenceId": "diff-review",
+      "source": ".spec/extensions/bitz-quality/TASK-082/diff-review.md",
+      "sha256": "a0e1a767058e6a23ac1d29da0d22670fbf64533f121320087c91dbddd0c789dd",
+      "subjectCommit": "bf01c2017f9764c662c8b66c6265c64236e37e21"
+    }
+  ],
+  "missingEvidenceIds": [],
+  "coreResults": [
+    {
+      "operation": "context",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "stdout",
+      "sha256": "9d8b514b4a175031f4daf13399da8ed8a5805c996a517e56e6da903a7a4f6829",
+      "subjectCommit": "bf01c2017f9764c662c8b66c6265c64236e37e21",
+      "role": "current_gate",
+      "roleReason": "対象コミットの独立した clean な写しで直接実行",
+      "argv": [
+        "bitz",
+        "context",
+        "TASK-082",
+        "--purpose",
+        "implement",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "context",
+        "status": "passed",
+        "purpose": "implement",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "roots": [
+          "TASK-082"
+        ],
+        "contextDigest": "sha256:d2771ac5acbdd354a1ceb3d36e220f1d1df1bbb1d535afca5a05a9437e2a627e",
+        "revision": {
+          "commit": "bf01c2017f9764c662c8b66c6265c64236e37e21",
+          "dirty": false
+        },
+        "resolution": {
+          "complete": true,
+          "documentCount": 3,
+          "unresolvedStrongRelations": 0
+        },
+        "projection": {
+          "detail": "standard",
+          "expanded": []
+        },
+        "documents": [
+          {
+            "id": "TASK-082",
+            "kind": "task",
+            "status": "open",
+            "role": "root",
+            "path": ".spec/tasks/TASK-082.md",
+            "projection": "full",
+            "reachedBy": [
+              "root"
+            ],
+            "statementRefs": [],
+            "frontmatter": {
+              "id": "TASK-082",
+              "title": "番号の空きと重なりを確かめる ids を bitz-sdd（0.22.0）に実装し試験・検証を完了する",
+              "status": "open",
+              "relations": {
+                "addresses": [
+                  "REQ-034:AC-01",
+                  "REQ-034:AC-02",
+                  "REQ-034:AC-03",
+                  "REQ-034:AC-04",
+                  "REQ-034:AC-05",
+                  "REQ-034:AC-06",
+                  "REQ-034:AC-07",
+                  "REQ-034:AC-08",
+                  "REQ-034:AC-09",
+                  "REQ-034:AC-10",
+                  "REQ-034:AC-11",
+                  "REQ-034:AC-12"
+                ],
+                "requires": [
+                  "TASK-081"
+                ]
+              },
+              "changes": [
+                ".spec/extensions/bitz-quality/TASK-082/",
+                ".spec/extensions/bitz-sdd/TASK-082/",
+                ".spec/requirements/REQ-034.md",
+                "fixtures/bitz-sdd/",
+                "plugins/bitz-sdd/",
+                "tests/bitz-sdd/",
+                "tests/tools/arch-config.json",
+                "tests/unit/bitz-sdd/"
+              ]
+            },
+            "bodyText": "# TASK-082 番号の空きと重なりを確かめる ids を bitz-sdd（0.22.0）に実装し試験・検証を完了する\n\n## Objective\n\n`TASK-081` で確定した規範、スキーマ、fixture に沿って、`bitz-sdd ids next` と `bitz-sdd ids check` を実装する。\n\n構造メモ:\n\n- 責務: 新設の純粋核 `bitz_sdd.ids_rules` は、場所ごとのファイルのパスの一覧と、場所ごとの merge base にある ID の集合を受け取り、文書の ID、最大の番号、連続した ID、加えた ID、重なりを求める。新設の外殻 `bitz_sdd.ids` は、場所の一覧、ファイルの一覧、merge base を Git とファイルシステムから集め、結果と診断を組み立てる。\n- 境界: `bitz_sdd.ids_rules` は標準ライブラリ（I/O を除く）だけに依存し、`tests/tools/arch-config.json` の `pureCore` に登録する。Git の起動は既存の `gitutil` に置く。\n- 試験の層: AC-01〜AC-06 の判定は `unit` 層（`tests/unit/bitz-sdd/test_ids_rules.py`）、ブランチとワークツリーを使う場面と AC-07〜AC-12 は `integration` 層（`tests/bitz-sdd/test_ids.py`）と受入れ fixture で確かめる。\n\n## Completion Criteria\n\n- 受入れ fixture が全件一致し、`REQ-034` の `tests` に登録した試験で `bitz-sdd record verify` が `passed` になる。\n- `TASK-074` の重なりの場面と、統合先に同じ番号が先に入った場面を再現する試験がある。\n- ArchCheck の違反が0件で、変えた行の分岐を計測し、通っていない分岐を説明している。\n- 品質計画、証拠、独立の品質レビューが記録され、`critical` と `major` の指摘が残っていない。\n",
+            "untrustedText": true
+          },
+          {
+            "id": "REQ-034",
+            "kind": "requirement",
+            "status": "approved",
+            "role": "requirement",
+            "path": ".spec/requirements/REQ-034.md",
+            "projection": "full",
+            "reachedBy": [
+              "addresses:TASK-082"
+            ],
+            "statementRefs": [
+              "REQ-034:AC-01",
+              "REQ-034:AC-02",
+              "REQ-034:AC-03",
+              "REQ-034:AC-04",
+              "REQ-034:AC-05",
+              "REQ-034:AC-06",
+              "REQ-034:AC-07",
+              "REQ-034:AC-08",
+              "REQ-034:AC-09",
+              "REQ-034:AC-10",
+              "REQ-034:AC-11",
+              "REQ-034:AC-12"
+            ],
+            "frontmatter": {
+              "id": "REQ-034",
+              "title": "ほかのブランチとワークツリーも見て、文書の空き番号を示し、番号の重なりを見つける",
+              "status": "approved",
+              "relations": {
+                "related": [
+                  "REQ-010"
+                ]
+              },
+              "tests": [
+                {
+                  "path": "tests/bitz-sdd/test_ids.py",
+                  "covers": [
+                    "REQ-034:AC-01",
+                    "REQ-034:AC-02",
+                    "REQ-034:AC-03",
+                    "REQ-034:AC-04",
+                    "REQ-034:AC-05",
+                    "REQ-034:AC-06",
+                    "REQ-034:AC-07",
+                    "REQ-034:AC-08",
+                    "REQ-034:AC-09",
+                    "REQ-034:AC-10",
+                    "REQ-034:AC-11",
+                    "REQ-034:AC-12"
+                  ],
+                  "command": "bitz-sdd"
+                },
+                {
+                  "path": "tests/unit/bitz-sdd/test_ids_rules.py",
+                  "covers": [
+                    "REQ-034:AC-01",
+                    "REQ-034:AC-02",
+                    "REQ-034:AC-03",
+                    "REQ-034:AC-04",
+                    "REQ-034:AC-05",
+                    "REQ-034:AC-06"
+                  ],
+                  "command": "unit-sdd"
+                }
+              ]
+            },
+            "bodyText": "# REQ-034 ほかのブランチとワークツリーも見て、文書の空き番号を示し、番号の重なりを見つける\n\n## Intent\n\n並行する作業が同じ番号を別の文書に使うことを減らし、重なったときは、レビューや統合の前に気付けるようにする。\n設計の経緯は[提案50](../../docs/04.提案資料/50_GitHub支援の開発の振り返りとスキル・レビューの改善案.md) §3.2 の W7 と `ADR-114` にある。動作の詳細は `plugins/bitz-sdd/spec/17_ids.md`（PLAN-028 で作る）を正本とする。\n\n本 REQ で使う語は次のとおりとする。\n\n- NextId: 空き番号を示すコマンド `bitz-sdd ids next`\n- IdCheck: 番号の重なりを調べるコマンド `bitz-sdd ids check`\n- 種別: `REQ`、`TECH`、`ADR`、`TASK`、`PLAN`、`MS`、`NOTE` の7つ\n- 文書の ID: 種別ごとの置き場にあるファイルの名前（`<種別>-<3桁以上の番号>` の後に、`.md` か `-<文字列>.md` が続くもの）から読む ID。ID を決めるために文書の中身は読まない\n- 見る場所: (1) 今のワークツリーのファイル。(2) 手元のブランチとリモートの追跡参照の先端のコミット。(3) 同じリポジトリのほかのワークツリーの、`HEAD` のコミットとファイル。ファイルには、コミットしていないものを含む。どの場所でも、ワークスペースの位置（リポジトリのルートからの相対パス）は同じとする。ワークスペースか種別の置き場がない場所は、文書が0件とする。まだコミットのないワークツリーは、ファイルだけを見て、merge base を持たないものとする。ディレクトリがないワークツリーは、`HEAD` のコミットだけを見て、ファイルを見られなかったものとして示す。別の参照を指すだけの参照（`origin/HEAD` など）は数えない。場所の数は、参照、ワークツリーの `HEAD`、ワークツリーのファイルを、それぞれ1つと数える\n- 基準版: `--base` で指定したコミットと、今の `HEAD` の merge base。IdCheck では `--base` を必ず指定し、なければ引数の誤り（終了コード4）とする。統合先の先端（`origin/main` など）をそのまま渡せる。merge base がなければ、基準版を読めない場合（AC-10）とする\n- 加えた ID: 今のワークツリーにあり、基準版（2つ以上あれば、そのどれにも）にない文書の ID\n- 重なり: 加えた ID と同じ ID が、今のワークツリーでない見る場所にあり、今の `HEAD` とその場所のコミット（ワークツリーのファイルでは、その `HEAD`）のどの merge base にも、その ID がないこと。merge base にあれば、同じ文書を引き継いだものとし、重なりとしない。今のワークツリーの中で同じ ID の文書が2つ以上ある場合は、IdCheck では見ない。Core の `check` と `bitz-sdd lint` が見つける\n\n## Acceptance Criteria\n\n- [REQ-034:AC-01] [ACTOR:NextId] [WHEN] 種別を指定して実行した場合 [MUST] [THEN] すべての見る場所にあるその種別の最大の番号に1を足した番号（どこにもなければ1）を、3桁に満たなければ0で埋めた ID として示し、終了コード0で終わる。\n- [REQ-034:AC-02] [ACTOR:NextId] [WHEN] 個数を指定した場合 [MUST] [THEN] AC-01 の ID から始まる連続した ID を、その個数だけ示す。\n- [REQ-034:AC-03] [ACTOR:NextId] [WHEN] 最大の番号を持つ文書がある場合 [MUST] [THEN] その ID と、それがある見る場所を示す。text の形では、場所を途中で切り、残りの件数を示してよい。\n- [REQ-034:AC-04] [ACTOR:IdCheck] [WHEN] 重なりが1つ以上ある場合 [MUST] [THEN] そのすべてについて、ID、今のワークツリーのパス、重なる見る場所とそこでのパス、そこでの文書の中身が今のワークツリーのものと同じか（読めなければ、分からないこと）を示し、終了コード1で終わる。text の形では、場所を途中で切り、残りの件数を示してよい。\n- [REQ-034:AC-05] [ACTOR:IdCheck] [WHEN] 確認を終え、重なりがない場合 [MUST] [THEN] 加えた ID の一覧（なければ、ないこと）と、重なりがないことを示し、終了コード0で終わる。\n- [REQ-034:AC-06] [ACTOR:IdCheck] [WHEN] 加えた ID と同じ ID が、今のブランチを送ったリモートの追跡参照か、今のブランチから分かれたブランチにあり、merge base にその ID がある場合 [MUST] [THEN] 重なりとしない。\n- [REQ-034:AC-07] [ACTOR:NextId] [WHEN] 結果を示す場合 [MUST] [THEN] 見た場所の数と、ディレクトリがないためにファイルを見られなかったワークツリーのすべてを示す。\n- [REQ-034:AC-08] [ACTOR:IdCheck] [WHEN] 結果を示す場合 [MUST] [THEN] 見た場所の数と、ディレクトリがないためにファイルを見られなかったワークツリーのすべてを示す。\n- [REQ-034:AC-09] [ACTOR:NextId] [IF_ERROR] AC-07 の場合を除き、見る場所の一覧か、その文書の一覧を読めない場合 [MUST] [THEN] 理由を示し、ID を示さずに、終了コード3で終わる。\n- [REQ-034:AC-10] [ACTOR:IdCheck] [IF_ERROR] AC-08 の場合を除き、基準版、見る場所の一覧、その文書の一覧、merge base のどれかを読めない場合（履歴が途中で切れた浅いクローンで、merge base を正しく求められない場合を含む） [MUST] [THEN] 理由を示し、確認の結果を示さずに、終了コード3で終わる。\n- [REQ-034:AC-11] [ACTOR:NextId] [ALWAYS] [MUST] [CONSTRAINT] どのワークツリーのファイルも、Git の参照とインデックスも変えず、ネットワークを使わず、同じ状態のリポジトリでは `PYTHONHASHSEED` によらず同じ出力を返す。\n- [REQ-034:AC-12] [ACTOR:IdCheck] [ALWAYS] [MUST] [CONSTRAINT] どのワークツリーのファイルも、Git の参照とインデックスも変えず、ネットワークを使わず、同じ状態のリポジトリでは `PYTHONHASHSEED` によらず同じ出力を返す。\n\n## Verification\n\n- ファイルの名前からの ID の読み取り、最大の番号、連続した ID、重なりの判定は純粋核に置き、`unit` の層の試験で確かめる。\n- ブランチ、追跡参照、ほかのワークツリー（コミットしていないファイル、切り離した `HEAD`、コミットのないもの、ディレクトリがないもの）、AC-06、AC-09〜AC-12 は、実際の Git のリポジトリを使う `integration` の層の試験で確かめる。\n- 受入れの fixture は1本の履歴しか作れないので、引数の誤り、1つのブランチでの結果、基準版を読めない場合だけを置く。\n- 統合先に同じ番号が先に入った場面で、`--base` に統合先の先端を渡しても、IdCheck が見つけることを確かめる。\n- TASK-074 の重なり（別のワークツリーのブランチが、同じ番号を別の文書に使った場面）を再現し、IdCheck が見つけることを確かめる。\n",
+            "untrustedText": true
+          },
+          {
+            "id": "TASK-081",
+            "kind": "task",
+            "status": "done",
+            "role": "work",
+            "path": ".spec/tasks/TASK-081.md",
+            "projection": "full",
+            "reachedBy": [
+              "requires:TASK-082"
+            ],
+            "statementRefs": [],
+            "frontmatter": {
+              "id": "TASK-081",
+              "title": "番号の空きと重なりを確かめる ids の規範・スキーマ・受入れ fixture を作る",
+              "status": "done",
+              "relations": {
+                "addresses": [
+                  "REQ-034:AC-01",
+                  "REQ-034:AC-02",
+                  "REQ-034:AC-03",
+                  "REQ-034:AC-04",
+                  "REQ-034:AC-05",
+                  "REQ-034:AC-06",
+                  "REQ-034:AC-07",
+                  "REQ-034:AC-08",
+                  "REQ-034:AC-09",
+                  "REQ-034:AC-10",
+                  "REQ-034:AC-11",
+                  "REQ-034:AC-12"
+                ]
+              },
+              "changes": [
+                ".spec/extensions/bitz-quality/TASK-081/",
+                ".spec/extensions/bitz-sdd/TASK-081/",
+                "fixtures/bitz-sdd/",
+                "plugins/bitz-sdd/schemas/",
+                "plugins/bitz-sdd/spec/"
+              ]
+            },
+            "bodyText": "# TASK-081 番号の空きと重なりを確かめる ids の規範・スキーマ・受入れ fixture を作る\n\n## Objective\n\n`REQ-034` の動作を、`plugins/bitz-sdd/spec/17_ids.md`（新設）と `schemas/ids-result.schema.json`（新設）に定め、01_共通契約、03_fixtureの形式、09_write_commands §5.2（`ids` への案内）、README を合わせる（`0.22.0`）。\n受入れ fixture は、1本の履歴で表せる場面（引数の誤り、1つのブランチでの結果、基準版を読めない場合、text と JSON の形）を作る。\n\n## Completion Criteria\n\n- 規範が、見る場所、置き場と名前の読み方、merge base が複数の場合とない場合（浅いクローンで止まる条件を含む）、コミットのない `HEAD`（今のワークツリーを含む）、ベアの項目、ディレクトリはあるが `.git` のない場所の扱い、引数の誤り（種別、個数の範囲、`--base`）、Core を呼ばないこと、複合ワークスペースの扱い、中身が同じかの比べ方（改行の変換を含む）、診断と終了コード、結果の形と並びの順（重なりは ID ごとにまとめ、text では場所を途中で切ってよいが、残りの件数を示し、JSON にはすべてを入れる）を定めている。\n- ほかのワークツリーの示し方が決まっている。ブランチがあればその名前、なければ `HEAD` のコミットの ID で示し、場所はリポジトリのルートからの相対パスとする。01_共通契約 §2 の例外に加える。\n- fixture が規範だけを根拠に作られ、`validate_fixtures.py` と道具の試験が通る。実装を要する fixture が通らないことは、`TASK-082` まで許す。\n- 品質計画、証拠、独立の品質レビューが記録され、`critical` と `major` の指摘が残っていない。\n",
+            "untrustedText": true
+          }
+        ],
+        "constraintLedger": {
+          "statements": [
+            {
+              "id": "REQ-034:AC-01",
+              "documentId": "REQ-034",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "NextId",
+              "activation": {
+                "kind": "WHEN",
+                "text": "種別を指定して実行した場合"
+              },
+              "operation": {
+                "kind": "THEN",
+                "text": "すべての見る場所にあるその種別の最大の番号に1を足した番号（どこにもなければ1）を、3桁に満たなければ0で埋めた ID として示し、終了コード0で終わる"
+              }
+            },
+            {
+              "id": "REQ-034:AC-02",
+              "documentId": "REQ-034",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "NextId",
+              "activation": {
+                "kind": "WHEN",
+                "text": "個数を指定した場合"
+              },
+              "operation": {
+                "kind": "THEN",
+                "text": "AC-01 の ID から始まる連続した ID を、その個数だけ示す"
+              }
+            },
+            {
+              "id": "REQ-034:AC-03",
+              "documentId": "REQ-034",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "NextId",
+              "activation": {
+                "kind": "WHEN",
+                "text": "最大の番号を持つ文書がある場合"
+              },
+              "operation": {
+                "kind": "THEN",
+                "text": "その ID と、それがある見る場所を示す。text の形では、場所を途中で切り、残りの件数を示してよい"
+              }
+            },
+            {
+              "id": "REQ-034:AC-04",
+              "documentId": "REQ-034",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "IdCheck",
+              "activation": {
+                "kind": "WHEN",
+                "text": "重なりが1つ以上ある場合"
+              },
+              "operation": {
+                "kind": "THEN",
+                "text": "そのすべてについて、ID、今のワークツリーのパス、重なる見る場所とそこでのパス、そこでの文書の中身が今のワークツリーのものと同じか（読めなければ、分からないこと）を示し、終了コード1で終わる。text の形では、場所を途中で切り、残りの件数を示してよい"
+              }
+            },
+            {
+              "id": "REQ-034:AC-05",
+              "documentId": "REQ-034",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "IdCheck",
+              "activation": {
+                "kind": "WHEN",
+                "text": "確認を終え、重なりがない場合"
+              },
+              "operation": {
+                "kind": "THEN",
+                "text": "加えた ID の一覧（なければ、ないこと）と、重なりがないことを示し、終了コード0で終わる"
+              }
+            },
+            {
+              "id": "REQ-034:AC-06",
+              "documentId": "REQ-034",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "IdCheck",
+              "activation": {
+                "kind": "WHEN",
+                "text": "加えた ID と同じ ID が、今のブランチを送ったリモートの追跡参照か、今のブランチから分かれたブランチにあり、merge base にその ID がある場合"
+              },
+              "operation": {
+                "kind": "THEN",
+                "text": "重なりとしない"
+              }
+            },
+            {
+              "id": "REQ-034:AC-07",
+              "documentId": "REQ-034",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "NextId",
+              "activation": {
+                "kind": "WHEN",
+                "text": "結果を示す場合"
+              },
+              "operation": {
+                "kind": "THEN",
+                "text": "見た場所の数と、ディレクトリがないためにファイルを見られなかったワークツリーのすべてを示す"
+              }
+            },
+            {
+              "id": "REQ-034:AC-08",
+              "documentId": "REQ-034",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "IdCheck",
+              "activation": {
+                "kind": "WHEN",
+                "text": "結果を示す場合"
+              },
+              "operation": {
+                "kind": "THEN",
+                "text": "見た場所の数と、ディレクトリがないためにファイルを見られなかったワークツリーのすべてを示す"
+              }
+            },
+            {
+              "id": "REQ-034:AC-09",
+              "documentId": "REQ-034",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "NextId",
+              "activation": {
+                "kind": "IF_ERROR",
+                "text": "AC-07 の場合を除き、見る場所の一覧か、その文書の一覧を読めない場合"
+              },
+              "operation": {
+                "kind": "THEN",
+                "text": "理由を示し、ID を示さずに、終了コード3で終わる"
+              }
+            },
+            {
+              "id": "REQ-034:AC-10",
+              "documentId": "REQ-034",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "IdCheck",
+              "activation": {
+                "kind": "IF_ERROR",
+                "text": "AC-08 の場合を除き、基準版、見る場所の一覧、その文書の一覧、merge base のどれかを読めない場合（履歴が途中で切れた浅いクローンで、merge base を正しく求められない場合を含む）"
+              },
+              "operation": {
+                "kind": "THEN",
+                "text": "理由を示し、確認の結果を示さずに、終了コード3で終わる"
+              }
+            },
+            {
+              "id": "REQ-034:AC-11",
+              "documentId": "REQ-034",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "NextId",
+              "activation": {
+                "kind": "ALWAYS"
+              },
+              "operation": {
+                "kind": "CONSTRAINT",
+                "text": "どのワークツリーのファイルも、Git の参照とインデックスも変えず、ネットワークを使わず、同じ状態のリポジトリでは PYTHONHASHSEED によらず同じ出力を返す"
+              }
+            },
+            {
+              "id": "REQ-034:AC-12",
+              "documentId": "REQ-034",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "IdCheck",
+              "activation": {
+                "kind": "ALWAYS"
+              },
+              "operation": {
+                "kind": "CONSTRAINT",
+                "text": "どのワークツリーのファイルも、Git の参照とインデックスも変えず、ネットワークを使わず、同じ状態のリポジトリでは PYTHONHASHSEED によらず同じ出力を返す"
+              }
+            }
+          ]
+        },
+        "coverage": {
+          "must": {
+            "total": [
+              "REQ-034:AC-01",
+              "REQ-034:AC-02",
+              "REQ-034:AC-03",
+              "REQ-034:AC-04",
+              "REQ-034:AC-05",
+              "REQ-034:AC-06",
+              "REQ-034:AC-07",
+              "REQ-034:AC-08",
+              "REQ-034:AC-09",
+              "REQ-034:AC-10",
+              "REQ-034:AC-11",
+              "REQ-034:AC-12"
+            ],
+            "addressed": [
+              "REQ-034:AC-01",
+              "REQ-034:AC-02",
+              "REQ-034:AC-03",
+              "REQ-034:AC-04",
+              "REQ-034:AC-05",
+              "REQ-034:AC-06",
+              "REQ-034:AC-07",
+              "REQ-034:AC-08",
+              "REQ-034:AC-09",
+              "REQ-034:AC-10",
+              "REQ-034:AC-11",
+              "REQ-034:AC-12"
+            ],
+            "tested": [
+              "REQ-034:AC-01",
+              "REQ-034:AC-02",
+              "REQ-034:AC-03",
+              "REQ-034:AC-04",
+              "REQ-034:AC-05",
+              "REQ-034:AC-06",
+              "REQ-034:AC-07",
+              "REQ-034:AC-08",
+              "REQ-034:AC-09",
+              "REQ-034:AC-10",
+              "REQ-034:AC-11",
+              "REQ-034:AC-12"
+            ],
+            "unaddressed": [],
+            "untested": []
+          },
+          "should": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "may": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "adjacent": []
+        },
+        "durationMs": 344,
+        "diagnostics": []
+      },
+      "stderr": ""
+    },
+    {
+      "operation": "check",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "stdout",
+      "sha256": "eae39b5db7136dfe6d927bf8be6851e848f9e8ab675a7182eeeeecbe850d1f0f",
+      "subjectCommit": "bf01c2017f9764c662c8b66c6265c64236e37e21",
+      "role": "current_gate",
+      "roleReason": "対象コミットの独立した clean な写しで直接実行",
+      "argv": [
+        "bitz",
+        "check",
+        "TASK-082",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "check",
+        "status": "passed",
+        "scope": "selected",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "revision": {
+          "base": "bf01c2017f9764c662c8b66c6265c64236e37e21",
+          "commit": "bf01c2017f9764c662c8b66c6265c64236e37e21",
+          "dirty": false
+        },
+        "checkedDocumentCount": 4,
+        "checkedStatementCount": 12,
+        "durationMs": 942,
+        "diagnostics": []
+      },
+      "stderr": ""
+    },
+    {
+      "operation": "verify",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "stdout",
+      "sha256": "5a307371f4b9dac812398fa7606ac1342911c6341c6cf4b7e855746d3cb27664",
+      "subjectCommit": "bf01c2017f9764c662c8b66c6265c64236e37e21",
+      "role": "current_gate",
+      "roleReason": "対象コミットの独立した clean な写しで直接実行",
+      "argv": [
+        "bitz",
+        "verify",
+        "TASK-082",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "verify",
+        "status": "passed",
+        "scope": "selected",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "targetResults": [
+          {
+            "target": "TASK-082",
+            "status": "passed",
+            "contextDigest": "sha256:38b72bc9055f7db4b51b306f823101c420b21eb7eff86e84679ff02bc90ee296",
+            "statements": [
+              "REQ-034:AC-01",
+              "REQ-034:AC-02",
+              "REQ-034:AC-03",
+              "REQ-034:AC-04",
+              "REQ-034:AC-05",
+              "REQ-034:AC-06",
+              "REQ-034:AC-07",
+              "REQ-034:AC-08",
+              "REQ-034:AC-09",
+              "REQ-034:AC-10",
+              "REQ-034:AC-11",
+              "REQ-034:AC-12"
+            ],
+            "bindingRefs": [
+              "root::bitz-sdd",
+              "root::unit-sdd"
+            ],
+            "diagnostics": []
+          }
+        ],
+        "revision": {
+          "commit": "bf01c2017f9764c662c8b66c6265c64236e37e21",
+          "dirty": false
+        },
+        "commands": [
+          {
+            "bindingId": "root::bitz-sdd",
+            "workspaceId": "root",
+            "name": "bitz-sdd",
+            "status": "passed",
+            "termination": "exit",
+            "cwd": "tests/bitz-sdd",
+            "argv": [
+              "uv",
+              "run",
+              "--project",
+              "../../plugins/bitz-sdd",
+              "python",
+              "-m",
+              "unittest",
+              "test_ids.py"
+            ],
+            "tests": [
+              "tests/bitz-sdd/test_ids.py"
+            ],
+            "covers": [
+              "REQ-034:AC-01",
+              "REQ-034:AC-02",
+              "REQ-034:AC-03",
+              "REQ-034:AC-04",
+              "REQ-034:AC-05",
+              "REQ-034:AC-06",
+              "REQ-034:AC-07",
+              "REQ-034:AC-08",
+              "REQ-034:AC-09",
+              "REQ-034:AC-10",
+              "REQ-034:AC-11",
+              "REQ-034:AC-12"
+            ],
+            "exitCode": 0,
+            "timeoutSeconds": 300,
+            "stdoutExcerpt": "",
+            "stderrExcerpt": "..............................................................\n----------------------------------------------------------------------\nRan 62 tests in 9.190s\n\nOK\n",
+            "stdoutTruncated": false,
+            "stderrTruncated": false,
+            "durationMs": 9389
+          },
+          {
+            "bindingId": "root::unit-sdd",
+            "workspaceId": "root",
+            "name": "unit-sdd",
+            "status": "passed",
+            "termination": "exit",
+            "cwd": ".",
+            "argv": [
+              "uv",
+              "run",
+              "--project",
+              "plugins/bitz-sdd",
+              "python",
+              "tests/tools/unit_runner.py",
+              "tests/unit/bitz-sdd/test_ids_rules.py"
+            ],
+            "tests": [
+              "tests/unit/bitz-sdd/test_ids_rules.py"
+            ],
+            "covers": [
+              "REQ-034:AC-01",
+              "REQ-034:AC-02",
+              "REQ-034:AC-03",
+              "REQ-034:AC-04",
+              "REQ-034:AC-05",
+              "REQ-034:AC-06"
+            ],
+            "exitCode": 0,
+            "timeoutSeconds": 300,
+            "stdoutExcerpt": "遮断に当たった試験: 0件、試験ファイル: 0件\n----------------------------------------------------------------------\nRan 22 tests in 0.001s\n\nOK\n",
+            "stderrExcerpt": "",
+            "stdoutTruncated": false,
+            "stderrTruncated": false,
+            "durationMs": 115
+          }
+        ],
+        "durationMs": 9857,
+        "diagnostics": []
+      },
+      "stderr": ""
+    }
+  ],
+  "findings": [
+    {
+      "severity": "minor",
+      "location": ".spec/extensions/bitz-quality/TASK-082/evidence/live-check.txt",
+      "impact": "R1-1 ids next の実行が、最大の番号が今のワークツリー自身にある場所のもので、別のワークツリーの番号を避けることを示していない。P2 の manual の条件を記録だけでは確かめられない",
+      "evidence": "この担当が、最大の番号が TASK-076 のほかのワークツリーから実行し、TASK-084 になることを確かめた。動作は条件を満たす。直す案は diff-review.md。第2回に、MS-003 を避けて MS-004 を示す出力に替わったことと、再実行で同じになることを確かめた",
+      "resolved": true
+    },
+    {
+      "severity": "minor",
+      "location": "tests/bitz-sdd/test_ids.py の test_places_that_are_links、test_name_that_is_not_utf8",
+      "impact": "R1-2 置き場の途中がシンボリックリンクの場合と、Git の出力が UTF-8 として読めない場合の定めが壊れても、試験が気付かない。後の退行を見落とす",
+      "evidence": "2つの壊した写しで、全件が通った。今の実装の動作は規範のとおりである。第2回に、同じ壊し方で、加えた試験だけが落ちることを確かめた",
+      "resolved": true
+    },
+    {
+      "severity": "minor",
+      "location": "plugins/bitz-sdd/src/bitz_sdd/ids_places.py の open_repository、17_ids §2 と §7",
+      "impact": "R1-3 大文字と小文字を区別しないファイルシステムで、リポジトリのルートより下のワークスペースを、実際と違う綴りのパスで実行すると、参照と HEAD のコミットの文書を黙って見落とす見込みがある",
+      "evidence": "WSL の Windows のドライブで綴りが直されないことと、Linux で同じ状態を作ると failed が passed になることを確かめた。macOS では実行しておらず、起きることは推測である。082a74d1c で §7 に制限として書かれた。動作は変えない",
+      "resolved": true
+    },
+    {
+      "severity": "info",
+      "location": "plugins/bitz-sdd/spec/17_ids.md §7",
+      "impact": "R1-4 置き換えの参照（refs/replace/）があると、置き換えた後の履歴と木で判定する。制限に書かれていない",
+      "evidence": "git replace --graft と、木の置き換えで、failed が passed になった。利用者が明示して置いた場合に限る。082a74d1c で §7 に制限として書かれた。動作は変えない",
+      "resolved": true
+    },
+    {
+      "severity": "info",
+      "location": "plugins/bitz-sdd/spec/17_ids.md §7",
+      "impact": "R1-5 HEAD という名前のブランチかタグ、4300桁を超える番号の限界が、規範に書かれていない",
+      "evidence": "HEAD のブランチとタグで ids check は EXT-BASE-UNAVAILABLE、4400桁の番号で ids next は JSON を出さずに終了コード3になった。黙って通過しない。082a74d1c で §7 に書かれ、実測と合う",
+      "resolved": true
+    },
+    {
+      "severity": "info",
+      "location": ".spec/extensions/bitz-quality/TASK-081/review.json",
+      "impact": "R1-6 17_ids と REQ-034 の変更で、TASK-081 の品質の証拠5件が古い。TASK-081 のレビューの条件に書かれた、予定どおりの状態である",
+      "evidence": "bitz-sdd plan status PLAN-028 の結果。第4回に、TASK-081 の第5回のレビューが ready で条件がなく、P2 の通過の前に保存され、plan status の quality が passed であることを確かめた",
+      "resolved": true
+    },
+    {
+      "severity": "minor",
+      "location": "tests/bitz-sdd/test_ids.py の test_git_output_that_is_not_utf8",
+      "impact": "R2-1 UTF-8 でない名前のファイルを作るが、macOS の除外がない。対象環境の macOS で、REQ-034 の verify が通らない見込みがある。コマンドの動作には影響しない",
+      "evidence": "同じことをする既存の試験2件には、macOS は UTF-8 でない名前を作れないという除外がある。macOS では実行しておらず、失敗することは推測である。直す案は diff-review.md 第2回。第3回に、bf01c2017 で同じ除外が付き、Linux では実行され、darwin と示すと飛ばされることを確かめた",
+      "resolved": true
+    },
+    {
+      "severity": "info",
+      "location": "PR #612 の本文の変更点",
+      "impact": "R4-1 「既存の893件」が、既存の fixture の全数に読める。成果物には影響しない",
+      "evidence": "既存は1129件で、そのうち toolVersion を持つ893件の期待値を改めた。新しい80件と合わせて1209件",
+      "resolved": false
+    }
+  ],
+  "conditions": [],
+  "notRerun": [
+    {
+      "check": "macOS と、Git 2.43.0 以外の版での実行",
+      "reason": "この環境にない",
+      "evidenceIds": [],
+      "evidenceAvailable": false
+    },
+    {
+      "check": "わざと重ねた番号をこのリポジトリの作業ツリーに置く確認",
+      "reason": "リポジトリのファイルを変えない指示なので、使い捨てのリポジトリの同じ場面で確かめた。保存された出力は、いまの場所の数と相手の文書に合う",
+      "evidenceIds": [
+        "live-check"
+      ],
+      "evidenceAvailable": true
+    },
+    {
+      "check": "第2回から第4回の対象での、結合の全件、unit の全件、fixture の監査と実行と道具の試験、ArchCheck、分岐の計測",
+      "reason": "第1回の対象から、実装、unit の試験、fixture、設定が変わっていない。第1回に再実行して一致した。変わった test_ids.py と、verify の対象の unit の試験は、第2回と第3回に実行した。第4回は、PR の先端の CI のログで、同じ件数の通過を確かめた",
+      "evidenceIds": [
+        "unit-tests",
+        "integration-tests",
+        "acceptance-fixtures",
+        "dependency-check",
+        "branch-measurement"
+      ],
+      "evidenceAvailable": true
+    }
+  ],
+  "humanDecisionPending": true
+}

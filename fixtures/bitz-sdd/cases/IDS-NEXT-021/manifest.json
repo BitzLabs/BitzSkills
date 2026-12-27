@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "IDS-NEXT-021",
+  "description": "リポジトリの下のディレクトリのワークスペースの、さらに下のディレクトリで起動しても、上へ探したワークスペースの置き場をどの場所でも見る",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": "app/src",
+  "args": [
+    "ids",
+    "next",
+    "TASK",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

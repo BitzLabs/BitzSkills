@@ -1,0 +1,11 @@
+対象: bf01c2017f9764c662c8b66c6265c64236e37e21
+Draft 2020-12 として妥当
+next passed → 受け入れる
+check failed → 受け入れる
+check error → 受け入れる
+next passed で ids が空 → 拒む
+重なりがあるのに passed → 拒む
+error なのに places がある → 拒む
+failed で重なりが空 → 拒む
+base が空 → 拒む
+branch に worktree がある → 拒む

@@ -9,7 +9,8 @@
 （01_共通契約 §3 の版、§6.1 の重大度、状態、並びとまとめ、行番号、§6.2 の終了コード、02_note §11 と 04_journal §8 の report の一覧、
 08_plan_status §1、§4 と §8 の状態・今の段階・passable・着手できる TASK がない理由・並び、09_write_commands の書いたファイルと記録の対応、10_plan_pass §4〜§7 の状態・確認の項目・変更を見るコマンド、
 11_links §1、§4〜§6 の状態・診断・並び・図の距離と辺・mermaid の文字列・正しいパスの候補の形、
-14_scope §1、§3.2、§5、§6 の状態・止まる手順ごとの診断・並び・分け方の重なり・TASK の対応）と食い違わないことも確かめる。
+14_scope §1、§3.2、§5、§6 の状態・止まる手順ごとの診断・並び・分け方の重なり・TASK の対応、
+17_ids §1〜§3、§5、§6 の状態・止まる手順の診断・番号の連続・文書のパスと ID・並び・1本の履歴で決まる場所）と食い違わないことも確かめる。
 
 実行の例:
     uv run fixtures/bitz-sdd/validate_fixtures.py
@@ -37,7 +38,7 @@ for entry in (str(REPO / "fixtures" / "bitz-sdd"), str(REPO / "fixtures" / "core
         sys.path.append(entry)
 import plan_reference  # noqa: E402
 from conformance import harness  # noqa: E402
-from run_fixtures import COMMIT_PLACEHOLDER, FIXTURES, RECORD_KEYS, RESULT_SCHEMAS, load_result_schemas, result_conditions  # noqa: E402
+from run_fixtures import COMMIT_PLACEHOLDER, FIXTURES, INITIAL_BRANCH, RECORD_KEYS, RESULT_SCHEMAS, load_result_schemas, result_conditions  # noqa: E402
 
 ID_PATTERN = re.compile(r"^[A-Z][A-Z0-9]*(-[A-Z0-9]+)*-[0-9]{3}$")
 MANIFEST_KEYS = {"schemaVersion", "id", "description", "covers", "git", "core", "workspace", "args", "steps"}
@@ -62,7 +63,7 @@ LINE_CODES = {  # 01_共通契約 §6.1 の line の表
     "JOURNAL-CLOSED",
     "GLOSSARY-FORBID-TERM",
 }
-TOOL_VERSION = "0.21.0"  # 01_共通契約 §3（JOURNAL 訂正理由分離の版）
+TOOL_VERSION = "0.22.0"  # 01_共通契約 §3（番号の空きと重なりの確認の版）
 TASK_DONE_INITIAL_ERRORS = {"EXT-WORKSPACE-MISSING", "EXT-MULTI-UNSUPPORTED", "EXT-CORE-UNAVAILABLE"}
 DOC_BUILD_ERROR_CODES = {"EXT-WORKSPACE-MISSING", "EXT-CORE-UNAVAILABLE", "EXT-CORE-INDEX-UNAVAILABLE"}
 DOC_BUILD_STOP_EARLY = DOC_BUILD_ERROR_CODES | {
@@ -86,6 +87,10 @@ SCOPE_STOPS = (
 )
 SCOPE_RESERVED = {".spec/journal": "journal", ".spec/plans": "plans"}  # 14_scope §5 の1と2
 SCOPE_RECORD = re.compile(r"\.spec/extensions/[^/]+/(?:(TASK-[0-9]{3,})/)?.+", re.DOTALL)  # 同 §5 の3と、§6 の excluded.records[] の task。パスは改行を含みうる
+IDS_STOPS = {  # ids が止まる診断（17_ids §1 の1、§2、§3.3、§4.1）
+    "ids-next": {"EXT-WORKSPACE-MISSING", "EXT-MULTI-UNSUPPORTED", "EXT-GIT-UNAVAILABLE"},
+    "ids-check": {"EXT-WORKSPACE-MISSING", "EXT-MULTI-UNSUPPORTED", "EXT-GIT-UNAVAILABLE", "EXT-BASE-UNAVAILABLE"},
+}
 COMMIT_PLACEHOLDER_START = "{{commit:"
 EXIT_BY_STATUS = {"passed": 0, "passed_with_warnings": 0, "ready": 0, "failed": 1, "error": 3}
 WRITTEN_CHANGES = {"created": "created", "appended": "modified", "modified": "modified"}  # written の change と files の change（03 §5 の1）
@@ -471,6 +476,99 @@ def check_scope_result(name: str, args: list[str], result: dict, exit_code: obje
         match = SCOPE_RECORD.fullmatch(item["path"])
         if match and (item["task"] != match.group(1) or item["compared"] != (item["task"] in compared)):
             problems.append(f"{name}: 記録 {item['path']} の task か compared が、パスと比べる TASK から決まるものでない（14 §6）")
+
+
+def ids_rules() -> dict:
+    """ids の定数（ids-result.schema.json の $defs/rules。17_ids）。"""
+    return load_result_schemas()["ids-result.schema.json"]["$defs"]["rules"]["const"]
+
+
+def ids_document(path: str, rules: dict) -> str | None:
+    """パスが、種別の置き場にある文書のものなら、その ID（17_ids §2）。"""
+    parent, _, file_name = path.rpartition("/")
+    match = re.fullmatch(rules["fileNamePattern"], file_name)
+    if match is None:
+        return None
+    place = rules["kinds"][match.group(1)]
+    inside = parent == place["directory"] or (place["recursive"] and parent.startswith(place["directory"] + "/"))
+    return f"{match.group(1)}-{match.group(2)}" if inside else None
+
+
+def ids_place_key(place: dict) -> tuple:
+    """場所の並びの鍵（17_ids §6。worktree の null を先にする）。"""
+    return place["kind"], place["name"], place["worktree"] is not None, place["worktree"] or ""
+
+
+def check_ids_result(name: str, manifest: dict, args: list[str], result: dict, exit_code: object, problems: list[str]) -> None:
+    """ids の期待値が、17_ids §1〜§3、§5、§6 の中で食い違わないかを確かめる。スキーマが求める形は、ここでは見ない。
+
+    fixture はブランチとワークツリーが1つずつの1本の履歴なので（03 §3）、場所の数と名前が決まり、重なりとファイルを見られないワークツリーはない。
+    """
+    rules = ids_rules()
+    if exit_code != EXIT_BY_STATUS[result["status"]]:
+        problems.append(f"{name}: 終了コードが status {result['status']} の {EXIT_BY_STATUS[result['status']]} でない（17 §1、01 §6.2）")
+    following = result["operation"] == "ids-next"
+    if following and args[:3] != ["ids", "next", result["kind"]]:
+        problems.append(f"{name}: kind が args の種別と一致しない（17 §6）")
+    if result["status"] == "error":
+        for diagnostic in result["diagnostics"]:
+            if diagnostic["code"] not in IDS_STOPS[result["operation"]]:
+                problems.append(f"{name}: {diagnostic['code']} は {result['operation']} が返す診断でない（17 §1〜§4）")
+            elif diagnostic["code"] != "EXT-MULTI-UNSUPPORTED" and diagnostic["path"] is not None:
+                problems.append(f"{name}: {diagnostic['code']} の path が null でない（17 §3.3、§4.1、01 §7）")
+        return
+    commits = committed_steps(manifest)
+    count = 1 if commits else 0
+    if result["places"] != {"refs": count, "worktreeHeads": count, "worktreeFiles": 1}:
+        problems.append(f"{name}: places が、1本の履歴の場所の数（コミットが{'ある' if commits else 'ない'}）と一致しない（17 §3）")
+    if result["unseen"]:
+        problems.append(f"{name}: ワークツリーが1つなのに unseen がある（17 §3.2）")
+    if following:
+        check_ids_next(name, args, result, rules, bool(commits), problems)
+        return
+    if len(result["base"]) != 1 or not COMMIT_PLACEHOLDER.fullmatch(result["base"][0]):
+        problems.append(f"{name}: base が、1本の履歴の1つのコミット（{{{{commit:N}}}}）でない（17 §4.1）")
+    if result["overlaps"]:
+        problems.append(f"{name}: 1本の履歴なのに overlaps がある（17 §4.3）")
+    identifiers = [item["id"] for item in result["added"]]
+    if identifiers != sorted(set(identifiers)):
+        problems.append(f"{name}: added がコードポイントの順でないか、重複がある（17 §6）")
+    for item in result["added"]:
+        if item["paths"] != sorted(set(item["paths"])):
+            problems.append(f"{name}: {item['id']} の paths がコードポイントの順でないか、重複がある（17 §6）")
+        for path in item["paths"]:
+            if ids_document(path, rules) != item["id"]:
+                problems.append(f"{name}: {path} が {item['id']} の文書のパスでない（17 §2）")
+
+
+def check_ids_next(name: str, args: list[str], result: dict, rules: dict, committed: bool, problems: list[str]) -> None:
+    """ids next の空き番号と、最大の番号の文書（17_ids §5、§6）。"""
+    kind, highest = result["kind"], result["max"]
+    count = args[args.index("--count") + 1] if "--count" in args else str(rules["defaultCount"])
+    start = 1 if highest is None else highest["number"] + 1
+    wanted = [f"{kind}-{number:0{rules['minimumDigits']}d}" for number in range(start, start + int(count))] if re.fullmatch(rules["countPattern"], count) else []
+    if result["ids"] != wanted:
+        problems.append(f"{name}: ids が、最大の番号の次からの {count} 個の連続した番号でない（17 §5）")
+    if highest is None:
+        return
+    found = highest["found"]
+    keys = [(item["id"], ids_place_key(item["place"]), item["path"]) for item in found]
+    if keys != sorted(set(keys)):
+        problems.append(f"{name}: max.found が id・place・path の順でないか、重複がある（17 §6）")
+    places = [{"kind": "worktree-files", "name": INITIAL_BRANCH, "worktree": "."}]
+    if committed:
+        places += [{"kind": "branch", "name": INITIAL_BRANCH, "worktree": None}, {"kind": "worktree-head", "name": INITIAL_BRANCH, "worktree": "."}]
+    for item in found:
+        if item["place"] not in places:
+            problems.append(f"{name}: max.found の place が、1本の履歴の場所でない: {item['place']}（17 §3）")
+        if ids_document(item["path"], rules) != item["id"]:
+            problems.append(f"{name}: {item['path']} が {item['id']} の文書のパスでない（17 §2）")
+        prefix, _, digits = item["id"].partition("-")
+        if prefix != kind or int(digits) != highest["number"]:
+            problems.append(f"{name}: max.found の {item['id']} が、{kind} の番号 {highest['number']} の文書でない（17 §6）")
+    in_branch, in_head = ({(item["id"], item["path"]) for item in found if item["place"]["kind"] == place} for place in ("branch", "worktree-head"))
+    if in_branch != in_head:
+        problems.append(f"{name}: 同じコミットを指す branch と worktree-head の文書が一致しない（17 §3）")
 
 
 def task_done_arg_ids(args: list[str]) -> list[str]:
@@ -1114,6 +1212,8 @@ def check_expected(name: str, manifest: dict, expected: object, problems: list[s
         check_doc_build_result(name, [arg for arg in args or [] if isinstance(arg, str)], result, files, exit_code, problems)
     if operation == "scope" and not violations:
         check_scope_result(name, [arg for arg in args or [] if isinstance(arg, str)], result, exit_code, problems)
+    if operation in IDS_STOPS and not violations:
+        check_ids_result(name, manifest, [arg for arg in args or [] if isinstance(arg, str)], result, exit_code, problems)
     if operation == "task-done" and not violations:
         check_task_done_result(name, [arg for arg in args or [] if isinstance(arg, str)], result, files, exit_code, problems)
     if operation == "report-overdue":

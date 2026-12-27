@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0",
+  "id": "IDS-CHECK-001",
+  "description": "基準版にある ID の文書の、名前の後ろの変更、中身の変更、削除、同じ ID の2つ目の文書は、加えた ID にならず、added が空の passed になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "ids",
+    "check",
+    "--base",
+    "{{commit:1}}",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work",
+      "delete": [
+        ".spec/tasks/TASK-001.md",
+        ".spec/tasks/TASK-002.md"
+      ],
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    }
+  ]
+}

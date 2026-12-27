@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "1.0",
+  "id": "IDS-CHECK-002",
+  "description": "基準版の後にコミットした文書と、コミットしていない文書（未追跡、無視の設定に当たるもの）の ID を、どれも加えた ID とし、今のブランチの先端にあることを重なりとしない",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "ids",
+    "check",
+    "--base",
+    "{{commit:1}}",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    },
+    {
+      "overlay": "work2"
+    }
+  ]
+}

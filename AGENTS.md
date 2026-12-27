@@ -226,10 +226,10 @@ fixture に現れない挙動を、実際の Git リポジトリで確かめる�
 
 ```
 uv tool install "git+https://github.com/BitzLabs/BitzSkills@v1.1.0#subdirectory=plugins/bitz-core"
-uv tool install "git+https://github.com/BitzLabs/BitzSkills@7577cebfb08d7af0cb4871fb1fd2a932c8b3d9d3#subdirectory=plugins/bitz-sdd"
+uv tool install "git+https://github.com/BitzLabs/BitzSkills@727ff65c9027244335da33ac86c472536a252f47#subdirectory=plugins/bitz-sdd"
 ```
 
-- 導入の後、`bitz --version`が`bitz 1.1.0`を、`bitz-sdd --version`が`bitz-sdd 0.20.0`を示すことを確かめる
+- 導入の後、`bitz --version`が`bitz 1.1.0`を、`bitz-sdd --version`が`bitz-sdd 0.21.0`を示すことを確かめる
 - `bitz`が`PATH`にないと、Core を呼ぶ`bitz-sdd`のコマンド（`lint`など）は`EXT-CORE-UNAVAILABLE`（終了コード3）で止まる
 - 浅いクローンでは、`bitz-sdd plan pass`が`EXT-GIT-UNAVAILABLE`で止まる。固定したコミットが履歴の外にあれば、`tests/skills/test_repo_skills.py`も失敗する。
   `git fetch --unshallow`で履歴を取ってから実行する
@@ -259,6 +259,16 @@ PLAN-003 の P2 では、WSL 上の Claude Code、Codex、Antigravity のすべ�
 - 1 worktree = 1 関心事（1 PR）とする
 - 作業ブランチは[github-pr の開始手順](plugins/bitz-github/skills/github-pr/SKILL.md)に従い、最新の `origin/main` と一致する確認済みのコミットから作る。メインの作業ツリーでも同じとする
 - 読み取り・一時確認だけでブランチが不要なら `git worktree add --detach .worktrees/<確認名> <ref>` を使う
+
+### 文書の番号
+
+`bitz new`と`bitz-sdd plan new`は、ほかのブランチを見ずに次の番号を選ぶ。仕様文書（REQ、TECH、ADR、TASK、PLAN、MS、NOTE）を加える作業では、
+次の時点で[文書の番号の手順](agents/document-ids.md)に従い、`bitz-sdd ids`で確かめる（ADR-114）。
+
+| 時点 | 確かめること |
+|---|---|
+| 番号を決める時 | 空き番号（`ids next`） |
+| 文書を作った直後、その文書のコミットを push する前、草案をレビューに出す直前、PR を作る前、統合の承認を求める前 | 番号の重なり（`ids check`） |
 
 ### 作業中のルール
 

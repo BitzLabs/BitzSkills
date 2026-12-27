@@ -1,0 +1,73 @@
+対象: bf01c2017f9764c662c8b66c6265c64236e37e21
+
+この回は試験の1行だけの変更なので、番号を避けることと、わざと重ねた番号を見つけることは 082a74d1ca937a4cde7033460420adfcd7806158 での実行を残し、今の結果だけを採り直した。
+$ bitz-sdd ids next MS
+bitz-sdd ids next: passed
+空き番号: MS-004
+最大の番号の文書 MS-003: 3 件
+    ブランチ docs/r04-preflight: .spec/plans/MS-003.md
+    ワークツリーのファイル docs/r04-preflight（.worktrees/r04-preflight）: .spec/plans/MS-003.md
+    ワークツリーの HEAD docs/r04-preflight（.worktrees/r04-preflight）: .spec/plans/MS-003.md
+見た場所: 参照 93 件、ワークツリーの HEAD 10 件、ワークツリーのファイル 10 件
+exit 0
+$ bitz-sdd ids check --base origin/main
+bitz-sdd ids check: passed
+番号の重なりはない
+基準版の後に加えた ID: 6 件
+  ADR-114: .spec/decisions/ADR-114.md
+  PLAN-028: .spec/plans/PLAN-028.md
+  REQ-034: .spec/requirements/REQ-034.md
+  TASK-081: .spec/tasks/TASK-081.md
+  TASK-082: .spec/tasks/TASK-082.md
+  TASK-083: .spec/tasks/TASK-083.md
+見た場所: 参照 93 件、ワークツリーの HEAD 10 件、ワークツリーのファイル 10 件
+exit 0
+
+---- 082a74d1ca937a4cde7033460420adfcd7806158 での実行
+
+別のワークツリーの番号を避けること。今のブランチと origin/main の MS の最大は:
+MS-002.md
+.spec/plans/MS-002.md
+$ bitz-sdd ids next MS
+bitz-sdd ids next: passed
+空き番号: MS-004
+最大の番号の文書 MS-003: 3 件
+    ブランチ docs/r04-preflight: .spec/plans/MS-003.md
+    ワークツリーのファイル docs/r04-preflight（.worktrees/r04-preflight）: .spec/plans/MS-003.md
+    ワークツリーの HEAD docs/r04-preflight（.worktrees/r04-preflight）: .spec/plans/MS-003.md
+見た場所: 参照 93 件、ワークツリーの HEAD 10 件、ワークツリーのファイル 10 件
+exit 0
+
+$ bitz-sdd ids check --base origin/main
+bitz-sdd ids check: passed
+番号の重なりはない
+基準版の後に加えた ID: 6 件
+  ADR-114: .spec/decisions/ADR-114.md
+  PLAN-028: .spec/plans/PLAN-028.md
+  REQ-034: .spec/requirements/REQ-034.md
+  TASK-081: .spec/tasks/TASK-081.md
+  TASK-082: .spec/tasks/TASK-082.md
+  TASK-083: .spec/tasks/TASK-083.md
+見た場所: 参照 93 件、ワークツリーの HEAD 10 件、ワークツリーのファイル 10 件
+exit 0
+
+別のワークツリー（ブランチ docs/r04-preflight）が使っている TASK-074 を、わざと今のワークツリーに未コミットで置いた:
+$ bitz-sdd ids check --base origin/main
+bitz-sdd ids check: failed
+番号の重なり: 1 件
+  TASK-074（今のワークツリーでは .spec/tasks/TASK-074.md）
+    ブランチ docs/r04-preflight: .spec/tasks/TASK-074.md（中身が違う）
+    ワークツリーのファイル docs/r04-preflight（.worktrees/r04-preflight）: .spec/tasks/TASK-074.md（中身が違う）
+    ワークツリーの HEAD docs/r04-preflight（.worktrees/r04-preflight）: .spec/tasks/TASK-074.md（中身が違う）
+基準版の後に加えた ID: 7 件
+  ADR-114: .spec/decisions/ADR-114.md
+  PLAN-028: .spec/plans/PLAN-028.md
+  REQ-034: .spec/requirements/REQ-034.md
+  TASK-074: .spec/tasks/TASK-074.md
+  TASK-081: .spec/tasks/TASK-081.md
+  TASK-082: .spec/tasks/TASK-082.md
+  TASK-083: .spec/tasks/TASK-083.md
+見た場所: 参照 93 件、ワークツリーの HEAD 10 件、ワークツリーのファイル 10 件
+exit 1
+
+置いた文書は、確かめた後に消した。

@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0",
+  "id": "IDS-CHECK-009",
+  "description": "ids check は Core を呼び出さないので、Core を起動できなくても加えた ID を示す",
+  "covers": [
+    "EXT-CORE-UNAVAILABLE"
+  ],
+  "git": true,
+  "core": "unavailable",
+  "workspace": ".",
+  "args": [
+    "ids",
+    "check",
+    "--base",
+    "{{commit:1}}",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work"
+    }
+  ]
+}

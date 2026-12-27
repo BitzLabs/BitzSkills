@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "IDS-NEXT-022",
+  "description": "まだコミットのないリポジトリでは、ファイルだけを見て、参照とワークツリーの HEAD の数を0とし、場所の名前はこれから作るブランチの名前になる",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "ids",
+    "next",
+    "TASK",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

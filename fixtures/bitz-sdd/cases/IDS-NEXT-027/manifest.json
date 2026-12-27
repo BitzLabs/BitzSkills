@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "1.0",
+  "id": "IDS-NEXT-027",
+  "description": "名前の合うシンボリックリンクは、先がなくても文書として数え、置き場の中のディレクトリへのシンボリックリンクはたどらない",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "ids",
+    "next",
+    "TASK",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00",
+      "symlinks": [
+        {
+          "path": ".spec/tasks/TASK-007.md",
+          "target": "../../no-such-file.md"
+        },
+        {
+          "path": ".spec/tasks/linked",
+          "target": "../../other"
+        }
+      ]
+    }
+  ]
+}
