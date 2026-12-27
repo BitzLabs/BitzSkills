@@ -1,7 +1,7 @@
 ---
 id: "TASK-106"
 title: "気付きの書き方をスキルに加える"
-status: "open"
+status: "done"
 relations:
   addresses: [REQ-039:AC-01, REQ-039:AC-02]
   requires: [TASK-105]

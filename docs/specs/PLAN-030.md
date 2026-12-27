@@ -14,7 +14,7 @@
 | 状態 | `active` |
 | 元パス | `.spec/plans/PLAN-030.md` |
 | 宣言関係 | exit: [ADR-116](ADR-116.md), exit: [ADR-117](ADR-117.md), exit: [REQ-037](REQ-037.md), exit: [REQ-038](REQ-038.md), exit: [REQ-039](REQ-039.md), related: [ADR-016](ADR-016.md), related: [ADR-115](ADR-115.md), related: [PLAN-026](PLAN-026.md), related: [REQ-036](REQ-036.md), related: [TECH-005](TECH-005.md) |
-| 逆引き関係 | x-plan ← [TASK-104](../archive/TASK-104.md) (`PLAN-030`), x-plan ← [TASK-105](../archive/TASK-105.md) (`PLAN-030`), x-plan ← [TASK-106](TASK-106.md) (`PLAN-030`), x-plan ← [TASK-107](TASK-107.md) (`PLAN-030`), x-plan ← [TASK-108](TASK-108.md) (`PLAN-030`) |
+| 逆引き関係 | x-plan ← [TASK-104](../archive/TASK-104.md) (`PLAN-030`), x-plan ← [TASK-105](../archive/TASK-105.md) (`PLAN-030`), x-plan ← [TASK-106](../archive/TASK-106.md) (`PLAN-030`), x-plan ← [TASK-107](TASK-107.md) (`PLAN-030`), x-plan ← [TASK-108](TASK-108.md) (`PLAN-030`) |
 
 
 # PLAN-030 スキルと CLI を、ほかのプロジェクトに導入して使えるようにする（提案52）
