@@ -459,6 +459,7 @@ class Unreadable(IdsCase):
         self.assert_both(GIT_UNAVAILABLE)
         self.assertEqual(self.next("REQ")["status"], "passed")
 
+    @unittest.skipIf(sys.platform == "darwin", "macOS は UTF-8 でない名前を作れない")
     def test_git_output_that_is_not_utf8(self) -> None:
         """ほかのブランチの木か、参照の一覧を UTF-8 として読めなければ止まる。"""
         other = self.worktree("other")
