@@ -14,7 +14,7 @@
 | 状態 | `done` |
 | 元パス | `.spec/tasks/TASK-079.md` |
 | 宣言関係 | related: [ADR-068](../specs/ADR-068.md), related: [ADR-092](../specs/ADR-092.md), related: [ADR-093](../specs/ADR-093.md), requires: [TASK-078](TASK-078.md), x-plan: [PLAN-026](../specs/PLAN-026.md) |
-| 逆引き関係 | - |
+| 逆引き関係 | requires ← [TASK-084](../specs/TASK-084.md) (`TASK-079`) |
 
 
 # TASK-079 候補と本文の版を照合し隔離環境から評価用ホストへの接続を検証する
