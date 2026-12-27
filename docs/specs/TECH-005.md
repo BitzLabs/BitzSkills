@@ -14,7 +14,7 @@
 | 状態 | `approved` |
 | 元パス | `.spec/technical/TECH-005.md` |
 | 宣言関係 | related: [REQ-019](REQ-019.md) |
-| 逆引き関係 | - |
+| 逆引き関係 | related ← [PLAN-030](PLAN-030.md) (`TECH-005`) |
 
 
 # TECH-005 運用手順
