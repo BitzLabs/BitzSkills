@@ -1,7 +1,7 @@
 ---
 id: "TASK-081"
 title: "番号の空きと重なりを確かめる ids の規範・スキーマ・受入れ fixture を作る"
-status: "open"
+status: "done"
 relations:
   addresses: [REQ-034:AC-01, REQ-034:AC-02, REQ-034:AC-03, REQ-034:AC-04, REQ-034:AC-05, REQ-034:AC-06, REQ-034:AC-07, REQ-034:AC-08, REQ-034:AC-09, REQ-034:AC-10, REQ-034:AC-11, REQ-034:AC-12]
 changes:

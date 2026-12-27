@@ -327,15 +327,15 @@
 | `REQ-033:AC-03` | [REQ-033](specs/REQ-033.md) | - | [TASK-069](archive/TASK-069.md), [TASK-070](archive/TASK-070.md) | - | ✅ `tests/bitz-sdd/test_journal_reason.py` |
 | `REQ-033:AC-04` | [REQ-033](specs/REQ-033.md) | - | [TASK-069](archive/TASK-069.md), [TASK-070](archive/TASK-070.md) | - | ✅ `tests/bitz-sdd/test_journal_reason.py` |
 | `REQ-033:AC-05` | [REQ-033](specs/REQ-033.md) | - | [TASK-069](archive/TASK-069.md), [TASK-070](archive/TASK-070.md) | - | ✅ `tests/bitz-sdd/test_journal_reason.py` |
-| `REQ-034:AC-01` | [REQ-034](specs/REQ-034.md) | - | [TASK-081](specs/TASK-081.md), [TASK-082](specs/TASK-082.md), [TASK-083](specs/TASK-083.md) | - | ⚠️ 未テスト |
-| `REQ-034:AC-02` | [REQ-034](specs/REQ-034.md) | - | [TASK-081](specs/TASK-081.md), [TASK-082](specs/TASK-082.md), [TASK-083](specs/TASK-083.md) | - | ⚠️ 未テスト |
-| `REQ-034:AC-03` | [REQ-034](specs/REQ-034.md) | - | [TASK-081](specs/TASK-081.md), [TASK-082](specs/TASK-082.md), [TASK-083](specs/TASK-083.md) | - | ⚠️ 未テスト |
-| `REQ-034:AC-04` | [REQ-034](specs/REQ-034.md) | - | [TASK-081](specs/TASK-081.md), [TASK-082](specs/TASK-082.md), [TASK-083](specs/TASK-083.md) | - | ⚠️ 未テスト |
-| `REQ-034:AC-05` | [REQ-034](specs/REQ-034.md) | - | [TASK-081](specs/TASK-081.md), [TASK-082](specs/TASK-082.md), [TASK-083](specs/TASK-083.md) | - | ⚠️ 未テスト |
-| `REQ-034:AC-06` | [REQ-034](specs/REQ-034.md) | - | [TASK-081](specs/TASK-081.md), [TASK-082](specs/TASK-082.md), [TASK-083](specs/TASK-083.md) | - | ⚠️ 未テスト |
-| `REQ-034:AC-07` | [REQ-034](specs/REQ-034.md) | - | [TASK-081](specs/TASK-081.md), [TASK-082](specs/TASK-082.md), [TASK-083](specs/TASK-083.md) | - | ⚠️ 未テスト |
-| `REQ-034:AC-08` | [REQ-034](specs/REQ-034.md) | - | [TASK-081](specs/TASK-081.md), [TASK-082](specs/TASK-082.md), [TASK-083](specs/TASK-083.md) | - | ⚠️ 未テスト |
-| `REQ-034:AC-09` | [REQ-034](specs/REQ-034.md) | - | [TASK-081](specs/TASK-081.md), [TASK-082](specs/TASK-082.md), [TASK-083](specs/TASK-083.md) | - | ⚠️ 未テスト |
-| `REQ-034:AC-10` | [REQ-034](specs/REQ-034.md) | - | [TASK-081](specs/TASK-081.md), [TASK-082](specs/TASK-082.md), [TASK-083](specs/TASK-083.md) | - | ⚠️ 未テスト |
-| `REQ-034:AC-11` | [REQ-034](specs/REQ-034.md) | - | [TASK-081](specs/TASK-081.md), [TASK-082](specs/TASK-082.md), [TASK-083](specs/TASK-083.md) | - | ⚠️ 未テスト |
-| `REQ-034:AC-12` | [REQ-034](specs/REQ-034.md) | - | [TASK-081](specs/TASK-081.md), [TASK-082](specs/TASK-082.md), [TASK-083](specs/TASK-083.md) | - | ⚠️ 未テスト |
+| `REQ-034:AC-01` | [REQ-034](specs/REQ-034.md) | - | [TASK-081](archive/TASK-081.md), [TASK-082](specs/TASK-082.md), [TASK-083](specs/TASK-083.md) | - | ⚠️ 未テスト |
+| `REQ-034:AC-02` | [REQ-034](specs/REQ-034.md) | - | [TASK-081](archive/TASK-081.md), [TASK-082](specs/TASK-082.md), [TASK-083](specs/TASK-083.md) | - | ⚠️ 未テスト |
+| `REQ-034:AC-03` | [REQ-034](specs/REQ-034.md) | - | [TASK-081](archive/TASK-081.md), [TASK-082](specs/TASK-082.md), [TASK-083](specs/TASK-083.md) | - | ⚠️ 未テスト |
+| `REQ-034:AC-04` | [REQ-034](specs/REQ-034.md) | - | [TASK-081](archive/TASK-081.md), [TASK-082](specs/TASK-082.md), [TASK-083](specs/TASK-083.md) | - | ⚠️ 未テスト |
+| `REQ-034:AC-05` | [REQ-034](specs/REQ-034.md) | - | [TASK-081](archive/TASK-081.md), [TASK-082](specs/TASK-082.md), [TASK-083](specs/TASK-083.md) | - | ⚠️ 未テスト |
+| `REQ-034:AC-06` | [REQ-034](specs/REQ-034.md) | - | [TASK-081](archive/TASK-081.md), [TASK-082](specs/TASK-082.md), [TASK-083](specs/TASK-083.md) | - | ⚠️ 未テスト |
+| `REQ-034:AC-07` | [REQ-034](specs/REQ-034.md) | - | [TASK-081](archive/TASK-081.md), [TASK-082](specs/TASK-082.md), [TASK-083](specs/TASK-083.md) | - | ⚠️ 未テスト |
+| `REQ-034:AC-08` | [REQ-034](specs/REQ-034.md) | - | [TASK-081](archive/TASK-081.md), [TASK-082](specs/TASK-082.md), [TASK-083](specs/TASK-083.md) | - | ⚠️ 未テスト |
+| `REQ-034:AC-09` | [REQ-034](specs/REQ-034.md) | - | [TASK-081](archive/TASK-081.md), [TASK-082](specs/TASK-082.md), [TASK-083](specs/TASK-083.md) | - | ⚠️ 未テスト |
+| `REQ-034:AC-10` | [REQ-034](specs/REQ-034.md) | - | [TASK-081](archive/TASK-081.md), [TASK-082](specs/TASK-082.md), [TASK-083](specs/TASK-083.md) | - | ⚠️ 未テスト |
+| `REQ-034:AC-11` | [REQ-034](specs/REQ-034.md) | - | [TASK-081](archive/TASK-081.md), [TASK-082](specs/TASK-082.md), [TASK-083](specs/TASK-083.md) | - | ⚠️ 未テスト |
+| `REQ-034:AC-12` | [REQ-034](specs/REQ-034.md) | - | [TASK-081](archive/TASK-081.md), [TASK-082](specs/TASK-082.md), [TASK-083](specs/TASK-083.md) | - | ⚠️ 未テスト |

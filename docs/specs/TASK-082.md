@@ -13,7 +13,7 @@
 | 種別 | TASK |
 | 状態 | `open` |
 | 元パス | `.spec/tasks/TASK-082.md` |
-| 宣言関係 | addresses: [REQ-034:AC-01](REQ-034.md), addresses: [REQ-034:AC-02](REQ-034.md), addresses: [REQ-034:AC-03](REQ-034.md), addresses: [REQ-034:AC-04](REQ-034.md), addresses: [REQ-034:AC-05](REQ-034.md), addresses: [REQ-034:AC-06](REQ-034.md), addresses: [REQ-034:AC-07](REQ-034.md), addresses: [REQ-034:AC-08](REQ-034.md), addresses: [REQ-034:AC-09](REQ-034.md), addresses: [REQ-034:AC-10](REQ-034.md), addresses: [REQ-034:AC-11](REQ-034.md), addresses: [REQ-034:AC-12](REQ-034.md), requires: [TASK-081](TASK-081.md), x-plan: [PLAN-028](PLAN-028.md) |
+| 宣言関係 | addresses: [REQ-034:AC-01](REQ-034.md), addresses: [REQ-034:AC-02](REQ-034.md), addresses: [REQ-034:AC-03](REQ-034.md), addresses: [REQ-034:AC-04](REQ-034.md), addresses: [REQ-034:AC-05](REQ-034.md), addresses: [REQ-034:AC-06](REQ-034.md), addresses: [REQ-034:AC-07](REQ-034.md), addresses: [REQ-034:AC-08](REQ-034.md), addresses: [REQ-034:AC-09](REQ-034.md), addresses: [REQ-034:AC-10](REQ-034.md), addresses: [REQ-034:AC-11](REQ-034.md), addresses: [REQ-034:AC-12](REQ-034.md), requires: [TASK-081](../archive/TASK-081.md), x-plan: [PLAN-028](PLAN-028.md) |
 | 逆引き関係 | requires ← [TASK-083](TASK-083.md) (`TASK-082`) |
 
 
