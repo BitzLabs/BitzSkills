@@ -1,7 +1,7 @@
 ---
 id: PLAN-029
 title: "レビューと委譲の手順を配布するスキルへ移し、AGENTS.md を絞る（提案50 の段3）"
-status: active
+status: done
 relations:
   related:
     - REQ-035

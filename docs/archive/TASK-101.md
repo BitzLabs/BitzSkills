@@ -13,7 +13,7 @@
 | 種別 | TASK |
 | 状態 | `done` |
 | 元パス | `.spec/tasks/TASK-101.md` |
-| 宣言関係 | addresses: [REQ-035:AC-17](../specs/REQ-035.md), x-plan: [PLAN-029](../specs/PLAN-029.md) |
+| 宣言関係 | addresses: [REQ-035:AC-17](../specs/REQ-035.md), x-plan: [PLAN-029](PLAN-029.md) |
 | 逆引き関係 | - |
 
 
