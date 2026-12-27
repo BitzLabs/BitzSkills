@@ -32,7 +32,7 @@
 ## Completion Criteria
 
 - 受入れ fixture が全件一致し、`REQ-034` の `tests` に登録した試験で `bitz-sdd record verify` が `passed` になる。
-- `TASK-074` の重なりの場面を再現する試験がある。
+- `TASK-074` の重なりの場面と、統合先に同じ番号が先に入った場面を再現する試験がある。
 - ArchCheck の違反が0件で、変えた行の分岐を計測し、通っていない分岐を説明している。
 - 品質計画、証拠、独立の品質レビューが記録され、`critical` と `major` の指摘が残っていない。
 

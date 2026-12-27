@@ -21,12 +21,13 @@
 
 ## Objective
 
-`REQ-034` の動作を、`plugins/bitz-sdd/spec/17_ids.md`（新設）と `schemas/ids-result.schema.json`（新設）に定め、01_共通契約、03_fixtureの形式、README を合わせる（`0.22.0`）。
+`REQ-034` の動作を、`plugins/bitz-sdd/spec/17_ids.md`（新設）と `schemas/ids-result.schema.json`（新設）に定め、01_共通契約、03_fixtureの形式、09_write_commands §5.2（`ids` への案内）、README を合わせる（`0.22.0`）。
 受入れ fixture は、1本の履歴で表せる場面（引数の誤り、1つのブランチでの結果、基準版を読めない場合、text と JSON の形）を作る。
 
 ## Completion Criteria
 
-- 規範が、見る場所、置き場と名前の読み方、merge base が複数の場合とない場合、診断と終了コード、結果の形と並びの順を定めている。
+- 規範が、見る場所、置き場と名前の読み方、merge base が複数の場合とない場合、コミットのない `HEAD`（今のワークツリーを含む）、ベアの項目、ディレクトリはあるが `.git` のない場所の扱い、引数の誤り（種別、個数の範囲、`--base`）、Core を呼ばないこと、複合ワークスペースの扱い、診断と終了コード、結果の形と並びの順（重なりは ID ごとにまとめ、text では場所を途中で切ってよいが、残りの件数を示し、JSON にはすべてを入れる）を定めている。
+- ほかのワークツリーの示し方が決まっている。ブランチがあればその名前、なければ `HEAD` のコミットの ID で示し、場所はリポジトリのルートからの相対パスとする。01_共通契約 §2 の例外に加える。
 - fixture が規範だけを根拠に作られ、`validate_fixtures.py` と道具の試験が通る。実装を要する fixture が通らないことは、`TASK-082` まで許す。
 - 品質計画、証拠、独立の品質レビューが記録され、`critical` と `major` の指摘が残っていない。
 
@@ -46,5 +47,8 @@
 | `TERM-SPEC-006` | タスク（TASK） | `TASK`, `kind: task` | 進行中の作業を一時的に分割したもの。要求やIssueの代わりではない |
 | `TERM-SPEC-007` | 文書ID | `id`, `documentId` | ワークスペースの中で一意な、意味を持たない安定した識別子。形式は接頭辞、`-`、3桁以上の数字 |
 | `TERM-SPEC-024` | 基準版 | `--base`, `revision.base` | Gitで比較する元の版。`--base`があればそのコミット、なければ`HEAD` |
+| `TERM-WS-001` | ワークスペース | `workspace`, `workspaceId`, `--workspace` | 1つの`.spec/bitz.yaml`、仕様文書、所有するコード・テストから成る単位 |
+| `TERM-WS-003` | 複合ワークスペース | `multiWorkspace` | 1つのGitリポジトリに複数の`.spec/`を置き、複合ワークスペースのルートの設定の`multiWorkspace.members`で束ねた構成 |
+| `TERM-WS-015` | リポジトリのルート | - | 対象のGitリポジトリの最上位ディレクトリ |
 
 </details>

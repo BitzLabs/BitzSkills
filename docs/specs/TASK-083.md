@@ -25,7 +25,7 @@
 
 ## Completion Criteria
 
-- 使う時点と、重なったときの直し方が1つに決まる。コマンドは `agents/verification.md` の表に置く。
+- 使う時点と、重なったときの直し方が1つに決まる。示された番号の使い方（`bitz new` と `plan new` は番号を受け取らないので、作った後に、ファイルの名前、`id`、H1 をその番号に直すか、手で書く）も書かれている。コマンドは `agents/verification.md` の表に置く。
 - 導入済みの `bitz-sdd` に `ids` がない間の実行の仕方（`uv run --project plugins/bitz-sdd`）が書かれている。
 - 提案50 の W7 の進捗を反映している。
 - 作業者と別の担当が検分し、`critical` と `major` の指摘が残っていない。
