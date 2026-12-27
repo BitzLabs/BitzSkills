@@ -1,7 +1,7 @@
 ---
 id: "TASK-083"
 title: "番号の空きと重なりを確かめる時点を AGENTS.md に書く"
-status: "open"
+status: "done"
 relations:
   addresses: [REQ-034:AC-01, REQ-034:AC-04]
   requires:
