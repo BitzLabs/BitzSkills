@@ -63,12 +63,12 @@ Core は内部を仕様文書として探索しない。これらの変更も TA
 
 ## 日本語Coreスキル
 
-[`skills/bitz-core/SKILL.md`](skills/bitz-core/SKILL.md)は、4操作の選択、入力の確認、
+[`skills/bitz-core/SKILL.md`](skills/bitz-core/SKILL.md)は、操作の選択、入力の確認、
 安全な実行、公開結果の説明を担当する。操作・結果・安全の参照を必要な場面で読む。
 スキルはプラグインの`skills/`から発見する。CLI実行体の導入は別途必要であり、
 スキルの読込みだけでPython環境や依存をインストールしない。
 
-対応範囲はCore 1.0、公開API 1.x、Linux／macOS、CPython 3.12以上。
+スキルの対応範囲はCore 1.1、公開API 1.x、Linux／macOS、CPython 3.12以上。
 仕様の構文、診断、合否はCoreの公開契約を正とし、スキルは内部Python APIに依存しない。
 `verify`が起動するテストの副作用は実行前に確認する。
 結果のJSON表示は保存を意味せず、保存を依頼された`check`・`verify`だけに`--report`を指定する。

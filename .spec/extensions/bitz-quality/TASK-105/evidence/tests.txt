@@ -30,3 +30,10 @@ Ran 545 tests in 81.686s
 
 OK
 tests/tools の失敗1件は、TECH-005 が draft であること。
+
+# 第2回のレビューの直しの後（2026-12-28）
+== tests/skills の全件
+Ran 548 tests in 58.604s
+
+OK
+tests/tools、tests/bitz-sdd、fixtures に関わるファイルは、前の実行から変えていない。

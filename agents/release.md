@@ -34,10 +34,11 @@
 6. Releaseのwheelを隔離した環境へ導入し、`bitz --version`を確かめる。最小の設定（`schemaVersion`、`language`、`earsAi`）を置いたGitのリポジトリで、
    `bitz doctor`が`passed`になることを確かめる。
 
-公開の後に、別の変更で、ルートの README の`bitz`の版とコマンドを改める。1番目か2番目の数字が変わったか、スキルが新しい操作を使う時は、次も確かめて改め、変えたプラグインの版を上げる。3番目の数字だけの修正版では変えない。
+公開の後に、別の変更で、次を改め、組合せのタグで公開する（下の節）。
 
-- 使える範囲と版: スキル`bitz-core`、`sdd-plan`、`sdd-implement`、`sdd-converge`の本文、`bitz-core`と`bitz-quality`の README、`plugins/bitz-quality/core-compatibility.json`の`cliVersion`、`plugins/bitz-sdd/core-compatibility.json`の`coreApi`
-- このリポジトリの作業に使う版: `.agents/skills-pin.json`と、`AGENTS.md`の実行体の節（[版と更新](skills.md#版と更新)による）
+- **どの版でも**: ルートの README の`bitz`の版とコマンド。CLI のソースも`plugins/bitz-core/`にあるので、プラグイン`bitz-core`の版を上げる。
+- **1番目か2番目の数字が変わったか、スキルが新しい操作を使う時**: `grep -rnE '(Core|bitz-core|CLI|cliVersion|coreApi)[^0-9]{0,8}[0-9]+\.[0-9]' plugins README.md`で、版を書いた所をすべて挙げ、使える範囲を示すものを改める。変えたプラグインの版を上げる。
+  このリポジトリの作業に使う版（`.agents/skills-pin.json`と、`AGENTS.md`の実行体の節）は、[版と更新](skills.md#版と更新)による。
 
 ## プラグインと`bitz-sdd`（組合せのタグ）
 

@@ -44,8 +44,8 @@ uv tool install ./bitz-<版>-py3-none-any.whl
 GNU coreutilsの`sha256sum`がないmacOSでは、`shasum -a 256 bitz-<版>-py3-none-any.whl`の値を、`SHA256SUMS`の同じファイル名の行と見比べる。
 
 Coreはネットワークなしで基本操作を実行できる。
-どの経路でも、起動するコマンドは`bitz`と`bitz-sdd`とする。対応する実行環境、配布物名、Gitの下限のバージョンは、
-`bitz`では[ADR-045](../../docs/specs/ADR-045.md)、`bitz-sdd`では[ADR-091](../../docs/specs/ADR-091.md)に従う。
+どの経路でも、起動するコマンドは`bitz`と`bitz-sdd`とする。`bitz`の対応する実行環境、配布物名、Gitの下限のバージョンは[ADR-045](../../docs/specs/ADR-045.md)、
+`bitz-sdd`の対応する実行環境と配布物名は[ADR-091](../../docs/specs/ADR-091.md)に従う。
 
 ## 2. 最小設定
 

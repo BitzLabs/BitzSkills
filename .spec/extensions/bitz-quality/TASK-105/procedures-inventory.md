@@ -15,5 +15,6 @@
 | 同 109〜110行 | 測定条件の版と、測り直す時の扱い | `agents/skills.md` の「評価の作業場所」 |
 | 同 114行 | 手元のディレクトリからの CLI の導入 | 廃止。ルートの `README.md` に、公開した時に手順を書く |
 | 同 262〜278行 | 配布例の検査のコマンドと、確かめること | `agents/verification.md` の「スキルの単体試験」と、`tests/skills/` の説明 |
+| `plugins/bitz-core/README.md` 92行 | 詳細な規範の場所 | 同じ README。開ける URL に替えた |
 | `plugins/bitz-quality/README.md` 48行、56行 | 引渡しの形式の場所、規範の場所 | 同じ README。スキルの名前と、開ける URL に替えた |
 | `AGENTS.md` 17行、69〜70行 | 公開の手順の場所、版のタグの規則 | 同じ所。場所を `agents/release.md` に、規則を提案52 §7.3 の案に替えた |
