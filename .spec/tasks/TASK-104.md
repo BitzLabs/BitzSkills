@@ -1,7 +1,7 @@
 ---
 id: "TASK-104"
 title: "3つの CLI で、スキルのプラグインを導入できる形を調べる"
-status: "open"
+status: "done"
 relations:
   addresses: []
 changes:
