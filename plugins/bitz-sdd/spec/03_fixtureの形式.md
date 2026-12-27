@@ -84,7 +84,7 @@ fixtures/bitz-sdd/
 
 1. このリポジトリの外（OS の一時ディレクトリ）に一時ディレクトリを作り、その中の `work/` を作業ツリーのルートとする。リポジトリの中に作ると、
    ワークスペースの探索がこのリポジトリの `.spec/bitz.yaml` や Git のリポジトリを見つけてしまうためである。
-2. `git: true` なら、`git init -q` し、コミットの作者と記録者を `bitz-sdd-fixture <fixture@example.invalid>` に固定する。
+2. `git: true` なら、最初のブランチの名前を `master` に固定して（`git -c init.defaultBranch=master init -q`。`ids` の結果にブランチの名前が入るため）リポジトリを作り、コミットの作者と記録者を `bitz-sdd-fixture <fixture@example.invalid>` に固定する。
 3. 段ごとに §2 の操作を行う。`commitDate` があれば、作業ツリーの変更されたファイルを**パスを指定して**ステージし（`git add -A` を使わない）、消したファイルも
    ステージし、`GIT_AUTHOR_DATE` と `GIT_COMMITTER_DATE` をその日時にして、メッセージ `step <番号>`（段の配列の1始まりの番号）でコミットする。
 4. 環境を次に固定して、`workspace` を作業ディレクトリとして CLI を起動する。
@@ -146,7 +146,7 @@ fixtures/bitz-sdd/
 比べ方:
 
 - `stdout: "json"` では、標準出力を JSON として読み、`operation` が `lint` なら `schemas/lint-result.schema.json` に、`report-stale` なら
-  `schemas/report-stale.schema.json` に、`report-overdue` なら `schemas/report-overdue.schema.json` に、`plan-status` なら `schemas/plan-status.schema.json` に、`plan-next` なら同じスキーマの `$defs/planNext` に、`record-verify`、`journal-add`、`plan-new` なら `schemas/write-result.schema.json` に、`plan-pass` なら `schemas/plan-pass-result.schema.json` に、`links` なら `schemas/links-result.schema.json` に、`graph` なら `schemas/graph-result.schema.json` に、`doc-build` なら `schemas/doc-build-result.schema.json` に、`scope` なら `schemas/scope-result.schema.json` に、`task-done` なら `schemas/task-done-result.schema.json` に合うことを確かめる。
+  `schemas/report-stale.schema.json` に、`report-overdue` なら `schemas/report-overdue.schema.json` に、`plan-status` なら `schemas/plan-status.schema.json` に、`plan-next` なら同じスキーマの `$defs/planNext` に、`record-verify`、`journal-add`、`plan-new` なら `schemas/write-result.schema.json` に、`plan-pass` なら `schemas/plan-pass-result.schema.json` に、`links` なら `schemas/links-result.schema.json` に、`graph` なら `schemas/graph-result.schema.json` に、`doc-build` なら `schemas/doc-build-result.schema.json` に、`scope` なら `schemas/scope-result.schema.json` に、`task-done` なら `schemas/task-done-result.schema.json` に、`ids-next` と `ids-check` なら `schemas/ids-result.schema.json` の `$defs/idsNext` と `$defs/idsCheck` に合うことを確かめる。
   `plan-status` の `phases[].conditions[].reasons` と `plan-pass` の `phase.conditions[].reasons` は文言なので、`message` と同じく、比べる前に実際の結果から除く（期待値に書かない）。`task-done` の `tasks[].message` と `tasks[].coreDiagnostics[].summary`・`suggestedAction` も文言なので比べる前に除き（期待値に書かない）、`tasks[].coreDiagnostics` は配列長を合わせたうえで期待値に記載したキーだけを比べる。そのうえで、`diagnostics[]` の各要素から `message` を除いたものを、`result` と**完全に**比べる
   （キーの過不足、配列の順序と件数を含む）。
 - `stdout: "text"` では、標準出力が空でないことだけを確かめる。文言は比べない。ただし、`expected.json` に `text`（文字列）があれば、標準出力の全体がそれと等しいことを確かめる（`graph` の text の形。
