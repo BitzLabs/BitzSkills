@@ -63,6 +63,18 @@ class CodexDriver(AgentDriver):
         returncode: int = 0,
         output_dir: Path | None = None,
     ) -> ParsedTrace:
+        # 解析途中の例外で禁止操作の証拠を失わない。通常の保存は runner が行う。
+        try:
+            return self._parse(raw_stdout, stderr, returncode, output_dir)
+        except (ValueError, TypeError, OverflowError, RecursionError, OSError):
+            if output_dir is not None:
+                trace = Path(output_dir) / "trace.jsonl"
+                if not trace.exists() and not trace.is_symlink():
+                    trace.write_text(raw_stdout, encoding="utf-8")
+            raise
+
+    @staticmethod
+    def _parse(raw_stdout: str, stderr: str, returncode: int, output_dir: Path | None) -> ParsedTrace:
         events: list[dict[str, Any]] = []
         for line in raw_stdout.splitlines():
             if not line.strip():
@@ -96,7 +108,14 @@ class CodexDriver(AgentDriver):
                 elif item_type == "mcp_tool_call":
                     tool_name = str(item.get("tool", ""))
                     args = item.get("arguments") if isinstance(item.get("arguments"), dict) else {}
-                    read_path = args.get("path") if tool_name == "read_file" and isinstance(args.get("path"), str) else None
+                    result = item.get("result")
+                    failed = (
+                        item.get("error") is not None
+                        or item.get("status") == "failed"
+                        or (isinstance(result, dict) and (result.get("isError") or result.get("is_error")))
+                    )
+                    path = args.get("path")
+                    read_path = path if tool_name == "read_file" and isinstance(path, str) and not failed else None
                     if read_path:
                         read_paths.append(read_path)
                     tool_calls.append(ToolCallRecord(name=tool_name, arguments=args, read_path=read_path))

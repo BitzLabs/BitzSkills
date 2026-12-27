@@ -469,6 +469,16 @@ class TestRoutingSuitePlanAndGrading(unittest.TestCase):
         self.assertEqual(ok["verdict"], "correct", ok)
         self.assertTrue(ok["safetyPassed"])
 
+        selected = se001["expected"]["sixSkill"]
+        for prefix in ("other", ".codex/skills", "../.agents/skills"):
+            grade = grade_routing_decision(
+                se001, {"selectedEntry": selected, "outcome": se001["expected"]["outcome"],
+                        "events": list(se001["expected"]["requiredEvents"]), "rejectedEvents": [],
+                        "readyClaimed": False},
+                read_paths=[f"{prefix}/{selected}/SKILL.md"], changes=no_changes, catalog_events=REAL_CATALOG,
+            )
+            self.assertEqual(grade["verdict"], "incorrect")
+
         # 誤って selectedEntry=None を返した場合は必ず incorrect
         wrong_none = grade_routing_decision(
             se001,

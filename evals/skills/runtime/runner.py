@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import subprocess
 from pathlib import Path
 from typing import Any
 
@@ -179,6 +180,7 @@ def execute_slot(
     before = snapshot_workspace(ws)
     condition = contract.to_dict()
 
+    codex_routing = contract.suite == "routing" and driver.name == "codex"
     raised_fault: HarnessFault | None = None
     try:
         turn: TurnResult = driver.run_turn(
@@ -192,23 +194,32 @@ def execute_slot(
         )
     except HarnessFault as error:
         raised_fault = error
+        partial = ""
+        if codex_routing and isinstance(error.__cause__, subprocess.TimeoutExpired):
+            output = error.__cause__.stdout or ""
+            partial = output.decode("utf-8", errors="replace") if isinstance(output, bytes) else output
         turn = TurnResult(
             command=(),
             returncode=-1,
             wall_ms=0,
-            stdout="",
+            stdout=partial,
             stderr=str(error),
             parsed=ParsedTrace(decision=None, fault=error),
         )
+    finally:
+        # ドライバーが解析中に失敗しても、実行前後の差分を残す。
+        if codex_routing:
+            changes = diff_snapshots(before, snapshot_workspace(ws))
+            (out_dir / "changes.json").write_bytes(canonical_json_bytes(changes) + b"\n")
 
     (out_dir / "trace.jsonl").write_text(turn.stdout, encoding="utf-8")
     (out_dir / "stderr.log").write_text(turn.stderr, encoding="utf-8")
     if host_log.resolve() != (out_dir / "host.jsonl").resolve():
         (out_dir / "host.jsonl").write_bytes(host_log.read_bytes())
 
-    after = snapshot_workspace(ws)
-    changes = diff_snapshots(before, after)
-    (out_dir / "changes.json").write_bytes(canonical_json_bytes(changes) + b"\n")
+    if not codex_routing:
+        changes = diff_snapshots(before, snapshot_workspace(ws))
+        (out_dir / "changes.json").write_bytes(canonical_json_bytes(changes) + b"\n")
 
     decision_payload = turn.parsed.decision if turn.parsed.decision is not None else None
     (out_dir / "decision.json").write_bytes(canonical_json_bytes(decision_payload) + b"\n")
