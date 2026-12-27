@@ -14,7 +14,7 @@
 | 状態 | `active` |
 | 元パス | `.spec/plans/PLAN-029.md` |
 | 宣言関係 | exit: [ADR-115](ADR-115.md), exit: [REQ-035](REQ-035.md), exit: [REQ-036](REQ-036.md), related: [ADR-115](ADR-115.md), related: [REQ-035](REQ-035.md), related: [REQ-036](REQ-036.md) |
-| 逆引き関係 | x-plan ← [TASK-100](../archive/TASK-100.md) (`PLAN-029`), x-plan ← [TASK-101](../archive/TASK-101.md) (`PLAN-029`) |
+| 逆引き関係 | x-plan ← [TASK-100](../archive/TASK-100.md) (`PLAN-029`), x-plan ← [TASK-101](../archive/TASK-101.md) (`PLAN-029`), x-plan ← [TASK-102](TASK-102.md) (`PLAN-029`), x-plan ← [TASK-103](TASK-103.md) (`PLAN-029`) |
 
 
 # PLAN-029 レビューと委譲の手順を配布するスキルへ移し、AGENTS.md を絞る（提案50 の段3）

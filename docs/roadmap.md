@@ -180,6 +180,8 @@ graph LR
   TASK_083["TASK-083#58; 番号の空きと重なりを確かめる時点を AGENTS.md に書く"]
   TASK_100["TASK-100#58; レビューと委譲の資料をスキルに加え、入口と番号の節をそろえる"]
   TASK_101["TASK-101#58; 事情を知らない担当に、加えた資料だけでレビューと委譲を行わせる"]
+  TASK_102["TASK-102#58; スキルの固定した複製と導入の案内を、レビューと委譲の資料を加えた版に進める"]
+  TASK_103["TASK-103#58; AGENTS.md と agents/ を、固定した複製の資料への参照と差分に替える"]
   MS_001 -->|serves| PLAN_011
   MS_001 -->|serves| PLAN_013
   MS_001 -->|serves| PLAN_014
@@ -328,6 +330,8 @@ graph LR
   PLAN_029 -->|phase| PLAN_029_P3
   PLAN_029_P2 -->|task| TASK_100
   PLAN_029_P2 -->|task| TASK_101
+  PLAN_029_P3 -->|task| TASK_102
+  PLAN_029_P3 -->|task| TASK_103
 ```
 
 ## マイルストーン一覧
@@ -545,4 +549,4 @@ graph LR
 |---|---|---|---|
 | `P1` | 決定と要求 | ✅ 通過済 | - |
 | `P2` | 正本をスキルの参照資料に加える | ✅ 通過済 | [TASK-100](archive/TASK-100.md) (`done`), [TASK-101](archive/TASK-101.md) (`done`) |
-| `P3` | 固定した複製を進め、AGENTS.md と agents/ を参照に替える | 未通過 | - |
+| `P3` | 固定した複製を進め、AGENTS.md と agents/ を参照に替える | 未通過 | [TASK-102](specs/TASK-102.md) (`open`), [TASK-103](specs/TASK-103.md) (`open`) |

@@ -13,6 +13,7 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 | ADR | `accepted` | 104 |
 | ADR | `superseded` | 11 |
 | TASK | `done` | 77 |
+| TASK | `open` | 2 |
 | MS | `done` | 1 |
 | MS | `planned` | 1 |
 | PLAN | `active` | 1 |
@@ -306,6 +307,8 @@ graph LR
   TASK_083["TASK-083#58; 番号の空きと重なりを確かめる時点を AGENTS.md に書く"]
   TASK_100["TASK-100#58; レビューと委譲の資料をスキルに加え、入口と番号の節をそろえる"]
   TASK_101["TASK-101#58; 事情を知らない担当に、加えた資料だけでレビューと委譲を行わせる"]
+  TASK_102["TASK-102#58; スキルの固定した複製と導入の案内を、レビューと委譲の資料を加えた版に進める"]
+  TASK_103["TASK-103#58; AGENTS.md と agents/ を、固定した複製の資料への参照と差分に替える"]
   TECH_001["TECH-001#58; 用語集の多義語書き分け・訳語決定・改訂履歴・識別子改名表"]
   TECH_002["TECH-002#58; システム構成"]
   TECH_003["TECH-003#58; 品質属性と安全境界"]
@@ -1014,6 +1017,10 @@ graph LR
   TASK_100 -->|addresses| REQ_035
   TASK_101 -->|x-plan| PLAN_029
   TASK_101 -->|addresses| REQ_035
+  TASK_102 -->|x-plan| PLAN_029
+  TASK_102 -->|addresses| REQ_006
+  TASK_103 -->|x-plan| PLAN_029
+  TASK_103 -->|addresses| REQ_036
   TECH_001 -->|related| REQ_009
   TECH_001 -->|related| REQ_015
   TECH_001 -->|related| REQ_018
