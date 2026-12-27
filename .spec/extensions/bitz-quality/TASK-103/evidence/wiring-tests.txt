@@ -1,4 +1,4 @@
-対象: 3e5a350ed50d6c4519d18805fca369b3f6c22f46
+対象: 768a55479f72b45696ff982dd091802eb1758c9e
 コマンド（ファイルごとに8つまで並べて実行）: uv run --project plugins/bitz-core --with ruff==0.17.8 --with coverage==7.18.0 python tests/bitz-core/run_test_files.py <ファイル>
 
 tools: ファイル 12、試験 290件、終了コード0以外 0

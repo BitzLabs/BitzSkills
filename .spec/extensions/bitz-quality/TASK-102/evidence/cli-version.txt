@@ -1,4 +1,4 @@
-対象: 3e5a350ed50d6c4519d18805fca369b3f6c22f46
+対象: 768a55479f72b45696ff982dd091802eb1758c9e
 $ git show 863f3da6d3ddfe03e0a795797ab29782a4ef8199:plugins/bitz-sdd/pyproject.toml | grep '^version'
 version = "0.22.0"
 固定先のコミットの plugins/bitz-sdd を写し、その写しで実行した:
