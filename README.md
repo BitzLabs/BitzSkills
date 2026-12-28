@@ -27,11 +27,11 @@ AI と一緒に、仕様を先に決めて開発を進めるためのスキル�
 ## 導入
 
 スキルと CLI は、別々に入れます。初めてなら、プラグインの `bitz-core` と `bitz-sdd`、CLI の `bitz` と `bitz-sdd` を入れてください。`bitz-quality` と `bitz-github` は、使う時に加えられます。
-下の例の `bitz-sdd` を、ほかのプラグインの名前に替えて、1つずつ実行します。
+下の例の `bitz-sdd` を、ほかのプラグインの名前に替えて、1つずつ実行します。スキルは、プラグインごとにまとめて入ります。1つのスキルだけを選んで入れることはできません。
 
 ### Claude Code
 
-使うプロジェクトのディレクトリで実行します。
+使うプロジェクトのディレクトリで実行します。入れたプラグインは、そのプロジェクトの `.claude/settings.json` に記録されます。
 
 ```text
 claude plugin marketplace add BitzLabs/BitzSkills
@@ -56,7 +56,7 @@ claude plugin install bitz-sdd@bitzskills --scope project
 
 ### Codex
 
-利用者の設定に入り、どのプロジェクトでも使えるようになります。
+利用者の設定（`~/.codex/config.toml`）に入ります。プロジェクトごとには分かれません。
 
 ```text
 codex plugin marketplace add BitzLabs/BitzSkills
@@ -65,12 +65,13 @@ codex plugin add bitz-sdd@bitzskills
 ```
 
 - **更新**: `codex plugin marketplace upgrade bitzskills` を実行します。入れてあるプラグインも、まとめて新しい版になります。
-- **取り除く**: プラグインを1つずつ外してから、登録を外します。
+- **取り除く**: プラグインを1つずつ指して、次を実行します。
 
   ```text
   codex plugin remove bitz-sdd@bitzskills
-  codex plugin marketplace remove bitzskills
   ```
+
+  入れたプラグインを**すべて外した後に**、`codex plugin marketplace remove bitzskills` で登録を外します。先に登録を外すと、プラグインの設定が残ります。
 
 ### Antigravity
 
@@ -82,7 +83,7 @@ agy plugin install ~/bitzskills/plugins/bitz-core
 agy plugin install ~/bitzskills/plugins/bitz-sdd
 ```
 
-- **更新**: 次の2つで新しい版のタグに切り替えてから、上と同じ、プラグインを入れるコマンドをもう一度実行します。`<タグ>` は、上の「公開の状況」の版に替えます。
+- **更新**: 次の2つで新しい版のタグに切り替えてから、上と同じ、プラグインを入れるコマンドをもう一度実行します。`<タグ>` は、[GitHub の README](https://github.com/BitzLabs/BitzSkills#readme) の「公開の状況」の版に替えます。取り出した場所にある README には、1つ前の版が書かれています。
 
   ```text
   git -C ~/bitzskills fetch origin tag <タグ>
@@ -108,7 +109,7 @@ uv tool install "git+https://github.com/BitzLabs/BitzSkills@v1.1.0#subdirectory=
 uv tool install "git+https://github.com/BitzLabs/BitzSkills@skills-v0.1.0#subdirectory=plugins/bitz-sdd"
 ```
 
-- **更新**: この README にある、新しい版のコマンドを実行します。版を指して入れるので、`uv tool upgrade` では新しい版になりません。スキルを更新したら、`bitz-sdd` も更新してください。
+- **更新**: [GitHub の README](https://github.com/BitzLabs/BitzSkills#readme) にある、新しい版のコマンドを実行します。版を指して入れるので、`uv tool upgrade` では新しい版になりません。スキルを更新したら、`bitz-sdd` も更新してください。
 - **取り除く**: `uv tool uninstall bitz` と `uv tool uninstall bitz-sdd` を実行します。プロジェクトの `.spec/` は残ります。
 
 wheel の照合の仕方は[運用手順](docs/specs/TECH-005.md#1-導入)、使い方は [bitz-core](plugins/bitz-core/README.md) と [bitz-sdd](plugins/bitz-sdd/README.md) の README にあります。

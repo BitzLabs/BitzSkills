@@ -7,3 +7,13 @@ OK
 Ran 74 tests in 7.463s
 
 OK
+
+# 第1回のレビューの直しの後（2026-12-28）
+== tests/skills の全件
+Ran 558 tests in 89.530s
+
+OK
+== tests/tools のうち、規則、版の検査、配線
+Ran 74 tests in 7.203s
+
+OK
