@@ -14,7 +14,7 @@
 | 状態 | `open` |
 | 元パス | `.spec/tasks/TASK-121.md` |
 | 宣言関係 | related: [REQ-040](REQ-040.md), requires: [TASK-117](../archive/TASK-117.md), x-plan: [PLAN-031](PLAN-031.md) |
-| 逆引き関係 | requires ← [TASK-123](TASK-123.md) (`TASK-121`) |
+| 逆引き関係 | related ← [NOTE-006](NOTE-006.md) (`TASK-121`), related ← [NOTE-007](NOTE-007.md) (`TASK-121`), requires ← [TASK-123](TASK-123.md) (`TASK-121`) |
 
 
 # TASK-121 分野 A のうち、仕様文書、規範文、関係、状態の ADR 19件を仕分ける

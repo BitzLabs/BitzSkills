@@ -14,7 +14,7 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 | ADR | `superseded` | 11 |
 | TASK | `done` | 100 |
 | TASK | `open` | 5 |
-| NOTE | `open` | 5 |
+| NOTE | `open` | 9 |
 | MS | `active` | 2 |
 | MS | `done` | 1 |
 | MS | `planned` | 1 |
@@ -55,6 +55,7 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 
 ```mermaid
 graph LR
+  ADR_001["ADR-001#58; EARS-AI旧検討版（v2/v3/v5）の位置づけ"]
   ADR_002["ADR-002#58; Gate語彙の所有権とDiagnosticのcheckpoint一般化"]
   ADR_003["ADR-003#58; Diagnostic正本SchemaとDiagnostic code命名規約"]
   ADR_004["ADR-004#58; 設定の上書き禁止分類"]
@@ -128,6 +129,7 @@ graph LR
   ADR_072["ADR-072#58; 承認済みの契約の保護をTECHへ広げ、途中のコミットの状態で再承認を判定する"]
   ADR_073["ADR-073#58; 複合ワークスペースの横断する参照をメンバーからルートへの向きに限る"]
   ADR_074["ADR-074#58; 入れ子のワークスペースをTASK境界から除き、経過の記録と計画の置き場を予約する"]
+  ADR_075["ADR-075#58; CLIへ--helpと--versionを加える"]
   ADR_076["ADR-076#58; 上限の値を設定で小さくできるようにし、実寸の上限の検証を手動にする"]
   ADR_077["ADR-077#58; Gate Aの2つのチェックアウトの比較から監査の自己試験を外す"]
   ADR_078["ADR-078#58; 承認済みの契約の保護で認める途中の版を変更したコミットに限り、履歴の読取りに上限を設ける"]
@@ -181,6 +183,10 @@ graph LR
   NOTE_003["NOTE-003#58; SDD の拡張の ADR 2件と提案35〜37 の決定の仕分け"]
   NOTE_004["NOTE-004#58; 適合 fixture と harness の ADR 8件の仕分け"]
   NOTE_005["NOTE-005#58; Gate、CI、性能の ADR 12件の仕分け"]
+  NOTE_006["NOTE-006#58; 仕様文書、規範文、状態の ADR 11件の仕分け"]
+  NOTE_007["NOTE-007#58; SDDフロー、TASK、削除、構造の再編の ADR 8件の仕分け"]
+  NOTE_008["NOTE-008#58; Core の操作の ADR のうち、check と verify の基本を決めた7件の仕分け"]
+  NOTE_009["NOTE-009#58; Core の操作の ADR のうち、doctor、上限、書込みと補助操作などを決めた12件の仕分け"]
   PLAN_001["PLAN-001#58; 文書のつながりを調べるコマンドを加える（E04）"]
   PLAN_002["PLAN-002#58; 実地の利用で見つけた使いにくさを直す（E03の発見、0.12.0）"]
   PLAN_003["PLAN-003#58; スキルをこのリポジトリの作業に反映し、実地で試す"]
@@ -814,6 +820,62 @@ graph LR
   NOTE_005 -->|related| NOTE_001
   NOTE_005 -->|related| REQ_040
   NOTE_005 -->|related| TASK_117
+  NOTE_006 -->|analyzes| ADR_001
+  NOTE_006 -->|analyzes| ADR_005
+  NOTE_006 -->|analyzes| ADR_009
+  NOTE_006 -->|analyzes| ADR_010
+  NOTE_006 -->|analyzes| ADR_011
+  NOTE_006 -->|analyzes| ADR_013
+  NOTE_006 -->|analyzes| ADR_014
+  NOTE_006 -->|analyzes| ADR_018
+  NOTE_006 -->|analyzes| ADR_021
+  NOTE_006 -->|analyzes| ADR_022
+  NOTE_006 -->|analyzes| ADR_024
+  NOTE_006 -->|related| NOTE_001
+  NOTE_006 -->|related| NOTE_007
+  NOTE_006 -->|related| REQ_040
+  NOTE_006 -->|related| TASK_121
+  NOTE_007 -->|analyzes| ADR_028
+  NOTE_007 -->|analyzes| ADR_029
+  NOTE_007 -->|analyzes| ADR_034
+  NOTE_007 -->|analyzes| ADR_035
+  NOTE_007 -->|analyzes| ADR_036
+  NOTE_007 -->|analyzes| ADR_037
+  NOTE_007 -->|analyzes| ADR_039
+  NOTE_007 -->|analyzes| ADR_054
+  NOTE_007 -->|related| NOTE_001
+  NOTE_007 -->|related| NOTE_006
+  NOTE_007 -->|related| REQ_040
+  NOTE_007 -->|related| TASK_121
+  NOTE_008 -->|analyzes| ADR_019
+  NOTE_008 -->|analyzes| ADR_023
+  NOTE_008 -->|analyzes| ADR_025
+  NOTE_008 -->|analyzes| ADR_026
+  NOTE_008 -->|analyzes| ADR_027
+  NOTE_008 -->|analyzes| ADR_031
+  NOTE_008 -->|analyzes| ADR_041
+  NOTE_008 -->|related| NOTE_001
+  NOTE_008 -->|related| NOTE_009
+  NOTE_008 -->|related| REQ_040
+  NOTE_008 -->|related| TASK_122
+  NOTE_009 -->|analyzes| ADR_061
+  NOTE_009 -->|analyzes| ADR_062
+  NOTE_009 -->|analyzes| ADR_065
+  NOTE_009 -->|analyzes| ADR_066
+  NOTE_009 -->|analyzes| ADR_067
+  NOTE_009 -->|analyzes| ADR_070
+  NOTE_009 -->|analyzes| ADR_075
+  NOTE_009 -->|analyzes| ADR_076
+  NOTE_009 -->|analyzes| ADR_098
+  NOTE_009 -->|analyzes| ADR_100
+  NOTE_009 -->|analyzes| ADR_101
+  NOTE_009 -->|analyzes| ADR_102
+  NOTE_009 -->|related| NOTE_001
+  NOTE_009 -->|related| NOTE_004
+  NOTE_009 -->|related| NOTE_005
+  NOTE_009 -->|related| NOTE_008
+  NOTE_009 -->|related| REQ_040
+  NOTE_009 -->|related| TASK_122
   PLAN_001 -->|exit| REQ_004
   PLAN_002 -->|exit| REQ_005
   PLAN_003 -->|exit| REQ_006

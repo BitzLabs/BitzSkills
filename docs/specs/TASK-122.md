@@ -14,7 +14,7 @@
 | 状態 | `open` |
 | 元パス | `.spec/tasks/TASK-122.md` |
 | 宣言関係 | related: [REQ-040](REQ-040.md), requires: [TASK-117](../archive/TASK-117.md), x-plan: [PLAN-031](PLAN-031.md) |
-| 逆引き関係 | requires ← [TASK-123](TASK-123.md) (`TASK-122`) |
+| 逆引き関係 | related ← [NOTE-008](NOTE-008.md) (`TASK-122`), related ← [NOTE-009](NOTE-009.md) (`TASK-122`), requires ← [TASK-123](TASK-123.md) (`TASK-122`) |
 
 
 # TASK-122 分野 A のうち、Core の操作の ADR 19件を仕分ける
