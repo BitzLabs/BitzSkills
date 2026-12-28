@@ -1,0 +1,8 @@
+# tests/skills の全件（TASK-107 は plugins/ を変えていない）
+main の 4dbb406fa の CI（実行 52191660806）:
+update-uv-graph: success
+
+手元の実行（4dbb406fa）:
+Ran 551 tests in 104.019s
+
+OK
