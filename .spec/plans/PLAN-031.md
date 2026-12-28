@@ -14,6 +14,17 @@ phases:
       - lint: clean
       - manual: "独立の検分で、ADR-118、REQ-040、MS-004、PLAN-031 の草案に `critical` と `major` の指摘が残っていないことを確かめ、利用者が ADR-118 と REQ-040 を承認した"
       - manual: "MS-004 の優先順位（PLAN-026 の P5 を、新しい文書への適用の後にすることを含む）を、利用者が決めた"
+    passed:
+      commit: "e32f1b658fadafcd0bc4d8f327f71307aa9fb3cb"
+      at: "2026-12-28"
+      by: "Hide"
+      manual:
+        - condition: "独立の検分で、ADR-118、REQ-040、MS-004、PLAN-031 の草案に `critical` と `major` の指摘が残っていないことを確かめ、利用者が ADR-118 と REQ-040 を承認した"
+          result: "確認した。問題ない"
+        - condition: "MS-004 の優先順位（PLAN-026 の P5 を、新しい文書への適用の後にすることを含む）を、利用者が決めた"
+          result: "確認した。問題ない"
+      notes:
+        - "検査の変更（.spec/extensions/bitz-doc.yaml）: 確認した。問題ない"
   - id: P2
     title: "今ある文書の仕分け"
     exit:
