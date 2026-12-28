@@ -8,24 +8,21 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 
 | 種別 | 状態 | 件数 |
 |---|---|---|
-| REQ | `approved` | 39 |
-| REQ | `draft` | 1 |
+| REQ | `approved` | 40 |
 | TECH | `approved` | 28 |
-| ADR | `accepted` | 106 |
-| ADR | `proposed` | 1 |
+| ADR | `accepted` | 107 |
 | ADR | `superseded` | 11 |
 | TASK | `done` | 94 |
-| MS | `active` | 1 |
+| MS | `active` | 2 |
 | MS | `done` | 1 |
-| MS | `planned` | 2 |
-| PLAN | `active` | 2 |
+| MS | `planned` | 1 |
+| PLAN | `active` | 3 |
 | PLAN | `done` | 28 |
-| PLAN | `draft` | 1 |
 
 ## 章立て目次
 
 - [Bitz Core 基盤](book/core.md)（3 件）
-- [SDD 拡張とドキュメント生成](book/sdd-extension.md)（16 件）
+- [SDD 拡張とドキュメント生成](book/sdd-extension.md)（17 件）
 - [スキル統合と運用](book/skills.md)（9 件）
 - [テスト隔離と品質検査 CI](book/quality-ci.md)（3 件）
 - [Git と GitHub の支援](book/github.md)（8 件）
@@ -35,7 +32,7 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 - [Core 詳細設計: EARS-AI](book/core-ears-ai.md)（3 件）
 - [Core 詳細設計: 仕様文書モデル](book/core-spec-model.md)（5 件）
 - [Core 詳細設計: 操作仕様](book/core-operations.md)（7 件）
-- [設計判断記録（ADR）](book/decisions.md)（106 件）
+- [設計判断記録（ADR）](book/decisions.md)（107 件）
 
 ## ビュー一覧
 

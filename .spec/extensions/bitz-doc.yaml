@@ -12,7 +12,7 @@ chapters:
       - "REQ-003"
   - id: "sdd-extension"
     title: "SDD 拡張とドキュメント生成"
-    summary: "文書リンク検査、bitz-sdd 改善、用語集 spec、ドキュメント生成と CI 自己適用、変更範囲の比較、lint 差分警告表示、TASK 完了まとめコマンド、品質証拠の再確認記録、TASK-SIZE 本文カウント、JOURNAL 訂正の理由分離、および文書の番号の空きと重なりの確認に関する要件。"
+    summary: "文書リンク検査、bitz-sdd 改善、用語集 spec、ドキュメント生成と CI 自己適用、変更範囲の比較、lint 差分警告表示、TASK 完了まとめコマンド、品質証拠の再確認記録、TASK-SIZE 本文カウント、JOURNAL 訂正の理由分離、文書の番号の空きと重なりの確認、および決定と検討の記録を除いても仕様だけで成り立つ構成に関する要件。"
     docs:
       - "REQ-004"
       - "REQ-005"
@@ -30,6 +30,7 @@ chapters:
       - "REQ-032"
       - "REQ-033"
       - "REQ-034"
+      - "REQ-040"
   - id: "skills"
     title: "スキル統合と運用"
     summary: "リポジトリ内のスキル複製配置、7 スキルの Core 1.1 / bitz-sdd 0.15 対応、試験の層と構造の基準統合、品質記録の補助スクリプト、およびレビューと委譲の手順の移管に関する要件。"
@@ -224,6 +225,7 @@ chapters:
       - "ADR-115"
       - "ADR-116"
       - "ADR-117"
+      - "ADR-118"
 appendices:
   - title: "表記規則"
     source: "docs/表記規則.md"
