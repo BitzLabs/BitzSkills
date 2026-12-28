@@ -443,7 +443,7 @@ class DocumentTests(unittest.TestCase):
         常に守る決まりの2つの文書の文は、全文の一致で `tests/skills/test_standing_rules.py` が確かめる（REQ-038）。ここではリンクを見る。
         """
         rules = ["references/standing-rules-setup.md", "references/standing-rules.md"]
-        self.assertEqual(sorted(str(path.relative_to(SKILL.parent)) for path in SKILL.parent.rglob("*.md")), ["SKILL.md", *rules])
+        self.assertEqual(sorted(str(path.relative_to(SKILL.parent)) for path in SKILL.parent.rglob("*") if path.is_file()), ["SKILL.md", *rules])
         self.assertEqual(broken_links(BODY, SKILL.parent), [])
         for rule in rules:
             self.assertEqual(broken_links(SkillText((SKILL.parent / rule).read_text(encoding="utf-8")), SKILL.parent / "references"), [])
