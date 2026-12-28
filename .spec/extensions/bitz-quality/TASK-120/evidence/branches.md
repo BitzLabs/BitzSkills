@@ -1,6 +1,6 @@
 # TASK-120 の分岐の計測、説明、依存の確認
 
-対象のコミット: `78eb0774ca2c30d35a69dcd74a44817e08e85101`（2026-12-28）。
+計測したコミット: `78eb0774ca2c30d35a69dcd74a44817e08e85101`（2026-12-28）。その後の `13df0ed0f` までに、`ci_changes.py` と `test_ci_changes.py` は変えていない。
 
 ## branch-measurement
 
