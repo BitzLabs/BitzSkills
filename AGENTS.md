@@ -26,6 +26,8 @@ GitHub Release で公開した（ADR-090）。PyPI には登録していない�
 ## 構成
 
 ```
+README.md            # 導入、更新、取り除く手順（版を書く唯一の場所。ADR-116）
+.claude-plugin/      # スキルの導入の定義（組合せのタグを指す。ADR-116）
 docs/                # 生成した仕様書（bitz-sdd doc build）と検討資料・提案資料・表記規則
 schemas/core/        # Core の契約 JSON Schema 4 件の正本（ADR-113）
 fixtures/            # 全系統の fixture と監査・実行基盤（core / bitz-sdd / quality。ADR-049・ADR-099）

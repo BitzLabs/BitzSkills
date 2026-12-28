@@ -1,0 +1,9 @@
+# 試験の結果（定義と README を加えた変更。2026-12-28）
+== tests/skills の全件
+Ran 557 tests in 89.423s
+
+OK
+== tests/tools のうち、規則、版の検査、配線
+Ran 74 tests in 7.463s
+
+OK

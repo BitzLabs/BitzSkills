@@ -1,0 +1,4 @@
+# タグ skills-v0.1.0（2026-12-28。対象のコミットと確認の結果を示して、利用者の承認を得た）
+$ git ls-remote --tags origin 'skills-v*'
+a78540184b3590edba048ae1873b7beede25a819	refs/tags/skills-v0.1.0
+0b2fc389e5ea04f4449e569739f164d782e4736e	refs/tags/skills-v0.1.0^{}
