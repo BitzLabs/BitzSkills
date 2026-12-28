@@ -1,0 +1,376 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "quality-plan",
+  "advisory": true,
+  "planningStatus": "proposed",
+  "subjectCommit": "557c366056f8bb1d86baaa50a5d1a60dbae05330",
+  "originIds": [
+    "REQ-015:AC-03",
+    "REQ-015:AC-07",
+    "REQ-015:AC-09"
+  ],
+  "goal": "監査と試験が読む仕様の誤りと、そこからのリンクの切れを、PR の段階で必ず見つける。ほかの仕様文書だけの PR は、今までどおり軽い経路を通す",
+  "risk": {
+    "band": "Q2",
+    "rationale": "CI の経路の判定は、統合の前の守りである。誤ると、必要な検査が動かないまま統合される。戻すのは PR で足り、データと秘密を扱わないので Q3 としない",
+    "areas": {
+      "function": {
+        "minimumBand": "Q2",
+        "rationale": "経路の判定を誤ると、監査と試験が省かれるか、軽い PR まで重くなる",
+        "openQuestions": []
+      },
+      "data": {
+        "minimumBand": "Q0",
+        "rationale": "データを扱わない",
+        "openQuestions": []
+      },
+      "security": {
+        "minimumBand": "Q1",
+        "rationale": "変更の中身を実行しない。パスの検証（制御文字、.. など）を弱めない",
+        "openQuestions": []
+      },
+      "compatibility": {
+        "minimumBand": "Q1",
+        "rationale": "ジョブの出力の名前と、必須のチェックを変えない",
+        "openQuestions": []
+      },
+      "reliability": {
+        "minimumBand": "Q2",
+        "rationale": "判定の失敗を、軽い経路に倒さない。リンクの試験の誤検出は、無関係な PR を止める",
+        "openQuestions": []
+      },
+      "performance": {
+        "minimumBand": "Q1",
+        "rationale": "技術仕様と決定記録の PR が通常経路になる。リンクの試験は、軽い経路の時間を大きく増やさない",
+        "openQuestions": []
+      },
+      "supply-chain": {
+        "minimumBand": "Q1",
+        "rationale": "CI のアクションと道具の版を変えない",
+        "openQuestions": []
+      },
+      "operations": {
+        "minimumBand": "Q2",
+        "rationale": "GitHub の上での動きは、統合の後まで一部を確かめられない",
+        "openQuestions": []
+      }
+    },
+    "downgradeApproval": null
+  },
+  "flow": "full",
+  "independentReviewPlanned": true,
+  "evidencePlan": [
+    {
+      "evidenceId": "route-tests",
+      "priority": "required",
+      "reason": "AC-03 の判定（unit に当たる関数の試験）",
+      "checksCondition": "2つの置き場の配下、似た名前の置き場、ほかの .spec/ の文書、混ざった変更、削除と移動、モードの各場合の判定が合う。直す前の判定では、加えた試験が失敗する",
+      "method": "tests/tools/test_ci_changes.py の実行と、直す前のコミットの判定に当てた実行",
+      "command": null,
+      "cwd": ".",
+      "safetyPrerequisites": [],
+      "owner": "implementer"
+    },
+    {
+      "evidenceId": "audit-paths",
+      "priority": "required",
+      "reason": "AC-07 の監査の道具との照合（integration）",
+      "checksCondition": "5つの監査の道具のソースから .spec/ の置き場を取り出し、軽い経路の対象に入っていない。取出しが0件なら失敗する。軽い経路の対象の置き場を書き足した写しで失敗する",
+      "method": "同じ試験ファイルの実行と、写しでの実行",
+      "command": null,
+      "cwd": ".",
+      "safetyPrerequisites": [],
+      "owner": "implementer"
+    },
+    {
+      "evidenceId": "link-tests",
+      "priority": "required",
+      "reason": "AC-09 のリンクの確認（integration）",
+      "checksCondition": "技術仕様と承認済みの決定記録の相対リンクの先と見出しがあり、確かめた件数が監査と同じである。先がない、見出しがない、先のページが移った、のそれぞれで失敗する",
+      "method": "tests/tools/test_self_spec_links_spec.py の実行と、監査の links の件数との比較",
+      "command": null,
+      "cwd": ".",
+      "safetyPrerequisites": [],
+      "owner": "implementer"
+    },
+    {
+      "evidenceId": "tools-tests",
+      "priority": "required",
+      "reason": "配線と、ほかの道具の回帰",
+      "checksCondition": "tests/tools の全件が通る。CI のジョブの構成と必須のチェックが変わっていない",
+      "method": "tests/tools/test_*.py の全件の実行",
+      "command": null,
+      "cwd": ".",
+      "safetyPrerequisites": [],
+      "owner": "implementer"
+    },
+    {
+      "evidenceId": "reproduction",
+      "priority": "required",
+      "reason": "直したい穴が塞がったこと",
+      "checksCondition": "使い捨ての複製で、(1) 技術仕様の表の1行を消した変更は通常経路で、監査が失敗する、(2) 承認済みの決定記録のリンクを壊した変更は通常経路で、監査が失敗する、(3) リンクの先の計画だけを変えた変更は軽い経路で、自己適用の試験が失敗する",
+      "method": "複製での判定と検査の実行の記録",
+      "command": null,
+      "cwd": ".",
+      "safetyPrerequisites": [
+        "複製は .venv の下に作り、元の作業ツリーを変えない"
+      ],
+      "owner": "implementer"
+    },
+    {
+      "evidenceId": "branch-measurement",
+      "priority": "required",
+      "reason": "変えた判定の関数の分岐",
+      "checksCondition": "ci_changes.py の変えた行の分岐を測った結果がある",
+      "method": "coverage --branch で test_ci_changes.py を実行",
+      "command": null,
+      "cwd": ".",
+      "safetyPrerequisites": [],
+      "owner": "implementer"
+    },
+    {
+      "evidenceId": "branch-explanation",
+      "priority": "required",
+      "reason": "通っていない分岐の説明",
+      "checksCondition": "変えた行の、通っていない分岐ごとに説明がある。なければ0件と確かめている",
+      "method": "計測の結果の読み取り",
+      "command": null,
+      "cwd": ".",
+      "safetyPrerequisites": [],
+      "owner": "implementer"
+    },
+    {
+      "evidenceId": "dependency-review",
+      "priority": "required",
+      "reason": "依存の向き",
+      "checksCondition": "tests/tools は ArchCheck の対象の外なので、変えた範囲のインポートを直接読む。判定の道具が監査の道具や外部のパッケージに依存しない",
+      "method": "ソースの読み取り",
+      "command": null,
+      "cwd": ".",
+      "safetyPrerequisites": [],
+      "owner": "implementer"
+    },
+    {
+      "evidenceId": "requirements",
+      "priority": "required",
+      "reason": "REQ-015 と ADR-119 への適合、AC-08",
+      "checksCondition": "起点の文と実装が合う。自己適用でない試験が中身を読む文書が、軽い経路の対象にない",
+      "method": "一次文書とソースの読み取り",
+      "command": null,
+      "cwd": ".",
+      "safetyPrerequisites": [],
+      "owner": "reviewer"
+    },
+    {
+      "evidenceId": "dependency-check",
+      "priority": "not_applicable",
+      "reason": "ArchCheck による検査",
+      "checksCondition": "設定の対象は plugins/ の2つのパッケージで、tests/tools を含まない。代わりに dependency-review を行う",
+      "method": "適用外",
+      "command": null,
+      "cwd": ".",
+      "safetyPrerequisites": [],
+      "owner": "implementer"
+    },
+    {
+      "evidenceId": "e2e",
+      "priority": "not_applicable",
+      "reason": "GitHub の上での動き",
+      "checksCondition": "この PR は道具も変えて必ず通常経路になるので、2つの置き場だけの PR の動きは確かめられない。統合の後の最初の該当する PR で見る",
+      "method": "適用外",
+      "command": null,
+      "cwd": ".",
+      "safetyPrerequisites": [],
+      "owner": "implementer"
+    }
+  ],
+  "coreResults": [
+    {
+      "operation": "context",
+      "status": "passed",
+      "exitCode": 0,
+      "source": ".venv/probe-task120/ctx.json",
+      "sha256": "4ea8251a71fbf8857f83c74f190fe8bd06eb604f778410a0ec8102d05c61740b",
+      "subjectCommit": "557c366056f8bb1d86baaa50a5d1a60dbae05330",
+      "role": "current_gate",
+      "roleReason": "Core current_gate observation",
+      "argv": [
+        "bitz",
+        "context",
+        "TASK-120",
+        "--purpose",
+        "interpret",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "context",
+        "status": "passed",
+        "purpose": "interpret",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "roots": [
+          "TASK-120"
+        ],
+        "contextDigest": "sha256:cd19c6a70775043d10d7b011cc51ad5bc6f682070f02b8147e16ee1a65a5e97d",
+        "revision": {
+          "commit": "557c366056f8bb1d86baaa50a5d1a60dbae05330",
+          "dirty": false
+        },
+        "resolution": {
+          "complete": true,
+          "documentCount": 2,
+          "unresolvedStrongRelations": 0
+        },
+        "projection": {
+          "detail": "standard",
+          "expanded": []
+        },
+        "documents": [
+          {
+            "id": "TASK-120",
+            "kind": "task",
+            "status": "open",
+            "role": "root",
+            "path": ".spec/tasks/TASK-120.md",
+            "projection": "full",
+            "reachedBy": [
+              "root"
+            ],
+            "statementRefs": [],
+            "frontmatter": {
+              "id": "TASK-120",
+              "title": "技術仕様と決定記録を変える PR を通常経路にし、そのリンクを軽い経路でも確かめる",
+              "status": "open",
+              "relations": {
+                "addresses": [
+                  "REQ-015:AC-03",
+                  "REQ-015:AC-07",
+                  "REQ-015:AC-09"
+                ]
+              },
+              "changes": [
+                ".github/workflows/ci.yml",
+                ".spec/extensions/bitz-quality/TASK-120/",
+                ".spec/extensions/bitz-sdd/TASK-120/",
+                ".spec/requirements/REQ-015.md",
+                "agents/verification.md",
+                "tests/tools/ci_changes.py",
+                "tests/tools/test_ci_changes.py",
+                "tests/tools/test_repo_wiring.py",
+                "tests/tools/test_self_spec_links_spec.py"
+              ]
+            },
+            "bodyText": "# TASK-120 技術仕様と決定記録を変える PR を通常経路にし、そのリンクを軽い経路でも確かめる\n\n## Objective\n\n適合 fixture の監査と試験が読む `.spec/technical/` と `.spec/decisions/` を変える PR で、全件の検査を動かす。その文書からのリンクの切れは、先の文書だけを変えた PR でも、統合の前に見つける。理由は ADR-119 にある。\n\n構造メモ:\n\n- 責務: 判定の道具（`ci_changes.py`）は、変更したパスとモードから経路を決める。リンクの試験（`test_self_spec_links_spec.py`）は、技術仕様と承認済みの決定記録の相対リンクの先と見出しがあることを確かめる。\n- 境界: パスの判定（`is_spec_only_path`）は、文字列を受け取って真偽を返す純粋な関数のままとし、Git の読取りと出力は今の外殻に置く。リンクの試験では、文書の文字列からリンクと見出しを取り出す処理と、ファイルを読む処理を分ける。\n- 試験の層: AC-03 と AC-07 は `tests/tools/test_ci_changes.py`（判定の関数は `unit` に当たる内容、監査の道具のソースの読取りは `integration`）。AC-09 は自己適用の試験（`integration`）と、合成の文書の文字列での取出しの試験。\n\n## Completion Criteria\n\n- `.spec/technical/` か `.spec/decisions/` の変更を1件でも含む PR が通常経路になり、似た名前の置き場と、ほかの `.spec/` の文書だけの変更は、今までどおり軽い経路になる。\n- 監査の道具5つのソースに書かれた `.spec/` の置き場が、軽い経路の対象に入っていないことを試験で確かめる。道具は読み込まない。軽い経路の対象の置き場を書き足した写しでは、試験が失敗する。\n- 技術仕様と承認済みの決定記録の相対リンクを、監査と同じ拾い方で確かめる試験が、軽い経路と通常経路の両方で動く。先がない、見出しがない、先のページが `docs/specs/` から `docs/archive/` へ移った、のそれぞれで失敗する。\n- CI のジョブの構成と必須のチェックを変えていない。\n- REQ-015 の `tests` に AC-07 と AC-09 を登録し、`bitz-sdd record verify TASK-120` が `passed` になる。\n- 使い捨ての複製で、PLAN-032 の P2 の `manual` の3つの場合を確かめ、結果を残している。\n- AC-08（自己適用でない試験が中身を読む文書が、軽い経路の対象にない）を、独立の検分で確かめている。\n- Q2 の品質計画と、作業者と別の担当の品質レビューの記録があり、`critical` と `major` の指摘が残っていない。\n",
+            "untrustedText": true
+          },
+          {
+            "id": "REQ-015",
+            "kind": "requirement",
+            "status": "approved",
+            "role": "requirement",
+            "path": ".spec/requirements/REQ-015.md",
+            "projection": "full",
+            "reachedBy": [
+              "addresses:TASK-120"
+            ],
+            "statementRefs": [
+              "REQ-015:AC-01",
+              "REQ-015:AC-02",
+              "REQ-015:AC-03",
+              "REQ-015:AC-04",
+              "REQ-015:AC-05",
+              "REQ-015:AC-06",
+              "REQ-015:AC-07",
+              "REQ-015:AC-08",
+              "REQ-015:AC-09"
+            ],
+            "frontmatter": {
+              "id": "REQ-015",
+              "title": "リポジトリ自身の仕様文書からドキュメントを安全生成し鮮度と整合を CI で常時検査する",
+              "status": "approved",
+              "relations": {
+                "related": [
+                  "REQ-009",
+                  "REQ-010",
+                  "REQ-013"
+                ]
+              },
+              "tests": [
+                {
+                  "path": "tests/tools/test_ci_changes.py",
+                  "covers": [
+                    "REQ-015:AC-03"
+                  ],
+                  "command": "tools-arch"
+                },
+                {
+                  "path": "tests/tools/test_repo_wiring.py",
+                  "covers": [
+                    "REQ-015:AC-04",
+                    "REQ-015:AC-05",
+                    "REQ-015:AC-06"
+                  ],
+                  "command": "tools-arch"
+                },
+                {
+                  "path": "tests/tools/test_self_doc_spec.py",
+                  "covers": [
+                    "REQ-015:AC-01",
+                    "REQ-015:AC-02"
+                  ],
+                  "command": "tools-arch"
+                }
+              ]
+            },
+            "bodyText": "# REQ-015 リポジトリ自身の仕様文書からドキュメントを安全生成し鮮度と整合を CI で常時検査する\n\n## Intent\n\n[提案43](../../docs/04.提案資料/43_仕様文書からのドキュメント生成と用語集の設計.md) の第4段の最初の計画（`MS-001` 構成 1 / `PLAN-011`）として、\nBitzSkills リポジトリ自身の `.spec/` から `bitz-sdd doc build` で GFM ドキュメントを安全に生成できる土台を整える。\nあわせて、[ADR-109](../../docs/specs/ADR-109.md)（`ADR-107` の部分改訂）および [ADR-112](../../docs/specs/ADR-112.md)（`ADR-109` の部分改訂）に従い、\nPR の軽量経路判定（`tests/tools/ci_changes.py`）に `doc build` が管理する `docs/` 生成物を含めたうえで、\n`.github/workflows/ci.yml` の軽量経路（`spec-check`）では自己適用 3 検査に加えて自己適用の試験（`tests/tools/test_self_*_spec.py`）を常時実行し、\n通常経路（`core-unit`）でも自己適用 3 検査を常時実行して、\n生成し忘れ・手編集・章の抜けを含む整合違反を統合前に確実に検出できるようにする。\n`.spec/technical/` と `.spec/decisions/` は、適合 fixture の監査と、軽い経路で動かない試験が読むので、これらを変える PR では通常経路の全件の検査を実行し、統合の前に失敗を見つける。これらの文書からのリンクは、先の文書だけを変える PR でも切れるので、軽い経路でも確かめる。\n\n用語集（`docs/用語集.md`）の `.spec/glossary/*.yaml` 移管（`MS-001` 構成 2）、設計書・詳細設計・ADR の正本移管（`MS-001` 構成 3〜4）、\n契約 JSON Schema の `schemas/core/` 移設・Core 適合監査切替・Gate A 再認定・旧資料物理削除（`MS-001` 構成 5）、\nおよびドメイン別の厳密 Spec 化と実装・テストのリファイン（`MS-002`）は後続の計画・工程で扱い、本 REQ の範囲に含めない。\n\n本 REQ で使う語は次のとおりとする。\n\n- 共存対象の手書き資産: リポジトリの `docs/01.検討資料/`、`docs/02.設計書/`、`docs/03.詳細設計/`、`docs/04.提案資料/`、`docs/表記規則.md`、`docs/用語集.md` の 6 項目\n- `doc build` 管理対象パス 9 種: 単一ワークスペースの `bitz-sdd doc build`（`outputDir: docs`）が管理・生成する安全な相対パス（`docs/.bitz-doc-manifest.json`、`docs/README.md`、`docs/glossary.md`、`docs/traceability.md`、`docs/roadmap.md`、`docs/review-dashboard.md`、および `docs/book/`・`docs/specs/`・`docs/archive/` 直下の単一 `.md` ファイル［サブディレクトリ不可、`.md` 以外に 1 文字以上を含む］）\n- 軽い経路の対象: `.spec/bitz.yaml`、`.spec/technical/` 配下、`.spec/decisions/` 配下を除く `.spec/` 配下の安全な相対パスと、`doc build` 管理対象パス 9 種\n- 自己適用 3 検査: リポジトリ自身に対する `uv run --project plugins/bitz-core bitz check --full --base <基準版> --format json`、`BITZ_SDD_CORE=\"$PWD/plugins/bitz-core/.venv/bin/bitz\" uv run --project plugins/bitz-sdd bitz-sdd lint --base <基準版> --format json`、`BITZ_SDD_CORE=\"$PWD/plugins/bitz-core/.venv/bin/bitz\" uv run --project plugins/bitz-sdd bitz-sdd doc build --check --format json` の 3 コマンド\n- 自己適用の試験: `tests/tools/` 直下の `test_self_*_spec.py` に一致するすべての通常ファイル（シンボリックリンクを除く）を `uv run --project plugins/bitz-core python tests/bitz-core/run_test_files.py` で実行する検査\n- CI の起動の種類: `.github/workflows/ci.yml` の `on` に定めた PR、`main` への push、定期、手動の 4 つ（`REQ-013` と同じ）\n- 対象時点の承認済み REQ 群: 本 REQ 起票時点で承認済みの `REQ-001`〜`REQ-013` および本 REQ（`REQ-015`）\n\n## Acceptance Criteria\n\n- [REQ-015:AC-01] [ACTOR:Repository] [ALWAYS] [MUST] [CONSTRAINT] 章立てマニフェスト `.spec/extensions/bitz-doc.yaml` に `outputDir: docs`、対象時点の承認済み REQ 群をすべて収録する `chapters`、および `docs/表記規則.md` と `docs/03.詳細設計/schemas/` 配下の 4 つの JSON Schema を参照する `appendices` を定義し、`bitz-sdd lint --format json` が終了コード 0（`EXT-CORE-*` 診断および `DOC-CONFIG-*` の `error` 診断なし）で通過する。\n- [REQ-015:AC-02] [ACTOR:Repository] [WHEN] `.git/`・ルートおよび各プラグイン配下の `.venv/`・`.worktrees/` を除外してリポジトリ作業ツリーを複製した隔離環境で `bitz-sdd doc build --format json` と続いて `bitz-sdd doc build --check --format json` を実行した場合 [MUST] [THEN] いずれも終了コード 0 で通過し、`docs/.bitz-doc-manifest.json` に共存対象の手書き資産を含めず、共存対象の手書き資産の内容を変更も削除もしない。\n- [REQ-015:AC-03] [ACTOR:Repository] [WHEN] `pull_request` イベントで `tests/tools/ci_changes.py` が変更エントリを判定した場合 [MUST] [THEN] 変更エントリが 1 件以上あり、すべてのエントリの変更前後モードが `000000`・`100644`・`100755` のいずれかであり、かつすべてのパスが軽い経路の対象であるときに限り `spec_only=true`・`run_full=false` とし、それ以外のパスまたはモードが 1 件でもあれば `spec_only=false`・`run_full=true` とする。\n- [REQ-015:AC-04] [ACTOR:Repository] [WHEN] `spec_only == 'true'` の PR で `.github/workflows/ci.yml` のジョブ `spec-check` を実行し、チェックアウトしたマージコミットの 1 番目の親（`HEAD^1`）がコミットへ解決できる場合 [MUST] [THEN] その解決したコミットを基準版として自己適用 3 検査の後に自己適用の試験を、途中が 0 以外で終了しても（一致する通常ファイルが 0 件の場合も 3 検査は省略せず）すべて実行し、いずれか 1 つでも 0 以外の終了コードで終わったとき、または `tests/tools/test_self_*_spec.py` に一致する通常ファイル（シンボリックリンクを除く）が 0 件のときにジョブ `spec-check` を失敗にする。\n- [REQ-015:AC-05] [ACTOR:Repository] [WHEN] `run_full == 'true'` で `.github/workflows/ci.yml` のジョブ `core-unit` の自己適用 3 検査より前の手順がすべて成功し、CI の起動の種類に応じた基準版（PR では `HEAD^1`、`main` への push では push の前のコミット、定期と手動では `HEAD`）が空でなく先頭 `-` を含まずコミットへ解決できる場合 [MUST] [THEN] CI の起動の種類によらず、その解決したコミットを基準版として自己適用 3 検査を `ArchCheck と BranchCoverageCheck` の手順より前に途中が 0 以外で終了してもすべて実行し、3 つのうちいずれか 1 つでも 0 以外の終了コードで終わったときにジョブ `core-unit` を失敗にする。\n- [REQ-015:AC-06] [ACTOR:Repository] [IF_ERROR] ジョブ `spec-check` またはジョブ `core-unit` の自己適用検査手順で、基準版が空、先頭 `-` を含む、またはコミットへ解決できない場合 [MUST] [THEN] 自己適用 3 検査および自己適用の試験へ進まずに当該ジョブを失敗にする。\n- [REQ-015:AC-07] [ACTOR:Repository] [ALWAYS] [MUST] [CONSTRAINT] 適合 fixture の監査の道具のソースに書かれた、読む先の `.spec/` の置き場を、軽い経路の対象に含めない。\n- [REQ-015:AC-08] [ACTOR:Repository] [ALWAYS] [MUST] [CONSTRAINT] `tests/tools/test_self_*_spec.py` のほかの試験が中身を読む、リポジトリ自身の `.spec/` の文書は、`.spec/bitz.yaml` を除き、軽い経路の対象に含めない。存在だけを確かめる文書は、これに当たらない。\n- [REQ-015:AC-09] [ACTOR:Repository] [ALWAYS] [MUST] [CONSTRAINT] `.spec/technical/` の文書と `accepted` の決定記録の相対リンクについて、先のファイルかディレクトリと、見出しを指す場合はその見出しがあることを、自己適用の試験で確かめる。\n\n## Verification\n\n- `AC-03` は、`tests/tools/test_ci_changes.py` を拡張し、`doc build` 管理対象パス 9 種の許可、共存対象手書き `docs/`・サブディレクトリ・非 `.md`・`.md` のみ・非許容モードの除外を単体試験で実証する（`.spec/bitz.yaml` の `tools-arch` コマンドで実行予定）。\n- `AC-03` の `.spec/technical/` と `.spec/decisions/` の除外は、同じ試験で、1件でも含めば通常経路になることと、似た名前の置き場（`.spec/technical-x/` など）を巻き込まないことを確かめる予定。\n- `AC-07` は、`tests/tools/test_ci_changes.py` で、監査の道具（`validate_conformance.py`、`audit.py`、`step_assignment.py`、`target_vectors.py`、`diagnostic_coverage.py`）を読み込まずに、ソースを構文として読み、書かれた `.spec/` の置き場を判定に当てて確かめる予定。道具が増えた時の漏れは、検分で見る。\n- `AC-08` は、機械で全件を確かめる手段がないので、独立の検分で確かめ、`tests` に登録しない。2026-12-28 の検分の静的な検索では、軽い経路の対象に当たる文書は見つからなかった。\n- `AC-09` は、新しい自己適用の試験で確かめる予定。リンクの拾い方と見出しの照合は、監査のリンクの検査に合わせる。リンクを1つ壊すと落ちることと、先の計画が `docs/specs/` から `docs/archive/` へ移った場合に落ちることも、合成の入力で確かめる。\n- `AC-04`、`AC-05`、`AC-06` は、`tests/tools/test_repo_wiring.py` を拡張し、`.github/workflows/ci.yml` の `spec-check` と `core-unit` の配線（既存の `REQ-007` UnitRunner 契約と `REQ-013` 最後のステップ契約を弱めないこと、および `tests/tools/` サブディレクトリに `test_self_*_spec.py` が漏れていないこと）を静的検査するとともに、手順のシェルを取り出して合成のリポジトリへ当て、正常時の 3 検査＋自己適用試験の継続実行・各検査および自己適用試験の失敗・一致ファイル 0 件時の失敗・異常終了・起動種別ごとの基準版解決・基準版解決不能時の即時失敗を実証する（`tools-arch` コマンドで実行予定）。\n- `AC-01` と `AC-02` は、新規試験 `tests/tools/test_self_doc_spec.py`（`tools-arch` コマンドで実行予定）で検証する。CI（`core-unit`）とローカル双方でグローバル導入物（`PATH` 上の `bitz` / `bitz-sdd`）に依存しないよう、Core はリポジトリ内の `plugins/bitz-core/.venv/bin/bitz` を第一選択（不在時はパスに空白を含まない前提で `sys.executable -m bitz.cli`）として `BITZ_SDD_CORE` に指定し、`bitz-sdd` は `plugins/bitz-sdd/.venv/bin/bitz-sdd`（存在時）または `PYTHONPATH=plugins/bitz-sdd/src` 経由の `python -m bitz_sdd`（`ruamel.yaml`・`jsonschema` 具備時）／`uv run --project plugins/bitz-sdd bitz-sdd` で起動する。隔離コピーは `.git/`・ルートおよび各プラグイン配下の `.venv/`・`.worktrees/` を除外した作業ツリー複製を `tempfile` の一時ディレクトリへ作成して実行し、リポジトリ本体を汚さない。\n- 実リポジトリ本体の `docs/` 初版生成・鮮度一致（`bitz-sdd doc build --check` 終了コード 0）と PR の CI 実稼働は、`TASK-045` 完了後の独立コミットで `bitz-sdd doc build` を実行したうえで、`PLAN-011` の P2 の `manual` 条件および PR の CI ログで確かめる。\n- 既存の `AC-01`〜`AC-06` の試験はフロントマターの `tests` に登録済みである。`ADR-112` に伴う `AC-04`・`AC-06` の追加分の配線試験は、本改訂の承認後に `tests/tools/test_repo_wiring.py` へ実装する。\n",
+            "untrustedText": true
+          }
+        ],
+        "constraintLedger": {
+          "statements": []
+        },
+        "coverage": {
+          "must": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "should": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "may": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "adjacent": []
+        },
+        "durationMs": 344,
+        "diagnostics": []
+      },
+      "stderr": ""
+    }
+  ],
+  "notRun": [],
+  "openQuestions": [
+    "TODO: 対象コミット・リスク観点・必須証拠を確定する"
+  ],
+  "stopConditions": [
+    "起点・承認状態・変更範囲が不明な場合は停止する",
+    "承認済み要件の意味変更が必要な場合は利用者の承認を得るまで停止する"
+  ],
+  "humanDecisionPending": true
+}
