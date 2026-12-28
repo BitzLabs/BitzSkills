@@ -13,6 +13,15 @@ phases:
       - check: clean
       - lint: clean
       - manual: "独立の検分で、ADR-119、REQ-015、PLAN-032 の草案に `critical` と `major` の指摘が残っていないことを確かめ、利用者が ADR-119 と REQ-015 を承認した"
+    passed:
+      commit: "88d82a3888161fcdd20b08ea354495b3888e3b1f"
+      at: "2026-12-28"
+      by: "Hide"
+      manual:
+        - condition: "独立の検分で、ADR-119、REQ-015、PLAN-032 の草案に `critical` と `major` の指摘が残っていないことを確かめ、利用者が ADR-119 と REQ-015 を承認した"
+          result: "確認した。問題ない"
+      notes:
+        - "検査の変更（.spec/extensions/bitz-doc.yaml）: 確認した。問題ない"
   - id: P2
     title: "判定の実装と確認"
     exit:
