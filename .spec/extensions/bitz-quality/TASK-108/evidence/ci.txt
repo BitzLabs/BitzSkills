@@ -1,0 +1,20 @@
+# 版の検査（PR #622 の CI）
+実行 52207240827（ワークフロー CI、コミット 968bf63a9）のジョブ「スキル評価契約の監査」で、手順「導入の定義を変えるPRで、プラグインの版の上げ忘れを見つける」が動き、success だった。基準版に定義がない最初の公開なので、比べずに通る（手元の同じコマンドは skipped）。
+
+# 統合の後の main の試験の CI
+実行 52208153394（ワークフロー CI、コミット 2140aacedd5a24fb6e40adbb18166910217065fd）: success
+- Coreの単体試験: success
+- Coreの単体試験と拡張機能の適合試験: success
+- Coreの適合試験: success
+- Gate A 認定: success
+- TASKの変更範囲との比較: skipped
+- bitz-githubの試験と構造の検査: success
+- bitz-sddの単体試験とfixtureの監査: success
+- bitz-sddの単体試験と受入れのfixture: success
+- bitz-sddの受入れ試験（PYTHONHASHSEED=12345）: success
+- bitz-sddの受入れ試験（通常）: success
+- スキル評価契約の監査: success
+- 仕様文書の軽量整合検査: skipped
+- 変更範囲の判定: success
+- 適合fixtureの監査: success
+- 適合・監査基盤の単体試験: success
