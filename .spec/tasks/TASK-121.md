@@ -1,7 +1,7 @@
 ---
 id: "TASK-121"
 title: "分野 A のうち、仕様文書、規範文、関係、状態の ADR 19件を仕分ける"
-status: "open"
+status: "done"
 relations:
   addresses: []
   requires: [TASK-117]

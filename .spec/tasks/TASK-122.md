@@ -1,7 +1,7 @@
 ---
 id: "TASK-122"
 title: "分野 A のうち、Core の操作の ADR 19件を仕分ける"
-status: "open"
+status: "done"
 relations:
   addresses: []
   requires: [TASK-117]
