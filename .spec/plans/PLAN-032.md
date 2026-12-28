@@ -1,0 +1,58 @@
+---
+id: PLAN-032
+title: "監査と試験が読む仕様を変える PR で、全件の検査を動かす"
+status: draft
+relations:
+  serves: [MS-004]
+  related: [ADR-119, REQ-015, PLAN-031]
+phases:
+  - id: P1
+    title: "決定と要求"
+    exit:
+      - spec: {id: REQ-015, status: approved}
+      - check: clean
+      - lint: clean
+      - manual: "独立の検分で、ADR-119、REQ-015、PLAN-032 の草案に `critical` と `major` の指摘が残っていないことを確かめ、利用者が ADR-119 と REQ-015 を承認した"
+  - id: P2
+    title: "判定の実装と確認"
+    exit:
+      - tasks: done
+      - check: clean
+      - lint: clean
+      - verify: {scope: phase}
+      - quality: {scope: phase}
+      - manual: "NOTE-005 の食い違い1の再現の手順で、技術仕様の表を1行消した変更が通常経路と判定され、監査が失敗することを確かめた"
+---
+
+# PLAN-032 監査と試験が読む仕様を変える PR で、全件の検査を動かす
+
+## 目的
+
+技術仕様か決定記録を変える PR で、適合 fixture の監査と、それを読む試験が動かない穴を塞ぐ。理由は ADR-119、守る内容は REQ-015 にある。
+
+## P1: 決定と要求
+
+- **すること**: ADR-119 の草案と、REQ-015 の改訂（軽い経路の対象、AC-03、AC-07）を書き、独立の検分を受けて直す。
+- **成果物**: 承認された ADR-119 と REQ-015。
+- **承認が要る点**: ADR-119 の `accepted`、REQ-015 の `approved`、本書の `active`。
+- 承認と同じ作業で、ADR-107、109、112 の `Notes` と `Revision History` に改訂を記録し、章立ての設定に ADR-119 を加える。
+
+## P2: 判定の実装と確認
+
+- **すること**: 1つの TASK（Q2）で行う。
+  - 判定の道具（`tests/tools/ci_changes.py`）が、`.spec/technical/` と `.spec/decisions/` の配下を軽い経路の対象から外す。
+  - 判定の試験（`tests/tools/test_ci_changes.py`）に、2つの置き場、似た名前の置き場、ほかの文書と混ざる場合、監査の道具の定数との照合を加える。
+  - CI の説明（`agents/verification.md`、`ci.yml` の注釈、判定の道具の説明文）を、今の対象に合わせる。
+- **成果物**: 判定と試験、説明の文書。CI のジョブの構成と必須のチェックは変えない。
+- **順序**: 先に試験を加えて失敗を確かめ、判定を直す。実装は `implementer`、検分は `reviewer` が行う。品質計画と、型のある品質レビューの記録を作る。
+- **承認が要る点**: 段階の通過、PR の統合。
+
+## 非目標
+
+- 適合 fixture の監査と、試験の中身の変更
+- 自己適用の試験の名前の変更
+- REQ-015 のほかの古い記述（なくなった手書きの資産など）の直し。MS-004 の移行で行う
+
+## 並行する作業との関係
+
+PLAN-030 の P4 は、REQ-036、REQ-038、ADR-115 と `agents/` を変える。`agents/verification.md` を両方が変えたら、後から統合する側が取り込んで直す。
