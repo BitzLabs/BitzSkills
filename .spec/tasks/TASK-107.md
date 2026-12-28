@@ -1,7 +1,7 @@
 ---
 id: "TASK-107"
 title: "見本のプロジェクトで2系の導入を確かめ、利用者の環境の1系を外す"
-status: "open"
+status: "done"
 relations:
   addresses: [REQ-037:AC-07]
   requires: [TASK-105, TASK-106]

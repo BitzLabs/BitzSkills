@@ -1,0 +1,39 @@
+# 1系の取り外し（2026-12-28、利用者の Codex の設定）
+
+## 承認
+- 外すもの（Codex の1系の6つと登録 bitzskills）、消えるもの（bitz-env の hook を含む）、控えの場所、戻し方を示し、利用者の承認を得た。戻せるのは2系を登録するまでであることも、外す前に示した
+- Codex のアプリの強制終了と、常駐サービスの停止は、別に承認を得た。外す前に、WSL の Codex のプロセスが0件であることを確かめた。どちらも約10時間、会話の記録に書き込みがなかった
+
+## 控え
+- 場所: ~/.codex/backup-bitzskills-v1/（権限 700。config.toml は 600。121MB）。config.toml、プラグインの写し、登録の写し。元と同じことを確かめた。中身は表示していない
+
+## 行った操作（どれも終了コード0。1つごとに、設定の項目の差を確かめた）
+- codex plugin remove <名前>@bitzskills を、bitz-ddd、bitz-env、bitz-flow、bitz-sdd、plugin-creator、skill-creator の順に6回
+- codex plugin marketplace remove bitzskills
+
+## config.toml の項目の比較（項目の名前と値のハッシュだけを比べた）
+前 50 項目、後 41 項目
+消えた 1系 marketplaces.bitzskills.ref
+消えた 1系 marketplaces.bitzskills.source
+消えた 1系 marketplaces.bitzskills.source_type
+消えた 1系 plugins.bitz-ddd@bitzskills.enabled
+消えた 1系 plugins.bitz-env@bitzskills.enabled
+消えた 1系 plugins.bitz-flow@bitzskills.enabled
+消えた 1系 plugins.bitz-sdd@bitzskills.enabled
+消えた 1系 plugins.plugin-creator@bitzskills.enabled
+消えた 1系 plugins.skill-creator@bitzskills.enabled
+残る1系の項目 ['hooks.state.bitz-env@bitzskills:hooks/hooks.json:pre_tool_use:0:0.enabled', 'hooks.state.bitz-env@bitzskills:hooks/hooks.json:pre_tool_use:0:0.trusted_hash', 'hooks.state.bitz-env@bitzskills:hooks/hooks.json:session_start:0:0.trusted_hash']
+値の変わった項目と、加わった項目は0件
+
+## codex plugin list の、導入済みの行の差（ほかのプラグインの行は前後で同じ）
+< bitz-ddd@bitzskills installed, enabled 0.3.0
+< bitz-env@bitzskills installed, enabled 0.8.1
+< bitz-flow@bitzskills installed, enabled 0.12.16
+< bitz-sdd@bitzskills installed, enabled 3.15.2
+< plugin-creator@bitzskills installed, enabled 1.4.0
+< skill-creator@bitzskills installed, enabled 0.5.3
+
+## 写し
+- plugins/cache/bitzskills のファイルは0件（空のディレクトリが残った）。登録の写しはない
+- Claude Code の登録と、Antigravity のプラグインの置き場は変えていない
+- ブランチ archive/v1 とタグ v1-final は消していない（2 件ともリモートにある）

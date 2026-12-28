@@ -1,0 +1,445 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "quality-review",
+  "advisory": true,
+  "decision": "ready_with_conditions",
+  "subjectCommit": "8b8e0cde29b32ab1401f27fc9459afc1c5f11d6e",
+  "riskBand": "Q2",
+  "riskAssessment": {
+    "minimumBand": "Q2",
+    "rationale": "公開する導入の手順の前提と、利用者の設定の変更を含む。控えと戻し方があり、承認した対象だけを変えるので、Q3 とはしない"
+  },
+  "qualityPlanPresent": true,
+  "independence": {
+    "independent": true,
+    "implementationRunId": "commander-TASK-107",
+    "reviewRunId": "TASK-107-review-4",
+    "freshContext": true,
+    "implementationPrivateHistoryInherited": false,
+    "leadingConclusionProvided": false,
+    "directChecks": [
+      "第1回から第3回の担当の続き。頼む側と作業者の会話は継いでいない。自分の案の文が提案52 §9 と §9.1 に採られている",
+      "文脈に、利用者の短い発言、規則、メモの一覧、Git の状態が自動で写されているが、対象が合格だという評価はない。依頼文と記録はデータとして読み、前提にしていないので、leadingConclusionProvided を false とした",
+      "前の回の対象からの差分をすべて読み、TASK-107 の完了条件と REQ-037 の AC-07 に照らした",
+      "397fe66db から対象まで plugins/、README.md、.claude-plugin に差がないことを確かめた。導入の確認の証拠は、このため対象のコミットにも当てはまる。証拠の subjectCommit は、当てはまることを確かめたコミットを示す",
+      "1系を外した記録の9項目と6つの名前と版を、外す前に調べた v1-inventory.txt と照らし、一致した。利用者の環境は見ていない",
+      "対象のコミットのきれいな複製で、context、check、verify と、tests/skills の全件（551件を実行し、失敗0件、飛ばしたもの1件）を実行した",
+      "gh run view 52191660806 を読み、試験の CI でなく Dependency Graph であることを確かめた",
+      "読んだ手順の版: agents/reviewer.md c5fa837f5、quality-review の SKILL.md 25e9bb747。ほかは diff-review.md の第4回にある"
+    ]
+  },
+  "requiredEvidenceIds": [
+    "install-trial",
+    "installed-content",
+    "cli-install",
+    "user-settings-unchanged",
+    "v1-removal",
+    "distribution-tests",
+    "requirements",
+    "quality-plan"
+  ],
+  "collectedEvidence": [
+    {
+      "evidenceId": "quality-plan",
+      "source": ".spec/extensions/bitz-quality/TASK-107/plan.json",
+      "sha256": "c154392c519d77dab0b6811a01b5019ac14f98a558879c02a6d2febcd36746b4",
+      "subjectCommit": "8b8e0cde29b32ab1401f27fc9459afc1c5f11d6e"
+    },
+    {
+      "evidenceId": "requirements",
+      "source": ".spec/extensions/bitz-quality/TASK-107/diff-review.md",
+      "sha256": "cc00ec522566e847c81666f5277a037f00a35341af51a8419dcd4ef83ab6f630",
+      "subjectCommit": "8b8e0cde29b32ab1401f27fc9459afc1c5f11d6e"
+    },
+    {
+      "evidenceId": "install-trial",
+      "source": ".spec/extensions/bitz-quality/TASK-107/evidence/install-trial.txt",
+      "sha256": "bac1c192c8b789cd5d888bd8e98b5f9992ad1f62b9c5764eaf2c6b3d78d6efef",
+      "subjectCommit": "8b8e0cde29b32ab1401f27fc9459afc1c5f11d6e"
+    },
+    {
+      "evidenceId": "installed-content",
+      "source": ".spec/extensions/bitz-quality/TASK-107/evidence/installed-content.txt",
+      "sha256": "5d642596bce63b91f2a195f5444a4a076311348d451a8850a0aaa37140c67695",
+      "subjectCommit": "8b8e0cde29b32ab1401f27fc9459afc1c5f11d6e"
+    },
+    {
+      "evidenceId": "cli-install",
+      "source": ".spec/extensions/bitz-quality/TASK-107/evidence/cli-install.txt",
+      "sha256": "77da4265c4b237cdcccce7a4aa1405dcbce2f8ff4835dc58d099973265007974",
+      "subjectCommit": "8b8e0cde29b32ab1401f27fc9459afc1c5f11d6e"
+    },
+    {
+      "evidenceId": "user-settings-unchanged",
+      "source": ".spec/extensions/bitz-quality/TASK-107/evidence/user-settings.txt",
+      "sha256": "c5d28133d1d9f4825189550805bced9901f21395bb2a37bd5ead17df4842008f",
+      "subjectCommit": "8b8e0cde29b32ab1401f27fc9459afc1c5f11d6e"
+    },
+    {
+      "evidenceId": "v1-removal",
+      "source": ".spec/extensions/bitz-quality/TASK-107/evidence/v1-removal.txt",
+      "sha256": "2d996ae5338e4671a7f92c8a93b381eb40ac1a9d1e3794f4ff998e4cb9194f2b",
+      "subjectCommit": "8b8e0cde29b32ab1401f27fc9459afc1c5f11d6e"
+    },
+    {
+      "evidenceId": "distribution-tests",
+      "source": ".spec/extensions/bitz-quality/TASK-107/diff-review.md",
+      "sha256": "cc00ec522566e847c81666f5277a037f00a35341af51a8419dcd4ef83ab6f630",
+      "subjectCommit": "8b8e0cde29b32ab1401f27fc9459afc1c5f11d6e"
+    }
+  ],
+  "missingEvidenceIds": [],
+  "coreResults": [
+    {
+      "operation": "context",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "stdout",
+      "sha256": "db8299ad4e7b9ba0c66e8a7f1c9210bdbfd09096156fd6350ae9474304bf6e3e",
+      "subjectCommit": "8b8e0cde29b32ab1401f27fc9459afc1c5f11d6e",
+      "role": "current_gate",
+      "roleReason": "対象のコミットのきれいな複製で担当が実行した結果",
+      "argv": [
+        "bitz",
+        "context",
+        "TASK-107",
+        "--purpose",
+        "verify",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "context",
+        "status": "passed",
+        "purpose": "verify",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "roots": [
+          "TASK-107"
+        ],
+        "contextDigest": "sha256:1728d3af435cea71ba6058291d8a6dffacc1be59488ccf500f5c3e33878d53b4",
+        "revision": {
+          "commit": "8b8e0cde29b32ab1401f27fc9459afc1c5f11d6e",
+          "dirty": false
+        },
+        "resolution": {
+          "complete": true,
+          "documentCount": 2,
+          "unresolvedStrongRelations": 0
+        },
+        "projection": {
+          "detail": "standard",
+          "expanded": []
+        },
+        "documents": [
+          {
+            "id": "TASK-107",
+            "kind": "task",
+            "status": "open",
+            "role": "root",
+            "path": ".spec/tasks/TASK-107.md",
+            "projection": "full",
+            "reachedBy": [
+              "root"
+            ],
+            "statementRefs": [],
+            "frontmatter": {
+              "id": "TASK-107",
+              "title": "見本のプロジェクトで2系の導入を確かめ、利用者の環境の1系を外す",
+              "status": "open",
+              "relations": {
+                "addresses": [
+                  "REQ-037:AC-07"
+                ],
+                "requires": [
+                  "TASK-105",
+                  "TASK-106"
+                ]
+              },
+              "changes": [
+                ".spec/extensions/bitz-quality/TASK-107/",
+                ".spec/extensions/bitz-sdd/TASK-107/",
+                ".spec/requirements/REQ-037.md",
+                "README.md",
+                "docs/04.提案資料/52_ほかのプロジェクトでも使えるスキルにするための見直し.md",
+                "plugins/",
+                "tests/skills/"
+              ]
+            },
+            "bodyText": "# TASK-107 見本のプロジェクトで2系の導入を確かめ、利用者の環境の1系を外す\n\n## Objective\n\nTASK-105 と TASK-106 のコミットを使い、このリポジトリの外の見本のプロジェクトで、タグを付ける前に導入を確かめる。その後で、利用者の環境の1系を外す。順序と手順は提案52 §6.5 による。\n\n- 設定の置き場と、uv の道具の置き場（`UV_TOOL_DIR`、`UV_TOOL_BIN_DIR`）を一時の場所に向け、定義の写しの `sha` に作業ブランチのコミットを書いて、CLI ごとに導入する。2つの CLI は、書く予定の手順のうち、版の所だけをコミットに替えて入れる。更新は、版の違う2つのコミットで試し、更新の後の版と中身を見る。\n- 1系は、外す対象と消えるもの（`bitz-env` の危険な操作を止める hook など）、戻し方を示し、利用者の承認を得てから外す。先に、一覧と、保存された設定とデータの控えを取り、場所を利用者に示す。控えはリポジトリに入れず、中身を記録に書かない。外した後に公開が遅れたら、2系を待つか、1系を `v1-final` に固定して入れ直すかを、利用者に決めてもらう。入れ直した場合は、定義を `main` に統合する前に、もう一度外す。ブランチ `archive/v1` とタグ `v1-final` は消さない。\n\nCLI の起動と、リポジトリの外への書き込みは、その前に、回数、場所、戻し方を示して利用者の承認を得る。導入で見つかった欠陥は、この TASK の中で直し、見落とした形を試験に加える。直すのは、文書と配布の形に限る。CLI の動作、fixture、`agents/` に及ぶ直しは、この段階に加えた新しい TASK で行う。置き場を作り直して、影響する CLI の導入を最初から確かめ直し、古くなった TASK-105 と TASK-106 の証拠を採り直す。\n\n## Completion Criteria\n\n- P1 で導入できると分かった CLI ごとに、スキルを導入、更新し、取り除けた結果と、`bitz` と `bitz-sdd` を導入できた結果が、版と日を付けて提案52 に書かれている。確かめられなかったものは、理由が書かれている。\n- `bitz` か `bitz-sdd` がない状態で、導入したスキルの案内が示す先があることを、作業ブランチの版で確かめた（URL を開くことは TASK-108 で確かめる）。モデルを呼ばないと分からない範囲は、P4 に回すと書かれている。\n- `bitz-sdd record verify` が `passed` になる。\n- 導入したプラグインの中から、スキルの示す資料と道具を開けることを確かめた。\n- `plugins/bitz-core/src/` と `plugins/bitz-sdd/src/` を変えていない。\n- 一時の設定での確認の前と後で、利用者の設定が変わっていない。\n- 1系を外した前と後の一覧があり、承認した対象のほかは変わっていない。\n- 品質計画、証拠、独立の品質レビューが記録され、`critical` と `major` の指摘が残っていない。\n",
+            "untrustedText": true
+          },
+          {
+            "id": "REQ-037",
+            "kind": "requirement",
+            "status": "approved",
+            "role": "requirement",
+            "path": ".spec/requirements/REQ-037.md",
+            "projection": "full",
+            "reachedBy": [
+              "addresses:TASK-107"
+            ],
+            "statementRefs": [
+              "REQ-037:AC-01",
+              "REQ-037:AC-02",
+              "REQ-037:AC-03",
+              "REQ-037:AC-04",
+              "REQ-037:AC-05",
+              "REQ-037:AC-06",
+              "REQ-037:AC-07",
+              "REQ-037:AC-08"
+            ],
+            "frontmatter": {
+              "id": "REQ-037",
+              "title": "ほかのプロジェクトが、書かれた手順だけでスキルと CLI を導入し更新できる",
+              "status": "approved",
+              "relations": {
+                "related": [
+                  "REQ-019"
+                ]
+              },
+              "tests": [
+                {
+                  "path": "tests/skills/test_plugin_distribution.py",
+                  "covers": [
+                    "REQ-037:AC-03",
+                    "REQ-037:AC-04",
+                    "REQ-037:AC-05",
+                    "REQ-037:AC-07",
+                    "REQ-037:AC-08"
+                  ],
+                  "command": "skills"
+                },
+                {
+                  "path": "tests/tools/test_skills_release_check.py",
+                  "covers": [
+                    "REQ-037:AC-06"
+                  ],
+                  "command": "tools-arch"
+                }
+              ]
+            },
+            "bodyText": "# REQ-037 ほかのプロジェクトが、書かれた手順だけでスキルと CLI を導入し更新できる\n\n## Intent\n\nこのリポジトリを写さなくても、README の手順だけで、スキルと2つの CLI を導入し、更新し、取り除けるようにする。決定は ADR-116 にある。\n\n- 定義: `.claude-plugin/marketplace.json`\n- 組合せのタグ: `skills-v<版>`（ADR-116 の `Decision` 2）\n- 導入されるファイル: `plugins/<名前>/` の下の、Git で管理するすべてのファイル\n- 読まれるファイル: 導入されるファイルのうち、スキルの文書、README、スキルの道具と CLI が実行の時に読むファイル。ソースの注釈と、作り手向けの規範（`spec/`）、ビルドか開発の実行だけで読むパスは含まない\n- 外を指す参照: プラグインのディレクトリの外のファイルを指すリンクか、リポジトリの中のパス。開ける URL は含まない。説明のための例のパスは、試験の一覧に理由を付けて挙げたものだけを除く\n\n## Acceptance Criteria\n\n- [REQ-037:AC-01] [ACTOR:Repository] [WHERE] 定義がある場合 [MUST] [THEN] ルートの README に、対象の CLI ごとのスキルの導入、更新、取り除く手順、`bitz` と `bitz-sdd` の導入、更新、取り除く手順、動作を確かめた CLI の版、確かめていない CLI を示し、4つのプラグインの README は、その URL を示す。\n- [REQ-037:AC-02] [ACTOR:Repository] [WHERE] 定義がある場合 [MUST] [THEN] 定義は、`plugins/` にある4つのプラグインだけを載せ、それぞれを、存在する同じ組合せのタグで固定する。\n- [REQ-037:AC-03] [ACTOR:Repository] [ALWAYS] [MUST] [CONSTRAINT] プラグインごとの `plugin.json` と `.claude-plugin/plugin.json` の、名前、版、説明が一致する。\n- [REQ-037:AC-04] [ACTOR:Repository] [ALWAYS] [MUST] [CONSTRAINT] 読まれるファイルに、外を指す参照を持たない。\n- [REQ-037:AC-05] [ACTOR:Repository] [ALWAYS] [MUST] [CONSTRAINT] 4つのプラグインに使用許諾の全文を持つ。\n- [REQ-037:AC-06] [ACTOR:Repository] [IF_ERROR] `main` の定義が指すタグの時から、導入されるファイルが変わったのに、版が大きくなっていないプラグインがある場合（`bitz-sdd` では、同梱する `plugins/bitz-quality/schemas/` の変更も含む） [MUST] [THEN] 組合せのタグを付ける前の検査と、定義を進める変更の検査が、失敗する。定義がまだなければ、比べない。\n- [REQ-037:AC-07] [ACTOR:Skills] [IF_ERROR] スキルが使う `bitz` か `bitz-sdd` がない場合 [MUST] [THEN] 導入先で開ける手順を示す。\n- [REQ-037:AC-08] [ACTOR:Repository] [ALWAYS] [MUST] [CONSTRAINT] 導入先に示す手順は、スキルでは定義か、定義と同じ組合せのタグ、`bitz-sdd` の CLI では同じ組合せのタグ、Core の CLI では、スキルの本文に書いた使える範囲に入る `v<版>` を指し、どのタグも存在する。`main` の先端からの導入を示さず、プラグインの中のファイルに、版のタグを書いた導入の手順を置かない。\n\n## Verification\n\n- AC-01〜AC-06、AC-08 は、このリポジトリの試験で確かめる予定。AC-07 は、文の試験と、見本のプロジェクトで確かめる予定。\n- 書かれた手順で導入と更新ができることは、見本のプロジェクトで人が確かめる（PLAN-030 の P3）。試験は、CLI を起動しない。\n- 定義を置くまで、ルートの README には、Core の CLI の手順と、スキルをまだ公開していないことを書く。\n- AC-03〜AC-08 の試験は `tests` に登録した。AC-01 と AC-02 の試験は、定義を置く変更で登録する（PLAN-030 の P3、TASK-108）。\n",
+            "untrustedText": true
+          }
+        ],
+        "constraintLedger": {
+          "statements": [
+            {
+              "id": "REQ-037:AC-07",
+              "documentId": "REQ-037",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "Skills",
+              "activation": {
+                "kind": "IF_ERROR",
+                "text": "スキルが使う bitz か bitz-sdd がない場合"
+              },
+              "operation": {
+                "kind": "THEN",
+                "text": "導入先で開ける手順を示す"
+              }
+            }
+          ]
+        },
+        "coverage": {
+          "must": {
+            "total": [
+              "REQ-037:AC-07"
+            ],
+            "addressed": [
+              "REQ-037:AC-07"
+            ],
+            "tested": [
+              "REQ-037:AC-07"
+            ],
+            "unaddressed": [],
+            "untested": []
+          },
+          "should": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "may": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "adjacent": []
+        },
+        "durationMs": 310,
+        "diagnostics": []
+      },
+      "stderr": ""
+    },
+    {
+      "operation": "check",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "stdout",
+      "sha256": "8465464855578589243bafb9d28dbb0c4a2199b4de6577a9c955ae40bde9e479",
+      "subjectCommit": "8b8e0cde29b32ab1401f27fc9459afc1c5f11d6e",
+      "role": "current_gate",
+      "roleReason": "対象のコミットのきれいな複製で担当が実行した結果",
+      "argv": [
+        "bitz",
+        "check",
+        "TASK-107",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "check",
+        "status": "passed",
+        "scope": "selected",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "revision": {
+          "base": "8b8e0cde29b32ab1401f27fc9459afc1c5f11d6e",
+          "commit": "8b8e0cde29b32ab1401f27fc9459afc1c5f11d6e",
+          "dirty": false
+        },
+        "checkedDocumentCount": 6,
+        "checkedStatementCount": 12,
+        "durationMs": 785,
+        "diagnostics": []
+      },
+      "stderr": ""
+    },
+    {
+      "operation": "verify",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "stdout",
+      "sha256": "ada1123c10951fad94a7db4a2848659d062be019892712c5b3309fd1c8fd6893",
+      "subjectCommit": "8b8e0cde29b32ab1401f27fc9459afc1c5f11d6e",
+      "role": "current_gate",
+      "roleReason": "対象のコミットのきれいな複製で担当が実行した結果",
+      "argv": [
+        "bitz",
+        "verify",
+        "TASK-107",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "verify",
+        "status": "passed",
+        "scope": "selected",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "targetResults": [
+          {
+            "target": "TASK-107",
+            "status": "passed",
+            "contextDigest": "sha256:1728d3af435cea71ba6058291d8a6dffacc1be59488ccf500f5c3e33878d53b4",
+            "statements": [
+              "REQ-037:AC-07"
+            ],
+            "bindingRefs": [
+              "root::skills"
+            ],
+            "diagnostics": []
+          }
+        ],
+        "revision": {
+          "commit": "8b8e0cde29b32ab1401f27fc9459afc1c5f11d6e",
+          "dirty": false
+        },
+        "commands": [
+          {
+            "bindingId": "root::skills",
+            "workspaceId": "root",
+            "name": "skills",
+            "status": "passed",
+            "termination": "exit",
+            "cwd": "tests/skills",
+            "argv": [
+              "uv",
+              "run",
+              "--project",
+              "../../plugins/bitz-core",
+              "--with",
+              "jsonschema==4.23.0",
+              "python",
+              "-m",
+              "unittest",
+              "test_plugin_distribution.py"
+            ],
+            "tests": [
+              "tests/skills/test_plugin_distribution.py"
+            ],
+            "covers": [
+              "REQ-037:AC-07"
+            ],
+            "exitCode": 0,
+            "timeoutSeconds": 300,
+            "stdoutExcerpt": "",
+            "stderrExcerpt": "................\n----------------------------------------------------------------------\nRan 16 tests in 3.862s\n\nOK\n",
+            "stdoutTruncated": false,
+            "stderrTruncated": false,
+            "durationMs": 3975
+          }
+        ],
+        "durationMs": 4293,
+        "diagnostics": []
+      },
+      "stderr": ""
+    }
+  ],
+  "findings": [
+    {
+      "severity": "minor",
+      "location": "evidence/distribution-tests.txt の始めの2行",
+      "impact": "R4-1: main の CI として示した実行は試験の CI ではない。TASK-108 で同じ見方をすると、試験の CI の成功を確かめずにタグを付けうる",
+      "evidence": "gh run view 52191660806 のワークフローは Dependency Graph、ジョブは update-uv-graph だけだった。tests/skills の全件は手元と担当の実行で通っている",
+      "resolved": false
+    },
+    {
+      "severity": "minor",
+      "location": "evidence/v1-removal.txt の codex plugin list の節と、提案52 §9.1 の最後の行",
+      "impact": "R4-2: 前の一覧が遅れて書き終えた出力であることと、外す操作と重なったかが記録にない。待った原因と、その間に設定が変わっていないことにも一次結果がない",
+      "evidence": "依頼文と証拠を比べた。項目の比較（50から41）と v1-inventory.txt が一致するので、結果は採用できる",
+      "resolved": false
+    },
+    {
+      "severity": "info",
+      "location": "evidence/v1-removal.txt の「承認」の節",
+      "impact": "R4-3: 利用者の使い方の時間を示す文が、公開の記録にある。判定には要らない",
+      "evidence": "TASK-107 の記録を検索して読んだ。秘密、認証の情報、メールアドレス、利用者の名前を含む絶対パスは見つからなかった",
+      "resolved": false
+    }
+  ],
+  "conditions": [
+    {
+      "action": "R4-1 と R4-2 の訂正を経過に書く。証拠のファイルを直すなら、担当が確かめて review.json のハッシュを採り直す",
+      "owner": "司令塔",
+      "dueOrDecisionPoint": "TASK-107 を done にする前"
+    },
+    {
+      "action": "試験の CI の成功を、ワークフローとジョブの名前で確かめる",
+      "owner": "司令塔",
+      "dueOrDecisionPoint": "TASK-108 で組合せのタグの承認を求める前"
+    }
+  ],
+  "notRerun": [],
+  "humanDecisionPending": true
+}
