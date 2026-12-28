@@ -1,7 +1,7 @@
 ---
 id: PLAN-032
 title: "監査と試験が読む仕様を変える PR で、全件の検査を動かす"
-status: active
+status: done
 relations:
   serves: [MS-004]
   related: [ADR-119, REQ-015, PLAN-031]
