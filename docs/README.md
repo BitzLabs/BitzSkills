@@ -1144,6 +1144,8 @@ graph LR
   TASK_109 -->|x-plan| PLAN_030
   TASK_109 -->|addresses| REQ_038
   TASK_110 -->|x-plan| PLAN_030
+  TASK_110 -->|addresses| REQ_037
+  TASK_110 -->|addresses| REQ_038
   TASK_110 -->|requires| TASK_109
   TASK_111 -->|x-plan| PLAN_030
   TASK_111 -->|addresses| REQ_036

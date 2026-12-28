@@ -363,23 +363,23 @@
 | `REQ-036:AC-03` | [REQ-036](specs/REQ-036.md) | - | [TASK-103](archive/TASK-103.md), [TASK-111](specs/TASK-111.md) | - | ✅ `tests/tools/test_agent_rules.py` |
 | `REQ-036:AC-04` | [REQ-036](specs/REQ-036.md) | - | [TASK-103](archive/TASK-103.md), [TASK-111](specs/TASK-111.md) | - | ✅ `tests/tools/test_agent_rules.py` |
 | `REQ-036:AC-05` | [REQ-036](specs/REQ-036.md) | - | [TASK-103](archive/TASK-103.md), [TASK-111](specs/TASK-111.md) | - | ✅ `tests/tools/test_agent_rules.py` |
-| `REQ-037:AC-01` | [REQ-037](specs/REQ-037.md) | - | [TASK-105](archive/TASK-105.md), [TASK-107](archive/TASK-107.md), [TASK-108](archive/TASK-108.md) | - | ✅ `tests/skills/test_plugin_distribution.py` |
-| `REQ-037:AC-02` | [REQ-037](specs/REQ-037.md) | - | [TASK-105](archive/TASK-105.md), [TASK-107](archive/TASK-107.md), [TASK-108](archive/TASK-108.md) | - | ✅ `tests/skills/test_plugin_distribution.py` |
-| `REQ-037:AC-03` | [REQ-037](specs/REQ-037.md) | - | [TASK-105](archive/TASK-105.md), [TASK-107](archive/TASK-107.md), [TASK-108](archive/TASK-108.md) | - | ✅ `tests/skills/test_plugin_distribution.py` |
-| `REQ-037:AC-04` | [REQ-037](specs/REQ-037.md) | - | [TASK-105](archive/TASK-105.md), [TASK-107](archive/TASK-107.md), [TASK-108](archive/TASK-108.md) | - | ✅ `tests/skills/test_plugin_distribution.py` |
-| `REQ-037:AC-05` | [REQ-037](specs/REQ-037.md) | - | [TASK-105](archive/TASK-105.md), [TASK-107](archive/TASK-107.md), [TASK-108](archive/TASK-108.md) | - | ✅ `tests/skills/test_plugin_distribution.py` |
-| `REQ-037:AC-06` | [REQ-037](specs/REQ-037.md) | - | [TASK-105](archive/TASK-105.md), [TASK-107](archive/TASK-107.md), [TASK-108](archive/TASK-108.md) | - | ✅ `tests/tools/test_skills_release_check.py` |
-| `REQ-037:AC-07` | [REQ-037](specs/REQ-037.md) | - | [TASK-105](archive/TASK-105.md), [TASK-107](archive/TASK-107.md), [TASK-108](archive/TASK-108.md) | - | ✅ `tests/skills/test_plugin_distribution.py` |
-| `REQ-037:AC-08` | [REQ-037](specs/REQ-037.md) | - | [TASK-105](archive/TASK-105.md), [TASK-107](archive/TASK-107.md), [TASK-108](archive/TASK-108.md) | - | ✅ `tests/skills/test_plugin_distribution.py` |
-| `REQ-038:AC-01` | [REQ-038](specs/REQ-038.md) | - | [TASK-109](specs/TASK-109.md), [TASK-111](specs/TASK-111.md), [TASK-112](specs/TASK-112.md) | - | ⚠️ 未テスト |
-| `REQ-038:AC-02` | [REQ-038](specs/REQ-038.md) | - | [TASK-109](specs/TASK-109.md), [TASK-111](specs/TASK-111.md), [TASK-112](specs/TASK-112.md) | - | ⚠️ 未テスト |
-| `REQ-038:AC-03` | [REQ-038](specs/REQ-038.md) | - | [TASK-109](specs/TASK-109.md), [TASK-111](specs/TASK-111.md), [TASK-112](specs/TASK-112.md) | - | ⚠️ 未テスト |
-| `REQ-038:AC-04` | [REQ-038](specs/REQ-038.md) | - | [TASK-109](specs/TASK-109.md), [TASK-111](specs/TASK-111.md), [TASK-112](specs/TASK-112.md) | - | ⚠️ 未テスト |
-| `REQ-038:AC-05` | [REQ-038](specs/REQ-038.md) | - | [TASK-109](specs/TASK-109.md), [TASK-111](specs/TASK-111.md), [TASK-112](specs/TASK-112.md) | - | ⚠️ 未テスト |
-| `REQ-038:AC-06` | [REQ-038](specs/REQ-038.md) | - | [TASK-109](specs/TASK-109.md), [TASK-111](specs/TASK-111.md), [TASK-112](specs/TASK-112.md) | - | ⚠️ 未テスト |
-| `REQ-038:AC-07` | [REQ-038](specs/REQ-038.md) | - | [TASK-109](specs/TASK-109.md), [TASK-111](specs/TASK-111.md), [TASK-112](specs/TASK-112.md) | - | ⚠️ 未テスト |
-| `REQ-038:AC-08` | [REQ-038](specs/REQ-038.md) | - | [TASK-109](specs/TASK-109.md), [TASK-111](specs/TASK-111.md), [TASK-112](specs/TASK-112.md) | - | ⚠️ 未テスト |
-| `REQ-038:AC-09` | [REQ-038](specs/REQ-038.md) | - | [TASK-109](specs/TASK-109.md), [TASK-111](specs/TASK-111.md), [TASK-112](specs/TASK-112.md) | - | ⚠️ 未テスト |
+| `REQ-037:AC-01` | [REQ-037](specs/REQ-037.md) | - | [TASK-105](archive/TASK-105.md), [TASK-107](archive/TASK-107.md), [TASK-108](archive/TASK-108.md), [TASK-110](specs/TASK-110.md) | - | ✅ `tests/skills/test_plugin_distribution.py` |
+| `REQ-037:AC-02` | [REQ-037](specs/REQ-037.md) | - | [TASK-105](archive/TASK-105.md), [TASK-107](archive/TASK-107.md), [TASK-108](archive/TASK-108.md), [TASK-110](specs/TASK-110.md) | - | ✅ `tests/skills/test_plugin_distribution.py` |
+| `REQ-037:AC-03` | [REQ-037](specs/REQ-037.md) | - | [TASK-105](archive/TASK-105.md), [TASK-107](archive/TASK-107.md), [TASK-108](archive/TASK-108.md), [TASK-110](specs/TASK-110.md) | - | ✅ `tests/skills/test_plugin_distribution.py` |
+| `REQ-037:AC-04` | [REQ-037](specs/REQ-037.md) | - | [TASK-105](archive/TASK-105.md), [TASK-107](archive/TASK-107.md), [TASK-108](archive/TASK-108.md), [TASK-110](specs/TASK-110.md) | - | ✅ `tests/skills/test_plugin_distribution.py` |
+| `REQ-037:AC-05` | [REQ-037](specs/REQ-037.md) | - | [TASK-105](archive/TASK-105.md), [TASK-107](archive/TASK-107.md), [TASK-108](archive/TASK-108.md), [TASK-110](specs/TASK-110.md) | - | ✅ `tests/skills/test_plugin_distribution.py` |
+| `REQ-037:AC-06` | [REQ-037](specs/REQ-037.md) | - | [TASK-105](archive/TASK-105.md), [TASK-107](archive/TASK-107.md), [TASK-108](archive/TASK-108.md), [TASK-110](specs/TASK-110.md) | - | ✅ `tests/tools/test_skills_release_check.py` |
+| `REQ-037:AC-07` | [REQ-037](specs/REQ-037.md) | - | [TASK-105](archive/TASK-105.md), [TASK-107](archive/TASK-107.md), [TASK-108](archive/TASK-108.md), [TASK-110](specs/TASK-110.md) | - | ✅ `tests/skills/test_plugin_distribution.py` |
+| `REQ-037:AC-08` | [REQ-037](specs/REQ-037.md) | - | [TASK-105](archive/TASK-105.md), [TASK-107](archive/TASK-107.md), [TASK-108](archive/TASK-108.md), [TASK-110](specs/TASK-110.md) | - | ✅ `tests/skills/test_plugin_distribution.py` |
+| `REQ-038:AC-01` | [REQ-038](specs/REQ-038.md) | - | [TASK-109](specs/TASK-109.md), [TASK-110](specs/TASK-110.md), [TASK-111](specs/TASK-111.md), [TASK-112](specs/TASK-112.md) | - | ⚠️ 未テスト |
+| `REQ-038:AC-02` | [REQ-038](specs/REQ-038.md) | - | [TASK-109](specs/TASK-109.md), [TASK-110](specs/TASK-110.md), [TASK-111](specs/TASK-111.md), [TASK-112](specs/TASK-112.md) | - | ⚠️ 未テスト |
+| `REQ-038:AC-03` | [REQ-038](specs/REQ-038.md) | - | [TASK-109](specs/TASK-109.md), [TASK-110](specs/TASK-110.md), [TASK-111](specs/TASK-111.md), [TASK-112](specs/TASK-112.md) | - | ⚠️ 未テスト |
+| `REQ-038:AC-04` | [REQ-038](specs/REQ-038.md) | - | [TASK-109](specs/TASK-109.md), [TASK-110](specs/TASK-110.md), [TASK-111](specs/TASK-111.md), [TASK-112](specs/TASK-112.md) | - | ⚠️ 未テスト |
+| `REQ-038:AC-05` | [REQ-038](specs/REQ-038.md) | - | [TASK-109](specs/TASK-109.md), [TASK-110](specs/TASK-110.md), [TASK-111](specs/TASK-111.md), [TASK-112](specs/TASK-112.md) | - | ⚠️ 未テスト |
+| `REQ-038:AC-06` | [REQ-038](specs/REQ-038.md) | - | [TASK-109](specs/TASK-109.md), [TASK-110](specs/TASK-110.md), [TASK-111](specs/TASK-111.md), [TASK-112](specs/TASK-112.md) | - | ⚠️ 未テスト |
+| `REQ-038:AC-07` | [REQ-038](specs/REQ-038.md) | - | [TASK-109](specs/TASK-109.md), [TASK-110](specs/TASK-110.md), [TASK-111](specs/TASK-111.md), [TASK-112](specs/TASK-112.md) | - | ⚠️ 未テスト |
+| `REQ-038:AC-08` | [REQ-038](specs/REQ-038.md) | - | [TASK-109](specs/TASK-109.md), [TASK-110](specs/TASK-110.md), [TASK-111](specs/TASK-111.md), [TASK-112](specs/TASK-112.md) | - | ⚠️ 未テスト |
+| `REQ-038:AC-09` | [REQ-038](specs/REQ-038.md) | - | [TASK-109](specs/TASK-109.md), [TASK-110](specs/TASK-110.md), [TASK-111](specs/TASK-111.md), [TASK-112](specs/TASK-112.md) | - | ⚠️ 未テスト |
 | `REQ-039:AC-01` | [REQ-039](specs/REQ-039.md) | - | [TASK-106](archive/TASK-106.md) | - | ✅ `tests/skills/test_feedback_guidance.py` |
 | `REQ-039:AC-02` | [REQ-039](specs/REQ-039.md) | - | [TASK-106](archive/TASK-106.md) | - | ✅ `tests/skills/test_feedback_guidance.py` |
 | `REQ-039:AC-03` | [REQ-039](specs/REQ-039.md) | - | [TASK-106](archive/TASK-106.md) | - | ⚠️ 未テスト |
