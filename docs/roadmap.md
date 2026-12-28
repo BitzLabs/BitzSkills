@@ -121,6 +121,9 @@ graph LR
   PLAN_031["PLAN-031#58; 文書の役割の規則を決め、今ある文書を仕分ける"]
   PLAN_031_P1["PLAN-031/P1#58; 決定と要求"]
   PLAN_031_P2["PLAN-031/P2#58; 今ある文書の仕分け"]
+  PLAN_032["PLAN-032#58; 監査と試験が読む仕様を変える PR で、全件の検査を動かす"]
+  PLAN_032_P1["PLAN-032/P1#58; 決定と要求"]
+  PLAN_032_P2["PLAN-032/P2#58; 判定の実装と確認"]
   TASK_002["TASK-002#58; linksとgraphの規範とスキーマを書く"]
   TASK_003["TASK-003#58; linksとgraphのfixtureを作る"]
   TASK_004["TASK-004#58; linksとgraphを実装する"]
@@ -219,12 +222,14 @@ graph LR
   TASK_115["TASK-115#58; 分野 E のうち、SDD の拡張の ADR 2件と、提案35〜37 の決定を仕分ける"]
   TASK_116["TASK-116#58; 分野 C のうち、適合 fixture と harness の ADR 8件を仕分ける"]
   TASK_117["TASK-117#58; 分野 C のうち、Gate、CI、性能の ADR 12件を仕分ける"]
+  TASK_120["TASK-120#58; 技術仕様と決定記録を変える PR を通常経路にし、そのリンクを軽い経路でも確かめる"]
   MS_001 -->|serves| PLAN_011
   MS_001 -->|serves| PLAN_013
   MS_001 -->|serves| PLAN_014
   MS_001 -->|serves| PLAN_016
   MS_003 -->|serves| PLAN_026
   MS_004 -->|serves| PLAN_031
+  MS_004 -->|serves| PLAN_032
   PLAN_001 -->|phase| PLAN_001_P1
   PLAN_001 -->|phase| PLAN_001_P2
   PLAN_001_P1 -->|task| TASK_002
@@ -403,6 +408,9 @@ graph LR
   PLAN_031_P2 -->|task| TASK_115
   PLAN_031_P2 -->|task| TASK_116
   PLAN_031_P2 -->|task| TASK_117
+  PLAN_032 -->|phase| PLAN_032_P1
+  PLAN_032 -->|phase| PLAN_032_P2
+  PLAN_032_P2 -->|task| TASK_120
 ```
 
 ## マイルストーン一覧
@@ -650,3 +658,10 @@ graph LR
 |---|---|---|---|
 | `P1` | 決定と要求 | ✅ 通過済 | - |
 | `P2` | 今ある文書の仕分け | 未通過 | [TASK-113](archive/TASK-113.md) (`done`), [TASK-114](archive/TASK-114.md) (`done`), [TASK-115](archive/TASK-115.md) (`done`), [TASK-116](archive/TASK-116.md) (`done`), [TASK-117](archive/TASK-117.md) (`done`) |
+
+### [PLAN-032](archive/PLAN-032.md): 監査と試験が読む仕様を変える PR で、全件の検査を動かす (`done`)
+
+| 段階 | タイトル | 通過 | 担当 TASK |
+|---|---|---|---|
+| `P1` | 決定と要求 | ✅ 通過済 | - |
+| `P2` | 判定の実装と確認 | ✅ 通過済 | [TASK-120](archive/TASK-120.md) (`done`) |

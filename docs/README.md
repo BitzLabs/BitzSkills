@@ -10,15 +10,15 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 |---|---|---|
 | REQ | `approved` | 40 |
 | TECH | `approved` | 28 |
-| ADR | `accepted` | 107 |
+| ADR | `accepted` | 108 |
 | ADR | `superseded` | 11 |
-| TASK | `done` | 99 |
+| TASK | `done` | 100 |
 | NOTE | `open` | 5 |
 | MS | `active` | 2 |
 | MS | `done` | 1 |
 | MS | `planned` | 1 |
 | PLAN | `active` | 3 |
-| PLAN | `done` | 28 |
+| PLAN | `done` | 29 |
 
 ## 章立て目次
 
@@ -33,7 +33,7 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 - [Core 詳細設計: EARS-AI](book/core-ears-ai.md)（3 件）
 - [Core 詳細設計: 仕様文書モデル](book/core-spec-model.md)（5 件）
 - [Core 詳細設計: 操作仕様](book/core-operations.md)（7 件）
-- [設計判断記録（ADR）](book/decisions.md)（107 件）
+- [設計判断記録（ADR）](book/decisions.md)（108 件）
 
 ## ビュー一覧
 
@@ -170,6 +170,7 @@ graph LR
   ADR_116["ADR-116#58; 導入の定義をこのリポジトリに置き、組合せのタグで版を固定する"]
   ADR_117["ADR-117#58; 常に守る決まりのひな形をプラグインごとに配布し、このリポジトリでも同じものを使う"]
   ADR_118["ADR-118#58; ADR と NOTE を除いても、仕様だけで守ることが分かる構成にする"]
+  ADR_119["ADR-119#58; 技術仕様と決定記録を変える PR では、軽量経路を使わず全件の検査を動かす"]
   MS_001["MS-001#58; 提案43 第4段（前半）#58; .spec/ 正本化と CI 鮮度検査の確立"]
   MS_002["MS-002#58; 提案43 第4段（後半）#58; ドメイン別厳密 Spec 化と実装・テストのリファイン"]
   MS_003["MS-003#58; 製品7スキルの評価基盤の確立と品質確認"]
@@ -210,6 +211,7 @@ graph LR
   PLAN_029["PLAN-029#58; レビューと委譲の手順を配布するスキルへ移し、AGENTS.md を絞る（提案50 の段3）"]
   PLAN_030["PLAN-030#58; スキルと CLI を、ほかのプロジェクトに導入して使えるようにする（提案52）"]
   PLAN_031["PLAN-031#58; 文書の役割の規則を決め、今ある文書を仕分ける"]
+  PLAN_032["PLAN-032#58; 監査と試験が読む仕様を変える PR で、全件の検査を動かす"]
   REQ_003["REQ-003#58; 明示reportの保存先をsymlinkへ逸らさない"]
   REQ_004["REQ-004#58; 仕様文書と拡張の文書のつながりを調べる"]
   REQ_005["REQ-005#58; 実地の利用で見つけたbitz-sddの使いにくさを直す"]
@@ -347,6 +349,7 @@ graph LR
   TASK_115["TASK-115#58; 分野 E のうち、SDD の拡張の ADR 2件と、提案35〜37 の決定を仕分ける"]
   TASK_116["TASK-116#58; 分野 C のうち、適合 fixture と harness の ADR 8件を仕分ける"]
   TASK_117["TASK-117#58; 分野 C のうち、Gate、CI、性能の ADR 12件を仕分ける"]
+  TASK_120["TASK-120#58; 技術仕様と決定記録を変える PR を通常経路にし、そのリンクを軽い経路でも確かめる"]
   TECH_001["TECH-001#58; 用語集の多義語書き分け・訳語決定・改訂履歴・識別子改名表"]
   TECH_002["TECH-002#58; システム構成"]
   TECH_003["TECH-003#58; 品質属性と安全境界"]
@@ -724,6 +727,12 @@ graph LR
   ADR_118 -->|related| ADR_033
   ADR_118 -->|related| ADR_039
   ADR_118 -->|related| REQ_040
+  ADR_119 -->|related| ADR_033
+  ADR_119 -->|related| ADR_056
+  ADR_119 -->|related| ADR_107
+  ADR_119 -->|related| ADR_109
+  ADR_119 -->|related| ADR_112
+  ADR_119 -->|related| REQ_015
   MS_001 -->|related| REQ_009
   MS_001 -->|related| REQ_010
   MS_001 -->|related| REQ_011
@@ -910,6 +919,11 @@ graph LR
   PLAN_031 -->|serves| MS_004
   PLAN_031 -->|exit| REQ_040
   PLAN_031 -->|related| REQ_040
+  PLAN_032 -->|related| ADR_119
+  PLAN_032 -->|serves| MS_004
+  PLAN_032 -->|related| PLAN_031
+  PLAN_032 -->|exit| REQ_015
+  PLAN_032 -->|related| REQ_015
   REQ_011 -->|related| REQ_010
   REQ_015 -->|related| REQ_009
   REQ_015 -->|related| REQ_010
@@ -1239,6 +1253,8 @@ graph LR
   TASK_117 -->|x-plan| PLAN_031
   TASK_117 -->|related| REQ_040
   TASK_117 -->|requires| TASK_113
+  TASK_120 -->|x-plan| PLAN_032
+  TASK_120 -->|addresses| REQ_015
   TECH_001 -->|related| REQ_009
   TECH_001 -->|related| REQ_015
   TECH_001 -->|related| REQ_018

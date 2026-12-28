@@ -1,0 +1,91 @@
+{
+  "operation": "verify",
+  "status": "passed",
+  "exitCode": 0,
+  "source": "stdout",
+  "sha256": "6df6fc175ce137ffdeeefeac23d19272b6344e1aa6586f6ba1c4cd58a2765a7b",
+  "subjectCommit": "dd6f53cc5c2c7cbae018186036311c5150be3b27",
+  "role": "current_gate",
+  "roleReason": "bitz-sdd record verify が subjectCommit の作業ツリーで実行した結果",
+  "argv": [
+    "bitz",
+    "verify",
+    "TASK-120",
+    "--format",
+    "json"
+  ],
+  "cwd": ".",
+  "rawResult": {
+    "schemaVersion": "1.0",
+    "operation": "verify",
+    "status": "passed",
+    "scope": "selected",
+    "workspace": {
+      "id": "root",
+      "path": "."
+    },
+    "targetResults": [
+      {
+        "target": "TASK-120",
+        "status": "passed",
+        "contextDigest": "sha256:b80b22c4c595f376b80aa87f5da8ad4124fdd80e3ef5b76db51be1852142edfd",
+        "statements": [
+          "REQ-015:AC-03",
+          "REQ-015:AC-07",
+          "REQ-015:AC-09"
+        ],
+        "bindingRefs": [
+          "root::tools-arch"
+        ],
+        "diagnostics": []
+      }
+    ],
+    "revision": {
+      "commit": "dd6f53cc5c2c7cbae018186036311c5150be3b27",
+      "dirty": false
+    },
+    "commands": [
+      {
+        "bindingId": "root::tools-arch",
+        "workspaceId": "root",
+        "name": "tools-arch",
+        "status": "passed",
+        "termination": "exit",
+        "cwd": ".",
+        "argv": [
+          "uv",
+          "run",
+          "--project",
+          "plugins/bitz-core",
+          "--with",
+          "ruff==0.17.8",
+          "--with",
+          "coverage==7.18.0",
+          "python",
+          "tests/bitz-core/run_test_files.py",
+          "tests/tools/test_ci_changes.py",
+          "tests/tools/test_self_spec_links_spec.py"
+        ],
+        "tests": [
+          "tests/tools/test_ci_changes.py",
+          "tests/tools/test_self_spec_links_spec.py"
+        ],
+        "covers": [
+          "REQ-015:AC-03",
+          "REQ-015:AC-07",
+          "REQ-015:AC-09"
+        ],
+        "exitCode": 0,
+        "timeoutSeconds": 300,
+        "stdoutExcerpt": "",
+        "stderrExcerpt": ".................................................\n----------------------------------------------------------------------\nRan 49 tests in 3.744s\n\nOK\n",
+        "stdoutTruncated": false,
+        "stderrTruncated": false,
+        "durationMs": 3875
+      }
+    ],
+    "durationMs": 4237,
+    "diagnostics": []
+  },
+  "stderr": ""
+}
