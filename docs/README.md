@@ -12,8 +12,7 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 | TECH | `approved` | 28 |
 | ADR | `accepted` | 107 |
 | ADR | `superseded` | 11 |
-| TASK | `done` | 94 |
-| TASK | `open` | 1 |
+| TASK | `done` | 95 |
 | NOTE | `open` | 1 |
 | MS | `active` | 2 |
 | MS | `done` | 1 |

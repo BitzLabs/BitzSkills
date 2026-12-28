@@ -1,7 +1,7 @@
 ---
 id: "TASK-113"
 title: "性質の違う ADR 10件で、仕分けの方法を試す"
-status: "open"
+status: "done"
 relations:
   addresses: []
   related: [REQ-040, ADR-118]

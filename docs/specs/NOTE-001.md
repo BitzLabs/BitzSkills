@@ -13,7 +13,7 @@
 | 種別 | NOTE |
 | 状態 | `open` |
 | 元パス | `.spec/notes/NOTE-001.md` |
-| 宣言関係 | analyzes: [ADR-012](ADR-012.md), analyzes: [ADR-015](../archive/ADR-015.md), analyzes: [ADR-033](ADR-033.md), analyzes: [ADR-049](ADR-049.md), analyzes: [ADR-053](ADR-053.md), analyzes: [ADR-068](ADR-068.md), analyzes: [ADR-072](ADR-072.md), analyzes: [ADR-090](ADR-090.md), analyzes: [ADR-091](ADR-091.md), analyzes: [ADR-108](ADR-108.md), related: [ADR-118](ADR-118.md), related: [REQ-040](REQ-040.md), related: [TASK-113](TASK-113.md) |
+| 宣言関係 | analyzes: [ADR-012](ADR-012.md), analyzes: [ADR-015](../archive/ADR-015.md), analyzes: [ADR-033](ADR-033.md), analyzes: [ADR-049](ADR-049.md), analyzes: [ADR-053](ADR-053.md), analyzes: [ADR-068](ADR-068.md), analyzes: [ADR-072](ADR-072.md), analyzes: [ADR-090](ADR-090.md), analyzes: [ADR-091](ADR-091.md), analyzes: [ADR-108](ADR-108.md), related: [ADR-118](ADR-118.md), related: [REQ-040](REQ-040.md), related: [TASK-113](../archive/TASK-113.md) |
 | 逆引き関係 | - |
 
 
