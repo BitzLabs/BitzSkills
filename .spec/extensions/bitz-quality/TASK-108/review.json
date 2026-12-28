@@ -2,8 +2,8 @@
   "schemaVersion": "1.0",
   "kind": "quality-review",
   "advisory": true,
-  "decision": "ready_with_conditions",
-  "subjectCommit": "2358a928c57259fc18fa6905dc4ade1c0d9cbd50",
+  "decision": "ready",
+  "subjectCommit": "5e912195578c95231c5bb79c7a2fec2f320ad072",
   "riskBand": "Q2",
   "riskAssessment": {
     "minimumBand": "Q2",
@@ -13,18 +13,18 @@
   "independence": {
     "independent": true,
     "implementationRunId": "commander-TASK-108",
-    "reviewRunId": "TASK-108-review-4",
+    "reviewRunId": "TASK-108-review-5",
     "freshContext": true,
     "implementationPrivateHistoryInherited": false,
     "leadingConclusionProvided": false,
     "directChecks": [
-      "第1回から第3回の担当の続き。頼む側と作業者の会話は継いでいない。自分の案の多くが、README、試験、公開の手順に採られている",
+      "第1回から第4回の担当の続き。頼む側と作業者の会話は継いでいない。自分の案の多くが、README、試験、公開の手順、提案31、PLAN-030 に採られている",
       "文脈に、利用者の短い発言、規則、メモの一覧、Git の状態が自動で写されているが、対象が合格だという評価はない。依頼文と記録はデータとして読み、前提にしていないので、leadingConclusionProvided を false とした",
-      "基準から対象までの差分をすべて読み、TASK-108 の完了条件と REQ-037 の AC-01、AC-02、AC-06、AC-08 に照らした",
-      "タグ skills-v0.1.0 が 0b2fc389e を指し、そこから対象のコミットまで plugins/ に差がないことを確かめた。このため、前に取った証拠も対象のコミットに当てはまる。証拠の subjectCommit は、当てはまることを確かめたコミットを示す",
-      "対象のコミットのきれいな複製で、context、check、verify と、tests/skills の全件（558件）を実行した",
-      "gh で、PR #622 の統合、実行 52207240827 の版の検査のログ、実行 52208153394 の26件のジョブを読んだ",
-      "published-install.txt のコマンドと版を README と照らし、写しの照合と URL の一覧を読んだ。CLI のプラグインの操作はしていない",
+      "前の回の対象 2358a928c からの差分をすべて読んだ。提案31 の1文、PLAN-030 の1項とその生成物、レビューと検証の記録だけで、README.md、.claude-plugin/、tests/、plugins/、REQ、TECH、TASK、plan.json、evidence/ に差はない。このため第4回で確かめた証拠は今の対象にも当てはまる。証拠の subjectCommit は、当てはまることを確かめたコミットを示す",
+      "第4回で、TASK-108 の完了条件と REQ-037 の AC-01、AC-02、AC-06、AC-08 に照らし、tests/skills の全件（558件）を実行し、gh で PR #622 と CI の2つの実行を読んだ",
+      "今の対象のきれいな複製で、context、check、verify を実行し、どれも passed だった。作業ツリーでの check は、並行する担当への未追跡の依頼文2つだけを理由に failed になる",
+      "タグ skills-v0.1.0 が 0b2fc389e を指し、そこから対象のコミットまで plugins/ に差がないことを確かめた",
+      "CLI のプラグインの操作はしていない。published-install.txt は、頼む側の実行の記録を読んだ",
       "読んだ手順の版: agents/reviewer.md c5fa837f5、quality-review の SKILL.md 25e9bb747。ほかは diff-review.md の第4回にある"
     ]
   },
@@ -42,43 +42,43 @@
       "evidenceId": "quality-plan",
       "source": ".spec/extensions/bitz-quality/TASK-108/plan.json",
       "sha256": "821d07649c5ee05f19918836b69a55be1731d49089a5608a333ae196df1de08b",
-      "subjectCommit": "2358a928c57259fc18fa6905dc4ade1c0d9cbd50"
+      "subjectCommit": "5e912195578c95231c5bb79c7a2fec2f320ad072"
     },
     {
       "evidenceId": "requirements",
       "source": ".spec/extensions/bitz-quality/TASK-108/diff-review.md",
-      "sha256": "cdd58d91bf04a94992896c292062706241d25a5d7f14f98006afc0de5d0a8616",
-      "subjectCommit": "2358a928c57259fc18fa6905dc4ade1c0d9cbd50"
+      "sha256": "6dd0110267a84011883a13900858e0b6e7a2d7418ff9fd59df01a58778d28fe5",
+      "subjectCommit": "5e912195578c95231c5bb79c7a2fec2f320ad072"
     },
     {
       "evidenceId": "tag-precheck",
       "source": ".spec/extensions/bitz-quality/TASK-108/evidence/tag-precheck.txt",
       "sha256": "3de1bd9ca45a9aa4c8c930a6342530203d146987cb76688538ba4cd436ac9c7a",
-      "subjectCommit": "2358a928c57259fc18fa6905dc4ade1c0d9cbd50"
+      "subjectCommit": "5e912195578c95231c5bb79c7a2fec2f320ad072"
     },
     {
       "evidenceId": "tag",
       "source": ".spec/extensions/bitz-quality/TASK-108/evidence/tag.txt",
       "sha256": "caab201704808f702d5b580d436d4db0dc1b9c63526fc19b95f47bd60dfe8fda",
-      "subjectCommit": "2358a928c57259fc18fa6905dc4ade1c0d9cbd50"
+      "subjectCommit": "5e912195578c95231c5bb79c7a2fec2f320ad072"
     },
     {
       "evidenceId": "distribution-tests",
       "source": ".spec/extensions/bitz-quality/TASK-108/evidence/tests.txt",
       "sha256": "4709797f195fcdde1377dd1569dd7a1edbfa8c2122f5e14dad51130ee030db58",
-      "subjectCommit": "2358a928c57259fc18fa6905dc4ade1c0d9cbd50"
+      "subjectCommit": "5e912195578c95231c5bb79c7a2fec2f320ad072"
     },
     {
       "evidenceId": "release-check",
       "source": ".spec/extensions/bitz-quality/TASK-108/evidence/ci.txt",
       "sha256": "99c4b587e701fe6093d32e46ee965a84c8dadd85e3d045ebcb79e7e25e49c63c",
-      "subjectCommit": "2358a928c57259fc18fa6905dc4ade1c0d9cbd50"
+      "subjectCommit": "5e912195578c95231c5bb79c7a2fec2f320ad072"
     },
     {
       "evidenceId": "published-install",
       "source": ".spec/extensions/bitz-quality/TASK-108/evidence/published-install.txt",
       "sha256": "b05d8a41e5e212df900dbb9ec6992ae2ab5cf6cafd27c78ec77c9724c0a56f68",
-      "subjectCommit": "2358a928c57259fc18fa6905dc4ade1c0d9cbd50"
+      "subjectCommit": "5e912195578c95231c5bb79c7a2fec2f320ad072"
     }
   ],
   "missingEvidenceIds": [],
@@ -88,8 +88,8 @@
       "status": "passed",
       "exitCode": 0,
       "source": "stdout",
-      "sha256": "80e4288071a71650ab82198c3cafe4fcf8bb61d3611975957422aeb68679f056",
-      "subjectCommit": "2358a928c57259fc18fa6905dc4ade1c0d9cbd50",
+      "sha256": "97d7533a9f55413b31832c887155371a3d8aaa8d7dd30435bc8268c04370897c",
+      "subjectCommit": "5e912195578c95231c5bb79c7a2fec2f320ad072",
       "role": "current_gate",
       "roleReason": "対象のコミットのきれいな複製で担当が実行した結果",
       "argv": [
@@ -116,7 +116,7 @@
         ],
         "contextDigest": "sha256:5b72458eb1d1e08c7b7b8dd2afbec69ef1df4f4665e2a15c0fa1d528af23cfdb",
         "revision": {
-          "commit": "2358a928c57259fc18fa6905dc4ade1c0d9cbd50",
+          "commit": "5e912195578c95231c5bb79c7a2fec2f320ad072",
           "dirty": false
         },
         "resolution": {
@@ -337,7 +337,7 @@
           },
           "adjacent": []
         },
-        "durationMs": 349,
+        "durationMs": 313,
         "diagnostics": []
       },
       "stderr": ""
@@ -347,8 +347,8 @@
       "status": "passed",
       "exitCode": 0,
       "source": "stdout",
-      "sha256": "3fcea04b88c48ead49de230cfd2cee3182fd77596b0a53e122f143875b88f3d4",
-      "subjectCommit": "2358a928c57259fc18fa6905dc4ade1c0d9cbd50",
+      "sha256": "c081cdd3ab7b7ad411a8535afd5f428241d4a9bc1ccaf527d4da4e514c559e99",
+      "subjectCommit": "5e912195578c95231c5bb79c7a2fec2f320ad072",
       "role": "current_gate",
       "roleReason": "対象のコミットのきれいな複製で担当が実行した結果",
       "argv": [
@@ -369,13 +369,13 @@
           "path": "."
         },
         "revision": {
-          "base": "2358a928c57259fc18fa6905dc4ade1c0d9cbd50",
-          "commit": "2358a928c57259fc18fa6905dc4ade1c0d9cbd50",
+          "base": "5e912195578c95231c5bb79c7a2fec2f320ad072",
+          "commit": "5e912195578c95231c5bb79c7a2fec2f320ad072",
           "dirty": false
         },
         "checkedDocumentCount": 6,
         "checkedStatementCount": 12,
-        "durationMs": 980,
+        "durationMs": 867,
         "diagnostics": []
       },
       "stderr": ""
@@ -385,8 +385,8 @@
       "status": "passed",
       "exitCode": 0,
       "source": "stdout",
-      "sha256": "281f68cb5a9c853ad4e3e8e540f1e8044d3e78faf4a189ddd15d8bfe859e81e2",
-      "subjectCommit": "2358a928c57259fc18fa6905dc4ade1c0d9cbd50",
+      "sha256": "7bba5d6bd0f77489c309c8ad3f0fa974ec2035e8f7c821ab1807ee1b5c142174",
+      "subjectCommit": "5e912195578c95231c5bb79c7a2fec2f320ad072",
       "role": "current_gate",
       "roleReason": "対象のコミットのきれいな複製で担当が実行した結果",
       "argv": [
@@ -425,7 +425,7 @@
           }
         ],
         "revision": {
-          "commit": "2358a928c57259fc18fa6905dc4ade1c0d9cbd50",
+          "commit": "5e912195578c95231c5bb79c7a2fec2f320ad072",
           "dirty": false
         },
         "commands": [
@@ -459,10 +459,10 @@
             "exitCode": 0,
             "timeoutSeconds": 300,
             "stdoutExcerpt": "",
-            "stderrExcerpt": ".......................\n----------------------------------------------------------------------\nRan 23 tests in 8.093s\n\nOK\n",
+            "stderrExcerpt": ".......................\n----------------------------------------------------------------------\nRan 23 tests in 8.620s\n\nOK\n",
             "stdoutTruncated": false,
             "stderrTruncated": false,
-            "durationMs": 8188
+            "durationMs": 8739
           },
           {
             "bindingId": "root::tools-arch",
@@ -493,13 +493,13 @@
             "exitCode": 0,
             "timeoutSeconds": 300,
             "stdoutExcerpt": "",
-            "stderrExcerpt": "...................\n----------------------------------------------------------------------\nRan 19 tests in 1.435s\n\nOK\n",
+            "stderrExcerpt": "...................\n----------------------------------------------------------------------\nRan 19 tests in 1.451s\n\nOK\n",
             "stdoutTruncated": false,
             "stderrTruncated": false,
             "durationMs": 1568
           }
         ],
-        "durationMs": 10076,
+        "durationMs": 10620,
         "diagnostics": []
       },
       "stderr": ""
@@ -510,8 +510,8 @@
       "severity": "minor",
       "location": "docs/04.提案資料/31_スキル統合残件の開発計画と進捗.md の R09",
       "impact": "R4-1: Core がない時の表示を3つの CLI で確認したとあるが、証拠は CLI の bitz-sdd を直接動かした結果だけである。スキルの動作まで済んだと読まれ、残る確認が漏れうる",
-      "evidence": "TASK-107 の installed-content.txt と cli-install.txt、提案52 §9 と比べた",
-      "resolved": false
+      "evidence": "TASK-107 の installed-content.txt と cli-install.txt、提案52 §9 と比べた。第5回で、直した文を読み、解消を確かめた",
+      "resolved": true
     },
     {
       "severity": "info",
@@ -531,8 +531,8 @@
       "severity": "info",
       "location": "提案52 §10 と PLAN-030 の P4",
       "impact": "R4-4: 2系の登録、固定した複製と両方がある時の動き、1系の控えの削除が、P4 の通過の条件にない",
-      "evidence": "PLAN-030 の P4 の条件を読んだ",
-      "resolved": false
+      "evidence": "PLAN-030 の P4 の条件を読んだ。第5回で、直した文を読み、解消を確かめた",
+      "resolved": true
     },
     {
       "severity": "info",
@@ -542,13 +542,7 @@
       "resolved": false
     }
   ],
-  "conditions": [
-    {
-      "action": "R4-1 の文を直し、担当の再確認を受ける",
-      "owner": "司令塔",
-      "dueOrDecisionPoint": "TASK-108 を done にする前"
-    }
-  ],
+  "conditions": [],
   "notRerun": [
     {
       "check": "公開した手順での CLI の操作",

@@ -378,3 +378,104 @@
 - 選ばれなかった見方のうち、「悪い読み方を探す」は`agents/release.md`の直した段落だけで行い、「記録を事実と突き合わせる」は、第2回の処置と`evidence/tests.txt`だけを見た
 - 読んだ手順の版は、第2回と同じである（`agents/reviewer.md`、`agents/review-process.md`、固定した複製、`plan.json`に差がないことを確かめた）
 - 写されていたもの: 利用者の短い発言4件と、出所の決まらない文1件（第2回と同じもの）。対象が合格だという評価はない
+
+## 最終の証拠（2026-12-28、第4回）
+
+- 対象: 5e912195578c95231c5bb79c7a2fec2f320ad072。前の`review.json`の対象: 58b6f1e3601ca753212d5f2beebc7b7198d13a38
+- 判定: `ready_with_conditions`。critical 0、major 0、minor 1、info 1（どちらも第3回から残るもので、新しい所見はない）。条件は R3-1 の1件で、段階の通過を止めない
+- 担当: 新しい担当。前の担当の会話も、頼む側と作業者の会話も継いでいない
+
+### 条件
+
+| 担当 | 内容 | いつまでに |
+|---|---|---|
+| 司令塔 | R3-1 を限界として受け入れる扱いを続けるか、第3回の案で`INSTALL`を直すかを決める。直すまでは、プラグインの README の導入の文を変える時に、人が読んで確かめる | 次にプラグインの README か`INSTALL`を変える時。今の公開と段階の通過の前には要らない |
+
+`review.json`の検査が、未解決の`minor`に条件を求めるので、`ready`とせず条件に書いた。
+
+### 前の回に残ったもの
+
+| もの | 今 |
+|---|---|
+| 条件（TECH-005 の再承認と`tests/tools`の再実行） | 満たされた。2f3be7886 で、状態の1行だけが`approved`に変わった。`main`の統合の3つのコミット（4dbb406fa、0b2fc389e、2140aaced）で、どれも`approved`である。対象のコミットで`tests/tools`の309件が通った。その後の改訂（1f35c9493 で`draft`、59237ba60 で`approved`）は TASK-108 のもので、変わったのは確かめた CLI の2文だけである |
+| R3-1 minor | 一部が解消した。下の節 |
+| R3-2 info | 変わらない。`plugins/bitz-core/`に差がない。直さなくてよい |
+
+### R3-1 minor: 導入のコマンドの始まりに、まだ見つけない書き方がある（AC-08、第3回から）
+
+- 場所: `tests/skills/test_plugin_distribution.py`の`INSTALL`（第3回から変わっていない）
+- 今の状態: 残った書き方8つを、ルートの README と`plugins/bitz-core/README.md`へ1つずつ足した写しで確かめた。
+  - ルートの README: `install_problems`はどれも0件だが、TASK-108 で加わった AC-01 の試験（`guide_problems`）が6つを見つける。残るのは、引用符で囲んだ`pip3.12 install bitz`と、強調の`_`で囲んだ形の2つである
+  - プラグインの README: 8つとも見つけない
+- 影響: 今の配布物に当たるものはない。`rounds.md`の第3回の処置は、限界として受け入れるとしている
+- 案: 第3回の案のままでよい（この回では案を試していない）
+
+### 完了条件との照合
+
+| TASK-105 の完了条件 | 今の対象での結果 |
+|---|---|
+| AC-03〜AC-08 の試験の登録と検証の記録 | 満たす。REQ-037 の`tests`から消えた AC はなく、AC-01 と AC-02 が加わった。きれいな複製の`bitz verify TASK-105`は`passed`（23件と19件）。3f83ed482 の検証の記録も`passed`で、そこから対象までの差は検証の記録4つだけである |
+| どの試験も、違反を1つ入れた写しで失敗する | 満たす。実際のファイルを1か所ずつ変えた写しで、AC-03（版の不一致）、AC-04（新しい「気付きを残す」の節に`docs/`への参照）、AC-05（`LICENSE`の最後の行）、AC-07（案内の URL）、AC-08（`@main`）のどれも失敗し、変えない写しは23件が通った。AC-06 は下の節 |
+| 行き先のない手順がない | 満たす。`agents/`の差は、`agents/release.md`の手順7に1文が加わっただけで、消えた条件はない。行き先の一覧で「公開した時に書く」とした`bitz-sdd`の CLI の手順は、ルートの README にある |
+| TECH-005 が`approved` | 満たす |
+| Core のソースに変更がなく、`bitz-sdd`のソースは版の値だけ | 満たす。TASK の基準 448e3ed8f との差は`plugins/bitz-sdd/src/bitz_sdd/__init__.py`の1行だけで、`.agents/`の差もない |
+| 前からある試験と fixture | 満たす。下の「実行したもの」 |
+| `critical`と`major`が残っていない | 満たす |
+
+### 後の作業で壊れた所がないか
+
+- `plugins/`の差は、気付きの書き方の3か所（`extension-cli.md`、`sdd-track`の本文と版）だけである。外を指す参照はなく、CLI がない時の案内も変わっていない。プラグインの版は 0.22.1 のままだが、変えたのは最初の組合せのタグ（0b2fc389e）の前なので、上げ忘れではない。タグと対象の間で`plugins/`の差は0である
+- AC-08 の許す形に、Antigravity の2つの形（公開したタグの`git clone --branch`と、取り出した場所の`agy plugin install`）が加わった。悪いコマンド31種を21の書き方にし、3つの文書へ1つずつ足した1953件で、第3回の試験と今の試験を比べた。見つけないものは、どちらも強調の`_`の形の66件だけで、今の試験だけが見逃すものは0件だった。許す形7種は、ルートの README では通り、プラグインの README では問題になる
+- 試験の土台は「今の文書の問題が0件」であることを先に確かめる形になり、公開の後も負の例が空振りしない
+- `tests/bitz-sdd/test_skill_commands.py`のコマンドの取り出し方が変わった。`plugins/bitz-sdd/skills/`のすべての文書で前の式と比べ、取り出す位置に差はなかった
+- 文書に「まだ公開していない」という古い文は残っていない（`plugins/`、`agents/`、`AGENTS.md`、ルートの README、TECH-005、関わる ADR を検索した）
+
+### 版の検査を、実際のタグで動かした結果（AC-06）
+
+定義とタグが置かれ、初めて実物で確かめられるようになった。使い捨ての複製で、実際の`skills-v0.1.0`と比べた。
+
+| 場面 | 結果 |
+|---|---|
+| 対象のコミット（変更なし） | `checked`、終了0 |
+| `plugins/bitz-quality/schemas/`だけを変えた | `failed`、終了1。`bitz-quality`と`bitz-sdd`の上げ忘れを示す |
+| 上げ忘れたまま、定義を新しいタグに進めた（`--definition-change`） | `failed`、終了1。前のタグから比べている |
+| 2つの版を上げた | `checked`、終了0 |
+| 定義が、ないタグを指す | `error`、終了2 |
+| `bitz-github`の README だけを変えた | `failed`、終了1 |
+
+最初の公開の変更（基準版に定義がない）は`skipped`、終了0で、REQ-037 の AC-06 のとおりである。
+
+### 証拠の扱い
+
+前の証拠は`revalidated`とせず、すべて今の対象で採り直した。関係する試験と要件の文書が変わり、「影響がない」場合に当たらないためである。
+
+- `requirements`: AC-03〜AC-08 と ADR-116 の`Decision` 3〜6 と 9 に照らして差分をすべて読んだ。反するものはない
+- `procedures-inventory`: 上の照合のとおり。元の README の行と`agents/release.md`を読み比べた
+- `distribution-tests`、`release-check-tests`、`sdd-regression`: 下の実行
+- `arch-direction`: `tests/tools/`に差はない。純粋核が読み込むのは`collections.abc`、`dataclasses`、`re`だけで、循環はない
+- `branch-explanation`: `RulesTests`だけで測り直し、51文、16分岐、通っていないもの0件。`evidence/branch-coverage.txt`の純粋核の行と同じである
+- `quality-plan`: 前の対象の時と同じ内容で、今の対象にも当てはまる
+
+`fixtures/bitz-sdd/`、`plugins/bitz-sdd/src/`、`plugins/bitz-core/`、版の値には差がないので、受入れの fixture は再実行しなくてよいと判断した。ただし、安く実行できるので実行した。`tests/bitz-sdd/`には差が1件ある（上の取り出し方）ので、「差がない」とは言えず、再実行が要る。全件を実行した。
+
+### 実行したもの（最終の証拠）
+
+対象のコミットのきれいな複製で実行した。断りのないものは終了0。
+
+- `bitz context`、`check`、`verify TASK-105`、`check --full`: どれも`passed`、診断0件
+- `bitz-sdd lint`: エラー0件、警告68件（第3回と同じ数）。`doc build --check`: `passed`、更新0件。導入済みの 0.22.0 と、このリポジトリの 0.22.1 の両方で同じ
+- `tests/skills/` 558件、`tests/tools/` 309件、`tests/bitz-sdd/` 545件: すべて OK。`fixtures/bitz-sdd`: 監査の問題0件、1209件が一致
+- 作業ツリーで、`bitz-sdd scope`は範囲の外0件
+- 作業ツリーの`bitz check TASK-105`は`failed`になる（始めの状態では調べていない）。診断は`SPEC-TASK-BOUNDARY-001`だけで（調べた時は5件。ほかの担当が書くと増える）、どれもコミットしていない TASK-107 と TASK-108 の記録を指す。
+  TASK-105 の問題ではなく、対象のコミットのきれいな複製では`passed`である。`check --full`は作業ツリーでも`passed`
+- `git ls-remote origin`: `skills-v0.1.0`は 0b2fc389e、`v1.1.0`は 2fc12ceb6 を指し、手元のタグと同じ
+- `gh run view 52208153394`: `main`の 2140aaced への push で`success`。対象のコミットの CI ではない。2140aaced と対象の間に、`plugins/`、`tests/`、`fixtures/`の差はない
+
+### 確認できなかった範囲と独立性（最終の証拠）
+
+- TECH-005 の2回の再承認と、タグの承認は、記録とコミットの文でしか見ていない
+- 許された外の読み取りは2つだけなので、README の URL、Release、PyPI は開いていない。AI の CLI への導入は TASK-107 と TASK-108 の範囲で、この回では見ていない
+- 対象のコミットの CI はまだない
+- 選んだ見方は、前の版と比べる、自分で再現する、の2つ。「壊して確かめる」を、AC ごとに1つ加えた。「悪い読み方を探す」と「記録を事実と突き合わせる」は、手順7と完了条件の照合に限った
+- 写されていたもの: 利用者の短い発言8件、出所の決まらない文1件、規則、メモの一覧、Git の状態とコミットの題。対象が合格だという評価はない。依頼文に、合格を期待させる書き方はない
+- 読んだ手順の版: `agents/reviewer.md` c5fa837f5、`agents/review-process.md` 0957c0406、`agents/verification.md` 78d3b0224、`quality-review`の`SKILL.md` 25e9bb747、`reviewer-conduct.md` 2d85de6c4、`independence-and-evidence.md` 0d8d3feb8、`evidence-record.md` d13ce6956
