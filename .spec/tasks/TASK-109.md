@@ -1,7 +1,7 @@
 ---
 id: "TASK-109"
 title: "常に守る決まりのひな形と、入れる手順をプラグインに加える"
-status: "open"
+status: "done"
 relations:
   addresses: [REQ-038:AC-01, REQ-038:AC-02, REQ-038:AC-03, REQ-038:AC-04, REQ-038:AC-05, REQ-038:AC-06, REQ-038:AC-08]
 changes:
