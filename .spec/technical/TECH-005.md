@@ -1,7 +1,7 @@
 ---
 id: "TECH-005"
 title: "運用手順"
-status: "draft"
+status: "approved"
 relations:
   related:
     - REQ-019
@@ -20,8 +20,8 @@ relations:
 
 導入の後、`bitz --version`と`bitz doctor`で確かめる。
 
-2026-12-27に、Claude Code 2.1.355、Codex 0.177.4、Antigravity 1.6.4で、手元に置いた定義かディレクトリからスキルを導入できることを確かめた。
-ほかのCLIと、公開した定義からの導入は、確かめていない。
+2026-12-28に、Claude Code 2.1.355、Codex 0.177.4、Antigravity 1.6.4で、READMEの手順のままで、公開した定義かタグからスキルを導入できることを確かめた。
+ほかのCLIでは、確かめていない。
 
 Releaseには、wheel、sdist、その2つのSHA-256を並べた`SHA256SUMS`を添える。wheelを手元へ取得して導入する場合は、
 同じReleaseの`SHA256SUMS`と照合してから、手元のファイルを指定して導入する。
