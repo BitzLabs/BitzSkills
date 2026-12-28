@@ -7,7 +7,8 @@ relations:
   requires: [TASK-117]
   related: [REQ-040]
 changes:
-  - ".spec/notes/NOTE-007.md"
+  - ".spec/notes/NOTE-008.md"
+  - ".spec/notes/NOTE-009.md"
   - ".spec/extensions/bitz-sdd/TASK-122/"
 x-plan: PLAN-031
 x-phase: P2
@@ -18,7 +19,7 @@ x-risk: Q1
 
 ## Objective
 
-ADR-019、023、025〜027、031、041、061、062、065〜067、070、075、076、098、100〜102 の19件の `Decision` を、NOTE-001 の「方法の直し」に従って項目ごとに仕分け、NOTE-007 に書く。読むのは、着手の時の `main` のコミットの内容とし、その ID を NOTE の初めに書く。
+ADR-019、023、025〜027、031、041、061、062、065〜067、070、075、076、098、100〜102 の19件の `Decision` を、NOTE-001 の「方法の直し」に従って項目ごとに仕分け、NOTE-008 に書く。大きさの目安（20,000字）を超える場合は、ADR の番号の順で分け、後の分を NOTE-009 に書く。読むのは、着手の時の `main` のコミットの内容とし、その ID をそれぞれの NOTE の初めに書く。
 
 今ある仕様、ADR、運用の規則は変えない。
 
