@@ -222,6 +222,7 @@ graph LR
   TASK_115["TASK-115#58; 分野 E のうち、SDD の拡張の ADR 2件と、提案35〜37 の決定を仕分ける"]
   TASK_116["TASK-116#58; 分野 C のうち、適合 fixture と harness の ADR 8件を仕分ける"]
   TASK_117["TASK-117#58; 分野 C のうち、Gate、CI、性能の ADR 12件を仕分ける"]
+  TASK_120["TASK-120#58; 技術仕様と決定記録を変える PR を通常経路にし、そのリンクを軽い経路でも確かめる"]
   MS_001 -->|serves| PLAN_011
   MS_001 -->|serves| PLAN_013
   MS_001 -->|serves| PLAN_014
@@ -409,6 +410,7 @@ graph LR
   PLAN_031_P2 -->|task| TASK_117
   PLAN_032 -->|phase| PLAN_032_P1
   PLAN_032 -->|phase| PLAN_032_P2
+  PLAN_032_P2 -->|task| TASK_120
 ```
 
 ## マイルストーン一覧
@@ -661,5 +663,5 @@ graph LR
 
 | 段階 | タイトル | 通過 | 担当 TASK |
 |---|---|---|---|
-| `P1` | 決定と要求 | 未通過 | - |
-| `P2` | 判定の実装と確認 | 未通過 | - |
+| `P1` | 決定と要求 | ✅ 通過済 | - |
+| `P2` | 判定の実装と確認 | 未通過 | [TASK-120](specs/TASK-120.md) (`open`) |

@@ -13,6 +13,7 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 | ADR | `accepted` | 108 |
 | ADR | `superseded` | 11 |
 | TASK | `done` | 99 |
+| TASK | `open` | 1 |
 | NOTE | `open` | 5 |
 | MS | `active` | 2 |
 | MS | `done` | 1 |
@@ -349,6 +350,7 @@ graph LR
   TASK_115["TASK-115#58; 分野 E のうち、SDD の拡張の ADR 2件と、提案35〜37 の決定を仕分ける"]
   TASK_116["TASK-116#58; 分野 C のうち、適合 fixture と harness の ADR 8件を仕分ける"]
   TASK_117["TASK-117#58; 分野 C のうち、Gate、CI、性能の ADR 12件を仕分ける"]
+  TASK_120["TASK-120#58; 技術仕様と決定記録を変える PR を通常経路にし、そのリンクを軽い経路でも確かめる"]
   TECH_001["TECH-001#58; 用語集の多義語書き分け・訳語決定・改訂履歴・識別子改名表"]
   TECH_002["TECH-002#58; システム構成"]
   TECH_003["TECH-003#58; 品質属性と安全境界"]
@@ -1252,6 +1254,8 @@ graph LR
   TASK_117 -->|x-plan| PLAN_031
   TASK_117 -->|related| REQ_040
   TASK_117 -->|requires| TASK_113
+  TASK_120 -->|x-plan| PLAN_032
+  TASK_120 -->|addresses| REQ_015
   TECH_001 -->|related| REQ_009
   TECH_001 -->|related| REQ_015
   TECH_001 -->|related| REQ_018
