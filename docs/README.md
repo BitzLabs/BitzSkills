@@ -9,15 +9,18 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 | 種別 | 状態 | 件数 |
 |---|---|---|
 | REQ | `approved` | 39 |
+| REQ | `draft` | 1 |
 | TECH | `approved` | 28 |
 | ADR | `accepted` | 106 |
+| ADR | `proposed` | 1 |
 | ADR | `superseded` | 11 |
 | TASK | `done` | 94 |
 | MS | `active` | 1 |
 | MS | `done` | 1 |
-| MS | `planned` | 1 |
+| MS | `planned` | 2 |
 | PLAN | `active` | 2 |
 | PLAN | `done` | 28 |
+| PLAN | `draft` | 1 |
 
 ## 章立て目次
 
@@ -168,9 +171,11 @@ graph LR
   ADR_115["ADR-115#58; レビューと委譲の手順の正本を配布するスキルの参照資料に置く"]
   ADR_116["ADR-116#58; 導入の定義をこのリポジトリに置き、組合せのタグで版を固定する"]
   ADR_117["ADR-117#58; 常に守る決まりのひな形をプラグインごとに配布し、このリポジトリでも同じものを使う"]
+  ADR_118["ADR-118#58; ADR と NOTE を除いても、仕様だけで守ることが分かる構成にする"]
   MS_001["MS-001#58; 提案43 第4段（前半）#58; .spec/ 正本化と CI 鮮度検査の確立"]
   MS_002["MS-002#58; 提案43 第4段（後半）#58; ドメイン別厳密 Spec 化と実装・テストのリファイン"]
   MS_003["MS-003#58; 製品7スキルの評価基盤の確立と品質確認"]
+  MS_004["MS-004#58; ADR と NOTE を除いても、仕様だけで成り立つ構成にする"]
   PLAN_001["PLAN-001#58; 文書のつながりを調べるコマンドを加える（E04）"]
   PLAN_002["PLAN-002#58; 実地の利用で見つけた使いにくさを直す（E03の発見、0.12.0）"]
   PLAN_003["PLAN-003#58; スキルをこのリポジトリの作業に反映し、実地で試す"]
@@ -201,6 +206,7 @@ graph LR
   PLAN_028["PLAN-028#58; bitz-sdd に、ほかのブランチも見て番号の空きと重なりを確かめる ids を加える（提案50 W7）"]
   PLAN_029["PLAN-029#58; レビューと委譲の手順を配布するスキルへ移し、AGENTS.md を絞る（提案50 の段3）"]
   PLAN_030["PLAN-030#58; スキルと CLI を、ほかのプロジェクトに導入して使えるようにする（提案52）"]
+  PLAN_031["PLAN-031#58; 文書の役割の規則を決め、今ある ADR を仕分ける"]
   REQ_003["REQ-003#58; 明示reportの保存先をsymlinkへ逸らさない"]
   REQ_004["REQ-004#58; 仕様文書と拡張の文書のつながりを調べる"]
   REQ_005["REQ-005#58; 実地の利用で見つけたbitz-sddの使いにくさを直す"]
@@ -238,6 +244,7 @@ graph LR
   REQ_037["REQ-037#58; ほかのプロジェクトが、書かれた手順だけでスキルと CLI を導入し更新できる"]
   REQ_038["REQ-038#58; 常に守る決まりのひな形を、承認を得て導入先の規則の文書に入れられる"]
   REQ_039["REQ-039#58; スキルと CLI を使って気付いたことを、作業の経過に同じ書式で残せる"]
+  REQ_040["REQ-040#58; 決定と検討の記録を除いても、仕様だけで守ることが分かる"]
   TASK_001["TASK-001#58; 明示reportの保存をdirectory fd基準の操作へ改める"]
   TASK_002["TASK-002#58; linksとgraphの規範とスキーマを書く"]
   TASK_003["TASK-003#58; linksとgraphのfixtureを作る"]
@@ -706,17 +713,26 @@ graph LR
   ADR_117 -->|related| ADR_033
   ADR_117 -->|related| ADR_115
   ADR_117 -->|related| ADR_116
+  ADR_118 -->|related| ADR_033
+  ADR_118 -->|related| ADR_039
+  ADR_118 -->|related| REQ_040
   MS_001 -->|related| REQ_009
   MS_001 -->|related| REQ_010
   MS_001 -->|related| REQ_011
   MS_001 -->|related| REQ_015
   MS_002 -->|after| MS_001
+  MS_002 -->|after| MS_004
   MS_002 -->|related| REQ_007
   MS_002 -->|related| REQ_008
   MS_002 -->|related| REQ_013
   MS_003 -->|related| ADR_068
   MS_003 -->|related| ADR_092
   MS_003 -->|related| ADR_093
+  MS_004 -->|related| ADR_118
+  MS_004 -->|related| MS_002
+  MS_004 -->|related| MS_003
+  MS_004 -->|related| PLAN_030
+  MS_004 -->|related| REQ_040
   PLAN_001 -->|exit| REQ_004
   PLAN_002 -->|exit| REQ_005
   PLAN_003 -->|exit| REQ_006
@@ -824,6 +840,10 @@ graph LR
   PLAN_030 -->|exit| REQ_038
   PLAN_030 -->|exit| REQ_039
   PLAN_030 -->|related| TECH_005
+  PLAN_031 -->|related| ADR_118
+  PLAN_031 -->|serves| MS_004
+  PLAN_031 -->|exit| REQ_040
+  PLAN_031 -->|related| REQ_040
   REQ_011 -->|related| REQ_010
   REQ_015 -->|related| REQ_009
   REQ_015 -->|related| REQ_010
@@ -879,6 +899,8 @@ graph LR
   REQ_038 -->|related| REQ_035
   REQ_038 -->|related| REQ_036
   REQ_039 -->|related| REQ_033
+  REQ_040 -->|related| REQ_004
+  REQ_040 -->|related| REQ_011
   TASK_001 -->|addresses| REQ_003
   TASK_002 -->|x-plan| PLAN_001
   TASK_002 -->|addresses| REQ_004

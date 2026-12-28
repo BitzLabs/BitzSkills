@@ -9,6 +9,7 @@ graph LR
   MS_001["MS-001#58; 提案43 第4段（前半）#58; .spec/ 正本化と CI 鮮度検査の確立"]
   MS_002["MS-002#58; 提案43 第4段（後半）#58; ドメイン別厳密 Spec 化と実装・テストのリファイン"]
   MS_003["MS-003#58; 製品7スキルの評価基盤の確立と品質確認"]
+  MS_004["MS-004#58; ADR と NOTE を除いても、仕様だけで成り立つ構成にする"]
   PLAN_001["PLAN-001#58; 文書のつながりを調べるコマンドを加える（E04）"]
   PLAN_001_P1["PLAN-001/P1#58; 要件と規範"]
   PLAN_001_P2["PLAN-001/P2#58; 実装と案内"]
@@ -117,6 +118,9 @@ graph LR
   PLAN_030_P3["PLAN-030/P3#58; 導入の道筋を直す"]
   PLAN_030_P4["PLAN-030/P4#58; 常に守る決まりを配布し、このリポジトリでも使う"]
   PLAN_030_P5["PLAN-030/P5#58; 気付きを仕分ける"]
+  PLAN_031["PLAN-031#58; 文書の役割の規則を決め、今ある ADR を仕分ける"]
+  PLAN_031_P1["PLAN-031/P1#58; 決定と要求"]
+  PLAN_031_P2["PLAN-031/P2#58; 今ある ADR の仕分け"]
   TASK_002["TASK-002#58; linksとgraphの規範とスキーマを書く"]
   TASK_003["TASK-003#58; linksとgraphのfixtureを作る"]
   TASK_004["TASK-004#58; linksとgraphを実装する"]
@@ -215,6 +219,7 @@ graph LR
   MS_001 -->|serves| PLAN_014
   MS_001 -->|serves| PLAN_016
   MS_003 -->|serves| PLAN_026
+  MS_004 -->|serves| PLAN_031
   PLAN_001 -->|phase| PLAN_001_P1
   PLAN_001 -->|phase| PLAN_001_P2
   PLAN_001_P1 -->|task| TASK_002
@@ -386,6 +391,8 @@ graph LR
   PLAN_030_P3 -->|task| TASK_106
   PLAN_030_P3 -->|task| TASK_107
   PLAN_030_P3 -->|task| TASK_108
+  PLAN_031 -->|phase| PLAN_031_P1
+  PLAN_031 -->|phase| PLAN_031_P2
 ```
 
 ## マイルストーン一覧
@@ -395,6 +402,7 @@ graph LR
 | [MS-001](archive/MS-001.md) | 提案43 第4段（前半）: .spec/ 正本化と CI 鮮度検査の確立 | `done` | - |
 | [MS-002](specs/MS-002.md) | 提案43 第4段（後半）: ドメイン別厳密 Spec 化と実装・テストのリファイン | `planned` | - |
 | [MS-003](specs/MS-003.md) | 製品7スキルの評価基盤の確立と品質確認 | `active` | - |
+| [MS-004](specs/MS-004.md) | ADR と NOTE を除いても、仕様だけで成り立つ構成にする | `planned` | - |
 
 ## 計画と進捗
 
@@ -625,3 +633,10 @@ graph LR
 | `P3` | 導入の道筋を直す | ✅ 通過済 | [TASK-105](archive/TASK-105.md) (`done`), [TASK-106](archive/TASK-106.md) (`done`), [TASK-107](archive/TASK-107.md) (`done`), [TASK-108](archive/TASK-108.md) (`done`) |
 | `P4` | 常に守る決まりを配布し、このリポジトリでも使う | 未通過 | - |
 | `P5` | 気付きを仕分ける | 未通過 | - |
+
+### [PLAN-031](specs/PLAN-031.md): 文書の役割の規則を決め、今ある ADR を仕分ける (`draft`)
+
+| 段階 | タイトル | 通過 | 担当 TASK |
+|---|---|---|---|
+| `P1` | 決定と要求 | 未通過 | - |
+| `P2` | 今ある ADR の仕分け | 未通過 | - |
