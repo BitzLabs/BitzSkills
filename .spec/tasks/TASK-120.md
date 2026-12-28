@@ -1,7 +1,7 @@
 ---
 id: "TASK-120"
 title: "技術仕様と決定記録を変える PR を通常経路にし、そのリンクを軽い経路でも確かめる"
-status: "open"
+status: "done"
 relations:
   addresses: [REQ-015:AC-03, REQ-015:AC-07, REQ-015:AC-09]
 changes:

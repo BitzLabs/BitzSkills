@@ -14,7 +14,7 @@
 | 状態 | `active` |
 | 元パス | `.spec/plans/PLAN-032.md` |
 | 宣言関係 | exit: [REQ-015](REQ-015.md), related: [ADR-119](ADR-119.md), related: [PLAN-031](PLAN-031.md), related: [REQ-015](REQ-015.md), serves: [MS-004](MS-004.md) |
-| 逆引き関係 | x-plan ← [TASK-120](TASK-120.md) (`PLAN-032`) |
+| 逆引き関係 | x-plan ← [TASK-120](../archive/TASK-120.md) (`PLAN-032`) |
 
 
 # PLAN-032 監査と試験が読む仕様を変える PR で、全件の検査を動かす
