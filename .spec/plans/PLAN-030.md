@@ -58,6 +58,17 @@ phases:
       - quality: {scope: phase}
       - manual: "見本のプロジェクトに、P1 で導入できると分かった CLI ごとにスキルを導入し、`bitz` と `bitz-sdd` を導入できた。確かめられなかった CLI は、README と TECH-005 に、確かめていないと書いた"
       - manual: "版のタグを付けた後に（利用者がタグを見送ると決めた場合は、手順を直した後に）、README と TECH-005 に書いた手順のままで、もう一度導入できた"
+    passed:
+      commit: "69c2a475b3fb257dab5662cae9d957004dda3261"
+      at: "2026-12-28"
+      by: "Hide"
+      manual:
+        - condition: "見本のプロジェクトに、P1 で導入できると分かった CLI ごとにスキルを導入し、`bitz` と `bitz-sdd` を導入できた。確かめられなかった CLI は、README と TECH-005 に、確かめていないと書いた"
+          result: "確認した。問題ない"
+        - condition: "版のタグを付けた後に（利用者がタグを見送ると決めた場合は、手順を直した後に）、README と TECH-005 に書いた手順のままで、もう一度導入できた"
+          result: "確認した。問題ない"
+      notes:
+        - "検査の変更（.github/workflows/ci.yml、.spec/requirements/REQ-037.md、.spec/requirements/REQ-039.md、ほか 5 件）: 確認した。問題ない"
   - id: P4
     title: "常に守る決まりを配布し、このリポジトリでも使う"
     exit:
