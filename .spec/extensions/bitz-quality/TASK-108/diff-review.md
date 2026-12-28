@@ -238,3 +238,49 @@
 ### 読んだ資料
 
 第1回から変わったもの: README 76b80e7d9d9e、`agents/release.md` af1d836df9c0、`AGENTS.md` 9a525e5cf404、REQ-037 ffab0f1a9ceb、TASK-108 104c14e4fc89、試験 79b510720bb8 の差分、`rounds.md`、JOURNAL、`tests.txt`
+
+## 第3回（2026-12-28、差分の再レビュー。統合する前まで）
+
+- 対象: 92212eee84f1b357b499efdc4247dab45e9608a4。前の回の対象: f07a99c05。基準は同じ。作業ツリーの未追跡は、第3回の依頼文だけ
+- 判定: `ready_with_conditions`（この回の範囲だけ）。critical 0、major 0、minor 1（第2回から残る R2-1）、info 1（新しい R3-1）。TASK-108 の全体の受入れは判定していない
+- 担当: 第1回と第2回の続き。R2-2 の直しは担当の案とほぼ同じなので、案にない形の囲みも当てた
+
+### 条件
+
+| 担当 | 内容 | いつまでに |
+|---|---|---|
+| 頼む側 | R2-1: `.claude/settings.json`に記録されることを、導入の前後の差分で確かめて記録する。確かめられなければ文を消す | `published-install`の時 |
+
+統合の前までの条件はない。
+
+### 前の回の所見
+
+| 所見 | 結果 |
+|---|---|
+| R2-1 | 残る。`published-install`で記録を採ると`rounds.md`に書かれている |
+| R2-2 | 解消。`sh`の囲み、言語のない囲み、文の中の`gh repo clone`を見つける。属性の付いた囲み、字下げした囲み、文の中の`uvx`と`pipx`も見つける。今の README は通る |
+| R2-3 | 手順7に確かめ方が足され、「公開する前の」が残る点は解消。README にタグを書く案は採らないので、手順6から7までの間、前の版を確かめた文が残る。手順7で直るので、所見として残さない |
+
+第1回の R1-4 で通った悪い例のうち、手順の行の抜け4つ、版の直し忘れ2つ、`checkout main`、`git pull`、定義の余分な項目3つを当て直し、すべて見つけた。
+`skills-v0.1.1`に正しく進めた写しで23件が通った（R1-3）。
+
+### R3-1 info: `~~~`の囲みと、閉じる行の後に空白がある囲みは見ない
+
+- 場所: `tests/skills/test_plugin_distribution.py`の`FENCE`
+- 根拠: README の「Codex」の見出しの前に、`~~~sh`の囲みの`git pull`と、閉じる行の終わりに空白を付けた囲みの`git pull`を足すと、どちらも通った
+- 今の README にはなく、この書き方もしていない。導入のコマンドは`INSTALL`が囲みによらず見つけるので、直さなくてよい
+
+### 実行した検査
+
+| 検査 | 結果 |
+|---|---|
+| `bitz check TASK-108` | `passed`、終了0 |
+| `bitz-sdd lint` | error 0、warning 68（前の回と同じ数）、終了0 |
+| `bitz-sdd doc build --check` | 更新0件、終了0 |
+| `test_plugin_distribution.py` | 23件、終了0。`tests/skills`の全件は、変えたのがこの試験だけなので実行し直していない |
+| `skills_release_check.py --base origin/main --definition-change` | `skipped`（基準版に定義がない）、終了0 |
+| `git ls-remote` | タグと`main`は、前の回と同じ |
+
+検証の記録は e8d0560e7 で`passed`。その後の変更は、その記録だけである。
+評価を求められた2つの解釈は、変わらず妥当と考える。
+読んだ資料のうち変わったもの: 試験 b5553f38b1f8、`agents/release.md` 4d4e7349e955、`rounds.md`
