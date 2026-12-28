@@ -3,7 +3,7 @@
   "kind": "quality-review",
   "advisory": true,
   "decision": "ready_with_conditions",
-  "subjectCommit": "bef3fa65f7f445874f4e0cdcfc40f233e1271eab",
+  "subjectCommit": "94817c4e2b8a4f2496d80473c461e9e424712e41",
   "riskBand": "Q2",
   "riskAssessment": {
     "minimumBand": "Q2",
@@ -13,22 +13,24 @@
   "independence": {
     "independent": true,
     "implementationRunId": "a67313859127478df",
-    "reviewRunId": "TASK-120-review-1",
+    "reviewRunId": "TASK-120-review-2",
     "freshContext": true,
     "implementationPrivateHistoryInherited": false,
     "leadingConclusionProvided": false,
     "directChecks": [
-      "頼む側と作業者の会話を継がずに始めた、第1回の新しい担当である。利用者の短い発言（7件）、作者の分からない短い背景（1件）、規則、メモの一覧、Git の状態が自動で写されているが、対象が合格だという評価はない。経過と証拠にある自己評価は、データとして読み、自分の実行と突き合わせたので、leadingConclusionProvided を false とした",
-      "証拠を採った 78eb0774c と対象のコミットの差は、証拠3つ、verify の記録、経過だけだった。対象のコミットの後の1つは依頼文だけである。証拠の subjectCommit は、当てはまることを確かめたコミットを示す",
-      "tests/tools の14ファイルを1ファイルずつ実行し、328件が通過した。証拠と件数が合う。直す前の判定に戻すと、証拠と同じ67件が同じ内訳で失敗した",
-      "判定とリンクの試験と監査の道具に、欠陥を1つずつ入れた写し11通りを作り、どれも試験が失敗した（片方の置き場だけを除く、置き場そのもののパスを通す、深い階層を通す、似た名前を巻き込む、監査が計画を読む、見出しか先か状態を見ない、など）",
-      "PLAN-032 の P2 の manual の3つの場合を、別に書いたスクリプトで使い捨ての複製に作り直した。判定、監査、自己適用の試験の結果は、証拠と同じだった",
-      "AC-08: .spec/ の全ディレクトリをカーネルの inotify で見張り、自己適用でない試験（tests/tools の9ファイル、tests/bitz-core、tests/bitz-sdd、tests/bitz-github、tests/unit、tests/skills、fixture の道具の試験）と監査を実行した。中身が読まれたのは .spec/bitz.yaml、.spec/technical/、.spec/decisions/ だけだった。ほかに現れた1件は、この担当が見張りの間に読んだ verify の記録である。実行しなかった適合試験の実行器は、ソースを読み、リポジトリ自身の .spec/ を読まないことを確かめた",
-      "生成文書（docs/book、docs/specs、docs/archive と直下）も同じ方法で見張り、読まれたのは、技術仕様と決定記録が見出し付きで指す docs/specs/TECH-*.md の14件だけだった。この確認は、リンクの試験が軽い経路でも行う",
-      "リンクの試験と監査を、合成の文書4,000組に当てて比べた。違いは、状態を引用符で囲んだ場合だけだった。実物では、どちらも795件（318と477）、違反0件で、承認済みの決定記録の集合も同じである",
-      "変えた関数の分岐を測り直し、4/4、6/6、2/2 で、通っていない分岐は0件だった。変えた範囲のインポートを読み、判定の道具が標準ライブラリだけに依存し、循環がないことを確かめた。tests/tools は ArchCheck の対象の外なので、直接の確認で代えた",
-      "ci.yml の差は注釈だけで、ジョブの構成と必須のチェックは変わっていない。REQ-015 は draft に戻してコミットした後に改訂し、承認されている",
-      "bitz check --full、bitz-sdd lint（警告だけ）、doc build --check、ids check は終了0。bitz check TASK-120 は、P2 の基準（557c36605）に対し、実装のコミット 2d488d22d で passed、対象のコミットでは生成文書8件だけを理由に failed になる。coreResults には全体の検査を入れた",
+      "第2回は、第1回の担当の続きである。頼む側と作業者の会話は継いでいない。R1-1 の自分の案（rglob）が採られている。文脈に写されたものは第1回と同じ種類で、対象が合格だという評価はなく、leadingConclusionProvided を false とした",
+      "第1回の対象 bef3fa65f からの差分をすべて読んだ。リンクの試験、品質計画の1項、証拠、経過、レビューと検証の記録だけで、判定の道具、その試験、ci.yml、REQ-015、ADR、生成文書に差はない",
+      "採り直した証拠を自分で実行し直した。tests/tools の14ファイル、329件が通過し、監査のリンクは795件（318と477）で違反0件、3つの再現の結果も同じだった。branches.md の対象の2ファイルは、計測の後に変わっていない",
+      "加わった試験は、技術仕様と決定記録のどちらを glob に戻しても失敗した。実物の対象は、直す前と同じ28件と108件である",
+      "今の対象のきれいな複製で、context、check --full、verify（50件）を実行し、どれも passed だった。lint、doc build --check、ids check は終了0。bitz check TASK-120（基準 557c36605）は、生成文書8件だけを理由に failed になる",
+      "第1回: 判定とリンクの試験と監査の道具に、欠陥を1つずつ入れた写し11通りを作り、どれも試験が失敗した（片方の置き場だけを除く、置き場そのもののパスを通す、深い階層を通す、似た名前を巻き込む、監査が計画を読む、見出しか先か状態を見ない、など）",
+      "第1回: PLAN-032 の P2 の manual の3つの場合を、別に書いたスクリプトで使い捨ての複製に作り直した。判定、監査、自己適用の試験の結果は、証拠と同じだった",
+      "第1回: AC-08: .spec/ の全ディレクトリをカーネルの inotify で見張り、自己適用でない試験（tests/tools の9ファイル、tests/bitz-core、tests/bitz-sdd、tests/bitz-github、tests/unit、tests/skills、fixture の道具の試験）と監査を実行した。中身が読まれたのは .spec/bitz.yaml、.spec/technical/、.spec/decisions/ だけだった。ほかに現れた1件は、この担当が見張りの間に読んだ verify の記録である。実行しなかった適合試験の実行器は、ソースを読み、リポジトリ自身の .spec/ を読まないことを確かめた",
+      "第1回: 生成文書（docs/book、docs/specs、docs/archive と直下）も同じ方法で見張り、読まれたのは、技術仕様と決定記録が見出し付きで指す docs/specs/TECH-*.md の14件だけだった。この確認は、リンクの試験が軽い経路でも行う",
+      "第1回: リンクの試験と監査を、合成の文書4,000組に当てて比べた。違いは、状態を引用符で囲んだ場合だけだった。実物では、どちらも795件（318と477）、違反0件で、承認済みの決定記録の集合も同じである",
+      "第1回: 変えた関数の分岐を測り直し、4/4、6/6、2/2 で、通っていない分岐は0件だった。変えた範囲のインポートを読み、判定の道具が標準ライブラリだけに依存し、循環がないことを確かめた。tests/tools は ArchCheck の対象の外なので、直接の確認で代えた",
+      "第1回: ci.yml の差は注釈だけで、ジョブの構成と必須のチェックは変わっていない。REQ-015 は draft に戻してコミットした後に改訂し、承認されている",
+      "第1回: 直す前の判定に戻すと、証拠と同じ67件が同じ内訳で失敗した",
       "requirements の証拠は、照合した一次文書の REQ-015 を指す。照合の結果は、この一覧と所見にある",
       "読んだ手順の版: AGENTS.md 9a525e5cf、agents/reviewer.md c5fa837f5、quality-review の SKILL.md 25e9bb747、reviewer-conduct.md 2d85de6c4、independence-and-evidence.md 0d8d3feb8、quality-plan の structure-and-tests.md 17b0ab901"
     ]
@@ -49,62 +51,62 @@
     {
       "evidenceId": "route-tests",
       "source": ".spec/extensions/bitz-quality/TASK-120/evidence/tests.md",
-      "sha256": "b8fc89b714a813594e96c3821f68e566235e80ad31f54a5be423d0f815fa8e2e",
-      "subjectCommit": "bef3fa65f7f445874f4e0cdcfc40f233e1271eab"
+      "sha256": "f6eccf3e8f1422512c70fc1638d2e8f124216470ff92da4750c5379380a61679",
+      "subjectCommit": "94817c4e2b8a4f2496d80473c461e9e424712e41"
     },
     {
       "evidenceId": "audit-paths",
       "source": ".spec/extensions/bitz-quality/TASK-120/evidence/tests.md",
-      "sha256": "b8fc89b714a813594e96c3821f68e566235e80ad31f54a5be423d0f815fa8e2e",
-      "subjectCommit": "bef3fa65f7f445874f4e0cdcfc40f233e1271eab"
+      "sha256": "f6eccf3e8f1422512c70fc1638d2e8f124216470ff92da4750c5379380a61679",
+      "subjectCommit": "94817c4e2b8a4f2496d80473c461e9e424712e41"
     },
     {
       "evidenceId": "link-tests",
       "source": ".spec/extensions/bitz-quality/TASK-120/evidence/tests.md",
-      "sha256": "b8fc89b714a813594e96c3821f68e566235e80ad31f54a5be423d0f815fa8e2e",
-      "subjectCommit": "bef3fa65f7f445874f4e0cdcfc40f233e1271eab"
+      "sha256": "f6eccf3e8f1422512c70fc1638d2e8f124216470ff92da4750c5379380a61679",
+      "subjectCommit": "94817c4e2b8a4f2496d80473c461e9e424712e41"
     },
     {
       "evidenceId": "tools-tests",
       "source": ".spec/extensions/bitz-quality/TASK-120/evidence/tests.md",
-      "sha256": "b8fc89b714a813594e96c3821f68e566235e80ad31f54a5be423d0f815fa8e2e",
-      "subjectCommit": "bef3fa65f7f445874f4e0cdcfc40f233e1271eab"
+      "sha256": "f6eccf3e8f1422512c70fc1638d2e8f124216470ff92da4750c5379380a61679",
+      "subjectCommit": "94817c4e2b8a4f2496d80473c461e9e424712e41"
     },
     {
       "evidenceId": "reproduction",
       "source": ".spec/extensions/bitz-quality/TASK-120/evidence/reproduction.md",
-      "sha256": "66a79e68975c444657a27746383d6f1ce6a54b5ac2bfa6bcebeaf064df1dc024",
-      "subjectCommit": "bef3fa65f7f445874f4e0cdcfc40f233e1271eab"
+      "sha256": "490225e694a89af37f7d9b9340b20b174f5a3130e7f9f55af1ccfe95cd22f977",
+      "subjectCommit": "94817c4e2b8a4f2496d80473c461e9e424712e41"
     },
     {
       "evidenceId": "branch-measurement",
       "source": ".spec/extensions/bitz-quality/TASK-120/evidence/branches.md",
-      "sha256": "d18906192f7008e922abab938270ebf5c1334802e1d8b041b6ad050a888479b2",
-      "subjectCommit": "bef3fa65f7f445874f4e0cdcfc40f233e1271eab"
+      "sha256": "c8e4d7b02f3d2f392296f6382786aa11a9c517f46b4564807f6e24240d029210",
+      "subjectCommit": "94817c4e2b8a4f2496d80473c461e9e424712e41"
     },
     {
       "evidenceId": "branch-explanation",
       "source": ".spec/extensions/bitz-quality/TASK-120/evidence/branches.md",
-      "sha256": "d18906192f7008e922abab938270ebf5c1334802e1d8b041b6ad050a888479b2",
-      "subjectCommit": "bef3fa65f7f445874f4e0cdcfc40f233e1271eab"
+      "sha256": "c8e4d7b02f3d2f392296f6382786aa11a9c517f46b4564807f6e24240d029210",
+      "subjectCommit": "94817c4e2b8a4f2496d80473c461e9e424712e41"
     },
     {
       "evidenceId": "dependency-review",
       "source": ".spec/extensions/bitz-quality/TASK-120/evidence/branches.md",
-      "sha256": "d18906192f7008e922abab938270ebf5c1334802e1d8b041b6ad050a888479b2",
-      "subjectCommit": "bef3fa65f7f445874f4e0cdcfc40f233e1271eab"
+      "sha256": "c8e4d7b02f3d2f392296f6382786aa11a9c517f46b4564807f6e24240d029210",
+      "subjectCommit": "94817c4e2b8a4f2496d80473c461e9e424712e41"
     },
     {
       "evidenceId": "quality-plan",
       "source": ".spec/extensions/bitz-quality/TASK-120/plan.json",
-      "sha256": "7f19c81959fede186c82e3b67c9f702b386c74ddcc6287aac2db4955e3aa2737",
-      "subjectCommit": "bef3fa65f7f445874f4e0cdcfc40f233e1271eab"
+      "sha256": "0b87cfd74e976bbcbeed5ca84f9c2e383dc799f097c8f7ba00510bdc70defe52",
+      "subjectCommit": "94817c4e2b8a4f2496d80473c461e9e424712e41"
     },
     {
       "evidenceId": "requirements",
       "source": ".spec/requirements/REQ-015.md",
       "sha256": "84eefa6621e08331a80e80514e944218cb07df6924442ff0d7c891c83d0e7692",
-      "subjectCommit": "bef3fa65f7f445874f4e0cdcfc40f233e1271eab"
+      "subjectCommit": "94817c4e2b8a4f2496d80473c461e9e424712e41"
     }
   ],
   "missingEvidenceIds": [],
@@ -114,8 +116,8 @@
       "status": "passed",
       "exitCode": 0,
       "source": "stdout",
-      "sha256": "7d9fa5a997918d6e74d247415d99b1fe64c6fe7ebd16dbe4069d3249de0e76ee",
-      "subjectCommit": "bef3fa65f7f445874f4e0cdcfc40f233e1271eab",
+      "sha256": "a0c6c64ac413192aef7bc77cb4e65dd8adecf00b34415d72887496d5a7b71874",
+      "subjectCommit": "94817c4e2b8a4f2496d80473c461e9e424712e41",
       "role": "current_gate",
       "roleReason": "対象のコミットのきれいな複製で、担当が実行した",
       "argv": [
@@ -142,7 +144,7 @@
         ],
         "contextDigest": "sha256:b80b22c4c595f376b80aa87f5da8ad4124fdd80e3ef5b76db51be1852142edfd",
         "revision": {
-          "commit": "bef3fa65f7f445874f4e0cdcfc40f233e1271eab",
+          "commit": "94817c4e2b8a4f2496d80473c461e9e424712e41",
           "dirty": false
         },
         "resolution": {
@@ -349,7 +351,7 @@
           },
           "adjacent": []
         },
-        "durationMs": 401,
+        "durationMs": 445,
         "diagnostics": []
       },
       "stderr": ""
@@ -359,8 +361,8 @@
       "status": "passed",
       "exitCode": 0,
       "source": "stdout",
-      "sha256": "73290263f547df9f0ca1d7610624827304f17887a3795b4beb403bdf7ff1e478",
-      "subjectCommit": "bef3fa65f7f445874f4e0cdcfc40f233e1271eab",
+      "sha256": "861da0bbca9bda72d31ba8ae5d73925e48e4c97a69e4bf2518db23bd1d87757e",
+      "subjectCommit": "94817c4e2b8a4f2496d80473c461e9e424712e41",
       "role": "current_gate",
       "roleReason": "対象のコミットのきれいな複製で、担当が実行した",
       "argv": [
@@ -384,12 +386,12 @@
         },
         "revision": {
           "base": "6bbb5b7d9cc5d3695e0849d1b9d1191b20d96aeb",
-          "commit": "bef3fa65f7f445874f4e0cdcfc40f233e1271eab",
+          "commit": "94817c4e2b8a4f2496d80473c461e9e424712e41",
           "dirty": false
         },
         "checkedDocumentCount": 287,
         "checkedStatementCount": 399,
-        "durationMs": 831,
+        "durationMs": 786,
         "diagnostics": []
       },
       "stderr": ""
@@ -399,8 +401,8 @@
       "status": "passed",
       "exitCode": 0,
       "source": "stdout",
-      "sha256": "7367190cc1158029c504172034f3c5efdfe71119931e134bde0f983307c9804f",
-      "subjectCommit": "bef3fa65f7f445874f4e0cdcfc40f233e1271eab",
+      "sha256": "3ba39a3cc26cf5daf88b63ee7b0ec9dc907a94c25379f09745d924a6a674a933",
+      "subjectCommit": "94817c4e2b8a4f2496d80473c461e9e424712e41",
       "role": "current_gate",
       "roleReason": "対象のコミットのきれいな複製で、担当が実行した",
       "argv": [
@@ -437,7 +439,7 @@
           }
         ],
         "revision": {
-          "commit": "bef3fa65f7f445874f4e0cdcfc40f233e1271eab",
+          "commit": "94817c4e2b8a4f2496d80473c461e9e424712e41",
           "dirty": false
         },
         "commands": [
@@ -474,13 +476,13 @@
             "exitCode": 0,
             "timeoutSeconds": 300,
             "stdoutExcerpt": "",
-            "stderrExcerpt": ".................................................\n----------------------------------------------------------------------\nRan 49 tests in 3.946s\n\nOK\n",
+            "stderrExcerpt": "..................................................\n----------------------------------------------------------------------\nRan 50 tests in 3.995s\n\nOK\n",
             "stdoutTruncated": false,
             "stderrTruncated": false,
-            "durationMs": 4076
+            "durationMs": 4226
           }
         ],
-        "durationMs": 4425,
+        "durationMs": 4610,
         "diagnostics": []
       },
       "stderr": ""
@@ -491,28 +493,28 @@
       "severity": "minor",
       "location": "tests/tools/test_self_spec_links_spec.py:76、79",
       "impact": "R1-1: 直下の文書だけを見るので、.spec/technical/ と .spec/decisions/ の下のディレクトリに置いた文書の切れたリンクを見逃す。AC-09 は .spec/technical/ の文書を対象とし、判定と Core は下の階層も扱う。監査も同じく直下だけを見るので、どちらの経路でも見つからない。今は下の階層に文書がないので、実害はない",
-      "evidence": "切れたリンクを持つ .spec/technical/sub/TECH-900.md を加えると、bitz check は文書の数に入れるが、リンクの試験と監査は通った。glob を rglob に替えると、試験は失敗し、実物では通った",
-      "resolved": false
+      "evidence": "切れたリンクを持つ .spec/technical/sub/TECH-900.md を加えると、bitz check は文書の数に入れるが、リンクの試験と監査は通った。glob を rglob に替えると、試験は失敗し、実物では通った。第2回で確認: ef27930a9 で2か所を rglob に替え、下の階層の試験を加えた。どちらを戻しても試験が失敗する",
+      "resolved": true
     },
     {
       "severity": "minor",
       "location": ".spec/journal/TASK-120.md:5、11",
       "impact": "R1-2: REQ、PLAN、TASK の草案で sdd-plan を使ったことも、使わない理由も書いていない。委譲した作業を受け取った時の sdd-implement も同じである。AGENTS.md の「呼ぶ時点」は、草案の分を最初の TASK の最初の記録に書くことを求める",
-      "evidence": "経過の全文と、基準から対象までのコミットの本文を読んだ。記録にあるのは、着手の時の sdd-implement と quality-plan だけだった",
-      "resolved": false
+      "evidence": "経過の全文と、基準から対象までのコミットの本文を読んだ。記録にあるのは、着手の時の sdd-implement と quality-plan だけだった。第2回で確認: 経過に、使ったスキルと、行わなかった手順が書かれた",
+      "resolved": true
     },
     {
       "severity": "minor",
       "location": ".spec/extensions/bitz-quality/TASK-120/plan.json:368",
       "impact": "R1-3: 品質計画の openQuestions に、ひな形の「TODO: 対象コミット・リスク観点・必須証拠を確定する」が残っている。どれも確定済みなので、計画が未確定に見える",
-      "evidence": "計画の risk と evidencePlan は埋まっており、証拠も取得済みである",
-      "resolved": false
+      "evidence": "計画の risk と evidencePlan は埋まっており、証拠も取得済みである。第2回で確認: 13df0ed0f で、ひな形の文が消え、openQuestions は空になった",
+      "resolved": true
     },
     {
       "severity": "info",
       "location": "tests/tools/test_self_spec_links_spec.py:8",
       "impact": "R1-4: リンクの規則を監査と試験の2か所に書いており、ずれを見つける仕組みがない。監査の側には、試験も直すという注記がない",
-      "evidence": "両方のソースを読み、4,000組の合成の入力で今は一致することを確かめた",
+      "evidence": "両方のソースを読み、4,000組の合成の入力で今は一致することを確かめた。頼む側は、監査が TASK の範囲の外なので直さないと決めた（rounds.md）。info なので受け入れられる",
       "resolved": false
     },
     {
@@ -528,19 +530,16 @@
       "impact": "R1-6: 2つの置き場だけを変えた PR が GitHub の上で通常経路になることは、この PR では確かめられない。PLAN-032 に理由と、統合の後に見ることが書いてある",
       "evidence": "この PR は判定の道具も変えるので、必ず通常経路になる。手元のマージのコミットでは、通常経路と判定された",
       "resolved": false
+    },
+    {
+      "severity": "info",
+      "location": ".spec/journal/TASK-120.md:17",
+      "impact": "R2-1: 最初の実装では、書込みの前の implement の context の取得と digest の照合をしていない。後から補えない手順の抜けである。今の対象の要求と実装の一致には影響が見つかっていない",
+      "evidence": "経過にその旨が書かれている。今の対象で context、check、verify を実行し、どれも passed だった",
+      "resolved": false
     }
   ],
   "conditions": [
-    {
-      "action": "R1-1 を直すか、直下だけを見る限界として受け入れるかを決める",
-      "owner": "司令塔",
-      "dueOrDecisionPoint": "TASK-120 を done にする前"
-    },
-    {
-      "action": "R1-2 の使ったスキルか使わない理由を経過に書き、R1-3 の openQuestions を直す。plan.json を直したら、この記録の quality-plan の証拠も確かめ直す",
-      "owner": "司令塔",
-      "dueOrDecisionPoint": "TASK-120 を done にする前"
-    },
     {
       "action": "R1-5 の6ファイルと理由を PR の本文に書く",
       "owner": "司令塔",
