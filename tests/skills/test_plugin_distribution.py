@@ -296,8 +296,9 @@ def guide_commands(published, core):
     }
 
 
-FENCE = re.compile(r"^( *)```text\n(.*?)^ *```$", re.MULTILINE | re.DOTALL)
-COMMAND = re.compile(r"`((?:claude|codex|agy|git|uv|pip|bitz|bitz-sdd) [^`]+)`")
+# 囲みは、言語の名前によらず調べる
+FENCE = re.compile(r"^( *)```[^\n`]*\n(.*?)^ *```$", re.MULTILINE | re.DOTALL)
+COMMAND = re.compile(r"`((?:claude|codex|agy|git|gh|uv|uvx|pipx?|bitz|bitz-sdd) [^`]+)`")
 
 
 def section(text, heading):
@@ -379,7 +380,10 @@ class DistributionTests(unittest.TestCase):
                     self.assertTrue(guide_problems({**self.files, "README.md": readme.replace(body, body.replace(command, "", 1))}))
             with self.subTest(heading=heading, extra=True):
                 self.assertTrue(guide_problems({**self.files, "README.md": readme.replace(body, body + "\n`git pull` を実行します。\n")}))
-                self.assertTrue(guide_problems({**self.files, "README.md": readme.replace(body, body + "\n```text\ngit -C ~/bitzskills checkout main\n```\n")}))
+                self.assertTrue(guide_problems({**self.files, "README.md": readme.replace(body, body + "\n`gh repo clone BitzLabs/BitzSkills` を実行します。\n")}))
+                for language in ("text", "sh", ""):
+                    extra = f"\n```{language}\ngit -C ~/bitzskills checkout main\n```\n"
+                    self.assertTrue(guide_problems({**self.files, "README.md": readme.replace(body, body + extra)}))
         published = definition_ref(self.files)
         for old, new in ((f"| CLI `bitz` | {core} |", "| CLI `bitz` | 1.0.1 |"), (f"| `{published}` |", "| `skills-v0.0.9` |"), (f"@v{core}#", "@v1.1.99#"), ("### Codex\n", "### 別の CLI\n"),
                          ("ほかの版では確かめていません。", ""), ("## 必要なもの\n", "## 必要なもの\n\n`uv tool install x`\n")):

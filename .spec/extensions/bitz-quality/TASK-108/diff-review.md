@@ -156,3 +156,85 @@
 
 `AGENTS.md` 14e2b4dec5bc、`agents/reviewer.md` c5fa837f5ec0、`agents/review-process.md` 0957c0406e0a、`agents/release.md` a6cbea43bd9c、`quality-review`の`SKILL.md` 25e9bb74743a、`reviewer-conduct.md` 2d85de6c4795、
 `independence-and-evidence.md` 0d8d3feb8fdf、REQ-037 51c5d0a7b02c、TASK-108 5460234350fc、ADR-116 c3923c3b99e9、TECH-005 §1 cc8cbd360ad4、提案52 §6〜§9 の関わる所 c610841f3e22、TASK-107 と TASK-108 の`evidence/`、TASK-108 の JOURNAL、`plan.json`、検証の記録
+
+## 第2回（2026-12-28、差分の再レビュー。統合する前まで）
+
+- 対象: f07a99c059163a2be513bdf0ff4b9039ed9a7efb。前の回の対象: 61c4d48b3。基準は同じ。作業ツリーの未追跡は、第2回の依頼文だけ
+- 判定: `ready_with_conditions`（この回の範囲だけ）。critical 0、major 0、minor 2、info 1。TASK-108 の全体の受入れは、第1回と同じく判定していない
+- 担当: 第1回の続き。第1回の自分の案の多くが採られているので、案の文も検分の対象とした
+- 前の回からの差分に、`plugins/`と`.claude-plugin/`の変更はない
+
+### 条件
+
+| 担当 | 内容 | いつまでに |
+|---|---|---|
+| 頼む側 | R2-1 の文を、実際の動作で確かめて記録する。確かめられなければ文を消す | `published-install`の時 |
+| 頼む側 | R2-2 を直すか、直さない理由を書く | 次の組合せのタグに定義を進める前 |
+
+### 前の回の所見
+
+| 所見 | 結果 |
+|---|---|
+| R1-1 | 解消。囲みは`remove`だけになり、登録を外す条件と、先に外した時に起きることが書かれた。提案52 §6.5 と合う |
+| R1-2 | 解消。更新の2か所が GitHub の README を指し、手元の README が1つ前の版であることも書かれた |
+| R1-3 | 解消。写しで`skills-v0.1.1`のタグを付け、定義、README の版、Codex の版、日付を進めて、23件が通った。続けて Core を`1.1.1`に進めても23件が通った。`bitz-sdd`の表示の版だけを古くすると失敗した |
+| R1-4 | ほぼ解消。手順の抜けは再起動の説明のほか、版の直し忘れ、`checkout main`、`git pull`、定義の余分な項目を見つけるようになった。残りは R2-2 |
+| R1-5 | 解消。受入条件の文は変わらず、`Verification`の古い予定だけが消えた。意味の変更ではないと考える |
+| R1-6、R1-7、R1-9 | 解消 |
+| R1-8 | 文は足されたが、確かめた記録がない（R2-1） |
+| R1-10 | 手順7に足された。残りは R2-3 |
+
+### R2-1 minor: `.claude/settings.json`に記録されることを、確かめた記録がないまま、事実として書いている
+
+- 場所: `README.md` 34行
+- 根拠: 第1回の R1-8 は、担当の理解であり試していないこと、`published-install`の時に差分を見て書くことを示した。TASK-107 と TASK-108 の証拠と提案52 に、導入の前後でプロジェクトのファイルを比べた記録は見つからない
+- 影響: 正しい見込みは高いが、違えば、利用者がコミットするファイルを取り違える
+- 案: `published-install`で、導入の前後に見本のプロジェクトの`git status --short`と、増えたファイルの名前を記録する。違えば文を直す
+
+### R2-2 minor: 「過不足なく」比べる試験が、`text`でない囲みと、`gh`などのコマンドを見ない
+
+- 場所: `tests/skills/test_plugin_distribution.py`の`FENCE`、`COMMAND`、`guide_problems`の説明の文
+- 根拠: README の「Codex」の見出しの前に次を1つずつ足し、肯定の試験4つを実行した。どれも通った
+  - 言語が`sh`の囲みに`git -C ~/bitzskills checkout main`
+  - 言語のない囲みに`git -C ~/bitzskills pull`
+  - 文の中の`` `gh repo clone BitzLabs/BitzSkills` ``
+- 影響: 今の README にはない。`main`の先端に替える手順（AC-08）が、囲みの言語を変えただけで通る。`uv tool install`などの導入のコマンドは、囲みによらず`INSTALL`が見つける。
+  囲みでも印でもない地の文のコマンド（`gh repo clone`、`git  clone`、`uv -q tool install`など）も通るが、そこまで求めなくてよいと考える
+- 案: `FENCE`の始まりを`` ```[^\n]*\n ``にし、`COMMAND`の名前に`gh`、`uvx`、`pipx`を足す
+- 案の確認: 写しで直すと、今の README では23件が通り、上の3つを見つけた
+
+### R2-3 info: 「確かめた CLI」の文が、次の版に進めた直後に事実と違う
+
+- 場所: `README.md` 119行、`agents/release.md`の手順6と7
+- 具体例: 手順6で README を`skills-v0.1.1`に進めると、手順7で直すまで、0.1.0 を確かめた日の「公開する前の同じ内容で」が、0.1.1 を確かめたように読める。手順7は「日付と版」だけを挙げるので、公開した手順で確かめた後も「公開する前の」が残りうる
+- 案: README を「2026-12-28 に、`skills-v0.1.0` と同じ内容で、公開する前に、…」とし、手順7を「日付、版、確かめ方」とする。ただし、今の`test_next_release_passes_only_when_everything_moves`は README のタグをすべて置き換えるので、この文にタグを書くなら、試験もそろえる
+- 案の確認: していない
+
+### 場面
+
+- b. **1つに決まる**。第1回の答えと同じで、版とコマンドを見る場所が GitHub の README に定まった
+- c. **1つに決まる**。README の17行、81行、109行のタグと、106行の`bitz-sdd`の版を直し、定義の4つの`ref`を同じ変更で進める。統合の後に導入を確かめ、「確かめた CLI」の日付と版を次の変更で直す（`agents/release.md`の手順6、7）。
+  1か所でもタグか`bitz-sdd`の版を直し忘れると、試験が失敗する
+
+### 実行した検査
+
+| 検査 | 結果 |
+|---|---|
+| `bitz check TASK-108` | `passed`、終了0 |
+| `bitz-sdd lint` | error 0、warning 68（第1回と同じ数）、終了0 |
+| `bitz-sdd doc build --check` | 更新0件、終了0 |
+| `tests/skills`の全件（`test_plugin_distribution.py`の23件を含む） | 558件、終了0 |
+| `skills_release_check.py --base origin/main --definition-change` | `skipped`（基準版に定義がない）、終了0 |
+| `bitz-sdd scope --base origin/main` | `passed`、範囲の外0件 |
+| `git ls-remote` | タグと`main`は、第1回と同じ |
+
+検証の記録は 089ef7b82 で`passed`。その後の変更は、記録と JOURNAL だけである。
+
+### 確かめていないこと
+
+- 公開した定義からの導入、GitHub からの CLI の取得、案内の URL（`published-install`）
+- 評価を求められた2つの解釈は、第1回から変わらず妥当と考える（1つ目は R2-3 を添える）
+
+### 読んだ資料
+
+第1回から変わったもの: README 76b80e7d9d9e、`agents/release.md` af1d836df9c0、`AGENTS.md` 9a525e5cf404、REQ-037 ffab0f1a9ceb、TASK-108 104c14e4fc89、試験 79b510720bb8 の差分、`rounds.md`、JOURNAL、`tests.txt`
