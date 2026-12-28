@@ -1,7 +1,7 @@
 ---
 id: "TASK-117"
 title: "分野 C のうち、Gate、CI、性能の ADR 12件を仕分ける"
-status: "open"
+status: "done"
 relations:
   addresses: []
   requires: [TASK-113]

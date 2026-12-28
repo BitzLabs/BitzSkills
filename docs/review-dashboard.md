@@ -45,3 +45,7 @@
 | ID | 状態 | タイトル |
 |---|---|---|
 | [NOTE-001](specs/NOTE-001.md) | `open` | ADR 10件の仕分けの試行 |
+| [NOTE-002](specs/NOTE-002.md) | `open` | 分野 E のスキル、評価、運用の ADR の仕分け |
+| [NOTE-003](specs/NOTE-003.md) | `open` | SDD の拡張の ADR 2件と提案35〜37 の決定の仕分け |
+| [NOTE-004](specs/NOTE-004.md) | `open` | 適合 fixture と harness の ADR 8件の仕分け |
+| [NOTE-005](specs/NOTE-005.md) | `open` | Gate、CI、性能の ADR 12件の仕分け |

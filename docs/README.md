@@ -12,8 +12,8 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 | TECH | `approved` | 28 |
 | ADR | `accepted` | 107 |
 | ADR | `superseded` | 11 |
-| TASK | `done` | 95 |
-| NOTE | `open` | 1 |
+| TASK | `done` | 99 |
+| NOTE | `open` | 5 |
 | MS | `active` | 2 |
 | MS | `done` | 1 |
 | MS | `planned` | 1 |
@@ -175,6 +175,10 @@ graph LR
   MS_003["MS-003#58; 製品7スキルの評価基盤の確立と品質確認"]
   MS_004["MS-004#58; ADR と NOTE を除いても、仕様だけで成り立つ構成にする"]
   NOTE_001["NOTE-001#58; ADR 10件の仕分けの試行"]
+  NOTE_002["NOTE-002#58; 分野 E のスキル、評価、運用の ADR の仕分け"]
+  NOTE_003["NOTE-003#58; SDD の拡張の ADR 2件と提案35〜37 の決定の仕分け"]
+  NOTE_004["NOTE-004#58; 適合 fixture と harness の ADR 8件の仕分け"]
+  NOTE_005["NOTE-005#58; Gate、CI、性能の ADR 12件の仕分け"]
   PLAN_001["PLAN-001#58; 文書のつながりを調べるコマンドを加える（E04）"]
   PLAN_002["PLAN-002#58; 実地の利用で見つけた使いにくさを直す（E03の発見、0.12.0）"]
   PLAN_003["PLAN-003#58; スキルをこのリポジトリの作業に反映し、実地で試す"]
@@ -339,6 +343,10 @@ graph LR
   TASK_107["TASK-107#58; 見本のプロジェクトで2系の導入を確かめ、利用者の環境の1系を外す"]
   TASK_108["TASK-108#58; 組合せのタグを付け、導入の定義と手順を公開する"]
   TASK_113["TASK-113#58; 性質の違う ADR 10件で、仕分けの方法を試す"]
+  TASK_114["TASK-114#58; 分野 E のうち、スキル、評価、運用の ADR 9件を仕分ける"]
+  TASK_115["TASK-115#58; 分野 E のうち、SDD の拡張の ADR 2件と、提案35〜37 の決定を仕分ける"]
+  TASK_116["TASK-116#58; 分野 C のうち、適合 fixture と harness の ADR 8件を仕分ける"]
+  TASK_117["TASK-117#58; 分野 C のうち、Gate、CI、性能の ADR 12件を仕分ける"]
   TECH_001["TECH-001#58; 用語集の多義語書き分け・訳語決定・改訂履歴・識別子改名表"]
   TECH_002["TECH-002#58; システム構成"]
   TECH_003["TECH-003#58; 品質属性と安全境界"]
@@ -746,6 +754,51 @@ graph LR
   NOTE_001 -->|related| ADR_118
   NOTE_001 -->|related| REQ_040
   NOTE_001 -->|related| TASK_113
+  NOTE_002 -->|analyzes| ADR_020
+  NOTE_002 -->|analyzes| ADR_060
+  NOTE_002 -->|analyzes| ADR_068
+  NOTE_002 -->|analyzes| ADR_092
+  NOTE_002 -->|analyzes| ADR_093
+  NOTE_002 -->|analyzes| ADR_097
+  NOTE_002 -->|analyzes| ADR_110
+  NOTE_002 -->|analyzes| ADR_111
+  NOTE_002 -->|analyzes| ADR_114
+  NOTE_002 -->|analyzes| ADR_118
+  NOTE_002 -->|related| NOTE_001
+  NOTE_002 -->|related| REQ_040
+  NOTE_002 -->|related| TASK_114
+  NOTE_003 -->|analyzes| ADR_091
+  NOTE_003 -->|analyzes| ADR_095
+  NOTE_003 -->|analyzes| ADR_096
+  NOTE_003 -->|related| NOTE_001
+  NOTE_003 -->|related| REQ_040
+  NOTE_003 -->|related| TASK_115
+  NOTE_004 -->|analyzes| ADR_046
+  NOTE_004 -->|analyzes| ADR_048
+  NOTE_004 -->|analyzes| ADR_050
+  NOTE_004 -->|analyzes| ADR_051
+  NOTE_004 -->|analyzes| ADR_080
+  NOTE_004 -->|analyzes| ADR_085
+  NOTE_004 -->|analyzes| ADR_094
+  NOTE_004 -->|analyzes| ADR_099
+  NOTE_004 -->|related| NOTE_001
+  NOTE_004 -->|related| REQ_040
+  NOTE_004 -->|related| TASK_116
+  NOTE_005 -->|analyzes| ADR_052
+  NOTE_005 -->|analyzes| ADR_056
+  NOTE_005 -->|analyzes| ADR_057
+  NOTE_005 -->|analyzes| ADR_058
+  NOTE_005 -->|analyzes| ADR_059
+  NOTE_005 -->|analyzes| ADR_069
+  NOTE_005 -->|analyzes| ADR_077
+  NOTE_005 -->|analyzes| ADR_088
+  NOTE_005 -->|analyzes| ADR_089
+  NOTE_005 -->|analyzes| ADR_107
+  NOTE_005 -->|analyzes| ADR_109
+  NOTE_005 -->|analyzes| ADR_112
+  NOTE_005 -->|related| NOTE_001
+  NOTE_005 -->|related| REQ_040
+  NOTE_005 -->|related| TASK_117
   PLAN_001 -->|exit| REQ_004
   PLAN_002 -->|exit| REQ_005
   PLAN_003 -->|exit| REQ_006
@@ -1174,6 +1227,18 @@ graph LR
   TASK_113 -->|related| ADR_118
   TASK_113 -->|x-plan| PLAN_031
   TASK_113 -->|related| REQ_040
+  TASK_114 -->|x-plan| PLAN_031
+  TASK_114 -->|related| REQ_040
+  TASK_114 -->|requires| TASK_113
+  TASK_115 -->|x-plan| PLAN_031
+  TASK_115 -->|related| REQ_040
+  TASK_115 -->|requires| TASK_113
+  TASK_116 -->|x-plan| PLAN_031
+  TASK_116 -->|related| REQ_040
+  TASK_116 -->|requires| TASK_113
+  TASK_117 -->|x-plan| PLAN_031
+  TASK_117 -->|related| REQ_040
+  TASK_117 -->|requires| TASK_113
   TECH_001 -->|related| REQ_009
   TECH_001 -->|related| REQ_015
   TECH_001 -->|related| REQ_018
