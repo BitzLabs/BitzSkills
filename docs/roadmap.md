@@ -659,9 +659,9 @@ graph LR
 | `P1` | 決定と要求 | ✅ 通過済 | - |
 | `P2` | 今ある文書の仕分け | 未通過 | [TASK-113](archive/TASK-113.md) (`done`), [TASK-114](archive/TASK-114.md) (`done`), [TASK-115](archive/TASK-115.md) (`done`), [TASK-116](archive/TASK-116.md) (`done`), [TASK-117](archive/TASK-117.md) (`done`) |
 
-### [PLAN-032](specs/PLAN-032.md): 監査と試験が読む仕様を変える PR で、全件の検査を動かす (`active`)
+### [PLAN-032](archive/PLAN-032.md): 監査と試験が読む仕様を変える PR で、全件の検査を動かす (`done`)
 
 | 段階 | タイトル | 通過 | 担当 TASK |
 |---|---|---|---|
 | `P1` | 決定と要求 | ✅ 通過済 | - |
-| `P2` | 判定の実装と確認 | 未通過 | [TASK-120](archive/TASK-120.md) (`done`) |
+| `P2` | 判定の実装と確認 | ✅ 通過済 | [TASK-120](archive/TASK-120.md) (`done`) |

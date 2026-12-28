@@ -14,7 +14,7 @@
 | 状態 | `active` |
 | 元パス | `.spec/plans/PLAN-031.md` |
 | 宣言関係 | exit: [REQ-040](REQ-040.md), related: [ADR-118](ADR-118.md), related: [REQ-040](REQ-040.md), serves: [MS-004](MS-004.md) |
-| 逆引き関係 | related ← [PLAN-032](PLAN-032.md) (`PLAN-031`), x-plan ← [TASK-113](../archive/TASK-113.md) (`PLAN-031`), x-plan ← [TASK-114](../archive/TASK-114.md) (`PLAN-031`), x-plan ← [TASK-115](../archive/TASK-115.md) (`PLAN-031`), x-plan ← [TASK-116](../archive/TASK-116.md) (`PLAN-031`), x-plan ← [TASK-117](../archive/TASK-117.md) (`PLAN-031`) |
+| 逆引き関係 | related ← [PLAN-032](../archive/PLAN-032.md) (`PLAN-031`), x-plan ← [TASK-113](../archive/TASK-113.md) (`PLAN-031`), x-plan ← [TASK-114](../archive/TASK-114.md) (`PLAN-031`), x-plan ← [TASK-115](../archive/TASK-115.md) (`PLAN-031`), x-plan ← [TASK-116](../archive/TASK-116.md) (`PLAN-031`), x-plan ← [TASK-117](../archive/TASK-117.md) (`PLAN-031`) |
 
 
 # PLAN-031 文書の役割の規則を決め、今ある文書を仕分ける
