@@ -223,6 +223,11 @@ graph LR
   TASK_116["TASK-116#58; 分野 C のうち、適合 fixture と harness の ADR 8件を仕分ける"]
   TASK_117["TASK-117#58; 分野 C のうち、Gate、CI、性能の ADR 12件を仕分ける"]
   TASK_120["TASK-120#58; 技術仕様と決定記録を変える PR を通常経路にし、そのリンクを軽い経路でも確かめる"]
+  TASK_121["TASK-121#58; 分野 A のうち、仕様文書、規範文、関係、状態の ADR 19件を仕分ける"]
+  TASK_122["TASK-122#58; 分野 A のうち、Core の操作の ADR 19件を仕分ける"]
+  TASK_123["TASK-123#58; 分野 B の、複合ワークスペースと Git の読取りの ADR 17件を仕分ける"]
+  TASK_124["TASK-124#58; 分野 D と F の、実行環境、配布、置き換え済みの ADR と、ADR-119 を仕分ける"]
+  TASK_125["TASK-125#58; 仕様の委ねる文の全件と、更新を続けている提案資料の行き先を一覧にする"]
   MS_001 -->|serves| PLAN_011
   MS_001 -->|serves| PLAN_013
   MS_001 -->|serves| PLAN_014
@@ -408,6 +413,11 @@ graph LR
   PLAN_031_P2 -->|task| TASK_115
   PLAN_031_P2 -->|task| TASK_116
   PLAN_031_P2 -->|task| TASK_117
+  PLAN_031_P2 -->|task| TASK_121
+  PLAN_031_P2 -->|task| TASK_122
+  PLAN_031_P2 -->|task| TASK_123
+  PLAN_031_P2 -->|task| TASK_124
+  PLAN_031_P2 -->|task| TASK_125
   PLAN_032 -->|phase| PLAN_032_P1
   PLAN_032 -->|phase| PLAN_032_P2
   PLAN_032_P2 -->|task| TASK_120
@@ -657,7 +667,7 @@ graph LR
 | 段階 | タイトル | 通過 | 担当 TASK |
 |---|---|---|---|
 | `P1` | 決定と要求 | ✅ 通過済 | - |
-| `P2` | 今ある文書の仕分け | 未通過 | [TASK-113](archive/TASK-113.md) (`done`), [TASK-114](archive/TASK-114.md) (`done`), [TASK-115](archive/TASK-115.md) (`done`), [TASK-116](archive/TASK-116.md) (`done`), [TASK-117](archive/TASK-117.md) (`done`) |
+| `P2` | 今ある文書の仕分け | 未通過 | [TASK-113](archive/TASK-113.md) (`done`), [TASK-114](archive/TASK-114.md) (`done`), [TASK-115](archive/TASK-115.md) (`done`), [TASK-116](archive/TASK-116.md) (`done`), [TASK-117](archive/TASK-117.md) (`done`), [TASK-121](specs/TASK-121.md) (`open`), [TASK-122](specs/TASK-122.md) (`open`), [TASK-123](specs/TASK-123.md) (`open`), [TASK-124](specs/TASK-124.md) (`open`), [TASK-125](specs/TASK-125.md) (`open`) |
 
 ### [PLAN-032](archive/PLAN-032.md): 監査と試験が読む仕様を変える PR で、全件の検査を動かす (`done`)
 
