@@ -29,11 +29,11 @@
 - **成果物**: 承認された ADR-119 と REQ-015。
 - **承認が要る点**: ADR-119 の `accepted`、REQ-015 の `approved`、本書の `active`。
 - 承認と同じ作業で、ADR-056、107、109、112 の `Notes` と `Revision History` に改訂を記録し、章立ての設定に ADR-119 を加える。
-- P1 と P2 は、1つのブランチと1つの PR で行う。P1 だけの PR は、直す前の判定で軽い経路になり、監査が動かないためである。
+- P1 と P2 は、1つのブランチと1つの PR で行う。P1 だけの PR は、直す前の判定で軽い経路になり、監査が動かないためである。P1 の通過の記録がコミットの ID を持つので、マージコミットで統合する。
 
 ## P2: 判定の実装と確認
 
-- **すること**: 1つの TASK（Q2）で行う。
+- **すること**: 1つの TASK（Q2）で行う。`addresses` は REQ-015 の AC-03、AC-07、AC-09 とする。AC-08 は完了条件に入れ、独立の検分で確かめる。
   - 判定の道具（`tests/tools/ci_changes.py`）が、`.spec/technical/` と `.spec/decisions/` の配下を軽い経路の対象から外す。
   - 判定の試験（`tests/tools/test_ci_changes.py`）に、2つの置き場、似た名前の置き場、ほかの文書と混ざる場合、監査の道具のソースに書かれた置き場との照合を加える。監査の道具は `jsonschema` が要るので読み込まず、構文として読む。
   - 技術仕様と承認済みの決定記録のリンクを確かめる自己適用の試験（`tests/tools/test_self_<対象>_spec.py`）を加える。
@@ -64,6 +64,7 @@ PLAN-030 の P4 は、REQ-036、REQ-038、ADR-115 と `agents/` を変える。`
 | `TERM-EARS-006` | 理由 | `[REASON]`, `reason` | `SHOULD`の理由。`MUST`と`MAY`には付けない |
 | `TERM-OPS-001` | 検査 | `check` | 仕様文書、関係、トレース、Gitの差分を静的に検査する操作 |
 | `TERM-REL-001` | 関係 | `relations`, `relation` | 文書から文書または規範文への型付きの参照 |
+| `TERM-REL-002` | 関係型 | `requires`, `refines`, `addresses`, `supersedes`, `related` | 関係の種類。本文では識別子で書く |
 | `TERM-SPEC-003` | 要求（REQ） | `REQ`, `kind: requirement` | 利用者が期待する振る舞い、または制約を記述する中心的な契約 |
 | `TERM-SPEC-005` | 決定記録（ADR） | `ADR`, `kind: decision` | 重要な判断と理由の記録。実装パスやテストコマンドを所有しない |
 | `TERM-SPEC-006` | タスク（TASK） | `TASK`, `kind: task` | 進行中の作業を一時的に分割したもの。要求やIssueの代わりではない |
