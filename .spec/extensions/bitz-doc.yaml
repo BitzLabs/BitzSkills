@@ -226,6 +226,7 @@ chapters:
       - "ADR-116"
       - "ADR-117"
       - "ADR-118"
+      - "ADR-119"
 appendices:
   - title: "表記規則"
     source: "docs/表記規則.md"
