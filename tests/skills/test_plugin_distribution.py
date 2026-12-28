@@ -1,4 +1,4 @@
-"""4つのプラグインを、このリポジトリの外に導入して使える形か（REQ-037 の AC-03〜AC-05、AC-07、AC-08、ADR-116）の試験。
+"""4つのプラグインを、このリポジトリの外に導入して使える形か（REQ-037 の AC-01〜AC-05、AC-07、AC-08、ADR-116）の試験。
 
 どの判定も、ファイルの一覧と中身を受け取って問題の一覧を返す関数とし、違反を1つ入れた写しで失敗することを確かめる。
 導入先で実際に開けるかは、見本のプロジェクトで人が確かめる。CLI とネットワークを使わない。
@@ -197,6 +197,8 @@ RELEASE = re.compile(rf"uv tool install {re.escape(HOME)}/releases/download/v(?P
 SOURCE = re.compile(rf"uv tool install \"git\+{re.escape(HOME)}@(?P<tag>[^#\"\s]+)#subdirectory=plugins/(?P<name>bitz-core|bitz-sdd)\"")
 PUBLISHED = re.compile(rf"(?:claude|codex) plugin marketplace add BitzLabs/BitzSkills|claude plugin install (?:{'|'.join(PLUGINS)})@bitzskills(?: --scope (?:project|user))?|"
                        rf"codex plugin add (?:{'|'.join(PLUGINS)})@bitzskills")
+CHECKOUT = re.compile(rf"git clone --branch (?P<tag>\S+) {re.escape(HOME)} ~/bitzskills")
+LOCAL_PLUGIN = re.compile(rf"agy plugin install ~/bitzskills/plugins/(?:{'|'.join(PLUGINS)})")
 LOCAL_WHEEL = "uv tool install ./bitz-<版>-py3-none-any.whl"  # TECH-005 の、照合してから手元のファイルを入れる例
 
 
@@ -231,7 +233,9 @@ def allowed_install(path, command, files, tags):
         if name == "bitz-sdd":
             return tag in tags and tag == published
         return tag in tags and core is not None and re.fullmatch(rf"v{re.escape(core)}\.\d+", tag) is not None
-    return published is not None and PUBLISHED.fullmatch(command) is not None
+    if match := CHECKOUT.fullmatch(command):
+        return match["tag"] in tags and match["tag"] == published
+    return published is not None and (PUBLISHED.fullmatch(command) or LOCAL_PLUGIN.fullmatch(command)) is not None
 
 
 def install_problems(files, tags):
@@ -243,6 +247,97 @@ def install_problems(files, tags):
         for command in install_commands(python_strings(text) if path.endswith(".py") else text):
             if not allowed_install(path, command, files, tags):
                 problems.append(f"{path}: 許していない導入の手順がある: {command}")
+    return problems
+
+
+def definition_problems(files, tags):
+    """AC-02: 定義は、`plugins/` の4つだけを載せ、存在する同じ組合せのタグで固定する。"""
+    if DEFINITION not in files:
+        return ["導入の定義がない"]
+    data = json.loads(files[DEFINITION])
+    extra = set(data) - {"name", "description", "owner", "plugins"} | {key for plugin in data["plugins"] for key in set(plugin) - {"name", "description", "source"}}
+    if extra:
+        return [f"決めていない項目がある: {sorted(extra)}"]
+    problems = [] if data.get("name") == "bitzskills" and data.get("owner", {}).get("name") == "BitzLabs" else ["名前か所有者が違う"]
+    here = sorted(path.split("/")[1] for path in files if re.fullmatch(r"plugins/[^/]+/plugin\.json", path))
+    if sorted(plugin.get("name") for plugin in data["plugins"]) != here or here != sorted(PLUGINS):
+        problems.append("載せているプラグインが、plugins/ の4つと違う")
+    refs = {str(plugin["source"].get("ref")) for plugin in data["plugins"]}
+    if len(refs) != 1 or not all(re.fullmatch(r"skills-v\d+\.\d+\.\d+", ref) and ref in tags for ref in refs):
+        problems.append("存在する1つの組合せのタグを指していない")
+    for plugin in data["plugins"]:
+        expected = {"source": "git-subdir", "url": f"{HOME}.git", "path": f"plugins/{plugin.get('name')}", "ref": plugin["source"].get("ref")}
+        if plugin["source"] != expected or not plugin.get("description"):
+            problems.append(f"{plugin.get('name')}: 取得元の形が違う")
+    return problems
+
+
+def guide_commands(published, core):
+    """ルートの README の節ごとに、囲みに書くコマンド（順もこのとおり）と、文の中に書くコマンド。"""
+    return {
+        "### Claude Code": ([
+            "claude plugin marketplace add BitzLabs/BitzSkills", "claude plugin install bitz-core@bitzskills --scope project",
+            "claude plugin install bitz-sdd@bitzskills --scope project", "claude plugin marketplace update bitzskills",
+            "claude plugin update bitz-sdd@bitzskills --scope project", "claude plugin uninstall bitz-sdd@bitzskills --scope project",
+        ], ["claude plugin marketplace remove bitzskills"]),
+        "### Codex": ([
+            "codex plugin marketplace add BitzLabs/BitzSkills", "codex plugin add bitz-core@bitzskills", "codex plugin add bitz-sdd@bitzskills",
+            "codex plugin remove bitz-sdd@bitzskills",
+        ], ["codex plugin marketplace upgrade bitzskills", "codex plugin marketplace remove bitzskills"]),
+        "### Antigravity": ([
+            f"git clone --branch {published} {HOME} ~/bitzskills", "agy plugin install ~/bitzskills/plugins/bitz-core",
+            "agy plugin install ~/bitzskills/plugins/bitz-sdd", "git -C ~/bitzskills fetch origin tag <タグ>", "git -C ~/bitzskills checkout <タグ>",
+        ], ["agy plugin uninstall bitz-sdd"]),
+        "### CLI `bitz` と `bitz-sdd`": ([
+            f"uv tool install {HOME}/releases/download/v{core}/bitz-{core}-py3-none-any.whl",
+            f'uv tool install "git+{HOME}@v{core}#subdirectory=plugins/bitz-core"',
+            f'uv tool install "git+{HOME}@{published}#subdirectory=plugins/bitz-sdd"',
+        ], ["pip install bitz", "uv tool install bitz", "bitz --version", "bitz-sdd --version", "uv tool upgrade", "uv tool uninstall bitz", "uv tool uninstall bitz-sdd"]),
+    }
+
+
+# 囲みは、言語の名前によらず調べる
+FENCE = re.compile(r"^( *)```[^\n`]*\n(.*?)^ *```$", re.MULTILINE | re.DOTALL)
+COMMAND = re.compile(r"`((?:claude|codex|agy|git|gh|uv|uvx|pipx?|bitz|bitz-sdd) [^`]+)`")
+
+
+def section(text, heading):
+    if f"\n{heading}\n" not in text:
+        return ""
+    return re.split(r"\n#{2,3} ", text.split(f"\n{heading}\n", 1)[1], maxsplit=1)[0]
+
+
+def guide_problems(files):
+    """AC-01: ルートの README に、CLI ごとの手順と確かめた版があり、プラグインの README がその URL を示す。
+
+    コマンドは、公開している版から作った一覧と、過不足なく、順も同じことを見る。
+    """
+    readme = files["README.md"]
+    status = section(readme, "## 公開の状況")
+    shown = re.search(r"^\| CLI `bitz` \| (\d+\.\d+\.\d+) \|$", status, re.MULTILINE)
+    published = definition_ref(files)
+    if shown is None or published is None or f"| `{published}` |" not in status:
+        return ["公開の状況の版が、定義と違うか、ない"]
+    problems = []
+    for heading, (blocks, inline) in guide_commands(published, shown[1]).items():
+        body = section(readme, heading)
+        if [line.strip() for block in FENCE.finditer(body) for line in block[2].splitlines() if line.strip()] != blocks:
+            problems.append(f"{heading}: 囲みのコマンドが違う")
+        prose = FENCE.sub("", body)
+        if [command for command in COMMAND.findall(prose) if not re.fullmatch(r"bitz(?:-sdd)? \d+\.\d+\.\d+|agy plugin install", command)] != inline:
+            problems.append(f"{heading}: 文の中のコマンドが違う")
+        if not 0 <= body.find("- **更新**: ") < body.find("- **取り除く**: "):
+            problems.append(f"{heading}: 更新か、取り除くがない")
+    outside = readme
+    for heading in guide_commands(published, shown[1]):
+        outside = outside.replace(section(readme, heading), "")
+    if FENCE.search(outside) or COMMAND.search(outside):
+        problems.append("決めた節の外に、コマンドがある")
+    checked = section(readme, "### 確かめた CLI")
+    problems.extend(f"{name}: 確かめた版がない" for name in ("Claude Code", "Codex", "Antigravity") if not re.search(rf"^\| {name} \| \d+\.\d+\.\d+ \|$", checked, re.MULTILINE))
+    if not re.search(r"\d{4}-\d{2}-\d{2} に、", checked) or "ほかの AI の CLI と、ほかの版では確かめていません。" not in checked:
+        problems.append("確かめた日か、確かめていない CLI を示していない")
+    problems.extend(f"{name}: README がルートの README を示していない" for name in PLUGINS if f"({README_URL})" not in files.get(f"plugins/{name}/README.md", ""))
     return problems
 
 
@@ -263,8 +358,83 @@ class DistributionTests(unittest.TestCase):
     def appended(self, path, text):
         return {**self.files, path: self.files.get(path, "") + text}
 
+    def added_problems(self, path, text, tags):
+        """文を加えたことで増えた、導入の手順の問題。今の文書に問題がないことを前提にしない。"""
+        self.assertEqual(install_problems(self.files, tags), [])
+        return install_problems(self.appended(path, text), tags)
+
     def without(self, path):
         return {key: value for key, value in self.files.items() if key != path}
+
+    def test_ac01_root_readme_has_every_guide(self):
+        self.assertEqual(guide_problems(self.files), [])
+
+    def test_ac01_detects_missing_extra_and_old_guides(self):
+        readme = self.files["README.md"]
+        core = re.search(r"\| CLI `bitz` \| (\S+) \|", readme)[1]
+        for heading, (blocks, inline) in guide_commands(definition_ref(self.files), core).items():
+            body = section(readme, heading)
+            for command in (*blocks, *inline):
+                with self.subTest(heading=heading, command=command):
+                    self.assertIn(command, body)
+                    self.assertTrue(guide_problems({**self.files, "README.md": readme.replace(body, body.replace(command, "", 1))}))
+            with self.subTest(heading=heading, extra=True):
+                self.assertTrue(guide_problems({**self.files, "README.md": readme.replace(body, body + "\n`git pull` を実行します。\n")}))
+                self.assertTrue(guide_problems({**self.files, "README.md": readme.replace(body, body + "\n`gh repo clone BitzLabs/BitzSkills` を実行します。\n")}))
+                for language in ("text", "sh", ""):
+                    extra = f"\n```{language}\ngit -C ~/bitzskills checkout main\n```\n"
+                    self.assertTrue(guide_problems({**self.files, "README.md": readme.replace(body, body + extra)}))
+        published = definition_ref(self.files)
+        for old, new in ((f"| CLI `bitz` | {core} |", "| CLI `bitz` | 1.0.1 |"), (f"| `{published}` |", "| `skills-v0.0.9` |"), (f"@v{core}#", "@v1.1.99#"), ("### Codex\n", "### 別の CLI\n"),
+                         ("ほかの版では確かめていません。", ""), ("## 必要なもの\n", "## 必要なもの\n\n`uv tool install x`\n")):
+            with self.subTest(old=old):
+                self.assertTrue(guide_problems(self.changed("README.md", old, new)))
+        for name in PLUGINS:
+            with self.subTest(name=name):
+                self.assertTrue(guide_problems(self.changed(f"plugins/{name}/README.md", README_URL, HOME)))
+
+    def test_next_release_passes_only_when_everything_moves(self):
+        """次の版に正しく進めれば通り、1か所でも古いままなら失敗する。"""
+        old, new = definition_ref(self.files), "skills-v99.0.0"
+        tags = self.tags | {new}
+        moved = {**self.files, **{path: self.files[path].replace(old, new) for path in ("README.md", DEFINITION)}}
+        judge = lambda files: definition_problems(files, tags) + guide_problems(files) + install_problems(files, tags)
+        self.assertEqual(judge(moved), [])
+        for path in ("README.md", DEFINITION):
+            parts = self.files[path].split(old)
+            for index in range(len(parts) - 1):
+                with self.subTest(path=path, index=index):
+                    self.assertTrue(judge({**moved, path: "".join(part + (old if at == index else new) for at, part in enumerate(parts[:-1])) + parts[-1]}))
+
+    def test_ac01_shown_versions_match_the_published_tag(self):
+        manifest = subprocess.run(["git", "show", f"refs/tags/{definition_ref(self.files)}:plugins/bitz-sdd/plugin.json"], cwd=ROOT, check=True,
+                                  capture_output=True, text=True, timeout=60).stdout
+        shown = re.findall(r"`(bitz(?:-sdd)?) (\d+\.\d+\.\d+)` と表示", self.files["README.md"])
+        released = RELEASE.search(self.files["README.md"])["tag"]
+        self.assertEqual(sorted(shown), [("bitz", released), ("bitz-sdd", json.loads(manifest)["version"])])
+
+    def test_ac02_definition(self):
+        self.assertEqual(definition_problems(self.files, self.tags), [])
+
+    def test_ac02_detects_bad_definition(self):
+        def broken(change):
+            data = json.loads(self.files[DEFINITION])
+            change(data)
+            return {**self.files, DEFINITION: json.dumps(data)}
+        first = lambda data: data["plugins"][0]
+        changes = {
+            "名前": lambda data: data.update(name="other"), "所有者": lambda data: data["owner"].update(name="someone"),
+            "足りない": lambda data: data["plugins"].pop(), "多い": lambda data: data["plugins"].append({**first(data), "name": "bitz-ddd"}),
+            "重なり": lambda data: data["plugins"].append(first(data)), "タグがない": lambda data: first(data)["source"].update(ref="skills-v9.9.9"),
+            "ブランチ": lambda data: [plugin["source"].update(ref="main") for plugin in data["plugins"]], "Core のタグ": lambda data: first(data)["source"].update(ref="v1.1.0"),
+            "sha": lambda data: first(data)["source"].update(sha="0" * 40), "違うパス": lambda data: first(data)["source"].update(path="plugins/bitz-sdd"),
+            "違う所有者": lambda data: first(data)["source"].update(url="https://github.com/someone/BitzSkills.git"), "説明": lambda data: first(data).update(description=""),
+            "版": lambda data: first(data).update(version="9.9.9"), "hook": lambda data: first(data).update(hooks={}), "MCP": lambda data: data.update(mcpServers={}),
+        }
+        for name, change in changes.items():
+            with self.subTest(name):
+                self.assertTrue(definition_problems(broken(change), self.tags))
+        self.assertTrue(definition_problems(self.without(DEFINITION), self.tags))
 
     def test_ac03_manifests_match(self):
         self.assertEqual(manifest_problems(self.files), [])
@@ -339,48 +509,57 @@ class DistributionTests(unittest.TestCase):
 
     def test_ac08_detects_bad_commands(self):
         git = "uv tool install \"git+https://github.com/BitzLabs/BitzSkills{}#subdirectory=plugins/{}\""
-        tags = self.tags | {"skills-v0.1.0", "skills-v0.1.1", "v1.0.0"}
+        other = "skills-v99.0.0"  # あるが、公開していない組合せのタグ
+        tags = self.tags | {definition_ref(self.files), other, "v1.0.0"}
         bad = [git.format("", "bitz-core"), git.format("@main", "bitz-core"), git.format("@v1.1.99", "bitz-core"), git.format("@v1.0.0", "bitz-core"),
-               git.format("@skills-v0.1.0", "bitz-core"), git.format("@skills-v0.1.0", "bitz-sdd"), git.format("@bitz-sdd-v0.22.0", "bitz-sdd"),
+               git.format(f"@{other}", "bitz-core"), git.format(f"@{other}", "bitz-sdd"), git.format("@bitz-sdd-v0.22.0", "bitz-sdd"),
                git.format("@v1.1.0", "bitz-core").replace("BitzLabs", "someone"), git.format("@v1.1.0", "bitz-core").replace("github.com", "example.com"),
                git.format("@v1.1.0", "bitz-core").replace("uv tool install ", "uv tool install \\\n  ").replace("BitzLabs", "someone"),
                "uv tool install bitz", "uv tool install bitz-sdd", "pip install bitz", "pip3 install bitz", "python3 -m pip install bitz",
                "git clone https://github.com/someone/BitzSkills", "pipx install bitz", "uvx bitz", "uv tool run bitz", "uv add bitz",
-               "uv tool install ./plugins/bitz-sdd", "claude plugin marketplace add BitzLabs/BitzSkills", "claude plugin install bitz-sdd@bitzskills",
+               "uv tool install ./plugins/bitz-sdd", "claude plugin marketplace add someone/BitzSkills", "claude plugin install bitz-sdd@other",
+               "git clone https://github.com/BitzLabs/BitzSkills ~/bitzskills", "git clone --branch main https://github.com/BitzLabs/BitzSkills ~/bitzskills",
+               f"git clone --branch {other} https://github.com/BitzLabs/BitzSkills ~/bitzskills", "agy plugin install ~/other/plugins/bitz-sdd",
                f"uv tool install {HOME}/releases/download/v1.1.0/bitz-1.0.1-py3-none-any.whl",
                "uv tool install https://example.com/releases/download/v1.1.0/bitz-1.1.0-py3-none-any.whl"]
         for command in bad:
             for form in (command, f"導入するには`{command}`を実行します。", f"導入は{command}で行う", f"{command} の後に、`pip install bitz` を実行しないでください。",
                          f"`{command}` を使います。{WARNINGS[0]}", f"`{command}`を実行しない。"):
                 with self.subTest(form=form):
-                    self.assertTrue(install_problems(self.appended("README.md", f"\n{form}\n"), tags))
+                    self.assertTrue(self.added_problems("README.md", f"\n{form}\n", tags))
 
     def test_ac08_warnings_are_not_instructions(self):
         for warning in WARNINGS:
             with self.subTest(warning=warning):
                 self.assertEqual(install_problems(self.appended("README.md", f"\n{warning}\n"), self.tags), [])
                 self.assertTrue(any(warning in text for text in self.files.values()))
-                self.assertTrue(install_problems(self.appended("README.md", "\n" + warning.split("実行し")[0] + "実行する。\n"), self.tags))
+                self.assertTrue(self.added_problems("README.md", "\n" + warning.split("実行し")[0] + "実行する。\n", self.tags))
+
+    def test_ac08_without_a_definition_skills_are_not_installable(self):
+        problems = install_problems(self.without(DEFINITION), self.tags)
+        for command in ("claude plugin marketplace add", "codex plugin add", "agy plugin install", "git clone", "#subdirectory=plugins/bitz-sdd"):
+            with self.subTest(command=command):
+                self.assertTrue(any(command in problem for problem in problems))
+        self.assertFalse(any("bitz-core\"" in problem and "uv tool" in problem for problem in problems))
 
     def test_ac08_with_a_definition(self):
-        definition = json.dumps({"plugins": [{"source": {"ref": "skills-v0.1.0"}}]})
-        tags = self.tags | {"skills-v0.1.0", "skills-v0.1.1"}
+        published, other = definition_ref(self.files), "skills-v99.0.0"
+        tags = self.tags | {other}
         git = "uv tool install \"git+https://github.com/BitzLabs/BitzSkills@{}#subdirectory=plugins/bitz-sdd\""
-        cases = [(git.format("skills-v0.1.0"), True), (git.format("skills-v0.1.1"), False), ("claude plugin marketplace add BitzLabs/BitzSkills", True),
+        cases = [(git.format(published), True), (git.format(other), False), ("claude plugin marketplace add BitzLabs/BitzSkills", True),
                  ("claude plugin marketplace add BitzLabs/BitzSkills#main", False), ("codex plugin marketplace add BitzLabs/BitzSkills --ref main", False),
                  ("claude plugin marketplace add someone/Other", False), ("claude plugin install bitz-sdd@bitzskills --scope project", True),
                  ("codex plugin add bitz-quality@bitzskills", True), ("claude plugin install bitz-sdd@other", False), ("claude plugin install other@bitzskills", False)]
         for command, good in cases:
             with self.subTest(command=command):
-                files = {**self.appended("README.md", f"\n{command}\n"), DEFINITION: definition}
-                self.assertEqual(install_problems(files, tags) == [], good)
+                self.assertEqual(self.added_problems("README.md", f"\n{command}\n", tags) == [], good)
 
     def test_ac08_commands_only_in_the_root_readme(self):
         good = install_commands(self.files["README.md"])[0]
         for path in ("plugins/bitz-core/README.md", "plugins/bitz-sdd/skills/sdd-plan/SKILL.md", "plugins/bitz-sdd/spec/README.md", "plugins/bitz-sdd/a.yml", TECH):
             for command in (good, "uvx bitz", "pipx install bitz", "uv tool install git+https://github.com/BitzLabs/BitzSkills", "claude plugin install bitz-sdd"):
                 with self.subTest(path=path, command=command):
-                    self.assertTrue(install_problems(self.appended(path, f"\n{command}\n"), self.tags))
+                    self.assertTrue(self.added_problems(path, f"\n{command}\n", self.tags))
 
     def test_handoff_schema_copy_is_identical(self):
         copy = ROOT / "plugins/bitz-sdd/skills/sdd-implement/references/handoff.schema.json"

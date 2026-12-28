@@ -1,0 +1,49 @@
+{
+  "name": "bitzskills",
+  "description": "仕様を先に決めて AI と開発を進めるための、日本語のスキル",
+  "owner": {
+    "name": "BitzLabs"
+  },
+  "plugins": [
+    {
+      "name": "bitz-core",
+      "description": "仕様の検査、文脈の取得、テストの実行をする CLI bitz の操作のスキル",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/BitzLabs/BitzSkills.git",
+        "path": "plugins/bitz-core",
+        "ref": "skills-v0.1.0"
+      }
+    },
+    {
+      "name": "bitz-sdd",
+      "description": "仕様の計画、実装、進捗、完了の確認のスキル",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/BitzLabs/BitzSkills.git",
+        "path": "plugins/bitz-sdd",
+        "ref": "skills-v0.1.0"
+      }
+    },
+    {
+      "name": "bitz-quality",
+      "description": "品質計画と独立レビューのスキル",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/BitzLabs/BitzSkills.git",
+        "path": "plugins/bitz-quality",
+        "ref": "skills-v0.1.0"
+      }
+    },
+    {
+      "name": "bitz-github",
+      "description": "Git と GitHub の作業のスキルと、確認の道具",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/BitzLabs/BitzSkills.git",
+        "path": "plugins/bitz-github",
+        "ref": "skills-v0.1.0"
+      }
+    }
+  ]
+}

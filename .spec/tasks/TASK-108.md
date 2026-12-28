@@ -9,6 +9,7 @@ changes:
   - ".claude-plugin/marketplace.json"
   - "README.md"
   - "AGENTS.md"
+  - "agents/release.md"
   - ".spec/technical/TECH-005.md"
   - "docs/04.提案資料/31_スキル統合残件の開発計画と進捗.md"
   - "tests/skills/"
