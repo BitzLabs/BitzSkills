@@ -1,7 +1,7 @@
 ---
 id: "TASK-123"
 title: "分野 B の、複合ワークスペースと Git の読取りの ADR 17件を仕分ける"
-status: "open"
+status: "done"
 relations:
   addresses: []
   requires: [TASK-121, TASK-122]
