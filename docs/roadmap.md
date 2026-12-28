@@ -667,7 +667,7 @@ graph LR
 | 段階 | タイトル | 通過 | 担当 TASK |
 |---|---|---|---|
 | `P1` | 決定と要求 | ✅ 通過済 | - |
-| `P2` | 今ある文書の仕分け | 未通過 | [TASK-113](archive/TASK-113.md) (`done`), [TASK-114](archive/TASK-114.md) (`done`), [TASK-115](archive/TASK-115.md) (`done`), [TASK-116](archive/TASK-116.md) (`done`), [TASK-117](archive/TASK-117.md) (`done`), [TASK-121](archive/TASK-121.md) (`done`), [TASK-122](archive/TASK-122.md) (`done`), [TASK-123](specs/TASK-123.md) (`open`), [TASK-124](specs/TASK-124.md) (`open`), [TASK-125](specs/TASK-125.md) (`open`) |
+| `P2` | 今ある文書の仕分け | 未通過 | [TASK-113](archive/TASK-113.md) (`done`), [TASK-114](archive/TASK-114.md) (`done`), [TASK-115](archive/TASK-115.md) (`done`), [TASK-116](archive/TASK-116.md) (`done`), [TASK-117](archive/TASK-117.md) (`done`), [TASK-121](archive/TASK-121.md) (`done`), [TASK-122](archive/TASK-122.md) (`done`), [TASK-123](archive/TASK-123.md) (`done`), [TASK-124](specs/TASK-124.md) (`open`), [TASK-125](specs/TASK-125.md) (`open`) |
 
 ### [PLAN-032](archive/PLAN-032.md): 監査と試験が読む仕様を変える PR で、全件の検査を動かす (`done`)
 
