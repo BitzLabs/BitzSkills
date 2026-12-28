@@ -1,0 +1,536 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "quality-plan",
+  "advisory": true,
+  "planningStatus": "proposed",
+  "subjectCommit": "0b2fc389e5ea04f4449e569739f164d782e4736e",
+  "originIds": [
+    "REQ-037:AC-01",
+    "REQ-037:AC-02",
+    "REQ-037:AC-06",
+    "REQ-037:AC-08"
+  ],
+  "goal": "導入を確かめた内容だけに、動かさないタグを付け、README に書いた手順のままで、ほかのプロジェクトがスキルと CLI を導入できるようにする",
+  "risk": {
+    "band": "Q2",
+    "rationale": "公開の契約と、戻せないタグを含む。直しは新しい版で出せ、利用者の環境は登録を外せば戻るので Q3 としない",
+    "areas": {
+      "function": {
+        "minimumBand": "Q2",
+        "rationale": "README の手順と導入の定義は、公開の契約になる",
+        "openQuestions": []
+      },
+      "data": {
+        "minimumBand": "Q0",
+        "rationale": "データを扱わない",
+        "openQuestions": []
+      },
+      "security": {
+        "minimumBand": "Q1",
+        "rationale": "導入元の所有者とタグを取り違えると、別のものが入る",
+        "openQuestions": []
+      },
+      "compatibility": {
+        "minimumBand": "Q2",
+        "rationale": "CLI ごとに定義の読み方と更新の仕方が違う。登録の名前は1系と同じである",
+        "openQuestions": []
+      },
+      "reliability": {
+        "minimumBand": "Q2",
+        "rationale": "push したタグは動かせない。まだないタグを指す定義は、導入と更新を失敗させる",
+        "openQuestions": []
+      },
+      "performance": {
+        "minimumBand": "Q0",
+        "rationale": "実行の時間に関わらない",
+        "openQuestions": []
+      },
+      "supply-chain": {
+        "minimumBand": "Q2",
+        "rationale": "利用者が取得する内容を、タグで固定する。試験の CI の成功を取り違えない",
+        "openQuestions": []
+      },
+      "operations": {
+        "minimumBand": "Q2",
+        "rationale": "利用者の設定への登録と、タグの push に、それぞれ承認が要る",
+        "openQuestions": []
+      }
+    },
+    "downgradeApproval": null
+  },
+  "flow": "full",
+  "independentReviewPlanned": true,
+  "evidencePlan": [
+    {
+      "evidenceId": "tag-precheck",
+      "priority": "required",
+      "reason": "タグの前の確認",
+      "checksCondition": "試験の CI（ワークフロー CI）が、対象のコミットで成功し、導入を確かめたコミットと plugins/ の差が0で、同じ名前のタグがない",
+      "method": "gh と git の読み取り",
+      "command": null,
+      "cwd": ".",
+      "safetyPrerequisites": [],
+      "owner": "implementer"
+    },
+    {
+      "evidenceId": "tag",
+      "priority": "required",
+      "reason": "タグの対象",
+      "checksCondition": "注釈付きのタグ skills-v0.1.0 が、承認されたコミットを指す",
+      "method": "git ls-remote",
+      "command": null,
+      "cwd": ".",
+      "safetyPrerequisites": [
+        "対象のコミットと確認の結果を示して、利用者の承認を得る"
+      ],
+      "owner": "implementer"
+    },
+    {
+      "evidenceId": "distribution-tests",
+      "priority": "required",
+      "reason": "定義と README の形",
+      "checksCondition": "AC-01、AC-02、AC-08 の試験が通り、違反を入れた写しで失敗する。tests/skills が全件通る",
+      "method": "unittest",
+      "command": null,
+      "cwd": ".",
+      "safetyPrerequisites": [],
+      "owner": "implementer"
+    },
+    {
+      "evidenceId": "release-check",
+      "priority": "required",
+      "reason": "版の検査",
+      "checksCondition": "定義を変える PR の CI で、版の検査が動く",
+      "method": "CI のログ",
+      "command": null,
+      "cwd": ".",
+      "safetyPrerequisites": [],
+      "owner": "implementer"
+    },
+    {
+      "evidenceId": "published-install",
+      "priority": "required",
+      "reason": "公開した手順のままでの導入",
+      "checksCondition": "README のコマンドを写したとおりに実行し、CLI ごとに導入と更新の操作が通り、版が一致する。スキルが案内する URL を開ける",
+      "method": "CLI の操作の記録",
+      "command": null,
+      "cwd": ".",
+      "safetyPrerequisites": [
+        "利用者の承認の範囲で行う",
+        "モデルを呼ばない"
+      ],
+      "owner": "implementer"
+    },
+    {
+      "evidenceId": "requirements",
+      "priority": "required",
+      "reason": "REQ-037 と ADR-116 への適合",
+      "checksCondition": "起点の文と、公開したものが合う",
+      "method": "一次文書と記録の読み取り",
+      "command": null,
+      "cwd": ".",
+      "safetyPrerequisites": [],
+      "owner": "reviewer"
+    },
+    {
+      "evidenceId": "unit-and-arch",
+      "priority": "not_applicable",
+      "reason": "コードの層の試験",
+      "checksCondition": "コードを変えない。試験だけを加える",
+      "method": "適用外",
+      "command": null,
+      "cwd": ".",
+      "safetyPrerequisites": [],
+      "owner": "implementer"
+    }
+  ],
+  "coreResults": [
+    {
+      "operation": "context",
+      "status": "passed",
+      "exitCode": 0,
+      "source": ".venv/w/ctxi.json",
+      "sha256": "adef15cc53ec6fa0387f9792b5c5467d0f33eb82bed01ae841b9a1f94aae123f",
+      "subjectCommit": "0b2fc389e5ea04f4449e569739f164d782e4736e",
+      "role": "current_gate",
+      "roleReason": "Core current_gate observation",
+      "argv": [
+        "bitz",
+        "context",
+        "TASK-108",
+        "--purpose",
+        "interpret",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "context",
+        "status": "passed",
+        "purpose": "interpret",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "roots": [
+          "TASK-108"
+        ],
+        "contextDigest": "sha256:f084daf65ac03cc6c75488b0f792462e48bacbfaab7f826b216d9b99b6df518f",
+        "revision": {
+          "commit": "0b2fc389e5ea04f4449e569739f164d782e4736e",
+          "dirty": false
+        },
+        "resolution": {
+          "complete": true,
+          "documentCount": 6,
+          "unresolvedStrongRelations": 0
+        },
+        "projection": {
+          "detail": "standard",
+          "expanded": []
+        },
+        "documents": [
+          {
+            "id": "TASK-108",
+            "kind": "task",
+            "status": "open",
+            "role": "root",
+            "path": ".spec/tasks/TASK-108.md",
+            "projection": "full",
+            "reachedBy": [
+              "root"
+            ],
+            "statementRefs": [],
+            "frontmatter": {
+              "id": "TASK-108",
+              "title": "組合せのタグを付け、導入の定義と手順を公開する",
+              "status": "open",
+              "relations": {
+                "addresses": [
+                  "REQ-037:AC-01",
+                  "REQ-037:AC-02",
+                  "REQ-037:AC-06",
+                  "REQ-037:AC-08"
+                ],
+                "requires": [
+                  "TASK-105",
+                  "TASK-106",
+                  "TASK-107"
+                ]
+              },
+              "changes": [
+                ".claude-plugin/marketplace.json",
+                ".spec/extensions/bitz-quality/TASK-108/",
+                ".spec/extensions/bitz-sdd/TASK-108/",
+                ".spec/requirements/REQ-037.md",
+                ".spec/technical/TECH-005.md",
+                "AGENTS.md",
+                "README.md",
+                "docs/04.提案資料/31_スキル統合残件の開発計画と進捗.md",
+                "docs/04.提案資料/40_SDDの拡張の開発計画と進捗.md",
+                "docs/04.提案資料/52_ほかのプロジェクトでも使えるスキルにするための見直し.md",
+                "tests/skills/"
+              ]
+            },
+            "bodyText": "# TASK-108 組合せのタグを付け、導入の定義と手順を公開する\n\n## Objective\n\nADR-116 の `Decision` 4 の順に、最初の公開を行う。\n\n1. TASK-105〜TASK-107 を `main` に統合し、CI の成功を確かめる。最後に導入を確かめたコミットと、タグを付けるコミットの間で、`plugins/` に差がないことを確かめる。差があれば、導入を確かめ直す。版の検査は、最初の公開では比べる元がないと出る。\n2. 同じ名前のタグが手元にもリモートにもないことを確かめる。対象のコミットと、1の結果を示して利用者の承認を得て、注釈付きのタグ `skills-v0.1.0` を付け、push する。付けたタグは動かさない。\n3. 別の変更で、`.claude-plugin/marketplace.json` を置き、ルートの README にスキルと2つの CLI の手順を書く。どちらも `skills-v0.1.0`（Core の CLI は `v1.1.0`）を指す。`AGENTS.md` の構成に定義の置き場を加える。TASK-107 の結果が TECH-005 と違えば、利用者の承認を得て `draft` に戻し、直して再承認を得る。\n4. 統合の後、README に書いた手順のままで導入する。2つの CLI は一時の置き場に入れ、利用者の環境の `bitz-sdd` は、固定した複製を進めるまで替えない。利用者の設定への登録は、承認を得て行う。このリポジトリの固定した複製と同じ名前のスキルが2つになりうることも示す。結果は、次の変更で記録する。\n\nTASK-107 を終えた後に、導入されるファイル（プラグインの README を含む）の欠陥が見つかれば、この段階に加えた新しい TASK で直し、影響する CLI で導入を確かめ直す。\n\n- タグの前なら、直したコミットを統合してから、1に戻る。\n- タグの後なら、付けたタグは動かさない。変えたプラグインの版を上げ、前のタグを指して版の検査を動かし、承認を得て次のタグを付ける。定義と README は、新しいタグだけを指す。導入と使用に影響しない誤字は、利用者が決めれば次の公開に回してよい。\n\nほかの TASK の証拠が古くなれば、段階の通過の前に採り直す。\n\n## Completion Criteria\n\n- REQ-037 の AC-01、AC-02、AC-06、AC-08 の試験が `tests` に登録され、`bitz-sdd record verify` が `passed` になる。\n- タグが、CI の通った `main` のコミットを指している。\n- README に書いた手順のままで、CLI ごとにスキルを導入でき、`bitz` と `bitz-sdd` を導入できた結果と、スキルの案内が示す URL を開けた結果が、版と日を付けて提案52 に書かれている。\n- 確かめていない CLI が、README と TECH-005 に書かれている。\n- 品質計画、証拠、独立の品質レビューが記録され、`critical` と `major` の指摘が残っていない。\n",
+            "untrustedText": true
+          },
+          {
+            "id": "REQ-037",
+            "kind": "requirement",
+            "status": "approved",
+            "role": "requirement",
+            "path": ".spec/requirements/REQ-037.md",
+            "projection": "full",
+            "reachedBy": [
+              "addresses:TASK-108"
+            ],
+            "statementRefs": [
+              "REQ-037:AC-01",
+              "REQ-037:AC-02",
+              "REQ-037:AC-03",
+              "REQ-037:AC-04",
+              "REQ-037:AC-05",
+              "REQ-037:AC-06",
+              "REQ-037:AC-07",
+              "REQ-037:AC-08"
+            ],
+            "frontmatter": {
+              "id": "REQ-037",
+              "title": "ほかのプロジェクトが、書かれた手順だけでスキルと CLI を導入し更新できる",
+              "status": "approved",
+              "relations": {
+                "related": [
+                  "REQ-019"
+                ]
+              },
+              "tests": [
+                {
+                  "path": "tests/skills/test_plugin_distribution.py",
+                  "covers": [
+                    "REQ-037:AC-03",
+                    "REQ-037:AC-04",
+                    "REQ-037:AC-05",
+                    "REQ-037:AC-07",
+                    "REQ-037:AC-08"
+                  ],
+                  "command": "skills"
+                },
+                {
+                  "path": "tests/tools/test_skills_release_check.py",
+                  "covers": [
+                    "REQ-037:AC-06"
+                  ],
+                  "command": "tools-arch"
+                }
+              ]
+            },
+            "bodyText": "# REQ-037 ほかのプロジェクトが、書かれた手順だけでスキルと CLI を導入し更新できる\n\n## Intent\n\nこのリポジトリを写さなくても、README の手順だけで、スキルと2つの CLI を導入し、更新し、取り除けるようにする。決定は ADR-116 にある。\n\n- 定義: `.claude-plugin/marketplace.json`\n- 組合せのタグ: `skills-v<版>`（ADR-116 の `Decision` 2）\n- 導入されるファイル: `plugins/<名前>/` の下の、Git で管理するすべてのファイル\n- 読まれるファイル: 導入されるファイルのうち、スキルの文書、README、スキルの道具と CLI が実行の時に読むファイル。ソースの注釈と、作り手向けの規範（`spec/`）、ビルドか開発の実行だけで読むパスは含まない\n- 外を指す参照: プラグインのディレクトリの外のファイルを指すリンクか、リポジトリの中のパス。開ける URL は含まない。説明のための例のパスは、試験の一覧に理由を付けて挙げたものだけを除く\n\n## Acceptance Criteria\n\n- [REQ-037:AC-01] [ACTOR:Repository] [WHERE] 定義がある場合 [MUST] [THEN] ルートの README に、対象の CLI ごとのスキルの導入、更新、取り除く手順、`bitz` と `bitz-sdd` の導入、更新、取り除く手順、動作を確かめた CLI の版、確かめていない CLI を示し、4つのプラグインの README は、その URL を示す。\n- [REQ-037:AC-02] [ACTOR:Repository] [WHERE] 定義がある場合 [MUST] [THEN] 定義は、`plugins/` にある4つのプラグインだけを載せ、それぞれを、存在する同じ組合せのタグで固定する。\n- [REQ-037:AC-03] [ACTOR:Repository] [ALWAYS] [MUST] [CONSTRAINT] プラグインごとの `plugin.json` と `.claude-plugin/plugin.json` の、名前、版、説明が一致する。\n- [REQ-037:AC-04] [ACTOR:Repository] [ALWAYS] [MUST] [CONSTRAINT] 読まれるファイルに、外を指す参照を持たない。\n- [REQ-037:AC-05] [ACTOR:Repository] [ALWAYS] [MUST] [CONSTRAINT] 4つのプラグインに使用許諾の全文を持つ。\n- [REQ-037:AC-06] [ACTOR:Repository] [IF_ERROR] `main` の定義が指すタグの時から、導入されるファイルが変わったのに、版が大きくなっていないプラグインがある場合（`bitz-sdd` では、同梱する `plugins/bitz-quality/schemas/` の変更も含む） [MUST] [THEN] 組合せのタグを付ける前の検査と、定義を進める変更の検査が、失敗する。定義がまだなければ、比べない。\n- [REQ-037:AC-07] [ACTOR:Skills] [IF_ERROR] スキルが使う `bitz` か `bitz-sdd` がない場合 [MUST] [THEN] 導入先で開ける手順を示す。\n- [REQ-037:AC-08] [ACTOR:Repository] [ALWAYS] [MUST] [CONSTRAINT] 導入先に示す手順は、スキルでは定義か、定義と同じ組合せのタグ、`bitz-sdd` の CLI では同じ組合せのタグ、Core の CLI では、スキルの本文に書いた使える範囲に入る `v<版>` を指し、どのタグも存在する。`main` の先端からの導入を示さず、プラグインの中のファイルに、版のタグを書いた導入の手順を置かない。\n\n## Verification\n\n- AC-01〜AC-06、AC-08 は、このリポジトリの試験で確かめる予定。AC-07 は、文の試験と、見本のプロジェクトで確かめる予定。\n- 書かれた手順で導入と更新ができることは、見本のプロジェクトで人が確かめる（PLAN-030 の P3）。試験は、CLI を起動しない。\n- 定義を置くまで、ルートの README には、Core の CLI の手順と、スキルをまだ公開していないことを書く。\n- AC-03〜AC-08 の試験は `tests` に登録した。AC-01 と AC-02 の試験は、定義を置く変更で登録する（PLAN-030 の P3、TASK-108）。\n",
+            "untrustedText": true
+          },
+          {
+            "id": "TASK-105",
+            "kind": "task",
+            "status": "done",
+            "role": "work",
+            "path": ".spec/tasks/TASK-105.md",
+            "projection": "full",
+            "reachedBy": [
+              "requires:TASK-106",
+              "requires:TASK-107",
+              "requires:TASK-108"
+            ],
+            "statementRefs": [],
+            "frontmatter": {
+              "id": "TASK-105",
+              "title": "4つのプラグインを、このリポジトリの外で導入して使える形に整える",
+              "status": "done",
+              "relations": {
+                "addresses": [
+                  "REQ-037:AC-03",
+                  "REQ-037:AC-04",
+                  "REQ-037:AC-05",
+                  "REQ-037:AC-06",
+                  "REQ-037:AC-07",
+                  "REQ-037:AC-08"
+                ]
+              },
+              "changes": [
+                ".github/workflows/ci.yml",
+                ".spec/bitz.yaml",
+                ".spec/decisions/ADR-016.md",
+                ".spec/decisions/ADR-090.md",
+                ".spec/decisions/ADR-091.md",
+                ".spec/extensions/bitz-quality/TASK-105/",
+                ".spec/extensions/bitz-sdd/TASK-105/",
+                ".spec/requirements/REQ-037.md",
+                ".spec/technical/TECH-005.md",
+                "AGENTS.md",
+                "README.md",
+                "agents/",
+                "fixtures/bitz-sdd/",
+                "plugins/",
+                "tests/bitz-sdd/",
+                "tests/skills/",
+                "tests/tools/"
+              ]
+            },
+            "bodyText": "# TASK-105 4つのプラグインを、このリポジトリの外で導入して使える形に整える\n\n## Objective\n\nADR-116 を効かせる最初の変更である。導入の定義とタグはまだ置かない（TASK-108）。\n\n- ルートに README を作る。Core の CLI の導入、更新、取り除く手順と、スキルをまだ公開していないことを書く。\n- 4つのプラグインに `LICENSE` と `.claude-plugin/plugin.json` をそろえ、`bitz-github` に README を加える。`plugins/` を変えるので、4つの版を上げる。`bitz-sdd` は CLI の版も上がるので、受入れの fixture の版の値（`toolVersion` と `TOOL_VERSION`）だけを、`fixture-author` が別のコミットで替える。\n- 読まれるファイルから、外を指す参照をなくす。保守者向けの手順（試験、公開、タグの付け方）は `agents/` に移す。移す時に、Core の公開の手順から `plugin.json` と CLI の版の一致を外し、`bitz-sdd` の README から `bitz-sdd-v<版>` のタグと、手元のディレクトリからの導入を外す。\n- 引渡しの形式（`evals/skills/schemas/handoff.schema.json`）は、`sdd-implement` の参照資料に写しを置き、同じ内容であることを試験で確かめる。`evals/` は変えない。`bitz-quality` からは、スキルの名前で示す。\n- 版の検査の道具を作る。比べる元は、基準版（`main`）の定義が指すタグとし、作業ツリーの定義は使わない。タグを引数で指すこともできる。比べる先は、定義を変える PR では新しい定義が指すタグの内容、タグを付ける前は対象のコミットの内容とする。CI では、定義を変える PR でだけ動かす。タグを付ける前は、公開の手順の中で動かす。\n- TECH-005 §1、`AGENTS.md` の版のタグの規則と公開の手順の場所を、提案52 §7.1 と §7.3 の案で改める。TECH-005 は、改めることの承認を得てから `draft` に戻してコミットし、直した文を示して再承認を得る。`approved` に戻るまで、`main` に統合しない。\n- `bitz-quality` の `core-compatibility.json` の `pluginVersion` が、CLI の版と分かるようにする。\n- ADR-016、ADR-090、ADR-091 の `Notes` と `Revision History` に、ADR-116 による改訂を書き足す。\n\nCore の CLI のソースと、CLI の動作は変えない。固定した複製（`.agents/`）も変えない。\n\n構造メモ:\n\n- 責務: 配布物の試験は「1つのチェックアウトの中で、プラグインが REQ-037 の形を満たすか」を、版の検査の道具は「組合せのタグの時から変わったプラグインの版が、大きくなっているか」を判定する。\n- 境界: 版の検査の純粋核は、プラグインごとの、変わったファイルの一覧、前の版、今の版を受け取り、上げ忘れの一覧を返す。Git の読み取りと、定義の読み込みは外殻が行う。道具は書き込まない。\n- 試験の層: AC-03、AC-04、AC-05、AC-08 は `arch`（`tests/skills/`）。AC-06 は、純粋核を `unit`、一時の Git リポジトリを使う外殻を `integration`（どちらも `tests/tools/`）。AC-07 は、文を `arch` で、導入先での動きを TASK-107 で確かめる。\n\n## Completion Criteria\n\n- REQ-037 の AC-03〜AC-08 の試験が `tests` に登録され、`bitz-sdd record verify` が `passed` になる。AC-06 は、定義がない時に比べないことと、`bitz-quality` のスキーマだけを変えた時に `bitz-sdd` の上げ忘れを見つけること、定義を新しいタグに進める変更でも前のタグからの上げ忘れを見つけることも試験する。\n- どの試験も、違反を1つ入れた写しで失敗する。\n- 移す前の保守者向けの手順に、行き先のないものがない。\n- TECH-005 が、直した文について利用者の承認を得て `approved` に戻っている。\n- 基準版との差で、`plugins/bitz-core/src/` に変更がなく、`plugins/bitz-sdd/src/` の変更が版の値だけである。\n- 前からある試験が通る。`fixtures/bitz-sdd/` の監査が問題0件で、受入れが全件一致する。\n- 品質計画、証拠、独立の品質レビューが記録され、`critical` と `major` の指摘が残っていない。\n",
+            "untrustedText": true
+          },
+          {
+            "id": "TASK-106",
+            "kind": "task",
+            "status": "done",
+            "role": "work",
+            "path": ".spec/tasks/TASK-106.md",
+            "projection": "full",
+            "reachedBy": [
+              "requires:TASK-107",
+              "requires:TASK-108"
+            ],
+            "statementRefs": [],
+            "frontmatter": {
+              "id": "TASK-106",
+              "title": "気付きの書き方をスキルに加える",
+              "status": "done",
+              "relations": {
+                "addresses": [
+                  "REQ-039:AC-01",
+                  "REQ-039:AC-02"
+                ],
+                "requires": [
+                  "TASK-105"
+                ]
+              },
+              "changes": [
+                ".spec/extensions/bitz-quality/TASK-106/",
+                ".spec/extensions/bitz-sdd/TASK-106/",
+                ".spec/requirements/REQ-039.md",
+                "plugins/bitz-sdd/skills/sdd-implement/",
+                "plugins/bitz-sdd/skills/sdd-track/",
+                "tests/bitz-sdd/test_skill_commands.py",
+                "tests/skills/"
+              ]
+            },
+            "bodyText": "# TASK-106 気付きの書き方をスキルに加える\n\n## Objective\n\n`extension-cli.md` の経過の記録の所に、気付きの書式、`bitz-sdd journal add` での書き方、例、書き先、書かないものを加える。`sdd-track` の JOURNAL の追記からも、同じ所にたどれるようにする。\nCLI と `description` は変えない。集め方と、作り手への送り方（AC-03、AC-04）は P5 で書く。\n\n`bitz-sdd` の版は TASK-105 で上げてあり、間にタグを付けないので、ここでは上げない。変えたスキルの `metadata.version` は上げる。\nこのリポジトリの固定した複製には P4 まで入らないので、P3 の気付きは、提案52 §4.2 の書式で各 TASK の経過に書く。\n\n## Completion Criteria\n\n- REQ-039 の AC-01 と AC-02 の試験が `tests` に登録され、`bitz-sdd record verify` が `passed` になる。文を抜くか逆にした写しで失敗する。\n- 資料の例を、使い捨てのワークスペースで `bitz-sdd journal add` により書き、`bitz-sdd lint` が通る。\n- スキルの入口の数と `description` が変わっていない。\n- 作業者と別の担当が検分し、`critical` と `major` の指摘が残っていない。\n",
+            "untrustedText": true
+          },
+          {
+            "id": "TASK-107",
+            "kind": "task",
+            "status": "done",
+            "role": "work",
+            "path": ".spec/tasks/TASK-107.md",
+            "projection": "full",
+            "reachedBy": [
+              "requires:TASK-108"
+            ],
+            "statementRefs": [],
+            "frontmatter": {
+              "id": "TASK-107",
+              "title": "見本のプロジェクトで2系の導入を確かめ、利用者の環境の1系を外す",
+              "status": "done",
+              "relations": {
+                "addresses": [
+                  "REQ-037:AC-07"
+                ],
+                "requires": [
+                  "TASK-105",
+                  "TASK-106"
+                ]
+              },
+              "changes": [
+                ".spec/extensions/bitz-quality/TASK-107/",
+                ".spec/extensions/bitz-sdd/TASK-107/",
+                ".spec/requirements/REQ-037.md",
+                "README.md",
+                "docs/04.提案資料/52_ほかのプロジェクトでも使えるスキルにするための見直し.md",
+                "plugins/",
+                "tests/skills/"
+              ]
+            },
+            "bodyText": "# TASK-107 見本のプロジェクトで2系の導入を確かめ、利用者の環境の1系を外す\n\n## Objective\n\nTASK-105 と TASK-106 のコミットを使い、このリポジトリの外の見本のプロジェクトで、タグを付ける前に導入を確かめる。その後で、利用者の環境の1系を外す。順序と手順は提案52 §6.5 による。\n\n- 設定の置き場と、uv の道具の置き場（`UV_TOOL_DIR`、`UV_TOOL_BIN_DIR`）を一時の場所に向け、定義の写しの `sha` に作業ブランチのコミットを書いて、CLI ごとに導入する。2つの CLI は、書く予定の手順のうち、版の所だけをコミットに替えて入れる。更新は、版の違う2つのコミットで試し、更新の後の版と中身を見る。\n- 1系は、外す対象と消えるもの（`bitz-env` の危険な操作を止める hook など）、戻し方を示し、利用者の承認を得てから外す。先に、一覧と、保存された設定とデータの控えを取り、場所を利用者に示す。控えはリポジトリに入れず、中身を記録に書かない。外した後に公開が遅れたら、2系を待つか、1系を `v1-final` に固定して入れ直すかを、利用者に決めてもらう。入れ直した場合は、定義を `main` に統合する前に、もう一度外す。ブランチ `archive/v1` とタグ `v1-final` は消さない。\n\nCLI の起動と、リポジトリの外への書き込みは、その前に、回数、場所、戻し方を示して利用者の承認を得る。導入で見つかった欠陥は、この TASK の中で直し、見落とした形を試験に加える。直すのは、文書と配布の形に限る。CLI の動作、fixture、`agents/` に及ぶ直しは、この段階に加えた新しい TASK で行う。置き場を作り直して、影響する CLI の導入を最初から確かめ直し、古くなった TASK-105 と TASK-106 の証拠を採り直す。\n\n## Completion Criteria\n\n- P1 で導入できると分かった CLI ごとに、スキルを導入、更新し、取り除けた結果と、`bitz` と `bitz-sdd` を導入できた結果が、版と日を付けて提案52 に書かれている。確かめられなかったものは、理由が書かれている。\n- `bitz` か `bitz-sdd` がない状態で、導入したスキルの案内が示す先があることを、作業ブランチの版で確かめた（URL を開くことは TASK-108 で確かめる）。モデルを呼ばないと分からない範囲は、P4 に回すと書かれている。\n- `bitz-sdd record verify` が `passed` になる。\n- 導入したプラグインの中から、スキルの示す資料と道具を開けることを確かめた。\n- `plugins/bitz-core/src/` と `plugins/bitz-sdd/src/` を変えていない。\n- 一時の設定での確認の前と後で、利用者の設定が変わっていない。\n- 1系を外した前と後の一覧があり、承認した対象のほかは変わっていない。\n- 品質計画、証拠、独立の品質レビューが記録され、`critical` と `major` の指摘が残っていない。\n",
+            "untrustedText": true
+          },
+          {
+            "id": "REQ-039",
+            "kind": "requirement",
+            "status": "approved",
+            "role": "requirement",
+            "path": ".spec/requirements/REQ-039.md",
+            "projection": "full",
+            "reachedBy": [
+              "addresses:TASK-106"
+            ],
+            "statementRefs": [
+              "REQ-039:AC-01",
+              "REQ-039:AC-02",
+              "REQ-039:AC-03",
+              "REQ-039:AC-04"
+            ],
+            "frontmatter": {
+              "id": "REQ-039",
+              "title": "スキルと CLI を使って気付いたことを、作業の経過に同じ書式で残せる",
+              "status": "approved",
+              "relations": {
+                "related": [
+                  "REQ-033"
+                ]
+              },
+              "tests": [
+                {
+                  "path": "tests/skills/test_feedback_guidance.py",
+                  "covers": [
+                    "REQ-039:AC-01",
+                    "REQ-039:AC-02"
+                  ],
+                  "command": "skills"
+                }
+              ]
+            },
+            "bodyText": "# REQ-039 スキルと CLI を使って気付いたことを、作業の経過に同じ書式で残せる\n\n## Intent\n\n良かった点と困った点を、起きた時に短く残し、段階の終わりに集めて直しにつなげる。導入先でも、このリポジトリでも、同じ書き方を使う。書式だけで試し、役立つと分かるまで CLI は変えない（提案52 の Q6）。\n\n- 気付き: 経過の記録（JOURNAL）の `行ったこと` の値の2行目以降に書く、`- 気付き:` で始まる1行（字下げされる）。`[良い]`、`[困った]`、`[迷った]` のどれか、対象と版、場面、代わりにしたこと（あれば）を、`｜` で分けて書く\n\n## Acceptance Criteria\n\n- [REQ-039:AC-01] [ACTOR:SddSkills] [ALWAYS] [MUST] [CONSTRAINT] `extension-cli.md` の経過の記録の所に、気付きの書式、`bitz-sdd journal add` での書き方、例と、完了した TASK の後の気付き（次の TASK の記録か段階のまとめ）、TASK のない作業の気付き（導入先の Issue か利用者が選んだ場所）の書き先を持つ。\n- [REQ-039:AC-02] [ACTOR:SddSkills] [WHEN] 気付きを書く場合 [MUST] [THEN] 秘密、個人の情報、直していない安全の弱点を書かず、弱点は利用者に直接知らせることを求める。\n- [REQ-039:AC-03] [ACTOR:SddConverge] [WHEN] 段階の通過を下見する場合 [MUST] [THEN] その段階の気付きを集め、直す、続ける、見送るの案と、直すものの行き先を、利用者に示すことを求める。\n- [REQ-039:AC-04] [ACTOR:SddSkills] [WHEN] 気付きを、スキルと CLI の作り手に送る場合 [MUST] [THEN] 公開の Issue になることと、文面の全文を示して利用者の承認を得ること、秘密、個人の情報、導入先の名前、コード、パス、内部の用語を除くこと、直していない安全の弱点は Issue でなく Security のページから非公開で報告することを求める。\n\n## Verification\n\n- AC-01 と AC-02 の文と、例の行を `journal add` で書いて `bitz-sdd lint` を通ることは、`tests` に登録した試験で確かめる。AC-03 と AC-04 の文も、`tests/skills/` の試験で確かめる予定。\n- 集め方のとおりに集められることは、見本のプロジェクトで確かめる（PLAN-030 の P5）。\n- AC-03 と AC-04 の試験は未実装なので、`tests` への登録は PLAN-030 の P5 で行う。\n",
+            "untrustedText": true
+          }
+        ],
+        "constraintLedger": {
+          "statements": []
+        },
+        "coverage": {
+          "must": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "should": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "may": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "adjacent": []
+        },
+        "durationMs": 398,
+        "diagnostics": []
+      },
+      "stderr": ""
+    },
+    {
+      "operation": "check",
+      "status": "passed",
+      "exitCode": 0,
+      "source": ".venv/w/chk.json",
+      "sha256": "c58294bdd5f2b1ac8720b3c79c03c43937c0bc996f1624f802a3275f96ad5f13",
+      "subjectCommit": "0b2fc389e5ea04f4449e569739f164d782e4736e",
+      "role": "current_gate",
+      "roleReason": "Core current_gate observation",
+      "argv": [
+        "bitz",
+        "check",
+        "TASK-108",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "check",
+        "status": "passed",
+        "scope": "selected",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "revision": {
+          "base": "0b2fc389e5ea04f4449e569739f164d782e4736e",
+          "commit": "0b2fc389e5ea04f4449e569739f164d782e4736e",
+          "dirty": false
+        },
+        "checkedDocumentCount": 6,
+        "checkedStatementCount": 12,
+        "durationMs": 1099,
+        "diagnostics": []
+      },
+      "stderr": ""
+    }
+  ],
+  "notRun": [],
+  "openQuestions": [],
+  "stopConditions": [
+    "タグの対象のコミットが承認と違えば止める",
+    "CLI の動作か plugins/ の変更が要れば、新しい TASK にする",
+    "公開した手順で導入できなければ、利用者の設定への登録に進まない"
+  ],
+  "humanDecisionPending": true
+}
