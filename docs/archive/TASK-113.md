@@ -14,7 +14,7 @@
 | 状態 | `done` |
 | 元パス | `.spec/tasks/TASK-113.md` |
 | 宣言関係 | related: [ADR-118](../specs/ADR-118.md), related: [REQ-040](../specs/REQ-040.md), x-plan: [PLAN-031](../specs/PLAN-031.md) |
-| 逆引き関係 | related ← [NOTE-001](../specs/NOTE-001.md) (`TASK-113`) |
+| 逆引き関係 | related ← [NOTE-001](../specs/NOTE-001.md) (`TASK-113`), requires ← [TASK-114](TASK-114.md) (`TASK-113`), requires ← [TASK-115](TASK-115.md) (`TASK-113`), requires ← [TASK-116](TASK-116.md) (`TASK-113`), requires ← [TASK-117](TASK-117.md) (`TASK-113`) |
 
 
 # TASK-113 性質の違う ADR 10件で、仕分けの方法を試す

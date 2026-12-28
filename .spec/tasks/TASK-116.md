@@ -1,7 +1,7 @@
 ---
 id: "TASK-116"
 title: "分野 C のうち、適合 fixture と harness の ADR 8件を仕分ける"
-status: "open"
+status: "done"
 relations:
   addresses: []
   requires: [TASK-113]

@@ -1,7 +1,7 @@
 ---
 id: "TASK-115"
 title: "分野 E のうち、SDD の拡張の ADR 2件と、提案35〜37 の決定を仕分ける"
-status: "open"
+status: "done"
 relations:
   addresses: []
   requires: [TASK-113]

@@ -1,7 +1,7 @@
 ---
 id: "TASK-114"
 title: "分野 E のうち、スキル、評価、運用の ADR 9件を仕分ける"
-status: "open"
+status: "done"
 relations:
   addresses: []
   requires: [TASK-113]

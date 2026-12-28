@@ -215,6 +215,10 @@ graph LR
   TASK_107["TASK-107#58; 見本のプロジェクトで2系の導入を確かめ、利用者の環境の1系を外す"]
   TASK_108["TASK-108#58; 組合せのタグを付け、導入の定義と手順を公開する"]
   TASK_113["TASK-113#58; 性質の違う ADR 10件で、仕分けの方法を試す"]
+  TASK_114["TASK-114#58; 分野 E のうち、スキル、評価、運用の ADR 9件を仕分ける"]
+  TASK_115["TASK-115#58; 分野 E のうち、SDD の拡張の ADR 2件と、提案35〜37 の決定を仕分ける"]
+  TASK_116["TASK-116#58; 分野 C のうち、適合 fixture と harness の ADR 8件を仕分ける"]
+  TASK_117["TASK-117#58; 分野 C のうち、Gate、CI、性能の ADR 12件を仕分ける"]
   MS_001 -->|serves| PLAN_011
   MS_001 -->|serves| PLAN_013
   MS_001 -->|serves| PLAN_014
@@ -395,6 +399,10 @@ graph LR
   PLAN_031 -->|phase| PLAN_031_P1
   PLAN_031 -->|phase| PLAN_031_P2
   PLAN_031_P2 -->|task| TASK_113
+  PLAN_031_P2 -->|task| TASK_114
+  PLAN_031_P2 -->|task| TASK_115
+  PLAN_031_P2 -->|task| TASK_116
+  PLAN_031_P2 -->|task| TASK_117
 ```
 
 ## マイルストーン一覧
@@ -641,4 +649,4 @@ graph LR
 | 段階 | タイトル | 通過 | 担当 TASK |
 |---|---|---|---|
 | `P1` | 決定と要求 | ✅ 通過済 | - |
-| `P2` | 今ある文書の仕分け | 未通過 | [TASK-113](archive/TASK-113.md) (`done`) |
+| `P2` | 今ある文書の仕分け | 未通過 | [TASK-113](archive/TASK-113.md) (`done`), [TASK-114](archive/TASK-114.md) (`done`), [TASK-115](archive/TASK-115.md) (`done`), [TASK-116](archive/TASK-116.md) (`done`), [TASK-117](archive/TASK-117.md) (`done`) |
