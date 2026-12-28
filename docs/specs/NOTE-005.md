@@ -14,7 +14,7 @@
 | 状態 | `open` |
 | 元パス | `.spec/notes/NOTE-005.md` |
 | 宣言関係 | analyzes: [ADR-052](ADR-052.md), analyzes: [ADR-056](ADR-056.md), analyzes: [ADR-057](ADR-057.md), analyzes: [ADR-058](ADR-058.md), analyzes: [ADR-059](ADR-059.md), analyzes: [ADR-069](ADR-069.md), analyzes: [ADR-077](ADR-077.md), analyzes: [ADR-088](ADR-088.md), analyzes: [ADR-089](ADR-089.md), analyzes: [ADR-107](ADR-107.md), analyzes: [ADR-109](ADR-109.md), analyzes: [ADR-112](ADR-112.md), related: [NOTE-001](NOTE-001.md), related: [REQ-040](REQ-040.md), related: [TASK-117](../archive/TASK-117.md) |
-| 逆引き関係 | - |
+| 逆引き関係 | related ← [NOTE-009](NOTE-009.md) (`NOTE-005`) |
 
 
 # NOTE-005 Gate、CI、性能の ADR 12件の仕分け

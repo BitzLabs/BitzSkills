@@ -52,3 +52,7 @@
 | [NOTE-003](specs/NOTE-003.md) | `open` | SDD の拡張の ADR 2件と提案35〜37 の決定の仕分け |
 | [NOTE-004](specs/NOTE-004.md) | `open` | 適合 fixture と harness の ADR 8件の仕分け |
 | [NOTE-005](specs/NOTE-005.md) | `open` | Gate、CI、性能の ADR 12件の仕分け |
+| [NOTE-006](specs/NOTE-006.md) | `open` | 仕様文書、規範文、状態の ADR 11件の仕分け |
+| [NOTE-007](specs/NOTE-007.md) | `open` | SDDフロー、TASK、削除、構造の再編の ADR 8件の仕分け |
+| [NOTE-008](specs/NOTE-008.md) | `open` | Core の操作の ADR のうち、check と verify の基本を決めた7件の仕分け |
+| [NOTE-009](specs/NOTE-009.md) | `open` | Core の操作の ADR のうち、doctor、上限、書込みと補助操作などを決めた12件の仕分け |
