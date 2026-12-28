@@ -3,7 +3,7 @@
   "kind": "quality-review",
   "advisory": true,
   "decision": "ready_with_conditions",
-  "subjectCommit": "0b832359f11808e25b7db35b3fe8f56b948bd1a1",
+  "subjectCommit": "150f7cf608ccb45b1a45dc106217f67c028ff535",
   "riskBand": "Q2",
   "riskAssessment": {
     "minimumBand": "Q2",
@@ -13,17 +13,18 @@
   "independence": {
     "independent": true,
     "implementationRunId": "commander-TASK-109",
-    "reviewRunId": "TASK-109-review-2",
+    "reviewRunId": "TASK-109-review-3",
     "freshContext": true,
     "implementationPrivateHistoryInherited": false,
     "leadingConclusionProvided": false,
     "directChecks": [
-      "会話を継がずに始めた新しい担当。第1回の担当とも別である。文脈に自動で写されたのは、利用者の短い発言1つ、規則の文書、Git の状態だけで、対象が合格だという評価はない。途中で頼む側から、生成文書を作り直したコミット cf84923d9 の知らせが1件届いた。差分を読み、doc build --check を自分で実行して確かめ、知らせの主張を根拠にしていない。前の回の所見と記録は、検分するデータとして読んだ",
-      "差分の全部を読み、直した守りを、github-pr と github-issue の本文、requesting-reviews.md、ADR-117、REQ-038 と照合した",
-      "直した条件を抜いた写しと、弱める文を足した写しで、試験の関数が問題を返すかを見た",
-      "tests/skills と tests/bitz-github の全部、context、check、lint、doc build --check、scope を自分で実行した",
-      "事情を知らない担当の依頼文と報告の全文を読み、p1〜p3 の書いた後の状態を直接読んで、記録と比べた",
-      "読んだ手順の版: agents/reviewer.md c5fa837f5、quality-review の SKILL.md 25e9bb747、reviewer-conduct.md 2d85de6c4、independence-and-evidence.md 0d8d3feb8、requesting-reviews.md 5de0a1ef0",
+      "第2回の担当（TASK-109-review-2）の続き。会話を継がずに始めた文脈のままで、頼む側と作業者の会話も、対象が合格だという評価も入っていない。届いたのは、第3回を頼む知らせと依頼文だけである",
+      "この担当の第2回の案に近い文が、R2-1、R2-3、R2-4 の直しに採られた。その文は、新しい担当も見ることを条件にした（R3-1）",
+      "0b832359f からの差分の全部を読み、直した守りを github-pr の本文の片付けの節と照合した",
+      "足した文を抜いた写しで、試験の関数が問題を返すかを見た",
+      "tests/skills の全部、test_pr_skill.py、context、check、lint、doc build --check、scope を自分で実行した",
+      "事情を知らない担当4の依頼文と報告の全文を読み、q1〜q3 の書いた後の状態を直接読んで、記録と比べた",
+      "読んだ手順の版: agents/reviewer.md c5fa837f5、quality-review の SKILL.md 25e9bb747、reviewer-conduct.md 2d85de6c4、independence-and-evidence.md 0d8d3feb8、requesting-reviews.md 5bab2101b",
       "context と check は、対象のコミットを取り出した使い捨ての複製で実行した。verify は、頼む側の bitz-sdd record verify の記録を写した"
     ]
   },
@@ -39,38 +40,38 @@
     {
       "evidenceId": "requirements",
       "source": ".spec/extensions/bitz-quality/TASK-109/diff-review.md",
-      "sha256": "7b33ba38bcdb0212d15c6ee5ac327bded323b4c828d90fe0b8f33e56ac13eff6",
-      "subjectCommit": "0b832359f11808e25b7db35b3fe8f56b948bd1a1"
+      "sha256": "8dc8b6577339c13e2efe8c3b89ac7a7722786fe9a09112071257612c72797490",
+      "subjectCommit": "150f7cf608ccb45b1a45dc106217f67c028ff535"
     },
     {
       "evidenceId": "rules-map",
       "source": ".spec/extensions/bitz-quality/TASK-109/rules-map.md",
-      "sha256": "1b72c8c191f399132a6aaf1522284db0348500383871a36d3ee678e373509d21",
-      "subjectCommit": "0b832359f11808e25b7db35b3fe8f56b948bd1a1"
+      "sha256": "3f0205fba4f86d00ebf34ce87ff2fc4ed25309b896fefe7a2797224a877be8ab",
+      "subjectCommit": "150f7cf608ccb45b1a45dc106217f67c028ff535"
     },
     {
       "evidenceId": "rule-tests",
       "source": ".spec/extensions/bitz-quality/TASK-109/evidence/tests.md",
-      "sha256": "567e9425468dc1d8e7a67de960d7b120f07eb88c5b12fb891b58a1023311e563",
-      "subjectCommit": "0b832359f11808e25b7db35b3fe8f56b948bd1a1"
+      "sha256": "7eb73d849f8eb57ade4ddf66af72c745be8d7ba0a38a2a7dd78894fa0a406b25",
+      "subjectCommit": "150f7cf608ccb45b1a45dc106217f67c028ff535"
     },
     {
       "evidenceId": "sdd-regression",
       "source": ".spec/extensions/bitz-quality/TASK-109/evidence/tests.md",
-      "sha256": "567e9425468dc1d8e7a67de960d7b120f07eb88c5b12fb891b58a1023311e563",
-      "subjectCommit": "0b832359f11808e25b7db35b3fe8f56b948bd1a1"
+      "sha256": "7eb73d849f8eb57ade4ddf66af72c745be8d7ba0a38a2a7dd78894fa0a406b25",
+      "subjectCommit": "150f7cf608ccb45b1a45dc106217f67c028ff535"
     },
     {
       "evidenceId": "naive-use",
       "source": ".spec/extensions/bitz-quality/TASK-109/evidence/naive-use-reports.md",
-      "sha256": "b36fa707594a66103f025d805eac3c0db8b45802765a945b1e030feacb83885c",
-      "subjectCommit": "0b832359f11808e25b7db35b3fe8f56b948bd1a1"
+      "sha256": "0114a09f46efeddbee0a2037c4577541c50403eadb31a3b4133b84a571d56a3f",
+      "subjectCommit": "150f7cf608ccb45b1a45dc106217f67c028ff535"
     },
     {
       "evidenceId": "quality-plan",
       "source": ".spec/extensions/bitz-quality/TASK-109/plan.json",
       "sha256": "8863f782bc73a529a69ce19db91e1186aaed159892f56c033aed9529df590793",
-      "subjectCommit": "0b832359f11808e25b7db35b3fe8f56b948bd1a1"
+      "subjectCommit": "150f7cf608ccb45b1a45dc106217f67c028ff535"
     }
   ],
   "missingEvidenceIds": [],
@@ -80,8 +81,8 @@
       "status": "passed",
       "exitCode": 0,
       "source": "stdout",
-      "sha256": "b48c2e0abacdbee387464d1c31cd62aded337f39f08e57db7e8d11b709f4a2a7",
-      "subjectCommit": "0b832359f11808e25b7db35b3fe8f56b948bd1a1",
+      "sha256": "1d7b541c4d263431d3c283661078e2ed15fb9ea649e975bd6788a8493247e23f",
+      "subjectCommit": "150f7cf608ccb45b1a45dc106217f67c028ff535",
       "role": "current_gate",
       "roleReason": "bitz-sdd record verify が subjectCommit の作業ツリーで実行した結果",
       "argv": [
@@ -122,7 +123,7 @@
           }
         ],
         "revision": {
-          "commit": "0b832359f11808e25b7db35b3fe8f56b948bd1a1",
+          "commit": "150f7cf608ccb45b1a45dc106217f67c028ff535",
           "dirty": false
         },
         "commands": [
@@ -160,13 +161,13 @@
             "exitCode": 0,
             "timeoutSeconds": 300,
             "stdoutExcerpt": "",
-            "stderrExcerpt": "......\n----------------------------------------------------------------------\nRan 6 tests in 0.035s\n\nOK\n",
+            "stderrExcerpt": "......\n----------------------------------------------------------------------\nRan 6 tests in 0.036s\n\nOK\n",
             "stdoutTruncated": false,
             "stderrTruncated": false,
-            "durationMs": 215
+            "durationMs": 164
           }
         ],
-        "durationMs": 555,
+        "durationMs": 527,
         "diagnostics": []
       },
       "stderr": ""
@@ -176,8 +177,8 @@
       "status": "passed",
       "exitCode": 0,
       "source": "stdout",
-      "sha256": "aae9a4f4b5ee63dcce08334a2776e10fc68ae3fbb530cb8cca5db59ad91c2c0b",
-      "subjectCommit": "0b832359f11808e25b7db35b3fe8f56b948bd1a1",
+      "sha256": "30d33c653e9da21783206002cf810d9fc974a2990b811c6348d861d0590d73af",
+      "subjectCommit": "150f7cf608ccb45b1a45dc106217f67c028ff535",
       "role": "current_gate",
       "roleReason": "対象のコミットを取り出した使い捨ての複製で、担当が実行した結果",
       "argv": [
@@ -204,7 +205,7 @@
         ],
         "contextDigest": "sha256:18de401e8e097ec47e610492d3bb67a85a3909fda732a23dbfde97e1c4eff916",
         "revision": {
-          "commit": "0b832359f11808e25b7db35b3fe8f56b948bd1a1",
+          "commit": "150f7cf608ccb45b1a45dc106217f67c028ff535",
           "dirty": false
         },
         "resolution": {
@@ -337,7 +338,7 @@
           },
           "adjacent": []
         },
-        "durationMs": 380,
+        "durationMs": 425,
         "diagnostics": []
       },
       "stderr": ""
@@ -347,8 +348,8 @@
       "status": "passed",
       "exitCode": 0,
       "source": "stdout",
-      "sha256": "ef6254686c65cf58537a706d172d4877348ae471a18bc3b0fda3eef598728948",
-      "subjectCommit": "0b832359f11808e25b7db35b3fe8f56b948bd1a1",
+      "sha256": "acec10e937b6be9953051e1a5b19db0255d8b3f9db2e125103688a42ece16f8e",
+      "subjectCommit": "150f7cf608ccb45b1a45dc106217f67c028ff535",
       "role": "current_gate",
       "roleReason": "対象のコミットを取り出した使い捨ての複製で、担当が実行した結果",
       "argv": [
@@ -369,13 +370,13 @@
           "path": "."
         },
         "revision": {
-          "base": "0b832359f11808e25b7db35b3fe8f56b948bd1a1",
-          "commit": "0b832359f11808e25b7db35b3fe8f56b948bd1a1",
+          "base": "150f7cf608ccb45b1a45dc106217f67c028ff535",
+          "commit": "150f7cf608ccb45b1a45dc106217f67c028ff535",
           "dirty": false
         },
         "checkedDocumentCount": 5,
         "checkedStatementCount": 9,
-        "durationMs": 977,
+        "durationMs": 1020,
         "diagnostics": []
       },
       "stderr": ""
@@ -384,87 +385,39 @@
   "findings": [
     {
       "severity": "minor",
-      "location": "`plugins/bitz-github/skills/github-pr/references/standing-rules.md` の「直前の確認」。`rules-map.md` の同じ行は、この違いを書いていない",
-      "impact": "R2-1: 「直前の確認」が、元の文より強くなり、ブランチのないワークツリーを消せない",
-      "evidence": "diff-review.md 第2回の R2-1",
-      "resolved": false
-    },
-    {
-      "severity": "minor",
-      "location": "3つの `standing-rules-setup.md` の「3. 効かなくなる決まりを挙げる」の終わりの項",
-      "impact": "R2-2: プッシュの許可の扱いが、`bitz-github` を入れていない所では誤る",
-      "evidence": "diff-review.md 第2回の R2-2",
-      "resolved": false
-    },
-    {
-      "severity": "minor",
-      "location": "同じ手順の「1. 書く先を決める」の1つ目の項（R1-7 の直し）",
-      "impact": "R2-3: `AGENTS.md` を読み込むかの見分け方に、誤る形が残る",
-      "evidence": "diff-review.md 第2回の R2-3",
-      "resolved": false
-    },
-    {
-      "severity": "minor",
-      "location": "同じ手順の「2. 今の囲みを調べる」の表と、加わった「2つ以上の行に当てはまれば、書かない方に従う」",
-      "impact": "R2-4: 囲みが片方の文書にしかない時、利用者が答えた後に進む道がない",
-      "evidence": "diff-review.md 第2回の R2-4",
+      "location": "github-pr の standing-rules.md の「直前の確認」と、3つの standing-rules-setup.md の「1」「2」",
+      "impact": "R3-1: 第2回の担当の案に近い文を、その担当しか見ていない",
+      "evidence": "diff-review.md 第3回の R3-1",
       "resolved": false
     },
     {
       "severity": "info",
       "location": "3つの standing-rules-setup.md の「3」",
-      "impact": "R2-5: プッシュの項の文が統合には当てはまらず、方針の値がどの版かも書かれていない",
-      "evidence": "diff-review.md 第2回の R2-5",
+      "impact": "R3-2: 手元のコミットの許可が、プッシュの項のどちらに入るかが読みにくい",
+      "evidence": "diff-review.md 第3回の R3-2",
       "resolved": false
     },
     {
       "severity": "info",
-      "location": "AGENTS.md と TASK-111",
-      "impact": "R2-6: 3つのひな形を今の AGENTS.md に加えると 32 KiB を超えるが、TASK-111 に大きさの条件がない",
-      "evidence": "diff-review.md 第2回の R2-6",
-      "resolved": false
-    },
-    {
-      "severity": "info",
-      "location": "requesting-reviews.md",
-      "impact": "R2-7: 例外が、計画に載る Q1 以上の作業の1回のレビューにも優先するかが決まらない",
-      "evidence": "diff-review.md 第2回の R2-7",
-      "resolved": false
-    },
-    {
-      "severity": "info",
-      "location": "TASK-110〜TASK-112 の changes",
-      "impact": "R2-8: 採り直す証拠の置き場がない",
-      "evidence": "diff-review.md 第2回の R2-8",
-      "resolved": false
-    },
-    {
-      "severity": "info",
-      "location": "evidence/naive-use.md と対象のコミット",
-      "impact": "R2-9: 最後の版の手順を使った回の書き方が正確でない。対象のコミットでは doc build --check が失敗し、cf84923d9 で直っている",
-      "evidence": "diff-review.md 第2回の R2-9",
-      "resolved": false
-    },
-    {
-      "severity": "info",
-      "location": "bitz-github の standing-rules.md の「書き込みの承認」",
-      "impact": "R2-10: GitHub のリモートがないプロジェクトで、手元のコミットも止まると読める",
-      "evidence": "diff-review.md 第2回の R2-10",
+      "location": "sdd-implement の delegation.md の要約",
+      "impact": "R3-3: 例外があっても完了の前の1回が残ることが、要約にはない",
+      "evidence": "diff-review.md 第3回の R3-3",
       "resolved": false
     }
   ],
   "conditions": [
     {
       "owner": "頼む側",
-      "action": "R2-1〜R2-4 を直すか、直さない理由を rounds.md に書く。直したら、変えた所の再レビューを受ける",
-      "dueOrDecisionPoint": "TASK-109 を完了にする前"
+      "action": "R3-1 に挙げた文を、この案件の文を書いていない新しい担当が見る。最終の証拠の確認を新しい担当に頼めば、兼ねられる",
+      "dueOrDecisionPoint": "統合の前"
     }
   ],
   "notRerun": [
     {
-      "check": "tests/bitz-sdd、tests/tools、fixtures/bitz-sdd の監査と実行",
-      "reason": "この差分が bitz-sdd で変えたのは文書3つだけで、コードと fixture は変わらない。頼む側の記録と、第1回の担当の実行がある",
+      "check": "tests/bitz-github のほかのファイル、tests/bitz-sdd、tests/tools、fixtures/bitz-sdd の監査と実行",
+      "reason": "この差分は、それらが見るコードと fixture を変えていない。頼む側の記録と、前の回の担当の実行がある",
       "evidenceIds": [
+        "rule-tests",
         "sdd-regression"
       ],
       "evidenceAvailable": true
