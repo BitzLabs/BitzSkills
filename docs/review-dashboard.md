@@ -7,7 +7,7 @@
 | ID | 種別 | 状態 | タイトル |
 |---|---|---|---|
 | [ADR-118](specs/ADR-118.md) | ADR | `proposed` | ADR と NOTE を除いても、仕様だけで守ることが分かる構成にする |
-| [PLAN-031](specs/PLAN-031.md) | PLAN | `draft` | 文書の役割の規則を決め、今ある ADR を仕分ける |
+| [PLAN-031](specs/PLAN-031.md) | PLAN | `draft` | 文書の役割の規則を決め、今ある文書を仕分ける |
 | [REQ-040](specs/REQ-040.md) | REQ | `draft` | 決定と検討の記録を除いても、仕様だけで守ることが分かる |
 
 ## 未テスト MUST 規範文
