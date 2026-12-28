@@ -438,9 +438,15 @@ class DocumentTests(unittest.TestCase):
         self.assertTrue(BODY.meta["description"])
 
     def test_files_and_links(self):
-        """REQ-023 の「本文」は、参照する同梱の文書を含む。文書を加えたら、この試験の検査の対象にも加える。"""
-        self.assertEqual([path.name for path in SKILL.parent.rglob("*")], ["SKILL.md"])
+        """REQ-023 の「本文」は、参照する同梱の文書を含む。文書を加えたら、この試験の検査の対象にも加える。
+
+        常に守る決まりの2つの文書の文は、全文の一致で `tests/skills/test_standing_rules.py` が確かめる（REQ-038）。ここではリンクを見る。
+        """
+        rules = ["references/standing-rules-setup.md", "references/standing-rules.md"]
+        self.assertEqual(sorted(str(path.relative_to(SKILL.parent)) for path in SKILL.parent.rglob("*.md")), ["SKILL.md", *rules])
         self.assertEqual(broken_links(BODY, SKILL.parent), [])
+        for rule in rules:
+            self.assertEqual(broken_links(SkillText((SKILL.parent / rule).read_text(encoding="utf-8")), SKILL.parent / "references"), [])
         links = "[例](references/x.md) と [外](https://example.invalid/) と [道具](../github-setup/SKILL.md)"
         self.assertEqual(broken_links(BODY.added("返すもの", links), SKILL.parent), ["references/x.md"])
 

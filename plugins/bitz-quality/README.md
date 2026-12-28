@@ -56,6 +56,10 @@ Q2/Q3の品質計画は必須証拠ID quality-planで取得/不足を明示す�
 
 規範は[仕様書](https://github.com/BitzLabs/BitzSkills/blob/main/docs/README.md)にある。導入の手順は[ルートの README](https://github.com/BitzLabs/BitzSkills#readme)にある。
 
+## 常に守る決まり
+
+スキルが選ばれなくても効く守りの[ひな形](skills/quality-review/references/standing-rules.md)がある。「bitz-quality の常に守る決まりを、規則の文書に入れて」と頼むと、`quality-review` が、書く先と全文を示し、承認を得てから入れる（[手順](skills/quality-review/references/standing-rules-setup.md)）。
+
 ## 記録補助スクリプト（quality_doc.py）
 
 [scripts/quality_doc.py](scripts/quality_doc.py)（純粋核: [scripts/quality_core.py](scripts/quality_core.py)）は、`plan.json`・`review.json` のひな形生成、Core 観測結果の取込み、証拠ファイルの SHA-256 記入を機械的に補助するスタンドアロン CLI である。

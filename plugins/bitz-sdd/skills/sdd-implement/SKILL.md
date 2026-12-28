@@ -2,7 +2,7 @@
 name: sdd-implement
 description: Bitzの承認済み仕様やopen TASKに沿って実装を開始・再開し、テストを作成・検証して失敗を修正する。x-planがある場合は着手・再開前にplan nextで確認する。仕様文書からのドキュメント生成と鮮度確認だけの依頼も扱う。PLANの単独照会・記録はsdd-trackに渡す。計画だけ、完了判定だけ、出荷判断には使わない。
 metadata:
-  version: 0.1.9
+  version: 0.1.10
   updated: 2026-12-28
 ---
 
@@ -14,6 +14,8 @@ bitz-core 1.1.0の公開CLIを使う。Coreスキルが利用可能ならその�
 独自の判定器、状態管理、Core内部API、1系のルールを追加しない。
 
 着手可否や前回の状況の照会、JOURNAL追記、検証記録だけなら `sdd-track` に渡す。未導入なら[単独の照会と記録](references/extension-cli.md#単独の照会と記録)に従い、指定された操作だけで終了する。実装を再開する依頼は以下の前提から確認する。
+
+常に守る決まりを、プロジェクトの規則の文書に入れるか、更新するか、消す依頼は、[入れる手順](references/standing-rules-setup.md)だけに従う。承認を得るまで書かない。
 
 ## 生成文書を扱う場合
 
