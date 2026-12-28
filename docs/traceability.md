@@ -118,12 +118,6 @@
 | `REQ-014:AC-15` | [REQ-014](specs/REQ-014.md) | - | [TASK-042](archive/TASK-042.md) | - | ✅ `tests/skills/test_structure_rules.py` |
 | `REQ-014:AC-16` | [REQ-014](specs/REQ-014.md) | - | [TASK-042](archive/TASK-042.md) | - | ✅ `tests/skills/test_structure_rules.py` |
 | `REQ-014:AC-17` | [REQ-014](specs/REQ-014.md) | - | [TASK-042](archive/TASK-042.md) | - | ✅ `tests/skills/test_structure_rules.py` |
-| `REQ-015:AC-01` | [REQ-015](specs/REQ-015.md) | - | [TASK-045](archive/TASK-045.md) | - | ✅ `tests/tools/test_self_doc_spec.py` |
-| `REQ-015:AC-02` | [REQ-015](specs/REQ-015.md) | - | [TASK-045](archive/TASK-045.md) | - | ✅ `tests/tools/test_self_doc_spec.py` |
-| `REQ-015:AC-03` | [REQ-015](specs/REQ-015.md) | - | [TASK-045](archive/TASK-045.md) | - | ✅ `tests/tools/test_ci_changes.py` |
-| `REQ-015:AC-04` | [REQ-015](specs/REQ-015.md) | - | [TASK-045](archive/TASK-045.md) | - | ✅ `tests/tools/test_repo_wiring.py` |
-| `REQ-015:AC-05` | [REQ-015](specs/REQ-015.md) | - | [TASK-045](archive/TASK-045.md) | - | ✅ `tests/tools/test_repo_wiring.py` |
-| `REQ-015:AC-06` | [REQ-015](specs/REQ-015.md) | - | [TASK-045](archive/TASK-045.md) | - | ✅ `tests/tools/test_repo_wiring.py` |
 | `REQ-016:AC-01` | [REQ-016](specs/REQ-016.md) | - | [TASK-046](archive/TASK-046.md) | - | ✅ `tests/bitz-github/test_policy_command.py`, `tests/unit/bitz-github/test_render.py` |
 | `REQ-016:AC-02` | [REQ-016](specs/REQ-016.md) | - | [TASK-046](archive/TASK-046.md) | - | ✅ `tests/bitz-github/test_policy_command.py`, `tests/unit/bitz-github/test_api.py` |
 | `REQ-016:AC-03` | [REQ-016](specs/REQ-016.md) | - | [TASK-046](archive/TASK-046.md) | - | ✅ `tests/bitz-github/test_policy_command.py` |

@@ -8,9 +8,11 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 
 | 種別 | 状態 | 件数 |
 |---|---|---|
-| REQ | `approved` | 40 |
+| REQ | `approved` | 39 |
+| REQ | `draft` | 1 |
 | TECH | `approved` | 28 |
 | ADR | `accepted` | 107 |
+| ADR | `proposed` | 1 |
 | ADR | `superseded` | 11 |
 | TASK | `done` | 99 |
 | NOTE | `open` | 5 |
@@ -19,11 +21,12 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 | MS | `planned` | 1 |
 | PLAN | `active` | 3 |
 | PLAN | `done` | 28 |
+| PLAN | `draft` | 1 |
 
 ## 章立て目次
 
 - [Bitz Core 基盤](book/core.md)（3 件）
-- [SDD 拡張とドキュメント生成](book/sdd-extension.md)（17 件）
+- [SDD 拡張とドキュメント生成](book/sdd-extension.md)（16 件）
 - [スキル統合と運用](book/skills.md)（9 件）
 - [テスト隔離と品質検査 CI](book/quality-ci.md)（3 件）
 - [Git と GitHub の支援](book/github.md)（8 件）
@@ -170,6 +173,7 @@ graph LR
   ADR_116["ADR-116#58; 導入の定義をこのリポジトリに置き、組合せのタグで版を固定する"]
   ADR_117["ADR-117#58; 常に守る決まりのひな形をプラグインごとに配布し、このリポジトリでも同じものを使う"]
   ADR_118["ADR-118#58; ADR と NOTE を除いても、仕様だけで守ることが分かる構成にする"]
+  ADR_119["ADR-119#58; 技術仕様と決定記録を変える PR では、軽量経路を使わず全件の検査を動かす"]
   MS_001["MS-001#58; 提案43 第4段（前半）#58; .spec/ 正本化と CI 鮮度検査の確立"]
   MS_002["MS-002#58; 提案43 第4段（後半）#58; ドメイン別厳密 Spec 化と実装・テストのリファイン"]
   MS_003["MS-003#58; 製品7スキルの評価基盤の確立と品質確認"]
@@ -210,6 +214,7 @@ graph LR
   PLAN_029["PLAN-029#58; レビューと委譲の手順を配布するスキルへ移し、AGENTS.md を絞る（提案50 の段3）"]
   PLAN_030["PLAN-030#58; スキルと CLI を、ほかのプロジェクトに導入して使えるようにする（提案52）"]
   PLAN_031["PLAN-031#58; 文書の役割の規則を決め、今ある文書を仕分ける"]
+  PLAN_032["PLAN-032#58; 監査と試験が読む仕様を変える PR で、全件の検査を動かす"]
   REQ_003["REQ-003#58; 明示reportの保存先をsymlinkへ逸らさない"]
   REQ_004["REQ-004#58; 仕様文書と拡張の文書のつながりを調べる"]
   REQ_005["REQ-005#58; 実地の利用で見つけたbitz-sddの使いにくさを直す"]
@@ -724,6 +729,11 @@ graph LR
   ADR_118 -->|related| ADR_033
   ADR_118 -->|related| ADR_039
   ADR_118 -->|related| REQ_040
+  ADR_119 -->|related| ADR_033
+  ADR_119 -->|related| ADR_107
+  ADR_119 -->|related| ADR_109
+  ADR_119 -->|related| ADR_112
+  ADR_119 -->|related| REQ_015
   MS_001 -->|related| REQ_009
   MS_001 -->|related| REQ_010
   MS_001 -->|related| REQ_011
@@ -910,6 +920,11 @@ graph LR
   PLAN_031 -->|serves| MS_004
   PLAN_031 -->|exit| REQ_040
   PLAN_031 -->|related| REQ_040
+  PLAN_032 -->|related| ADR_119
+  PLAN_032 -->|serves| MS_004
+  PLAN_032 -->|related| PLAN_031
+  PLAN_032 -->|exit| REQ_015
+  PLAN_032 -->|related| REQ_015
   REQ_011 -->|related| REQ_010
   REQ_015 -->|related| REQ_009
   REQ_015 -->|related| REQ_010
