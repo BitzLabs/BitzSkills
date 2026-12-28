@@ -1,7 +1,7 @@
 ---
 id: "TASK-108"
 title: "組合せのタグを付け、導入の定義と手順を公開する"
-status: "open"
+status: "done"
 relations:
   addresses: [REQ-037:AC-01, REQ-037:AC-02, REQ-037:AC-06, REQ-037:AC-08]
   requires: [TASK-105, TASK-106, TASK-107]

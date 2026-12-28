@@ -14,7 +14,7 @@
 | 状態 | `done` |
 | 元パス | `.spec/tasks/TASK-106.md` |
 | 宣言関係 | addresses: [REQ-039:AC-01](../specs/REQ-039.md), addresses: [REQ-039:AC-02](../specs/REQ-039.md), requires: [TASK-105](TASK-105.md), x-plan: [PLAN-030](../specs/PLAN-030.md) |
-| 逆引き関係 | requires ← [TASK-107](TASK-107.md) (`TASK-106`), requires ← [TASK-108](../specs/TASK-108.md) (`TASK-106`) |
+| 逆引き関係 | requires ← [TASK-107](TASK-107.md) (`TASK-106`), requires ← [TASK-108](TASK-108.md) (`TASK-106`) |
 
 
 # TASK-106 気付きの書き方をスキルに加える
