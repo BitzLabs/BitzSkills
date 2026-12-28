@@ -14,7 +14,7 @@
 | 状態 | `active` |
 | 元パス | `.spec/plans/PLAN-030.md` |
 | 宣言関係 | exit: [ADR-116](ADR-116.md), exit: [ADR-117](ADR-117.md), exit: [REQ-037](REQ-037.md), exit: [REQ-038](REQ-038.md), exit: [REQ-039](REQ-039.md), related: [ADR-016](ADR-016.md), related: [ADR-115](ADR-115.md), related: [PLAN-026](PLAN-026.md), related: [REQ-036](REQ-036.md), related: [TECH-005](TECH-005.md) |
-| 逆引き関係 | x-plan ← [TASK-104](../archive/TASK-104.md) (`PLAN-030`), x-plan ← [TASK-105](../archive/TASK-105.md) (`PLAN-030`), x-plan ← [TASK-106](../archive/TASK-106.md) (`PLAN-030`), x-plan ← [TASK-107](../archive/TASK-107.md) (`PLAN-030`), x-plan ← [TASK-108](TASK-108.md) (`PLAN-030`) |
+| 逆引き関係 | x-plan ← [TASK-104](../archive/TASK-104.md) (`PLAN-030`), x-plan ← [TASK-105](../archive/TASK-105.md) (`PLAN-030`), x-plan ← [TASK-106](../archive/TASK-106.md) (`PLAN-030`), x-plan ← [TASK-107](../archive/TASK-107.md) (`PLAN-030`), x-plan ← [TASK-108](../archive/TASK-108.md) (`PLAN-030`) |
 
 
 # PLAN-030 スキルと CLI を、ほかのプロジェクトに導入して使えるようにする（提案52）
@@ -36,6 +36,7 @@
 - **P3〜P5**: 段階ごとに PR を分ける。TASK は、前の段階を通過した後に作る。P3 の版のタグと公開は、統合の後に、別に承認を得て行う。
   P3 は、統合、タグの承認と作成、定義がそのタグを指すようにする変更の統合、書いた手順での確認の後に通過する。タグを見送る場合は、利用者が決め、README と TECH-005 を、その時に使える手順に直す。見送りは Q7 の裁定（版のタグで固定する）を変えるので、理由と、いつ見直すかを提案52 に書く。ADR-116 と REQ-037 も、利用者の承認を得て改める。
   P4 と P5 も、統合の後に、承認を得て組合せのタグを付け、定義を進めてから通過する。P4 では、同じ変更でルートの README に囲みのことを書く（REQ-038 の AC-09）。
+  P4 では、次も行う（提案52 §10）。このリポジトリの固定した複製と、導入した2系の両方がある時に、どちらのスキルが使われるかを確かめる。その結果を示して承認を得てから、利用者の設定に2系を登録する。登録を確かめた後に、承認を得て、1系の控えを消す。
 - **P5**: 気付きは P3 から、決めた書式で書く。
 - 承認済みの TECH-005 と REQ-036 の意味は、それを満たす変更と同じ段階で、利用者の承認を得てから改める。
 - 見本のプロジェクトは、このリポジトリの外に作る。

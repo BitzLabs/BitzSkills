@@ -17,3 +17,13 @@ OK
 Ran 74 tests in 7.203s
 
 OK
+
+# 公開の後、TECH-005 を改めた後（2026-12-28）
+== tests/skills の全件
+Ran 558 tests in 89.610s
+
+OK
+== tests/tools のうち、TECH と ADR の基準、規則、版の検査
+Ran 38 tests in 64.233s
+
+OK
