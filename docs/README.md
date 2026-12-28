@@ -14,7 +14,7 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 | ADR | `superseded` | 11 |
 | TASK | `done` | 102 |
 | TASK | `open` | 3 |
-| NOTE | `open` | 9 |
+| NOTE | `open` | 11 |
 | MS | `active` | 2 |
 | MS | `done` | 1 |
 | MS | `planned` | 1 |
@@ -187,6 +187,8 @@ graph LR
   NOTE_007["NOTE-007#58; SDDフロー、TASK、削除、構造の再編の ADR 8件の仕分け"]
   NOTE_008["NOTE-008#58; Core の操作の ADR のうち、check と verify の基本を決めた7件の仕分け"]
   NOTE_009["NOTE-009#58; Core の操作の ADR のうち、doctor、上限、書込みと補助操作などを決めた12件の仕分け"]
+  NOTE_010["NOTE-010#58; 複合ワークスペースの ADR のうち、構成、所有、除外、閉包、向きを決めた8件の仕分け"]
+  NOTE_011["NOTE-011#58; 複合ワークスペースと Git の読取りの ADR のうち、承認済みの契約の保護と Git の読取りの失敗などを決めた9件の仕分け"]
   PLAN_001["PLAN-001#58; 文書のつながりを調べるコマンドを加える（E04）"]
   PLAN_002["PLAN-002#58; 実地の利用で見つけた使いにくさを直す（E03の発見、0.12.0）"]
   PLAN_003["PLAN-003#58; スキルをこのリポジトリの作業に反映し、実地で試す"]
@@ -876,6 +878,34 @@ graph LR
   NOTE_009 -->|related| NOTE_008
   NOTE_009 -->|related| REQ_040
   NOTE_009 -->|related| TASK_122
+  NOTE_010 -->|analyzes| ADR_040
+  NOTE_010 -->|analyzes| ADR_042
+  NOTE_010 -->|analyzes| ADR_043
+  NOTE_010 -->|analyzes| ADR_047
+  NOTE_010 -->|analyzes| ADR_063
+  NOTE_010 -->|analyzes| ADR_064
+  NOTE_010 -->|analyzes| ADR_071
+  NOTE_010 -->|analyzes| ADR_073
+  NOTE_010 -->|related| NOTE_001
+  NOTE_010 -->|related| NOTE_011
+  NOTE_010 -->|related| REQ_040
+  NOTE_010 -->|related| TASK_123
+  NOTE_011 -->|analyzes| ADR_074
+  NOTE_011 -->|analyzes| ADR_078
+  NOTE_011 -->|analyzes| ADR_079
+  NOTE_011 -->|analyzes| ADR_081
+  NOTE_011 -->|analyzes| ADR_082
+  NOTE_011 -->|analyzes| ADR_083
+  NOTE_011 -->|analyzes| ADR_084
+  NOTE_011 -->|analyzes| ADR_086
+  NOTE_011 -->|analyzes| ADR_087
+  NOTE_011 -->|related| NOTE_001
+  NOTE_011 -->|related| NOTE_004
+  NOTE_011 -->|related| NOTE_008
+  NOTE_011 -->|related| NOTE_009
+  NOTE_011 -->|related| NOTE_010
+  NOTE_011 -->|related| REQ_040
+  NOTE_011 -->|related| TASK_123
   PLAN_001 -->|exit| REQ_004
   PLAN_002 -->|exit| REQ_005
   PLAN_003 -->|exit| REQ_006
