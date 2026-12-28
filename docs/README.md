@@ -13,6 +13,8 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 | ADR | `accepted` | 107 |
 | ADR | `superseded` | 11 |
 | TASK | `done` | 94 |
+| TASK | `open` | 1 |
+| NOTE | `open` | 1 |
 | MS | `active` | 2 |
 | MS | `done` | 1 |
 | MS | `planned` | 1 |
@@ -173,6 +175,7 @@ graph LR
   MS_002["MS-002#58; 提案43 第4段（後半）#58; ドメイン別厳密 Spec 化と実装・テストのリファイン"]
   MS_003["MS-003#58; 製品7スキルの評価基盤の確立と品質確認"]
   MS_004["MS-004#58; ADR と NOTE を除いても、仕様だけで成り立つ構成にする"]
+  NOTE_001["NOTE-001#58; ADR 10件の仕分けの試行"]
   PLAN_001["PLAN-001#58; 文書のつながりを調べるコマンドを加える（E04）"]
   PLAN_002["PLAN-002#58; 実地の利用で見つけた使いにくさを直す（E03の発見、0.12.0）"]
   PLAN_003["PLAN-003#58; スキルをこのリポジトリの作業に反映し、実地で試す"]
@@ -336,6 +339,7 @@ graph LR
   TASK_106["TASK-106#58; 気付きの書き方をスキルに加える"]
   TASK_107["TASK-107#58; 見本のプロジェクトで2系の導入を確かめ、利用者の環境の1系を外す"]
   TASK_108["TASK-108#58; 組合せのタグを付け、導入の定義と手順を公開する"]
+  TASK_113["TASK-113#58; 性質の違う ADR 10件で、仕分けの方法を試す"]
   TECH_001["TECH-001#58; 用語集の多義語書き分け・訳語決定・改訂履歴・識別子改名表"]
   TECH_002["TECH-002#58; システム構成"]
   TECH_003["TECH-003#58; 品質属性と安全境界"]
@@ -730,6 +734,19 @@ graph LR
   MS_004 -->|related| MS_003
   MS_004 -->|related| PLAN_030
   MS_004 -->|related| REQ_040
+  NOTE_001 -->|analyzes| ADR_012
+  NOTE_001 -->|analyzes| ADR_015
+  NOTE_001 -->|analyzes| ADR_033
+  NOTE_001 -->|analyzes| ADR_049
+  NOTE_001 -->|analyzes| ADR_053
+  NOTE_001 -->|analyzes| ADR_068
+  NOTE_001 -->|analyzes| ADR_072
+  NOTE_001 -->|analyzes| ADR_090
+  NOTE_001 -->|analyzes| ADR_091
+  NOTE_001 -->|analyzes| ADR_108
+  NOTE_001 -->|related| ADR_118
+  NOTE_001 -->|related| REQ_040
+  NOTE_001 -->|related| TASK_113
   PLAN_001 -->|exit| REQ_004
   PLAN_002 -->|exit| REQ_005
   PLAN_003 -->|exit| REQ_006
@@ -1155,6 +1172,9 @@ graph LR
   TASK_108 -->|requires| TASK_105
   TASK_108 -->|requires| TASK_106
   TASK_108 -->|requires| TASK_107
+  TASK_113 -->|related| ADR_118
+  TASK_113 -->|x-plan| PLAN_031
+  TASK_113 -->|related| REQ_040
   TECH_001 -->|related| REQ_009
   TECH_001 -->|related| REQ_015
   TECH_001 -->|related| REQ_018
