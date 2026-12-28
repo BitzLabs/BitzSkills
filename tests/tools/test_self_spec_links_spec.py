@@ -1,11 +1,12 @@
 """リポジトリ自身の技術仕様と承認済みの決定記録が張る、相対リンクの先と見出しの検証試験（REQ-015 AC-09、ADR-119）。
 
 リンクの先（計画から生成したページなど）だけを変える PR でもリンクは切れるが、軽い経路では適合 fixture の監査が動かない。
-そこで、`.spec/technical/*.md` と、`accepted` の `.spec/decisions/*.md` を、どちらの経路でも動くこの試験で確かめる。
+そこで、`.spec/technical/` の文書と、`accepted` の `.spec/decisions/` の文書を、どちらの経路でも動くこの試験で確かめる。
 
 リンクの拾い方と見出しの照合は、監査（`fixtures/core/validate_conformance.py` の `links()` と `slug()`）に合わせる。
 監査は jsonschema を要るので読み込まず、同じ規則を書く。監査の規則を変えたら、ここも変える。
 監査と同じく、コードブロックの中のリンクと見出しも数え、`scheme://` で始まる先は除く。
+監査は 2 つの置き場の直下だけを見るが、ここでは下の階層の文書も見る。
 
 文書の文字列からの取出し（`accepted_decision`、`relative_links`、`heading_slugs`）は純粋な関数とし、
 ファイルを読む処理は `source_documents` と `check_links` に置く。
@@ -73,10 +74,10 @@ def heading_slugs(text: str) -> frozenset[str]:
 def source_documents(root: Path) -> dict[str, list[Path]]:
     """確かめる文書を、置き場ごとに返す。"""
     return {
-        TECHNICAL_DIR: sorted((root / TECHNICAL_DIR).glob("*.md")),
+        TECHNICAL_DIR: sorted((root / TECHNICAL_DIR).rglob("*.md")),
         DECISIONS_DIR: [
             path
-            for path in sorted((root / DECISIONS_DIR).glob("*.md"))
+            for path in sorted((root / DECISIONS_DIR).rglob("*.md"))
             if accepted_decision(path.read_text(encoding="utf-8"))
         ],
     }
@@ -172,6 +173,21 @@ class SyntheticLinkTests(unittest.TestCase):
                 [
                     ".spec/technical/TECH-002.md: リンク先がありません ../../docs/specs/PLAN-404.md",
                     ".spec/decisions/ADR-002.md: リンク先がありません <なし の文書.md>",
+                ],
+            ),
+        )
+
+    def test_missing_target_in_subdirectory_fails(self) -> None:
+        """置き場の下の階層の文書も確かめる。"""
+        self.write(".spec/technical/sub/TECH-002.md", "[なし](なし.md)\n")
+        self.write(".spec/decisions/sub/ADR-002.md", "---\nstatus: accepted\n---\n\n[なし](なし.md)\n")
+        self.assertEqual(
+            self.check(),
+            (
+                5,
+                [
+                    ".spec/technical/sub/TECH-002.md: リンク先がありません なし.md",
+                    ".spec/decisions/sub/ADR-002.md: リンク先がありません なし.md",
                 ],
             ),
         )
