@@ -13,3 +13,10 @@
   - 気付き: [困った] github-pr 0.1.2（公開前）｜プッシュを毎回聞かれなくしたいと頼まれた時｜例外を書けば済むと担当が誤って説明した。方針ファイルの値と、既定のブランチへの統合が要ることを、手順に書いた
 - 検証と結果: tests/skills 564件、tests/bitz-github 317件、tests/bitz-sdd 545件、tests/tools 309件が通過。fixture の監査は問題0件、受入れは1209件一致。record verify は passed（verify-14e3e5211f17a5b34039605bdf7ce55c5217a1e4.json）
 - 次に行うこと: 独立の品質レビューを受ける
+
+## 2026-12-28T13:25:46+09:00
+- 状態: 進行中
+- 行ったこと: 独立のレビューの第1回（not_ready、major 1）の指摘を直した。ひな形に落ちていた条件を戻し、手順の例外の扱いを直して、新しい担当に2回使わせた
+  - 気付き: [困った] quality-review 0.1.10（公開前）｜守りの写しを自分で元の文と照合した時｜deny の扱いなど、落ちた条件を「違いなし」と書いていた。独立の担当が見つけた
+- 検証と結果: tests/skills 564件、tests/bitz-github 317件、tests/bitz-sdd 545件、tests/tools 309件が通過。fixture の監査は問題0件、受入れは1209件一致。record verify は passed。通過済みの P3 の verify と品質の証拠は古くなった（PLAN-REGRESSION）ので、P4 の通過の前に採り直す
+- 次に行うこと: 新しい担当に、差分の再レビューを受ける
