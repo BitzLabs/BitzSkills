@@ -12,7 +12,21 @@ changes:
   - ".spec/requirements/REQ-038.md"
   - ".spec/technical/TECH-005.md"
   - "docs/04.提案資料/52_ほかのプロジェクトでも使えるスキルにするための見直し.md"
+  - ".spec/extensions/bitz-sdd/TASK-105/"
+  - ".spec/extensions/bitz-sdd/TASK-106/"
+  - ".spec/extensions/bitz-sdd/TASK-107/"
+  - ".spec/extensions/bitz-sdd/TASK-108/"
+  - ".spec/extensions/bitz-sdd/TASK-109/"
+  - ".spec/extensions/bitz-sdd/TASK-110/"
+  - ".spec/extensions/bitz-sdd/TASK-111/"
   - ".spec/extensions/bitz-sdd/TASK-112/"
+  - ".spec/extensions/bitz-quality/TASK-105/"
+  - ".spec/extensions/bitz-quality/TASK-106/"
+  - ".spec/extensions/bitz-quality/TASK-107/"
+  - ".spec/extensions/bitz-quality/TASK-108/"
+  - ".spec/extensions/bitz-quality/TASK-109/"
+  - ".spec/extensions/bitz-quality/TASK-110/"
+  - ".spec/extensions/bitz-quality/TASK-111/"
   - ".spec/extensions/bitz-quality/TASK-112/"
 x-plan: PLAN-030
 x-phase: P4
@@ -41,6 +55,7 @@ CLI の起動、利用者の設定への書き込み、控えの削除は、そ�
 ## Completion Criteria
 
 - REQ-038 の AC-09 の試験が `tests` に登録され、`bitz-sdd record verify` が `passed` になる。
+- この段階の変更で古くなった、P3 と P4 の前の TASK の verify と品質の証拠を採り直した。
 - 版の検査が、前のタグと比べて `checked` で通った。
 - 前の公開したタグから新しいタグへ、書いた手順のままで更新できた結果が、CLI ごとに提案52 に書かれている。
 - 利用者の設定への登録と、控えの扱いの結果が書かれ、承認した対象のほかは変わっていない。
