@@ -14,7 +14,7 @@
 | 状態 | `open` |
 | 元パス | `.spec/notes/NOTE-009.md` |
 | 宣言関係 | analyzes: [ADR-061](ADR-061.md), analyzes: [ADR-062](ADR-062.md), analyzes: [ADR-065](ADR-065.md), analyzes: [ADR-066](ADR-066.md), analyzes: [ADR-067](ADR-067.md), analyzes: [ADR-070](ADR-070.md), analyzes: [ADR-075](ADR-075.md), analyzes: [ADR-076](ADR-076.md), analyzes: [ADR-098](ADR-098.md), analyzes: [ADR-100](ADR-100.md), analyzes: [ADR-101](ADR-101.md), analyzes: [ADR-102](ADR-102.md), related: [NOTE-001](NOTE-001.md), related: [NOTE-004](NOTE-004.md), related: [NOTE-005](NOTE-005.md), related: [NOTE-008](NOTE-008.md), related: [REQ-040](REQ-040.md), related: [TASK-122](../archive/TASK-122.md) |
-| 逆引き関係 | related ← [NOTE-008](NOTE-008.md) (`NOTE-009`) |
+| 逆引き関係 | related ← [NOTE-008](NOTE-008.md) (`NOTE-009`), related ← [NOTE-011](NOTE-011.md) (`NOTE-009`) |
 
 
 # NOTE-009 Core の操作の ADR のうち、doctor、上限、書込みと補助操作などを決めた12件の仕分け

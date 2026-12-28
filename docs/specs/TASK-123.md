@@ -14,7 +14,7 @@
 | 状態 | `open` |
 | 元パス | `.spec/tasks/TASK-123.md` |
 | 宣言関係 | related: [REQ-040](REQ-040.md), requires: [TASK-121](../archive/TASK-121.md), requires: [TASK-122](../archive/TASK-122.md), x-plan: [PLAN-031](PLAN-031.md) |
-| 逆引き関係 | requires ← [TASK-124](TASK-124.md) (`TASK-123`) |
+| 逆引き関係 | related ← [NOTE-010](NOTE-010.md) (`TASK-123`), related ← [NOTE-011](NOTE-011.md) (`TASK-123`), requires ← [TASK-124](TASK-124.md) (`TASK-123`) |
 
 
 # TASK-123 分野 B の、複合ワークスペースと Git の読取りの ADR 17件を仕分ける

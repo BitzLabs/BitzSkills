@@ -56,3 +56,5 @@
 | [NOTE-007](specs/NOTE-007.md) | `open` | SDDフロー、TASK、削除、構造の再編の ADR 8件の仕分け |
 | [NOTE-008](specs/NOTE-008.md) | `open` | Core の操作の ADR のうち、check と verify の基本を決めた7件の仕分け |
 | [NOTE-009](specs/NOTE-009.md) | `open` | Core の操作の ADR のうち、doctor、上限、書込みと補助操作などを決めた12件の仕分け |
+| [NOTE-010](specs/NOTE-010.md) | `open` | 複合ワークスペースの ADR のうち、構成、所有、除外、閉包、向きを決めた8件の仕分け |
+| [NOTE-011](specs/NOTE-011.md) | `open` | 複合ワークスペースと Git の読取りの ADR のうち、承認済みの契約の保護と Git の読取りの失敗などを決めた9件の仕分け |
