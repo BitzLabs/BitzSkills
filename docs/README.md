@@ -8,12 +8,12 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 
 | 種別 | 状態 | 件数 |
 |---|---|---|
-| REQ | `approved` | 39 |
-| REQ | `draft` | 1 |
+| REQ | `approved` | 40 |
 | TECH | `approved` | 28 |
 | ADR | `accepted` | 108 |
 | ADR | `superseded` | 11 |
 | TASK | `done` | 100 |
+| TASK | `open` | 5 |
 | NOTE | `open` | 5 |
 | MS | `active` | 2 |
 | MS | `done` | 1 |
@@ -24,7 +24,7 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 ## 章立て目次
 
 - [Bitz Core 基盤](book/core.md)（3 件）
-- [SDD 拡張とドキュメント生成](book/sdd-extension.md)（16 件）
+- [SDD 拡張とドキュメント生成](book/sdd-extension.md)（17 件）
 - [スキル統合と運用](book/skills.md)（9 件）
 - [テスト隔離と品質検査 CI](book/quality-ci.md)（3 件）
 - [Git と GitHub の支援](book/github.md)（8 件）
@@ -351,6 +351,11 @@ graph LR
   TASK_116["TASK-116#58; 分野 C のうち、適合 fixture と harness の ADR 8件を仕分ける"]
   TASK_117["TASK-117#58; 分野 C のうち、Gate、CI、性能の ADR 12件を仕分ける"]
   TASK_120["TASK-120#58; 技術仕様と決定記録を変える PR を通常経路にし、そのリンクを軽い経路でも確かめる"]
+  TASK_121["TASK-121#58; 分野 A のうち、仕様文書、規範文、関係、状態の ADR 19件を仕分ける"]
+  TASK_122["TASK-122#58; 分野 A のうち、Core の操作の ADR 19件を仕分ける"]
+  TASK_123["TASK-123#58; 分野 B の、複合ワークスペースと Git の読取りの ADR 17件を仕分ける"]
+  TASK_124["TASK-124#58; 分野 D と F の、実行環境、配布、置き換え済みの ADR と、ADR-119 を仕分ける"]
+  TASK_125["TASK-125#58; 仕様の委ねる文の全件と、更新を続けている提案資料の行き先を一覧にする"]
   TECH_001["TECH-001#58; 用語集の多義語書き分け・訳語決定・改訂履歴・識別子改名表"]
   TECH_002["TECH-002#58; システム構成"]
   TECH_003["TECH-003#58; 品質属性と安全境界"]
@@ -1256,6 +1261,22 @@ graph LR
   TASK_117 -->|requires| TASK_113
   TASK_120 -->|x-plan| PLAN_032
   TASK_120 -->|addresses| REQ_015
+  TASK_121 -->|x-plan| PLAN_031
+  TASK_121 -->|related| REQ_040
+  TASK_121 -->|requires| TASK_117
+  TASK_122 -->|x-plan| PLAN_031
+  TASK_122 -->|related| REQ_040
+  TASK_122 -->|requires| TASK_117
+  TASK_123 -->|x-plan| PLAN_031
+  TASK_123 -->|related| REQ_040
+  TASK_123 -->|requires| TASK_121
+  TASK_123 -->|requires| TASK_122
+  TASK_124 -->|x-plan| PLAN_031
+  TASK_124 -->|related| REQ_040
+  TASK_124 -->|requires| TASK_123
+  TASK_125 -->|x-plan| PLAN_031
+  TASK_125 -->|related| REQ_040
+  TASK_125 -->|requires| TASK_124
   TECH_001 -->|related| REQ_009
   TECH_001 -->|related| REQ_015
   TECH_001 -->|related| REQ_018
