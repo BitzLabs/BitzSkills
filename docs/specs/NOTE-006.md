@@ -13,7 +13,7 @@
 | 種別 | NOTE |
 | 状態 | `open` |
 | 元パス | `.spec/notes/NOTE-006.md` |
-| 宣言関係 | analyzes: [ADR-001](ADR-001.md), analyzes: [ADR-005](ADR-005.md), analyzes: [ADR-009](ADR-009.md), analyzes: [ADR-010](ADR-010.md), analyzes: [ADR-011](ADR-011.md), analyzes: [ADR-013](ADR-013.md), analyzes: [ADR-014](ADR-014.md), analyzes: [ADR-018](ADR-018.md), analyzes: [ADR-021](ADR-021.md), analyzes: [ADR-022](ADR-022.md), analyzes: [ADR-024](ADR-024.md), related: [NOTE-001](NOTE-001.md), related: [NOTE-007](NOTE-007.md), related: [REQ-040](REQ-040.md), related: [TASK-121](TASK-121.md) |
+| 宣言関係 | analyzes: [ADR-001](ADR-001.md), analyzes: [ADR-005](ADR-005.md), analyzes: [ADR-009](ADR-009.md), analyzes: [ADR-010](ADR-010.md), analyzes: [ADR-011](ADR-011.md), analyzes: [ADR-013](ADR-013.md), analyzes: [ADR-014](ADR-014.md), analyzes: [ADR-018](ADR-018.md), analyzes: [ADR-021](ADR-021.md), analyzes: [ADR-022](ADR-022.md), analyzes: [ADR-024](ADR-024.md), related: [NOTE-001](NOTE-001.md), related: [NOTE-007](NOTE-007.md), related: [REQ-040](REQ-040.md), related: [TASK-121](../archive/TASK-121.md) |
 | 逆引き関係 | related ← [NOTE-007](NOTE-007.md) (`NOTE-006`) |
 
 
