@@ -730,6 +730,7 @@ graph LR
   ADR_118 -->|related| ADR_039
   ADR_118 -->|related| REQ_040
   ADR_119 -->|related| ADR_033
+  ADR_119 -->|related| ADR_056
   ADR_119 -->|related| ADR_107
   ADR_119 -->|related| ADR_109
   ADR_119 -->|related| ADR_112
