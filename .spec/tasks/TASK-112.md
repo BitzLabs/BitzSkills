@@ -1,7 +1,7 @@
 ---
 id: "TASK-112"
 title: "ひな形を含む版を公開し、利用者の設定に2系を登録する"
-status: "open"
+status: "done"
 relations:
   addresses: [REQ-038:AC-09]
   requires: [TASK-111]
