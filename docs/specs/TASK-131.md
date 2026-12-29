@@ -3,7 +3,7 @@
 > [!NOTE]
 > 状態: `open`
 
-# TASK-131: 固定した複製を更新し、P5 を含む版を公開して更新を確かめる
+# TASK-131: このリポジトリの固定した複製と AGENTS.md の版を P5 の正本へ進める
 
 ## メタ情報
 
@@ -13,30 +13,26 @@
 | 種別 | TASK |
 | 状態 | `open` |
 | 元パス | `.spec/tasks/TASK-131.md` |
-| 宣言関係 | addresses: [REQ-037:AC-07](REQ-037.md), addresses: [REQ-039:AC-03](REQ-039.md), addresses: [REQ-039:AC-04](REQ-039.md), requires: [TASK-130](TASK-130.md), x-plan: [PLAN-030](PLAN-030.md) |
-| 逆引き関係 | - |
+| 宣言関係 | addresses: [REQ-006:AC-01](REQ-006.md), addresses: [REQ-006:AC-03](REQ-006.md), addresses: [REQ-006:AC-04](REQ-006.md), addresses: [REQ-038:AC-07](REQ-038.md), requires: [TASK-130](TASK-130.md), x-plan: [PLAN-030](PLAN-030.md) |
+| 逆引き関係 | requires ← [TASK-133](TASK-133.md) (`TASK-131`) |
 
 
-# TASK-131 固定した複製を更新し、P5 を含む版を公開して更新を確かめる
+# TASK-131 このリポジトリの固定した複製と AGENTS.md の版を P5 の正本へ進める
 
 ## Objective
 
-PLAN-030 の進め方と `agents/release.md` の手順に従い、TASK-129〜TASK-130 の変更を固定した複製に反映し、次の組合せのタグ（`skills-v0.1.2`）を付けて公開し、更新を確かめる。
+`agents/skills.md` の手順に従い、TASK-129〜TASK-130 を統合した `main` の正本コミットへ、このリポジトリの固定した複製と `AGENTS.md` の版を進める。
 
-1. **固定した複製の更新**: TASK-129〜TASK-130 を統合した `main` で、`.agents/skills/` と `.agents/skills-pin.json` を正本の最新コミットへ進め、`AGENTS.md` の `bitz-sdd` 囲みの版と実行体の案内、および提案48 を更新する（`AGENTS.md` の変更は、事前に差分を示して利用者の承認を得る）。
-2. **タグの作成と公開**: `main` の CI 成功、`skills_release_check.py`（`skills-v0.1.1` と比べて `checked`）、導入を確かめたコミットとの `plugins/` の差、同じ名前のタグの不在を確かめ、対象のコミットを示して利用者の承認を得て、注釈付きタグ `skills-v0.1.2` を付けて push する。
-3. **定義と README の更新**: 別の変更で `.claude-plugin/marketplace.json` と `README.md` を `skills-v0.1.2` に進める。
-4. **更新の確認**: 統合の後、リポジトリ外の一時置き場（事前承認を得て終了後に削除）で、`skills-v0.1.1` から `skills-v0.1.2` への更新（CLI ごとのプラグインと `bitz-sdd` CLI）を確かめ、結果を提案52 に書く。利用者の設定は変えない。
-5. **証拠の再確認**: P5 の変更で古くなった P3〜P5 の verify と品質の証拠を採り直す。
-
-タグの後に欠陥が見つかれば、付けたタグは動かさず、この段階に加えた新しい TASK で直して、次のタグを付ける。
+- `.agents/skills/` と `.agents/skills-pin.json` を、TASK-129〜TASK-130 統合後の正本コミットへ進める。
+- `AGENTS.md` の `bitz-sdd` 囲みの始まりの目印の版（`0.22.3`）と実行体の導入案内（固定先のコミットと版 `0.22.3`）を同じコミットにそろえる。`AGENTS.md` の変更は、事前に差分を示して利用者の承認を得る。
+- 固定先を進めたコミットを、提案48 §7 に記録する。
+- 固定先と HEAD の間で複製する正本に差がないことを確かめ、マージコミットで統合する。
 
 ## Completion Criteria
 
-- 固定した複製が固定の記録のコミットと一致し、`AGENTS.md` の囲みの版・実行体の案内および関連試験（`test_agent_rules.py`・`test_repo_skills.py`・`test_standing_rules.py`）が通っている。
-- 版の検査（`skills_release_check.py`）が、前のタグと比べて `checked` で通った。
-- `skills-v0.1.2` が公開され、`skills-v0.1.1` から `skills-v0.1.2` へ、書いた手順のままで更新できた結果が提案52 に書かれている。利用者の設定は変わっていない。
-- この段階の変更で古くなった、P3〜P5 の TASK の `bitz-sdd record verify` が `passed` になり、品質の証拠の再確認が完了している。
+- 固定した複製が固定の記録（`.agents/skills-pin.json`）のコミットの内容と一致し、提案48 §7 に記録されている。
+- `AGENTS.md` の `bitz-sdd` 囲みの版と実行体の導入案内が固定先に一致し、利用者の承認を得ている。
+- 関連試験（`test_repo_skills.py`、`test_agent_rules.py`、`test_standing_rules.py`）が通り、`bitz-sdd record verify TASK-131` が `passed` になる。
 - 品質計画、証拠、独立の品質レビューが記録され、`critical` と `major` の指摘が残っていない。
 
 <details>
@@ -45,14 +41,12 @@ PLAN-030 の進め方と `agents/release.md` の手順に従い、TASK-129〜TAS
 | ID | 用語 | 識別子 | 定義 |
 |---|---|---|---|
 | `TERM-CTX-020` | 通過状態 | `passed`, `passed_with_warnings` | `context`、`check`、`verify`の結果の状態のうち、次の段階へ進める2つ。`context`では、さらに`resolution.complete: true`とコンテキストのハッシュ値が要る |
-| `TERM-OPS-001` | 検査 | `check` | 仕様文書、関係、トレース、Gitの差分を静的に検査する操作 |
 | `TERM-OPS-010` | 検証 | `verify` | 対象規範文に対応するテストコマンドを実行する操作 |
 | `TERM-PROD-002` | Core | `bitz-core`, `bitz` | EARS-AIの構文解析と意味中間表現、仕様文書モデル、閉包とコンテキストのハッシュ値、静的検査、テストコマンドの実行、共通の結果・診断・終了コード・レポートを所有する実装 |
 | `TERM-PROD-003` | `bitz`コマンド | `bitz` | Coreを起動するコマンド。どの導入経路でも名前は`bitz`とする |
 | `TERM-PROD-004` | 公開操作 | `context`, `check`, `verify`, `doctor` | Coreが提供する4つの操作 |
 | `TERM-PROD-006` | スキル | `bitz-sdd` | Agent Pluginsの`skills/`に置く自然言語の手順で、アダプターの一形態。通常の利用では`bitz-core`とSDD用のスキル（`bitz-sdd`）を導入する |
 | `TERM-PROD-007` | プラグイン | `bitz-core`, `bitz-sdd` | Agent Plugins準拠の配布単位。`bitz-core`、`bitz-sdd`、任意の独立した拡張がある |
-| `TERM-RES-001` | 結果 | `schemas/result.schema.json` | すべての操作が共有する結果の形 |
 | `TERM-SPEC-006` | タスク（TASK） | `TASK`, `kind: task` | 進行中の作業を一時的に分割したもの。要求やIssueの代わりではない |
 
 </details>
