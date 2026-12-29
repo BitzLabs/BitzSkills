@@ -9,6 +9,7 @@ graph LR
   MS_001["MS-001#58; 提案43 第4段（前半）#58; .spec/ 正本化と CI 鮮度検査の確立"]
   MS_002["MS-002#58; 提案43 第4段（後半）#58; ドメイン別厳密 Spec 化と実装・テストのリファイン"]
   MS_003["MS-003#58; 製品7スキルの評価基盤の確立と品質確認"]
+  MS_004["MS-004#58; ADR と NOTE を除いても、仕様だけで成り立つ構成にする"]
   PLAN_001["PLAN-001#58; 文書のつながりを調べるコマンドを加える（E04）"]
   PLAN_001_P1["PLAN-001/P1#58; 要件と規範"]
   PLAN_001_P2["PLAN-001/P2#58; 実装と案内"]
@@ -117,6 +118,12 @@ graph LR
   PLAN_030_P3["PLAN-030/P3#58; 導入の道筋を直す"]
   PLAN_030_P4["PLAN-030/P4#58; 常に守る決まりを配布し、このリポジトリでも使う"]
   PLAN_030_P5["PLAN-030/P5#58; 気付きを仕分ける"]
+  PLAN_031["PLAN-031#58; 文書の役割の規則を決め、今ある文書を仕分ける"]
+  PLAN_031_P1["PLAN-031/P1#58; 決定と要求"]
+  PLAN_031_P2["PLAN-031/P2#58; 今ある文書の仕分け"]
+  PLAN_032["PLAN-032#58; 監査と試験が読む仕様を変える PR で、全件の検査を動かす"]
+  PLAN_032_P1["PLAN-032/P1#58; 決定と要求"]
+  PLAN_032_P2["PLAN-032/P2#58; 判定の実装と確認"]
   TASK_002["TASK-002#58; linksとgraphの規範とスキーマを書く"]
   TASK_003["TASK-003#58; linksとgraphのfixtureを作る"]
   TASK_004["TASK-004#58; linksとgraphを実装する"]
@@ -214,11 +221,24 @@ graph LR
   TASK_110["TASK-110#58; 見本のプロジェクトで、計画から完了までを1回通す"]
   TASK_111["TASK-111#58; このリポジトリの AGENTS.md を、同じひな形の囲みに替える"]
   TASK_112["TASK-112#58; ひな形を含む版を公開し、利用者の設定に2系を登録する"]
+  TASK_113["TASK-113#58; 性質の違う ADR 10件で、仕分けの方法を試す"]
+  TASK_114["TASK-114#58; 分野 E のうち、スキル、評価、運用の ADR 9件を仕分ける"]
+  TASK_115["TASK-115#58; 分野 E のうち、SDD の拡張の ADR 2件と、提案35〜37 の決定を仕分ける"]
+  TASK_116["TASK-116#58; 分野 C のうち、適合 fixture と harness の ADR 8件を仕分ける"]
+  TASK_117["TASK-117#58; 分野 C のうち、Gate、CI、性能の ADR 12件を仕分ける"]
+  TASK_120["TASK-120#58; 技術仕様と決定記録を変える PR を通常経路にし、そのリンクを軽い経路でも確かめる"]
+  TASK_121["TASK-121#58; 分野 A のうち、仕様文書、規範文、関係、状態の ADR 19件を仕分ける"]
+  TASK_122["TASK-122#58; 分野 A のうち、Core の操作の ADR 19件を仕分ける"]
+  TASK_123["TASK-123#58; 分野 B の、複合ワークスペースと Git の読取りの ADR 17件を仕分ける"]
+  TASK_124["TASK-124#58; 分野 D と F の、実行環境、配布、置き換え済みの ADR と、ADR-119 を仕分ける"]
+  TASK_125["TASK-125#58; 仕様の委ねる文の全件と、更新を続けている提案資料の行き先を一覧にする"]
   MS_001 -->|serves| PLAN_011
   MS_001 -->|serves| PLAN_013
   MS_001 -->|serves| PLAN_014
   MS_001 -->|serves| PLAN_016
   MS_003 -->|serves| PLAN_026
+  MS_004 -->|serves| PLAN_031
+  MS_004 -->|serves| PLAN_032
   PLAN_001 -->|phase| PLAN_001_P1
   PLAN_001 -->|phase| PLAN_001_P2
   PLAN_001_P1 -->|task| TASK_002
@@ -394,6 +414,21 @@ graph LR
   PLAN_030_P4 -->|task| TASK_110
   PLAN_030_P4 -->|task| TASK_111
   PLAN_030_P4 -->|task| TASK_112
+  PLAN_031 -->|phase| PLAN_031_P1
+  PLAN_031 -->|phase| PLAN_031_P2
+  PLAN_031_P2 -->|task| TASK_113
+  PLAN_031_P2 -->|task| TASK_114
+  PLAN_031_P2 -->|task| TASK_115
+  PLAN_031_P2 -->|task| TASK_116
+  PLAN_031_P2 -->|task| TASK_117
+  PLAN_031_P2 -->|task| TASK_121
+  PLAN_031_P2 -->|task| TASK_122
+  PLAN_031_P2 -->|task| TASK_123
+  PLAN_031_P2 -->|task| TASK_124
+  PLAN_031_P2 -->|task| TASK_125
+  PLAN_032 -->|phase| PLAN_032_P1
+  PLAN_032 -->|phase| PLAN_032_P2
+  PLAN_032_P2 -->|task| TASK_120
 ```
 
 ## マイルストーン一覧
@@ -403,6 +438,7 @@ graph LR
 | [MS-001](archive/MS-001.md) | 提案43 第4段（前半）: .spec/ 正本化と CI 鮮度検査の確立 | `done` | - |
 | [MS-002](specs/MS-002.md) | 提案43 第4段（後半）: ドメイン別厳密 Spec 化と実装・テストのリファイン | `planned` | - |
 | [MS-003](specs/MS-003.md) | 製品7スキルの評価基盤の確立と品質確認 | `active` | - |
+| [MS-004](specs/MS-004.md) | ADR と NOTE を除いても、仕様だけで成り立つ構成にする | `active` | - |
 
 ## 計画と進捗
 
@@ -633,3 +669,17 @@ graph LR
 | `P3` | 導入の道筋を直す | ✅ 通過済 | [TASK-105](archive/TASK-105.md) (`done`), [TASK-106](archive/TASK-106.md) (`done`), [TASK-107](archive/TASK-107.md) (`done`), [TASK-108](archive/TASK-108.md) (`done`) |
 | `P4` | 常に守る決まりを配布し、このリポジトリでも使う | 未通過 | [TASK-109](archive/TASK-109.md) (`done`), [TASK-110](archive/TASK-110.md) (`done`), [TASK-111](specs/TASK-111.md) (`open`), [TASK-112](specs/TASK-112.md) (`open`) |
 | `P5` | 気付きを仕分ける | 未通過 | - |
+
+### [PLAN-031](specs/PLAN-031.md): 文書の役割の規則を決め、今ある文書を仕分ける (`active`)
+
+| 段階 | タイトル | 通過 | 担当 TASK |
+|---|---|---|---|
+| `P1` | 決定と要求 | ✅ 通過済 | - |
+| `P2` | 今ある文書の仕分け | 未通過 | [TASK-113](archive/TASK-113.md) (`done`), [TASK-114](archive/TASK-114.md) (`done`), [TASK-115](archive/TASK-115.md) (`done`), [TASK-116](archive/TASK-116.md) (`done`), [TASK-117](archive/TASK-117.md) (`done`), [TASK-121](archive/TASK-121.md) (`done`), [TASK-122](archive/TASK-122.md) (`done`), [TASK-123](archive/TASK-123.md) (`done`), [TASK-124](specs/TASK-124.md) (`open`), [TASK-125](specs/TASK-125.md) (`open`) |
+
+### [PLAN-032](archive/PLAN-032.md): 監査と試験が読む仕様を変える PR で、全件の検査を動かす (`done`)
+
+| 段階 | タイトル | 通過 | 担当 TASK |
+|---|---|---|---|
+| `P1` | 決定と要求 | ✅ 通過済 | - |
+| `P2` | 判定の実装と確認 | ✅ 通過済 | [TASK-120](archive/TASK-120.md) (`done`) |
