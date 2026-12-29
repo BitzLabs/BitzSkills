@@ -16,3 +16,8 @@
 - 行ったこと: 089597b6b での record verify で、README.md の「確かめた CLI」本文中に公開タグ名（skills-v0.1.1）を直書きしていた箇所が test_next_release_passes_only_when_everything_moves で失敗し、失敗記録に EXT-RECORD-LOCAL-PATH が含まれたため未コミットの記録を削除し、「前の版から新しい版への更新」へ修正した
 - 検証と結果: test_plugin_distribution・test_standing_rules・test_agent_rules・test_skills_release_check 計61件通過
 - 次に行うこと: 修正をコミットし、record verify --plan PLAN-030 --all-phases を再実行する
+
+## 2026-12-29T15:36:38+09:00
+- 状態: 完了待ち
+- 行ったこと: 全8 TASK の record verify（passed、9719b212d）を取得し、新しい reviewer による最終独立品質レビュー（TASK-112 review.json 作成、R1-1/R1-2 解消確認）および TASK-105〜TASK-111 の品質証拠再確認（revalidated）を受けた。司令塔側で全7件の validate_quality.py review、bitz check TASK-112、plan status PLAN-030 を再検証した
+- 要約: skills-v0.1.1 公開、marketplace.json・README・AC-09 試験統合、3 CLI＋bitz-sdd CLI の 0.1.0→0.1.1 更新確認、両方ある時の確認、3 CLI 非登録（リポジトリ内のみ有効）と Codex 1系控え削除、P3/P4 全8 TASK の verify・品質証拠再確認、最終独立品質レビュー ready（未解決0件）まで完了。利用者の TASK-112 完了判断待ち
