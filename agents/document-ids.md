@@ -14,4 +14,4 @@
   ```
 
 - 資料の「統合先」は`origin/main`、「送る」は`git push`とする。
-- 品質の記録のうち、中身を変えずに移すものは`rounds.md`、`diff-review.md`、`request-<回>.md`、消して作り直すものは`plan.json`、`review.json`、`evidence/`である。番号を変えたことは`rounds.md`に書き足す。
+- 品質の記録のうち、中身を変えずに移すものは`rounds.md`、`round-<回>.md`（既存の`diff-review.md`を含む）、`request-<回>.md`、消して作り直すものは`plan.json`、`review.json`、`evidence/`である。番号を変えたことは`rounds.md`に書き足す。
