@@ -1,7 +1,7 @@
 ---
 id: "TASK-110"
 title: "見本のプロジェクトで、計画から完了までを1回通す"
-status: "open"
+status: "done"
 relations:
   addresses: [REQ-037:AC-07, REQ-038:AC-04]
   requires: [TASK-109]
