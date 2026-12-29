@@ -14,7 +14,7 @@ AI と一緒に、仕様を先に決めて開発を進めるためのスキル�
 | 公開しているもの | 版 |
 |---|---|
 | CLI `bitz` | 1.1.0 |
-| 4つのプラグインと CLI `bitz-sdd`（試作版） | `skills-v0.1.0` |
+| 4つのプラグインと CLI `bitz-sdd`（試作版） | `skills-v0.1.1` |
 
 試作版は、手順や書式が変わることがあります。
 
@@ -78,7 +78,7 @@ codex plugin add bitz-sdd@bitzskills
 リポジトリを取り出し、プラグインのディレクトリを指して入れます。取り出す場所（例では `~/bitzskills`）は変えられます。
 
 ```text
-git clone --branch skills-v0.1.0 https://github.com/BitzLabs/BitzSkills ~/bitzskills
+git clone --branch skills-v0.1.1 https://github.com/BitzLabs/BitzSkills ~/bitzskills
 agy plugin install ~/bitzskills/plugins/bitz-core
 agy plugin install ~/bitzskills/plugins/bitz-sdd
 ```
@@ -103,16 +103,30 @@ uv tool install https://github.com/BitzLabs/BitzSkills/releases/download/v1.1.0/
 uv tool install "git+https://github.com/BitzLabs/BitzSkills@v1.1.0#subdirectory=plugins/bitz-core"
 ```
 
-`bitz-sdd` は、次で入れます。`bitz-sdd --version` が `bitz-sdd 0.22.1` と表示することを確かめます。
+`bitz-sdd` は、次で入れます。`bitz-sdd --version` が `bitz-sdd 0.22.2` と表示することを確かめます。
 
 ```text
-uv tool install "git+https://github.com/BitzLabs/BitzSkills@skills-v0.1.0#subdirectory=plugins/bitz-sdd"
+uv tool install "git+https://github.com/BitzLabs/BitzSkills@skills-v0.1.1#subdirectory=plugins/bitz-sdd"
 ```
 
 - **更新**: [GitHub の README](https://github.com/BitzLabs/BitzSkills#readme) にある、新しい版のコマンドを実行します。版を指して入れるので、`uv tool upgrade` では新しい版になりません。スキルを更新したら、`bitz-sdd` も更新してください。
 - **取り除く**: `uv tool uninstall bitz` と `uv tool uninstall bitz-sdd` を実行します。プロジェクトの `.spec/` は残ります。
 
 wheel の照合の仕方は[運用手順](docs/specs/TECH-005.md#1-導入)、使い方は [bitz-core](plugins/bitz-core/README.md) と [bitz-sdd](plugins/bitz-sdd/README.md) の README にあります。
+
+### 常に守る決まりの囲み（導入・更新・取り除く時）
+
+スキルは選ばれた時にしか読まれません。`bitz-sdd`、`bitz-quality`、`bitz-github` には、選ばれなくても効かせたい守りのひな形（囲み）が含まれています。
+
+- **導入の後**: 各プラグインの手順に従い、利用者の承認を得てプロジェクトの規則の文書（`AGENTS.md`、`CLAUDE.md` など）へ囲みを入れます。
+- **更新の後**: 新しい版のひな形に合わせて、規則の文書の囲みを更新します。
+- **取り除く時**: プラグインを取り除いても、規則の文書に入れた囲みは自動では消えません。不要であれば手順に従って囲みを消します。
+
+手順は次の資料にあります（エージェントに「`<スキル名>` の手順で囲みを入れて／更新して／消して」と頼めます）。
+
+- `bitz-sdd`: [sdd-implement/references/standing-rules-setup.md](plugins/bitz-sdd/skills/sdd-implement/references/standing-rules-setup.md)
+- `bitz-quality`: [quality-review/references/standing-rules-setup.md](plugins/bitz-quality/skills/quality-review/references/standing-rules-setup.md)
+- `bitz-github`: [github-pr/references/standing-rules-setup.md](plugins/bitz-github/skills/github-pr/references/standing-rules-setup.md)
 
 ### 確かめた CLI
 

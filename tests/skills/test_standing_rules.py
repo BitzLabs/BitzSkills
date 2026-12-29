@@ -242,6 +242,29 @@ def removed_names(old, new):
     return sorted(set(guard_names(old)) - set(guard_names(new)))
 
 
+README_SETUP_REFS = tuple(f"plugins/{path}" for path in SETUPS.values())
+README_REQUIRED_PHRASES = (
+    "導入の後",
+    "囲みを入れます",
+    "更新の後",
+    "囲みを更新します",
+    "取り除く時",
+    "囲みを消します",
+)
+
+
+def readme_problems(readme_text):
+    """ルートの README に、導入・更新・取り除く時の囲みの手順と資料への参照があるかを調べる（REQ-038:AC-09）。"""
+    problems = []
+    for phrase in README_REQUIRED_PHRASES:
+        if phrase not in readme_text:
+            problems.append(f"README.md に必要な文がない: {phrase}")
+    for ref in README_SETUP_REFS:
+        if ref not in readme_text:
+            problems.append(f"README.md に手順の資料への参照がない: {ref}")
+    return problems
+
+
 class StandingRulesTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -292,6 +315,13 @@ class StandingRulesTests(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertEqual(precedence_problems(self.changed(path, sentence, "")), [path])
                 self.assertEqual(precedence_problems(self.changed(path, "その例外が優先する" if "その例外が優先する" in sentence else "この例外より優先する", "参考にする")), [path])
+
+    def test_ac09_readme_documents_standing_rules(self):
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertEqual(readme_problems(readme), [])
+        for item in (*README_REQUIRED_PHRASES, *README_SETUP_REFS):
+            with self.subTest(missing=item):
+                self.assertTrue(readme_problems(readme.replace(item, "")))
 
     def test_published_guard_names_do_not_disappear(self):
         for path in RULES.values():
