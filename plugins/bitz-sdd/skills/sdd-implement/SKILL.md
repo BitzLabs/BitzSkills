@@ -2,8 +2,8 @@
 name: sdd-implement
 description: Bitzの承認済み仕様やopen TASKに沿って実装を開始・再開し、テストを作成・検証して失敗を修正する。x-planがある場合は着手・再開前にplan nextで確認する。仕様文書からのドキュメント生成と鮮度確認だけの依頼も扱う。PLANの単独照会・記録はsdd-trackに渡す。計画だけ、完了判定だけ、出荷判断には使わない。
 metadata:
-  version: 0.1.10
-  updated: 2026-12-28
+  version: 0.1.11
+  updated: 2026-12-29
 ---
 
 # 仕様に沿った実装
