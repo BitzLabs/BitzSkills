@@ -25,8 +25,8 @@
 
 資料が、後に回す選択肢を示さないとする3つは、利用者から求められても後に回さない。そのうち守りの設定は、このリポジトリでは次を指す。
 
-- `AGENTS.md`のガードレールと「レビューの実施」、本書、`agents/reviewer.md`
-- 資料の正本: `plugins/bitz-quality/skills/quality-review/references/`の`requesting-reviews.md`、`reviewer-conduct.md`、`agent-definitions.md`と、`plugins/bitz-sdd/skills/sdd-implement/references/`の`delegation.md`、`extension-cli.md`
+- `AGENTS.md`のガードレール、3つの囲み、囲みの外の例外、「レビューの実施」、本書、`agents/reviewer.md`
+- 資料とひな形の正本: `plugins/bitz-quality/skills/quality-review/references/`の`requesting-reviews.md`、`reviewer-conduct.md`、`agent-definitions.md`、`standing-rules.md`、`standing-rules-setup.md`、`plugins/bitz-sdd/skills/sdd-implement/references/`の`delegation.md`、`extension-cli.md`、`standing-rules.md`、`standing-rules-setup.md`、`plugins/bitz-github/skills/github-pr/references/`の`standing-rules.md`、`standing-rules-setup.md`
 - 固定した複製とその記録: `.agents/skills/`、`.agents/skills-pin.json`
 - `.claude/`と`.codex/`の権限と hook、方針ファイル（`.github/bitz-github.toml`）、CI の権限、検査を外すか弱める変更
 
@@ -64,7 +64,7 @@
 
 ## 急ぐ直し
 
-規則を急いで直す時は、ここか、関わる`agents/`の文書に、日付を付けて書く。書いた時から効く。次に固定先を進める時までに、一般の規則は正本（`plugins/`）に移し、ここから消す（ADR-115）。
+規則を急いで直す時は、ここか、関わる`agents/`の文書に、日付を付けて書く（ひな形に関わる急ぐ直しは`AGENTS.md`の囲みの外に書く。ADR-117 の`Decision` 5）。書いた時から効く。次に固定先を進める時までに、一般の規則は正本（`plugins/`）に移し、ここから消す（ADR-115）。
 ただし、例外を足すか守りを緩めるものは、独立のレビューを受けて統合するまで使わない。
 
 今はない。

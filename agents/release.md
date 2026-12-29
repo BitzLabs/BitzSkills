@@ -42,7 +42,7 @@
 
 ## プラグインと`bitz-sdd`（組合せのタグ）
 
-1. 変えたプラグインの版を上げる。`plugin.json`と`.claude-plugin/plugin.json`をそろえる。`bitz-sdd`は、`pyproject.toml`、`src/bitz_sdd/__init__.py`、`core-compatibility.json`、`uv.lock`、
+1. 変えたプラグインの版を上げる。`plugin.json`と`.claude-plugin/plugin.json`、および3つのひな形（`standing-rules.md`）の始まりの目印（`<プラグイン>:standing-rules:begin <版>`）の版をそろえる。`bitz-sdd`は、`pyproject.toml`、`src/bitz_sdd/__init__.py`、`core-compatibility.json`、`uv.lock`、
    `spec/01_共通契約.md` §3 の版の一覧、`tests/bitz-sdd/`の期待する版、`fixtures/bitz-sdd/`（`toolVersion`、`validate_fixtures.py`の`TOOL_VERSION`、`cases/README.md`）もそろえる。`plugins/bitz-quality/schemas/`を変えた時は、`bitz-sdd`の版も上げる。
 2. `main`に統合し、CI の成功を確かめる。
 3. 上げ忘れがないことを確かめる。`checked`なら検査した。`skipped`は、基準版に定義がなく、比べていないことを示す。最初の公開のほかで`skipped`なら、`--tag`で前のタグを指して、もう一度実行する。

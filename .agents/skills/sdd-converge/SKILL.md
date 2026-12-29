@@ -2,14 +2,14 @@
 name: sdd-converge
 description: Bitzの実装・検証後に仕様、差分、検証結果と人手レビューを照合し、TASKの完了を判定する。許可されたdoneへの変更と最終検査、PLANの段階の下見・通過記録を扱う。進捗照会だけ、Core操作だけ、独立した品質・出荷判定には使わない。
 metadata:
-  version: 0.1.5
-  updated: 2026-12-26
+  version: 0.1.6
+  updated: 2026-12-28
 ---
 
 # 仕様・実装・完了証拠の収束
 
 実装と直接証拠を仕様へ対応付け、未証明事項と戻り先を残して完了を提案する。
-bitz-core 1.1.0の公開CLIと、対象プロジェクトのSDDフローを使う。
+bitz-core 1.1.0の公開CLIと、対象プロジェクトのSDDフローを使う。CoreのCLIがなければ、[ルートの README](https://github.com/BitzLabs/BitzSkills#readme)の導入の手順を示して停止する。
 Core内部API、独自の合否・状態管理エンジン、1系の規則を追加しない。
 
 ## 依頼の範囲を決める
