@@ -232,6 +232,10 @@ graph LR
   TASK_123["TASK-123#58; 分野 B の、複合ワークスペースと Git の読取りの ADR 17件を仕分ける"]
   TASK_124["TASK-124#58; 分野 D と F の、実行環境、配布、置き換え済みの ADR と、ADR-119 を仕分ける"]
   TASK_125["TASK-125#58; 仕様の委ねる文の全件と、更新を続けている提案資料の行き先を一覧にする"]
+  TASK_129["TASK-129#58; 気付きの集め方と作り手への送り方をスキルに加え、試験する"]
+  TASK_130["TASK-130#58; 見本のプロジェクトで気付きの集め方を確かめ、P3〜P5 の気付きを仕分ける"]
+  TASK_131["TASK-131#58; このリポジトリの固定した複製と AGENTS.md の版を P5 の正本へ進める"]
+  TASK_133["TASK-133#58; P5 を含む版（skills-v0.1.2）を公開し、更新と証拠を確かめる"]
   MS_001 -->|serves| PLAN_011
   MS_001 -->|serves| PLAN_013
   MS_001 -->|serves| PLAN_014
@@ -414,6 +418,10 @@ graph LR
   PLAN_030_P4 -->|task| TASK_110
   PLAN_030_P4 -->|task| TASK_111
   PLAN_030_P4 -->|task| TASK_112
+  PLAN_030_P5 -->|task| TASK_129
+  PLAN_030_P5 -->|task| TASK_130
+  PLAN_030_P5 -->|task| TASK_131
+  PLAN_030_P5 -->|task| TASK_133
   PLAN_031 -->|phase| PLAN_031_P1
   PLAN_031 -->|phase| PLAN_031_P2
   PLAN_031_P2 -->|task| TASK_113
@@ -668,7 +676,7 @@ graph LR
 | `P2` | 決定と要求 | ✅ 通過済 | - |
 | `P3` | 導入の道筋を直す | ✅ 通過済 | [TASK-105](archive/TASK-105.md) (`done`), [TASK-106](archive/TASK-106.md) (`done`), [TASK-107](archive/TASK-107.md) (`done`), [TASK-108](archive/TASK-108.md) (`done`) |
 | `P4` | 常に守る決まりを配布し、このリポジトリでも使う | ✅ 通過済 | [TASK-109](archive/TASK-109.md) (`done`), [TASK-110](archive/TASK-110.md) (`done`), [TASK-111](archive/TASK-111.md) (`done`), [TASK-112](archive/TASK-112.md) (`done`) |
-| `P5` | 気付きを仕分ける | 未通過 | - |
+| `P5` | 気付きを仕分ける | 未通過 | [TASK-129](archive/TASK-129.md) (`done`), [TASK-130](archive/TASK-130.md) (`done`), [TASK-131](archive/TASK-131.md) (`done`), [TASK-133](specs/TASK-133.md) (`open`) |
 
 ### [PLAN-031](specs/PLAN-031.md): 文書の役割の規則を決め、今ある文書を仕分ける (`active`)
 

@@ -15,7 +15,7 @@ BitzSkills 2 系の開発リポジトリ。Core 1.0（CLI `bitz`: doctor / conte
 - 1 系は `archive/v1`・tag `v1-final` に凍結（読み取りのみ。1 系のルール・スクリプトを持ち込まない。`v1-final` は Core の版タグ `v1.0.0` 等と別）
 - 主な構成: `README.md`（導入手順・ADR-116）、`.claude-plugin/`（導入定義）、`docs/`（生成仕様書・提案資料）、`schemas/core/`（契約 JSON Schema 4 件・ADR-113）、`fixtures/`（core / bitz-sdd / quality・ADR-049・099）、`plugins/`（`bitz-core`・`bitz-sdd`・`bitz-quality`・`bitz-github`）、`tests/`（`bitz-core`・`bitz-sdd`・`bitz-github`・`unit`・`tools`・`skills`）、`evals/skills/`、`.spec/`、`.agents/skills/`（固定した複製）、`.venv/probe-*/`（使い捨て検証）、`.worktrees/`（並行作業用 worktree）
 
-<!-- bitz-sdd:standing-rules:begin 0.22.2 -->
+<!-- bitz-sdd:standing-rules:begin 0.22.3 -->
 ## 常に守る決まり（bitz-sdd）
 
 仕様、検証、作業の委譲についての守り。スキルが選ばれなくても従う。
@@ -243,10 +243,10 @@ Git、GitHub の書き込みと外部のコードの実行についての守り�
 
 ```
 uv tool install "git+https://github.com/BitzLabs/BitzSkills@v1.1.0#subdirectory=plugins/bitz-core"
-uv tool install "git+https://github.com/BitzLabs/BitzSkills@b44cc93e932bf35e69563ac8d035ef063b559ff6#subdirectory=plugins/bitz-sdd"
+uv tool install "git+https://github.com/BitzLabs/BitzSkills@74228961063e3993f53c4bb5c29981c69ff533d8#subdirectory=plugins/bitz-sdd"
 ```
 
-- 導入の後、`bitz --version`が`bitz 1.1.0`を、`bitz-sdd --version`が`bitz-sdd 0.22.2`を示すことを確かめる（補足: [実行体の補足](agents/skills.md#実行体の補足)）
+- 導入の後、`bitz --version`が`bitz 1.1.0`を、`bitz-sdd --version`が`bitz-sdd 0.22.3`を示すことを確かめる（補足: [実行体の補足](agents/skills.md#実行体の補足)）
 
 ## 並行開発と worktree 運用
 

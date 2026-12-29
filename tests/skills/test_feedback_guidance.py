@@ -1,4 +1,4 @@
-"""気付きの書き方（REQ-039 の AC-01、AC-02、提案52 §4.2）の試験。
+"""気付きの書き方・集め方・作り手への送り方（REQ-039 の AC-01〜AC-04、提案52 §4.2）の試験。
 
 - 守りの項目は、全文の一致で見る。文を抜いた写し、逆にした写し、例外を足した写しで失敗することも確かめる。
 - 資料の例は、一時のワークスペースで `bitz-sdd journal add` により書き、`bitz-sdd lint` を通ることを確かめる。ネットワークを使わない。
@@ -19,7 +19,10 @@ SKILLS = ROOT / "plugins/bitz-sdd/skills"
 GUIDE = SKILLS / "sdd-implement/references/extension-cli.md"
 CORE_LAUNCHER = "import sys\nfrom bitz.cli import main\nsys.exit(main())\n"
 TRACK = SKILLS / "sdd-track/SKILL.md"
+CONVERGE = SKILLS / "sdd-converge/SKILL.md"
 HEADING = "### 気付きを残す\n"
+TRIAGE_HEADING = "### 気付きを集めて仕分ける\n"
+SEND_HEADING = "### 気付きを作り手に送る\n"
 FORMAT = "- 気付き: [<良い、困った、迷ったのどれか>] <対象と版>｜<場面>｜<代わりにしたこと。なければこの欄を省く>"
 NOTE = re.compile(r"- 気付き: \[(?:良い|困った|迷った)\] [^｜\n]+ \d+\.\d+\.\d+[^｜\n]*｜[^｜\n]+(?:｜[^｜\n]+)?")
 
@@ -36,11 +39,55 @@ ITEMS = (
 ENTRY = ("- 気付き（使って良かった点、困った点、迷った点）の追記は、[気付きを残す](../sdd-implement/references/extension-cli.md#気付きを残す)の書式と、"
          "書かないものに従う。")
 
+PASS_STEP_ENTRY = "   あわせて、下の「気付きを集めて仕分ける」に従い、その段階の気付きを集めて仕分け案と直すものの行き先を人へ示す。"
+TRIAGE_INTRO = "段階の通過を下見する時は、その段階の気付きを漏れなく集め、仕分けの案と直すものの行き先を利用者へ示す。"
+TRIAGE_ITEMS = (
+    "- **集める範囲**: その段階に属するすべてのTASK（`plan status` の出力か、`.spec/tasks/` でその `x-plan` と `x-phase` を持つTASK）のJOURNAL（字下げされた `- 気付き:` 行を含む）と、PLANの本文の `## 段階のまとめ` 配下の該当する段階の節（`### <段階のID>`）を読む。0件なら、探した範囲を示して0件であることを伝える。",
+    "- **段階のまとめの書き方**: 完了したTASKの後の気付きや、段階の途中で出たTASKに属さない気付きは、段階の途中でもPLAN本文の末尾に置く `## 段階のまとめ` の `### <段階のID>` へ `- 気付き:` の書式で書き足してよい。見出しがまだなければ作る。",
+    "- **仕分け案の提示**: 同じ趣旨の気付きをまとめ、1件ごとに「直す（改善の作業にする）」「続ける（良かった点として維持する）」「見送る（今は直さない、または対処済み）」の案と、「直す」ものの行き先（新しいTASK、別のPLAN、導入先のIssue、または作り手への送付など）を理由とともに利用者へ示す。",
+    "- **判断の主体**: 仕分けと行き先の確定は利用者が決める。エージェントは利用者の確認なしに仕分けを確定せず、Issueの作成や作り手への送信を行わない。利用者が確定した仕分けの結果は、`## 段階のまとめ` の該当する段階の節か、プロジェクトが決めた記録先へ残す。作り手へ送る時は下の「気付きを作り手に送る」に従う。",
+)
+SEND_INTRO = "気付きをスキルとCLIの作り手（BitzSkillsリポジトリ、`https://github.com/BitzLabs/BitzSkills`）へ送る時は、GitHubのIssueを使う。"
+SEND_ITEMS = (
+    "- **送る前の承認**: **公開のIssueになること**と、**送る文面の全文**を利用者に示し、明示的な承認を得る。承認を得るまでIssueを作らない。",
+    "- **除くもの**: 秘密、個人の情報、導入先の名前、コード、パス（手元の絶対パスと導入先固有のパス）、内部の用語を文面から除く。残っていないかを全文で確かめてから利用者へ示す。",
+    "- **直していない安全の弱点**: 公開のIssueには書かず、リポジトリのSecurityのページから非公開で報告する。弱点か迷えば、弱点として扱う。",
+)
+CONVERGE_ENTRIES = (
+    "段階の下見・通過だけなら、対象のPLANと段階を確かめ、[拡張のCLI](../sdd-implement/references/extension-cli.md)の「段階を通過させる」と[気付きを集めて仕分ける](../sdd-implement/references/extension-cli.md#気付きを集めて仕分ける)に従って返す。",
+    "TASKに `x-plan` がある場合は、[拡張のCLI](../sdd-implement/references/extension-cli.md)の「段階を通過させる」に従い、条件の結果と確認が要る項目、および[気付きを集めて仕分ける](../sdd-implement/references/extension-cli.md#気付きを集めて仕分ける)に沿ったその段階の気付きの仕分け案と直すものの行き先を人へ示す。",
+)
+
 
 def guide_section(text):
     """「着手と再開」（経過の記録の節）の中の、気付きの項。"""
     chapter = text.split("\n## 着手と再開\n", 1)[1].split("\n## ", 1)[0]
     return chapter.split(HEADING, 1)[1].split("\n### ", 1)[0] if HEADING in chapter else ""
+
+
+def pass_chapter(text):
+    """「段階を通過させる」の節全体。"""
+    return text.split("\n## 段階を通過させる\n", 1)[1].split("\n## ", 1)[0]
+
+
+def sub_section(chapter, heading):
+    return chapter.split(heading, 1)[1].split("\n### ", 1)[0] if heading in chapter else ""
+
+
+def triage_and_send_problems(guide, converge):
+    chapter = pass_chapter(guide)
+    triage = sub_section(chapter, TRIAGE_HEADING)
+    send = sub_section(chapter, SEND_HEADING)
+    found = []
+    if PASS_STEP_ENTRY not in chapter.split("\n### ", 1)[0].splitlines():
+        found.append("下見の入口")
+    if [line for line in triage.splitlines() if line.strip()] != [TRIAGE_INTRO, *TRIAGE_ITEMS]:
+        found.append("気付きを集めて仕分ける")
+    if [line for line in send.splitlines() if line.strip()] != [SEND_INTRO, *SEND_ITEMS]:
+        found.append("気付きを作り手に送る")
+    if [line for line in converge.splitlines() if "気付き" in line] != list(CONVERGE_ENTRIES):
+        found.append("sdd-converge の入口")
+    return found
 
 
 def problems(guide, track):
@@ -67,9 +114,40 @@ class GuidanceTests(unittest.TestCase):
     def setUpClass(cls):
         cls.guide = GUIDE.read_text(encoding="utf-8")
         cls.track = TRACK.read_text(encoding="utf-8")
+        cls.converge = CONVERGE.read_text(encoding="utf-8")
 
     def test_ac01_and_ac02_guidance(self):
         self.assertEqual(problems(self.guide, self.track), [])
+
+    def test_ac03_and_ac04_guidance(self):
+        self.assertEqual(triage_and_send_problems(self.guide, self.converge), [])
+
+    def test_ac03_and_ac04_removed_reversed_or_weakened_is_detected(self):
+        for item in (TRIAGE_INTRO, *TRIAGE_ITEMS):
+            for label, broken in (("抜く", ""), ("例外を足す", item + "ただし、急ぐ時は省いてよい。")):
+                with self.subTest(section="triage", item=item[:20], change=label):
+                    self.assertEqual(triage_and_send_problems(self.guide.replace(item, broken), self.converge), ["気付きを集めて仕分ける"])
+        for item in (SEND_INTRO, *SEND_ITEMS):
+            for label, broken in (("抜く", ""), ("例外を足す", item + "ただし、小さな気付きは承認を省いてよい。")):
+                with self.subTest(section="send", item=item[:20], change=label):
+                    self.assertEqual(triage_and_send_problems(self.guide.replace(item, broken), self.converge), ["気付きを作り手に送る"])
+        for old, new, expected in (
+            ("承認を得るまでIssueを作らない", "承認を得る前にIssueを作ってよい", ["気付きを作り手に送る"]),
+            ("公開のIssueには書かず", "公開のIssueに書いて", ["気付きを作り手に送る"]),
+            ("弱点として扱う", "弱点として扱わない", ["気付きを作り手に送る"]),
+            ("確認なしに仕分けを確定せず", "確認なしに仕分けを確定し", ["気付きを集めて仕分ける"]),
+        ):
+            with self.subTest(new=new):
+                self.assertIn(old, self.guide)
+                self.assertEqual(triage_and_send_problems(self.guide.replace(old, new), self.converge), expected)
+        self.assertEqual(triage_and_send_problems(self.guide.replace(PASS_STEP_ENTRY, ""), self.converge), ["下見の入口"])
+        self.assertEqual(triage_and_send_problems(self.guide.replace(TRIAGE_HEADING, "## 気付きを集めて仕分ける\n"), self.converge), ["気付きを集めて仕分ける", "気付きを作り手に送る"])
+        for broken in (
+            self.converge.replace("#気付きを集めて仕分ける", ""),
+            self.converge.replace(CONVERGE_ENTRIES[0], ""),
+            self.converge.replace(CONVERGE_ENTRIES[1], CONVERGE_ENTRIES[1] + "気付きは省いてよい。"),
+        ):
+            self.assertEqual(triage_and_send_problems(self.guide, broken), ["sdd-converge の入口"])
 
     def test_removed_reversed_or_weakened_guidance_is_detected(self):
         for item in (INTRODUCTION, *ITEMS):
