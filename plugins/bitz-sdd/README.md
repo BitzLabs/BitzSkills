@@ -103,6 +103,7 @@ bitz-sdd ids check --base <リビジョン> [--workspace <パス>] [--format jso
   通過できない段階、lintのほかのerror、`EXT-BASE-UNAVAILABLE` では、終了コードを非0にしない。
 - `plan next` は、着手できるTASKがなければ、理由を `nextTasksReason` に返す。着手できないTASKと、待っている先行のTASKは `otherTasks` に返す。textの形では、次に行うことも示す。
 - 拡張の版はCoreと別に管理する。プラグインとCLIの版は同じである。ライセンスはMIT（`LICENSE`）。
+- 常に守る決まり: スキルが選ばれなくても効く守りの[ひな形](skills/sdd-implement/references/standing-rules.md)がある。「bitz-sdd の常に守る決まりを、規則の文書に入れて」と頼むと、`sdd-implement` が、書く先と全文を示し、承認を得てから入れる（[手順](skills/sdd-implement/references/standing-rules-setup.md)）。
 - 4つのスキルの本文の版は、各 `SKILL.md` の `metadata.version` で管理する。
 
 ### 導入とスキルからの使い方

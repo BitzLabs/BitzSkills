@@ -217,6 +217,10 @@ graph LR
   TASK_106["TASK-106#58; 気付きの書き方をスキルに加える"]
   TASK_107["TASK-107#58; 見本のプロジェクトで2系の導入を確かめ、利用者の環境の1系を外す"]
   TASK_108["TASK-108#58; 組合せのタグを付け、導入の定義と手順を公開する"]
+  TASK_109["TASK-109#58; 常に守る決まりのひな形と、入れる手順をプラグインに加える"]
+  TASK_110["TASK-110#58; 見本のプロジェクトで、計画から完了までを1回通す"]
+  TASK_111["TASK-111#58; このリポジトリの AGENTS.md を、同じひな形の囲みに替える"]
+  TASK_112["TASK-112#58; ひな形を含む版を公開し、利用者の設定に2系を登録する"]
   TASK_113["TASK-113#58; 性質の違う ADR 10件で、仕分けの方法を試す"]
   TASK_114["TASK-114#58; 分野 E のうち、スキル、評価、運用の ADR 9件を仕分ける"]
   TASK_115["TASK-115#58; 分野 E のうち、SDD の拡張の ADR 2件と、提案35〜37 の決定を仕分ける"]
@@ -406,6 +410,10 @@ graph LR
   PLAN_030_P3 -->|task| TASK_106
   PLAN_030_P3 -->|task| TASK_107
   PLAN_030_P3 -->|task| TASK_108
+  PLAN_030_P4 -->|task| TASK_109
+  PLAN_030_P4 -->|task| TASK_110
+  PLAN_030_P4 -->|task| TASK_111
+  PLAN_030_P4 -->|task| TASK_112
   PLAN_031 -->|phase| PLAN_031_P1
   PLAN_031 -->|phase| PLAN_031_P2
   PLAN_031_P2 -->|task| TASK_113
@@ -659,7 +667,7 @@ graph LR
 | `P1` | 導入の方法を調べる | ✅ 通過済 | [TASK-104](archive/TASK-104.md) (`done`) |
 | `P2` | 決定と要求 | ✅ 通過済 | - |
 | `P3` | 導入の道筋を直す | ✅ 通過済 | [TASK-105](archive/TASK-105.md) (`done`), [TASK-106](archive/TASK-106.md) (`done`), [TASK-107](archive/TASK-107.md) (`done`), [TASK-108](archive/TASK-108.md) (`done`) |
-| `P4` | 常に守る決まりを配布し、このリポジトリでも使う | 未通過 | - |
+| `P4` | 常に守る決まりを配布し、このリポジトリでも使う | 未通過 | [TASK-109](archive/TASK-109.md) (`done`), [TASK-110](archive/TASK-110.md) (`done`), [TASK-111](archive/TASK-111.md) (`done`), [TASK-112](specs/TASK-112.md) (`open`) |
 | `P5` | 気付きを仕分ける | 未通過 | - |
 
 ### [PLAN-031](specs/PLAN-031.md): 文書の役割の規則を決め、今ある文書を仕分ける (`active`)

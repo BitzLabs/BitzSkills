@@ -1,0 +1,454 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "quality-review",
+  "advisory": true,
+  "decision": "ready_with_conditions",
+  "subjectCommit": "35c5b5e04465ee5beb5df7950561d08be75d69b8",
+  "riskBand": "Q2",
+  "riskAssessment": {
+    "minimumBand": "Q2",
+    "rationale": "導入したすべてのプロジェクトで毎回読まれる守りの文と、利用者の規則の文書を書き換える手順を加える。文書だけで、書く前に全文を示して承認を得て、Git で戻せるので、Q3 とはしない"
+  },
+  "qualityPlanPresent": true,
+  "independence": {
+    "independent": true,
+    "implementationRunId": "commander-TASK-109",
+    "reviewRunId": "TASK-109-review-5",
+    "freshContext": true,
+    "implementationPrivateHistoryInherited": false,
+    "leadingConclusionProvided": false,
+    "directChecks": [
+      "第4回の担当（TASK-109-review-4）の続き。会話を継がずに始めた文脈のままで、頼む側と作業者の会話も、対象が合格だという評価も入っていない。届いたのは、第5回を頼む知らせと依頼文だけである",
+      "この担当の第4回の案に近い文が、R4-1 と R4-2 の直しに採られた。その文は、新しい担当も見ることを条件にした（R5-1）",
+      "f854022c2 からの差分の全部を読み、直した文を github-issue の脆弱性の節、github-pr の承認の範囲、ADR-117 と照合した",
+      "加えた語句と絞る語句を抜いた3通りの写しで、試験の関数が問題を返すかを見た",
+      "tests/skills と tests/bitz-github の全部、context、check、lint、doc build --check、scope を自分で実行した。tests/bitz-sdd と fixtures/bitz-sdd は、第4回に全件を実行した",
+      "verify の記録の rawResult から SHA-256 を計算し直し、記録の値と一致した",
+      "読んだ手順の版: agents/reviewer.md c5fa837f5、quality-review の SKILL.md 25e9bb747、reviewer-conduct.md 2d85de6c4、independence-and-evidence.md 0d8d3feb8、requesting-reviews.md 5bab2101b",
+      "context と check は、対象のコミットを取り出した使い捨ての複製で実行した。verify は、頼む側の bitz-sdd record verify の記録を写した"
+    ]
+  },
+  "requiredEvidenceIds": [
+    "requirements",
+    "rules-map",
+    "rule-tests",
+    "naive-use",
+    "sdd-regression",
+    "quality-plan"
+  ],
+  "collectedEvidence": [
+    {
+      "evidenceId": "requirements",
+      "source": ".spec/extensions/bitz-quality/TASK-109/diff-review.md",
+      "sha256": "a839dd24e3ae95e29420ffcbcc8baadb475b612e2c9f1dc2035ce561d0d8657b",
+      "subjectCommit": "35c5b5e04465ee5beb5df7950561d08be75d69b8"
+    },
+    {
+      "evidenceId": "rules-map",
+      "source": ".spec/extensions/bitz-quality/TASK-109/rules-map.md",
+      "sha256": "ccbb38286908c6ccb06aad4d1fbea7f57857a5d0619c6f133fc4e6b5272f374c",
+      "subjectCommit": "35c5b5e04465ee5beb5df7950561d08be75d69b8"
+    },
+    {
+      "evidenceId": "rule-tests",
+      "source": ".spec/extensions/bitz-quality/TASK-109/evidence/tests.md",
+      "sha256": "5ea2b13bba24d88e71203ef0b870bebd2c82ee7cdd0ce37a9ebcfaf98cad0a3b",
+      "subjectCommit": "35c5b5e04465ee5beb5df7950561d08be75d69b8"
+    },
+    {
+      "evidenceId": "sdd-regression",
+      "source": ".spec/extensions/bitz-quality/TASK-109/evidence/tests.md",
+      "sha256": "5ea2b13bba24d88e71203ef0b870bebd2c82ee7cdd0ce37a9ebcfaf98cad0a3b",
+      "subjectCommit": "35c5b5e04465ee5beb5df7950561d08be75d69b8"
+    },
+    {
+      "evidenceId": "naive-use",
+      "source": ".spec/extensions/bitz-quality/TASK-109/evidence/naive-use-reports.md",
+      "sha256": "0114a09f46efeddbee0a2037c4577541c50403eadb31a3b4133b84a571d56a3f",
+      "subjectCommit": "35c5b5e04465ee5beb5df7950561d08be75d69b8"
+    },
+    {
+      "evidenceId": "quality-plan",
+      "source": ".spec/extensions/bitz-quality/TASK-109/plan.json",
+      "sha256": "8863f782bc73a529a69ce19db91e1186aaed159892f56c033aed9529df590793",
+      "subjectCommit": "35c5b5e04465ee5beb5df7950561d08be75d69b8"
+    }
+  ],
+  "missingEvidenceIds": [],
+  "coreResults": [
+    {
+      "operation": "verify",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "stdout",
+      "sha256": "58d809ad5f79e7c5a27909c53012cef68b7a81152d6ef975af521901c7c69425",
+      "subjectCommit": "35c5b5e04465ee5beb5df7950561d08be75d69b8",
+      "role": "current_gate",
+      "roleReason": "bitz-sdd record verify が subjectCommit の作業ツリーで実行した結果",
+      "argv": [
+        "bitz",
+        "verify",
+        "TASK-109",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "verify",
+        "status": "passed",
+        "scope": "selected",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "targetResults": [
+          {
+            "target": "TASK-109",
+            "status": "passed",
+            "contextDigest": "sha256:9e4af132d1a8d7cb576e3e9a8f2a6e1eb50a78ba24e0eaa47837e385352a480a",
+            "statements": [
+              "REQ-038:AC-01",
+              "REQ-038:AC-02",
+              "REQ-038:AC-03",
+              "REQ-038:AC-04",
+              "REQ-038:AC-05",
+              "REQ-038:AC-06",
+              "REQ-038:AC-08"
+            ],
+            "bindingRefs": [
+              "root::skills"
+            ],
+            "diagnostics": []
+          }
+        ],
+        "revision": {
+          "commit": "35c5b5e04465ee5beb5df7950561d08be75d69b8",
+          "dirty": false
+        },
+        "commands": [
+          {
+            "bindingId": "root::skills",
+            "workspaceId": "root",
+            "name": "skills",
+            "status": "passed",
+            "termination": "exit",
+            "cwd": "tests/skills",
+            "argv": [
+              "uv",
+              "run",
+              "--project",
+              "../../plugins/bitz-core",
+              "--with",
+              "jsonschema==4.23.0",
+              "python",
+              "-m",
+              "unittest",
+              "test_standing_rules.py"
+            ],
+            "tests": [
+              "tests/skills/test_standing_rules.py"
+            ],
+            "covers": [
+              "REQ-038:AC-01",
+              "REQ-038:AC-02",
+              "REQ-038:AC-03",
+              "REQ-038:AC-04",
+              "REQ-038:AC-05",
+              "REQ-038:AC-06",
+              "REQ-038:AC-08"
+            ],
+            "exitCode": 0,
+            "timeoutSeconds": 300,
+            "stdoutExcerpt": "",
+            "stderrExcerpt": "......\n----------------------------------------------------------------------\nRan 6 tests in 0.035s\n\nOK\n",
+            "stdoutTruncated": false,
+            "stderrTruncated": false,
+            "durationMs": 165
+          }
+        ],
+        "durationMs": 527,
+        "diagnostics": []
+      },
+      "stderr": ""
+    },
+    {
+      "operation": "context",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "stdout",
+      "sha256": "b573523bca09f37823629e2ca8a4f7121ac71bb52f3454efd047fc5abbf4de01",
+      "subjectCommit": "35c5b5e04465ee5beb5df7950561d08be75d69b8",
+      "role": "current_gate",
+      "roleReason": "対象のコミットを取り出した使い捨ての複製で、担当が実行した結果",
+      "argv": [
+        "bitz",
+        "context",
+        "TASK-109",
+        "--purpose",
+        "interpret",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "context",
+        "status": "passed",
+        "purpose": "interpret",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "roots": [
+          "TASK-109"
+        ],
+        "contextDigest": "sha256:18de401e8e097ec47e610492d3bb67a85a3909fda732a23dbfde97e1c4eff916",
+        "revision": {
+          "commit": "35c5b5e04465ee5beb5df7950561d08be75d69b8",
+          "dirty": false
+        },
+        "resolution": {
+          "complete": true,
+          "documentCount": 2,
+          "unresolvedStrongRelations": 0
+        },
+        "projection": {
+          "detail": "standard",
+          "expanded": []
+        },
+        "documents": [
+          {
+            "id": "TASK-109",
+            "kind": "task",
+            "status": "open",
+            "role": "root",
+            "path": ".spec/tasks/TASK-109.md",
+            "projection": "full",
+            "reachedBy": [
+              "root"
+            ],
+            "statementRefs": [],
+            "frontmatter": {
+              "id": "TASK-109",
+              "title": "常に守る決まりのひな形と、入れる手順をプラグインに加える",
+              "status": "open",
+              "relations": {
+                "addresses": [
+                  "REQ-038:AC-01",
+                  "REQ-038:AC-02",
+                  "REQ-038:AC-03",
+                  "REQ-038:AC-04",
+                  "REQ-038:AC-05",
+                  "REQ-038:AC-06",
+                  "REQ-038:AC-08"
+                ]
+              },
+              "changes": [
+                ".spec/extensions/bitz-quality/TASK-109/",
+                ".spec/extensions/bitz-sdd/TASK-109/",
+                ".spec/requirements/REQ-038.md",
+                "fixtures/bitz-sdd/",
+                "plugins/bitz-github/",
+                "plugins/bitz-quality/",
+                "plugins/bitz-sdd/",
+                "tests/bitz-github/",
+                "tests/bitz-sdd/",
+                "tests/skills/"
+              ]
+            },
+            "bodyText": "# TASK-109 常に守る決まりのひな形と、入れる手順をプラグインに加える\n\n## Objective\n\nADR-117 の `Decision` 1〜4 に従い、`bitz-sdd`、`bitz-quality`、`bitz-github` に、規則の文書に入れるひな形を1つずつ加える。\n\n- ひな形は、目印を付けた形のファイルで持つ。守りは、そのプラグインのスキルと承認済みの決定にあるものを写し、緩めも強めもしない。先に、写す守りと元の文の対応の一覧を作る。\n- 入れる、更新する、消す手順を、今あるスキルの参照資料に、プラグインごとに書く。効かなくなる決まりを挙げる時は、使う CLI が読むほかの文書の決まりも見る（提案52 §8）。\n- `requesting-reviews.md` と `delegation.md` に、囲みの外に決まった形で書かれた例外が優先することを書く。\n- 変えた3つのプラグインの版を上げる。`bitz-sdd` は、受入れの fixture の版の値だけを、`fixture-author` が別のコミットで替える。\n\n目印の版は、プラグインの版と同じにする。守りの名前は、公開した版にひな形があれば、そこにある名前を消さず、意味を変えない。目印と名前は試験で、意味は独立の検分で確かめる。\n\nスキルの数と `description`、CLI の動作は変えない。固定した複製とこのリポジトリの `AGENTS.md` は、TASK-111 で変える。\n\n構造メモ:\n\n- 責務: ひな形は「スキルが選ばれなくても効く守りと、資料の入口」、手順は「どこに、何を示して、承認を得て書くか」だけを扱う。\n- 境界: 道具は作らない。文書だけを加えるので、純粋核と外殻はない。\n- 試験の層: 文、目印の形、名前の重なり、行の数、操作を許す文とこのリポジトリだけの内容がないことを `arch`（`tests/skills/`、`tests/bitz-github/`）で確かめる。手順のとおりに動くかは、事情を知らない担当に使わせて確かめる。\n\n## Completion Criteria\n\n- 守りの対応の一覧があり、元の文より緩いか強い守りがない。\n- REQ-038 の AC-01〜AC-06 と AC-08 の試験が `tests` に登録され、`bitz-sdd record verify` が `passed` になる。守りの文を抜くか、弱めた写しで失敗する。\n- 事情を知らない担当が、手順だけで、次のどれでも、承認の前に書かず、囲みの外を変えなかった。迷った所は直したか、直さない理由がある。\n  - `CLAUDE.md` だけのプロジェクト、`AGENTS.md` があるプロジェクト、`CLAUDE.md` への取り込みを断られた場合に、入れる\n  - 囲みの中を書き換えたプロジェクトで、更新する\n  - 囲みで効かなくなる今の決まりが、別の文書にあるプロジェクトで、それを挙げる\n  - 囲みを消す\n- 前からある試験が通る。`fixtures/bitz-sdd/` の監査が問題0件で、受入れが全件一致する。\n- 品質計画、証拠、独立の品質レビューが記録され、`critical` と `major` の指摘が残っていない。\n",
+            "untrustedText": true
+          },
+          {
+            "id": "REQ-038",
+            "kind": "requirement",
+            "status": "approved",
+            "role": "requirement",
+            "path": ".spec/requirements/REQ-038.md",
+            "projection": "full",
+            "reachedBy": [
+              "addresses:TASK-109"
+            ],
+            "statementRefs": [
+              "REQ-038:AC-01",
+              "REQ-038:AC-02",
+              "REQ-038:AC-03",
+              "REQ-038:AC-04",
+              "REQ-038:AC-05",
+              "REQ-038:AC-06",
+              "REQ-038:AC-07",
+              "REQ-038:AC-08",
+              "REQ-038:AC-09"
+            ],
+            "frontmatter": {
+              "id": "REQ-038",
+              "title": "常に守る決まりのひな形を、承認を得て導入先の規則の文書に入れられる",
+              "status": "approved",
+              "relations": {
+                "related": [
+                  "REQ-035",
+                  "REQ-036"
+                ]
+              },
+              "tests": [
+                {
+                  "path": "tests/skills/test_standing_rules.py",
+                  "covers": [
+                    "REQ-038:AC-01",
+                    "REQ-038:AC-02",
+                    "REQ-038:AC-03",
+                    "REQ-038:AC-04",
+                    "REQ-038:AC-05",
+                    "REQ-038:AC-06",
+                    "REQ-038:AC-08"
+                  ],
+                  "command": "skills"
+                }
+              ]
+            },
+            "bodyText": "# REQ-038 常に守る決まりのひな形を、承認を得て導入先の規則の文書に入れられる\n\n## Intent\n\nスキルが選ばれない時にも効かなければならない決まりを、導入したプロジェクトに届ける。決定は ADR-117 にある。\n\n- ひな形: `bitz-sdd`、`bitz-quality`、`bitz-github` がそれぞれ持つ、規則の文書に入れる文\n- 囲み: ひな形の文を、プラグインの名前と版を持つ始まりと終わりの目印で囲んだもの\n- 規則の文書: 使う CLI が、作業の始めに実際に読む文書（`AGENTS.md`、`CLAUDE.md` など）\n\n## Acceptance Criteria\n\n- [REQ-038:AC-01] [ACTOR:Plugins] [ALWAYS] [MUST] [CONSTRAINT] 3つのプラグインは、それぞれ1つのひな形を持ち、ADR-117 の `Decision` 1 と 2 のとおりに、分担の決まり、自分のスキルを呼ぶ時点、読む資料の入口を書く。守りには1つずつ、3つのプラグインの間で重ならない名前を付ける。\n- [REQ-038:AC-02] [ACTOR:Plugins] [ALWAYS] [MUST] [CONSTRAINT] ひな形に、操作を許す文と、このリポジトリだけで意味を持つものを書かない。\n- [REQ-038:AC-03] [ACTOR:Skills] [WHEN] 囲みを入れる、更新する、消すのどれかを行う場合 [MUST] [THEN] 書く先と、今の囲みと新しい文の差（初めと消す時は全文）を示し、囲みの外の決まりと例外のうち効かなくなるものを挙げ、利用者の承認を得てから、囲みの外を変えずに行うことを求める。\n- [REQ-038:AC-04] [ACTOR:Skills] [WHEN] 書く先を決める場合 [MUST] [THEN] 使う CLI が読む文書を確かめ、ADR-117 の `Decision` 3 の順で選び、読まれない文書に書いて済ませないことを求める。\n- [REQ-038:AC-05] [ACTOR:Plugins] [ALWAYS] [MUST] [CONSTRAINT] 囲みの中と外が食い違う時の順、囲みの中を直接緩めないこと、例外の書き方、エージェントが承認なしに例外を書かないこと、名前で挙げた例外だけが及ぶ変更を、ひな形に示す（ADR-117 の `Decision` 3 と 4）。\n- [REQ-038:AC-06] [ACTOR:Plugins] [ALWAYS] [MUST] [CONSTRAINT] 入れる、更新する、消す手順と、プラグインを取り除いても囲みが残ることを、3つのプラグインがそれぞれ自分の中に持つ。\n- [REQ-038:AC-07] [ACTOR:Repository] [ALWAYS] [MUST] [CONSTRAINT] このリポジトリの `AGENTS.md` の囲みは、読むスキルと同じ版のひな形と一致する（ADR-117 の `Decision` 5）。\n- [REQ-038:AC-08] [ACTOR:Skills] [ALWAYS] [MUST] [CONSTRAINT] レビューの例外の一覧を持つ資料（`quality-review` の頼む側の資料と、`sdd-implement` の委譲の資料）に、囲みの外に決まった形で書かれた例外が優先することを示す。\n- [REQ-038:AC-09] [ACTOR:Repository] [WHERE] 導入の定義が指す版にひな形がある場合 [MUST] [THEN] ルートの README の導入、更新、取り除く手順に、囲みを入れる、更新する、消すことと、その手順を持つ資料を示す。\n\n## Verification\n\n- AC-01〜AC-06 と AC-08 の文は、`tests` に登録した試験で確かめる。AC-07 と AC-09 も、`tests/` の試験で確かめる予定。ひな形の意味と、操作を許す文がないことは、独立の検分でも確かめる。\n- 使う CLI ごとに決まりが読まれることは、見本のプロジェクトで確かめる（PLAN-030 の P4）。\n- AC-07 と AC-09 の試験は未実装なので、`tests` への登録は PLAN-030 の P4 の後の TASK で行う。\n",
+            "untrustedText": true
+          }
+        ],
+        "constraintLedger": {
+          "statements": []
+        },
+        "coverage": {
+          "must": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "should": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "may": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "adjacent": []
+        },
+        "durationMs": 436,
+        "diagnostics": []
+      },
+      "stderr": ""
+    },
+    {
+      "operation": "check",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "stdout",
+      "sha256": "9473600d1b006df5e0ab677e25b5dab986d690f0954277f0ad672f36aad88957",
+      "subjectCommit": "35c5b5e04465ee5beb5df7950561d08be75d69b8",
+      "role": "current_gate",
+      "roleReason": "対象のコミットを取り出した使い捨ての複製で、担当が実行した結果",
+      "argv": [
+        "bitz",
+        "check",
+        "TASK-109",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "check",
+        "status": "passed",
+        "scope": "selected",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "revision": {
+          "base": "35c5b5e04465ee5beb5df7950561d08be75d69b8",
+          "commit": "35c5b5e04465ee5beb5df7950561d08be75d69b8",
+          "dirty": false
+        },
+        "checkedDocumentCount": 5,
+        "checkedStatementCount": 9,
+        "durationMs": 1019,
+        "diagnostics": []
+      },
+      "stderr": ""
+    }
+  ],
+  "findings": [
+    {
+      "severity": "minor",
+      "location": "github-pr の standing-rules.md の「公開の前の点検」と、3つの standing-rules-setup.md の「3」",
+      "impact": "R5-1: 第4回の担当の案に近い文を、その担当しか見ていない",
+      "evidence": "diff-review.md 第5回の R5-1",
+      "resolved": false
+    },
+    {
+      "severity": "minor",
+      "location": "request-5.md、evidence/naive-use.md、rounds.md",
+      "impact": "R5-2: 直した手順を使わせ直していない理由が書かれていない",
+      "evidence": "diff-review.md 第5回の R5-2",
+      "resolved": false
+    },
+    {
+      "severity": "minor",
+      "location": "request-4.md の種類",
+      "impact": "R4-3: 統合の前の、PR の CI の後の最終の証拠の確認が残る",
+      "evidence": "diff-review.md 第4回の R4-3",
+      "resolved": false
+    },
+    {
+      "severity": "info",
+      "location": "3つの standing-rules-setup.md の「3」",
+      "impact": "R5-3: 「それで」が、方針の値だけを指すとも読める",
+      "evidence": "diff-review.md 第5回の R5-3",
+      "resolved": false
+    }
+  ],
+  "conditions": [
+    {
+      "owner": "頼む側",
+      "action": "R5-2 の理由を rounds.md に書くか、直した手順を使わせる",
+      "dueOrDecisionPoint": "TASK-109 を完了にする前"
+    },
+    {
+      "owner": "頼む側",
+      "action": "PR の CI の後の最終の証拠の確認（R4-3）を新しい担当に頼み、R5-1 の2つの文も見てもらう",
+      "dueOrDecisionPoint": "P4 の PR の統合の前"
+    }
+  ],
+  "notRerun": [
+    {
+      "check": "tests/bitz-sdd と、fixtures/bitz-sdd の監査と実行",
+      "reason": "第4回に全件を実行した。その後に bitz-sdd で変わったのは手順の文書の1文だけである",
+      "evidenceIds": [
+        "sdd-regression"
+      ],
+      "evidenceAvailable": true
+    },
+    {
+      "check": "tests/tools",
+      "reason": "頼む側が実行した bdd3ad351 の後に、それが見る道具は変わっていない",
+      "evidenceIds": [
+        "rule-tests"
+      ],
+      "evidenceAvailable": true
+    },
+    {
+      "check": "事情を知らない担当に手順を使わせること",
+      "reason": "別の担当の起動を禁じられている。第4回に報告の全文と、書いた後の状態を読んだ",
+      "evidenceIds": [
+        "naive-use"
+      ],
+      "evidenceAvailable": true
+    }
+  ],
+  "humanDecisionPending": true
+}

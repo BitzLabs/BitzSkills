@@ -14,7 +14,7 @@
 | 状態 | `active` |
 | 元パス | `.spec/plans/PLAN-030.md` |
 | 宣言関係 | exit: [ADR-116](ADR-116.md), exit: [ADR-117](ADR-117.md), exit: [REQ-037](REQ-037.md), exit: [REQ-038](REQ-038.md), exit: [REQ-039](REQ-039.md), related: [ADR-016](ADR-016.md), related: [ADR-115](ADR-115.md), related: [PLAN-026](PLAN-026.md), related: [REQ-036](REQ-036.md), related: [TECH-005](TECH-005.md) |
-| 逆引き関係 | related ← [MS-004](MS-004.md) (`PLAN-030`), x-plan ← [TASK-104](../archive/TASK-104.md) (`PLAN-030`), x-plan ← [TASK-105](../archive/TASK-105.md) (`PLAN-030`), x-plan ← [TASK-106](../archive/TASK-106.md) (`PLAN-030`), x-plan ← [TASK-107](../archive/TASK-107.md) (`PLAN-030`), x-plan ← [TASK-108](../archive/TASK-108.md) (`PLAN-030`) |
+| 逆引き関係 | related ← [MS-004](MS-004.md) (`PLAN-030`), x-plan ← [TASK-104](../archive/TASK-104.md) (`PLAN-030`), x-plan ← [TASK-105](../archive/TASK-105.md) (`PLAN-030`), x-plan ← [TASK-106](../archive/TASK-106.md) (`PLAN-030`), x-plan ← [TASK-107](../archive/TASK-107.md) (`PLAN-030`), x-plan ← [TASK-108](../archive/TASK-108.md) (`PLAN-030`), x-plan ← [TASK-109](../archive/TASK-109.md) (`PLAN-030`), x-plan ← [TASK-110](../archive/TASK-110.md) (`PLAN-030`), x-plan ← [TASK-111](../archive/TASK-111.md) (`PLAN-030`), x-plan ← [TASK-112](TASK-112.md) (`PLAN-030`) |
 
 
 # PLAN-030 スキルと CLI を、ほかのプロジェクトに導入して使えるようにする（提案52）
@@ -37,6 +37,8 @@
   P3 は、統合、タグの承認と作成、定義がそのタグを指すようにする変更の統合、書いた手順での確認の後に通過する。タグを見送る場合は、利用者が決め、README と TECH-005 を、その時に使える手順に直す。見送りは Q7 の裁定（版のタグで固定する）を変えるので、理由と、いつ見直すかを提案52 に書く。ADR-116 と REQ-037 も、利用者の承認を得て改める。
   P4 と P5 も、統合の後に、承認を得て組合せのタグを付け、定義を進めてから通過する。P4 では、同じ変更でルートの README に囲みのことを書く（REQ-038 の AC-09）。
   P4 では、次も行う（提案52 §10）。このリポジトリの固定した複製と、導入した2系の両方がある時に、どちらのスキルが使われるかを確かめる。その結果を示して承認を得てから、利用者の設定に2系を登録する。登録を確かめた後に、承認を得て、1系の控えを消す。
+  P4 の TASK を終えた後に、その成果の欠陥が見つかれば（TASK-110 の中で直すと決めたものを除く）、この段階に加えた新しい TASK で直し、進行中の TASK の `requires` に加える。直した後は、固定先を進め直し、影響する確認をやり直し、古くなった証拠を採り直す。TASK-110 の中で直した時も、確認と証拠は同じに採り直す。
+  この段階の変更で、通過した段階の verify と品質の証拠が古くなれば、P4 の通過の前に採り直す。前のタグの後に版を上げたプラグインは、次のタグまで、もう一度上げなくてよい。
 - **P5**: 気付きは P3 から、決めた書式で書く。
 - 承認済みの TECH-005 と REQ-036 の意味は、それを満たす変更と同じ段階で、利用者の承認を得てから改める。
 - 見本のプロジェクトは、このリポジトリの外に作る。
@@ -56,8 +58,11 @@
 |---|---|---|---|
 | `TERM-CTX-004` | 目的 | `--purpose` | 閉包の規則を選ぶ指定。解釈、実装、検証の3つ |
 | `TERM-EARS-006` | 理由 | `[REASON]`, `reason` | `SHOULD`の理由。`MUST`と`MAY`には付けない |
+| `TERM-OPS-010` | 検証 | `verify` | 対象規範文に対応するテストコマンドを実行する操作 |
+| `TERM-PROD-004` | 公開操作 | `context`, `check`, `verify`, `doctor` | Coreが提供する4つの操作 |
 | `TERM-PROD-006` | スキル | `bitz-sdd` | Agent Pluginsの`skills/`に置く自然言語の手順で、アダプターの一形態。通常の利用では`bitz-core`とSDD用のスキル（`bitz-sdd`）を導入する |
 | `TERM-PROD-007` | プラグイン | `bitz-core`, `bitz-sdd` | Agent Plugins準拠の配布単位。`bitz-core`、`bitz-sdd`、任意の独立した拡張がある |
+| `TERM-REL-002` | 関係型 | `requires`, `refines`, `addresses`, `supersedes`, `related` | 関係の種類。本文では識別子で書く |
 | `TERM-RES-001` | 結果 | `schemas/result.schema.json` | すべての操作が共有する結果の形 |
 | `TERM-SPEC-003` | 要求（REQ） | `REQ`, `kind: requirement` | 利用者が期待する振る舞い、または制約を記述する中心的な契約 |
 | `TERM-SPEC-004` | 技術仕様（TECH） | `TECH`, `kind: technical` | 要求だけでは保持できない、外部から観測できる技術契約 |

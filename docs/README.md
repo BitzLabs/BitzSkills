@@ -12,8 +12,8 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 | TECH | `approved` | 28 |
 | ADR | `accepted` | 108 |
 | ADR | `superseded` | 11 |
-| TASK | `done` | 103 |
-| TASK | `open` | 2 |
+| TASK | `done` | 106 |
+| TASK | `open` | 3 |
 | NOTE | `open` | 11 |
 | MS | `active` | 2 |
 | MS | `done` | 1 |
@@ -353,6 +353,10 @@ graph LR
   TASK_106["TASK-106#58; 気付きの書き方をスキルに加える"]
   TASK_107["TASK-107#58; 見本のプロジェクトで2系の導入を確かめ、利用者の環境の1系を外す"]
   TASK_108["TASK-108#58; 組合せのタグを付け、導入の定義と手順を公開する"]
+  TASK_109["TASK-109#58; 常に守る決まりのひな形と、入れる手順をプラグインに加える"]
+  TASK_110["TASK-110#58; 見本のプロジェクトで、計画から完了までを1回通す"]
+  TASK_111["TASK-111#58; このリポジトリの AGENTS.md を、同じひな形の囲みに替える"]
+  TASK_112["TASK-112#58; ひな形を含む版を公開し、利用者の設定に2系を登録する"]
   TASK_113["TASK-113#58; 性質の違う ADR 10件で、仕分けの方法を試す"]
   TASK_114["TASK-114#58; 分野 E のうち、スキル、評価、運用の ADR 9件を仕分ける"]
   TASK_115["TASK-115#58; 分野 E のうち、SDD の拡張の ADR 2件と、提案35〜37 の決定を仕分ける"]
@@ -1336,6 +1340,20 @@ graph LR
   TASK_108 -->|requires| TASK_105
   TASK_108 -->|requires| TASK_106
   TASK_108 -->|requires| TASK_107
+  TASK_109 -->|x-plan| PLAN_030
+  TASK_109 -->|addresses| REQ_038
+  TASK_110 -->|x-plan| PLAN_030
+  TASK_110 -->|addresses| REQ_037
+  TASK_110 -->|addresses| REQ_038
+  TASK_110 -->|requires| TASK_109
+  TASK_111 -->|x-plan| PLAN_030
+  TASK_111 -->|addresses| REQ_036
+  TASK_111 -->|addresses| REQ_038
+  TASK_111 -->|requires| TASK_109
+  TASK_111 -->|requires| TASK_110
+  TASK_112 -->|x-plan| PLAN_030
+  TASK_112 -->|addresses| REQ_038
+  TASK_112 -->|requires| TASK_111
   TASK_113 -->|related| ADR_118
   TASK_113 -->|x-plan| PLAN_031
   TASK_113 -->|related| REQ_040

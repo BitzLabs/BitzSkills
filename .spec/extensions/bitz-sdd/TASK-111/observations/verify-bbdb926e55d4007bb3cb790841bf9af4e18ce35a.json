@@ -1,0 +1,95 @@
+{
+  "operation": "verify",
+  "status": "passed",
+  "exitCode": 0,
+  "source": "stdout",
+  "sha256": "662389166f932c7e80b7c705f9afb803a93922538fad0689b60d72e95e4fbebf",
+  "subjectCommit": "bbdb926e55d4007bb3cb790841bf9af4e18ce35a",
+  "role": "current_gate",
+  "roleReason": "bitz-sdd record verify が subjectCommit の作業ツリーで実行した結果",
+  "argv": [
+    "bitz",
+    "verify",
+    "TASK-111",
+    "--format",
+    "json"
+  ],
+  "cwd": ".",
+  "rawResult": {
+    "schemaVersion": "1.0",
+    "operation": "verify",
+    "status": "passed",
+    "scope": "selected",
+    "workspace": {
+      "id": "root",
+      "path": "."
+    },
+    "targetResults": [
+      {
+        "target": "TASK-111",
+        "status": "passed",
+        "contextDigest": "sha256:94100e99d484788e49473d2314a0b266ee24290683d9b7cb2fc515193d96c7fb",
+        "statements": [
+          "REQ-036:AC-01",
+          "REQ-036:AC-02",
+          "REQ-036:AC-03",
+          "REQ-036:AC-04",
+          "REQ-036:AC-05",
+          "REQ-038:AC-07"
+        ],
+        "bindingRefs": [
+          "root::tools-arch"
+        ],
+        "diagnostics": []
+      }
+    ],
+    "revision": {
+      "commit": "bbdb926e55d4007bb3cb790841bf9af4e18ce35a",
+      "dirty": false
+    },
+    "commands": [
+      {
+        "bindingId": "root::tools-arch",
+        "workspaceId": "root",
+        "name": "tools-arch",
+        "status": "passed",
+        "termination": "exit",
+        "cwd": ".",
+        "argv": [
+          "uv",
+          "run",
+          "--project",
+          "plugins/bitz-core",
+          "--with",
+          "ruff==0.17.8",
+          "--with",
+          "coverage==7.18.0",
+          "python",
+          "tests/bitz-core/run_test_files.py",
+          "tests/tools/test_agent_rules.py"
+        ],
+        "tests": [
+          "tests/tools/test_agent_rules.py"
+        ],
+        "covers": [
+          "REQ-036:AC-01",
+          "REQ-036:AC-02",
+          "REQ-036:AC-03",
+          "REQ-036:AC-04",
+          "REQ-036:AC-05",
+          "REQ-038:AC-07"
+        ],
+        "exitCode": 0,
+        "timeoutSeconds": 300,
+        "stdoutExcerpt": "",
+        "stderrExcerpt": "............\n----------------------------------------------------------------------\nRan [REDACTED]2 tests in 0.0[REDACTED]9s\n\nOK\n",
+        "stdoutTruncated": false,
+        "stderrTruncated": false,
+        "durationMs": 115
+      }
+    ],
+    "durationMs": 457,
+    "diagnostics": []
+  },
+  "stderr": ""
+}

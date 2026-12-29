@@ -2,7 +2,7 @@
 
 小変更の会話でも、起点・所有者、フロー、リスクの帯・観点・理由、変更パス、
 実行したCore操作・元status・終了コード、テストと差分、レビュー、不足証拠を区別して返す。
-型付き記録が必要なら、BitzSkills 2系の公開 `evals/skills/schemas/handoff.schema.json` に従う。
+型付き記録が必要なら、[handoff.schema.json](handoff.schema.json) に従う。
 Schemaの通過は形の整合性であり、証拠の実在・十分性・readyを証明しない。
 
 ## 公開形式
