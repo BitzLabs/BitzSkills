@@ -1,7 +1,7 @@
 ---
 id: "TASK-131"
 title: "このリポジトリの固定した複製と AGENTS.md の版を P5 の正本へ進める"
-status: "open"
+status: "done"
 relations:
   addresses: [REQ-006:AC-01, REQ-006:AC-03, REQ-006:AC-04, REQ-038:AC-07]
   requires: [TASK-130]
