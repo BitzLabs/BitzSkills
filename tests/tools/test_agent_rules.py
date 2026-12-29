@@ -112,7 +112,7 @@ GUARDED, FORBIDDEN = "後に回さない守りの設定", "禁止（実行しな
 CORRECT = "plugins/bitz-quality/skills/quality-review/references/"
 
 RULE_LIST = (
-    # AC-01 AGENTS.md に残すもの（3つの囲み＋ADR-115 Decision 2 のうち囲みにないもの）
+    # AC-01 AGENTS.md に残すもの（ADR-115 Decision 2・ADR-121：3つの囲みを持たず、固有の決まりと参照先を残す）
     Rule("AC-01", AGENTS, REVIEW_SECTION, "Core の作業と PLAN で管理しない作業も含め、統合する変更とレビュー後に変えた箇所はすべて独立のレビューを受ける。", (
         ("統合する変更とレビュー後に変えた箇所はすべて", "PLAN で管理する変更は"),)),
     Rule("AC-01", AGENTS, REVIEW_SECTION, "担当は `reviewer` を名指しして会話を継がせずに起動する。", (
