@@ -37,43 +37,113 @@
       "evidenceId": "quality-plan",
       "source": ".spec/extensions/bitz-quality/TASK-111/plan.json",
       "sha256": "f9b65dcafcedfabbb9b4cc6c2fe4d8c90a68cdb300f5ee94c258b342ec4ca188",
-      "subjectCommit": "bbdb926e55d4007bb3cb790841bf9af4e18ce35a"
+      "subjectCommit": "bbdb926e55d4007bb3cb790841bf9af4e18ce35a",
+      "revalidated": {
+        "commit": "9719b212db0e3e4caec9e0032bfa55921ba9e55f",
+        "by": "independent-reviewer (TASK-112 R2)",
+        "at": "2026-12-29T06:35:00Z",
+        "reason": "C0(bbdb926e5)..C1(9719b212d) の関係パス2件(.spec/requirements/REQ-038.md, tests/skills/test_standing_rules.py)を検分。TASK-112 による REQ-038:AC-09 試験登録と試験追加のみで、TASK-111 の担当要件(REQ-036:AC-01〜05, REQ-038:AC-07)および AGENTS.md・test_agent_rules.py(verify-9719b212d.json passed)に影響なく元の証拠は有効。なお requirements の source は REQ-038.md の AC-09 試験登録でハッシュが更新されたため、不変の独立検分記録 diff-review.md へ揃えた上で revalidated を記録した。",
+        "checkedPaths": [
+          ".spec/requirements/REQ-038.md",
+          "tests/skills/test_standing_rules.py"
+        ]
+      }
     },
     {
       "evidenceId": "diff-review",
       "source": ".spec/extensions/bitz-quality/TASK-111/diff-review.md",
       "sha256": "00a73a85d35daa3818de6a01245d4d77fb9c16d1dd6c42f0552d97d12e7d385d",
-      "subjectCommit": "bbdb926e55d4007bb3cb790841bf9af4e18ce35a"
+      "subjectCommit": "bbdb926e55d4007bb3cb790841bf9af4e18ce35a",
+      "revalidated": {
+        "commit": "9719b212db0e3e4caec9e0032bfa55921ba9e55f",
+        "by": "independent-reviewer (TASK-112 R2)",
+        "at": "2026-12-29T06:35:00Z",
+        "reason": "C0(bbdb926e5)..C1(9719b212d) の関係パス2件(.spec/requirements/REQ-038.md, tests/skills/test_standing_rules.py)を検分。TASK-112 による REQ-038:AC-09 試験登録と試験追加のみで、TASK-111 の担当要件(REQ-036:AC-01〜05, REQ-038:AC-07)および AGENTS.md・test_agent_rules.py(verify-9719b212d.json passed)に影響なく元の証拠は有効。なお requirements の source は REQ-038.md の AC-09 試験登録でハッシュが更新されたため、不変の独立検分記録 diff-review.md へ揃えた上で revalidated を記録した。",
+        "checkedPaths": [
+          ".spec/requirements/REQ-038.md",
+          "tests/skills/test_standing_rules.py"
+        ]
+      }
     },
     {
       "evidenceId": "requirements",
-      "source": ".spec/requirements/REQ-038.md",
-      "sha256": "fde8f9a1b0e68e1ebee395902de9e8f49efe318e5480985078eed949c7216f17",
-      "subjectCommit": "bbdb926e55d4007bb3cb790841bf9af4e18ce35a"
+      "source": ".spec/extensions/bitz-quality/TASK-111/diff-review.md",
+      "sha256": "00a73a85d35daa3818de6a01245d4d77fb9c16d1dd6c42f0552d97d12e7d385d",
+      "subjectCommit": "bbdb926e55d4007bb3cb790841bf9af4e18ce35a",
+      "revalidated": {
+        "commit": "9719b212db0e3e4caec9e0032bfa55921ba9e55f",
+        "by": "independent-reviewer (TASK-112 R2)",
+        "at": "2026-12-29T06:35:00Z",
+        "reason": "C0(bbdb926e5)..C1(9719b212d) の関係パス2件(.spec/requirements/REQ-038.md, tests/skills/test_standing_rules.py)を検分。TASK-112 による REQ-038:AC-09 試験登録と試験追加のみで、TASK-111 の担当要件(REQ-036:AC-01〜05, REQ-038:AC-07)および AGENTS.md・test_agent_rules.py(verify-9719b212d.json passed)に影響なく元の証拠は有効。なお requirements の source は REQ-038.md の AC-09 試験登録でハッシュが更新されたため、不変の独立検分記録 diff-review.md へ揃えた上で revalidated を記録した。",
+        "checkedPaths": [
+          ".spec/requirements/REQ-038.md",
+          "tests/skills/test_standing_rules.py"
+        ]
+      }
     },
     {
       "evidenceId": "rules-inventory",
       "source": ".spec/extensions/bitz-quality/TASK-111/evidence/rules-inventory.md",
       "sha256": "2fb850c6adbe1ebee72c451cc953897e744b7c58577ca122d1b26e0087fb8958",
-      "subjectCommit": "bbdb926e55d4007bb3cb790841bf9af4e18ce35a"
+      "subjectCommit": "bbdb926e55d4007bb3cb790841bf9af4e18ce35a",
+      "revalidated": {
+        "commit": "9719b212db0e3e4caec9e0032bfa55921ba9e55f",
+        "by": "independent-reviewer (TASK-112 R2)",
+        "at": "2026-12-29T06:35:00Z",
+        "reason": "C0(bbdb926e5)..C1(9719b212d) の関係パス2件(.spec/requirements/REQ-038.md, tests/skills/test_standing_rules.py)を検分。TASK-112 による REQ-038:AC-09 試験登録と試験追加のみで、TASK-111 の担当要件(REQ-036:AC-01〜05, REQ-038:AC-07)および AGENTS.md・test_agent_rules.py(verify-9719b212d.json passed)に影響なく元の証拠は有効。なお requirements の source は REQ-038.md の AC-09 試験登録でハッシュが更新されたため、不変の独立検分記録 diff-review.md へ揃えた上で revalidated を記録した。",
+        "checkedPaths": [
+          ".spec/requirements/REQ-038.md",
+          "tests/skills/test_standing_rules.py"
+        ]
+      }
     },
     {
       "evidenceId": "agent-rules-tests",
       "source": ".spec/extensions/bitz-sdd/TASK-111/observations/verify-bbdb926e55d4007bb3cb790841bf9af4e18ce35a.json",
       "sha256": "81b78f8a02fc9a8434a3c18ffde3995d5d9bfbaff78983f7213ac52168bd7570",
-      "subjectCommit": "bbdb926e55d4007bb3cb790841bf9af4e18ce35a"
+      "subjectCommit": "bbdb926e55d4007bb3cb790841bf9af4e18ce35a",
+      "revalidated": {
+        "commit": "9719b212db0e3e4caec9e0032bfa55921ba9e55f",
+        "by": "independent-reviewer (TASK-112 R2)",
+        "at": "2026-12-29T06:35:00Z",
+        "reason": "C0(bbdb926e5)..C1(9719b212d) の関係パス2件(.spec/requirements/REQ-038.md, tests/skills/test_standing_rules.py)を検分。TASK-112 による REQ-038:AC-09 試験登録と試験追加のみで、TASK-111 の担当要件(REQ-036:AC-01〜05, REQ-038:AC-07)および AGENTS.md・test_agent_rules.py(verify-9719b212d.json passed)に影響なく元の証拠は有効。なお requirements の source は REQ-038.md の AC-09 試験登録でハッシュが更新されたため、不変の独立検分記録 diff-review.md へ揃えた上で revalidated を記録した。",
+        "checkedPaths": [
+          ".spec/requirements/REQ-038.md",
+          "tests/skills/test_standing_rules.py"
+        ]
+      }
     },
     {
       "evidenceId": "size-and-pin",
       "source": ".agents/skills-pin.json",
       "sha256": "ea913df62e1ba0a180c63b88bfbe10a304db92bd9101631b2d8f9cdaeaa76846",
-      "subjectCommit": "bbdb926e55d4007bb3cb790841bf9af4e18ce35a"
+      "subjectCommit": "bbdb926e55d4007bb3cb790841bf9af4e18ce35a",
+      "revalidated": {
+        "commit": "9719b212db0e3e4caec9e0032bfa55921ba9e55f",
+        "by": "independent-reviewer (TASK-112 R2)",
+        "at": "2026-12-29T06:35:00Z",
+        "reason": "C0(bbdb926e5)..C1(9719b212d) の関係パス2件(.spec/requirements/REQ-038.md, tests/skills/test_standing_rules.py)を検分。TASK-112 による REQ-038:AC-09 試験登録と試験追加のみで、TASK-111 の担当要件(REQ-036:AC-01〜05, REQ-038:AC-07)および AGENTS.md・test_agent_rules.py(verify-9719b212d.json passed)に影響なく元の証拠は有効。なお requirements の source は REQ-038.md の AC-09 試験登録でハッシュが更新されたため、不変の独立検分記録 diff-review.md へ揃えた上で revalidated を記録した。",
+        "checkedPaths": [
+          ".spec/requirements/REQ-038.md",
+          "tests/skills/test_standing_rules.py"
+        ]
+      }
     },
     {
       "evidenceId": "req036-reapproval",
       "source": ".spec/requirements/REQ-036.md",
       "sha256": "372e8cc0bcd43bcb4dabe32135d29a2b0a91618fbcd13cf89775a0dee48a42da",
-      "subjectCommit": "bbdb926e55d4007bb3cb790841bf9af4e18ce35a"
+      "subjectCommit": "bbdb926e55d4007bb3cb790841bf9af4e18ce35a",
+      "revalidated": {
+        "commit": "9719b212db0e3e4caec9e0032bfa55921ba9e55f",
+        "by": "independent-reviewer (TASK-112 R2)",
+        "at": "2026-12-29T06:35:00Z",
+        "reason": "C0(bbdb926e5)..C1(9719b212d) の関係パス2件(.spec/requirements/REQ-038.md, tests/skills/test_standing_rules.py)を検分。TASK-112 による REQ-038:AC-09 試験登録と試験追加のみで、TASK-111 の担当要件(REQ-036:AC-01〜05, REQ-038:AC-07)および AGENTS.md・test_agent_rules.py(verify-9719b212d.json passed)に影響なく元の証拠は有効。なお requirements の source は REQ-038.md の AC-09 試験登録でハッシュが更新されたため、不変の独立検分記録 diff-review.md へ揃えた上で revalidated を記録した。",
+        "checkedPaths": [
+          ".spec/requirements/REQ-038.md",
+          "tests/skills/test_standing_rules.py"
+        ]
+      }
     }
   ],
   "missingEvidenceIds": [],

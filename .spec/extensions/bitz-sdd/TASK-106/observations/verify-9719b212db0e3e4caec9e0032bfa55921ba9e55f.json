@@ -1,0 +1,86 @@
+{
+  "operation": "verify",
+  "status": "passed",
+  "exitCode": 0,
+  "source": "stdout",
+  "sha256": "65f0fa5f9c088621c6a3e78ccc33e33d47225938edfa937fed85eb9b5d8d8c4c",
+  "subjectCommit": "9719b212db0e3e4caec9e0032bfa55921ba9e55f",
+  "role": "current_gate",
+  "roleReason": "bitz-sdd record verify が subjectCommit の作業ツリーで実行した結果",
+  "argv": [
+    "bitz",
+    "verify",
+    "TASK-106",
+    "--format",
+    "json"
+  ],
+  "cwd": ".",
+  "rawResult": {
+    "schemaVersion": "1.0",
+    "operation": "verify",
+    "status": "passed",
+    "scope": "selected",
+    "workspace": {
+      "id": "root",
+      "path": "."
+    },
+    "targetResults": [
+      {
+        "target": "TASK-106",
+        "status": "passed",
+        "contextDigest": "sha256:14549af1e1da10590f3bfae6070bd461508a6c2b6b22e2613e8adba1f5f92d57",
+        "statements": [
+          "REQ-039:AC-01",
+          "REQ-039:AC-02"
+        ],
+        "bindingRefs": [
+          "root::skills"
+        ],
+        "diagnostics": []
+      }
+    ],
+    "revision": {
+      "commit": "9719b212db0e3e4caec9e0032bfa55921ba9e55f",
+      "dirty": false
+    },
+    "commands": [
+      {
+        "bindingId": "root::skills",
+        "workspaceId": "root",
+        "name": "skills",
+        "status": "passed",
+        "termination": "exit",
+        "cwd": "tests/skills",
+        "argv": [
+          "uv",
+          "run",
+          "--project",
+          "../../plugins/bitz-core",
+          "--with",
+          "jsonschema==4.23.0",
+          "python",
+          "-m",
+          "unittest",
+          "test_feedback_guidance.py"
+        ],
+        "tests": [
+          "tests/skills/test_feedback_guidance.py"
+        ],
+        "covers": [
+          "REQ-039:AC-01",
+          "REQ-039:AC-02"
+        ],
+        "exitCode": 0,
+        "timeoutSeconds": 300,
+        "stdoutExcerpt": "",
+        "stderrExcerpt": "...\n----------------------------------------------------------------------\nRan 3 tests in 0.85[REDACTED]s\n\nOK\n",
+        "stdoutTruncated": false,
+        "stderrTruncated": false,
+        "durationMs": 967
+      }
+    ],
+    "durationMs": 1314,
+    "diagnostics": []
+  },
+  "stderr": ""
+}

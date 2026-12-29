@@ -79,6 +79,17 @@ phases:
       - quality: {scope: phase}
       - manual: "見本のプロジェクトで、計画から完了までを1回通し、使う CLI ごとに決まりが読まれたことを確かめた"
       - manual: "替える前の `AGENTS.md` の規則と突き合わせ、行き先のない規則がないことを、独立の担当が確かめた"
+    passed:
+      commit: "b008ecdcdb479a1db3171ceabf3e1da2272a6aa8"
+      at: "2026-12-29"
+      by: "Hide"
+      manual:
+        - condition: "見本のプロジェクトで、計画から完了までを1回通し、使う CLI ごとに決まりが読まれたことを確かめた"
+          result: "TASK-110 の証拠（session-runs.md、提案52 §11）と独立レビュー（ready）で確認した（sdd-converge で下見）"
+        - condition: "替える前の `AGENTS.md` の規則と突き合わせ、行き先のない規則がないことを、独立の担当が確かめた"
+          result: "TASK-111 の規則一覧（rules-inventory.md）と前版突合・独立レビュー（ready）で確認した"
+      notes:
+        - "検査の変更（.github/workflows/ci.yml、.spec/extensions/bitz-doc.yaml、.spec/requirements/REQ-015.md、ほか 7 件）: P3 通過後の検査・試験ファイル変更10件（test_standing_rules.py・test_agent_rules.py 等）を確認した。問題ない"
   - id: P5
     title: "気付きを仕分ける"
     exit:

@@ -75,3 +75,70 @@
 - `skills-v0.1.1` タグ作成・push に関する利用者の明示承認の有無、および GitHub リモート上のタグ実在・CI 結果（オフライン環境のためリモート参照なし）。
 - 統合後の `skills-v0.1.0` → `skills-v0.1.1` 更新確認、利用者設定への登録判断、P3/P4 の stale 採り直し（いずれも本 PR 統合後の残作業）。
 - `uv run --project plugins/bitz-sdd` 経由の実行および `tests/tools/test_self_*_spec.py`（オフライン環境で `hatchling` の取得ができず失敗したため、導入済み `bitz-sdd 0.22.0` で `doc build --check`・`scope`・`lint` を実行した）。
+## 第2回
+
+- 対象: `TASK-112` 完了前最終独立品質レビュー ＋ PLAN-030 P3/P4 前 7 TASK（`TASK-105`〜`TASK-111`）の `stale` 品質証拠再確認
+- 対象コミット: `9719b212db0e3e4caec9e0032bfa55921ba9e55f`（基準: `3233f9c06a5bcda809d1b96fc1988c1e0c00cceb`、`skills-v0.1.1` タグ対象。後続コミット `934651a31` は全 8 TASK の `verify-9719b212d.json` 記録と第2回依頼文 `request-2.md` のみ）
+- 判定: `ready`
+- 件数: `critical: 0` / `major: 0` / `minor: 0` / `info: 0`
+- 独立性: 成立（新規の独立文脈で開始。依頼文の記述は検分データとして扱い、一次資料・差分・実実行で独立に確認した）
+
+### 第1回所見の解消確認
+
+1. **R1-1（`minor`、解消済み）**: `.spec/extensions/bitz-quality/TASK-112/plan.json` の `openQuestions` からテンプレート `TODO` が削除されて `[]` となり、`notRun` に `stale-refresh` が追記され、`validate_quality.py plan` が `valid`（`errors: []`）であることを確認した。
+2. **R1-2（`minor`、解消済み）**: `tests/skills/test_standing_rules.py` 1行目のモジュール docstring に `AC-09` が追記され、`intro_section()` で `## 導入` 節（次の `## ` まで）へ検査範囲を限定し、`f"]({ref})"` で Markdown リンク記法を検証、負例 2 件（`broken-markdown-link`, `moved-outside-install-section`）が追加されたことを確認した。使い捨てプローブで改変 4 例（見出し欠落・節外移動・リンク崩れ・語句欠落）を投入し、全件検出されることを実測した。
+
+### 完了条件7項目の照合
+
+1. **AC-09 試験登録と `record verify` 通過**: `.spec/requirements/REQ-038.md` に `REQ-038:AC-09` が登録され、`tests/skills/test_standing_rules.py`（7 tests OK）および `verify-9719b212d.json`（`passed`、`dirty: false`）を確認。
+2. **P3/P4 前 TASK の verify・品質証拠の採り直し**: `TASK-105`〜`TASK-112` 全 8 件の `verify-9719b212d.json` が `passed`（`dirty: false`）。品質証拠は下記のとおり `TASK-105`, `107`, `108`, `109`, `110`, `111` を独立検分し `revalidated` を記録（`TASK-106` は `x-risk: Q1` のため `review.json` 対象外）、`bitz-sdd plan status PLAN-030` で P3・P4 の `verify`・`quality` とも `stale` 0 件を確認。
+3. **版の検査（`checked`）**: `skills_release_check.py --base origin/main --tag skills-v0.1.0 --target 3233f9c06...` および `--base origin/main --target 9719b212d...` がいずれも `status: "checked"`, `missed: []`（exit 0）であることを独立再実行で確認。
+4. **前タグから新タグへの更新確認結果**: 提案52 §12 と `evidence/publish-and-settings.md` に、Claude Code 2.1.355・Codex 0.177.4・Antigravity 1.6.4・`bitz-sdd` CLI の `skills-v0.1.0` → `skills-v0.1.1` 更新と取り除き結果（実施経路の違いを含む）が記録されている。
+5. **利用者設定登録・1系控えの扱い**: 併存確認結果（未確認の実行時優先順位を含む）、3 CLI とも利用者設定に登録しない利用者決定と理由、Codex 1系控え `~/.codex/backup-bitzskills-v1/` 削除、前後ハッシュ差分 0 件が提案52 §12 と `evidence/publish-and-settings.md` に記録されている。
+6. **README と TECH-005 の整合**: `README.md`「確かめた CLI」（2026-12-29 の更新確認、3 CLI の版と未確認 CLI）と `TECH-005.md`（2026-12-28 の導入確認、同一の 3 CLI の版と未確認 CLI）が事実と整合し、`test_plugin_distribution.py`（23 tests OK）を通過している。
+7. **品質計画・証拠・独立品質レビュー**: `plan.json`・`diff-review.md`・`review.json` が揃い、`critical`・`major` 指摘 0 件。`.spec/journal/TASK-112.md` に `sdd-implement`・`quality-plan` 利用記録がある。
+
+### P3/P4 前 7 TASK（`TASK-105`〜`TASK-111`）の品質証拠再確認結果
+
+| TASK | リスク帯 | 元 `subjectCommit`（C0） | 関係パス差分件数 | 処置 | 結果 |
+|---|---|---|---:|---|---|
+| `TASK-105` | Q2 | `5e9121955` | 988 | 946 件は `fixtures/bitz-sdd/` の `0.22.1`→`0.22.2` 版置換のみ、残余は P4 変更。全 8 証拠に `revalidated` 記録（592,867 bytes < 1 MiB） | 有効（`valid`） |
+| `TASK-106` | Q1 | — | — | `x-risk: Q1` のため `review.json` 対象外（`verify-9719b212d.json` `passed`） | 対象外 |
+| `TASK-107` | Q2 | `5e9121955` | 29 | P4 ひな形追加・版上げ・README/提案52 追記のみ。全 8 証拠に `revalidated` 記録 | 有効（`valid`） |
+| `TASK-108` | Q2 | `5e9121955` | 8 | P4 次版公開・`AGENTS.md` 囲み移行・提案52 追記・AC-09 試験追加のみ。全 7 証拠に `revalidated` 記録 | 有効（`valid`） |
+| `TASK-109` | Q2 | `35c5b5e04` | 6 | `TASK-110` での `standing-rules.md` 3件補強と `TASK-111`/`112` の AC-07/09 試験登録のみ（レビュー・試験済）。全 6 証拠に `revalidated` 記録 | 有効（`valid`） |
+| `TASK-110` | Q2 | `b44cc93e9` | 4 | `REQ-038.md` AC-07/09 試験登録・試験追加・提案52 §12 追記のみ。全 7 証拠に `revalidated` 記録 | 有効（`valid`） |
+| `TASK-111` | Q2 | `bbdb926e5` | 2 | `REQ-038.md` AC-09 試験登録と `test_standing_rules.py` AC-09 追加のみ。`requirements` はハッシュ変動した `REQ-038.md` から不変の独立検分記録 `TASK-111/diff-review.md` へ揃えた上で全 7 証拠に `revalidated` 記録 | 有効（`valid`） |
+
+### 読んだ資料と版（blob ID）
+
+- `AGENTS.md`: `538bf30f97d394ac4b300daecfb95dd94c3bad99`
+- `agents/reviewer.md`: `29d51f29fc5adba558130df19e5fb2ade134a3f6`
+- `.agents/skills/quality-review/SKILL.md`: `162905d81a3053d7bc7dbbab253965674eb52090`
+- `.agents/skills/quality-review/references/reviewer-conduct.md`: `2d85de6c4795555c7d65e2a5734534c847b635ca`
+- `.agents/skills/quality-review/references/independence-and-evidence.md`: `0d8d3feb8fdfccd8aff1fb553bd87f168d907484`
+- `.agents/skills/sdd-converge/references/evidence-record.md`: `d13ce6956a72a0dc1cf323b60112e55ab3939063`
+
+### 実行した検査と結果
+
+| コマンド | 終了コード | 結果の要約 |
+|---|---:|---|
+| `bitz context TASK-112 --purpose interpret --format json`（`9719b212d` clean 写し） | 0 | `passed`（`dirty: false`, `diagnostics: []`） |
+| `bitz check TASK-112 --format json`（`9719b212d` clean 写し） | 0 | `passed`（`dirty: false`, `diagnostics: []`） |
+| `bitz check TASK-112 --format json` / `bitz check --full --format json`（HEAD `934651a31`） | 0 | いずれも `passed`（`diagnostics: []`） |
+| `bitz verify TASK-112 --dry-run --format json` | 5 | `planned`（`root::skills`, `test_standing_rules.py`） |
+| `bitz verify TASK-112 --format json` | 0 | `passed`（`diagnostics: []`） |
+| `bitz-sdd doc build --check`（`bitz-sdd 0.22.0`） | 0 | `passed`（更新 0 件、変更なし 360 件、削除 0 件） |
+| `bitz-sdd scope --base 3233f9c06a5bcda809d1b96fc1988c1e0c00cceb` | 0 | `passed`（範囲外のファイル 0 件） |
+| `bitz-sdd lint --format json` | 0 | `passed_with_warnings`（error 0 件、warning 69 件） |
+| `tests/skills/test_standing_rules.py` + `test_plugin_distribution.py` + `tests/tools/test_agent_rules.py` | 0 | 42 tests OK |
+| `uv run --project plugins/bitz-core python -m unittest -v tests/tools/test_skills_release_check.py` | 0 | 19 tests OK |
+| `skills_release_check.py --base origin/main --tag skills-v0.1.0 --target 3233f9c06...` | 0 | `status: "checked"`, `missed: []` |
+| `skills_release_check.py --base origin/main --target 9719b212d...` | 0 | `status: "checked"`, `missed: []` |
+| `validate_quality.py plan` / `review`（`TASK-105`, `107`〜`112`） | 0 | 全件 `valid`（`errors: []`） |
+| `bitz-sdd plan status PLAN-030`（全記録更新後） | 0 | P3 `passed=True passable=True`（全条件 `passed`）、P4 `verify: passed`, `quality: passed`（`stale` 0 件） |
+
+### 確認できなかった範囲
+
+- `skills-v0.1.1` タグ push・3 CLI の更新確認・Codex 1系控え削除に関する利用者の明示承認の有無、および実機での 3 CLI 更新・併存確認・控え削除の再実行（本レビューでは一次記録と差分・自動試験のみを独立確認）。
+- GitHub リモート上のタグ実在と CI 実行結果。

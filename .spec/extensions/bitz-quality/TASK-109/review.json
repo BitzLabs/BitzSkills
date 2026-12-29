@@ -41,37 +41,121 @@
       "evidenceId": "requirements",
       "source": ".spec/extensions/bitz-quality/TASK-109/diff-review.md",
       "sha256": "a839dd24e3ae95e29420ffcbcc8baadb475b612e2c9f1dc2035ce561d0d8657b",
-      "subjectCommit": "35c5b5e04465ee5beb5df7950561d08be75d69b8"
+      "subjectCommit": "35c5b5e04465ee5beb5df7950561d08be75d69b8",
+      "revalidated": {
+        "commit": "9719b212db0e3e4caec9e0032bfa55921ba9e55f",
+        "by": "independent-reviewer (TASK-112 R2)",
+        "at": "2026-12-29T06:35:00Z",
+        "reason": "C0(35c5b5e04)..C1(9719b212d) の関係パス6件を検分。TASK-110 での standing-rules.md 3件の補強(終端明示行・外部コード実行承認)と TASK-111/112 での REQ-038 AC-07/AC-09 試験登録のみで、いずれもレビュー済みかつ test_standing_rules.py・verify-9719b212d.json passed であり元の証拠は有効。",
+        "checkedPaths": [
+          ".spec/requirements/REQ-038.md",
+          "plugins/bitz-github/skills/github-pr/references/standing-rules.md",
+          "plugins/bitz-quality/skills/quality-review/references/standing-rules.md",
+          "plugins/bitz-sdd/skills/sdd-implement/references/standing-rules.md",
+          "tests/skills/test_standing_rules.py",
+          "tests/tools/test_agent_rules.py"
+        ]
+      }
     },
     {
       "evidenceId": "rules-map",
       "source": ".spec/extensions/bitz-quality/TASK-109/rules-map.md",
       "sha256": "ccbb38286908c6ccb06aad4d1fbea7f57857a5d0619c6f133fc4e6b5272f374c",
-      "subjectCommit": "35c5b5e04465ee5beb5df7950561d08be75d69b8"
+      "subjectCommit": "35c5b5e04465ee5beb5df7950561d08be75d69b8",
+      "revalidated": {
+        "commit": "9719b212db0e3e4caec9e0032bfa55921ba9e55f",
+        "by": "independent-reviewer (TASK-112 R2)",
+        "at": "2026-12-29T06:35:00Z",
+        "reason": "C0(35c5b5e04)..C1(9719b212d) の関係パス6件を検分。TASK-110 での standing-rules.md 3件の補強(終端明示行・外部コード実行承認)と TASK-111/112 での REQ-038 AC-07/AC-09 試験登録のみで、いずれもレビュー済みかつ test_standing_rules.py・verify-9719b212d.json passed であり元の証拠は有効。",
+        "checkedPaths": [
+          ".spec/requirements/REQ-038.md",
+          "plugins/bitz-github/skills/github-pr/references/standing-rules.md",
+          "plugins/bitz-quality/skills/quality-review/references/standing-rules.md",
+          "plugins/bitz-sdd/skills/sdd-implement/references/standing-rules.md",
+          "tests/skills/test_standing_rules.py",
+          "tests/tools/test_agent_rules.py"
+        ]
+      }
     },
     {
       "evidenceId": "rule-tests",
       "source": ".spec/extensions/bitz-quality/TASK-109/evidence/tests.md",
       "sha256": "5ea2b13bba24d88e71203ef0b870bebd2c82ee7cdd0ce37a9ebcfaf98cad0a3b",
-      "subjectCommit": "35c5b5e04465ee5beb5df7950561d08be75d69b8"
+      "subjectCommit": "35c5b5e04465ee5beb5df7950561d08be75d69b8",
+      "revalidated": {
+        "commit": "9719b212db0e3e4caec9e0032bfa55921ba9e55f",
+        "by": "independent-reviewer (TASK-112 R2)",
+        "at": "2026-12-29T06:35:00Z",
+        "reason": "C0(35c5b5e04)..C1(9719b212d) の関係パス6件を検分。TASK-110 での standing-rules.md 3件の補強(終端明示行・外部コード実行承認)と TASK-111/112 での REQ-038 AC-07/AC-09 試験登録のみで、いずれもレビュー済みかつ test_standing_rules.py・verify-9719b212d.json passed であり元の証拠は有効。",
+        "checkedPaths": [
+          ".spec/requirements/REQ-038.md",
+          "plugins/bitz-github/skills/github-pr/references/standing-rules.md",
+          "plugins/bitz-quality/skills/quality-review/references/standing-rules.md",
+          "plugins/bitz-sdd/skills/sdd-implement/references/standing-rules.md",
+          "tests/skills/test_standing_rules.py",
+          "tests/tools/test_agent_rules.py"
+        ]
+      }
     },
     {
       "evidenceId": "sdd-regression",
       "source": ".spec/extensions/bitz-quality/TASK-109/evidence/tests.md",
       "sha256": "5ea2b13bba24d88e71203ef0b870bebd2c82ee7cdd0ce37a9ebcfaf98cad0a3b",
-      "subjectCommit": "35c5b5e04465ee5beb5df7950561d08be75d69b8"
+      "subjectCommit": "35c5b5e04465ee5beb5df7950561d08be75d69b8",
+      "revalidated": {
+        "commit": "9719b212db0e3e4caec9e0032bfa55921ba9e55f",
+        "by": "independent-reviewer (TASK-112 R2)",
+        "at": "2026-12-29T06:35:00Z",
+        "reason": "C0(35c5b5e04)..C1(9719b212d) の関係パス6件を検分。TASK-110 での standing-rules.md 3件の補強(終端明示行・外部コード実行承認)と TASK-111/112 での REQ-038 AC-07/AC-09 試験登録のみで、いずれもレビュー済みかつ test_standing_rules.py・verify-9719b212d.json passed であり元の証拠は有効。",
+        "checkedPaths": [
+          ".spec/requirements/REQ-038.md",
+          "plugins/bitz-github/skills/github-pr/references/standing-rules.md",
+          "plugins/bitz-quality/skills/quality-review/references/standing-rules.md",
+          "plugins/bitz-sdd/skills/sdd-implement/references/standing-rules.md",
+          "tests/skills/test_standing_rules.py",
+          "tests/tools/test_agent_rules.py"
+        ]
+      }
     },
     {
       "evidenceId": "naive-use",
       "source": ".spec/extensions/bitz-quality/TASK-109/evidence/naive-use-reports.md",
       "sha256": "0114a09f46efeddbee0a2037c4577541c50403eadb31a3b4133b84a571d56a3f",
-      "subjectCommit": "35c5b5e04465ee5beb5df7950561d08be75d69b8"
+      "subjectCommit": "35c5b5e04465ee5beb5df7950561d08be75d69b8",
+      "revalidated": {
+        "commit": "9719b212db0e3e4caec9e0032bfa55921ba9e55f",
+        "by": "independent-reviewer (TASK-112 R2)",
+        "at": "2026-12-29T06:35:00Z",
+        "reason": "C0(35c5b5e04)..C1(9719b212d) の関係パス6件を検分。TASK-110 での standing-rules.md 3件の補強(終端明示行・外部コード実行承認)と TASK-111/112 での REQ-038 AC-07/AC-09 試験登録のみで、いずれもレビュー済みかつ test_standing_rules.py・verify-9719b212d.json passed であり元の証拠は有効。",
+        "checkedPaths": [
+          ".spec/requirements/REQ-038.md",
+          "plugins/bitz-github/skills/github-pr/references/standing-rules.md",
+          "plugins/bitz-quality/skills/quality-review/references/standing-rules.md",
+          "plugins/bitz-sdd/skills/sdd-implement/references/standing-rules.md",
+          "tests/skills/test_standing_rules.py",
+          "tests/tools/test_agent_rules.py"
+        ]
+      }
     },
     {
       "evidenceId": "quality-plan",
       "source": ".spec/extensions/bitz-quality/TASK-109/plan.json",
       "sha256": "8863f782bc73a529a69ce19db91e1186aaed159892f56c033aed9529df590793",
-      "subjectCommit": "35c5b5e04465ee5beb5df7950561d08be75d69b8"
+      "subjectCommit": "35c5b5e04465ee5beb5df7950561d08be75d69b8",
+      "revalidated": {
+        "commit": "9719b212db0e3e4caec9e0032bfa55921ba9e55f",
+        "by": "independent-reviewer (TASK-112 R2)",
+        "at": "2026-12-29T06:35:00Z",
+        "reason": "C0(35c5b5e04)..C1(9719b212d) の関係パス6件を検分。TASK-110 での standing-rules.md 3件の補強(終端明示行・外部コード実行承認)と TASK-111/112 での REQ-038 AC-07/AC-09 試験登録のみで、いずれもレビュー済みかつ test_standing_rules.py・verify-9719b212d.json passed であり元の証拠は有効。",
+        "checkedPaths": [
+          ".spec/requirements/REQ-038.md",
+          "plugins/bitz-github/skills/github-pr/references/standing-rules.md",
+          "plugins/bitz-quality/skills/quality-review/references/standing-rules.md",
+          "plugins/bitz-sdd/skills/sdd-implement/references/standing-rules.md",
+          "tests/skills/test_standing_rules.py",
+          "tests/tools/test_agent_rules.py"
+        ]
+      }
     }
   ],
   "missingEvidenceIds": [],

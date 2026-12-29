@@ -42,43 +42,127 @@
       "evidenceId": "requirements",
       "source": ".spec/extensions/bitz-quality/TASK-110/diff-review.md",
       "sha256": "cd617126d5e2432acfa29d026ad004eb43b316705e27e25c0509e773d42b4b9b",
-      "subjectCommit": "b44cc93e932bf35e69563ac8d035ef063b559ff6"
+      "subjectCommit": "b44cc93e932bf35e69563ac8d035ef063b559ff6",
+      "revalidated": {
+        "commit": "9719b212db0e3e4caec9e0032bfa55921ba9e55f",
+        "by": "independent-reviewer (TASK-112 R2)",
+        "at": "2026-12-29T06:35:00Z",
+        "reason": "C0(b44cc93e9)..C1(9719b212d) の関係パス4件を検分。TASK-111/112 による REQ-038.md の AC-07/AC-09 試験登録・test_agent_rules.py・test_standing_rules.py・提案52 §12 追記のみで、見本プロジェクトでの実セッション確認(提案52 §11)と REQ-037:AC-07/REQ-038:AC-04(verify-9719b212d.json passed)に影響なく元の証拠は有効。",
+        "checkedPaths": [
+          ".spec/requirements/REQ-038.md",
+          "docs/04.提案資料/52_ほかのプロジェクトでも使えるスキルにするための見直し.md",
+          "tests/skills/test_standing_rules.py",
+          "tests/tools/test_agent_rules.py"
+        ]
+      }
     },
     {
       "evidenceId": "session-runs",
       "source": ".spec/extensions/bitz-quality/TASK-110/evidence/session-runs.md",
       "sha256": "1738f3377a51d12337339b90fc147fe8f8eca5bbc87374734ad5dbf96e55ae69",
-      "subjectCommit": "b44cc93e932bf35e69563ac8d035ef063b559ff6"
+      "subjectCommit": "b44cc93e932bf35e69563ac8d035ef063b559ff6",
+      "revalidated": {
+        "commit": "9719b212db0e3e4caec9e0032bfa55921ba9e55f",
+        "by": "independent-reviewer (TASK-112 R2)",
+        "at": "2026-12-29T06:35:00Z",
+        "reason": "C0(b44cc93e9)..C1(9719b212d) の関係パス4件を検分。TASK-111/112 による REQ-038.md の AC-07/AC-09 試験登録・test_agent_rules.py・test_standing_rules.py・提案52 §12 追記のみで、見本プロジェクトでの実セッション確認(提案52 §11)と REQ-037:AC-07/REQ-038:AC-04(verify-9719b212d.json passed)に影響なく元の証拠は有効。",
+        "checkedPaths": [
+          ".spec/requirements/REQ-038.md",
+          "docs/04.提案資料/52_ほかのプロジェクトでも使えるスキルにするための見直し.md",
+          "tests/skills/test_standing_rules.py",
+          "tests/tools/test_agent_rules.py"
+        ]
+      }
     },
     {
       "evidenceId": "full-flow",
       "source": ".spec/extensions/bitz-quality/TASK-110/evidence/session-runs.md",
       "sha256": "1738f3377a51d12337339b90fc147fe8f8eca5bbc87374734ad5dbf96e55ae69",
-      "subjectCommit": "b44cc93e932bf35e69563ac8d035ef063b559ff6"
+      "subjectCommit": "b44cc93e932bf35e69563ac8d035ef063b559ff6",
+      "revalidated": {
+        "commit": "9719b212db0e3e4caec9e0032bfa55921ba9e55f",
+        "by": "independent-reviewer (TASK-112 R2)",
+        "at": "2026-12-29T06:35:00Z",
+        "reason": "C0(b44cc93e9)..C1(9719b212d) の関係パス4件を検分。TASK-111/112 による REQ-038.md の AC-07/AC-09 試験登録・test_agent_rules.py・test_standing_rules.py・提案52 §12 追記のみで、見本プロジェクトでの実セッション確認(提案52 §11)と REQ-037:AC-07/REQ-038:AC-04(verify-9719b212d.json passed)に影響なく元の証拠は有効。",
+        "checkedPaths": [
+          ".spec/requirements/REQ-038.md",
+          "docs/04.提案資料/52_ほかのプロジェクトでも使えるスキルにするための見直し.md",
+          "tests/skills/test_standing_rules.py",
+          "tests/tools/test_agent_rules.py"
+        ]
+      }
     },
     {
       "evidenceId": "duplicate-skills",
       "source": ".spec/extensions/bitz-quality/TASK-110/evidence/session-runs.md",
       "sha256": "1738f3377a51d12337339b90fc147fe8f8eca5bbc87374734ad5dbf96e55ae69",
-      "subjectCommit": "b44cc93e932bf35e69563ac8d035ef063b559ff6"
+      "subjectCommit": "b44cc93e932bf35e69563ac8d035ef063b559ff6",
+      "revalidated": {
+        "commit": "9719b212db0e3e4caec9e0032bfa55921ba9e55f",
+        "by": "independent-reviewer (TASK-112 R2)",
+        "at": "2026-12-29T06:35:00Z",
+        "reason": "C0(b44cc93e9)..C1(9719b212d) の関係パス4件を検分。TASK-111/112 による REQ-038.md の AC-07/AC-09 試験登録・test_agent_rules.py・test_standing_rules.py・提案52 §12 追記のみで、見本プロジェクトでの実セッション確認(提案52 §11)と REQ-037:AC-07/REQ-038:AC-04(verify-9719b212d.json passed)に影響なく元の証拠は有効。",
+        "checkedPaths": [
+          ".spec/requirements/REQ-038.md",
+          "docs/04.提案資料/52_ほかのプロジェクトでも使えるスキルにするための見直し.md",
+          "tests/skills/test_standing_rules.py",
+          "tests/tools/test_agent_rules.py"
+        ]
+      }
     },
     {
       "evidenceId": "user-settings",
       "source": ".spec/extensions/bitz-quality/TASK-110/evidence/session-runs.md",
       "sha256": "1738f3377a51d12337339b90fc147fe8f8eca5bbc87374734ad5dbf96e55ae69",
-      "subjectCommit": "b44cc93e932bf35e69563ac8d035ef063b559ff6"
+      "subjectCommit": "b44cc93e932bf35e69563ac8d035ef063b559ff6",
+      "revalidated": {
+        "commit": "9719b212db0e3e4caec9e0032bfa55921ba9e55f",
+        "by": "independent-reviewer (TASK-112 R2)",
+        "at": "2026-12-29T06:35:00Z",
+        "reason": "C0(b44cc93e9)..C1(9719b212d) の関係パス4件を検分。TASK-111/112 による REQ-038.md の AC-07/AC-09 試験登録・test_agent_rules.py・test_standing_rules.py・提案52 §12 追記のみで、見本プロジェクトでの実セッション確認(提案52 §11)と REQ-037:AC-07/REQ-038:AC-04(verify-9719b212d.json passed)に影響なく元の証拠は有効。",
+        "checkedPaths": [
+          ".spec/requirements/REQ-038.md",
+          "docs/04.提案資料/52_ほかのプロジェクトでも使えるスキルにするための見直し.md",
+          "tests/skills/test_standing_rules.py",
+          "tests/tools/test_agent_rules.py"
+        ]
+      }
     },
     {
       "evidenceId": "regression",
       "source": ".spec/extensions/bitz-quality/TASK-110/diff-review.md",
       "sha256": "cd617126d5e2432acfa29d026ad004eb43b316705e27e25c0509e773d42b4b9b",
-      "subjectCommit": "b44cc93e932bf35e69563ac8d035ef063b559ff6"
+      "subjectCommit": "b44cc93e932bf35e69563ac8d035ef063b559ff6",
+      "revalidated": {
+        "commit": "9719b212db0e3e4caec9e0032bfa55921ba9e55f",
+        "by": "independent-reviewer (TASK-112 R2)",
+        "at": "2026-12-29T06:35:00Z",
+        "reason": "C0(b44cc93e9)..C1(9719b212d) の関係パス4件を検分。TASK-111/112 による REQ-038.md の AC-07/AC-09 試験登録・test_agent_rules.py・test_standing_rules.py・提案52 §12 追記のみで、見本プロジェクトでの実セッション確認(提案52 §11)と REQ-037:AC-07/REQ-038:AC-04(verify-9719b212d.json passed)に影響なく元の証拠は有効。",
+        "checkedPaths": [
+          ".spec/requirements/REQ-038.md",
+          "docs/04.提案資料/52_ほかのプロジェクトでも使えるスキルにするための見直し.md",
+          "tests/skills/test_standing_rules.py",
+          "tests/tools/test_agent_rules.py"
+        ]
+      }
     },
     {
       "evidenceId": "quality-plan",
       "source": ".spec/extensions/bitz-quality/TASK-110/plan.json",
       "sha256": "456e877eacb29506cfe6f7b711920d41525393943034598081bd376ace6b4f1c",
-      "subjectCommit": "b44cc93e932bf35e69563ac8d035ef063b559ff6"
+      "subjectCommit": "b44cc93e932bf35e69563ac8d035ef063b559ff6",
+      "revalidated": {
+        "commit": "9719b212db0e3e4caec9e0032bfa55921ba9e55f",
+        "by": "independent-reviewer (TASK-112 R2)",
+        "at": "2026-12-29T06:35:00Z",
+        "reason": "C0(b44cc93e9)..C1(9719b212d) の関係パス4件を検分。TASK-111/112 による REQ-038.md の AC-07/AC-09 試験登録・test_agent_rules.py・test_standing_rules.py・提案52 §12 追記のみで、見本プロジェクトでの実セッション確認(提案52 §11)と REQ-037:AC-07/REQ-038:AC-04(verify-9719b212d.json passed)に影響なく元の証拠は有効。",
+        "checkedPaths": [
+          ".spec/requirements/REQ-038.md",
+          "docs/04.提案資料/52_ほかのプロジェクトでも使えるスキルにするための見直し.md",
+          "tests/skills/test_standing_rules.py",
+          "tests/tools/test_agent_rules.py"
+        ]
+      }
     }
   ],
   "missingEvidenceIds": [],

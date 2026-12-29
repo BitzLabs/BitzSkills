@@ -1,4 +1,4 @@
-"""常に守る決まりのひな形と、入れる手順（REQ-038 の AC-01〜AC-06、AC-08、ADR-117）の試験。
+"""常に守る決まりのひな形と、入れる手順（REQ-038 の AC-01〜AC-06、AC-08、AC-09、ADR-117）の試験。
 
 - 守りの文と、手順の守りの文は、全文の一致で見る。語の有無では、弱める文と例外の文を見つけられないためである。
   文を変える時は、元の決まり（`TASK-109/rules-map.md`）より緩くも強くもないことを読んで確かめ、ここも変える。
@@ -253,15 +253,28 @@ README_REQUIRED_PHRASES = (
 )
 
 
+def intro_section(readme_text):
+    """README.md の `## 導入` 節（次の `## ` 見出しまで）を返す。"""
+    match = re.search(r"(?m)^## 導入\s*$", readme_text)
+    if not match:
+        return ""
+    rest = readme_text[match.end():]
+    end = re.search(r"(?m)^## ", rest)
+    return rest[:end.start()] if end else rest
+
+
 def readme_problems(readme_text):
-    """ルートの README に、導入・更新・取り除く時の囲みの手順と資料への参照があるかを調べる（REQ-038:AC-09）。"""
+    """ルートの README の `## 導入` 節に、導入・更新・取り除く時の囲みの手順と資料へのリンクがあるかを調べる（REQ-038:AC-09）。"""
+    sec = intro_section(readme_text)
+    if not sec:
+        return ["README.md に `## 導入` 節がない"]
     problems = []
     for phrase in README_REQUIRED_PHRASES:
-        if phrase not in readme_text:
-            problems.append(f"README.md に必要な文がない: {phrase}")
+        if phrase not in sec:
+            problems.append(f"README.md の `## 導入` 節に必要な文がない: {phrase}")
     for ref in README_SETUP_REFS:
-        if ref not in readme_text:
-            problems.append(f"README.md に手順の資料への参照がない: {ref}")
+        if f"]({ref})" not in sec:
+            problems.append(f"README.md の `## 導入` 節に手順の資料へのリンクがない: {ref}")
     return problems
 
 
@@ -322,6 +335,12 @@ class StandingRulesTests(unittest.TestCase):
         for item in (*README_REQUIRED_PHRASES, *README_SETUP_REFS):
             with self.subTest(missing=item):
                 self.assertTrue(readme_problems(readme.replace(item, "")))
+        with self.subTest(case="broken-markdown-link"):
+            broken_link = readme.replace(f"]({README_SETUP_REFS[0]})", f" {README_SETUP_REFS[0]}")
+            self.assertTrue(readme_problems(broken_link))
+        with self.subTest(case="moved-outside-install-section"):
+            moved = readme.replace("## 導入", "## 導入\n\n## 別の節", 1)
+            self.assertTrue(readme_problems(moved))
 
     def test_published_guard_names_do_not_disappear(self):
         for path in RULES.values():
