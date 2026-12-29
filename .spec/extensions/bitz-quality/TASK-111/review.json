@@ -39,12 +39,20 @@
       "sha256": "f9b65dcafcedfabbb9b4cc6c2fe4d8c90a68cdb300f5ee94c258b342ec4ca188",
       "subjectCommit": "bbdb926e55d4007bb3cb790841bf9af4e18ce35a",
       "revalidated": {
-        "commit": "9719b212db0e3e4caec9e0032bfa55921ba9e55f",
-        "by": "independent-reviewer (TASK-112 R2)",
-        "at": "2026-12-29T06:35:00Z",
-        "reason": "C0(bbdb926e5)..C1(9719b212d) の関係パス2件(.spec/requirements/REQ-038.md, tests/skills/test_standing_rules.py)を検分。TASK-112 による REQ-038:AC-09 試験登録と試験追加のみで、TASK-111 の担当要件(REQ-036:AC-01〜05, REQ-038:AC-07)および AGENTS.md・test_agent_rules.py(verify-9719b212d.json passed)に影響なく元の証拠は有効。なお requirements の source は REQ-038.md の AC-09 試験登録でハッシュが更新されたため、不変の独立検分記録 diff-review.md へ揃えた上で revalidated を記録した。",
+        "commit": "7838d03de6fc939d8104b19e692bdbe386fb1631",
+        "by": "reviewer (independent)",
+        "at": "2026-12-29T13:36:00Z",
+        "reason": "9719b212d 以降の関係変更 8 件（TASK-131 による固定複製と AGENTS.md の bitz-sdd 0.22.3 版・コミット追従、提案48 §7 追記、test_feedback_guidance.py 追加）を独立検分し、AGENTS.md サイズ（30,127 bytes < 32,768 bytes）・3囲み一致・test_repo_skills/test_agent_rules 通過・5965d3ce0 での verify passed を確認した。mutable な .agents/skills-pin.json を指していた size-and-pin は不変の検分記録 diff-review.md へ参照整合した。",
         "checkedPaths": [
+          ".agents/skills-pin.json",
+          ".agents/skills/sdd-converge/SKILL.md",
+          ".agents/skills/sdd-implement/SKILL.md",
+          ".agents/skills/sdd-implement/references/extension-cli.md",
+          ".agents/skills/sdd-implement/references/standing-rules.md",
           ".spec/requirements/REQ-038.md",
+          "AGENTS.md",
+          "docs/04.提案資料/48_スキルのこのリポジトリへの反映.md",
+          "tests/skills/test_feedback_guidance.py",
           "tests/skills/test_standing_rules.py"
         ]
       }
@@ -55,12 +63,20 @@
       "sha256": "00a73a85d35daa3818de6a01245d4d77fb9c16d1dd6c42f0552d97d12e7d385d",
       "subjectCommit": "bbdb926e55d4007bb3cb790841bf9af4e18ce35a",
       "revalidated": {
-        "commit": "9719b212db0e3e4caec9e0032bfa55921ba9e55f",
-        "by": "independent-reviewer (TASK-112 R2)",
-        "at": "2026-12-29T06:35:00Z",
-        "reason": "C0(bbdb926e5)..C1(9719b212d) の関係パス2件(.spec/requirements/REQ-038.md, tests/skills/test_standing_rules.py)を検分。TASK-112 による REQ-038:AC-09 試験登録と試験追加のみで、TASK-111 の担当要件(REQ-036:AC-01〜05, REQ-038:AC-07)および AGENTS.md・test_agent_rules.py(verify-9719b212d.json passed)に影響なく元の証拠は有効。なお requirements の source は REQ-038.md の AC-09 試験登録でハッシュが更新されたため、不変の独立検分記録 diff-review.md へ揃えた上で revalidated を記録した。",
+        "commit": "7838d03de6fc939d8104b19e692bdbe386fb1631",
+        "by": "reviewer (independent)",
+        "at": "2026-12-29T13:36:00Z",
+        "reason": "9719b212d 以降の関係変更 8 件（TASK-131 による固定複製と AGENTS.md の bitz-sdd 0.22.3 版・コミット追従、提案48 §7 追記、test_feedback_guidance.py 追加）を独立検分し、AGENTS.md サイズ（30,127 bytes < 32,768 bytes）・3囲み一致・test_repo_skills/test_agent_rules 通過・5965d3ce0 での verify passed を確認した。mutable な .agents/skills-pin.json を指していた size-and-pin は不変の検分記録 diff-review.md へ参照整合した。",
         "checkedPaths": [
+          ".agents/skills-pin.json",
+          ".agents/skills/sdd-converge/SKILL.md",
+          ".agents/skills/sdd-implement/SKILL.md",
+          ".agents/skills/sdd-implement/references/extension-cli.md",
+          ".agents/skills/sdd-implement/references/standing-rules.md",
           ".spec/requirements/REQ-038.md",
+          "AGENTS.md",
+          "docs/04.提案資料/48_スキルのこのリポジトリへの反映.md",
+          "tests/skills/test_feedback_guidance.py",
           "tests/skills/test_standing_rules.py"
         ]
       }
@@ -71,12 +87,20 @@
       "sha256": "00a73a85d35daa3818de6a01245d4d77fb9c16d1dd6c42f0552d97d12e7d385d",
       "subjectCommit": "bbdb926e55d4007bb3cb790841bf9af4e18ce35a",
       "revalidated": {
-        "commit": "9719b212db0e3e4caec9e0032bfa55921ba9e55f",
-        "by": "independent-reviewer (TASK-112 R2)",
-        "at": "2026-12-29T06:35:00Z",
-        "reason": "C0(bbdb926e5)..C1(9719b212d) の関係パス2件(.spec/requirements/REQ-038.md, tests/skills/test_standing_rules.py)を検分。TASK-112 による REQ-038:AC-09 試験登録と試験追加のみで、TASK-111 の担当要件(REQ-036:AC-01〜05, REQ-038:AC-07)および AGENTS.md・test_agent_rules.py(verify-9719b212d.json passed)に影響なく元の証拠は有効。なお requirements の source は REQ-038.md の AC-09 試験登録でハッシュが更新されたため、不変の独立検分記録 diff-review.md へ揃えた上で revalidated を記録した。",
+        "commit": "7838d03de6fc939d8104b19e692bdbe386fb1631",
+        "by": "reviewer (independent)",
+        "at": "2026-12-29T13:36:00Z",
+        "reason": "9719b212d 以降の関係変更 8 件（TASK-131 による固定複製と AGENTS.md の bitz-sdd 0.22.3 版・コミット追従、提案48 §7 追記、test_feedback_guidance.py 追加）を独立検分し、AGENTS.md サイズ（30,127 bytes < 32,768 bytes）・3囲み一致・test_repo_skills/test_agent_rules 通過・5965d3ce0 での verify passed を確認した。mutable な .agents/skills-pin.json を指していた size-and-pin は不変の検分記録 diff-review.md へ参照整合した。",
         "checkedPaths": [
+          ".agents/skills-pin.json",
+          ".agents/skills/sdd-converge/SKILL.md",
+          ".agents/skills/sdd-implement/SKILL.md",
+          ".agents/skills/sdd-implement/references/extension-cli.md",
+          ".agents/skills/sdd-implement/references/standing-rules.md",
           ".spec/requirements/REQ-038.md",
+          "AGENTS.md",
+          "docs/04.提案資料/48_スキルのこのリポジトリへの反映.md",
+          "tests/skills/test_feedback_guidance.py",
           "tests/skills/test_standing_rules.py"
         ]
       }
@@ -87,12 +111,20 @@
       "sha256": "2fb850c6adbe1ebee72c451cc953897e744b7c58577ca122d1b26e0087fb8958",
       "subjectCommit": "bbdb926e55d4007bb3cb790841bf9af4e18ce35a",
       "revalidated": {
-        "commit": "9719b212db0e3e4caec9e0032bfa55921ba9e55f",
-        "by": "independent-reviewer (TASK-112 R2)",
-        "at": "2026-12-29T06:35:00Z",
-        "reason": "C0(bbdb926e5)..C1(9719b212d) の関係パス2件(.spec/requirements/REQ-038.md, tests/skills/test_standing_rules.py)を検分。TASK-112 による REQ-038:AC-09 試験登録と試験追加のみで、TASK-111 の担当要件(REQ-036:AC-01〜05, REQ-038:AC-07)および AGENTS.md・test_agent_rules.py(verify-9719b212d.json passed)に影響なく元の証拠は有効。なお requirements の source は REQ-038.md の AC-09 試験登録でハッシュが更新されたため、不変の独立検分記録 diff-review.md へ揃えた上で revalidated を記録した。",
+        "commit": "7838d03de6fc939d8104b19e692bdbe386fb1631",
+        "by": "reviewer (independent)",
+        "at": "2026-12-29T13:36:00Z",
+        "reason": "9719b212d 以降の関係変更 8 件（TASK-131 による固定複製と AGENTS.md の bitz-sdd 0.22.3 版・コミット追従、提案48 §7 追記、test_feedback_guidance.py 追加）を独立検分し、AGENTS.md サイズ（30,127 bytes < 32,768 bytes）・3囲み一致・test_repo_skills/test_agent_rules 通過・5965d3ce0 での verify passed を確認した。mutable な .agents/skills-pin.json を指していた size-and-pin は不変の検分記録 diff-review.md へ参照整合した。",
         "checkedPaths": [
+          ".agents/skills-pin.json",
+          ".agents/skills/sdd-converge/SKILL.md",
+          ".agents/skills/sdd-implement/SKILL.md",
+          ".agents/skills/sdd-implement/references/extension-cli.md",
+          ".agents/skills/sdd-implement/references/standing-rules.md",
           ".spec/requirements/REQ-038.md",
+          "AGENTS.md",
+          "docs/04.提案資料/48_スキルのこのリポジトリへの反映.md",
+          "tests/skills/test_feedback_guidance.py",
           "tests/skills/test_standing_rules.py"
         ]
       }
@@ -103,28 +135,44 @@
       "sha256": "81b78f8a02fc9a8434a3c18ffde3995d5d9bfbaff78983f7213ac52168bd7570",
       "subjectCommit": "bbdb926e55d4007bb3cb790841bf9af4e18ce35a",
       "revalidated": {
-        "commit": "9719b212db0e3e4caec9e0032bfa55921ba9e55f",
-        "by": "independent-reviewer (TASK-112 R2)",
-        "at": "2026-12-29T06:35:00Z",
-        "reason": "C0(bbdb926e5)..C1(9719b212d) の関係パス2件(.spec/requirements/REQ-038.md, tests/skills/test_standing_rules.py)を検分。TASK-112 による REQ-038:AC-09 試験登録と試験追加のみで、TASK-111 の担当要件(REQ-036:AC-01〜05, REQ-038:AC-07)および AGENTS.md・test_agent_rules.py(verify-9719b212d.json passed)に影響なく元の証拠は有効。なお requirements の source は REQ-038.md の AC-09 試験登録でハッシュが更新されたため、不変の独立検分記録 diff-review.md へ揃えた上で revalidated を記録した。",
+        "commit": "7838d03de6fc939d8104b19e692bdbe386fb1631",
+        "by": "reviewer (independent)",
+        "at": "2026-12-29T13:36:00Z",
+        "reason": "9719b212d 以降の関係変更 8 件（TASK-131 による固定複製と AGENTS.md の bitz-sdd 0.22.3 版・コミット追従、提案48 §7 追記、test_feedback_guidance.py 追加）を独立検分し、AGENTS.md サイズ（30,127 bytes < 32,768 bytes）・3囲み一致・test_repo_skills/test_agent_rules 通過・5965d3ce0 での verify passed を確認した。mutable な .agents/skills-pin.json を指していた size-and-pin は不変の検分記録 diff-review.md へ参照整合した。",
         "checkedPaths": [
+          ".agents/skills-pin.json",
+          ".agents/skills/sdd-converge/SKILL.md",
+          ".agents/skills/sdd-implement/SKILL.md",
+          ".agents/skills/sdd-implement/references/extension-cli.md",
+          ".agents/skills/sdd-implement/references/standing-rules.md",
           ".spec/requirements/REQ-038.md",
+          "AGENTS.md",
+          "docs/04.提案資料/48_スキルのこのリポジトリへの反映.md",
+          "tests/skills/test_feedback_guidance.py",
           "tests/skills/test_standing_rules.py"
         ]
       }
     },
     {
       "evidenceId": "size-and-pin",
-      "source": ".agents/skills-pin.json",
-      "sha256": "ea913df62e1ba0a180c63b88bfbe10a304db92bd9101631b2d8f9cdaeaa76846",
+      "source": ".spec/extensions/bitz-quality/TASK-111/diff-review.md",
+      "sha256": "00a73a85d35daa3818de6a01245d4d77fb9c16d1dd6c42f0552d97d12e7d385d",
       "subjectCommit": "bbdb926e55d4007bb3cb790841bf9af4e18ce35a",
       "revalidated": {
-        "commit": "9719b212db0e3e4caec9e0032bfa55921ba9e55f",
-        "by": "independent-reviewer (TASK-112 R2)",
-        "at": "2026-12-29T06:35:00Z",
-        "reason": "C0(bbdb926e5)..C1(9719b212d) の関係パス2件(.spec/requirements/REQ-038.md, tests/skills/test_standing_rules.py)を検分。TASK-112 による REQ-038:AC-09 試験登録と試験追加のみで、TASK-111 の担当要件(REQ-036:AC-01〜05, REQ-038:AC-07)および AGENTS.md・test_agent_rules.py(verify-9719b212d.json passed)に影響なく元の証拠は有効。なお requirements の source は REQ-038.md の AC-09 試験登録でハッシュが更新されたため、不変の独立検分記録 diff-review.md へ揃えた上で revalidated を記録した。",
+        "commit": "7838d03de6fc939d8104b19e692bdbe386fb1631",
+        "by": "reviewer (independent)",
+        "at": "2026-12-29T13:36:00Z",
+        "reason": "9719b212d 以降の関係変更 8 件（TASK-131 による固定複製と AGENTS.md の bitz-sdd 0.22.3 版・コミット追従、提案48 §7 追記、test_feedback_guidance.py 追加）を独立検分し、AGENTS.md サイズ（30,127 bytes < 32,768 bytes）・3囲み一致・test_repo_skills/test_agent_rules 通過・5965d3ce0 での verify passed を確認した。mutable な .agents/skills-pin.json を指していた size-and-pin は不変の検分記録 diff-review.md へ参照整合した。",
         "checkedPaths": [
+          ".agents/skills-pin.json",
+          ".agents/skills/sdd-converge/SKILL.md",
+          ".agents/skills/sdd-implement/SKILL.md",
+          ".agents/skills/sdd-implement/references/extension-cli.md",
+          ".agents/skills/sdd-implement/references/standing-rules.md",
           ".spec/requirements/REQ-038.md",
+          "AGENTS.md",
+          "docs/04.提案資料/48_スキルのこのリポジトリへの反映.md",
+          "tests/skills/test_feedback_guidance.py",
           "tests/skills/test_standing_rules.py"
         ]
       }
@@ -135,12 +183,20 @@
       "sha256": "372e8cc0bcd43bcb4dabe32135d29a2b0a91618fbcd13cf89775a0dee48a42da",
       "subjectCommit": "bbdb926e55d4007bb3cb790841bf9af4e18ce35a",
       "revalidated": {
-        "commit": "9719b212db0e3e4caec9e0032bfa55921ba9e55f",
-        "by": "independent-reviewer (TASK-112 R2)",
-        "at": "2026-12-29T06:35:00Z",
-        "reason": "C0(bbdb926e5)..C1(9719b212d) の関係パス2件(.spec/requirements/REQ-038.md, tests/skills/test_standing_rules.py)を検分。TASK-112 による REQ-038:AC-09 試験登録と試験追加のみで、TASK-111 の担当要件(REQ-036:AC-01〜05, REQ-038:AC-07)および AGENTS.md・test_agent_rules.py(verify-9719b212d.json passed)に影響なく元の証拠は有効。なお requirements の source は REQ-038.md の AC-09 試験登録でハッシュが更新されたため、不変の独立検分記録 diff-review.md へ揃えた上で revalidated を記録した。",
+        "commit": "7838d03de6fc939d8104b19e692bdbe386fb1631",
+        "by": "reviewer (independent)",
+        "at": "2026-12-29T13:36:00Z",
+        "reason": "9719b212d 以降の関係変更 8 件（TASK-131 による固定複製と AGENTS.md の bitz-sdd 0.22.3 版・コミット追従、提案48 §7 追記、test_feedback_guidance.py 追加）を独立検分し、AGENTS.md サイズ（30,127 bytes < 32,768 bytes）・3囲み一致・test_repo_skills/test_agent_rules 通過・5965d3ce0 での verify passed を確認した。mutable な .agents/skills-pin.json を指していた size-and-pin は不変の検分記録 diff-review.md へ参照整合した。",
         "checkedPaths": [
+          ".agents/skills-pin.json",
+          ".agents/skills/sdd-converge/SKILL.md",
+          ".agents/skills/sdd-implement/SKILL.md",
+          ".agents/skills/sdd-implement/references/extension-cli.md",
+          ".agents/skills/sdd-implement/references/standing-rules.md",
           ".spec/requirements/REQ-038.md",
+          "AGENTS.md",
+          "docs/04.提案資料/48_スキルのこのリポジトリへの反映.md",
+          "tests/skills/test_feedback_guidance.py",
           "tests/skills/test_standing_rules.py"
         ]
       }

@@ -1,7 +1,7 @@
 ---
 id: "TASK-133"
 title: "P5 を含む版（skills-v0.1.2）を公開し、更新と証拠を確かめる"
-status: "open"
+status: "done"
 relations:
   addresses: [REQ-037:AC-01, REQ-037:AC-02, REQ-037:AC-06, REQ-037:AC-08]
   requires: [TASK-131]

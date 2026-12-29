@@ -13,7 +13,7 @@
 | 種別 | TASK |
 | 状態 | `done` |
 | 元パス | `.spec/tasks/TASK-104.md` |
-| 宣言関係 | x-plan: [PLAN-030](../specs/PLAN-030.md) |
+| 宣言関係 | x-plan: [PLAN-030](PLAN-030.md) |
 | 逆引き関係 | - |
 
 

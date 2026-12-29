@@ -38,37 +38,109 @@
       "evidenceId": "quality-plan",
       "source": ".spec/extensions/bitz-quality/TASK-112/plan.json",
       "sha256": "04f05bce46c275415eb748e78e05a043040005b8dae2ed8235801a540d0a3fdf",
-      "subjectCommit": "9719b212db0e3e4caec9e0032bfa55921ba9e55f"
+      "subjectCommit": "9719b212db0e3e4caec9e0032bfa55921ba9e55f",
+      "revalidated": {
+        "commit": "7838d03de6fc939d8104b19e692bdbe386fb1631",
+        "by": "reviewer (independent)",
+        "at": "2026-12-29T13:36:00Z",
+        "reason": "9719b212d 以降の関係変更 4 件（TASK-133 の marketplace.json・README.md の skills-v0.1.2 更新、提案52 §13〜§14 追記・§13.2 表記修正、test_feedback_guidance.py 追加）を独立検分し、提案52 §12（skills-v0.1.1 公開・更新確認）および REQ-038:AC-09 に影響がないこと、5965d3ce0 での verify passed を確認した。mutable な提案52 を指していた upgrade-and-settings は不変の証拠ファイル evidence/publish-and-settings.md へ参照整合した。",
+        "checkedPaths": [
+          ".claude-plugin/marketplace.json",
+          "README.md",
+          "docs/04.提案資料/52_ほかのプロジェクトでも使えるスキルにするための見直し.md",
+          "tests/skills/test_feedback_guidance.py"
+        ]
+      }
     },
     {
       "evidenceId": "requirements",
       "source": ".spec/extensions/bitz-quality/TASK-112/diff-review.md",
       "sha256": "96ed5f578b4ad2533c771c1a55e22ed3dabd3bed2c81bf22d45392a019fb1011",
-      "subjectCommit": "9719b212db0e3e4caec9e0032bfa55921ba9e55f"
+      "subjectCommit": "9719b212db0e3e4caec9e0032bfa55921ba9e55f",
+      "revalidated": {
+        "commit": "7838d03de6fc939d8104b19e692bdbe386fb1631",
+        "by": "reviewer (independent)",
+        "at": "2026-12-29T13:36:00Z",
+        "reason": "9719b212d 以降の関係変更 4 件（TASK-133 の marketplace.json・README.md の skills-v0.1.2 更新、提案52 §13〜§14 追記・§13.2 表記修正、test_feedback_guidance.py 追加）を独立検分し、提案52 §12（skills-v0.1.1 公開・更新確認）および REQ-038:AC-09 に影響がないこと、5965d3ce0 での verify passed を確認した。mutable な提案52 を指していた upgrade-and-settings は不変の証拠ファイル evidence/publish-and-settings.md へ参照整合した。",
+        "checkedPaths": [
+          ".claude-plugin/marketplace.json",
+          "README.md",
+          "docs/04.提案資料/52_ほかのプロジェクトでも使えるスキルにするための見直し.md",
+          "tests/skills/test_feedback_guidance.py"
+        ]
+      }
     },
     {
       "evidenceId": "release-check",
       "source": ".spec/extensions/bitz-quality/TASK-112/evidence/publish-and-settings.md",
       "sha256": "d96111c021be2325a27bc1c65a0cfd5e47f068d5c2e22ab0f39b5901277b9cf1",
-      "subjectCommit": "9719b212db0e3e4caec9e0032bfa55921ba9e55f"
+      "subjectCommit": "9719b212db0e3e4caec9e0032bfa55921ba9e55f",
+      "revalidated": {
+        "commit": "7838d03de6fc939d8104b19e692bdbe386fb1631",
+        "by": "reviewer (independent)",
+        "at": "2026-12-29T13:36:00Z",
+        "reason": "9719b212d 以降の関係変更 4 件（TASK-133 の marketplace.json・README.md の skills-v0.1.2 更新、提案52 §13〜§14 追記・§13.2 表記修正、test_feedback_guidance.py 追加）を独立検分し、提案52 §12（skills-v0.1.1 公開・更新確認）および REQ-038:AC-09 に影響がないこと、5965d3ce0 での verify passed を確認した。mutable な提案52 を指していた upgrade-and-settings は不変の証拠ファイル evidence/publish-and-settings.md へ参照整合した。",
+        "checkedPaths": [
+          ".claude-plugin/marketplace.json",
+          "README.md",
+          "docs/04.提案資料/52_ほかのプロジェクトでも使えるスキルにするための見直し.md",
+          "tests/skills/test_feedback_guidance.py"
+        ]
+      }
     },
     {
       "evidenceId": "ac09-tests",
       "source": ".spec/extensions/bitz-sdd/TASK-112/observations/verify-9719b212db0e3e4caec9e0032bfa55921ba9e55f.json",
       "sha256": "cc7988d9b3a6ada74ceb1b26a14c75b2dd74a21f15964c58cb9d94b942b74c05",
-      "subjectCommit": "9719b212db0e3e4caec9e0032bfa55921ba9e55f"
+      "subjectCommit": "9719b212db0e3e4caec9e0032bfa55921ba9e55f",
+      "revalidated": {
+        "commit": "7838d03de6fc939d8104b19e692bdbe386fb1631",
+        "by": "reviewer (independent)",
+        "at": "2026-12-29T13:36:00Z",
+        "reason": "9719b212d 以降の関係変更 4 件（TASK-133 の marketplace.json・README.md の skills-v0.1.2 更新、提案52 §13〜§14 追記・§13.2 表記修正、test_feedback_guidance.py 追加）を独立検分し、提案52 §12（skills-v0.1.1 公開・更新確認）および REQ-038:AC-09 に影響がないこと、5965d3ce0 での verify passed を確認した。mutable な提案52 を指していた upgrade-and-settings は不変の証拠ファイル evidence/publish-and-settings.md へ参照整合した。",
+        "checkedPaths": [
+          ".claude-plugin/marketplace.json",
+          "README.md",
+          "docs/04.提案資料/52_ほかのプロジェクトでも使えるスキルにするための見直し.md",
+          "tests/skills/test_feedback_guidance.py"
+        ]
+      }
     },
     {
       "evidenceId": "upgrade-and-settings",
-      "source": "docs/04.提案資料/52_ほかのプロジェクトでも使えるスキルにするための見直し.md",
-      "sha256": "caf2d640363dd8e3f945b241a4f996b767ba097705ec7bbbebcedbbb129960d4",
-      "subjectCommit": "9719b212db0e3e4caec9e0032bfa55921ba9e55f"
+      "source": ".spec/extensions/bitz-quality/TASK-112/evidence/publish-and-settings.md",
+      "sha256": "d96111c021be2325a27bc1c65a0cfd5e47f068d5c2e22ab0f39b5901277b9cf1",
+      "subjectCommit": "9719b212db0e3e4caec9e0032bfa55921ba9e55f",
+      "revalidated": {
+        "commit": "7838d03de6fc939d8104b19e692bdbe386fb1631",
+        "by": "reviewer (independent)",
+        "at": "2026-12-29T13:36:00Z",
+        "reason": "9719b212d 以降の関係変更 4 件（TASK-133 の marketplace.json・README.md の skills-v0.1.2 更新、提案52 §13〜§14 追記・§13.2 表記修正、test_feedback_guidance.py 追加）を独立検分し、提案52 §12（skills-v0.1.1 公開・更新確認）および REQ-038:AC-09 に影響がないこと、5965d3ce0 での verify passed を確認した。mutable な提案52 を指していた upgrade-and-settings は不変の証拠ファイル evidence/publish-and-settings.md へ参照整合した。",
+        "checkedPaths": [
+          ".claude-plugin/marketplace.json",
+          "README.md",
+          "docs/04.提案資料/52_ほかのプロジェクトでも使えるスキルにするための見直し.md",
+          "tests/skills/test_feedback_guidance.py"
+        ]
+      }
     },
     {
       "evidenceId": "stale-refresh",
       "source": ".spec/extensions/bitz-quality/TASK-112/diff-review.md",
       "sha256": "96ed5f578b4ad2533c771c1a55e22ed3dabd3bed2c81bf22d45392a019fb1011",
-      "subjectCommit": "9719b212db0e3e4caec9e0032bfa55921ba9e55f"
+      "subjectCommit": "9719b212db0e3e4caec9e0032bfa55921ba9e55f",
+      "revalidated": {
+        "commit": "7838d03de6fc939d8104b19e692bdbe386fb1631",
+        "by": "reviewer (independent)",
+        "at": "2026-12-29T13:36:00Z",
+        "reason": "9719b212d 以降の関係変更 4 件（TASK-133 の marketplace.json・README.md の skills-v0.1.2 更新、提案52 §13〜§14 追記・§13.2 表記修正、test_feedback_guidance.py 追加）を独立検分し、提案52 §12（skills-v0.1.1 公開・更新確認）および REQ-038:AC-09 に影響がないこと、5965d3ce0 での verify passed を確認した。mutable な提案52 を指していた upgrade-and-settings は不変の証拠ファイル evidence/publish-and-settings.md へ参照整合した。",
+        "checkedPaths": [
+          ".claude-plugin/marketplace.json",
+          "README.md",
+          "docs/04.提案資料/52_ほかのプロジェクトでも使えるスキルにするための見直し.md",
+          "tests/skills/test_feedback_guidance.py"
+        ]
+      }
     }
   ],
   "missingEvidenceIds": [],

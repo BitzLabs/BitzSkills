@@ -668,7 +668,7 @@ graph LR
 | `P2` | 正本をスキルの参照資料に加える | ✅ 通過済 | [TASK-100](archive/TASK-100.md) (`done`), [TASK-101](archive/TASK-101.md) (`done`) |
 | `P3` | 固定した複製を進め、AGENTS.md と agents/ を参照に替える | ✅ 通過済 | [TASK-102](archive/TASK-102.md) (`done`), [TASK-103](archive/TASK-103.md) (`done`) |
 
-### [PLAN-030](specs/PLAN-030.md): スキルと CLI を、ほかのプロジェクトに導入して使えるようにする（提案52） (`active`)
+### [PLAN-030](archive/PLAN-030.md): スキルと CLI を、ほかのプロジェクトに導入して使えるようにする（提案52） (`done`)
 
 | 段階 | タイトル | 通過 | 担当 TASK |
 |---|---|---|---|
@@ -676,7 +676,7 @@ graph LR
 | `P2` | 決定と要求 | ✅ 通過済 | - |
 | `P3` | 導入の道筋を直す | ✅ 通過済 | [TASK-105](archive/TASK-105.md) (`done`), [TASK-106](archive/TASK-106.md) (`done`), [TASK-107](archive/TASK-107.md) (`done`), [TASK-108](archive/TASK-108.md) (`done`) |
 | `P4` | 常に守る決まりを配布し、このリポジトリでも使う | ✅ 通過済 | [TASK-109](archive/TASK-109.md) (`done`), [TASK-110](archive/TASK-110.md) (`done`), [TASK-111](archive/TASK-111.md) (`done`), [TASK-112](archive/TASK-112.md) (`done`) |
-| `P5` | 気付きを仕分ける | 未通過 | [TASK-129](archive/TASK-129.md) (`done`), [TASK-130](archive/TASK-130.md) (`done`), [TASK-131](archive/TASK-131.md) (`done`), [TASK-133](specs/TASK-133.md) (`open`) |
+| `P5` | 気付きを仕分ける | ✅ 通過済 | [TASK-129](archive/TASK-129.md) (`done`), [TASK-130](archive/TASK-130.md) (`done`), [TASK-131](archive/TASK-131.md) (`done`), [TASK-133](archive/TASK-133.md) (`done`) |
 
 ### [PLAN-031](specs/PLAN-031.md): 文書の役割の規則を決め、今ある文書を仕分ける (`active`)
 
