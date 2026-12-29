@@ -2,7 +2,7 @@
 
 # SDD 拡張とドキュメント生成
 
-文書リンク検査、bitz-sdd 改善、用語集 spec、ドキュメント生成と CI 自己適用、変更範囲の比較、lint 差分警告表示、TASK 完了まとめコマンド、品質証拠の再確認記録、TASK-SIZE 本文カウント、JOURNAL 訂正の理由分離、および文書の番号の空きと重なりの確認に関する要件。
+文書リンク検査、bitz-sdd 改善、用語集 spec、ドキュメント生成と CI 自己適用、変更範囲の比較、lint 差分警告表示、TASK 完了まとめコマンド、品質証拠の再確認記録、TASK-SIZE 本文カウント、JOURNAL 訂正の理由分離、文書の番号の空きと重なりの確認、および決定と検討の記録を除いても仕様だけで成り立つ構成に関する要件。
 
 ## 仕様一覧
 
@@ -13,7 +13,7 @@
 | [REQ-009](../specs/REQ-009.md) | REQ | 用語集 spec を定義し、bitz-sdd lint で検査する | ユビキタス言語の用語定義を `.spec/glossary/*.yaml` として機械可読に管理し、`bitz-sdd lint` で構文・一意性・定義元の整合性・禁止語の混入を自動検査できるようにする。 用語集から仕様文書への依存は弱い参照にとどめ、Core の `contextDigest` や承認済み要求の保護に影響させない。 動作の詳細は `plugins/bitz-sdd/spec/` の規範と `plugins/bitz-sdd/schemas/` の JSON Schema を正本とし、本 REQ は利用者から見える結果だけを句にする。 設計の経緯と裁定結果は[提案43](../../docs/04.提案資料/43_仕様文書からのドキュメント生成と用語集の設計.md) §6・§7・§8.2 にある。 |
 | [REQ-010](../specs/REQ-010.md) | REQ | 単一ワークスペースの仕様文書から GFM ドキュメントを安全に生成し鮮度を検査する | 単一ワークスペースの `.spec/`（Core 文書・拡張文書・用語集 spec・章立てマニフェスト）を唯一の正本としたまま、 人間が読みやすくレビューしやすい GitHub Flavored Markdown（GFM）一式を `bitz-sdd doc build` で決定論的に生成し、 `bitz-sdd doc build --check` で生成物の鮮度と手編集の有無を検査できるようにする。 また、既存の `docs/` 配下の手書き資料と安全共存し、未管理ファイルの上書きや削除を防ぐ。 動作の詳細は `plugins/bitz-sdd/spec/` の規範と `plugins/bitz-sdd/schemas/` の JSON Schema を正本とし、本 REQ は利用者から見える結果だけを句にする。 設計の経緯と裁定結果は[提案43](../../docs/04.提案資料/43_仕様文書からのドキュメント生成と用語集の設計.md) §3・§4.1・§4.3・§5・§6.4・§7・§8.2 にある。 複合ワークスペースでの `doc build` / `--check` は REQ-011 で定める。 |
 | [REQ-011](../specs/REQ-011.md) | REQ | 複合ワークスペースの仕様文書から GFM ドキュメントを安全に生成し横断リンクを解決する | 複合ワークスペース（`multiWorkspace` を宣言したルートワークスペースと `multiWorkspace.members` の各メンバー）において、 メンバーのコードディレクトリへ出力を散らかさず、複合ワークスペースのルートの出力先ディレクトリ配下にルートと全メンバーの GFM ドキュメントを `<workspace-id>/` 単位で決定論的に一括生成し、`--check` で鮮度を検査できるようにする。 あわせて、ワークスペースをまたぐ参照の相対リンク解決・逆引き・テスト対応の反映、用語集のワークスペース単位完全独立、および `multiWorkspace.exclude` 配下の入れ子複合ワークスペースと独立単一ワークスペースの独立生成を保証する。 動作の詳細は `plugins/bitz-sdd/spec/` の規範と `plugins/bitz-sdd/schemas/` の JSON Schema を正本とし、本 REQ は利用者から見える結果だけを句にする。 設計の経緯と裁定結果は[提案43](../../docs/04.提案資料/43_仕様文書からのドキュメント生成と用語集の設計.md) §1.1・§2.4・§4.2・§5・§7・§8.1・§8.2・§10 にある。 |
-| [REQ-015](../specs/REQ-015.md) | REQ | リポジトリ自身の仕様文書からドキュメントを安全生成し鮮度と整合を CI で常時検査する | [提案43](../../docs/04.提案資料/43_仕様文書からのドキュメント生成と用語集の設計.md) の第4段の最初の計画（`MS-001` 構成 1 / `PLAN-011`）として、 BitzSkills リポジトリ自身の `.spec/` から `bitz-sdd doc build` で GFM ドキュメントを安全に生成できる土台を整える。 あわせて、[ADR-109](../../docs/specs/ADR-109.md)（`ADR-107` の部分改訂）および [ADR-112](../../docs/specs/ADR-112.md)（`ADR-109` の部分改訂案）に従い、 PR の軽量経路判定（`tests/tools/ci_changes.py`）に `doc build` が管理する `docs/` 生成物を含めたうえで、 `.github/workflows/ci.yml` の軽量経路（`spec-check`）では自己適用 3 検査に加えて自己適用の試験（`tests/tools/test_self_*_spec.py`）を常時実行し、 通常経路（`core-unit`）でも自己適用 3 検査を常時実行して、 生成し忘れ・手編集・章の抜けを含む整合違反を統合前に確実に検出できるようにする。 |
+| [REQ-015](../specs/REQ-015.md) | REQ | リポジトリ自身の仕様文書からドキュメントを安全生成し鮮度と整合を CI で常時検査する | [提案43](../../docs/04.提案資料/43_仕様文書からのドキュメント生成と用語集の設計.md) の第4段の最初の計画（`MS-001` 構成 1 / `PLAN-011`）として、 BitzSkills リポジトリ自身の `.spec/` から `bitz-sdd doc build` で GFM ドキュメントを安全に生成できる土台を整える。 あわせて、[ADR-109](../../docs/specs/ADR-109.md)（`ADR-107` の部分改訂）および [ADR-112](../../docs/specs/ADR-112.md)（`ADR-109` の部分改訂）に従い、 PR の軽量経路判定（`tests/tools/ci_changes.py`）に `doc build` が管理する `docs/` 生成物を含めたうえで、 `.github/workflows/ci.yml` の軽量経路（`spec-check`）では自己適用 3 検査に加えて自己適用の試験（`tests/tools/test_self_*_spec.py`）を常時実行し、 通常経路（`core-unit`）でも自己適用 3 検査を常時実行して、 生成し忘れ・手編集・章の抜けを含む整合違反を統合前に確実に検出できるようにする。 `.spec/technical/` と `.spec/decisions/` は、適合 fixture の監査と、軽い経路で動かない試験が読むので、これらを変える PR では通常経路の全件の検査を実行し、統合の前に失敗を見つける。これらの文書からのリンクは、先の文書だけを変える PR でも切れるので、軽い経路でも確かめる。 |
 | [REQ-018](../specs/REQ-018.md) | REQ | リポジトリ自身の用語集を .spec/glossary/*.yaml と TECH-001 へ移管し生成と lint を常時検査する | [提案43](../../docs/04.提案資料/43_仕様文書からのドキュメント生成と用語集の設計.md) 第4段の 2 番目の計画（`MS-001` 構成 2 / `PLAN-013`）として、 BitzSkills リポジトリ自身の手書き用語集 [docs/用語集.md](../../docs/glossary.md) の正本を `.spec/` へ移管する。 §2〜§11 の全 206 語をドメイン別の `.spec/glossary/*.yaml`（10 ファイル）へ、§12（多義語の書き分け）・§13（訳語の決定）・§15（改訂履歴）・付録A（識別子の改名［ADR-047］）および §6.1・§6.2・§9・§11 の補助小表 4 件を規範文なしの `TECH-001` へ、§1（使い方）を [docs/表記規則.md](../../docs/表記規則.md) §11 へ移管する。 これにより、CI で常時実行されている自己適用 3 検査（`REQ-015`）の `bitz-sdd lint` と `bitz-sdd doc build --check` のもとで、用語集の構文・一意性・禁止語混入・`docs/glossary.md` 鮮度を継続的に機械検査できるようにする。 |
 | [REQ-019](../specs/REQ-019.md) | REQ | リポジトリ自身の設計書・詳細設計 26 文書を 27 件のベースライン TECH へ正本移管し用語集の definedBy を昇格する | [提案43](../../docs/04.提案資料/43_仕様文書からのドキュメント生成と用語集の設計.md) 第4段の 3 番目の計画（`MS-001` 構成 3 / `PLAN-014`）として、 BitzSkills リポジトリ自身の手書き設計書（`docs/02.設計書/*.md`、`README.md`・`10_決定記録/` 除く 5 件）および詳細設計（`docs/03.詳細設計/**/*.md`、`README.md`・`schemas/` 除く 21 件）の計 26 文書を、 意味不変の規範文なしベースライン `TECH`（`TECH-002`〜`TECH-028` の 27 文書）として `.spec/technical/` 直下へ正本移管する。 あわせて、`.spec/extensions/bitz-doc.yaml` に旧ディレクトリ構成を反映した 5 章を追加し、`.spec/glossary/*.yaml` の全 206 語のうち今回移管する文書を定義元とする 193 語の `definedBy` を昇格する。 |
 | [REQ-024](../specs/REQ-024.md) | REQ | リポジトリ自身の決定記録 ADR 111 件を .spec/decisions/ へ正本移管し用語集 ADR-108 の definedBy を昇格する | [提案43](../../docs/04.提案資料/43_仕様文書からのドキュメント生成と用語集の設計.md) 第4段の 4 番目の計画（`MS-001` 構成 4 / `PLAN-016`）として、 BitzSkills リポジトリ自身の手書き決定記録（`docs/02.設計書/10_決定記録/ADR-001_*.md`〜`ADR-111_*.md`、`README.md` 除く計 111 件：`accepted` 100 件・`superseded` 11 件）を、 ID と決定内容の意味を保ったまま `.spec/decisions/ADR-001.md`〜`ADR-111.md` へ正本移管する。 あわせて、`.spec/extensions/bitz-doc.yaml` に `decisions` 章を追加して `accepted` 100 件を収録し、`.spec/glossary/10-flow.yaml` の 5 語（`TERM-FLOW-005`〜`009`）の `definedBy` へ `ADR-108` を昇格する。 |
@@ -24,6 +24,7 @@
 | [REQ-032](../specs/REQ-032.md) | REQ | bitz-sdd lint の TASK-SIZE でフロントマターを除いた本文だけを数える | 現行の `bitz-sdd lint`（`02_note.md` §10.3）は、`TASK-SIZE` の字数・行数の目安（既定 3,000 字か 80 行）をフロントマターを含むファイル全体で数えている。そのため、句の一覧（`relations.addresses`）が多い TASK（例: `TASK-055` はフロントマター 58 行・本文 29 行）では、本文が簡潔であっても `TASK-SIZE` 警告が出る。 [提案50](../../docs/04.提案資料/50_GitHub支援の開発の振り返りとスキル・レビューの改善案.md) §3.2 の W9 として、`TASK-SIZE` はフロントマターを除いた本文の字数・行数だけを数えるように改める。動作の詳細は `plugins/bitz-sdd/spec/02_note.md` §10.3 を正本とする。 |
 | [REQ-033](../specs/REQ-033.md) | REQ | bitz-sdd journal の訂正記録で理由の項目名を訂正の理由として分離する | 現行の `bitz-sdd journal add`（`09_write_commands.md` §4.2）は、`--reason` オプションの値を常に項目名 `止まった理由` として書き出しており、`--status 訂正` の記録でも訂正の理由が「止まった理由」になってしまう。 [提案50](../../docs/04.提案資料/50_GitHub支援の開発の振り返りとスキル・レビューの改善案.md) §3.2 の W8 として、`04_journal.md` §4.4 および `journal-entry.schema.json` に項目 `訂正の理由` を追加し、`bitz-sdd journal add` で `--status` が `訂正` のときに `--reason` の出力項目名を `訂正の理由` へ分離する。既存の `止まった理由` を含む過去の記録との後方互換は維持する。動作の詳細は `plugins/bitz-sdd/spec/04_journal.md` §4 および `09_write_commands.md` §4.2 を正本とする。 |
 | [REQ-034](../specs/REQ-034.md) | REQ | ほかのブランチとワークツリーも見て、文書の空き番号を示し、番号の重なりを見つける | 並行する作業が同じ番号を別の文書に使うことを減らし、重なったときは、レビューや統合の前に気付けるようにする。 設計の経緯は[提案50](../../docs/04.提案資料/50_GitHub支援の開発の振り返りとスキル・レビューの改善案.md) §3.2 の W7 と `ADR-114` にある。動作の詳細は `plugins/bitz-sdd/spec/17_ids.md`（PLAN-028 で作る）を正本とする。 |
+| [REQ-040](../specs/REQ-040.md) | REQ | 決定と検討の記録を除いても、仕様だけで守ることが分かる | 仕様を読む人とエージェントが、過去の決定をたどらずに、今守ることを知って実装と検分ができるようにする。 |
 
 ## 章内関係図
 
@@ -45,6 +46,7 @@ graph LR
   REQ_032["REQ-032#58; bitz-sdd lint の TASK-SIZE でフロントマターを除いた本文だけを数える"]
   REQ_033["REQ-033#58; bitz-sdd journal の訂正記録で理由の項目名を訂正の理由として分離する"]
   REQ_034["REQ-034#58; ほかのブランチとワークツリーも見て、文書の空き番号を示し、番号の重なりを見つける"]
+  REQ_040["REQ-040#58; 決定と検討の記録を除いても、仕様だけで守ることが分かる"]
   REQ_011 -->|related| REQ_010
   REQ_015 -->|related| REQ_009
   REQ_015 -->|related| REQ_010
@@ -71,4 +73,6 @@ graph LR
   REQ_032 -->|related| REQ_029
   REQ_033 -->|related| REQ_009
   REQ_034 -->|related| REQ_010
+  REQ_040 -->|related| REQ_004
+  REQ_040 -->|related| REQ_011
 ```
