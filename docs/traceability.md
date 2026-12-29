@@ -380,7 +380,7 @@
 | `REQ-038:AC-04` | [REQ-038](specs/REQ-038.md) | - | [TASK-109](archive/TASK-109.md), [TASK-110](archive/TASK-110.md), [TASK-111](specs/TASK-111.md), [TASK-112](specs/TASK-112.md) | - | ✅ `tests/skills/test_standing_rules.py` |
 | `REQ-038:AC-05` | [REQ-038](specs/REQ-038.md) | - | [TASK-109](archive/TASK-109.md), [TASK-110](archive/TASK-110.md), [TASK-111](specs/TASK-111.md), [TASK-112](specs/TASK-112.md) | - | ✅ `tests/skills/test_standing_rules.py` |
 | `REQ-038:AC-06` | [REQ-038](specs/REQ-038.md) | - | [TASK-109](archive/TASK-109.md), [TASK-110](archive/TASK-110.md), [TASK-111](specs/TASK-111.md), [TASK-112](specs/TASK-112.md) | - | ✅ `tests/skills/test_standing_rules.py` |
-| `REQ-038:AC-07` | [REQ-038](specs/REQ-038.md) | - | [TASK-109](archive/TASK-109.md), [TASK-110](archive/TASK-110.md), [TASK-111](specs/TASK-111.md), [TASK-112](specs/TASK-112.md) | - | ⚠️ 未テスト |
+| `REQ-038:AC-07` | [REQ-038](specs/REQ-038.md) | - | [TASK-109](archive/TASK-109.md), [TASK-110](archive/TASK-110.md), [TASK-111](specs/TASK-111.md), [TASK-112](specs/TASK-112.md) | - | ✅ `tests/tools/test_agent_rules.py` |
 | `REQ-038:AC-08` | [REQ-038](specs/REQ-038.md) | - | [TASK-109](archive/TASK-109.md), [TASK-110](archive/TASK-110.md), [TASK-111](specs/TASK-111.md), [TASK-112](specs/TASK-112.md) | - | ✅ `tests/skills/test_standing_rules.py` |
 | `REQ-038:AC-09` | [REQ-038](specs/REQ-038.md) | - | [TASK-109](archive/TASK-109.md), [TASK-110](archive/TASK-110.md), [TASK-111](specs/TASK-111.md), [TASK-112](specs/TASK-112.md) | - | ⚠️ 未テスト |
 | `REQ-039:AC-01` | [REQ-039](specs/REQ-039.md) | - | [TASK-106](archive/TASK-106.md) | - | ✅ `tests/skills/test_feedback_guidance.py` |
