@@ -1,7 +1,7 @@
 ---
 id: "TASK-111"
 title: "このリポジトリの AGENTS.md を、同じひな形の囲みに替える"
-status: "open"
+status: "done"
 relations:
   addresses: [REQ-038:AC-07, REQ-036:AC-01, REQ-036:AC-02, REQ-036:AC-03, REQ-036:AC-04, REQ-036:AC-05]
   requires: [TASK-109, TASK-110]

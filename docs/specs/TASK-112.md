@@ -13,7 +13,7 @@
 | 種別 | TASK |
 | 状態 | `open` |
 | 元パス | `.spec/tasks/TASK-112.md` |
-| 宣言関係 | addresses: [REQ-038:AC-09](REQ-038.md), requires: [TASK-111](TASK-111.md), x-plan: [PLAN-030](PLAN-030.md) |
+| 宣言関係 | addresses: [REQ-038:AC-09](REQ-038.md), requires: [TASK-111](../archive/TASK-111.md), x-plan: [PLAN-030](PLAN-030.md) |
 | 逆引き関係 | - |
 
 
