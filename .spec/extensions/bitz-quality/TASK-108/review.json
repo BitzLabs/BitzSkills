@@ -44,10 +44,10 @@
       "sha256": "821d07649c5ee05f19918836b69a55be1731d49089a5608a333ae196df1de08b",
       "subjectCommit": "5e912195578c95231c5bb79c7a2fec2f320ad072",
       "revalidated": {
-        "commit": "9719b212db0e3e4caec9e0032bfa55921ba9e55f",
-        "by": "independent-reviewer (TASK-112 R2)",
-        "at": "2026-12-29T06:35:00Z",
-        "reason": "C0(5e9121955)..C1(9719b212d) の関係パス8件を検分。P4(TASK-109〜112)の次版 skills-v0.1.1 公開・AGENTS.md 囲み移行・提案52追記・AC-09試験追加のみで、TASK-108 の初回公開(skills-v0.1.0)事実証拠および REQ-037:AC-01/AC-02/AC-08(verify-9719b212d.json passed)は引き続き有効。",
+        "commit": "7838d03de6fc939d8104b19e692bdbe386fb1631",
+        "by": "reviewer (independent)",
+        "at": "2026-12-29T13:36:00Z",
+        "reason": "9719b212d 以降の関係変更 1 件（tests/skills/test_feedback_guidance.py 追加）の差分を独立検分し、skills-v0.1.0 公開・配布検査に影響がないこと、および 5965d3ce0 での verify passed を確認した。",
         "checkedPaths": [
           ".claude-plugin/marketplace.json",
           "AGENTS.md",
@@ -55,6 +55,7 @@
           "agents/release.md",
           "docs/04.提案資料/31_スキル統合残件の開発計画と進捗.md",
           "docs/04.提案資料/52_ほかのプロジェクトでも使えるスキルにするための見直し.md",
+          "tests/skills/test_feedback_guidance.py",
           "tests/skills/test_review_delegation.py",
           "tests/skills/test_standing_rules.py"
         ]
@@ -66,10 +67,10 @@
       "sha256": "6dd0110267a84011883a13900858e0b6e7a2d7418ff9fd59df01a58778d28fe5",
       "subjectCommit": "5e912195578c95231c5bb79c7a2fec2f320ad072",
       "revalidated": {
-        "commit": "9719b212db0e3e4caec9e0032bfa55921ba9e55f",
-        "by": "independent-reviewer (TASK-112 R2)",
-        "at": "2026-12-29T06:35:00Z",
-        "reason": "C0(5e9121955)..C1(9719b212d) の関係パス8件を検分。P4(TASK-109〜112)の次版 skills-v0.1.1 公開・AGENTS.md 囲み移行・提案52追記・AC-09試験追加のみで、TASK-108 の初回公開(skills-v0.1.0)事実証拠および REQ-037:AC-01/AC-02/AC-08(verify-9719b212d.json passed)は引き続き有効。",
+        "commit": "7838d03de6fc939d8104b19e692bdbe386fb1631",
+        "by": "reviewer (independent)",
+        "at": "2026-12-29T13:36:00Z",
+        "reason": "9719b212d 以降の関係変更 1 件（tests/skills/test_feedback_guidance.py 追加）の差分を独立検分し、skills-v0.1.0 公開・配布検査に影響がないこと、および 5965d3ce0 での verify passed を確認した。",
         "checkedPaths": [
           ".claude-plugin/marketplace.json",
           "AGENTS.md",
@@ -77,6 +78,7 @@
           "agents/release.md",
           "docs/04.提案資料/31_スキル統合残件の開発計画と進捗.md",
           "docs/04.提案資料/52_ほかのプロジェクトでも使えるスキルにするための見直し.md",
+          "tests/skills/test_feedback_guidance.py",
           "tests/skills/test_review_delegation.py",
           "tests/skills/test_standing_rules.py"
         ]
@@ -88,10 +90,10 @@
       "sha256": "3de1bd9ca45a9aa4c8c930a6342530203d146987cb76688538ba4cd436ac9c7a",
       "subjectCommit": "5e912195578c95231c5bb79c7a2fec2f320ad072",
       "revalidated": {
-        "commit": "9719b212db0e3e4caec9e0032bfa55921ba9e55f",
-        "by": "independent-reviewer (TASK-112 R2)",
-        "at": "2026-12-29T06:35:00Z",
-        "reason": "C0(5e9121955)..C1(9719b212d) の関係パス8件を検分。P4(TASK-109〜112)の次版 skills-v0.1.1 公開・AGENTS.md 囲み移行・提案52追記・AC-09試験追加のみで、TASK-108 の初回公開(skills-v0.1.0)事実証拠および REQ-037:AC-01/AC-02/AC-08(verify-9719b212d.json passed)は引き続き有効。",
+        "commit": "7838d03de6fc939d8104b19e692bdbe386fb1631",
+        "by": "reviewer (independent)",
+        "at": "2026-12-29T13:36:00Z",
+        "reason": "9719b212d 以降の関係変更 1 件（tests/skills/test_feedback_guidance.py 追加）の差分を独立検分し、skills-v0.1.0 公開・配布検査に影響がないこと、および 5965d3ce0 での verify passed を確認した。",
         "checkedPaths": [
           ".claude-plugin/marketplace.json",
           "AGENTS.md",
@@ -99,6 +101,7 @@
           "agents/release.md",
           "docs/04.提案資料/31_スキル統合残件の開発計画と進捗.md",
           "docs/04.提案資料/52_ほかのプロジェクトでも使えるスキルにするための見直し.md",
+          "tests/skills/test_feedback_guidance.py",
           "tests/skills/test_review_delegation.py",
           "tests/skills/test_standing_rules.py"
         ]
@@ -110,10 +113,10 @@
       "sha256": "caab201704808f702d5b580d436d4db0dc1b9c63526fc19b95f47bd60dfe8fda",
       "subjectCommit": "5e912195578c95231c5bb79c7a2fec2f320ad072",
       "revalidated": {
-        "commit": "9719b212db0e3e4caec9e0032bfa55921ba9e55f",
-        "by": "independent-reviewer (TASK-112 R2)",
-        "at": "2026-12-29T06:35:00Z",
-        "reason": "C0(5e9121955)..C1(9719b212d) の関係パス8件を検分。P4(TASK-109〜112)の次版 skills-v0.1.1 公開・AGENTS.md 囲み移行・提案52追記・AC-09試験追加のみで、TASK-108 の初回公開(skills-v0.1.0)事実証拠および REQ-037:AC-01/AC-02/AC-08(verify-9719b212d.json passed)は引き続き有効。",
+        "commit": "7838d03de6fc939d8104b19e692bdbe386fb1631",
+        "by": "reviewer (independent)",
+        "at": "2026-12-29T13:36:00Z",
+        "reason": "9719b212d 以降の関係変更 1 件（tests/skills/test_feedback_guidance.py 追加）の差分を独立検分し、skills-v0.1.0 公開・配布検査に影響がないこと、および 5965d3ce0 での verify passed を確認した。",
         "checkedPaths": [
           ".claude-plugin/marketplace.json",
           "AGENTS.md",
@@ -121,6 +124,7 @@
           "agents/release.md",
           "docs/04.提案資料/31_スキル統合残件の開発計画と進捗.md",
           "docs/04.提案資料/52_ほかのプロジェクトでも使えるスキルにするための見直し.md",
+          "tests/skills/test_feedback_guidance.py",
           "tests/skills/test_review_delegation.py",
           "tests/skills/test_standing_rules.py"
         ]
@@ -132,10 +136,10 @@
       "sha256": "4709797f195fcdde1377dd1569dd7a1edbfa8c2122f5e14dad51130ee030db58",
       "subjectCommit": "5e912195578c95231c5bb79c7a2fec2f320ad072",
       "revalidated": {
-        "commit": "9719b212db0e3e4caec9e0032bfa55921ba9e55f",
-        "by": "independent-reviewer (TASK-112 R2)",
-        "at": "2026-12-29T06:35:00Z",
-        "reason": "C0(5e9121955)..C1(9719b212d) の関係パス8件を検分。P4(TASK-109〜112)の次版 skills-v0.1.1 公開・AGENTS.md 囲み移行・提案52追記・AC-09試験追加のみで、TASK-108 の初回公開(skills-v0.1.0)事実証拠および REQ-037:AC-01/AC-02/AC-08(verify-9719b212d.json passed)は引き続き有効。",
+        "commit": "7838d03de6fc939d8104b19e692bdbe386fb1631",
+        "by": "reviewer (independent)",
+        "at": "2026-12-29T13:36:00Z",
+        "reason": "9719b212d 以降の関係変更 1 件（tests/skills/test_feedback_guidance.py 追加）の差分を独立検分し、skills-v0.1.0 公開・配布検査に影響がないこと、および 5965d3ce0 での verify passed を確認した。",
         "checkedPaths": [
           ".claude-plugin/marketplace.json",
           "AGENTS.md",
@@ -143,6 +147,7 @@
           "agents/release.md",
           "docs/04.提案資料/31_スキル統合残件の開発計画と進捗.md",
           "docs/04.提案資料/52_ほかのプロジェクトでも使えるスキルにするための見直し.md",
+          "tests/skills/test_feedback_guidance.py",
           "tests/skills/test_review_delegation.py",
           "tests/skills/test_standing_rules.py"
         ]
@@ -154,10 +159,10 @@
       "sha256": "99c4b587e701fe6093d32e46ee965a84c8dadd85e3d045ebcb79e7e25e49c63c",
       "subjectCommit": "5e912195578c95231c5bb79c7a2fec2f320ad072",
       "revalidated": {
-        "commit": "9719b212db0e3e4caec9e0032bfa55921ba9e55f",
-        "by": "independent-reviewer (TASK-112 R2)",
-        "at": "2026-12-29T06:35:00Z",
-        "reason": "C0(5e9121955)..C1(9719b212d) の関係パス8件を検分。P4(TASK-109〜112)の次版 skills-v0.1.1 公開・AGENTS.md 囲み移行・提案52追記・AC-09試験追加のみで、TASK-108 の初回公開(skills-v0.1.0)事実証拠および REQ-037:AC-01/AC-02/AC-08(verify-9719b212d.json passed)は引き続き有効。",
+        "commit": "7838d03de6fc939d8104b19e692bdbe386fb1631",
+        "by": "reviewer (independent)",
+        "at": "2026-12-29T13:36:00Z",
+        "reason": "9719b212d 以降の関係変更 1 件（tests/skills/test_feedback_guidance.py 追加）の差分を独立検分し、skills-v0.1.0 公開・配布検査に影響がないこと、および 5965d3ce0 での verify passed を確認した。",
         "checkedPaths": [
           ".claude-plugin/marketplace.json",
           "AGENTS.md",
@@ -165,6 +170,7 @@
           "agents/release.md",
           "docs/04.提案資料/31_スキル統合残件の開発計画と進捗.md",
           "docs/04.提案資料/52_ほかのプロジェクトでも使えるスキルにするための見直し.md",
+          "tests/skills/test_feedback_guidance.py",
           "tests/skills/test_review_delegation.py",
           "tests/skills/test_standing_rules.py"
         ]
@@ -176,10 +182,10 @@
       "sha256": "b05d8a41e5e212df900dbb9ec6992ae2ab5cf6cafd27c78ec77c9724c0a56f68",
       "subjectCommit": "5e912195578c95231c5bb79c7a2fec2f320ad072",
       "revalidated": {
-        "commit": "9719b212db0e3e4caec9e0032bfa55921ba9e55f",
-        "by": "independent-reviewer (TASK-112 R2)",
-        "at": "2026-12-29T06:35:00Z",
-        "reason": "C0(5e9121955)..C1(9719b212d) の関係パス8件を検分。P4(TASK-109〜112)の次版 skills-v0.1.1 公開・AGENTS.md 囲み移行・提案52追記・AC-09試験追加のみで、TASK-108 の初回公開(skills-v0.1.0)事実証拠および REQ-037:AC-01/AC-02/AC-08(verify-9719b212d.json passed)は引き続き有効。",
+        "commit": "7838d03de6fc939d8104b19e692bdbe386fb1631",
+        "by": "reviewer (independent)",
+        "at": "2026-12-29T13:36:00Z",
+        "reason": "9719b212d 以降の関係変更 1 件（tests/skills/test_feedback_guidance.py 追加）の差分を独立検分し、skills-v0.1.0 公開・配布検査に影響がないこと、および 5965d3ce0 での verify passed を確認した。",
         "checkedPaths": [
           ".claude-plugin/marketplace.json",
           "AGENTS.md",
@@ -187,6 +193,7 @@
           "agents/release.md",
           "docs/04.提案資料/31_スキル統合残件の開発計画と進捗.md",
           "docs/04.提案資料/52_ほかのプロジェクトでも使えるスキルにするための見直し.md",
+          "tests/skills/test_feedback_guidance.py",
           "tests/skills/test_review_delegation.py",
           "tests/skills/test_standing_rules.py"
         ]

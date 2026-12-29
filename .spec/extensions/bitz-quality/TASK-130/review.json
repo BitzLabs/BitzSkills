@@ -38,31 +38,76 @@
       "evidenceId": "quality-plan",
       "source": ".spec/extensions/bitz-quality/TASK-130/plan.json",
       "sha256": "4348fb12e20c471d9d985d99b17ca25686aae4bc87646cbf17db46a7c171b9e8",
-      "subjectCommit": "19acdc8e50a436cfa2cbc8a68621ae5c049e9369"
+      "subjectCommit": "19acdc8e50a436cfa2cbc8a68621ae5c049e9369",
+      "revalidated": {
+        "commit": "7838d03de6fc939d8104b19e692bdbe386fb1631",
+        "by": "reviewer (independent)",
+        "at": "2026-12-29T13:36:00Z",
+        "reason": "19acdc8e5 以降の関係変更 1 件（提案52 の §13.2 F-01/F-02 表記修正および §14 追記）の差分を独立検分し、見本プロジェクトでの気付き収集確認および P3〜P5 気付き仕分け結果に影響がないこと、および 5965d3ce0 での verify passed を確認した。",
+        "checkedPaths": [
+          "docs/04.提案資料/52_ほかのプロジェクトでも使えるスキルにするための見直し.md"
+        ]
+      }
     },
     {
       "evidenceId": "requirements",
       "source": ".spec/extensions/bitz-quality/TASK-130/diff-review.md",
       "sha256": "f2f969f574eedc1d1269b285c9541f5f60316f23f7dc3400c0385b3d77c6e02c",
-      "subjectCommit": "19acdc8e50a436cfa2cbc8a68621ae5c049e9369"
+      "subjectCommit": "19acdc8e50a436cfa2cbc8a68621ae5c049e9369",
+      "revalidated": {
+        "commit": "7838d03de6fc939d8104b19e692bdbe386fb1631",
+        "by": "reviewer (independent)",
+        "at": "2026-12-29T13:36:00Z",
+        "reason": "19acdc8e5 以降の関係変更 1 件（提案52 の §13.2 F-01/F-02 表記修正および §14 追記）の差分を独立検分し、見本プロジェクトでの気付き収集確認および P3〜P5 気付き仕分け結果に影響がないこと、および 5965d3ce0 での verify passed を確認した。",
+        "checkedPaths": [
+          "docs/04.提案資料/52_ほかのプロジェクトでも使えるスキルにするための見直し.md"
+        ]
+      }
     },
     {
       "evidenceId": "sample-project-run",
       "source": ".spec/extensions/bitz-quality/TASK-130/evidence/sample-project-run.md",
       "sha256": "bd09d8d1370fac1ecafa32ed3b32e2649de6c00483c2760339b2e32c472e685e",
-      "subjectCommit": "19acdc8e50a436cfa2cbc8a68621ae5c049e9369"
+      "subjectCommit": "19acdc8e50a436cfa2cbc8a68621ae5c049e9369",
+      "revalidated": {
+        "commit": "7838d03de6fc939d8104b19e692bdbe386fb1631",
+        "by": "reviewer (independent)",
+        "at": "2026-12-29T13:36:00Z",
+        "reason": "19acdc8e5 以降の関係変更 1 件（提案52 の §13.2 F-01/F-02 表記修正および §14 追記）の差分を独立検分し、見本プロジェクトでの気付き収集確認および P3〜P5 気付き仕分け結果に影響がないこと、および 5965d3ce0 での verify passed を確認した。",
+        "checkedPaths": [
+          "docs/04.提案資料/52_ほかのプロジェクトでも使えるスキルにするための見直し.md"
+        ]
+      }
     },
     {
       "evidenceId": "feedback-triage",
       "source": ".spec/extensions/bitz-quality/TASK-130/evidence/feedback-triage.md",
       "sha256": "e065a698c7639fc46b66314b591584a2bc684ff12c537ffaf6d385fde59320f9",
-      "subjectCommit": "19acdc8e50a436cfa2cbc8a68621ae5c049e9369"
+      "subjectCommit": "19acdc8e50a436cfa2cbc8a68621ae5c049e9369",
+      "revalidated": {
+        "commit": "7838d03de6fc939d8104b19e692bdbe386fb1631",
+        "by": "reviewer (independent)",
+        "at": "2026-12-29T13:36:00Z",
+        "reason": "19acdc8e5 以降の関係変更 1 件（提案52 の §13.2 F-01/F-02 表記修正および §14 追記）の差分を独立検分し、見本プロジェクトでの気付き収集確認および P3〜P5 気付き仕分け結果に影響がないこと、および 5965d3ce0 での verify passed を確認した。",
+        "checkedPaths": [
+          "docs/04.提案資料/52_ほかのプロジェクトでも使えるスキルにするための見直し.md"
+        ]
+      }
     },
     {
       "evidenceId": "verify-record",
       "source": ".spec/extensions/bitz-sdd/TASK-130/observations/verify-19acdc8e50a436cfa2cbc8a68621ae5c049e9369.json",
       "sha256": "a5662b0f20a63fd637cea3035fa07c437fae454cb5dd8973edc23830229ea8a9",
-      "subjectCommit": "19acdc8e50a436cfa2cbc8a68621ae5c049e9369"
+      "subjectCommit": "19acdc8e50a436cfa2cbc8a68621ae5c049e9369",
+      "revalidated": {
+        "commit": "7838d03de6fc939d8104b19e692bdbe386fb1631",
+        "by": "reviewer (independent)",
+        "at": "2026-12-29T13:36:00Z",
+        "reason": "19acdc8e5 以降の関係変更 1 件（提案52 の §13.2 F-01/F-02 表記修正および §14 追記）の差分を独立検分し、見本プロジェクトでの気付き収集確認および P3〜P5 気付き仕分け結果に影響がないこと、および 5965d3ce0 での verify passed を確認した。",
+        "checkedPaths": [
+          "docs/04.提案資料/52_ほかのプロジェクトでも使えるスキルにするための見直し.md"
+        ]
+      }
     }
   ],
   "missingEvidenceIds": [],
