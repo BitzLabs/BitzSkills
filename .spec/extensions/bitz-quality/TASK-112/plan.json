@@ -560,16 +560,22 @@
   "notRun": [
     {
       "check": "upgrade-and-settings",
-      "reason": "定義と README を main へ統合した後に実施するため未実行",
+      "reason": "品質計画作成時点（3233f9c06）のため未実行（前半PR統合後に実施）",
       "evidenceIds": [
         "upgrade-and-settings"
       ],
       "evidenceAvailable": false
+    },
+    {
+      "check": "stale-refresh",
+      "reason": "品質計画作成時点（3233f9c06）のため未実行（後半作業で実施）",
+      "evidenceIds": [
+        "stale-refresh"
+      ],
+      "evidenceAvailable": false
     }
   ],
-  "openQuestions": [
-    "TODO: 対象コミット・リスク観点・必須証拠を確定する"
-  ],
+  "openQuestions": [],
   "stopConditions": [
     "起点・承認状態・変更範囲が不明な場合は停止する",
     "承認済み要件の意味変更が必要な場合は利用者の承認を得るまで停止する"
