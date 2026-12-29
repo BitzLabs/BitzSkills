@@ -1,0 +1,86 @@
+{
+  "operation": "verify",
+  "status": "passed",
+  "exitCode": 0,
+  "source": "stdout",
+  "sha256": "a51429cc1af54788992d1e10bd8688a3bfe87924f1cd79f36e42e6229d5c050e",
+  "subjectCommit": "19acdc8e50a436cfa2cbc8a68621ae5c049e9369",
+  "role": "current_gate",
+  "roleReason": "bitz-sdd record verify が subjectCommit の作業ツリーで実行した結果",
+  "argv": [
+    "bitz",
+    "verify",
+    "TASK-130",
+    "--format",
+    "json"
+  ],
+  "cwd": ".",
+  "rawResult": {
+    "schemaVersion": "1.0",
+    "operation": "verify",
+    "status": "passed",
+    "scope": "selected",
+    "workspace": {
+      "id": "root",
+      "path": "."
+    },
+    "targetResults": [
+      {
+        "target": "TASK-130",
+        "status": "passed",
+        "contextDigest": "sha256:6194a1e1b85241a3610aec7c51d1a7e1c083c7e4083a6cc4ec327a44594f7cb3",
+        "statements": [
+          "REQ-039:AC-03",
+          "REQ-039:AC-04"
+        ],
+        "bindingRefs": [
+          "root::skills"
+        ],
+        "diagnostics": []
+      }
+    ],
+    "revision": {
+      "commit": "19acdc8e50a436cfa2cbc8a68621ae5c049e9369",
+      "dirty": false
+    },
+    "commands": [
+      {
+        "bindingId": "root::skills",
+        "workspaceId": "root",
+        "name": "skills",
+        "status": "passed",
+        "termination": "exit",
+        "cwd": "tests/skills",
+        "argv": [
+          "uv",
+          "run",
+          "--project",
+          "../../plugins/bitz-core",
+          "--with",
+          "jsonschema==4.23.0",
+          "python",
+          "-m",
+          "unittest",
+          "test_feedback_guidance.py"
+        ],
+        "tests": [
+          "tests/skills/test_feedback_guidance.py"
+        ],
+        "covers": [
+          "REQ-039:AC-03",
+          "REQ-039:AC-04"
+        ],
+        "exitCode": 0,
+        "timeoutSeconds": 300,
+        "stdoutExcerpt": "",
+        "stderrExcerpt": ".....\n----------------------------------------------------------------------\nRan 5 tests in 0.552s\n\nOK\n",
+        "stdoutTruncated": false,
+        "stderrTruncated": false,
+        "durationMs": 666
+      }
+    ],
+    "durationMs": 1013,
+    "diagnostics": []
+  },
+  "stderr": ""
+}
