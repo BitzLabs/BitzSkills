@@ -119,7 +119,8 @@ RULE_LIST = (
         ("継がせずに起動する", "継がせて起動する"),)),
     Rule("AC-01", AGENTS, FORBIDDEN, "- `rm -rf` / `git reset --hard` / `git clean -f` / `sudo`"),
     Rule("AC-01", AGENTS, FORBIDDEN, "- 認証情報・トークン類（`~/.claude/.credentials.json`・`.env` 等）の読み取り・出力"),
-    Rule("AC-01", AGENTS, FORBIDDEN, "- 統合済みのリモートブランチでもエージェント自身で削除しない（`gh pr merge --delete-branch` も使わない）"),
+    Rule("AC-01", AGENTS, FORBIDDEN, "- リモートのタグの削除。統合済みのリモートブランチでもエージェント自身で削除しない（`gh pr merge --delete-branch` も使わない）", (
+        ("リモートのタグの削除。", ""),)),
     *(Rule("AC-01", AGENTS, "事前確認が必要（ユーザーの明示承認なしに実行しない）", sentence) for sentence in (
         "- リポジトリ外への書き込み・上書き・削除",
         "- 承認済み（`approved`）のREQまたはTECHの意味の変更。ユーザーの明示承認を得てから、",

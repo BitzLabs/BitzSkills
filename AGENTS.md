@@ -109,7 +109,7 @@ Git、GitHub の書き込みと外部のコードの実行についての守り�
 
 - `rm -rf` / `git reset --hard` / `git clean -f` / `sudo`
 - 認証情報・トークン類（`~/.claude/.credentials.json`・`.env` 等）の読み取り・出力
-- 統合済みのリモートブランチでもエージェント自身で削除しない（`gh pr merge --delete-branch` も使わない）
+- リモートのタグの削除。統合済みのリモートブランチでもエージェント自身で削除しない（`gh pr merge --delete-branch` も使わない）
 
 ### 事前確認が必要（ユーザーの明示承認なしに実行しない）
 
@@ -214,7 +214,7 @@ Git、GitHub の書き込みと外部のコードの実行についての守り�
 
 ### 呼ぶ時点
 
-範囲の中の作業では次で呼ぶ（Skill ツールか `SKILL.md` と参照文書を読んで従う。同じ会話で読んだ後は要約まで読み直さない。コマンド単独実行は呼んだことにしない）。
+範囲の中の作業では次で呼ぶ（Skill ツールか `SKILL.md` と参照文書を読んで従う。表は書込みや試験の許可を与えない。同じ会話で読んだ後は要約まで読み直さない。コマンド単独実行は呼んだことにしない）。
 
 | 時点 | スキル | 呼ぶ者 |
 |---|---|---|
@@ -226,13 +226,13 @@ Git、GitHub の書き込みと外部のコードの実行についての守り�
 | TASK の独立のレビュー | `quality-review` | `reviewer`（本文を読む） |
 | TASK を `done` にする前と、段階の通過の下見の時 | `sdd-converge` | 司令塔 |
 
-- JOURNAL の `行ったこと` に使ったスキルを書く（使わなければ理由）。会話が要約された後は次の作業前にこの表を読み直す
+- JOURNAL の `行ったこと` に使ったスキルを書く（使わなければ理由。草案の時は最初の TASK の最初の記録に、段階の下見の時は `plan pass` の結果の文かコミットの本文に書く）。会話が要約された後は次の作業前にこの表を読み直す
 
 ### `github-pr`、`github-setup`、`github-issue`
 
 `plugins/bitz-github/skills/` の 3 つは `.agents/skills/` に複製を置かず正本の `SKILL.md` を読んで試す（PLAN-015、PLAN-017、ADR-110、ADR-111）。
 
-- `github-pr`（ブランチ開始〜片付け・PLAN 外可）、`github-setup`（設定と方針チェック・設定変更なし）、`github-issue`（Issue 作業・PLAN 外可・書き込みは全文提示し承認を得る・ひな形は `.github/ISSUE_TEMPLATE/`）
+- `github-pr`（ブランチ開始〜片付け・PLAN 外可）、`github-setup`（設定と方針チェック・設定変更なし）、`github-issue`（Issue 作業・PLAN 外可・書き込みは全文提示し承認を得る・ひな形は `.github/ISSUE_TEMPLATE/` にあり、スキルのひな形と一緒に直す）
 - Issue は必須にしない。Issue クローズと TASK 完了は互いの根拠にしない。版のタグと公開、Gate 認定、手動ワークフローには使わない
 - 本ファイルとこれらのスキルの手順が食い違えば、厳しい方に従う。`merge-check` と `cleanup-check` が人の承認か確認を求めれば、上の例外にかかわらず確認を得る。片付けでは `git cherry` の結果を `git branch -D` の根拠にしない
 - サブエージェントには、この3つのスキルを使わせない。プッシュ、PR、Issue への書き込み、統合、片付けは司令塔が行う
@@ -262,6 +262,6 @@ uv tool install "git+https://github.com/BitzLabs/BitzSkills@b44cc93e932bf35e6956
 
 ## コミット・PR 規約
 
-- **コミットタイトル**: `<type>: <説明>`（`feat` / `fix` / `spec` / `test` / `docs` / `chore`、日本語の文）。**fixture の変更と Core の実装は別コミットにする**。**1 PR = 1 関心事**
+- **コミットタイトル**: `<type>: <説明>`（`feat` / `fix` / `spec` / `test` / `docs` / `chore`、日本語の文）。**fixture の変更と Core の実装は別コミットにする**。**1 PR = 1 関心事**（PR 本文には目的・変更点・検証結果（上記コマンドの実出力）を含める）
 - **PR の統合は rebase merge**。squash merge は上の規則を崩すため使わない。ただし、push 済みの履歴を書き換えずに rebase できない長いブランチ、**push した後に `main` を取り込んだ PR**（取り込みは `git merge origin/main` で行い rebase しない。取り込み後は検証コマンドを再実行）、**コミットの ID を成果物へ記録する PR**（性能ベースライン・固定先コミット等）はマージコミットで統合する
 - **範囲の外の変更を示す**。PR を作る前と、統合の承認を求める前に、このリポジトリの実行体で `bitz-sdd scope` を実行する（TASK のない PR でも実行。読み方は[変更範囲の確認](.agents/skills/sdd-implement/references/extension-cli.md#変更範囲の確認)）。範囲外のファイル・並行 TASK に偶然入った変更は PR 本文に理由とあわせて記載する（TASK なし PR は「TASK なし」と理由 1 文）。比較結果が出なければ範囲の外がないとは扱わず、理由を直してから、もう一度実行する（直せない場合は `git diff --name-only --no-renames <基準版>` を PR 本文に書き承認時に示す）。フォークの PR では、手元で実行せず、CI の要約と PR の差分を照らす

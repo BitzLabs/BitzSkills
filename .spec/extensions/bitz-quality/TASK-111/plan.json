@@ -2,7 +2,7 @@
   "schemaVersion": "1.0",
   "kind": "quality-plan",
   "advisory": true,
-  "planningStatus": "needs_information",
+  "planningStatus": "proposed",
   "subjectCommit": "aacc404e7acfbf4d999d4feb0049721c9bcde0a6",
   "originIds": [
     "REQ-038:AC-07",
@@ -12,98 +12,132 @@
     "REQ-036:AC-04",
     "REQ-036:AC-05"
   ],
-  "goal": "TODO: 変更の品質目標と検証対象を記述する",
+  "goal": "固定した複製を正本最新（b44cc93e9）へ進め、このリポジトリの AGENTS.md に3つの囲みを入れ、外に固有の決まりと名前付き例外だけを残しつつ、Codex 上限（32 KiB）に収め、REQ-036・REQ-038:AC-07 の試験と独立検分を通す",
   "risk": {
-    "band": null,
-    "rationale": "TODO: 変更範囲と一次資料を確認し、リスク帯の根拠を記述する",
+    "band": "Q2",
+    "rationale": "リポジトリの全エージェントが毎回読む守りの設定（AGENTS.md・agents/・固定複製）および承認済み REQ-036 の改訂を含む。既存の守りが抜けたり無断で緩んだりするリスクがあるため Q2 とする",
     "areas": {
       "function": {
-        "minimumBand": null,
-        "rationale": "TODO: function 観点の評価根拠を記述する",
-        "openQuestions": [
-          "TODO: function 観点の未確認事項を整理する"
-        ]
+        "minimumBand": "Q2",
+        "rationale": "守りの抜け・緩和や囲みとの不一致があるとエージェントの行動制約が崩れる",
+        "openQuestions": []
       },
       "data": {
-        "minimumBand": null,
-        "rationale": "TODO: data 観点の評価根拠を記述する",
-        "openQuestions": [
-          "TODO: data 観点の未確認事項を整理する"
-        ]
+        "minimumBand": "Q0",
+        "rationale": "永続データ構造を変えない",
+        "openQuestions": []
       },
       "security": {
-        "minimumBand": null,
-        "rationale": "TODO: security 観点の評価根拠を記述する",
-        "openQuestions": [
-          "TODO: security 観点の未確認事項を整理する"
-        ]
+        "minimumBand": "Q2",
+        "rationale": "守りの設定・禁止事項・レビュー独立の規則を扱う",
+        "openQuestions": []
       },
       "compatibility": {
-        "minimumBand": null,
-        "rationale": "TODO: compatibility 観点の評価根拠を記述する",
-        "openQuestions": [
-          "TODO: compatibility 観点の未確認事項を整理する"
-        ]
+        "minimumBand": "Q2",
+        "rationale": "3 CLI（Claude Code / Codex / Antigravity）の読み込み上限（Codex 32 KiB）と固定複製の一致を保つ必要がある",
+        "openQuestions": []
       },
       "reliability": {
-        "minimumBand": null,
-        "rationale": "TODO: reliability 観点の評価根拠を記述する",
-        "openQuestions": [
-          "TODO: reliability 観点の未確認事項を整理する"
-        ]
+        "minimumBand": "Q1",
+        "rationale": "試験の変異検出（囲み1行改変での失敗）で回帰を防ぐ",
+        "openQuestions": []
       },
       "performance": {
-        "minimumBand": null,
-        "rationale": "TODO: performance 観点の評価根拠を記述する",
-        "openQuestions": [
-          "TODO: performance 観点の未確認事項を整理する"
-        ]
+        "minimumBand": "Q0",
+        "rationale": "性能特性に影響しない",
+        "openQuestions": []
       },
       "supply-chain": {
-        "minimumBand": null,
-        "rationale": "TODO: supply-chain 観点の評価根拠を記述する",
-        "openQuestions": [
-          "TODO: supply-chain 観点の未確認事項を整理する"
-        ]
+        "minimumBand": "Q0",
+        "rationale": "外部依存を追加しない",
+        "openQuestions": []
       },
       "operations": {
-        "minimumBand": null,
-        "rationale": "TODO: operations 観点の評価根拠を記述する",
-        "openQuestions": [
-          "TODO: operations 観点の未確認事項を整理する"
-        ]
+        "minimumBand": "Q1",
+        "rationale": "固定先更新により利用者の bitz-sdd 版案内が変わる（統合後に案内）",
+        "openQuestions": []
       }
     },
     "downgradeApproval": null
   },
-  "flow": null,
-  "independentReviewPlanned": false,
+  "flow": "full",
+  "independentReviewPlanned": true,
   "evidencePlan": [
     {
       "evidenceId": "requirements",
       "priority": "required",
-      "reason": "TODO: 承認済み要件・AC との整合を確認する理由を記述する",
-      "checksCondition": "TODO: 要件・AC の確認条件を記述する",
-      "method": "TODO: 確認手順（例: bitz context・仕様文書の直接確認）を記述する",
+      "reason": "REQ-038:AC-07・改訂 REQ-036・ADR-115・TASK-111 完了条件への適合",
+      "checksCondition": "反するものがない",
+      "method": "一次文書・差分・試験の独立検分",
       "command": null,
-      "cwd": null,
-      "safetyPrerequisites": [
-        "TODO: 作業対象リポジトリと対象コミットを確認する"
-      ],
-      "owner": null
+      "cwd": ".",
+      "safetyPrerequisites": [],
+      "owner": "reviewer"
     },
     {
-      "evidenceId": "diff-review",
+      "evidenceId": "rules-inventory",
       "priority": "required",
-      "reason": "TODO: 確定差分と変更境界・未検査範囲を確認する理由を記述する",
-      "checksCondition": "TODO: 差分の確認条件を記述する",
-      "method": "TODO: 確認手順（例: 独立文脈での差分直接検分）を記述する",
+      "reason": "替える前の AGENTS.md と agents/ の規則に行き先のないものや無断の緩和・新規例外がないこと",
+      "checksCondition": "rules-inventory.md と前版コミット aacc404e7 の突合で抜け・緩和・新規例外が0件",
+      "method": "規則一覧の作成と独立担当による前版との照合",
       "command": null,
-      "cwd": null,
-      "safetyPrerequisites": [
-        "TODO: 対象コミットを確定し非公開履歴を継承しない"
+      "cwd": ".",
+      "safetyPrerequisites": [],
+      "owner": "reviewer"
+    },
+    {
+      "evidenceId": "agent-rules-tests",
+      "priority": "required",
+      "reason": "REQ-038:AC-07 と改訂 REQ-036 の試験（囲み1行改変で失敗する負例を含む）の通過",
+      "checksCondition": "tests/tools/test_agent_rules.py と tests/skills/test_repo_skills.py・test_standing_rules.py が全件通過",
+      "method": "unittest 実行と record verify",
+      "command": [
+        "uv",
+        "run",
+        "--project",
+        "plugins/bitz-core",
+        "python",
+        "tests/bitz-core/run_test_files.py",
+        "tests/tools/test_agent_rules.py"
       ],
-      "owner": null
+      "cwd": ".",
+      "safetyPrerequisites": [
+        "bitz verify TASK-111 --dry-run での事前確認"
+      ],
+      "owner": "implementer"
+    },
+    {
+      "evidenceId": "size-and-pin",
+      "priority": "required",
+      "reason": "AGENTS.md が Codex 上限 32 KiB に収まること、および固定複製と skills-pin.json の一致",
+      "checksCondition": "AGENTS.md < 32768 bytes、test_repo_skills.py 全件通過",
+      "method": "サイズ計測と test_repo_skills.py 実行",
+      "command": null,
+      "cwd": ".",
+      "safetyPrerequisites": [],
+      "owner": "implementer"
+    },
+    {
+      "evidenceId": "req036-reapproval",
+      "priority": "required",
+      "reason": "REQ-036 の draft 戻しコミットと改訂文面の利用者再承認（approved 復帰）、および AGENTS.md 全文確認",
+      "checksCondition": "ADR-072 の順序と利用者承認の記録がある",
+      "method": "利用者承認の確認",
+      "command": null,
+      "cwd": ".",
+      "safetyPrerequisites": [],
+      "owner": "commander"
+    },
+    {
+      "evidenceId": "unit-and-branch",
+      "priority": "not_applicable",
+      "reason": "プロダクションコードの動作・構造を変えない（規則文書・固定複製・試験の変更）",
+      "checksCondition": "適用外",
+      "method": "適用外",
+      "command": null,
+      "cwd": ".",
+      "safetyPrerequisites": [],
+      "owner": "implementer"
     }
   ],
   "coreResults": [
@@ -469,7 +503,16 @@
       "stderr": ""
     }
   ],
-  "notRun": [],
+  "notRun": [
+    {
+      "check": "agent-rules-tests",
+      "reason": "品質計画の作成時点（aacc404e7）のため未実行（実装・試験追加後に verify --dry-run を経て実行する）",
+      "evidenceIds": [
+        "agent-rules-tests"
+      ],
+      "evidenceAvailable": false
+    }
+  ],
   "openQuestions": [
     "TODO: 対象コミット・リスク観点・必須証拠を確定する"
   ],

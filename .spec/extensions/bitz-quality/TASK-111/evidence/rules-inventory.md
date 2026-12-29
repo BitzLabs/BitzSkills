@@ -10,7 +10,7 @@
 | 冒頭（唯一の正・CLI別の読み込み・仕様優先） | `AGENTS.md` 囲みの外（冒頭） | 維持 |
 | リポジトリの役割 | `AGENTS.md` 囲みの外 | 維持（簡潔化は可、計画・ADR・用語・1系凍結の参照と1系持込み禁止を維持） |
 | 構成 | `AGENTS.md` 囲みの外 | 維持（主要構成を保持しつつ簡潔化可） |
-| ガードレール / 禁止（実行しない） | `bitz-github` 囲み（行わない Git の操作）＋ `AGENTS.md` 囲みの外（固有の禁止） | Git 共通禁止は囲みに集約。`rm -rf`・`git reset --hard`・`git clean -f`・`sudo`・認証情報読取り出力・`gh pr merge --delete-branch` 不使用は固有の禁止として囲みの外に残す |
+| ガードレール / 禁止（実行しない） | `bitz-github` 囲み（行わない Git の操作）＋ `AGENTS.md` 囲みの外（固有の禁止） | Git 共通禁止は囲みに集約。`rm -rf`・`git reset --hard`・`git clean -f`・`sudo`・認証情報読取り出力・リモートのタグの削除・`gh pr merge --delete-branch` 不使用は固有の禁止として囲みの外に残す |
 | ガードレール / 事前確認が必要 | `bitz-sdd` 囲み（仕様の承認）＋ `AGENTS.md` 囲みの外（固有の事前確認） | 承認済み REQ/TECH の `draft`/`outdated` 戻しと再承認前コミット（TECH-004・ADR-072）、リポジトリ外書込み、ADR 承認、版のタグ/Release（ADR-090/116）、手動ワークフロー、`worktree remove --force`・未統合ブランチ削除は囲みの外に残す |
 | ガードレール / Git操作の承認 | `AGENTS.md` 囲みの外（名前付き例外＋許可一覧） | 既存の許可（作業ブランチ作成・add/commit/merge・未pushのrebase・fetch/pull・同名の作業ブランチへのpush・`.worktrees/`への worktree add/clean remove・統合済みローカルブランチ削除）を `bitz-github`「書き込みの承認」の名前付き例外として明記。新しく緩めない |
 | ガードレール / 検証義務 | `bitz-sdd` 囲み（委譲と受け取り）＋ `bitz-quality` 囲み（レビューの独立）＋ `AGENTS.md` 囲みの外 | 自己申告を信用せず検証コマンドを再実行すること、Step/Gate/解消済みの独立検分を維持 |
