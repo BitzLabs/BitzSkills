@@ -1,0 +1,84 @@
+{
+  "operation": "verify",
+  "status": "passed",
+  "exitCode": 0,
+  "source": "stdout",
+  "sha256": "1d25a3b0774e7a980bb7b72d3575b77f800d0a4a5834d8b10f98f8af364b5950",
+  "subjectCommit": "5965d3ce07ee5c6202f7851fd6cdbdbba5cdd36a",
+  "role": "current_gate",
+  "roleReason": "bitz-sdd record verify が subjectCommit の作業ツリーで実行した結果",
+  "argv": [
+    "bitz",
+    "verify",
+    "TASK-107",
+    "--format",
+    "json"
+  ],
+  "cwd": ".",
+  "rawResult": {
+    "schemaVersion": "1.0",
+    "operation": "verify",
+    "status": "passed",
+    "scope": "selected",
+    "workspace": {
+      "id": "root",
+      "path": "."
+    },
+    "targetResults": [
+      {
+        "target": "TASK-107",
+        "status": "passed",
+        "contextDigest": "sha256:b32400707ff676905f46256a21416801d96808475f64a6075a44470f5bcc3699",
+        "statements": [
+          "REQ-037:AC-07"
+        ],
+        "bindingRefs": [
+          "root::skills"
+        ],
+        "diagnostics": []
+      }
+    ],
+    "revision": {
+      "commit": "5965d3ce07ee5c6202f7851fd6cdbdbba5cdd36a",
+      "dirty": false
+    },
+    "commands": [
+      {
+        "bindingId": "root::skills",
+        "workspaceId": "root",
+        "name": "skills",
+        "status": "passed",
+        "termination": "exit",
+        "cwd": "tests/skills",
+        "argv": [
+          "uv",
+          "run",
+          "--project",
+          "../../plugins/bitz-core",
+          "--with",
+          "jsonschema==4.23.0",
+          "python",
+          "-m",
+          "unittest",
+          "test_plugin_distribution.py"
+        ],
+        "tests": [
+          "tests/skills/test_plugin_distribution.py"
+        ],
+        "covers": [
+          "REQ-037:AC-07"
+        ],
+        "exitCode": 0,
+        "timeoutSeconds": 300,
+        "stdoutExcerpt": "",
+        "stderrExcerpt": ".......................\n----------------------------------------------------------------------\nRan 23 tests in 8.325s\n\nOK\n",
+        "stdoutTruncated": false,
+        "stderrTruncated": false,
+        "durationMs": 8439
+      }
+    ],
+    "durationMs": 8781,
+    "diagnostics": []
+  },
+  "stderr": ""
+}
