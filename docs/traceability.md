@@ -383,10 +383,10 @@
 | `REQ-038:AC-07` | [REQ-038](specs/REQ-038.md) | - | [TASK-109](archive/TASK-109.md), [TASK-110](archive/TASK-110.md), [TASK-111](archive/TASK-111.md), [TASK-112](archive/TASK-112.md), [TASK-131](specs/TASK-131.md) | - | ✅ `tests/tools/test_agent_rules.py` |
 | `REQ-038:AC-08` | [REQ-038](specs/REQ-038.md) | - | [TASK-109](archive/TASK-109.md), [TASK-110](archive/TASK-110.md), [TASK-111](archive/TASK-111.md), [TASK-112](archive/TASK-112.md), [TASK-131](specs/TASK-131.md) | - | ✅ `tests/skills/test_standing_rules.py` |
 | `REQ-038:AC-09` | [REQ-038](specs/REQ-038.md) | - | [TASK-109](archive/TASK-109.md), [TASK-110](archive/TASK-110.md), [TASK-111](archive/TASK-111.md), [TASK-112](archive/TASK-112.md), [TASK-131](specs/TASK-131.md) | - | ✅ `tests/skills/test_standing_rules.py` |
-| `REQ-039:AC-01` | [REQ-039](specs/REQ-039.md) | - | [TASK-106](archive/TASK-106.md), [TASK-129](specs/TASK-129.md), [TASK-130](specs/TASK-130.md) | - | ✅ `tests/skills/test_feedback_guidance.py` |
-| `REQ-039:AC-02` | [REQ-039](specs/REQ-039.md) | - | [TASK-106](archive/TASK-106.md), [TASK-129](specs/TASK-129.md), [TASK-130](specs/TASK-130.md) | - | ✅ `tests/skills/test_feedback_guidance.py` |
-| `REQ-039:AC-03` | [REQ-039](specs/REQ-039.md) | - | [TASK-106](archive/TASK-106.md), [TASK-129](specs/TASK-129.md), [TASK-130](specs/TASK-130.md) | - | ⚠️ 未テスト |
-| `REQ-039:AC-04` | [REQ-039](specs/REQ-039.md) | - | [TASK-106](archive/TASK-106.md), [TASK-129](specs/TASK-129.md), [TASK-130](specs/TASK-130.md) | - | ⚠️ 未テスト |
+| `REQ-039:AC-01` | [REQ-039](specs/REQ-039.md) | - | [TASK-106](archive/TASK-106.md), [TASK-129](archive/TASK-129.md), [TASK-130](specs/TASK-130.md) | - | ✅ `tests/skills/test_feedback_guidance.py` |
+| `REQ-039:AC-02` | [REQ-039](specs/REQ-039.md) | - | [TASK-106](archive/TASK-106.md), [TASK-129](archive/TASK-129.md), [TASK-130](specs/TASK-130.md) | - | ✅ `tests/skills/test_feedback_guidance.py` |
+| `REQ-039:AC-03` | [REQ-039](specs/REQ-039.md) | - | [TASK-106](archive/TASK-106.md), [TASK-129](archive/TASK-129.md), [TASK-130](specs/TASK-130.md) | - | ✅ `tests/skills/test_feedback_guidance.py` |
+| `REQ-039:AC-04` | [REQ-039](specs/REQ-039.md) | - | [TASK-106](archive/TASK-106.md), [TASK-129](archive/TASK-129.md), [TASK-130](specs/TASK-130.md) | - | ✅ `tests/skills/test_feedback_guidance.py` |
 | `REQ-040:AC-01` | [REQ-040](specs/REQ-040.md) | - | - | - | ⚠️ 未テスト |
 | `REQ-040:AC-02` | [REQ-040](specs/REQ-040.md) | - | - | - | ⚠️ 未テスト |
 | `REQ-040:AC-03` | [REQ-040](specs/REQ-040.md) | - | - | - | ⚠️ 未テスト |

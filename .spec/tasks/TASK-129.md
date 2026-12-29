@@ -1,7 +1,7 @@
 ---
 id: "TASK-129"
 title: "気付きの集め方と作り手への送り方をスキルに加え、試験する"
-status: "open"
+status: "done"
 relations:
   addresses: [REQ-039:AC-03, REQ-039:AC-04]
 changes:

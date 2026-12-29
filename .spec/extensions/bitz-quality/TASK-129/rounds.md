@@ -15,6 +15,6 @@
   - `.agents/skills/quality-review/references/reviewer-conduct.md`: `2d85de6c4795555c7d65e2a5734534c847b635ca`
 - **判定と件数**: `ready_with_conditions`（`critical`: 0 / `major`: 0 / `minor`: 1 / `info`: 2）
 - **処置**:
-  - **F-01 (`minor`) / 条件 C-01**: `extension-cli.md:224` から 277 行目（「気付きを集めて仕分ける」）への導線の扱いについて、今回見送る（次段 TASK-130 の見本確認で必要なら反映、または次回 `extension-cli.md` 更新時に追記）か今追記するかの判断を利用者へ提示する。
+  - **F-01 (`minor`) / 条件 C-01**: 利用者の判断（2026-12-29）により今回見送り（次段 TASK-130 の見本確認で必要が出れば追記、または次回 `extension-cli.md` 更新時に対応）。
   - **F-02 (`info`)**: 使い捨て置き場 `.venv/probe-task-129/` を削除済み。
   - **F-03 (`info`)**: 仕様どおりの警告（`PLAN-CHECK-CHANGED` / `PLAN-REGRESSION`）。P5 通過前（TASK-133）で採り直し・再確認する。
