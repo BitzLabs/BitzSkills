@@ -13,7 +13,7 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 | ADR | `accepted` | 108 |
 | ADR | `superseded` | 11 |
 | TASK | `done` | 107 |
-| TASK | `open` | 2 |
+| TASK | `open` | 5 |
 | NOTE | `open` | 11 |
 | MS | `active` | 2 |
 | MS | `done` | 1 |
@@ -368,6 +368,9 @@ graph LR
   TASK_123["TASK-123#58; 分野 B の、複合ワークスペースと Git の読取りの ADR 17件を仕分ける"]
   TASK_124["TASK-124#58; 分野 D と F の、実行環境、配布、置き換え済みの ADR と、ADR-119 を仕分ける"]
   TASK_125["TASK-125#58; 仕様の委ねる文の全件と、更新を続けている提案資料の行き先を一覧にする"]
+  TASK_129["TASK-129#58; 気付きの集め方と作り手への送り方をスキルに加え、試験する"]
+  TASK_130["TASK-130#58; 見本のプロジェクトで気付きの集め方を確かめ、P3〜P4 の気付きを仕分ける"]
+  TASK_131["TASK-131#58; 固定した複製を更新し、P5 を含む版を公開して更新を確かめる"]
   TECH_001["TECH-001#58; 用語集の多義語書き分け・訳語決定・改訂履歴・識別子改名表"]
   TECH_002["TECH-002#58; システム構成"]
   TECH_003["TECH-003#58; 品質属性と安全境界"]
@@ -1387,6 +1390,15 @@ graph LR
   TASK_125 -->|x-plan| PLAN_031
   TASK_125 -->|related| REQ_040
   TASK_125 -->|requires| TASK_124
+  TASK_129 -->|x-plan| PLAN_030
+  TASK_129 -->|addresses| REQ_039
+  TASK_130 -->|x-plan| PLAN_030
+  TASK_130 -->|addresses| REQ_039
+  TASK_130 -->|requires| TASK_129
+  TASK_131 -->|x-plan| PLAN_030
+  TASK_131 -->|addresses| REQ_037
+  TASK_131 -->|addresses| REQ_039
+  TASK_131 -->|requires| TASK_130
   TECH_001 -->|related| REQ_009
   TECH_001 -->|related| REQ_015
   TECH_001 -->|related| REQ_018
