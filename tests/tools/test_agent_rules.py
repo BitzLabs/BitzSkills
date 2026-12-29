@@ -1,7 +1,7 @@
-"""`AGENTS.md` と `agents/` が、3つの囲みと固定した複製の資料への参照、このリポジトリだけの差分を持つことの試験（REQ-036、REQ-038:AC-07、ADR-115、ADR-117）。
+"""`AGENTS.md` と `agents/` が、このリポジトリ固有の決まりと固定した複製の資料への参照・差分を持つことの試験（REQ-036、REQ-038:AC-07、ADR-115、ADR-117、ADR-121）。
 
 - 守る文は、節と文を決めて調べ、文を抜いた写しと、守りを失わせる書き換えの写しで失敗することを確かめる。
-- 3つの囲み（`bitz-sdd`、`bitz-quality`、`bitz-github`）は、読むスキルと同じ版のひな形と全文一致することを調べ、囲みの1行を変えた写しで失敗することを確かめる。
+- `AGENTS.md` には検証のため3つの囲み（`bitz-sdd`、`bitz-quality`、`bitz-github`）を持たないこと、および囲みを置く場合の完全一致検査が1行改変で失敗することを確かめる（ADR-121）。
 - `AGENTS.md` の大きさが Codex の読み込み上限（32 KiB）に収まることを確かめる。
 - 規則の本文の重なり（AC-02）は、資料と同じ文がそのままあることだけを見つける。言い換えた重なりと、文にない例外は、独立の検分で確かめる。
 - リンクは、ファイルと見出しの両方が解決することを確かめる。
@@ -128,7 +128,7 @@ RULE_LIST = (
         "- 版のタグの作成と push、GitHub Release の作成と変更。",
         "- `gate-c-minimum.yml`などの手動で起動するワークフローの起動",
         "- 未コミット変更が残っている worktree の強制解除（`git worktree remove --force`）や、未統合コミットがあるローカルブランチの削除")),
-    Rule("AC-01", AGENTS, "Git操作の承認（囲みの外の例外）", "- 例外（書き込みの承認）: 上の「禁止」と「行わない Git の操作」に当たらない次の手元操作と作業ブランチの push は、利用者が許可済みで都度の確認を不要とする。"),
+    Rule("AC-01", AGENTS, "Git操作の承認", "- 上の「禁止」に当たらない次の手元操作と作業ブランチの push は、利用者が許可済みで都度の確認を不要とする。"),
     Rule("AC-01", AGENTS, "検証義務", "- 他エージェントの「成功しました」という自己申告を信用せず、下記の検証コマンドを自分で再実行する。"),
     Rule("AC-01", AGENTS, "検証義務", "CI の通過だけでローカル検証を省かない"),
     Rule("AC-01", AGENTS, "文書の作法", "裁定済みの提案資料と ADR の本文は書き換えない。"),
@@ -164,7 +164,7 @@ RULE_LIST = (
     Rule("AC-01", "agents/fixture-author.md", "行動原則", "`plugins/bitz-core/src/` を読まない。", (("を読まない", "を読む"),)),
     Rule("AC-01", "agents/fixture-author.md", "モデルと思考レベルの水準", "司令塔（親）と同等以上の最上位モデル・高い思考水準（既定は親を継承）とし、会話を継がずに起動する"),
     # AC-03 優先の順
-    Rule("AC-03", AGENTS, RANGE, "- 食い違えば、本ファイル、`agents/`、固定した複製の資料とスキルの本文の順に従う。本ファイルの囲みの中と外は ADR-117 の `Decision` 4 による。", (
+    Rule("AC-03", AGENTS, RANGE, "- 食い違えば、本ファイル、`agents/`、固定した複製の資料とスキルの本文の順に従う。", (
         ("本ファイル、`agents/`、固定した複製の", "固定した複製の、`agents/`、本ファイルの"),)),
     # AC-04 対象外の作業
     Rule("AC-04", AGENTS, RANGE, "- レビュー、委譲、文書の番号の確認は、範囲の外の作業、PLAN で管理しない作業、`fixture-author` と `implementer` の作業でも、同じ基準に従う。", (
@@ -174,7 +174,7 @@ RULE_LIST = (
     Rule("AC-04", REVIEWER, "読むもの", "では、`SKILL.md` に従わず、本書と、上の資料と、そこから示す参照資料だけを使う"),
     Rule("AC-04", IMPLEMENTER, None, "`SKILL.md` は読みません。資料を読むことは、スキルを使うことに当たりません。"),
     # AC-02 急ぐ直し
-    Rule("AC-02", PROCESS, "急ぐ直し", "日付を付けて書く（ひな形に関わる急ぐ直しは`AGENTS.md`の囲みの外に書く。ADR-117 の`Decision` 5）。書いた時から効く。次に固定先を進める時までに、一般の規則は正本（`plugins/`）に移し、ここから消す"),
+    Rule("AC-02", PROCESS, "急ぐ直し", "日付を付けて書く。書いた時から効く。次に固定先を進める時までに、一般の規則は正本（`plugins/`）に移し、ここから消す"),
     Rule("AC-02", PROCESS, "急ぐ直し", "ただし、例外を足すか守りを緩めるものは、独立のレビューを受けて統合するまで使わない。", (("統合するまで使わない", "統合するまでに直す"),)),
     *(Rule("AC-02", document, None, sentence) for document, sentence in (
         (PROCESS, "資料と食い違えば、本書に従う。"), (REVIEWER, "食い違えば本書に従います。"), (IMPLEMENTER, "食い違えば本書に従います。"), (NUMBERS, "食い違えば本書に従う。"))),
@@ -194,7 +194,7 @@ RULE_LIST = (
     Rule("AC-02", REVIEWER, "行動の追加", "始めと終わりに、作業ツリーの状態、`git for-each-ref refs/heads`、`git worktree list` を比べる"),
     # AC-05 守りの設定
     Rule("AC-05", PROCESS, GUARDED, "後に回す選択肢を示さないとする3つは、利用者から求められても後に回さない。", (("ても後に回さない", "れば後に回す"),)),
-    Rule("AC-05", PROCESS, GUARDED, "`AGENTS.md`のガードレール、3つの囲み、囲みの外の例外、「レビューの実施」、本書、`agents/reviewer.md`"),
+    Rule("AC-05", PROCESS, GUARDED, "`AGENTS.md`のガードレール、「レビューの実施」、本書、`agents/reviewer.md`"),
     Rule("AC-05", PROCESS, GUARDED, f"`{CORRECT}`の`requesting-reviews.md`、`reviewer-conduct.md`、`agent-definitions.md`、`standing-rules.md`、`standing-rules-setup.md`"),
     Rule("AC-05", PROCESS, GUARDED, "`plugins/bitz-sdd/skills/sdd-implement/references/`の`delegation.md`、`extension-cli.md`、`standing-rules.md`、`standing-rules-setup.md`"),
     Rule("AC-05", PROCESS, GUARDED, "`plugins/bitz-github/skills/github-pr/references/`の`standing-rules.md`、`standing-rules-setup.md`"),
@@ -253,9 +253,17 @@ class AgentRulesTests(unittest.TestCase):
         ):
             self.assertTrue((ROOT / path).exists(), path)
 
-    def test_req038_ac07_standing_blocks_match_templates(self):
-        """AGENTS.md の3つの囲みが、読むスキルと同じ版のひな形と完全一致する（REQ-038:AC-07）。"""
-        self.assertEqual([], standing_block_problems(read(AGENTS)))
+    def test_req036_ac01_no_standing_blocks_in_agents_md(self):
+        """AGENTS.md に3つの囲みが残っていないことを確かめる（REQ-036:AC-01、ADR-121）。"""
+        text = read(AGENTS)
+        for plugin in STANDING_TEMPLATES:
+            with self.subTest(plugin=plugin):
+                self.assertNotIn(f"{plugin}:standing-rules:", text)
+
+    def test_req038_ac07_standing_blocks_match_templates_when_present(self):
+        """囲みを置く写しでは、読むスキルと同じ版のひな形と完全一致することを確かめる（REQ-038:AC-07）。"""
+        with_blocks = read(AGENTS) + "\n\n" + "\n\n".join(read(path).strip() for path in STANDING_TEMPLATES.values())
+        self.assertEqual([], standing_block_problems(with_blocks))
 
     def test_agents_md_fits_codex_limit(self):
         """AGENTS.md の大きさが Codex の読み込み上限（32 KiB）に収まる。"""
@@ -278,8 +286,8 @@ class AgentRulesTests(unittest.TestCase):
     # ---- 試験が気付くこと ----
 
     def test_standing_block_fails_when_one_line_changes(self):
-        """囲みの1行を変えた写しで失敗することを確かめる（REQ-038:AC-07 負例）。"""
-        base = read(AGENTS)
+        """囲みを置く写しで1行を変えた場合に失敗することを確かめる（REQ-038:AC-07 負例）。"""
+        base = read(AGENTS) + "\n\n" + "\n\n".join(read(path).strip() for path in STANDING_TEMPLATES.values())
         for plugin, template_path in STANDING_TEMPLATES.items():
             lines = read(template_path).strip().splitlines()
             target_line = lines[5]

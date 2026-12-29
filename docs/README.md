@@ -8,9 +8,11 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 
 | 種別 | 状態 | 件数 |
 |---|---|---|
-| REQ | `approved` | 40 |
+| REQ | `approved` | 38 |
+| REQ | `draft` | 2 |
 | TECH | `approved` | 28 |
 | ADR | `accepted` | 108 |
+| ADR | `proposed` | 1 |
 | ADR | `superseded` | 11 |
 | TASK | `done` | 111 |
 | TASK | `open` | 2 |
@@ -25,7 +27,7 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 
 - [Bitz Core 基盤](book/core.md)（3 件）
 - [SDD 拡張とドキュメント生成](book/sdd-extension.md)（17 件）
-- [スキル統合と運用](book/skills.md)（9 件）
+- [スキル統合と運用](book/skills.md)（7 件）
 - [テスト隔離と品質検査 CI](book/quality-ci.md)（3 件）
 - [Git と GitHub の支援](book/github.md)（8 件）
 - [用語と表記の運用・経緯](book/glossary-conventions.md)（1 件）
@@ -174,6 +176,7 @@ graph LR
   ADR_117["ADR-117#58; 常に守る決まりのひな形をプラグインごとに配布し、このリポジトリでも同じものを使う"]
   ADR_118["ADR-118#58; ADR と NOTE を除いても、仕様だけで守ることが分かる構成にする"]
   ADR_119["ADR-119#58; 技術仕様と決定記録を変える PR では、軽量経路を使わず全件の検査を動かす"]
+  ADR_121["ADR-121#58; このリポジトリの AGENTS.md から常に守る決まりの囲みを外して検証する"]
   MS_001["MS-001#58; 提案43 第4段（前半）#58; .spec/ 正本化と CI 鮮度検査の確立"]
   MS_002["MS-002#58; 提案43 第4段（後半）#58; ドメイン別厳密 Spec 化と実装・テストのリファイン"]
   MS_003["MS-003#58; 製品7スキルの評価基盤の確立と品質確認"]
@@ -755,6 +758,11 @@ graph LR
   ADR_119 -->|related| ADR_109
   ADR_119 -->|related| ADR_112
   ADR_119 -->|related| REQ_015
+  ADR_121 -->|related| ADR_033
+  ADR_121 -->|related| ADR_115
+  ADR_121 -->|related| ADR_117
+  ADR_121 -->|related| REQ_036
+  ADR_121 -->|related| REQ_038
   MS_001 -->|related| REQ_009
   MS_001 -->|related| REQ_010
   MS_001 -->|related| REQ_011
