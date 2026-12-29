@@ -14,7 +14,7 @@ AI と一緒に、仕様を先に決めて開発を進めるためのスキル�
 | 公開しているもの | 版 |
 |---|---|
 | CLI `bitz` | 1.1.0 |
-| 4つのプラグインと CLI `bitz-sdd`（試作版） | `skills-v0.1.1` |
+| 4つのプラグインと CLI `bitz-sdd`（試作版） | `skills-v0.1.2` |
 
 試作版は、手順や書式が変わることがあります。
 
@@ -78,7 +78,7 @@ codex plugin add bitz-sdd@bitzskills
 リポジトリを取り出し、プラグインのディレクトリを指して入れます。取り出す場所（例では `~/bitzskills`）は変えられます。
 
 ```text
-git clone --branch skills-v0.1.1 https://github.com/BitzLabs/BitzSkills ~/bitzskills
+git clone --branch skills-v0.1.2 https://github.com/BitzLabs/BitzSkills ~/bitzskills
 agy plugin install ~/bitzskills/plugins/bitz-core
 agy plugin install ~/bitzskills/plugins/bitz-sdd
 ```
@@ -103,10 +103,10 @@ uv tool install https://github.com/BitzLabs/BitzSkills/releases/download/v1.1.0/
 uv tool install "git+https://github.com/BitzLabs/BitzSkills@v1.1.0#subdirectory=plugins/bitz-core"
 ```
 
-`bitz-sdd` は、次で入れます。`bitz-sdd --version` が `bitz-sdd 0.22.2` と表示することを確かめます。
+`bitz-sdd` は、次で入れます。`bitz-sdd --version` が `bitz-sdd 0.22.3` と表示することを確かめます。
 
 ```text
-uv tool install "git+https://github.com/BitzLabs/BitzSkills@skills-v0.1.1#subdirectory=plugins/bitz-sdd"
+uv tool install "git+https://github.com/BitzLabs/BitzSkills@skills-v0.1.2#subdirectory=plugins/bitz-sdd"
 ```
 
 - **更新**: [GitHub の README](https://github.com/BitzLabs/BitzSkills#readme) にある、新しい版のコマンドを実行します。版を指して入れるので、`uv tool upgrade` では新しい版になりません。スキルを更新したら、`bitz-sdd` も更新してください。
