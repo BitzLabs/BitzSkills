@@ -1,7 +1,7 @@
 ---
 id: PLAN-030
 title: "スキルと CLI を、ほかのプロジェクトに導入して使えるようにする（提案52）"
-status: active
+status: done
 relations:
   related:
     - ADR-016
@@ -100,6 +100,17 @@ phases:
       - quality: {scope: phase}
       - manual: "P3 から書いた気付きを「直す」「続ける」「見送る」に分け、「直す」に行き先があることを確かめた"
       - manual: "見本のプロジェクトで、スキルに書いた集め方のとおりに、気付きを集められた"
+    passed:
+      commit: "e4ebc64b19733a13c994d8cb20e910c6d2e580a7"
+      at: "2026-12-29"
+      by: "Hide"
+      manual:
+        - condition: "P3 から書いた気付きを「直す」「続ける」「見送る」に分け、「直す」に行き先があることを確かめた"
+          result: "TASK-130 で延べ40件を仕分け、直す7項目すべてを GitHub Issue #635〜#641 に起票し提案52 §13.2 に記録したことを確認した（sdd-converge で下見）"
+        - condition: "見本のプロジェクトで、スキルに書いた集め方のとおりに、気付きを集められた"
+          result: "TASK-130 でリポジトリ外の見本プロジェクトにて Claude Code 2.1.355 で気付き収集・除外6種・未修正弱点分離を確認した（提案52 §13.1、sample-project-run.md）"
+      notes:
+        - "検査の変更（.spec/requirements/REQ-039.md、tests/skills/test_feedback_guidance.py）: P4 通過後の検査・試験ファイル変更2件（REQ-039.md の AC-03/AC-04 登録、test_feedback_guidance.py の試験追加）を確認した。問題ない"
 ---
 
 # PLAN-030 スキルと CLI を、ほかのプロジェクトに導入して使えるようにする（提案52）

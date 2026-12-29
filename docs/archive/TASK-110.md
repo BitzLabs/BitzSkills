@@ -13,7 +13,7 @@
 | 種別 | TASK |
 | 状態 | `done` |
 | 元パス | `.spec/tasks/TASK-110.md` |
-| 宣言関係 | addresses: [REQ-037:AC-07](../specs/REQ-037.md), addresses: [REQ-038:AC-04](../specs/REQ-038.md), requires: [TASK-109](TASK-109.md), x-plan: [PLAN-030](../specs/PLAN-030.md) |
+| 宣言関係 | addresses: [REQ-037:AC-07](../specs/REQ-037.md), addresses: [REQ-038:AC-04](../specs/REQ-038.md), requires: [TASK-109](TASK-109.md), x-plan: [PLAN-030](PLAN-030.md) |
 | 逆引き関係 | requires ← [TASK-111](TASK-111.md) (`TASK-110`) |
 
 

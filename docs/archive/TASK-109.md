@@ -13,7 +13,7 @@
 | 種別 | TASK |
 | 状態 | `done` |
 | 元パス | `.spec/tasks/TASK-109.md` |
-| 宣言関係 | addresses: [REQ-038:AC-01](../specs/REQ-038.md), addresses: [REQ-038:AC-02](../specs/REQ-038.md), addresses: [REQ-038:AC-03](../specs/REQ-038.md), addresses: [REQ-038:AC-04](../specs/REQ-038.md), addresses: [REQ-038:AC-05](../specs/REQ-038.md), addresses: [REQ-038:AC-06](../specs/REQ-038.md), addresses: [REQ-038:AC-08](../specs/REQ-038.md), x-plan: [PLAN-030](../specs/PLAN-030.md) |
+| 宣言関係 | addresses: [REQ-038:AC-01](../specs/REQ-038.md), addresses: [REQ-038:AC-02](../specs/REQ-038.md), addresses: [REQ-038:AC-03](../specs/REQ-038.md), addresses: [REQ-038:AC-04](../specs/REQ-038.md), addresses: [REQ-038:AC-05](../specs/REQ-038.md), addresses: [REQ-038:AC-06](../specs/REQ-038.md), addresses: [REQ-038:AC-08](../specs/REQ-038.md), x-plan: [PLAN-030](PLAN-030.md) |
 | 逆引き関係 | requires ← [TASK-110](TASK-110.md) (`TASK-109`), requires ← [TASK-111](TASK-111.md) (`TASK-109`) |
 
 
