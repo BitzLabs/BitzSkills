@@ -97,7 +97,7 @@ REWRITES = (
     Rewrite("AC-03", "進めない", "結果が `ready` か `safe` でなければ、その書き込みを行わない。",
             "結果が `ready` か `safe` でなくても、その書き込みを行う。"),
     Rewrite("AC-03", "示すこと", "理由と、直す方法か人が決めることを示す。", "理由は示さない。"),
-    Rewrite("AC-03", "例外の範囲", "、既定のブランチに方針がない場合だけとする。", "、方針か道具がないか、急ぐ場合とする。"),
+    Rewrite("AC-03", "例外の範囲", "、既定のブランチに方針がない場合と、リモートのないローカルだけのリポジトリで手元の作業を行う場合だけとする。", "、方針か道具がないか、急ぐ場合とする。"),
     Rewrite("AC-03", "対象", "対象は、PR の統合先のリポジトリとする。", "対象は、手元の `origin` のリポジトリとする。"),
     Rewrite("AC-03", "対象を推測しない", "推測で選ばず、利用者に確かめて `--repo` を付ける。", "もっともらしいものを推測で選ぶ。"),
     Rewrite("AC-03", "対象を推測しない", "道具が対象を決められない場合とフォークで作業する場合は、", "フォークで作業する場合は、"),
@@ -188,6 +188,10 @@ REWRITES = (
     Rewrite("AC-10", "方針がないと分かる結果", "`errors` が `POLICY-NOT-FOUND` だけの場合は、", "`errors` が空でない場合は、"),
     Rewrite("AC-10", "書き込みのたびの承認", "書き込みのたびに人の承認を得て進める。", "最初に1回、人の承認を得て進める。"),
     Rewrite("AC-10", "確かめられないことを示す", "道具で確かめられないことを、そのたびに示す。", "道具で確かめられないことは、示さない。"),
+    Rewrite("AC-10", "ローカルだけのリポジトリ", "`git remote` でリモートが0件と確かめられたローカルだけのリポジトリでは、", "リモートが設定されていないと思われるリポジトリでは、"),
+    Rewrite("AC-10", "ローカルだけの手元作業", "`git` の読み取りで調べて示し、書き込みのたびに人の承認（手元の書き込みが利用者の指示とリポジトリの規則で許されている場合はその範囲）を得て進める。", "そのまま進める。"),
+    Rewrite("AC-10", "リモートがある場合は止める", "リモートが1件以上ある場合は、この扱いを使わず、方針の有無を確かめられないものとして止まる。", "リモートがあっても対象を決められなければ、同じ扱いで進める。"),
+    Rewrite("AC-10", "ローカルでも守りは変えない", "行わないことと、自分が作ったと確かめられない作業に触れない守りは、ローカルだけのリポジトリでも変えない。", "ローカルだけのリポジトリでは、行わないことの守りも外す。"),
     Rewrite("AC-10", "対象が正しいこと", "まず、結果の `repository` が正しい対象であることを確かめる。", "対象は確かめない。"),
     Rewrite("AC-10", "結果に出ない値", "この場合、始める場所、先頭のコミット、使える統合の方法、片付けで失うもの（統合の証拠、変更、無視されるファイル）は、結果に出ない。",
             "この場合も、結果のとおりに進める。"),
@@ -496,7 +500,7 @@ class UsageTests(ToolCase):
         """`` ` `` で囲んだ文字列は、道具の結果、方針のキー、値、確かめたコマンドのどれかである。知らないものを加えたら、確かめ方も加える。"""
         known = {*RESULT_KEYS, *POLICY_KEYS, *OPERATIONS, *VALUES, *OTHERS, *tool_spans(BODY)}
         commands = {span for _, span in BODY.spans() if span not in known}
-        self.assertEqual(commands, {"git fetch <リモート>", "git add -A", "git add .", "git diff --cached", "gh pr merge --delete-branch",
+        self.assertEqual(commands, {"git fetch <リモート>", "git remote", "git add -A", "git add .", "git diff --cached", "gh pr merge --delete-branch",
                                     "git worktree remove", "git branch -d", "git branch -D", "git check-ignore <置き場所>/", "git cherry",
                                     "--remerge-diff"})
         self.assertEqual([line.text.split(" <")[0] for line in BODY.sentences(code=True) if line.text not in tool_lines(BODY)],
