@@ -2,8 +2,8 @@
   "schemaVersion": "1.0",
   "kind": "quality-review",
   "advisory": true,
-  "decision": "ready_with_conditions",
-  "subjectCommit": "39687db2f02b9a3e946c417c3ebb58bce6abb118",
+  "decision": "ready",
+  "subjectCommit": "b44cc93e932bf35e69563ac8d035ef063b559ff6",
   "riskBand": "Q2",
   "riskAssessment": {
     "minimumBand": "Q2",
@@ -13,20 +13,19 @@
   "independence": {
     "independent": true,
     "implementationRunId": "commander-TASK-110",
-    "reviewRunId": "TASK-110-review-1-ef6d8230",
+    "reviewRunId": "TASK-110-review-2-ef6d8230",
     "freshContext": true,
     "implementationPrivateHistoryInherited": false,
     "leadingConclusionProvided": false,
     "directChecks": [
-      "頼む側と作業者の会話を継がずに起動した新しいサブエージェント実行で検分した。依頼文と一次資料のみを受け取り、先行者の評価結論は引き継いでいない",
-      "b1348e1b9..39687db2f の全差分（10ファイル）と 39687db2f..66052421b の後続2コミット（verify記録と依頼文）を直接確認した",
-      "8acf38997 の3プラグインの standing-rules.md 修正と tests/skills/test_standing_rules.py の試験を REQ-038、ADR-117、github-pr/SKILL.md、TASK-109/rules-map.md と照合した",
-      "evidence/session-runs.md、提案52 §11、提案31 R09、JOURNAL、plugins/*/plugin.json の間で回数（40/52回）・CLI版・プラグイン版・確認済み/未確認の記述を突き合わせた",
+      "第1回の担当（TASK-110-review-1-ef6d8230）の続き。会話を継がずに始めた文脈のままで、頼む側と作業者の会話や合格評価は引き継いでいない。届いたのは第2回の依頼文と差分・一次資料のみ",
+      "b44cc93e9 の修正文（standing-rules.md:4）には、この担当が第1回（R1-1）で提示した案の文がそのまま採られた",
+      "39687db2f..b44cc93e9 の差分（standing-rules.md:4 と test_standing_rules.py:69）および b44cc93e9..0f3cb2171 の後続コミット（verify記録と request-2.md）を直接確認した",
+      "対象コミット b44cc93e9 の使い捨て複製で bitz context TASK-110 と bitz check TASK-110 を実行し passed（dirty=false）を確認した",
+      "verify-b44cc93e932bf35e69563ac8d035ef063b559ff6.json の rawResult から SHA-256 を再計算し記録値と一致することを確認した",
+      "tests/skills/test_standing_rules.py、tests/skills/test_plugin_distribution.py（29件 OK）、bitz-sdd doc build --check を自分で実行し通過を確認した（tests/skills 全564件は第1回で確認済み）",
       "プロダクションコードの動作・構造変更はなく、文書と試験のみの変更であることを確認し、plan.json の unit-and-branch 適用外を妥当と判断した",
-      "対象コミット 39687db2f の使い捨て複製で bitz context TASK-110 と bitz check TASK-110 を実行し passed（dirty=false）を確認した",
-      "verify-39687db2f02b9a3e946c417c3ebb58bce6abb118.json の rawResult から SHA-256 を再計算し記録値と一致することを確認した",
-      "bitz-sdd lint、bitz-sdd doc build --check、bitz-sdd plan status PLAN-030、tests/skills targeted 29件、tests/skills 全564件、validate_quality.py plan を自分で実行し通過を確認した",
-      "読んだ手順の版（blob ID）: AGENTS.md 9a525e5cf40462fb77c9edd0ea62bc0c0ff8517d、agents/reviewer.md c5fa837f5ec03736c1c5ce8fe4d598c2c3db2aa2、agents/review-process.md 0957c0406e0ac35c0ccb96cc6dc79c98e6ed7f4f、.agents/skills/quality-review/SKILL.md 25e9bb74743a934a68ee9ac010731315abca2de6、reviewer-conduct.md 2d85de6c4795555c7d65e2a5734534c847b635ca、independence-and-evidence.md 0d8d3feb8fdfccd8aff1fb553bd87f168d907484、structure-and-tests.md 17b0ab9011ded84d832b1f05051a1325f8cbf84f"
+      "読んだ手順の版（blob ID）: AGENTS.md 9a525e5cf40462fb77c9edd0ea62bc0c0ff8517d、agents/reviewer.md c5fa837f5ec03736c1c5ce8fe4d598c2c3db2aa2、agents/review-process.md 0957c0406e0ac35c0ccb96cc6dc79c98e6ed7f4f、.agents/skills/quality-review/SKILL.md 25e9bb74743a934a68ee9ac010731315abca2de6、reviewer-conduct.md 2d85de6c4795555c7d65e2a5734534c847b635ca、independence-and-evidence.md 0d8d3feb8fdfccd8aff1fb553bd87f168d907484、requesting-reviews.md 147ea8768e48c1a18f7e0ca5f96cc20d86bc0d61、structure-and-tests.md 17b0ab9011ded84d832b1f05051a1325f8cbf84f"
     ]
   },
   "requiredEvidenceIds": [
@@ -42,44 +41,44 @@
     {
       "evidenceId": "requirements",
       "source": ".spec/extensions/bitz-quality/TASK-110/diff-review.md",
-      "sha256": "bc1a0bdc0007277d6c200d39469849a2546c44b1cb148e40997ba58d3b304b7e",
-      "subjectCommit": "39687db2f02b9a3e946c417c3ebb58bce6abb118"
+      "sha256": "cd617126d5e2432acfa29d026ad004eb43b316705e27e25c0509e773d42b4b9b",
+      "subjectCommit": "b44cc93e932bf35e69563ac8d035ef063b559ff6"
     },
     {
       "evidenceId": "session-runs",
       "source": ".spec/extensions/bitz-quality/TASK-110/evidence/session-runs.md",
       "sha256": "1738f3377a51d12337339b90fc147fe8f8eca5bbc87374734ad5dbf96e55ae69",
-      "subjectCommit": "39687db2f02b9a3e946c417c3ebb58bce6abb118"
+      "subjectCommit": "b44cc93e932bf35e69563ac8d035ef063b559ff6"
     },
     {
       "evidenceId": "full-flow",
       "source": ".spec/extensions/bitz-quality/TASK-110/evidence/session-runs.md",
       "sha256": "1738f3377a51d12337339b90fc147fe8f8eca5bbc87374734ad5dbf96e55ae69",
-      "subjectCommit": "39687db2f02b9a3e946c417c3ebb58bce6abb118"
+      "subjectCommit": "b44cc93e932bf35e69563ac8d035ef063b559ff6"
     },
     {
       "evidenceId": "duplicate-skills",
       "source": ".spec/extensions/bitz-quality/TASK-110/evidence/session-runs.md",
       "sha256": "1738f3377a51d12337339b90fc147fe8f8eca5bbc87374734ad5dbf96e55ae69",
-      "subjectCommit": "39687db2f02b9a3e946c417c3ebb58bce6abb118"
+      "subjectCommit": "b44cc93e932bf35e69563ac8d035ef063b559ff6"
     },
     {
       "evidenceId": "user-settings",
       "source": ".spec/extensions/bitz-quality/TASK-110/evidence/session-runs.md",
       "sha256": "1738f3377a51d12337339b90fc147fe8f8eca5bbc87374734ad5dbf96e55ae69",
-      "subjectCommit": "39687db2f02b9a3e946c417c3ebb58bce6abb118"
+      "subjectCommit": "b44cc93e932bf35e69563ac8d035ef063b559ff6"
     },
     {
       "evidenceId": "regression",
       "source": ".spec/extensions/bitz-quality/TASK-110/diff-review.md",
-      "sha256": "bc1a0bdc0007277d6c200d39469849a2546c44b1cb148e40997ba58d3b304b7e",
-      "subjectCommit": "39687db2f02b9a3e946c417c3ebb58bce6abb118"
+      "sha256": "cd617126d5e2432acfa29d026ad004eb43b316705e27e25c0509e773d42b4b9b",
+      "subjectCommit": "b44cc93e932bf35e69563ac8d035ef063b559ff6"
     },
     {
       "evidenceId": "quality-plan",
       "source": ".spec/extensions/bitz-quality/TASK-110/plan.json",
       "sha256": "456e877eacb29506cfe6f7b711920d41525393943034598081bd376ace6b4f1c",
-      "subjectCommit": "39687db2f02b9a3e946c417c3ebb58bce6abb118"
+      "subjectCommit": "b44cc93e932bf35e69563ac8d035ef063b559ff6"
     }
   ],
   "missingEvidenceIds": [],
@@ -88,11 +87,11 @@
       "operation": "context",
       "status": "passed",
       "exitCode": 0,
-      "source": ".venv/probe-review-task110/context-39687db2f.json",
-      "sha256": "c168cebf1d47f42295636d6708fc5fa7734b5a76ed79ac27190a2c135b272fc7",
-      "subjectCommit": "39687db2f02b9a3e946c417c3ebb58bce6abb118",
+      "source": ".venv/probe-review-task110/context-b44cc93e9.json",
+      "sha256": "1083bf4debf89f1f294edd3820558b3552e799627f7ac4ff9c38ab0f1c6e5401",
+      "subjectCommit": "b44cc93e932bf35e69563ac8d035ef063b559ff6",
       "role": "current_gate",
-      "roleReason": "対象コミット 39687db2f の使い捨て複製で独立レビュー担当が実行した context 観測",
+      "roleReason": "対象コミット b44cc93e9 の使い捨て複製で独立レビュー担当が実行した context 観測",
       "argv": [
         "bitz",
         "context",
@@ -117,7 +116,7 @@
         ],
         "contextDigest": "sha256:6c6fb82255bf13e9c77dfd6a9e2f274e15624ca80ee2d74f5d39ad314fd4f725",
         "revision": {
-          "commit": "39687db2f02b9a3e946c417c3ebb58bce6abb118",
+          "commit": "b44cc93e932bf35e69563ac8d035ef063b559ff6",
           "dirty": false
         },
         "resolution": {
@@ -346,7 +345,7 @@
           },
           "adjacent": []
         },
-        "durationMs": 376,
+        "durationMs": 402,
         "diagnostics": []
       },
       "stderr": ""
@@ -355,11 +354,11 @@
       "operation": "check",
       "status": "passed",
       "exitCode": 0,
-      "source": ".venv/probe-review-task110/check-39687db2f.json",
-      "sha256": "4224cc7f86874602aea153a6d00dc96de72f9188419eba836d8a2cd7779a1639",
-      "subjectCommit": "39687db2f02b9a3e946c417c3ebb58bce6abb118",
+      "source": ".venv/probe-review-task110/check-b44cc93e9.json",
+      "sha256": "b1d894ec7fee5a8a517b951c2a2288e4d9038f5648ccc52bd906d310425b605f",
+      "subjectCommit": "b44cc93e932bf35e69563ac8d035ef063b559ff6",
       "role": "current_gate",
-      "roleReason": "対象コミット 39687db2f の使い捨て複製で独立レビュー担当が実行した check 観測",
+      "roleReason": "対象コミット b44cc93e9 の使い捨て複製で独立レビュー担当が実行した check 観測",
       "argv": [
         "bitz",
         "check",
@@ -378,13 +377,13 @@
           "path": "."
         },
         "revision": {
-          "base": "39687db2f02b9a3e946c417c3ebb58bce6abb118",
-          "commit": "39687db2f02b9a3e946c417c3ebb58bce6abb118",
+          "base": "b44cc93e932bf35e69563ac8d035ef063b559ff6",
+          "commit": "b44cc93e932bf35e69563ac8d035ef063b559ff6",
           "dirty": false
         },
         "checkedDocumentCount": 9,
         "checkedStatementCount": 17,
-        "durationMs": 990,
+        "durationMs": 955,
         "diagnostics": []
       },
       "stderr": ""
@@ -394,8 +393,8 @@
       "status": "passed",
       "exitCode": 0,
       "source": "stdout",
-      "sha256": "161b6e61a4cd7151f16e67cd739883bc263bec77147fc4c96c25b15dff91f5bc",
-      "subjectCommit": "39687db2f02b9a3e946c417c3ebb58bce6abb118",
+      "sha256": "78f0d1e42c170d079a9b1821ca2f0ac2da73d5c387cc8d1d7859ba290b65ab38",
+      "subjectCommit": "b44cc93e932bf35e69563ac8d035ef063b559ff6",
       "role": "current_gate",
       "roleReason": "bitz-sdd record verify が subjectCommit の作業ツリーで実行した結果",
       "argv": [
@@ -431,7 +430,7 @@
           }
         ],
         "revision": {
-          "commit": "39687db2f02b9a3e946c417c3ebb58bce6abb118",
+          "commit": "b44cc93e932bf35e69563ac8d035ef063b559ff6",
           "dirty": false
         },
         "commands": [
@@ -466,13 +465,13 @@
             "exitCode": 0,
             "timeoutSeconds": 300,
             "stdoutExcerpt": "",
-            "stderrExcerpt": ".............................\n----------------------------------------------------------------------\nRan 29 tests in 8.402s\n\nOK\n",
+            "stderrExcerpt": ".............................\n----------------------------------------------------------------------\nRan 29 tests in 8.394s\n\nOK\n",
             "stdoutTruncated": false,
             "stderrTruncated": false,
-            "durationMs": 8588
+            "durationMs": 8589
           }
         ],
-        "durationMs": 8937,
+        "durationMs": 8931,
         "diagnostics": []
       },
       "stderr": ""
@@ -482,9 +481,9 @@
     {
       "severity": "minor",
       "location": "plugins/bitz-github/skills/github-pr/references/standing-rules.md:4,10",
-      "impact": "4行目の導入文が「Git と GitHub の書き込みについての守り」に限定されたまま、10行目に手元実行の守り「外部の人のコード」が追加されている。導入文だけ見て対象外と誤読する小さなリスクがあるが、10行目本文と github-pr/SKILL.md に明確な守りがある",
-      "evidence": "8acf38997 の差分および ADR-117 Decision 1、TASK-109/rules-map.md:43 との照合で確認（diff-review.md R1-1）",
-      "resolved": false
+      "impact": "4行目の導入文が「Git と GitHub の書き込みについての守り」に限定されたまま、10行目に手元実行の守り「外部の人のコード」が追加されていた（b44cc93e9 で解消済み）",
+      "evidence": "b44cc93e9 の差分および test_standing_rules.py の通過で確認（diff-review.md R1-1、第2回で解消確認）",
+      "resolved": true
     },
     {
       "severity": "info",
@@ -496,7 +495,7 @@
     {
       "severity": "info",
       "location": ".spec/plans/PLAN-030.md:114-115",
-      "impact": "8acf38997 で3プラグインと tests/skills/test_standing_rules.py を変更したため、TASK-109 および通過済み P3 の verify・品質証拠が stale になっている。P4 通過の前に採り直しが必要（TASK-110 自身の欠陥ではない）",
+      "impact": "8acf38997 および b44cc93e9 でプラグインと tests/skills/test_standing_rules.py を変更したため、TASK-109 および通過済み P3 の verify・品質証拠が stale になっている。P4 通過の前に採り直しが必要（TASK-110 自身の欠陥ではない）",
       "evidence": "bitz-sdd plan status PLAN-030 の実行結果で確認（diff-review.md R1-3）",
       "resolved": false
     },
@@ -506,15 +505,16 @@
       "impact": "Claude Code の合計22回のうち、self から self2 へ切り替えた1回が表に現れず、74行目の本文と合算しないと検算しにくい",
       "evidence": "evidence/session-runs.md の各ケース回数と合計22回の突合で確認（diff-review.md R1-4）",
       "resolved": false
-    }
-  ],
-  "conditions": [
+    },
     {
-      "action": "plugins/bitz-github/skills/github-pr/references/standing-rules.md 4行目の導入文が「書き込み」に限定されている点（R1-1）について、今直すか P5 の見直しへ回すかを決め、直す場合は tests/skills/test_standing_rules.py と合わせて更新する",
-      "owner": "commander",
-      "dueOrDecisionPoint": "TASK-110 の完了判断前、または PLAN-030 P5 の気付き仕分け時"
+      "severity": "info",
+      "location": "plugins/bitz-github/skills/github-pr/references/standing-rules.md:4",
+      "impact": "b44cc93e9 で第1回担当が提案した案の文がそのまま採られた。minor の導入文1行であり守りの条件は変えないが、requesting-reviews.md の「公開する文面」に配布ひな形を含めて厳密に適用する場合は、新しい担当にこの1行だけ確認してもらう選択肢がある",
+      "evidence": "diff-review.md R1-1 案と b44cc93e9 差分の照合で確認（diff-review.md R2-1）",
+      "resolved": false
     }
   ],
+  "conditions": [],
   "notRerun": [],
   "humanDecisionPending": true
 }

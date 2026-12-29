@@ -66,3 +66,32 @@
 - 実セッションでの 3 CLI（Claude Code、Codex、Antigravity）のモデル応答および `flow` の実ログ（見本は終了後に削除済みであり、記録文書 `evidence/session-runs.md`・提案52 §11・JOURNAL との整合確認までを実施）
 - 利用者の事前承認（最大52回・一時置き場）および利用者設定ファイルの前後ハッシュ比較の実測（担当の環境からは直接確認不可）
 - Codex・Antigravity で固定した複製と2系の両方がある場合の実行時優先順位（`session-runs.md`・提案52 §11 でも未確認と明記）
+
+## 第2回（2026-12-29、差分の再レビュー）
+
+- 対象: `b44cc93e932bf35e69563ac8d035ef063b559ff6`。基準: 第1回対象 `39687db2f02b9a3e946c417c3ebb58bce6abb118`。
+  ワークツリーの先端は `0f3cb2171ee2009933aea0229c83c7df0e7f1820` で、対象コミットとの差は `verify-b44cc93e932bf35e69563ac8d035ef063b559ff6.json` と `request-2.md` の2ファイルのみ。`context` と `check` は対象コミットを取り出した使い捨て複製で実行した。
+- 判定: `ready`。critical 0、major 0、minor 0（R1-1 解消済み）、info 3（第1回の R1-2〜R1-4 を維持）＋注記1件（R2-1 info）。
+- 担当: 第1回の続き（会話を継がずに始めた文脈のまま、第2回依頼文と差分・一次資料のみを受け取った）。第1回で提示した R1-1 の案の文がそのまま採られた。
+
+### 前の回の所見の解消確認
+
+- **R1-1 (`minor`) → 解消済み**: `plugins/bitz-github/skills/github-pr/references/standing-rules.md` 4行目が「Git、GitHub の書き込みと外部のコードの実行についての守り。スキルが選ばれなくても従う。」へ改められ、10行目「外部の人のコード」および ADR-117 Decision 1 と整合した。操作を許す文・リポジトリ固有語はなく（REQ-038:AC-02 適合）、行数も27行のまま。`tests/skills/test_standing_rules.py` 69行目の `OTHERS["bitz-github"]` も同じ文へ更新され、完全一致および抜く・例外を足す変異の検出対象になっている。
+- **R1-2・R1-3・R1-4 (`info`)**: 記録のまま維持（R1-3 の `TASK-109` および P3 の `stale` は P4 通過前に対応予定）。
+
+### 新規所見
+
+- **R2-1 (`info`)**: `b44cc93e9` の修正文は第1回担当が提案した案の文をそのまま採用している。重大度 `minor` の導入文1行の変更であり、守りの条件や削除・書き込み手順自体は変えていないが、`requesting-reviews.md` の「担当の選び方」にある「公開する文面」に配布ひな形を含めて厳密に適用する場合は、新しい担当にこの1行だけ確認してもらう選択肢がある（直さなくてよい）。
+
+### 読んだ資料の追加分（blob ID）
+
+- `.spec/extensions/bitz-quality/TASK-110/request-2.md`: `12417902c8f3339fff2891ca03b33b1644456025`
+- `.agents/skills/quality-review/references/requesting-reviews.md`: `147ea8768e48c1a18f7e0ca5f96cc20d86bc0d61`
+
+### 第2回で実行した検査と結果
+
+- `bitz context TASK-110 --purpose interpret --format json`（`b44cc93e9` 使い捨て複製）: 終了コード 0、`status: passed`、`dirty: false`、`complete: true`
+- `bitz check TASK-110 --format json`（`b44cc93e9` 使い捨て複製）: 終了コード 0、`status: passed`、`dirty: false`
+- `verify-b44cc93e932bf35e69563ac8d035ef063b559ff6.json` の `rawResult` SHA-256 照合: 記録値 `78f0d1e42c170d079a9b1821ca2f0ac2da73d5c387cc8d1d7859ba290b65ab38` と一致
+- `tests/skills/test_standing_rules.py` および `tests/skills/test_plugin_distribution.py`: 終了コード 0（29 tests OK）
+- `bitz-sdd doc build --check`: 終了コード 0、`passed`（更新 0 件、変更なし 332 件、削除 0 件）
