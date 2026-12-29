@@ -1,0 +1,431 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "quality-review",
+  "advisory": true,
+  "decision": "ready_with_conditions",
+  "subjectCommit": "19acdc8e50a436cfa2cbc8a68621ae5c049e9369",
+  "riskBand": "Q2",
+  "riskAssessment": {
+    "minimumBand": "Q2",
+    "rationale": "リポジトリ外の一時的な見本プロジェクトでの実 CLI 実行確認（事前承認・利用者設定不変・終了後削除の確認を含む）と、P3〜P5 の全気付き仕分け・行き先確定・CLI 集計要否判定を担うため、機能・安全の観点から最低帯は Q2 と判定した。"
+  },
+  "qualityPlanPresent": true,
+  "independence": {
+    "independent": true,
+    "implementationRunId": "task-130-impl-19acdc8e5",
+    "reviewRunId": "d787b4ea-9bf0-4305-9a52-0fcee5ba662a",
+    "freshContext": true,
+    "implementationPrivateHistoryInherited": false,
+    "leadingConclusionProvided": false,
+    "directChecks": [
+      "新規サブエージェント文脈で開始し、作業者・頼む側の非公開会話履歴と自己評価を継承していない。request-1.md に不足項目や合格を誘導する結論はなく、一次文書・全対象 JOURNAL・差分・実コマンド実行で独立に検証した。",
+      "読んだ資料（blob ID）: AGENTS.md (538bf30f97d394ac4b300daecfb95dd94c3bad99), agents/reviewer.md (29d51f29fc5adba558130df19e5fb2ade134a3f6), agents/review-process.md (730d0be12b71b222f3feecc4dffdc3afc9307e71), .agents/skills/quality-review/SKILL.md (162905d81a3053d7bc7dbbab253965674eb52090), .agents/skills/quality-review/references/reviewer-conduct.md (2d85de6c4795555c7d65e2a5734534c847b635ca), .agents/skills/quality-review/references/independence-and-evidence.md (0d8d3feb8fdfccd8aff1fb553bd87f168d907484), .spec/tasks/TASK-130.md (146e419ed0e230852f58461d918322c4d2c6eead), .spec/requirements/REQ-039.md (3d0029037ca358e9874e0191b586aca10870e9e8), .spec/plans/PLAN-030.md (bf357c53ee757b1e1b3ad037aed91ee3090537db), .spec/journal/TASK-130.md (e6783905242177e89d445fe9b31f5e48319a198e), .spec/journal/TASK-104.md (2266db940754fd32f1cb800e0879b89094bad7f6), .spec/journal/TASK-105.md (27f5b4ca3423a218c307a759917e90f65f82e559), .spec/journal/TASK-106.md (8a4ac843f8dbcb8e425def056d282ed1051eddc1), .spec/journal/TASK-107.md (37ce5da331d746625686caf86141c603466235c5), .spec/journal/TASK-108.md (68ab074af13f5c1a8794a376ac8cd89ec45ba73c), .spec/journal/TASK-109.md (f4fabf0ead7457bf36686cb4b559a057c655cee2), .spec/journal/TASK-110.md (8573a0a62411974c0e7e3333af152ea20dbb4ef8), .spec/journal/TASK-111.md (913cda42abd4c067d49f58192bff8a61e256597b), .spec/journal/TASK-112.md (824fcb0769ddd112bbd599e60487d32aaa5188ff), .spec/journal/TASK-129.md (3b6ec4cfcacb5cc0cc190f5a5c4658e825999f42), .spec/extensions/bitz-quality/TASK-130/plan.json (d26d259f2dab84990bd85221f9875f0bbf994772), .spec/extensions/bitz-quality/TASK-130/request-1.md (ca98f1187d8c87b4dccb7e8ef0e191a52fe06294), .spec/extensions/bitz-quality/TASK-130/evidence/sample-project-run.md (4161802c8edaf77f33e5807c5937204811c501f6), .spec/extensions/bitz-quality/TASK-130/evidence/feedback-triage.md (759d7220dabb6eb9a63c436b3c7fdc561c48ebc7), .spec/extensions/bitz-sdd/TASK-130/observations/verify-19acdc8e50a436cfa2cbc8a68621ae5c049e9369.json (db88fcbf20ecca99615d834ffdc9c24ffa668b7d), docs/04.提案資料/52_ほかのプロジェクトでも使えるスキルにするための見直し.md (6d3428efa9d92f7ef90bffe93c60e502bf82c761), plugins/bitz-quality/schemas/quality-review.schema.json (7f393f72c219e4345d25ad5313da56c80b3fd3c3)。",
+      "PLAN-030 配下の全 TASK の JOURNAL（TASK-104〜112、TASK-129、TASK-130）の - 気付き: 行 32 件と提案52 §4.3・§11 の 8 件＝計 40 件を全件抽出し、提案52 §13.2 および feedback-triage.md と 1 件ずつ突合した。",
+      "対象コミット 19acdc8e5 の隔離チェックアウトで bitz context TASK-130 --purpose verify --format json と bitz check TASK-130 --format json を直接実行し、いずれも passed（終了 0、dirty: false、contextDigest 一致）を確認した。",
+      "bitz check TASK-130（終了 0、passed）、bitz-sdd lint --only-new-warnings --base 575d7ed19b956de07a26223173b2973a7fc2e6d4（終了 0、passed_with_warnings: PLAN-REGRESSION 1 件）、validate_quality.py plan（終了 0、valid）を直接実行し、変更ファイル全件に秘密情報・個人情報・手元の絶対パスがないことを走査確認した。",
+      "git diff 575d7ed19..19acdc8e5 が文書・証拠・計画・経過記録の 5 ファイルのみでコード・試験の動作変更を含まないことを確認し、plan.json の unit-and-branch 適用外判断を妥当と確認した。"
+    ]
+  },
+  "requiredEvidenceIds": [
+    "quality-plan",
+    "requirements",
+    "sample-project-run",
+    "feedback-triage",
+    "verify-record"
+  ],
+  "collectedEvidence": [
+    {
+      "evidenceId": "quality-plan",
+      "source": ".spec/extensions/bitz-quality/TASK-130/plan.json",
+      "sha256": "4348fb12e20c471d9d985d99b17ca25686aae4bc87646cbf17db46a7c171b9e8",
+      "subjectCommit": "19acdc8e50a436cfa2cbc8a68621ae5c049e9369"
+    },
+    {
+      "evidenceId": "requirements",
+      "source": ".spec/extensions/bitz-quality/TASK-130/diff-review.md",
+      "sha256": "f2f969f574eedc1d1269b285c9541f5f60316f23f7dc3400c0385b3d77c6e02c",
+      "subjectCommit": "19acdc8e50a436cfa2cbc8a68621ae5c049e9369"
+    },
+    {
+      "evidenceId": "sample-project-run",
+      "source": ".spec/extensions/bitz-quality/TASK-130/evidence/sample-project-run.md",
+      "sha256": "bd09d8d1370fac1ecafa32ed3b32e2649de6c00483c2760339b2e32c472e685e",
+      "subjectCommit": "19acdc8e50a436cfa2cbc8a68621ae5c049e9369"
+    },
+    {
+      "evidenceId": "feedback-triage",
+      "source": ".spec/extensions/bitz-quality/TASK-130/evidence/feedback-triage.md",
+      "sha256": "e065a698c7639fc46b66314b591584a2bc684ff12c537ffaf6d385fde59320f9",
+      "subjectCommit": "19acdc8e50a436cfa2cbc8a68621ae5c049e9369"
+    },
+    {
+      "evidenceId": "verify-record",
+      "source": ".spec/extensions/bitz-sdd/TASK-130/observations/verify-19acdc8e50a436cfa2cbc8a68621ae5c049e9369.json",
+      "sha256": "a5662b0f20a63fd637cea3035fa07c437fae454cb5dd8973edc23830229ea8a9",
+      "subjectCommit": "19acdc8e50a436cfa2cbc8a68621ae5c049e9369"
+    }
+  ],
+  "missingEvidenceIds": [],
+  "coreResults": [
+    {
+      "operation": "context",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "stdout",
+      "sha256": "546efa6e9f69736396f9745b1c20d2d60df5d5158a1e21a17a4350eed2cca39a",
+      "subjectCommit": "19acdc8e50a436cfa2cbc8a68621ae5c049e9369",
+      "role": "current_gate",
+      "roleReason": "独立レビュー担当が対象コミット 19acdc8e5 の隔離チェックアウトで直接実行した context 結果",
+      "argv": [
+        "bitz",
+        "context",
+        "TASK-130",
+        "--purpose",
+        "verify",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "context",
+        "status": "passed",
+        "purpose": "verify",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "roots": [
+          "TASK-130"
+        ],
+        "contextDigest": "sha256:6194a1e1b85241a3610aec7c51d1a7e1c083c7e4083a6cc4ec327a44594f7cb3",
+        "revision": {
+          "commit": "19acdc8e50a436cfa2cbc8a68621ae5c049e9369",
+          "dirty": false
+        },
+        "resolution": {
+          "complete": true,
+          "documentCount": 2,
+          "unresolvedStrongRelations": 0
+        },
+        "projection": {
+          "detail": "standard",
+          "expanded": []
+        },
+        "documents": [
+          {
+            "id": "TASK-130",
+            "kind": "task",
+            "status": "open",
+            "role": "root",
+            "path": ".spec/tasks/TASK-130.md",
+            "projection": "full",
+            "reachedBy": [
+              "root"
+            ],
+            "statementRefs": [],
+            "frontmatter": {
+              "id": "TASK-130",
+              "title": "見本のプロジェクトで気付きの集め方を確かめ、P3〜P5 の気付きを仕分ける",
+              "status": "open",
+              "relations": {
+                "addresses": [
+                  "REQ-039:AC-03",
+                  "REQ-039:AC-04"
+                ],
+                "requires": [
+                  "TASK-129"
+                ]
+              },
+              "changes": [
+                ".spec/extensions/bitz-quality/TASK-130/",
+                ".spec/extensions/bitz-sdd/TASK-130/",
+                "docs/04.提案資料/31_スキル統合残件の開発計画と進捗.md",
+                "docs/04.提案資料/52_ほかのプロジェクトでも使えるスキルにするための見直し.md",
+                "plugins/bitz-sdd/",
+                "tests/bitz-sdd/",
+                "tests/skills/"
+              ]
+            },
+            "bodyText": "# TASK-130 見本のプロジェクトで気付きの集め方を確かめ、P3〜P5 の気付きを仕分ける\n\n## Objective\n\nTASK-129 で加えた手順を、このリポジトリの外の見本のプロジェクトで確かめ（提案52 Q2、PLAN-030 P5 の手動条件）、あわせて P3 から書いた気付きをすべて仕分ける。\n\n- **見本のプロジェクトでの確認**:\n  - このリポジトリの外に一時的な見本のプロジェクトを作り、TASK-129 のコミットの `bitz-sdd` スキルを導入した状態で、`bitz-sdd journal add` で書いた字下げされた `- 気付き:` 行と、完了した TASK の後の気付き（段階のまとめ）を置く。\n  - スキルに書いた集め方のとおりに気付きを漏れなく集め、重複をまとめ、「直す」「続ける」「見送る」の案と「直す」の行き先を示せることを確かめる。あわせて、作り手へ送る文面の確認・除外・弱点報告の守りが働くことも確かめる。\n  - CLI の起動（モデルを呼ぶ場合）とリポジトリの外への書き込みは、その前にモデル、回数の上限、書き込み先、消し方を示して利用者の承認を得る。利用者の設定は変えない。終了後に一時的な見本プロジェクトを消す。\n  - 見つけた欠陥は、この TASK の中で直して試験に加え、確かめ直す。\n- **P3〜P5 の気付きの仕分け**:\n  - P3〜P5（着手時点）の全 TASK の JOURNAL（`TASK-105`〜`TASK-112`、`TASK-129` および `TASK-130` 自身で出た気付き）および関連する気付き（P1 `TASK-104`、提案52 §4.3 の最初の気付き、§11 の「P5 で扱うもの」）を漏れなく集め、同じものをまとめる。\n  - 「直す」「続ける」「見送る」の案と、「直す」の行き先（既存の PLAN、新規 TASK、Issue など）を利用者に示し、判断を得て確定する。\n  - 提案52 §4.2 の基準（「直す」が3件以上あり、手で集めるのに漏れが出たら CLI の集計を提案する）を評価し、仕分けの結果とあわせて提案52 に記録する。必要なら提案31 の進捗も結果に合わせる。\n\n## Completion Criteria\n\n- 見本のプロジェクトで、スキルに書いた集め方のとおりに気付きを集められた証拠が、CLI の版・日・確認範囲とともに提案52 と品質証拠に書かれている。利用者の設定は変わっていない。\n- P3 から書いた気付き（関連する既存の気付きを含む）の仕分け結果が提案52 に書かれ、利用者の判断で「直す」「続ける」「見送る」が決まり、「直す」のすべてに行き先がある。\n- CLI 集計（`bitz-sdd report` など）を提案するかの判定と根拠が提案52 に書かれている。\n- `bitz-sdd record verify TASK-130` が `passed` になる。\n- 品質計画、証拠、独立の品質レビューが記録され、`critical` と `major` の指摘が残っていない。\n",
+            "untrustedText": true
+          },
+          {
+            "id": "REQ-039",
+            "kind": "requirement",
+            "status": "approved",
+            "role": "requirement",
+            "path": ".spec/requirements/REQ-039.md",
+            "projection": "full",
+            "reachedBy": [
+              "addresses:TASK-130"
+            ],
+            "statementRefs": [
+              "REQ-039:AC-01",
+              "REQ-039:AC-02",
+              "REQ-039:AC-03",
+              "REQ-039:AC-04"
+            ],
+            "frontmatter": {
+              "id": "REQ-039",
+              "title": "スキルと CLI を使って気付いたことを、作業の経過に同じ書式で残せる",
+              "status": "approved",
+              "relations": {
+                "related": [
+                  "REQ-033"
+                ]
+              },
+              "tests": [
+                {
+                  "path": "tests/skills/test_feedback_guidance.py",
+                  "covers": [
+                    "REQ-039:AC-01",
+                    "REQ-039:AC-02",
+                    "REQ-039:AC-03",
+                    "REQ-039:AC-04"
+                  ],
+                  "command": "skills"
+                }
+              ]
+            },
+            "bodyText": "# REQ-039 スキルと CLI を使って気付いたことを、作業の経過に同じ書式で残せる\n\n## Intent\n\n良かった点と困った点を、起きた時に短く残し、段階の終わりに集めて直しにつなげる。導入先でも、このリポジトリでも、同じ書き方を使う。書式だけで試し、役立つと分かるまで CLI は変えない（提案52 の Q6）。\n\n- 気付き: 経過の記録（JOURNAL）の `行ったこと` の値の2行目以降に書く、`- 気付き:` で始まる1行（字下げされる）。`[良い]`、`[困った]`、`[迷った]` のどれか、対象と版、場面、代わりにしたこと（あれば）を、`｜` で分けて書く\n\n## Acceptance Criteria\n\n- [REQ-039:AC-01] [ACTOR:SddSkills] [ALWAYS] [MUST] [CONSTRAINT] `extension-cli.md` の経過の記録の所に、気付きの書式、`bitz-sdd journal add` での書き方、例と、完了した TASK の後の気付き（次の TASK の記録か段階のまとめ）、TASK のない作業の気付き（導入先の Issue か利用者が選んだ場所）の書き先を持つ。\n- [REQ-039:AC-02] [ACTOR:SddSkills] [WHEN] 気付きを書く場合 [MUST] [THEN] 秘密、個人の情報、直していない安全の弱点を書かず、弱点は利用者に直接知らせることを求める。\n- [REQ-039:AC-03] [ACTOR:SddConverge] [WHEN] 段階の通過を下見する場合 [MUST] [THEN] その段階の気付きを集め、直す、続ける、見送るの案と、直すものの行き先を、利用者に示すことを求める。\n- [REQ-039:AC-04] [ACTOR:SddSkills] [WHEN] 気付きを、スキルと CLI の作り手に送る場合 [MUST] [THEN] 公開の Issue になることと、文面の全文を示して利用者の承認を得ること、秘密、個人の情報、導入先の名前、コード、パス、内部の用語を除くこと、直していない安全の弱点は Issue でなく Security のページから非公開で報告することを求める。\n\n## Verification\n\n- AC-01〜AC-04 の文、入口、負の例と、例の行を `journal add` で書いて `bitz-sdd lint` を通ることは、`tests` に登録した試験で確かめる。\n- 集め方のとおりに集められることは、見本のプロジェクトで確かめる（PLAN-030 の P5）。\n",
+            "untrustedText": true
+          }
+        ],
+        "constraintLedger": {
+          "statements": [
+            {
+              "id": "REQ-039:AC-03",
+              "documentId": "REQ-039",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "SddConverge",
+              "activation": {
+                "kind": "WHEN",
+                "text": "段階の通過を下見する場合"
+              },
+              "operation": {
+                "kind": "THEN",
+                "text": "その段階の気付きを集め、直す、続ける、見送るの案と、直すものの行き先を、利用者に示すことを求める"
+              }
+            },
+            {
+              "id": "REQ-039:AC-04",
+              "documentId": "REQ-039",
+              "documentRole": "requirement",
+              "modality": "MUST",
+              "reason": null,
+              "actor": "SddSkills",
+              "activation": {
+                "kind": "WHEN",
+                "text": "気付きを、スキルと CLI の作り手に送る場合"
+              },
+              "operation": {
+                "kind": "THEN",
+                "text": "公開の Issue になることと、文面の全文を示して利用者の承認を得ること、秘密、個人の情報、導入先の名前、コード、パス、内部の用語を除くこと、直していない安全の弱点は Issue でなく Security のページから非公開で報告することを求める"
+              }
+            }
+          ]
+        },
+        "coverage": {
+          "must": {
+            "total": [
+              "REQ-039:AC-03",
+              "REQ-039:AC-04"
+            ],
+            "addressed": [
+              "REQ-039:AC-03",
+              "REQ-039:AC-04"
+            ],
+            "tested": [
+              "REQ-039:AC-03",
+              "REQ-039:AC-04"
+            ],
+            "unaddressed": [],
+            "untested": []
+          },
+          "should": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "may": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "adjacent": []
+        },
+        "durationMs": 455,
+        "diagnostics": []
+      },
+      "stderr": ""
+    },
+    {
+      "operation": "check",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "stdout",
+      "sha256": "9d27a9b889f032fcb0bb9e544d43f074aae85dc39c06e55ccdcf0e0a63363e74",
+      "subjectCommit": "19acdc8e50a436cfa2cbc8a68621ae5c049e9369",
+      "role": "current_gate",
+      "roleReason": "独立レビュー担当が対象コミット 19acdc8e5 の隔離チェックアウトで直接実行した check 結果",
+      "argv": [
+        "bitz",
+        "check",
+        "TASK-130",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "check",
+        "status": "passed",
+        "scope": "selected",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "revision": {
+          "base": "19acdc8e50a436cfa2cbc8a68621ae5c049e9369",
+          "commit": "19acdc8e50a436cfa2cbc8a68621ae5c049e9369",
+          "dirty": false
+        },
+        "checkedDocumentCount": 5,
+        "checkedStatementCount": 4,
+        "durationMs": 1016,
+        "diagnostics": []
+      },
+      "stderr": ""
+    },
+    {
+      "operation": "verify",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "stdout",
+      "sha256": "a51429cc1af54788992d1e10bd8688a3bfe87924f1cd79f36e42e6229d5c050e",
+      "subjectCommit": "19acdc8e50a436cfa2cbc8a68621ae5c049e9369",
+      "role": "current_gate",
+      "roleReason": "bitz-sdd record verify が subjectCommit の作業ツリーで実行した結果",
+      "argv": [
+        "bitz",
+        "verify",
+        "TASK-130",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "verify",
+        "status": "passed",
+        "scope": "selected",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "targetResults": [
+          {
+            "target": "TASK-130",
+            "status": "passed",
+            "contextDigest": "sha256:6194a1e1b85241a3610aec7c51d1a7e1c083c7e4083a6cc4ec327a44594f7cb3",
+            "statements": [
+              "REQ-039:AC-03",
+              "REQ-039:AC-04"
+            ],
+            "bindingRefs": [
+              "root::skills"
+            ],
+            "diagnostics": []
+          }
+        ],
+        "revision": {
+          "commit": "19acdc8e50a436cfa2cbc8a68621ae5c049e9369",
+          "dirty": false
+        },
+        "commands": [
+          {
+            "bindingId": "root::skills",
+            "workspaceId": "root",
+            "name": "skills",
+            "status": "passed",
+            "termination": "exit",
+            "cwd": "tests/skills",
+            "argv": [
+              "uv",
+              "run",
+              "--project",
+              "../../plugins/bitz-core",
+              "--with",
+              "jsonschema==4.23.0",
+              "python",
+              "-m",
+              "unittest",
+              "test_feedback_guidance.py"
+            ],
+            "tests": [
+              "tests/skills/test_feedback_guidance.py"
+            ],
+            "covers": [
+              "REQ-039:AC-03",
+              "REQ-039:AC-04"
+            ],
+            "exitCode": 0,
+            "timeoutSeconds": 300,
+            "stdoutExcerpt": "",
+            "stderrExcerpt": ".....\n----------------------------------------------------------------------\nRan 5 tests in 0.552s\n\nOK\n",
+            "stdoutTruncated": false,
+            "stderrTruncated": false,
+            "durationMs": 666
+          }
+        ],
+        "durationMs": 1013,
+        "diagnostics": []
+      },
+      "stderr": ""
+    }
+  ],
+  "findings": [
+    {
+      "severity": "minor",
+      "location": "docs/04.提案資料/52_ほかのプロジェクトでも使えるスキルにするための見直し.md:417, 420",
+      "impact": "§13.2「続ける」の見出しに「すべて [良い]」とあるが実際は [良い] 17 件・[困った] 1 件（TASK-109 L20）であり、2 項目目の出典「TASK-104〜TASK-110」にも該当気付きのない TASK-110 が含まれている（実際は TASK-104〜TASK-109）。40 件の収集漏れや件数合計の誤りはないが、一次 JOURNAL との参照整合性が一部崩れている。",
+      "evidence": ".spec/journal/TASK-104.md〜TASK-110.md の全 - 気付き: 行の突合結果。TASK-109 L20 は [困った] 区分であり、TASK-110 の 3 件はいずれも他項目（見送る・続ける 8 項目目・直す #1）に分類されている。",
+      "resolved": false
+    },
+    {
+      "severity": "minor",
+      "location": "docs/04.提案資料/52_ほかのプロジェクトでも使えるスキルにするための見直し.md:415",
+      "impact": "§13.2「直す（7 項目・元 8 件）」の #7 出典に（TASK-105、TASK-129）と並記されているが、TASK-129 の JOURNAL に該当する - 気付き: 行はなく、元 8 件の集計とも見かけ上食い違う。",
+      "evidence": ".spec/journal/TASK-129.md（blob 3b6ec4cfcacb5cc0cc190f5a5c4658e825999f42）の - 気付き: 行は L12（見送る）と L13（続ける）の 2 件のみ。TASK-105 L13 の 1 件を数えて元 8 件と一致する。",
+      "resolved": false
+    },
+    {
+      "severity": "info",
+      "location": ".spec/plans/PLAN-030.md",
+      "impact": "提案52 の更新に伴い P3・P4 の verify と quality が stale / failed となるため、P5 通過前に再検証・再確認が必要となる。",
+      "evidence": "bitz-sdd lint --only-new-warnings --base 575d7ed19b956de07a26223173b2973a7fc2e6d4 --format json の出力（PLAN-REGRESSION 1 件）。",
+      "resolved": false
+    }
+  ],
+  "conditions": [
+    {
+      "action": "F-01 について、提案52 §13.2 の 417 行目（すべて [良い] → [良い] 17 件・[困った] 1 件）と 420 行目（TASK-104〜TASK-110 → TASK-104〜TASK-109）を修正するか、今回据え置く理由を利用者へ明示して合意を得る",
+      "owner": "commander",
+      "dueOrDecisionPoint": "TASK-130 の完了判定または統合前"
+    },
+    {
+      "action": "F-02 について、提案52 §13.2 の 415 行目（#7 の出典 TASK-105、TASK-129）を気付き元件数（1 件）と整合する表記へ修正するか、今回据え置く理由を利用者へ明示して合意を得る",
+      "owner": "commander",
+      "dueOrDecisionPoint": "TASK-130 の完了判定または統合前"
+    }
+  ],
+  "notRerun": [],
+  "humanDecisionPending": true
+}
