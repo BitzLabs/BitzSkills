@@ -5,3 +5,9 @@
 - 行ったこと: sdd-implement で着手条件（plan next、context、check）を確かめ、quality-plan で品質計画（Q2、plan.json）と元の規則一覧（rules-inventory.md、元コミット aacc404e7）を作成した。利用者から REQ-036 の draft 戻し・改訂開始と、fixture-author の水準（reviewer と同様）の承認を得た
 - 検証と結果: validate_quality.py plan valid、bitz check TASK-111 passed
 - 次に行うこと: REQ-036 を draft に戻して先行コミットし、固定複製と AGENTS.md・agents/・試験を更新する
+
+## 2026-12-29T10:28:46+09:00
+- 状態: 進行中
+- 行ったこと: 固定複製を b44cc93e9 へ進め、AGENTS.md（29,747 bytes）へ3つの囲みと名前付き例外を導入し、agents/・REQ-036（draft 改訂案）・REQ-038・ADR-115・提案48・test_agent_rules.py を更新した
+- 検証と結果: test_agent_rules・test_repo_skills・test_standing_rules 計27件通過、bitz check TASK-111 passed
+- 次に行うこと: 利用者に REQ-036 の再承認と AGENTS.md の確認を仰ぎ、承認後に approved 復帰・doc build・record verify・独立品質レビューへ進む
