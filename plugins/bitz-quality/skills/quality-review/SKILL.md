@@ -70,6 +70,7 @@ known major/criticalのnot_readyでも品質計画の必須不足を省略しな
 
 bitz-sdd 0.19.0 の `plan status` で `stale` の理由を確認する。`revalidated` は `review.json` の
 `collectedEvidence[]` の各証拠に限る。verify の記録は更新できない。
+なお、記録ファイル（`.spec/journal/`・`.spec/plans/`・`.spec/extensions/<名前>/` 等）だけを追加したコミットでは古さ判定は変わらないため、実質変更がない限り `subjectCommit` を後続の記録コミットへ押し上げず、最後の実質変更コミットと不変の証拠ファイルを保つ。
 
 1. 元の `source` がワークスペース内の通常ファイルで、シンボリックリンクを経ず、実際の SHA-256 が `sha256` と一致することを確かめる。不一致は証拠不足とする。
 2. 元の `subjectCommit`（C0）は再確認コミット（C1）と異なり、C1 の祖先であること。

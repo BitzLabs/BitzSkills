@@ -54,8 +54,8 @@
 
 ## 記録の置き場
 
-- **Q2 以上の TASK**: `.spec/extensions/bitz-quality/<TASK-ID>/`に置き、TASK の`changes`に入れておく。回の記録は`rounds.md`に、所見の全文は`diff-review.md`に、回ごとの見出しで書き足す。依頼文は`request-<回>.md`とする。
-  `rounds.md`と依頼文は、`review.json`の証拠に数えない。最終の証拠の回は、所見を`diff-review.md`に書いてから、ハッシュを採って`review.json`を書く。
+- **Q2 以上の TASK**: `.spec/extensions/bitz-quality/<TASK-ID>/`に置き、TASK の`changes`に入れておく。回の記録は`rounds.md`に書き足し、所見の全文は回ごとの不変ファイル`round-<回>.md`に置く（既存の`diff-review.md`を持つ過去の TASK はそのままとする）。依頼文は`request-<回>.md`とする。
+  `rounds.md`と依頼文は、`review.json`の証拠に数えない。最終の証拠の回は、所見を`round-<回>.md`に書き、実質変更がなければ元の`subjectCommit`を保ったまま記録・ハッシュ・CI の結果を照合して`review.json`を更新する。
 - **ほかのレビュー**（Q0 と Q1 の TASK、草案、TASK のない変更）: 回の記録を PR の本文に、依頼文と所見の全文を PR のコメントに書く。公開の書き込みなので、`github-pr`の承認の範囲で行う。
   PR がまだなければ`.venv/probe-review-<名前>/`に置き、PR に書くまで消さない。コメントは、統合の承認を求める前に、全部の回をまとめて書いてよい。
 - `.spec/`に置く記録も公開される。直していない安全の弱点は、`review.json`の`findings`を含めて、資料の「公開する記録に書かないもの」に従う。この扱いは、`quality-review`の本文の、所見の書き方より優先する。
