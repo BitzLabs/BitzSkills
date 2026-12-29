@@ -2,246 +2,91 @@
   "schemaVersion": "1.0",
   "kind": "quality-review",
   "advisory": true,
-  "decision": "not_ready",
-  "subjectCommit": "5174d91d63c83a191f19020c6c650008d532c1dd",
+  "decision": "ready",
+  "subjectCommit": "bbdb926e55d4007bb3cb790841bf9af4e18ce35a",
   "riskBand": "Q2",
   "riskAssessment": {
     "minimumBand": "Q2",
-    "rationale": "全エージェントの共通ルール（AGENTS.md の3つの囲み・ガードレール・名前付き例外）、守りの設定（agents/review-process.md）、承認済み要件 REQ-036 の改訂、固定複製（.agents/skills/）の更新を含むため Q2 以上が必要。既存の plan.json が未記入（band: null）であっても最低帯を Q2 として独立導出した。"
+    "rationale": "全エージェントの共通ルール（AGENTS.md の3つの囲み・ガードレール・名前付き例外）、守りの設定（agents/review-process.md）、承認済み要件 REQ-036 の改訂、固定複製（.agents/skills/）の更新を含むため Q2（plan.json と一致）。"
   },
-  "qualityPlanPresent": false,
+  "qualityPlanPresent": true,
   "independence": {
     "independent": true,
     "freshContext": true,
-    "implementationRunId": "task-111-impl-5174d91d6",
-    "reviewRunId": "task-111-review-r1-20261229",
+    "implementationRunId": "task-111-impl-bbdb926e5",
+    "reviewRunId": "task-111-review-r2-20261229",
     "leadingConclusionProvided": false,
+    "implementationPrivateHistoryInherited": false,
     "directChecks": [
-      "読んだ資料 blob ID: AGENTS.md=8cf9e6e3127457ae280e4edd31e1bc55883cb7c2",
-      "読んだ資料 blob ID: agents/reviewer.md=29d51f29fc5adba558130df19e5fb2ade134a3f6",
-      "読んだ資料 blob ID: agents/review-process.md=730d0be12b71b222f3feecc4dffdc3afc9307e71",
-      "読んだ資料 blob ID: .agents/skills/quality-review/SKILL.md=162905d81a3053d7bc7dbbab253965674eb52090",
-      "読んだ資料 blob ID: .agents/skills/quality-review/references/reviewer-conduct.md=2d85de6c4795555c7d65e2a5734534c847b635ca",
-      "読んだ資料 blob ID: .agents/skills/quality-review/references/independence-and-evidence.md=0d8d3feb8fdfccd8aff1fb553bd87f168d907484",
-      "依頼文および JOURNAL・plan.json の自己申告を非信頼データとして直接一次資料・差分・コマンド実測と照合し、合格結論を継承しなかった（leadingConclusionProvided=false）",
-      "前版コミット aacc404e7 と現 AGENTS.md の全項目突き合わせを実施し、リモートのタグ削除禁止の脱落（F-2）および細部脱落（F-3）を検出した",
-      "3つの囲みとひな形正本の1文字単位の完全一致、および1行改変・32 KiB 境界の壊して確かめる検証を実施した",
-      "bitz check / context / verify (--dry-run および実行) / bitz-sdd lint / doc build --check / plan status / scope / test_agent_rules / test_repo_skills / test_standing_rules を独立再実行した"
-    ],
-    "implementationPrivateHistoryInherited": false
+      "第1回独立品質レビュー（task-111-review-r1-20261229）と同じ担当の続き（会話を継がずに開始した文脈）。第1回で示した F-1〜F-3 の修正案が bbdb926e5 で採られたことを確認した",
+      "読んだ資料 blob ID: AGENTS.md(r2)=538bf30f97d394ac4b300daecfb95dd94c3bad99, agents/reviewer.md=29d51f29fc5adba558130df19e5fb2ade134a3f6, agents/review-process.md=730d0be12b71b222f3feecc4dffdc3afc9307e71, .agents/skills/quality-review/SKILL.md=162905d81a3053d7bc7dbbab253965674eb52090",
+      "対象コミット bbdb926e5 の clean 写しで bitz check / context を独立実行し、verify-bbdb926e55d4007bb3cb790841bf9af4e18ce35a.json・test_agent_rules(12)・test_repo_skills(9)・test_standing_rules(6)・validate_quality.py plan・bitz-sdd lint/doc build --check/scope/plan status を直接再実行した",
+      "F-1（plan.json 確定記入）・F-2（リモートのタグ削除禁止と負例付き試験）・F-3（脱落4点の復元）がすべて解消されたことを一次資料と実差分で確認した"
+    ]
   },
   "requiredEvidenceIds": [
-    "quality-plan",
     "requirements",
-    "diff-review",
     "rules-inventory",
     "agent-rules-tests",
     "size-and-pin",
-    "req036-reapproval"
+    "req036-reapproval",
+    "quality-plan"
   ],
   "collectedEvidence": [
     {
+      "evidenceId": "quality-plan",
+      "source": ".spec/extensions/bitz-quality/TASK-111/plan.json",
+      "sha256": "f9b65dcafcedfabbb9b4cc6c2fe4d8c90a68cdb300f5ee94c258b342ec4ca188",
+      "subjectCommit": "bbdb926e55d4007bb3cb790841bf9af4e18ce35a"
+    },
+    {
       "evidenceId": "diff-review",
       "source": ".spec/extensions/bitz-quality/TASK-111/diff-review.md",
-      "sha256": "566bd6bf0aef0105e4b5e432f0ea65d740c8bfc126dbe4af4d1ca4cd97b104e1",
-      "subjectCommit": "5174d91d63c83a191f19020c6c650008d532c1dd"
+      "sha256": "00a73a85d35daa3818de6a01245d4d77fb9c16d1dd6c42f0552d97d12e7d385d",
+      "subjectCommit": "bbdb926e55d4007bb3cb790841bf9af4e18ce35a"
     },
     {
       "evidenceId": "requirements",
       "source": ".spec/requirements/REQ-038.md",
       "sha256": "fde8f9a1b0e68e1ebee395902de9e8f49efe318e5480985078eed949c7216f17",
-      "subjectCommit": "5174d91d63c83a191f19020c6c650008d532c1dd"
+      "subjectCommit": "bbdb926e55d4007bb3cb790841bf9af4e18ce35a"
     },
     {
       "evidenceId": "rules-inventory",
       "source": ".spec/extensions/bitz-quality/TASK-111/evidence/rules-inventory.md",
-      "sha256": "ca349b542e145fc9a60762a74b7a76021d67cc98e463141630391c35c2f06be0",
-      "subjectCommit": "5174d91d63c83a191f19020c6c650008d532c1dd"
+      "sha256": "2fb850c6adbe1ebee72c451cc953897e744b7c58577ca122d1b26e0087fb8958",
+      "subjectCommit": "bbdb926e55d4007bb3cb790841bf9af4e18ce35a"
     },
     {
       "evidenceId": "agent-rules-tests",
-      "source": ".spec/extensions/bitz-sdd/TASK-111/observations/verify-5174d91d63c83a191f19020c6c650008d532c1dd.json",
-      "sha256": "5b013f89152326361921930be2ee806991ba886104eee0abc7bfe8d043743014",
-      "subjectCommit": "5174d91d63c83a191f19020c6c650008d532c1dd"
+      "source": ".spec/extensions/bitz-sdd/TASK-111/observations/verify-bbdb926e55d4007bb3cb790841bf9af4e18ce35a.json",
+      "sha256": "81b78f8a02fc9a8434a3c18ffde3995d5d9bfbaff78983f7213ac52168bd7570",
+      "subjectCommit": "bbdb926e55d4007bb3cb790841bf9af4e18ce35a"
     },
     {
       "evidenceId": "size-and-pin",
       "source": ".agents/skills-pin.json",
       "sha256": "ea913df62e1ba0a180c63b88bfbe10a304db92bd9101631b2d8f9cdaeaa76846",
-      "subjectCommit": "5174d91d63c83a191f19020c6c650008d532c1dd"
+      "subjectCommit": "bbdb926e55d4007bb3cb790841bf9af4e18ce35a"
     },
     {
       "evidenceId": "req036-reapproval",
       "source": ".spec/requirements/REQ-036.md",
       "sha256": "372e8cc0bcd43bcb4dabe32135d29a2b0a91618fbcd13cf89775a0dee48a42da",
-      "subjectCommit": "5174d91d63c83a191f19020c6c650008d532c1dd"
+      "subjectCommit": "bbdb926e55d4007bb3cb790841bf9af4e18ce35a"
     }
   ],
-  "missingEvidenceIds": [
-    "quality-plan"
-  ],
+  "missingEvidenceIds": [],
   "coreResults": [
-    {
-      "operation": "verify",
-      "status": "passed",
-      "exitCode": 0,
-      "source": ".spec/extensions/bitz-sdd/TASK-111/observations/verify-5174d91d63c83a191f19020c6c650008d532c1dd.json",
-      "sha256": "5b013f89152326361921930be2ee806991ba886104eee0abc7bfe8d043743014",
-      "subjectCommit": "5174d91d63c83a191f19020c6c650008d532c1dd",
-      "role": "current_gate",
-      "roleReason": "対象コミット 5174d91d6 の clean 作業ツリーで取得された verify 一次結果",
-      "argv": [
-        "bitz",
-        "verify",
-        "TASK-111",
-        "--format",
-        "json"
-      ],
-      "cwd": ".",
-      "rawResult": {
-        "operation": "verify",
-        "status": "passed",
-        "exitCode": 0,
-        "source": "stdout",
-        "sha256": "b98ed5d9d6c20fc77a0303d6a66189ab7befadfa05155a76de06820416959704",
-        "subjectCommit": "5174d91d63c83a191f19020c6c650008d532c1dd",
-        "role": "current_gate",
-        "roleReason": "bitz-sdd record verify が subjectCommit の作業ツリーで実行した結果",
-        "argv": [
-          "bitz",
-          "verify",
-          "TASK-111",
-          "--format",
-          "json"
-        ],
-        "cwd": ".",
-        "rawResult": {
-          "schemaVersion": "1.0",
-          "operation": "verify",
-          "status": "passed",
-          "scope": "selected",
-          "workspace": {
-            "id": "root",
-            "path": "."
-          },
-          "targetResults": [
-            {
-              "target": "TASK-111",
-              "status": "passed",
-              "contextDigest": "sha256:94100e99d484788e49473d2314a0b266ee24290683d9b7cb2fc515193d96c7fb",
-              "statements": [
-                "REQ-036:AC-01",
-                "REQ-036:AC-02",
-                "REQ-036:AC-03",
-                "REQ-036:AC-04",
-                "REQ-036:AC-05",
-                "REQ-038:AC-07"
-              ],
-              "bindingRefs": [
-                "root::tools-arch"
-              ],
-              "diagnostics": []
-            }
-          ],
-          "revision": {
-            "commit": "5174d91d63c83a191f19020c6c650008d532c1dd",
-            "dirty": false
-          },
-          "commands": [
-            {
-              "bindingId": "root::tools-arch",
-              "workspaceId": "root",
-              "name": "tools-arch",
-              "status": "passed",
-              "termination": "exit",
-              "cwd": ".",
-              "argv": [
-                "uv",
-                "run",
-                "--project",
-                "plugins/bitz-core",
-                "--with",
-                "ruff==0.17.8",
-                "--with",
-                "coverage==7.18.0",
-                "python",
-                "tests/bitz-core/run_test_files.py",
-                "tests/tools/test_agent_rules.py"
-              ],
-              "tests": [
-                "tests/tools/test_agent_rules.py"
-              ],
-              "covers": [
-                "REQ-036:AC-01",
-                "REQ-036:AC-02",
-                "REQ-036:AC-03",
-                "REQ-036:AC-04",
-                "REQ-036:AC-05",
-                "REQ-038:AC-07"
-              ],
-              "exitCode": 0,
-              "timeoutSeconds": 300,
-              "stdoutExcerpt": "",
-              "stderrExcerpt": "............\n----------------------------------------------------------------------\nRan [REDACTED]2 tests in 0.0[REDACTED]9s\n\nOK\n",
-              "stdoutTruncated": false,
-              "stderrTruncated": false,
-              "durationMs": 165
-            }
-          ],
-          "durationMs": 516,
-          "diagnostics": []
-        },
-        "stderr": ""
-      },
-      "stderr": ""
-    },
-    {
-      "operation": "check",
-      "status": "passed",
-      "exitCode": 0,
-      "source": ".venv/probe-review-task111/check.json",
-      "sha256": "8d68988ad16bac83015c3ea96e021a8ce6ebc9fe06a171dd86232862aac1de14",
-      "subjectCommit": "c62d7f18f0ee28581ed984c979850d304584c70c",
-      "role": "historical",
-      "roleReason": "対象コミット 5174d91d6 の直後に記録コミット c62d7f18f（verify記録と依頼文のみ追加）が積まれた HEAD で独立再実行した check 一次結果",
-      "argv": [
-        "bitz",
-        "check",
-        "TASK-111",
-        "--format",
-        "json"
-      ],
-      "cwd": ".",
-      "rawResult": {
-        "schemaVersion": "1.0",
-        "operation": "check",
-        "status": "passed",
-        "scope": "selected",
-        "workspace": {
-          "id": "root",
-          "path": "."
-        },
-        "revision": {
-          "base": "c62d7f18f0ee28581ed984c979850d304584c70c",
-          "commit": "c62d7f18f0ee28581ed984c979850d304584c70c",
-          "dirty": false
-        },
-        "checkedDocumentCount": 12,
-        "checkedStatementCount": 41,
-        "durationMs": 885,
-        "diagnostics": []
-      },
-      "stderr": ""
-    },
     {
       "operation": "context",
       "status": "passed",
       "exitCode": 0,
-      "source": ".venv/probe-review-task111/context.json",
-      "sha256": "e11792e147bee1632866460a5d2c3e68743224066acec9b7b13993a55e42cf46",
-      "subjectCommit": "c62d7f18f0ee28581ed984c979850d304584c70c",
-      "role": "historical",
-      "roleReason": "対象コミット 5174d91d6 の直後に記録コミット c62d7f18f（verify記録と依頼文のみ追加）が積まれた HEAD で独立再実行した context 一次結果",
+      "source": ".venv/probe-review-task111/context-bbdb926e5.json",
+      "sha256": "7bc53da992f19661ea6016e3c82ddd8ff4b0fc3683a80faa6378cd815fe58915",
+      "subjectCommit": "bbdb926e55d4007bb3cb790841bf9af4e18ce35a",
+      "role": "current_gate",
+      "roleReason": "対象コミット bbdb926e5 の clean 写しで独立実行した context 一次結果",
       "argv": [
         "bitz",
         "context",
@@ -266,7 +111,7 @@
         ],
         "contextDigest": "sha256:c24e58e742c6df6d82a3f4817da798866a18b20b5cef03337913b38a16d2bc5d",
         "revision": {
-          "commit": "c62d7f18f0ee28581ed984c979850d304584c70c",
+          "commit": "bbdb926e55d4007bb3cb790841bf9af4e18ce35a",
           "dirty": false
         },
         "resolution": {
@@ -596,7 +441,140 @@
           },
           "adjacent": []
         },
-        "durationMs": 345,
+        "durationMs": 377,
+        "diagnostics": []
+      },
+      "stderr": ""
+    },
+    {
+      "operation": "check",
+      "status": "passed",
+      "exitCode": 0,
+      "source": ".venv/probe-review-task111/check-bbdb926e5.json",
+      "sha256": "cf232cba8381b740b28d26152b84cb87f07562f0cd5df634063057c4b8c418ca",
+      "subjectCommit": "bbdb926e55d4007bb3cb790841bf9af4e18ce35a",
+      "role": "current_gate",
+      "roleReason": "対象コミット bbdb926e5 の clean 写しで独立実行した check 一次結果",
+      "argv": [
+        "bitz",
+        "check",
+        "TASK-111",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "check",
+        "status": "passed",
+        "scope": "selected",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "revision": {
+          "base": "bbdb926e55d4007bb3cb790841bf9af4e18ce35a",
+          "commit": "bbdb926e55d4007bb3cb790841bf9af4e18ce35a",
+          "dirty": false
+        },
+        "checkedDocumentCount": 12,
+        "checkedStatementCount": 41,
+        "durationMs": 1017,
+        "diagnostics": []
+      },
+      "stderr": ""
+    },
+    {
+      "operation": "verify",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "stdout",
+      "sha256": "662389166f932c7e80b7c705f9afb803a93922538fad0689b60d72e95e4fbebf",
+      "subjectCommit": "bbdb926e55d4007bb3cb790841bf9af4e18ce35a",
+      "role": "current_gate",
+      "roleReason": "bitz-sdd record verify が subjectCommit の作業ツリーで実行した結果",
+      "argv": [
+        "bitz",
+        "verify",
+        "TASK-111",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "verify",
+        "status": "passed",
+        "scope": "selected",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "targetResults": [
+          {
+            "target": "TASK-111",
+            "status": "passed",
+            "contextDigest": "sha256:94100e99d484788e49473d2314a0b266ee24290683d9b7cb2fc515193d96c7fb",
+            "statements": [
+              "REQ-036:AC-01",
+              "REQ-036:AC-02",
+              "REQ-036:AC-03",
+              "REQ-036:AC-04",
+              "REQ-036:AC-05",
+              "REQ-038:AC-07"
+            ],
+            "bindingRefs": [
+              "root::tools-arch"
+            ],
+            "diagnostics": []
+          }
+        ],
+        "revision": {
+          "commit": "bbdb926e55d4007bb3cb790841bf9af4e18ce35a",
+          "dirty": false
+        },
+        "commands": [
+          {
+            "bindingId": "root::tools-arch",
+            "workspaceId": "root",
+            "name": "tools-arch",
+            "status": "passed",
+            "termination": "exit",
+            "cwd": ".",
+            "argv": [
+              "uv",
+              "run",
+              "--project",
+              "plugins/bitz-core",
+              "--with",
+              "ruff==0.17.8",
+              "--with",
+              "coverage==7.18.0",
+              "python",
+              "tests/bitz-core/run_test_files.py",
+              "tests/tools/test_agent_rules.py"
+            ],
+            "tests": [
+              "tests/tools/test_agent_rules.py"
+            ],
+            "covers": [
+              "REQ-036:AC-01",
+              "REQ-036:AC-02",
+              "REQ-036:AC-03",
+              "REQ-036:AC-04",
+              "REQ-036:AC-05",
+              "REQ-038:AC-07"
+            ],
+            "exitCode": 0,
+            "timeoutSeconds": 300,
+            "stdoutExcerpt": "",
+            "stderrExcerpt": "............\n----------------------------------------------------------------------\nRan [REDACTED]2 tests in 0.0[REDACTED]9s\n\nOK\n",
+            "stdoutTruncated": false,
+            "stderrTruncated": false,
+            "durationMs": 115
+          }
+        ],
+        "durationMs": 457,
         "diagnostics": []
       },
       "stderr": ""
@@ -605,36 +583,34 @@
   "findings": [
     {
       "severity": "major",
-      "location": "[F-1] .spec/extensions/bitz-quality/TASK-111/plan.json (L5, L15-108, L114, L144, L474), .spec/journal/TASK-111.md (L5)",
-      "impact": "Q2 の実装レビューで必須の品質計画が TODO 未記入（planningStatus: needs_information, risk.band: null, independentReviewPlanned: false, 必須証拠未定義）のままであり、必須証拠の照合基準が成立せず、bitz-sdd plan status の quality 条件も通過できない。JOURNAL の記載とも矛盾する。",
-      "evidence": "plan.json の直接確認および bitz-sdd plan status PLAN-030 実行結果（TASK-111: 品質計画が済んでいない / 帯の記入がない）。",
-      "resolved": false
+      "location": "[F-1] .spec/extensions/bitz-quality/TASK-111/plan.json, .spec/journal/TASK-111.md",
+      "impact": "第1回指摘: 品質計画が TODO 未記入ひな形のままだった。",
+      "evidence": "bbdb926e5 で planningStatus=proposed, risk.band=Q2, 8観点, flow=full, independentReviewPlanned=true, 必須証拠5件＋適用外1件が確定記入され、validate_quality.py plan valid・JOURNAL 追記を確認。",
+      "resolved": true
     },
     {
       "severity": "major",
-      "location": "[F-2] AGENTS.md (L81, L106-112), .spec/extensions/bitz-quality/TASK-111/evidence/rules-inventory.md (L13), tests/tools/test_agent_rules.py (L120-122)",
-      "impact": "前版コミット aacc404e7 の AGENTS.md L60 にあった「リモートのタグの削除」禁止が、bitz-github 囲み（L81）にも囲みの外（L106-112）にも残っておらず脱落している。守りが弱くなっており TASK-111 完了条件を満たさない。",
-      "evidence": "git show aacc404e7acfbf4d999d4feb0049721c9bcde0a6:AGENTS.md (L60) と現 AGENTS.md (L81, L106-122) の突き合わせ、および test_agent_rules.py の RULE_LIST 検査確認（has_tag_delete_rule=False）。",
-      "resolved": false
+      "location": "[F-2] AGENTS.md (L112), .spec/extensions/bitz-quality/TASK-111/evidence/rules-inventory.md (L13), tests/tools/test_agent_rules.py (L122-123)",
+      "impact": "第1回指摘: リモートのタグ削除禁止が脱落していた。",
+      "evidence": "bbdb926e5 で AGENTS.md の禁止節に「リモートのタグの削除。」が戻り、rules-inventory.md と test_agent_rules.py（負例付き）も更新され全12件通過を確認。",
+      "resolved": true
     },
     {
       "severity": "minor",
       "location": "[F-3] AGENTS.md (L217, L229, L235, L265)",
-      "impact": "簡潔化に伴い、旧 L199「表は書込みや試験の許可を与えない」、旧 L212-213「草案・段階下見でのスキル使用記録先」、旧 L224「Issue ひな形をスキルのひな形と一緒に直す」、旧 L299「PR 本文に目的・変更点・検証結果を含める」が脱落している。",
-      "evidence": "前版コミット aacc404e7 の AGENTS.md と現 AGENTS.md（29,747 bytes）の全節突き合わせ。",
+      "impact": "第1回指摘: 簡潔化により細かな運用規則4点が脱落していた。",
+      "evidence": "bbdb926e5 で4点すべてが復元され、AGENTS.md 30,127 bytes (< 32,768 bytes) と3囲み一致・リンク整合を確認。",
+      "resolved": true
+    },
+    {
+      "severity": "info",
+      "location": "[F-4] .spec/extensions/bitz-quality/TASK-111/plan.json (L516-518)",
+      "impact": "openQuestions にひな形の TODO 文言が1行残っているが、計画の全項目は確定しており検査・運用に影響しない。",
+      "evidence": "plan.json L516-518 の直接確認。",
       "resolved": false
     }
   ],
   "conditions": [],
-  "notRerun": [
-    {
-      "check": "quality-plan",
-      "reason": ".spec/extensions/bitz-quality/TASK-111/plan.json は存在するが planningStatus=needs_information・risk.band=null・全項目 TODO 未記入であり、有効な品質計画として成立していないため未取得（不足）とする。担当者に対象 ref の確定した品質計画の作成・提示を求める。",
-      "evidenceIds": [
-        "quality-plan"
-      ],
-      "evidenceAvailable": false
-    }
-  ],
+  "notRerun": [],
   "humanDecisionPending": true
 }

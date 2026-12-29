@@ -102,3 +102,43 @@
 
 - `REQ-036` の `draft` 戻し承認・再承認、`fixture-author` 水準の決定、および `AGENTS.md` 全体に対する利用者の明示承認発言そのもの（リポジトリ外の会話にあるため担当からは直接観測できない）。
 - 統合後に利用者が各自の環境で行う `bitz-sdd 0.22.2` の入れ替え（リポジトリ外操作）。
+
+## 第2回
+
+- **種類**: 差分の再レビュー（第1回と同じ担当の続き）
+- **対象コミット**: `bbdb926e55d4007bb3cb790841bf9af4e18ce35a`（基準: 第1回対象 `5174d91d63c83a191f19020c6c650008d532c1dd`）
+- **実行時 HEAD**: `63f1825059744f8ef5ab327d1bebce3209157b87`（`bbdb926e5` からの差分は `request-2.md` と `verify-bbdb926e55d4007bb3cb790841bf9af4e18ce35a.json` の2ファイルのみであることを確認）
+- **判定**: `ready`（advisory。人間の最終判断・承認・TASK 完了を代行しない）
+- **所見件数**: `critical` 0 件 / `major` 0 件 / `minor` 0 件 / `info` 1 件（第1回の F-1〜F-3 はすべて解消済み）
+- **独立性**: 成立（`independent: true`、`freshContext: true`、`leadingConclusionProvided: false`）。第1回と同じ担当の続きであり、第1回で示した F-1〜F-3 の修正案が採られたことを踏まえ、一次資料・差分・実コマンド実行のみで解消を確認した。
+
+### 第1回所見（F-1〜F-3）の解消確認
+
+- **F-1（`major` → 解消済み）**: `.spec/extensions/bitz-quality/TASK-111/plan.json` が `planningStatus: "proposed"`、`risk.band: "Q2"`、8観点の `minimumBand` と根拠、`flow: "full"`、`independentReviewPlanned: true`、必須証拠5件（`requirements`、`rules-inventory`、`agent-rules-tests`、`size-and-pin`、`req036-reapproval`）および適用外1件（`unit-and-branch`）へ確定記入され、`validate_quality.py plan` で `valid`（exit 0）を確認した。`.spec/journal/TASK-111.md` にも作り直した事実が記録された。
+- **F-2（`major` → 解消済み）**: `AGENTS.md` L112（`### 禁止（実行しない）`）に「リモートのタグの削除。」が戻され、`.spec/extensions/bitz-quality/TASK-111/evidence/rules-inventory.md` L13 も実態に合わせて更新された。`tests/tools/test_agent_rules.py` L122-123 に負例 `("リモートのタグの削除。", "")` 付きで追加され、全12件の通過を確認した。
+- **F-3（`minor` → 解消済み）**: `AGENTS.md` L217（「表は書込みや試験の許可を与えない。」）、L229（草案・段階下見でのスキル使用記録先）、L235（「スキルのひな形と一緒に直す」）、L265（「PR 本文には目的・変更点・検証結果（上記コマンドの実出力）を含める」）の4点がすべて戻された。サイズは `30,127` bytes（`< 32,768` bytes）であり、3つの囲み一致・リンク整合も維持されている。
+
+### 新規所見（重大度順）
+
+#### F-4（`info`）: `plan.json` の `openQuestions` にひな形の `TODO:` 文言が1行残っている
+
+- **場所**: `.spec/extensions/bitz-quality/TASK-111/plan.json`（L516-518）
+- **内容**: `planningStatus`・`risk`・`evidencePlan` の全項目は確定記入されているが、`openQuestions` に `"TODO: 対象コミット・リスク観点・必須証拠を確定する"` が1行残っている。計画の実体および機械検査（`validate_quality.py plan`、`bitz-sdd plan status`）には影響しないため `info` とする（直さなくてよい）。
+
+### 実行したコマンドと結果（第2回）
+
+| コマンド | 終了コード | 結果 |
+|---|---|---|
+| `bitz check TASK-111 --format json`（`bbdb926e5` clean 写し・HEAD 両方） | 0 | `passed` |
+| `bitz context TASK-111 --purpose interpret --format json`（`bbdb926e5` clean 写し） | 0 | `passed`（`complete: true`） |
+| `tests/tools/test_agent_rules.py` | 0 | `OK`（12件通過） |
+| `tests/skills/test_repo_skills.py` | 0 | `OK`（9件通過） |
+| `tests/skills/test_standing_rules.py` | 0 | `OK`（6件通過） |
+| `validate_quality.py plan .spec/extensions/bitz-quality/TASK-111/plan.json` | 0 | `valid` |
+| `bitz-sdd lint` | 0 | `passed_with_warnings`（error 0 件、warning 69 件・既存文書のみ） |
+| `bitz-sdd doc build --check` | 0 | `passed`（更新 0 件、変更なし 360 件） |
+| `bitz-sdd scope --base aacc404e7acfbf4d999d4feb0049721c9bcde0a6` | 0 | `passed`（範囲外 0 件） |
+| `wc -c AGENTS.md` | 0 | `30127` bytes（`< 32768` bytes） |
+| 3つの囲みとひな形正本のバイト単位照合 | 0 | `bitz-sdd` / `bitz-quality` / `bitz-github` いずれも完全一致 |
+| `validate_quality.py review .spec/extensions/bitz-quality/TASK-111/review.json` | 0 | `valid` |
+| `bitz-sdd plan status PLAN-030` | 0 | TASK-111 の `verify`・`quality` に不足・エラーなし |
