@@ -1,7 +1,7 @@
 ---
 id: "TASK-130"
 title: "見本のプロジェクトで気付きの集め方を確かめ、P3〜P5 の気付きを仕分ける"
-status: "open"
+status: "done"
 relations:
   addresses: [REQ-039:AC-03, REQ-039:AC-04]
   requires: [TASK-129]

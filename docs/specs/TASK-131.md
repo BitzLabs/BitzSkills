@@ -13,7 +13,7 @@
 | 種別 | TASK |
 | 状態 | `open` |
 | 元パス | `.spec/tasks/TASK-131.md` |
-| 宣言関係 | addresses: [REQ-006:AC-01](REQ-006.md), addresses: [REQ-006:AC-03](REQ-006.md), addresses: [REQ-006:AC-04](REQ-006.md), addresses: [REQ-038:AC-07](REQ-038.md), requires: [TASK-130](TASK-130.md), x-plan: [PLAN-030](PLAN-030.md) |
+| 宣言関係 | addresses: [REQ-006:AC-01](REQ-006.md), addresses: [REQ-006:AC-03](REQ-006.md), addresses: [REQ-006:AC-04](REQ-006.md), addresses: [REQ-038:AC-07](REQ-038.md), requires: [TASK-130](../archive/TASK-130.md), x-plan: [PLAN-030](PLAN-030.md) |
 | 逆引き関係 | requires ← [TASK-133](TASK-133.md) (`TASK-131`) |
 
 
