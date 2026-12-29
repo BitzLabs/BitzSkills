@@ -130,7 +130,7 @@ wheel の照合の仕方は[運用手順](docs/specs/TECH-005.md#1-導入)、使
 
 ### 確かめた CLI
 
-2026-12-28〜29 に、この README の手順のままで、4つのプラグインと `bitz-sdd` CLI の導入、`skills-v0.1.0` から `skills-v0.1.1` への更新、取り除きができることを確かめました（Claude Code と Codex の更新確認は手元の bare 写しで定義を `skills-v0.1.0` から `skills-v0.1.1` へ進めて実施、Antigravity と `bitz-sdd` CLI は GitHub から直接実施）。
+2026-12-29 に、この README の手順のままで、4つのプラグインと `bitz-sdd` CLI の導入、`skills-v0.1.0` から `skills-v0.1.1` への更新、取り除きができることを確かめました（Claude Code と Codex の更新確認は手元の bare 写しで定義を `skills-v0.1.0` から `skills-v0.1.1` へ進めて実施、Antigravity と `bitz-sdd` CLI は GitHub から直接実施）。
 
 | CLI | 確かめた版 |
 |---|---|
