@@ -40,7 +40,7 @@ BitzSkills 2 系の開発リポジトリ。Core 1.0（CLI `bitz`: doctor / conte
   - `.worktrees/` 配下への `git worktree add`、および自分が作成した clean な worktree の `git worktree remove`
   - `origin/main` に統合済みと確認できたローカルブランチの削除
 
-`main` の保護は GitHub のブランチ保護でも強制する。
+`main` の保護は GitHub のブランチ保護で強制する。
 
 ### 検証義務
 
@@ -146,7 +146,7 @@ Core の作業と PLAN で管理しない作業も含め、統合する変更と
 
 - `github-pr`（ブランチ開始〜片付け・PLAN 外可）、`github-setup`（設定と方針チェック・設定変更なし）、`github-issue`（Issue 作業・PLAN 外可・書き込みは全文提示し承認を得る・ひな形は `.github/ISSUE_TEMPLATE/` にあり、スキルのひな形と一緒に直す）
 - Issue は必須にしない。Issue クローズと TASK 完了は互いの根拠にしない。版のタグと公開、Gate 認定、手動ワークフローには使わない
-- 本ファイルとこれらのスキルの手順が食い違えば、厳しい方に従う。`merge-check` と `cleanup-check` が人の承認か確認を求めれば、上の例外にかかわらず確認を得る。片付けでは `git cherry` の結果を `git branch -D` の根拠にしない
+- 本ファイルとこれらのスキルの手順が食い違えば、厳しい方に従う。`merge-check` と `cleanup-check` が人の承認か確認を求めれば、「Git操作の承認」で都度の確認を不要とした操作でも確認を得る。片付けでは `git cherry` の結果を `git branch -D` の根拠にしない
 - サブエージェントには、この3つのスキルを使わせない。プッシュ、PR、Issue への書き込み、統合、片付けは司令塔が行う
 
 ### 実行体
