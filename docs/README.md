@@ -9,17 +9,19 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 | 種別 | 状態 | 件数 |
 |---|---|---|
 | REQ | `approved` | 40 |
+| REQ | `draft` | 3 |
 | TECH | `approved` | 28 |
 | ADR | `accepted` | 109 |
 | ADR | `superseded` | 11 |
 | TASK | `done` | 111 |
-| TASK | `open` | 2 |
+| TASK | `open` | 5 |
 | NOTE | `open` | 11 |
 | MS | `active` | 2 |
 | MS | `done` | 1 |
 | MS | `planned` | 1 |
 | PLAN | `active` | 2 |
 | PLAN | `done` | 30 |
+| PLAN | `draft` | 1 |
 
 ## 章立て目次
 
@@ -222,6 +224,7 @@ graph LR
   PLAN_030["PLAN-030#58; スキルと CLI を、ほかのプロジェクトに導入して使えるようにする（提案52）"]
   PLAN_031["PLAN-031#58; 文書の役割の規則を決め、今ある文書を仕分ける"]
   PLAN_032["PLAN-032#58; 監査と試験が読む仕様を変える PR で、全件の検査を動かす"]
+  PLAN_033["PLAN-033#58; bitz-sdd の運用改善（#35;641・#35;640・#35;637）とレビュー・証拠運用の効果確認"]
   REQ_003["REQ-003#58; 明示reportの保存先をsymlinkへ逸らさない"]
   REQ_004["REQ-004#58; 仕様文書と拡張の文書のつながりを調べる"]
   REQ_005["REQ-005#58; 実地の利用で見つけたbitz-sddの使いにくさを直す"]
@@ -260,6 +263,9 @@ graph LR
   REQ_038["REQ-038#58; 常に守る決まりのひな形を、承認を得て導入先の規則の文書に入れられる"]
   REQ_039["REQ-039#58; スキルと CLI を使って気付いたことを、作業の経過に同じ書式で残せる"]
   REQ_040["REQ-040#58; 決定と検討の記録を除いても、仕様だけで守ることが分かる"]
+  REQ_041["REQ-041#58; bitz-sdd の受入れ fixture の toolVersion をプレースホルダで照合する"]
+  REQ_042["REQ-042#58; bitz-sdd の環境変数 BITZ_SDD_CORE で引用符を解釈して Core を起動する"]
+  REQ_043["REQ-043#58; bitz-sdd journal で完了済み TASK への追記に状態「再確認」を選べるようにする"]
   TASK_001["TASK-001#58; 明示reportの保存をdirectory fd基準の操作へ改める"]
   TASK_002["TASK-002#58; linksとgraphの規範とスキーマを書く"]
   TASK_003["TASK-003#58; linksとgraphのfixtureを作る"]
@@ -373,6 +379,9 @@ graph LR
   TASK_130["TASK-130#58; 見本のプロジェクトで気付きの集め方を確かめ、P3〜P5 の気付きを仕分ける"]
   TASK_131["TASK-131#58; このリポジトリの固定した複製と AGENTS.md の版を P5 の正本へ進める"]
   TASK_133["TASK-133#58; P5 を含む版（skills-v0.1.2）を公開し、更新と証拠を確かめる"]
+  TASK_140["TASK-140#58; bitz-sdd 受入れ fixture の toolVersion を {{toolVersion}} プレースホルダ照合へ移行する"]
+  TASK_141["TASK-141#58; bitz-sdd の環境変数 BITZ_SDD_CORE で引用符を解釈して起動できるようにする"]
+  TASK_142["TASK-142#58; bitz-sdd journal に完了済み追記状態「再確認」を追加し 0.23.0 へ版上げする"]
   TECH_001["TECH-001#58; 用語集の多義語書き分け・訳語決定・改訂履歴・識別子改名表"]
   TECH_002["TECH-002#58; システム構成"]
   TECH_003["TECH-003#58; 品質属性と安全境界"]
@@ -1036,6 +1045,12 @@ graph LR
   PLAN_032 -->|related| PLAN_031
   PLAN_032 -->|exit| REQ_015
   PLAN_032 -->|related| REQ_015
+  PLAN_033 -->|exit| REQ_041
+  PLAN_033 -->|related| REQ_041
+  PLAN_033 -->|exit| REQ_042
+  PLAN_033 -->|related| REQ_042
+  PLAN_033 -->|exit| REQ_043
+  PLAN_033 -->|related| REQ_043
   REQ_011 -->|related| REQ_010
   REQ_015 -->|related| REQ_009
   REQ_015 -->|related| REQ_010
@@ -1093,6 +1108,9 @@ graph LR
   REQ_039 -->|related| REQ_033
   REQ_040 -->|related| REQ_004
   REQ_040 -->|related| REQ_011
+  REQ_041 -->|related| REQ_005
+  REQ_042 -->|related| REQ_005
+  REQ_043 -->|related| REQ_033
   TASK_001 -->|addresses| REQ_003
   TASK_002 -->|x-plan| PLAN_001
   TASK_002 -->|addresses| REQ_004
@@ -1409,6 +1427,14 @@ graph LR
   TASK_133 -->|x-plan| PLAN_030
   TASK_133 -->|addresses| REQ_037
   TASK_133 -->|requires| TASK_131
+  TASK_140 -->|x-plan| PLAN_033
+  TASK_140 -->|addresses| REQ_041
+  TASK_141 -->|x-plan| PLAN_033
+  TASK_141 -->|addresses| REQ_042
+  TASK_141 -->|requires| TASK_140
+  TASK_142 -->|x-plan| PLAN_033
+  TASK_142 -->|addresses| REQ_043
+  TASK_142 -->|requires| TASK_140
   TECH_001 -->|related| REQ_009
   TECH_001 -->|related| REQ_015
   TECH_001 -->|related| REQ_018

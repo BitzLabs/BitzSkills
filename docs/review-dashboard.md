@@ -4,7 +4,12 @@
 
 ## 承認待ち文書
 
-承認待ちの文書はありません。
+| ID | 種別 | 状態 | タイトル |
+|---|---|---|---|
+| [PLAN-033](specs/PLAN-033.md) | PLAN | `draft` | bitz-sdd の運用改善（#641・#640・#637）とレビュー・証拠運用の効果確認 |
+| [REQ-041](specs/REQ-041.md) | REQ | `draft` | bitz-sdd の受入れ fixture の toolVersion をプレースホルダで照合する |
+| [REQ-042](specs/REQ-042.md) | REQ | `draft` | bitz-sdd の環境変数 BITZ_SDD_CORE で引用符を解釈して Core を起動する |
+| [REQ-043](specs/REQ-043.md) | REQ | `draft` | bitz-sdd journal で完了済み TASK への追記に状態「再確認」を選べるようにする |
 
 ## 未テスト MUST 規範文
 
