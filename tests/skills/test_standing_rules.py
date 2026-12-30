@@ -351,6 +351,21 @@ class StandingRulesTests(unittest.TestCase):
         text = self.files[RULES["bitz-sdd"]]
         self.assertEqual(removed_names(text, text.replace("**仕様の承認**", "**承認**")), ["仕様の承認"])
 
+    def test_every_plugin_skill_links_to_standing_rules_setup(self):
+        for plugin, skills in OWN_SKILLS.items():
+            owner = SKILLS[plugin]
+            owner_text = (ROOT / "plugins" / plugin / "skills" / owner / "SKILL.md").read_text(encoding="utf-8")
+            desc = re.search(r"(?m)^description:\s*(.+)$", owner_text)
+            self.assertIsNotNone(desc, owner)
+            self.assertIn("常に守る決まりの囲み", desc.group(1), owner)
+            for skill in sorted(skills):
+                path = ROOT / "plugins" / plugin / "skills" / skill / "SKILL.md"
+                text = path.read_text(encoding="utf-8")
+                expected_ref = "references/standing-rules-setup.md" if skill == owner else f"../{owner}/references/standing-rules-setup.md"
+                with self.subTest(plugin=plugin, skill=skill):
+                    self.assertIn(f"]({expected_ref})", text)
+                    self.assertTrue((path.parent / expected_ref).is_file())
+
 
 if __name__ == "__main__":
     unittest.main()
