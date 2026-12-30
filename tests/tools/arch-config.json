@@ -32,6 +32,7 @@
       "path": "plugins/bitz-sdd/src/bitz_sdd",
       "pureCore": [
         "bitz_sdd",
+        "bitz_sdd.core_argv",
         "bitz_sdd.evidence_revalidation",
         "bitz_sdd.graph",
         "bitz_sdd.ids_rules",

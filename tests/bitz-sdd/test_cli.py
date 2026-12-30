@@ -171,6 +171,16 @@ class Arguments(unittest.TestCase):
             for option in cli._write_options(command, SCHEMAS):
                 self.assertIn(option, cli.USAGE)
 
+    def test_help_describes_core_quoting_and_no_shell(self) -> None:
+        """--help の BITZ_SDD_CORE 説明が POSIX 引用符解釈とシェル不使用を示す（REQ-042:AC-04）。"""
+        out = io.StringIO()
+        self.assertEqual(cli.run(["--help"], stdout=out, stderr=io.StringIO()), 0)
+        help_text = out.getvalue()
+        self.assertIn("BITZ_SDD_CORE", help_text)
+        self.assertIn("POSIX", help_text)
+        self.assertIn("引用符", help_text)
+        self.assertIn("シェルを介さず", help_text)
+
     def test_argument_error_writes_nothing_to_stdout_before_workspace(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             out, err = io.StringIO(), io.StringIO()
@@ -217,6 +227,52 @@ class CoreInvocation(unittest.TestCase):
         self.assertEqual(core.core_argv({"BITZ_SDD_CORE": ""}), ["bitz"])
         self.assertEqual(core.core_argv({"BITZ_SDD_CORE": " \t\n"}), ["bitz"])
         self.assertEqual(core.core_argv({"BITZ_SDD_CORE": " uv  run --project p\tbitz "}), ["uv", "run", "--project", "p", "bitz"])
+        self.assertEqual(core.core_argv({"BITZ_SDD_CORE": '"/path/with space/bitz" --flag'}), ["/path/with space/bitz", "--flag"])
+        self.assertIsNone(core.core_argv({"BITZ_SDD_CORE": '"/unclosed'}))
+        self.assertIsNone(core.core_argv({"BITZ_SDD_CORE": '"" --flag'}))
+
+    def _make_executable_fake_core(self, script: Path, record: Path) -> Path:
+        script.parent.mkdir(parents=True, exist_ok=True)
+        script.write_text(
+            f"#!{sys.executable}\n"
+            "import json, os, sys\n"
+            f"record = {str(record)!r}\n"
+            'with open(record, "a", encoding="utf-8") as stream:\n'
+            '    stream.write(json.dumps({"argv": sys.argv[1:], "cwd": os.getcwd()}) + "\\n")\n'
+            'command = next((a for a in sys.argv[1:] if a in ("doctor", "check")), None)\n'
+            'if command == "doctor":\n'
+            '    print(json.dumps({"checks": [{"name": "plugin", "status": "passed"}]}))\n'
+            'elif command == "check":\n'
+            '    print(json.dumps({"status": "passed"}))\n'
+            "else:\n"
+            "    sys.exit(4)\n",
+            encoding="utf-8",
+        )
+        script.chmod(0o755)
+        return script
+
+    def test_quoted_path_with_spaces_launches_core(self) -> None:
+        """空白を含むディレクトリ配下の実行可能スクリプトを引用符指定でシェルを介さず起動できる（REQ-042:AC-02）。"""
+        for label, quote in (("double", '"'), ("single", "'")):
+            with self.subTest(quote=label):
+                record = self.ws.tmp / f"record_{label}.jsonl"
+                script = self._make_executable_fake_core(self.ws.tmp / "dir with space" / f"fake core {label}", record)
+                core_env = f'{quote}{script}{quote} "arg with space" ";echo" "|cat" "$(id)"'
+                code, result = lint_json(self.ws.root, core_env)
+                self.assertEqual((code, result["status"]), (0, "passed"))
+                calls = [json.loads(line) for line in record.read_text(encoding="utf-8").splitlines()]
+                self.assertEqual(len(calls), 2)
+                self.assertEqual(calls[0]["argv"][:5], ["arg with space", ";echo", "|cat", "$(id)", "doctor"])
+                self.assertEqual(calls[1]["argv"][:5], ["arg with space", ";echo", "|cat", "$(id)", "check"])
+                self.assertTrue(all(Path(call["cwd"]).resolve() == self.ws.root.resolve() for call in calls))
+
+    def test_invalid_core_argv_reports_unavailable_without_crashing(self) -> None:
+        """未閉鎖引用符・末尾バックスラッシュ・先頭空要素で例外終了せず EXT-CORE-UNAVAILABLE（終了コード 3）になる（REQ-042:AC-03）。"""
+        for invalid in ('"/path/unclosed', "'unclosed", "bitz \\", '""', "''", '"" --flag'):
+            with self.subTest(invalid=invalid):
+                code, result = lint_json(self.ws.root, invalid)
+                self.assertEqual((code, result["status"]), (3, "error"))
+                self.assertEqual(codes(result), [("EXT-CORE-UNAVAILABLE", None, None)])
 
     def setUp(self) -> None:
         self.ws = TempWorkspace()
@@ -403,6 +459,47 @@ class HashSeedIndependence(unittest.TestCase):
                 "TASK-EXT-INVALID",
             ):
                 self.assertIn(expected, found)
+        finally:
+            ws.cleanup()
+
+    def test_core_argv_quoting_does_not_depend_on_hash_seed(self) -> None:
+        """引用符付き BITZ_SDD_CORE の起動と構文誤り報告が PYTHONHASHSEED に依存しない（REQ-042:AC-04）。"""
+        ws = TempWorkspace()
+        try:
+            script = ws.tmp / "dir with space" / "fake core"
+            script.parent.mkdir(parents=True, exist_ok=True)
+            script.write_text(
+                f"#!{sys.executable}\n"
+                "import json, sys\n"
+                'command = next((a for a in sys.argv[1:] if a in ("doctor", "check")), None)\n'
+                'if command == "doctor":\n'
+                '    print(json.dumps({"checks": [{"name": "plugin", "status": "passed"}]}))\n'
+                'elif command == "check":\n'
+                '    print(json.dumps({"status": "passed"}))\n'
+                "else:\n"
+                "    sys.exit(4)\n",
+                encoding="utf-8",
+            )
+            script.chmod(0o755)
+            for label, core_env, expected_code in (
+                ("quoted-space-path", f'"{script}" "arg with space"', 0),
+                ("unclosed-quote", '"/unclosed', 3),
+            ):
+                with self.subTest(case=label):
+                    outputs = []
+                    for seed in ("0", "1", "12345", "random"):
+                        env = dict(os.environ)
+                        env.update({"PYTHONHASHSEED": seed, "BITZ_SDD_CORE": core_env, "GIT_CEILING_DIRECTORIES": str(ws.tmp)})
+                        result = subprocess.run(
+                            [sys.executable, "-m", "bitz_sdd", "lint", "--format", "json"],
+                            cwd=ws.root,
+                            env=env,
+                            capture_output=True,
+                            check=False,
+                        )
+                        self.assertEqual(result.returncode, expected_code, result.stderr.decode())
+                        outputs.append(result.stdout)
+                    self.assertEqual(len(set(outputs)), 1)
         finally:
             ws.cleanup()
 

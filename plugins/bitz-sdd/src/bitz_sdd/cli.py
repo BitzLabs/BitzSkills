@@ -193,7 +193,7 @@ plan new のオプション（--title と --phase の値は、-- で始まって
             links と graph では、Core の索引が通過していないので、Core の文書を含まない欠けた結果である。
             scope では、範囲の外のファイルか、ワークスペースの外のファイルがある。ids check では、番号の重なりがある）、
             3 実行の誤り（書くコマンドでは、書いていない）、4 引数の誤り
-環境変数 BITZ_SDD_CORE: Core の実行体（空白で区切った argv。既定は PATH の bitz）
+環境変数 BITZ_SDD_CORE: Core の実行体（POSIX 規則の引用符・エスケープ解釈で分割した argv。シェルを介さず起動する。既定は PATH の bitz）
 """
 
 

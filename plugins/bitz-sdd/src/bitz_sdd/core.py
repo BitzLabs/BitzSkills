@@ -10,22 +10,20 @@ from pathlib import Path
 from typing import Any
 
 from bitz_sdd import __version__
+from bitz_sdd.core_argv import DEFAULT_CORE, parse_core_argv
 from bitz_sdd.diagnostics import Collector
 
 CORE_ENVIRONMENT = "BITZ_SDD_CORE"
-DEFAULT_CORE = "bitz"
 PLUGIN_NAME = "bitz-sdd"
 # 必要な Core の API の範囲（plugins/bitz-sdd/core-compatibility.json の coreApi と同じ。ADR-091 の Decision 6）
 REQUIRED_CORE_API = "^1.0"
 PASSING_CHECK_STATUSES = ("passed", "passed_with_warnings")
 
 
-def core_argv(environment: Mapping[str, str]) -> list[str]:
-    """`BITZ_SDD_CORE` が空白以外の文字を含めば、その値を空白で区切った argv、そうでなければ PATH の `bitz`（§4.1）。"""
-    value = environment.get(CORE_ENVIRONMENT, "")
-    if value.strip():
-        return value.split()
-    return [DEFAULT_CORE]
+def core_argv(environment: Mapping[str, str]) -> list[str] | None:
+    """`BITZ_SDD_CORE` が空白以外の文字を含めば POSIX 規則で分割した argv、未設定・空白のみなら PATH の `bitz`、構文誤り等は None（§4.1）。"""
+    result = parse_core_argv(environment.get(CORE_ENVIRONMENT))
+    return None if result.argv is None else list(result.argv)
 
 
 @dataclass(frozen=True)
@@ -85,8 +83,12 @@ def doctor_ok(argv: list[str], cwd: Path) -> bool:
 
 
 def compatible_core(environment: Mapping[str, str], root: Path, collector: Collector) -> list[str] | None:
-    """互換の Core の argv（§4.2 の1）。起動できないか互換でなければ、診断を加えて None を返す。"""
-    argv = core_argv(environment)
+    """互換の Core の argv（§4.2 の1）。構文誤り・起動不能・非互換なら、診断を加えて None を返す。"""
+    result = parse_core_argv(environment.get(CORE_ENVIRONMENT))
+    if result.argv is None:
+        collector.add("EXT-CORE-UNAVAILABLE", None, result.error or "BITZ_SDD_CORE を解釈できない")
+        return None
+    argv = list(result.argv)
     if not doctor_ok(argv, root):
         collector.add("EXT-CORE-UNAVAILABLE", None, "Core を起動できないか、Core が bitz-sdd と互換でない")
         return None
