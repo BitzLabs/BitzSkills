@@ -703,9 +703,9 @@ graph LR
 | `P1` | 決定と要求 | ✅ 通過済 | - |
 | `P2` | 判定の実装と確認 | ✅ 通過済 | [TASK-120](archive/TASK-120.md) (`done`) |
 
-### [PLAN-033](specs/PLAN-033.md): bitz-sdd の運用改善（#641・#640・#637）とレビュー・証拠運用の効果確認 (`active`)
+### [PLAN-033](archive/PLAN-033.md): bitz-sdd の運用改善（#641・#640・#637）とレビュー・証拠運用の効果確認 (`done`)
 
 | 段階 | タイトル | 通過 | 担当 TASK |
 |---|---|---|---|
 | `P1` | 受入れ fixture の toolVersion プレースホルダ化（#641） | ✅ 通過済 | [TASK-140](archive/TASK-140.md) (`done`) |
-| `P2` | bitz-sdd CLI 改善（#640・#637）と 0.23.0 版上げ・運用効果確認 | 未通過 | [TASK-141](specs/TASK-141.md) (`open`), [TASK-142](specs/TASK-142.md) (`open`) |
+| `P2` | bitz-sdd CLI 改善（#640・#637）と 0.23.0 版上げ・運用効果確認 | ✅ 通過済 | [TASK-141](archive/TASK-141.md) (`done`), [TASK-142](archive/TASK-142.md) (`done`) |

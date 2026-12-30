@@ -1,7 +1,7 @@
 ---
 id: PLAN-033
 title: "bitz-sdd の運用改善（#641・#640・#637）とレビュー・証拠運用の効果確認"
-status: active
+status: done
 relations:
   related: [REQ-041, REQ-042, REQ-043]
 phases:
@@ -35,6 +35,15 @@ phases:
       - check: clean
       - lint: clean
       - manual: "0.23.0 版上げ時に既存 944 件の fixture 書き換えが不要であること、および 2 つの Q2 TASK（TASK-141・TASK-142）の同梱 PR で #638・#639 の新運用（途中回 review.json 非作成・複数 Q2 TASK 最終の証拠 1 担当まとめ検分・軽微指摘運用）の効果を確かめた"
+    passed:
+      commit: "925997568b78af3dbacc6c911e9b877cd1efef85"
+      at: "2026-12-30"
+      by: "hide"
+      manual:
+        - condition: "0.23.0 版上げ時に既存 944 件の fixture 書き換えが不要であること、および 2 つの Q2 TASK（TASK-141・TASK-142）の同梱 PR で #638・#639 の新運用（途中回 review.json 非作成・複数 Q2 TASK 最終の証拠 1 担当まとめ検分・軽微指摘運用）の効果を確かめた"
+          result: "0.23.0版上げで既存944件expected.jsonの変更0件、#638/#639新運用によりQ2 2TASKを1担当まとめ検分1回で収束し不要な採り直し0回を確認（使用スキル: sdd-converge、github-pr）"
+      notes:
+        - "検査の変更（.spec/requirements/REQ-042.md、.spec/requirements/REQ-043.md、fixtures/bitz-sdd/tests/test_fixture_tools.py、ほか 6 件）: REQ-042・REQ-043の単体/結合試験およびtest_fixture_tools.pyのミューテーション追加であり検査の緩和はないことを確認"
 ---
 
 # PLAN-033 bitz-sdd の運用改善（#641・#640・#637）とレビュー・証拠運用の効果確認
