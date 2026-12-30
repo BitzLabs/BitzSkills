@@ -15,6 +15,15 @@ phases:
       - check: clean
       - lint: clean
       - manual: "単独 Q2 TASK（TASK-140）で、#638 の新運用（round-<回>.md の不変ファイル化と最終の証拠での subjectCommit 維持）により不要な採り直しが発生しないことを確かめた"
+    passed:
+      commit: "30ce5aa063557267972260a639ba385d15ec98ed"
+      at: "2026-12-30"
+      by: "hide"
+      manual:
+        - condition: "単独 Q2 TASK（TASK-140）で、#638 の新運用（round-<回>.md の不変ファイル化と最終の証拠での subjectCommit 維持）により不要な採り直しが発生しないことを確かめた"
+          result: "TASK-140でround-1.md不変ファイル化とsubjectCommit(ae02f4407)固定により記録コミット・統合後もverify/qualityがpassedを維持し不要な採り直し0回を確認（使用スキル: sdd-converge、github-pr）"
+      notes:
+        - "検査の変更（.spec/extensions/bitz-doc.yaml、.spec/requirements/REQ-041.md、fixtures/bitz-sdd/tests/test_fixture_tools.py、ほか 1 件）: REQ-041テスト登録・test_fixture_tools.pyのAC-01〜04試験追加およびPR#649/#650の既知変更であり検査の緩和はないことを確認"
   - id: P2
     title: "bitz-sdd CLI 改善（#640・#637）と 0.23.0 版上げ・運用効果確認"
     exit:

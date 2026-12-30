@@ -13,7 +13,7 @@
 | 種別 | TASK |
 | 状態 | `open` |
 | 元パス | `.spec/tasks/TASK-141.md` |
-| 宣言関係 | addresses: [REQ-042:AC-01](REQ-042.md), addresses: [REQ-042:AC-02](REQ-042.md), addresses: [REQ-042:AC-03](REQ-042.md), addresses: [REQ-042:AC-04](REQ-042.md), requires: [TASK-140](TASK-140.md), x-plan: [PLAN-033](PLAN-033.md) |
+| 宣言関係 | addresses: [REQ-042:AC-01](REQ-042.md), addresses: [REQ-042:AC-02](REQ-042.md), addresses: [REQ-042:AC-03](REQ-042.md), addresses: [REQ-042:AC-04](REQ-042.md), requires: [TASK-140](../archive/TASK-140.md), x-plan: [PLAN-033](PLAN-033.md) |
 | 逆引き関係 | requires ← [TASK-142](TASK-142.md) (`TASK-141`) |
 
 

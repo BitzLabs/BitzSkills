@@ -1,7 +1,7 @@
 ---
 id: "TASK-140"
 title: "bitz-sdd 受入れ fixture の toolVersion を {{toolVersion}} プレースホルダ照合へ移行する"
-status: "open"
+status: "done"
 relations:
   addresses:
     - REQ-041:AC-01
