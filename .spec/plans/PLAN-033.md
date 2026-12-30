@@ -1,7 +1,7 @@
 ---
 id: PLAN-033
 title: "bitz-sdd の運用改善（#641・#640・#637）とレビュー・証拠運用の効果確認"
-status: draft
+status: active
 relations:
   related: [REQ-041, REQ-042, REQ-043]
 phases:
