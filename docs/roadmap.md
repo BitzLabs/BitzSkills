@@ -707,5 +707,5 @@ graph LR
 
 | 段階 | タイトル | 通過 | 担当 TASK |
 |---|---|---|---|
-| `P1` | 受入れ fixture の toolVersion プレースホルダ化（#641） | 未通過 | [TASK-140](specs/TASK-140.md) (`open`) |
+| `P1` | 受入れ fixture の toolVersion プレースホルダ化（#641） | 未通過 | [TASK-140](archive/TASK-140.md) (`done`) |
 | `P2` | bitz-sdd CLI 改善（#640・#637）と 0.23.0 版上げ・運用効果確認 | 未通過 | [TASK-141](specs/TASK-141.md) (`open`), [TASK-142](specs/TASK-142.md) (`open`) |
