@@ -409,12 +409,12 @@
 | `REQ-041:AC-02` | [REQ-041](specs/REQ-041.md) | - | [TASK-140](archive/TASK-140.md) | - | ✅ `fixtures/bitz-sdd/tests/test_fixture_tools.py` |
 | `REQ-041:AC-03` | [REQ-041](specs/REQ-041.md) | - | [TASK-140](archive/TASK-140.md) | - | ✅ `fixtures/bitz-sdd/tests/test_fixture_tools.py` |
 | `REQ-041:AC-04` | [REQ-041](specs/REQ-041.md) | - | [TASK-140](archive/TASK-140.md) | - | ✅ `fixtures/bitz-sdd/tests/test_fixture_tools.py` |
-| `REQ-042:AC-01` | [REQ-042](specs/REQ-042.md) | - | [TASK-141](specs/TASK-141.md) | - | ✅ `tests/bitz-sdd/test_cli.py`, `tests/unit/bitz-sdd/test_core_argv.py` |
-| `REQ-042:AC-02` | [REQ-042](specs/REQ-042.md) | - | [TASK-141](specs/TASK-141.md) | - | ✅ `tests/bitz-sdd/test_cli.py`, `tests/unit/bitz-sdd/test_core_argv.py` |
-| `REQ-042:AC-03` | [REQ-042](specs/REQ-042.md) | - | [TASK-141](specs/TASK-141.md) | - | ✅ `tests/bitz-sdd/test_cli.py`, `tests/unit/bitz-sdd/test_core_argv.py` |
-| `REQ-042:AC-04` | [REQ-042](specs/REQ-042.md) | - | [TASK-141](specs/TASK-141.md) | - | ✅ `tests/bitz-sdd/test_cli.py` |
-| `REQ-043:AC-01` | [REQ-043](specs/REQ-043.md) | - | [TASK-142](specs/TASK-142.md) | - | ✅ `tests/bitz-sdd/test_journal_reverify.py`, `tests/unit/bitz-sdd/test_journal_status.py` |
-| `REQ-043:AC-02` | [REQ-043](specs/REQ-043.md) | - | [TASK-142](specs/TASK-142.md) | - | ✅ `tests/bitz-sdd/test_journal_reverify.py`, `tests/unit/bitz-sdd/test_journal_status.py` |
-| `REQ-043:AC-03` | [REQ-043](specs/REQ-043.md) | - | [TASK-142](specs/TASK-142.md) | - | ✅ `tests/bitz-sdd/test_journal_reverify.py`, `tests/unit/bitz-sdd/test_journal_reason.py` |
-| `REQ-043:AC-04` | [REQ-043](specs/REQ-043.md) | - | [TASK-142](specs/TASK-142.md) | - | ✅ `tests/bitz-sdd/test_journal_reverify.py`, `tests/unit/bitz-sdd/test_journal_status.py` |
-| `REQ-043:AC-05` | [REQ-043](specs/REQ-043.md) | - | [TASK-142](specs/TASK-142.md) | - | ✅ `tests/bitz-sdd/test_journal_reverify.py`, `tests/bitz-sdd/test_schema_constants.py`, `tests/unit/bitz-sdd/test_journal_status.py` |
+| `REQ-042:AC-01` | [REQ-042](specs/REQ-042.md) | - | [TASK-141](archive/TASK-141.md) | - | ✅ `tests/bitz-sdd/test_cli.py`, `tests/unit/bitz-sdd/test_core_argv.py` |
+| `REQ-042:AC-02` | [REQ-042](specs/REQ-042.md) | - | [TASK-141](archive/TASK-141.md) | - | ✅ `tests/bitz-sdd/test_cli.py`, `tests/unit/bitz-sdd/test_core_argv.py` |
+| `REQ-042:AC-03` | [REQ-042](specs/REQ-042.md) | - | [TASK-141](archive/TASK-141.md) | - | ✅ `tests/bitz-sdd/test_cli.py`, `tests/unit/bitz-sdd/test_core_argv.py` |
+| `REQ-042:AC-04` | [REQ-042](specs/REQ-042.md) | - | [TASK-141](archive/TASK-141.md) | - | ✅ `tests/bitz-sdd/test_cli.py` |
+| `REQ-043:AC-01` | [REQ-043](specs/REQ-043.md) | - | [TASK-142](archive/TASK-142.md) | - | ✅ `tests/bitz-sdd/test_journal_reverify.py`, `tests/unit/bitz-sdd/test_journal_status.py` |
+| `REQ-043:AC-02` | [REQ-043](specs/REQ-043.md) | - | [TASK-142](archive/TASK-142.md) | - | ✅ `tests/bitz-sdd/test_journal_reverify.py`, `tests/unit/bitz-sdd/test_journal_status.py` |
+| `REQ-043:AC-03` | [REQ-043](specs/REQ-043.md) | - | [TASK-142](archive/TASK-142.md) | - | ✅ `tests/bitz-sdd/test_journal_reverify.py`, `tests/unit/bitz-sdd/test_journal_reason.py` |
+| `REQ-043:AC-04` | [REQ-043](specs/REQ-043.md) | - | [TASK-142](archive/TASK-142.md) | - | ✅ `tests/bitz-sdd/test_journal_reverify.py`, `tests/unit/bitz-sdd/test_journal_status.py` |
+| `REQ-043:AC-05` | [REQ-043](specs/REQ-043.md) | - | [TASK-142](archive/TASK-142.md) | - | ✅ `tests/bitz-sdd/test_journal_reverify.py`, `tests/bitz-sdd/test_schema_constants.py`, `tests/unit/bitz-sdd/test_journal_status.py` |

@@ -1,7 +1,7 @@
 ---
 id: "TASK-142"
 title: "bitz-sdd journal に完了済み追記状態「再確認」を追加し 0.23.0 へ版上げする"
-status: "open"
+status: "done"
 relations:
   addresses:
     - REQ-043:AC-01

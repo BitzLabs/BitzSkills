@@ -14,7 +14,7 @@
 | 状態 | `done` |
 | 元パス | `.spec/tasks/TASK-140.md` |
 | 宣言関係 | addresses: [REQ-041:AC-01](../specs/REQ-041.md), addresses: [REQ-041:AC-02](../specs/REQ-041.md), addresses: [REQ-041:AC-03](../specs/REQ-041.md), addresses: [REQ-041:AC-04](../specs/REQ-041.md), x-plan: [PLAN-033](../specs/PLAN-033.md) |
-| 逆引き関係 | requires ← [TASK-141](../specs/TASK-141.md) (`TASK-140`), requires ← [TASK-142](../specs/TASK-142.md) (`TASK-140`) |
+| 逆引き関係 | requires ← [TASK-141](TASK-141.md) (`TASK-140`), requires ← [TASK-142](TASK-142.md) (`TASK-140`) |
 
 
 # TASK-140 bitz-sdd 受入れ fixture の toolVersion を {{toolVersion}} プレースホルダ照合へ移行する

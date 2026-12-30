@@ -14,7 +14,7 @@
 | 状態 | `active` |
 | 元パス | `.spec/plans/PLAN-033.md` |
 | 宣言関係 | exit: [REQ-041](REQ-041.md), exit: [REQ-042](REQ-042.md), exit: [REQ-043](REQ-043.md), related: [REQ-041](REQ-041.md), related: [REQ-042](REQ-042.md), related: [REQ-043](REQ-043.md) |
-| 逆引き関係 | x-plan ← [TASK-140](../archive/TASK-140.md) (`PLAN-033`), x-plan ← [TASK-141](TASK-141.md) (`PLAN-033`), x-plan ← [TASK-142](TASK-142.md) (`PLAN-033`) |
+| 逆引き関係 | x-plan ← [TASK-140](../archive/TASK-140.md) (`PLAN-033`), x-plan ← [TASK-141](../archive/TASK-141.md) (`PLAN-033`), x-plan ← [TASK-142](../archive/TASK-142.md) (`PLAN-033`) |
 
 
 # PLAN-033 bitz-sdd の運用改善（#641・#640・#637）とレビュー・証拠運用の効果確認
