@@ -12,6 +12,7 @@ metadata:
 判定はbitz-core 1.1.0の公開CLIへ委ねる。意味の承認、独自の合否、実装や出荷の許可を作らない。
 
 既存のPLANの進捗・着手可否の照会や作業の記録だけなら `sdd-track` に渡す。未導入なら[単独の照会と記録](../sdd-implement/references/extension-cli.md#単独の照会と記録)に従い、指定された操作だけで終了する。
+常に守る決まりを、プロジェクトの規則の文書に入れるか、更新するか、消す依頼は、[入れる手順](../sdd-implement/references/standing-rules-setup.md)だけに従う。承認を得るまで書かない。
 
 ## 起点と権限を確認する
 
