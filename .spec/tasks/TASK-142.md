@@ -11,6 +11,7 @@ relations:
     - REQ-043:AC-05
   requires:
     - TASK-140
+    - TASK-141
 changes:
   - "plugins/bitz-sdd/"
   - "fixtures/bitz-sdd/"
@@ -33,12 +34,12 @@ x-risk: Q2
 
 構造メモ:
 
-- 責務: `journal-entry.schema.json` に `再確認` と `$defs/rules/const/closedAllowedStatuses`（`["訂正", "再確認"]`）を定義する。外殻の `bitz_sdd.schemas` がこの定数を読み込み、純粋核の `bitz_sdd.journal_rules`・`bitz_sdd.plan_status`・`bitz_sdd.journal_reason` が完了済み追記許可判定・表示変換・理由項目名分離を行う。外殻の `bitz_sdd.journal_add` と `bitz_sdd.cli` が書込み許可判定とヘルプ文言を更新する。
-- 境界: 既存の純粋核（`journal_rules.py`・`journal_reason.py`・`plan_status.py`）に判定ロジックを留め、スキーマ読込とファイル書込みは外殻（`schemas.py`・`journal_add.py`・`cli.py`）に置く。
+- 責務: `journal-entry.schema.json` に `再確認` と `$defs/rules/const/closedAllowedStatuses`（`["訂正", "再確認"]`）を定義する。外殻の `bitz_sdd.schemas` がこの定数を読み込み、純粋核（新設の `bitz_sdd.journal_status` または `bitz_sdd.journal_reason` の拡張）が完了済み追記許可判定・`open` TASK 表示変換・理由項目名分離を行う。外殻の `bitz_sdd.journal_rules`・`bitz_sdd.plan_status`・`bitz_sdd.journal_add`・`bitz_sdd.cli` が純粋核を呼び出して検査・表示・書込み許可判定・ヘルプ文言を更新する。
+- 境界: 判定・変換の純粋ロジックは I/O を持たない純粋核に留め（新設時は `tests/tools/arch-config.json` の `pureCore` へ登録）、スキーマ読込・ファイル走査・書込みは外殻（`schemas.py`・`journal_rules.py`・`plan_status.py`・`journal_add.py`・`cli.py`）に置く。
 - 試験の層: 完了済み追記許可判定・`open` TASK 表示（`再確認` → `未着手`）・`再確認` 時の理由項目名（`止まった理由` 維持）は `unit` 層（`tests/unit/bitz-sdd/`、`UnitRunner`）で検証する。実ワークスペースでの `journal add --status 再確認`・`--did` 必須拒否・`lint`・`plan status`・スキーマ定数・`0.23.0` 版整合は `integration` 層（`tests/bitz-sdd/`）および受入れ fixture（`fixtures/bitz-sdd/cases/JOURNAL-*`）で検証する。
 
 ## Completion Criteria
 
-- 仕様（`04_journal.md`・`08_plan_status.md`・`09_write_commands.md`）・スキーマ・実装・単体/結合試験・新規 fixture および `0.23.0` 版更新が完了し、既存 944 件の fixture を書き換えずに `run_fixtures.py --jobs 6` が全件通過する
+- 仕様（`01_共通契約.md` §3・§7、`04_journal.md`、`08_plan_status.md`、`09_write_commands.md`）・スキーマ・実装・単体/結合試験・`fixtures/bitz-sdd/plan_reference.py`・新規 fixture および `0.23.0` 版更新が完了し、既存 944 件の fixture を書き換えずに `run_fixtures.py --jobs 6` が全件通過する
 - `REQ-043.md` の `tests` に試験を登録し、`bitz-sdd record verify TASK-142` が `passed` で記録されている
 - `TASK-141` と同一 PR に束ねた最終の証拠レビューを含め、品質計画・不変所見ファイル（`round-<回>.md`）・独立品質レビュー（`review.json`）が #638・#639 新運用に沿って記録され、`critical`・`major` が残っていない

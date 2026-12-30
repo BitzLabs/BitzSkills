@@ -31,7 +31,7 @@
 
 ## Completion Criteria
 
-- `plugins/bitz-sdd/spec/03_fixtureの形式.md`、`validate_fixtures.py`、`run_fixtures.py`、`test_fixture_tools.py`、および 944 件の `expected.json` が更新され、`validate_fixtures.py` と `run_fixtures.py --jobs 6`（`--hash-seed` 変更含む）が全件通過する
+- `plugins/bitz-sdd/spec/03_fixtureの形式.md`、`validate_fixtures.py`、`run_fixtures.py`、`test_fixture_tools.py`、`fixtures/bitz-sdd/cases/README.md`、`agents/release.md`、および 944 件の `expected.json` が更新され、`validate_fixtures.py` と `run_fixtures.py --jobs 6`（`--hash-seed` 変更含む）が全件通過する
 - `REQ-041.md` の `tests` に試験を登録し、`bitz-sdd record verify TASK-140` が `passed` で記録されている
 - 品質計画（`plan.json`）・不変所見ファイル（`round-<回>.md`）・独立品質レビュー（`review.json`）が #638 新運用に沿って記録され、`critical`・`major` が残っていない
 

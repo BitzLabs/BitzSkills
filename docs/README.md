@@ -1435,6 +1435,7 @@ graph LR
   TASK_142 -->|x-plan| PLAN_033
   TASK_142 -->|addresses| REQ_043
   TASK_142 -->|requires| TASK_140
+  TASK_142 -->|requires| TASK_141
   TECH_001 -->|related| REQ_009
   TECH_001 -->|related| REQ_015
   TECH_001 -->|related| REQ_018
