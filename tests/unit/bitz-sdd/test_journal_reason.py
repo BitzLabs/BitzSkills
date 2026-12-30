@@ -41,8 +41,8 @@ class ResolveJournalOptionItemsTest(unittest.TestCase):
                 self.assertEqual(resolved, expected)
 
     def test_non_correction_statuses_keep_stop_reason_item(self) -> None:
-        """AC-02: 停止・進行中・完了待ち・未指定・空・未知状態では 止まった理由 のまま表の順を保つ。"""
-        for status in ("停止", "進行中", "完了待ち", " 停止 ", None, "", "   ", "未知の状態", "訂正中"):
+        """AC-02 / REQ-043:AC-03: 停止・進行中・完了待ち・再確認・未指定・空・未知状態では 止まった理由 のまま表の順を保つ。"""
+        for status in ("停止", "進行中", "完了待ち", "再確認", " 再確認 ", " 停止 ", None, "", "   ", "未知の状態", "訂正中"):
             with self.subTest(status=status):
                 resolved = resolve_journal_option_items(
                     DEFAULT_OPTIONS,

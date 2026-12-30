@@ -10,6 +10,7 @@ from bitz_sdd.config import ExtensionConfig
 from bitz_sdd.coredocs import TASKS, CoreDocument
 from bitz_sdd.diagnostics import Collector
 from bitz_sdd.journal import JournalReadError, JournalScan, JournalText, read_journal_bytes
+from bitz_sdd.journal_status import is_closed_append_allowed
 from bitz_sdd.schemas import Schemas
 from bitz_sdd.suggestions import Suggester, add_broken_links
 
@@ -143,16 +144,21 @@ class JournalRules:
         assert self.snapshot is not None
         closed_ids = journal_module.closed_task_ids(self.schemas, self.snapshot.tasks.values())
         base = self.base_journals()
+        allowed = self.schemas.journal_closed_allowed_statuses
+        allowed_label = "・".join(allowed)
         for journal in self.scan.journals:
             if journal.content is None or journal.task_id not in closed_ids:
                 continue
             base_journal = base.get(journal.name)
             start = len(base_journal.records) if base_journal is not None else 0
             for record in journal.content.records[start:]:
-                if record.items.get(self.schemas.journal_status_item) != self.schemas.journal_correction_status:
+                if not is_closed_append_allowed(
+                    record.items.get(self.schemas.journal_status_item),
+                    closed_allowed_statuses=allowed,
+                ):
                     self.add(
                         "JOURNAL-CLOSED",
                         journal.path,
-                        f"完了した TASK の JOURNAL に、{self.schemas.journal_correction_status}でない記録を追記した",
+                        f"完了した TASK の JOURNAL に、{allowed_label}でない記録を追記した",
                         record.line_number(),
                     )

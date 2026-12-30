@@ -29,15 +29,6 @@
 | `REQ-040:AC-16` | [REQ-040](specs/REQ-040.md) | `Skills` | 応答: AC-03〜AC-06、AC-10、AC-17、AC-18 を求めない |
 | `REQ-040:AC-17` | [REQ-040](specs/REQ-040.md) | `Skills` | 応答: 道具が示す、記録から仕様への逆向きのつながりを使い、仕様に記録への参照を書き足さないことを求める。つながりが出ない仕様（用語集、スキーマなど）では、記録を内容の語で探すことを求める |
 | `REQ-040:AC-18` | [REQ-040](specs/REQ-040.md) | `Skills` | 応答: その ADR から仕様への関係があることを確かめ、なければ、ADR のフロントマターの関係に加えることを求める。ADR の本文は変えない |
-| `REQ-042:AC-01` | [REQ-042](specs/REQ-042.md) | `CoreArgvResolver` | 応答: 従来どおり ["bitz"] を返す |
-| `REQ-042:AC-02` | [REQ-042](specs/REQ-042.md) | `CoreArgvResolver` | 応答: POSIX 規則（shlex.split(..., posix=True)）で引数列へ分割し、空白を含む実行パスや引数を 1 つの要素として保持し、シェルを介さずに起動する（;・\|・$(...) 等はシェル解釈しない） |
-| `REQ-042:AC-03` | [REQ-042](specs/REQ-042.md) | `CoreArgvResolver` | 応答: 例外で異常終了せず、Core 起動不能（EXT-CORE-UNAVAILABLE、終了コード 3）として報告する |
-| `REQ-042:AC-04` | [REQ-042](specs/REQ-042.md) | `CoreArgvResolver` | 制約: bitz-sdd --help の BITZ_SDD_CORE 説明と plugins/bitz-sdd/spec/01_共通契約.md §4.1 が引用符解釈とシェル不使用を一致して説明し、PYTHONHASHSEED の違いによらず同一の結果を返す |
-| `REQ-043:AC-01` | [REQ-043](specs/REQ-043.md) | `JournalReverifyStatus` | 応答: 追記を許可して状態 再確認 の記録を末尾へ書き出し、--did が欠けている場合は必須項目の不足として拒否する（引数の誤り、終了コード 4） |
-| `REQ-043:AC-02` | [REQ-043](specs/REQ-043.md) | `JournalReverifyStatus` | 応答: 基準版より後に追記された記録の 状態 が 訂正 または 再確認 であれば JOURNAL-CLOSED 違反にせず、それ以外の状態（進行中・停止・完了待ち）は従来どおり JOURNAL-CLOSED（error）とする |
-| `REQ-043:AC-03` | [REQ-043](specs/REQ-043.md) | `JournalReverifyStatus` | 応答: REQ-033 の 訂正 状態との分離を維持し、--reason は従来どおり - 止まった理由: ... として書き出す |
-| `REQ-043:AC-04` | [REQ-043](specs/REQ-043.md) | `JournalReverifyStatus` | 応答: その状態が 再確認 のときは 訂正 と同じく表示を 未着手 とする |
-| `REQ-043:AC-05` | [REQ-043](specs/REQ-043.md) | `JournalReverifyStatus` | 制約: journal-entry.schema.json の 状態 列挙に 再確認 を追加し、完了済み TASK へ追記できる状態の正本（$defs/rules/const/closedAllowedStatuses）を実装が参照し、PYTHONHASHSEED の違いによらず同一の JSON 出力を返す |
 
 ## 未解決の問い・検討
 
