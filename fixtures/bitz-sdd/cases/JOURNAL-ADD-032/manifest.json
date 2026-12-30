@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "1.0",
+  "id": "JOURNAL-ADD-032",
+  "description": "基準版で cancelled の TASK に journal add --status 再確認 --did ... --reason ... を実行すると追記が許可され、--reason は 訂正の理由 ではなく 止まった理由 として書き出される",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "journal",
+    "add",
+    "TASK-001",
+    "--status",
+    "再確認",
+    "--did",
+    "取りやめ時の前提を再確認した",
+    "--reason",
+    "依存仕様が未確定のままだった",
+    "--at",
+    "2026-12-13T10:00+09:00",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

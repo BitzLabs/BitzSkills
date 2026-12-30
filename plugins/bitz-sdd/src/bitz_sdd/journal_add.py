@@ -15,6 +15,7 @@ from bitz_sdd.coredocs import TASKS, CoreDocument, scan_core_documents
 from bitz_sdd.coreversion import CoreVersion
 from bitz_sdd.diagnostics import Collector
 from bitz_sdd.journal import JournalFile, JournalReadError, Record, read_journal_bytes
+from bitz_sdd.journal_status import is_closed_append_allowed
 from bitz_sdd.listing import lstat_or_none
 from bitz_sdd.records import RecordInvalid, RecordMissing, open_regular
 from bitz_sdd.schemas import Schemas
@@ -164,9 +165,13 @@ def run_journal_add(start: Path, task_id: str, items: Mapping[str, str], at: str
 
     # 3. 完了した TASK への追記
     position = (*schemas.journal_dir.split("/"), f"{task_id}.md")
-    correction = schemas.journal_correction_status
-    if items[schemas.journal_status_item] != correction and is_closed(root, schemas, tasks[0]):
-        return stop(WriteRefused(position, f"{task_id} は完了している。{correction}の記録だけを書ける"))
+    allowed = schemas.journal_closed_allowed_statuses
+    if not is_closed_append_allowed(
+        items[schemas.journal_status_item],
+        closed_allowed_statuses=allowed,
+    ) and is_closed(root, schemas, tasks[0]):
+        allowed_label = "・".join(allowed)
+        return stop(WriteRefused(position, f"{task_id} は完了している。{allowed_label}の記録だけを書ける"))
 
     # 4と5. 確かめて書く
     try:

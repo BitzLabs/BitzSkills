@@ -806,9 +806,9 @@ class Evaluation:
         if path.is_file() and not path.read_bytes().startswith(b"\xef\xbb\xbf"):
             for section in re.split(r"(?m)^ {0,3}##[ \t]", path.read_text(encoding="utf-8"))[1:]:
                 match = re.search(r"(?m)^- 状態[:：][ \t]?(.*)$", section)
-                if match and match.group(1).strip() in ("進行中", "停止", "完了待ち", "訂正"):
+                if match and match.group(1).strip() in ("進行中", "停止", "完了待ち", "訂正", "再確認"):
                     state = match.group(1).strip()
-        return "未着手" if state in (None, "訂正") else state
+        return "未着手" if state in (None, "訂正", "再確認") else state
 
     def next_tasks(self, plan_id: str, plan: dict) -> list[dict]:
         """着手できる TASK（§8.2）。"""

@@ -10,6 +10,7 @@ from typing import Any
 from bitz_sdd import __version__
 from bitz_sdd.coredocs import CoreDocument
 from bitz_sdd.diagnostics import STATUS_EXIT, Collector
+from bitz_sdd.journal_status import resolve_open_task_display
 from bitz_sdd.lint import run_lint_session
 from bitz_sdd.plan_eval import FAILED, PASSED, ConditionOutcome, Evaluator, current_phase, has_pass_record
 from bitz_sdd.plans import PlanDocument, target_plan
@@ -204,4 +205,8 @@ def display(evaluator: Evaluator, task: CoreDocument) -> str:
                 value = record.items.get(schemas.journal_status_item)
                 if value in schemas.journal_statuses:
                     last = value
-    return DISPLAY_NOT_STARTED if last is None or last == schemas.journal_correction_status else last
+    return resolve_open_task_display(
+        last,
+        closed_allowed_statuses=schemas.journal_closed_allowed_statuses,
+        not_started_display=DISPLAY_NOT_STARTED,
+    )

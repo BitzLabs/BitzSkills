@@ -213,7 +213,7 @@ TASK ごとに Core の `verify` を実行し、その結果を、08_plan_status
 | `--status` | `状態` |
 | `--did` | `行ったこと` |
 | `--result` | `検証と結果` |
-| `--reason` | `止まった理由`（`--status` の前後の空白を除いた値が `訂正` なら `訂正の理由`。0.21.0、REQ-033） |
+| `--reason` | `止まった理由`（`--status` の前後の空白を除いた値が `訂正` なら `訂正の理由`。0.21.0、REQ-033。`再確認` では `止まった理由` を維持。0.23.0、REQ-043） |
 | `--resume` | `再開の条件` |
 | `--next` | `次に行うこと` |
 | `--summary` | `要約` |
@@ -239,7 +239,7 @@ TASK ごとに Core の `verify` を実行し、その結果を、08_plan_status
 
 ### 4.3 完了した TASK
 
-`--status` が `訂正` でない場合に、その TASK が完了していれば、`EXT-WRITE-REFUSED`（パスは JOURNAL のパス）を返す。完了しているかは、次のとおり決める。
+`--status` が `訂正` でも `再確認` でもない場合に、その TASK が完了していれば、`EXT-WRITE-REFUSED`（パスは JOURNAL のパス）を返す。完了しているかは、次のとおり決める。
 
 - `HEAD` の版の TASK（04_journal §6 の基準版の TASK の読み方で、`--base` を指定しない場合）のうち、同じ `id` のもののどれかの `status` が `done` か `cancelled` なら、完了している。
   `HEAD` の版にその TASK がないか、すべて `open` なら、完了していない（同じ変更の中で TASK を `done` にして最後の記録を書けるようにする。04_journal §6.2 と同じ）。

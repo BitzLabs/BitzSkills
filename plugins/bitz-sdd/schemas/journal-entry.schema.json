@@ -13,7 +13,8 @@
         "進行中",
         "停止",
         "完了待ち",
-        "訂正"
+        "訂正",
+        "再確認"
       ]
     },
     "行ったこと": {
@@ -122,6 +123,10 @@
         "stopReasonItem": "止まった理由",
         "correctionReasonItem": "訂正の理由",
         "correctionStatus": "訂正",
+        "closedAllowedStatuses": [
+          "訂正",
+          "再確認"
+        ],
         "closedTaskStatuses": [
           "done",
           "cancelled"

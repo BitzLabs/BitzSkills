@@ -1,4 +1,4 @@
-<!-- bitz-sdd:standing-rules:begin 0.22.3 -->
+<!-- bitz-sdd:standing-rules:begin 0.23.0 -->
 ## 常に守る決まり（bitz-sdd）
 
 仕様、検証、作業の委譲についての守り。スキルが選ばれなくても従う。

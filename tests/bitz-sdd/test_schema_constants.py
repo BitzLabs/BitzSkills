@@ -51,7 +51,7 @@ class Versions(unittest.TestCase):
         pyproject = tomllib.loads((PLUGIN / "pyproject.toml").read_text(encoding="utf-8"))
         plugin = json.loads((PLUGIN / "plugin.json").read_text(encoding="utf-8"))
         compatibility = json.loads((PLUGIN / "core-compatibility.json").read_text(encoding="utf-8"))
-        self.assertEqual(bitz_sdd.__version__, "0.22.3")
+        self.assertEqual(bitz_sdd.__version__, "0.23.0")
         self.assertEqual(pyproject["project"]["version"], bitz_sdd.__version__)
         self.assertEqual(plugin["version"], bitz_sdd.__version__)
         self.assertEqual(compatibility["pluginVersion"], bitz_sdd.__version__)
@@ -105,6 +105,7 @@ class NoDuplicatedConstants(unittest.TestCase):
             "停止",
             "完了待ち",
             "訂正",
+            "再確認",
             "止まった理由",
             "訂正の理由",
             "要約",
@@ -274,6 +275,66 @@ class BehaviourFollowsSchema(unittest.TestCase):
         self.assertIn(("JOURNAL-FORMAT", journal, 3), self.lint_with(year_range))
         self.assertIn(("JOURNAL-SIZE", journal, None), self.lint_with(entries))
         self.assertIn(("JOURNAL-ENTRY", journal, 7), self.lint_with(statuses))
+
+    def test_journal_closed_allowed_statuses_follows_schema(self) -> None:
+        """REQ-043:AC-05: closedAllowedStatuses の変更に lint・journal add・plan status が追従する。"""
+        self.ws.git("init", "-q")
+        self.ws.write(".spec/tasks/TASK-001.md", "---\nid: TASK-001\nstatus: done\n---\n\n# TASK-001 作業\n")
+        self.ws.write(
+            ".spec/journal/TASK-001.md",
+            "# TASK-001 経過の記録\n\n## 2026-01-01T00:00Z\n- 状態: 進行中\n- 行ったこと: 初回\n",
+        )
+        self.ws.commit_all("base")
+
+        def only_correction(documents: dict[str, dict[str, Any]]) -> None:
+            documents["journal-entry.schema.json"]["$defs"]["rules"]["const"]["closedAllowedStatuses"] = ["訂正"]
+
+        restricted, directory = modified_schemas(only_correction)
+        self.dirs.append(directory)
+
+        # スキーマから 再確認 を外すと、完了済み TASK への journal add --status 再確認 は拒否される
+        refused_code, refused_out, _ = run_cli(
+            [
+                "journal",
+                "add",
+                "TASK-001",
+                "--status",
+                "再確認",
+                "--did",
+                "証拠を再確認した",
+                "--at",
+                "2026-01-02T00:00Z",
+                "--format",
+                "json",
+            ],
+            self.ws.root,
+            self.fake,
+            restricted,
+        )
+        self.assertEqual(refused_code, 3)
+        self.assertEqual([d["code"] for d in json.loads(refused_out)["diagnostics"]], ["EXT-WRITE-REFUSED"])
+
+        # 既定スキーマでは追記が通り、lint でも JOURNAL-CLOSED にならない
+        ok_code, _, err = run_cli(
+            [
+                "journal",
+                "add",
+                "TASK-001",
+                "--status",
+                "再確認",
+                "--did",
+                "証拠を再確認した",
+                "--at",
+                "2026-01-02T00:00Z",
+                "--format",
+                "json",
+            ],
+            self.ws.root,
+            self.fake,
+        )
+        self.assertEqual(ok_code, 0, err)
+        self.assertEqual([c for c in self.lint_with(None) if c[0] == "JOURNAL-CLOSED"], [])
+        self.assertIn(("JOURNAL-CLOSED", ".spec/journal/TASK-001.md", 7), self.lint_with(only_correction))
 
     def test_spike_root(self) -> None:
         self.ws.write("lab/x/README.md", "x")

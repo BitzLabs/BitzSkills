@@ -255,6 +255,7 @@ class Schemas:
         self.journal_stop_reason_item: str = journal["stopReasonItem"]
         self.journal_correction_reason_item: str = journal["correctionReasonItem"]
         self.journal_correction_status: str = journal["correctionStatus"]
+        self.journal_closed_allowed_statuses: list[str] = list(journal["closedAllowedStatuses"])
         self.closed_task_statuses: list[str] = list(journal["closedTaskStatuses"])
         self.open_task_status: str = journal["openTaskStatus"]
         self.journal_max_bytes: int = journal["documentMaxBytes"]
