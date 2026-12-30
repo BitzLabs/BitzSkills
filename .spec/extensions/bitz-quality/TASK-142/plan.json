@@ -1,0 +1,496 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "quality-plan",
+  "advisory": true,
+  "planningStatus": "proposed",
+  "subjectCommit": "4cbdbbd7066f8ad0834e3c0c3d16550a159289be",
+  "originIds": [
+    "REQ-043:AC-01",
+    "REQ-043:AC-02",
+    "REQ-043:AC-03",
+    "REQ-043:AC-04",
+    "REQ-043:AC-05"
+  ],
+  "goal": "JOURNAL の状態に「再確認」を追加して完了済み TASK 追記許可・JOURNAL-CLOSED・plan status 表示・スキーマ正本・受入れ fixture を整備し、bitz-sdd 0.23.0 へ版上げする（既存 944 件の expected.json 差分 0 件を実証する）",
+  "risk": {
+    "band": "Q2",
+    "rationale": "公開スキーマ（journal-entry.schema.json）・JOURNAL 状態語彙・lint/journal add/plan status の複数モジュールおよび bitz-sdd 0.23.0 へのマイナー版上げを伴うため Q2 とする",
+    "areas": {
+      "function": {
+        "minimumBand": "Q2",
+        "rationale": "完了済み追記許可・--did 必須・--reason 分離・plan status 表示のいずれも仕様逸脱があると運用記録が壊れる",
+        "openQuestions": []
+      },
+      "data": {
+        "minimumBand": "Q2",
+        "rationale": "journal-entry.schema.json に状態「再確認」と closedAllowedStatuses 定数を追加し、既存 JOURNAL との後方互換を保つ",
+        "openQuestions": []
+      },
+      "security": {
+        "minimumBand": "Q0",
+        "rationale": "新たなセキュリティ境界の追加はない",
+        "openQuestions": []
+      },
+      "compatibility": {
+        "minimumBand": "Q2",
+        "rationale": "既存の 4 状態（進行中・停止・完了待ち・訂正）および REQ-033 の訂正理由分離を維持し、0.23.0 版上げで既存 944 件の expected.json に差分が出ないことを確かめる",
+        "openQuestions": []
+      },
+      "reliability": {
+        "minimumBand": "Q2",
+        "rationale": "全受入れ fixture（新規 JOURNAL-* 含む）の 2 シード決定性と plan_reference.py 独立計算一致を保証する",
+        "openQuestions": []
+      },
+      "performance": {
+        "minimumBand": "Q0",
+        "rationale": "性能への影響はない",
+        "openQuestions": []
+      },
+      "supply-chain": {
+        "minimumBand": "Q1",
+        "rationale": "bitz-sdd 0.23.0 への版上げに伴い pyproject.toml・__init__.py・core-compatibility.json・uv.lock・plugin.json 等を整合させる",
+        "openQuestions": []
+      },
+      "operations": {
+        "minimumBand": "Q1",
+        "rationale": "仕様 4 文書（01・04・08・09）と --help・受入れ fixture を一致させる",
+        "openQuestions": []
+      }
+    },
+    "downgradeApproval": null
+  },
+  "flow": "full",
+  "independentReviewPlanned": true,
+  "evidencePlan": [
+    {
+      "evidenceId": "requirements",
+      "priority": "required",
+      "reason": "REQ-043:AC-01〜AC-05 および仕様 4 文書・journal-entry.schema.json への適合を確認する",
+      "checksCondition": "再確認の追記許可・--did 必須・JOURNAL-CLOSED 非発火・--reason 止まった理由維持・plan status 未着手表示・スキーマ定数参照・0.23.0 版整合・決定性をすべて満たす",
+      "method": "一次仕様と確定差分の直接検分",
+      "command": null,
+      "cwd": ".",
+      "safetyPrerequisites": [],
+      "owner": "reviewer"
+    },
+    {
+      "evidenceId": "unit-and-integration-tests",
+      "priority": "required",
+      "reason": "純粋核の判定ロジックと実ワークスペース上の journal add/lint/plan status・0.23.0 版整合を実証する",
+      "checksCondition": "tests/unit/bitz-sdd/（UnitRunner）、tests/bitz-sdd/、bitz-sdd record verify TASK-142 がすべて passed になる",
+      "method": "UnitRunner・integration 試験・record verify",
+      "command": [
+        "uv",
+        "run",
+        "--project",
+        "plugins/bitz-sdd",
+        "python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/bitz-sdd"
+      ],
+      "cwd": ".",
+      "safetyPrerequisites": [
+        "bitz verify TASK-142 --dry-run で登録コマンドを確認すること"
+      ],
+      "owner": "implementer"
+    },
+    {
+      "evidenceId": "fixture-audit-and-acceptance",
+      "priority": "required",
+      "reason": "新規 JOURNAL-* fixture と既存全ケースの監査・受入れ・決定性、および 0.23.0 版上げ時の既存 944 件無変更を実証する",
+      "checksCondition": "validate_fixtures.py、run_fixture_tests.py --target bitz-sdd、run_fixtures.py --jobs 6（2 シード）が全件通過し、既存 944 件の expected.json 差分が 0 件である",
+      "method": "fixture 監査・受入れ全件実行・git diff 確認",
+      "command": [
+        "uv",
+        "run",
+        "fixtures/bitz-sdd/validate_fixtures.py"
+      ],
+      "cwd": ".",
+      "safetyPrerequisites": [],
+      "owner": "implementer"
+    },
+    {
+      "evidenceId": "dependency-check",
+      "priority": "required",
+      "reason": "純粋核の依存の向き・循環なし・I/O なし、および plan_reference.py の bitz_sdd 非 import を機械検査する",
+      "checksCondition": "ArchCheck 違反 0 件および plan_reference.py に bitz_sdd import がない",
+      "method": "ArchCheck（tests/tools/arch_check.py）実行",
+      "command": [
+        "uv",
+        "run",
+        "--project",
+        "plugins/bitz-sdd",
+        "python",
+        "tests/tools/arch_check.py",
+        "--config",
+        "tests/tools/arch-config.json",
+        "--target",
+        "bitz-sdd"
+      ],
+      "cwd": ".",
+      "safetyPrerequisites": [],
+      "owner": "implementer"
+    },
+    {
+      "evidenceId": "branch-measurement",
+      "priority": "required",
+      "reason": "Q2 コード変更として純粋核の分岐カバレッジを計測する",
+      "checksCondition": "BranchCoverageCheck が閾値（100%）を満たす",
+      "method": "coverage 分岐計測",
+      "command": null,
+      "cwd": ".",
+      "safetyPrerequisites": [],
+      "owner": "implementer"
+    },
+    {
+      "evidenceId": "branch-explanation",
+      "priority": "required",
+      "reason": "通っていない分岐があれば理由を説明し、0 件なら 0 件であることを記録する",
+      "checksCondition": "未到達分岐 0 件または妥当な理由が独立レビュー記録に残っている",
+      "method": "計測結果と実装の直接照合",
+      "command": null,
+      "cwd": ".",
+      "safetyPrerequisites": [],
+      "owner": "reviewer"
+    },
+    {
+      "evidenceId": "diff-review",
+      "priority": "required",
+      "reason": "TASK-141・TASK-142 まとめ PR に対する独立品質レビュー（#638・#639 新運用）を完了する",
+      "checksCondition": "不変の round-<回>.md と review.json で critical/major 0 件の ready/ready_with_conditions を得る",
+      "method": "独立 reviewer による直接検分（会話を継がずに起動）",
+      "command": null,
+      "cwd": ".",
+      "safetyPrerequisites": [
+        "subjectCommit は実質変更の最終コミットに固定する"
+      ],
+      "owner": "reviewer"
+    }
+  ],
+  "coreResults": [
+    {
+      "operation": "context",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "bitz context TASK-142 --purpose interpret --format json",
+      "sha256": "f5b38d158bde5ebfcb1febad648aa925a084ffefcb357f66d2704b041f562376",
+      "subjectCommit": "4cbdbbd7066f8ad0834e3c0c3d16550a159289be",
+      "role": "current_gate",
+      "roleReason": "Core current_gate observation",
+      "argv": [
+        "bitz",
+        "context",
+        "TASK-142",
+        "--purpose",
+        "interpret",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "context",
+        "status": "passed",
+        "purpose": "interpret",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "roots": [
+          "TASK-142"
+        ],
+        "contextDigest": "sha256:29b8cce23a9f2e1330c743cd20c408b4926e3cc4d74c327800429641d49f8a13",
+        "revision": {
+          "commit": "4cbdbbd7066f8ad0834e3c0c3d16550a159289be",
+          "dirty": false
+        },
+        "resolution": {
+          "complete": true,
+          "documentCount": 6,
+          "unresolvedStrongRelations": 0
+        },
+        "projection": {
+          "detail": "standard",
+          "expanded": []
+        },
+        "documents": [
+          {
+            "id": "TASK-142",
+            "kind": "task",
+            "status": "open",
+            "role": "root",
+            "path": ".spec/tasks/TASK-142.md",
+            "projection": "full",
+            "reachedBy": [
+              "root"
+            ],
+            "statementRefs": [],
+            "frontmatter": {
+              "id": "TASK-142",
+              "title": "bitz-sdd journal に完了済み追記状態「再確認」を追加し 0.23.0 へ版上げする",
+              "status": "open",
+              "relations": {
+                "addresses": [
+                  "REQ-043:AC-01",
+                  "REQ-043:AC-02",
+                  "REQ-043:AC-03",
+                  "REQ-043:AC-04",
+                  "REQ-043:AC-05"
+                ],
+                "requires": [
+                  "TASK-140",
+                  "TASK-141"
+                ]
+              },
+              "changes": [
+                ".spec/extensions/bitz-quality/TASK-142/",
+                ".spec/extensions/bitz-sdd/TASK-142/",
+                ".spec/requirements/REQ-043.md",
+                "fixtures/bitz-sdd/",
+                "plugins/bitz-sdd/",
+                "tests/bitz-sdd/",
+                "tests/tools/arch-config.json",
+                "tests/unit/bitz-sdd/"
+              ]
+            },
+            "bodyText": "# TASK-142 bitz-sdd journal に完了済み追記状態「再確認」を追加し 0.23.0 へ版上げする\n\n## Objective\n\n`REQ-043` に沿って、JOURNAL の状態に `再確認` を追加し、完了済み TASK への追記許可・`lint` の `JOURNAL-CLOSED` 判定・`plan status` の表示・スキーマ正本・受入れ fixture を整備し、`bitz-sdd 0.23.0` へ版上げする。\n\n構造メモ:\n\n- 責務: `journal-entry.schema.json` に `再確認` と `$defs/rules/const/closedAllowedStatuses`（`[\"訂正\", \"再確認\"]`）を定義する。外殻の `bitz_sdd.schemas` がこの定数を読み込み、純粋核（新設の `bitz_sdd.journal_status` または `bitz_sdd.journal_reason` の拡張）が完了済み追記許可判定・`open` TASK 表示変換・理由項目名分離を行う。外殻の `bitz_sdd.journal_rules`・`bitz_sdd.plan_status`・`bitz_sdd.journal_add`・`bitz_sdd.cli` が純粋核を呼び出して検査・表示・書込み許可判定・ヘルプ文言を更新する。\n- 境界: 判定・変換の純粋ロジックは I/O を持たない純粋核に留め（新設時は `tests/tools/arch-config.json` の `pureCore` へ登録）、スキーマ読込・ファイル走査・書込みは外殻（`schemas.py`・`journal_rules.py`・`plan_status.py`・`journal_add.py`・`cli.py`）に置く。\n- 試験の層: 完了済み追記許可判定・`open` TASK 表示（`再確認` → `未着手`）・`再確認` 時の理由項目名（`止まった理由` 維持）は `unit` 層（`tests/unit/bitz-sdd/`、`UnitRunner`）で検証する。実ワークスペースでの `journal add --status 再確認`・`--did` 必須拒否・`lint`・`plan status`・スキーマ定数・`0.23.0` 版整合は `integration` 層（`tests/bitz-sdd/`）および受入れ fixture（`fixtures/bitz-sdd/cases/JOURNAL-*`）で検証する。\n\n## Completion Criteria\n\n- 仕様（`01_共通契約.md` §3・§7、`04_journal.md`、`08_plan_status.md`、`09_write_commands.md`）・スキーマ・実装・単体/結合試験・`fixtures/bitz-sdd/plan_reference.py`・新規 fixture および `0.23.0` 版更新が完了し、既存 944 件の fixture を書き換えずに `run_fixtures.py --jobs 6` が全件通過する\n- `REQ-043.md` の `tests` に試験を登録し、`bitz-sdd record verify TASK-142` が `passed` で記録されている\n- `TASK-141` と同一 PR に束ねた最終の証拠レビューを含め、品質計画・不変所見ファイル（`round-<回>.md`）・独立品質レビュー（`review.json`）が #638・#639 新運用に沿って記録され、`critical`・`major` が残っていない\n",
+            "untrustedText": true
+          },
+          {
+            "id": "REQ-043",
+            "kind": "requirement",
+            "status": "approved",
+            "role": "requirement",
+            "path": ".spec/requirements/REQ-043.md",
+            "projection": "full",
+            "reachedBy": [
+              "addresses:TASK-142"
+            ],
+            "statementRefs": [
+              "REQ-043:AC-01",
+              "REQ-043:AC-02",
+              "REQ-043:AC-03",
+              "REQ-043:AC-04",
+              "REQ-043:AC-05"
+            ],
+            "frontmatter": {
+              "id": "REQ-043",
+              "title": "bitz-sdd journal で完了済み TASK への追記に状態「再確認」を選べるようにする",
+              "status": "approved",
+              "relations": {
+                "related": [
+                  "REQ-033"
+                ]
+              }
+            },
+            "bodyText": "# REQ-043 bitz-sdd journal で完了済み TASK への追記に状態「再確認」を選べるようにする\n\n## Intent\n\n現行の `bitz-sdd journal add` と `bitz-sdd lint`（`JOURNAL-CLOSED`）は、完了済み（`done` / `cancelled`）の TASK への追記として状態 `訂正` しか認めないため、誤りの訂正ではない事後の確かめ直しや品質証拠の再確認記録も `訂正` として書くしかなく事実とずれていた（GitHub Issue #637）。\nJOURNAL の状態に `再確認` を追加し、完了済み TASK への追記として `訂正` と `再確認` の両方を区別して記録できるようにする。動作の詳細は `plugins/bitz-sdd/spec/04_journal.md`・`08_plan_status.md`・`09_write_commands.md` および `journal-entry.schema.json` を正本とする。\n\n本 REQ で使う語は次のとおりとする。\n\n- JournalReverifyStatus: `bitz-sdd journal add`、`bitz-sdd lint`、および `bitz-sdd plan status` における状態 `再確認` の扱い\n\n## Acceptance Criteria\n\n- [REQ-043:AC-01] [ACTOR:JournalReverifyStatus] [WHEN] 完了済み（`done` または `cancelled`）の TASK に対して `bitz-sdd journal add <TASK-ID> --status 再確認 --did <文>` を実行した場合 [MUST] [THEN] 追記を許可して状態 `再確認` の記録を末尾へ書き出し、`--did` が欠けている場合は必須項目の不足として拒否する（引数の誤り、終了コード 4）。\n- [REQ-043:AC-02] [ACTOR:JournalReverifyStatus] [WHEN] `bitz-sdd lint` が基準版で `done` または `cancelled` の TASK の JOURNAL を検査する場合 [MUST] [THEN] 基準版より後に追記された記録の `状態` が `訂正` または `再確認` であれば `JOURNAL-CLOSED` 違反にせず、それ以外の状態（`進行中`・`停止`・`完了待ち`）は従来どおり `JOURNAL-CLOSED`（error）とする。\n- [REQ-043:AC-03] [ACTOR:JournalReverifyStatus] [WHEN] `bitz-sdd journal add` に `--status 再確認` と `--reason <文>` を指定した場合 [MUST] [THEN] `REQ-033` の `訂正` 状態との分離を維持し、`--reason` は従来どおり `- 止まった理由: ...` として書き出す。\n- [REQ-043:AC-04] [ACTOR:JournalReverifyStatus] [WHEN] `bitz-sdd plan status` が `open` の TASK の最後の状態を持つ JOURNAL 記録を評価する場合 [MUST] [THEN] その状態が `再確認` のときは `訂正` と同じく表示を `未着手` とする。\n- [REQ-043:AC-05] [ACTOR:JournalReverifyStatus] [ALWAYS] [MUST] [CONSTRAINT] `journal-entry.schema.json` の `状態` 列挙に `再確認` を追加し、完了済み TASK へ追記できる状態の正本（`$defs/rules/const/closedAllowedStatuses`）を実装が参照し、`PYTHONHASHSEED` の違いによらず同一の JSON 出力を返す。\n\n## Verification\n\n- 完了済み追記許可状態の判定・`open` TASK 表示変換・理由項目名分離（`再確認` 時に `止まった理由` を維持）の純粋ロジックは `unit` 層（`tests/unit/bitz-sdd/`、`UnitRunner`）で検証する。\n- 実際のワークスペース上での `journal add --status 再確認`（`done` / `cancelled` 許可、`--did` 必須拒否、`lint` の `JOURNAL-CLOSED` 非発火、`plan status` の表示、スキーマ定数整合、決定性）は `integration` 層（`tests/bitz-sdd/`）および受入れ fixture（`fixtures/bitz-sdd/cases/JOURNAL-*`）で検証する。\n",
+            "untrustedText": true
+          },
+          {
+            "id": "TASK-140",
+            "kind": "task",
+            "status": "done",
+            "role": "work",
+            "path": ".spec/tasks/TASK-140.md",
+            "projection": "full",
+            "reachedBy": [
+              "requires:TASK-141",
+              "requires:TASK-142"
+            ],
+            "statementRefs": [],
+            "frontmatter": {
+              "id": "TASK-140",
+              "title": "bitz-sdd 受入れ fixture の toolVersion を {{toolVersion}} プレースホルダ照合へ移行する",
+              "status": "done",
+              "relations": {
+                "addresses": [
+                  "REQ-041:AC-01",
+                  "REQ-041:AC-02",
+                  "REQ-041:AC-03",
+                  "REQ-041:AC-04"
+                ]
+              },
+              "changes": [
+                ".spec/extensions/bitz-quality/TASK-140/",
+                ".spec/extensions/bitz-sdd/TASK-140/",
+                ".spec/requirements/REQ-041.md",
+                "agents/release.md",
+                "fixtures/bitz-sdd/",
+                "plugins/bitz-sdd/spec/03_fixtureの形式.md"
+              ]
+            },
+            "bodyText": "# TASK-140 bitz-sdd 受入れ fixture の toolVersion を {{toolVersion}} プレースホルダ照合へ移行する\n\n## Objective\n\n`REQ-041` に沿って、`fixtures/bitz-sdd/` の監査・実行道具と全 944 件の `expected.json` を `\"{{toolVersion}}\"` プレースホルダ照合へ移行し、動作変更のない版上げ時に 944 ファイルの一括書き換えを不要にする。\n\n構造メモ:\n\n- 責務: `fixtures/bitz-sdd/validate_fixtures.py` は `expected.json` の `result.toolVersion` が `\"{{toolVersion}}\"` であることを必須として直書き版を拒否し、スキーマ検証時のみ仮 semver へ置換する。`fixtures/bitz-sdd/run_fixtures.py` は起動時に 1 回 `--cli --version` から版文字列を取得・検証し、比較時に `expected[\"result\"][\"toolVersion\"]` へ差し込んで厳密一致を検査する。\n- 境界: `validate_fixtures.py`・`run_fixtures.py` は `bitz_sdd` を import しない独立道具（ADR-049/099）を維持する。版文字列の構文抽出・プレースホルダ置換の純粋ロジックと、CLI 起動（`subprocess.run`）の外殻を分けて実装する。\n- 試験の層: `REQ-041:AC-01`〜`AC-04` の版抽出・不正出力拒否・直書き版拒否・不一致検出は `fixtures/bitz-sdd/tests/test_fixture_tools.py` で検証し、全ケースの静的監査（`validate_fixtures.py`）と受入れ実行（`run_fixtures.py --jobs 6`、および `--hash-seed` 変更）で結合検証する。\n\n## Completion Criteria\n\n- `plugins/bitz-sdd/spec/03_fixtureの形式.md`、`validate_fixtures.py`、`run_fixtures.py`、`test_fixture_tools.py`、`fixtures/bitz-sdd/cases/README.md`、`agents/release.md`、および 944 件の `expected.json` が更新され、`validate_fixtures.py` と `run_fixtures.py --jobs 6`（`--hash-seed` 変更含む）が全件通過する\n- `REQ-041.md` の `tests` に試験を登録し、`bitz-sdd record verify TASK-140` が `passed` で記録されている\n- 品質計画（`plan.json`）・不変所見ファイル（`round-<回>.md`）・独立品質レビュー（`review.json`）が #638 新運用に沿って記録され、`critical`・`major` が残っていない\n",
+            "untrustedText": true
+          },
+          {
+            "id": "TASK-141",
+            "kind": "task",
+            "status": "open",
+            "role": "work",
+            "path": ".spec/tasks/TASK-141.md",
+            "projection": "full",
+            "reachedBy": [
+              "requires:TASK-142"
+            ],
+            "statementRefs": [],
+            "frontmatter": {
+              "id": "TASK-141",
+              "title": "bitz-sdd の環境変数 BITZ_SDD_CORE で引用符を解釈して起動できるようにする",
+              "status": "open",
+              "relations": {
+                "addresses": [
+                  "REQ-042:AC-01",
+                  "REQ-042:AC-02",
+                  "REQ-042:AC-03",
+                  "REQ-042:AC-04"
+                ],
+                "requires": [
+                  "TASK-140"
+                ]
+              },
+              "changes": [
+                ".spec/extensions/bitz-quality/TASK-141/",
+                ".spec/extensions/bitz-sdd/TASK-141/",
+                ".spec/requirements/REQ-042.md",
+                "plugins/bitz-sdd/spec/01_共通契約.md",
+                "plugins/bitz-sdd/src/bitz_sdd/",
+                "tests/bitz-sdd/",
+                "tests/tools/arch-config.json",
+                "tests/unit/bitz-sdd/"
+              ]
+            },
+            "bodyText": "# TASK-141 bitz-sdd の環境変数 BITZ_SDD_CORE で引用符を解釈して起動できるようにする\n\n## Objective\n\n`REQ-042` に沿って、`BITZ_SDD_CORE` の引数列分割を POSIX 引用符解釈（`shlex.split(..., posix=True)`）へ改め、空白を含むパスや引用符付き引数を安全に起動できるようにし、構文誤り時は `EXT-CORE-UNAVAILABLE`（終了コード 3）で返す。\n\n構造メモ:\n\n- 責務: 新設または分離した純粋核（`bitz_sdd.core_argv` 等）は環境変数文字列を受け取り、`shlex.split(..., posix=True)` による分割と空・先頭空・構文誤りの判定を行う。外殻の `bitz_sdd.core` はその結果を使って `subprocess.run` でシェルを介さず起動し、分割不能時は `EXT-CORE-UNAVAILABLE` を報告する。`bitz_sdd.cli` は `--help` の説明文を更新する。\n- 境界: 純粋核は標準ライブラリ（`shlex` 等の I/O なし）のみに依存し、`tests/tools/arch-config.json` の `pureCore` へ登録する。プロセス起動と環境変数参照は外殻 `bitz_sdd.core` に留める。\n- 試験の層: `REQ-042:AC-01`〜`AC-03` の全境界ケース（未設定・空白のみ・単一/二重引用符・空白含むパス・エスケープ・シェルメタ文字・未閉鎖引用符・空引用符）は `unit` 層（`tests/unit/bitz-sdd/test_core_argv.py`、`UnitRunner`）で検証する。実プロセス起動・`EXT-CORE-UNAVAILABLE`（終了コード 3）・`--help` 文言は `integration` 層（`tests/bitz-sdd/test_cli.py`）で検証する。\n\n## Completion Criteria\n\n- `01_共通契約.md`・純粋核・`core.py`・`cli.py`・単体試験・結合試験が実装され、`ArchCheck` 違反 0 件・`BranchCoverageCheck` 確認・全 `bitz-sdd` 試験が通過している\n- `REQ-042.md` の `tests` に試験を登録し、`bitz-sdd record verify TASK-141` が `passed` で記録されている\n- 品質計画（`plan.json`）・不変所見ファイル（`round-<回>.md`）・独立品質レビュー（`review.json`）が #638・#639 新運用に沿って記録され、`critical`・`major` が残っていない\n",
+            "untrustedText": true
+          },
+          {
+            "id": "REQ-041",
+            "kind": "requirement",
+            "status": "approved",
+            "role": "requirement",
+            "path": ".spec/requirements/REQ-041.md",
+            "projection": "full",
+            "reachedBy": [
+              "addresses:TASK-140"
+            ],
+            "statementRefs": [
+              "REQ-041:AC-01",
+              "REQ-041:AC-02",
+              "REQ-041:AC-03",
+              "REQ-041:AC-04"
+            ],
+            "frontmatter": {
+              "id": "REQ-041",
+              "title": "bitz-sdd の受入れ fixture の toolVersion をプレースホルダで照合する",
+              "status": "approved",
+              "relations": {
+                "related": [
+                  "REQ-005"
+                ]
+              },
+              "tests": [
+                {
+                  "path": "fixtures/bitz-sdd/tests/test_fixture_tools.py",
+                  "covers": [
+                    "REQ-041:AC-01",
+                    "REQ-041:AC-02",
+                    "REQ-041:AC-03",
+                    "REQ-041:AC-04"
+                  ],
+                  "command": "integration-github"
+                }
+              ]
+            },
+            "bodyText": "# REQ-041 bitz-sdd の受入れ fixture の toolVersion をプレースホルダで照合する\n\n## Intent\n\n現行の `fixtures/bitz-sdd/` は、944 件の `expected.json` と `validate_fixtures.py` に `bitz-sdd` の具体的な版番号を直書きしているため、CLI の動作を変えない版上げでも毎回 944 ファイルの一括書き換えが必要になっている（GitHub Issue #641）。\n`toolVersion` の厳密な一致検査を維持したまま、期待値にプレースホルダ `\"{{toolVersion}}\"` を用い、実行時に `--cli` の `--version` から取得した版へ差し込んで照合できるようにする。動作の詳細は `plugins/bitz-sdd/spec/03_fixtureの形式.md` を正本とする。\n\n本 REQ で使う語は次のとおりとする。\n\n- SddFixtureTools: `fixtures/bitz-sdd/validate_fixtures.py`（監査）および `fixtures/bitz-sdd/run_fixtures.py`（受入れ実行・照合）\n- 版プレースホルダ: `expected.json` の `result.toolVersion` に書く文字列 `\"{{toolVersion}}\"`\n\n## Acceptance Criteria\n\n- [REQ-041:AC-01] [ACTOR:SddFixtureTools] [WHEN] `validate_fixtures.py` が `fixtures/bitz-sdd/cases/` の `expected.json` を監査する場合 [MUST] [THEN] `result.toolVersion` を持つケースでは値が版プレースホルダ `\"{{toolVersion}}\"` であることを必須とし、具体的な版番号（例: `\"0.22.3\"`）の直書きや別文字列を監査エラーとして検出し、スキーマ検証時は有効な semver 文字列へ仮置換してスキーマ適合を確かめる。\n- [REQ-041:AC-02] [ACTOR:SddFixtureTools] [WHEN] `run_fixtures.py` が受入れ試験を実行する場合 [MUST] [THEN] 起動時に 1 回 `--cli` に対して `--version` を実行して `bitz-sdd <semver>` の版文字列を取得し、取得できないか形式不正であれば終了コード非 0 で失敗させる。\n- [REQ-041:AC-03] [ACTOR:SddFixtureTools] [WHEN] `run_fixtures.py` が各ケースの実出力 `actual` と `expected[\"result\"]` を比較する場合 [MUST] [THEN] `expected[\"result\"][\"toolVersion\"]` の `\"{{toolVersion}}\"` を AC-02 で取得した版文字列へ差し込んだうえで `actual[\"toolVersion\"]` との厳密一致を比較し、不一致なら失敗とする。\n- [REQ-041:AC-04] [ACTOR:SddFixtureTools] [ALWAYS] [MUST] [CONSTRAINT] `validate_fixtures.py` と `run_fixtures.py` は `bitz_sdd` パッケージを import せず、既存の `{{commit:N}}` 差し込み規則およびスキーマ検証・決定性（`--hash-seed`）を維持する。\n\n## Verification\n\n- 版文字列の抽出・検証と `{{toolVersion}}` 差し込み・監査の境界ケース（直書き版拒否・不正 `--version` 出力拒否・版不一致検出）は、`fixtures/bitz-sdd/tests/test_fixture_tools.py` で検証する。\n- 全受入れケースの監査（`uv run fixtures/bitz-sdd/validate_fixtures.py`）と実行（`uv run fixtures/bitz-sdd/run_fixtures.py --jobs 6`、および `--hash-seed` 変更）の通過を確かめる。\n",
+            "untrustedText": true
+          },
+          {
+            "id": "REQ-042",
+            "kind": "requirement",
+            "status": "approved",
+            "role": "requirement",
+            "path": ".spec/requirements/REQ-042.md",
+            "projection": "full",
+            "reachedBy": [
+              "addresses:TASK-141"
+            ],
+            "statementRefs": [
+              "REQ-042:AC-01",
+              "REQ-042:AC-02",
+              "REQ-042:AC-03",
+              "REQ-042:AC-04"
+            ],
+            "frontmatter": {
+              "id": "REQ-042",
+              "title": "bitz-sdd の環境変数 BITZ_SDD_CORE で引用符を解釈して Core を起動する",
+              "status": "approved",
+              "relations": {
+                "related": [
+                  "REQ-005"
+                ]
+              }
+            },
+            "bodyText": "# REQ-042 bitz-sdd の環境変数 BITZ_SDD_CORE で引用符を解釈して Core を起動する\n\n## Intent\n\n現行の `bitz-sdd` は環境変数 `BITZ_SDD_CORE` を空白文字で単純分割しているため、空白を含むパスや引用符で囲んだ引数を指定すると Core を起動できない（GitHub Issue #640）。\nシェルを介さず直接起動する安全性を維持したまま、`BITZ_SDD_CORE` の値に POSIX 形式の引用符・エスケープ解釈（`shlex.split(..., posix=True)` 相当）を適用する。動作の詳細は `plugins/bitz-sdd/spec/01_共通契約.md` §4.1 を正本とする。\n\n本 REQ で使う語は次のとおりとする。\n\n- CoreArgvResolver: `bitz-sdd` が環境変数 `BITZ_SDD_CORE` から Core 起動用の引数列（argv）を解決する処理\n\n## Acceptance Criteria\n\n- [REQ-042:AC-01] [ACTOR:CoreArgvResolver] [WHEN] `BITZ_SDD_CORE` が未設定、空文字列、または空白文字のみの場合 [MUST] [THEN] 従来どおり `[\"bitz\"]` を返す。\n- [REQ-042:AC-02] [ACTOR:CoreArgvResolver] [WHEN] `BITZ_SDD_CORE` に単一引用符・二重引用符・バックスラッシュによるエスケープを含むコマンド列が指定された場合 [MUST] [THEN] POSIX 規則（`shlex.split(..., posix=True)`）で引数列へ分割し、空白を含む実行パスや引数を 1 つの要素として保持し、シェルを介さずに起動する（`;`・`|`・`$(...)` 等はシェル解釈しない）。\n- [REQ-042:AC-03] [ACTOR:CoreArgvResolver] [IF_ERROR] `BITZ_SDD_CORE` に閉じられていない引用符や末尾の単独バックスラッシュなど構文誤りがある場合、または分割結果が空・先頭要素が空文字列の場合 [MUST] [THEN] 例外で異常終了せず、Core 起動不能（`EXT-CORE-UNAVAILABLE`、終了コード 3）として報告する。\n- [REQ-042:AC-04] [ACTOR:CoreArgvResolver] [ALWAYS] [MUST] [CONSTRAINT] `bitz-sdd --help` の `BITZ_SDD_CORE` 説明と `plugins/bitz-sdd/spec/01_共通契約.md` §4.1 が引用符解釈とシェル不使用を一致して説明し、`PYTHONHASHSEED` の違いによらず同一の結果を返す。\n\n## Verification\n\n- `BITZ_SDD_CORE` の純粋な分割・構文誤り検出ロジック（未設定・空白のみ・単一/二重引用符・空白含むパス・エスケープ・シェルメタ文字・未閉鎖引用符・空引用符）は `unit` 層（`tests/unit/bitz-sdd/test_core_argv.py`、`UnitRunner`）で検証する。\n- 実際のワークスペース上での空白入りパス起動、未閉鎖引用符での `EXT-CORE-UNAVAILABLE`（終了コード 3）、`--help` 文言整合は `integration` 層（`tests/bitz-sdd/test_cli.py`）で検証する。\n",
+            "untrustedText": true
+          }
+        ],
+        "constraintLedger": {
+          "statements": []
+        },
+        "coverage": {
+          "must": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "should": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "may": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "adjacent": []
+        },
+        "durationMs": 388,
+        "diagnostics": []
+      },
+      "stderr": ""
+    }
+  ],
+  "notRun": [
+    {
+      "check": "unit-and-integration-tests",
+      "reason": "計画時点では試験を実行しない（実装・検収工程で実行する）",
+      "evidenceIds": [
+        "unit-and-integration-tests"
+      ],
+      "evidenceAvailable": true
+    },
+    {
+      "check": "fixture-audit-and-acceptance",
+      "reason": "計画時点では fixture 実行を行わない（実装・検収工程で実行する）",
+      "evidenceIds": [
+        "fixture-audit-and-acceptance"
+      ],
+      "evidenceAvailable": true
+    }
+  ],
+  "openQuestions": [],
+  "stopConditions": [
+    "REQ-043 の承認済み意味の変更が必要になった場合は利用者の承認を得るまで停止する",
+    "0.23.0 版上げで既存 944 件の expected.json に差分が必要になった場合は原因を調査して停止する"
+  ],
+  "humanDecisionPending": true
+}
