@@ -1,7 +1,7 @@
 ---
 id: "TASK-141"
 title: "bitz-sdd の環境変数 BITZ_SDD_CORE で引用符を解釈して起動できるようにする"
-status: "open"
+status: "done"
 relations:
   addresses:
     - REQ-042:AC-01
