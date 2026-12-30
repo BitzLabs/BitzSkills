@@ -1,0 +1,307 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "quality-plan",
+  "advisory": true,
+  "planningStatus": "proposed",
+  "subjectCommit": "82b454b10441dfe3b36c0c132ab33af06e6d6f61",
+  "originIds": [
+    "REQ-041:AC-01",
+    "REQ-041:AC-02",
+    "REQ-041:AC-03",
+    "REQ-041:AC-04"
+  ],
+  "goal": "fixtures/bitz-sdd/ の監査・実行道具と全 944 件の expected.json を {{toolVersion}} プレースホルダ照合へ移行し、toolVersion 厳密一致検査と ADR-049/099 独立性を保ったまま版上げ時の一括書き換えを不要にする",
+  "risk": {
+    "band": "Q2",
+    "rationale": "全 944 件の受入れ fixture 期待値と、監査・実行ハーネス（validate_fixtures.py・run_fixtures.py）の照合契約を変更するため、誤りがあると受入れ検査の見逃し・偽陽性が全ケースに波及する。不可逆データ破壊やセキュリティ変更は含まないため Q2 とする",
+    "areas": {
+      "function": {
+        "minimumBand": "Q2",
+        "rationale": "プレースホルダ差し込みや直書き版拒否に誤りがあると toolVersion 不一致を見逃す恐れがある",
+        "openQuestions": []
+      },
+      "data": {
+        "minimumBand": "Q1",
+        "rationale": "944 件の expected.json を一括更新するため、書式崩れや対象漏れがないことを機械監査で確認する",
+        "openQuestions": []
+      },
+      "security": {
+        "minimumBand": "Q1",
+        "rationale": "run_fixtures.py が起動時に 1 回 --cli --version を実行するため、既存と同様に --cli 引数を安全に扱い外部通信を行わない",
+        "openQuestions": []
+      },
+      "compatibility": {
+        "minimumBand": "Q2",
+        "rationale": "既存の {{commit:N}} 差し込み、スキーマ検証、--core-status（CLI 未起動）、--hash-seed 決定性、ADR-049/099（bitz_sdd 非 import）を維持する必要がある",
+        "openQuestions": []
+      },
+      "reliability": {
+        "minimumBand": "Q2",
+        "rationale": "--cli --version 取得失敗・形式不正時の非 0 終了、および全 1,209 ケースの決定性を保証する",
+        "openQuestions": []
+      },
+      "performance": {
+        "minimumBand": "Q1",
+        "rationale": "--cli --version は起動時に 1 回のみ実行し、ケースごとの起動増を避ける",
+        "openQuestions": []
+      },
+      "supply-chain": {
+        "minimumBand": "Q0",
+        "rationale": "依存パッケージの追加・変更はない",
+        "openQuestions": []
+      },
+      "operations": {
+        "minimumBand": "Q1",
+        "rationale": "agents/release.md と cases/README.md の版上げ手順を新運用へ揃える",
+        "openQuestions": []
+      }
+    },
+    "downgradeApproval": null
+  },
+  "flow": "full",
+  "independentReviewPlanned": true,
+  "evidencePlan": [
+    {
+      "evidenceId": "requirements",
+      "priority": "required",
+      "reason": "REQ-041:AC-01〜AC-04 および 03_fixtureの形式.md への適合を確認する",
+      "checksCondition": "プレースホルダ必須監査、--cli --version 1 回取得・形式検証、差し込み厳密一致、ADR-049/099 独立性がすべて満たされる",
+      "method": "一次仕様と確定差分の直接検分",
+      "command": null,
+      "cwd": ".",
+      "safetyPrerequisites": [],
+      "owner": "reviewer"
+    },
+    {
+      "evidenceId": "fixture-tool-unit-tests",
+      "priority": "required",
+      "reason": "直書き版拒否・不正 --version 拒否・不一致検出・--core-status 未起動を単体試験で実証する",
+      "checksCondition": "uv run fixtures/run_fixture_tests.py --target bitz-sdd が全件通過する",
+      "method": "fixture 道具の単体試験実行",
+      "command": [
+        "uv",
+        "run",
+        "fixtures/run_fixture_tests.py",
+        "--target",
+        "bitz-sdd"
+      ],
+      "cwd": ".",
+      "safetyPrerequisites": [
+        "作業ツリー内の変更境界を確認済みであること",
+        "外部ネットワークを使わないオフライン実行であること"
+      ],
+      "owner": "implementer"
+    },
+    {
+      "evidenceId": "fixture-audit-and-acceptance",
+      "priority": "required",
+      "reason": "全 944 件の置換と全ケースの静的監査・受入れ実行・決定性を実証する",
+      "checksCondition": "validate_fixtures.py、run_fixtures.py --jobs 6、run_fixtures.py --jobs 6 --hash-seed 12345、および bitz-sdd record verify TASK-140 がすべて passed になる",
+      "method": "全件監査・受入れ実行・verify 記録",
+      "command": [
+        "uv",
+        "run",
+        "fixtures/bitz-sdd/validate_fixtures.py"
+      ],
+      "cwd": ".",
+      "safetyPrerequisites": [
+        "bitz verify TASK-140 --dry-run で登録コマンド・作業場所・タイムアウトを事前確認すること"
+      ],
+      "owner": "implementer"
+    },
+    {
+      "evidenceId": "dependency-and-branch-check",
+      "priority": "required",
+      "reason": "Q2 のコード変更として依存の向き（bitz_sdd 非 import）と主要分岐の網羅を確認する",
+      "checksCondition": "validate_fixtures.py・run_fixtures.py に bitz_sdd import がなく、追加した純粋関数と異常系分岐が test_fixture_tools.py で実行されている",
+      "method": "静的 import 確認と単体試験カバレッジ確認",
+      "command": null,
+      "cwd": ".",
+      "safetyPrerequisites": [],
+      "owner": "reviewer"
+    },
+    {
+      "evidenceId": "diff-review",
+      "priority": "required",
+      "reason": "確定コミットと CI 結果に対する独立品質レビュー（#638 新運用）を完了する",
+      "checksCondition": "不変の round-<回>.md に所見を記録し、review.json で critical/major 0 件の ready を得る",
+      "method": "独立 reviewer による直接検分（会話を継がずに起動）",
+      "command": null,
+      "cwd": ".",
+      "safetyPrerequisites": [
+        "subjectCommit は実質変更の最終コミットに固定する"
+      ],
+      "owner": "reviewer"
+    }
+  ],
+  "coreResults": [
+    {
+      "operation": "context",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "bitz context TASK-140 --purpose interpret --format json",
+      "sha256": "912b11d5f746f32d802c8f5a46dba030e5a4d8dc965dddccdc773a2126cfcdb3",
+      "subjectCommit": "82b454b10441dfe3b36c0c132ab33af06e6d6f61",
+      "role": "current_gate",
+      "roleReason": "Core current_gate observation",
+      "argv": [
+        "bitz",
+        "context",
+        "TASK-140",
+        "--purpose",
+        "interpret",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "context",
+        "status": "passed",
+        "purpose": "interpret",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "roots": [
+          "TASK-140"
+        ],
+        "contextDigest": "sha256:7117e101a43a2fdbb2864f1f3927b25dc0e745ed0f92fe6228dbea1423e62f46",
+        "revision": {
+          "commit": "82b454b10441dfe3b36c0c132ab33af06e6d6f61",
+          "dirty": false
+        },
+        "resolution": {
+          "complete": true,
+          "documentCount": 2,
+          "unresolvedStrongRelations": 0
+        },
+        "projection": {
+          "detail": "standard",
+          "expanded": []
+        },
+        "documents": [
+          {
+            "id": "TASK-140",
+            "kind": "task",
+            "status": "open",
+            "role": "root",
+            "path": ".spec/tasks/TASK-140.md",
+            "projection": "full",
+            "reachedBy": [
+              "root"
+            ],
+            "statementRefs": [],
+            "frontmatter": {
+              "id": "TASK-140",
+              "title": "bitz-sdd 受入れ fixture の toolVersion を {{toolVersion}} プレースホルダ照合へ移行する",
+              "status": "open",
+              "relations": {
+                "addresses": [
+                  "REQ-041:AC-01",
+                  "REQ-041:AC-02",
+                  "REQ-041:AC-03",
+                  "REQ-041:AC-04"
+                ]
+              },
+              "changes": [
+                ".spec/extensions/bitz-quality/TASK-140/",
+                ".spec/extensions/bitz-sdd/TASK-140/",
+                ".spec/requirements/REQ-041.md",
+                "agents/release.md",
+                "fixtures/bitz-sdd/",
+                "plugins/bitz-sdd/spec/03_fixtureの形式.md"
+              ]
+            },
+            "bodyText": "# TASK-140 bitz-sdd 受入れ fixture の toolVersion を {{toolVersion}} プレースホルダ照合へ移行する\n\n## Objective\n\n`REQ-041` に沿って、`fixtures/bitz-sdd/` の監査・実行道具と全 944 件の `expected.json` を `\"{{toolVersion}}\"` プレースホルダ照合へ移行し、動作変更のない版上げ時に 944 ファイルの一括書き換えを不要にする。\n\n構造メモ:\n\n- 責務: `fixtures/bitz-sdd/validate_fixtures.py` は `expected.json` の `result.toolVersion` が `\"{{toolVersion}}\"` であることを必須として直書き版を拒否し、スキーマ検証時のみ仮 semver へ置換する。`fixtures/bitz-sdd/run_fixtures.py` は起動時に 1 回 `--cli --version` から版文字列を取得・検証し、比較時に `expected[\"result\"][\"toolVersion\"]` へ差し込んで厳密一致を検査する。\n- 境界: `validate_fixtures.py`・`run_fixtures.py` は `bitz_sdd` を import しない独立道具（ADR-049/099）を維持する。版文字列の構文抽出・プレースホルダ置換の純粋ロジックと、CLI 起動（`subprocess.run`）の外殻を分けて実装する。\n- 試験の層: `REQ-041:AC-01`〜`AC-04` の版抽出・不正出力拒否・直書き版拒否・不一致検出は `fixtures/bitz-sdd/tests/test_fixture_tools.py` で検証し、全ケースの静的監査（`validate_fixtures.py`）と受入れ実行（`run_fixtures.py --jobs 6`、および `--hash-seed` 変更）で結合検証する。\n\n## Completion Criteria\n\n- `plugins/bitz-sdd/spec/03_fixtureの形式.md`、`validate_fixtures.py`、`run_fixtures.py`、`test_fixture_tools.py`、`fixtures/bitz-sdd/cases/README.md`、`agents/release.md`、および 944 件の `expected.json` が更新され、`validate_fixtures.py` と `run_fixtures.py --jobs 6`（`--hash-seed` 変更含む）が全件通過する\n- `REQ-041.md` の `tests` に試験を登録し、`bitz-sdd record verify TASK-140` が `passed` で記録されている\n- 品質計画（`plan.json`）・不変所見ファイル（`round-<回>.md`）・独立品質レビュー（`review.json`）が #638 新運用に沿って記録され、`critical`・`major` が残っていない\n",
+            "untrustedText": true
+          },
+          {
+            "id": "REQ-041",
+            "kind": "requirement",
+            "status": "approved",
+            "role": "requirement",
+            "path": ".spec/requirements/REQ-041.md",
+            "projection": "full",
+            "reachedBy": [
+              "addresses:TASK-140"
+            ],
+            "statementRefs": [
+              "REQ-041:AC-01",
+              "REQ-041:AC-02",
+              "REQ-041:AC-03",
+              "REQ-041:AC-04"
+            ],
+            "frontmatter": {
+              "id": "REQ-041",
+              "title": "bitz-sdd の受入れ fixture の toolVersion をプレースホルダで照合する",
+              "status": "approved",
+              "relations": {
+                "related": [
+                  "REQ-005"
+                ]
+              }
+            },
+            "bodyText": "# REQ-041 bitz-sdd の受入れ fixture の toolVersion をプレースホルダで照合する\n\n## Intent\n\n現行の `fixtures/bitz-sdd/` は、944 件の `expected.json` と `validate_fixtures.py` に `bitz-sdd` の具体的な版番号を直書きしているため、CLI の動作を変えない版上げでも毎回 944 ファイルの一括書き換えが必要になっている（GitHub Issue #641）。\n`toolVersion` の厳密な一致検査を維持したまま、期待値にプレースホルダ `\"{{toolVersion}}\"` を用い、実行時に `--cli` の `--version` から取得した版へ差し込んで照合できるようにする。動作の詳細は `plugins/bitz-sdd/spec/03_fixtureの形式.md` を正本とする。\n\n本 REQ で使う語は次のとおりとする。\n\n- SddFixtureTools: `fixtures/bitz-sdd/validate_fixtures.py`（監査）および `fixtures/bitz-sdd/run_fixtures.py`（受入れ実行・照合）\n- 版プレースホルダ: `expected.json` の `result.toolVersion` に書く文字列 `\"{{toolVersion}}\"`\n\n## Acceptance Criteria\n\n- [REQ-041:AC-01] [ACTOR:SddFixtureTools] [WHEN] `validate_fixtures.py` が `fixtures/bitz-sdd/cases/` の `expected.json` を監査する場合 [MUST] [THEN] `result.toolVersion` を持つケースでは値が版プレースホルダ `\"{{toolVersion}}\"` であることを必須とし、具体的な版番号（例: `\"0.22.3\"`）の直書きや別文字列を監査エラーとして検出し、スキーマ検証時は有効な semver 文字列へ仮置換してスキーマ適合を確かめる。\n- [REQ-041:AC-02] [ACTOR:SddFixtureTools] [WHEN] `run_fixtures.py` が受入れ試験を実行する場合 [MUST] [THEN] 起動時に 1 回 `--cli` に対して `--version` を実行して `bitz-sdd <semver>` の版文字列を取得し、取得できないか形式不正であれば終了コード非 0 で失敗させる。\n- [REQ-041:AC-03] [ACTOR:SddFixtureTools] [WHEN] `run_fixtures.py` が各ケースの実出力 `actual` と `expected[\"result\"]` を比較する場合 [MUST] [THEN] `expected[\"result\"][\"toolVersion\"]` の `\"{{toolVersion}}\"` を AC-02 で取得した版文字列へ差し込んだうえで `actual[\"toolVersion\"]` との厳密一致を比較し、不一致なら失敗とする。\n- [REQ-041:AC-04] [ACTOR:SddFixtureTools] [ALWAYS] [MUST] [CONSTRAINT] `validate_fixtures.py` と `run_fixtures.py` は `bitz_sdd` パッケージを import せず、既存の `{{commit:N}}` 差し込み規則およびスキーマ検証・決定性（`--hash-seed`）を維持する。\n\n## Verification\n\n- 版文字列の抽出・検証と `{{toolVersion}}` 差し込み・監査の境界ケース（直書き版拒否・不正 `--version` 出力拒否・版不一致検出）は、`fixtures/bitz-sdd/tests/test_fixture_tools.py` で検証する。\n- 全受入れケースの監査（`uv run fixtures/bitz-sdd/validate_fixtures.py`）と実行（`uv run fixtures/bitz-sdd/run_fixtures.py --jobs 6`、および `--hash-seed` 変更）の通過を確かめる。\n",
+            "untrustedText": true
+          }
+        ],
+        "constraintLedger": {
+          "statements": []
+        },
+        "coverage": {
+          "must": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "should": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "may": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "adjacent": []
+        },
+        "durationMs": 392,
+        "diagnostics": []
+      },
+      "stderr": ""
+    }
+  ],
+  "notRun": [
+    {
+      "check": "fixture-tool-unit-tests",
+      "reason": "計画時点では試験を実行しない（実装・検収工程で実行する）",
+      "evidenceIds": [
+        "fixture-tool-unit-tests"
+      ],
+      "evidenceAvailable": true
+    },
+    {
+      "check": "fixture-audit-and-acceptance",
+      "reason": "計画時点では verify・全件受入れ試験を実行しない（実装・検収工程で実行する）",
+      "evidenceIds": [
+        "fixture-audit-and-acceptance"
+      ],
+      "evidenceAvailable": true
+    }
+  ],
+  "openQuestions": [],
+  "stopConditions": [
+    "REQ-041 の承認済み意味の変更が必要になった場合は利用者の承認を得るまで停止する",
+    "validate_fixtures.py または run_fixtures.py が bitz_sdd を import する構成になる場合は停止する",
+    "受入れ試験または静的監査が 1 件でも失敗した場合は完了へ進まない"
+  ],
+  "humanDecisionPending": true
+}

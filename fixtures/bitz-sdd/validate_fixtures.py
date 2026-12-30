@@ -6,7 +6,7 @@
 """bitz-sdd の受入れの fixture の形と網羅を監査する。CLI と Core を呼び出さない。
 
 契約は plugins/bitz-sdd/spec/03_fixtureの形式.md §5 による。§5 の1〜6に加えて、期待値が規範の結果の形
-（01_共通契約 §3 の版、§6.1 の重大度、状態、並びとまとめ、行番号、§6.2 の終了コード、02_note §11 と 04_journal §8 の report の一覧、
+（01_共通契約 §6.1 の重大度、状態、並びとまとめ、行番号、§6.2 の終了コード、02_note §11 と 04_journal §8 の report の一覧、
 08_plan_status §1、§4 と §8 の状態・今の段階・passable・着手できる TASK がない理由・並び、09_write_commands の書いたファイルと記録の対応、10_plan_pass §4〜§7 の状態・確認の項目・変更を見るコマンド、
 11_links §1、§4〜§6 の状態・診断・並び・図の距離と辺・mermaid の文字列・正しいパスの候補の形、
 14_scope §1、§3.2、§5、§6 の状態・止まる手順ごとの診断・並び・分け方の重なり・TASK の対応、
@@ -38,7 +38,7 @@ for entry in (str(REPO / "fixtures" / "bitz-sdd"), str(REPO / "fixtures" / "core
         sys.path.append(entry)
 import plan_reference  # noqa: E402
 from conformance import harness  # noqa: E402
-from run_fixtures import COMMIT_PLACEHOLDER, FIXTURES, INITIAL_BRANCH, RECORD_KEYS, RESULT_SCHEMAS, load_result_schemas, result_conditions  # noqa: E402
+from run_fixtures import COMMIT_PLACEHOLDER, FIXTURES, INITIAL_BRANCH, RECORD_KEYS, RESULT_SCHEMAS, TOOL_VERSION_PLACEHOLDER, load_result_schemas, result_conditions  # noqa: E402
 
 ID_PATTERN = re.compile(r"^[A-Z][A-Z0-9]*(-[A-Z0-9]+)*-[0-9]{3}$")
 MANIFEST_KEYS = {"schemaVersion", "id", "description", "covers", "git", "core", "workspace", "args", "steps"}
@@ -63,7 +63,7 @@ LINE_CODES = {  # 01_共通契約 §6.1 の line の表
     "JOURNAL-CLOSED",
     "GLOSSARY-FORBID-TERM",
 }
-TOOL_VERSION = "0.22.3"  # 01_共通契約 §3（配布の形と文書だけの修正版）
+DUMMY_TOOL_VERSION = "0.0.0"  # 03 §5 の1: スキーマ検証時のみ {{toolVersion}} を仮置換する semver
 TASK_DONE_INITIAL_ERRORS = {"EXT-WORKSPACE-MISSING", "EXT-MULTI-UNSUPPORTED", "EXT-CORE-UNAVAILABLE"}
 DOC_BUILD_ERROR_CODES = {"EXT-WORKSPACE-MISSING", "EXT-CORE-UNAVAILABLE", "EXT-CORE-INDEX-UNAVAILABLE"}
 DOC_BUILD_STOP_EARLY = DOC_BUILD_ERROR_CODES | {
@@ -1149,7 +1149,10 @@ def check_expected(name: str, manifest: dict, expected: object, problems: list[s
             problems.append(f"{name}: diagnostics[] に message を書いている（§4）")
     # message と reasons は比べないので書かない。スキーマは必須とするので、空の文字列と空の配列を補って検証する。
     # {{commit:N}} は、スキーマが求める40桁の16進数の、仮の値に置き換える（§5 の1）。
+    # {{toolVersion}} は、スキーマ検証時のみ有効な仮 semver に置き換える（§5 の1）。
     probe = json.loads(COMMIT_PLACEHOLDER.sub("0" * 40, json.dumps(result, ensure_ascii=False)))
+    if probe.get("toolVersion") == TOOL_VERSION_PLACEHOLDER:
+        probe["toolVersion"] = DUMMY_TOOL_VERSION
     for condition in result_conditions(probe):
         if "reasons" in condition:
             problems.append(f"{name}: conditions[] に reasons を書いている（§4）")
@@ -1198,8 +1201,8 @@ def check_expected(name: str, manifest: dict, expected: object, problems: list[s
             problems.append(f"{name}: status が error なのに診断が1件でない（01 §4.2）")
         if status in EXIT_BY_STATUS and exit_code != EXIT_BY_STATUS[status]:
             problems.append(f"{name}: 終了コードが status {status} の {EXIT_BY_STATUS[status]} でない（01 §6.2）")
-    if result.get("toolVersion") != TOOL_VERSION:
-        problems.append(f"{name}: toolVersion が {TOOL_VERSION} でない（01 §3）")
+    if result.get("toolVersion") != TOOL_VERSION_PLACEHOLDER:
+        problems.append(f"{name}: toolVersion が {TOOL_VERSION_PLACEHOLDER} でない（03 §4、§5 の1）")
     if operation in WRITE_OPERATIONS:
         check_write_result(name, result, files, exit_code, problems)
     if operation == "plan-pass" and not violations:

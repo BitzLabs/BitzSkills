@@ -32,12 +32,13 @@ import validate_fixtures
 from conformance import harness
 
 FIXTURE_ID = "TOOL-TEST-001"
+TEST_TOOL_VERSION = "0.22.3"
 ERROR = {"code": "NOTE-SCHEMA", "severity": "error", "path": ".spec/notes/NOTE-001.md", "line": None}
 WARNING = {"code": "NOTE-SIZE", "severity": "warning", "path": ".spec/notes/NOTE-002.md", "line": None}
 RESULT = {
     "schemaVersion": "1.0",
     "tool": "bitz-sdd",
-    "toolVersion": validate_fixtures.TOOL_VERSION,
+    "toolVersion": validate_fixtures.TOOL_VERSION_PLACEHOLDER,
     "operation": "lint",
     "status": "failed",
     "diagnostics": [ERROR, WARNING],
@@ -62,7 +63,7 @@ JOURNAL_FILES = {"base/.spec/bitz.yaml": FILES["base/.spec/bitz.yaml"], f"base/{
 JOURNAL_RESULT = {
     "schemaVersion": "1.0",
     "tool": "bitz-sdd",
-    "toolVersion": validate_fixtures.TOOL_VERSION,
+    "toolVersion": validate_fixtures.TOOL_VERSION_PLACEHOLDER,
     "operation": "journal-add",
     "status": "passed",
     "written": [{"path": JOURNAL, "change": "appended"}],
@@ -163,6 +164,10 @@ FAKE_CLI = """\
 import json, os, subprocess, sys
 from pathlib import Path
 plan = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+if sys.argv[2:] == ["--version"]:
+    sys.stdout.write(plan.get("version_stdout", "bitz-sdd 0.22.3\\n"))
+    sys.stderr.write(plan.get("version_stderr", ""))
+    sys.exit(plan.get("version_exit", 0))
 exec(plan["action"])
 sys.stdout.write(plan["stdout"])
 sys.stderr.write(plan["stderr"])
@@ -225,12 +230,42 @@ class TemporaryDirectoryCase(unittest.TestCase):
 class RunTest(TemporaryDirectoryCase):
     """run_fixtures.py（03 §3、§4）。"""
 
-    def cli(self, *, result: Any = RESULT, stdout: str | None = None, stderr: str = "", exit_code: int = 1, action: str = "") -> str:
-        """偽の CLI の argv。result（message を補う）か stdout を返し、action を実行する。"""
+    def cli(
+        self,
+        *,
+        result: Any = RESULT,
+        stdout: str | None = None,
+        stderr: str = "",
+        exit_code: int = 1,
+        action: str = "",
+        version_stdout: str = f"bitz-sdd {TEST_TOOL_VERSION}\n",
+        version_stderr: str = "",
+        version_exit: int = 0,
+    ) -> str:
+        """偽の CLI の argv。result（message と実版番号を補う）か stdout を返し、action を実行する。"""
         directory = Path(tempfile.mkdtemp(dir=self.tmp))
-        text = json.dumps(with_messages(result)) if stdout is None else stdout
+        if stdout is None:
+            actual_result = with_messages(result)
+            if actual_result.get("toolVersion") == validate_fixtures.TOOL_VERSION_PLACEHOLDER:
+                actual_result = {**actual_result, "toolVersion": TEST_TOOL_VERSION}
+            text = json.dumps(actual_result)
+        else:
+            text = stdout
         (directory / "cli.py").write_text(FAKE_CLI, encoding="utf-8")
-        (directory / "plan.json").write_text(json.dumps({"action": action, "stdout": text, "stderr": stderr, "exit": exit_code}), encoding="utf-8")
+        (directory / "plan.json").write_text(
+            json.dumps(
+                {
+                    "action": action,
+                    "stdout": text,
+                    "stderr": stderr,
+                    "exit": exit_code,
+                    "version_stdout": version_stdout,
+                    "version_stderr": version_stderr,
+                    "version_exit": version_exit,
+                }
+            ),
+            encoding="utf-8",
+        )
         return shlex.join([sys.executable, str(directory / "cli.py"), str(directory / "plan.json")])
 
     def run_one(self, directory: Path, cli: str) -> list[str]:
@@ -262,7 +297,10 @@ class RunTest(TemporaryDirectoryCase):
             "診断の順": (self.cli(result=changed(RESULT, "diagnostics", to=[WARNING, ERROR])), mismatch),
             "診断の行": (self.cli(result=changed(RESULT, "diagnostics", 0, "line", to=3)), mismatch),
             # message は比べないので、欠けていることはスキーマだけが見つける
-            "スキーマの違反": (self.cli(stdout=json.dumps(changed(with_messages(RESULT), "diagnostics", 0, "message", to=...))), "スキーマに合わない"),
+            "スキーマの違反": (
+                self.cli(stdout=json.dumps(changed({**with_messages(RESULT), "toolVersion": TEST_TOOL_VERSION}, "diagnostics", 0, "message", to=...))),
+                "スキーマに合わない",
+            ),
             "JSON でない": (self.cli(stdout="文"), "標準出力を JSON として読めない"),
             "空の標準出力": (self.cli(stdout=""), "標準出力を JSON として読めない"),
         }
@@ -280,12 +318,13 @@ class RunTest(TemporaryDirectoryCase):
     def test_plan_reasons_are_not_compared_but_results_are(self) -> None:
         _, expected = run_fixtures.load_fixture(run_fixtures.FIXTURES / "PLAN-STATUS-VERIFY-001")
         actual = with_messages(copy.deepcopy(expected["result"]))
+        actual["toolVersion"] = TEST_TOOL_VERSION
         conditions = [condition for phase in actual["phases"] for condition in phase["conditions"]]
         for condition in conditions:
             condition["reasons"] = ["文言"]
-        self.assertEqual([], run_fixtures.compare(expected, 0, json.dumps(actual).encode(), b""))
+        self.assertEqual([], run_fixtures.compare(expected, 0, json.dumps(actual).encode(), b"", tool_version=TEST_TOOL_VERSION))
         conditions[0]["result"] = "stale" if conditions[0]["result"] != "stale" else "failed"
-        self.assertIn("結果が一致しない", "\n".join(run_fixtures.compare(expected, 0, json.dumps(actual).encode(), b"")))
+        self.assertIn("結果が一致しない", "\n".join(run_fixtures.compare(expected, 0, json.dumps(actual).encode(), b"", tool_version=TEST_TOOL_VERSION)))
 
     def test_writes_are_detected(self) -> None:
         directory = write_fixture(self.tmp)
@@ -437,6 +476,8 @@ plan["stdout"] = plan["stdout"].replace("{{{{commit:1}}}}", commit)
 
         def cli(result: dict = PASS_RESULT, *, reasons: bool = True, exit_code: int = 0) -> str:
             body = with_reasons(result) if reasons else with_messages(result)
+            if body.get("toolVersion") == validate_fixtures.TOOL_VERSION_PLACEHOLDER:
+                body["toolVersion"] = TEST_TOOL_VERSION
             action = f"""
 commit = {commit}
 path = Path({PLAN!r})
@@ -527,10 +568,11 @@ if sys.argv[2:] != [arg.replace("{{{{commit:2}}}}", commit) for arg in {PASS_MAN
     def test_write_results_match_their_schema(self) -> None:
         for operation, result in (("journal-add", JOURNAL_RESULT), ("record-verify", RECORD_RESULT)):
             result = json.loads(json.dumps(result).replace("{{commit:1}}", "0" * 40))
+            actual = {**result, "toolVersion": TEST_TOOL_VERSION}
             expected = {"exitCode": 0, "stdout": "json", "result": result}
-            self.assertEqual([], run_fixtures.compare(expected, 0, json.dumps(result).encode(), b""))
-            broken = changed(result, "written", 0, "change", to="modified")
-            problems = run_fixtures.compare({**expected, "result": broken}, 0, json.dumps(broken).encode(), b"")
+            self.assertEqual([], run_fixtures.compare(expected, 0, json.dumps(actual).encode(), b"", tool_version=TEST_TOOL_VERSION))
+            broken = changed(actual, "written", 0, "change", to="modified")
+            problems = run_fixtures.compare({**expected, "result": broken}, 0, json.dumps(broken).encode(), b"", tool_version=TEST_TOOL_VERSION)
             self.assertTrue(problems and all("スキーマに合わない" in problem for problem in problems), (operation, problems))
 
     def test_failed_start_is_a_mismatch(self) -> None:
@@ -973,7 +1015,10 @@ class ConnectionRunTest(TemporaryDirectoryCase):
 
     def compare(self, expected: dict, result: dict, exit_code: int | None = None) -> list[str]:
         code = expected["exitCode"] if exit_code is None else exit_code
-        return run_fixtures.compare(expected, code, json.dumps(with_messages(result)).encode(), b"")
+        actual = with_messages(result)
+        if actual.get("toolVersion") == validate_fixtures.TOOL_VERSION_PLACEHOLDER:
+            actual = {**actual, "toolVersion": TEST_TOOL_VERSION}
+        return run_fixtures.compare(expected, code, json.dumps(actual).encode(), b"", tool_version=TEST_TOOL_VERSION)
 
     def test_links_and_graph_results(self) -> None:
         for name in ("LINKS-008", "GRAPH-003", "EXT-DOCUMENT-UNAVAILABLE-003"):
@@ -1696,7 +1741,7 @@ class DocBuildToolsTest(TemporaryDirectoryCase):
         result = {
             "schemaVersion": "1.0",
             "tool": "bitz-sdd",
-            "toolVersion": validate_fixtures.TOOL_VERSION,
+            "toolVersion": validate_fixtures.TOOL_VERSION_PLACEHOLDER,
             "operation": "doc-build",
             "status": "passed",
             "checkOnly": False,
@@ -1738,7 +1783,7 @@ if {rmdir_old!r}:
 """
             (cli_dir / "cli.py").write_text(FAKE_CLI, encoding="utf-8")
             (cli_dir / "plan.json").write_text(
-                json.dumps({"action": action, "stdout": json.dumps(result), "stderr": "", "exit": 0}),
+                json.dumps({"action": action, "stdout": json.dumps({**result, "toolVersion": TEST_TOOL_VERSION}), "stderr": "", "exit": 0}),
                 encoding="utf-8",
             )
             return shlex.join([sys.executable, str(cli_dir / "cli.py"), str(cli_dir / "plan.json")])
@@ -1760,7 +1805,7 @@ if {rmdir_old!r}:
         stale_result = {
             "schemaVersion": "1.0",
             "tool": "bitz-sdd",
-            "toolVersion": validate_fixtures.TOOL_VERSION,
+            "toolVersion": validate_fixtures.TOOL_VERSION_PLACEHOLDER,
             "operation": "doc-build",
             "status": "failed",
             "checkOnly": True,
@@ -1787,7 +1832,7 @@ if {rmdir_old!r}:
         result = {
             "schemaVersion": "1.0",
             "tool": "bitz-sdd",
-            "toolVersion": validate_fixtures.TOOL_VERSION,
+            "toolVersion": validate_fixtures.TOOL_VERSION_PLACEHOLDER,
             "operation": "doc-build",
             "status": "passed",
             "checkOnly": False,
@@ -1834,7 +1879,10 @@ for rel in {result["written"]!r}:
 (root / "docs" / ".bitz-doc-manifest.json").write_text({manifest_text!r}, encoding="utf-8")
 """
         (cli_dir / "cli.py").write_text(FAKE_CLI, encoding="utf-8")
-        (cli_dir / "plan.json").write_text(json.dumps({"action": action, "stdout": json.dumps(result), "stderr": "", "exit": 0}), encoding="utf-8")
+        (cli_dir / "plan.json").write_text(
+            json.dumps({"action": action, "stdout": json.dumps({**result, "toolVersion": TEST_TOOL_VERSION}), "stderr": "", "exit": 0}),
+            encoding="utf-8",
+        )
         cli_argv = shlex.join([sys.executable, str(cli_dir / "cli.py"), str(cli_dir / "plan.json")])
         self.assertEqual([], run_fixtures.run_one(member_dir, cli_argv, "no-core")[1])
 
@@ -1888,7 +1936,7 @@ for rel in {result["written"]!r}:
 
 SCOPE_EXCLUDED = {"journal": [], "plans": [], "records": [], "taskDocuments": [], "generated": []}
 SCOPE_ERROR = {
-    "schemaVersion": "1.0", "tool": "bitz-sdd", "toolVersion": validate_fixtures.TOOL_VERSION, "operation": "scope", "status": "error", "base": None,
+    "schemaVersion": "1.0", "tool": "bitz-sdd", "toolVersion": validate_fixtures.TOOL_VERSION_PLACEHOLDER, "operation": "scope", "status": "error", "base": None,
     "requested": [], "compared": [], "waiting": [], "added": [], "outside": [], "outsideWorkspace": [], "inside": [], "excluded": SCOPE_EXCLUDED,
     "diagnostics": [{"code": "EXT-BASE-UNAVAILABLE", "severity": "warning", "path": None, "line": None}],
 }  # fmt: skip
@@ -1930,11 +1978,11 @@ class ScopeToolsTest(TemporaryDirectoryCase):
         return validate_fixtures.audit_fixture(directory, *self.schemas)[0]
 
     def test_results_are_compared(self) -> None:
-        result = {**SCOPE_RESULT, "base": "0" * 40}
-        expected = {**SCOPE_EXPECTED, "result": result}
+        result = {**SCOPE_RESULT, "base": "0" * 40, "toolVersion": TEST_TOOL_VERSION}
+        expected = {**SCOPE_EXPECTED, "result": {**SCOPE_RESULT, "base": "0" * 40}}
 
         def problems(actual: dict) -> str:
-            return "\n".join(run_fixtures.compare(expected, 1, json.dumps(with_messages(actual)).encode(), b""))
+            return "\n".join(run_fixtures.compare(expected, 1, json.dumps(with_messages(actual)).encode(), b"", tool_version=TEST_TOOL_VERSION))
 
         self.assertEqual("", problems(result))
         self.assertIn("結果が一致しない", problems(changed(result, "outside", to=["c.txt", "b.txt"])))
@@ -1981,7 +2029,7 @@ class ScopeToolsTest(TemporaryDirectoryCase):
             "分類の違い（ほかのファイルを journal に）": (("result", "excluded", "journal"), [".spec/journal2/a"], ".spec/journal2/a の分類が journal でない"),
             "記録の task": (("result", "excluded", "records", 0), {**records[0], "task": None, "compared": False}, "task か compared が"),
             "記録の compared": (("result", "excluded", "records", 0, "compared"), False, "task か compared が"),
-            "版": (("result", "toolVersion"), "0.16.0", f"toolVersion が {validate_fixtures.TOOL_VERSION} でない"),
+            "版": (("result", "toolVersion"), "0.16.0", f"toolVersion が {validate_fixtures.TOOL_VERSION_PLACEHOLDER} でない"),
         }
         for name, (path, value, wanted) in cases.items():
             with self.subTest(name):
@@ -2022,7 +2070,7 @@ IDS_BRANCH = {"kind": "branch", "name": run_fixtures.INITIAL_BRANCH, "worktree":
 IDS_FILES = {"kind": "worktree-files", "name": run_fixtures.INITIAL_BRANCH, "worktree": "."}
 IDS_HEAD = {"kind": "worktree-head", "name": run_fixtures.INITIAL_BRANCH, "worktree": "."}
 IDS_PATH = ".spec/tasks/sub/TASK-099-a.md"
-IDS_COMMON = {"schemaVersion": "1.0", "tool": "bitz-sdd", "toolVersion": validate_fixtures.TOOL_VERSION, "status": "passed"}
+IDS_COMMON = {"schemaVersion": "1.0", "tool": "bitz-sdd", "toolVersion": validate_fixtures.TOOL_VERSION_PLACEHOLDER, "status": "passed"}
 IDS_SEEN = {"places": {"refs": 1, "worktreeHeads": 1, "worktreeFiles": 1}, "unseen": [], "diagnostics": []}
 IDS_ERROR = {"status": "error", "places": None, "diagnostics": [{"code": "EXT-GIT-UNAVAILABLE", "severity": "error", "path": None, "line": None}]}
 IDS_NEXT = {
@@ -2063,16 +2111,17 @@ class IdsToolsTest(TemporaryDirectoryCase):
     def test_results_are_compared(self) -> None:
         for result, path in ((IDS_NEXT, ("max", "found")), ({**IDS_CHECK, "base": ["0" * 40]}, ("added",))):
             expected = {"exitCode": 0, "stdout": "json", "result": result}
+            actual_base = {**result, "toolVersion": TEST_TOOL_VERSION}
 
             def problems(actual: dict, expected: dict = expected) -> str:
-                return "\n".join(run_fixtures.compare(expected, 0, json.dumps(with_messages(actual)).encode(), b""))
+                return "\n".join(run_fixtures.compare(expected, 0, json.dumps(with_messages(actual)).encode(), b"", tool_version=TEST_TOOL_VERSION))
 
             with self.subTest(result["operation"]):
-                self.assertEqual("", problems(result))
-                items = result[path[0]] if len(path) == 1 else result[path[0]][path[1]]
-                self.assertIn("結果が一致しない", problems(changed(result, *path, to=items[::-1])))
-                self.assertIn("スキーマに合わない", problems(changed(result, "places", to=None)))
-                self.assertIn("スキーマに合わない", problems(changed(result, "unseen", to=...)))
+                self.assertEqual("", problems(actual_base))
+                items = actual_base[path[0]] if len(path) == 1 else actual_base[path[0]][path[1]]
+                self.assertIn("結果が一致しない", problems(changed(actual_base, *path, to=items[::-1])))
+                self.assertIn("スキーマに合わない", problems(changed(actual_base, "places", to=None)))
+                self.assertIn("スキーマに合わない", problems(changed(actual_base, "unseen", to=...)))
 
     def test_correct_expectations_have_no_problem(self) -> None:
         self.assertEqual("", self.audit(IDS_NEXT_EXPECTED, IDS_NEXT_ARGS))
@@ -2100,7 +2149,7 @@ class IdsToolsTest(TemporaryDirectoryCase):
             "置き場": (("result", "max", "found", 0, "path"), "docs/TASK-099.md", "の文書のパスでない"),
             "番号": (("result", "max", "found", 0), {**found[0], "id": "TASK-098", "path": ".spec/tasks/TASK-098.md"}, "番号 99 の文書でない"),
             "ブランチと HEAD の違い": (("result", "max", "found"), found[:2], "branch と worktree-head の文書が一致しない"),
-            "版": (("result", "toolVersion"), "0.21.0", f"toolVersion が {validate_fixtures.TOOL_VERSION} でない"),
+            "版": (("result", "toolVersion"), "0.21.0", f"toolVersion が {validate_fixtures.TOOL_VERSION_PLACEHOLDER} でない"),
         }
         for name, (path, value, wanted) in cases.items():
             with self.subTest(name):
@@ -2158,7 +2207,7 @@ class TaskDoneToolsTest(TemporaryDirectoryCase):
         result = {
             "schemaVersion": "1.0",
             "tool": "bitz-sdd",
-            "toolVersion": validate_fixtures.TOOL_VERSION,
+            "toolVersion": validate_fixtures.TOOL_VERSION_PLACEHOLDER,
             "operation": "task-done",
             "status": "passed",
             "dryRun": False,
@@ -2198,8 +2247,9 @@ class TaskDoneToolsTest(TemporaryDirectoryCase):
     def test_compare_strips_wording_and_partially_matches_core_diagnostics(self) -> None:
         _, expected, _ = self.base_fixture()
         actual = copy.deepcopy(expected["result"])
+        actual["toolVersion"] = TEST_TOOL_VERSION
         actual["tasks"][0]["message"] = "TASK-001 の状態を done に更新しました"
-        self.assertEqual([], run_fixtures.compare(expected, 0, json.dumps(actual).encode(), b""))
+        self.assertEqual([], run_fixtures.compare(expected, 0, json.dumps(actual).encode(), b"", tool_version=TEST_TOOL_VERSION))
 
         failed_expected = {
             "exitCode": 1,
@@ -2221,6 +2271,7 @@ class TaskDoneToolsTest(TemporaryDirectoryCase):
             },
         }
         failed_actual = copy.deepcopy(failed_expected["result"])
+        failed_actual["toolVersion"] = TEST_TOOL_VERSION
         failed_actual["tasks"][0]["message"] = "遷移できません"
         failed_actual["tasks"][0]["coreDiagnostics"][0] |= {
             "summary": "禁止された状態遷移です",
@@ -2228,11 +2279,11 @@ class TaskDoneToolsTest(TemporaryDirectoryCase):
             "source": {"kind": "file", "workspaceId": "root", "path": ".spec/tasks/TASK-001.md"},
             "specRefs": ["TECH-018"],
         }
-        self.assertEqual([], run_fixtures.compare(failed_expected, 1, json.dumps(failed_actual).encode(), b""))
+        self.assertEqual([], run_fixtures.compare(failed_expected, 1, json.dumps(failed_actual).encode(), b"", tool_version=TEST_TOOL_VERSION))
         wrong_code = changed(failed_actual, "tasks", 0, "coreDiagnostics", 0, "code", to="SPEC-OTHER-001")
-        self.assertIn("tasks[0].coreDiagnostics[0].code", "\n".join(run_fixtures.compare(failed_expected, 1, json.dumps(wrong_code).encode(), b"")))
+        self.assertIn("tasks[0].coreDiagnostics[0].code", "\n".join(run_fixtures.compare(failed_expected, 1, json.dumps(wrong_code).encode(), b"", tool_version=TEST_TOOL_VERSION)))
         wrong_len = changed(failed_actual, "tasks", 0, "coreDiagnostics", to=[])
-        self.assertIn("件数が一致しない", "\n".join(run_fixtures.compare(failed_expected, 1, json.dumps(wrong_len).encode(), b"")))
+        self.assertIn("件数が一致しない", "\n".join(run_fixtures.compare(failed_expected, 1, json.dumps(wrong_len).encode(), b"", tool_version=TEST_TOOL_VERSION)))
 
     def test_validate_task_done_invariants(self) -> None:
         manifest, expected, files = self.base_fixture()
@@ -2284,6 +2335,132 @@ class TaskDoneToolsTest(TemporaryDirectoryCase):
             with self.subTest(name):
                 found = self.audit(m, e, files)
                 self.assertTrue(any(wanted in p for p in found), found)
+
+
+class ToolVersionPlaceholderTest(TemporaryDirectoryCase):
+    """REQ-041: toolVersion プレースホルダの監査・抽出・差し込み・照合（03 §3・§4・§5 の1・§7）。"""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.schemas = validate_fixtures.load_schemas()
+
+    def test_validate_accepts_placeholder_and_passes_schema(self) -> None:
+        """REQ-041:AC-01: {{toolVersion}} を受理し、仮 semver 置換でスキーマ適合を確かめる。"""
+        directory = write_fixture(self.tmp, MANIFEST, EXPECTED)
+        self.assertEqual([], validate_fixtures.audit_fixture(directory, *self.schemas)[0])
+
+    def test_validate_rejects_literal_version_and_invalid_strings(self) -> None:
+        """REQ-041:AC-01: 直書きの版番号・別文字列・欠落を監査エラーとして検出する。"""
+        cases: dict[str, Any] = {
+            "直書き版 0.22.3": "0.22.3",
+            "直書き版 1.0.0": "1.0.0",
+            "別プレースホルダ": "{{version}}",
+            "別文字列": "latest",
+            "空文字列": "",
+            "欠落": ...,
+        }
+        for name, value in cases.items():
+            with self.subTest(name):
+                directory = write_fixture(Path(tempfile.mkdtemp(dir=self.tmp)), expected=changed(EXPECTED, "result", "toolVersion", to=value))
+                problems = validate_fixtures.audit_fixture(directory, *self.schemas)[0]
+                self.assertTrue(any(f"toolVersion が {validate_fixtures.TOOL_VERSION_PLACEHOLDER} でない" in p for p in problems), problems)
+
+    def test_parse_cli_version_valid_and_invalid_formats(self) -> None:
+        """REQ-041:AC-02: bitz-sdd <semver> の厳密形式のみを受理し、不正形式を ValueError とする。"""
+        for stdout, wanted in (
+            ("bitz-sdd 0.22.3\n", "0.22.3"),
+            ("bitz-sdd 0.0.0\r\n", "0.0.0"),
+            ("bitz-sdd 12.34.56", "12.34.56"),
+        ):
+            with self.subTest(stdout=stdout):
+                self.assertEqual(wanted, run_fixtures.parse_cli_version(stdout))
+        for bad in (
+            "",
+            "\n",
+            "0.22.3\n",
+            "other-cli 0.22.3\n",
+            "bitz-sdd 01.2.3\n",
+            "bitz-sdd 0.22.3-rc1\n",
+            "bitz-sdd 0.22\n",
+            "bitz-sdd 0.22.3.4\n",
+            "bitz-sdd 0.22.3 extra\n",
+            "bitz-sdd 0.22.3\nextra\n",
+            "bitz-sdd 0.22.3\n\n",
+            " bitz-sdd 0.22.3\n",
+            "bitz-sdd  0.22.3\n",
+        ):
+            with self.subTest(bad=bad):
+                with self.assertRaises(ValueError):
+                    run_fixtures.parse_cli_version(bad)
+
+    def test_fetch_cli_version_errors(self) -> None:
+        """REQ-041:AC-02: 非 0 終了・不正出力・実行不能コマンドで RuntimeError を送出する。"""
+        with self.subTest("非 0 終了"):
+            cli = RunTest.cli(self, version_stdout="", version_stderr="boom\n", version_exit=2)
+            with self.assertRaises(RuntimeError) as ctx:
+                run_fixtures.fetch_cli_version(cli)
+            self.assertIn("終了コード 2", str(ctx.exception))
+        with self.subTest("不正出力"):
+            cli = RunTest.cli(self, version_stdout="bitz-sdd invalid\n", version_exit=0)
+            with self.assertRaises(RuntimeError) as ctx:
+                run_fixtures.fetch_cli_version(cli)
+            self.assertIn("形式が不正", str(ctx.exception))
+        with self.subTest("実行不能"):
+            with self.assertRaises(RuntimeError) as ctx:
+                run_fixtures.fetch_cli_version(str(self.tmp / "no-such-cli"))
+            self.assertIn("CLI を起動できない", str(ctx.exception))
+
+    def test_main_fails_on_invalid_cli_version_and_fetches_once(self) -> None:
+        """REQ-041:AC-02: main() は --version 失敗で終了コード 1 とし、通常実行時は 1 回だけ版を取得する。"""
+        fixtures_dir = self.tmp / "fixtures"
+        write_fixture(fixtures_dir, name="TOOL-TEST-001", manifest={**MANIFEST, "id": "TOOL-TEST-001"})
+        write_fixture(fixtures_dir, name="TOOL-TEST-002", manifest={**MANIFEST, "id": "TOOL-TEST-002"})
+        with mock.patch.object(run_fixtures, "FIXTURES", fixtures_dir):
+            bad_cli = RunTest.cli(self, version_stdout="broken\n", version_exit=0)
+            code, lines = self.call_main(run_fixtures.main, "--cli", bad_cli)
+            self.assertEqual(1, code)
+            self.assertTrue(any("CLI の版を取得できない" in line for line in lines), lines)
+
+            good_cli = RunTest.cli(self)
+            with mock.patch.object(run_fixtures, "fetch_cli_version", wraps=run_fixtures.fetch_cli_version) as spy:
+                code, lines = self.call_main(run_fixtures.main, "--cli", good_cli)
+            self.assertEqual(0, code, lines)
+            self.assertEqual(1, spy.call_count)
+            self.assertEqual("2 件中 2 件が一致した", lines[-1])
+
+    def test_core_status_does_not_invoke_cli_version(self) -> None:
+        """REQ-041:AC-02: --core-status 時は --cli --version を呼ばない。"""
+        fixtures_dir = self.tmp / "fixtures"
+        write_fixture(fixtures_dir, expected={"exitCode": 0, "stdout": "text"})
+        with mock.patch.object(run_fixtures, "FIXTURES", fixtures_dir), mock.patch.object(
+            run_fixtures, "fetch_cli_version", side_effect=AssertionError("fetch_cli_version must not be called")
+        ):
+            code, lines = self.call_main(run_fixtures.main, "--core-status", "--cli", str(self.tmp / "no-such-cli"))
+        self.assertEqual(0, code, lines)
+        self.assertIn("対象外", "\n".join(lines))
+
+    def test_run_tool_version_match_and_mismatch(self) -> None:
+        """REQ-041:AC-03: 取得した版と実出力 toolVersion の一致で通過し、不一致を失敗として検出する。"""
+        directory = write_fixture(self.tmp)
+        matching_cli = RunTest.cli(self, result={**RESULT, "toolVersion": "1.2.3"}, version_stdout="bitz-sdd 1.2.3\n")
+        self.assertEqual([], run_fixtures.run_one(directory, matching_cli, "no-core")[1])
+
+        mismatching_cli = RunTest.cli(self, result={**RESULT, "toolVersion": "1.2.4"}, version_stdout="bitz-sdd 1.2.3\n")
+        problems = run_fixtures.run_one(directory, mismatching_cli, "no-core")[1]
+        self.assertEqual(1, len(problems), problems)
+        self.assertIn("結果が一致しない", problems[0])
+        self.assertIn("1.2.3", problems[0])
+        self.assertIn("1.2.4", problems[0])
+
+    def test_substitute_tool_version_does_not_mutate_input(self) -> None:
+        """REQ-041:AC-03/AC-04: substitute_tool_version は入力を破壊せず、非プレースホルダや非 JSON 期待値も安全に扱う。"""
+        original = copy.deepcopy(EXPECTED)
+        substituted = run_fixtures.substitute_tool_version(original, "2.3.4")
+        self.assertEqual(validate_fixtures.TOOL_VERSION_PLACEHOLDER, original["result"]["toolVersion"])
+        self.assertEqual("2.3.4", substituted["result"]["toolVersion"])
+
+        text_expected = {"exitCode": 0, "stdout": "text"}
+        self.assertEqual(text_expected, run_fixtures.substitute_tool_version(text_expected, "2.3.4"))
 
 
 if __name__ == "__main__":
