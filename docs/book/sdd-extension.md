@@ -25,6 +25,9 @@
 | [REQ-033](../specs/REQ-033.md) | REQ | bitz-sdd journal の訂正記録で理由の項目名を訂正の理由として分離する | 現行の `bitz-sdd journal add`（`09_write_commands.md` §4.2）は、`--reason` オプションの値を常に項目名 `止まった理由` として書き出しており、`--status 訂正` の記録でも訂正の理由が「止まった理由」になってしまう。 [提案50](../../docs/04.提案資料/50_GitHub支援の開発の振り返りとスキル・レビューの改善案.md) §3.2 の W8 として、`04_journal.md` §4.4 および `journal-entry.schema.json` に項目 `訂正の理由` を追加し、`bitz-sdd journal add` で `--status` が `訂正` のときに `--reason` の出力項目名を `訂正の理由` へ分離する。既存の `止まった理由` を含む過去の記録との後方互換は維持する。動作の詳細は `plugins/bitz-sdd/spec/04_journal.md` §4 および `09_write_commands.md` §4.2 を正本とする。 |
 | [REQ-034](../specs/REQ-034.md) | REQ | ほかのブランチとワークツリーも見て、文書の空き番号を示し、番号の重なりを見つける | 並行する作業が同じ番号を別の文書に使うことを減らし、重なったときは、レビューや統合の前に気付けるようにする。 設計の経緯は[提案50](../../docs/04.提案資料/50_GitHub支援の開発の振り返りとスキル・レビューの改善案.md) §3.2 の W7 と `ADR-114` にある。動作の詳細は `plugins/bitz-sdd/spec/17_ids.md`（PLAN-028 で作る）を正本とする。 |
 | [REQ-040](../specs/REQ-040.md) | REQ | 決定と検討の記録を除いても、仕様だけで守ることが分かる | 仕様を読む人とエージェントが、過去の決定をたどらずに、今守ることを知って実装と検分ができるようにする。 |
+| [REQ-041](../specs/REQ-041.md) | REQ | bitz-sdd の受入れ fixture の toolVersion をプレースホルダで照合する | 現行の `fixtures/bitz-sdd/` は、944 件の `expected.json` と `validate_fixtures.py` に `bitz-sdd` の具体的な版番号を直書きしているため、CLI の動作を変えない版上げでも毎回 944 ファイルの一括書き換えが必要になっている（GitHub Issue #641）。 `toolVersion` の厳密な一致検査を維持したまま、期待値にプレースホルダ `"{{toolVersion}}"` を用い、実行時に `--cli` の `--version` から取得した版へ差し込んで照合できるようにする。動作の詳細は `plugins/bitz-sdd/spec/03_fixtureの形式.md` を正本とする。 |
+| [REQ-042](../specs/REQ-042.md) | REQ | bitz-sdd の環境変数 BITZ_SDD_CORE で引用符を解釈して Core を起動する | 現行の `bitz-sdd` は環境変数 `BITZ_SDD_CORE` を空白文字で単純分割しているため、空白を含むパスや引用符で囲んだ引数を指定すると Core を起動できない（GitHub Issue #640）。 シェルを介さず直接起動する安全性を維持したまま、`BITZ_SDD_CORE` の値に POSIX 形式の引用符・エスケープ解釈（`shlex.split(..., posix=True)` 相当）を適用する。動作の詳細は `plugins/bitz-sdd/spec/01_共通契約.md` §4.1 を正本とする。 |
+| [REQ-043](../specs/REQ-043.md) | REQ | bitz-sdd journal で完了済み TASK への追記に状態「再確認」を選べるようにする | 現行の `bitz-sdd journal add` と `bitz-sdd lint`（`JOURNAL-CLOSED`）は、完了済み（`done` / `cancelled`）の TASK への追記として状態 `訂正` しか認めないため、誤りの訂正ではない事後の確かめ直しや品質証拠の再確認記録も `訂正` として書くしかなく事実とずれていた（GitHub Issue #637）。 JOURNAL の状態に `再確認` を追加し、完了済み TASK への追記として `訂正` と `再確認` の両方を区別して記録できるようにする。動作の詳細は `plugins/bitz-sdd/spec/04_journal.md`・`08_plan_status.md`・`09_write_commands.md` および `journal-entry.schema.json` を正本とする。 |
 
 ## 章内関係図
 
@@ -47,6 +50,9 @@ graph LR
   REQ_033["REQ-033#58; bitz-sdd journal の訂正記録で理由の項目名を訂正の理由として分離する"]
   REQ_034["REQ-034#58; ほかのブランチとワークツリーも見て、文書の空き番号を示し、番号の重なりを見つける"]
   REQ_040["REQ-040#58; 決定と検討の記録を除いても、仕様だけで守ることが分かる"]
+  REQ_041["REQ-041#58; bitz-sdd の受入れ fixture の toolVersion をプレースホルダで照合する"]
+  REQ_042["REQ-042#58; bitz-sdd の環境変数 BITZ_SDD_CORE で引用符を解釈して Core を起動する"]
+  REQ_043["REQ-043#58; bitz-sdd journal で完了済み TASK への追記に状態「再確認」を選べるようにする"]
   REQ_011 -->|related| REQ_010
   REQ_015 -->|related| REQ_009
   REQ_015 -->|related| REQ_010
@@ -75,4 +81,7 @@ graph LR
   REQ_034 -->|related| REQ_010
   REQ_040 -->|related| REQ_004
   REQ_040 -->|related| REQ_011
+  REQ_041 -->|related| REQ_005
+  REQ_042 -->|related| REQ_005
+  REQ_043 -->|related| REQ_033
 ```

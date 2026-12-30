@@ -124,6 +124,9 @@ graph LR
   PLAN_032["PLAN-032#58; 監査と試験が読む仕様を変える PR で、全件の検査を動かす"]
   PLAN_032_P1["PLAN-032/P1#58; 決定と要求"]
   PLAN_032_P2["PLAN-032/P2#58; 判定の実装と確認"]
+  PLAN_033["PLAN-033#58; bitz-sdd の運用改善（#35;641・#35;640・#35;637）とレビュー・証拠運用の効果確認"]
+  PLAN_033_P1["PLAN-033/P1#58; 受入れ fixture の toolVersion プレースホルダ化（#35;641）"]
+  PLAN_033_P2["PLAN-033/P2#58; bitz-sdd CLI 改善（#35;640・#35;637）と 0.23.0 版上げ・運用効果確認"]
   TASK_002["TASK-002#58; linksとgraphの規範とスキーマを書く"]
   TASK_003["TASK-003#58; linksとgraphのfixtureを作る"]
   TASK_004["TASK-004#58; linksとgraphを実装する"]
@@ -236,6 +239,9 @@ graph LR
   TASK_130["TASK-130#58; 見本のプロジェクトで気付きの集め方を確かめ、P3〜P5 の気付きを仕分ける"]
   TASK_131["TASK-131#58; このリポジトリの固定した複製と AGENTS.md の版を P5 の正本へ進める"]
   TASK_133["TASK-133#58; P5 を含む版（skills-v0.1.2）を公開し、更新と証拠を確かめる"]
+  TASK_140["TASK-140#58; bitz-sdd 受入れ fixture の toolVersion を {{toolVersion}} プレースホルダ照合へ移行する"]
+  TASK_141["TASK-141#58; bitz-sdd の環境変数 BITZ_SDD_CORE で引用符を解釈して起動できるようにする"]
+  TASK_142["TASK-142#58; bitz-sdd journal に完了済み追記状態「再確認」を追加し 0.23.0 へ版上げする"]
   MS_001 -->|serves| PLAN_011
   MS_001 -->|serves| PLAN_013
   MS_001 -->|serves| PLAN_014
@@ -437,6 +443,11 @@ graph LR
   PLAN_032 -->|phase| PLAN_032_P1
   PLAN_032 -->|phase| PLAN_032_P2
   PLAN_032_P2 -->|task| TASK_120
+  PLAN_033 -->|phase| PLAN_033_P1
+  PLAN_033 -->|phase| PLAN_033_P2
+  PLAN_033_P1 -->|task| TASK_140
+  PLAN_033_P2 -->|task| TASK_141
+  PLAN_033_P2 -->|task| TASK_142
 ```
 
 ## マイルストーン一覧
@@ -691,3 +702,10 @@ graph LR
 |---|---|---|---|
 | `P1` | 決定と要求 | ✅ 通過済 | - |
 | `P2` | 判定の実装と確認 | ✅ 通過済 | [TASK-120](archive/TASK-120.md) (`done`) |
+
+### [PLAN-033](specs/PLAN-033.md): bitz-sdd の運用改善（#641・#640・#637）とレビュー・証拠運用の効果確認 (`active`)
+
+| 段階 | タイトル | 通過 | 担当 TASK |
+|---|---|---|---|
+| `P1` | 受入れ fixture の toolVersion プレースホルダ化（#641） | 未通過 | [TASK-140](specs/TASK-140.md) (`open`) |
+| `P2` | bitz-sdd CLI 改善（#640・#637）と 0.23.0 版上げ・運用効果確認 | 未通過 | [TASK-141](specs/TASK-141.md) (`open`), [TASK-142](specs/TASK-142.md) (`open`) |
