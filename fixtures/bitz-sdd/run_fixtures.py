@@ -53,6 +53,44 @@ AUTHOR_EMAIL = "fixture@example.invalid"
 INITIAL_BRANCH = "master"  # Git の版で既定の名前が変わっても、ids の place.name（17_ids §3）を期待値に書けるように固定する
 TIMEOUT_SECONDS = 600
 COMMIT_PLACEHOLDER = re.compile(r"\{\{commit:([1-9][0-9]*)\}\}")  # 03 §2 のコミットの ID の差し込み
+TOOL_VERSION_PLACEHOLDER = "{{toolVersion}}"  # 03 §4 の版プレースホルダ
+CLI_VERSION_PATTERN = re.compile(r"bitz-sdd ((?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*))\r?\n?")
+
+
+def parse_cli_version(stdout: str) -> str:
+    """`bitz-sdd --version` の標準出力（01 §3）から厳密な semver 版文字列を抽出する。"""
+    match = CLI_VERSION_PATTERN.fullmatch(stdout)
+    if match is None:
+        raise ValueError(f"CLI の --version 出力の形式が不正である: {stdout!r}")
+    return match.group(1)
+
+
+def substitute_tool_version(expected: dict, tool_version: str) -> dict:
+    """expected['result']['toolVersion'] の {{toolVersion}} を版文字列へ差し込んだ写しを返す（03 §3・§4）。"""
+    result = expected.get("result")
+    if isinstance(result, dict) and result.get("toolVersion") == TOOL_VERSION_PLACEHOLDER:
+        return expected | {"result": result | {"toolVersion": tool_version}}
+    return expected
+
+
+def fetch_cli_version(cli_argv: str) -> str:
+    """`--cli --version` を 1 回実行し、検証済みの版文字列を返す（03 §3 の4）。"""
+    try:
+        result = subprocess.run(
+            cli_argv.split() + ["--version"],
+            capture_output=True,
+            text=True,
+            timeout=TIMEOUT_SECONDS,
+        )
+    except (OSError, subprocess.TimeoutExpired) as error:
+        raise RuntimeError(f"CLI を起動できない: {error}") from error
+    if result.returncode != 0:
+        detail = result.stderr.strip() or result.stdout.strip()
+        raise RuntimeError(f"CLI の --version が終了コード {result.returncode} で失敗した: {detail}")
+    try:
+        return parse_cli_version(result.stdout)
+    except ValueError as error:
+        raise RuntimeError(str(error)) from error
 
 
 def substitute(text: str, commits: dict[int, str]) -> str:
@@ -342,7 +380,9 @@ def task_done_matches(expected_result: dict, actual_stripped: dict) -> list[str]
     return problems + diag_problems
 
 
-def compare(expected: dict, exit_code: int, stdout: bytes, stderr: bytes) -> list[str]:
+def compare(expected: dict, exit_code: int, stdout: bytes, stderr: bytes, *, tool_version: str | None = None) -> list[str]:
+    if tool_version is not None:
+        expected = substitute_tool_version(expected, tool_version)
     problems: list[str] = []
     if exit_code != expected["exitCode"]:
         problems.append(f"終了コード: 期待 {expected['exitCode']}、実際 {exit_code}")
@@ -536,11 +576,30 @@ def describe_changes(before: dict, after: dict, files: list[dict], work: Path) -
     return problems
 
 
-def run_one(directory: Path, cli_argv: str, core_argv: str, hash_seed: str | None = None) -> tuple[str, list[str]]:
+def run_one(
+    directory: Path,
+    cli_argv: str,
+    core_argv: str,
+    hash_seed: str | None = None,
+    *,
+    tool_version: str | None = None,
+) -> tuple[str, list[str]]:
     tmp = Path(tempfile.mkdtemp(prefix="bitz-sdd-fixture-"))
     try:
         manifest, expected = load_fixture(directory)
         work, manifest, expected = prepare_expected(directory, manifest, expected, tmp)
+        resolved_version = tool_version
+        if (
+            resolved_version is None
+            and isinstance(expected.get("result"), dict)
+            and expected["result"].get("toolVersion") == TOOL_VERSION_PLACEHOLDER
+        ):
+            try:
+                resolved_version = fetch_cli_version(cli_argv)
+            except RuntimeError as error:
+                return directory.name, [str(error)]
+        if resolved_version is not None:
+            expected = substitute_tool_version(expected, resolved_version)
         env = cli_environment(tmp, manifest, core_argv, hash_seed)
         before = observe(work, manifest)
         try:
@@ -702,9 +761,18 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Core の状態が意図と食い違う fixture: {mismatches} 件")
         return 1 if mismatches else 0
 
+    try:
+        tool_version = fetch_cli_version(options.cli)
+    except RuntimeError as error:
+        print(f"CLI の版を取得できない: {error}")
+        return 1
+
     failures = 0
     with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, options.jobs)) as pool:
-        for fixture_id, problems in pool.map(lambda i: run_one(FIXTURES / i, options.cli, options.core, options.hash_seed), ids):
+        for fixture_id, problems in pool.map(
+            lambda i: run_one(FIXTURES / i, options.cli, options.core, options.hash_seed, tool_version=tool_version),
+            ids,
+        ):
             if problems:
                 failures += 1
                 print(f"不一致 {fixture_id}")

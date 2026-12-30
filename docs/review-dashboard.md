@@ -29,10 +29,6 @@
 | `REQ-040:AC-16` | [REQ-040](specs/REQ-040.md) | `Skills` | 応答: AC-03〜AC-06、AC-10、AC-17、AC-18 を求めない |
 | `REQ-040:AC-17` | [REQ-040](specs/REQ-040.md) | `Skills` | 応答: 道具が示す、記録から仕様への逆向きのつながりを使い、仕様に記録への参照を書き足さないことを求める。つながりが出ない仕様（用語集、スキーマなど）では、記録を内容の語で探すことを求める |
 | `REQ-040:AC-18` | [REQ-040](specs/REQ-040.md) | `Skills` | 応答: その ADR から仕様への関係があることを確かめ、なければ、ADR のフロントマターの関係に加えることを求める。ADR の本文は変えない |
-| `REQ-041:AC-01` | [REQ-041](specs/REQ-041.md) | `SddFixtureTools` | 応答: result.toolVersion を持つケースでは値が版プレースホルダ "{{toolVersion}}" であることを必須とし、具体的な版番号（例: "0.22.3"）の直書きや別文字列を監査エラーとして検出し、スキーマ検証時は有効な semver 文字列へ仮置換してスキーマ適合を確かめる |
-| `REQ-041:AC-02` | [REQ-041](specs/REQ-041.md) | `SddFixtureTools` | 応答: 起動時に 1 回 --cli に対して --version を実行して bitz-sdd <semver> の版文字列を取得し、取得できないか形式不正であれば終了コード非 0 で失敗させる |
-| `REQ-041:AC-03` | [REQ-041](specs/REQ-041.md) | `SddFixtureTools` | 応答: expected["result"]["toolVersion"] の "{{toolVersion}}" を AC-02 で取得した版文字列へ差し込んだうえで actual["toolVersion"] との厳密一致を比較し、不一致なら失敗とする |
-| `REQ-041:AC-04` | [REQ-041](specs/REQ-041.md) | `SddFixtureTools` | 制約: validate_fixtures.py と run_fixtures.py は bitz_sdd パッケージを import せず、既存の {{commit:N}} 差し込み規則およびスキーマ検証・決定性（--hash-seed）を維持する |
 | `REQ-042:AC-01` | [REQ-042](specs/REQ-042.md) | `CoreArgvResolver` | 応答: 従来どおり ["bitz"] を返す |
 | `REQ-042:AC-02` | [REQ-042](specs/REQ-042.md) | `CoreArgvResolver` | 応答: POSIX 規則（shlex.split(..., posix=True)）で引数列へ分割し、空白を含む実行パスや引数を 1 つの要素として保持し、シェルを介さずに起動する（;・\|・$(...) 等はシェル解釈しない） |
 | `REQ-042:AC-03` | [REQ-042](specs/REQ-042.md) | `CoreArgvResolver` | 応答: 例外で異常終了せず、Core 起動不能（EXT-CORE-UNAVAILABLE、終了コード 3）として報告する |

@@ -405,10 +405,10 @@
 | `REQ-040:AC-16` | [REQ-040](specs/REQ-040.md) | - | - | - | ⚠️ 未テスト |
 | `REQ-040:AC-17` | [REQ-040](specs/REQ-040.md) | - | - | - | ⚠️ 未テスト |
 | `REQ-040:AC-18` | [REQ-040](specs/REQ-040.md) | - | - | - | ⚠️ 未テスト |
-| `REQ-041:AC-01` | [REQ-041](specs/REQ-041.md) | - | [TASK-140](specs/TASK-140.md) | - | ⚠️ 未テスト |
-| `REQ-041:AC-02` | [REQ-041](specs/REQ-041.md) | - | [TASK-140](specs/TASK-140.md) | - | ⚠️ 未テスト |
-| `REQ-041:AC-03` | [REQ-041](specs/REQ-041.md) | - | [TASK-140](specs/TASK-140.md) | - | ⚠️ 未テスト |
-| `REQ-041:AC-04` | [REQ-041](specs/REQ-041.md) | - | [TASK-140](specs/TASK-140.md) | - | ⚠️ 未テスト |
+| `REQ-041:AC-01` | [REQ-041](specs/REQ-041.md) | - | [TASK-140](specs/TASK-140.md) | - | ✅ `fixtures/bitz-sdd/tests/test_fixture_tools.py` |
+| `REQ-041:AC-02` | [REQ-041](specs/REQ-041.md) | - | [TASK-140](specs/TASK-140.md) | - | ✅ `fixtures/bitz-sdd/tests/test_fixture_tools.py` |
+| `REQ-041:AC-03` | [REQ-041](specs/REQ-041.md) | - | [TASK-140](specs/TASK-140.md) | - | ✅ `fixtures/bitz-sdd/tests/test_fixture_tools.py` |
+| `REQ-041:AC-04` | [REQ-041](specs/REQ-041.md) | - | [TASK-140](specs/TASK-140.md) | - | ✅ `fixtures/bitz-sdd/tests/test_fixture_tools.py` |
 | `REQ-042:AC-01` | [REQ-042](specs/REQ-042.md) | - | [TASK-141](specs/TASK-141.md) | - | ⚠️ 未テスト |
 | `REQ-042:AC-02` | [REQ-042](specs/REQ-042.md) | - | [TASK-141](specs/TASK-141.md) | - | ⚠️ 未テスト |
 | `REQ-042:AC-03` | [REQ-042](specs/REQ-042.md) | - | [TASK-141](specs/TASK-141.md) | - | ⚠️ 未テスト |

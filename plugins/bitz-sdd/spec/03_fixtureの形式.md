@@ -94,8 +94,8 @@ fixtures/bitz-sdd/
      `uv cache dir` と `uv python dir` の値を渡す（`HOME` を変えても uv のキャッシュと Python を使い直すため）
    - `BITZ_SDD_CORE`: `core` が `"real"` なら道具の引数 `--core`（既定は `uv run --project <リポジトリ>/plugins/bitz-core bitz`）、
      `"unavailable"` なら一時ディレクトリの中の存在しないパス
-   - CLI は道具の引数 `--cli`（既定は `uv run --project <リポジトリ>/plugins/bitz-sdd bitz-sdd`）の argv に `args` を続けて起動する
-5. 終了コード、標準出力、標準エラー出力を、`expected.json`（§4）と比べる。
+   - CLI は道具の引数 `--cli`（既定は `uv run --project <リポジトリ>/plugins/bitz-sdd bitz-sdd`）の argv に `args` を続けて起動する。通常の実行（`--core-status` を除く）では、fixture の実行前に 1 回 `--cli --version` を実行して `bitz-sdd <semver>` の形式から版文字列を取得・検証する（取得できないか形式不正であれば終了コード非 0 で失敗する）
+5. 終了コード、標準出力、標準エラー出力を、`expected.json`（§4）と比べる。`expected.json` の `result.toolVersion` が `"{{toolVersion}}"` であれば、起動時に取得した版文字列へ差し込んだうえで `actual["toolVersion"]` との厳密一致を比べる。
 6. **書き換えの検査**: 4の直前と直後に、作業ツリーのファイル（`.git` を除く。種類、内容、実行の権限、シンボリックリンクの先）、Git の状態とインデックス
    （`git: true` のとき）、`HOME` のファイルを観測する。作業ツリーのファイルの違いが `expected.json` の `files`（§4.1）と過不足なく一致しないか、インデックスか `HOME` の
    ファイルに違いがあれば、一致しないものとする。Git の状態の違いは、`files` の変更で説明できるもの（未追跡か変更として現れるもの）だけを許す。
@@ -124,7 +124,7 @@ fixtures/bitz-sdd/
   "result": {
     "schemaVersion": "1.0",
     "tool": "bitz-sdd",
-    "toolVersion": "0.12.0",
+    "toolVersion": "{{toolVersion}}",
     "operation": "lint",
     "status": "failed",
     "diagnostics": [
@@ -147,7 +147,7 @@ fixtures/bitz-sdd/
 
 - `stdout: "json"` では、標準出力を JSON として読み、`operation` が `lint` なら `schemas/lint-result.schema.json` に、`report-stale` なら
   `schemas/report-stale.schema.json` に、`report-overdue` なら `schemas/report-overdue.schema.json` に、`plan-status` なら `schemas/plan-status.schema.json` に、`plan-next` なら同じスキーマの `$defs/planNext` に、`record-verify`、`journal-add`、`plan-new` なら `schemas/write-result.schema.json` に、`plan-pass` なら `schemas/plan-pass-result.schema.json` に、`links` なら `schemas/links-result.schema.json` に、`graph` なら `schemas/graph-result.schema.json` に、`doc-build` なら `schemas/doc-build-result.schema.json` に、`scope` なら `schemas/scope-result.schema.json` に、`task-done` なら `schemas/task-done-result.schema.json` に、`ids-next` と `ids-check` なら `schemas/ids-result.schema.json` の `$defs/idsNext` と `$defs/idsCheck` に合うことを確かめる。
-  `plan-status` の `phases[].conditions[].reasons` と `plan-pass` の `phase.conditions[].reasons` は文言なので、`message` と同じく、比べる前に実際の結果から除く（期待値に書かない）。`task-done` の `tasks[].message` と `tasks[].coreDiagnostics[].summary`・`suggestedAction` も文言なので比べる前に除き（期待値に書かない）、`tasks[].coreDiagnostics` は配列長を合わせたうえで期待値に記載したキーだけを比べる。そのうえで、`diagnostics[]` の各要素から `message` を除いたものを、`result` と**完全に**比べる
+  `plan-status` の `phases[].conditions[].reasons` と `plan-pass` の `phase.conditions[].reasons` は文言なので、`message` と同じく、比べる前に実際の結果から除く（期待値に書かない）。`task-done` の `tasks[].message` と `tasks[].coreDiagnostics[].summary`・`suggestedAction` も文言なので比べる前に除き（期待値に書かない）、`tasks[].coreDiagnostics` は配列長を合わせたうえで期待値に記載したキーだけを比べる。`result.toolVersion` の `"{{toolVersion}}"` は起動時に `--cli --version` から取得した版文字列へ差し込む。そのうえで、`diagnostics[]` の各要素から `message` を除いたものを、`result` と**完全に**比べる
   （キーの過不足、配列の順序と件数を含む）。
 - `stdout: "text"` では、標準出力が空でないことだけを確かめる。文言は比べない。ただし、`expected.json` に `text`（文字列）があれば、標準出力の全体がそれと等しいことを確かめる（`graph` の text の形。
   ほかのコマンドの fixture では使わない）。
@@ -179,7 +179,7 @@ fixtures/bitz-sdd/
 CLI と Core を呼び出さずに、次を確かめる。1件でも当たれば終了コード1とする。
 
 1. 各 fixture が §1〜§4 の形に合う（ID とディレクトリ名、必須のキー、`overlay` のディレクトリがある、`git: false` で `commitDate` を使っていない、
-   `args` に `--now` がない、`result` に `diagnostics[].message` と `phases[].conditions[].reasons`、`phase.conditions[].reasons` を補ったもの（空の文字列と空の配列）がスキーマに合う、
+   `args` に `--now` がない、`result.toolVersion` を持つケースでは値が `"{{toolVersion}}"` であり（具体的な版番号の直書きや別文字列を監査エラーとする）、`result` に `diagnostics[].message` と `phases[].conditions[].reasons`、`phase.conditions[].reasons` を補い（空の文字列と空の配列）、`result.toolVersion` の `"{{toolVersion}}"` を有効な semver 文字列（例: `"0.0.0"`）へ仮置換したものがスキーマに合う、
    `{{commit:N}}` の N が §2 の条件に合う（スキーマには、`{{commit:N}}` を `0` を40個並べた仮の値に置き換えてから当てる）、`files` が §4.1 の形に合い、`result.written[]` の各パスの前に、すべてに共通の1つの接頭辞（空か、ワークスペースのルートの
    `<ディレクトリ>/`）を付けたものが `files` にあり、`change` が、`created` には `created`、`appended` と `modified` には `modified` で対応する（`doc-build` では `result.written[]` のパスが `files` の `created` または `modified` と、`result.deleted[]` のパスが `files` の `deleted` と対応し、`result.unchanged[]` のパスは `files` に含まれず、更新時はマニフェスト `.bitz-doc-manifest.json` も `files` に含まれる）、終了コードが4でない `journal add` と `--by` のある `plan pass` の `args` に `--at` がある）。
 2. `covers` の各コードが、`schemas/lint-result.schema.json` の診断コードの一覧にある。
@@ -217,10 +217,10 @@ CLI と Core を呼び出さずに、次を確かめる。1件でも当たれば
 
 道具が誤りを見逃さないことを、わざと壊した入力で確かめ、単体試験として毎回実行する。少なくとも次を含む。
 
-- 実行: 終了コード、状態、診断の過不足と順、スキーマに合わない結果、標準エラー出力の欠けを、それぞれ検出する。CLI がファイルを作る、変える、消す、
+- 実行: 終了コード、状態、診断の過不足と順、スキーマに合わない結果、標準エラー出力の欠け、`--cli --version` の出力不正と `toolVersion` の不一致を、それぞれ検出する。CLI がファイルを作る、変える、消す、
   インデックスを変える場合を検出する。正しい結果は一致とする。
 - 書くコマンド: `files` の過不足、`created` と `modified` の取り違え、中身の1バイトの違い、余分なディレクトリ、記録のキーの値、順、整形の違いを、それぞれ検出する。
-- 監査: §5 の1〜6のそれぞれの誤りを、1件ずつ検出する。
+- 監査: §5 の1〜6のそれぞれの誤り（`result.toolVersion` への具体的な版番号の直書きを含む）を、1件ずつ検出する。
 - fixture で作れない規則は、実装の単体試験で確かめる。偽の Core を使う `record verify` の使えない結果（09_write_commands §3.4 の1、2、5と、3のうち `status` と終了コードの不一致）と `sha256`、書く途中の失敗と戻し、追記の競合、
   `--at` を省いたときの日時。`plan pass` の、枝の合流（緩めて戻した枝、合流のときの変更、捨てた枝。`--full-history` と `-c` を外すと落ちること）、別の枝で採った記録（捨てた枝、古い枝）、下書きの枝での TASK の移動、`passed.commit` が最初の記録の版の祖先でない場合、浅いクローン、書く間の `HEAD` と PLAN の変更、
   信号、置き換えの途中の失敗、権限。
