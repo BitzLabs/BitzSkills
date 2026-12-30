@@ -1,6 +1,6 @@
 # bitz-sdd の受入れの fixture
 
-`bitz-sdd` の受入れの fixture である。第1段（note の検査）、第2段（JOURNAL と spike、放置した TASK の報告）、第3段（MS と PLAN の静的な検査、TASK のリスクの帯、report --overdue）、第4段（PLAN の通過の条件の評価、記録の古さ、検査の保護）、第5段の前半（書くコマンドの `record verify`、`journal add`、`plan new`）と後半（段階の通過の記録の `plan pass` と `record verify --plan`）を含み、その後の使いにくさの改良（止まった理由、足りない確認、変更を見るコマンド、`record verify --plan --all-phases`）と、文書のつながり（`links`、`graph`、切れたリンクの正しいパスの提示）、実地の利用で見つけた使いにくさの改良（記録した後の `manual` の評価し直し、記録の中の手元の絶対パスの警告 `EXT-RECORD-LOCAL-PATH`）、用語集 spec と `lint` の用語集検査（`.spec/glossary/*.yaml`）、単一・複合ワークスペースのドキュメント生成 `doc build` / `--check` と章立てマニフェスト検査（`.spec/extensions/bitz-doc.yaml`）、変えたファイルと TASK の変更範囲の比較 `scope`、`lint` の基準版からの差分警告表示 `--only-new-warnings`、TASK の完了処理をまとめる `task done`、品質証拠の再確認記録 `revalidated`、Git 警告時の判定不能扱い（08 §2.3）、`TASK-SIZE` の本文のみカウント（02 §10.3）、JOURNAL の `訂正` 記録の理由項目分離（04 §4、09 §4.2）、文書の番号の空きと重なりの確認 `ids next` / `ids check`（17）までの規範（0.22.0）に期待値を合わせている。形と道具の契約は
+`bitz-sdd` の受入れの fixture である。第1段（note の検査）、第2段（JOURNAL と spike、放置した TASK の報告）、第3段（MS と PLAN の静的な検査、TASK のリスクの帯、report --overdue）、第4段（PLAN の通過の条件の評価、記録の古さ、検査の保護）、第5段の前半（書くコマンドの `record verify`、`journal add`、`plan new`）と後半（段階の通過の記録の `plan pass` と `record verify --plan`）を含み、その後の使いにくさの改良（止まった理由、足りない確認、変更を見るコマンド、`record verify --plan --all-phases`）と、文書のつながり（`links`、`graph`、切れたリンクの正しいパスの提示）、実地の利用で見つけた使いにくさの改良（記録した後の `manual` の評価し直し、記録の中の手元の絶対パスの警告 `EXT-RECORD-LOCAL-PATH`）、用語集 spec と `lint` の用語集検査（`.spec/glossary/*.yaml`）、単一・複合ワークスペースのドキュメント生成 `doc build` / `--check` と章立てマニフェスト検査（`.spec/extensions/bitz-doc.yaml`）、変えたファイルと TASK の変更範囲の比較 `scope`、`lint` の基準版からの差分警告表示 `--only-new-warnings`、TASK の完了処理をまとめる `task done`、品質証拠の再確認記録 `revalidated`、Git 警告時の判定不能扱い（08 §2.3）、`TASK-SIZE` の本文のみカウント（02 §10.3）、JOURNAL の `訂正` 記録の理由項目分離（04 §4、09 §4.2）、文書の番号の空きと重なりの確認 `ids next` / `ids check`（17）、JOURNAL の `再確認` 状態（04 §4.5・§6.2、08 §8.3、09 §4.2・§4.3）までの規範（0.23.0）に期待値を合わせている。形と道具の契約は
 [`plugins/bitz-sdd/spec/03_fixtureの形式.md`](../../../plugins/bitz-sdd/spec/03_fixtureの形式.md) による。
 期待値は、規範（`plugins/bitz-sdd/spec/01_共通契約.md`、`02_note.md`、`04_journal.md`、`05_spike.md`、`06_ms.md`、`07_plan.md`、`08_plan_status.md`、`09_write_commands.md`、`10_plan_pass.md`、`11_links.md`、`12_glossary.md`、`13_doc_build.md`、`14_scope.md`、`15_lint_diff.md`、`16_task_done.md`、`17_ids.md`）と `plugins/bitz-sdd/schemas/` だけを根拠に決め、実装を読んで合わせていない。
 
@@ -293,6 +293,7 @@
 | `ARGS-221` | --format の値が yaml の ids nextは引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる | — | 17 §1、01 §3（--format の値） |
 | `ARGS-222` | 未知のオプション（--all）のある ids nextは引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる | — | 17 §1、01 §3（未知のオプション） |
 | `ARGS-223` | 値の欠けた --workspace の ids checkは引数の誤りで、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる | — | 17 §1、01 §3（値の欠けたオプション） |
+| `ARGS-224` | journal add で --status 再確認 に --did が欠けているのは必須項目の不足として引数の誤りになり、標準出力に何も書かず、標準エラー出力に理由を書き、終了コード4になる | — | 09 §2、04 §4.5、01 §3、§6.2、REQ-043 AC-01 |
 | `DOC-ARGS-001` | doc の後に build がない場合は引数の誤り（終了コード 4）になる | — | 13 §1.1、01 §3、§6.2 |
 | `DOC-ARGS-002` | doc の後に build 以外のサブコマンドがある場合は引数の誤り（終了コード 4）になる | — | 13 §1.1、01 §3、§6.2 |
 | `DOC-ARGS-003` | doc build に位置引数がある場合は引数の誤り（終了コード 4）になる | — | 13 §1.1、01 §3、§6.2 |
@@ -712,11 +713,14 @@
 | `JOURNAL-ADD-028` | 2行目以降の、先頭に空白が2つあるフェンスの行は、空白を足すと字下げが4つになってコードブロックを開かないので、閉じていなくても書ける | `EXT-WRITE-REFUSED` | 09 §4.4 の4、02 §6.1（先頭の空白は3つまで） |
 | `JOURNAL-ADD-029` | 新しく作る JOURNAL の記録の、その JOURNAL 自身と、書くために作る .spec/journal/ へのリンクは、書いた後の状態で参照先があるので書ける | `LINK-BROKEN`、`EXT-WRITE-REFUSED` | 09 §4.4 の5（書いた後の状態で判定する）、02 §9.1 |
 | `JOURNAL-ADD-030` | status が 訂正（前後空白を含む）のとき --reason は 訂正の理由 として表の順（検証と結果 の次、再開の条件 の前）で書き出され、複数行継続も維持される | — | 09 §4.2（訂正の理由）、§4.3、§4.4、REQ-033 AC-01 |
+| `JOURNAL-ADD-031` | 基準版で done の TASK に journal add --status 再確認 --did ... を実行すると追記が許可され、状態 再確認 の記録が末尾へ書き出される | — | 09 §4.2、§4.3、§4.4、REQ-043 AC-01 |
+| `JOURNAL-ADD-032` | 基準版で cancelled の TASK に journal add --status 再確認 --did ... --reason ... を実行すると追記が許可され、--reason は 訂正の理由 ではなく 止まった理由 として書き出される | — | 09 §4.2（再確認の理由項目名）、§4.3、§4.4、REQ-043 AC-01・AC-03 |
 | `JOURNAL-APPEND-ONLY-001` | 基準版の記録の変更、記録の削除、ファイルの削除、シンボリックリンクへの置き換え、前への挿入、行末の空白、同じ時点の見出しへの書き換えは JOURNAL-APPEND-ONLY になる | `JOURNAL-APPEND-ONLY`、`JOURNAL-FILE-UNKNOWN` | 04 §4.1（記録の文字列）、§6.1、§2 |
 | `JOURNAL-APPEND-ONLY-002` | 記録の追記、記録の末尾の空行、前書きの変更、基準版で読めない JOURNAL、今読めない JOURNAL、CRLF への変更、新しい JOURNAL は JOURNAL-APPEND-ONLY にならない | `JOURNAL-APPEND-ONLY`、`EXT-YAML-INVALID` | 04 §3、§4.1、§6、§6.1 |
 | `JOURNAL-APPEND-ONLY-003` | 解決できない --base では基準版を使う JOURNAL-APPEND-ONLY と JOURNAL-CLOSED を行わない | `JOURNAL-APPEND-ONLY`、`JOURNAL-CLOSED`、`EXT-BASE-UNAVAILABLE`、`EXT-CORE-CHECK-FAILED` | 01 §9、04 §5 の表 |
 | `JOURNAL-CLOSED-001` | 基準版で done か cancelled の TASK の JOURNAL に、基準版の記録より後に 訂正 でない記録（状態のない記録を含む）を書くと、記録ごとに JOURNAL-CLOSED になる | `JOURNAL-CLOSED`、`JOURNAL-ENTRY` | 04 §6、§6.2、§4.5 |
 | `JOURNAL-CLOSED-002` | 完了した TASK への 訂正 の記録、同じ変更で TASK を done にして書く 完了待ち の記録、変えない JOURNAL は JOURNAL-CLOSED にならない | `JOURNAL-CLOSED` | 04 §6.2 |
+| `JOURNAL-CLOSED-003` | 基準版で done または cancelled の TASK の JOURNAL に状態 再確認 の記録を追記しても JOURNAL-CLOSED にならない | `JOURNAL-CLOSED` | 04 §6.2、REQ-043 AC-02 |
 | `JOURNAL-ENTRY-001` | 状態の欠け・語彙の誤り・重複・空の値、必須の項目の欠け、字下げした項目の行、コードブロックの中の項目、最初の項目の行だけを見ること、字下げした見出しで値が終わること、値の続きの行は、記録の見出しの行で JOURNAL-ENTRY になる（見出しが日時でない記録も判定する） | `JOURNAL-ENTRY`、`JOURNAL-FORMAT` | 04 §4.4、§4.5、journal-entry.schema.json |
 | `JOURNAL-ENTRY-002` | 全角のコロン、続きの行の値、訂正だけの記録、停止の必須の項目、自由に書いた行、字下げした行、コードブロックの中の状態の行、要約は JOURNAL-ENTRY にならない | `JOURNAL-ENTRY` | 04 §4.4、§4.5 |
 | `JOURNAL-ENTRY-003` | 訂正の理由（全角コロン・複数行継続・コードブロック・値が空の行・訂正以外の状態への記載を含む）と、後方互換の 状態: 訂正 かつ 止まった理由 の記録および理由のない訂正記録は JOURNAL-ENTRY にならない | `JOURNAL-ENTRY` | 04 §4.4、§4.5、journal-entry.schema.json、REQ-033 AC-03・AC-04 |
@@ -1003,6 +1007,7 @@
 | `PLAN-STATUS-CORE-FAILED-002` | 解決できない --base では Core の check が JSON を返さないので check: clean は unknown、lint: clean は failed になり、checkChanges と、今の段階と通過の記録がある段階の exitChanged は null になる（状態は failed、終了コードは1） | `EXT-BASE-UNAVAILABLE`、`EXT-CORE-CHECK-FAILED`、`PLAN-REGRESSION` | 08 §1 の1、§2.1、§5（check）、§6.2、§8.1.1、01 §9 |
 | `PLAN-STATUS-CORE-FAILED-003` | Core の check が通過せず、対象の PLAN もなければ、plan status は failed でなく error、終了コード3になる | `EXT-CORE-CHECK-FAILED`、`EXT-PLAN-UNAVAILABLE` | 08 §1 の3と4、§8.1 |
 | `PLAN-STATUS-DISPLAY-001` | open の TASK の表示は JOURNAL の最後の状態を持つ記録の状態で、JOURNAL がない・読めない・最後が訂正なら未着手、語彙にない値と状態のない記録は数えず、done は完了、cancelled は取りやめになる | — | 08 §8.3、04 §4.4 |
+| `PLAN-STATUS-DISPLAY-002` | open の TASK の JOURNAL の最後の状態を持つ記録が 再確認 のとき、plan status の表示は 未着手 になる | — | 08 §8.3、REQ-043 AC-04 |
 | `PLAN-STATUS-EVIDENCE-001` | 証拠は、source が絶対パス・スキーム・NUL・ワークスペースの外・ない・ディレクトリ・シンボリックリンク（途中を含む）か、SHA-256 が違えば不足で failed、字句の上で畳んだパスと % や # を含む名前はそのまま読み、recommended の証拠は見ず、同じ evidenceId の required は1つとみなす | — | 08 §3.2（1〜4）、§5.2 の (e) |
 | `PLAN-STATUS-EVIDENCE-002` | 同じ evidenceId の項目に集まっているものがあれば passed、なければ古いものがあれば stale、なければ判定できないものがあれば unknown、すべて不足なら failed で、証拠の間はまとめの順でまとめる | — | 08 §3.2 の5、§5.2 の (e)、§5 |
 | `PLAN-STATUS-EVIDENCE-003` | / で始まるか、スキームで始まる source の証拠は、その文字列の位置にあたるワークスペースの中のファイルがあり、SHA-256 が合っていても不足で failed、: の前がスキームの形でない（数字で始まる、/ を含む）source は、そのままパスとして読んで passed になる | — | 08 §3.2 の1と2、§5.2 の (e) |

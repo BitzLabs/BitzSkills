@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "1.0",
+  "id": "JOURNAL-ADD-031",
+  "description": "基準版で done の TASK に journal add --status 再確認 --did ... を実行すると追記が許可され、状態 再確認 の記録が末尾へ書き出される",
+  "covers": [],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "journal",
+    "add",
+    "TASK-001",
+    "--status",
+    "再確認",
+    "--did",
+    "品質証拠を再確認した",
+    "--result",
+    "すべての証拠が一致した",
+    "--at",
+    "2026-12-13T10:00+09:00",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

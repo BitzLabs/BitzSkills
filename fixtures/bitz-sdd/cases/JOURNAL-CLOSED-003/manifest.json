@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0",
+  "id": "JOURNAL-CLOSED-003",
+  "description": "基準版で done または cancelled の TASK の JOURNAL に状態 再確認 の記録を追記しても JOURNAL-CLOSED にならない",
+  "covers": [
+    "JOURNAL-CLOSED"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work"
+    }
+  ]
+}
