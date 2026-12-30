@@ -17,6 +17,7 @@ Core内部API、独自の合否・状態管理エンジン、1系の規則を追
 段階の下見・通過だけなら、対象のPLANと段階を確かめ、[拡張のCLI](../sdd-implement/references/extension-cli.md)の「段階を通過させる」と[気付きを集めて仕分ける](../sdd-implement/references/extension-cli.md#気付きを集めて仕分ける)に従って返す。
 下見では記録しない。TASKの完了や段階の通過を、もう一方の許可と扱わない。
 進捗照会や作業の記録だけなら `sdd-track` に渡す。未導入なら[単独の照会と記録](../sdd-implement/references/extension-cli.md#単独の照会と記録)に従い、指定された操作だけで終了する。
+常に守る決まりを、プロジェクトの規則の文書に入れるか、更新するか、消す依頼は、[入れる手順](../sdd-implement/references/standing-rules-setup.md)だけに従う。承認を得るまで書かない。
 完了確認だけなら判断と根拠を返す。TASKの完了処理の下見は[完了処理の手順](references/completion.md#完了処理の手順)に従い、保存しない。
 文書生成や鮮度検査だけなら `sdd-implement` に渡す。生成文書が完了条件に含まれるなら、[用語集と生成文書](../sdd-implement/references/extension-cli.md#用語集と生成文書)に従い、
 対象範囲の `bitz-sdd doc build --check` の結果を照合する。鮮度の不足を無断の再生成で補わない。
