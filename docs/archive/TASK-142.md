@@ -13,7 +13,7 @@
 | 種別 | TASK |
 | 状態 | `done` |
 | 元パス | `.spec/tasks/TASK-142.md` |
-| 宣言関係 | addresses: [REQ-043:AC-01](../specs/REQ-043.md), addresses: [REQ-043:AC-02](../specs/REQ-043.md), addresses: [REQ-043:AC-03](../specs/REQ-043.md), addresses: [REQ-043:AC-04](../specs/REQ-043.md), addresses: [REQ-043:AC-05](../specs/REQ-043.md), requires: [TASK-140](TASK-140.md), requires: [TASK-141](TASK-141.md), x-plan: [PLAN-033](../specs/PLAN-033.md) |
+| 宣言関係 | addresses: [REQ-043:AC-01](../specs/REQ-043.md), addresses: [REQ-043:AC-02](../specs/REQ-043.md), addresses: [REQ-043:AC-03](../specs/REQ-043.md), addresses: [REQ-043:AC-04](../specs/REQ-043.md), addresses: [REQ-043:AC-05](../specs/REQ-043.md), requires: [TASK-140](TASK-140.md), requires: [TASK-141](TASK-141.md), x-plan: [PLAN-033](PLAN-033.md) |
 | 逆引き関係 | - |
 
 
