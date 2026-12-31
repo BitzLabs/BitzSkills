@@ -63,6 +63,165 @@
 
 どの案でも、本リポジトリの Core の期待値作成と実装は別の担当にする。fixture-author に実装を読ませない。統合する変更は独立した reviewer が確認する。設計者が自分の案を独立レビュー済みと扱うことも避ける [2][3]。
 
+### 20スキルを依頼の入口から比較する
+
+「候補」を付けた手順は新設案。既存の入口を呼んだ利用者が途中で別の依頼をやり直す負担も評価する。
+
+| スキル | 依頼例 | 返して止めるところ |
+|---|---|---|
+| bitz-core | 関連仕様を調べて | 取得結果と不足 |
+| sdd-analyze（候補） | 保存の失敗を調査して | 再現条件、影響、仮説 |
+| sdd-specify（候補） | 利用者への約束を整理して | REQ 草案と承認が必要な点 |
+| sdd-plan | 作業を分けて | 依存順と TASK 案 |
+| sdd-implement | 承認済みの作業を進めて | 委譲結果の検収と未確認事項 |
+| sdd-track | 次の作業は何か | 照会なら着手せず回答 |
+| sdd-converge | 完了できるか調べて | 証拠の不足と判断事項 |
+| design-architecture（候補） | 保存先を交換できる構成を考えて | 依存方向、代替案、制約 |
+| design-basic（候補） | 保存失敗時の連携を決めたい | 部品ごとの責務と応答 |
+| design-detail（候補） | 中断からの復旧を具体化して | 状態遷移、再実行条件 |
+| dev-implement（候補） | 指定の範囲を実装して | コードと単体試験 |
+| dev-debug（候補） | この失敗を再現し直して | 原因、修正差分、回帰試験 |
+| dev-refactor（候補） | 動作を保ち処理を分けて | 変更前後を比較できる証拠 |
+| quality-plan | この変更にどの証拠が要るか | リスクと必要な確認 |
+| quality-test-design（候補） | 障害の組合せを洗い出して | 条件表と観測箇所 |
+| quality-fixture（候補） | 契約から期待値を作って | 入力と期待値、未確定条件 |
+| quality-review | 受入れの根拠を独立に調べて | 所見と判断できない点 |
+| github-setup | 運用設定を調べて | 設定差と方針案 |
+| github-issue | 課題を分類して | 分類結果。公開操作は権限を別途確認 |
+| github-pr | 変更を統合する準備をして | 確認結果と許可された操作の結果 |
+
+### 担当の構成案
+
+線は司令塔が必要な作業を委譲する経路を表す。担当間で判断権限を引き渡すことは想定しない。
+
+```mermaid
+flowchart TB
+    U[人] <--> O[司令塔]
+    subgraph A[調査と要求]
+        E[explorer]
+        N[analyst 候補]
+    end
+    subgraph B[設計]
+        AR[architect 候補]
+        D[designer 候補]
+    end
+    subgraph C[実装と試験]
+        I[implementer]
+        T[test-designer 候補]
+        F[fixture-author]
+        W[worker]
+    end
+    O --> E
+    O --> N
+    O --> AR
+    O --> D
+    O --> I
+    O --> T
+    O --> F
+    O --> W
+    O --> R[独立した reviewer]
+```
+
+### 成果物別の責任分担案
+
+| 成果物 | 草案・作業 | 確認する人と観点 | 確定・承認 |
+|---|---|---|---|
+| 調査結果 | explorer | 司令塔が再現性を調べる | 司令塔が採用範囲を決める |
+| 要求候補 | analyst | 司令塔が既存要求と照合 | 人が意味を決める |
+| REQ・TECH | 司令塔が専門担当の案を文書化 | reviewer が矛盾を調べる | 人が承認 |
+| 全体構成・基本設計 | architect | reviewer が依存と失敗時の責務を検分 | 司令塔が受領、契約変更は人へ |
+| 詳細設計 | designer | reviewer が上位設計との整合を検分 | 司令塔が受領 |
+| ADR | 司令塔 | reviewer が代替案と反映先を確認 | 人が採否を判断 |
+| PLAN・TASK | 司令塔 | 依存と変更範囲を検分 | 人の判断を要する点を分ける |
+| 品質計画 | 司令塔 | リスクと証拠の不足を確認 | 司令塔が作業条件に反映 |
+| 試験設計 | test-designer | reviewer が条件の組合せを確認 | 司令塔が検収 |
+| fixture | fixture-author | 実装に依存しない期待値を確認 | 司令塔が検収 |
+| コード・単体試験 | implementer | reviewer が差分と実際の検証内容を確認 | 司令塔が検収 |
+| 試験結果 | worker | 司令塔が再実行し reviewer が独立検分 | 人手確認の材料にする |
+| 完了・統合 | 司令塔 | 残件と承認対象を区別 | 人が個別に判断 |
+
+### 工程の識別と引き渡し
+
+P0〜P13 は比較用の番号。NOTE-017 の23工程のうち進捗管理、品質計画、構成管理は横断的に扱い、公開と保守は統合後に別途判断する。設計レビューは P9 の実装開始前に置く。
+
+| 工程 | 入口 | 主担当 | 出口 |
+|---|---|---|---|
+| P0 現状調査 | bitz-core | explorer | 関係する契約 |
+| P1 要求分析 | sdd-analyze | analyst | 目的と未決事項 |
+| P2 仕様化 | sdd-specify | 司令塔 | 人が承認した要求 |
+| P3 全体構成 | design-architecture | architect | 境界と依存 |
+| P4 基本設計 | design-basic | architect | 連携と技術契約案 |
+| P5 計画 | sdd-plan | 司令塔 | 作業範囲と順序 |
+| P6 詳細設計 | design-detail | designer | 内部処理と失敗条件 |
+| P7 試験設計 | quality-test-design | test-designer | 観測方法 |
+| P8 適合試験作成 | quality-fixture | fixture-author | 確定した期待値 |
+| P9 実装 | sdd-implement、dev-implement | 司令塔、implementer | 差分と単体試験 |
+| P10 結合・システム試験 | bitz-core と個別手順 | worker | 実行結果 |
+| P11 独立検分 | quality-review | reviewer | 指摘と未確認事項 |
+| P12 受入確認 | sdd-converge | 司令塔、人 | 完了判断 |
+| P13 統合 | github-pr | 司令塔、人 | 承認の範囲内の統合 |
+
+### 実装担当への引き渡し例
+
+```mermaid
+sequenceDiagram
+    participant U as 人
+    participant O as 司令塔
+    participant A as 設計担当
+    participant R as 独立検分担当
+    participant I as 実装担当
+    O->>A: 承認済みの起点と対象範囲
+    A-->>O: 設計案と契約への影響
+    opt 契約に変更が必要
+        O->>U: 変更理由と仕様案
+        U-->>O: 判断
+    end
+    O->>O: 承認が揃えば実装用の文脈を取得
+    O->>R: 依存・境界・異常系・検証方法の確認
+    R-->>O: 設計の版と指摘
+    alt 設計に不足
+        O->>A: 文脈を取り直して再設計
+    else 着手条件を満たす
+        O->>I: 実装前検査後に範囲と確認済みの版を渡す
+        I->>I: 書込み直前に再照合
+        I-->>O: 差分・試験・設計との差異
+        O->>R: 実装後の検査と検証を添えて独立検分
+        R-->>O: 所見
+        O->>U: 人手確認を依頼
+    end
+```
+
+未承認なら着手しない。実装担当が設計との差異に気付いた時は影響を報告し、司令塔が設計か要求かを切り分ける。期待値の修正を実装担当に任せない。
+
+### 規模と独立性
+
+| 作業 | 軽微な修正 | 通常の機能追加 | 複数の責務に影響する変更 |
+|---|---|---|---|
+| 調査・要求整理 | 司令塔が兼務 | 必要に応じ探索を委譲 | 調査と要求分析を分ける |
+| 設計 | 構造メモで足りるか確認 | architect の案を検分 | 全体と詳細の担当を分けて試す |
+| 試験設計 | 既存試験の不足を確認 | 条件表を追加 | 横断シナリオを別担当が設計 |
+| 実装 | 軽微な1ファイルなら司令塔 | 実装担当 | 変更範囲を分けて委譲 |
+| 独立検分 | 統合前に実施 | 同左 | リスクに応じ証拠と深さを増やす |
+
+規模だけでリスク帯を決めない。短い変更でも公開契約や永続データに触れれば完全フローの条件を確認する。
+
+### 配置と依存関係の候補
+
+```text
+plugins/
+  bitz-core/skills/         仕様操作
+  bitz-sdd/skills/          進行と引き渡し
+  bitz-design/skills/       設計の3手順（候補）
+  bitz-development/skills/  実装の3手順（候補）
+  bitz-quality/skills/      品質計画、試験設計、検分
+  bitz-github/skills/       課題と統合
+agents/                    本リポジトリの役割定義
+.codex/agents/             Codex 用の起動設定
+.claude/agents/            Claude Code 用の起動設定
+```
+
+この配置自体が検討対象である。SDD から設計支援へ渡す最小の情報は承認済みの起点、変更境界、参照した版。戻す情報は設計案、未決事項、検証の観点とする。品質の基準は既存の定義を共有し、各プラグインに複製した時の版ずれを避けたい。設計支援を導入していない環境でも必要な設計レビューは残る。
+
 ## 推奨と未解決の点
 
 - [RECOMMENDATION] 先に [設計文書の例](NOTE-019.md) を既存の担当で試す。全体構成の判断と詳細設計で必要な入力や返す成果物が実際に分かれた時に、専用スキルと担当を分ける。
@@ -80,21 +239,30 @@
 
 | ID | 用語 | 識別子 | 定義 |
 |---|---|---|---|
+| `TERM-CONF-003` | 適合試験 | `run_conformance.py` | Coreに対して適合fixtureを実行する試験 |
 | `TERM-CONF-004` | 単体試験 | `tests/bitz-core/` | Core固有の試験 |
 | `TERM-CONF-008` | 準備手順 | `setup` | fixtureの隔離環境を構成する手順。基準版コミットの作成と、準備の処理の適用から成る |
+| `TERM-CTX-004` | 目的 | `--purpose` | 閉包の規則を選ぶ指定。解釈、実装、検証の3つ |
 | `TERM-EARS-003` | 実行主体 | `[ACTOR:<identifier>]`, `actor` | 応答、生成、制約の遵守に責任を負う主体。作成者、承認者、所有チームではない |
 | `TERM-EARS-006` | 理由 | `[REASON]`, `reason` | `SHOULD`の理由。`MUST`と`MAY`には付けない |
+| `TERM-FLOW-003` | 完全フロー | - | 公開API、永続データ、セキュリティ、費用、法令、SLO、複数モジュールに影響する変更向けの流れ。要求と設計のレビューを加える |
 | `TERM-FLOW-007` | 試験の層 | `unit`, `integration`, `e2e`, `arch`, `conformance` | 使ってよい外部への依存で分けた試験の区分 |
 | `TERM-FLOW-009` | 構造メモ | - | 変えるモジュールの責務、純粋核と外殻の境界、規範文ごとの試験の層の3点を、TASKか作業計画に書いたもの |
 | `TERM-OPS-001` | 検査 | `check` | 仕様文書、関係、トレース、Gitの差分を静的に検査する操作 |
+| `TERM-OPS-010` | 検証 | `verify` | 対象規範文に対応するテストコマンドを実行する操作 |
 | `TERM-PROD-002` | Core | `bitz-core`, `bitz` | EARS-AIの構文解析と意味中間表現、仕様文書モデル、閉包とコンテキストのハッシュ値、静的検査、テストコマンドの実行、共通の結果・診断・終了コード・レポートを所有する実装 |
 | `TERM-PROD-003` | `bitz`コマンド | `bitz` | Coreを起動するコマンド。どの導入経路でも名前は`bitz`とする |
+| `TERM-PROD-004` | 公開操作 | `context`, `check`, `verify`, `doctor` | Coreが提供する4つの操作 |
 | `TERM-PROD-006` | スキル | `bitz-sdd` | Agent Pluginsの`skills/`に置く自然言語の手順で、アダプターの一形態。通常の利用では`bitz-core`とSDD用のスキル（`bitz-sdd`）を導入する |
 | `TERM-PROD-007` | プラグイン | `bitz-core`, `bitz-sdd` | Agent Plugins準拠の配布単位。`bitz-core`、`bitz-sdd`、任意の独立した拡張がある |
+| `TERM-REL-001` | 関係 | `relations`, `relation` | 文書から文書または規範文への型付きの参照 |
+| `TERM-REL-010` | 起点 | `roots`, `root` | コンテキストの出発点として指定する文書IDまたは規範文ID |
 | `TERM-REL-024` | 役割 | `role`, `documentRole` | 閉包に含まれる文書の分類。TECH-001 §1.2 の表の上から最初に当てはまるものを使う |
 | `TERM-RES-001` | 結果 | `schemas/result.schema.json` | すべての操作が共有する結果の形 |
+| `TERM-SPEC-003` | 要求（REQ） | `REQ`, `kind: requirement` | 利用者が期待する振る舞い、または制約を記述する中心的な契約 |
 | `TERM-SPEC-004` | 技術仕様（TECH） | `TECH`, `kind: technical` | 要求だけでは保持できない、外部から観測できる技術契約 |
 | `TERM-SPEC-005` | 決定記録（ADR） | `ADR`, `kind: decision` | 重要な判断と理由の記録。実装パスやテストコマンドを所有しない |
+| `TERM-SPEC-006` | タスク（TASK） | `TASK`, `kind: task` | 進行中の作業を一時的に分割したもの。要求やIssueの代わりではない |
 | `TERM-SPEC-012` | 状態遷移 | `SPEC-STATE-TRANSITION-001` | 基準版から現在版への文書の状態の変化。許可された遷移以外は失敗 |
 | `TERM-SPEC-023` | 意味フィールド | `actor`, `activation`, `modality`, `reason`, `operation`, `extensions` | 規範文の意味を表すフィールド。位置の情報や字面を含まない |
 
