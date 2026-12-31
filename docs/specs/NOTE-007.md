@@ -14,7 +14,7 @@
 | 状態 | `open` |
 | 元パス | `.spec/notes/NOTE-007.md` |
 | 宣言関係 | analyzes: [ADR-028](ADR-028.md), analyzes: [ADR-029](ADR-029.md), analyzes: [ADR-034](ADR-034.md), analyzes: [ADR-035](ADR-035.md), analyzes: [ADR-036](ADR-036.md), analyzes: [ADR-037](ADR-037.md), analyzes: [ADR-039](ADR-039.md), analyzes: [ADR-054](ADR-054.md), related: [NOTE-001](NOTE-001.md), related: [NOTE-006](NOTE-006.md), related: [REQ-040](REQ-040.md), related: [TASK-121](../archive/TASK-121.md) |
-| 逆引き関係 | related ← [NOTE-006](NOTE-006.md) (`NOTE-007`) |
+| 逆引き関係 | related ← [NOTE-006](NOTE-006.md) (`NOTE-007`), related ← [NOTE-017](NOTE-017.md) (`NOTE-007`), related ← [NOTE-020](NOTE-020.md) (`NOTE-007`) |
 
 
 # NOTE-007 SDDフロー、TASK、削除、構造の再編の ADR 8件の仕分け
