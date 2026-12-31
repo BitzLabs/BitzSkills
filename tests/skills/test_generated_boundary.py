@@ -116,3 +116,23 @@ class GeneratedBoundaryTests(unittest.TestCase):
         (self.docs / "traceability.md").unlink()
         self.manifest(FINAL)
         self.check_boundary()
+
+    def test_reformatted_manifest(self):
+        path = self.docs / MANIFEST
+        path.write_text(json.dumps(json.loads(path.read_text())))
+        self.check_boundary()
+
+    def test_git_converts_generated_bytes_on_add(self):
+        (self.repo / ".git/info/attributes").write_text("docs/roadmap.md text eol=crlf\n")
+        (self.docs / "roadmap.md").write_bytes(b"generated\r\n")
+        self.check_boundary()
+
+    def test_no_render_needed(self):
+        self.commit("README.md", "roadmap.md", "traceability.md")
+        before = self.git("rev-parse", "HEAD")
+        self.preview.write_text(json.dumps(report([], FINAL, [])))
+        cmd = [sys.executable, SCRIPT, "--before", before, "--preview", self.preview]
+        subprocess.run(cmd, cwd=self.repo, env=self.env, check=True, capture_output=True)
+        self.git("commit", "--allow-empty", "-qm", "unexpected")
+        result = subprocess.run(cmd, cwd=self.repo, env=self.env, capture_output=True)
+        self.assertEqual(result.returncode, 1)

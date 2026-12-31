@@ -84,6 +84,7 @@ def compare_commit(before, head, root, written, deleted):
 
 def check(before, preview):
     head = clean_head()
+    require(isinstance(preview, dict), "下見の形式が違います")
     root, written, deleted, unchanged = paths(preview)
     if written or deleted:
         errors = [d for d in preview["diagnostics"] if d["severity"] == "error"]
@@ -92,6 +93,7 @@ def check(before, preview):
                 and {d["path"] for d in errors} == {f"{root}/{p}" for p in written | deleted},
                 "下見が鮮度以外の理由で失敗しています")
     else:
+        require(before == head, "生成不要の下見の後にコミットが追加されています")
         require(preview["status"] in ("passed", "passed_with_warnings"), "下見に失敗しました")
     manifest = compare_commit(before, head, root, written, deleted)
     fresh = json.loads(subprocess.check_output(
@@ -101,11 +103,20 @@ def check(before, preview):
             and paths(fresh) == (root, set(), set(), files), "再生成の検査結果が一致しません")
     expected = {"schemaVersion": "1.0", "generator": "bitz-sdd", "files": sorted(files)}
     listing = git("ls-tree", "-rz", head, "--", f":(literal){root}")
-    tracked = {line.split(b"\t", 1)[1].decode() for line in listing.split(b"\0")
-               if line.startswith(b"100644 ")}
-    require({manifest} | {f"{root}/{f}" for f in files} <= tracked,
-            "未追跡または通常ファイルでない生成物があります")
-    require(json.loads(git("show", f"{head}:{manifest}")) == expected,
+    tracked = {}
+    for entry in listing.split(b"\0")[:-1]:
+        header, name = entry.split(b"\t", 1)
+        if header.startswith(b"100644 "):
+            tracked[name.decode()] = header.split()[2]
+    targets = sorted({manifest} | {f"{root}/{f}" for f in files})
+    require(tracked.keys() >= set(targets), "未追跡または通常ファイルでない生成物があります")
+    # Git may report clean despite automatic filters changing bytes on add.
+    for offset in range(0, len(targets), 100):
+        batch = targets[offset:offset + 100]
+        actual = git("hash-object", "--no-filters", "--", *batch).splitlines()
+        require(actual == [tracked[name] for name in batch], "生成内容とコミットが一致しません")
+    canonical = (json.dumps(expected, ensure_ascii=False, indent=2) + "\n").encode()
+    require(git("show", f"{head}:{manifest}") == canonical == Path(manifest).read_bytes(),
             "管理マニフェストが一致しません")
     require(clean_head() == head, "検査中に HEAD が変わりました")
     print(f"生成差分の照合に成功しました（書込み {len(written)} 件、削除 {len(deleted)} 件）")

@@ -30,7 +30,7 @@ not_readyの重大事項、unknownの必須不足、ready_with_conditionsの非�
 
 1. 先に各 TASK の `bitz check <TASK-ID> --format json` の通過を確かめる。基準版は着手時と同じ確定したコミットを使い、差分を消すために進めない。
    下見は `bitz-sdd task done <TASK-ID> --no-doc-build --dry-run --format json`。複数件ならIDを空白で区切って並べる。比較基準があれば同じ `--base <ref>` を保つ。
-   全件の遷移を事前検証し、通過すれば変更前のlintまで行う。終了0でも保存されず、`docBuild.status: planned` は生成予定に限る。下見依頼ならここで返す。
+   全件の遷移を事前検証し、通過すれば変更前のlintまで行う。終了0でも保存されない。下見と本実行で `docBuild.status` が `skipped`、`reason` が `no-doc-build` であることを確認する。下見依頼ならここで返す。
 2. 人が最終差分を確認し、完了と保存を明示的に認めたIDだけを指定する。
    生成の許可があっても、状態変更では `--no-doc-build` を保つ。生成する場合は[出力先と削除対象](../../sdd-implement/references/extension-cli.md#用語集と生成文書)も確かめる。
    本実行と同じ条件で下見が通り、対象と許可に変更がなければ `--dry-run` を外す。文書生成を省いた場合も必須の鮮度確認は残る。
