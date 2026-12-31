@@ -95,7 +95,7 @@
 線は司令塔が必要な作業を委譲する経路を表す。担当間で判断権限を引き渡すことは想定しない。
 
 ```mermaid
-flowchart TB
+flowchart LR
     U[人] <--> O[司令塔]
     subgraph A[調査と要求]
         E[explorer]
