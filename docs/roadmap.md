@@ -10,6 +10,7 @@ graph LR
   MS_002["MS-002#58; 提案43 第4段（後半）#58; ドメイン別厳密 Spec 化と実装・テストのリファイン"]
   MS_003["MS-003#58; 製品7スキルの評価基盤の確立と品質確認"]
   MS_004["MS-004#58; ADR と NOTE を除いても、仕様だけで成り立つ構成にする"]
+  MS_005["MS-005#58; ソフトウェア設計工程と設計成果物の確立"]
   PLAN_001["PLAN-001#58; 文書のつながりを調べるコマンドを加える（E04）"]
   PLAN_001_P1["PLAN-001/P1#58; 要件と規範"]
   PLAN_001_P2["PLAN-001/P2#58; 実装と案内"]
@@ -127,6 +128,9 @@ graph LR
   PLAN_033["PLAN-033#58; bitz-sdd の運用改善（#35;641・#35;640・#35;637）とレビュー・証拠運用の効果確認"]
   PLAN_033_P1["PLAN-033/P1#58; 受入れ fixture の toolVersion プレースホルダ化（#35;641）"]
   PLAN_033_P2["PLAN-033/P2#58; bitz-sdd CLI 改善（#35;640・#35;637）と 0.23.0 版上げ・運用効果確認"]
+  PLAN_034["PLAN-034#58; 既存の TECH と共通の設計文書 DESIGN の責任境界を整理する"]
+  PLAN_034_P1["PLAN-034/P1#58; TECH の移管結果と現在の記述を照合する"]
+  PLAN_034_P2["PLAN-034/P2#58; 記述先と次の試行範囲を決める"]
   TASK_002["TASK-002#58; linksとgraphの規範とスキーマを書く"]
   TASK_003["TASK-003#58; linksとgraphのfixtureを作る"]
   TASK_004["TASK-004#58; linksとgraphを実装する"]
@@ -242,6 +246,8 @@ graph LR
   TASK_140["TASK-140#58; bitz-sdd 受入れ fixture の toolVersion を {{toolVersion}} プレースホルダ照合へ移行する"]
   TASK_141["TASK-141#58; bitz-sdd の環境変数 BITZ_SDD_CORE で引用符を解釈して起動できるようにする"]
   TASK_142["TASK-142#58; bitz-sdd journal に完了済み追記状態「再確認」を追加し 0.23.0 へ版上げする"]
+  TASK_143["TASK-143#58; 移管した TECH を現行版と照合し契約と内部構造を分類する"]
+  TASK_144["TASK-144#58; 設計の記述先を判断する例と比較試行の条件をまとめる"]
   MS_001 -->|serves| PLAN_011
   MS_001 -->|serves| PLAN_013
   MS_001 -->|serves| PLAN_014
@@ -249,6 +255,7 @@ graph LR
   MS_003 -->|serves| PLAN_026
   MS_004 -->|serves| PLAN_031
   MS_004 -->|serves| PLAN_032
+  MS_005 -->|serves| PLAN_034
   PLAN_001 -->|phase| PLAN_001_P1
   PLAN_001 -->|phase| PLAN_001_P2
   PLAN_001_P1 -->|task| TASK_002
@@ -448,6 +455,10 @@ graph LR
   PLAN_033_P1 -->|task| TASK_140
   PLAN_033_P2 -->|task| TASK_141
   PLAN_033_P2 -->|task| TASK_142
+  PLAN_034 -->|phase| PLAN_034_P1
+  PLAN_034 -->|phase| PLAN_034_P2
+  PLAN_034_P1 -->|task| TASK_143
+  PLAN_034_P2 -->|task| TASK_144
 ```
 
 ## マイルストーン一覧
@@ -458,6 +469,7 @@ graph LR
 | [MS-002](specs/MS-002.md) | 提案43 第4段（後半）: ドメイン別厳密 Spec 化と実装・テストのリファイン | `planned` | - |
 | [MS-003](specs/MS-003.md) | 製品7スキルの評価基盤の確立と品質確認 | `active` | - |
 | [MS-004](specs/MS-004.md) | ADR と NOTE を除いても、仕様だけで成り立つ構成にする | `active` | - |
+| [MS-005](specs/MS-005.md) | ソフトウェア設計工程と設計成果物の確立 | `planned` | - |
 
 ## 計画と進捗
 
@@ -709,3 +721,10 @@ graph LR
 |---|---|---|---|
 | `P1` | 受入れ fixture の toolVersion プレースホルダ化（#641） | ✅ 通過済 | [TASK-140](archive/TASK-140.md) (`done`) |
 | `P2` | bitz-sdd CLI 改善（#640・#637）と 0.23.0 版上げ・運用効果確認 | ✅ 通過済 | [TASK-141](archive/TASK-141.md) (`done`), [TASK-142](archive/TASK-142.md) (`done`) |
+
+### [PLAN-034](specs/PLAN-034.md): 既存の TECH と共通の設計文書 DESIGN の責任境界を整理する (`draft`)
+
+| 段階 | タイトル | 通過 | 担当 TASK |
+|---|---|---|---|
+| `P1` | TECH の移管結果と現在の記述を照合する | 未通過 | [TASK-143](specs/TASK-143.md) (`open`) |
+| `P2` | 記述先と次の試行範囲を決める | 未通過 | [TASK-144](specs/TASK-144.md) (`open`) |

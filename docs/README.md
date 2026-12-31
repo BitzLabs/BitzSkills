@@ -13,13 +13,14 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 | ADR | `accepted` | 109 |
 | ADR | `superseded` | 11 |
 | TASK | `done` | 114 |
-| TASK | `open` | 2 |
+| TASK | `open` | 4 |
 | NOTE | `open` | 16 |
 | MS | `active` | 2 |
 | MS | `done` | 1 |
-| MS | `planned` | 1 |
+| MS | `planned` | 2 |
 | PLAN | `active` | 2 |
 | PLAN | `done` | 31 |
+| PLAN | `draft` | 1 |
 
 ## 章立て目次
 
@@ -179,6 +180,7 @@ graph LR
   MS_002["MS-002#58; 提案43 第4段（後半）#58; ドメイン別厳密 Spec 化と実装・テストのリファイン"]
   MS_003["MS-003#58; 製品7スキルの評価基盤の確立と品質確認"]
   MS_004["MS-004#58; ADR と NOTE を除いても、仕様だけで成り立つ構成にする"]
+  MS_005["MS-005#58; ソフトウェア設計工程と設計成果物の確立"]
   NOTE_001["NOTE-001#58; ADR 10件の仕分けの試行"]
   NOTE_002["NOTE-002#58; 分野 E のスキル、評価、運用の ADR の仕分け"]
   NOTE_003["NOTE-003#58; SDD の拡張の ADR 2件と提案35〜37 の決定の仕分け"]
@@ -228,6 +230,7 @@ graph LR
   PLAN_031["PLAN-031#58; 文書の役割の規則を決め、今ある文書を仕分ける"]
   PLAN_032["PLAN-032#58; 監査と試験が読む仕様を変える PR で、全件の検査を動かす"]
   PLAN_033["PLAN-033#58; bitz-sdd の運用改善（#35;641・#35;640・#35;637）とレビュー・証拠運用の効果確認"]
+  PLAN_034["PLAN-034#58; 既存の TECH と共通の設計文書 DESIGN の責任境界を整理する"]
   REQ_003["REQ-003#58; 明示reportの保存先をsymlinkへ逸らさない"]
   REQ_004["REQ-004#58; 仕様文書と拡張の文書のつながりを調べる"]
   REQ_005["REQ-005#58; 実地の利用で見つけたbitz-sddの使いにくさを直す"]
@@ -385,6 +388,8 @@ graph LR
   TASK_140["TASK-140#58; bitz-sdd 受入れ fixture の toolVersion を {{toolVersion}} プレースホルダ照合へ移行する"]
   TASK_141["TASK-141#58; bitz-sdd の環境変数 BITZ_SDD_CORE で引用符を解釈して起動できるようにする"]
   TASK_142["TASK-142#58; bitz-sdd journal に完了済み追記状態「再確認」を追加し 0.23.0 へ版上げする"]
+  TASK_143["TASK-143#58; 移管した TECH を現行版と照合し契約と内部構造を分類する"]
+  TASK_144["TASK-144#58; 設計の記述先を判断する例と比較試行の条件をまとめる"]
   TECH_001["TECH-001#58; 用語集の多義語書き分け・訳語決定・改訂履歴・識別子改名表"]
   TECH_002["TECH-002#58; システム構成"]
   TECH_003["TECH-003#58; 品質属性と安全境界"]
@@ -779,17 +784,25 @@ graph LR
   MS_001 -->|related| REQ_015
   MS_002 -->|after| MS_001
   MS_002 -->|after| MS_004
+  MS_002 -->|related| MS_005
   MS_002 -->|related| REQ_007
   MS_002 -->|related| REQ_008
   MS_002 -->|related| REQ_013
   MS_003 -->|related| ADR_068
   MS_003 -->|related| ADR_092
   MS_003 -->|related| ADR_093
+  MS_003 -->|related| MS_005
   MS_004 -->|related| ADR_118
   MS_004 -->|related| MS_002
   MS_004 -->|related| MS_003
+  MS_004 -->|related| MS_005
   MS_004 -->|related| PLAN_030
   MS_004 -->|related| REQ_040
+  MS_005 -->|related| MS_002
+  MS_005 -->|related| MS_003
+  MS_005 -->|related| MS_004
+  MS_005 -->|related| REQ_040
+  MS_005 -->|related| TECH_004
   NOTE_001 -->|analyzes| ADR_012
   NOTE_001 -->|analyzes| ADR_015
   NOTE_001 -->|analyzes| ADR_033
@@ -1094,6 +1107,11 @@ graph LR
   PLAN_033 -->|related| REQ_042
   PLAN_033 -->|exit| REQ_043
   PLAN_033 -->|related| REQ_043
+  PLAN_034 -->|related| ADR_108
+  PLAN_034 -->|related| ADR_118
+  PLAN_034 -->|serves| MS_005
+  PLAN_034 -->|related| REQ_040
+  PLAN_034 -->|related| TECH_004
   REQ_011 -->|related| REQ_010
   REQ_015 -->|related| REQ_009
   REQ_015 -->|related| REQ_010
@@ -1479,6 +1497,13 @@ graph LR
   TASK_142 -->|addresses| REQ_043
   TASK_142 -->|requires| TASK_140
   TASK_142 -->|requires| TASK_141
+  TASK_143 -->|x-plan| PLAN_034
+  TASK_143 -->|related| REQ_040
+  TASK_143 -->|related| TECH_004
+  TASK_144 -->|x-plan| PLAN_034
+  TASK_144 -->|related| REQ_040
+  TASK_144 -->|requires| TASK_143
+  TASK_144 -->|related| TECH_004
   TECH_001 -->|related| REQ_009
   TECH_001 -->|related| REQ_015
   TECH_001 -->|related| REQ_018
