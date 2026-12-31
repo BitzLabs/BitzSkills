@@ -14,7 +14,7 @@
 | 状態 | `approved` |
 | 元パス | `.spec/technical/TECH-002.md` |
 | 宣言関係 | related: [REQ-019](REQ-019.md) |
-| 逆引き関係 | - |
+| 逆引き関係 | analyzes ← [NOTE-017](NOTE-017.md) (`TECH-002`), analyzes ← [NOTE-019](NOTE-019.md) (`TECH-002`) |
 
 
 # TECH-002 システム構成

@@ -14,7 +14,7 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 | ADR | `superseded` | 11 |
 | TASK | `done` | 114 |
 | TASK | `open` | 2 |
-| NOTE | `open` | 11 |
+| NOTE | `open` | 16 |
 | MS | `active` | 2 |
 | MS | `done` | 1 |
 | MS | `planned` | 1 |
@@ -190,6 +190,11 @@ graph LR
   NOTE_009["NOTE-009#58; Core の操作の ADR のうち、doctor、上限、書込みと補助操作などを決めた12件の仕分け"]
   NOTE_010["NOTE-010#58; 複合ワークスペースの ADR のうち、構成、所有、除外、閉包、向きを決めた8件の仕分け"]
   NOTE_011["NOTE-011#58; 複合ワークスペースと Git の読取りの ADR のうち、承認済みの契約の保護と Git の読取りの失敗などを決めた9件の仕分け"]
+  NOTE_016["NOTE-016#58; BitzSkills 2系の現状と今後の開発方針の検討"]
+  NOTE_017["NOTE-017#58; ソフトウェア開発工程と担当の現状分析"]
+  NOTE_018["NOTE-018#58; プラグイン・スキル・エージェント構成の再検討"]
+  NOTE_019["NOTE-019#58; 仕様文書とソフトウェア設計成果物の再検討"]
+  NOTE_020["NOTE-020#58; 設計工程の導入と段階的な移行方針の検討"]
   PLAN_001["PLAN-001#58; 文書のつながりを調べるコマンドを加える（E04）"]
   PLAN_002["PLAN-002#58; 実地の利用で見つけた使いにくさを直す（E03の発見、0.12.0）"]
   PLAN_003["PLAN-003#58; スキルをこのリポジトリの作業に反映し、実地で試す"]
@@ -927,6 +932,46 @@ graph LR
   NOTE_011 -->|related| NOTE_010
   NOTE_011 -->|related| REQ_040
   NOTE_011 -->|related| TASK_123
+  NOTE_016 -->|analyzes| ADR_118
+  NOTE_016 -->|related| NOTE_017
+  NOTE_016 -->|related| NOTE_018
+  NOTE_016 -->|related| NOTE_019
+  NOTE_016 -->|related| NOTE_020
+  NOTE_016 -->|analyzes| REQ_040
+  NOTE_016 -->|analyzes| TECH_004
+  NOTE_017 -->|analyzes| ADR_049
+  NOTE_017 -->|analyzes| ADR_108
+  NOTE_017 -->|related| NOTE_007
+  NOTE_017 -->|related| NOTE_016
+  NOTE_017 -->|related| NOTE_018
+  NOTE_017 -->|analyzes| TECH_002
+  NOTE_017 -->|analyzes| TECH_004
+  NOTE_018 -->|analyzes| ADR_049
+  NOTE_018 -->|analyzes| ADR_108
+  NOTE_018 -->|analyzes| ADR_115
+  NOTE_018 -->|related| NOTE_016
+  NOTE_018 -->|related| NOTE_017
+  NOTE_018 -->|related| NOTE_019
+  NOTE_018 -->|related| NOTE_020
+  NOTE_018 -->|analyzes| TECH_004
+  NOTE_019 -->|analyzes| ADR_108
+  NOTE_019 -->|analyzes| ADR_118
+  NOTE_019 -->|related| NOTE_016
+  NOTE_019 -->|related| NOTE_017
+  NOTE_019 -->|related| NOTE_018
+  NOTE_019 -->|related| NOTE_020
+  NOTE_019 -->|analyzes| REQ_040
+  NOTE_019 -->|analyzes| TECH_002
+  NOTE_019 -->|analyzes| TECH_004
+  NOTE_020 -->|analyzes| ADR_108
+  NOTE_020 -->|analyzes| ADR_118
+  NOTE_020 -->|related| NOTE_007
+  NOTE_020 -->|related| NOTE_016
+  NOTE_020 -->|related| NOTE_017
+  NOTE_020 -->|related| NOTE_018
+  NOTE_020 -->|related| NOTE_019
+  NOTE_020 -->|analyzes| REQ_040
+  NOTE_020 -->|analyzes| TECH_004
   PLAN_001 -->|exit| REQ_004
   PLAN_002 -->|exit| REQ_005
   PLAN_003 -->|exit| REQ_006
