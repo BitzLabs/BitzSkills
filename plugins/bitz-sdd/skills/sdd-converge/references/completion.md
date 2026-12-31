@@ -28,7 +28,7 @@ not_readyの重大事項、unknownの必須不足、ready_with_conditionsの非�
 
 単一ワークスペースでCore 1.1の `status` とbitz-sdd 0.18.0以降を使う。要求の承認や段階の通過は含めない。
 
-1. 先に各 TASK の `bitz check <TASK-ID> --format json` の通過を確かめる。基準版は着手時と同じ確定したコミットを使い、差分を消すために進めない。
+1. 先に各 TASK の `bitz check <TASK-ID> --format json` の通過を確かめる。基準版は着手時と同じ確定したコミットを使い、差分を消すために進めない。引継ぎのため、検査結果に基準版の完全なコミット ID を添えて保存する。
    下見は `bitz-sdd task done <TASK-ID> --no-doc-build --dry-run --format json`。複数件ならIDを空白で区切って並べる。比較基準があれば同じ `--base <ref>` を保つ。
    全件の遷移を事前検証し、通過すれば変更前のlintまで行う。終了0でも保存されない。下見と本実行で `docBuild.status` が `skipped`、`reason` が `no-doc-build` であることを確認する。下見依頼ならここで返す。
 2. 人が最終差分を確認し、完了と保存を明示的に認めたIDだけを指定する。
