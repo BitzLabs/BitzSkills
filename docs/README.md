@@ -12,9 +12,9 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 | TECH | `approved` | 28 |
 | ADR | `accepted` | 109 |
 | ADR | `superseded` | 11 |
-| TASK | `done` | 114 |
-| TASK | `open` | 4 |
-| NOTE | `open` | 16 |
+| TASK | `done` | 115 |
+| TASK | `open` | 3 |
+| NOTE | `open` | 17 |
 | MS | `active` | 2 |
 | MS | `done` | 1 |
 | MS | `planned` | 2 |
@@ -192,6 +192,7 @@ graph LR
   NOTE_009["NOTE-009#58; Core の操作の ADR のうち、doctor、上限、書込みと補助操作などを決めた12件の仕分け"]
   NOTE_010["NOTE-010#58; 複合ワークスペースの ADR のうち、構成、所有、除外、閉包、向きを決めた8件の仕分け"]
   NOTE_011["NOTE-011#58; 複合ワークスペースと Git の読取りの ADR のうち、承認済みの契約の保護と Git の読取りの失敗などを決めた9件の仕分け"]
+  NOTE_012["NOTE-012#58; 実行環境と配布、置き換え済みの決定記録、検査の経路の仕分け"]
   NOTE_016["NOTE-016#58; BitzSkills 2系の現状と今後の開発方針の検討"]
   NOTE_017["NOTE-017#58; ソフトウェア開発工程と担当の現状分析"]
   NOTE_018["NOTE-018#58; プラグイン・スキル・エージェント構成の再検討"]
@@ -945,6 +946,30 @@ graph LR
   NOTE_011 -->|related| NOTE_010
   NOTE_011 -->|related| REQ_040
   NOTE_011 -->|related| TASK_123
+  NOTE_012 -->|analyzes| ADR_002
+  NOTE_012 -->|analyzes| ADR_003
+  NOTE_012 -->|analyzes| ADR_004
+  NOTE_012 -->|analyzes| ADR_006
+  NOTE_012 -->|analyzes| ADR_007
+  NOTE_012 -->|analyzes| ADR_008
+  NOTE_012 -->|analyzes| ADR_016
+  NOTE_012 -->|analyzes| ADR_017
+  NOTE_012 -->|analyzes| ADR_030
+  NOTE_012 -->|analyzes| ADR_032
+  NOTE_012 -->|analyzes| ADR_038
+  NOTE_012 -->|analyzes| ADR_044
+  NOTE_012 -->|analyzes| ADR_045
+  NOTE_012 -->|analyzes| ADR_055
+  NOTE_012 -->|analyzes| ADR_103
+  NOTE_012 -->|analyzes| ADR_104
+  NOTE_012 -->|analyzes| ADR_105
+  NOTE_012 -->|analyzes| ADR_106
+  NOTE_012 -->|analyzes| ADR_113
+  NOTE_012 -->|analyzes| ADR_119
+  NOTE_012 -->|related| NOTE_001
+  NOTE_012 -->|related| NOTE_002
+  NOTE_012 -->|related| REQ_040
+  NOTE_012 -->|related| TASK_124
   NOTE_016 -->|analyzes| ADR_118
   NOTE_016 -->|related| NOTE_017
   NOTE_016 -->|related| NOTE_018

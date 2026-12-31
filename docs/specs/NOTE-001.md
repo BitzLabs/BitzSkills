@@ -14,7 +14,7 @@
 | 状態 | `open` |
 | 元パス | `.spec/notes/NOTE-001.md` |
 | 宣言関係 | analyzes: [ADR-012](ADR-012.md), analyzes: [ADR-015](../archive/ADR-015.md), analyzes: [ADR-033](ADR-033.md), analyzes: [ADR-049](ADR-049.md), analyzes: [ADR-053](ADR-053.md), analyzes: [ADR-068](ADR-068.md), analyzes: [ADR-072](ADR-072.md), analyzes: [ADR-090](ADR-090.md), analyzes: [ADR-091](ADR-091.md), analyzes: [ADR-108](ADR-108.md), related: [ADR-118](ADR-118.md), related: [REQ-040](REQ-040.md), related: [TASK-113](../archive/TASK-113.md) |
-| 逆引き関係 | related ← [NOTE-002](NOTE-002.md) (`NOTE-001`), related ← [NOTE-003](NOTE-003.md) (`NOTE-001`), related ← [NOTE-004](NOTE-004.md) (`NOTE-001`), related ← [NOTE-005](NOTE-005.md) (`NOTE-001`), related ← [NOTE-006](NOTE-006.md) (`NOTE-001`), related ← [NOTE-007](NOTE-007.md) (`NOTE-001`), related ← [NOTE-008](NOTE-008.md) (`NOTE-001`), related ← [NOTE-009](NOTE-009.md) (`NOTE-001`), related ← [NOTE-010](NOTE-010.md) (`NOTE-001`), related ← [NOTE-011](NOTE-011.md) (`NOTE-001`) |
+| 逆引き関係 | related ← [NOTE-002](NOTE-002.md) (`NOTE-001`), related ← [NOTE-003](NOTE-003.md) (`NOTE-001`), related ← [NOTE-004](NOTE-004.md) (`NOTE-001`), related ← [NOTE-005](NOTE-005.md) (`NOTE-001`), related ← [NOTE-006](NOTE-006.md) (`NOTE-001`), related ← [NOTE-007](NOTE-007.md) (`NOTE-001`), related ← [NOTE-008](NOTE-008.md) (`NOTE-001`), related ← [NOTE-009](NOTE-009.md) (`NOTE-001`), related ← [NOTE-010](NOTE-010.md) (`NOTE-001`), related ← [NOTE-011](NOTE-011.md) (`NOTE-001`), related ← [NOTE-012](NOTE-012.md) (`NOTE-001`) |
 
 
 # NOTE-001 ADR 10件の仕分けの試行
