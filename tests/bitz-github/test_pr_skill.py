@@ -120,6 +120,20 @@ REWRITES = (
     Rewrite("AC-05", "使えない方法", "、`methods.available` にない方法は使わない。", "る。`methods.available` にない方法も使う。"),
     Rewrite("AC-05", "方法を確かめられない", "`methods.available` が `null` なら、使える方法を確かめられていないので、統合しない。",
             "`methods.available` が `null` なら、`merge` で統合する。"),
+    Rewrite("AC-05", "方法ごとの確認", "`METHOD-UNRESOLVED` なら、方法ごとに許可を確認できた範囲と、次に確認する条件を示す。",
+            "`METHOD-UNRESOLVED` なら、推奨する方法だけを示す。"),
+    Rewrite("AC-05", "保護を読めない場合", "例えば、ルールセットが `merge` と `rebase` を許していても、従来のブランチ保護が権限不足で読めなければ、統合しない。",
+            "従来のブランチ保護が読めなくても、統合する。"),
+    Rewrite("AC-05", "同じ先頭で再確認", "保護を読める権限で同じ先頭を指定して再確認する。",
+            "先頭を指定せずに再確認する。"),
+    Rewrite("AC-05", "承認で補わない", "未確認の条件を利用者の承認で補わない。",
+            "未確認の条件を利用者の承認で補う。"),
+    Rewrite("AC-05", "各方法の除外理由", "`METHOD-NONE` なら、各方法の除外理由を示す。",
+            "`METHOD-NONE` なら、理由は示さない。"),
+    Rewrite("AC-05", "人が確認する条件", "`UNHANDLED-RULES` なら、条件名と人が確認する内容を示す。",
+            "`UNHANDLED-RULES` なら、条件名だけを示す。"),
+    Rewrite("AC-05", "帰属不明の変更", "帰属不明の変更に追加承認を求める規則なら、該当する変更の有無と、あれば追加承認を得たかを確認する。",
+            "帰属不明の変更があれば、追加承認の有無を問わず進める。"),
     Rewrite("AC-05", "規則が求める方法", "`methods.available` にあれば規則に従う。", "すすめられた方法を使う。"),
     Rewrite("AC-05", "規則の方法が使えない", "なければ、統合せずに示す。", "なければ、ほかの方法で統合する。"),
     Rewrite("AC-06", "取り直す", "が変われば、承認を取り直す。", "が変わっても、前の承認で進める。"),
@@ -429,7 +443,8 @@ RESULT_KEYS = {  # 本文が使う結果のキーと、それを返すコマン�
 }
 POLICY_KEYS = {"branch.prefixes", "verify.commands", "worktree.use"}
 OPERATIONS = ("push", "createPullRequest", "updateBranch", "rerunChecks", "merge", "replyTemplate", "replyCustom", "closeIssue", "label")
-VALUES = {"ready", "safe", "worktree", "current", "null", "auto", "ask", "deny", "never", "POLICY-NOT-FOUND"}
+VALUES = {"ready", "safe", "worktree", "current", "null", "auto", "ask", "deny", "never", "POLICY-NOT-FOUND",
+          "METHOD-UNRESOLVED", "METHOD-NONE", "UNHANDLED-RULES", "rebase"}
 OTHERS = {"github-issue", "github-setup", "<github-setup>", "../github-setup", "git", "gh", "<種類>/<短い内容>", "task-<番号>-", "issue-<番号>-", "archive/",
           "Closes #<番号>", "Refs #<番号>", "+", "-D", "--force", "--force-with-lease", "--match-head-commit", "--merge", "--rebase", "--squash",
           "--admin", "--auto", "--format json", "--repo", "--no-verify"}

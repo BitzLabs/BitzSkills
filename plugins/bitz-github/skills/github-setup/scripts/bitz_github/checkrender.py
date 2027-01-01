@@ -9,7 +9,7 @@ import json
 from bitz_github import compare
 from bitz_github.compare import Item, Snapshot
 from bitz_github.problem import INVALID, MATCHED, MISMATCHED, UNRESOLVED, Problem, status_of
-from bitz_github.protection import ALL_ASPECTS, BYPASS, CONDITIONS, Protection
+from bitz_github.protection import ALL_ASPECTS, BYPASS, CONDITIONS, protection_notes
 from bitz_github.render import (
     SCHEMA_VERSION, Source, error_lines, errors_document, json_text, source_document, source_lines, visible_lines,
 )
@@ -98,15 +98,11 @@ def unlisted(expected: Mapping[str, object], snapshot: Snapshot) -> list[tuple[s
     return sorted(set(found))
 
 
-def _protection_notes(protection: Protection) -> list[str]:
-    """迂回できる者と、統合の前の確認だけが使う条件を読めないことは、方針にない設定の一覧に影響しない。"""
-    return protection.reasons(*(ALL_ASPECTS - {BYPASS, CONDITIONS}))
-
-
 def unlisted_notes(snapshot: Snapshot) -> list[str]:
     """方針にない設定の全部を示せない理由を返す。"""
     labels = [] if snapshot.labels.reason is None else [f"ラベルの一覧: {snapshot.labels.reason}"]
-    return [*labels, *_protection_notes(snapshot.rulesets), *_protection_notes(snapshot.classic)]
+    aspects = ALL_ASPECTS - {BYPASS, CONDITIONS}
+    return labels + protection_notes(snapshot.rulesets, snapshot.classic, aspects)
 
 
 def information(snapshot: Snapshot) -> list[dict[str, object]]:

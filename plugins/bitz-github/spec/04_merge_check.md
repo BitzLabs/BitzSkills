@@ -120,6 +120,8 @@ python3 <スキル>/scripts/github_setup.py merge-check <PR の番号> [--repo <
 
 一部を読めなくても、読めた範囲で使える方法が1つもなければ `METHOD-NONE` とする。
 
+候補が未確定か全て除外されたときは、既存の理由欄で方法ごとに除外した根拠、許可を確認できた範囲、次に確認する条件を分けて示す。例えばルールセットで許された `merge` でも、従来の保護を読めなければ線形履歴が必須かを確認する。許可を一部で確認できても、候補が未確定なら `methods.available` は `null` とする。
+
 ## 7. Issue、ファイル、PR の出所
 
 - **閉じるキーワード**: 次の3つがこの順に続くものとする。全体で、大文字と小文字を区別しない。
@@ -152,6 +154,8 @@ python3 <スキル>/scripts/github_setup.py merge-check <PR の番号> [--repo <
 | `unresolved` | `PROTECTION-UNRESOLVED` | ルールセットか従来の保護を読めない（迂回できる者だけを読めない場合を除く） |
 
 **扱わない条件**は次のとおりとし、名前を示す。
+
+`pull_request.require_extra_approval_for_unattributed_changes` が有効なら、帰属不明の変更の有無と、該当する場合に追加承認を得たかを人が確認するよう、条件名に添える。通常の必要承認数が0でも省かない。
 
 - ルールセットの、`deletion`、`non_fast_forward`、`pull_request`、`required_status_checks`、`required_linear_history` のほかの種類のルール（`merge_queue` を含む）
 - `pull_request` の `parameters` のうち、`required_approving_review_count`、`dismiss_stale_reviews_on_push`、`allowed_merge_methods`、`dismissal_restriction` のほかで、有効なもの（`pull_request.<名前>` と示す）。値が `false`、`null`、`0`、空の文字列、空の配列、空のオブジェクト、`enabled` が `false` のオブジェクトのどれかなら有効でなく、ほかは有効とする。知らない名前と形の指定を見落とさないためである

@@ -131,6 +131,12 @@ graph LR
   PLAN_034["PLAN-034#58; 既存の TECH と共通の設計文書 DESIGN の責任境界を整理する"]
   PLAN_034_P1["PLAN-034/P1#58; TECH の移管結果と現在の記述を照合する"]
   PLAN_034_P2["PLAN-034/P2#58; 記述先と次の試行範囲を決める"]
+  PLAN_035["PLAN-035#58; GitHub の保護設定を取得できないときの統合判定を改善する"]
+  PLAN_035_P1["PLAN-035/P1#58; 取得経路と権限の調査"]
+  PLAN_035_P2["PLAN-035/P2#58; 取得と判定の契約"]
+  PLAN_035_P3["PLAN-035/P3#58; 取得処理と共通化"]
+  PLAN_035_P4["PLAN-035/P4#58; 統合条件と未対応の規則"]
+  PLAN_035_P5["PLAN-035/P5#58; スキルと実地評価"]
   TASK_002["TASK-002#58; linksとgraphの規範とスキーマを書く"]
   TASK_003["TASK-003#58; linksとgraphのfixtureを作る"]
   TASK_004["TASK-004#58; linksとgraphを実装する"]
@@ -248,6 +254,11 @@ graph LR
   TASK_142["TASK-142#58; bitz-sdd journal に完了済み追記状態「再確認」を追加し 0.23.0 へ版上げする"]
   TASK_143["TASK-143#58; 移管した TECH を現行版と照合し契約と内部構造を分類する"]
   TASK_144["TASK-144#58; 設計の記述先を判断する例と比較試行の条件をまとめる"]
+  TASK_145["TASK-145#58; GitHub の統合条件と取得経路、権限不足の影響を調べる"]
+  TASK_146["TASK-146#58; 保護設定の補完条件と検査の期待結果を定める"]
+  TASK_147["TASK-147#58; 保護設定の取得元と不足理由を二つの検査で共有する"]
+  TASK_148["TASK-148#58; 統合方法ごとの制約と未対応の追加承認条件を示す"]
+  TASK_149["TASK-149#58; 保護を読めない場合の統合手順と比較結果を示す"]
   MS_001 -->|serves| PLAN_011
   MS_001 -->|serves| PLAN_013
   MS_001 -->|serves| PLAN_014
@@ -459,6 +470,16 @@ graph LR
   PLAN_034 -->|phase| PLAN_034_P2
   PLAN_034_P1 -->|task| TASK_143
   PLAN_034_P2 -->|task| TASK_144
+  PLAN_035 -->|phase| PLAN_035_P1
+  PLAN_035 -->|phase| PLAN_035_P2
+  PLAN_035 -->|phase| PLAN_035_P3
+  PLAN_035 -->|phase| PLAN_035_P4
+  PLAN_035 -->|phase| PLAN_035_P5
+  PLAN_035_P1 -->|task| TASK_145
+  PLAN_035_P2 -->|task| TASK_146
+  PLAN_035_P3 -->|task| TASK_147
+  PLAN_035_P4 -->|task| TASK_148
+  PLAN_035_P5 -->|task| TASK_149
 ```
 
 ## マイルストーン一覧
@@ -728,3 +749,13 @@ graph LR
 |---|---|---|---|
 | `P1` | TECH の移管結果と現在の記述を照合する | 未通過 | [TASK-143](specs/TASK-143.md) (`open`) |
 | `P2` | 記述先と次の試行範囲を決める | 未通過 | [TASK-144](specs/TASK-144.md) (`open`) |
+
+### [PLAN-035](archive/PLAN-035.md): GitHub の保護設定を取得できないときの統合判定を改善する (`done`)
+
+| 段階 | タイトル | 通過 | 担当 TASK |
+|---|---|---|---|
+| `P1` | 取得経路と権限の調査 | ✅ 通過済 | [TASK-145](archive/TASK-145.md) (`done`) |
+| `P2` | 取得と判定の契約 | ✅ 通過済 | [TASK-146](archive/TASK-146.md) (`done`) |
+| `P3` | 取得処理と共通化 | ✅ 通過済 | [TASK-147](archive/TASK-147.md) (`done`) |
+| `P4` | 統合条件と未対応の規則 | ✅ 通過済 | [TASK-148](archive/TASK-148.md) (`done`) |
+| `P5` | スキルと実地評価 | ✅ 通過済 | [TASK-149](archive/TASK-149.md) (`done`) |

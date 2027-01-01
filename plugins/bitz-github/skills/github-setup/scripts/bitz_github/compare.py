@@ -142,11 +142,11 @@ _COMPOSED: Mapping[str, _Composed] = {
 
 def repository_methods(snapshot: Snapshot) -> Protection:
     """リポジトリの設定が許す統合の方法を、ほかの仕組みと同じ制限の形にする。"""
-    parts = []
+    parts = [Protection()]  # 全方法が許可されていても、設定は利用可能
     for method in METHODS:
         reading = snapshot.value(method)
         if reading.reason is not None:
-            parts.append(Protection(gaps=(p.Gap(f"リポジトリの設定: {reading.reason}", frozenset((p.MERGE_METHODS,))),)))
+            parts.append(Protection(gaps=(p.Gap(f"リポジトリの設定: {reading.reason}", frozenset((p.MERGE_METHODS,)), method),)))
         elif reading.value is False:
             parts.append(Protection(methods=frozenset(METHODS) - {method}))
     return p.combine(parts)
@@ -154,13 +154,15 @@ def repository_methods(snapshot: Snapshot) -> Protection:
 
 def _composed_item(key: str, expected: object, snapshot: Snapshot) -> Item:
     composed = snapshot.composed
+    rule = _COMPOSED[key]
+    reasons = p.protection_notes(snapshot.rulesets, snapshot.classic, frozenset(rule.aspects))
     if key == "merge.methods":
-        composed = p.combine([composed, repository_methods(snapshot)])
+        methods = repository_methods(snapshot)
+        composed = p.combine([composed, methods])
+        reasons.extend(methods.reasons(*rule.aspects))
     elif not composed.available:
         return Item(key, UNAVAILABLE, expected, None, p.UNAVAILABLE_BOTH)
-    rule = _COMPOSED[key]
     actual = rule.actual(composed)
-    reasons = composed.reasons(*rule.aspects)
     detail = _unmet(key, expected, actual)
     if not reasons:
         if key == "branch.bypassActors" and not composed.present:

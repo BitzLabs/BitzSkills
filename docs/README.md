@@ -10,16 +10,16 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 |---|---|---|
 | REQ | `approved` | 43 |
 | TECH | `approved` | 28 |
-| ADR | `accepted` | 109 |
+| ADR | `accepted` | 110 |
 | ADR | `superseded` | 11 |
-| TASK | `done` | 115 |
+| TASK | `done` | 120 |
 | TASK | `open` | 3 |
-| NOTE | `open` | 17 |
+| NOTE | `open` | 20 |
 | MS | `active` | 2 |
 | MS | `done` | 1 |
 | MS | `planned` | 2 |
 | PLAN | `active` | 2 |
-| PLAN | `done` | 31 |
+| PLAN | `done` | 32 |
 | PLAN | `draft` | 1 |
 
 ## 章立て目次
@@ -35,7 +35,7 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 - [Core 詳細設計: EARS-AI](book/core-ears-ai.md)（3 件）
 - [Core 詳細設計: 仕様文書モデル](book/core-spec-model.md)（5 件）
 - [Core 詳細設計: 操作仕様](book/core-operations.md)（7 件）
-- [設計判断記録（ADR）](book/decisions.md)（109 件）
+- [設計判断記録（ADR）](book/decisions.md)（110 件）
 
 ## ビュー一覧
 
@@ -176,6 +176,7 @@ graph LR
   ADR_118["ADR-118#58; ADR と NOTE を除いても、仕様だけで守ることが分かる構成にする"]
   ADR_119["ADR-119#58; 技術仕様と決定記録を変える PR では、軽量経路を使わず全件の検査を動かす"]
   ADR_121["ADR-121#58; このリポジトリの AGENTS.md から常に守る決まりの囲みを外して検証する"]
+  ADR_122["ADR-122#58; 保護設定を読めない場合に確認済みの事実と不足を分けて示す"]
   MS_001["MS-001#58; 提案43 第4段（前半）#58; .spec/ 正本化と CI 鮮度検査の確立"]
   MS_002["MS-002#58; 提案43 第4段（後半）#58; ドメイン別厳密 Spec 化と実装・テストのリファイン"]
   MS_003["MS-003#58; 製品7スキルの評価基盤の確立と品質確認"]
@@ -198,6 +199,9 @@ graph LR
   NOTE_018["NOTE-018#58; プラグイン・スキル・エージェント構成の再検討"]
   NOTE_019["NOTE-019#58; 仕様文書とソフトウェア設計成果物の再検討"]
   NOTE_020["NOTE-020#58; 設計工程の導入と段階的な移行方針の検討"]
+  NOTE_023["NOTE-023#58; GitHub の統合条件と保護設定の取得経路"]
+  NOTE_024["NOTE-024#58; 統合条件の取得方式の選択と判定表"]
+  NOTE_025["NOTE-025#58; 保護設定の診断を変更する前後の比較"]
   PLAN_001["PLAN-001#58; 文書のつながりを調べるコマンドを加える（E04）"]
   PLAN_002["PLAN-002#58; 実地の利用で見つけた使いにくさを直す（E03の発見、0.12.0）"]
   PLAN_003["PLAN-003#58; スキルをこのリポジトリの作業に反映し、実地で試す"]
@@ -232,6 +236,7 @@ graph LR
   PLAN_032["PLAN-032#58; 監査と試験が読む仕様を変える PR で、全件の検査を動かす"]
   PLAN_033["PLAN-033#58; bitz-sdd の運用改善（#35;641・#35;640・#35;637）とレビュー・証拠運用の効果確認"]
   PLAN_034["PLAN-034#58; 既存の TECH と共通の設計文書 DESIGN の責任境界を整理する"]
+  PLAN_035["PLAN-035#58; GitHub の保護設定を取得できないときの統合判定を改善する"]
   REQ_003["REQ-003#58; 明示reportの保存先をsymlinkへ逸らさない"]
   REQ_004["REQ-004#58; 仕様文書と拡張の文書のつながりを調べる"]
   REQ_005["REQ-005#58; 実地の利用で見つけたbitz-sddの使いにくさを直す"]
@@ -391,6 +396,11 @@ graph LR
   TASK_142["TASK-142#58; bitz-sdd journal に完了済み追記状態「再確認」を追加し 0.23.0 へ版上げする"]
   TASK_143["TASK-143#58; 移管した TECH を現行版と照合し契約と内部構造を分類する"]
   TASK_144["TASK-144#58; 設計の記述先を判断する例と比較試行の条件をまとめる"]
+  TASK_145["TASK-145#58; GitHub の統合条件と取得経路、権限不足の影響を調べる"]
+  TASK_146["TASK-146#58; 保護設定の補完条件と検査の期待結果を定める"]
+  TASK_147["TASK-147#58; 保護設定の取得元と不足理由を二つの検査で共有する"]
+  TASK_148["TASK-148#58; 統合方法ごとの制約と未対応の追加承認条件を示す"]
+  TASK_149["TASK-149#58; 保護を読めない場合の統合手順と比較結果を示す"]
   TECH_001["TECH-001#58; 用語集の多義語書き分け・訳語決定・改訂履歴・識別子改名表"]
   TECH_002["TECH-002#58; システム構成"]
   TECH_003["TECH-003#58; 品質属性と安全境界"]
@@ -779,6 +789,12 @@ graph LR
   ADR_121 -->|related| ADR_117
   ADR_121 -->|related| REQ_036
   ADR_121 -->|related| REQ_038
+  ADR_122 -->|related| ADR_110
+  ADR_122 -->|related| ADR_111
+  ADR_122 -->|related| REQ_016
+  ADR_122 -->|related| REQ_017
+  ADR_122 -->|related| REQ_021
+  ADR_122 -->|related| REQ_023
   MS_001 -->|related| REQ_009
   MS_001 -->|related| REQ_010
   MS_001 -->|related| REQ_011
@@ -1010,6 +1026,26 @@ graph LR
   NOTE_020 -->|related| NOTE_019
   NOTE_020 -->|analyzes| REQ_040
   NOTE_020 -->|analyzes| TECH_004
+  NOTE_023 -->|related| ADR_110
+  NOTE_023 -->|related| ADR_111
+  NOTE_023 -->|related| REQ_016
+  NOTE_023 -->|analyzes| REQ_017
+  NOTE_023 -->|analyzes| REQ_021
+  NOTE_023 -->|related| REQ_023
+  NOTE_023 -->|related| TASK_145
+  NOTE_024 -->|analyzes| ADR_122
+  NOTE_024 -->|related| NOTE_023
+  NOTE_024 -->|related| REQ_016
+  NOTE_024 -->|analyzes| REQ_017
+  NOTE_024 -->|analyzes| REQ_021
+  NOTE_024 -->|related| REQ_023
+  NOTE_024 -->|related| TASK_146
+  NOTE_025 -->|related| ADR_122
+  NOTE_025 -->|related| NOTE_023
+  NOTE_025 -->|related| NOTE_024
+  NOTE_025 -->|analyzes| REQ_021
+  NOTE_025 -->|analyzes| REQ_023
+  NOTE_025 -->|related| TASK_149
   PLAN_001 -->|exit| REQ_004
   PLAN_002 -->|exit| REQ_005
   PLAN_003 -->|exit| REQ_006
@@ -1137,6 +1173,12 @@ graph LR
   PLAN_034 -->|serves| MS_005
   PLAN_034 -->|related| REQ_040
   PLAN_034 -->|related| TECH_004
+  PLAN_035 -->|related| ADR_110
+  PLAN_035 -->|related| ADR_111
+  PLAN_035 -->|related| REQ_016
+  PLAN_035 -->|related| REQ_017
+  PLAN_035 -->|related| REQ_021
+  PLAN_035 -->|related| REQ_023
   REQ_011 -->|related| REQ_010
   REQ_015 -->|related| REQ_009
   REQ_015 -->|related| REQ_010
@@ -1529,6 +1571,27 @@ graph LR
   TASK_144 -->|related| REQ_040
   TASK_144 -->|requires| TASK_143
   TASK_144 -->|related| TECH_004
+  TASK_145 -->|x-plan| PLAN_035
+  TASK_145 -->|related| REQ_016
+  TASK_145 -->|related| REQ_017
+  TASK_145 -->|related| REQ_021
+  TASK_145 -->|related| REQ_023
+  TASK_146 -->|x-plan| PLAN_035
+  TASK_146 -->|related| REQ_017
+  TASK_146 -->|related| REQ_021
+  TASK_146 -->|related| REQ_023
+  TASK_146 -->|requires| TASK_145
+  TASK_147 -->|x-plan| PLAN_035
+  TASK_147 -->|addresses| REQ_017
+  TASK_147 -->|addresses| REQ_021
+  TASK_147 -->|requires| TASK_146
+  TASK_148 -->|x-plan| PLAN_035
+  TASK_148 -->|addresses| REQ_021
+  TASK_148 -->|requires| TASK_147
+  TASK_149 -->|x-plan| PLAN_035
+  TASK_149 -->|addresses| REQ_021
+  TASK_149 -->|addresses| REQ_023
+  TASK_149 -->|requires| TASK_148
   TECH_001 -->|related| REQ_009
   TECH_001 -->|related| REQ_015
   TECH_001 -->|related| REQ_018

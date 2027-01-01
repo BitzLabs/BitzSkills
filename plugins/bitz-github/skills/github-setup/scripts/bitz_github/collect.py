@@ -32,11 +32,15 @@ class Requests:
             raise GhUnavailable
         return raw
 
-    def list(self, path: str, parse: Callable[[object], object | None], member: str | None = None) -> Listing:
+    def list(self, path: str, parse: Callable[[object], object | None], member: str | None = None,
+             *, protection: bool = False) -> Listing:
         pages = []
         while (page := next_page(pages)) is not None:
-            pages.append(read_page(self.get(settings.paged(path, page)), member))
+            pages.append(read_page(self.get(settings.paged(path, page)), member, protection=protection))
         return listing(pages, parse)
+
+    def rules(self, branch: str) -> Listing:
+        return self.list(settings.rules_path(branch), parse_rule, protection=True)
 
     def branches(self) -> Listing:
         """ブランチの名前の一覧（規範 03 §2）。"""
@@ -63,7 +67,7 @@ class Collector(Requests):
         return Snapshot(values, self._files(commit), labels, rules, protection, self._evidence([rules, protection]))
 
     def _rulesets(self) -> Protection:
-        rules = self.list(settings.rules_path(self._branch), parse_rule)
+        rules = self.rules(self._branch)
         wanted = ruleset_ids(rules) if "branch.bypassActors" in self._expected else []
         return rulesets(rules, {number: ruleset_bypass(self.get(settings.ruleset_path(number))) for number in wanted})
 
