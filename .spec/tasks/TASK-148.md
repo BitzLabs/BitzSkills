@@ -1,7 +1,7 @@
 ---
 id: TASK-148
 title: "統合方法ごとの制約と未対応の追加承認条件を示す"
-status: open
+status: done
 relations:
   addresses: [REQ-021:AC-13, REQ-021:AC-14, REQ-021:AC-15, REQ-021:AC-16, REQ-021:AC-22, REQ-021:AC-25, REQ-021:AC-27]
   requires: [TASK-147]
