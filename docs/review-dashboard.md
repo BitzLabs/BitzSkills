@@ -50,6 +50,8 @@
 | [NOTE-010](specs/NOTE-010.md) | `open` | 複合ワークスペースの ADR のうち、構成、所有、除外、閉包、向きを決めた8件の仕分け |
 | [NOTE-011](specs/NOTE-011.md) | `open` | 複合ワークスペースと Git の読取りの ADR のうち、承認済みの契約の保護と Git の読取りの失敗などを決めた9件の仕分け |
 | [NOTE-012](specs/NOTE-012.md) | `open` | 実行環境と配布、置き換え済みの決定記録、検査の経路の仕分け |
+| [NOTE-014](specs/NOTE-014.md) | `open` | 仕様に残る記録への参照と、仕様だけでは分からない条件 |
+| [NOTE-015](specs/NOTE-015.md) | `open` | 更新を続けている提案資料の節ごとの行き先 |
 | [NOTE-016](specs/NOTE-016.md) | `open` | BitzSkills 2系の現状と今後の開発方針の検討 |
 | [NOTE-017](specs/NOTE-017.md) | `open` | ソフトウェア開発工程と担当の現状分析 |
 | [NOTE-018](specs/NOTE-018.md) | `open` | プラグイン・スキル・エージェント構成の再検討 |

@@ -14,7 +14,7 @@
 | 状態 | `active` |
 | 元パス | `.spec/plans/PLAN-031.md` |
 | 宣言関係 | exit: [REQ-040](REQ-040.md), related: [ADR-118](ADR-118.md), related: [REQ-040](REQ-040.md), serves: [MS-004](MS-004.md) |
-| 逆引き関係 | related ← [PLAN-032](../archive/PLAN-032.md) (`PLAN-031`), x-plan ← [TASK-113](../archive/TASK-113.md) (`PLAN-031`), x-plan ← [TASK-114](../archive/TASK-114.md) (`PLAN-031`), x-plan ← [TASK-115](../archive/TASK-115.md) (`PLAN-031`), x-plan ← [TASK-116](../archive/TASK-116.md) (`PLAN-031`), x-plan ← [TASK-117](../archive/TASK-117.md) (`PLAN-031`), x-plan ← [TASK-121](../archive/TASK-121.md) (`PLAN-031`), x-plan ← [TASK-122](../archive/TASK-122.md) (`PLAN-031`), x-plan ← [TASK-123](../archive/TASK-123.md) (`PLAN-031`), x-plan ← [TASK-124](../archive/TASK-124.md) (`PLAN-031`), x-plan ← [TASK-125](TASK-125.md) (`PLAN-031`) |
+| 逆引き関係 | related ← [PLAN-032](../archive/PLAN-032.md) (`PLAN-031`), x-plan ← [TASK-113](../archive/TASK-113.md) (`PLAN-031`), x-plan ← [TASK-114](../archive/TASK-114.md) (`PLAN-031`), x-plan ← [TASK-115](../archive/TASK-115.md) (`PLAN-031`), x-plan ← [TASK-116](../archive/TASK-116.md) (`PLAN-031`), x-plan ← [TASK-117](../archive/TASK-117.md) (`PLAN-031`), x-plan ← [TASK-121](../archive/TASK-121.md) (`PLAN-031`), x-plan ← [TASK-122](../archive/TASK-122.md) (`PLAN-031`), x-plan ← [TASK-123](../archive/TASK-123.md) (`PLAN-031`), x-plan ← [TASK-124](../archive/TASK-124.md) (`PLAN-031`), x-plan ← [TASK-125](../archive/TASK-125.md) (`PLAN-031`) |
 
 
 # PLAN-031 文書の役割の規則を決め、今ある文書を仕分ける
@@ -61,7 +61,7 @@ MS-004 の最初の計画として、どの文書に何を書くかを決め、�
 | 1 | TASK-121、TASK-122 | 分野 A: 仕様文書、規範文、関係、Core の操作（38件を2つに分ける） | NOTE-006〜009（TASK ごとに2件まで） | 完了（2026-12-29） |
 | 2 | TASK-123 | 分野 B: 複合ワークスペースと Git の読取り（17件） | NOTE-010、NOTE-011 | 完了（2026-12-29） |
 | 3 | TASK-124 | 分野 D: 実行環境と配布（9件）、分野 F: 置き換え済み（10件）、P2 の途中で加わった ADR-119 | NOTE-012 | 完了（2026-12-31） |
-| 4 | TASK-125 | 仕様の中の委ねる文の全件と、更新を続けている提案資料の節ごとの行き先 | NOTE-014、NOTE-015 | まだ |
+| 4 | TASK-125 | 仕様の中の委ねる文の全件と、更新を続けている提案資料の節ごとの行き先 | NOTE-014、NOTE-015 | 完了（2027-01-01） |
 | 5 | PLAN-030 が終わった後に作る | ADR-115〜117 と、その時までに加わった ADR の仕分け。P2 で作ったすべての NOTE について、それぞれの対象のコミットの後に、根拠か行き先が変わった項目の見直し。移す量と行き先の集計と、移行の計画の分け方の案（NOTE-003 の「移す一覧」を移行の時に示すことを含む） | 未定 | まだ |
 
 NOTE の番号は、着手の時に空きを確かめ、使われていれば改める。TASK-121〜124 の仕分けが1件の NOTE に収まれば、後の番号は使わない。
