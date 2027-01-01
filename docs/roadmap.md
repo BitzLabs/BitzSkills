@@ -259,6 +259,9 @@ graph LR
   TASK_147["TASK-147#58; 保護設定の取得元と不足理由を二つの検査で共有する"]
   TASK_148["TASK-148#58; 統合方法ごとの制約と未対応の追加承認条件を示す"]
   TASK_149["TASK-149#58; 保護を読めない場合の統合手順と比較結果を示す"]
+  TASK_150["TASK-150#58; 追加の ADR 5件を仕分ける"]
+  TASK_151["TASK-151#58; P2 の各調査の基準版から変わった根拠と行き先を見直す"]
+  TASK_152["TASK-152#58; 移行量と行き先を集計し、後続計画の分け方を提案する"]
   MS_001 -->|serves| PLAN_011
   MS_001 -->|serves| PLAN_013
   MS_001 -->|serves| PLAN_014
@@ -458,6 +461,9 @@ graph LR
   PLAN_031_P2 -->|task| TASK_123
   PLAN_031_P2 -->|task| TASK_124
   PLAN_031_P2 -->|task| TASK_125
+  PLAN_031_P2 -->|task| TASK_150
+  PLAN_031_P2 -->|task| TASK_151
+  PLAN_031_P2 -->|task| TASK_152
   PLAN_032 -->|phase| PLAN_032_P1
   PLAN_032 -->|phase| PLAN_032_P2
   PLAN_032_P2 -->|task| TASK_120
@@ -727,7 +733,7 @@ graph LR
 | 段階 | タイトル | 通過 | 担当 TASK |
 |---|---|---|---|
 | `P1` | 決定と要求 | ✅ 通過済 | - |
-| `P2` | 今ある文書の仕分け | 未通過 | [TASK-113](archive/TASK-113.md) (`done`), [TASK-114](archive/TASK-114.md) (`done`), [TASK-115](archive/TASK-115.md) (`done`), [TASK-116](archive/TASK-116.md) (`done`), [TASK-117](archive/TASK-117.md) (`done`), [TASK-121](archive/TASK-121.md) (`done`), [TASK-122](archive/TASK-122.md) (`done`), [TASK-123](archive/TASK-123.md) (`done`), [TASK-124](archive/TASK-124.md) (`done`), [TASK-125](archive/TASK-125.md) (`done`) |
+| `P2` | 今ある文書の仕分け | 未通過 | [TASK-113](archive/TASK-113.md) (`done`), [TASK-114](archive/TASK-114.md) (`done`), [TASK-115](archive/TASK-115.md) (`done`), [TASK-116](archive/TASK-116.md) (`done`), [TASK-117](archive/TASK-117.md) (`done`), [TASK-121](archive/TASK-121.md) (`done`), [TASK-122](archive/TASK-122.md) (`done`), [TASK-123](archive/TASK-123.md) (`done`), [TASK-124](archive/TASK-124.md) (`done`), [TASK-125](archive/TASK-125.md) (`done`), [TASK-150](archive/TASK-150.md) (`done`), [TASK-151](archive/TASK-151.md) (`done`), [TASK-152](archive/TASK-152.md) (`done`) |
 
 ### [PLAN-032](archive/PLAN-032.md): 監査と試験が読む仕様を変える PR で、全件の検査を動かす (`done`)
 
