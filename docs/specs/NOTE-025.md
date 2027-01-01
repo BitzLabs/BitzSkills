@@ -13,7 +13,7 @@
 | 種別 | NOTE |
 | 状態 | `open` |
 | 元パス | `.spec/notes/NOTE-025.md` |
-| 宣言関係 | analyzes: [REQ-021](REQ-021.md), analyzes: [REQ-023](REQ-023.md), related: [ADR-122](ADR-122.md), related: [NOTE-023](NOTE-023.md), related: [NOTE-024](NOTE-024.md), related: [TASK-149](TASK-149.md) |
+| 宣言関係 | analyzes: [REQ-021](REQ-021.md), analyzes: [REQ-023](REQ-023.md), related: [ADR-122](ADR-122.md), related: [NOTE-023](NOTE-023.md), related: [NOTE-024](NOTE-024.md), related: [TASK-149](../archive/TASK-149.md) |
 | 逆引き関係 | - |
 
 

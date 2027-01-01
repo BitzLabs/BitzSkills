@@ -13,7 +13,7 @@
 | 種別 | TASK |
 | 状態 | `done` |
 | 元パス | `.spec/tasks/TASK-147.md` |
-| 宣言関係 | addresses: [REQ-017:AC-01](../specs/REQ-017.md), addresses: [REQ-017:AC-16](../specs/REQ-017.md), addresses: [REQ-021:AC-01](../specs/REQ-021.md), addresses: [REQ-021:AC-25](../specs/REQ-021.md), addresses: [REQ-021:AC-27](../specs/REQ-021.md), requires: [TASK-146](TASK-146.md), x-plan: [PLAN-035](../specs/PLAN-035.md) |
+| 宣言関係 | addresses: [REQ-017:AC-01](../specs/REQ-017.md), addresses: [REQ-017:AC-16](../specs/REQ-017.md), addresses: [REQ-021:AC-01](../specs/REQ-021.md), addresses: [REQ-021:AC-25](../specs/REQ-021.md), addresses: [REQ-021:AC-27](../specs/REQ-021.md), requires: [TASK-146](TASK-146.md), x-plan: [PLAN-035](PLAN-035.md) |
 | 逆引き関係 | requires ← [TASK-148](TASK-148.md) (`TASK-147`) |
 
 

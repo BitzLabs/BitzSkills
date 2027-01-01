@@ -13,8 +13,8 @@
 | 種別 | TASK |
 | 状態 | `done` |
 | 元パス | `.spec/tasks/TASK-148.md` |
-| 宣言関係 | addresses: [REQ-021:AC-13](../specs/REQ-021.md), addresses: [REQ-021:AC-14](../specs/REQ-021.md), addresses: [REQ-021:AC-15](../specs/REQ-021.md), addresses: [REQ-021:AC-16](../specs/REQ-021.md), addresses: [REQ-021:AC-22](../specs/REQ-021.md), addresses: [REQ-021:AC-25](../specs/REQ-021.md), addresses: [REQ-021:AC-27](../specs/REQ-021.md), requires: [TASK-147](TASK-147.md), x-plan: [PLAN-035](../specs/PLAN-035.md) |
-| 逆引き関係 | requires ← [TASK-149](../specs/TASK-149.md) (`TASK-148`) |
+| 宣言関係 | addresses: [REQ-021:AC-13](../specs/REQ-021.md), addresses: [REQ-021:AC-14](../specs/REQ-021.md), addresses: [REQ-021:AC-15](../specs/REQ-021.md), addresses: [REQ-021:AC-16](../specs/REQ-021.md), addresses: [REQ-021:AC-22](../specs/REQ-021.md), addresses: [REQ-021:AC-25](../specs/REQ-021.md), addresses: [REQ-021:AC-27](../specs/REQ-021.md), requires: [TASK-147](TASK-147.md), x-plan: [PLAN-035](PLAN-035.md) |
+| 逆引き関係 | requires ← [TASK-149](TASK-149.md) (`TASK-148`) |
 
 
 # TASK-148 統合方法ごとの制約と未対応の追加承認条件を示す

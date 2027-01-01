@@ -750,7 +750,7 @@ graph LR
 | `P1` | TECH の移管結果と現在の記述を照合する | 未通過 | [TASK-143](specs/TASK-143.md) (`open`) |
 | `P2` | 記述先と次の試行範囲を決める | 未通過 | [TASK-144](specs/TASK-144.md) (`open`) |
 
-### [PLAN-035](specs/PLAN-035.md): GitHub の保護設定を取得できないときの統合判定を改善する (`active`)
+### [PLAN-035](archive/PLAN-035.md): GitHub の保護設定を取得できないときの統合判定を改善する (`done`)
 
 | 段階 | タイトル | 通過 | 担当 TASK |
 |---|---|---|---|
@@ -758,4 +758,4 @@ graph LR
 | `P2` | 取得と判定の契約 | ✅ 通過済 | [TASK-146](archive/TASK-146.md) (`done`) |
 | `P3` | 取得処理と共通化 | ✅ 通過済 | [TASK-147](archive/TASK-147.md) (`done`) |
 | `P4` | 統合条件と未対応の規則 | ✅ 通過済 | [TASK-148](archive/TASK-148.md) (`done`) |
-| `P5` | スキルと実地評価 | 未通過 | [TASK-149](specs/TASK-149.md) (`open`) |
+| `P5` | スキルと実地評価 | ✅ 通過済 | [TASK-149](archive/TASK-149.md) (`done`) |
