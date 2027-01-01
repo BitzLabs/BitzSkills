@@ -12,7 +12,7 @@ from bitz_github.mergereviews import ReviewsResult, judge_reviews, with_latest_c
 from bitz_github.policy import POLICY_PATH, lookup
 from bitz_github.problem import BLOCKED, READY, UNRESOLVED
 from bitz_github.protection import (
-    ALL_ASPECTS, BYPASS, MERGE_METHODS, METHODS, STRICT, UNAVAILABLE_BOTH, Protection, combine,
+    ALL_ASPECTS, BYPASS, MERGE_METHODS, METHODS, STRICT, UNAVAILABLE_BOTH, Protection, combine, protection_notes,
 )
 from bitz_github.pulls import Commit, PullRequest, file_names
 from bitz_github.reading import NOT_READ, Listing, Reading
@@ -266,7 +266,7 @@ def _judge_protection(state: MergeState) -> Findings:
     conditions = (state.rulesets.names - _HANDLED_RULES) | (state.classic.names & _UNHANDLED_CLASSIC) | protection.conditions
     if conditions:
         found.ask("UNHANDLED-RULES", f"この確認が扱わない条件が有効である: {'、'.join(f'`{name}`' for name in sorted(conditions))}")
-    for reason in protection.reasons(*(ALL_ASPECTS - {BYPASS})):
+    for reason in protection_notes(state.rulesets, state.classic, ALL_ASPECTS - {BYPASS}):
         found.doubt("PROTECTION-UNRESOLVED", reason)
     return found
 

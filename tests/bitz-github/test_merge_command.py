@@ -19,8 +19,8 @@ from github_harness import (  # noqa: E402
     head, http, not_found, policy_file, then,
 )
 from settings_replies import (  # noqa: E402
-    CLASSIC, NOT_PROTECTED, RULES, UPGRADE, checks_endpoint, checks_rule, classic_body, classic_checks, classic_reviews,
-    listed, message, pull_request_rule, repository_body, rule, statuses_endpoint,
+    CLASSIC, CLASSIC_FAILURES, NOT_PROTECTED, RULES, UPGRADE, checks_endpoint, checks_rule, classic_body, classic_checks, classic_reviews,
+    listed, message, page, pull_request_rule, repository_body, rule, statuses_endpoint,
 )
 
 sys.path.insert(0, str(SCRIPTS))
@@ -382,6 +382,46 @@ class ProtectionTests(MergeCase):
         """AC-20: 無料の契約の非公開リポジトリでは、`ready` でも人の承認が要る。"""
         document = self.merge(0, **{RULES: message(403, UPGRADE), CLASSIC: message(403, UPGRADE)})
         self.assert_codes(document, (), (), ("PROTECTION",))
+
+    def test_classic_unavailable_with_active_rules(self):
+        expected = self.merge(0)  # Branch not protected
+        endpoints = self.endpoints()
+        self.assertEqual(self.merge(0, **{CLASSIC: message(403, UPGRADE)}), expected)
+        self.assertEqual(self.endpoints(), endpoints)
+
+    @staticmethod
+    def protection_reason(document: dict) -> str:
+        return next(reason["message"] for reason in document["unresolved"] if reason["code"] == "PROTECTION-UNRESOLVED")
+
+    def test_classic_failure_with_active_rules(self):
+        """AC-25、ADR-122: PR 必須を確認できても、従来の保護による追加の制約を否定できない。"""
+        for reply, cause in CLASSIC_FAILURES:
+            with self.subTest(cause=cause):
+                document = self.merge(3, **{CLASSIC: reply})
+                self.assert_codes(document, unresolved=("CHECKS-UNRESOLVED", "METHOD-UNRESOLVED",
+                                                        "PROTECTION-UNRESOLVED", "REVIEWS-UNRESOLVED"))
+                for part in ("ルールセット", "PR 必須", "従来のブランチ保護", cause):
+                    self.assertIn(part, self.protection_reason(document))
+                self.assertEqual(len(self.endpoints()), 14)
+                self.assertEqual(self.endpoints()[-4:], [RULES, CLASSIC, PULL, HEAD])
+
+    def test_partial_rules(self):
+        document = self.merge(3, **{RULES: listed([pull_request_rule()], more=True), page(RULES, 2): message(502)})
+        self.assert_codes(document, unresolved=("CHECKS-UNRESOLVED", "METHOD-UNRESOLVED",
+                                                "PROTECTION-UNRESOLVED", "REVIEWS-UNRESOLVED"), approvals=("PROTECTION",))
+        for part in ("ルールセット", "PR 必須", "2ページ目", "HTTP 502", "保護なし"):
+            self.assertIn(part, self.protection_reason(document))
+        self.assertEqual(len(self.endpoints()), 15)
+        self.assertEqual(self.endpoints()[-5:], [RULES, page(RULES, 2), CLASSIC, PULL, HEAD])
+
+    def test_null_approval_count(self):
+        rule_with_null = pull_request_rule()
+        rule_with_null["parameters"]["required_approving_review_count"] = None
+        document = self.merge(3, **{RULES: listed([rule_with_null, checks_rule("test")])})
+        self.assert_codes(document, unresolved=("PROTECTION-UNRESOLVED", "REVIEWS-UNRESOLVED"))
+        for part in ("ルールセット", "一部を取得できない", "required_approving_review_count"):
+            self.assertIn(part, self.protection_reason(document))
+        self.assertEqual(len(self.endpoints()), 14)
 
     def test_protection_that_needs_the_admin_permission(self):
         """AC-25: 管理者でなければ、従来の保護は文面の違う404になる。必須のチェックなどを、方針だけで決めない。"""

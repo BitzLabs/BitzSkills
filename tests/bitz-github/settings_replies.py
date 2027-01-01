@@ -146,6 +146,11 @@ def classic_checks(*names: str, strict: bool = True, app: int | None = None) -> 
 
 
 NOT_PROTECTED = message(404, "Branch not protected")
+CLASSIC_FAILURES = (
+    (message(403, "Resource not accessible by integration"), "権限不足"),
+    (message(403, f"API rate limit exceeded for {SECRET}."), "レート制限"),
+    (message(404, "Not Found"), "存在を確認できない"),
+)
 
 
 def labels(*names: str) -> list[dict]:

@@ -83,6 +83,40 @@ def combine(parts: Sequence[Protection]) -> Protection:
     )
 
 
+def _confirmed(part: Protection) -> str:
+    """読めた範囲の制約だけを示す。チェック名など応答中の文字列は使わない。"""
+    if not part.available:
+        return "利用不可"
+    if not part.present:
+        return "" if part.gaps else "保護なし"
+    facts = (
+        (part.pull_request, "PR 必須"),
+        (part.approvals > 0, f"承認 {part.approvals}件以上"),
+        (bool(part.checks), f"必須のチェック {len(part.checks)}件"),
+        (part.strict, "最新化必須"),
+        (part.force_push_blocked, "強制プッシュ禁止"),
+        (part.deletion_blocked, "削除禁止"),
+        (part.methods != frozenset(METHODS), "統合方法に制限あり"),
+    )
+    return "、".join(text for confirmed, text in facts if confirmed) or "保護あり"
+
+
+def protection_notes(rules: Protection, old: Protection, aspects: frozenset[str]) -> list[str]:
+    """検査に関係する不足理由を返し、確認できた事実を一度だけ添える。"""
+    reasons = []
+    confirmed = []
+    for source, part in ((RULESETS, rules), (CLASSIC, old)):
+        gaps = part.reasons(*aspects)
+        if gaps and part.present:
+            gaps[0] = f"{gaps[0]}（一部を取得できない）"
+        reasons.extend(gaps)
+        if facts := _confirmed(part):
+            confirmed.append(f"{source}: {facts}")
+    if reasons and confirmed:
+        reasons[0] += "。確認済み: " + "。".join(confirmed)
+    return reasons
+
+
 def _mechanism(parts: Sequence[Protection]) -> Protection:
     """1つの仕組みにまとめる。部分がなければ、制限のない仕組みとする。"""
     return combine([Protection(), *parts])
@@ -272,7 +306,7 @@ def _numbered(kind: str) -> Callable[..., str | None]:
 
 def ruleset_bypass(raw: RawReply) -> Reading:
     """ルールセットの応答から、迂回できる者を読む。管理の権限がなければ、GitHub は `bypass_actors` を省く。"""
-    body, reason = read_object(raw)
+    body, reason = read_object(raw, protection=True)
     if reason is not None:
         return Reading(reason=reason)
     fields = _Fields(RULESETS, body)
@@ -355,7 +389,7 @@ def classic(raw: RawReply) -> Protection:
         return UNAVAILABLE
     if reply.status == 404 and message_of(reply) == _NOT_PROTECTED:
         return Protection()
-    body, reason = read_object(raw)
+    body, reason = read_object(raw, protection=True)
     if reason is not None:
         return _gap(CLASSIC, reason)
     fields = _Fields(CLASSIC, body)

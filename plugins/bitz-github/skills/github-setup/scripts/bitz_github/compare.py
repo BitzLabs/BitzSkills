@@ -154,13 +154,15 @@ def repository_methods(snapshot: Snapshot) -> Protection:
 
 def _composed_item(key: str, expected: object, snapshot: Snapshot) -> Item:
     composed = snapshot.composed
+    rule = _COMPOSED[key]
+    reasons = p.protection_notes(snapshot.rulesets, snapshot.classic, frozenset(rule.aspects))
     if key == "merge.methods":
-        composed = p.combine([composed, repository_methods(snapshot)])
+        methods = repository_methods(snapshot)
+        composed = p.combine([composed, methods])
+        reasons.extend(methods.reasons(*rule.aspects))
     elif not composed.available:
         return Item(key, UNAVAILABLE, expected, None, p.UNAVAILABLE_BOTH)
-    rule = _COMPOSED[key]
     actual = rule.actual(composed)
-    reasons = composed.reasons(*rule.aspects)
     detail = _unmet(key, expected, actual)
     if not reasons:
         if key == "branch.bypassActors" and not composed.present:

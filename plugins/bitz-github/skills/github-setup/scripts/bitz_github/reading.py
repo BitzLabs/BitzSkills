@@ -62,12 +62,37 @@ def is_unavailable(reply: Reply) -> bool:
     return reply.status == 403 and message_of(reply) == _UPGRADE_MESSAGE
 
 
-def read_object(raw: RawReply) -> tuple[dict[str, object], str | None]:
+_RATE_HEADER = re.compile(r"^(?:x-ratelimit-remaining:[ \t]*0|retry-after:[ \t]*[0-9]+)[ \t]*\r?$", re.I | re.M)
+
+
+def _protection_reason(reply: Reply, fallback: str) -> str:
+    """保護の取得で確認できた原因だけを示す。本文とヘッダーは判別にだけ使う。"""
+    if reply.status == 404:
+        return "HTTP 404（存在を確認できない）"
+    if reply.status == 429:
+        return "HTTP 429（レート制限）"
+    if reply.status != 403:
+        return fallback
+    message = message_of(reply)
+    if _RATE_HEADER.search(reply.head) or (
+        isinstance(message, str) and message.lower().startswith(
+            ("api rate limit exceeded", "you have exceeded a secondary rate limit", "secondary rate limit"))
+    ):
+        return "HTTP 403（レート制限）"
+    if message in ("Resource not accessible by integration", "Resource not accessible by personal access token",
+                   "Must have admin rights."):
+        return "HTTP 403（権限不足）"
+    return fallback
+
+
+def read_object(raw: RawReply, *, protection: bool = False) -> tuple[dict[str, object], str | None]:
     """200の応答の JSON のオブジェクトと、読めない理由の組を返す。"""
     reply = split_reply(raw)
     if isinstance(reply, str):
         return {}, reply
     value, reason = success_json(reply)
+    if protection and reason is not None:
+        return {}, _protection_reason(reply, reason)
     if reason is None and not isinstance(value, dict):
         reason = UNINTERPRETABLE
     return (value, None) if reason is None and isinstance(value, dict) else ({}, reason)
@@ -116,16 +141,16 @@ def read_fields(raw: RawReply, specs: Mapping[str, FieldSpec]) -> dict[str, Read
 # ---------------------------------------------------------------- 一覧
 
 
-def read_page(raw: RawReply, member: str | None = None) -> Page:
+def read_page(raw: RawReply, member: str | None = None, *, protection: bool = False) -> Page:
     """一覧の1ページを読む。一覧がオブジェクトの中にあれば、その名前を `member` で渡す。"""
     reply = split_reply(raw)
     if isinstance(reply, str):
         return Page(reason=reply)
     if is_unavailable(reply):
-        return Page(reason=status_reason(reply.status), unavailable=True)
+        return Page(reason="HTTP 403（利用不可）" if protection else status_reason(reply.status), unavailable=True)
     value, reason = success_json(reply)
     if reason is not None:
-        return Page(reason=reason)
+        return Page(reason=_protection_reason(reply, reason) if protection else reason)
     total = value.get("total_count") if isinstance(value, dict) else None
     if member is not None:
         value = value.get(member) if isinstance(value, dict) else None

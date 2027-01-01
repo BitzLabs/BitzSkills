@@ -17,7 +17,7 @@ from github_harness import (  # noqa: E402
     IDENTITY, policy_file,
 )
 from settings_replies import (  # noqa: E402
-    ACTIONS, ALERTS, CLASSIC, FORK, LABELS, POLICY, PULL_1, PULL_2, PULLS, REPORTING, RULES, RULESET,
+    ACTIONS, ALERTS, CLASSIC, CLASSIC_FAILURES, FORK, LABELS, POLICY, PULL_1, PULL_2, PULLS, REPORTING, RULES, RULESET,
     UPGRADE, WORKFLOW, check_runs, checks_endpoint, checks_rule, classic_body, classic_checks, classic_reviews,
     default_rules, file_endpoint, labels, listed, message, page, pull_request_rule, pulls, repository_body, rule, ruleset,
     settings_routes, statuses, statuses_endpoint,
@@ -178,8 +178,28 @@ class ProtectionTests(CheckCase):
         self.assertTrue(items["branch.allowDeletion"]["reason"])
 
     def test_unavailable_on_one_side(self):
-        document = self.run_check(0, settings_routes(**{CLASSIC: message(403, UPGRADE)}))
-        self.assert_results(document)
+        expected = self.run_check(0, settings_routes())  # Branch not protected
+        endpoints = self.endpoints()
+        self.assertEqual(len(endpoints), 17)
+        self.assertEqual(self.run_check(0, settings_routes(**{CLASSIC: message(403, UPGRADE)})), expected)
+        self.assertEqual(self.endpoints(), endpoints)
+
+    def test_classic_failure_explains_the_partial_match(self):
+        """AC-16、ADR-122: PR 必須は一致しても、承認数は確定できない。報告の調査は行わない。"""
+        for reply, cause in CLASSIC_FAILURES:
+            with self.subTest(cause=cause):
+                document = self.run_check(3, settings_routes(**{CLASSIC: reply}))
+                items = self.items(document)
+                self.assertEqual(items["merge.requirePullRequest"]["result"], "match")
+                self.assertEqual(items["merge.requiredApprovals"]["result"], "unresolved")
+                notes = " ".join(document["unlistedNotes"])
+                for part in ("ルールセット", "PR 必須", "従来のブランチ保護", cause):
+                    self.assertIn(part, notes)
+                self.assertIn(cause, items["merge.requirePullRequest"]["reason"])
+                self.assertIn(cause, items["merge.requiredApprovals"]["reason"])
+                self.assertEqual(len(self.endpoints()), 14)
+                self.assertEqual(self.endpoints()[-5:-2], [RULES, RULESET, CLASSIC])
+                self.assertNotIn(PULLS, self.endpoints())
 
     def test_similar_messages_are_not_unavailable(self):
         """AC-06、AC-07: 似ているが違う文面の403と、文面の違う404は、利用不可とも、保護がないともしない。"""
@@ -222,7 +242,9 @@ class ProtectionTests(CheckCase):
         document = self.run_check(3, settings_routes(**{RULES: listed(first, more=True), page(RULES, 2): message(502)}))
         items = self.assert_results(document, **{key.replace(".", "__"): "unresolved" for key in (
             *(set(COMPOSED) - {"branch.allowDeletion", "branch.allowForcePush"}), "merge.methods", REPORTED)})
-        self.assertIn("2ページ目", items["branch.allowDeletion"]["reason"])
+        for part in ("ルールセット", "2ページ目", "HTTP 502"):
+            self.assertIn(part, items["branch.allowDeletion"]["reason"])
+        self.assertEqual(len(self.endpoints()), 15)
 
     def test_bypass_actors_need_permission(self):
         """AC-07、AC-16、規範 §3.4: `bypass_actors` が省かれたら、迂回できる者だけを確認不能とする。"""

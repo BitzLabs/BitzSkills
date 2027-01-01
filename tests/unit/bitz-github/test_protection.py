@@ -448,5 +448,58 @@ class ReadingTests(unittest.TestCase):
             self.assertTrue(protection.classic(raw).gaps)
 
 
+class ProtectionNotesTests(unittest.TestCase):
+    def test_failure_causes_are_safe_for_both_sources(self):
+        for status, message, cause in (
+            (403, "Resource not accessible by integration", "権限不足"),
+            (403, "API rate limit exceeded for SECRET.", "レート制限"),
+            (403, "You have exceeded a secondary rate limit. SECRET", "レート制限"),
+            (403, {"message": "SECRET"}, "権限が足りないか"),
+            (403, UPGRADE + "SECRET", "権限が足りないか"),
+            (429, "SECRET", "レート制限"),
+            (404, "Branch not protected SECRET", "存在を確認できない"),
+            (502, "SECRET", "GitHub の側の誤り"),
+        ):
+            with self.subTest(status=status, message=message):
+                raw = reply(status, {"message": message, "extra": "SECRET"})
+                rules = protection.rulesets(listing([read_page(raw, protection=True)], protection.parse_rule), {})
+                old = protection.classic(raw)
+                notes = checkrender.unlisted_notes(Snapshot(labels=Listing(), rulesets=rules, classic=old))
+                self.assertEqual(len(notes), 2)
+                for note, source in zip(notes, ("ルールセット", "従来のブランチ保護")):
+                    self.assertIn(source, note)
+                    self.assertIn(f"HTTP {status}", note)
+                    self.assertIn(cause, note)
+                    self.assertNotIn("SECRET", note)
+
+    def test_rate_headers(self):
+        for header, limited in (("X-RateLimit-Remaining: 0", True), ("retry-after: 60", True),
+                                ("X-RateLimit-Remaining: 01", False), ("X-Other: 0", False)):
+            raw = api.RawReply(api.DONE, 1, f"HTTP/2 403\r\n{header}\r\nX-Secret: SECRET\r\n\r\n".encode())
+            reason = protection.ruleset_bypass(raw).reason
+            self.assertEqual("レート制限" in reason, limited)
+            self.assertNotIn("SECRET", reason)
+
+    def test_partial_rules_keep_only_confirmed_constraints(self):
+        first = read_page(reply(200, [pull_request(2), status_checks("SECRET", strict=True),
+                                      rule("deletion"), rule("non_fast_forward"), rule("required_linear_history")]))
+        last = read_page(reply(403, {"message": UPGRADE}), protection=True)
+        rules = protection.rulesets(listing([first, last], protection.parse_rule), {})
+        item = judge("merge.requirePullRequest", True, rules, NO_CLASSIC)
+        self.assertEqual(item.result, M)
+        for fact in ("2ページ目", "利用不可", "一部を取得できない", "PR 必須", "承認 2件以上", "必須のチェック 1件",
+                     "最新化必須", "削除禁止", "強制プッシュ禁止", "統合方法に制限あり", "従来のブランチ保護: 保護なし"):
+            self.assertIn(fact, item.reason)
+        self.assertNotIn("SECRET", item.reason)
+
+    def test_classic_facts_and_unavailable_are_not_absence(self):
+        item = judge("merge.requiredApprovals", 2, UNREAD_RULES, classic(reviews(2)))
+        self.assertEqual(item.result, U)
+        self.assertIn("従来のブランチ保護: PR 必須、承認 2件以上", item.reason)
+        item = judge("merge.requiredApprovals", 0, UNAVAILABLE_RULES, UNREAD_CLASSIC)
+        self.assertIn("ルールセット: 利用不可", item.reason)
+        self.assertNotIn("保護なし", item.reason)
+
+
 if __name__ == "__main__":
     unittest.main()

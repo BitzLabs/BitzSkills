@@ -295,6 +295,14 @@ class ProtectionTests(JudgeCase):
 
 
 class WholeTests(JudgeCase):
+    def test_failed_check_keeps_protection_diagnostics(self):
+        verdict = self.judge(runs=Listing((Report("test", "failure"),)), classic=WHOLE_GAP)
+        self.assertEqual(EXIT_CODES[verdict.status], 1)
+        self.assertIn("CHECK-FAILED", {reason.code for reason in verdict.blocked})
+        message = next(reason.message for reason in verdict.unresolved if reason.code == "PROTECTION-UNRESOLVED")
+        for part in ("HTTP 404", "ルールセット", "PR 必須", "必須のチェック 1件"):
+            self.assertIn(part, message)
+
     def test_every_section_is_included(self):
         """AC-27: 理由が見つかっても、残りの確認を続ける。止める理由が、確かめられない理由より優先する。"""
         verdict = self.judge(

@@ -14,7 +14,7 @@ from bitz_github.mergechecks import parse_run, parse_status
 from bitz_github.mergereviews import deciders
 from bitz_github.mergerules import MergeQuestion, MergeState
 from bitz_github.problem import Problem
-from bitz_github.protection import classic, parse_rule, rulesets
+from bitz_github.protection import classic, rulesets
 from bitz_github.pulls import (
     PullRequest, compare_path, counted, counted_by_reply, parse_commit, parse_file, parse_review, permission_path,
     pull_path, read_behind, read_permission, read_pull,
@@ -44,7 +44,7 @@ class MergeReader(Requests):
             "permissions": self._permissions(reviews, first.author),
             "runs": counted_by_reply(self.list(settings.check_runs_path(first.head), parse_run, "check_runs")),
             "statuses": counted_by_reply(self.list(settings.statuses_path(first.head), parse_status, "statuses")),
-            "rulesets": rulesets(self.list(settings.rules_path(question.default_branch), parse_rule), {}),
+            "rulesets": rulesets(self.rules(question.default_branch), {}),
             "classic": classic(self.get(settings.classic_path(question.default_branch))),
             "methods": repository_methods(Snapshot(read_fields(repository, settings.REPOSITORY_FIELDS))),
         }
