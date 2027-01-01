@@ -14,7 +14,7 @@
 | 状態 | `open` |
 | 元パス | `.spec/notes/NOTE-023.md` |
 | 宣言関係 | analyzes: [REQ-017](REQ-017.md), analyzes: [REQ-021](REQ-021.md), related: [ADR-110](ADR-110.md), related: [ADR-111](ADR-111.md), related: [REQ-016](REQ-016.md), related: [REQ-023](REQ-023.md), related: [TASK-145](../archive/TASK-145.md) |
-| 逆引き関係 | related ← [NOTE-024](NOTE-024.md) (`NOTE-023`) |
+| 逆引き関係 | related ← [NOTE-024](NOTE-024.md) (`NOTE-023`), related ← [NOTE-025](NOTE-025.md) (`NOTE-023`) |
 
 
 # NOTE-023 GitHub の統合条件と保護設定の取得経路

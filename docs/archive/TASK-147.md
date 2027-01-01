@@ -14,7 +14,7 @@
 | 状態 | `done` |
 | 元パス | `.spec/tasks/TASK-147.md` |
 | 宣言関係 | addresses: [REQ-017:AC-01](../specs/REQ-017.md), addresses: [REQ-017:AC-16](../specs/REQ-017.md), addresses: [REQ-021:AC-01](../specs/REQ-021.md), addresses: [REQ-021:AC-25](../specs/REQ-021.md), addresses: [REQ-021:AC-27](../specs/REQ-021.md), requires: [TASK-146](TASK-146.md), x-plan: [PLAN-035](../specs/PLAN-035.md) |
-| 逆引き関係 | requires ← [TASK-148](../specs/TASK-148.md) (`TASK-147`) |
+| 逆引き関係 | requires ← [TASK-148](TASK-148.md) (`TASK-147`) |
 
 
 # TASK-147 保護設定の取得元と不足理由を二つの検査で共有する

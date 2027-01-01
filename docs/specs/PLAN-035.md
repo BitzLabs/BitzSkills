@@ -14,7 +14,7 @@
 | 状態 | `active` |
 | 元パス | `.spec/plans/PLAN-035.md` |
 | 宣言関係 | related: [ADR-110](ADR-110.md), related: [ADR-111](ADR-111.md), related: [REQ-016](REQ-016.md), related: [REQ-017](REQ-017.md), related: [REQ-021](REQ-021.md), related: [REQ-023](REQ-023.md) |
-| 逆引き関係 | x-plan ← [TASK-145](../archive/TASK-145.md) (`PLAN-035`), x-plan ← [TASK-146](../archive/TASK-146.md) (`PLAN-035`), x-plan ← [TASK-147](../archive/TASK-147.md) (`PLAN-035`), x-plan ← [TASK-148](TASK-148.md) (`PLAN-035`) |
+| 逆引き関係 | x-plan ← [TASK-145](../archive/TASK-145.md) (`PLAN-035`), x-plan ← [TASK-146](../archive/TASK-146.md) (`PLAN-035`), x-plan ← [TASK-147](../archive/TASK-147.md) (`PLAN-035`), x-plan ← [TASK-148](../archive/TASK-148.md) (`PLAN-035`), x-plan ← [TASK-149](TASK-149.md) (`PLAN-035`) |
 
 
 # PLAN-035 GitHub の保護設定を取得できないときの統合判定を改善する

@@ -12,9 +12,9 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 | TECH | `approved` | 28 |
 | ADR | `accepted` | 110 |
 | ADR | `superseded` | 11 |
-| TASK | `done` | 118 |
+| TASK | `done` | 119 |
 | TASK | `open` | 4 |
-| NOTE | `open` | 19 |
+| NOTE | `open` | 20 |
 | MS | `active` | 2 |
 | MS | `done` | 1 |
 | MS | `planned` | 2 |
@@ -201,6 +201,7 @@ graph LR
   NOTE_020["NOTE-020#58; 設計工程の導入と段階的な移行方針の検討"]
   NOTE_023["NOTE-023#58; GitHub の統合条件と保護設定の取得経路"]
   NOTE_024["NOTE-024#58; 統合条件の取得方式の選択と判定表"]
+  NOTE_025["NOTE-025#58; 保護設定の診断を変更する前後の比較"]
   PLAN_001["PLAN-001#58; 文書のつながりを調べるコマンドを加える（E04）"]
   PLAN_002["PLAN-002#58; 実地の利用で見つけた使いにくさを直す（E03の発見、0.12.0）"]
   PLAN_003["PLAN-003#58; スキルをこのリポジトリの作業に反映し、実地で試す"]
@@ -399,6 +400,7 @@ graph LR
   TASK_146["TASK-146#58; 保護設定の補完条件と検査の期待結果を定める"]
   TASK_147["TASK-147#58; 保護設定の取得元と不足理由を二つの検査で共有する"]
   TASK_148["TASK-148#58; 統合方法ごとの制約と未対応の追加承認条件を示す"]
+  TASK_149["TASK-149#58; 保護を読めない場合の統合手順と比較結果を示す"]
   TECH_001["TECH-001#58; 用語集の多義語書き分け・訳語決定・改訂履歴・識別子改名表"]
   TECH_002["TECH-002#58; システム構成"]
   TECH_003["TECH-003#58; 品質属性と安全境界"]
@@ -1038,6 +1040,12 @@ graph LR
   NOTE_024 -->|analyzes| REQ_021
   NOTE_024 -->|related| REQ_023
   NOTE_024 -->|related| TASK_146
+  NOTE_025 -->|related| ADR_122
+  NOTE_025 -->|related| NOTE_023
+  NOTE_025 -->|related| NOTE_024
+  NOTE_025 -->|analyzes| REQ_021
+  NOTE_025 -->|analyzes| REQ_023
+  NOTE_025 -->|related| TASK_149
   PLAN_001 -->|exit| REQ_004
   PLAN_002 -->|exit| REQ_005
   PLAN_003 -->|exit| REQ_006
@@ -1580,6 +1588,10 @@ graph LR
   TASK_148 -->|x-plan| PLAN_035
   TASK_148 -->|addresses| REQ_021
   TASK_148 -->|requires| TASK_147
+  TASK_149 -->|x-plan| PLAN_035
+  TASK_149 -->|addresses| REQ_021
+  TASK_149 -->|addresses| REQ_023
+  TASK_149 -->|requires| TASK_148
   TECH_001 -->|related| REQ_009
   TECH_001 -->|related| REQ_015
   TECH_001 -->|related| REQ_018

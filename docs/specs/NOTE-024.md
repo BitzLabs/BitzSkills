@@ -14,7 +14,7 @@
 | 状態 | `open` |
 | 元パス | `.spec/notes/NOTE-024.md` |
 | 宣言関係 | analyzes: [ADR-122](ADR-122.md), analyzes: [REQ-017](REQ-017.md), analyzes: [REQ-021](REQ-021.md), related: [NOTE-023](NOTE-023.md), related: [REQ-016](REQ-016.md), related: [REQ-023](REQ-023.md), related: [TASK-146](../archive/TASK-146.md) |
-| 逆引き関係 | - |
+| 逆引き関係 | related ← [NOTE-025](NOTE-025.md) (`NOTE-024`) |
 
 
 # NOTE-024 統合条件の取得方式の選択と判定表

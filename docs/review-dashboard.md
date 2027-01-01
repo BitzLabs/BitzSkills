@@ -57,6 +57,7 @@
 | [NOTE-020](specs/NOTE-020.md) | `open` | 設計工程の導入と段階的な移行方針の検討 |
 | [NOTE-023](specs/NOTE-023.md) | `open` | GitHub の統合条件と保護設定の取得経路 |
 | [NOTE-024](specs/NOTE-024.md) | `open` | 統合条件の取得方式の選択と判定表 |
+| [NOTE-025](specs/NOTE-025.md) | `open` | 保護設定の診断を変更する前後の比較 |
 
 ### [OPEN] タグ一覧
 
