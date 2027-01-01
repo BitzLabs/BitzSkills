@@ -26,6 +26,15 @@ phases:
       - check: clean
       - lint: clean
       - manual: "利用者が補完の採否、ADR、必要な要求の変更と判定表を承認した"
+    passed:
+      commit: "e236af28dce4284a2b9470ba4c03dbd274765d56"
+      at: "2027-01-01"
+      by: "Hide"
+      manual:
+        - condition: "利用者が補完の採否、ADR、必要な要求の変更と判定表を承認した"
+          result: "sdd-converge で確認。利用者が ADR-122 と NOTE-024 の判定表、GET 限定維持、GraphQL 補完見送り、要求変更なしを承認した"
+      notes:
+        - "検査の変更（.spec/extensions/bitz-doc.yaml）: 承認した ADR-122 を閲覧用文書の章に加えた差分だけで、検査条件に変更なし"
   - id: P3
     title: "取得処理と共通化"
     exit:
