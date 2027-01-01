@@ -1,7 +1,7 @@
 ---
 id: "TASK-125"
 title: "仕様の委ねる文の全件と、更新を続けている提案資料の行き先を一覧にする"
-status: "open"
+status: "done"
 relations:
   addresses: []
   requires: [TASK-124]
