@@ -448,7 +448,7 @@ class DocumentTests(unittest.TestCase):
         常に守る決まりの2つの文書の文は、全文の一致で `tests/skills/test_standing_rules.py` が確かめる（REQ-038）。ここではリンクを見る。
         """
         rules = ["references/standing-rules-setup.md", "references/standing-rules.md"]
-        self.assertEqual(sorted(str(path.relative_to(SKILL.parent)) for path in SKILL.parent.rglob("*") if path.is_file()), ["SKILL.md", *rules])
+        self.assertEqual(sorted(str(path.relative_to(SKILL.parent)) for path in SKILL.parent.rglob("*") if path.is_file()), ["SKILL.md", *rules, "scripts/check_identity.py"])
         self.assertEqual(broken_links(BODY, SKILL.parent), [])
         for rule in rules:
             self.assertEqual(broken_links(SkillText((SKILL.parent / rule).read_text(encoding="utf-8")), SKILL.parent / "references"), [])
@@ -503,9 +503,9 @@ class UsageTests(ToolCase):
         commands = {span for _, span in BODY.spans() if span not in known}
         self.assertEqual(commands, {"git fetch <リモート>", "git remote", "git add -A", "git add .", "git diff --cached", "gh pr merge --delete-branch",
                                     "git worktree remove", "git branch -d", "git branch -D", "git check-ignore <置き場所>/", "git cherry",
-                                    "--remerge-diff"})
+                                    "--remerge-diff", "--outgoing"})
         self.assertEqual([line.text.split(" <")[0] for line in BODY.sentences(code=True) if line.text not in tool_lines(BODY)],
-                         ["git worktree add -b", "git switch -c", "git log -p --remerge-diff --format=fuller --no-mailmap",
+                         ["python3", "python3", "git worktree add -b", "git switch -c", "git log -p --remerge-diff --format=fuller --no-mailmap",
                           "gh pr merge", "git worktree remove", "git branch -d"])
 
     def test_policy_keys(self):

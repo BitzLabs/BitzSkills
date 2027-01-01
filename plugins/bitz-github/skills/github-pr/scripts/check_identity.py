@@ -14,10 +14,14 @@ def git(*args):
 
 def history(revision):
     entries = git("log", "--no-show-signature", "--no-notes", "--no-mailmap", "-z",
-                  "--format=%H%x00%an <%ae>%x00%cn <%ce>%x00%B", revision, "--")
+                  "--format=%H%x00%an <%ae>%x00%cn <%ce>%x00%B%x00%(trailers:key=Co-authored-by,valueonly,unfold,separator=%x0a)", revision, "--")
     fields = iter(entries.split(b"\0")[:-1])
-    for oid, author, committer, body in zip(fields, fields, fields, fields, strict=True):
-        coauthors = re.findall(rb"(?im)^co-authored-by:[ \t]*(.*)$", body)
+    for oid, author, committer, body, trailers in zip(fields, fields, fields, fields, fields, strict=True):
+        coauthors = trailers.splitlines()
+        # A footer followed by prose may not be recognized as a trailer by Git.
+        for line in re.findall(rb"(?im)^co-authored-by[ \t]*:[ \t]*(.*)$", body):
+            if not any(value.startswith(line.strip() + b" ") for value in coauthors):
+                coauthors.append(line)
         yield oid.decode("ascii"), author, committer, {name.strip() for name in coauthors}
 
 

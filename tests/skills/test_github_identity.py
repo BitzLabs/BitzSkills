@@ -72,6 +72,16 @@ class GitHubIdentityTests(unittest.TestCase):
                  "-m", "Co-authored-by: ExampleHidden <hidden@example.invalid>")
         self.assertEqual(self.check_identity("--outgoing"), 1)
 
+    def test_folded_coauthor_with_space_before_colon(self):
+        self.git("commit", "--allow-empty", "-m", "third", "-m",
+                 "Co-authored-by : ExampleHidden\n <hidden@example.invalid>")
+        self.assertEqual(self.check_identity("--outgoing"), 1)
+
+    def test_coauthor_followed_by_prose(self):
+        self.git("commit", "--allow-empty", "-m", "third", "-m",
+                 "Co-authored-by: ExampleHidden <hidden@example.invalid>", "-m", "more prose")
+        self.assertEqual(self.check_identity("--outgoing"), 1)
+
     def test_missing_base(self):
         self.base = "0" * len(self.base)
         self.assertNotEqual(self.check_identity(), 0)
