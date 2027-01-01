@@ -74,6 +74,15 @@ phases:
       - check: clean
       - lint: clean
       - manual: "実地と合成の結果、呼出し回数と時間、残る制約を示し、重大な指摘がなく利用者が受け入れた"
+    passed:
+      commit: "b340c66b0765f46d36709e135c2b3528a925dab0"
+      at: "2027-01-01"
+      by: "Hide"
+      manual:
+        - condition: "実地と合成の結果、呼出し回数と時間、残る制約を示し、重大な指摘がなく利用者が受け入れた"
+          result: "利用者が実地と合成の結果、GET の回数と時間、権限の制約、独立検分の結果を受け入れた"
+      notes:
+        - "検査の変更（tests/bitz-github/test_pr_skill.py）: 利用者が統合手順の試験 test_pr_skill.py の変更を含めて承認した"
 ---
 
 # PLAN-035 GitHub の保護設定を取得できないときの統合判定を改善する
