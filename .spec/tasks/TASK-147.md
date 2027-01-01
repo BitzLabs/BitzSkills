@@ -1,7 +1,7 @@
 ---
 id: TASK-147
 title: "保護設定の取得元と不足理由を二つの検査で共有する"
-status: open
+status: done
 relations:
   addresses: [REQ-017:AC-01, REQ-017:AC-16, REQ-021:AC-01, REQ-021:AC-25, REQ-021:AC-27]
   requires: [TASK-146]
