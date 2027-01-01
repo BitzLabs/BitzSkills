@@ -1,7 +1,7 @@
 ---
 id: TASK-145
 title: "GitHub の統合条件と取得経路、権限不足の影響を調べる"
-status: open
+status: done
 relations:
   addresses: []
   related: [REQ-016, REQ-017, REQ-021, REQ-023]
