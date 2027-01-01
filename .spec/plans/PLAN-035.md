@@ -42,6 +42,15 @@ phases:
       - check: clean
       - lint: clean
       - manual: "既存の成功結果を保ち、部分失敗と非変更を試験し、依存方向と分岐カバレッジを確認した"
+    passed:
+      commit: "655e404e1f7e55459664808c527cf1234f3f0860"
+      at: "2027-01-01"
+      by: "Hide"
+      manual:
+        - condition: "既存の成功結果を保ち、部分失敗と非変更を試験し、依存方向と分岐カバレッジを確認した"
+          result: "利用者が成功結果維持、部分失敗と非変更の試験、依存違反0件、分岐28/28を確認し承認した"
+      notes:
+        - "検査の変更（tests/bitz-github/test_check_command.py、tests/bitz-github/test_merge_command.py、tests/unit/bitz-github/test_merge_check.py、ほか 1 件）: 設定検査と統合検査の単体・結合試験4ファイルの変更を含めて利用者が承認した"
   - id: P4
     title: "統合条件と未対応の規則"
     exit:
