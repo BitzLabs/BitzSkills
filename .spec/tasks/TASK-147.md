@@ -5,7 +5,6 @@ status: open
 relations:
   addresses: [REQ-017:AC-01, REQ-017:AC-16, REQ-021:AC-01, REQ-021:AC-25, REQ-021:AC-27]
   requires: [TASK-146]
-  related: [ADR-122, NOTE-024]
 changes:
   - "plugins/bitz-github/skills/github-setup/scripts/bitz_github/"
   - "tests/unit/bitz-github/"
