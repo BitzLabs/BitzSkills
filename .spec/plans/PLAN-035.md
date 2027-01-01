@@ -1,7 +1,7 @@
 ---
 id: PLAN-035
 title: "GitHub の保護設定を取得できないときの統合判定を改善する"
-status: active
+status: done
 relations:
   related: [REQ-016, REQ-017, REQ-021, REQ-023, ADR-110, ADR-111]
 phases:
