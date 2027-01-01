@@ -1,7 +1,7 @@
 ---
 id: "TASK-152"
 title: "移行量と行き先を集計し、後続計画の分け方を提案する"
-status: "open"
+status: "done"
 relations:
   addresses: []
   requires: [TASK-151]
