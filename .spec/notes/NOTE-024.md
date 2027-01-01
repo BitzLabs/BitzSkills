@@ -34,7 +34,8 @@ TASK-146 の T05、T06。以下は試験の期待結果である。実測は NOT
 |---|---|---|
 | 従来のみ、ルールセットのみ、両方。非適用側は不存在を確認 | 有効な制約をすべて満たす場合だけ通過。方法は共通部分、承認数は最も厳しい値 | 純粋核 |
 | 両方なし | PROTECTION による人の承認を要求 | 純粋核 |
-| 従来側403、ルールセットは PR 必須 | 設定検査で方針が PR 必須ならこの項目は一致。統合検査は PROTECTION-UNRESOLVED、終了3 | 結合 |
+| 従来側403（Resource not accessible by integration）、ルールセットは PR 必須 | 設定検査で方針が PR 必須ならこの項目は一致。統合検査は PROTECTION-UNRESOLVED、終了3 | 結合 |
+| 従来側403で message が `Upgrade to GitHub Pro or make this repository public to enable this feature.` と完全一致 | 従来側は利用不可。読取り失敗に数えず、ルールセット側の制約で判定 | 結合 |
 | 明示的な Branch not protected と、理由不明の404 | 前者だけ従来の保護なし。後者は確認不能 | 結合 |
 | レート制限、ページ欠落、応答の必須部分が null、同じ条件に矛盾が残る | 必須条件を確定できなければ unresolved。自動で POST に切り替えない | 結合 |
 | 必須 CI の失敗と保護の読取り失敗が併存 | 失敗を確定できれば blocked、終了1。不足理由も保持 | 純粋核 |
