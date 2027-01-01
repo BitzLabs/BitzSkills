@@ -1,7 +1,7 @@
 ---
 id: PLAN-031
 title: "文書の役割の規則を決め、今ある文書を仕分ける"
-status: active
+status: done
 relations:
   serves: [MS-004]
   related: [ADR-118, REQ-040]
