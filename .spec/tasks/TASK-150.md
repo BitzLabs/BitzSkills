@@ -1,7 +1,7 @@
 ---
 id: "TASK-150"
 title: "追加の ADR 5件を仕分ける"
-status: "open"
+status: "done"
 relations:
   addresses: []
   requires: [TASK-125]
