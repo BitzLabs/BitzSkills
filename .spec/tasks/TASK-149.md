@@ -1,7 +1,7 @@
 ---
 id: TASK-149
 title: "保護を読めない場合の統合手順と比較結果を示す"
-status: open
+status: done
 relations:
   addresses: [REQ-023:AC-02, REQ-023:AC-03, REQ-023:AC-04, REQ-023:AC-06, REQ-021:AC-25, REQ-021:AC-27]
   requires: [TASK-148]
