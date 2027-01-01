@@ -74,6 +74,8 @@ def _protection_reason(reply: Reply, fallback: str) -> str:
     if reply.status != 403:
         return fallback
     message = message_of(reply)
+    if message == _UPGRADE_MESSAGE:
+        return "HTTP 403（利用不可）"
     if _RATE_HEADER.search(reply.head) or (
         isinstance(message, str) and message.lower().startswith(
             ("api rate limit exceeded", "you have exceeded a secondary rate limit", "secondary rate limit"))

@@ -472,6 +472,14 @@ class ProtectionNotesTests(unittest.TestCase):
                     self.assertIn(cause, note)
                     self.assertNotIn("SECRET", note)
 
+    def test_unavailable_detail_does_not_clear_the_bypass_gap(self):
+        detail = protection.ruleset_bypass(reply(403, {"message": UPGRADE}))
+        rules = protection.rulesets(Listing((rule("deletion"),)), {1: detail})
+        item = judge("branch.bypassActors", [], rules, NO_CLASSIC)
+        self.assertEqual(item.result, U)
+        self.assertIn("利用不可", item.reason)
+        self.assertIn("削除禁止", item.reason)
+
     def test_rate_headers(self):
         for header, limited in (("X-RateLimit-Remaining: 0", True), ("retry-after: 60", True),
                                 ("X-RateLimit-Remaining: 01", False), ("X-Other: 0", False)):
