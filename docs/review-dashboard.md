@@ -6,6 +6,7 @@
 
 | ID | 種別 | 状態 | タイトル |
 |---|---|---|---|
+| [ADR-122](specs/ADR-122.md) | ADR | `proposed` | 保護設定を読めない場合に確認済みの事実と不足を分けて示す |
 | [PLAN-034](specs/PLAN-034.md) | PLAN | `draft` | 既存の TECH と共通の設計文書 DESIGN の責任境界を整理する |
 
 ## 未テスト MUST 規範文
@@ -55,6 +56,8 @@
 | [NOTE-018](specs/NOTE-018.md) | `open` | プラグイン・スキル・エージェント構成の再検討 |
 | [NOTE-019](specs/NOTE-019.md) | `open` | 仕様文書とソフトウェア設計成果物の再検討 |
 | [NOTE-020](specs/NOTE-020.md) | `open` | 設計工程の導入と段階的な移行方針の検討 |
+| [NOTE-023](specs/NOTE-023.md) | `open` | GitHub の統合条件と保護設定の取得経路 |
+| [NOTE-024](specs/NOTE-024.md) | `open` | 統合条件の取得方式の選択と判定表 |
 
 ### [OPEN] タグ一覧
 
