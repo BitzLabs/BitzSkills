@@ -1,12 +1,13 @@
 ---
 id: TASK-146
 title: "保護設定の補完条件と検査の期待結果を定める"
-status: open
+status: done
 relations:
   addresses: []
   requires: [TASK-145]
   related: [REQ-017, REQ-021, REQ-023]
 changes:
+  - ".spec/extensions/bitz-doc.yaml"
   - ".spec/decisions/ADR-122.md"
   - ".spec/notes/NOTE-024.md"
   - ".spec/extensions/bitz-sdd/TASK-146/"
