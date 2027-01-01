@@ -13,7 +13,7 @@
 | 種別 | TASK |
 | 状態 | `done` |
 | 元パス | `.spec/tasks/TASK-151.md` |
-| 宣言関係 | related: [REQ-040](../specs/REQ-040.md), requires: [TASK-150](TASK-150.md), x-plan: [PLAN-031](../specs/PLAN-031.md) |
+| 宣言関係 | related: [REQ-040](../specs/REQ-040.md), requires: [TASK-150](TASK-150.md), x-plan: [PLAN-031](PLAN-031.md) |
 | 逆引き関係 | related ← [NOTE-027](../specs/NOTE-027.md) (`TASK-151`), requires ← [TASK-152](TASK-152.md) (`TASK-151`) |
 
 

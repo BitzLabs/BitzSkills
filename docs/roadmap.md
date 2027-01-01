@@ -728,12 +728,12 @@ graph LR
 | `P4` | 常に守る決まりを配布し、このリポジトリでも使う | ✅ 通過済 | [TASK-109](archive/TASK-109.md) (`done`), [TASK-110](archive/TASK-110.md) (`done`), [TASK-111](archive/TASK-111.md) (`done`), [TASK-112](archive/TASK-112.md) (`done`) |
 | `P5` | 気付きを仕分ける | ✅ 通過済 | [TASK-129](archive/TASK-129.md) (`done`), [TASK-130](archive/TASK-130.md) (`done`), [TASK-131](archive/TASK-131.md) (`done`), [TASK-133](archive/TASK-133.md) (`done`) |
 
-### [PLAN-031](specs/PLAN-031.md): 文書の役割の規則を決め、今ある文書を仕分ける (`active`)
+### [PLAN-031](archive/PLAN-031.md): 文書の役割の規則を決め、今ある文書を仕分ける (`done`)
 
 | 段階 | タイトル | 通過 | 担当 TASK |
 |---|---|---|---|
 | `P1` | 決定と要求 | ✅ 通過済 | - |
-| `P2` | 今ある文書の仕分け | 未通過 | [TASK-113](archive/TASK-113.md) (`done`), [TASK-114](archive/TASK-114.md) (`done`), [TASK-115](archive/TASK-115.md) (`done`), [TASK-116](archive/TASK-116.md) (`done`), [TASK-117](archive/TASK-117.md) (`done`), [TASK-121](archive/TASK-121.md) (`done`), [TASK-122](archive/TASK-122.md) (`done`), [TASK-123](archive/TASK-123.md) (`done`), [TASK-124](archive/TASK-124.md) (`done`), [TASK-125](archive/TASK-125.md) (`done`), [TASK-150](archive/TASK-150.md) (`done`), [TASK-151](archive/TASK-151.md) (`done`), [TASK-152](archive/TASK-152.md) (`done`) |
+| `P2` | 今ある文書の仕分け | ✅ 通過済 | [TASK-113](archive/TASK-113.md) (`done`), [TASK-114](archive/TASK-114.md) (`done`), [TASK-115](archive/TASK-115.md) (`done`), [TASK-116](archive/TASK-116.md) (`done`), [TASK-117](archive/TASK-117.md) (`done`), [TASK-121](archive/TASK-121.md) (`done`), [TASK-122](archive/TASK-122.md) (`done`), [TASK-123](archive/TASK-123.md) (`done`), [TASK-124](archive/TASK-124.md) (`done`), [TASK-125](archive/TASK-125.md) (`done`), [TASK-150](archive/TASK-150.md) (`done`), [TASK-151](archive/TASK-151.md) (`done`), [TASK-152](archive/TASK-152.md) (`done`) |
 
 ### [PLAN-032](archive/PLAN-032.md): 監査と試験が読む仕様を変える PR で、全件の検査を動かす (`done`)
 
