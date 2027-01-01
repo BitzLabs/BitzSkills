@@ -257,6 +257,7 @@ graph LR
   TASK_145["TASK-145#58; GitHub の統合条件と取得経路、権限不足の影響を調べる"]
   TASK_146["TASK-146#58; 保護設定の補完条件と検査の期待結果を定める"]
   TASK_147["TASK-147#58; 保護設定の取得元と不足理由を二つの検査で共有する"]
+  TASK_148["TASK-148#58; 統合方法ごとの制約と未対応の追加承認条件を示す"]
   MS_001 -->|serves| PLAN_011
   MS_001 -->|serves| PLAN_013
   MS_001 -->|serves| PLAN_014
@@ -476,6 +477,7 @@ graph LR
   PLAN_035_P1 -->|task| TASK_145
   PLAN_035_P2 -->|task| TASK_146
   PLAN_035_P3 -->|task| TASK_147
+  PLAN_035_P4 -->|task| TASK_148
 ```
 
 ## マイルストーン一覧
@@ -752,6 +754,6 @@ graph LR
 |---|---|---|---|
 | `P1` | 取得経路と権限の調査 | ✅ 通過済 | [TASK-145](archive/TASK-145.md) (`done`) |
 | `P2` | 取得と判定の契約 | ✅ 通過済 | [TASK-146](archive/TASK-146.md) (`done`) |
-| `P3` | 取得処理と共通化 | 未通過 | [TASK-147](specs/TASK-147.md) (`open`) |
-| `P4` | 統合条件と未対応の規則 | 未通過 | - |
+| `P3` | 取得処理と共通化 | ✅ 通過済 | [TASK-147](archive/TASK-147.md) (`done`) |
+| `P4` | 統合条件と未対応の規則 | 未通過 | [TASK-148](specs/TASK-148.md) (`open`) |
 | `P5` | スキルと実地評価 | 未通過 | - |

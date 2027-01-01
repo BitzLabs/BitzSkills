@@ -14,7 +14,7 @@
 | 状態 | `done` |
 | 元パス | `.spec/tasks/TASK-146.md` |
 | 宣言関係 | related: [REQ-017](../specs/REQ-017.md), related: [REQ-021](../specs/REQ-021.md), related: [REQ-023](../specs/REQ-023.md), requires: [TASK-145](TASK-145.md), x-plan: [PLAN-035](../specs/PLAN-035.md) |
-| 逆引き関係 | related ← [NOTE-024](../specs/NOTE-024.md) (`TASK-146`), requires ← [TASK-147](../specs/TASK-147.md) (`TASK-146`) |
+| 逆引き関係 | related ← [NOTE-024](../specs/NOTE-024.md) (`TASK-146`), requires ← [TASK-147](TASK-147.md) (`TASK-146`) |
 
 
 # TASK-146 保護設定の補完条件と検査の期待結果を定める

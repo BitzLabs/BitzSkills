@@ -12,7 +12,7 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 | TECH | `approved` | 28 |
 | ADR | `accepted` | 110 |
 | ADR | `superseded` | 11 |
-| TASK | `done` | 117 |
+| TASK | `done` | 118 |
 | TASK | `open` | 4 |
 | NOTE | `open` | 19 |
 | MS | `active` | 2 |
@@ -398,6 +398,7 @@ graph LR
   TASK_145["TASK-145#58; GitHub の統合条件と取得経路、権限不足の影響を調べる"]
   TASK_146["TASK-146#58; 保護設定の補完条件と検査の期待結果を定める"]
   TASK_147["TASK-147#58; 保護設定の取得元と不足理由を二つの検査で共有する"]
+  TASK_148["TASK-148#58; 統合方法ごとの制約と未対応の追加承認条件を示す"]
   TECH_001["TECH-001#58; 用語集の多義語書き分け・訳語決定・改訂履歴・識別子改名表"]
   TECH_002["TECH-002#58; システム構成"]
   TECH_003["TECH-003#58; 品質属性と安全境界"]
@@ -1576,6 +1577,9 @@ graph LR
   TASK_147 -->|addresses| REQ_017
   TASK_147 -->|addresses| REQ_021
   TASK_147 -->|requires| TASK_146
+  TASK_148 -->|x-plan| PLAN_035
+  TASK_148 -->|addresses| REQ_021
+  TASK_148 -->|requires| TASK_147
   TECH_001 -->|related| REQ_009
   TECH_001 -->|related| REQ_015
   TECH_001 -->|related| REQ_018
