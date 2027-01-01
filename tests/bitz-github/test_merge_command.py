@@ -335,6 +335,17 @@ class ContentTests(MergeCase):
         body = repository_body(allow_merge_commit=None, allow_squash_merge=None, allow_rebase_merge=None)
         self.assert_codes(self.merge(3, **{REPOSITORY: http(200, body)}), (), ("METHOD-UNRESOLVED",) * 3)
 
+    def test_linear_history_with_a_merge_commit(self):
+        """AC-13〜AC-16: 線形履歴と PR の履歴で、それぞれ別の方法を除外する。"""
+        rules = [pull_request_rule(), checks_rule("test"), rule("required_linear_history")]
+        document = self.merge(1, **{RULES: listed(rules), COMMITS: listed(commits(parents=2))})
+        self.assert_codes(document, blocked=("METHOD-NONE",))
+        self.assertEqual(document["methods"], {"available": [], "recommended": None})
+        reason = document["blocked"][0]["message"]
+        self.assertRegex(reason, r"merge: 除外（[^）]*ルールセット[^）]*線形履歴")
+        for method in ("squash", "rebase"):
+            self.assertRegex(reason, rf"{method}: 除外（[^）]*マージコミット")
+
     def test_commits_on_several_pages(self):
         """AC-13、AC-17、AC-25: 2ページ目のマージコミットとキーワードを見つける。件数が違えば、打ち切られたものとする。"""
         changes = {PULL: pull(commits=101), COMMITS: listed(commits(100), more=True),
@@ -404,6 +415,37 @@ class ProtectionTests(MergeCase):
                     self.assertIn(part, self.protection_reason(document))
                 self.assertEqual(len(self.endpoints()), 14)
                 self.assertEqual(self.endpoints()[-4:], [RULES, CLASSIC, PULL, HEAD])
+
+    def test_classic_denied_with_extra_approval(self):
+        """ADR-122、NOTE-023: 追加承認の確認を求めても従来の保護の不足は残る。"""
+        rules = [pull_request_rule(require_extra_approval_for_unattributed_changes=True), checks_rule("test")]
+        document = self.merge(3, **{CLASSIC: message(403, "Resource not accessible by integration"), RULES: listed(rules)})
+        self.assert_codes(document, unresolved=("CHECKS-UNRESOLVED", "METHOD-UNRESOLVED",
+                                                "PROTECTION-UNRESOLVED", "REVIEWS-UNRESOLVED"), approvals=("UNHANDLED-RULES",))
+        self.assertEqual(set(document), {"schemaVersion", "operation", "status", "repository", "source", "pullRequest",
+                                         "approval", "methods", "checks", "reviews", "closes", "sensitiveFiles",
+                                         "blocked", "unresolved", "notices", "errors"})
+        self.assertEqual(document["methods"], {"available": None, "recommended": None})
+        reason = next(item["message"] for item in document["unresolved"] if item["code"] == "METHOD-UNRESOLVED")
+        for method in ("merge", "rebase"):
+            self.assertRegex(reason, rf"{method}: 許可（[^）]*方針[^）]*リポジトリ[^）]*ルールセット")
+        self.assertRegex(reason, r"merge: [^。]*次に確認（[^）]*従来のブランチ保護[^）]*線形履歴")
+        approval = document["approval"]["reasons"][0]["message"]
+        for part in ("pull_request.require_extra_approval_for_unattributed_changes", "帰属不明の変更があるか", "追加承認を得ているか"):
+            self.assertIn(part, approval)
+        self.assertEqual(self.endpoints(), [REPOSITORY, HEAD, POLICY_ENDPOINT, PULL, REVIEWS, COMPARE, COMMITS, FILES,
+                                            RUNS, STATUSES, RULES, CLASSIC, PULL, HEAD])
+
+    def test_extra_approval_with_another_unhandled_rule(self):
+        """AC-22: 無効なら承認不要。有効なら他の未対応の規則も示す。"""
+        disabled = pull_request_rule(require_extra_approval_for_unattributed_changes=False)
+        self.assert_codes(self.merge(0, **{RULES: listed([disabled, checks_rule("test")])}))
+        enabled = pull_request_rule(require_extra_approval_for_unattributed_changes=True)
+        document = self.merge(0, **{RULES: listed([enabled, checks_rule("test"), rule("creation")])})
+        self.assert_codes(document, approvals=("UNHANDLED-RULES",))
+        reason = document["approval"]["reasons"][0]["message"]
+        for part in ("`creation`", "pull_request.require_extra_approval_for_unattributed_changes", "帰属不明", "追加承認"):
+            self.assertIn(part, reason)
 
     def test_partial_rules(self):
         document = self.merge(3, **{RULES: listed([pull_request_rule()], more=True), page(RULES, 2): message(502)})

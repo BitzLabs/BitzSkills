@@ -142,11 +142,11 @@ _COMPOSED: Mapping[str, _Composed] = {
 
 def repository_methods(snapshot: Snapshot) -> Protection:
     """リポジトリの設定が許す統合の方法を、ほかの仕組みと同じ制限の形にする。"""
-    parts = []
+    parts = [Protection()]  # 全方法が許可されていても、設定は利用可能
     for method in METHODS:
         reading = snapshot.value(method)
         if reading.reason is not None:
-            parts.append(Protection(gaps=(p.Gap(f"リポジトリの設定: {reading.reason}", frozenset((p.MERGE_METHODS,))),)))
+            parts.append(Protection(gaps=(p.Gap(f"リポジトリの設定: {reading.reason}", frozenset((p.MERGE_METHODS,)), method),)))
         elif reading.value is False:
             parts.append(Protection(methods=frozenset(METHODS) - {method}))
     return p.combine(parts)

@@ -36,6 +36,7 @@ class Gap:
 
     reason: str
     aspects: frozenset[str] = ALL_ASPECTS
+    method: str | None = None  # リポジトリの設定で、個別に読めなかった方法
 
 
 @dataclass(frozen=True)

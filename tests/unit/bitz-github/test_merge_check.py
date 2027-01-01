@@ -9,6 +9,7 @@ import unittest
 SCRIPTS = Path(__file__).resolve().parents[3] / "plugins/bitz-github/skills/github-setup/scripts"
 sys.path.insert(0, str(SCRIPTS))
 
+from bitz_github.compare import Snapshot, repository_methods  # noqa: E402
 from bitz_github.findings import Findings, Reason, listed, ordered_reasons  # noqa: E402
 from bitz_github.mergechecks import ChecksResult, NamedStates, Report  # noqa: E402
 from bitz_github.mergerender import MergeOutcome, render  # noqa: E402
@@ -16,7 +17,7 @@ from bitz_github.mergereviews import ReviewsResult  # noqa: E402
 from bitz_github.mergerules import MergeQuestion, MergeState, MergeVerdict, MethodsResult, judge_merge  # noqa: E402
 from bitz_github.problem import EXIT_CODES, Problem  # noqa: E402
 from bitz_github.protection import (  # noqa: E402
-    ALL_ASPECTS, BYPASS, MERGE_METHODS, STRICT, UNAVAILABLE, Gap, Protection,
+    ALL_ASPECTS, BYPASS, MERGE_METHODS, STRICT, UNAVAILABLE, Gap, Protection, rulesets,
 )
 from bitz_github.pulls import Commit, PullRequest, Review  # noqa: E402
 from bitz_github.reading import Listing, Reading  # noqa: E402
@@ -206,10 +207,44 @@ class MethodTests(JudgeCase):
         verdict = self.judge(methods=Protection(methods=frozenset(("squash",)), gaps=gap))
         self.assert_methods(verdict, (), None, blocked=("METHOD-NONE",))
 
+    def test_method_sources(self):
+        """個別に読めた許可は示すが、候補全体は確定しない。"""
+        settings = repository_methods(Snapshot({"merge": Reading(True), "squash": Reading(False), "rebase": UNREAD}))
+        verdict = self.judge(methods=settings, classic=UNAVAILABLE)
+        self.assert_methods(verdict, None, None, unresolved=("METHOD-UNRESOLVED",))
+        message = verdict.unresolved[0].message
+        for text in ("統合候補は未確定", "merge: 許可（方針、リポジトリの設定、ルールセット）",
+                     "squash: 除外（方針、リポジトリの設定）", "rebase: 許可（方針、ルールセット、PR にマージコミットなし、PR の rebaseable が真）",
+                     "次に確認（リポジトリの設定の制限）"):
+            self.assertIn(text, message)
+        self.assertNotIn("従来のブランチ保護", message)
+
+    def test_linear_history_and_partial_commits(self):
+        """線形履歴と既知のマージコミットにより、一覧の残りによらず全て除外。"""
+        linear = Protection(present=True, names=frozenset(("required_linear_history",)), methods=METHODS - {"merge"})
+        verdict = self.judge(self.question(None, None), classic=linear, commits=Listing((Commit(2, "a"),), "欠落"))
+        self.assert_methods(verdict, (), None, blocked=("METHOD-NONE",), unresolved=("COMMITS-UNRESOLVED",))
+        message = verdict.blocked[0].message
+        for text in ("merge: 除外（従来のブランチ保護の線形履歴必須）", "squash: 除外（PR にマージコミットあり）",
+                     "rebase: 除外（PR にマージコミットあり）"):
+            self.assertIn(text, message)
+        self.assertNotIn("候補は未確定", message)
+
+    def test_unconfirmed_conditions(self):
+        settings = repository_methods(Snapshot({name: Reading(True) for name in METHODS}))
+        verdict = self.judge(classic=WHOLE_GAP, methods=settings, last={"rebaseable": None})
+        self.assertEqual(verdict.methods, MethodsResult())
+        message = next(r.message for r in verdict.unresolved if "統合候補は未確定" in r.message)
+        self.assertIn("merge: 許可（方針、リポジトリの設定、ルールセット）", message)
+        self.assertIn("次に確認（従来のブランチ保護の線形履歴の要否）", message)
+        self.assertIn("次に確認（従来のブランチ保護の制限、PR の rebaseable）", message)
+
     def test_unread_commits(self):
         """AC-25: コミットを最後まで読めなければ、マージコミットがないとしない。`merge` だけなら、結果は変わらない。"""
         partial = Listing((Commit(1, "a"),), "読めた1件が")
-        self.assert_methods(self.judge(commits=partial), None, None, unresolved=("COMMITS-UNRESOLVED",))
+        verdict = self.judge(commits=partial)
+        self.assert_methods(verdict, None, None, unresolved=("COMMITS-UNRESOLVED",))
+        self.assertIn("次に確認（PR のマージコミットの有無）", verdict.unresolved[0].message)
         self.assert_methods(self.judge(self.question(["merge"], "merge"), commits=partial), ("merge",), "merge", unresolved=("COMMITS-UNRESOLVED",))
 
 
@@ -267,6 +302,18 @@ class ProtectionTests(JudgeCase):
             with self.subTest(rules=rules, old=old):
                 self.assert_verdict(self.judge(rulesets=rules, classic=old), (), (), ("PROTECTION",) if needed else ())
         self.assertIn("契約か種類", self.judge(rulesets=UNAVAILABLE, classic=UNAVAILABLE).approvals[0].message)
+
+    def test_extra_approval_for_unattributed_changes(self):
+        name = "require_extra_approval_for_unattributed_changes"
+        for enabled in (True, False):
+            parameters = {"required_approving_review_count": 0, name: enabled, "required_reviewers": True}
+            rules = rulesets(Listing(({"type": "pull_request", "parameters": parameters},)), {})
+            verdict = self.judge(rulesets=replace(rules, checks=RULES.checks))
+            self.assert_verdict(verdict, approvals=("UNHANDLED-RULES",))
+            message = verdict.approvals[0].message
+            self.assertIn("pull_request.required_reviewers", message)
+            self.assertEqual(f"pull_request.{name}" in message, enabled)
+            self.assertEqual("帰属不明の変更があるか、ある場合は追加承認を得ているか" in message, enabled)
 
     def test_unhandled_rules(self):
         """AC-22、規範 §8: 扱わない条件の名前を示す。扱う条件と、効いていないものは示さない。"""

@@ -12,7 +12,8 @@ from bitz_github.mergereviews import ReviewsResult, judge_reviews, with_latest_c
 from bitz_github.policy import POLICY_PATH, lookup
 from bitz_github.problem import BLOCKED, READY, UNRESOLVED
 from bitz_github.protection import (
-    ALL_ASPECTS, BYPASS, MERGE_METHODS, METHODS, STRICT, UNAVAILABLE_BOTH, Protection, combine, protection_notes,
+    ALL_ASPECTS, BYPASS, CLASSIC, MERGE_METHODS, METHODS, RULESETS, STRICT, UNAVAILABLE_BOTH,
+    Protection, combine, protection_notes,
 )
 from bitz_github.pulls import Commit, PullRequest, file_names
 from bitz_github.reading import NOT_READ, Listing, Reading
@@ -159,36 +160,80 @@ def _judge_changes(found: Findings, question: MergeQuestion, state: MergeState, 
 # ---------------------------------------------------------------- 統合の方法（§6）
 
 
-def _judge_methods(question: MergeQuestion, state: MergeState) -> tuple[Findings, MethodsResult]:
-    """使える方法を求める。
+@dataclass
+class _Method:
+    """方法ごとに、読めた制約と、まだ判断できない条件を分ける。"""
 
-    `usable` は、読めた範囲で除かれていない方法、`unsure` は、そのうち、読めない部分によって除かれるかもしれない方法である。
-    """
+    allowed: list[str] = field(default_factory=list)
+    excluded: list[str] = field(default_factory=list)
+    pending: list[str] = field(default_factory=list)
+
+    def setting(self, method: str, source: str, part: Protection) -> None:
+        if method not in part.methods:
+            linear = method == "merge" and "required_linear_history" in part.names
+            self.excluded.append(source + ("の線形履歴必須" if linear else ""))
+        elif any(MERGE_METHODS in gap.aspects and gap.method in (None, method) for gap in part.gaps):
+            self.pending.append(f"{source}の線形履歴の要否" if source == CLASSIC and method == "merge" else f"{source}の制限")
+        elif part.available:
+            absent = source in (RULESETS, CLASSIC) and not part.present
+            self.allowed.append(f"{source}なし" if absent else source)
+
+    def explain(self) -> str:
+        groups = (("除外", self.excluded), ("許可", self.allowed), ("次に確認", self.pending))
+        return "、".join(f"{label}（{'、'.join(items)}）" for label, items in groups if items)
+
+
+def _method_limits(question: MergeQuestion, state: MergeState) -> dict[str, _Method]:
+    limits = {name: _Method() for name in METHODS}
+    listed_methods: Sequence[str] | None = question.value("merge", "methods")  # type: ignore[assignment]
+    for name, limit in limits.items():
+        if listed_methods is not None:
+            (limit.allowed if name in listed_methods else limit.excluded).append("方針")
+        limit.setting(name, "リポジトリの設定", state.methods)
+        limit.setting(name, RULESETS, state.rulesets)
+        limit.setting(name, CLASSIC, state.classic)
+    commits: Sequence[Commit] = state.commits.items
+    merged = any(commit.parents >= 2 for commit in commits)
+    for name in ("squash", "rebase"):
+        if merged:
+            limits[name].excluded.append("PR にマージコミットあり")
+        elif state.commits.reason is not None:
+            limits[name].pending.append("PR のマージコミットの有無")
+        else:
+            limits[name].allowed.append("PR にマージコミットなし")
+    return limits
+
+
+def _judge_methods(question: MergeQuestion, state: MergeState) -> tuple[Findings, MethodsResult]:
     found = Findings()
-    limits = combine([state.protection, state.methods])
-    listed_methods = question.value("merge", "methods")
-    usable = set(limits.methods) if listed_methods is None else limits.methods.intersection(listed_methods)  # type: ignore[arg-type]
+    limits = _method_limits(question, state)
     last = state.last_pull.value
     rebaseable = last.rebaseable if isinstance(last, PullRequest) else None
-    commits: Sequence[Commit] = state.commits.items
-    if any(commit.parents >= 2 for commit in commits):
-        usable &= {"merge"}
     if rebaseable is False:
-        usable -= {"rebase"}
+        limits["rebase"].excluded.append("PR の rebaseable が偽")
+    elif rebaseable is None:
+        limits["rebase"].pending.append("PR の rebaseable")
+    else:
+        limits["rebase"].allowed.append("PR の rebaseable が真")
+
+    usable = {name for name, limit in limits.items() if not limit.excluded}
     if not usable:
-        found.block("METHOD-NONE", "使える統合の方法が1つもない（方針、GitHub の設定、PR のコミットの組合せによる）")
-        return found, MethodsResult(())
-    unsure = set()
-    for reason in limits.reasons(MERGE_METHODS):
-        found.doubt("METHOD-UNRESOLVED", f"許された統合の方法: {reason}")
-        unsure |= usable
-    if "rebase" in usable and rebaseable is None:
-        found.doubt("METHOD-UNRESOLVED", "rebase できるかが分からない（GitHub が計算を終えていない場合がある）")
-        unsure.add("rebase")
+        found.block("METHOD-NONE", "使える統合の方法が1つもない")
+    else:
+        for reason in combine([state.protection, state.methods]).reasons(MERGE_METHODS):
+            found.doubt("METHOD-UNRESOLVED", f"許された統合の方法: {reason}")
+        if "rebase" in usable and rebaseable is None:
+            found.doubt("METHOD-UNRESOLVED", "rebase できるかが分からない（GitHub が計算を終えていない場合がある）")
+    # 設定の一部が欠ければ候補全体を保留する。コミット一覧の不足は merge を妨げない。
+    uncertain = bool(found.unresolved) or any(limits[name].pending for name in usable)
     if state.commits.reason is not None:
-        unsure |= usable - {"merge"}
-    if unsure:
-        return found, MethodsResult()
+        found.doubt("COMMITS-UNRESOLVED", f"コミットの一覧: {state.commits.reason}")
+    if not usable or uncertain:
+        reasons = found.blocked or found.unresolved
+        details = "。".join(f"{name}: {limit.explain()}" for name, limit in limits.items())
+        scope = "統合候補は未確定。許可は確認できた範囲に限る。" if usable else ""
+        reasons[0] = Reason(reasons[0].code, f"{reasons[0].message}。{scope}{details}")
+        return found, MethodsResult(None if usable else ())
     return found, _recommended(found, question.value("merge", "defaultMethod"), usable)
 
 
@@ -235,8 +280,6 @@ def _judge_content(question: MergeQuestion, state: MergeState, closes: Sequence[
         found.ask("SENSITIVE-FILES", f"影響の大きいファイルを変える: {listed(files)}")
     if is_fork(question, state.pull):
         found.ask("FORK", f"先頭のブランチが対象のリポジトリにない（{state.pull.head_repository or '消えたリポジトリ'}）")
-    if state.commits.reason is not None:
-        found.doubt("COMMITS-UNRESOLVED", f"コミットの一覧: {state.commits.reason}")
     if state.files.reason is not None:
         found.doubt("FILES-UNRESOLVED", f"変えたファイルの一覧: {state.files.reason}")
     return found
@@ -265,7 +308,10 @@ def _judge_protection(state: MergeState) -> Findings:
         found.ask("PROTECTION", f"GitHub の保護が、{'と'.join(lacking)}を求めていると確かめられない")
     conditions = (state.rulesets.names - _HANDLED_RULES) | (state.classic.names & _UNHANDLED_CLASSIC) | protection.conditions
     if conditions:
-        found.ask("UNHANDLED-RULES", f"この確認が扱わない条件が有効である: {'、'.join(f'`{name}`' for name in sorted(conditions))}")
+        message = f"この確認が扱わない条件が有効である: {'、'.join(f'`{name}`' for name in sorted(conditions))}"
+        if "pull_request.require_extra_approval_for_unattributed_changes" in conditions:
+            message += "。帰属不明の変更があるか、ある場合は追加承認を得ているかを人が確認する"
+        found.ask("UNHANDLED-RULES", message)
     for reason in protection_notes(state.rulesets, state.classic, ALL_ASPECTS - {BYPASS}):
         found.doubt("PROTECTION-UNRESOLVED", reason)
     return found
