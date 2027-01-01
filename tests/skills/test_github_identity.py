@@ -82,6 +82,16 @@ class GitHubIdentityTests(unittest.TestCase):
                  "Co-authored-by: ExampleHidden <hidden@example.invalid>", "-m", "more prose")
         self.assertEqual(self.check_identity("--outgoing"), 1)
 
+    def test_folded_coauthor_before_prose_must_match_email(self):
+        def record(email):
+            self.git("commit", "--allow-empty", "-m", "subject", "-m",
+                     f"Co-authored-by: ExampleHidden\n <{email}>", "-m", "more prose")
+
+        record("public@example.invalid")
+        self.base = self.git("rev-parse", "HEAD")
+        record("hidden@example.invalid")
+        self.assertEqual(self.check_identity("--outgoing"), 1)
+
     def test_missing_base(self):
         self.base = "0" * len(self.base)
         self.assertNotEqual(self.check_identity(), 0)

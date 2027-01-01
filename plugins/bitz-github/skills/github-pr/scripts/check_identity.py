@@ -19,9 +19,8 @@ def history(revision):
     for oid, author, committer, body, trailers in zip(fields, fields, fields, fields, fields, strict=True):
         coauthors = trailers.splitlines()
         # A footer followed by prose may not be recognized as a trailer by Git.
-        for line in re.findall(rb"(?im)^co-authored-by[ \t]*:[ \t]*(.*)$", body):
-            if not any(value.startswith(line.strip() + b" ") for value in coauthors):
-                coauthors.append(line)
+        for value in re.findall(rb"(?im)^co-authored-by[ \t]*:([^\n]*(?:\n[ \t]+[^\n]*)*)", body):
+            coauthors.append(re.sub(rb"\r?\n[ \t]+", b" ", value).strip())
         yield oid.decode("ascii"), author, committer, {name.strip() for name in coauthors}
 
 
