@@ -2,8 +2,8 @@
 name: sdd-converge
 description: Bitzの実装・検証後に仕様、差分、検証結果と人手レビューを照合し、TASKの完了を判定する。許可されたdoneへの変更と最終検査、PLANの段階の下見・通過記録を扱う。進捗照会だけ、Core操作だけ、独立した品質・出荷判定には使わない。
 metadata:
-  version: 0.1.7
-  updated: 2026-12-29
+  version: 0.1.8
+  updated: 2026-12-31
 ---
 
 # 仕様・実装・完了証拠の収束
@@ -67,6 +67,7 @@ ready／ready_with_conditionsも人間の受入れ、要求承認、TASK done、
 [完了提案と状態変更](references/completion.md)を読み、人間が規範文、実試験、最終差分、未証明事項を
 確認した記録を照合する。未実施ならTASKはopenのまま、完了提案はレビュー待ちとする。
 人が明示的に完了を認め、状態変更を許可したTASKだけ、同手順で bitz-sdd 0.18.0以降の `task done` と最終checkを行う。文書生成の許可は別に確かめる。
+生成文書は派生成果物として扱う。状態変更と生成を分け、生成前に各 TASK の境界を、生成後に[生成差分](references/completion.md#生成差分の確認)と鮮度を確かめる。
 Gitへの記録が許可されていなければ記録待ちとし、完了済みとしない。
 TASKに `x-plan` がある場合は、[拡張のCLI](../sdd-implement/references/extension-cli.md)の「段階を通過させる」に従い、条件の結果と確認が要る項目、および[気付きを集めて仕分ける](../sdd-implement/references/extension-cli.md#気付きを集めて仕分ける)に沿ったその段階の気付きの仕分け案と直すものの行き先を人へ示す。
 段階の通過は記録の許可と、人による通過の判断及び必要な項目ごとの確認が揃った場合だけ記録し、TASKの完了やCoreの成功から推定しない。

@@ -14,7 +14,7 @@
 | 状態 | `open` |
 | 元パス | `.spec/notes/NOTE-002.md` |
 | 宣言関係 | analyzes: [ADR-020](ADR-020.md), analyzes: [ADR-060](ADR-060.md), analyzes: [ADR-068](ADR-068.md), analyzes: [ADR-092](ADR-092.md), analyzes: [ADR-093](ADR-093.md), analyzes: [ADR-097](ADR-097.md), analyzes: [ADR-110](ADR-110.md), analyzes: [ADR-111](ADR-111.md), analyzes: [ADR-114](ADR-114.md), analyzes: [ADR-118](ADR-118.md), related: [NOTE-001](NOTE-001.md), related: [REQ-040](REQ-040.md), related: [TASK-114](../archive/TASK-114.md) |
-| 逆引き関係 | - |
+| 逆引き関係 | related ← [NOTE-012](NOTE-012.md) (`NOTE-002`) |
 
 
 # NOTE-002 分野 E のスキル、評価、運用の ADR の仕分け
