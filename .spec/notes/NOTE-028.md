@@ -6,7 +6,7 @@ kind: investigation
 question: "仕様と運用の規則をどの順で整え、何を確かめてから記録への参照を外すか"
 relations:
   analyzes: [REQ-040]
-  related: [TASK-152, NOTE-027, MS-004]
+  related: [TASK-152, NOTE-027]
 ---
 
 # NOTE-028 移行する内容の量と行き先、後続計画の分け方
