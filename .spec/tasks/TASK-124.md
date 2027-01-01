@@ -1,7 +1,7 @@
 ---
 id: "TASK-124"
 title: "分野 D と F の、実行環境、配布、置き換え済みの ADR と、ADR-119 を仕分ける"
-status: "open"
+status: "done"
 relations:
   addresses: []
   requires: [TASK-123]

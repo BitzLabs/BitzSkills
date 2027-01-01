@@ -13,7 +13,7 @@
 | 種別 | TASK |
 | 状態 | `open` |
 | 元パス | `.spec/tasks/TASK-125.md` |
-| 宣言関係 | related: [REQ-040](REQ-040.md), requires: [TASK-124](TASK-124.md), x-plan: [PLAN-031](PLAN-031.md) |
+| 宣言関係 | related: [REQ-040](REQ-040.md), requires: [TASK-124](../archive/TASK-124.md), x-plan: [PLAN-031](PLAN-031.md) |
 | 逆引き関係 | - |
 
 
