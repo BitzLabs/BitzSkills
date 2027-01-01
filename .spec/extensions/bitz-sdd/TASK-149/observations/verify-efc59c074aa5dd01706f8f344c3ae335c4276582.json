@@ -1,0 +1,131 @@
+{
+  "operation": "verify",
+  "status": "passed",
+  "exitCode": 0,
+  "source": "stdout",
+  "sha256": "cb7a598e30e6295c1512cb81c49b4e94ae5364e4a1df6cbc7320dba709ff07cf",
+  "subjectCommit": "efc59c074aa5dd01706f8f344c3ae335c4276582",
+  "role": "current_gate",
+  "roleReason": "bitz-sdd record verify が subjectCommit の作業ツリーで実行した結果",
+  "argv": [
+    "bitz",
+    "verify",
+    "TASK-149",
+    "--format",
+    "json"
+  ],
+  "cwd": ".",
+  "rawResult": {
+    "schemaVersion": "1.0",
+    "operation": "verify",
+    "status": "passed",
+    "scope": "selected",
+    "workspace": {
+      "id": "root",
+      "path": "."
+    },
+    "targetResults": [
+      {
+        "target": "TASK-149",
+        "status": "passed",
+        "contextDigest": "sha256:a49dfb2cd539b51d4cf07008d719f6bd5ed821966bf36e2ab9ec53e26fee14af",
+        "statements": [
+          "REQ-021:AC-25",
+          "REQ-021:AC-27",
+          "REQ-023:AC-02",
+          "REQ-023:AC-03",
+          "REQ-023:AC-04",
+          "REQ-023:AC-06"
+        ],
+        "bindingRefs": [
+          "root::integration-github",
+          "root::unit-github"
+        ],
+        "diagnostics": []
+      }
+    ],
+    "revision": {
+      "commit": "efc59c074aa5dd01706f8f344c3ae335c4276582",
+      "dirty": false
+    },
+    "commands": [
+      {
+        "bindingId": "root::integration-github",
+        "workspaceId": "root",
+        "name": "integration-github",
+        "status": "passed",
+        "termination": "exit",
+        "cwd": ".",
+        "argv": [
+          "uv",
+          "run",
+          "--project",
+          "plugins/bitz-core",
+          "--with",
+          "jsonschema==4.23.0",
+          "python",
+          "tests/bitz-core/run_test_files.py",
+          "tests/bitz-github/test_merge_command.py",
+          "tests/bitz-github/test_pr_skill.py"
+        ],
+        "tests": [
+          "tests/bitz-github/test_merge_command.py",
+          "tests/bitz-github/test_pr_skill.py"
+        ],
+        "covers": [
+          "REQ-021:AC-25",
+          "REQ-021:AC-27",
+          "REQ-023:AC-02",
+          "REQ-023:AC-03",
+          "REQ-023:AC-04",
+          "REQ-023:AC-06"
+        ],
+        "exitCode": 0,
+        "timeoutSeconds": 300,
+        "stdoutExcerpt": "",
+        "stderrExcerpt": "................................................................................\n----------------------------------------------------------------------\nRan 80 tests in 99.278s\n\nOK\n",
+        "stdoutTruncated": false,
+        "stderrTruncated": false,
+        "durationMs": 99822
+      },
+      {
+        "bindingId": "root::unit-github",
+        "workspaceId": "root",
+        "name": "unit-github",
+        "status": "passed",
+        "termination": "exit",
+        "cwd": ".",
+        "argv": [
+          "uv",
+          "run",
+          "--project",
+          "plugins/bitz-core",
+          "python",
+          "tests/tools/unit_runner.py",
+          "tests/unit/bitz-github/test_merge_check.py",
+          "tests/unit/bitz-github/test_merge_reports.py",
+          "tests/unit/bitz-github/test_pulls.py"
+        ],
+        "tests": [
+          "tests/unit/bitz-github/test_merge_check.py",
+          "tests/unit/bitz-github/test_merge_reports.py",
+          "tests/unit/bitz-github/test_pulls.py"
+        ],
+        "covers": [
+          "REQ-021:AC-25",
+          "REQ-021:AC-27"
+        ],
+        "exitCode": 0,
+        "timeoutSeconds": 300,
+        "stdoutExcerpt": "遮断に当たった試験: 0件、試験ファイル: 0件\n----------------------------------------------------------------------\nRan 78 tests in 0.108s\n\nOK\n",
+        "stderrExcerpt": "",
+        "stdoutTruncated": false,
+        "stderrTruncated": false,
+        "durationMs": 453
+      }
+    ],
+    "durationMs": 101286,
+    "diagnostics": []
+  },
+  "stderr": ""
+}
