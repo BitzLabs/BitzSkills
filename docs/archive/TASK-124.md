@@ -14,7 +14,7 @@
 | 状態 | `done` |
 | 元パス | `.spec/tasks/TASK-124.md` |
 | 宣言関係 | related: [REQ-040](../specs/REQ-040.md), requires: [TASK-123](TASK-123.md), x-plan: [PLAN-031](../specs/PLAN-031.md) |
-| 逆引き関係 | related ← [NOTE-012](../specs/NOTE-012.md) (`TASK-124`), requires ← [TASK-125](../specs/TASK-125.md) (`TASK-124`) |
+| 逆引き関係 | related ← [NOTE-012](../specs/NOTE-012.md) (`TASK-124`), requires ← [TASK-125](TASK-125.md) (`TASK-124`) |
 
 
 # TASK-124 分野 D と F の、実行環境、配布、置き換え済みの ADR と、ADR-119 を仕分ける
