@@ -58,6 +58,15 @@ phases:
       - check: clean
       - lint: clean
       - manual: "判定表の全例で未確認の条件を満たしたとした例が0件で、未対応の規則を明示した"
+    passed:
+      commit: "0b38a3d30a71b3a5921dc32da044783771502a45"
+      at: "2027-01-01"
+      by: "Hide"
+      manual:
+        - condition: "判定表の全例で未確認の条件を満たしたとした例が0件で、未対応の規則を明示した"
+          result: "未確認を充足とした例が0件で、未対応の追加承認規則を明示した結果を利用者が承認した"
+      notes:
+        - "検査の変更（tests/bitz-github/test_merge_command.py、tests/unit/bitz-github/test_merge_check.py）: 統合検査の単体と結合試験2ファイルの変更を含めて利用者が承認した"
   - id: P5
     title: "スキルと実地評価"
     exit:
