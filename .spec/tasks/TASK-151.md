@@ -1,7 +1,7 @@
 ---
 id: "TASK-151"
 title: "P2 の各調査の基準版から変わった根拠と行き先を見直す"
-status: "open"
+status: "done"
 relations:
   addresses: []
   requires: [TASK-150]
