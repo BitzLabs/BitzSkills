@@ -12,6 +12,13 @@ phases:
       - check: clean
       - lint: clean
       - manual: "PR #660〜662 の事象を照合し、実測と未確認、補完できる条件を独立に検分した"
+    passed:
+      commit: "7420b795c566e31b8accf06924d17a0a2ff82c08"
+      at: "2027-01-01"
+      by: "Hide"
+      manual:
+        - condition: "PR #660〜662 の事象を照合し、実測と未確認、補完できる条件を独立に検分した"
+          result: "PR #660〜662 の記録、実測と未確認の区別、補完の限界を NOTE-023 で確認。独立再検分後に利用者が P1 通過を承認した。"
   - id: P2
     title: "取得と判定の契約"
     exit:
