@@ -6,7 +6,6 @@
 
 | ID | 種別 | 状態 | タイトル |
 |---|---|---|---|
-| [ADR-122](specs/ADR-122.md) | ADR | `proposed` | 保護設定を読めない場合に確認済みの事実と不足を分けて示す |
 | [PLAN-034](specs/PLAN-034.md) | PLAN | `draft` | 既存の TECH と共通の設計文書 DESIGN の責任境界を整理する |
 
 ## 未テスト MUST 規範文

@@ -10,10 +10,9 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 |---|---|---|
 | REQ | `approved` | 43 |
 | TECH | `approved` | 28 |
-| ADR | `accepted` | 109 |
-| ADR | `proposed` | 1 |
+| ADR | `accepted` | 110 |
 | ADR | `superseded` | 11 |
-| TASK | `done` | 116 |
+| TASK | `done` | 117 |
 | TASK | `open` | 4 |
 | NOTE | `open` | 19 |
 | MS | `active` | 2 |
@@ -36,7 +35,7 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 - [Core 詳細設計: EARS-AI](book/core-ears-ai.md)（3 件）
 - [Core 詳細設計: 仕様文書モデル](book/core-spec-model.md)（5 件）
 - [Core 詳細設計: 操作仕様](book/core-operations.md)（7 件）
-- [設計判断記録（ADR）](book/decisions.md)（109 件）
+- [設計判断記録（ADR）](book/decisions.md)（110 件）
 
 ## ビュー一覧
 
@@ -398,6 +397,7 @@ graph LR
   TASK_144["TASK-144#58; 設計の記述先を判断する例と比較試行の条件をまとめる"]
   TASK_145["TASK-145#58; GitHub の統合条件と取得経路、権限不足の影響を調べる"]
   TASK_146["TASK-146#58; 保護設定の補完条件と検査の期待結果を定める"]
+  TASK_147["TASK-147#58; 保護設定の取得元と不足理由を二つの検査で共有する"]
   TECH_001["TECH-001#58; 用語集の多義語書き分け・訳語決定・改訂履歴・識別子改名表"]
   TECH_002["TECH-002#58; システム構成"]
   TECH_003["TECH-003#58; 品質属性と安全境界"]
@@ -1572,6 +1572,10 @@ graph LR
   TASK_146 -->|related| REQ_021
   TASK_146 -->|related| REQ_023
   TASK_146 -->|requires| TASK_145
+  TASK_147 -->|x-plan| PLAN_035
+  TASK_147 -->|addresses| REQ_017
+  TASK_147 -->|addresses| REQ_021
+  TASK_147 -->|requires| TASK_146
   TECH_001 -->|related| REQ_009
   TECH_001 -->|related| REQ_015
   TECH_001 -->|related| REQ_018
