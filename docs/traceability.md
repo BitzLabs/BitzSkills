@@ -387,24 +387,24 @@
 | `REQ-039:AC-02` | [REQ-039](specs/REQ-039.md) | - | [TASK-106](archive/TASK-106.md), [TASK-129](archive/TASK-129.md), [TASK-130](archive/TASK-130.md) | - | ✅ `tests/skills/test_feedback_guidance.py` |
 | `REQ-039:AC-03` | [REQ-039](specs/REQ-039.md) | - | [TASK-106](archive/TASK-106.md), [TASK-129](archive/TASK-129.md), [TASK-130](archive/TASK-130.md) | - | ✅ `tests/skills/test_feedback_guidance.py` |
 | `REQ-039:AC-04` | [REQ-039](specs/REQ-039.md) | - | [TASK-106](archive/TASK-106.md), [TASK-129](archive/TASK-129.md), [TASK-130](archive/TASK-130.md) | - | ✅ `tests/skills/test_feedback_guidance.py` |
-| `REQ-040:AC-01` | [REQ-040](specs/REQ-040.md) | - | - | - | ⚠️ 未テスト |
-| `REQ-040:AC-02` | [REQ-040](specs/REQ-040.md) | - | - | - | ⚠️ 未テスト |
-| `REQ-040:AC-03` | [REQ-040](specs/REQ-040.md) | - | - | - | ⚠️ 未テスト |
-| `REQ-040:AC-04` | [REQ-040](specs/REQ-040.md) | - | - | - | ⚠️ 未テスト |
-| `REQ-040:AC-05` | [REQ-040](specs/REQ-040.md) | - | - | - | ⚠️ 未テスト |
-| `REQ-040:AC-06` | [REQ-040](specs/REQ-040.md) | - | - | - | ⚠️ 未テスト |
-| `REQ-040:AC-07` | [REQ-040](specs/REQ-040.md) | - | - | - | ⚠️ 未テスト |
-| `REQ-040:AC-08` | [REQ-040](specs/REQ-040.md) | - | - | - | ⚠️ 未テスト |
-| `REQ-040:AC-09` | [REQ-040](specs/REQ-040.md) | - | - | - | ⚠️ 未テスト |
-| `REQ-040:AC-10` | [REQ-040](specs/REQ-040.md) | - | - | - | ⚠️ 未テスト |
-| `REQ-040:AC-11` | [REQ-040](specs/REQ-040.md) | - | - | - | ⚠️ 未テスト |
-| `REQ-040:AC-12` | [REQ-040](specs/REQ-040.md) | - | - | - | ⚠️ 未テスト |
-| `REQ-040:AC-13` | [REQ-040](specs/REQ-040.md) | - | - | - | ⚠️ 未テスト |
-| `REQ-040:AC-14` | [REQ-040](specs/REQ-040.md) | - | - | - | ⚠️ 未テスト |
-| `REQ-040:AC-15` | [REQ-040](specs/REQ-040.md) | - | - | - | ⚠️ 未テスト |
-| `REQ-040:AC-16` | [REQ-040](specs/REQ-040.md) | - | - | - | ⚠️ 未テスト |
-| `REQ-040:AC-17` | [REQ-040](specs/REQ-040.md) | - | - | - | ⚠️ 未テスト |
-| `REQ-040:AC-18` | [REQ-040](specs/REQ-040.md) | - | - | - | ⚠️ 未テスト |
+| `REQ-040:AC-01` | [REQ-040](specs/REQ-040.md) | - | [TASK-157](specs/TASK-157.md), [TASK-158](specs/TASK-158.md) | - | ⚠️ 未テスト |
+| `REQ-040:AC-02` | [REQ-040](specs/REQ-040.md) | - | [TASK-157](specs/TASK-157.md), [TASK-158](specs/TASK-158.md) | - | ⚠️ 未テスト |
+| `REQ-040:AC-03` | [REQ-040](specs/REQ-040.md) | - | [TASK-157](specs/TASK-157.md), [TASK-158](specs/TASK-158.md) | - | ⚠️ 未テスト |
+| `REQ-040:AC-04` | [REQ-040](specs/REQ-040.md) | - | [TASK-157](specs/TASK-157.md), [TASK-158](specs/TASK-158.md) | - | ⚠️ 未テスト |
+| `REQ-040:AC-05` | [REQ-040](specs/REQ-040.md) | - | [TASK-157](specs/TASK-157.md), [TASK-158](specs/TASK-158.md) | - | ⚠️ 未テスト |
+| `REQ-040:AC-06` | [REQ-040](specs/REQ-040.md) | - | [TASK-157](specs/TASK-157.md), [TASK-158](specs/TASK-158.md) | - | ⚠️ 未テスト |
+| `REQ-040:AC-07` | [REQ-040](specs/REQ-040.md) | - | [TASK-157](specs/TASK-157.md), [TASK-158](specs/TASK-158.md) | - | ⚠️ 未テスト |
+| `REQ-040:AC-08` | [REQ-040](specs/REQ-040.md) | - | [TASK-157](specs/TASK-157.md), [TASK-158](specs/TASK-158.md) | - | ⚠️ 未テスト |
+| `REQ-040:AC-09` | [REQ-040](specs/REQ-040.md) | - | [TASK-157](specs/TASK-157.md), [TASK-158](specs/TASK-158.md) | - | ⚠️ 未テスト |
+| `REQ-040:AC-10` | [REQ-040](specs/REQ-040.md) | - | [TASK-157](specs/TASK-157.md), [TASK-158](specs/TASK-158.md) | - | ⚠️ 未テスト |
+| `REQ-040:AC-11` | [REQ-040](specs/REQ-040.md) | - | [TASK-157](specs/TASK-157.md), [TASK-158](specs/TASK-158.md) | - | ⚠️ 未テスト |
+| `REQ-040:AC-12` | [REQ-040](specs/REQ-040.md) | - | [TASK-157](specs/TASK-157.md), [TASK-158](specs/TASK-158.md) | - | ⚠️ 未テスト |
+| `REQ-040:AC-13` | [REQ-040](specs/REQ-040.md) | - | [TASK-157](specs/TASK-157.md), [TASK-158](specs/TASK-158.md) | - | ⚠️ 未テスト |
+| `REQ-040:AC-14` | [REQ-040](specs/REQ-040.md) | - | [TASK-157](specs/TASK-157.md), [TASK-158](specs/TASK-158.md) | - | ⚠️ 未テスト |
+| `REQ-040:AC-15` | [REQ-040](specs/REQ-040.md) | - | [TASK-157](specs/TASK-157.md), [TASK-158](specs/TASK-158.md) | - | ⚠️ 未テスト |
+| `REQ-040:AC-16` | [REQ-040](specs/REQ-040.md) | - | [TASK-157](specs/TASK-157.md), [TASK-158](specs/TASK-158.md) | - | ⚠️ 未テスト |
+| `REQ-040:AC-17` | [REQ-040](specs/REQ-040.md) | - | [TASK-157](specs/TASK-157.md), [TASK-158](specs/TASK-158.md) | - | ⚠️ 未テスト |
+| `REQ-040:AC-18` | [REQ-040](specs/REQ-040.md) | - | [TASK-157](specs/TASK-157.md), [TASK-158](specs/TASK-158.md) | - | ⚠️ 未テスト |
 | `REQ-041:AC-01` | [REQ-041](specs/REQ-041.md) | - | [TASK-140](archive/TASK-140.md) | - | ✅ `fixtures/bitz-sdd/tests/test_fixture_tools.py` |
 | `REQ-041:AC-02` | [REQ-041](specs/REQ-041.md) | - | [TASK-140](archive/TASK-140.md) | - | ✅ `fixtures/bitz-sdd/tests/test_fixture_tools.py` |
 | `REQ-041:AC-03` | [REQ-041](specs/REQ-041.md) | - | [TASK-140](archive/TASK-140.md) | - | ✅ `fixtures/bitz-sdd/tests/test_fixture_tools.py` |

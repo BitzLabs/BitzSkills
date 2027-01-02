@@ -271,6 +271,10 @@ graph LR
   TASK_154["TASK-154#58; 決定と完了を上位の計画に反映する手順の要求を作る"]
   TASK_155["TASK-155#58; 設計を読まないと保証が分からない例と、否決時の戻り先を確かめる"]
   TASK_156["TASK-156#58; この計画で扱う食い違いの直し方を、利用者に1件ずつ聞く"]
+  TASK_157["TASK-157#58; 仕様から記録への参照と、記録の中のパスを見つける検査の規範・スキーマ・受入れ fixture を作る"]
+  TASK_158["TASK-158#58; 記録への参照と記録の中のパスの検査を bitz-sdd（0.24.0）に実装し、試験と検証を終える"]
+  TASK_159["TASK-159#58; bitz-sdd の規範と説明の、古い記述と記録に関わる案内を直す"]
+  TASK_160["TASK-160#58; このリポジトリの複製で分離の検査を動かし、警告の出方を調べる"]
   MS_001 -->|serves| PLAN_011
   MS_001 -->|serves| PLAN_013
   MS_001 -->|serves| PLAN_014
@@ -504,6 +508,10 @@ graph LR
   PLAN_036_P1 -->|task| TASK_154
   PLAN_036_P1 -->|task| TASK_155
   PLAN_036_P1 -->|task| TASK_156
+  PLAN_036_P2 -->|task| TASK_157
+  PLAN_036_P2 -->|task| TASK_158
+  PLAN_036_P2 -->|task| TASK_159
+  PLAN_036_P2 -->|task| TASK_160
 ```
 
 ## マイルストーン一覧
@@ -789,6 +797,6 @@ graph LR
 | 段階 | タイトル | 通過 | 担当 TASK |
 |---|---|---|---|
 | `P1` | 検査と手順の決まりを決める | ✅ 通過済 | [TASK-153](archive/TASK-153.md) (`done`), [TASK-154](archive/TASK-154.md) (`done`), [TASK-155](archive/TASK-155.md) (`done`), [TASK-156](archive/TASK-156.md) (`done`) |
-| `P2` | lint と設定を作る | 未通過 | - |
+| `P2` | lint と設定を作る | 未通過 | [TASK-157](specs/TASK-157.md) (`open`), [TASK-158](specs/TASK-158.md) (`open`), [TASK-159](specs/TASK-159.md) (`open`), [TASK-160](specs/TASK-160.md) (`open`) |
 | `P3` | スキルと規則の文書を改め、このリポジトリで採ることを示す | 未通過 | - |
 | `P4` | 実際の作業と、ほかのプロジェクトで試す | 未通過 | - |

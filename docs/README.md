@@ -13,7 +13,7 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 | ADR | `accepted` | 110 |
 | ADR | `superseded` | 11 |
 | TASK | `done` | 128 |
-| TASK | `open` | 2 |
+| TASK | `open` | 6 |
 | NOTE | `open` | 28 |
 | MS | `active` | 2 |
 | MS | `done` | 1 |
@@ -418,6 +418,10 @@ graph LR
   TASK_154["TASK-154#58; 決定と完了を上位の計画に反映する手順の要求を作る"]
   TASK_155["TASK-155#58; 設計を読まないと保証が分からない例と、否決時の戻り先を確かめる"]
   TASK_156["TASK-156#58; この計画で扱う食い違いの直し方を、利用者に1件ずつ聞く"]
+  TASK_157["TASK-157#58; 仕様から記録への参照と、記録の中のパスを見つける検査の規範・スキーマ・受入れ fixture を作る"]
+  TASK_158["TASK-158#58; 記録への参照と記録の中のパスの検査を bitz-sdd（0.24.0）に実装し、試験と検証を終える"]
+  TASK_159["TASK-159#58; bitz-sdd の規範と説明の、古い記述と記録に関わる案内を直す"]
+  TASK_160["TASK-160#58; このリポジトリの複製で分離の検査を動かし、警告の出方を調べる"]
   TECH_001["TECH-001#58; 用語集の多義語書き分け・訳語決定・改訂履歴・識別子改名表"]
   TECH_002["TECH-002#58; システム構成"]
   TECH_003["TECH-003#58; 品質属性と安全境界"]
@@ -1673,6 +1677,17 @@ graph LR
   TASK_156 -->|x-plan| PLAN_036
   TASK_156 -->|related| REQ_040
   TASK_156 -->|requires| TASK_155
+  TASK_157 -->|x-plan| PLAN_036
+  TASK_157 -->|addresses| REQ_040
+  TASK_158 -->|x-plan| PLAN_036
+  TASK_158 -->|addresses| REQ_040
+  TASK_158 -->|requires| TASK_157
+  TASK_159 -->|x-plan| PLAN_036
+  TASK_159 -->|related| REQ_040
+  TASK_159 -->|requires| TASK_157
+  TASK_160 -->|x-plan| PLAN_036
+  TASK_160 -->|related| REQ_040
+  TASK_160 -->|requires| TASK_158
   TECH_001 -->|related| REQ_009
   TECH_001 -->|related| REQ_015
   TECH_001 -->|related| REQ_018
