@@ -3,7 +3,7 @@
 > [!NOTE]
 > 状態: `open`
 
-# TASK-159: bitz-sdd の規範と説明の、古い記述と記録に関わる案内を直す
+# TASK-159: bitz-sdd の規範と説明の、古い記述を直す
 
 ## メタ情報
 
@@ -17,26 +17,24 @@
 | 逆引き関係 | - |
 
 
-# TASK-159 bitz-sdd の規範と説明の、古い記述と記録に関わる案内を直す
+# TASK-159 bitz-sdd の規範と説明の、古い記述を直す
 
 ## Objective
 
-PLAN-036 の表で P2 に変えると決めた文を、`0.24.0` と同じ版で改める。道具の動作、スキーマ、fixture は変えない。
+PLAN-036 の表で P2 に変えると決めたもののうち、古い記述を、`0.24.0` と同じ版で改める。新しい求めを足す文は TASK-157 で書く。道具の動作、スキーマ、fixture は変えない。
 
 | 元の食い違い | 直すこと |
 |---|---|
 | NOTE-003 の2 | 導入の説明の、`.spec/notes/` と `.spec/extensions/` を「Core 1.1 で予約する候補」とした文を、TECH-017 §3 のとおり、予約済みとする |
-| NOTE-003 の13 | 08_plan_status §8.3 の、表示の定義の場所を、実際に定義がある所に直す |
+| NOTE-003 の13 | 08_plan_status §8.3 の、04_journal §4.3 への参照を消し、本節の表を表示の定義とする |
 | NOTE-003 の14、15 | 05_spike §2 の、`sandbox/` の規則との揃え方を後で決めるとした文を消す |
-| NOTE-003 の19 のうち、通過の条件 | 07_plan に、分離を採る所では、決定の段階の条件に ADR の状態でなく仕様の承認を使うと書き足す。条件の形は残し、道具では止めない |
-| NOTE-002 の23、NOTE-003 の19 のうち、根拠のパス | 02_note の `[FACT]` の根拠に、分離を採る所では、パスに対象のコミットの ID が要ると書き足す。検査は、TASK-157 が定めるパスの検査による |
 
-TASK-157 と同じ規範のディレクトリを変えるので、その規範が確定した後に行う。
+TASK-157 と同じ規範のディレクトリを変えるので、その規範が確定した後に行う。TASK-158 の記録と証拠が古くならないように、158 の最終の証拠のレビューより前に終える。
 
 ## Completion Criteria
 
-- 表の5行がすべて改められ、分離を採らない所での扱いが変わらないと読める。
-- 直した所が指す場所（TECH-017 §3、表示の定義、パスの検査の節）が実在し、内容が合う。同じ古い記述が、`plugins/bitz-sdd/` の規範と説明にほかに残っていないことを検索で確かめている。
+- 表の3行がすべて改められている。
+- 直した所が指す場所（TECH-017 §3、表示の定義）が実在し、内容が合う。同じ古い記述が、`plugins/bitz-sdd/` の規範と説明にほかに残っていないことを検索で確かめている。
 - `fixtures/bitz-sdd/` の監査が通り、fixture の期待値を変えていない。
 - 独立のレビューで `critical` と `major` の指摘が残っていない。
 
@@ -47,14 +45,12 @@ TASK-157 と同じ規範のディレクトリを変えるので、その規範�
 |---|---|---|---|
 | `TERM-CONF-006` | 監査 | `validate_conformance.py` | JSONの例、スキーマ、EBNF、診断レジストリ、matrix、リンクを検査すること。自然言語の意味は検査しない |
 | `TERM-EARS-008` | 拡張タグ | `[<namespace>:<TERM>]`, `[<namespace>:<TERM>=<value>]`, `extensions` | 規範文に付ける名前空間付きのタグ。値は省略できる。Core 1.0は意味を解釈せずに保持する |
-| `TERM-OPS-001` | 検査 | `check` | 仕様文書、関係、トレース、Gitの差分を静的に検査する操作 |
 | `TERM-PROD-002` | Core | `bitz-core`, `bitz` | EARS-AIの構文解析と意味中間表現、仕様文書モデル、閉包とコンテキストのハッシュ値、静的検査、テストコマンドの実行、共通の結果・診断・終了コード・レポートを所有する実装 |
 | `TERM-PROD-003` | `bitz`コマンド | `bitz` | Coreを起動するコマンド。どの導入経路でも名前は`bitz`とする |
 | `TERM-PROD-006` | スキル | `bitz-sdd` | Agent Pluginsの`skills/`に置く自然言語の手順で、アダプターの一形態。通常の利用では`bitz-core`とSDD用のスキル（`bitz-sdd`）を導入する |
 | `TERM-PROD-007` | プラグイン | `bitz-core`, `bitz-sdd` | Agent Plugins準拠の配布単位。`bitz-core`、`bitz-sdd`、任意の独立した拡張がある |
 | `TERM-RES-002` | 状態（結果の） | `status` | 操作全体またはワークスペースごとの結果。値は TECH-001 §1.3 の表のとおり |
 | `TERM-SPEC-004` | 技術仕様（TECH） | `TECH`, `kind: technical` | 要求だけでは保持できない、外部から観測できる技術契約 |
-| `TERM-SPEC-005` | 決定記録（ADR） | `ADR`, `kind: decision` | 重要な判断と理由の記録。実装パスやテストコマンドを所有しない |
 | `TERM-SPEC-006` | タスク（TASK） | `TASK`, `kind: task` | 進行中の作業を一時的に分割したもの。要求やIssueの代わりではない |
 | `TERM-SPEC-011` | 文書の状態 | `status` | 種別ごとの状態。REQとTECHは`draft`、`approved`、`outdated`、`rejected`。ADRは`proposed`、`accepted`、`rejected`、`superseded`。TASKは`open`、`done`、`cancelled` |
 | `TERM-SPEC-023` | 意味フィールド | `actor`, `activation`, `modality`, `reason`, `operation`, `extensions` | 規範文の意味を表すフィールド。位置の情報や字面を含まない |

@@ -21,23 +21,24 @@
 
 ## Objective
 
-TASK-157 で確定した規範、スキーマ、fixture に沿って実装する。実装と試験は `implementer` に委ね、司令塔が検収する。`REQ-040` は、`tests` の登録と、Verification の、試験を登録していないと書いた文だけを変え、規範文は変えない。
+TASK-157 で確定した規範、スキーマ、fixture に沿って実装する。実装と試験は `implementer` に委ね、司令塔が検収する。`REQ-040` は、`tests` の登録と、Verification のうち AC-02、AC-07〜AC-09、AC-11 の項目と、試験を登録していないと書いた文だけを、実装の後の事実に合わせる。AC-02 は、記録への参照を AC-07 の検査で、提案資料と作業の文書へのリンクを独立の検分で見ると書く。規範文と求めの意味は変えない。
 
 `changes` に規範と fixture を含むのは、実装中に見つけた規範の誤りを司令塔が直せるようにするためである。fixture の直しは `fixture-author` に委ね、実装とは別のコミットにする。期待値は、実装に合わせて変えない。
 
 構造メモ:
 
-- 責務: 新設の純粋核は3つとする。`bitz_sdd.record_markers` は、例の印とパスの印を読み、印の誤りと余った印を求める。`bitz_sdd.record_refs` は、行から記録の ID と記録へのリンクを見つける。`bitz_sdd.record_paths` は、行からパスを見つけ、コミットの ID が効く範囲と除くものを当てる。新設の外殻 `bitz_sdd.separation_rules` は、今の版と基準版の文書、ルートの直下の名前、文書の生成の出力先を集め、純粋核に渡して診断と構造キーを作る。既存の `lint_diff` は、新しい警告の相殺を加える。
-- 境界: 純粋核は、行と、コードブロック、見出し、リンクの位置を値で受け取り、見つけたものの行と値を返す。ファイル、Git、設定、スキーマを読まない。3つを `tests/tools/arch-config.json` の `pureCore` に登録する。本文の字句は既存の `textdoc` で読み、外殻が値に直して渡す。基準版で読むファイルを増やすのは、既存の `basever` に置く。
+- 責務: 新設の純粋核は3つとする。`bitz_sdd.record_markers` は、例の印とパスの印を読み、印の誤りと余った印を求める。`bitz_sdd.record_refs` は、行から記録の ID と記録へのリンクを見つける。`bitz_sdd.record_paths` は、行からパスを見つけ、コミットの ID が効く範囲と除くものを当てる。新設の外殻 `bitz_sdd.separation_rules` は、今の版と基準版の文書、ルートの直下の名前、文書の生成の出力先を集め、純粋核に渡して診断と構造キーを作る。既存の `lint_diff` には、新しい警告の相殺を加える。既存の `diagnostics` と `task_done_core` は、新しい診断に限り、構造キーも、まとめる鍵と並べる鍵に加える。`textdoc` のリンクには、行の中の範囲を加える。
+- 境界: 純粋核は、行と、コードブロック、見出し、リンクの位置を値で受け取り、見つけたものの行と値を返す。ファイル、Git、設定、スキーマを読まない。字句の定数はスキーマに置き、外殻が値で渡す。3つは互いを読み込まない。`record_paths` は除く前の候補も返し、外殻がそれを `record_markers` の余りの判定に渡す。3つを `tests/tools/arch-config.json` の `pureCore` に登録する。本文の字句は既存の `textdoc` で読み、外殻が値に直して渡す。基準版で読むファイルを増やすのは、既存の `basever` に置く。
 - 試験の層: AC-07 と AC-08 の字句、除き方、印の判定と、AC-09 の相殺は `unit` 層。設定、基準版、Git のない場所、分離を採らない場合（AC-11）は `integration` 層。4つの AC を受入れ fixture（`conformance`）でも確かめる。
 
 ## Completion Criteria
 
 - 受入れ fixture が、`--hash-seed` を変えた場合も全件一致し、`bitz-sdd` の試験が全部通る。
+- TASK-157 の一覧にある、fixture で作れない場面の全部に試験がある。ないものは理由を示している。
 - `REQ-040` の `tests` に AC-07、AC-08、AC-09、AC-11 の試験を登録し、`bitz-sdd record verify` が `passed` になる。
-- 設定のないこのリポジトリで、`lint` の結果（`message` と `toolVersion` を除く）が、着手前の版と同じである。
+- 分離を採ると設定していないこのリポジトリの、同じコミットの内容に、着手前の道具と新しい道具を当て、`lint`、`lint --only-new-warnings`、`plan status` の結果（`message` と `toolVersion` を除く）が同じである。
 - ArchCheck の違反が0件で、変えた行の分岐を計測し、通っていない分岐を説明している。
-- 版の表示、導入の説明、コマンドの使い方が `0.24.0` にそろい、固定した複製と、導入のコマンドは変えていない（P3 で進める）。
+- 版の表示と、`plugins/bitz-sdd/` の README と規範の README の版ごとの説明（抜けている `0.23.0` を含む）が `0.24.0` にそろい、固定した複製、ルートの README、共通ルールの導入のコマンドは変えていない（P3 で進める）。
 - 品質計画と独立の品質レビューが記録され、`critical` と `major` の指摘が残っていない。
 
 <details>
@@ -47,6 +48,7 @@ TASK-157 で確定した規範、スキーマ、fixture に沿って実装する
 |---|---|---|---|
 | `TERM-CTX-020` | 通過状態 | `passed`, `passed_with_warnings` | `context`、`check`、`verify`の結果の状態のうち、次の段階へ進める2つ。`context`では、さらに`resolution.complete: true`とコンテキストのハッシュ値が要る |
 | `TERM-EARS-002` | 規範文 | `statement` | IDを持つ1行の要求の文。行の継続を認めない |
+| `TERM-EARS-006` | 理由 | `[REASON]`, `reason` | `SHOULD`の理由。`MUST`と`MAY`には付けない |
 | `TERM-FLOW-005` | 純粋核 | - | 値を受け取って値を返し、ファイル、環境、時刻、乱数、通信、プロセス、画面を直接扱わない部分 |
 | `TERM-FLOW-006` | 外殻 | - | ファイル、環境、通信、画面などの入出力を扱う部分。純粋核を呼び、薄く保つ |
 | `TERM-FLOW-007` | 試験の層 | `unit`, `integration`, `e2e`, `arch`, `conformance` | 使ってよい外部への依存で分けた試験の区分 |
@@ -59,10 +61,12 @@ TASK-157 で確定した規範、スキーマ、fixture に沿って実装する
 | `TERM-PROD-006` | スキル | `bitz-sdd` | Agent Pluginsの`skills/`に置く自然言語の手順で、アダプターの一形態。通常の利用では`bitz-core`とSDD用のスキル（`bitz-sdd`）を導入する |
 | `TERM-PROD-007` | プラグイン | `bitz-core`, `bitz-sdd` | Agent Plugins準拠の配布単位。`bitz-core`、`bitz-sdd`、任意の独立した拡張がある |
 | `TERM-RES-001` | 結果 | `schemas/result.schema.json` | すべての操作が共有する結果の形 |
+| `TERM-RES-002` | 状態（結果の） | `status` | 操作全体またはワークスペースごとの結果。値は TECH-001 §1.3 の表のとおり |
 | `TERM-RES-009` | 診断 | `diagnostics[]` | 結果に含める、1件の問題の記述。`code`、`severity`、`resultStatus`、`summary`、`source`を持つ |
 | `TERM-SPEC-003` | 要求（REQ） | `REQ`, `kind: requirement` | 利用者が期待する振る舞い、または制約を記述する中心的な契約 |
 | `TERM-SPEC-006` | タスク（TASK） | `TASK`, `kind: task` | 進行中の作業を一時的に分割したもの。要求やIssueの代わりではない |
 | `TERM-SPEC-010` | 本文 | `bodyText` | フロントマターの終わりから文書の末尾まで |
+| `TERM-SPEC-011` | 文書の状態 | `status` | 種別ごとの状態。REQとTECHは`draft`、`approved`、`outdated`、`rejected`。ADRは`proposed`、`accepted`、`rejected`、`superseded`。TASKは`open`、`done`、`cancelled` |
 | `TERM-SPEC-020` | 変更許可パス | `changes` | TASKのフロントマターのフィールド。変更してよいファイルのパスと、末尾が`/`のディレクトリの接頭辞を並べる |
 | `TERM-SPEC-024` | 基準版 | `--base`, `revision.base` | Gitで比較する元の版。`--base`があればそのコミット、なければ`HEAD` |
 
