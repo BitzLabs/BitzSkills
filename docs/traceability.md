@@ -418,3 +418,11 @@
 | `REQ-043:AC-03` | [REQ-043](specs/REQ-043.md) | - | [TASK-142](archive/TASK-142.md) | - | ✅ `tests/bitz-sdd/test_journal_reverify.py`, `tests/unit/bitz-sdd/test_journal_reason.py` |
 | `REQ-043:AC-04` | [REQ-043](specs/REQ-043.md) | - | [TASK-142](archive/TASK-142.md) | - | ✅ `tests/bitz-sdd/test_journal_reverify.py`, `tests/unit/bitz-sdd/test_journal_status.py` |
 | `REQ-043:AC-05` | [REQ-043](specs/REQ-043.md) | - | [TASK-142](archive/TASK-142.md) | - | ✅ `tests/bitz-sdd/test_journal_reverify.py`, `tests/bitz-sdd/test_schema_constants.py`, `tests/unit/bitz-sdd/test_journal_status.py` |
+| `REQ-044:AC-01` | [REQ-044](specs/REQ-044.md) | - | - | - | ⚠️ 未テスト |
+| `REQ-044:AC-02` | [REQ-044](specs/REQ-044.md) | - | - | - | ⚠️ 未テスト |
+| `REQ-044:AC-03` | [REQ-044](specs/REQ-044.md) | - | - | - | ⚠️ 未テスト |
+| `REQ-044:AC-04` | [REQ-044](specs/REQ-044.md) | - | - | - | ⚠️ 未テスト |
+| `REQ-044:AC-05` | [REQ-044](specs/REQ-044.md) | - | - | - | ⚠️ 未テスト |
+| `REQ-044:AC-06` | [REQ-044](specs/REQ-044.md) | - | - | - | ⚠️ 未テスト |
+| `REQ-044:AC-07` | [REQ-044](specs/REQ-044.md) | - | - | - | ⚠️ 未テスト |
+| `REQ-044:AC-08` | [REQ-044](specs/REQ-044.md) | - | - | - | ⚠️ 未テスト |
