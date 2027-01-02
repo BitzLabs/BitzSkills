@@ -1206,7 +1206,6 @@ graph LR
   PLAN_036 -->|serves| MS_004
   PLAN_036 -->|related| PLAN_026
   PLAN_036 -->|related| PLAN_034
-  PLAN_036 -->|related| REQ_039
   PLAN_036 -->|exit| REQ_040
   PLAN_036 -->|related| REQ_040
   REQ_011 -->|related| REQ_010
