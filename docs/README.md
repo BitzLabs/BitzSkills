@@ -15,7 +15,7 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 | ADR | `superseded` | 11 |
 | TASK | `done` | 124 |
 | TASK | `open` | 6 |
-| NOTE | `open` | 26 |
+| NOTE | `open` | 27 |
 | MS | `active` | 2 |
 | MS | `done` | 1 |
 | MS | `planned` | 2 |
@@ -209,6 +209,7 @@ graph LR
   NOTE_027["NOTE-027#58; 仕分け後に変わった根拠と移行先の見直し"]
   NOTE_028["NOTE-028#58; 移行する内容の量と行き先、後続計画の分け方"]
   NOTE_029["NOTE-029#58; 仕様から記録への参照と、記録の中のパスを見つける検査の規範の案"]
+  NOTE_030["NOTE-030#58; 設計を読まないと保証が分からない例と、レビューの否決時の戻り先"]
   PLAN_001["PLAN-001#58; 文書のつながりを調べるコマンドを加える（E04）"]
   PLAN_002["PLAN-002#58; 実地の利用で見つけた使いにくさを直す（E03の発見、0.12.0）"]
   PLAN_003["PLAN-003#58; スキルをこのリポジトリの作業に反映し、実地で試す"]
@@ -1079,6 +1080,13 @@ graph LR
   NOTE_029 -->|related| NOTE_014
   NOTE_029 -->|analyzes| REQ_040
   NOTE_029 -->|related| TASK_153
+  NOTE_030 -->|related| NOTE_016
+  NOTE_030 -->|related| NOTE_017
+  NOTE_030 -->|related| NOTE_018
+  NOTE_030 -->|related| NOTE_019
+  NOTE_030 -->|related| NOTE_020
+  NOTE_030 -->|related| TASK_155
+  NOTE_030 -->|analyzes| TECH_004
   PLAN_001 -->|exit| REQ_004
   PLAN_002 -->|exit| REQ_005
   PLAN_003 -->|exit| REQ_006

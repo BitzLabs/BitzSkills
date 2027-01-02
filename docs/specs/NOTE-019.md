@@ -14,7 +14,7 @@
 | 状態 | `open` |
 | 元パス | `.spec/notes/NOTE-019.md` |
 | 宣言関係 | analyzes: [ADR-108](ADR-108.md), analyzes: [ADR-118](ADR-118.md), analyzes: [REQ-040](REQ-040.md), analyzes: [TECH-002](TECH-002.md), analyzes: [TECH-004](TECH-004.md), related: [NOTE-016](NOTE-016.md), related: [NOTE-017](NOTE-017.md), related: [NOTE-018](NOTE-018.md), related: [NOTE-020](NOTE-020.md) |
-| 逆引き関係 | related ← [NOTE-016](NOTE-016.md) (`NOTE-019`), related ← [NOTE-018](NOTE-018.md) (`NOTE-019`), related ← [NOTE-020](NOTE-020.md) (`NOTE-019`) |
+| 逆引き関係 | related ← [NOTE-016](NOTE-016.md) (`NOTE-019`), related ← [NOTE-018](NOTE-018.md) (`NOTE-019`), related ← [NOTE-020](NOTE-020.md) (`NOTE-019`), related ← [NOTE-030](NOTE-030.md) (`NOTE-019`) |
 
 
 # NOTE-019 仕様文書とソフトウェア設計成果物の再検討

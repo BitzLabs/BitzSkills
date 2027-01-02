@@ -14,7 +14,7 @@
 | 状態 | `open` |
 | 元パス | `.spec/notes/NOTE-020.md` |
 | 宣言関係 | analyzes: [ADR-108](ADR-108.md), analyzes: [ADR-118](ADR-118.md), analyzes: [REQ-040](REQ-040.md), analyzes: [TECH-004](TECH-004.md), related: [NOTE-007](NOTE-007.md), related: [NOTE-016](NOTE-016.md), related: [NOTE-017](NOTE-017.md), related: [NOTE-018](NOTE-018.md), related: [NOTE-019](NOTE-019.md) |
-| 逆引き関係 | related ← [NOTE-016](NOTE-016.md) (`NOTE-020`), related ← [NOTE-018](NOTE-018.md) (`NOTE-020`), related ← [NOTE-019](NOTE-019.md) (`NOTE-020`) |
+| 逆引き関係 | related ← [NOTE-016](NOTE-016.md) (`NOTE-020`), related ← [NOTE-018](NOTE-018.md) (`NOTE-020`), related ← [NOTE-019](NOTE-019.md) (`NOTE-020`), related ← [NOTE-030](NOTE-030.md) (`NOTE-020`) |
 
 
 # NOTE-020 設計工程の導入と段階的な移行方針の検討
