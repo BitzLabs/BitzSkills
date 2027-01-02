@@ -788,7 +788,7 @@ graph LR
 
 | 段階 | タイトル | 通過 | 担当 TASK |
 |---|---|---|---|
-| `P1` | 検査と手順の決まりを決める | 未通過 | [TASK-153](archive/TASK-153.md) (`done`), [TASK-154](archive/TASK-154.md) (`done`), [TASK-155](archive/TASK-155.md) (`done`), [TASK-156](archive/TASK-156.md) (`done`) |
+| `P1` | 検査と手順の決まりを決める | ✅ 通過済 | [TASK-153](archive/TASK-153.md) (`done`), [TASK-154](archive/TASK-154.md) (`done`), [TASK-155](archive/TASK-155.md) (`done`), [TASK-156](archive/TASK-156.md) (`done`) |
 | `P2` | lint と設定を作る | 未通過 | - |
 | `P3` | スキルと規則の文書を改め、このリポジトリで採ることを示す | 未通過 | - |
 | `P4` | 実際の作業と、ほかのプロジェクトで試す | 未通過 | - |
