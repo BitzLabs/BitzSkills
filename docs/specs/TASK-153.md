@@ -14,7 +14,7 @@
 | 状態 | `open` |
 | 元パス | `.spec/tasks/TASK-153.md` |
 | 宣言関係 | related: [REQ-040](REQ-040.md), x-plan: [PLAN-036](PLAN-036.md) |
-| 逆引き関係 | - |
+| 逆引き関係 | related ← [NOTE-029](NOTE-029.md) (`TASK-153`) |
 
 
 # TASK-153 仕様から記録への参照を見つける検査の規範の案を作る

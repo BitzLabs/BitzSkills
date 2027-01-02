@@ -14,7 +14,7 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 | ADR | `superseded` | 11 |
 | TASK | `done` | 124 |
 | TASK | `open` | 6 |
-| NOTE | `open` | 25 |
+| NOTE | `open` | 26 |
 | MS | `active` | 2 |
 | MS | `done` | 1 |
 | MS | `planned` | 2 |
@@ -207,6 +207,7 @@ graph LR
   NOTE_026["NOTE-026#58; スキルの配布、常設の規則と GitHub の保護設定に関する追加の決定5件の仕分け"]
   NOTE_027["NOTE-027#58; 仕分け後に変わった根拠と移行先の見直し"]
   NOTE_028["NOTE-028#58; 移行する内容の量と行き先、後続計画の分け方"]
+  NOTE_029["NOTE-029#58; 仕様から記録への参照と、記録の中のパスを見つける検査の規範の案"]
   PLAN_001["PLAN-001#58; 文書のつながりを調べるコマンドを加える（E04）"]
   PLAN_002["PLAN-002#58; 実地の利用で見つけた使いにくさを直す（E03の発見、0.12.0）"]
   PLAN_003["PLAN-003#58; スキルをこのリポジトリの作業に反映し、実地で試す"]
@@ -1073,6 +1074,9 @@ graph LR
   NOTE_028 -->|related| NOTE_027
   NOTE_028 -->|analyzes| REQ_040
   NOTE_028 -->|related| TASK_152
+  NOTE_029 -->|related| NOTE_014
+  NOTE_029 -->|analyzes| REQ_040
+  NOTE_029 -->|related| TASK_153
   PLAN_001 -->|exit| REQ_004
   PLAN_002 -->|exit| REQ_005
   PLAN_003 -->|exit| REQ_006
