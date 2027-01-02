@@ -14,7 +14,7 @@
 | 状態 | `approved` |
 | 元パス | `.spec/technical/TECH-004.md` |
 | 宣言関係 | related: [REQ-019](REQ-019.md) |
-| 逆引き関係 | analyzes ← [NOTE-016](NOTE-016.md) (`TECH-004`), analyzes ← [NOTE-017](NOTE-017.md) (`TECH-004`), analyzes ← [NOTE-018](NOTE-018.md) (`TECH-004`), analyzes ← [NOTE-019](NOTE-019.md) (`TECH-004`), analyzes ← [NOTE-020](NOTE-020.md) (`TECH-004`), related ← [MS-005](MS-005.md) (`TECH-004`), related ← [PLAN-034](PLAN-034.md) (`TECH-004`), related ← [TASK-143](TASK-143.md) (`TECH-004`), related ← [TASK-144](TASK-144.md) (`TECH-004`) |
+| 逆引き関係 | analyzes ← [NOTE-016](NOTE-016.md) (`TECH-004`), analyzes ← [NOTE-017](NOTE-017.md) (`TECH-004`), analyzes ← [NOTE-018](NOTE-018.md) (`TECH-004`), analyzes ← [NOTE-019](NOTE-019.md) (`TECH-004`), analyzes ← [NOTE-020](NOTE-020.md) (`TECH-004`), related ← [MS-005](MS-005.md) (`TECH-004`), related ← [PLAN-034](PLAN-034.md) (`TECH-004`), related ← [TASK-143](TASK-143.md) (`TECH-004`), related ← [TASK-144](TASK-144.md) (`TECH-004`), related ← [TASK-155](TASK-155.md) (`TECH-004`) |
 
 
 # TECH-004 SDDフロー

@@ -13,7 +13,7 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 | ADR | `accepted` | 110 |
 | ADR | `superseded` | 11 |
 | TASK | `done` | 124 |
-| TASK | `open` | 2 |
+| TASK | `open` | 6 |
 | NOTE | `open` | 25 |
 | MS | `active` | 2 |
 | MS | `done` | 1 |
@@ -410,6 +410,10 @@ graph LR
   TASK_150["TASK-150#58; 追加の ADR 5件を仕分ける"]
   TASK_151["TASK-151#58; P2 の各調査の基準版から変わった根拠と行き先を見直す"]
   TASK_152["TASK-152#58; 移行量と行き先を集計し、後続計画の分け方を提案する"]
+  TASK_153["TASK-153#58; 仕様から記録への参照を見つける検査の規範の案を作る"]
+  TASK_154["TASK-154#58; 決定と完了を上位の計画に反映する手順の要求を作る"]
+  TASK_155["TASK-155#58; 設計を読まないと保証が分からない例と、否決時の戻り先を確かめる"]
+  TASK_156["TASK-156#58; この計画で扱う食い違いの直し方を、利用者に1件ずつ聞く"]
   TECH_001["TECH-001#58; 用語集の多義語書き分け・訳語決定・改訂履歴・識別子改名表"]
   TECH_002["TECH-002#58; システム構成"]
   TECH_003["TECH-003#58; 品質属性と安全境界"]
@@ -1630,6 +1634,17 @@ graph LR
   TASK_152 -->|x-plan| PLAN_031
   TASK_152 -->|related| REQ_040
   TASK_152 -->|requires| TASK_151
+  TASK_153 -->|x-plan| PLAN_036
+  TASK_153 -->|related| REQ_040
+  TASK_154 -->|x-plan| PLAN_036
+  TASK_154 -->|related| REQ_039
+  TASK_154 -->|related| REQ_040
+  TASK_155 -->|x-plan| PLAN_036
+  TASK_155 -->|related| REQ_040
+  TASK_155 -->|related| TECH_004
+  TASK_156 -->|x-plan| PLAN_036
+  TASK_156 -->|related| REQ_040
+  TASK_156 -->|requires| TASK_155
   TECH_001 -->|related| REQ_009
   TECH_001 -->|related| REQ_015
   TECH_001 -->|related| REQ_018
