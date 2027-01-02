@@ -223,7 +223,7 @@
         ],
         "generatedRecordFilePattern": "^(?:REQ|TECH|ADR|NOTE)-[0-9]{3,}\\.md$",
         "wordDelimiters": " \t　`,、。;；:：()（）「」『』|\"'→",
-        "urlPattern": "[A-Za-z][A-Za-z0-9+.-]*://[^ \\t　`,、。;；：()（）「」『』|\"'→]*",
+        "urlPattern": "[A-Za-z][A-Za-z0-9+.-]{0,30}://[^ \\t　`,、。;；：()（）「」『』|\"'→]*",
         "excludedWordPrefixes": [
           "/",
           "~",
