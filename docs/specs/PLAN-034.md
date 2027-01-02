@@ -14,7 +14,7 @@
 | 状態 | `draft` |
 | 元パス | `.spec/plans/PLAN-034.md` |
 | 宣言関係 | related: [ADR-108](ADR-108.md), related: [ADR-118](ADR-118.md), related: [REQ-040](REQ-040.md), related: [TECH-004](TECH-004.md), serves: [MS-005](MS-005.md) |
-| 逆引き関係 | x-plan ← [TASK-143](TASK-143.md) (`PLAN-034`), x-plan ← [TASK-144](TASK-144.md) (`PLAN-034`) |
+| 逆引き関係 | related ← [PLAN-036](PLAN-036.md) (`PLAN-034`), x-plan ← [TASK-143](TASK-143.md) (`PLAN-034`), x-plan ← [TASK-144](TASK-144.md) (`PLAN-034`) |
 
 
 # PLAN-034 既存の TECH と共通の設計文書 DESIGN の責任境界を整理する
