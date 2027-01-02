@@ -14,7 +14,7 @@
 | 状態 | `open` |
 | 元パス | `.spec/notes/NOTE-004.md` |
 | 宣言関係 | analyzes: [ADR-046](ADR-046.md), analyzes: [ADR-048](ADR-048.md), analyzes: [ADR-050](ADR-050.md), analyzes: [ADR-051](ADR-051.md), analyzes: [ADR-080](ADR-080.md), analyzes: [ADR-085](ADR-085.md), analyzes: [ADR-094](ADR-094.md), analyzes: [ADR-099](ADR-099.md), related: [NOTE-001](NOTE-001.md), related: [REQ-040](REQ-040.md), related: [TASK-116](../archive/TASK-116.md) |
-| 逆引き関係 | related ← [NOTE-009](NOTE-009.md) (`NOTE-004`), related ← [NOTE-011](NOTE-011.md) (`NOTE-004`) |
+| 逆引き関係 | related ← [NOTE-009](NOTE-009.md) (`NOTE-004`), related ← [NOTE-011](NOTE-011.md) (`NOTE-004`), related ← [NOTE-031](NOTE-031.md) (`NOTE-004`) |
 
 
 # NOTE-004 適合 fixture と harness の ADR 8件の仕分け

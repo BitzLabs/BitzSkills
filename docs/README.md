@@ -8,13 +8,13 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 
 | 種別 | 状態 | 件数 |
 |---|---|---|
-| REQ | `approved` | 43 |
+| REQ | `approved` | 44 |
 | TECH | `approved` | 28 |
 | ADR | `accepted` | 110 |
 | ADR | `superseded` | 11 |
-| TASK | `done` | 124 |
+| TASK | `done` | 128 |
 | TASK | `open` | 2 |
-| NOTE | `open` | 25 |
+| NOTE | `open` | 28 |
 | MS | `active` | 2 |
 | MS | `done` | 1 |
 | MS | `planned` | 2 |
@@ -25,7 +25,7 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 ## 章立て目次
 
 - [Bitz Core 基盤](book/core.md)（3 件）
-- [SDD 拡張とドキュメント生成](book/sdd-extension.md)（20 件）
+- [SDD 拡張とドキュメント生成](book/sdd-extension.md)（21 件）
 - [スキル統合と運用](book/skills.md)（9 件）
 - [テスト隔離と品質検査 CI](book/quality-ci.md)（3 件）
 - [Git と GitHub の支援](book/github.md)（8 件）
@@ -207,6 +207,9 @@ graph LR
   NOTE_026["NOTE-026#58; スキルの配布、常設の規則と GitHub の保護設定に関する追加の決定5件の仕分け"]
   NOTE_027["NOTE-027#58; 仕分け後に変わった根拠と移行先の見直し"]
   NOTE_028["NOTE-028#58; 移行する内容の量と行き先、後続計画の分け方"]
+  NOTE_029["NOTE-029#58; 仕様から記録への参照と、記録の中のパスを見つける検査の規範の案"]
+  NOTE_030["NOTE-030#58; 設計を読まないと保証が分からない例と、レビューの否決時の戻り先"]
+  NOTE_031["NOTE-031#58; PLAN-036 で1件ずつ聞く食い違いの、案と勧め"]
   PLAN_001["PLAN-001#58; 文書のつながりを調べるコマンドを加える（E04）"]
   PLAN_002["PLAN-002#58; 実地の利用で見つけた使いにくさを直す（E03の発見、0.12.0）"]
   PLAN_003["PLAN-003#58; スキルをこのリポジトリの作業に反映し、実地で試す"]
@@ -284,6 +287,7 @@ graph LR
   REQ_041["REQ-041#58; bitz-sdd の受入れ fixture の toolVersion をプレースホルダで照合する"]
   REQ_042["REQ-042#58; bitz-sdd の環境変数 BITZ_SDD_CORE で引用符を解釈して Core を起動する"]
   REQ_043["REQ-043#58; bitz-sdd journal で完了済み TASK への追記に状態「再確認」を選べるようにする"]
+  REQ_044["REQ-044#58; 決定と作業の完了が、上位の計画に反映される"]
   TASK_001["TASK-001#58; 明示reportの保存をdirectory fd基準の操作へ改める"]
   TASK_002["TASK-002#58; linksとgraphの規範とスキーマを書く"]
   TASK_003["TASK-003#58; linksとgraphのfixtureを作る"]
@@ -410,6 +414,10 @@ graph LR
   TASK_150["TASK-150#58; 追加の ADR 5件を仕分ける"]
   TASK_151["TASK-151#58; P2 の各調査の基準版から変わった根拠と行き先を見直す"]
   TASK_152["TASK-152#58; 移行量と行き先を集計し、後続計画の分け方を提案する"]
+  TASK_153["TASK-153#58; 仕様から記録への参照を見つける検査の規範の案を作る"]
+  TASK_154["TASK-154#58; 決定と完了を上位の計画に反映する手順の要求を作る"]
+  TASK_155["TASK-155#58; 設計を読まないと保証が分からない例と、否決時の戻り先を確かめる"]
+  TASK_156["TASK-156#58; この計画で扱う食い違いの直し方を、利用者に1件ずつ聞く"]
   TECH_001["TECH-001#58; 用語集の多義語書き分け・訳語決定・改訂履歴・識別子改名表"]
   TECH_002["TECH-002#58; システム構成"]
   TECH_003["TECH-003#58; 品質属性と安全境界"]
@@ -1069,6 +1077,27 @@ graph LR
   NOTE_028 -->|related| NOTE_027
   NOTE_028 -->|analyzes| REQ_040
   NOTE_028 -->|related| TASK_152
+  NOTE_029 -->|related| NOTE_014
+  NOTE_029 -->|analyzes| REQ_040
+  NOTE_029 -->|related| TASK_153
+  NOTE_030 -->|related| NOTE_016
+  NOTE_030 -->|related| NOTE_017
+  NOTE_030 -->|related| NOTE_018
+  NOTE_030 -->|related| NOTE_019
+  NOTE_030 -->|related| NOTE_020
+  NOTE_030 -->|related| TASK_155
+  NOTE_030 -->|analyzes| TECH_004
+  NOTE_031 -->|related| NOTE_002
+  NOTE_031 -->|related| NOTE_003
+  NOTE_031 -->|related| NOTE_004
+  NOTE_031 -->|related| NOTE_005
+  NOTE_031 -->|related| NOTE_007
+  NOTE_031 -->|related| NOTE_011
+  NOTE_031 -->|related| NOTE_029
+  NOTE_031 -->|related| NOTE_030
+  NOTE_031 -->|analyzes| REQ_040
+  NOTE_031 -->|related| TASK_156
+  NOTE_031 -->|analyzes| TECH_004
   PLAN_001 -->|exit| REQ_004
   PLAN_002 -->|exit| REQ_005
   PLAN_003 -->|exit| REQ_006
@@ -1208,6 +1237,7 @@ graph LR
   PLAN_036 -->|related| PLAN_034
   PLAN_036 -->|exit| REQ_040
   PLAN_036 -->|related| REQ_040
+  PLAN_036 -->|exit| REQ_044
   REQ_011 -->|related| REQ_010
   REQ_015 -->|related| REQ_009
   REQ_015 -->|related| REQ_010
@@ -1268,6 +1298,8 @@ graph LR
   REQ_041 -->|related| REQ_005
   REQ_042 -->|related| REQ_005
   REQ_043 -->|related| REQ_033
+  REQ_044 -->|related| REQ_039
+  REQ_044 -->|related| REQ_040
   TASK_001 -->|addresses| REQ_003
   TASK_002 -->|x-plan| PLAN_001
   TASK_002 -->|addresses| REQ_004
@@ -1630,6 +1662,17 @@ graph LR
   TASK_152 -->|x-plan| PLAN_031
   TASK_152 -->|related| REQ_040
   TASK_152 -->|requires| TASK_151
+  TASK_153 -->|x-plan| PLAN_036
+  TASK_153 -->|related| REQ_040
+  TASK_154 -->|x-plan| PLAN_036
+  TASK_154 -->|related| REQ_039
+  TASK_154 -->|related| REQ_040
+  TASK_155 -->|x-plan| PLAN_036
+  TASK_155 -->|related| REQ_040
+  TASK_155 -->|related| TECH_004
+  TASK_156 -->|x-plan| PLAN_036
+  TASK_156 -->|related| REQ_040
+  TASK_156 -->|requires| TASK_155
   TECH_001 -->|related| REQ_009
   TECH_001 -->|related| REQ_015
   TECH_001 -->|related| REQ_018

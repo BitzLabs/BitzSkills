@@ -28,6 +28,7 @@
 | [REQ-041](../specs/REQ-041.md) | REQ | bitz-sdd の受入れ fixture の toolVersion をプレースホルダで照合する | 現行の `fixtures/bitz-sdd/` は、944 件の `expected.json` と `validate_fixtures.py` に `bitz-sdd` の具体的な版番号を直書きしているため、CLI の動作を変えない版上げでも毎回 944 ファイルの一括書き換えが必要になっている（GitHub Issue #641）。 `toolVersion` の厳密な一致検査を維持したまま、期待値にプレースホルダ `"{{toolVersion}}"` を用い、実行時に `--cli` の `--version` から取得した版へ差し込んで照合できるようにする。動作の詳細は `plugins/bitz-sdd/spec/03_fixtureの形式.md` を正本とする。 |
 | [REQ-042](../specs/REQ-042.md) | REQ | bitz-sdd の環境変数 BITZ_SDD_CORE で引用符を解釈して Core を起動する | 現行の `bitz-sdd` は環境変数 `BITZ_SDD_CORE` を空白文字で単純分割しているため、空白を含むパスや引用符で囲んだ引数を指定すると Core を起動できない（GitHub Issue #640）。 シェルを介さず直接起動する安全性を維持したまま、`BITZ_SDD_CORE` の値に POSIX 形式の引用符・エスケープ解釈（`shlex.split(..., posix=True)` 相当）を適用する。動作の詳細は `plugins/bitz-sdd/spec/01_共通契約.md` §4.1 を正本とする。 |
 | [REQ-043](../specs/REQ-043.md) | REQ | bitz-sdd journal で完了済み TASK への追記に状態「再確認」を選べるようにする | 現行の `bitz-sdd journal add` と `bitz-sdd lint`（`JOURNAL-CLOSED`）は、完了済み（`done` / `cancelled`）の TASK への追記として状態 `訂正` しか認めないため、誤りの訂正ではない事後の確かめ直しや品質証拠の再確認記録も `訂正` として書くしかなく事実とずれていた（GitHub Issue #637）。 JOURNAL の状態に `再確認` を追加し、完了済み TASK への追記として `訂正` と `再確認` の両方を区別して記録できるようにする。動作の詳細は `plugins/bitz-sdd/spec/04_journal.md`・`08_plan_status.md`・`09_write_commands.md` および `journal-entry.schema.json` を正本とする。 |
+| [REQ-044](../specs/REQ-044.md) | REQ | 決定と作業の完了が、上位の計画に反映される | MS と PLAN を読めば、今の状態と、次に行うことが分かるようにする。作業を終えても「これから行う」と書いたままになること、決定がどの計画にも書かれないこと、担当の決まらない成果物が残ることを防ぐ。 |
 
 ## 章内関係図
 
@@ -53,6 +54,7 @@ graph LR
   REQ_041["REQ-041#58; bitz-sdd の受入れ fixture の toolVersion をプレースホルダで照合する"]
   REQ_042["REQ-042#58; bitz-sdd の環境変数 BITZ_SDD_CORE で引用符を解釈して Core を起動する"]
   REQ_043["REQ-043#58; bitz-sdd journal で完了済み TASK への追記に状態「再確認」を選べるようにする"]
+  REQ_044["REQ-044#58; 決定と作業の完了が、上位の計画に反映される"]
   REQ_011 -->|related| REQ_010
   REQ_015 -->|related| REQ_009
   REQ_015 -->|related| REQ_010
@@ -84,4 +86,5 @@ graph LR
   REQ_041 -->|related| REQ_005
   REQ_042 -->|related| REQ_005
   REQ_043 -->|related| REQ_033
+  REQ_044 -->|related| REQ_040
 ```

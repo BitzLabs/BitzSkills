@@ -14,7 +14,7 @@
 | 状態 | `open` |
 | 元パス | `.spec/notes/NOTE-003.md` |
 | 宣言関係 | analyzes: [ADR-091](ADR-091.md), analyzes: [ADR-095](ADR-095.md), analyzes: [ADR-096](ADR-096.md), related: [NOTE-001](NOTE-001.md), related: [REQ-040](REQ-040.md), related: [TASK-115](../archive/TASK-115.md) |
-| 逆引き関係 | - |
+| 逆引き関係 | related ← [NOTE-031](NOTE-031.md) (`NOTE-003`) |
 
 
 # NOTE-003 SDD の拡張の ADR 2件と提案35〜37 の決定の仕分け
