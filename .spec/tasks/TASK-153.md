@@ -1,7 +1,7 @@
 ---
 id: "TASK-153"
 title: "仕様から記録への参照を見つける検査の規範の案を作る"
-status: "open"
+status: "done"
 relations:
   addresses: []
   requires: []
