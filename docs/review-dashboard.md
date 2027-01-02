@@ -7,6 +7,7 @@
 | ID | 種別 | 状態 | タイトル |
 |---|---|---|---|
 | [PLAN-034](specs/PLAN-034.md) | PLAN | `draft` | 既存の TECH と共通の設計文書 DESIGN の責任境界を整理する |
+| [REQ-044](specs/REQ-044.md) | REQ | `draft` | 決定と作業の完了が、上位の計画に反映される |
 
 ## 未テスト MUST 規範文
 

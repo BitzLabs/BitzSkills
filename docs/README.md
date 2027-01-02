@@ -9,6 +9,7 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 | 種別 | 状態 | 件数 |
 |---|---|---|
 | REQ | `approved` | 43 |
+| REQ | `draft` | 1 |
 | TECH | `approved` | 28 |
 | ADR | `accepted` | 110 |
 | ADR | `superseded` | 11 |
@@ -285,6 +286,7 @@ graph LR
   REQ_041["REQ-041#58; bitz-sdd の受入れ fixture の toolVersion をプレースホルダで照合する"]
   REQ_042["REQ-042#58; bitz-sdd の環境変数 BITZ_SDD_CORE で引用符を解釈して Core を起動する"]
   REQ_043["REQ-043#58; bitz-sdd journal で完了済み TASK への追記に状態「再確認」を選べるようにする"]
+  REQ_044["REQ-044#58; 決定と作業の完了が、上位の計画に反映される"]
   TASK_001["TASK-001#58; 明示reportの保存をdirectory fd基準の操作へ改める"]
   TASK_002["TASK-002#58; linksとgraphの規範とスキーマを書く"]
   TASK_003["TASK-003#58; linksとgraphのfixtureを作る"]
@@ -1276,6 +1278,8 @@ graph LR
   REQ_041 -->|related| REQ_005
   REQ_042 -->|related| REQ_005
   REQ_043 -->|related| REQ_033
+  REQ_044 -->|related| REQ_033
+  REQ_044 -->|related| REQ_040
   TASK_001 -->|addresses| REQ_003
   TASK_002 -->|x-plan| PLAN_001
   TASK_002 -->|addresses| REQ_004
