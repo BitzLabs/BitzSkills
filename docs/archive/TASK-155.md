@@ -14,7 +14,7 @@
 | 状態 | `done` |
 | 元パス | `.spec/tasks/TASK-155.md` |
 | 宣言関係 | related: [REQ-040](../specs/REQ-040.md), related: [TECH-004](../specs/TECH-004.md), x-plan: [PLAN-036](../specs/PLAN-036.md) |
-| 逆引き関係 | related ← [NOTE-030](../specs/NOTE-030.md) (`TASK-155`), requires ← [TASK-156](../specs/TASK-156.md) (`TASK-155`) |
+| 逆引き関係 | related ← [NOTE-030](../specs/NOTE-030.md) (`TASK-155`), requires ← [TASK-156](TASK-156.md) (`TASK-155`) |
 
 
 # TASK-155 設計を読まないと保証が分からない例と、否決時の戻り先を確かめる

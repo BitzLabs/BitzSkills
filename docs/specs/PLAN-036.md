@@ -14,7 +14,7 @@
 | 状態 | `active` |
 | 元パス | `.spec/plans/PLAN-036.md` |
 | 宣言関係 | exit: [REQ-040](REQ-040.md), exit: [REQ-044](REQ-044.md), related: [ADR-118](ADR-118.md), related: [PLAN-026](PLAN-026.md), related: [PLAN-034](PLAN-034.md), related: [REQ-040](REQ-040.md), serves: [MS-004](MS-004.md) |
-| 逆引き関係 | related ← [MS-004](MS-004.md) (`PLAN-036`), x-plan ← [TASK-153](../archive/TASK-153.md) (`PLAN-036`), x-plan ← [TASK-154](TASK-154.md) (`PLAN-036`), x-plan ← [TASK-155](../archive/TASK-155.md) (`PLAN-036`), x-plan ← [TASK-156](TASK-156.md) (`PLAN-036`) |
+| 逆引き関係 | related ← [MS-004](MS-004.md) (`PLAN-036`), x-plan ← [TASK-153](../archive/TASK-153.md) (`PLAN-036`), x-plan ← [TASK-154](../archive/TASK-154.md) (`PLAN-036`), x-plan ← [TASK-155](../archive/TASK-155.md) (`PLAN-036`), x-plan ← [TASK-156](../archive/TASK-156.md) (`PLAN-036`) |
 
 
 # PLAN-036 新しい文書を、記録に頼らず仕様だけで成り立つ形で書けるようにする

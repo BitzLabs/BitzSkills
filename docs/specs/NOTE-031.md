@@ -13,7 +13,7 @@
 | 種別 | NOTE |
 | 状態 | `open` |
 | 元パス | `.spec/notes/NOTE-031.md` |
-| 宣言関係 | analyzes: [REQ-040](REQ-040.md), analyzes: [TECH-004](TECH-004.md), related: [NOTE-002](NOTE-002.md), related: [NOTE-003](NOTE-003.md), related: [NOTE-004](NOTE-004.md), related: [NOTE-005](NOTE-005.md), related: [NOTE-007](NOTE-007.md), related: [NOTE-011](NOTE-011.md), related: [NOTE-029](NOTE-029.md), related: [NOTE-030](NOTE-030.md), related: [TASK-156](TASK-156.md) |
+| 宣言関係 | analyzes: [REQ-040](REQ-040.md), analyzes: [TECH-004](TECH-004.md), related: [NOTE-002](NOTE-002.md), related: [NOTE-003](NOTE-003.md), related: [NOTE-004](NOTE-004.md), related: [NOTE-005](NOTE-005.md), related: [NOTE-007](NOTE-007.md), related: [NOTE-011](NOTE-011.md), related: [NOTE-029](NOTE-029.md), related: [NOTE-030](NOTE-030.md), related: [TASK-156](../archive/TASK-156.md) |
 | 逆引き関係 | - |
 
 
