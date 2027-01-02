@@ -1,7 +1,7 @@
 # bitz-sdd の fixture の形式
 
 本書は、`bitz-sdd` の受入れに使う fixture の形と、それを実行する道具の契約を定める（ADR-091 の Decision 4）。
-fixture の期待値は、[01_共通契約.md](01_共通契約.md)、[02_note.md](02_note.md)、[04_journal.md](04_journal.md)、[05_spike.md](05_spike.md)、[06_ms.md](06_ms.md)、[07_plan.md](07_plan.md)、[08_plan_status.md](08_plan_status.md)、[09_write_commands.md](09_write_commands.md)、[10_plan_pass.md](10_plan_pass.md)、[11_links.md](11_links.md)、[12_glossary.md](12_glossary.md)、[13_doc_build.md](13_doc_build.md)、[14_scope.md](14_scope.md)、[15_lint_diff.md](15_lint_diff.md)、[16_task_done.md](16_task_done.md)、[17_ids.md](17_ids.md) と `schemas/` だけを根拠に決め、実装を読んで合わせない。
+fixture の期待値は、[01_共通契約.md](01_共通契約.md)、[02_note.md](02_note.md)、[04_journal.md](04_journal.md)、[05_spike.md](05_spike.md)、[06_ms.md](06_ms.md)、[07_plan.md](07_plan.md)、[08_plan_status.md](08_plan_status.md)、[09_write_commands.md](09_write_commands.md)、[10_plan_pass.md](10_plan_pass.md)、[11_links.md](11_links.md)、[12_glossary.md](12_glossary.md)、[13_doc_build.md](13_doc_build.md)、[14_scope.md](14_scope.md)、[15_lint_diff.md](15_lint_diff.md)、[16_task_done.md](16_task_done.md)、[17_ids.md](17_ids.md)、[18_record_separation.md](18_record_separation.md) と `schemas/` だけを根拠に決め、実装を読んで合わせない。
 
 ## 1. 置き場
 
@@ -208,6 +208,7 @@ CLI と Core を呼び出さずに、次を確かめる。1件でも当たれば
 - `git: true` でコミットがない場合と `git: false` の場合は、基準版を空として扱う（01_共通契約 §9）。そのため、基準版にない note はすべて作成として扱う。
 - `--base` を指定し、それを解決できない場合（`git: false` と、コミットのないリポジトリを含む）は、`EXT-BASE-UNAVAILABLE` と、Core の失敗による
   `EXT-CORE-CHECK-FAILED` の両方が返る（01_共通契約 §9）。`--base` を指定しなければ、基準版を理由としてはどちらも返らない。
+- 分離の検査（18_record_separation）の fixture では、ルートの直下のディレクトリの名前が Git の索引で決まるので、見つけたいパスの初めのディレクトリに、ステージかコミットしたファイルを1つ以上置く。
 - `scope` は、`--base` が必須で、基準版を空として扱わず、解決できなければ `EXT-BASE-UNAVAILABLE` だけを返す（14_scope §1、§2）。上の、基準版の既定の値と空の基準版の説明は当てはまらない。
 - Core の `check` の結果は Core の仕様で決まる。Core の結果を通過状態にしたい fixture では、Core の文書を Core の仕様（`docs/03.詳細設計/`）に合わせ、
   Core が `failed` にしうる書き方（関係の参照先の状態、本文の EARS-AI の規範文の候補など）を避ける。迷う場合は報告する。

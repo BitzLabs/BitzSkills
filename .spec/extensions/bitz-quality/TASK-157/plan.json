@@ -1,0 +1,362 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "quality-plan",
+  "advisory": true,
+  "planningStatus": "proposed",
+  "subjectCommit": "9104b4bb761bae0106bca7ea12e23069dc9e4363",
+  "originIds": [
+    "REQ-040:AC-07",
+    "REQ-040:AC-08",
+    "REQ-040:AC-09",
+    "REQ-040:AC-11"
+  ],
+  "goal": "仕様から記録への参照と、記録の中のパスを見つける検査を、読み方が分かれない規範とスキーマで定め、規範だけを根拠にした受入れ fixture を作る。分離を採らないワークスペースの結果を変えない",
+  "risk": {
+    "band": "Q2",
+    "rationale": "公開の CLI の診断、設定、結果のスキーマを変える。読み方が分かれると、導入先で見逃しと誤りが実装ごとに変わる",
+    "areas": {
+      "function": {
+        "minimumBand": "Q2",
+        "rationale": "語の切り方、塊、印の余りの判定が細かく、境目の例が要る。NOTE-029 の件数を規範の文だけで再現できることを確かめる",
+        "openQuestions": []
+      },
+      "data": {
+        "minimumBand": "Q0",
+        "rationale": "検査は読むだけで、ファイルを書かない",
+        "openQuestions": []
+      },
+      "security": {
+        "minimumBand": "Q1",
+        "rationale": "設定のパスでワークスペースの外とシンボリックリンクの先を読まない定めが要る。文書は未信頼の入力で、正規表現の時間にも注意する",
+        "openQuestions": []
+      },
+      "compatibility": {
+        "minimumBand": "Q2",
+        "rationale": "共通契約の診断のまとめ方と並べ方、結果のスキーマ、設定のスキーマを改める。採らないワークスペースの結果が変わらないことを示す",
+        "openQuestions": []
+      },
+      "reliability": {
+        "minimumBand": "Q2",
+        "rationale": "Core の check が通過しない、索引か基準版を読めない、書いた場所がない時に、黙って0件にしない定めが要る",
+        "openQuestions": []
+      },
+      "performance": {
+        "minimumBand": "Q1",
+        "rationale": "このリポジトリの全部の文書を1度ずつ読む。使い捨ての計算では約1秒",
+        "openQuestions": []
+      },
+      "supply-chain": {
+        "minimumBand": "Q0",
+        "rationale": "依存を加えない",
+        "openQuestions": []
+      },
+      "operations": {
+        "minimumBand": "Q1",
+        "rationale": "採ることを示す手順は P3 で定める",
+        "openQuestions": []
+      }
+    },
+    "downgradeApproval": null
+  },
+  "flow": "full",
+  "independentReviewPlanned": true,
+  "evidencePlan": [
+    {
+      "evidenceId": "requirements",
+      "priority": "required",
+      "reason": "規範が AC-07〜AC-09、AC-11 と、NOTE-029 の案1〜案6を定めていることの確認",
+      "checksCondition": "各 AC と案の項目に対応する規範の節があり、共通契約、差分の規範、task done の規範と食い違わない",
+      "method": "一次文書の読み取り",
+      "command": null,
+      "cwd": ".",
+      "safetyPrerequisites": [],
+      "owner": "reviewer"
+    },
+    {
+      "evidenceId": "schema-check",
+      "priority": "required",
+      "reason": "結果のスキーマの妥当性と、状態ごとの制約の確認",
+      "checksCondition": "2つのスキーマが Draft 2020-12 として妥当で、不正な設定と診断の例を拒む。定数の正規表現が規範の例と合う",
+      "method": "スキーマの検証",
+      "command": null,
+      "cwd": ".",
+      "safetyPrerequisites": [],
+      "owner": "commander"
+    },
+    {
+      "evidenceId": "fixture-audit",
+      "priority": "required",
+      "reason": "fixture の形と網羅の監査",
+      "checksCondition": "validate_fixtures.py の問題が0件",
+      "method": "fixture の監査",
+      "command": [
+        "uv",
+        "run",
+        "fixtures/bitz-sdd/validate_fixtures.py"
+      ],
+      "cwd": ".",
+      "safetyPrerequisites": [
+        "読み取り専用"
+      ],
+      "owner": "commander"
+    },
+    {
+      "evidenceId": "fixture-tools",
+      "priority": "required",
+      "reason": "fixture の道具の試験",
+      "checksCondition": "run_fixture_tests.py --target bitz-sdd が通過",
+      "method": "道具の試験",
+      "command": [
+        "uv",
+        "run",
+        "fixtures/run_fixture_tests.py",
+        "--target",
+        "bitz-sdd"
+      ],
+      "cwd": ".",
+      "safetyPrerequisites": [
+        "一時ディレクトリで実行"
+      ],
+      "owner": "commander"
+    },
+    {
+      "evidenceId": "fixture-provenance",
+      "priority": "required",
+      "reason": "期待値が規範だけから導かれ、実装から写していないことの確認",
+      "checksCondition": "fixture を作った時点に実装がなく、期待値の根拠の節を示せる",
+      "method": "コミットの順と期待値の照合",
+      "command": null,
+      "cwd": ".",
+      "safetyPrerequisites": [],
+      "owner": "reviewer"
+    },
+    {
+      "priority": "required",
+      "command": null,
+      "cwd": ".",
+      "safetyPrerequisites": [],
+      "evidenceId": "measurement",
+      "reason": "規範の文だけから書いた計算で、NOTE-029 の件数が再現することの確認",
+      "checksCondition": "対象のコミット 90df2295e で、参照341、パス478と一致する",
+      "method": "使い捨ての計算",
+      "owner": "commander"
+    },
+    {
+      "priority": "not_applicable",
+      "command": null,
+      "cwd": ".",
+      "safetyPrerequisites": [],
+      "evidenceId": "structure",
+      "reason": "コードの動作と構造を変えない。依存の向きと分岐の計測は TASK-158 で行う",
+      "checksCondition": "実装のファイルの変更が0件",
+      "method": "差分の確認",
+      "owner": "commander"
+    }
+  ],
+  "coreResults": [
+    {
+      "operation": "context",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "bitz context TASK-157 --purpose interpret --format json",
+      "sha256": "1ce4581d6d566e4109a2e073ceda9e3541f887b3f414bff9bd88274d60399164",
+      "subjectCommit": "9104b4bb761bae0106bca7ea12e23069dc9e4363",
+      "role": "current_gate",
+      "roleReason": "Core current_gate observation",
+      "argv": [
+        "bitz",
+        "context",
+        "TASK-157",
+        "--purpose",
+        "interpret",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "context",
+        "status": "passed",
+        "purpose": "interpret",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "roots": [
+          "TASK-157"
+        ],
+        "contextDigest": "sha256:14901b6b686f5eb21bbb11ae8896d9af6d4338f1404d6796a4965db4f753739a",
+        "revision": {
+          "commit": "9104b4bb761bae0106bca7ea12e23069dc9e4363",
+          "dirty": true
+        },
+        "resolution": {
+          "complete": true,
+          "documentCount": 2,
+          "unresolvedStrongRelations": 0
+        },
+        "projection": {
+          "detail": "standard",
+          "expanded": []
+        },
+        "documents": [
+          {
+            "id": "TASK-157",
+            "kind": "task",
+            "status": "open",
+            "role": "root",
+            "path": ".spec/tasks/TASK-157.md",
+            "projection": "full",
+            "reachedBy": [
+              "root"
+            ],
+            "statementRefs": [],
+            "frontmatter": {
+              "id": "TASK-157",
+              "title": "仕様から記録への参照と、記録の中のパスを見つける検査の規範・スキーマ・受入れ fixture を作る",
+              "status": "open",
+              "relations": {
+                "addresses": [
+                  "REQ-040:AC-07",
+                  "REQ-040:AC-08",
+                  "REQ-040:AC-09",
+                  "REQ-040:AC-11"
+                ]
+              },
+              "changes": [
+                ".spec/extensions/bitz-quality/TASK-157/",
+                ".spec/extensions/bitz-sdd/TASK-157/",
+                "fixtures/bitz-sdd/",
+                "plugins/bitz-sdd/schemas/",
+                "plugins/bitz-sdd/spec/"
+              ]
+            },
+            "bodyText": "# TASK-157 仕様から記録への参照と、記録の中のパスを見つける検査の規範・スキーマ・受入れ fixture を作る\n\n## Objective\n\nNOTE-029 の案1〜案6を元に、2つの検査（参照、パス）、印、拡張の設定 `recordSeparation` の規範とスキーマを定め（`0.24.0`）、規範だけを根拠に受入れ fixture を作る。規範とスキーマは司令塔が書き、検分を受けて確定した後に、fixture を `fixture-author` に委ねる。\n\nNOTE-029 が決めずに渡した点は、規範で次のとおり定める。規範を書く中で変える方がよいと分かれば、理由を示し、利用者に見える動作が変わるものは利用者に聞く。\n\n- 結果の診断に、ID やパスを示す任意の欄を1つ設ける。欄がなければ、同じ行の2件を `message` でしか見分けられない。今ある診断には出さない。\n- Core の `check` が通過しない時に、どの文書を見るか。今の作りにそろえ、REQ、TECH、ADR は見ず、NOTE、用語集、`normativePaths` のファイルは見る。基準版も同じ範囲にする。`normativePaths` のうち Core の文書の置き場と重なる分は、Core の文書として扱う。\n- `normativePaths` のファイルを読めない時（UTF-8 でない、大きさの上限を超える、書いた場所がシンボリックリンク）の扱い。黙って0件にしない。基準版で読めない時も定める。\n- 字句の定数（ID の形、区切る文字、印の名前）の置き場。スキーマに置く。\n- 入れ子の波括弧と、空白を含む波括弧の、語の切り方（P1 の申し送り）。\n- 略記の ID（`ADR-002・003` の `003`）は見ない。限界として規範に書く。\n- Git のリポジトリの外では、ルートの直下のディレクトリの名前を使い、エラーにしない。リポジトリがあるのに Git で読めない場合は、黙って別の読み方に替えず、共通契約の基準版の節に合わせて扱いを定める。\n- 診断のコードの名前。\n\n同じ規範で、分離を採る所だけに効く次の2つも書き足す（NOTE-003 の19、NOTE-002 の23）。採らない所の扱いは変えない。\n\n- 02_note の `[FACT]` の根拠: パスには、対象のコミットの ID が要る。検査は、上のパスの検査による。\n- 07_plan の通過の条件: どの段階の条件にも ADR の状態を使わない。決定の段階では、守る内容を持つ仕様の承認を使う。守る内容を運用の規則に書く決定では、その規則に書かれたことの、守る内容がない決定では、決定の内容の、人の確認（`manual`）を使う。条件の形は残し、道具では止めない。\n\n02_note と、例に ADR か NOTE の ID を書く規範では、例をコードブロックに入れるか、例の印を付ける。スキーマの説明には、これらの ID を書かない。新しい規範の文には、ADR と NOTE への参照を書かない。\n\nNOTE-029 の案のうち、REQ-040 の意味を変えないと成り立たないものが見つかれば、止めて利用者に示す。\n\n## Completion Criteria\n\n- 規範が、NOTE-029 の案1〜案6の項目と、上の、渡された点と書き足す2つを、当たる例と当たらない例を付けて定めている。共通契約（§4.2 と §4.3 の、Core の文書の読み方、§6.1 のまとめ方と並べ方、§7、§8、§9、§10）、差分の規範（15_lint_diff の §3〜§6）、`task done` の規範（§3）、fixture の形式が、食い違わずに改められている。案と違えた点は、理由を JOURNAL に残している。\n- 分離を採らないワークスペースでは、今ある診断、並び、状態、終了コードが変わらないことを、規範と fixture で示している。例外は、`recordSeparation` を書いた時の設定の検査だけである。\n- 基準版にも今の版の設定を当て、採る設定を加えただけの変更で、前からある警告を増えたとしない fixture がある。`--only-new-warnings` と `task done` の両方で確かめる。\n- fixture が規範だけを根拠に作られ、新しい診断のそれぞれに、出る例と出ない例がある。1本の履歴で作れない場面は、実装の試験に渡す一覧にし、`.spec/extensions/bitz-sdd/TASK-157/` に置いている。\n- `validate_fixtures.py` と fixture の道具の試験が通る。実装を要する fixture が通らないことは、TASK-158 まで許す。\n- 品質計画と独立の品質レビューが記録され、`critical` と `major` の指摘が残っていない。\n",
+            "untrustedText": true
+          },
+          {
+            "id": "REQ-040",
+            "kind": "requirement",
+            "status": "approved",
+            "role": "requirement",
+            "path": ".spec/requirements/REQ-040.md",
+            "projection": "full",
+            "reachedBy": [
+              "addresses:TASK-157"
+            ],
+            "statementRefs": [
+              "REQ-040:AC-01",
+              "REQ-040:AC-02",
+              "REQ-040:AC-03",
+              "REQ-040:AC-04",
+              "REQ-040:AC-05",
+              "REQ-040:AC-06",
+              "REQ-040:AC-07",
+              "REQ-040:AC-08",
+              "REQ-040:AC-09",
+              "REQ-040:AC-10",
+              "REQ-040:AC-11",
+              "REQ-040:AC-12",
+              "REQ-040:AC-13",
+              "REQ-040:AC-14",
+              "REQ-040:AC-15",
+              "REQ-040:AC-16",
+              "REQ-040:AC-17",
+              "REQ-040:AC-18"
+            ],
+            "frontmatter": {
+              "id": "REQ-040",
+              "title": "決定と検討の記録を除いても、仕様だけで守ることが分かる",
+              "status": "approved",
+              "relations": {
+                "related": [
+                  "REQ-004",
+                  "REQ-011"
+                ]
+              }
+            },
+            "bodyText": "# REQ-040 決定と検討の記録を除いても、仕様だけで守ることが分かる\n\n## Intent\n\n仕様を読む人とエージェントが、過去の決定をたどらずに、今守ることを知って実装と検分ができるようにする。\n\n- 仕様: 製品が守る内容を書いた、REQ、TECH、用語集、公開スキーマと、これらが正本として示す規範の文書\n- 運用の規則: 作業の進め方として守ることを書いた、規則の文書とスキル\n- 記録: ADR と NOTE\n- 作業の文書: MS、PLAN、TASK、JOURNAL\n- 提案資料: NOTE を使う前の検討の資料。このリポジトリの `docs/04.提案資料/`（一覧の README を除く）\n- 委ねる文: 守る内容を書かずに、仕様でも運用の規則でもない文書（記録、提案資料、作業の文書など）に従うことだけを書いた文。その文書を読まないと、何を守るかが分からない\n- 分離を採るワークスペース: 本 REQ の構成を採ることを、拡張の設定で示したワークスペース。示していなければ、採らないものとする\n- 除いた複製: 記録、作業の文書、提案資料を除き、章立ての設定からそれらを載せる章と項目を外して、文書を生成し直した、使い捨ての複製\n\n適用の範囲は次のとおりとする。\n\n- AC-01〜AC-10、AC-17、AC-18 は、分離を採るワークスペースに当てる。Core が認める関係（REQ と TECH が `requires` で `accepted` の ADR を参照することなど）は変えず、採らないワークスペースには何も求めない。\n- このリポジトリは、スキル、lint、規則の文書を本 REQ に合わせる変更を統合した時に、設定で採ることを示す。その時に進んでいるほかの PLAN の文書と、その PLAN がその時までに作った仕様には、その PLAN が終わるまで当てない。採ることを示した計画と、示した後に作る文書は除かない。当てない文書にも、AC-07 と AC-08 の警告は出てよい。\n- AC-13 と AC-14 は、採ることを示す前から、このリポジトリに当てる。AC-12 と AC-15 は、それぞれの条件を満たした時から当てる。\n- 採ることを示す前からある仕様の、その時にあった文は、移行を終えるまで AC-01 と AC-02 を満たさなくてよい。新しく加える文と、意味を変える文は満たす。その間の守りは AC-14 による。\n\n## Acceptance Criteria\n\n- [REQ-040:AC-01] [ACTOR:Specifications] [ALWAYS] [MUST] [CONSTRAINT] 守る内容を自分かほかの仕様に書き、委ねる文を持たない。\n- [REQ-040:AC-02] [ACTOR:Specifications] [ALWAYS] [MUST] [CONSTRAINT] 関係、用語の定義元、本文のリンクと言及のどれでも、記録を参照しない。提案資料と作業の文書は、経緯か確かめる予定を示す場合だけ、リンクにせずに触れてよい。文書の ID の形や試験の入力を説明するための例は、参照に含めない。\n- [REQ-040:AC-03] [ACTOR:Skills] [WHEN] ADR を `accepted` にする変更を作る場合 [MUST] [THEN] ADR が決めた守る内容が、同じ変更の後の仕様か運用の規則にあることを、`Decision` の項目ごとに確かめ、足りなければ先に書くことを求める。後の段階で効かせる内容には、効き始める条件とそれまでの扱いを書くことを求め、書けなければ、ADR の承認をその段階まで待つことを求める。あわせて、守る内容を書いた仕様を、ADR のフロントマターの関係に示すことを求める。\n- [REQ-040:AC-04] [ACTOR:Skills] [WHEN] 検討の結果を文書に残す場合 [MUST] [THEN] ワークスペースが使う文書の種類の中で、調べたこと、案の比較、推奨を NOTE に、決定と理由、採らなかった案を ADR に、守る内容を仕様か運用の規則に、段階の計画を PLAN に、作業の範囲と完了の条件を TASK に分けて書くことを求める。\n- [REQ-040:AC-05] [ACTOR:Skills] [WHEN] PLAN を作る場合 [MUST] [THEN] 段階ごとに、すること、成果物、順序、承認が要る点を PLAN の本文に書き、ほかの文書を読まなくても段階の内容が分かるようにすることを求める。どの段階の通過の条件にも ADR の状態を使わず、決定の段階では、守る内容を持つ仕様の承認を使うことを求める。守る内容を運用の規則に書く決定では、その規則に書かれたことの、人の確認を条件にすることを求める。守る内容がない決定では、決定の内容の、人の確認を条件にすることを求める。\n- [REQ-040:AC-06] [ACTOR:Skills] [WHEN] 記録を書く場合 [MUST] [THEN] リポジトリの中のファイルのパスを書かず、文書の ID か、部品やコマンドの名前で示すことを求める。パスそのものが決定の内容である場合と、調べた事実を、対象のコミットの ID と一緒に示す場合は除く。コミットの ID は、NOTE では、本書のパスがそのコミットのものであることと一緒に、文書の初めに1度書くか、事実ごとに書く。ADR では、事実ごとに書く。NOTE の `[FACT]` の根拠に書くパスにも、対象のコミットの ID が要る。記録どうしと、記録から仕様への相対リンクと、NOTE の自分の添付は、パスに数えない。\n- [REQ-040:AC-07] [ACTOR:SddLint] [WHEN] 仕様に記録への参照がある場合 [MUST] [THEN] ファイルと行を示して警告する。関係と定義元のように行を決められないものは、ファイルとフィールドを示す。文書の ID をインラインのコードで囲んだだけでは、例とみなさない。\n- [REQ-040:AC-08] [ACTOR:SddLint] [WHEN] 記録の本文に、AC-06 が除くもの以外の、リポジトリの中のファイルのパスがある場合 [MUST] [THEN] ファイルと行を示して警告する。パスそのものが決定の内容であることを、決めた形で示した ADR には警告しない。対象のコミットの ID を示した範囲のパスが、調べた事実かどうかは見分けず、警告しない。\n- [REQ-040:AC-09] [ACTOR:SddLint] [WHERE] 基準版を指定した場合 [MUST] [THEN] AC-07 と AC-08 の警告を、基準版からあるものと増えたものに分けられるようにする。\n- [REQ-040:AC-10] [ACTOR:Skills] [WHEN] 仕様か記録の変更を検分する場合 [MUST] [THEN] 委ねる文が残っていないかと、ADR が決めた守る内容に行き先があるかを確かめることを求める。記録の変更では、書かれたパスが AC-06 の除くものに当たるかも確かめることを求める。\n- [REQ-040:AC-11] [ACTOR:SddLint] [WHERE] 分離を採ることを示していないワークスペースの場合 [MUST] [THEN] AC-07 と AC-08 の警告を出さない。\n- [REQ-040:AC-12] [ACTOR:Repository] [WHERE] このリポジトリの仕様の移行を終えた場合 [MUST] [THEN] CI で、AC-07 の警告が1件もないことを確かめ、除いた複製で、Core の検査と拡張の lint に error がなく、文書の生成と鮮度の検査が通り、仕様と生成した文書に、除いた文書へのリンクがないことを確かめる。\n- [REQ-040:AC-13] [ACTOR:Repository] [ALWAYS] [MUST] [CONSTRAINT] 記録と提案資料を削除せず、承認済みの ADR と裁定済みの提案資料の本文を、本 REQ に合わせるために書き換えない。\n- [REQ-040:AC-14] [ACTOR:Repository] [WHERE] `accepted` の ADR が決め、後の ADR で置き換えられていない守る内容が、仕様にも運用の規則にもない場合 [MUST] [THEN] 委ねる文の有無によらず、その ADR の内容を守り、記録であることや、仕様から参照されていないことを理由に外さない。同じことを仕様が違う内容で定めている場合は、仕様に従う。運用の規則が違う内容で定めている場合は、利用者が決めるまで、守りの厳しい方に従う。ADR がまだ効き始めていない場合は、それまでの扱いによる。どの場合も、違いを利用者に知らせる。\n- [REQ-040:AC-15] [ACTOR:Repository] [WHERE] 分離を採ることを示した後の場合 [MUST] [THEN] 新しい検討を NOTE に書き、提案資料を増やさない。更新を続けている提案資料の内容は、AC-04 の置き場に分けて移す。移した後の資料は、移した先を、提案資料の一覧かその資料に示して残し、更新しない。\n- [REQ-040:AC-16] [ACTOR:Skills] [WHERE] 分離を採ることを示していないか、確かめられないワークスペースの場合 [MUST] [THEN] AC-03〜AC-06、AC-10、AC-17、AC-18 を求めない。\n- [REQ-040:AC-17] [ACTOR:Skills] [WHEN] 仕様から、その理由や決定をたどる場合 [MUST] [THEN] 道具が示す、記録から仕様への逆向きのつながりを使い、仕様に記録への参照を書き足さないことを求める。つながりが出ない仕様（用語集、スキーマなど）では、記録を内容の語で探すことを求める。\n- [REQ-040:AC-18] [ACTOR:Skills] [WHEN] 文書の ID を持つ仕様から、ADR への参照を外す場合 [MUST] [THEN] その ADR から仕様への関係があることを確かめ、なければ、ADR のフロントマターの関係に加えることを求める。ADR の本文は変えない。\n\n## Verification\n\n- AC-01: 委ねる文は機械で見分けられないので、独立の検分で確かめる。\n- AC-02、AC-07〜AC-09、AC-11: 拡張の lint の fixture と単体試験で確かめる予定。次は、実装の前に lint の規範で決める: 例とみなす範囲、パスとみなす文字列の形、コミットの ID とみなす形と、文書の初めとみなす範囲、事実ごとに書いた ID が効く範囲、パスが決定の内容であることの示し方、決まりが求めるフィールドの値（spike の置き場など）の除き方、分離を採ることの設定の形。\n- AC-03〜AC-06、AC-10、AC-16〜AC-18: スキルの文を試験で確かめ、意味は独立の検分と、実際の作業での試行で確かめる予定。\n- AC-12: CI で検査が通ることと、関係、定義元、リンク、言及を1つずつ戻すと、それぞれ落ちることを確かめる予定。\n- AC-13、AC-14: 変更ごとの独立の検分で確かめる。\n- AC-15: 移行の差分の独立の検分で確かめる。\n- 試験は未実装なので、`tests` に登録していない。\n",
+            "untrustedText": true
+          }
+        ],
+        "constraintLedger": {
+          "statements": []
+        },
+        "coverage": {
+          "must": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "should": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "may": {
+            "total": [],
+            "addressed": [],
+            "tested": [],
+            "unaddressed": [],
+            "untested": []
+          },
+          "adjacent": []
+        },
+        "durationMs": 467,
+        "diagnostics": []
+      },
+      "stderr": ""
+    },
+    {
+      "operation": "check",
+      "status": "passed",
+      "exitCode": 0,
+      "source": "bitz check TASK-157 --base 9104b4bb761bae0106bca7ea12e23069dc9e4363 --format json",
+      "sha256": "96f27a8a1b7a1f19fe4f4b5fcb449db8eeed62f648aae57e2f3602b1e8880a81",
+      "subjectCommit": "9104b4bb761bae0106bca7ea12e23069dc9e4363",
+      "role": "current_gate",
+      "roleReason": "Core current_gate observation",
+      "argv": [
+        "bitz",
+        "check",
+        "TASK-157",
+        "--base",
+        "9104b4bb761bae0106bca7ea12e23069dc9e4363",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "rawResult": {
+        "schemaVersion": "1.0",
+        "operation": "check",
+        "status": "passed",
+        "scope": "selected",
+        "workspace": {
+          "id": "root",
+          "path": "."
+        },
+        "revision": {
+          "base": "9104b4bb761bae0106bca7ea12e23069dc9e4363",
+          "commit": "9104b4bb761bae0106bca7ea12e23069dc9e4363",
+          "dirty": true
+        },
+        "checkedDocumentCount": 26,
+        "checkedStatementCount": 26,
+        "durationMs": 1021,
+        "diagnostics": []
+      },
+      "stderr": ""
+    }
+  ],
+  "notRun": [],
+  "openQuestions": [],
+  "stopConditions": [
+    "規範に読み方が分かれる所が見つかれば、fixture の作成を止めて司令塔が決める",
+    "REQ-040 の意味を変えないと成り立たない点が見つかれば、止めて利用者に示す"
+  ],
+  "humanDecisionPending": true
+}

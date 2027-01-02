@@ -146,6 +146,11 @@
             "PLAN-SERVES-MISSING",
             "PLAN-TRANSITION",
             "PLANS-FILE-UNKNOWN",
+            "RECORD-MARKER-INVALID",
+            "RECORD-MARKER-UNUSED",
+            "RECORD-NORMATIVE-UNREAD",
+            "RECORD-PATH",
+            "RECORD-REF",
             "SCOPE-TASK-UNREADABLE",
             "SPIKE-LEFTOVER",
             "SPIKE-NOTE",
@@ -204,6 +209,11 @@
               }
             }
           }
+        },
+        "subject": {
+          "$comment": "分離の検査の診断が示す ID、パス、印の値（spec/18_record_separation.md §1）",
+          "type": "string",
+          "minLength": 1
         }
       },
       "if": {
@@ -217,7 +227,39 @@
             "const": "LINK-BROKEN"
           }
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "enum": [
+                  "RECORD-MARKER-INVALID",
+                  "RECORD-MARKER-UNUSED",
+                  "RECORD-NORMATIVE-UNREAD",
+                  "RECORD-PATH",
+                  "RECORD-REF"
+                ]
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "required": [
+              "subject"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "subject"
+              ]
+            }
+          }
+        }
+      ]
     },
     "severityByCode": {
       "const": {
@@ -312,6 +354,11 @@
         "PLAN-SERVES-MISSING": "error",
         "PLAN-TRANSITION": "error",
         "PLANS-FILE-UNKNOWN": "warning",
+        "RECORD-MARKER-INVALID": "warning",
+        "RECORD-MARKER-UNUSED": "warning",
+        "RECORD-NORMATIVE-UNREAD": "warning",
+        "RECORD-PATH": "warning",
+        "RECORD-REF": "warning",
         "SCOPE-TASK-UNREADABLE": "error",
         "SPIKE-LEFTOVER": "warning",
         "SPIKE-NOTE": "warning",

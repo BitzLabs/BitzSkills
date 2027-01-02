@@ -55,7 +55,7 @@ bitz-sdd task done <TASK-ID>... [--base <リビジョン>] [--only-new-warnings]
 
 - **診断の境界**:
   - 各 TASK 要素の `coreDiagnostics` と `message` には Core の `bitz status` が返した内容をそのまま保持する（Core 出力の `diagnostics` が配列でない・欠けている場合は空配列、`message` が文字列でない・欠けている場合は `null` とする）。
-  - トップレベル `diagnostics` には `bitz-sdd` 契約（`01_共通契約.md` §6.1、`schemas/lint-result.schema.json` の `$defs/diagnostic`）の診断のみを格納し、複数工程（`doc build` と `lint` 等）の診断を `01_共通契約.md` §6.1 の並び順（`path`、`line`、`code` 昇順）および重複排除（同一 `(path, line, code)` は 1 件にまとめる）で集約する。
+  - トップレベル `diagnostics` には `bitz-sdd` 契約（`01_共通契約.md` §6.1、`schemas/lint-result.schema.json` の `$defs/diagnostic`）の診断のみを格納し、複数工程（`doc build` と `lint` 等）の診断を `01_共通契約.md` §6.1 の並び順と、診断のまとめ方（`RECORD-` で始まる 5 つのコードでは `subject` も見る）で集約する。
 - **トップレベル `status` と終了コード**: 次の優先順位で最初に該当するものを採る。
   1. 初期エラー、いずれかの `tasks[].status`、`docBuild.status`、または `lint.status` に `"error"` がある → `status: "error"`、終了コード `3`
   2. いずれかの `tasks[].status` に `"failed"` または `"blocked"` がある、`docBuild.status` または `lint.status` が `"failed"` である、またはトップレベル `diagnostics` に `severity == "error"` の診断がある → `status: "failed"`、終了コード `1`
