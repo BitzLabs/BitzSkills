@@ -12,14 +12,14 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 | TECH | `approved` | 28 |
 | ADR | `accepted` | 110 |
 | ADR | `superseded` | 11 |
-| TASK | `done` | 121 |
+| TASK | `done` | 124 |
 | TASK | `open` | 2 |
-| NOTE | `open` | 22 |
+| NOTE | `open` | 25 |
 | MS | `active` | 2 |
 | MS | `done` | 1 |
 | MS | `planned` | 2 |
-| PLAN | `active` | 2 |
-| PLAN | `done` | 32 |
+| PLAN | `active` | 1 |
+| PLAN | `done` | 33 |
 | PLAN | `draft` | 1 |
 
 ## 章立て目次
@@ -204,6 +204,9 @@ graph LR
   NOTE_023["NOTE-023#58; GitHub の統合条件と保護設定の取得経路"]
   NOTE_024["NOTE-024#58; 統合条件の取得方式の選択と判定表"]
   NOTE_025["NOTE-025#58; 保護設定の診断を変更する前後の比較"]
+  NOTE_026["NOTE-026#58; スキルの配布、常設の規則と GitHub の保護設定に関する追加の決定5件の仕分け"]
+  NOTE_027["NOTE-027#58; 仕分け後に変わった根拠と移行先の見直し"]
+  NOTE_028["NOTE-028#58; 移行する内容の量と行き先、後続計画の分け方"]
   PLAN_001["PLAN-001#58; 文書のつながりを調べるコマンドを加える（E04）"]
   PLAN_002["PLAN-002#58; 実地の利用で見つけた使いにくさを直す（E03の発見、0.12.0）"]
   PLAN_003["PLAN-003#58; スキルをこのリポジトリの作業に反映し、実地で試す"]
@@ -403,6 +406,9 @@ graph LR
   TASK_147["TASK-147#58; 保護設定の取得元と不足理由を二つの検査で共有する"]
   TASK_148["TASK-148#58; 統合方法ごとの制約と未対応の追加承認条件を示す"]
   TASK_149["TASK-149#58; 保護を読めない場合の統合手順と比較結果を示す"]
+  TASK_150["TASK-150#58; 追加の ADR 5件を仕分ける"]
+  TASK_151["TASK-151#58; P2 の各調査の基準版から変わった根拠と行き先を見直す"]
+  TASK_152["TASK-152#58; 移行量と行き先を集計し、後続計画の分け方を提案する"]
   TECH_001["TECH-001#58; 用語集の多義語書き分け・訳語決定・改訂履歴・識別子改名表"]
   TECH_002["TECH-002#58; システム構成"]
   TECH_003["TECH-003#58; 品質属性と安全境界"]
@@ -1053,6 +1059,14 @@ graph LR
   NOTE_025 -->|analyzes| REQ_021
   NOTE_025 -->|analyzes| REQ_023
   NOTE_025 -->|related| TASK_149
+  NOTE_026 -->|analyzes| REQ_040
+  NOTE_026 -->|related| TASK_150
+  NOTE_027 -->|related| NOTE_026
+  NOTE_027 -->|analyzes| REQ_040
+  NOTE_027 -->|related| TASK_151
+  NOTE_028 -->|related| NOTE_027
+  NOTE_028 -->|analyzes| REQ_040
+  NOTE_028 -->|related| TASK_152
   PLAN_001 -->|exit| REQ_004
   PLAN_002 -->|exit| REQ_005
   PLAN_003 -->|exit| REQ_006
@@ -1599,6 +1613,15 @@ graph LR
   TASK_149 -->|addresses| REQ_021
   TASK_149 -->|addresses| REQ_023
   TASK_149 -->|requires| TASK_148
+  TASK_150 -->|x-plan| PLAN_031
+  TASK_150 -->|related| REQ_040
+  TASK_150 -->|requires| TASK_125
+  TASK_151 -->|x-plan| PLAN_031
+  TASK_151 -->|related| REQ_040
+  TASK_151 -->|requires| TASK_150
+  TASK_152 -->|x-plan| PLAN_031
+  TASK_152 -->|related| REQ_040
+  TASK_152 -->|requires| TASK_151
   TECH_001 -->|related| REQ_009
   TECH_001 -->|related| REQ_015
   TECH_001 -->|related| REQ_018

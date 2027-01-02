@@ -60,6 +60,9 @@
 | [NOTE-023](specs/NOTE-023.md) | `open` | GitHub の統合条件と保護設定の取得経路 |
 | [NOTE-024](specs/NOTE-024.md) | `open` | 統合条件の取得方式の選択と判定表 |
 | [NOTE-025](specs/NOTE-025.md) | `open` | 保護設定の診断を変更する前後の比較 |
+| [NOTE-026](specs/NOTE-026.md) | `open` | スキルの配布、常設の規則と GitHub の保護設定に関する追加の決定5件の仕分け |
+| [NOTE-027](specs/NOTE-027.md) | `open` | 仕分け後に変わった根拠と移行先の見直し |
+| [NOTE-028](specs/NOTE-028.md) | `open` | 移行する内容の量と行き先、後続計画の分け方 |
 
 ### [OPEN] タグ一覧
 

@@ -13,7 +13,7 @@
 | 種別 | TASK |
 | 状態 | `done` |
 | 元パス | `.spec/tasks/TASK-117.md` |
-| 宣言関係 | related: [REQ-040](../specs/REQ-040.md), requires: [TASK-113](TASK-113.md), x-plan: [PLAN-031](../specs/PLAN-031.md) |
+| 宣言関係 | related: [REQ-040](../specs/REQ-040.md), requires: [TASK-113](TASK-113.md), x-plan: [PLAN-031](PLAN-031.md) |
 | 逆引き関係 | related ← [NOTE-005](../specs/NOTE-005.md) (`TASK-117`), requires ← [TASK-121](TASK-121.md) (`TASK-117`), requires ← [TASK-122](TASK-122.md) (`TASK-117`) |
 
 

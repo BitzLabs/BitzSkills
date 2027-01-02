@@ -13,8 +13,8 @@
 | 種別 | TASK |
 | 状態 | `done` |
 | 元パス | `.spec/tasks/TASK-125.md` |
-| 宣言関係 | related: [REQ-040](../specs/REQ-040.md), requires: [TASK-124](TASK-124.md), x-plan: [PLAN-031](../specs/PLAN-031.md) |
-| 逆引き関係 | related ← [NOTE-014](../specs/NOTE-014.md) (`TASK-125`), related ← [NOTE-015](../specs/NOTE-015.md) (`TASK-125`) |
+| 宣言関係 | related: [REQ-040](../specs/REQ-040.md), requires: [TASK-124](TASK-124.md), x-plan: [PLAN-031](PLAN-031.md) |
+| 逆引き関係 | related ← [NOTE-014](../specs/NOTE-014.md) (`TASK-125`), related ← [NOTE-015](../specs/NOTE-015.md) (`TASK-125`), requires ← [TASK-150](TASK-150.md) (`TASK-125`) |
 
 
 # TASK-125 仕様の委ねる文の全件と、更新を続けている提案資料の行き先を一覧にする
