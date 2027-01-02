@@ -7,7 +7,6 @@
 | ID | 種別 | 状態 | タイトル |
 |---|---|---|---|
 | [PLAN-034](specs/PLAN-034.md) | PLAN | `draft` | 既存の TECH と共通の設計文書 DESIGN の責任境界を整理する |
-| [PLAN-036](specs/PLAN-036.md) | PLAN | `draft` | 新しい文書を、記録に頼らず仕様だけで成り立つ形で書けるようにする |
 
 ## 未テスト MUST 規範文
 
