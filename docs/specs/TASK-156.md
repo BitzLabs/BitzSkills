@@ -13,8 +13,8 @@
 | 種別 | TASK |
 | 状態 | `open` |
 | 元パス | `.spec/tasks/TASK-156.md` |
-| 宣言関係 | related: [REQ-040](REQ-040.md), requires: [TASK-155](TASK-155.md), x-plan: [PLAN-036](PLAN-036.md) |
-| 逆引き関係 | - |
+| 宣言関係 | related: [REQ-040](REQ-040.md), requires: [TASK-155](../archive/TASK-155.md), x-plan: [PLAN-036](PLAN-036.md) |
+| 逆引き関係 | related ← [NOTE-031](NOTE-031.md) (`TASK-156`) |
 
 
 # TASK-156 この計画で扱う食い違いの直し方を、利用者に1件ずつ聞く

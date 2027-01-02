@@ -13,8 +13,8 @@
 | 種別 | NOTE |
 | 状態 | `open` |
 | 元パス | `.spec/notes/NOTE-030.md` |
-| 宣言関係 | analyzes: [TECH-004](TECH-004.md), related: [NOTE-016](NOTE-016.md), related: [NOTE-017](NOTE-017.md), related: [NOTE-018](NOTE-018.md), related: [NOTE-019](NOTE-019.md), related: [NOTE-020](NOTE-020.md), related: [TASK-155](TASK-155.md) |
-| 逆引き関係 | - |
+| 宣言関係 | analyzes: [TECH-004](TECH-004.md), related: [NOTE-016](NOTE-016.md), related: [NOTE-017](NOTE-017.md), related: [NOTE-018](NOTE-018.md), related: [NOTE-019](NOTE-019.md), related: [NOTE-020](NOTE-020.md), related: [TASK-155](../archive/TASK-155.md) |
+| 逆引き関係 | related ← [NOTE-031](NOTE-031.md) (`NOTE-030`) |
 
 
 # NOTE-030 設計を読まないと保証が分からない例と、レビューの否決時の戻り先

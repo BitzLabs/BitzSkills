@@ -14,7 +14,7 @@
 | 状態 | `open` |
 | 元パス | `.spec/notes/NOTE-029.md` |
 | 宣言関係 | analyzes: [REQ-040](REQ-040.md), related: [NOTE-014](NOTE-014.md), related: [TASK-153](../archive/TASK-153.md) |
-| 逆引き関係 | - |
+| 逆引き関係 | related ← [NOTE-031](NOTE-031.md) (`NOTE-029`) |
 
 
 # NOTE-029 仕様から記録への参照と、記録の中のパスを見つける検査の規範の案

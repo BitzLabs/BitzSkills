@@ -13,9 +13,9 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 | TECH | `approved` | 28 |
 | ADR | `accepted` | 110 |
 | ADR | `superseded` | 11 |
-| TASK | `done` | 125 |
-| TASK | `open` | 5 |
-| NOTE | `open` | 27 |
+| TASK | `done` | 126 |
+| TASK | `open` | 4 |
+| NOTE | `open` | 28 |
 | MS | `active` | 2 |
 | MS | `done` | 1 |
 | MS | `planned` | 2 |
@@ -210,6 +210,7 @@ graph LR
   NOTE_028["NOTE-028#58; 移行する内容の量と行き先、後続計画の分け方"]
   NOTE_029["NOTE-029#58; 仕様から記録への参照と、記録の中のパスを見つける検査の規範の案"]
   NOTE_030["NOTE-030#58; 設計を読まないと保証が分からない例と、レビューの否決時の戻り先"]
+  NOTE_031["NOTE-031#58; PLAN-036 で1件ずつ聞く食い違いの、案と勧め"]
   PLAN_001["PLAN-001#58; 文書のつながりを調べるコマンドを加える（E04）"]
   PLAN_002["PLAN-002#58; 実地の利用で見つけた使いにくさを直す（E03の発見、0.12.0）"]
   PLAN_003["PLAN-003#58; スキルをこのリポジトリの作業に反映し、実地で試す"]
@@ -1087,6 +1088,17 @@ graph LR
   NOTE_030 -->|related| NOTE_020
   NOTE_030 -->|related| TASK_155
   NOTE_030 -->|analyzes| TECH_004
+  NOTE_031 -->|related| NOTE_002
+  NOTE_031 -->|related| NOTE_003
+  NOTE_031 -->|related| NOTE_004
+  NOTE_031 -->|related| NOTE_005
+  NOTE_031 -->|related| NOTE_007
+  NOTE_031 -->|related| NOTE_011
+  NOTE_031 -->|related| NOTE_029
+  NOTE_031 -->|related| NOTE_030
+  NOTE_031 -->|analyzes| REQ_040
+  NOTE_031 -->|related| TASK_156
+  NOTE_031 -->|analyzes| TECH_004
   PLAN_001 -->|exit| REQ_004
   PLAN_002 -->|exit| REQ_005
   PLAN_003 -->|exit| REQ_006
