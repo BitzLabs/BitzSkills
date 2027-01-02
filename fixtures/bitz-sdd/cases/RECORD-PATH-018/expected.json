@@ -1,0 +1,26 @@
+{
+  "exitCode": 1,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "{{toolVersion}}",
+    "operation": "lint",
+    "status": "failed",
+    "diagnostics": [
+      {
+        "code": "RECORD-PATH",
+        "severity": "warning",
+        "path": ".spec/decisions/ADR-001.md",
+        "line": 12,
+        "subject": "docs/a.md"
+      },
+      {
+        "code": "DOC-CONFIG-REF-MISSING",
+        "severity": "error",
+        "path": ".spec/extensions/bitz-doc.yaml",
+        "line": null
+      }
+    ]
+  }
+}

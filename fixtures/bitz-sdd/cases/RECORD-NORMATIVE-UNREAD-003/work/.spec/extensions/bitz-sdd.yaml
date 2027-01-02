@@ -1,0 +1,11 @@
+schemaVersion: "1.0"
+recordSeparation:
+  adopted: true
+  normativePaths:
+    - .spec/technical
+    - .spec/technical/TECH-001.md
+    - .spec/glossary/
+    - spec/
+    - spec/api.md
+    - spec/api.md/
+    - spec/sub

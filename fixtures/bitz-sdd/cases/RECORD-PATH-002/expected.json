@@ -1,0 +1,125 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "{{toolVersion}}",
+    "operation": "lint",
+    "status": "passed_with_warnings",
+    "diagnostics": [
+      {
+        "code": "RECORD-PATH",
+        "severity": "warning",
+        "path": ".spec/decisions/ADR-001.md",
+        "line": 11,
+        "subject": "docs/fig.svg"
+      },
+      {
+        "code": "RECORD-PATH",
+        "severity": "warning",
+        "path": ".spec/decisions/ADR-001.md",
+        "line": 11,
+        "subject": "docs/guide.md"
+      },
+      {
+        "code": "RECORD-PATH",
+        "severity": "warning",
+        "path": ".spec/decisions/ADR-001.md",
+        "line": 12,
+        "subject": "docs/guide.md"
+      },
+      {
+        "code": "RECORD-PATH",
+        "severity": "warning",
+        "path": ".spec/decisions/ADR-001.md",
+        "line": 13,
+        "subject": "docs/guide.md"
+      },
+      {
+        "code": "RECORD-PATH",
+        "severity": "warning",
+        "path": ".spec/decisions/ADR-001.md",
+        "line": 14,
+        "subject": "docs/案.md"
+      },
+      {
+        "code": "RECORD-PATH",
+        "severity": "warning",
+        "path": ".spec/decisions/ADR-001.md",
+        "line": 15,
+        "subject": "tests/a.py"
+      },
+      {
+        "code": "RECORD-PATH",
+        "severity": "warning",
+        "path": ".spec/decisions/ADR-001.md",
+        "line": 18,
+        "subject": ".spec/plans/PLAN-001.md"
+      },
+      {
+        "code": "RECORD-PATH",
+        "severity": "warning",
+        "path": ".spec/decisions/ADR-001.md",
+        "line": 19,
+        "subject": ".spec/journal/TASK-001.md"
+      },
+      {
+        "code": "RECORD-PATH",
+        "severity": "warning",
+        "path": ".spec/decisions/ADR-001.md",
+        "line": 19,
+        "subject": ".spec/tasks/TASK-001.md"
+      },
+      {
+        "code": "RECORD-PATH",
+        "severity": "warning",
+        "path": ".spec/decisions/ADR-001.md",
+        "line": 20,
+        "subject": ".spec/bitz.yaml"
+      },
+      {
+        "code": "RECORD-PATH",
+        "severity": "warning",
+        "path": ".spec/decisions/ADR-001.md",
+        "line": 22,
+        "subject": "spec/other.md"
+      },
+      {
+        "code": "RECORD-PATH",
+        "severity": "warning",
+        "path": ".spec/decisions/ADR-001.md",
+        "line": 23,
+        "subject": "spec/api.md"
+      },
+      {
+        "code": "RECORD-PATH",
+        "severity": "warning",
+        "path": ".spec/decisions/ADR-001.md",
+        "line": 24,
+        "subject": "gone/a.md"
+      },
+      {
+        "code": "RECORD-PATH",
+        "severity": "warning",
+        "path": ".spec/decisions/ADR-001.md",
+        "line": 29,
+        "subject": "docs/b.md"
+      },
+      {
+        "code": "RECORD-PATH",
+        "severity": "warning",
+        "path": ".spec/decisions/ADR-001.md",
+        "line": 30,
+        "subject": "docs/guide.md"
+      },
+      {
+        "code": "RECORD-PATH",
+        "severity": "warning",
+        "path": ".spec/decisions/ADR-001.md",
+        "line": 30,
+        "subject": "tests/z.py"
+      }
+    ]
+  }
+}

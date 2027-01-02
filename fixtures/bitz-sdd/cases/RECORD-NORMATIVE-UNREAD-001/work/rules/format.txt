@@ -1,0 +1,4 @@
+<!-- bitz-sdd:example-ids ADR-002 -->
+```
+ADR-001
+```

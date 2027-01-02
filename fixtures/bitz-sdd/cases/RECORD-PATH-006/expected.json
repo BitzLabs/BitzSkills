@@ -1,0 +1,69 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "{{toolVersion}}",
+    "operation": "lint",
+    "status": "passed_with_warnings",
+    "diagnostics": [
+      {
+        "code": "RECORD-PATH",
+        "severity": "warning",
+        "path": ".spec/notes/NOTE-002.md",
+        "line": 15,
+        "subject": "docs/a.md"
+      },
+      {
+        "code": "RECORD-PATH",
+        "severity": "warning",
+        "path": ".spec/notes/NOTE-002.md",
+        "line": 19,
+        "subject": "tests/a.py"
+      },
+      {
+        "code": "RECORD-PATH",
+        "severity": "warning",
+        "path": ".spec/notes/NOTE-002.md",
+        "line": 23,
+        "subject": "tests/b.py"
+      },
+      {
+        "code": "RECORD-PATH",
+        "severity": "warning",
+        "path": ".spec/notes/NOTE-003.md",
+        "line": 24,
+        "subject": "tests/a.py"
+      },
+      {
+        "code": "RECORD-PATH",
+        "severity": "warning",
+        "path": ".spec/notes/NOTE-003.md",
+        "line": 26,
+        "subject": "tests/c.py"
+      },
+      {
+        "code": "RECORD-PATH",
+        "severity": "warning",
+        "path": ".spec/notes/NOTE-004.md",
+        "line": 26,
+        "subject": "sandbox/a/run.py"
+      },
+      {
+        "code": "RECORD-PATH",
+        "severity": "warning",
+        "path": ".spec/notes/NOTE-005-attach.md",
+        "line": 21,
+        "subject": ".spec/notes/NOTE-0051/fig.svg"
+      },
+      {
+        "code": "RECORD-PATH",
+        "severity": "warning",
+        "path": ".spec/notes/NOTE-005-attach.md",
+        "line": 21,
+        "subject": ".spec/notes/NOTE-006/fig.svg"
+      }
+    ]
+  }
+}

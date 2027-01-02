@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "id": "RECORD-MARKER-INVALID-001",
+  "description": "仕様の例の印の、ID の形でない値と、仕様に書いたパスの印の値は、値ごとに初めの行の RECORD-MARKER-INVALID になり、効かず、余りの警告を重ねない",
+  "covers": [
+    "RECORD-MARKER-INVALID",
+    "RECORD-MARKER-UNUSED",
+    "RECORD-REF"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

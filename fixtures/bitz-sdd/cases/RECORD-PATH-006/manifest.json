@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "id": "RECORD-PATH-006",
+  "description": "note では、水準2の見出しの2つ目より前の本文のコミットの ID は全部のパスに効き、ほかの場所の ID は同じ塊だけに効く。フロントマターと、その note の添付の置き場は見ない",
+  "covers": [
+    "NOTE-FACT-EVIDENCE",
+    "RECORD-PATH"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "RECORD-PATH-005",
+  "description": "コミットの ID とみなすのは、前後に半角の英数字がない、小文字の16進数の7〜40桁で、40桁に満たなければ英字と数字を含むものだけである。ほかの文字列では RECORD-PATH を除かない",
+  "covers": [
+    "RECORD-PATH"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

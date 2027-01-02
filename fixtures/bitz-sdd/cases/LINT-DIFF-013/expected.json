@@ -1,0 +1,46 @@
+{
+  "exitCode": 1,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "{{toolVersion}}",
+    "operation": "lint",
+    "status": "failed",
+    "diagnostics": [
+      {
+        "code": "EXT-BASE-UNAVAILABLE",
+        "severity": "warning",
+        "path": null,
+        "line": null
+      },
+      {
+        "code": "EXT-CORE-CHECK-FAILED",
+        "severity": "error",
+        "path": null,
+        "line": null
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": ".spec/glossary/terms.yaml",
+        "line": 7,
+        "subject": "ADR-001"
+      },
+      {
+        "code": "RECORD-PATH",
+        "severity": "warning",
+        "path": ".spec/notes/NOTE-001.md",
+        "line": 19,
+        "subject": "tests/a.py"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": "spec/api.md",
+        "line": 1,
+        "subject": "ADR-001"
+      }
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "id": "RECORD-PATH-012",
+  "description": "ワークスペースがリポジトリの下位にあれば、ワークスペースのルートからの相対パスで、索引のディレクトリの名前と診断のパスを決める。リポジトリのルートから書いたパスは見つけない",
+  "covers": [
+    "RECORD-PATH",
+    "RECORD-REF"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": "ws",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

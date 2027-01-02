@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0",
+  "id": "RECORD-PATH-007",
+  "description": "水準2の見出しが1つ以下の note では本文の全体がコミットの ID の文書の初めになる。フロントマターの値がスキーマに合わない note も見て、読めない note は見ない",
+  "covers": [
+    "EXT-YAML-INVALID",
+    "NOTE-SCHEMA",
+    "NOTE-SECTIONS",
+    "RECORD-PATH"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

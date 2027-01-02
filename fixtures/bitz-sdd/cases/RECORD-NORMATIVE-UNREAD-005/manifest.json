@@ -1,0 +1,33 @@
+{
+  "schemaVersion": "1.0",
+  "id": "RECORD-NORMATIVE-UNREAD-005",
+  "description": "normativePaths のファイルが 1 MiB を超えるか UTF-8 でなければ、そのファイルに RECORD-NORMATIVE-UNREAD を返し、ほかのファイルは見る。用語集ファイルには返さない",
+  "covers": [
+    "GLOSSARY-SCHEMA",
+    "RECORD-NORMATIVE-UNREAD",
+    "RECORD-REF"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "generate": [
+        {
+          "path": "spec/large.md",
+          "bytes": 1048577
+        },
+        {
+          "path": "spec/max.md",
+          "bytes": 1048576
+        }
+      ]
+    }
+  ]
+}

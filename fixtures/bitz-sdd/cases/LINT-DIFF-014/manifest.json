@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "1.0",
+  "id": "LINT-DIFF-014",
+  "description": "lint --only-new-warnings は、--base で指定した版と比べ、分離を採る設定のコミットの後に足した参照だけを残す",
+  "covers": [
+    "RECORD-NORMATIVE-UNREAD",
+    "RECORD-REF"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--base",
+    "{{commit:1}}",
+    "--only-new-warnings",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work",
+      "commitDate": "2026-01-02T00:00:00+00:00"
+    }
+  ]
+}

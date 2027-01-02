@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "1.0",
+  "id": "RECORD-MARKER-UNUSED-002",
+  "description": "パスの印の値と同じか、その下のパスが、その ADR の本文のパスの候補になければ RECORD-MARKER-UNUSED になる。要素ごとに比べ、除いたリンク、コードブロック、フロントマターのパスは候補に数えない",
+  "covers": [
+    "RECORD-MARKER-INVALID",
+    "RECORD-MARKER-UNUSED",
+    "RECORD-PATH"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

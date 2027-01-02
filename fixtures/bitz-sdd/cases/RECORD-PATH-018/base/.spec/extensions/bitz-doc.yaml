@@ -1,0 +1,5 @@
+schemaVersion: "1.0"
+chapters:
+  - id: core
+    title: 章
+    docs: [ADR-001, REQ-099]

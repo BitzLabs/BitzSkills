@@ -1,0 +1,111 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "{{toolVersion}}",
+    "operation": "lint",
+    "status": "passed_with_warnings",
+    "diagnostics": [
+      {
+        "code": "RECORD-PATH",
+        "severity": "warning",
+        "path": ".spec/decisions/ADR-001.md",
+        "line": 15,
+        "subject": "tests/p03.py"
+      },
+      {
+        "code": "RECORD-PATH",
+        "severity": "warning",
+        "path": ".spec/decisions/ADR-001.md",
+        "line": 22,
+        "subject": "tests/p07.py"
+      },
+      {
+        "code": "RECORD-PATH",
+        "severity": "warning",
+        "path": ".spec/decisions/ADR-001.md",
+        "line": 24,
+        "subject": "tests/p09.py"
+      },
+      {
+        "code": "RECORD-PATH",
+        "severity": "warning",
+        "path": ".spec/decisions/ADR-001.md",
+        "line": 26,
+        "subject": "tests/p11.py"
+      },
+      {
+        "code": "RECORD-PATH",
+        "severity": "warning",
+        "path": ".spec/decisions/ADR-001.md",
+        "line": 27,
+        "subject": "tests/p12.py"
+      },
+      {
+        "code": "RECORD-PATH",
+        "severity": "warning",
+        "path": ".spec/decisions/ADR-001.md",
+        "line": 29,
+        "subject": "tests/p14.py"
+      },
+      {
+        "code": "RECORD-PATH",
+        "severity": "warning",
+        "path": ".spec/decisions/ADR-001.md",
+        "line": 34,
+        "subject": "tests/p16.py"
+      },
+      {
+        "code": "RECORD-PATH",
+        "severity": "warning",
+        "path": ".spec/decisions/ADR-001.md",
+        "line": 36,
+        "subject": "tests/p18.py"
+      },
+      {
+        "code": "RECORD-PATH",
+        "severity": "warning",
+        "path": ".spec/decisions/ADR-001.md",
+        "line": 39,
+        "subject": "tests/p19.py"
+      },
+      {
+        "code": "RECORD-PATH",
+        "severity": "warning",
+        "path": ".spec/decisions/ADR-001.md",
+        "line": 40,
+        "subject": "tests/p20.py"
+      },
+      {
+        "code": "RECORD-PATH",
+        "severity": "warning",
+        "path": ".spec/decisions/ADR-001.md",
+        "line": 43,
+        "subject": "tests/p22.py"
+      },
+      {
+        "code": "RECORD-PATH",
+        "severity": "warning",
+        "path": ".spec/decisions/ADR-001.md",
+        "line": 49,
+        "subject": "tests/p23.py"
+      },
+      {
+        "code": "RECORD-PATH",
+        "severity": "warning",
+        "path": ".spec/decisions/ADR-001.md",
+        "line": 54,
+        "subject": "tests/p24.py"
+      },
+      {
+        "code": "RECORD-PATH",
+        "severity": "warning",
+        "path": ".spec/decisions/ADR-001.md",
+        "line": 61,
+        "subject": "tests/p26.py"
+      }
+    ]
+  }
+}

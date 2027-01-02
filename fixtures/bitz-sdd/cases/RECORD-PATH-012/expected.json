@@ -1,0 +1,34 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "{{toolVersion}}",
+    "operation": "lint",
+    "status": "passed_with_warnings",
+    "diagnostics": [
+      {
+        "code": "RECORD-PATH",
+        "severity": "warning",
+        "path": ".spec/decisions/ADR-001.md",
+        "line": 11,
+        "subject": "docs/a.md"
+      },
+      {
+        "code": "RECORD-PATH",
+        "severity": "warning",
+        "path": ".spec/decisions/ADR-001.md",
+        "line": 15,
+        "subject": "docs/b.md"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": "spec/api.md",
+        "line": 1,
+        "subject": "ADR-001"
+      }
+    ]
+  }
+}

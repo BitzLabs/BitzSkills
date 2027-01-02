@@ -1,0 +1,90 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "{{toolVersion}}",
+    "operation": "lint",
+    "status": "passed_with_warnings",
+    "diagnostics": [
+      {
+        "code": "RECORD-MARKER-INVALID",
+        "severity": "warning",
+        "path": ".spec/glossary/terms.yaml",
+        "line": 1,
+        "subject": "TECH-001"
+      },
+      {
+        "code": "RECORD-MARKER-INVALID",
+        "severity": "warning",
+        "path": ".spec/glossary/terms.yaml",
+        "line": 2,
+        "subject": "docs/a"
+      },
+      {
+        "code": "RECORD-MARKER-INVALID",
+        "severity": "warning",
+        "path": ".spec/technical/TECH-001.md",
+        "line": 11,
+        "subject": "ADR-001,"
+      },
+      {
+        "code": "RECORD-MARKER-INVALID",
+        "severity": "warning",
+        "path": ".spec/technical/TECH-001.md",
+        "line": 11,
+        "subject": "ADR-1"
+      },
+      {
+        "code": "RECORD-MARKER-INVALID",
+        "severity": "warning",
+        "path": ".spec/technical/TECH-001.md",
+        "line": 11,
+        "subject": "TECH-001"
+      },
+      {
+        "code": "RECORD-MARKER-INVALID",
+        "severity": "warning",
+        "path": ".spec/technical/TECH-001.md",
+        "line": 12,
+        "subject": "adr-002"
+      },
+      {
+        "code": "RECORD-MARKER-INVALID",
+        "severity": "warning",
+        "path": ".spec/technical/TECH-001.md",
+        "line": 13,
+        "subject": "ADR-1"
+      },
+      {
+        "code": "RECORD-MARKER-INVALID",
+        "severity": "warning",
+        "path": ".spec/technical/TECH-001.md",
+        "line": 13,
+        "subject": "docs/a"
+      },
+      {
+        "code": "RECORD-MARKER-INVALID",
+        "severity": "warning",
+        "path": ".spec/technical/TECH-001.md",
+        "line": 13,
+        "subject": "docs/b/"
+      },
+      {
+        "code": "RECORD-MARKER-INVALID",
+        "severity": "warning",
+        "path": ".spec/technical/TECH-001.md",
+        "line": 14,
+        "subject": "ADR-004　ADR-005"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": ".spec/technical/TECH-001.md",
+        "line": 17,
+        "subject": "ADR-001"
+      }
+    ]
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "schemaVersion": "1.0",
+  "id": "RECORD-NORMATIVE-UNREAD-001",
+  "description": "normativePaths のディレクトリでは、名前が .md、.yaml、.yml、.json で終わる配下の通常のファイル（名前が拡張子だけのものを含む）だけを、拡張子ごとの読み方で見る。ほかの拡張子、書いていない場所、シンボリックリンクは黙って除き、直接書いたファイルは拡張子を問わず見る",
+  "covers": [
+    "RECORD-MARKER-INVALID",
+    "RECORD-MARKER-UNUSED",
+    "RECORD-NORMATIVE-UNREAD",
+    "RECORD-REF"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "symlinks": [
+        {
+          "path": "spec/linked.md",
+          "target": "api.md"
+        },
+        {
+          "path": "spec/linked",
+          "target": "../other"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "1.0",
+  "id": "RECORD-MARKER-INVALID-002",
+  "description": "記録に書いた例の印と note に書いたパスの印の値の全部、ADR のパスの印の、要素が1つ、空の要素、`.` か `..`、`#` のある値は、書いたままの値の RECORD-MARKER-INVALID になり、効かない",
+  "covers": [
+    "RECORD-MARKER-INVALID",
+    "RECORD-MARKER-UNUSED",
+    "RECORD-PATH"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

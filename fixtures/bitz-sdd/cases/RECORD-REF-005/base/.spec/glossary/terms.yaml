@@ -1,0 +1,11 @@
+schemaVersion: "1.0"
+domain: 共通
+terms:
+  - id: TERM-CORE-001
+    ja: 仕様文書
+    definition: 仕様を書いた文書。
+    notes: |
+      例 # bitz-sdd:example-ids ADR-001
+      ## bitz-sdd:example-ids ADR-001
+      <!-- bitz-sdd:example-ids ADR-001 -->
+      # bitz-sdd:example-ids

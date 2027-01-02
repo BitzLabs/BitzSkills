@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0",
+  "id": "RECORD-REF-004",
+  "description": "スキーマに合わない、YAML として読めない、または先頭に BOM のある用語集ファイルの ID も RECORD-REF になり、上限を超えるか UTF-8 でない用語集ファイルと、用語集ファイルでないエントリは見ない",
+  "covers": [
+    "GLOSSARY-FILE-UNKNOWN",
+    "GLOSSARY-SCHEMA",
+    "RECORD-MARKER-UNUSED",
+    "RECORD-NORMATIVE-UNREAD",
+    "RECORD-REF"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "generate": [
+        {
+          "path": ".spec/glossary/e-large.yaml",
+          "bytes": 1048577
+        }
+      ]
+    }
+  ]
+}

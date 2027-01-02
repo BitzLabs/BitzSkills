@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "id": "RECORD-MARKER-UNUSED-001",
+  "description": "例の印で示した ID が、その文書のコードブロックと印の行の外になければ、初めの行の RECORD-MARKER-UNUSED になる。示していない ID は RECORD-REF になる",
+  "covers": [
+    "RECORD-MARKER-INVALID",
+    "RECORD-MARKER-UNUSED",
+    "RECORD-REF"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

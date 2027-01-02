@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "1.0",
+  "id": "TASK-DONE-012",
+  "description": "task done --only-new-warnings の最終確認 では、前からある参照、パス、印の値は行がずれても増えたとならず、参照のある行に足した別の参照、足したパス、同じ ID の2つ目の行、足した印の値だけが残る",
+  "covers": [
+    "RECORD-MARKER-INVALID",
+    "RECORD-MARKER-UNUSED",
+    "RECORD-NORMATIVE-UNREAD",
+    "RECORD-PATH",
+    "RECORD-REF"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "task",
+    "done",
+    "TASK-001",
+    "--only-new-warnings",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work"
+    }
+  ]
+}

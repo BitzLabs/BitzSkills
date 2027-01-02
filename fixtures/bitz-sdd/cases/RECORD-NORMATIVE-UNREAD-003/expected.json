@@ -1,0 +1,61 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "{{toolVersion}}",
+    "operation": "lint",
+    "status": "passed_with_warnings",
+    "diagnostics": [
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": ".spec/glossary/terms.yaml",
+        "line": 8,
+        "subject": "NOTE-001"
+      },
+      {
+        "code": "GLOSSARY-FILE-UNKNOWN",
+        "severity": "warning",
+        "path": ".spec/glossary/terms.yml",
+        "line": null
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": ".spec/glossary/terms.yml",
+        "line": 1,
+        "subject": "ADR-002"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": ".spec/technical/TECH-001.md",
+        "line": 12,
+        "subject": "ADR-001"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": ".spec/technical/table.json",
+        "line": 1,
+        "subject": "ADR-001"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": "spec/api.md",
+        "line": 1,
+        "subject": "ADR-001"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": "spec/sub/a.yaml",
+        "line": 1,
+        "subject": "ADR-001"
+      }
+    ]
+  }
+}

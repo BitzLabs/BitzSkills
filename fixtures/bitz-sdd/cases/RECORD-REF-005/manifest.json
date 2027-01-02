@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0",
+  "id": "RECORD-REF-005",
+  "description": "値のない印、ほかの文字と同じ行の印、知らない名前、区切りの空白のない印、2行に分けた印、コードブロックの中の印は印の行でなく、その行の ID とパスは見る",
+  "covers": [
+    "RECORD-MARKER-INVALID",
+    "RECORD-MARKER-UNUSED",
+    "RECORD-PATH",
+    "RECORD-REF"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

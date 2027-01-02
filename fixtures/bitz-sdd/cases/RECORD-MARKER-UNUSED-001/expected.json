@@ -1,0 +1,83 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "{{toolVersion}}",
+    "operation": "lint",
+    "status": "passed_with_warnings",
+    "diagnostics": [
+      {
+        "code": "RECORD-MARKER-UNUSED",
+        "severity": "warning",
+        "path": ".spec/glossary/terms.yaml",
+        "line": 1,
+        "subject": "ADR-009"
+      },
+      {
+        "code": "RECORD-MARKER-UNUSED",
+        "severity": "warning",
+        "path": ".spec/technical/TECH-001.md",
+        "line": 12,
+        "subject": "ADR-003"
+      },
+      {
+        "code": "RECORD-MARKER-UNUSED",
+        "severity": "warning",
+        "path": ".spec/technical/TECH-001.md",
+        "line": 12,
+        "subject": "ADR-004"
+      },
+      {
+        "code": "RECORD-MARKER-UNUSED",
+        "severity": "warning",
+        "path": ".spec/technical/TECH-001.md",
+        "line": 13,
+        "subject": "NOTE-001"
+      },
+      {
+        "code": "RECORD-MARKER-UNUSED",
+        "severity": "warning",
+        "path": ".spec/technical/TECH-001.md",
+        "line": 14,
+        "subject": "ADR-007"
+      },
+      {
+        "code": "RECORD-MARKER-UNUSED",
+        "severity": "warning",
+        "path": ".spec/technical/TECH-001.md",
+        "line": 14,
+        "subject": "ADR-008"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": ".spec/technical/TECH-001.md",
+        "line": 20,
+        "subject": "ADR-002"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": ".spec/technical/TECH-001.md",
+        "line": 22,
+        "subject": ".spec/decisions/ADR-007.md"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": ".spec/technical/TECH-001.md",
+        "line": 23,
+        "subject": "ADR-0081"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": ".spec/technical/TECH-002.md",
+        "line": 11,
+        "subject": "ADR-004"
+      }
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "id": "RECORD-PATH-002",
+  "description": "記録のリンクは、解決した行き先の要素が2つ以上で、仕様、記録、normativePaths のパスでなければ RECORD-PATH になる。作業の文書と索引にない場所へのリンクも含み、表示の文字列と、解決しないリンクは見ない",
+  "covers": [
+    "RECORD-NORMATIVE-UNREAD",
+    "RECORD-PATH"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "RECORD-REF-001",
+  "description": "仕様の Markdown の、フロントマター、本文、インラインのコード、見出し、表、項目、リンクにある決定と調査の ID は、行と ID ごとに1件の RECORD-REF になり、コードブロックの中、ID の形でない文字列、仕様でない文書の ID はならない",
+  "covers": [
+    "RECORD-REF"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

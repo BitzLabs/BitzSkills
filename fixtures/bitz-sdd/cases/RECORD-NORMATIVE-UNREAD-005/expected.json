@@ -1,0 +1,54 @@
+{
+  "exitCode": 1,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "{{toolVersion}}",
+    "operation": "lint",
+    "status": "failed",
+    "diagnostics": [
+      {
+        "code": "RECORD-NORMATIVE-UNREAD",
+        "severity": "warning",
+        "path": ".spec/extensions/bitz-sdd.yaml",
+        "line": null,
+        "subject": ".spec/requirements"
+      },
+      {
+        "code": "GLOSSARY-SCHEMA",
+        "severity": "error",
+        "path": ".spec/glossary/bad.yaml",
+        "line": null
+      },
+      {
+        "code": "RECORD-NORMATIVE-UNREAD",
+        "severity": "warning",
+        "path": "rules/bad.txt",
+        "line": null,
+        "subject": "rules/bad.txt"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": "spec/a.md",
+        "line": 1,
+        "subject": "ADR-001"
+      },
+      {
+        "code": "RECORD-NORMATIVE-UNREAD",
+        "severity": "warning",
+        "path": "spec/bad.yaml",
+        "line": null,
+        "subject": "spec/bad.yaml"
+      },
+      {
+        "code": "RECORD-NORMATIVE-UNREAD",
+        "severity": "warning",
+        "path": "spec/large.md",
+        "line": null,
+        "subject": "spec/large.md"
+      }
+    ]
+  }
+}

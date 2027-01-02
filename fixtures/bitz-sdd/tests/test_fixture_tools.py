@@ -724,6 +724,51 @@ class AuditTest(TemporaryDirectoryCase):
             self.assertEqual(1, len(problems), problems)
             self.assertIn("reasons を書いている", problems[0])
 
+    def test_subject_of_record_separation(self) -> None:
+        """01 §6.1: 分離の検査の5つのコードだけ、並びとまとめで subject も見る。ほかのコードの検査は変わらない。"""
+        place = {"severity": "warning", "path": ".spec/technical/TECH-001.md", "line": 12}
+        ref = {"code": "RECORD-REF", **place}
+        first, second = ref | {"subject": "ADR-001"}, ref | {"subject": "NOTE-001"}
+        unread = {"code": "RECORD-NORMATIVE-UNREAD", "severity": "warning", "path": ".spec/extensions/bitz-sdd.yaml", "line": None}
+        forbid = {"code": "GLOSSARY-FORBID-TERM", **place}
+
+        def found(*diagnostics: dict) -> list[str]:
+            expected = {"exitCode": 0, "stdout": "json", "result": {**RESULT, "status": "passed_with_warnings", "diagnostics": list(diagnostics)}}
+            manifest = {**MANIFEST, "covers": []}
+            return self.audit(write_fixture(Path(tempfile.mkdtemp(dir=self.tmp)), manifest, expected))[0]
+
+        for name, diagnostics in {
+            "1行に subject の違う2件": (first, second),
+            "5つのコードのどれでも、subject の違う2件": tuple(
+                {**place, "code": code, "subject": subject}
+                for code in ("RECORD-MARKER-INVALID", "RECORD-MARKER-UNUSED", "RECORD-PATH", "RECORD-REF")
+                for subject in ("ADR-001", "docs/a")
+            ),
+            "行が null の2件": (unread | {"subject": "missing/a"}, unread | {"subject": "missing/b"}),
+            "コードの順が subject の順より先": (ref | {"code": "RECORD-PATH", "subject": "tests/a.py"}, first),
+            "行の順が subject の順より先": (second, first | {"line": 13}),
+        }.items():
+            with self.subTest(name):
+                self.assertEqual([], found(*diagnostics))
+        cases = {
+            "同じ subject の重なり": ((first, first), "診断が2件以上ある"),
+            "行が null の同じ subject の重なり": ((unread | {"subject": "a"},) * 2, "診断が2件以上ある"),
+            "subject の並び": ((second, first), "診断の並びが"),
+            "行が null の subject の並び": ((unread | {"subject": "b"}, unread | {"subject": "a"}), "診断の並びが"),
+            "subject がない": ((ref,), "スキーマに合わない"),
+            "行を持たないコードの行": ((unread | {"subject": "a", "line": 1},), "RECORD-NORMATIVE-UNREAD の line が null でない"),
+            "ほかのコードの同じ行の2件": ((forbid, forbid), "診断が2件以上ある"),
+        }
+        for name, (diagnostics, wanted) in cases.items():
+            with self.subTest(name):
+                problems = found(*diagnostics)
+                self.assertEqual(1, len(problems), problems)
+                self.assertIn(wanted, problems[0])
+        with self.subTest("ほかのコードは、subject が違っても同じ診断とし、subject を持つこと自体も誤りとする"):
+            problems = found(forbid | {"subject": "a"}, forbid | {"subject": "b"})
+            self.assertTrue(any("診断が2件以上ある" in problem for problem in problems), problems)
+            self.assertTrue(any("スキーマに合わない" in problem for problem in problems), problems)
+
     def test_wrong_writes(self) -> None:
         """§5 の1（files、written との対応、{{commit:N}} の仮の値、--at）。"""
         journal = {"manifest": JOURNAL_MANIFEST, "expected": JOURNAL_EXPECTED}

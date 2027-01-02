@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0",
+  "id": "LINT-DIFF-009",
+  "description": "lint --only-new-warnings では、印とコミットの ID を消すと、隠れていた参照とパスが増えたと出て、例だけを消すと、残った印が RECORD-MARKER-UNUSED になる",
+  "covers": [
+    "RECORD-MARKER-UNUSED",
+    "RECORD-PATH",
+    "RECORD-REF"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--only-new-warnings",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work"
+    }
+  ]
+}

@@ -1,0 +1,104 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "{{toolVersion}}",
+    "operation": "lint",
+    "status": "passed_with_warnings",
+    "diagnostics": [
+      {
+        "code": "RECORD-PATH",
+        "severity": "warning",
+        "path": ".spec/decisions/ADR-001.md",
+        "line": 11,
+        "subject": "docs/a"
+      },
+      {
+        "code": "RECORD-PATH",
+        "severity": "warning",
+        "path": ".spec/decisions/ADR-001.md",
+        "line": 12,
+        "subject": "docs/a"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": ".spec/glossary/terms.yaml",
+        "line": 8,
+        "subject": "ADR-001"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": ".spec/glossary/terms.yaml",
+        "line": 9,
+        "subject": "ADR-001"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": ".spec/glossary/terms.yaml",
+        "line": 10,
+        "subject": "ADR-001"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": ".spec/technical/TECH-001.md",
+        "line": 12,
+        "subject": "ADR-001"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": ".spec/technical/TECH-001.md",
+        "line": 13,
+        "subject": "ADR-001"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": ".spec/technical/TECH-001.md",
+        "line": 14,
+        "subject": "ADR-001"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": ".spec/technical/TECH-001.md",
+        "line": 15,
+        "subject": "ADR-001"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": ".spec/technical/TECH-001.md",
+        "line": 16,
+        "subject": "ADR-001"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": ".spec/technical/TECH-001.md",
+        "line": 17,
+        "subject": "ADR-001"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": ".spec/technical/TECH-001.md",
+        "line": 20,
+        "subject": "ADR-001"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": ".spec/technical/TECH-001.md",
+        "line": 27,
+        "subject": "ADR-001"
+      }
+    ]
+  }
+}

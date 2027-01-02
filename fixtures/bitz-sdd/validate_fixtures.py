@@ -62,7 +62,13 @@ LINE_CODES = {  # 01_共通契約 §6.1 の line の表
     "JOURNAL-ORDER",
     "JOURNAL-CLOSED",
     "GLOSSARY-FORBID-TERM",
+    "RECORD-REF",
+    "RECORD-PATH",
+    "RECORD-MARKER-INVALID",
+    "RECORD-MARKER-UNUSED",
 }
+# 01_共通契約 §6.1: 並びとまとめで subject も見る、分離の検査の5つのコード
+SUBJECT_CODES = {"RECORD-REF", "RECORD-PATH", "RECORD-MARKER-INVALID", "RECORD-MARKER-UNUSED", "RECORD-NORMATIVE-UNREAD"}
 DUMMY_TOOL_VERSION = "0.0.0"  # 03 §5 の1: スキーマ検証時のみ {{toolVersion}} を仮置換する semver
 TASK_DONE_INITIAL_ERRORS = {"EXT-WORKSPACE-MISSING", "EXT-MULTI-UNSUPPORTED", "EXT-CORE-UNAVAILABLE"}
 DOC_BUILD_ERROR_CODES = {"EXT-WORKSPACE-MISSING", "EXT-CORE-UNAVAILABLE", "EXT-CORE-INDEX-UNAVAILABLE"}
@@ -1080,10 +1086,16 @@ def check_manifest(directory: Path, manifest: object, problems: list[str], codes
             problems.append(f"{name}: 1 MiB を超えるファイルを置いている（generate で作る）: {path.relative_to(directory)}")
 
 
+def subject_key(diagnostic: dict) -> str:
+    """並びとまとめで見る subject。分離の検査の5つのコードのほかでは見ない（01_共通契約 §6.1）。"""
+    subject = diagnostic.get("subject")
+    return subject if diagnostic.get("code") in SUBJECT_CODES and isinstance(subject, str) else ""
+
+
 def sort_key(diagnostic: dict):
     path = diagnostic.get("path")
     line = diagnostic.get("line")
-    return (path is not None, path or "", line is not None, line or 0, diagnostic.get("code", ""))
+    return (path is not None, path or "", line is not None, line or 0, diagnostic.get("code", ""), subject_key(diagnostic))
 
 
 def check_expected(name: str, manifest: dict, expected: object, problems: list[str], validators, severity) -> None:
@@ -1185,11 +1197,11 @@ def check_expected(name: str, manifest: dict, expected: object, problems: list[s
             problems.append(f"{name}: suggestions に同じ target が2つ以上ある（11 §6）")
         if any(str(item.get("path")).startswith("./") for item in d.get("suggestions") or [] if isinstance(item, dict)):
             problems.append(f"{name}: suggestions の path が ./ で始まる（11 §6）")
-    keys = [(d.get("path"), d.get("line"), d.get("code")) for d in diagnostics]
+    keys = [(d.get("path"), d.get("line"), d.get("code"), subject_key(d)) for d in diagnostics]
     if len(set(keys)) != len(keys):
-        problems.append(f"{name}: 同じ path・line・code の診断が2件以上ある（01 §6.1）")
+        problems.append(f"{name}: 同じ path・line・code（RECORD- で始まる5つのコードでは subject も）の診断が2件以上ある（01 §6.1）")
     if diagnostics != sorted(diagnostics, key=sort_key):
-        problems.append(f"{name}: 診断の並びが path・line・code の順でない（01 §6.1）")
+        problems.append(f"{name}: 診断の並びが path・line・code・subject の順でない（01 §6.1。subject は RECORD- で始まる5つのコードだけ）")
     status = result.get("status")
     if operation == "lint":
         if status != "error":

@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0",
+  "id": "LINT-DIFF-013",
+  "description": "--base の基準版を解決できなければ、lint --only-new-warnings は絞り込まず、note、用語集、normativePaths のファイルの前からの警告を全部返す",
+  "covers": [
+    "EXT-BASE-UNAVAILABLE",
+    "EXT-CORE-CHECK-FAILED",
+    "RECORD-PATH",
+    "RECORD-REF"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--base",
+    "nonexistent-ref",
+    "--only-new-warnings",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

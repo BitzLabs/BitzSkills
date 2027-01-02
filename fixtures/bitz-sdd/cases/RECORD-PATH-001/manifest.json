@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "RECORD-PATH-001",
+  "description": "ADR の本文の、ルートの直下のディレクトリから始まる語は、区切り、囲み、行番号、`#` を除いた形の RECORD-PATH になり、要素が1つの語、URL、除く文字で始まる語、前の文字とつながる語、フロントマターとコードブロックの中はならない",
+  "covers": [
+    "RECORD-PATH"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

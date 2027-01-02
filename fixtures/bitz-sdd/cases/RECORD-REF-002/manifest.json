@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "id": "RECORD-REF-002",
+  "description": "仕様の Markdown の、ID のないリンクは、決定か調査の置き場の中を指せば、解決した行き先を subject とする RECORD-REF になり、解決しないリンクと、ほかの場所へのリンクはならない",
+  "covers": [
+    "RECORD-REF"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

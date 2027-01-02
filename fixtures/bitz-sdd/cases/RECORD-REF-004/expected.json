@@ -1,0 +1,70 @@
+{
+  "exitCode": 1,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "{{toolVersion}}",
+    "operation": "lint",
+    "status": "failed",
+    "diagnostics": [
+      {
+        "code": "GLOSSARY-SCHEMA",
+        "severity": "error",
+        "path": ".spec/glossary/a-schema.yaml",
+        "line": null
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": ".spec/glossary/a-schema.yaml",
+        "line": 4,
+        "subject": "ADR-001"
+      },
+      {
+        "code": "GLOSSARY-SCHEMA",
+        "severity": "error",
+        "path": ".spec/glossary/b-yaml.yaml",
+        "line": null
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": ".spec/glossary/b-yaml.yaml",
+        "line": 3,
+        "subject": "ADR-002"
+      },
+      {
+        "code": "GLOSSARY-SCHEMA",
+        "severity": "error",
+        "path": ".spec/glossary/c-bom.yaml",
+        "line": null
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": ".spec/glossary/c-bom.yaml",
+        "line": 7,
+        "subject": "NOTE-001"
+      },
+      {
+        "code": "GLOSSARY-SCHEMA",
+        "severity": "error",
+        "path": ".spec/glossary/d-encoding.yaml",
+        "line": null
+      },
+      {
+        "code": "GLOSSARY-SCHEMA",
+        "severity": "error",
+        "path": ".spec/glossary/e-large.yaml",
+        "line": null
+      },
+      {
+        "code": "GLOSSARY-FILE-UNKNOWN",
+        "severity": "warning",
+        "path": ".spec/glossary/terms.yml",
+        "line": null
+      }
+    ]
+  }
+}

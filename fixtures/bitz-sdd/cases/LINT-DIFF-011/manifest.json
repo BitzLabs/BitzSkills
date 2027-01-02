@@ -1,0 +1,33 @@
+{
+  "schemaVersion": "1.0",
+  "id": "LINT-DIFF-011",
+  "description": "lint --only-new-warnings では、基準版の normativePaths のファイルが UTF-8 でないかシンボリックリンクなら、そのファイルの前からの警告を0件とし、今の警告を残す",
+  "covers": [
+    "RECORD-NORMATIVE-UNREAD",
+    "RECORD-REF"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--only-new-warnings",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "symlinks": [
+        {
+          "path": "spec/b.md",
+          "target": "c.md"
+        }
+      ],
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work"
+    }
+  ]
+}

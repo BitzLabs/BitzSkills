@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.0",
+  "id": "RECORD-ADOPTED-001",
+  "description": "分離を採れば、分離の検査の5つの診断が全部出る（RECORD-ADOPTED-002〜004 と同じ文書）",
+  "covers": [
+    "RECORD-MARKER-INVALID",
+    "RECORD-MARKER-UNUSED",
+    "RECORD-NORMATIVE-UNREAD",
+    "RECORD-PATH",
+    "RECORD-REF"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "1.0",
+  "id": "LINT-DIFF-007",
+  "description": "分離を採る設定を加えただけの変更では、lint --only-new-warnings は、基準版からある参照、パス、印の警告を出さず、設定した場所とファイルを読めない RECORD-NORMATIVE-UNREAD だけを残す",
+  "covers": [
+    "RECORD-MARKER-INVALID",
+    "RECORD-MARKER-UNUSED",
+    "RECORD-NORMATIVE-UNREAD",
+    "RECORD-PATH",
+    "RECORD-REF"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--only-new-warnings",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work"
+    }
+  ]
+}

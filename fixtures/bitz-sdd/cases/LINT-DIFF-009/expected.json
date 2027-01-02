@@ -1,0 +1,48 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "{{toolVersion}}",
+    "operation": "lint",
+    "status": "passed_with_warnings",
+    "diagnostics": [
+      {
+        "code": "RECORD-PATH",
+        "severity": "warning",
+        "path": ".spec/decisions/ADR-001.md",
+        "line": 11,
+        "subject": "docs/a/x.md"
+      },
+      {
+        "code": "RECORD-PATH",
+        "severity": "warning",
+        "path": ".spec/decisions/ADR-001.md",
+        "line": 13,
+        "subject": "tests/a.py"
+      },
+      {
+        "code": "RECORD-PATH",
+        "severity": "warning",
+        "path": ".spec/notes/NOTE-001.md",
+        "line": 19,
+        "subject": "tests/a.py"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": ".spec/technical/TECH-001.md",
+        "line": 11,
+        "subject": "ADR-001"
+      },
+      {
+        "code": "RECORD-MARKER-UNUSED",
+        "severity": "warning",
+        "path": ".spec/technical/TECH-002.md",
+        "line": 11,
+        "subject": "ADR-002"
+      }
+    ]
+  }
+}

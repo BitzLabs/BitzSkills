@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "RECORD-REF-003",
+  "description": "用語集の、定義元、複数行の値、コメントの ID は RECORD-REF になり、YAML の例の印で示した ID はならない。YAML ではコードブロックとリンクを見分けない",
+  "covers": [
+    "RECORD-MARKER-UNUSED",
+    "RECORD-REF"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

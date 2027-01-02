@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "RECORD-PATH-016",
+  "description": "章立てマニフェストの outputDir を変えれば、その出力先の生成した文書へのリンクだけが RECORD-PATH にならない",
+  "covers": [
+    "RECORD-PATH"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

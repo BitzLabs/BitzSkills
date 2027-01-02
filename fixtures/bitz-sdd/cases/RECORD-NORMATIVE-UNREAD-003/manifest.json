@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "1.0",
+  "id": "RECORD-NORMATIVE-UNREAD-003",
+  "description": "normativePaths が Core の文書と用語集の置き場、または互いに重なっても、同じファイルを1度だけ、もとの種類の読み方で見る。置き場の中のほかのファイルは normativePaths のファイルとして見る",
+  "covers": [
+    "GLOSSARY-FILE-UNKNOWN",
+    "RECORD-MARKER-UNUSED",
+    "RECORD-NORMATIVE-UNREAD",
+    "RECORD-REF"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

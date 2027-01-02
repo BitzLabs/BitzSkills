@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.0",
+  "id": "RECORD-ADOPTED-003",
+  "description": "設定に recordSeparation がなければ、採れば診断が出る文書でも、分離の検査の診断を1件も返さない",
+  "covers": [
+    "RECORD-MARKER-INVALID",
+    "RECORD-MARKER-UNUSED",
+    "RECORD-NORMATIVE-UNREAD",
+    "RECORD-PATH",
+    "RECORD-REF"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

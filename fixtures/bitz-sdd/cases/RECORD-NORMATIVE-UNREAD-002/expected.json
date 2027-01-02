@@ -1,0 +1,83 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "{{toolVersion}}",
+    "operation": "lint",
+    "status": "passed_with_warnings",
+    "diagnostics": [
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": "spec/a-front.md",
+        "line": 3,
+        "subject": "ADR-001"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": "spec/a-front.md",
+        "line": 4,
+        "subject": "ADR-002"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": "spec/a-front.md",
+        "line": 5,
+        "subject": "ADR-003"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": "spec/a-front.md",
+        "line": 9,
+        "subject": "ADR-002"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": "spec/a-front.md",
+        "line": 9,
+        "subject": "ADR-003"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": "spec/b-plain.md",
+        "line": 1,
+        "subject": "NOTE-001"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": "spec/b-plain.md",
+        "line": 5,
+        "subject": "ADR-001"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": "spec/c-open.md",
+        "line": 3,
+        "subject": "ADR-001"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": "spec/d-crlf.md",
+        "line": 2,
+        "subject": "ADR-001"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": "spec/d-crlf.md",
+        "line": 6,
+        "subject": "NOTE-001"
+      }
+    ]
+  }
+}

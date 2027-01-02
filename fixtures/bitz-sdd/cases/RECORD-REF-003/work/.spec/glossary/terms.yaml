@@ -1,0 +1,15 @@
+# bitz-sdd:example-ids ADR-003
+schemaVersion: "1.0"
+domain: 共通
+terms:
+  - id: TERM-CORE-001
+    ja: 仕様文書
+    definition: |
+      仕様を書いた文書。NOTE-001 で調べた。
+      ```
+      ADR-002 による。
+      ```
+      [理由](../decisions/index.md) を見る。
+    definedBy: [ADR-001]
+    notes: 例は ADR-003 と書く。
+  # ADR-004 の言葉

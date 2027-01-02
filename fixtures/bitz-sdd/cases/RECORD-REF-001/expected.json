@@ -1,0 +1,181 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "{{toolVersion}}",
+    "operation": "lint",
+    "status": "passed_with_warnings",
+    "diagnostics": [
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": ".spec/requirements/REQ-001.md",
+        "line": 6,
+        "subject": "ADR-001"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": ".spec/requirements/REQ-001.md",
+        "line": 7,
+        "subject": "NOTE-001"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": ".spec/requirements/REQ-001.md",
+        "line": 14,
+        "subject": "ADR-001"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": ".spec/requirements/REQ-001.md",
+        "line": 15,
+        "subject": "ADR-001"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": ".spec/requirements/REQ-001.md",
+        "line": 16,
+        "subject": "ADR-001"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": ".spec/requirements/REQ-001.md",
+        "line": 16,
+        "subject": "NOTE-001"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": ".spec/requirements/REQ-001.md",
+        "line": 17,
+        "subject": "ADR-002"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": ".spec/requirements/REQ-001.md",
+        "line": 17,
+        "subject": "ADR-003"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": ".spec/requirements/REQ-001.md",
+        "line": 17,
+        "subject": "NOTE-002"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": ".spec/requirements/REQ-001.md",
+        "line": 18,
+        "subject": "ADR-001"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": ".spec/requirements/REQ-001.md",
+        "line": 19,
+        "subject": "ADR-999"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": ".spec/requirements/REQ-001.md",
+        "line": 20,
+        "subject": "ADR-001"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": ".spec/requirements/REQ-001.md",
+        "line": 21,
+        "subject": "ADR-0012"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": ".spec/requirements/REQ-001.md",
+        "line": 22,
+        "subject": "ADR-001"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": ".spec/requirements/REQ-001.md",
+        "line": 23,
+        "subject": "ADR-001"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": ".spec/requirements/REQ-001.md",
+        "line": 24,
+        "subject": "ADR-001"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": ".spec/requirements/REQ-001.md",
+        "line": 25,
+        "subject": "ADR-001"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": ".spec/requirements/REQ-001.md",
+        "line": 25,
+        "subject": "NOTE-001"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": ".spec/requirements/REQ-001.md",
+        "line": 26,
+        "subject": "ADR-001"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": ".spec/requirements/REQ-001.md",
+        "line": 28,
+        "subject": "ADR-002"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": ".spec/requirements/REQ-001.md",
+        "line": 32,
+        "subject": "NOTE-002"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": ".spec/requirements/REQ-001.md",
+        "line": 34,
+        "subject": "ADR-002"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": ".spec/technical/TECH-002.md",
+        "line": 11,
+        "subject": "ADR-001"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": ".spec/technical/sub/TECH-001.md",
+        "line": 11,
+        "subject": "NOTE-001"
+      }
+    ]
+  }
+}

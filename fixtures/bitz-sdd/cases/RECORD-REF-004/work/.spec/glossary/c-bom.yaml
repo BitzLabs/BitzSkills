@@ -1,0 +1,8 @@
+﻿# bitz-sdd:example-ids ADR-001
+schemaVersion: "1.0"
+domain: 共通
+terms:
+  - id: TERM-CORE-002
+    ja: 文書
+    definition: NOTE-001 で調べた。
+    notes: 例は ADR-001 と書く。

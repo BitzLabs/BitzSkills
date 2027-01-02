@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0",
+  "id": "RECORD-PATH-008",
+  "description": "Git のリポジトリの外では、ルートの直下のシンボリックリンクでないディレクトリの名前で RECORD-PATH を決める",
+  "covers": [
+    "EXT-BASE-UNAVAILABLE",
+    "RECORD-PATH"
+  ],
+  "git": false,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "symlinks": [
+        {
+          "path": "linked",
+          "target": "docs"
+        }
+      ]
+    }
+  ]
+}

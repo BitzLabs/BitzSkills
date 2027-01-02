@@ -1,0 +1,13 @@
+schemaVersion: "1.0"
+recordSeparation:
+  adopted: true
+  normativePaths:
+    - missing/a.md
+    - missing/b
+    - missing/b/
+    - linked.md
+    - linked/a.md
+    - real/a.md/child.md
+    - nothing
+    - only-links/
+    - real

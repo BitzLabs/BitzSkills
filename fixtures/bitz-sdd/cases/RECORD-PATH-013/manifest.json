@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0",
+  "id": "RECORD-PATH-013",
+  "description": "ワークスペースがリポジトリの下位にあり、索引にその配下のファイルがなければ、ワークスペースのルートの直下のディレクトリの名前で RECORD-PATH を決める",
+  "covers": [
+    "RECORD-PATH"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": "ws",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work"
+    }
+  ]
+}

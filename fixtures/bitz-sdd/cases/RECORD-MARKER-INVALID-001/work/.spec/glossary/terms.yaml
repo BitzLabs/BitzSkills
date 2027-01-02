@@ -1,0 +1,9 @@
+#bitz-sdd:example-ids TECH-001 ADR-001
+  #  bitz-sdd:path-decision docs/a
+schemaVersion: "1.0"
+domain: 共通
+terms:
+  - id: TERM-CORE-001
+    ja: 仕様文書
+    definition: 仕様を書いた文書。
+    notes: 例は ADR-001 と書く。

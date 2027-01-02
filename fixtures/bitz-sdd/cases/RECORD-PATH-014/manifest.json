@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "RECORD-PATH-014",
+  "description": "値を使える章立てマニフェストがあれば、出力先の specs と archive の直下の、仕様と記録の生成した文書へのリンクは RECORD-PATH にならない。ほかの生成した文書、下位のディレクトリ、リンクでない語はなる",
+  "covers": [
+    "RECORD-PATH"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

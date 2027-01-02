@@ -1,0 +1,6 @@
+schemaVersion: "1.0"
+recordSeparation:
+  adopted: false
+  normativePaths:
+    - spec
+    - missing.md

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-SCHEMA-025",
+  "description": "normativePaths の .spec/decisions-guide は、記録の置き場とは別のディレクトリなので、EXT-SCHEMA にならず、仕様として見る",
+  "covers": [
+    "EXT-SCHEMA",
+    "RECORD-NORMATIVE-UNREAD",
+    "RECORD-REF"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

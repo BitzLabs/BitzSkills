@@ -1,0 +1,125 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "{{toolVersion}}",
+    "operation": "lint",
+    "status": "passed_with_warnings",
+    "diagnostics": [
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": "named/.md",
+        "line": 2,
+        "subject": "ADR-001"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": "rules/format.txt",
+        "line": 1,
+        "subject": "ADR-002"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": "rules/format.txt",
+        "line": 3,
+        "subject": "ADR-001"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": "spec/api.md",
+        "line": 4,
+        "subject": "ADR-001"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": "spec/api.md",
+        "line": 5,
+        "subject": ".spec/decisions/index.md"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": "spec/sub/.json",
+        "line": 1,
+        "subject": "ADR-002"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": "spec/sub/.yaml",
+        "line": 3,
+        "subject": "ADR-001"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": "spec/sub/a.yaml",
+        "line": 3,
+        "subject": "ADR-001"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": "spec/sub/a.yaml",
+        "line": 4,
+        "subject": "ADR-003"
+      },
+      {
+        "code": "RECORD-MARKER-INVALID",
+        "severity": "warning",
+        "path": "spec/sub/b.yml",
+        "line": 1,
+        "subject": "docs/a"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": "spec/sub/b.yml",
+        "line": 2,
+        "subject": "NOTE-001"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": "spec/sub/c.json",
+        "line": 2,
+        "subject": "ADR-001"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": "spec/sub/c.json",
+        "line": 3,
+        "subject": "ADR-002"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": "spec/sub/d.json",
+        "line": 1,
+        "subject": "ADR-002"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": "spec/sub/d.json",
+        "line": 2,
+        "subject": "NOTE-001"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": "spec/sub/d.json",
+        "line": 4,
+        "subject": "ADR-001"
+      }
+    ]
+  }
+}

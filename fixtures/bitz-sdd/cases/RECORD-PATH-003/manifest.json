@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "RECORD-PATH-003",
+  "description": "波括弧の中の `,` は、対応する `}` までにほかの区切る文字がなければ区切らず、展開せずに書いたままの RECORD-PATH になる。空白、取り去ったリンクか URL、対応しない波括弧があれば区切る",
+  "covers": [
+    "RECORD-PATH"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

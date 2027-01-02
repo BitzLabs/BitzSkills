@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0",
+  "id": "EXT-CORE-CHECK-FAILED-006",
+  "description": "分離を採るワークスペースで Core の check が failed なら、Core の仕様（normativePaths と重なるものを含む）と ADR を見ず、用語集、normativePaths のほかのファイル、note は見る",
+  "covers": [
+    "EXT-CORE-CHECK-FAILED",
+    "RECORD-MARKER-INVALID",
+    "RECORD-MARKER-UNUSED",
+    "RECORD-NORMATIVE-UNREAD",
+    "RECORD-PATH",
+    "RECORD-REF"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

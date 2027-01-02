@@ -1,0 +1,69 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "{{toolVersion}}",
+    "operation": "lint",
+    "status": "passed_with_warnings",
+    "diagnostics": [
+      {
+        "code": "RECORD-NORMATIVE-UNREAD",
+        "severity": "warning",
+        "path": ".spec/extensions/bitz-sdd.yaml",
+        "line": null,
+        "subject": "linked.md"
+      },
+      {
+        "code": "RECORD-NORMATIVE-UNREAD",
+        "severity": "warning",
+        "path": ".spec/extensions/bitz-sdd.yaml",
+        "line": null,
+        "subject": "linked/a.md"
+      },
+      {
+        "code": "RECORD-NORMATIVE-UNREAD",
+        "severity": "warning",
+        "path": ".spec/extensions/bitz-sdd.yaml",
+        "line": null,
+        "subject": "missing/a.md"
+      },
+      {
+        "code": "RECORD-NORMATIVE-UNREAD",
+        "severity": "warning",
+        "path": ".spec/extensions/bitz-sdd.yaml",
+        "line": null,
+        "subject": "missing/b"
+      },
+      {
+        "code": "RECORD-NORMATIVE-UNREAD",
+        "severity": "warning",
+        "path": ".spec/extensions/bitz-sdd.yaml",
+        "line": null,
+        "subject": "nothing"
+      },
+      {
+        "code": "RECORD-NORMATIVE-UNREAD",
+        "severity": "warning",
+        "path": ".spec/extensions/bitz-sdd.yaml",
+        "line": null,
+        "subject": "only-links"
+      },
+      {
+        "code": "RECORD-NORMATIVE-UNREAD",
+        "severity": "warning",
+        "path": ".spec/extensions/bitz-sdd.yaml",
+        "line": null,
+        "subject": "real/a.md/child.md"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": "real/a.md",
+        "line": 1,
+        "subject": "ADR-001"
+      }
+    ]
+  }
+}

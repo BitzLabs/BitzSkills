@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "1.0",
+  "id": "TASK-DONE-013",
+  "description": "task done --only-new-warnings の最終確認 では、印とコミットの ID を消すと、隠れていた参照とパスが増えたと出て、例だけを消すと、残った印が RECORD-MARKER-UNUSED になる",
+  "covers": [
+    "RECORD-MARKER-UNUSED",
+    "RECORD-PATH",
+    "RECORD-REF"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "task",
+    "done",
+    "TASK-001",
+    "--only-new-warnings",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    },
+    {
+      "overlay": "work"
+    }
+  ]
+}

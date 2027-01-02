@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "id": "RECORD-NORMATIVE-UNREAD-002",
+  "description": "normativePaths の Markdown は、閉じたフロントマターがあればその全部の行と本文を、なければ全体を本文として見る。BOM を除き、改行を正規化し、ファイルの先頭からの行番号を示す",
+  "covers": [
+    "RECORD-MARKER-UNUSED",
+    "RECORD-NORMATIVE-UNREAD",
+    "RECORD-REF"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work"
+    }
+  ]
+}

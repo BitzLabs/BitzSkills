@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "1.0",
+  "id": "RECORD-NORMATIVE-UNREAD-004",
+  "description": "normativePaths に書いた場所がない、シンボリックリンクを通る、途中がディレクトリでない、または対象の拡張子のファイルがなければ、書いたパスごとに1件の RECORD-NORMATIVE-UNREAD を設定に返す",
+  "covers": [
+    "RECORD-NORMATIVE-UNREAD",
+    "RECORD-REF"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "symlinks": [
+        {
+          "path": "linked.md",
+          "target": "real/a.md"
+        },
+        {
+          "path": "linked",
+          "target": "real"
+        },
+        {
+          "path": "only-links/a.md",
+          "target": "../real/a.md"
+        }
+      ]
+    }
+  ]
+}

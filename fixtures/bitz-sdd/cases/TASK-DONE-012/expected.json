@@ -1,0 +1,100 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "{{toolVersion}}",
+    "operation": "task-done",
+    "status": "passed_with_warnings",
+    "dryRun": false,
+    "tasks": [
+      {
+        "id": "TASK-001",
+        "status": "passed",
+        "changed": true,
+        "writtenPaths": [
+          ".spec/tasks/TASK-001.md"
+        ],
+        "coreDiagnostics": []
+      }
+    ],
+    "docBuild": {
+      "status": "skipped",
+      "reason": "not-configured",
+      "outputDir": null,
+      "written": [],
+      "unchanged": [],
+      "deleted": []
+    },
+    "lint": {
+      "status": "passed_with_warnings",
+      "onlyNewWarnings": true
+    },
+    "diagnostics": [
+      {
+        "code": "RECORD-PATH",
+        "severity": "warning",
+        "path": ".spec/decisions/ADR-001.md",
+        "line": 11,
+        "subject": "tests/a.py"
+      },
+      {
+        "code": "RECORD-PATH",
+        "severity": "warning",
+        "path": ".spec/decisions/ADR-001.md",
+        "line": 14,
+        "subject": "docs/c.md"
+      },
+      {
+        "code": "RECORD-NORMATIVE-UNREAD",
+        "severity": "warning",
+        "path": ".spec/extensions/bitz-sdd.yaml",
+        "line": null,
+        "subject": "missing.md"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": ".spec/glossary/terms.yaml",
+        "line": 7,
+        "subject": "ADR-002"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": ".spec/technical/TECH-001.md",
+        "line": 15,
+        "subject": "ADR-002"
+      },
+      {
+        "code": "RECORD-REF",
+        "severity": "warning",
+        "path": ".spec/technical/TECH-001.md",
+        "line": 17,
+        "subject": "ADR-001"
+      },
+      {
+        "code": "RECORD-MARKER-INVALID",
+        "severity": "warning",
+        "path": ".spec/technical/TECH-001.md",
+        "line": 19,
+        "subject": "ADR-2"
+      },
+      {
+        "code": "RECORD-MARKER-UNUSED",
+        "severity": "warning",
+        "path": ".spec/technical/TECH-001.md",
+        "line": 19,
+        "subject": "ADR-008"
+      }
+    ]
+  },
+  "files": [
+    {
+      "path": ".spec/tasks/TASK-001.md",
+      "change": "modified",
+      "text": "---\nid: TASK-001\ntitle: 作業の記録\nstatus: done\nrelations:\n  addresses: [REQ-001:AC-01]\n---\n\n# TASK-001 作業の記録\n\n## Objective\n\n目的を書く。\n\n## Completion Criteria\n\n- 完了条件を満たす。\n"
+    }
+  ]
+}

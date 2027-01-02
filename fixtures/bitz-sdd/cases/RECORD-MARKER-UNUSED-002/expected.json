@@ -1,0 +1,83 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "{{toolVersion}}",
+    "operation": "lint",
+    "status": "passed_with_warnings",
+    "diagnostics": [
+      {
+        "code": "RECORD-MARKER-UNUSED",
+        "severity": "warning",
+        "path": ".spec/decisions/ADR-002.md",
+        "line": 11,
+        "subject": "docs/a"
+      },
+      {
+        "code": "RECORD-PATH",
+        "severity": "warning",
+        "path": ".spec/decisions/ADR-002.md",
+        "line": 13,
+        "subject": "docs/ab/x.md"
+      },
+      {
+        "code": "RECORD-MARKER-UNUSED",
+        "severity": "warning",
+        "path": ".spec/decisions/ADR-003.md",
+        "line": 11,
+        "subject": "docs/a"
+      },
+      {
+        "code": "RECORD-MARKER-UNUSED",
+        "severity": "warning",
+        "path": ".spec/decisions/ADR-003.md",
+        "line": 11,
+        "subject": "docs/b"
+      },
+      {
+        "code": "RECORD-MARKER-UNUSED",
+        "severity": "warning",
+        "path": ".spec/decisions/ADR-004.md",
+        "line": 11,
+        "subject": "docs/adr"
+      },
+      {
+        "code": "RECORD-PATH",
+        "severity": "warning",
+        "path": ".spec/decisions/ADR-004.md",
+        "line": 13,
+        "subject": "docs/adrに置く"
+      },
+      {
+        "code": "RECORD-PATH",
+        "severity": "warning",
+        "path": ".spec/decisions/ADR-004.md",
+        "line": 15,
+        "subject": "docs/a.md"
+      },
+      {
+        "code": "RECORD-MARKER-UNUSED",
+        "severity": "warning",
+        "path": ".spec/decisions/ADR-005.md",
+        "line": 12,
+        "subject": ".spec/notes"
+      },
+      {
+        "code": "RECORD-MARKER-UNUSED",
+        "severity": "warning",
+        "path": ".spec/decisions/ADR-005.md",
+        "line": 12,
+        "subject": "docs/code"
+      },
+      {
+        "code": "RECORD-MARKER-UNUSED",
+        "severity": "warning",
+        "path": ".spec/decisions/ADR-005.md",
+        "line": 12,
+        "subject": "docs/front"
+      }
+    ]
+  }
+}

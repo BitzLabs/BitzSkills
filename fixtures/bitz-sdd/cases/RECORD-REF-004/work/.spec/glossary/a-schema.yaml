@@ -1,0 +1,4 @@
+schemaVersion: "1.0"
+terms:
+  - id: TERM-CORE-001
+    definedBy: ADR-001

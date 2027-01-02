@@ -1,0 +1,27 @@
+{
+  "exitCode": 0,
+  "stdout": "json",
+  "result": {
+    "schemaVersion": "1.0",
+    "tool": "bitz-sdd",
+    "toolVersion": "{{toolVersion}}",
+    "operation": "lint",
+    "status": "passed_with_warnings",
+    "diagnostics": [
+      {
+        "code": "RECORD-NORMATIVE-UNREAD",
+        "severity": "warning",
+        "path": ".spec/extensions/bitz-sdd.yaml",
+        "line": null,
+        "subject": "missing.md"
+      },
+      {
+        "code": "RECORD-NORMATIVE-UNREAD",
+        "severity": "warning",
+        "path": "spec/bad.md",
+        "line": null,
+        "subject": "spec/bad.md"
+      }
+    ]
+  }
+}

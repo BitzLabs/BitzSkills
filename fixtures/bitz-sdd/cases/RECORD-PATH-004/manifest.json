@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "id": "RECORD-PATH-004",
+  "description": "ADR では、コミットの ID のある塊のパスだけを除く。塊は、空行とコードブロックで区切り、見出しと表の行は1行ずつ、項目は新しい塊とし、改行しただけの行と印の行では区切らない",
+  "covers": [
+    "RECORD-MARKER-UNUSED",
+    "RECORD-PATH"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "base",
+      "commitDate": "2026-01-01T00:00:00+00:00"
+    }
+  ]
+}

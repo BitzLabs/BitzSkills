@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0",
+  "id": "RECORD-PATH-009",
+  "description": "コミットもステージもない Git のリポジトリでは、索引が空なので、ルートの直下のシンボリックリンクでないディレクトリの名前で RECORD-PATH を決める。`.git` は含まない",
+  "covers": [
+    "EXT-BASE-UNAVAILABLE",
+    "RECORD-PATH"
+  ],
+  "git": true,
+  "core": "real",
+  "workspace": ".",
+  "args": [
+    "lint",
+    "--format",
+    "json"
+  ],
+  "steps": [
+    {
+      "overlay": "work",
+      "symlinks": [
+        {
+          "path": "linked",
+          "target": "docs"
+        }
+      ]
+    }
+  ]
+}
