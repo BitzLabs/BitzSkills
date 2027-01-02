@@ -1,7 +1,7 @@
 ---
 id: "TASK-155"
 title: "設計を読まないと保証が分からない例と、否決時の戻り先を確かめる"
-status: "open"
+status: "done"
 relations:
   addresses: []
   requires: []
