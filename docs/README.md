@@ -1278,7 +1278,7 @@ graph LR
   REQ_041 -->|related| REQ_005
   REQ_042 -->|related| REQ_005
   REQ_043 -->|related| REQ_033
-  REQ_044 -->|related| REQ_033
+  REQ_044 -->|related| REQ_039
   REQ_044 -->|related| REQ_040
   TASK_001 -->|addresses| REQ_003
   TASK_002 -->|x-plan| PLAN_001
