@@ -20,7 +20,7 @@ BitzSkills 2 系（Core 1.x・SDD 拡張・スキル・品質検査 CI）の自�
 | MS | `planned` | 2 |
 | PLAN | `active` | 1 |
 | PLAN | `done` | 33 |
-| PLAN | `draft` | 1 |
+| PLAN | `draft` | 2 |
 
 ## 章立て目次
 
@@ -242,6 +242,7 @@ graph LR
   PLAN_033["PLAN-033#58; bitz-sdd の運用改善（#35;641・#35;640・#35;637）とレビュー・証拠運用の効果確認"]
   PLAN_034["PLAN-034#58; 既存の TECH と共通の設計文書 DESIGN の責任境界を整理する"]
   PLAN_035["PLAN-035#58; GitHub の保護設定を取得できないときの統合判定を改善する"]
+  PLAN_036["PLAN-036#58; 新しい文書を、記録に頼らず仕様だけで成り立つ形で書けるようにする"]
   REQ_003["REQ-003#58; 明示reportの保存先をsymlinkへ逸らさない"]
   REQ_004["REQ-004#58; 仕様文書と拡張の文書のつながりを調べる"]
   REQ_005["REQ-005#58; 実地の利用で見つけたbitz-sddの使いにくさを直す"]
@@ -822,6 +823,7 @@ graph LR
   MS_004 -->|related| MS_003
   MS_004 -->|related| MS_005
   MS_004 -->|related| PLAN_030
+  MS_004 -->|related| PLAN_036
   MS_004 -->|related| REQ_040
   MS_005 -->|related| MS_002
   MS_005 -->|related| MS_003
@@ -1200,6 +1202,13 @@ graph LR
   PLAN_035 -->|related| REQ_017
   PLAN_035 -->|related| REQ_021
   PLAN_035 -->|related| REQ_023
+  PLAN_036 -->|related| ADR_118
+  PLAN_036 -->|serves| MS_004
+  PLAN_036 -->|related| PLAN_026
+  PLAN_036 -->|related| PLAN_034
+  PLAN_036 -->|related| REQ_039
+  PLAN_036 -->|exit| REQ_040
+  PLAN_036 -->|related| REQ_040
   REQ_011 -->|related| REQ_010
   REQ_015 -->|related| REQ_009
   REQ_015 -->|related| REQ_010

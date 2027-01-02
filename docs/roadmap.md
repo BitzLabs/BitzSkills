@@ -137,6 +137,11 @@ graph LR
   PLAN_035_P3["PLAN-035/P3#58; 取得処理と共通化"]
   PLAN_035_P4["PLAN-035/P4#58; 統合条件と未対応の規則"]
   PLAN_035_P5["PLAN-035/P5#58; スキルと実地評価"]
+  PLAN_036["PLAN-036#58; 新しい文書を、記録に頼らず仕様だけで成り立つ形で書けるようにする"]
+  PLAN_036_P1["PLAN-036/P1#58; 検査と手順の決まりを決める"]
+  PLAN_036_P2["PLAN-036/P2#58; lint と設定を作る"]
+  PLAN_036_P3["PLAN-036/P3#58; スキルと規則の文書を改め、このリポジトリで採ることを示す"]
+  PLAN_036_P4["PLAN-036/P4#58; 実際の作業と、ほかのプロジェクトで試す"]
   TASK_002["TASK-002#58; linksとgraphの規範とスキーマを書く"]
   TASK_003["TASK-003#58; linksとgraphのfixtureを作る"]
   TASK_004["TASK-004#58; linksとgraphを実装する"]
@@ -269,6 +274,7 @@ graph LR
   MS_003 -->|serves| PLAN_026
   MS_004 -->|serves| PLAN_031
   MS_004 -->|serves| PLAN_032
+  MS_004 -->|serves| PLAN_036
   MS_005 -->|serves| PLAN_034
   PLAN_001 -->|phase| PLAN_001_P1
   PLAN_001 -->|phase| PLAN_001_P2
@@ -486,6 +492,10 @@ graph LR
   PLAN_035_P3 -->|task| TASK_147
   PLAN_035_P4 -->|task| TASK_148
   PLAN_035_P5 -->|task| TASK_149
+  PLAN_036 -->|phase| PLAN_036_P1
+  PLAN_036 -->|phase| PLAN_036_P2
+  PLAN_036 -->|phase| PLAN_036_P3
+  PLAN_036 -->|phase| PLAN_036_P4
 ```
 
 ## マイルストーン一覧
@@ -765,3 +775,12 @@ graph LR
 | `P3` | 取得処理と共通化 | ✅ 通過済 | [TASK-147](archive/TASK-147.md) (`done`) |
 | `P4` | 統合条件と未対応の規則 | ✅ 通過済 | [TASK-148](archive/TASK-148.md) (`done`) |
 | `P5` | スキルと実地評価 | ✅ 通過済 | [TASK-149](archive/TASK-149.md) (`done`) |
+
+### [PLAN-036](specs/PLAN-036.md): 新しい文書を、記録に頼らず仕様だけで成り立つ形で書けるようにする (`draft`)
+
+| 段階 | タイトル | 通過 | 担当 TASK |
+|---|---|---|---|
+| `P1` | 検査と手順の決まりを決める | 未通過 | - |
+| `P2` | lint と設定を作る | 未通過 | - |
+| `P3` | スキルと規則の文書を改め、このリポジトリで採ることを示す | 未通過 | - |
+| `P4` | 実際の作業と、ほかのプロジェクトで試す | 未通過 | - |
