@@ -1,7 +1,7 @@
 ---
 id: "TASK-154"
 title: "決定と完了を上位の計画に反映する手順の要求を作る"
-status: "open"
+status: "done"
 relations:
   addresses: []
   requires: []

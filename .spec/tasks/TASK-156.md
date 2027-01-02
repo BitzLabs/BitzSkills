@@ -1,7 +1,7 @@
 ---
 id: "TASK-156"
 title: "この計画で扱う食い違いの直し方を、利用者に1件ずつ聞く"
-status: "open"
+status: "done"
 relations:
   addresses: []
   requires: [TASK-155]
