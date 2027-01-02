@@ -10,6 +10,7 @@ phases:
     title: "検査と手順の決まりを決める"
     exit:
       - spec: {id: REQ-040, status: approved}
+      - spec: {id: REQ-044, status: approved}
       - tasks: done
       - check: clean
       - lint: clean
